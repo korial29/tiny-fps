@@ -38,6 +38,7 @@ import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { infest } from '../survival/crawler/zombie';
 import { platesOf, vestsOf } from '../world';
+import { thrownDown } from './boss/execute';
 import { FREE } from './shared';
 import type { Player } from './shared';
 import { served } from './supply';
@@ -74,6 +75,10 @@ export const duelling = {
       Object.assign(q, FREE);
       Object.assign(o.state, FREE);
       eater.state.hits = (eater.state.hits + 1) & 255;
+      // The Dictator before his last bar lives, thrown into his next phase (room/boss/).
+      if (thrownDown(this, prey, eater)) {
+        return;
+      }
       const [dx, dz] = [prey.state.x - eater.state.x, prey.state.z - eater.state.z];
       const d = Math.hypot(dx, dz) || 1;
       this.harm(prey, Infinity, eater, FRAG.GLORY, felled(FALL.STRUCK, dx / d, dz / d));
@@ -175,7 +180,11 @@ export const duelling = {
         ][kind];
       };
       const p = players.find(
-        o => !o.state.down && served(this, o) && within(o.state, at, PACK_R) && wants(o),
+        o =>
+          !o.state.down &&
+          served(this, o) &&
+          // Nothing gives the Dictator health nor armour.
+          o.info.id !== this.ctf.boss?.boss && within(o.state, at, PACK_R) && wants(o),
       );
       if (p) {
         const q = p.state;

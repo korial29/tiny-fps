@@ -26,6 +26,7 @@ import { glory } from '../tackle';
 import { MODE } from '../types';
 import type { PlayerState } from '../types';
 import { hidden } from '../world';
+import { mayTake } from './boss/execute';
 import { FREE } from './shared';
 import { aimedAt, girthOf } from '../survival/crawler/body';
 import type { Player } from './shared';
@@ -226,7 +227,8 @@ export const hunting = {
       this.enemies(p, view).flatMap(s => {
         const q = this.players().find(o => o.info.id === s.id);
         const { hp, down, lock, mode, crawler } = q?.state ?? s;
-        return q ? [{ ...s, hp, down, lock, mode, crawler }] : [];
+        // The Dictator only while he is stunned (room/boss/execute.ts), the xeno's bite too.
+        return q && mayTake(this, p, s.id) ? [{ ...s, hp, down, lock, mode, crawler }] : [];
       }),
       xeno ? this.world : undefined,
     );

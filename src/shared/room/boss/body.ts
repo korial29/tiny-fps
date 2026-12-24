@@ -1,0 +1,69 @@
+// What the Dictator's acts share in the room: who sees whom, a blow of his on a red, a body thrown
+// off him, and the choice of his mark.
+import { candidates, mark } from '../../boss/hunt';
+import type { Throne } from '../../boss/match';
+import { duelFoe, nemesisOn } from '../../bot/boss';
+import { felled } from '../../gun';
+import { eyeHeight, stumble } from '../../physics';
+import { aimedAt } from '../../survival/crawler/body';
+import { FALL } from '../../types';
+import type { PlayerState } from '../../types';
+import { hidden } from '../../world';
+import type { Room } from '../../room';
+import type { Player } from '../shared';
+
+/** Whether nothing stands between the eyes of `p` and the chest of `q`. */
+export const sees = (room: Room, p: PlayerState, q: PlayerState): boolean =>
+  !hidden(
+    room.world,
+    [p.x, p.y + eyeHeight(p), p.z],
+    [q.x, q.y + aimedAt(q, eyeHeight(q) * 0.75), q.z],
+  );
+
+/** Metres between two bodies on the floor plane. */
+export const apart = (p: PlayerState, q: PlayerState): number => Math.hypot(q.x - p.x, q.z - p.z);
+
+/** `q` stumbles for `ticks`, thrown away from `p` at `push` m/s; not one in a lock nor lying. */
+export const throwOff = (p: PlayerState, q: PlayerState, ticks: number, push: number): void => {
+  if (q.down || q.lock) {
+    return;
+  }
+  const d = apart(p, q);
+  const [dx, dz] = d > 1e-3 ? [(q.x - p.x) / d, (q.z - p.z) / d] : [0, 1];
+  stumble(q, dx, dz, ticks, push);
+  q.zap = false;
+};
+
+/** `hp` of a blow of his on the red `foe`, thrown (dx, dz) as he falls; true when it landed and left him up. */
+export const wound = (
+  room: Room,
+  boss: Player,
+  foe: Player,
+  hp: number,
+  how: number,
+  dx: number,
+  dz: number,
+  arm?: number,
+): boolean => {
+  const before = room.ctf.boss?.landed.get(foe.info.id);
+  const down = room.harm(foe, hp, boss, how, felled(FALL.STRUCK, dx, dz), arm);
+  return !down && room.ctf.boss?.landed.get(foe.info.id) !== before;
+};
+
+/** His next mark among the reds up: the one duelFoe() picks, not the last unless he is alone. */
+export const choose = (throne: Throne, boss: Player, up: readonly Player[]): Player | undefined => {
+  const was = throne.foe >= 0 ? throne.foe : throne.hunt.last;
+  const seen = candidates(
+    up.map(p => ({ id: p.info.id, team: p.info.team, state: p.state, bot: !!p.bot })),
+    was,
+  );
+  const me = { id: boss.info.id, team: boss.info.team, state: boss.state };
+  const id = duelFoe(me, seen, nemesisOn(throne.seed, throne.now))?.id;
+  return up.find(p => p.info.id === id);
+};
+
+/** He hunts red `id` from now on (-1: nobody). */
+export const take = (throne: Throne, id: number): void => {
+  mark(throne.hunt, throne.foe);
+  throne.foe = id;
+};

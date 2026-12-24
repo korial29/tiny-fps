@@ -13,7 +13,8 @@ import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
-import { bossBlow } from './boss';
+import { bossBlow, bossLands } from './boss';
+import { bossKit } from './boss/keys';
 import type { Player } from './shared';
 import { mostOf } from './wounds';
 import type { Room } from '../room';
@@ -122,10 +123,13 @@ export const harming = {
 
   /**
    * The class `p` plays on this map (kit.ts); assassination's officer has more health
-   * (assassination/), escort's VIP more still and a walk (vip/).
+   * (assassination/), escort's VIP more still and a walk (vip/); the Dictator his own pace (room/boss/keys.ts).
    */
   kit(this: Room, p: Player) {
     const kit = this.fierce(p);
+    if (this.ctf.boss?.boss === p.info.id) {
+      return bossKit(kit, this.ctf.boss);
+    }
     return this.ctf.hit?.officer === p.info.id
       ? officerKit(kit)
       : this.ctf.vip?.vip === p.info.id
@@ -223,6 +227,10 @@ export const harming = {
     if (shielded(this, foe, hp)) {
       return false;
     }
+    // The Dictator leaves a red time between two of his blows (room/boss.ts).
+    if (!bossLands(this, by, foe, hp)) {
+      return false;
+    }
     // A crawler's leaps and latch tell nothing (the user, 2026-12-12: no message when a crawler
     // attacks), and its leap takes LEAP_HP whatever the wave or a double damage (the playtest,
     // 2026-12-12: a crawler holding a double damage took 2).
@@ -251,8 +259,8 @@ export const harming = {
       );
     }
     const standing = !foe.state.down;
-    // The Dictator's health is his own pool (room/boss.ts): his body's goes only when it runs out.
-    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor))) > 0) {
+    // The Dictator's health is his own bars (room/boss.ts): his body's goes only with the last.
+    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor), by)) > 0) {
       return false;
     }
     [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];

@@ -17,6 +17,7 @@ import {
   PUNCH_MEMORY,
   PUNCH_STUN,
 } from '../constants/health';
+import { FAN } from '../boss/acts';
 import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
 import { forward, stumble } from '../physics';
@@ -81,7 +82,13 @@ export const striking = {
       return;
     }
     if (p.state.cut === CUT.ARC_L || p.state.cut === CUT.ARC_R) {
-      this.shoot(p, view, wave(p.state, p.info.team));
+      // The Dictator's go in a fan of three under half his bar (boss/acts.ts FAN).
+      const boss = this.ctf.boss;
+      const fan = boss?.boss === p.info.id && boss.enraged() ? [0, 1, -1] : [0];
+      fan.forEach((k, n) => {
+        const arc = wave({ ...p.state, yaw: p.state.yaw + k * FAN }, p.info.team);
+        this.shoot(p, view, { ...arc, id: (arc.id + n) & 255 });
+      });
       return;
     }
     // The hulls it meets take the cut; their crews are behind them.

@@ -77,3 +77,8 @@ def given(ref):
 def intro_terran():
     """The Terran intro, a picture the user made and gave to replace the drawn one (2026-12-24)."""
     return given('conquest-art/intro-terran-2026-12-24/intro')
+
+
+def intro_hyoko():
+    """The Hyoko intro, the user's own too (2026-12-24)."""
+    return given('conquest-art/intro-hyoko-2026-12-24/intro')

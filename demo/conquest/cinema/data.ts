@@ -18,12 +18,24 @@ const STANDS: Region = {
   // A patch of stands with no one in front: the crowd's colours.
   sample: { x: 0, y: 55, w: 40, h: 40 },
 };
+/** The Hyoko intro's stands, in the patches clear of the figures: on the user's picture (2026-12-24) the
+ * archer, the swordsman and the throne share the crowd's dark colours and would shift with it. */
+const HYOKO_STANDS: readonly Region[] = [
+  { x: 0, y: 8, w: 46, h: 88 },
+  { x: 190, y: 62, w: 90, h: 14 },
+  { x: 222, y: 76, w: 56, h: 10 },
+  { x: 288, y: 8, w: 24, h: 78 },
+  { x: 312, y: 8, w: 73, h: 20 },
+  { x: 346, y: 28, w: 39, h: 26 },
+  { x: 300, y: 66, w: 46, h: 30 },
+  { x: 426, y: 8, w: 54, h: 88 },
+].map(r => ({ ...STANDS, ...r }));
 /** The Dictator's beams down to the three fighters, the halo of his throne and the rings. */
 const BEAMS: Region = { kind: 'glow', x: 0, y: 0, w: 480, h: 180 };
 
 export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   'intro-terran': [STANDS, BEAMS],
-  'intro-hyoko': [STANDS, BEAMS],
+  'intro-hyoko': [...HYOKO_STANDS, BEAMS],
   'intro-krigare': [STANDS, BEAMS],
   // The two torches on the walls.
   'advisor-krigare': [

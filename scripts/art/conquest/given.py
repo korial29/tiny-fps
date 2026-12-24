@@ -106,3 +106,8 @@ def advisor_hyoko():
     """The Hyoko advisor, the user's own too (2026-12-24), its blocks on SIZE: by the hue, or her lips and the
     candle's glow turn brown."""
     return given('conquest-art/advisor-hyoko-2026-12-24/advisor', hue=1.8, area=0.35)
+
+
+def advisor_krigare():
+    """The Krigare advisor, the user's own too (2026-12-24), its blocks on SIZE."""
+    return given('conquest-art/advisor-krigare-2026-12-24/advisor')

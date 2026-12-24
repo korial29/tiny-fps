@@ -16,8 +16,8 @@ const turns = (...ts: Turn[]): Quat =>
 const UPRIGHT = [J.PELVIS, J.SPINE, J.CHEST, J.NECK, J.HEAD];
 
 const PINS: Record<string, Partial<Record<number, Quat>>> = {
-  // The Krigare advisor of the conquest's briefing (scripts/art/conquest/adv_krigare.py,
-  // 2026-12-16): square to the camera behind a war table, the left forearm laid forward on it,
+  // The Krigare advisor of the conquest's briefing (drawn 2026-12-16,
+  // a given picture since 2026-12-24, given.py): square to the camera behind a war table, the left forearm laid forward on it,
   // the right arm raised from the shoulder, its forearm upright and the claw beside his head.
   wartable: {
     ...Object.fromEntries(UPRIGHT.map(j => [j, turns()])),

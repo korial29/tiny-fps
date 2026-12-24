@@ -15,9 +15,9 @@ import {
   NADE,
   RIFLE_RANGE,
   RIFLE_HITS,
-  BOLT,
   BOLT_GRAZE,
   BOLT_HP,
+  boltKind,
   HEADSHOT,
 } from '../constants/guns';
 import { PLAYER_R, TICK_HZ, VEHICLE } from '../constants/core';
@@ -198,10 +198,10 @@ export const shooting = {
       if (by) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
-      if (b.power === 0 || b.power === BOLT) {
+      if (b.power === 0 || boltKind(b.power)) {
         // Rounds graze a hull: every VEHICLE.GRAZE on it (from anyone) take 1 hp; bolts every BOLT_GRAZE.
         const w = this.wear[this.rovers.indexOf(hull)];
-        w.graze = (w.graze + 1) % (b.power === BOLT ? BOLT_GRAZE : VEHICLE.GRAZE);
+        w.graze = (w.graze + 1) % (boltKind(b.power) ? BOLT_GRAZE : VEHICLE.GRAZE);
         if (!w.graze) {
           this.chip(hull, 1, b.by, b.team);
         }
@@ -273,7 +273,7 @@ export const shooting = {
         foe.state.lost = burstOf(foe.state, b.x, b.y, b.z);
       }
     };
-    if (b.power === BOLT) {
+    if (boltKind(b.power)) {
       gun(b.hp ?? BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
       // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.

@@ -159,6 +159,15 @@ export const PLASMA_MAX = 64;
 export const BOLT = 6;
 export const BOLT_SPEED = 120;
 /**
+ * Ball.power of a landing's mounted gun's bolt (assault/gun.ts), past the rockets': a vehicle's bolt but for
+ * its speed, a rifle round's (the user, 2026-12-24: "the lasers must be as fast as bullets"; 120 m/s
+ * before), and its own sound.
+ */
+export const GUN_BOLT = 24;
+export const GUN_BOLT_SPEED = RIFLE_SPEED;
+/** Whether `power` names a laser bolt, a vehicle's or a mounted gun's. */
+export const boltKind = (power?: number): boolean => power === BOLT || power === GUN_BOLT;
+/**
  * What a vehicle's bolts take (the user, 2026-11-16: stronger, they grazed like the rifle's rounds):
  * BOLT_HP from a player each one that hits him, and 1 from a hull every BOLT_GRAZE on it.
  */

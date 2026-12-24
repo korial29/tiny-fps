@@ -139,7 +139,7 @@ export const play = (
     // The landing's bunker guns: drawn, their prompt and the held one's heat (assault/gunpost.ts).
     loads.wait(
       import('../assault/gunpost').then(
-        ({ createGunPost }) => (s.guns = createGunPost(screen, world)),
+        ({ createGunPost }) => (s.guns = createGunPost(screen, world, s.audio)),
       ),
     );
     // Its shell fire: the marks, the whistles, the bursts and the craters (assault/shells/).

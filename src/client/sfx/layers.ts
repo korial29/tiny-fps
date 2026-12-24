@@ -48,4 +48,7 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   ...CLAWS,
+  // MOUNTED_SHOT, MOUNTED_TAIL: the landing's mounted gun (gunshot/), which the guns' chunk brings.
+  [],
+  [],
 ];

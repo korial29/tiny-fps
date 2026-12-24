@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUN_RANGE } from '../../assault/data';
 import type { Seat } from '../../assault/types';
-import { BOLT_SPEED } from '../../constants/guns';
+import { GUN_BOLT_SPEED } from '../../constants/guns';
 import { TICK_HZ } from '../../constants/core';
 import { spawn } from '../../physics';
 import { MODE } from '../../types';
@@ -48,10 +48,11 @@ describe('Lay', () => {
     }
     z -= 7 / TICK_HZ;
     const off = (ahead: number) => Math.abs(turn(want[0], aimAt(SEAT, [10, 1.1, z + ahead])[0]));
-    const flight = 90 / BOLT_SPEED;
+    const flight = 90 / GUN_BOLT_SPEED;
     // Within a body of him: it missed by over 5 m before (2026-12-22).
     expect(off(7 * flight) * 90).toBeLessThan(1);
-    expect(off(0) * 90).toBeGreaterThan(4);
+    // The runner covers 1.6 m in that flight: it aims ahead of him, not at him.
+    expect(off(0) * 90).toBeGreaterThan(1.2);
   });
 
   it('starts wide on a man just come out and narrows as it fires', () => {

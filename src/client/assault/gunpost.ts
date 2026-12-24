@@ -6,6 +6,7 @@
 // prompt of E at a gun; the held gun's heat bar.
 import { GUN_HEAT } from '../../shared/assault/data';
 import { gunsOf } from '../../shared/assault/gun';
+import type { Seat } from '../../shared/assault/types';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -17,6 +18,7 @@ import { OUT_HINT } from '../hud/text';
 import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
+import type { Audio } from '../sfx/audio';
 import { quatOf } from '../shape/vec';
 import { DROOP, FAR, GLOW_COLD, GLOW_HOT, SHAKE } from './data';
 import { NEAR, VENT_COLD, VENT_HOT } from './gun/data';
@@ -27,6 +29,7 @@ import { createHeatBar } from './heat';
 import { LEAVE_ACT, gunAct } from './hint';
 import { muzzles } from './muzzle';
 import type { Firing } from './muzzle';
+import { createReport } from './report';
 import { createReticle } from './reticle';
 import { createShake } from './shake';
 import type { Shake } from './shake';
@@ -65,7 +68,7 @@ export interface GunPost {
    * recoils them by it. Returns the held one's for the camera, `zoom` (0 to 1) in; undefined off a gun.
    */
   shake(held: Held, a: AssaultState | undefined, dt: number, zoom: number): Shake | undefined;
-  /** After shake(): the muzzles that fired flash, and the bolts leave them (muzzle.ts); `bodies` with the own one, `you`, on his live look. */
+  /** After shake(): the guns that fired are heard (report.ts), their muzzles flash, and the bolts leave them (muzzle.ts); `bodies` with the own one, `you`, on his live look. */
   fire(
     tracer: Pick<Tracer, 'flash' | 'guns'>,
     bodies: readonly PlayerState[],
@@ -95,6 +98,9 @@ const STRAIGHT: [Vec3, Vec3, Vec3] = [
   [0, 0, -1],
 ];
 
+/** A seat's pivot. */
+const at = ([x, y, z]: Seat): Vec3 => [x, y, z];
+
 /** `at`, `d` metres back along the unit look `ahead`. */
 const behind = (at: Vec3, ahead: Vec3, d: number): Vec3 => [
   at[0] - ahead[0] * d,
@@ -102,7 +108,11 @@ const behind = (at: Vec3, ahead: Vec3, d: number): Vec3 => [
   at[2] - ahead[2] * d,
 ];
 
-export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
+export const createGunPost = (
+  screen: HTMLElement,
+  world: World,
+  audio?: Pick<Audio, 'play' | 'bank'>,
+): GunPost => {
   const def = world.def.assault!;
   const guns = gunsOf(def);
   // Near and far (gun/model.ts), built with the chunk.
@@ -133,6 +143,10 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       : place(o, src, at, axes, [0, 0, 0], 1);
   const bar = createHeatBar(screen);
   const reticle = createReticle(screen);
+  /** The guns heard (report.ts); none on a page without sound. */
+  const report = audio && createReport(audio);
+  /** The seconds the last shake() moved on by. */
+  let step = 0;
   /** When the own player mounted the gun he holds, ms; -1 off a gun. */
   let since = -1;
   /** Each gun's kick, and what it is now. */
@@ -163,6 +177,7 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       });
     },
     shake(held, a, dt, zoom) {
+      step = dt;
       shakes.forEach((shake, k) => {
         const g = a?.guns[k];
         kicks[k] =
@@ -181,6 +196,10 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
         // Off his gun as predicted, the own one is not the snapshot's gunner any more.
         if (p && kick && (p.id !== you || held?.k === k)) {
           firing.push({ seat, by: p.id, yaw: p.yaw, pitch: p.pitch, kick });
+          const own = p.id === you;
+          report?.gun(k, kick.shot, step, own ? undefined : at(seat), own && held?.hot);
+        } else {
+          report?.gun(k, false, step, at(seat));
         }
       });
       muzzles(tracer, firing);

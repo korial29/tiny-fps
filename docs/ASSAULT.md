@@ -267,8 +267,9 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
   body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
-  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 130 m since the beach is longer, 90 before) at 12 a second, 2 of the 8
-  health each (the user, 2026-12-22: "raise their damage"; 1 before): four hits down a bare runner. The heat is
+  weapon. FIRE streams laser bolts (`GUN_BOLT`, 400 m/s as the rifle's rounds since the user, 2026-12-24: "as fast as bullets"; a
+  vehicle's 120 before; 130 m) at 12 a second, `GUN_HP` 2 of the 8 health each (3 until that day, "reduce the damage a
+  little"): four hits down a bare runner. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
   inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
@@ -284,7 +285,9 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   tighter zoomed (`assault/reticle.ts`); the other weapons keep their dot.
 - Kick (the user, 2026-12-23): each bolt drives one barrel's muzzle 20 cm into its jacket, left and right in turn,
   on everybody's guns; its gunner's eye, roll (about 0.3°) and view width jolt with it, half as much zoomed
-  (`assault/shake.ts`, `SHAKE`). The look never moves.
+  (`assault/shake.ts`, `SHAKE`; about three times as strong since the user, 2026-12-24). The look never moves.
+- Heard (the user, 2026-12-24: "not punchy enough"; `assault/report.ts`, `sfx/gunshot/`): its own heavy shot, with each kick
+  drawn and so with no round trip for its gunner, a boom rolling off as a burst ends, steam as the own gun overheats.
 - Shots seen (the user, 2026-12-23): a green flash and its light at the barrel that fires, and the green bolt drawn from
   that muzzle, for every gunner (`assault/muzzle.ts`, `Tracer.guns`).
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun

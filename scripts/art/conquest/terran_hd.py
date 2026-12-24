@@ -2,14 +2,18 @@
 arena by the Dictator's light. Redrawn on 2026-12-23 (the user, for the three intros: "refaire les 3
 versions, corriger ce qui ne va pas, améliorer les postures et réalisme"): the figures before wore the
 old bodysuit, burnt by the game's sun, and aimed at nothing. Now they wear the game's combat uniform,
-each reacts in his own way, and all three look up at the one who took them:
+each reacts in his own way, two looking up at the one who took them, the third spent, at the sand:
 
 - left, the last to come, his back still in the beam's scan lines: braced over a bent knee, helmet on, the
   rifle shouldered and trained on the throne;
 - in the middle, farther, seen from behind: on his feet, his weight on one leg, the rifle low, a fist
   closed, his head lifted to the throne;
-- right, down on a knee, a fist in the sand, the rifle held out low in the other, his face coming up: bald, the
-  blunt profile (the approved identity);
+- right, down on a knee, a fist in the sand, his head hanging, his eyes on the ground before that fist,
+  the rifle laid along his raised thigh, its muzzle low, the forearm that holds it on his knee: bald, the
+  blunt profile (the approved identity). His head was lifted and the rifle held out level at arm's length
+  until the user, later on 2026-12-23: "le marine de droite ne va pas du tout, sa main avec son arme et sa
+  tête relevée, il vaut mieux qu'il regarde le sol". His near shoulder
+  and his back are remade in relief (bowed_back.py);
 - the bodies are the game's model staged for the picture (scripts/art/pose/terran.ts) and lit by the
   Dictator's own light (solid.py, snatch.py); the arena and its crowd are arena_hd.py's, he
   dictator_hd.py's, unchanged.
@@ -21,13 +25,14 @@ import numpy as np
 
 from .arena import CX, rests, seat
 from .arena_hd import background, light, with_masks
+from .bowed_back import mould
 from .dictator_hd import KEEP as SKIN_KEEP, DRESS, king
 from .realism import Picture, hexf, quantise
 from .snatch import GOLD, arriving, beams, pool, sparks, stand, streaming
 from .solid import Lamp
 
 W, H = 960, 360
-BODIES = 'conquest-art/intro-terran-2026-12-23/'  # pose/dump.mjs terran
+BODIES = 'conquest-art/intro-terran-2026-12-23b/'  # pose/dump.mjs terran
 EYE_WHITE = '#f4f0ea'  # his eye's glint, too small for the palette's cut: kept as it is
 
 # Each material: dark, middle and light colour, how the capture's luma maps onto them (gain), and
@@ -120,41 +125,50 @@ def features(at, dots, way=1):
     return touch
 
 
-# The one on his knee, in profile, looking up: brow down over the eye, the nostril, a shut mouth, the
-# jaw's muscle, the ear, the shaved scalp's edge. Laid by hand: at this size the model's are a pixel.
-RISING = ([(x, -6, FOLD, 0.9) for x in (5, 6, 7, 8, 9)] + [(4, -5, FOLD, 0.8), (10, -5, SHADE, 0.8)]
-          + [(5, -4, DEEP, 0.8), (6, -4, DEEP, 1), (7, -4, DEEP, 1), (8, -4, FOLD, 1), (9, -4, SHADE, 1)]
-          + [(6, -3, hexf(EYE_WHITE), 1), (7, -3, DEEP, 1), (8, -3, hexf('#b8b4b8'), 0.9), (9, -3, FOLD, 0.8), (5, -3, SHADE, 0.8)]
-          + [(6, -2, SHADE, 0.8), (7, -2, SHADE, 0.9), (8, -2, SHADE, 0.7), (9, -1, SHADE, 0.45), (10, 0, SHADE, 0.35)]
-          + [(3, 1, SHADE, 0.7), (4, 1, SHADE, 0.8), (3, 2, DEEP, 0.85), (4, 2, FOLD, 0.8), (5, 1, SHADE, 0.6), (6, 2, SHADE, 0.4), (7, 4, SHADE, 0.4)]
-          + [(1, 9, FOLD, 0.9), (2, 9, DEEP, 0.9), (3, 9, DEEP, 0.9), (4, 9, FOLD, 0.9), (5, 9, SHADE, 0.7), (6, 10, SHADE, 0.6)]
-          + [(1, 8, SHADE, 0.6), (2, 8, SHADE, 0.6), (3, 8, SHADE, 0.5), (1, 11, SHADE, 0.6), (2, 11, SHADE, 0.7), (3, 11, SHADE, 0.5)]
-          + [(14, 9, SHADE, 0.35), (15, 10, SHADE, 0.45), (15, 11, SHADE, 0.5), (14, 12, SHADE, 0.45), (13, 13, SHADE, 0.35)]
-          + [(21, y, FOLD, 0.6) for y in range(1, 8)] + [(22, 0, FOLD, 0.8), (23, -1, SHADE, 0.9), (24, -1, SHADE, 0.9), (25, 0, FOLD, 0.8)]
-          + [(26, 1, FOLD, 0.8), (26, 2, FOLD, 0.8), (26, 3, FOLD, 0.8), (25, 4, FOLD, 0.8), (25, 5, FOLD, 0.8), (24, 6, FOLD, 0.8), (23, 7, FOLD, 0.8), (22, 8, FOLD, 0.8)]
-          + [(22, 1, WARM, 0.9), (23, 0, PALE, 0.8), (24, 0, WARM, 0.9), (25, 1, WARM, 0.9), (25, 2, WARM, 0.9), (22, 6, WARM, 0.9), (22, 7, WARM, 0.8)]
-          + [(23, 2, DEEP, 0.7), (24, 2, FOLD, 0.8), (23, 3, DEEP, 0.7), (24, 3, FOLD, 0.8), (23, 4, FOLD, 0.8)])
+# The one on his knee, his head hanging, in profile: the brow down over a lowered lid, the nostril, a shut
+# mouth, the jaw, the ear. Laid by hand, in the picture's pixels: at this size the model's are a pixel.
+BOWED = ([(708, 211, FOLD, 0.7), (709, 210, FOLD, 0.9), (710, 209, DEEP, 0.7), (711, 208, FOLD, 1), (712, 207, FOLD, 1), (713, 206, FOLD, 0.9), (714, 206, SHADE, 0.9), (715, 205, SHADE, 0.7)]
+         + [(710, 211, FOLD, 0.7), (711, 210, FOLD, 0.8), (712, 209, SHADE, 0.9), (713, 208, SHADE, 0.8)]
+         + [(711, 212, WARM, 0.9), (712, 211, WARM, 1), (713, 210, WARM, 1), (714, 209, WARM, 0.8)]
+         + [(712, 213, DEEP, 1), (713, 212, DEEP, 1), (714, 211, DEEP, 1), (715, 210, FOLD, 1), (716, 209, FOLD, 0.8), (717, 208, SHADE, 0.7)]
+         + [(715, 211, hexf('#b8b4b8'), 0.9), (713, 213, DEEP, 0.9), (714, 212, DEEP, 0.9), (716, 210, SHADE, 0.9), (715, 212, FOLD, 0.7), (714, 213, SHADE, 0.7), (716, 211, SHADE, 0.7)]
+         + [(714, 216, FOLD, 0.6), (715, 217, DEEP, 0.9), (716, 216, FOLD, 0.9), (716, 215, SHADE, 0.8), (715, 214, SHADE, 0.5)]
+         + [(718, 215, SHADE, 0.7), (719, 214, SHADE, 0.6), (719, 216, SHADE, 0.4)]
+         + [(718, 219, DEEP, 0.8), (719, 219, DEEP, 1), (720, 218, DEEP, 0.9), (721, 218, FOLD, 1), (722, 219, FOLD, 0.7)]
+         + [(720, 220, WARM, 0.6), (721, 220, WARM, 0.4)]
+         + [(728, 220, SHADE, 0.6), (729, 218, SHADE, 0.6), (730, 216, SHADE, 0.6), (730, 214, SHADE, 0.5), (731, 212, SHADE, 0.5)]
+         + [(724, 199, PALE, 0.8), (725, 199, PALE, 0.8), (726, 200, PALE, 0.8), (727, 201, PALE, 0.7), (727, 202, WARM, 0.9), (728, 203, WARM, 0.9), (728, 204, WARM, 0.9), (728, 205, WARM, 0.9), (727, 206, PALE, 0.6), (728, 206, WARM, 0.8)]
+         + [(723, 200, FOLD, 0.7), (723, 201, FOLD, 0.8), (724, 203, FOLD, 0.8), (724, 204, FOLD, 0.7), (725, 205, FOLD, 0.8), (726, 206, FOLD, 0.8), (727, 207, FOLD, 0.8), (728, 207, FOLD, 0.8)]
+         + [(724, 201, SHADE, 0.7), (725, 201, FOLD, 0.8), (725, 202, DEEP, 0.7), (726, 203, DEEP, 0.7), (726, 204, FOLD, 0.8), (729, 202, FOLD, 0.7), (729, 204, FOLD, 0.7), (729, 206, FOLD, 0.7)])
 KNUCKLE = hexf('#7a6a58')
 # His left fist in the sand, its back to us: the four knuckles, dark between them.
-FIST = ([(x, y + k, DEEP, 0.75) for x, y in ((7, 143), (10, 145), (13, 147)) for k in (0, 1, 2)]
-        + [(x, y, KNUCKLE, 1) for x, y in ((6, 144), (8, 145), (9, 145), (11, 147), (12, 147), (14, 149))])
-# His right fist round the grip, at the end of the arm held out: the back of the hand from the cuff, four
-# fingers closed one over the other, bare past the cut gloves. The model's was lost in the steel's shade.
-HOLD = ("........xxhhhhhx...",
-        "......xxhhmmmmmmx..",
-        ".xxxxxhhmmmmmmmmmx.",
-        "xsshhhhxmmmmmmmmmmx",
-        "xsShmmmhxmmmmmmmmdx",
-        "xxxxxxxxhmmmmmmmdx.",
-        "xsshhhhhxmmmmmmmdx.",
-        "xsShmmmmxmmmmmmddx.",
-        "xxxxxxxxhmmmmmddx..",
-        ".xsshhhhxmmmmmdx...",
-        ".xsSmmmmxmmmmddx...",
-        "..xxxxxxxmmmddx....",
-        "...xsShmmxmddx.....",
-        "....xxxxxxxxx......")
-TINTS = {'x': hexf('#1c1512'), 'h': hexf('#8a7660'), 'm': hexf('#5e4e40'), 'd': hexf('#3a2e27'), 's': PALE, 'S': SHADE}
+FIST = ([(x, y + k, DEEP, 0.75) for x, y in ((734, 331), (737, 333), (740, 335)) for k in (0, 1, 2)]
+        + [(x, y, KNUCKLE, 1) for x, y in ((732, 330), (733, 330), (735, 332), (736, 332), (738, 334), (739, 334), (741, 336), (742, 336))])
+# His right hand round the grip, as large as the planted fist, seen from the palm's side, past the steel:
+# the forefinger's tip on the trigger, the thumb over, three fingers closed under it, bare past the cut
+# gloves, the grip between their tips and the heel of the hand; then his sleeve, on both sides of the
+# magazine, up to the elbow behind the rifle. The model's hand was lost in the steel's shade, and the
+# first one laid here half the other's size (the user, 2026-12-23: "cohérent avec un corps humain").
+HOLD = ("....xxxxx............................",
+        "...xhhssx..........................DD",
+        "...xmmSSx..........................DD",
+        "....xxxxx..........................DD",
+        "........xxxxxxxxxxxxxxxxx..........DD",
+        "..xxxxxxsshhhhhhmmmxxbBBB..........DD",
+        ".xhhhssxssShhhmmmmmmxbBBB..........Dx",
+        ".xhmmSSxxxxxhhmmmmmmxbBBD..........x.",
+        ".xxxxxxx...xxhmmmmmmxBBBD............",
+        ".xhhhssx....xhmmmmmmxBBDD............",
+        ".xhmmSSx....xhmmmmmdxBBDD............",
+        ".xxxxxxx....xhmmmmddxBDDx............",
+        "..xhhhssx...xmmmmddxBBDDx............",
+        "..xhmmSSx...xmmmddxxBDDx.............",
+        "..xxxxxxx...xxddxx.xxxx..............",
+        "...xhhssx....xxx.....................",
+        "...xmmSSx............................",
+        "....xxxxx............................")
+TINTS = {'x': hexf('#1c1512'), 'h': hexf('#8a7660'), 'm': hexf('#5e4e40'), 'd': hexf('#3a2e27'), 's': PALE, 'S': SHADE,
+         'b': hexf(BLUES[6]), 'B': hexf(BLUES[5]), 'D': hexf(BLUES[3])}
 
 
 def hold(c, cover, x, y):
@@ -193,8 +207,8 @@ def intro_terran():
     cover = np.zeros((H, W), bool)
     stand(c, cover, BODIES + 'stand', middle, 104, 195, dye, lamps(0), touch=features((490, 132), NAPE + LOOSE))
     aim = stand(c, cover, BODIES + 'aim', left, 156, -84, dye, lamps(-1), touch=features((207, 96), AIMING, -1))
-    land = stand(c, cover, BODIES + 'land', right, 158, 84, dye, lamps(1), touch=features((721, 186), RISING + FIST))
-    hold(c, cover, 662, 257)
+    land = stand(c, cover, BODIES + 'land', right, 158, 84, dye, lamps(1), touch=features((0, 0), BOWED + FIST), mould=mould)
+    hold(c, cover, 689, 260)
     for at, reach in ((left, 92), (middle, 62), (right, 104)):
         sparks(c, at, reach, rnd, cover)
     arriving(c, aim, -1, 108, 206)

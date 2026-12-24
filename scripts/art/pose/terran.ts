@@ -1,6 +1,6 @@
 // The Terran intro's three soldiers (scripts/art/conquest/terran_hd.py; the user, 2026-12-23: "refaire
 // les 3 versions, corriger ce qui ne va pas, améliorer les postures et réalisme"): torn from their ship,
-// each lands in his own way, all three aware of the Dictator above.
+// each lands in his own way, two of them already looking up at the Dictator, the third at the sand.
 import type { Stage } from './stage';
 
 export const TERRAN: Record<string, Stage> = {
@@ -55,30 +55,35 @@ export const TERRAN: Record<string, Stage> = {
     },
     left: { at: [-0.36, 0.85, 0.12], thumb: [-0.45, 0.2, 1], elbow: [-0.8, 0, -1] },
   },
-  // The first down: on a bent knee, a fist in the sand, the rifle clear of it, his head coming up.
+  // The first down, spent by it: on a bent knee, a fist in the sand, his head hanging in the line of his
+  // back, his eyes on the ground before that fist; the rifle along the raised thigh, muzzle low, the
+  // forearm on the knee (the user, 2026-12-23: "sa main avec son arme et sa tête relevée, il vaut mieux
+  // qu'il regarde le sol"; before, he looked up, the rifle level at the end of a straight arm).
   land: {
     rank: 1,
-    hips: [0.03, 0.53, -0.07],
+    hips: [0.03, 0.51, -0.07],
     pelvis: [6, -40, 8],
-    spine: [4, -66, 12],
-    chest: [2, -78, 19],
-    neck: [4, -24, 6],
-    head: [6, 24, 2],
+    spine: [4, -63, 14],
+    chest: [2, -73, 23],
+    neck: [4, -70, 8],
+    head: [6, -52, 4],
     blades: [
-      [-4, 14],
-      [6, 0],
+      [-10, 14],
+      [4, -8],
     ],
     feet: [
       { at: [-0.13, 0.12, -0.5], turn: [4, -62], knee: [-0.1, -1, 0.5], toes: 55 },
-      { at: [0.19, 0.06, 0.6], turn: [-10, 0], knee: [0.3, 1, 0.3] },
+      { at: [0.19, 0.06, 0.55], turn: [-10, 0], knee: [0.3, 1, 0.3] },
     ],
     rifle: {
-      butt: [0.1, -0.3, 0.14],
-      way: [0.05, -0.14, 1],
-      side: [0.5, -0.86, -0.1],
-      elbow: [0.6, 0.5, -0.6],
+      butt: [0.0, -0.23, -0.05],
+      way: [-0.03, -0.38, 1],
+      side: [1, 0, 0],
+      elbow: [0.8, 0.3, -0.6],
     },
-    left: { at: [-0.23, 0.02, 0.44], thumb: [0.3, 0, 1], elbow: [-0.6, 0.2, -1] },
+    left: { at: [-0.23, 0.02, 0.4], thumb: [0.3, 0, 1], elbow: [-0.6, 0.2, -1] },
+    // The rig's forearm is one head long: a man's is a quarter more (the user, 2026-12-23: "cohérent avec un corps humain").
+    propped: 0.05,
     anger: 1,
   },
 };

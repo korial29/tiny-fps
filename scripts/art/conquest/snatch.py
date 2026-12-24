@@ -118,12 +118,14 @@ def crumple(g, strength=0.5):
 
 
 def stand(c, cover, ref, at, scale, deg, dye, lamps, sky=SKY, eye=1.0, dark=0.72, touch=None, rim=0.55, gain=1.0,
-          glowing=(1.0, 0.66, 0.25)):
+          glowing=(1.0, 0.66, 0.25), mould=None):
     """The body `ref` (REFS) on the picture, its feet's origin at the pixel `at`, `scale` pixels a metre,
     seen from `deg`. `dye(view)` gives its albedo, its shine's strength and exponent, its cloth's share
     and what glows (of the colour `glowing`); `lamps[0]` is the light his shadow falls away from. `touch(put, joint)` paints his
-    details over it. Returns his mask."""
+    details over it. `mould(view, at)` remakes a part of him before the light. Returns his mask."""
     g = view(ref, scale, deg, eye)
+    if mould:
+        g = mould(g, at)
     albedo, strength, power, cloth, glow = dye(g)
     n = unit(g.normal * (1 - cloth[..., None]) + crumple(g) * cloth[..., None])
     lit = shade(g, albedo, (strength, power), lamps, sky, n) * gain

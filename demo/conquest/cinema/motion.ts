@@ -2,7 +2,7 @@
 // no image of its own. Each region picks its pixels by colour once, then each frame rewrites
 // only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, a
 // crowd whose heads bob a pixel, and ash that falls. Pure: picture.ts puts the frames on the canvas.
-import { ASH, CROWD, PERIOD, SCAN, SWING } from './data';
+import { ASH, CROWD, PALE, PERIOD, SCAN, SWING } from './data';
 
 export interface Rect {
   x: number;
@@ -23,6 +23,9 @@ export interface Region extends Rect {
   /** A pulse's: it only brightens, for a fire whose yellow heart turns green when dimmed (the raid's
    * rift on the user's picture, 2026-12-24). */
   lift?: boolean;
+  /** A round pulse's: it pales towards white, for a yellow sky whose red is already full: brighter, only its
+   * green rose (the frontier's sun on the user's picture, 2026-12-24). */
+  pale?: boolean;
 }
 
 /** A round pulse's strength at a pixel: 1 at the region's centre, 0 from its ellipse out. */
@@ -159,7 +162,13 @@ export const createMotion = (
               : r.lift
                 ? 0.5 + wave / 2
                 : wave;
-            shade(out, i, 1 + SWING[r.kind] * swing);
+            if (r.pale) {
+              for (let j = i * 4; j < i * 4 + 3; j++) {
+                out[j] = base[j] + (255 - base[j]) * PALE * swing;
+              }
+            } else {
+              shade(out, i, 1 + SWING[r.kind] * swing);
+            }
           }
         } else if (r.kind == 'flicker') {
           const tick = Math.floor(t * 12);

@@ -88,6 +88,25 @@ describe('the pictures’ motion', () => {
     expect(edge).toBeLessThanOrEqual(1);
   });
 
+  it('pales a yellow sky without a green tint', () => {
+    const w = 20;
+    const d = new Uint8ClampedArray(w * w * 4);
+    for (let i = 0; i < w * w; i++) {
+      d.set([254, 246, 160, 255], i * 4);
+    }
+    const m = createMotion(d, w, [{ kind: 'pulse', x: 0, y: 0, w, h: w, round: true, pale: true }]);
+    let most = 0;
+    for (let t = 0; t < 4; t += 0.1) {
+      const out = d.slice();
+      m.step(t, out);
+      for (let i = 0; i < w * w; i++) {
+        expect(out[i * 4]).toBeGreaterThanOrEqual(out[i * 4 + 1]);
+        most = Math.max(most, out[i * 4 + 2] - 160);
+      }
+    }
+    expect(most).toBeGreaterThan(15);
+  });
+
   it('only brightens with a lifted pulse, so a yellow fire never turns green', () => {
     const w = 12;
     const d = new Uint8ClampedArray(w * w * 4);

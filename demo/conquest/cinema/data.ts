@@ -64,7 +64,8 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 336, y: 130, w: 30, h: 24 },
     { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
   ],
-  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48, round: true }],
+  // The sun of the user's picture (2026-12-24), its glow alone: the disc is white already.
+  'briefing-frontier': [{ kind: 'pulse', x: 376, y: 28, w: 56, h: 56, round: true, pale: true }],
   // The flare, the two fires and the explosion's, on the user's picture (2026-12-24).
   'briefing-defence': [
     { kind: 'pulse', x: 292, y: 0, w: 52, h: 52, round: true },
@@ -332,6 +333,8 @@ export const CORNER: ReadonlySet<string> = new Set(['briefing-raid']);
 
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;
+/** How far a pale pulse goes towards white at its height. */
+export const PALE = 0.24;
 /** Seconds a glow's wave takes to come round, and the pulse's. */
 export const PERIOD = { glow: 2.6, pulse: 3.4 } as const;
 /** The crowd: columns of this many pixels bob alone, one in this many up at a time, this often a second. */

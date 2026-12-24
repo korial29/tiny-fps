@@ -34,7 +34,7 @@ export const modelCams = (view = {}, tile = {}) => {
     // is: its marine in his combat-ready idle, legs apart (scripts/art/title.py, 2026-12-23).
     posterlow: { orbit: { away: 6, fov: 27, deg: -25, eye: 0.45, at: 0.95 } },
     // The same head to soles from behind on his right, so the rifle he aims shows past his shoulder:
-    // the defenders of the conquest's defence briefing, holding it (2026-12-21).
+    // a man at a wall, holding it (2026-12-21, for the conquest's first defence briefing).
     backq150: { orbit: { away: 9, fov: 15.5, deg: -150, eye: 1.0, at: 0.92 } },
     backq135: { orbit: { away: 9, fov: 15.5, deg: -135, eye: 1.0, at: 0.92 } },
     // Head to soles from straight on his right, the rifle's length ahead of him in the frame: the run

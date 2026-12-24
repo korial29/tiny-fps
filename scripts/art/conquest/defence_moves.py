@@ -13,7 +13,7 @@ from .raid_given import RESERVED
 from .realism import Picture
 
 # From the farthest. The wave keeps the names it had by place: the first behind our right man, the fourth the near one, the
-# last behind him. The three who only run still do (defence_hd.py, cinema/data.ts).
+# last behind him. The three who only run still do (cinema/data.ts).
 WAVE = ('last', 'sixth', 'third', 'first', 'fifth', 'second', 'fourth')
 SHOOT = ('second', 'third', 'fourth', 'fifth')
 CROSSED = ('fifth', 'second')  # our flashes lie over their legs in the picture

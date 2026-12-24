@@ -1,5 +1,5 @@
 """The defence briefing (capture the flag, defended): the picture the user made and gave to replace the drawn
-one (2026-12-24, defence_hd.py). Our three marines behind the sandbags under our flag, their wave running at
+one (2026-12-24). Our three marines behind the sandbags under our flag, their wave running at
 us beneath a falling flare.
 
 It sits on the same grid as the raid's, 960 x 360 blocks 3.467 pixels wide (raid_given.py): each block gives its

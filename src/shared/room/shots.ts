@@ -33,7 +33,15 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, loft, radiusOf, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
-import { arrowKind, HOOK, HOOKED, HOOK_BACK, SMOKE_TICKS, ninjaKind } from '../ninja/constants';
+import {
+  arrowKind,
+  BOMB_HP,
+  HOOK,
+  HOOKED,
+  HOOK_BACK,
+  SMOKE_TICKS,
+  ninjaKind,
+} from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { headOn } from '../headshot/line';
 import { FALL, LIMB, MODE } from '../types';
@@ -145,7 +153,9 @@ export const shooting = {
         return;
       }
       const arm = armOfBall(b, by && this.kit(by));
-      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r, NADE_HP, FRAG.NADE, arm) && by) {
+      // A ninja's bomb, not a missile from his seat in a vehicle.
+      const most = by && this.kit(by).ninja && !b.missile ? BOMB_HP : NADE_HP;
+      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r, most, FRAG.NADE, arm) && by) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
       return;
@@ -304,7 +314,14 @@ export const shooting = {
       // The pistol's plasma, plain or charged (PLASMA_HP a shot): some kits' (the Hunter's) hit harder.
       gun((b.power ?? 1) * PLASMA_HP * ((by && this.kit(by).pistol) || 1), b.back, true);
     } else if (
-      this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz), arm)
+      this.harm(
+        foe,
+        this.tally(foe, CUTS[b.arc].hp * (by ? this.kit(by).blade : 1)),
+        by,
+        FRAG.BLADE,
+        felled(FALL.STRUCK, b.dx, b.dz),
+        arm,
+      )
     ) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };

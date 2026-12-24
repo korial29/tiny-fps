@@ -51,7 +51,7 @@ export interface Player {
   graze?: number;
   /** The balls his katana sent back (deflect()), u8: they name the new ones. */
   parries?: number;
-  /** Half points of damage on him toward the next hp, a ninja's guns' (shot()); and who last railed him. */
+  /** Half points of damage on him toward the next hp, a ninja's blows' among others (tally()); and who last railed him. */
   halves?: number;
   railer?: Player;
   /** The punches he took toward the next hp (every PUNCH_HITS take one), those toward a stun, and the host tick of the last. */

@@ -1,6 +1,6 @@
 import { PARRY, PARRY_WIDE } from '../../shared/constants/blade';
 import { RULES, TICK_HZ } from '../../shared/constants/core';
-import { NADE_HP, NADE_R } from '../../shared/constants/guns';
+import { NADE_R } from '../../shared/constants/guns';
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
@@ -18,6 +18,7 @@ import {
   REAP,
   SHURIKEN_FAN,
   SHURIKEN_HP,
+  BOMB_HP,
 } from '../../shared/ninja/constants';
 
 /** The menu of a game paused by Escape (the user, 2026-11-12): play on, then the two parts of the title screen it opens, then leave. */
@@ -67,7 +68,7 @@ export const rolesOf = (
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. ${ranked ? 'His rank gives him his own weapons' : 'He finds his own weapons on the racks'}: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: any arrow puts a foe down and severs the head or limb it hits, a fuller draw flies faster; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${NADE_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; a click throws one, hold to throw it further, up to ${BOMB_CHARGE / TICK_HZ} s; G throws a smoke bomb that hides everyone inside, from the bots too, held the same way).`,
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. ${ranked ? 'His rank gives him his own weapons' : 'He finds his own weapons on the racks'}: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: any arrow puts a foe down and severs the head or limb it hits, a fuller draw flies faster; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${BOMB_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; a click throws one, hold to throw it further, up to ${BOMB_CHARGE / TICK_HZ} s; G throws a smoke bomb that hides everyone inside, from the bots too, held the same way).`,
     'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],

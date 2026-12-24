@@ -158,6 +158,16 @@ export const harming = {
   },
 
   /**
+   * The whole points `foe` loses to a hit of `hp`, which may hold a fraction: the rest is kept on him
+   * (`halves`, in half points) toward the next.
+   */
+  tally(this: Room, foe: Player, hp: number): number {
+    const bank = (foe.halves ?? 0) + hp * 2;
+    foe.halves = bank % 2;
+    return Math.floor(bank / 2);
+  },
+
+  /**
    * `hp` of a gun's damage to `foe` from `by`: as his class deals it (Kit.damage, a ninja's half), the
    * half points kept on `foe` toward the next, the hit going (dx, dz). True when he went down; `how`
    * is the FRAG then, `arm` the weapon (ARM; armOf() of `how` when unset). A ball sent back
@@ -174,11 +184,8 @@ export const harming = {
     back = false,
     arm?: number,
   ): boolean {
-    const bank = (foe.halves ?? 0) + hp * 2 * (by && !back ? this.kit(by).damage : 1);
-    foe.halves = bank % 2;
-    return (
-      bank >= 2 && this.harm(foe, Math.floor(bank / 2), by, how, felled(FALL.SHOT, dx, dz), arm)
-    );
+    const whole = this.tally(foe, hp * (by && !back ? this.kit(by).damage : 1));
+    return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 
   /**

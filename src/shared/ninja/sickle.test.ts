@@ -137,13 +137,14 @@ describe('the kusarigama’s sickle through the room', () => {
     for (let k = 0; k < REAP.ticks; k++) {
       d.tick(RAIL | FIRE);
     }
-    expect(d.foes.map(lost)).toEqual([2, 2, 2, 2]);
+    expect(d.foes.map(lost)).toEqual([1, 1, 1, 1]);
     expect(d.foes.map(f => f.stun)).toEqual([0, 0, 0, 0]);
     expect(d.p.hits).toBe(1);
     for (let k = 0; k < REAP.ticks; k++) {
       d.tick(RAIL | FIRE);
     }
-    expect(d.foes.map(lost)).toEqual([4, 4, 4, 4]);
+    // The half point each sweep leaves counts toward the next (Room.tally()).
+    expect(d.foes.map(lost)).toEqual([3, 3, 3, 3]);
   });
 
   it('reaps as far as its reach, and through no wall', () => {
@@ -153,7 +154,7 @@ describe('the kusarigama’s sickle through the room', () => {
     for (let k = 0; k < REAP.ticks; k++) {
       d.tick(RAIL | FIRE);
     }
-    expect(d.foes.map(lost)).toEqual([REAP.hp, 0, 0]);
+    expect(d.foes.map(lost)).toEqual([Math.floor(REAP.hp), 0, 0]);
   });
 
   it('strikes the foe it has hooked as he arrives, on its own, and lets him go', () => {

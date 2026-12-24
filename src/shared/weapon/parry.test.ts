@@ -54,7 +54,7 @@ describe('the ninja’s parry', () => {
     const m = match();
     m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
     const turns: number[] = [];
-    for (let k = 0; k < 200; k++) {
+    for (let k = 0; k < 350; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
       m.put(m.bob, 10, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });
       m.ticks(SNAP_EVERY);
@@ -119,7 +119,7 @@ describe('the ninja’s parry', () => {
     const m = match();
     m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
     const seen = new Set<number>();
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < 20; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
       // 25 m off: at PLASMA_SPEED a ball sent straight back flies two ticks, a snapshot's.
       m.put(m.bob, 25, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });

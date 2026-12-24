@@ -1082,7 +1082,7 @@ With the katana in hand the ninja meets the shots that come at him and strikes t
   feet: not in a cut, a punch or charging one (the user: only when passive), not
   hanging, climbing, seated or stumbling (`fends()`, blade.ts). Walking,
   running, sprinting or in the air, he parries.
-- How often: `Kit.parry`, `PARRY` (0.7) for the ninja, 0 for the others. The
+- How often: `Kit.parry`, `PARRY` (0.4, 0.7 before 2026-12-24) for the ninja, 0 for the others. The
   host rolls it (`roll()`, a hash of the tick, the ball and the ninja: the same
   match plays the same).
 - What: the ball ends on his blade (its burst, no hit for its shooter), and one

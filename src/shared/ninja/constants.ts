@@ -40,14 +40,15 @@ export const ninjaKind = (power: number | undefined): boolean =>
 /**
  * The shuriken: SHURIKEN_MAX carried, SHURIKEN_HAND in the hand at a time (a reload takes the next
  * from the pouch), one thrown each SHURIKEN_COOL ticks while FIRE is held; G throws SHURIKEN_FAN of
- * them in a line (FAN_SPREAD). Each takes SHURIKEN_HP.
+ * them in a line (FAN_SPREAD). Each takes SHURIKEN_HP
+ * (2 before the user, 2026-12-24: the ninjas were too strong).
  */
 export const SHURIKEN_MAX = 30;
 export const SHURIKEN_HAND = 10;
 export const SHURIKEN_COOL = 6;
 export const SHURIKEN_FAN = 3;
 export const SHURIKEN_RELOAD = 40;
-export const SHURIKEN_HP = 2;
+export const SHURIKEN_HP = 1;
 
 /**
  * The yumi: ARROWS carried, one nocked. FIRE held draws it (the gun's `charge`, slowing him to his
@@ -85,11 +86,11 @@ export const ARROW_RANGE = 300;
  * ground), centre to centre. Hooked, he stumbles HOOK_GRIP ticks (the wire's most), and HOOK_STUN
  * once he is let go: he can fight back almost at once (the user, 2026-12-03). HOOK_COOL after a throw
  * the next winds up: 2 s between two, with HOOK_WIND. HOOK_AWAY after it the chain is back in hand,
- * but for a foe caught on something on the way.
+ * but for a foe caught on something on the way. HOOK_HP was 2 before the user, 2026-12-24.
  */
 export const HOOK_RANGE = 12;
 export const HOOK_OUT = 40;
-export const HOOK_HP = 2;
+export const HOOK_HP = 1;
 export const HOOK_SPEED = 18;
 export const HOOK_HOLD = 42;
 export const HOOK_NEAR = 1.6;
@@ -124,17 +125,18 @@ export const GRAPPLE = {
 /** `tow` while the chain flies to the point it will catch: more than GRAPPLE.cool. */
 export const TOW_OUT = 255;
 
-/** The sickle's own strike on the foe the chain has pulled in, as he is let go: its reach (as a cut's) and its hp. */
-export const HOOK_CUT = { reach: 2, arc: Math.PI, hp: 4 } as const;
+/** The sickle's own strike on the foe the chain has pulled in, as he is let go: its reach (as a cut's) and its hp (4 before the user, 2026-12-24). */
+export const HOOK_CUT = { reach: 2, arc: Math.PI, hp: 3 } as const;
 
 /**
  * The kusarigama's reaping, on FIRE (the user, 2026-12-03): damage all round the ninja, the sickle
  * flying at the end of its chain, a turn each `turn` ticks. It takes `hp` from every foe within
  * `reach` (as a cut's: strike(), blade.ts) on the click's own step, then each `ticks` (0.8 s) while
  * FIRE is held. `cool`: the ticks after a strike before a new reaping can start, so that swapping
- * weapons does not strike faster (`cool` has 4 bits on the wire).
+ * weapons does not strike faster (`cool` has 4 bits on the wire). `hp` was 2 before the user,
+ * 2026-12-24; its half point is kept toward the next (Room.tally()).
  */
-export const REAP = { ticks: 48, turn: 24, cool: 15, reach: 3.5, arc: Math.PI, hp: 2 } as const;
+export const REAP = { ticks: 48, turn: 24, cool: 15, reach: 3.5, arc: Math.PI, hp: 1.5 } as const;
 
 /**
  * G's volley of shuriken (the user, 2026-12-03: in a line, to cover more ground and
@@ -147,11 +149,13 @@ export const FAN_SPREAD = 0.1;
 /**
  * The explosive bombs: BOMBS carried, BOMB_HAND in the hand, the next taken from the pouch in
  * BOMB_RELOAD ticks: one a second while FIRE is held, the wind-up (BOMB_WIND) included. Each flies and
- * bursts as the rifle's grenade (NADE_SPEED, NADE_HP, NADE_R), its thrower hurt too. SMOKES smoke
+ * bursts as the rifle's grenade (NADE_SPEED, NADE_R), its thrower hurt too, but takes BOMB_HP at its
+ * centre (NADE_HP before the user, 2026-12-24). SMOKES smoke
  * bombs come with them (the rifle's grenades, `nades`): a burst of smoke SMOKE_R metres wide for
  * SMOKE_TICKS, which hurts no one and blinds the bots too (clouds.ts).
  */
 export const BOMBS = 4;
+export const BOMB_HP = 4;
 export const BOMB_HAND = 1;
 export const BOMB_RELOAD = 39;
 export const SMOKES = 2;
@@ -205,7 +209,8 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
 
 /**
  * What a hit of the projectile `power` takes. The thrown ones hit harder since the user, 2026-12-03
- * (1, 1 and 3 before): they ask him to be close and fire no steady stream.
+ * (1, 1 and 3 before): they ask him to be close and fire no steady stream. Back down since the user,
+ * 2026-12-24, but for the arrows: the ninjas were too strong.
  */
 export const hpOf = (power: number): number =>
   power === SHURIKEN ? SHURIKEN_HP : power === HOOK ? HOOK_HP : ARROW_HP[power - ARROW];

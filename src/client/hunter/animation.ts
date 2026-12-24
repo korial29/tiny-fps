@@ -110,7 +110,7 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
   const leg = / (-?1)$/.exec(name);
   if (leg) {
     const bones = LEGS[+(leg[1] === '1')];
-    // The knee cap stays whole on the shin.
+    // The knee cap stays whole: the shin's, turned about the knee (kneeCap()).
     return name.startsWith('Patella') ? [bones[1]] : bones;
   }
   // The arms hang against the flanks: the trunk's skin is never theirs.
@@ -131,6 +131,8 @@ export interface HunterPiece {
   disc: boolean;
   /** A strip under the belt, from its hinge rather than the joint (stripSwing()). */
   strip?: HunterStrip;
+  /** A knee cap, on the shin's joint but turned between it and the thigh (kneeCap()). */
+  knee?: boolean;
   /** Its vertices in the player's colour in deathmatch (paint.ts). */
   painted?: Run;
   /** His zombie's (hunter()'s `talon`): its own mesh in the store. */
@@ -378,6 +380,7 @@ export const hunterRig = (
       const harpoon = name === 'Harpoon';
       const cannon = name === 'Shoulder laser';
       const disc = name === 'Flying disc';
+      const knee = name.startsWith('Patella');
       const key =
         joint * 16 +
         +thin +
@@ -386,7 +389,8 @@ export const hunterRig = (
         8 * +disc +
         (strip ? 1000 * (strip.i + 1) : 0) +
         (stub ? 1e5 : 0) +
-        (gilt ? 1e6 : 0);
+        (gilt ? 1e6 : 0) +
+        (knee ? 2e6 : 0);
       let piece = pieces.get(key);
       if (!piece) {
         pieces.set(
@@ -399,6 +403,7 @@ export const hunterRig = (
             disc,
             strip,
             ...(gilt && { gilt }),
+            ...(knee && { knee }),
             vertices: [],
             ...(stub && { stub: [] }),
           }),

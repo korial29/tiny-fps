@@ -477,10 +477,13 @@ export const soldier = (
             }
             continue;
           }
-          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing()).
+          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing());
+          // a knee cap rides on the bent knee.
           const [on, q] = piece.strip
             ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
-            : [at.pos[piece.joint], at.rot[piece.joint]];
+            : piece.knee
+              ? kit.hunter.kneeCap(piece.joint, at.pos, at.rot)
+              : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
           const long = talonsOf(r);
           if (piece.stub && long < 1) {

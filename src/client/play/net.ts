@@ -76,7 +76,7 @@ import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
-import { setPhase } from '../dictator/state';
+import { setAct, setPhase } from '../dictator/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -206,6 +206,7 @@ export const createNet = (
         bossBar?.show(s.boss);
         // His model sits on his throne in phase 1 (dictator/).
         setPhase(s.boss?.phase ?? 0);
+        setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         bossMusic?.(s.boss);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),

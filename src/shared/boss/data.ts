@@ -12,8 +12,43 @@ export const ATTACKERS = 0;
 /** The Dictator's team (blue): he and his guards, bots all. */
 export const DICTATOR = 1;
 
-/** The fight's phases, as Snapshot.boss tells them (1 to 3; 0 on the wire is no boss). */
-export const PHASE = { THRONE: 1, SABER: 2, BUNKER: 3 } as const;
+/**
+ * The fight's phases in order, as Snapshot.boss tells them (1 to 4; 0 on the wire is no boss). STORM
+ * (the user, 2026-12-24): between the saber and the bunker he levitates and sends intermittent
+ * lightning.
+ */
+export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, BUNKER: 4 } as const;
+
+/**
+ * What he is doing, as Snapshot.boss tells it with the ticks left in it (the user, 2026-12-24: he
+ * attacked without a pause and to be his target was a sure death; he must pause, kneel under
+ * repeated hits, and be stunned as in DOOM for a brutal execution before each next phase). The
+ * main session's design:
+ *
+ * - FIGHT: his phase's plain play. REST: out of breath after an attack, slow, no blow.
+ * - WINDUP: his heavy blow told ahead, his aim held at its start; HEAVY: the blow. Dodged, it leaves
+ *   him in a long REST.
+ * - CHARGE: a straight run at his mark, told by a WINDUP; a column or a wall in the way stops it
+ *   and puts him on his knee.
+ * - KNEEL: one knee down, after hits in a row (his posture broken): he takes more, does nothing.
+ * - BROKEN: his phase's bar is empty: on his knees, stunned, flashing: E executes him.
+ * - RISE: back up into the next phase, untouchable, throwing back whoever stands near.
+ * - HOVER: high over the floor, between two volleys; CAST: arms up, his lightning falling;
+ *   SINK: spent, low over the floor, within a blade's reach.
+ */
+export const ACT = {
+  FIGHT: 0,
+  REST: 1,
+  WINDUP: 2,
+  HEAVY: 3,
+  CHARGE: 4,
+  KNEEL: 5,
+  BROKEN: 6,
+  RISE: 7,
+  HOVER: 8,
+  CAST: 9,
+  SINK: 10,
+} as const;
 
 /**
  * The Dictator's health: 220 times a fighter's (HP_MAX), "an enormous lot of health" (the user,

@@ -689,15 +689,33 @@ export interface AssaultState {
   shells: { x: number; y: number; z: number; hit: number }[];
 }
 
+/** A bolt of the Dictator's lightning about to fall: where, on the floor, and the ticks before it does. */
+export interface Strike {
+  x: number;
+  y: number;
+  z: number;
+  /** Ticks left (255 at most). The snapshot after it fell no longer lists it: a client draws the bolt then. */
+  t: number;
+}
+
 /**
- * The Dictator's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (1 to 3), phase
- * 1's wave (0 to 3) and the guards of it standing (15 at most), and his health (BOSS_HP to 0).
+ * The Dictator's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (1 to 4), phase
+ * 1's wave (0 to 3) and the guards standing (15 at most), and the health left of his phase's own
+ * bar (each phase past the throne has one, the user, 2026-12-24).
  */
 export interface BossState {
   phase: number;
   wave: number;
   left: number;
   hp: number;
+  /** ACT: what he is doing. */
+  act: number;
+  /** Ticks left in `act`, 0 for one with no end (1020 at most; the wire keeps 4 ticks). */
+  t: number;
+  /** The id of the red he hunts (his mark), -1 for none. */
+  foe: number;
+  /** The lightning about to fall (STRIKES_MAX at most). */
+  strikes: Strike[];
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */

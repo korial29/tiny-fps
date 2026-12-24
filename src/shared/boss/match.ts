@@ -1,9 +1,9 @@
 // The Dictator's fight on the host (boss/): who he is, his phase, his guards' waves and his health.
 // No room here: room/boss.ts moves the bots and the bodies as this state says.
 import { hash } from '../maths/hash';
-import type { BossState } from '../types';
+import type { BossState, Strike } from '../types';
 import { BUNKER_HP } from '.';
-import { ATTACKERS, BOSS_HP, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
+import { ACT, ATTACKERS, BOSS_HP, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
 
 /** A player as the choice of the Dictator sees him: his team, whether a bot plays him, his join order. */
 export interface Candidate {
@@ -32,6 +32,12 @@ export class Throne {
   public owed = 0;
   /** This wave's guards standing, counted by the room each tick (room/boss.ts reign()). */
   public left = 0;
+  /** ACT, its ticks left (0: no end), and the id of the red he hunts, -1 for none. */
+  public act: number = ACT.FIGHT;
+  public t = 0;
+  public foe = -1;
+  /** His lightning about to fall. */
+  public strikes: Strike[] = [];
   /** He stands where his phase puts him: false sends him there at the next tick. */
   public seated = false;
 
@@ -110,7 +116,16 @@ export class Throne {
 
   /** The fight as Snapshot.boss tells it. */
   public wire(): BossState {
-    return { phase: this.phase, wave: this.wave, left: this.left, hp: this.hp };
+    return {
+      phase: this.phase,
+      wave: this.wave,
+      left: this.left,
+      hp: this.hp,
+      act: this.act,
+      t: this.t,
+      foe: this.foe,
+      strikes: this.strikes,
+    };
   }
 
   /**

@@ -1,0 +1,79 @@
+# The Dictator's fight (the user, 2026-12-24)
+
+The user's asks: a levitation phase with intermittent lightning; a pause on one knee after repeated
+hits; a way to escape when he hunts you (he walked at you and struck without a pause: a sure
+death); a DOOM-like stun with a brutal execution before each next phase; one health bar a phase,
+each emptied; varied patterns, for the fight was long and repetitive. The rest, and every number,
+is the main session's proposal, tuned by bot matches then by the user's play. The arena is in
+[PALACE.md](PALACE.md), the bots in [BOTS.md](BOTS.md), the code in `src/shared/boss/`,
+`src/shared/room/boss.ts` and `src/shared/bot/boss/`.
+
+## The shape
+
+`PHASE` THRONE (three guard waves, as before) > SABER > STORM > BUNKER. The last three have a bar each
+(`BARS`, 420 / 300 / 380 health to start with, against 1,760 for one bar before): the fight aims at 4
+to 6 minutes, waves included.
+
+An empty bar never changes the phase by itself: he falls **BROKEN** (`ACT`), on his knees, stunned,
+taking no damage, for 7 s. His body's health is set to `GLORY_HP`, so the game's own glory kill (its
+flash, its prompt, E, its prediction) takes him with no new rule. The execution does not kill him
+before the last bar: it throws him down, gives its author full health and ammunition, and starts the
+next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either way he **RISE**s (2 s,
+untouchable), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
+to his next phase. From THRONE to SABER he comes down with that RISE. The last bar's execution is
+his death and the win, with the head taken as on anyone; there he stays BROKEN with no end, the
+person alone may take him for 12 s, then he dies by himself.
+
+**His knee.** Hits in a row fill his posture: each point of damage counts 1 from a person, 0.4 from a
+bot; it drains after 1.5 s without a hit. Full (30), he KNEELs 2.5 s: he does nothing, takes 1.5
+times the damage, then has 6 s in which posture does not fill. It works in every phase; in STORM he
+falls from the air to his knee.
+
+## Escaping him (SABER)
+
+- **He hunts one red at a time** (`foe`, the mark), told to that player: a warning on the HUD, and the
+  Dictator's name on his bar turned to "HUNTING YOU". A hunt lasts 6 s at most, then he takes another
+  mark when another red is up, and the person never twice in a row then. Alone, the player gets a 3 s
+  REST between two hunts.
+- **He is slower than a sprint**: he walks at his mark, never sprints or dashes at it; only CHARGE is
+  fast, and it is told.
+- **He loses his mark**: 1.2 s out of his sight (a column, the cover, a gallery's parapet) or over
+  16 m off. He then looks round 1.5 s (REST) and takes another.
+- **Another red pulls him off**: 25 damage in 3 s from one who is not the mark.
+- **Every string ends and rests**: two light cuts, then WINDUP (0.7 s, his aim fixed at its start) and
+  HEAVY (4 health, 3.2 m, a narrow arc). Hit or missed, REST 1.2 s; missed, 2 s and 10 posture.
+- **CHARGE** from 7 to 16 m: WINDUP 0.8 s, a straight run at 15 m/s in the direction fixed at the
+  wind-up's start, 3 health and a stumble. Side-step it; when it meets a column, the cover or a wall,
+  he KNEELs at once.
+- Under half his bar: a third light cut, and the arcs of energy in a fan of three.
+- No single blow takes a full-health marine or ninja down, and two blows never land within 0.6 s.
+
+## STORM
+
+He rises over the arena's middle, 5 m up, blade put away, out of a blade's reach. The cycle, about
+12 s: HOVER 2 s; CAST one pattern; SINK 4 s, spent, 0.6 m over the floor and slow to answer, when the
+blades and the claws reach him too. The guns hit him throughout.
+
+Lightning always warns: a `Strike` is on the floor 1.1 s before it falls (radius 1.8 m, 3 health and
+a short shock), so a moving player is never hit by one aimed at where he stood. Patterns, drawn from
+the seed, never the same twice running:
+
+- **Hunting bolts**: 5 at his mark's feet, 0.5 s apart, then 1 at each other red.
+- **The ring**: 10 bolts round the arena at a radius, then the disc inside it or the ring outside:
+  get in or out.
+- **The rake**: rows of bolts crossing the hall one after the other, with a gap to run through.
+
+Under half his bar two patterns chain in one CAST. No bolt falls on the last safe spot: at any time
+at least half the floor is clear.
+
+## BUNKER
+
+His rockets as before, but in volleys: 3 volleys, then REST 3 s, the launcher too hot, when he is
+open to the doors and the hatch. Once at half his bar he calls a last wave of 3 guards. A rusher
+inside with him gets a shove (a stumble out, no damage, told 0.6 s ahead), once every 8 s.
+
+## Telling the player
+
+The bar shows three segments, one a bar: past ones empty, the current one draining, the next ones
+full. Under it, one line by ACT: "BROKEN · E TO EXECUTE", "ON HIS KNEE · STRIKE", "HE HUNTS YOU ·
+BREAK HIS SIGHT" and so on.

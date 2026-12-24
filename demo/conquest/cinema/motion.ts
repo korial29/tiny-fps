@@ -114,14 +114,23 @@ export const createMotion = (
       for (const { region: r, at } of layers) {
         if (r.kind == 'crowd') {
           const tick = Math.floor(t * CROWD.rate);
+          // One draw a block and tick, kept from pixel to pixel along a row.
+          let key = -1;
+          let up = 0;
           for (const i of at) {
             const x = i % w;
             const col = Math.floor(x / (CROWD.block * grain));
             const row = Math.floor((i / w - r.y) / (CROWD.row * grain));
-            const key = col * 131 + row;
-            // A head a step down: the colour a step above.
-            const src = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? i - w * grain : i;
-            out.set(base.subarray(src * 4, src * 4 + 3), i * 4);
+            const own = col * 131 + row;
+            if (own != key) {
+              key = own;
+              // A head a step down: the colour a step above.
+              up = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? w * grain * 4 : 0;
+            }
+            const to = i * 4;
+            out[to] = base[to - up];
+            out[to + 1] = base[to - up + 1];
+            out[to + 2] = base[to - up + 2];
           }
         } else if (r.kind == 'fall') {
           for (const i of at) {

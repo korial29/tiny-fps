@@ -134,7 +134,8 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
       const [fa, fb] = [(q[a] - mid[a]) / half[a], (q[b] - mid[b]) / half[b]];
       out[b] = mid[b] + (out[b] - mid[b]) * (1 - 0.22 * v * v);
       out[a] = mid[a] + (out[a] - mid[a]) * (1 - (0.1 * v * v) / Math.max(1, half[a] / 4));
-      out[1] -= look.keel * v * (1 - fb * fb) * (1 - fa ** 4) ** 0.5;
+      // At the slab's very end `fa` may round to a hair over 1: the root of a negative is no number.
+      out[1] -= look.keel * v * (1 - fb * fb) * Math.max(0, 1 - fa ** 4) ** 0.5;
       return out;
     },
   });

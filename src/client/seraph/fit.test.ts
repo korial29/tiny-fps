@@ -138,6 +138,22 @@ test('nothing of the whole sculpture stands in front of a touched face', () => {
   expect(seen).toBeGreaterThan(2000);
 });
 
+test("a generated nave's blocks of basalt are drawn whole, within SKIN of their boxes", () => {
+  // Drawn as a stair's step with no way down, their top and front were no numbers (2026-12-24).
+  for (const seed of [2027808452, 387276917]) {
+    const blocks = generated('seraphfall', seed)!.remains!.pieces.filter(
+      p => p.kind == 'crag' && !p.down,
+    );
+    expect(blocks.length).toBeGreaterThan(1);
+    for (const p of blocks) {
+      const o: number[] = [];
+      sculpt(o, p);
+      expect(o.every(Number.isFinite)).toBe(true);
+      expect(check([p], triangles(o), [p]).bare).toEqual([]);
+    }
+  }
+});
+
 test("a generated map's shelves and pillars draw within SKIN of their boxes, nothing in front", () => {
   for (const seed of [1, 7920, 15839]) {
     const pieces = generated('seraphfall', seed)!.remains!.pieces;

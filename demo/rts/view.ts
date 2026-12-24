@@ -86,6 +86,8 @@ export const installView = (o: {
   // While the tactics view is on, the hero plays in his squad, driven by its bot: the host plays
   // him (Player.driven), the game draws him from the snapshots.
   overview.follow = o.on;
+  // The racks and the pick-ups are the hero's, in first person alone (the user, 2026-12-24).
+  overview.bare = o.on;
 
   /** The last order's acknowledgement where it shows: the spot, or the target while he is up. */
   const ackOf = (): Overlay['ack'] => {
@@ -157,6 +159,7 @@ export const installView = (o: {
   return {
     uninstall() {
       overview.at = overview.draw = overview.follow = overview.hide = overview.seen = undefined;
+      overview.bare = undefined;
       overview.runners = undefined;
       overview.cut = undefined;
     },

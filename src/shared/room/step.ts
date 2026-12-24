@@ -21,6 +21,7 @@ import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
 import { spot } from './shared';
 import type { Player } from './shared';
+import { kitted } from './supply';
 import type { Room } from '../room';
 
 /** One input applied to its player, and what he walks into, with the rewound views of the others. */
@@ -80,7 +81,7 @@ export const stepping = {
               p.state,
             ),
           ],
-          this.kit(p),
+          kitted(this, p),
         );
         if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
           // His count sits at 1 until his wait is over (respawn/).

@@ -413,6 +413,7 @@ export class BotGoal extends BotPlan {
     const p = s.me.state;
     return (
       !s.world.ranked &&
+      s.kit?.racks !== false &&
       p.ammo <= 0 &&
       (p.rail ?? 0) <= 0 &&
       (p.rifle ?? 0) <= 0 &&
@@ -431,8 +432,8 @@ export class BotGoal extends BotPlan {
    * the rifle's the disc or the bombs, on the rocket launcher's the Hunter's wrist laser.
    */
   protected detour(s: Sight, homes: readonly TeamDef[]): Vec3 | undefined {
-    // No rack in a ranked room (World.ranked).
-    if (s.world.ranked) {
+    // No rack in a ranked room (World.ranked), nor for one they do not serve (Kit.racks).
+    if (s.world.ranked || s.kit?.racks === false) {
       return undefined;
     }
     const p = s.me.state;

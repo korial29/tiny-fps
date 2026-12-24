@@ -89,6 +89,11 @@ export interface Kit {
   early?: number;
   /** Whether the racks give him their weapons and he wears the armour pickups. */
   gear: boolean;
+  /**
+   * false: he walks past the racks as if there were none (a tactics fighter nobody plays by hand,
+   * room/supply.ts; the user, 2026-12-24). Unset: they serve him as `gear` says.
+   */
+  racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
   /**

@@ -40,6 +40,7 @@ import { infest } from '../survival/crawler/zombie';
 import { platesOf, vestsOf } from '../world';
 import { FREE } from './shared';
 import type { Player } from './shared';
+import { served } from './supply';
 import type { Room } from '../room';
 
 /** Saber locks, health packs and the use key. */
@@ -127,7 +128,8 @@ export const duelling = {
    * that is gone comes back after PACK_BACK s, an ammo pack after AMMO_BACK s, an armour after
    * ARMOR_BACK s. A health pack goes to a hurt player standing at it, an ammo pack to one
    * with the gun short of AMMO_MAX or the laser rifle short of RIFLE_MAX (RIFLE_CLIP more rounds), a rail cell to one with the rail gun and less than
-   * RAIL_MAX of lightning, an armour to one short of ARMOR_MAX. All change the state between two inputs, like a hit: the snapshot
+   * RAIL_MAX of lightning, an armour to one short of ARMOR_MAX. In a tactics match to a hero played by
+   * hand alone (served()). All change the state between two inputs, like a hit: the snapshot
    * carries the result and the predictor replays its unacked inputs on it.
    */
   heal(this: Room, players: Player[]): void {
@@ -172,7 +174,9 @@ export const duelling = {
           kit.gear && (q.armor ?? 0) < SUPER_ARMOR,
         ][kind];
       };
-      const p = players.find(o => !o.state.down && within(o.state, at, PACK_R) && wants(o));
+      const p = players.find(
+        o => !o.state.down && served(this, o) && within(o.state, at, PACK_R) && wants(o),
+      );
       if (p) {
         const q = p.state;
         const kit = this.kit(p);

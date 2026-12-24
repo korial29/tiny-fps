@@ -28,6 +28,7 @@ import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
 import { aloof, bossKeys, levy } from './boss';
+import { kitted, served } from './supply';
 import { alongOf } from '../vip/route';
 import { zombies } from '../survival/crawler/zombie';
 import { MODE, NOBODY } from '../types';
@@ -159,10 +160,10 @@ export const thinking = {
           car: escort || order ? undefined : this.carOf(p),
           // Seat 1 beside a mate: none for an escort, nor with no team (deathmatch).
           lift: escort || solo || (order && !order.seated) ? undefined : this.liftOf(p),
-          kit: this.kit(p),
+          kit: kitted(this, p),
           hunters,
-          packs: health,
-          boons: this.kit(p).gear ? [...fury, ...plate] : fury,
+          packs: served(this, p) ? health : [],
+          boons: !served(this, p) ? [] : this.kit(p).gear ? [...fury, ...plate] : fury,
           squad: squads[p.info.team],
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),

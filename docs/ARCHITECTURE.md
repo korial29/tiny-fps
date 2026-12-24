@@ -1414,6 +1414,14 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   is on a new squad's price. The AI commander buys as a person does (`ai.ts`,
   `commander.ts` `buying()`): the kinds it lost, saving up for them, or with one
   squad or none left the dearest it can pay for; never more squads than it deployed.
+- **Racks and pick-ups in tactics** (the user, 2026-12-24). They serve a hero played by
+  hand alone (`Player.driven`, `room/supply.ts` `served()`), with the times of the
+  other modes. The troops, an AI's side and a hero his squad's bot plays take nothing
+  (`Kit.racks` false for the racks, no pack nor boon in a bot's sight); their reserves
+  never run out instead (`tactics/supply.ts`), save the grenades, bombs and rockets.
+  The tactics view leaves them out of the frame: `overview.bare` makes `ctfOf()` give
+  no list, so `render/pickups.ts` writes no vertex and no piece. Their meshes are built
+  and sent at the load whatever the view (`warmSteps()`); Tab builds none of them.
 - **Insignia** (`demo/rts/insignia.ts`, the user, 2026-12-24). Assault a double
   chevron, Scouts a lightning bolt, Heavy a shield: over each fighter (`marks.ts`)
   and on the pictures of the cards, the strip and the requisition. The frame tells

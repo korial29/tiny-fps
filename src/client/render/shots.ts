@@ -186,7 +186,9 @@ export const warmSteps = (
   ...(isSurvival() ? [] : [() => arms.warmClaws()]),
   ...(def?.helmets ? arms.suits(!!def.armor) : []),
   () => {
-    [0, 2, 3].forEach(kind => rackWeapon(kind));
+    // The flak shotgun's and the rocket launcher's too: built on the first rack in view before
+    // (2026-12-24, the tactics' Tab).
+    [0, 2, 3, 4, 5].forEach(kind => rackWeapon(kind));
     [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));
     [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();

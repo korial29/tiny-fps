@@ -17,7 +17,24 @@ import type { Peer } from '../../../test/bot';
 import { createPredictor } from './predict';
 import { STEP } from '../../../test/predict';
 
-const KEPT = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'edge', 'ground', 'mode', 'hp'] as const;
+const KEPT = [
+  'x',
+  'y',
+  'z',
+  'vx',
+  'vy',
+  'vz',
+  'edge',
+  'ground',
+  'mode',
+  'hp',
+  'ammo',
+  'rifle',
+  'rail',
+  'inRifle',
+  'inRail',
+  'rack',
+] as const;
 const pick = (p: PlayerState) => KEPT.map(k => p[k]);
 
 /** Steps the page's messages and the room's snapshots take each way. */
@@ -29,7 +46,7 @@ const TABS = [70, 130, 210, 240];
 const SETTLE = 2 * LAG + 4;
 
 /** The hero `c` on `room`, played by hand from the start and Tab-switched at TABS, his page `LAG` steps away. */
-const race = (room: Room, c: Peer, world: World) => {
+const race = (room: Room, c: Peer, world: World, each?: (k: number) => void) => {
   const p = room.players().find(q => q.conn === c)!;
   const pred = createPredictor(world, { fog: true });
   pred.you(
@@ -77,6 +94,7 @@ const race = (room: Room, c: Peer, world: World) => {
         host.set(p.ack, pick(p.state));
       }
     }
+    each?.(k);
     room.tick();
     for (; read < c.bins.length; read++) {
       late.push({ at: k + LAG, data: c.bins[read] });
@@ -131,6 +149,39 @@ describe('the hero followed while his bot plays him, predicted while possessed',
     expect(r.compared).toBeGreaterThan(N - TABS[1] - 3 * SETTLE - (TABS[3] - TABS[2]));
     // Followed, he is drawn about where the host has him: a lag and the drawn delay behind.
     expect(Math.max(...r.gaps.slice(SETTLE))).toBeLessThan(3);
+  });
+
+  it('fills his gun at a rack once possessed alone, as the host does', () => {
+    const room = new Room({}, ROOFTOPS);
+    room.world.camps = false;
+    const c = join(room, 'hero');
+    const me = room.players().find(q => q.conn === c)!;
+    room.tactics = {
+      text: (_id, raw) => {
+        me.driven = (JSON.parse(raw) as { on?: boolean }).on;
+        return true;
+      },
+      // His bot stands him still.
+      drive: () => ({ keys: 0, yaw: 0, pitch: 0 }),
+      seat: () => undefined,
+    };
+    const [x, y, z] = ROOFTOPS.teams[me.info.team].rack!;
+    const held: number[] = [];
+    const taken: number[] = [];
+    const r = race(room, c, build(ROOFTOPS), k => {
+      // Followed (his Tab out is in): dry, in the rack's circle, where his bot takes nothing.
+      if (k === TABS[0] + LAG + 1) {
+        Object.assign(me.state, { x, y, z, vx: 0, vy: 0, vz: 0, ammo: 0 });
+      }
+      if (k > TABS[0] + LAG + 1) {
+        (me.driven ? taken : held).push(me.state.ammo);
+      }
+    });
+    expect(held.length).toBeGreaterThan(20);
+    // Up to the Tab in: none taken.
+    expect(held.slice(0, TABS[1] - TABS[0] - 2 - LAG).every(n => n === 0)).toBe(true);
+    expect(Math.max(...taken)).toBeGreaterThan(0);
+    expect(r.compared).toBeGreaterThan(N - TABS[1] - 3 * SETTLE - (TABS[3] - TABS[2]));
   });
 
   it('agrees exactly on a tactics map, his squad’s bot driving him between', () => {

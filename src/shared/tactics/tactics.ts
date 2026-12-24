@@ -9,6 +9,8 @@
 import { Bot } from '../bot/index';
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
+import { served } from '../room/supply';
+import { supply } from './supply';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
 import {
@@ -259,6 +261,11 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       if (me && role !== undefined && me.info.role !== role) {
         me.info = { ...me.info, role };
         room.roster();
+      }
+    }
+    for (const p of players) {
+      if (!p.state.down && !served(room, p)) {
+        supply(p.state, room.kit(p));
       }
     }
     score.earn();

@@ -318,6 +318,25 @@ describe('loop', () => {
     expect(src.playbackRate.setTargetAtTime).toHaveBeenCalledTimes(2);
   });
 
+  it('asks for a volume or a rate again only once it changes', () => {
+    const a = unlocked();
+    const l = a.loop(SOUND.HEART);
+    l.set(0.5, 1);
+    l.set(0.5, 1);
+    const [src] = loops();
+    const volume = src.to!.gain.setTargetAtTime;
+    const rate = src.playbackRate.setTargetAtTime;
+    expect(volume).toHaveBeenCalledTimes(1);
+    expect(rate).toHaveBeenCalledTimes(1);
+    l.set(0, 1);
+    l.set(0, 1);
+    expect(volume).toHaveBeenCalledTimes(2);
+    expect(rate).toHaveBeenCalledTimes(1);
+    l.set(0.5, 1);
+    expect(volume).toHaveBeenCalledTimes(3);
+    expect(volume).toHaveBeenLastCalledWith(0.5, 3, expect.any(Number));
+  });
+
   it('goes through the master gain, so mute silences it', () => {
     const a = unlocked();
     a.loop(SOUND.HIT).set(1, 1);

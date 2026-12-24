@@ -1,6 +1,6 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
 announcer keeps af_heart), reads the home worlds at the faction pick (origins), the story's opening (intros)
-and the Dictator's laugh, in a room so light it is hardly heard (room(); the user, 2026-12-23).
+and the Dictator's laugh, in a long, quiet reverb, a voice come from space (space(); the user, 2026-12-24).
 She is the Hyoko advisor too (briefings, one file a line), there with a livelier melody and a pace of
 her own (ADVISOR_MELODY; the user, 2026-12-23). The Terran and Krigare advisors speak for themselves,
 each his own words: scripts/advisors.py, with this file's code.
@@ -297,10 +297,18 @@ BRIEFINGS = ADVICE | LAUGH
 RATE = 24000
 # The readings' loudness (LUFS, ITU-R BS.1770), the same for every line.
 LOUDNESS = -20
-# The touch of space round the narrator, never round an advisor (the user, 2026-12-23: a light reverb,
-# "très légé"): the room's gain, which puts it 14 dB under her voice, its decay (s), and the seed of its
-# noise, the same each time.
-AIR, DECAY, SEED = 0.1, 0.35, 7
+# The space round the narrator, never round an advisor (the user, 2026-12-24: "comme une voix venant de
+# l'espace", a reverb of 2 s, but quiet, picked from samples; it replaces the light room, "très légé", of
+# 2026-12-23). The reverb's loudness against her voice (dB), its decay (seconds to fall 60 dB, at 1 kHz),
+# the silence before it, which keeps the words clear (s), and the seed of its noise, the same each time.
+WET, DECAY, DELAY, SEED = -16, 2.0, 0.045, 7
+# How long each band of it rings (Hz, times DECAY): the highs die first, as over a great distance.
+BANDS = ((125, 1.1), (250, 1.15), (500, 1.1), (1000, 1), (2000, 0.8), (4000, 0.5), (8000, 0.3))
+# Its swell after DELAY (s): no first echo to hear. The octave above her in it (dB under the rest), which
+# swells more slowly: a faint shimmer.
+SWELL, SHIMMER, SHIMMER_SWELL = 0.04, -16, 0.35
+# Its last sound, dB under her voice: the file ends there, faded out over FADE seconds.
+FLOOR, FADE = -60, 0.5
 # Kept round a phrase's sound, seconds.
 HEAD, TAIL = 0.01, 0.05
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -398,6 +406,55 @@ def room(a, rng, wet, decay=0.25):
     return out
 
 
+def expanse(rng, swell):
+    """The response of a vast space: noise, so no echo nor ring stands out, each band with its own decay."""
+    n = int((DELAY + 1.3 * DECAY) * RATE)
+    t = np.maximum(np.arange(n) / RATE - DELAY, 0)
+    freqs = np.log2(np.fft.rfftfreq(n, 1 / RATE) + 1)
+    noise = np.fft.rfft(rng.standard_normal(n))
+    centres = np.log2([hz for hz, _ in BANDS])
+    ir = np.zeros(n)
+    for i, (_, ring) in enumerate(BANDS):
+        share = np.interp(freqs, centres, np.eye(len(BANDS))[i])
+        ir += np.fft.irfft(noise * share, n) * 10 ** (-3 * t / (DECAY * ring))
+    ir = eq(ir * (1 - np.exp(-t / swell)), [(60, -30), (150, -8), (300, 0), (2500, 0), (5000, -8), (12000, -24)])
+    ir[: int(DELAY * RATE)] = 0
+    return ir / np.sqrt((ir**2).sum())
+
+
+def octave(a):
+    """What is below 3 kHz, an octave higher: each partial's phase doubled, blurred, for the reverb only."""
+    size, hop = 2048, 512
+    window = np.hanning(size)
+    out = np.zeros(len(a) + size)
+    for i in range(0, len(a) - size, hop):
+        x = np.fft.rfft(a[i : i + size] * window)[: size // 8]
+        up = np.zeros(size // 2 + 1, complex)
+        up[: 2 * len(x) : 2] = x**2 / (np.abs(x) + 1e-9)
+        out[i : i + size] += np.fft.irfft(up, size) * window
+    return out[: len(a)]
+
+
+def space(a, rng):
+    """Her voice as it is, and a vast reverb behind it, left to die after the last word."""
+    size = len(a) + int((DELAY + 1.3 * DECAY) * RATE)
+    send = lambda x, ir: np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)
+    rms = lambda x: np.sqrt((x**2).mean())
+    ring = send(a, expanse(rng, SWELL))
+    above = send(octave(a), expanse(rng, SHIMMER_SWELL))
+    ring += above * 10 ** (SHIMMER / 20) * rms(ring) / rms(above)
+    voice = loudness(a)
+    ring *= 10 ** ((voice + WET - loudness(ring[: len(a)])) / 20)
+    # Its level over 50 ms, against the voice's.
+    step = RATE // 20
+    levels = np.array([rms(ring[i : i + step]) for i in range(0, size - step, step)])
+    end = (np.where(levels > rms(a) * 10 ** (FLOOR / 20))[0][-1] + 1) * step
+    out = (np.pad(a, (0, size - len(a))) + ring)[: max(end, len(a))]
+    fade = int(FADE * RATE)
+    out[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 2
+    return out
+
+
 def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
@@ -419,8 +476,8 @@ def advisor(kokoro):
 
 def read(kokoro, paragraphs):
     """The reading, and its cues: characters written by the phrase's end, its start and its end. A
-    phrase with its own pace is the advisor's, the others the narrator's, in her room: its ring comes
-    after the last cue."""
+    phrase with its own pace is the advisor's, the others the narrator's, in her space: its tail
+    comes after the last cue."""
     parts, cues, t, chars = [], [], 0, 0
     for p, phrases in enumerate(paragraphs):
         for i, (text, phonemes, *pace) in enumerate(phrases):
@@ -435,7 +492,7 @@ def read(kokoro, paragraphs):
             t += len(a) + len(pause)
     a = np.concatenate(parts)
     if not pace:
-        a = room(a.astype(float), np.random.default_rng(SEED), AIR, DECAY)
+        a = space(a.astype(float), np.random.default_rng(SEED))
     a *= 10 ** ((LOUDNESS - loudness(a)) / 20)
     if pace and np.abs(a).max() > 0.85:
         a = level(a, 0.8)

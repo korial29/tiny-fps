@@ -25,6 +25,8 @@ const audio = (state: string) => {
     buffer?: AudioBuffer;
     onended: (() => void) | null;
   }[] = [];
+  /** The silent sources that end with each reading's last word. */
+  const voices: { until: number; onended: (() => void) | null }[] = [];
   const ctx = {
     state,
     stuck: false,
@@ -51,8 +53,20 @@ const audio = (state: string) => {
       };
       return s;
     },
+    createConstantSource() {
+      const v = {
+        until: Infinity,
+        offset: { value: 1 },
+        onended: null as (() => void) | null,
+        connect: (to: unknown) => to,
+        start() {},
+        stop: (at: number) => void (v.until = at),
+      };
+      voices.push(v);
+      return v;
+    },
   };
-  return { ctx, sources };
+  return { ctx, sources, voices };
 };
 
 /** Runs the frames of `seconds`. */
@@ -102,7 +116,7 @@ export const stand = (
   scene: SceneId,
   { state = 'running', level = 1, missing = () => false }: How = {},
 ) => {
-  const { ctx, sources } = audio(state);
+  const { ctx, sources, voices } = audio(state);
   const duck = vi.fn();
   const blip = vi.fn();
   let held = false;
@@ -117,7 +131,7 @@ export const stand = (
     level: () => level,
   });
   return {
-    ...{ ctx, sources, duck, blip, stage, narrator },
+    ...{ ctx, sources, voices, duck, blip, stage, narrator },
     hold(on: boolean) {
       held = on;
       stage.onHold!(on);

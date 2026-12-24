@@ -36,7 +36,13 @@ describe('the palace', () => {
       expect(done(c)).toBe(true);
       expect(palaceOpen(c)).toBe(true);
       const rules = palaceRules(c)!;
-      expect(rules).toMatchObject({ map: BOSS_MAP, mode: 'boss', ranked: true, bots: 8 });
+      expect(rules).toMatchObject({
+        map: BOSS_MAP,
+        mode: 'boss',
+        ranked: true,
+        bots: 8,
+        maxPlayers: 12,
+      });
       // Red is the player and 3 bots of his class; the guards are the boss mode's own draw.
       expect(rules.botRoles).toEqual({ mates: role });
       expect(rules.botRoles?.mates).not.toBe(ROLE.XENO);

@@ -2,7 +2,6 @@
 // 4 regions of 3 territories, the player's class against the two others, each rival holding its
 // own region and tranquility neutral. Names, links and the tuned numbers below are proposals
 // from the same day, agreed with the design.
-import { MAX_PLAYERS } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
 import type { Mission } from './types';
@@ -251,27 +250,30 @@ export const CHAMPION_RANKS = 3;
 export const TIER_AT: readonly number[] = [0, 6, 9];
 
 /**
- * Rules.bots by game mode: players in the room, the player included. The room's full 16 whatever
- * the territories held (the user, 2026-12-24: "put the most bots on the maps, it felt empty all
- * along, above all the landing on Landfall"; 4, 6 then 8 by tier before).
+ * Rules.maxPlayers of every conquest match: the most fighters on the map at once, the player, the
+ * escorts, a raid's xenos and the Dictator's guards included (the user, 2026-12-24: "12 fighters at
+ * most"; the room's full 16 earlier that day, 4, 6 then 8 by tier before).
  */
+export const FIELD = 12;
+
+/** Rules.bots by game mode: players in the room, the player included, whatever the territories held. */
 export const BOTS: Readonly<Record<GameMode, number>> = {
-  ctf: MAX_PLAYERS, // 8 v 8
-  deathmatch: MAX_PLAYERS,
-  // 3 allies against the waves: the room is already full from the second wave on, and more allies
+  ctf: FIELD, // 6 v 6
+  deathmatch: FIELD,
+  // 3 allies against the waves: the room is already full from the first wave on, and more allies
   // would take the xenos' places (survival/index.ts waveSize()).
   survival: 8,
-  zone: MAX_PLAYERS, // king of the hill, two teams as in capture the flag
-  assassination: MAX_PLAYERS, // two teams, the officer among the defenders
-  escort: MAX_PLAYERS, // two teams, the VIP among the escorts (the uprising's, in teams)
+  zone: FIELD, // king of the hill, two teams as in capture the flag
+  assassination: FIELD, // two teams, the officer among the defenders
+  escort: FIELD, // two teams, the VIP among the escorts (the uprising's, in teams)
   // The Dictator's fight (boss/, palace.ts): red's side is half of these, the player and his bots;
   // the Dictator and his guards come on top, in waves tuned against 4 (the main session on the
   // user's delegation, 2026-12-20).
   boss: 8,
-  assault: MAX_PLAYERS, // the landing (assault/): two teams, the sides swapped
+  assault: FIELD, // the landing (assault/): two teams, the sides swapped
   // Tactics (the title page's Battle, 2026-12-21): the conquest plays it as its offensive
   // (offensive/), never as a match of its own; listed for the Record alone.
-  tactics: MAX_PLAYERS,
+  tactics: FIELD,
 };
 
 /**

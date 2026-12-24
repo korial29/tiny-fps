@@ -59,12 +59,15 @@ describe('the bots against the Dictator: the room', () => {
     WAVES.forEach(() => beat());
     room.harm(boss(), throne.hp - 10);
     expect(throne.phase).toBe(PHASE.BUNKER);
+    // His pool filled again: ten points may not last the reds, and dead he walks nowhere.
+    throne.hp = 1000;
     room.tick();
     const seat = LAIRS[PALACE_KEY].bunker;
     const shots = boss().state.shots;
     ticks(room, 600);
     expect((boss().state.shots - shots) & 255).toBeGreaterThan(1);
     // Thrown 3 m off his seat, he is back on it within 3 s, still in his bunker.
+    expect(boss().state.down).toBeFalsy();
     boss().state.z += 3;
     ticks(room, 180);
     expect(off(boss(), seat)).toBeLessThan(1.5);

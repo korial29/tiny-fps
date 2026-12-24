@@ -11,7 +11,7 @@ import { join } from '../../../../test/room';
 /** The first match of 8 bots at `skill`: its winner, the VIP's progress in percents and his downs. */
 const match = (skill: number): { win: number; done: number; downs: number } => {
   const room = new Room(
-    { mode: 'escort', map: 'highline', bots: 9, botSkill: skill },
+    { mode: 'escort', map: 'highline', bots: 11, botSkill: skill },
     MAPS.highline,
   );
   const c = join(room, 'me');

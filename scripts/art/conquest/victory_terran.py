@@ -8,7 +8,8 @@ from PIL import Image
 
 from .actors import STILL, Actor
 from .realism import Picture
-from .victory_given import H, KING, W, WAIST, breathed, poly, still
+from .victory_given import breathed, spread, still
+from .victory_king import H, W, WAIST, breast, poly, replaced
 
 WAVES = 6  # the banner's poses, one wave down its cloth
 CLOTH = (597, 66, 684, 152)  # its box (x0, y0, x1, y1), the tie on the pole left out
@@ -26,13 +27,6 @@ def cold(pic):
     """The cobalt and its dark line, on a wall all red."""
     a = pic.astype(int)
     return a[..., 2] > a[..., 0] * 0.6
-
-
-def spread(m, by):
-    """`m` grown by `by` pixels, up, down and sideways."""
-    for _ in range(by):
-        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
-    return m
 
 
 def waved(out, pic, k):
@@ -61,12 +55,12 @@ def waved(out, pic, k):
 
 def victory_terran(act=STILL):
     """The picture; `act`: another moment of it (actors.py)."""
-    pic = still(act, 'victory-terran')
+    pic = still(act, 'victory-terran', replaced)
     out = pic.copy()
     if act.pose('banner'):
         waved(out, pic, act.pose('banner'))
     if act.pose('king'):
-        breathed(out, pic, poly(KING), WAIST)
+        breathed(out, pic, breast(), WAIST)
     if act.pose('aim'):
         breathed(out, pic, poly(AIM), BELT, 1)
     return Picture(Image.fromarray(out))

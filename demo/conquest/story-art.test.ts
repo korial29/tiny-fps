@@ -167,14 +167,21 @@ describe("the conquest's story pictures", () => {
     const [palette, pixels] = (await loadStory('victory-terran')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('12476d272d5fe9b5f74456ea84793ab0f5b2e03338c4aa44dcbae4c902f1b2f3');
+    expect(hash).toBe('8fb9686cf8bde78bd6bc2c56bb7eee1d8962026603087485c08bfd2aed8eadee');
+  });
+
+  it('pin the Krigare victory the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('victory-krigare')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('b10e32c694093c082551038ea57aca3ee37ec93a56d0696e59ba614dc83fb72b');
   });
 
   it('pin the Hyoko victory the user made (the user, 2026-12-24)', async () => {
     const [palette, pixels] = (await loadStory('victory-hyoko')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('a7930302d61d4a5157078492bde6818cd12bd0fa6f2c8db3ea3b1930b66be2df');
+    expect(hash).toBe('daf37d00d9720a593b7906d23d3f783a409f793e8bc4d7754f4dd3e575056c3a');
   });
 
   it('give each faction its own advisor', async () => {

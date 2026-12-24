@@ -1,30 +1,23 @@
-"""What the victories the user made (2026-12-24) share: the picture read once, the Dictator on his knees at the
-same place in each, and a breath, a figure's upper body a step lower."""
+"""What the victories the user made (2026-12-24) share: the picture read once, and a breath, a figure's upper body
+a step lower."""
 import numpy as np
-from PIL import Image, ImageDraw
 
-from .given import SIZE, given
+from .given import given
 
-W, H = SIZE
-WAIST = 240  # the row the Dictator breathes above
-# His outline above it: his collar and his pauldron have the throne's own colours, no colour tells them apart.
-KING = ((466, 187), (479, 187), (486, 196), (488, 204), (497, 205), (503, 212), (503, 222), (506, 228), (508, 239),
-        (460, 239), (460, 227), (458, 222), (458, 216), (452, 211), (452, 205), (456, 198), (460, 193))
-
-
-def still(act, name):
-    """The user's picture for `name`, kept in the act's look from moment to moment."""
+def still(act, name, retouch=None):
+    """The user's picture for `name`, kept in the act's look from moment to moment. `retouch`: given()'s."""
     look = {} if act.look is None else act.look
     if 'still' not in look:
-        look['still'] = np.asarray(given('conquest-art/%s-2026-12-24/victory' % name, hue=1.8, area=0.35).im.convert('RGB'))
+        look['still'] = np.asarray(given('conquest-art/%s-2026-12-24/victory' % name, hue=1.8, area=0.35,
+                                         retouch=retouch).im.convert('RGB'))
     return look['still']
 
 
-def poly(points):
-    """The pixels a polygon holds, its line too."""
-    im = Image.new('1', SIZE)
-    ImageDraw.Draw(im).polygon(points, fill=1, outline=1)
-    return np.asarray(im).copy()
+def spread(m, by):
+    """`m` grown by `by` pixels, up, down and sideways."""
+    for _ in range(by):
+        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    return m
 
 
 def breathed(out, pic, m, floor, by=2):

@@ -118,11 +118,15 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'pulse', x: 206, y: 0, w: 70, h: 40 },
     { kind: 'scan', x: 308, y: 0, w: 56, h: 39 },
   ],
-  // The Krigare's: the gilded columns flickering in the fires on either side of the throne.
+  // The Krigare's, on the user's picture (2026-12-24): the crowd in both stands, the left one in two so the
+  // hunter's spear before it stays whole, the fireworks and what shows of the gold sun.
   'victory-krigare': [
-    { kind: 'flicker', x: 0, y: 0, w: 70, h: 180 },
-    { kind: 'flicker', x: 410, y: 0, w: 70, h: 180 },
-    { kind: 'glow', x: 130, y: 0, w: 220, h: 160 },
+    { kind: 'crowd', x: 0, y: 76, w: 48, h: 54, sample: { x: 0, y: 84, w: 60, h: 40 } },
+    { kind: 'crowd', x: 48, y: 100, w: 43, h: 30, sample: { x: 0, y: 84, w: 60, h: 40 } },
+    { kind: 'crowd', x: 418, y: 78, w: 62, h: 54, sample: { x: 440, y: 90, w: 38, h: 32 } },
+    { kind: 'flicker', x: 53, y: 13, w: 31, h: 48 },
+    { kind: 'flicker', x: 426, y: 55, w: 20, h: 22 },
+    { kind: 'pulse', x: 208, y: 0, w: 64, h: 28 },
   ],
 };
 
@@ -298,7 +302,7 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'king', play: { poses: [0, 1, 0, 1], frames: [33, 21, 40, 25] } },
   ],
   'victory-krigare': [
-    // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
+    // The chief pumps his claws (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),
     // each with its own pace and its own hold at the top.
     {
@@ -317,6 +321,7 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     // The two guards only breathe, about three seconds a breath, each at his own pace.
     { who: 'left', run: { rate: 0.7, from: 0.1 } },
     { who: 'right', run: { rate: 0.61, from: 0.5 } },
+    { who: 'king', play: { poses: [0, 1, 0, 1], frames: [31, 22, 37, 26] } },
   ],
 };
 /** A runner's pace drifts either way by this many poses, over this many seconds: never quite even. */

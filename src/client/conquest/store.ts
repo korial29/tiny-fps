@@ -2,7 +2,16 @@
 // was left. Anything unreadable or inconsistent is no conquest at all.
 import { RANK_MAX } from '../../shared/rank/data';
 import { MODES } from '../../shared/mode';
-import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES, capitalMode, landsAt } from './data';
+import {
+  CAPITAL,
+  FACTIONS,
+  NEUTRAL,
+  POOLS,
+  SKILLS,
+  TERRITORIES,
+  capitalMode,
+  landsAt,
+} from './data';
 import { offensiveOn } from './enemy';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';

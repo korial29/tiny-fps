@@ -3,6 +3,7 @@
 import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/data';
 import { rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
+import { BOSSES } from '../../src/shared/boss/kinds';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { modeName } from '../modes';
@@ -21,6 +22,11 @@ import {
   ADVICE,
   FOE,
   HEADLINE,
+  JARL_ADVICE,
+  JARL_FOE,
+  JARL_NAME,
+  JARL_STAKE,
+  jarlGoal,
   NO_PERK,
   OFFENSIVE_ADVICE,
   OFFENSIVE_GOAL,
@@ -91,6 +97,10 @@ export const streakLineOf = (c: Pick<Conquest, 'role' | 'streak' | 'broke'>): st
 
 /** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
 export const readingsOf = (c: Conquest): Reading[] => {
+  // The Jarl's words have no voice yet: nothing is read over them, not the streak's line either.
+  if (c.pending!.mode == 'boss') {
+    return [];
+  }
   const advice = adviceKeyOf(c.pending!);
   const streak = streakKeyOf(c);
   const faction = factionKey(c.role);
@@ -102,41 +112,50 @@ export const readingsOf = (c: Conquest): Reading[] => {
 
 /** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */
 const foeOf = (p: Pending): string =>
-  p.enemy !== undefined
-    ? `${FACTION_NAMES[p.enemy]} troops`
-    : p.kind == 'raid'
-      ? FOE.raid
-      : p.kind == 'uprising'
-        ? FOE.uprising
-        : FOE.neutral;
+  p.mode == 'boss'
+    ? JARL_FOE
+    : p.enemy !== undefined
+      ? `${FACTION_NAMES[p.enemy]} troops`
+      : p.kind == 'raid'
+        ? FOE.raid
+        : p.kind == 'uprising'
+          ? FOE.uprising
+          : FOE.neutral;
 
 /** What a match is won by, by its mode. */
 export const objectiveOf = (mode: Pending['mode']): string =>
   mode == 'offensive'
     ? OFFENSIVE_GOAL
-    : mode == 'deathmatch'
-      ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
-      : mode == 'survival'
-        ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-        : mode == 'zone'
-          ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
-          : mode == 'assassination'
-            ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
-            : mode == 'escort'
-              ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
-              : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+    : mode == 'boss'
+      ? jarlGoal(BOSSES.jarl.time / 60)
+      : mode == 'deathmatch'
+        ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
+        : mode == 'survival'
+          ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
+          : mode == 'zone'
+            ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
+            : mode == 'assassination'
+              ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
+              : mode == 'escort'
+                ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
+                : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number): string =>
-  mode == 'deathmatch'
-    ? `${bots - 1} rival fighters`
-    : mode == 'survival'
-      ? `${bots / 2 - 1} allied bots at your side`
-      : `${bots / 2} against ${bots / 2}`;
+  mode == 'boss'
+    ? `You and ${BOSSES.jarl.reds - 1} allied bots against the Jarl`
+    : mode == 'deathmatch'
+      ? `${bots - 1} rival fighters`
+      : mode == 'survival'
+        ? `${bots / 2 - 1} allied bots at your side`
+        : `${bots / 2} against ${bots / 2}`;
 
 /** What losing costs, by kind: an attack costs nothing but the turn, a defence the territory. */
 const stakeOf = (c: Conquest, p: Pending): string => {
   const capital = p.territory == CAPITAL[c.role];
+  if (p.mode == 'boss') {
+    return JARL_STAKE;
+  }
   if (p.kind == 'attack') {
     // A rival's capital: taking it makes the rival surrender (state.ts, collapse()).
     return p.enemy !== undefined && CAPITAL[p.enemy] == p.territory
@@ -165,13 +184,18 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
     region: MAPS[rules.map!].name!,
-    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : modeName(p.mode),
+    // The title page's 'boss' is the Dictator's: the conquest's is the Jarl.
+    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : p.mode == 'boss' ? JARL_NAME : modeName(p.mode),
     objective: objectiveOf(p.mode),
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
     bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!),
     advice: [
-      advice == 'offensive' ? OFFENSIVE_ADVICE[c.role] : ADVICE[factionKey(c.role)][advice],
+      p.mode == 'boss'
+        ? JARL_ADVICE[c.role]
+        : advice == 'offensive'
+          ? OFFENSIVE_ADVICE[c.role]
+          : ADVICE[factionKey(c.role)][advice],
       streakLineOf(c),
     ]
       .filter(Boolean)

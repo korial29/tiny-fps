@@ -47,7 +47,10 @@ export const after = (
 ): { c: Conquest; view: View } => {
   // The foe that downed him most becomes his nemesis; the nemesis slain is forgiven (nemesis.ts).
   // Never after a boss: the Jarl would come back as a bot among the next match's foes.
-  const next = grudge && c.pending?.mode != 'boss' ? settleNemesis(record(c, w, stars), w, grudge) : record(c, w, stars);
+  const next =
+    grudge && c.pending?.mode != 'boss'
+      ? settleNemesis(record(c, w, stars), w, grudge)
+      : record(c, w, stars);
   return { c: next, view: viewOf('map', next) };
 };
 

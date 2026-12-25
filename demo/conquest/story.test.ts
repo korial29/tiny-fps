@@ -4,9 +4,10 @@ import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
-import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
+import { briefingOf, objectiveOf, quitNoteOf, readingsOf, sceneOf, streakLineOf } from './briefing';
 import {
   ADVICE,
+  JARL_ADVICE,
   DONE_TEXT,
   FACTION_INTRO,
   NO_PERK,
@@ -72,6 +73,31 @@ describe('the briefing', () => {
     expect(briefingOf(capital, 9).champion).toContain('rank 10,');
     const lesser = on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER });
     expect(briefingOf(lesser, 4).champion).toBeUndefined();
+  });
+
+  it('tells the attack on Driftwood Cove as the Jarl’s fight, typed with no voice over it', () => {
+    for (const role of [ROLE.MARINE, ROLE.NINJA]) {
+      const c = {
+        ...on({ territory: 'driftwood-cove', kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER }),
+        role,
+        streak: 3,
+      };
+      const b = briefingOf(c, 4);
+      expect([b.mode, b.foe, b.bots, b.region]).toEqual([
+        'The Jarl',
+        'The Jarl, chief of the Krigare',
+        'You and 3 allied bots against the Jarl',
+        'Landfall',
+      ]);
+      expect(b.objective).toContain('8 minutes');
+      expect(b.stake).toContain('Krigare surrender');
+      expect(b.advice.startsWith(JARL_ADVICE[role])).toBe(true);
+      expect(b.champion).toBeUndefined();
+      expect([b.read, readingsOf(c)]).toEqual([[], []]);
+      expect(sceneOf(c.pending!)).toBe('assault');
+      expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
+    }
+    expect(new Set(Object.values(JARL_ADVICE)).size).toBe(2);
   });
 
   it('adds one line when the nemesis is back, none otherwise', () => {

@@ -101,6 +101,25 @@ export const OFFENSIVE_ADVICE: Readonly<Record<number, string>> = {
     'A war band hunts as one. Pick your squads, drive them onto the points, and take the kill in your own hands when the prey is close.',
 };
 
+/** The Jarl's fight (docs/JARL.md): its name on the briefing and what the player meets there. */
+export const JARL_NAME = 'The Jarl';
+export const JARL_FOE = 'The Jarl, chief of the Krigare';
+export const JARL_STAKE =
+  'His den: bring the Jarl down and the Krigare surrender all their land. A defeat only costs the turn.';
+export const jarlGoal = (minutes: number): string =>
+  `Bring down the Jarl: empty his two bars, the great axe then the claws, and execute him. If the ${minutes} minutes run out, it is a defeat.`;
+
+/**
+ * The advisor's words before the Jarl, by the player's faction (its class), each in his own temper.
+ * No Krigare line: the den is their own capital. Typed only: no voice has read them yet.
+ */
+export const JARL_ADVICE: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]:
+    'Their chief, the Jarl, waits in his den on the beach. Two fights in one, commander: the axe first, then the claws. Watch him, step clear, then hit back.',
+  [ROLE.NINJA]:
+    'The tallest pine still falls to a patient blade. Their Jarl swings an axe, then claws like a beast: be where the blow is not, and strike when he is empty.',
+};
+
 /** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =

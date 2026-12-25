@@ -18,8 +18,6 @@ import {
   HEAVY_HIT,
   HEAVY_REACH,
   HEAVY_WIND,
-  HUNT_REST,
-  LOOK,
   MISS_POSTURE,
   REST_HIT,
   REST_MISS,
@@ -27,9 +25,9 @@ import {
   STRING_OUT,
 } from '../../boss/acts';
 import { ACT } from '../../boss/data';
-import { follow, puller } from '../../boss/hunt';
+import { follow } from '../../boss/hunt';
 import type { Throne } from '../../boss/match';
-import { toward, turn } from '../../bot/geometry';
+import { toward } from '../../bot/geometry';
 import { SHOCK_KNOCK, SHOCK_TICKS } from '../../constants/blade';
 import { PLAYER_R, TICK_HZ } from '../../constants/core';
 import { STUMBLE_TICKS } from '../../constants/movement';
@@ -39,7 +37,7 @@ import { CUT } from '../../types';
 import { ray } from '../../world';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
-import { apart, choose, sees, take, wound } from './body';
+import { apart, meets, sees, stalk, wound } from './body';
 
 /** Metres over or under his feet his blows still meet a body. */
 const LEVEL = 1.5;
@@ -57,15 +55,7 @@ const wind = (throne: Throne, boss: Player, foe: Player, act: number, ticks: num
 const heavy = (room: Room, throne: Throne, boss: Player, up: readonly Player[]): boolean => {
   const p = boss.state;
   const [fx, fz] = forward(throne.aim);
-  const met = up.filter(({ state: q }) => {
-    const d = apart(p, q);
-    return (
-      d <= HEAVY_REACH &&
-      Math.abs(q.y - p.y) < LEVEL &&
-      (d < PLAYER_R || Math.abs(turn(throne.aim, toward(p.x, p.z, q.x, q.z))) <= HEAVY_ARC) &&
-      sees(room, p, q)
-    );
-  });
+  const met = up.filter(r => meets(room, p, r.state, throne.aim, HEAVY_REACH, HEAVY_ARC, LEVEL));
   for (const foe of met) {
     if (wound(room, boss, foe, HEAVY_HIT, FRAG.BLADE, fx, fz)) {
       stumble(foe.state, fx, fz, SHOCK_TICKS, SHOCK_KNOCK * 2);
@@ -129,13 +119,6 @@ const count = (throne: Throne, boss: Player): void => {
   h.swing = swing;
 };
 
-/** Out of breath, nobody hunted: he looks round, longer before a lone player. */
-const letGo = (throne: Throne, alone: boolean): void => {
-  take(throne, -1);
-  throne.hunt.cuts = 0;
-  throne.go(ACT.REST, alone ? HUNT_REST : LOOK);
-};
-
 /** One tick of the duel, `ended` the act that has just run out. */
 export const saber = (
   room: Room,
@@ -189,24 +172,12 @@ export const saber = (
   if (p.lock || !up.length) {
     return;
   }
-  const pulled = up.find(r => r.info.id === puller(h, throne.foe, throne.now));
-  const alone = up.length === 1;
-  if (pulled && foe) {
-    h.hits = [];
-    take(throne, pulled.info.id);
-  } else if (!foe) {
-    take(throne, choose(throne, boss, up)?.info.id ?? -1);
-  } else if (step === 'lost') {
-    letGo(throne, alone);
-  } else if (h.cuts >= STRING + +throne.enraged()) {
+  if (!stalk(throne, boss, up, foe, step, h.cuts > 0) || !foe) {
+    return;
+  }
+  if (h.cuts >= STRING + +throne.enraged()) {
     if (!p.swing) {
       wind(throne, boss, foe, ACT.WINDUP, HEAVY_WIND);
-    }
-  } else if (step === 'over' && !h.cuts) {
-    if (alone) {
-      letGo(throne, true);
-    } else {
-      take(throne, choose(throne, boss, up)?.info.id ?? -1);
     }
   } else {
     const d = apart(p, foe.state);

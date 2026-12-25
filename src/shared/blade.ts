@@ -29,7 +29,7 @@ import {
   XENO_CLAW_FULL,
 } from './constants/health';
 import { forward, heightOf, speedOf } from './physics';
-import { girthOf, tallOf } from './survival/crawler/body';
+import { girthOf, tallOf, headOf } from './survival/crawler/body';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT } from './types';
 import type { Ball, PlayerState } from './types';
 import { hidden } from './world';
@@ -223,7 +223,7 @@ export const limbOf = (p: PlayerState, f: PlayerState): number => {
     return Math.abs(s) <= MIDLINE ? LIMB.HEAD : s > 0 ? LIMB.ARM_R : LIMB.ARM_L;
   }
   const y = p.y + CHEST * heightOf(p) + Math.tan(p.pitch) * Math.hypot(dx, dz);
-  const share = (y - f.y) / heightOf(f);
+  const share = (y - f.y) / headOf(f)[1];
   if (share > NECK) {
     return LIMB.HEAD;
   }

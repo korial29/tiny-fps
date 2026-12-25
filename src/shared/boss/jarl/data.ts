@@ -10,6 +10,9 @@ const secs = (s: number): number => Math.round(s * TICK_HZ);
 /** The body hits meet: its radius and its height (survival/crawler/body.ts); against walls he is a man's. */
 export const GIANT_BOX = [0.58, 2.6] as const;
 
+/** His head's radius round the body's axis: a man's (HEAD_R) by his height over a man's. */
+export const GIANT_HEAD = 0.22;
+
 /** The fight's start: he roars, untouchable. */
 export const ROAR = secs(2);
 
@@ -67,7 +70,7 @@ export const [LEAP_R, LEAP_HIT] = [2.5, 3];
 export const GRAB = {
   ...{ wind: secs(0.7), reach: 2.2, arc: 0.9, gap: secs(12) },
   ...{ ticks: secs(2.5), alone: secs(1.2), hit: 1, every: secs(0.6) },
-  ...{ at: 0.9, up: 0.8, free: 20, push: 10, stun: 60 },
+  ...{ at: 0.9, up: 0.8, free: 20, push: 11.5, stun: 60 },
 } as const;
 export const THROWN = 8;
 
@@ -75,11 +78,11 @@ export const THROWN = 8;
 
 /**
  * The flurry on a mark within `from`: `cuts` cuts `every` ticks apart, the first told as long, moving
- * forward at `pace` m/s, his look turning by `turn` radians a tick but for the last `fixed` ticks before a cut.
+ * forward at `pace` m/s till `near` him, his look turning by `turn` radians a tick but for the last `fixed` ticks before a cut.
  */
 export const FLURRY = {
   ...{ from: 4, cuts: 4, every: secs(0.6), hit: 2 },
-  ...{ reach: 2.6, arc: 0.8, pace: 4, turn: 0.03, fixed: 15 },
+  ...{ reach: 2.6, near: 1.2, arc: 0.8, pace: 4, turn: 0.03, fixed: 15 },
 } as const;
 /** Every cut dodged: out of breath that long, and that much posture gone. */
 export const [FLURRY_REST, FLURRY_POSTURE] = [secs(3), 12];

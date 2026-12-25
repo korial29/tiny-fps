@@ -1,8 +1,13 @@
-// What the Dictator's acts share in the room: who sees whom, a blow of his on a red, a body thrown
-// off him, and the choice of his mark.
-import { candidates, mark } from '../../boss/hunt';
+// What the bosses' acts share in the room: who sees whom, whom a blow meets, a blow on a red, a body
+// thrown off, and the hunt: the choice of a mark, and what ends it.
+import { HUNT_REST, LOOK } from '../../boss/acts';
+import { ACT } from '../../boss/data';
+import { candidates, mark, puller } from '../../boss/hunt';
+import type { Turn } from '../../boss/hunt';
 import type { Throne } from '../../boss/match';
 import { duelFoe, nemesisOn } from '../../bot/boss';
+import { toward, turn } from '../../bot/geometry';
+import { PLAYER_R } from '../../constants/core';
 import { felled } from '../../gun';
 import { eyeHeight, stumble } from '../../physics';
 import { aimedAt } from '../../survival/crawler/body';
@@ -22,6 +27,25 @@ export const sees = (room: Room, p: PlayerState, q: PlayerState): boolean =>
 
 /** Metres between two bodies on the floor plane. */
 export const apart = (p: PlayerState, q: PlayerState): number => Math.hypot(q.x - p.x, q.z - p.z);
+
+/** Whether a blow of `p` toward `aim` meets `q`: within `reach` and `arc` radians either side, `level` over or under his feet, and nothing between them. */
+export const meets = (
+  room: Room,
+  p: PlayerState,
+  q: PlayerState,
+  aim: number,
+  reach: number,
+  arc: number,
+  level: number,
+): boolean => {
+  const d = apart(p, q);
+  return (
+    d <= reach &&
+    Math.abs(q.y - p.y) < level &&
+    (d < PLAYER_R || Math.abs(turn(aim, toward(p.x, p.z, q.x, q.z))) <= arc) &&
+    sees(room, p, q)
+  );
+};
 
 /** `q` stumbles for `ticks`, thrown away from `p` at `push` m/s; not one in a lock nor lying. */
 export const throwOff = (p: PlayerState, q: PlayerState, ticks: number, push: number): void => {
@@ -66,4 +90,44 @@ export const choose = (throne: Throne, boss: Player, up: readonly Player[]): Pla
 export const take = (throne: Throne, id: number): void => {
   mark(throne.hunt, throne.foe);
   throne.foe = id;
+};
+
+/** Out of breath, nobody hunted: he looks round, longer before a lone player. */
+const letGo = (throne: Throne, alone: boolean): void => {
+  take(throne, -1);
+  throne.hunt.cuts = 0;
+  throne.go(ACT.REST, alone ? HUNT_REST : LOOK);
+};
+
+/**
+ * A tick of the hunt of `foe` among the reds `up`, `step` what it came to (follow()): true while it goes
+ * on; false when he turned on another, lost him, or his time was up. `busy`: a string of his runs,
+ * which his time waits for.
+ */
+export const stalk = (
+  throne: Throne,
+  boss: Player,
+  up: readonly Player[],
+  foe: Player | undefined,
+  step: Turn | undefined,
+  busy: boolean,
+): boolean => {
+  const h = throne.hunt;
+  const pulled = up.find(r => r.info.id === puller(h, throne.foe, throne.now));
+  const alone = up.length === 1;
+  if (pulled && foe) {
+    h.hits = [];
+    take(throne, pulled.info.id);
+  } else if (!foe) {
+    take(throne, choose(throne, boss, up)?.info.id ?? -1);
+  } else if (step === 'lost') {
+    letGo(throne, alone);
+  } else if (step !== 'over' || busy) {
+    return true;
+  } else if (alone) {
+    letGo(throne, true);
+  } else {
+    take(throne, choose(throne, boss, up)?.info.id ?? -1);
+  }
+  return false;
 };

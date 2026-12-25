@@ -31,7 +31,8 @@ const section = (side: number, arm: number, fore: number, t: number): [number, n
   const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   return cut.filter((p, i) => far(p, cut[(i + 1) % cut.length]) > 0.002);
 };
-const degrees = (x: number) => (Math.abs(x - 2 * Math.PI * Math.round(x / (2 * Math.PI))) * 180) / Math.PI;
+const degrees = (x: number) =>
+  (Math.abs(x - 2 * Math.PI * Math.round(x / (2 * Math.PI))) * 180) / Math.PI;
 
 describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
   it('has no corner round it', () => {

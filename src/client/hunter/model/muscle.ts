@@ -90,7 +90,7 @@ const sew = (a: Ring, b: Ring, emit: (p: number, q: number, r: number) => void) 
   const b0 = off(b.round[start] - a0);
   const turnB = (j: number) =>
     j < m ? b0 + off0(b.round[(start + j) % m] - b.round[start], j) : b0 + TURN;
-  for (let i = 0, j = 0; i < n || j < m; ) {
+  for (let i = 0, j = 0; i < n || j < m;) {
     const [p, q] = [a.at[i % n], b.at[(start + j) % m]];
     // The next point round is the one whose edge's middle comes first.
     if (j >= m || (i < n && turnA(i) + turnA(i + 1) <= turnB(j) + turnB(j + 1))) {
@@ -121,7 +121,7 @@ const rims = (faces: number[][]): number[][] => {
   while (next.size) {
     const [first] = next.keys();
     const run: number[] = [];
-    for (let p = first; next.has(p); ) {
+    for (let p = first; next.has(p);) {
       run.push(p);
       const q = next.get(p)!;
       next.delete(p);

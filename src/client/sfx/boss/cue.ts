@@ -77,8 +77,8 @@ export const createBossMusic = (
     want = p;
     if (first) {
       const kind = bossIn(p);
-      if (kind === 'dreadnought') {
-        // No score of its own yet: the Dictator's is not for it.
+      if (kind === 'dreadnought' || kind === 'kazehime') {
+        // No score of their own yet: the Dictator's is not for them.
         return;
       }
       pieces = kind === 'jarl' ? JARL_PIECES : PIECES;

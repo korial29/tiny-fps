@@ -226,10 +226,10 @@ export const hunting = {
       me,
       this.enemies(p, view).flatMap(s => {
         const q = this.players().find(o => o.info.id === s.id);
-        const { hp, down, lock, mode, crawler, giant, dread } = q?.state ?? s;
+        const { hp, down, lock, mode, crawler, giant, dread, kaze, shrine } = q?.state ?? s;
         // The Dictator only while he is stunned (room/boss/execute.ts), the xeno's bite too.
         return q && mayTake(this, p, s.id)
-          ? [{ ...s, hp, down, lock, mode, crawler, giant, dread }]
+          ? [{ ...s, hp, down, lock, mode, crawler, giant, dread, kaze, shrine }]
           : [];
       }),
       xeno ? this.world : undefined,

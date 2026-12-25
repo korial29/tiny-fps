@@ -197,6 +197,8 @@ export interface WorldDef {
    * for its fight, whose look draws the hangar and the covers there (client/yard/). Absent: every other map.
    */
   yard?: boolean;
+  /** Kazehime's arena (altar/level.ts, maps.ts DENS), the scene of her fight. Absent: every other map. */
+  altar?: boolean;
   /**
    * The landing's places (assault/types.ts): barges, bunkers, summit, rear, shell band. Only the
    * map built for the mode 'assault' has them. Absent: a map the landing is not played on.

@@ -446,6 +446,13 @@ export interface PlayerState {
    * from the roster. Absent reads false.
    */
   dread?: boolean;
+  /**
+   * Kazehime (boss/kaze/), whose body hits meet is her own, 3 m tall, and one of her shrines, a body that
+   * never moves nor plays (survival/crawler/body.ts). Not on the wire: the host sets them each tick, a
+   * client from the roster and Snapshot.boss. Absent reads false.
+   */
+  kaze?: boolean;
+  shrine?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */
@@ -749,6 +756,8 @@ export interface BossState {
   jarl?: JarlState;
   /** The Dreadnought's own (boss/dread/), in its phases (FORTRESS, CORE) alone. */
   dread?: DreadState;
+  /** Kazehime's own (boss/kaze/), in her phases (SUMMONING, EYE) alone. */
+  kaze?: KazeState;
 }
 
 /** The Jarl's axe thrown (docs/JARL.md), its middle now. */
@@ -820,6 +829,70 @@ export interface DreadState {
   twin: boolean;
   rings: Ring[];
   hit?: Struck;
+}
+
+/** Blades of wind Kazehime threw at once (boss/kaze/gales.ts): one throw, whose blades are told, then run over the floor. */
+export interface Gale {
+  /** GALE: a flat or an upright crescent, a fan of feathers, the wheel. */
+  kind: number;
+  /** Ticks since it was told, exact on the wire (4,095 at most). */
+  t: number;
+  /** Where it is thrown, in the wire's steps (boss/orbs.ts yawOff()); the middle of a door for the wheel. */
+  yaw: number;
+  /** Where it leaves from, to the centimetre: her hands' height, over the floor it comes down to. */
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** A gust (boss/kaze/wind.ts): it blows toward `yaw`, in the wire's steps; `t` ticks left, exact, told first, then blowing for the last GUST.ticks. */
+export interface Gust {
+  yaw: number;
+  t: number;
+}
+
+/** An updraft (boss/kaze/wind.ts): a column of wind that stands at (x, z), to the centimetre, `t` ticks since it was told, exact. */
+export interface Draft {
+  x: number;
+  z: number;
+  t: number;
+}
+
+/** One of Kazehime's shrines: the id of its body in the room (-1: broken), its priest's (-1: he is down, and it may be broken), its health left. */
+export interface Shrine {
+  id: number;
+  priest: number;
+  hp: number;
+}
+
+/** The circle of the cyclone's eye, to the centimetre: outside it, the storm hurts. */
+export interface Eye {
+  x: number;
+  z: number;
+  r: number;
+}
+
+/** Her dive's lane on the floor: from (x, z) along `yaw` for `run` metres. */
+export interface Lane {
+  x: number;
+  z: number;
+  yaw: number;
+  run: number;
+}
+
+/** What a snapshot carries of Kazehime beside her act (protocol/kaze.ts). */
+export interface KazeState {
+  /** The shrines raised so far, 3 at most: with the third broken she stays touchable. */
+  round: number;
+  /** The three of this round, or none. */
+  shrines: Shrine[];
+  gales: Gale[];
+  gust?: Gust;
+  /** EYE alone. */
+  eye?: Eye;
+  drafts: Draft[];
+  /** DIVE_WIND and DIVE. */
+  lane?: Lane;
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */

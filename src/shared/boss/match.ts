@@ -24,6 +24,7 @@ import {
   WAIT_MOST,
   STONE_BURST,
 } from './acts';
+import { ROLE } from '../kit';
 import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
 import { WAKE } from './dread/data';
 import { dread, dreadWire, halt } from './dread/state';
@@ -31,6 +32,9 @@ import type { Dread } from './dread/state';
 import { hunt } from './hunt';
 import type { Hunt } from './hunt';
 import { BARE_HURT, ROAR } from './jarl/data';
+import { FALLEN, KNEEL_KAZE, ROUNDS, SHRINE, SUMMON, AIR } from './kaze/data';
+import { kaze, kazeWire, lull } from './kaze/state';
+import type { Kaze } from './kaze/state';
 import { drop, jarlWire, raid } from './jarl/state';
 import type { Raid } from './jarl/state';
 import { BOSSES } from './kinds';
@@ -49,7 +53,7 @@ export interface Candidate {
   since: number;
 }
 
-/** A boss's fight, one match long: the Dictator's, the Jarl's or the Dreadnought's (`kind`). */
+/** A boss's fight, one match long: the Dictator's, the Jarl's, the Dreadnought's or Kazehime's (`kind`). */
 export class Throne {
   /** The match's seed, which draws the guards' classes and his patterns (Rules.seed, 0 without one). */
   public readonly seed: number;
@@ -57,13 +61,13 @@ export class Throne {
   public readonly kind: BossKind;
   /** The Dictator's id: blue's first bot in; -1 before he is chosen. */
   public boss = -1;
-  /** PHASE: the throne, the saber, the storm, the shell; the Jarl's hunt and rage; the Dreadnought's fortress and core. */
+  /** PHASE: the throne, the saber, the storm, the shell; the Jarl's hunt and rage; the Dreadnought's fortress and core; Kazehime's summoning and eye. */
   public phase: number;
   /** Phase 1's wave, from 1 to WAVES.length; 0 before the first. */
   public wave = 0;
   /** The health left of his phase's bar (barOf()). */
   public hp: number;
-  /** The ids of this wave's guards in the room; a guard down stays down. */
+  /** The ids of this wave's guards in the room; a guard down stays down. Kazehime's: her three priests, then their shrines' bodies. */
   public guards: number[] = [];
   /** This wave's guards still to come in (room/boss.ts levy()). */
   public owed = 0;
@@ -93,6 +97,7 @@ export class Throne {
   public shell: Shell = shell(barOf(PHASE.SHELL));
   public jarl: Raid = raid();
   public dread: Dread = dread();
+  public kaze: Kaze = kaze();
   /** The phase whose weapon he holds. */
   public armed = 0;
   /** Where his way to his next place starts (room/boss/flight.ts). */
@@ -122,13 +127,17 @@ export class Throne {
     this.open();
   }
 
-  /** The fight's first act: the Dictator sits on his throne, the Jarl roars, the Dreadnought wakes. */
+  /** The fight's first act: the Dictator sits on his throne, the Jarl roars, the Dreadnought wakes, Kazehime takes shape. */
   private open(): void {
     this.wait = this.phase === PHASE.THRONE ? 0 : WAIT_MOST;
     if (this.kind === 'jarl') {
       this.go(ACT.ROAR, ROAR);
     } else if (this.kind === 'dreadnought') {
       this.go(ACT.WAKE, WAKE);
+    } else if (this.kind === 'kazehime') {
+      this.go(ACT.SUMMON, SUMMON);
+      this.kaze.turn = 'raise';
+      this.air = true;
     } else {
       this.go(ACT.FIGHT);
     }
@@ -150,6 +159,10 @@ export class Throne {
 
   /** The class of the `k`-th guard of this wave (ROLE), drawn from the match's seed. */
   public guardRole(k: number): number {
+    if (this.kind === 'kazehime') {
+      // Her priests; a shrine's body wears no class: the plain one's.
+      return k < SHRINE.n ? ROLE.NINJA : ROLE.MARINE;
+    }
     return GUARD_ROLES[Math.floor(hash(this.seed, this.wave, k) * GUARD_ROLES.length)];
   }
 
@@ -159,6 +172,9 @@ export class Throne {
    * guards who must leave the room then (the wave beaten), else none.
    */
   public march(up: (id: number) => boolean): number[] {
+    if (this.kind === 'kazehime') {
+      return this.vigil();
+    }
     if (this.phase !== PHASE.THRONE || (this.wave && (this.owed || this.guards.some(up)))) {
       return [];
     }
@@ -172,10 +188,44 @@ export class Throne {
     return out;
   }
 
+  /** Kazehime's: this round's priests and shrines out when it is over, the next one's called when she raises them. */
+  private vigil(): number[] {
+    const { turn } = this.kaze;
+    if (!turn) {
+      return [];
+    }
+    const out = this.guards;
+    [this.guards, this.kaze.shrines, this.kaze.turn] = [[], [], undefined];
+    this.kaze.posted.clear();
+    this.owed = turn === 'raise' ? 2 * SHRINE.n : 0;
+    this.kaze.round += turn === 'raise' ? 1 : 0;
+    return out;
+  }
+
   /** A guard of this wave came in. */
   public enlisted(id: number): void {
     this.guards.push(id);
     this.owed = Math.max(0, this.owed - 1);
+    if (this.kind === 'kazehime' && !this.owed) {
+      const [priests, bodies] = [this.guards.slice(0, SHRINE.n), this.guards.slice(SHRINE.n)];
+      this.kaze.shrines = bodies.map((b, k) => ({ id: b, priest: priests[k], hp: SHRINE.hp }));
+    }
+  }
+
+  /** Kazehime behind her shrines, half there: nothing touches her till the last is broken. Past her last ones she stays touchable. */
+  public sealed(): boolean {
+    return (
+      this.phase === PHASE.SUMMONING &&
+      this.act !== ACT.FALLEN &&
+      this.act !== ACT.BROKEN &&
+      (this.kaze.round < ROUNDS || this.owed > 0 || this.kaze.shrines.some(s => s.id >= 0))
+    );
+  }
+
+  /** Her last shrine is broken: she falls. */
+  public topple(): void {
+    this.go(ACT.FALLEN, FALLEN);
+    this.quiet();
   }
 
   /** Does `act` for `t` ticks (0: no end). */
@@ -194,6 +244,7 @@ export class Throne {
       this.air = true;
     } else {
       this.go(ACT.FIGHT);
+      this.air ||= this.kind === 'kazehime';
     }
   }
 
@@ -203,6 +254,8 @@ export class Throne {
       this.phase === PHASE.THRONE ||
       this.act === ACT.ROAR ||
       this.act === ACT.WAKE ||
+      this.act === ACT.SUMMON ||
+      this.sealed() ||
       this.act === ACT.BROKEN ||
       this.act === ACT.RISE ||
       this.fallen
@@ -255,6 +308,14 @@ export class Throne {
     if (still || this.steady || this.untouchable()) {
       return;
     }
+    if (this.kind === 'kazehime') {
+      // On the floor she has no knee to put down; in the eye the hits from the air alone bring her down.
+      const { aired } = this.kaze;
+      if (act === ACT.FALLEN || act === ACT.SPENT || (this.phase === PHASE.EYE && !aired)) {
+        return;
+      }
+      n *= aired ? AIR.posture : 1;
+    }
     this.posture += n;
     if (this.posture >= POSTURE) {
       this.kneel();
@@ -264,8 +325,9 @@ export class Throne {
   /** One knee down, his string and his cast cut short. */
   public kneel(): void {
     this.kneels++;
-    this.steady = KNEEL + KNEEL_GAP;
-    this.go(ACT.KNEEL, KNEEL);
+    const down = this.kind === 'kazehime' ? KNEEL_KAZE : KNEEL;
+    this.steady = down + KNEEL_GAP;
+    this.go(ACT.KNEEL, down);
     this.quiet();
   }
 
@@ -311,7 +373,10 @@ export class Throne {
     [this.steady, this.foe] = [0, -1];
     this.hunt = hunt();
     this.shell = shell(this.phase === PHASE.SHELL ? this.hp : barOf(PHASE.SHELL));
-    [this.jarl, this.dread] = [raid(), dread()];
+    [this.jarl, this.dread, this.kaze] = [raid(), dread(), kaze()];
+    if (this.kind === 'kazehime') {
+      this.kaze.turn = 'clear';
+    }
     this.go(ACT.RISE, RISE);
     this.quiet();
   }
@@ -323,6 +388,8 @@ export class Throne {
     hush(this.shell);
     drop(this.jarl);
     halt(this.dread);
+    // Her storm waits for her knee, not for her stun.
+    lull(this.kaze, this.act !== ACT.KNEEL);
   }
 
   /**
@@ -345,7 +412,7 @@ export class Throne {
       return undefined;
     }
     const was = this.act;
-    if (was === ACT.KNEEL || was === ACT.RISE || was === ACT.ROAR || was === ACT.WAKE) {
+    if ([ACT.KNEEL, ACT.RISE, ACT.ROAR, ACT.WAKE, ACT.SUMMON].some(a => a === was)) {
       this.resume();
     } else if (was === ACT.BROKEN) {
       if (this.last()) {
@@ -397,6 +464,7 @@ export class Throne {
       bursts: bursts(this.shell),
       ...(this.kind === 'jarl' ? { jarl: jarlWire(this.jarl) } : {}),
       ...(this.kind === 'dreadnought' ? { dread: dreadWire(this.dread) } : {}),
+      ...(this.kind === 'kazehime' ? { kaze: kazeWire(this.kaze) } : {}),
     };
   }
 
@@ -408,15 +476,15 @@ export class Throne {
     [this.phase] = BOSSES[this.kind].phases;
     [this.wave, this.owed, this.left] = [0, 0, 0];
     this.hp = barOf(this.phase);
-    this.open();
+    [this.jarl, this.dread, this.kaze] = [raid(), dread(), kaze()];
     [this.foe, this.strikes, this.fallen, this.air] = [-1, [], false, false];
+    this.open();
     [this.steady, this.calm, this.gone] = [0, 0, 0];
     [this.kneels, this.executions, this.armed] = [0, 0, 0];
     this.leapt = undefined;
     this.hunt = hunt();
     this.spell = spell();
     this.shell = shell(barOf(PHASE.SHELL));
-    [this.jarl, this.dread] = [raid(), dread()];
     this.landed.clear();
     this.quiet();
     this.seated = false;

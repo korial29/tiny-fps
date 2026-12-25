@@ -58,6 +58,7 @@ import {
   isFfa,
   officerId,
   dreadId,
+  kazeId,
   jarlId,
   chiefTold,
   setBoss,
@@ -211,6 +212,11 @@ export const createNet = (
         // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));
+        // Nor Kazehime's and her shrines'.
+        s.players.forEach(p => {
+          p.kaze = p.id === kazeId() || undefined;
+          p.shrine = s.boss?.kaze?.shrines.some(o => o.id === p.id) || undefined;
+        });
         predictor.snapshot(s, performance.now());
         bossBar?.show(
           s.boss,

@@ -12,6 +12,8 @@
 // On a landing barge (assault/barge.ts) his steps are on its deck, at the round's clock: the
 // snapshot's round tick, plus one a pending input (the host applies one a tick). It is drawn under
 // him at a clock free of the jitter (tide.ts).
+// Kazehime's gusts and updrafts (boss/kaze/wind.ts) move him after his step, on her exact clock: the snapshot's,
+// plus one a pending input.
 // A bump (tackle.ts) is the host's, on the enemies as the own player drew them at the input's view
 // tick; his own brake is predicted on the same drawn enemies, so the hit does not snap him back.
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
@@ -24,6 +26,9 @@ import { gunsOf, man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { lairOf } from '../../shared/boss';
 import { grasp, heldBy } from '../../shared/boss/jarl/grasp';
+import { bossIn } from '../../shared/boss/kinds';
+import { blow, passed } from '../../shared/boss/kaze/wind';
+import type { Wind } from '../../shared/boss/kaze/wind';
 import { ward, warded } from '../../shared/boss/ward';
 import { kitOf } from '../../shared/kit';
 import { respawn, sink } from '../../shared/physics';
@@ -75,6 +80,10 @@ export const createPredictor = (
 ): Predictor => {
   /** Where the Dictator's shell stands (boss/ward.ts). */
   const { arena } = lairOf(map, world.def);
+  /** Kazehime's places: her wind keeps a body on her floor (boss/kaze/wind.ts). */
+  const altar = lairOf(map, world.def, 'kazehime');
+  /** Her wind at the own steps: the last snapshot's, a tick older with each pending input, as the host's. */
+  let wind: Wind | undefined;
   let id: number | undefined;
   let team = 0;
   /** The rank the kit is built at: a ranked room's alone (World.ranked), as the host's Room.kit(). */
@@ -154,6 +163,9 @@ export const createPredictor = (
       if (last?.boss && warded(last.boss)) {
         ward(p, arena, x, z);
       }
+      if (wind && armed) {
+        blow(world, altar, p, wind);
+      }
     }
   };
   /** The host's tick after an input: the barges go on, unless the match is over. */
@@ -195,6 +207,7 @@ export const createPredictor = (
     pass(own!);
     if (armed) {
       tide.next();
+      wind = wind && passed(wind);
     }
   };
   const driving = (): boolean => !!car && own?.mode === MODE.RIDE && car.driver === id;
@@ -458,6 +471,7 @@ export const createPredictor = (
       own = state(me);
       prev = state(own);
       tide.reset(s.assault?.t, s.assault?.lanes);
+      wind = s.boss && bossIn(s.boss.phase) === 'kazehime' ? s.boss.kaze : undefined;
       // A gun he holds, as the host's tick left it: its heat replayed with his inputs.
       const gk = s.assault?.guns.findIndex(g => g.gunner === id) ?? -1;
       const gun = s.assault?.guns[gk];

@@ -1,4 +1,5 @@
 // The maps a room can play, by the key `Rules.map` and the roster carry.
+import { ALTAR } from './altar/level';
 import { BEACH } from './beach';
 import { BEACHHEAD } from './beachhead/level';
 import type { BossKind } from './boss/kinds';
@@ -43,11 +44,13 @@ const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
 /**
  * A map's own variant in a boss's fight (Rules.boss), before its mode's: the Jarl fights in his den, a
  * closed part of Landfall (den/, docs/JARL.md; the user, 2026-12-25: no new map, the capital keeps its
- * identity); the Dreadnought in its yard, a closed part of Highline (yard/, docs/DREADNOUGHT.md).
+ * identity); the Dreadnought in its yard, a closed part of Highline (yard/, docs/DREADNOUGHT.md); Kazehime at her
+ * altar (altar/, docs/KAZEHIME.md), a placeholder for a closed part of Seraphfall.
  */
 const DENS: Partial<Record<BossKind, Record<string, WorldDef>>> = {
   jarl: { landfall: DEN },
   dreadnought: { highline: YARD },
+  kazehime: { seraphfall: ALTAR },
 };
 
 /** The fallback's warning is said once. */

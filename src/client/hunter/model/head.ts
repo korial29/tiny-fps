@@ -2,8 +2,11 @@ import { GLOSS, SHINE, STRIDE, TWILL, add, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { HEAD_AHEAD, HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
+import { ease } from '../../shape/ease';
 import { HELMED } from '../data/hair';
+import { RAIL, RIM, ROOTED } from '../data/helmet';
 import type { Strand } from './locks';
+import { belt, down, edge, shellAt, shellUp } from './shell';
 import type { Model, Surface } from './types';
 import { limb, panel, part, sweep } from './surface';
 
@@ -79,9 +82,21 @@ export const lock = (
   }
 };
 
-/** The knots of the helmet's lock `j`: its root goes ahead with the shell (fit()), its end stays where it lay on him. */
-const trailing = (s: number, j: number): Vec3[] =>
-  knotsOf(s, j).map((p, i) => add(p, [0, 0, HEAD_AHEAD * [0, 0.3, 1, 1][i]]));
+/**
+ * The knots of the helmet's lock `j`: its root goes ahead with the shell (fit()), its end stays where it
+ * lay on him. Behind the jaw it comes out from under the shell's edge (ROOTED), down before out.
+ */
+const trailing = (s: number, j: number): Vec3[] => {
+  const knots = knotsOf(s, j);
+  const a = Math.PI / 2 + (DREADS[j][0] * Math.PI) / 180;
+  if (a > ROOTED.from) {
+    knots[0] = shellAt(s * a, edge(a) + ROOTED.over, -ROOTED.in);
+    knots[1] = shellAt(s * a, edge(a), -ROOTED.in);
+    knots[1][1] -= ROOTED.under;
+    knots[2] = add(knots[2], [s * ROOTED.off * Math.sin(a), 0, -ROOTED.off * Math.cos(a)]);
+  }
+  return knots.map((p, i) => add(p, [0, 0, HEAD_AHEAD * [0, 0.3, 1, 1][i]]));
+};
 
 /** The helmet's dreadlocks into `m`, a part a side; each of them (hair.ts hangs it), its places as sculpted. */
 export function dreads(m: Model): Strand[] {
@@ -117,9 +132,6 @@ export function helmet(m: Model) {
   const { lod } = m;
   const slices = [16, 36, 72][lod];
   const rings = [5, 10, 18][lod];
-  // The shell's lower edge dips to the bridge of the nose and climbs to the temples.
-  const brow = (a: number) =>
-    1.731 + (0.116 * (1 - Math.cos(a))) / 2 + 0.022 * (1 - Math.exp(-((a / 0.55) ** 2)));
   // The eyes: two slots close to the bridge, a slit beyond them.
   const aperture = (a: number) => 0.005 + 0.031 * Math.exp(-((Math.abs(a) - 0.5) ** 2) / 0.05);
   const polar = (a: number, w: number, depth: number, y: number, z = 0): Vec3 => [
@@ -129,23 +141,15 @@ export function helmet(m: Model) {
   ];
 
   part(m, 'Cranial shell');
-  const dome: Surface = (u, v) => {
-    const a = (u - 0.5) * 2 * Math.PI,
-      t = v * Math.PI * 0.4999;
-    return polar(
-      a,
-      0.153 * Math.cos(t),
-      0.181 * Math.cos(t),
-      brow(a) + (2.01 - brow(a)) * Math.sin(t),
-      0.132 * Math.sin(t) ** 1.35 + ((0.039 * (1 - Math.cos(a))) / 2) * Math.sin(2 * t),
-    );
-  };
-  panel(m, dome, slices, rings, alloy);
+  const round = (u: number) => (u - 0.5) * 2 * Math.PI;
+  panel(m, (u, v) => shellUp(round(u), v), slices, rings, alloy);
   panel(
     m,
     (u, v) => {
-      const a = (u - 0.5) * 2 * Math.PI;
-      return polar(a, 0.147 + v * 0.006, 0.174 + v * 0.007, brow(a) - 0.003 * (1 - v));
+      const a = round(u);
+      const inward = RIM.in[0] + (RIM.in[1] - RIM.in[0]) * down(a);
+      const p = shellAt(a, edge(a), -inward * (1 - v));
+      return [p[0], p[1] - RIM.up * (1 - v) * (1 - 2 * down(a)), p[2]];
     },
     slices,
     2,
@@ -156,7 +160,7 @@ export function helmet(m: Model) {
   const visor: Surface = (u, v) => {
     const a = (u - 0.5) * 3.36;
     // Set back inside the shell and the jaw, its top under the brow's rim: no two faces share a place.
-    return polar(a, 0.1455, 0.1705, brow(a) + 0.004 - (aperture(a) + 0.006) * (1 - v));
+    return polar(a, 0.1455, 0.1705, belt(a) + 0.004 - (aperture(a) + 0.006) * (1 - v));
   };
   // The eyes are glossy black lenses: a highlight, but no sky in them, which would turn them blue.
   panel(m, visor, slices, 2, [0.012, 0.012, 0.014], false, GLOSS);
@@ -173,7 +177,7 @@ export function helmet(m: Model) {
       const a = (u - 0.5) * (3.76 - 0.48 * v),
         side = Math.abs(Math.sin(a));
       const bottom = 1.574 + 0.052 * side ** 2 + 0.016 * (1 - Math.cos(a));
-      const top = brow(a) - aperture(a) - 0.0015;
+      const top = belt(a) - aperture(a) - 0.0015;
       const bulge = Math.sin(Math.PI * v);
       const p = polar(
         a,
@@ -204,39 +208,27 @@ export function helmet(m: Model) {
 
   for (const sign of [-1, 1]) {
     part(m, 'Swept temple rail' + sign);
-    const rail: Surface = (u, v) => {
-      const a = sign * u * 2.27;
-      const taper = Math.sin(Math.PI * (0.16 + 0.84 * u)) ** 0.64;
-      const sweep = Math.max(0, (u - 0.66) / 0.34) ** 2;
-      return polar(
-        a,
-        0.154 + 0.006 * taper + 0.011 * Math.sin(Math.PI * v) * taper,
-        0.183 + 0.008 * Math.sin(Math.PI * v) * taper,
-        brow(a) + 0.001 + 0.111 * u * u + v * 0.082 * taper,
-        0.107 * sweep,
-      );
+    /** What of RAIL is `of` at `u` along the rail: over the nose, at the temple, at the tip. */
+    const along = ([nose, temple, tip]: number[], u: number) =>
+      u < RAIL.temple
+        ? nose + (temple - nose) * ease(u / RAIL.temple)
+        : tip + (temple - tip) * (1 - ((u - RAIL.temple) / (1 - RAIL.temple)) ** 2);
+    const foot = (a: number, u: number) => belt(a) + 0.001 + RAIL.rise * u * u;
+    // Its face, slanted out to a sharp upper edge, a little hollow.
+    const face: Surface = (u, v) => {
+      const a = sign * u * RAIL.end;
+      const stand = RAIL.foot + (1 - RAIL.foot) * v ** 1.3;
+      return shellAt(a, foot(a, u) + v * along(RAIL.high, u), along(RAIL.out, u) * stand);
     };
-    // Close the swept tip on the inner face where it lifts clear of the shell: its back half only.
-    // Over the brow the inner face would lie in the outer one and show through it as a grey patch.
-    panel(m, rail, slices / 2, 5, rim, sign < 0);
-    panel(
-      m,
-      (h, v) => {
-        const u = 0.5 + 0.5 * h;
-        const p = rail(u, v);
-        p[0] -=
-          sign *
-          0.012 *
-          Math.sin(Math.PI * h) ** 0.5 *
-          Math.sin(Math.PI * u) *
-          Math.sin(Math.PI * v);
-        return p;
-      },
-      slices / 4,
-      5,
-      rim,
-      sign > 0,
-    );
+    // The ledge from that edge back into the shell.
+    const ledge: Surface = (u, v) => {
+      const a = sign * u * RAIL.end;
+      const out = along(RAIL.out, u);
+      const y = foot(a, u) + along(RAIL.high, u) + v * RAIL.ledge;
+      return shellAt(a, y, out - v * (out + RAIL.sunk));
+    };
+    panel(m, face, slices / 2, 4, rim, sign < 0);
+    panel(m, ledge, slices / 2, 1, rim, sign < 0);
   }
   // A flush three-port optical cluster sits just above the outer eye.
   part(m, 'Temple optics');

@@ -7,6 +7,8 @@ import { unmasked } from './animation';
 import { hunter } from './model';
 import { HEAD_AHEAD, HEAD_RISE } from './constants';
 import { EYE_CORE, SEAT } from './data/face';
+import { helmetStrands } from './model/head';
+import { edge, shellAt } from './model/shell';
 
 const parts = unmasked(1);
 /** From where to where the part `name` goes along the axis `k`, where `at` holds. */
@@ -105,4 +107,67 @@ it('leans his neck from the trapezius to the head, no step at its foot or at the
   expect(middle(low)).toBeGreaterThan(0.005);
   // The nape goes into the skull.
   expect(depth(parts, 'Bare neck', top)[1]).toBeLessThan(depth(parts, 'Bare skull', top)[1]);
+});
+
+/** The part `name` of the finished model as points where it was built, before fit(). */
+const built = (name: string, lod: 0 | 1 | 2 = 2, from = 0, to = Infinity) => {
+  const v = hunter(lod)[name];
+  const out: [number, number, number][] = [];
+  for (let i = from; i < Math.min(to, v.length); i += STRIDE) {
+    out.push([v[i], v[i + 1] - HEAD_RISE, v[i + 2] + HEAD_AHEAD]);
+  }
+  return out;
+};
+
+it('has a helmet closed round the back of his head (the user, 2026-12-25)', () => {
+  for (const lod of [0, 1, 2] as const) {
+    const shell = built('Cranial shell', lod);
+    const most = (k: number) => shell.reduce((a, b) => (b[k] > a[k] ? b : a));
+    // The crown at 2.01 before, 8 cm behind the skull's middle; the rear edge at 1.847, a tilted cap.
+    const top = most(1);
+    expect(top[1]).toBeGreaterThan(1.93);
+    expect(top[1]).toBeLessThan(1.96);
+    const skull = parts['Bare skull'].filter((_, i) => i % STRIDE === 2);
+    const middle = (Math.min(...skull) + Math.max(...skull)) / 2 + HEAD_AHEAD;
+    expect(top[2]).toBeLessThan(middle + 1e-3);
+    const nape = shell.filter(([x, , z]) => Math.abs(x) < 1e-6 && z > 0.05);
+    expect(Math.min(...nape.map(p => p[1]))).toBeLessThan(1.74);
+    // It bulges at the occiput, no lip over it, and closes in under that.
+    const rear = most(2);
+    expect(rear[1]).toBeGreaterThan(1.8);
+    expect(rear[1]).toBeLessThan(1.86);
+  }
+});
+
+it('roots the helmet locks under its edge, none through the shell', () => {
+  const centre = 0.012;
+  for (const { part, from, to } of helmetStrands(2)) {
+    for (const [x, y, z] of built(part, 2, from, to)) {
+      // The angle of the shell's point that way, found again from its own shape.
+      let a = Math.atan2(x, centre - z);
+      for (let n = 0; n < 8; n++) {
+        const q = shellAt(a, y);
+        a += Math.atan2(x, centre - z) - Math.atan2(q[0], centre - q[2]);
+      }
+      if (y > edge(a)) {
+        const q = shellAt(a, y);
+        const wall = Math.hypot(q[0], q[2] - centre);
+        expect(Math.hypot(x, z - centre)).toBeLessThan(wall + 5e-4);
+      }
+    }
+  }
+});
+
+it('lays the temple rails on the shell, their tips too', () => {
+  for (const side of ['1', '-1']) {
+    for (const [x, y, z] of built('Swept temple rail' + side)) {
+      const out = Math.min(
+        ...Array.from({ length: 721 }, (_, i) => {
+          const q = shellAt(((i - 360) * Math.PI) / 360, y);
+          return Math.hypot(q[0] - x, q[2] - z);
+        }),
+      );
+      expect(out).toBeLessThan(z > 0.08 ? 0.021 : 0.023);
+    }
+  }
 });

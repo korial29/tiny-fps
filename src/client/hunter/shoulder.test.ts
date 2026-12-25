@@ -108,9 +108,9 @@ describe('his armpits (the user, 2026-12-25: too low, the arm one block with the
     while (!open(y) && y > 1.4) {
       y -= 0.005;
     }
-    // 1.59 before.
-    expect(y).toBeGreaterThan(1.612);
-    expect(y).toBeLessThan(1.66);
+    // 1.59 at first, then 1.62, still too low in the picture.
+    expect(y).toBeGreaterThan(1.637);
+    expect(y).toBeLessThan(1.67);
   });
 
   it('have a hollow before them, between the pectoral and the deltoid', () => {

@@ -55,6 +55,21 @@ export const GROOVE = {
 export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
 
 /**
+ * The hollow of the armpit (the user, 2026-12-25: still too low in the picture), the runner's metres:
+ * how far in the flank goes between the pectoral's edge and the back's, its height and half height,
+ * how far behind the middle it is deepest and its half depth; and how much higher the arm's inside starts, over what height under it.
+ */
+export const HOLLOW = {
+  deep: 0.04,
+  y: 1.34,
+  high: 0.08,
+  back: 0.045,
+  z: 0.07,
+  lift: 0.036,
+  under: 0.07,
+};
+
+/**
  * The arm's sections (the user, 2026-12-23: a man's anatomy) round the bone's line, the hunter's fitted
  * metres: how far along the upper arm's bone (0 the shoulder, 1 the elbow) and then along the
  * forearm's (1 to 2, the wrist), and how far the skin is from the line outward, inward, ahead and
@@ -62,12 +77,12 @@ export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
  * behind; the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [0, 0.064, 0.05, 0.09, 0.087],
-  [0.14, 0.067, 0.054, 0.09, 0.087],
-  [0.28, 0.05, 0.061, 0.079, 0.079],
-  [0.41, 0.035, 0.066, 0.073, 0.074],
-  [0.57, 0.048, 0.082, 0.08, 0.076],
-  [0.7, 0.049, 0.08, 0.076, 0.073],
+  [0, 0.064, 0.034, 0.093, 0.087],
+  [0.14, 0.071, 0.042, 0.1, 0.088],
+  [0.28, 0.05, 0.052, 0.079, 0.079],
+  [0.41, 0.035, 0.058, 0.073, 0.074],
+  [0.57, 0.048, 0.078, 0.08, 0.076],
+  [0.7, 0.049, 0.074, 0.076, 0.073],
   [0.85, 0.045, 0.058, 0.065, 0.066],
   [1, 0.05, 0.05, 0.056, 0.062],
   [1.1, 0.057, 0.055, 0.067, 0.062],

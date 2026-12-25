@@ -23,6 +23,7 @@ import {
   FOREARM_H,
   FOREARM_Y,
   GROOVE,
+  HOLLOW,
   GROOVE_FINE,
   LEFT_OPEN,
   PEC,
@@ -212,8 +213,10 @@ export function marineBuild(
       0.13 * chest +
       0.11 * bell((y - 1.178) / 0.16) -
       (PIT - PIT_BACK * clamp(z / 0.05)) * bell((y - 1.352) / 0.075);
+    const hollow =
+      HOLLOW.deep * bell((y - HOLLOW.y) / HOLLOW.high) * bell((z - HOLLOW.back) / HOLLOW.z);
     const wide =
-      ax * ribWidth * torso +
+      (ax * ribWidth - hollow) * torso +
       DELTOID.out * deltoid +
       // The inside of the upper arm is flatter than its outside: it does not sink into the chest.
       (armX +
@@ -288,7 +291,10 @@ export function marineBuild(
   vertices.forEach((p, i) => {
     const [at, k] = onSection(p, arm[i]);
     const [out, groove] = shoulderFront(at, arm[i]);
-    vertices[i] = [at[0], at[1], at[2] - out];
+    // The arm's inside, at its top, up into the armpit.
+    const inside = fade((0.265 - Math.abs(at[0])) / 0.04) * fade((arm[i] - 0.6) / 0.4);
+    const up = HOLLOW.lift * inside * bell(Math.max(0, HOLLOW.y - at[1]) / HOLLOW.under);
+    vertices[i] = [at[0], at[1] + up, at[2] - out];
     influence[i] *= (1 - k) * (1 - groove);
   });
   const normals: Vec3[] = points.map(() => [0, 0, 0]);

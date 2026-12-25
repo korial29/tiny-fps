@@ -46,13 +46,25 @@ export const SEAT = {
   down: [0, 0.15],
 };
 
+/** What a shoulder piece hangs on (bend.ts), in its own size from the arm's joint: heights, places across (+ out), and how much the heights rise outwards. */
+export interface Hang {
+  y: [number, number];
+  x: [number, number];
+  tilt: number;
+  /** How much of the collarbone's turn the trunk's part takes, the rest the chest's. */
+  ride: number;
+}
+
+/** A bell's thickness (m). */
+export const SHELL = 0.007;
+
 /**
  * What the bell hangs on (bend.ts): the trunk over the first height `y` and in past the first `x`,
  * the arm's swing under the second and out past the second, between them its share of both. Turned
  * whole with the trunk, the arm came out through it; with the arm, its inner edge stood up off the
  * neck and the chest (the user, 2026-12-24).
  */
-export const HANG = { y: [0.11, -0.05], x: [-0.1, -0.03], tilt: 0.4 };
+export const HANG: Hang = { y: [0.11, -0.05], x: [-0.1, -0.03], tilt: 0.4, ride: 0.5 };
 
 /**
  * How the laser rifle's butt presses the front of the right bell's rim in as it passes (press.ts):

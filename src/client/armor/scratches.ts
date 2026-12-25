@@ -6,8 +6,6 @@ import { landed, LIMITS, SCRATCHES, WORN } from './clip';
 import { seeded, shaped } from './shell';
 import {
   DETAILS,
-  SIGNS,
-  VENTS,
   NINJA_DETAILS,
   ASTRO_DETAILS,
   MARINE_DETAILS,
@@ -17,8 +15,6 @@ import {
   MARINE,
   OWN,
   DARK,
-  GOLD,
-  RIM,
   PIECE,
 } from './details';
 import {
@@ -275,17 +271,14 @@ export const scratchesOn = (
     const [L, W] = [SCRATCH_L + rand() * SCRATCH_L_MORE, SCRATCH_W + rand() * SCRATCH_W_MORE];
     made += +stroke(k, at, a, L, W, WORN[Math.floor(rand() * WORN.length)]);
   }
-  for (const [part, cx, ang, y, tilt, L, W, only, own, astro, lit, marine, raise, look, gold] of [
+  for (const [part, cx, ang, y, tilt, L, W, only, own, astro, lit, marine, raise, look] of [
     ...DETAILS,
-    ...[...NINJA_DETAILS, ...VENTS[s.b ? 1 : 0]].map(d => [...d, 1]),
-    // 忍 in gold over a black rim.
-    ...SIGNS[s.b ? 1 : 0].map(d => [...d.slice(0, 5), d[5] + RIM.w, d[6] + RIM.w, d[7], 1]),
-    ...SIGNS[s.b ? 1 : 0].map(d => [...d, 1, 0, 0, 0, RIM.raise, 0, 1]),
+    ...NINJA_DETAILS.map(d => [...d, 1]),
     ...ASTRO_DETAILS.map(d => [...d.slice(0, 8), 0, 1, d[8]]),
     ...MARINE_DETAILS.map(d => [...d.slice(0, 8), 0, 0, 0, 1, d[8], d[9]]),
   ]) {
-    const [col, layer] = marine ? KIT[look] : gold ? GOLD : [lit ? ACCENT : DARK, -1];
-    const kind = astro ? ASTRO : marine ? MARINE | OWN : gold ? OWN : 0;
+    const [col, layer] = marine ? KIT[look] : [lit ? ACCENT : DARK, -1];
+    const kind = astro ? ASTRO : marine ? MARINE | OWN : 0;
     for (const side of only ? [only] : [1, -1]) {
       const r = (ang * Math.PI) / 180;
       const hit = hitOf(part, [cx * side, y, 0], [Math.sin(r) * side, 0, -Math.cos(r)]);

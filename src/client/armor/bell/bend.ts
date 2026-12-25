@@ -1,8 +1,9 @@
-// The marine's shoulder bell bent between the trunk and the arm: its vertices stay on the GPU
-// (render/store.ts), each turned as the trunk is there and by its own share (HANG) of the arm's swing
+// The marine's shoulder bell, and the ninja's pad, bent between the trunk and the arm: their vertices stay on the GPU
+// (render/store.ts), each turned as the trunk is there and by its own share (Hang) of the arm's swing
 // from it. The scene's vertex shader does the same sums (mode 7, BEND_GLSL): change both.
 import type { Vec3 } from '../../mesh';
-import { HANG, PRESS } from './data';
+import { PRESS } from './data';
+import type { Hang } from './data';
 
 /**
  * In the trunk's frame at the shoulder (bellAt()): the arm's swing from it, its axis and its angle
@@ -14,15 +15,12 @@ export interface Bend {
   angle: number;
   side: number;
   lag: Vec3;
+  /** What the piece hangs on. */
+  hang: Hang;
   /** How far a rifle's butt presses the front of its rim in (metres, press.ts); none when absent. */
   press?: number;
 }
 
-const {
-  y: [Y0, Y1],
-  x: [X0, X1],
-  tilt: T,
-} = HANG;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** How near a fold the bent face may come: under it the normal's tilt is held. */
@@ -60,11 +58,14 @@ const spin = (v: Vec3, k: Vec3, c: number, s: number): Vec3 => {
 export const bend = (
   p: Vec3,
   n: Vec3,
-  { axis: k, angle, side, lag, press }: Bend,
+  { axis: k, angle, side, lag, hang, press }: Bend,
 ): [Vec3, Vec3] => {
   if (press) {
     [p, n] = pressed(p, n, press);
   }
+  const [Y0, Y1] = hang.y;
+  const [X0, X1] = hang.x;
+  const T = hang.tilt;
   const x = side * p[0] - X0;
   const [fy, fx] = [(Y0 - p[1] + T * x) / (Y0 - Y1), x / (X1 - X0)];
   const [wy, wx] = [clamp(fy), clamp(fx)];
@@ -99,13 +100,16 @@ const {
   y: [PY0, PY1],
 } = PRESS;
 /** A bend as BEND_GLSL's uniforms Sq take it. */
-export const packed = ({ axis, angle, side, lag, press = 0 }: Bend): number[] => [
-  ...[...axis, angle, side, ...lag, press],
-  ...[0, 0, 0],
-];
-/** bend() in the vertex shader: Sq[0] the axis and the angle, Sq[1] the shoulder and the lag, Sq[2].x the press (packed()); `p` and `n` in, `P` and `N` out, in the trunk's frame. */
-export const BEND_GLSL = `vec2 d8=Sq[2].x*vec2(${f(WY)},${f(WZ)}),k8=vec2(${f(1 / (PY1 - PY0))},${f(1 / (PZ1 - PZ0))}),t8=clamp((p.yz-vec2(${f(PY0)},${f(PZ0)}))*k8,0.,1.),e8=t8*t8*(3.-2.*t8),g8=6.*t8*(1.-t8)*e8.yx*k8;
+export const packed = ({ axis, angle, side, lag, hang, press = 0 }: Bend): number[] => {
+  const { y, x, tilt } = hang;
+  return [
+    ...[...axis, angle, side, ...lag],
+    ...[y[0], 1 / (y[0] - y[1]), x[0], 1 / (x[1] - x[0]), tilt, press, 0, 0],
+  ];
+};
+/** bend() in the vertex shader: Sq[0] the axis and the angle, Sq[1] the shoulder and the lag, Sq[2] and Sq[3].x what it hangs on, Sq[3].y the press (packed()); `p` and `n` in, `P` and `N` out, in the trunk's frame. */
+export const BEND_GLSL = `vec2 d8=Sq[3].y*vec2(${f(WY)},${f(WZ)}),k8=vec2(${f(1 / (PY1 - PY0))},${f(1 / (PZ1 - PZ0))}),t8=clamp((p.yz-vec2(${f(PY0)},${f(PZ0)}))*k8,0.,1.),e8=t8*t8*(3.-2.*t8),g8=6.*t8*(1.-t8)*e8.yx*k8;
 vec3 p7=p+vec3(0,d8*e8.x*e8.y),n8=n-vec3(0,g8)*(dot(d8,n.yz)/max(1.+dot(d8,g8),${f(FOLD)}));
-vec3 A7=Sq[0].xyz,L7=Sq[1].yzw;float sd=Sq[1].x,x7=sd*p7.x-(${f(X0)}),fy=(${f(Y0)}-p7.y+${f(T)}*x7)*${f(1 / (Y0 - Y1))},fx=x7*${f(1 / (X1 - X0))},wy=clamp(fy,0.,1.),wx=clamp(fx,0.,1.),ey=wy*wy*(3.-2.*wy),ex=wx*wx*(3.-2.*wx),a7=Sq[0].w*ey*ex,c7=cos(a7),s7=sin(a7);
-float gy=-6.*wy*(1.-wy)*ex*${f(1 / (Y0 - Y1))};vec2 g7=vec2(sd*(6.*wx*(1.-wx)*ey*${f(1 / (X1 - X0))}-${f(T)}*gy),gy);vec3 m7=Sq[0].w*cross(A7,p7)-(L7*c7-cross(A7,L7)*s7+A7*dot(A7,L7)*(1.-c7)),n7=normalize(n8-vec3(g7,0)*(dot(m7,n8)/max(1.+dot(m7.xy,g7),${f(FOLD)})));
+vec3 A7=Sq[0].xyz,L7=Sq[1].yzw;float sd=Sq[1].x,T7=Sq[3].x,x7=sd*p7.x-Sq[2].z,fy=(Sq[2].x-p7.y+T7*x7)*Sq[2].y,fx=x7*Sq[2].w,wy=clamp(fy,0.,1.),wx=clamp(fx,0.,1.),ey=wy*wy*(3.-2.*wy),ex=wx*wx*(3.-2.*wx),a7=Sq[0].w*ey*ex,c7=cos(a7),s7=sin(a7);
+float gy=-6.*wy*(1.-wy)*ex*Sq[2].y;vec2 g7=vec2(sd*(6.*wx*(1.-wx)*ey*Sq[2].w-T7*gy),gy);vec3 m7=Sq[0].w*cross(A7,p7)-(L7*c7-cross(A7,L7)*s7+A7*dot(A7,L7)*(1.-c7)),n7=normalize(n8-vec3(g7,0)*(dot(m7,n8)/max(1.+dot(m7.xy,g7),${f(FOLD)})));
 P=p7*c7+cross(A7,p7)*s7+A7*dot(A7,p7)*(1.-c7)+L7*(1.-ey*ex);N=n7*c7+cross(A7,n7)*s7+A7*dot(A7,n7)*(1.-c7);`;

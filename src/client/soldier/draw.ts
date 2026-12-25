@@ -2,7 +2,6 @@ import { ROLE } from '../../shared/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf } from '../survival/crawler/kin';
 import { LIMB } from '../../shared/types';
-import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
 import { rankedOf } from '../armor/rank/pieces';
@@ -56,12 +55,13 @@ import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
-import { CLOTH } from '../ninja/data/mask';
+import { CLOTH, SLATE } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { NAPE } from '../hunter/data/hair';
 import { seedOf } from '../ready/trunk';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
+import { worn } from './shinobi';
 import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
 import { LIVERY, RANKED, robe } from '../dictator/look';
@@ -127,7 +127,7 @@ export const soldier = (
     r.gilt.length = 0;
   }
   const [build, picked] = [r.build ?? 0, r.look];
-  // The ninja (the user, 2026-11-12): a tight black suit, his team's colour on its side stripes and
+  // The ninja (the user, 2026-11-12): a tight suit, slate since 2026-12-25 (black before), his team's colour on its side stripes and
   // its belt, a hood and a guard over the mouth; an armour of his own (2026-11-13): armor.ts's
   // `alone` plates, and the shoulder pads and collar of pads.ts.
   const ninja = picked?.role === ROLE.NINJA;
@@ -148,7 +148,7 @@ export const soldier = (
   armored &&= !ninja && !xeno && !isHunter;
   const livery = dictator ? LIVERY : liveryOf(color, picked?.role, helmets);
   const colors = palette(
-    ninja || xeno ? CLOTH : color,
+    ninja ? SLATE : xeno ? CLOTH : color,
     xeno ? CHITIN_X : build ? tressOf(p.id, picked) : hairOf(p.id, picked),
     eyesOf(p.id, picked),
     armored,
@@ -179,13 +179,14 @@ export const soldier = (
     ];
   }
   if (ninja) {
-    const { PANTS, UPPER, GLOVE, STRIPE, STRIPE_LOW, BELT } = REGION;
-    [colors[PANTS], colors[UPPER], colors[GLOVE]] = [CLOTH, CLOTH, BOOT];
+    const { PANTS, UPPER, GLOVE, STRIPE, BELT } = REGION;
+    [colors[PANTS], colors[GLOVE]] = [SLATE, BOOT];
     // His boots: black cloth a shade over the suit's (the user, 2026-11-17), the sole darker.
     [colors[UPPER], colors[REGION.SOLE]] = [BOOT, BOOT.map(c => c * 0.25)];
     // His belt is cut in a V by armor() (BELT in armor.ts), the skin's under it black; the suit's
     // stripes black as it (the user, 2026-11-28: they were his team's colour, his mask is now).
-    [colors[STRIPE], colors[STRIPE_LOW], colors[BELT]] = [CLOTH, CLOTH, CLOTH];
+    [colors[STRIPE], colors[BELT]] = [SLATE, SLATE];
+    kit.ninja.garb.dye(colors);
   }
   if (build && styleOf(p.id, picked) == STYLE.UNDERCUT) {
     // A shaved side: the scalp's hair is stubble, the skin showing through it.
@@ -300,11 +301,18 @@ export const soldier = (
       kit.ninja.dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
     }
     // The armour, cut out of the skin just drawn.
+    // Out of the ninja's body under his clothes, which hide some of it: drawn aside for that.
     if (armour) {
+      const under = ninja ? kit.ninja.garb.under(sk) : sk;
+      const aside: number[] = [];
+      if (under !== sk) {
+        skin(aside, under, at, colors, face);
+      }
+      const bodies = aside.length;
       armor(
-        out,
-        from,
-        sk,
+        bodies ? aside : out,
+        bodies ? 0 : from,
+        under,
         lod > 2,
         plate,
         ninja,
@@ -315,6 +323,9 @@ export const soldier = (
         breast,
         cover,
       );
+      for (let i = bodies; i < aside.length; i++) {
+        out.push(aside[i]);
+      }
     }
   };
   // What the pieces drawn on the body need (hands.ts, gear.ts, arms.ts).
@@ -348,10 +359,9 @@ export const soldier = (
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
   if (r.cut && cuts && !xeno && !isHunter) {
-    const halves = uniform ? kit.fatigues.cut : cut;
-    const cs = r.rest
-      ? (uniform ? kit.fatigues.trunk : trunk)(lod, build)
-      : halves(lod, r.cut.limb, build)[0];
+    const dressed = uniform ? kit.fatigues : ninja ? kit.ninja.garb : undefined;
+    const halves = dressed?.cut ?? cut;
+    const cs = r.rest ? (dressed?.trunk ?? trunk)(lod, build) : halves(lod, r.cut.limb, build)[0];
     if (r.cut.eaten || r.cut.raw || r.rest) {
       colors[REGION.CAP] = RAW;
     }
@@ -362,17 +372,7 @@ export const soldier = (
       c.at = capOf(r.rest ? halves(lod, c.limb, build)[1] : cs, s);
     }
     if (ninja) {
-      rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        kit.ninja.blades(o, a, q, build),
-      );
-      if (lod) {
-        // The sash's buckle, near and close (ninja/buckle.ts).
-        const fine = lod > 2;
-        rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          kit.ninja.buckle(o, a, q, build, fine),
-        );
-      }
-      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      worn(d);
       ninjaKote(d, j => cuts.some(c => ofLimb(j, c.limb)));
     }
     for (const c of cuts) {
@@ -560,7 +560,9 @@ export const soldier = (
           : beast(lod)
         : uniform
           ? kit.fatigues.body(lod, build)
-          : body(lod, build, ninja);
+          : ninja
+            ? kit.ninja.garb.body(lod, build)
+            : body(lod, build);
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
       clad(bs, face, ninja && !helmets ? build : undefined);
@@ -588,21 +590,12 @@ export const soldier = (
         ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
         lostOf(r),
       );
-    } else if (!isHunter && !dictator) {
+    } else if (!isHunter && !dictator && !ninja) {
+      // Not on the ninja, who carries no gun with a battery: it came through his side panel.
       rigid('pouch', s.pos[J.PELVIS], s.rot[J.PELVIS], pouch);
     }
     if (ninja) {
-      rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        kit.ninja.blades(o, a, q, build),
-      );
-      if (lod) {
-        // The sash's buckle, near and close (ninja/buckle.ts).
-        const fine = lod > 2;
-        rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          kit.ninja.buckle(o, a, q, build, fine),
-        );
-      }
-      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      worn(d);
       ninjaKote(d);
     }
     if (xeno && lod) {

@@ -21,7 +21,7 @@ import { BREAST, OWN } from '../../armor/details';
 import { SCRATCHED } from '../../armor/clip';
 import { DARK_PLATE, DARK_SCRATCH } from '../../armor/data/plates';
 import { BOOT_LAYER, SUIT } from '../constants';
-import { CLOTH } from '../../ninja/data/mask';
+import { SLATE } from '../../ninja/data/mask';
 import { FRAMES } from '../../xeno/data/bend';
 import { SHADE } from '../../hunter/data/paint';
 import { CHITIN_X } from '../../xeno/data/common';
@@ -75,7 +75,7 @@ Rp=vec3(0);Wa=0.;
 ${INST_VERT_INIT}
 if(Y>.5){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,1,1);P=J[0]*q.x+J[1]*q.y+J[2];N=vec3(0);C=vec4(0);return;}
 if(Sm==1){vec4 h=g(Sb.y+gl_VertexID);k(int(h.x),P,N);int a=int(h.y);vec3 l=Sp[a];l+=(Sp[int(h.z)]-l)*h.w;l*=sh;
-if(hb.x>=0.&&(hb.y>.5||a==${REGION.FLESH}))l=vec3(${CLOTH})+(l-vec3(${CLOTH}))*hb.x;
+if(hb.x>=0.&&(hb.y>.5||a==${REGION.FLESH}))l=vec3(${SLATE})+(l-vec3(${SLATE}))*hb.x;
 float hw=0.;for(int i=0;i<3;i++){vec4 o=g(Sb.y+gl_VertexID/3*3+i);hw+=int(o.y)==${REGION.HAIR}?1.-(int(o.z)!=${REGION.HAIR}?o.w:0.):int(o.z)==${REGION.HAIR}?o.w:0.;}hw/=3.;float hv=a==${REGION.HAIR}?1.-(int(h.z)!=${REGION.HAIR}?h.w:0.):int(h.z)==${REGION.HAIR}?h.w:0.;
 float bw=float(${BARE_REGIONS.map(r => `a==${r}`).join('||')})*(hb.x<0.?1.:hb.x);
 float cw=Sb.w!=3?0.:${SUIT.map(r => `a==${r}`).join('||')}?1.:a==${REGION.FLESH}&&hb.x>=0.?1.-hb.x:0.;

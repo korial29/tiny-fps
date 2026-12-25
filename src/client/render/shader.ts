@@ -2,14 +2,12 @@ export type { Setter, Variant } from './shader/uniforms';
 export { DEPTH_UNIFORMS, UNIFORMS } from './shader/uniforms';
 export { POST_FRAG, POST_VERT, SPEC, VERT } from './shader/vert';
 export {
-  BANDS,
   BRIGHT_GRATE,
   BRIGHT_METAL,
   DULL_METAL,
   GRATE_RELIEF,
   PITCH,
   PLEATS,
-  QUILT,
   RELIEF,
 } from './shader/tuning';
 export { MIRROR_NEAR, frag } from './shader/frag';

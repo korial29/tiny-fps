@@ -74,7 +74,8 @@ import {
   PRESSED,
   STREAK,
 } from './data/draw';
-import { CLOTH } from '../ninja/data/mask';
+import { BOOT } from '../soldier/data/draw';
+import { CLOTH, SLATE } from '../ninja/data/mask';
 import { WHITE } from '../armor/regions/table';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
@@ -101,7 +102,7 @@ export const drawOf =
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);
       const colors = palette(
-        st.hunter ? HUNTER_CLOTH : st.ninja || st.xeno ? CLOTH : color,
+        st.hunter ? HUNTER_CLOTH : st.ninja ? SLATE : st.xeno ? CLOTH : color,
         undefined,
         undefined,
         suit,
@@ -121,7 +122,16 @@ export const drawOf =
       if (st.ninja || st.xeno) {
         const { PANTS, UPPER, GLOVE, BELT } = REGION;
         // His belt is cut in a V by armor(), as on the others (soldier.ts).
-        [colors[PANTS], colors[UPPER], colors[GLOVE], colors[BELT]] = [CLOTH, CLOTH, CLOTH, CLOTH];
+        const cloth = st.ninja ? SLATE : CLOTH;
+        [colors[PANTS], colors[UPPER], colors[GLOVE], colors[BELT]] = [
+          cloth,
+          st.ninja ? BOOT : cloth,
+          cloth,
+          cloth,
+        ];
+        if (st.ninja) {
+          kit.ninja.garb.dye(colors);
+        }
       }
       const from = out.length;
       if (st.xeno) {
@@ -130,7 +140,13 @@ export const drawOf =
           colors[k] = CHITIN_X;
         }
       }
-      const own = st.xeno ? beast(2) : uniform ? kit.fatigues.body(2, st.build) : body(2, st.build);
+      const own = st.xeno
+        ? beast(2)
+        : uniform
+          ? kit.fatigues.body(2, st.build)
+          : st.ninja
+            ? kit.ninja.garb.body(2, st.build)
+            : body(2, st.build);
       skin(out, own, s, colors);
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
@@ -157,7 +173,7 @@ export const drawOf =
         armor(
           out,
           from,
-          body(2, st.build),
+          own,
           true,
           plate,
           st.ninja,
@@ -227,7 +243,9 @@ export const drawOf =
           );
         }
       }
-      pouch(out, s.pos[J.PELVIS], s.rot[J.PELVIS]);
+      if (!st.ninja) {
+        pouch(out, s.pos[J.PELVIS], s.rot[J.PELVIS]);
+      }
       if (st.ninja) {
         // His forearm guards over the bracers, close (ninja/kote.ts).
         kit.ninja.kote(2, st.build, accent).forEach((v, i) => {
@@ -248,7 +266,7 @@ export const drawOf =
           st.build,
           st.clock,
           st.me ? Math.hypot(st.me.vx, st.me.vz) : 0,
-          color,
+          breast ? plate : undefined,
           1,
         );
       }

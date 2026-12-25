@@ -25,7 +25,7 @@ import { bindOf } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
 import { bezel } from './bezel';
-import { CLOTH, KANJI } from './data/mask';
+import { HOOD as COWLED, KANJI, SLATE } from './data/mask';
 import type { Out } from '../verts';
 
 /** The guard's rim, a shade lighter than the cloth; the disc's ink. */
@@ -463,14 +463,28 @@ export const dress = (
     if (share < 0) {
       continue;
     }
-    buf[w + 6] = CLOTH[0] + (buf[w + 6] - CLOTH[0]) * share;
-    buf[w + 7] = CLOTH[1] + (buf[w + 7] - CLOTH[1]) * share;
-    buf[w + 9] = CLOTH[2] + (buf[w + 9] - CLOTH[2]) * share;
+    buf[w + 6] = SLATE[0] + (buf[w + 6] - SLATE[0]) * share;
+    buf[w + 7] = SLATE[1] + (buf[w + 7] - SLATE[1]) * share;
+    buf[w + 9] = SLATE[2] + (buf[w + 9] - SLATE[2]) * share;
     if (PRESS[i * 3] === PRESS[i * 3]) {
       [buf[w], buf[w + 1], buf[w + 2]] = [PRESS[i * 3], PRESS[i * 3 + 1], PRESS[i * 3 + 2]];
     }
   }
 };
+/**
+ * Whether the triangle of the head with these corners at rest (on the man's, metres) is hidden
+ * whole behind the guard, `HIDDEN` or more from its edge: it need not be drawn (garb/garb.ts).
+ */
+export const hidden = (corners: ArrayLike<number>[]) => {
+  const cz = (axis ??= (skull(0, 1.66, 0)[2] + skull(Math.PI, 1.66, 0)[2]) / 2);
+  return corners.every(({ 0: x, 1: y, 2: z }) => {
+    const a = Math.abs(Math.atan2(x, cz - z));
+    return [-HIDDEN, HIDDEN].every(d => covers(a, y + d) && covers(a + (d * 10) / 1.2, y));
+  });
+};
+/** How far inside the guard's edge a triangle of the face is left out (hidden()), metres. */
+const HIDDEN = 0.007;
+
 /** dress()'s work per vertex of the skin: the call that did it, its bare share (-1: none), and where it is pressed in (NaN: not). */
 let [DONE, BARE, PRESS] = [new Int32Array(0), new Float64Array(0), new Float64Array(0)];
 let dressed = 0;
@@ -543,7 +557,9 @@ export const mask = (
                 ? INK
                 : shade == GROOVE
                   ? groove
-                  : GUARD.map(c => (c * shade) / 0.9);
+                  : shade == WOVEN
+                    ? COWLED
+                    : GUARD.map(c => (c * shade) / 0.9);
     dst[w + 6] = rgb[0];
     dst[w + 7] = rgb[1];
     // The shell is brushed metal (the user, 2026-11-17), the hood's cloth woven; the rest is matte.

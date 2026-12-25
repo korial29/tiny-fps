@@ -112,9 +112,20 @@ const crease = (y: number, q: number, tall: number, seed: number) => {
   return wave ** 1.4 * deep;
 };
 
+/** How high the step between two bands of a wound cloth is (Piece.wound), metres. */
+const STEP = 0.004;
+/** The rows of a cloth wound in bands `tall` high between `a` and `b`: under each band's edge, then on it. */
+const wraps = (a: number, b: number, tall: number) => {
+  const list = [a];
+  for (let e = a + tall; e < b - tall / 3; e += tall) {
+    list.push(e - STEP, e);
+  }
+  return [...list, b];
+};
+
 /** Sews the piece `P` on the side `side`, its angles taken the other way with `flip`. */
 const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number, tier: number) => {
-  const { on, y, a, lift, shape, round = 0, point = 0, folds, level } = P;
+  const { on, y, a, lift, shape, round = 0, point = 0, folds, level, wound } = P;
   const n = on.n[tier];
   const step = 360 / n;
   const mid = (y[0] + y[1]) / 2;
@@ -124,14 +135,17 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
   const turn = hem / (ring[3] + ring[4]) / 0.5 / RAD;
   const inner = [y[0] + hem, y[1] - hem];
   const most = P.row ? P.row * (tier > 1 ? 0.5 : 1.7) : 1;
+  const tall = wound && wound[1] * (tier > 1 ? 1 : 2);
   const ys = split(
-    cuts(
-      inner[0],
-      inner[1],
-      [...rows(on, tier), ...(shape ?? []).map(([k]) => y[0] + k * (y[1] - y[0]))],
-      Math.min(LEAST[tier] * (P.others && P.whole ? 0.5 : 1), (y[1] - y[0]) / 4),
-    ),
-    tier ? most : 1,
+    tall
+      ? wraps(inner[0], inner[1], tall)
+      : cuts(
+          inner[0],
+          inner[1],
+          [...rows(on, tier), ...(shape ?? []).map(([k]) => y[0] + k * (y[1] - y[0]))],
+          Math.min(LEAST[tier] * (P.others && P.whole ? 0.5 : 1), (y[1] - y[0]) / 4),
+        ),
+    tier && !tall ? most : 1,
   );
   const vs = [y[0], ...ys, y[1]];
   const marks = Array.from({ length: 2 * n + 1 }, (_, i) => (i - n / 2) * step);
@@ -141,12 +155,14 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
   const limb = on === TRUNK ? LIMB.NONE : (on === LEG ? LIMB.LEG_L : LIMB.ARM_L) + +(side > 0);
   const [q0, half] = a ? [(a[0] + a[1]) / 2, (a[1] - a[0]) / 2] : [0, 180];
   const from = out.spots.length;
-  const at = vs.map((v, r) =>
+  const at = vs.map((level0, r) =>
     qs.map((deg, k) => {
       const rim = r == 0 || r == vs.length - 1 || (!!a && (k == 0 || k == qs.length - 1));
-      const h = (v - y[0]) / (y[1] - y[0]);
+      const h = (level0 - y[0]) / (y[1] - y[0]);
       // The corners rounded: the ends narrower than the middle.
       const q = (q0 + (deg - q0) * (1 - round * Math.abs(2 * h - 1) ** 4)) * RAD;
+      // Wound: its bands slant round.
+      const v = level0 + (wound && r > 1 && r < vs.length - 2 ? wound[2] * Math.sin(side * q) : 0);
       const drop = point * (1 - Math.abs(deg - q0) / half) * (1 - h);
       const s = read(on, side, v - drop, q);
       out.under.push(s.p);
@@ -156,6 +172,12 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
           folds[0] * crease(v, side * q, folds[1], side + (on === ARM ? 2 : 0)) * span(h, 1, 0.8);
         s.o *= 0.86 + 0.14 * crease(v, side * q, folds[1], side + (on === ARM ? 2 : 0));
       }
+      if (wound) {
+        // Each band's edge stands over the top of the one under it, which is in its shade.
+        const sunk = r > 1 && r % 2 == 0 && r < vs.length - 2;
+        up += sunk ? 0 : wound[0];
+        s.o *= sunk ? 0.6 : 1;
+      }
       const d = level ? unit([s.n[0], 0, s.n[2]]) : s.n;
       const by = rim ? TUCK : up;
       s.p = s.p.map((x, e) => x + d[e] * by) as Vec3;
@@ -164,7 +186,8 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
     }),
   );
   grid(out, at, !a, limb, (r, k) =>
-    P.rim && (r == 0 || r == vs.length - 2 || (a && (k == 0 || k == qs.length - 2)))
+    P.rim &&
+    (r == 0 || (wound && r % 2 == 0) || r == vs.length - 2 || (a && (k == 0 || k == qs.length - 2)))
       ? P.rim
       : P.dye,
   );
@@ -215,12 +238,12 @@ const collar = (out: Sewn, read: ReturnType<typeof reader>, tier: number) => {
   out.names.push(['collar', from, out.spots.length]);
 };
 
-/** Every piece a skin at the level `lod` wears, laid on `s`. */
-export const sew = (s: Skin, lod: number): Sewn => {
+/** Every one of the `pieces` a skin at the level `lod` wears, laid on `s`; `collared`, the marine's collar too. */
+export const sew = (s: Skin, lod: number, pieces = PIECES, collared = true): Sewn => {
   const tier = [0, 1, 1, 2][lod];
   const out: Sewn = { spots: [], under: [], t: [], c: [], l: [], names: [] };
   const read = reader(s);
-  for (const P of PIECES) {
+  for (const P of pieces) {
     if ((P.from ?? 0) > tier || (lod == 2 && P.others)) {
       continue;
     }
@@ -228,7 +251,7 @@ export const sew = (s: Skin, lod: number): Sewn => {
       sewn(out, read, P, side, tier);
     }
   }
-  if (lod != 2) {
+  if (collared && lod != 2) {
     collar(out, read, tier);
   }
   return out;
@@ -238,9 +261,9 @@ export const sew = (s: Skin, lod: number): Sewn => {
  * The skin `s` less the triangles wholly under a piece that hides them (Piece.whole), a rim's width
  * inside it.
  */
-export const bared = (s: Skin, lod: number): Skin => {
+export const bared = (s: Skin, lod: number, pieces = PIECES): Skin => {
   const tier = [0, 1, 1, 2][lod];
-  const hiding = PIECES.filter(P => P.whole && (P.from ?? 0) <= tier && !(lod == 2 && P.others));
+  const hiding = pieces.filter(P => P.whole && (P.from ?? 0) <= tier && !(lod == 2 && P.others));
   const at = s.u ?? s.v;
   const now: number[] = [];
   const keep: number[] = [];
@@ -273,6 +296,8 @@ export const bared = (s: Skin, lod: number): Skin => {
     c2: three(s.c2),
     cm: three(s.cm),
     l: Uint8Array.from(keep, i => s.l![i]),
+    // What the armour cut out of the whole body reads (the ninja's garb).
+    of: s.of && { s: s.of.s, k: Int32Array.from(keep, i => s.of!.k[i]) },
     // The relaxed shoulders' triangles where they are now.
     r: s.r && { ...s.r, t: s.r.t.map(h => now[h / 3] * 3) },
   };
@@ -328,5 +353,9 @@ export const joined = (s: Skin, add: Sewn): Skin => {
     ),
     l: more(s.l!, l),
     u: undefined,
+    of: s.of && {
+      s: s.of.s,
+      k: Int32Array.from({ length: s.of.k.length + l.length }, (_, i) => s.of!.k[i] ?? -1),
+    },
   };
 };

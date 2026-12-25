@@ -6,11 +6,12 @@ import { REGION } from '../skin/head';
 import { SHRED, body, normals, sever } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { along } from './cloth';
+import type { Hang } from './data';
 import { LEATHER, LOOSE, RUBBER, TROUSERS, WEBBING, YOKE, YOKE_FOOT } from './data';
 import { bared, joined, sew } from './sew';
 
-/** The skin `s` with its cloth hanging LOOSE off the body, its own vertices and triangles otherwise. */
-export const loose = (s: Skin): Skin => {
+/** The skin `s` with its cloth hanging `hang` (LOOSE) off the body, its own vertices and triangles otherwise. */
+export const loose = (s: Skin, hang: Hang = LOOSE): Skin => {
   const v = s.v.slice();
   const at = s.u ?? s.v;
   const { JACKET, PANTS, BELT, STRIPE, STRIPE_LOW } = REGION;
@@ -29,7 +30,7 @@ export const loose = (s: Skin): Skin => {
       continue;
     }
     const part = by[k] == LIMB.NONE ? 'trunk' : by[k] >= LIMB.LEG_L ? 'leg' : 'arm';
-    const by1 = along(LOOSE[part], at[k * 6 + 1]);
+    const by1 = along(hang[part], at[k * 6 + 1]);
     for (let r = 0; r < 3; r++) {
       v[k * 6 + r] += by1 * s.v[k * 6 + 3 + r];
     }

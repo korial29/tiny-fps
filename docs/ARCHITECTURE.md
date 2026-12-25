@@ -950,11 +950,14 @@ and opened a crack; on her its top is lower and round over each breast, her
 domes lower, `SLIM`, and a moulded plate on her is set where the skin's normal
 meets the shell) and none of the marine's plates, then `pads.ts`: small shoulder
 pads of three lames one over the other that slope down over the shoulder and
-cover it, in the sash's grey, brushed metal (`TWILL`; they were gold), each with
-a plain round end that turns down (the user, 2026-11-17: a simpler edge; they
-clipped the arm in motion), wrapping the front of the shoulder (`FORE`) and its
-back (`AFT`), carried at the arm's joint, kept clear of the shoulder under them
-(`shoulder()`, `FRONT`, `REAR`, `CLEAR`), and a collar standing round the back
+cover it, small and close on it (the user, 2026-12-25), forged steel in a bluish
+slate (`FORGED`, `SLATE`), each with a plain round end that turns down (the user,
+2026-11-17: a simpler edge), wrapping the front of the shoulder (`FORE`) and its
+back (`AFT`), bent from the collarbone to the arm as the marine's bells are
+(`hang.ts`, `HANG`), their inner ends turned down onto the jacket (`LIP`) over a
+dark padding that no sky shows under (`PADDING`, near only), kept
+clear of the shoulder under them (`shoulder()`, `FRONT`, `REAR`, `CLEAR`; the
+reader `pose/report/lames.ts`), and a collar standing round the back
 of the neck, open in front (neither in the own first-person view); a hood, cloth
 of its own on a near runner (the user, 2026-11-17: it was paint; `COWL` in
 `mask.ts`: a shell off the skull down to its base and to the guard's bottom, no
@@ -975,18 +978,19 @@ mouth (`MOUTH`) and a big hollow on each cheek sunk in the shell, its floor
 black mesh inside a rim of the shell, the shell's columns following the hollow's
 edges (the user's pictures, 2026-11-13 and 2026-11-17: the mesh in the cheeks)
 (`mask.ts`: `dress()` paints the hood and presses the face in under the guard,
-`mask()` draws the guard; her hair is not drawn). His belt is a sash (`BELT`,
-`SASH` in `armor.ts`; the user, 2026-11-17: a redesign, then the user's picture,
-2026-11-24): a wide band of grey woven cloth, the shoulder pads' grey, pleated
-all round by the shader (`PLEATS` in `render.ts`) and standing proud of the
-plates; from under it a quilted tabard in the team's colour, edged in black,
-hangs down the middle of the front (`TABARD`) and a dark skirt goes round the
-hips and the back, open over each thigh, kept narrow at the sides so the hands
-that hang there stay out of it (`SKIRT`). Both are cloth hung from the pelvis
-and made each frame (`drape()` in `sash.ts`): they hang toward the ground, stay
-clear of the hips (`HIPS`, per build) and of the legs, sway at rest and trail as
-he runs; the tabard's quilting is real geometry, since a frame's vertices have
-no rest place for a texture. Three throwing blades are tucked in at the right
+`mask()` draws the guard; her hair is not drawn). His outfit
+follows the archer of the Dictator's scene (the user, 2026-12-25): a slate suit,
+a cloth wound round the neck (`ninja/scarf.ts`), a crossed jacket, two leather
+straps in an X, belly plates and a blued belt (`armor/regions/ninja.ts`); from
+under it a plain tabard and two leather bound side panels, one with a pouch,
+hang from the pelvis, made each frame (`drape()` in `ninja/sash.ts`,
+`ninja/cloth/`): they stay clear of the hips (`HIPS`, per build) and of the
+legs, sway at rest and trail as he runs. His trousers, bloused over a tie under
+the knee, and his wound sleeves are sewn on his skin as the marine's uniform is
+(`ninja/garb/`, with the kit of `fatigues/`); the triangles that never show
+under them, the guard and the bracers are left out, and his armour is cut out of
+the whole body under them (`garbUnder()`). From rank 5 he wears knee caps and
+shin guards of light steel. Three throwing blades are tucked in at the right
 hip (`KUNAI`, `blades()`). His boots are woven too, a shade over the suit's
 black (`BOOT`), with a band wound round the ankle, a cord tied under the lip of
 the shaft and a split toe (`BOOT_LAYER` in `render.ts`); his gloves are woven,
@@ -994,9 +998,7 @@ with a plate on the back of the hand and a bar over the knuckles in the guard's
 metal: his hands are rigid store pieces, one a step of the fingers' curl, so the
 textures hold on them (as the xenomorph's). **His textures** are the shader's,
 on the rest place (`render.ts`): `WEAVE` (a plain weave of 1.6 mm threads; a
-ninja's skin is told by `woven` on its store record), the quilting of his
-armour's trunk and the leather bands of his bracers and shin guards (`quilt`,
-`Wa + 4`), `TWILL` (brushed, scratched metal, in `GLOSS`'s band). The CPU's
+ninja's skin is told by `woven` on its store record), `TWILL` (brushed, scratched metal, in `GLOSS`'s band). The CPU's
 vertices (the own first-person body, a runner coming apart) have none: they
 would swim. The skin and the haircut picked (`PlayerInfo.tone`, `hair`) replace
 the id's (`toneFor()`, `hairOf(id, c)`, `styleOf(id, c)`, the man's `LENGTHS`).

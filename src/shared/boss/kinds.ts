@@ -70,6 +70,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     plays: act => DREAD_ACTS.has(act),
     time: 480,
     map: 'highline',
+    farewell: 3 * TICK_HZ,
     reds: 4,
   },
 };

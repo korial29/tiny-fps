@@ -4,6 +4,7 @@ import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
 import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
+import { dreadSeen } from '../shots-dread';
 import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
@@ -228,6 +229,7 @@ export const step = (cam: Cam & Fly) => {
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   const laid = pin ?? jarlSeen(id, cam.jarl);
+  dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   if (laid) {
     (rd as Partial<typeof rd>).pin?.(id, laid);
   }

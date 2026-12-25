@@ -44,6 +44,8 @@ export type Cam =
 export type Fly = {
   /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
   jarl?: number;
+  /** The runner is the Dreadnought in this of its looks (shots-dread.ts; dread/state.ts LOOKS). */
+  dread?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -186,4 +188,6 @@ export type Config = {
   boss?: number;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
   jarl?: boolean;
+  /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */
+  dread?: boolean;
 };

@@ -24,6 +24,7 @@ import {
   itchSeraph,
   itchTranquility,
 } from './itch.mjs';
+import dread, { dreadScale } from './dread.mjs';
 import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
@@ -89,6 +90,9 @@ export const TARGETS = {
   dictator,
   // The boss of the Krigare capital (src/client/jarl/).
   jarl,
+  // The boss of the Terran capital (src/client/dread/).
+  dread,
+  'dread-scale': dreadScale,
   // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
   'jarl-raid': jarlRaid,
   'dictator-throne': dictatorThrone,

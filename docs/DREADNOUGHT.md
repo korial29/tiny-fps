@@ -62,3 +62,26 @@ Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK
 - **The arena** is a placeholder, Highline's open plaza by its dais (`DREAD_LAIRS`), far from red's base.
 - Numbers: `src/shared/boss/dread/data.ts`. Acts: `src/shared/room/boss/dread/`. Walls and floor: `boss/dread/ground.ts`.
   Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md. It has no music of its own yet: silence.
+
+## Its model (2026-12-25)
+
+`src/client/dread/`, a chunk of its own (`kit.ts` `loadDread()`), drawn by `soldier/draw.ts` in place of the runner that
+`setDread(id, look, pose?)` names (`state.ts`). Shapes and joints only: its motion is the animator's.
+
+- **Rigid parts on 27 joints of its own** (`data/joints.ts`: places, parents, ranges in degrees). Every turn the identity is
+  its neutral standing pose. A pose (`pose.ts` `DreadPose`) is each joint's turn, how far the pelvis is moved and the plates
+  that are off it (`shed`). `hinged(joint, degrees)` turns a finger, a door or a vent; positive shuts a finger, opens the others.
+- **Joints**: pelvis, hull (turns freely on its ring), head; hip, knee (bent behind, as a bird's), ankle; right shoulder, elbow,
+  spin; left shoulder, elbow, wrist, three fingers of two pieces; two racks and their doors; two vents.
+- **Named points** (`POINTS`, in the world by `pointOf()`; as last drawn in `drawn.at`): muzzle, lens, lensBack, reactor, chest, eye,
+  stackR/L, rackR/L, palm, footR/L.
+- **The laser's height**: the pelvis 0.7 m down (hips -50, knees 72, ankles -22) puts the lens at its 1.25 m; the hull then
+  turns once with the beam.
+- **Looks** (`LOOKS`): `open` (vents up, red-hot), `core` (front plates off, reactor bare in the chest, burnt), `dead` (dark).
+  Without a pose, `open` lifts the vents by itself. `dreadKit.torn(i, level)` is a loose plate round its middle, `tornAt(i)` where it was.
+- **How it is built**: `forge.ts` (lofts with hard edges, bevelled plates), `barrel.ts` (a plate drawn in degrees round a body and
+  metres along it, so it keeps its curve), `paint.ts` (chipped edges, grime, burns, the reactor's light on what is near it).
+  The rams between two parts slide by themselves (`RAMS`).
+- **Vertices** at most: 15,000 far, 50,000 near, 120,000 close (`dread.test.ts`). `dreadKit.steps()` builds it all behind the loading screen.
+- Cameras: `npm run shots -- --target dread --cams wholeq,openback,coreq,deadq,triedq,tornq --pixel`; beside a marine, `--target dread-scale`.
+- **Not wired yet**: `play/entry.ts` loading it and running its steps, `play/net.ts` calling `setDread()` with the snapshot's phase and heat.

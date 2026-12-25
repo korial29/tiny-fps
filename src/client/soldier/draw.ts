@@ -72,6 +72,8 @@ import { TONE } from '../dictator/data';
 import { regalia } from '../dictator/draw';
 import { jarlOf } from '../jarl/state';
 import { jarlKit } from '../jarl/kit';
+import { dreadOf } from '../dread/state';
+import { dreadKit } from '../dread/kit';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -351,6 +353,12 @@ export const soldier = (
   const jarl = jarlOf(p.id);
   if (jarl && jarlKit.draw) {
     jarlKit.draw(d, jarl, yaw);
+    return s;
+  }
+  // The Dreadnought (dread/, the boss of the Terran capital): a machine on joints of its own.
+  const dread = dreadOf(p.id);
+  if (dread && dreadKit.draw) {
+    dreadKit.draw(d, dread, yaw);
     return s;
   }
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.

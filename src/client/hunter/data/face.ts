@@ -14,7 +14,7 @@ import type { Vec3 } from '../../mesh';
  */
 export const SEAT = {
   size: [0.85, 0.8, 0.81] as Vec3,
-  ...{ chin: 1.586, at: 1.579, lift: 0.05, back: 0.013 },
+  ...{ chin: 1.586, at: 1.579, lift: 0.03, back: 0.013 },
 };
 
 /**
@@ -216,10 +216,10 @@ export const NECK: [number, number, number, number][] = [
   [1.57, 0.157, 0.106, 0.133],
   [1.577, 0.135, 0.1, 0.125],
   [1.587, 0.106, 0.092, 0.115],
-  [1.6, 0.082, 0.084, 0.104],
-  [1.615, 0.07, 0.079, 0.097],
-  [1.635, 0.0655, 0.076, 0.091],
-  [1.675, 0.0635, 0.071, 0.086],
+  [1.6, 0.078, 0.083, 0.104],
+  [1.615, 0.068, 0.0785, 0.097],
+  [1.635, 0.065, 0.076, 0.091],
+  [1.675, 0.063, 0.071, 0.086],
   [1.725, 0.059, 0.06, 0.074],
 ];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */

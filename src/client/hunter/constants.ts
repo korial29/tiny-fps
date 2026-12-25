@@ -29,8 +29,10 @@ export const WRIST_UP = 0.02;
 /** Where the sleeves' net ends on the arm: its share from the shoulder to the wrist. */
 export const NET_SLEEVE = 0.55;
 /** The armpit's cut (the user, 2026-11-24): how far the flank draws in under it, and the width of the upper arm's inside. */
-export const PIT = 0.11;
+export const PIT = 0.17;
 export const PIT_ARM = 0.85;
+/** How much less it draws in behind, where the shoulder blade is and the dreadlocks lie. */
+export const PIT_BACK = 0.08;
 /** The hide's round spots to a square metre of its most spotted skin. */
 export const SPOTS = 430;
 /** How much thinner the chest is from the side than the runner's (the user, 2026-11-24: too thick in profile). */

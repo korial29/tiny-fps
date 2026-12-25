@@ -49,7 +49,9 @@ export const onSection = (p: Vec3, arm: number): [Vec3, number] => {
     (Math.abs(cos) ** ARM_ROUND + Math.abs(sin) ** ARM_ROUND) ** (1 / ARM_ROUND);
   const inside = ease((0.3 - cos) / 0.6);
   const free = ease((t - ARM_FREE[0]) / (ARM_FREE[1] - ARM_FREE[0]));
-  const k = arm * ease((t + 0.1) / 0.2) * (1 - inside * (1 - free));
+  // The inside is on its own section from the armpit's fold down, the deltoid by degrees.
+  const over = 0.2 - 0.1 * inside;
+  const k = arm * ease((t + 0.1) / over) * (1 - inside * (1 - free));
   const [nx, nz] = [x + (w * r * cos - dx) * k, z + (d * r * sin - dz) * k];
   // Where fit() leaves it at this height: it lifts what is near the trunk, the arm's inside too.
   const share = trunkShare(nx / FIT[0]) ** 2 * (3 - 2 * trunkShare(nx / FIT[0]));

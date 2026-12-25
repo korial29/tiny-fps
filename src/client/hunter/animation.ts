@@ -207,10 +207,10 @@ export const shareOf = (p: Vec3, k: number) => {
     return 1;
   }
   // The arm's inside, clear of the flank, goes over to the arm by degrees down from the armpit.
+  const pit = PIT_BEND.y + PIT_BEND.lift * fade((PIT_BEND.near - Math.abs(p[0])) / 0.04);
   const inside =
     armpit > 0
-      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) *
-        fade((PIT_BEND.y - p[1]) / PIT_BEND.high)
+      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) * fade((pit - p[1]) / PIT_BEND.high)
       : 0;
   const [from, to] = child ? [b, PARENT.indexOf(b)] : [a, b];
   const u = unit(sub(HUNTER_REST[to], HUNTER_REST[from]));

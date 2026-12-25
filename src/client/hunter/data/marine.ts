@@ -39,7 +39,20 @@ export const SHOULDER_LINE = { from: 1.425, sink: 0.016, sinkAt: 0.118, sinkWide
  * into the arms; 0.008 out and a tenth deeper before): how far out it stands, how much deeper it is
  * from front to back, its middle's height and half height, the runner's metres.
  */
-export const DELTOID = { out: 0.046, deep: 0.16, y: 1.41, high: 0.07 };
+export const DELTOID = { out: 0.057, deep: 0.16, y: 1.41, high: 0.07 };
+
+/**
+ * The groove between the pectoral and the deltoid (the user, 2026-12-25: the arm one block with the
+ * chest), on the finished skin's front in the runner's metres: where it leaves the collarbone and
+ * where it comes to the armpit's fold (across, height), how deep it is there and there, its half
+ * width, how much deeper the arm's own skin goes, in under the pectoral's edge; then the front of the deltoid beside it: its middle, half sizes and how far out it stands.
+ */
+export const GROOVE = {
+  ...{ from: [0.178, 1.478], to: [0.205, 1.36], deep: [0.006, 0.018], tuck: 0.024, wide: 0.03 },
+  front: { x: 0.262, y: 1.415, wide: 0.036, high: 0.055, out: 0.018 },
+};
+/** The front of the shoulder, where the middle level's faces are cut in four for it: across, up, on the marine's skin. */
+export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
 
 /**
  * The arm's sections (the user, 2026-12-23: a man's anatomy) round the bone's line, the hunter's fitted
@@ -50,10 +63,10 @@ export const DELTOID = { out: 0.046, deep: 0.16, y: 1.41, high: 0.07 };
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
   [0, 0.064, 0.05, 0.09, 0.087],
-  [0.14, 0.067, 0.054, 0.088, 0.086],
-  [0.28, 0.052, 0.06, 0.079, 0.079],
-  [0.41, 0.022, 0.073, 0.073, 0.074],
-  [0.57, 0.047, 0.09, 0.082, 0.078],
+  [0.14, 0.067, 0.054, 0.09, 0.087],
+  [0.28, 0.05, 0.061, 0.079, 0.079],
+  [0.41, 0.035, 0.066, 0.073, 0.074],
+  [0.57, 0.048, 0.082, 0.08, 0.076],
   [0.7, 0.049, 0.08, 0.076, 0.073],
   [0.85, 0.045, 0.058, 0.065, 0.066],
   [1, 0.05, 0.05, 0.056, 0.062],
@@ -69,7 +82,7 @@ export const ARM_ROUND = 2.3;
 /** How much fuller his right arm, the claw's, is than the left. */
 export const ARM_RIGHT = 1.015;
 /** Where along the arm its inside leaves the chest wall (the armpit) and is its own. */
-export const ARM_FREE = [0.02, 0.27];
+export const ARM_FREE = [-0.1, 0];
 /** Heights on the marine's skin where the arm gets a ring more: his are too far apart for its muscles. */
 export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];
 
@@ -78,7 +91,7 @@ export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];
  * how far they stand out of the ribs, their middle across and up (higher to the outside) and their
  * half sizes, the runner's metres; `under`, the same on the skin round them.
  */
-export const PEC = { out: 0.054, x: 0.14, wide: 0.16, y: 1.378, high: 0.135, under: 0.044 };
+export const PEC = { out: 0.047, x: 0.145, wide: 0.165, y: 1.4, high: 0.125, under: 0.038 };
 /**
  * The side armour close on the chest (the user, 2026-12-23: it bulged): how far each plate stands over
  * the next one down, and its thickness as a share of the other plates'.

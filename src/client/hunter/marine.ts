@@ -11,7 +11,7 @@ import { HUNTER_HAND } from '../body/fingers';
 import { KIND } from '../face/features';
 import { JOINT as J, JOINTS, rest, solve } from '../rig';
 import { Verts } from '../verts';
-import { CHEST_THIN, HUNTER_FIST, PIT, PIT_ARM, graphite, hide } from './constants';
+import { CHEST_THIN, HUNTER_FIST, PIT, PIT_ARM, PIT_BACK, graphite, hide } from './constants';
 import {
   ABS,
   ARM_RINGS,
@@ -22,6 +22,8 @@ import {
   FOREARM,
   FOREARM_H,
   FOREARM_Y,
+  GROOVE,
+  GROOVE_FINE,
   LEFT_OPEN,
   PEC,
   SHOULDER_LINE,
@@ -30,6 +32,25 @@ import { hideAt } from './model/hide';
 import { onSection } from './model/limb';
 
 export const bell = (x: number) => Math.exp(-x * x);
+/** How far ahead the front of the shoulder stands at `p` (GROOVE), and how much of it is the groove's. */
+const shoulderFront = ([x, y, z]: Vec3, arm: number): [number, number] => {
+  const { from, to, deep, tuck, wide, front } = GROOVE;
+  const ax = Math.abs(x);
+  const t = (from[1] - y) / (from[1] - to[1]);
+  const s = clamp(t);
+  const ahead = fade((-z - 0.02) / 0.05);
+  const groove =
+    ahead *
+    bell((ax - from[0] - (to[0] - from[0]) * s) / wide) *
+    fade((t + 0.25) / 0.25) *
+    fade((1.35 - t) / 0.35);
+  const muscle = ahead * bell((ax - front.x) / front.wide) * bell((y - front.y) / front.high);
+  return [
+    front.out * muscle * (1 - groove) -
+      (deep[0] + (deep[1] - deep[0]) * s + tuck * clamp(4 * arm)) * groove,
+    groove,
+  ];
+};
 /** The Hunter's parts by level of detail, his zombie's (talons on his hands) three levels on. */
 export const built: Partial<Record<number, Record<string, number[]>>> = {};
 /** His zombie's talons not grown yet by level of detail, vertex for vertex his part 'Talons'. */
@@ -97,6 +118,35 @@ export function marineBuild(
     }
   }
 
+  if (lod === 1) {
+    // Finer at the front of the shoulder: an edge there is cut in two, for both its faces.
+    const fine = (a: number, b: number) => {
+      const [x, y, z] = [0, 1, 2].map(k => (points[a][k] + points[b][k]) / 2);
+      const { x: across, y: up } = GROOVE_FINE;
+      const ax = Math.abs(x);
+      return z < -0.02 && ax > across[0] && ax < across[1] && y > up[0] && y < up[1];
+    };
+    for (const face of faces.splice(0)) {
+      const cuts = [0, 1, 2].map(k => fine(face[k], face[(k + 1) % 3]));
+      const n = cuts.filter(Boolean).length;
+      // Turned so that an edge cut alone comes first, an edge left whole last.
+      const turn = n === 1 ? cuts.indexOf(true) : n === 2 ? (cuts.indexOf(false) + 1) % 3 : 0;
+      const [a, b, c] = [0, 1, 2].map(k => face[(turn + k) % 3]);
+      if (!n) {
+        faces.push(face);
+      } else if (n === 1) {
+        const ab = mid(a, b);
+        faces.push([a, ab, c], [ab, b, c]);
+      } else if (n === 2) {
+        const [ab, bc] = [mid(a, b), mid(b, c)];
+        faces.push([a, ab, c], [ab, bc, c], [ab, b, bc]);
+      } else {
+        const [ab, bc, ca] = [mid(a, b), mid(b, c), mid(c, a)];
+        faces.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]);
+      }
+    }
+  }
+
   // A ring more where the arm's muscles need it: each face across it cut in two, its edges shared.
   for (const at of lod ? ARM_RINGS : []) {
     const rings = new Map<number, number>();
@@ -158,7 +208,10 @@ export function marineBuild(
     // Fill the lower rib cage and waist progressively; the shoulder cap tapers separately.
     // Under the armpit the flank draws in, so the arm stands clear of it up to the shoulder.
     const ribWidth =
-      1.09 + 0.13 * chest + 0.11 * bell((y - 1.178) / 0.16) - PIT * bell((y - 1.33) / 0.075);
+      1.09 +
+      0.13 * chest +
+      0.11 * bell((y - 1.178) / 0.16) -
+      (PIT - PIT_BACK * clamp(z / 0.05)) * bell((y - 1.352) / 0.075);
     const wide =
       ax * ribWidth * torso +
       DELTOID.out * deltoid +
@@ -234,14 +287,19 @@ export function marineBuild(
   });
   vertices.forEach((p, i) => {
     const [at, k] = onSection(p, arm[i]);
-    vertices[i] = at;
-    influence[i] *= 1 - k;
+    const [out, groove] = shoulderFront(at, arm[i]);
+    vertices[i] = [at[0], at[1], at[2] - out];
+    influence[i] *= (1 - k) * (1 - groove);
   });
   const normals: Vec3[] = points.map(() => [0, 0, 0]);
   for (const [a, b, c] of faces) {
     const u = sub(vertices[b], vertices[a]),
       v = sub(vertices[c], vertices[a]);
     const n = cross(u, v);
+    // The armpit's fold lies under itself before him: turned to the light, its under side shone.
+    if (n[2] > 0 && [a, b, c].every(k => vertices[k][2] < -0.08 && vertices[k][1] > 1.33)) {
+      n.forEach((x, k) => (n[k] = -x));
+    }
     for (const k of [a, b, c]) {
       for (let d = 0; d < 3; d++) {
         normals[k][d] += n[d];

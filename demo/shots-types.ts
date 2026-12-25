@@ -40,6 +40,8 @@ export type Cam =
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
 export type Fly = {
+  /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
+  jarl?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -164,4 +166,6 @@ export type Config = {
   aa?: Aa;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
+  jarl?: boolean;
 };

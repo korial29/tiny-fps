@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { mask } from '../ninja/mask';
+import { LEATHER, POLISHED } from '../armor/data/ninja';
 import { PAD } from '../armor/regions/colours';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -151,7 +152,7 @@ describe('the ninja', () => {
     soldier(bare, hold({}, 5), team, 3);
     const guard: number[] = [];
     mask(guard, [0, 0, 0], [0, 0, 0, 1]);
-    // Fewer plates than the marine, but some: his vest, his bracers, his shin guards and his shoulder pads, in the team's colour.
+    // Fewer plates than the marine, but some: his straps, his bracers, his shin guards and his shoulder pads, in the team's colour.
     // (His own pads, forearm guards and gloves outweigh the marine's whole body close by: count the plates' gloss.)
     expect(ninja.length).toBeGreaterThan(bare.length + guard.length);
     const gloss = (v: number[]) => v.filter((x, i) => i % STRIDE == 8 && x == GLOSS).length;
@@ -172,18 +173,20 @@ describe('the ninja', () => {
     };
     // None of his armour in the team's colour (the user, 2026-11-28).
     expect(plated(ninja, 0, 2, team)).toBe(0);
-    // Under the knee pads.
-    expect(plated(ninja, 0.2, 0.3)).toBeGreaterThan(0);
+    // Light steel on his shins and knees (the user, 2026-12-25), under the knee pads.
+    expect(ninja.some((x, i) => i % STRIDE == 6 && Math.abs(x - POLISHED[0]) < 1e-6)).toBe(true);
+    expect(plated(ninja, 0.2, 0.3)).toBe(0);
     expect(plated(marine, 0.2, 0.3)).toBe(0);
-    expect(plated(ninja, 1.25, 1.5)).toBeGreaterThan(0);
+    // The leather straps over his chest (the user, 2026-12-25), in place of a breastplate.
+    expect(ninja.some((x, i) => i % STRIDE == 6 && Math.abs(x - LEATHER[0]) < 1e-6)).toBe(true);
     // No plate on his thighs (his bracers hang lower than their tops), and none of the marine's belly plates' gloss on his back's sides.
     expect(plated(ninja, 0.6, 0.8)).toBe(0);
     expect(plated(marine, 0.6, 0.8)).toBeGreaterThan(0);
-    // Black where the other wears his team's colour: far more of him is dark.
+    // Slate or black where the other wears his team's colour: far more of him is dark.
     const dark = (v: number[]) => {
       let n = 0;
       for (let i = 0; i < v.length; i += STRIDE) {
-        n += +(v[i + 6] < 0.1 && v[i + 7] < 0.1 && v[i + 9] < 0.1);
+        n += +(v[i + 6] < 0.18 && v[i + 7] < 0.18 && v[i + 9] < 0.18);
       }
       return n / (v.length / STRIDE);
     };

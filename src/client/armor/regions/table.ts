@@ -1,12 +1,13 @@
 import { LIMB } from '../../../shared/types';
-import { NOTCH, FLAT } from '../fit';
-import { COVER, PART, smooth, type Region } from './types';
+import { NINJA_LEGS, NINJA_TRUNK } from './ninja';
+import { COVER, PART, type Region } from './types';
 import { CUFF, BICEPS, castLow, cuff } from './arm';
 import {
   BRIEFS,
   GUSSET,
   BELT,
   BANDS,
+  BAND_SHADES,
   beltLow,
   briefsTop,
   gusset,
@@ -17,23 +18,16 @@ import {
   seat,
 } from './legs';
 import {
-  BACK,
   BELLY,
   BLADE,
   CHEST,
   COLLAR_GAP,
-  FLANK,
   GAP,
-  SHIELD,
-  VEST,
   belly,
-  bladeTop,
   chestHigh,
   chestLow,
   chestTop,
-  chevron,
   pecs,
-  vestTop,
 } from './chest';
 
 /** How far the plates stand off the skin: their thickness. */
@@ -67,8 +61,6 @@ export const REGIONS: Region[] = [
   },
   // The front of each thigh down to GAP over the knee pad, the knees, the outer side of each forearm.
   { cover: COVER.LEGS, part: PART.LEG, cx: 0.1, y: [0.585, 0.94], a: [-62, 78], high: plates },
-  // The ninja's shin guards (the user, 2026-11-13), from under the knee to the boot.
-  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true, cover: COVER.LEGS },
   // The knees: round (the user, 2026-11-10), domed; smaller on the leaner knee (2026-11-19).
   {
     part: PART.LEG,
@@ -203,7 +195,7 @@ export const REGIONS: Region[] = [
     low: gusset,
     thin: true,
   },
-  // The ninja's sash (BELT), in bands (BANDS).
+  // The ninja's belt (BELT), in bands (BANDS).
   ...[0, 1, 2].map((k): Region => ({
     part: PART.TRUNK,
     cx: 0,
@@ -212,89 +204,12 @@ export const REGIONS: Region[] = [
     low: a => beltLow(a) + BELT.h * BANDS[k],
     high: a => beltLow(a) + BELT.h * BANDS[k + 1],
     belt: true,
+    crest: BAND_SHADES[k],
+    bare: true,
     alone: true,
   })),
-  // The ninja's vest (the user, 2026-11-13, on his picture of a ninja's armour): a chest piece up to
-  // the neck in one block, its bottom a chevron; three lames down the belly nested under it, round
-  // to the flanks; the same on his back (below); and a bracer on each forearm. His shoulder pads and
-  // his collar are pieces of their own (pads.ts).
-  ...[0, 1].map((fem): Region => ({
-    part: PART.TRUNK,
-    cx: 0,
-    y: [VEST.y - VEST.dip, VEST.top[fem]],
-    a: fem ? [-60, 60] : [-74, 74],
-    // Cut open down the sternum from the middle of its top (the user, 2026-11-18: a hole there, a
-    // nice shape): a blade's point, its sides hollow, the suit showing in it.
-    high: a => vestTop(a, fem) - NOTCH.deep * Math.max(0, 1 - Math.abs(a) / NOTCH.a) ** NOTCH.curve,
-    low: a => VEST.y - chevron(a),
-    // Flatter than the marine's (the user, 2026-11-18: reduce the armour's pecs).
-    swell: (x, y) => pecs(x, y) * FLAT,
-    mould: true,
-    alone: true,
-    cover: COVER.CHEST,
-    rim: [0, 1, 2, 3],
-    rivets: true,
-    fem: !!fem,
-    man: !fem,
-  })),
-  ...[0, 1, 2].map((k): Region => {
-    const top = VEST.y - VEST.gap - k * (VEST.lame + VEST.gap);
-    return {
-      part: PART.TRUNK,
-      cx: 0,
-      y: [top - VEST.lame - VEST.dip, top + VEST.lap],
-      // Round to the flank (the user, 2026-11-17: the front and the back as one on the sides): they
-      // stopped 46 degrees round, the back's too, with two plates of other heights between them.
-      a: [-FLANK, FLANK],
-      // Up under the piece over it (the user, 2026-12-06: proper overlapping steps), set in under it.
-      high: a => top + VEST.lap - chevron(a),
-      low: a => top - VEST.lame - chevron(a),
-      off: OFF - (k + 1) * VEST.step,
-      alone: true,
-      cover: COVER.CHEST,
-      rim: [0],
-    };
-  }),
-  // His back as his front (the user, 2026-11-17: it was plates by halves each side of a spine of
-  // blocks, not of a piece with the rest): a piece across the shoulder blades in one block, its top
-  // BACK's, its bottom the chest piece's chevron, its point down the spine; and the belly's three
-  // lames under it, across the small of the back.
-  {
-    part: PART.TRUNK,
-    cx: 0,
-    y: [VEST.y - VEST.dip, BACK.top + BACK.rise],
-    a: [-46, 46],
-    face: 180,
-    // Lighter (the user, 2026-11-17: clear the shoulder blades): a shield over the spine, its top
-    // falling from SHIELD[0] degrees off it to a low band at SHIELD[1], the blades left bare.
-    high: a => {
-      const b = 180 - Math.abs(a);
-      return bladeTop(b) - (bladeTop(b) - VEST.y - 0.02) * smooth(SHIELD[0], SHIELD[1], b);
-    },
-    low: a => VEST.y - chevron(180 - Math.abs(a)),
-    mould: true,
-    alone: true,
-    cover: COVER.CHEST,
-    rim: [0, 1, 2, 3],
-    rivets: true,
-    spine: true,
-  },
-  ...[0, 1, 2].map((k): Region => {
-    const top = VEST.y - VEST.gap - k * (VEST.lame + VEST.gap);
-    return {
-      part: PART.TRUNK,
-      cx: 0,
-      y: [top - VEST.lame - VEST.dip, top + VEST.lap],
-      a: [-FLANK, FLANK],
-      face: 180,
-      high: a => top + VEST.lap - chevron(180 - Math.abs(a)),
-      low: a => top - VEST.lame - chevron(180 - Math.abs(a)),
-      off: OFF - (k + 1) * VEST.step,
-      alone: true,
-      cover: COVER.CHEST,
-      rim: [0],
-    };
-  }),
+  ...NINJA_TRUNK,
+  ...NINJA_LEGS,
   // No bracers cut from his forearms: his forearm guards are pieces of their own (ninja/kote.ts).
 ];
 

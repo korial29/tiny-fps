@@ -32,7 +32,7 @@ import type { stance } from './stance';
 /**
  * What a runner is drawn as: the player's choice, and what only a picture asks for. `bare`: the
  * Hunter without his helmet, his own head shown (hunter/model/face.ts), in the conquest's character
- * picture alone (the user, 2026-12-23); no roster sets it, so a match never does.
+ * picture alone, before his rank earns the helmet (the user, 2026-12-24); no roster sets it, so a match never does.
  */
 export type Look = Choice & { bare?: boolean };
 

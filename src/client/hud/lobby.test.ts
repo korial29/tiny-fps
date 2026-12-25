@@ -3,6 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { HIGHLINE } from '../../shared/map';
 import { MOON } from '../../shared/moon';
 import { ROLE, rolesOf } from '../../shared/kit';
+import type { Look } from '../soldier/types';
 import type { SocketLike } from '../../shared/types';
 import { tinyFps } from '..';
 import { TRAITS, createLobby } from './lobby';
@@ -316,6 +317,7 @@ describe('the character screen', () => {
     const portrait = vi.fn(() => (log.push('portrait'), true));
     const fake = {
       aa: vi.fn(() => Promise.resolve()),
+      pixel: vi.fn(() => Promise.resolve()),
       portrait,
       frame: vi.fn(),
       wear: vi.fn(),
@@ -343,5 +345,40 @@ describe('the character screen', () => {
     expect(log.slice(first).some(l => l.startsWith('build'))).toBe(true);
     steps.mockReset();
     steps.mockImplementation(() => []);
+  });
+
+  it.each([
+    [0, true],
+    [1200, undefined],
+  ])('draws the ranked Hunter at %i xp with bare: %s, his helmet from rank 2', async (xp, bare) => {
+    localStorage.setItem('tiny-fps-profile', JSON.stringify({ xp }));
+    setLook('classic');
+    const portrait = vi.fn((..._a: unknown[]) => true);
+    vi.mocked(createRenderer).mockReturnValueOnce({
+      aa: vi.fn(() => Promise.resolve()),
+      pixel: vi.fn(() => Promise.resolve()),
+      portrait,
+      frame: vi.fn(),
+      wear: vi.fn(),
+      destroy: vi.fn(),
+    } as unknown as ReturnType<typeof createRenderer>);
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((kind: string) =>
+      kind == '2d'
+        ? {
+            createImageData: (w: number, h: number) => ({
+              data: new Uint8ClampedArray(w * h * 4),
+            }),
+            putImageData() {},
+            fillRect() {},
+          }
+        : {}) as never);
+    createLobby(host, HIGHLINE, () => {}, undefined, ROLE.HUNTER, false, true);
+    await vi.advanceTimersByTimeAsync(200);
+    q<HTMLCanvasElement>('figure canvas').height = 90;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(portrait).toHaveBeenCalled();
+    const look = portrait.mock.calls[0][4] as Look;
+    expect(look.role).toBe(ROLE.HUNTER);
+    expect(look.bare).toBe(bare);
   });
 });

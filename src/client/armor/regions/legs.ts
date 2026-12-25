@@ -87,31 +87,30 @@ export const plates = (_a: number, c: Corner) => {
  */
 export const GUSSET = { under: 0.025, off: 0.003, tuck: 0.006 };
 /**
- * The ninja's belt, a wide sash (the user, 2026-11-24, on a picture: a big cloth belt with folds; it
- * was a narrow band, knotted in front, since 2026-11-17): woven cloth in his shoulder pads' grey
- * (SASH; the user, 2026-11-24: grey as the pads, it was his team's colour for a day) wound
- * round the waist, from the hips up over the bottom of his vest, pleated by the shader (render.ts).
- * Its bottom at the front's middle, rising `rise` to the hips, then down round the back to `back`
- * over the front's; its height, and how far it stands off the skin: over the vest's plates. Its top
- * rolls in to `thin` off the skin over `lip`; the tabard and the skirt (sash.ts) hang from under its
+ * The ninja's belt (the user, 2026-12-25, on the archer of the Dictator's scene): blued steel, plain,
+ * a gold buckle in front (ninja/buckle.ts). It was a wide pleated sash, grey then brown (2026-11-24,
+ * 2026-11-28). Its bottom at the front's middle, rising `rise` to the hips, then down round the back
+ * to `back` over the front's; its height, and how far it stands off the skin. Its top rolls in to
+ * `thin` off the skin over `lip`; the tabard and the side panels (ninja/cloth/) hang from under its
  * bottom. Cut as the gusset is, so drawn on every map, armour or none (armor()'s `bare`).
  */
 export const BELT = {
   y: 1.002,
-  rise: 0.012,
+  rise: 0.008,
   back: 0.004,
-  h: 0.112,
-  off: 0.02,
-  lip: 0.022,
-  thin: 0.003,
+  h: 0.07,
+  off: 0.017,
+  lip: 0.014,
+  thin: 0.004,
 };
 export const beltLow = (a: number) =>
   BELT.y +
   BELT.rise * smooth(0, 90, Math.abs(a)) -
   (BELT.rise - BELT.back) * smooth(90, 180, Math.abs(a));
-/** The sash's bands up from its bottom, as shares of its height: its body, then its top's roll in two. */
-export const BANDS = [0, 1 - BELT.lip / BELT.h, 1 - (0.35 * BELT.lip) / BELT.h, 1];
-/** How far the sash stands off the skin at the height y, at the angle a: its top rolled in, a quarter round. */
+/** The belt's bands up from its bottom, as shares of its height: a rolled edge, its face, its top's roll; each one's shade. */
+export const BANDS = [0, 0.13, 1 - BELT.lip / BELT.h, 1];
+export const BAND_SHADES = [1.45, 1, 1.75];
+/** How far the belt stands off the skin at the height y, at the angle a: its top rolled in, a quarter round. */
 export const beltOff = (a: number, y: number) => {
   const t = Math.min(Math.max((beltLow(a) + BELT.h - y) / BELT.lip, 0), 1);
   return BELT.thin + (BELT.off - BELT.thin) * Math.sqrt(t * (2 - t));

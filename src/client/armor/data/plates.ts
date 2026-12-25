@@ -12,19 +12,6 @@ export const SPAN_PAD = 0.003;
 export const LIMITS_ALIKE = 0.97;
 export const LIMITS_APART = -0.5;
 /**
- * A rivet: its inner ring against its radius, the outer ring's and the inner's slopes, the inner
- * ring's height against the rivet's, its two rings' shades against the rim's.
- */
-export const RIVET_INNER = 0.6;
-export const RIVET_SLOPE = 1.3;
-export const RIVET_TOP_SLOPE = 0.7;
-export const RIVET_TOP = 0.78;
-export const RIVET_SHADE = 1.05;
-export const RIVET_TOP_SHADE = 1.2;
-/** The spine's ridge is lower where it runs into the rim: from half the lip's width, over 2.5 of them. */
-export const RIDGE_FROM = 0.5;
-export const RIDGE_OVER = 2.5;
-/**
  * A scratch or a detail stands this far off its plate; a raised detail past this height has walls
  * a shade down, their foot this far under its top; a scratch is this long (and up to this much
  * longer), this wide (and this much more), its parts overlapping this much.

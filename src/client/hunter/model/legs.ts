@@ -2,8 +2,13 @@ import { STRIDE, TWILL, WEAVE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { graphite, leather } from '../constants';
 import { alloy, rim } from './constants';
+import { CAP, GREAVE_HEM } from '../data/legs';
 import type { Model, Surface } from './types';
 import { armor, panel, part } from './surface';
+
+/** A plate's relief at `u` across it, brought down to `hem` along its two back edges. */
+const hemmed = (u: number, relief: number, hem: number) =>
+  relief + (Math.min(relief, hem) - relief) * Math.abs(2 * u - 1) ** GREAVE_HEM.late;
 
 /** The leg kit, side by side; returns the boots' centres across, by side, for fit(). */
 export function legKit(m: Model) {
@@ -157,7 +162,11 @@ export function legKit(m: Model) {
           return greave(
             angle,
             base + 0.077 * v - 0.041 * centre,
-            0.012 + jointClearance + 0.014 * (1 - v) + 0.021 * fold + 0.004 * centre,
+            hemmed(
+              u,
+              0.012 + jointClearance + 0.014 * (1 - v) + 0.021 * fold + 0.004 * centre,
+              GREAVE_HEM.plate,
+            ),
           );
         },
         lod === 0 ? 6 : lod === 1 ? 10 : 12,
@@ -177,7 +186,7 @@ export function legKit(m: Model) {
           return greave(
             (u - 0.5) * 2.53,
             base - 0.041 * centre + 0.005 * v,
-            0.029 + jointClearance + 0.023 * fold + 0.005 * centre,
+            hemmed(u, 0.029 + jointClearance + 0.023 * fold + 0.005 * centre, GREAVE_HEM.seam),
           );
         },
         8,
@@ -270,7 +279,8 @@ export function legKit(m: Model) {
       return greave(
         angle,
         0.426 + 0.125 * v - 0.022 * chevron * (1 - v),
-        0.039 + 0.031 * fold * Math.sin(Math.PI * v) + 0.011 * chevron,
+        hemmed(u, 0.039 + 0.031 * fold * Math.sin(Math.PI * v) + 0.011 * chevron, CAP.hem) -
+          CAP.tuck * v ** CAP.late,
       );
     };
     armor(m, cap, lod === 0 ? 6 : lod === 1 ? 10 : 12, lod === 0 ? 2 : 4, [0.49, 0.52, 0.5]);
@@ -279,7 +289,9 @@ export function legKit(m: Model) {
       m,
       (u, v) => {
         const centre = 1 - 2 * Math.abs(u - 0.5);
-        return greave((u - 0.5) * (1.4 + 0.2 * v), 0.453 + 0.085 * v - 0.027 * centre, 0.088);
+        const y = 0.453 + 0.085 * v - 0.027 * centre;
+        const up = Math.max(0, (y - 0.426) / 0.125);
+        return greave((u - 0.5) * (1.4 + 0.2 * v), y, 0.088 - CAP.tuck * up ** CAP.late);
       },
       4,
       2,

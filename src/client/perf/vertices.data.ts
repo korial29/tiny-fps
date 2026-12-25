@@ -80,8 +80,8 @@ export const LODS = [0, 1, 3];
 /**
  * A ranked room's (conquest) runners standing on a map with no space helmet, by role name, rank
  * and level of detail: their rank's pieces alone (armor/rank/, the user 2026-12-17). Rank 1 wears
- * no plate (the map's armour is off: the marine's 7686, 27990 and 118479, the ninja's 10650, 61863
- * and 153936); the marine's combat uniform (2026-12-21) puts his ranks 1 and 2 at 4446 and 5226
+ * no plate (the map's armour is off: the marine's 7686, 27990 and 118479, the ninja's 10263, 58818
+ * and 133734); the marine's combat uniform (2026-12-21) puts his ranks 1 and 2 at 4446 and 5226
  * at level 0; at rank 9 the marine and the ninja wear it all and their helmets, the Hunter as
  * everywhere else.
  */
@@ -93,24 +93,27 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
     9: { 0: 8466, 1: 31224, 3: 124299 },
   },
   NINJA: {
-    1: { 0: 5784, 1: 43164, 3: 104736 },
-    2: { 0: 6156, 1: 44052, 3: 106536 },
-    5: { 0: 9078, 1: 52275, 3: 143394 },
-    9: { 0: 11022, 1: 62751, 3: 155736 },
+    // Dressed after the archer of the Dictator's scene, his pads smaller (2026-12-25; before:
+    // 5784/43164/104736, 6156/44052/106536, 9078/52275/143394, 11022/62751/155736).
+    1: { 0: 5649, 1: 42786, 3: 104454 },
+    2: { 0: 6021, 1: 43674, 3: 106254 },
+    5: { 0: 8907, 1: 49842, 3: 125670 },
+    9: { 0: 10635, 1: 58914, 3: 134742 },
   },
   // Its chest lower and its side armour cut clear of the shoulder (2026-12-23; 42 more before).
   HUNTER: {
-    1: { 0: 7302, 1: 71034, 3: 71034 },
-    2: { 0: 9354, 1: 77694, 3: 77694 },
-    5: { 0: 10398, 1: 86094, 3: 86094 },
-    9: { 0: 10500, 1: 88464, 3: 88464 },
+    1: { 0: 7302, 1: 75939, 3: 75939 },
+    2: { 0: 9354, 1: 82599, 3: 82599 },
+    5: { 0: 10398, 1: 91890, 3: 91890 },
+    9: { 0: 10566, 1: 97323, 3: 97323 },
   },
 };
 
 /** One runner standing, in armour, as soldier() draws it, by role name (ROLE) and level of detail. */
 export const RUNNERS: Record<string, Record<number, number>> = {
   MARINE: { 0: 8598, 1: 36831, 3: 136839 },
-  NINJA: { 0: 9912, 1: 47658, 3: 148818 },
+  // The archer's outfit (2026-12-25; 9912, 47658 and 148818 before).
+  NINJA: { 0: 9525, 1: 43821, 3: 127824 },
   ASTRONAUT: { 0: 8598, 1: 36831, 3: 136839 },
   // XENO: faceted, knuckled toes apart with longer nails (2026-12-11), out of the foot's one faceted
   // skin (2026-12-12; 10710, 88572 and 246288 before both).
@@ -131,7 +134,9 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   XENO: { 0: 9846, 1: 91980, 3: 259152 },
   // A man's shoulders and arms (the user, 2026-12-23): four rings more down each arm for the muscles,
   // and the net cut over them (10512 and 84162 before).
-  HUNTER: { 0: 10500, 1: 88464, 3: 88464 },
+  // His upper arms round, 22 sides for the marine's 10, and the shoulder's cap finer (2026-12-25;
+  // 10530 and 93258 before).
+  HUNTER: { 0: 10566, 1: 97323, 3: 97323 },
 };
 
 /**
@@ -142,7 +147,8 @@ export const RUNNERS: Record<string, Record<number, number>> = {
 export const CRAWLER: Record<number, number> = { 0: 2280, 1: 4842, 2: 10932 };
 export const ZOMBIES: Record<string, Record<number, number>> = {
   MARINE: { 0: 12042, 1: 43707, 3: 151443 },
-  NINJA: { 0: 13356, 1: 54534, 3: 163422 },
+  // The archer's outfit (2026-12-25; 13356, 54534 and 163422 before).
+  NINJA: { 0: 12969, 1: 50697, 3: 142428 },
   ASTRONAUT: { 0: 12042, 1: 43707, 3: 151443 },
-  HUNTER: { 0: 13944, 1: 93780, 3: 100128 },
+  HUNTER: { 0: 14010, 1: 102639, 3: 108987 },
 };

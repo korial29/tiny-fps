@@ -90,7 +90,7 @@ export const gear = (d: Dress) => {
       dissolve(out, from, k);
     }
   }
-  // The ninja's pads and collar; the marine's shoulder bells, which come with his shoulder pads.
+  // The ninja's pads; the marine's shoulder bells, which come with his shoulder pads.
   if (plated && cover & COVER.ARMS) {
     const from = out.length;
     const n0 = gpu?.length ?? 0;
@@ -103,7 +103,8 @@ export const gear = (d: Dress) => {
       livery.accent,
       !lod,
       gpu,
-      false,
+      // No collar on the ninja: the cloth round his neck (shinobi.ts; the user, 2026-12-25).
+      true,
       lod > 2,
       kindGun(p) == 3,
     );

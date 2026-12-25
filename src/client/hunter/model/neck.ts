@@ -3,13 +3,13 @@
 import { STRIDE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bell } from '../../shape/bell';
-import { ease } from '../../shape/ease';
+import { ease, span } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { neg } from '../../shape/vec';
-import { APPLE, CORD, NECK, NECK_TURN } from '../data/face';
+import { APPLE, CORD, LEAN, NECK, NECK_SPOTS, NECK_TURN } from '../data/face';
 import { headHide, spots } from './hide';
-import { HEAD_RISE } from '../constants';
+import { HEAD_AHEAD, HEAD_RISE } from '../constants';
 
 /** The neck's rings at the height `y`: half width, ahead, behind, smoothed through NECK. */
 const ringOf = (y: number) => {
@@ -45,7 +45,7 @@ const neckAt = (a: number, y: number): Vec3 => {
     1 / Math.hypot(s / w, c / (c > 0 ? front : back)) +
     CORD.out * bell(past, CORD.wide) * ease(t * 4) * ease((1 - t) * 4) +
     APPLE.out * bell(a, APPLE.turn) * bell(y - APPLE.y, APPLE.high);
-  return [r * s, y, -r * c];
+  return [r * s, y, -r * c - HEAD_AHEAD * span(y, LEAN[0], LEAN[1]) ** 1.15];
 };
 
 /** The neck into `out`, in the body's hide. */
@@ -75,7 +75,10 @@ export function neck(out: number[], lod: 0 | 1) {
   if (lod) {
     const faces: [number, number][] = [];
     for (let i = 0; i < skin.length; i += 3 * STRIDE) {
-      faces.push([i, headHide(skin.slice(i, i + 3) as Vec3, skin.slice(i + 3, i + 6) as Vec3)[1]]);
+      faces.push([
+        i,
+        NECK_SPOTS * headHide(skin.slice(i, i + 3) as Vec3, skin.slice(i + 3, i + 6) as Vec3)[1],
+      ]);
     }
     out.push(...spots(skin, faces));
   }

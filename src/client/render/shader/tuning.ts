@@ -1,11 +1,3 @@
-export const BANDS = 22;
-/**
- * Diamonds a metre of the quilting on the trunk of the ninja's armour, along each diagonal: 2.5 cm
- * each. Laid on the plate's rest place on its shell (vert.ts), not on the skin's under it: there,
- * at the trunk's split, thin triangles of the skin tilted every way, and the quilting, laid on the
- * plane each faced, jumped in dark blades across the chest (the user, 2026-12-06: a crack).
- */
-export const QUILT = 40;
 /** Folds a metre up the ninja's sash (the user, 2026-11-24: a big cloth belt with folds): 2.6 cm each, wavering round the waist. */
 export const PLEATS = 38;
 /**

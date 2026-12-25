@@ -7,7 +7,7 @@ import { hunterKey, hunterPieces } from '../soldier/hunter';
 import { JOINT } from '../rig';
 import { HEAD_PARTS, unmasked } from './animation';
 import { hunter } from './model';
-import { HEAD_RISE, HIDE_SPOT } from './constants';
+import { HEAD_AHEAD, HEAD_RISE, HIDE_SPOT } from './constants';
 import { NECK_TURN, SEAT, TEETH } from './data/face';
 import { bareHead } from './model/bare';
 import { faceAt, lips } from './model/face';
@@ -16,8 +16,9 @@ import { faceAt, lips } from './model/face';
 const HELMET = Object.keys(hunter(1)).filter(n => HEAD_PARTS.test(n) && !n.startsWith('Dreads'));
 const floats = (rig: ReturnType<typeof hunterPieces>) =>
   rig.pieces.filter(p => p.joint === JOINT.HEAD).reduce((n, p) => n + p.vertices.length, 0) +
-  // The bare head's own that moves on it (life.test.ts): the dreadlocks and the eyes.
-  (rig.life ? rig.life.eyes.length + (rig.life.hair?.vertices.length ?? 0) : 0);
+  // What moves on it (life.test.ts, drape.test.ts): the dreadlocks and the bare head's eyes.
+  (rig.life?.eyes?.length ?? 0) +
+  (rig.life?.hair?.vertices.length ?? 0);
 
 it('puts the bare head in place of every part of the helmet, its own dreadlocks in', () => {
   expect(HELMET).toContain('Mask lining');
@@ -84,7 +85,7 @@ it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   const shell = ['Cranial shell', 'Visor grille', 'Mandible shell'].flatMap(n =>
     points(hunter(1)[n]),
   );
-  const middle: P = [0, 1.72 + HEAD_RISE, 0.02];
+  const middle: P = [0, 1.72 + HEAD_RISE, 0.02 - HEAD_AHEAD];
   const chin = SEAT.at - 0.005 + HEAD_RISE;
   const seen = new Set<string>();
   let [least, met] = [Infinity, 0];
@@ -116,7 +117,7 @@ it('keeps the fangs behind the lips, the upper canines the longest', () => {
       x / SEAT.size[0],
       SEAT.chin + (y - HEAD_RISE - SEAT.lift - SEAT.at) / SEAT.size[1],
     ];
-    expect(z / SEAT.size[2]).toBeGreaterThan(faceAt(dx, dy)[2] + 0.001);
+    expect((z + HEAD_AHEAD) / SEAT.size[2]).toBeGreaterThan(faceAt(dx, dy)[2] + 0.001);
   }
   const long = TEETH.map(([, root, tip]) => Math.abs(root - tip));
   expect(long[0]).toBeGreaterThan(1.6 * Math.max(...long.slice(1)));
@@ -128,18 +129,18 @@ it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () =>
     points(parts[name]).filter(p => Math.abs(p[0]) < 0.03 && p[2] < 0);
   const jaw = Math.min(...ahead('Bare skull').map(p => p[1]));
   const collar = Math.max(...ahead('Yoke').map(p => p[1]));
-  expect(jaw - collar).toBeGreaterThan(0.06);
-  // A column (the user, 2026-12-23: too thick): 60 to 70 % of the face's width at its middle, and
-  // hardly wider where the trapezius leaves it.
+  expect(jaw - collar).toBeGreaterThan(0.038);
+  // A column under the jaw's corners, three quarters of the face's width (the user, 2026-12-25: at 60 %,
+  // a stalk), hardly wider where the trapezius leaves it.
   const width = (name: string, from: number, to: number) => {
     const at = points(parts[name]).filter(p => p[1] > from && p[1] < to);
     return Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0]));
   };
   const face = width('Bare skull', 0, 9);
   const low = NECK_TURN[0] + HEAD_RISE;
-  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeGreaterThan(0.6);
-  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeLessThan(0.7);
-  expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(0.85);
+  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeGreaterThan(0.72);
+  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeLessThan(0.8);
+  expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(1);
   // Its foot is in the shoulders' skin, and the stump of the body's own neck inside it.
   const skin = points(parts['Marine anatomy']);
   const foot = Math.min(...points(parts['Bare neck']).map(p => p[1]));

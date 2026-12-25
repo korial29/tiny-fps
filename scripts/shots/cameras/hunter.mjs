@@ -36,6 +36,11 @@ export default {
     bareleft: { orbit: { away: 7, fov: 15.5, deg: 90, ...VIEW }, ...BARE },
     barethreeq: { orbit: { away: 4, fov: 30, deg: 55, eye: 1.3, at: 1.1 }, ...BARE },
     baremenu: { portrait: true, ...BARE },
+    // The same picture as the ranks go (2026-12-24): his face at 1, the helmet from 2.
+    rankmenu1: { portrait: true, rank: 1, bare: true },
+    rankmenu2: { portrait: true, rank: 2 },
+    rankmenu5: { portrait: true, rank: 5 },
+    rankmenu9: { portrait: true, rank: 9 },
   },
   // No overhead scene: his camera is framed on a standing hunter (eye 1.2 m), so a ledge hang's raised
   // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).

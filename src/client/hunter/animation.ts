@@ -14,7 +14,7 @@ import { hairOf } from './hair';
 import type { Hair } from './hair';
 import { hingeOf } from './strip';
 import type { HunterStrip } from './strip';
-import { PIT_BEND } from './data/animation';
+import { CAP_BEND, PIT_BEND } from './data/animation';
 import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
 
@@ -110,7 +110,7 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
   const leg = / (-?1)$/.exec(name);
   if (leg) {
     const bones = LEGS[+(leg[1] === '1')];
-    // The knee cap stays whole on the shin.
+    // The knee cap stays whole: the shin's, turned about the knee (kneeCap()).
     return name.startsWith('Patella') ? [bones[1]] : bones;
   }
   // The arms hang against the flanks: the trunk's skin is never theirs.
@@ -131,6 +131,8 @@ export interface HunterPiece {
   disc: boolean;
   /** A strip under the belt, from its hinge rather than the joint (stripSwing()). */
   strip?: HunterStrip;
+  /** A knee cap, on the shin's joint but turned between it and the thigh (kneeCap()). */
+  knee?: boolean;
   /** Its vertices in the player's colour in deathmatch (paint.ts). */
   painted?: Run;
   /** His zombie's (hunter()'s `talon`): its own mesh in the store. */
@@ -162,8 +164,8 @@ export interface HunterBand {
 export interface HunterRig {
   pieces: HunterPiece[];
   bands: HunterBand[];
-  /** What of the bare head moves on it: the dreadlocks (hair.ts), and the eyes open and shut, in the head's frame. */
-  life?: { hair?: Hair; eyes: number[]; shut: number[] };
+  /** What of the head moves on it: the dreadlocks (hair.ts), and the bare head's eyes open and shut, in the head's frame. */
+  life?: { hair?: Hair; eyes?: number[]; shut?: number[] };
 }
 
 /**
@@ -205,17 +207,19 @@ export const shareOf = (p: Vec3, k: number) => {
     return 1;
   }
   // The arm's inside, clear of the flank, goes over to the arm by degrees down from the armpit.
+  const pit = PIT_BEND.y + PIT_BEND.lift * fade((PIT_BEND.near - Math.abs(p[0])) / 0.04);
   const inside =
     armpit > 0
-      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) *
-        fade((PIT_BEND.y - p[1]) / PIT_BEND.high)
+      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) * fade((pit - p[1]) / PIT_BEND.high)
       : 0;
   const [from, to] = child ? [b, PARENT.indexOf(b)] : [a, b];
   const u = unit(sub(HUNTER_REST[to], HUNTER_REST[from]));
   const d = sub(p, HUNTER_REST[b]);
+  // Over the joint the cap of the shoulder is the chest's, the deltoid under it shared.
+  const cap = armpit > 0 ? CAP_BEND * Math.max(0, d[1]) : 0;
   const t = Math.min(
     1,
-    Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre + half) / (2 * half)),
+    Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre - cap + half) / (2 * half)),
   );
   return Math.max(inside, t * t * (3 - 2 * t));
 };
@@ -290,8 +294,12 @@ export const hunterRig = (
       shut: onHead(kit.hunter.bareLife(lod).shut),
     };
   }
+  if (!bare && lod && !skip('Dreads1')) {
+    // The helmet's own hang and lie on his shoulders; far they are left out, or rigid on the head.
+    life = { hair: hairOf(lod, parts, true) };
+  }
   for (const [name, v] of Object.entries(parts)) {
-    if (skip(name) || (bare && (name === 'Bare eyes' || name.startsWith('Dreads')))) {
+    if (skip(name) || name === 'Bare eyes' || (life?.hair && name.startsWith('Dreads'))) {
       continue;
     }
     const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;
@@ -374,6 +382,7 @@ export const hunterRig = (
       const harpoon = name === 'Harpoon';
       const cannon = name === 'Shoulder laser';
       const disc = name === 'Flying disc';
+      const knee = name.startsWith('Patella');
       const key =
         joint * 16 +
         +thin +
@@ -382,7 +391,8 @@ export const hunterRig = (
         8 * +disc +
         (strip ? 1000 * (strip.i + 1) : 0) +
         (stub ? 1e5 : 0) +
-        (gilt ? 1e6 : 0);
+        (gilt ? 1e6 : 0) +
+        (knee ? 2e6 : 0);
       let piece = pieces.get(key);
       if (!piece) {
         pieces.set(
@@ -395,6 +405,7 @@ export const hunterRig = (
             disc,
             strip,
             ...(gilt && { gilt }),
+            ...(knee && { knee }),
             vertices: [],
             ...(stub && { stub: [] }),
           }),

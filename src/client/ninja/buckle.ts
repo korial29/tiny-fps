@@ -1,39 +1,38 @@
-// The steel buckle at the front of the ninja's sash (the user, 2026-12-06: a small steel buckle or
-// clasp at the front): a frame with rounded corners and a bar down its middle, each bar round across
-// as a rolled rim, in the shoulder pads' forged steel and lighter at its crest as their lames.
-// Bent round the waist as the sash is, carried by the pelvis as the throwing blades are (sash.ts).
-import { PAD } from '../armor/regions/colours';
-import { FORGED, place, unit } from '../mesh';
+// The gold buckle at the front of the ninja's belt (the user, 2026-12-25, on the archer of the
+// Dictator's scene: small and square; it was the sash's steel one, 2026-12-06): a frame with rounded
+// corners and a broad bar down its middle, each bar round across as a rolled rim. Bent round the waist
+// as the belt is, carried by the pelvis as the throwing blades are (sash.ts).
+import { GILT, place, unit } from '../mesh';
 import { cells, quad, vertex } from '../shape/emit';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { RIM } from './data/pads';
 import { KUNAI, SASH_Y } from './data/sash';
 
 /**
  * The buckle: its half width and half height (m), its corners' radius, its bars' width and how high
- * they stand, its middle bar's width, how far off the waist (KUNAI's) the sash's face is, and how
+ * they stand, its middle bar's width, how far off the waist (KUNAI's) the belt's face is, and how
  * far into it the bars' feet sink.
  */
 export const BUCKLE = {
   w: 0.027,
-  h: 0.021,
-  round: 0.008,
-  bar: 0.0065,
-  high: 0.0042,
-  mid: 0.0045,
-  off: 0.019,
+  h: 0.026,
+  round: 0.007,
+  bar: 0.011,
+  high: 0.007,
+  mid: 0.02,
+  off: 0.0165,
   sink: 0.0008,
 };
-/** Its shades of PAD: a bar's foot and its crest. */
-const [FOOT, CREST] = [1.25, RIM];
+const GOLD = [0.62, 0.4, 0.12];
+/** Its shades of the gold: a bar's foot and its crest. */
+const [FOOT, CREST] = [0.55, 1.1];
 
 /** The pelvis' height at rest. */
 const PELVIS_Y = solve(rest()).pos[J.PELVIS][1];
 
-/** The sash's face on build `b` at `x` across and `y` up (the pelvis' frame), `h` out of it: the point and the way out. */
+/** The belt's face on build `b` at `x` across and `y` up (the pelvis' frame), `h` out of it: the point and the way out. */
 const onSash = (b: number, x: number, y: number, h: number): [Vec3, Vec3] => {
   const [rx, rz] = [KUNAI.wide + BUCKLE.off, KUNAI.deep[b] + BUCKLE.off];
   const a = Math.asin(Math.max(-1, Math.min(1, x / rx)));
@@ -55,7 +54,7 @@ const made: number[][] = [];
 /** The buckle at rest on build `b`'s pelvis: STRIDE vertices, finer `fine`. */
 const make = (b: number, fine: boolean) => {
   const out: number[] = [];
-  const sec = section(fine ? 6 : 3);
+  const sec = section(fine ? 4 : 2);
   /** A bar along the 2D path `pts` (x, y each, with the way across it out), `w` wide. */
   const bar = (pts: [number, number, number, number][], w: number, closed: boolean) => {
     const ring = pts.map(([x, y, ox, oy]) =>
@@ -70,7 +69,7 @@ const make = (b: number, fine: boolean) => {
         const [nc, nh] = [c / (w / 2), h / BUCKLE.high];
         const across: Vec3 = [ox, oy, 0];
         const n = unit([0, 1, 2].map(i => across[i] * nc + o[i] * nh) as Vec3);
-        return [p, n, PAD.map(c => c * (FOOT + (CREST - FOOT) * h))];
+        return [p, n, GOLD.map(c => c * (FOOT + (CREST - FOOT) * h))];
       }),
     );
     cells(ring.length - (closed ? 0 : 1), sec.length - 1, cell => {
@@ -80,14 +79,14 @@ const make = (b: number, fine: boolean) => {
       quad(
         p.map(c => c[0]),
         () => p[0][1],
-        j => vertex(out, ...p[j], FORGED),
+        j => vertex(out, ...p[j], GILT),
       );
     });
   };
   // The frame: round its rounded rectangle, the way across pointing out of it.
   const { w, h, round, bar: bw, mid } = BUCKLE;
   const [cx, cy, r] = [w - round, h - round, round - bw / 2];
-  const steps = fine ? 6 : 2;
+  const steps = fine ? 4 : 2;
   const frame: [number, number, number, number][] = [];
   [
     [cx, cy, 0],

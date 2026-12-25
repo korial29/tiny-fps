@@ -28,14 +28,14 @@ const wearing = (
   const keep: number[] = [];
   for (let i = 0; i < t.length; i += TRI) {
     // The ninja's own armour alone, without scratches, and none of it on another.
-    // With `bare`, his belt alone: a map with no armour. Of the rest, the pieces `cover` has
+    // With `bare`, his clothes alone: a map with no armour. Of the rest, the pieces `cover` has
     // (COVER): a scratch goes with its plate.
     const piece = REGIONS[on?.[i / TRI] ?? t[i + 5]]?.cover;
     if (
       ninja != !!REGIONS[t[i + 5]]?.alone ||
       (t[i + 4] & ASTRO && !astro) ||
       (t[i + 4] & MARINE && (astro || ninja)) ||
-      (bare && !REGIONS[t[i + 5]]?.belt) ||
+      (bare && !REGIONS[t[i + 5]]?.bare) ||
       (piece !== undefined && !(piece & cover))
     ) {
       continue;

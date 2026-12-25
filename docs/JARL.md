@@ -35,6 +35,19 @@ Rules kept from the Dictator's: no blow takes a full-health marine or ninja down
 every attack is told 0.6 s ahead at least, every string ends with a rest, a hunt lasts 6 s at most
 and never twice running on the person while another red is up.
 
+## His model
+
+`src/client/jarl/`, a chunk of its own (`kit.ts` `loadJarl()`, which a match against him loads behind its loading screen, `play/entry.ts`), drawn by
+`soldier/draw.ts` in place of the runner that `setJarl(id, look)` names (`state.ts`). `LOOKS` has the three states:
+the mask on and the axe in hand, the mask on and bare hands, no mask and two claws.
+
+- His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
+- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
+  meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
+- `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes over a second in all.
+  `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
+- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
+
 ## HUNT: the great axe
 
 - **Sweep**: a wide arc, 3.6 m, 3 health, told 0.7 s; ducked by distance or by going behind him.
@@ -58,8 +71,38 @@ The axe breaks and his mask with it, in the RISE.
   Every cut dodged, he is out of breath: REST 3 s and 12 posture. A cut that lands gives him 6 of his
   bar back, 30 at most for the whole phase, shown on the bar.
 - **Pounce**: the leap, quicker (told 0.6 s), two in a row under half the bar.
-- **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. A
+- **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. No rest follows it: it opens his string, on reds still slowed. A
   wall between them saves.
+
+## His acts in motion
+
+`src/client/jarl/acts/`: a scene for each act, posed on his own bones from the act and its ticks left, which
+`tellJarl()` takes from each snapshot (`play/net.ts`).
+
+- `scenes.ts` lists them: `fight.ts` (guard, roar, rest), `hunt.ts`, `rage.ts`, `beaten.ts` (knee, stun, execution,
+  rise, death); their stances in `*-stances.ts`, their times in `data.ts`. `gait.ts` walks him at the host's speed.
+- `body.ts` poses a stance: feet kept on the floor, shoulders, elbows and wrists within a man's range, fists on the haft.
+- `deed.ts` runs it, from one act into the next; `held.ts` is the red in his fist, on `holderOf(id)`; `shed.ts` the
+  broken axe and the mask that fly off him.
+- The axe in flight is `src/client/jarl/flight.ts`; what marks the floor is not drawn here (next section).
+- Moves `jarl*` of `pose-report`, `motion-report` and the shots (`pose/report/jarl.ts`), cameras `fight*`.
+
+## What flies and what marks the floor (lot 5, 2026-12-25)
+
+In the den's chunk, `src/client/boss/jarl/`, brought as the Dictator's storm is (`Decor.storm`); no shader of its own.
+
+- **The axe** (`src/client/jarl/flight.ts`, numbers in `data/flight.ts`): it leaves his fist where his arm has it, read
+  from his bones as drawn, runs on between the snapshots, and ends its spin as his hand holds it. His model holds none
+  meanwhile: in his hand or in the air at every frame, never both (`flight.test.ts`). Behind it a short trail, under it
+  a red spot on the sand, before it the dashes of the way left (`lane.ts`), which his wind-up already lays out.
+- **The mark** (`mark.ts`): a disc of `LEAP_R` that fills till he lands, fangs on its rim; then flat puffs of sand and a
+  short wave. It lands once, as his drawn feet touch down, and never when his act was broken off (`track.ts`).
+- **The howl**: rings out to `HOWL.r`; who it slowed has the edges of his screen closed in, dull (`hud/boss/view.ts`).
+- **The feed** (`streak.ts`): a red streak to his chest from each red the cut wounded.
+- **The rise** uses the storm's wave (`boss/storm/wave.ts`, its `Look`) in his colours.
+- Everything lies on the den's relief, read once as a shape is told (`patch.ts`).
+- Cameras: `npm run shots -- --target jarl-raid --pixel`; films `--cams throwfilm --frames 112 --fps 25 --warmup 1` and
+  `leapfilm` (75 frames).
 
 ## Settled in lot 1 (2026-12-25)
 
@@ -101,6 +144,24 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
 - He is never the player's nemesis. The Terran and the Hyoko advisors read their words about him
   (`jarl-terran`, `jarl-hyoko`); the Krigare never attack their own capital: no line of theirs.
 - Dev URLs: `?conquest=jarl` (the briefing, `&faction=hyoko`), `?conquest=jarl&fight=1` (the fight, nothing saved).
+
+## Heard
+
+In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the fight's first snapshot by the same
+`cue.ts` as the Dictator's. No line, no crowd.
+
+- **Music** (`jarl/songs.ts`): a war horn's call (a fifth, then the tritone) over tuned toms and bones, 8-bit. HUNT
+  stalks at 94.5 bpm; RAGE runs at twice that, three half steps up, through a one-bar fill.
+- **Shared with the Dictator** (`blows/common.ts`, `blows/hearing.ts`): the knee, the empty bar's toll, the shock wave,
+  the two notes of the player he hunts, and a tell cut short by his knee or his stun.
+- **His acts** (`jarl/fight.ts`, sounds in `jarl/data.ts`), once each, where he stands. The tells are each another kind
+  of sound: iron dragged (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a growl
+  (leap), knuckles then a breath (hand), a ring of steel, higher each cut (flurry), a snarl (pounce), a moan that climbs
+  (howl).
+- **The axe** is a loop where it flies, higher on its way back. A clang when it turns short of its range; a knock when
+  it comes back to his hand.
+- **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
+  axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
 
 ## Telling the player
 

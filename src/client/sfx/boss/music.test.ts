@@ -6,7 +6,7 @@ import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
 import type { Audio } from '../audio';
 import { MUSIC_RATE } from '../music';
-import { BPM, FADE, GAIN, LEAD, PIECES } from './data';
+import { BPM, FADE, GAIN, JARL_PIECES, LEAD, PIECES } from './data';
 import type { PieceId } from './data';
 import { createBossMusic } from './cue';
 import { barOf, nextBar, plan } from './logic';
@@ -67,9 +67,10 @@ class FakeContext {
   close = () => Promise.resolve();
 }
 
-/** Each piece's samples as long as its index in PIECES plus one: a source names its piece. */
-const samples = (id: PieceId) => new Float32Array(PIECES.indexOf(id) + 1);
-const nameOf = (n: Node) => PIECES[n.buffer!.length - 1];
+const ALL: readonly PieceId[] = [...PIECES, ...JARL_PIECES];
+/** Each piece's samples as long as its index in ALL plus one: a source names its piece. */
+const samples = (id: PieceId) => new Float32Array(ALL.indexOf(id) + 1);
+const nameOf = (n: Node) => ALL[n.buffer!.length - 1];
 const fake = () => new FakeContext() as unknown as BaseAudioContext & FakeContext;
 const boss = (phase: number): BossState => ({
   phase,
@@ -175,7 +176,7 @@ describe('the cue in a match', () => {
     vi.stubGlobal('requestIdleCallback', (f: () => void) => idle.push(f));
     const rendered: PieceId[] = [];
     const fight = { bank: vi.fn(() => false), see: vi.fn() };
-    const load = vi.fn(() =>
+    const load = vi.fn((_kind?: string) =>
       Promise.resolve({
         piece: (id: PieceId) => (rendered.push(id), samples(id)),
         createFight: () => fight,
@@ -232,6 +233,21 @@ describe('the cue in a match', () => {
     cue(boss(PHASE.THRONE));
     cue(boss(PHASE.THRONE));
     expect(fight.see).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the Jarl’s chunk for his fight, and turns to his rage through its fill', async () => {
+    const { cue, load, idle, rendered, take } = setup();
+    cue(boss(PHASE.HUNT));
+    expect(load.mock.calls).toEqual([['jarl']]);
+    await Promise.resolve();
+    while (idle.length) {
+      idle.shift()!();
+    }
+    expect(rendered).toEqual(JARL_PIECES);
+    const ctx = fake();
+    take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
+    cue(boss(PHASE.RAGE));
+    expect(ctx.sources.map(nameOf)).toEqual(['hunt', 'rage-in', 'rage']);
   });
 
   it('plays the phase told while the chunk loaded, when the sound came first', async () => {

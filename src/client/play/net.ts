@@ -80,6 +80,7 @@ import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
 import { setAct, setBursts, setPhase } from '../dictator/state';
+import { tellJarl } from '../jarl/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -208,11 +209,18 @@ export const createNet = (
         // Nor is the Jarl's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         predictor.snapshot(s, performance.now());
-        bossBar?.show(s.boss, st.you.id, id => st.names.get(id) ?? 'a mate');
+        bossBar?.show(
+          s.boss,
+          st.you.id,
+          id => st.names.get(id) ?? 'a mate',
+          !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
+        );
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         setBursts(s.boss?.bursts ?? [], s.tick);
+        // The Jarl plays his from the same word (jarl/acts/).
+        tellJarl(jarlId(), s.boss);
         bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),

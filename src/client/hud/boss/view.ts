@@ -17,6 +17,7 @@ import {
   HUNTED,
   NAMES,
   SEGMENTS,
+  SLOWED,
 } from './data';
 import { bossLine } from './logic';
 
@@ -46,6 +47,8 @@ const CSS =
   `div.bh{pointer-events:none;position:absolute;inset:0;width:auto;height:auto;transform:none;background:none;box-shadow:inset 0 0 90px 10px ${ALARM}88;animation:bbh .5s ease-in-out infinite alternate}` +
   `div.bh[hidden]{display:none}` +
   `@keyframes bbh{to{opacity:.45}}` +
+  // Slowed by his howl: the edges closed in, dull and still, so that it is not his hunt's red.
+  `div.bh.sl{box-shadow:inset 0 0 110px 26px ${SLOWED};opacity:0;transition:opacity .35s;animation:none}div.bh.sl.on{opacity:1;transition:opacity .08s}` +
   `div.bb small{font:800 clamp(9px,2.2vw,11px)/1 system-ui,sans-serif;letter-spacing:.16em;opacity:.9}`;
 
 /** The bar, appended to the HUD's `screen`; hidden until a snapshot carries a Dictator. */
@@ -55,29 +58,33 @@ export const createBossBar = (screen: HTMLElement) => {
   box.hidden = true;
   const style = document.createElement('style');
   style.textContent = CSS;
-  const [name, row, line, edge] = [
+  const [name, row, line, edge, dull] = [
     document.createElement('b'),
     document.createElement('span'),
     document.createElement('small'),
+    document.createElement('div'),
     document.createElement('div'),
   ];
   const bars = Array.from({ length: SEGMENTS }, () => document.createElement('i'));
   row.append(...bars);
   edge.className = 'bh';
   edge.hidden = true;
+  dull.className = 'bh sl';
   box.append(style, name, row, line);
-  screen.append(edge, box);
+  screen.append(dull, edge, box);
   let shown = '';
   /** The points his claws had given back, and the flash of the bar for the next (two names of one animation, in turn). */
   let [fed, flash] = [0, 0];
   return {
     box,
     edge,
-    /** The fight as the last snapshot told it, read by the player `you`; undefined hides the bar. */
-    show(b: BossState | undefined, you?: number, nameOf?: (id: number) => string) {
+    /** The edges of a player his howl slowed. */
+    dull,
+    /** The fight as the last snapshot told it, read by the player `you`, `slow` when the Jarl's howl has him; undefined hides the bar. */
+    show(b: BossState | undefined, you?: number, nameOf?: (id: number) => string, slow = false) {
       const [held, points] = [b?.jarl?.held?.id ?? -1, b?.jarl?.fed ?? 0];
       const key = b
-        ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you},${held},${points}`
+        ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you},${held},${points},${slow}`
         : '';
       if (key === shown) {
         return;
@@ -85,6 +92,7 @@ export const createBossBar = (screen: HTMLElement) => {
       shown = key;
       box.hidden = !b;
       screen.classList.toggle('duel', !!b);
+      dull.classList.toggle('on', !!b?.jarl && slow);
       const l = b && bossLine(b, you, nameOf);
       edge.hidden = !l?.hunted;
       if (!l) {

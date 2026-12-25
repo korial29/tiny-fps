@@ -55,7 +55,8 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     st.me.vx = Math.fround(-Math.sin(played.yaw) * played.speed);
     st.me.vz = Math.fround(-Math.cos(played.yaw) * played.speed);
     [st.tick, st.frames] = [0, 0];
-    st.fight = played.acts && fought(played, st.me, world);
+    st.fight =
+      played.acts || played.jarl || played.killer ? fought(played, st.me, world) : undefined;
   }
   if (cfg.keys) {
     [st.tick, st.frames] = [0, 0];
@@ -109,7 +110,7 @@ export const dress = () => {
         },
       ],
       [RISER, { role: st.role, body: st.body }],
-      ...(st.fight ? [[KILLER, { role: ROLE.MARINE, body: 0 }] as const] : []),
+      ...(st.fight ? [[KILLER, { role: st.fight.role ?? ROLE.MARINE, body: 0 }] as const] : []),
       // The crawler a xeno, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
       ...squad.map((p): [number, { role: number; body: number }] => [

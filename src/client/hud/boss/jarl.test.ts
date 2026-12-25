@@ -67,6 +67,19 @@ describe('the Jarl’s bar', () => {
     expect(flash()).toEqual([false, true]);
   });
 
+  it('closes in the edges of who his howl slowed, in his fight alone', () => {
+    const bar = createBossBar(document.createElement('div'));
+    const on = () => bar.dull.classList.contains('on');
+    bar.show(jarl({ phase: PHASE.RAGE }), 1);
+    expect(on()).toBe(false);
+    bar.show(jarl({ phase: PHASE.RAGE }), 1, undefined, true);
+    expect(on()).toBe(true);
+    bar.show(jarl({ phase: PHASE.RAGE }), 1, undefined, false);
+    expect(on()).toBe(false);
+    bar.show({ ...jarl(), jarl: undefined }, 1, undefined, true);
+    expect(on()).toBe(false);
+  });
+
   it('has his own words on the title screen', () => {
     expect(modeGoal('boss', false, 'jarl')[1]).toBe('The Jarl');
     expect(modeGoal('boss')[1]).toBe('The Dictator');

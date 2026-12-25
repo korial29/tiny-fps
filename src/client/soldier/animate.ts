@@ -39,7 +39,15 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
-import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
+import {
+  FLINCH,
+  FLINCH_UP,
+  HUNG,
+  JOLT_TURN,
+  HIP_POLE,
+  WRIST_BACK,
+  thrownBack,
+} from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
@@ -53,8 +61,32 @@ import { working } from '../ready/coil';
 import { guarding, lowering, tightness } from '../ready/gun';
 import { stanceOf } from '../ready/stance';
 import { curlsOf } from '../dictator/laugh';
+import { ACT } from '../../shared/boss/data';
+import { jarlKit } from '../jarl/kit';
+import { holderOf, jarlOf, toldOf } from '../jarl/state';
 import { haltOn, smite } from './halt';
 export { FLINCH } from './data/animate';
+
+/** The Jarl's fight on his runner `r`, `dt` seconds on (jarl/acts/): nothing for anyone else. */
+const giant = (r: Runner, p: PlayerState, dt: number): void => {
+  if (r.giant || jarlOf(p.id)) {
+    r.giant =
+      jarlOf(p.id) && toldOf()
+        ? jarlKit.on?.(r.giant, p, dt, { doom: r.doom, fist: r.fist, killer: r.with }, r.s)
+        : undefined;
+  }
+};
+
+/** How much the Jarl's fist has of `r`, `dt` seconds on. */
+const hanging = (r: Runner, p: PlayerState, dt: number): void => {
+  const by = p.down ? undefined : holderOf(p.id);
+  if (by) {
+    r.hung = { by, w: Math.min(1, (r.hung?.w ?? 0) + dt / HUNG[0]) };
+  } else if (r.hung) {
+    const w = r.hung.w - dt / HUNG[1];
+    r.hung = w > 0 && !p.down ? { by: r.hung.by, w } : undefined;
+  }
+};
 
 export const animate = (
   book: Map<number, Runner>,
@@ -98,7 +130,8 @@ export const animate = (
       // The xeno's on its prey (feast/glare.ts), at no one else.
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
-      seen.watch = struck ? head : eating || seen.deed?.on ? undefined : w?.at;
+      const played = seen.deed?.on || (seen.giant && seen.giant.scene !== ACT.FIGHT);
+      seen.watch = struck ? head : eating || played ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -365,7 +398,8 @@ export const animate = (
       if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down) {
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
-        r.stooped = !!book.get(p.foe ?? -1)?.deed;
+        const on = book.get(p.foe ?? -1);
+        r.stooped = !!on?.deed || !!on?.giant;
         r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else if (r.exe !== undefined) {
         const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;
@@ -429,11 +463,18 @@ export const animate = (
           [fr.flinch, fr.jolt] = [1, undefined];
         }
       }
+      hanging(r, p, dt);
+      giant(r, p, dt);
+      if (r.giant && p.down) {
+        // He tips over from his knees (stance.ts), no rag.
+        r.slain ??= { at: [p.x, p.y, p.z], t: 0 };
+      }
       limp(r, p, dt, world);
       r.p = { ...p };
     } else {
       const made = createRunner(p, seat, build, look, false, false, deck);
       brood.rouse?.(made, p, dt, book);
+      giant(made, p, dt);
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;

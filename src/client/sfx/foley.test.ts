@@ -234,6 +234,16 @@ describe('the own player', () => {
     });
   });
 
+  it('leaves the Jarl’s steps and landings to his fight’s own sounds', () => {
+    const { audio, played } = fake();
+    const f = createFoley(audio);
+    const giant = { id: 2, giant: true } as const;
+    f.others([player({ ...giant, x: 0 })], () => 0);
+    f.others([player({ ...giant, x: 0.5, mode: MODE.AIR, ground: false, vy: -12 })], () => 1);
+    f.others([player({ ...giant, x: 1 })], () => 2);
+    expect(played).toEqual([]);
+  });
+
   describe('mute', () => {
     it('plays no sound and moves no loop', () => {
       const { audio, played, sets } = fake();

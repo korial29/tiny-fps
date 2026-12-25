@@ -5,6 +5,7 @@ import { WORLDS } from '../origins/data';
 import {
   ADVICE,
   FACTION_INTRO,
+  JARL_ADVICE,
   LAUGH_TEXT,
   OFFENSIVE_ADVICE,
   PALACE_ADVICE,
@@ -35,6 +36,8 @@ const WRITTEN = Object.fromEntries([
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
     ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
   ]),
+  // The two factions that attack the Krigare's capital.
+  ...FACTIONS.filter(r => JARL_ADVICE[r]).map(r => [`jarl-${factionKey(r)}`, JARL_ADVICE[r]]),
   ['laugh', LAUGH_TEXT],
 ]) as Record<Reading, string>;
 const IDS = Object.keys(WRITTEN) as Reading[];
@@ -67,7 +70,7 @@ describe('the text in step with the reading', () => {
     for (const id of IDS) {
       for (const [to, start, end] of CUES[id]) {
         expect(end).toBeGreaterThan(start);
-        expect(WRITTEN[id].slice(0, to), id).toMatch(/[.,!]”?$/);
+        expect(WRITTEN[id].slice(0, to), id).toMatch(/[.,:!]”?$/);
         expect(shownAt(CUES[id], end)).toBe(to);
       }
       expect(shownAt(CUES[id], Infinity), id).toBe(WRITTEN[id].length);

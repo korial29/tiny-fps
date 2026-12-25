@@ -18,6 +18,8 @@ import { BURST as THROW, burst, lifeOf } from '../../../shared/boss/orbs';
 import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
+import { JARL_MOVES } from './jarl';
+import type { JarlPlay } from './jarl';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -54,6 +56,8 @@ export interface Move {
   bursts?: (k: number) => Burst[];
   /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
   killer?: { blade: boolean; from: number };
+  /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
+  jarl?: JarlPlay;
 }
 
 /** Acts one after another: each [ACT, the ticks it lasts, whether its end is told], then his plain fight. */
@@ -551,6 +555,7 @@ export const MOVES: Record<string, Move> = {
     keys: hold(FORWARD | SPRINT),
     host: pressing(FORWARD | SPRINT, [20, 90]),
   },
+  ...JARL_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -574,4 +579,5 @@ export const ONLY: Record<string, string[]> = {
   bosscharge: ['dictator'],
   bosskatana: ['dictator'],
   bossfists: ['dictator'],
+  ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
 };

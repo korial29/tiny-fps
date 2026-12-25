@@ -89,8 +89,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const motes = d.motes?.(world.def);
   // The landing's barges (assault/barge/), which its map's chunk brings.
   const sail = d.barges?.(world.def);
-  // The Dictator's lightning (boss/storm/), which the palace's chunk brings.
-  const storm = d.storm?.();
+  // The Dictator's lightning (boss/storm/), which the palace's chunk brings; the Jarl's marks (boss/jarl/), his den's.
+  const storm = d.storm?.(world);
   // His shell of stones and his balls of energy (boss/shell/), which it brings too.
   const shell = d.shell?.(world);
   const rgb = createRgb();

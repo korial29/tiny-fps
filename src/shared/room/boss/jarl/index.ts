@@ -201,8 +201,9 @@ export const jarl = (
       }
       return;
     case ACT.HOWL:
+      // No rest: it opens his string. A rest would outlast HOWL.slow, and nobody be struck slowed.
       if (over) {
-        throne.go(ACT.REST, REST_AFTER);
+        throne.resume();
       }
       return;
     case ACT.REST:

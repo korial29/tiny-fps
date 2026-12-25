@@ -362,4 +362,34 @@ export const SOUND = {
   BOSS_CRACK_B: 183,
   BOSS_CRACK_C: 184,
   BOSS_BLOW: 185,
+  /**
+   * The Jarl's fight (boss/jarl/; docs/JARL.md, 2026-12-25): his roar and his heavy steps; the sweep
+   * told and swung; the axe's throw told, let go, turning in flight (looped), sent back by a wall,
+   * caught; the leap told and its landing; the open hand, the grip, the red freed, or thrown; the axe
+   * and the mask broken; a cut of the claws told and swung, his bar fed; out of breath; the pounce
+   * told; the howl told and heard. His chunk banks them (Audio.bank()).
+   */
+  JARL_ROAR: 186,
+  JARL_STEP: 187,
+  JARL_SWEEP_WIND: 188,
+  JARL_SWEEP: 189,
+  JARL_THROW_WIND: 190,
+  JARL_HURL: 191,
+  JARL_AXE: 192,
+  JARL_CLANG: 193,
+  JARL_CATCH: 194,
+  JARL_LEAP_WIND: 195,
+  JARL_LAND: 196,
+  JARL_GRAB_WIND: 197,
+  JARL_GRIP: 198,
+  JARL_FREE: 199,
+  JARL_FLING: 200,
+  JARL_BREAK: 201,
+  JARL_CUT_WIND: 202,
+  JARL_CUT: 203,
+  JARL_FEED: 204,
+  JARL_PANT: 205,
+  JARL_POUNCE: 206,
+  JARL_HOWL_WIND: 207,
+  JARL_HOWL: 208,
 } as const;

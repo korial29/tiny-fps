@@ -3,12 +3,12 @@
 // lightning's sounds (blows/), out of the entry.
 import { perform } from '../conquest/tracker';
 import type { Song } from '../conquest/tracker';
-import type { PieceId } from './data';
+import type { DictatorPiece, PieceId } from './data';
 import { BUNKER, BUNKER_IN, SABER, SABER_IN, STORM, STORM_IN, THRONE } from './songs';
 
 export { createFight } from './blows/fight';
 
-export const SCORES: Readonly<Record<PieceId, Song>> = {
+export const SCORES: Readonly<Record<DictatorPiece, Song>> = {
   throne: THRONE,
   'saber-in': SABER_IN,
   saber: SABER,
@@ -18,5 +18,5 @@ export const SCORES: Readonly<Record<PieceId, Song>> = {
   bunker: BUNKER,
 };
 
-/** The piece `id` as mono samples at MUSIC_RATE (music.ts), deterministic. */
-export const piece = (id: PieceId): Float32Array => perform(SCORES[id]);
+/** The piece `id` as mono samples at MUSIC_RATE (music.ts), deterministic; one of PIECES. */
+export const piece = (id: PieceId): Float32Array => perform(SCORES[id as DictatorPiece]);

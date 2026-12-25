@@ -82,7 +82,7 @@ describe('the bots against the Jarl', () => {
 
   it('know his openings, and keep inside his arena', () => {
     expect([ACT.REST, ACT.BARE, ACT.KNEEL, ACT.HOLD].every(opening)).toBe(true);
-    expect([ACT.FIGHT, ACT.SWEEP_WIND, ACT.FLURRY].some(opening)).toBe(false);
+    expect([ACT.FIGHT, ACT.SWEEP_WIND, ACT.FLURRY, ACT.HOWL].some(opening)).toBe(false);
     const lair = JARL_LAIRS.landfall;
     const [x0, , x1] = lair.bounds!;
     expect(within(lair, [x0 - 9, 1, 200])[0]).toBeGreaterThan(x0);

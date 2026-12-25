@@ -6,7 +6,7 @@ import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
-  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl and a landing barge’s engine', () => {
+  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl, a landing barge’s engine and the Jarl’s axe in flight', () => {
     expect(LAYERS).toHaveLength(Object.keys(SOUND).length);
     expect(Object.values(SOUND).sort((a, b) => a - b)).toEqual(LAYERS.map((_, i) => i));
     expect(LOOPED).toEqual([
@@ -23,6 +23,7 @@ describe('the sounds of the game', () => {
       SOUND.SWIM,
       SOUND.TESLA_SNARL,
       SOUND.BARGE_ENGINE,
+      SOUND.JARL_AXE,
     ]);
   });
 
@@ -50,7 +51,7 @@ describe('the sounds of the game', () => {
       // of his shell's, the spiral lasts its throw and the light he gathers its 4.2 s (2026-12-25).
       const shell =
         (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
-        (id >= SOUND.BOSS_WARN && id <= SOUND.BOSS_BLOW);
+        (id >= SOUND.BOSS_WARN && id <= SOUND.JARL_HOWL);
       const long = id == SOUND.BOSS_SPIRAL || id == SOUND.BOSS_GATHER;
       expect(s.length).toBeLessThan(
         (long

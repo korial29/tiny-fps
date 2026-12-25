@@ -371,7 +371,10 @@ const play = (
         landing?.stuck(p as Player);
       }
       // The Dictator stands seated on his throne, and hangs in his storm and his shell.
-      const seated = !JARL && throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
+      // Beaten, either boss kneels to the end of his stun: 12 s on his last bar, over IDLE.
+      const seated =
+        throne?.boss === p.info.id &&
+        (throne.act === ACT.BROKEN || (!JARL && throne.phase !== PHASE.SABER));
       // Nor is one that shoots or swings.
       if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
         o.still = k;

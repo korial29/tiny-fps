@@ -347,7 +347,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the Dictator's fight's music (`sfx/boss/`, the user 2026-12-19: a final
     boss's, epic and frightening): three 8-bit variations of the palace's
     leitmotif (`PALACE` in `sfx/conquest/ends.ts`), throne at 75 bpm, saber at
-    150, bunker at 175 a half step up, in a lazy chunk (`dictator.ts`); keyed
+    150, bunker at 175 a half step up, in a lazy chunk (`dictator.ts`; the Jarl's
+    war theme and sounds in `jarl-fight.ts`, [Heard](JARL.md#heard)); keyed
     on `Snapshot.boss`, never on the map. `Audio.stage()` hands the music's bus
     over instead of the map's song; `cue.ts` renders a piece an idle period from
     the first boss snapshot; `player.ts` switches on the next bar line

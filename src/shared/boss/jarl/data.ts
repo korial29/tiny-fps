@@ -83,11 +83,12 @@ export const THROWN = 8;
 
 /**
  * The flurry on a mark within `from`: `cuts` cuts `every` ticks apart, the first told as long, moving
- * forward at `pace` m/s till `near` him, his look turning by `turn` radians a tick but for the last `fixed` ticks before a cut.
+ * forward at `pace` m/s till `near` him, his look turning by `turn` radians a tick but for the last `fixed` ticks before a cut. `turn` was 0.03 (2026-12-25): of
+ * 87 first cuts 63 had their mark in reach, 48 of those out of the arc, gone round him.
  */
 export const FLURRY = {
   ...{ from: 4, cuts: 4, every: secs(0.6), hit: 2 },
-  ...{ reach: 2.6, near: 1.2, arc: 0.8, pace: 4, turn: 0.03, fixed: 15 },
+  ...{ reach: 2.6, near: 1.2, arc: 0.8, pace: 4, turn: 0.07, fixed: 15 },
 } as const;
 /** Every cut dodged: out of breath that long, and that much posture gone. */
 export const [FLURRY_REST, FLURRY_POSTURE] = [secs(3), 12];
@@ -97,7 +98,7 @@ export const [FEED, FEED_MAX] = [6, 30];
 /** The pounce: the leap, quicker; two in a row under half the bar. */
 export const POUNCE: Leap = { wind: secs(0.6), air: 33, up: 2.2, from: 5, to: 15, gap: secs(5) };
 
-/** The howl: told, heard within `r` by whoever sees him: slowed for `slow` ticks, unhurt. One each `gap`. */
+/** The howl: told, with no rest after it so that his next blow is told on reds it still slows; heard within `r` by whoever sees him: slowed for `slow` ticks, unhurt. One each `gap`. */
 export const HOWL = {
   wind: secs(0.8),
   ticks: secs(0.8),

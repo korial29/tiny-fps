@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PHASE } from '../../../shared/boss/data';
-import { peak, rms } from '../../../../test/sfx';
+import { cpuOf, peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
 import { sixteenth } from '../conquest/tracker';
-import { BPM, FILL_OF, PIECES, TUNE_OF } from './data';
+import { BPM, FILL_OF, JARL_PIECES, PIECES, TUNE_OF } from './data';
 import type { PieceId } from './data';
-import { piece, SCORES } from './dictator';
+import * as dictator from './dictator';
+import * as jarl from './jarl-fight';
+
+const SCORES = { ...dictator.SCORES, ...jarl.SCORES };
+const piece = (id: PieceId) => (id in jarl.SCORES ? jarl : dictator).piece(id);
 
 /** The seconds each piece lasts: the loops 16 to 32 bars, a fill one bar. */
 const LENGTH: Record<PieceId, [number, number]> = {
@@ -17,89 +21,89 @@ const LENGTH: Record<PieceId, [number, number]> = {
   storm: [40, 60],
   'bunker-in': [1, 2],
   bunker: [40, 60],
+  hunt: [40, 65],
+  'rage-in': [1, 2],
+  rage: [40, 60],
 };
 const FILLS = new Set(Object.values(FILL_OF));
 const DRUMS = new Set([...'ktshrz.-']);
 
-describe.each(PIECES)('the Dictator’s %s (the user, 2026-12-19: a final boss’s, 8-bit)', id => {
-  const song = SCORES[id];
-  const times: number[] = [];
-  const m = Array.from({ length: 2 }, () => {
-    const t0 = performance.now();
-    const out = piece(id);
-    times.push(performance.now() - t0);
-    return out;
-  })[0];
+describe.each([...PIECES, ...JARL_PIECES])(
+  'the bosses’ %s (the user, 2026-12-19: a final boss’s, 8-bit)',
+  id => {
+    const song = SCORES[id];
+    const m = piece(id);
 
-  it('is whole bars of whole samples at its tempo, as long as asked', () => {
-    expect(song.bpm).toBe(BPM[id]);
-    expect(Number.isInteger(sixteenth(song.bpm))).toBe(true);
-    expect(song.steps % 16).toBe(0);
-    expect(m.length).toBe(song.steps * sixteenth(song.bpm));
-    const [lo, hi] = LENGTH[id];
-    expect(m.length / MUSIC_RATE).toBeGreaterThanOrEqual(lo);
-    expect(m.length / MUSIC_RATE).toBeLessThanOrEqual(hi);
-  });
+    it('is whole bars of whole samples at its tempo, as long as asked', () => {
+      expect(song.bpm).toBe(BPM[id]);
+      expect(Number.isInteger(sixteenth(song.bpm))).toBe(true);
+      expect(song.steps % 16).toBe(0);
+      expect(m.length).toBe(song.steps * sixteenth(song.bpm));
+      const [lo, hi] = LENGTH[id];
+      expect(m.length / MUSIC_RATE).toBeGreaterThanOrEqual(lo);
+      expect(m.length / MUSIC_RATE).toBeLessThanOrEqual(hi);
+    });
 
-  it('has whole lines: each loops evenly over the piece, its chords and bars known', () => {
-    const lines = [
-      ...(song.parts ?? []).map(p => p.score),
-      ...(song.comps ?? []).map(c => c.pattern),
-      ...(song.kits ?? []).map(k => k.score),
-    ];
-    for (const l of lines) {
-      expect(song.steps % l.length).toBe(0);
-    }
-    for (const k of song.kits ?? []) {
-      expect([...k.score].every(d => DRUMS.has(d))).toBe(true);
-    }
-    for (const c of song.changes ?? '') {
-      expect(song.table?.[c]?.length).toBeGreaterThan(1);
-    }
-    for (const t of [...(song.parts ?? []), ...(song.comps ?? []), ...(song.kits ?? [])]) {
-      expect(t.bars ?? '9').toMatch(/^\d+$/);
-    }
-  });
-
-  it('is deterministic, finite and peaks as the maps’ music', () => {
-    expect(Buffer.from(piece(id).buffer).equals(Buffer.from(m.buffer))).toBe(true);
-    expect(m.every(Number.isFinite)).toBe(true);
-    expect(peak(m)).toBeCloseTo(0.26, 5);
-  });
-
-  if (FILLS.has(id)) {
-    it('sounds to its bar line, no gap before the loop, and nothing in it outlasts its bar', () => {
-      expect(rms(m.subarray(m.length - sixteenth(song.bpm)))).toBeGreaterThan(0.01);
-      // A tone's echo, or a timpani (two sixteenths) on the last one, would wrap onto its start.
-      for (const t of [...(song.parts ?? []), ...(song.comps ?? [])]) {
-        expect(t.echo ?? 0).toBe(0);
+    it('has whole lines: each loops evenly over the piece, its chords and bars known', () => {
+      const lines = [
+        ...(song.parts ?? []).map(p => p.score),
+        ...(song.comps ?? []).map(c => c.pattern),
+        ...(song.kits ?? []).map(k => k.score),
+      ];
+      for (const l of lines) {
+        expect(song.steps % l.length).toBe(0);
       }
       for (const k of song.kits ?? []) {
-        expect(k.score.at(-1)).not.toBe('t');
+        expect([...k.score].every(d => DRUMS.has(d))).toBe(true);
+      }
+      for (const c of song.changes ?? '') {
+        expect(song.table?.[c]?.length).toBeGreaterThan(1);
+      }
+      for (const t of [...(song.parts ?? []), ...(song.comps ?? []), ...(song.kits ?? [])]) {
+        expect(t.bars ?? '9').toMatch(/^\d+$/);
       }
     });
-  } else {
-    it('loops without a jump, is never silent, and is about as loud as the other music', () => {
-      let most = 0;
-      for (let i = 1; i < m.length; i++) {
-        most = Math.max(most, Math.abs(m[i] - m[i - 1]));
-      }
-      expect(Math.abs(m[0] - m[m.length - 1])).toBeLessThanOrEqual(1.01 * most);
-      for (let a = 0; a + MUSIC_RATE <= m.length; a += MUSIC_RATE) {
-        expect(rms(m.subarray(a, a + MUSIC_RATE))).toBeGreaterThan(0.01);
-      }
-      const ratio = rms(m) / rms(music());
-      expect(ratio).toBeGreaterThan(0.55);
-      expect(ratio).toBeLessThan(1.3);
+
+    it('is deterministic, finite and peaks as the maps’ music', () => {
+      expect(Buffer.from(piece(id).buffer).equals(Buffer.from(m.buffer))).toBe(true);
+      expect(m.every(Number.isFinite)).toBe(true);
+      expect(peak(m)).toBeCloseTo(0.26, 5);
     });
-  }
 
-  it('renders fast enough for the load', () => {
-    expect(Math.min(...times)).toBeLessThan(400);
-  });
-});
+    if (FILLS.has(id)) {
+      it('sounds to its bar line, no gap before the loop, and nothing in it outlasts its bar', () => {
+        expect(rms(m.subarray(m.length - sixteenth(song.bpm)))).toBeGreaterThan(0.01);
+        // A tone's echo, or a timpani (two sixteenths) on the last one, would wrap onto its start.
+        for (const t of [...(song.parts ?? []), ...(song.comps ?? [])]) {
+          expect(t.echo ?? 0).toBe(0);
+        }
+        for (const k of song.kits ?? []) {
+          expect(k.score.at(-1)).not.toBe('t');
+        }
+      });
+    } else {
+      it('loops without a jump, is never silent, and is about as loud as the other music', () => {
+        let most = 0;
+        for (let i = 1; i < m.length; i++) {
+          most = Math.max(most, Math.abs(m[i] - m[i - 1]));
+        }
+        expect(Math.abs(m[0] - m[m.length - 1])).toBeLessThanOrEqual(1.01 * most);
+        for (let a = 0; a + MUSIC_RATE <= m.length; a += MUSIC_RATE) {
+          expect(rms(m.subarray(a, a + MUSIC_RATE))).toBeGreaterThan(0.01);
+        }
+        const ratio = rms(m) / rms(music());
+        expect(ratio).toBeGreaterThan(0.55);
+        expect(ratio).toBeLessThan(1.3);
+      });
+    }
 
-it('opens every variation on the palace’s leitmotif, in D minor: its third flattened', () => {
+    it('renders fast enough for the load', () => {
+      expect(cpuOf(() => piece(id), 400)).toBeLessThan(400);
+    });
+  },
+);
+
+it('opens every variation of the Dictator’s on the palace’s leitmotif, in D minor: its third flattened', () => {
   // PALACE's first bar: D, D, F sharp, A; the variations' first five notes: D, F, A, its minor triad.
   const notes = (score: string, bar: number) =>
     [...score.slice(16 * bar, 16 * bar + 16)].filter(c => c >= 'a').map(c => key(c) % 12);
@@ -115,4 +119,14 @@ it('opens every variation on the palace’s leitmotif, in D minor: its third fla
 it('rises in tempo phase by phase: the shell’s, the bunker’s tune, the fastest', () => {
   const all = [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.SHELL].map(p => BPM[TUNE_OF[p]]);
   expect(all).toEqual([...new Set(all)].sort((a, b) => a - b));
+});
+
+it('gives the Jarl a theme of his own: a horn’s fifth, then the tritone, not the palace’s leitmotif', () => {
+  const notes = (id: 'hunt' | 'rage') =>
+    [...SCORES[id].parts![0].score].filter(c => c >= 'a').map(c => key(c) % 12);
+  // E, E, B, then B flat and A come before anything else, in both variations' tune.
+  expect(notes('hunt').slice(0, 5)).toEqual([4, 4, 11, 10, 9]);
+  expect([...new Set(notes('rage'))].slice(0, 4)).toEqual([4, 11, 10, 9]);
+  // His rage is twice the hunt's pace.
+  expect(BPM.rage).toBe(2 * BPM.hunt);
 });

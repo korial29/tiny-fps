@@ -40,6 +40,8 @@ export type Cam =
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
 export type Fly = {
+  /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
+  jarl?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -74,6 +76,20 @@ export type Fly = {
     bursts?: [number, number, number, number, number][];
     breaks?: [number, number][];
     gone?: number[];
+  };
+  /**
+   * The Jarl's fight (shots-raid.ts), the page's first fighter: he stands at `him`, turned `yaw` degrees, his acts
+   * [the seconds after the reset it starts at, ACT, seconds it lasts], where each leap lands (x, z), how far his
+   * axe goes, the seconds his cuts feed him at, off the second fighter; `rage`, his last phase.
+   */
+  raid?: {
+    him: Vec3;
+    yaw: number;
+    acts: [number, number, number][];
+    marks?: [number, number][];
+    out?: number;
+    cuts?: number[];
+    rage?: boolean;
   };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
@@ -166,4 +182,6 @@ export type Config = {
   aa?: Aa;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
+  jarl?: boolean;
 };

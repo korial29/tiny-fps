@@ -1,41 +1,39 @@
-// The bots in the Dictator's fight (bot/boss/): his choice of a foe in the duel and of a target in
-// his bunker, his katana by distance (light cuts, arc, no lock), his step back, red's spots
-// round him and round his bunker, the way out of his told blows, the guards' posts, and the palace's ground, every spot reachable
-// and the flanks in sight of his bunker seat. PALACE passed explicitly.
+// The bots in the Dictator's fight (bot/boss/): his choice of a foe in the duel, his katana by distance (light cuts, arc, no lock), his step back, red's spots
+// round him and round his shell, the way out of his told blows and between his balls of energy, the
+// guards' posts, and the palace's ground, every spot reachable. PALACE passed explicitly.
 import { describe, expect, it } from 'vitest';
 import { BOLT_R, SPARE, WARN } from '../../boss/acts';
+import { barrage, thrown } from '../../boss/attack';
 import { LAIRS } from '../../boss/data';
+import { BURST, burst, orbsOf, touches } from '../../boss/orbs';
 import { CUTS } from '../../constants/blade';
+import { RUN_SPEED, TICK_HZ } from '../../constants/core';
 import { navOf, path } from '../../nav';
 import type { Vec3 } from '../../nav';
 import { PALACE_KEY } from '../../palace/data';
 import { PALACE } from '../../palace/level';
 import { canStand, floorAt } from '../../physics/collision';
 import { spawn } from '../../physics';
+import { heightOf } from '../../physics/state';
 import { CUT } from '../../types';
-import type { PlayerState } from '../../types';
-import { build, hidden } from '../../world';
+import type { Burst, PlayerState } from '../../types';
+import { build } from '../../world';
 import { FIRE, LEFT, RIGHT, SPECIAL } from '../constants';
 import { flat, toward } from '../geometry';
 import type { Seen } from '../types';
 import {
   blade,
-  clusterPull,
-  coverOf,
   duelFoe,
   duelKeys,
-  flanksOf,
   groundOf,
   nemesisOn,
   postOf,
   retreatOf,
   ringSpot,
-  stormOf,
   strikeIn,
   waitSpot,
 } from '.';
 import {
-  CLUSTER,
   CUT_GAP,
   DODGE_WAY,
   DUEL_MAX,
@@ -45,16 +43,15 @@ import {
   MELEE_R,
   NEMESIS,
   NEMESIS_SHARE,
+  ORB_AHEAD,
   RETREAT,
-  SLIT,
   STORM_WAIT,
 } from './data';
-import { boltDodge, lineDodge } from './dodge';
+import { boltDodge, lineDodge, orbDodge, orbJump } from './dodge';
 
 const w = build(PALACE);
 const ground = GROUNDS[PALACE_KEY];
 const lair = LAIRS[PALACE_KEY];
-const seat: Vec3 = [lair.bunker[0], lair.bunker[1], lair.bunker[2]];
 /** A gun: a pistol loaded, no katana out. */
 const GUN: Partial<PlayerState> = { ammo: 10, mag: 5, wield: false };
 /** A player of `team` at (x, y, z), a bot unless said, a gun unless said. */
@@ -208,51 +205,45 @@ describe('red round the Dictator', () => {
   });
 });
 
-describe('the bunker', () => {
-  const him = at(1, 1, seat[0], seat[2]);
+describe('red round his shell', () => {
+  /** Whether the way it takes from (0, z) keeps it clear of the balls of `b` over ORB_AHEAD. */
+  const clear = (b: Burst, p: PlayerState, way: number | undefined): boolean => {
+    const v = way === undefined ? 0 : RUN_SPEED / TICK_HZ;
+    for (let t = 1; t <= ORB_AHEAD; t++) {
+      const [x, z] = [p.x - Math.sin(way ?? 0) * v * t, p.z - Math.cos(way ?? 0) * v * t];
+      if (
+        orbsOf(b, b.t + t, lair.arena).some(
+          o => o.s >= 1 && touches(o.x, o.y, o.z, x, p.y, z, heightOf(p)),
+        )
+      ) {
+        return false;
+      }
+    }
+    return true;
+  };
 
-  it('deals its flanks to red’s guns, one each, the doors and the roof before the slit', () => {
-    // Two guns before the east door: one takes it, the other the nearest other flank, not the slit.
-    const reds = [at(2, 0, 11, -20), at(3, 0, 12, -20)];
-    const spots = flanksOf(reds, ground);
-    expect(spots.get(2)).toEqual([10, 0, -28]);
-    expect(spots.get(3)).not.toEqual(spots.get(2));
-    const slit = ground.flanks.filter(f => f.cost === SLIT).map(f => f.at);
-    expect(slit).not.toContainEqual(spots.get(3));
-    // Six guns take all six spots, the slit's angles last.
-    const six = [2, 3, 4, 5, 6, 7].map(id => at(id, 0, 0, -10));
-    expect(new Set([...flanksOf(six, ground).values()].map(String)).size).toBe(6);
-    // The same in every head: the order of the list changes nothing.
-    expect(flanksOf([...reds].reverse(), ground)).toEqual(spots);
-    // A blade takes no flank.
-    expect(flanksOf([at(2, 0, 11, -20, { wield: true })], ground).size).toBe(0);
+  it('runs between his balls where standing would be hit, by a way that is open', () => {
+    const p = at(2, 0, 0, lair.arena[2] + 9).state;
+    const b = {
+      ...thrown(barrage(), { at: 0, kind: BURST.FAN, k: 0, seed: 1, off: 0 }, lair.arena, p),
+      t: 45,
+    };
+    expect(clear(b, p, undefined)).toBe(false);
+    const way = orbDodge(p, [b], lair.arena, () => true);
+    expect(way).toBeDefined();
+    expect(clear(b, p, way)).toBe(true);
+    expect(orbDodge(p, [b], lair.arena, () => false)).toBeUndefined();
+    expect(orbDodge(p, [], lair.arena, () => true)).toBeUndefined();
   });
 
-  it('sends a blade through the nearest door to him, and the xeno down the hatch', () => {
-    const out = at(2, 0, 12, -15, { wield: true });
-    expect(stormOf(out, seat, him, ground)).toEqual([10, 0, -28]);
-    const door = at(2, 0, 10, -28, { wield: true });
-    const inside = stormOf(door, seat, him, ground);
-    expect(inside[0]).toBeGreaterThan(0);
-    expect(inside[0]).toBeLessThan(5);
-    const within = at(2, 0, 3, -28, { wield: true });
-    expect(stormOf(within, seat, him, ground)).toEqual([seat[0], seat[1], seat[2]]);
-    const xeno = at(3, 0, 12, -15, { ammo: -1 });
-    expect(stormOf(xeno, seat, him, ground, true)).toEqual([2.2, 4.4, -27]);
-    const roof = at(3, 0, 2.2, -27, { ammo: -1 }, 4.4);
-    expect(stormOf(roof, seat, him, ground, true)).toEqual([seat[0], seat[1], seat[2]]);
-  });
-
-  it('counts the reds bunched within CLUSTER_R of one nearer for his rockets', () => {
-    const reds = [at(2, 0, 0, -10), at(3, 0, 1, -10), at(4, 0, 2, -10), at(5, 0, 15, -10)];
-    expect(clusterPull(reds[0], reds)).toBe(2 * CLUSTER);
-    expect(clusterPull(reds[3], reds)).toBe(0);
-  });
-
-  it('takes cover at the nearest cover', () => {
-    const c = coverOf(at(2, 0, 9, -15), ground)!;
-    expect(c[0]).toBeGreaterThan(9);
-    expect(c[2]).toBeGreaterThan(-19);
+  it('jumps a wave as it comes to its feet, no other burst', () => {
+    const p = at(2, 0, 0, lair.arena[2] + 9).state;
+    const jumps = (kind: number) =>
+      Array.from({ length: 160 }, (_, t) =>
+        orbJump(p, [{ ...burst(kind, 0, 0, 1), t }], lair.arena),
+      ).filter(Boolean).length;
+    expect(jumps(BURST.WAVE)).toBeGreaterThan(0);
+    expect(jumps(BURST.RING)).toBe(0);
   });
 });
 
@@ -266,24 +257,13 @@ describe('the palace’s ground', () => {
   };
   const red = PALACE.teams[0].spawns[0];
   const blue = PALACE.teams[1].spawns[0];
-  const chest: Vec3 = [seat[0], seat[1] + 1.3, seat[2]];
-  const eye = ([x, y, z]: Vec3): Vec3 => [x, y + 1.6, z];
 
-  it('stands every post, flank and cover over a floor, reachable from both teams’ spawns', () => {
-    const spots = [...ground.lanes.flat(), ...ground.flanks.map(f => f.at), ...ground.covers];
+  it('stands every post over a floor, reachable from both teams’ spawns', () => {
+    const spots = ground.lanes.flat();
     for (const s of spots) {
       expect(stands(s), `${s}`).toBe(true);
       expect(reaches(red, s), `red to ${s}`).toBe(true);
       expect(reaches(blue, s), `blue to ${s}`).toBe(true);
-    }
-  });
-
-  it('sees his bunker seat from every flank, and hides it from every cover', () => {
-    for (const { at: f } of ground.flanks) {
-      expect(hidden(w, eye(f), chest), `${f}`).toBe(false);
-    }
-    for (const c of ground.covers) {
-      expect(hidden(w, eye(c), chest), `${c}`).toBe(true);
     }
   });
 
@@ -296,9 +276,8 @@ describe('the palace’s ground', () => {
     }
   });
 
-  it('rings his places on a map with no ground of its own', () => {
+  it('gives one lane, his arena, on a map with no ground of its own', () => {
     const g = groundOf('highline', LAIRS.highline);
-    expect(g.flanks.length).toBeGreaterThan(0);
     expect(g.lanes[0][0]).toEqual(LAIRS.highline.arena.slice(0, 3));
     expect(groundOf(PALACE_KEY, lair)).toBe(ground);
   });

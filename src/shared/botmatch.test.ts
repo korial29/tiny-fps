@@ -81,7 +81,7 @@ interface Tally {
   summitSeconds: number;
   stuck: number;
   /**
-   * The Dictator's fight: the seconds the saber, the storm and the bunker (phases 2 to 4) began
+   * The Dictator's fight: the seconds the saber, the storm and the shell (phases 2 to 4) began
    * and the fight ended (-1: never), red's win (1) or not, the health left of his bar at the end,
    * red's downs, his knees and his executions, the longest stretch in which his blows fell on one
    * red with no gap over STRETCH, seconds, and the bots that stood idle IDLE ticks or more (the
@@ -89,7 +89,7 @@ interface Tally {
    */
   saberAt: number;
   stormAt: number;
-  bunkerAt: number;
+  shellAt: number;
   endAt: number;
   redWon: number;
   bossHp: number;
@@ -97,7 +97,7 @@ interface Tally {
   kneels: number;
   executions: number;
   struck: number;
-  /** Red's downs on the throne's phase, in the duel, under the storm and at the bunker. */
+  /** Red's downs on the throne's phase, in the duel, under the storm and round the shell. */
   downs1: number;
   downs2: number;
   downs3: number;
@@ -199,7 +199,7 @@ const play = (
     stuck: 0,
     saberAt: -1,
     stormAt: -1,
-    bunkerAt: -1,
+    shellAt: -1,
     endAt: -1,
     redWon: 0,
     bossHp: -1,
@@ -269,8 +269,8 @@ const play = (
       if (throne.phase >= PHASE.STORM && t.stormAt < 0) {
         t.stormAt = sec;
       }
-      if (throne.phase >= PHASE.BUNKER && t.bunkerAt < 0) {
-        t.bunkerAt = sec;
+      if (throne.phase >= PHASE.SHELL && t.shellAt < 0) {
+        t.shellAt = sec;
       }
       [t.kneels, t.executions] = [throne.kneels, throne.executions];
       for (const [id, at] of throne.landed) {
@@ -340,7 +340,7 @@ const play = (
         t.stuck++;
         landing?.stuck(p as Player);
       }
-      // The Dictator stands seated on his throne and in his bunker, and hangs in his storm.
+      // The Dictator stands seated on his throne, and hangs in his storm and his shell.
       const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
       // Nor is one that shoots or swings.
       if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {

@@ -1,9 +1,9 @@
 // The bots in the Dictator's fight through the room (bot/boss/, room/boss.ts), on his palace: red's
-// bots fight his guards, not him on his throne, then go for him in the duel; in his bunker he
-// fires rocket volleys at a red in sight and, thrown off his seat, walks back to it. PALACE passed
-// explicitly.
+// bots fight his guards, not him on his throne, then go for him in the duel; round his
+// shell they run between his balls and close in as he gathers. PALACE passed explicitly.
 import { describe, expect, it } from 'vitest';
-import { LAIRS, PHASE, WAVES } from '../../boss/data';
+import { ACT, LAIRS, PHASE, WAVES } from '../../boss/data';
+import { WHOLE } from '../../boss/stones';
 import { PALACE_KEY } from '../../palace/data';
 import { PALACE } from '../../palace/level';
 import { Room } from '../../room';
@@ -55,23 +55,28 @@ describe('the bots against the Dictator: the room', () => {
     expect(off(boss(), LAIRS[PALACE_KEY].arena)).toBeGreaterThan(1);
   });
 
-  it('in his bunker fires rocket volleys at a red in sight, and walks back to his seat off it', () => {
-    const { room, throne, boss, beat } = setup();
+  it('hold their distance round his shell, close in as he gathers, and break it', () => {
+    const { room, throne, reds, beat } = setup();
     WAVES.forEach(() => beat());
-    throne.phase = PHASE.BUNKER;
+    throne.phase = PHASE.SHELL;
     throne.seated = false;
+    throne.hp = 1e5;
     throne.resume();
-    // A bar that outlasts the reds, no posture lost: on his knee he walks nowhere.
-    [throne.hp, throne.steady] = [1e5, 1e5];
     room.tick();
-    const seat = LAIRS[PALACE_KEY].bunker;
-    const shots = boss().state.shots;
-    ticks(room, 600);
-    expect((boss().state.shots - shots) & 255).toBeGreaterThan(1);
-    // Thrown 3 m off his seat, he is back on it within 3 s, still in his bunker.
-    expect(boss().state.down).toBeFalsy();
-    boss().state.z += 3;
-    ticks(room, 180);
-    expect(off(boss(), seat)).toBeLessThan(1.5);
+    const { arena } = LAIRS[PALACE_KEY];
+    const far: Record<number, number[]> = { [ACT.ORBS]: [], [ACT.GATHER]: [] };
+    for (let k = 0; k < 2400; k++) {
+      room.tick();
+      // Once they have had the time to come.
+      if (k > 600 && (throne.act === ACT.ORBS || throne.t < 150)) {
+        reds()
+          .filter(r => !r.state.down)
+          .forEach(r => far[throne.act].push(off(r, arena)));
+      }
+    }
+    const mean = (n: number[]) => n.reduce((a, b) => a + b, 0) / n.length;
+    expect(mean(far[ACT.GATHER])).toBeLessThan(mean(far[ACT.ORBS]));
+    expect(throne.hp).toBeLessThan(1e5);
+    expect(throne.wire().stones).not.toBe(WHOLE);
   });
 });

@@ -83,6 +83,7 @@
     "test": "vitest run --coverage",
     "test:ci": "vitest run --maxWorkers=100% --passWithNoTests --reporter=default --reporter=./test/times.ts",
     "botmatch": "BOTMATCH=${BOTMATCH:-12} BOTMATCH_MINUTES=${BOTMATCH_MINUTES:-8} vitest run src/shared/botmatch.test.ts",
+    "duel": "DUEL=${DUEL:-30} vitest run src/client/conquest/offensive/duel.test.ts",
     "test:durations:ci": "node scripts/durations.mjs --ci",
     "test:durations": "vitest run --reporter=default --reporter=./test/times.ts > node_modules/.cache/vitest.log && node scripts/durations.mjs node_modules/.cache/vitest.log",
     "test:watch": "vitest --watch"

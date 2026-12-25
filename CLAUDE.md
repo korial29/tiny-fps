@@ -103,6 +103,8 @@ on the top model that fans out pays the top price on every branch.
   art (conquest story scenes, mode pictures, class tiles; the user, 2026-12-19);
   `sound-designer` (`.claude/agents/sound-designer.md`, opus) = voices, music
   and sound effects (the user, 2026-12-20);
+  `tactics-tester` (`.claude/agents/tactics-tester.md`, sonnet) = balance of the
+  tactics' classes by short duels, `npm run duel` (the user, 2026-12-25);
   `perf` and `checker` = measures and checks; `builder` = factory tickets;
   `pr` = pull requests. The level designer and the render engineer never run
   bot matches or perf: their report names the `checker` and `perf` runs to hand

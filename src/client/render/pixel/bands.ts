@@ -55,9 +55,10 @@ import {
   PUFF_STEPS,
   SEA_STEPS,
   HUE_SHIFT,
-  SKIN_FLOOR,
-  SKIN_SHADE,
-  SKIN_SHADE_STEPS,
+  SKIN_DIM,
+  SKIN_LIT,
+  SKIN_PLANES,
+  SKIN_UNDER,
   SKY_STEPS,
   SMOKE_BODY,
 } from './data';
@@ -185,24 +186,22 @@ export const fill = (f: number, t: number) =>
   (FILL_BANDS - 1);
 
 /**
- * The skin's own shadow (FLESH, skin by kb; SKIN_SHADE*): in the sun's shadow band LIGHT_BANDS drops
- * the whole sun term, and on skin that term is the wrapped sw (frag.ts), which still lights what
- * turns a little away from the sun. Its wrap wr is put back there, in SKIN_SHADE_STEPS flat steps
- * of its fade past the terminator, down to SKIN_FLOOR of it; what stands in a cast shadow (sv) gets none, as in the classic.
+ * The skin's planes (FLESH, skin by kb and the shaved scalp sc, frag.ts; SKIN_*): in place of the
+ * bands, the fill and the ambient's steps above, one plane k of three (skinPlane()) for the sun's
+ * share and the wrap wr the classic skin has past the terminator, on the ambient unstepped. The
+ * band pt goes with it, for the tint, the occlusion and the lines' clean-up. A cast shadow (sv)
+ * gives the shadow side's plane: sv is only known where the sun's cosine is over 0.
  */
 const SKIN_LIGHT = `#ifdef FLESH
-if(kb>0.&&pt<=0.)lq+=y*X*sv*kb*${f(SKIN_SHADE)}*wr/(1.+wr)*mix(${f(SKIN_FLOOR)},1.,floor(smoothstep(-.35,.1,dot(n,O))*${SKIN_SHADE_STEPS}.+.5)/${SKIN_SHADE_STEPS}.);
+float ks=max(kb,sc);if(ks>0.){float k=pn>${f(SKIN_LIT)}?2.:step(-${f(SKIN_UNDER)},n.y+2.*pn);
+lq=mix(lq,(l-su)*(k>0.?1.:${f(SKIN_DIM)})+y*X*((k>1.?${f(SKIN_PLANES[2])}:k*${f(SKIN_PLANES[1])})+wr)/(1.+wr),ks);if(ks>.5)pt=k/3.;}
 #endif
 `;
 
-/** The share of the skin's wrap (SKIN_LIGHT) on a true normal at the cosine `d` to the sun, its shadow `sv`. */
-export const skinShade = (d: number, sv = 1) => {
-  if (band(Math.max(d, 0) * sv) > 0) {
-    return 0;
-  }
-  const u = Math.min(Math.max((d + 0.35) / 0.45, 0), 1);
-  const q = Math.floor(u * u * (3 - 2 * u) * SKIN_SHADE_STEPS + 0.5) / SKIN_SHADE_STEPS;
-  return sv * SKIN_SHADE * (SKIN_FLOOR + (1 - SKIN_FLOOR) * q);
+/** The skin's plane (SKIN_LIGHT) at the cosine `d` to the sun, the true normal's height `h` and the shadow `sv`: 0 an underside, 1 the shadow side, 2 lit. */
+export const skinPlane = (d: number, h: number, sv = 1) => {
+  const pn = Math.max(d, 0) * sv;
+  return pn > SKIN_LIT ? 2 : h + 2 * pn >= -SKIN_UNDER ? 1 : 0;
 };
 
 /**

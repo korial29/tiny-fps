@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../../../test/predict';
 import { join, peer, roster } from '../../../test/room';
-import { COVERS, FLOOR } from '../../shared/altar/data';
+import { ALTAR_AT, COVERS, DECK, FLOOR } from '../../shared/altar/data';
 import { ACT, PHASE } from '../../shared/boss/data';
 import { GUST, SUMMON } from '../../shared/boss/kaze/data';
 import { yawOff, yawOn } from '../../shared/boss/orbs';
@@ -43,7 +43,14 @@ const run = (
   for (let k = 0; k < SUMMON + 1; k++) {
     room.tick();
   }
-  Object.assign(me.state, { x: Math.fround(x), y: 0, z: Math.fround(z), vx: 0, vy: 0, vz: 0 });
+  Object.assign(me.state, { x: Math.fround(x), y: DECK, z: Math.fround(z), vx: 0, vy: 0, vz: 0 });
+  // Her priests down: they would come at him and strike him.
+  for (const { priest } of throne.kaze.shrines) {
+    const p = room.players().find(q => q.info.id === priest);
+    if (p) {
+      room.harm(p, 100);
+    }
+  }
   throne.go(ACT.FIGHT);
   set(throne);
   conn.bins.length = 0;
@@ -98,6 +105,7 @@ const gust =
     throne.kaze.gust = { yaw: yawOff(yawOn(yaw)), t: GUST.ticks + wait };
   };
 const EAST = -Math.PI / 2;
+const [AX, AZ] = ALTAR_AT;
 
 describe('the own player predicted in Kazehime’s wind', () => {
   it('carried by a gust, still, running and jumping: agrees with the host exactly', () => {
@@ -105,37 +113,37 @@ describe('the own player predicted in Kazehime’s wind', () => {
       () => 0,
       (k: number) => FORWARD | (k > 50 ? LEFT : 0) | (k % 40 ? 0 : JUMP),
     ]) {
-      const { guess, host } = run([-6, 4], gust(EAST), keys);
+      const { guess, host } = run([AX - 6, AZ + 4], gust(EAST), keys);
       expect(guess).toEqual(host);
       expect(host.at(-1)![0]).not.toBeCloseTo(host[0][0], 0);
     }
   });
 
   it('pushed against a cover and against the wall: agrees exactly, and goes through neither', () => {
-    const [x0, z0, , z1] = COVERS.find(([a]) => a > 0)!;
+    const [x0, z0, , z1] = COVERS.find(([a]) => a > AX)!;
     const cover = run([x0 - 3, (z0 + z1) / 2], gust(EAST), () => 0);
     expect(cover.guess).toEqual(cover.host);
     expect(Math.max(...cover.host.map(h => h[0]))).toBeLessThan(x0 - PLAYER_R + 0.01);
     expect(cover.host.at(-1)![0]).toBeGreaterThan(x0 - PLAYER_R - 0.1);
-    const wall = run([FLOOR[2] - 2, 6], gust(EAST), () => 0);
+    const wall = run([FLOOR[2] - 2, AZ + 6], gust(EAST), () => 0);
     expect(wall.guess).toEqual(wall.host);
     expect(Math.max(...wall.host.map(h => h[0]))).toBeLessThan(FLOOR[2] - PLAYER_R + 0.01);
   });
 
   it('lifted by an updraft and let down slowly: agrees with the host exactly', () => {
     const { guess, host } = run(
-      [0, 6],
+      [AX, AZ + 6],
       throne => {
         throne.phase = PHASE.EYE;
         // She hangs over the eye's middle, away from the draft, as in her fight.
-        throne.kaze.eye = { x: -4, z: 6, r: 9 };
+        throne.kaze.eye = { x: AX - 4, z: AZ + 6, r: 9 };
         [throne.kaze.settled, throne.kaze.still] = [true, 10_000];
-        throne.kaze.drafts = [{ x: 0, z: 6, t: 40 }];
+        throne.kaze.drafts = [{ x: AX, z: AZ + 6, t: 40 }];
       },
       k => (k > 120 && k < 180 ? FORWARD : 0),
       260,
     );
     expect(guess).toEqual(host);
-    expect(Math.max(...host.map(h => h[1]))).toBeGreaterThan(4);
+    expect(Math.max(...host.map(h => h[1]))).toBeGreaterThan(DECK + 4);
   });
 });

@@ -3,7 +3,7 @@
 // people whose places the tests set; no red bot.
 import { describe, expect, it } from 'vitest';
 import { input, join, ticks } from '../../../../../test/room';
-import { COVERS, FLOOR } from '../../../altar/data';
+import { ALTAR_AT, COVERS, DECK, FLOOR } from '../../../altar/data';
 import { barOf } from '../../../boss';
 import { BROKEN, BROKEN_LAST, RISE } from '../../../boss/acts';
 import { ACT, ATTACKERS, PHASE } from '../../../boss/data';
@@ -34,7 +34,9 @@ import { canStand } from '../../../physics/collision';
 import { Room } from '../../../room';
 import type { Player } from '../../shared';
 
-const [AX, AZ] = [0, -4];
+const [AX, AZ] = ALTAR_AT;
+/** A cover past her on both axes, south of the altar: the wind that blows south meets its north face. */
+const PIER = COVERS.find(([x, z]) => x > AX && z > AZ)!;
 
 const setup = (n = 1, phase: number = PHASE.SUMMONING) => {
   const room = new Room(
@@ -50,8 +52,8 @@ const setup = (n = 1, phase: number = PHASE.SUMMONING) => {
   const reds = room.players().filter(p => p.info.team === ATTACKERS);
   /** `p` stands at (x, z), whole. */
   const put = (p: Player, x: number, z: number) =>
-    Object.assign(p.state, { x, y: 0, z, vx: 0, vy: 0, vz: 0, hp: HP_MAX, stun: 0, armor: 0 });
-  reds.forEach((p, i) => put(p, i * 3, 17));
+    Object.assign(p.state, { x, y: DECK, z, vx: 0, vy: 0, vz: 0, hp: HP_MAX, stun: 0, armor: 0 });
+  reds.forEach((p, i) => put(p, AX + i * 3, AZ + 15));
   conns.forEach(c => room.receive(c, input(0, 0)));
   ticks(room, SUMMON + 2);
   let seq = 1;
@@ -96,7 +98,7 @@ const setup = (n = 1, phase: number = PHASE.SUMMONING) => {
   return { room, throne, boss, reds, put, until, live, byId, calm, smash, k };
 };
 
-/** The health `q` loses to a throw of `kind` told now from her at (0, -4), he at (x, z), `each` before every tick. */
+/** The health `q` loses to a throw of `kind` told now from her over the altar, he `x`, `z` metres off it, `each` before every tick. */
 const thrown = (
   kind: number,
   yaw: number,
@@ -104,8 +106,8 @@ const thrown = (
   each: (f: ReturnType<typeof setup>, r: number) => void = () => {},
 ): number => {
   const f = setup();
-  f.put(f.reds[0], x, z);
-  f.k().gales = [gale(kind, AX, HEIGHT.altar + HANDS, AZ, yaw)];
+  f.put(f.reds[0], AX + x, AZ + z);
+  f.k().gales = [gale(kind, AX, DECK + HEIGHT.altar + HANDS, AZ, yaw)];
   const [q] = [f.reds[0].state];
   for (let t = 0; t < 4 * TICK_HZ; t++) {
     each(f, reachOf(kind, t));
@@ -119,7 +121,7 @@ const SOUTH = Math.PI;
 describe('Kazehime: her shrines', () => {
   it('hangs out of a blade’s reach, untouchable behind three shrines with a priest each', () => {
     const f = setup();
-    expect(f.boss.state.y).toBeGreaterThan(3.5);
+    expect(f.boss.state.y).toBeGreaterThan(DECK + 3.5);
     expect(f.k().shrines).toHaveLength(SHRINE.n);
     f.room.harm(f.boss, 20, f.reds[0]);
     expect(f.throne.hp).toBe(barOf(PHASE.SUMMONING));
@@ -163,7 +165,7 @@ describe('Kazehime: her shrines', () => {
       expect(f.throne.act).toBe(ACT.FALLEN);
       expect(f.throne.t).toBeGreaterThan(FALLEN - 3);
       ticks(f.room, 90);
-      expect(f.boss.state.y).toBe(0);
+      expect(f.boss.state.y).toBe(DECK);
       const { hp } = f.throne;
       f.room.harm(f.boss, 2, f.reds[0]);
       expect(f.throne.hp).toBeLessThan(hp);
@@ -174,7 +176,7 @@ describe('Kazehime: her shrines', () => {
     // No more shrines: low enough for a blade, and she can be hurt.
     expect(f.k().shrines).toEqual([]);
     ticks(f.room, 180);
-    expect(f.boss.state.y).toBeLessThan(0.6);
+    expect(f.boss.state.y).toBeLessThan(DECK + 0.6);
     expect(f.throne.untouchable()).toBe(false);
   });
 
@@ -195,36 +197,36 @@ describe('Kazehime: her shrines', () => {
 
 describe('Kazehime: her blades', () => {
   it('the flat crescent: 2 points on the ground, none for who jumps it', () => {
-    expect(thrown(GALE.FLAT, SOUTH, [0, 8])).toBe(CRESCENTS.hit);
-    const jump = thrown(GALE.FLAT, SOUTH, [0, 8], (f, r) => {
+    expect(thrown(GALE.FLAT, SOUTH, [0, 12])).toBe(CRESCENTS.hit);
+    const jump = thrown(GALE.FLAT, SOUTH, [0, 12], (f, r) => {
       const near = Math.abs(r - 12) < 1.5;
-      Object.assign(f.reds[0].state, { y: near ? 0.7 : 0, vy: 0 });
+      Object.assign(f.reds[0].state, { y: DECK + (near ? 0.7 : 0), vy: 0 });
     });
     expect(jump).toBe(0);
   });
 
   it('the upright crescent: 2 points on its line, none a step aside nor behind a cover', () => {
-    expect(thrown(GALE.EDGE, SOUTH, [0, 8])).toBe(CRESCENTS.hit);
-    expect(thrown(GALE.EDGE, SOUTH, [0.8, 8])).toBe(0);
-    const [x0, , x1, z1] = COVERS.find(([a]) => a > 0)!;
-    const [x, z] = [(x0 + x1) / 2, z1 + 1];
-    expect(thrown(GALE.EDGE, Math.atan2(-(x - AX), -(z - AZ)), [x, z])).toBe(0);
+    expect(thrown(GALE.EDGE, SOUTH, [0, 12])).toBe(CRESCENTS.hit);
+    expect(thrown(GALE.EDGE, SOUTH, [0.8, 12])).toBe(0);
+    const [x0, , x1, z1] = PIER;
+    const [x, z] = [(x0 + x1) / 2 - AX, z1 + 1 - AZ];
+    expect(thrown(GALE.EDGE, Math.atan2(-x, -z), [x, z])).toBe(0);
   });
 
   it('the feathers: 1 point on a feather, none between two', () => {
-    expect(thrown(GALE.FAN, SOUTH, [0, 6])).toBe(FEATHERS.hit);
+    expect(thrown(GALE.FAN, SOUTH, [0, 10])).toBe(FEATHERS.hit);
     const a = FEATHERS.apart / 2;
-    expect(thrown(GALE.FAN, SOUTH, [10 * Math.sin(a), AZ + 10 * Math.cos(a)])).toBe(0);
+    expect(thrown(GALE.FAN, SOUTH, [10 * Math.sin(a), 10 * Math.cos(a)])).toBe(0);
   });
 
   it('the wheel: 2 points, too high to jump, none in a door', () => {
-    expect(thrown(GALE.WHEEL, SOUTH, [0, 6])).toBe(0);
-    expect(thrown(GALE.WHEEL, SOUTH + Math.PI / WHEEL.doors, [0, 6])).toBe(WHEEL.hit);
+    expect(thrown(GALE.WHEEL, SOUTH, [0, 10])).toBe(0);
+    expect(thrown(GALE.WHEEL, SOUTH + Math.PI / WHEEL.doors, [0, 10])).toBe(WHEEL.hit);
   });
 
   it('spare who stands right under her, over her altar', () => {
     for (const kind of Object.values(GALE)) {
-      expect(thrown(kind, SOUTH + Math.PI / WHEEL.doors, [AX, AZ])).toBe(0);
+      expect(thrown(kind, SOUTH + Math.PI / WHEEL.doors, [0, 0])).toBe(0);
     }
   });
 
@@ -238,14 +240,14 @@ describe('Kazehime: her blades', () => {
 describe('Kazehime: her wind', () => {
   it('a gust carries a man less than he runs, none behind a cover, and does not stun', () => {
     const f = setup(2);
-    const [, , x1, z1] = COVERS.find(([a, b]) => a > 0 && b > 0)!;
-    f.put(f.reds[0], 0, 8);
+    const [, , x1, z1] = PIER;
+    f.put(f.reds[0], AX, AZ + 8);
     f.put(f.reds[1], x1 - 1, z1 + 0.6);
     f.k().gust = { yaw: SOUTH, t: GUST.ticks + GUST.wind };
     f.live(GUST.wind - 1);
-    expect(f.reds[0].state.z).toBeCloseTo(8, 3);
+    expect(f.reds[0].state.z).toBeCloseTo(AZ + 8, 3);
     f.live(GUST.ticks + 2);
-    const went = f.reds[0].state.z - 8;
+    const went = f.reds[0].state.z - (AZ + 8);
     expect(went).toBeGreaterThan(5);
     expect(went).toBeLessThan((6 * GUST.ticks) / TICK_HZ);
     expect(f.reds[1].state.z).toBeCloseTo(z1 + 0.6, 3);
@@ -257,9 +259,9 @@ describe('Kazehime: her wind', () => {
     for (let k = 0; k < 40; k++) {
       const yaw = k * 0.7;
       f.reds.forEach((p, i) =>
-        f.put(p, ((k * 7 + i * 11) % 42) - 21, ((k * 13 + i * 5) % 42) - 21),
+        f.put(p, FLOOR[0] + 1 + ((k * 7 + i * 11) % 40), FLOOR[1] + 1 + ((k * 13 + i * 5) % 39)),
       );
-      f.reds.forEach(p => canStand(p.state, f.room.world) || f.put(p, 0, 0));
+      f.reds.forEach(p => canStand(p.state, f.room.world) || f.put(p, AX, AZ));
       f.k().gust = { yaw, t: GUST.ticks };
       f.live(GUST.ticks);
       for (const { state: q } of f.reds) {
@@ -294,7 +296,8 @@ describe('Kazehime: the eye', () => {
       f.reds[0].state.hp = HP_MAX;
       f.room.tick();
       const { x, z, r } = f.k().eye!;
-      expect(Math.max(Math.abs(x), Math.abs(z)) + r).toBeLessThanOrEqual(FLOOR[2] + 0.01);
+      const room = Math.min(x - FLOOR[0], z - FLOOR[1], FLOOR[2] - x, FLOOR[3] - z);
+      expect(room - r).toBeGreaterThanOrEqual(-0.01);
       if (f.k().still === EYE.still) {
         expect(f.k().drafts.filter(d => d.t < 5)).toHaveLength(DRAFT.n);
         places.add(`${x.toFixed(1)},${z.toFixed(1)}`);
@@ -311,7 +314,7 @@ describe('Kazehime: the eye', () => {
     f.room.harm(f.boss, 2, red);
     const plain = barOf(PHASE.EYE) - f.throne.hp;
     f.live(DRAFT.wind + 90);
-    expect(red.state.y).toBeGreaterThan(4);
+    expect(red.state.y).toBeGreaterThan(DECK + 4);
     const { hp } = f.throne;
     f.room.harm(f.boss, 2, red);
     expect(hp - f.throne.hp).toBe(2 * plain);
@@ -321,18 +324,18 @@ describe('Kazehime: the eye', () => {
     for (const side of [0, 3]) {
       const f = setup(1, PHASE.EYE);
       const [red] = f.reds;
-      f.put(red, 0, 3);
+      f.put(red, AX, AZ + 7);
       [f.k().done, f.k().pause] = [1, 1];
       f.until(ACT.DIVE_WIND);
       const { lane } = f.k();
-      f.put(red, side, 3);
+      f.put(red, AX + side, AZ + 7);
       expect(f.until(ACT.DIVE)).toBe(DIVE.wind);
       expect(f.k().lane).toEqual(lane);
       f.until(side ? ACT.SPENT : ACT.FIGHT);
       expect(red.state.hp).toBe(side ? HP_MAX : HP_MAX - DIVE.hit);
       if (side) {
         expect(f.throne.t).toBeGreaterThan(SPENT - 2);
-        expect(f.boss.state.y).toBeLessThan(0.6);
+        expect(f.boss.state.y).toBeLessThan(DECK + 0.6);
       }
     }
   });
@@ -394,10 +397,10 @@ describe('Kazehime: the match', () => {
       room.tick();
       seen.add(throne.act);
       const { x, y, z } = boss.state;
-      expect(y).toBeGreaterThan(-0.01);
-      expect(y).toBeLessThan(HEIGHT.eye + 0.5);
+      expect(y).toBeGreaterThan(DECK - 0.01);
+      expect(y).toBeLessThan(DECK + HEIGHT.eye + 0.5);
       // She ran on through the wall and the covers out of a dive, before.
-      expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThan(FLOOR[2]);
+      expect(Math.min(x - FLOOR[0], z - FLOOR[1], FLOOR[2] - x, FLOOR[3] - z)).toBeGreaterThan(0);
       if (throne.act === ACT.SPENT) {
         expect(COVERS.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)).toBe(false);
       }

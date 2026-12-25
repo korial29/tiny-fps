@@ -108,8 +108,8 @@ export const DIVE = {
 } as const;
 export const SPENT = secs(2);
 
-/** Her places by map key (Rules.map): Seraphfall's is its altar (altar/, maps.ts DENS). She hangs over it from the start. */
-const SPOT: Lair['arena'] = [ALTAR_AT[0], DECK, ALTAR_AT[1], Math.PI];
+/** Her places by map key (Rules.map): Seraphfall's is its altar (altar/, maps.ts DENS). She hangs over it from the start, facing the gate red comes by. */
+const SPOT: Lair['arena'] = [ALTAR_AT[0], DECK, ALTAR_AT[1], Math.PI / 2];
 export const KAZE_LAIRS: Readonly<Record<string, Lair>> = {
   seraphfall: { throne: SPOT, arena: SPOT, bounds: FLOOR, shrines: SHRINES_AT },
 };

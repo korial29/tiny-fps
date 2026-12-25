@@ -91,8 +91,9 @@ export const ctfOf = (
   // The landing has no flag: no base pad, nor its glow (render/vision.ts zones() neither; the
   // user, 2026-12-21: the level pads cut through the hill's slope).
   // Nor the Jarl's den (docs/JARL.md): a red disc on his sand is where he lands or where his axe goes, nothing else.
-  // Nor the Dreadnought's yard.
-  bases: world.def.assault || world.def.den || world.def.yard ? [] : lists.bases,
+  // Nor the Dreadnought's yard, nor Kazehime's nave.
+  bases:
+    world.def.assault || world.def.den || world.def.yard || world.def.altar ? [] : lists.bases,
   flags: flagDraws(match.flags, lists.bases, who),
   zone: zoneHeld(match.zone),
   // Escort's extraction, as the roster told it (vip/state.ts); none in the other modes.

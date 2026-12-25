@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { player } from '../../../../test/snapshot';
 import { ACT, PHASE } from '../../boss/data';
+import type { Lair } from '../../boss/data';
 import { DRAFT, GALE, HEIGHT, KAZE_LAIRS } from '../../boss/kaze/data';
 import { gale } from '../../boss/kaze/gales';
 import { forward } from '../../physics/maths';
@@ -14,7 +15,12 @@ import { EYE_IN, PRIEST_FAR } from './data';
 import { kazeDodge, kazeSpot, priestSpot, ride, shrineSpot } from './kaze';
 import type { Goddess } from './kaze';
 
-const lair = KAZE_LAIRS.seraphfall;
+/** Her nave, moved so that the altar is the origin and its floor y 0. */
+const lair: Lair = {
+  ...KAZE_LAIRS.seraphfall,
+  arena: [0, 0, 0, 0],
+  bounds: [-20, -20, 20, 20],
+};
 const body = (x: number, z: number, over: Partial<PlayerState> = {}): PlayerState => ({
   ...player(0),
   ...{ x, y: 0, z, ground: true, mode: MODE.GROUND, down: 0, held: 0, swing: 0 },

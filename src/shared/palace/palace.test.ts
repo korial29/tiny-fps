@@ -61,6 +61,15 @@ describe('the palace: the map', () => {
     expect(cracks(PALACE.brushes)).toEqual([]);
   });
 
+  it('is mirrored east to west', () => {
+    const key = (min: number[], max: number[]) => [...min, ...max].map(v => v.toFixed(3)).join();
+    const all = new Set(PALACE.brushes.map(b => key(b.min, b.max)));
+    const alone = PALACE.brushes.filter(
+      ({ min: [x0, y0, z0], max: [x1, y1, z1] }) => !all.has(key([-x1, y0, z0], [-x0, y1, z1])),
+    );
+    expect(alone).toEqual([]);
+  });
+
   it('flies every parkour line with the real physics', () => {
     const failed: string[] = [];
     for (const [k, { from, legs }] of JUMPS.entries()) {

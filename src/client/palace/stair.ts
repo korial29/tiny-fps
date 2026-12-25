@@ -6,10 +6,11 @@
 import { OBELISK, STAIR, TOWER } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { GILT, basis } from '../mesh';
+import { GILT } from '../mesh';
 import { vertex } from '../shape/emit';
-import { ring, rod } from '../shape/lathe';
+import { rod } from '../shape/lathe';
 import { box, disc } from '../shape/solid';
+import { tube } from '../shape/sweep';
 import { normalOf, texLevel, texQuad, texWall } from '../shape/textured';
 import { C, MASONRY, RUNNER } from './data';
 import { SIDE, lay } from './masonry';
@@ -106,7 +107,20 @@ const trims = (out: number[], red: number) => {
 const sun = (out: number[], at: Vec3, r: number) => {
   const [x, y, z] = at;
   disc(out, [x, y, z + 0.01], [0, 0, 1], [1, 0, 0], r, 24, C.deep);
-  ring(out, r, 0.05, 2, [x, y, z + 0.02], basis(0, 0), C.gold, GILT);
+  const round = Array.from({ length: 24 }, (_, i): Vec3 => {
+    const a = (i * Math.PI) / 12;
+    return [x + r * Math.cos(a), y + r * Math.sin(a), z + 0.02];
+  });
+  tube(
+    out,
+    round,
+    () => [0.05],
+    6,
+    () => C.gold,
+    [0, 0, 1],
+    true,
+    GILT,
+  );
   disc(out, [x, y, z + 0.03], [0, 0, 1], [1, 0, 0], r * 0.5, 20, C.gold, GILT);
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;

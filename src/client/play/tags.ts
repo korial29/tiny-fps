@@ -31,8 +31,8 @@ export const createTags = (
   bars: () => Map<number, number> = () => new Map(),
   /** Escort's VIP: a "VIP" tag before his name, and his bar in his colour rather than gold (vip/). */
   vip: () => number | undefined = () => undefined,
-  /** The Dictator (boss/): his tag keeps its place over any other's (piles/). */
-  lead: () => number | undefined = () => undefined,
+  /** The boss fought (boss/): no tag, his bar at the top has his name, and the two ran into each other. */
+  boss: () => number | undefined = () => undefined,
 ) => {
   /** Tags above the others, by player id. */
   const tags = new Map<number, HTMLElement>();
@@ -102,7 +102,11 @@ export const createTags = (
         // Behind a wall the tag would give the player away.
         // Nor is the tag of one `gone` shown.
         const at =
-          me && p.id !== own && !(p.down && gone(p.id)) && !hidden(world, pov, top)
+          me &&
+          p.id !== own &&
+          p.id !== boss() &&
+          !(p.down && gone(p.id)) &&
+          !hidden(world, pov, top)
             ? rd?.project(...top)
             : undefined;
         const el = tag(p.id);
@@ -111,7 +115,7 @@ export const createTags = (
         if (at) {
           el.style.left = at[0] * 100 + '%';
           const far = Math.hypot(p.x - pov[0], p.y - pov[1], p.z - pov[2]);
-          const rank = p.id === lead() ? 2 : bars().has(p.id) ? 1 : 0;
+          const rank = bars().has(p.id) ? 1 : 0;
           shown.push({
             id: p.id,
             el,

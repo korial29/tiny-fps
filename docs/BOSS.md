@@ -10,7 +10,7 @@ is the main session's proposal, tuned by bot matches then by the user's play. Th
 
 ## The shape
 
-`PHASE` THRONE (three guard waves, as before) > SABER > STORM > BUNKER. The last three have a bar each
+`PHASE` THRONE (three guard waves, as before) > SABER > STORM > SHELL. The last three have a bar each
 (`BARS`, 360 / 250 / 230 health, against 1,760 for one bar before): the fight aims at 4
 to 6 minutes, waves included.
 
@@ -19,18 +19,15 @@ taking no damage, for 7 s. His body's health is set to `GLORY_HP`, so the game's
 flash, its prompt, E, its prediction) takes him with no new rule; the xeno's bite, which takes anyone healthy, takes him only then. The execution does not kill him
 before the last bar: it throws him down, gives its author full health and ammunition, and starts the
 next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either way he **RISE**s (2 s,
-untouchable; 4 s to his bunker, a leap over the hall and down its hatch), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
+untouchable), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
 to his next phase. From THRONE to SABER he comes down with that RISE. He starts each phase's
-RISE with its weapon in hand: the katana, none in STORM, the launcher. The last bar's execution is
-his death and the win, with the head taken as on anyone. That bar empties in the bunker's dark, so he
-is first blown out of it: up through the hatch, over the slab and down on the carpet at the arena's
-middle (`tossAt()`, `room/boss/flight.ts`), 1.2 s (`FLUNG`) in which nobody hurts or takes him. The act
-is BROKEN from the start, its ticks over `BROKEN_LAST` telling the flight (`flung()`). There the
-person alone may take him, for 12 s from the landing, then he dies by himself.
+RISE with its weapon in hand: the katana, then none in STORM and SHELL. The last bar's execution is
+his death and the win, with the head taken as on anyone. There the
+person alone may take him, for 12 s, then he dies by himself.
 
 **His knee.** Hits in a row fill his posture: each point of damage counts 1 from a person, 0.4 from a
 bot; it drains after 1.5 s without a hit. Full (30), he KNEELs 2.5 s: he does nothing, takes 1.5
-times the damage, then has 6 s in which posture does not fill. It works in every phase; in STORM he
+times the damage, then has 6 s in which posture does not fill. It works in SABER and in STORM, where he
 falls from the air to his knee.
 
 ## Escaping him (SABER)
@@ -46,12 +43,12 @@ falls from the air to his knee.
 - **Another red pulls him off**: 25 damage in 3 s from one who is not the mark.
 - **Every string ends and rests**: two light cuts, then WINDUP (0.7 s, his aim fixed at its start) and
   HEAVY (4 health, 3.2 m, a narrow arc). Hit or missed, REST 1.2 s; missed, 2 s and 10 posture.
-- **CHARGE** from 7 to 16 m: AIM 0.8 s (WINDUP tells the heavy blow, and the shove in his bunker), a straight run at 15 m/s in the direction fixed at the
+- **CHARGE** from 7 to 16 m: AIM 0.8 s (WINDUP tells the heavy blow, and the push out of his shell), a straight run at 15 m/s in the direction fixed at the
   wind-up's start, 3 health and a stumble. Side-step it; when it meets a column, the cover or a wall,
   he KNEELs at once.
 - Under half his bar: a third light cut, and the arcs of energy in a fan of three.
 - No single blow takes a full-health marine or ninja down, and two blows never land within 0.6 s,
-  in any phase: the two rockets of a volley took 10 from a marine's 8.
+  in any phase.
 
 ## STORM
 
@@ -81,11 +78,52 @@ His poses are in `src/client/dictator/acts/storm.ts`: the host moves him, the bo
 the jerk at each volley are drawn. The drawn storm tells him of the volleys (`volley()`,
 `src/client/dictator/state.ts`). Beaten in the air he falls first (`dropped.ts`).
 
-## BUNKER
+## SHELL (the user, 2026-12-25)
 
-His rockets as before, but in volleys: 3 volleys, then REST 3 s, the launcher too hot, when he is
-open to the doors and the hatch. Once at half his bar he calls a last wave of 3 guards. A rusher
-inside with him gets a shove (a stumble out, no damage, told 0.6 s ahead), once every 8 s.
+It replaces BUNKER, his rockets and the concrete bunker. The user: "a mini game where you dodge balls
+of energy, not rockets"; "when you shoot his bunker pieces break and cause damage" (to him: the user's
+choice; the splinters hurt nobody); "you can shoot calmly when his attack is over and he recharges his
+energy, you see light gathering"; "a stone construction that assembles round him and protects him, a
+shell with stones turning round him". The numbers are the main session's proposals.
+
+**The place.** The arena's middle (`lair.arena`), not the north wall: no `lair.bunker`, no leap. He
+floats a little over the floor, upright, empty-handed, and does not move. His RISE from the storm is
+the assembly: blocks torn from the floor close round him, the shock wave as the last ones lock.
+
+**The cycle**, two acts by turns:
+
+- `ACT.ORBS`, about 9 s: he throws balls of energy, a sequence of two patterns (three under half his
+  bar), never the same first one twice running. The shell protects him: shots count half.
+- `ACT.GATHER`, 5 s: no ball is thrown and the last ones die out within its first second. Light runs in from
+  the hall and swells between the stones. Shots count whole. Its last 0.8 s warns of the next attack.
+
+**The stones.** `STONES` = 24, kept as a bit mask (`BossState.stones`, 1 = in place). Each bit is a
+place in the shell, by rows and by bearing (`stoneAt(k)`, shared, pure). Damage from red fills a
+count; each time it is worth a stone, the standing stone nearest the shooter's bearing breaks and
+takes `STONE_BURST` more off the bar. Damage and bursts together empty the bar as the last stones go,
+so the shell bares him as the bar drains. No posture and no knee in this phase: GATHER is his pause.
+Who touches the shell is pushed out (a stumble, no damage), told 0.6 s ahead as the shove was.
+
+**The balls.** Dodging is the game, so they are slow, large and readable: radius 0.45 m, 6 to 8 m/s
+(a run is 6, a sprint 9), 2 health, and `SPARE` between two hits. A pattern always leaves a gap at least
+2.4 m wide where it reaches the player at 8 m. Patterns, drawn from the seed:
+
+- **Spiral**: arms turning round him, walked with.
+- **Rings**: whole circles one after the other with one gap, which moves by a step a player can run.
+- **Fans**: aimed in three dimensions at each red in turn, those on the galleries too.
+- **Wave**: a low ring 0.4 m over the floor, to be jumped.
+
+Their paths curve round him, so that a column shelters for a moment and never for a whole attack.
+Walls and columns stop a ball; low cover stops the wave alone.
+
+**On the wire.** Not the balls: the *bursts* (`BossState.bursts`, 16 at most), each a kind, the ticks
+since it left, a yaw, a pitch and a seed byte. `orbsOf(burst, t)` in `src/shared/boss/orbs.ts` gives
+every ball's place, pure and exact: the host hits with it, the client draws with it, the bots dodge
+with it. Never a second formula. A ball that touched someone goes on.
+
+**The end.** The bar empty, the shell bursts outward and he drops to his knees there, at the arena's
+middle, BROKEN for the person's execution (12 s). He is no longer thrown out of anything: `FLUNG` and its
+flight go. No last wave of guards: the balls are enough to read.
 
 ## Heard
 

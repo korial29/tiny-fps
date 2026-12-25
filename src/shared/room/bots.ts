@@ -122,9 +122,11 @@ export const thinking = {
     const survival = isSurvival(this.rules);
     // The Dictator's fight: its phase, who he is, his places and the map's spots (bot/boss/).
     const throne = this.ctf.boss;
-    const lair = throne && lairOf(this.mapName, this.world.def);
+    const lair = throne && lairOf(this.mapName, this.world.def, throne.kind);
     const boss = throne &&
       lair && {
+        kind: throne.kind,
+        raid: throne.jarl,
         phase: throne.phase,
         act: throne.act,
         t: throne.t,

@@ -1,18 +1,22 @@
-// The Dictator's bytes in a snapshot (boss/), after the zone's in every frame, a field of their own.
-// One byte, 0 for a room with no Dictator (every other mode), else bits 0-2 the PHASE (1 to 4) and
-// bits 3-4 phase 1's wave (0 to 3). With a Dictator then: his guards standing (bits 0-3, 15 at most)
-// and his ACT (bits 4-7), the health left of his bar (u16), the ticks left in his act over T_STEP
+// A boss's bytes in a snapshot (boss/), after the zone's in every frame, a field of their own.
+// One byte, 0 for a room with no boss (every other mode), else bits 0-2 the PHASE's low bits, bits 3-4
+// the throne's wave (0 to 3), bits 5-6 the ACT's high bits and bit 7 the PHASE's high bit: 15 phases and
+// 64 acts for all the bosses. With a boss then: the guards standing (bits 0-3, 15 at most)
+// and the ACT's low bits (bits 4-7), the health left of his bar (u16), the ticks left in his act over T_STEP
 // (u8), his mark's id (u8, NO_FOE for none), his lightning's count (u8), his balls' bursts' (u8), the
 // stones of his shell (u24, a bit each), then SNAP_STRIKE bytes a bolt: x, y, z (i16, over CM a metre)
 // and its ticks left (u8); and SNAP_BURST bytes a burst: its kind (bits 12-15) and its age in ticks, exact
 // (bits 0-11), its yaw (u16, YAW_STEPS a turn), its pitch (i16, PITCH_STEPS a radian), its seed (u8).
+// In the Jarl's phases, his own bytes last (protocol/jarl.ts).
 import { PITCH_STEPS, yawOff, yawOn } from '../boss/orbs';
-import type { BossState, Burst, Strike } from '../types';
+import { BOSSES, bossIn } from '../boss/kinds';
+import type { BossState, Burst, JarlState, Strike } from '../types';
+import { jarlBytes, readJarl, writeJarl } from './jarl';
 
-/** Snapshot.boss's bytes with no Dictator: its byte, 0. */
+/** Snapshot.boss's bytes with no boss: its byte, 0. */
 export const SNAP_BOSS = 1;
 
-/** The bytes of a Dictator with no lightning nor ball, those of each bolt, and those of each burst. */
+/** The bytes of a boss with no lightning nor ball, those of each bolt, and those of each burst. */
 export const [SNAP_HIM, SNAP_STRIKE, SNAP_BURST] = [11, 7, 7];
 
 /** The most bolts a snapshot carries. */
@@ -23,12 +27,19 @@ export const BURSTS_MAX = 16;
 /** Ticks a step of his act's time, steps a metre of a bolt's place, the mark's byte with none. */
 const [T_STEP, CM, NO_FOE] = [4, 100, 255];
 
+/** The Jarl's bytes are there in his phases alone; with nothing to tell, they say so. */
+const PLAIN: JarlState = { back: false, fed: 0 };
+const own = (boss: BossState): JarlState | undefined =>
+  bossIn(boss.phase) === 'jarl' ? (boss.jarl ?? PLAIN) : undefined;
+
 const count = (boss: BossState) => Math.min(STRIKES_MAX, boss.strikes.length);
 const thrown = (boss: BossState) => Math.min(BURSTS_MAX, boss.bursts.length);
 
 /** The bytes of Snapshot.boss at a frame's tail. */
 export const bossBytes = (boss: BossState | undefined): number =>
-  boss ? SNAP_HIM + SNAP_STRIKE * count(boss) + SNAP_BURST * thrown(boss) : SNAP_BOSS;
+  boss
+    ? SNAP_HIM + SNAP_STRIKE * count(boss) + SNAP_BURST * thrown(boss) + jarlBytes(own(boss))
+    : SNAP_BOSS;
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
 
@@ -38,7 +49,13 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
     v.setUint8(o, 0);
     return;
   }
-  v.setUint8(o, (boss.phase & 7) | ((boss.wave & 3) << 3));
+  v.setUint8(
+    o,
+    (boss.phase & 7) |
+      ((boss.wave & 3) << 3) |
+      (((boss.act >> 4) & 3) << 5) |
+      (((boss.phase >> 3) & 1) << 7),
+  );
   v.setUint8(o + 1, clamp(boss.left, 15) | ((boss.act & 15) << 4));
   v.setUint16(o + 2, clamp(boss.hp, 0xffff));
   // Up, so that an act still running never reads as over.
@@ -64,11 +81,15 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
     v.setInt16(at + 4, Math.round(b.pitch * PITCH_STEPS));
     v.setUint8(at + 6, b.seed);
   }
+  const his = own(boss);
+  if (his) {
+    writeJarl(v, o + SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST, his);
+  }
 };
 
 /**
- * Snapshot.boss read at `o` and its bytes: undefined for no Dictator, null for bytes that are none
- * (a phase 0 with other bits set, too many bolts or bursts, or a frame cut short).
+ * Snapshot.boss read at `o` and its bytes: undefined for no boss, null for bytes that are none
+ * (a phase or an act that is nobody's, too many bolts or bursts, or a frame cut short).
  */
 export const readBoss = (
   v: DataView,
@@ -81,12 +102,22 @@ export const readBoss = (
   if (b === 0) {
     return [undefined, SNAP_BOSS];
   }
-  if (!(b & 7) || o + SNAP_HIM > v.byteLength) {
+  const phase = (b & 7) | ((b >> 7) << 3);
+  const kind = bossIn(phase);
+  if (!kind || o + SNAP_HIM > v.byteLength) {
+    return null;
+  }
+  const act = (v.getUint8(o + 1) >> 4) | (((b >> 5) & 3) << 4);
+  if (!BOSSES[kind].plays(act)) {
     return null;
   }
   const [n, m] = [v.getUint8(o + 6), v.getUint8(o + 7)];
   const bytes = SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST;
   if (n > STRIKES_MAX || m > BURSTS_MAX || o + bytes > v.byteLength) {
+    return null;
+  }
+  const his = kind === 'jarl' ? readJarl(v, o + bytes) : undefined;
+  if (his === null) {
     return null;
   }
   const strikes = Array.from({ length: n }, (_, k): Strike => {
@@ -112,17 +143,18 @@ export const readBoss = (
   const [low, foe] = [v.getUint8(o + 1), v.getUint8(o + 5)];
   return [
     {
-      phase: b & 7,
+      phase,
       wave: (b >> 3) & 3,
       left: low & 15,
       hp: v.getUint16(o + 2),
-      act: low >> 4,
+      act,
       t: v.getUint8(o + 4) * T_STEP,
       foe: foe === NO_FOE ? -1 : foe,
       strikes,
       stones: (v.getUint8(o + 8) << 16) | v.getUint16(o + 9),
       bursts,
+      ...(his ? { jarl: his[0] } : {}),
     },
-    bytes,
+    bytes + (his?.[1] ?? 0),
   ];
 };

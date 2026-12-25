@@ -1,4 +1,5 @@
 import type { LaneState } from './assault/lanes';
+import type { BossKind } from './boss/kinds';
 import type { GameMode } from './mode';
 import type { Perk } from './perks/data';
 
@@ -434,6 +435,11 @@ export interface PlayerState {
    * wire: the host sets it each tick, a client from the roster. Absent reads false.
    */
   crawler?: boolean;
+  /**
+   * The Jarl (boss/jarl/), whose body hits meet is his own, 2.6 m tall (survival/crawler/body.ts). Not
+   * on the wire: the host sets it each tick, a client from the roster. Absent reads false.
+   */
+  giant?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */
@@ -712,7 +718,7 @@ export interface Burst {
 }
 
 /**
- * The Dictator's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (1 to 4), phase
+ * A boss's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (which says whose), the throne
  * 1's wave (0 to 3) and the guards standing (15 at most), and the health left of his phase's own
  * bar (each phase past the throne has one, the user, 2026-12-24).
  */
@@ -733,6 +739,42 @@ export interface BossState {
   stones: number;
   /** The balls of energy he has thrown, by bursts, the oldest first (BURSTS_MAX at most). */
   bursts: Burst[];
+  /** The Jarl's own (boss/jarl/), in his phases (HUNT, RAGE) alone. */
+  jarl?: JarlState;
+}
+
+/** The Jarl's axe thrown (docs/JARL.md), its middle now. */
+export interface Axe {
+  x: number;
+  y: number;
+  z: number;
+  /** The way it was thrown, radians: it flies back the other way, to his hand. */
+  yaw: number;
+  /** On its way back. */
+  back: boolean;
+}
+
+/** Whom the Jarl holds up, and where his feet are: he hangs there, on the host and at his client alike. */
+export interface Held {
+  id: number;
+  /** To the centimetre, as the wire keeps them. */
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** What a snapshot carries of the Jarl beside his act (protocol/boss.ts). */
+export interface JarlState {
+  /** His axe in flight; absent, it is in his hand (HUNT) or broken (RAGE). */
+  axe?: Axe;
+  /** Where his leap lands, on the floor, and the ticks before it does. */
+  mark?: Strike;
+  /** The red he holds. */
+  held?: Held;
+  /** The sweep goes the other way. */
+  back: boolean;
+  /** The points his claws gave back to his bar this phase (FEED_MAX at most): one more, and it is seen on it. */
+  fed: number;
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */
@@ -813,6 +855,8 @@ export interface Rules {
    * assassination (assassination/, its scoreLimit the officer's downs that win a round).
    */
   mode?: GameMode;
+  /** Mode 'boss': who is fought (boss/kinds.ts BOSSES). Absent, the Dictator. */
+  boss?: BossKind;
   /**
    * Survival: the match is won once this many waves are over, cleared or held out (the conquest's
    * goal, the user, 2026-12-16). Absent, only the clock and being overrun end it.

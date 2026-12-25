@@ -260,6 +260,7 @@ export const flowing = {
             ? {
                 mode: 'boss' as const,
                 ...(this.ctf.boss.boss >= 0 ? { boss: this.ctf.boss.boss } : {}),
+                ...(this.ctf.boss.kind === 'dictator' ? {} : { chief: this.ctf.boss.kind }),
               }
             : {}),
           ...(this.ctf.assault ? { mode: 'assault' as const } : {}),

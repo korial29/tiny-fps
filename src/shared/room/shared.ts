@@ -41,6 +41,8 @@ export interface Player {
   run: number;
   /** Ticks drained by the rail gun's ring since its shock, while `slow` runs. */
   burn?: number;
+  /** The Jarl's howl slows him (room/boss/jarl/claws.ts), not the ring: it drains nothing. */
+  howled?: boolean;
   /** His rail gun's hold on its target. */
   link?: Link;
   /** Steps he has waited at the end of a saber lock for the other's inputs (duel()). */

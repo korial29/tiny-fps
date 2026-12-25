@@ -9,7 +9,8 @@ import type { PlayerState, Rover } from '../../shared/types';
 import { VEHICLE } from '../../shared/constants/core';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
-import { actOf, isDictator } from '../dictator/state';
+import { actOf } from '../dictator/state';
+import { foughtId } from '../survival/look';
 import { GLORY_ACT, OUT_HINT } from '../hud/text';
 import { boarding, kmh } from '../hud/format';
 import type { createHud } from '../hud/create';
@@ -21,7 +22,7 @@ type World = ReturnType<typeof build>;
 type Hud = ReturnType<typeof createHud>;
 type Seat = { rover: number; seat: 0 | 1 } | undefined;
 
-/** Whether the Dictator may be executed: stunned. */
+/** Whether the boss may be executed: stunned. */
 const broken = (): boolean => actOf().act === ACT.BROKEN;
 
 /** The prompt that goes with the rovers (a glory kill, a seat, the way out), the speed, and the ship's gauges. */
@@ -46,8 +47,8 @@ export const rideHud = (
     me && !seat && !me.lock
       ? glory(
           me,
-          // The Dictator only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
-          others.filter(p => team(p.id) !== youTeam && (!isDictator(p.id) || broken())),
+          // A boss only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
+          others.filter(p => team(p.id) !== youTeam && (p.id !== foughtId() || broken())),
           ctl.beast ? world : undefined,
         )
       : undefined;

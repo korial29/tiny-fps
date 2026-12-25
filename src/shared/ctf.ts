@@ -22,6 +22,7 @@ import { isEscortMode } from './vip';
 import { Convoy } from './vip/match';
 import { routeOf } from './vip/route';
 import { isBoss } from './boss';
+import { bossOf } from './boss/kinds';
 import { Throne } from './boss/match';
 import { isAssault } from './assault';
 import { Assault } from './assault/match';
@@ -119,7 +120,7 @@ export class Ctf {
       this.vip = new Convoy(routeOf(world));
     }
     if (isBoss(rules)) {
-      this.boss = new Throne(rules.seed);
+      this.boss = new Throne(rules.seed, bossOf(rules.boss));
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);

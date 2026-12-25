@@ -64,6 +64,8 @@ export const [DODGE_WAY, BOLT_CLEAR] = [2.6, 0.5];
  */
 export const MARK_SHARE = 0.25;
 export const [DODGE_SHARE, DODGE_NEAR, DODGE_LANE] = [0.3, 4.5, 1.8];
+/** Against the Jarl (jarl.ts): stepping back, a bot goes AWAY_PAST his reach; its blades wait JARL_WAIT from him between his openings; no spot nearer than BOUND_IN to his arena's edge. */
+export const [AWAY_PAST, JARL_WAIT, BOUND_IN] = [0.8, 5, 1];
 /** Red's blades wait that far from the storm's middle, on red's side, till he sinks. */
 export const STORM_WAIT = 8;
 

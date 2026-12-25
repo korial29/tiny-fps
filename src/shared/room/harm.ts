@@ -13,7 +13,7 @@ import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
-import { bossBlow, bossLands } from './boss';
+import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
 import type { Player } from './shared';
 import { mostOf } from './wounds';
@@ -188,7 +188,7 @@ export const harming = {
     back = false,
     arm?: number,
   ): boolean {
-    const whole = this.tally(foe, hp * (by && !back ? this.kit(by).damage : 1));
+    const whole = this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
     return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 

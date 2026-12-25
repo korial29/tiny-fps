@@ -1,4 +1,4 @@
-// The Dictator off the floor (docs/BOSS.md "STORM", "SHELL"): the host moves him by his act instead
+// A boss off the floor: the Jarl in his leap (jarl/leap.ts), the Dictator (docs/BOSS.md "STORM", "SHELL"): the host moves him by his act instead
 // of the physics, smoothly, for nobody predicts him (he is a bot): he sways high, sinks low, falls to
 // his knee, comes down from his throne, and floats still in his shell.
 import { lairOf } from '../../boss';
@@ -26,6 +26,7 @@ import { MODE } from '../../types';
 import type { PlayerState } from '../../types';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
+import { soar } from './jarl/leap';
 
 const DT = 1 / TICK_HZ;
 /** Radians a tick he turns to his mark in the air. */
@@ -80,7 +81,7 @@ export const aloft = (room: Room, p: Player): boolean => {
   if (!throne?.air || throne.boss !== p.info.id || q.down) {
     return false;
   }
-  const lair = lairOf(room.mapName, room.world.def);
+  const lair = lairOf(room.mapName, room.world.def, throne.kind);
   const [ax, ay, az] = lair.arena;
   [q.stun, q.daze, q.slow, q.zap, q.bump, q.ev, q.fall] = [0, 0, 0, false, false, 0, 0];
   if (q.mode !== MODE.AIR) {
@@ -103,6 +104,15 @@ export const aloft = (room: Room, p: Player): boolean => {
       if (!shelled) {
         land(throne, q, ay);
       }
+    }
+  } else if (throne.act === ACT.LEAP) {
+    // The act's last tick comes before the step: he is on his mark one step early, never short of it.
+    const to = soar(throne, throne.t - 1) ?? [q.x, q.y, q.z];
+    [q.vx, q.vy, q.vz] = [to[0] - q.x, to[1] - q.y, to[2] - q.z].map(v => v / DT);
+    [q.x, q.y, q.z] = to;
+    [q.yaw, q.pitch] = [norm(throne.aim), 0];
+    if (throne.t <= 1) {
+      land(throne, q, to[1]);
     }
   } else {
     const floor = floorAt(room.world, q.x, q.z, q.y + STEP_H);

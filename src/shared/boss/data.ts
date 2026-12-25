@@ -1,4 +1,5 @@
-// The Dictator's numbers (boss/, the conquest's final fight; the phases by the user, 2026-12-19: he
+// The bosses' numbers: their phases and acts, and the Dictator's own (the Jarl's are in jarl/, who
+// each boss is in kinds.ts). The Dictator (boss/, the conquest's final fight; the phases by the user, 2026-12-19: he
 // watches from his throne while his guards attack in waves, comes down to fight with the saber; the
 // storm, 2026-12-24; then a shell of stones and balls of energy, 2026-12-25). Those of what he does in
 // each (his acts, his hunt, his lightning, his balls) are in acts.ts.
@@ -12,12 +13,14 @@ export const ATTACKERS = 0;
 export const DICTATOR = 1;
 
 /**
- * The fight's phases in order, as Snapshot.boss tells them (1 to 4; 0 on the wire is no boss). STORM
+ * The Dictator's phases in order (1 to 4), then the Jarl's (HUNT, RAGE: docs/JARL.md), as
+ * Snapshot.boss tells them (15 at most; 0 on the wire is no boss). No two bosses share one, so a
+ * phase says whose it is (kinds.ts bossIn()) and nothing of one boss's is drawn for another. STORM
  * (the user, 2026-12-24): he levitates and sends intermittent lightning. SHELL (the user,
  * 2026-12-25: "a mini game where you dodge balls of energy, not rockets", "a stone construction
  * that assembles round him and protects him"): in place of his bunker and its rockets.
  */
-export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4 } as const;
+export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4, HUNT: 5, RAGE: 6 } as const;
 
 /**
  * What he is doing, as Snapshot.boss tells it with the ticks left in it (the user, 2026-12-24: he
@@ -38,6 +41,17 @@ export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4 } as const;
  * - ORBS: in his shell, which takes half of each shot, he throws balls of energy; GATHER: none is
  *   thrown, light runs in to him: shoot (the user, 2026-12-25: "you can shoot calmly when his attack is
  *   over and he recharges his energy").
+ *
+ * The Jarl's own (docs/JARL.md), beside FIGHT, REST, KNEEL, BROKEN and RISE; the wire carries 127 at most:
+ *
+ * - ROAR: the fight's start, untouchable.
+ * - SWEEP_WIND, SWEEP: the great axe's wide arc told, then the blow (JarlState.back: the other way).
+ * - THROW_WIND: the throw told, its way fixed; BARE: the axe is out (JarlState.axe), his hands empty.
+ * - LEAP_WIND, LEAP: the leap told by its mark on the floor (JarlState.mark), then in the air; in RAGE,
+ *   the pounce.
+ * - GRAB_WIND, HOLD: the open hand, then the red he lifts (JarlState.held).
+ * - FLURRY: the claws' four cuts, each told by the arm that goes up.
+ * - HOWL_WIND, HOWL: the howl told, then heard: it slows.
  */
 export const ACT = {
   FIGHT: 0,
@@ -54,10 +68,22 @@ export const ACT = {
   AIM: 11,
   ORBS: 12,
   GATHER: 13,
+  ROAR: 14,
+  SWEEP_WIND: 15,
+  SWEEP: 16,
+  THROW_WIND: 17,
+  BARE: 18,
+  LEAP_WIND: 19,
+  LEAP: 20,
+  GRAB_WIND: 21,
+  HOLD: 22,
+  FLURRY: 23,
+  HOWL_WIND: 24,
+  HOWL: 25,
 } as const;
 
 /**
- * The Dictator's health by PHASE, a bar each (the user, 2026-12-24: at each phase its bar must be
+ * A boss's health by PHASE, a bar each: the Dictator's (the user, 2026-12-24: at each phase its bar must be
  * emptied). One pool of 1,760 before (the user, 2026-12-19: "an enormous lot of health"), which made
  * a long and repetitive fight. It is his own pool (Throne.hp), sent in its own snapshot field (16
  * bits): a PlayerState's 5 bits of health hold no more than 31. Cut from
@@ -68,6 +94,9 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.SABER]: 360,
   [PHASE.STORM]: 250,
   [PHASE.SHELL]: 155,
+  // The Jarl's (docs/JARL.md).
+  [PHASE.HUNT]: 320,
+  [PHASE.RAGE]: 300,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */
@@ -92,12 +121,14 @@ export const BOSS_TIME = 600;
 /** A point of the map, x, y (up), z in metres, and the yaw he faces there. */
 export type Seat = [x: number, y: number, z: number, yaw: number];
 
-/** Where the Dictator stands in each phase on a map. */
+/** Where a boss stands in each phase on a map. */
 export interface Lair {
   /** Phase 1: his throne, raised, where he watches the fight. */
   throne: Seat;
   /** Phase 2: the floor of the arena, where he comes down to fight; the storm hangs over it, the shell stands on it. */
   arena: Seat;
+  /** The floor he may stand on, x and z in metres: no step nor leap takes him past it. Absent: the whole map. */
+  bounds?: readonly [x0: number, z0: number, x1: number, z1: number];
 }
 
 /**

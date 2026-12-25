@@ -6,6 +6,8 @@ import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
 import { BOSS_TIME, WAVES } from '../../shared/boss/data';
+import { BOSSES } from '../../shared/boss/kinds';
+import type { BossKind } from '../../shared/boss/kinds';
 import { HOLD, ONLY_ROUND, ROUND, TAKE, WAVE } from '../../shared/assault/data';
 import type { GameMode } from '../../shared/mode';
 import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
@@ -155,6 +157,14 @@ export const BOSS_GOAL = [
   `Beat his three bars within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
 ];
 
+/** The title screen's words on the Jarl's fight (docs/JARL.md), in place of BOSS_GOAL. */
+export const JARL_GOAL = [
+  'The Jarl hunts you with a great axe: step back from the sweep, aside from the throw, off the mark of his leap.',
+  'While his axe is out his hands are empty: strike. When he lifts a mate, shoot him till he lets go.',
+  'His first bar empty, he fights with his claws: each cut that lands gives him health back.',
+  `Hits in a row bring him to one knee; execute him when a bar is empty. Beat his two bars within ${BOSSES.jarl.time / 60} minutes.`,
+];
+
 /** The title screen's words on the landing (assault/), in place of GOAL's; `ranked`, the conquest's one round (Rules.landOnce). */
 export const assaultGoal = (ranked: boolean): string[] => [
   `The attackers land from the sea in barges, a wave every ${WAVE} s, and climb the hill.`,
@@ -173,12 +183,13 @@ export const TACTICS_GOAL = [
 
 /**
  * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
- * `ranked` as rolesOf()'s. A Record over GameMode, so that a new mode fails to compile until it has
+ * `ranked` as rolesOf()'s, `boss` who is fought in mode 'boss'. A Record over GameMode, so that a new mode fails to compile until it has
  * its own.
  */
 export const modeGoal = (
   mode: GameMode,
   ranked = false,
+  boss: BossKind = 'dictator',
 ): [abbr: string, name: string, lines: string[]] =>
   (
     {
@@ -188,7 +199,7 @@ export const modeGoal = (
       zone: ['KOH', 'King of the hill', ZONE_GOAL],
       assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
       escort: ['ESC', 'Escort', ESCORT_GOAL],
-      boss: ['DIC', 'The Dictator', BOSS_GOAL],
+      boss: boss === 'jarl' ? ['JRL', 'The Jarl', JARL_GOAL] : ['DIC', 'The Dictator', BOSS_GOAL],
       assault: ['LND', 'The landing', assaultGoal(ranked)],
       tactics: ['TAC', 'Tactics', TACTICS_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>

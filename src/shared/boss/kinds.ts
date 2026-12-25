@@ -1,0 +1,61 @@
+// The bosses (mode 'boss', Rules.boss): who each is, his phases, his clock, his map and red's number.
+// What they share (bars, posture, stun, execution, rise) is match.ts's; what differs is here, in data.ts
+// (bars) and in each one's own acts (room/boss/).
+import { ROLE } from '../kit';
+import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
+
+export const BOSS_KINDS = ['dictator', 'jarl'] as const;
+export type BossKind = (typeof BOSS_KINDS)[number];
+
+/** Who a boss is. */
+export interface Boss {
+  /** His name in the roster. */
+  name: string;
+  /** His class (ROLE). */
+  role: number;
+  /** His phases (PHASE) in order: the last one's execution is his death. */
+  phases: readonly number[];
+  /** Whether `act` (ACT) is one of his: the wire turns down any other. */
+  plays: (act: number) => boolean;
+  /** Seconds the fight lasts (Rules.timeLimit): at the end he wins. */
+  time: number;
+  /** The map played unless the rules name another (Rules.map). */
+  map: string;
+  /** Red's players at most, the people among them: bots fill up to it. */
+  reds: number;
+}
+
+/** The Jarl's acts: his own, from ROAR to HOWL, and those he shares with the Dictator. */
+const JARL_ACTS: ReadonlySet<number> = new Set([
+  ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...Object.values(ACT).filter(a => a >= ACT.ROAR && a <= ACT.HOWL),
+]);
+
+export const BOSSES: Readonly<Record<BossKind, Boss>> = {
+  dictator: {
+    name: 'The Dictator',
+    role: BOSS_ROLE,
+    phases: [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.SHELL],
+    plays: act => act <= ACT.GATHER,
+    time: BOSS_TIME,
+    map: BOSS_MAP,
+    reds: Infinity,
+  },
+  // The chief of the Krigare capital, Driftwood Cove (docs/JARL.md; the user, 2026-12-25).
+  jarl: {
+    name: 'The Jarl',
+    role: ROLE.HUNTER,
+    phases: [PHASE.HUNT, PHASE.RAGE],
+    plays: act => JARL_ACTS.has(act),
+    time: 480,
+    map: 'landfall',
+    reds: 4,
+  },
+};
+
+/** The boss of a rule set or of a roster's word: none, or an unknown one, is the Dictator. */
+export const bossOf = (kind: unknown): BossKind => BOSS_KINDS.find(k => k === kind) ?? 'dictator';
+
+/** Whose phase `phase` is; undefined for a number that is nobody's. */
+export const bossIn = (phase: number): BossKind | undefined =>
+  BOSS_KINDS.find(k => BOSSES[k].phases.includes(phase));

@@ -4,6 +4,7 @@ import { render } from '../../render';
 import type { Voice } from '../../synth';
 import { SOUND } from '../../sounds';
 import { ALARM, HEAVE, KNEE, STAMPS, THUNDER, TOLL, WARNING, WAVE } from './data';
+import { SHELL } from './shell/data';
 
 /** The fight's sounds, by their SOUND id, as render() reads a table of layers. */
 const LAYERS: Voice[][] = [];
@@ -15,6 +16,7 @@ LAYERS[SOUND.BOSS_KNEE] = KNEE;
 LAYERS[SOUND.BOSS_TOLL] = TOLL;
 LAYERS[SOUND.BOSS_SHOCK] = WAVE;
 LAYERS[SOUND.BOSS_MARK] = ALARM;
+SHELL.forEach((v, i) => (LAYERS[SOUND.BOSS_ASSEMBLE + i] = v));
 
 /** The ids his chunk banks. */
 export const BOSS_SOUNDS: readonly number[] = LAYERS.flatMap((v, id) => (v ? [id] : []));

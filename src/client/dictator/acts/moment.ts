@@ -26,6 +26,19 @@ export interface Moment {
   /** When volleys were told and when some fell, on `t`'s clock: the last few of each (CAST). */
   told: readonly number[];
   bolts: readonly number[];
+  /** He is in his last phase, in his shell of stones or out of it. */
+  shelled: boolean;
+  /** The bursts he throws from it, on `t`'s clock. */
+  throws: readonly Gesture[];
+}
+
+/** A burst he throws: when it was told, its kind (BURST), its bearing off his look (to his left), the way its balls curl, how many came before it. */
+export interface Gesture {
+  at: number;
+  kind: number;
+  off: number;
+  way: number;
+  n: number;
 }
 
 /** The execution's scene, beside the acts' (ACT). */

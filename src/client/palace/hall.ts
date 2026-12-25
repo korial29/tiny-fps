@@ -1,7 +1,7 @@
 // What is drawn in the throne hall over its brushes (shared/palace/): the banners and the red band down the tower's
 // face, the gates, the carpet and the duel's gold ring. Drawn only:
 // each stands within or flush on a brush, or out of reach.
-import { BUNKER, GALLERY, HALL, PARAPET, SPOTS, TERRACE, TOWER } from '../../shared/palace/data';
+import { GALLERY, HALL, PARAPET, SPOTS, STAIR, TERRACE, TOWER } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { GILT } from '../mesh';
@@ -13,7 +13,7 @@ import { glowQuad, texLevel, texWall } from '../shape/textured';
 
 /** The tower's red band under its top on its three faces seen from the hall, and gold trims over it. */
 const tower = (out: number[], red: number) => {
-  const [t, h, back] = [TOWER.top, TOWER.half, BUNKER.back];
+  const [t, h, back] = [TOWER.top, TOWER.half, STAIR.back];
   const [y0, y1] = [t - 1.7, t - 0.9];
   const e = 0.02;
   texWall(out, [-h, back + e], [h, back + e], y0, y1, [0, 0, 1], TEX.PAINT, red);
@@ -29,10 +29,10 @@ const tower = (out: number[], red: number) => {
   }
 };
 
-/** The banners down the tower's face over the bunker: red cloth with gold edges, a rod at the top. */
+/** The banners down the tower's face over the great stair: red cloth with gold edges, a rod at the top. */
 const banners = (out: number[], red: number) => {
   const { n, w, top, foot } = BANNERS;
-  const z = BUNKER.back + 0.06;
+  const z = STAIR.back + 0.06;
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * 3.8;
     const [a, b] = [x - w / 2, x + w / 2];
@@ -102,12 +102,12 @@ const gates = (out: number[]) => {
   }
 };
 
-/** The carpet from red's steps to the barricade before the bunker, and the duel's gold ring. */
+/** The carpet from red's steps to the foot of the great stair (stair.ts takes it up), and the duel's gold ring. */
 const floor = (out: number[], red: number) => {
   const y = 0.02;
-  texLevel(out, -1.5, -15.4, 1.5, TERRACE.z - 2, y, TEX.FABRIC, red, false, 0.5);
+  texLevel(out, -1.5, STAIR.front, 1.5, TERRACE.z - 2, y, TEX.FABRIC, red, false, 0.5);
   for (const s of [1, -1]) {
-    box(out, [s * 1.5 - 0.08, 0, -15.4], [s * 1.5 + 0.08, y + 0.005, TERRACE.z - 2], C.gold);
+    box(out, [s * 1.5 - 0.08, 0, STAIR.front], [s * 1.5 + 0.08, y + 0.005, TERRACE.z - 2], C.gold);
   }
   const [cx, , cz] = SPOTS.arena;
   // The duel's ring, a gold inlay flush in the floor round the middle.

@@ -17,7 +17,8 @@ import {
   PUNCH_MEMORY,
   PUNCH_STUN,
 } from '../constants/health';
-import { FAN } from '../boss/acts';
+import { FAN, SHELL_R } from '../boss/acts';
+import { warded } from '../boss/ward';
 import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
 import { forward, stumble } from '../physics';
@@ -158,6 +159,14 @@ export const striking = {
       ? { ...swingOf(p.state, TAILS), hp: sting(p.state), knock: 0 }
       : (PUNCHES[p.state.cut ?? 0] ?? PUNCHES[0]);
     const seen = strike(this.world, p.state, this.enemies(p, view), blow);
+    const { boss } = this.ctf;
+    if (!xeno && boss && warded(boss) && !seen.some(s => s.id === boss.boss)) {
+      // Fists stop at the Dictator's shell: a blow on its stones is one on him. The blades and the
+      // claws reach him over them.
+      const him = this.enemies(p, view).filter(s => s.id === boss.boss);
+      const reach = blow.reach + SHELL_R - PLAYER_R;
+      seen.push(...strike(this.world, p.state, him, { reach, arc: blow.arc }));
+    }
     const foes = this.players().filter(q => seen.some(s => s.id === q.info.id));
     if (!foes.length) {
       return;

@@ -156,7 +156,7 @@ export const play = (
     );
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
-  const predictor = createPredictor(world, { fog: toldMode() === 'tactics' });
+  const predictor = createPredictor(world, { fog: toldMode() === 'tactics', map: key });
   const audio = createAudio(
     undefined,
     voices ? undefined : [],

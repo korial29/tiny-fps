@@ -22,6 +22,8 @@ import { bargeOff, bargeSpeed } from '../../shared/assault';
 import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
 import { gunsOf, man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
+import { lairOf } from '../../shared/boss';
+import { ward, warded } from '../../shared/boss/ward';
 import { kitOf } from '../../shared/kit';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -64,8 +66,14 @@ const acked = (seq: number, ack: number): boolean => ((ack - seq) & 0xffff) < 0x
  * match, shared/room/view.ts). A player missing then is hidden, not gone: he is drawn only while
  * the snapshot after the drawn time shows him, from its spot when the one before did not, so that
  * one coming out of the fog never slides from where he was last seen nor jumps back in time.
+ * `map`: the map's key, for the Dictator's places on it.
  */
-export const createPredictor = (world: World, { fog = false } = {}): Predictor => {
+export const createPredictor = (
+  world: World,
+  { fog = false, map }: { fog?: boolean; map?: string } = {},
+): Predictor => {
+  /** Where the Dictator's shell stands (boss/ward.ts). */
+  const { arena } = lairOf(map, world.def);
   let id: number | undefined;
   let team = 0;
   /** The rank the kit is built at: a ranked room's alone (World.ranked), as the host's Room.kit(). */
@@ -134,7 +142,11 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       const at = (last?.assault?.t ?? t!) - tide.lanes[on.k].start;
       sail(p, i, world, on, last?.players ?? [], at, kit);
     } else {
+      const { x, z } = p;
       step(p, i, shoreWorld(world, tide.lanes, t), team, armed, solids(p), kit);
+      if (last?.boss && warded(last.boss)) {
+        ward(p, arena, x, z);
+      }
     }
   };
   /** The host's tick after an input: the barges go on, unless the match is over. */

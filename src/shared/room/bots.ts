@@ -131,6 +131,7 @@ export const thinking = {
         aim: throne.aim,
         foe: throne.foe,
         strikes: throne.strikes,
+        bursts: throne.shell.flights.map(f => f.burst),
         boss: throne.boss,
         lair,
         ground: groundOf(this.mapName, lair),

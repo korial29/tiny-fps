@@ -2,7 +2,6 @@
 // segment for each phase's bar, shielded and blue while nothing hurts him, and the line on what he
 // does under it. While he hunts this player his name turns to a red warning and the screen's edges
 // glow. Its own style, in the HUD's shadow root; written only when it changes.
-import { flung } from '../../../shared/boss';
 import type { BossState } from '../../../shared/types';
 import { set } from '../dom';
 import {
@@ -68,9 +67,7 @@ export const createBossBar = (screen: HTMLElement) => {
     edge,
     /** The fight as the last snapshot told it, read by the player `you`; undefined hides the bar. */
     show(b: BossState | undefined, you?: number) {
-      const key = b
-        ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${flung(b.act, b.t)},${b.foe === you}`
-        : '';
+      const key = b ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you}` : '';
       if (key === shown) {
         return;
       }

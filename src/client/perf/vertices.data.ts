@@ -25,7 +25,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // The Dictator's palace, the boss mode's arena (the user, 2026-12-19: a new throne room, no
   // budget limit for the boss): first built 2026-12-19, the crowd on its stands the most of it;
   // 2026-12-19, +83 940: two arms on every spectator, which the vertex shader raises (palace/crowd.ts).
-  palace: { all: 361086, detail: 0 },
+  // 2026-12-25, +19 656: the great stair in the bunker's place, each stone's edges bevelled
+  // (palace/stair.ts, the user).
+  palace: { all: 380742, detail: 0 },
 };
 
 /**

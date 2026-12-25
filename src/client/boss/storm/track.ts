@@ -3,8 +3,8 @@
 // no longer lists it and its ticks had run out by then; one that goes before its time (a new match,
 // room/boss.ts) goes without a bolt. A phase's change drops none: the room lets them all fall. A
 // match that is over freezes the last ones on the wire: they go too. No DOM, no GL.
-import { ACT, PHASE } from '../../../shared/boss/data';
-import { LEAP, RISE_SHOCK, WARN } from '../../../shared/boss/acts';
+import { ACT } from '../../../shared/boss/data';
+import { RISE_SHOCK, WARN } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { Snapshot } from '../../../shared/types';
 import { FALLS_MAX } from './data';
@@ -79,7 +79,7 @@ export const createTrack = () => {
       // The host's ticks since the last one read, a u16 that wraps: several snapshots may have come.
       const gone = seen === undefined ? 0 : (s.tick - seen) & 0xffff;
       seen = s.tick;
-      const { act, t, phase, strikes } = s.boss;
+      const { act, t, strikes } = s.boss;
       const body = s.players.find(p => p.id === him);
       const next: Mark[] = [];
       const [told, fell]: [Mark[], Fall[]] = [[], []];
@@ -112,8 +112,8 @@ export const createTrack = () => {
         }
       }
       marks = next;
-      // The shock leaves RISE_SHOCK before the end of his rise, before his leap to the bunker.
-      const gate = RISE_SHOCK + (phase === PHASE.BUNKER ? LEAP : 0) + SLACK;
+      // The shock leaves RISE_SHOCK before the end of his rise.
+      const gate = RISE_SHOCK + SLACK;
       const off = act === ACT.RISE && t <= gate && rising !== undefined && rising > gate;
       if (off && body) {
         [wave.x, wave.y, wave.z, wave.at] = [body.x, body.y, body.z, now];

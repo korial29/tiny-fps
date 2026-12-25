@@ -32,6 +32,10 @@ export const LOUD: Record<number, number> = {
   [SOUND.BOSS_BOLT]: 2,
   [SOUND.BOSS_WIND]: 3,
   [SOUND.BOSS_TOLL]: 2,
+  // His shell's (2026-12-25): the end of his pause must be heard over the player's own fire; a ball
+  // passing close stays faint, under it.
+  [SOUND.BOSS_ALERT]: 3,
+  [SOUND.BOSS_PASS]: -5,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -80,4 +84,6 @@ export const GROUP =
   '22' +
   // BOSS_WARN to BOSS_SHOCK: the Dictator's fight, with the weapons; BOSS_MARK with the events.
   '2222222' +
-  '5';
+  '5' +
+  // BOSS_ASSEMBLE to BOSS_BLOW: his shell of stones, with the weapons.
+  '22222222222222';

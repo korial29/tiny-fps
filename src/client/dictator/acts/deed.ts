@@ -7,7 +7,8 @@ import type { PlayerState } from '../../../shared/types';
 import { inv } from '../../body/constants';
 import { PARENT, RESTS, axis, mul, turn } from '../../rig';
 import type { Pose, Quat, solve } from '../../rig';
-import { actOf, volleysOf } from '../state';
+import { actOf, throwsOf, volleysOf } from '../state';
+import type { Throw } from '../state';
 import { BLEND, BROKEN, IN, OUT } from './data';
 import { EXECUTION } from './moment';
 import { SCENES } from './scenes';
@@ -38,13 +39,13 @@ export interface Deed {
   seen: readonly number[];
   told: number[];
   bolts: number[];
+  /** It is in his last phase; and the last bursts he threw from his shell, each with the `t` it was told at. */
+  shelled: boolean;
+  throws: (Throw & { at: number })[];
 }
 
 /** How many of the last volleys he still moves with. */
 const FELT = 4;
-
-/** Seconds his act may be told before his body, drawn a little in the past, follows it. */
-const TOLD = 0.4;
 
 /** The volleys told and fallen since `d` last looked, noted at its `t`. */
 const feel = (d: Deed): void => {
@@ -57,6 +58,16 @@ const feel = (d: Deed): void => {
   });
   if (now.some((n, i) => n !== d.seen[i])) {
     d.seen = [...now];
+  }
+};
+
+/** The bursts told since `d` last looked: told a moment before it, or by the act before, too. */
+const throwing = (d: Deed): void => {
+  for (const b of throwsOf()) {
+    if (!d.throws.some(o => o.id === b.id)) {
+      d.throws.push({ ...b, at: d.t - b.t / TICK_HZ });
+      d.throws.splice(0, d.throws.length - FELT);
+    }
   }
 };
 
@@ -75,13 +86,6 @@ const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Po
 /** The scenes that hold him on his knees: what follows one does not throw him to them again. */
 const DOWN: number[] = [ACT.KNEEL, ACT.BROKEN, EXECUTION];
 
-/** Whether `d`, started on the floor, leaves it now: thrown out of his bunker (docs/BOSS.md), told before he is drawn off it. */
-const tossed = (d: Deed, p: PlayerState): boolean =>
-  d.scene === ACT.BROKEN && !p.ground && !d.falls && !d.fell && d.t < TOLD;
-
-/** The acts told with the saber alone: in his bunker, the launcher on his shoulder, his plain stance has them. */
-const BLADED: number[] = [ACT.REST, ACT.WINDUP];
-
 /** Whether he is on his knees in `d`: he dies from there. */
 export const kneels = (d: Deed | undefined): boolean => !!d && DOWN.includes(d.scene);
 
@@ -95,22 +99,22 @@ export const deedOn = (
   if (p.down) {
     return undefined;
   }
-  const told = actOf();
-  const { left } = told;
-  const act = told.phase === PHASE.BUNKER && BLADED.includes(told.act) ? ACT.FIGHT : told.act;
+  const { act, left, phase } = actOf();
   // Others are drawn a little in the past (their snapshots eased), his act is told at once: an
   // execution under way is played to its end whatever the act says by then.
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
   const scene = taken ? EXECUTION : act;
   const ends = left > 0 ? left / TICK_HZ : Infinity;
-  const off = !!d && d.scene === scene && tossed(d, p);
-  if (d?.scene === scene && !off) {
+  if (d?.scene === scene) {
     d.t += dt;
     d.falls &&= !p.ground;
     d.fell = d.falls ? d.t : d.fell;
     if (scene === ACT.CAST) {
       feel(d);
+    }
+    if (d.shelled) {
+      throwing(d);
     }
     // Run on with the time, never far from the last told, which comes in steps.
     const on = d.left - dt;
@@ -129,7 +133,7 @@ export const deedOn = (
   }
   const falls = !p.ground && (scene === ACT.KNEEL || scene === ACT.BROKEN);
   const felled = scene === ACT.RISE && d?.scene === EXECUTION;
-  return {
+  const next: Deed = {
     scene,
     on: !!SCENES[scene],
     t: scene === ACT.BROKEN && kneels(d) && !falls ? BROKEN.fall[1] + 0.1 : 0,
@@ -141,9 +145,15 @@ export const deedOn = (
     yaw: felled ? d!.yaw : 0,
     falls,
     fell: 0,
-    after: (off ? d?.after : d?.scene) ?? ACT.FIGHT,
+    after: d?.scene ?? ACT.FIGHT,
     seen: [...volleysOf()],
     told: [],
     bolts: [],
+    shelled: phase === PHASE.SHELL,
+    throws: [],
   };
+  if (next.shelled) {
+    throwing(next);
+  }
+  return next;
 };

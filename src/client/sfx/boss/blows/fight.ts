@@ -1,8 +1,9 @@
 // The Dictator's fight heard, from the snapshots (docs/BOSS.md): each act he takes once, where he
-// stands; the storm's bolts and his shock wave as they are drawn (boss/storm/ear.ts); the own player
-// becoming his mark. In his chunk (dictator.ts), handed each snapshot by cue.ts.
+// stands; the storm's bolts and his shock wave as they are drawn (boss/storm/ear.ts), his shell too
+// (shell/hear.ts); the own player becoming his mark. In his chunk (dictator.ts), handed each snapshot by cue.ts.
 import { ACT } from '../../../../shared/boss/data';
 import type { BossState, Snapshot } from '../../../../shared/types';
+import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import { hunts } from '../../../hud/boss/logic';
 import type { Vec3 } from '../../../mesh';
@@ -10,6 +11,7 @@ import { bossId } from '../../../survival/look';
 import type { Audio } from '../../audio';
 import { SOUND } from '../../sounds';
 import { BOSS_SOUNDS, bossSamples } from './render';
+import { createShellHearing } from './shell/hear';
 import { createVolley } from './volley';
 
 /** What the fight's sounds read of a snapshot. */
@@ -43,8 +45,9 @@ export const createFight = (
   let marked = false;
   /** Cuts the wind-up's sound short. */
   let cut: (() => void) | undefined;
-  const warn = createVolley(audio, SOUND.BOSS_WARN, random);
-  const fall = createVolley(audio, SOUND.BOSS_BOLT, random);
+  const warn = createVolley(audio, () => SOUND.BOSS_WARN, random);
+  const fall = createVolley(audio, () => SOUND.BOSS_BOLT, random);
+  hearShell(createShellHearing(audio, random, clock));
   hearStorm(({ told, fell, wave }, eye) => {
     const now = clock();
     const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];

@@ -3,7 +3,7 @@
 // dais behind the Dictator's place, a red canopy on four gold posts over it, two standards, and the
 // steel backdrop behind with his great sun on a red field under a crown of gold spikes. Drawn only:
 // the backdrop's brush and the tower carry it, out of reach.
-import { BUNKER, SCREEN, SPOTS, TOWER } from '../../shared/palace/data';
+import { SCREEN, SPOTS, STAIR, TOWER } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { GILT, basis } from '../mesh';
@@ -19,7 +19,7 @@ const [X, Y, Z] = SPOTS.throne;
 /** The seat, its dais and the carpet before it; `k` scales a man's throne. */
 const seat = (out: number[], red: number) => {
   const k = THRONE.k;
-  texLevel(out, X - 1.4, Z - 1, X + 1.4, BUNKER.back - 0.1, Y + 0.02, TEX.FABRIC, red, false, 0.5);
+  texLevel(out, X - 1.4, Z - 1, X + 1.4, STAIR.back - 0.1, Y + 0.02, TEX.FABRIC, red, false, 0.5);
   // The seat's front stands 1 m behind his place, the dais two steps under it.
   const f = Z - 1;
   box(out, [X - 1.9 * k, Y, f - 2 * k], [X + 1.9 * k, Y + 0.15 * k, f + 0.2], C.iron);

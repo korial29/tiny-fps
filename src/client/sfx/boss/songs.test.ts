@@ -112,7 +112,7 @@ it('opens every variation on the palace’s leitmotif, in D minor: its third fla
   }
 });
 
-it('rises in tempo phase by phase: the bunker the fastest', () => {
-  const all = [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.BUNKER].map(p => BPM[TUNE_OF[p]]);
+it('rises in tempo phase by phase: the shell’s, the bunker’s tune, the fastest', () => {
+  const all = [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.SHELL].map(p => BPM[TUNE_OF[p]]);
   expect(all).toEqual([...new Set(all)].sort((a, b) => a - b));
 });

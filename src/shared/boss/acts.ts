@@ -26,11 +26,6 @@ export const KNEEL_HURT = 1.5;
 export const BROKEN = secs(7);
 /** On the last bar the person alone takes him (the user's kill), for that long; then he dies by himself. */
 export const BROKEN_LAST = secs(12);
-/**
- * Before that he is thrown out of his bunker, over its slab, to the arena, where everyone sees his end
- * (2026-12-25: it played in the bunker's dark): his stun's clock then starts at BROKEN_LAST + FLUNG.
- */
-export const FLUNG = secs(1.2);
 /** While a person is up, a bot leaves him the execution for that long. */
 export const BROKEN_FIRST = secs(5);
 /** The share of the next bar an execution leaves him; nobody came, he has it whole. */
@@ -39,13 +34,12 @@ export const EXECUTED = 0.85;
 /**
  * Back up into the next phase, untouchable for RISE; RISE_SHOCK ticks before its end a wave throws back whoever
  * stands within SHOCK_R (a stumble at SHOCK_PUSH m/s, no damage). From his throne he glides down to the
- * arena over it, with the wave as he lands. To his bunker it lasts RISE_FAR: he rises, then leaps
- * over the hall and down his hatch in LEAP ticks (no teleport for the snapshots).
+ * arena over it, with the wave as he lands. Into his shell he glides to the arena's middle, GLIDE
+ * ticks before the wave: up from his knee first, there as the last stones lock.
  */
 export const RISE = secs(2);
 export const RISE_SHOCK = secs(0.5);
-export const LEAP = secs(2);
-export const RISE_FAR = RISE + LEAP;
+export const GLIDE = secs(0.9);
 export const SHOCK_R = 5;
 export const SHOCK_PUSH = 9;
 
@@ -102,8 +96,8 @@ export const CHARGE_FEEL = 0.9;
 export const CHARGE_KNEE = 0.7;
 
 /**
- * No two of his blows land on one red within SPARE, his rockets too: the two of a volley took 10 from
- * a marine's 8, a full-health kill in one blow (2026-12-24).
+ * No two of his blows land on one red within SPARE, his balls of energy too: two rockets of a volley
+ * took 10 from a marine's 8, a full-health kill in one blow (2026-12-24).
  */
 export const SPARE = secs(0.6);
 /** Radians between the arcs of energy he throws in a fan of three, under half his bar. */
@@ -140,12 +134,81 @@ export const [OUTER_N, OUTER_AT] = [12, 11];
 export const [RAKE_ROWS, RAKE_STEP, RAKE_GAP] = [6, 4, 33];
 export const [RAKE_SLOTS, RAKE_W] = [8, 3.6];
 
-// --- The bunker.
+// --- The shell (the user, 2026-12-25): the attack, the pause, the stones; the balls are below.
 
-/** Volleys before the launcher is too hot, and how long it cools: he is open then. */
-export const [VOLLEYS, COOL] = [3, secs(3)];
-/** Under half his bar, a last wave of guards, once. */
-export const LAST_WAVE = 3;
-/** A red within SHOVE_FROM: told SHOVE_WIND ahead, he throws out whoever is within SHOVE_R; one each SHOVE_GAP. */
-export const [SHOVE_FROM, SHOVE_R, SHOVE_PUSH] = [3, 3.5, 11];
-export const [SHOVE_WIND, SHOVE_GAP] = [secs(0.6), secs(8)];
+/** He floats that high over the arena's floor, and does not move. */
+export const FLOAT = 0.35;
+/** After his attack he gathers his energy for GATHER ticks; the last GATHER_WARN warn of the next one. */
+export const [GATHER, GATHER_WARN] = [secs(5), secs(0.8)];
+/** The share of a shot the shell lets through while he attacks. */
+export const ORBS_HURT = 0.5;
+/** What a stone that breaks takes off the bar, over the damage that broke it: its splinters hurt him alone (the user's choice). */
+export const STONE_BURST = 2;
+/**
+ * The shell's outside, metres from his axis: the widest row's blocks at their corners as drawn
+ * (client/boss/shell/data.ts SIZES). Nobody's body goes in (ward.ts); one it shuts on is pushed out
+ * WARD_OUT metres a tick, a run's speed.
+ */
+export const [SHELL_R, WARD_OUT] = [2.05, 0.1];
+/**
+ * A red whose middle comes within SHOVE_FROM touches the shell: told SHOVE_WIND ahead, whoever is
+ * within SHOVE_R is thrown out at SHOVE_PUSH m/s, unhurt; one each SHOVE_GAP. SHOVE_FROM is a hand past
+ * where the shell stops a body (ward.ts WARD_R, 2.45 m); a blade reaches him from outside both (3 m).
+ */
+export const [SHOVE_FROM, SHOVE_R, SHOVE_PUSH] = [2.55, 3, 11];
+export const [SHOVE_WIND, SHOVE_GAP] = [secs(0.6), secs(2)];
+
+/** Patterns one after the other in an attack, and under half his bar. */
+export const [SEQUENCE, SEQUENCE_LOW] = [2, 3];
+/** Ticks between the last ball of a pattern and the first of the next, told. */
+export const PAUSE = secs(0.5);
+/** The last balls die out within that much of GATHER. */
+export const DIE_OUT = secs(1);
+
+// --- The balls of energy (orbs.ts).
+
+/** A ball's radius, and what it takes. */
+export const [ORB_R, ORB_HIT] = [0.45, 2];
+/** A ball that only grazes a body, by that much, spares it. */
+export const ORB_GRACE = 0.1;
+/** A burst's balls swell on the shell for ORB_TELL before the first leaves; each swells ORB_GROW, and dies out over ORB_FADE. */
+export const [ORB_TELL, ORB_GROW, ORB_FADE] = [secs(0.5), 18, 15];
+/** They leave that far from his middle. */
+export const LEAVE = 1.7;
+/** The height of the spirals' and the rings' balls over the arena's floor: over the low cover (1 m), under a head, into a crouched body. */
+export const ORB_Y = 1.15;
+/**
+ * A ball goes out at `v` m/s and aside at `curl` times that, always the same way (a curve that
+ * opens round him): 6.5 to 8 m/s in all, up to `range` metres off his middle.
+ *
+ * Spiral: `arms` arms, a ball down each every `every` ticks, `shots` times, the arms turning at
+ * `turn` rad/s: 3.2 m/s at 8 m, a walk; they come round on who stands still within 2 s.
+ */
+export const SPIRAL = {
+  ...{ v: 5.5, curl: 0.7, range: 22 },
+  ...{ arms: 8, shots: 20, every: 10, turn: 0.4 },
+} as const;
+/**
+ * Rings: `rings` circles `gap` ticks apart, each with `doors` openings alike of `open` radians from ball to
+ * ball (3.5 m clear at 8 m), `n` balls between two of them. Three doors, not one: each red
+ * has one within a run. They move by `step` radians from a ring to the next: 3 m at 8 m, a run at 3.6 m/s. The first is `from` off the mark.
+ */
+export const RINGS = {
+  ...{ v: 5.5, curl: 0.7, range: 22 },
+  ...{ rings: 4, gap: 51, doors: 3, open: 0.55, n: 11, step: 0.38, from: 0.4 },
+} as const;
+/**
+ * Fans: `volleys` of `n` balls `apart` radians one from the next, `gap` ticks between two, the middle one
+ * thrown at a red's chest wherever he stands: up from `y` over the floor, then falling by `drop` m
+ * a square metre of way, over a gallery's parapet. They
+ * curl enough to come round the hall's columns.
+ */
+export const FANS = {
+  ...{ v: 7, curl: 0.62, range: 38 },
+  ...{ volleys: 6, gap: 30, n: 5, apart: 0.45, y: 2.2, drop: 0.018 },
+} as const;
+/** Wave: `rings` whole circles of `n` balls, `y` over the floor, `gap` ticks apart: jumped over. */
+export const WAVE = {
+  ...{ v: 6, curl: 0.5, range: 22 },
+  ...{ rings: 3, gap: 72, n: 42, y: 0.4 },
+} as const;

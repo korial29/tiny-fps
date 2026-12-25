@@ -1,7 +1,6 @@
 import { gap2 } from '../../shared/rover/seats';
 import { vacant } from '../../shared/rover/vacant';
 
-import { flung } from '../../shared/boss';
 import { ACT } from '../../shared/boss/data';
 import { SHIP } from '../../shared/ship/constants';
 import { altitude, limits } from '../../shared/ship/pilot';
@@ -22,11 +21,8 @@ type World = ReturnType<typeof build>;
 type Hud = ReturnType<typeof createHud>;
 type Seat = { rover: number; seat: 0 | 1 } | undefined;
 
-/** Whether the Dictator may be executed: stunned, and not still flying out of his bunker. */
-const broken = (): boolean => {
-  const { act, left } = actOf();
-  return act === ACT.BROKEN && !flung(act, left);
-};
+/** Whether the Dictator may be executed: stunned. */
+const broken = (): boolean => actOf().act === ACT.BROKEN;
 
 /** The prompt that goes with the rovers (a glory kill, a seat, the way out), the speed, and the ship's gauges. */
 export const rideHud = (

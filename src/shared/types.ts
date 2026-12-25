@@ -698,6 +698,19 @@ export interface Strike {
   t: number;
 }
 
+/** Balls of energy thrown at once by the Dictator (boss/orbs.ts orbsOf() places each of them). */
+export interface Burst {
+  /** BURST: which pattern's. */
+  kind: number;
+  /** Ticks since it was told, exact on the wire (4,095 at most). */
+  t: number;
+  /** Where it is thrown, radians, in the wire's steps. */
+  yaw: number;
+  pitch: number;
+  /** A byte: bit 0 the way its balls curl. */
+  seed: number;
+}
+
 /**
  * The Dictator's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (1 to 4), phase
  * 1's wave (0 to 3) and the guards standing (15 at most), and the health left of his phase's own
@@ -716,6 +729,10 @@ export interface BossState {
   foe: number;
   /** The lightning about to fall (STRIKES_MAX at most). */
   strikes: Strike[];
+  /** The stones of his shell in place, a bit each (boss/stones.ts stoneAt()); all of them before SHELL. */
+  stones: number;
+  /** The balls of energy he has thrown, by bursts, the oldest first (BURSTS_MAX at most). */
+  bursts: Burst[];
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */

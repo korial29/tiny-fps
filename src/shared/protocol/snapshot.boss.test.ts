@@ -1,13 +1,15 @@
 // The Dictator's fight on the wire (protocol/boss.ts): a byte of its own after the zone's, 0 in
 // every other mode, else his phase and wave, his guards standing and his act, his health, his act's
-// time, his mark and his lightning.
+// time, his mark, his lightning, his balls of energy and the stones of his shell.
 import { describe, expect, it } from 'vitest';
 import { ACT, BARS, PHASE } from '../boss/data';
+import { burst } from '../boss/orbs';
+import { WHOLE } from '../boss/stones';
 import type { BossState, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';
 import { bytes, player } from '../../../test/snapshot';
 import { SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
-import { SNAP_BOSS, SNAP_HIM, STRIKES_MAX } from './boss';
+import { BURSTS_MAX, SNAP_BOSS, SNAP_BURST, SNAP_HIM, SNAP_STRIKE, STRIKES_MAX } from './boss';
 import { SNAP_ASSAULT } from './assault';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
@@ -33,6 +35,8 @@ const him = (over: Partial<BossState> = {}): BossState => ({
   t: 0,
   foe: -1,
   strikes: [],
+  stones: WHOLE,
+  bursts: [],
   ...over,
 });
 
@@ -44,7 +48,7 @@ describe('snapshot: the Dictator', () => {
       him({ phase: PHASE.SABER, wave: 3, left: 0, hp: 77, act: ACT.WINDUP, t: 44, foe: 6 }),
       him({ phase: PHASE.SABER, wave: 3, left: 0, act: ACT.AIM, t: 48, foe: 2 }),
       him({ phase: PHASE.STORM, wave: 3, act: ACT.SINK, t: 240, foe: 0 }),
-      him({ phase: PHASE.BUNKER, wave: 3, left: 0, hp: 0, act: ACT.BROKEN, t: 720 }),
+      him({ phase: PHASE.SHELL, wave: 3, left: 0, hp: 0, act: ACT.BROKEN, t: 720, stones: 0 }),
     ]) {
       const back = decodeSnapshot(encodeSnapshot(frame({ boss, balls: [], doors: [0.5] })))!;
       expect(back.boss).toEqual(boss);
@@ -67,14 +71,47 @@ describe('snapshot: the Dictator', () => {
     expect(back.t).toBe(4);
   });
 
-  it('is a byte, 0, in every other mode, and seven bytes with him', () => {
+  it('carries each burst of balls to the tick and the step, BURSTS_MAX at most, and the stones left', () => {
+    const bursts = Array.from({ length: BURSTS_MAX + 2 }, (_, k) => ({
+      ...burst(k % 5, k - 6.3, 0.02 * k - 0.1, k * 37),
+      t: 31 * k,
+    }));
+    const boss = him({
+      phase: PHASE.SHELL,
+      act: ACT.ORBS,
+      strikes: [{ x: 1, y: 0, z: 1, t: 9 }],
+      stones: 0xa50f3c,
+      bursts,
+    });
+    const buf = encodeSnapshot(frame({ boss }));
+    expect(bytes(buf)).toHaveLength(
+      AT + SNAP_HIM + SNAP_STRIKE + BURSTS_MAX * SNAP_BURST + SNAP_ASSAULT,
+    );
+    expect(decodeSnapshot(buf)!.boss).toEqual({ ...boss, bursts: bursts.slice(0, BURSTS_MAX) });
+    expect(decodeSnapshot(buf.slice(0, AT + SNAP_HIM + SNAP_STRIKE + 9))).toBeNull();
+  });
+
+  it('is a byte, 0, in every other mode, and eleven bytes with him', () => {
     expect(SNAP_BOSS).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('boss');
     const boss = him({ phase: PHASE.SABER, wave: 3, left: 0, hp: 300, act: ACT.KNEEL, t: 8 });
     const buf = bytes(encodeSnapshot(frame({ boss })));
     expect(buf).toHaveLength(AT + SNAP_HIM + SNAP_ASSAULT);
-    expect(buf.slice(AT)).toEqual([2 | (3 << 3), ACT.KNEEL << 4, 1, 44, 2, 255, 0, 0]);
+    expect(buf.slice(AT)).toEqual([
+      2 | (3 << 3),
+      ACT.KNEEL << 4,
+      1,
+      44,
+      2,
+      255,
+      0,
+      0,
+      255,
+      255,
+      255,
+      0,
+    ]);
   });
 
   it('caps the guards at 15, and refuses a byte with no phase, or a frame cut short', () => {

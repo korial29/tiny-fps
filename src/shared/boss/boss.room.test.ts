@@ -17,7 +17,7 @@ import { build } from '../world';
 import { input, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { lairOf } from '.';
-import { BROKEN, BROKEN_LAST, FLUNG, EXECUTED, RISE, RISE_FAR } from './acts';
+import { BROKEN, BROKEN_LAST, EXECUTED, RISE } from './acts';
 import {
   ACT,
   ATTACKERS,
@@ -225,12 +225,12 @@ describe('the Dictator: his bars', () => {
   it('starts each phase with its own weapon in hand, executed or risen alone', () => {
     const arms = {
       [PHASE.STORM]: { blade: false, wield: false, rocketed: false, rockets: -1 },
-      [PHASE.BUNKER]: { blade: false, wield: false, rocketed: true, rockets: 24 },
+      [PHASE.SHELL]: { blade: false, wield: false, rocketed: false, rockets: -1 },
     };
     for (const executed of [true, false]) {
       const { room, throne, boss, empty } = saber();
       expect(boss().state).toMatchObject({ blade: true, wield: true });
-      for (const phase of [PHASE.STORM, PHASE.BUNKER] as const) {
+      for (const phase of [PHASE.STORM, PHASE.SHELL] as const) {
         empty();
         room.tick();
         if (executed) {
@@ -241,7 +241,7 @@ describe('the Dictator: his bars', () => {
         room.tick();
         expect(throne).toMatchObject({ phase, act: ACT.RISE });
         expect(boss().state).toMatchObject(arms[phase]);
-        ticks(room, RISE_FAR + 2);
+        ticks(room, RISE + 2);
         expect(boss().state).toMatchObject(arms[phase]);
       }
     }
@@ -284,13 +284,15 @@ describe('the Dictator: his bars', () => {
 
   it('dies of his last bar: red wins at once', () => {
     const { room, throne, boss, c, end, empty } = saber();
-    throne.phase = PHASE.BUNKER;
-    throne.hp = BARS[PHASE.BUNKER];
+    throne.phase = PHASE.SHELL;
+    throne.hp = BARS[PHASE.SHELL];
     throne.resume();
     room.tick();
-    expect(boss().state).toMatchObject({ blade: false, wield: false, rockets: 24 });
+    expect(boss().state).toMatchObject({ blade: false, wield: false, rockets: -1 });
+    // Open: his shell takes half of a shot while he throws.
+    throne.go(ACT.GATHER, 60);
     empty();
-    ticks(room, FLUNG + BROKEN_LAST - 1);
+    ticks(room, BROKEN_LAST - 1);
     expect(boss().state.down).toBe(0);
     ticks(room, 1 + SNAP_EVERY);
     expect(boss().state.down).toBeGreaterThan(0);
@@ -329,7 +331,7 @@ describe('the Dictator: his lairs', () => {
   it('stands over a floor at each of his places, with room to stand', () => {
     for (const [key, lair] of Object.entries(LAIRS)) {
       const w = build(mapOf(key));
-      for (const [x, y, z] of [lair.throne, lair.arena, lair.bunker]) {
+      for (const [x, y, z] of [lair.throne, lair.arena]) {
         expect(floorAt(w, x, z, y + 0.5)).toBe(y);
         expect(canStand({ x, y, z } as never, w)).toBe(true);
       }

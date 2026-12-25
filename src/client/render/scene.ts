@@ -177,6 +177,16 @@ export type Decor = {
    * (CtfScene.duel). What it draws glows and casts no shadow.
    */
   storm?: () => (out: Out, eye: Vec3, now: number, duel: CtfScene['duel']) => void;
+  /**
+   * The drawer of the Dictator's shell of stones and of his balls of energy (boss/shell/), which the
+   * palace's chunk brings, made with the renderer: each frame `solids` reads the latest snapshot at the
+   * time `now` (s) and hands the stones, which cast shadows, as pieces of the store; then `glows`
+   * appends what glows.
+   */
+  shell?: (world: World) => {
+    solids: (pieces: Pieces, now: number, duel: CtfScene['duel']) => void;
+    glows: (out: Out, eye: Vec3) => void;
+  };
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

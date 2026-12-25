@@ -3,10 +3,10 @@
 // while nothing hurts him, the warning to the player he hunts, and the view hidden with no Dictator.
 import { describe, expect, it } from 'vitest';
 import { ACT, BARS, PHASE } from '../../../shared/boss/data';
+import { WHOLE } from '../../../shared/boss/stones';
 import type { BossState } from '../../../shared/types';
 import { bossLine } from './logic';
 import { createBossBar } from './view';
-import { BROKEN_LAST } from '../../../shared/boss/acts';
 import { BANNER_TOP, BAR_TOP } from './data';
 
 const him = (over: Partial<BossState> = {}): BossState => ({
@@ -18,6 +18,8 @@ const him = (over: Partial<BossState> = {}): BossState => ({
   t: 0,
   foe: -1,
   strikes: [],
+  stones: WHOLE,
+  bursts: [],
   ...over,
 });
 const throne = (wave: number, left: number) => him({ phase: PHASE.THRONE, wave, left });
@@ -44,28 +46,24 @@ describe('the Dictator’s bar', () => {
       150 / BARS[PHASE.STORM],
       1,
     ]);
-    expect(bossLine(him({ phase: PHASE.BUNKER, hp: 0 })).fills).toEqual([0, 0, 0]);
+    expect(bossLine(him({ phase: PHASE.SHELL, hp: 0 })).fills).toEqual([0, 0, 0]);
   });
 
-  it('says what he does: on his knee, stunned, rising, his launcher too hot', () => {
+  it('says what he does: on his knee, stunned, rising, in his shell', () => {
     expect(bossLine(him({ act: ACT.KNEEL })).text).toBe('ON HIS KNEE · STRIKE');
     expect(bossLine(him({ act: ACT.BROKEN, hp: 0 }))).toMatchObject({
       broken: true,
       text: 'BROKEN · E TO EXECUTE',
     });
-    // Still flying out of his bunker, nobody takes him.
-    expect(
-      bossLine(him({ phase: PHASE.BUNKER, act: ACT.BROKEN, hp: 0, t: BROKEN_LAST + 4 })),
-    ).toMatchObject({ broken: false, text: 'BLOWN OUT OF HIS BUNKER' });
     // Each blow's own tell, the charge's (AIM) and the heavy blow's (WINDUP).
     expect(bossLine(him({ act: ACT.AIM })).text).toContain('CHARGE');
     expect(bossLine(him({ act: ACT.WINDUP })).text).not.toContain('CHARGE');
     expect(bossLine(him({ act: ACT.RISE })).shield).toBe(true);
-    const [duel, bunker] = [PHASE.SABER, PHASE.BUNKER].map(
-      phase => bossLine(him({ phase, act: ACT.REST })).text,
+    const [throws, gathers] = [ACT.ORBS, ACT.GATHER].map(
+      act => bossLine(him({ phase: PHASE.SHELL, act })).text,
     );
-    expect(duel).not.toBe(bunker);
-    expect(bossLine(him({ phase: PHASE.BUNKER, left: 2 })).text).toContain('2 GUARDS LEFT');
+    expect(throws).toContain('GAP');
+    expect(gathers).toContain('SHOOT');
   });
 
   it('warns the player he hunts, and him alone, till he kneels', () => {

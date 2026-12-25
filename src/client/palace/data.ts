@@ -12,7 +12,7 @@ export const C: Record<'gold' | 'red' | 'deep' | 'iron' | 'steel' | 'void', numb
   red: [0.62, 0.05, 0.04],
   /** A darker red for the banners' backs and folds. */
   deep: [0.32, 0.03, 0.03],
-  /** Gunmetal: frames, the bunker's shutters, the stands' rails. */
+  /** Gunmetal: frames, the stands' rails. */
   iron: [0.16, 0.17, 0.2],
   /** Pale steel: the columns' shafts. */
   steel: [0.46, 0.5, 0.56],
@@ -105,8 +105,8 @@ export const FLUTES = { n: 24, dip: 0.05 } as const;
 export const BRAZIER = { r: 1, flame: 1.4 } as const;
 
 /**
- * The banners hung down the tower's face over the bunker: how many, their width, and their top and
- * foot heights (over the bunker's roof).
+ * The banners hung down the tower's face over the great stair: how many, their width, and their top and
+ * foot heights (over the stair's landing).
  */
 export const BANNERS = { n: 3, w: 1.6, top: 9.4, foot: 4.2 } as const;
 
@@ -144,3 +144,21 @@ export const THRONE = {
   canopy: { x: 3.6, z: [-30.6, -35.9] as [number, number], top: 16.2, deep: 1 },
   sun: { r: 3.8, y: 22.2 },
 };
+
+/**
+ * The great stair's stones (client/palace/stair.ts; shared/palace/data.ts STAIR): courses
+ * `course` high from the foot (two steps; what is left at the top a thinner one) of stones about
+ * `long`, a step's `step`, each joint shifted by up to `jitter` of a stone and the
+ * courses staggered by half; edges cut `bevel` deep; the texture `k` a metre.
+ */
+export const MASONRY = {
+  course: 0.8,
+  long: 1.6,
+  step: 2.4,
+  jitter: 0.16,
+  bevel: 0.035,
+  k: 0.5,
+} as const;
+
+/** The carpet up the stair: half its width and its gold edges', as on the floor (hall.ts). */
+export const RUNNER = { half: 1.5, edge: 0.08, lift: 0.02, rod: 0.025 } as const;

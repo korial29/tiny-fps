@@ -1,15 +1,14 @@
-// The Dictator off the floor (docs/BOSS.md "STORM"): the host moves him by his act instead of the
-// physics, smoothly, for nobody predicts him (he is a bot): he sways high, sinks low, falls to his
-// knee, and leaps from one of his places to the next.
+// The Dictator off the floor (docs/BOSS.md "STORM", "SHELL"): the host moves him by his act instead
+// of the physics, smoothly, for nobody predicts him (he is a bot): he sways high, sinks low, falls to
+// his knee, comes down from his throne, and floats still in his shell.
 import { lairOf } from '../../boss';
 import {
-  BROKEN_LAST,
   FALL_ACCEL,
-  FLUNG,
+  FLOAT,
   FLY,
   FLY_ACCEL,
+  GLIDE,
   HIGH,
-  LEAP,
   LOW,
   RISE,
   RISE_SHOCK,
@@ -33,17 +32,8 @@ const DT = 1 / TICK_HZ;
 const TURN = 0.06;
 /** How near the wished spot he slows down: his speed is that many times the metres left, a second. */
 const EASE = 3;
-/** The leap down from his throne rises that much over the straight line; into his bunker he passes OVER its hatch. */
-const [ARCH, OVER] = [3, 7];
-/** Ticks before the end of his leap to his bunker that he is down. */
-const LANDED = 6;
-/** The share of the leap to his bunker spent over the hall, the rest down the hatch. */
-const ACROSS = 0.65;
-/**
- * Thrown out of his bunker: TOSS metres up in the first TOSS_UP of the time, then falling all the
- * way; he goes across from TOSS_OUT on, once over the slab (4.4 m), by the hatch when he stood within UNDER of it.
- */
-const [TOSS, TOSS_UP, TOSS_OUT, UNDER] = [7, 0.3, 0.15, 3];
+/** His way down from his throne rises that much over the straight line. */
+const ARCH = 3;
 
 const smooth = (u: number): number => u * u * (3 - 2 * u);
 const mix = (a: Vec3, b: Vec3, u: number): Vec3 => [
@@ -52,47 +42,17 @@ const mix = (a: Vec3, b: Vec3, u: number): Vec3 => [
   a[2] + (b[2] - a[2]) * u,
 ];
 
-/** Where the leap from `a` to `b` is at `u` of its time: an arch, or over the bunker then down its hatch. */
-export const leapAt = (a: Vec3, b: Vec3, down: boolean, u: number): Vec3 => {
-  if (!down) {
-    const at = mix(a, b, smooth(u));
-    return [at[0], at[1] + ARCH * 4 * u * (1 - u), at[2]];
-  }
-  const over: Vec3 = [b[0], b[1] + OVER, b[2]];
-  if (u >= ACROSS) {
-    return mix(over, b, smooth((u - ACROSS) / (1 - ACROSS)));
-  }
-  // Up before across: clear of the bunker's walls.
-  const v = u / ACROSS;
-  const [x, , z] = mix(a, over, smooth(v));
-  return [x, a[1] + (over[1] - a[1]) * smooth(Math.min(1, v * 1.8)), z];
+/** Whether his RISE takes him to another place now: down to the arena, or, once up from his knee, to its middle into his shell. */
+export const gliding = (throne: Throne): boolean =>
+  throne.act === ACT.RISE &&
+  (throne.phase === PHASE.SABER ||
+    (throne.phase === PHASE.SHELL && throne.t <= GLIDE + RISE_SHOCK));
+
+/** The share of that way done: there as the shock leaves. */
+const glided = (throne: Throne): number => {
+  const all = throne.phase === PHASE.SHELL ? GLIDE : RISE - RISE_SHOCK;
+  return Math.max(0, Math.min(1, (all + RISE_SHOCK - throne.t) / all));
 };
-
-/** Where he is at `u` of his flight out of his bunker, from `a` to `b`, its hatch over `seat`. */
-export const tossAt = (a: Vec3, b: Vec3, seat: Vec3, u: number): Vec3 => {
-  const out: Vec3 = Math.hypot(a[0] - seat[0], a[2] - seat[2]) < UNDER ? seat : a;
-  const top = a[1] + TOSS;
-  const up = Math.min(1, u / TOSS_UP);
-  const down = Math.max(0, (u - TOSS_UP) / (1 - TOSS_UP));
-  const y = down ? b[1] + (top - b[1]) * (1 - down * down) : a[1] + TOSS * up * (2 - up);
-  const [x, , z] =
-    u < TOSS_OUT ? mix(a, out, u / TOSS_OUT) : mix(out, b, (u - TOSS_OUT) / (1 - TOSS_OUT));
-  return [x, y, z];
-};
-
-/** The share of his leap done, in a RISE: down to the arena till the shock, to his bunker after it; or of his flight out of it. */
-const leapt = (throne: Throne): number =>
-  throne.act === ACT.BROKEN
-    ? Math.min(1, (BROKEN_LAST + FLUNG - throne.t) / FLUNG)
-    : throne.phase === PHASE.BUNKER
-      ? Math.min(1, (LEAP - throne.t) / (LEAP - LANDED))
-      : Math.min(1, (RISE - throne.t) / (RISE - RISE_SHOCK));
-
-/** Whether his RISE, or the end of his last bar, takes him to another place now. */
-export const leaping = (throne: Throne): boolean =>
-  throne.flung() ||
-  (throne.act === ACT.RISE &&
-    (throne.phase === PHASE.SABER || (throne.phase === PHASE.BUNKER && throne.t <= LEAP)));
 
 /** Down on the floor at `y`, on his feet. */
 const land = (throne: Throne, p: PlayerState, y: number): void => {
@@ -127,26 +87,32 @@ export const aloft = (room: Room, p: Player): boolean => {
     enter(q, MODE.AIR);
   }
   q.ground = false;
-  if ((throne.act === ACT.RISE || throne.act === ACT.BROKEN) && throne.leapt) {
-    const tossed = throne.act === ACT.BROKEN;
-    const down = throne.phase === PHASE.BUNKER && !tossed;
-    const [x, y, z, yaw] = down ? lair.bunker : lair.arena;
-    const u = leapt(throne);
-    const [bx, by, bz] = lair.bunker;
-    const at = tossed
-      ? tossAt(throne.leapt, [x, y, z], [bx, by, bz], u)
-      : leapAt(throne.leapt, [x, y, z], down, u);
+  const shelled = throne.phase === PHASE.SHELL && throne.act !== ACT.BROKEN;
+  if (throne.act === ACT.RISE && throne.leapt) {
+    const u = glided(throne);
+    const [x, y, z] = mix(throne.leapt, [ax, ay + (shelled ? FLOAT : 0), az], smooth(u));
+    const at = [x, y + (shelled ? 0 : ARCH * 4 * u * (1 - u)), z];
     [q.vx, q.vy, q.vz] = [at[0] - q.x, at[1] - q.y, at[2] - q.z].map(v => Math.fround(v / DT));
     [q.x, q.y, q.z] = at.map(Math.fround);
-    [q.yaw, q.pitch] = [Math.fround(norm(yaw)), 0];
+    if (!shelled) {
+      q.yaw = Math.fround(norm(lair.arena[3]));
+    }
+    q.pitch = 0;
     if (u >= 1) {
-      land(throne, q, y);
       throne.leapt = undefined;
+      if (!shelled) {
+        land(throne, q, ay);
+      }
     }
   } else {
     const floor = floorAt(room.world, q.x, q.z, q.y + STEP_H);
-    const flies = throne.act === ACT.HOVER || throne.act === ACT.CAST || throne.act === ACT.SINK;
-    if (flies && throne.phase === PHASE.STORM) {
+    const flies =
+      shelled || throne.act === ACT.HOVER || throne.act === ACT.CAST || throne.act === ACT.SINK;
+    if (shelled) {
+      // Nothing moves him: the balls leave from round that point.
+      [q.x, q.y, q.z] = [ax, ay + FLOAT, az];
+      [q.vx, q.vy, q.vz] = [0, 0, 0];
+    } else if (flies && throne.phase === PHASE.STORM) {
       const a = (2 * Math.PI * throne.now) / SWAY;
       drift(
         q,

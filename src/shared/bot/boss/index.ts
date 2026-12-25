@@ -1,7 +1,7 @@
 // The bots in the Dictator's fight (mode 'boss', boss/): pure choices the bots make by its phase.
-// Red's spots round him in the duel and round his bunker, its way out of his told blows and his
-// lightning, his choice of a foe and the cut his katana makes at a distance, the guards' posts. The bot goes by them (boss/goal.ts).
+// Red's spots round him in the duel and round his shell, his choice of a foe and the cut his katana makes at a distance, the guards' posts. The bot goes by them (boss/goal.ts).
 import type { Lair } from '../../boss/data';
+import { WARD_R } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
 import { forward, norm } from '../../physics/maths';
 import { swingOf } from '../../blade';
@@ -10,7 +10,7 @@ import { hash } from '../../maths/hash';
 import { CUT } from '../../types';
 import { FIRE, LEFT, RIGHT, SPECIAL, LOW } from '../constants';
 import { flat, toward, turn } from '../geometry';
-import type { PlayerState, Strike } from '../../types';
+import type { Burst, PlayerState, Strike } from '../../types';
 import type { Seen } from '../types';
 import {
   ARC_FROM,
@@ -19,8 +19,6 @@ import {
   ARC_TO,
   ARC_UP,
   CUT_GAP,
-  CLUSTER,
-  CLUSTER_R,
   CROWD_R,
   DANGER,
   DANGER_CONE,
@@ -30,9 +28,6 @@ import {
   DUEL_R,
   DUEL_SPREAD,
   GROUNDS,
-  DOOR_AT,
-  DOOR_IN,
-  INSIDE,
   LOW_PULL,
   MELEE_R,
   MELEE_SPREAD,
@@ -41,8 +36,8 @@ import {
   NEMESIS_TICKS,
   REACH,
   RETREAT,
-  RING,
-  RING_R,
+  SKIRT_R,
+  SKIRT_TURN,
   STORM_WAIT,
   SURROUND,
 } from './data';
@@ -50,8 +45,8 @@ import type { Ground } from './data';
 
 /**
  * What a bot knows of the fight: its phase and what he does (boss/data.ts PHASE, ACT, `t` its ticks left,
- * `aim` the way of the blow he tells), his mark, his lightning on the floor, who he
- * is, his places and the map's spots.
+ * `aim` the way of the blow he tells), his mark, his lightning on the floor, his
+ * balls of energy, who he is, his places and the map's spots.
  */
 export interface BossSight {
   phase: number;
@@ -60,6 +55,7 @@ export interface BossSight {
   aim: number;
   foe: number;
   strikes: readonly Strike[];
+  bursts: readonly Burst[];
   /** This bot may execute him now (room/boss/execute.ts mayTake()). */
   take: boolean;
   /** The Dictator's id, -1 before he is chosen. */
@@ -70,25 +66,11 @@ export interface BossSight {
   seed: number;
 }
 
-/** RING points RING_R about `at` on its floor, round from the east. */
-const ring = ([x, y, z]: readonly number[]): Vec3[] =>
-  Array.from({ length: RING }, (_, k): Vec3 => {
-    const a = (2 * Math.PI * k) / RING;
-    return [x + RING_R * Math.cos(a), y, z + RING_R * Math.sin(a)];
-  });
-
-/**
- * The map `key`'s ground (GROUNDS), else rings about his places: the guards' one lane from his arena
- * toward red, the flanks and the covers about his bunker.
- */
+/** The map `key`'s ground (GROUNDS), else the guards' one lane to his arena. */
 export const groundOf = (key: string | undefined, lair: Lair): Ground =>
   key !== undefined && Object.hasOwn(GROUNDS, key)
     ? GROUNDS[key]
-    : {
-        lanes: [[[lair.arena[0], lair.arena[1], lair.arena[2]]]],
-        flanks: ring(lair.bunker).map(at => ({ at, cost: 0 })),
-        covers: ring(lair.arena),
-      };
+    : { lanes: [[[lair.arena[0], lair.arena[1], lair.arena[2]]]] };
 
 /** Whether the tick `t` falls in a window where he goes for the person on purpose (NEMESIS_SHARE of them). */
 export const nemesisOn = (seed: number, t: number): boolean =>
@@ -104,16 +86,6 @@ export const duelPull = (me: Seen, o: Seen, nemesis: boolean): number => {
   const aims = d < DANGER_R && Math.abs(turn(q.yaw, toward(q.x, q.z, p.x, p.z))) < DANGER_CONE;
   return (aims ? DANGER : 0) + (q.hp <= LOW ? LOW_PULL : 0) + (nemesis && !o.bot ? NEMESIS : 0);
 };
-
-/** How much nearer his rockets count red `o`: CLUSTER metres a red beside him within CLUSTER_R. */
-export const clusterPull = (o: Seen, reds: readonly Seen[]): number =>
-  CLUSTER *
-  reds.filter(
-    r =>
-      r.id !== o.id &&
-      !r.state.down &&
-      flat(r.state.x, r.state.z, o.state.x, o.state.z) < CLUSTER_R,
-  ).length;
 
 /** The red up the Dictator duels: the least of his distance less duelPull(). */
 export const duelFoe = (me: Seen, reds: readonly Seen[], nemesis: boolean): Seen | undefined => {
@@ -210,12 +182,21 @@ export const duelKeys = (
   return 0;
 };
 
-/** Where a red blade waits while he is out of its reach: STORM_WAIT from the arena's middle, by home. */
-export const waitSpot = (me: Seen, reds: readonly Seen[], arena: Vec3, home: Vec3): Vec3 => {
-  const mine = dealt(reds, true);
+/**
+ * Where red's bot `me` stands `r` metres from the arena's middle, by home, DUEL_SPREAD from the next
+ * of its kind (blade or gun): round the storm, till he sinks within its blades' reach, and round his shell.
+ */
+export const waitSpot = (
+  me: Seen,
+  reds: readonly Seen[],
+  arena: Vec3,
+  home: Vec3,
+  r: number = STORM_WAIT,
+): Vec3 => {
+  const mine = dealt(reds, closeIn(me.state));
   const off = mine.findIndex(o => o.id === me.id) - (mine.length - 1) / 2;
   const [fx, fz] = forward(norm(toward(arena[0], arena[2], home[0], home[2]) + off * DUEL_SPREAD));
-  return [arena[0] + fx * STORM_WAIT, arena[1], arena[2] + fz * STORM_WAIT];
+  return [arena[0] + fx * r, arena[1], arena[2] + fz * r];
 };
 
 /**
@@ -263,87 +244,32 @@ export const ringSpot = (me: Seen, reds: readonly Seen[], him: Seen, home: Vec3)
   return [q.x + fx * r, q.y, q.z + fz * r];
 };
 
-/**
- * The bunker's spots dealt to red's ranged bots up (by id): each pair of a bot and a spot weighs
- * its distance and the spot's cost (a slit's angle more than a flank), the lightest pairs first,
- * one bot a spot; a bot left over when they are all taken goes to the lightest for it.
- */
-export const flanksOf = (reds: readonly Seen[], ground: Ground): Map<number, Vec3> => {
-  const guns = dealt(reds, false);
-  const pairs = guns.flatMap((o, i) =>
-    ground.flanks.map((f, j) => ({
-      i,
-      j,
-      w: Math.hypot(f.at[0] - o.state.x, f.at[1] - o.state.y, f.at[2] - o.state.z) + f.cost,
-    })),
-  );
-  // A tie goes to the lower id, then to the spot listed first: the same in every bot's head.
-  pairs.sort((a, b) => a.w - b.w || a.i - b.i || a.j - b.j);
-  const out = new Map<number, Vec3>();
-  const taken = new Set<number>();
-  for (const { i, j } of pairs) {
-    const id = guns[i].id;
-    if (!out.has(id) && !taken.has(j)) {
-      out.set(id, ground.flanks[j].at);
-      taken.add(j);
-    }
-  }
-  for (const { i, j } of pairs) {
-    if (!out.has(guns[i].id)) {
-      out.set(guns[i].id, ground.flanks[j].at);
-    }
-  }
-  return out;
-};
+/** Radians round the shell past which one side is as good as the other. */
+const FACING = 2.4;
 
-/** The cover nearest `me` (Ground.covers). */
-export const coverOf = (me: Seen, ground: Ground): Vec3 | undefined => {
-  const p = me.state;
-  return ground.covers.reduce<Vec3 | undefined>(
-    (a, c) => (!a || flat(p.x, p.z, c[0], c[2]) < flat(p.x, p.z, a[0], a[2]) ? c : a),
-    undefined,
-  );
+/**
+ * The way to `to` round the shell at `arena`: `to` itself when the straight line from `p` keeps off
+ * the stones, else a corner on the shorter side of them, or by its `id` when both are about as long: it must not change its mind.
+ */
+export const skirt = (p: PlayerState, to: Vec3, arena: Vec3, id: number): Vec3 => {
+  const [ax, , az] = arena;
+  const [ux, uz] = [to[0] - p.x, to[2] - p.z];
+  const l2 = ux * ux + uz * uz;
+  const u = l2 ? Math.max(0, Math.min(1, ((ax - p.x) * ux + (az - p.z) * uz) / l2)) : 0;
+  // Past its nearest point to him, or stopping there (a blade by the stones), the line is clear.
+  if (u <= 0 || u >= 1 || flat(p.x + ux * u, p.z + uz * u, ax, az) >= WARD_R + 0.1) {
+    return to;
+  }
+  const from = toward(ax, az, p.x, p.z);
+  const off = turn(from, toward(ax, az, to[0], to[2]));
+  const side = Math.abs(off) > FACING ? (id & 1 ? 1 : -1) : Math.sign(off);
+  const [fx, fz] = forward(norm(from + side * SKIRT_TURN));
+  return [ax + fx * SKIRT_R, arena[1], az + fz * SKIRT_R];
 };
 
 /** Guard `id`'s post at `stage` of its lane (Ground.lanes), undefined past the last. */
 export const postOf = (ground: Ground, id: number, stage: number): Vec3 | undefined =>
   ground.lanes[id % ground.lanes.length]?.[stage];
-
-/**
- * Where a red blade goes in the bunker phase: to the entry spot nearest it (a flank: a door on his
- * floor, or for a `climber` the roof by the hatch: the xeno does not stoop through a door, it
- * hangs from its lintel), through it (a door: on to INSIDE metres from his `seat`), then at him
- * once within the walls (DOOR_IN metres nearer his seat across than the door spot) or on the roof.
- */
-export const stormOf = (me: Seen, seat: Vec3, him: Seen, ground: Ground, climber = false): Vec3 => {
-  const p = me.state;
-  const nearest = (floor: boolean) =>
-    ground.flanks
-      .filter(f => !f.cost && Math.abs(f.at[1] - seat[1]) < 1 === floor)
-      .reduce<Vec3 | undefined>(
-        (a, f) => (!a || flat(p.x, p.z, f.at[0], f.at[2]) < flat(p.x, p.z, a[0], a[2]) ? f.at : a),
-        undefined,
-      );
-  const [floor, door] = [nearest(true), nearest(!climber)];
-  // Within its walls: nearer his seat across than a door spot on his floor, by DOOR_IN.
-  const across = floor ? Math.abs(floor[0] - seat[0]) : 0;
-  const within =
-    Math.abs(p.x - seat[0]) < across - DOOR_IN &&
-    Math.abs(p.z - seat[2]) < DOOR_IN &&
-    Math.abs(p.y - seat[1]) < 1;
-  // A climber on the roof by its spot drops down the hatch at him (goal.ts hatch()).
-  const up = !!door && Math.abs(p.y - door[1]) < 1 && flat(p.x, p.z, door[0], door[2]) < DOOR_AT;
-  if (!door || within || (climber && up)) {
-    return [him.state.x, him.state.y, him.state.z];
-  }
-  if (
-    climber ||
-    (flat(p.x, p.z, door[0], door[2]) > DOOR_AT && Math.abs(p.x - seat[0]) > across - 1)
-  ) {
-    return door;
-  }
-  return [seat[0] + Math.sign(door[0] - seat[0]) * INSIDE, seat[1], door[2]];
-};
 
 /** A spot `r` metres from `foe` on `me`'s side of him: where a gun shoots him from. */
 export const standoff = (me: Seen, foe: Seen, r: number): Vec3 => {

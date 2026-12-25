@@ -416,6 +416,7 @@ export const soldier = (
       // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
       const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover, bare);
       r.gilt ??= [];
+      const own = { ...s, pos: joints };
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
         for (const band of rig.bands) {
@@ -432,15 +433,20 @@ export const soldier = (
           }
         }
         if (rig.life && has(J.HEAD)) {
-          // The bare head's: the locks hung, the lids.
+          // The locks hung, and the bare head's lids.
           const { hair, eyes, shut } = rig.life;
           const seed = seedOf(p.id);
-          if (hair) {
-            r.hair = kit.hunter.swung(hair, at.rot, r.hair, r.t, seed);
+          if (hair && at !== own) {
+            // A head off its body: as sculpted.
+            placeHunterPart(out, hair.vertices, at.pos[J.HEAD], at.rot[J.HEAD]);
+          } else if (hair) {
+            r.hair = kit.hunter.swung(hair, at.rot, r.hair, r.t, seed, [p.vx, p.vy, p.vz]);
             kit.hunter.drawHair(out, hair, at.pos, at.rot, r.hair);
           }
-          const open = growing(eyes, shut, kit.hunter.lids(r.t, seed));
-          placeHunterPart(out, open, at.pos[J.HEAD], at.rot[J.HEAD]);
+          if (eyes && shut) {
+            const open = growing(eyes, shut, kit.hunter.lids(r.t, seed));
+            placeHunterPart(out, open, at.pos[J.HEAD], at.rot[J.HEAD]);
+          }
         }
         for (const piece of rig.pieces) {
           // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
@@ -471,10 +477,13 @@ export const soldier = (
             }
             continue;
           }
-          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing()).
+          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing());
+          // a knee cap rides on the bent knee.
           const [on, q] = piece.strip
             ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
-            : [at.pos[piece.joint], at.rot[piece.joint]];
+            : piece.knee
+              ? kit.hunter.kneeCap(piece.joint, at.pos, at.rot)
+              : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
           const long = talonsOf(r);
           if (piece.stub && long < 1) {
@@ -526,7 +535,6 @@ export const soldier = (
         }
       }
       // Less the limbs cut off (limbs.ts), each cut closed by a face; the limbs lie where they fell.
-      const own = { ...s, pos: joints };
       put(own, j => !cuts?.some(c => ofLimb(j, c.limb)));
       for (const c of cuts ?? []) {
         const color = c.eaten || c.raw || r.rest ? RAW : colors[REGION.CAP];

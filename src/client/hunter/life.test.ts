@@ -18,7 +18,7 @@ import { createRunner } from '../soldier/runner';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import type { Runner } from '../soldier/types';
 import { hunterPose, hunterRig } from './animation';
-import { HEAD_RISE } from './constants';
+import { HEAD_AHEAD, HEAD_RISE } from './constants';
 import { SEAT } from './data/face';
 import { HANG, RODS } from './data/hair';
 import { drawHair, hungNodes, swung } from './hair';
@@ -27,7 +27,8 @@ import { lids } from './regard';
 import { HUNTER_REST } from './rest';
 
 const rig = hunterRig(1, undefined, false, undefined, true);
-const { hair, eyes, shut } = rig.life!;
+const { hair } = rig.life!;
+const [eyes, shut] = [rig.life!.eyes!, rig.life!.shut!];
 const far = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 
 interface Frame {
@@ -110,10 +111,11 @@ describe('the dreadlocks', () => {
 
   it('never go into the skull or the neck deeper than they were sculpted', () => {
     const half = [0.122 * SEAT.size[0], 0.15 * SEAT.size[2], 0.19 * SEAT.size[2]];
-    const out = ([x, , z]: Vec3) => Math.hypot(x / half[0], z / half[z < 0 ? 1 : 2]);
+    const out = ([x, , z]: Vec3) =>
+      Math.hypot(x / half[0], (z + HEAD_AHEAD) / half[z < -HEAD_AHEAD ? 1 : 2]);
     const jaw = SEAT.at + SEAT.lift + HEAD_RISE - HUNTER_REST[J.HEAD][1];
     const foot = sub([0, RODS.neck.foot, 0], HUNTER_REST[J.CHEST]);
-    const top: Vec3 = [0, RODS.neck.top - HUNTER_REST[J.HEAD][1], 0];
+    const top: Vec3 = [0, RODS.neck.top - HUNTER_REST[J.HEAD][1], -HEAD_AHEAD];
     const off = (p: Vec3, a: Vec3) => {
       const [d, e] = [sub(top, a), sub(p, a)];
       const t = (e[0] * d[0] + e[1] * d[1] + e[2] * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2);
@@ -202,9 +204,10 @@ it('blinks now and then, both eyes, slowly', () => {
   expect(high(shut)).toBeLessThan(high(eyes));
 });
 
-it('leaves the helmeted Hunter of a match as he was: his locks rigid on the head, nothing alive', () => {
+it('gives the helmeted Hunter of a match locks that hang (drape.test.ts), and no eyes nor neck of the picture', () => {
   const match = hunterRig(1);
-  expect(match.life).toBeUndefined();
+  expect(match.life!.hair).toBeDefined();
+  expect([match.life!.eyes, match.life!.shut]).toEqual([undefined, undefined]);
   const p = { ...MAN, id: 3 } as unknown as PlayerState;
   const looks = new Map([[3, { role: ROLE.HUNTER }]]) as never;
   const book = new Map<number, Runner>();
@@ -213,5 +216,6 @@ it('leaves the helmeted Hunter of a match as he was: his locks rigid on the head
   }
   const r = book.get(3)!;
   soldier([], r, [1, 0, 0], 1);
-  expect([r.hair, r.nape]).toEqual([undefined, undefined]);
+  expect(r.hair).toBeDefined();
+  expect(r.nape).toBeUndefined();
 });

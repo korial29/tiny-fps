@@ -69,9 +69,10 @@ export const limbPoints = (limb: number, h: Posed): Vec3[] => {
   const all = own.reduce((n, x) => n + x.vertices.length / STRIDE, 0);
   const step = Math.max(1, Math.ceil(all / POINTS)) * STRIDE;
   const pts: Vec3[] = [];
-  for (const { joint, vertices: v } of own) {
+  for (const { joint, vertices: v, knee } of own) {
+    const [at, q] = knee ? kit.hunter.kneeCap(joint, h.pos, h.rot) : [h.pos[joint], h.rot[joint]];
     for (let i = 0; i < v.length; i += step) {
-      pts.push(add(h.pos[joint], turn(h.rot[joint], [v[i], v[i + 1], v[i + 2]])));
+      pts.push(add(at, turn(q, [v[i], v[i + 1], v[i + 2]])));
     }
   }
   return pts;

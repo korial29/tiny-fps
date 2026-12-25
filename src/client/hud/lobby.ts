@@ -18,7 +18,7 @@ import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
 import { loadProfile } from '../profile/store';
-import { rankOf } from '../../shared/rank/ladder';
+import { piecesOf, rankOf } from '../../shared/rank/ladder';
 import {
   BARE,
   PORTRAIT,
@@ -390,12 +390,14 @@ export const createLobby = (
   const color = teamColor(0);
   // A ranked room's player wears his rank's armour (the user, 2026-12-17), here as in the match.
   const grade = ranked ? { rank: rankOf(xp) } : {};
-  // The conquest's Hunter shows his face, not his helmet, at every rank (the user, 2026-12-23).
+  // The conquest's Hunter shows his face (the user, 2026-12-23) until his rank earns the helmet,
+  // which the picture then wears (the user, 2026-12-24).
+  const barefaced = ranked && !piecesOf(rankOf(xp)).includes('helmet');
   const lookOf = (role: number): Look => ({
     ...c,
     role,
     ...grade,
-    ...(ranked && role === ROLE.HUNTER && { bare: true }),
+    ...(barefaced && role === ROLE.HUNTER && { bare: true }),
   });
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);

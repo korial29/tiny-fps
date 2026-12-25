@@ -9,11 +9,17 @@ import { SPOT_GROW, SPOT_R, SPOT_SEED } from '../data/marine';
 
 /**
  * His hide's colour (the user, 2026-11-24) at `p` in the runner's metres, its normal's z `nz`, on the
- * arm and the leg by `arm` and `leg`, and how thick its round spots are there (spots()): olive,
+ * arm and the leg by `arm` and `leg`, its patches fainter by `calm`, and how thick its round spots are there (spots()): olive,
  * lightened to a green beige over the pecs and the abs, and broken by dark green spots that gather
  * on the flanks, the back and the limbs.
  */
-export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [number[], number] {
+export function hideAt(
+  [px, py, pz]: Vec3,
+  nz: number,
+  arm = 0,
+  leg = 0,
+  calm = 0,
+): [number[], number] {
   const flanks = Math.min(1, Math.abs(px) / 0.33);
   const front = Math.max(0, -nz);
   // The same on his two sides.
@@ -38,7 +44,11 @@ export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [numbe
   const midline = 0.087 * bell(px, 0.018) * bell(py - 1.32, 0.18);
   const dark = Math.max(flanks, arm, 0.8 * leg, Math.min(1, Math.max(0, nz) * 1.4));
   const spots =
-    fade((pigment - 0.42) / 0.2) * (0.25 + 0.75 * dark) * (1 - 0.75 * belly) * (0.6 + 0.4 * fine);
+    (1 - calm) *
+    fade((pigment - 0.42) / 0.2) *
+    (0.25 + 0.75 * dark) *
+    (1 - 0.75 * belly) *
+    (0.6 + 0.4 * fine);
   const shade = 0.95 - 0.16 * flanks + 0.1 * front - midline;
   return [
     mix(mix(HIDE, HIDE_LIGHT, belly), HIDE_SPOT, 0.55 * spots).map(c => c * shade),
@@ -48,13 +58,13 @@ export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [numbe
 
 /**
  * The hide of the bare head and its neck at `p` in their build space, `n` its normal: the body's own, its
- * sides broken by the spots as the flanks and the arms are.
+ * sides broken by the spots as the flanks and the arms are, and by `more` of them everywhere.
  */
-export const headHide = ([x, y, z]: Vec3, n: Vec3) =>
+export const headHide = ([x, y, z]: Vec3, n: Vec3, more = 0) =>
   hideAt(
     [x / (0.9 * stature), (y + HEAD_RISE) / stature, z / (0.92 * stature)],
     n[2],
-    0.7 * Math.abs(n[0]),
+    Math.min(1, more + 0.7 * Math.abs(n[0])),
   );
 
 // The hide's spots (the user, 2026-11-24, after a reference picture): small round dark green dots,

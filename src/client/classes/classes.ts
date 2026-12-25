@@ -32,6 +32,7 @@ import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
 import { tekko } from '../ninja/tekko';
 import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
+import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
 import { hinged } from '../body/wield';
 import { MARGIN, RADII } from '../ragdoll/footing';
@@ -244,6 +245,7 @@ export const classes = {
     folded,
     handsFree,
     hunterPose,
+    kneeCap,
     hunterRig,
     stubs,
     raise: raiseLaser,

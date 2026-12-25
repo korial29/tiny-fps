@@ -1,5 +1,6 @@
 import { STRIDE, unit } from '../../mesh';
-import { HEAD_RISE, stature } from '../constants';
+import { HEAD_AHEAD, HEAD_RISE, LINING_LEAN, stature } from '../constants';
+import { span } from '../../shape/ease';
 import { bell } from '../marine';
 import { legRise, trunkShare } from './rise';
 
@@ -69,10 +70,14 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       if (head) {
         // Seat the mask over the neck, keeping the shell, optics and dreadlocks together.
         mesh[i + 1] += HEAD_RISE;
+        mesh[i + 2] -=
+          HEAD_AHEAD *
+          (name === 'Mask lining' ? span(mesh[i + 1], LINING_LEAN[0], LINING_LEAN[1]) : 1);
       } else {
         mesh[i] *= stature * 0.9;
         mesh[i + 1] *= stature;
-        mesh[i + 2] *= stature * 0.92;
+        // The rangefinder, built at his size, stays by the shell.
+        mesh[i + 2] = mesh[i + 2] * stature * 0.92 - (name === 'Rangefinder' ? HEAD_AHEAD : 0);
         const n = unit([mesh[i + 3] / 0.9, mesh[i + 4], mesh[i + 5] / 0.92]);
         mesh[i + 3] = n[0];
         mesh[i + 4] = n[1];

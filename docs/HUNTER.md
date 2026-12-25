@@ -239,7 +239,10 @@ All in `src/client/hunter/`; nothing here is on the wire.
 - **Dreadlocks.** Eight separate locks a side (`DREADS`, part `Dreads`), rooted under the shell's rim
   from the temple round to the nape, each of its own length with bronze rings. The first three of
   each side fall in front of the shoulder plates onto the chest. They are tubes swept along a curve
-  (`sweep()`) and turn with the head as one piece, so they pass through the chest when it turns far.
+  (`sweep()`), hung since 2026-12-24 as the bare head's (`hair.ts`): they swing behind the head, trail
+  as he goes, and lie on his back, chest and shoulders (`drape.ts`, a grid of distances baked from the
+  sculpt as the rig is built; numbers in `data/hair.ts`). A head cut off keeps them as sculpted, and
+  they lie through a harpoon stowed on his back.
   The left ones stay inside the shoulder cannon's post. The far level leaves them out.
 - **Helmet.** Narrower (`HELM_WIDTH`). The shell's lower edge dips to the bridge of the nose
   (`brow()`), the eyes are two glossy black slots close to it (`aperture()`, set back under the brow),

@@ -81,8 +81,8 @@ const [FAST, SLOW] = [1.2, 0.85];
  * marine the reference, whole points of a class's 8 health. With one set for all, the first class's
  * wins and its kills for each of the other's were, at rank 7: marine-ninja 70 %, 1.43; hunter-ninja 77 %,
  * 1.58; hunter-marine 63 %, 1.26 (30 fights, error 9). With these, on 100 fresh fights (error 5): 49 %,
- * 0.97; 45 %, 0.98; 49 %, 1.00. At rank 10, 57, 53 and 47 % (30 fights); at rank 5 the marine takes 17 %
- * from the ninja (53 % at 6, where his Scouts get the rail gun), the Hunter 50 and 53 %. A
+ * 0.97; 45 %, 0.98; 49 %, 1.00. At rank 6, marine-ninja 53 %; at rank 10, 57, 53
+ * and 47 % (30 fights). Rank 5 has its exception (RANK_TRAITS). A
  * fresh fighter must keep more than WOUNDS.most points in all: army.test.ts holds it from SQUAD_RANK.
  */
 export const TRAITS: Readonly<Record<number, readonly (Trait | undefined)[]>> = {
@@ -93,6 +93,23 @@ export const TRAITS: Readonly<Record<number, readonly (Trait | undefined)[]>> = 
     { pace: SLOW, health: 1.375, armor: 2 },
   ],
   [ROLE.HUNTER]: [undefined, { pace: FAST, health: 0.75 }, { pace: SLOW, armor: 1 }],
+};
+
+/**
+ * The traits that differ at one rank, by rank then class. The marine's Scouts get their rail gun
+ * at 6: before it, at rank 5, the ninja's TRAITS left the marine 17 and 23 % of the duels (30 fights each).
+ * His bonus is lower there (the main session, 2026-12-25): on 100 fresh fights (error 5) marine-ninja
+ * 56 %, 1.05 kills for one; hunter-ninja 58 %, 1.15; hunter-marine, which this leaves alone, 56 %, 1.11.
+ * A point less on each squad gave 65 and 71 %.
+ */
+export const RANK_TRAITS: Readonly<Record<number, typeof TRAITS>> = {
+  5: {
+    [ROLE.NINJA]: [
+      { health: 1.25 },
+      { pace: FAST, health: 1 },
+      { pace: SLOW, health: 1.125, armor: 2 },
+    ],
+  },
 };
 
 /**

@@ -1437,7 +1437,9 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   Scouts fast, frail and far-sighted, Assault quick to take a point, Heavy slow and
   armoured. `TRAITS` also balances the classes (the user, 2026-12-25), the marine the
   reference: the ninja's squads are tougher, the Hunter's Scouts and Heavy frailer, tuned
-  on direct fights (`npm run duel`, [duels](BOTS.md#duels)). The trait goes in the roster
+  on direct fights (`npm run duel`, [duels](BOTS.md#duels)). `RANK_TRAITS` holds the one
+  exception by rank: the ninja's bonus is lower at rank 5, before the marine's rail gun.
+  The trait goes in the roster
   (`PlayerInfo.trait`), so host and predictor both derive the same kit from it
   (`kitOf()`, built once for each trait object); it follows the body in a takeover. A
   slowed body jumps at its class's own speed (`physics/control.ts` `takeOff()`): its

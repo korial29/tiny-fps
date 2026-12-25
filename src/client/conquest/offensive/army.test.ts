@@ -14,7 +14,7 @@ import { attack, begin, record } from '../state';
 import { parse } from '../store';
 import type { Conquest, Pending } from '../types';
 import { armyOf, enemyBudget, offensiveOf, offensiveStars, playerBudget } from './army';
-import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, SQUAD_RANK } from './data';
+import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, RANK_TRAITS, SQUAD_RANK } from './data';
 
 const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] });
 const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
@@ -164,8 +164,18 @@ describe('conquest offensive', () => {
     ]);
     // The same objects each time: a kit is built once for each (kitOf()).
     for (const role of FACTIONS) {
-      traits(role).forEach((t, i) => expect(armyOf(role, 5)[i].trait).toBe(t));
+      for (let rank = SQUAD_RANK; rank <= RANK_MAX; rank++) {
+        const own = RANK_TRAITS[rank]?.[role] ?? traits(role);
+        own.forEach((t, i) => expect(armyOf(role, rank)[i].trait).toBe(t));
+      }
     }
+    // One exception alone: the ninja of rank 5, before the marine's rail gun, is less tough.
+    expect(Object.entries(RANK_TRAITS).map(([r, by]) => [+r, Object.keys(by).map(Number)])).toEqual(
+      [[5, [ROLE.NINJA]]],
+    );
+    expect(UNLOCKS.marine.rail).toBe(6);
+    const health = (rank: number) => armyOf(ROLE.NINJA, rank).map(k => k.trait!.health!);
+    health(5).forEach((h, i) => expect(h).toBeLessThan(health(6)[i]));
   });
 
   it('kills no fresh fighter in one hit, of any class, kind and rank', () => {

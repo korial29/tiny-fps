@@ -357,6 +357,8 @@ export const pads = (
   shouldersOnly = false,
   /** A close runner's: the collar stitched (collar.ts). */
   fine = false,
+  /** The laser rifle in a marine's hands, for its butt against his right bell (armor/bell/press.ts). */
+  rifle = false,
 ) => {
   const [lames, shell] = (made[+far] ??= make(far));
   const pad = marine ? shell : lames;
@@ -440,7 +442,7 @@ export const pads = (
         })
       : place(out, m, o, rot, side, k, cloth, e);
   for (const side of [1, -1]) {
-    lay('pad', pad, marine ? bellAt(s, side, build) : padAt(s, side), side);
+    lay('pad', pad, marine ? bellAt(s, side, build, rifle) : padAt(s, side), side);
   }
   if (!marine && !shouldersOnly) {
     const level = far ? 0 : fine ? 2 : 1;

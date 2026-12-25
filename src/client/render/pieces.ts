@@ -1,6 +1,7 @@
 import { STILL } from './constants';
 import type { Setter } from './shader';
 import type { Pieces } from './store';
+import { packed } from '../armor/bell/bend';
 import { DENSE } from '../xeno/data/bend';
 
 /** A piece's power-up, fury and gold when it has none. */
@@ -67,7 +68,7 @@ export const placePieces = (
       if (e) {
         // The marine's shoulder bell, bent between the trunk and the arm (mode 7).
         uni('uniform1i', 'Sm', 7);
-        uni('uniform4fv', 'Sq', [...e.axis, e.angle, e.side, ...e.lag]);
+        uni('uniform4fv', 'Sq', packed(e));
       }
       if (c && !depth) {
         // The painted run in mode 6, between what comes before it and after it.

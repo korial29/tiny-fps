@@ -53,3 +53,29 @@ export const SEAT = {
  * neck and the chest (the user, 2026-12-24).
  */
 export const HANG = { y: [0.11, -0.05], x: [-0.1, -0.03], tilt: 0.4 };
+
+/**
+ * How the laser rifle's butt presses the front of the right bell's rim in as it passes (press.ts):
+ * `most` metres at most, `way` up and back, at the first distance `near` of the stock's middle line from
+ * the rim (its points `rim`, round it and down it), none from the second on, nor with the butt, `butt`
+ * behind the grip, past `reach` of the arm's joint; and the share of it a point of the bell takes, none
+ * at the first place and whole at the second, fore (`z`) and down it (`y`).
+ */
+export const PRESS = {
+  most: 0.024,
+  way: [0.4, 1],
+  near: [0.018, 0.045],
+  rim: [
+    [-0.7, 1],
+    [-0.55, 1],
+    [-0.4, 1],
+    [-0.6, 0.8],
+    [-0.4, 0.8],
+    [-0.2, 0.8],
+    [-0.4, 0.65],
+  ],
+  butt: 0.34,
+  reach: 0.2,
+  z: [0, -0.05],
+  y: [0.03, -0.05],
+};

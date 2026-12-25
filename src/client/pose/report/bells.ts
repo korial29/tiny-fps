@@ -114,7 +114,7 @@ const W = new Float64Array(3);
 const drawn: number[] = [];
 
 /** A reader of the bell on `side` (1 the right) against the sleeve under it, on the marine's skin of `build` at `lod`: the pose in, the frame's reading out. */
-export const bells = (side: number, build = 0, lod = 1) => {
+export const bells = (side: number, build = 0, lod = 1, rifle = false) => {
   const s = body(lod, build);
   const tris = sleeveOf(s, side);
   const verts = tris.flatMap(t => [t, t + 1, t + 2]);
@@ -125,7 +125,7 @@ export const bells = (side: number, build = 0, lod = 1) => {
     armor(drawn, 0, s, false);
     // The bell's grid, then a slot for each vertex measured.
     const P = new Float64Array((VERTS + 1) * 6);
-    const { t: o, q, e } = bellAt(pose, side, build);
+    const { t: o, q, e } = bellAt(pose, side, build, rifle);
     REST.forEach(([p, n], i) => {
       const [x, y] = bend([p[0] * side, p[1], p[2]], [n[0] * side, n[1], n[2]], e);
       const [a, b] = [turn(q, [x[0] * k, x[1] * k, x[2] * k]), turn(q, y)];
@@ -229,7 +229,9 @@ export const bellClearance = (
   pairs: Pair[],
   lod: number = CLEARANCE.lod,
 ): (Clearance & { gap: number; edge: number })[] => {
-  const read = pairs.map(p => bells(BELL_PAIRS[`${p.a}:${p.b}`], o.build, lod));
+  const read = pairs.map(p =>
+    bells(BELL_PAIRS[`${p.a}:${p.b}`], o.build, lod, o.weapon == 'rifle'),
+  );
   const out = pairs.map(p => ({ ...p, least: Infinity, frame: -1, ok: true, gap: 0, edge: 0 }));
   replay(o, ({ i, s }) =>
     read.forEach((f, k) => {

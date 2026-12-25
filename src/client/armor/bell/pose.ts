@@ -5,6 +5,7 @@ import type { Quat } from '../../rig';
 import { bindOf, swing } from '../../skin/pose';
 import type { Bend } from './bend';
 import { BELL } from './data';
+import { pressOf } from './press';
 
 /**
  * The bell on the shoulder `side` (1 the right): the arm's joint, the trunk's turn there (halfway
@@ -15,6 +16,8 @@ export const bellAt = (
   { pos, rot }: { pos: Vec3[]; rot: Quat[] },
   side: number,
   build = 0,
+  /** The laser rifle in his hands: its butt presses the right bell as it passes (press.ts). */
+  rifle = false,
 ): { t: Vec3; q: Quat; e: Bend } => {
   const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
   const [a, b, t] = [rot[J.CHEST], rot[clavicle], pos[arm]];
@@ -33,18 +36,14 @@ export const bellAt = (
   const c = turn(a, [v[0] - u[0], v[1] - u[1], v[2] - u[2]]);
   const o = pos[J.CHEST];
   const h = 0.5 / (build ? BELL.fem : 1);
-  return {
-    t,
-    q,
-    e: {
-      axis: k ? [r[0] * k, r[1] * k, r[2] * k] : [1, 0, 0],
-      angle: 2 * Math.atan2(s, Math.abs(r[3])),
-      side,
-      lag: turn(back, [
-        (o[0] + c[0] - t[0]) * h,
-        (o[1] + c[1] - t[1]) * h,
-        (o[2] + c[2] - t[2]) * h,
-      ]),
-    },
+  const e: Bend = {
+    axis: k ? [r[0] * k, r[1] * k, r[2] * k] : [1, 0, 0],
+    angle: 2 * Math.atan2(s, Math.abs(r[3])),
+    side,
+    lag: turn(back, [(o[0] + c[0] - t[0]) * h, (o[1] + c[1] - t[1]) * h, (o[2] + c[2] - t[2]) * h]),
   };
+  if (rifle && side > 0) {
+    e.press = pressOf({ pos, rot }, { t, q, e }, build);
+  }
+  return { t, q, e };
 };

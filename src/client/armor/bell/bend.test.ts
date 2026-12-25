@@ -30,9 +30,9 @@ describe("the marine's shoulder bell bent toward the arm", () => {
     [0.05, 0, 0.03, 1, 0, 0].forEach((v, i) => expect([...p, ...n][i]).toBeCloseTo(v, 4));
   });
 
-  it('keeps its normals square to its bent face', () => {
+  it.each([0, 0.024])('keeps its normals square to its bent face, pressed in by %s m', press => {
     const { e } = bellAt(raised(1), 1);
-    const lag: Bend = { ...e, lag: [0.004, -0.01, 0.006] };
+    const lag: Bend = { ...e, lag: [0.004, -0.01, 0.006], press };
     const at = (u: number, v: number) => bend(bell(u, v), bellN(u, v), lag);
     for (const u of [-0.8, -0.4, 0, 0.4]) {
       for (const v of [0.3, 0.5, 0.75]) {

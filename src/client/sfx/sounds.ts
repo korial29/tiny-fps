@@ -342,4 +342,24 @@ export const SOUND = {
   BOSS_TOLL: 169,
   BOSS_SHOCK: 170,
   BOSS_MARK: 171,
+  /**
+   * His shell of stones (boss/blows/shell/; the user, 2026-12-25): it assembles, then locks with the
+   * shock wave; his throws by kind, in BURST's order (shared/boss/orbs.ts), the shove the last; a ball
+   * passing close; the energy he gathers, and its end told; a stone that breaks, three ways; the
+   * whole shell burst.
+   */
+  BOSS_ASSEMBLE: 172,
+  BOSS_LOCK: 173,
+  BOSS_SPIRAL: 174,
+  BOSS_RING: 175,
+  BOSS_FAN: 176,
+  BOSS_LOW: 177,
+  BOSS_PUSH: 178,
+  BOSS_PASS: 179,
+  BOSS_GATHER: 180,
+  BOSS_ALERT: 181,
+  BOSS_CRACK_A: 182,
+  BOSS_CRACK_B: 183,
+  BOSS_CRACK_C: 184,
+  BOSS_BLOW: 185,
 } as const;

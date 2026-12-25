@@ -12,6 +12,7 @@ import type { Pieces } from '../../render/store';
 import type { Out } from '../../verts';
 import { createBlocks } from './blocks';
 import { DIAL, LIGHT, OPEN, SHARDS, STAR } from './data';
+import { tellShell } from './ear';
 import { SHOVED, drawDial, drawFlow, drawHeart, drawShove, drawStar } from './gather';
 import { drawOrbs } from './orbs';
 import { kitOf } from './stone';
@@ -28,6 +29,10 @@ export const createShell = (world: World) => {
   const blocks = createBlocks(kitOf()!, arena);
   blocks.flare = LIGHT.flare;
   const { light } = blocks;
+  const heard = {
+    ...{ track, arena, at: blocks.at },
+    age: (born: number) => since(track.clock, born),
+  };
   /** The light's strength, 0 to 1 (GATHER swells it), the warning's, and the shove's. */
   let [full, warn, push] = [0, 0, 0];
 
@@ -75,6 +80,7 @@ export const createShell = (world: World) => {
     },
     /** Appends what glows, seen from `eye`. */
     glows(out: Out, eye: Vec3): void {
+      tellShell(heard, eye);
       if (!track.on) {
         return;
       }

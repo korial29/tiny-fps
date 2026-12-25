@@ -13,6 +13,7 @@ import { ACT, PHASE } from '../../../../shared/boss/data';
 import { WHOLE } from '../../../../shared/boss/stones';
 import type { BossState, Strike } from '../../../../shared/types';
 import { peak, sound } from '../../../../../test/sfx';
+import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import { createStorm } from '../../../boss/storm/storm';
 import { setBoss } from '../../../survival/look';
@@ -83,6 +84,7 @@ beforeEach(() => setBoss(HIM));
 afterEach(() => {
   setBoss(undefined);
   hearStorm(undefined);
+  hearShell(undefined);
 });
 
 describe('his acts heard', () => {
@@ -211,7 +213,7 @@ describe('the sounds themselves', () => {
     while (fight.bank()) {
       n++;
     }
-    expect(n).toBe(8);
+    expect(n).toBe(8 + 14);
     expect(audio.bank.mock.calls.map(c => c[0])).toEqual(BOSS_SOUNDS);
     expect(BOSS_SOUNDS.every(id => BANKED.includes(id))).toBe(true);
   });

@@ -88,8 +88,8 @@ export const wakes: Scene = m => {
 
 /** Behind its gun: the right foot back, low, the gun level and in to its line, the fist out against it. */
 const BRACED: Bits = {
-  ...{ py: -0.3, px: 0.06, pp: -2, hp: -4, hr: -1.5, nx: -1, ny: 0 },
-  ...{ rx: 9, ry: 6, rz: 3, ex: -3, ey: 1.5 },
+  ...{ py: -0.14, px: 0.06, pp: -2, hp: -4, hr: -1.5, nx: -1, ny: 0 },
+  ...{ rx: 31, ry: 6, rz: 3, ex: -22, ey: 1.5 },
   ...{ lx: 26, lz: -27, fx: 46, wx: -10, wt: 40, fa: 22, fb: 18, fc: 26 },
 };
 const BRACE = {
@@ -239,8 +239,8 @@ export const stamps: Scene = m => {
   return {
     b: through(
       [
-        [0.08, over(m.stand, STAMPED)],
-        [0.4, plus(m.stand, { py: -0.06 })],
+        [0.14, over(m.stand, STAMPED)],
+        [0.9, m.stand],
       ],
       t,
       ease,
@@ -292,16 +292,16 @@ export const vents: Scene = m => {
   const up = ease(span(0.62 - left, 0, 0.5));
   const vented: Stance = plus(b, {
     ...{
-      py: 0.028 * p,
-      hp: 1.8 * q,
-      pp: 0.7 * p,
+      py: 0.05 * p,
+      hp: 3.2 * q,
+      pp: 1.4 * p,
       vr: 6 * p,
       vl: 8 * q,
       nx: -3 * q,
-      rx: 2 * q,
-      lx: -2.4 * p,
+      rx: 4 * q,
+      lx: -4.4 * p,
     },
-    ...{ fx: 4 * q, dl: 7 * p, dr: 5 * q, ex: 4 * p, kr: 2 * p, kl: 3 * q },
+    ...{ fx: 7 * q, dl: 7 * p, dr: 5 * q, ex: 4 * p, kr: 2 * p, kl: 3 * q },
   });
   // Shut with a clap, and up.
   return {

@@ -81,7 +81,7 @@ const POUND = {
 /** From `a` up over its head and down at `blow`, by `t`. */
 const pounding = (a: Stance, stand: Stance, t: number, blow: number, from: number): Stance => {
   const up = over(stand, HEAVED);
-  const w = falling(t, [blow - 0.16 - LEAD, blow - LEAD + 0.02], 1.7);
+  const w = falling(t, [blow - 0.18 - LEAD, blow - LEAD - 0.01], 1.7);
   const b = through(
     [
       [from, a],

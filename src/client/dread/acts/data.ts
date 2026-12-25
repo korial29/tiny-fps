@@ -110,6 +110,8 @@ export const KNUCKLE = 0.8;
 export const IDLE = { shake: 0.09, heat: 0.05, core: 0.13, heave: 0.0022 };
 /** The head's looks: how often it turns, how far. */
 export const SCAN = { every: 1.7, far: 24 };
+/** Out of an act and back on its legs, seconds. */
+export const RECOVERS = 0.65;
 /** The joints that catch: held till their servo has that much to make up, then let go. */
 export const CATCH: readonly (readonly [Key, number])[] = [
   ['wt', 7],

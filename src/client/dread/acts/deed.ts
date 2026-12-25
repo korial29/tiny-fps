@@ -16,7 +16,7 @@ import type { DreadPose } from '../pose';
 import { toldOf } from '../state';
 import type { DreadLook, Told } from '../state';
 import { BLOWS } from './beaten';
-import { GAIT, LIMPS, SALVO, SHOT, SPIN, STANDS } from './data';
+import { GAIT, LIMPS, RECOVERS, SALVO, SHOT, SPIN, STANDS } from './data';
 import { walk, walkOn, wrap } from './gait';
 import type { Walk } from './gait';
 import { DEAD, EXECUTION } from './moment';
@@ -27,7 +27,7 @@ import { caught, chase, idle, kick, servos, tremor } from './servos';
 import type { Servos } from './servos';
 import { loosened, shedOn } from './shed';
 import type { Plate } from './shed';
-import { plus } from './stance';
+import { plus, through } from './stance';
 import type { Bits, Stance } from './stance';
 
 /** The Dreadnought's fight, on its runner (Runner.machine). */
@@ -50,6 +50,9 @@ export interface Machine {
   spin: [number, number];
   /** Shots of the burst, or missiles, that have gone. */
   shots: number;
+  /** What its last scene wanted of it, and what the one before did as it ended: it comes out of an act by its own weight. */
+  was: Stance;
+  from: Stance;
   /** The hits told (Struck.n). */
   hit?: number;
   /** Its plates torn off, and the seconds since the blow. */
@@ -72,7 +75,17 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
   },
   ...{ scene: ACT.FIGHT, walk: walk(), s: servos(core ? LIMPS : STANDS), held: {} },
   ...{ goal: p.yaw, hull: [p.yaw, 0], yaw: p.yaw, veer: 0, line: [p.yaw, 0], spin: [0, 0] },
-  ...{ shots: 0, plates: [], live: 1, shake: 1, raised: false, pose: { rot: [] }, look: WHOLE },
+  ...{
+    was: STANDS,
+    from: STANDS,
+    shots: 0,
+    plates: [],
+    live: 1,
+    shake: 1,
+    raised: false,
+    pose: { rot: [] },
+    look: WHOLE,
+  },
 });
 
 /** What an act knocks it with as it starts, after the act `was`. */
@@ -246,7 +259,7 @@ export const machineOn = (
   if (scene === before && was) {
     ticks(m, ends, dt);
   } else {
-    [m.after, g.scene, g.shots] = [before, scene, 0];
+    [m.after, g.scene, g.shots, g.from] = [before, scene, 0, g.was];
     m.felled = scene === ACT.RISE && before === EXECUTION;
     starts(m, ends, dt);
     if (was) {
@@ -302,7 +315,24 @@ export const machineOn = (
   sway(g.hull, 0, g.goal + (speed * 2 * damping) / stiff, stiff, dt, damping);
 
   // What its servos are sent to.
-  let to: Stance = plus(o.b, idle(m.T, m.core), g.live);
+  const rests = scene === ACT.FIGHT || scene === ACT.REST;
+  const b0 =
+    rests && was && m.t < RECOVERS
+      ? through(
+          [
+            [0, g.from],
+            [RECOVERS, o.b],
+          ],
+          m.t,
+          ease,
+        )
+      : o.b;
+  g.was = b0;
+  if (!was) {
+    // Met in an act (the fight starts with it shut down), it is in it already.
+    g.s = servos(b0);
+  }
+  let to: Stance = plus(b0, idle(m.T, m.core), g.live);
   to = plus(to, striding(g, limp));
   const b = chase(g.s, caught(g.held, to), dt, limp);
   const shown = plus(b, tremor(m.T, g.shake * (1 + limp * 0.4)));

@@ -2,6 +2,7 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
+import { machineAt } from '../shots-machine';
 import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
@@ -63,6 +64,7 @@ export const step = (cam: Cam & Fly) => {
       (rd as Partial<typeof rd>).setCrowd?.(excite, st.ola);
     }
   }
+  const shown = machineAt(cam.machine, squad, world, st.elapsed);
   let eye: Vec3;
   let look: number;
   let pitch: number;
@@ -190,7 +192,9 @@ export const step = (cam: Cam & Fly) => {
             const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
             return [on.x - was.x, on.y - was.y, on.z - was.z];
           })()
-        : [0, 0, 0];
+        : cam.machine?.follow
+          ? [shown[0].x - cam.machine.at[0], 0, shown[0].z - cam.machine.at[2]]
+          : [0, 0, 0];
     eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
     const [dx, dy, dz] = [
       cam.at[0] + by[0] - eye[0],
@@ -229,7 +233,9 @@ export const step = (cam: Cam & Fly) => {
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   const laid = pin ?? jarlSeen(id, cam.jarl);
-  dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
+  if (!cam.machine) {
+    dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
+  }
   if (laid) {
     (rd as Partial<typeof rd>).pin?.(id, laid);
   }
@@ -259,7 +265,7 @@ export const step = (cam: Cam & Fly) => {
     look,
     pitch,
     [
-      ...squad,
+      ...shown,
       ...(st.me && (!first || seized)
         ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
         : []),

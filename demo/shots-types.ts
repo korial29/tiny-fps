@@ -95,6 +95,12 @@ export type Fly = {
     cuts?: number[];
     rage?: boolean;
   };
+  /**
+   * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
+   * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;
+   * `follow`: `eye` and `at` go with it.
+   */
+  machine?: { move: string; at: Vec3; yaw: number; follow?: boolean };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
@@ -123,7 +129,7 @@ export type Fly = {
 export type Config = {
   map?: string;
   /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
-  den?: 'jarl';
+  den?: 'jarl' | 'dreadnought';
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
   /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */

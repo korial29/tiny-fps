@@ -71,8 +71,8 @@ export const kneels: Scene = m => {
       [0.88, plus(down, { py: -0.04 })],
       [1.22, plus(down, { py: 0.24, hp: 7, pp: 4, nx: 9, ex: 12 })],
       [1.42, plus(down, { py: -0.05, hr: 3, hp: -2 })],
-      [1.86, down],
-      [2.46, m.stand],
+      [1.68, down],
+      [2.5, m.stand],
     ],
     t,
     ease,
@@ -80,7 +80,7 @@ export const kneels: Scene = m => {
   return {
     b: plus(plus(b, sparks(m.T, 1 - span(t, 1.6, 2))), {
       ...sways(m.T, 1),
-      on: -eased(t, [1.98, 2.12]) * b.on,
+      on: -eased(t, [1.92, 2.08]) * b.on,
     }),
     shake: 0.7 + 2.4 * bump(t, 0.86, 1.5) + 2.6 * bump(t, 1.8, 2.5),
     feet: t < 1.95 ? { ...SPLAYED, stay: t > 0.75 + late } : { brisk: 1.5 },

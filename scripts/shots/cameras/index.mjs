@@ -25,6 +25,7 @@ import {
   itchTranquility,
 } from './itch.mjs';
 import dread, { dreadScale } from './dread.mjs';
+import dreadActs from './dread-acts.mjs';
 import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
@@ -74,6 +75,8 @@ export const TARGETS = {
   // The Jarl's den, a closed part of Landfall (docs/JARL.md).
   'jarl-den': jarlDen,
   'dread-yard': dreadYard,
+  // The Dreadnought's acts in its yard (demo/shots-machine.ts).
+  'dread-acts': dreadActs,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,

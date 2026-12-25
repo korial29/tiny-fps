@@ -140,7 +140,7 @@ const caught: Scene = m => {
   }
   const swung = plus(CAUGHT, { pelvis: [0, -0.1], chest: [0, -0.14], armR: [0.04, -0.1, 0.1] });
   const held = { ...REACHING, axe: [1, ...CAUGHT.axe.slice(1)] };
-  return course(
+  const b = course(
     [
       [0, held],
       [0.13, CAUGHT],
@@ -150,6 +150,10 @@ const caught: Scene = m => {
     t,
     0.04,
   );
+  // Its head goes round outside his hand on the way down, not over his wrist.
+  b.axe = b.axe.slice();
+  b.axe[1] += 0.7 * bump(t, 0.3, 0.95);
+  return b;
 };
 
 /** LEAP's (POUNCE's in the rage) wind-up: down on his hams, then his legs let go. */

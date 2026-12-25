@@ -8,13 +8,13 @@ import { createStorm } from '../boss/storm/storm';
 import { bevel } from '../highline/bevel';
 import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
-import { bunker } from './bunker';
 import { CROWD_GLSL } from './crowd';
 import { dress } from './dress';
 import { hall } from './hall';
 import { lightOf } from '../shape/textured';
 import { land } from './land';
 import { rounds } from './rounds';
+import { stair } from './stair';
 import { stands } from './stands';
 import { throne } from './throne';
 
@@ -22,12 +22,14 @@ import { throne } from './throne';
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
-  const [steel, red, stone, iron, armour] = [
+  const [steel, red, stone, iron, ...old] = [
     TINT.steel,
     TINT.red,
     TINT.floor,
     TINT.dark,
-    TINT.armour,
+    TINT.old,
+    TINT.worn,
+    TINT.damp,
   ].map(t => lightOf(pal, t));
   // The brushes, their open edges chamfered as Highline's are (highline/bevel.ts).
   const v = bevel(world, pal);
@@ -36,7 +38,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   throne(v, red);
   rounds(v, stone, steel, red, iron);
   dress(v, red);
-  bunker(v, red, armour);
+  stair(v, red, old);
   yield;
   stands(v, steel, red);
   yield;

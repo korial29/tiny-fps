@@ -1,36 +1,37 @@
 // The palace's brushes (data.ts has the numbers): the floor and its bounding walls, red's terrace,
-// the galleries, the columns and the low cover, the guards' rostrums, the bunker and the throne's
+// the galleries, the columns and the low cover, the guards' rostrums, the great stair and the throne's
 // tower. What is east of the middle is written once and mirrored west (x to -x).
 import { TEX } from '../types';
 import type { Brush } from '../world';
 import {
   BOUND_TOP,
-  BUNKER,
   COLUMNS,
   COVER,
   GALLERY,
   HALL,
+  OBELISK,
   PARAPET,
   ROSTRUM,
   SCREEN,
+  STAIR,
   TERRACE,
-  SPOTS,
   TOWER,
 } from './data';
 import type { Vec3 } from './data';
 
 /**
  * The ambient tints of the palace's surfaces (Brush.tint): his cold steel and pale stone, the
- * bunker's grey concrete, a darker steel for the tower, and red paint, the Dictator's colour.
+ * great stair's old stone, a darker steel for the tower, and red paint, the Dictator's colour.
  */
 export const TINT = {
   steel: [0.78, 0.8, 0.86] as Vec3,
   dark: [0.5, 0.52, 0.6] as Vec3,
   floor: [1, 0.96, 0.9] as Vec3,
-  // Dark and heavy (the user, 2026-12-19: not light grey).
-  concrete: [0.42, 0.41, 0.42] as Vec3,
-  // The bunker's glacis, darker still: armour, not a ramp (client/palace/bunker.ts).
-  armour: [0.24, 0.23, 0.24] as Vec3,
+  // The great stair's stone (the user, 2026-12-25): older than the palace round it, warm and dark,
+  // in three tones from block to block (client/palace/stair.ts).
+  old: [2.1, 1.8, 1.5] as Vec3,
+  worn: [2.4, 2.08, 1.74] as Vec3,
+  damp: [1.75, 1.48, 1.26] as Vec3,
   red: [0.72, 0.07, 0.05] as Vec3,
 };
 
@@ -54,7 +55,7 @@ const mirror = (b: Brush): Brush => ({
 const pair = (b: Brush): Brush[] => [b, mirror(b)];
 
 const { half, north, south } = HALL;
-const { steel, dark, floor, concrete } = TINT;
+const { steel, dark, floor } = TINT;
 
 /** The floor, one slab under the whole hall. */
 const ground = box([-half, -1, north], [half, 0, south], TEX.TILE, TEX.STONE, floor);
@@ -175,64 +176,36 @@ const rostrum = box(
   steel,
 );
 
-const {
-  half: bx,
-  front,
-  back,
-  wall,
-  roof,
-  brim,
-  lip,
-  setback,
-  thick,
-  slit,
-  pier,
-  door,
-  doorH,
-  hatch,
-  glacis,
-} = BUNKER;
-
-/** The hatch's middle on z: over the Dictator's place in his bunker. */
-const hz = SPOTS.bunker[2];
-
-/** A block of the bunker's concrete. */
-const block = (min: Vec3, max: Vec3): Brush => box(min, max, TEX.CONCRETE, TEX.CONCRETE, concrete);
-
-/**
- * The glacis's steps under its drawn slope (client/palace/bunker.ts), each as far out as the slope
- * at its top: ghosts, the slope stands for them. Its front across the bunker, its east side from
- * glacis.from to the front (mirrored).
- */
-const glacisSteps: Brush[] = glacis.steps.flatMap((y, i) => {
-  const y0 = i ? glacis.steps[i - 1] : 0;
-  const out = glacis.foot * (1 - y / slit[0]);
-  return [
-    block([-bx, y0, front], [bx, y, front + out]),
-    ...pair(block([bx, y0, glacis.from], [bx + out, y, front])),
-  ].map(b => ({ ...b, ghost: true }));
+/** A block of the stair's old stone: a ghost, its courses are drawn by client/palace/stair.ts. */
+const old = (min: Vec3, max: Vec3): Brush => ({
+  ...box(min, max, TEX.STONE, TEX.STONE, TINT.old),
+  ghost: true,
 });
 
-/**
- * The bunker: its front round the slit, its east wall round the door (mirrored), the slab round
- * the hatch, proud of the walls by its brim, and the glacis's steps.
- */
-const bunker: Brush[] = [
-  block([-bx, 0, front - thick], [bx, slit[0], front]),
-  block([-bx, slit[1], front - thick], [bx, wall, front]),
-  ...pair(block([pier, slit[0], front - thick], [bx, slit[1], front])),
-  ...pair(block([bx - thick, 0, back], [bx, wall, door[0]])),
-  ...pair(block([bx - thick, 0, door[1]], [bx, wall, front - thick])),
-  ...pair(block([bx - thick, doorH, door[0]], [bx, wall, door[1]])),
-  // The slab: either side of the hatch and before it (the hatch's back edge meets the setback),
-  // short of the tower by the setback, whose lower step breaks the bunker from the tower.
-  ...pair(block([hatch[0], wall, back + setback], [bx + brim, roof, front + lip])),
-  block([-hatch[0], wall, hz + hatch[1]], [hatch[0], roof, front + lip]),
-  block([-bx - brim, wall, back], [bx + brim, wall + 0.4, back + setback]),
-  ...glacisSteps,
+const { half: sx, front, back, top, n, rise, tread, flight, cheek, plinth } = STAIR;
+
+/** One tier of the east obelisk: a box `r` half wide from y0 to y1, no floor and no hold. */
+const tier = (r: number, y0: number, y1: number): Brush => ({
+  ...old([OBELISK.x - r, y0, OBELISK.z - r], [OBELISK.x + r, y1, OBELISK.z + r]),
+  sheer: true,
+  slick: true,
+});
+
+/** The great stair: its steps, its landing, and on each side its shoulder, its plinth, its obelisk. */
+const stair: Brush[] = [
+  ...Array.from({ length: n }, (_, k) =>
+    old([-flight, 0, front - (k + 1) * tread], [flight, (k + 1) * rise, front - k * tread]),
+  ),
+  old([-sx, 0, back], [sx, top, front - n * tread]),
+  ...[
+    old([flight, 0, front - n * tread], [sx, top, cheek]),
+    old([flight, 0, cheek], [sx, plinth, front]),
+    tier(OBELISK.foot, plinth, plinth + OBELISK.low),
+    tier((OBELISK.r0 + OBELISK.r1) / 2, plinth + OBELISK.low, OBELISK.neck),
+  ].flatMap(pair),
 ];
 
-/** The throne's tower, from the bunker's back to the north wall: slick, out of reach. */
+/** The throne's tower, from the stair's back to the north wall: slick, out of reach. */
 const tower: Brush = {
   ...box([-TOWER.half, 0, north], [TOWER.half, TOWER.top, back], TEX.METAL, TEX.METAL, dark),
   slick: true,
@@ -260,7 +233,7 @@ export const BRUSHES: Brush[] = [
   ...COVER.middle.flatMap(low),
   ...COVER.east.flatMap(low).flatMap(pair),
   ...pair(rostrum),
-  ...bunker,
+  ...stair,
   tower,
   screen,
 ];

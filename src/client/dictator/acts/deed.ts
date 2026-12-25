@@ -1,6 +1,6 @@
 // The Dictator's act as his runner plays it (acts/): which scene he is in, its clock run on between
 // two snapshots, and the pose it took him from. Moved on by soldier/animate.ts, for him alone.
-import { ACT, PHASE } from '../../../shared/boss/data';
+import { ACT } from '../../../shared/boss/data';
 import { EXEC } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
@@ -43,9 +43,6 @@ export interface Deed {
 /** How many of the last volleys he still moves with. */
 const FELT = 4;
 
-/** Seconds his act may be told before his body, drawn a little in the past, follows it. */
-const TOLD = 0.4;
-
 /** The volleys told and fallen since `d` last looked, noted at its `t`. */
 const feel = (d: Deed): void => {
   const now = volleysOf();
@@ -75,13 +72,6 @@ const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Po
 /** The scenes that hold him on his knees: what follows one does not throw him to them again. */
 const DOWN: number[] = [ACT.KNEEL, ACT.BROKEN, EXECUTION];
 
-/** Whether `d`, started on the floor, leaves it now: thrown out of his bunker (docs/BOSS.md), told before he is drawn off it. */
-const tossed = (d: Deed, p: PlayerState): boolean =>
-  d.scene === ACT.BROKEN && !p.ground && !d.falls && !d.fell && d.t < TOLD;
-
-/** The acts told with the saber alone: in his bunker, the launcher on his shoulder, his plain stance has them. */
-const BLADED: number[] = [ACT.REST, ACT.WINDUP];
-
 /** Whether he is on his knees in `d`: he dies from there. */
 export const kneels = (d: Deed | undefined): boolean => !!d && DOWN.includes(d.scene);
 
@@ -95,17 +85,14 @@ export const deedOn = (
   if (p.down) {
     return undefined;
   }
-  const told = actOf();
-  const { left } = told;
-  const act = told.phase === PHASE.BUNKER && BLADED.includes(told.act) ? ACT.FIGHT : told.act;
+  const { act, left } = actOf();
   // Others are drawn a little in the past (their snapshots eased), his act is told at once: an
   // execution under way is played to its end whatever the act says by then.
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
   const scene = taken ? EXECUTION : act;
   const ends = left > 0 ? left / TICK_HZ : Infinity;
-  const off = !!d && d.scene === scene && tossed(d, p);
-  if (d?.scene === scene && !off) {
+  if (d?.scene === scene) {
     d.t += dt;
     d.falls &&= !p.ground;
     d.fell = d.falls ? d.t : d.fell;
@@ -141,7 +128,7 @@ export const deedOn = (
     yaw: felled ? d!.yaw : 0,
     falls,
     fell: 0,
-    after: (off ? d?.after : d?.scene) ?? ACT.FIGHT,
+    after: d?.scene ?? ACT.FIGHT,
     seen: [...volleysOf()],
     told: [],
     bolts: [],

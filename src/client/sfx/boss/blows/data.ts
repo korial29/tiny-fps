@@ -33,7 +33,7 @@ export const THUNDER: Voice[] = [
 ];
 
 /**
- * BOSS_WIND: his heavy blow told (HEAVY_WIND, 0.7 s; the shove out of his bunker too): the blade
+ * BOSS_WIND: his heavy blow told (HEAVY_WIND, 0.7 s): the blade
  * ringing as it is raised, bright and at once so that it is placed even behind, then a growl of its
  * energy climbing to the blow.
  */

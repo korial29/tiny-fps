@@ -13,11 +13,11 @@ export const PHASE_NAMES: Readonly<Record<number, string>> = {
   [PHASE.THRONE]: 'ON HIS THRONE',
   [PHASE.SABER]: 'THE SABER',
   [PHASE.STORM]: 'THE STORM',
-  [PHASE.BUNKER]: 'THE BUNKER',
+  [PHASE.SHELL]: 'THE STONE SHELL',
 };
 
 /** The phases with a bar, a segment each, in their order. */
-export const BARRED: readonly number[] = [PHASE.SABER, PHASE.STORM, PHASE.BUNKER];
+export const BARRED: readonly number[] = [PHASE.SABER, PHASE.STORM, PHASE.SHELL];
 
 /** What each ACT calls for, in place of the phase's name; the others keep it. */
 export const ACT_LINES: Readonly<Record<number, string>> = {
@@ -31,12 +31,8 @@ export const ACT_LINES: Readonly<Record<number, string>> = {
   [ACT.HOVER]: 'HE GATHERS THE STORM',
   [ACT.CAST]: 'LIGHTNING · LEAVE THE MARKS',
   [ACT.SINK]: 'SPENT · STRIKE',
-};
-
-/** In his bunker, his rest and his wind-up are the launcher's and the shove's. */
-export const BUNKER_LINES: Readonly<Record<number, string>> = {
-  [ACT.REST]: 'LAUNCHER TOO HOT · RUSH HIM',
-  [ACT.WINDUP]: 'HE SHOVES · STAND BACK',
+  [ACT.ORBS]: 'BALLS OF ENERGY · FIND THE GAP',
+  [ACT.GATHER]: 'HE GATHERS HIS ENERGY · SHOOT',
 };
 
 /** While he hunts this player with the saber. */
@@ -44,9 +40,6 @@ export const HUNT_LINE = 'HE HUNTS YOU · BREAK HIS SIGHT';
 
 /** Stunned: anyone may execute him with the glory kill's key. */
 export const BROKEN_LINE = 'BROKEN · E TO EXECUTE';
-
-/** His last bar empty, while he flies out of his bunker. */
-export const FLUNG_LINE = 'BLOWN OUT OF HIS BUNKER';
 
 /** The champions' gold (survival/look.ts gilds them): the bar's fill and the name. */
 export const GOLD = '#ffc93c';

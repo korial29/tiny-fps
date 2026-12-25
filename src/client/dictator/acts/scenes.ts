@@ -26,5 +26,8 @@ export const SCENES: Partial<Record<number, (m: Moment) => Body>> = {
   [ACT.CAST]: cast,
   [ACT.SINK]: sink,
   [ACT.AIM]: aim,
+  // In his shell, the storm's stances for now: hanging as he throws, spent as he gathers.
+  [ACT.ORBS]: hover,
+  [ACT.GATHER]: sink,
   [EXECUTION]: executed,
 };

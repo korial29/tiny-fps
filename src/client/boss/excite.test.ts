@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACT, PHASE } from '../../shared/boss/data';
+import { WHOLE } from '../../shared/boss/stones';
 import type { BossState } from '../../shared/types';
 import { BASE, BIG_HIT, JUMP, TAU } from './data';
 import type { Stir } from './data';
@@ -14,6 +15,8 @@ const boss = (phase: number, wave = 1, left = 3, hp = 120): BossState => ({
   t: 0,
   foe: -1,
   strikes: [],
+  stones: WHOLE,
+  bursts: [],
 });
 const setup = () => {
   const e = createExcitement();

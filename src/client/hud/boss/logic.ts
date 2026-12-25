@@ -1,18 +1,10 @@
 // What the Dictator's bar says (hud/boss/view.ts draws it): a segment for each phase's bar (the past
 // ones empty, his own draining, the next ones full), one line on what he does and what to do about
 // it, and whether he hunts this player. No DOM.
-import { barOf, flung } from '../../../shared/boss';
+import { barOf } from '../../../shared/boss';
 import { ACT, PHASE, WAVES } from '../../../shared/boss/data';
 import type { BossState } from '../../../shared/types';
-import {
-  ACT_LINES,
-  BARRED,
-  BROKEN_LINE,
-  BUNKER_LINES,
-  FLUNG_LINE,
-  HUNT_LINE,
-  PHASE_NAMES,
-} from './data';
+import { ACT_LINES, BARRED, BROKEN_LINE, HUNT_LINE, PHASE_NAMES } from './data';
 
 /** The bar's state, as the view writes it. */
 export interface BossLine {
@@ -39,7 +31,7 @@ export const hunts = (b: BossState, you: number): boolean =>
 
 const lineOf = (b: BossState, hunted: boolean): string => {
   if (b.act === ACT.BROKEN) {
-    return flung(b.act, b.t) ? FLUNG_LINE : BROKEN_LINE;
+    return BROKEN_LINE;
   }
   if (b.phase === PHASE.THRONE) {
     const guards = `${b.left} GUARD${b.left === 1 ? '' : 'S'} LEFT`;
@@ -48,12 +40,11 @@ const lineOf = (b: BossState, hunted: boolean): string => {
   if (hunted && b.act === ACT.FIGHT) {
     return HUNT_LINE;
   }
-  const act = (b.phase === PHASE.BUNKER ? BUNKER_LINES[b.act] : undefined) ?? ACT_LINES[b.act];
+  const act = ACT_LINES[b.act];
   if (act) {
     return act;
   }
-  const guards = b.left ? ` · ${b.left} GUARD${b.left === 1 ? '' : 'S'} LEFT` : '';
-  return `${PHASE_NAMES[b.phase] ?? ''} · ${b.hp}/${barOf(b.phase)}${guards}`;
+  return `${PHASE_NAMES[b.phase] ?? ''} · ${b.hp}/${barOf(b.phase)}`;
 };
 
 /** The bar of the fight `b`, as the player `you` reads it. */
@@ -64,7 +55,7 @@ export const bossLine = (b: BossState, you = -1): BossLine => {
       b.phase > phase ? 0 : b.phase < phase ? 1 : Math.max(0, Math.min(1, b.hp / barOf(phase))),
     ),
     shield: b.phase === PHASE.THRONE || b.act === ACT.RISE,
-    broken: b.act === ACT.BROKEN && !flung(b.act, b.t),
+    broken: b.act === ACT.BROKEN,
     hunted,
     text: lineOf(b, hunted),
   };

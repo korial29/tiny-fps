@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PHASE } from '../../../shared/boss/data';
+import { WHOLE } from '../../../shared/boss/stones';
 import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
 import type { Audio } from '../audio';
@@ -79,6 +80,8 @@ const boss = (phase: number): BossState => ({
   t: 0,
   foe: -1,
   strikes: [],
+  stones: WHOLE,
+  bursts: [],
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -145,7 +148,7 @@ describe('the player', () => {
     expect(saber.starts[0]).toBeCloseTo(at + 1.6, 9);
     // The bunker comes on the saber's bar lines, counted from its own start.
     ctx.currentTime = at + 1.6 + 2;
-    p.phase(PHASE.BUNKER);
+    p.phase(PHASE.SHELL);
     const [, , , bunkerIn, bunker] = ctx.sources;
     expect([bunkerIn, bunker].map(nameOf)).toEqual(['bunker-in', 'bunker']);
     expect(bunkerIn.starts[0]).toBeCloseTo(at + 1.6 + 2 * 1.6, 9);
@@ -236,7 +239,7 @@ describe('the cue in a match', () => {
     cue(boss(PHASE.THRONE));
     const ctx = fake();
     take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
-    cue(boss(PHASE.BUNKER));
+    cue(boss(PHASE.SHELL));
     expect(ctx.sources).toHaveLength(0);
     await Promise.resolve();
     expect(ctx.sources.map(nameOf)).toEqual(['bunker']);

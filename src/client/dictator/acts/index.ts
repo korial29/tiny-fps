@@ -116,13 +116,25 @@ const clawed = (d: Deed, late: number): number =>
       0.3 * Math.max(0, ...d.bolts.map(at => bump(d.t - late, at, at + 0.45))),
   );
 
+/** In the air: open as he hangs, all but slack when he is spent. */
+const hanging = (d: Deed): [number, number] => [
+  0.16 + 0.08 * Math.sin(1.9 * d.t),
+  0.2 + 0.09 * Math.sin(1.4 * d.t + 2),
+];
+const slack = (d: Deed): [number, number] => [
+  0.34 + 0.06 * Math.sin(1.3 * d.t),
+  0.38 + 0.06 * Math.sin(1.7 * d.t + 1),
+];
+
 /** How closed the hands are, by scene: slack when stunned, clutching at the blow, fists then open wide in fury. */
 const HANDS: Record<number, (d: Deed) => [number, number]> = {
   [ACT.KNEEL]: () => [0.3, 0.55],
-  // In the air: open, half shut as he calls, all but slack when he is spent.
-  [ACT.HOVER]: d => [0.16 + 0.08 * Math.sin(1.9 * d.t), 0.2 + 0.09 * Math.sin(1.4 * d.t + 2)],
+  // In the air: half shut as he calls.
+  [ACT.HOVER]: hanging,
+  [ACT.ORBS]: hanging,
   [ACT.CAST]: d => [clawed(d, 0.02), clawed(d, 0)],
-  [ACT.SINK]: d => [0.34 + 0.06 * Math.sin(1.3 * d.t), 0.38 + 0.06 * Math.sin(1.7 * d.t + 1)],
+  [ACT.SINK]: slack,
+  [ACT.GATHER]: slack,
   // Both hands on the hilt; along the blade the left one is open; swinging in the run, a fist.
   [ACT.WINDUP]: () => [0.9, 0.9],
   [ACT.HEAVY]: () => [0.9, 0.9],
@@ -162,6 +174,7 @@ const FACES: Record<number, (d: Deed) => [number, number]> = {
     0.35 + 0.65 * Math.max(0, ...d.bolts.map(at => bump(d.t, at - 0.1, at + 0.5))),
   ],
   [ACT.SINK]: () => [0.7, 0],
+  [ACT.GATHER]: () => [0.7, 0],
   [ACT.HEAVY]: d => [0, 1 - span(d.t, 0.18, 0.33)],
   [ACT.REST]: () => [0.45, 0],
   [ACT.CHARGE]: d => [0, span(d.t, 0, 0.15)],

@@ -1,8 +1,9 @@
 // The storm as the client tells it from the snapshots (track.ts), against the room's own Throne where
 // it can: each bolt told falls once, one taken back never does, his rise sends one shock wave.
 import { describe, expect, it } from 'vitest';
-import { LEAP, RISE, RISE_FAR, RISE_SHOCK, WARN } from '../../../shared/boss/acts';
+import { RISE, RISE_SHOCK, WARN } from '../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { WHOLE } from '../../../shared/boss/stones';
 import type { BossState, Strike } from '../../../shared/types';
 import { FALLS_MAX } from './data';
 import { createTrack, ran } from './track';
@@ -17,6 +18,8 @@ const boss = (o: Partial<BossState> = {}): BossState => ({
   t: 0,
   foe: -1,
   strikes: [],
+  stones: WHOLE,
+  bursts: [],
   ...o,
 });
 const snap = (tick: number, b: BossState | undefined, over = false) => ({
@@ -91,7 +94,7 @@ describe('the storm told by the snapshots', () => {
   it('lets the bolts told fall in the phase after, as the room does', () => {
     const track = createTrack();
     track.see(snap(0, boss({ strikes: [at(1, 2)] })), HIM, 0);
-    track.see(snap(2, boss({ phase: PHASE.BUNKER, act: ACT.RISE, t: RISE_FAR })), HIM, 0.03);
+    track.see(snap(2, boss({ phase: PHASE.SHELL, act: ACT.RISE, t: RISE })), HIM, 0.03);
     expect(track.falls).toHaveLength(1);
   });
 
@@ -118,7 +121,7 @@ describe('the storm told by the snapshots', () => {
 describe('the shock wave of his rise', () => {
   it.each([
     [PHASE.SABER, RISE, RISE_SHOCK],
-    [PHASE.BUNKER, RISE_FAR, RISE_SHOCK + LEAP],
+    [PHASE.SHELL, RISE, RISE_SHOCK],
   ])(
     'leaves once in phase %i, within 3 ticks of the rule, from where he stands',
     (phase, all, due) => {

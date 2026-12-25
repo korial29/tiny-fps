@@ -4,7 +4,8 @@
 // one-bar fill. The names and numbers the entry reads; the scores are in the lazy chunk (songs.ts).
 import { PHASE } from '../../../shared/boss/data';
 
-/** The variations: his throne (phase 1), his saber (2), his storm (3; the user, 2026-12-24), his bunker (4). */
+/** The variations: his throne (phase 1), his saber (2), his storm (3; the user, 2026-12-24), his shell (4),
+ * whose tune was written for the bunker it replaced and keeps its name. */
 export type TuneId = 'throne' | 'saber' | 'storm' | 'bunker';
 
 /** A variation, or the one-bar fill into it (none into the throne: the fight starts there). */
@@ -26,7 +27,7 @@ export const TUNE_OF: Readonly<Record<number, TuneId>> = {
   [PHASE.THRONE]: 'throne',
   [PHASE.SABER]: 'saber',
   [PHASE.STORM]: 'storm',
-  [PHASE.BUNKER]: 'bunker',
+  [PHASE.SHELL]: 'bunker',
 };
 
 /** The fill played into a variation, on the bar line where the last one stops. */

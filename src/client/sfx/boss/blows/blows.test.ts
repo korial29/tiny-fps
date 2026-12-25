@@ -10,6 +10,7 @@ import {
   WARN,
 } from '../../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../../shared/boss/data';
+import { WHOLE } from '../../../../shared/boss/stones';
 import type { BossState, Strike } from '../../../../shared/types';
 import { peak, sound } from '../../../../../test/sfx';
 import { hearStorm } from '../../../boss/storm/ear';
@@ -55,6 +56,8 @@ const setup = () => {
     t: 0,
     foe: -1,
     strikes: [],
+    stones: WHOLE,
+    bursts: [],
   };
   /** A snapshot, two ticks after the last, as the match hears it then draws it (twice). */
   const see = (b: Partial<BossState> | undefined, ground = true, over = false) => {
@@ -99,10 +102,6 @@ describe('his acts heard', () => {
     }
     see({ act: ACT.CHARGE, t: 60 });
     expect(heard).toEqual(['BOSS_WIND', 'BOSS_RUN']);
-    // Out of his bunker, the shove's.
-    see({ phase: PHASE.BUNKER });
-    see({ phase: PHASE.BUNKER, act: ACT.WINDUP, t: 36 });
-    expect(heard.at(-1)).toBe('BOSS_WIND');
   });
 
   it('cuts the tell of a blow his knee or his stun takes from him, not one that comes', () => {

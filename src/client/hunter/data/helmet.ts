@@ -43,6 +43,20 @@ export const RAIL = {
   ...{ ledge: 0.008, sunk: 0.012 },
 };
 /**
+ * The rangefinder on the rail at his left temple (the user, 2026-12-25: "his laser floats in the air on
+ * the right side"; it was 8 cm off the shell): the angle of its middle and how far up the rail's face it
+ * is, how far its axis is off the metal, how far it turns in from straight ahead and dips, to lie along
+ * it; its back and front ends from its middle, its radii between, its light's. The plate under it: its
+ * half angle and half height, of the rail's, how far its edge is in the metal and its face off it. The
+ * two clamps: where, half their width, their radii.
+ */
+export const POD = {
+  ...{ at: [1.36, 0.45], off: 0.0135, toe: 0.12, dip: 0.12, long: [-0.054, 0.058] },
+  ...{ radii: [0.009, 0.0145, 0.0145, 0.012], light: 0.0065 },
+  plate: { half: [0.28, 0.34], out: [-0.003, 0.007] },
+  clamps: { at: [-0.022, 0.024], half: 0.005, radii: [0.0155, 0.0172, 0.0155] },
+};
+/**
  * The black floor that closes the jaw round the neck, so its bright inside does not show from behind:
  * how far in from the jaw's lower edge it starts and ends, and the height it rises to there.
  */

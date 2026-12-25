@@ -91,8 +91,6 @@ it('carries his head ahead, bare and helmeted alike (the user, 2026-12-25: too f
   // The mask stood 7 cm out of the head's hit volume (HEAD_R): 2 cm more at most.
   expect(mask - HEAD_R).toBeLessThan(0.09);
   expect(HEAD_AHEAD).toBeLessThanOrEqual(0.02);
-  // The rangefinder goes with the shell.
-  expect(-front(hunter(1)['Rangefinder'])).toBeGreaterThan(0.075);
 });
 
 it('leans his neck from the trapezius to the head, no step at its foot or at the nape', () => {
@@ -172,5 +170,37 @@ it('lays the temple rails on the shell, their tips too', () => {
       );
       expect(out).toBeLessThan(z > 0.08 ? 0.021 : 0.023);
     }
+  }
+});
+
+it('fixes the rangefinder on the helmet, at his left temple (the user, 2026-12-25: it floated)', () => {
+  const centre = 0.012;
+  for (const lod of [0, 1, 2] as const) {
+    const metal = [...built('Cranial shell', lod), ...built('Swept temple rail-1', lod)];
+    /** How far out of the metal the point is, level, from the head's axis: under 0 in it. */
+    const out = ([x, y, z]: [number, number, number]) => {
+      const far = Math.hypot(x, z - centre);
+      const [dx, dz] = [x / far, (z - centre) / far];
+      let wall = -Infinity;
+      for (let i = 0; i < metal.length; i += 3) {
+        // The triangle in the ray's own frame: along it, across it and up.
+        const t = metal.slice(i, i + 3).map(p => {
+          const [px, pz] = [p[0], p[2] - centre];
+          return [px * dx + pz * dz, px * dz - pz * dx, p[1] - y];
+        });
+        const area = (a: number[], b: number[]) => a[1] * b[2] - a[2] * b[1];
+        const w = [area(t[1], t[2]), area(t[2], t[0]), area(t[0], t[1])];
+        const all = w[0] + w[1] + w[2];
+        if (Math.abs(all) > 1e-12 && w.every(k => k / all >= 0)) {
+          wall = Math.max(wall, (t[0][0] * w[0] + t[1][0] * w[1] + t[2][0] * w[2]) / all);
+        }
+      }
+      return far - wall;
+    };
+    const off = built('Rangefinder', lod).map(out);
+    // Its plate's edge is 3 mm in the metal and its pod stands on that: 8 cm of air before.
+    expect(Math.min(...off), `lod ${lod}`).toBeLessThan(-0.001);
+    expect(Math.min(...off)).toBeGreaterThan(-0.012);
+    expect(Math.max(...off)).toBeLessThan(0.036);
   }
 });

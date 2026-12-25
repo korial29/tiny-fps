@@ -3,7 +3,7 @@ import type { Vec3 } from '../../mesh';
 import { HEAD_AHEAD, HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
 import { HELMED } from '../data/hair';
-import { JAW_FLOOR, RAIL, RIM, ROOTED } from '../data/helmet';
+import { JAW_FLOOR, POD, RAIL, RIM, ROOTED } from '../data/helmet';
 import type { Strand } from './locks';
 import { belt, down, edge, shellAt, shellUp } from './shell';
 import type { Model, Surface } from './types';
@@ -126,6 +126,20 @@ export const helmetStrands = (lod: 0 | 1 | 2): Strand[] =>
     at: t => add(k.at(t), [0, HEAD_RISE, -HEAD_AHEAD]),
   }));
 
+/** What of RAIL is `of` at `u` along the rail: over the nose, at the temple, at the tip. */
+const along = ([nose, temple, tip]: number[], u: number) =>
+  u < RAIL.temple
+    ? nose + (temple - nose) * Math.sin((Math.PI / 2) * (u / RAIL.temple))
+    : tip + (temple - tip) * (1 - ((u - RAIL.temple) / (1 - RAIL.temple)) ** 2);
+/** The height of the rail's lower edge at the angle `a`. */
+const railFoot = (a: number) => belt(a) + 0.001 + RAIL.rise * (a / RAIL.end) ** 2;
+/** The rail's face at the angle `a`, `v` of the way up it, `out` metres off it: slanted out to a sharp upper edge, a little hollow. */
+const railAt = (a: number, v: number, out = 0): Vec3 => {
+  const u = Math.abs(a) / RAIL.end;
+  const stand = RAIL.foot + (1 - RAIL.foot) * v ** 1.3;
+  return shellAt(a, railFoot(a) + v * along(RAIL.high, u), along(RAIL.out, u) * stand + out);
+};
+
 /** The helmet: its shell, the visor, the jaw, the temple rails, the optics and the rangefinder. */
 export function helmet(m: Model) {
   const { lod } = m;
@@ -224,23 +238,12 @@ export function helmet(m: Model) {
 
   for (const sign of [-1, 1]) {
     part(m, 'Swept temple rail' + sign);
-    /** What of RAIL is `of` at `u` along the rail: over the nose, at the temple, at the tip. */
-    const along = ([nose, temple, tip]: number[], u: number) =>
-      u < RAIL.temple
-        ? nose + (temple - nose) * Math.sin((Math.PI / 2) * (u / RAIL.temple))
-        : tip + (temple - tip) * (1 - ((u - RAIL.temple) / (1 - RAIL.temple)) ** 2);
-    const foot = (a: number, u: number) => belt(a) + 0.001 + RAIL.rise * u * u;
-    // Its face, slanted out to a sharp upper edge, a little hollow.
-    const face: Surface = (u, v) => {
-      const a = sign * u * RAIL.end;
-      const stand = RAIL.foot + (1 - RAIL.foot) * v ** 1.3;
-      return shellAt(a, foot(a, u) + v * along(RAIL.high, u), along(RAIL.out, u) * stand);
-    };
+    const face: Surface = (u, v) => railAt(sign * u * RAIL.end, v);
     // The ledge from that edge back into the shell.
     const ledge: Surface = (u, v) => {
       const a = sign * u * RAIL.end;
       const out = along(RAIL.out, u);
-      const y = foot(a, u) + along(RAIL.high, u) + v * RAIL.ledge;
+      const y = railFoot(a) + along(RAIL.high, u) + v * RAIL.ledge;
       return shellAt(a, y, out - v * (out + RAIL.sunk));
     };
     panel(m, face, slices / 2, 4, rim, sign < 0);
@@ -264,15 +267,37 @@ export function helmet(m: Model) {
     const lip = port(base, 0.0014, [0.0058, 0.0057], alloy);
     port(lip, 0.0004, [0.0038, 0.0038], [0.055, 0.063, 0.06]);
   }
+  rangefinder(m);
+}
+
+/** The rangefinder at his left temple: a pod facing ahead, clamped on a plate sunk in the rail (POD). */
+function rangefinder(m: Model) {
+  const { lod } = m;
   part(m, 'Rangefinder');
-  limb(
+  const [turn, up] = POD.at;
+  // The plate: flat, along the rail, its edges rounded down into the metal all round.
+  const [long, high] = POD.plate.half;
+  const [sunk, thick] = POD.plate.out;
+  panel(
     m,
-    [-0.221, 1.704, 0.064],
-    [-0.231, 1.691, -0.052],
-    [0.011, 0.015, 0.012],
-    graphite,
-    1,
-    TWILL,
+    (u, v) => {
+      const [p, q] = [-Math.cos(Math.PI * u), -Math.cos(Math.PI * v)];
+      const full = (1 - p ** 6) * (1 - q ** 6);
+      return railAt(p * long - turn, up + q * high, sunk + (thick - sunk) * full);
+    },
+    [4, 6, 10][lod],
+    [4, 5, 8][lod],
+    rim,
   );
-  limb(m, [-0.231, 1.691, -0.052], [-0.231, 1.691, -0.054], [0.006, 0.006], light, 1, -2);
+  const middle = railAt(-turn, up, POD.off);
+  const ahead = unit([Math.sin(POD.toe), -Math.sin(POD.dip), -Math.cos(POD.toe)]);
+  /** The point of its axis `d` metres ahead of its middle. */
+  const axis = (d: number) => middle.map((c, k) => c + d * ahead[k]) as Vec3;
+  const [back, front] = POD.long;
+  limb(m, axis(back), axis(front), POD.radii, graphite, 1, TWILL);
+  // Two clamps round it, into the plate.
+  for (const d of POD.clamps.at) {
+    limb(m, axis(d - POD.clamps.half), axis(d + POD.clamps.half), POD.clamps.radii, rim, 1, TWILL);
+  }
+  limb(m, axis(front), axis(front + 0.002), [POD.light, POD.light], light, 1, -2);
 }

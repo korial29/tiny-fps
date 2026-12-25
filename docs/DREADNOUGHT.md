@@ -19,10 +19,10 @@ round and 4 m high. It turns slowly (1.2 rad/s) and walks at 2.5 m/s, 4 in phase
 degrees either side) all of it. Overheated or down, it takes everything from everywhere. The sparks and the sound of a
 hit tell which. Three allies draw its aim, so that someone always has its back.
 
-## FORTRESS, 420
+## FORTRESS, 540
 
 - **Rotary gun**: spins up 1 s, its line on the floor, then sweeps an arc for 3 s, slower than a run; 1 health a hit,
-  one each 0.4 s at most on the same red. Covers stop it.
+  one each 0.6 s at most on the same red. Covers stop it.
 - **Missiles**: 6 marks on the floor told 1.2 s, radius 1.8 m, 3 health: two at its mark, one at each other red, the
   rest between them. Half of the floor stays clear.
 - **Stomp**: for who stays within 3.5 m over 1.5 s, told 0.8 s: 2 health and a push. It keeps its back from being free.
@@ -30,7 +30,7 @@ hit tell which. Three allies draw its aim, so that someone always has its back.
 
 BROKEN, the execution tears its front plates off: half of its armour goes with them.
 
-## CORE, 380
+## CORE, 480
 
 The reactor is bare, in its chest and its back: damage is whole from both, a half from the sides.
 
@@ -46,3 +46,19 @@ Its death: the last execution, then the reactor blows (light and wave, harmless)
 
 Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
 "GET UNDER THE BEAM".
+
+## Settled in lot 1 (2026-12-25)
+
+- **Numbers changed**: the bars, 420 / 380 at first, are 540 / 480 (the bots beat it in 212 s on average); the gun hits a
+  red once each 0.6 s, not 0.4: the rule of fair blows (`SPARE`) holds for every boss.
+- **Killing shots** take 8 (`DREAD_BRUNT`), before the armour. A blast counts from where it burst, any other hit from who struck.
+- **The snapshot** tells its heat, the line of what it does (`DreadState.line`, and `arc`, what it still turns by), its
+  rings with their exact age, and the last hit with its plate (`hit`: `PLATE`, for the sparks and the sound). The missiles'
+  marks are `BossState.strikes`.
+- **Its body** pushes men and nobody pushes it (`physics/crowd.ts`, on both sides). It does not push a man it has just thrown
+  off (`stun`), so that the prediction of a stumble stays exact. It has no head: no headshot.
+- **Order**: gun and missiles in turn; charge and slam in turn, then the laser; a stomp keeps their turn and heats it too.
+  1 s between two attacks.
+- **The arena** is a placeholder, Highline's open plaza by its dais (`DREAD_LAIRS`), far from red's base.
+- Numbers: `src/shared/boss/dread/data.ts`. Acts: `src/shared/room/boss/dread/`. Walls and floor: `boss/dread/ground.ts`.
+  Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md. It has no music of its own yet: silence.

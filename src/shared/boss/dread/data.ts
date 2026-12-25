@@ -87,7 +87,7 @@ export const STOMP = {
  * or a cover within `feel` of its body ends it on its knee.
  */
 export const RAM = {
-  ...{ from: 6, to: 24, wind: secs(0.9), pace: 12, past: 5 },
+  ...{ from: 2.5, to: 24, wind: secs(0.9), pace: 12, past: 5 },
   ...{ r: 1.7, hit: 4, feel: 0.35 },
 } as const;
 

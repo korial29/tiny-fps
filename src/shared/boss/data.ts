@@ -129,8 +129,8 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.HUNT]: 440,
   [PHASE.RAGE]: 410,
   // The Dreadnought's (docs/DREADNOUGHT.md), as proposed.
-  [PHASE.FORTRESS]: 420,
-  [PHASE.CORE]: 380,
+  [PHASE.FORTRESS]: 540,
+  [PHASE.CORE]: 480,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

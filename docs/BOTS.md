@@ -554,6 +554,23 @@ their mark in reach and 48 of those out of the arc. And the howl's 2 s of slowne
 In the last row the bots no longer take the howl for an opening. The bench no longer counts as `idle` a boss beaten
 (BROKEN): that flag was his last knee, 12 s long, which ends the fight as it runs out.
 
+## The Dreadnought's fight (docs/DREADNOUGHT.md, 2026-12-25)
+
+Red's bots go round to its back, blades at its hull and guns 9 m off, step out before it stamps, run behind a cover or ahead of
+the gun's line, leave the missiles' marks and the charge's line, jump the rings and crouch under the laser, each weighed once
+(`src/shared/bot/boss/dread.ts`).
+
+`BOTMATCH_MODE=boss BOTMATCH_BOSS=dreadnought BOTMATCH_MAP=highline`, with `coreAt`; for every boss, `acts` counts the blows that
+landed by act (`hit in …`). 6 matches of 9 minutes each, on the placeholder plaza, 90 m from red's base:
+
+| `BARS`               | bots                    | red wins | `endAt`                | CORE starts, mean | downs by phase |
+| -------------------- | ----------------------- | -------- | ---------------------- | ----------------- | -------------- |
+| 420 / 380            | blades out of reach     | 4 of 6   | 277 to 480 s, mean 390 | 219 s             | 4.7, 7.8       |
+| 420 / 380            | blades reach its hull   | 6 of 6   | 150 to 318 s, mean 212 | 107 s             | 2.2, 5.0       |
+| **540 / 480** (kept) | the same                | 6 of 6   | 174 to 398 s, mean 258 | 136 s             | 3.2, 4.0       |
+
+A bot's blades and claws measured their reach to its axis, not to its hull, and never struck (`hullOf()` in `bot/combat.ts`).
+
 ## Under a commander's order (the user, 2026-12-22)
 
 For a bot with an entry in `Room.orders` alone; any other bot plays as before,

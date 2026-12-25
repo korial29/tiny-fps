@@ -161,7 +161,7 @@ export class BotBoss extends BotLand {
       return within(b.lair, ringSpot(me, reds, him, home.base, melee));
     }
     if (b.kind === 'dreadnought') {
-      return within(b.lair, dreadSpot(me, reds, him, b.act));
+      return within(b.lair, dreadSpot(me, reds, him, b));
     }
     // Round the floor under him: in the storm he hangs over it, out of the blades' reach till he sinks.
     const under = { ...him, state: { ...him.state, y: b.lair.arena[1] } };

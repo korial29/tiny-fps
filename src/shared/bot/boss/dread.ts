@@ -22,8 +22,10 @@ import {
   DODGE_SHARE,
   DREAD_BLADES,
   DREAD_GUNS,
+  DREAD_OUT,
   DUCK_AHEAD,
   DUCK_PAST,
+  DWELT,
   ORB_JUMP,
 } from './data';
 import { boltDodge, lineDodge } from './dodge';
@@ -45,20 +47,27 @@ const THREAT: Readonly<Record<number, number>> = {
 export interface Machine {
   act: number;
   t: number;
-  dread: Pick<Dread, 'line' | 'arc' | 'turn' | 'twin' | 'rings'>;
+  dread: Pick<Dread, 'line' | 'arc' | 'turn' | 'twin' | 'rings' | 'dwell'>;
 }
 
 /**
  * Where red's bot `me` stands: behind it, its blades at its hull, its guns DREAD_GUNS off, round it and
- * never through it. While its laser turns the blades stay out with the guns.
+ * never through it. While its laser turns the blades stay out with the guns,
+ * and they step out of its foot's reach before it stamps.
  */
-export const dreadSpot = (me: Seen, reds: readonly Seen[], him: Seen, act: number): Vec3 => {
+export const dreadSpot = (
+  me: Seen,
+  reds: readonly Seen[],
+  him: Seen,
+  { act, dread }: Machine,
+): Vec3 => {
   const q = him.state;
   const [bx, bz] = forward(q.yaw + Math.PI);
   // ringSpot() deals the guns about the way to `home`: here its back.
   const back: Vec3 = [q.x + bx * DREAD_GUNS, q.y, q.z + bz * DREAD_GUNS];
   const out = act === ACT.BEAM || act === ACT.BEAM_WIND;
-  const spot = ringSpot(me, reds, him, back, out ? DREAD_GUNS : DREAD_BLADES);
+  const near = (dread.dwell.get(me.id) ?? 0) > DWELT ? DREAD_OUT : DREAD_BLADES;
+  const spot = ringSpot(me, reds, him, back, out ? DREAD_GUNS : near);
   if (closeIn(me.state)) {
     return skirt(me.state, spot, [q.x, q.y, q.z], me.id);
   }

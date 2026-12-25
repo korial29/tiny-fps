@@ -8,7 +8,7 @@ import { GUN_COOLDOWN, HEAD_FROM, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
-import { aimedAt, tallOf } from '../survival/crawler/body';
+import { aimedAt, hullOf, tallOf } from '../survival/crawler/body';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -90,7 +90,7 @@ export class BotCombat extends BotMove {
       return (this.arm = keep ? this.arm! : calm(s.kit, p));
     }
     // From the high ground under orders, its weapons reach farther (bot/height/: a factor of 1 else).
-    const d = flat(p.x, p.z, foe.x, foe.z) / edgeOf(s.order, p.y, foe.y).range;
+    const d = (flat(p.x, p.z, foe.x, foe.z) - hullOf(foe)) / edgeOf(s.order, p.y, foe.y).range;
     const blades = hunterTroop(s) ? TROOP_BLADES : undefined;
     const fit = fitting(s.kit, p, d, foe.y - p.y, this.arm?.keys === BLADE, blades);
     if (!this.arm || !fit.includes(this.arm) || this.ticks >= this.armed) {
@@ -395,7 +395,7 @@ export class BotCombat extends BotMove {
       if (own !== undefined) {
         return own ? { keys: own, alone: true } : { keys: 0 };
       }
-      const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
+      const inReach = d - hullOf(q) < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
       const keys = ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0;
       // A ninja's cut that goes wide does so from its press to its strike and on to its end.
       if (keys) {
@@ -412,10 +412,12 @@ export class BotCombat extends BotMove {
     }
     const near = (o: Seen) =>
       o.team !== me.team && !o.state.down && flat(p.x, p.z, o.state.x, o.state.z) < RING_R;
+    // The Dreadnought is struck at its hull, as high as it stands (hullOf(): 0 for any other).
+    const hull = hullOf(q);
     const keys = arm.pull({
       p,
       foe: q,
-      d: Math.hypot(d, ty - eye[1]) / edge.range,
+      d: Math.hypot(d - hull, hull ? 0 : ty - eye[1]) / edge.range,
       yaw: norm(this.aim + (failing ? aside : 0)),
       pitch: this.pitch,
       ready,

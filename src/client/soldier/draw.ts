@@ -75,6 +75,8 @@ import { jarlOf } from '../jarl/state';
 import { jarlKit } from '../jarl/kit';
 import { dreadOf } from '../dread/state';
 import { dreadKit } from '../dread/kit';
+import { kazeOf, shrineOf } from '../kaze/state';
+import { kazeKit } from '../kaze/kit';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -369,6 +371,17 @@ export const soldier = (
   const dread = dreadOf(p.id);
   if (dread && dreadKit.draw) {
     dreadKit.draw(d, dread, yaw);
+    return s;
+  }
+  // Kazehime (kaze/, the boss of the Hyoko capital), on joints of her own, and her shrines, no soldiers at all.
+  const goddess = kazeOf(p.id);
+  if (goddess && kazeKit.draw) {
+    kazeKit.draw(d, goddess, yaw);
+    return s;
+  }
+  const altar = shrineOf(p.id);
+  if (altar !== undefined && kazeKit.shrine) {
+    kazeKit.shrine(d, altar, yaw);
     return s;
   }
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.

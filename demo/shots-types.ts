@@ -46,6 +46,9 @@ export type Fly = {
   jarl?: number;
   /** The runner is the Dreadnought in this of its looks (shots-dread.ts; dread/state.ts LOOKS). */
   dread?: number;
+  /** The runner is Kazehime in this of her looks (shots-kaze.ts; kaze/state.ts LOOKS), or one of her shrines in this of its own. */
+  kaze?: number;
+  shrine?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -190,4 +193,6 @@ export type Config = {
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */
   dread?: boolean;
+  /** Kazehime's chunk loaded and built, for the cameras that show her or a shrine (Fly.kaze, Fly.shrine). */
+  kaze?: boolean;
 };

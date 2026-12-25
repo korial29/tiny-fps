@@ -25,6 +25,7 @@ import {
   itchTranquility,
 } from './itch.mjs';
 import dread, { dreadScale } from './dread.mjs';
+import kaze, { kazeScale } from './kaze.mjs';
 import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
@@ -95,6 +96,9 @@ export const TARGETS = {
   // The boss of the Terran capital (src/client/dread/).
   dread,
   'dread-scale': dreadScale,
+  // The boss of the Hyoko capital and her shrines (src/client/kaze/).
+  kaze,
+  'kaze-scale': kazeScale,
   // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
   'jarl-raid': jarlRaid,
   'dictator-throne': dictatorThrone,

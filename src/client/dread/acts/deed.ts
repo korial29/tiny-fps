@@ -12,60 +12,20 @@ import { sway } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { solveDread } from '../pose';
-import type { DreadPose } from '../pose';
 import { toldOf } from '../state';
 import type { DreadLook, Told } from '../state';
 import { BLOWS } from './beaten';
-import { GAIT, LIMPS, RECOVERS, SALVO, SHOT, SPIN, STANDS } from './data';
+import { GAIT, LIMPS, RECOVERS, SPIN, STANDS } from './data';
 import { walk, walkOn, wrap } from './gait';
-import type { Walk } from './gait';
 import { DEAD, EXECUTION } from './moment';
-import type { Moment } from './moment';
 import { posed } from './posed';
 import { sceneOf } from './scenes';
 import { caught, chase, idle, kick, servos, tremor } from './servos';
-import type { Servos } from './servos';
 import { loosened, shedOn } from './shed';
-import type { Plate } from './shed';
 import { plus, through } from './stance';
 import type { Bits, Stance } from './stance';
-
-/** The Dreadnought's fight, on its runner (Runner.machine). */
-export interface Machine {
-  m: Moment;
-  /** The scene: ACT, EXECUTION or DEAD. */
-  scene: number;
-  walk: Walk;
-  s: Servos;
-  held: Bits;
-  /** The way its hull is sent and the way it faces, in the world, radians, not wrapped, and how fast. */
-  goal: number;
-  hull: [number, number];
-  /** Its look last seen, and how fast it turns, radians a second. */
-  yaw: number;
-  veer: number;
-  /** Its line as last told, and the seconds since. */
-  line: [number, number];
-  /** Its barrels: turned so far, turns a second. */
-  spin: [number, number];
-  /** Shots of the burst, or missiles, that have gone. */
-  shots: number;
-  /** What its last scene wanted of it, and what the one before did as it ended: it comes out of an act by its own weight. */
-  was: Stance;
-  from: Stance;
-  /** The hits told (Struck.n). */
-  hit?: number;
-  /** Its plates torn off, and the seconds since the blow. */
-  plates: Plate[];
-  torn?: number;
-  /** How much of its idling goes on, and of the engine's shake. */
-  live: number;
-  shake: number;
-  /** An act holds a foot of it up. */
-  raised: boolean;
-  pose: DreadPose;
-  look: DreadLook;
-}
+import { BLOW, RAMMED, blows } from './blows';
+import type { Machine } from './machine';
 
 const WHOLE: DreadLook = { open: false, core: false, dead: false };
 const fresh = (p: PlayerState, core: boolean): Machine => ({
@@ -87,119 +47,6 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
     look: WHOLE,
   },
 });
-
-/** What an act knocks it with as it starts, after the act `was`. */
-const BLOW: Record<number, Bits> = {
-  // The stamp and the fist come down.
-  [ACT.STOMP]: {
-    py: -1.5,
-    pp: -30,
-    hp: -60,
-    hr: 34,
-    ex: -260,
-    rx: -70,
-    fx: -170,
-    lx: 90,
-    nx: -110,
-    kr: 130,
-    kl: -110,
-    dr: 200,
-    dl: 260,
-    vr: 160,
-    vl: 190,
-  },
-  [ACT.SLAM]: {
-    py: -1.1,
-    pp: 40,
-    hp: 90,
-    hr: -40,
-    ex: -220,
-    rx: 120,
-    nx: -120,
-    kr: 150,
-    kl: -120,
-    dr: 220,
-    dl: 300,
-    vr: 220,
-    vl: 260,
-  },
-  [ACT.VENT]: { py: -0.4, hp: -30, vr: 420, vl: 360, kr: 40, kl: -40 },
-  [ACT.BROKEN]: {
-    py: -0.7,
-    hp: 90,
-    hr: 60,
-    hy: 90,
-    nx: 160,
-    ny: 120,
-    rx: -120,
-    lx: -140,
-    kr: 160,
-    kl: -140,
-    dr: 240,
-    dl: 260,
-    vr: 200,
-    vl: 240,
-  },
-};
-/** Met head on: a wall. */
-const RAMMED: Bits = {
-  py: -1,
-  pz: 1.4,
-  pp: 130,
-  hp: 210,
-  hr: 60,
-  hy: -90,
-  nx: -260,
-  rx: 240,
-  ex: -200,
-  lx: -260,
-  fx: 130,
-  kr: -200,
-  kl: -240,
-  dr: 300,
-  dl: 340,
-  vr: 260,
-  vl: 300,
-};
-const CUT: Bits = {
-  hy: 130,
-  hr: 60,
-  hp: 60,
-  nx: 120,
-  ny: 160,
-  lx: -120,
-  ex: 160,
-  vl: 200,
-  dl: 200,
-};
-const OPENED: Bits = {
-  hp: 170,
-  pp: 60,
-  nx: 180,
-  rx: -140,
-  ex: 200,
-  lx: -160,
-  vr: 260,
-  vl: 300,
-  dr: 260,
-  dl: 320,
-};
-const BLOWN: Bits = {
-  py: 1.6,
-  hp: 120,
-  pp: 90,
-  hr: -90,
-  nx: 220,
-  ny: 160,
-  ex: 260,
-  fx: 260,
-  dr: 420,
-  dl: 480,
-  vr: 420,
-  vl: 420,
-  kr: 200,
-  kl: 220,
-};
 
 /** What it is posed with beside its own state: the execution's ticks, its killer's feet. */
 export interface With {
@@ -361,90 +208,6 @@ export const machineOn = (
   const dead = scene === DEAD && m.t > BLOWS + 0.12;
   g.look = { open: scene === ACT.VENT && !dead, core, dead };
   return g;
-};
-
-/** The blows inside an act: the burst's shots, the missiles, the second pound, the execution's cuts, its reactor. */
-const blows = (g: Machine, scene: number, e: number): void => {
-  const { m, s } = g;
-  if (scene === ACT.SPRAY) {
-    const n = Math.floor(m.t / SHOT.every);
-    for (; g.shots < n; g.shots++) {
-      kick(s, SHOT.kick, 0.8 + 0.5 * drift(g.shots * 1.3, 49, 1));
-    }
-  } else if (scene === ACT.MISSILES) {
-    const t = Number.isFinite(m.left) ? 1.2 - m.left : m.t;
-    while (g.shots < SALVO.n && t >= SALVO.from + g.shots * SALVO.gap) {
-      const { k, ...by } = SALVO.kick;
-      const right = g.shots % 2 === 0;
-      kick(
-        s,
-        { ...by, hr: right ? 26 : -26, [right ? 'kr' : 'kl']: -k, [right ? 'dr' : 'dl']: k },
-        1,
-      );
-      g.shots++;
-    }
-  } else if (scene === ACT.SLAM && !g.shots && m.began > 1 && m.left <= 0.5) {
-    g.shots = 1;
-    kick(s, BLOW[ACT.SLAM]);
-  } else if (scene === EXECUTION) {
-    EXEC.CUTS.forEach((at, i) => {
-      if (e < at && m.e >= at) {
-        kick(s, i ? OPENED : CUT);
-      }
-    });
-  } else if (scene === ACT.RISE && !g.shots && m.left <= 0.5) {
-    g.shots = 1;
-    kick(s, OPENED, 0.7);
-  } else if (scene === DEAD && !g.shots && m.t >= BLOWS) {
-    g.shots = 1;
-    kick(s, BLOWN);
-  } else if (scene === DEAD && g.shots === 1 && m.t >= BLOWS + 0.46) {
-    g.shots = 2;
-    kick(s, BLOW[ACT.STOMP], 0.9);
-  }
-  struck(g, scene);
-};
-
-/** Hit: thrown off by what came through its armour, from where it came. */
-const struck = (g: Machine, scene: number): void => {
-  const hit = toldOf()?.hit;
-  if (!hit) {
-    return;
-  }
-  const seen = g.hit;
-  g.hit = hit.n;
-  if (seen === undefined || seen === hit.n || scene === DEAD) {
-    return;
-  }
-  // `yaw` is a bearing in the world: over its hull, ahead and to its left.
-  const at = hit.yaw - g.hull[0];
-  const [ahead, left] = [Math.cos(at), Math.sin(at)];
-  const k = [0.45, 0.8, 1.25][hit.plate];
-  kick(
-    g.s,
-    {
-      ...{
-        hp: 26 * ahead,
-        pp: 8 * ahead,
-        hr: -24 * left,
-        hy: 20 * left * ahead,
-        nx: 40 * ahead,
-        ny: -46 * left,
-      },
-      ...{
-        rx: 14 * ahead,
-        lx: 16 * ahead,
-        kr: 30,
-        kl: -30,
-        dr: 40,
-        dl: 50,
-        vr: ahead < -0.4 ? 90 : 20,
-        vl: ahead < -0.4 ? 90 : 20,
-      },
-      py: -0.09,
-    },
-    k,
-  );
 };
 
 /** What its walk moves in it: over the foot that carries it, lower the faster, the arms against the legs, its hull after what it gains. */

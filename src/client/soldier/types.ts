@@ -11,7 +11,7 @@ import type { Face } from '../face/expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
-import type { Machine } from '../dread/acts/deed';
+import type { Machine } from '../dread/acts/machine';
 import type { Stood } from '../jarl/state';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';

@@ -111,4 +111,25 @@ its canopy, crates, ledges, blue's Midtown roof), the yard's come after them; th
   The rams between two parts slide by themselves (`RAMS`).
 - **Vertices** at most: 15,000 far, 50,000 near, 120,000 close (`dread.test.ts`). `dreadKit.steps()` builds it all behind the loading screen.
 - Cameras: `npm run shots -- --target dread --cams wholeq,openback,coreq,deadq,triedq,tornq --pixel`; beside a marine, `--target dread-scale`.
-- **Not wired yet**: `play/entry.ts` loading it and running its steps, `play/net.ts` calling `setDread()` with the snapshot's phase and heat.
+
+## Its acts in motion (2026-12-25)
+
+`src/client/dread/acts/`, played on its runner (`machineOn()` in `deed.ts`) from what the snapshot tells
+(`tellDread()` in `state.ts`, called by `play/net.ts`). `play/entry.ts` loads the chunk and runs `dreadKit.steps()`
+behind the loading screen; the torn plates and the rams are built there too.
+
+- **How it moves**: an act (`fortress.ts`, `core.ts`, `beaten.ts`) wants a stance of 45 channels; each is a servo
+  (`servos.ts`) that runs after it, late and a little past it. A blow (`blows.ts`) is a kick on the servos' speed, so the
+  hull sinks and rings by itself. The rules' clock leads: an act is posed from the ticks it has left.
+- **Feet** (`gait.ts`): prints held in the world, a step at a time, uneven, limping in CORE. The hull turns on its ring apart
+  from its legs. A planted foot goes up on its toes or its heel past its ankle's range; it never slides.
+- **Never still**: the engine's tremor, a head that scans, claws that flex, a worn joint that catches.
+- **Tells**: gun up and level (cover), racks open (move), foot up (jump), fist over its head (step aside), shoulder down (sidestep),
+  sunk with its arms out (jump or crouch under the laser). `acts.test.ts` holds the lens, the muzzle, the racks, the foot,
+  the fist, the vents and the reactor to the rules.
+- **Reports**: moves `dread*` in `pose-report` and `motion-report`. The machine has its own settings (`JUDGED` in
+  `pose/report/machine.ts`): its legs are not judged as chains or sides (a flat foot shuts the loop), the barrels' spin is
+  left out, and `periodic` counts from the third time round, since it does not breathe.
+- **Cameras**: `npm run shots -- --target dread-acts --cams dreadgun --frames 100 --fps 20 --warmup 8 --pixel`; `<move>20` is
+  from 20 m, `<move>side`, `<move>back` and `<move>close` go round it. One camera a run.
+- **Not drawn yet**: its tracers, missiles and laser; `drawn.at` gives the points they leave from.

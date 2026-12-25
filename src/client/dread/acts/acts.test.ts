@@ -12,7 +12,7 @@ import { carried, pointOf, solveDread } from '../pose';
 import type { Posed } from '../pose';
 import { setDread, tellDread } from '../state';
 import { machineOn } from './deed';
-import type { Machine } from './deed';
+import type { Machine } from './machine';
 import { wrap } from './gait';
 
 interface Frame {

@@ -2,6 +2,7 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
+import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
 import { eyeHeight } from '../../src/shared/physics';
@@ -239,6 +240,7 @@ export const step = (cam: Cam & Fly) => {
       ...squad,
       ...(st.me && !first ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me] : []),
       ...(st.foe ? [st.foe] : []),
+      ...(st.fight?.others ?? []),
       ...leech(),
       ...riser(),
     ],
@@ -248,9 +250,16 @@ export const step = (cam: Cam & Fly) => {
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
-    cam.landing === undefined && cam.holder === undefined
+    // And the Dictator's storm (Fly.storm).
+    cam.landing === undefined && cam.holder === undefined && !cam.storm
       ? undefined
-      : { bases: [], flags: [], landing: landingOf(cam), holder: cam.holder },
+      : {
+          bases: [],
+          flags: [],
+          landing: landingOf(cam),
+          holder: cam.holder,
+          duel: duelOf(cam.storm, squad, st.now, st.elapsed) as never,
+        },
     cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,

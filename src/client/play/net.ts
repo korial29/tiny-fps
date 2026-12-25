@@ -76,7 +76,7 @@ import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
-import { setPhase } from '../dictator/state';
+import { setAct, setPhase } from '../dictator/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -203,10 +203,11 @@ export const createNet = (
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
-        bossBar?.show(s.boss);
-        // His model sits on his throne in phase 1 (dictator/).
+        bossBar?.show(s.boss, st.you.id);
+        // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
-        bossMusic?.(s.boss);
+        setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
+        bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),
           performance.now() / 1000,

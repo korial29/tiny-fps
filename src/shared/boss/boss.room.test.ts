@@ -1,9 +1,10 @@
 // The Dictator's fight through the room (boss/, room/boss.ts): its limits and roster, the throne and
-// its three waves of guards, the saber, the bunker, his own health, the win and the clock, the
+// its three waves of guards, his bars, his stun and his execution, the win and the clock, the
 // guards' classes drawn from the seed alone, and the fight on the wire. HIGHLINE, his lair's map,
 // passed explicitly.
 import { describe, expect, it } from 'vitest';
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
+import { GLORY_HP } from '../constants/health';
 import { HIGHLINE } from '../map';
 import { mapOf } from '../maps';
 import { canStand, floorAt } from '../physics/collision';
@@ -13,13 +14,15 @@ import { ROLE } from '../kit';
 import { KEY } from '../types';
 import type { Rules } from '../types';
 import { build } from '../world';
-import { join, roster, snap, ticks } from '../../../test/room';
+import { input, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
-import { BUNKER_HP, lairOf } from '.';
+import { lairOf } from '.';
+import { BROKEN, BROKEN_LAST, FLUNG, EXECUTED, RISE, RISE_FAR } from './acts';
 import {
+  ACT,
   ATTACKERS,
+  BARS,
   BOSS_DOWNS,
-  BOSS_HP,
   BOSS_TIME,
   DICTATOR,
   GUARD_ROLES,
@@ -27,7 +30,8 @@ import {
   PHASE,
   WAVES,
 } from './data';
-import { aloof, bossKeys } from '../room/boss';
+import { aloof } from '../room/boss';
+import { bossKeys } from '../room/boss/keys';
 
 const setup = (rules: Partial<Rules> = {}) => {
   const room = new Room({ mode: 'boss', map: 'highline', ...rules }, HIGHLINE);
@@ -87,7 +91,7 @@ describe('the Dictator: phase 1, the throne', () => {
     expect(at(boss())).toEqual(LAIRS.highline.throne.slice(0, 3));
     expect(boss().state).toMatchObject({ ammo: -1, blade: false, rockets: -1 });
     room.harm(boss(), 100);
-    expect(throne.hp).toBe(BOSS_HP);
+    expect(throne.hp).toBe(BARS[PHASE.SABER]);
     expect(boss().state.down).toBe(0);
     expect(aloof(room, boss().info.id)).toBe(true);
     expect(bossKeys(room, boss(), KEY.FORWARD | KEY.FIRE)).toBe(0);
@@ -103,7 +107,12 @@ describe('the Dictator: phase 1, the throne', () => {
         true,
       );
       ticks(room, SNAP_EVERY);
-      expect(snap(c).boss).toEqual({ phase: PHASE.THRONE, wave: k + 1, left: size, hp: BOSS_HP });
+      expect(snap(c).boss).toMatchObject({
+        phase: PHASE.THRONE,
+        wave: k + 1,
+        left: size,
+        hp: BARS[PHASE.SABER],
+      });
       // One down lies there, the wave goes on.
       const [first, ...rest] = guards();
       room.harm(first, 100);
@@ -138,74 +147,179 @@ describe('the Dictator: phase 1, the throne', () => {
   });
 });
 
-describe('the Dictator: phases 2 and 3', () => {
+describe('the Dictator: his bars', () => {
+  /** The fight at his duel, his rise over; red alone in the room but for one peer. */
   const saber = (rules: Partial<Rules> = {}) => {
-    const s = setup(rules);
+    const s = setup({ bots: 2, ...rules });
     WAVES.forEach(() => s.beat());
-    return s;
+    ticks(s.room, RISE);
+    const me = s.room.players().find(p => p.info.team === ATTACKERS && !p.bot)!;
+    /** `n` points of damage from the person, his knee kept out of it. */
+    const hit = (n: number) => {
+      s.throne.posture = -1e4;
+      s.room.harm(s.boss(), n, me);
+    };
+    /** Empties his bar. */
+    const empty = () => hit(s.throne.hp);
+    return { ...s, me, empty };
   };
 
-  it('comes down to the arena with the katana alone, and takes the damage from his own pool', () => {
-    const { room, throne, boss, c } = saber();
-    expect(at(boss())).toEqual(LAIRS.highline.arena.slice(0, 3));
-    ticks(room, 1);
+  it('comes down to the arena untouchable, then takes the damage from the saber’s bar', () => {
+    const s = setup({ bots: 2 });
+    WAVES.forEach(() => s.beat());
+    expect(s.throne).toMatchObject({ phase: PHASE.SABER, act: ACT.RISE });
+    // He glides down: no jump a snapshot would show as a teleport.
+    let last = s.boss().state;
+    for (let k = 0; k < RISE; k++) {
+      const was = { ...last };
+      s.room.tick();
+      last = s.boss().state;
+      expect(Math.hypot(last.x - was.x, last.y - was.y, last.z - was.z)).toBeLessThan(2);
+    }
+    const { room, throne, boss, c } = s;
+    expect(Math.hypot(...at(boss()).map((v, k) => v - LAIRS.highline.arena[k]))).toBeLessThan(0.5);
     expect(boss().state).toMatchObject({ blade: true, wield: true, ammo: -1, rockets: -1 });
+    const red = room.players().find(p => p.info.team === ATTACKERS)!;
     const body = boss().state.hp;
-    room.harm(boss(), 10);
-    expect(throne.hp).toBe(BOSS_HP - 10);
+    room.harm(boss(), 10, red);
+    expect(throne.hp).toBe(BARS[PHASE.SABER] - 10);
     expect(boss().state.hp).toBe(body);
-    expect(boss().state.down).toBe(0);
     expect(aloof(room, boss().info.id)).toBe(false);
-    expect(bossKeys(room, boss(), KEY.FORWARD | KEY.FIRE)).toBe(KEY.FORWARD | KEY.FIRE);
     ticks(room, SNAP_EVERY);
-    expect(snap(c).boss).toMatchObject({ phase: PHASE.SABER, hp: BOSS_HP - 10, left: 0 });
+    expect(snap(c).boss).toMatchObject({ phase: PHASE.SABER, hp: BARS[PHASE.SABER] - 10 });
   });
 
-  it('falls back to his bunker at 30 % of his health, firing rockets without end, rooted', () => {
-    const { room, throne, boss } = saber();
-    room.harm(boss(), BOSS_HP - BUNKER_HP - 1);
-    expect(throne.phase).toBe(PHASE.SABER);
-    room.harm(boss(), 1);
-    expect(throne.phase).toBe(PHASE.BUNKER);
+  it('is stunned by an empty bar, then rises alone in the storm, its bar whole', () => {
+    const { room, throne, boss, empty } = saber();
+    empty();
     room.tick();
-    expect(at(boss())).toEqual(LAIRS.highline.bunker.slice(0, 3));
+    expect(throne).toMatchObject({ phase: PHASE.SABER, act: ACT.BROKEN });
+    expect(boss().state.hp).toBe(GLORY_HP);
+    expect(bossKeys(room, boss(), KEY.FORWARD | KEY.FIRE)).toBe(0);
+    ticks(room, BROKEN);
+    expect(throne).toMatchObject({ phase: PHASE.STORM, act: ACT.RISE, hp: BARS[PHASE.STORM] });
+    expect(boss().state.hp).toBeGreaterThan(GLORY_HP);
+    expect(boss().state.down).toBe(0);
+  });
+
+  it('is executed by a person’s E: not dead, the author healed, the next bar at 85 %', () => {
+    const { room, throne, boss, me, c, empty } = saber();
+    empty();
+    room.tick();
+    const kills = c.texts.filter(m => m.t === 'frag').length;
+    const p = boss().state;
+    Object.assign(me.state, { x: p.x, y: p.y, z: p.z + 1.4, yaw: 0, hp: 1, stun: 0 });
+    room.receive(c, input(1000, KEY.USE));
+    ticks(room, 5);
+    expect(me.state.exec).toBeTruthy();
+    ticks(room, 130);
+    expect(throne).toMatchObject({ phase: PHASE.STORM, executions: 1 });
+    expect(throne.hp).toBe(Math.round(BARS[PHASE.STORM] * EXECUTED));
+    expect(boss().state.down).toBe(0);
+    expect(boss().state.lost ?? 0).toBe(0);
+    // No frag: he is not dead.
+    expect(c.texts.filter(m => m.t === 'frag').length).toBe(kills);
+    expect(me.state.hp).toBeGreaterThan(1);
+  });
+
+  it('starts each phase with its own weapon in hand, executed or risen alone', () => {
+    const arms = {
+      [PHASE.STORM]: { blade: false, wield: false, rocketed: false, rockets: -1 },
+      [PHASE.BUNKER]: { blade: false, wield: false, rocketed: true, rockets: 24 },
+    };
+    for (const executed of [true, false]) {
+      const { room, throne, boss, empty } = saber();
+      expect(boss().state).toMatchObject({ blade: true, wield: true });
+      for (const phase of [PHASE.STORM, PHASE.BUNKER] as const) {
+        empty();
+        room.tick();
+        if (executed) {
+          throne.execute();
+        } else {
+          throne.t = 1;
+        }
+        room.tick();
+        expect(throne).toMatchObject({ phase, act: ACT.RISE });
+        expect(boss().state).toMatchObject(arms[phase]);
+        ticks(room, RISE_FAR + 2);
+        expect(boss().state).toMatchObject(arms[phase]);
+      }
+    }
+  });
+
+  it('has his katana back when his execution is cut short', () => {
+    const { room, throne, boss, me, c, empty } = saber();
+    empty();
+    room.tick();
+    const p = boss().state;
+    Object.assign(me.state, { x: p.x, y: p.y, z: p.z + 1.4, yaw: 0, stun: 0 });
+    room.receive(c, input(1000, KEY.USE));
+    ticks(room, 5);
+    expect(boss().state).toMatchObject({ wield: false });
+    expect(boss().state.lock).toBeGreaterThan(0);
+    room.harm(me, Infinity);
+    ticks(room, 3);
+    expect(throne).toMatchObject({ phase: PHASE.SABER, act: ACT.BROKEN });
+    expect(boss().state).toMatchObject({ lock: 0, blade: true, wield: true });
+  });
+
+  it('is taken by a xeno’s bite too, which holds his clock and skips no phase', () => {
+    const { room, throne, boss, me, c, empty } = saber();
+    me.info.role = ROLE.XENO;
+    empty();
+    room.tick();
+    // The bite comes as his stun ends.
+    throne.t = 6;
+    const p = boss().state;
+    Object.assign(me.state, { x: p.x, y: p.y, z: p.z + 1.4, yaw: 0, stun: 0, wield: false });
+    room.receive(c, input(1000, KEY.USE));
+    ticks(room, 5);
+    expect(boss().state.lock).toBeGreaterThan(0);
+    ticks(room, 10);
+    expect(throne).toMatchObject({ phase: PHASE.SABER, act: ACT.BROKEN });
+    ticks(room, 180);
+    expect(throne).toMatchObject({ phase: PHASE.STORM, executions: 1 });
+    expect(boss().state.down).toBe(0);
+  });
+
+  it('dies of his last bar: red wins at once', () => {
+    const { room, throne, boss, c, end, empty } = saber();
+    throne.phase = PHASE.BUNKER;
+    throne.hp = BARS[PHASE.BUNKER];
+    throne.resume();
+    room.tick();
     expect(boss().state).toMatchObject({ blade: false, wield: false, rockets: 24 });
-    expect(bossKeys(room, boss(), KEY.FORWARD | KEY.JUMP | KEY.FIRE)).toBe(KEY.FIRE);
-    ticks(room, TICK_HZ);
-    expect(boss().state.rocketed).toBe(true);
+    empty();
+    ticks(room, FLUNG + BROKEN_LAST - 1);
+    expect(boss().state.down).toBe(0);
+    ticks(room, 1 + SNAP_EVERY);
+    expect(boss().state.down).toBeGreaterThan(0);
+    expect(end(c)).toMatchObject({ t: 'end', score: [1, 0], win: ATTACKERS });
   });
 
   it('is put back in his place, unhurt, by a death that skips health', () => {
     const { room, throne, boss } = saber();
     boss().state.x += 5;
     room.harm(boss(), Infinity);
-    expect(throne.hp).toBe(BOSS_HP);
+    expect(throne.hp).toBe(BARS[PHASE.SABER]);
     room.tick();
     expect(at(boss())).toEqual(LAIRS.highline.arena.slice(0, 3));
   });
 
-  it('is beaten at 0: red wins at once, nothing gives his health back', () => {
-    const { room, throne, boss, c, end } = saber();
-    room.harm(boss(), BOSS_HP - 5);
-    ticks(room, 5 * TICK_HZ);
-    expect(throne.hp).toBe(5);
-    room.harm(boss(), 50);
-    expect(boss().state.down).toBeGreaterThan(0);
-    ticks(room, SNAP_EVERY);
-    expect(end(c)).toMatchObject({ t: 'end', score: [1, 0], win: ATTACKERS });
-    expect(snap(c).boss?.hp).toBe(0);
-  });
-
   it('wins for blue when the clock runs out, and the next match starts on the throne again', () => {
-    const { room, throne, boss, c, end } = saber({ timeLimit: 2 });
-    room.harm(boss(), 10);
-    ticks(room, 3 * TICK_HZ);
+    const { room, throne, boss, c, end } = saber({ timeLimit: 4 });
+    ticks(room, 5 * TICK_HZ);
     expect(end(c)).toMatchObject({ t: 'end', score: [0, 0], win: DICTATOR });
     while (room.ctf.over) {
       room.tick();
     }
     room.tick();
-    expect(throne).toMatchObject({ phase: PHASE.THRONE, wave: 1, hp: BOSS_HP });
+    expect(throne).toMatchObject({
+      phase: PHASE.THRONE,
+      wave: 1,
+      hp: BARS[PHASE.SABER],
+      act: ACT.FIGHT,
+    });
     expect(throne.guards).toHaveLength(WAVES[0]);
     expect(at(boss())).toEqual(LAIRS.highline.throne.slice(0, 3));
   });

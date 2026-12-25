@@ -46,7 +46,10 @@ describe('the sounds of the game', () => {
       // A shell's whistle lasts its warning (SHELL_WARN, 1.5 s), its blast rolls on, the ringing
       // in the ears fades over 2 s (issue #964).
       // A barge's ramp falls for 0.8 s before it crashes and rings on (the user, 2026-12-22).
-      const shell = id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP;
+      // The toll of the Dictator's empty bar rings away in under 2 s, his others in under 1.2.
+      const shell =
+        (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
+        (id >= SOUND.BOSS_WARN && id <= SOUND.BOSS_SHOCK);
       expect(s.length).toBeLessThan(
         (id == SOUND.HARPOON_OPEN ? 1.4 : shell ? 2 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) *
           RATE,

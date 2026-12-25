@@ -1,18 +1,23 @@
 // The Dictator, the conquest's final boss (mode 'boss', the user, 2026-12-19). Red, the player and
 // his bots, fight him and his guards (blue, bots all). Phase 1: he watches from his throne, out of
 // reach, while his guards come in three waves; phase 2: he comes down and fights with the saber;
-// phase 3, under BUNKER_AT of his health, he falls back to his bunker and fires rockets. Red wins
-// when his health runs out, he when the clock does. The cheap part the client reads too.
+// phase 3: he levitates and calls lightning; phase 4: he falls back to his bunker and fires rockets.
+// Each of the last three has its bar of health; empty, he is executed, or rises (docs/BOSS.md). Red
+// wins when he dies on the last one, he when the clock does. The cheap part the client reads too.
 import { modeOf } from '../mode';
 import type { Rules } from '../types';
 import type { WorldDef } from '../world';
-import { BOSS_HP, BUNKER_AT, LAIRS } from './data';
+import { BROKEN_LAST } from './acts';
+import { ACT, BARS, LAIRS, PHASE } from './data';
 import type { Lair, Seat } from './data';
 
 export const isBoss = (rules: Pick<Rules, 'mode'>): boolean => modeOf(rules.mode) === 'boss';
 
-/** The health at or under which he falls back to his bunker: BUNKER_AT of BOSS_HP. */
-export const BUNKER_HP = Math.floor(BOSS_HP * BUNKER_AT);
+/** The whole of the bar of `phase` (BARS): on his throne, the saber's, still untouched. */
+export const barOf = (phase: number): number => BARS[phase] ?? BARS[PHASE.SABER];
+
+/** Whether an act and its ticks left say he flies out of his bunker, his last bar empty: nobody takes him yet. */
+export const flung = (act: number, t: number): boolean => act === ACT.BROKEN && t > BROKEN_LAST;
 
 /**
  * The Dictator's places on the map `key` (LAIRS), else, on a map with none yet, his team's own

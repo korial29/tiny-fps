@@ -17,6 +17,7 @@ import { isLong, lyingTicks } from '../respawn';
 import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
+import { aloft } from './boss/flight';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
 import { spot } from './shared';
@@ -37,6 +38,11 @@ export const stepping = {
       }
       // At a bunker's gun: his look aims it, FIRE fires it, USE gets him off (room/gun.ts).
       if (manned(this, p, input)) {
+        p.ack = input.seq;
+        return;
+      }
+      // The Dictator off the floor: his act moves him, no physics (room/boss/flight.ts).
+      if (aloft(this, p)) {
         p.ack = input.seq;
         return;
       }

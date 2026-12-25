@@ -50,7 +50,7 @@ describe('the bots against the Dictator: the room', () => {
     expect(up.length).toBeGreaterThan(0);
     expect(up.some(r => r.bot!.view().foe === throne.boss)).toBe(true);
     // 'gun rack', 'disc rack'… each class goes for its own.
-    expect(up.every(r => /^(duel|health)$| rack$/.test(r.bot!.view().why))).toBe(true);
+    expect(up.every(r => /^(duel|health|execute)$| rack$/.test(r.bot!.view().why))).toBe(true);
     // He has come off his arena spot to duel.
     expect(off(boss(), LAIRS[PALACE_KEY].arena)).toBeGreaterThan(1);
   });
@@ -58,10 +58,11 @@ describe('the bots against the Dictator: the room', () => {
   it('in his bunker fires rocket volleys at a red in sight, and walks back to his seat off it', () => {
     const { room, throne, boss, beat } = setup();
     WAVES.forEach(() => beat());
-    room.harm(boss(), throne.hp - 10);
-    expect(throne.phase).toBe(PHASE.BUNKER);
-    // His pool filled again: ten points may not last the reds, and dead he walks nowhere.
-    throne.hp = 1000;
+    throne.phase = PHASE.BUNKER;
+    throne.seated = false;
+    throne.resume();
+    // A bar that outlasts the reds, no posture lost: on his knee he walks nowhere.
+    [throne.hp, throne.steady] = [1e5, 1e5];
     room.tick();
     const seat = LAIRS[PALACE_KEY].bunker;
     const shots = boss().state.shots;

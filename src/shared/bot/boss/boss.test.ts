@@ -1,8 +1,9 @@
 // The bots in the Dictator's fight (bot/boss/): his choice of a foe in the duel and of a target in
-// his bunker, his katana by distance (combo, lunge, dash, arc, no lock), his step back, red's spots
-// round him and round his bunker, the guards' posts, and the palace's ground, every spot reachable
+// his bunker, his katana by distance (light cuts, arc, no lock), his step back, red's spots
+// round him and round his bunker, the way out of his told blows, the guards' posts, and the palace's ground, every spot reachable
 // and the flanks in sight of his bunker seat. PALACE passed explicitly.
 import { describe, expect, it } from 'vitest';
+import { BOLT_R, SPARE, WARN } from '../../boss/acts';
 import { LAIRS } from '../../boss/data';
 import { CUTS } from '../../constants/blade';
 import { navOf, path } from '../../nav';
@@ -14,7 +15,7 @@ import { spawn } from '../../physics';
 import { CUT } from '../../types';
 import type { PlayerState } from '../../types';
 import { build, hidden } from '../../world';
-import { DASH, FIRE, FORWARD, LEFT, RIGHT, SPECIAL } from '../constants';
+import { FIRE, LEFT, RIGHT, SPECIAL } from '../constants';
 import { flat, toward } from '../geometry';
 import type { Seen } from '../types';
 import {
@@ -31,22 +32,24 @@ import {
   ringSpot,
   stormOf,
   strikeIn,
+  waitSpot,
 } from '.';
 import {
-  CLOSE_GAP,
   CLUSTER,
-  COMBO_REST,
+  CUT_GAP,
+  DODGE_WAY,
   DUEL_MAX,
   DUEL_MIN,
   DUEL_R,
   GROUNDS,
-  LUNGE_GAP,
   MELEE_R,
   NEMESIS,
   NEMESIS_SHARE,
   RETREAT,
   SLIT,
+  STORM_WAIT,
 } from './data';
+import { boltDodge, lineDodge } from './dodge';
 
 const w = build(PALACE);
 const ground = GROUNDS[PALACE_KEY];
@@ -98,31 +101,21 @@ describe('the Dictator in the duel', () => {
     expect(windows.some(on => !on)).toBe(true);
   });
 
-  it('cuts a combo in reach, lunges from 3 to 5.5 m, dashes in farther, each once its gap is over', () => {
+  it('cuts lightly in reach, one side then the other, CUT_GAP apart, and never lunges nor dashes', () => {
     const b = blade();
-    // In reach: across from the left, from the right, then down; a rest after.
     expect(duelKeys(b, 2, 0, 0, false, true, 0.5)).toBe(FIRE | LEFT);
-    expect(duelKeys(b, 2, 0, 30, false, true, 0.5)).toBe(FIRE | RIGHT);
-    expect(duelKeys(b, 2, 0, 60, false, true, 0.5)).toBe(FIRE);
-    let rested = 0;
-    while (b.rest > 1) {
-      expect(duelKeys(b, 2, 0, 61 + rested++, false, true, 0.5)).toBe(0);
+    expect(duelKeys(b, 2, 0, CUT_GAP - 1, false, true, 0.5)).toBe(0);
+    expect(duelKeys(b, 2, 0, CUT_GAP, false, true, 0.5)).toBe(FIRE | RIGHT);
+    // No two of his cuts' strikes within the time he spares a red.
+    expect(CUT_GAP).toBeGreaterThanOrEqual(SPARE);
+    for (let d = 2.9; d < 14; d += 0.3) {
+      expect(duelKeys(b, d, 0, 400, false, true, 0.5)).toBe(0);
     }
-    expect(rested).toBe(COMBO_REST - 1);
-    expect(duelKeys(b, 2, 0, 100, false, true, 0.5)).toBe(FIRE | LEFT);
-    // The lunge (CUT.LUNGE: SPECIAL with FIRE and FORWARD), then none till LUNGE_GAP.
-    expect(duelKeys(b, 2.9, 0, 200, false, true, 0.5)).toBe(0);
-    expect(duelKeys(b, 4, 0, 200, false, true, 0.5)).toBe(FIRE | SPECIAL | FORWARD);
-    expect(duelKeys(b, 4, 0, 201, false, true, 0.5)).toBe(0);
-    expect(duelKeys(b, 4, 0, 200 + LUNGE_GAP, false, true, 0.5)).toBe(FIRE | SPECIAL | FORWARD);
-    // Past the lunge's reach, a dash at him, then none till CLOSE_GAP; out of 12 m none.
-    expect(duelKeys(b, 5.6, 0, 400, false, true, 0.5)).toBe(FORWARD | DASH);
-    expect(duelKeys(b, 8, 0, 401, false, true, 0.5)).toBe(0);
-    expect(duelKeys(b, 8, 0, 400 + CLOSE_GAP, false, true, 0.5)).toBe(FORWARD | DASH);
-    expect(duelKeys(blade(), 13, 0, 0, false, true, 0.5)).toBe(0);
-    // Now and then, the arc of energy at the ranged.
-    expect(duelKeys(blade(), 8, 0, 0, false, true, 0.01)).toBe(SPECIAL);
-    // Nothing while he swings, before he is ready, or at one well over or under him.
+    // Now and then, the arc of energy at the ranged, one well over him too.
+    expect(duelKeys(b, 8, 0, 400, false, true, 0.01)).toBe(SPECIAL);
+    expect(duelKeys(b, 8, 0, 401, false, true, 0.01)).toBe(0);
+    expect(duelKeys(blade(), 8, 2.5, 0, false, true, 0.01)).toBe(SPECIAL);
+    // Nothing while he swings, before he is ready, or in reach of one well over or under him.
     expect(duelKeys(blade(), 2, 0, 0, true, true, 0.5)).toBe(0);
     expect(duelKeys(blade(), 2, 0, 0, false, false, 0.5)).toBe(0);
     expect(duelKeys(blade(), 2, 2.5, 0, false, true, 0.5)).toBe(0);
@@ -175,6 +168,37 @@ describe('red round the Dictator', () => {
     expect(flat(kept[0], kept[2], 0, 0)).toBeCloseTo(12);
     expect(DUEL_MIN).toBeLessThan(12);
     expect(DUEL_MAX).toBeGreaterThan(12);
+  });
+
+  it('leaves a bolt’s mark once it has seen it, by a way that is open', () => {
+    const p = at(2, 0, 0, 5).state;
+    const told = { x: 0.4, y: 0, z: 5, t: WARN };
+    expect(boltDodge(p, [told], 20, () => true)).toBeUndefined();
+    const seen = [{ ...told, t: WARN - 20 }];
+    const yaw = boltDodge(p, seen, 20, () => true)!;
+    const [fx, fz] = [-Math.sin(yaw), -Math.cos(yaw)];
+    expect(flat(fx * DODGE_WAY, 5 + fz * DODGE_WAY, 0.4, 5)).toBeGreaterThan(BOLT_R);
+    expect(boltDodge(p, seen, 20, () => false)).toBeUndefined();
+    expect(boltDodge(at(2, 0, 6, 5).state, seen, 20, () => true)).toBeUndefined();
+  });
+
+  it('steps out of a charge’s line and of a heavy blow’s, on its own side, not when clear of it', () => {
+    // He faces +z (yaw π): his left is +x.
+    const p = at(2, 0, 0.5, 10).state;
+    const way = lineDodge(p, him.state, Math.PI, true)!;
+    expect(-Math.sin(way)).toBeCloseTo(1);
+    expect(-Math.sin(lineDodge({ ...p, x: -0.5 }, him.state, Math.PI, true)!)).toBeCloseTo(-1);
+    expect(lineDodge({ ...p, x: 4 }, him.state, Math.PI, true)).toBeUndefined();
+    expect(lineDodge(p, him.state, Math.PI, false)).toBeUndefined();
+    expect(lineDodge({ ...p, z: 2 }, him.state, Math.PI, false)).toBeDefined();
+  });
+
+  it('its blades wait round the storm’s middle, on red’s side, apart', () => {
+    const blades = [2, 3].map(id => at(id, 0, 0, 20, { wield: true, ammo: -1 }));
+    const [a, b] = blades.map(o => waitSpot(o, blades, [0, 0, 0], home));
+    expect(flat(a[0], a[2], 0, 0)).toBeCloseTo(STORM_WAIT);
+    expect(a[2]).toBeGreaterThan(0);
+    expect(flat(a[0], a[2], b[0], b[2])).toBeGreaterThan(1);
   });
 
   it('the xeno (no gun) counts as a blade', () => {

@@ -70,7 +70,16 @@ class FakeContext {
 const samples = (id: PieceId) => new Float32Array(PIECES.indexOf(id) + 1);
 const nameOf = (n: Node) => PIECES[n.buffer!.length - 1];
 const fake = () => new FakeContext() as unknown as BaseAudioContext & FakeContext;
-const boss = (phase: number): BossState => ({ phase, wave: 1, left: 3, hp: 100 });
+const boss = (phase: number): BossState => ({
+  phase,
+  wave: 1,
+  left: 3,
+  hp: 100,
+  act: 0,
+  t: 0,
+  foe: -1,
+  strikes: [],
+});
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -162,11 +171,16 @@ describe('the cue in a match', () => {
     const idle: (() => void)[] = [];
     vi.stubGlobal('requestIdleCallback', (f: () => void) => idle.push(f));
     const rendered: PieceId[] = [];
+    const fight = { bank: vi.fn(() => false), see: vi.fn() };
     const load = vi.fn(() =>
-      Promise.resolve({ piece: (id: PieceId) => (rendered.push(id), samples(id)) }),
+      Promise.resolve({
+        piece: (id: PieceId) => (rendered.push(id), samples(id)),
+        createFight: () => fight,
+      }),
     );
-    const cue = createBossMusic(audio, load);
-    return { audio, cue, load, idle, rendered, take: () => take! };
+    const hear = createBossMusic(audio, load);
+    const cue = (b: BossState | undefined) => hear({ boss: b, over: false, players: [] }, 1);
+    return { audio, cue, load, idle, rendered, fight, take: () => take! };
   };
 
   it('stays silent in every other mode: no stage, no chunk', () => {
@@ -196,8 +210,25 @@ describe('the cue in a match', () => {
     expect(ctx.sources.map(nameOf)).toEqual(['throne']);
     cue(boss(PHASE.SABER));
     expect(ctx.sources.map(nameOf)).toEqual(['throne', 'saber-in', 'saber']);
+    cue(boss(PHASE.STORM));
+    expect(ctx.sources.slice(3).map(nameOf)).toEqual(['storm-in', 'storm']);
     // Rendered once each, ahead.
     expect(rendered).toEqual(PIECES);
+  });
+
+  it('banks the acts’ sounds first, then hands them each snapshot', async () => {
+    const { cue, idle, rendered, fight } = setup();
+    fight.bank.mockReturnValueOnce(true);
+    cue(boss(PHASE.THRONE));
+    expect(fight.see).not.toHaveBeenCalled();
+    await Promise.resolve();
+    idle.shift()!();
+    expect([fight.bank.mock.calls.length, rendered.length]).toEqual([1, 0]);
+    idle.shift()!();
+    expect(rendered).toEqual(['throne']);
+    cue(boss(PHASE.THRONE));
+    cue(boss(PHASE.THRONE));
+    expect(fight.see).toHaveBeenCalledTimes(2);
   });
 
   it('plays the phase told while the chunk loaded, when the sound came first', async () => {

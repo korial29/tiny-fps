@@ -7,7 +7,7 @@ import type { LaneState } from '../../shared/assault/lanes';
 import { FLAG_REACH } from '../../shared/constants/core';
 import { teamColor } from '../survival/look';
 import { FLAG } from '../../shared/types';
-import type { FlagState, PlayerState } from '../../shared/types';
+import type { FlagState, PlayerState, Snapshot } from '../../shared/types';
 import { STRIDE, place, segment, solid } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { RackSet } from '../render/props';
@@ -88,6 +88,8 @@ export interface CtfScene {
   landing?: number;
   /** The team that holds the landing's ground this round (AssaultState.attack's other); none outside it. */
   holder?: number;
+  /** The latest snapshot in the Dictator's fight, which his storm is drawn from (boss/storm/); none outside it. */
+  duel?: Pick<Snapshot, 'tick' | 'over' | 'boss' | 'players'>;
   /** Each lane's times with it (AssaultState.lanes); none: the usual waves. */
   lanes?: readonly LaneState[];
 }

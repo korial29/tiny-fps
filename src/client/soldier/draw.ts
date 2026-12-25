@@ -66,6 +66,7 @@ import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
 import { LIVERY, RANKED, robe } from '../dictator/look';
 import { mirthOf } from '../dictator/laugh';
+import { faceOf } from '../dictator/acts';
 import { halted } from './halt';
 import { TONE } from '../dictator/data';
 import { regalia } from '../dictator/draw';
@@ -230,19 +231,21 @@ export const soldier = (
     inv(s.rot[J.HEAD]),
     seen ? [seen[0] - hx, seen[1] - hy, seen[2] - hz] : basis(p.yaw, p.pitch)[2],
   );
+  // Beaten down he is in pain, up again he roars (dictator/acts/).
+  const [pain, roar] = r.deed ? faceOf(r.deed) : [0, 0];
   r.face.update(r.dt, {
     down: p.down > 0,
-    hurt: r.hurt / HURT,
+    hurt: Math.max(r.hurt / HURT, pain),
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
       noCigar: r.noCigar,
     }),
-    shout: +(r.prog >= 0 || dashing(p) || !!r.mount),
+    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
     grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
-    anger: Math.min((2 * r.mad) / MAD, 1),
+    anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
     gx: Math.atan2(look[0], -look[2]),
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
   });

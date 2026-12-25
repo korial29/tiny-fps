@@ -46,7 +46,7 @@ export const PARAPET = {
 };
 
 /**
- * The bunker (phase 3): a squat fortified block against the throne's tower, its floor the hall's
+ * The bunker (phase 4): a squat fortified block against the throne's tower, its floor the hall's
  * (the user, 2026-12-19: "a real fortified bunker, massive, thick sloped walls, a heavy roof slab,
  * clear firing slits, read from red's spawn as the place he falls back to"; then "taller, more
  * enclosed, dark heavy concrete, a steeper glacis that reads as armour, detached from the tower").

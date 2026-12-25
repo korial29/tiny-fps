@@ -45,7 +45,10 @@ import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
-import { throned } from '../dictator/state';
+import { isDictator, throned } from '../dictator/state';
+import { fistsOf } from '../dictator/acts';
+import { deedOn, kneels } from '../dictator/acts/deed';
+import { SUNK } from '../dictator/acts/data';
 import { working } from '../ready/coil';
 import { guarding, lowering, tightness } from '../ready/gun';
 import { stanceOf } from '../ready/stance';
@@ -94,7 +97,8 @@ export const animate = (
       const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
       // The xeno's on its prey (feast/glare.ts), at no one else.
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
-      seen.watch = struck ? head : eating ? undefined : w?.at;
+      // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
+      seen.watch = struck ? head : eating || seen.deed?.on ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -163,6 +167,13 @@ export const animate = (
       }
       r.trail.update(dt);
       r.t += dt;
+      if (isDictator(p.id) || r.deed) {
+        // The Dictator's act (dictator/acts/): dead on his knees, he falls from them (r.slain).
+        if (p.down && kneels(r.deed) && !(r.p.exec && r.p.lock)) {
+          r.slain = { at: [p.x, p.y, p.z], t: -dt };
+        }
+        r.deed = isDictator(p.id) ? deedOn(r.deed, p, dt, r.s) : undefined;
+      }
       r.hurt = p.hp < r.p.hp ? HURT : Math.max(r.hurt - dt, 0);
       r.mad = p.hp < r.p.hp || p.stun > r.p.stun ? MAD : Math.max(r.mad - dt, 0);
       r.grin = felled(r.p, p, id => book.get(id)?.p, others) ? GRIN : Math.max(r.grin - dt, 0);
@@ -203,6 +214,10 @@ export const animate = (
       if (throned(p.id) && !p.down) {
         // The Dictator's hands lie open on his throne, drifting, the slapping one opening (dictator/laugh.ts).
         [g[0], g[1]] = curlsOf(r.t);
+      }
+      const fists = r.deed?.on && fistsOf(r.deed, p);
+      if (fists) {
+        [g[0], g[1]] = fists;
       }
       if ((xeno || (role === ROLE.HUNTER && (p.wield || bare(p)))) && r.gait.taut > 0) {
         // Its claws, and the Hunter's fingers under his blades, open and working as they stand ready.
@@ -308,10 +323,12 @@ export const animate = (
       if (victim(p) && victim(r.p)) {
         const was = EXEC.TICKS - r.p.lock! < EXECUTE.KNEEL[0];
         if (was && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
-          const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25), p.z];
+          // The Dictator is on his knees already.
+          const sunk = r.deed ? SUNK : 0;
+          const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25) - sunk, p.z];
           tracer?.gore?.(chest, r.fist ? PUMMEL.SPURT[0] : EXECUTE.WOUND, 2.5, undefined, xeno);
           if (r.fist) {
-            tracer?.gore?.([p.x, p.y + 1.5, p.z], PUMMEL.SPURT[1], 1.5, undefined, xeno);
+            tracer?.gore?.([p.x, p.y + 1.5 - sunk, p.z], PUMMEL.SPURT[1], 1.5, undefined, xeno);
           } else {
             tracer?.shock(chest);
           }
@@ -348,6 +365,7 @@ export const animate = (
       if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down) {
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
+        r.stooped = !!book.get(p.foe ?? -1)?.deed;
         r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else if (r.exe !== undefined) {
         const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;

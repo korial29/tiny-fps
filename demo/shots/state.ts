@@ -6,6 +6,7 @@ import { createSway } from '../../src/client/play/sway/sway';
 import { createEffects } from '../../src/client/play/effects';
 import { createTracer } from '../../src/client/beams';
 import type { Vec3 } from '../shots-types';
+import type { fought } from '../shots-boss';
 import { loadBrood } from '../shots-survival';
 import { cfg, role0 } from './config';
 
@@ -44,6 +45,8 @@ export const st = {
   own: undefined as ReturnType<typeof arms.createBody> | undefined,
   /** The `zap` scene's foe, the tracer that draws the bolt, and the seconds the bolt has been out. */
   foe: undefined as PlayerState | undefined,
+  /** The Dictator's acts and his killer in a played move (shots-boss.ts). */
+  fight: undefined as ReturnType<typeof fought> | undefined,
   tracer: createTracer(),
   zapped: 0,
   /** The last reset's fields and speed: a camera that dresses another character (Fly.as) resets again. */

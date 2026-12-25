@@ -27,7 +27,9 @@ import { campsOf } from '../respawn/camp';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
-import { aloof, bossKeys, levy } from './boss';
+import { aloof, levy } from './boss';
+import { mayTake } from './boss/execute';
+import { bossKeys, bossLook } from './boss/keys';
 import { kitted, served } from './supply';
 import { alongOf } from '../vip/route';
 import { zombies } from '../survival/crawler/zombie';
@@ -124,6 +126,11 @@ export const thinking = {
     const boss = throne &&
       lair && {
         phase: throne.phase,
+        act: throne.act,
+        t: throne.t,
+        aim: throne.aim,
+        foe: throne.foe,
+        strikes: throne.strikes,
         boss: throne.boss,
         lair,
         ground: groundOf(this.mapName, lair),
@@ -173,7 +180,7 @@ export const thinking = {
           ...(land ? { assault: land } : {}),
           ...(hit ? { hit } : {}),
           ...(vip ? { vip } : {}),
-          ...(boss ? { boss } : {}),
+          ...(boss ? { boss: { ...boss, take: mayTake(this, p, boss.boss) } } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
           ...(order ? { order } : {}),
         });
@@ -189,9 +196,9 @@ export const thinking = {
         // A crawler in its leap, or stunned after it, steers nothing, and it fights with its leaps
         // alone (survival/crawler/latch.ts); a zombie rising from the body does not even turn.
         // Escort's VIP never fights, and stops unescorted (room/vip.ts).
-        // The Dictator plays the keys his phase leaves him (room/boss.ts).
+        // The Dictator plays the keys his act leaves him, his look held by it (room/boss/keys.ts).
         const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
-        const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
+        const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : bossLook(this, p);
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
         this.surely(p, p.bot, !!order);
       }

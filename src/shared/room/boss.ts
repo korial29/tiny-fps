@@ -1,22 +1,27 @@
 // The Dictator's fight in the room (boss/): his bots in and out, where he stands and what he holds in
-// each phase, his health taken from his own pool, and his guards lying where they fell. Throne
-// (boss/match.ts) keeps the state; this moves the bodies by it. His bot plays him as any other
-// within the keys his phase leaves him (bossKeys()); his fight's choices are bot/boss/'s.
+// each phase, his health taken from his own bars, and his guards lying where they fell. Throne
+// (boss/match.ts) keeps the state; this moves the bodies by it. What he does in each phase is in
+// room/boss/: his acts (saber.ts, storm.ts, bunker.ts), his flight, his execution, and the keys his
+// acts leave his bot, whose choices are bot/boss/'s.
 import { DOWN_TICKS } from '../constants/guns';
+import { GLORY_HP } from '../constants/health';
+import { STUMBLE_TICKS } from '../constants/movement';
 import { lairOf } from '../boss';
-import { ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, OFF_SEAT, PHASE } from '../boss/data';
+import { BROKEN_LAST, LEAP, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
+import { ACT, ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, PHASE } from '../boss/data';
+import { struck } from '../boss/hunt';
+import type { Throne } from '../boss/match';
 import { norm } from '../physics/maths';
 import { rankFrom } from '../rank/ladder';
-import { KEY } from '../types';
 import type { Conn, PlayerState } from '../types';
 import type { Room } from '../room';
+import { apart, throwOff } from './boss/body';
+import { bunker } from './boss/bunker';
+import { leaping } from './boss/flight';
+import { saber } from './boss/saber';
+import { fall, storm } from './boss/storm';
+import { FREE, byHand } from './shared';
 import type { Player } from './shared';
-
-/** The keys he keeps in his bunker: he stays in it, and loads and fires his rockets. */
-const BUNKER_KEYS = KEY.FIRE | KEY.SPECIAL;
-
-/** Thrown off his bunker seat (OFF_SEAT), he walks back to it: no jump, dash nor sprint. */
-const WALK_KEYS = KEY.FORWARD | KEY.BACK | KEY.LEFT | KEY.RIGHT;
 
 /** Every weapon out of his hands, as at a down: the throne's empty hands. */
 const UNARMED: Partial<PlayerState> = {
@@ -33,6 +38,8 @@ const UNARMED: Partial<PlayerState> = {
   shells: 0,
   rockets: -1,
   tubes: 0,
+  rocketed: false,
+  swing: 0,
   side: -1,
   sideMag: 0,
   reload: 0,
@@ -41,13 +48,14 @@ const UNARMED: Partial<PlayerState> = {
 
 /**
  * What he holds in each phase, nothing else: no weapon on his throne, the katana alone in the arena
- * (the user's saber), the rocket launcher alone in his bunker. One weapon is the one in hand (gun.ts
- * step()), whatever his bot asks for.
+ * (the user's saber), his hands alone in the storm, the rocket launcher alone in his
+ * bunker. One weapon is the one in hand (gun.ts step()), whatever his bot asks for.
  */
 const ARMS: Record<number, Partial<PlayerState>> = {
   [PHASE.THRONE]: UNARMED,
   [PHASE.SABER]: { ...UNARMED, blade: true, wield: true },
-  [PHASE.BUNKER]: { ...UNARMED, rockets: BUNKER_ROCKETS },
+  [PHASE.STORM]: UNARMED,
+  [PHASE.BUNKER]: { ...UNARMED, rockets: BUNKER_ROCKETS, rocketed: true },
 };
 
 /** One bot in on `side`, its name and picks given; the player it made. */
@@ -124,11 +132,26 @@ export const levy = (room: Room): void => {
   }
 };
 
+/** What he holds in this phase, in his hands now. */
+const arm = (throne: Throne, p: Player): void => {
+  Object.assign(p.state, ARMS[throne.phase]);
+  throne.armed = throne.phase;
+};
+
 /** Puts the Dictator where his phase wants him, still, facing its way, with its weapon alone. */
-const seat = (room: Room, p: Player, phase: number): void => {
+const seat = (room: Room, throne: Throne, p: Player): void => {
   const lair = lairOf(room.mapName, room.world.def);
+  // Stunned on his last bar he is out of his bunker, landed.
+  const ends = throne.phase === PHASE.BUNKER && throne.act === ACT.BROKEN;
+  if (ends) {
+    [throne.t, throne.air] = [Math.min(throne.t, BROKEN_LAST), false];
+  }
   const [x, y, z, yaw] =
-    phase === PHASE.THRONE ? lair.throne : phase === PHASE.SABER ? lair.arena : lair.bunker;
+    throne.phase === PHASE.THRONE
+      ? lair.throne
+      : throne.phase === PHASE.BUNKER && !ends
+        ? lair.bunker
+        : lair.arena;
   Object.assign(p.state, {
     x: Math.fround(x),
     y: Math.fround(y),
@@ -137,9 +160,65 @@ const seat = (room: Room, p: Player, phase: number): void => {
     vx: 0,
     vy: 0,
     vz: 0,
-    ...ARMS[phase],
   });
+  arm(throne, p);
+  [throne.seated, throne.leapt] = [true, undefined];
   room.ctf.place(p.info.id, p.state);
+};
+
+/** His leap to his next place, or out of his bunker; and the end of a RISE: the shock that throws back whoever stands near. */
+const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
+  if (leaping(throne) && !throne.leapt && throne.t > RISE_SHOCK) {
+    throne.leapt = [p.state.x, p.state.y, p.state.z];
+    throne.air = true;
+  }
+  if (
+    throne.act === ACT.RISE &&
+    throne.t === RISE_SHOCK + (throne.phase === PHASE.BUNKER ? LEAP : 0)
+  ) {
+    reds
+      .filter(r => apart(p.state, r.state) <= SHOCK_R && Math.abs(r.state.y - p.state.y) < SHOCK_R)
+      .forEach(r => throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH));
+  }
+};
+
+/** One tick of what he does, then his body as his act wants it: weak while stunned, whole else. */
+const play = (room: Room, throne: Throne, p: Player, players: readonly Player[]): void => {
+  const reds = players.filter(r => r.info.team === ATTACKERS);
+  const q = p.state;
+  const other = q.lock ? players.find(r => r.info.id === q.foe) : undefined;
+  // A glory kill of him runs: an execution (`exec`), or a xeno's bite, which has none.
+  const taken = !!q.lock && (!!q.exec || !!(other && room.kit(other).xeno));
+  const ended = throne.tick(taken);
+  fall(room, throne, p, reds);
+  if (throne.fallen) {
+    // Nobody took him on his last bar: he dies of it.
+    if (!q.down) {
+      room.harm(p, Infinity);
+    }
+    return;
+  }
+  // An execution takes the katana out of his hand (gun/melee.ts): cut short, he has it back.
+  if (throne.armed !== throne.phase || (!q.lock && !!q.wield !== !!ARMS[throne.phase].wield)) {
+    arm(throne, p);
+  }
+  rising(throne, p, reds);
+  if (throne.phase === PHASE.SABER) {
+    saber(room, throne, p, reds, ended);
+  } else if (throne.phase === PHASE.STORM) {
+    storm(room, throne, p, reds, ended);
+  } else if (throne.phase === PHASE.BUNKER) {
+    bunker(throne, p, reds, ended);
+    // He never runs out of rockets in his bunker.
+    q.rockets = BUNKER_ROCKETS;
+  }
+  // A knee or a stun ends the saber lock he was in; an execution holds him to its end.
+  if (q.lock && !taken && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
+    [q, ...(other?.state.foe === p.info.id ? [other.state] : [])].forEach(b =>
+      Object.assign(b, FREE),
+    );
+  }
+  q.hp = throne.act === ACT.BROKEN ? GLORY_HP : room.kit(p).hp;
 };
 
 /**
@@ -175,29 +254,9 @@ export const reign = (room: Room, players: readonly Player[]): void => {
     return;
   }
   if (!throne.seated) {
-    seat(room, boss, throne.phase);
-    throne.seated = true;
+    seat(room, throne, boss);
   }
-  if (throne.phase === PHASE.BUNKER) {
-    // He never runs out of rockets in his bunker.
-    boss.state.rockets = BUNKER_ROCKETS;
-  }
-};
-
-/** The keys the Dictator's bot asked for, as his phase lets him play them. */
-export const bossKeys = (room: Room, p: Player, keys: number): number => {
-  const throne = room.ctf.boss;
-  if (!throne || throne.boss !== p.info.id) {
-    return keys;
-  }
-  // On his throne he watches; in his bunker he stays and fires, and walks back to his seat when
-  // thrown off it; in the arena he fights as he likes.
-  if (throne.phase !== PHASE.BUNKER) {
-    return throne.phase === PHASE.THRONE ? 0 : keys;
-  }
-  const [x, , z] = lairOf(room.mapName, room.world.def).bunker;
-  const off = Math.hypot(p.state.x - x, p.state.z - z) > OFF_SEAT;
-  return keys & (off ? BUNKER_KEYS | WALK_KEYS : BUNKER_KEYS);
+  play(room, throne, boss, room.players());
 };
 
 /**
@@ -209,20 +268,36 @@ export const aloof = (room: Room, id: number): boolean =>
 
 /**
  * The damage `lost` (after his armour) that player `foe` takes from his health: all of it, but the
- * Dictator's goes to his own pool (Throne.hurt()), his body's health whole until it runs out, then
- * all of it at once. A death that skips health (Infinity: a fall into the void, lava) puts him back
- * where his phase wants him instead.
+ * Dictator's goes to his bar (Throne.hurt()), his body's health left to his act until he is dead. What
+ * no red dealt him (a fall, a fire, his own rockets) is nothing; a death that skips health (Infinity: a fall into the
+ * void, lava) puts him back where his phase wants him instead. `by` who dealt it.
  */
-export const bossBlow = (room: Room, foe: Player, lost: number): number => {
+export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player): number => {
   const throne = room.ctf.boss;
-  if (!throne || throne.boss !== foe.info.id) {
+  if (!throne || throne.boss !== foe.info.id || throne.slain()) {
     return lost;
   }
   if (!Number.isFinite(lost)) {
     throne.seated = false;
-    return 0;
+  } else if (by && by !== foe && lost > 0) {
+    struck(throne.hunt, by.info.id, lost, throne.now);
+    throne.hurt(lost, byHand(by));
   }
-  return throne.hurt(lost) ? Infinity : 0;
+  return 0;
+};
+
+/** Whether a blow of `by` on `foe` lands: the Dictator's leave a red time between two (Throne.lands()). */
+export const bossLands = (room: Room, by: Player | undefined, foe: Player, hp: number): boolean => {
+  const throne = room.ctf.boss;
+  return (
+    !throne ||
+    !by ||
+    by.info.id !== throne.boss ||
+    foe === by ||
+    foe.state.down > 0 ||
+    hp <= 0 ||
+    throne.lands(foe.info.id)
+  );
 };
 
 /** Player `p` was put back at a spawn (EV.RESPAWN): the Dictator goes back where his phase wants him. */

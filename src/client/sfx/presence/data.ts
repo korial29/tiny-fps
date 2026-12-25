@@ -8,6 +8,15 @@ export interface Presence {
   heard: readonly (readonly [number, number])[];
 }
 
+/** The fade of what the Dictator does: 12 dB down across his hall (30 m). */
+const TOLD = [
+  [2, 0],
+  [8, -3],
+  [16, -7],
+  [30, -12],
+  [60, -24],
+] as const;
+
 /** The sounds with a fade of their own, in place of the inverse law, and a cap on their number. */
 export const PRESENCE: Record<number, Presence> = {
   // A crawler's leap cry (the user, 2026-12-13: "attack close by", recognisable and fairly loud):
@@ -23,4 +32,22 @@ export const PRESENCE: Record<number, Presence> = {
       [28, -40],
     ],
   },
+  // The Dictator's fight (boss/blows/; the user, 2026-12-24). A bolt's warning is for who stands near
+  // it: under the inverse law's carry past 6 m, gone by 22, or a volley crackles all over the hall.
+  // Over VOLLEY's own cap (boss/blows/data.ts), which fades a voice out where this one cuts it.
+  [SOUND.BOSS_WARN]: {
+    voices: 8,
+    heard: [
+      [2, 0],
+      [6, -8],
+      [12, -18],
+      [22, -34],
+    ],
+  },
+  // His blows told, from behind too: over the inverse law's carry as far as his charge comes from (16 m).
+  [SOUND.BOSS_WIND]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_RUN]: { voices: 1, heard: TOLD },
+  // His knee and his empty bar are news for the whole hall.
+  [SOUND.BOSS_KNEE]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_TOLL]: { voices: 1, heard: TOLD },
 };

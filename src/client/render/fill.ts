@@ -89,6 +89,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const motes = d.motes?.(world.def);
   // The landing's barges (assault/barge/), which its map's chunk brings.
   const sail = d.barges?.(world.def);
+  // The Dictator's lightning (boss/storm/), which the palace's chunk brings.
+  const storm = d.storm?.();
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
@@ -293,6 +295,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.beamAt = v.length;
       horde?.ichor(v, eye);
       tracer?.draw(v, eye);
+      // A portrait's frame has no match to read.
+      if (storm && !S.posing) {
+        storm(v, eye, now, ctf?.duel);
+      }
       let full = FULL;
       for (const p of crowd) {
         const r = runners.get(p.id);

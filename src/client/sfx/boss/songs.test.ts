@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PHASE } from '../../../shared/boss/data';
 import { peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
@@ -12,6 +13,8 @@ const LENGTH: Record<PieceId, [number, number]> = {
   throne: [40, 60],
   'saber-in': [1, 2],
   saber: [40, 60],
+  'storm-in': [1, 2],
+  storm: [40, 60],
   'bunker-in': [1, 2],
   bunker: [40, 60],
 };
@@ -102,7 +105,7 @@ it('opens every variation on the palace’s leitmotif, in D minor: its third fla
     [...score.slice(16 * bar, 16 * bar + 16)].filter(c => c >= 'a').map(c => key(c) % 12);
   const palace = notes(PALACE.parts![0].score, 0);
   expect(palace.slice(0, 4)).toEqual([2, 2, 6, 9]);
-  for (const id of ['throne', 'saber', 'bunker'] as const) {
+  for (const id of ['throne', 'saber', 'storm', 'bunker'] as const) {
     // The bunker's score shifts a semitone up as it plays (Part.shift): the letters stay in D.
     const motif = notes(SCORES[id].parts![0].score, 0).slice(0, 5);
     expect(new Set(motif)).toEqual(new Set([2, 5, 9]));
@@ -110,7 +113,6 @@ it('opens every variation on the palace’s leitmotif, in D minor: its third fla
 });
 
 it('rises in tempo phase by phase: the bunker the fastest', () => {
-  const [a, b, c] = [1, 2, 3].map(p => BPM[TUNE_OF[p]]);
-  expect(a).toBeLessThan(b);
-  expect(b).toBeLessThan(c);
+  const all = [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.BUNKER].map(p => BPM[TUNE_OF[p]]);
+  expect(all).toEqual([...new Set(all)].sort((a, b) => a - b));
 });

@@ -1,12 +1,14 @@
-// The Dictator's fight's music in a match: on the first snapshot with him, the map's music gives
-// way (Audio.stage()), the scores' chunk (dictator.ts) loads and renders its pieces in the page's
+// A boss's fight's music in a match (the Dictator's; the Jarl's, docs/JARL.md): on the first snapshot with him, the map's music gives
+// way (Audio.stage()), his scores' chunk (dictator.ts, jarl-fight.ts) loads and renders its pieces in the page's
 // idle time, one at a time, the first heard first, while the match still loads; then each phase
 // the snapshots tell switches the variation (player.ts). The same chunk brings his acts' sounds
 // (blows/fight.ts), handed each snapshot from here. Keyed on the fight, never on the map.
 import type { Snapshot } from '../../../shared/types';
 import type { Audio } from '../audio';
-import { PIECES } from './data';
-import type { Fight } from './blows/fight';
+import { bossIn } from '../../../shared/boss/kinds';
+import type { BossKind } from '../../../shared/boss/kinds';
+import { JARL_PIECES, PIECES } from './data';
+import type { Fight } from './blows/hearing';
 import type { PieceId } from './data';
 import { createBossPlayer } from './player';
 import type { BossPlayer } from './player';
@@ -15,7 +17,7 @@ import type { BossPlayer } from './player';
 const later = (f: () => void) =>
   typeof requestIdleCallback == 'function' ? requestIdleCallback(f) : setTimeout(f, 0);
 
-/** What the chunk brings (dictator.ts). */
+/** What a boss's chunk brings. */
 interface Score {
   piece: (id: PieceId) => Float32Array;
   createFight: (audio: Audio) => Fight;
@@ -24,7 +26,8 @@ interface Score {
 /** Hears each snapshot, for the player `me` (no Snapshot.boss in every other mode, silent here). */
 export const createBossMusic = (
   audio: Audio,
-  load: () => Promise<Score> = () => import('./dictator'),
+  load: (kind?: BossKind) => Promise<Score> = kind =>
+    kind === 'jarl' ? import('./jarl-fight') : import('./dictator'),
   /** The loading bar's (play/loads.ts): it waits for the scores. */
   wait: (p: Promise<unknown>) => void = () => {},
 ) => {
@@ -33,6 +36,7 @@ export const createBossMusic = (
   let bus: [BaseAudioContext, AudioNode] | undefined;
   let player: BossPlayer | undefined;
   let fight: Fight | undefined;
+  let pieces: readonly PieceId[] = PIECES;
   /** The phase last told, 0 before the first. */
   let want = 0;
   /** A piece rendered ahead, else now: the idle time had none left for it. */
@@ -50,7 +54,7 @@ export const createBossMusic = (
       later(ahead);
       return;
     }
-    const id = PIECES.find(p => !ready.has(p));
+    const id = pieces.find(p => !ready.has(p));
     if (id) {
       samples(id);
       later(ahead);
@@ -72,12 +76,14 @@ export const createBossMusic = (
     const first = !want;
     want = p;
     if (first) {
+      const kind = bossIn(p);
+      pieces = kind === 'jarl' ? JARL_PIECES : PIECES;
       audio.stage((ctx, b) => {
         bus = [ctx, b];
         begin();
       });
       wait(
-        load()
+        load(kind)
           .then(m => {
             render = m.piece;
             fight = m.createFight(audio);

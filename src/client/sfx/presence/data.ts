@@ -64,4 +64,24 @@ export const PRESENCE: Record<number, Presence> = {
   [SOUND.BOSS_CRACK_B]: { voices: 3, heard: TOLD },
   [SOUND.BOSS_CRACK_C]: { voices: 3, heard: TOLD },
   [SOUND.BOSS_BLOW]: { voices: 1, heard: TOLD },
+  // The Jarl's fight (boss/jarl/, 2026-12-25), his den as wide as the Dictator's hall: his voice, his
+  // steps and his blows told from behind too. The flurry's cuts follow each other: two at once.
+  ...Object.fromEntries(
+    [
+      SOUND.JARL_ROAR,
+      SOUND.JARL_SWEEP_WIND,
+      SOUND.JARL_THROW_WIND,
+      SOUND.JARL_LEAP_WIND,
+      SOUND.JARL_GRAB_WIND,
+      SOUND.JARL_CUT_WIND,
+      SOUND.JARL_POUNCE,
+      SOUND.JARL_HOWL_WIND,
+      SOUND.JARL_HOWL,
+      SOUND.JARL_LAND,
+      SOUND.JARL_CLANG,
+      SOUND.JARL_BREAK,
+      SOUND.JARL_PANT,
+      SOUND.JARL_STEP,
+    ].map(id => [id, { voices: 2, heard: TOLD }]),
+  ),
 };

@@ -36,6 +36,15 @@ export const LOUD: Record<number, number> = {
   // passing close stays faint, under it.
   [SOUND.BOSS_ALERT]: 3,
   [SOUND.BOSS_PASS]: -5,
+  // The Jarl's (2026-12-25), as the Dictator's: what tells a blow over the fight.
+  [SOUND.JARL_ROAR]: 3,
+  [SOUND.JARL_SWEEP_WIND]: 1,
+  [SOUND.JARL_THROW_WIND]: 1,
+  [SOUND.JARL_LEAP_WIND]: 3,
+  [SOUND.JARL_GRAB_WIND]: 3,
+  [SOUND.JARL_CUT_WIND]: 3,
+  [SOUND.JARL_POUNCE]: 3,
+  [SOUND.JARL_HOWL_WIND]: 3,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -86,4 +95,6 @@ export const GROUP =
   '2222222' +
   '5' +
   // BOSS_ASSEMBLE to BOSS_BLOW: his shell of stones, with the weapons.
-  '22222222222222';
+  '22222222222222' +
+  // JARL_ROAR to JARL_HOWL: the Jarl's fight, with the weapons; his steps with the moves.
+  '21222222222222222222222';

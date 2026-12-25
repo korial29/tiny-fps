@@ -278,13 +278,14 @@ export const createFoley = (
         const n = steps(p.id);
         if (s && !a.muted) {
           const at: Vec3 = [p.x, p.y + 0.1, p.z];
-          if (n !== undefined && s.steps !== undefined && n > s.steps) {
+          // The Jarl's steps and his landings are his fight's own (boss/jarl/fight.ts).
+          if (!p.giant && n !== undefined && s.steps !== undefined && n > s.steps) {
             tap(p, n, at);
           }
           if (p.mode === MODE.SWIM && s.p.mode !== MODE.SWIM) {
             a.play(SOUND.WADE, at, 0, 0.7);
           }
-          if (p.ground && !s.p.ground && s.p.vy < -SOFT) {
+          if (!p.giant && p.ground && !s.p.ground && s.p.vy < -SOFT) {
             land(p, -s.p.vy, at);
           }
         }

@@ -6,6 +6,7 @@
 // frightening (the user, 2026-12-19).
 import type { Comp, Song } from '../conquest/tracker';
 import { BPM } from './data';
+import { organ } from './organ';
 
 /** The chords they share: the root first, then the notes the comps read. */
 const CHORDS: Readonly<Record<string, readonly number[]>> = {
@@ -22,19 +23,6 @@ const CHORDS: Readonly<Record<string, readonly number[]>> = {
   // G sharp diminished seventh.
   o: [44, 62, 65, 68, 71],
 };
-
-/** An organ, or a choir as a chip can: chord notes held a whole bar, pulses a little out of tune. */
-const organ = (notes: string, vol: number) =>
-  [...notes].map((n, i) => ({
-    pattern: n.padEnd(16, '.'),
-    wave: 0,
-    duty: 0.25,
-    vol,
-    cents: (i - 1) * 9,
-    gate: 0.5,
-    fall: 16,
-    rest: 0.7,
-  }));
 
 /**
  * His throne (phase 1): slow and grandiose, the calm before the storm, his serenity turned

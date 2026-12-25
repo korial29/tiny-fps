@@ -12,7 +12,7 @@ import type { Corner, Moulded } from './types';
 import { PAD } from './regions/colours';
 import type { Region } from './regions/types';
 import { BITS, LIMITS, angle } from './clip';
-import { OWN } from './details';
+import { BREAST, OWN } from './details';
 import { LIP, RIVET, ROWS } from './lip';
 import {
   LIMITS_ALIKE,
@@ -84,6 +84,8 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
     if (far) {
       return;
     }
+    const { stuff } = region;
+    const own = OWN | (stuff?.paint ? BREAST : 0);
     const V = [0, 1, 2].map(q => [0, 1, 2].map(j => v[t[k * 3 + q] * 6 + j]));
     const [e1, e2] = [sub(V[1], V[0]), sub(V[2], V[0])];
     const face = unit(cross(e1, e2));
@@ -158,8 +160,8 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
               w.map(x => x[0]),
               undefined,
               cols[r],
-              FORGED,
-              OWN,
+              stuff ? -1 : FORGED,
+              own,
               k,
               w.map(x => x[1]),
             );
@@ -234,7 +236,9 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
           h * LIP.h,
           tilts(ins, tan),
         ]),
-        ROWS.slice(1).map(r => shade(r[3])),
+        ROWS.slice(1).map(r =>
+          stuff ? stuff.rgb.map(v => v * r[3] * (stuff.crest ?? 1)) : shade(r[3]),
+        ),
       );
       if (!fine || !region.rivets) {
         continue;

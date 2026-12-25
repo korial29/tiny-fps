@@ -25,7 +25,7 @@ import { bindOf } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
 import { bezel } from './bezel';
-import { CLOTH, KANJI } from './data/mask';
+import { HOOD as COWLED, KANJI, SLATE } from './data/mask';
 import type { Out } from '../verts';
 
 /** The guard's rim, a shade lighter than the cloth; the disc's ink. */
@@ -463,9 +463,9 @@ export const dress = (
     if (share < 0) {
       continue;
     }
-    buf[w + 6] = CLOTH[0] + (buf[w + 6] - CLOTH[0]) * share;
-    buf[w + 7] = CLOTH[1] + (buf[w + 7] - CLOTH[1]) * share;
-    buf[w + 9] = CLOTH[2] + (buf[w + 9] - CLOTH[2]) * share;
+    buf[w + 6] = SLATE[0] + (buf[w + 6] - SLATE[0]) * share;
+    buf[w + 7] = SLATE[1] + (buf[w + 7] - SLATE[1]) * share;
+    buf[w + 9] = SLATE[2] + (buf[w + 9] - SLATE[2]) * share;
     if (PRESS[i * 3] === PRESS[i * 3]) {
       [buf[w], buf[w + 1], buf[w + 2]] = [PRESS[i * 3], PRESS[i * 3 + 1], PRESS[i * 3 + 2]];
     }
@@ -543,7 +543,9 @@ export const mask = (
                 ? INK
                 : shade == GROOVE
                   ? groove
-                  : GUARD.map(c => (c * shade) / 0.9);
+                  : shade == WOVEN
+                    ? COWLED
+                    : GUARD.map(c => (c * shade) / 0.9);
     dst[w + 6] = rgb[0];
     dst[w + 7] = rgb[1];
     // The shell is brushed metal (the user, 2026-11-17), the hood's cloth woven; the rest is matte.

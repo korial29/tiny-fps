@@ -1,11 +1,12 @@
-import { GLOSS, WEAVE, cross } from '../mesh';
+import { GLOSS, cross } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Skin } from '../skin/lofts';
 import { TURN } from './types';
 import type { Corner, Recipe, Moulded } from './types';
 import { PART } from './regions/types';
 import { GUSSET, beltOff } from './regions/legs';
-import { BROWN, CLOTH, PAD } from './regions/colours';
+import { BLUED } from './data/ninja';
+import { CLOTH, PAD } from './regions/colours';
 import { REGIONS, OFF, WHITE, WALL, partOf } from './regions/table';
 import type { Region } from './regions/types';
 import { angle, split, landed, clip, REACH, BITS, LIMITS, SPANS } from './clip';
@@ -15,9 +16,6 @@ import { BREAST, OWN } from './details';
 import { rimming } from './rim';
 import { inSplit, onSplit } from './seam';
 import { FACES_OUT, WALL_FOOT, WALL_SHADE } from './data/plates';
-
-/** The ninja's plates' walls: its colour a shade down, as wear() shades the plates' walls. */
-const EDGE = PAD.map(c => c * WALL_SHADE);
 
 /** Skin triangles cooking() goes through between two of its pauses: some 40 ms on an M2. */
 const SLICE = 250;
@@ -204,15 +202,15 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           continue;
         }
         if (region.belt) {
-          // The sash: woven cloth in dark brown, no wall.
+          // The belt: blued steel plates on leather, its edges rolled lighter (BAND_SHADES), no wall.
           const off = (c: Corner) => beltOff(angle({ ...region, face: 0 }, c[0], c[2]), c[1]);
           for (let i = 1; i + 1 < poly.length; i++) {
             add(
               [poly[0], poly[i], poly[i + 1]],
               [off(poly[0]), off(poly[i]), off(poly[i + 1])],
               undefined,
-              BROWN,
-              WEAVE,
+              BLUED.map(v => v * (region.crest ?? 1)),
+              -1,
               0,
               k,
             );
@@ -235,7 +233,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           continue;
         }
         // The ninja's armour in its own near black (OWN), his breastplate paintable.
-        const own = region.alone ? OWN | (part == PART.TRUNK ? BREAST : 0) : 0;
+        const own = region.alone ? OWN | (region.stuff?.paint ? BREAST : 0) : 0;
+        const [tint, sheen] = region.stuff ? [region.stuff.rgb, -1] : [PAD, GLOSS];
         const off = (c: Corner) =>
           mould
             ? mould(c, k)[0]
@@ -247,8 +246,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             cs,
             cs.map(off),
             region.swell,
-            region.alone ? PAD : WHITE,
-            GLOSS,
+            region.alone ? tint : WHITE,
+            region.alone ? sheen : GLOSS,
             own,
             k,
             mould && cs.map(c => mould(c, k)),
@@ -270,7 +269,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           const outward =
             f[0] * (p[0] - mid[0]) + f[1] * (p[1] - mid[1]) + f[2] * (p[2] - mid[2]) >= 0;
           const [P, Q] = outward ? [p, q] : [q, p];
-          const [wall, kind] = region.alone ? [EDGE, 1 | own] : [WALL, 1];
+          const [wall, kind] = region.alone ? [tint.map(v => v * WALL_SHADE), 1 | own] : [WALL, 1];
           add([P, Q, Q], [off(P), off(Q), WALL_FOOT], undefined, wall, -1, kind, k);
           add([P, Q, P], [off(P), WALL_FOOT, WALL_FOOT], undefined, wall, -1, kind, k);
         }
@@ -294,8 +293,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
               [a, b, b],
               [at0, bt, WALL_FOOT],
               region.swell,
-              PAD,
-              GLOSS,
+              tint,
+              sheen,
               own,
               k,
               ms && [at(a)!, at(b)!, at(b)!],
@@ -304,8 +303,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
               [a, b, a],
               [at0, WALL_FOOT, WALL_FOOT],
               region.swell,
-              PAD,
-              GLOSS,
+              tint,
+              sheen,
               own,
               k,
               ms && [at(a)!, at(b)!, at(a)!],

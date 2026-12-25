@@ -1,7 +1,5 @@
 import { GLOSS } from '../mesh';
 import { PART } from './regions/types';
-import { VEST, chevron } from './regions/chest';
-import { KANJI } from '../ninja/data/mask';
 
 export const DETAILS = [
   // A row of slits on the right of the chest, under the collar; a small V at the collar's middle.
@@ -14,65 +12,11 @@ export const DETAILS = [
   ...[62, 118].flatMap(a => [1.035, 1.068].map(y => [PART.ARM, 0.222, a, y, 0, 0.03, 0.0012, 0])),
 ];
 /**
- * 忍 on the left pec of the ninja's chest piece (the user, 2026-11-13: the hood's ideogram on the
- * chest too), dark, over the vents and read from the front, on him and on her: its middle across
- * (m, - the left) and up, its size, and the trunk's half width and depth there that turn a place
- * across into an angle round it; how much wider than tall it is drawn (the user, 2026-11-28: bigger
- * and wider; it was 5 cm square on him, 3.4 on her). Hers in the middle of her left breast, in place of its vents
- * (VENTS): her piece is moulded over the dome and set where the skin's normal meets it, so a stroke
- * over the top of the breast landed past the piece's top and was dropped.
- */
-export const SIGN = [
-  { x: -0.094, y: 1.436, size: 0.064, w: 0.2, d: 0.13, wide: 1.35 },
-  { x: -0.066, y: 1.357, size: 0.043, w: 0.18, d: 0.13, wide: 1.35 },
-];
-/** Each segment of KANJI's strokes as a detail on the left side, for build b (thicker than the hood's, 2.4 mm wide on 3 cm: the user, 2026-11-28). */
-export const SIGNS = SIGN.map(({ x: cx, y: cy, size, w, d, wide }) =>
-  KANJI.flatMap(k =>
-    k.slice(2).flatMap((_, i) => {
-      if (i % 2) {
-        return [];
-      }
-      const [u0, v0, u1, v1] = k.slice(i, i + 4);
-      const [du, dv] = [(u1 - u0) * wide, v1 - v0];
-      // Read from the front: the left is the reader's right, so across goes toward -x.
-      const x = cx - ((u0 + u1) / 2 - 0.5) * wide * size;
-      const y = cy + ((v0 + v1) / 2 - 0.5) * size;
-      const a = Math.atan2(-x, d * Math.sqrt(1 - (x / w) ** 2));
-      const W = 0.06 * size;
-      const L = Math.hypot(du, dv) * size + W;
-      return [
-        [PART.TRUNK, 0, (a * 180) / Math.PI, y, (Math.atan2(du, dv) * 180) / Math.PI, L, W, -1],
-      ];
-    }),
-  ),
-);
-
-/** The three vents on each pec, as DETAILS, on him and on her: hers on the right alone (SIGN). */
-export const VENTS = [0, 1].map(b =>
-  [1.37, 1.352, 1.334].map(y => [PART.TRUNK, 0, 26, y, 62, 0.032, 0.0014, b]),
-);
-
-/**
- * The ninja's details (the user, 2026-11-13: more detail on his armour), as DETAILS on his own
- * pieces: a seam down the chest piece, what its cut down the sternum leaves of it (NOTCH); a rivet
- * each side of each lame; a groove down each side of the back piece, a rivet each side of each back
- * lame, as the belly's; a groove down each shin guard, a rivet each side of its top. And by build,
- * the vents (VENTS) and 忍 on the left pec (SIGNS). None on the bracers: the forearm guards cover
- * them (ninja/kote.ts).
+ * The ninja's details, as DETAILS on his own pieces: a groove down each shin guard, a rivet each side
+ * of its top. His breastplate's (its seam, vents, rivets and the gold 忍 on its left pec, 2026-11-13
+ * to 2026-11-28) went with it (the user, 2026-12-25).
  */
 export const NINJA_DETAILS = [
-  [PART.TRUNK, 0, 0, 1.38, 0, 0.1, 0.0012, 1],
-  // The lames' rivets, then a groove down each side of the back piece.
-  ...[0, 180].flatMap(face =>
-    [0, 1, 2].map(k => {
-      const a = 39 - k * 4;
-      const y = VEST.y - VEST.gap - k * (VEST.lame + VEST.gap) - VEST.lame / 2 - chevron(a);
-      // The back's are the belly's, mirrored: at the old lames' heights one fell in a gap.
-      return [PART.TRUNK, 0, Math.abs(face - a), y, 0, 0.007, 0.0035, 0];
-    }),
-  ),
-  [PART.TRUNK, 0, 160, 1.33, 0, 0.09, 0.0013, 0],
   [PART.LEG, 0.1, 0, 0.3, 0, 0.2, 0.0013, 0],
   ...[-40, 40].map(a => [PART.LEG, 0.1, a, 0.415, 0, 0.007, 0.0035, 0]),
 ];
@@ -158,13 +102,9 @@ export const ASTRO = 16;
 export const MARINE = 32;
 /** A triangle's kind bit: in its own colour on any plate (the marine's details). */
 export const OWN = 64;
-/** A triangle's kind bit: the ninja's breastplate, all round his trunk, painted in deathmatch (deathmatch/livery.ts). */
+/** A triangle's kind bit: the ninja's belly plates, painted in deathmatch (deathmatch/livery.ts). */
 export const BREAST = 128;
 export const DARK = [0.07, 0.07, 0.08];
-/** 忍's on the ninja's chest: dark gold, polished (the user, 2026-11-28: DARK, it was lost in the plate's seams and wear). */
-export const GOLD: [number[], number] = [[0.46, 0.32, 0.07], -1];
-/** 忍's black rim (the user, 2026-11-28): each stroke laid black this much wider and longer under its gold, the gold raised off it. */
-export const RIM = { w: 0.0018, raise: 0.0004 };
 /** The longest piece a detail is laid in (m). */
 export const PIECE = 0.012;
 

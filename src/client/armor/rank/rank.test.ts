@@ -41,8 +41,8 @@ describe("a ranked marine's armour", () => {
     const parts = [COVER.CHEST, COVER.ARMS, COVER.LEGS].map(c => worn(c).length);
     expect(parts.every(n => n > 0)).toBe(true);
     expect(parts.reduce((a, b) => a + b)).toBe(all.length);
-    // Every plate comes with a piece, the marine's and the ninja's; the ninja's sash with none.
-    expect(REGIONS.every(r => !!r.belt == (r.cover === undefined))).toBe(true);
+    // Every plate comes with a piece, the marine's and the ninja's; the ninja's belt and his jacket's borders with none.
+    expect(REGIONS.every(r => !!r.bare == (r.cover === undefined))).toBe(true);
   });
 
   it("holds the man's skull: 8 mm or more round it above its edge", () => {

@@ -30,6 +30,7 @@ import { sickle, weight } from '../ninja/kusarigama/model';
 import { dress, dressedOf, mask } from '../ninja/mask';
 import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
+import { scarf } from '../ninja/scarf';
 import { tekko } from '../ninja/tekko';
 import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
 import { kneeCap } from '../hunter/knee';
@@ -111,6 +112,7 @@ export const classes = {
     pads,
     plumb,
     rested,
+    scarf,
     shuriken,
     sickle,
     smokeBomb,

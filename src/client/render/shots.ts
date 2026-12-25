@@ -161,6 +161,12 @@ export const warmSteps = (
       () =>
         kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, far, undefined, fine),
   ),
+  // The cloth round his neck and his buckle at their levels: 2 to 9 ms each (2026-12-25).
+  ...[0, 1, 2].map(level => () => kit.ninja.scarf(new Verts(), ORIGIN, ID, level)),
+  ...[false, true].map(fine => () => {
+    kit.ninja.buckle(new Verts(), ORIGIN, ID, 0, fine);
+    kit.ninja.buckle(new Verts(), ORIGIN, ID, 1, fine);
+  }),
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   // What the own body wears of it, as its marine (or astronaut) and as its ninja (body/draw.ts): a
   // page that starts out of his eyes (the tactics) made it on its first frame in them.

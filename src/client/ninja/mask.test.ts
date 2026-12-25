@@ -4,7 +4,7 @@ import { MOUTH, dress, mask } from './mask';
 import { JOINT as J, rest, solve } from '../rig';
 import { bindOf, body, skin } from '../skin/pose';
 import { palette } from '../skin/head';
-import { CLOTH } from './data/mask';
+import { SLATE } from './data/mask';
 
 describe('mask, the ninja hood and face guard', () => {
   // On the head joint at rest, unturned: where it was fitted.
@@ -26,7 +26,7 @@ describe('mask, the ninja hood and face guard', () => {
     now: face.slice(i * STRIDE, i * STRIDE + 3),
     rgb: [face[i * STRIDE + 6], face[i * STRIDE + 7], face[i * STRIDE + 9]],
   }));
-  const black = (rgb: number[]) => rgb.every((c, i) => Math.abs(c - CLOTH[i]) < 1e-6);
+  const black = (rgb: number[]) => rgb.every((c, i) => Math.abs(c - SLATE[i]) < 1e-6);
   const where = (f: (p: number[]) => boolean) => corners.filter(c => f(c.at));
 
   it('is whole triangles of finite points and unit normals', () => {

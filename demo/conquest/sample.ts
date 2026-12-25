@@ -35,11 +35,11 @@ const play = (c: Conquest, until: (c: Conquest) => boolean, holdDefence: boolean
 /** A conquest a few turns in, waiting for the player's pick. */
 const mid = (): Conquest => play(START(7), c => c.turn >= 4 && c.phase == 'pick', true);
 
-/** The first conquest whose enemy phase set a defence, from a seed. */
-const defence = (): Conquest => {
+/** The first conquest of `role` whose enemy phase set a defence, from a seed. */
+const defence = (role: number): Conquest => {
   for (let seed = 1; ; seed++) {
-    const c = play(START(seed), c => c.phase == 'fight', true);
-    if (c.phase == 'fight') {
+    const c = play(START(seed, role), c => c.phase == 'fight', true);
+    if (c.phase == 'fight' && c.pending?.kind == 'counter') {
       return c;
     }
   }
@@ -115,10 +115,11 @@ export const sample = (
   }
   if (want == 'briefing') {
     const c = START(29, role);
-    return { c, target: targets(c)[0] };
+    const near = targets(c);
+    return { c, target: near.find(id => id == territory) ?? near[0] };
   }
   if (want == 'defence') {
-    return { c: defence() };
+    return { c: defence(role) };
   }
   if (want == 'over') {
     return { c: lost() };

@@ -35,6 +35,7 @@ describe('the dev samples', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);
     expect(sample('briefing').c?.role).toBe(ROLE.MARINE);
+    expect(sample('defence', 'krigare').c).toMatchObject({ role: ROLE.HUNTER, phase: 'fight' });
   });
 
   it('give each faction a won conquest for its victory', () => {
@@ -52,6 +53,17 @@ describe('the dev samples', () => {
   it('show the palace’s screens: its briefing, its retry, the victory and the credits', () => {
     for (const want of ['palace', 'retry', 'victory', 'credits'] as View[]) {
       expect(viewOf(want, sample(want).c)).toBe(want);
+    }
+  });
+
+  it('briefs an attack on the territory asked for, when the faction can reach it', () => {
+    expect(sample('briefing', 'hyoko', 'cinder-roof').target).toBe('cinder-roof');
+    expect(sample('briefing', 'hyoko', 'nowhere').target).toBe(sample('briefing', 'hyoko').target);
+  });
+
+  it('shows a counter-attack as the defence, not the first raid met, for each faction', () => {
+    for (const faction of ['terran', 'hyoko', 'krigare']) {
+      expect(sample('defence', faction).c?.pending?.kind).toBe('counter');
     }
   });
 });

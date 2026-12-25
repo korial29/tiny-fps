@@ -10,7 +10,7 @@ import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
 import { aloft } from '../../jarl/state';
 import type { Vec3 } from '../../mesh';
-import { bossId } from '../../survival/look';
+import { jarlId } from '../../survival/look';
 import type { Out } from '../../verts';
 import { WAVE } from '../storm/data';
 import { createTrack as createShock } from '../storm/track';
@@ -46,8 +46,8 @@ export const createRaid = (world: World) => {
   let flew = -Infinity;
 
   return (out: Out, eye: Vec3, now: number, s: Told | undefined): void => {
-    const fresh = track.see(s, bossId(), now);
-    shock.see(s, bossId(), now);
+    const fresh = track.see(s, jarlId(), now);
+    shock.see(s, jarlId(), now);
     const { mark, lands, throws } = track;
     if (fresh && throws.on) {
       const { x, y, z, yaw } = throws;
@@ -100,7 +100,7 @@ export const createRaid = (world: World) => {
   /** The axe's spot on the sand, what is left of its way, and its trail. */
   function axe(out: Out, eye: Vec3, now: number, s: Told | undefined): void {
     if (!aloft.on || !s?.boss?.jarl) {
-      trail.draw(out, now);
+      trail.draw(out, now, eye);
       return;
     }
     if (now - flew > TRAIL.life) {
@@ -110,7 +110,7 @@ export const createRaid = (world: World) => {
     const [x, , z] = aloft.at;
     const { throws } = track;
     trail.add(aloft.at, aloft.q, now);
-    trail.draw(out, now);
+    trail.draw(out, now, eye);
     drawShade(out, x, z, 1);
     const to = aloft.chest;
     if (aloft.back) {

@@ -116,6 +116,8 @@ export const TRAIL = {
   life: 0.13,
   outer: [0.52, -0.46],
   inner: [0.2, -0.08],
+  /** Metres from the eye at which there is none of it, and at which it is whole. */
+  near: [2, 5],
   head: [1.5, 0.62, 0.2],
   tail: [0.42, 0.035, 0.02],
 } as const;

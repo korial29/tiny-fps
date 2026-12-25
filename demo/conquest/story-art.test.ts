@@ -26,6 +26,8 @@ describe("the conquest's story pictures", () => {
       'briefing-defence-hyoko',
       'briefing-uprising',
       'briefing-raid',
+      'briefing-raid-krigare',
+      'briefing-raid-hyoko',
       'conquest-lost',
       'the-palace',
       'victory-terran',
@@ -59,6 +61,8 @@ describe("the conquest's story pictures", () => {
       'briefing-defence-krigare',
       'briefing-defence-hyoko',
       'briefing-raid',
+      'briefing-raid-krigare',
+      'briefing-raid-hyoko',
       'victory-terran',
       'victory-hyoko',
       'victory-krigare',
@@ -205,15 +209,14 @@ describe("the conquest's story pictures", () => {
   });
 
   it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
-    for (const scene of ['assault', 'defence', 'frontier'] as const) {
+    for (const scene of ['assault', 'defence', 'frontier', 'raid'] as const) {
       expect(briefingArt(scene, 'krigare')).toBe(`briefing-${scene}-krigare`);
       expect(briefingArt(scene, 'hyoko')).toBe(`briefing-${scene}-hyoko`);
       expect(briefingArt(scene, 'terran')).toBe(`briefing-${scene}`);
     }
-    for (const scene of ['uprising', 'raid'] as const) {
-      for (const faction of ['terran', 'krigare', 'hyoko']) {
-        expect(briefingArt(scene, faction)).toBe(`briefing-${scene}`);
-      }
+    // None of our soldiers is in the uprising.
+    for (const faction of ['terran', 'krigare', 'hyoko']) {
+      expect(briefingArt('uprising', faction)).toBe('briefing-uprising');
     }
   });
 
@@ -221,6 +224,7 @@ describe("the conquest's story pictures", () => {
   it.each([
     ['assault', [645, 0, 960, 360], [0, 0, 146, 360]],
     ['defence', [0, 296, 960, 360], [284, 70, 412, 166]],
+    ['raid', [0, 230, 960, 360], [836, 0, 912, 56]],
     ['frontier', [300, 0, 960, 360], [64, 125, 142, 190]],
   ] as const)(
     'keep the scenery of the %s round a faction’s fighters, and recolour none of them',

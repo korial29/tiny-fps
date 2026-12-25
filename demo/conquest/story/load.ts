@@ -27,6 +27,8 @@ const LOADERS = {
   'briefing-defence-hyoko': () => import('./briefing-defence-hyoko'),
   'briefing-uprising': () => import('./briefing-uprising'),
   'briefing-raid': () => import('./briefing-raid'),
+  'briefing-raid-krigare': () => import('./briefing-raid-krigare'),
+  'briefing-raid-hyoko': () => import('./briefing-raid-hyoko'),
   'conquest-lost': () => import('./conquest-lost'),
   'the-palace': () => import('./the-palace'),
   // The Dictator beaten in his palace, one a faction (2026-12-20).
@@ -49,6 +51,8 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
     import('./briefing-frontier-krigare-actors').then(m => m.ACTORS),
   'briefing-frontier-hyoko': () => import('./briefing-frontier-hyoko-actors').then(m => m.ACTORS),
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
+  'briefing-raid-krigare': () => import('./briefing-raid-krigare-actors').then(m => m.ACTORS),
+  'briefing-raid-hyoko': () => import('./briefing-raid-hyoko-actors').then(m => m.ACTORS),
   'victory-terran': () => import('./victory-terran-actors').then(m => m.ACTORS),
   'victory-hyoko': () => import('./victory-hyoko-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),

@@ -20,6 +20,8 @@ const OTHERS = [
   'briefing-defence-hyoko',
   'briefing-frontier-krigare',
   'briefing-frontier-hyoko',
+  'briefing-raid-krigare',
+  'briefing-raid-hyoko',
 ] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];

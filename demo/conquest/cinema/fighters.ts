@@ -237,6 +237,72 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
       play: { poses: [0, 1, 3, 0, 2, 0, 1, 0, 3], frames: [16, 13, 20, 8, 15, 23, 11, 5, 29] },
     },
   ],
+  // On the wall over the rift. The right one's shots fly behind the left one: drawn before him.
+  'briefing-raid-krigare': [
+    ...volley(
+      ['right', 'ball'],
+      [
+        [0, 9],
+        [1, 2],
+        [2, 4],
+        [0, 12],
+        [1, 2],
+        [2, 3],
+        [1, 2],
+        [2, 5],
+        [0, 16],
+        [2, 8],
+      ],
+      4,
+    ).reverse(),
+    ...volley(
+      ['left', 'bolt'],
+      [
+        [0, 15],
+        [2, 6],
+        [1, 2],
+        [2, 3],
+        [1, 2],
+        [2, 3],
+        [1, 2],
+        [2, 9],
+        [0, 11],
+        [1, 2],
+        [2, 6],
+      ],
+      7,
+    ),
+  ],
+  'briefing-raid-hyoko': [
+    ...volley(
+      ['right', 'shaft'],
+      [
+        [0, 6],
+        [4, 10],
+        [0, 4],
+        [1, 5],
+        [2, 6],
+        [3, 5],
+        [0, 3],
+        [4, 6],
+        [1, 4],
+        [2, 5],
+        [3, 5],
+      ],
+      13,
+    ).reverse(),
+    ...volley(
+      ['left', 'arrow'],
+      [
+        [0, 10],
+        [4, 7],
+        [1, 4],
+        [2, 5],
+        [3, 5],
+      ],
+      6,
+    ),
+  ],
 };
 
 /** The scene a faction's picture was made from; any other picture is its own. */

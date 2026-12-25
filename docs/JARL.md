@@ -102,6 +102,24 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
   (`jarl-terran`, `jarl-hyoko`); the Krigare never attack their own capital: no line of theirs.
 - Dev URLs: `?conquest=jarl` (the briefing, `&faction=hyoko`), `?conquest=jarl&fight=1` (the fight, nothing saved).
 
+## Heard
+
+In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the fight's first snapshot by the same
+`cue.ts` as the Dictator's. No line, no crowd.
+
+- **Music** (`jarl/songs.ts`): a war horn's call (a fifth, then the tritone) over tuned toms and bones, 8-bit. HUNT
+  stalks at 94.5 bpm; RAGE runs at twice that, three half steps up, through a one-bar fill.
+- **Shared with the Dictator** (`blows/common.ts`, `blows/hearing.ts`): the knee, the empty bar's toll, the shock wave,
+  the two notes of the player he hunts, and a tell cut short by his knee or his stun.
+- **His acts** (`jarl/fight.ts`, sounds in `jarl/data.ts`), once each, where he stands. The tells are each another kind
+  of sound: iron dragged (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a growl
+  (leap), knuckles then a breath (hand), a ring of steel, higher each cut (flurry), a snarl (pounce), a moan that climbs
+  (howl).
+- **The axe** is a loop where it flies, higher on its way back. A clang when it turns short of its range; a knock when
+  it comes back to his hand.
+- **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
+  axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
+
 ## Telling the player
 
 The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS

@@ -344,6 +344,41 @@ describe('the Jarl: RAGE', () => {
     expect([foe.state.hp, foe.state.slow]).toEqual([HP_MAX, 0]);
   });
 
+  /** The cuts' marks `move` metres round him (at 2 m) or straight back a tick, from the flurry's start: the health it cost. */
+  const flee = (move: number, round: boolean): number => {
+    const f = rage();
+    f.only(-1);
+    f.until(ACT.FLURRY, () => f.put(f.reds[0], 2));
+    const q = f.reds[0].state;
+    const { x, z } = f.boss.state;
+    let k = 0;
+    f.until(ACT.REST, () => {
+      const [yaw, d] = round ? [(++k * move) / 2, 2] : [0, 2 + ++k * move];
+      const [ox, oz] = round ? [f.boss.state.x, f.boss.state.z] : [x, z];
+      Object.assign(q, { x: ox + Math.sin(yaw) * d, z: oz + Math.cos(yaw) * d, vx: 0, vz: 0 });
+    });
+    return HP_MAX - q.hp;
+  };
+
+  it('a flurry catches who walks round him, and none who runs straight back from its start', () => {
+    expect(flee(4 / TICK_HZ, true)).toBeGreaterThanOrEqual(FLURRY.hit);
+    expect(flee(6 / TICK_HZ, false)).toBe(0);
+  });
+
+  it('the howl opens his string: a cut is told on a red still slowed, who outlives it whole', () => {
+    const { throne, reds, put, until, only, live } = rage();
+    only(ACT.HOWL_WIND);
+    until(ACT.HOWL, () => put(reds[0], 2));
+    while (throne.act !== ACT.FLURRY) {
+      live(1);
+    }
+    expect(reds[0].state.slow).toBeGreaterThan(FLURRY.every);
+    while (reds[0].state.slow) {
+      live(1);
+    }
+    expect(reds[0].state.hp).toBeGreaterThan(0);
+  });
+
   it('no two blows of his land on one red within 0.6 s', () => {
     const { room, throne, reds, put } = rage();
     let at = -Infinity;

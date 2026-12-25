@@ -58,7 +58,7 @@ The axe breaks and his mask with it, in the RISE.
   Every cut dodged, he is out of breath: REST 3 s and 12 posture. A cut that lands gives him 6 of his
   bar back, 30 at most for the whole phase, shown on the bar.
 - **Pounce**: the leap, quicker (told 0.6 s), two in a row under half the bar.
-- **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. A
+- **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. No rest follows it: it opens his string, on reds still slowed. A
   wall between them saves.
 
 ## Settled in lot 1 (2026-12-25)

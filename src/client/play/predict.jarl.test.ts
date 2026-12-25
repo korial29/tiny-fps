@@ -48,7 +48,9 @@ const run = (phase: number, keys: (k: number) => number, n = 300) => {
   throne.phase = phase;
   /** Before him, for his hand or his howl. */
   const { x, y, z } = boss.state;
-  Object.assign(me.state, { x, y: floorAt(room.world, x, z + 1.7, y + 0.5), z: z + 1.7 });
+  // In float32, as his own steps leave him and as the wire tells him.
+  const [mx, mz] = [Math.fround(x), Math.fround(z + 1.7)];
+  Object.assign(me.state, { x: mx, y: Math.fround(floorAt(room.world, mx, mz, y + 0.5)), z: mz });
   Object.assign(mate.state, { x: x + 14, z });
   throne.foe = me.info.id;
   throne.aim = Math.PI;
@@ -83,7 +85,7 @@ const run = (phase: number, keys: (k: number) => number, n = 300) => {
       guess.push(pick(pred.me(1)!));
     }
     // He does nothing more, once each has been seen: no second blow blurs it.
-    if (throne.act === ACT.REST) {
+    if (throne.act === ACT.REST || (phase === PHASE.RAGE && throne.act === ACT.FIGHT)) {
       throne.go(ACT.REST, 200);
     }
     if (k >= LAG) {

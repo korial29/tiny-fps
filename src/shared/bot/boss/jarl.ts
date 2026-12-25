@@ -35,8 +35,8 @@ const REACHES: Readonly<Record<number, number>> = {
   [ACT.HOWL_WIND]: HOWL.r,
 };
 
-/** His acts red's blades go in on: out of breath, his axe out, on his knee, his hands full. */
-const OPEN: ReadonlySet<number> = new Set([ACT.REST, ACT.BARE, ACT.KNEEL, ACT.HOLD, ACT.HOWL]);
+/** His acts red's blades go in on: out of breath, his axe out, on his knee, his hands full. Not his howl: a flurry follows it. */
+const OPEN: ReadonlySet<number> = new Set([ACT.REST, ACT.BARE, ACT.KNEEL, ACT.HOLD]);
 export const opening = (act: number): boolean => OPEN.has(act);
 
 /** A spot kept BOUND_IN inside his arena's bounds. */

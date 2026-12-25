@@ -762,8 +762,9 @@ A moulded plate is cut on pieces finer than the skin's at every level (its
 outline went in steps on the near skin), and a skin triangle wholly `REACH` past
 a plate's sides is never cut for it: at the middle of the back the angle is +180
 or -180 by a hair, and slivers stood off there. The marine's shoulders have a
-bell each (`pads.ts`, `BELL`: a round shell carried at the arm's joint), hers at
-four fifths of his. The astronaut is the one drawn with no plate colour
+bell each (`armor/bell/`, `BELL`: a round shell at the arm's joint, meshed in
+`pads.ts`), hers at four fifths of his, bent by the shader (`Sm` 7, `bend()` its
+mirror) from the trunk at its inner edge to the arm's swing at its rim (`HANG`). The astronaut is the one drawn with no plate colour
 (`armor()`'s `plate` absent, not the ninja): his plates are a shade under full
 white (`WHITE`, they burnt out in the moon's sun), with details of his own
 (`ASTRO_DETAILS`, a triangle's `ASTRO` bit): rank bars on the left of the chest,
@@ -1427,14 +1428,21 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   match's account. The others keep their numbers (`Squad.n`) and a new one takes the
   lowest free; `Squad.wave` tells it from those that had the number before it, over
   the wire too. Its bodies are used again by `recruit.ts`. The generator's cut
-  is on a new squad's price. The AI commander builds as a person does (`ai.ts`,
+  is on a new squad's price, and a squad landed on a flank its side holds takes
+  `FORWARD_DELAY` longer than one at home (`drops.ts`; the user, 2026-12-25: the
+  points' bonuses weakened together, `INCOME_POINT`, `GENERATOR_CUT`, `RADAR_R` too). The AI commander builds as a person does (`ai.ts`,
   `commander.ts` `buying()`), from the first tick, one loading a kind: of the kinds it
   has fewest of, the dearest it can pay for, so one of each first. The Scouts it starts
   with wait at the base until a second squad is up.
 - **Specialities** (the user, 2026-12-24), in the conquest's armies alone: the default
   kinds set none. `SquadKind.trait` (speed, health, armour), `capture` and `eyes`, tuned
-  in `src/client/conquest/offensive/data.ts` `KINDS`: Scouts fast, frail and far-sighted,
-  Assault quick to take a point, Heavy slow and armoured. The trait goes in the roster
+  in `src/client/conquest/offensive/data.ts`, `KINDS` for every class and `TRAITS` for each:
+  Scouts fast, frail and far-sighted, Assault quick to take a point, Heavy slow and
+  armoured. `TRAITS` also balances the classes (the user, 2026-12-25), the marine the
+  reference: the ninja's squads are tougher, the Hunter's Scouts and Heavy frailer, tuned
+  on direct fights (`npm run duel`, [duels](BOTS.md#duels)). `RANK_TRAITS` holds the one
+  exception by rank: the ninja's bonus is lower at rank 5, before the marine's rail gun.
+  The trait goes in the roster
   (`PlayerInfo.trait`), so host and predictor both derive the same kit from it
   (`kitOf()`, built once for each trait object); it follows the body in a takeover. A
   slowed body jumps at its class's own speed (`physics/control.ts` `takeOff()`): its

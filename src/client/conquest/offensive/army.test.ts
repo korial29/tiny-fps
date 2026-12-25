@@ -2,17 +2,19 @@
 // (2026-12-20), Tranquility's territories alone, since lot 5 Landfall's but its capital's,
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
-import { ROLE, kitOf } from '../../../shared/kit';
+import { KITS, ROLE, kitOf } from '../../../shared/kit';
 import { openOf } from '../../../shared/gen/open';
-import { UNLOCKS } from '../../../shared/rank/data';
-import { DROP_RANK, FOG_R, SIGHT_R, SQUAD_TYPES } from '../../../shared/tactics/data';
+import { ARMOR_MAX, SUPER_ARMOR } from '../../../shared/constants/health';
+import { RANK_MAX, UNLOCKS } from '../../../shared/rank/data';
+import { armorOf } from '../../../shared/rank/ladder';
+import { DROP_RANK, FOG_R, SIGHT_R, SQUAD_TYPES, WOUNDS } from '../../../shared/tactics/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
 import { modeFrom, offensiveOn } from '../enemy';
 import { attack, begin, record } from '../state';
 import { parse } from '../store';
 import type { Conquest, Pending } from '../types';
 import { armyOf, enemyBudget, offensiveOf, offensiveStars, playerBudget } from './army';
-import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, SQUAD_RANK } from './data';
+import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, RANK_TRAITS, SQUAD_RANK } from './data';
 
 const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] });
 const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
@@ -134,12 +136,9 @@ describe('conquest offensive', () => {
     for (const role of FACTIONS) {
       const [assault, scouts, heavy] = armyOf(role, 7);
       expect(assault).toMatchObject({ capture: 1.5 });
-      expect([assault.trait, assault.eyes]).toEqual([undefined, undefined]);
-      expect(scouts.trait).toEqual({ pace: 1.2, health: 0.875 });
+      expect(assault.eyes).toBeUndefined();
       expect(scouts.eyes!.near).toBeGreaterThan(FOG_R);
       expect(scouts.eyes!.far).toBeGreaterThan(SIGHT_R);
-      expect(kitOf(role, {}, undefined, undefined, scouts.trait).hp).toBe(7);
-      expect(heavy.trait).toEqual({ pace: 0.85, armor: 2 });
       expect([scouts.capture, heavy.capture, heavy.eyes]).toEqual([
         undefined,
         undefined,
@@ -153,6 +152,53 @@ describe('conquest offensive', () => {
     ]);
     // The default kinds, the demo's and the multiplayer's, are their classes as they are.
     expect(SQUAD_TYPES.some(k => k.trait || k.capture || k.eyes)).toBe(false);
+  });
+
+  it('balances the classes by their traits (the user, 2026-12-25)', () => {
+    const traits = (role: number) => armyOf(role, 7).map(k => k.trait);
+    // The marine is the reference: his are the traits of 2026-12-24.
+    expect(traits(ROLE.MARINE)).toEqual([
+      undefined,
+      { pace: 1.2, health: 0.875 },
+      { pace: 0.85, armor: 2 },
+    ]);
+    // The same objects each time: a kit is built once for each (kitOf()).
+    for (const role of FACTIONS) {
+      for (let rank = SQUAD_RANK; rank <= RANK_MAX; rank++) {
+        const own = RANK_TRAITS[rank]?.[role] ?? traits(role);
+        own.forEach((t, i) => expect(armyOf(role, rank)[i].trait).toBe(t));
+      }
+    }
+    // One exception alone: the ninja of rank 5, before the marine's rail gun, is less tough.
+    expect(Object.entries(RANK_TRAITS).map(([r, by]) => [+r, Object.keys(by).map(Number)])).toEqual(
+      [[5, [ROLE.NINJA]]],
+    );
+    expect(UNLOCKS.marine.rail).toBe(6);
+    const health = (rank: number) => armyOf(ROLE.NINJA, rank).map(k => k.trait!.health!);
+    health(5).forEach((h, i) => expect(h).toBeLessThan(health(6)[i]));
+  });
+
+  it('kills no fresh fighter in one hit, of any class, kind and rank', () => {
+    for (const role of FACTIONS) {
+      for (let rank = SQUAD_RANK; rank <= RANK_MAX; rank++) {
+        const [assault, scouts, heavy] = armyOf(role, rank).map(({ trait }) => {
+          const { hp, plate = 0 } = kitOf(role, {}, undefined, undefined, trait);
+          const armor = Math.min(ARMOR_MAX, armorOf(rank)) + plate;
+          // Whole points, within the wire's five bits of health and the armour's top.
+          expect(hp).toBe(Math.round(KITS[role].hp * (trait?.health ?? 1)));
+          expect(KITS[role].hp * (trait?.health ?? 1)).toBe(hp);
+          expect(hp).toBeLessThan(32);
+          expect(armor).toBeLessThanOrEqual(SUPER_ARMOR);
+          expect(hp + armor).toBeGreaterThan(WOUNDS.most!);
+          return { total: hp + armor, pace: trait?.pace ?? 1 };
+        });
+        // The Scouts the frailest and fastest of their class, the Heavy the toughest and slowest.
+        expect(scouts.total).toBeLessThan(assault.total);
+        expect(assault.total).toBeLessThan(heavy.total);
+        expect(scouts.pace).toBeGreaterThan(assault.pace);
+        expect(assault.pace).toBeGreaterThan(heavy.pace);
+      }
+    }
   });
 
   it("drops the troops at the tactics page's DROP_RANK at least", () => {

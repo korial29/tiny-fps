@@ -13,6 +13,10 @@
 // of the move and the frame it came on, a FAIL under --min (exit 1); `--clearance list` names the
 // parts. A --targets file's "clearance": {"a:b": min} runs the same over --move (idle by default).
 //
+// The marine's shoulder bells have pairs of their own, bell_r:sleeve_r and bell_l:sleeve_l: how deep
+// the upper arm stays under the bell (negative: out through it), the rim's gap to it
+// and the inner edge's to the trunk.
+//
 // --role and --move take a comma list or `all`. Exits 1 when something is out of range.
 // --known prints known.ts afresh from the test's runs (matrix.ts), for when a fix or an accepted
 // change moves the frozen list: npm run -s pose-report -- --known > src/client/pose/report/known.ts
@@ -25,6 +29,7 @@ import {
   partsOf,
   skinOf,
 } from '../src/client/pose/report/clearance';
+import { BELL_PAIRS, bellClearance } from '../src/client/pose/report/bells';
 import type { Clearance } from '../src/client/pose/report/clearance';
 import { CLEARANCE } from '../src/client/pose/report/data';
 import { json, table } from '../src/client/pose/report/format';
@@ -90,21 +95,32 @@ const lod = o.lod === undefined ? CLEARANCE.lod : Number(o.lod);
 /** The clearances of `pairs` (a:b,c:d with their mins) over each move, for `role`. */
 const clearances = (role: string, pairs: Record<string, number>): Clearance[][] => {
   const parts = partsOf(skinOf(role, lod, +(o.build == 'female')));
-  const asked = Object.entries(pairs).flatMap(([k, min]) => pairsOf(k, min, parts));
-  return moves.map(move =>
-    clearance(
-      {
-        role,
-        move,
-        frames: o.frames === undefined ? undefined : Number(o.frames),
-        fps: Number(o.fps),
-        build: +(o.build == 'female'),
-        weapon: weaponName,
-      },
-      asked,
-      lod,
-    ),
+  // `a:b,c:d` keys, one pair each; the shoulder bells' are read by bells.ts, the skin's by clearance.ts.
+  const each = Object.entries(pairs).flatMap(([k, min]) =>
+    k.split(',').map(t => [t.trim(), min] as const),
   );
+  const ofBells = each.filter(([k]) => k in BELL_PAIRS);
+  const worn = ofBells.map(([k, min]) => ({ a: k.split(':')[0], b: k.split(':')[1], min }));
+  if (worn.length && ROLES[role] !== ROLES.marine && ROLES[role] !== ROLES.astronaut) {
+    throw new Error(`${role} wears no shoulder bells`);
+  }
+  const asked = each
+    .filter(([k]) => !(k in BELL_PAIRS))
+    .flatMap(([k, min]) => pairsOf(k, min, parts));
+  return moves.map(move => {
+    const run = {
+      role,
+      move,
+      frames: o.frames === undefined ? undefined : Number(o.frames),
+      fps: Number(o.fps),
+      build: +(o.build == 'female'),
+      weapon: weaponName,
+    };
+    return [
+      ...(asked.length ? clearance(run, asked, lod) : []),
+      ...(worn.length ? bellClearance(run, worn, lod) : []),
+    ];
+  });
 };
 if (o.clearance !== undefined && !o.measure && !o.targets) {
   if (o.clearance == 'list') {

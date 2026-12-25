@@ -30,19 +30,21 @@ describe('the pixel mode, unchanged', () => {
   // `#ifdef CUT` block, off in every program but the map twins' (pixels checked identical).
   // Re-hashed 2026-12-21 for the skin's shadow (bands.ts SKIN_LIGHT), an `#ifdef FLESH` block on
   // skin alone in the shadow band; the lines' pass and the scale-up are the same.
+  // Re-hashed 2026-12-24 for the skin's planes (bands.ts SKIN_LIGHT), the same `#ifdef FLESH` block, on
+  // skin and the shaved scalp alone; the lines' pass and the scale-up are the same.
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '9b25c6210cdc4054',
-      '9b25c6210cdc4054',
-      'dd6f7d6c7a07eac9',
-      '9cb80ae174774b88',
-      '9cb80ae174774b88',
-      '9cb80ae174774b88',
-      '37c7dcfc578e5801',
-      '37c7dcfc578e5801',
-      '37c7dcfc578e5801',
+      '6c81ae5e028ed392',
+      '6c81ae5e028ed392',
+      '1ada148d97bd7d9d',
+      'bd1bd2545589383a',
+      'bd1bd2545589383a',
+      'bd1bd2545589383a',
+      '3e6b3889b3d7b08a',
+      '3e6b3889b3d7b08a',
+      '3e6b3889b3d7b08a',
     ]);
   });
 });

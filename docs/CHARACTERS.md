@@ -197,6 +197,11 @@ are left out. A `--targets` file takes the same pairs as
 `"clearance": {"a:b": min}`, run over `--move` (idle by default), so `sculpt-loop`'s gate holds
 them. The sign comes from the surface's normal at the nearest point, so a vertex more than half
 the other part's thickness through reads outside: the measure catches a collision as it starts.
+The marine's shoulder bells are no part of the skin and have pairs of their own (`bells.ts`):
+`--clearance bell_r:sleeve_r,bell_l:sleeve_l` prints the least depth of the upper arm (its skin and
+the biceps' plate) under the bell's outer face, negative where it has come out through it, and the
+most the lower rim stands off the arm on its outer side (4 cm with the arm down) and the inner edge
+off the trunk (0 where it is sunk in it).
 
 What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
 (`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,

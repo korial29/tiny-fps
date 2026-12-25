@@ -246,15 +246,20 @@ export const FILL_UP = 0.7;
 export const FILL_SIDE = 0.5;
 export const FILL_BANDS = 3;
 /**
- * The skin's shadow (bands.ts SKIN_LIGHT; the user, 2026-12-21: the marine's face had black shadows
- * under the jaw, the brows and the nose): in the sun's shadow band, SKIN_SHADE of the light that
- * bleeds through skin past the terminator (the classic picture's wrap, a soft red-brown), in
- * SKIN_SHADE_STEPS flat steps, never under SKIN_FLOOR of it: the nose's and the chin's undersides,
- * turned further from the sun, kept the ground's ambient alone and stayed near black.
+ * The skin's light (bands.ts SKIN_LIGHT) in three planes, the undersides, the shadow side and the
+ * lit side, each with the sun's share SKIN_PLANES of it plus the light that bleeds through skin
+ * (the classic picture's wrap, a soft red-brown; the user, 2026-12-21: the marine's face had black
+ * shadows under the jaw, the brows and the nose). The user, 2026-12-24 ("his face has shadow
+ * artefacts"): the sun's bands, the fill's, the ambient's and the wrap's steps each cut a face
+ * along their own edges, whose crossings read as dirt; one set of planes takes the place of all
+ * four. Lit where the sun's cosine passes SKIN_LIT, low, so a cheek's hollow stays with its side;
+ * an underside where the true normal's height, plus twice the sun's cosine, is under -SKIN_UNDER:
+ * the jaw, the brows and the nose, not a cheek that leans a little; its ambient times SKIN_DIM.
  */
-export const SKIN_SHADE = 1;
-export const SKIN_SHADE_STEPS = 2;
-export const SKIN_FLOOR = 0.5;
+export const SKIN_PLANES = [0, 0.25, 0.8];
+export const SKIN_LIT = 0.02;
+export const SKIN_UNDER = 0.5;
+export const SKIN_DIM = 0.7;
 
 // The effects in the pixel mode (the user, 2026-12-15: crisp pixel art, hard edges, few flat levels).
 

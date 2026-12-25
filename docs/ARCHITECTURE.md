@@ -950,11 +950,13 @@ and opened a crack; on her its top is lower and round over each breast, her
 domes lower, `SLIM`, and a moulded plate on her is set where the skin's normal
 meets the shell) and none of the marine's plates, then `pads.ts`: small shoulder
 pads of three lames one over the other that slope down over the shoulder and
-cover it, in the sash's grey, brushed metal (`TWILL`; they were gold), each with
-a plain round end that turns down (the user, 2026-11-17: a simpler edge; they
-clipped the arm in motion), wrapping the front of the shoulder (`FORE`) and its
-back (`AFT`), carried at the arm's joint, kept clear of the shoulder under them
-(`shoulder()`, `FRONT`, `REAR`, `CLEAR`), and a collar standing round the back
+cover it, small and close on it (the user, 2026-12-25), forged steel in a bluish
+slate (`FORGED`, `SLATE`), each with a plain round end that turns down (the user,
+2026-11-17: a simpler edge), wrapping the front of the shoulder (`FORE`) and its
+back (`AFT`), bent from the collarbone to the arm as the marine's bells are
+(`hang.ts`, `HANG`; moved off an arm raised past the shoulder, `RAISED`), kept
+clear of the shoulder under them (`shoulder()`, `FRONT`, `REAR`, `CLEAR`; the
+reader `pose/report/lames.ts`), and a collar standing round the back
 of the neck, open in front (neither in the own first-person view); a hood, cloth
 of its own on a near runner (the user, 2026-11-17: it was paint; `COWL` in
 `mask.ts`: a shell off the skull down to its base and to the guard's bottom, no

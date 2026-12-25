@@ -708,7 +708,19 @@ describe('spots', () => {
     expect(mapOf('landfall', mode)).not.toBe(MAPS.landfall);
     expect(
       readFileSync(join(fileURLToPath(import.meta.url), '../../../demo/perf.ts'), 'utf8'),
-    ).toMatch(/def = mapOf\(map, mode\);/);
+    ).toMatch(/def = mapOf\(map, mode, undefined, boss\);/);
+  });
+
+  it('plays the Jarl in his den for --maps landfall --game boss', () => {
+    const [g] = plan(settle(parseArgs(['--maps', 'landfall', '--game', 'boss'])));
+    expect(g).toMatchObject({ map: 'landfall', mode: 'boss' });
+    const page = readFileSync(
+      join(fileURLToPath(import.meta.url), '../../../demo/perf.ts'),
+      'utf8',
+    );
+    // The page names the boss to the world, the room and the client alike.
+    expect(page).toMatch(/map == BOSSES\.jarl\.map \? \('jarl' as const\)/);
+    expect(mapOf('landfall', 'boss', undefined, 'jarl')).not.toBe(mapOf('landfall', 'boss'));
   });
 
   it('plans a creature in a survival room, next to a runner at the same spots', () => {

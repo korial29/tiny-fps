@@ -37,6 +37,7 @@ import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
+import { BOSSES } from '../src/shared/boss/kinds';
 import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import type { WorldDef } from '../src/shared/world';
@@ -102,6 +103,8 @@ const seed = seedText === null ? undefined : Math.floor(+seedText);
 /** The world played: the hand-made one, or the generated one once begin() has drawn it. */
 let def: WorldDef = MAPS[map] ?? ARENAS[map];
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
+// `--maps landfall --game boss` plays the Jarl in his den; the Dictator's fight is the palace's.
+const boss = mode == 'boss' && map == BOSSES.jarl.map ? ('jarl' as const) : undefined;
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 let room: Room;
@@ -402,7 +405,7 @@ const begin = async () => {
     }
   } else {
     // The map's variant in this mode (Landfall in 'assault' is the BEACHHEAD), as the room and the client build it.
-    def = mapOf(map, mode);
+    def = mapOf(map, mode, undefined, boss);
   }
   room = new Room(
     {
@@ -410,6 +413,7 @@ const begin = async () => {
       mode,
       bots,
       ...(seed === undefined ? {} : { seed }),
+      boss,
       botSkill: 4,
       ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
       ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
@@ -448,6 +452,7 @@ const begin = async () => {
     map,
     ...(seed === undefined ? {} : { seed }),
     mode,
+    boss,
     cast: false,
     voices: false,
     socket: sock,

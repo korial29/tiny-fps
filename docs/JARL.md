@@ -92,6 +92,15 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
 - **Checks**: `src/shared/den/den.test.ts` (closed to four classes, covers, ways run by the real physics and by bots),
   the count of vertices `landfall:boss:jarl`, `npm run shots -- --target jarl-den --pixel`.
 
+## Conquest (lot 7, 2026-12-25)
+
+- `capitalMode()` gives `'boss'` for the attack while the Krigare hold the cove; `landsAt()` keeps the landing for its
+  defence and keeps the offensive off it. Another faction or nobody holding it: an ordinary attack from the pools.
+- A save with the landing pending as that attack loads as the Jarl (`store.ts`).
+- His stars: the win, under half his clock (240 s), two falls at most. His XP is a won match's, with no new rule.
+- He is never the player's nemesis. The advisors' words about him have no recorded voice yet: they are typed.
+- Dev URLs: `?conquest=jarl` (the briefing, `&faction=hyoko`), `?conquest=jarl&fight=1` (the fight, nothing saved).
+
 ## Telling the player
 
 The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS

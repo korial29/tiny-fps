@@ -11,6 +11,8 @@ import { eyeHeight } from '../../src/shared/physics';
 import { basis } from '../../src/client/mesh';
 import type { Out } from '../../src/client/verts';
 import type { Cam, Fly, Vec3 } from '../shots-types';
+import { ROLE } from '../../src/shared/kit';
+import { bared, heldEye } from '../shots-held';
 import { killerOf, victimShot } from '../shots-survival';
 import { cfg, w, h } from './config';
 import { st, id, LEECH, turning } from './state';
@@ -161,6 +163,17 @@ export const step = (cam: Cam & Fly) => {
       cam.victim.fov,
     ];
     outside = kill.k > 0.2;
+  } else if ('held' in cam) {
+    if (!st.me || !st.own || !st.fight?.others[0]) {
+      throw new Error('a held camera needs a move that grabs');
+    }
+    advance();
+    const [red] = st.fight.others;
+    const { role: worn } = st.fight;
+    st.own.wear(0, undefined, worn === ROLE.NINJA, worn === ROLE.XENO, worn === ROLE.HUNTER);
+    [eye, look, pitch, roll] = heldEye(red, st.me, st.dt);
+    st.own.update(bared(red), st.dt, 0, w / h);
+    fov = cam.held.fov;
   } else if ('eye' in cam) {
     if (cam.gun?.man && st.me && guns) {
       guns.seat(st.me, cam.gun);
@@ -192,7 +205,8 @@ export const step = (cam: Cam & Fly) => {
   } else {
     throw new Error('a portrait is drawn by render()');
   }
-  const first = 'fp' in cam || ('victim' in cam && !outside);
+  const seized = 'held' in cam;
+  const first = seized || 'fp' in cam || ('victim' in cam && !outside);
   if (cfg.zap && st.me) {
     // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
     // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
@@ -241,9 +255,11 @@ export const step = (cam: Cam & Fly) => {
     pitch,
     [
       ...squad,
-      ...(st.me && !first ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me] : []),
+      ...(st.me && (!first || seized)
+        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
+        : []),
       ...(st.foe ? [st.foe] : []),
-      ...(st.fight?.others ?? []),
+      ...((!seized && st.fight?.others) || []),
       ...leech(),
       ...riser(),
     ],

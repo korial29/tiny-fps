@@ -5,9 +5,21 @@ import type { Flesh } from './body';
 
 /** Where his chin is on him as he is sculpted. */
 export const HEAD_AT: Vec3 = [0, 2.232, -0.145];
-/** The Krigare's sculpted head (hunter/model/bare.ts) on him: its size against theirs, its chin's height there. */
-export const HEAD_K = 1.12;
-export const HEAD_CHIN = 1.874;
+/**
+ * The Krigare's sculpted head (hunter/model/bare.ts) on him: its size against theirs, its chin's height there:
+ * as high and as wide on him as before theirs grew (1.12 and 1.874 until 2026-12-25), so that his mask, his neck
+ * and his dreadlocks fit it still. */
+export const HEAD_K = 1.05;
+export const HEAD_CHIN = 1.835;
+/**
+ * What makes that face his, more savage than theirs: how much longer the crown's spikes are, from their foot's height;
+ * how much wider the jaw is, at the height and over the reach given; how far the brow stands out, the same;
+ * how much brighter his seeing eye burns.
+ */
+export const SPIKES = { from: 0.27, longer: 0.8 };
+export const JAW = { at: 0.055, reach: 0.07, wide: 0.12 };
+export const SCOWL = { at: 0.222, reach: 0.035, out: 0.009 };
+export const GLARE = 1.7;
 
 /** The war mask: an iron face, its brow low over the slits, its jaw bared. */
 export const MASK: Flesh[] = [

@@ -73,7 +73,7 @@ const stirred = (b: Body, u: number, n: number): Body => {
     armR: [
       ...[
         high * wide(261) * Math.cos(r),
-        0.05 * on * Math.sin(r + 0.9),
+        0.1 * on * Math.sin(r + 0.9),
         0.7 * high * wide(262) * Math.sin(r),
         0,
       ],
@@ -89,7 +89,7 @@ const stirred = (b: Body, u: number, n: number): Body => {
     armL: [
       ...[
         low * wide(263) * Math.cos(l),
-        0.05 * on * Math.cos(l),
+        0.09 * on * Math.cos(l),
         0.8 * low * wide(264) * Math.sin(l),
         0,
       ],

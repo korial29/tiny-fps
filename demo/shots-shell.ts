@@ -59,7 +59,8 @@ export const shellOf = (
   const k = u * u * (3 - 2 * u);
   const fall = act === ACT.BROKEN ? Math.max(0, 1 - 4 * (at - from)) : 1;
   const [x, y, z] = HOME.map((h, i) => FROM[i] + (h + (i === 1 ? acts.FLOAT : 0) - FROM[i]) * k);
-  Object.assign(squad[0], { x, y: y * fall, z, ground: y * fall === 0 });
+  // Empty-handed, as the room has him in this phase.
+  Object.assign(squad[0], { wield: false, x, y: y * fall, z, ground: y * fall === 0 });
   setBoss(squad[0].id);
   let stones = 2 ** STONES - 1;
   for (const i of shell.gone ?? []) {

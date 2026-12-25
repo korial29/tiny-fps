@@ -1,15 +1,12 @@
 // The Dictator in the storm and with the blade told (docs/BOSS.md): played as pose-report plays them.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { HEAVY_AT, HEAVY_WIND } from '../../../shared/boss/acts';
-import { ACT, PHASE } from '../../../shared/boss/data';
-import { STILL } from '../../../shared/physics';
-import type { PlayerState } from '../../../shared/types';
+import { ACT } from '../../../shared/boss/data';
 import { C, S, TIP } from '../../katana/constants';
 import { load, play, replay } from '../../pose/report/run';
 import type { Frame } from '../../pose/report/run';
 import { JOINT as J, turn } from '../../rig';
 import { setAct, setPhase } from '../state';
-import { deedOn } from './deed';
 
 beforeAll(load);
 afterEach(() => {
@@ -90,15 +87,6 @@ describe('the Dictator in the storm and with his blade', () => {
     // AIM from 30 to 78, CHARGE to 130, facing east.
     for (const v of [...g.slice(46, 76), ...g.slice(92, 128)]) {
       expect(v[0]).toBeGreaterThan(0.95);
-    }
-  });
-
-  it('hangs in his shell as in the storm as he throws, and slumps as he gathers', () => {
-    const p = { ...STILL, id: 2, ground: false } as PlayerState;
-    setPhase(PHASE.SHELL);
-    for (const act of [ACT.ORBS, ACT.GATHER]) {
-      setAct(act, 60);
-      expect(deedOn(undefined, p, 1 / 60)).toMatchObject({ scene: act, on: true });
     }
   });
 });

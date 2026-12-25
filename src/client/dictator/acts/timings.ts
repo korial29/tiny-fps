@@ -74,14 +74,16 @@ export const GESTURES = [
 ];
 
 /** The spiral's stirring: turns a second, the circle of the high and of the low hand (metres), the hips' and the chest's turning after it. */
-export const STIRS = { rate: 0.58, high: 0.15, low: 0.12, twist: 0.2 };
+export const STIRS = { rate: 0.58, high: 0.23, low: 0.2, twist: 0.3 };
 
 /** GATHER: what he held let go, then the arms drawn in; its breaths a second, their swell; `snap`: over the start of its last 0.8 s he shuts on the light. */
 export const GATHERS = {
   empty: [0, 0.5],
   bask: [0.42, 1.5],
   brim: [1.1, 4.1],
-  breath: [0.42, 0.075],
+  breath: [0.46, 0.105],
+  /** The hands going out to the light and drawing it in, about so many times a second, metres. */
+  draws: [0.31, 0.075],
   snap: [0, 0.24],
   ready: [0.36, 0.8],
 };

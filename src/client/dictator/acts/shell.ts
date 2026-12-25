@@ -88,6 +88,10 @@ export const gather = ({ t, left, throws }: Moment): Body => {
   const [rate, swell] = GATHERS.breath;
   const deep = bask(0) * (1 - shut(-0.05, 0)) * (0.7 + 0.6 * brim(0));
   const air = (late: number) => panting(own - late, rate) * deep * swell;
+  // The hands go out for it and draw it in, one behind the other, the shoulders with them.
+  const [often, reach] = GATHERS.draws;
+  const draw = (late: number) =>
+    reach * bask(0) * (1 - shut(-0.05, 0)) * panting(1.7 * (own - late) + 9, often / 1.7);
   // A shudder runs through him as it fills him, by fits.
   const fits = brim(0.6) * (1 - shut(0.1, 0)) * Math.max(0, 0.35 + drift(t, 280, 1.1));
   const S = (k: number, by: number) => by * fits * shake(t, k);
@@ -107,9 +111,9 @@ export const gather = ({ t, left, throws }: Moment): Body => {
     clavR: [1.4 * air(0.14) + S(55, 0.015), -0.7 * air(0.1)],
     armL: [
       ...[
-        -0.25 * air(0.3) + S(56, 0.006),
-        0.5 * air(0.32) + S(57, 0.007),
-        S(58, 0.006),
+        -0.25 * air(0.3) - draw(0.35) + S(56, 0.006),
+        0.5 * air(0.32) - 0.5 * draw(0.6) + S(57, 0.007),
+        -0.7 * draw(0.45) + S(58, 0.006),
         0,
         0,
         0,
@@ -118,7 +122,15 @@ export const gather = ({ t, left, throws }: Moment): Body => {
       ...[-0.12 * sway(t, 56, 0.7) * bask(0), 0.14 * sway(t, 57, 0.6) * bask(0), 0],
     ],
     armR: [
-      ...[0.3 * air(0.22) + S(59, 0.006), 0.6 * air(0.24) + S(60, 0.007), S(61, 0.006), 0, 0, 0, 0],
+      ...[
+        0.3 * air(0.22) + 1.1 * draw(0) + S(59, 0.006),
+        0.6 * air(0.24) - 0.6 * draw(0.25) + S(60, 0.007),
+        -0.8 * draw(0.1) + S(61, 0.006),
+        0,
+        0,
+        0,
+        0,
+      ],
       ...[0.13 * sway(t, 58, 0.6) * bask(0), 0.15 * sway(t, 59, 0.75) * bask(0), 0],
     ],
     legL: [0, 0.2 * air(0.4), 0.35 * air(0.5), 0, 0, 0, 1.2 * air(0.55) + S(62, 0.03)],

@@ -137,6 +137,15 @@ swelling to white in GATHER (`gather.ts`: the light running in, the rays, a dial
 its last 0.8 s. The balls (`orbs.ts`) are cyan with a dark rim and a pool on the floor under each; the low
 wave's are yellow-green, joined by a crest: jump. Cameras: `npm run shots -- --target shell --pixel`.
 
+**His motion** (`src/client/dictator/acts/`: `shell.ts`, `throws.ts`, `raise.ts`, stances in
+`shell-stances.ts`, seconds in `timings.ts`). In RISE he drives his hands to the floor, tears the stones
+out in three heaves, is lifted among them and folds his arms as they lock. In ORBS each burst has its
+gesture (`setBursts()`, `dictator/state.ts`), drawn in for 0.5 s and thrown as the balls leave: rings
+flung out, fans hurled by one hand then the other, the wave slammed down from over his head, the spiral
+stirred its own way; the shove is both palms. In GATHER his palms open, his head goes back, his chest
+fills; the warning shuts his fists. No hand reaches a stone (`shell.test.ts`). Cameras `posehalf`,
+`posebare`, `posealone`, `poseraise`, `stirbare`.
+
 **The end.** The bar empty, the shell bursts outward and he drops to his knees there, at the arena's
 middle, BROKEN for the person's execution (12 s). He is no longer thrown out of anything: `FLUNG` and its
 flight go. No last wave of guards: the balls are enough to read.

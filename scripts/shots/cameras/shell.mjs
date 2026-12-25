@@ -81,6 +81,8 @@ const STIR = {
 };
 /** Every stone gone, for his whole body alone: no match has it so. */
 const NONE = Array.from({ length: 24 }, (_, k) => k);
+// Over the balls, which would hide him.
+const over = { eye: [1.3, 3.1, 0.6], at: [0, 1.35, -3], fov: 50 };
 const near = { eye: [1.6, 1.7, 1.6], at: [0, 1.45, -3], fov: 48 };
 
 export default {
@@ -144,9 +146,19 @@ export default {
     posehalf: { ...near, shell: { ...PLAY, gone: HALF } },
     posebare: { ...near, shell: { ...PLAY, gone: BARE } },
     posewhole: { ...near, shell: PLAY },
-    posealone: { ...near, shell: { ...PLAY, gone: NONE } },
+    posealone: { ...over, shell: { ...PLAY, gone: NONE } },
+    // From his knee to the arena's middle, seen from the side of his way.
+    poseraise: { eye: [-3.4, 1.7, 3], at: [1, 1, -1.4], fov: 52, shell: { ...PLAY, gone: NONE } },
+    // For the user: the shell broken stone by stone before him, 13.4 s, in parts of 40 frames at --fps 12.5.
+    poseshow: {
+      ...{ eye: [-2.2, 1.9, 4], at: [0.4, 1.35, -2.6], fov: 44 },
+      shell: {
+        ...PLAY,
+        breaks: [...Array.from({ length: 17 }, (_, k) => [2.4 + 0.27 * k, -2]), [11.4, -1]],
+      },
+    },
     stirbare: { ...near, shell: { ...STIR, gone: BARE } },
-    stiralone: { ...near, shell: { ...STIR, gone: NONE } },
+    stiralone: { ...over, shell: { ...STIR, gone: NONE } },
     // 13 s: shot in parts (--fps 15 --frames 40, --warmup 1, 41, 81...), Chrome lives some 30 s.
     film: { ...front, shell: FILM },
   },

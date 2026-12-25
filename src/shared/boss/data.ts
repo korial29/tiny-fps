@@ -62,11 +62,12 @@ export const ACT = {
  * a long and repetitive fight. It is his own pool (Throne.hp), sent in its own snapshot field (16
  * bits): a PlayerState's 5 bits of health hold no more than 31. Cut from
  * 420 / 300 / 380 on `npm run botmatch` (docs/BOTS.md): 7 minutes a fight before, 6 now, waves included.
+ * The shell's from 230 (2026-12-25): that phase took bots 110 s, for 75 aimed at, three or four attacks.
  */
 export const BARS: Readonly<Record<number, number>> = {
   [PHASE.SABER]: 360,
   [PHASE.STORM]: 250,
-  [PHASE.SHELL]: 230,
+  [PHASE.SHELL]: 155,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

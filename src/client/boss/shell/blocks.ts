@@ -147,6 +147,9 @@ export const createBlocks = (kit: Kit, arena: Point) => {
     },
   };
 
+  /** The stone being placed, written over by each. */
+  const turning = stoneAt(0);
+
   /** Stone `k` at the tick `clock`, `e` into his RISE. */
   const place = (
     d: Draw,
@@ -158,7 +161,7 @@ export const createBlocks = (kit: Kit, arena: Point) => {
     feet: number,
     now: number,
   ) => {
-    const at = stoneAt(k, clock);
+    const at = stoneAt(k, clock, turning);
     let { yaw, r, y } = at;
     r += open * (at.row === 3 ? 0.4 : 1);
     y += feet + (at.row === 3 ? open * 0.9 : 0) + 0.012 * Math.sin(now * 1.7 + k * 2.4);

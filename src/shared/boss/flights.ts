@@ -19,11 +19,12 @@ export interface Flight {
   ends: number[];
   /** The age up to which the walls were looked for. */
   seen: number;
-  /** The balls at that age. */
+  /** The balls at that age, and the list the next step fills: the client flies them each frame, with nothing new made. */
   orbs: Orb[];
+  spare: Orb[];
 }
 
-export const flight = (b: Burst): Flight => ({ burst: b, ends: [], seen: 0, orbs: [] });
+export const flight = (b: Burst): Flight => ({ burst: b, ends: [], seen: 0, orbs: [], spare: [] });
 
 /** Finds what stops the balls of `f` up to the age `t` and a little past it, `o` the arena's floor point. */
 export const fly = (
@@ -37,7 +38,7 @@ export const fly = (
     f.ends = f.orbs.map(() => Infinity);
   }
   while (f.seen <= t && f.ends.length) {
-    const next = orbsOf(f.burst, f.seen + SPAN, o);
+    const next = orbsOf(f.burst, f.seen + SPAN, o, f.spare);
     next.forEach((q, i) => {
       const p = f.orbs[i];
       const [dx, dy, dz] = [q.x - p.x, q.y - p.y, q.z - p.z];
@@ -50,7 +51,8 @@ export const fly = (
         f.ends[i] = f.seen + (SPAN * hit) / len;
       }
     });
-    [f.orbs, f.seen] = [next, f.seen + SPAN];
+    [f.spare, f.orbs] = [f.orbs, next];
+    f.seen += SPAN;
   }
 };
 

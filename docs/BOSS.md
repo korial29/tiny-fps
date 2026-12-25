@@ -11,7 +11,7 @@ is the main session's proposal, tuned by bot matches then by the user's play. Th
 ## The shape
 
 `PHASE` THRONE (three guard waves, as before) > SABER > STORM > SHELL. The last three have a bar each
-(`BARS`, 360 / 250 / 230 health, against 1,760 for one bar before): the fight aims at 4
+(`BARS`, 360 / 250 / 155 health, against 1,760 for one bar before): the fight aims at 4
 to 6 minutes, waves included.
 
 An empty bar never changes the phase by itself: he falls **BROKEN** (`ACT`), on his knees, stunned,

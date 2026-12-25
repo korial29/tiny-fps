@@ -36,14 +36,21 @@ export interface Stone {
   y: number;
 }
 
-/** Stone `k`'s place at the snapshots' `tick` (any fraction), its rows turning. */
-export const stoneAt = (k: number, tick = 0): Stone => {
+/** Stone `k`'s place at the snapshots' `tick` (any fraction), its rows turning, into `out`. */
+export const stoneAt = (
+  k: number,
+  tick = 0,
+  out: Stone = { row: 0, yaw: 0, r: 0, y: 0 },
+): Stone => {
   let [row, i] = [0, k];
   while (i >= ROWS[row].n) {
     i -= ROWS[row++].n;
   }
   const { n, r, y, turns } = ROWS[row];
-  return { row, yaw: norm(2 * Math.PI * ((i + (row % 2) / 2) / n + (turns * tick) / 65536)), r, y };
+  out.row = row;
+  out.yaw = norm(2 * Math.PI * ((i + (row % 2) / 2) / n + (turns * tick) / 65536));
+  [out.r, out.y] = [r, y];
+  return out;
 };
 
 /** The stone of `stones` that a shot from the bearing `yaw` breaks at `tick`: the nearest it in its turn; -1 with none. */

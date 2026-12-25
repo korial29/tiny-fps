@@ -183,11 +183,11 @@ describe('his shell', () => {
 
   it('takes ORBS_HURT of a shot while he throws, all of it while he gathers, and no posture', () => {
     const t = at(PHASE.SHELL);
-    t.hurt(4, true);
-    expect(t.hp).toBe(BARS[PHASE.SHELL] - 4 * ORBS_HURT);
+    t.hurt(2, true);
+    expect(t.hp).toBe(BARS[PHASE.SHELL] - 2 * ORBS_HURT);
     t.go(ACT.GATHER, 60);
-    t.hurt(4, true);
-    expect(t.hp).toBe(BARS[PHASE.SHELL] - 4 * ORBS_HURT - 4);
+    t.hurt(2, true);
+    expect(t.hp).toBe(BARS[PHASE.SHELL] - 2 * ORBS_HURT - 2);
     expect([t.posture, t.act]).toEqual([0, ACT.GATHER]);
   });
 });

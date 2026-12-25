@@ -143,7 +143,7 @@ export const [GATHER, GATHER_WARN] = [secs(5), secs(0.8)];
 /** The share of a shot the shell lets through while he attacks. */
 export const ORBS_HURT = 0.5;
 /** What a stone that breaks takes off the bar, over the damage that broke it: its splinters hurt him alone (the user's choice). */
-export const STONE_BURST = 3;
+export const STONE_BURST = 2;
 /**
  * A red whose middle comes within SHOVE_FROM touches the shell: told SHOVE_WIND ahead, whoever is
  * within SHOVE_R is thrown out at SHOVE_PUSH m/s, unhurt; one each SHOVE_GAP. A blade reaches him

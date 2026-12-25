@@ -3,7 +3,7 @@ import { SASH } from '../armor/regions/colours';
 import { FORGED, GLOSS, STRIDE } from '../mesh';
 import { BELL } from '../armor/bell/data';
 import { BAND } from '../armor/bell/shape';
-import { AFT, CROWN, FORE, LAMES, SLATE } from './data/pads';
+import { AFT, CROWN, FORE, LAMES, LIP, SLATE } from './data/pads';
 import { LAME_QUADS, pads } from './pads';
 import { COLLAR_CLOTH } from './collar';
 import { JOINT as J, rest, solve } from '../rig';
@@ -59,7 +59,10 @@ describe("pads, the ninja's shoulder pads and collar", () => {
     // past the joint and hang well under it, the back the lower (the user, 2026-11-17: round to
     // the back).
     // (2026-12-11: a cap over the deltoid, no longer a sode hanging well under it.)
-    const pad = pts.filter(p => Math.abs(p[0] - arm[0]) < 0.06 && Math.abs(p[0]) > 0.13);
+    // The right pad's lames, drawn first: not the padding under them.
+    const pad = pts
+      .slice(0, LAMES.length * LAME_QUADS * 6)
+      .filter(p => Math.abs(p[0] - arm[0]) < 0.06 && Math.abs(p[0]) > 0.13);
     const [fore, aft] = [
       pad.filter(p => p[2] < arm[2] - 0.05),
       pad.filter(p => p[2] > arm[2] + 0.05),
@@ -160,7 +163,8 @@ describe("pads, the ninja's shoulder pads and collar", () => {
       // The right pad's lames, drawn first.
       for (let i = 0; i < LAMES.length * LAME_QUADS * 6 * STRIDE; i += STRIDE) {
         const [x, y, z] = [worn[i], worn[i + 1], worn[i + 2]];
-        if (Math.abs(x - joint[0]) < 0.12) {
+        // But their inner ends, turned down onto it (the user, 2026-12-25: they floated).
+        if (Math.abs(x - joint[0]) < 0.12 && x - joint[0] > LAMES[0][0] + LIP.len) {
           under += +(y < (top.get(`${Math.round(x * 100)},${Math.round(z * 100)}`) ?? -9) + 0.002);
         }
       }

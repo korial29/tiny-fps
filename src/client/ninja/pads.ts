@@ -29,6 +29,8 @@ import {
   FALL,
   FORE,
   LAMES,
+  LIP,
+  PADDING,
   RIM,
   RISE,
   SEAT,
@@ -103,7 +105,9 @@ export const lame = (i: number, u: number, v: number, d = 0): Vec3 => {
   const [a, b] = [y, shoulder(x, z) + CLEAR + i * STACK];
   const roll = BEVEL.drop * (1 - Math.min(edge(i, u, v) / BEVEL.width, 1)) ** 2;
   const seat = SEAT.drop * (1 - ease(span(x, SEAT.x[0], SEAT.x[1])));
-  return [x, (a + b + Math.sqrt((a - b) ** 2 + EASE * EASE)) / 2 - roll - seat - d, z];
+  const lip =
+    (LIP.drop[i] + LIP.aft * u - LIP.sides * u * u) * Math.max(1 - (x - l[0]) / LIP.len, 0) ** 2;
+  return [x, (a + b + Math.sqrt((a - b) ** 2 + EASE * EASE)) / 2 - roll - seat - lip - d, z];
 };
 
 /** The lame's top's normal at `u`, `v`, off its slopes: shaded round, not in facets. */
@@ -147,18 +151,20 @@ const columns = (i: number, v: number, mid: number, far: boolean) => {
 };
 
 /**
- * Lame `i`'s places along, from its inner end: even steps to where its end's roll starts, then the
- * roll's middle and its tip; the far one's even steps.
+ * Lame `i`'s places along, from its inner end: its lip's foot and its top, even steps to where its
+ * end's roll starts, then the roll's middle and its tip; the far one's lip and even steps.
  */
 const rows = (i: number, mid: number, far: boolean) => {
+  const lip = LIP.len / (LAMES[i][1] - LAMES[i][0]);
   if (far) {
-    return Array.from({ length: mid + 1 }, (_, r) => r / mid);
+    return [0, ...Array.from({ length: mid }, (_, r) => lip + ((1 - lip) * r) / (mid - 1))];
   }
   const ax = (LAMES[i][1] - LAMES[i][0]) * (1 - WIDE);
   const roll = (e: number) => WIDE + (1 - WIDE) * (1 - e / ax);
   const start = roll(BEVEL.width);
   return [
-    ...Array.from({ length: mid + 1 }, (_, r) => (start * r) / mid),
+    0,
+    ...Array.from({ length: mid }, (_, r) => lip + ((start - lip) * r) / (mid - 1)),
     roll(BEVEL.width * 0.4),
     1,
   ];
@@ -185,6 +191,30 @@ const top = (x: number, z: number) => {
     }
   });
   return y;
+};
+
+/** The padding's band under the lames, round their inner half from one side to the other: its quads' corners. */
+const padding = (): Vec3[][] => {
+  const { deep, along } = PADDING;
+  const last = LAMES.length - 1;
+  // Back along the lowest lame's side, over the upper ones' corners and across the top one's inner end.
+  const half: number[][] = [
+    ...along.map(v => [0, 1, v]),
+    ...LAMES.slice(1).map((_, i) => [i + 1, 1, 0]),
+    [last, 0.5, 0],
+  ];
+  const path = [
+    ...half,
+    [last, 0, 0],
+    ...[...half].reverse().map(([i, side, v]) => [i, -side, v]),
+  ].map(([i, side, v]) => {
+    const u = side * PADDING.in;
+    const p = lame(i, u, v, THICK);
+    // Straight in under the lame, short of its lip.
+    const n = lameN(i, u, Math.max(v, 0.3));
+    return [p, [0, 1, 2].map(k => p[k] - deep * n[k]) as Vec3];
+  });
+  return path.slice(1).map((b, k) => [path[k][0], b[0], b[1], path[k][1]]);
 };
 
 /** A lame's even quads across and along it (its top shaded round), within its rolled edge. */
@@ -264,6 +294,8 @@ const make = (far: boolean) => {
     }
   }
   if (!far) {
+    // Too thin to be seen from afar.
+    padding().forEach(q => quad(q, PADDING.shade));
     lacing(top, end, quad, CORDS);
   }
   const pad = out;

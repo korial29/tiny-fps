@@ -9,8 +9,8 @@ import type { Hang } from '../../armor/bell/data';
 // samurai's sode): 5.5 cm past the joint, 7.5 cm each side. Smaller again (the user, 2026-12-25:
 // keep them but smaller, as sober as the archer of the Hyoko intro): 3.6 cm past it, 5.8 each side.
 export const LAMES = [
-  [-0.05, 0.036, 0.058, 0.05],
-  [-0.056, 0.021, 0.052, 0.057],
+  [-0.046, 0.036, 0.058, 0.05],
+  [-0.054, 0.021, 0.052, 0.057],
   [-0.062, 0.006, 0.046, 0.064],
 ];
 /** How far a lame rises to its point, how far its edges fall from its crease, and its thickness. */
@@ -28,8 +28,22 @@ export const [CLEAR, STACK] = [0.014, 0.006];
  * `x` across, none from the second: the sky showed under them by the neck.
  */
 export const SEAT = { drop: 0.009, x: [-0.055, -0.015] };
+/**
+ * Each lame's inner end turns down past the one under it onto the jacket, the lowest first: how far
+ * (m) on its crease, over its last `len` metres; at its corners `sides` less, and `aft` more behind
+ * and less in front, over the strap (the user, 2026-12-25: the pads floated, the sky under their
+ * inner edge).
+ */
+export const LIP = { drop: [0.0065, 0.012, 0.018], len: 0.009, sides: 0.007, aft: 0.0025 };
+/**
+ * The padding under the lames, a dark band from their undersides into the shoulder: buried as he
+ * stands, seen when a raised arm lifts the pad off the jacket, so that no sky shows under it. How deep it goes
+ * (m), how far in from the lames' sides it runs (a share of their half width), how far along the
+ * lowest lame it starts each side, and its shade of their steel.
+ */
+export const PADDING = { deep: 0.022, in: 0.9, along: [0.7, 0.5, 0.25, 0], shade: 0.3 };
 /** And hers back up (m, her pads' size): her shoulder is fuller there. */
-export const HERS = 0.009;
+export const HERS = 0.006;
 /** How round the lame's turn onto the shoulder is (m): the width of the smooth maximum. */
 export const EASE = 0.012;
 /**
@@ -67,17 +81,3 @@ export const RIM = BEVEL.light;
  * their inner end, as the skin under them is, and turning with the arm toward their round end.
  */
 export const HANG: Hang = { y: [0.098, -0.085], x: [-0.022, 0.088], tilt: 0.073, ride: 0.977 };
-
-/**
- * An arm lifted past the shoulder (an arrow taken, a cut from overhead) squeezes up against the
- * neck: the pad gives, whole from the second of the swings `at` (rad), none under the first, moved
- * by `out` (metres out, up, back) under an arm lifted before him or across; under one lifted out to
- * the side (its swing's axis past `wide` along the way behind him) by `up`, and `lead` radians sooner.
- */
-export const RAISED = {
-  at: [1.7, 2.2],
-  out: [0.02, -0.004, -0.007],
-  wide: [0.55, 0.9],
-  up: [0, 0.02, 0],
-  lead: 1.4,
-};

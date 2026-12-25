@@ -5,7 +5,7 @@ import { LIMB } from '../../../shared/types';
 import { armor } from '../../armor/wear';
 import { STRIDE, cross } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LAMES } from '../../ninja/data/pads';
+import { LAMES, THICK } from '../../ninja/data/pads';
 import { lame, lameAt, lameN } from '../../ninja/pads';
 import { JOINT as J } from '../../rig';
 import type { Skin } from '../../skin/lofts';
@@ -52,9 +52,17 @@ const REST: [Vec3, Vec3][][] = LAMES.map((_, i) =>
   }),
 );
 
+/** The undersides of each lame's inner end, across it: what the sky would show under. */
+const INNER = LAMES.map((_, i) =>
+  Array.from({ length: COLS / 2 + 1 }, (_, c): [Vec3, Vec3] => {
+    const u = (4 * c) / COLS - 1;
+    return [lame(i, u, 0, THICK), lameN(i, u, 0)];
+  }),
+);
+
 /**
  * A frame's reading (metres): the least depth of the arm and of the trunk under a lame's top, the
- * most the lames' inner ends stand off the body, the most the lowest lame's outline does, and the
+ * most the lames' inner ends' undersides stand off the body and what he wears, the most the lowest lame's outline does, and the
  * least and the most a lame's top stands over the one under it.
  */
 export interface Lames {
@@ -215,7 +223,10 @@ export const lames = (side: number, build = 0, lod = 1) => {
     };
     let [inner, rim] = [0, 0];
     for (let c = 0; c <= COLS && !clipsOnly; c += 2) {
-      LAMES.forEach((_, i) => (inner = off(i, id(c, 0), inner)));
+      INNER.forEach((ends, i) => {
+        P[i].set(lameAt(pose, side, build, ...ends[c / 2])[0], VERTS * 6);
+        inner = off(i, VERTS, inner);
+      });
       rim = off(0, id(c, ROWS - 1), rim);
     }
     for (let r = 0; r < ROWS && !clipsOnly; r += 2) {

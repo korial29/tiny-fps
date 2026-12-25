@@ -954,7 +954,8 @@ cover it, small and close on it (the user, 2026-12-25), forged steel in a bluish
 slate (`FORGED`, `SLATE`), each with a plain round end that turns down (the user,
 2026-11-17: a simpler edge), wrapping the front of the shoulder (`FORE`) and its
 back (`AFT`), bent from the collarbone to the arm as the marine's bells are
-(`hang.ts`, `HANG`; moved off an arm raised past the shoulder, `RAISED`), kept
+(`hang.ts`, `HANG`), their inner ends turned down onto the jacket (`LIP`) over a
+dark padding that no sky shows under (`PADDING`, near only), kept
 clear of the shoulder under them (`shoulder()`, `FRONT`, `REAR`, `CLEAR`; the
 reader `pose/report/lames.ts`), and a collar standing round the back
 of the neck, open in front (neither in the own first-person view); a hood, cloth

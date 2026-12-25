@@ -1,6 +1,7 @@
 // The bots in the Dictator's fight (mode 'boss', boss/): pure choices the bots make by its phase.
 // Red's spots round him in the duel and round his shell, his choice of a foe and the cut his katana makes at a distance, the guards' posts. The bot goes by them (boss/goal.ts).
 import type { Lair } from '../../boss/data';
+import type { Dread } from '../../boss/dread/state';
 import type { Raid } from '../../boss/jarl/state';
 import type { BossKind } from '../../boss/kinds';
 import { WARD_R } from '../../boss/ward';
@@ -63,6 +64,8 @@ export interface BossSight {
   /** Who is fought, and the Jarl's axe, mark and held red (boss/jarl/state.ts). */
   kind: BossKind;
   raid: Raid;
+  /** The Dreadnought's lines and rings (boss/dread/state.ts). */
+  dread: Dread;
   /** The boss's id, -1 before he is chosen. */
   boss: number;
   lair: Lair;

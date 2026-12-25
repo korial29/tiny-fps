@@ -66,6 +66,11 @@ export const MARK_SHARE = 0.25;
 export const [DODGE_SHARE, DODGE_NEAR, DODGE_LANE] = [0.3, 4.5, 1.8];
 /** Against the Jarl (jarl.ts): stepping back, a bot goes AWAY_PAST his reach; its blades wait JARL_WAIT from him between his openings; no spot nearer than BOUND_IN to his arena's edge. */
 export const [AWAY_PAST, JARL_WAIT, BOUND_IN] = [0.8, 5, 1];
+/**
+ * Against the Dreadnought (dread.ts): its blades strike from DREAD_BLADES off its axis (a hull of 1.1 m, a cut
+ * of 2.6), its guns from DREAD_GUNS; a bot ducks DUCK_AHEAD ticks before a beam is over it, till DUCK_PAST after.
+ */
+export const [DREAD_BLADES, DREAD_GUNS, DUCK_AHEAD, DUCK_PAST] = [2.6, 9, 16, 8];
 /** Red's blades wait that far from the storm's middle, on red's side, till he sinks. */
 export const STORM_WAIT = 8;
 

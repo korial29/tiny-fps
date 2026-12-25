@@ -260,7 +260,7 @@ export const harming = {
     }
     const standing = !foe.state.down;
     // The Dictator's health is his own bars (room/boss.ts): his body's goes only with the last.
-    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor), by)) > 0) {
+    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor), by, fell)) > 0) {
       return false;
     }
     [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];

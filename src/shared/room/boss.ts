@@ -1,7 +1,7 @@
-// A boss's fight in the room (boss/), the Dictator's or the Jarl's: the bots in and out, where he stands and what he holds in
+// A boss's fight in the room (boss/), the Dictator's, the Jarl's or the Dreadnought's: the bots in and out, where he stands and what he holds in
 // each phase, his health taken from his own bars, and his guards lying where they fell. Throne
 // (boss/match.ts) keeps the state; this moves the bodies by it. What he does in each phase is in
-// room/boss/: the Dictator's acts (saber.ts, storm.ts, shell.ts), the Jarl's (jarl/), his flight, his execution, and the keys his
+// room/boss/: the Dictator's acts (saber.ts, storm.ts, shell.ts), the Jarl's (jarl/), the Dreadnought's (dread/), his flight, his execution, and the keys his
 // acts leave his bot, whose choices are bot/boss/'s.
 import { DOWN_TICKS } from '../constants/guns';
 import { GLORY_HP } from '../constants/health';
@@ -9,16 +9,21 @@ import { STUMBLE_TICKS } from '../constants/movement';
 import { lairOf } from '../boss';
 import { FLOAT, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
 import { ACT, ATTACKERS, DICTATOR, PHASE } from '../boss/data';
+import { plateOf, through } from '../boss/dread/armour';
+import { DREAD_BRUNT } from '../boss/dread/data';
 import { struck } from '../boss/hunt';
 import { BRUNT, GRAB } from '../boss/jarl/data';
 import { BOSSES } from '../boss/kinds';
 import type { Throne } from '../boss/match';
-import { toward } from '../bot/geometry';
+import { toward, turn } from '../bot/geometry';
 import { norm } from '../physics/maths';
 import { rankFrom } from '../rank/ladder';
+import { FALL } from '../types';
 import type { Conn, PlayerState } from '../types';
 import type { Room } from '../room';
 import { apart, throwOff } from './boss/body';
+import { dreadnought } from './boss/dread';
+import { rain } from './boss/dread/blows';
 import { gliding } from './boss/flight';
 import { jarl } from './boss/jarl';
 import { saber } from './boss/saber';
@@ -62,6 +67,9 @@ const ARMS: Record<number, Partial<PlayerState>> = {
   // The Jarl's axe and claws are his acts' alone: no weapon of the racks.
   [PHASE.HUNT]: UNARMED,
   [PHASE.RAGE]: UNARMED,
+  // Nor the Dreadnought's gun, missiles and laser.
+  [PHASE.FORTRESS]: UNARMED,
+  [PHASE.CORE]: UNARMED,
 };
 
 /** One bot in on `side`, its name and picks given; the player it made. */
@@ -187,7 +195,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
   // A glory kill of him runs: an execution (`exec`), or a xeno's bite, which has none.
   const taken = !!q.lock && (!!q.exec || !!(other && room.kit(other).xeno));
   const ended = throne.tick(taken);
-  fall(room, throne, p, reds);
+  // What is told on the floor falls whatever he does by then.
+  (throne.kind === 'dreadnought' ? rain : fall)(room, throne, p, reds);
   if (throne.fallen) {
     // Nobody took him on his last bar: he dies of it.
     if (!q.down) {
@@ -208,6 +217,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     shell(room, throne, p, reds, ended);
   } else if (throne.kind === 'jarl') {
     jarl(room, throne, p, reds, ended);
+  } else if (throne.kind === 'dreadnought') {
+    dreadnought(room, throne, p, reds, ended);
   }
   // A knee or a stun ends the saber lock he was in; an execution holds him to its end.
   if (q.lock && !taken && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
@@ -252,6 +263,8 @@ export const reign = (room: Room, players: readonly Player[]): void => {
   }
   // The Jarl's own body for the hits (survival/crawler/body.ts).
   boss.state.giant = throne.kind === 'jarl' || undefined;
+  // The Dreadnought's, for the bodies too (physics/crowd.ts).
+  boss.state.dread = throne.kind === 'dreadnought' || undefined;
   if (!throne.seated) {
     seat(room, throne, boss);
   }
@@ -267,16 +280,43 @@ export const aloof = (room: Room, id: number): boolean =>
 
 /**
  * What a hit of `hp` that kills any man outright (Infinity: a full-drawn arrow, a harpoon, a car's
- * charge) takes from the Jarl, BRUNT; every other hit and body, `hp` itself.
+ * charge) takes from the Jarl, BRUNT, or the Dreadnought, DREAD_BRUNT; every other hit and body, `hp` itself.
  */
 export const brunt = (room: Room, foe: Player, hp: number): number => {
   const throne = room.ctf.boss;
-  return hp === Infinity &&
-    throne?.kind === 'jarl' &&
-    throne.boss === foe.info.id &&
-    !throne.slain()
-    ? BRUNT
-    : hp;
+  if (hp !== Infinity || !throne || throne.boss !== foe.info.id || throne.slain()) {
+    return hp;
+  }
+  return throne.kind === 'jarl' ? BRUNT : throne.kind === 'dreadnought' ? DREAD_BRUNT : hp;
+};
+
+/**
+ * The bearing from `foe`'s axis that a hit `fell` (felled()) of `by` came from: his own, but a shot's when
+ * it did not come from him, a blast by its burst, an arrow by its fall (32 ways, STEP a way).
+ */
+const STEP = Math.PI / 16;
+const sideOf = (foe: Player, by: Player, fell: number): number => {
+  const [p, q] = [foe.state, by.state];
+  const his = toward(p.x, p.z, q.x, q.z);
+  const shot = norm((fell & 31) * STEP + Math.PI);
+  return fell >> 5 !== FALL.SHOT || Math.abs(turn(his, shot)) <= STEP ? his : shot;
+};
+
+/** What the Dreadnought's plates let through of `lost` points from `by`; the hit told for its sparks (DreadState.hit). */
+const plated = (throne: Throne, foe: Player, lost: number, by: Player, fell: number): number => {
+  if (
+    throne.kind !== 'dreadnought' ||
+    !(lost > 0) ||
+    !Number.isFinite(lost) ||
+    throne.untouchable()
+  ) {
+    return lost;
+  }
+  const yaw = sideOf(foe, by, fell);
+  const plate = plateOf(throne, foe.state.yaw, yaw);
+  const n = ((throne.dread.hit?.n ?? 0) + 1) & 255;
+  throne.dread.hit = { n, by: by.info.id, plate, yaw };
+  return lost * through(plate);
 };
 
 /** The others strike the Jarl while he holds a red: GRAB.free points, and he lets go, on his knee. */
@@ -291,15 +331,15 @@ const pry = (throne: Throne, by: number, lost: number): void => {
  * The damage `lost` (after his armour) that player `foe` takes from his health: all of it, but the
  * Dictator's goes to his bar (Throne.hurt()), his body's health left to his act until he is dead. What
  * no red dealt him (a fall, a fire) is nothing; a death that skips health (Infinity: a fall into the
- * void, lava) puts him back where his phase wants him instead. `by` who dealt it.
+ * void, lava) puts him back where his phase wants him instead. `by` who dealt it, `fell` the way it went (felled()).
  */
-export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player): number => {
+export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player, fell = 0): number => {
   const throne = room.ctf.boss;
   if (!throne || throne.boss !== foe.info.id || throne.slain()) {
     return lost;
   }
   if (by && by !== foe) {
-    lost = brunt(room, foe, lost);
+    lost = plated(throne, foe, brunt(room, foe, lost), by, fell);
   }
   if (!Number.isFinite(lost)) {
     throne.seated = false;

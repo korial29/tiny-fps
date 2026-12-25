@@ -13,6 +13,7 @@ import { vacant } from '../rover/vacant';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { lairOf } from '../boss';
+import { tread } from '../boss/dread/ground';
 import { leash } from '../boss/jarl/ground';
 import { ward, warded } from '../boss/ward';
 import { rejoin } from './escort';
@@ -107,6 +108,10 @@ export const stepping = {
         if (boss?.kind === 'jarl' && boss.boss === p.info.id) {
           // The Jarl stays on his floor, in his arena.
           leash(this.world, lairOf(this.mapName, this.world.def, boss.kind), p.state, x, y, z);
+        }
+        if (boss?.kind === 'dreadnought' && boss.boss === p.info.id) {
+          // As wide as its hull against the walls, on the floor of its arena.
+          tread(this.world, lairOf(this.mapName, this.world.def, boss.kind), p.state, x, y, z);
         }
         if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
           // His count sits at 1 until his wait is over (respawn/).

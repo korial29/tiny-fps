@@ -6,6 +6,7 @@ import { TICK_HZ } from '../src/shared/constants/core';
 import type * as Acts from '../src/shared/boss/acts';
 import type * as Fight from '../src/shared/boss/data';
 import type * as Orbs from '../src/shared/boss/orbs';
+import type * as Stones from '../src/shared/boss/stones';
 import type * as Model from '../src/client/dictator/state';
 import type { Burst, PlayerState } from '../src/shared/types';
 import { setBoss } from '../src/client/survival/look';
@@ -21,6 +22,9 @@ const [fight] = Object.values(
 const [orbs] = Object.values(
   import.meta.glob<typeof Orbs>('../src/shared/boss/orbs.ts', { eager: true }),
 );
+const [rows] = Object.values(
+  import.meta.glob<typeof Stones>('../src/shared/boss/stones.ts', { eager: true }),
+);
 const [model] = Object.values(
   import.meta.glob<typeof Model>('../src/client/dictator/state.ts', { eager: true }),
 );
@@ -31,6 +35,8 @@ const [FROM, HOME] = [
   [0, 0, -3],
 ];
 const STONES = 24;
+/** The bearing from him of who stands south of him, a little east: the harness's `front` camera. */
+const SOUTH = Math.PI + 0.32;
 
 /** The snapshot of the fight at `now` ms, `elapsed` s after the reset, as CtfScene.duel; none without `shell`. */
 export const shellOf = (
@@ -39,7 +45,7 @@ export const shellOf = (
   now: number,
   elapsed: number,
 ): object | undefined => {
-  if (!shell || !squad.length || !acts || !fight || !orbs || !model) {
+  if (!shell || !squad.length || !acts || !fight || !orbs || !rows || !model) {
     return undefined;
   }
   // A snapshot each second tick, as the room sends them.
@@ -61,7 +67,8 @@ export const shellOf = (
   }
   for (const [t, i] of shell.breaks ?? []) {
     if (t <= at) {
-      stones = i < 0 ? 0 : stones & ~(1 << i);
+      const k = i === -2 ? rows.struckStone(stones, SOUTH, tick - (at - t) * TICK_HZ) : i;
+      stones = k < 0 ? 0 : stones & ~(1 << k);
     }
   }
   const bursts = (shell.bursts ?? [])

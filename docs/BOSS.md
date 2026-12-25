@@ -129,6 +129,14 @@ with it. Never a second formula. A ball that touched someone goes on. A burst's 
 its birth (`bornAt(tick, burst)`) the same in every snapshot, so the client draws it at its own smooth
 tick less that birth, a fraction and all.
 
+**Drawn** by `src/client/boss/shell/` (`Decor.shell`, the palace's chunk; its numbers in `data.ts`), from the
+latest snapshot: `track.ts` keeps the smooth tick, the stones that broke, each once, and the balls'
+flights. The stones (`stone.ts`, `blocks.ts`) are pieces of the store, made with the chunk: torn from the
+floor in his RISE, each lights as it locks, the last with the shock wave. The seams show his light: dim blue in ORBS,
+swelling to white in GATHER (`gather.ts`: the light running in, the rays, a dial on the floor that fills), red-orange for
+its last 0.8 s. The balls (`orbs.ts`) are cyan with a dark rim and a pool on the floor under each; the low
+wave's are yellow-green, joined by a crest: jump. Cameras: `npm run shots -- --target shell --pixel`.
+
 **The end.** The bar empty, the shell bursts outward and he drops to his knees there, at the arena's
 middle, BROKEN for the person's execution (12 s). He is no longer thrown out of anything: `FLUNG` and its
 flight go. No last wave of guards: the balls are enough to read.

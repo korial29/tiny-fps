@@ -67,7 +67,7 @@ export type Fly = {
   /**
    * The Dictator in his shell of stones (shots-shell.ts), the page's first fighter: his acts [the
    * seconds after the reset it starts at, ACT, seconds it lasts], the bursts of balls [when told, BURST,
-   * yaw, pitch, seed] and the stones that break [when, stone; -1: all that are left], `gone` those broken before.
+   * yaw, pitch, seed] and the stones that break [when, stone; -1: all that are left; -2: the one a shot from the south breaks], `gone` those broken before.
    */
   shell?: {
     acts: [number, number, number][];

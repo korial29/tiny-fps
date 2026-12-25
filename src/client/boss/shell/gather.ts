@@ -75,7 +75,11 @@ const strip = (
   sy /= l;
   sz /= l;
   // At least one of the pixel mode's pixels wide (beams/floor.ts).
-  const least = FLOOR.k * Math.sqrt(ex * ex + ey * ey + ez * ez);
+  const far = Math.sqrt(ex * ex + ey * ey + ez * ez);
+  const least = FLOOR.k * far;
+  const thin = Math.min(1, (far / FLOW.clear) ** 2);
+  wa *= thin;
+  wb *= thin;
   const [ua, ub] = [wa ? Math.max(wa, least) : 0, wb ? Math.max(wb, least) : 0];
   w = point(a, w, ax - sx * ua, ay - sy * ua, az - sz * ua, ca, ka);
   w = point(a, w, ax + sx * ua, ay + sy * ua, az + sz * ua, ca, ka);
@@ -98,6 +102,10 @@ export const drawFlow = (out: Out, t: number, o: Point, eye: Vec3): void => {
       continue;
     }
     const u = run - lap;
+    at(i, u, o);
+    if ((px - eye[0]) ** 2 + (py - eye[1]) ** 2 + (pz - eye[2]) ** 2 < FLOW.off ** 2) {
+      continue;
+    }
     at(i, Math.max(0, u - FLOW.long * (0.5 + u)), o);
     const [x, y, z] = [px, py, pz];
     at(i, u, o);
@@ -128,15 +136,17 @@ export const drawFlow = (out: Out, t: number, o: Point, eye: Vec3): void => {
 const swell = (u: number, t: number, s: number): number =>
   0.55 + 0.45 * Math.sin(u * 9 - t * 0.13 + s * 2.1);
 
-/** Appends the light behind him, `k` (0 to 1) of its size, coloured `rgb`. */
+/** Appends the light behind him, `k` (0 to 1) of its size, coloured `rgb`, its rays out `rays` (0 to 1) of their reach, turned by the time `now` (s). */
 export const drawHeart = (
   out: Out,
   o: Point,
   eye: Vec3,
   k: number,
   rgb: readonly number[],
+  rays: number,
+  now: number,
 ): void => {
-  const a = room(out, HEART.sides * 9 * POINT);
+  const a = room(out, (HEART.sides * 9 + HEART.rays * 3) * POINT);
   let w = out.length;
   const y = o[1] + FLOAT + HEART.y;
   const dx = o[0] - eye[0];
@@ -162,6 +172,27 @@ export const drawHeart = (
     w = point(a, w, x + c0 * rx * m, y + s0 * m, z + c0 * rz * m, rgb, 0.85);
     w = point(a, w, x + c1 * rx * r, y + s1 * r, z + c1 * rz * r, rgb, 0.12);
     w = point(a, w, x + c1 * rx * m, y + s1 * m, z + c1 * rz * m, rgb, 0.85);
+  }
+  for (let i = 0; rays > 0.05 && i < HEART.rays; i++) {
+    const own = hash(i, 6, 95);
+    const c = now * HEART.spin + ((i + 0.4 * own) * 2 * Math.PI) / HEART.rays;
+    const [near, far] = HEART.reach;
+    // Each swells and sinks on its own.
+    const l = rays * (near + (far - near) * own) * (1 + 0.09 * Math.sin(now * 1.9 + own * 20));
+    const b = HEART.wide * (0.7 + 0.6 * own);
+    const [p, q] = [Math.cos(c - b), Math.sin(c - b)];
+    const [u, v] = [Math.cos(c + b), Math.sin(c + b)];
+    w = point(a, w, x + p * rx, y + q, z + p * rz, rgb, 0.8);
+    w = point(a, w, x + u * rx, y + v, z + u * rz, rgb, 0.8);
+    w = point(
+      a,
+      w,
+      x + Math.cos(c) * rx * l,
+      y + Math.sin(c) * l,
+      z + Math.cos(c) * rz * l,
+      rgb,
+      0.35,
+    );
   }
   out.length = w;
 };

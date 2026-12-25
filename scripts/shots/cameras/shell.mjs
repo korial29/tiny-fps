@@ -33,23 +33,24 @@ const WAVES = [0, 1, 2].map(k => [0.5 + k * 1.2, WAVE, 0, 0, 2 * k + 1]);
 const HALF = [1, 3, 5, 8, 9, 11, 14, 16, 18, 19, 21, 22];
 const BARE = [0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23];
 
-/** The film: assembly, a spiral, the light gathered while two stones break, the end. Its parts are shots of 4 s. */
+/** The film: the assembly, two rings and a wave, the light gathered while three stones break, the end. */
 const FILM = {
   acts: [
     [0, RISE, 2],
-    [2, ORBS, 4],
-    [6, GATHER, 5],
-    [11, BROKEN, 3],
+    [2, ORBS, 4.4],
+    [6.4, GATHER, 5],
+    [11.4, BROKEN, 9],
   ],
   bursts: [
-    [2.1, SPIRAL, 0.35, 0, 1],
-    [2.3, WAVE, 0, 0, 1],
+    [2.2, RING, 0.45, 0, 1],
+    [3.05, RING, 0.83, 0, 3],
+    [3.9, WAVE, 0, 0, 0],
   ],
   breaks: [
-    [7.2, 9],
-    [8.3, 14],
-    [9.2, 3],
-    [11, -1],
+    [7.6, -2],
+    [8.5, -2],
+    [9.4, -2],
+    [11.4, -1],
   ],
 };
 
@@ -87,11 +88,11 @@ export default {
     push1: still(front, 0.9, orbs([0.5, PUSH, 0, 0, 0])),
     push2: still(front, 1.2, orbs([0.5, PUSH, 0, 0, 0])),
     // A stone breaks: cracked, burst, its splinters.
-    break1: still(front, 1.05, { ...gather, breaks: [[1, 15]] }),
-    break2: still(front, 1.17, { ...gather, breaks: [[1, 15]] }),
-    break3: still(front, 1.5, { ...gather, breaks: [[1, 15]] }),
-    half: still(front, 1, { ...orbs(), gone: HALF }),
-    bare: still(front, 1, { ...orbs(), gone: BARE }),
+    break1: still(front, 1.05, { ...gather, breaks: [[1, -2]] }),
+    break2: still(front, 1.17, { ...gather, breaks: [[1, -2]] }),
+    break3: still(front, 1.5, { ...gather, breaks: [[1, -2]] }),
+    half: still(front, 3, { ...orbs(), gone: HALF }),
+    bare: still(front, 3, { ...orbs(), gone: BARE }),
     baregather: still(front, 3.5, { ...gather, gone: BARE }),
     // The bar empty: what is left bursts outward.
     end1: still(front, 1.18, {
@@ -110,7 +111,7 @@ export default {
       gone: HALF,
       breaks: [[1, -1]],
     }),
-    // The film: --frames 60 to 120 a part, --warmup 1 for its first (filmed from 4 s on: --warmup 240...).
+    // 13 s: shot in parts (--fps 15 --frames 40, --warmup 1, 41, 81...), Chrome lives some 30 s.
     film: { ...front, shell: FILM },
   },
 };

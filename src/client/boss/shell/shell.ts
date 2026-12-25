@@ -31,11 +31,14 @@ export const createShell = (world: World) => {
   /** The light's strength, 0 to 1 (GATHER swells it), the warning's, and the shove's. */
   let [full, warn, push] = [0, 0, 0];
 
+  /** The frame's time, s. */
+  let at = 0;
+
   const tone = () => {
     const t = track.gathered();
     full = t < 0 ? 0 : ease(clamp(t / (GATHER - GATHER_WARN)));
     const left = GATHER - t;
-    warn = t >= 0 && left < GATHER_WARN ? clamp((1.25 * (GATHER_WARN - left)) / GATHER_WARN) : 0;
+    warn = t >= 0 && left < GATHER_WARN ? clamp((3 * (GATHER_WARN - left)) / GATHER_WARN) : 0;
     const told = track.pushed < 0 ? Infinity : since(track.clock, track.pushed);
     push =
       told < SHOVE_WIND
@@ -59,6 +62,7 @@ export const createShell = (world: World) => {
       if (!track.see(s, now)) {
         return;
       }
+      at = now;
       const told = tone();
       const came = told - SHOVE_WIND;
       const jump =
@@ -77,8 +81,14 @@ export const createShell = (world: World) => {
       const shut = track.risen() - (RISE - RISE_SHOCK);
       if (track.act !== ACT.BROKEN && shut > 0) {
         const lit = clamp(shut / 20);
-        drawHeart(out, arena, eye, lit * Math.max(full, 0.5 * push, warn), light);
         const t = track.gathered();
+        // In the warning the rays draw back in: it is about to go.
+        const rays =
+          t < 0
+            ? 0
+            : Math.sqrt(full) * (1 - 0.75 * clamp((t - GATHER + GATHER_WARN) / GATHER_WARN));
+        const swollen = lit * Math.max(full, 0.5 * push, warn);
+        drawHeart(out, arena, eye, swollen, light, rays, at);
         if (t >= 0) {
           drawDial(out, arena, warn ? 1 : t / (GATHER - GATHER_WARN), warn ? light : DIAL.on);
           drawFlow(out, t, arena, eye);

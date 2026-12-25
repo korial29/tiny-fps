@@ -36,6 +36,8 @@ export const CUT = {
   rough: 0.035,
   k: 0.5,
   lit: 0.45,
+  /** How dark the stone is against the stair's, which the ground's shader darkens on its own. */
+  dark: 0.52,
 } as const;
 
 /** The runes carved in the bosses, as strokes [x0, y0, x1, y1] in a box of `size` metres, `wide` across; row by row the share of its stones that have one. */
@@ -43,32 +45,43 @@ export const RUNES = {
   size: 0.3,
   wide: 0.032,
   has: [0.3, 1, 0.35, 0],
+  // His sun, a bolt, two chevrons, a split diamond, a barbed fork: no letter among them.
   strokes: [
     [
-      [0, -1, 0, 1],
-      [0, 1, 0.7, 0.4],
-      [0, 0.2, 0.7, -0.4],
+      [0, 0.45, 0, 1],
+      [0, -0.45, 0, -1],
+      [0.45, 0, 1, 0],
+      [-0.45, 0, -1, 0],
+      [0.32, 0.32, 0.72, 0.72],
+      [-0.32, 0.32, -0.72, 0.72],
+      [0.32, -0.32, 0.72, -0.72],
+      [-0.32, -0.32, -0.72, -0.72],
     ],
     [
-      [-0.6, -1, 0, 1],
-      [0, 1, 0.6, -1],
-      [-0.35, -0.2, 0.35, -0.2],
+      [0.45, 1, -0.4, 0.1],
+      [-0.4, 0.1, 0.4, -0.1],
+      [0.4, -0.1, -0.45, -1],
     ],
     [
-      [-0.5, -1, -0.5, 1],
-      [0.5, -1, 0.5, 1],
-      [-0.5, 0.5, 0.5, -0.5],
+      [-0.8, -0.1, 0, 0.7],
+      [0, 0.7, 0.8, -0.1],
+      [-0.8, -0.8, 0, 0],
+      [0, 0, 0.8, -0.8],
     ],
     [
-      [0, -1, 0, 1],
-      [-0.7, 0.3, 0, 1],
-      [0.7, 0.3, 0, 1],
+      [-0.8, 0, -0.1, 0.9],
+      [-0.1, -0.9, -0.8, 0],
+      [0.1, 0.9, 0.8, 0],
+      [0.8, 0, 0.1, -0.9],
+      [0, 0.35, 0, -0.35],
     ],
     [
-      [-0.6, 0, 0, 1],
-      [0, 1, 0.6, 0],
-      [0.6, 0, 0, -1],
-      [0, -1, -0.6, 0],
+      [-0.8, 0.9, -0.5, 0],
+      [-0.5, 0, 0, -0.5],
+      [0, -0.5, 0.5, 0],
+      [0.5, 0, 0.8, 0.9],
+      [0, 0.8, 0, 0.1],
+      [0, -0.5, 0, -1],
     ],
   ],
 } as const;
@@ -96,19 +109,21 @@ export const RAISE = {
   out: 1.15,
   over: 0.05,
   flare: 14,
+  /** The share of its light a stone has on the way: it lights as it locks. */
+  dim: 0.3,
   spots: [2.7, 4.7],
   sunk: 0.75,
 } as const;
 
 /** The holes left in the floor: their radii, and the slabs broken up round each. */
-export const SCARS = { r: [0.45, 0.75], points: 9, slabs: 5, deep: [0.018, 0.016, 0.02] } as const;
+export const SCARS = { r: [0.3, 0.55], points: 9, slabs: 4, deep: [0.07, 0.055, 0.055] } as const;
 
 /** The splinters: how many shapes; per stone broken, and at the empty bar; their flight (m/s, m/s²), and their life in seconds, shrinking over the last `gone`. */
 export const SHARDS = {
   shapes: 6,
   n: 9,
   last: 6,
-  size: [0.09, 0.24],
+  size: [0.12, 0.33],
   out: [2, 5],
   blast: [6, 12],
   up: [0.5, 4],
@@ -118,12 +133,14 @@ export const SHARDS = {
   gone: 0.6,
   /** Seconds the stone glows, cracked through, before it is in pieces. */
   hot: 0.09,
+  /** And its splinters' broken faces cool: soon, or each reads as a ball. */
+  cool: 0.3,
 } as const;
 
 /** The star of light where a stone breaks: seconds, metres, points; its sparks. */
 export const STAR = {
-  life: 0.24,
-  r: 1.15,
+  life: 0.28,
+  r: 1.35,
   points: 9,
   mid: [2.8, 3, 3],
   tip: [0.15, 1.3, 1.7],
@@ -138,7 +155,7 @@ export const LIGHT = {
   idle: [0.05, 0.5, 0.66],
   from: [0.08, 0.7, 0.85],
   full: [1.5, 2.6, 2.8],
-  warn: [3, 0.55, 0.08],
+  warn: [2.3, 0.24, 0.02],
   shove: [1.8, 2.4, 2.6],
   flare: [2, 2.8, 3],
 } as const;
@@ -146,8 +163,15 @@ export const LIGHT = {
 /** How far the stones open in GATHER, close in ORBS and jump in a shove, metres. */
 export const OPEN = { gather: 0.17, shove: 0.24, draw: 0.07 } as const;
 
-/** The light behind him, seen through the seams: its height over his feet, its radius attacking and full, how far behind, its sides. */
-export const HEART = { y: 1.1, r: [0.42, 1.12], back: 0.45, sides: 14 } as const;
+/**
+ * The light behind him, seen through the seams: its height over his feet, its radius attacking and
+ * full, how far behind, its sides. As it gathers, `rays` of it come out past the stones, to `reach`
+ * metres at the most, `wide` radians at their foot, turning `spin` rad/s: slow, as his sun.
+ */
+export const HEART = {
+  ...{ y: 1.1, r: [0.42, 1.12], back: 0.45, sides: 14 },
+  ...{ rays: 14, reach: [2.7, 3.7], wide: 0.1, spin: 0.22 },
+} as const;
 
 /**
  * A ball: its bright core out to `core` of its radius, its colour to the true radius (ORB_R), then a dark
@@ -162,8 +186,13 @@ export const BALL = {
   n: 10,
   few: 6,
   far: 17,
+  /** The sides of one within `at` metres, whose corners would show. */
+  round: 20,
+  at: 6,
   wave: 0.05,
-  trail: 9,
+  trail: 6,
+  /** Its light in the classic mode, whose bloom adds to it: whole, a near ball was a white blot. */
+  soft: 0.5,
   pool: 1,
   lift: 0.035,
   /** Ticks a ball stopped by a wall, or taken back, takes to burst. */
@@ -194,26 +223,30 @@ export const CREST = { h: 0.36, to: 12 } as const;
 
 /** GATHER: `n` motes and `streams` ribbons run in from `far` metres, each in `run` ticks, turning `turn` radians on the way; the ribbons in `parts`. */
 export const FLOW = {
-  n: 84,
-  run: 72,
+  n: 120,
+  run: 92,
   far: 13,
   near: 1.05,
   turn: 1.5,
   y: [0.2, 4.6],
   end: 1.45,
-  wide: 0.05,
-  long: 0.06,
+  wide: 0.036,
+  long: 0.03,
+  /** One nearer the eye than that, metres, is thinner in step: none crosses the view as a blade. */
+  clear: 7,
+  /** And a mote nearer than that is not drawn. */
+  off: 3.5,
   streams: 8,
   parts: 16,
-  ribbon: 0.055,
-  head: [2, 2.8, 2.8],
+  ribbon: 0.05,
+  head: [0.9, 2.5, 2.8],
   tail: [0.05, 0.7, 0.95],
 } as const;
 
 /** The dial on the floor round the shell: `n` dashes between two radii, one more lit as GATHER goes; and the shove's circle. */
 export const DIAL = {
   n: 24,
-  r: [2.42, 2.62],
+  r: [2.4, 2.66],
   fill: 0.66,
   dim: [0.015, 0.08, 0.1],
   on: [0.25, 1.7, 1.9],

@@ -9,6 +9,7 @@ import { BURST, orbsOf } from '../../../shared/boss/orbs';
 import type { Orb } from '../../../shared/boss/orbs';
 import { floorAt } from '../../../shared/physics/collision';
 import type { World } from '../../../shared/world';
+import { FLOOR } from '../../beams/floor';
 import type { Vec3 } from '../../mesh';
 import { room } from '../../verts';
 import type { Floats, Out } from '../../verts';
@@ -17,10 +18,10 @@ import { BALL, CREST, CYAN, LIME } from './data';
 import { since } from './track';
 import type { Track } from './track';
 
-const [NEAR, FEW] = [circle(BALL.n), circle(BALL.few)];
+const [ROUND, NEAR, FEW] = [circle(BALL.round), circle(BALL.n), circle(BALL.few)];
 
 /** The most vertices of a ball: its core, two bands, its trail, its pool and that one's rim; and its share of the crest. */
-export const BALL_POINTS = BALL.n * (3 + 6 + 6) + 6 + BALL.few * 9;
+export const BALL_POINTS = BALL.round * (3 + 6 + 6) + 6 + BALL.few * 9;
 const CREST_POINTS = 6;
 
 /** The balls of the burst being drawn, now and a moment ago, by kind: written over burst after burst. */
@@ -28,6 +29,8 @@ const scratch = [0, 1, 2, 3].map((): [Orb[], Orb[]] => [[], []]);
 
 /** Within that of the arena's middle, metres, its floor is all at one height; and how far over it a ball's floor is looked for. */
 const FLAT = 12;
+/** How far behind its ball a trail is drawn, metres. */
+const BEHIND = 0.12;
 
 type Look = typeof CYAN | typeof LIME;
 
@@ -47,6 +50,8 @@ const disc = (
   look: Look,
 ): number => {
   const n = c.length / 2 - 1;
+  // The classic bloom spreads what the pixel mode keeps flat (FLOOR is 0 there).
+  const lit = FLOOR.k ? 1 : BALL.soft;
   let [pc, ps, pw] = [c[0], c[1], 1 + BALL.wave * Math.sin(spin)];
   for (let i = 1; i <= n; i++) {
     const qc = c[2 * i];
@@ -60,15 +65,15 @@ const disc = (
     const by = qs * uy;
     const bz = qc * rz + qs * uz;
     const k = r * BALL.core;
-    w = point(a, w, x, y, z, look.core);
-    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.core);
-    w = point(a, w, x + bx * k * qw, y + by * k * qw, z + bz * k * qw, look.core);
-    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.mid);
-    w = point(a, w, x + ax * r, y + ay * r, z + az * r, look.edge);
-    w = point(a, w, x + bx * r, y + by * r, z + bz * r, look.edge);
-    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.mid);
-    w = point(a, w, x + bx * r, y + by * r, z + bz * r, look.edge);
-    w = point(a, w, x + bx * k * qw, y + by * k * qw, z + bz * k * qw, look.mid);
+    w = point(a, w, x, y, z, look.core, lit);
+    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.core, lit);
+    w = point(a, w, x + bx * k * qw, y + by * k * qw, z + bz * k * qw, look.core, lit);
+    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.mid, lit);
+    w = point(a, w, x + ax * r, y + ay * r, z + az * r, look.edge, lit);
+    w = point(a, w, x + bx * r, y + by * r, z + bz * r, look.edge, lit);
+    w = point(a, w, x + ax * k * pw, y + ay * k * pw, z + az * k * pw, look.mid, lit);
+    w = point(a, w, x + bx * r, y + by * r, z + bz * r, look.edge, lit);
+    w = point(a, w, x + bx * k * qw, y + by * k * qw, z + bz * k * qw, look.mid, lit);
     if (n > BALL.few) {
       const m = r * BALL.rim;
       w = point(a, w, x + ax * r, y + ay * r, z + az * r, look.rim);
@@ -133,7 +138,20 @@ const drawBurst = (
     const uy = flat / d;
     const r = ORB_R * size;
     const near = d < BALL.far;
-    w = disc(a, w, near ? NEAR : FEW, o, rx, rz, ux, uy, uz, r, t * 0.21 + i * 1.7, look);
+    w = disc(
+      a,
+      w,
+      d < BALL.at ? ROUND : near ? NEAR : FEW,
+      o,
+      rx,
+      rz,
+      ux,
+      uy,
+      uz,
+      r,
+      t * 0.21 + i * 1.7,
+      look,
+    );
     // Its trail: from its two flanks to where it was, just behind it.
     const b = was[i];
     const tx = b.x - o.x;
@@ -145,11 +163,14 @@ const drawBurst = (
       const sy = tz * dx - tx * dz;
       const sz = tx * dy - ty * dx;
       const k = (r * 0.8) / (Math.sqrt(sx * sx + sy * sy + sz * sz) || 1);
-      const e = 0.12 / d;
+      // Seen behind its ball even as it leaves the eye: each end put back along its own line of sight.
+      const e = BEHIND / d;
       const [ox, oy, oz] = [o.x + dx * e, o.y + dy * e, o.z + dz * e];
+      const [vx, vy, vz] = [b.x - eye[0], b.y - eye[1], b.z - eye[2]];
+      const g = Math.max(1, (d + BEHIND) / (Math.sqrt(vx * vx + vy * vy + vz * vz) || 1));
       w = point(a, w, ox - sx * k, oy - sy * k, oz - sz * k, look.tail);
       w = point(a, w, ox + sx * k, oy + sy * k, oz + sz * k, look.tail);
-      w = point(a, w, b.x, b.y, b.z, look.rim);
+      w = point(a, w, eye[0] + vx * g, eye[1] + vy * g, eye[2] + vz * g, look.rim);
     }
     // The pool under it, on the floor it flies over: smaller and dimmer the higher it is.
     const mx = o.x - arena[0];

@@ -209,7 +209,7 @@ const scars = (out: Out, g: number, light: number) => {
     );
     for (let i = 0; i < SCARS.slabs; i++) {
       const a = ((i + hash(k, i, 74)) * 2 * Math.PI) / SCARS.slabs;
-      const at: Vec3 = [x + Math.cos(a) * 0.66, 0.01, z + Math.sin(a) * 0.55];
+      const at: Vec3 = [x + Math.cos(a) * 0.5, 0.01, z + Math.sin(a) * 0.42];
       rock(out, at, lerp(0.06, 0.15, hash(k, i, 75)), k * 9 + i, light);
     }
   }
@@ -233,7 +233,9 @@ export function* warmShell(lights: number[]): Generator<undefined, void, undefin
   if (kit) {
     return;
   }
-  const tone = (i: number) => lights[Math.floor(hash(i, 3, 76) ** 1.4 * lights.length)];
+  // A tint's light is 1 over twice its index (shape/textured.ts lightOf()): less of it is darker.
+  const tone = (i: number) =>
+    CUT.dark - 1 + lights[Math.floor(hash(i, 3, 76) ** 1.4 * lights.length)];
   const made: Kit = { stones: [], hot: [], shards: [], rocks: [], scars: [] };
   for (let k = 0; k < STONES; k++) {
     const m = mesh(`shell/stone/${k}`, out => (lit[k] = carve(out, k, tone(k))));

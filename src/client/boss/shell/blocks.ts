@@ -104,7 +104,7 @@ export const createBlocks = (kit: Kit, arena: Point) => {
           bursts[k].seen = false;
           place(d, k, T.clock, e, rising, open, feet, now);
           const lit = rising ? clamp(1 - Math.abs(e - locksAt(k)) / RAISE.flare) : 0;
-          const rest = rising ? clamp((e - tearsAt(k)) / RAISE.tear) : 1;
+          const rest = rising && e < locksAt(k) ? RAISE.dim : 1;
           for (let i = 0; i < 3; i++) {
             d.c!.rgb[i] = B.light[i] * rest + (B.flare[i] - B.light[i]) * lit;
           }
@@ -225,7 +225,7 @@ export const createBlocks = (kit: Kit, arena: Point) => {
     const n = T.blown ? SHARDS.last : SHARDS.n;
     const [slow, fast] = T.blown ? SHARDS.blast : SHARDS.out;
     const [sn, cs] = [Math.sin(b.yaw), Math.cos(b.yaw)];
-    const cool = clamp(1 - t / 0.7);
+    const cool = clamp(1 - t / SHARDS.cool);
     for (let i = 0; i < n; i++) {
       const f = throws[k * SHARDS.n + i];
       const d = shards[k * SHARDS.n + i];

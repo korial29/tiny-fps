@@ -12,6 +12,7 @@ import type { Quat } from '../rig';
 import { room } from '../verts';
 import { ease, span } from '../shape/ease';
 import { slopes } from '../shape/normal';
+import { bent } from './bent';
 import { COLLAR_CLOTH, collar } from './collar';
 import { lacing } from './lacing';
 import { bend } from '../armor/bell/bend';
@@ -392,6 +393,7 @@ export const pads = (
     let w = to.length;
     const dst = room(to, (m.length / 7) * STRIDE);
     const [qx, qy, qz, qw] = rot;
+    const [B, at] = e ? bent(m, side, e) : [];
     for (let i = 0; i < m.length; i += 7 * 3) {
       // Mirrored: its corners in the other order.
       for (let c = 0; c < 3; c++) {
@@ -403,10 +405,15 @@ export const pads = (
         let nx = m[j + 3] * side;
         let ny = m[j + 4];
         let nz = m[j + 5];
-        if (e) {
-          // The marine's bell, bent toward the arm.
-          [[x, y, z], [nx, ny, nz]] = bend([m[j] * side, m[j + 1], m[j + 2]], [nx, ny, nz], e);
-          [x, y, z] = [x * kk, y * kk, z * kk];
+        if (B && at) {
+          // Bent toward the arm.
+          const b = at[j / 7];
+          x = B[b] * kk;
+          y = B[b + 1] * kk;
+          z = B[b + 2] * kk;
+          nx = B[b + 3];
+          ny = B[b + 4];
+          nz = B[b + 5];
         }
         const tx = 2 * (qy * z - qz * y);
         const ty = 2 * (qz * x - qx * z);

@@ -52,7 +52,9 @@ const disc = (
   const n = c.length / 2 - 1;
   // The classic bloom spreads what the pixel mode keeps flat (FLOOR is 0 there).
   const lit = FLOOR.k ? 1 : BALL.soft;
-  let [pc, ps, pw] = [c[0], c[1], 1 + BALL.wave * Math.sin(spin)];
+  let pc = c[0];
+  let ps = c[1];
+  let pw = 1 + BALL.wave * Math.sin(spin);
   for (let i = 1; i <= n; i++) {
     const qc = c[2 * i];
     const qs = c[2 * i + 1];
@@ -83,7 +85,9 @@ const disc = (
       w = point(a, w, x + bx * m, y + by * m, z + bz * m, look.rim);
       w = point(a, w, x + bx * r, y + by * r, z + bz * r, look.rim);
     }
-    [pc, ps, pw] = [qc, qs, qw];
+    pc = qc;
+    ps = qs;
+    pw = qw;
   }
   return w;
 };

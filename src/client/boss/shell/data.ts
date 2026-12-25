@@ -144,6 +144,8 @@ export const STAR = {
   points: 9,
   mid: [2.8, 3, 3],
   tip: [0.15, 1.3, 1.7],
+  /** Its light in the classic mode, as the balls'. */
+  soft: 0.45,
   sparks: 9,
   fly: 0.5,
   far: 2.6,

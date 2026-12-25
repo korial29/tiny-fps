@@ -259,6 +259,8 @@ export const drawStar = (
   const d = Math.sqrt(dx * dx + dz * dz) || 1;
   const rx = -dz / d;
   const rz = dx / d;
+  // The classic bloom adds its own (FLOOR is 0 there).
+  const lit = FLOOR.k ? 1 : STAR.soft;
   if (age < STAR.life) {
     // In front of the hole, toward the eye.
     const [cx, cz] = [x - (dx / d) * 0.35, z - (dz / d) * 0.35];
@@ -269,14 +271,14 @@ export const drawStar = (
       const l = r * (0.55 + 0.45 * hash(i, k, 97));
       const b = 0.24 * u * STAR.r;
       const [c, s] = [Math.cos(h), Math.sin(h)];
-      w = point(a, w, cx - s * b * rx, y + c * b, cz - s * b * rz, STAR.mid);
-      w = point(a, w, cx + s * b * rx, y - c * b, cz + s * b * rz, STAR.mid);
-      w = point(a, w, cx + c * l * rx, y + s * l, cz + c * l * rz, STAR.tip);
+      w = point(a, w, cx - s * b * rx, y + c * b, cz - s * b * rz, STAR.mid, lit);
+      w = point(a, w, cx + s * b * rx, y - c * b, cz + s * b * rz, STAR.mid, lit);
+      w = point(a, w, cx + c * l * rx, y + s * l, cz + c * l * rz, STAR.tip, lit);
       const e = h + Math.PI / STAR.points;
       const [c2, s2] = [Math.cos(e) * b * 1.2, Math.sin(e) * b * 1.2];
-      w = point(a, w, cx, y, cz, STAR.mid);
-      w = point(a, w, cx + c * b * 1.2 * rx, y + s * b * 1.2, cz + c * b * 1.2 * rz, STAR.mid);
-      w = point(a, w, cx + c2 * rx, y + s2, cz + c2 * rz, STAR.mid);
+      w = point(a, w, cx, y, cz, STAR.mid, lit);
+      w = point(a, w, cx + c * b * 1.2 * rx, y + s * b * 1.2, cz + c * b * 1.2 * rz, STAR.mid, lit);
+      w = point(a, w, cx + c2 * rx, y + s2, cz + c2 * rz, STAR.mid, lit);
     }
   }
   if (age < STAR.fly) {

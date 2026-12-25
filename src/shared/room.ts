@@ -12,7 +12,7 @@ import { appointVip } from './room/vip';
 import { isBoss } from './boss';
 import { BOSS_DOWNS } from './boss/data';
 import { BOSSES, bossOf } from './boss/kinds';
-import { reign } from './room/boss';
+import { awaits, reign } from './room/boss';
 import { isAssault } from './assault';
 import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
 import { land } from './room/assault';
@@ -389,7 +389,7 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held) {
+    if (this.held || awaits(this, players)) {
       this.sendSnapshot(now, players);
       return;
     }

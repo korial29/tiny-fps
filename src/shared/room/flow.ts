@@ -17,7 +17,15 @@ import type { Conn, PlayerState } from '../types';
 import { flank } from '../escort/slot';
 import { besideOwner, isEscort, owners } from './escort';
 import { haven } from './haven';
-import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, smallerTeam, unique } from './shared';
+import {
+  NO_ACK,
+  SPAWN_CLEAR,
+  SPLAT_COOLDOWN,
+  chosen,
+  cleanName,
+  smallerTeam,
+  unique,
+} from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -199,7 +207,7 @@ export const flowing = {
       },
       since: this.joins++,
       bank: INPUT_BURST,
-      ack: 0xffff,
+      ack: NO_ACK,
       by: 0,
       tackled: -TACKLE_COOLDOWN,
       run: -SPLAT_COOLDOWN,

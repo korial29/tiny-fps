@@ -45,7 +45,7 @@ export const seize = (room: Room, throne: Throne, boss: Player, up: readonly Pla
 };
 
 /** Throws `q` down THROWN metres off, where he has a floor and no wall: before the Jarl, else more and more aside. */
-const hurlDown = (room: Room, throne: Throne, q: Player): void => {
+const hurlDown = (room: Room, throne: Throne, q: Player, by: number): void => {
   const lair = lairOf(room.mapName, room.world.def, throne.kind);
   const { x, y, z } = q.state;
   for (let k = 0; k < 12; k++) {
@@ -54,6 +54,8 @@ const hurlDown = (room: Room, throne: Throne, q: Player): void => {
     if (opens(room.world, lair, [x, y - GRAB.up, z], way, THROWN + 1)) {
       stumble(q.state, way[0], way[1], GRAB.stun, GRAB.push);
       q.state.zap = false;
+      // Whose stumble it is: his clients' banner names the thrower (beats.ts).
+      q.by = by;
       return;
     }
   }
@@ -72,7 +74,7 @@ export const squeeze = (
   if (!foe || foe.state.lock || over) {
     r.held = undefined;
     if (foe && up.length > 1 && !foe.state.lock) {
-      hurlDown(room, throne, foe);
+      hurlDown(room, throne, foe, boss.info.id);
     }
     throne.go(ACT.REST, REST_AFTER);
     return;

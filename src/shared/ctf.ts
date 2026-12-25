@@ -358,7 +358,11 @@ export class Ctf {
       this.vip.tick(players);
       this.score = [this.vip.percent(), this.vip.downs];
     } else if (this.boss) {
-      // The Dictator's fight: red scores its one point when he is beaten (boss/).
+      // A boss's fight: red scores its one point when he is beaten (boss/), and his death was seen: the
+      // clock stands meanwhile.
+      if (this.boss.slain() && !this.boss.buried()) {
+        return;
+      }
       this.score = [this.boss.slain() ? 1 : 0, 0];
     } else if (this.assault) {
       // The landing: its rounds tick in the room (room/assault.ts), before this; the score is each

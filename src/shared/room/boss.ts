@@ -29,7 +29,7 @@ import { jarl } from './boss/jarl';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
-import { FREE, byHand } from './shared';
+import { FREE, NO_ACK, byHand } from './shared';
 import type { Player } from './shared';
 
 /** Every weapon out of his hands, as at a down: the throne's empty hands. */
@@ -183,7 +183,10 @@ const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
   if (throne.act === ACT.RISE && throne.t === RISE_SHOCK) {
     reds
       .filter(r => apart(p.state, r.state) <= SHOCK_R && Math.abs(r.state.y - p.state.y) < SHOCK_R)
-      .forEach(r => throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH));
+      .forEach(r => {
+        throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH);
+        r.by = p.info.id;
+      });
   }
 };
 
@@ -202,6 +205,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     if (!q.down) {
       room.harm(p, Infinity);
     }
+    // He lies there till the match ends: his count never brings him back.
+    q.down = Math.max(q.down, 2);
     return;
   }
   // An execution takes the katana out of his hand (gun/melee.ts): cut short, he has it back.
@@ -227,6 +232,25 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     );
   }
   q.hp = throne.act === ACT.BROKEN ? GLORY_HP : room.kit(p).hp;
+};
+
+/**
+ * Whether the fight waits for a first person in play: the room stands still meanwhile (Room.held), a
+ * boss who starts in his arena seated there. A page joins before it loads its scene, and sends its first
+ * input once it plays (Player.ack): the user's first fight had begun under his loading screen
+ * (2026-12-25). Throne.wait ticks at most, so that nobody holds a room.
+ */
+export const awaits = (room: Room, players: readonly Player[]): boolean => {
+  const throne = room.ctf.boss;
+  if (!throne?.wait || !throne.seated) {
+    return false;
+  }
+  if (players.some(p => !p.bot && p.ack !== NO_ACK)) {
+    throne.wait = 0;
+    return false;
+  }
+  throne.wait--;
+  return true;
 };
 
 /**

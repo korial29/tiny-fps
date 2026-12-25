@@ -9,4 +9,13 @@ describe('HUD_CSS', () => {
     expect(rule).toContain('box-shadow:inset');
     expect(rule).toContain('will-change:opacity');
   });
+
+  it('keeps the end screen’s title in a short view: the XP beside the table, and no cut at the top', () => {
+    // At 800 × 450 the title ran out of the top (2026-12-25): the column, centred, was taller than the view.
+    const short = /@media \(max-height:620px\)\{(.*?\})\}/.exec(HUD_CSS)?.[1] ?? '';
+    expect(short).toContain(
+      'section{display:grid;grid-template-columns:auto auto;place-content:safe center',
+    );
+    expect(short).toMatch(/section h6,[^{]*\{grid-column:1\/-1\}/);
+  });
 });

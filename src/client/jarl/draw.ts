@@ -98,7 +98,8 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
   }
   const rot = s.rot as Quat[];
   // Out of his hand, his axe is drawn where it flies, till his hand has it again: never in both.
-  const away = !!own && flightAt(giant.flight, pos[J.HAND_R], rot[J.HAND_R], aloft);
+  const low = own ? giant.b.grip[2] : 0;
+  const away = !!own && flightAt(giant.flight, pos[J.HAND_R], rot[J.HAND_R], low, aloft);
   if (own) {
     aloft.on = away;
     aloft.ground = r.p.ground;
@@ -115,7 +116,7 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
     bend(out, suit.soft, pos, rot);
     for (const [j, v] of suit.rigid) {
       // His fist lower on the haft than it is modelled: the axe as far on, the way of its head.
-      const on = own && key === 'axe' ? turn(rot[j], [0, 0, -giant.b.grip[2]]) : [0, 0, 0];
+      const on = low && key === 'axe' ? turn(rot[j], [0, 0, -low]) : [0, 0, 0];
       const spot = pos[j].map((v, i) => v + on[i]) as Vec3;
       rigid(`jarl ${key} ${lod} ${j}`, spot, rot[j], (o, at, q) => placeHunterPart(o, v, at, q));
     }

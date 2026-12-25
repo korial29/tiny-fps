@@ -40,6 +40,7 @@ const run = (phase: number, keys: (k: number) => number, n = 300) => {
   room.tick();
   const me = room['peers'].get(conn)!;
   const throne = room.ctf.boss!;
+  throne.wait = 0;
   const boss = room.players().find(p => p.info.id === throne.boss)!;
   const mate = room.players().find(p => p.info.name === 'mate')!;
   for (let k = 0; k < ROAR; k++) {

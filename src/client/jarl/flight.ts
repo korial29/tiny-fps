@@ -173,19 +173,21 @@ const spinOf = (yaw: number): number => {
 
 /**
  * Where the axe is, its middle to `o.at` and its turn to `o.q`, his right wrist at `wrist` turned
- * by `turned` this frame; false when it is in his hand.
+ * by `turned` this frame, his fist `low` metres down the haft from where it is modelled (draw.ts); false when it is in his hand.
  */
 export const flightAt = (
   f: Flight,
   wrist: Vec3,
   turned: Quat,
+  low: number,
   o: { at: Vec3; q: Quat; back: boolean },
 ): boolean => {
   if (!f.on) {
     return false;
   }
   const [qx, qy, qz, qw] = turned;
-  const [mx, my, mz] = HELD_MID;
+  const [mx, my] = HELD_MID;
+  const mz = HELD_MID[2] - low;
   const [tx, ty, tz] = [2 * (qy * mz - qz * my), 2 * (qz * mx - qx * mz), 2 * (qx * my - qy * mx)];
   const hx = wrist[0] + mx + qw * tx + qy * tz - qz * ty;
   const hy = wrist[1] + my + qw * ty + qz * tx - qx * tz;

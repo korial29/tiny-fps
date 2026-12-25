@@ -31,10 +31,11 @@ const thrown = (): Seen[] => {
       return;
     }
     const [wrist, rot] = [f.s.pos[J.HAND_R], f.s.rot[J.HAND_R] as Quat];
-    const m = turn(rot, HELD_MID);
+    const low = g.b.grip[2];
+    const m = turn(rot, [HELD_MID[0], HELD_MID[1], HELD_MID[2] - low]);
     const hand: Vec3 = [wrist[0] + m[0], wrist[1] + m[1], wrist[2] + m[2]];
     const o = { at: [0, 0, 0] as Vec3, q: [0, 0, 0, 1] as Quat, back: false };
-    const away = flightAt(g.flight, wrist, rot, o);
+    const away = flightAt(g.flight, wrist, rot, low, o);
     const at = away ? o.at : hand;
     expect([...o.at, ...o.q].every(Number.isFinite)).toBe(true);
     out.push({

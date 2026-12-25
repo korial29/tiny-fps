@@ -12,3 +12,6 @@ export const CLUTCH = {
   work: 0.14,
   takes: 0.3,
 } as const;
+
+/** How much of his team's colour his plates keep up there (draw.ts). */
+export const HELD_SHADE = 0.45;

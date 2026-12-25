@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { input, join, ticks } from '../../../../../test/room';
 import { barOf } from '../../../boss';
-import { BROKEN, BROKEN_LAST, KNEEL, SPARE } from '../../../boss/acts';
+import { BROKEN, BROKEN_LAST, KNEEL, SPARE, WAIT_MOST } from '../../../boss/acts';
 import { ACT, ATTACKERS, BARS, PHASE } from '../../../boss/data';
 import {
   BRUNT,
@@ -23,6 +23,7 @@ import {
   THROW,
   THROWN,
 } from '../../../boss/jarl/data';
+import { BOSSES } from '../../../boss/kinds';
 import { inside } from '../../../boss/jarl/ground';
 import { TICK_HZ } from '../../../constants/core';
 import { HP_MAX } from '../../../constants/health';
@@ -41,6 +42,7 @@ const setup = (n = 1, phase: number = PHASE.HUNT) => {
   const conns = Array.from({ length: n }, (_, k) => join(room, `h${k}`));
   room.tick();
   const throne = room.ctf.boss!;
+  throne.wait = 0;
   const boss = room.players().find(p => p.info.id === throne.boss)!;
   const reds = room.players().filter(p => p.info.team === ATTACKERS);
   /** `p` stands `d` metres before him, `side` aside, whole. */
@@ -86,7 +88,7 @@ describe('the Jarl: the common frame', () => {
   it('roars untouchable, tall, on his arena, then hunts a red', () => {
     const def = mapOf('landfall', 'boss', undefined, 'jarl');
     const room = new Room({ mode: 'boss', boss: 'jarl', bots: 0 }, def);
-    join(room, 'h');
+    room.receive(join(room, 'h'), input(0));
     room.tick();
     const throne = room.ctf.boss!;
     const boss = room.players().find(p => p.info.id === throne.boss)!;
@@ -107,6 +109,38 @@ describe('the Jarl: the common frame', () => {
     expect(throne.foe).toBe(room.players().find(p => p.info.team === ATTACKERS)!.info.id);
   });
 
+  it('waits for a first person in play, his roar whole and the clock still, 15 s at most', () => {
+    const def = mapOf('landfall', 'boss', undefined, 'jarl');
+    const start = () => {
+      const room = new Room({ mode: 'boss', boss: 'jarl', bots: 11 }, def);
+      const conns = [join(room, 'loads'), join(room, 'loads too')];
+      room.tick();
+      return { room, conns, throne: room.ctf.boss!, clock: room.ctf.wire().clock };
+    };
+    const { room, conns, throne, clock } = start();
+    const at = () => room.players().map(({ state: { x, y, z } }) => [x, y, z]);
+    const [t, was] = [throne.t, at()];
+    expect(t).toBeGreaterThanOrEqual(ROAR - 1);
+    ticks(room, 10 * TICK_HZ);
+    expect([throne.act, throne.t, room.ctf.wire().clock]).toEqual([ACT.ROAR, t, clock]);
+    expect(at()).toEqual(was);
+    room.receive(conns[1], input(0));
+    ticks(room, 1);
+    expect(throne.t).toBe(t - 1);
+    ticks(room, t);
+    expect(throne.act).not.toBe(ACT.ROAR);
+    // Everyone plays already: the next match opens at once.
+    throne.reset();
+    ticks(room, 3);
+    expect(throne.t).toBeLessThan(ROAR);
+
+    const shut = start();
+    ticks(shut.room, WAIT_MOST);
+    expect(shut.throne.t).toBe(t);
+    ticks(shut.room, 1);
+    expect(shut.throne.t).toBe(t - 1);
+  });
+
   it('falls stunned at an empty bar, rises into RAGE, and dies on the last', () => {
     const { room, throne, boss, reds } = setup();
     room.harm(boss, 1000, reds[0]);
@@ -118,8 +152,16 @@ describe('the Jarl: the common frame', () => {
     room.harm(boss, 1000, reds[0]);
     expect([throne.act, throne.t]).toEqual([ACT.BROKEN, BROKEN_LAST]);
     expect(throne.execute()).toBe(true);
-    ticks(room, 2);
-    expect(room.ctf.over).toBeTruthy();
+    // His death is seen for 3 s, he on the floor all along and the clock still, then the match ends.
+    room.harm(boss, Infinity, reds[0]);
+    const { clock } = room.ctf.wire();
+    for (let k = 0; k < BOSSES.jarl.farewell - 1; k++) {
+      room.tick();
+      expect([room.ctf.over, boss.state.down > 0]).toEqual([false, true]);
+    }
+    expect(room.ctf.wire().clock).toBe(clock);
+    ticks(room, 1);
+    expect([room.ctf.over, room.ctf.score]).toEqual([true, [1, 0]]);
     expect(throne.winner()).toBe(ATTACKERS);
   });
 

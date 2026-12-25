@@ -104,7 +104,8 @@ export const createTrail = () => {
       put(o + 3, at, q, TRAIL.inner[0], TRAIL.inner[1]);
       kept[o + 6] = now;
     },
-    draw(out: Out, now: number): void {
+    /** Seen from `eye`: near it the ribbon closes, or it would cover the view as the axe goes by. */
+    draw(out: Out, now: number, eye: Vec3): void {
       const n = Math.min(count, MOMENTS) - 1;
       if (n < 1) {
         return;
@@ -118,19 +119,28 @@ export const createTrail = () => {
         if (v > 1) {
           break;
         }
-        w = edge(a, w, o, u, 0);
-        w = edge(a, w, o, u, 1);
-        w = edge(a, w, p, v, 1);
-        w = edge(a, w, o, u, 0);
-        w = edge(a, w, p, v, 1);
-        w = edge(a, w, p, v, 0);
+        w = edge(a, w, o, u, 0, eye);
+        w = edge(a, w, o, u, 1, eye);
+        w = edge(a, w, p, v, 1, eye);
+        w = edge(a, w, o, u, 0, eye);
+        w = edge(a, w, p, v, 1, eye);
+        w = edge(a, w, p, v, 0, eye);
       }
       out.length = w;
     },
   };
   /** Writes the moment at `o`, `u` of its life gone: its outer point, or with `side` its inner one, closing on the outer. */
-  function edge(a: Parameters<typeof point>[0], w: number, o: number, u: number, side: number) {
-    const k = side * (1 - u);
+  function edge(
+    a: Parameters<typeof point>[0],
+    w: number,
+    o: number,
+    u: number,
+    side: number,
+    eye: Vec3,
+  ) {
+    const off = Math.hypot(kept[o] - eye[0], kept[o + 1] - eye[1], kept[o + 2] - eye[2]);
+    const [none, whole] = TRAIL.near;
+    const k = side * (1 - u) * Math.min(1, Math.max(0, (off - none) / (whole - none)));
     rgb[0] = TRAIL.head[0] + (TRAIL.tail[0] - TRAIL.head[0]) * u;
     rgb[1] = TRAIL.head[1] + (TRAIL.tail[1] - TRAIL.head[1]) * u;
     rgb[2] = TRAIL.head[2] + (TRAIL.tail[2] - TRAIL.head[2]) * u;

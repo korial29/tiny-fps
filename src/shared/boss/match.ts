@@ -21,6 +21,7 @@ import {
   POSTURE_DRAIN,
   RISE,
   SPARE,
+  WAIT_MOST,
   STONE_BURST,
 } from './acts';
 import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
@@ -101,6 +102,13 @@ export class Throne {
   /** The tick his last blow landed on each red, by id (spares()). */
   public landed = new Map<number, number>();
   /** Counts for the bench (botmatch.test.ts). */
+  /**
+   * Ticks left at most before his first act, while nobody is in play (room/boss.ts awaits()): 0 once
+   * somebody was, and for a boss who starts on his throne.
+   */
+  public wait = 0;
+  /** Ticks since he died. */
+  private gone = 0;
   public kneels = 0;
   public executions = 0;
 
@@ -116,6 +124,7 @@ export class Throne {
 
   /** The fight's first act: the Dictator sits on his throne, the Jarl roars, the Dreadnought wakes. */
   private open(): void {
+    this.wait = this.phase === PHASE.THRONE ? 0 : WAIT_MOST;
     if (this.kind === 'jarl') {
       this.go(ACT.ROAR, ROAR);
     } else if (this.kind === 'dreadnought') {
@@ -325,6 +334,7 @@ export class Throne {
   public tick(held = false): number | undefined {
     this.now++;
     if (this.fallen) {
+      this.gone++;
       return undefined;
     }
     this.steady = Math.max(0, this.steady - 1);
@@ -362,6 +372,11 @@ export class Throne {
     return this.fallen;
   }
 
+  /** The match may end on his death: it was watched long enough (Boss.farewell). */
+  public buried(): boolean {
+    return this.fallen && this.gone >= BOSSES[this.kind].farewell;
+  }
+
   /** The winner of a fight that is over: red with the Dictator beaten, else blue. */
   public winner(): number {
     return this.slain() ? ATTACKERS : DICTATOR;
@@ -395,7 +410,7 @@ export class Throne {
     this.hp = barOf(this.phase);
     this.open();
     [this.foe, this.strikes, this.fallen, this.air] = [-1, [], false, false];
-    [this.steady, this.calm] = [0, 0];
+    [this.steady, this.calm, this.gone] = [0, 0, 0];
     [this.kneels, this.executions, this.armed] = [0, 0, 0];
     this.leapt = undefined;
     this.hunt = hunt();

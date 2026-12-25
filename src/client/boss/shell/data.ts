@@ -135,6 +135,8 @@ export const SHARDS = {
   hot: 0.09,
   /** And its splinters' broken faces cool: soon, or each reads as a ball. */
   cool: 0.3,
+  /** To the stone's own tone. */
+  cold: [0.2, 0.15, 0.11],
 } as const;
 
 /** The star of light where a stone breaks: seconds, metres, points; its sparks. */

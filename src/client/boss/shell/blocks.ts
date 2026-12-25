@@ -247,7 +247,7 @@ export const createBlocks = (kit: Kit, arena: Point) => {
       face(d, b.yaw + f.side * 4, f.spin * SHARDS.spin * gone + f.up * 6, 0.6, 0.53, 0.6);
       d.k = size * clamp((SHARDS.life - age) / SHARDS.gone);
       for (let j = 0; j < 3; j++) {
-        d.c!.rgb[j] = B.flare[j] * cool * cool + 0.02;
+        d.c!.rgb[j] = B.flare[j] * cool * cool + SHARDS.cold[j];
       }
       pieces.push(d);
     }

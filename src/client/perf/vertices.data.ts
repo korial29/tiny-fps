@@ -143,5 +143,5 @@ export const ZOMBIES: Record<string, Record<number, number>> = {
   MARINE: { 0: 12042, 1: 43707, 3: 151443 },
   NINJA: { 0: 13356, 1: 54534, 3: 163422 },
   ASTRONAUT: { 0: 12042, 1: 43707, 3: 151443 },
-  HUNTER: { 0: 13974, 1: 98574, 3: 104922 },
+  HUNTER: { 0: 14010, 1: 102639, 3: 108987 },
 };

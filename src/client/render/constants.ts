@@ -4,6 +4,12 @@ import { REGION } from '../skin/head';
 export const MAX_TINTS = 16;
 /** Bytes the dynamic tail starts with; it grows when a frame needs more. */
 export const TAIL = 1 << 19;
+/**
+ * The same in the Jarl's den: every frame of his fight fits. In his fist, his close body, the own arms
+ * and the reds round them are 1.4 M floats, twice what the first frame made room for: the three
+ * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25).
+ */
+export const DEN_TAIL = 1 << 23;
 /** Metres one texture covers. */
 export const TILE = 2;
 /** Shadow map side in texels. */

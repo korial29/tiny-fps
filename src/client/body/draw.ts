@@ -30,6 +30,7 @@ import { PARRY_IN } from '../katana/poses';
 import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { Verts } from '../verts';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
@@ -197,6 +198,17 @@ export const drawOf =
       // near plane cut them looking down.
       if (suit && cover & COVER.ARMS) {
         kit.ninja.pads(out, s, st.build, plate ?? WHITE, true, accent, false, pieces, true, true);
+        // The Jarl's den: their colour in his fist (HELD_SHADE) made with the first own view, not at the grab (2 ms).
+        if (st.world?.def.den && pieces && st.shaded !== `${team}`) {
+          st.shaded = `${team}`;
+          const held = liveryOf(
+            team.map(v => v * HELD_SHADE),
+            role,
+            helmets,
+          );
+          const [own, trim] = [held.plate ?? WHITE, held.accent];
+          kit.ninja.pads(new Verts(), s, st.build, own, true, trim, false, [], true, true);
+        }
       }
       if (st.hunter) {
         for (const part of hunterView(st.build)) {

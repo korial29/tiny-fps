@@ -22,7 +22,7 @@ import type { Pieces } from './store';
 import { FULL } from '../tesla/constants';
 import { Verts } from '../verts';
 import type { Out } from '../verts';
-import { CLOSE, NEAR, ROVER_MID, ROVER_NEAR, SHIP_MID, SHIP_NEAR } from './constants';
+import { CLOSE, DEN_TAIL, NEAR, ROVER_MID, ROVER_NEAR, SHIP_MID, SHIP_NEAR } from './constants';
 import type { Decor } from './scene';
 import type { Session } from './state';
 import type { Programs } from './programs';
@@ -98,8 +98,13 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
   // Survival's crawlers and zombies (survival/horde.ts), once their chunk is in: none elsewhere.
   const hordeOf = landed(() => brood.createHorde?.(world));
+  const v = new Verts();
+  if (world.def.den) {
+    // As much as the GPU's (DEN_TAIL): no frame of the Jarl's fight copies the last ones' vertices over.
+    v.room(DEN_TAIL / 4);
+  }
   const F: Fill = {
-    v: new Verts(),
+    v,
     pieces: [],
     bodyPieces: [],
     glowPieces: [],

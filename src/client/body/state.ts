@@ -117,6 +117,8 @@ export interface BodyState {
   calm: number;
   /** The own grip as last drawn, in steps (grip-steps.ts). */
   readonly steps: Steps;
+  /** The team's colour whose bells are made in the Jarl's shade too (draw.ts); none till the first own view of his den. */
+  shaded: string | undefined;
   /** The new battery in the left hand as it brings it from the pouch, in the world; undefined when it is not carrying one. */
   carried: [Vec3, Vec3[]] | undefined;
   /**
@@ -234,6 +236,7 @@ export const createState = (world?: World): BodyState => {
     ],
     calm: 0,
     steps: stepsOf(),
+    shaded: undefined,
     carried: undefined,
     drawn: -1,
     harpoonDraw: 0,

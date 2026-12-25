@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { IDENTITY, JOINT as J, solve } from '../rig';
+import { JOINT as J, rest, solve } from '../rig';
 import type { Pose } from '../rig';
 import { clutch } from './clutch';
 import { CLUTCH } from './data/clutch';
@@ -12,13 +12,7 @@ it('both own hands close on the Jarl’s wrist and stay on it', () => {
     elbow: [0.12, 1.4, -0.62],
     yaw: Math.PI,
   } as const;
-  const from: Pose = {
-    at: [0, 0, 0],
-    yaw: 0,
-    hips: [0, 0, 0],
-    rot: Array.from({ length: 21 }, () => IDENTITY),
-    rest: [],
-  } as never;
+  const from: Pose = rest();
   const at = (t: number, j: number) => {
     const q = { ...from, rot: from.rot.slice() };
     const curls = [0, 0];

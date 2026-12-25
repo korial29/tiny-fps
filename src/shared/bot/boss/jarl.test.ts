@@ -97,6 +97,7 @@ describe('the bots against the Jarl', () => {
     join(room, 'h');
     room.tick();
     const throne = room.ctf.boss!;
+    throne.wait = 0;
     const reds = room.players().filter(p => p.bot && p.info.team === ATTACKERS);
     expect(reds).toHaveLength(3);
     expect(room.players()).toHaveLength(5);

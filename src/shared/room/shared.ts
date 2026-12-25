@@ -6,6 +6,9 @@ import { BODY, HAIRS_N, TONES_N } from '../types';
 import type { Link } from '../tesla/link';
 import type { Choice, Conn, Every, PlayerInfo, PlayerState } from '../types';
 
+/** Player.ack before his first input. */
+export const NO_ACK = 0xffff;
+
 export interface Player {
   conn: Conn;
   info: PlayerInfo;

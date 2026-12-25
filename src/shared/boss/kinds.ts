@@ -1,6 +1,7 @@
 // The bosses (mode 'boss', Rules.boss): who each is, his phases, his clock, his map and red's number.
 // What they share (bars, posture, stun, execution, rise) is match.ts's; what differs is here, in data.ts
 // (bars) and in each one's own acts (room/boss/).
+import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
 
@@ -21,6 +22,8 @@ export interface Boss {
   time: number;
   /** The map played unless the rules name another (Rules.map). */
   map: string;
+  /** Ticks the room watches him dead before the match ends (the end screen covers him). */
+  farewell: number;
   /** Red's players at most, the people among them: bots fill up to it. */
   reds: number;
 }
@@ -39,6 +42,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     plays: act => act <= ACT.GATHER,
     time: BOSS_TIME,
     map: BOSS_MAP,
+    farewell: 0,
     reds: Infinity,
   },
   // The chief of the Krigare capital, Driftwood Cove (docs/JARL.md; the user, 2026-12-25).
@@ -49,6 +53,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     plays: act => JARL_ACTS.has(act),
     time: 480,
     map: 'landfall',
+    farewell: 3 * TICK_HZ,
     reds: 4,
   },
 };

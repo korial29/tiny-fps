@@ -170,7 +170,7 @@ const play = (
   const players = [
     ...(
       room as unknown as {
-        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState }>;
+        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState; ack: number }>;
       }
     ).peers.values(),
   ];
@@ -257,6 +257,8 @@ const play = (
   let teams = [0, 0];
   let exchange = 0;
   const start = n * 37;
+  // As one in play: a boss waits for nobody here (room/boss.ts awaits()).
+  me.ack = 0;
   for (let k = 0; k < 60 * 60 * MINUTES + start; k++) {
     me.state.down = 999;
     room.tick();

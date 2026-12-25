@@ -71,7 +71,7 @@ export const LEATHER = [0.09, 0.058, 0.036];
 /** The linings' shade of the steel: dark, matte. */
 const LINED = 0.45;
 /** Sides round the forearm, far to close. */
-const SIDES = [8, 16, 28];
+const SIDES = [8, 14, 22];
 
 /** The bracer's outer face's radius `y` up the forearm, `a` round it from its back. */
 export const bracer = (y: number, a: number) =>

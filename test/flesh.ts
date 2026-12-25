@@ -11,7 +11,7 @@ import { REGION, UNLIT } from '../src/client/skin/head';
 import { SKIN_LAYER } from '../src/client/mesh';
 import { data } from '../src/client/render/store';
 import type { Draw } from '../src/client/render/store';
-import { CLOTH } from '../src/client/ninja/data/mask';
+import { SLATE } from '../src/client/ninja/data/mask';
 
 type V3 = [number, number, number];
 const cross = (a: V3, b: V3): V3 => [
@@ -79,7 +79,7 @@ export const pose = (out: number[], d: Draw) => {
       let l = pal(h[1]);
       l = l.map((c, k) => (c + (pal(h[2])[k] - c) * h[3]) * sh);
       if (hb[0] >= 0 && (hb[1] > 0.5 || h[1] == REGION.FLESH)) {
-        l = l.map((c, k) => CLOTH[k] + (c - CLOTH[k]) * hb[0]);
+        l = l.map((c, k) => SLATE[k] + (c - SLATE[k]) * hb[0]);
       }
       // Bare skin takes the skin layer, as far as the hood leaves it bare.
       const bw = BARE_REGIONS.includes(h[1]) ? (hb[0] < 0 ? 1 : hb[0]) : 0;

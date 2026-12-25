@@ -37,10 +37,10 @@ for (const talon of [false, true]) {
     expect(biceps.girth).toBeGreaterThan(0.2);
     expect(biceps.girth).toBeLessThan(0.22);
     expect(biceps.deep).toBeGreaterThan(biceps.wide);
-    // The deltoid ends in a notch.
+    // The deltoid runs on into the arm, no hollow where it ends (the user, 2026-12-25) and no bulge.
     const notch = section(skin, a, b, 0.42).girth;
-    expect(notch).toBeLessThan(biceps.girth - 0.004);
-    expect(notch).toBeLessThan(section(skin, a, b, 0.15).girth - 0.03);
+    expect(Math.abs(notch - biceps.girth)).toBeLessThan(0.006);
+    expect(notch).toBeLessThan(section(skin, a, b, 0.15).girth - 0.015);
     const fore = [0.15, 0.25, 0.33, 0.5, 0.7].map(t => section(skin, b, c, t).girth);
     expect(Math.max(...fore)).toBeGreaterThan(0.17);
     expect(Math.max(...fore)).toBeLessThan(0.182);
@@ -56,24 +56,25 @@ for (const talon of [false, true]) {
       (2 * Math.max(...cutAt(skin, [0, y, 0], UP, 9).map(p => Math.abs(p[0])))) / tall;
     // Level with the shoulder joint, where the arms do not hang out yet.
     expect(across(HUNTER_REST[J.ARM_L][1])).toBeGreaterThan(0.28);
-    expect(across(HUNTER_REST[J.ARM_L][1])).toBeLessThan(0.31);
+    expect(across(HUNTER_REST[J.ARM_L][1])).toBeLessThan(0.335);
     // The shoulder line stays level to its outer end: no slope from the neck to the elbow.
     expect(across(1.79)).toBeGreaterThan(0.25);
   });
 }
 
-it('has a neck about as big round as his biceps', () => {
+it('has a neck hardly bigger round than his biceps', () => {
   const girth = girthOf(cutAt(bareHead(1)['Bare neck'], [0, 1.9, 0], UP, 1), UP).girth / tall;
-  expect(girth).toBeGreaterThan(0.21);
-  expect(girth).toBeLessThan(0.23);
+  expect(girth).toBeGreaterThan(0.225);
+  expect(girth).toBeLessThan(0.245);
 });
 
 it('bends the inside of his upper arm without a step (the user, 2026-12-23: a corner by the biceps)', () => {
   const k = BENDS.findIndex(b => b[1] === J.ARM_L);
   const skin = hunter(1)['Marine anatomy'];
   // His left arm's skin nearest the ribs, from the armpit to the elbow.
+  // From over the fold, 3 cm higher since 2026-12-25.
   let last = 0;
-  for (let y = 1.6; y > 1.38; y -= 0.01) {
+  for (let y = 1.65; y > 1.38; y -= 0.01) {
     const x = Math.max(...cutAt(skin, [0, y, 0], UP, 9).map(p => (p[0] > -0.23 ? -9 : p[0])));
     const share = shareOf([x, y, 0], k);
     expect(share).toBeGreaterThan(last - 0.05);

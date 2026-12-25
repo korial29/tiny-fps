@@ -3,6 +3,7 @@ import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import type { Pieces } from '../render/store';
 import { beast, body } from '../skin/pose';
+import { garb } from '../ninja/garb/garb';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
@@ -93,7 +94,7 @@ describe('the uniform of the marine without armour', () => {
         bare,
       ]);
     }
-    expect(drawn(ROLE.NINJA, 1)).toBe(body(1, 0, true).t.length);
+    expect(drawn(ROLE.NINJA, 1)).toBe(garb(1).t.length);
     expect(drawn(ROLE.XENO, 1)).toBe(beast(1).t.length);
     expect(drawn(ROLE.HUNTER, 1)).toBeUndefined();
   });

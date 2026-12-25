@@ -48,7 +48,7 @@ const blue = (list: Pieces) => {
 afterEach(() => setLook('ctf'));
 
 describe("a player's colour on his armour in deathmatch (the user, 2026-12-03)", () => {
-  it("paints the ninja's breastplate, front and back, and no other plate of his", () => {
+  it("paints the ninja's straps, front and back, and his belly plates, and no other plate of his", () => {
     for (const lod of [0, 1, 3]) {
       expect(blue(drawn(ROLE.NINJA, lod).list)).toEqual([]);
       setLook('deathmatch');

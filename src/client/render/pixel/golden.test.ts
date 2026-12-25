@@ -32,13 +32,15 @@ describe('the pixel mode, unchanged', () => {
   // skin alone in the shadow band; the lines' pass and the scale-up are the same.
   // Re-hashed 2026-12-24 for the skin's planes (bands.ts SKIN_LIGHT), the same `#ifdef FLESH` block, on
   // skin and the shaved scalp alone; the lines' pass and the scale-up are the same.
+  // Re-hashed 2026-12-25 without the ninja's lacquered bands and quilting (`#ifdef NINJA`): his
+  // plates of light steel are smooth.
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '6c81ae5e028ed392',
-      '6c81ae5e028ed392',
-      '1ada148d97bd7d9d',
+      '077ea28341ad892d',
+      '077ea28341ad892d',
+      'a3ecc801d290f4dc',
       'bd1bd2545589383a',
       'bd1bd2545589383a',
       'bd1bd2545589383a',

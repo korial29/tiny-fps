@@ -38,7 +38,7 @@ import { createOverheadPass } from './render/cut/pass';
 import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
-import { createBuffers } from './render/buffers';
+import { createBuffers, tailOf } from './render/buffers';
 import { createFill } from './render/fill';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
@@ -101,7 +101,7 @@ export const createRenderer = (
   const ground = drawn.v;
   const P = createPrograms(gl, world, d, drawn.detail?.material);
   const { uni, use, see, moving, still } = P;
-  const B = createBuffers(gl, ground);
+  const B = createBuffers(gl, ground, tailOf(world.def));
   const G = createGround(gl, d, drawn, P);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, grass, map } = G;
   /** What the map draws by instance, at the distances its scenery declares (render/instanced/). */

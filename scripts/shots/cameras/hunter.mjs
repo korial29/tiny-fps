@@ -29,6 +29,10 @@ export default {
     // The same frames with the helmet on, to lay one over the other (--overlay).
     helm: { orbit: { ...HEAD, deg: 0 }, rank: BARE.rank },
     helmside: { orbit: { ...HEAD, deg: 90 }, rank: BARE.rank },
+    // bareq's, bareback's and baretop's frames with the helmet on (2026-12-25: its back round the skull).
+    helmq: { orbit: { ...HEAD, deg: 38 }, rank: BARE.rank },
+    helmback: { orbit: { ...HEAD, deg: 160 }, rank: BARE.rank },
+    helmtop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, rank: BARE.rank },
     // Down on the scalp, from behind on his left and over the brow.
     baretop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, ...BARE },
     barebrow: { orbit: { ...HEAD, deg: 20, eye: 3.4 }, ...BARE },
@@ -36,6 +40,11 @@ export default {
     bareleft: { orbit: { away: 7, fov: 15.5, deg: 90, ...VIEW }, ...BARE },
     barethreeq: { orbit: { away: 4, fov: 30, deg: 55, eye: 1.3, at: 1.1 }, ...BARE },
     baremenu: { portrait: true, ...BARE },
+    // The same picture as the ranks go (2026-12-24): his face at 1, the helmet from 2.
+    rankmenu1: { portrait: true, rank: 1, bare: true },
+    rankmenu2: { portrait: true, rank: 2 },
+    rankmenu5: { portrait: true, rank: 5 },
+    rankmenu9: { portrait: true, rank: 9 },
   },
   // No overhead scene: his camera is framed on a standing hunter (eye 1.2 m), so a ledge hang's raised
   // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).

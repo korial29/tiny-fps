@@ -9,31 +9,38 @@ import type { Vec3 } from '../../mesh';
  * its size against the sculpture's across, up and ahead, and the height its chin (`chin` there)
  * comes to in the build space, where the helmet closes on it, the eyes behind the visor's two slots.
  * The helmet sits low, its chin on the chest: bare, the head is held `lift` higher, on a neck that
- * shows (the user, 2026-12-23: no neck).
+ * shows (the user, 2026-12-23: no neck). Larger since the shoulders are broad (the user, 2026-12-24:
+ * more in harmony with the body), and `back` of its place, clear of the mask's dished cheeks.
  */
-export const SEAT = { size: [0.78, 0.74, 0.78] as Vec3, chin: 1.586, at: 1.579, lift: 0.05 };
+export const SEAT = {
+  size: [0.8, 0.8, 0.81] as Vec3,
+  ...{ chin: 1.586, at: 1.579, lift: 0.011, back: 0.013 },
+};
 
 /**
  * Its hide is the body's (hide.ts; the user, 2026-12-23: the face in the body's colour too): how dark the
- * hollows and the lips are of it, the scalp under the dreadlocks, and how thickly its jaw and temples
- * take the body's round spots, of what the neck does.
+ * hollows and the lips are of it, the scalp under the dreadlocks, and how thickly its face takes the
+ * body's round spots, of what the neck does (the user, 2026-12-24: the face smooth against the body).
  */
 export const SHADE = 0.42;
 export const SCALP: Vec3 = [0.06, 0.085, 0.055];
-export const FACE_SPOTS = 0.55;
-/** The plates and spikes, their lit edge. */
-export const HORN: Vec3 = [0.075, 0.09, 0.12];
-export const HORN_LIGHT: Vec3 = [0.3, 0.35, 0.43];
+export const FACE_SPOTS = 1.6;
+export const NECK_SPOTS = 1.6;
+/** How much more his face takes of the body's darker blotches, as a limb does. */
+export const BLOTCH = 0.16;
+/** The crown's plates and spikes, the bracers' worn metal (2026-12-24; blue-black horn before): in their grooves and at their foot, on their faces. */
+export const WORN: Vec3 = [0.045, 0.045, 0.042];
+export const WORN_LIGHT: Vec3 = [0.165, 0.17, 0.16];
 /** The sockets' black, the mouth's gums and throat, the fangs' bone and their roots. */
 export const SOCKET: Vec3 = [0.012, 0.014, 0.02];
 export const GUM: Vec3 = [0.2, 0.075, 0.105];
 export const THROAT: Vec3 = [0.04, 0.012, 0.02];
 export const BONE: Vec3 = [0.86, 0.83, 0.74];
 export const ROOT: Vec3 = [0.5, 0.42, 0.33];
-/** The eyes' glow (layer -2): the rim, the iris, the hot core. */
-export const EYE_RIM: Vec3 = [0.02, 0.2, 0.75];
-export const EYE_BLUE: Vec3 = [0.1, 0.62, 1];
-export const EYE_CORE: Vec3 = [0.75, 0.97, 1];
+/** The eyes' glow (layer -2), dim (the user, 2026-12-24: neon, they took all the attention): the rim, the iris, the hot core. */
+export const EYE_RIM: Vec3 = [0.015, 0.07, 0.17];
+export const EYE_BLUE: Vec3 = [0.05, 0.33, 0.55];
+export const EYE_CORE: Vec3 = [0.42, 0.74, 0.86];
 
 /**
  * The skull's rings from under the jaw to the crown: height, half width, depth ahead and behind of
@@ -42,13 +49,13 @@ export const EYE_CORE: Vec3 = [0.75, 0.97, 1];
 export const RINGS: [number, number, number, number, number][] = [
   [1.632, 0.066, 0.05, 0.07, 0],
   [1.604, 0.066, 0.105, 0.076, 2],
-  [1.586, 0.05, 0.148, 0.078, 2],
-  [1.592, 0.06, 0.166, 0.08, 2],
-  [1.615, 0.08, 0.173, 0.09, 4],
-  [1.645, 0.102, 0.174, 0.108, 6],
-  [1.68, 0.114, 0.172, 0.126, 8],
-  [1.72, 0.12, 0.168, 0.152, 7],
-  [1.77, 0.121, 0.164, 0.178, 6],
+  [1.586, 0.044, 0.148, 0.078, 2],
+  [1.592, 0.055, 0.166, 0.08, 2],
+  [1.615, 0.074, 0.173, 0.09, 4],
+  [1.645, 0.098, 0.174, 0.108, 6],
+  [1.68, 0.113, 0.172, 0.126, 8],
+  [1.72, 0.121, 0.168, 0.152, 7],
+  [1.77, 0.1235, 0.164, 0.178, 6],
   [1.82, 0.124, 0.163, 0.2, 8],
   [1.86, 0.121, 0.156, 0.2, 5],
   [1.9, 0.113, 0.139, 0.188, 4],
@@ -67,21 +74,21 @@ export const COLUMNS: [number, number][] = [
 
 /** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. */
 export const EYE = {
-  inner: [0.034, 1.803],
-  outer: [0.094, 1.836],
-  open: 0.0145,
-  in: 0.006,
-  bulge: 0.008,
+  inner: [0.036, 1.801],
+  outer: [0.088, 1.827],
+  open: 0.0115,
+  in: 0.013,
+  bulge: 0.007,
 };
 /** The socket round the eye: how much longer and higher than it, how deep, and how far its blue reaches. */
-export const HOLLOW = { long: 1.22, high: 1.75, deep: 0.021 };
-/** The brow ridge over each socket: its points (x, y), its half thickness there, how far it stands out. */
+export const HOLLOW = { long: 1.4, high: 2.3, deep: 0.029 };
+/** The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out. */
 export const BROW: [number, number, number, number][] = [
-  [0.004, 1.828, 0.01, 0.02],
-  [0.03, 1.831, 0.0145, 0.019],
-  [0.06, 1.849, 0.0155, 0.016],
-  [0.092, 1.866, 0.013, 0.01],
-  [0.116, 1.872, 0.007, 0.002],
+  [0.002, 1.822, 0.012, 0.012],
+  [0.03, 1.827, 0.019, 0.01],
+  [0.06, 1.843, 0.022, 0.004],
+  [0.092, 1.856, 0.018, -0.003],
+  [0.118, 1.852, 0.007, -0.006],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */
@@ -89,14 +96,29 @@ export const NOSE = { top: 1.835, tip: 1.777, wide: 0.021, out: 0.029 };
 /** Its two slits: the ends (x, y) and the half width. */
 export const SLIT: [number, number, number, number, number] = [0.006, 1.768, 0.017, 1.781, 0.0036];
 
-/** The muzzle round the mouth, the cheekbones, the hollows under them: middle (x, y), reach (x, y), how far out. */
+/** The muzzle round the mouth, the cheekbones, the hollows under them, the jaw's corners: middle (x, y), reach (x, y), how far out. */
 export const BUMPS: [number, number, number, number, number][] = [
   [0, 1.695, 0.058, 0.045, 0.026],
-  [0.096, 1.768, 0.03, 0.024, 0.016],
-  [0.098, 1.705, 0.024, 0.03, -0.009],
+  [0.117, 1.768, 0.024, 0.018, 0.015],
+  [0.096, 1.716, 0.022, 0.026, -0.018],
+  [0.112, 1.664, 0.022, 0.02, 0.003],
   [0, 1.655, 0.05, 0.012, 0.006],
   [0, 1.607, 0.035, 0.02, 0.02],
   [0.05, 1.883, 0.035, 0.02, 0.004],
+];
+
+/**
+ * The furrows in the hide (the user, 2026-12-24: smooth, a mask), as his muscles cut the body's: from the
+ * nose's wing round the mouth, under the cheekbone twice, down the chin's side, over the brow; from (x, y)
+ * to (x, y), the half width, how deep.
+ */
+export const FURROWS: [number, number, number, number, number, number][] = [
+  [0.026, 1.768, 0.072, 1.716, 0.0065, 0.006],
+  [0.072, 1.716, 0.076, 1.672, 0.0065, 0.005],
+  [0.07, 1.752, 0.112, 1.724, 0.006, 0.0055],
+  [0.09, 1.708, 0.118, 1.69, 0.006, 0.0045],
+  [0.05, 1.648, 0.034, 1.612, 0.006, 0.0045],
+  [0, 1.872, 0.06, 1.884, 0.0055, 0.0045],
 ];
 
 /** The mouth: its middle's height, half width and half height, how deep it opens, its corners' droop. */
@@ -117,7 +139,7 @@ export const TEETH: [number, number, number, number, number, number][] = [
 ];
 
 /**
- * The hide's tiger stripes, each a thin leaf laid on it: from (turn from the front in radians,
+ * The brow's stripes (the cheeks take the body's spots since 2026-12-24), each a thin leaf laid on it: from (turn from the front in radians,
  * height), where it is widest, to its point, and the half width.
  */
 export const STRIPES: [number, number, number, number, number][] = [
@@ -125,11 +147,6 @@ export const STRIPES: [number, number, number, number, number][] = [
   [0.22, 1.906, 0.16, 1.867, 0.0046],
   [0.42, 1.9, 0.3, 1.87, 0.0046],
   [0.66, 1.892, 0.5, 1.877, 0.004],
-  [1.6, 1.8, 0.86, 1.785, 0.005],
-  [1.6, 1.766, 0.74, 1.75, 0.0055],
-  [1.55, 1.73, 0.8, 1.718, 0.005],
-  [1.45, 1.695, 0.86, 1.684, 0.0044],
-  [1.3, 1.652, 0.8, 1.65, 0.004],
   [0, 1.815, 0.13, 1.822, 0.0026],
   [0, 1.802, 0.12, 1.809, 0.0026],
 ];
@@ -146,16 +163,26 @@ export const BAND = {
   turn: 1.62,
 };
 /**
- * The crown's spikes, short and laid back to pass under the helmet's dome: the turn from the front
- * (radians), the root's height, the length, the half width along the band and across it, and how
- * far they lean out of the skull and back, to one up.
+ * The crown's spikes, short, no two alike (the user, 2026-12-24) and laid back to pass under the
+ * helmet's dome: the turn from the front (radians, his right positive), the root's height, the length,
+ * the half width along the band and across it, how far they lean out of the skull and back, to one up,
+ * and how thick they still are where they end, of their foot: a broken one, blunt.
  */
-export const SPIKES: [number, number, number, number, number, number, number][] = [
-  [0, 1.914, 0.132, 0.031, 0.016, 0, 0.62],
-  [0.42, 1.91, 0.108, 0.027, 0.015, 0.05, 0.6],
-  [0.83, 1.898, 0.088, 0.025, 0.014, 0.15, 0.5],
-  [1.24, 1.882, 0.068, 0.023, 0.013, 0.3, 0.45],
+export const SPIKES: [number, number, number, number, number, number, number, number][] = [
+  [0.03, 1.912, 0.074, 0.03, 0.017, 0, 0.55, 0],
+  [0.43, 1.908, 0.054, 0.029, 0.016, 0.06, 0.6, 0],
+  [-0.4, 1.909, 0.034, 0.028, 0.016, 0.04, 0.5, 0.5],
+  [0.82, 1.897, 0.036, 0.024, 0.015, 0.2, 0.4, 0],
+  [-0.85, 1.896, 0.056, 0.026, 0.015, 0.14, 0.62, 0],
+  [1.23, 1.881, 0.04, 0.023, 0.013, 0.34, 0.5, 0],
+  [-1.21, 1.882, 0.028, 0.022, 0.013, 0.28, 0.4, 0],
 ];
+/**
+ * The locks' body round the skull (the user, 2026-12-24: they thinned the head): how much thicker than the
+ * helmet's each is, metres of radius; how far off the scalp the first row and the second lie; how far
+ * the side ones swell out at the cheek and the jaw before they fall.
+ */
+export const LOCK = { fat: 0.0035, lie: [0.015, 0.028], swell: [0.038, 0.03] };
 /**
  * The dreadlocks on the top of the head (the user, 2026-12-23), both sides alike: combed back from
  * behind the crown, or from the middle of the scalp, over the skull, then down over the ones
@@ -175,26 +202,31 @@ export const TOP_LOCKS: [number, number, number, number, number, number[]][] = [
   [1.9, 0.6, 2.04, 0.37, 0.125, [0.5]],
   [1.62, 0.72, 1.8, 0.41, 0.095, [0.44, 0.66]],
 ];
+/** The heights the locks go ahead with the head between (HEAD_AHEAD), none of it at the lower: they lie on him. */
+export const TRAIL = [1.35, 1.75];
 /** The height on the sculpture where the top's locks leave the skull, and the ones under them come out of it. */
 export const LEAVE = 1.856;
 export const UNDER = 1.836;
 
 /**
  * The neck's rings, from the shoulders up into the jaw, in the build space: height, half width, depth
- * ahead and behind of the head's axis. A column narrower than the jaw (the user, 2026-12-23: too
- * thick, a cone), about as big round as his biceps, the trapezius leaving it low; its foot goes into the bust's skin (BUST).
+ * ahead and behind of the head's axis. A column, no cone (the user, 2026-12-23),
+ * nearly as wide as the jaw so the head does not sit on a stalk (2026-12-25), its sides flowing into the
+ * trapezius in a short curve; its foot goes into the bust's skin (BUST).
  */
 export const NECK: [number, number, number, number][] = [
-  [1.56, 0.178, 0.116, 0.143],
-  [1.57, 0.157, 0.106, 0.133],
-  [1.577, 0.135, 0.1, 0.125],
-  [1.587, 0.106, 0.092, 0.115],
-  [1.6, 0.082, 0.084, 0.104],
-  [1.615, 0.07, 0.079, 0.097],
-  [1.635, 0.0655, 0.076, 0.091],
-  [1.675, 0.0635, 0.071, 0.086],
-  [1.725, 0.059, 0.06, 0.074],
+  [1.56, 0.18, 0.116, 0.143],
+  [1.57, 0.162, 0.106, 0.133],
+  [1.577, 0.144, 0.1, 0.125],
+  [1.587, 0.116, 0.092, 0.115],
+  [1.6, 0.093, 0.083, 0.104],
+  [1.615, 0.082, 0.0785, 0.097],
+  [1.635, 0.078, 0.076, 0.091],
+  [1.675, 0.076, 0.071, 0.086],
+  [1.725, 0.068, 0.06, 0.074],
 ];
+/** The heights the neck leans ahead between, from the trapezius up to the head's place (HEAD_AHEAD): about 17 degrees. */
+export const LEAN = [1.565, 1.632];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
 export const NECK_TURN = [1.6, 1.65, 1.7];
 /**

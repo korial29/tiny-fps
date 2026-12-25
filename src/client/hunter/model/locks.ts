@@ -1,8 +1,8 @@
 // The dreadlocks of the Hunter's bare head: the helmet's (DREADS), rooted in the skull under the
 // others, and the rows on the top of the head (TOP_LOCKS; the user, 2026-12-23) combed back over it.
-import { unit } from '../../mesh';
+import { STRIDE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LEAVE, SEAT, TOP_LOCKS, UNDER } from '../data/face';
+import { LEAVE, LOCK, SEAT, TOP_LOCKS, UNDER } from '../data/face';
 import { DREADS } from './constants';
 import { seated, skullAt, topAt } from './face';
 import { bezier, knotsOf, lock } from './head';
@@ -52,7 +52,7 @@ const over = (s: number, j: number): Vec3[] => {
     const p = seated([x, topAt(x, z), z]);
     // It lies on the scalp, its root in it; the second row over the first.
     const n = unit([p[0], p[1] - 1.74 - SEAT.lift, p[2] - 0.02]);
-    const lift = t ? (rim < 0.8 ? 0.021 : 0.011) : -0.006;
+    const lift = t ? LOCK.lie[+(rim < 0.8)] : -0.006;
     return [s * (p[0] + n[0] * lift), p[1] + n[1] * lift, p[2] + n[2] * lift];
   });
   const [ex, ey, ez] = seated([x1, LEAVE, z1]);
@@ -80,10 +80,19 @@ export interface Strand {
   chest: boolean;
 }
 
+/** Thickens what of `out` comes from the float `from` on, along its normals: a lock's own round. */
+const fatten = (out: number[], from: number) => {
+  for (let i = from; i < out.length; i += STRIDE) {
+    for (let c = 0; c < 3; c++) {
+      out[i + c] += LOCK.fat * out[i + 3 + c];
+    }
+  }
+};
+
 /** All his locks at the level `lod` into `m`, a part a side as the helmet's; each of them. */
 export function locks(m: Model): Strand[] {
   const strands: Strand[] = [];
-  const sides = m.lod ? 7 : 4;
+  const sides = m.lod ? 8 : 4;
   for (const s of [-1, 1]) {
     part(m, 'Dreads' + s);
     DREADS.forEach(([degrees, length, , bands, chest], j) => {
@@ -102,9 +111,17 @@ export function locks(m: Model): Strand[] {
         drawn[1][2] += 0.02;
         drawn[2][2] += 0.1;
       }
+      // The mane's body round the jaw; the left ones clear of the shoulder cannon's post.
+      const turn = (degrees * Math.PI) / 180;
+      LOCK.swell.forEach((k, i) => {
+        const out = s < 0 && i && !chest ? k / 2 : k;
+        drawn[i + 1][0] += s * out * Math.cos(turn);
+        drawn[i + 1][2] += out * Math.sin(turn);
+      });
       const from = m.out.length;
       const at = bezier(drawn);
       lock(m, at, length, bands, j, m.lod ? 7 : 4, sides);
+      fatten(m.out, from);
       strands.push({
         ...{ part: 'Dreads' + s, from, to: m.out.length, at },
         ...{ free: UNDER_FREE, chest: !!chest },
@@ -114,7 +131,8 @@ export function locks(m: Model): Strand[] {
       const path = over(s, j);
       const [at, length] = measured(path);
       const from = m.out.length;
-      lock(m, at, length, bands, j + 1, m.lod ? 13 : 6, sides);
+      lock(m, at, length, bands, j + 1, m.lod ? 15 : 6, sides);
+      fatten(m.out, from);
       // On the scalp as far as it lies there: the points of over() before its fall.
       const lying = measured(path.slice(0, LYING))[1];
       strands.push({

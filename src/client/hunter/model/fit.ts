@@ -1,14 +1,21 @@
 import { STRIDE, unit } from '../../mesh';
-import { HEAD_RISE, stature } from '../constants';
+import { HEAD_AHEAD, HEAD_RISE, LINING_LEAN, stature } from '../constants';
+import { span } from '../../shape/ease';
 import { bell } from '../marine';
 import { legRise, trunkShare } from './rise';
 
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {
     const head =
-      ['Mandible shell', 'Visor grille', 'Cranial shell', 'Temple optics', 'Mask lining'].includes(
-        name,
-      ) ||
+      [
+        'Mandible shell',
+        'Visor grille',
+        'Cranial shell',
+        'Temple optics',
+        'Mask lining',
+        'Jaw lining',
+        'Rangefinder',
+      ].includes(name) ||
       name.startsWith('Dreads') ||
       name.startsWith('Swept temple rail');
     // The talons are the hands', whose skin they come out of.
@@ -69,6 +76,9 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       if (head) {
         // Seat the mask over the neck, keeping the shell, optics and dreadlocks together.
         mesh[i + 1] += HEAD_RISE;
+        mesh[i + 2] -=
+          HEAD_AHEAD *
+          (name === 'Mask lining' ? span(mesh[i + 1], LINING_LEAN[0], LINING_LEAN[1]) : 1);
       } else {
         mesh[i] *= stature * 0.9;
         mesh[i + 1] *= stature;

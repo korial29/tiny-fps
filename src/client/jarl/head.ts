@@ -12,11 +12,13 @@ import {
   BLIND,
   FACE_CUTS,
   GAZE,
+  GLARE,
   HEAD_AT,
   HEAD_CHIN,
   HEAD_K,
   HORN,
   HORNS,
+  JAW,
   LOCK,
   LOCKS,
   MASK,
@@ -24,6 +26,8 @@ import {
   MASK_ROOM,
   MASK_TEETH,
   PAINT,
+  SCOWL,
+  SPIKES,
 } from './data/head';
 import { BLOOD, BONE, BRONZE, EDGE, IRON, LEATHER, SCAR, STRAP } from './data/paint';
 import { carve, mass, net, wayOut } from './field';
@@ -147,15 +151,21 @@ export const maskPart = (lod: number): number[] => {
 /** The mask on his face. */
 export const mask = (t: Tailor, lod: number) => t.solid(seat([...maskPart(lod)]), J.HEAD);
 
+/** How much of a swelling there is at the height `y`: all of it at `at`, none `reach` away. */
+const swell = (y: number, { at, reach }: { at: number; reach: number }) =>
+  ease(1 - Math.abs(y - at) / reach);
+
 /** His face: the Krigare's, at his size, painted and scarred. */
 export const face = (t: Tailor, lod: number) => {
   const parts = kit.hunter.bareHead(lod ? 1 : 0);
   const on = (name: string) => {
     const v = [...parts[name]];
     for (let i = 0; i < v.length; i += STRIDE) {
-      v[i] *= HEAD_K;
-      v[i + 1] = (v[i + 1] - HEAD_CHIN) * HEAD_K;
-      v[i + 2] *= HEAD_K;
+      const y = (v[i + 1] - HEAD_CHIN) * HEAD_K;
+      const ahead = ease((0.02 - v[i + 2]) / 0.1);
+      v[i] *= HEAD_K * (1 + JAW.wide * swell(y, JAW));
+      v[i + 1] = y + (name === 'Bare crown' ? SPIKES.longer * Math.max(0, y - SPIKES.from) : 0);
+      v[i + 2] = v[i + 2] * HEAD_K - SCOWL.out * swell(y, SCOWL) * ahead;
       // The pole of the scalp has no normal of its own.
       if (!v[i + 3] && !v[i + 4] && !v[i + 5]) {
         v[i + 4] = 1;
@@ -166,21 +176,27 @@ export const face = (t: Tailor, lod: number) => {
   const [hide, crown, eyes, fangs] = ['Bare skull', 'Bare crown', 'Bare eyes', 'Bare fangs'].map(
     on,
   );
-  for (let i = 0; i < hide.length; i += STRIDE) {
-    const [x, y, z] = [Math.abs(hide[i]), hide[i + 1], hide[i + 2]];
-    const band = Math.min(y - PAINT[0] - 0.25 * x, PAINT[1] - y) / 0.012;
-    const k = 0.7 * ease(band) * ease((-0.02 - z) / 0.04);
-    const c = mix([hide[i + 6], hide[i + 7], hide[i + 9]], BLOOD, k);
-    [hide[i + 6], hide[i + 7], hide[i + 9]] = c;
+  // The paint runs over the brow, which comes with the crown.
+  for (const v of [hide, crown]) {
+    for (let i = 0; i < v.length; i += STRIDE) {
+      const [x, y, z] = [Math.abs(v[i]), v[i + 1], v[i + 2]];
+      const band = Math.min(y - PAINT[0] - 0.25 * x, PAINT[1] - y) / 0.012;
+      const k = 0.7 * ease(band) * ease((-0.02 - z) / 0.04);
+      [v[i + 6], v[i + 7], v[i + 9]] = mix([v[i + 6], v[i + 7], v[i + 9]], BLOOD, k);
+    }
   }
   for (let i = 0; i < eyes.length; i += STRIDE) {
     if (eyes[i] < 0) {
       [eyes[i + 6], eyes[i + 7], eyes[i + 8], eyes[i + 9]] = [BLIND[0], BLIND[1], -1, BLIND[2]];
+    } else {
+      for (const c of [6, 7, 9]) {
+        eyes[i + c] = Math.min(1, eyes[i + c] * GLARE);
+      }
     }
   }
   const o = [...hide, ...crown, ...eyes, ...fangs];
   if (lod) {
-    scars(o, hide);
+    scars(o, [...hide, ...crown]);
   }
   t.solid(seat(o), J.HEAD);
 };

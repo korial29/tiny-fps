@@ -2,6 +2,7 @@
 // built once, and the code that poses them each frame, gathered from the files that declare them.
 // Nothing in the entry imports this file but as a type: whatever it reaches only through here
 // stays out of the entry. What the simulation, the prediction or combat/ use stays in the entry.
+import { dyed, garb, garbCut, garbTrunk, garbUnder } from '../ninja/garb/garb';
 import { dye, fatigues, fatiguesCut, fatiguesTrunk } from '../fatigues/fatigues';
 import { shuriken } from '../ninja/arms';
 import { newWind, windOn } from '../ninja/clock';
@@ -30,8 +31,10 @@ import { sickle, weight } from '../ninja/kusarigama/model';
 import { dress, dressedOf, mask } from '../ninja/mask';
 import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
+import { scarf } from '../ninja/scarf';
 import { tekko } from '../ninja/tekko';
 import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
+import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
 import { hinged } from '../body/wield';
 import { MARGIN, RADII } from '../ragdoll/footing';
@@ -105,11 +108,14 @@ export const classes = {
     drawHook,
     dress,
     dressedOf,
+    // His trousers and sleeves, on his skin.
+    garb: { body: garb, cut: garbCut, trunk: garbTrunk, under: garbUnder, dye: dyed },
     kote,
     mask,
     pads,
     plumb,
     rested,
+    scarf,
     shuriken,
     sickle,
     smokeBomb,
@@ -244,6 +250,7 @@ export const classes = {
     folded,
     handsFree,
     hunterPose,
+    kneeCap,
     hunterRig,
     stubs,
     raise: raiseLaser,

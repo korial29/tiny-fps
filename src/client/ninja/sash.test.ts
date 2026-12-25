@@ -1,21 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { BELT } from '../armor/regions/legs';
-import { BROWN } from '../armor/regions/colours';
-import { armor } from '../armor/wear';
+import { LEATHER } from '../armor/data/ninja';
 import { SHINE, STRIDE } from '../mesh';
 import { JOINT as J, axis, mul, rest, solve } from '../rig';
 import { blades, drape } from './sash';
-import { body, skin } from '../skin/pose';
-import { palette } from '../skin/head';
-import { HIPS, SASH_Y, SKIRT, TABARD } from './data/sash';
+import { PANEL, POUCH_CLOTH, TABARD } from './data/cloth';
+import { HIPS, SASH_Y } from './data/sash';
 
 const RED = [0.9, 0.2, 0.1];
 const rows = (v: number[]) =>
   Array.from({ length: v.length / STRIDE }, (_, i) => v.slice(i * STRIDE, i * STRIDE + STRIDE));
-/** The tabard's quilting is in the team's colour, its edge and the skirt black. */
-const red = (p: number[]) => p[6] > p[7] * 2;
+/** The tabard alone takes the player's colour (deathmatch). */
+const red = (p: number[]) => Math.abs(p[7] / p[6] - RED[1] / RED[0]) < 1e-6;
 
-describe("what hangs from the ninja's sash (the user, 2026-11-24: a wide pleated sash, a quilted tabard, a black skirt)", () => {
+describe("what hangs from the ninja's belt (the user, 2026-12-25: a plain tabard, two side panels bound in leather, a pouch)", () => {
   for (const build of [0, 1]) {
     const who = build ? 'on her' : 'on him';
     const pose = rest([0, 0, 0], 0, build);
@@ -25,23 +22,6 @@ describe("what hangs from the ninja's sash (the user, 2026-11-24: a wide pleated
       drape(v, at, build, t, speed, RED, lod);
       return rows(v);
     };
-
-    it(`wears a wide sash in dark brown, from the hips up over the vest's bottom, ${who}`, () => {
-      const plated: number[] = [];
-      const sk = body(1, build);
-      skin(plated, sk, s, palette(RED));
-      const n = plated.length;
-      armor(plated, 0, sk, true, RED, true, RED, true);
-      // With no armour (`bare`) the sash alone is drawn.
-      const sash = rows(plated.slice(n));
-      expect(sash.length).toBeGreaterThan(100);
-      expect(sash.every(p => p[6] == BROWN[0] && p[7] == BROWN[1] && p[9] == BROWN[2])).toBe(true);
-      const ys = sash.map(p => p[1]);
-      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(BELT.h);
-      expect(Math.min(...ys)).toBeLessThan(BELT.y + 0.01);
-      // All round the waist.
-      expect(sash.some(p => p[2] < -0.1) && sash.some(p => p[2] > 0.1)).toBe(true);
-    });
 
     it(`has three blades tucked in at the right hip, polished, point down, ${who}`, () => {
       const out: number[] = [];
@@ -54,55 +34,54 @@ describe("what hangs from the ninja's sash (the user, 2026-11-24: a wide pleated
       const low = Math.min(...steel.map(p => p[1]));
       const tips = steel.filter(p => p[1] < low + 0.012).map(p => Math.round(p[0] * 100));
       expect(new Set(tips).size).toBeGreaterThanOrEqual(3);
-      // From over the sash's middle to under it, on the front of the body.
+      // From over the belt's middle to under it, on the front of the body.
       expect(Math.max(...all.map(p => p[1]))).toBeGreaterThan(SASH_Y + 0.03);
       expect(Math.max(...all.map(p => p[1])) - low).toBeGreaterThan(0.1);
       expect(all.every(p => p[2] < 0)).toBe(true);
     });
 
-    it(`hangs a quilted tabard down the middle of the front, edged in black, ${who}`, () => {
-      const all = draw(3);
-      expect(all.length % 3).toBe(0);
-      expect(all.every(p => p.every(Number.isFinite))).toBe(true);
-      const quilt = all.filter(red);
-      const span = (ps: number[][], j: number) =>
-        Math.max(...ps.map(p => p[j])) - Math.min(...ps.map(p => p[j]));
-      // As wide as it is less its edge, as long, in front of the body.
-      expect(span(quilt, 0)).toBeCloseTo(TABARD.w - 2 * TABARD.edge, 3);
-      expect(span(quilt, 1)).toBeGreaterThan(TABARD.len * 0.9);
-      expect(quilt.every(p => p[2] < -0.1)).toBe(true);
-      // Quilted: its diamonds puff out, their middles lighter than their seams.
-      expect(new Set(quilt.map(p => Math.round(p[6] * 100))).size).toBeGreaterThan(1);
-      // The black edge down both sides, wider than the quilting.
-      const edge = all.filter(p => !red(p) && p[2] < -0.1 && Math.abs(p[0]) < TABARD.w / 2 + 1e-6);
-      expect(span(edge, 0)).toBeCloseTo(TABARD.w, 3);
+    it(`hangs a plain tabard down the middle of the front, its end rounded, ${who}`, () => {
+      for (const lod of [0, 1, 3]) {
+        const all = draw(lod);
+        expect(all.length % 3).toBe(0);
+        expect(all.every(p => p.every(Number.isFinite))).toBe(true);
+        const cloth = all.filter(red);
+        const span = (ps: number[][], j: number) =>
+          Math.max(...ps.map(p => p[j])) - Math.min(...ps.map(p => p[j]));
+        expect(span(cloth, 0)).toBeCloseTo(TABARD.w, 3);
+        expect(span(cloth, 1)).toBeGreaterThan(TABARD.len * 0.9);
+        expect(cloth.every(p => p[2] < -0.1)).toBe(true);
+        // Lower in the middle than at its sides.
+        const low = (f: (x: number) => boolean) =>
+          Math.min(...cloth.filter(p => f(Math.abs(p[0]))).map(p => p[1]));
+        expect(low(x => x > TABARD.w / 2 - 1e-4)).toBeGreaterThan(low(x => x < 0.03) + 0.03);
+      }
     });
 
-    it(`hangs a black skirt round the hips and the back, open in front, ${who}`, () => {
-      const cloth = draw(3).filter(p => !red(p) && Math.abs(p[0]) > TABARD.w / 2 + 1e-6);
-      expect(cloth.length).toBeGreaterThan(100);
-      // Behind him and on both hips, down the thighs.
-      expect(cloth.some(p => p[2] > 0.12)).toBe(true);
+    it(`hangs a panel bound in leather on each hip, open in front and behind, ${who}`, () => {
+      const cloth = draw(3).filter(p => !red(p));
       expect(cloth.some(p => p[0] > 0.18) && cloth.some(p => p[0] < -0.18)).toBe(true);
       const low = Math.min(...cloth.map(p => p[1]));
-      expect(s.pos[J.PELVIS][1] + HIPS.y - low).toBeGreaterThan(SKIRT.len * 0.85);
-      // Open in front (the user, 2026-11-28): nothing of it across the front of the thighs, beside
-      // the tabard; its panels start over the hips.
-      expect(cloth.some(p => p[2] < -0.1 && Math.abs(p[0]) < 0.12)).toBe(false);
+      expect(s.pos[J.PELVIS][1] + HIPS.y - low).toBeGreaterThan(PANEL.len * 0.85);
+      expect(cloth.some(p => Math.abs(p[0]) < 0.06)).toBe(false);
+      const leather = cloth.filter(p => p[6] == LEATHER[0]);
+      expect(leather.some(p => p[0] > 0.1) && leather.some(p => p[0] < -0.1)).toBe(true);
+      // The pouch is on the right one alone.
+      const pouch = cloth.filter(p => p[6] == POUCH_CLOTH[0]);
+      expect(pouch.length).toBeGreaterThan(0);
+      expect(pouch.every(p => p[0] > 0)).toBe(true);
     });
 
-    it(`keeps the skirt narrow at the sides, inside the hands that hang there, ${who}`, () => {
-      // The user, 2026-11-24: the hands went through it. A hand at rest hangs with its palm
-      // 22.5 cm from the body's middle, on him and on her; the skirt was 25 cm wide there.
+    it(`keeps the panels narrow at the sides, inside the hands that hang there, ${who}`, () => {
+      // The user, 2026-11-24: the hands went through the skirt. A hand at rest hangs with its palm
+      // 22.5 cm from the body's middle, on him and on her. The left panel: the right one has the pouch.
       for (const lod of [0, 1, 3]) {
         for (let t = 0; t < 3; t += 0.25) {
-          const cloth = draw(lod, t).filter(p => !red(p) && p[6] > 0.08);
-          expect(Math.max(...cloth.map(p => Math.abs(p[0])))).toBeLessThan(0.223);
+          const wide = Math.max(...draw(lod, t).map(p => -p[0]));
+          expect(wide).toBeLessThan(0.225);
+          expect(wide).toBeGreaterThan(HIPS.hips[build][0]);
         }
       }
-      // And still outside the hips.
-      const wide = Math.max(...draw(3).map(p => Math.abs(p[0])));
-      expect(wide).toBeGreaterThan(HIPS.hips[build][0]);
     });
 
     it(`keeps the cloth out of a thigh that comes up, ${who}`, () => {
@@ -137,7 +116,7 @@ describe("what hangs from the ninja's sash (the user, 2026-11-24: a wide pleated
     it(`moves with time and trails as he runs, ${who}`, () => {
       const [still, later, fast] = [draw(3), draw(3, 0.7), draw(3, 0, 8)];
       expect(later.some((p, i) => Math.abs(p[2] - still[i][2]) > 1e-4)).toBe(true);
-      // Running, the skirt's back flies out behind him.
+      // Running, the cloth's back flies out behind him.
       const back = (ps: number[][]) => Math.max(...ps.map(p => p[2]));
       expect(back(fast)).toBeGreaterThan(back(still) + 0.03);
     });

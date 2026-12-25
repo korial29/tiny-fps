@@ -33,6 +33,9 @@ describe("the marine's right bell and the rifle's butt over a reload", () => {
     ['level', {}, 0],
     ['running', { vz: -6 }, 0],
     ['crouched', { mode: MODE.CROUCH }, 0],
+    ['the woman level', {}, 1],
+    ['the woman running', { vz: -6 }, 1],
+    ['the woman crouched', { mode: MODE.CROUCH }, 1],
   ])('gives as it passes, over the arm, and not in the aim: %s', (_, o, build) => {
     const read = bells(1, build, 1, true);
     const k = build ? BELL.fem : 1;

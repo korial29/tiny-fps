@@ -9,7 +9,7 @@ import { STRIDE } from '../mesh';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
-import { cut } from '../skin/pose';
+import { garbCut } from '../ninja/garb/garb';
 import { pose } from '../../../test/flesh';
 import type { Pieces } from '../render/store';
 
@@ -76,7 +76,7 @@ describe('a body cut by the katana, posed by the shader (flesh.ts)', () => {
       list.filter(d => d.f?.kind == k).forEach(d => pose(v, d));
       return v;
     });
-    const stump = cut(3, LIMB.ARM_R)[0].t.length * STRIDE;
+    const stump = garbCut(3, LIMB.ARM_R)[0].t.length * STRIDE;
     expect(list.filter(d => d.f?.kind == 2).every(d => d.w)).toBe(true);
     expect(list.find(d => d.f?.kind == 1)?.f?.woven).toBe(true);
     expect(apart(cpu, skin.slice(0, stump))).toBeLessThan(1e-4);

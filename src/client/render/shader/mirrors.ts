@@ -26,7 +26,7 @@ export const mirrors = (brushes: readonly Brush[] = []): boolean =>
 
 /**
  * The scene's fragment shader for a map and for what it draws: the moon's globe, stars, craters and
- * orbit fade only where the map has them, the ninja's quilting, cloth, boots and brushed metal only
+ * orbit fade only where the map has them, the ninja's cloth, boots and brushed metal only
  * where he is offered (rolesOf()). `LAND` is the map and the sky
  * (the regolith, no skin, armour, hair or chitin), `FLESH` the runners, the vehicles and the
  * effects (no regolith), `ORB` the globe alone, `DEPTH` the shadow maps' depth (a few lines: the

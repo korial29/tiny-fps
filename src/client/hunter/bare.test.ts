@@ -7,7 +7,7 @@ import { hunterKey, hunterPieces } from '../soldier/hunter';
 import { JOINT } from '../rig';
 import { HEAD_PARTS, unmasked } from './animation';
 import { hunter } from './model';
-import { HEAD_RISE, HIDE_SPOT } from './constants';
+import { HEAD_AHEAD, HEAD_RISE, HIDE_SPOT } from './constants';
 import { NECK_TURN, SEAT, TEETH } from './data/face';
 import { bareHead } from './model/bare';
 import { faceAt, lips } from './model/face';
@@ -85,7 +85,7 @@ it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   const shell = ['Cranial shell', 'Visor grille', 'Mandible shell'].flatMap(n =>
     points(hunter(1)[n]),
   );
-  const middle: P = [0, 1.72 + HEAD_RISE, 0.02];
+  const middle: P = [0, 1.72 + HEAD_RISE, 0.02 - HEAD_AHEAD];
   const chin = SEAT.at - 0.005 + HEAD_RISE;
   const seen = new Set<string>();
   let [least, met] = [Infinity, 0];
@@ -117,7 +117,7 @@ it('keeps the fangs behind the lips, the upper canines the longest', () => {
       x / SEAT.size[0],
       SEAT.chin + (y - HEAD_RISE - SEAT.lift - SEAT.at) / SEAT.size[1],
     ];
-    expect(z / SEAT.size[2]).toBeGreaterThan(faceAt(dx, dy)[2] + 0.001);
+    expect((z + HEAD_AHEAD) / SEAT.size[2]).toBeGreaterThan(faceAt(dx, dy)[2] + 0.001);
   }
   const long = TEETH.map(([, root, tip]) => Math.abs(root - tip));
   expect(long[0]).toBeGreaterThan(1.6 * Math.max(...long.slice(1)));

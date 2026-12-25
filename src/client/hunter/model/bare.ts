@@ -2,9 +2,9 @@
 // after his face on the HUD: blue eyes, fangs), in the parts hunterRig() swaps for the helmet's:
 // the hide (face.ts), the neck (neck.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the
 // glowing eyes and the teeth. Built on the first picture that asks for it, never in a match.
-import { STRIDE, mix, unit } from '../../mesh';
+import { STRIDE, add, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { ease } from '../../shape/ease';
+import { ease, span } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { tube } from '../../shape/sweep';
 import {
@@ -21,10 +21,11 @@ import {
   SLIT,
   SOCKET,
   TEETH,
+  TRAIL,
 } from '../data/face';
 import { crown } from './crown';
 import { faceAt, seated, skull, spotted, stripes } from './face';
-import { HEAD_RISE } from '../constants';
+import { HEAD_AHEAD, HEAD_RISE } from '../constants';
 import { headHide, spots } from './hide';
 import { locks } from './locks';
 import type { Strand } from './locks';
@@ -163,10 +164,21 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
   }
   const dots = spots(seat(hide), faces);
   const m: Model = { lod: at, parts: {}, out: [] };
-  strands[at] = locks(m).map(k => ({
-    ...k,
-    at: t => k.at(t).map((v, c) => v + (c === 1 ? HEAD_RISE : 0)) as Vec3,
-  }));
+  strands[at] = locks(m).map(k => {
+    /** How far ahead what of the lock is at the height `y` goes with the head. */
+    const ahead = (y: number) => HEAD_AHEAD * span(y, TRAIL[0], TRAIL[1]);
+    const v = m.parts[k.part];
+    for (let i = k.from; i < k.to; i += STRIDE) {
+      v[i + 2] -= ahead(v[i + 1]);
+    }
+    return {
+      ...k,
+      at: t => {
+        const p = k.at(t);
+        return add(p, [0, HEAD_RISE, -ahead(p[1])]);
+      },
+    };
+  });
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
@@ -176,9 +188,12 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
     'Bare fangs': seat(make(teeth)),
   };
   shut[at] = seat(make((out, l) => eyes(out, l, 1)));
-  for (const v of [...Object.values(head), shut[at]!]) {
+  for (const [name, v] of [...Object.entries(head), ['Bare shut', shut[at]!] as const]) {
+    // The locks are there already, and the neck leans there from its foot (neck.ts).
+    const ahead = /^Dreads|neck/.test(name) ? 0 : HEAD_AHEAD;
     for (let i = 1; i < v.length; i += STRIDE) {
       v[i] += HEAD_RISE;
+      v[i + 1] -= ahead;
     }
   }
   return (heads[at] = head);

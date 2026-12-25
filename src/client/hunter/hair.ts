@@ -18,7 +18,7 @@ import { ease, span } from '../shape/ease';
 import { sinHash } from '../shape/sinhash';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { CANNON_HINGE, CANNON_POST, HEAD_RISE } from './constants';
+import { CANNON_HINGE, CANNON_POST, HEAD_AHEAD, HEAD_RISE } from './constants';
 import { BREAST, DRAPE, GIVE, HANG, HELMED, RODS } from './data/hair';
 import { SEAT } from './data/face';
 import { clearOf, drape, shouldersOf, trunkOf } from './drape';
@@ -74,18 +74,25 @@ export interface Swing {
 /** The numbers a lock keeps in Swing.v. */
 const FLOATS = 13;
 
-type Oval = { from: number; wide: number; front: number; back: number };
-/** The skull as the locks meet it: an upright oval in the head's frame from the jaw up, its half width, front and back. */
+type Oval = { from: number; at: number; wide: number; front: number; back: number };
+/** The skull as the locks meet it: an upright oval in the head's frame from the jaw up, how far back its middle is, its half width, front and back. */
 const OVAL: Oval = {
   from: SEAT.at + SEAT.lift + HEAD_RISE - HUNTER_REST[J.HEAD][1],
+  at: -HEAD_AHEAD,
   wide: 0.122 * SEAT.size[0],
   front: 0.15 * SEAT.size[2],
   back: 0.19 * SEAT.size[2],
 };
-const HELM: Oval = { ...HELMED.skull, from: HELMED.skull.from - HUNTER_REST[J.HEAD][1] };
+const HELM: Oval = {
+  ...HELMED.skull,
+  at: -HEAD_AHEAD,
+  from: HELMED.skull.from - HUNTER_REST[J.HEAD][1],
+};
 /** How far out of the skull's oval `p` is: 1 on it, Infinity under the jaw. */
 const ovalOf = (o: Oval, [x, y, z]: Vec3) =>
-  y < o.from ? Infinity : Math.sqrt((x / o.wide) ** 2 + (z / (z < 0 ? o.front : o.back)) ** 2);
+  y < o.from
+    ? Infinity
+    : Math.sqrt((x / o.wide) ** 2 + ((z - o.at) / (z < o.at ? o.front : o.back)) ** 2);
 
 /** How far `p` is from the rod `a` to `b`; nearer than `least`, what takes it out to that is added to `push`. */
 const offRod = (p: Vec3, a: Vec3, b: Vec3, least = 0, push?: Vec3): number => {
@@ -110,7 +117,7 @@ const offRod = (p: Vec3, a: Vec3, b: Vec3, least = 0, push?: Vec3): number => {
 };
 
 const [HEAD, CHEST] = [HUNTER_REST[J.HEAD], HUNTER_REST[J.CHEST]];
-const NECK_TOP = sub([0, RODS.neck.top, 0], HEAD);
+const NECK_TOP = sub([0, RODS.neck.top, -HEAD_AHEAD], HEAD);
 /** The rods' ends that the chest carries, and its joint, in its frame. */
 const ON_CHEST = ([[0, RODS.neck.foot, 0], CANNON_POST, CANNON_HINGE, CHEST] as Vec3[]).map(p =>
   sub(p, CHEST),
@@ -364,7 +371,7 @@ const hang = (
     const out = ovalOf(oval, at);
     if (out < skull) {
       push[0] += at[0] * (skull / out - 1);
-      push[2] += at[2] * (skull / out - 1);
+      push[2] += (at[2] - oval.at) * (skull / out - 1);
     }
     offRod(at, rods[0], NECK_TOP, neck, push);
     offRod(at, rods[1], rods[2], post, push);

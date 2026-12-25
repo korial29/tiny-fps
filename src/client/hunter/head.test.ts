@@ -1,10 +1,11 @@
 // The Hunter's bare head against his body (the user, 2026-12-24: "make it more harmonious with the
 // rest of the body"): a small narrow mask on broad shoulders before.
 import { expect, it } from 'vitest';
+import { HEAD_R } from '../../shared/constants/guns';
 import { STRIDE } from '../mesh';
 import { unmasked } from './animation';
 import { hunter } from './model';
-import { HEAD_RISE } from './constants';
+import { HEAD_AHEAD, HEAD_RISE } from './constants';
 import { EYE_CORE, SEAT } from './data/face';
 
 const parts = unmasked(1);
@@ -66,4 +67,42 @@ it('has dim eyes and wears the worn metal of his gear', () => {
     blue += crown[i + 9];
   }
   expect(blue / red).toBeLessThan(1.1);
+});
+
+/** From where to where the part `name` of `of` goes ahead (-z) at the heights about `y`. */
+const depth = (of: Record<string, number[]>, name: string, y: number) => {
+  let [lo, hi] = [Infinity, -Infinity];
+  for (let i = 0; i < of[name].length; i += STRIDE) {
+    if (Math.abs(of[name][i + 1] - y) < 0.014 && Math.abs(of[name][i]) < 0.03) {
+      [lo, hi] = [Math.min(lo, of[name][i + 2]), Math.max(hi, of[name][i + 2])];
+    }
+  }
+  return [lo, hi];
+};
+const front = (v: number[]) => Math.min(...v.filter((_, i) => i % STRIDE === 2));
+
+it('carries his head ahead, bare and helmeted alike (the user, 2026-12-25: too far back)', () => {
+  // 0.146 and 0.219 m ahead of the joint before.
+  expect(-front(face)).toBeGreaterThan(0.16);
+  const mask = -front(hunter(1)['Mandible shell']);
+  expect(mask).toBeGreaterThan(0.235);
+  // The mask stood 7 cm out of the head's hit volume (HEAD_R): 2 cm more at most.
+  expect(mask - HEAD_R).toBeLessThan(0.09);
+  expect(HEAD_AHEAD).toBeLessThanOrEqual(0.02);
+  // The rangefinder goes with the shell.
+  expect(-front(hunter(1)['Rangefinder'])).toBeGreaterThan(0.075);
+});
+
+it('leans his neck from the trapezius to the head, no step at its foot or at the nape', () => {
+  const neck = parts['Bare neck'];
+  const ys = [...new Set(neck.filter((_, i) => i % STRIDE === 1).map(y => y.toFixed(4)))].map(
+    Number,
+  );
+  const [low, top] = [Math.min(...ys), Math.max(...ys)];
+  const middle = (y: number) => depth(parts, 'Bare neck', y).reduce((a, b) => a + b) / 2;
+  // As deep behind as ahead of its axis but for 7 to 14 mm: the lean takes it 2 cm on.
+  expect(middle(top)).toBeLessThan(-0.01);
+  expect(middle(low)).toBeGreaterThan(0.005);
+  // The nape goes into the skull.
+  expect(depth(parts, 'Bare neck', top)[1]).toBeLessThan(depth(parts, 'Bare skull', top)[1]);
 });

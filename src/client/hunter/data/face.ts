@@ -202,6 +202,8 @@ export const TOP_LOCKS: [number, number, number, number, number, number[]][] = [
   [1.9, 0.6, 2.04, 0.37, 0.125, [0.5]],
   [1.62, 0.72, 1.8, 0.41, 0.095, [0.44, 0.66]],
 ];
+/** The heights the locks go ahead with the head between (HEAD_AHEAD), none of it at the lower: they lie on him. */
+export const TRAIL = [1.35, 1.75];
 /** The height on the sculpture where the top's locks leave the skull, and the ones under them come out of it. */
 export const LEAVE = 1.856;
 export const UNDER = 1.836;
@@ -223,6 +225,8 @@ export const NECK: [number, number, number, number][] = [
   [1.675, 0.076, 0.071, 0.086],
   [1.725, 0.068, 0.06, 0.074],
 ];
+/** The heights the neck leans ahead between, from the trapezius up to the head's place (HEAD_AHEAD): about 17 degrees. */
+export const LEAN = [1.565, 1.632];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
 export const NECK_TURN = [1.6, 1.65, 1.7];
 /**

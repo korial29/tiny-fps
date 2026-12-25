@@ -19,6 +19,14 @@ export const light: Vec3 = [1, 0.24, 0.065];
 export const stature = 1.2;
 /** How far fit() lifts the head's parts (the helmet's, the bare head's) from their build's height. */
 export const HEAD_RISE = (stature - 1) * 1.55 - 0.065;
+/**
+ * How far ahead of the head's joint both heads are carried from their build's place (the user, 2026-12-25:
+ * too far back, "the head with the helmet too"). Drawn only: the head's hit volume stays round his axis
+ * (HEAD_R, shared), which is why it is no more.
+ */
+export const HEAD_AHEAD = 0.02;
+/** The heights (finished) the mask's lining leans ahead between, its foot staying in the collar all round. */
+export const LINING_LEAN = [1.87, 1.96];
 /** The helmet's width against its first build (the user, 2026-11-24: narrower). */
 export const HELM_WIDTH = 0.88;
 /** How far the Hunter's right fingers close (hand()'s curl): a fist, the claw's housing on its back. */

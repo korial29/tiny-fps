@@ -4,6 +4,7 @@ import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
+import { sequence } from './narrator/reading';
 import { briefingOf, objectiveOf, quitNoteOf, readingsOf, sceneOf, streakLineOf } from './briefing';
 import {
   ADVICE,
@@ -75,7 +76,7 @@ describe('the briefing', () => {
     expect(briefingOf(lesser, 4).champion).toBeUndefined();
   });
 
-  it('tells the attack on Driftwood Cove as the Jarl’s fight, typed with no voice over it', () => {
+  it('tells the attack on Driftwood Cove as the Jarl’s fight, read by the two factions that attack it', () => {
     for (const role of [ROLE.MARINE, ROLE.NINJA]) {
       const c = {
         ...on({ territory: 'driftwood-cove', kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER }),
@@ -93,7 +94,13 @@ describe('the briefing', () => {
       expect(b.stake).toContain('Krigare surrender');
       expect(b.advice.startsWith(JARL_ADVICE[role])).toBe(true);
       expect(b.champion).toBeUndefined();
-      expect([b.read, readingsOf(c)]).toEqual([[], []]);
+      const read =
+        role == ROLE.MARINE
+          ? ['jarl-terran', 'streak-three-terran']
+          : ['jarl-hyoko', 'streak-three'];
+      expect([b.read, readingsOf(c)]).toEqual([read, read]);
+      // Every word is typed with its voice.
+      expect(sequence(b.read).cues.at(-1)![0]).toBe(b.advice.length);
       expect(sceneOf(c.pending!)).toBe('assault');
       expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
     }

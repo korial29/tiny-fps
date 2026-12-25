@@ -34,7 +34,7 @@ import {
   PERK_WORDS,
   STREAK_ADVICE,
 } from './story';
-import type { AdviceKey, SCENE_LABELS, StreakKey } from './story';
+import type { AdviceKey, FactionKey, SCENE_LABELS, StreakKey } from './story';
 
 export interface Briefing {
   headline: string;
@@ -95,19 +95,24 @@ export const streakLineOf = (c: Pick<Conquest, 'role' | 'streak' | 'broke'>): st
   return key ? STREAK_ADVICE[factionKey(c.role)][key] : '';
 };
 
+/** The advisors' words before the Jarl's fight, read: the Krigare hold his cove, and never attack it. */
+const JARL_READ: Readonly<Partial<Record<FactionKey, Reading>>> = {
+  terran: 'jarl-terran',
+  hyoko: 'jarl-hyoko',
+};
+
 /** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
 export const readingsOf = (c: Conquest): Reading[] => {
-  // The Jarl's words have no voice yet: nothing is read over them, not the streak's line either.
-  if (c.pending!.mode == 'boss') {
-    return [];
-  }
   const advice = adviceKeyOf(c.pending!);
   const streak = streakKeyOf(c);
   const faction = factionKey(c.role);
-  return [
-    advice == 'offensive' ? `offensive-${faction}` : spokenBy(faction, advice),
-    ...(streak ? [spokenBy(faction, `streak-${streak}`)] : []),
-  ];
+  const first =
+    c.pending!.mode == 'boss'
+      ? JARL_READ[faction]
+      : advice == 'offensive'
+        ? (`offensive-${faction}` as const)
+        : spokenBy(faction, advice);
+  return first ? [first, ...(streak ? [spokenBy(faction, `streak-${streak}`)] : [])] : [];
 };
 
 /** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */

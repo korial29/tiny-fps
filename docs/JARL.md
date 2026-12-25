@@ -98,7 +98,8 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
   defence and keeps the offensive off it. Another faction or nobody holding it: an ordinary attack from the pools.
 - A save with the landing pending as that attack loads as the Jarl (`store.ts`).
 - His stars: the win, under half his clock (240 s), two falls at most. His XP is a won match's, with no new rule.
-- He is never the player's nemesis. The advisors' words about him have no recorded voice yet: they are typed.
+- He is never the player's nemesis. The Terran and the Hyoko advisors read their words about him
+  (`jarl-terran`, `jarl-hyoko`); the Krigare never attack their own capital: no line of theirs.
 - Dev URLs: `?conquest=jarl` (the briefing, `&faction=hyoko`), `?conquest=jarl&fight=1` (the fight, nothing saved).
 
 ## Telling the player

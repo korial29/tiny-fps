@@ -63,13 +63,13 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
     },
     { who: 'rear', run: { rate: 5.1, from: 1.4 } },
     { who: 'lead', run: { rate: 4.7, from: 0 } },
-    // The pistol: two bolts, one alone, then three, his arm thrown up for two frames by each.
+    // The pistol: two bolts, one alone, then three, his arm thrown up for two frames once each has left.
     ...round(
       ['point', 'bolt'],
       101,
       12,
-      [6, 13, 44, 71, 78, 86].flatMap(s => [[s, 1] as const, [s + 2, 0] as const]),
-      [6, 13, 44, 71, 78, 86],
+      [6, 13, 44, 71, 78, 84].flatMap(s => [[s + 1, 1] as const, [s + 3, 0] as const]),
+      [6, 13, 44, 71, 78, 84],
       5,
     ),
   ],

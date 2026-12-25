@@ -114,7 +114,7 @@ describe('the assault with a faction’s own fighters', () => {
     const left = [...Array(MINUTE).keys()].filter(n => poseAt(shot, n, 5) == 2);
     expect(left.length).toBeGreaterThan(10);
     for (const n of left) {
-      expect(Math.floor(poseAt(at('point'), n, 4) / 4)).toBe(1);
+      expect(Math.floor(poseAt(at('point'), n + 1, 4) / 4)).toBe(1);
       expect([1, 2, 3].map(k => poseAt(shot, n + k, 5))).toEqual([0, 3, 4]);
     }
   });

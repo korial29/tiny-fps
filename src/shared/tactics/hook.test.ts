@@ -8,7 +8,7 @@ import { input } from '../../../test/room';
 import { KEY } from '../types';
 import { createMatch } from './match';
 import { TICK_HZ } from '../constants/core';
-import { TRAIN_TIME } from './data';
+import { FLIGHT_TIME, FORWARD_DELAY, TRAIN_TIME } from './data';
 import { orderText } from './hook';
 import { parseTacticsText } from '../protocol/tactics';
 import type { SeatOrder } from './seats';
@@ -120,7 +120,10 @@ describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
         Object.assign(at, { owner: 0, bar: 1 });
         room.tick();
       }
-      expect(t.drops().find(d => d.team === 0)?.at).toEqual(at.at);
+      const drop = t.drops().find(d => d.team === 0)!;
+      expect(drop.at).toEqual(at.at);
+      // Farther forward, later than at home, and its countdown says so.
+      expect(drop.left).toBeCloseTo(FLIGHT_TIME + FORWARD_DELAY, 1);
     });
   }
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { join } from '../../../test/bot';
 import { TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
-import { DROP_DELAY, MAX_SQUADS, SQUAD_TYPES, TRAIN_TIME } from './data';
+import { DROP_DELAY, GENERATOR_CUT, MAX_SQUADS, SQUAD_TYPES, TRAIN_TIME } from './data';
 import { createMatch } from './match';
 import { recruitCost } from './recruit';
 
@@ -37,7 +37,10 @@ describe('a new squad bought during the match', () => {
     expect(recruitCost(1, 0, SQUAD_TYPES)).toBe(SQUAD_TYPES[0].cost);
     expect(recruitCost(MAX_SQUADS, 0, SQUAD_TYPES)).toBe(Infinity);
     expect(recruitCost(1, 9, SQUAD_TYPES)).toBe(Infinity);
-    expect(SQUAD_TYPES.map((_, k) => recruitCost(1, k, SQUAD_TYPES, true))).toEqual([60, 45, 83]);
+    expect(SQUAD_TYPES.map((_, k) => recruitCost(1, k, SQUAD_TYPES, true))).toEqual(
+      SQUAD_TYPES.map(k => Math.round(k.cost * (1 - GENERATOR_CUT))),
+    );
+    expect(GENERATOR_CUT).toBeGreaterThan(0);
   });
 
   it('lands by the dropship in its class, and takes orders', () => {
@@ -138,14 +141,15 @@ describe('a squad being loaded', () => {
     expect(mine()).toHaveLength(1);
   });
 
-  it('costs a quarter less with the generator, and gives back what was paid once it is lost', () => {
+  it('costs GENERATOR_CUT less with the generator, and gives back what was paid once it is lost', () => {
     const { t, send } = deployed([1]);
     const own = (owner: number) => Object.assign(t.points()[1], { owner, bar: owner ? 0 : 1 });
     t.bank()[0] = 200;
+    const cut = Math.round(cost * (1 - GENERATOR_CUT));
     own(0);
-    expect(t.squadPrice(0, 0)).toBe(cost * 0.75);
+    expect(t.squadPrice(0, 0)).toBe(cut);
     send({ t: 'recruit', kind: 0 });
-    expect(t.bank()[0]).toBe(200 - cost * 0.75);
+    expect(t.bank()[0]).toBe(200 - cut);
     own(-1);
     expect(t.squadPrice(0, 0)).toBe(cost);
     send({ t: 'recruit', kind: 0, cancel: true });

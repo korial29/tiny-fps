@@ -2,6 +2,7 @@
 // The sidebar (the user, 2026-12-21): buying a squad in the match is always in sight, and a click
 // on each part of it does what it shows.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { scoreBar } from './board';
 import type { Box, Rts } from './camera';
 import { createControl } from './control/control';
 import { hitAt, hoverAt } from './hits';
@@ -12,6 +13,7 @@ import { jeepPrice } from './vehicles/garage';
 import { motorHtml } from './vehicles/tiles';
 import type { Motor } from './vehicles/tiles';
 import type { TacticsVehicle } from '../../src/shared/protocol/vehicles';
+import { FORWARD_DELAY, GENERATOR_CUT, RADAR_R } from '../../src/shared/tactics/data';
 import { SHOP } from '../../src/shared/tactics/force';
 import { VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
 import type { Sidebar } from './sidebar';
@@ -70,6 +72,30 @@ describe('the sidebar', () => {
     expect(cardHtml(loading(true), 0, () => undefined)).toContain('On hold');
     expect(slotsHtml(s)).toContain('3 / 4');
     expect(slotsHtml(loading(false))).toContain('4 / 4');
+  });
+
+  it('writes the points’ bonuses from their constants, an income of halves as it is', () => {
+    const el = document.createElement('div');
+    const two = [0, 0];
+    scoreBar(el, {
+      owners: [0, 0, -1],
+      held: two,
+      goal: 240,
+      up: two,
+      of: two,
+      bank: two,
+      income: [5.5, 4.75],
+    });
+    const cut = Math.round(100 * GENERATOR_CUT);
+    expect(el.textContent).toContain(`-${cut}%`);
+    expect(el.textContent).toContain('+5.5/s');
+    expect(el.textContent).toContain('+4.75/s');
+    const titles = [...el.querySelectorAll<HTMLElement>('.pip')].map(p => p.title);
+    expect(titles[1]).toContain(`${cut} % cheaper`);
+    for (const flank of [titles[0], titles[2], cardHtml(shown(90), 0, () => undefined)]) {
+      expect(flank).toContain(`${FORWARD_DELAY} s later`);
+    }
+    expect(titles[0]).toContain(`within ${RADAR_R} m`);
   });
 
   it('tells a squad’s name, fighters and drop, its number its own, and sells nothing', () => {

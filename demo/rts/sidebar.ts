@@ -7,7 +7,7 @@
 // A card loads as Dune 2000's icons do (the user, 2026-12-23): a click starts it, a dial sweeps its
 // picture clear, a click holds it, another goes on, the right button gives it up (training.ts).
 // On a map with motor pools the vehicles come last (vehicles/tiles.ts).
-import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
+import { DROP_DELAY, FORWARD_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
 import type { Training } from '../../src/shared/tactics/loading';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
@@ -78,7 +78,7 @@ const ABOUT = {
   load: 'Loading. Click: hold. Right click: cancel, points back.',
   'load held': 'On hold. Click: go on. Right click: cancel, points back.',
   full: 'Every squad slot is taken.',
-  can: 'Click: load one. Shift+click: land it on a flank you hold.',
+  can: `Click: load one. Shift+click: land it on a flank you hold, ${FORWARD_DELAY} s later.`,
   '': 'Not enough points yet.',
 } as const;
 

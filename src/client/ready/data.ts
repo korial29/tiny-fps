@@ -123,7 +123,8 @@ export const NINJA: Stance = {
  * Tall and massive, sizing up his prey: on nearly straight legs, the weight on one, the chest open
  * over them and heaving, the head tilting; his arms hang heavy, the right claw drawn back by the
  * thigh, the left longer and looser (the user, 2026-12-22: astride bent knees, leaning over two
- * level fists, he looked to be riding a motorbike).
+ * level fists, he looked to be riding a motorbike). The upper arms half as far out to the sides (the
+ * user, 2026-12-25: too far from the trunk, the armpits too wide; 0.34 and 0.36 before).
  */
 export const HUNTER: Stance = {
   wide: [0.19, 0.21],
@@ -149,8 +150,8 @@ export const HUNTER: Stance = {
   settle: 0.022,
   shrug: 1.2,
   arms: [
-    [0, 0.34, 0.3, 0.38],
-    [-0.5, 0.36, -0.1, 0.85],
+    [0, 0.14, 0.3, 0.38],
+    [-0.5, 0.17, -0.1, 0.85],
   ],
   blades: [0.14, 0.1],
   free: true,

@@ -84,12 +84,12 @@ const PALETTE = Array.from({ length: 256 }, () => [0, 0, 0]);
 /**
  * The triangles (their first vertex, as drawn: the skin's, then the armour's) of the sleeve on
  * `side`: the arm's own skin over the elbow and the biceps' plate. The shoulder's skin that hangs
- * on the trunk too is left out: the bell sits on it.
+ * on the trunk too is left out: the bell sits on it. In the `ninja`'s armour, or the marine's.
  */
-const sleeveOf = (s: Skin, side: number) => {
+export const sleeveOf = (s: Skin, side: number, ninja = false) => {
   const limb = side > 0 ? LIMB.ARM_R : LIMB.ARM_L;
   const joints = side > 0 ? [J.ARM_R, SWING_R] : [J.ARM_L, SWING_L];
-  const [r, list] = wornOf(s, false, false, false, false);
+  const [r, list] = wornOf(s, false, ninja, false, false);
   const tris: number[] = [];
   for (let k = 0; k < s.t.length / 3; k++) {
     const hung = [0, 1, 2].every(q => {
@@ -111,7 +111,8 @@ const sleeveOf = (s: Skin, side: number) => {
 };
 
 const W = new Float64Array(3);
-const drawn: number[] = [];
+/** The body as drawn for the frame read. */
+export const drawn: number[] = [];
 
 /** A reader of the bell on `side` (1 the right) against the sleeve under it, on the marine's skin of `build` at `lod`: the pose in, the frame's reading out. */
 export const bells = (side: number, build = 0, lod = 1, rifle = false) => {
@@ -190,7 +191,8 @@ export const bells = (side: number, build = 0, lod = 1, rifle = false) => {
 };
 
 const T = new Float64Array(12);
-const toTri = (P: ArrayLike<number>, p: number, a: number, b: number, c: number) => {
+/** How far the point at `p` of `P` is from the triangle whose corners are at `a`, `b` and `c` of `drawn`. */
+export const toTri = (P: ArrayLike<number>, p: number, a: number, b: number, c: number) => {
   for (let j = 0; j < 3; j++) {
     T[j] = P[p + j];
     T[3 + j] = drawn[a + j];
@@ -204,7 +206,7 @@ const toTri = (P: ArrayLike<number>, p: number, a: number, b: number, c: number)
 };
 
 /** Whether the point `p` is inside the skin, its first `n` triangles drawn: they turn all the way round it (their solid angles' sum). */
-const inside = (P: ArrayLike<number>, p: number, n: number) => {
+export const inside = (P: ArrayLike<number>, p: number, n: number) => {
   let sum = 0;
   const v = (i: number): Vec3 => [
     drawn[i] - P[p],

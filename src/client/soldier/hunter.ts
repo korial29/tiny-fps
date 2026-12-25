@@ -50,7 +50,7 @@ export const hunterKey = (
     // A ranked Hunter's pieces (hunterPieces()'s `cover`) are other meshes on the same joints.
     hunterKeys.set(
       piece,
-      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${piece.gilt ? ' gilt' : ''}${cover == COVER.ALL && !bare ? '' : ` c${bare ? cover & ~COVER.HEAD : cover}`}${bare ? ' bare' : ''}`),
+      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${piece.gilt ? ' gilt' : ''}${piece.knee ? ' knee' : ''}${cover == COVER.ALL && !bare ? '' : ` c${bare ? cover & ~COVER.HEAD : cover}`}${bare ? ' bare' : ''}`),
     );
   }
   return key;
@@ -130,27 +130,29 @@ export const hunterSteps = (): (() => void)[] =>
         },
       ];
 
-/** The bare-headed pictures' pieces already built (barePictureSteps()), by the armour they wear. */
-const bared = new Set<number>();
+/** The ranked pictures' pieces already built (hunterPictureSteps()), by armour and bare head. */
+const ranked = new Set<string>();
 
 /**
  * What a picture of him draws of hunterSteps() (render/shots.ts pictureSteps(), render/portrait.ts):
  * his near pieces (HUNTER_FRAME's 4.6 m), repeater and harpoon, without his far pieces nor what his
  * kills leave, whose husks took a second before the character screen's Hunter showed (the user,
- * 2026-12-20). The conquest's picture (`look`'s `bare`) draws his bare head and his rank's armour:
- * those pieces instead of the match's, which the rest of the warm-up then builds.
+ * 2026-12-20). The conquest's picture draws his rank's armour, and his bare head before the helmet
+ * (`look`'s `rank` and `bare`): those pieces instead of the whole set's, which the rest of the
+ * warm-up then builds.
  */
 export const hunterPictureSteps = (look?: Look): (() => void)[] => {
-  if (look?.bare) {
-    const cover = rankedOf(look.rank)?.cover ?? COVER.ALL;
-    const worn = cover & ~COVER.HEAD;
-    return bared.has(worn)
+  const bare = !!look?.bare;
+  const cover = rankedOf(look?.rank)?.cover ?? COVER.ALL;
+  if (bare || cover !== COVER.ALL) {
+    const worn = bare ? `${cover & ~COVER.HEAD} bare` : `${cover}`;
+    return ranked.has(worn)
       ? []
       : [
-          () => void kit.hunter.bareHead(1),
-          pieceStep(1, cover, true),
+          ...(bare ? [() => void kit.hunter.bareHead(1)] : []),
+          pieceStep(1, cover, bare),
           ...(hunterWarmed || hunterPictured ? [] : [repeaterStep, harpoonStep]),
-          () => void bared.add(worn),
+          () => void ranked.add(worn),
         ];
   }
   return hunterWarmed || hunterPictured

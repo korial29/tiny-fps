@@ -3,6 +3,8 @@ import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { hunterRig } from '../hunter/animation';
+import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import type { Pieces } from '../render/store';
 import { animate } from './animate';
@@ -22,12 +24,14 @@ const drawn = (o: Partial<PlayerState> = {}, frames = 30) => {
   };
   const p = { ...alive, ...o };
   let list: Pieces = [];
+  const out = new Verts();
   for (let i = 0; i < frames; i++) {
     animate(book, [p], DT, undefined, undefined, [], undefined, looks);
     list = [];
-    soldier(new Verts(), book.get(1)!, [1, 1, 1], 3, false, true, list);
+    out.length = 0;
+    soldier(out, book.get(1)!, [1, 1, 1], 3, false, true, list);
   }
-  return { list, flesh: list.some(d => d.f), r: book.get(1)! };
+  return { list, out, flesh: list.some(d => d.f), r: book.get(1)! };
 };
 
 describe('a Hunter maimed', () => {
@@ -66,5 +70,20 @@ describe('a Hunter maimed', () => {
     const moved = list.filter(d => !whole.some(w => w.m === d.m && dist(w.t, d.t) < 0.05));
     expect(moved.length).toBeGreaterThan(0);
     expect(r.cut?.limb).toBe(LIMB.HEAD);
+  });
+
+  it('keeps the dreadlocks on the head cut off, as sculpted', () => {
+    const { vertices } = hunterRig(1).life!.hair!;
+    const { out } = down({ lost: LIMB.HEAD });
+    // The one run of vertices in the stream with the locks' own lengths between them.
+    const gap = (v: ArrayLike<number>, i: number, j: number) =>
+      Math.hypot(v[i] - v[j], v[i + 1] - v[j + 1], v[i + 2] - v[j + 2]);
+    const steps = Array.from({ length: 40 }, (_, k) => Math.floor(k * 130) * STRIDE);
+    const v = out.a;
+    let found = 0;
+    for (let at = 0; at + vertices.length <= out.length; at += STRIDE) {
+      found += +steps.every(i => Math.abs(gap(v, at, at + i) - gap(vertices, 0, i)) < 1e-3);
+    }
+    expect(found).toBe(1);
   });
 });

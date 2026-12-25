@@ -105,7 +105,9 @@ describe('the combat-ready idle of each class', () => {
       expect(aheadR).toBeLessThan(-0.05);
       expect(upR - upL).toBeGreaterThan(0.03);
       expect(elbows).toBeGreaterThan(15);
-      expect(apart).toBeGreaterThan(0.5);
+      // Nearer his trunk (the user, 2026-12-25): over 0.5 m before.
+      expect(apart).toBeGreaterThan(0.45);
+      expect(apart).toBeLessThan(0.52);
     }
   });
 

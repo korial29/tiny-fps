@@ -56,12 +56,18 @@ export interface Region {
   thin?: boolean;
   /** The limits (indices: bottom, top, sides) along which the ninja's plate has a rolled steel rim (rim.ts). */
   rim?: number[];
-  /** Rivets inside its rim, at its corners and along its top and bottom (rim.ts). */
-  rivets?: boolean;
-  /** A ridge down its middle at the spine (rim.ts): the ninja's back plate. */
-  spine?: boolean;
-  /** No plate: the ninja's sash, cloth in its own grey (SASH) off the skin (beltOff()), with no wall. */
+  /** No plate: the ninja's belt off the skin (beltOff()), with no wall. */
   belt?: boolean;
+  /** Of the belt, a band's colour as a share of the belt's: its rolled edges. */
+  crest?: number;
+  /** Worn with no armour too, on every map and from rank 1: the ninja's clothes (the belt is one). */
+  bare?: boolean;
+  /**
+   * The ninja's piece in its own stuff, matte, not his plates' near black: its colour, its rolled
+   * rim's (a share of the colour's), whether it takes his player's colour in deathmatch, and its
+   * layer when it is not matte (a steel's).
+   */
+  stuff?: { rgb: number[]; crest?: number; paint?: boolean; sheen?: number };
 }
 
 /** 0 below a, 1 above b, eased between (the kit's ease() over span()). */

@@ -1,6 +1,5 @@
 import { RIM } from '../ninja/data/pads';
-// The profile of the steel rims and the size of the rivets on the ninja's armour: the breastplate's
-// and back plate's (rim.ts) and, smaller, the face guard's (ninja/bezel.ts). Constants alone, so the
+// The profile of the rolled rims on the ninja's armour: his own plates' (rim.ts) and, smaller, the face guard's (ninja/bezel.ts). Constants alone, so the
 // guard takes them without the plates' code (which reads the guard's ideogram: an import cycle).
 
 /**
@@ -17,9 +16,5 @@ export const ROWS: [number, number, number, number][] = [
   [1, 0.35, -0.25, 0.7],
 ];
 
-/**
- * The rivets, close up only: their head's radius and height (m), how far in from the plate's edge
- * (past the rim), every how many degrees along its top and bottom (from `from` degrees off the
- * middle), and at its corners.
- */
-export const RIVET = { r: 0.0026, h: 0.0016, in: LIP.w + 0.0045, step: 22, from: 11, sides: 6 };
+/** The guard's rivets, close up only: their head's radius and height (m), its sides. */
+export const RIVET = { r: 0.0026, h: 0.0016, sides: 6 };

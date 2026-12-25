@@ -76,6 +76,15 @@ const pieceOf = (key: Shed['key'], lod: number): number[] => {
   return v;
 };
 
+/** The names his pieces have in the store: on the bone `j`, hung, thrown off. */
+const NAME = {
+  on: (key: string, lod: number, j: number) => `jarl ${key} ${lod} ${j}`,
+  hung: (key: string, lod: number, i: number) => `jarl ${key} ${lod} hung ${i}`,
+  loose: (key: string, lod: number) => `jarl loose ${key} ${lod}`,
+};
+/** Puts `v` in the store as `name`, as the frame that first shows it would. */
+const stow = (name: string, v: number[]) => void mesh(name, o => placeHunterPart(o, v, ORIGIN, ID));
+
 /** The axe in flight: finely drawn whatever his distance, it comes at the player. */
 const FLYING = 'jarl axe out';
 const flying = (o: Out, at: Vec3, q: Quat): void => placeHunterPart(o, axePart(3), at, q);
@@ -93,7 +102,7 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
     l = giant.look;
     for (const { key, at, rot } of giant.shed) {
       const v = pieceOf(key, lod);
-      rigid(`jarl loose ${key} ${lod}`, at, rot, (o, a, q) => placeHunterPart(o, v, a, q));
+      rigid(NAME.loose(key, lod), at, rot, (o, a, q) => placeHunterPart(o, v, a, q));
     }
   }
   const rot = s.rot as Quat[];
@@ -118,25 +127,28 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
       // His fist lower on the haft than it is modelled: the axe as far on, the way of its head.
       const on = low && key === 'axe' ? turn(rot[j], [0, 0, -low]) : [0, 0, 0];
       const spot = pos[j].map((v, i) => v + on[i]) as Vec3;
-      rigid(`jarl ${key} ${lod} ${j}`, spot, rot[j], (o, at, q) => placeHunterPart(o, v, at, q));
+      rigid(NAME.on(key, lod, j), spot, rot[j], (o, at, q) => placeHunterPart(o, v, at, q));
     }
     suit.hung.forEach((h, i) => {
       const [at, q] = hungAt(h, pos, rot);
-      rigid(`jarl ${key} ${lod} hung ${i}`, at, q, (o, a, r) => placeHunterPart(o, h.v, a, r));
+      rigid(NAME.hung(key, lod, i), at, q, (o, a, r) => placeHunterPart(o, h.v, a, r));
     });
   }
 };
 
 export const jarlSteps = (): (() => void)[] => [
-  // Into the store too: the frame it leaves his hand sends nothing new.
+  // Into the store too, all he may show: his first close view sent 9 MB in its frame, and the axe, mask,
+  // face and claws of his RISE 6 MB more (2026-12-25). The frame the axe leaves his hand sends nothing new.
   () => void mesh(FLYING, o => flying(o, ORIGIN, ID)),
   ...LODS.flatMap(lod => [
-    ...PARTS.map(
-      ([key, , build]) =>
-        () =>
-          void suitOf(key, lod, build),
+    ...PARTS.map(([key, , build]) => () => {
+      const { rigid, hung } = suitOf(key, lod, build);
+      rigid.forEach(([j, v]) => stow(NAME.on(key, lod, j), v));
+      hung.forEach((h, i) => stow(NAME.hung(key, lod, i), h.v));
+    }),
+    ...(Object.keys(loose) as Shed['key'][]).map(
+      key => () => stow(NAME.loose(key, lod), pieceOf(key, lod)),
     ),
-    ...(Object.keys(loose) as Shed['key'][]).map(key => () => void pieceOf(key, lod)),
   ]),
 ];
 

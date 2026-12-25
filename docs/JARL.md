@@ -82,5 +82,5 @@ OUT · STRIKE", "HE HOLDS <name> · FREE THEM", "OUT OF BREATH · STRIKE", and s
 ## Lots
 
 1. Rules, wire, bots, HUD (`builder`). 2. Model and axe (`sculptor`). 3. Arena (`level-designer`). 4. Poses
-(`animator`). 5. Axe in flight, marks (`render-engineer`). 6. Sounds, music (`sound-designer`). 7. Conquest wiring and briefing
-(`builder`). Then a real match watched, the bots' bench, the monkey on Landfall, the user's play, the PR.
+   (`animator`). 5. Axe in flight, marks (`render-engineer`). 6. Sounds, music (`sound-designer`). 7. Conquest wiring and briefing
+   (`builder`). Then a real match watched, the bots' bench, the monkey on Landfall, the user's play, the PR.

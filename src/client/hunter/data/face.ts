@@ -13,8 +13,8 @@ import type { Vec3 } from '../../mesh';
  * more in harmony with the body), and `back` of its place, clear of the mask's dished cheeks.
  */
 export const SEAT = {
-  size: [0.85, 0.8, 0.81] as Vec3,
-  ...{ chin: 1.586, at: 1.579, lift: 0.03, back: 0.013 },
+  size: [0.8, 0.8, 0.81] as Vec3,
+  ...{ chin: 1.586, at: 1.579, lift: 0.011, back: 0.013 },
 };
 
 /**
@@ -49,14 +49,14 @@ export const EYE_CORE: Vec3 = [0.42, 0.74, 0.86];
 export const RINGS: [number, number, number, number, number][] = [
   [1.632, 0.066, 0.05, 0.07, 0],
   [1.604, 0.066, 0.105, 0.076, 2],
-  [1.586, 0.05, 0.148, 0.078, 2],
-  [1.592, 0.066, 0.166, 0.08, 2],
-  [1.615, 0.088, 0.173, 0.09, 4],
-  [1.645, 0.112, 0.174, 0.108, 6],
-  [1.68, 0.124, 0.172, 0.126, 8],
-  [1.72, 0.126, 0.168, 0.152, 7],
-  [1.77, 0.125, 0.164, 0.178, 6],
-  [1.82, 0.125, 0.163, 0.2, 8],
+  [1.586, 0.044, 0.148, 0.078, 2],
+  [1.592, 0.055, 0.166, 0.08, 2],
+  [1.615, 0.074, 0.173, 0.09, 4],
+  [1.645, 0.098, 0.174, 0.108, 6],
+  [1.68, 0.113, 0.172, 0.126, 8],
+  [1.72, 0.121, 0.168, 0.152, 7],
+  [1.77, 0.1235, 0.164, 0.178, 6],
+  [1.82, 0.124, 0.163, 0.2, 8],
   [1.86, 0.121, 0.156, 0.2, 5],
   [1.9, 0.113, 0.139, 0.188, 4],
   [1.931, 0.095, 0.116, 0.157, 3],
@@ -101,7 +101,7 @@ export const BUMPS: [number, number, number, number, number][] = [
   [0, 1.695, 0.058, 0.045, 0.026],
   [0.117, 1.768, 0.024, 0.018, 0.015],
   [0.096, 1.716, 0.022, 0.026, -0.018],
-  [0.12, 1.654, 0.022, 0.018, 0.009],
+  [0.112, 1.664, 0.022, 0.02, 0.003],
   [0, 1.655, 0.05, 0.012, 0.006],
   [0, 1.607, 0.035, 0.02, 0.02],
   [0.05, 1.883, 0.035, 0.02, 0.004],
@@ -182,7 +182,7 @@ export const SPIKES: [number, number, number, number, number, number, number, nu
  * helmet's each is, metres of radius; how far off the scalp the first row and the second lie; how far
  * the side ones swell out at the cheek and the jaw before they fall.
  */
-export const LOCK = { fat: 0.0035, lie: [0.015, 0.028], swell: [0.03, 0.022] };
+export const LOCK = { fat: 0.0035, lie: [0.015, 0.028], swell: [0.038, 0.03] };
 /**
  * The dreadlocks on the top of the head (the user, 2026-12-23), both sides alike: combed back from
  * behind the crown, or from the middle of the scalp, over the skull, then down over the ones
@@ -208,19 +208,20 @@ export const UNDER = 1.836;
 
 /**
  * The neck's rings, from the shoulders up into the jaw, in the build space: height, half width, depth
- * ahead and behind of the head's axis. A column narrower than the jaw (the user, 2026-12-23: too
- * thick, a cone), about as big round as his biceps, the trapezius leaving it low; its foot goes into the bust's skin (BUST).
+ * ahead and behind of the head's axis. A column, no cone (the user, 2026-12-23),
+ * nearly as wide as the jaw so the head does not sit on a stalk (2026-12-25), its sides flowing into the
+ * trapezius in a short curve; its foot goes into the bust's skin (BUST).
  */
 export const NECK: [number, number, number, number][] = [
-  [1.56, 0.178, 0.116, 0.143],
-  [1.57, 0.157, 0.106, 0.133],
-  [1.577, 0.135, 0.1, 0.125],
-  [1.587, 0.106, 0.092, 0.115],
-  [1.6, 0.078, 0.083, 0.104],
-  [1.615, 0.068, 0.0785, 0.097],
-  [1.635, 0.065, 0.076, 0.091],
-  [1.675, 0.063, 0.071, 0.086],
-  [1.725, 0.059, 0.06, 0.074],
+  [1.56, 0.18, 0.116, 0.143],
+  [1.57, 0.162, 0.106, 0.133],
+  [1.577, 0.144, 0.1, 0.125],
+  [1.587, 0.116, 0.092, 0.115],
+  [1.6, 0.093, 0.083, 0.104],
+  [1.615, 0.082, 0.0785, 0.097],
+  [1.635, 0.078, 0.076, 0.091],
+  [1.675, 0.076, 0.071, 0.086],
+  [1.725, 0.068, 0.06, 0.074],
 ];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
 export const NECK_TURN = [1.6, 1.65, 1.7];

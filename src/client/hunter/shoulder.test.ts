@@ -177,8 +177,8 @@ it('has a neck in keeping with his shoulders (the user, 2026-12-25: a bit too lo
     }
     return out;
   };
-  // From the net's hem to the chin: 2 cm longer before.
+  // From the net's hem to the chin: 8 cm at first, then 6, still too long.
   const long = Math.min(...ys('Bare skull')) - Math.max(...ys('Yoke'));
-  expect(long).toBeGreaterThan(0.06);
-  expect(long).toBeLessThan(0.07);
+  expect(long).toBeGreaterThan(0.038);
+  expect(long).toBeLessThan(0.046);
 });

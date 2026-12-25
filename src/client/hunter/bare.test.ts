@@ -129,18 +129,18 @@ it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () =>
     points(parts[name]).filter(p => Math.abs(p[0]) < 0.03 && p[2] < 0);
   const jaw = Math.min(...ahead('Bare skull').map(p => p[1]));
   const collar = Math.max(...ahead('Yoke').map(p => p[1]));
-  expect(jaw - collar).toBeGreaterThan(0.06);
-  // A column (the user, 2026-12-23: too thick): 60 to 70 % of the face's width at its middle, and
-  // hardly wider where the trapezius leaves it.
+  expect(jaw - collar).toBeGreaterThan(0.038);
+  // A column under the jaw's corners, three quarters of the face's width (the user, 2026-12-25: at 60 %,
+  // a stalk), hardly wider where the trapezius leaves it.
   const width = (name: string, from: number, to: number) => {
     const at = points(parts[name]).filter(p => p[1] > from && p[1] < to);
     return Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0]));
   };
   const face = width('Bare skull', 0, 9);
   const low = NECK_TURN[0] + HEAD_RISE;
-  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeGreaterThan(0.6);
-  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeLessThan(0.7);
-  expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(0.85);
+  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeGreaterThan(0.72);
+  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeLessThan(0.8);
+  expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(1);
   // Its foot is in the shoulders' skin, and the stump of the body's own neck inside it.
   const skin = points(parts['Marine anatomy']);
   const foot = Math.min(...points(parts['Bare neck']).map(p => p[1]));

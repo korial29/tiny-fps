@@ -62,10 +62,10 @@ for (const talon of [false, true]) {
   });
 }
 
-it('has a neck about as big round as his biceps', () => {
+it('has a neck hardly bigger round than his biceps', () => {
   const girth = girthOf(cutAt(bareHead(1)['Bare neck'], [0, 1.9, 0], UP, 1), UP).girth / tall;
-  expect(girth).toBeGreaterThan(0.21);
-  expect(girth).toBeLessThan(0.23);
+  expect(girth).toBeGreaterThan(0.225);
+  expect(girth).toBeLessThan(0.245);
 });
 
 it('bends the inside of his upper arm without a step (the user, 2026-12-23: a corner by the biceps)', () => {

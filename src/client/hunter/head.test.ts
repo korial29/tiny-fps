@@ -25,12 +25,20 @@ it('has a head in keeping with his shoulders', () => {
   // Over the upper arms' tops, both sides.
   const shoulders = span(parts['Marine anatomy'], 0, (_, y) => y > 1.6 && y < 1.76);
   const [wide, high] = [span(face, 0, all), span(face, 1, all)];
-  // 0.194 (0.27 of the shoulders) and 0.284 m before.
-  expect(wide / shoulders).toBeGreaterThan(0.29);
+  // 0.194 (0.27 of the shoulders) and 0.284 m at first, then 0.218: too wide (the user, 2026-12-25).
+  expect(wide / shoulders).toBeGreaterThan(0.275);
+  expect(wide).toBeGreaterThan(0.202);
+  expect(wide).toBeLessThan(0.208);
   expect(high).toBeGreaterThan(0.3);
-  // The jaw nearly as wide as the cheekbones: 0.91 before.
+  // An oval, from the cheekbones down to the chin: 0.96 before, a block.
   const chin = Math.min(...face.filter((_, i) => i % STRIDE === 1));
-  expect(span(face, 0, (_, y) => y < chin + 0.07) / wide).toBeGreaterThan(0.93);
+  const jaw = span(face, 0, (_, y) => y < chin + 0.07);
+  expect(jaw / wide).toBeGreaterThan(0.85);
+  expect(jaw / wide).toBeLessThan(0.88);
+  // On a neck nearly as wide, under the jaw's corners: 0.62 of it before.
+  const neck = span(parts['Bare neck'], 0, (_, y) => y > chin + 0.035 && y < chin + 0.06);
+  expect(neck / jaw).toBeGreaterThan(0.85);
+  expect(neck / jaw).toBeLessThan(1);
   // The locks widen it, at the cheeks' height: 0.47 of the shoulders before.
   const cheeks = (_: number, y: number) => y > chin + 0.09 && y < chin + 0.16;
   const both = [...parts['Dreads1'], ...parts['Dreads-1']];

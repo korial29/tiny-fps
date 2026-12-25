@@ -2,8 +2,8 @@
 // then one event strikes the player. Works on a draft, which the caller owns.
 import {
   EVENT_WEIGHTS,
-  capitalMode,
   FACTIONS,
+  landsAt,
   NEIGHBOURS,
   NEUTRAL,
   POOLS,
@@ -56,13 +56,13 @@ export const expand = (c: Conquest) => {
 };
 
 /**
- * Whether `territory` may draw the offensive (offensive/data.ts OFFENSIVE_REGIONS): never the
- * capital whose attacks play the assault (Landfall's, data.ts capitalMode(); lot 5, 2026-12-20),
- * though a rival holding it might else draw it from the pools.
+ * Whether `territory` may draw the offensive (offensive/data.ts OFFENSIVE_REGIONS): never
+ * Landfall's capital (data.ts landsAt(); lot 5, 2026-12-20), which plays the Jarl's fight and the
+ * landing, though a rival holding it might else draw it from the pools.
  */
 export const offensiveOn = (territory: string): boolean =>
   OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '') &&
-  capitalMode(territory) != 'assault';
+  !landsAt(territory);
 
 /** The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone. */
 export const poolOn = <M extends Mission>(pool: readonly M[], territory: string): M[] =>
@@ -110,7 +110,7 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
     return {
       territory: id,
       kind: 'counter',
-      mode: capitalMode(id) == 'assault' ? 'assault' : modeFrom(c, POOLS.counter, id),
+      mode: landsAt(id) ? 'assault' : modeFrom(c, POOLS.counter, id),
       enemy,
     };
   }

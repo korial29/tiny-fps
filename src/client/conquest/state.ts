@@ -6,7 +6,8 @@ import { hash } from '../../shared/maths/hash';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { VIP_DOWNS } from '../../shared/vip/data';
 import { ESCORT_TIME } from '../../shared/vip/data';
-import { BOSS_DOWNS, BOSS_TIME } from '../../shared/boss/data';
+import { BOSS_DOWNS } from '../../shared/boss/data';
+import { BOSSES } from '../../shared/boss/kinds';
 import { ONLY_TIME } from '../../shared/assault/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
@@ -315,7 +316,7 @@ export const spreadOf = (c: Conquest): number[] =>
     .sort((a, b) => a[1] - b[1])
     .map(([o]) => o);
 
-/** An attack on a rival's capital: its champion guards it (CHAMPION_RANKS). */
+/** An attack on a rival's capital: taking it, the rival surrenders. */
 export const isCapital = (p: Pending): boolean =>
   p.kind == 'attack' && p.enemy !== undefined && CAPITAL[p.enemy] == p.territory;
 
@@ -354,7 +355,8 @@ const LIMITS: Record<GameMode, number> = {
 const TIMES: Partial<Record<GameMode, number>> = {
   assassination: ASSASSINATION_TIME,
   escort: ESCORT_TIME,
-  boss: BOSS_TIME,
+  // The only boss a pending match fights is the Jarl (the Dictator's fight is palace.ts).
+  boss: BOSSES.jarl.time,
   assault: ONLY_TIME,
 };
 
@@ -378,8 +380,10 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       // and the rank's weapons are conquest's alone (the user, 2026-12-16).
       ranked: true,
       botRankSpread: spreadOf(c),
-      // A rival's capital is guarded by its champion (room/champion.ts).
-      ...(isCapital(p) ? { champion: CHAMPION_RANKS } : {}),
+      // Driftwood Cove's attack is the Jarl's fight (capitalMode()).
+      ...(mode == 'boss' ? { boss: 'jarl' as const } : {}),
+      // A rival's capital is guarded by its champion (room/champion.ts); the Jarl guards his own.
+      ...(isCapital(p) && mode != 'boss' ? { champion: CHAMPION_RANKS } : {}),
       // A counter-attack on Landfall's capital: the rival lands first, the player defends.
       ...(p.kind == 'counter' && p.mode == 'assault' ? { landFirst: 1 } : {}),
       // One round of 5 minutes, won or lost (the user, 2026-12-24); Battle and multiplayer keep two.
@@ -398,10 +402,11 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
 
 /**
  * The bots' classes for a match: the player's allies play his faction; a rival's bots its own;
- * mercenaries (a neutral territory) the two rivals' classes, rebels all three factions'.
+ * mercenaries (a neutral territory) the two rivals' classes, rebels all three factions'. A raid's and
+ * a boss fight's foes are their mode's own.
  */
 const botRolesOf = (c: Conquest, p: Pending): Rules['botRoles'] => {
   const rivals = FACTIONS.filter(f => f != c.role);
   const foes = p.enemy !== undefined ? [p.enemy] : p.kind == 'uprising' ? [...FACTIONS] : rivals;
-  return { mates: c.role, ...(p.mode == 'survival' ? {} : { foes }) };
+  return { mates: c.role, ...(p.mode == 'survival' || p.mode == 'boss' ? {} : { foes }) };
 };

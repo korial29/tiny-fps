@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ticks, join } from '../../../../test/room';
 import { player } from '../../../../test/snapshot';
-import { ACT, ATTACKERS, PHASE } from '../../boss/data';
+import { ACT, ATTACKERS, BARS, PHASE } from '../../boss/data';
 import { JARL_LAIRS, ROAR } from '../../boss/jarl/data';
 import { raid } from '../../boss/jarl/state';
 import type { Raid } from '../../boss/jarl/state';
@@ -102,7 +102,7 @@ describe('the bots against the Jarl', () => {
     expect(room.players()).toHaveLength(5);
     ticks(room, ROAR + 12 * TICK_HZ);
     expect(throne.phase).toBe(PHASE.HUNT);
-    expect(throne.hp).toBeLessThan(320);
+    expect(throne.hp).toBeLessThan(BARS[PHASE.HUNT]);
     const mate = reds.find(r => !r.state.down)!;
     throne.go(ACT.HOLD, 100);
     const { x, y, z } = mate.state;

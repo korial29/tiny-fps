@@ -112,7 +112,7 @@ describe('the Jarl: the common frame', () => {
     room.harm(boss, 1000, reds[0]);
     expect([throne.act, throne.t]).toEqual([ACT.BROKEN, BROKEN]);
     ticks(room, BROKEN);
-    expect([throne.phase, throne.act, throne.hp]).toEqual([PHASE.RAGE, ACT.RISE, 300]);
+    expect([throne.phase, throne.act, throne.hp]).toEqual([PHASE.RAGE, ACT.RISE, BARS[PHASE.RAGE]]);
     expect(throne.execute()).toBe(false);
     ticks(room, 121);
     room.harm(boss, 1000, reds[0]);
@@ -139,7 +139,7 @@ describe('the Jarl: the common frame', () => {
     const { room, throne, boss, reds } = setup();
     room.harm(boss, 1000, reds[0]);
     throne.execute();
-    expect([throne.phase, throne.hp]).toEqual([PHASE.RAGE, 255]);
+    expect([throne.phase, throne.hp]).toEqual([PHASE.RAGE, Math.round(BARS[PHASE.RAGE] * 0.85)]);
   });
 });
 

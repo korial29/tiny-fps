@@ -23,7 +23,7 @@ handlers by kind. The Dictator's fight must not change: its tests pass untouched
 ## The shape
 
 Red is the player and three bots; no guards, no throne. The Jarl stands in the arena, roars (2 s,
-untouchable) and fights. A bar a phase, **HUNT** 320 then **RAGE** 300; 4 to 5 minutes, clock 480 s.
+untouchable) and fights. A bar a phase, **HUNT** 440 then **RAGE** 410 (320 and 300 at first); 4 to 5 minutes, clock 480 s.
 Empty, a bar leaves him BROKEN (7 s, 12 s on the last), executed or not as the Dictator is:
 executed before the last bar, the next starts at 85 %; the last execution is the win, the person's alone.
 
@@ -61,6 +61,17 @@ The axe breaks and his mask with it, in the RISE.
 - **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. A
   wall between them saves.
 
+## Settled in lot 1 (2026-12-25)
+
+- **Killing shots**: what kills any man outright (a full-drawn arrow, a harpoon) takes 8 from him
+  (`BRUNT`), a proposal of this lot. Unlimited, such a hit was read as a fall: it took nothing and put him back at
+  his place, and it left his count of half points broken, so that later gun and blade hits took nothing.
+- **A sweep or a grab** that catches no one is followed by REST 2 s and 10 posture, also proposals of this lot.
+- He walks at 5.4 m/s (`JARL_PACE`).
+- **The arena is a placeholder** on Landfall (`JARL_LAIRS`), until lot 3; `mapOf()` takes the boss, for a variant.
+- Numbers: `src/shared/boss/jarl/data.ts`. Acts: `src/shared/room/boss/jarl/`. The grip, shared by the host and
+  the prediction: `src/shared/boss/jarl/grasp.ts`. Bots: `src/shared/bot/boss/jarl.ts`. Bench: docs/BOTS.md.
+
 ## Telling the player
 
 The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS
@@ -69,5 +80,5 @@ OUT · STRIKE", "HE HOLDS <name> · FREE THEM", "OUT OF BREATH · STRIKE", and s
 ## Lots
 
 1. Rules, wire, bots, HUD (`builder`). 2. Model and axe (`sculptor`). 3. Arena (`level-designer`). 4. Poses
-(`animator`). 5. Axe in flight, marks (`render-engineer`). 6. Sounds, music (`sound-designer`). 7. Conquest wiring and briefing
-(`builder`). Then a real match watched, the bots' bench, the monkey on Landfall, the user's play, the PR.
+   (`animator`). 5. Axe in flight, marks (`render-engineer`). 6. Sounds, music (`sound-designer`). 7. Conquest wiring and briefing
+   (`builder`). Then a real match watched, the bots' bench, the monkey on Landfall, the user's play, the PR.

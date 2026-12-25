@@ -26,13 +26,13 @@ const jarl = (over: Partial<BossState> = {}, his: Partial<JarlState> = {}): Boss
 
 describe('the Jarl’s bar', () => {
   it('has a segment for each of his two phases', () => {
-    expect(bossLine(jarl({ hp: 80 }))).toMatchObject({
+    expect(bossLine(jarl({ hp: BARS[PHASE.HUNT] / 4 }))).toMatchObject({
       fills: [0.25, 1],
-      text: 'THE HUNT · 80/320',
+      text: `THE HUNT · ${BARS[PHASE.HUNT] / 4}/${BARS[PHASE.HUNT]}`,
     });
-    expect(bossLine(jarl({ phase: PHASE.RAGE, hp: 150 }))).toMatchObject({
+    expect(bossLine(jarl({ phase: PHASE.RAGE, hp: BARS[PHASE.RAGE] / 2 }))).toMatchObject({
       fills: [0, 0.5],
-      text: 'THE RAGE · 150/300',
+      text: `THE RAGE · ${BARS[PHASE.RAGE] / 2}/${BARS[PHASE.RAGE]}`,
     });
   });
 

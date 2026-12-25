@@ -44,3 +44,46 @@ Bar of two segments, "KAZEHIME". A line by act: "BREAK THE SHRINES · 2 LEFT", "
 
 Prediction: the gust, the storm and the updrafts move the player, so they are pure functions of the snapshot's state,
 run alike by the room and the predictor.
+
+## Settled with the rules (2026-12-25)
+
+Where this section and the proposals above differ, this one is what is played. The numbers are in `src/shared/boss/kaze/data.ts`
+and `BARS`, tuned by [bot matches](BOTS.md) for 4 to 5 minutes and 3 to 5 downs a phase.
+
+- **Bars 230 and 320**, for 300 and 380: bots won one fight in six with the first figures.
+- **A shrine is a body of the room**, 0.6 m round and 2.2 m high, that never moves: every weapon, blade and claw hurts it by its own
+  rules, with no case of its own. 24 health, none lost while its priest is up; an arrow or a harpoon that kills any man takes 8.
+- **Three raises in all**: the first and two more. The third time she gets up she circles the altar, 0.4 m up, touchable by all.
+- **When a blade or a claw reaches her**: fallen (9 s, damage as on a knee), after her last shrines, on her knee, spent, and from an
+  updraft. The guns reach her in the eye throughout.
+- **A hit from the air** counts twice, not 1.5 times: a blade gets there for a few seconds only. It fills three times the
+  posture, and in the eye nothing else fills it, so that the ride is what brings her down.
+- **Blades run on the floor.** They come down from her hands over the first 3 m: who stands right under her is safe. A cover
+  stops them. A feather takes 1 health, not 2: five of them are the hardest to leave.
+- **The gust** is 4.5 m/s, under a run (6), the same everywhere, toward the red she marks; a box within 4 m upwind shelters. It moves
+  nobody through a box nor off the floor of the arena. None in the eye, where it would carry reds into the storm.
+- **The eye** closes from 30 m at 4 m/s, rests 9 s, glides. **The updrafts stand still**, told 1 s as it comes to rest, 3.2 m
+  either side of its middle, 7.5 s: a fixed column is easier to read, and exact in the prediction. The storm stuns nobody and
+  leaves 5 s to a red who has just come back.
+- **One attack at a time**, a pause after each (2.4 s, then 2 s), another red each time. Her dive's lane is fixed as it is told; a cover
+  ends it. 0.6 s at least between two blows on one red.
+- **Her end**: 3 s of farewell. The fight waits for the first input of a person, as the others'.
+
+| Act                         | Tell                    | Dodge                                   | Damage                         |
+| --------------------------- | ----------------------- | --------------------------------------- | ------------------------------ |
+| CRESCENTS, 3                | 0.7 s each              | flat: jump; upright: side-step; a cover | 2                              |
+| GUST                        | 1 s                     | a cover, or run against it              | none, pushes 4.5 m/s for 1.5 s |
+| FEATHERS, 2 fans of 5       | 0.7 s each              | stand between two; a cover              | 1                              |
+| WHEEL, 2 under half her bar | 1 s                     | one of its three doors; a cover         | 2                              |
+| DIVE                        | 0.9 s                   | leave the lane (1.1 m each side)        | 3, a stumble of 0.5 s          |
+| The storm                   | the circle on the floor | stay in it                              | 1 a second                     |
+
+### What the arena, the model and the animator hold to
+
+- **Arena.** `src/shared/altar/` is a placeholder. Hers needs one flat floor at one height under the whole fight (the blades run at
+  `Lair.arena`'s height), `Lair.bounds`, three places in `Lair.shrines`, covers over 2.2 m, room for a circle of 9 m to glide, nothing over
+  the fight below 7 m, and red's racks near its spawns: who comes back crosses the storm.
+- **Model.** Her feet are at the body's place, her hands 1.6 m over them, her hit body 0.55 by 3 m. A player with `shrine` set is
+  drawn as a shrine, not as a soldier.
+- **Animator.** Each act's ticks left are in `BossState.t`; the blades, the gust, the eye, the updrafts and the lane carry their own
+  exact clocks in `BossState.kaze`. Draw the blades with `reachOf`, `waysOf` and `footOf` (`boss/kaze/gales.ts`), the rule's own.

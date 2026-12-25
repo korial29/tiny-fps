@@ -128,6 +128,7 @@ export const thinking = {
         kind: throne.kind,
         raid: throne.jarl,
         dread: throne.dread,
+        kaze: throne.kaze,
         phase: throne.phase,
         act: throne.act,
         t: throne.t,

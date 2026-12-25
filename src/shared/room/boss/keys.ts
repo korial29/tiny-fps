@@ -34,6 +34,8 @@ const LOOSE: ReadonlySet<number> = new Set([ACT.FIGHT, ACT.REST, ACT.BARE]);
 /** Whether `throne`'s act holds him still. */
 const held = (throne: Throne): boolean =>
   throne.kind === 'dreadnought' ||
+  // Her flight moves her (kaze/flight.ts); on the floor she lies or kneels.
+  throne.kind === 'kazehime' ||
   (throne.kind === 'jarl' && !LOOSE.has(throne.act) && throne.act !== ACT.FLURRY) ||
   throne.act === ACT.WINDUP ||
   throne.act === ACT.AIM ||

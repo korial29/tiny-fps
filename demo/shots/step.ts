@@ -2,7 +2,7 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
-import { machineAt } from '../shots-machine';
+import { machineAt, machineTold } from '../shots-machine';
 import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
@@ -259,7 +259,7 @@ export const step = (cam: Cam & Fly) => {
     guns!.fire(st.tracer, burst, st.me!);
   }
   // The Jarl's fight (Fly.raid), told before he is drawn.
-  const told = raidOf(cam.raid, squad, st.now, st.elapsed);
+  const told = raidOf(cam.raid, squad, st.now, st.elapsed) ?? machineTold(cam.machine);
   rd.frame(
     eye,
     look,
@@ -281,7 +281,7 @@ export const step = (cam: Cam & Fly) => {
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
     // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
-    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !cam.raid
+    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !told
       ? undefined
       : {
           bases: [],

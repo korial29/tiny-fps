@@ -4,10 +4,13 @@
 import type { executioner } from '../src/client/pose/report/execution';
 import type { DREAD_MOVES } from '../src/client/pose/report/dread';
 import type * as State from '../src/client/dread/state';
-import { DREAD_GIRTH } from '../src/shared/boss/dread/data';
+import { ACT } from '../src/shared/boss/data';
+import { DREAD_GIRTH, MISSILES, SLAM } from '../src/shared/boss/dread/data';
+import { RING_LIFE } from '../src/shared/boss/dread/ring';
 import { DOWN_TICKS } from '../src/shared/constants/guns';
 import { TICK_HZ } from '../src/shared/constants/core';
-import type { PlayerState } from '../src/shared/types';
+import type { BossState, PlayerState, Ring, Strike } from '../src/shared/types';
+import { setBoss } from '../src/client/survival/look';
 import type { World } from '../src/shared/world';
 import type { Fly } from './shots-types';
 
@@ -24,6 +27,53 @@ const [exec] = Object.values(
     eager: true,
   }),
 );
+
+/** Where its missiles fall, off it (its right, ahead): two on who stands before it, the rest round him. */
+const FALLS = [
+  [0.4, 13],
+  [3.6, 10.5],
+  [-4.4, 12],
+  [-1.5, 8],
+  [5.4, 15.5],
+  [-5, 17],
+];
+/** What the room would add to the word of its acts: the missiles' marks, its fist's rings (room/boss/dread/). */
+let strikes: Strike[] = [];
+let rings: Ring[] = [];
+let act = -1;
+let told: { tick: number; over: boolean; boss: BossState; players: PlayerState[] } | undefined;
+const tells = (k: number, me: PlayerState, word: Partial<BossState>): BossState => {
+  const { x, y, z } = me;
+  const [s, c] = [Math.sin(me.yaw), Math.cos(me.yaw)];
+  strikes = strikes.map(q => ({ ...q, t: q.t - 1 })).filter(q => q.t > 0);
+  rings = rings.map(r => ({ ...r, t: r.t + 1 })).filter(r => r.t < RING_LIFE);
+  if (word.act !== act) {
+    act = word.act!;
+    if (act === ACT.MISSILES) {
+      strikes = FALLS.slice(0, MISSILES.n).map(([aside, ahead], i) => ({
+        ...{ x: x + c * aside - s * ahead, y, z: z - s * aside - c * ahead },
+        t: MISSILES.wind + i * MISSILES.gap,
+      }));
+    } else if (act === ACT.SLAM) {
+      rings.push({ x, y, z, t: 0 });
+      again = k + SLAM.gap;
+      twice = word.t! > SLAM.ticks + 8;
+    }
+  }
+  if (twice && k === again) {
+    rings.push({ x, y, z, t: 0 });
+  }
+  return {
+    ...{ wave: 0, left: 0, hp: 200, foe: -1, stones: 0, bursts: [], strikes },
+    ...(word as Pick<BossState, 'phase' | 'act' | 't'>),
+    dread: { ...word.dread!, rings },
+  };
+};
+let [again, twice] = [0, false];
+
+/** The snapshot of its fight as machineAt() last moved it on, as CtfScene.duel; none without one. */
+export const machineTold = (cam: Fly['machine']): object | undefined =>
+  cam && on ? told : undefined;
 
 let on: { cam: Fly['machine']; k: number; killer?: ReturnType<typeof executioner> } | undefined;
 
@@ -43,6 +93,8 @@ export const machineAt = (
   const to = Math.floor(elapsed * TICK_HZ + 1e-6);
   if (on?.cam !== cam || to < on.k) {
     on = { cam, k: -1 };
+    [strikes, rings, act, told, twice] = [[], [], -1, undefined, false];
+    setBoss(me.id, 'dreadnought');
     state.setDread(undefined);
     Object.assign(me, { x, y, z, yaw: (cam.yaw * Math.PI) / 180, vx: 0, vy: 0, vz: 0 });
     Object.assign(me, { ground: true, dread: true, wield: false });
@@ -65,7 +117,9 @@ export const machineAt = (
     }
     me.y = y;
     on.killer?.step(k);
-    state.tellDread(me.id, move.dread!.word(k, me));
+    const boss = tells(k, me, move.dread!.word(k, me));
+    state.tellDread(me.id, boss);
+    told = { tick: k & 0xffff, over: false, boss, players: [{ ...me }] };
   }
   if (!on.killer) {
     return [me];

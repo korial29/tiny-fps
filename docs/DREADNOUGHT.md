@@ -132,4 +132,19 @@ behind the loading screen; the torn plates and the rams are built there too.
   left out, and `periodic` counts from the third time round, since it does not breathe.
 - **Cameras**: `npm run shots -- --target dread-acts --cams dreadgun --frames 100 --fps 20 --warmup 8 --pixel`; `<move>20` is
   from 20 m, `<move>side`, `<move>back` and `<move>close` go round it. One camera a run.
-- **Not drawn yet**: its tracers, missiles and laser; `drawn.at` gives the points they leave from.
+
+## What it fires, drawn (2026-12-25)
+
+`src/client/boss/dread/`, in the yard's chunk (`Decor.storm`, `highline.ts`), from the snapshot at the rules' own places and
+sizes: what one sees is what hits. The looks are in its `data.ts`, `battle.test.ts` holds it to `shared/boss/dread/data.ts`.
+
+- `track.ts` reads the snapshots and runs the laser's and the gun's line on between two of them. Everything else is a function
+  of the drawn clock: nothing is stepped, nothing is made in a frame.
+- `beam.ts`: the laser at 1.25 m up to what stops it, its line on the floor, chevrons for the way it will turn, the burn it leaves.
+- `gun.ts`: dashes and arc told, muzzle, tracers from the muzzle to the rule's line, impacts.
+- `salvo.ts`: marks of 1.8 m that fill, a light over each that sinks, the missiles out of the racks and their bursts.
+- `floor.ts`: the stomp's 3.5 m, the slam's ring at `ringR()` and stopped by covers, the charge's lane, the cracks.
+- `heat.ts`: steam and rings that close on the reactor while it vents, the bare core's pulse, hits by plate, the front torn
+  off, the end. `motes.ts`: the 420 sparks and puffs that all of it shares.
+- **See it**: `demo/?conquest=dreadnought&fight=1` (the Hyoko against it; `&faction=krigare`), or the cameras above.
+- **Room**: the yard's frame buffers start at `BOSS_TAIL`, as the den's.

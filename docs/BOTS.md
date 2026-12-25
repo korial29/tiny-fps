@@ -143,6 +143,29 @@ far more matches to separate a lean from chance. The first 8 matches are distinc
 replays match n, so 12 matches are 8 distinct ones (the user, 2026-12-09: fewer matches, stop
 early when the answer is clear).
 
+### Duels
+
+`npm run duel` balances the tactics' classes without a whole match (the user, 2026-12-25): the
+conquest's armies of two classes (`armyOf()`: Assault, Scouts and Heavy, 11 fighters a side) are set
+down 40 to 60 m apart in sight of each other on an open map, sent at each other, and fight for 60 s at
+most, with no commander, purchase, vehicle nor point. Each seed is played twice with the sides swapped,
+so that seat and ground cancel, and the same options give the same figures.
+
+- `DUEL`: fights a pair, 30 by default (error about 9 points on the wins; 100 give 5, 200 give 3.5).
+- `DUEL_PAIR`: one pair, `marine-ninja` for instance; else marine-ninja, hunter-ninja, hunter-marine.
+- `DUEL_SQUAD`: `assault`, `scouts` or `heavy`, two squads of that kind a side; else the whole army.
+- `DUEL_RANK` (7), `DUEL_MAP` (`highline` and `seraphfall` in turn), `DUEL_SEED` (1), `DUEL_OUT` for
+  every fight's numbers (`node_modules/.cache/duel.json`).
+
+It prints for each pair the first class's share of the wins with its standard error (a draw is half a
+win), its kills for each of the other's, the median length, then each squad's kills for its own losses
+and each weapon's share of the kills. Tune on runs of 30, one change a run, and size the change on the
+kill ratio, which is less noisy than the wins; then confirm the final values once, on 100 fights with a
+seed not tuned on. A duel says nothing of points, incomes nor purchases, and a small lead in a duel
+snowballs in a match: a few full matches still confirm a final value. The numbers are in
+`test/duel/data.ts`; the squads stand 15 m apart in their line because at 6 m the armies met in one
+knot, where bombs and discs decided.
+
 Sources: [UT2004 bot internal variables](<https://wiki.beyondunreal.com/UE2:Bot_internal_variables_(UT2004)>),
 [UT2003 AI for level designers](https://www.zx.net.nz/mirror/unreal.epicgames.com/ut2ai.htm),
 [CTFSquadAI](https://beyondunrealwiki.github.io/pages/ctfsquadai.html),

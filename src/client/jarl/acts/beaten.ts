@@ -66,7 +66,11 @@ export const kneel: Scene = m => {
     hips: [0.02 * drift(T, 140, 0.6), 0.05 * try1, 0],
     pelvis: [0.1 * hit - 0.12 * try1, 0.1 * drift(T, 147, 0.7), 0.1 * drift(T, 141, 0.5)],
     spine: [0.14 * hit - 0.05 * try1, 0.05 * drift(T, 142, 0.5), 0],
-    chest: [0.16 * knock(t, z + 0.03, 0.6) - 0.08 * bump(t, 0, 0.36), 0, 0],
+    chest: [
+      0.16 * knock(t, z + 0.03, 0.6) - 0.08 * bump(t, 0, 0.36),
+      0.13 * drift(T, 149, 0.9),
+      0.08 * drift(T, 150, 1.1),
+    ],
     neck: [0.18 * knock(t, z + 0.07, 0.6), 0, 0],
     head: [
       0.24 * knock(t, z + 0.1, 0.7) - 0.3 * bump(t, 0, 0.4) - 0.28 * try1,
@@ -272,6 +276,14 @@ export const rise: Scene = m => {
   }
   b.axe = b.axe.slice();
   b.axe[0] = at < R.torn + 0.1 ? 1 : 0;
+  // Its head comes round ahead of him, off the floor and across.
+  b.axe[3] += 0.1 * bump(at, 0, R.gathered);
+  b.axe[2] += 1.3 * bump(at, 0, R.gathered);
+  b.hips = b.hips.slice();
+  b.hips[1] += 0.12 * bump(at, 0, R.gathered);
+  b.pelvis = [b.pelvis[0] - 0.28 * bump(at, 0, R.gathered), ...b.pelvis.slice(1)];
+  b.armR = b.armR.slice();
+  b.armR[1] += 0.36 * bump(at, 0, R.gathered);
   b.axe[7] = 1 - eased(at, [0.05, R.gathered]);
   if (m.felled && own < R.floored) {
     const v = own / R.floored;

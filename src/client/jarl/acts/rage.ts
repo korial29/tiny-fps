@@ -85,37 +85,33 @@ export const raked: Scene = m =>
 export const windHowl: Scene = m => {
   const u = into(m, HOWL.wind / TICK_HZ);
   const deep = plus(HOWL_IN, { hips: [0, -0.05, 0.02], chest: [0.06], head: [0.06] });
-  const b = course(
-    [
-      [0, m.stand],
-      [0.42, HOWL_IN],
-      [HOWL.wind / TICK_HZ, deep],
-    ],
-    u,
-    0.04,
-  );
+  const keys: [number, Stance][] = [
+    [0, m.stand],
+    [0.42, HOWL_IN],
+    [HOWL.wind / TICK_HZ - 0.06, deep],
+    [HOWL.wind / TICK_HZ, deep],
+  ];
+  // His legs give first, his pelvis after them.
+  const b = { ...course(keys, u, 0.04), pelvis: course(keys, u - 0.1, 0.04).pelvis };
   return strained(b, m.T, 1.4 * eased(u, [0.2, 0.75]));
 };
 export const howl: Scene = m => {
   const long = HOWL.ticks / TICK_HZ;
   const u = into(m, long);
-  const b = course(
+  const keys: [number, Stance][] = [
+    [0, plus(HOWL_IN, { hips: [0, -0.05, 0.02], chest: [0.06], head: [0.06] })],
+    [0.17, HOWLING],
     [
-      [0, plus(HOWL_IN, { hips: [0, -0.05, 0.02], chest: [0.06], head: [0.06] })],
-      [0.17, HOWLING],
-      [
-        0.62,
-        plus(HOWLING, {
-          chest: [-0.03, 0.05],
-          armR: [0.03, 0.05, 0.03],
-          armL: [-0.02, 0.07, 0.02],
-        }),
-      ],
-      [long + 0.02, mixed(HOWLING, m.stand, 0.45)],
+      0.62,
+      plus(HOWLING, {
+        chest: [-0.03, 0.05],
+        armR: [0.03, 0.05, 0.03],
+        armL: [-0.02, 0.07, 0.02],
+      }),
     ],
-    u,
-    0.03,
-  );
+    [long + 0.02, mixed(HOWLING, m.stand, 0.45)],
+  ];
+  const b = { ...course(keys, u, 0.03), pelvis: course(keys, u - 0.07, 0.03).pelvis };
   const k = eased(u, [0.06, 0.18]) * (1 - eased(u, [0.6, long]));
   return plus(strained(b, m.T, 1.7 * k), {
     pelvis: [

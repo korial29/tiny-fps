@@ -23,14 +23,14 @@ export const BONES = {
 export const TURNS = {
   elbow: 2.55,
   round: 0.44,
-  shoulder: [-1.5, 1.5],
+  shoulder: [-1.42, 1.5],
   back: 0.85,
   hip: [-0.66, 0.74],
   wrist: [-0.32, 0.58],
   bend: [-1.1, 1.05],
   roll: [-1.38, 1.36],
   /** How fast his elbows swing round and his hands turn, radians a second. */
-  swing: 40,
+  swing: 50,
   twist: 34,
 };
 /**
@@ -111,7 +111,7 @@ export const RAGING: Stance = {
   neck: [0.1, -0.06, 0],
   head: [-0.38, -0.1, 0],
   ...both(
-    arm([0.56, 1.44, -0.5], [1, -0.4, 0.6], [-0.8, 0.5, -0.1]),
+    arm([0.56, 1.44, -0.5], [1, -0.7, 0.2], [-0.8, 0.5, -0.1]),
     arm([-0.66, 1.2, -0.32], [-1, 0, 0.7], [0.8, 0.4, -0.3]),
   ),
 };

@@ -118,6 +118,8 @@ def leg(f, j, near):
 
 def trunk(f, j):
     pelvis, spine, chest, neck = j[PELVIS], j[SPINE], j[CHEST], j[NECK]
+    if f.turn < 0:
+        return back(f, j)
     f.solid(pelvis - (0, 3, 0), spine, 13.5, 13, HIDE, 1)
     f.solid(spine, chest, 12.5, 16, HIDE, 1)
     for r in (-8, 8):
@@ -129,6 +131,25 @@ def trunk(f, j):
     way = spine - pelvis
     f.solid(pelvis + way * 0.1, pelvis + way * 0.55, 14, 13.6, LEATHER, 1, True)
     f.solid(pelvis + way * 0.35 + (11, 0, 3), pelvis + way * 0.35 + (12, 0, 1), 5, 5, RED, 1, True)
+
+
+def back(f, j):
+    """The trunk seen from behind (the defence, the frontier): the two sides of a broad back down to the waist, the furrow
+    between them, the harness crossed over it and its red clasp."""
+    pelvis, spine, chest, neck = j[PELVIS], j[SPINE], j[CHEST], j[NECK]
+    f.solid(pelvis - (0, 3, 0), spine, 13.5, 12.5, HIDE, 1)
+    f.solid(spine, chest, 12.5, 14, HIDE, 1)
+    top = chest + (neck - chest) * 0.7
+    for r in (8, -8):
+        f.solid(spine + (0, 3, r * 0.4), top + (0, 0, r * 1.3), 10.5, 12.5, HIDE, 1)
+    f.solid(neck - (1, 2, 0), j[HEAD], 8, 7, Stuff(('#0d0d0f', '#2d221e', '#443422'), (0.5, 0.95)), 1)
+    furrow = [f.at(spine + (chest - spine) * t + (-12, 0, 0)) for t in (0.1, 0.6)]
+    f.line([p[:2] for p in furrow], HIDE.tones[0], 1, furrow[0][2] + 14, 1.2)
+    for r in (-1, 1):
+        f.solid(top + (-5, 3, 14 * r), spine + (-6, 2, -9 * r), 2.4, 2.4, LEATHER, 1, True, lift=11)
+    f.solid(chest + (-9, 0, 1), chest + (-9, -4, 1), 3, 2.6, RED, 1, True, lift=15)
+    way = spine - pelvis
+    f.solid(pelvis + way * 0.1, pelvis + way * 0.55, 14, 13.6, LEATHER, 1, True)
 
 
 def arm(f, j, near, lift=0):

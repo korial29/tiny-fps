@@ -18,6 +18,8 @@ from .assault_fighters import HYOKO as ASSAULT_HYOKO, KRIGARE as ASSAULT_KRIGARE
 from .assault_fighters import briefing_assault_hyoko, briefing_assault_krigare
 from .assault_moves import ACTORS as ASSAULT_ACTORS
 from .assault_moves import briefing_assault
+from .defence_fighters import HYOKO as DEFENCE_HYOKO, KRIGARE as DEFENCE_KRIGARE
+from .defence_fighters import briefing_defence_hyoko, briefing_defence_krigare
 from .defence_moves import ACTORS as DEFENCE_ACTORS, briefing_defence
 from .dictator import dictator
 from .frontier_moves import ACTORS as FRONTIER_ACTORS, briefing_frontier
@@ -34,12 +36,14 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
             ('briefing-assault', briefing_assault), ('briefing-frontier', briefing_frontier), ('briefing-defence', briefing_defence),
             ('briefing-uprising', briefing_uprising), ('briefing-raid', briefing_raid),
             ('briefing-assault-krigare', briefing_assault_krigare), ('briefing-assault-hyoko', briefing_assault_hyoko),
+            ('briefing-defence-krigare', briefing_defence_krigare), ('briefing-defence-hyoko', briefing_defence_hyoko),
             ('conquest-lost', conquest_lost), ('the-palace', the_palace),
             ('victory-terran', victory_terran), ('victory-hyoko', victory_hyoko), ('victory-krigare', victory_krigare))
 
 ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 1,
         'advisor-krigare': 1, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 1, 'briefing-uprising': 1,
         'briefing-raid': 1, 'briefing-assault-krigare': 1, 'briefing-assault-hyoko': 1,
+        'briefing-defence-krigare': 1, 'briefing-defence-hyoko': 1,
         'conquest-lost': 1, 'the-palace': 1,
         'victory-terran': 1, 'victory-hyoko': 1, 'victory-krigare': 1}
 
@@ -48,18 +52,19 @@ ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 
 # intros in one file came to 392 KB gzip): the intros, the advisors, the briefings' scenes (one a
 # kind of match, the user, 2026-12-16) and the endings (lost, done), each in demo/conquest/story/
 # under its name, loaded by story/load.ts. The Dictator's sheet stays here until a screen shows it.
-# A briefing's picture with a faction's own fighters is named after it (the user, 2026-12-25): the assault first.
+# A briefing's picture with a faction's own fighters is named after it (the user, 2026-12-25).
 # The victories (the Dictator beaten in his palace, one a faction, 2026-12-20) are shown once the
 # boss match is hooked to the conquest's flow (a later lot), each previewed by ?conquest=victory.
 # The advisors: the briefings' portrait, and full screen at the big moments (the user, 2026-12-21).
 SHIPPED = ('intro-terran', 'intro-hyoko', 'intro-krigare', 'advisor-terran', 'advisor-hyoko', 'advisor-krigare',
            'briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid',
-           'briefing-assault-krigare', 'briefing-assault-hyoko',
+           'briefing-assault-krigare', 'briefing-assault-hyoko', 'briefing-defence-krigare', 'briefing-defence-hyoko',
            'conquest-lost', 'the-palace', 'victory-terran', 'victory-hyoko', 'victory-krigare')
 # The pictures whose figures move (the user, 2026-12-21; actors.py), each with its figures: exported beside
 # the picture as <name>-actors.ts.
 ACTING = {'briefing-assault': ASSAULT_ACTORS, 'briefing-assault-krigare': ASSAULT_KRIGARE,
           'briefing-assault-hyoko': ASSAULT_HYOKO, 'briefing-defence': DEFENCE_ACTORS,
+          'briefing-defence-krigare': DEFENCE_KRIGARE, 'briefing-defence-hyoko': DEFENCE_HYOKO,
           'briefing-uprising': UPRISING_ACTORS, 'briefing-raid': RAID_ACTORS, 'briefing-frontier': FRONTIER_ACTORS,
           'victory-krigare': KRIGARE_ACTORS, 'victory-terran': TERRAN_ACTORS,
           'victory-hyoko': HYOKO_ACTORS}

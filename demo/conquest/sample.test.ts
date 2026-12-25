@@ -35,6 +35,7 @@ describe('the dev samples', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);
     expect(sample('briefing').c?.role).toBe(ROLE.MARINE);
+    expect(sample('defence', 'krigare').c).toMatchObject({ role: ROLE.HUNTER, phase: 'fight' });
   });
 
   it('give each faction a won conquest for its victory', () => {

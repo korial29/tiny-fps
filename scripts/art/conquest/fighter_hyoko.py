@@ -107,6 +107,8 @@ def leg(f, j, near):
 
 def trunk(f, j):
     pelvis, spine, chest, neck = j[PELVIS], j[SPINE], j[CHEST], j[NECK]
+    if f.turn < 0:
+        return back(f, j)
     f.solid(pelvis - (0, 4, 0), spine, 12.4, 11, CLOTH, 1)
     f.solid(spine, chest, 11, 13, MAIL, 1)
     for r in (-7, 7):
@@ -117,6 +119,37 @@ def trunk(f, j):
     for t in (0.1, 0.42):
         f.solid(pelvis + way * t, pelvis + way * (t + 0.18), 13, 12.8, LEATHER, 1, True)
     f.solid(pelvis + way * 0.35 + (10, 0, 2), pelvis + way * 0.35 + (11, 0, 0), 4, 4, SLATE, 1, True, lift=1)
+
+
+def back(f, j):
+    """The trunk seen from behind (the defence, the frontier): the jacket's two sides over the mail, a slate plate down the
+    spine and the baldric across."""
+    pelvis, spine, chest, neck = j[PELVIS], j[SPINE], j[CHEST], j[NECK]
+    f.solid(pelvis - (0, 4, 0), spine, 12.4, 11, CLOTH, 1)
+    f.solid(spine, chest, 11, 13, MAIL, 1)
+    top = chest + (neck - chest) * 0.7
+    for r in (7, -7):
+        f.solid(chest + (-1, -6, r * 0.8), top + (0, 0, r * 1.2), 10.5, 10.5, CLOTH, 1)
+    f.solid(neck - (2, 4, 0), j[HEAD], 8, 6.5, CLOTH, 1, dim=1)
+    for t in (0.05, 0.4, 0.75):
+        a = spine + (top - spine) * t + (-9, 0, 0)
+        f.solid(a, a + (top - spine) * 0.22, 4.4, 4.8, SLATE, 1, True, lift=6)
+    f.solid(top + (-5, 2, 13), spine + (-6, 3, -8), 1.9, 1.9, LEATHER, 1, True, lift=13)
+    way = spine - pelvis
+    for t in (0.1, 0.42):
+        f.solid(pelvis + way * t, pelvis + way * (t + 0.18), 13, 12.8, LEATHER, 1, True)
+
+
+def quiver(f, j):
+    """An archer's quiver on his back, its flights over the far shoulder."""
+    chest, neck, spine = j[CHEST], j[NECK], j[SPINE]
+    low, high = spine + (-12, 4, 6), chest + (neck - chest) * 0.95 + (-13, 0, -10)
+    f.solid(low, high, 4.6, 5.4, LEATHER, 1, True, lift=14)
+    way = (high - low) / np.hypot.reduce(high - low)
+    for k in (-1, 0, 1):
+        a = f.at(high + way * 2 + (0, 0, k * 3.4))
+        b = f.at(high + way * (10 + k) + (0, 0, k * 4.6))
+        f.line([a[:2], b[:2]], '#c2c2be' if k else GLOW[2], 1, a[2] + 12, 1.6)
 
 
 def arm(f, j, near):
@@ -203,6 +236,28 @@ def bow(f, hold, nock, long=64, arrow=True):
         f.unlit |= f.line([n, p + way * 9 * k], '#c2c2be', STRING, z + 31, 1.2)
         shine(f, [p + way * 8 * k, p + way * 12 * k], z + 30, 0.7)
     return p, way
+
+
+def sheath(f, mouth, hand, out=0.0):
+    """The katana at his hip: its dark sheath from `mouth` down behind him, the wrapped hilt through the fist at `hand`, and
+    `out` centimetres of its light between them."""
+    k = f.size / 0.62
+    m, h = f.at(mouth), f.at(hand)
+    z = max(m[2], h[2]) + 16
+    way = np.array([1, -0.5]) / np.hypot(1, 0.5)
+    side = np.array([way[1], -way[0]])
+    m = h[:2] - way * (9 + out * 0.6) * k
+    tip = m - way * 44 * k - side * 3 * k
+    mid = (m + tip) / 2 + side * 1.4 * k
+    f.line([m, mid, tip], INK, 8, -14, 3.6)
+    f.line([m, mid, tip], '#272e3f', 8, -13.9, 1.8)
+    f.line([m + side * 0.6, mid + side * 0.6], '#6b727f', 8, -13.8, 0.9)
+    if out:
+        shine(f, [m, m + way * out * 0.6 * k], z - 1, 0.5)
+    g = m + way * (out * 0.6 + 1) * k
+    f.line([g, h[:2] + way * 12 * k], INK, 8, h[2] + 1, 3.2)
+    f.line([g, h[:2] + way * 11 * k], '#4b5361', 8, h[2] + 1.1, 1.6)
+    f.line([g - side * 3.4 * k, g + side * 3.4 * k], '#c2c2be', 8, z, 1.4)
 
 
 def kunai(f, j, near, way=None):

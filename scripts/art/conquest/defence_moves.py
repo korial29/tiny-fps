@@ -22,7 +22,8 @@ ACTORS = (*(Actor(who, 4, who in SHOOT) for who in WAVE), Actor('colours', WAVES
           *(Actor(who, 1, True) for who in LINE))
 
 
-def scene(pic, bare, men, act):
+def scene(pic, bare, men, act, ours=True):
+    """`ours`: with our three marines (False: the factions' versions, defence_fighters.py, lay their own)."""
     out = bare.copy()
     for who, zone in zip(('banner', 'colours'), cloths()):
         if act.pose(who):
@@ -34,9 +35,10 @@ def scene(pic, bare, men, act):
         if shoots:
             shot(out, pic, bare, who, act.pose(who))
         stand(out, pic, men[who], who, act.pose(who), kick=int(shoots), redrawn=who in CROSSED)
-    front = standing()
-    out[front] = pic[front]
-    for who in LINE:
+    if ours:
+        front = standing()
+        out[front] = pic[front]
+    for who in LINE if ours else ():
         if act.firing and who in act.firing:
             fire(out, pic, bare, who)
     return out

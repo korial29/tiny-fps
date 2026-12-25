@@ -16,11 +16,13 @@ const LOADERS = {
   'advisor-hyoko': () => import('./advisor-hyoko'),
   'advisor-krigare': () => import('./advisor-krigare'),
   'briefing-assault': () => import('./briefing-assault'),
-  // The assault with a faction's own fighters (the user, 2026-12-25); the Terrans have the first.
+  // The scenes with a faction's own fighters (the user, 2026-12-25); the Terrans have the first.
   'briefing-assault-krigare': () => import('./briefing-assault-krigare'),
   'briefing-assault-hyoko': () => import('./briefing-assault-hyoko'),
   'briefing-frontier': () => import('./briefing-frontier'),
   'briefing-defence': () => import('./briefing-defence'),
+  'briefing-defence-krigare': () => import('./briefing-defence-krigare'),
+  'briefing-defence-hyoko': () => import('./briefing-defence-hyoko'),
   'briefing-uprising': () => import('./briefing-uprising'),
   'briefing-raid': () => import('./briefing-raid'),
   'conquest-lost': () => import('./conquest-lost'),
@@ -37,6 +39,8 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
   'briefing-assault-krigare': () => import('./briefing-assault-krigare-actors').then(m => m.ACTORS),
   'briefing-assault-hyoko': () => import('./briefing-assault-hyoko-actors').then(m => m.ACTORS),
   'briefing-defence': () => import('./briefing-defence-actors').then(m => m.ACTORS),
+  'briefing-defence-krigare': () => import('./briefing-defence-krigare-actors').then(m => m.ACTORS),
+  'briefing-defence-hyoko': () => import('./briefing-defence-hyoko-actors').then(m => m.ACTORS),
   'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
   'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),

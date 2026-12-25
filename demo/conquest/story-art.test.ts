@@ -20,6 +20,8 @@ describe("the conquest's story pictures", () => {
       'briefing-assault-hyoko',
       'briefing-frontier',
       'briefing-defence',
+      'briefing-defence-krigare',
+      'briefing-defence-hyoko',
       'briefing-uprising',
       'briefing-raid',
       'conquest-lost',
@@ -52,6 +54,8 @@ describe("the conquest's story pictures", () => {
       'briefing-assault-krigare',
       'briefing-assault-hyoko',
       'briefing-defence',
+      'briefing-defence-krigare',
+      'briefing-defence-hyoko',
       'briefing-raid',
       'victory-terran',
       'victory-hyoko',
@@ -197,46 +201,56 @@ describe("the conquest's story pictures", () => {
   });
 
   it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
-    expect(briefingArt('assault', 'krigare')).toBe('briefing-assault-krigare');
-    expect(briefingArt('assault', 'hyoko')).toBe('briefing-assault-hyoko');
-    expect(briefingArt('assault', 'terran')).toBe('briefing-assault');
-    for (const scene of ['frontier', 'defence', 'uprising', 'raid'] as const) {
+    for (const scene of ['assault', 'defence'] as const) {
+      expect(briefingArt(scene, 'krigare')).toBe(`briefing-${scene}-krigare`);
+      expect(briefingArt(scene, 'hyoko')).toBe(`briefing-${scene}-hyoko`);
+      expect(briefingArt(scene, 'terran')).toBe(`briefing-${scene}`);
+    }
+    for (const scene of ['frontier', 'uprising', 'raid'] as const) {
       for (const faction of ['terran', 'krigare', 'hyoko']) {
         expect(briefingArt(scene, faction)).toBe(`briefing-${scene}`);
       }
     }
   });
 
+  // Where nothing of ours reaches, and where our colours may be: our flag alone.
   it.each([
-    ['krigare', ROLE.HUNTER, ROLE.NINJA],
-    ['hyoko', ROLE.NINJA, ROLE.HUNTER],
+    ['assault', [645, 0, 960, 360], [0, 0, 146, 360]],
+    ['defence', [0, 296, 960, 360], [284, 70, 412, 166]],
   ] as const)(
-    'keep the assault’s scenery round the %s fighters, and recolour none of them',
-    async (faction, role, rival) => {
-      const colours = (await loadStory('briefing-assault')).pick;
-      const [was, own] = [colours, (await loadStory(`briefing-assault-${faction}`)).pick].map(p =>
-        decode(p, STORY_KEYS),
-      );
-      const { pick } = await loadStory(`briefing-assault-${faction}`);
-      const worn = decode(recolour(pick, role, rival), STORY_KEYS);
-      const hex = (d: Uint8ClampedArray, i: number) =>
-        [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
-      let fort = 0;
-      let flag = 0;
-      let swapped = 0;
-      for (let i = 0; i < own.length; i += 4) {
-        const x = (i / 4) % 960;
-        // The fort and the sky over it, past our marines' last tracer (its tip at 644): a few rare tones apart, the same picture.
-        if (x >= 645) {
-          fort += Math.max(...[0, 1, 2].map(c => Math.abs(was[i + c] - own[i + c]))) > 32 ? 1 : 0;
-        } else if (PAINTED_OURS.includes(hex(own, i))) {
-          flag += x > 145 ? 1 : 0; // our colours: the banner by the trench alone
+    'keep the scenery of the %s round a faction’s fighters, and recolour none of them',
+    async (scene, still, flag) => {
+      const was = decode((await loadStory(`briefing-${scene}`)).pick, STORY_KEYS);
+      for (const [faction, role, rival] of [
+        ['krigare', ROLE.HUNTER, ROLE.NINJA],
+        ['hyoko', ROLE.NINJA, ROLE.HUNTER],
+      ] as const) {
+        const { pick, size } = await loadStory(`briefing-${scene}-${faction}`);
+        const own = decode(pick, STORY_KEYS);
+        const worn = decode(recolour(pick, role, rival), STORY_KEYS);
+        const hex = (d: Uint8ClampedArray, i: number) =>
+          [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+        const k = size[0] / 960;
+        let moved = 0;
+        let strays = 0;
+        let swapped = 0;
+        for (let i = 0; i < own.length; i += 4) {
+          const [x, y] = [((i / 4) % size[0]) / k, Math.floor(i / 4 / size[0]) / k];
+          const inside = ([a, b, c, d]: readonly [number, number, number, number]) =>
+            x >= a && x < c && y >= b && y < d;
+          // A few rare tones apart, the same picture.
+          if (inside(still)) {
+            moved +=
+              Math.max(...[0, 1, 2].map(c => Math.abs(was[i + c] - own[i + c]))) > 32 ? 1 : 0;
+          }
+          strays += !inside(flag) && PAINTED_OURS.includes(hex(own, i)) ? 1 : 0;
+          swapped += hex(own, i) == hex(worn, i) ? 0 : 1;
         }
-        swapped += hex(own, i) == hex(worn, i) ? 0 : 1;
+        // A glint or two on a crate, whose colour gave way to a fighter's in the 90.
+        expect(moved).toBeLessThan(20);
+        expect(strays).toBe(0);
+        expect(swapped).toBeGreaterThan(2000);
       }
-      expect(fort).toBe(0);
-      expect(flag).toBe(0);
-      expect(swapped).toBeGreaterThan(2000);
     },
   );
 

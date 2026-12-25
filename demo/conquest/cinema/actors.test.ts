@@ -13,8 +13,9 @@ import { createMotion } from './motion';
 const NAME = 'briefing-assault';
 /** The briefings with soldiers running and firing. */
 const BATTLES = ['briefing-assault', 'briefing-defence'] as const;
-/** The assault with a faction's own fighters (the user, 2026-12-25). */
+/** The assault with a faction's own fighters (the user, 2026-12-25), and the other scenes with them. */
 const FACTIONS = ['briefing-assault-krigare', 'briefing-assault-hyoko'] as const;
+const OTHERS = ['briefing-defence-krigare', 'briefing-defence-hyoko'] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
@@ -23,6 +24,7 @@ const MINUTE = 60 * MOTION_FPS;
 const SCENES = [
   ...BATTLES,
   ...FACTIONS,
+  ...OTHERS,
   'briefing-uprising',
   'briefing-raid',
   'briefing-frontier',
@@ -116,6 +118,49 @@ describe('the assault with a faction’s own fighters', () => {
     for (const n of left) {
       expect(Math.floor(poseAt(at('point'), n + 1, 4) / 4)).toBe(1);
       expect([1, 2, 3].map(k => poseAt(shot, n + k, 5))).toEqual([0, 3, 4]);
+    }
+  });
+});
+
+describe('the other scenes with a faction’s own fighters', () => {
+  it.each(OTHERS)(
+    'keep the lights, the framing and the others; every pose shows: %s',
+    async name => {
+      const scene = name.slice(0, name.lastIndexOf('-'));
+      expect(motionOf(name)).toBe(motionOf(scene));
+      expect(framingOf(name)).toEqual(framingOf(scene));
+      const own = FIGHTERS[name];
+      const others = ACTING[scene].filter(a => !own.some(o => o.who == a.who));
+      expect(actingOf(name)).toEqual([...others, ...own]);
+      const { cels } = await load(ROLE.MARINE, undefined, name);
+      expect(Object.keys(cels.figures).sort()).toEqual(
+        actingOf(name)!
+          .map(a => a.who)
+          .sort(),
+      );
+      for (const act of own) {
+        const { poses } = cels.figures[act.who];
+        const seen = new Set(
+          Array.from({ length: MINUTE }, (_, n) => poseAt(act, n, poses.length)),
+        );
+        expect([...seen].sort((a, b) => a - b)).toEqual([...poses.keys()]);
+      }
+    },
+  );
+
+  it.each(OTHERS)('never move two of ours in step: %s', name => {
+    const ours = FIGHTERS[name].filter(a =>
+      ACTING[name.slice(0, name.lastIndexOf('-'))].some(o => o.who == a.who),
+    );
+    expect(ours.length).toBeGreaterThan(1);
+    const moves = ours.map(a =>
+      Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 9) != poseAt(a, n + 1, 9)),
+    );
+    for (const [i, one] of moves.entries()) {
+      for (const other of moves.slice(i + 1)) {
+        const both = one.filter((v, n) => v && other[n]).length;
+        expect(both).toBeLessThan(one.filter(Boolean).length * 0.5);
+      }
     }
   });
 });

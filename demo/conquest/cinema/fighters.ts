@@ -4,6 +4,32 @@
 import type { Act } from './actors';
 import { ACTING, CORNER, KEEP, MOTION } from './data';
 
+/** A shot's poses (fighter_scene.py, FAR): leaving, near, far, striking; 1 is an empty sky. */
+const WAY = [2, 0, 3, 4];
+
+/** The pose at frame `n` of the last of the `shots` to have left. */
+const flying = (n: number, shots: readonly number[]) =>
+  WAY[n - (shots.filter(s => s <= n).at(-1) ?? n + 1)] ?? 1;
+
+/**
+ * The round of one who stands and shoots, and of his shot: his poses, each held so many frames; a
+ * shot leaves as he comes to pose 1, thrown back by it. `from`: how far into the round the scene opens.
+ */
+export const volley = (
+  [shooter, shot]: readonly [string, string],
+  spans: readonly (readonly [pose: number, frames: number])[],
+  from = 0,
+): Act[] => {
+  const all = spans.flatMap(([pose, frames]) => Array.from({ length: frames }, () => pose));
+  const shots = all.flatMap((pose, n) => (pose == 1 && all[n - 1] != 1 ? [n] : []));
+  const at = all.map((_, n) => (n + from) % all.length);
+  const frames = all.map(() => 1);
+  return [
+    { who: shooter, play: { poses: at.map(n => all[n]), frames } },
+    { who: shot, play: { poses: at.map(n => flying(n, shots)), frames } },
+  ];
+};
+
 /**
  * A round of a runner who shoots, so many `frames` long, and of his shot. He runs `strides` whole
  * cycles of his four poses; `holds`: what his arms do from which frame on (his poses go four by
@@ -20,8 +46,6 @@ export const round = (
 ): Act[] => {
   const at = Array.from({ length: frames }, (_, n) => (n + from) % frames);
   const each = at.map(() => 1);
-  // The shot's poses (assault_fighters.py, FAR): leaving, near, far, on the wall; 1 is an empty sky.
-  const way = [2, 0, 3, 4];
   return [
     {
       who: runner,
@@ -36,9 +60,7 @@ export const round = (
     {
       who: shot,
       play: {
-        poses: at.map(
-          n => way[shots.map(s => n - s).find(d => d >= 0 && d < way.length) ?? -1] ?? 1,
-        ),
+        poses: at.map(n => flying(n, shots)),
         frames: each,
       },
     },
@@ -106,6 +128,88 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
       ],
       [8, 47],
       7,
+    ),
+  ],
+  // Behind the sandbags (the user, 2026-12-25): a pistol, a spear and a laser at the wrist.
+  'briefing-defence-krigare': [
+    // Shaken overhead, thrust at the wave twice, drawn back low before the next.
+    {
+      who: 'middle',
+      play: {
+        poses: [0, 1, 0, 1, 3, 2, 3, 0, 1, 3, 2, 0, 1],
+        frames: [11, 4, 3, 5, 6, 3, 4, 15, 9, 5, 4, 8, 6],
+      },
+    },
+    // One bolt, a long aim, then two; each throws the arm up.
+    ...volley(
+      ['left', 'bolt'],
+      [
+        [0, 13],
+        [1, 2],
+        [2, 3],
+        [0, 17],
+        [2, 11],
+        [0, 6],
+        [1, 2],
+        [2, 5],
+        [1, 2],
+        [2, 4],
+        [0, 14],
+      ],
+      9,
+    ),
+    // Salvos: five close balls, then three, the arm on its line between them.
+    ...volley(
+      ['right', 'laser'],
+      [
+        [0, 8],
+        ...Array.from({ length: 5 }, () => [[1, 1] as const, [0, 2] as const]).flat(),
+        [2, 19],
+        [0, 7],
+        ...Array.from({ length: 3 }, () => [[1, 1] as const, [0, 2] as const]).flat(),
+        [2, 14],
+      ],
+      2,
+    ),
+  ],
+  'briefing-defence-hyoko': [
+    // On guard: a breath, the blade lowered at the wave, drawn back upright.
+    {
+      who: 'middle',
+      play: {
+        poses: [0, 1, 0, 2, 0, 1, 3, 0, 2, 3, 0, 1],
+        frames: [17, 14, 9, 13, 5, 12, 21, 8, 6, 11, 19, 10],
+      },
+    },
+    // The two bows on rounds of their own, so they never loose together.
+    ...volley(
+      ['left', 'arrow'],
+      [
+        [0, 7],
+        [4, 9],
+        [1, 4],
+        [2, 5],
+        [3, 4],
+        [0, 6],
+        [4, 13],
+        [0, 5],
+        [1, 5],
+        [2, 6],
+        [3, 5],
+      ],
+      11,
+    ),
+    ...volley(
+      ['right', 'shaft'],
+      [
+        [0, 12],
+        [4, 8],
+        [0, 3],
+        [1, 5],
+        [2, 5],
+        [3, 6],
+      ],
+      1,
     ),
   ],
 };

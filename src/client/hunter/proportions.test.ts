@@ -37,10 +37,10 @@ for (const talon of [false, true]) {
     expect(biceps.girth).toBeGreaterThan(0.2);
     expect(biceps.girth).toBeLessThan(0.22);
     expect(biceps.deep).toBeGreaterThan(biceps.wide);
-    // The deltoid ends in a notch.
+    // The deltoid runs on into the arm, no hollow where it ends (the user, 2026-12-25) and no bulge.
     const notch = section(skin, a, b, 0.42).girth;
-    expect(notch).toBeLessThan(biceps.girth - 0.004);
-    expect(notch).toBeLessThan(section(skin, a, b, 0.15).girth - 0.03);
+    expect(Math.abs(notch - biceps.girth)).toBeLessThan(0.006);
+    expect(notch).toBeLessThan(section(skin, a, b, 0.15).girth - 0.015);
     const fore = [0.15, 0.25, 0.33, 0.5, 0.7].map(t => section(skin, b, c, t).girth);
     expect(Math.max(...fore)).toBeGreaterThan(0.17);
     expect(Math.max(...fore)).toBeLessThan(0.182);

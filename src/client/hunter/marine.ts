@@ -14,6 +14,7 @@ import { Verts } from '../verts';
 import { CHEST_THIN, HUNTER_FIST, PIT, PIT_ARM, PIT_BACK, graphite, hide } from './constants';
 import {
   ABS,
+  ARM_CALM,
   ARM_RINGS,
   BICEP,
   BICEP_H,
@@ -313,6 +314,8 @@ export function marineBuild(
   });
   /** How much of the hide's light is left at each point, between the muscles. */
   const shade = vertices.map(() => 1);
+  /** How much fainter its dark patches are. */
+  const calm = vertices.map((_, i) => ARM_CALM * arm[i] * fade((1.43 - points[i][1]) / 0.08));
   vertices.forEach((p, i) => {
     const [at, k] = onSection(p, arm[i]);
     const [out, groove] = shoulderFront(at, arm[i]);
@@ -337,6 +340,7 @@ export function marineBuild(
       arm.push(1);
       leg.push(0);
       influence.push(0);
+      calm.push(ARM_CALM);
       shade.push(1 + (relief < 0 ? HOLLOW_SHADE.arm : HOLLOW_SHADE.crest) * relief);
       return vertices.push(p) - 1;
     };
@@ -417,7 +421,7 @@ export function marineBuild(
       const tint = y < 0.145 ? graphite : hide;
       const coverage =
         tint === hide ? Math.min(1, Math.max(0, (y - 0.15) / 0.07) + arm[k] + leg[k]) : 0;
-      const [lit, thick] = hideAt(vertices[k], smooth[k][2], arm[k], leg[k]);
+      const [lit, thick] = hideAt(vertices[k], smooth[k][2], arm[k], leg[k], calm[k]);
       const warm = lit.map(c => c * shade[k]);
       if (spotted) {
         spotFaces[spotted - 1][1] += thick / 3;

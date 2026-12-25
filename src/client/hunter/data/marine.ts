@@ -39,7 +39,7 @@ export const SHOULDER_LINE = { from: 1.425, sink: 0.016, sinkAt: 0.118, sinkWide
  * into the arms; 0.008 out and a tenth deeper before): how far out it stands, how much deeper it is
  * from front to back, its middle's height and half height, the runner's metres.
  */
-export const DELTOID = { out: 0.061, deep: 0.16, y: 1.391, high: 0.066 };
+export const DELTOID = { out: 0.056, deep: 0.02, y: 1.39, high: 0.068 };
 
 /**
  * The groove between the pectoral and the deltoid (the user, 2026-12-25: the arm one block with the
@@ -48,8 +48,8 @@ export const DELTOID = { out: 0.061, deep: 0.16, y: 1.391, high: 0.066 };
  * width, how much deeper the arm's own skin goes, in under the pectoral's edge; then the front of the deltoid beside it: its middle, half sizes and how far out it stands.
  */
 export const GROOVE = {
-  ...{ from: [0.19, 1.472], to: [0.216, 1.355], deep: [0.022, 0.022], tuck: 0.014, wide: 0.024 },
-  front: { x: 0.262, y: 1.415, wide: 0.036, high: 0.055, out: 0.016 },
+  ...{ from: [0.19, 1.472], to: [0.216, 1.355], deep: [0.016, 0.018], tuck: 0.01, wide: 0.024 },
+  front: { x: 0.268, y: 1.375, wide: 0.04, high: 0.05, out: 0.012 },
 };
 /** The front of the shoulder, where the middle level's faces are cut in four for it: across, up, on the marine's skin. */
 export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
@@ -63,7 +63,10 @@ export const CAP_FINE = { x: 0.212, y: [1.35, 1.47] };
  * How much darker the hide is in the hollows between the muscles, in shade: the chest's groove and the
  * arm's; and how much lighter on the arm's muscles where they stand out, in the light.
  */
-export const HOLLOW_SHADE = { chest: 0.7, arm: 0.55, crest: 0.2 };
+export const HOLLOW_SHADE = { chest: 0.5, arm: 0.2, crest: 0.06 };
+
+/** How much fainter the hide's dark patches are on the upper arms, where they read as dents (the user, 2026-12-25). */
+export const ARM_CALM = 0.65;
 
 /**
  * The hollow of the armpit (the user, 2026-12-25: still too low in the picture), the runner's metres:
@@ -85,16 +88,16 @@ export const HOLLOW = {
  * The arm's sections (the user, 2026-12-23: a man's anatomy) round the bone's line, the hunter's fitted
  * metres: how far along the upper arm's bone (0 the shoulder, 1 the elbow) and then along the
  * forearm's (1 to 2, the wrist), and how far the skin is from the line outward, inward, ahead and
- * behind. The deltoid's cap ends in a notch near 0.45; then the biceps ahead and the triceps
- * behind; the forearm is fullest in its upper third.
+ * behind. The deltoid's cap runs on into the biceps ahead and the triceps behind (the user,
+ * 2026-12-25: no hollow where it ends); the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [-0.25, 0.071, 0.034, 0.093, 0.087],
-  [0, 0.077, 0.034, 0.093, 0.087],
-  [0.14, 0.079, 0.042, 0.1, 0.088],
-  [0.28, 0.056, 0.052, 0.079, 0.079],
-  [0.41, 0.035, 0.058, 0.073, 0.074],
-  [0.57, 0.048, 0.078, 0.08, 0.076],
+  [-0.25, 0.075, 0.034, 0.106, 0.087],
+  [0, 0.078, 0.034, 0.107, 0.092],
+  [0.14, 0.078, 0.042, 0.1, 0.103],
+  [0.28, 0.064, 0.052, 0.079, 0.082],
+  [0.41, 0.055, 0.055, 0.073, 0.076],
+  [0.57, 0.053, 0.073, 0.08, 0.076],
   [0.7, 0.049, 0.074, 0.076, 0.073],
   [0.85, 0.045, 0.058, 0.065, 0.066],
   [1, 0.05, 0.05, 0.056, 0.062],

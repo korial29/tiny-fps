@@ -6,7 +6,7 @@ import { STRIDE, add, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MAPS } from '../../shared/maps';
 import { spawn } from '../../shared/physics';
-import { ROLE } from '../../shared/kit';
+import { KITS, ROLE } from '../../shared/kit';
 import { build } from '../../shared/world';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { createRunner } from '../soldier/runner';
@@ -76,7 +76,7 @@ const idle = (): Pose => {
 const HELD = { blade: true, wield: true, clip: 1 };
 /** As the character screen shows him (render/portrait.ts): his gear on him, the claw out. */
 const picture = (): Pose => {
-  const p = { ...spawn(1, build(MAPS.highline), 0, 0, ROLE.HUNTER), ...HUNTER_GEAR, ...HELD };
+  const p = { ...spawn(1, build(MAPS.highline), 0, 0, KITS[ROLE.HUNTER]), ...HUNTER_GEAR, ...HELD };
   const r = createRunner(p, undefined, 0, { role: ROLE.HUNTER }, false);
   const { s } = stance(r);
   return {
@@ -100,7 +100,7 @@ describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
     expect(most).toBeLessThan(30);
   });
 
-  it('has a biceps parted from the triceps by a groove outside, fullest at the middle of the arm', () => {
+  it('has a biceps parted from the triceps by a soft groove outside, fullest at the middle of the arm', () => {
     /** How far the skin is from the bone at the height `t`, `round` it: 0 outward, 90 ahead. */
     const out = (t: number, round: number) => {
       const ring = section(side, arm, fore, t);
@@ -112,7 +112,7 @@ describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
     // The straight line from the biceps to the outer side: a round arm stands 2 cm over it.
     const [a, b] = [out(0.57, 95), out(0.57, 5)];
     const line = (Math.SQRT2 * a * b) / (a + b);
-    expect(line - out(0.57, 50)).toBeGreaterThan(-0.008);
+    expect(line - out(0.57, 50)).toBeGreaterThan(-0.016);
     expect(out(0.57, 105) - out(0.92, 105)).toBeGreaterThan(0.018);
     expect(out(0.57, 105) - out(0.4, 105)).toBeGreaterThan(0.004);
   });
@@ -146,15 +146,15 @@ describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
       });
       // Under the straight lines from the deltoid to the triceps: the deepest.
       let dip = 0;
-      for (let i = 0; i < 7; i++) {
+      for (let i = 2; i < 7; i++) {
         for (let j = 9; j < 16; j++) {
           for (let k = i + 1; k < j; k++) {
             dip = Math.max(dip, line[i] + ((line[j] - line[i]) * (k - i)) / (j - i) - line[k]);
           }
         }
       }
-      // DIP
-      expect(dip, name).toBeLessThan(0.0035);
+      // 16 to 23 mm from ahead before.
+      expect(dip, name).toBeLessThan(0.003);
     }
   });
 
@@ -173,6 +173,6 @@ describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
       return sum / weight;
     };
     // As light as the deltoid before.
-    expect(light(0.222)).toBeLessThan(0.62 * Math.min(light(0.15), light(0.3)));
+    expect(light(0.222)).toBeLessThan(0.8 * Math.min(light(0.15), light(0.3)));
   });
 });

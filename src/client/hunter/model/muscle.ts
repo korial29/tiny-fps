@@ -57,7 +57,10 @@ export const armAt = (t: number, angle: number, side: number): [number, number] 
   const free = ease((t - 0.08) / 0.12) * ease((1.16 - t) / 0.1);
   const [down, share] = side < 0 ? [LEFT_ARM.down, LEFT_ARM.out] : [0, 1];
   let [hollow, crest] = [0, 0];
-  for (const { round, along, out, wide, long } of LOBES) {
+  for (const { round, along, out, wide, long, side: only = side } of LOBES) {
+    if (only !== side) {
+      continue;
+    }
     const off = angle - (round * Math.PI) / 180;
     const near = off - TURN * Math.round(off / TURN);
     const here = free * bell(near, (wide * Math.PI) / 180) * bell(t - along - down, long);

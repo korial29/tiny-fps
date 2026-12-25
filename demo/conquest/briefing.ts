@@ -95,14 +95,14 @@ export const streakLineOf = (c: Pick<Conquest, 'role' | 'streak' | 'broke'>): st
   return key ? STREAK_ADVICE[factionKey(c.role)][key] : '';
 };
 
-/** The advisors' words before the Jarl's fight, read: the Krigare hold his cove, and never attack it. */
-const JARL_READ: Readonly<Partial<Record<FactionKey, Reading>>> = {
-  terran: 'jarl-terran',
-  hyoko: 'jarl-hyoko',
-};
-
 /** A capital's boss. */
 type CapitalBoss = keyof typeof BOSS_BRIEFS;
+
+/** The advisors' words before each capital's boss, read: his own faction holds it, and never attacks it. */
+const BOSS_READ: Readonly<Record<CapitalBoss, Readonly<Partial<Record<FactionKey, Reading>>>>> = {
+  jarl: { terran: 'jarl-terran', hyoko: 'jarl-hyoko' },
+  dreadnought: { krigare: 'dreadnought-krigare', hyoko: 'dreadnought-hyoko' },
+};
 
 /** The capital's boss the match waiting fights, if any. */
 const bossOfPending = (p: Pending) => (p.mode == 'boss' ? bossAt(p.territory) : undefined);
@@ -117,10 +117,7 @@ export const readingsOf = (c: Conquest): Reading[] => {
   const faction = factionKey(c.role);
   const boss = bossOfPending(c.pending!);
   const first = boss
-    ? // The Dreadnought's lines have no voice yet: typed only.
-      boss == 'jarl'
-      ? JARL_READ[faction]
-      : undefined
+    ? BOSS_READ[boss][faction]
     : advice == 'offensive'
       ? (`offensive-${faction}` as const)
       : spokenBy(faction, advice);

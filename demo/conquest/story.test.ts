@@ -108,7 +108,7 @@ describe('the briefing', () => {
     expect(new Set(Object.values(JARL_ADVICE)).size).toBe(2);
   });
 
-  it('tells the Dreadnought to both rivals of the Terrans, typed only', () => {
+  it('tells the Dreadnought to both rivals of the Terrans', () => {
     for (const role of [ROLE.HUNTER, ROLE.NINJA]) {
       const c = {
         ...on({ territory: 'cinder-roof', kind: 'attack', mode: 'boss', enemy: ROLE.MARINE }),
@@ -126,7 +126,12 @@ describe('the briefing', () => {
       expect(b.stake).toContain('Terrans surrender');
       expect(b.advice.startsWith(DREADNOUGHT_ADVICE[role])).toBe(true);
       expect(b.champion).toBeUndefined();
-      expect([b.read, readingsOf(c)]).toEqual([[], []]);
+      const read =
+        role == ROLE.HUNTER
+          ? ['dreadnought-krigare', 'streak-three-krigare']
+          : ['dreadnought-hyoko', 'streak-three'];
+      expect([b.read, readingsOf(c)]).toEqual([read, read]);
+      expect(sequence(b.read).cues.at(-1)![0]).toBe(b.advice.length);
       expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
     }
     expect(Object.keys(DREADNOUGHT_ADVICE)).toHaveLength(2);

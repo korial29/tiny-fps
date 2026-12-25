@@ -15,7 +15,12 @@ const NAME = 'briefing-assault';
 const BATTLES = ['briefing-assault', 'briefing-defence'] as const;
 /** The assault with a faction's own fighters (the user, 2026-12-25), and the other scenes with them. */
 const FACTIONS = ['briefing-assault-krigare', 'briefing-assault-hyoko'] as const;
-const OTHERS = ['briefing-defence-krigare', 'briefing-defence-hyoko'] as const;
+const OTHERS = [
+  'briefing-defence-krigare',
+  'briefing-defence-hyoko',
+  'briefing-frontier-krigare',
+  'briefing-frontier-hyoko',
+] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;

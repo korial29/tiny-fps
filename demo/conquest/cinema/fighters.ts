@@ -212,6 +212,31 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
       1,
     ),
   ],
+  // On the cliff they watch the fort (the user, 2026-12-25): breaths, a look along the wall, long holds.
+  'briefing-frontier-krigare': [
+    // Leaning on his spear: heavy, his weight on it at length.
+    {
+      who: 'scout',
+      play: { poses: [0, 1, 0, 3, 0, 2, 0, 1, 3], frames: [19, 13, 9, 34, 6, 22, 16, 11, 25] },
+    },
+    // The pistol follows someone on the wall, then comes down a while.
+    {
+      who: 'second',
+      play: { poses: [0, 2, 0, 1, 0, 3, 0, 2, 1], frames: [14, 10, 7, 23, 12, 27, 5, 13, 18] },
+    },
+  ],
+  'briefing-frontier-hyoko': [
+    // The bow comes up a little, then eases.
+    {
+      who: 'scout',
+      play: { poses: [0, 1, 0, 2, 0, 3, 0, 1, 2], frames: [21, 12, 15, 24, 7, 18, 10, 14, 17] },
+    },
+    // Crouched: a thumb's length of the blade, and back.
+    {
+      who: 'second',
+      play: { poses: [0, 1, 3, 0, 2, 0, 1, 0, 3], frames: [16, 13, 20, 8, 15, 23, 11, 5, 29] },
+    },
+  ],
 };
 
 /** The scene a faction's picture was made from; any other picture is its own. */

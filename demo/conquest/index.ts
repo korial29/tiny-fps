@@ -403,7 +403,10 @@ export const createConquest = (page: Page) => {
     if (defending) {
       prefetchStory(briefingArt(sceneOf(c.pending!), factionKey(c.role)));
     } else {
-      prefetchStory('briefing-frontier', briefingArt('assault', factionKey(c.role)));
+      prefetchStory(
+        briefingArt('frontier', factionKey(c.role)),
+        briefingArt('assault', factionKey(c.role)),
+      );
     }
     prefetchStory(ADVISORS[c.role].art);
     // Its voice too, decoded by the time the briefing opens: the text then follows it.

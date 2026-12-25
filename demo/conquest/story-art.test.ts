@@ -19,6 +19,8 @@ describe("the conquest's story pictures", () => {
       'briefing-assault-krigare',
       'briefing-assault-hyoko',
       'briefing-frontier',
+      'briefing-frontier-krigare',
+      'briefing-frontier-hyoko',
       'briefing-defence',
       'briefing-defence-krigare',
       'briefing-defence-hyoko',
@@ -67,7 +69,9 @@ describe("the conquest's story pictures", () => {
     expect((await loadStory('intro-hyoko')).size).toEqual([1920, 720]);
     expect((await loadStory('intro-krigare')).size).toEqual([1920, 720]);
     // Its figures are 640 wide and its sky 960: the size both fall whole on.
-    expect((await loadStory('briefing-frontier')).size).toEqual([1920, 720]);
+    for (const own of ['', '-krigare', '-hyoko'] as const) {
+      expect((await loadStory(`briefing-frontier${own}`)).size).toEqual([1920, 720]);
+    }
   });
 
   it.each(STORY_NAMES)('%s fills its size, every pixel in its palette', async name => {
@@ -201,12 +205,12 @@ describe("the conquest's story pictures", () => {
   });
 
   it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
-    for (const scene of ['assault', 'defence'] as const) {
+    for (const scene of ['assault', 'defence', 'frontier'] as const) {
       expect(briefingArt(scene, 'krigare')).toBe(`briefing-${scene}-krigare`);
       expect(briefingArt(scene, 'hyoko')).toBe(`briefing-${scene}-hyoko`);
       expect(briefingArt(scene, 'terran')).toBe(`briefing-${scene}`);
     }
-    for (const scene of ['frontier', 'uprising', 'raid'] as const) {
+    for (const scene of ['uprising', 'raid'] as const) {
       for (const faction of ['terran', 'krigare', 'hyoko']) {
         expect(briefingArt(scene, faction)).toBe(`briefing-${scene}`);
       }
@@ -217,6 +221,7 @@ describe("the conquest's story pictures", () => {
   it.each([
     ['assault', [645, 0, 960, 360], [0, 0, 146, 360]],
     ['defence', [0, 296, 960, 360], [284, 70, 412, 166]],
+    ['frontier', [300, 0, 960, 360], [64, 125, 142, 190]],
   ] as const)(
     'keep the scenery of the %s round a faction’s fighters, and recolour none of them',
     async (scene, still, flag) => {

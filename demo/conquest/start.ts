@@ -188,7 +188,10 @@ export const introScreen = (stage: Stage, role: number, onward: () => void, narr
   );
   const next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
   // The map comes next, then the first attack's briefing: a free territory or a rival's.
-  prefetchStory('briefing-frontier', briefingArt('assault', factionKey(role)));
+  prefetchStory(
+    briefingArt('frontier', factionKey(role)),
+    briefingArt('assault', factionKey(role)),
+  );
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);

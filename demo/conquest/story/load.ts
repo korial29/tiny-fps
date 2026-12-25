@@ -20,6 +20,8 @@ const LOADERS = {
   'briefing-assault-krigare': () => import('./briefing-assault-krigare'),
   'briefing-assault-hyoko': () => import('./briefing-assault-hyoko'),
   'briefing-frontier': () => import('./briefing-frontier'),
+  'briefing-frontier-krigare': () => import('./briefing-frontier-krigare'),
+  'briefing-frontier-hyoko': () => import('./briefing-frontier-hyoko'),
   'briefing-defence': () => import('./briefing-defence'),
   'briefing-defence-krigare': () => import('./briefing-defence-krigare'),
   'briefing-defence-hyoko': () => import('./briefing-defence-hyoko'),
@@ -43,6 +45,9 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
   'briefing-defence-hyoko': () => import('./briefing-defence-hyoko-actors').then(m => m.ACTORS),
   'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
   'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
+  'briefing-frontier-krigare': () =>
+    import('./briefing-frontier-krigare-actors').then(m => m.ACTORS),
+  'briefing-frontier-hyoko': () => import('./briefing-frontier-hyoko-actors').then(m => m.ACTORS),
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
   'victory-terran': () => import('./victory-terran-actors').then(m => m.ACTORS),
   'victory-hyoko': () => import('./victory-hyoko-actors').then(m => m.ACTORS),

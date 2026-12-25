@@ -563,11 +563,14 @@ the gun's line, leave the missiles' marks and the charge's line, jump the rings 
 `BOTMATCH_MODE=boss BOTMATCH_BOSS=dreadnought BOTMATCH_MAP=highline`, with `coreAt`; for every boss, `acts` counts the blows that
 landed by act (`hit in …`). 6 matches of 9 minutes each, on the placeholder plaza, 90 m from red's base:
 
-| `BARS`               | bots                    | red wins | `endAt`                | CORE starts, mean | downs by phase |
-| -------------------- | ----------------------- | -------- | ---------------------- | ----------------- | -------------- |
-| 420 / 380            | blades out of reach     | 4 of 6   | 277 to 480 s, mean 390 | 219 s             | 4.7, 7.8       |
-| 420 / 380            | blades reach its hull   | 6 of 6   | 150 to 318 s, mean 212 | 107 s             | 2.2, 5.0       |
-| **540 / 480** (kept) | the same                | 6 of 6   | 174 to 398 s, mean 258 | 136 s             | 3.2, 4.0       |
+| `BARS`               | bots                  | red wins | `endAt`                | CORE starts, mean | downs by phase |
+| -------------------- | --------------------- | -------- | ---------------------- | ----------------- | -------------- |
+| 420 / 380            | blades out of reach   | 4 of 6   | 277 to 480 s, mean 390 | 219 s             | 4.7, 7.8       |
+| 420 / 380            | blades reach its hull | 6 of 6   | 150 to 318 s, mean 212 | 107 s             | 2.2, 5.0       |
+| **540 / 480** (kept) | the same              | 6 of 6   | 174 to 398 s, mean 258 | 136 s             | 3.2, 4.0       |
+
+In its yard (docs/DREADNOUGHT.md, "The yard"), the same numbers, 6 matches: 6 of 6 won, `endAt` 160 to 410 s, mean 268, CORE at
+145 s, downs 2.5 then 7.2, `stuck` 0.
 
 A bot's blades and claws measured their reach to its axis, not to its hull, and never struck (`hullOf()` in `bot/combat.ts`).
 

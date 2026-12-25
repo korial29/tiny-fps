@@ -59,9 +59,36 @@ Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK
   off (`stun`), so that the prediction of a stumble stays exact. It has no head: no headshot.
 - **Order**: gun and missiles in turn; charge and slam in turn, then the laser; a stomp keeps their turn and heats it too.
   1 s between two attacks.
-- **The arena** is a placeholder, Highline's open plaza by its dais (`DREAD_LAIRS`), far from red's base.
+- **The arena** was a placeholder on Highline's open plaza; it is the yard now (below), its bounds in `DREAD_LAIRS`.
 - Numbers: `src/shared/boss/dread/data.ts`. Acts: `src/shared/room/boss/dread/`. Walls and floor: `boss/dread/ground.ts`.
   Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md. It has no music of its own yet: silence.
+
+## The yard (2026-12-25)
+
+Highline's plaza, walled in by the Terrans: `src/shared/yard/` (`data.ts` the numbers, `level.ts` the map, `DENS` in `maps.ts`),
+drawn by `src/client/yard/`, a chunk its fight alone loads. The plain map's boxes whose middle is in `CLEARED` go (the dais and
+its canopy, crates, ledges, blue's Midtown roof), the yard's come after them; the plain map and the generated ones are untouched.
+
+- **Why there**: the middle of the map, where the three routes meet, already 28 m deep and level at y 15. Midtown's roofs close it
+  north and south, the Spine's towers stand at its west corners, and the viaduct, its beam and the city are seen over the open sides.
+  The Spires' roofs are 28 m deep, the Lowline's 24 m wide.
+- **Floor**: x 26.5 to 68, z 100 to 139.5, one height, no ceiling, no gap. Red's four spawns by Midtown's shut door, it 27 m in front
+  of them before its hangar, the way between clear.
+- **Walls**: the hangar (its bay shut by a blast barrier 2.3 m high, the gantry seen over it), an armoured wall at Midtown's face,
+  parapets of 1.4 m under a fence on the east and west sides. The corners are cut aslant over 4 m, so that none holds a body. All
+  `sheer` and `slick`: nobody goes over, holds on, or hooks one. The roofs round it are `slick` too, or a chain would hang a ninja
+  over the fight.
+- **Eight covers**, 2.9 to 3.2 m high and 2.7 m wide or more, over 4 m from each other and from the walls, 7.5 m or more off the
+  middle, one within 12 m of anywhere: two blast walls, two containers, two stacks of ammunition crates, two of Highline's own
+  air-conditioning units. `sheer` too: from the top of one a red would be out of its reach.
+- **Look**: the emblem and cobalt banners on the hangar, floodlights over the corners, a tower crane with a container on its hook, a
+  landing pad on the east terrace, a painted lane and ring, its three-toed tracks pressed in the slabs. All paint is flush. Small
+  repeated pieces and plain volumes, so straight to code, no Blender blockout.
+- **Colours**: seven slots of the shader's palette (`PAINTS`, `WorldDef.tints`). A vertex's light only scales the sky's share, so what
+  must stay dark in the sun is a paint of its own (`print`, `worn`, `soot`).
+- **Checks**: `src/shared/yard/yard.test.ts` (closed to four classes, covers, its hull's way everywhere, its charge stopped by all, ways
+  run by the real physics and by bots), the count of vertices `highline:boss:dreadnought`, `npm run shots -- --target dread-yard --pixel`.
+- `farewell` (its death seen 3 s) was missing from its entry in `BOSSES`: the match never ended.
 
 ## Its model (2026-12-25)
 

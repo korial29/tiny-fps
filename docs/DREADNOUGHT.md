@@ -7,6 +7,8 @@ of fair blows, defeat and surrender) is in [JARL.md](JARL.md) and [BOSS.md](BOSS
 
 - **The attack on Cinder Roof is this fight** (`Rules.boss: 'dreadnought'`), in place of capture the flag and
   its gold champion. The defence of that capital does not change.
+  A save made with that capture the flag pending loads as the fight; a win makes the Terrans surrender.
+  The briefing's words are `BOSS_BRIEFS` and `DREADNOUGHT_ADVICE` (`demo/conquest/story.ts`), typed only.
 - **The place** is a closed part of Highline, the roofs, with solid covers that stop bullets.
 
 ## The body

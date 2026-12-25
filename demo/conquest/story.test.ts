@@ -8,6 +8,7 @@ import { sequence } from './narrator/reading';
 import { briefingOf, objectiveOf, quitNoteOf, readingsOf, sceneOf, streakLineOf } from './briefing';
 import {
   ADVICE,
+  DREADNOUGHT_ADVICE,
   JARL_ADVICE,
   DONE_TEXT,
   FACTION_INTRO,
@@ -105,6 +106,30 @@ describe('the briefing', () => {
       expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
     }
     expect(new Set(Object.values(JARL_ADVICE)).size).toBe(2);
+  });
+
+  it('tells the Dreadnought to both rivals of the Terrans, typed only', () => {
+    for (const role of [ROLE.HUNTER, ROLE.NINJA]) {
+      const c = {
+        ...on({ territory: 'cinder-roof', kind: 'attack', mode: 'boss', enemy: ROLE.MARINE }),
+        role,
+        streak: 3,
+      };
+      const b = briefingOf(c, 4);
+      expect([b.mode, b.foe, b.bots]).toEqual([
+        'The Dreadnought',
+        'The Dreadnought, war machine of the Terrans',
+        'You and 3 allied bots against the Dreadnought',
+      ]);
+      expect(b.objective).toContain('Bring down the Dreadnought');
+      expect(b.objective).toContain('8 minutes');
+      expect(b.stake).toContain('Terrans surrender');
+      expect(b.advice.startsWith(DREADNOUGHT_ADVICE[role])).toBe(true);
+      expect(b.champion).toBeUndefined();
+      expect([b.read, readingsOf(c)]).toEqual([[], []]);
+      expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
+    }
+    expect(Object.keys(DREADNOUGHT_ADVICE)).toHaveLength(2);
   });
 
   it('adds one line when the nemesis is back, none otherwise', () => {

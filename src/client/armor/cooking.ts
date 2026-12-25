@@ -79,7 +79,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
     const nl = Math.hypot(c[6], c[7], c[8]) || 1;
     return [0, 1, 2].map(j => c[j] + (c[6 + j] / nl) * d);
   };
-  const rims = rimming(s, fine, add);
+  const rims = rimming(s, add);
   const moulds = REGIONS.map((g, i) =>
     g.mould ? moulding(s, i) : g.cast ? casting(s) : undefined,
   );
@@ -313,7 +313,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             );
           }
         }
-        if (region.rim || region.spine) {
+        if (region.rim) {
           rims(poly, region, g, k, off, mould, flat);
         }
       }

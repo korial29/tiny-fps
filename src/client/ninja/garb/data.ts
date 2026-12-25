@@ -9,8 +9,8 @@ import { ARM, LEG } from '../../skin/lofts';
 const { JACKET, PANTS, SOLE, STRIPE_LOW } = REGION;
 
 /**
- * How far the cloth hangs off the body: the trousers full from mid-thigh down, close under the side
- * panels and the tabard, which are kept out of the bare thigh (HIPS); the jacket's body and the
+ * How far the cloth hangs off the body: the trousers full from the panels' hem down, close under
+ * them and the tabard, which are kept out of the bare thigh (HIPS); the jacket's body and the
  * shoulders, under the straps and the pads, as the skin.
  */
 export const GARB_LOOSE: Hang = {
@@ -19,10 +19,9 @@ export const GARB_LOOSE: Hang = {
   leg: [
     [0.425, 0],
     [0.52, 0.008],
-    [0.62, 0.012],
-    [0.7, 0.007],
-    [0.78, 0.002],
-    [0.93, 0],
+    [0.63, 0.012],
+    [0.69, 0.002],
+    [0.73, 0],
   ],
 };
 
@@ -83,8 +82,8 @@ export const GARB: Piece[] = [
   {
     name: 'elbow tie',
     on: ARM,
-    y: [1.152, 1.176],
-    lift: 0.0095,
+    y: [1.147, 1.161],
+    lift: 0.008,
     dye: TIE,
     rim: TIE_DARK,
     from: 1,

@@ -117,8 +117,8 @@ export const through = (step: Step) => {
 /** A build's skins at the levels runners are drawn at, their armour's recipes and the halves of the cuts. */
 export const outfit = (build: number): Step[] => [
   ...[0, 1, 3].map(lod => () => preparing(body(lod, build), lod > 2)),
-  // The ninja's, whose armpits go up with his arms (PIT_FLOOR).
-  ...[0, 1, 3].map(lod => () => preparing(body(lod, build, true), lod > 2)),
+  // The ninja's, cut out of the body under his clothes (ninja/garb/).
+  ...[0, 1, 3].map(lod => () => preparing(kit.ninja.garb.body(lod, build), lod > 2)),
   ...[0, 1, 2, 3].map(lod => () => {
     for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
       cut(lod, limb, build);
@@ -133,7 +133,6 @@ export const outfit = (build: number): Step[] => [
     }
   }),
   // The ninja's trousers and sleeves on his skin, and the halves of its cuts (ninja/garb/).
-  ...[0, 1, 2, 3].map(lod => () => void kit.ninja.garb.body(lod, build)),
   ...[0, 1, 3].map(lod => () => void skinOf(kit.ninja.garb.body(lod, build))),
   ...[0, 1, 2, 3].map(lod => () => {
     for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
@@ -143,6 +142,9 @@ export const outfit = (build: number): Step[] => [
   // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
   // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
   ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),
+  ...[0, 1, 3].map(
+    lod => () => kit.ninja.garb.cut(lod, LIMB.HEAD, build).forEach(s => void skinOf(s)),
+  ),
 ];
 
 export const warmSteps = (
@@ -183,7 +185,14 @@ export const warmSteps = (
     : [false, true]
         .filter(ninja => (ninja ? !def.helmets : def.armor))
         .map(
-          ninja => () => dressing(body(2, own), true, ninja, !!def.helmets && !ninja, !def.armor),
+          ninja => () =>
+            dressing(
+              ninja ? kit.ninja.garb.body(2, own) : body(2, own),
+              true,
+              ninja,
+              !!def.helmets && !ninja,
+              !def.armor,
+            ),
         )),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),
@@ -238,7 +247,13 @@ export const pictureSteps = (role: number, build: number, lod: number, look?: Lo
         () => void beast(lod),
         () => kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
       ]
-    : [() => preparing(body(lod, build, role === ROLE.NINJA), lod > 2)]),
+    : [
+        () =>
+          preparing(
+            role === ROLE.NINJA ? kit.ninja.garb.body(lod, build) : body(lod, build),
+            lod > 2,
+          ),
+      ]),
   ...(role === ROLE.MARINE ? [() => void skinOf(kit.fatigues.body(lod, build))] : []),
   ...(role === ROLE.NINJA
     ? [() => kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, false, undefined, lod > 2)]

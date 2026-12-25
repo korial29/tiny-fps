@@ -14,7 +14,7 @@ export const TABARD = {
   end: 0.045,
   hem: 0.009,
   up: 0.0015,
-  off: 0.008,
+  off: 0.016,
   wrap: 0.09,
   folds: 2.5,
   deep: 0.0032,

@@ -1,9 +1,7 @@
-// The ninja's breastplate and back plate edged in steel (the user, 2026-12-06: their edges read as
-// a paint cut-out on the suit, the back plate a flat shape): a raised rolled rim along each plate's
-// outline, lighter at its roll as the shoulder pads' lames (pads.ts) and in their forged steel, a few
-// domed rivets inside it close up, and a low ridge down the back plate's spine. Laid on the plate's
-// pieces as cooking() cuts them, each corner a point of the piece's skin triangle set off as the
-// plate is, so they move with it.
+// The rolled rims of the ninja's own pieces (Region.rim; the user, 2026-12-06: their edges read as a
+// paint cut-out on the suit), lighter at the roll: his belly plates' and his shin guards'. Laid on a
+// plate's pieces as cooking() cuts them, each corner a point of the piece's skin triangle set off as
+// the plate is, so they move with it.
 import { FORGED, cross as cross3, dot as dot3, sub as sub3, unit as unit3 } from '../mesh';
 import type { Skin } from '../skin/lofts';
 import { body } from '../skin/pose';
@@ -11,31 +9,10 @@ import { TURN } from './types';
 import type { Corner, Moulded } from './types';
 import { PAD } from './regions/colours';
 import type { Region } from './regions/types';
-import { BITS, LIMITS, angle } from './clip';
+import { BITS, LIMITS } from './clip';
 import { BREAST, OWN } from './details';
-import { LIP, RIVET, ROWS } from './lip';
-import {
-  LIMITS_ALIKE,
-  LIMITS_APART,
-  RIDGE_FROM,
-  RIDGE_OVER,
-  RIVET_INNER,
-  RIVET_SHADE,
-  RIVET_SLOPE,
-  RIVET_TOP,
-  RIVET_TOP_SHADE,
-  RIVET_TOP_SLOPE,
-} from './data/plates';
-import { RIM } from '../ninja/data/pads';
-
-/** The ridge down the back plate's spine: its half width and height (m), lower toward the plate's edges, its shade. */
-export const SPINE = { w: 0.009, h: 0.003, shade: 1.45 };
-/** Its profile across, from one side to the other: [share of the half width, of the height, slope]. */
-const RIDGE: [number, number, number][] = [
-  [-1, 0, -0.5],
-  [0, 1, 0],
-  [1, 0, 0.5],
-];
+import { LIP, ROWS } from './lip';
+import { LIMITS_ALIKE, LIMITS_APART } from './data/plates';
 
 /** A row of corners across a band: its corners, how high over the plate (each or all), and its tilt (rest vectors, the way each normal leans). */
 type Row = [Corner[], number | number[], number[][]];
@@ -59,15 +36,12 @@ const unit = unit3 as unknown as (p: number[]) => number[];
 const shade = (s: number) => PAD.map(c => Math.min(c * s, 1));
 
 /**
- * The rims, rivets and ridge of the skin `s` (the man's rest mesh the regions are written on),
- * `fine` or not (rivets close up only): a function cooking() calls on each piece of a plate it
- * cut, after its walls. Nothing on the far skin.
+ * The rims of the skin `s` (the man's rest mesh the regions are written on): a function cooking()
+ * calls on each piece of a plate it cut, after its walls. Nothing on the far skin.
  */
-export const rimming = (s: Skin, fine: boolean, add: Add) => {
+export const rimming = (s: Skin, add: Add) => {
   const { t } = s;
   const v = s.u ?? s.v;
-  /** The rivets laid, once each: a piece's edge shares its ends with its neighbours'. */
-  const laid = new Set<string>();
   // None far away: the far skin's coarse outline, a few pixels; only its plates (Draw's lod 0).
   const far = s.t === body(0, s.b ?? 0).t;
 
@@ -240,98 +214,6 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
           stuff ? stuff.rgb.map(v => v * r[3] * (stuff.crest ?? 1)) : shade(r[3]),
         ),
       );
-      if (!fine || !region.rivets) {
-        continue;
-      }
-      // Rivets: at the plate's corners, and along its top and bottom every RIVET.step degrees.
-      const along = (c: Corner) => angle(region, c[0], c[2]);
-      const spots: [Corner, string][] = [];
-      for (const c of [p, q]) {
-        const bits = c[BITS] & ((1 << limits.length) - 1);
-        if (bits & (bits - 1)) {
-          spots.push([c, `${g} ${bits} ${Math.sign(c[0])}`]);
-        }
-      }
-      if (lim < 2) {
-        const [ap, aq] = [along(p), along(q)];
-        const n = (x: number) => Math.floor((Math.abs(x) - RIVET.from) / RIVET.step);
-        if (Math.sign(ap) == Math.sign(aq) && n(ap) != n(aq)) {
-          const step = Math.max(n(ap), n(aq));
-          const at = RIVET.from + step * RIVET.step;
-          if (step >= 0) {
-            const f = (at - Math.abs(ap)) / (Math.abs(aq) - Math.abs(ap));
-            spots.push([p.map((x, j) => x + (q[j] - x) * f), `${g} ${lim} ${at} ${Math.sign(ap)}`]);
-          }
-        }
-      }
-      for (const [c, key] of spots) {
-        if (laid.has(key)) {
-          continue;
-        }
-        laid.add(key);
-        const into = c === p || c === q ? inward(lim, c) : grad(lim, c);
-        const mid = moved(
-          c,
-          into.map(x => x * RIVET.in),
-        );
-        const n = unit(into);
-        const e = unit(cross(face, n));
-        const ring = (r: number) =>
-          Array.from({ length: RIVET.sides + 1 }, (_, j) => {
-            const a = (j / RIVET.sides) * Math.PI * 2;
-            return [0, 1, 2].map(x => (e[x] * Math.cos(a) + n[x] * Math.sin(a)) * r);
-          });
-        const [outer, inner] = [ring(RIVET.r), ring(RIVET.r * RIVET_INNER)];
-        const dome = (ds: number[][], h: number, tan: number): Row => [
-          ds.map(d => moved(mid, d)),
-          h,
-          ds.map(d => unit(d).map(x => x * tan)),
-        ];
-        const top = moved(mid, [0, 0, 0]);
-        band(
-          [
-            dome(outer, 0, RIVET_SLOPE),
-            dome(inner, RIVET.h * RIVET_TOP, RIVET_TOP_SLOPE),
-            [outer.map(() => top), RIVET.h, outer.map(() => [0, 0, 0])],
-          ],
-          [shade(RIM * RIVET_SHADE), shade(RIM * RIVET_TOP_SHADE)],
-        );
-      }
-    }
-
-    // The ridge down the back plate's spine, where the piece crosses the middle line.
-    if (region.spine) {
-      const cut: Corner[] = [];
-      for (let i = 0; i < poly.length; i++) {
-        const [p, q] = [poly[i], poly[(i + 1) % poly.length]];
-        if (p[0] >= 0 != q[0] >= 0) {
-          const f = p[0] / (p[0] - q[0]);
-          cut.push(p.map((x, j) => x + (q[j] - x) * f));
-        }
-      }
-      if (cut.length == 2 && Math.abs(cut[0][1] - cut[1][1]) > 1e-5) {
-        const side = flat([1, 0, 0]);
-        // Lower where it runs into the rim at the plate's top and bottom.
-        const low = cut.map(c => {
-          const room = Math.min(limits[0](c), limits[1](c));
-          return Math.min(Math.max((room - LIP.w * RIDGE_FROM) / (LIP.w * RIDGE_OVER), 0), 1);
-        });
-        band(
-          RIDGE.map(([u, h, tan]) => [
-            cut.map(c =>
-              u
-                ? moved(
-                    c,
-                    side.map(x => x * u * SPINE.w),
-                  )
-                : c,
-            ),
-            low.map(l => l * h * SPINE.h),
-            cut.map(() => side.map(x => x * tan)),
-          ]),
-          RIDGE.slice(1).map(() => shade(SPINE.shade)),
-        );
-      }
     }
   };
 };

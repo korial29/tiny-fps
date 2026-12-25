@@ -17,6 +17,7 @@ import {
   LOADOUTS,
   PLAYER_BUDGET,
   SQUAD_RANK,
+  TRAITS,
 } from './data';
 
 const NUMBERS = ['', 'One', 'Two', 'Three', 'Four'];
@@ -24,7 +25,7 @@ const NUMBERS = ['', 'One', 'Two', 'Three', 'Four'];
 /**
  * The three kinds of a faction's army (KINDS) at `rank`, SQUAD_RANK at least: its class alone,
  * each squad with the weapons of its loadout (LOADOUTS) that the rank unlocks, every one of the
- * rank's when none is.
+ * rank's when none is, and the class's own traits (TRAITS).
  */
 export const armyOf = (role: number, rank: number): ArmyKind[] => {
   const r = Math.max(SQUAD_RANK, Math.min(RANK_MAX, Math.floor(rank)));
@@ -32,8 +33,10 @@ export const armyOf = (role: number, rank: number): ArmyKind[] => {
   return KINDS.map((k, i) => {
     const carried = LOADOUTS[role][i].filter(w => unlocked.includes(w));
     const weapons = carried.length ? carried : unlocked;
+    const trait = TRAITS[role][i];
     return {
       ...k,
+      ...(trait && { trait }),
       role,
       about: `${NUMBERS[k.size]} ${FIGHTERS[role]}, ${k.about}: ${weapons.join(', ')}.`,
       rank: r,

@@ -2,6 +2,7 @@
 // (demo/rts/), the player's squads against a rival's. Its tuned numbers; army.ts reads them.
 import { ROLE } from '../../../shared/kit';
 import type { SquadKind } from '../../../shared/tactics/data';
+import type { Trait } from '../../../shared/types';
 
 /** A kind of squad of an army, as the tactics take it. */
 export interface ArmyKind extends SquadKind {
@@ -53,10 +54,11 @@ export const ENEMY_RANKS: readonly number[] = [5, 6, 7];
  *
  * Each has a role of its own (the user, 2026-12-24): "Scouts fast, fragile, see further; Assault
  * normal, captures faster; Heavy slow, well armoured, big fire power" (its LOADOUTS); `about` says
- * what they do. The Scouts have 7 health of 8 and lift the fog at 55 m and in sight at 160 m, where
+ * what they do. The Scouts lift the fog at 55 m and in sight at 160 m, where
  * the others do at 35 and 120 (tactics/data.ts FOG_R, SIGHT_R). Tuned the same day on 54 AI matches:
  * at 6 health and 3 armour points more, kills a death were Assault 0.87, Scouts 0.63, Heavy 1.36
- * (0.98, 0.83, 1.07 without the roles), so the Scouts went to 7 health and the Heavy to 2 points more.
+ * (0.98, 0.83, 1.07 without the roles), so the Scouts went to 7 health and the Heavy to 2 points more: the marine's
+ * still, the other classes' since in TRAITS.
  */
 export const KINDS: readonly Omit<ArmyKind, 'role' | 'rank' | 'weapons'>[] = [
   { name: 'Assault', size: 4, cost: 80, about: 'quick to take a point', capture: 1.5 },
@@ -65,17 +67,33 @@ export const KINDS: readonly Omit<ArmyKind, 'role' | 'rank' | 'weapons'>[] = [
     size: 3,
     cost: 60,
     about: 'fast and far-sighted, but frail',
-    trait: { pace: 1.2, health: 0.875 },
     eyes: { near: 55, far: 160 },
   },
-  {
-    name: 'Heavy',
-    size: 4,
-    cost: 110,
-    about: 'slow and well armoured',
-    trait: { pace: 0.85, armor: 2 },
-  },
+  { name: 'Heavy', size: 4, cost: 110, about: 'slow and well armoured' },
 ];
+
+const [FAST, SLOW] = [1.2, 0.85];
+
+/**
+ * Each class's Assault, Scouts and Heavy: their pace, health and armour (KINDS' order).
+ *
+ * Tuned to balance the classes (the user, 2026-12-25) on the duels (`npm run duel`, docs/BOTS.md), the
+ * marine the reference, whole points of a class's 8 health. With one set for all, the first class's
+ * wins and its kills for each of the other's were, at rank 7: marine-ninja 70 %, 1.43; hunter-ninja 77 %,
+ * 1.58; hunter-marine 63 %, 1.26 (30 fights, error 9). With these, on 100 fresh fights (error 5): 49 %,
+ * 0.97; 45 %, 0.98; 49 %, 1.00. At rank 10, 57, 53 and 47 % (30 fights); at rank 5 the marine takes 17 %
+ * from the ninja (53 % at 6, where his Scouts get the rail gun), the Hunter 50 and 53 %. A
+ * fresh fighter must keep more than WOUNDS.most points in all: army.test.ts holds it from SQUAD_RANK.
+ */
+export const TRAITS: Readonly<Record<number, readonly (Trait | undefined)[]>> = {
+  [ROLE.MARINE]: [undefined, { pace: FAST, health: 0.875 }, { pace: SLOW, armor: 2 }],
+  [ROLE.NINJA]: [
+    { health: 1.375 },
+    { pace: FAST, health: 1.25 },
+    { pace: SLOW, health: 1.375, armor: 2 },
+  ],
+  [ROLE.HUNTER]: [undefined, { pace: FAST, health: 0.75 }, { pace: SLOW, armor: 1 }],
+};
 
 /**
  * Each class's weapons by kind, as rank/data.ts UNLOCKS names them, in the order of preference: a

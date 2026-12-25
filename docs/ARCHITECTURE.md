@@ -1433,8 +1433,11 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   with wait at the base until a second squad is up.
 - **Specialities** (the user, 2026-12-24), in the conquest's armies alone: the default
   kinds set none. `SquadKind.trait` (speed, health, armour), `capture` and `eyes`, tuned
-  in `src/client/conquest/offensive/data.ts` `KINDS`: Scouts fast, frail and far-sighted,
-  Assault quick to take a point, Heavy slow and armoured. The trait goes in the roster
+  in `src/client/conquest/offensive/data.ts`, `KINDS` for every class and `TRAITS` for each:
+  Scouts fast, frail and far-sighted, Assault quick to take a point, Heavy slow and
+  armoured. `TRAITS` also balances the classes (the user, 2026-12-25), the marine the
+  reference: the ninja's squads are tougher, the Hunter's Scouts and Heavy frailer, tuned
+  on direct fights (`npm run duel`, [duels](BOTS.md#duels)). The trait goes in the roster
   (`PlayerInfo.trait`), so host and predictor both derive the same kit from it
   (`kitOf()`, built once for each trait object); it follows the body in a takeover. A
   slowed body jumps at its class's own speed (`physics/control.ts` `takeOff()`): its

@@ -1,5 +1,7 @@
 import { soot } from './soot';
 import { LAYOUT, SHIP } from '../../shared/beach';
+import { pieceOf } from '../../shared/beach/boxes';
+import { SCRAP, cleared } from '../../shared/den/level';
 import { ground, raise } from '../../shared/relief';
 import type { World, WorldDef } from '../../shared/world';
 import { MID, drift, o, setGy, setO } from './common';
@@ -26,8 +28,12 @@ export const parts = (def: WorldDef) => {
   };
   // A generated beach (WorldDef.cove) has no wreck: its camps' and its field's pieces only.
   const cove = def.cove;
+  // The Jarl's den (WorldDef.den) stands in the place of blue's camp, two pieces of the wreck among its covers.
+  const pieces =
+    cove?.pieces ??
+    (def.den ? [...LAYOUT.pieces.filter(p => !cleared(p)), ...SCRAP.map(pieceOf)] : LAYOUT.pieces);
   const scrap = (camp: boolean) => () => {
-    for (const p of cove?.pieces ?? LAYOUT.pieces) {
+    for (const p of pieces) {
       // The crates inside the hull are the wreck's.
       const home = CAMP.includes(p.kind) && Math.abs((p.min[2] + p.max[2]) / 2 - MID) > 1;
       if (KIND[p.kind] && home == camp) {

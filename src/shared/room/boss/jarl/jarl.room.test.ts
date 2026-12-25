@@ -184,8 +184,7 @@ describe('the Jarl: HUNT', () => {
 
   it('throws his axe out and back, once a way, and is hurt more meanwhile', () => {
     const { room, throne, boss, reds, put, until, only } = setup();
-    // Where the sand is free for the axe's whole range.
-    Object.assign(boss.state, { x: 58, y: floorAt(room.world, 58, 182, 5), z: 182 });
+    // The way to the gate is free for the axe's whole range.
     only(ACT.THROW_WIND);
     const still = () => put(reds[0], 12);
     until(ACT.THROW_WIND, still);
@@ -200,7 +199,7 @@ describe('the Jarl: HUNT', () => {
       hits += reds[0].state.hp < HP_MAX ? 1 : 0;
       Object.assign(reds[0].state, at);
       const axe = throne.wire().jarl!.axe;
-      far = axe ? Math.max(far, axe.z - 182) : far;
+      far = axe ? Math.max(far, axe.z - az) : far;
     });
     expect(far).toBeGreaterThan(THROW.range - 1);
     expect(far).toBeLessThan(THROW.range + 0.5);
@@ -288,7 +287,7 @@ describe('the Jarl: HUNT', () => {
     const { room, throne, boss, reds } = setup();
     // The red stands out in the sea.
     for (let k = 0; k < 15 * TICK_HZ; k++) {
-      Object.assign(reds[0].state, { x: 20, y: 0, z: 200, hp: HP_MAX });
+      Object.assign(reds[0].state, { x: 20, y: 0, z: 40, hp: HP_MAX });
       throne.hunt.unseen = 0;
       room.tick();
       const { x, y, z } = boss.state;

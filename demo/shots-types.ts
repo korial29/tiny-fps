@@ -102,6 +102,8 @@ export type Fly = {
 };
 export type Config = {
   map?: string;
+  /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
+  den?: 'jarl';
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
   /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */

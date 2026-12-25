@@ -28,6 +28,7 @@ import { crest } from './crest';
 import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
 import { beachhead } from '../beachhead';
+import { den, flames } from '../den';
 
 /**
  * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'
@@ -51,7 +52,7 @@ export default function* (
   // A generated beach (WorldDef.cove) has no wreck, so no cockpit's glass and no fires in the
   // trees it burnt, and no volcano behind: its camps' hearths only.
   const cove = !!def.cove;
-  const fires = [...(cove ? [] : blazes(def)), ...hearths()];
+  const fires = [...(cove ? [] : blazes(def)), ...hearths(def), ...(def.den ? flames() : [])];
   yield;
   // The metal's and the wood's drawn strokes (drawn.ts, 2026-12-19), on the beach's own layers.
   const layers = drawnLayers();
@@ -65,6 +66,8 @@ export default function* (
       bunker(def),
       ruins(def.cove),
       crest(def, crests, trees),
+      // The Jarl's den in the place of blue's camp (WorldDef.den, docs/JARL.md).
+      def.den ? den() : [],
     ),
     sky: [],
     layers,

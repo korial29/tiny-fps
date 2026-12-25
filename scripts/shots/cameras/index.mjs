@@ -24,6 +24,7 @@ import {
   itchSeraph,
   itchTranquility,
 } from './itch.mjs';
+import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -66,6 +67,8 @@ import rise, { riseHunter, riseNinja } from './rise.mjs';
 import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
+  // The Jarl's den, a closed part of Landfall (docs/JARL.md).
+  'jarl-den': jarlDen,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,

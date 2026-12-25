@@ -7,6 +7,8 @@ import { unmasked } from './animation';
 import { hunter } from './model';
 import { HEAD_AHEAD, HEAD_RISE } from './constants';
 import { EYE_CORE, SEAT } from './data/face';
+import { helmetStrands } from './model/head';
+import { edge, shellAt } from './model/shell';
 
 const parts = unmasked(1);
 /** From where to where the part `name` goes along the axis `k`, where `at` holds. */
@@ -89,8 +91,6 @@ it('carries his head ahead, bare and helmeted alike (the user, 2026-12-25: too f
   // The mask stood 7 cm out of the head's hit volume (HEAD_R): 2 cm more at most.
   expect(mask - HEAD_R).toBeLessThan(0.09);
   expect(HEAD_AHEAD).toBeLessThanOrEqual(0.02);
-  // The rangefinder goes with the shell.
-  expect(-front(hunter(1)['Rangefinder'])).toBeGreaterThan(0.075);
 });
 
 it('leans his neck from the trapezius to the head, no step at its foot or at the nape', () => {
@@ -105,4 +105,102 @@ it('leans his neck from the trapezius to the head, no step at its foot or at the
   expect(middle(low)).toBeGreaterThan(0.005);
   // The nape goes into the skull.
   expect(depth(parts, 'Bare neck', top)[1]).toBeLessThan(depth(parts, 'Bare skull', top)[1]);
+});
+
+/** The part `name` of the finished model as points where it was built, before fit(). */
+const built = (name: string, lod: 0 | 1 | 2 = 2, from = 0, to = Infinity) => {
+  const v = hunter(lod)[name];
+  const out: [number, number, number][] = [];
+  for (let i = from; i < Math.min(to, v.length); i += STRIDE) {
+    out.push([v[i], v[i + 1] - HEAD_RISE, v[i + 2] + HEAD_AHEAD]);
+  }
+  return out;
+};
+
+it('has a helmet closed round the back of his head (the user, 2026-12-25)', () => {
+  for (const lod of [0, 1, 2] as const) {
+    const shell = built('Cranial shell', lod);
+    const most = (k: number) => shell.reduce((a, b) => (b[k] > a[k] ? b : a));
+    // The crown at 2.01 before, 8 cm behind the skull's middle; the rear edge at 1.847, a tilted cap.
+    const top = most(1);
+    expect(top[1]).toBeGreaterThan(1.93);
+    expect(top[1]).toBeLessThan(1.96);
+    const skull = parts['Bare skull'].filter((_, i) => i % STRIDE === 2);
+    const middle = (Math.min(...skull) + Math.max(...skull)) / 2 + HEAD_AHEAD;
+    expect(top[2]).toBeLessThan(middle + 1e-3);
+    const nape = shell.filter(([x, , z]) => Math.abs(x) < 1e-6 && z > 0.05);
+    expect(Math.min(...nape.map(p => p[1]))).toBeLessThan(1.725);
+    // It bulges at the occiput, no lip over it, and closes in under that.
+    const rear = most(2);
+    // Slightly longer (the user, 2026-12-25): at 0.204 at first.
+    expect(rear[2]).toBeGreaterThan(0.22);
+    expect(rear[2]).toBeLessThan(0.23);
+    expect(rear[1]).toBeGreaterThan(1.8);
+    expect(rear[1]).toBeLessThan(1.86);
+  }
+});
+
+it('roots the helmet locks under its edge, none through the shell', () => {
+  const centre = 0.012;
+  for (const { part, from, to } of helmetStrands(2)) {
+    for (const [x, y, z] of built(part, 2, from, to)) {
+      // The angle of the shell's point that way, found again from its own shape.
+      let a = Math.atan2(x, centre - z);
+      for (let n = 0; n < 8; n++) {
+        const q = shellAt(a, y);
+        a += Math.atan2(x, centre - z) - Math.atan2(q[0], centre - q[2]);
+      }
+      if (y > edge(a)) {
+        const q = shellAt(a, y);
+        const wall = Math.hypot(q[0], q[2] - centre);
+        expect(Math.hypot(x, z - centre)).toBeLessThan(wall + 5e-4);
+      }
+    }
+  }
+});
+
+it('lays the temple rails on the shell, their tips too', () => {
+  for (const side of ['1', '-1']) {
+    for (const [x, y, z] of built('Swept temple rail' + side)) {
+      const out = Math.min(
+        ...Array.from({ length: 721 }, (_, i) => {
+          const q = shellAt(((i - 360) * Math.PI) / 360, y);
+          return Math.hypot(q[0] - x, q[2] - z);
+        }),
+      );
+      expect(out).toBeLessThan(z > 0.08 ? 0.021 : 0.023);
+    }
+  }
+});
+
+it('fixes the rangefinder on the helmet, at his left temple (the user, 2026-12-25: it floated)', () => {
+  const centre = 0.012;
+  for (const lod of [0, 1, 2] as const) {
+    const metal = [...built('Cranial shell', lod), ...built('Swept temple rail-1', lod)];
+    /** How far out of the metal the point is, level, from the head's axis: under 0 in it. */
+    const out = ([x, y, z]: [number, number, number]) => {
+      const far = Math.hypot(x, z - centre);
+      const [dx, dz] = [x / far, (z - centre) / far];
+      let wall = -Infinity;
+      for (let i = 0; i < metal.length; i += 3) {
+        // The triangle in the ray's own frame: along it, across it and up.
+        const t = metal.slice(i, i + 3).map(p => {
+          const [px, pz] = [p[0], p[2] - centre];
+          return [px * dx + pz * dz, px * dz - pz * dx, p[1] - y];
+        });
+        const area = (a: number[], b: number[]) => a[1] * b[2] - a[2] * b[1];
+        const w = [area(t[1], t[2]), area(t[2], t[0]), area(t[0], t[1])];
+        const all = w[0] + w[1] + w[2];
+        if (Math.abs(all) > 1e-12 && w.every(k => k / all >= 0)) {
+          wall = Math.max(wall, (t[0][0] * w[0] + t[1][0] * w[1] + t[2][0] * w[2]) / all);
+        }
+      }
+      return far - wall;
+    };
+    const off = built('Rangefinder', lod).map(out);
+    // Its plate's edge is 3 mm in the metal and its pod stands on that: 8 cm of air before.
+    expect(Math.min(...off), `lod ${lod}`).toBeLessThan(-0.001);
+    expect(Math.min(...off)).toBeGreaterThan(-0.012);
+    expect(Math.max(...off)).toBeLessThan(0.036);
+  }
 });

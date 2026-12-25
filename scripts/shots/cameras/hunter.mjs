@@ -29,6 +29,10 @@ export default {
     // The same frames with the helmet on, to lay one over the other (--overlay).
     helm: { orbit: { ...HEAD, deg: 0 }, rank: BARE.rank },
     helmside: { orbit: { ...HEAD, deg: 90 }, rank: BARE.rank },
+    // bareq's, bareback's and baretop's frames with the helmet on (2026-12-25: its back round the skull).
+    helmq: { orbit: { ...HEAD, deg: 38 }, rank: BARE.rank },
+    helmback: { orbit: { ...HEAD, deg: 160 }, rank: BARE.rank },
+    helmtop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, rank: BARE.rank },
     // Down on the scalp, from behind on his left and over the brow.
     baretop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, ...BARE },
     barebrow: { orbit: { ...HEAD, deg: 20, eye: 3.4 }, ...BARE },

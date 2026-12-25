@@ -99,10 +99,10 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
   },
   // Its chest lower and its side armour cut clear of the shoulder (2026-12-23; 42 more before).
   HUNTER: {
-    1: { 0: 7302, 1: 75939, 3: 75939 },
-    2: { 0: 9354, 1: 82599, 3: 82599 },
-    5: { 0: 10398, 1: 91890, 3: 91890 },
-    9: { 0: 10566, 1: 97323, 3: 97323 },
+    1: { 0: 7350, 1: 76047, 3: 76047 },
+    2: { 0: 9438, 1: 83211, 3: 83211 },
+    5: { 0: 10482, 1: 92502, 3: 92502 },
+    9: { 0: 10650, 1: 97935, 3: 97935 },
   },
 };
 
@@ -131,9 +131,10 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   XENO: { 0: 9846, 1: 91980, 3: 259152 },
   // A man's shoulders and arms (the user, 2026-12-23): four rings more down each arm for the muscles,
   // and the net cut over them (10512 and 84162 before).
+  // The helmet closed round the back of his head, a jaw lining (2026-12-25; 10566 and 97323 before).
   // His upper arms round, 22 sides for the marine's 10, and the shoulder's cap finer (2026-12-25;
   // 10530 and 93258 before).
-  HUNTER: { 0: 10566, 1: 97323, 3: 97323 },
+  HUNTER: { 0: 10650, 1: 97935, 3: 97935 },
 };
 
 /**
@@ -147,5 +148,5 @@ export const ZOMBIES: Record<string, Record<number, number>> = {
   // The archer's outfit (2026-12-25; 13356, 54534 and 163422 before).
   NINJA: { 0: 12969, 1: 50697, 3: 142428 },
   ASTRONAUT: { 0: 12042, 1: 43707, 3: 151443 },
-  HUNTER: { 0: 14010, 1: 102639, 3: 108987 },
+  HUNTER: { 0: 14094, 1: 103251, 3: 109599 },
 };

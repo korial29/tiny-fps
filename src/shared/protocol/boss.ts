@@ -2,27 +2,33 @@
 // One byte, 0 for a room with no Dictator (every other mode), else bits 0-2 the PHASE (1 to 4) and
 // bits 3-4 phase 1's wave (0 to 3). With a Dictator then: his guards standing (bits 0-3, 15 at most)
 // and his ACT (bits 4-7), the health left of his bar (u16), the ticks left in his act over T_STEP
-// (u8), his mark's id (u8, NO_FOE for none), his lightning's count (u8), and STRIKE bytes a bolt:
-// x, y, z (i16, over CM a metre) and its ticks left (u8).
-import type { BossState, Strike } from '../types';
+// (u8), his mark's id (u8, NO_FOE for none), his lightning's count (u8), his balls' bursts' (u8), the
+// stones of his shell (u24, a bit each), then SNAP_STRIKE bytes a bolt: x, y, z (i16, over CM a metre)
+// and its ticks left (u8); and SNAP_BURST bytes a burst: its kind (bits 12-15) and its age in ticks, exact
+// (bits 0-11), its yaw (u16, YAW_STEPS a turn), its pitch (i16, PITCH_STEPS a radian), its seed (u8).
+import { PITCH_STEPS, yawOff, yawOn } from '../boss/orbs';
+import type { BossState, Burst, Strike } from '../types';
 
 /** Snapshot.boss's bytes with no Dictator: its byte, 0. */
 export const SNAP_BOSS = 1;
 
-/** The bytes of a Dictator with no lightning, and those of each bolt. */
-export const [SNAP_HIM, SNAP_STRIKE] = [7, 7];
+/** The bytes of a Dictator with no lightning nor ball, those of each bolt, and those of each burst. */
+export const [SNAP_HIM, SNAP_STRIKE, SNAP_BURST] = [11, 7, 7];
 
 /** The most bolts a snapshot carries. */
 export const STRIKES_MAX = 12;
+/** The most bursts of balls. */
+export const BURSTS_MAX = 16;
 
 /** Ticks a step of his act's time, steps a metre of a bolt's place, the mark's byte with none. */
 const [T_STEP, CM, NO_FOE] = [4, 100, 255];
 
 const count = (boss: BossState) => Math.min(STRIKES_MAX, boss.strikes.length);
+const thrown = (boss: BossState) => Math.min(BURSTS_MAX, boss.bursts.length);
 
 /** The bytes of Snapshot.boss at a frame's tail. */
 export const bossBytes = (boss: BossState | undefined): number =>
-  boss ? SNAP_HIM + SNAP_STRIKE * count(boss) : SNAP_BOSS;
+  boss ? SNAP_HIM + SNAP_STRIKE * count(boss) + SNAP_BURST * thrown(boss) : SNAP_BOSS;
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
 
@@ -40,6 +46,10 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
   v.setUint8(o + 5, boss.foe < 0 ? NO_FOE : boss.foe);
   const n = count(boss);
   v.setUint8(o + 6, n);
+  const m = thrown(boss);
+  v.setUint8(o + 7, m);
+  v.setUint8(o + 8, (boss.stones >> 16) & 255);
+  v.setUint16(o + 9, boss.stones & 0xffff);
   for (let k = 0; k < n; k++) {
     const [s, at] = [boss.strikes[k], o + SNAP_HIM + k * SNAP_STRIKE];
     v.setInt16(at, Math.round(s.x * CM));
@@ -47,11 +57,18 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
     v.setInt16(at + 4, Math.round(s.z * CM));
     v.setUint8(at + 6, clamp(s.t, 255));
   }
+  for (let k = 0; k < m; k++) {
+    const [b, at] = [boss.bursts[k], o + SNAP_HIM + n * SNAP_STRIKE + k * SNAP_BURST];
+    v.setUint16(at, (b.kind << 12) | clamp(b.t, 0xfff));
+    v.setUint16(at + 2, yawOn(b.yaw));
+    v.setInt16(at + 4, Math.round(b.pitch * PITCH_STEPS));
+    v.setUint8(at + 6, b.seed);
+  }
 };
 
 /**
  * Snapshot.boss read at `o` and its bytes: undefined for no Dictator, null for bytes that are none
- * (a phase 0 with other bits set, too many bolts, or a frame cut short).
+ * (a phase 0 with other bits set, too many bolts or bursts, or a frame cut short).
  */
 export const readBoss = (
   v: DataView,
@@ -67,9 +84,9 @@ export const readBoss = (
   if (!(b & 7) || o + SNAP_HIM > v.byteLength) {
     return null;
   }
-  const n = v.getUint8(o + 6);
-  const bytes = SNAP_HIM + n * SNAP_STRIKE;
-  if (n > STRIKES_MAX || o + bytes > v.byteLength) {
+  const [n, m] = [v.getUint8(o + 6), v.getUint8(o + 7)];
+  const bytes = SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST;
+  if (n > STRIKES_MAX || m > BURSTS_MAX || o + bytes > v.byteLength) {
     return null;
   }
   const strikes = Array.from({ length: n }, (_, k): Strike => {
@@ -79,6 +96,17 @@ export const readBoss = (
       y: v.getInt16(at + 2) / CM,
       z: v.getInt16(at + 4) / CM,
       t: v.getUint8(at + 6),
+    };
+  });
+  const bursts = Array.from({ length: m }, (_, k): Burst => {
+    const at = o + SNAP_HIM + n * SNAP_STRIKE + k * SNAP_BURST;
+    const head = v.getUint16(at);
+    return {
+      kind: head >> 12,
+      t: head & 0xfff,
+      yaw: yawOff(v.getUint16(at + 2)),
+      pitch: v.getInt16(at + 4) / PITCH_STEPS,
+      seed: v.getUint8(at + 6),
     };
   });
   const [low, foe] = [v.getUint8(o + 1), v.getUint8(o + 5)];
@@ -92,6 +120,8 @@ export const readBoss = (
       t: v.getUint8(o + 4) * T_STEP,
       foe: foe === NO_FOE ? -1 : foe,
       strikes,
+      stones: (v.getUint8(o + 8) << 16) | v.getUint16(o + 9),
+      bursts,
     },
     bytes,
   ];

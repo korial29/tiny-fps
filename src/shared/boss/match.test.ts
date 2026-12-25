@@ -6,22 +6,22 @@ import {
   BROKEN,
   BROKEN_FIRST,
   BROKEN_LAST,
-  FLUNG,
   EXECUTED,
   HOVER,
   KNEEL,
   KNEEL_GAP,
   KNEEL_HURT,
+  ORBS_HURT,
   POSTURE,
   POSTURE_BOT,
   POSTURE_CALM,
   POSTURE_DRAIN,
   RISE,
-  RISE_FAR,
   SPARE,
 } from './acts';
 import { ACT, BARS, PHASE } from './data';
 import { Throne } from './match';
+import { STONES } from './stones';
 
 /** A fight at the start of `phase`, his bar whole. */
 const at = (phase: number): Throne => {
@@ -108,8 +108,8 @@ describe('an empty bar', () => {
     run(t, 300, true);
     expect(t.act).toBe(ACT.BROKEN);
     run(t, 1);
-    expect([t.phase, t.act, t.t]).toEqual([PHASE.BUNKER, ACT.RISE, RISE_FAR]);
-    expect(t.hp).toBe(BARS[PHASE.BUNKER]);
+    expect([t.phase, t.act, t.t]).toEqual([PHASE.SHELL, ACT.RISE, RISE]);
+    expect(t.hp).toBe(BARS[PHASE.SHELL]);
     expect(t.executions).toBe(0);
   });
 
@@ -125,17 +125,15 @@ describe('an empty bar', () => {
   });
 
   it('on the last one is the person’s alone and his death, or he dies of it', () => {
-    const t = at(PHASE.BUNKER);
+    const t = at(PHASE.SHELL);
     t.hurt(9999);
-    expect(t.t).toBe(BROKEN_LAST + FLUNG);
-    // Still flying out of his bunker: nobody takes him, nothing hurts him.
-    expect([t.takeable(false, true), t.untouchable()]).toEqual([false, true]);
-    run(t, FLUNG);
+    expect(t.t).toBe(BROKEN_LAST);
+    expect(t.untouchable()).toBe(true);
     run(t, BROKEN_LAST - 1);
     expect(t.takeable(true, false)).toBe(false);
     expect(t.takeable(false, true)).toBe(true);
     expect(t.slain()).toBe(false);
-    const other = at(PHASE.BUNKER);
+    const other = at(PHASE.SHELL);
     other.hurt(9999);
     expect(other.execute()).toBe(true);
     expect(other.slain()).toBe(true);
@@ -144,7 +142,7 @@ describe('an empty bar', () => {
   });
 });
 
-it.each([PHASE.SABER, PHASE.STORM, PHASE.BUNKER])(
+it.each([PHASE.SABER, PHASE.STORM, PHASE.SHELL])(
   'lands no two blows on one red within SPARE, phase %i',
   phase => {
     const t = at(phase);
@@ -156,3 +154,40 @@ it.each([PHASE.SABER, PHASE.STORM, PHASE.BUNKER])(
     expect(t.lands(3)).toBe(true);
   },
 );
+
+describe('his shell', () => {
+  const left = (t: Throne) => t.wire().stones.toString(2).replaceAll('0', '').length;
+
+  it.each([1, EXECUTED])('loses its last stone with his bar, begun at %f of it', share => {
+    const t = at(PHASE.STORM);
+    t.hp = Math.round(t.hp * share);
+    t.hurt(9999);
+    if (share < 1) {
+      t.execute();
+    } else {
+      run(t, BROKEN);
+    }
+    run(t, RISE);
+    expect([t.phase, t.act]).toEqual([PHASE.SHELL, ACT.ORBS]);
+    t.go(ACT.GATHER, 1e6);
+    const full = t.hp;
+    let shots = 0;
+    while (t.hp) {
+      expect(Math.abs(left(t) - (STONES * t.hp) / full)).toBeLessThanOrEqual(1);
+      t.hurt(2, true, shots++, shots * 9);
+    }
+    expect([left(t), t.act]).toEqual([0, ACT.BROKEN]);
+    // The splinters did a part of it.
+    expect(shots * 2).toBeLessThan(full * 0.8);
+  });
+
+  it('takes ORBS_HURT of a shot while he throws, all of it while he gathers, and no posture', () => {
+    const t = at(PHASE.SHELL);
+    t.hurt(4, true);
+    expect(t.hp).toBe(BARS[PHASE.SHELL] - 4 * ORBS_HURT);
+    t.go(ACT.GATHER, 60);
+    t.hurt(4, true);
+    expect(t.hp).toBe(BARS[PHASE.SHELL] - 4 * ORBS_HURT - 4);
+    expect([t.posture, t.act]).toEqual([0, ACT.GATHER]);
+  });
+});

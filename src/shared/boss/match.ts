@@ -4,28 +4,30 @@
 // says, room/boss/ plays each phase's own acts.
 import { hash } from '../maths/hash';
 import type { BossState, Strike } from '../types';
-import { barOf, flung } from '.';
+import { barOf } from '.';
 import {
   BROKEN,
   BROKEN_FIRST,
   BROKEN_LAST,
   EXECUTED,
-  FLUNG,
   HOVER,
   KNEEL,
   KNEEL_GAP,
   KNEEL_HURT,
+  ORBS_HURT,
   POSTURE,
   POSTURE_BOT,
   POSTURE_CALM,
   POSTURE_DRAIN,
   RISE,
-  RISE_FAR,
   SPARE,
+  STONE_BURST,
 } from './acts';
 import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
 import { hunt } from './hunt';
 import type { Hunt } from './hunt';
+import { bursts, chip, hush, shell } from './shell';
+import type { Shell } from './shell';
 import { spell } from './storm';
 import type { Spell } from './storm';
 
@@ -44,7 +46,7 @@ export class Throne {
   public readonly seed: number;
   /** The Dictator's id: blue's first bot in; -1 before he is chosen. */
   public boss = -1;
-  /** PHASE: the throne, the saber, the storm, the bunker. */
+  /** PHASE: the throne, the saber, the storm, the shell. */
   public phase: number = PHASE.THRONE;
   /** Phase 1's wave, from 1 to WAVES.length; 0 before the first. */
   public wave = 0;
@@ -74,16 +76,13 @@ export class Throne {
   public posture = 0;
   public calm = 0;
   public steady = 0;
-  /** What each phase's own acts keep (room/boss/): his hunt, his lightning, his bunker's counts. */
+  /** What each phase's own acts keep (room/boss/): his hunt, his lightning, his shell. */
   public hunt: Hunt = hunt();
   public spell: Spell = spell();
-  public volleys = 0;
-  public shoved = 0;
-  public called = false;
-  /** His shots at the last tick (a volley is a change), and the phase whose weapon he holds. */
-  public shots = -1;
+  public shell: Shell = shell(barOf(PHASE.SHELL));
+  /** The phase whose weapon he holds. */
   public armed = 0;
-  /** Where his leap to his next place starts (room/boss/flight.ts). */
+  /** Where his way to his next place starts (room/boss/flight.ts). */
   public leapt: [x: number, y: number, z: number] | undefined;
   /** Ticks of the fight, never put back. */
   public now = 0;
@@ -154,6 +153,10 @@ export class Throne {
     if (this.phase === PHASE.STORM) {
       this.go(ACT.HOVER, HOVER);
       this.air = true;
+    } else if (this.phase === PHASE.SHELL) {
+      // How long his attack lasts is drawn as it starts (room/boss/shell.ts).
+      this.go(ACT.ORBS);
+      this.air = true;
     } else {
       this.go(ACT.FIGHT);
     }
@@ -173,28 +176,35 @@ export class Throne {
 
   /**
    * `n` points of damage to the Dictator, after his armour, from a person or a bot: his bar (KNEEL_HURT
-   * times on his knee) and his posture, which breaks him at 0, or puts him on his knee.
+   * times on his knee, ORBS_HURT while his shell guards his attack) and his posture, which breaks him at 0, or puts him on his knee. In his
+   * shell, no posture: the stones by the shooter's bearing from him, `yaw`, break at the snapshots' `tick`.
    */
-  public hurt(n: number, person = false): void {
+  public hurt(n: number, person = false, yaw = 0, tick = 0): void {
     if (this.untouchable() || n <= 0) {
       return;
     }
     const knee = this.act === ACT.KNEEL;
-    const points = n * (knee ? KNEEL_HURT : 1) + this.bank;
+    const rate = knee ? KNEEL_HURT : this.act === ACT.ORBS ? ORBS_HURT : 1;
+    const points = n * rate + this.bank;
     this.bank = points % 1;
-    this.hp = Math.max(0, this.hp - Math.floor(points));
+    const whole = Math.floor(points);
+    const broken = this.phase === PHASE.SHELL ? chip(this.shell, whole, yaw, tick) : 0;
+    this.hp = Math.max(0, this.hp - whole - broken * STONE_BURST);
     this.calm = 0;
     if (!this.hp) {
-      this.go(ACT.BROKEN, this.last() ? BROKEN_LAST + FLUNG : BROKEN);
+      this.go(ACT.BROKEN, this.last() ? BROKEN_LAST : BROKEN);
       this.quiet();
+      if (this.last()) {
+        this.shell.stones = 0;
+      }
     } else if (!knee) {
       this.strain(n * (person ? 1 : POSTURE_BOT));
     }
   }
 
-  /** `n` points of posture; full, he kneels. None while he is steady after his knee. */
+  /** `n` points of posture; full, he kneels. None while he is steady after his knee, nor in his shell: GATHER is his pause there. */
   public strain(n: number): void {
-    if (this.steady || this.act === ACT.KNEEL || this.untouchable()) {
+    if (this.phase === PHASE.SHELL || this.steady || this.act === ACT.KNEEL || this.untouchable()) {
       return;
     }
     this.posture += n;
@@ -211,14 +221,9 @@ export class Throne {
     this.quiet();
   }
 
-  /** His last bar just emptied: thrown out of his bunker, stunned once he lands (room/boss/flight.ts). */
-  public flung(): boolean {
-    return flung(this.act, this.t);
-  }
-
   /** His last bar: the execution is his death. */
   public last(): boolean {
-    return this.phase === PHASE.BUNKER;
+    return this.phase === PHASE.SHELL;
   }
 
   /**
@@ -228,7 +233,6 @@ export class Throne {
   public takeable(bot: boolean, person: boolean): boolean {
     return (
       this.act === ACT.BROKEN &&
-      !this.flung() &&
       !this.fallen &&
       (!bot || (!this.last() && (!person || this.t <= BROKEN - BROKEN_FIRST)))
     );
@@ -257,14 +261,16 @@ export class Throne {
     this.hp = Math.round(barOf(this.phase) * share);
     [this.steady, this.foe] = [0, -1];
     this.hunt = hunt();
-    this.go(ACT.RISE, this.last() ? RISE_FAR : RISE);
+    this.shell = shell(this.last() ? this.hp : barOf(PHASE.SHELL));
+    this.go(ACT.RISE, RISE);
     this.quiet();
   }
 
-  /** His posture whole, his string, his spell not yet told and his volleys dropped. */
+  /** His posture whole, his string and his spell not yet told dropped, his balls of energy gone. */
   private quiet(): void {
-    [this.posture, this.bank, this.volleys, this.hunt.cuts] = [0, 0, 0, 0];
+    [this.posture, this.bank, this.hunt.cuts] = [0, 0, 0];
     this.spell.bolts = [];
+    hush(this.shell);
   }
 
   /**
@@ -279,7 +285,6 @@ export class Throne {
       return undefined;
     }
     this.steady = Math.max(0, this.steady - 1);
-    this.shoved = Math.max(0, this.shoved - 1);
     if (++this.calm > POSTURE_CALM) {
       this.posture = Math.max(0, this.posture - POSTURE_DRAIN);
     }
@@ -330,6 +335,8 @@ export class Throne {
       t: this.t,
       foe: this.foe,
       strikes: this.strikes.map(s => ({ ...s })),
+      stones: this.shell.stones,
+      bursts: bursts(this.shell),
     };
   }
 
@@ -342,11 +349,12 @@ export class Throne {
     this.hp = barOf(PHASE.THRONE);
     this.go(ACT.FIGHT);
     [this.foe, this.strikes, this.fallen, this.air] = [-1, [], false, false];
-    [this.steady, this.calm, this.shoved, this.called] = [0, 0, 0, false];
+    [this.steady, this.calm] = [0, 0];
     [this.kneels, this.executions, this.armed] = [0, 0, 0];
     this.leapt = undefined;
     this.hunt = hunt();
     this.spell = spell();
+    this.shell = shell(barOf(PHASE.SHELL));
     this.landed.clear();
     this.quiet();
     this.seated = false;

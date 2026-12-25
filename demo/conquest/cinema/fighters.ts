@@ -1,0 +1,131 @@
+// The briefings with a faction's own fighters (the user, 2026-12-25): `briefing-assault-krigare` is the
+// scene `briefing-assault` with hunters for our soldiers. Such a picture keeps its scene's lights, its
+// framing, its flags and its rivals (data.ts); only its own fighters' timings are here.
+import type { Act } from './actors';
+import { ACTING, CORNER, KEEP, MOTION } from './data';
+
+/**
+ * A round of a runner who shoots, so many `frames` long, and of his shot. He runs `strides` whole
+ * cycles of his four poses; `holds`: what his arms do from which frame on (his poses go four by
+ * four: the first four with arm state 0, the next with 1...); `shots`: the frames his shots leave on,
+ * each then crossing the sky in four poses. `from`: how far into the round the scene opens.
+ */
+export const round = (
+  [runner, shot]: readonly [string, string],
+  frames: number,
+  strides: number,
+  holds: readonly (readonly [from: number, state: number])[],
+  shots: readonly number[],
+  from = 0,
+): Act[] => {
+  const at = Array.from({ length: frames }, (_, n) => (n + from) % frames);
+  const each = at.map(() => 1);
+  // The shot's poses (assault_fighters.py, FAR): leaving, near, far, on the wall; 1 is an empty sky.
+  const way = [2, 0, 3, 4];
+  return [
+    {
+      who: runner,
+      play: {
+        poses: at.map(n => {
+          const state = holds.filter(([start]) => start <= n).at(-1)?.[1] ?? 0;
+          return (Math.floor((n * strides * 4) / frames) % 4) + 4 * state;
+        }),
+        frames: each,
+      },
+    },
+    {
+      who: shot,
+      play: {
+        poses: at.map(
+          n => way[shots.map(s => n - s).find(d => d >= 0 && d < way.length) ?? -1] ?? 1,
+        ),
+        frames: each,
+      },
+    },
+  ];
+};
+
+/** Each picture's own fighters, by the names of its cels; the runners from the back to the front. */
+export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
+  'briefing-assault-krigare': [
+    // On watch, heavy: long holds, a spear, claws and a pistol that shift.
+    {
+      who: 'west',
+      play: { poses: [0, 1, 0, 3, 0, 1, 2, 1], frames: [21, 17, 24, 11, 19, 7, 23, 13] },
+    },
+    {
+      who: 'mid',
+      play: { poses: [0, 1, 2, 1, 0, 3, 0, 1], frames: [12, 6, 15, 9, 26, 18, 14, 20] },
+    },
+    {
+      who: 'east',
+      play: { poses: [0, 3, 0, 1, 2, 1, 0, 1], frames: [17, 22, 13, 8, 19, 10, 28, 16] },
+    },
+    { who: 'rear', run: { rate: 5.1, from: 1.4 } },
+    { who: 'lead', run: { rate: 4.7, from: 0 } },
+    // The pistol: two bolts, one alone, then three, his arm thrown up for two frames by each.
+    ...round(
+      ['point', 'bolt'],
+      101,
+      12,
+      [6, 13, 44, 71, 78, 86].flatMap(s => [[s, 1] as const, [s + 2, 0] as const]),
+      [6, 13, 44, 71, 78, 86],
+      5,
+    ),
+  ],
+  'briefing-assault-hyoko': [
+    {
+      who: 'west',
+      play: { poses: [0, 3, 0, 1, 0, 1, 2, 1], frames: [18, 13, 27, 16, 11, 5, 20, 8] },
+    },
+    {
+      who: 'mid',
+      play: { poses: [0, 1, 0, 1, 2, 1, 0, 3], frames: [25, 12, 16, 7, 24, 9, 15, 19] },
+    },
+    {
+      who: 'east',
+      play: { poses: [0, 1, 2, 1, 0, 1, 0, 3], frames: [9, 6, 18, 12, 23, 14, 27, 11] },
+    },
+    { who: 'rear', run: { rate: 5.8, from: 1.4 } },
+    { who: 'lead', run: { rate: 5.3, from: 0 } },
+    // The bow: loosed, a hand to the quiver, the arrow on the string, drawn and held; two arrows, the
+    // second aimed longer.
+    ...round(
+      ['point', 'arrow'],
+      83,
+      9,
+      [
+        [8, 1],
+        [12, 2],
+        [18, 3],
+        [23, 0],
+        [47, 1],
+        [53, 2],
+        [58, 3],
+        [64, 0],
+      ],
+      [8, 47],
+      7,
+    ),
+  ],
+};
+
+/** The scene a faction's picture was made from; any other picture is its own. */
+export const sceneOf = (name: string) =>
+  FIGHTERS[name] ? name.slice(0, name.lastIndexOf('-')) : name;
+
+/** The moving lights of the picture `name`. */
+export const motionOf = (name: string) => MOTION[sceneOf(name)];
+
+/** The figures that move on the picture `name`: its scene's, a faction's own fighters in ours' place. */
+export const actingOf = (name: string): readonly Act[] | undefined => {
+  const own = FIGHTERS[name] ?? [];
+  const scene = ACTING[sceneOf(name)];
+  return scene && [...scene.filter(a => !own.some(o => o.who == a.who)), ...own];
+};
+
+/** The rows the picture `name` always shows, and whether it zooms from its corner. */
+export const framingOf = (name: string) => ({
+  keep: KEEP[sceneOf(name)],
+  corner: CORNER.has(sceneOf(name)),
+});

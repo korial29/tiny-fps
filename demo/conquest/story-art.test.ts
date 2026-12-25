@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { decode } from '../art';
-import { PAINTED_OURS, PAINTED_THEIRS } from './recolour';
+import { ROLE } from '../../src/shared/kit';
+import { PAINTED_OURS, PAINTED_THEIRS, recolour } from './recolour';
 import { STORY_KEYS } from './story/keys';
-import { STORY_NAMES, loadStory, prefetchStory } from './story/load';
+import { STORY_NAMES, briefingArt, loadStory, prefetchStory } from './story/load';
 
 describe("the conquest's story pictures", () => {
   it('come one a chunk, every shipped picture (the user, 2026-12-20)', () => {
@@ -15,6 +16,8 @@ describe("the conquest's story pictures", () => {
       'advisor-hyoko',
       'advisor-krigare',
       'briefing-assault',
+      'briefing-assault-krigare',
+      'briefing-assault-hyoko',
       'briefing-frontier',
       'briefing-defence',
       'briefing-uprising',
@@ -46,6 +49,8 @@ describe("the conquest's story pictures", () => {
       'the-palace',
       'briefing-uprising',
       'briefing-assault',
+      'briefing-assault-krigare',
+      'briefing-assault-hyoko',
       'briefing-defence',
       'briefing-raid',
       'victory-terran',
@@ -190,6 +195,50 @@ describe("the conquest's story pictures", () => {
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
     expect(hash).toBe('32eb3e5755bf8eba37c9ad2f4f16be8188db44a6ec6459873e3d0b593d96d3e3');
   });
+
+  it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
+    expect(briefingArt('assault', 'krigare')).toBe('briefing-assault-krigare');
+    expect(briefingArt('assault', 'hyoko')).toBe('briefing-assault-hyoko');
+    expect(briefingArt('assault', 'terran')).toBe('briefing-assault');
+    for (const scene of ['frontier', 'defence', 'uprising', 'raid'] as const) {
+      for (const faction of ['terran', 'krigare', 'hyoko']) {
+        expect(briefingArt(scene, faction)).toBe(`briefing-${scene}`);
+      }
+    }
+  });
+
+  it.each([
+    ['krigare', ROLE.HUNTER, ROLE.NINJA],
+    ['hyoko', ROLE.NINJA, ROLE.HUNTER],
+  ] as const)(
+    'keep the assault’s scenery round the %s fighters, and recolour none of them',
+    async (faction, role, rival) => {
+      const colours = (await loadStory('briefing-assault')).pick;
+      const [was, own] = [colours, (await loadStory(`briefing-assault-${faction}`)).pick].map(p =>
+        decode(p, STORY_KEYS),
+      );
+      const { pick } = await loadStory(`briefing-assault-${faction}`);
+      const worn = decode(recolour(pick, role, rival), STORY_KEYS);
+      const hex = (d: Uint8ClampedArray, i: number) =>
+        [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      let fort = 0;
+      let flag = 0;
+      let swapped = 0;
+      for (let i = 0; i < own.length; i += 4) {
+        const x = (i / 4) % 960;
+        // The fort and the sky over it, past our marines' last tracer (its tip at 644): a few rare tones apart, the same picture.
+        if (x >= 645) {
+          fort += Math.max(...[0, 1, 2].map(c => Math.abs(was[i + c] - own[i + c]))) > 32 ? 1 : 0;
+        } else if (PAINTED_OURS.includes(hex(own, i))) {
+          flag += x > 145 ? 1 : 0; // our colours: the banner by the trench alone
+        }
+        swapped += hex(own, i) == hex(worn, i) ? 0 : 1;
+      }
+      expect(fort).toBe(0);
+      expect(flag).toBe(0);
+      expect(swapped).toBeGreaterThan(2000);
+    },
+  );
 
   it('give each faction its own advisor', async () => {
     const all = await Promise.all(

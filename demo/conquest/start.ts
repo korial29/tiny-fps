@@ -13,7 +13,7 @@ import type { Stage } from './cinema/stage';
 import { WORLDS } from './origins/data';
 import type { Narrator } from './narrator/narrator';
 import { createOrigins } from './origins/scene';
-import { loadStory, prefetchStory } from './story/load';
+import { briefingArt, loadStory, prefetchStory } from './story/load';
 
 /** Draws one of level-art.ts's pictures: a space is a pixel with nothing on it. */
 const stamp = (canvas: HTMLCanvasElement, picture: ModePicture, w: number, h: number) => {
@@ -188,7 +188,7 @@ export const introScreen = (stage: Stage, role: number, onward: () => void, narr
   );
   const next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
   // The map comes next, then the first attack's briefing: a free territory or a rival's.
-  prefetchStory('briefing-frontier', 'briefing-assault');
+  prefetchStory('briefing-frontier', briefingArt('assault', factionKey(role)));
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);

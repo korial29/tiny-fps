@@ -16,6 +16,9 @@ const LOADERS = {
   'advisor-hyoko': () => import('./advisor-hyoko'),
   'advisor-krigare': () => import('./advisor-krigare'),
   'briefing-assault': () => import('./briefing-assault'),
+  // The assault with a faction's own fighters (the user, 2026-12-25); the Terrans have the first.
+  'briefing-assault-krigare': () => import('./briefing-assault-krigare'),
+  'briefing-assault-hyoko': () => import('./briefing-assault-hyoko'),
   'briefing-frontier': () => import('./briefing-frontier'),
   'briefing-defence': () => import('./briefing-defence'),
   'briefing-uprising': () => import('./briefing-uprising'),
@@ -31,6 +34,8 @@ const LOADERS = {
 /** The pictures whose figures move (the user, 2026-12-21): their poses, a chunk beside the picture's. */
 const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
   'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
+  'briefing-assault-krigare': () => import('./briefing-assault-krigare-actors').then(m => m.ACTORS),
+  'briefing-assault-hyoko': () => import('./briefing-assault-hyoko-actors').then(m => m.ACTORS),
   'briefing-defence': () => import('./briefing-defence-actors').then(m => m.ACTORS),
   'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
   'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
@@ -43,6 +48,15 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
 export type StoryName = keyof typeof LOADERS;
 
 export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
+
+/** The briefings' scenes, each with a picture every faction can show. */
+type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid';
+
+/** The picture of a briefing's `scene`: with the faction's own fighters where it has one, else the shared one. */
+export const briefingArt = (scene: Scene, faction: string): StoryName => {
+  const own = `briefing-${scene}-${faction}`;
+  return STORY_NAMES.find(name => name == own) ?? `briefing-${scene}`;
+};
 
 /** A loaded picture: its keys, its pixels and its size. */
 export type Story = StoryArt & { pick: ModePicture };

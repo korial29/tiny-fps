@@ -13,11 +13,11 @@ import { HAND } from './data/rest';
 import type { Tailor } from './skin';
 import { cellsOf, worn } from './wrap';
 
-/** Both hands closed `curls` (right, left; body/glove.ts hand()): bare hide, short claws, HAND times a man's. */
-const pair = (curls: number[]) => (t: Tailor, lod: number) => {
+/** The hands closed `curls` (right, left; body/glove.ts hand()), the one `only` (0, 1) or both: bare hide, short claws, HAND times a man's. */
+const pair = (curls: number[], only?: number) => (t: Tailor, lod: number) => {
   if (!lod) {
     // Far off, a fist is a knot of hide.
-    for (const s of [1, -1]) {
+    for (const s of only === undefined ? [1, -1] : [only ? -1 : 1]) {
       const o: number[] = [];
       tube(
         o,
@@ -32,6 +32,9 @@ const pair = (curls: number[]) => (t: Tailor, lod: number) => {
     return;
   }
   curls.forEach((curl, i) => {
+    if (only !== undefined && i !== only) {
+      return;
+    }
     const s = i ? -1 : 1;
     const o: number[] = [];
     const tint = HIDE;
@@ -47,8 +50,9 @@ const pair = (curls: number[]) => (t: Tailor, lod: number) => {
     t.own(o, i ? J.HAND_L : J.HAND_R);
   });
 };
-export const onHaft = pair(CURLS.haft);
-export const openHands = pair(CURLS.open);
+/** The hand `i` (0 right, 1 left) round a haft; open. */
+export const onHaft = (i: number) => pair(CURLS.haft, i);
+export const openHand = (i: number) => pair(CURLS.open, i);
 export const fists = pair(CURLS.fist);
 
 /** One straight blade from `y0` down to its point, its flat across z, its back out. */

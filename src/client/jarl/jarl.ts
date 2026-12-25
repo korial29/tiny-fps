@@ -1,9 +1,18 @@
-// The Jarl's chunk (kit.ts): his model, and the poses its shape is judged in.
+// The Jarl's chunk (kit.ts): his model, his acts (acts/), and the poses its shape is judged in.
+import { giantHolds, giantOn, giantPose } from './acts/deed';
+import { heldPose, swung } from './acts/held';
 import { axePart, drawJarl, jarlSteps } from './draw';
 import { maskPart } from './head';
 import { stand } from './stand';
 
 export const jarl = {
+  /** His fight a frame on, on his runner (soldier/animate.ts); its pose (soldier/stance.ts). */
+  on: giantOn,
+  pose: giantPose,
+  holds: giantHolds,
+  /** The red he holds up, and the way into that pose and out of it. */
+  held: heldPose,
+  swung,
   /** Draws him on a posed runner (soldier/draw.ts). */
   draw: drawJarl,
   /** Builds every piece of him, a step at a time, before he is seen. */

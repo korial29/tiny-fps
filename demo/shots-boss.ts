@@ -5,6 +5,8 @@
 import type { Renderer } from '../src/client/render';
 import type { Move } from '../src/client/pose/report/moves';
 import type { executioner } from '../src/client/pose/report/execution';
+import { victim } from '../src/client/pose/report/jarl';
+import { jarlFights } from './shots-jarl';
 import { setBoss } from '../src/client/survival/look';
 import type { PlayerState } from '../src/shared/types';
 import type { World } from '../src/shared/world';
@@ -39,11 +41,20 @@ export const KILLER = exec?.KILLER ?? 9;
 
 /** The played move `m`'s acts and its killer (Move.acts, Move.killer) for the runner `p`: `step` after each physics tick. */
 export const fought = (m: Move, p: PlayerState, world: World) => {
-  const other = m.killer && exec?.executioner(p, m.killer.blade, m.killer.from, world);
+  const grabbed = m.jarl?.held;
+  const other =
+    grabbed !== undefined
+      ? victim(p, m.jarl!, world)
+      : m.killer && exec?.executioner(p, m.killer.blade, m.killer.from, world);
   model?.setAct?.(0, 0);
   return {
     others: other ? [other.me] : [],
+    /** The other one's class: the red the Jarl holds; else a marine. */
+    role: grabbed,
     step: (k: number) => {
+      if (m.jarl) {
+        jarlFights(p, m.jarl, k);
+      }
       other?.step(k);
       if (m.acts) {
         model?.setAct?.(...m.acts(k));

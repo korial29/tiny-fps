@@ -57,3 +57,5 @@ export const HIP_POLE: Record<number, [number, number]> = { 4: [0, 0.4] };
  * and at most. It turns the upper arm's line onto the hand's.
  */
 export const WRIST_BACK = [1.5, 0.3];
+/** Seconds he is taken into the Jarl's fist in, and is let go of in (Runner.hung). */
+export const HUNG = [0.08, 0.2];

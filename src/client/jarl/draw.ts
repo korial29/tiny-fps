@@ -4,20 +4,25 @@ import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { placeHunterPart } from '../soldier/hunter';
 import type { Dress } from '../soldier/types';
-import { axe, heldAxe, SPIN } from './axe';
+import { SHED } from './acts/data';
+import type { Shed } from './acts/shed';
+import { axe, halfAxe, heldAxe, SPIN } from './axe';
 import { flesh } from './body';
-import { fists, gauntlets, onHaft, openHands } from './claws';
-import { face, locks, mask } from './head';
+import { fists, gauntlets, onHaft, openHand } from './claws';
+import { face, locks, mask, maskPart } from './head';
 import { belt, bracers, greaves, harness, lames, marks, spots } from './plates';
 import { jarlPose } from './rest';
 import { bend, hungAt, tailor } from './skin';
 import type { Suit, Tailor } from './skin';
-import { ARMS } from './state';
+import { ARMS, HANDS } from './state';
 import type { JarlLook } from './state';
 import { trophies } from './trophies';
 import { cuffs, pelt } from './tuft';
 
 type Build = (t: Tailor, lod: number) => void;
+/** How the hand `i` is in the look `l` (HANDS). */
+const handOf = (l: JarlLook, i: number) =>
+  l.hands?.[i] ?? [HANDS.HAFT, HANDS.OPEN, HANDS.CLAW][l.arms];
 const PARTS: [key: string, when: (l: JarlLook) => boolean, build: Build[]][] = [
   ['body', () => true, [(t, lod) => spots(t, flesh(t, lod), lod), marks]],
   ['wear', () => true, [lames, bracers, greaves, belt, harness, trophies]],
@@ -25,8 +30,11 @@ const PARTS: [key: string, when: (l: JarlLook) => boolean, build: Build[]][] = [
   ['locks', () => true, [locks]],
   ['mask', l => l.mask, [mask]],
   ['face', l => !l.mask, [face]],
-  ['axe', l => l.arms === ARMS.AXE, [onHaft, heldAxe]],
-  ['open', l => l.arms === ARMS.BARE, [openHands]],
+  ['axe', l => l.arms === ARMS.AXE, [heldAxe]],
+  ['haft R', l => handOf(l, 0) === HANDS.HAFT, [onHaft(0)]],
+  ['haft L', l => handOf(l, 1) === HANDS.HAFT, [onHaft(1)]],
+  ['open R', l => handOf(l, 0) === HANDS.OPEN, [openHand(0)]],
+  ['open L', l => handOf(l, 1) === HANDS.OPEN, [openHand(1)]],
   ['claws', l => l.arms === ARMS.CLAWS, [fists, gauntlets]],
 ];
 /** The levels a runner is drawn at: far, near and close. */
@@ -44,13 +52,38 @@ const suitOf = (key: string, lod: number, build: Build[]): Suit => {
   return s;
 };
 
+/** What he throws off (acts/shed.ts), round the hand that lets it go. */
+const loose: Record<Shed['key'], (lod: number) => number[]> = {
+  butt: lod => halfAxe(lod, SHED.breaks, false, 0),
+  head: lod => halfAxe(lod, SHED.breaks, true, SHED.left),
+  mask: maskPart,
+};
+const looseOf = new Map<string, number[]>();
+const pieceOf = (key: Shed['key'], lod: number): number[] => {
+  const k = `${key} ${lod}`;
+  let v = looseOf.get(k);
+  if (!v) {
+    looseOf.set(k, (v = loose[key](lod)));
+  }
+  return v;
+};
+
 const joints: Vec3[] = [];
-/** Draws him in the look `l` on the runner `d`, facing `yaw`. */
+/** Draws him in the look `l` on the runner `d`, facing `yaw`: on his own bones in his fight (acts/), else on the runner's pose. */
 export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
   const { out, s, r, rigid } = d;
   const lod = d.lod > 2 ? 3 : Math.min(d.lod, 1);
   const { x, y, z } = r.p;
-  const pos = jarlPose(s.pos, s.rot, [x, y, z], yaw, joints);
+  const { giant } = r;
+  const own = giant && !r.pin;
+  const pos = own ? s.pos : jarlPose(s.pos, s.rot, [x, y, z], yaw, joints);
+  if (own) {
+    l = giant.look;
+    for (const { key, at, rot } of giant.shed) {
+      const v = pieceOf(key, lod);
+      rigid(`jarl loose ${key} ${lod}`, at, rot, (o, a, q) => placeHunterPart(o, v, a, q));
+    }
+  }
   const rot = s.rot as Quat[];
   for (const [key, when, build] of PARTS) {
     if (!when(l)) {
@@ -71,13 +104,14 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
 };
 
 export const jarlSteps = (): (() => void)[] =>
-  LODS.flatMap(lod =>
-    PARTS.map(
+  LODS.flatMap(lod => [
+    ...PARTS.map(
       ([key, , build]) =>
         () =>
           void suitOf(key, lod, build),
     ),
-  );
+    ...(Object.keys(loose) as Shed['key'][]).map(key => () => void pieceOf(key, lod)),
+  ]);
 
 /** How many vertices each piece has at `lod`: whole on a bone, bent across two (skin.ts). */
 export const counted = (lod: number): [key: string, rigid: number, soft: number][] =>

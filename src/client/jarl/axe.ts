@@ -165,16 +165,32 @@ export const axe = (lod: number): number[] => {
 /** The middle it spins about in flight, from his fist (its own space). */
 export const SPIN: Vec3 = [0, AXE.spin, 0];
 
-/** The axe in his right fist: its head beyond his thumb, its edge the way his knuckles go. */
-export const heldAxe = (t: Tailor, lod: number) => {
-  const v = axe(lod);
-  const at = fist(0);
+/** The vertices `v` of the axe in a hand's frame, its point at the height `y` at `at`: the head beyond the thumb, the edge the way the knuckles go. */
+const inHand = (v: number[], at: Vec3, y = 0): number[] => {
   const o: number[] = [];
-  const turned = ([x, y, z]: number[]) => [x, z, -y];
+  const turned = ([x, u, z]: number[]) => [x, z, -u];
   for (let i = 0; i < v.length; i += STRIDE) {
-    const p = turned([v[i], v[i + 1], v[i + 2]]);
+    const p = turned([v[i], v[i + 1] - y, v[i + 2]]);
     o.push(p[0] + at[0], p[1] + at[1], p[2] + at[2]);
     o.push(...turned([v[i + 3], v[i + 4], v[i + 5]]), v[i + 6], v[i + 7], v[i + 8], v[i + 9]);
   }
-  t.own(o, J.HAND_R);
+  return o;
+};
+/** The axe in his right fist. */
+export const heldAxe = (t: Tailor, lod: number) => t.own(inHand(axe(lod), fist(0)), J.HAND_R);
+
+/** A half of the axe broken at `cut`, round the fist it is left in, the haft's height `y` there: the butt's or the head's. */
+export const halfAxe = (lod: number, cut: number, head: boolean, y: number): number[] => {
+  const v = axe(lod);
+  const o: number[] = [];
+  for (let i = 0; i < v.length; i += 3 * STRIDE) {
+    // Splintered: each strip of the haft breaks off where it does.
+    const mid = (v[i + 1] + v[i + 1 + STRIDE] + v[i + 1 + 2 * STRIDE]) / 3;
+    if (mid > cut === head) {
+      for (let k = 0; k < 3 * STRIDE; k++) {
+        o.push(v[i + k]);
+      }
+    }
+  }
+  return inHand(o, [0, 0, 0], y);
 };

@@ -4,6 +4,8 @@
 import { TINT } from '../../shared/palace/layout';
 import type { WorldDef } from '../../shared/world';
 import { build } from '../../shared/world';
+import { createShell } from '../boss/shell/shell';
+import { warmShell } from '../boss/shell/stone';
 import { createStorm } from '../boss/storm/storm';
 import { bevel } from '../highline/bevel';
 import { palette } from '../render/level';
@@ -43,5 +45,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   stands(v, steel, red);
   yield;
   land(v, steel);
-  return { land: v, sky: [], crowd: CROWD_GLSL, storm: createStorm };
+  yield;
+  // The Dictator's shell for his last phase: its stones, their splinters and the loose rocks.
+  yield* warmShell(old);
+  return { land: v, sky: [], crowd: CROWD_GLSL, storm: createStorm, shell: createShell };
 }

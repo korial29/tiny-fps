@@ -55,6 +55,7 @@ import rtsBeach from './rts-beach.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
 import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
+import shell from './shell.mjs';
 import storm from './storm.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -148,6 +149,8 @@ export const TARGETS = {
   palace,
   // His lightning and his rise's shock wave there (src/client/boss/storm/).
   storm,
+  // His shell of stones and his balls of energy (src/client/boss/shell/).
+  shell,
   tesla,
   effects,
   pistol,

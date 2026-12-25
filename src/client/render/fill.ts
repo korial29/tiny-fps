@@ -91,6 +91,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const sail = d.barges?.(world.def);
   // The Dictator's lightning (boss/storm/), which the palace's chunk brings.
   const storm = d.storm?.();
+  // His shell of stones and his balls of energy (boss/shell/), which it brings too.
+  const shell = d.shell?.(world);
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
@@ -207,6 +209,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       motes?.(v, eye, fwd, now);
       sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
       d.held?.(pieces, ctf?.holder);
+      if (shell && !S.posing) {
+        shell.solids(pieces, now, ctf?.duel);
+      }
       // A carried flag is strapped to its carrier's chest.
       const chests = new Map<number, [Vec3, Quat]>();
       const own = colors.get(body?.id ?? self?.id ?? -1);
@@ -298,6 +303,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       // A portrait's frame has no match to read.
       if (storm && !S.posing) {
         storm(v, eye, now, ctf?.duel);
+      }
+      if (shell && !S.posing) {
+        shell.glows(v, eye);
       }
       let full = FULL;
       for (const p of crowd) {

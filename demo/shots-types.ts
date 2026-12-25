@@ -64,6 +64,17 @@ export type Fly = {
    * the seconds after the reset it falls at]; `rise`, when the shock wave of his rise leaves.
    */
   storm?: { him: Vec3; falls: [number, number, number][]; rise?: number };
+  /**
+   * The Dictator in his shell of stones (shots-shell.ts), the page's first fighter: his acts [the
+   * seconds after the reset it starts at, ACT, seconds it lasts], the bursts of balls [when told, BURST,
+   * yaw, pitch, seed] and the stones that break [when, stone; -1: all that are left], `gone` those broken before.
+   */
+  shell?: {
+    acts: [number, number, number][];
+    bursts?: [number, number, number, number, number][];
+    breaks?: [number, number][];
+    gone?: number[];
+  };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */

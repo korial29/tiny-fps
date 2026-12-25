@@ -207,7 +207,7 @@ export const createNet = (
         // Nor is the Jarl's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         predictor.snapshot(s, performance.now());
-        bossBar?.show(s.boss, st.you.id);
+        bossBar?.show(s.boss, st.you.id, id => st.names.get(id) ?? 'a mate');
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);

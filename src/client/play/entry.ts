@@ -4,7 +4,7 @@ import { loadGenerators } from '../../shared/gen/load';
 import { bossOf } from '../../shared/boss/kinds';
 import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
-import { isSurvival, looked, setLook, setTold } from '../survival/look';
+import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
@@ -95,6 +95,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   /** Who is fought in mode 'boss' (Rules.boss): the roster's word wins. */
   let chief = bossOf(opts.boss);
   setLook(mode);
+  setBoss(undefined, chief);
   setTold(opts.goal);
   if (isSurvival()) {
     // Survival's crawlers and zombies too: on their way while the character screen shows.
@@ -360,6 +361,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         chief = bossOf(m.chief);
         ranked = !!m.ranked;
         setLook(mode);
+        setBoss(undefined, chief);
         scene?.destroy();
         mount();
         emit('roster');

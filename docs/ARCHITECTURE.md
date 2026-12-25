@@ -1428,7 +1428,9 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   match's account. The others keep their numbers (`Squad.n`) and a new one takes the
   lowest free; `Squad.wave` tells it from those that had the number before it, over
   the wire too. Its bodies are used again by `recruit.ts`. The generator's cut
-  is on a new squad's price. The AI commander builds as a person does (`ai.ts`,
+  is on a new squad's price, and a squad landed on a flank its side holds takes
+  `FORWARD_DELAY` longer than one at home (`drops.ts`; the user, 2026-12-25: the
+  points' bonuses weakened together, `INCOME_POINT`, `GENERATOR_CUT`, `RADAR_R` too). The AI commander builds as a person does (`ai.ts`,
   `commander.ts` `buying()`), from the first tick, one loading a kind: of the kinds it
   has fewest of, the dearest it can pay for, so one of each first. The Scouts it starts
   with wait at the base until a second squad is up.

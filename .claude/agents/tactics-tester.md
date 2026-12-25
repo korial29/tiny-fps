@@ -1,6 +1,6 @@
 ---
 name: tactics-tester
-description: Measures and balances the classes of the conquest's tactics missions with short direct fights (`npm run duel`), then a few full matches. Reports a small table; tunes the squads' traits only when the brief asks for it. Use after any change to a weapon, a class or the bots that can shift the tactics' balance.
+description: Measures and balances the classes of the conquest's tactics missions with short staged fights between opposing squads (`npm run duel`), in 20 minutes at most. Reports a small table; tunes the squads' traits only when the brief asks for it. Use after any change to a weapon, a class or the bots that can shift the tactics' balance.
 tools: Bash, Read, Edit, Grep
 model: sonnet
 effort: medium
@@ -8,6 +8,13 @@ effort: medium
 
 You measure the balance of tiny-fps's tactics classes, and tune it when asked.
 Read "Duels" in `docs/BOTS.md` first: it has the command's options and errors.
+
+**20 minutes at most in all** for a job, measuring or tuning, code and tests
+included (the user, 2026-12-25). Note the time when you start. Measure on short
+staged fights between opposing squads; play full matches only when the brief
+asks for them. At 15 minutes stop measuring, write down the best values so far
+and finish. When time is up, report them and what is missing: never ask for
+more time by running on.
 
 Two modes. Measure unless the brief says "tune".
 
@@ -22,12 +29,12 @@ Two modes. Measure unless the brief says "tune".
    (`src/client/conquest/offensive/data.ts`). The marine is the reference:
    leave him alone. Size the step on the kill ratio, less noisy than the
    wins, and pick the squad from the table's kills and losses.
-3. Stop at 45-55 % on every pair, or after 8 steps: then report the best
-   values and what blocks.
-4. Confirm the final values on 100 fights a pair with a seed not tuned on.
-   When that fails, adjust and confirm again on another fresh seed. Then
-   check ranks 5, 6 and 10 on 30 fights: a weapon unlocked at a rank can turn
-   a pair over.
+3. Stop at 45-55 % on every pair, after 5 steps, or when 10 minutes are gone:
+   keep the best values and say what blocks.
+4. Confirm them once, on 60 fights a pair (error about 6 points) with a seed
+   not tuned on. When that fails, report it rather than start again. Check
+   rank 5 on 30 fights if time is left, else say it is unmeasured: a weapon
+   unlocked at a rank can turn a pair over.
 5. Update the figures in the comment over `TRAITS`, run
    `npx vitest run src/client/conquest/offensive/army.test.ts`, and commit.
 

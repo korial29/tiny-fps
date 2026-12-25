@@ -155,7 +155,7 @@ describe('the tactics page on a server’s room', () => {
     await vi.waitFor(() => expect(score.hidden).toBe(false));
     // Blue's hold, its fighters up of all, its bank and income; red's bank is not ours to know.
     expect(score.textContent).toMatch(/42\/240 s.*7\/7 up.*77 pts \+/);
-    expect(score.textContent).toMatch(/12\/14 up\+\d+\/s/);
+    expect(score.textContent).toMatch(/12\/14 up\+[\d.]+\/s/);
     const side = match.debug.side as {
       squads(): { team: number; ids: number[] }[];
       sees(t: number, id: number): boolean;

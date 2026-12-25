@@ -22,7 +22,7 @@ const portrait = (q: Sidebar['squads'][number], art: Art): string => {
   return (
     `<div data-squad="${q.n}" class="face${q.selected ? ' sel' : ''}${q.up ? '' : ' down'}" data-tip="${tip(q.name, String(q.n + 1), about)}">` +
     `${face(art(q.role, q.type))}` +
-    `${left === undefined ? '' : `<i class="clock" style="--load:${(1 - left / DROP_DELAY).toFixed(2)}"></i><span class="drop">${left}</span>`}` +
+    `${left === undefined ? '' : `<i class="clock" style="--load:${Math.max(0, 1 - left / DROP_DELAY).toFixed(2)}"></i><span class="drop">${left}</span>`}` +
     `<em>${q.n + 1}</em>${badge(q.type)}${q.high ? '<i class="high">▲</i>' : ''}` +
     `<span class="pips">${pips.join('')}</span></div>`
   );

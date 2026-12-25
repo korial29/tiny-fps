@@ -3,7 +3,7 @@
 // fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
 import { END_SCREEN } from '../../src/shared/constants/core';
-import { RADAR_R } from '../../src/shared/tactics/data';
+import { FORWARD_DELAY, GENERATOR_CUT, RADAR_R } from '../../src/shared/tactics/data';
 import type { Result } from '../../src/shared/tactics/result';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
@@ -13,10 +13,11 @@ const SIDE = ['Red', 'Blue'];
  * Each point's building and the bonus it lends its holder (reinforce.ts ROLES), A to C: the two
  * flanks the same (the user's identical flanks, 2026-12-21, data.ts RADAR_R).
  */
-const FLANK = `new squads land here with Shift+click; radar shows enemies within ${RADAR_R} m`;
+const FLANK = `new squads land here with Shift+click, ${FORWARD_DELAY} s later than at home; radar shows enemies within ${RADAR_R} m`;
+const CUT = Math.round(100 * GENERATOR_CUT);
 const BONUS_TAGS = [
   ['drop', `radio relay: ${FLANK}`],
-  ['-25%', 'generator: new squads 25 % cheaper'],
+  [`-${CUT}%`, `generator: new squads ${CUT} % cheaper`],
   ['drop', `landing pad: ${FLANK}`],
 ];
 const WHY = {

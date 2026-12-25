@@ -3,11 +3,13 @@
 // a squad's fallen back (the user, 2026-12-24). The counts are tactics.ts's, handed in. No DOM.
 import { TICK_HZ } from '../constants/core';
 import { respawn } from '../physics';
+import type { Vec3 } from '../nav';
 import type { Room } from '../room';
 import type { PlayerState } from '../types';
+import { FORWARD_DELAY } from './data';
 import { dropLanding } from './dropship/land';
 import type { Point } from './points';
-import { dropOf, landsAt, neediest } from './reinforce';
+import { dropOf, flanksOf, landsAt, neediest } from './reinforce';
 import type { Drop } from './reinforce';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
@@ -40,29 +42,30 @@ export const createDrops = (o: {
     return sq.ids.filter(id => !alive(id) && !on.has(id));
   };
   /**
-   * `sq`'s fighters down on their way: they land `delay` seconds on (DROP_DELAY), at a flank its side holds
-   * (A or C) with `pad` or when nearer its goal, else at the side's landing zone (reinforce.ts
-   * landsAt()).
+   * Where `sq`'s drop lands: a flank its side holds (A or C) with `pad` or when nearer its goal, else
+   * the side's landing zone (reinforce.ts landsAt()).
    */
-  const fly = (sq: Squad, pad: boolean, ids: number[] = missing(sq), delay?: number): void => {
+  const spotOf = (sq: Squad, pad: boolean): Vec3 => {
     const c = sq.command;
     const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
-    drops.push(
-      dropOf(
-        sq.team,
-        sq.n,
-        ids,
-        landsAt(o.room.world, o.points(), sq.team, goal, pad),
-        o.ticks(),
-        TICK_HZ,
-        delay,
-      ),
-    );
+    return landsAt(o.room.world, o.points(), sq.team, goal, pad);
   };
-  /** A drop bought (fly()), counted with its side's. */
-  const send = (sq: Squad, pad: boolean, delay?: number): void => {
+  /** `sq`'s fighters down on their way: they land at `at`, `delay` seconds on (DROP_DELAY). */
+  const fly = (
+    sq: Squad,
+    pad: boolean,
+    ids: number[] = missing(sq),
+    at: Vec3 = spotOf(sq, pad),
+    delay?: number,
+  ): void => {
+    drops.push(dropOf(sq.team, sq.n, ids, at, o.ticks(), TICK_HZ, delay));
+  };
+  /** A drop bought, counted with its side's: FORWARD_DELAY more than `delay` seconds on a flank. */
+  const send = (sq: Squad, pad: boolean, delay: number): void => {
     o.bought[sq.team]++;
-    fly(sq, pad, missing(sq), delay);
+    const at = spotOf(sq, pad);
+    const forward = flanksOf(o.points(), sq.team).some(p => p.at === at);
+    fly(sq, pad, missing(sq), at, delay + (forward ? FORWARD_DELAY : 0));
   };
   /**
    * The fallen of `team`'s neediest squad (reinforce.ts neediest()) on their way for its last

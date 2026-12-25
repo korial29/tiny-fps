@@ -98,9 +98,16 @@ export const WIN_HOLD = 240;
 // 4 and 1 (the user, 2026-12-24): the side behind can pay for Scouts again in 15 s, so it stays in the
 // match. At 2 and 2, set the same day, 10 of 24 AI matches on the conquest's open maps ended in a wipe
 // (332 s in the median); at 4 and 1 none did (342 s). The side that wins the first clash still wins.
-export const [INCOME_BASE, INCOME_POINT] = [4, 1];
+// The points' three bonuses weakened together, none removed (the user, 2026-12-25): they made the side
+// ahead win faster. 4 + 1 a point, a quarter off, drops as quick forward as at home and a 40 m radar
+// became 4.75 + 0.25, 10 %, 10 s later and 25 m. On 14 staged fights of 120 s (one side just took two
+// points of three), it held them 48 s against 59 (error 5), the side behind 37 against 31 (error 6); on 7
+// AI matches they lasted 42 s more than before, seed by seed (error 12). Not confirmed on fresh seeds.
+export const [INCOME_BASE, INCOME_POINT] = [4.75, 0.25];
 export const DROP_DELAY = 15;
-export const [GENERATOR_CUT, LANDING] = [0.25, 6];
+/** Seconds more a new squad takes to land on a flank its side holds than at home (drops.ts; 0 until 2026-12-25). */
+export const FORWARD_DELAY = 10;
+export const [GENERATOR_CUT, LANDING] = [0.1, 6];
 /**
  * A new squad's DROP_DELAY in two (training.ts, the user, 2026-12-23): the dropship's flight in
  * sight (dropship/data.ts FLIGHT.IN), and before it the loading its card shows.
@@ -134,9 +141,10 @@ export const [FOG_R, SIGHT_R, FOG_EVERY] = [35, 120, 0.25];
  * 47 m forward): each flank point, A and C alike, lends its holder a forward drop on it and a radar
  * that shows every enemy up within RADAR_R metres of it, across the ground (no line of sight). The
  * relay's old lift was the whole map; 40 m reads as the flank and its approaches, not the middle
- * (B lies 56 m from either flank on Highline).
+ * (B lies 56 m from either flank on Highline). 25 m since 2026-12-25 (the user), with the other bonuses
+ * (INCOME_POINT).
  */
-export const RADAR_R = 40;
+export const RADAR_R = 25;
 /** Seconds a match lasts at most (the room's clock): the points end it first. */
 export const MATCH_TIME = 30 * 60;
 /**

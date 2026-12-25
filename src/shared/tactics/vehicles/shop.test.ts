@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { openOf } from '../../gen/open';
 import { MAPS } from '../../maps';
-import { SQUAD_TYPES } from '../data';
+import { GENERATOR_CUT, SQUAD_TYPES } from '../data';
 import { SHOP } from '../force';
 import { JEEP, PLANE } from './data';
 import { leftWith, startOf, stocked, vehicleCost } from './shop';
@@ -15,10 +15,10 @@ describe('the vehicles’ shop', () => {
     expect(vehicleCost(PLANE, { ...shop, budget: 9999 }, true, true)).toBe(Infinity);
   });
 
-  it('sells a lost one again at the squads’ share, a quarter off with the generator', () => {
+  it('sells a lost one again at the squads’ share, GENERATOR_CUT off with the generator', () => {
     expect(vehicleCost(JEEP, shop, false, false)).toBe(50);
     expect(vehicleCost(JEEP, shop, true, false)).toBe(25);
-    expect(vehicleCost(JEEP, shop, true, true)).toBe(19);
+    expect(vehicleCost(JEEP, shop, true, true)).toBe(Math.round(25 * (1 - GENERATOR_CUT)));
   });
 });
 

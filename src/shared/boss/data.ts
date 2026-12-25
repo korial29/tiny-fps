@@ -153,7 +153,7 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.FORTRESS]: 540,
   [PHASE.CORE]: 480,
   // Kazehime's (docs/KAZEHIME.md), from the 300 and 380 first proposed: bots won one fight in six then, six in
-  // six in 288 s with these (docs/BOTS.md).
+  // six in 283 s with these (docs/BOTS.md).
   [PHASE.SUMMONING]: 230,
   [PHASE.EYE]: 320,
 };

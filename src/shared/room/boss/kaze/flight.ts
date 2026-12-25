@@ -3,12 +3,12 @@
 import { lairOf } from '../../../boss';
 import { FALL_ACCEL } from '../../../boss/acts';
 import { ACT, PHASE } from '../../../boss/data';
-import { DIVE, FLY, FLY_ACCEL, HEIGHT, ROAM, ROAM_R } from '../../../boss/kaze/data';
+import { DIVE, FLY, FLY_ACCEL, HEIGHT, KAZE_BOX, ROAM, ROAM_R } from '../../../boss/kaze/data';
 import type { Throne } from '../../../boss/match';
 import { toward, turn } from '../../../bot/geometry';
-import { STEP_H, TICK_HZ } from '../../../constants/core';
+import { PLAYER_H, STEP_H, TICK_HZ } from '../../../constants/core';
 import type { Vec3 } from '../../../nav';
-import { floorAt, forward, norm } from '../../../physics';
+import { floorAt, forward, norm, shove } from '../../../physics';
 import { enter } from '../../../physics/state';
 import { MODE } from '../../../types';
 import type { Lane, PlayerState } from '../../../types';
@@ -18,6 +18,9 @@ import { drift, land, mix, smooth } from '../hover';
 const DT = 1 / TICK_HZ;
 /** Radians a tick she turns to her mark. */
 const TURN = 0.08;
+
+/** What is left each tick of a speed over FLY. */
+const BRAKE = 0.85;
 
 /** The acts that put her on the floor. */
 const DOWN: ReadonlySet<number> = new Set([ACT.FALLEN, ACT.KNEEL, ACT.BROKEN]);
@@ -67,6 +70,8 @@ export const float = (room: Room, throne: Throne, q: PlayerState): void => {
     q.vy -= FALL_ACCEL * DT;
     [q.vx, q.vz] = [q.vx * 0.9, q.vz * 0.9];
     [q.x, q.y, q.z] = [q.x + q.vx * DT, q.y + q.vy * DT, q.z + q.vz * DT];
+    // Struck down in her dive she still has its speed: no wall nor cover lets her through.
+    shove(q, room.world, PLAYER_H, KAZE_BOX[0]);
     if (q.y <= floor) {
       land(throne, q, floor);
     }
@@ -76,7 +81,12 @@ export const float = (room: Room, throne: Throne, q: PlayerState): void => {
     const s = lane.run - ((throne.t - 1) * DIVE.v) / TICK_HZ;
     put(q, divesAt(lane, arena[1], Math.max(0, s)));
   } else {
+    if (Math.hypot(q.vx, q.vz) > FLY) {
+      // Out of a dive: braked over a metre or two, or she would run on through the wall.
+      [q.vx, q.vz] = [q.vx * BRAKE, q.vz * BRAKE];
+    }
     drift(q, spot(throne, arena, q), FLY, FLY_ACCEL);
+    shove(q, room.world, PLAYER_H, KAZE_BOX[0]);
   }
   const foe = room.players().find(o => o.info.id === throne.foe)?.state;
   if (lane) {

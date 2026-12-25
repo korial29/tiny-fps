@@ -44,7 +44,8 @@ the mask on and the axe in hand, the mask on and bare hands, no mask and two cla
 - His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
 - His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
   meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
-- `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes over a second in all.
+- `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes 0.8 s in all.
+  A fight shows his three levels of detail within seconds, and one piece alone takes up to 0.15 s: none waits for the match.
   `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
 - Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
 
@@ -82,9 +83,15 @@ The axe breaks and his mask with it, in the RISE.
 - `scenes.ts` lists them: `fight.ts` (guard, roar, rest), `hunt.ts`, `rage.ts`, `beaten.ts` (knee, stun, execution,
   rise, death); their stances in `*-stances.ts`, their times in `data.ts`. `gait.ts` walks him at the host's speed.
 - `body.ts` poses a stance: feet kept on the floor, shoulders, elbows and wrists within a man's range, fists on the haft.
+- `follow.ts` lets the arms go on as they went from one act into the next: a solver's flip never shows. `Stance.grip`
+  slides his right fist down the haft (its third number), so that the sweep reaches 3.5 m and more.
+- `data/pace.ts` has his stride, the times the haft and the mask break, which his sounds read too, and `RELEASED`, where
+  his hand and the axe are on the tick it leaves.
 - `deed.ts` runs it, from one act into the next; `held.ts` is the red in his fist, on `holderOf(id)`; `shed.ts` the
   broken axe and the mask that fly off him.
 - The axe in flight and the mark on the floor are not drawn here: `JarlState.axe` and `mark`, with `jarlKit.axe(lod)`.
+- The red he holds sees his face, the fist and the forearm: `play/held/` (the eye at the end of the arm, a slow sway, the
+  look eased into a cone round him), `body/clutch.ts` (his own hands on the wrist). Camera `heldeyes`.
 - Moves `jarl*` of `pose-report`, `motion-report` and the shots (`pose/report/jarl.ts`), cameras `fight*`.
 
 ## Settled in lot 1 (2026-12-25)

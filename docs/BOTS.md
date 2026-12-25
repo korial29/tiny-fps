@@ -490,8 +490,8 @@ xenomorph's bite (it could not execute him, and once skipped the storm):
 | 360 / 250 / 230, denser storm | 6 of 6   | 206 to 513 s, mean 345 | 55 to 130 s | 66 to 167 s  | 3 to 5 | 1.2 to 3.5 s | 8, 4.7, 0.2, 8.5  |
 | the same, marks weighed       | 6 of 6   | 248 to 468 s, mean 350 | 55 to 122 s | 88 to 159 s  | 2 to 6 | 1.2 to 3.5 s | 8, 4.7, 2.5, 7.2  |
 
-With the stone shell in the bunker's place (2026-12-25), `BARS` 360 / 250 / 155: 6 of 6, 200 to 402 s,
-mean 290; the shell 42 to 92 s, mean 71; `struck` 2.6 to 5.1 s; 8.7 downs in it.
+With the stone shell in the bunker's place (2026-12-25), `BARS` 360 / 250 / 155: 6 of 6, 207 to 439 s,
+mean 291; the shell, solid, 58 to 111 s, mean 73; `struck` 1.9 to 3.7 s; 7.5 downs in it.
 
 Red loses to the clock alone (its players come back without end), so a
 shorter fight is also one it wins more. The bunker's downs fell with its bar

@@ -11,13 +11,13 @@ import { CASTS, HOVERS, SINKS } from './timings';
 const TAU = 2 * Math.PI;
 
 /** A slow uneven swing in about [-1, 1]: three rates that never meet, `c` the channel. */
-const sway = (t: number, c: number, rate = 1): number =>
+export const sway = (t: number, c: number, rate = 1): number =>
   0.5 * Math.sin(TAU * (0.41 * rate * t + 0.37 * c)) +
   0.27 * Math.sin(TAU * (0.67 * rate * t + 0.61 * c)) +
   0.45 * drift(t, 210 + c, 1.1 * rate);
 
 /** `b` hung from nothing, `k` of it: bobbing, the legs behind the bob, each joint swinging after the one over it. */
-const adrift = (b: Body, t: number, k: number): Body => {
+export const adrift = (b: Body, t: number, k: number): Body => {
   const bob = (late: number) => k * HOVERS.bob * sway(t - late, 0);
   const side = (late: number) => k * sway(t - late, 1, 0.8);
   const fore = (late: number) => k * sway(t - late, 2, 0.9);

@@ -8,9 +8,8 @@ import { bump, drift, eased, shake } from './life';
 import { alive } from './moment';
 import type { Moment } from './moment';
 
-/** RISE's clock at `u` seconds of one thrown down first (RISE.warp). */
-const warped = (u: number): number => {
-  const W = RISE.warp;
+/** RISE's clock at `u` seconds of one thrown down first (`W`: RISE.warp, or RAISES.warp into his shell). */
+export const warped = (u: number, W = RISE.warp): number => {
   const i = Math.max(
     1,
     W.findIndex(([a]) => a >= u),

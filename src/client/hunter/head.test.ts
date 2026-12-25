@@ -131,9 +131,12 @@ it('has a helmet closed round the back of his head (the user, 2026-12-25)', () =
     const middle = (Math.min(...skull) + Math.max(...skull)) / 2 + HEAD_AHEAD;
     expect(top[2]).toBeLessThan(middle + 1e-3);
     const nape = shell.filter(([x, , z]) => Math.abs(x) < 1e-6 && z > 0.05);
-    expect(Math.min(...nape.map(p => p[1]))).toBeLessThan(1.74);
+    expect(Math.min(...nape.map(p => p[1]))).toBeLessThan(1.725);
     // It bulges at the occiput, no lip over it, and closes in under that.
     const rear = most(2);
+    // Slightly longer (the user, 2026-12-25): at 0.204 at first.
+    expect(rear[2]).toBeGreaterThan(0.22);
+    expect(rear[2]).toBeLessThan(0.23);
     expect(rear[1]).toBeGreaterThan(1.8);
     expect(rear[1]).toBeLessThan(1.86);
   }

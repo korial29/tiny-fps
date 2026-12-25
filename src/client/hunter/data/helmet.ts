@@ -2,6 +2,7 @@
 // 2026-12-25, "the helmet must wrap his head well toward the back, even if its height goes down". The
 // shell was a cap tilted back, its rear edge 11 cm over the nape. Metres in the build space
 // (before fit()), -z ahead; angles in radians from the front.
+import type { Vec3 } from '../../mesh';
 
 /**
  * The shell's belt, where it is widest: `front`, its height over the nose; how much it climbs from there
@@ -16,16 +17,17 @@ export const BELT = {
  * The shell round the skull: half its width (before HELM_WIDTH), its depth ahead and behind of the
  * head's axis, the crown's height (2.01 before) and how far behind the axis it is: over the middle of
  * the skull. `lean`: how much flatter than round the brow slopes back.
+ * `tail`: how much longer it is behind the ears (the user, 2026-12-25: "slightly longer at the back").
  */
 export const SHELL = {
   ...{ wide: 0.153, ahead: 0.181, behind: 0.204 },
-  ...{ crown: 1.945, back: 0.012, lean: 0.22 },
+  ...{ crown: 1.945, back: 0.012, lean: 0.22, tail: 0.02 },
 };
 /**
  * Under the belt, behind the jaw, the shell goes on down the occiput to the nape: how far, the angles
  * it comes down between, behind the jaw's end, and how much it closes in there (1 as round as over the belt).
  */
-export const NAPE_GUARD = { drop: 0.088, from: 1.75, to: 2.35, tuck: 0.2 };
+export const NAPE_GUARD = { drop: 0.103, from: 1.75, to: 2.35, tuck: 0.2 };
 /** The rim along the edge: how far it turns in under the shell, ahead and at the nape, and up. */
 export const RIM = { in: [0.006, 0.016], up: 0.003 };
 /**
@@ -41,8 +43,13 @@ export const RAIL = {
   ...{ ledge: 0.008, sunk: 0.012 },
 };
 /**
+ * The black floor that closes the jaw round the neck, so its bright inside does not show from behind:
+ * how far in from the jaw's lower edge it starts and ends, and the height it rises to there.
+ */
+export const JAW_FLOOR = { in: [0.002, 0.035], top: 1.7, tint: [0.03, 0.035, 0.035] as Vec3 };
+/**
  * The locks' roots under the edge at the back: the angle from which they are the shell's (the ones by
  * the jaw stay), how far over the edge they start, how far in from the shell their middle is, and how
  * far under the edge they still go straight down. `off`: how much further off his back they pass then.
  */
-export const ROOTED = { from: 1.75, over: 0.04, in: 0.034, under: 0.065, off: 0.03 };
+export const ROOTED = { from: 1.75, over: 0.04, in: 0.037, under: 0.085, off: 0.03 };

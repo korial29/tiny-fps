@@ -3,7 +3,7 @@ import type { Vec3 } from '../../mesh';
 import { HEAD_AHEAD, HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
 import { HELMED } from '../data/hair';
-import { RAIL, RIM, ROOTED } from '../data/helmet';
+import { JAW_FLOOR, RAIL, RIM, ROOTED } from '../data/helmet';
 import type { Strand } from './locks';
 import { belt, down, edge, shellAt, shellUp } from './shell';
 import type { Model, Surface } from './types';
@@ -169,13 +169,30 @@ export function helmet(m: Model) {
     const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
     return t * t * (3 - 2 * t);
   };
+  /** The height of the jaw's lower edge at `a`. */
+  const under = (a: number) => 1.574 + 0.052 * Math.sin(a) ** 2 + 0.016 * (1 - Math.cos(a));
+  part(m, 'Jaw lining');
+  panel(
+    m,
+    (u, v) => {
+      const a = (u - 0.5) * 3.76;
+      const inward = JAW_FLOOR.in[0] + (JAW_FLOOR.in[1] - JAW_FLOOR.in[0]) * v;
+      const y = under(a) + 0.002 + (JAW_FLOOR.top - under(a)) * v;
+      return polar(a, 0.127 - inward, 0.159 - inward, y, -0.012 * (1 - v));
+    },
+    slices / 2,
+    1,
+    JAW_FLOOR.tint,
+    true,
+    -1,
+  );
   part(m, 'Mandible shell');
   panel(
     m,
     (u, v) => {
       const a = (u - 0.5) * (3.76 - 0.48 * v),
         side = Math.abs(Math.sin(a));
-      const bottom = 1.574 + 0.052 * side ** 2 + 0.016 * (1 - Math.cos(a));
+      const bottom = under(a);
       const top = belt(a) - aperture(a) - 0.0015;
       const bulge = Math.sin(Math.PI * v);
       const p = polar(

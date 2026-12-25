@@ -7,9 +7,14 @@ import { legRise, trunkShare } from './rise';
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {
     const head =
-      ['Mandible shell', 'Visor grille', 'Cranial shell', 'Temple optics', 'Mask lining'].includes(
-        name,
-      ) ||
+      [
+        'Mandible shell',
+        'Visor grille',
+        'Cranial shell',
+        'Temple optics',
+        'Mask lining',
+        'Jaw lining',
+      ].includes(name) ||
       name.startsWith('Dreads') ||
       name.startsWith('Swept temple rail');
     // The talons are the hands', whose skin they come out of.

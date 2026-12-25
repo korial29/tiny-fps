@@ -29,7 +29,10 @@ export const shellAt = (a: number, y: number, out = 0): Vec3 => {
   const c = Math.sqrt(1 - s * s);
   const ahead = (1 + Math.cos(a)) / 2;
   const r = s < 0 ? 1 - NAPE_GUARD.tuck * (1 - c) : c ** (1 + SHELL.lean * ahead);
-  const deep = SHELL.behind + (SHELL.ahead - SHELL.behind) * ahead;
+  const deep =
+    SHELL.behind +
+    (SHELL.ahead - SHELL.behind) * ahead +
+    SHELL.tail * Math.max(0, -Math.cos(a)) ** 2;
   return [
     (HELM_WIDTH * SHELL.wide * r + out) * Math.sin(a),
     y,

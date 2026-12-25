@@ -193,6 +193,11 @@ export interface WorldDef {
    */
   den?: boolean;
   /**
+   * The Dreadnought's yard (yard/level.ts, maps.ts DENS): the hand-made Highline with its plaza walled in
+   * for its fight, whose look draws the hangar and the covers there (client/yard/). Absent: every other map.
+   */
+  yard?: boolean;
+  /**
    * The landing's places (assault/types.ts): barges, bunkers, summit, rear, shell band. Only the
    * map built for the mode 'assault' has them. Absent: a map the landing is not played on.
    */

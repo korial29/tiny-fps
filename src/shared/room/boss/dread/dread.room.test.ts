@@ -1,4 +1,4 @@
-// The Dreadnought's fight in the room (docs/DREADNOUGHT.md, room/boss/dread/), on its placeholder arena:
+// The Dreadnought's fight in the room (docs/DREADNOUGHT.md, room/boss/dread/), in its yard:
 // each act told, whom it meets and what stops it, its armour on each damage path, its body at the walls, its
 // phases. The reds are people whose places the tests set, down the lane to its west; no red bot.
 import { describe, expect, it } from 'vitest';
@@ -31,6 +31,7 @@ import { floorAt, shove } from '../../../physics';
 import { FRAG } from '../../../protocol/text';
 import { Room } from '../../../room';
 import { MODE } from '../../../types';
+import { CONTAINERS } from '../../../yard/data';
 import type { Player } from '../../shared';
 
 const LAIR = DREAD_LAIRS.highline;
@@ -63,6 +64,8 @@ const setup = (n = 1, phase: number = PHASE.FORTRESS) => {
     }
   };
   reds.forEach((p, k) => put(p, 15, k * 2 - 1));
+  // It wakes at a person's first input (awaits()).
+  live(1);
   ticks(room, WAKE + 1);
   if (phase !== throne.phase) {
     [throne.phase, throne.hp] = [phase, barOf(phase)];
@@ -98,7 +101,7 @@ describe('the Dreadnought: the common frame', () => {
   it('wakes untouchable at its place, wide and tall, then takes a mark', () => {
     const def = mapOf('highline', 'boss', undefined, 'dreadnought');
     const room = new Room({ mode: 'boss', boss: 'dreadnought', bots: 0 }, def);
-    join(room, 'h');
+    room.receive(join(room, 'h'), input(0));
     room.tick();
     const throne = room.ctf.boss!;
     const boss = room.players().find(p => p.info.id === throne.boss)!;
@@ -300,16 +303,17 @@ describe('the Dreadnought: CORE', () => {
 
   it('is stunned on its knee by the cover it runs into, and does not go through it', () => {
     const f = setup(1, PHASE.CORE);
-    // The steel box at x 14 to 17, z 114 to 117.
-    Object.assign(f.boss.state, { x: 24, z: 115.5 });
+    const [[, z0, x1, z1]] = CONTAINERS;
+    // The container on its west side.
+    Object.assign(f.boss.state, { x: x1 + 7, z: (z0 + z1) / 2 });
     f.put(f.reds[0], 14);
     [f.throne.aim, f.throne.dread.line] = [WEST, WEST];
     f.throne.go(ACT.RAM_WIND, RAM.wind);
     f.until(ACT.RAM);
     f.until(ACT.KNEEL);
     expect(f.throne.t).toBeGreaterThan(KNEEL - 3);
-    expect(f.boss.state.x).toBeGreaterThan(17 + DREAD_BOX[0] - 0.01);
-    expect(f.boss.state.x).toBeLessThan(17 + DREAD_BOX[0] + RAM.feel + 0.25);
+    expect(f.boss.state.x).toBeGreaterThan(x1 + DREAD_BOX[0] - 0.01);
+    expect(f.boss.state.x).toBeLessThan(x1 + DREAD_BOX[0] + RAM.feel + 0.25);
   });
 
   it('sends a ring from its fist: 2 points on the ground, once, none for who is over it', () => {

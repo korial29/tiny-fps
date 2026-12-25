@@ -3,6 +3,7 @@
 // bosses (posture, knee, stun, rise, hunt) is in ../acts.ts, its bars in ../data.ts BARS. Times in ticks
 // (TICK_HZ a second), distances in metres, health in points, arcs in radians either side.
 import { TICK_HZ } from '../../constants/core';
+import { DECK, DREAD_AT, FLOOR } from '../../yard/data';
 import type { Lair } from '../data';
 
 const secs = (s: number): number => Math.round(s * TICK_HZ);
@@ -112,10 +113,10 @@ export const BEAM = {
 } as const;
 
 /**
- * Its places by map key (Rules.map). Highline's is a placeholder on the plaza, round its dais, till the
- * closed arena. No throne: it stands in the arena from the start.
+ * Its places by map key (Rules.map): Highline's is its yard (yard/, maps.ts DENS), inside its walls. No
+ * throne: it stands before its hangar from the start.
  */
-const SPOT: Lair['arena'] = [24, 15, 120, Math.PI];
+const SPOT: Lair['arena'] = [DREAD_AT[0], DECK, DREAD_AT[1], Math.PI];
 export const DREAD_LAIRS: Readonly<Record<string, Lair>> = {
-  highline: { throne: SPOT, arena: SPOT, bounds: [7.2, 107.2, 60.8, 132.8] },
+  highline: { throne: SPOT, arena: SPOT, bounds: FLOOR },
 };

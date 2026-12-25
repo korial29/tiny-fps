@@ -121,10 +121,10 @@ export const face = (
   }
 };
 
-/** The red of every use in the world, in the map's vertex format (layer -2 glows, -1 is lit). Not on ghosts: nothing shows them. */
+/** The red of every use in the world, in the map's vertex format (layer -2 glows, -1 is lit). Not on ghosts: nothing shows them; nor on the yard's bounds and covers, which nobody holds on. */
 export const vision = (def: WorldDef): number[] => {
   const out: number[] = [];
-  for (const b of def.brushes.filter(b => !b.ghost)) {
+  for (const b of def.brushes.filter(b => !b.ghost && !(def.yard && b.sheer))) {
     const { beam, lips, stripes } = uses(def, b);
     const [lo, hi] = [b.min.map(v => v - OFF) as Vec3, b.max.map(v => v + OFF) as Vec3];
     if (beam) {
@@ -171,11 +171,11 @@ const FRAME = 0.35;
  * (client/moonbase/dais.ts). None on the landing (WorldDef.assault), which has no flag: its level
  * square cut through the hill's slope behind the crest (the user, 2026-12-21: "the blue slab
  * behind the hill conflicts with the hill"), and red's lay on the wet sand. None in the Jarl's den
- * (WorldDef.den): no flag either, and he starts by one.
+ * (WorldDef.den) nor in the Dreadnought's yard (WorldDef.yard): no flag either, and he starts by one.
  */
-export const zones = ({ teams, scenery, assault, den }: WorldDef): number[] => {
+export const zones = ({ teams, scenery, assault, den, yard }: WorldDef): number[] => {
   const out: number[] = [];
-  if (scenery === 'moon' || assault || den || isFfa()) {
+  if (scenery === 'moon' || assault || den || yard || isFfa()) {
     return out;
   }
   teams.forEach(({ base: [x, y, z] }, team) => {

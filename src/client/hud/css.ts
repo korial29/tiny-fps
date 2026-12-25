@@ -161,6 +161,10 @@ export const HUD_CSS =
   `section{inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 12px;text-align:center;background:#000c}` +
   `section h6{font:900 clamp(30px,9vw,72px)/1 system-ui,sans-serif;letter-spacing:.04em}section strong{font-size:34px}` +
   `section td:first-child{text-align:left;opacity:1}section td+td{text-align:center}section th{padding:2px 10px;font-size:12px;opacity:.7;font-weight:600}` +
+  // On a short view (800 × 450) the table and the XP stand side by side: one over the other they ran out of
+  // the screen, which cut the title at its top (2026-12-25).
+  `@media (max-height:620px){section{display:grid;grid-template-columns:auto auto;place-content:safe center;place-items:center;gap:6px 36px}` +
+  `section h6,section strong,section>span,section table:not(:has(+div)){grid-column:1/-1}section h6{font-size:clamp(28px,11vh,56px)}section strong{font-size:24px}}` +
   // The title screen: the paused view dimmed, and over it a panel that takes its own clicks (a click on
   // the view round it, or on the orange button, plays): the logo, the two tabs and the button on the
   // left, the panel of the chosen tab on the right. Under 760 px the left column is a bar on top.

@@ -586,7 +586,7 @@ arena:
 | `BARS`               | what changed                                          | red wins | `endAt`                | EYE starts, mean | downs by phase |
 | -------------------- | ----------------------------------------------------- | -------- | ---------------------- | ---------------- | -------------- |
 | 300 / 380            | as proposed                                           | 1 of 6   | 448 to 480 s           | 255 s            | 6.5, 12.3      |
-| 260 / 380            | racks near red, 5 s of grace, knee damage when fallen | 2 of 6   | 318 to 480 s           | 186 s            | 7.2, 13.0      |
+| 260 / 380            | racks near red, 5 s of grace, knee damage when fallen | 2 of 6   | 318 to 480 s           | 186 s            | 7.3, 13.0      |
 | 230 / 320            | longer pauses, feathers 1, air hits ×2, shrines 24    | 6 of 6   | 205 to 361 s, mean 273 | 160 s            | 5.3, 2.5       |
 | **230 / 320** (kept) | pause 2.4 s in SUMMONING, priests stay nearer, dive 3 | 6 of 6   | 178 to 381 s, mean 283 | 149 s            | 4.3, 3.3       |
 

@@ -18,7 +18,7 @@ PELVIS, SPINE, CHEST, NECK, HEAD, CLAV_L, ARM_L, FORE_L, HAND_L, CLAV_R, ARM_R, 
 CYCLE = 34  # frames of the sprint, both strides
 TURN = np.radians(24)  # how far a runner is turned to us from straight across
 LIGHT = np.array([-0.55, 0.62, 0.56])  # the low sun behind them on the left, the sky over them, and a little on our side
-ROOM, FLOOR = (240, 190), (110, 160)  # a figure's own canvas, and where his soles' middle is on it
+ROOM, FLOOR = (300, 250), (140, 210)  # a figure's own canvas, and where his soles' middle is on it
 GLOW, STRING = 11, 12  # the limbs of a blade's light and of a bow's string, which no dark line goes round
 
 # What a part is drawn in: its tones dark to light, and the shares of light between them. `net`: the body net, a checker of
@@ -47,6 +47,16 @@ def lean(j, degrees):
     return j
 
 
+def longer(j, by):
+    """The arms with both their bones longer: beside a masked head, the game's own look short (the user's rule on human
+    proportions, 2026-12-21)."""
+    for a, b, c in ((ARM_L, FORE_L, HAND_L), (ARM_R, FORE_R, HAND_R)):
+        upper, fore = (j[b] - j[a]) * by, (j[c] - j[b]) * by
+        j[b] = j[a] + upper
+        j[c] = j[b] + fore
+    return j
+
+
 def reach(j, side, hand, pole):
     """The arm on that side brought to `hand`, its elbow towards `pole`, both bones as long as they are."""
     a, b, c = (ARM_L, FORE_L, HAND_L) if side == 'l' else (ARM_R, FORE_R, HAND_R)
@@ -62,8 +72,9 @@ def reach(j, side, hand, pole):
 
 class Figure:
     """A figure on his own canvas. Lengths are the body's centimetres, `size` pixels to one."""
-    def __init__(self, size, turn=TURN):
+    def __init__(self, size, turn=TURN, light=LIGHT):
         w, h = ROOM
+        self.light = light
         self.size, self.turn = size, turn
         self.depth = np.full((h, w), -1e9)
         self.ink = np.zeros((h, w, 3), np.uint8)
@@ -99,7 +110,7 @@ class Figure:
         off = np.hypot(ox, oy) / r
         m = off <= 1
         rise = np.sqrt(np.clip(1 - off * off, 0, 1))
-        light = (ox / r * LIGHT[0] - oy / r * LIGHT[1] + rise * LIGHT[2]) * 0.55 + 0.45
+        light = (ox / r * self.light[0] - oy / r * self.light[1] + rise * self.light[2]) * 0.55 + 0.45
         if seen is not None:
             side = (ox * -d[1] + oy * d[0]) / np.sqrt(long) / r
             m &= seen(t, side)
@@ -116,12 +127,16 @@ class Figure:
 
     def line(self, points, colour, limb, z, width=1.0, lined=False):
         """A line through points of the canvas."""
+        return self.put(self.along(points, width), z, np.array(rgb(colour), np.uint8), limb, lined)
+
+    def along(self, points, width):
+        """The pixels of that line."""
         m = np.zeros(self.x.shape, bool)
         for (ax, ay), (bx, by) in zip(points, points[1:]):
             d = np.array([bx - ax, by - ay])
             t = np.clip(((self.x - ax) * d[0] + (self.y - ay) * d[1]) / max(1e-6, d @ d), 0, 1)
             m |= np.hypot(self.x - ax - t * d[0], self.y - ay - t * d[1]) <= width / 2
-        return self.put(m, z, np.array(rgb(colour), np.uint8), limb, lined)
+        return m
 
     def stamp(self, rows, colours, x, y, limb, z):
         """A small drawing, a character a pixel, its top left corner there; a point is left clear."""
@@ -133,9 +148,9 @@ class Figure:
                     self.put(m, z, np.array(rgb(colours[c]), np.uint8), limb, False)
         self.part[self.limb == limb] = self.count
 
-    def done(self, line, sun=(), sky=()):
+    def done(self, line, sun=(), sky=(), ahead=False):
         """The figure's colours and mask, his dark lines drawn and his edges lit: `sun` the colours of those that face it, from
-        the brightest, `sky` of those that face away; none, and the edge keeps its own."""
+        the brightest, `sky` of those that face away; none, and the edge keeps its own. `ahead`: the sun is before him, not behind."""
         on = self.depth > -1e8
         z, ink = self.depth, self.ink.copy()
         cut = np.zeros(on.shape, bool)
@@ -148,9 +163,11 @@ class Figure:
         left, right = on & ~np.roll(on, 1, 1), on & ~np.roll(on, -1, 1)
         top, under = on & ~np.roll(on, 1, 0), on & ~np.roll(on, -1, 0)
         free = ~cut & ~self.unlit
+        if ahead:
+            left, right = right, left
         if sun:
             soft = (self.limb != 6) & (self.limb != 8)  # steel keeps its own shine
-            ink[free & top & soft & ~np.roll(on, (1, 2), (0, 1))] = rgb(sun[-1])
+            ink[free & top & soft & ~np.roll(on, (1, -2 if ahead else 2), (0, 1))] = rgb(sun[-1])
             ink[free & left & ~under] = rgb(sun[0])
         if sky:
             edge = free & right & ~left & ~under & (self.limb != 8)

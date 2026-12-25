@@ -6,7 +6,6 @@ behind the sandbags. A shot is a figure of its own that crosses the sky, timed o
 
 Every one of them stands apart (actors.py): each pose is laid whole over a picture with none of them."""
 import numpy as np
-from PIL import Image
 
 from . import fighter_hyoko as hyoko
 from . import fighter_krigare as krigare
@@ -18,16 +17,17 @@ from .assault_moves import scene
 from .assault_plate import POLES, RUNNERS, SLOPE, TRAILS, WATCH, flash, line, plate, silhouettes
 from .defence_moves import own
 from .defence_plate import along
-from .fighters import HAND_L, HAND_R, NECK, frame, laid, lean, reach, stride
-from .fighter_palette import haze, thinned
+from .fighters import HAND_L, HAND_R, NECK, frame, laid, lean, longer, reach, stride
+from .fighter_palette import haze
+from .fighter_scene import FLIGHT, shot, staged
 from .raid_given import H, W, within
 from .raid_plate import spread
-from .realism import Picture
 
 OURS = (*WATCH, *RUNNERS)
 # Where each stands (his soles' middle), his size (pixels a centimetre) and his place in the run's cycle in pose 0.
 PLACES = {'rear': (177, 302, 0.5, 0.5), 'lead': (299, 303, 0.62, 0.3), 'point': (415, 261, 0.44, 0.78),
           'west': (30, 312, 0.35, 0), 'mid': (87, 312, 0.35, 0), 'east': (131, 318, 0.33, 0)}
+ARMS = 1.2  # how much longer than the game's their arms are (fighters.longer)
 BIG = 0.595  # the leading hunter's size: a tenth over the marine he stands for, no more
 SHOT = {'krigare': 'bolt', 'hyoko': 'arrow'}
 # The three on watch: their breath, their weapon's lift and their weight ahead, in each pose.
@@ -37,7 +37,7 @@ REST = ((0, 0, 0), (1.6, 0.6, 0), (1.6, 5, 0.6), (0, -5, 2.4))
 def running(role, who, k):
     _x, _y, size, turn = PLACES[who]
     size = BIG if role is krigare and who == 'lead' else size
-    j = stride('hunter-sprint' if role is krigare else 'ninja-sprint', turn + k % 4 / 4)
+    j = longer(stride('hunter-sprint' if role is krigare else 'ninja-sprint', turn + k % 4 / 4), ARMS)
     swing = 0.6 + 0.35 * np.cos(4 * np.pi * (turn + k % 4 / 4))  # the belt's cloth, twice a cycle, as the knees
     blown = 0.75 + 0.25 * np.sin(4 * np.pi * (turn + k % 4 / 4) - 0.9)  # a beat after the body
     return j, size, blown, swing
@@ -50,16 +50,21 @@ def hunter(who, k):
         n, bob = j[NECK], (0, 2.5, -1, 3)[k]
         reach(j, 'r', n + (-11 + bob, 35, 27), (-1, 0.1, 0.5))
         reach(j, 'l', n + (38 - bob, -14 + bob, -26), (0, -1, -0.3))
-        f = krigare.body(j, size, blown, swing, krigare.MASK, lift=34)
+        f = krigare.body(j, size, blown, swing, krigare.MID, lift=34)
         krigare.spear(f, j[HAND_R] + (3, 3, 0), (1, -0.17 - 0.012 * bob), lift=36)
     elif who == 'rear':
-        f = krigare.body(lean(j, 13), size, blown, swing, krigare.SMALL)
+        lean(j, 13)
+        if k == 1:  # his near claws clear of the thigh they swing past
+            reach(j, 'r', j[HAND_R] + (8, 13, 8), (-1, -0.4, 0.4))
+        f = krigare.body(j, size, blown, swing, krigare.SMALL)
         krigare.claws(f, j, True)
         krigare.claws(f, j, False)
     else:
         lean(j, 4)
         n, kick = j[NECK], k > 3
-        reach(j, 'r', n + ((48, 14, 16) if kick else (56, 4, 16)), (0, -1, 0.2))
+        reach(j, 'r', n + ((62, 16, 16) if kick else (68, 2, 16)), (0, -1, 0.2))
+        if k % 4 == 2:  # his far claws over the thigh, not behind it
+            reach(j, 'l', j[HAND_L] + (6, 16, 0), (-1, -0.4, -0.4))
         f = krigare.body(j, size, blown, swing, krigare.TINY, nod=(-int(kick), 0))
         krigare.pistol(f, j)
         krigare.claws(f, j, False)
@@ -74,7 +79,7 @@ def ninja(who, k):
         hands = j[NECK] + (30 + bob, -17 + bob, 10)
         reach(j, 'r', hands, (-0.3, -1, 0.5))
         reach(j, 'l', hands + (-6, -6, -6), (0, -0.35, -1))
-        f = hyoko.body(j, size, blown, swing, hyoko.LARGE)
+        f = hyoko.body(j, size, blown, swing, hyoko.MID)
         hyoko.blade(f, j[HAND_R] + (3, 2, 0), (0.8, -0.62 - 0.02 * bob))
     elif who == 'rear':
         f = hyoko.body(lean(j, 33), size, blown, swing, hyoko.SMALL)
@@ -83,7 +88,7 @@ def ninja(who, k):
     else:
         lean(j, 2)
         n, act = j[NECK], k // 4  # drawn, loosed, an arrow taken from his back, on the string again
-        reach(j, 'l', n + ((54, 8, -12), (55, 9, -12), (44, -12, -12), (47, -6, -12))[act], (0, -1, -0.2))
+        reach(j, 'l', n + ((68, 7, -12), (69, 8, -12), (44, -12, -12), (47, -6, -12))[act], (0, -1, -0.2))
         hand = n + ((6, 5, 14), (-9, 6, 22), (-9, 20, 16), (30, -4, 6))[act]
         reach(j, 'r', hand, (-1, 0.25, 0.5))
         f = hyoko.body(j, size, blown, swing, hyoko.TINY)
@@ -94,7 +99,7 @@ def ninja(who, k):
 def watching(role, who, k):
     _x, _y, size, _t = PLACES[who]
     breath, lift, ahead = REST[k]
-    j = frame('hunter-idle' if role is krigare else 'ninja-idle', {'west': 0, 'mid': 2, 'east': 3}[who])
+    j = longer(frame('hunter-idle' if role is krigare else 'ninja-idle', {'west': 0, 'mid': 2, 'east': 3}[who]), ARMS)
     if role is hyoko:  # the ninja's guard is a deep crouch: up to look over the bags
         j[:, 1] += {'west': 27, 'mid': 25, 'east': 26}[who]
     j[1:13, 1] += breath
@@ -133,55 +138,8 @@ def watching(role, who, k):
     return f
 
 
-# The shots: how far along its way each pose has them, from the muzzle to the wall: first the picture's, then none.
-WAY = {'bolt': ((452, 188), (614, 141)), 'arrow': ((460, 193), (614, 143))}
-FAR = (0.24, None, 0.03, 0.7, 1.0)
-
-
-def shot(out, who, k):
-    """The plasma's ball and its tail, or the arrow and its light, on its way; at 0.03 it leaves, at 1 it strikes the wall."""
-    m = np.zeros((H, W), bool)
-    if FAR[k] is None:
-        return m
-    (ax, ay), (bx, by) = WAY[who]
-    y, x = np.mgrid[0:H, 0:W].astype(float)
-    d = np.array([bx - ax, by - ay]) / np.hypot(bx - ax, by - ay)
-    px, py = ax + (bx - ax) * FAR[k], ay + (by - ay) * FAR[k]
-    u, v = (x - px) * d[0] + (y - py) * d[1], (y - py) * d[0] - (x - px) * d[1]
-    r = np.hypot(u, v)
-    odd = (np.mgrid[0:H, 0:W].sum(0) % 2) == 0
-    warm = who == 'bolt'
-    tones = ('#dd5a24', '#fa8656', '#f9cd79', '#fcfae8') if warm else hyoko.GLOW
-
-    def dab(where, tone):
-        out[where] = [int(tone[i:i + 2], 16) for i in (1, 3, 5)]
-        m[where] = True
-    if FAR[k] == 1:  # a burst on the stones
-        rays = np.minimum.reduce([np.abs(np.sin(np.arctan2(y - py, x - px) * 2.5 + 0.4))])
-        dab((r < 9) & odd, tones[0])
-        dab(r < 7 - 5 * rays, tones[1])
-        dab(r < 4.4 - 2 * rays, tones[2])
-        dab(r < 2, tones[3])
-        return m
-    long = 7 if FAR[k] < 0.1 else 34 if warm else 30
-    tail = (u <= 0) & (u > -long)
-    if warm:
-        thin = 3.4 * np.clip(1 + u / long, 0, 1)
-        dab((r < 7) & odd | tail & (np.abs(v) < thin + 1) & odd, tones[0])
-        dab((r < 5) | tail & (np.abs(v) < thin), tones[1])
-        dab((r < 3.9) | tail & (np.abs(v) < thin * 0.6) & (u > -long * 0.6), tones[2])
-        dab(r < 2.3, tones[3])
-    else:
-        dab(tail & (np.abs(v) < 2.2) & odd, tones[0])
-        dab(tail & (np.abs(v) < 1) & (u > -long * 0.8), tones[1])
-        dab((u <= 5) & (u > -13) & (np.abs(v) < 0.75), '#c2c2be')
-        dab((u <= 7) & (u > 1) & (np.abs(v) < 2.4 - np.clip(u - 1, 0, 6) * 0.36), tones[2])
-        dab((u <= 5) & (u > 1) & (np.abs(v) < 0.75), tones[3])
-    if FAR[k] < 0.1:  # leaving: a flash at the muzzle
-        dab((np.hypot((x - ax) * 0.7, y - ay) < 6) & odd, tones[0])
-        dab(np.hypot((x - ax) * 0.8, y - ay) < 3.6, tones[2])
-        dab(np.hypot(x - ax, y - ay) < 2, tones[3])
-    return m
+# The shots' ways, from the muzzle to the wall.
+WAY = {'bolt': ((457, 188), (614, 141)), 'arrow': ((467, 192), (614, 143))}
 
 
 def bare(pic, men, empty):
@@ -215,43 +173,36 @@ def hidden():
     return (y > 290) | (y >= line(SLOPE)) | within(POLES[0])
 
 
+def setup():
+    """The picture with none of ours nor of their shots, the plate with nothing that moves, and what else the scene keeps."""
+    pic = still()
+    men = silhouettes(pic)
+    empty = emptied(pic, men)
+    return bare(pic, men, empty), empty, {'men': men, 'hidden': hidden()}
+
+
+def behind(look, act):
+    """The scene in that moment without ours: the fort's men and the flags."""
+    return own(scene(look['still'], look['plate'], None, look['men'], act, ours=False), look['still']), None
+
+
+def lay(out, role, who, k, look):
+    """One of ours, or their shot, on `out` in his pose k; returns his own pixels."""
+    if who not in OURS:
+        return shot(out, who, WAY[who], k)
+    if who not in WATCH:
+        f = (hunter if role is krigare else ninja)(who, k)
+        return laid(out, f.done(role.INK, role.SUN, role.SKY), *PLACES[who][:2])
+    ink, m = watching(role, who, k).done(role.INK, role.SUN[-1:], role.SKY)
+    under = out.copy()
+    m = laid(out, (haze(ink), m), *PLACES[who][:2])
+    out[look['hidden']] = under[look['hidden']]
+    return m & ~look['hidden']
+
+
 def paint(name, act):
     """The assault with `name`'s fighters; `act`: another moment of it (actors.py)."""
-    role = {'krigare': krigare, 'hyoko': hyoko}[name]
-    look = {} if act.look is None else act.look
-    if 'still' not in look:
-        pic = still()
-        look['men'] = silhouettes(pic)
-        empty = emptied(pic, look['men'])
-        look['still'], look['near'] = thinned(bare(pic, look['men'], empty), role.COLOURS)
-        look['plate'] = look['near'](empty)
-        look['hidden'] = hidden()
-    pic, near = look['still'], look['near']
-    if act.firing is None and not any(act.poses.values()):
-        out = pic.copy()
-    else:
-        out = own(scene(pic, look['plate'], None, look['men'], act, ours=False), pic)
-    mask = None
-    for who in (*OURS, SHOT[name]):
-        if who in act.gone:
-            continue
-        k = act.pose(who)
-        if who in OURS:
-            f = watching(role, who, k) if who in WATCH else (hunter if role is krigare else ninja)(who, k)
-            sun = role.SUN if who not in WATCH else role.SUN[-1:]
-            ink, m = f.done(role.INK, sun, role.SKY)
-            top = out.copy()
-            m = laid(top, (haze(ink) if who in WATCH else ink, m), *PLACES[who][:2])
-            if who in WATCH:
-                m &= ~look['hidden']
-            out[m] = near(top[m])
-        else:
-            m = shot(out, who, k)
-            out[m] = near(out[m])
-        mask = m if act.poses.get(who) is not None else mask
-    pic = Picture(Image.fromarray(out))
-    pic.mask = mask
-    return pic
+    return staged(name, act, setup, behind, lay, (*OURS, SHOT[name]))
 
 
 def briefing_assault_krigare(act=STILL):
@@ -266,7 +217,7 @@ def cast(shot_, point):
     """The fort's and the flags' actors, then ours: the pistol's shooter has his run twice over, plain and thrown back; the
     archer's arms go through four moments."""
     return (*(a for a in TERRAN if a.name not in OURS), *(Actor(who, 4, False, apart=True) for who in ('west', 'mid', 'east', 'rear', 'lead')),
-            Actor('point', point, False, apart=True), Actor(shot_, len(FAR), False, apart=True))
+            Actor('point', point, False, apart=True), Actor(shot_, FLIGHT, False, apart=True))
 
 
 KRIGARE, HYOKO = cast('bolt', 8), cast('arrow', 16)

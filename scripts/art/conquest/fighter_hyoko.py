@@ -4,7 +4,7 @@ belt, a cyan light on his edges and a blade of cyan light. On fighters.py's figu
 import numpy as np
 
 from .fighters import (ARM_L, ARM_R, CHEST, FOOT_L, FOOT_R, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, NECK, PELVIS, SHIN_L, SHIN_R, SPINE,
-                       GLOW as LIGHT, STRING, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
+                       GLOW as SHINE, LIGHT, STRING, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
 
 INK = '#0d0d0f'
 CLOTH = Stuff(('#0d0d14', '#181d2a', '#262d3c', '#3c4658'), (0.12, 0.42, 0.84))
@@ -36,6 +36,23 @@ LARGE = ('....#######.....',
          '..#0000#000111#.',
          '...##0000#0###..',
          '....#########...')
+MID = ('...#######....',
+       '..##01122200#.',
+       '.#011112220#..',
+       '#000111122200.',
+       '#0000011111110',
+       '#00#0########0',
+       '#00#0#sssssss#',
+       '#00#0sdss##s##',
+       '#00#0ks##dss##',
+       '#00#0kkssssdd#',
+       '#00#00##kk##1#',
+       '#000#001111121',
+       '.#00#00011112#',
+       '.#000#0001112#',
+       '..#000#00011#.',
+       '...##000#0##..',
+       '.....######...')
 SMALL = ('...######...',
          '.##01122##..',
          '#000112220#.',
@@ -159,12 +176,12 @@ def shine(f, line, z, k=1.0):
     for colour, width, up, dither in ((GLOW[0], 7.4, 0, 2), (GLOW[1], 5, 0.1, 0), (GLOW[2], 3.6, 0.2, 0), (GLOW[3], 1.5, 0.3, 0)):
         before = f.count
         keep = f.depth.copy(), f.ink.copy(), f.limb.copy(), f.part.copy(), f.lined.copy(), f.unlit.copy()
-        m = f.line(line, colour, LIGHT, z + up, width * k)
+        m = f.line(line, colour, SHINE, z + up, width * k)
         if dither:  # its glow on the air, a checker
             off = m & ((f.x + f.y) % 2 == 0)
             for now, was in zip((f.depth, f.ink, f.limb, f.part, f.lined, f.unlit), keep):
                 now[off] = was[off]
-        f.unlit[m & (f.limb == LIGHT)] = True
+        f.unlit[m & (f.limb == SHINE)] = True
         f.count = before + 1
 
 
@@ -200,8 +217,8 @@ def kunai(f, j, near, way=None):
     f.unlit |= f.line([p + way * 6 * k, p + way * 16 * k], '#efe2d7', limb, z + 0.2, 1)
 
 
-def body(j, size, blown, swing, rows, nod=(0, 0), turn=TURN):
-    f = Figure(size, turn)
+def body(j, size, blown, swing, rows, nod=(0, 0), turn=TURN, light=LIGHT):
+    f = Figure(size, turn, light)
     leg(f, j, False)
     leg(f, j, True)
     trunk(f, j)

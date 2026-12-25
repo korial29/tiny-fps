@@ -5,7 +5,7 @@ masks are those pictures' own, pixel for pixel, at the two sizes they have there
 import numpy as np
 
 from .fighters import (ARM_L, ARM_R, CHEST, FOOT_L, FOOT_R, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, NECK, PELVIS, SHIN_L, SHIN_R, SPINE,
-                       THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
+                       LIGHT, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
 
 INK = '#0d0d0f'
 HIDE = Stuff(('#3a2612', '#6e4e24', '#b8924e', '#dcaa58'), (0.16, 0.42, 0.88), True)
@@ -16,7 +16,7 @@ STEEL = Stuff(('#2b2730', '#595860', '#918b88', '#c2c2be'), (0.2, 0.5, 0.8))
 GREY = {'#': INK, '1': '#3f4252', '2': '#595860', '3': '#737076', '4': '#918b88', '5': '#c2c2be', '6': '#efe2d7'}
 CLOTH = ('#595860', '#737076', '#bc2620')
 SUN, SKY = ('#ecbd7d', '#c8996d'), ()
-# The victory's mask on the left hunter, and the smaller one of the hunter thrown back in the Hyoko's.
+# The victory's mask on the left hunter, the same a few rows and columns smaller, and the smaller one of the hunter thrown back in the Hyoko's.
 MASK = ('.....#########.......',
         '..###44455544###.....',
         '#534444444445544##...',
@@ -38,6 +38,24 @@ MASK = ('.....#########.......',
         '.......#11223324444#.',
         '........##1222332##..',
         '..........#####1##...')
+MID = ('.....#######......',
+       '..###445554###....',
+       '#5344444445544#...',
+       '#414444444445522#.',
+       '.#24442224444445#.',
+       '..#244433234444#5#',
+       '...##23555222245#.',
+       '....#2########44#.',
+       '....#22##########.',
+       '....##14#####344#.',
+       '.....#2242254445#.',
+       '......#2344144441#',
+       '......#1124144451#',
+       '......#1221444451#',
+       '......#2222244451#',
+       '.......112332444#.',
+       '.......##12233##..',
+       '.........####1#...')
 SMALL = ('...########...',
          '.##4455554##..',
          '#23444555544#.',
@@ -144,12 +162,20 @@ def claws(f, j, near, long=27):
     way = (p - q) / np.hypot(*(p - q))
     side = np.array([way[1], -way[0]])
     side = -side if side[1] > 0 else side  # curved upwards
+    body = f.depth > -1e8  # over his own body they are parted from it by the dark between them
+    dark = np.zeros(body.shape, bool)
     limb = 2 if near else 5  # his arm's own: no dark line between them and the fist
+    blades = []
     for k, colour in ((-1, '#c2c2be'), (0, '#efe2d7'), (1, '#fcfae8')):
         root = p + way * 9 * f.size + side * k * 2.2
         mid = root + way * (long * 0.55 - abs(k) * 2) * f.size + side * (k * 0.5 + 0.9)
         tip = root + way * (long - abs(k) * 3) * f.size + side * k * 1.1
-        f.unlit |= f.line([root, mid, tip], colour, limb, z, 1.05)
+        blades.append(([root, mid, tip], colour))
+    for line, _ in blades:
+        dark |= f.along([line[0] + (line[1] - line[0]) * 0.35, *line[1:]], 3.4)
+    f.put(dark & body, z - 0.5, np.zeros(3) + 13, limb, False)
+    for line, colour in blades:
+        f.unlit |= f.line(line, colour, limb, z, 1.05)
 
 
 def dreads(f, head, blown, k):
@@ -239,9 +265,26 @@ def pistol(f, j, near=True):
     return f.at(grip + up * 5.4 + way * 21)[:2]
 
 
-def body(j, size, blown, swing, rows, nod=(0, 0), turn=TURN, lift=0):
+def gauntlet(f, j):
+    """The wrist laser on his near bracer: a pewter housing along the forearm, bronze straps, three barrels past the fist.
+    Returns its muzzle on the canvas."""
+    b, c = j[FORE_R], j[HAND_R]
+    way = (c - b) / np.hypot.reduce(c - b)
+    up = np.array([-way[1], way[0], 0])
+    f.solid(b + (c - b) * 0.2 + up * 6, c + up * 6 + way * 1, 4.6, 4.2, STEEL, 8, True, lift=9)
+    bronze = Stuff(('#5f422f', '#a5764d', '#ecbd7d'), (0.3, 0.7))
+    for at in (0.36, 0.72):
+        p = b + (c - b) * at
+        f.solid(p + up * 7, p - up * 5, 1.7, 1.7, bronze, 8, lift=13)
+    for k in (-1, 1):
+        f.solid(c + up * (6 + k * 1.7), c + up * (6 + k * 1.7) + way * 13, 1.5, 1.3, STEEL, 8, True, lift=11)
+    f.solid(c + up * 6 + way * 11, c + up * 6 + way * 13, 1.8, 1.8, Stuff(('#e4503c', '#fbe097'), (0.4,)), 8, lift=15)
+    return f.at(c + up * 6 + way * 16)[:2]
+
+
+def body(j, size, blown, swing, rows, nod=(0, 0), turn=TURN, lift=0, light=LIGHT):
     """The hunter himself; `lift`: his near forearm held out in front of his dreads."""
-    f = Figure(size, turn)
+    f = Figure(size, turn, light)
     leg(f, j, False)
     leg(f, j, True)
     trunk(f, j)

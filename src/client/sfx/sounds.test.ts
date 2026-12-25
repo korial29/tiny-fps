@@ -46,13 +46,24 @@ describe('the sounds of the game', () => {
       // A shell's whistle lasts its warning (SHELL_WARN, 1.5 s), its blast rolls on, the ringing
       // in the ears fades over 2 s (issue #964).
       // A barge's ramp falls for 0.8 s before it crashes and rings on (the user, 2026-12-22).
-      // The toll of the Dictator's empty bar rings away in under 2 s, his others in under 1.2.
+      // The toll of the Dictator's empty bar rings away in under 2 s, his others in under 1.2;
+      // of his shell's, the spiral lasts its throw and the light he gathers its 4.2 s (2026-12-25).
       const shell =
         (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
-        (id >= SOUND.BOSS_WARN && id <= SOUND.BOSS_SHOCK);
+        (id >= SOUND.BOSS_WARN && id <= SOUND.BOSS_BLOW);
+      const long = id == SOUND.BOSS_SPIRAL || id == SOUND.BOSS_GATHER;
       expect(s.length).toBeLessThan(
-        (id == SOUND.HARPOON_OPEN ? 1.4 : shell ? 2 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) *
-          RATE,
+        (long
+          ? 4.6
+          : id == SOUND.HARPOON_OPEN
+            ? 1.4
+            : shell
+              ? 2
+              : flak
+                ? 1.7
+                : id >= SOUND.TAKE
+                  ? 1
+                  : 0.4) * RATE,
       );
     });
   });

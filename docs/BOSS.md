@@ -151,6 +151,16 @@ bolt crackles for its warning, then cracks: of a volley the nearest three alone,
 most. The drawn storm tells which (`src/client/boss/storm/ear.ts`): nothing works them out twice. The
 player he starts to hunt hears two soft notes, centred. No line, no crowd (the user, 2026-12-19).
 
+His shell (`blows/shell/`; the user, 2026-12-25), told each frame by its drawer
+(`src/client/boss/shell/ear.ts`) at the tick it is drawn at. The blocks are torn up, grind and lock one
+after the other, the last with the shock wave. A throw swells softly for `ORB_TELL`, then lets go by its
+kind: the spiral turns on as long as it throws, a ring opens wide, a fan zaps, all falling; the low wave
+alone knocks twice then leaps up: jump. A ball within 2.4 m whooshes faintly: one a burst each half
+second, three at once at most, never one a ball. GATHER is a chime then an open fifth that swells for
+4.2 s, and three rising pulses for its last 0.8 s. A stone cracks one of three ways, never the same twice
+running, three at once at most. At his empty bar the shell bursts under the toll, and the throw that will
+not come is cut. A late joiner hears nothing he missed the start of (`LATE`).
+
 ## Telling the player
 
 The bar shows three segments, one a bar: past ones empty, the current one draining, the next ones

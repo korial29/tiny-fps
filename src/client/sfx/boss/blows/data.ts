@@ -114,8 +114,15 @@ export const ALARM: Voice[] = [
 ];
 
 /**
- * How the storm is played: of the bolts told or fallen at once (12 at most) the `near` nearest the
- * ear, and no more than `most` of a kind sounding together, a nearer one fading the farthest out;
- * each its own speed within `drift`, so that a volley is no chord.
+ * How what comes in numbers is played: of those of one moment the `near` nearest the ear, and no more
+ * than `most` of a kind sounding together, a nearer one fading the farthest out; each its own speed
+ * within `drift`, so that a volley is no chord.
  */
-export const VOLLEY = { near: 3, most: 4, drift: 0.07 };
+export interface Few {
+  near: number;
+  most: number;
+  drift: number;
+}
+
+/** The storm's bolts, told or fallen, 12 at once at most. */
+export const VOLLEY: Few = { near: 3, most: 4, drift: 0.07 };

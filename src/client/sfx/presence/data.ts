@@ -50,4 +50,18 @@ export const PRESENCE: Record<number, Presence> = {
   // His knee and his empty bar are news for the whole hall.
   [SOUND.BOSS_KNEE]: { voices: 1, heard: TOLD },
   [SOUND.BOSS_TOLL]: { voices: 1, heard: TOLD },
+  // His shell (boss/blows/shell/; the user, 2026-12-25): he throws from the arena's middle at reds all
+  // over the hall, who shoot him from afar. A throw's sound runs into the next of its kind.
+  [SOUND.BOSS_ASSEMBLE]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_LOCK]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_SPIRAL]: { voices: 2, heard: TOLD },
+  [SOUND.BOSS_RING]: { voices: 3, heard: TOLD },
+  [SOUND.BOSS_FAN]: { voices: 3, heard: TOLD },
+  [SOUND.BOSS_LOW]: { voices: 2, heard: TOLD },
+  [SOUND.BOSS_GATHER]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_ALERT]: { voices: 1, heard: TOLD },
+  [SOUND.BOSS_CRACK_A]: { voices: 3, heard: TOLD },
+  [SOUND.BOSS_CRACK_B]: { voices: 3, heard: TOLD },
+  [SOUND.BOSS_CRACK_C]: { voices: 3, heard: TOLD },
+  [SOUND.BOSS_BLOW]: { voices: 1, heard: TOLD },
 };

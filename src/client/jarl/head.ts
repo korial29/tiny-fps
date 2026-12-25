@@ -57,7 +57,12 @@ const seat = (o: number[]) => {
 /** The mask alone, in the head's space. */
 export const maskPart = (lod: number): number[] => {
   const o: number[] = [];
-  const m = net(faceplate, [0, -0.08, -0.25], [0.17, 0.42, 0.21], lod > 2 ? 0.0085 : lod ? 0.0135 : 0.028);
+  const m = net(
+    faceplate,
+    [0, -0.08, -0.25],
+    [0.17, 0.42, 0.21],
+    lod > 2 ? 0.0085 : lod ? 0.0135 : 0.028,
+  );
   const tints = m.p.map((p, i) => {
     const [x, y, z] = [Math.abs(p[0]), p[1], p[2]];
     const n = m.n[i];
@@ -66,11 +71,13 @@ export const maskPart = (lod: number): number[] => {
       return [...mix(STRAP, [0.01, 0.01, 0.01], 0.6), -1];
     }
     // Edges worn bright where it is bent the most, a red hand's width of paint over the eyes, bronze on the crest.
-    const bump = (faceplate(p[0] - n[0] * 0.012, y - n[1] * 0.012, z - n[2] * 0.012) + 0.012) / 0.012;
+    const bump =
+      (faceplate(p[0] - n[0] * 0.012, y - n[1] * 0.012, z - n[2] * 0.012) + 0.012) / 0.012;
     if (y > 0.24 && x < 0.017 && y > 0.29 - 0.3 * (z + 0.18)) {
       return [...BRONZE, GILT];
     }
-    const red = ease((0.02 - Math.abs(y - 0.165 - 0.35 * x)) / 0.02) * ease((dice(i >> 1, 4) + 0.4) / 0.6);
+    const red =
+      ease((0.02 - Math.abs(y - 0.165 - 0.35 * x)) / 0.02) * ease((dice(i >> 1, 4) + 0.4) / 0.6);
     return [...mix(mix(IRON, EDGE, 0.75 * ease(bump * 1.6)), BLOOD, 0.8 * red), FORGED];
   });
   for (const i of m.t) {
@@ -82,7 +89,11 @@ export const maskPart = (lod: number): number[] => {
     const [a, b, w] = GAZE;
     tube(
       o,
-      [0, 0.2, 0.8, 1].map((t): Vec3 => [s * (a[0] + (b[0] - a[0]) * t), a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]),
+      [0, 0.2, 0.8, 1].map((t): Vec3 => [
+        s * (a[0] + (b[0] - a[0]) * t),
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+      ]),
       i => [i % 3 ? w : 0.001],
       sides,
       (_, i) => mix(BLUE, [0.75, 0.95, 1], i % 3 ? 0.35 : 0),
@@ -94,7 +105,11 @@ export const maskPart = (lod: number): number[] => {
       const z = -0.196 + 0.7 * x;
       tube(
         o,
-        [0, 0.5, 1].map((t): Vec3 => [s * x, y0 + (y1 - y0) * t, z - 0.006 * Math.sin(Math.PI * t)]),
+        [0, 0.5, 1].map((t): Vec3 => [
+          s * x,
+          y0 + (y1 - y0) * t,
+          z - 0.006 * Math.sin(Math.PI * t),
+        ]),
         i => [[r, r * 0.8, 0.0006][i]],
         sides,
         (_, i) => mix(BONE, [0.8, 0.74, 0.6], i / 2),
@@ -103,7 +118,10 @@ export const maskPart = (lod: number): number[] => {
     }
     // The horns, clasped in bronze; his left one is a stump, splintered pale.
     const n = lod > 2 ? 16 : lod ? 10 : 6;
-    const whole = curve(HORNS.map(([x, y, z]): Vec3 => [s * x, y, z]), n);
+    const whole = curve(
+      HORNS.map(([x, y, z]): Vec3 => [s * x, y, z]),
+      n,
+    );
     const path = s > 0 ? whole : whole.slice(0, Math.ceil(n * HORN.broken) + 1);
     horn(o, path, HORN.r, lod, s > 0 ? 0.0006 : 0.012, s > 0 ? BONE : [0.8, 0.73, 0.58]);
     const [p, q] = [whole[0], whole[1]];
@@ -140,7 +158,9 @@ export const face = (t: Tailor, lod: number) => {
     }
     return v;
   };
-  const [hide, crown, eyes, fangs] = ['Bare skull', 'Bare crown', 'Bare eyes', 'Bare fangs'].map(on);
+  const [hide, crown, eyes, fangs] = ['Bare skull', 'Bare crown', 'Bare eyes', 'Bare fangs'].map(
+    on,
+  );
   for (let i = 0; i < hide.length; i += STRIDE) {
     const [x, y, z] = [Math.abs(hide[i]), hide[i + 1], hide[i + 2]];
     const band = Math.min(y - PAINT[0] - 0.25 * x, PAINT[1] - y) / 0.012;
@@ -186,7 +206,11 @@ const scars = (o: number[], v: number[]) => {
     const n = path.length - 1;
     const rows = path.map(([x, y], i) => {
       const k = (w / 2) * Math.sin(Math.PI * Math.min(0.95, Math.max(0.05, i / n)));
-      return [-1, 0, 1].map((s): Vec3 => [x + k * s, y, ahead(x + k * s, y) - (s ? 0.002 : 0.0045)]);
+      return [-1, 0, 1].map((s): Vec3 => [
+        x + k * s,
+        y,
+        ahead(x + k * s, y) - (s ? 0.002 : 0.0045),
+      ]);
     });
     for (let i = 0; i < n; i++) {
       for (const s of [0, 1]) {
@@ -203,13 +227,28 @@ const scars = (o: number[], v: number[]) => {
 };
 
 /** One dreadlock from `root` out along `way`, `long`: it falls and lies on him. */
-const strand = (t: Tailor, root: Vec3, way: Vec3, long: number, i: number, lod: number, r: number[], free = 0) => {
+const strand = (
+  t: Tailor,
+  root: Vec3,
+  way: Vec3,
+  long: number,
+  i: number,
+  lod: number,
+  r: number[],
+  free = 0,
+) => {
   const n = lod > 2 ? 12 : lod ? 7 : 4;
   const step = long / n;
   const path = [root];
   let d = unit(add(way, [0, 0.35 - free, 0]));
   for (let k = 1; k <= n; k++) {
-    d = unit(add(d, [0.12 * (dice(i * 17 + k) - 0.5), -0.9 * (12 / n) * 0.55, 0.12 * (dice(i * 13 + k) - 0.5)]));
+    d = unit(
+      add(d, [
+        0.12 * (dice(i * 17 + k) - 0.5),
+        -0.9 * (12 / n) * 0.55,
+        0.12 * (dice(i * 13 + k) - 0.5),
+      ]),
+    );
     let p = add(path[k - 1], d.map(v => v * step) as Vec3);
     // Over his shoulders and the pelt, not through them.
     for (let e = 0; e < 3; e++) {
@@ -259,7 +298,16 @@ export const locks = (t: Tailor, lod: number) => {
     }
     for (const [x, z, long] of BEARD) {
       if (x || s > 0) {
-        strand(t, add(HEAD_AT, [s * x, 0.012, z]), [s * 0.2, -0.5, -0.5], long, i++, lod, [0.019, 0.01], 1);
+        strand(
+          t,
+          add(HEAD_AT, [s * x, 0.012, z]),
+          [s * 0.2, -0.5, -0.5],
+          long,
+          i++,
+          lod,
+          [0.019, 0.01],
+          1,
+        );
       }
     }
   }

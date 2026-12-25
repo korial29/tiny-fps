@@ -53,16 +53,15 @@ export const round = (
 ): Sheet => {
   return (u, v) => {
     const a = a0 + (a1 - a0) * u;
-    const d = unit(add(ahead.map(c => c * Math.cos(a)) as Vec3, aside.map(c => c * Math.sin(a)) as Vec3));
+    const d = unit(
+      add(ahead.map(c => c * Math.cos(a)) as Vec3, aside.map(c => c * Math.sin(a)) as Vec3),
+    );
     const p = add(at(v), d.map(c => c * from) as Vec3);
     return meet(body, p, d.map(c => -c) as Vec3, crowned(u, v, off) + more(u, v), from);
   };
 };
 /** The frame of his sculpted right arm: ahead, and out from his side. */
-export const ARM_FRAME: [Vec3, Vec3] = [
-  [0, 0, -1],
-  turn(BIND.rot[J.ARM_R], [1, 0, 0]),
-];
+export const ARM_FRAME: [Vec3, Vec3] = [[0, 0, -1], turn(BIND.rot[J.ARM_R], [1, 0, 0])];
 export const UPRIGHT: [Vec3, Vec3] = [
   [0, 0, -1],
   [1, 0, 0],

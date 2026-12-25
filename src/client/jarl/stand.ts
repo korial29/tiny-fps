@@ -80,8 +80,4 @@ export const stand = (arms: number): Pose => {
 };
 
 /** Where a fist holds a haft from its wrist, in the hand's frame: right (0), left (1). */
-export const fist = (i: number): Vec3 => [
-  (i ? 1 : -1) * FIST[1] * HAND,
-  -FIST[0] * HAND,
-  0,
-];
+export const fist = (i: number): Vec3 => [(i ? 1 : -1) * FIST[1] * HAND, -FIST[0] * HAND, 0];

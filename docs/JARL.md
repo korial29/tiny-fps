@@ -35,6 +35,19 @@ Rules kept from the Dictator's: no blow takes a full-health marine or ninja down
 every attack is told 0.6 s ahead at least, every string ends with a rest, a hunt lasts 6 s at most
 and never twice running on the person while another red is up.
 
+## His model
+
+`src/client/jarl/`, a chunk of its own (`kit.ts` `loadJarl()`, which nothing in the game calls yet), drawn by
+`soldier/draw.ts` in place of the runner that `setJarl(id, look)` names (`state.ts`). `LOOKS` has the three states:
+the mask on and the axe in hand, the mask on and bare hands, no mask and two claws.
+
+- His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
+- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
+  meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
+- `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes over a second in all.
+  `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
+- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
+
 ## HUNT: the great axe
 
 - **Sweep**: a wide arc, 3.6 m, 3 health, told 0.7 s; ducked by distance or by going behind him.

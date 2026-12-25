@@ -71,7 +71,13 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
 };
 
 export const jarlSteps = (): (() => void)[] =>
-  LODS.flatMap(lod => PARTS.map(([key, , build]) => () => void suitOf(key, lod, build)));
+  LODS.flatMap(lod =>
+    PARTS.map(
+      ([key, , build]) =>
+        () =>
+          void suitOf(key, lod, build),
+    ),
+  );
 
 /** How many vertices each piece has at `lod`: whole on a bone, bent across two (skin.ts). */
 export const counted = (lod: number): [key: string, rigid: number, soft: number][] =>

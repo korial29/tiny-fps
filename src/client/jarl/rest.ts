@@ -51,10 +51,7 @@ export const jarlPose = (
   yaw: number,
   out: Vec3[] = [],
 ): Vec3[] => {
-  const off = turn(
-    axis([0, 1, 0], yaw),
-    sub(JARL_REST[J.PELVIS], MAN.map(v => v * LEG) as Vec3),
-  );
+  const off = turn(axis([0, 1, 0], yaw), sub(JARL_REST[J.PELVIS], MAN.map(v => v * LEG) as Vec3));
   out[J.PELVIS] = pos[J.PELVIS].map((v, k) => at[k] + LEG * (v - at[k]) + off[k]) as Vec3;
   for (let j = 1; j < JOINTS; j++) {
     out[j] = add(out[PARENT[j]], turn(rot[PARENT[j]], JARL_BONES[j]));

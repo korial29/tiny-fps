@@ -10,7 +10,14 @@ import { skullAt } from './skull';
 import type { Tailor } from './skin';
 
 /** A tusk or a horn along `path`, `r` thick at its root, to a point, ringed with grooves. */
-export const horn = (o: number[], path: Vec3[], r: number, lod: number, tip = 0.0006, rgb = BONE) => {
+export const horn = (
+  o: number[],
+  path: Vec3[],
+  r: number,
+  lod: number,
+  tip = 0.0006,
+  rgb = BONE,
+) => {
   const n = path.length - 1;
   tube(
     o,
@@ -28,9 +35,7 @@ export const horn = (o: number[], path: Vec3[], r: number, lod: number, tip = 0.
 export const curve = ([a, b, c]: Vec3[], n: number): Vec3[] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n;
-    return [0, 1, 2].map(
-      k => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * b[k] + t * t * c[k],
-    ) as Vec3;
+    return [0, 1, 2].map(k => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * b[k] + t * t * c[k]) as Vec3;
   });
 
 export const trophies = (t: Tailor, lod: number) => {
@@ -38,14 +43,29 @@ export const trophies = (t: Tailor, lod: number) => {
     const o = skullAt(at, k, turns, lod);
     if (lod) {
       const top = add(at, [0, 0.075 * k, 0.02]);
-      tube(o, [top, add(top, [0, 0.06, 0.012])], () => [0.006], 5, () => STRAP, [1, 0, 0]);
+      tube(
+        o,
+        [top, add(top, [0, 0.06, 0.012])],
+        () => [0.006],
+        5,
+        () => STRAP,
+        [1, 0, 0],
+      );
     }
     t.solid(o, j);
   }
   const { at, k, turns } = SHOULDER_SKULL;
   const o = skullAt(at, k, turns, lod);
   for (const knots of TUSKS) {
-    horn(o, curve(knots.map(p => add(at, p)), lod > 2 ? 10 : lod ? 7 : 4), 0.032, lod);
+    horn(
+      o,
+      curve(
+        knots.map(p => add(at, p)),
+        lod > 2 ? 10 : lod ? 7 : 4,
+      ),
+      0.032,
+      lod,
+    );
   }
   t.hang(o, [J.CHEST, J.ARM_L, 0.35]);
 };

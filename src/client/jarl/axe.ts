@@ -32,7 +32,9 @@ const along = (line: number[][], t: number): number[] => {
       b[k] +
       0.5 *
         u *
-        (c[k] - a[k] + u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k]))),
+        (c[k] -
+          a[k] +
+          u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k]))),
   );
 };
 
@@ -57,8 +59,12 @@ const blade = (
         }
         const k = u * (1 - bite * ease((u - 0.7) / 0.3));
         // Full to four fifths of the way, then ground down to the edge; hollowed in its middle.
-        const w = deep * (1 - 0.45 * u) * (1 - ease((u - 0.8) / 0.2)) * (1 - 0.35 * ease(u * 3) * ease((0.8 - u) * 6));
-        const side = 1 - 0.9 * Math.max(0, Math.abs(v - 0.5) * 2 - 0.85) / 0.15;
+        const w =
+          deep *
+          (1 - 0.45 * u) *
+          (1 - ease((u - 0.8) / 0.2)) *
+          (1 - 0.35 * ease(u * 3) * ease((0.8 - u) * 6));
+        const side = 1 - (0.9 * Math.max(0, Math.abs(v - 0.5) * 2 - 0.85)) / 0.15;
         return [s * Math.max(0.0008, w * side), a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       }),
     );
@@ -90,7 +96,9 @@ export const axe = (lod: number): number[] => {
   }
   axes.set(lod, (o = []));
   const n = lod > 2 ? 44 : lod ? 24 : 9;
-  const path = Array.from({ length: n + 1 }, (_, i) => haft(AXE.butt + ((AXE.top - AXE.butt) * i) / n));
+  const path = Array.from({ length: n + 1 }, (_, i) =>
+    haft(AXE.butt + ((AXE.top - AXE.butt) * i) / n),
+  );
   const bound = (y: number) => AXE.bound.some(([a, b]) => y > a && y < b);
   tube(
     o,
@@ -142,7 +150,14 @@ export const axe = (lod: number): number[] => {
         0.6,
       );
     }
-    tube(o, [-0.02, 0.02].map(t => add(haft(y + 0.07), [0, t, 0])), () => [AXE.r + 0.007], 8, () => STRAP, [1, 0, 0]);
+    tube(
+      o,
+      [-0.02, 0.02].map(t => add(haft(y + 0.07), [0, t, 0])),
+      () => [AXE.r + 0.007],
+      8,
+      () => STRAP,
+      [1, 0, 0],
+    );
   }
   return o;
 };

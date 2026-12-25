@@ -30,7 +30,15 @@ import {
 } from './wrap';
 
 /** A spike from `p` along the unit `d`, `long`, `r` thick at its root. */
-export const spike = (o: number[], p: Vec3, d: Vec3, long: number, r: number, lod: number, rgb = EDGE) =>
+export const spike = (
+  o: number[],
+  p: Vec3,
+  d: Vec3,
+  long: number,
+  r: number,
+  lod: number,
+  rgb = EDGE,
+) =>
   tube(
     o,
     [0, 0.12, 0.5, 1].map(t => add(p, d.map(v => v * long * t) as Vec3)),
@@ -59,7 +67,14 @@ const stud = (o: number[], p: Vec3, r: number, lod: number) => {
 /** The lames over his right shoulder: they go half with the arm. */
 export const lames = (t: Tailor, lod: number) =>
   LAMES.forEach(([y0, y1, off, half, spiked]) => {
-    const f = round(downArm(y0, y1), ARM_FRAME, [Math.PI / 2 - half, Math.PI / 2 + half], off, undefined, 0.32);
+    const f = round(
+      downArm(y0, y1),
+      ARM_FRAME,
+      [Math.PI / 2 - half, Math.PI / 2 + half],
+      off,
+      undefined,
+      0.32,
+    );
     const o = plate(f, lod, 26, 6, 0.014, rimmed(0.16));
     if (spiked && lod) {
       for (const u of [0.24, 0.5, 0.76]) {
@@ -83,8 +98,12 @@ export const bracers = (t: Tailor, lod: number) => {
     hide,
   );
   const over = plate(
-    round(downArm(a, b - 0.015), ARM_FRAME, [0.1, Math.PI - 0.1], 0.026, u =>
-      0.014 * ease(1 - Math.abs(u - 0.5) / 0.14),
+    round(
+      downArm(a, b - 0.015),
+      ARM_FRAME,
+      [0.1, Math.PI - 0.1],
+      0.026,
+      u => 0.014 * ease(1 - Math.abs(u - 0.5) / 0.14),
       0.25,
     ),
     lod,
@@ -103,8 +122,12 @@ export const bracers = (t: Tailor, lod: number) => {
 export const greaves = (t: Tailor, lod: number) => {
   const [y0, y1] = GREAVE.y;
   const shin = plate(
-    round(upright(0.166, 0.01, y0, y1), UPRIGHT, [-GREAVE.turn, GREAVE.turn], GREAVE.off, u =>
-      0.018 * ease(1 - Math.abs(u - 0.5) / 0.09),
+    round(
+      upright(0.166, 0.01, y0, y1),
+      UPRIGHT,
+      [-GREAVE.turn, GREAVE.turn],
+      GREAVE.off,
+      u => 0.018 * ease(1 - Math.abs(u - 0.5) / 0.09),
       0.155,
     ),
     lod,
@@ -116,13 +139,21 @@ export const greaves = (t: Tailor, lod: number) => {
   t.solid(shin, J.SHIN_R);
   t.solid(mirrored(shin), J.SHIN_L);
   const [k0, k1] = KNEE.y;
-  const cop = round(upright(0.166, 0.0, k0, k1), UPRIGHT, [-KNEE.turn, KNEE.turn], KNEE.off, (u, v) =>
-    0.03 * ease(1 - Math.hypot(u - 0.5, v - 0.5) / 0.45),
+  const cop = round(
+    upright(0.166, 0.0, k0, k1),
+    UPRIGHT,
+    [-KNEE.turn, KNEE.turn],
+    KNEE.off,
+    (u, v) => 0.03 * ease(1 - Math.hypot(u - 0.5, v - 0.5) / 0.45),
     0.155,
   );
   const knee = plate(cop, lod, 14, 9, 0.012, rimmed(0.12));
   spike(knee, cop(0.5, 0.5), [0, 0.1, -1], 0.07, 0.02, lod);
-  const half = (s: number): Hold => [s > 0 ? J.THIGH_R : J.THIGH_L, s > 0 ? J.SHIN_R : J.SHIN_L, 0.5];
+  const half = (s: number): Hold => [
+    s > 0 ? J.THIGH_R : J.THIGH_L,
+    s > 0 ? J.SHIN_R : J.SHIN_L,
+    0.5,
+  ];
   t.hang(knee, half(1));
   t.hang(mirrored(knee), half(-1));
 };
@@ -222,7 +253,9 @@ export const harness = (t: Tailor, lod: number) => {
     const f = strap(a, b, 0.062, back ? 0.012 : 0.014, back, sag);
     o.push(
       ...plate(f, lod, 3, 18, 0.01, (u, v) =>
-        Math.abs(u - 0.5) > 0.36 ? [STRAP, -1] : [mix(LEATHER, STRAP, 0.4 * (Math.floor(v * 24) % 2)), -1],
+        Math.abs(u - 0.5) > 0.36
+          ? [STRAP, -1]
+          : [mix(LEATHER, STRAP, 0.4 * (Math.floor(v * 24) % 2)), -1],
       ),
     );
     for (let i = 1; i < 8 && lod; i++) {

@@ -36,5 +36,15 @@ export default {
   scenes: {
     looks: { cams: 'axe,bare,rage' },
   },
-  defaults: ['axe', 'axeq', 'axeback', 'axeface', 'axehands', 'axeplayer', 'bare', 'rage', 'rageface'],
+  defaults: [
+    'axe',
+    'axeq',
+    'axeback',
+    'axeface',
+    'axehands',
+    'axeplayer',
+    'bare',
+    'rage',
+    'rageface',
+  ],
 };

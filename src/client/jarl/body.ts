@@ -93,8 +93,7 @@ export const holdOf = (p: Vec3): Hold => {
 
 /** How dark the hollow at `p` is (1: open). */
 export const open = (f: Field, p: Vec3, n: Vec3, out = AO.out) =>
-  AO.dark +
-  (1 - AO.dark) * clamp(f(p[0] + n[0] * out, p[1] + n[1] * out, p[2] + n[2] * out) / out);
+  AO.dark + (1 - AO.dark) * clamp(f(p[0] + n[0] * out, p[1] + n[1] * out, p[2] + n[2] * out) / out);
 
 const paint = (p: Vec3, n: Vec3): Tint => {
   const lit = open(body, p, n);

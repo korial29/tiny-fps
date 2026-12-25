@@ -23,7 +23,12 @@ export const tuft = (
   const up = unit(cross(side, d));
   const at = (t: number, s: number, h: number): Vec3 =>
     [0, 1, 2].map(
-      c => p[c] + d[c] * long * t + side[c] * wide * s + up[c] * h * wide - (c === 1 ? 0.3 * long * t * t : 0),
+      c =>
+        p[c] +
+        d[c] * long * t +
+        side[c] * wide * s +
+        up[c] * h * wide -
+        (c === 1 ? 0.3 * long * t * t : 0),
     ) as Vec3;
   const rows = [
     [at(0, -0.8, 0), at(0, 0, 0.5), at(0, 0.8, 0)],
@@ -72,7 +77,9 @@ export const pelt = (t: Tailor, lod: number) => {
     const down = fall(n);
     const side = cross(n, down);
     const d = unit(
-      [0, 1, 2].map(c => down[c] + n[c] * PELT.lift * (1 + jig(1)) + side[c] * jig(2) * 0.7) as Vec3,
+      [0, 1, 2].map(
+        c => down[c] + n[c] * PELT.lift * (1 + jig(1)) + side[c] * jig(2) * 0.7,
+      ) as Vec3,
     );
     const o: number[] = [];
     const k = Math.sqrt(coarse);
@@ -125,7 +132,13 @@ export const cuffs = (t: Tailor, lod: number) => {
       const a = ((i % n) / n + (i < n ? 0 : 0.5 / n)) * Math.PI * 2;
       const d: Vec3 = [Math.sin(a), 0, -Math.cos(a)];
       const y = CUFF.y - (i < n ? 0.045 : 0);
-      const p = meet(body, [s * 0.166 + d[0] * 0.155, y, d[2] * 0.155], d.map(v => -v) as Vec3, 0.022, 0.155);
+      const p = meet(
+        body,
+        [s * 0.166 + d[0] * 0.155, y, d[2] * 0.155],
+        d.map(v => -v) as Vec3,
+        0.022,
+        0.155,
+      );
       const way = unit([d[0] * 0.4, -1, d[2] * 0.4]);
       tuft(
         o,

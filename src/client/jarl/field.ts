@@ -179,13 +179,34 @@ export const net = (f: Field, lo: Vec3, hi: Vec3, cell: number): Net => {
       for (let i = 0; i < nx; i++) {
         const a = d[at(i, j, k)] < 0;
         if (j && k && a !== d[at(i + 1, j, k)] < 0) {
-          quad(point(i, j - 1, k - 1), point(i, j, k - 1), point(i, j, k), point(i, j - 1, k), !a, true);
+          quad(
+            point(i, j - 1, k - 1),
+            point(i, j, k - 1),
+            point(i, j, k),
+            point(i, j - 1, k),
+            !a,
+            true,
+          );
         }
         if (k && a !== d[at(i, j + 1, k)] < 0) {
-          quad(point(i - 1, j, k - 1), point(i - 1, j, k), point(i, j, k), point(i, j, k - 1), !a, i > 0);
+          quad(
+            point(i - 1, j, k - 1),
+            point(i - 1, j, k),
+            point(i, j, k),
+            point(i, j, k - 1),
+            !a,
+            i > 0,
+          );
         }
         if (j && a !== d[at(i, j, k + 1)] < 0) {
-          quad(point(i - 1, j - 1, k), point(i, j - 1, k), point(i, j, k), point(i - 1, j, k), !a, i > 0);
+          quad(
+            point(i - 1, j - 1, k),
+            point(i, j - 1, k),
+            point(i, j, k),
+            point(i - 1, j, k),
+            !a,
+            i > 0,
+          );
         }
       }
     }

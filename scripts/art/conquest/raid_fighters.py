@@ -17,6 +17,7 @@ from .raid_plate import fade, lit, plate, spread
 from .raid_rig import covered, silhouette
 from .raid_runners import RUNNERS
 
+# The shots end on the xenos by the rift.
 # From the back: the right one's shot flies behind the left one.
 ORDER = {'krigare': ('ball', 'right', 'left', 'bolt'), 'hyoko': ('shaft', 'right', 'left', 'arrow')}
 KIND = {'ball': 'bolt', 'shaft': 'arrow'}
@@ -25,8 +26,8 @@ PLACES = {'left': (759, 186, 0.345), 'right': (812, 186, 0.345)}
 RAIL = 168
 LIGHT = np.array([0.7, 0.25, 0.55])  # the rift they face
 ARMS = 1.16
-WAYS = {'krigare': {'bolt': ((731, 142), (557, 172)), 'ball': ((785, 142), (604, 190))},
-        'hyoko': {'arrow': ((730, 144), (557, 172)), 'shaft': ((784, 144), (604, 190))}}
+WAYS = {'krigare': {'bolt': ((731, 142), (410, 232)), 'ball': ((785, 142), (462, 238))},
+        'hyoko': {'arrow': ((730, 144), (410, 232)), 'shaft': ((784, 144), (462, 238))}}
 SUN, SKY = ('#fa8656', '#aa3f38'), ('#6b727f', '#3c4658')
 # A gunner of ours and his rifle, a pixel out, and the boot he had over the wall's end.
 MAN = ((720, 133), (744, 133), (744, 124), (756, 124), (759, 133), (761, 158), (758, 168), (739, 168), (740, 152), (727, 147), (720, 143))
@@ -129,7 +130,7 @@ def behind(look, act):
 def lay(out, role, who, k, look):
     name = 'krigare' if role is krigare else 'hyoko'
     if who in WAYS[name]:
-        return shot(out, who, WAYS[name][who], k, KIND.get(who), 0.7, 0.5 if who in KIND else 0.3)
+        return shot(out, who, WAYS[name][who], k, KIND.get(who), 0.7, 0.42 if who in KIND else 0.45)
     x, y, _size = PLACES[who]
     f = (hunter if role is krigare else ninja)(who, k)
     ink, m = f.done(role.INK, SUN, SKY, ahead=True)

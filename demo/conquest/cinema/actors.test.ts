@@ -155,6 +155,21 @@ describe('the other scenes with a faction’s own fighters', () => {
     },
   );
 
+  it.each([
+    ['briefing-defence-krigare', 'bolt', 'laser'],
+    ['briefing-defence-hyoko', 'arrow', 'shaft'],
+    ['briefing-raid-krigare', 'bolt', 'ball'],
+    ['briefing-raid-hyoko', 'arrow', 'shaft'],
+  ] as const)('never shoot two together: %s', (name, ...shots) => {
+    const [one, other] = shots.map(who => {
+      const act = FIGHTERS[name].find(a => a.who == who)!;
+      return [...Array(10 * MINUTE).keys()].filter(n => poseAt(act, n, 5) == 2);
+    });
+    const late = new Set(other);
+    expect(one.length).toBeGreaterThan(50);
+    expect(one.filter(n => [-2, -1, 0, 1, 2].some(d => late.has(n + d)))).toEqual([]);
+  });
+
   it.each(OTHERS)('never move two of ours in step: %s', name => {
     const ours = FIGHTERS[name].filter(a =>
       ACTING[name.slice(0, name.lastIndexOf('-'))].some(o => o.who == a.who),

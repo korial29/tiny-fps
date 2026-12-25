@@ -70,6 +70,25 @@ def reach(j, side, hand, pole):
     j[c] = j[a] + way * d
 
 
+# A rigid bar's slopes, the short side to the long: those whose pixels climb by even steps.
+SLOPES = (0, 1 / 8, 1 / 6, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 1)
+
+
+def rigid(x, y, p, way):
+    """The axis of a rigid thing (the user, 2026-12-25: "les sabres ne sont pas droits"): blades, arrows and spears are one
+    straight bar, drawn at its final angle on a staircase of even steps, never bent, turned or resampled. The axis goes
+    through the pixel nearest `p`, along the slope nearest `way`. Returns that pixel, the axis' direction, and for the pixels
+    x, y how far along it they are and how many pixels off it."""
+    p, way = np.floor(np.asarray(p, float) + 0.5), np.asarray(way, float)
+    long = int(abs(way[1]) > abs(way[0]))
+    slope = min(SLOPES, key=lambda s: abs(np.arctan(s) - np.arctan(abs(way[1 - long] / way[long]))))
+    d = np.where(way < 0, -1.0, 1.0) * ((slope, 1) if long else (1, slope))
+    a, b = (y - p[1], x - p[0]) if long else (x - p[0], y - p[1])
+    off = b - np.floor(a * d[1 - long] / d[long] + 0.5)
+    d = d / np.hypot(*d)
+    return p, d, a / d[long], off  # along by whole steps, so that a point narrows evenly on both sides
+
+
 class Figure:
     """A figure on his own canvas. Lengths are the body's centimetres, `size` pixels to one."""
     def __init__(self, size, turn=TURN, light=LIGHT):
@@ -128,6 +147,16 @@ class Figure:
     def line(self, points, colour, limb, z, width=1.0, lined=False):
         """A line through points of the canvas."""
         return self.put(self.along(points, width), z, np.array(rgb(colour), np.uint8), limb, lined)
+
+    def bar(self, p, way, a, b, colour, limb, z, lo, hi, point=0, odd=False):
+        """A rigid bar on the axis through p along `way`, from a to b pixels along it, its sides `lo` to `hi` pixels off it;
+        its end comes to a point over the last `point`; `odd`: one pixel in two, a glow."""
+        _p, _d, u, off = rigid(self.x, self.y, p, way)
+        slim = np.clip((b - u + 0.5) / point, 0, 1) if point else 1
+        m = (u >= a) & (u <= b) & (off >= lo * slim) & (off <= hi * slim)
+        if odd:
+            m &= (self.x + self.y) % 2 == 0
+        return self.put(m, z, np.array(rgb(colour), np.uint8), limb, False)
 
     def along(self, points, width):
         """The pixels of that line."""

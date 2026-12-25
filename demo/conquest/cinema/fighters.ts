@@ -156,7 +156,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         [2, 4],
         [0, 14],
       ],
-      9,
+      28,
     ),
     // Salvos: five close balls, then three, the arm on its line between them.
     ...volley(
@@ -164,7 +164,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
       [
         [0, 8],
         ...Array.from({ length: 5 }, () => [[1, 1] as const, [0, 2] as const]).flat(),
-        [2, 19],
+        [2, 26],
         [0, 7],
         ...Array.from({ length: 3 }, () => [[1, 1] as const, [0, 2] as const]).flat(),
         [2, 14],
@@ -181,7 +181,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         frames: [17, 14, 9, 13, 5, 12, 21, 8, 6, 11, 19, 10],
       },
     },
-    // The two bows on rounds of their own, so they never loose together.
+    // The left one's round is two of the right one's, so they never loose together.
     ...volley(
       ['left', 'arrow'],
       [
@@ -195,7 +195,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         [0, 5],
         [1, 5],
         [2, 6],
-        [3, 5],
+        [3, 14],
       ],
       11,
     ),
@@ -237,7 +237,8 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
       play: { poses: [0, 1, 3, 0, 2, 0, 1, 0, 3], frames: [16, 13, 20, 8, 15, 23, 11, 5, 29] },
     },
   ],
-  // On the wall over the rift. The right one's shots fly behind the left one: drawn before him.
+  // On the wall over the rift. The right one's shots fly behind the left one: drawn before him. Their
+  // rounds are as long, or one twice the other: they never shoot together.
   'briefing-raid-krigare': [
     ...volley(
       ['right', 'ball'],
@@ -268,9 +269,9 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         [2, 9],
         [0, 11],
         [1, 2],
-        [2, 6],
+        [2, 8],
       ],
-      7,
+      52,
     ),
   ],
   'briefing-raid-hyoko': [
@@ -287,7 +288,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         [4, 6],
         [1, 4],
         [2, 5],
-        [3, 5],
+        [3, 8],
       ],
       13,
     ).reverse(),
@@ -300,7 +301,7 @@ export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
         [2, 5],
         [3, 5],
       ],
-      6,
+      30,
     ),
   ],
 };

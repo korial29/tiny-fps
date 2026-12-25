@@ -76,12 +76,11 @@ def hunter(who, k):
 def ninja(who, k):
     size = PLACES[who][2]
     if who == 'middle':  # his guard: high, a breath, lowered to the wave, drawn back
-        breath, ahead, hands, way = ((0, 0, (28, -16, 6), (0.62, -1)), (1.6, 0, (28, -14, 6), (0.58, -1)),
-                                     (0.4, 4, (38, -14, 6), (1, -0.62)), (-0.8, -2, (20, -10, 8), (0.3, -1)))[k]
+        breath, ahead, hands, way = ((0, 0, (28, -16, 6), (2, -3)), (1.6, 0, (28, -14, 6), (2, -3)),
+                                     (0.4, 4, (38, -14, 6), (3, -2)), (-0.8, -2, (20, -10, 8), (1, -3)))[k]
         j = stance(who, breath, ahead)
         hands = j[NECK] + hands
-        reach(j, 'r', hands, (-0.3, -1, 0.7))
-        reach(j, 'l', hands + (-6, -7, -5), (0, -0.7, -1))
+        hyoko.grip(j, hands, way, size, TURN)
         f = hyoko.body(j, size, (0.2, 0.25, 0.1, 0.4)[k], 0, hyoko.LARGE, turn=TURN, light=LIGHT)
         hyoko.blade(f, j[HAND_R] + (3, 2, 0), way)
         return f

@@ -77,10 +77,9 @@ def ninja(who, k):
         lean(j, 13)
         bob = (0, 2.5, -1, 3)[k]
         hands = j[NECK] + (30 + bob, -17 + bob, 10)
-        reach(j, 'r', hands, (-0.3, -1, 0.5))
-        reach(j, 'l', hands + (-6, -6, -6), (0, -0.35, -1))
+        hyoko.grip(j, hands, (3, -2), size)
         f = hyoko.body(j, size, blown, swing, hyoko.MID)
-        hyoko.blade(f, j[HAND_R] + (3, 2, 0), (0.8, -0.62 - 0.02 * bob))
+        hyoko.blade(f, j[HAND_R] + (3, 2, 0), (3, -2))
     elif who == 'rear':
         f = hyoko.body(lean(j, 33), size, blown, swing, hyoko.SMALL)
         hyoko.kunai(f, j, True)
@@ -122,10 +121,9 @@ def watching(role, who, k):
             krigare.pistol(f, j)
     elif who == 'west':
         hands = n + (24, -28 + lift, 8)
-        reach(j, 'r', hands, (-0.3, -1, 0.6))
-        reach(j, 'l', hands + (-5, -6, -6), (0, -1, -0.6))
+        hyoko.grip(j, hands, (1, -2), size, 0.6)
         f = hyoko.body(j, size, 0.15, 0, hyoko.MICRO, turn=0.6)
-        hyoko.blade(f, j[HAND_R] + (3, 2, 0), (0.45 + ahead * 0.06, -1), long=60)
+        hyoko.blade(f, j[HAND_R] + (3, 2, 0), (1, -2), long=60)
     elif who == 'mid':
         reach(j, 'l', n + (46, -16 + lift, -10), (0, -1, -0.3))
         reach(j, 'r', n + (24, -18 + lift, 6), (-1, -0.2, 0.6))

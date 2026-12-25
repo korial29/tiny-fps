@@ -9,6 +9,7 @@ from scene import rgb
 from . import fighter_hyoko as hyoko
 from . import fighter_krigare as krigare
 from .fighter_palette import thinned
+from .fighters import rigid
 from .realism import Picture
 
 ROLES = {'krigare': krigare, 'hyoko': hyoko}
@@ -61,7 +62,10 @@ def shot(out, who, way, k, kind=None, size=1.0, near=FAR[0]):
     d = np.array([bx - ax, by - ay]) / np.hypot(bx - ax, by - ay)
     px, py = ax + (bx - ax) * far, ay + (by - ay) * far
     u, v = ((x - px) * d[0] + (y - py) * d[1]) / size, ((y - py) * d[0] - (x - px) * d[1]) / size
-    r = np.hypot(u, v)
+    if not ball:  # an arrow and a laser are rigid: one straight bar, its steps even (the user, 2026-12-25)
+        _p, _d, u, v = rigid(x, y, (px, py), d)
+        u, v = u / size, v / size
+    r = np.hypot(x - px, y - py) / size
     odd = (np.mgrid[0:h, 0:w].sum(0) % 2) == 0
 
     def dab(where, tone):

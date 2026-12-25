@@ -5,7 +5,7 @@ masks are those pictures' own, pixel for pixel, at the two sizes they have there
 import numpy as np
 
 from .fighters import (ARM_L, ARM_R, CHEST, FOOT_L, FOOT_R, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, NECK, PELVIS, SHIN_L, SHIN_R, SPINE,
-                       LIGHT, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
+                       LIGHT, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff, rigid)
 
 INK = '#0d0d0f'
 HIDE = Stuff(('#3a2612', '#6e4e24', '#b8924e', '#dcaa58'), (0.16, 0.42, 0.88), True)
@@ -249,19 +249,18 @@ def spear(f, hand, way, ahead=58, behind=46, lift=4):
     """The spear through a fist: `way` its direction on the canvas; steel, a leather grip, barbs and a broad head at each end."""
     p = f.at(hand)
     z, k = p[2] + lift, f.size / 0.62
-    way = np.array(way, float) / np.hypot(*way)
+    p, way, _u, _off = rigid(f.x, f.y, p[:2], way)
     side = np.array([way[1], -way[0]])
     if side[1] > 0:
         side = -side  # up
-    p = p[:2]
 
     def along(t, s=0.0):
         return p + way * t * k + side * s * k
-    f.line([along(-behind), along(ahead)], INK, 8, z - 0.6, 4)
-    f.line([along(-behind), along(ahead)], '#737076', 8, z - 0.5, 2)
-    f.line([along(-behind, 0.6), along(ahead, 0.6)], '#c2c2be', 8, z - 0.4, 1)
-    f.line([along(-11), along(12)], '#5f422f', 8, z - 0.3, 2.4)
-    f.line([along(-11, 0.7), along(12, 0.7)], '#81573b', 8, z - 0.2, 1)
+    lit = -1 if abs(way[0]) >= abs(way[1]) else np.sign(side[0]) or 1  # the shaft's upper side, in pixels off its axis
+    for a, b, colour, dz, wide in ((-behind, ahead, INK, 0.6, 2), (-behind, ahead, '#737076', 0.5, 1), (-behind, ahead, '#c2c2be', 0.4, 0),
+                                   (-11, 12, '#5f422f', 0.3, 1), (-11, 12, '#81573b', 0.2, 0)):
+        lo, hi = (-wide, wide) if wide else (lit, lit)
+        f.bar(p, way, a * k, b * k, colour, 8, z - dz, lo, hi)
     for end, s in ((ahead, 1), (-behind, -1)):
         tip = [along(end + s * 13), along(end + s * 1, 4.4), along(end - s * 4, 4.6), along(end, 1), along(end, -1), along(end - s * 4, -4.6), along(end + s * 1, -4.4)]
         f.line([*tip, tip[0]], INK, 8, z, 1.9)

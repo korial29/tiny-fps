@@ -4,7 +4,7 @@ belt, a cyan light on his edges and a blade of cyan light. On fighters.py's figu
 import numpy as np
 
 from .fighters import (ARM_L, ARM_R, CHEST, FOOT_L, FOOT_R, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, NECK, PELVIS, SHIN_L, SHIN_R, SPINE,
-                       GLOW as SHINE, LIGHT, STRING, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff)
+                       GLOW as SHINE, LIGHT, STRING, THIGH_L, THIGH_R, TOE_L, TOE_R, TURN, Figure, Stuff, reach, rigid)
 
 INK = '#0d0d0f'
 CLOTH = Stuff(('#0d0d14', '#181d2a', '#262d3c', '#3c4658'), (0.12, 0.42, 0.84))
@@ -191,38 +191,46 @@ def panel(f, j, swing):
 
 
 def blade(f, hand, way, long=62, grip=15):
-    """The katana of light through a fist, `way` its direction on the canvas: a white heart in cyan, its glow about it, and
-    sparks along it."""
+    """The katana of light through a fist, `way` its direction on the canvas: hilt, guard and blade one rigid bar (fighters.py's
+    rigid()), a white heart in the middle of even cyan edges, a short point."""
     p = f.at(hand)
-    z, p, k = p[2] + 4, p[:2], f.size / 0.62
-    way = np.array(way, float) / np.hypot(*way)
+    z, k = p[2] + 4, f.size / 0.62
+    p, way, _u, _off = rigid(f.x, f.y, p[:2], way)
     side = np.array([way[1], -way[0]])
-    f.line([p - way * grip * 0.6 * k, p + way * 6 * k], INK, 8, z - 0.2, 3.4)
-    f.line([p - way * grip * 0.5 * k, p + way * 4 * k], '#3c4658', 8, z - 0.1, 1)
+    f.bar(p, way, -grip * 0.6 * k, 7 * k, INK, 8, z - 0.2, -2, 2)
+    f.bar(p, way, -grip * 0.5 * k, 5 * k, '#3c4658', 8, z - 0.1, 0, 0)
+    shine(f, p, way, 7 * k, long * k, z - 1, k)
     f.line([p + way * 6.5 * k - side * 3.6 * k, p + way * 6.5 * k + side * 3.6 * k], '#4b5361', 8, z, 1.8)
-    root, tip = p + way * 8 * k, p + way * long * k
-    bow = [root, (root + tip) / 2 + side * 1.6 * k, tip]
-    shine(f, bow, z - 1, max(k, 0.85))
 
 
-def shine(f, line, z, k=1.0):
-    for colour, width, up, dither in ((GLOW[0], 7.4, 0, 2), (GLOW[1], 5, 0.1, 0), (GLOW[2], 3.6, 0.2, 0), (GLOW[3], 1.5, 0.3, 0)):
-        before = f.count
-        keep = f.depth.copy(), f.ink.copy(), f.limb.copy(), f.part.copy(), f.lined.copy(), f.unlit.copy()
-        m = f.line(line, colour, SHINE, z + up, width * k)
-        if dither:  # its glow on the air, a checker
-            off = m & ((f.x + f.y) % 2 == 0)
-            for now, was in zip((f.depth, f.ink, f.limb, f.part, f.lined, f.unlit), keep):
-                now[off] = was[off]
-        f.unlit[m & (f.limb == SHINE)] = True
-        f.count = before + 1
+def shine(f, p, way, a, b, z, k=1.0):
+    """Light along the axis through p, from a to b along it: its glow on the air, its two cyans, its heart, each as wide on
+    both sides."""
+    heart = int(k > 1.2)
+    for colour, wide, up, short in ((GLOW[0], 3, 0, 0), (GLOW[1], 2, 0.1, 1), (GLOW[2], 1, 0.2, 2), (GLOW[3], 0, 0.3, 4)):
+        w = heart + wide
+        f.unlit |= f.bar(p, way, a, b - short * max(k, 0.85), colour, SHINE, z + up, -w, w, 6 * k, colour == GLOW[0])
+
+
+def grip(j, hands, way, size, turn=TURN):
+    """Both fists on one hilt: the near one at `hands`, the far one behind it on the blade's own axis."""
+    reach(j, 'r', hands, (-0.3, -1, 0.6))
+    way = np.array(way, float) / np.hypot(*way)
+    r = -6
+    back = np.array([(-way[0] * 7 + r * np.sin(turn)) / np.cos(turn), way[1] * 7, r])
+    reach(j, 'l', j[HAND_R] + back, (0, -0.6, -1))
 
 
 def bow(f, hold, nock, long=64, arrow=True):
     """The long bow in the fist at `hold`, a third of it under the hand, its string back to `nock` (None: at rest)."""
     p, z, k = f.at(hold)[:2], f.at(hold)[2] + 2, f.size / 0.62
     n = f.at(nock)[:2] if nock is not None else None
-    way = (p - n) / np.hypot(*(p - n)) if n is not None else np.array([1, -0.22]) / 1.024
+    if n is None:
+        way = np.array([1, -0.22]) / 1.024
+    else:  # the arrow is rigid too, and the string comes back to its end
+        far = np.hypot(*(p - n))
+        p, way, _u, _off = rigid(f.x, f.y, p, p - n)
+        n = p - way * far
     up = np.array([way[1], -way[0]])
     drawn = 1 if n is not None else 0.45
     top, low = p + up * long * 0.62 * k - way * 13 * drawn * k, p - up * long * 0.4 * k - way * 11 * drawn * k
@@ -233,8 +241,9 @@ def bow(f, hold, nock, long=64, arrow=True):
     string = [top, n if n is not None else (top + low) / 2, low]
     f.unlit |= f.line(string, '#c2c2be', STRING, z + 30, 0.95)
     if n is not None and arrow:
-        f.unlit |= f.line([n, p + way * 9 * k], '#c2c2be', STRING, z + 31, 1.2)
-        shine(f, [p + way * 8 * k, p + way * 12 * k], z + 30, 0.7)
+        for colour, a, b, wide, up in ((GLOW[2], 8, 16, 1 + int(k > 1.2), 30), (GLOW[3], 8, 13, 0, 32)):
+            f.unlit |= f.bar(p, way, a * k, b * k, colour, SHINE, z + up, -wide, wide, 6 * k)
+        f.unlit |= f.bar(p, way, -far, 8 * k, '#c2c2be', STRING, z + 31, 0, int(k > 1.2))
     return p, way
 
 
@@ -244,19 +253,18 @@ def sheath(f, mouth, hand, out=0.0):
     k = f.size / 0.62
     m, h = f.at(mouth), f.at(hand)
     z = max(m[2], h[2]) + 16
-    way = np.array([1, -0.5]) / np.hypot(1, 0.5)
-    side = np.array([way[1], -way[0]])
-    m = h[:2] - way * (9 + out * 0.6) * k
-    tip = m - way * 44 * k - side * 3 * k
-    mid = (m + tip) / 2 + side * 1.4 * k
-    f.line([m, mid, tip], INK, 8, -14, 3.6)
-    f.line([m, mid, tip], '#272e3f', 8, -13.9, 1.8)
-    f.line([m + side * 0.6, mid + side * 0.6], '#6b727f', 8, -13.8, 0.9)
+    p, way, _u, _off = rigid(f.x, f.y, h[:2], (2, -1))
+    side, m = np.array([way[1], -way[0]]), -(9 + out * 0.6) * k
+    f.bar(p, way, m - 44 * k, m, INK, 8, -14, -2, 2)
+    f.bar(p, way, m - 43 * k, m, '#272e3f', 8, -13.9, -1, 1)
+    f.bar(p, way, m - 41 * k, m, '#6b727f', 8, -13.8, -1, -1)
     if out:
-        shine(f, [m, m + way * out * 0.6 * k], z - 1, 0.5)
-    g = m + way * (out * 0.6 + 1) * k
-    f.line([g, h[:2] + way * 12 * k], INK, 8, h[2] + 1, 3.2)
-    f.line([g, h[:2] + way * 11 * k], '#4b5361', 8, h[2] + 1.1, 1.6)
+        f.unlit |= f.bar(p, way, m, m + out * 0.6 * k, GLOW[2], SHINE, z - 1, -1, 1)
+        f.unlit |= f.bar(p, way, m, m + out * 0.6 * k, GLOW[3], SHINE, z - 0.9, 0, 0)
+    g = m + (out * 0.6 + 1) * k
+    f.bar(p, way, g, 12 * k, INK, 8, h[2] + 1, -2, 2)
+    f.bar(p, way, g, 11 * k, '#4b5361', 8, h[2] + 1.1, 0, 0)
+    g = p + way * g
     f.line([g - side * 3.4 * k, g + side * 3.4 * k], '#c2c2be', 8, z, 1.4)
 
 
@@ -265,11 +273,10 @@ def kunai(f, j, near, way=None):
     b, c = (j[k] for k in ((FORE_R, HAND_R) if near else (FORE_L, HAND_L)))
     p, q, z = f.at(c + (c - b) * 0.12)[:2], f.at(b)[:2], f.at(c)[2] + 9
     way = (p - q) / np.hypot(*(p - q)) if way is None else np.array(way, float) / np.hypot(*way)
-    side, k, limb = np.array([way[1], -way[0]]), f.size / 0.62, 2 if near else 5
-    p = p + way * 3 * k
-    f.line([p - way * 6 * k, p + way * 4 * k], '#5f422f', limb, z, 1.6)
-    f.flat([p + way * 4 * k, p + way * 7 * k + side * 2.4 * k, p + way * 17 * k, p + way * 7 * k - side * 2.4 * k], '#918b88', limb, z + 0.1)
-    f.unlit |= f.line([p + way * 6 * k, p + way * 16 * k], '#efe2d7', limb, z + 0.2, 1)
+    k, limb = f.size / 0.62, 2 if near else 5
+    f.bar(p, way, -3 * k, 8 * k, '#5f422f', limb, z, -1, 0)
+    f.bar(p, way, 7 * k, 20 * k, '#918b88', limb, z + 0.1, -2, 2, 11 * k)
+    f.unlit |= f.bar(p, way, 8 * k, 20 * k, '#efe2d7', limb, z + 0.2, 0, 0)
 
 
 def body(j, size, blown, swing, rows, nod=(0, 0), turn=TURN, light=LIGHT):

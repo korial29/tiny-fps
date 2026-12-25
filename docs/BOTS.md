@@ -430,10 +430,10 @@ In mode `boss` a bot plays by the fight's phase (`Sight.boss`: the phase, his
 id, his places, the map's ground and the match's seed), not the flags:
 `BotBoss` (`bot/boss/goal.ts`) takes over `goalOf()` between `vip/goal.ts` and
 `Bot`; the choices are pure functions in `bot/boss/`, the numbers in
-`bot/boss/data.ts`, the palace's posts, flanks and covers in its `GROUNDS`
-(a map without one rings his places, `groundOf()`). `fight()` has four hooks
+`bot/boss/data.ts`, the palace's posts in its `GROUNDS`
+(a map without one has his arena, `groundOf()`). `fight()` has three hooks
 for it: `favour()` (a pull off a foe's score), `allRound()` (sight all round
-past the throne), `leadOf()` (his rockets lead by the whole flight) and
+past the throne) and
 `duel()` (his own katana keys, pressed with no strafe).
 
 - **Guards** (phase 1): health and their racks first, then their lane's posts
@@ -454,12 +454,13 @@ past the throne), `leadOf()` (his rockets lead by the whole flight) and
   the time and its Persona's `duck` more (`lineDodge()`); at him when he is
   stunned and it may execute him (`BossSight.take`): not in the first 5 s
   while a person is up, never on his last bar.
-- **Red** (bunker): its guns are dealt the flanks (`flanksOf()`: each door,
-  the roof by the hatch, the slit's angles at `SLIT` metres more), take cover
-  `COVER_TICKS` when hit (`coverOf()`), and go in by a door when blind
-  `BLIND` ticks at their spot; its blades go in by the nearest door
-  (`stormOf()`), the xenomorph down the hatch (it hangs from a door's
-  lintel; `hatch()` walks it in, its mesh has no way down there).
+- **Red** (shell): round the arena's middle on red's side (`waitSpot()`), `ORBS_AT`
+  off while he throws, then in to `GATHER_AT`, its blades to `BLADES_AT`, till
+  `GATHER_WARN` before the next attack. Against his balls it looks `ORB_AHEAD`
+  ticks ahead with the room's own `orbsOf()`, each `ORB_LOOK`: it stands, or runs the
+  first of eight ways that meets none (`orbDodge()`), and jumps the waves
+  (`orbJump()`). It weighs each burst once, after its Persona's reaction,
+  `ORB_SHARE` of the time and its Persona's `duck` more.
 - **The Dictator** (saber): the room picks his mark (`room/boss/saber.ts`, by
   `duelFoe()`: `DANGER` for one aiming at him, `LOW_PULL` for one low,
   `NEMESIS` for the person in `NEMESIS_SHARE` of the windows, `nemesisOn()`)
@@ -469,28 +470,25 @@ past the throne), `leadOf()` (his rockets lead by the whole flight) and
   foe's and lock blades (`strikeIn()`); a step back when three reds stand
   round him (`retreatOf()`), `RETREAT_GAP` between two. In the storm the host
   moves him and calls his lightning: his bot presses nothing.
-- **The Dictator** (bunker): the launcher (`launcher()` in arsenal.ts, in no
-  class's list) at the reds in sight, two-rocket volleys aimed at the feet,
-  the bunched counted `CLUSTER` metres a mate nearer; thrown off his seat by
-  `OFF_SEAT` he walks back to it before he fires again.
+- **The Dictator** (shell): the host throws his balls: his bot presses nothing.
 
 `BOTMATCH_MODE=boss BOTMATCH_MAP=palace` plays the bench with red's four bots
 beside the lying bench player, each match cut at its end: `saberAt`,
-`stormAt`, `bunkerAt`, `endAt` (seconds), `redWon`, `bossHp` (left of his
+`stormAt`, `shellAt`, `endAt` (seconds), `redWon`, `bossHp` (left of his
 bar), `kneels`, `executions`, `struck` (the longest stretch of his blows on
 one red with no 2 s without one, seconds), `redDowns` (`downs1` to `downs4`
 by phase) and `idle` (a bot standing within a metre 10 s without a shot or a
 swing, the phases he hardly walks in left out; `idlers` names them). With his
 last bar empty he dies by himself 12 s later there: the lying player executes
-nobody. Four benches of 6 matches (2026-12-24), the first before a fix to the
+nobody. Four benches of 6 matches (2026-12-24, his last phase still the bunker and its rockets), the first before a fix to the
 xenomorph's bite (it could not execute him, and once skipped the storm):
 
-| `BARS` | red wins | `endAt` | storm | bunker | kneels | `struck` | downs by phase |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 420 / 300 / 380 | 4 of 6 | 258 to 600 s, mean 422 | 2 to 140 s | 108 to 265 s | 3 to 5 | 1.3 to 3.5 s | 8, 6.3, 0.2, 12 |
-| 360 / 250 / 280 | 6 of 6 | 226 to 455 s, mean 366 | 34 to 114 s | 103 to 215 s | 3 to 5 | 1.3 to 3.5 s | 8, 4.7, 0.2, 12.2 |
-| 360 / 250 / 230, denser storm | 6 of 6 | 206 to 513 s, mean 345 | 55 to 130 s | 66 to 167 s | 3 to 5 | 1.2 to 3.5 s | 8, 4.7, 0.2, 8.5 |
-| the same, marks weighed | 6 of 6 | 248 to 468 s, mean 350 | 55 to 122 s | 88 to 159 s | 2 to 6 | 1.2 to 3.5 s | 8, 4.7, 2.5, 7.2 |
+| `BARS`                        | red wins | `endAt`                | storm       | bunker       | kneels | `struck`     | downs by phase    |
+| ----------------------------- | -------- | ---------------------- | ----------- | ------------ | ------ | ------------ | ----------------- |
+| 420 / 300 / 380               | 4 of 6   | 258 to 600 s, mean 422 | 2 to 140 s  | 108 to 265 s | 3 to 5 | 1.3 to 3.5 s | 8, 6.3, 0.2, 12   |
+| 360 / 250 / 280               | 6 of 6   | 226 to 455 s, mean 366 | 34 to 114 s | 103 to 215 s | 3 to 5 | 1.3 to 3.5 s | 8, 4.7, 0.2, 12.2 |
+| 360 / 250 / 230, denser storm | 6 of 6   | 206 to 513 s, mean 345 | 55 to 130 s | 66 to 167 s  | 3 to 5 | 1.2 to 3.5 s | 8, 4.7, 0.2, 8.5  |
+| the same, marks weighed       | 6 of 6   | 248 to 468 s, mean 350 | 55 to 122 s | 88 to 159 s  | 2 to 6 | 1.2 to 3.5 s | 8, 4.7, 2.5, 7.2  |
 
 Red loses to the clock alone (its players come back without end), so a
 shorter fight is also one it wins more. The bunker's downs fell with its bar

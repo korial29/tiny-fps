@@ -43,7 +43,7 @@ falls from the air to his knee.
 - **Another red pulls him off**: 25 damage in 3 s from one who is not the mark.
 - **Every string ends and rests**: two light cuts, then WINDUP (0.7 s, his aim fixed at its start) and
   HEAVY (4 health, 3.2 m, a narrow arc). Hit or missed, REST 1.2 s; missed, 2 s and 10 posture.
-- **CHARGE** from 7 to 16 m: AIM 0.8 s (WINDUP tells the heavy blow, and the push out of his shell), a straight run at 15 m/s in the direction fixed at the
+- **CHARGE** from 7 to 16 m: AIM 0.8 s (WINDUP tells the heavy blow), a straight run at 15 m/s in the direction fixed at the
   wind-up's start, 3 health and a stumble. Side-step it; when it meets a column, the cover or a wall,
   he KNEELs at once.
 - Under half his bar: a third light cut, and the arcs of energy in a fan of three.
@@ -88,38 +88,46 @@ shell with stones turning round him". The numbers are the main session's proposa
 
 **The place.** The arena's middle (`lair.arena`), not the north wall: no `lair.bunker`, no leap. He
 floats a little over the floor, upright, empty-handed, and does not move. His RISE from the storm is
-the assembly: blocks torn from the floor close round him, the shock wave as the last ones lock.
+the assembly: blocks torn from the floor close round him, the shock wave as the last ones lock. He
+glides there from his knee in `GLIDE`, 0.9 s, and floats `FLOAT`, 0.35 m, over the floor.
 
 **The cycle**, two acts by turns:
 
-- `ACT.ORBS`, about 9 s: he throws balls of energy, a sequence of two patterns (three under half his
+- `ACT.ORBS`, 8 to 10 s, 10 to 14 under half his bar (till the last ball is about to die): he throws balls of energy, a sequence of two patterns (three under half his
   bar), never the same first one twice running. The shell protects him: shots count half.
 - `ACT.GATHER`, 5 s: no ball is thrown and the last ones die out within its first second. Light runs in from
   the hall and swells between the stones. Shots count whole. Its last 0.8 s warns of the next attack.
 
 **The stones.** `STONES` = 24, kept as a bit mask (`BossState.stones`, 1 = in place). Each bit is a
-place in the shell, by rows and by bearing (`stoneAt(k)`, shared, pure). Damage from red fills a
+place in the shell, by rows and by bearing (`stoneAt(k, tick)` in `src/shared/boss/stones.ts`, shared,
+pure: the rows turn on the snapshots' tick, whole turns in its 65,536). Damage from red fills a
 count; each time it is worth a stone, the standing stone nearest the shooter's bearing breaks and
 takes `STONE_BURST` more off the bar. Damage and bursts together empty the bar as the last stones go,
 so the shell bares him as the bar drains. No posture and no knee in this phase: GATHER is his pause.
-Who touches the shell is pushed out (a stumble, no damage), told 0.6 s ahead as the shove was.
+Who touches the shell is pushed out (a stumble, no damage), told 0.6 s ahead by a burst with no
+ball (`BURST.PUSH`), 2 s at least between two.
 
 **The balls.** Dodging is the game, so they are slow, large and readable: radius 0.45 m, 6 to 8 m/s
 (a run is 6, a sprint 9), 2 health, and `SPARE` between two hits. A pattern always leaves a gap at least
 2.4 m wide where it reaches the player at 8 m. Patterns, drawn from the seed:
 
-- **Spiral**: arms turning round him, walked with.
-- **Rings**: whole circles one after the other with one gap, which moves by a step a player can run.
-- **Fans**: aimed in three dimensions at each red in turn, those on the galleries too.
-- **Wave**: a low ring 0.4 m over the floor, to be jumped.
+- **Spiral**: eight arms turning round him, 6.6 m/s, walked with.
+- **Rings**: four circles one after the other, 6.7 m/s, with three doors alike, so that each red has one
+  within a run. They move by 3 m at 8 m from a ring to the next, whichever way.
+- **Fans**: six of five balls, 8.2 m/s, aimed in three dimensions at each red in turn, those on the
+  galleries too: one of the patterns whenever a red stands up there or past the others' 22 m.
+- **Wave**: three low rings 0.4 m over the floor, 6.7 m/s, to be jumped.
 
-Their paths curve round him, so that a column shelters for a moment and never for a whole attack.
+Their paths curve round him, the other way from a pattern to the next, so that a column
+shelters for a moment and never for a whole attack.
 Walls and columns stop a ball; low cover stops the wave alone.
 
-**On the wire.** Not the balls: the *bursts* (`BossState.bursts`, 16 at most), each a kind, the ticks
+**On the wire.** Not the balls: the _bursts_ (`BossState.bursts`, 16 at most), each a kind, the ticks
 since it left, a yaw, a pitch and a seed byte. `orbsOf(burst, t)` in `src/shared/boss/orbs.ts` gives
-every ball's place, pure and exact: the host hits with it, the client draws with it, the bots dodge
-with it. Never a second formula. A ball that touched someone goes on.
+every ball's place (`orbsOf(burst, t, arena)`), pure and exact: the host hits with it, the client draws with it, the bots dodge
+with it. Never a second formula. A ball that touched someone goes on. A burst's age is exact and
+its birth (`bornAt(tick, burst)`) the same in every snapshot, so the client draws it at its own smooth
+tick less that birth, a fraction and all.
 
 **The end.** The bar empty, the shell bursts outward and he drops to his knees there, at the arena's
 middle, BROKEN for the person's execution (12 s). He is no longer thrown out of anything: `FLUNG` and its

@@ -2,6 +2,7 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
+import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
@@ -235,6 +236,8 @@ export const step = (cam: Cam & Fly) => {
     guns!.kick(burst, st.me!.id);
     guns!.fire(st.tracer, burst, st.me!);
   }
+  // The Jarl's fight (Fly.raid), told before he is drawn.
+  const told = raidOf(cam.raid, squad, st.now, st.elapsed);
   rd.frame(
     eye,
     look,
@@ -253,15 +256,16 @@ export const step = (cam: Cam & Fly) => {
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
-    // And the Dictator's storm (Fly.storm), or his shell (Fly.shell).
-    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell
+    // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
+    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !cam.raid
       ? undefined
       : {
           bases: [],
           flags: [],
           landing: landingOf(cam),
           holder: cam.holder,
-          duel: (shellOf(cam.shell, squad, st.now, st.elapsed) ??
+          duel: (told ??
+            shellOf(cam.shell, squad, st.now, st.elapsed) ??
             duelOf(cam.storm, squad, st.now, st.elapsed)) as never,
         },
     cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,

@@ -74,6 +74,9 @@ export const GOLD = '#ffc93c';
 /** The warning's red: his name and the screen's edges while he hunts this player. */
 export const ALARM = '#ff4a3d';
 
+/** The edges of the screen of a player the Jarl's howl slows (the user, 2026-12-25: discreet): the cold dark of dried blood. */
+export const SLOWED = '#1c0a14b8';
+
 /** The warning's words, lighter than ALARM, on their dark strip: ALARM alone is lost on the palace's red sky (2026-12-25). */
 export const [ALARM_INK, ALARM_STRIP] = ['#ffc2b8', '#1a0000d9'];
 

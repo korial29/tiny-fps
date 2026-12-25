@@ -2,6 +2,7 @@
 import { ACT } from '../../shared/boss/data';
 import type { BossState, JarlState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
+import type { Quat } from '../rig';
 
 /** How he is armed: his axe in hand, his hands bare while it flies, his two claws once it broke. */
 export const ARMS = { AXE: 0, BARE: 1, CLAWS: 2 } as const;
@@ -24,12 +25,27 @@ export const LOOKS: readonly JarlLook[] = [
   { arms: ARMS.CLAWS, mask: false },
 ];
 
+/**
+ * Him as last drawn (draw.ts), for what glows round him (boss/jarl/), written over each frame: his axe
+ * in flight (flight.ts), its middle and its turn, the head up its own y; his chest; whether his feet are down.
+ */
+export const aloft = {
+  on: false,
+  /** On its way back. */
+  back: false,
+  at: [0, 0, 0] as Vec3,
+  q: [0, 0, 0, 1] as Quat,
+  chest: [0, 0, 0] as Vec3,
+  ground: true,
+};
+
 let who: number | undefined;
 let look: JarlLook = LOOKS[0];
 
 /** The runner `id` is the Jarl, seen as `l`; nobody is with none. */
 export const setJarl = (id: number | undefined, l: JarlLook = LOOKS[0]): void => {
   [who, look, fight, stood] = [id, l, undefined, undefined];
+  aloft.on = false;
 };
 /** The Jarl's look when the runner `id` is he. */
 export const jarlOf = (id: number): JarlLook | undefined => (id === who ? look : undefined);

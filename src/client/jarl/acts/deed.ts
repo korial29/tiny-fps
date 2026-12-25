@@ -11,6 +11,8 @@ import { JOINT as J, axis, mul, turn } from '../../rig';
 import type { Pose, solve } from '../../rig';
 import { back as past, ease } from '../../shape/ease';
 import { mixed } from '../../dictator/acts/body';
+import { flightOn, noFlight } from '../flight';
+import type { Flight } from '../flight';
 import { JARL_BONES } from '../rest';
 import { fist } from '../stand';
 import { ARMS, HANDS, holds, toldOf } from '../state';
@@ -44,6 +46,8 @@ export interface Giant {
   turned: number;
   /** The halves of his axe and his mask, broken off (shed.ts). */
   shed: Shed[];
+  /** His axe out of his hand (flight.ts). */
+  flight: Flight;
 }
 
 const STANDS = [HUNTING, BARED, RAGING];
@@ -117,7 +121,7 @@ const fresh = (): Giant => ({
     ...{ stand: HUNTING, back: false, felled: false, down: 9, axe: Infinity, e: 0, fist: false },
   },
   ...{ scene: ACT.FIGHT, b: HUNTING, from: HUNTING, over: 0, walk: walk(), ways: ways() },
-  ...{ look: { arms: ARMS.AXE, mask: true }, turned: 0, shed: [] },
+  ...{ look: { arms: ARMS.AXE, mask: true }, turned: 0, shed: [], flight: noFlight() },
 });
 
 /** Between two stances as the first gives way: its feet lifted on their way, one after the other. */
@@ -229,6 +233,7 @@ export const giantOn = (
         : g.turned * (1 - ease(m.t / 0.9));
   g.turned = m.felled || scene === EXECUTION || scene === DEAD ? aim : 0;
   shedOn(g.shed, dt);
+  flightOn(g.flight, told, p, dt);
   if (scene === ACT.RISE && s) {
     shed(g.shed, riseAt(m), s, p.y);
   }

@@ -77,6 +77,20 @@ export type Fly = {
     breaks?: [number, number][];
     gone?: number[];
   };
+  /**
+   * The Jarl's fight (shots-raid.ts), the page's first fighter: he stands at `him`, turned `yaw` degrees, his acts
+   * [the seconds after the reset it starts at, ACT, seconds it lasts], where each leap lands (x, z), how far his
+   * axe goes, the seconds his cuts feed him at, off the second fighter; `rage`, his last phase.
+   */
+  raid?: {
+    him: Vec3;
+    yaw: number;
+    acts: [number, number, number][];
+    marks?: [number, number][];
+    out?: number;
+    cuts?: number[];
+    rage?: boolean;
+  };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */

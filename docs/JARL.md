@@ -84,8 +84,25 @@ The axe breaks and his mask with it, in the RISE.
 - `body.ts` poses a stance: feet kept on the floor, shoulders, elbows and wrists within a man's range, fists on the haft.
 - `deed.ts` runs it, from one act into the next; `held.ts` is the red in his fist, on `holderOf(id)`; `shed.ts` the
   broken axe and the mask that fly off him.
-- The axe in flight and the mark on the floor are not drawn here: `JarlState.axe` and `mark`, with `jarlKit.axe(lod)`.
+- The axe in flight is `src/client/jarl/flight.ts`; what marks the floor is not drawn here (next section).
 - Moves `jarl*` of `pose-report`, `motion-report` and the shots (`pose/report/jarl.ts`), cameras `fight*`.
+
+## What flies and what marks the floor (lot 5, 2026-12-25)
+
+In the den's chunk, `src/client/boss/jarl/`, brought as the Dictator's storm is (`Decor.storm`); no shader of its own.
+
+- **The axe** (`src/client/jarl/flight.ts`, numbers in `data/flight.ts`): it leaves his fist where his arm has it, read
+  from his bones as drawn, runs on between the snapshots, and ends its spin as his hand holds it. His model holds none
+  meanwhile: in his hand or in the air at every frame, never both (`flight.test.ts`). Behind it a short trail, under it
+  a red spot on the sand, before it the dashes of the way left (`lane.ts`), which his wind-up already lays out.
+- **The mark** (`mark.ts`): a disc of `LEAP_R` that fills till he lands, fangs on its rim; then flat puffs of sand and a
+  short wave. It lands once, as his drawn feet touch down, and never when his act was broken off (`track.ts`).
+- **The howl**: rings out to `HOWL.r`; who it slowed has the edges of his screen closed in, dull (`hud/boss/view.ts`).
+- **The feed** (`streak.ts`): a red streak to his chest from each red the cut wounded.
+- **The rise** uses the storm's wave (`boss/storm/wave.ts`, its `Look`) in his colours.
+- Everything lies on the den's relief, read once as a shape is told (`patch.ts`).
+- Cameras: `npm run shots -- --target jarl-raid --pixel`; films `--cams throwfilm --frames 112 --fps 25 --warmup 1` and
+  `leapfilm` (75 frames).
 
 ## Settled in lot 1 (2026-12-25)
 

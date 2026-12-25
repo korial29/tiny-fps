@@ -4,6 +4,7 @@
 import { FORGED, GILT, STRIDE, add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
+import type { Quat } from '../rig';
 import { grid } from '../shape/grid';
 import { gridNormals } from '../shape/normal';
 import { neg } from '../shape/vec';
@@ -165,10 +166,11 @@ export const axe = (lod: number): number[] => {
 /** The middle it spins about in flight, from his fist (its own space). */
 export const SPIN: Vec3 = [0, AXE.spin, 0];
 
+/** A way of the axe's own space in the frame of the hand that holds it. */
+const turned = ([x, u, z]: number[]): Vec3 => [x, z, -u];
 /** The vertices `v` of the axe in a hand's frame, its point at the height `y` at `at`: the head beyond the thumb, the edge the way the knuckles go. */
 const inHand = (v: number[], at: Vec3, y = 0): number[] => {
   const o: number[] = [];
-  const turned = ([x, u, z]: number[]) => [x, z, -u];
   for (let i = 0; i < v.length; i += STRIDE) {
     const p = turned([v[i], v[i + 1] - y, v[i + 2]]);
     o.push(p[0] + at[0], p[1] + at[1], p[2] + at[2]);
@@ -178,6 +180,10 @@ const inHand = (v: number[], at: Vec3, y = 0): number[] => {
 };
 /** The axe in his right fist. */
 export const heldAxe = (t: Tailor, lod: number) => t.own(inHand(axe(lod), fist(0)), J.HAND_R);
+
+/** Where the axe in his right fist has its middle (SPIN), and how it is turned, in the hand's frame: its flight leaves from there and comes back to it (flight.ts). */
+export const HELD_MID: Vec3 = add(fist(0), turned(SPIN));
+export const HELD_TURN: Quat = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
 
 /** A half of the axe broken at `cut`, round the fist it is left in, the haft's height `y` there: the butt's or the head's. */
 export const halfAxe = (lod: number, cut: number, head: boolean, y: number): number[] => {

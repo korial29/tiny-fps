@@ -29,6 +29,7 @@ import { bulwarks } from './bulwark';
 import { fence } from './fence';
 import { CHAR, IVORY, bark, beast, man, trunk } from './shapes';
 import { totems } from './totem';
+export { createRaid } from '../boss/jarl/raid';
 
 /** The den's fires (landfall/smoke.ts plumes()' form), drawn only: they stand on the fence, where nobody goes. */
 export const flames = (): number[][] => [

@@ -5,6 +5,7 @@
 // throw), a stamp then a rising growl (the leap), dry knuckles then a breath (the hand), a ring of
 // steel (a cut), a snarl over scratched ground (the pounce), a moan that climbs (the howl).
 import { THROW } from '../../../../shared/boss/jarl/data';
+import { RIPPED, SNAPPED } from '../../../jarl/data/pace';
 import { SOUND } from '../../sounds';
 import type { Voice } from '../../synth';
 import { HIS } from '../../voices';
@@ -12,16 +13,6 @@ import type { Cry } from '../../voices';
 
 /** Turns a second of the axe in flight: its edge and its butt beat the air once each a turn. */
 export const TURNS = 2.5;
-
-/**
- * His stride, two steps, in metres at so many m/s, as his model walks (its GAIT.strides): a foot
- * comes down each half of it.
- */
-export const STRIDES = [
-  [0, 0.8],
-  [1.5, 1.8],
-  [5.4, 3.5],
-] as const;
 
 /** Metres short of its range the axe turned back: a wall or the ground sent it, not its own way's end. */
 export const SHORT = 1.5;
@@ -33,9 +24,6 @@ export const flightAt = (d: number): number => Math.min(1, 3 / Math.max(d, 1e-3)
 export const FLIGHT = [1, 1.12] as const;
 /** The speed of each of the flurry's four cuts, told and swung: up, the last the highest. */
 export const CUTS = [0.92, 1, 1.09, 1.22] as const;
-/** Seconds into his RISE the haft breaks over his thigh, then the mask goes: his model's moments (its RISING, snapped and ripped). */
-const [SNAP, RIP] = [0.94, 1.4];
-
 /** Iron struck, `late` s in, at `hz`: a hard click and two partials that do not agree. */
 const iron = (late: number, hz: number, vol: number, ring = 0.3): Voice[] => [
   [3, hz * 9, -4, 0.001, 0.004, 0.05, 0, 0.6, 0, 1, vol, late],
@@ -192,11 +180,11 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
   /** In his RISE: the haft over his thigh, then the mask torn off and thrown down. */
   [SOUND.JARL_BREAK]: [
     [1, 52, 0.7, 0.7, 0.12, 0.12, 0.06, 0.16, 0, 1, 0.4],
-    ...crack(SNAP, 5200, 1.1),
-    ...thud(SNAP, 135, 0.95),
-    ...iron(SNAP + 0.03, 430, 0.5, 0.35),
-    ...crack(RIP, 7400, 0.8),
-    ...iron(RIP + 0.02, 1240, 0.45, 0.25),
+    ...crack(SNAPPED, 5200, 1.1),
+    ...thud(SNAPPED, 135, 0.95),
+    ...iron(SNAPPED + 0.03, 430, 0.5, 0.35),
+    ...crack(RIPPED, 7400, 0.8),
+    ...iron(RIPPED + 0.02, 1240, 0.45, 0.25),
   ],
   /** A cut told, in the 0.6 s before it: an arm goes up and the claws ring open, thin steel sliding up. */
   [SOUND.JARL_CUT_WIND]: [

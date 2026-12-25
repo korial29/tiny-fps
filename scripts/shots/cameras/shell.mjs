@@ -54,6 +54,35 @@ const FILM = {
   ],
 };
 
+/** His own motion (dictator/acts/shell.ts, raise.ts): the assembly, two rings, two fans, a wave, the light gathered, the end. */
+const PLAY = {
+  acts: [
+    [0, RISE, 2],
+    [2, ORBS, 4.4],
+    [6.4, GATHER, 5],
+    [11.4, BROKEN, 9],
+  ],
+  bursts: [
+    [2, RING, 0.45, 0, 0],
+    [2.85, RING, 0.83, 0, 2],
+    [3.7, FAN, -2.3, 0.05, 0],
+    [4.2, FAN, 2.5, 0.05, 1],
+    [4.9, WAVE, 0, 0, 0],
+  ],
+  breaks: [[11.4, -1]],
+};
+/** The spiral stirred, then the shove. */
+const STIR = {
+  acts: [[0, ORBS, 20]],
+  bursts: [
+    [0.3, SPIRAL, 0.35, 0, 1],
+    [4.6, PUSH, 0, 0, 0],
+  ],
+};
+/** Every stone gone, for his whole body alone: no match has it so. */
+const NONE = Array.from({ length: 24 }, (_, k) => k);
+const near = { eye: [1.6, 1.7, 1.6], at: [0, 1.45, -3], fov: 48 };
+
 export default {
   kind: 'map',
   // The first fighter is the Dictator, put where each camera has him (demo/shots-shell.ts).
@@ -111,6 +140,13 @@ export default {
       gone: HALF,
       breaks: [[1, -1]],
     }),
+    // His motion, to be shot in parts as `film`: through half the shell, through what is left of it, whole, and alone.
+    posehalf: { ...near, shell: { ...PLAY, gone: HALF } },
+    posebare: { ...near, shell: { ...PLAY, gone: BARE } },
+    posewhole: { ...near, shell: PLAY },
+    posealone: { ...near, shell: { ...PLAY, gone: NONE } },
+    stirbare: { ...near, shell: { ...STIR, gone: BARE } },
+    stiralone: { ...near, shell: { ...STIR, gone: NONE } },
     // 13 s: shot in parts (--fps 15 --frames 40, --warmup 1, 41, 81...), Chrome lives some 30 s.
     film: { ...front, shell: FILM },
   },

@@ -10,7 +10,9 @@ import { heavy, rest, windup } from './heavy';
 import { kneel } from './kneel';
 import { EXECUTION } from './moment';
 import type { Moment } from './moment';
+import { raise } from './raise';
 import { rise } from './rise';
+import { gather, orbs } from './shell';
 import { cast, hover, sink } from './storm';
 
 /** Each act's scene, by ACT; an act without one is his plain stance (FIGHT). */
@@ -21,13 +23,13 @@ export const SCENES: Partial<Record<number, (m: Moment) => Body>> = {
   [ACT.CHARGE]: charge,
   [ACT.KNEEL]: dropped(kneel),
   [ACT.BROKEN]: dropped(broken),
-  [ACT.RISE]: rise,
+  [ACT.RISE]: m => (m.shelled ? raise(m) : rise(m)),
   [ACT.HOVER]: hover,
   [ACT.CAST]: cast,
   [ACT.SINK]: sink,
   [ACT.AIM]: aim,
-  // In his shell, the storm's stances for now: hanging as he throws, spent as he gathers.
-  [ACT.ORBS]: hover,
-  [ACT.GATHER]: sink,
+  // In his shell of stones: his throws, the light gathered.
+  [ACT.ORBS]: orbs,
+  [ACT.GATHER]: gather,
   [EXECUTION]: executed,
 };

@@ -40,7 +40,7 @@ import { KILLER, executioner } from './execution';
 import { MOVES } from './moves';
 import { yard } from './yard';
 import { setBoss } from '../../survival/look';
-import { setAct, setPhase } from '../../dictator/state';
+import { setAct, setBursts, setPhase } from '../../dictator/state';
 import { ACT, PHASE } from '../../../shared/boss/data';
 
 /** The classes by the names the command line takes. */
@@ -231,6 +231,7 @@ export const replay = (
       other?.step(tick);
       if (boss) {
         setAct(...(m.acts?.(tick) ?? ([ACT.FIGHT, 0] as const)));
+        setBursts(m.bursts?.(tick) ?? [], tick);
       }
       ev |= p.ev;
     }
@@ -258,6 +259,7 @@ export const replay = (
   setBoss(undefined);
   setPhase(0);
   setAct(ACT.FIGHT, 0);
+  setBursts([], 0);
   setLanding(undefined);
 };
 

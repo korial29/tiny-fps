@@ -9,11 +9,12 @@ import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
 import { enter } from '../../../shared/physics/state';
 import { KEY, MODE } from '../../../shared/types';
-import type { PlayerState } from '../../../shared/types';
+import type { Burst, PlayerState } from '../../../shared/types';
 import { GUN_UP } from '../../../shared/assault/data';
 import type { BargeLane, Seat } from '../../../shared/assault/types';
-import { CHARGE_PACE, WARN } from '../../../shared/boss/acts';
+import { CHARGE_PACE, FLOAT, WARN } from '../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { BURST as THROW, burst, lifeOf } from '../../../shared/boss/orbs';
 import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
@@ -49,6 +50,8 @@ export interface Move {
   boss?: number;
   /** His act (ACT) and the ticks left in it at the physics tick `k`, as his snapshots tell them: his plain fight when absent. */
   acts?: (k: number) => [act: number, left: number];
+  /** The bursts of his shell at the tick `k`, as the snapshots tell them. */
+  bursts?: (k: number) => Burst[];
   /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
   killer?: { blade: boolean; from: number };
 }
@@ -104,6 +107,14 @@ const charged = (...runs: [number, number][]) => {
     [p.x, p.vx, p.vz] = [Math.fround(at), v, 0];
   };
 };
+
+/** Bursts of his shell told at their ticks: [tick, kind (THROW), yaw, seed]. */
+const thrown =
+  (...list: [at: number, kind: number, yaw: number, seed: number][]) =>
+  (k: number): Burst[] =>
+    list
+      .filter(([at, kind]) => k >= at && k - at < lifeOf(kind))
+      .map(([at, kind, yaw, seed]) => ({ ...burst(kind, yaw, 0, seed), t: k - at }));
 
 /** An execution's ticks: he is broken, the lock starts, and he rises from it (docs/BOSS.md). */
 const [BROKEN_FOR, RISE_FOR] = [100, 120];
@@ -295,6 +306,58 @@ export const MOVES: Record<string, Move> = {
       [570, 2],
       [597, 0],
       [660, 0],
+    ]),
+  },
+  // His last phase (docs/BOSS.md "SHELL"): into his shell from his knees, every throw, the light
+  // gathered with a shove in it, a second attack, then blown out of it, broken.
+  bossshell: {
+    ...{ secs: 26, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: PHASE.SHELL },
+    acts: acting(
+      [ACT.BROKEN, 60, true],
+      [ACT.RISE, 120],
+      [ACT.ORBS, 640],
+      [ACT.GATHER, 300],
+      [ACT.ORBS, 200],
+      [ACT.BROKEN, 240],
+    ),
+    host: flown([
+      [0, 0],
+      [96, 0],
+      [150, FLOAT],
+      [1320, FLOAT],
+      [1332, 0],
+      [1560, 0],
+    ]),
+    bursts: thrown(
+      [180, THROW.RING, 0.4, 0],
+      [231, THROW.RING, 0.8, 2],
+      [282, THROW.RING, 0.4, 4],
+      [333, THROW.SPIRAL, 0, 1],
+      [583, THROW.FAN, 0.9, 0],
+      [613, THROW.FAN, 1.1, 2],
+      [643, THROW.FAN, -0.6, 1],
+      [673, THROW.FAN, 0.2, 3],
+      [723, THROW.WAVE, 0, 0],
+      [795, THROW.WAVE, 0, 1],
+      [980, THROW.PUSH, 0, 0],
+      [1120, THROW.SPIRAL, 0, 0],
+      [1150, THROW.PUSH, 0, 0],
+    ),
+  },
+  // Out of the execution that ends the storm: thrown down, lifted off the floor into it.
+  bossshellfelled: {
+    ...{ ...executed(true), secs: 9, boss: PHASE.SHELL },
+    acts: acting(
+      [ACT.BROKEN, BROKEN_FOR + EXEC.TICKS, true],
+      [ACT.RISE, RISE_FOR],
+      [ACT.ORBS, 260],
+    ),
+    bursts: thrown([BROKEN_FOR + EXEC.TICKS + RISE_FOR, THROW.WAVE, 0, 0]),
+    host: flown([
+      [0, 0],
+      [BROKEN_FOR + EXEC.TICKS + 36, 0],
+      [BROKEN_FOR + EXEC.TICKS + 90, FLOAT],
+      [400, FLOAT],
     ]),
   },
   // His heavy blow told, struck and paid for, twice; his charge told, run and paid for, twice.
@@ -505,6 +568,8 @@ export const ONLY: Record<string, string[]> = {
   bossrise: ['dictator'],
   bossstorm: ['dictator'],
   bossdrop: ['dictator'],
+  bossshell: ['dictator'],
+  bossshellfelled: ['dictator'],
   bossheavy: ['dictator'],
   bosscharge: ['dictator'],
   bosskatana: ['dictator'],

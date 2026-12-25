@@ -4,11 +4,12 @@ import type { Body } from './body';
 import { bump, drift, eased } from './life';
 import { alive } from './moment';
 import type { Moment } from './moment';
+import { blown } from './shell';
 import { DROP } from './timings';
 import { DROPPED, SLUMPED } from './stances';
 
 /** Falling for `t` seconds: his strength gone, then folded over the foot that looks for the floor, the arms flung up behind. */
-const falling = (t: number): Body => {
+const limp = (t: number): Body => {
   const w = (late: number, over = 4) => eased(t, DROP.fold, late, over);
   const b = mixed(SLUMPED, DROPPED, w(0), {
     legL: w(0.05, 5),
@@ -40,11 +41,14 @@ export const dropped =
       return down(m);
     }
     const { t, fell } = m;
+    // Out of his shell the last burst throws him open first (shell.ts).
+    const falling = m.shelled ? blown : limp;
     if (t <= fell) {
       return falling(t);
     }
     // Landed at a fall's speed: the legs give at once, from the pose he fell in.
     const on = t - fell + DROP.lands;
     const b = down({ ...m, t: on, stand: on < DROP.done ? falling(fell) : m.stand });
-    return b;
+    // From his shell he falls too short a way to meet the floor as hard: no part of him snaps to it.
+    return m.shelled ? mixed(blown(t), b, eased(t - fell, DROP.meets)) : b;
   };

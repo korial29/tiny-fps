@@ -79,6 +79,7 @@ export const shellOf = (
     .filter(b => b.t >= 0 && b.t < orbs.lifeOf(b.kind));
   model.setPhase(PHASE.SHELL);
   model.setAct(act, 4 * Math.ceil(left / 4));
+  model.setBursts?.(bursts, tick & 0xffff);
   return {
     tick: tick & 0xffff,
     over: false,

@@ -46,7 +46,7 @@ Its death: the last execution, then the reactor blows (light and wave, harmless)
 
 ## Telling the player
 
-Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
+Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "CORE BARE · HIT CHEST OR BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
 "GET UNDER THE BEAM".
 
 ## Settled in lot 1 (2026-12-25)
@@ -126,8 +126,8 @@ behind the loading screen; the torn plates and the rams are built there too.
 - **Feet** (`gait.ts`): prints held in the world, a step at a time, uneven, limping in CORE. The hull turns on its ring apart
   from its legs. A planted foot goes up on its toes or its heel past its ankle's range; it never slides.
 - **Never still**: the engine's tremor, a head that scans, claws that flex, a worn joint that catches.
-- **Tells**: gun up and level (cover), racks open (move), foot up (jump), fist over its head (step aside), shoulder down (sidestep),
-  sunk with its arms out (jump or crouch under the laser). `acts.test.ts` holds the lens, the muzzle, the racks, the foot,
+- **Tells**: gun up and level (cover), racks open (move), foot up (stand back), fist over its head (jump the ring), shoulder down (sidestep),
+  sunk with its arms out (crouch under the laser, or take cover). `acts.test.ts` holds the lens, the muzzle, the racks, the foot,
   the fist, the vents and the reactor to the rules.
 - **Reports**: moves `dread*` in `pose-report` and `motion-report`. The machine has its own settings (`JUDGED` in
   `pose/report/machine.ts`): its legs are not judged as chains or sides (a flat foot shuts the loop), the barrels' spin is

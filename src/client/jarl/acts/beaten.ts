@@ -270,20 +270,20 @@ export const rise: Scene = m => {
   if (own < R.wide) {
     // His fists still where the haft was as it breaks, not on it: its two halves are in them.
     const both = 1 - eased(at, [R.snapped, R.torn]);
-    b.grip = [both * eased(at, [0.08, R.gathered - 0.04]), 0.66];
+    b.grip = [both * eased(at, [0.08, R.gathered - 0.04]), 0.66, 0];
   } else {
-    b.grip = [0, 0.66];
+    b.grip = [0, 0.66, 0];
   }
   b.axe = b.axe.slice();
-  b.axe[0] = at < R.torn + 0.1 ? 1 : 0;
+  b.axe[0] = 1 - eased(at, [R.torn, R.torn + 0.16]);
   // Its head comes round ahead of him, off the floor and across.
   b.axe[3] += 0.1 * bump(at, 0, R.gathered);
-  b.axe[2] += 1.3 * bump(at, 0, R.gathered);
+  b.axe[2] += 1.5 * bump(at, 0, R.gathered);
   b.hips = b.hips.slice();
   b.hips[1] += 0.12 * bump(at, 0, R.gathered);
   b.pelvis = [b.pelvis[0] - 0.28 * bump(at, 0, R.gathered), ...b.pelvis.slice(1)];
   b.armR = b.armR.slice();
-  b.armR[1] += 0.36 * bump(at, 0, R.gathered);
+  b.armR[1] += 0.18 * bump(at, 0, R.gathered);
   b.axe[7] = 1 - eased(at, [0.05, R.gathered]);
   if (m.felled && own < R.floored) {
     const v = own / R.floored;

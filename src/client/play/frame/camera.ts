@@ -4,6 +4,7 @@ import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
+import { holderOf, jarlOf } from '../../jarl/state';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
 import { createCut, cutRound } from '../../render/cut/spots';
@@ -23,7 +24,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { tracer, fx, chase, killcam, followcam, deathcam, crawl, body, beast },
+    parts: { tracer, fx, chase, killcam, followcam, deathcam, grasped, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -112,6 +113,10 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // In the own eyes the head tilts to look down (body/head.ts): the camera alone, the shots and the
   // simulation keep the eye where it is. It fades with the share of a chase or kill camera.
   const tilt = body.head().map(v => v * (1 - k));
+  // In the Jarl's fist the eye is at the end of his arm, swaying, his face before it (play/held/).
+  const by = me && !me.down ? holderOf(me.id) : undefined;
+  const hang = grasped.frame(by, by && others.find(p => jarlOf(p.id)), cam, ctl, dt, me?.id);
+  tilt.forEach((v, i) => (tilt[i] = v + hang.off[i] * (1 - k)));
   const pov: [number, number, number] = spy
     ? [spy.x, spy.y + eyeHeight(spy), spy.z]
     : watch.k
@@ -122,7 +127,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const [turned, tilted, roll] = crawl.view(
     ctl.yaw + (body.spun() + fx.yaw) * (1 - k),
     shot.pitch,
-    (fx.roll + (jolt?.roll ?? 0)) * (1 - k),
+    (fx.roll + (jolt?.roll ?? 0) + hang.roll) * (1 - k),
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));

@@ -44,8 +44,9 @@ export const spent: Scene = m => {
   const { t, T, arms, left } = m;
   const low: Stance =
     arms === ARMS.AXE ? SPENT_AXE : arms === ARMS.CLAWS ? SPENT_CLAWS : SPENT_BARE;
-  const up = eased(-left, [-0.42, 0]);
-  const b = mixed(low, m.stand, 0.8 * up, { axe: up, grip: up });
+  const up = eased(-left, [-0.8, 0]);
+  // The axe first, then his other hand back to it.
+  const b = mixed(low, m.stand, 0.8 * up, { axe: up, grip: eased(-left, [-0.62, 0.1]) });
   // Heavier at first, a deep one now and then.
   const k = (1.15 - 0.3 * eased(t, [0.6, 2.4])) * (1 - 0.5 * up) + 0.25 * drift(T, 130, 0.5);
   return plus(winded(b, T, k), {

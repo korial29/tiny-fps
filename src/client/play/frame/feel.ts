@@ -10,6 +10,8 @@ import type { Frame, Match } from '../state';
 import { arms } from '../../weapons/kit';
 import { crawled } from '../../survival/crawler/kin';
 import { gaugeOf } from './gauge';
+import { holderOf } from '../../jarl/state';
+import { disarmed } from '../../soldier/disarm';
 
 /** The foe the own player is in a saber lock with: not a crawler latched on him. */
 const rival = ({ me, who }: Frame) =>
@@ -127,7 +129,9 @@ export const animate = (s: Match, fr: Frame) => {
   // On a bunker's gun, as drawn: round its pivot, the hands on its grips (assault/gunpost.ts).
   const drawn =
     me && s.guns ? s.guns.mount([me], s.match?.assault, s.you.id, s.predictor.gunning())[0] : me;
-  body.update(drawn, dt, fx.kick, width / (height || 1), foe, size);
+  // In the Jarl's fist nothing is in his hands (soldier/disarm.ts), as the others see him.
+  const bare = me && holderOf(me.id) && drawn ? disarmed(drawn) : drawn;
+  body.update(bare, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);
   foley.others(others, id => rd?.steps(id));

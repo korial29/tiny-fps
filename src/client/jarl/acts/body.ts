@@ -9,12 +9,15 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import { inv } from '../../body/constants';
-import { along } from '../../shape/vec';
+import { ease } from '../../shape/ease';
+import { along, quatOf } from '../../shape/vec';
 import { nlerp, planted, v3 } from '../../dictator/acts/body';
 import type { Frame } from '../../dictator/acts/body';
 import { JARL_BONES } from '../rest';
 import { fist } from '../stand';
-import { BONES, HAFT, TURNS } from './data';
+import { BONES, FOLLOW, HAFT, TURNS } from './data';
+import { between, followed, stopped } from './follow';
+import type { Turning } from './follow';
 
 /**
  * A stance, metres in his own frame (x to his right, y up from the floor, -z ahead) and radians, his
@@ -23,7 +26,7 @@ import { BONES, HAFT, TURNS } from './data';
  * forearm's way, the way the thumb goes. `axe`: how much his right hand holds the axe (0 to 1): its
  * place is then the haft's in the fist; the way to the axe's head, the way its edge goes, and how much
  * the axe rests on the floor by its lower end. `grip`: how much his left hand holds the haft too, and how far
- * toward the head from the right one.
+ * toward the head from the right one; how much lower on the haft than its usual place his right one is.
  */
 export interface Stance extends Frame {
   armL: number[];
@@ -47,20 +50,18 @@ const round = (g: Vec3, e: Vec3): Quat => {
   return frame(unit(cross(f, g)), f);
 };
 
-/**
- * How his elbows and his hands were turned a moment ago (`T`, seconds of his clock), right then left: they
- * go over to where they are asked to be no faster than TURNS.swing and TURNS.twist, so that an elbow that
- * could go either way goes one way and gets there, never from one frame to the next.
- */
+/** How his elbows and his hands were turned a moment ago (`T`, seconds of his clock), right then left (follow.ts). */
 export interface Ways {
   T: number;
   elbow: (Vec3 | undefined)[];
-  hand: (Quat | undefined)[];
+  swing: (Turning | undefined)[];
+  hand: (Turning | undefined)[];
   roll: number[];
 }
 export const ways = (): Ways => ({
   T: -1,
   elbow: [undefined, undefined],
+  swing: [undefined, undefined],
   hand: [undefined, undefined],
   roll: [0, 0],
 });
@@ -152,7 +153,10 @@ const over = (v: number, [a, z]: readonly [number, number]) =>
   Math.min(1, Math.max(0, (v - a) / (z - a)));
 /** `b` with its feet where his legs reach the floor and its knees swung to where his hips let them. */
 const striding = (live: Pose, asked: Stance): ReturnType<typeof planted> => {
-  let b = asked;
+  // Overshot, a knee is no more on the floor than on it, nor less than off it.
+  const knelt = (l: number[]) => l.map((v, i) => (i === 7 ? bound(v, [0, 1]) : v));
+  let b = { ...asked, legL: knelt(asked.legL), legR: knelt(asked.legR) };
+  const told = b;
   let first = planted(live, b, BONES);
   // A foot he has left too far behind his hips drags along the floor, it does not come off it.
   for (const [leg, j] of [
@@ -171,7 +175,7 @@ const striding = (live: Pose, asked: Stance): ReturnType<typeof planted> => {
       b = { ...b, [leg]: [l[0] - x * k, l[1], l[2] - z * k, ...l.slice(3)] };
     }
   }
-  if (b !== asked) {
+  if (b !== told) {
     first = planted(live, b, BONES);
   }
   const [q, s] = first;
@@ -214,11 +218,11 @@ const SHUT = Math.sqrt(
   BONES.upper ** 2 + BONES.fore ** 2 + 2 * BONES.upper * BONES.fore * Math.cos(TURNS.elbow),
 );
 
-/** From the turn `a` to `b`, `most` radians of the way at most. */
-const gone = (a: Quat, b: Quat, most: number): Quat => {
-  const near = Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]));
-  const far = 2 * Math.acos(near);
-  return far <= most ? b : nlerp(a, b, most / far);
+/** The frame of a limb that goes along `line`, bent toward `pole`: its y back along it, its z toward the bend. */
+const armOf = (line: Vec3, pole: Vec3): Quat => {
+  const z = unit(along(pole, line, -dot(pole, line)));
+  const y = line.map(v => -v) as Vec3;
+  return quatOf([cross(y, z), y, z.map(v => -v) as Vec3]);
 };
 
 /** The pose of `b` where `live` stands and as it faces, on his own bones. */
@@ -261,41 +265,58 @@ export const embody = (live: Pose, b: Stance, was: Ways = ways(), T = 0): Pose =
         );
       };
     /** The elbow's way for a wrist at `p`, his shoulder no further turned than one goes. */
-    const swung = (p: Vec3): Vec3 => {
-      const line = sub(p, root);
-      const n = unit(line);
-      const flat = (v: Vec3) => unit(along(v, n, -dot(v, n)));
-      const way = flat(eased(v3(a, 4), line, off(p), before));
-      if (!before) {
-        return way;
-      }
-      const from = flat(before);
-      const far = Math.atan2(dot(cross(from, way), n), dot(from, way));
-      const most = TURNS.swing * dt;
-      return Math.abs(far) <= most ? way : about(from, n, Math.sign(far) * most);
-    };
+    const swung = (p: Vec3): Vec3 => eased(v3(a, 4), sub(p, root), off(p), before);
     const told = v3(a).map((v, n) => v + a[3] * root[n]) as Vec3;
     let to = clear(told);
-    const held = dt < Infinity ? was.hand[i] : undefined;
     let hand: Quat = [0, 0, 0, 1];
+    /** Where the wrist goes for the hand `h` at `at`: his fist holds the haft where it was told. */
+    const wristAt = (at: Vec3, h: Quat): Vec3 => {
+      const p = palm(h, i);
+      return clear(at === told ? at : (at.map((v, k) => v - p[k]) as Vec3));
+    };
+    let at = told;
     for (let n = 0; n < 5; n++) {
       pole = swung(to);
       const [elbow, wrist] = ik(root, to, pole, BONES.upper, BONES.fore);
       const f = unit(along(unit(sub(wrist, elbow)), v3(a, 7), 1));
-      const [at, asked] = aim(elbow, told, handOf(f, v3(a, 10)));
-      const h = held ? gone(held, asked, TURNS.twist * dt) : asked;
-      hand = human(h, i, root, elbow, wrist, was);
-      to = clear(at);
-      if (at !== told) {
-        // The haft is where it was told: the wrist goes where its fist holds it.
-        const p = palm(hand, i);
-        to = clear(at.map((v, k) => v - p[k]) as Vec3);
-      }
+      const [where, asked] = aim(elbow, told, handOf(f, v3(a, 10)));
+      hand = human(asked, i, root, elbow, wrist, was);
+      at = where;
+      to = wristAt(at, hand);
+    }
+    // The elbow's way as a turn of the whole arm, the hand as one of it on the forearm: each goes on from where it was.
+    const line = unit(sub(to, root));
+    const swingTo = mul(chest, armOf(line, pole));
+    const poleOf = (w: Turning) => turn(mul(s.rot[J.CHEST], w.q), [0, 0, 1]);
+    let swing = followed(was.swing[i], swingTo, dt);
+    if (off(to)(poleOf(swing)) > 0.05) {
+      swing = followed(was.swing[i], swingTo, dt, FOLLOW.strained);
+    }
+    // What it still is past there, no more than its end.
+    swing = stopped(swing, mul(chest, armOf(line, eased(poleOf(swing), sub(to, root), off(to)))));
+    pole = poleOf(swing);
+    const foreOf = (wrist: Vec3) => {
+      const [elbow, end] = ik(root, wrist, pole, BONES.upper, BONES.fore);
+      return armOf(unit(sub(end, elbow)), pole);
+    };
+    const fore = foreOf(to);
+    const handTo = mul(inv(fore), hand);
+    let wrist = followed(was.hand[i], handTo, dt);
+    const [bent, end] = ik(root, to, pole, BONES.upper, BONES.fore);
+    const posed = mul(fore, wrist.q);
+    if (between(human(posed, i, root, bent, end, { ...was, roll: [...was.roll] }), posed) > 0.08) {
+      wrist = followed(was.hand[i], handTo, dt, FOLLOW.strained);
+    }
+    const set = mul(fore, wrist.q);
+    const at0 = { ...was, roll: [...was.roll] };
+    wrist = stopped(wrist, mul(inv(fore), human(set, i, root, bent, end, at0)));
+    for (let n = 0; n < 3; n++) {
+      hand = mul(foreOf(to), wrist.q);
+      to = wristAt(at, hand);
     }
     reach(q, s, j, to, pole);
     s = solve(q);
-    hand = human(hand, i, s.pos[j], s.pos[j + 1], s.pos[j + 2], was);
-    [was.elbow[i], was.hand[i]] = [pole, hand];
+    [was.elbow[i], was.swing[i], was.hand[i]] = [pole, swing, wrist];
     q.rot[j + 2] = mul(inv(s.rot[j + 1]), hand);
     hinged(q, j, pole);
     s = solve(q);
@@ -310,7 +331,7 @@ export const embody = (live: Pose, b: Stance, was: Ways = ways(), T = 0): Pose =
     const rests = b.axe[7];
     if (rests > 0) {
       // Let down, its lower end lies on the floor.
-      const long = g[1] < 0 ? HAFT.head : HAFT.butt;
+      const long = g[1] < 0 ? HAFT.head + b.grip[2] : HAFT.butt - b.grip[2];
       const y = (g[1] < 0 ? -1 : 1) * Math.min(0.97, Math.max(0, told[1] - HAFT.low) / long);
       const flat = Math.hypot(g[0], g[2]) || 1;
       const w = Math.sqrt(1 - y * y) / flat;
@@ -338,7 +359,8 @@ export const embody = (live: Pose, b: Stance, was: Ways = ways(), T = 0): Pose =
       const [g, e] = [turn(hand, [0, 0, -1]), turn(hand, [0, -1, 0])];
       let deep = 0;
       let long = 1;
-      for (const [y, z] of HAFT.points) {
+      for (const [far, z] of HAFT.points) {
+        const y = far + b.grip[2];
         const under = HAFT.clear - (grip[1] + g[1] * y + e[1] * z);
         if (under > deep) {
           [deep, long] = [under, y];
@@ -356,13 +378,13 @@ export const embody = (live: Pose, b: Stance, was: Ways = ways(), T = 0): Pose =
     }
   }
 
-  const [w, far] = b.grip;
+  const far = b.grip[1];
   const hand = s.rot[J.HAND_R];
   const p = palm(hand, 0);
   const grip = s.pos[J.HAND_R].map((v, k) => v + p[k]) as Vec3;
   const g = turn(hand, [0, 0, -1]);
   arm(J.ARM_L, b.armL, (elbow, told, free) => {
-    if (w <= 0) {
+    if (b.grip[0] <= 0) {
       return [told, free];
     }
     // As far along the haft as it is told, or slid to where the arm gets to.
@@ -370,6 +392,10 @@ export const embody = (live: Pose, b: Stance, was: Ways = ways(), T = 0): Pose =
     let t = far;
     const mid = dot(sub(root, grip), g);
     const off = Math.hypot(...sub(along(grip, g, mid), root));
+    // Past his right fist to the other side of it, his left one lets go and takes hold again; half off, it lets go of a haft that leaves him.
+    const held = b.grip[0] * ease(far > 0 ? (far - 0.05) / 0.45 : -far / 0.2);
+    const near = ease((HAFT.reach - off) / 0.7);
+    const w = held * (near + (1 - near) * Math.min(1, Math.max(held, 0)) ** 4);
     const span = Math.sqrt(Math.max(0, HAFT.reach ** 2 - off * off));
     t = bound(t, [mid - span, mid + span]);
     t = Math.sign(far) * Math.max(HAFT.apart, Math.sign(far) * t);

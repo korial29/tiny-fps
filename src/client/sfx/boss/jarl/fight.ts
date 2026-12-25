@@ -13,7 +13,8 @@ import type { Audio, Loop } from '../../audio';
 import { SOUND } from '../../sounds';
 import { createHearing } from '../blows/hearing';
 import type { Fight, Scene } from '../blows/hearing';
-import { CAUGHT, CUTS, FLIGHT, REACH, STRIDES, flightAt } from './data';
+import { STRIDES } from '../../../jarl/data/pace';
+import { CAUGHT, CUTS, FLIGHT, REACH, flightAt } from './data';
 import { JARL_SOUNDS, jarlSamples } from './render';
 
 /** The wire rounds an act's ticks up to this many less one more (protocol/boss.ts T_STEP). */

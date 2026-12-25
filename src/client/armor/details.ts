@@ -18,7 +18,7 @@ export const DETAILS = [
  */
 export const NINJA_DETAILS = [
   [PART.LEG, 0.1, 0, 0.3, 0, 0.2, 0.0013, 0],
-  ...[-40, 40].map(a => [PART.LEG, 0.1, a, 0.415, 0, 0.007, 0.0035, 0]),
+  ...[-40, 40].map(a => [PART.LEG, 0.1, a, 0.374, 0, 0.007, 0.0035, 0]),
 ];
 /**
  * The astronaut's details (the user, 2026-11-13: more detail on his armour), as DETAILS, then 1 for

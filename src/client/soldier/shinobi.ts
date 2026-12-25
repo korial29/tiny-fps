@@ -6,7 +6,7 @@ import { JOINT as J } from '../rig';
 import { LIMB } from '../../shared/types';
 import type { Dress } from './types';
 
-export const worn = ({ out, r, s, lod, build, rigid, livery }: Dress) => {
+export const worn = ({ out, r, s, lod, gpu, build, rigid, livery }: Dress) => {
   const [at, q] = [s.pos[J.PELVIS], s.rot[J.PELVIS]];
   rigid(`blades ${build} ${lod > 2}`, at, q, (o, a, t) =>
     kit.ninja.blades(o, a, t, build, lod > 2),
@@ -19,12 +19,14 @@ export const worn = ({ out, r, s, lod, build, rigid, livery }: Dress) => {
   // The neck goes with a head cut off.
   if (r.cut?.limb !== LIMB.HEAD) {
     const level = Math.min(lod, 2);
+    // Hers is his, smaller: placed so on the GPU, made so in the frame's vertices.
+    const small = build ? HEAD_SCALE : 1;
     rigid(
       `scarf ${level}`,
       s.pos[J.NECK],
       s.rot[J.NECK],
-      (o, a, t) => kit.ninja.scarf(o, a, t, level),
-      build ? HEAD_SCALE : 1,
+      (o, a, t) => kit.ninja.scarf(o, a, t, level, gpu ? 1 : small),
+      small,
     );
   }
   // In deathmatch the tabard is his player's colour with his belly plates (deathmatch/livery.ts).

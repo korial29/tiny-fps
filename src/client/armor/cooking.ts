@@ -234,7 +234,9 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
         }
         // The ninja's armour in its own near black (OWN), his breastplate paintable.
         const own = region.alone ? OWN | (region.stuff?.paint ? BREAST : 0) : 0;
-        const [tint, sheen] = region.stuff ? [region.stuff.rgb, -1] : [PAD, GLOSS];
+        const [tint, sheen] = region.stuff
+          ? [region.stuff.rgb, region.stuff.sheen ?? -1]
+          : [PAD, GLOSS];
         const off = (c: Corner) =>
           mould
             ? mould(c, k)[0]

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DOME } from './shell';
 import { REGIONS } from './regions/table';
+import { PART } from './regions/types';
 import { front, peak, ring } from './chest.setup';
 
 describe('the armour', () => {
@@ -33,7 +34,7 @@ describe('the armour', () => {
     });
 
     it("cuts no bracer out of the ninja's forearms: his forearm guards are their own pieces (ninja/kote.ts, 2026-12-06)", () => {
-      expect(REGIONS.find(r => r.alone && r.off && r.part != REGIONS[0].part)).toBeUndefined();
+      expect(REGIONS.find(r => r.alone && r.part == PART.ARM)).toBeUndefined();
     });
   });
 });

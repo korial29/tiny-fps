@@ -44,3 +44,30 @@ export const BELLY_BANDS = {
 };
 /** A plate's rolled foot, as a share of its colour's. */
 export const BAND_CREST = 1.45;
+
+/** The light steel of his knee caps and shin guards, and its rolled rim (a share of it). */
+export const POLISHED = [0.36, 0.385, 0.42];
+export const POLISHED_RIM = 1.5;
+/**
+ * The shin guards (the user, 2026-12-25: light steel strapped over dark boots; near black since
+ * 2026-11-13): their foot and their top at the middle of the shin, how much the top drops and the
+ * foot rises to the sides (m), half their turn round the shin, how far off the boot they stand and
+ * how much more down their middle, a ridge `keel` degrees wide.
+ */
+export const SHIN = {
+  y: [0.155, 0.412],
+  drop: 0.045,
+  lift: 0.02,
+  turn: 58,
+  off: 0.011,
+  ridge: 0.006,
+  keel: 26,
+};
+/** The two leather straps that hold each shin guard round the calf: their heights, their width, how far off the boot. */
+export const SHIN_STRAPS = { at: [0.225, 0.33], w: 0.016, off: 0.0052 };
+/** The knee caps: the knee's outline (Region.round), how far off the skin their edge stands, over the trousers, and how much more their middle. */
+export const CAP = {
+  round: [46, 0.507, 0.044] as [number, number, number],
+  off: 0.021,
+  dome: 0.013,
+};

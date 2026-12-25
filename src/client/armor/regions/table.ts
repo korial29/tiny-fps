@@ -1,5 +1,5 @@
 import { LIMB } from '../../../shared/types';
-import { NINJA_TRUNK } from './ninja';
+import { NINJA_LEGS, NINJA_TRUNK } from './ninja';
 import { COVER, PART, type Region } from './types';
 import { CUFF, BICEPS, castLow, cuff } from './arm';
 import {
@@ -61,8 +61,6 @@ export const REGIONS: Region[] = [
   },
   // The front of each thigh down to GAP over the knee pad, the knees, the outer side of each forearm.
   { cover: COVER.LEGS, part: PART.LEG, cx: 0.1, y: [0.585, 0.94], a: [-62, 78], high: plates },
-  // The ninja's shin guards (the user, 2026-11-13), from under the knee to the boot.
-  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true, cover: COVER.LEGS },
   // The knees: round (the user, 2026-11-10), domed; smaller on the leaner knee (2026-11-19).
   {
     part: PART.LEG,
@@ -211,6 +209,7 @@ export const REGIONS: Region[] = [
     alone: true,
   })),
   ...NINJA_TRUNK,
+  ...NINJA_LEGS,
   // No bracers cut from his forearms: his forearm guards are pieces of their own (ninja/kote.ts).
 ];
 

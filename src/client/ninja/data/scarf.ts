@@ -24,5 +24,5 @@ export const SCARF_CLOTH = [0.105, 0.123, 0.157];
 export const SCARF_DETAIL = [
   [8, 2],
   [14, 5],
-  [22, 9],
+  [20, 8],
 ];

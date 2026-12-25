@@ -160,7 +160,7 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
               w.map(x => x[0]),
               undefined,
               cols[r],
-              stuff ? -1 : FORGED,
+              stuff && stuff.sheen === undefined ? -1 : FORGED,
               own,
               k,
               w.map(x => x[1]),

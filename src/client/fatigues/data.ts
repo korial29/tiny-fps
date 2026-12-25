@@ -59,6 +59,9 @@ export const LOOSE = {
   ],
 } as const;
 
+/** LOOSE's shape: [height, metres] down each part. */
+export type Hang = Record<'trunk' | 'arm' | 'leg', readonly (readonly [number, number])[]>;
+
 /** One piece: a grid of cloth laid on the part `on` between its limits, its rim turned down onto it. */
 export interface Piece {
   name: string;
@@ -82,6 +85,8 @@ export interface Piece {
   point?: number;
   /** Its folds: how deep, and the height of one. */
   folds?: [number, number];
+  /** Wound: bands of cloth lapping one over the next, [how deep a lap, a band's height, how much they slant round (m)]. */
+  wound?: [number, number, number];
   /** Its rows no taller than this (near; half close). */
   row?: number;
   /** The width of its rim, metres. */

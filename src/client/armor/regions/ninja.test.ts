@@ -43,7 +43,7 @@ describe("the ninja's jacket, straps and belly plates (the user, 2026-12-25, on 
 
       it(`adds the X of straps, front and back, and the belly plates with the chest piece, ${who}`, () => {
         const all = worn(build, lod, false);
-        const straps = all.filter(of(LEATHER));
+        const straps = all.filter(p => of(LEATHER)(p) && p[1] > 0.8);
         for (const z of [1, -1]) {
           for (const x of [1, -1]) {
             // Up over each shoulder, and down each flank.
@@ -58,7 +58,7 @@ describe("the ninja's jacket, straps and belly plates (the user, 2026-12-25, on 
         expect(belly.every(p => p[2] < 0.06 && p[1] < STRAP.y)).toBe(true);
         expect(Math.min(...belly.map(p => p[1]))).toBeLessThan(BELLY_BANDS.y + 0.02);
         const without = worn(build, lod, false, COVER.ALL & ~COVER.CHEST);
-        expect(without.some(p => of(LEATHER)(p) || of(LACQUERED)(p))).toBe(false);
+        expect(without.some(p => (of(LEATHER)(p) && p[1] > 0.8) || of(LACQUERED)(p))).toBe(false);
         expect(without.some(of(BORDER))).toBe(true);
       });
     }

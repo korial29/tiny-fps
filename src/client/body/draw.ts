@@ -129,6 +129,9 @@ export const drawOf =
           cloth,
           cloth,
         ];
+        if (st.ninja) {
+          kit.ninja.garb.dye(colors);
+        }
       }
       const from = out.length;
       if (st.xeno) {
@@ -137,7 +140,13 @@ export const drawOf =
           colors[k] = CHITIN_X;
         }
       }
-      const own = st.xeno ? beast(2) : uniform ? kit.fatigues.body(2, st.build) : body(2, st.build);
+      const own = st.xeno
+        ? beast(2)
+        : uniform
+          ? kit.fatigues.body(2, st.build)
+          : st.ninja
+            ? kit.ninja.garb.body(2, st.build)
+            : body(2, st.build);
       skin(out, own, s, colors);
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
@@ -164,7 +173,7 @@ export const drawOf =
         armor(
           out,
           from,
-          body(2, st.build),
+          own,
           true,
           plate,
           st.ninja,

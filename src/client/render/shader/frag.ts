@@ -55,7 +55,7 @@ import {
   PIXEL_SKY,
   clearSky,
 } from './pieces';
-import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
+import { PITCH, PLEATS, RELIEF, SEAM } from './tuning';
 
 // s: 1 on a texture, 0 on a flat colour. g: lava (which also drifts)
 // and layers -2 and -3, which glow: no light, no shade. Layer -3 is smoke: grey C.x (and C.w for
@@ -219,12 +219,6 @@ ${RISER_WOOD_GLSL}
 ${CLAY_GLSL}
 ${TWINE_GLSL}
 #ifdef NINJA
-float nk=Wq*step(abs(L-(${GLOSS})),.02)*step(Wb,1.5),lz=nk*max(step(Rp.y,.6),step(.155,abs(Rp.x))*step(Rp.y,1.19)),qz=nk*(1.-lz)*smoothstep(1.,1.03,Rp.y);
-if(lz>0.){float t=fract(Rp.y*${BANDS}.),fl=lz*(1.-smoothstep(.2,.6,max(length(dFdx(Rp)),length(dFdy(Rp)))*${BANDS}.));
-c*=1.+fl*(.2*(1.-t)-.1-.5*smoothstep(.1,0.,t))+lz*.14*(n3(Rp*300.)-.5);h+=fl*.002*(1.-t)+lz*.00006*n3(Rp*500.);}
-if(qz>0.){vec3 gx=dFdx(Rp),gy=dFdy(Rp),w3=abs(cross(gx,gy));vec2 q=(w3.x>max(w3.y,w3.z)?Rp.zy:w3.y>w3.z?Rp.xz:Rp.xy)*${QUILT}.,f=(fract(vec2(q.x+q.y,q.x-q.y))-.5)*3.1416;
-float pz=cos(f.x)*cos(f.y),fq=qz*(1.-smoothstep(.2,.6,max(length(gx),length(gy))*${QUILT}.));
-c*=1.+fq*(.3*pz-.15-.35*smoothstep(.1,0.,pz));h+=fq*.0014*pz;}
 if(abs(L-(${TWILL}))<.004){vec3 q=Rp,q1=vec3(.8*q.x-.6*q.y,.6*q.x+.8*q.y,q.z),q2=vec3(.5*q.x+.87*q.y,q.z,-.87*q.x+.5*q.y);
 float pw=max(length(dFdx(q)),length(dFdy(q))),fa=1.-smoothstep(.3,1.,pw*1400.),fb=1.-smoothstep(.3,1.,pw*500.);
 float br=n3(q*vec3(45,1400,45))-.5,s1=smoothstep(.8,.86,n3(q1*vec3(18,520,18))),s2=smoothstep(.83,.88,n3(q2*vec3(520,16,16)+7.)),sc=max(s1,s2)*fb;

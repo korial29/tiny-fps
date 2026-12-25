@@ -131,12 +131,12 @@ describe('what a pixel pays for', () => {
   });
 
   it('compiles the ninja only into a map that offers him', () => {
-    // On the moon his quilting, cloth, boots and brushed metal never run, yet they slowed every
+    // On the moon his cloth, boots and brushed metal never run, yet they slowed every
     // pixel: three astronauts at 3 m took 17.3 ms of GPU a frame with them, 15.4 without.
     expect(fragAs(HIGHLINE)).toContain('#define NINJA');
     expect(fragAs(MAPS.tranquility)).not.toContain('#define NINJA');
     const plain = FRAG.replace(/#ifdef NINJA\n[\s\S]*?#endif\n/g, '');
-    for (const code of ['if(lz>0.)', 'if(qz>0.)', 'if(kw>0.)', 'if(bz>0.)', `L-(${TWILL}))<.004`]) {
+    for (const code of ['if(kw>0.)', 'if(bz>0.)', `L-(${TWILL}))<.004`]) {
       expect(FRAG).toContain(code);
       expect(plain).not.toContain(code);
     }

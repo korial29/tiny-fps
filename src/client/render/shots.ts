@@ -132,6 +132,14 @@ export const outfit = (build: number): Step[] => [
       kit.fatigues.cut(lod, limb, build);
     }
   }),
+  // The ninja's trousers and sleeves on his skin, and the halves of its cuts (ninja/garb/).
+  ...[0, 1, 2, 3].map(lod => () => void kit.ninja.garb.body(lod, build)),
+  ...[0, 1, 3].map(lod => () => void skinOf(kit.ninja.garb.body(lod, build))),
+  ...[0, 1, 2, 3].map(lod => () => {
+    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
+      kit.ninja.garb.cut(lod, limb, build);
+    }
+  }),
   // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
   // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
   ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),

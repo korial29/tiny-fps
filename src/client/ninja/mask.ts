@@ -471,6 +471,20 @@ export const dress = (
     }
   }
 };
+/**
+ * Whether the triangle of the head with these corners at rest (on the man's, metres) is hidden
+ * whole behind the guard, `HIDDEN` or more from its edge: it need not be drawn (garb/garb.ts).
+ */
+export const hidden = (corners: ArrayLike<number>[]) => {
+  const cz = (axis ??= (skull(0, 1.66, 0)[2] + skull(Math.PI, 1.66, 0)[2]) / 2);
+  return corners.every(({ 0: x, 1: y, 2: z }) => {
+    const a = Math.abs(Math.atan2(x, cz - z));
+    return [-HIDDEN, HIDDEN].every(d => covers(a, y + d) && covers(a + (d * 10) / 1.2, y));
+  });
+};
+/** How far inside the guard's edge a triangle of the face is left out (hidden()), metres. */
+const HIDDEN = 0.007;
+
 /** dress()'s work per vertex of the skin: the call that did it, its bare share (-1: none), and where it is pressed in (NaN: not). */
 let [DONE, BARE, PRESS] = [new Int32Array(0), new Float64Array(0), new Float64Array(0)];
 let dressed = 0;

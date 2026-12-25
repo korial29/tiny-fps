@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { mask } from '../ninja/mask';
-import { LEATHER } from '../armor/data/ninja';
+import { LEATHER, POLISHED } from '../armor/data/ninja';
 import { PAD } from '../armor/regions/colours';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -173,8 +173,9 @@ describe('the ninja', () => {
     };
     // None of his armour in the team's colour (the user, 2026-11-28).
     expect(plated(ninja, 0, 2, team)).toBe(0);
-    // Under the knee pads.
-    expect(plated(ninja, 0.2, 0.3)).toBeGreaterThan(0);
+    // Light steel on his shins and knees (the user, 2026-12-25), under the knee pads.
+    expect(ninja.some((x, i) => i % STRIDE == 6 && Math.abs(x - POLISHED[0]) < 1e-6)).toBe(true);
+    expect(plated(ninja, 0.2, 0.3)).toBe(0);
     expect(plated(marine, 0.2, 0.3)).toBe(0);
     // The leather straps over his chest (the user, 2026-12-25), in place of a breastplate.
     expect(ninja.some((x, i) => i % STRIDE == 6 && Math.abs(x - LEATHER[0]) < 1e-6)).toBe(true);

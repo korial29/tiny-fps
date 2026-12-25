@@ -66,7 +66,7 @@ export const POUCH = {
   half: [0.155, 0.17],
   deep: 0.03,
   square: 4,
-  round: [20, 12, 8],
+  round: [16, 12, 8],
   flap: 0.1,
 };
 export const POUCH_CLOTH = [0.12, 0.098, 0.078];

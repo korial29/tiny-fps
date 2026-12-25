@@ -55,13 +55,13 @@ const make = (level: number) => {
   return out;
 };
 
-/** Appends the cloth for the neck joint at `at` turned by `q`, at the level of detail `level` (0 far, 1 near, 2 close). */
-export const scarf = (out: Out, at: Vec3, q: Quat, level: number) =>
+/** Appends the cloth for the neck joint at `at` turned by `q`, at the level of detail `level` (0 far, 1 near, 2 close), `k` times its size. */
+export const scarf = (out: Out, at: Vec3, q: Quat, level: number, k = 1) =>
   place(
     out,
     (made[level] ??= make(level)),
     at,
     [turn(q, [1, 0, 0]), turn(q, [0, 1, 0]), turn(q, [0, 0, 1])],
     [0, 0, 0],
-    1,
+    k,
   );

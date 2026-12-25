@@ -68,9 +68,10 @@ export interface Region {
   bare?: boolean;
   /**
    * The ninja's piece in its own stuff, matte, not his plates' near black: its colour, its rolled
-   * rim's (a share of the colour's), and whether it takes his player's colour in deathmatch.
+   * rim's (a share of the colour's), whether it takes his player's colour in deathmatch, and its
+   * layer when it is not matte (a steel's).
    */
-  stuff?: { rgb: number[]; crest?: number; paint?: boolean };
+  stuff?: { rgb: number[]; crest?: number; paint?: boolean; sheen?: number };
 }
 
 /** 0 below a, 1 above b, eased between (the kit's ease() over span()). */

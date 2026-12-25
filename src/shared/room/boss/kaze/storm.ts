@@ -105,7 +105,7 @@ const next = (room: Room, throne: Throne, lair: Lair): [x: number, z: number] =>
 };
 
 /** One tick of the cyclone: the eye closes, rests with its updrafts, glides on; outside it the storm hurts. */
-export const cyclone = (room: Room, throne: Throne, up: readonly Player[]): void => {
+export const cyclone = (room: Room, throne: Throne, reds: readonly Player[]): void => {
   const k = throne.kaze;
   const lair = lairOf(room.mapName, room.world.def, throne.kind);
   const eye = (k.eye ??= { x: lair.arena[0], z: lair.arena[2], r: EYE.from });
@@ -132,11 +132,15 @@ export const cyclone = (room: Room, throne: Throne, up: readonly Player[]): void
       [eye.x, eye.z] = [eye.x + (dx / d) * step, eye.z + (dz / d) * step];
     }
   }
-  for (const foe of up) {
+  for (const foe of reds) {
     const [q, id] = [foe.state, foe.info.id];
+    if (q.down) {
+      k.out.set(id, -EYE.spare);
+      continue;
+    }
     const n = Math.hypot(q.x - eye.x, q.z - eye.z) > eye.r ? (k.out.get(id) ?? 0) + 1 : 0;
     k.out.set(id, n);
-    if (n && n % EYE.every === 0) {
+    if (n > 0 && n % EYE.every === 0) {
       // Nobody's hit: it neither spares nor is spared by her blows.
       room.harm(foe, EYE.hit);
     }

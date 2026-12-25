@@ -150,7 +150,7 @@ export const kazehime = (
   gales(room, throne, boss, up);
   winds(throne);
   if (throne.phase === PHASE.EYE && throne.act !== ACT.RISE && throne.act !== ACT.BROKEN) {
-    cyclone(room, throne, up);
+    cyclone(room, throne, reds);
   }
   switch (throne.act) {
     case ACT.SUMMON:

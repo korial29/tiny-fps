@@ -276,7 +276,8 @@ export class Throne {
     if (this.untouchable() || n <= 0) {
       return;
     }
-    const knee = this.act === ACT.KNEEL;
+    // Fallen from her shrines, Kazehime is as open as on a knee.
+    const knee = this.act === ACT.KNEEL || this.act === ACT.FALLEN;
     const rate = knee
       ? KNEEL_HURT
       : this.act === ACT.ORBS

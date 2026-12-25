@@ -17,7 +17,7 @@ export const KAZE_BRUNT = 8;
 /** The fight's start: she takes shape, untouchable. */
 export const SUMMON = secs(2.5);
 /** Between two attacks: in SUMMONING, in the eye. */
-export const [PAUSE, PAUSE_EYE] = [secs(1.4), secs(1.2)];
+export const [PAUSE, PAUSE_EYE] = [secs(2.4), secs(2)];
 /** On her knee, longer than the others': she fell from 5 m first. */
 export const KNEEL_KAZE = secs(3);
 
@@ -36,7 +36,7 @@ export const [ROAM_R, ROAM] = [4, secs(16)];
  * the priest stands `post` metres before his shrine, toward the altar.
  */
 export const ROUNDS = 3;
-export const SHRINE = { n: 3, hp: 30, post: 1.8 } as const;
+export const SHRINE = { n: 3, hp: 24, post: 1.8 } as const;
 export const FALLEN = secs(9);
 
 /** Kinds of throw (Gale.kind). */
@@ -61,7 +61,7 @@ export const CRESCENTS = {
 /** The feathers: five upright blades `apart` radians from one another, at one red then another, `gap` between the two. */
 export const FEATHERS = {
   ...{ n: 5, apart: 0.24, gap: secs(1.1), volleys: 2 },
-  ...{ wind: secs(0.7), v: 10, range: 22, hit: 2, half: 0.25, h: 1.9 },
+  ...{ wind: secs(0.7), v: 10, range: 22, hit: 1, half: 0.25, h: 1.9 },
 } as const;
 /** The wheel: a ring that runs out, too high to jump, with three doors `open` radians wide; under half the bar a second, `gap` later, its doors turned by `twist`. */
 export const WHEEL = {
@@ -77,11 +77,12 @@ export const GUST = { wind: secs(1), ticks: secs(1.5), push: 4.5, lee: 4 } as co
 
 /**
  * The eye: from `from` metres it closes at `close` m/s to `r`, then `low` under half her bar. It rests `still`
- * ticks, then glides at `glide` m/s to its next place, `near` to `far` off. Each `every` ticks outside it, `hit`.
+ * ticks, then glides at `glide` m/s to its next place, `near` to `far` off. Each `every` ticks outside it, `hit`;
+ * who comes back has `spare` more to get in.
  */
 export const EYE = {
   ...{ from: 30, close: 4, r: 9, low: 7 },
-  ...{ still: secs(9), glide: 2, near: 5, far: 11, every: secs(1), hit: 1 },
+  ...{ still: secs(9), glide: 2, near: 5, far: 11, every: secs(1), hit: 1, spare: secs(5) },
 } as const;
 
 /**
@@ -94,7 +95,7 @@ export const DRAFT = {
   ...{ top: 5, lift: 8, glide: 6, fall: 2.5 },
 } as const;
 /** A hit in the eye from a red `over` metres up at least, off the floor: its damage and what it fills of her posture, over the plain. */
-export const AIR = { over: 1.5, hurt: 1.5, posture: 3 } as const;
+export const AIR = { over: 1.5, hurt: 2, posture: 3 } as const;
 
 /**
  * The dive: its lane told `wind` while she draws back up to `back` metres; then across at `v` m/s, `past` metres

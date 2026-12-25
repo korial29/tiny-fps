@@ -152,9 +152,10 @@ export const BARS: Readonly<Record<number, number>> = {
   // The Dreadnought's (docs/DREADNOUGHT.md), as proposed.
   [PHASE.FORTRESS]: 540,
   [PHASE.CORE]: 480,
-  // Kazehime's (docs/KAZEHIME.md), as proposed.
-  [PHASE.SUMMONING]: 300,
-  [PHASE.EYE]: 380,
+  // Kazehime's (docs/KAZEHIME.md), from the 300 and 380 first proposed: bots won one fight in six then, six in
+  // six in 288 s with these (docs/BOTS.md).
+  [PHASE.SUMMONING]: 230,
+  [PHASE.EYE]: 320,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

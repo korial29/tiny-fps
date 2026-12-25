@@ -33,14 +33,14 @@ const on = (x: number, z: number): Vec3 => [x, DECK, z];
 /** Facing -z, toward her, and +z, toward red. */
 const [NORTH, SOUTH] = [0, Math.PI];
 
-/** Red's racks along the wall behind it; blue's their mirrors. */
+/** Red's racks along the wall behind it, near its spawns: who comes back arms himself before the storm hurts him; blue's their mirrors. */
 const RACKS: [keyof TeamDef, number][] = [
-  ['rack', -18],
-  ['blade', -15],
-  ['rifle', -12],
-  ['rail', 12],
-  ['flak', 15],
-  ['rocket', 18],
+  ['rack', -4.5],
+  ['blade', -7],
+  ['rifle', -9.5],
+  ['rail', 4.5],
+  ['flak', 7],
+  ['rocket', 9.5],
 ];
 const racks = (z: number) => Object.fromEntries(RACKS.map(([k, x]) => [k, on(x, z)]));
 
@@ -64,7 +64,8 @@ export const ALTAR: WorldDef = {
   brushes,
   teams: [RED, BLUE],
   packs: [...both(20, 9), ...both(20, -14)],
-  ammo: [...both(11.5, 17.5), ...both(20, -1)],
+  // The eye passes over the middle: the ammunition is there.
+  ammo: [...both(4, 5), ...both(12, -3)],
   cells: both(6, -20),
   vests: [],
   furies: [],

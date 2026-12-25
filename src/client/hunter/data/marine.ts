@@ -57,14 +57,15 @@ export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
 /**
  * The hollow of the armpit (the user, 2026-12-25: still too low in the picture), the runner's metres:
  * how far in the flank goes between the pectoral's edge and the back's, its height and half height,
- * how far behind the middle it is deepest and its half depth; and how much higher the arm's inside starts, over what height under it.
+ * how far behind the middle it is deepest and its half depth; and how much higher the arm's inside
+ * starts, over what height under it.
  */
 export const HOLLOW = {
-  deep: 0.04,
-  y: 1.34,
-  high: 0.08,
-  back: 0.045,
-  z: 0.07,
+  deep: 0.055,
+  y: 1.325,
+  high: 0.085,
+  back: 0.03,
+  z: 0.09,
   lift: 0.036,
   under: 0.07,
 };

@@ -2,7 +2,6 @@ import { GLOSS, SHINE, STRIDE, TWILL, add, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { HEAD_AHEAD, HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
-import { ease } from '../../shape/ease';
 import { HELMED } from '../data/hair';
 import { RAIL, RIM, ROOTED } from '../data/helmet';
 import type { Strand } from './locks';
@@ -211,7 +210,7 @@ export function helmet(m: Model) {
     /** What of RAIL is `of` at `u` along the rail: over the nose, at the temple, at the tip. */
     const along = ([nose, temple, tip]: number[], u: number) =>
       u < RAIL.temple
-        ? nose + (temple - nose) * ease(u / RAIL.temple)
+        ? nose + (temple - nose) * Math.sin((Math.PI / 2) * (u / RAIL.temple))
         : tip + (temple - tip) * (1 - ((u - RAIL.temple) / (1 - RAIL.temple)) ** 2);
     const foot = (a: number, u: number) => belt(a) + 0.001 + RAIL.rise * u * u;
     // Its face, slanted out to a sharp upper edge, a little hollow.

@@ -25,20 +25,20 @@ export const SHELL = {
  * Under the belt, behind the jaw, the shell goes on down the occiput to the nape: how far, the angles
  * it comes down between, behind the jaw's end, and how much it closes in there (1 as round as over the belt).
  */
-export const NAPE_GUARD = { drop: 0.088, from: 1.72, to: 2.35, tuck: 0.2 };
+export const NAPE_GUARD = { drop: 0.088, from: 1.75, to: 2.35, tuck: 0.2 };
 /** The rim along the edge: how far it turns in under the shell, ahead and at the nape, and up. */
 export const RIM = { in: [0.006, 0.016], up: 0.003 };
 /**
  * The temple rails, a blade laid on the shell from the brow to behind the ears: the angle they end at, how
  * far they rise over the belt on the way (`rise`), then over the nose, at the temples and at the tip,
  * how high they are and how far their upper edge stands out (`foot` of it at the lower one, over the rim).
- * `ledge`: how far over that edge they go back into the shell, `sunk` in it, so no tip stands off it.
+ * They meet over the nose in a point. `ledge`: how far over that edge they go back into the shell, `sunk` in it, so no tip stands off it.
  */
 export const RAIL = {
-  ...{ end: 2.5, rise: 0.084, temple: 0.55, foot: 0.12 },
-  high: [0.04, 0.062, 0.004],
-  out: [0.013, 0.021, 0.006],
-  ...{ ledge: 0.007, sunk: 0.004 },
+  ...{ end: 2.5, rise: 0.084, temple: 0.6, foot: 0.12 },
+  high: [0.018, 0.07, 0.003],
+  out: [0.014, 0.023, 0.004],
+  ...{ ledge: 0.008, sunk: 0.012 },
 };
 /**
  * The locks' roots under the edge at the back: the angle from which they are the shell's (the ones by

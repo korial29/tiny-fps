@@ -39,7 +39,7 @@ const mid = (): Conquest => play(START(7), c => c.turn >= 4 && c.phase == 'pick'
 const defence = (role: number): Conquest => {
   for (let seed = 1; ; seed++) {
     const c = play(START(seed, role), c => c.phase == 'fight', true);
-    if (c.phase == 'fight') {
+    if (c.phase == 'fight' && c.pending?.kind == 'counter') {
       return c;
     }
   }

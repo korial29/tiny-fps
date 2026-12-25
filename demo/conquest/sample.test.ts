@@ -60,4 +60,10 @@ describe('the dev samples', () => {
     expect(sample('briefing', 'hyoko', 'cinder-roof').target).toBe('cinder-roof');
     expect(sample('briefing', 'hyoko', 'nowhere').target).toBe(sample('briefing', 'hyoko').target);
   });
+
+  it('shows a counter-attack as the defence, not the first raid met, for each faction', () => {
+    for (const faction of ['terran', 'hyoko', 'krigare']) {
+      expect(sample('defence', faction).c?.pending?.kind).toBe('counter');
+    }
+  });
 });

@@ -36,6 +36,8 @@ const SHARED = {
     'shared/maths/hash.ts',
     'shared/moon.ts',
   ],
+  // The Dreadnought's yard: its places, which its room and the bots in the entry play on. No drawing.
+  'client/yard/index.ts': ['shared/yard/data.ts'],
   // The open Seraphfall's scenery: the sides' tint (TEAM_TINT), a constant of the map's hub, which
   // the entry's maps read too.
   'client/seraph/open/sanctuary.ts': ['shared/map.ts'],

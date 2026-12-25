@@ -83,11 +83,15 @@ export const CELLS: readonly (readonly [number, number])[] = [
   [65.4, 129],
 ];
 
-/** The paints of its scenery (client/yard/), slots of the shader's palette (WorldDef.tints): the Terrans' cobalt, warning yellow, gunmetal, olive, soot. */
-export const PAINTS: Readonly<Record<'cobalt' | 'hazard' | 'gun' | 'olive' | 'soot', Vec3>> = {
+/** The paints of its scenery (client/yard/), slots of the shader's palette (WorldDef.tints): the Terrans' cobalt, warning yellow, gunmetal, olive, soot, and slabs pressed by its feet, freshly and some time ago. */
+export const PAINTS: Readonly<
+  Record<'cobalt' | 'hazard' | 'gun' | 'olive' | 'soot' | 'print' | 'worn', Vec3>
+> = {
   cobalt: [0.07, 0.17, 0.62],
   hazard: [1, 0.62, 0.05],
   gun: [0.36, 0.4, 0.46],
   olive: [0.34, 0.39, 0.24],
   soot: [0.07, 0.075, 0.09],
+  print: [0.3, 0.29, 0.28],
+  worn: [0.5, 0.49, 0.47],
 };

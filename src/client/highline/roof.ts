@@ -200,7 +200,7 @@ export const rooftops = (
   for (const b of map) {
     if (isCrate(b, def.floor)) {
       unit(t, b);
-    } else if (b.slick && b.max[1] - b.min[1] >= 10) {
+    } else if (b.slick && b.max[1] - b.min[1] >= 10 && (!def.yard || b.max[0] - b.min[0] < 2)) {
       aerials(o, b);
     }
   }

@@ -10,14 +10,14 @@ import { toward } from '../../../bot/geometry';
 import { STEP_H, TICK_HZ } from '../../../constants/core';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../../../constants/movement';
 import { hash } from '../../../maths/hash';
-import { floorAt, forward, stumble } from '../../../physics';
+import { floorAt, forward } from '../../../physics';
 import { ARM } from '../../../protocol/arm';
 import { FRAG } from '../../../protocol/text';
 import type { PlayerState } from '../../../types';
 import { hidden } from '../../../world';
 import type { Room } from '../../../room';
 import type { Player } from '../../shared';
-import { apart, sees, throwOff, wound } from '../body';
+import { apart, sees, knock, throwOff, wound } from '../body';
 
 /** Tells its missiles: two at `foe`, where he stands and a second down his run, one at each other red, the rest round him. */
 export const salvo = (room: Room, throne: Throne, foe: Player, up: readonly Player[]): void => {
@@ -72,7 +72,7 @@ export const stomp = (room: Room, boss: Player, up: readonly Player[]): void => 
     if (d <= STOMP.from && Math.abs(q.y - p.y) < LEVEL && sees(room, p, q)) {
       const [dx, dz] = [(q.x - p.x) / (d || 1), (q.z - p.z) / (d || 1)];
       if (wound(room, boss, foe, STOMP.hit, FRAG.FIST, dx, dz, ARM.FISTS)) {
-        throwOff(p, q, STOMP.stun, STOMP.push);
+        throwOff(boss, foe, STOMP.stun, STOMP.push);
       }
     }
   }
@@ -146,7 +146,7 @@ export const ram = (
     const side = dx * fz - dz * fx >= 0 ? 1 : -1;
     const [sx, sz] = [(fx + fz * side) / Math.SQRT2, (fz - fx * side) / Math.SQRT2];
     if (wound(room, boss, foe, RAM.hit, FRAG.VEHICLE, sx, sz, ARM.FISTS)) {
-      stumble(q, sx, sz, STUMBLE_TICKS, STUMBLE_KNOCK * 1.3);
+      knock(boss, foe, sx, sz, STUMBLE_TICKS, STUMBLE_KNOCK * 1.3);
       q.zap = false;
     }
   }

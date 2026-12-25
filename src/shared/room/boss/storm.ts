@@ -35,7 +35,7 @@ export const fall = (room: Room, throne: Throne, boss: Player, reds: readonly Pl
       }
       const [dx, dz] = [(q.x - s.x) / (d || 1), (q.z - s.z) / (d || 1)];
       if (wound(room, boss, foe, BOLT_HIT, FRAG.RAIL, dx, dz, ARM.RAIL)) {
-        throwOff(boss.state, q, BOLT_STUN, STUMBLE_SPEED);
+        throwOff(boss, foe, BOLT_STUN, STUMBLE_SPEED);
         q.zap = !!q.stun;
       }
     }

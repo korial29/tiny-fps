@@ -104,6 +104,13 @@ pure: the rows turn on the snapshots' tick, whole turns in its 65,536). Damage f
 count; each time it is worth a stone, the standing stone nearest the shooter's bearing breaks and
 takes `STONE_BURST` more off the bar. Damage and bursts together empty the bar as the last stones go,
 so the shell bares him as the bar drains. No posture and no knee in this phase: GATHER is his pause.
+**Nobody goes in.** From its lock till the bar is empty, however few stones are left, no body's middle
+comes within `WARD_R`, 2.45 m of his axis (`SHELL_R`, 2.05 m, the blocks' corners as drawn, and
+`PLAYER_R`), at any height: its top holds nobody. Who it shuts on is pushed out 0.1 m a tick. The host
+and the prediction run `ward()` (`src/shared/boss/ward.ts`) after each step, from the snapshot's phase,
+act and time. The katana (3 m and more) and the claws (2.8) reach him from there; the fists (1.8)
+strike the stones, which counts as him. He is open again at once when BROKEN.
+
 Who touches the shell is pushed out (a stumble, no damage), told 0.6 s ahead by a burst with no
 ball (`BURST.PUSH`), 2 s at least between two.
 

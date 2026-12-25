@@ -1,6 +1,7 @@
 // The bots in the Dictator's fight (mode 'boss', boss/): pure choices the bots make by its phase.
 // Red's spots round him in the duel and round his shell, his choice of a foe and the cut his katana makes at a distance, the guards' posts. The bot goes by them (boss/goal.ts).
 import type { Lair } from '../../boss/data';
+import { WARD_R } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
 import { forward, norm } from '../../physics/maths';
 import { swingOf } from '../../blade';
@@ -35,6 +36,8 @@ import {
   NEMESIS_TICKS,
   REACH,
   RETREAT,
+  SKIRT_R,
+  SKIRT_TURN,
   STORM_WAIT,
   SURROUND,
 } from './data';
@@ -239,6 +242,29 @@ export const ringSpot = (me: Seen, reds: readonly Seen[], him: Seen, home: Vec3)
       ];
   const [fx, fz] = forward(yaw);
   return [q.x + fx * r, q.y, q.z + fz * r];
+};
+
+/** Radians round the shell past which one side is as good as the other. */
+const FACING = 2.4;
+
+/**
+ * The way to `to` round the shell at `arena`: `to` itself when the straight line from `p` keeps off
+ * the stones, else a corner on the shorter side of them, or by its `id` when both are about as long: it must not change its mind.
+ */
+export const skirt = (p: PlayerState, to: Vec3, arena: Vec3, id: number): Vec3 => {
+  const [ax, , az] = arena;
+  const [ux, uz] = [to[0] - p.x, to[2] - p.z];
+  const l2 = ux * ux + uz * uz;
+  const u = l2 ? Math.max(0, Math.min(1, ((ax - p.x) * ux + (az - p.z) * uz) / l2)) : 0;
+  // Past its nearest point to him, or stopping there (a blade by the stones), the line is clear.
+  if (u <= 0 || u >= 1 || flat(p.x + ux * u, p.z + uz * u, ax, az) >= WARD_R + 0.1) {
+    return to;
+  }
+  const from = toward(ax, az, p.x, p.z);
+  const off = turn(from, toward(ax, az, to[0], to[2]));
+  const side = Math.abs(off) > FACING ? (id & 1 ? 1 : -1) : Math.sign(off);
+  const [fx, fz] = forward(norm(from + side * SKIRT_TURN));
+  return [ax + fx * SKIRT_R, arena[1], az + fz * SKIRT_R];
 };
 
 /** Guard `id`'s post at `stage` of its lane (Ground.lanes), undefined past the last. */

@@ -8,10 +8,12 @@
 import { ACT, ATTACKERS, DICTATOR, PHASE } from '../../boss/data';
 import type { Seat } from '../../boss/data';
 import { GATHER_WARN } from '../../boss/acts';
+import { warded } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
 import { glory } from '../../tackle';
 import { KEY } from '../../types';
-import type { Burst, Strike } from '../../types';
+import type { Burst, PlayerState, Strike } from '../../types';
+import type { World } from '../../world';
 import { leaderOf } from '../follow';
 import { ASIDE, FORWARD, JUMP, SPRINT } from '../constants';
 import { at, flat, keysFor, toward, turn } from '../geometry';
@@ -24,6 +26,7 @@ import {
   postOf,
   retreatOf,
   ringSpot,
+  skirt,
   standoff,
   strikeIn,
   waitSpot,
@@ -72,10 +75,29 @@ export class BotBoss extends BotLand {
 
   private weave: number | undefined;
 
+  /** On its way round the shell (skirt()): it does not strafe, which would hold it on one side. */
+  private rounds = false;
+
   /** The Dictator's katana: his last lunge, dash and arc, and his combo (duelKeys()). */
   private blade = blade();
 
   protected goalOf(s: Sight): Vec3 {
+    const to = this.aimOf(s);
+    const b = s.boss;
+    const way =
+      b && s.me.id !== b.boss && warded(b)
+        ? skirt(s.me.state, to, seat(b.lair.arena), s.me.id)
+        : to;
+    this.rounds = way !== to;
+    return way;
+  }
+
+  protected dodge(w: World, p: PlayerState): number {
+    return this.rounds ? 0 : super.dodge(w, p);
+  }
+
+  /** Where it goes, whatever stands between. */
+  private aimOf(s: Sight): Vec3 {
     const b = s.boss;
     if (!b || leaderOf(s)) {
       return super.goalOf(s);

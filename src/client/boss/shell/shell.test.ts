@@ -2,11 +2,11 @@
 // locks with the shock wave, the balls are where and when the rules have them, and out of his last
 // phase nothing is drawn nor worked out.
 import { describe, expect, it, vi } from 'vitest';
-import { GATHER, ORB_R, RISE, RISE_SHOCK } from '../../../shared/boss/acts';
+import { GATHER, ORB_R, RISE, RISE_SHOCK, SHELL_R } from '../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../shared/boss/data';
 import * as flights from '../../../shared/boss/flights';
 import { BURST, burst, orbsOf } from '../../../shared/boss/orbs';
-import { STONES, WHOLE, stoneAt } from '../../../shared/boss/stones';
+import { ROWS, STONES, WHOLE, stoneAt } from '../../../shared/boss/stones';
 import { PALACE } from '../../../shared/palace/level';
 import { SPOTS } from '../../../shared/palace/data';
 import type { BossState, Burst } from '../../../shared/types';
@@ -16,7 +16,7 @@ import type { Vec3 } from '../../mesh';
 import type { Draw, Pieces } from '../../render/store';
 import { Verts } from '../../verts';
 import { locksAt, tearsAt } from './blocks';
-import { SHARDS } from './data';
+import { SHARDS, SIZES } from './data';
 import { createShell } from './shell';
 import { kitOf, warmShell } from './stone';
 
@@ -209,5 +209,13 @@ describe('the costs', () => {
       most = Math.max(most, at(t));
     }
     expect(at(GATHER - 20)).toBeLessThan(most / 2);
+  });
+});
+
+it('is drawn within the radius that keeps the bodies out', () => {
+  ROWS.forEach(({ r }, k) => {
+    const { w, h, d, lean } = SIZES[k];
+    const out = r + (d / 2) * Math.cos(lean) + (h / 2) * Math.sin(Math.abs(lean));
+    expect(Math.hypot(out, w / 2)).toBeLessThanOrEqual(SHELL_R);
   });
 });

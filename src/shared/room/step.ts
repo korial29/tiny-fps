@@ -12,6 +12,8 @@ import { leave, ride } from '../rover/seats';
 import { vacant } from '../rover/vacant';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
+import { lairOf } from '../boss';
+import { ward, warded } from '../boss/ward';
 import { rejoin } from './escort';
 import { isLong, lyingTicks } from '../respawn';
 import { comeBack } from './haven';
@@ -72,6 +74,7 @@ export const stepping = {
         }
       } else {
         const lying = p.state.down > 0;
+        const { x, z } = p.state;
         const struck = step(
           p.state,
           input,
@@ -89,6 +92,11 @@ export const stepping = {
           ],
           kitted(this, p),
         );
+        const { boss } = this.ctf;
+        if (boss && boss.boss !== p.info.id && warded(boss)) {
+          // The Dictator's shell of stones keeps him out.
+          ward(p.state, lairOf(this.mapName, this.world.def).arena, x, z);
+        }
         if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
           // His count sits at 1 until his wait is over (respawn/).
           if (this.ticks - (p.felled ?? -Infinity) >= lyingTicks(this.kit(p))) {

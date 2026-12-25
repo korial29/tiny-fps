@@ -11,6 +11,7 @@ import { BURST, orbsOf, touches } from '../../boss/orbs';
 import type { Orb } from '../../boss/orbs';
 import { GRAVITY, JUMP_SPEED, TICK_HZ } from '../../constants/core';
 import { HP_MAX } from '../../constants/health';
+import { WARD_R } from '../../boss/ward';
 import { PALACE_KEY } from '../../palace/data';
 import { PALACE } from '../../palace/level';
 import { Room } from '../../room';
@@ -203,7 +204,7 @@ describe('his shell', () => {
   it('shoves off who touches it, unhurt, told ahead', () => {
     const { room, throne, red, boss, put } = setup();
     ticks(room, 2);
-    const by = () => put(red, boss.state.x + 1.9, boss.state.z);
+    const by = () => put(red, boss.state.x + WARD_R, boss.state.z);
     by();
     room.tick();
     expect(throne.wire().bursts.map(b => b.kind)).toContain(BURST.PUSH);

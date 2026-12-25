@@ -72,7 +72,9 @@ export const STORM_WAIT = 8;
  * second's flight off and a gap a step wide; it closes in while he gathers, its guns to GATHER_AT, its
  * blades to BLADES_AT (out of the shell's shove, within a cut), and backs off the last GATHER_WARN.
  */
-export const [ORBS_AT, GATHER_AT, BLADES_AT] = [9, 6, 2.35];
+export const [ORBS_AT, GATHER_AT, BLADES_AT] = [9, 6, 2.65];
+/** On its way across the hall a bot goes round the shell that far from its axis, a corner of SKIRT_TURN radians at a time. */
+export const [SKIRT_R, SKIRT_TURN] = [3.6, 1.4];
 /**
  * Red against his balls: a bot looks ahead ORB_AHEAD ticks each ORB_LOOK, by ORB_STEP, at the ways it could
  * run, and takes the one that meets no ball, or the last; it jumps a wave ORB_JUMP ticks before it comes. It

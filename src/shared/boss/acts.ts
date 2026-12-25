@@ -145,11 +145,17 @@ export const ORBS_HURT = 0.5;
 /** What a stone that breaks takes off the bar, over the damage that broke it: its splinters hurt him alone (the user's choice). */
 export const STONE_BURST = 2;
 /**
- * A red whose middle comes within SHOVE_FROM touches the shell: told SHOVE_WIND ahead, whoever is
- * within SHOVE_R is thrown out at SHOVE_PUSH m/s, unhurt; one each SHOVE_GAP. A blade reaches him
- * from outside it (2.6 m).
+ * The shell's outside, metres from his axis: the widest row's blocks at their corners as drawn
+ * (client/boss/shell/data.ts SIZES). Nobody's body goes in (ward.ts); one it shuts on is pushed out
+ * WARD_OUT metres a tick, a run's speed.
  */
-export const [SHOVE_FROM, SHOVE_R, SHOVE_PUSH] = [2.1, 3, 11];
+export const [SHELL_R, WARD_OUT] = [2.05, 0.1];
+/**
+ * A red whose middle comes within SHOVE_FROM touches the shell: told SHOVE_WIND ahead, whoever is
+ * within SHOVE_R is thrown out at SHOVE_PUSH m/s, unhurt; one each SHOVE_GAP. SHOVE_FROM is a hand past
+ * where the shell stops a body (ward.ts WARD_R, 2.45 m); a blade reaches him from outside both (3 m).
+ */
+export const [SHOVE_FROM, SHOVE_R, SHOVE_PUSH] = [2.55, 3, 11];
 export const [SHOVE_WIND, SHOVE_GAP] = [secs(0.6), secs(2)];
 
 /** Patterns one after the other in an attack, and under half his bar. */

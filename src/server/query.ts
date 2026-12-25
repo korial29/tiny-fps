@@ -23,7 +23,7 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   if (mode !== null) {
     rules.mode = modeOf(mode);
   }
-  // Who is fought in mode 'boss' (Rules.boss): `boss=jarl`, else the Dictator.
+  // Who is fought in mode 'boss' (Rules.boss): `boss=jarl` or `boss=dreadnought`, else the Dictator.
   if (query.has('boss')) {
     rules.boss = bossOf(query.get('boss'));
   }

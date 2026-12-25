@@ -45,7 +45,7 @@ import { ARROW_FALL, FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
 import { BOUNCER, ROCKET, ROCKET_R, ROCKET_SPEED } from './rocket/constants';
 import { fanOf } from './ninja/throw';
 import { eyeHeight, gravity } from './physics';
-import { girthOf, tallOf } from './survival/crawler/body';
+import { girthOf, hullOf, tallOf } from './survival/crawler/body';
 import type { Ball, PlayerState } from './types';
 import { hidden, ray } from './world';
 import type { World } from './world';
@@ -319,7 +319,7 @@ export const blast = (w: World, c: Vec3, p: PlayerState, r = NADE_R, hp = NADE_H
   const h = tallOf(p);
   const near: Vec3 = [p.x, Math.max(p.y, Math.min(p.y + h, c[1])), p.z];
   const [dx, dy, dz] = [near[0] - c[0], near[1] - c[1], near[2] - c[2]];
-  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const d = Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - hullOf(p));
   return d >= r || (hidden(w, c, near) && hidden(w, c, [p.x, p.y + 0.7 * h, p.z]))
     ? 0
     : Math.ceil(hp * (1 - d / r));

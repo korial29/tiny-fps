@@ -165,6 +165,22 @@ export const JARL_GOAL = [
   `Hits in a row bring him to one knee; execute him when a bar is empty. Beat his two bars within ${BOSSES.jarl.time / 60} minutes.`,
 ];
 
+/** The title screen's words on the Dreadnought's fight (docs/DREADNOUGHT.md), in place of BOSS_GOAL. */
+export const DREAD_GOAL = [
+  'The Dreadnought is armoured in front: get behind it, its reactor glows in its back.',
+  'Take cover from its gun, leave the marks of its missiles, and do not stay at its feet.',
+  'After three attacks it overheats and stands still: strike from anywhere.',
+  'Its first bar empty, it charges, strikes the floor, and turns a laser: step aside, jump the wave, crouch under the beam.',
+  `Execute it when a bar is empty. Beat its two bars within ${BOSSES.dreadnought.time / 60} minutes.`,
+];
+
+/** Each boss's box on the title screen. */
+const FOES: Readonly<Record<BossKind, [abbr: string, name: string, lines: string[]]>> = {
+  dictator: ['DIC', 'The Dictator', BOSS_GOAL],
+  jarl: ['JRL', 'The Jarl', JARL_GOAL],
+  dreadnought: ['DRD', 'The Dreadnought', DREAD_GOAL],
+};
+
 /** The title screen's words on the landing (assault/), in place of GOAL's; `ranked`, the conquest's one round (Rules.landOnce). */
 export const assaultGoal = (ranked: boolean): string[] => [
   `The attackers land from the sea in barges, a wave every ${WAVE} s, and climb the hill.`,
@@ -199,7 +215,7 @@ export const modeGoal = (
       zone: ['KOH', 'King of the hill', ZONE_GOAL],
       assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
       escort: ['ESC', 'Escort', ESCORT_GOAL],
-      boss: boss === 'jarl' ? ['JRL', 'The Jarl', JARL_GOAL] : ['DIC', 'The Dictator', BOSS_GOAL],
+      boss: FOES[boss],
       assault: ['LND', 'The landing', assaultGoal(ranked)],
       tactics: ['TAC', 'Tactics', TACTICS_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>

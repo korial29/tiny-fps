@@ -15,6 +15,10 @@ type Vec3 = readonly [number, number, number];
  * radius does not widen HEAD_R: the head is the line's, a precise target.
  */
 export const headOn = (f: PlayerState, o: Vec3, d: Vec3, reach: number): boolean => {
+  if (f.dread) {
+    // A machine: no head (its reactor is its weak spot, boss/dread/armour.ts).
+    return false;
+  }
   const [r, h] = headOf(f);
   const [px, pz] = [o[0] - f.x, o[2] - f.z];
   const flat = d[0] * d[0] + d[2] * d[2];

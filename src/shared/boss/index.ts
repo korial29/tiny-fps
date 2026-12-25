@@ -1,5 +1,5 @@
-// The bosses (kinds.ts): the Jarl, chief of the Krigare (docs/JARL.md, jarl/), and
-// the Dictator, the conquest's final boss (mode 'boss', the user, 2026-12-19). Red, the player and
+// The bosses (kinds.ts): the Jarl, chief of the Krigare (docs/JARL.md, jarl/), the Dreadnought, the Terrans'
+// machine (docs/DREADNOUGHT.md, dread/), and the Dictator, the conquest's final boss (mode 'boss', the user, 2026-12-19). Red, the player and
 // his bots, fight him and his guards (blue, bots all). Phase 1: he watches from his throne, out of
 // reach, while his guards come in three waves; phase 2: he comes down and fights with the saber;
 // phase 3: he levitates and calls lightning; phase 4: a shell of stones round him, he throws balls of energy.
@@ -10,6 +10,7 @@ import type { Rules } from '../types';
 import type { WorldDef } from '../world';
 import { BARS, LAIRS, PHASE } from './data';
 import type { Lair, Seat } from './data';
+import { DREAD_LAIRS } from './dread/data';
 import { JARL_LAIRS } from './jarl/data';
 import type { BossKind } from './kinds';
 
@@ -22,6 +23,7 @@ export const barOf = (phase: number): number => BARS[phase] ?? BARS[PHASE.SABER]
 const PLACES: Readonly<Record<BossKind, Readonly<Record<string, Lair>>>> = {
   dictator: LAIRS,
   jarl: JARL_LAIRS,
+  dreadnought: DREAD_LAIRS,
 };
 
 /**

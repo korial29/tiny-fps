@@ -440,6 +440,12 @@ export interface PlayerState {
    * on the wire: the host sets it each tick, a client from the roster. Absent reads false.
    */
   giant?: boolean;
+  /**
+   * The Dreadnought (boss/dread/), whose body hits meet and men walk into is its own, 4 m tall
+   * (survival/crawler/body.ts, physics/crowd.ts). Not on the wire: the host sets it each tick, a client
+   * from the roster. Absent reads false.
+   */
+  dread?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */
@@ -741,6 +747,8 @@ export interface BossState {
   bursts: Burst[];
   /** The Jarl's own (boss/jarl/), in his phases (HUNT, RAGE) alone. */
   jarl?: JarlState;
+  /** The Dreadnought's own (boss/dread/), in its phases (FORTRESS, CORE) alone. */
+  dread?: DreadState;
 }
 
 /** The Jarl's axe thrown (docs/JARL.md), its middle now. */
@@ -775,6 +783,43 @@ export interface JarlState {
   back: boolean;
   /** The points his claws gave back to his bar this phase (FEED_MAX at most): one more, and it is seen on it. */
   fed: number;
+}
+
+/** A ring running out on the floor from where the Dreadnought struck it, `t` ticks ago (exact): its radius is boss/dread/ring.ts ringR(). */
+export interface Ring {
+  x: number;
+  y: number;
+  z: number;
+  t: number;
+}
+
+/** The last hit on the Dreadnought, for its sparks and its sound: a new one has a new `n`. */
+export interface Struck {
+  /** Counts the hits, 0 to 255 and round again. */
+  n: number;
+  /** Who struck, by id. */
+  by: number;
+  /** PLATE (boss/dread/data.ts): the front's armour, the side's, or none. */
+  plate: number;
+  /** Where it came from, as a bearing from its axis, radians. */
+  yaw: number;
+}
+
+/** What a snapshot carries of the Dreadnought beside its act (protocol/dread.ts). */
+export interface DreadState {
+  /** Attacks since it last vented, HEAT_MAX at most: the reactor's glow. */
+  heat: number;
+  /**
+   * The way of what it tells or does now, radians: its gun's line (SPIN: where the sweep starts), its
+   * charge's, its laser's. Its look (PlayerState.yaw) turns to the first two, never to the laser.
+   */
+  line: number;
+  /** The radians that line still turns by, positive to its left; 0 for a charge. */
+  arc: number;
+  /** Two beams, one each way of `line`. */
+  twin: boolean;
+  rings: Ring[];
+  hit?: Struck;
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */

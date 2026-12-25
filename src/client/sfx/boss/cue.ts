@@ -77,6 +77,10 @@ export const createBossMusic = (
     want = p;
     if (first) {
       const kind = bossIn(p);
+      if (kind === 'dreadnought') {
+        // No score of its own yet: the Dictator's is not for it.
+        return;
+      }
       pieces = kind === 'jarl' ? JARL_PIECES : PIECES;
       audio.stage((ctx, b) => {
         bus = [ctx, b];

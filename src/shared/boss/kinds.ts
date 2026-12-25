@@ -4,7 +4,7 @@
 import { ROLE } from '../kit';
 import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
 
-export const BOSS_KINDS = ['dictator', 'jarl'] as const;
+export const BOSS_KINDS = ['dictator', 'jarl', 'dreadnought'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
 
 /** Who a boss is. */
@@ -31,6 +31,12 @@ const JARL_ACTS: ReadonlySet<number> = new Set([
   ...Object.values(ACT).filter(a => a >= ACT.ROAR && a <= ACT.HOWL),
 ]);
 
+/** The Dreadnought's acts: its own, from WAKE to BEAM, and those it shares. */
+const DREAD_ACTS: ReadonlySet<number> = new Set([
+  ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...Object.values(ACT).filter(a => a >= ACT.WAKE && a <= ACT.BEAM),
+]);
+
 export const BOSSES: Readonly<Record<BossKind, Boss>> = {
   dictator: {
     name: 'The Dictator',
@@ -49,6 +55,16 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     plays: act => JARL_ACTS.has(act),
     time: 480,
     map: 'landfall',
+    reds: 4,
+  },
+  // The machine of the Terran capital, Cinder Roof (docs/DREADNOUGHT.md; the user, 2026-12-25).
+  dreadnought: {
+    name: 'The Dreadnought',
+    role: ROLE.MARINE,
+    phases: [PHASE.FORTRESS, PHASE.CORE],
+    plays: act => DREAD_ACTS.has(act),
+    time: 480,
+    map: 'highline',
     reds: 4,
   },
 };

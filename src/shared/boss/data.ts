@@ -1,4 +1,4 @@
-// The bosses' numbers: their phases and acts, and the Dictator's own (the Jarl's are in jarl/, who
+// The bosses' numbers: their phases and acts, and the Dictator's own (the Jarl's are in jarl/, the Dreadnought's in dread/, who
 // each boss is in kinds.ts). The Dictator (boss/, the conquest's final fight; the phases by the user, 2026-12-19: he
 // watches from his throne while his guards attack in waves, comes down to fight with the saber; the
 // storm, 2026-12-24; then a shell of stones and balls of energy, 2026-12-25). Those of what he does in
@@ -13,14 +13,19 @@ export const ATTACKERS = 0;
 export const DICTATOR = 1;
 
 /**
- * The Dictator's phases in order (1 to 4), then the Jarl's (HUNT, RAGE: docs/JARL.md), as
+ * The Dictator's phases in order (1 to 4), then the Jarl's (HUNT, RAGE: docs/JARL.md) and the
+ * Dreadnought's (FORTRESS, CORE: docs/DREADNOUGHT.md; 7 and 8 are nobody's), as
  * Snapshot.boss tells them (15 at most; 0 on the wire is no boss). No two bosses share one, so a
  * phase says whose it is (kinds.ts bossIn()) and nothing of one boss's is drawn for another. STORM
  * (the user, 2026-12-24): he levitates and sends intermittent lightning. SHELL (the user,
  * 2026-12-25: "a mini game where you dodge balls of energy, not rockets", "a stone construction
  * that assembles round him and protects him"): in place of his bunker and its rockets.
  */
-export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4, HUNT: 5, RAGE: 6 } as const;
+export const PHASE = {
+  ...{ THRONE: 1, SABER: 2, STORM: 3, SHELL: 4 },
+  ...{ HUNT: 5, RAGE: 6 },
+  ...{ FORTRESS: 9, CORE: 10 },
+} as const;
 
 /**
  * What he is doing, as Snapshot.boss tells it with the ticks left in it (the user, 2026-12-24: he
@@ -42,7 +47,7 @@ export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4, HUNT: 5, RAGE: 6
  *   thrown, light runs in to him: shoot (the user, 2026-12-25: "you can shoot calmly when his attack is
  *   over and he recharges his energy").
  *
- * The Jarl's own (docs/JARL.md), beside FIGHT, REST, KNEEL, BROKEN and RISE; the wire carries 127 at most:
+ * The Jarl's own (docs/JARL.md), beside FIGHT, REST, KNEEL, BROKEN and RISE; the wire carries 63 at most:
  *
  * - ROAR: the fight's start, untouchable.
  * - SWEEP_WIND, SWEEP: the great axe's wide arc told, then the blow (JarlState.back: the other way).
@@ -52,6 +57,18 @@ export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, SHELL: 4, HUNT: 5, RAGE: 6
  * - GRAB_WIND, HOLD: the open hand, then the red he lifts (JarlState.held).
  * - FLURRY: the claws' four cuts, each told by the arm that goes up.
  * - HOWL_WIND, HOWL: the howl told, then heard: it slows.
+ *
+ * The Dreadnought's own (docs/DREADNOUGHT.md), beside the same five; FIGHT is its walk between two attacks,
+ * REST its look round once it has lost its mark:
+ *
+ * - WAKE: the fight's start, its reactor lights up, untouchable.
+ * - SPIN: the rotary gun spins up, its line told (DreadState.line, and the arc it will turn by); SPRAY: the line sweeps.
+ * - MISSILES: they leave its shoulders, their marks on the floor (BossState.strikes).
+ * - STOMP_WIND, STOMP: the foot up, then down on who stayed by it.
+ * - VENT: overheated, still: it takes everything from everywhere.
+ * - RAM_WIND, RAM: the charge told along its line, then the run; a wall in the way puts it on its KNEEL.
+ * - SLAM_WIND, SLAM: the fist up, then down: a ring runs out on the floor (DreadState.rings).
+ * - BEAM_WIND, BEAM: the laser's line told, then it turns (DreadState.line, arc, twin).
  */
 export const ACT = {
   FIGHT: 0,
@@ -80,6 +97,19 @@ export const ACT = {
   FLURRY: 23,
   HOWL_WIND: 24,
   HOWL: 25,
+  WAKE: 26,
+  SPIN: 27,
+  SPRAY: 28,
+  MISSILES: 29,
+  STOMP_WIND: 30,
+  STOMP: 31,
+  VENT: 32,
+  RAM_WIND: 33,
+  RAM: 34,
+  SLAM_WIND: 35,
+  SLAM: 36,
+  BEAM_WIND: 37,
+  BEAM: 38,
 } as const;
 
 /**
@@ -98,6 +128,9 @@ export const BARS: Readonly<Record<number, number>> = {
   // 233 s with these, for the 4 to 5 minutes asked for.
   [PHASE.HUNT]: 440,
   [PHASE.RAGE]: 410,
+  // The Dreadnought's (docs/DREADNOUGHT.md), as proposed.
+  [PHASE.FORTRESS]: 420,
+  [PHASE.CORE]: 380,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

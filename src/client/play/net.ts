@@ -57,6 +57,7 @@ import {
   isEscortLook,
   isFfa,
   officerId,
+  dreadId,
   jarlId,
   chiefTold,
   setBoss,
@@ -206,8 +207,9 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
-        // Nor is the Jarl's.
+        // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
+        s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));
         predictor.snapshot(s, performance.now());
         bossBar?.show(
           s.boss,

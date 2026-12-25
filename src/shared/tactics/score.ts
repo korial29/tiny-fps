@@ -2,6 +2,7 @@
 // they earn, a side wiped out, and the winner handed to the room. No DOM.
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
+import { bountyOf } from './bounty';
 import { WIN_HOLD } from './data';
 import type { SquadKind } from './data';
 import { capture, majority, winnerOf, wipedOf } from './points';
@@ -26,8 +27,19 @@ export const createScore = (o: {
   let wiped = false;
   /** Each side's fighters up at the last tick. */
   let upNow = [0, 0];
+  /** The fighters whose bounty is paid this tick: one each, a body back on its feet in it too. */
+  const paid = new Set<number>();
   // Seated crews take no point, and are no fighter up (the user, 2026-12-22).
   const foot = () => room.players().filter(p => !isCrew(p.info.id));
+
+  // The side behind is paid for each fighter it puts down: no fall, own blast nor crew.
+  room.onDown = (foe, by) => {
+    const { id, team } = foe.info;
+    if (by && by.info.team !== team && !isCrew(id) && !paid.has(id)) {
+      paid.add(id);
+      bank[by.info.team] += bountyOf(held, by.info.team);
+    }
+  };
 
   return {
     held: () => held,
@@ -39,9 +51,11 @@ export const createScore = (o: {
       held.fill(0);
       winner = -1;
       wiped = false;
+      paid.clear();
     },
     /** A tick of the points: who takes them, the majority's seconds, each side's income. */
     earn() {
+      paid.clear();
       const points = o.points();
       const runners = foot().map(p => ({ team: p.info.team, ...p.state }));
       capture(points, runners, 1 / TICK_HZ, rate);

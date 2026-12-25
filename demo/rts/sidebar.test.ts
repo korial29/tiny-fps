@@ -8,12 +8,12 @@ import { createControl } from './control/control';
 import { hitAt, hoverAt } from './hits';
 import type { View } from './marks';
 import { RADAR_H, RADAR_W, fitOf, fromRadar, toRadar } from './radar';
-import { cardHtml, createSidebar, slotsHtml } from './sidebar';
+import { cardHtml, createSidebar, pointsHtml, slotsHtml } from './sidebar';
 import { jeepPrice } from './vehicles/garage';
 import { motorHtml } from './vehicles/tiles';
 import type { Motor } from './vehicles/tiles';
 import type { TacticsVehicle } from '../../src/shared/protocol/vehicles';
-import { FORWARD_DELAY, GENERATOR_CUT, RADAR_R } from '../../src/shared/tactics/data';
+import { FORWARD_DELAY, GENERATOR_CUT, KILL_BOUNTY, RADAR_R } from '../../src/shared/tactics/data';
 import { SHOP } from '../../src/shared/tactics/force';
 import { VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
 import type { Sidebar } from './sidebar';
@@ -96,6 +96,15 @@ describe('the sidebar', () => {
       expect(flank).toContain(`${FORWARD_DELAY} s later`);
     }
     expect(titles[0]).toContain(`within ${RADAR_R} m`);
+  });
+
+  it('says what a kill brings while our side is behind, nothing otherwise', () => {
+    const behind = pointsHtml({ ...shown(90), bounty: KILL_BOUNTY });
+    expect(behind).toContain(`<em>+${KILL_BOUNTY} a kill</em>`);
+    expect(behind).toContain(`brings ${KILL_BOUNTY} points`);
+    for (const s of [shown(90), { ...shown(90), bounty: 0 }]) {
+      expect(pointsHtml(s)).not.toContain('kill');
+    }
   });
 
   it('tells a squad’s name, fighters and drop, its number its own, and sells nothing', () => {

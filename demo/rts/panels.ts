@@ -7,6 +7,7 @@ import { pitchOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control/control';
 import { TEAM_COLOR } from '../../src/shared/constants/core';
+import { bountyOf } from '../../src/shared/tactics/bounty';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import type { Shop } from '../../src/shared/tactics/force';
 import { holds } from '../../src/shared/tactics/reinforce';
@@ -85,6 +86,7 @@ export const createPanels = (o: {
         ? {
             bank: tactics.bank()[team],
             income: tactics.income(team),
+            bounty: bountyOf(tactics.held(), team),
             kinds: kinds.map((k, t) => ({
               ...k,
               // The generator's cut off, on the card as in the room (training.ts).

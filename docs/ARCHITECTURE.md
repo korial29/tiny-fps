@@ -1434,6 +1434,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `commander.ts` `buying()`), from the first tick, one loading a kind: of the kinds it
   has fewest of, the dearest it can pay for, so one of each first. The Scouts it starts
   with wait at the base until a second squad is up.
+- **Bounty** (the user, 2026-12-25). The side behind, by `BEHIND_BY` seconds of majority
+  or more, earns `KILL_BOUNTY` points for each enemy fighter it puts down (`bounty.ts`,
+  paid by `score.ts` on `Room.onDown`): no fall, own blast nor crew. The page works its
+  tag out of the counts it already receives.
 - **Specialities** (the user, 2026-12-24), in the conquest's armies alone: the default
   kinds set none. `SquadKind.trait` (speed, health, armour), `capture` and `eyes`, tuned
   in `src/client/conquest/offensive/data.ts`, `KINDS` for every class and `TRAITS` for each:

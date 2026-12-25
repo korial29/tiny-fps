@@ -148,6 +148,9 @@ export class Room {
   /** What an arrow and a harpoon take, and the most one hit takes (room/wounds.ts): the tactics' alone, unset in every other mode. */
   wounds?: Wounds;
 
+  /** Told of each player put down, `by` whom when it was a blow of someone's (the tactics' bounty, tactics/score.ts). */
+  onDown?: (foe: Player, by?: Player) => void;
+
   /**
    * Who a mode plays in place of his bot, by id (the tactics' drivers, pilots and gunners): his input
    * this tick, null while he is out of play (nothing steps him), undefined to leave him to his bot.

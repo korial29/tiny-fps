@@ -23,6 +23,8 @@ export interface Sidebar {
   /** Our side's reinforcement points, and what it earns a second. */
   bank: number;
   income: number;
+  /** The points a kill brings it now, while it is behind (bounty.ts). */
+  bounty?: number;
   /** The kinds sold at `cost`, `price` the same or Infinity with every slot taken (recruit.ts recruitCost()). */
   kinds: readonly {
     name: string;
@@ -83,8 +85,17 @@ const ABOUT = {
 } as const;
 
 /** The points and what they earn. */
-export const pointsHtml = (s: Sidebar): string =>
-  `<div class="points" data-tip="${tip('Points', '', 'They buy new squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
+export const pointsHtml = (s: Sidebar): string => {
+  const about =
+    'They buy new squads. Each point you hold brings more.' +
+    (s.bounty
+      ? ` Your side is behind: each enemy fighter it puts down brings ${s.bounty} points.`
+      : '');
+  return (
+    `<div class="points" data-tip="${tip('Points', '', about)}"><b>${Math.floor(s.bank)}</b>` +
+    `${s.bounty ? `<em>+${s.bounty} a kill</em>` : ''}<small>+${s.income}/s</small></div>`
+  );
+};
 
 /** The cards' title, with the squad slots taken, those being loaded with them. */
 export const slotsHtml = (s: Sidebar): string => {

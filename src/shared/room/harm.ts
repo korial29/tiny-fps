@@ -275,6 +275,7 @@ export const harming = {
     if (standing) {
       foe.felled = this.ticks;
       this.ctf.downed(foe.info.id);
+      this.onDown?.(foe, by);
     }
     const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;
     if (by && n && !quiet) {

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { rulesOf } from '../../src/client/conquest/state';
+import { parse } from '../../src/client/conquest/store';
 import { ROLE } from '../../src/shared/kit';
 import { sample } from './sample';
 import { viewOf } from './view';
@@ -15,6 +17,18 @@ describe('the dev samples', () => {
     expect(sample('done').c?.phase).toBe('done');
     expect(sample('map').c?.phase).toBe('pick');
     expect(sample('briefing').target).toBeDefined();
+  });
+
+  it('give the Jarl’s briefing a faction that attacks Driftwood Cove, never the Krigare', () => {
+    for (const [faction, role] of [
+      [undefined, ROLE.MARINE],
+      ['hyoko', ROLE.NINJA],
+      ['krigare', ROLE.MARINE],
+    ] as const) {
+      const c = sample('jarl', faction).c!;
+      expect([c.role, rulesOf(c)!.boss]).toEqual([role, 'jarl']);
+      expect(parse(JSON.parse(JSON.stringify(c)))?.pending).toEqual(c.pending);
+    }
   });
 
   it('give the intro and the briefing the faction asked for', () => {

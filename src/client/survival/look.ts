@@ -7,6 +7,7 @@ import { RULES, TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
 import { FFA, playerColor } from '../../shared/deathmatch';
+import type { BossKind } from '../../shared/boss/kinds';
 import type { GameMode } from '../../shared/mode';
 import { NEUTRAL_COLOR, XENOS, XENO_COLOR } from '../../shared/survival';
 import type { Vec3 } from '../mesh';
@@ -91,14 +92,21 @@ export const setOfficer = (id: number | undefined): void => {
 export const officerId = (): number | undefined => officer;
 
 let boss: number | undefined;
+let chief: BossKind = 'dictator';
 
-/** The Dictator's fight: his id as the roster told it; none in other modes or before he comes in. */
-export const setBoss = (id: number | undefined): void => {
-  boss = id;
+/** A boss's fight: his id as the roster told it, and who he is; none in other modes or before he comes in. */
+export const setBoss = (id: number | undefined, kind: BossKind = 'dictator'): void => {
+  [boss, chief] = [id, kind];
 };
 
-/** The Dictator's id (setBoss()), or undefined. */
-export const bossId = (): number | undefined => boss;
+/** The Dictator's id (setBoss()), or undefined, in another boss's fight too: his model, his sounds and his drawings ask it. */
+export const bossId = (): number | undefined => (chief === 'dictator' ? boss : undefined);
+
+/** The Jarl's id (setBoss()), or undefined. */
+export const jarlId = (): number | undefined => (chief === 'jarl' ? boss : undefined);
+
+/** The id of the boss fought, whoever he is, or undefined. */
+export const foughtId = (): number | undefined => boss;
 
 let zoneAt: [number, number, number] | undefined;
 

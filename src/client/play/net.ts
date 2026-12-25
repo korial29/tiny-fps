@@ -57,6 +57,7 @@ import {
   isEscortLook,
   isFfa,
   officerId,
+  jarlId,
   setBoss,
   offered,
   lookMode,
@@ -68,6 +69,7 @@ import {
   toldMode,
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
+import { bossOf } from '../../shared/boss/kinds';
 import type { createBossBar } from '../hud/boss/view';
 import type { createBossMusic } from '../sfx/boss/cue';
 import { seenOf } from '../boss/excite';
@@ -202,6 +204,8 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
+        // Nor is the Jarl's.
+        s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         predictor.snapshot(s, performance.now());
         bossBar?.show(s.boss, st.you.id);
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
@@ -366,7 +370,7 @@ export const createNet = (
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);
       setOfficer(m.officer);
-      setBoss(m.boss);
+      setBoss(m.boss, bossOf(m.chief));
       setVip(m.vip, m.extract);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);

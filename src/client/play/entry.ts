@@ -1,6 +1,7 @@
 import { mapKey, mapOf } from '../../shared/maps';
 import { generator } from '../../shared/gen/registry';
 import { loadGenerators } from '../../shared/gen/load';
+import { bossOf } from '../../shared/boss/kinds';
 import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setLook, setTold } from '../survival/look';
@@ -91,6 +92,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let mode = modeOf(opts.mode);
   /** The room plays conquest's progression (TinyFpsOptions.ranked): the roster's word wins. */
   let ranked = !!opts.ranked;
+  /** Who is fought in mode 'boss' (Rules.boss): the roster's word wins. */
+  let chief = bossOf(opts.boss);
   setLook(mode);
   setTold(opts.goal);
   if (isSurvival()) {
@@ -139,7 +142,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     looked(
       opts.def && drawn === opts.seed && key === mapKey(opts.map)
         ? opts.def
-        : mapOf(key, played, drawn),
+        : mapOf(key, played, drawn, chief),
     );
   const mount = (): void => {
     const n = ++mounts;
@@ -287,6 +290,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         drawn === opts.seed && key === mapKey(opts.map) ? opts.def : undefined,
         // The conquest's page keeps the character whatever the roster says of the room.
         progress || !!opts.ranked,
+        chief,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -347,11 +351,13 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         mapKey(m.map) != map ||
         modeOf(m.mode) != mode ||
         m.seed !== seed ||
+        bossOf(m.chief) != chief ||
         !!m.ranked != ranked
       ) {
         map = mapKey(m.map);
         mode = modeOf(m.mode);
         seed = m.seed;
+        chief = bossOf(m.chief);
         ranked = !!m.ranked;
         setLook(mode);
         scene?.destroy();

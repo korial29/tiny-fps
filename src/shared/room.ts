@@ -10,7 +10,8 @@ import { isEscortMode } from './vip';
 import { ESCORT_TIME, VIP_DOWNS } from './vip/data';
 import { appointVip } from './room/vip';
 import { isBoss } from './boss';
-import { BOSS_DOWNS, BOSS_MAP, BOSS_TIME } from './boss/data';
+import { BOSS_DOWNS } from './boss/data';
+import { BOSSES, bossOf } from './boss/kinds';
 import { reign } from './room/boss';
 import { isAssault } from './assault';
 import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
@@ -235,6 +236,7 @@ export class Room {
 
   /** Missing rules fall back to RULES. The map is the rules' one, unless a definition is given. */
   public constructor(rules: Partial<Rules> = {}, def?: WorldDef) {
+    const foe = BOSSES[bossOf(rules.boss)];
     this.rules = {
       ...RULES,
       ...(isSurvival(rules) ? { timeLimit: SURVIVAL_TIME } : {}),
@@ -244,16 +246,22 @@ export class Room {
         ? { scoreLimit: OFFICER_DOWNS, timeLimit: ASSASSINATION_TIME }
         : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
-      ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: BOSS_TIME, map: BOSS_MAP } : {}),
+      ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: foe.time, map: foe.map } : {}),
       ...(isAssault(rules) ? { timeLimit: rules.landOnce ? ONLY_TIME : ASSAULT_TIME } : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
-    this.world = this.built(def ?? mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
+    this.world = this.built(def ?? this.drawn(this.mapName));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
     this.guide();
+  }
+
+  /** The definition of the map `key` as this room's rules play it. */
+  drawn(key: string): WorldDef {
+    const { mode, seed, boss } = this.rules;
+    return mapOf(key, modeOf(mode), seed, bossOf(boss));
   }
 
   /** The world of `def` for this room: a ranked room's (conquest) has no racks (World.ranked). */
@@ -298,10 +306,7 @@ export class Room {
     this.next = undefined;
     const [map, world] = this.ready ?? [];
     this.ready = undefined;
-    this.world =
-      map === this.mapName && world
-        ? world
-        : this.built(mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
+    this.world = map === this.mapName && world ? world : this.built(this.drawn(this.mapName));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -318,7 +323,7 @@ export class Room {
   /** The next map's world and the bots' mesh of it, built ahead (Tranquility's mesh takes some 30 ms). */
   prepare(): void {
     if (this.next !== undefined) {
-      const world = this.built(mapOf(this.next, modeOf(this.rules.mode), this.rules.seed));
+      const world = this.built(this.drawn(this.next));
       if (isDeathmatch(this.rules)) {
         havensOf(world);
       } else if (world.camps) {

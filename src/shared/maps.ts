@@ -1,6 +1,7 @@
 // The maps a room can play, by the key `Rules.map` and the roster carry.
 import { BEACH } from './beach';
 import { BEACHHEAD } from './beachhead/level';
+import type { BossKind } from './boss/kinds';
 import { generator } from './gen/registry';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
@@ -37,6 +38,13 @@ const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
   assault: { landfall: BEACHHEAD },
 };
 
+/**
+ * A map's own variant in a boss's fight (Rules.boss), before its mode's: the closed part of Landfall
+ * where the Jarl fights goes here, at `jarl: { landfall: … }` (docs/JARL.md, lot 3). Until then he
+ * fights on the hand-made map, inside his lair's bounds (boss/jarl/data.ts LAIRS).
+ */
+const DENS: Partial<Record<BossKind, Record<string, WorldDef>>> = {};
+
 /** The fallback's warning is said once. */
 let warned = false;
 
@@ -44,11 +52,11 @@ let warned = false;
  * The map of a key, in the game `mode` when given (its variant there, the same object each call):
  * an unknown or missing key is HIGHLINE. With a `seed`, a key with a generator (gen/) gives its
  * map drawn from the seed instead, the same for every caller (the conquest's lesser territories,
- * the user, 2026-12-16). The room and the client both build their world from it, each once its
+ * the user, 2026-12-16). In mode 'boss', `boss` is who is fought: his own variant first (DENS). The room and the client both build their world from it, each once its
  * library has loaded the generators' chunk (gen/registry.ts loadGenerators()). Before that, a
  * seed plays the hand-made map, with a warning: host and client fall back alike.
  */
-export const mapOf = (key?: string, mode?: GameMode, seed?: number): WorldDef => {
+export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossKind): WorldDef => {
   const gen = generator();
   if (seed !== undefined && key !== undefined && !gen && !warned) {
     warned = true;
@@ -59,6 +67,10 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number): WorldDef =>
   const drawn = seed !== undefined && key !== undefined ? gen?.(key, seed) : undefined;
   if (drawn) {
     return drawn;
+  }
+  const den = mode === 'boss' && boss ? DENS[boss] : undefined;
+  if (den && key !== undefined && Object.hasOwn(den, key)) {
+    return den[key];
   }
   const own = mode && VARIANTS[mode];
   return (

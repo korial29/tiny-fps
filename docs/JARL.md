@@ -172,6 +172,13 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
 - **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
   axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
 
+## The start and the end (2026-12-25)
+
+- **He waits for a first person in play** (`awaits()`, `src/shared/room/boss.ts`): the room stands still, clock and bots too, until
+  a person's first input, which a page sends once its scene runs; 15 s at most (`WAIT_MOST`). Then he roars. So for
+  every boss who starts in his arena, not for the Dictator on his throne.
+- **His death is seen** for 3 s, the clock still, before the end screen (`Boss.farewell`; the Dictator's is 0).
+
 ## Telling the player
 
 The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS

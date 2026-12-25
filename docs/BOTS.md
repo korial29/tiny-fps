@@ -542,14 +542,14 @@ RAGE made harsher the same day: too mild at 0.2 downs. His claws missed for want
 their mark in reach and 48 of those out of the arc. And the howl's 2 s of slowness ended with the act and the rest after it.
 6 matches each, in the den, `BARS` unchanged; the hunt is the same in all, 144 s and 3.3 downs:
 
-| `FLURRY.turn`, pace        | after the howl | red wins | `endAt`                | rage, mean | downs in RAGE   |
-| -------------------------- | -------------- | -------- | ---------------------- | ---------- | --------------- |
-| 0.03, 4 m/s                | rest           | 6 of 6   | 165 to 399 s, mean 258 | 114 s      | 0 to 1, 0.2     |
-| 0.07, 4 m/s                | rest           | 6 of 6   | mean 284               | 140 s      | 1.2             |
-| 0.07, 5.4 m/s              | rest           | 6 of 6   | mean 274               | 130 s      | 1.2             |
-| 0.1, 5.8 m/s               | rest           | 6 of 6   | mean 283               | 139 s      | 2.2             |
-| 0.1, 5.8 m/s               | his next blow  | 6 of 6   | 191 to 449 s, mean 292 | 148 s      | 3 to 8, 4.8     |
-| **0.07, 4 m/s** (kept)     | his next blow  | 6 of 6   | 163 to 400 s, mean 264 | 120 s      | 2 to 4, 2.8     |
+| `FLURRY.turn`, pace    | after the howl | red wins | `endAt`                | rage, mean | downs in RAGE |
+| ---------------------- | -------------- | -------- | ---------------------- | ---------- | ------------- |
+| 0.03, 4 m/s            | rest           | 6 of 6   | 165 to 399 s, mean 258 | 114 s      | 0 to 1, 0.2   |
+| 0.07, 4 m/s            | rest           | 6 of 6   | mean 284               | 140 s      | 1.2           |
+| 0.07, 5.4 m/s          | rest           | 6 of 6   | mean 274               | 130 s      | 1.2           |
+| 0.1, 5.8 m/s           | rest           | 6 of 6   | mean 283               | 139 s      | 2.2           |
+| 0.1, 5.8 m/s           | his next blow  | 6 of 6   | 191 to 449 s, mean 292 | 148 s      | 3 to 8, 4.8   |
+| **0.07, 4 m/s** (kept) | his next blow  | 6 of 6   | 163 to 400 s, mean 264 | 120 s      | 2 to 4, 2.8   |
 
 In the last row the bots no longer take the howl for an opening. The bench no longer counts as `idle` a boss beaten
 (BROKEN): that flag was his last knee, 12 s long, which ends the fight as it runs out.

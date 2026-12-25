@@ -24,6 +24,7 @@ const NEVER: Record<string, string[]> = {
   dictator: Object.keys(MOVES).filter(m => m !== 'throne'),
   // The Jarl has none of the men's (jarl/acts/): the host moves him.
   jarl: Object.keys(MOVES).filter(m => !m.startsWith('jarl')),
+  dread: Object.keys(MOVES).filter(m => !m.startsWith('dread')),
 };
 
 export const MATRIX: Case[] = [

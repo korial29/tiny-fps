@@ -2,7 +2,7 @@
 // joint's rotation, in its parent's frame (the pelvis in the world), is from its first frame's,
 // along the axis it moves about most. Degrees, one number a frame.
 import { inv } from '../../../body/constants';
-import { JOINTS, PARENT, mul } from '../../../rig';
+import { PARENT, mul } from '../../../rig';
 import type { Quat } from '../../../rig';
 import type { Solved } from '../angles';
 import { NAMES } from './data';
@@ -10,8 +10,8 @@ import { NAMES } from './data';
 const D = 180 / Math.PI;
 
 /** The rotation of joint `j` in its parent's frame (the world's for the root). */
-const local = (s: Solved, j: number): Quat =>
-  PARENT[j] < 0 ? s.rot[j] : mul(inv(s.rot[PARENT[j]]), s.rot[j]);
+const local = (s: Solved, j: number, parents: readonly number[]): Quat =>
+  parents[j] < 0 ? s.rot[j] : mul(inv(s.rot[parents[j]]), s.rot[j]);
 
 /** The rotation vector of `q`, degrees: its axis scaled by its angle, the short way round. */
 const vector = ([x, y, z, w]: Quat): [number, number, number] => {
@@ -50,11 +50,15 @@ const principal = (v: [number, number, number][]): [number, number, number] => {
  */
 export const signals = (
   frames: Solved[],
+  { names, parents }: { names: readonly string[]; parents: readonly number[] } = {
+    names: NAMES,
+    parents: PARENT,
+  },
 ): { curves: Record<string, number[]>; ranges: Record<string, number> } => {
   const curves: Record<string, number[]> = {};
   const ranges: Record<string, number> = {};
-  for (let j = 0; j < JOINTS; j++) {
-    const qs = frames.map(f => local(f, j));
+  for (let j = 0; j < names.length; j++) {
+    const qs = frames.map(f => local(f, j, parents));
     const away = (from: Quat) =>
       Math.max(
         ...qs.map(q => {
@@ -64,8 +68,8 @@ export const signals = (
       );
     const v = qs.map(q => vector(mul(inv(qs[0]), q)));
     const d = principal(v);
-    curves[NAMES[j]] = v.map(p => p[0] * d[0] + p[1] * d[1] + p[2] * d[2]);
-    ranges[NAMES[j]] = Math.max(away(qs[0]), away(qs[Math.floor(qs.length / 2)]));
+    curves[names[j]] = v.map(p => p[0] * d[0] + p[1] * d[1] + p[2] * d[2]);
+    ranges[names[j]] = Math.max(away(qs[0]), away(qs[Math.floor(qs.length / 2)]));
   }
   return { curves, ranges };
 };

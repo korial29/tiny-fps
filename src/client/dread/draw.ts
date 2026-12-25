@@ -150,11 +150,20 @@ const RODS = RAMS.map(m => ({ ...m, full: Math.hypot(...sub(m.to, m.from)) })).f
   m.both ? [m, { ...m, a: m.a + 3, b: m.b + 3, from: left(m.from), to: left(m.to) }] : [m],
 );
 
-/** Draws it in the look `l` on the runner `d`, facing `yaw`, in the pose it was given or as it stands. */
-export const drawDread = (d: Dress, l: DreadLook, yaw: number): void => {
+/** Their names in the store. */
+const ramKey = (q: number, r: number, full: number, rod: boolean) =>
+  `dread ${rod ? 'rod' : 'sleeve'} ${q} ${r} ${full}`;
+const tornKey = (plate: number, q: number) => `dread torn ${plate} ${q}`;
+
+/** Draws it in the look `told` on the runner `d`, facing `yaw`, in the pose it was given or as it stands. */
+export const drawDread = (d: Dress, told: DreadLook, yaw: number): void => {
   const q = levelOf(d.lod);
   const { x, y, z } = d.r.p;
-  const s = solveDread(poseOf() ?? standing(l.open), [x, y, z], yaw);
+  // Pinned (setDread()), as its acts have it, or as it stands.
+  const on = poseOf() ? undefined : d.r.machine;
+  const l = on?.look ?? told;
+  const pose = poseOf() ?? on?.pose ?? standing(l.open);
+  const s = solveDread(pose, [x, y, z], yaw);
   drawn.at = s;
   for (const p of PARTS) {
     if (!p.when || p.when(l)) {
@@ -165,9 +174,9 @@ export const drawDread = (d: Dress, l: DreadLook, yaw: number): void => {
     }
   }
   // Its front plates off it, where the pose has them.
-  for (const { plate, at, rot } of poseOf()?.shed ?? []) {
+  for (const { plate, at, rot } of pose.shed ?? []) {
     d.rigid(
-      `dread torn ${plate} ${q}`,
+      tornKey(plate, q),
       at,
       rot,
       (o, p, r) => placeHunterPart(o, torn(plate, q), p, r),
@@ -178,10 +187,10 @@ export const drawDread = (d: Dress, l: DreadLook, yaw: number): void => {
   const side = turn(s.rot[0], [1, 0, 0]);
   for (const { a, from, b, to, r, full } of RODS) {
     const [p, e] = [carried(s, a, from), carried(s, b, to)];
-    d.rigid(`dread sleeve ${q} ${r} ${full}`, p, toward(p, e, side), (o, at, t) =>
+    d.rigid(ramKey(q, r, full, false), p, toward(p, e, side), (o, at, t) =>
       placeHunterPart(o, ram(q, r, full, false), at, t),
     );
-    d.rigid(`dread rod ${q} ${r} ${full}`, e, toward(e, p, side), (o, at, t) =>
+    d.rigid(ramKey(q, r, full, true), e, toward(e, p, side), (o, at, t) =>
       placeHunterPart(o, ram(q, r, full, true), at, t),
     );
   }
@@ -203,8 +212,15 @@ export const dreadSteps = (): (() => void)[] =>
         }
       }),
     ),
-    ...FRONT.map((_, i) => () => void torn(i, q)),
-    () => RODS.forEach(({ r, full }) => [true, false].forEach(rod => ram(q, r, full, rod))),
+    ...FRONT.map(
+      (_, i) => () => void mesh(tornKey(i, q), o => placeHunterPart(o, torn(i, q), ORIGIN, ID)),
+    ),
+    () =>
+      RODS.forEach(({ r, full }) =>
+        [true, false].forEach(rod =>
+          mesh(ramKey(q, r, full, rod), o => placeHunterPart(o, ram(q, r, full, rod), ORIGIN, ID)),
+        ),
+      ),
   ]);
 
 const loose = new Map<string, number[]>();

@@ -15,10 +15,10 @@ export const KILLER = 9;
 /** Where he comes from: metres ahead of his victim, and to his victim's left. */
 const FROM = [2.1, 0.35];
 
-/** The killer of `p`, with his katana or his fists: `step(k)` after the physics tick `k`, the lock from tick `from` on. */
-export const executioner = (p: PlayerState, blade: boolean, from: number, w: World) => {
+/** The killer of `p`, with his katana or his fists: `step(k)` after the physics tick `k`, the lock from tick `from` on; `girth`: how much further off he stands of one that wide (Kit.girth). */
+export const executioner = (p: PlayerState, blade: boolean, from: number, w: World, girth = 0) => {
   const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
-  const [on, left] = FROM;
+  const [on, left] = [FROM[0] + girth, FROM[1]];
   const me: PlayerState = {
     ...STILL,
     ...spawn(KILLER, w, 0, 0, KITS[ROLE.MARINE]),
@@ -30,7 +30,7 @@ export const executioner = (p: PlayerState, blade: boolean, from: number, w: Wor
     if (k === from) {
       const [dx, dz] = [p.x - me.x, p.z - me.z];
       const d = Math.hypot(dx, dz);
-      const v = ((d - (blade ? EXEC.REACH : EXEC.FIST)) * TICK_HZ) / GLORY_DASH / d;
+      const v = ((d - (blade ? EXEC.REACH : EXEC.FIST) - girth) * TICK_HZ) / GLORY_DASH / d;
       Object.assign(me, { lock: EXEC.TICKS, foe: p.id, exec: EXEC.KILLER });
       Object.assign(me, { vx: Math.fround(dx * v), vz: Math.fround(dz * v) });
       Object.assign(p, { lock: EXEC.TICKS, foe: KILLER, exec: EXEC.VICTIM, wield: false });

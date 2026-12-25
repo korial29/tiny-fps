@@ -64,6 +64,8 @@ import { curlsOf } from '../dictator/laugh';
 import { ACT } from '../../shared/boss/data';
 import { jarlKit } from '../jarl/kit';
 import { holderOf, jarlOf, toldOf } from '../jarl/state';
+import { dreadKit } from '../dread/kit';
+import { dreadOf, toldOf as machineTold } from '../dread/state';
 import { haltOn, smite } from './halt';
 export { FLINCH } from './data/animate';
 
@@ -73,6 +75,16 @@ const giant = (r: Runner, p: PlayerState, dt: number): void => {
     r.giant =
       jarlOf(p.id) && toldOf()
         ? jarlKit.on?.(r.giant, p, dt, { doom: r.doom, fist: r.fist, killer: r.with }, r.s)
+        : undefined;
+  }
+};
+
+/** The Dreadnought's fight on its runner `r`, `dt` seconds on (dread/acts/): nothing for anyone else. */
+const machine = (r: Runner, p: PlayerState, dt: number): void => {
+  if (r.machine || dreadOf(p.id)) {
+    r.machine =
+      dreadOf(p.id) && machineTold()
+        ? dreadKit.on?.(r.machine, p, dt, { doom: r.doom, killer: r.with })
         : undefined;
   }
 };
@@ -399,7 +411,7 @@ export const animate = (
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
         const on = book.get(p.foe ?? -1);
-        r.stooped = !!on?.deed || !!on?.giant;
+        r.stooped = !!on?.deed || !!on?.giant || !!on?.machine;
         r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else if (r.exe !== undefined) {
         const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;
@@ -465,7 +477,8 @@ export const animate = (
       }
       hanging(r, p, dt);
       giant(r, p, dt);
-      if (r.giant && p.down) {
+      machine(r, p, dt);
+      if ((r.giant || r.machine) && p.down) {
         // He tips over from his knees (stance.ts), no rag.
         r.slain ??= { at: [p.x, p.y, p.z], t: 0 };
       }
@@ -475,6 +488,7 @@ export const animate = (
       const made = createRunner(p, seat, build, look, false, false, deck);
       brood.rouse?.(made, p, dt, book);
       giant(made, p, dt);
+      machine(made, p, dt);
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;

@@ -14,6 +14,7 @@ import { analyse } from '../src/client/pose/report/motion/analyse';
 import type { Verdict } from '../src/client/pose/report/motion/analyse';
 import { MOTION } from '../src/client/pose/report/motion/data';
 import { signals } from '../src/client/pose/report/motion/signals';
+import { JUDGED, NAMED, solved } from '../src/client/pose/report/machine';
 import { ROLES, WEAPONS, load, replay } from '../src/client/pose/report/run';
 import type { Solved } from '../src/client/pose/report/angles';
 
@@ -73,14 +74,24 @@ for (const role of roles) {
         build: +(o.build == 'female'),
         weapon: o.weapon,
       },
-      f =>
+      f => {
+        const s = f.r.machine ? solved(f.r.machine, f.p) : f.s;
         frames.push({
-          pos: f.s.pos.map(v => [...v]) as Solved['pos'],
-          rot: f.s.rot.map(q => [...q]) as Solved['rot'],
-        }),
+          pos: s.pos.map(v => [...v]) as Solved['pos'],
+          rot: s.rot.map(q => [...q]) as Solved['rot'],
+        });
+      },
     );
-    const { curves, ranges } = signals(frames);
-    const verdicts = analyse(curves, fps, ranges, { allowSymmetric: o['allow-symmetric'] });
+    // The Dreadnought is judged on its own joints (machine.ts).
+    const own = role === 'dread';
+    const { curves, ranges } = signals(frames, own ? NAMED : undefined);
+    for (const j of own ? JUDGED.skip : []) {
+      delete curves[j];
+    }
+    const verdicts = analyse(curves, fps, ranges, {
+      allowSymmetric: o['allow-symmetric'],
+      ...(own ? { chains: JUDGED.chains, sides: JUDGED.sides, cycles: JUDGED.cycles } : {}),
+    });
     bad ||= verdicts.some(v => v.flags.length);
     const meta = `${role} ${move} (${o.weapon}, ${o.build}, ${fps} fps, ${frames.length} frames)`;
     out.push(o.json ? JSON.stringify({ role, move, verdicts }) : table(meta, verdicts));

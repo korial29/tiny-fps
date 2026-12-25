@@ -45,6 +45,11 @@ import { ACT, PHASE } from '../../../shared/boss/data';
 import { DOWN_TICKS } from '../../../shared/constants/guns';
 import { loadJarl } from '../../jarl/kit';
 import { tellJarl } from '../../jarl/state';
+import { loadDread } from '../../dread/kit';
+import { tellDread } from '../../dread/state';
+import type { Vec3 } from '../../mesh';
+import { DREAD_GIRTH } from '../../../shared/boss/dread/data';
+import { machined, solved } from './machine';
 import { victim } from './jarl';
 
 /** The classes by the names the command line takes. */
@@ -58,6 +63,8 @@ export const ROLES: Record<string, number> = {
   dictator: ROLE.MARINE,
   // The Krigare capital's: his own body and bones (jarl/), on his own moves alone.
   jarl: ROLE.MARINE,
+  // The Terran capital's: a machine on joints of its own (dread/, machine.ts), on its own moves alone.
+  dread: ROLE.MARINE,
 };
 
 /** The weapons a run can hold, as the state's flags put them in hand; `kit` keeps the class's own. */
@@ -106,6 +113,7 @@ export const load = async () => {
   await loadWeapons();
   await loadBrood();
   await loadJarl();
+  await loadDread();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
@@ -217,7 +225,7 @@ export const replay = (
   const other =
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
-      : m.killer && executioner(p, m.killer.blade, m.killer.from, yard);
+      : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
     looks.set(KILLER, { role: grabbed ?? ROLE.MARINE, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
@@ -243,6 +251,12 @@ export const replay = (
       if (boss) {
         setAct(...(m.acts?.(tick) ?? ([ACT.FIGHT, 0] as const)));
         setBursts(m.bursts?.(tick) ?? [], tick);
+      }
+      if (m.dread) {
+        tellDread(1, m.dread.word(tick, p) as BossState);
+        if (m.dread.dies !== undefined && tick >= m.dread.dies) {
+          p.down = Math.max(1, DOWN_TICKS - (tick - m.dread.dies));
+        }
       }
       if (m.jarl) {
         tellJarl(1, m.jarl.word(tick, p) as BossState);
@@ -279,16 +293,20 @@ export const replay = (
   setBursts([], 0);
   setLanding(undefined);
   tellJarl(undefined, undefined);
+  tellDread(undefined, undefined);
 };
 
 /** Plays the move and checks every frame. load() must have run. */
 export const play = (o: Options): Checked[] => {
   const out: Checked[] = [];
+  const soles: (Vec3[] | undefined)[] = [];
   replay(o, ({ i, p, r, s, role, table }) =>
     out.push({
       i,
       mode: p.mode,
-      out: [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
+      out: r.machine
+        ? machined(r.machine, p, solved(r.machine, p), soles)
+        : [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
     }),
   );
   return out;

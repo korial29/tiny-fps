@@ -92,7 +92,7 @@ const fatten = (out: number[], from: number) => {
 /** All his locks at the level `lod` into `m`, a part a side as the helmet's; each of them. */
 export function locks(m: Model): Strand[] {
   const strands: Strand[] = [];
-  const sides = m.lod ? 7 : 4;
+  const sides = m.lod ? 8 : 4;
   for (const s of [-1, 1]) {
     part(m, 'Dreads' + s);
     DREADS.forEach(([degrees, length, , bands, chest], j) => {
@@ -131,7 +131,7 @@ export function locks(m: Model): Strand[] {
       const path = over(s, j);
       const [at, length] = measured(path);
       const from = m.out.length;
-      lock(m, at, length, bands, j + 1, m.lod ? 13 : 6, sides);
+      lock(m, at, length, bands, j + 1, m.lod ? 15 : 6, sides);
       fatten(m.out, from);
       // On the scalp as far as it lies there: the points of over() before its fall.
       const lying = measured(path.slice(0, LYING))[1];

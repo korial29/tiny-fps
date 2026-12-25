@@ -29,8 +29,8 @@ export const NECK_SPOTS = 1.6;
 /** How much more his face takes of the body's darker blotches, as a limb does. */
 export const BLOTCH = 0.16;
 /** The crown's plates and spikes, the bracers' worn metal (2026-12-24; blue-black horn before): in their grooves and at their foot, on their faces. */
-export const WORN: Vec3 = [0.06, 0.062, 0.058];
-export const WORN_LIGHT: Vec3 = [0.25, 0.27, 0.255];
+export const WORN: Vec3 = [0.045, 0.045, 0.042];
+export const WORN_LIGHT: Vec3 = [0.165, 0.17, 0.16];
 /** The sockets' black, the mouth's gums and throat, the fangs' bone and their roots. */
 export const SOCKET: Vec3 = [0.012, 0.014, 0.02];
 export const GUM: Vec3 = [0.2, 0.075, 0.105];
@@ -84,11 +84,11 @@ export const EYE = {
 export const HOLLOW = { long: 1.4, high: 2.3, deep: 0.029 };
 /** The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out. */
 export const BROW: [number, number, number, number][] = [
-  [0.004, 1.822, 0.013, 0.018],
-  [0.03, 1.827, 0.019, 0.019],
-  [0.06, 1.843, 0.021, 0.015],
-  [0.092, 1.858, 0.018, 0.007],
-  [0.118, 1.858, 0.01, -0.003],
+  [0.002, 1.822, 0.012, 0.012],
+  [0.03, 1.827, 0.019, 0.01],
+  [0.06, 1.843, 0.022, 0.004],
+  [0.092, 1.856, 0.018, -0.003],
+  [0.118, 1.852, 0.007, -0.006],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */

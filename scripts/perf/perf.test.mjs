@@ -719,7 +719,7 @@ describe('spots', () => {
       'utf8',
     );
     // The page names the boss to the world, the room and the client alike.
-    expect(page).toMatch(/map == BOSSES\.jarl\.map \? \('jarl' as const\)/);
+    expect(page).toMatch(/BOSS_KINDS\.find\(k => k != 'dictator' && BOSSES\[k\]\.map == map\)/);
     expect(mapOf('landfall', 'boss', undefined, 'jarl')).not.toBe(mapOf('landfall', 'boss'));
   });
 

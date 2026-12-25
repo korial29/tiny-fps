@@ -13,6 +13,7 @@ import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
 import {
+  bossAt,
   BOTS,
   CAPITAL,
   capitalMode,
@@ -355,9 +356,15 @@ const LIMITS: Record<GameMode, number> = {
 const TIMES: Partial<Record<GameMode, number>> = {
   assassination: ASSASSINATION_TIME,
   escort: ESCORT_TIME,
-  // The only boss a pending match fights is the Jarl (the Dictator's fight is palace.ts).
-  boss: BOSSES.jarl.time,
+  // Each capital's boss sets his own (rulesOf()).
+  boss: 0,
   assault: ONLY_TIME,
+};
+
+/** The capital's boss and his clock. */
+const bossRules = (territory: string): Partial<Rules> => {
+  const boss = bossAt(territory)!;
+  return { boss, timeLimit: BOSSES[boss].time };
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, its bots, the level, the waves of a raid. */
@@ -380,9 +387,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       // and the rank's weapons are conquest's alone (the user, 2026-12-16).
       ranked: true,
       botRankSpread: spreadOf(c),
-      // Driftwood Cove's attack is the Jarl's fight (capitalMode()).
-      ...(mode == 'boss' ? { boss: 'jarl' as const } : {}),
-      // A rival's capital is guarded by its champion (room/champion.ts); the Jarl guards his own.
+      // A rival's capital is guarded by its champion (room/champion.ts), or by its boss (capitalMode()).
       ...(isCapital(p) && mode != 'boss' ? { champion: CHAMPION_RANKS } : {}),
       // A counter-attack on Landfall's capital: the rival lands first, the player defends.
       ...(p.kind == 'counter' && p.mode == 'assault' ? { landFirst: 1 } : {}),
@@ -396,6 +401,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
             scoreLimit: LIMITS[mode],
             timeLimit: TIMES[mode] ?? MATCH_TIME,
           }),
+      ...(mode == 'boss' ? bossRules(p.territory) : {}),
     }
   );
 };

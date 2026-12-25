@@ -9,6 +9,7 @@ import {
   POOLS,
   SKILLS,
   TERRITORIES,
+  bossAt,
   capitalMode,
   landsAt,
 } from './data';
@@ -73,9 +74,18 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
   );
 };
 
-/** An attack on Driftwood Cove saved as the landing, before the Jarl took it (2026-12-25): his fight. */
+/**
+ * An attack on a capital saved as the match it was before its boss took it (2026-12-25: the landing
+ * on Driftwood Cove, capture the flag on Cinder Roof): his fight.
+ */
 const upgraded = (p: Pending | undefined): Pending | undefined =>
-  p?.kind == 'attack' && p.mode == 'assault' && landsAt(p.territory) ? { ...p, mode: 'boss' } : p;
+  p?.kind == 'attack' &&
+  p.enemy !== undefined &&
+  CAPITAL[p.enemy] == p.territory &&
+  bossAt(p.territory) &&
+  p.mode == (landsAt(p.territory) ? 'assault' : 'ctf')
+    ? { ...p, mode: 'boss' }
+    : p;
 
 const changeOk = (e: Partial<Change>): boolean =>
   !!e &&

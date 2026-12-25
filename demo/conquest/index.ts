@@ -12,8 +12,6 @@ import { twice } from '../../src/shared/twice';
 import { LOST_SHOWN, tellLost } from '../lobby/lost';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
-import { BOSSES } from '../../src/shared/boss/kinds';
-import type { BossKind } from '../../src/shared/boss/kinds';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
 import { TERRITORIES, streakBonus } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
@@ -154,8 +152,6 @@ export const createConquest = (page: Page) => {
   };
   /** A fight started straight from a sample (debug()) never takes the saved conquest's place. */
   let unsaved = false;
-  /** The boss a sample fights in place of its pending match's (?conquest=dreadnought). */
-  let chief: BossKind | undefined;
   const keep = (c: Conquest | undefined) => {
     if (unsaved) {
       return;
@@ -191,8 +187,7 @@ export const createConquest = (page: Page) => {
         .then(() => fight(c));
       return;
     }
-    const rules = { ...rulesOf(c)!, ...(chief && { boss: chief, timeLimit: BOSSES[chief].time }) };
-    play(c, rules, quitNoteOf(c.pending!), (won, stars, game) =>
+    play(c, rulesOf(c)!, quitNoteOf(c.pending!), (won, stars, game) =>
       after(c, won, stars, game.nemesis()),
     );
   };
@@ -529,7 +524,6 @@ export const createConquest = (page: Page) => {
      */
     debug: (want: Sample, faction?: string, territory?: string, now = false) => {
       const s = sample(want, faction, territory);
-      chief = want == 'dreadnought' ? want : undefined;
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;

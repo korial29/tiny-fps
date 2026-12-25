@@ -4,6 +4,7 @@
 import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
+import { BOSS_NAMES } from './names';
 
 export const BOSS_KINDS = ['dictator', 'jarl', 'dreadnought'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
@@ -42,7 +43,7 @@ const DREAD_ACTS: ReadonlySet<number> = new Set([
 
 export const BOSSES: Readonly<Record<BossKind, Boss>> = {
   dictator: {
-    name: 'The Dictator',
+    name: BOSS_NAMES.dictator,
     role: BOSS_ROLE,
     phases: [PHASE.THRONE, PHASE.SABER, PHASE.STORM, PHASE.SHELL],
     plays: act => act <= ACT.GATHER,
@@ -53,7 +54,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
   },
   // The chief of the Krigare capital, Driftwood Cove (docs/JARL.md; the user, 2026-12-25).
   jarl: {
-    name: 'The Jarl',
+    name: BOSS_NAMES.jarl,
     role: ROLE.HUNTER,
     phases: [PHASE.HUNT, PHASE.RAGE],
     plays: act => JARL_ACTS.has(act),
@@ -64,7 +65,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
   },
   // The machine of the Terran capital, Cinder Roof (docs/DREADNOUGHT.md; the user, 2026-12-25).
   dreadnought: {
-    name: 'The Dreadnought',
+    name: BOSS_NAMES.dreadnought,
     role: ROLE.MARINE,
     phases: [PHASE.FORTRESS, PHASE.CORE],
     plays: act => DREAD_ACTS.has(act),

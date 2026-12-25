@@ -2,6 +2,7 @@
 // delegation, 2026-12-18): the kind of match, the foes and their ranks, the capital's prize and the
 // streak bonus. Pure: the map only lays the lines out.
 import {
+  bossAt,
   BOTS,
   CAPITAL,
   POOLS,
@@ -15,6 +16,7 @@ import { glyphs } from '../../../src/client/conquest/stars';
 import { poolOn } from '../../../src/client/conquest/enemy';
 import type { Conquest, Mission } from '../../../src/client/conquest/types';
 import { BOSSES } from '../../../src/shared/boss/kinds';
+import { BOSS_NAMES } from '../../../src/shared/boss/names';
 import { RANK_MAX } from '../../../src/shared/rank/data';
 
 /** A mode in a tip's words. */
@@ -25,8 +27,8 @@ const MODE_WORDS: Record<Mission, string> = {
   zone: 'zone',
   assassination: 'assassination',
   escort: 'escort',
-  // The one boss an attack plays: the Dictator's fight is the palace's.
-  boss: 'the Jarl',
+  // Named by the capital's boss (bossAt()).
+  boss: 'boss',
   assault: 'the landing',
   tactics: 'tactics',
   offensive: 'offensive',
@@ -37,7 +39,7 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const enemy = c.owners[id] ?? NEUTRAL;
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
   // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
-  // capital's only capture the flag, the Jarl on Landfall's).
+  // capital's only its boss, or capture the flag).
   const fresh = (all: readonly Mission[]) => {
     const pool = poolOn(all, id);
     return pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
@@ -48,6 +50,9 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
       : CAPITAL[enemy] == id
         ? [capitalMode(id)]
         : fresh(POOLS.rival);
+  const boss = modes.includes('boss') ? bossAt(id) : undefined;
+  const words = (m: Mission) =>
+    m == 'boss' && boss ? BOSS_NAMES[boss].replace('The', 'the') : MODE_WORDS[m];
   const foes = [
     ...new Set(
       // The offensive's foes are squads (offensive/army.ts): the other modes' bots are counted.
@@ -60,11 +65,11 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   );
   const lines = [
     enemy == NEUTRAL
-      ? `Mercenaries ${modes.map(m => MODE_WORDS[m]).join(' or ')}`
-      : `${FACTION_NAMES[enemy]} ${modes.map(m => MODE_WORDS[m]).join(' or ')}`,
+      ? `Mercenaries ${modes.map(words).join(' or ')}`
+      : `${FACTION_NAMES[enemy]} ${modes.map(words).join(' or ')}`,
     // A boss has no rank and no squad: one foe, and the allies the player brings.
-    modes.includes('boss')
-      ? `1 boss · ${BOSSES.jarl.reds - 1} allies at your side`
+    boss
+      ? `1 boss · ${BOSSES[boss].reds - 1} allies at your side`
       : `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
   ];
   if (enemy != NEUTRAL && CAPITAL[enemy] == id) {

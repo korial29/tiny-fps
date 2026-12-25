@@ -1,7 +1,6 @@
 // The Dictator's palace (palace/): every place a body is put stands over a floor with room, the
 // brushes neither overlap nor leave a crack, each parkour line lands with the real physics, the
-// bunker is open to the floor (its roof, its hatch, its doors, its slit) and the throne is out of
-// any reach. The boss mode plays it by default. PALACE passed explicitly.
+// great stair is walked up from the floor and solid under, and the throne is out of any reach. The boss mode plays it by default. PALACE passed explicitly.
 import { describe, expect, it } from 'vitest';
 import { LAIRS, BOSS_MAP } from '../boss/data';
 import { DOUBLE_JUMP_SPEED, GRAB_MAX } from '../constants/movement';
@@ -10,7 +9,7 @@ import { cracks, overlaps, room as roomAt } from '../mapcheck/geometry';
 import { ARENAS, MAPS, mapOf } from '../maps';
 import { canStand, floorAt } from '../physics/collision';
 import { Room } from '../room';
-import { bodyTop, build, ray } from '../world';
+import { bodyTop, build } from '../world';
 import { Sim, toward } from '../../../test/pilot';
 import { fly } from '../../../test/routes';
 import { join } from '../../../test/room';
@@ -19,10 +18,10 @@ import type { Sight } from '../bot/types';
 import { PLAYER_R } from '../constants/core';
 import { KITS, ROLE } from '../kit';
 import { move, spawn } from '../physics';
-import { leap } from '../routes/legs';
+import { go, leap } from '../routes/legs';
 import { FLAG } from '../types';
 import type { FlagState, PlayerState } from '../types';
-import { BUNKER, GALLERY, PALACE_KEY, PARAPET, SPOTS, TOWER } from './data';
+import { COVER, GALLERY, PALACE_KEY, PARAPET, SPOTS, STAIR, TOWER } from './data';
 import type { Vec3 } from './data';
 import { JUMPS } from './jumps';
 import { PALACE } from './level';
@@ -172,7 +171,7 @@ describe("the palace: the galleries' parapet gaps", () => {
 describe("the palace: the Dictator's places", () => {
   it('stands him over a floor with room in each phase', () => {
     const lair = LAIRS[PALACE_KEY];
-    for (const seat of [lair.throne, lair.arena, lair.bunker]) {
+    for (const seat of [lair.throne, lair.arena]) {
       expect(stands(seat), `${seat}`).toBe(true);
     }
     expect(roomAt(PALACE.brushes, SPOTS.arena)).toBeGreaterThan(5);
@@ -186,26 +185,44 @@ describe("the palace: the Dictator's places", () => {
       // Within 8 m of the tower's foot: a leap carries no farther.
       .filter(
         b =>
-          b.min[2] <= BUNKER.back + 8 && b.max[0] >= -TOWER.half - 8 && b.min[0] <= TOWER.half + 8,
+          b.min[2] <= STAIR.back + 8 && b.max[0] >= -TOWER.half - 8 && b.min[0] <= TOWER.half + 8,
       )
       .map(bodyTop);
     expect(Math.max(...tops) + reach).toBeLessThan(TOWER.top);
   });
 
-  it('leaves him open in his bunker: through the slit from the floor, the doors and the hatch', () => {
-    const [x, , z] = SPOTS.bunker;
-    const chest = 1.3;
-    const seen = (from: [number, number, number]) => {
-      const d = [x - from[0], chest - from[1], z - from[2]];
-      const len = Math.hypot(...d);
-      return ray(w, from as never, d.map(v => v / len) as never, len) >= len - 0.01;
-    };
-    // From the floor before the slit, from either door, from the roof by the hatch.
-    expect(seen([0, 1.6, -12])).toBe(true);
-    expect(seen([-8, 1.6, 4])).toBe(true);
-    expect(seen([10, 1.6, (BUNKER.door[0] + BUNKER.door[1]) / 2])).toBe(true);
-    expect(seen([-10, 1.6, (BUNKER.door[0] + BUNKER.door[1]) / 2])).toBe(true);
-    expect(seen([2.2, BUNKER.roof + 1.6, z])).toBe(true);
+  // The user, 2026-12-25: his energy balls are dodged round the arena's middle, no bunker.
+  it('leaves the floor round him clear of low cover, 11 m out, and all the way to the stair', () => {
+    const [x, , z] = SPOTS.arena;
+    for (const [x0, x1, z0, z1] of [...COVER.middle, ...COVER.east]) {
+      const [dx, dz] = [Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)];
+      expect(Math.hypot(dx, dz)).toBeGreaterThan(11);
+      expect(x0 > 9 || z0 > z).toBe(true);
+    }
+  });
+});
+
+describe('the palace: the great stair', () => {
+  it('is walked up from the floor to the landing by every class, with no jump', () => {
+    for (const role of [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER]) {
+      for (const x of [-5, 0, 5]) {
+        const sim = new Sim({ ...Sim.at(w).p }, w).put(x, 0, STAIR.front + 3);
+        sim.kit = KITS[role];
+        sim.p.yaw = 0;
+        expect(fly(sim, [go(x, STAIR.back + 1, STAIR.top)]).ok, `role ${role} at ${x}`).toBe(true);
+      }
+    }
+  });
+
+  it('is solid: no floor under its landing or its steps', () => {
+    for (const [x, z] of [
+      [0, -28],
+      [7, -28],
+      [-7, -25],
+      [0, -24],
+    ]) {
+      expect(stands([x, 0, z])).toBe(false);
+    }
   });
 });
 

@@ -1,5 +1,4 @@
-// The dressing of the palace's plain blocks, so that none reads as a bare box from the floor: steel
-// ribs and a plinth band on the bunker's outer faces, a red panel under gold trims on the guards'
+// The dressing of the palace's plain blocks, so that none reads as a bare box from the floor: a red panel under gold trims on the guards'
 // rostrums, and pilasters with a gold cornice along the galleries' faces. Each lies flush or a few
 // centimetres proud of its brush: drawn only.
 import { GALLERY, ROSTRUM } from '../../shared/palace/data';

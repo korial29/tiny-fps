@@ -1,6 +1,6 @@
 // The Dictator's palace's fixed cameras (the boss mode's arena, shared/palace/: the hall along z,
-// red's terrace at the south door z 27..35 at y 1.2, the bunker at the north end z -30..-22 against
-// the throne's tower, the throne on it at (0, 10, -32); y up). Never moved to flatter a result; add
+// red's terrace at the south door z 27..35 at y 1.2, the great stair at the north end z -30..-22 against
+// the throne's tower, the bunker's place until 2026-12-25 (`bunker` and `roof` keep their views), the throne on it at (0, 10, -32); y up). Never moved to flatter a result; add
 // a camera under a new name instead. Eyes stand 1.7 m over the floor.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 /** Three ninjas cutting 3 to 4 m before the eye (scripts/perf/: a fight). */
@@ -71,6 +71,11 @@ export default {
     // On the east rostrum's top (y 2.6), looking across the bunker's roof and its hatch to the
     // tower's banners: the parkour line from the gallery to the roof.
     roof: free([14, 4.3, -25], [0, 2.5, -27], 75),
+    // The great stair: from the floor 5 m before it, east of the carpet, up to the throne; from its
+    // landing's west end across the steps and an obelisk to the hall; and its east flank close.
+    stair: free([3.2, 1.7, -17], [-0.6, 3.6, -30], 80),
+    stairtop: free([-3.5, 5.3, -29], [4, 1.6, -19], 80),
+    stairside: free([11.5, 1.7, -20.5], [6.4, 1.9, -25], 75),
     // At the tower's back edge (y 10, z -44), looking north down into the volcano's caldera and
     // its lava lake, the far ranges beyond.
     caldera: free([0, 11.7, -43.5], [0, -45, -130], 80),

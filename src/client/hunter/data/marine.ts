@@ -39,7 +39,7 @@ export const SHOULDER_LINE = { from: 1.425, sink: 0.016, sinkAt: 0.118, sinkWide
  * into the arms; 0.008 out and a tenth deeper before): how far out it stands, how much deeper it is
  * from front to back, its middle's height and half height, the runner's metres.
  */
-export const DELTOID = { out: 0.057, deep: 0.16, y: 1.41, high: 0.07 };
+export const DELTOID = { out: 0.061, deep: 0.16, y: 1.391, high: 0.066 };
 
 /**
  * The groove between the pectoral and the deltoid (the user, 2026-12-25: the arm one block with the
@@ -48,11 +48,22 @@ export const DELTOID = { out: 0.057, deep: 0.16, y: 1.41, high: 0.07 };
  * width, how much deeper the arm's own skin goes, in under the pectoral's edge; then the front of the deltoid beside it: its middle, half sizes and how far out it stands.
  */
 export const GROOVE = {
-  ...{ from: [0.178, 1.478], to: [0.205, 1.36], deep: [0.006, 0.018], tuck: 0.024, wide: 0.03 },
-  front: { x: 0.262, y: 1.415, wide: 0.036, high: 0.055, out: 0.018 },
+  ...{ from: [0.19, 1.472], to: [0.216, 1.355], deep: [0.016, 0.03], tuck: 0.024, wide: 0.027 },
+  front: { x: 0.262, y: 1.415, wide: 0.036, high: 0.055, out: 0.016 },
 };
 /** The front of the shoulder, where the middle level's faces are cut in four for it: across, up, on the marine's skin. */
 export const GROOVE_FINE = { x: [0.13, 0.22], y: [1.33, 1.45] };
+
+/**
+ * The cap of the shoulder, where the middle level's faces are cut in four too, on the marine's skin:
+ * from how far across, and up (the user, 2026-12-25: angular; a side there turned 63 degrees).
+ */
+export const CAP_FINE = { x: 0.212, y: [1.35, 1.47] };
+/**
+ * How much darker the hide is in the hollows between the muscles, in shade: the chest's groove and the
+ * arm's; and how much lighter on the arm's muscles where they stand out, in the light.
+ */
+export const HOLLOW_SHADE = { chest: 0.7, arm: 0.55, crest: 0.2 };
 
 /**
  * The hollow of the armpit (the user, 2026-12-25: still too low in the picture), the runner's metres:
@@ -78,9 +89,9 @@ export const HOLLOW = {
  * behind; the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [0, 0.064, 0.034, 0.093, 0.087],
-  [0.14, 0.071, 0.042, 0.1, 0.088],
-  [0.28, 0.05, 0.052, 0.079, 0.079],
+  [0, 0.091, 0.034, 0.093, 0.087],
+  [0.14, 0.081, 0.042, 0.1, 0.088],
+  [0.28, 0.056, 0.052, 0.079, 0.079],
   [0.41, 0.035, 0.058, 0.073, 0.074],
   [0.57, 0.048, 0.078, 0.08, 0.076],
   [0.7, 0.049, 0.074, 0.076, 0.073],
@@ -99,8 +110,8 @@ export const ARM_ROUND = 2.3;
 export const ARM_RIGHT = 1.015;
 /** Where along the arm its inside leaves the chest wall (the armpit) and is its own. */
 export const ARM_FREE = [-0.1, 0];
-/** Heights on the marine's skin where the arm gets a ring more: his are too far apart for its muscles. */
-export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];
+/** Heights on the marine's skin where the arm gets a ring more: the one his own upper arm ends on (data/muscle.ts). */
+export const ARM_RINGS = [1.092];
 
 /**
  * The pectorals (the user, 2026-12-23: less prominent; 0.074 out, their middle at 0.129, 1.371 before):

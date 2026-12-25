@@ -18,6 +18,7 @@ import {
   BICEP,
   BICEP_H,
   BICEP_Y,
+  CAP_FINE,
   DELTOID,
   FOREARM,
   FOREARM_H,
@@ -25,12 +26,15 @@ import {
   GROOVE,
   HOLLOW,
   GROOVE_FINE,
+  HOLLOW_SHADE,
   LEFT_OPEN,
   PEC,
   SHOULDER_LINE,
 } from './data/marine';
+import { ARM_SPAN } from './data/muscle';
 import { hideAt } from './model/hide';
 import { onSection } from './model/limb';
+import { muscledArms } from './model/muscle';
 
 export const bell = (x: number) => Math.exp(-x * x);
 /** How far ahead the front of the shoulder stands at `p` (GROOVE), and how much of it is the groove's. */
@@ -71,6 +75,7 @@ export function marineBuild(
 ): number[] {
   const base = body([0, 1, 3][lod]);
   const points: Vec3[] = [];
+  const facing: Vec3[] = [];
   const arm: number[] = [],
     leg: number[] = [];
   const faces: number[][] = [];
@@ -84,6 +89,7 @@ export function marineBuild(
     );
   for (let i = 0; i < base.w.length; i++) {
     points.push([base.v[6 * i], base.v[6 * i + 1], base.v[6 * i + 2]]);
+    facing.push([base.v[6 * i + 3], base.v[6 * i + 4], base.v[6 * i + 5]]);
     const a = base.j[2 * i],
       b = base.j[2 * i + 1],
       w = base.w[i];
@@ -91,6 +97,9 @@ export function marineBuild(
     leg.push((1 - w) * share(a, 'leg') + w * share(b, 'leg'));
   }
   const splits = new Map<number, number>();
+  /** On the shoulder's cap, cut finer at the middle level. */
+  const onCap = ([x, y]: Vec3) =>
+    lod === 1 && Math.abs(x) > CAP_FINE.x && y > CAP_FINE.y[0] && y < CAP_FINE.y[1];
   function mid(a: number, b: number) {
     const key = Math.min(a, b) * 1048576 + Math.max(a, b);
     const found = splits.get(key);
@@ -98,7 +107,18 @@ export function marineBuild(
       return found;
     }
     const i = points.length;
-    points.push(points[a].map((v, k) => (v + points[b][k]) / 2) as Vec3);
+    const p = points[a].map((v, k) => (v + points[b][k]) / 2) as Vec3;
+    const n = unit(facing[a].map((v, k) => v + facing[b][k]) as Vec3);
+    if (onCap(p)) {
+      // Round, not on the edge it cuts: where the planes its two ends face meet, near enough.
+      const rise = [a, b].map(e => {
+        const d = sub(points[e], p);
+        return facing[e][0] * d[0] + facing[e][1] * d[1] + facing[e][2] * d[2];
+      });
+      p.forEach((v, k) => (p[k] = v + 0.375 * (rise[0] * facing[a][k] + rise[1] * facing[b][k])));
+    }
+    points.push(p);
+    facing.push(n);
     arm.push((arm[a] + arm[b]) / 2);
     leg.push((leg[a] + leg[b]) / 2);
     splits.set(key, i);
@@ -120,9 +140,12 @@ export function marineBuild(
   }
 
   if (lod === 1) {
-    // Finer at the front of the shoulder: an edge there is cut in two, for both its faces.
+    // Finer at the front of the shoulder and over its cap: an edge there is cut in two, for both its faces.
     const fine = (a: number, b: number) => {
       const [x, y, z] = [0, 1, 2].map(k => (points[a][k] + points[b][k]) / 2);
+      if (onCap([x, y, z])) {
+        return true;
+      }
       const { x: across, y: up } = GROOVE_FINE;
       const ax = Math.abs(x);
       return z < -0.02 && ax > across[0] && ax < across[1] && y > up[0] && y < up[1];
@@ -288,6 +311,8 @@ export function marineBuild(
       p[2] += (pecSurface(p[0], p[1]) - p[2]) * influence[i];
     }
   });
+  /** How much of the hide's light is left at each point, between the muscles. */
+  const shade = vertices.map(() => 1);
   vertices.forEach((p, i) => {
     const [at, k] = onSection(p, arm[i]);
     const [out, groove] = shoulderFront(at, arm[i]);
@@ -296,7 +321,27 @@ export function marineBuild(
     const up = HOLLOW.lift * inside * bell(Math.max(0, HOLLOW.y - at[1]) / HOLLOW.under);
     vertices[i] = [at[0], at[1] + up, at[2] - out];
     influence[i] *= (1 - k) * (1 - groove);
+    shade[i] = 1 - HOLLOW_SHADE.chest * groove;
   });
+  if (lod) {
+    // His own upper arms in place of the marine's, whose few sides showed as corners.
+    const [high, low] = [ARM_SPAN[0] + 1e-6, ARM_SPAN[1] - 1e-6];
+    const gone: number[][] = [];
+    for (const face of faces.splice(0)) {
+      const his = face.every(k => arm[k] > 0.5 && points[k][1] < high && points[k][1] > low);
+      (his ? gone : faces).push(face);
+    }
+    const add = (p: Vec3, side: number, t: number, relief: number) => {
+      // Its height on the marine's skin, which tells the hide and the kit where it is.
+      points.push([side * 0.25, high - (high - low) * clamp((t - 0.1) / 1.05), 0]);
+      arm.push(1);
+      leg.push(0);
+      influence.push(0);
+      shade.push(1 + (relief < 0 ? HOLLOW_SHADE.arm : HOLLOW_SHADE.crest) * relief);
+      return vertices.push(p) - 1;
+    };
+    muscledArms(lod, gone, vertices, add, (a, b, c) => faces.push([a, b, c]));
+  }
   const normals: Vec3[] = points.map(() => [0, 0, 0]);
   for (const [a, b, c] of faces) {
     const u = sub(vertices[b], vertices[a]),
@@ -372,7 +417,8 @@ export function marineBuild(
       const tint = y < 0.145 ? graphite : hide;
       const coverage =
         tint === hide ? Math.min(1, Math.max(0, (y - 0.15) / 0.07) + arm[k] + leg[k]) : 0;
-      const [warm, thick] = hideAt(vertices[k], smooth[k][2], arm[k], leg[k]);
+      const [lit, thick] = hideAt(vertices[k], smooth[k][2], arm[k], leg[k]);
+      const warm = lit.map(c => c * shade[k]);
       if (spotted) {
         spotFaces[spotted - 1][1] += thick / 3;
       }

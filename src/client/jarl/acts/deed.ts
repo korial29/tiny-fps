@@ -23,7 +23,8 @@ import { BARED, COAST, HUNTING, INTO, RAGING, RISING, SPRAWL } from './data';
 import { LOOSE } from './fight';
 import { walk, walkOn, walking } from './gait';
 import type { Walk } from './gait';
-import { DEAD, EXECUTION, into, living, stepped, unknelt } from './moment';
+import { into, starts, ticks } from '../../boss/clock';
+import { DEAD, EXECUTION, living, stepped, unknelt } from './moment';
 import type { Moment } from './moment';
 import { sceneOf } from './scenes';
 import { shed, shedOn } from './shed';
@@ -216,23 +217,12 @@ export const giantOn = (
   const { axe } = told;
   m.axe = axe?.back ? Math.hypot(axe.x - p.x, axe.y - p.y - 1.4, axe.z - p.z) : Infinity;
   if (scene === g.scene && was) {
-    m.t += dt;
-    const on = m.left - dt;
-    m.left =
-      ends === Infinity
-        ? on
-        : Math.abs(on - ends) > 0.25
-          ? ends
-          : Math.min(Math.max(on, ends - 0.07), ends + 0.02);
-    if (!Number.isFinite(m.left) || m.left < -0.5) {
-      m.left = Infinity;
-    }
+    ticks(m, ends, dt);
   } else {
     // The same blow told again (a sweep back, a pounce after a pounce) starts anew, as any other act.
     m.after = g.scene;
     m.felled = scene === ACT.RISE && g.scene === EXECUTION;
-    m.early = Number.isFinite(m.left) ? Math.max(-0.07, Math.min(0.07, m.left - dt)) : 0;
-    [m.t, m.left, m.began] = [0, ends, ends];
+    starts(m, ends, dt);
     m.down = p.ground ? 1e-3 : 0;
     [g.from, g.before, g.apart] = [g.b, g.was, g.gap];
     g.over = was ? overOf(scene, m.after) : 0;

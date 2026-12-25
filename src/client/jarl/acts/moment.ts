@@ -4,17 +4,11 @@ import { alive } from '../../dictator/acts/moment';
 import { ease } from '../../shape/ease';
 import { plus, through } from '../../dictator/acts/body';
 import { drift, panting, shake } from '../../dictator/acts/life';
+import type { Clock } from '../../boss/clock';
 import type { Stance } from './body';
 
 /** A moment of an act. */
-export interface Moment {
-  /** Seconds since it started, and until it ends (Infinity: nobody said). */
-  t: number;
-  left: number;
-  /** Seconds the act before still had as this one was told: its clock and the host's do not agree to the frame. */
-  early: number;
-  /** The seconds it was told to have, first told. */
-  began: number;
+export interface Moment extends Clock {
   /** His own clock: what his small motions run on. */
   T: number;
   /** The act before it (ACT, or EXECUTION), and its PHASE. */
@@ -39,19 +33,6 @@ export type Scene = (m: Moment) => Stance;
 
 /** The scenes beside the acts' (ACT): executed, dead. */
 export const [EXECUTION, DEAD] = [-1, -2];
-
-/** Seconds in an act of `long` seconds, by its end when that is told: its blow is at a tick of it. */
-export const into = (m: Moment, long: number): number =>
-  Number.isFinite(m.left) ? Math.max(0, long - m.left) : m.t;
-
-/** What is left of `m.early`: a blow that goes on from one act into the next takes it back over its first moments. */
-export const carried = (m: Moment): number => m.early * Math.exp(-m.t / 0.05);
-
-/** into() an act of `long` seconds that goes on from the one before, from the very moment that one was left at. */
-export const onward = (m: Moment, long: number): number =>
-  Number.isFinite(m.left)
-    ? long - m.left - (m.early + long - m.began) * Math.exp(-m.t / 0.05)
-    : m.t - carried(m);
 
 /** How far a foot comes up on its way from `a` to `b`, `w` of the way: only if both are on the floor. */
 export const stepped = (a: number[], b: number[], w: number): number => {

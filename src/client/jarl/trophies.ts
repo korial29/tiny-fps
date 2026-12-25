@@ -47,5 +47,5 @@ export const trophies = (t: Tailor, lod: number) => {
   for (const knots of TUSKS) {
     horn(o, curve(knots.map(p => add(at, p)), lod > 2 ? 10 : lod ? 7 : 4), 0.032, lod);
   }
-  t.solid(o, [J.CHEST, J.ARM_L, 0.35]);
+  t.hang(o, [J.CHEST, J.ARM_L, 0.35]);
 };

@@ -133,6 +133,10 @@ export const face = (t: Tailor, lod: number) => {
       v[i] *= HEAD_K;
       v[i + 1] = (v[i + 1] - HEAD_CHIN) * HEAD_K;
       v[i + 2] *= HEAD_K;
+      // The pole of the scalp has no normal of its own.
+      if (!v[i + 3] && !v[i + 4] && !v[i + 5]) {
+        v[i + 4] = 1;
+      }
     }
     return v;
   };
@@ -151,7 +155,7 @@ export const face = (t: Tailor, lod: number) => {
   }
   const o = [...hide, ...crown, ...eyes, ...fangs];
   if (lod) {
-    scars(o, hide.concat(crown));
+    scars(o, hide);
   }
   t.solid(seat(o), J.HEAD);
 };
@@ -175,12 +179,14 @@ const scars = (o: number[], v: number[]) => {
   for (const [knots, w] of FACE_CUTS) {
     const path = knots.flatMap((p, i) => {
       const q = knots[i + 1];
-      return q ? [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]] : [p];
+      return q
+        ? [0, 0.2, 0.4, 0.6, 0.8].map(t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t])
+        : [p];
     });
     const n = path.length - 1;
     const rows = path.map(([x, y], i) => {
       const k = (w / 2) * Math.sin(Math.PI * Math.min(0.95, Math.max(0.05, i / n)));
-      return [-1, 0, 1].map((s): Vec3 => [x + k * s, y, ahead(x + k * s, y) - (s ? 0.001 : 0.004)]);
+      return [-1, 0, 1].map((s): Vec3 => [x + k * s, y, ahead(x + k * s, y) - (s ? 0.002 : 0.0045)]);
     });
     for (let i = 0; i < n; i++) {
       for (const s of [0, 1]) {
@@ -198,7 +204,7 @@ const scars = (o: number[], v: number[]) => {
 
 /** One dreadlock from `root` out along `way`, `long`: it falls and lies on him. */
 const strand = (t: Tailor, root: Vec3, way: Vec3, long: number, i: number, lod: number, r: number[], free = 0) => {
-  const n = lod > 2 ? 13 : lod ? 9 : 5;
+  const n = lod > 2 ? 12 : lod ? 7 : 4;
   const step = long / n;
   const path = [root];
   let d = unit(add(way, [0, 0.35 - free, 0]));
@@ -219,7 +225,7 @@ const strand = (t: Tailor, root: Vec3, way: Vec3, long: number, i: number, lod: 
   const thick = (k: number) =>
     (r[0] + ((r[1] - r[0]) * k) / n) * (k === n ? 0.25 : 1) * (1 + 0.08 * (k % 2));
   tube(
-    o, path, k => [thick(k)], lod > 2 ? 8 : lod ? 6 : 4,
+    o, path, k => [thick(k)], lod > 2 ? 7 : lod ? 5 : 3,
     (_, k) => mix(LEATHER, STRAP, (i % 3) / 2 + 0.3 * (k % 2)), [0, 0, 1],
   ); // prettier-ignore
   // Bronze rings, one or two each.
@@ -230,7 +236,7 @@ const strand = (t: Tailor, root: Vec3, way: Vec3, long: number, i: number, lod: 
       o,
       [0, 0.004, 0.026, 0.03].map(v => add(a, e.map(c => c * v) as Vec3)),
       k => [thick(at) + (k % 3 ? 0.006 : -0.002)],
-      lod > 2 ? 8 : 6,
+      lod > 2 ? 7 : 5,
       () => BRONZE,
       [0, 0, 1],
       false,
@@ -247,7 +253,8 @@ export const locks = (t: Tailor, lod: number) => {
   for (const s of [1, -1]) {
     for (const [a, y, long] of LOCKS) {
       const d: Vec3 = [s * Math.sin(a), 0, -Math.cos(a)];
-      const root = add(HEAD_AT, [d[0] * LOCK.round[0], y, d[2] * LOCK.round[1]]);
+      const open = Math.sqrt(1 - Math.max(0, (y - LOCK.brow) / LOCK.top) ** 2);
+      const root = add(HEAD_AT, [d[0] * LOCK.round[0] * open, y, d[2] * LOCK.round[1] * open]);
       strand(t, root, d, long * (0.92 + 0.16 * dice(i)), i++, lod, LOCK.r);
     }
     for (const [x, z, long] of BEARD) {

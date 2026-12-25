@@ -67,7 +67,7 @@ export const lames = (t: Tailor, lod: number) =>
         spike(o, p, wayOut(body, p, 0.02), spiked * (u === 0.5 ? 1 : 0.7), 0.021, lod);
       }
     }
-    t.solid(o, [J.CHEST, J.ARM_R, 0.6]);
+    t.hang(o, [J.CHEST, J.ARM_R, 0.6]);
   });
 
 /** The bracers: leather round the forearm, an iron plate along its back ridged with bronze. */
@@ -123,8 +123,8 @@ export const greaves = (t: Tailor, lod: number) => {
   const knee = plate(cop, lod, 14, 9, 0.012, rimmed(0.12));
   spike(knee, cop(0.5, 0.5), [0, 0.1, -1], 0.07, 0.02, lod);
   const half = (s: number): Hold => [s > 0 ? J.THIGH_R : J.THIGH_L, s > 0 ? J.SHIN_R : J.SHIN_L, 0.5];
-  t.solid(knee, half(1));
-  t.solid(mirrored(knee), half(-1));
+  t.hang(knee, half(1));
+  t.hang(mirrored(knee), half(-1));
 };
 
 /** The belt, and the straps and cloths that hang from it. */
@@ -142,13 +142,19 @@ export const belt = (t: Tailor, lod: number) => {
   t.solid(o, J.PELVIS);
   /** A hanging strip: its middle's turn round him, half its width there and at its end, its ends' heights. */
   const strip = (a: number, w0: number, w1: number, top: number, low: number, flare: number) => {
-    const at = (h: number) => (v: number): Vec3 => [0, top + (h - top) * v, 0];
-    const hip = round(at(low), UPRIGHT, [a, a + 1], 0.02);
+    // Hung clear of the widest of the hip under it, not between the thighs.
+    const d: Vec3 = [Math.sin(a), 0, -Math.cos(a)];
+    const across: Vec3 = [Math.cos(a), 0, Math.sin(a)];
+    const p = Array.from({ length: 6 }, (_, k): Vec3 =>
+      meet(
+        body,
+        [d[0] * 0.62, top + ((low - top) * k) / 5, d[2] * 0.62],
+        d.map(v => -v) as Vec3,
+        0.012,
+        0.62,
+      ),
+    ).reduce((q, r) => (Math.hypot(r[0], r[2]) > Math.hypot(q[0], q[2]) ? r : q));
     return (u: number, v: number): Vec3 => {
-      // From the skin of the hips out and down: it hangs off them, not in between the thighs.
-      const p = hip(0, 0);
-      const d: Vec3 = [Math.sin(a), 0, -Math.cos(a)];
-      const across: Vec3 = [Math.cos(a), 0, Math.sin(a)];
       const s = (u - 0.5) * 2 * (w0 + (w1 - w0) * v);
       const out = flare * v ** 0.8 - 0.7 * s * s + 0.006 * Math.sin(9 * v + a * 5);
       return [
@@ -162,7 +168,7 @@ export const belt = (t: Tailor, lod: number) => {
     for (let i = 0; i < SKIRT.n; i++) {
       const a = SKIRT.from + ((SKIRT.to - SKIRT.from) * i) / (SKIRT.n - 1);
       const long = SKIRT.long * (0.88 + 0.2 * dice(i, 3));
-      const f = strip(s * a, 0.05, 0.056, SKIRT.top, SKIRT.top - long, 0.075 + 0.012 * (i % 2));
+      const f = strip(s * a, 0.05, 0.056, SKIRT.top, SKIRT.top - long, 0.035 + 0.012 * (i % 2));
       const dark = i % 2 ? LEATHER : STRAP;
       const p = plate(
         f,
@@ -174,12 +180,9 @@ export const belt = (t: Tailor, lod: number) => {
         (_u, v) => (v > 0.84 ? [EDGE, FORGED] : [dark, -1]),
         [Math.sin(s * a), 0, -Math.cos(a)],
       );
-      // Its upper part with the hips, its end a little with the thigh.
-      t.cloth(p, q => [
-        J.PELVIS,
-        s > 0 ? J.THIGH_R : J.THIGH_L,
-        0.5 * ease((SKIRT.top - 0.05 - q[1]) / 0.32) * ease((2.75 - a) / 0.5),
-      ]);
+      // It swings about its root on the belt, a little with the thigh.
+      const thigh = s > 0 ? J.THIGH_R : J.THIGH_L;
+      t.hang(p, [J.PELVIS, thigh, 0.35 * ease((2.75 - a) / 0.5)], f(0.5, 0), 0);
     }
   }
   const cloth = (back: boolean) => {

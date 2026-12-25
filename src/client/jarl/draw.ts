@@ -10,7 +10,7 @@ import { fists, gauntlets, onHaft, openHands } from './claws';
 import { face, locks, mask } from './head';
 import { belt, bracers, greaves, harness, lames, marks, spots } from './plates';
 import { jarlPose } from './rest';
-import { bend, tailor } from './skin';
+import { bend, hungAt, tailor } from './skin';
 import type { Suit, Tailor } from './skin';
 import { ARMS } from './state';
 import type { JarlLook } from './state';
@@ -63,6 +63,10 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
         placeHunterPart(o, v, at, q),
       );
     }
+    suit.hung.forEach((h, i) => {
+      const [at, q] = hungAt(h, pos, rot);
+      rigid(`jarl ${key} ${lod} hung ${i}`, at, q, (o, a, r) => placeHunterPart(o, h.v, a, r));
+    });
   }
 };
 
@@ -72,8 +76,9 @@ export const jarlSteps = (): (() => void)[] =>
 /** How many vertices each piece has at `lod`: whole on a bone, bent across two (skin.ts). */
 export const counted = (lod: number): [key: string, rigid: number, soft: number][] =>
   PARTS.map(([key, , build]) => {
-    const { rigid, soft } = suitOf(key, lod, build);
-    return [key, rigid.reduce((n, [, v]) => n + v.length / STRIDE, 0), soft.t.length];
+    const { rigid, hung, soft } = suitOf(key, lod, build);
+    const stiff = [...rigid.map(([, v]) => v), ...hung.map(h => h.v)];
+    return [key, stiff.reduce((n, v) => n + v.length / STRIDE, 0), soft.t.length];
   });
 /** The axe round the middle it spins about, for its flight: the haft up y, the edge towards -z. */
 export const axePart = (lod: number): number[] => {

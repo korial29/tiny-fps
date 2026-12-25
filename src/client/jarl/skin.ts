@@ -1,8 +1,8 @@
 // The Jarl's pieces on his bones: each triangle whose three corners follow one joint goes with it as
 // a rigid piece, kept on the GPU; one across a bend follows two, worked out each frame.
-import { STRIDE, sub } from '../mesh';
+import { STRIDE, add, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINTS, turn } from '../rig';
+import { JOINTS, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -25,18 +25,38 @@ interface Soft {
   c: Float32Array;
   t: Uint32Array;
 }
+/** A stiff piece hung between two joints: it turns `w` of the way from the first to the second. */
+export interface Hung {
+  hold: Hold;
+  /** What it turns about, in each joint's own frame, and how far that goes with the second. */
+  pivot: [Vec3, Vec3];
+  share: number;
+  /** Its vertices from the pivot, in the frame between the two joints. */
+  v: number[];
+}
 export interface Suit {
+  hung: Hung[];
   /** By joint: the vertices that follow it, in its own frame. */
   rigid: [joint: number, vertices: number[]][];
   soft: Soft;
 }
 
 const BACK: Quat[] = BIND.rot.map(inverse);
+/** The frame a hung piece is in, the joints at `pos` turned `rot`. */
+export const hungAt = (
+  { hold: [a, b, w], pivot, share }: Omit<Hung, 'v'>,
+  pos: Vec3[],
+  rot: Quat[],
+): [Vec3, Quat] => [
+  mix(add(pos[a], turn(rot[a], pivot[0])), add(pos[b], turn(rot[b], pivot[1])), share) as Vec3,
+  slerp(rot[a], rot[b], w),
+];
 const local = (j: number, p: Vec3): Vec3 => turn(BACK[j], sub(p, BIND.pos[j]));
 
 /** Gathers a suit: nets of flesh and solids, each on its bones. */
 export const tailor = () => {
   const rigid = new Map<number, number[]>();
+  const hung: Hung[] = [];
   const [v, js, ws, c, t]: number[][] = [[], [], [], [], []];
   const on = (j: number) => {
     let o = rigid.get(j);
@@ -113,6 +133,30 @@ export const tailor = () => {
         }
       }
     },
+    /**
+     * The vertices `s`, stiff between two joints: turned about `pivot` (their middle without), which goes with
+     * the second joint by `share`.
+     */
+    hang: (s: number[], hold: Hold, pivot?: Vec3, share = hold[2]) => {
+      const n = s.length / STRIDE;
+      const at =
+        pivot ??
+        ([0, 1, 2].map(c => {
+          let sum = 0;
+          for (let i = c; i < s.length; i += STRIDE) {
+            sum += s[i];
+          }
+          return sum / n;
+        }) as Vec3);
+      const h = { hold, pivot: [local(hold[0], at), local(hold[1], at)] as [Vec3, Vec3], share };
+      const back = inverse(hungAt(h, BIND.pos, BIND.rot)[1]);
+      const v: number[] = [];
+      for (let i = 0; i < s.length; i += STRIDE) {
+        v.push(...turn(back, sub([s[i], s[i + 1], s[i + 2]], at)));
+        v.push(...turn(back, [s[i + 3], s[i + 4], s[i + 5]]), ...s.slice(i + 6, i + STRIDE));
+      }
+      hung.push({ ...h, v });
+    },
     /** The vertices `s` already in the joint `j`'s own frame. */
     own: (s: number[], j: number) => {
       const o = on(j);
@@ -138,6 +182,7 @@ export const tailor = () => {
       }
     },
     done: (): Suit => ({
+      hung,
       rigid: [...rigid].sort(([a], [b]) => a - b),
       soft: {
         v: Float32Array.from(v),

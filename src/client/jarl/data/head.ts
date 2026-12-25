@@ -63,8 +63,14 @@ export const LOCKS: [number, number, number][] = [
   [2.45, 0.22, 0.7],
   [2.7, 0.16, 0.86],
   [2.95, 0.22, 0.76],
+  // A second row, from the crown.
+  [1.25, 0.268, 0.5],
+  [1.75, 0.285, 0.6],
+  [2.25, 0.275, 0.72],
+  [2.75, 0.285, 0.66],
 ];
-export const LOCK = { r: [0.024, 0.014], round: [0.1, 0.15], out: 0.075, off: 0.045 };
+/** Their thickness at root and tip, the scalp's half width and depth up to `brow`, how much higher it closes, how far they lie off him. */
+export const LOCK = { r: [0.024, 0.014], round: [0.1, 0.15], brow: 0.16, top: 0.155, off: 0.045 };
 /** The beard's: across, ahead, its length. */
 export const BEARD: [number, number, number][] = [
   [0, -0.128, 0.3],

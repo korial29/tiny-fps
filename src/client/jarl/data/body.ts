@@ -94,17 +94,17 @@ export const BOX: [Vec3, Vec3] = [
 
 /** Where the skin bends from a bone to the next: from and to, along the bone or up (metres). */
 export const BENDS = {
-  spine: [1.4, 1.58],
-  chest: [1.62, 1.86],
-  neck: [2.06, 2.22],
-  head: [2.2, 2.34],
+  spine: [1.44, 1.54],
+  chest: [1.68, 1.79],
+  neck: [2.1, 2.2],
+  head: [2.24, 2.33],
   shoulder: [-0.07, 0.12],
   /** How far apart the trunk's and the arm's own surfaces are where the arm is all its own. */
   own: 0.075,
-  elbow: [-0.075, 0.075],
+  elbow: [-0.06, 0.06],
   wrist: [-0.05, 0.03],
-  hip: [1.33, 1.15],
-  knee: [0.745, 0.6],
+  hip: [1.3, 1.17],
+  knee: [0.73, 0.62],
   ankle: [0.14, 0.07],
   toes: [-0.12, -0.19],
 };

@@ -43,6 +43,8 @@ import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND } from './fingers';
 import { ownClaws } from './claws';
 import { hands, palmsOf } from './hands';
+import { HELD_SHADE } from './data/clutch';
+import { holderOf } from '../jarl/state';
 import { stepped } from './grip-steps';
 import {
   armTurn,
@@ -86,7 +88,7 @@ import { kit } from '../classes/kit';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>
-  (out, eye, yaw, pitch, roll = 0, color = GREY, pieces, view) => {
+  (out, eye, yaw, pitch, roll = 0, team = GREY, pieces, view) => {
     const s = pose(eye, yaw, pitch, roll);
     if (s) {
       palmsOf(s, st.palms);
@@ -97,6 +99,9 @@ export const drawOf =
       const ranked = st.xeno || st.hunter ? undefined : rankedOf(st.rank);
       const cover = ranked?.cover ?? COVER.ALL;
       const armour = !!st.world?.def.armor && (!!(cover & ~COVER.HEAD) || helmets);
+      // In the Jarl's fist his plates are in the giant's shade, a hand from the eye: in the sun there
+      // their gloss turned a red's to a glowing pink.
+      const color = armour && st.me && holderOf(st.me.id) ? team.map(v => v * HELD_SHADE) : team;
       const suit = armour && !st.ninja && !st.xeno && !st.hunter;
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);

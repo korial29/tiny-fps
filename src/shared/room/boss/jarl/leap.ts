@@ -68,6 +68,7 @@ export const crash = (room: Room, throne: Throne, boss: Player, up: readonly Pla
     const d = apart(p, q) || 1;
     if (wound(room, boss, foe, LEAP_HIT, FRAG.BLADE, (q.x - p.x) / d, (q.z - p.z) / d)) {
       throwOff(p, q, STUMBLE_TICKS, STUMBLE_KNOCK);
+      foe.by = boss.info.id;
     }
   }
   return met.length > 0;

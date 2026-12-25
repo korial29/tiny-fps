@@ -97,10 +97,10 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
   },
   // Its chest lower and its side armour cut clear of the shoulder (2026-12-23; 42 more before).
   HUNTER: {
-    1: { 0: 7302, 1: 75954, 3: 75954 },
-    2: { 0: 9354, 1: 82614, 3: 82614 },
-    5: { 0: 10398, 1: 91950, 3: 91950 },
-    9: { 0: 10500, 1: 97083, 3: 97083 },
+    1: { 0: 7302, 1: 75939, 3: 75939 },
+    2: { 0: 9354, 1: 82599, 3: 82599 },
+    5: { 0: 10398, 1: 91890, 3: 91890 },
+    9: { 0: 10566, 1: 97083, 3: 97083 },
   },
 };
 
@@ -130,7 +130,7 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // and the net cut over them (10512 and 84162 before).
   // His upper arms round, 22 sides for the marine's 10, and the shoulder's cap finer (2026-12-25;
   // 10530 and 93258 before).
-  HUNTER: { 0: 10500, 1: 97083, 3: 97083 },
+  HUNTER: { 0: 10566, 1: 97083, 3: 97083 },
 };
 
 /**

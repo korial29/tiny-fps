@@ -75,7 +75,7 @@ export const ARM_CALM = 0.65;
  * starts, over what height under it.
  */
 export const HOLLOW = {
-  deep: 0.055,
+  deep: 0.03,
   y: 1.325,
   high: 0.085,
   back: 0.03,

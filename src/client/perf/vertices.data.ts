@@ -100,7 +100,7 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
     1: { 0: 7302, 1: 75939, 3: 75939 },
     2: { 0: 9354, 1: 82599, 3: 82599 },
     5: { 0: 10398, 1: 91890, 3: 91890 },
-    9: { 0: 10566, 1: 97083, 3: 97083 },
+    9: { 0: 10566, 1: 97323, 3: 97323 },
   },
 };
 
@@ -130,7 +130,7 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // and the net cut over them (10512 and 84162 before).
   // His upper arms round, 22 sides for the marine's 10, and the shoulder's cap finer (2026-12-25;
   // 10530 and 93258 before).
-  HUNTER: { 0: 10566, 1: 97083, 3: 97083 },
+  HUNTER: { 0: 10566, 1: 97323, 3: 97323 },
 };
 
 /**

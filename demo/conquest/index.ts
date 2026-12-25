@@ -150,7 +150,12 @@ export const createConquest = (page: Page) => {
     page.change();
     scrollTo(0, 0);
   };
+  /** A fight started straight from a sample (debug()) never takes the saved conquest's place. */
+  let unsaved = false;
   const keep = (c: Conquest | undefined) => {
+    if (unsaved) {
+      return;
+    }
     if (c) {
       save(c);
     } else {
@@ -277,6 +282,8 @@ export const createConquest = (page: Page) => {
       map: rules.map,
       seed: rules.seed,
       mode: rules.mode,
+      // Who is fought in a boss's room: the client builds his den's world from it (mapOf()).
+      boss: rules.boss,
       role: roleKey(c.role),
       lockRole: true,
       ranked: true,
@@ -511,8 +518,11 @@ export const createConquest = (page: Page) => {
     quit: () => live?.quit(),
     /** ?conquest=<screen> (dev server only): the match under way won with `stars`, as its end would settle it. */
     debugWin: (stars = 0b111) => live?.win(stars),
-    /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
-    debug: (want: Sample, faction?: string, territory?: string) => {
+    /**
+     * ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. `now`
+     * (&fight=1) plays its waiting match at once, and saves nothing of it either.
+     */
+    debug: (want: Sample, faction?: string, territory?: string, now = false) => {
       const s = sample(want, faction, territory);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
@@ -520,10 +530,18 @@ export const createConquest = (page: Page) => {
       push(
         want == 'defence'
           ? 'map'
-          : want == 'offensive' || want == 'uprising' || want == 'raid' || want == 'frontier'
+          : want == 'offensive' ||
+              want == 'uprising' ||
+              want == 'raid' ||
+              want == 'frontier' ||
+              want == 'jarl'
             ? 'briefing'
             : want,
       );
+      if (now && current?.phase == 'fight') {
+        unsaved = true;
+        fight(current);
+      }
     },
   };
 };

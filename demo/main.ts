@@ -486,8 +486,8 @@ first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
 opening($('opening'), q, $('step-title'));
-// ?conquest=level|faction|intro|map|briefing|defence|offensive|uprising|raid|frontier|over|done|palace|retry|victory|credits shows that screen on a sample
-// conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
+// ?conquest=level|faction|intro|map|briefing|defence|offensive|uprising|raid|frontier|jarl|over|done|palace|retry|victory|credits shows that screen on a sample
+// conquest (dev server only), &fight=1 plays its waiting match at once (nothing saved), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
 // the palace's and the victory's faction;
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
 if (import.meta.env.DEV && q.has('conquest')) {
@@ -498,6 +498,7 @@ if (import.meta.env.DEV && q.has('conquest')) {
       q.get('conquest') as Sample,
       q.get('faction') ?? undefined,
       q.get('territory') ?? undefined,
+      q.get('fight') == '1',
     );
     // The headless flow checks win a conquest match without playing it (dev server only).
     Object.assign(globalThis, { conquestWin: conquest.debugWin });

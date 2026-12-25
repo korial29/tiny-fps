@@ -23,7 +23,7 @@ handlers by kind. The Dictator's fight must not change: its tests pass untouched
 ## The shape
 
 Red is the player and three bots; no guards, no throne. The Jarl stands in the arena, roars (2 s,
-untouchable) and fights. A bar a phase, **HUNT** 320 then **RAGE** 300; 4 to 5 minutes, clock 480 s.
+untouchable) and fights. A bar a phase, **HUNT** 440 then **RAGE** 410 (320 and 300 at first); 4 to 5 minutes, clock 480 s.
 Empty, a bar leaves him BROKEN (7 s, 12 s on the last), executed or not as the Dictator is:
 executed before the last bar, the next starts at 85 %; the last execution is the win, the person's alone.
 
@@ -86,6 +86,65 @@ The axe breaks and his mask with it, in the RISE.
   broken axe and the mask that fly off him.
 - The axe in flight and the mark on the floor are not drawn here: `JarlState.axe` and `mark`, with `jarlKit.axe(lod)`.
 - Moves `jarl*` of `pose-report`, `motion-report` and the shots (`pose/report/jarl.ts`), cameras `fight*`.
+
+## Settled in lot 1 (2026-12-25)
+
+- **Killing shots**: what kills any man outright (a full-drawn arrow, a harpoon) takes 8 from him
+  (`BRUNT`), a proposal of this lot. Unlimited, such a hit was read as a fall: it took nothing and put him back at
+  his place, and it left his count of half points broken, so that later gun and blade hits took nothing.
+- **A sweep or a grab** that catches no one is followed by REST 2 s and 10 posture, also proposals of this lot.
+- He walks at 5.4 m/s (`JARL_PACE`).
+- **The arena** is his den (below): `JARL_LAIRS` and `mapOf(key, mode, seed, 'jarl')`.
+- Numbers: `src/shared/boss/jarl/data.ts`. Acts: `src/shared/room/boss/jarl/`. The grip, shared by the host and
+  the prediction: `src/shared/boss/jarl/grasp.ts`. Bots: `src/shared/bot/boss/jarl.ts`. Bench: docs/BOTS.md.
+
+## The den (lot 3, 2026-12-25)
+
+Blue's camp on Landfall's beach, fenced in: `src/shared/den/` (`data.ts` the numbers, `level.ts` the map, `DENS` in
+`maps.ts`), drawn by `src/client/den/`, a chunk his fight alone loads. The plain map's boxes and pieces whose middle is
+in `CLEARED` go, the den's come after them; the plain map, the landing and the generated ones are untouched.
+
+- **Why there**: level sand 42 m across, the Krigare's own camp, the sea on one side, the volcano on the other, the
+  wreck behind red. The forest's glade is 34 m with the bunker's hatch in its middle, dark, with no view; the wreck's
+  foot has the furrow's banks and debris that hold a body.
+- **Floor**: x 40 to 82, z 15 to 57. Red's four spawns by the south gate, him 27.5 m in front, the way between clear.
+- **Fence**: palisades north, east and south, granite across the four corners (no square corner), a low burning
+  barricade on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
+- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two totems, two boulders, two pieces of the
+  wreck made bulwarks. `sheer` too: from the top of one a red would be out of his reach.
+- **Look**: palisade of single trunks with skulls and hides, great fire behind him, horned helm on its rock, the
+  Krigare's banners (always theirs, whoever holds the match's other base), the duel's ring of stones flush in the sand.
+  Small repeated pieces, so straight to code, no Blender blockout.
+- **Checks**: `src/shared/den/den.test.ts` (closed to four classes, covers, ways run by the real physics and by bots),
+  the count of vertices `landfall:boss:jarl`, `npm run shots -- --target jarl-den --pixel`.
+
+## Conquest (lot 7, 2026-12-25)
+
+- `capitalMode()` gives `'boss'` for the attack while the Krigare hold the cove; `landsAt()` keeps the landing for its
+  defence and keeps the offensive off it. Another faction or nobody holding it: an ordinary attack from the pools.
+- A save with the landing pending as that attack loads as the Jarl (`store.ts`).
+- His stars: the win, under half his clock (240 s), two falls at most. His XP is a won match's, with no new rule.
+- He is never the player's nemesis. The Terran and the Hyoko advisors read their words about him
+  (`jarl-terran`, `jarl-hyoko`); the Krigare never attack their own capital: no line of theirs.
+- Dev URLs: `?conquest=jarl` (the briefing, `&faction=hyoko`), `?conquest=jarl&fight=1` (the fight, nothing saved).
+
+## Heard
+
+In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the fight's first snapshot by the same
+`cue.ts` as the Dictator's. No line, no crowd.
+
+- **Music** (`jarl/songs.ts`): a war horn's call (a fifth, then the tritone) over tuned toms and bones, 8-bit. HUNT
+  stalks at 94.5 bpm; RAGE runs at twice that, three half steps up, through a one-bar fill.
+- **Shared with the Dictator** (`blows/common.ts`, `blows/hearing.ts`): the knee, the empty bar's toll, the shock wave,
+  the two notes of the player he hunts, and a tell cut short by his knee or his stun.
+- **His acts** (`jarl/fight.ts`, sounds in `jarl/data.ts`), once each, where he stands. The tells are each another kind
+  of sound: iron dragged (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a growl
+  (leap), knuckles then a breath (hand), a ring of steel, higher each cut (flurry), a snarl (pounce), a moan that climbs
+  (howl).
+- **The axe** is a loop where it flies, higher on its way back. A clang when it turns short of its range; a knock when
+  it comes back to his hand.
+- **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
+  axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
 
 ## Telling the player
 

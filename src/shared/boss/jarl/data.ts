@@ -2,7 +2,9 @@
 // figures are the main session's proposals, tuned by bot matches. What he shares with the Dictator
 // (posture, knee, stun, rise, hunt) is in ../acts.ts, his bars in ../data.ts BARS. Times in ticks
 // (TICK_HZ a second), distances in metres, health in points, arcs in radians either side of his look.
+import { walked } from '../../beach/ground';
 import { TICK_HZ } from '../../constants/core';
+import { FLOOR, JARL_AT } from '../../den/data';
 import type { Lair } from '../data';
 
 const secs = (s: number): number => Math.round(s * TICK_HZ);
@@ -110,10 +112,10 @@ export const DROP = 1.5;
 export const WET = 0.4;
 
 /**
- * His places by map key (Rules.map). Landfall's is a placeholder, red's camp and the open sand before it, till
- * his closed arena comes (docs/JARL.md, lot 3; maps.ts DENS). No throne: he stands in the arena from the start.
+ * His places by map key (Rules.map): Landfall's is his den (den/, maps.ts DENS), inside its fence. No
+ * throne: he stands in the arena from the start.
  */
-const SAND: Lair['arena'] = [60, 1.25, 206, Math.PI];
+const SPOT: Lair['arena'] = [JARL_AT[0], walked(...JARL_AT), JARL_AT[1], Math.PI];
 export const JARL_LAIRS: Readonly<Record<string, Lair>> = {
-  landfall: { throne: SAND, arena: SAND, bounds: [36, 174, 80, 234] },
+  landfall: { throne: SPOT, arena: SPOT, bounds: FLOOR },
 };

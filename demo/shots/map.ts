@@ -32,7 +32,7 @@ const mapDef =
         : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'seraphfall'
           ? seraphOf(cfg.seed, cfg.palette)!
           : cfg.mode || cfg.seed !== undefined
-            ? mapOf(mapKey, cfg.mode, cfg.seed)
+            ? mapOf(mapKey, cfg.mode, cfg.seed, cfg.den)
             : MAPS[mapKey]);
 /**
  * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has

@@ -2,6 +2,7 @@
 import { BEACH } from './beach';
 import { BEACHHEAD } from './beachhead/level';
 import type { BossKind } from './boss/kinds';
+import { DEN } from './den/level';
 import { generator } from './gen/registry';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
@@ -39,11 +40,13 @@ const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
 };
 
 /**
- * A map's own variant in a boss's fight (Rules.boss), before its mode's: the closed part of Landfall
- * where the Jarl fights goes here, at `jarl: { landfall: … }` (docs/JARL.md, lot 3). Until then he
- * fights on the hand-made map, inside his lair's bounds (boss/jarl/data.ts LAIRS).
+ * A map's own variant in a boss's fight (Rules.boss), before its mode's: the Jarl fights in his den, a
+ * closed part of Landfall (den/, docs/JARL.md; the user, 2026-12-25: no new map, the capital keeps its
+ * identity).
  */
-const DENS: Partial<Record<BossKind, Record<string, WorldDef>>> = {};
+const DENS: Partial<Record<BossKind, Record<string, WorldDef>>> = {
+  jarl: { landfall: DEN },
+};
 
 /** The fallback's warning is said once. */
 let warned = false;

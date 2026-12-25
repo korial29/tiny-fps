@@ -40,6 +40,15 @@ describe('wonBy', () => {
   });
 });
 
+describe('after the Jarl', () => {
+  it('names no nemesis: he would come back among the next match’s bots', () => {
+    const b = begin(ROLE.MARINE, 2, 5);
+    const c = attack({ ...b, offered: ['driftwood-cove'] }, 'driftwood-cove');
+    const foe = { name: 'The Jarl', role: ROLE.HUNTER, rank: 1 };
+    expect(after(c, false, 0, { foe, slain: false }).c.nemesis).toBeUndefined();
+  });
+});
+
 describe('after', () => {
   const c = begin(ROLE.MARINE, 2, 5);
   const fight = attack(c, targets(c)[0]);

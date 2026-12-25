@@ -58,6 +58,7 @@ import {
   isFfa,
   officerId,
   jarlId,
+  chiefTold,
   setBoss,
   offered,
   lookMode,
@@ -560,7 +561,7 @@ export const createNet = (
         top: m.top,
         win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
-        xp: xp?.end(m, st.you, lookMode()),
+        xp: xp?.end(m, st.you, lookMode(), chiefTold()),
         ranks: st.ranks,
       };
       // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.

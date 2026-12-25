@@ -14,6 +14,7 @@ import {
 import { glyphs } from '../../../src/client/conquest/stars';
 import { poolOn } from '../../../src/client/conquest/enemy';
 import type { Conquest, Mission } from '../../../src/client/conquest/types';
+import { BOSSES } from '../../../src/shared/boss/kinds';
 import { RANK_MAX } from '../../../src/shared/rank/data';
 
 /** A mode in a tip's words. */
@@ -24,7 +25,8 @@ const MODE_WORDS: Record<Mission, string> = {
   zone: 'zone',
   assassination: 'assassination',
   escort: 'escort',
-  boss: 'the Dictator',
+  // The one boss an attack plays: the Dictator's fight is the palace's.
+  boss: 'the Jarl',
   assault: 'the landing',
   tactics: 'tactics',
   offensive: 'offensive',
@@ -35,7 +37,7 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const enemy = c.owners[id] ?? NEUTRAL;
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
   // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
-  // capital's only capture the flag, the landing on Landfall's).
+  // capital's only capture the flag, the Jarl on Landfall's).
   const fresh = (all: readonly Mission[]) => {
     const pool = poolOn(all, id);
     return pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
@@ -60,7 +62,10 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
     enemy == NEUTRAL
       ? `Mercenaries ${modes.map(m => MODE_WORDS[m]).join(' or ')}`
       : `${FACTION_NAMES[enemy]} ${modes.map(m => MODE_WORDS[m]).join(' or ')}`,
-    `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
+    // A boss has no rank and no squad: one foe, and the allies the player brings.
+    modes.includes('boss')
+      ? `1 boss · ${BOSSES.jarl.reds - 1} allies at your side`
+      : `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
   ];
   if (enemy != NEUTRAL && CAPITAL[enemy] == id) {
     lines.push('Capital: their faction surrenders');

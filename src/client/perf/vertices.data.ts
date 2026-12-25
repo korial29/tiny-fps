@@ -66,9 +66,12 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * "larger round zones holding military equipment (scenery)"); 1,523,487 (+168,744) with that dressing in steps by distance
  * (render/detail/steps.ts, 2026-12-23): its stand-ins are stored beside the fine pieces, but a frame draws one step
  * of a tile, about 0.25M vertices in a round where it drew 1.2M. No vertex cap on a map's look (the user).
+ * `landfall:boss:jarl`, the Jarl's den (client/den/, 2026-12-25): 2,003,643, 45,942 under the plain map, whose
+ * north camp, its tents and its emblems it takes the place of.
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
   'landfall:assault': { all: 1523487, detail: 0 },
+  'landfall:boss:jarl': { all: 2003643, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

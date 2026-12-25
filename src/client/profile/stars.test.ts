@@ -164,6 +164,19 @@ describe('the stars in the XP events', () => {
     expect(lost.s.stars.map(x => x.on)).toEqual([false, false, false]);
     expect(lost.s.lines.some(l => l.deed == 'dictator')).toBe(false);
   });
+  it('the Jarl beaten pays a won match and his stars, never the Dictator’s XP', () => {
+    const p = createProfile(mem());
+    const ev = createXpEvents(createRun(p), p);
+    ev.snap(snap(480), you);
+    ev.snap(snap(300), you);
+    const won = ev.end({ ...end(0), score: [1, 0], win: 0 }, you, 'boss', 'jarl');
+    expect(won.stars).toEqual([
+      { on: true, name: 'The Jarl falls' },
+      { on: true, name: 'Won in half the time' },
+      { on: true, name: 'Two falls at most' },
+    ]);
+    expect(p.xp()).toBe(XP.MATCH + XP.WIN + 3 * XP.STAR);
+  });
   it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
     const p = createProfile(mem());
     const ev = createXpEvents(createRun(p), p);

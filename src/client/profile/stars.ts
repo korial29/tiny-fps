@@ -2,7 +2,14 @@
 // decided at its end from what the client saw of the own player. No DOM.
 import type { Outcome } from './run';
 
-export type StarMode = 'ctf' | 'deathmatch' | 'survival' | 'assassination' | 'escort' | 'boss';
+export type StarMode =
+  | 'ctf'
+  | 'deathmatch'
+  | 'survival'
+  | 'assassination'
+  | 'escort'
+  | 'boss'
+  | 'jarl';
 
 /** Three stars: the first for the win, the other two by mode. */
 export type Stars = readonly [boolean, boolean, boolean];
@@ -42,6 +49,8 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   escort: ['Mission accomplished', 'VIP never downed', 'Won in half the time'],
   // The Dictator's fight: the clock, then deathmatch's two falls at most (2026-12-20).
   boss: ['The Dictator falls', 'Won in half the time', 'Two falls at most'],
+  // The Jarl's fight, the conquest's other boss: the same two, over his own clock.
+  jarl: ['The Jarl falls', 'Won in half the time', 'Two falls at most'],
 };
 
 /** The bit mask of star flags, the first star the lowest bit (conquest/stars.ts keeps it per territory). */
@@ -68,7 +77,7 @@ export const starsOf = (i: StarInput): Stars => {
       ? i.caps >= 1
       : i.mode == 'assassination'
         ? i.officerDowns >= 1
-        : // Deathmatch's and the Dictator's fight's.
+        : // Deathmatch's and a boss fight's.
           i.deaths <= DEATHS.DEATHMATCH,
   ];
 };

@@ -94,9 +94,10 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.SABER]: 360,
   [PHASE.STORM]: 250,
   [PHASE.SHELL]: 155,
-  // The Jarl's (docs/JARL.md).
-  [PHASE.HUNT]: 320,
-  [PHASE.RAGE]: 300,
+  // The Jarl's (docs/JARL.md), from the 320 and 300 first proposed (2026-12-25): bots won in 173 s then,
+  // 233 s with these, for the 4 to 5 minutes asked for.
+  [PHASE.HUNT]: 440,
+  [PHASE.RAGE]: 410,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

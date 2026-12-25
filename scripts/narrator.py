@@ -234,6 +234,15 @@ ADVICE = {
             ),
         ]
     ],
+    "jarl-hyoko": [
+        [
+            ("The tallest pine still falls to a patient blade.", "ðə tˈɔːlɪst pˈIn stˈɪl fˈɔːlz tʊ ə pˈAʃᵊnt blˈAd.", 0.84, 0.8),
+            ("Their Jarl swings an axe,", "ðɛː jˈɑːɹl swˈɪŋz ən ˈaks,", 0.9, 0.3),
+            ("then claws like a beast:", "ðˈɛn klˈɔːz lˌIk ə bˈiːst:", 0.92, 0.45),
+            ("be where the blow is not,", "bˈiː wˌɛː ðə blˈQ ɪz nˈɒt,", 0.86, 0.35),
+            ("and strike when he is empty.", "and stɹˈIk wˌɛn hiː ɪz ˈɛmpti!", 0.88, 0),
+        ]
+    ],
     "streak-two": [
         [
             ("Two wins,", "tˈuː wˈɪnz,", 0.88, 0.3),
@@ -345,6 +354,9 @@ def briefings_written(faction):
     written = {key + end: text for key, text in texts(own("ADVICE"))}
     written |= {f"streak-{key}{end}": text for key, text in texts(own("STREAK_ADVICE"))}
     written |= {f"offensive-{faction}": by_role("OFFENSIVE_ADVICE"), f"palace-{faction}": by_role("PALACE_ADVICE")}
+    # The Krigare's capital is his: no line of theirs.
+    if faction != "krigare":
+        written[f"jarl-{faction}"] = by_role("JARL_ADVICE")
     if faction == "hyoko":
         written["laugh"] = re.search(r"'([^']*)'", const("LAUGH_TEXT"))[1]
     return {name: [text] for name, text in written.items()}

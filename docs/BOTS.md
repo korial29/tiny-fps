@@ -521,6 +521,23 @@ shorter fight is also one it wins more. The bunker's downs fell with its bar
 and with `SPARE` on his rockets. A denser storm alone took no bot more: they
 left every mark, until they weighed each (`MARK_SHARE`).
 
+## The Jarl's fight (docs/JARL.md, 2026-12-25)
+
+Red's bots leave a sweep's arc, the axe's line and a leap's mark, step back from the open hand, shoot at him
+while he holds one of them, and close in when he rests, kneels or is bare-handed (`src/shared/bot/boss/jarl.ts`).
+
+`BOTMATCH_MODE=boss BOTMATCH_BOSS=jarl BOTMATCH_MAP=landfall` plays the same bench on him, with `rageAt`, `landed`
+(his blows) and `fed` (what his cuts gave him back). Two benches of 6 matches, on the placeholder arena:
+
+| `BARS`    | red wins | `endAt`                | hunt, mean | rage, mean | kneels | executions | downs by phase |
+| --------- | -------- | ---------------------- | ---------- | ---------- | ------ | ---------- | -------------- |
+| 320 / 300 | 6 of 6   | 111 to 266 s, mean 173 | 76 s       | 97 s       | 4.3    | 1 each     | 2.8, 0.5       |
+| 440 / 410 | 6 of 6   | 130 to 314 s, mean 233 | 110 s      | 124 s      | 6.5    | 5 in 6     | 4.3, 1.2       |
+
+In his den (docs/JARL.md, "The den"), `BARS` 440 / 410 (2026-12-25): 6 of 6, 165 to 399 s, mean 258; hunt 144 s, rage 114 s;
+6.5 kneels, 1 execution each; downs 3.3, 0.2. No bot stuck. `idle` 1.2 a fight: he himself, knelt with his last bar empty
+(the bots execute nobody), and once a red standing in the open: not the ground.
+
 ## Under a commander's order (the user, 2026-12-22)
 
 For a bot with an entry in `Room.orders` alone; any other bot plays as before,

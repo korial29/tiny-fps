@@ -28,13 +28,15 @@ OURS = (*WATCH, *RUNNERS)
 # Where each stands (his soles' middle), his size (pixels a centimetre) and his place in the run's cycle in pose 0.
 PLACES = {'rear': (177, 302, 0.5, 0.5), 'lead': (299, 303, 0.62, 0.3), 'point': (415, 261, 0.44, 0.78),
           'west': (30, 312, 0.35, 0), 'mid': (87, 312, 0.35, 0), 'east': (131, 318, 0.33, 0)}
+BIG = 0.595  # the leading hunter's size: a tenth over the marine he stands for, no more
 SHOT = {'krigare': 'bolt', 'hyoko': 'arrow'}
 # The three on watch: their breath, their weapon's lift and their weight ahead, in each pose.
 REST = ((0, 0, 0), (1.6, 0.6, 0), (1.6, 5, 0.6), (0, -5, 2.4))
 
 
 def running(role, who, k):
-    x, y, size, turn = PLACES[who]
+    _x, _y, size, turn = PLACES[who]
+    size = BIG if role is krigare and who == 'lead' else size
     j = stride('hunter-sprint' if role is krigare else 'ninja-sprint', turn + k % 4 / 4)
     swing = 0.6 + 0.35 * np.cos(4 * np.pi * (turn + k % 4 / 4))  # the belt's cloth, twice a cycle, as the knees
     blown = 0.75 + 0.25 * np.sin(4 * np.pi * (turn + k % 4 / 4) - 0.9)  # a beat after the body

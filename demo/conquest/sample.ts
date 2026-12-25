@@ -115,7 +115,8 @@ export const sample = (
   }
   if (want == 'briefing') {
     const c = START(29, role);
-    return { c, target: targets(c)[0] };
+    const near = targets(c);
+    return { c, target: near.find(id => id == territory) ?? near[0] };
   }
   if (want == 'defence') {
     return { c: defence() };

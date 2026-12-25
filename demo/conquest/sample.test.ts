@@ -54,4 +54,9 @@ describe('the dev samples', () => {
       expect(viewOf(want, sample(want).c)).toBe(want);
     }
   });
+
+  it('briefs an attack on the territory asked for, when the faction can reach it', () => {
+    expect(sample('briefing', 'hyoko', 'cinder-roof').target).toBe('cinder-roof');
+    expect(sample('briefing', 'hyoko', 'nowhere').target).toBe(sample('briefing', 'hyoko').target);
+  });
 });

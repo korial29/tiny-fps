@@ -1,8 +1,7 @@
 // What the Dictator's bot may play in each act: the keys left to it, the look his blows hold, and
-// his body's own pace. The acts themselves are the room's (saber.ts, storm.ts, bunker.ts).
-import { lairOf } from '../../boss';
+// his body's own pace. The acts themselves are the room's (saber.ts, storm.ts, shell.ts).
 import { CHARGE_PACE, PACE, REST_PACE } from '../../boss/acts';
-import { ACT, OFF_SEAT, PHASE } from '../../boss/data';
+import { ACT, PHASE } from '../../boss/data';
 import type { Throne } from '../../boss/match';
 import type { Kit } from '../../kit';
 import { unload } from '../../rocket/trigger';
@@ -10,10 +9,7 @@ import { KEY } from '../../types';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
 
-/** The keys he keeps in his bunker: he stays in it, and loads and fires his rockets. */
-const BUNKER_KEYS = KEY.FIRE | KEY.SPECIAL;
-
-/** Thrown off his bunker seat (OFF_SEAT), he walks back to it: no jump, dash nor sprint. */
+/** Out of breath he only walks. */
 const WALK_KEYS = KEY.FORWARD | KEY.BACK | KEY.LEFT | KEY.RIGHT;
 
 /** The keys that would let him run his mark down: never his in the arena. */
@@ -50,20 +46,14 @@ export const bossKeys = (room: Room, p: Player, keys: number): number => {
     [q.stun, q.daze, q.slow, q.zap, q.bump, q.swing, q.charge] = [0, 0, 0, false, false, 0, 0];
     unload(q);
   }
-  // On his throne he watches; in the air his flight moves him (flight.ts).
-  if (throne.phase === PHASE.THRONE || throne.phase === PHASE.STORM || held(throne)) {
+  // On his throne he watches; in the air and in his shell his flight moves him (flight.ts).
+  if (throne.phase !== PHASE.SABER || held(throne)) {
     return 0;
   }
   if (throne.act === ACT.CHARGE) {
     return KEY.FORWARD;
   }
-  if (throne.phase === PHASE.SABER) {
-    return throne.act === ACT.REST ? keys & WALK_KEYS : keys & ~FAST_KEYS;
-  }
-  // In his bunker he stays and fires, and walks back to his seat when thrown off it.
-  const [x, , z] = lairOf(room.mapName, room.world.def).bunker;
-  const off = Math.hypot(q.x - x, q.z - z) > OFF_SEAT;
-  return keys & ((throne.act === ACT.REST ? 0 : BUNKER_KEYS) | (off ? WALK_KEYS : 0));
+  return throne.act === ACT.REST ? keys & WALK_KEYS : keys & ~FAST_KEYS;
 };
 
 /** The look his act holds: a told blow's aim, or as he fell; undefined when his bot turns him. */

@@ -68,9 +68,29 @@ The axe breaks and his mask with it, in the RISE.
   his place, and it left his count of half points broken, so that later gun and blade hits took nothing.
 - **A sweep or a grab** that catches no one is followed by REST 2 s and 10 posture, also proposals of this lot.
 - He walks at 5.4 m/s (`JARL_PACE`).
-- **The arena is a placeholder** on Landfall (`JARL_LAIRS`), until lot 3; `mapOf()` takes the boss, for a variant.
+- **The arena** is his den (below): `JARL_LAIRS` and `mapOf(key, mode, seed, 'jarl')`.
 - Numbers: `src/shared/boss/jarl/data.ts`. Acts: `src/shared/room/boss/jarl/`. The grip, shared by the host and
   the prediction: `src/shared/boss/jarl/grasp.ts`. Bots: `src/shared/bot/boss/jarl.ts`. Bench: docs/BOTS.md.
+
+## The den (lot 3, 2026-12-25)
+
+Blue's camp on Landfall's beach, fenced in: `src/shared/den/` (`data.ts` the numbers, `level.ts` the map, `DENS` in
+`maps.ts`), drawn by `src/client/den/`, a chunk his fight alone loads. The plain map's boxes and pieces whose middle is
+in `CLEARED` go, the den's come after them; the plain map, the landing and the generated ones are untouched.
+
+- **Why there**: level sand 42 m across, the Krigare's own camp, the sea on one side, the volcano on the other, the
+  wreck behind red. The forest's glade is 34 m with the bunker's hatch in its middle, dark, with no view; the wreck's
+  foot has the furrow's banks and debris that hold a body.
+- **Floor**: x 40 to 82, z 15 to 57. Red's four spawns by the south gate, him 27.5 m in front, the way between clear.
+- **Fence**: palisades north, east and south, granite across the four corners (no square corner), a low burning
+  barricade on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
+- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two totems, two boulders, two pieces of the
+  wreck made bulwarks. `sheer` too: from the top of one a red would be out of his reach.
+- **Look**: palisade of single trunks with skulls and hides, great fire behind him, horned helm on its rock, the
+  Krigare's banners (always theirs, whoever holds the match's other base), the duel's ring of stones flush in the sand.
+  Small repeated pieces, so straight to code, no Blender blockout.
+- **Checks**: `src/shared/den/den.test.ts` (closed to four classes, covers, ways run by the real physics and by bots),
+  the count of vertices `landfall:boss:jarl`, `npm run shots -- --target jarl-den --pixel`.
 
 ## Telling the player
 

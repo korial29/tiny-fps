@@ -25,9 +25,12 @@ export const BEACH_SCENERY: MapScenery = {
     def.open
       ? // An open tactics map (gen/open/beach/): a chunk of its own, no wreck nor bunker in it.
         import('./open/clearing').then(m => drive(m.default(def)))
-      : Promise.all([import('./landfall'), loadWeapons()]).then(([m]) =>
-          drive(m.default(def, crests)),
-        ),
+      : Promise.all([
+          import('./landfall'),
+          // The Jarl's den (WorldDef.den): in his fight alone.
+          def.den ? import('../den') : undefined,
+          loadWeapons(),
+        ]).then(([m, den]) => drive(m.default(def, crests, den))),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({

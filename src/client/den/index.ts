@@ -1,8 +1,8 @@
-// The Jarl's den (docs/JARL.md; the user, 2026-12-25), drawn by Landfall's chunk on the map with
-// WorldDef.den, in the place of blue's camp: the fence, the great fire behind him, the totems and
-// boulders of the covers, skulls, hides, the Krigare's banners and their horned helm over it all.
-// Everything is static, built once with the land. The wreck's two pieces among the covers are drawn as
-// the beach's others (hulk/parts.ts). Its places are shared/den/data.ts's.
+// The Jarl's den (docs/JARL.md; the user, 2026-12-25), a chunk of its own that Landfall's scenery
+// loads on the map with WorldDef.den, in the place of blue's camp: the fence, the great fire behind
+// him, the totems, boulders and bulwarks of the covers, skulls, hides, the Krigare's banners and their
+// horned helm over it all. Everything is static, built once with the land. The wreck's two pieces among
+// the covers are drawn as the beach's others (hulk/parts.ts). Its places are shared/den/data.ts's.
 import { blockOf, walked } from '../../shared/beach';
 import { BOULDERS, CORNERS, FLOOR, GATE, PYRE } from '../../shared/den/data';
 import { ROLE } from '../../shared/kit';

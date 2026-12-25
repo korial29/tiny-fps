@@ -534,6 +534,10 @@ while he holds one of them, and close in when he rests, kneels or is bare-handed
 | 320 / 300 | 6 of 6   | 111 to 266 s, mean 173 | 76 s       | 97 s       | 4.3    | 1 each     | 2.8, 0.5       |
 | 440 / 410 | 6 of 6   | 130 to 314 s, mean 233 | 110 s      | 124 s      | 6.5    | 5 in 6     | 4.3, 1.2       |
 
+In his den (docs/JARL.md, "The den"), `BARS` 440 / 410 (2026-12-25): 6 of 6, 165 to 399 s, mean 258; hunt 144 s, rage 114 s;
+6.5 kneels, 1 execution each; downs 3.3, 0.2. No bot stuck. `idle` 1.2 a fight: he himself, knelt with his last bar empty
+(the bots execute nobody), and once a red standing in the open: not the ground.
+
 ## Under a commander's order (the user, 2026-12-22)
 
 For a bot with an entry in `Room.orders` alone; any other bot plays as before,

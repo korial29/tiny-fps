@@ -168,3 +168,6 @@ export const SHED = {
 };
 /** The red held up (held.ts): his neck from the middle of the fist, back and up; how far up the arm that holds him his hands are, right and left, metres. */
 export const HELD = { behind: 0.05, under: 0.02, on: [0.1, 0.23] };
+
+/** Dead: when the leg on top begins to fall over the other and how long it takes, seconds; how far ahead and across, radians. */
+export const SPRAWL = { from: 0.45, takes: 0.7, ahead: 0.36, across: 0.42 };

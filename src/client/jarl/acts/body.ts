@@ -144,9 +144,36 @@ const eased = (pole: Vec3, line: Vec3, off: (pole: Vec3) => number, was?: Vec3):
   return best;
 };
 
-/** `b` with its knees swung to where his hips let them. */
-const striding = (live: Pose, b: Stance): ReturnType<typeof planted> => {
-  const first = planted(live, b, BONES);
+/** How much of his leg's length he stands on at most; from his ankle to the ball of his foot, metres; an ankle asked this low is a foot on the floor, this high one in the air. */
+const STRIDE = 0.985;
+const HEEL = 0.2;
+const LIFTED = [0.1, 0.22] as const;
+const over = (v: number, [a, z]: readonly [number, number]) =>
+  Math.min(1, Math.max(0, (v - a) / (z - a)));
+/** `b` with its feet where his legs reach the floor and its knees swung to where his hips let them. */
+const striding = (live: Pose, asked: Stance): ReturnType<typeof planted> => {
+  let b = asked;
+  let first = planted(live, b, BONES);
+  // A foot he has left too far behind his hips drags along the floor, it does not come off it.
+  for (const [leg, j] of [
+    ['legL', J.THIGH_L],
+    ['legR', J.THIGH_R],
+  ] as const) {
+    const l = b[leg];
+    const hip = first[1].pos[j];
+    const tall = hip[1] - l[1] - HEEL * Math.sin(Math.max(l[6], 0));
+    const most = STRIDE * (BONES.thigh + BONES.shin);
+    const [x, z] = [l[0] - hip[0], l[2] - hip[2]];
+    const far = Math.hypot(x, z);
+    const free = Math.sqrt(Math.max(most ** 2 - tall ** 2, 0.0004));
+    if (l[7] < 0.05 && far > free) {
+      const k = (1 - free / far) * (1 - over(l[1], LIFTED));
+      b = { ...b, [leg]: [l[0] - x * k, l[1], l[2] - z * k, ...l.slice(3)] };
+    }
+  }
+  if (b !== asked) {
+    first = planted(live, b, BONES);
+  }
   const [q, s] = first;
   const frameOf = inv(q.rot[J.PELVIS]);
   let own: Stance | undefined;

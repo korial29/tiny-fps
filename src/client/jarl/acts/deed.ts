@@ -7,7 +7,7 @@ import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
 import { add } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { JOINT as J, turn } from '../../rig';
+import { JOINT as J, axis, mul, turn } from '../../rig';
 import type { Pose, solve } from '../../rig';
 import { back as past, ease } from '../../shape/ease';
 import { mixed } from '../../dictator/acts/body';
@@ -17,7 +17,7 @@ import { ARMS, HANDS, holds, toldOf } from '../state';
 import type { JarlLook } from '../state';
 import { embody, ways } from './body';
 import type { Stance, Ways } from './body';
-import { BARED, HUNTING, INTO, RAGING, RISING } from './data';
+import { BARED, HUNTING, INTO, RAGING, RISING, SPRAWL } from './data';
 import { LOOSE } from './fight';
 import { walk, walkOn, walking } from './gait';
 import type { Walk } from './gait';
@@ -236,8 +236,16 @@ export const giantOn = (
 };
 
 /** The pose of `g` for his feet at `at`, facing `yaw`. */
-export const giantPose = (g: Giant, at: Vec3, yaw: number, rest: Pose): Pose =>
-  embody({ ...rest, at, yaw: yaw + g.turned, rest: JARL_BONES }, g.b, g.ways, g.m.T);
+export const giantPose = (g: Giant, at: Vec3, yaw: number, rest: Pose): Pose => {
+  const q = embody({ ...rest, at, yaw: yaw + g.turned, rest: JARL_BONES }, g.b, g.ways, g.m.T);
+  if (g.scene === DEAD) {
+    // He lies on his right side: the leg on top falls across the other, to the floor ahead of it.
+    const u = ease((g.m.t - SPRAWL.from) / SPRAWL.takes);
+    const over = mul(axis([1, 0, 0], SPRAWL.ahead * u), axis([0, 0, 1], SPRAWL.across * u));
+    q.rot[J.THIGH_L] = mul(over, q.rot[J.THIGH_L]);
+  }
+  return q;
+};
 
 /** Drawn as `s`, facing `yaw`: his left fist, for the red it holds (held.ts). */
 export const giantHolds = (g: Giant, s: ReturnType<typeof solve>, yaw: number): void => {

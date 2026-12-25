@@ -10,7 +10,7 @@ import { lairOf } from '../boss';
 import { FLOAT, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
 import { ACT, ATTACKERS, DICTATOR, PHASE } from '../boss/data';
 import { struck } from '../boss/hunt';
-import { GRAB } from '../boss/jarl/data';
+import { BRUNT, GRAB } from '../boss/jarl/data';
 import { BOSSES } from '../boss/kinds';
 import type { Throne } from '../boss/match';
 import { toward } from '../bot/geometry';
@@ -265,6 +265,20 @@ export const reign = (room: Room, players: readonly Player[]): void => {
 export const aloof = (room: Room, id: number): boolean =>
   room.ctf.boss?.boss === id && room.ctf.boss.phase === PHASE.THRONE;
 
+/**
+ * What a hit of `hp` that kills any man outright (Infinity: a full-drawn arrow, a harpoon, a car's
+ * charge) takes from the Jarl, BRUNT; every other hit and body, `hp` itself.
+ */
+export const brunt = (room: Room, foe: Player, hp: number): number => {
+  const throne = room.ctf.boss;
+  return hp === Infinity &&
+    throne?.kind === 'jarl' &&
+    throne.boss === foe.info.id &&
+    !throne.slain()
+    ? BRUNT
+    : hp;
+};
+
 /** The others strike the Jarl while he holds a red: GRAB.free points, and he lets go, on his knee. */
 const pry = (throne: Throne, by: number, lost: number): void => {
   const r = throne.jarl;
@@ -283,6 +297,9 @@ export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player): nu
   const throne = room.ctf.boss;
   if (!throne || throne.boss !== foe.info.id || throne.slain()) {
     return lost;
+  }
+  if (by && by !== foe) {
+    lost = brunt(room, foe, lost);
   }
   if (!Number.isFinite(lost)) {
     throne.seated = false;

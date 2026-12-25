@@ -7,6 +7,7 @@ import { barOf } from '../../../boss';
 import { BROKEN, BROKEN_LAST, KNEEL, SPARE } from '../../../boss/acts';
 import { ACT, ATTACKERS, BARS, PHASE } from '../../../boss/data';
 import {
+  BRUNT,
   FEED,
   FEED_MAX,
   FLURRY,
@@ -120,6 +121,18 @@ describe('the Jarl: the common frame', () => {
     ticks(room, 2);
     expect(room.ctf.over).toBeTruthy();
     expect(throne.winner()).toBe(ATTACKERS);
+  });
+
+  it('takes a full-drawn arrow or a harpoon as 8 points, where he stands, and every shot after it', () => {
+    const { room, throne, boss, reds } = setup();
+    boss.state.x += 5;
+    const { x } = boss.state;
+    room.shot(boss, Infinity, reds[0], 0, 1);
+    room.tick();
+    expect(throne.hp).toBe(BARS[PHASE.HUNT] - BRUNT);
+    expect(Math.abs(boss.state.x - x)).toBeLessThan(0.5);
+    room.shot(boss, 2, reds[0], 0, 1);
+    expect(throne.hp).toBe(BARS[PHASE.HUNT] - BRUNT - 2);
   });
 
   it('an execution leaves him 85 % of the next bar', () => {

@@ -13,6 +13,9 @@ export const GIANT_BOX = [0.58, 2.6] as const;
 /** His head's radius round the body's axis: a man's (HEAD_R) by his height over a man's. */
 export const GIANT_HEAD = 0.22;
 
+/** What a shot that kills any man outright takes from him (a full-drawn arrow, a harpoon): a marine's whole health. */
+export const BRUNT = 8;
+
 /** The fight's start: he roars, untouchable. */
 export const ROAR = secs(2);
 

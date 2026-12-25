@@ -4,6 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { cutAt } from '../../../test/sections';
 import { STRIDE, add, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { MAPS } from '../../shared/maps';
+import { spawn } from '../../shared/physics';
+import { ROLE } from '../../shared/kit';
+import { build } from '../../shared/world';
+import { HUNTER_GEAR } from '../soldier/data/hunter';
+import { createRunner } from '../soldier/runner';
+import { stance } from '../soldier/stance';
 import { load, replay } from '../pose/report/run';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -33,6 +40,50 @@ const section = (side: number, arm: number, fore: number, t: number): [number, n
 };
 const degrees = (x: number) =>
   (Math.abs(x - 2 * Math.PI * Math.round(x / (2 * Math.PI))) * 180) / Math.PI;
+
+const RIG = () => hunterRig(1, n => !/^(Marine anatomy|Right arm)$/.test(n), false, 90);
+/** His skin on the joints `pos`, `rot`. */
+const drawn = (pos: Vec3[], rot: Quat[]): number[] => {
+  const rig = RIG();
+  const out: number[] = [];
+  for (const { joint, vertices: v } of rig.pieces) {
+    for (let i = 0; i < v.length; i += STRIDE) {
+      out.push(
+        ...add(turn(rot[joint], [v[i], v[i + 1], v[i + 2]]), pos[joint]),
+        ...v.slice(i + 3, i + STRIDE),
+      );
+    }
+  }
+  rig.bands.forEach(band => blendHunter(out, band, pos, rot));
+  return out;
+};
+interface Pose {
+  pos: Vec3[];
+  rot: Quat[];
+}
+/** As he stands in a match. */
+const idle = (): Pose => {
+  let pose: Pose = { pos: [], rot: [] };
+  replay({ role: 'hunter', move: 'idle', frames: 60, fps: 60 }, ({ p, s }) => {
+    pose = {
+      pos: hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw),
+      rot: s.rot.map((q): Quat => [...q]),
+    };
+  });
+  return pose;
+};
+/** What the character screen has him hold (hud/lobby.ts MENU_ARMS). */
+const HELD = { blade: true, wield: true, clip: 1 };
+/** As the character screen shows him (render/portrait.ts): his gear on him, the claw out. */
+const picture = (): Pose => {
+  const p = { ...spawn(1, build(MAPS.highline), 0, 0, ROLE.HUNTER), ...HUNTER_GEAR, ...HELD };
+  const r = createRunner(p, undefined, 0, { role: ROLE.HUNTER }, false);
+  const { s } = stance(r);
+  return {
+    pos: hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw).map(v => [...v] as Vec3),
+    rot: s.rot.map((q): Quat => [...q]),
+  };
+};
 
 describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
   it('has no corner round it', () => {
@@ -66,37 +117,45 @@ describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
     expect(out(0.57, 105) - out(0.4, 105)).toBeGreaterThan(0.004);
   });
 
-  it('runs from the shoulder to the elbow without a notch as he stands', () => {
-    let pos: Vec3[] = [];
-    let rot: Quat[] = [];
-    replay({ role: 'hunter', move: 'idle', frames: 60, fps: 60 }, ({ p, s }) => {
-      pos = hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw);
-      rot = s.rot.map((q): Quat => [...q]);
-    });
-    const rig = hunterRig(1, n => !/^(Marine anatomy|Right arm)$/.test(n), false, 90);
-    const drawn: number[] = [];
-    for (const { joint, vertices: v } of rig.pieces) {
-      for (let i = 0; i < v.length; i += STRIDE) {
-        const at = turn(rot[joint], [v[i], v[i + 1], v[i + 2]]);
-        drawn.push(...add(at, pos[joint]), ...v.slice(i + 3, i + STRIDE));
-      }
-    }
-    rig.bands.forEach(band => blendHunter(drawn, band, pos, rot));
+  it.each(['idle', 'picture'])('runs from the shoulder to the elbow without a dip: %s', pose => {
+    const { pos, rot } = pose === 'idle' ? idle() : picture();
+    const body = drawn(pos, rot);
     const along = sub(pos[fore], pos[arm]);
     const u = unit(along);
-    const up = unit([-u[1] * side, u[0] * side, 0]);
-    // The upper outline as seen from the front, from the shoulder's point to the deltoid's end.
-    const line = Array.from({ length: 12 }, (_, i) => {
-      const at = pos[arm].map((v, k) => v + along[k] * (0.05 * i - 0.15)) as Vec3;
-      return Math.max(
-        ...cutAt(drawn, at, along, 0.13).map(p => (p[0] - at[0]) * up[0] + (p[1] - at[1]) * up[1]),
-      );
-    });
-    const notch = line.map(
-      (e, i) => Math.min(Math.max(...line.slice(0, i + 1)), Math.max(...line.slice(i))) - e,
-    );
-    // 14 to 16 mm before, between the shoulder's cap and the deltoid.
-    expect(Math.max(...notch)).toBeLessThan(0.005);
+    // Outward and behind him, square to the arm, turned with his chest.
+    const square = (v: Vec3) => {
+      const d = v[0] * u[0] + v[1] * u[1] + v[2] * u[2];
+      return unit(v.map((x, k) => x - d * u[k]) as Vec3);
+    };
+    const outward = square(turn(rot[J.CHEST], [side, 0, 0]));
+    const behind = square(turn(rot[J.CHEST], [0, 0, 1]));
+    // His outline from ahead and from behind, from beside and between the two.
+    for (const [name, a] of [
+      ['ahead', 0],
+      ['between', Math.PI / 4],
+      ['beside', Math.PI / 2],
+    ] as [string, number][]) {
+      const way = outward.map((v, k) => v * Math.cos(a) + behind[k] * Math.sin(a));
+      const line = Array.from({ length: 17 }, (_, i) => {
+        const at = pos[arm].map((v, k) => v + along[k] * 0.05 * i) as Vec3;
+        return Math.max(
+          ...cutAt(body, at, along, 0.13).map(p =>
+            sub(p, at).reduce((sum, x, k) => sum + x * way[k], 0),
+          ),
+        );
+      });
+      // Under the straight lines from the deltoid to the triceps: the deepest.
+      let dip = 0;
+      for (let i = 0; i < 7; i++) {
+        for (let j = 9; j < 16; j++) {
+          for (let k = i + 1; k < j; k++) {
+            dip = Math.max(dip, line[i] + ((line[j] - line[i]) * (k - i)) / (j - i) - line[k]);
+          }
+        }
+      }
+      // DIP
+      expect(dip, name).toBeLessThan(0.0035);
+    }
   });
 
   it('is parted from the pectoral by a shaded groove', () => {

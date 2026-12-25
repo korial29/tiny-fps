@@ -51,28 +51,35 @@ export interface Body {
   blade: number[];
 }
 export type Part = keyof Body;
+/** Any stance: a list of numbers a part (the Jarl's too, jarl/acts/body.ts). */
+export type Parts<B> = { [K in keyof B]: number[] };
 
 /** The stance `b` laid over `a`, `w` of the way, or as `by` says for a part. */
-export const mixed = (a: Body, b: Body, w: number, by: Partial<Record<Part, number>> = {}): Body =>
+export const mixed = <B extends Parts<B>>(
+  a: B,
+  b: B,
+  w: number,
+  by: Partial<Record<keyof B, number>> = {},
+): B =>
   Object.fromEntries(
-    (Object.keys(a) as Part[]).map(k => {
+    (Object.keys(a) as (keyof B)[]).map(k => {
       const u = by[k] ?? w;
       return [k, a[k].map((v, i) => v + (b[k][i] - v) * u)];
     }),
-  ) as unknown as Body;
+  ) as unknown as B;
 
 /**
  * The stance at `t` on the way through the stances `keys`, each at its second: one smooth curve a
  * number, no stop at any of them, still at both ends; a part `late` by its seconds.
  */
-export const through = (
-  keys: [number, Body][],
+export const through = <B extends Parts<B>>(
+  keys: [number, B][],
   t: number,
-  late: Partial<Record<Part, number>> = {},
-): Body => {
+  late: Partial<Record<keyof B, number>> = {},
+): B => {
   const last = keys.length - 1;
   return Object.fromEntries(
-    (Object.keys(keys[0][1]) as Part[]).map(k => {
+    (Object.keys(keys[0][1]) as (keyof B)[]).map(k => {
       const u = Math.max(keys[0][0], Math.min(keys[last][0], t - (late[k] ?? 0)));
       const i =
         Math.max(
@@ -97,14 +104,14 @@ export const through = (
         ),
       ];
     }),
-  ) as unknown as Body;
+  ) as unknown as B;
 };
 
 /** `b` with the numbers of `d` added to its parts'. */
-export const plus = (b: Body, d: Partial<Body>): Body => {
+export const plus = <B extends Parts<B>>(b: B, d: Partial<Parts<B>>): B => {
   const o = { ...b };
-  for (const k of Object.keys(d) as Part[]) {
-    o[k] = b[k].map((v, i) => v + (d[k]![i] ?? 0));
+  for (const k of Object.keys(d) as (keyof B)[]) {
+    o[k] = b[k].map((v, i) => v + (d[k]![i] ?? 0)) as B[keyof B];
   }
   return o;
 };
@@ -135,7 +142,7 @@ const SOLE: Vec3[] = [
   [0, -0.06, -0.13],
   [0, -0.04, -0.17],
 ];
-const v3 = (a: number[], i = 0): Vec3 => [a[i], a[i + 1], a[i + 2]];
+export const v3 = (a: number[], i = 0): Vec3 => [a[i], a[i + 1], a[i + 2]];
 const euler = ([bow, turned, lean]: number[]): Quat =>
   mul(axis(Y, turned), mul(axis(Z, lean), axis(X, -bow)));
 
@@ -151,8 +158,21 @@ const held = (g: Vec3, f: Vec3, cocked = 0): Quat => {
 /** From the wrist to the middle of the grip of a hand turned by `q` (FIST). */
 const palmOf = (q: Quat, sd = 1): Vec3 => turn(q, [-sd * FIST[1], -FIST[0], 0]);
 
-/** The pose of `b` where `live` stands and as it faces, turned `yaw` more. */
-export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
+/** A body's own bones, as the trunk and the legs are posed on them (LEG is the man's). */
+export interface Bones {
+  hip: number[];
+  thigh: number;
+  shin: number;
+  over: number;
+  ankle: number[];
+  sole: Vec3[];
+}
+const MAN: Bones = { ...LEG, sole: SOLE };
+/** The parts planted() poses: all but the arms' and what they hold. */
+export type Frame = Omit<Body, 'armL' | 'armR' | 'drag' | 'plant' | 'blade'>;
+
+/** The trunk and the legs of `b` on the bones `G`, the arms as at rest: at the origin, facing ahead; and it solved. */
+export const planted = (live: Pose, b: Frame, G: Bones = MAN): [Pose, ReturnType<typeof solve>] => {
   const q: Pose = {
     ...live,
     at: [0, 0, 0],
@@ -168,18 +188,17 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
   const spots = [v3(b.legL, 3), v3(b.legR, 3)];
   for (let i = 0; i < 6 && down[0] + down[1] > 0; i++) {
     const r = euler(pelvis);
-    const off = [-1, 1].map(sd => turn(r, [sd * LEG.hip[0], LEG.hip[1], 0]));
+    const off = [-1, 1].map(sd => turn(r, [sd * G.hip[0], G.hip[1], 0]));
     /** How much too high each hip is for its thigh to reach the floor. */
     const over = off.map((o, k) => {
       const [dx, dz] = [b.hips[0] + o[0] - spots[k][0], b.hips[2] + o[2] - spots[k][2]];
-      const tall = Math.sqrt(Math.max(LEG.thigh ** 2 - dx * dx - dz * dz, 0.0025));
+      const tall = Math.sqrt(Math.max(G.thigh ** 2 - dx * dx - dz * dz, 0.0025));
       return y + o[1] - spots[k][1] - tall;
     });
     const both = Math.min(...down);
     const all = Math.max(...down);
     y -= (all * (over[0] * down[0] + over[1] * down[1])) / (down[0] + down[1]);
-    pelvis[2] +=
-      (both * (over[0] - over[1])) / (2 * LEG.hip[0] * Math.max(Math.cos(pelvis[2]), 0.4));
+    pelvis[2] += (both * (over[0] - over[1])) / (2 * G.hip[0] * Math.max(Math.cos(pelvis[2]), 0.4));
   }
   q.hips = [b.hips[0] - rest[0], y - rest[1], b.hips[2] - rest[2]];
   // What the pelvis leaned to keep its knees down, the trunk over it takes back.
@@ -202,10 +221,10 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
     // Again with the sole the ankle could follow, when that is not the one told.
     for (let left = 3; left > 0; left--) {
       // No lower than its sole lets it, whichever way that is turned.
-      const clear = Math.max(...SOLE.map(p => -turn(sole, p)[1])) + LEG.over;
+      const clear = Math.max(...G.sole.map(p => -turn(sole, p)[1])) + G.over;
       const told: Vec3 = [leg[0], Math.max(leg[1], clear), leg[2]];
       // Down, the ankle is a shin from the knee's spot, the way it was told.
-      const laid = along(spot, unit(sub(told, spot)), LEG.shin);
+      const laid = along(spot, unit(sub(told, spot)), G.shin);
       const to = told.map((v, i) => v + (laid[i] - v) * w) as Vec3;
       to[1] = Math.max(to[1], clear);
       const across = turn(q.rot[J.PELVIS], X);
@@ -214,7 +233,7 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
       const [toKnee, out] = [sub(spot, hip), along(across, line, -dot(across, line))];
       const inward = Math.max(0, (k ? -1 : 1) * dot(toKnee, unit(out))) * (1 - w);
       const pole = along(toKnee, unit(out), (k ? 1 : -1) * inward);
-      const [knee, ankle] = ik(hip, to, pole, LEG.thigh, LEG.shin);
+      const [knee, ankle] = ik(hip, to, pole, G.thigh, G.shin);
       const [u, v] = [unit(sub(knee, hip)), unit(sub(ankle, knee))];
       const bend = cross(v, u);
       const x = unit(Math.hypot(...bend) > 0.02 ? bend : along(across, u, -dot(across, u)));
@@ -226,7 +245,7 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
         // Off the floor or flat on it: no further than an ankle goes.
         const toe = turn(ankleOf, [0, 0, -1]);
         const dorsi = Math.atan2(toe[1], -toe[2]);
-        const bound = Math.max(LEG.ankle[0], Math.min(LEG.ankle[1], dorsi));
+        const bound = Math.max(G.ankle[0], Math.min(G.ankle[1], dorsi));
         if (bound !== dorsi) {
           ankleOf = mul(axis(X, bound - dorsi), ankleOf);
           sole = mul(r2, ankleOf);
@@ -240,6 +259,13 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
     }
     q.rot[thigh + 3] = axis(X, leg[9]);
   }
+  return [q, s];
+};
+
+/** The pose of `b` where `live` stands and as it faces, turned `yaw` more. */
+export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
+  const [q, posed] = planted(live, b);
+  let s = posed;
   const [aimed, , , , both, cock] = b.blade;
   /** Where the hilt runs behind the right hand's grip, once that arm is posed. */
   let hilt: Vec3 | undefined;
@@ -325,7 +351,7 @@ export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
 
 const elbowOf = (root: Vec3, to: Vec3, pole: Vec3) => ik(root, to, pole, LEG.upper, LEG.fore)[0];
 
-const nlerp = (a: Quat, b: Quat, w: number): Quat => {
+export const nlerp = (a: Quat, b: Quat, w: number): Quat => {
   const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
   const q = a.map((v, i) => v + (d * b[i] - v) * w) as Quat;
   const n = Math.hypot(...q);

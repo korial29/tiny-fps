@@ -3,6 +3,7 @@ import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
 import { shellOf } from '../shots-shell';
+import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
@@ -211,8 +212,9 @@ export const step = (cam: Cam & Fly) => {
   rd.vision(cam.see === 'xeno');
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
-  if (pin) {
-    (rd as Partial<typeof rd>).pin?.(id, pin);
+  const laid = pin ?? jarlSeen(id, cam.jarl);
+  if (laid) {
+    (rd as Partial<typeof rd>).pin?.(id, laid);
   }
   // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
   const lanes = world.def.assault?.barges;

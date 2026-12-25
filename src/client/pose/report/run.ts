@@ -11,7 +11,7 @@ import { floored } from '../../../shared/physics/state';
 import { onWire } from '../../../shared/protocol/input';
 import { ROCKET_MAX, ROCKET_TUBES } from '../../../shared/rocket/constants';
 import { MODE } from '../../../shared/types';
-import type { Choice, PlayerState } from '../../../shared/types';
+import type { BossState, Choice, PlayerState } from '../../../shared/types';
 import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
 import { stand } from '../../../shared/assault';
@@ -42,6 +42,10 @@ import { yard } from './yard';
 import { setBoss } from '../../survival/look';
 import { setAct, setBursts, setPhase } from '../../dictator/state';
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { DOWN_TICKS } from '../../../shared/constants/guns';
+import { loadJarl } from '../../jarl/kit';
+import { tellJarl } from '../../jarl/state';
+import { victim } from './jarl';
 
 /** The classes by the names the command line takes. */
 export const ROLES: Record<string, number> = {
@@ -52,6 +56,8 @@ export const ROLES: Record<string, number> = {
   hunter: ROLE.HUNTER,
   // The conquest's boss: the marine's body in his robes (dictator/), his moves the marine's.
   dictator: ROLE.MARINE,
+  // The Krigare capital's: his own body and bones (jarl/), on his own moves alone.
+  jarl: ROLE.MARINE,
 };
 
 /** The weapons a run can hold, as the state's flags put them in hand; `kit` keeps the class's own. */
@@ -99,6 +105,7 @@ export const load = async () => {
   await loadClasses();
   await loadWeapons();
   await loadBrood();
+  await loadJarl();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
@@ -206,9 +213,13 @@ export const replay = (
   const boss = name === 'dictator';
   setBoss(boss ? 1 : undefined);
   setPhase(boss ? (m.boss ?? PHASE.SABER) : 0);
-  const other = m.killer && executioner(p, m.killer.blade, m.killer.from, yard);
+  const grabbed = m.jarl?.held;
+  const other =
+    grabbed !== undefined
+      ? victim(p, m.jarl!, yard)
+      : m.killer && executioner(p, m.killer.blade, m.killer.from, yard);
   if (other) {
-    looks.set(KILLER, { role: ROLE.MARINE, body: 0, tone: 0, hair: 0 });
+    looks.set(KILLER, { role: grabbed ?? ROLE.MARINE, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
   for (let i = 0; i < n; i++) {
@@ -232,6 +243,12 @@ export const replay = (
       if (boss) {
         setAct(...(m.acts?.(tick) ?? ([ACT.FIGHT, 0] as const)));
         setBursts(m.bursts?.(tick) ?? [], tick);
+      }
+      if (m.jarl) {
+        tellJarl(1, m.jarl.word(tick, p) as BossState);
+        if (m.jarl.dies !== undefined && tick >= m.jarl.dies) {
+          p.down = Math.max(1, DOWN_TICKS - (tick - m.jarl.dies));
+        }
       }
       ev |= p.ev;
     }
@@ -261,6 +278,7 @@ export const replay = (
   setAct(ACT.FIGHT, 0);
   setBursts([], 0);
   setLanding(undefined);
+  tellJarl(undefined, undefined);
 };
 
 /** Plays the move and checks every frame. load() must have run. */

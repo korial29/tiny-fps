@@ -10,6 +10,8 @@ import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
+import type { Giant } from '../jarl/acts/deed';
+import type { Stood } from '../jarl/state';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
 import type { Swiping } from '../xeno/swipe/swipe';
@@ -201,6 +203,10 @@ export interface Runner {
   doom?: number;
   /** The Dictator's act he is in, or is just out of (dictator/acts/): none for anyone else. */
   deed?: Deed;
+  /** The Jarl's fight (jarl/acts/deed.ts): his whole body is its own; none for anyone else. */
+  giant?: Giant;
+  /** Held up by the Jarl's fist, or just out of it (jarl/acts/held.ts): that fist as last seen, and how much of him it has, 0 to 1. */
+  hung?: { by: Stood; w: number };
   /** Where the small motions of the execution he is in, or was last in, start (feast/flex.ts fateOf()). */
   fate?: number;
   fist?: boolean;

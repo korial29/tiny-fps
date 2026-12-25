@@ -10,6 +10,7 @@ import { SQUAD_COLORS, squadOf } from '../shots-squad';
 import { createChampion } from '../shots-champion';
 import { pinOf } from '../shots-pins';
 import { KILLER, crown } from '../shots-boss';
+import { jarlReady } from '../shots-jarl';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
@@ -53,6 +54,7 @@ export const kitOf = () =>
 if (cfg.boss !== undefined) {
   crown(rd, id, cfg.boss);
 }
+await jarlReady(cfg);
 /** The `zap` foe as a capital's champion (cfg.zap.champion): in gold, his tag and bar over him. */
 export const champ = cfg.zap?.champion;
 export const champion = champ && createChampion(canvas, rd, world, id + 3, champ.rank, '#3b6be2');

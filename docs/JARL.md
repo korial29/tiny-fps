@@ -35,6 +35,19 @@ Rules kept from the Dictator's: no blow takes a full-health marine or ninja down
 every attack is told 0.6 s ahead at least, every string ends with a rest, a hunt lasts 6 s at most
 and never twice running on the person while another red is up.
 
+## His model
+
+`src/client/jarl/`, a chunk of its own (`kit.ts` `loadJarl()`, which a match against him loads behind its loading screen, `play/entry.ts`), drawn by
+`soldier/draw.ts` in place of the runner that `setJarl(id, look)` names (`state.ts`). `LOOKS` has the three states:
+the mask on and the axe in hand, the mask on and bare hands, no mask and two claws.
+
+- His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
+- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
+  meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
+- `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes over a second in all.
+  `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
+- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
+
 ## HUNT: the great axe
 
 - **Sweep**: a wide arc, 3.6 m, 3 health, told 0.7 s; ducked by distance or by going behind him.
@@ -60,6 +73,19 @@ The axe breaks and his mask with it, in the RISE.
 - **Pounce**: the leap, quicker (told 0.6 s), two in a row under half the bar.
 - **Howl**: every 20 s at least, told 0.8 s: whoever is within 6 m and sees him is slowed for 2 s; no damage. No rest follows it: it opens his string, on reds still slowed. A
   wall between them saves.
+
+## His acts in motion
+
+`src/client/jarl/acts/`: a scene for each act, posed on his own bones from the act and its ticks left, which
+`tellJarl()` takes from each snapshot (`play/net.ts`).
+
+- `scenes.ts` lists them: `fight.ts` (guard, roar, rest), `hunt.ts`, `rage.ts`, `beaten.ts` (knee, stun, execution,
+  rise, death); their stances in `*-stances.ts`, their times in `data.ts`. `gait.ts` walks him at the host's speed.
+- `body.ts` poses a stance: feet kept on the floor, shoulders, elbows and wrists within a man's range, fists on the haft.
+- `deed.ts` runs it, from one act into the next; `held.ts` is the red in his fist, on `holderOf(id)`; `shed.ts` the
+  broken axe and the mask that fly off him.
+- The axe in flight and the mark on the floor are not drawn here: `JarlState.axe` and `mark`, with `jarlKit.axe(lod)`.
+- Moves `jarl*` of `pose-report`, `motion-report` and the shots (`pose/report/jarl.ts`), cameras `fight*`.
 
 ## Settled in lot 1 (2026-12-25)
 

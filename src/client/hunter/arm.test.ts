@@ -1,0 +1,118 @@
+// The Hunter's bare arms (the user, 2026-12-25: "very angular, they must be rounded to have the shape
+// of the muscles"): his near level, which the match and the character picture both draw.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { cutAt } from '../../../test/sections';
+import { STRIDE, add, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { load, replay } from '../pose/report/run';
+import { JOINT as J, turn } from '../rig';
+import type { Quat } from '../rig';
+import { blendHunter, hunterPose, hunterRig } from './animation';
+import { hunter } from './model';
+import { HUNTER_REST } from './rest';
+
+beforeAll(load);
+
+const parts = hunter(1);
+const skin = [...parts['Marine anatomy'], ...parts['Right arm']];
+const SIDES: [string, number, number, number][] = [
+  ['left', -1, J.ARM_L, J.FOREARM_L],
+  ['right', 1, J.ARM_R, J.FOREARM_R],
+];
+
+/** The level section `t` along the upper arm at rest, its points in order round the bone, outward and ahead. */
+const section = (side: number, arm: number, fore: number, t: number): [number, number][] => {
+  const at = HUNTER_REST[arm].map((v, k) => v + (HUNTER_REST[fore][k] - v) * t) as Vec3;
+  const cut = cutAt(skin, at, [0, 1, 0], 0.12).map((p): [number, number] => [
+    side * (p[0] - at[0]),
+    at[2] - p[2],
+  ]);
+  cut.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+  const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return cut.filter((p, i) => far(p, cut[(i + 1) % cut.length]) > 0.002);
+};
+const degrees = (x: number) => (Math.abs(x - 2 * Math.PI * Math.round(x / (2 * Math.PI))) * 180) / Math.PI;
+
+describe.each(SIDES)('his bare arm: %s', (_, side, arm, fore) => {
+  it('has no corner round it', () => {
+    let most = 0;
+    for (const t of [0.42, 0.5, 0.57, 0.65, 0.75, 0.85, 0.95]) {
+      const ring = section(side, arm, fore, t);
+      const way = ring.map((p, i) => {
+        const q = ring[(i + 1) % ring.length];
+        return Math.atan2(q[1] - p[1], q[0] - p[0]);
+      });
+      way.forEach((w, i) => (most = Math.max(most, degrees(way[(i + 1) % way.length] - w))));
+    }
+    // 61 degrees before.
+    expect(most).toBeLessThan(30);
+  });
+
+  it('has a biceps parted from the triceps by a groove outside, fullest at the middle of the arm', () => {
+    /** How far the skin is from the bone at the height `t`, `round` it: 0 outward, 90 ahead. */
+    const out = (t: number, round: number) => {
+      const ring = section(side, arm, fore, t);
+      const off = (p: [number, number]) =>
+        degrees(Math.atan2(p[1], p[0]) - (round * Math.PI) / 180);
+      const near = ring.filter(p => off(p) < 16);
+      return near.reduce((sum, p) => sum + Math.hypot(...p), 0) / near.length;
+    };
+    // The straight line from the biceps to the outer side: a round arm stands 2 cm over it.
+    const [a, b] = [out(0.57, 95), out(0.57, 5)];
+    const line = (Math.SQRT2 * a * b) / (a + b);
+    expect(line - out(0.57, 50)).toBeGreaterThan(-0.008);
+    expect(out(0.57, 105) - out(0.92, 105)).toBeGreaterThan(0.018);
+    expect(out(0.57, 105) - out(0.4, 105)).toBeGreaterThan(0.004);
+  });
+
+  it('runs from the shoulder to the elbow without a notch as he stands', () => {
+    let pos: Vec3[] = [];
+    let rot: Quat[] = [];
+    replay({ role: 'hunter', move: 'idle', frames: 60, fps: 60 }, ({ p, s }) => {
+      pos = hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw);
+      rot = s.rot.map((q): Quat => [...q]);
+    });
+    const rig = hunterRig(1, n => !/^(Marine anatomy|Right arm)$/.test(n), false, 90);
+    const drawn: number[] = [];
+    for (const { joint, vertices: v } of rig.pieces) {
+      for (let i = 0; i < v.length; i += STRIDE) {
+        const at = turn(rot[joint], [v[i], v[i + 1], v[i + 2]]);
+        drawn.push(...add(at, pos[joint]), ...v.slice(i + 3, i + STRIDE));
+      }
+    }
+    rig.bands.forEach(band => blendHunter(drawn, band, pos, rot));
+    const along = sub(pos[fore], pos[arm]);
+    const u = unit(along);
+    const up = unit([-u[1] * side, u[0] * side, 0]);
+    // The upper outline as seen from the front, from the shoulder's point to the deltoid's end.
+    const line = Array.from({ length: 12 }, (_, i) => {
+      const at = pos[arm].map((v, k) => v + along[k] * (0.05 * i - 0.15)) as Vec3;
+      return Math.max(
+        ...cutAt(drawn, at, along, 0.13).map(p => (p[0] - at[0]) * up[0] + (p[1] - at[1]) * up[1]),
+      );
+    });
+    const notch = line.map(
+      (e, i) => Math.min(Math.max(...line.slice(0, i + 1)), Math.max(...line.slice(i))) - e,
+    );
+    // 14 to 16 mm before, between the shoulder's cap and the deltoid.
+    expect(Math.max(...notch)).toBeLessThan(0.005);
+  });
+
+  it('is parted from the pectoral by a shaded groove', () => {
+    /** How light the hide is before him at `x` across, level with the armpit. */
+    const light = (x: number) => {
+      let [sum, weight] = [0, 0];
+      for (let i = 0; i < skin.length; i += STRIDE) {
+        const [px, y, z] = [side * skin[i], skin[i + 1], skin[i + 2]];
+        if (z < -0.1 && y > 1.66 && y < 1.73) {
+          const w = Math.exp(-(((px - x) / 0.015) ** 2));
+          sum += w * skin[i + 6];
+          weight += w;
+        }
+      }
+      return sum / weight;
+    };
+    // As light as the deltoid before.
+    expect(light(0.222)).toBeLessThan(0.62 * Math.min(light(0.15), light(0.3)));
+  });
+});

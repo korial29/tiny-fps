@@ -48,7 +48,7 @@ export const DELTOID = { out: 0.061, deep: 0.16, y: 1.391, high: 0.066 };
  * width, how much deeper the arm's own skin goes, in under the pectoral's edge; then the front of the deltoid beside it: its middle, half sizes and how far out it stands.
  */
 export const GROOVE = {
-  ...{ from: [0.19, 1.472], to: [0.216, 1.355], deep: [0.016, 0.03], tuck: 0.024, wide: 0.027 },
+  ...{ from: [0.19, 1.472], to: [0.216, 1.355], deep: [0.022, 0.022], tuck: 0.014, wide: 0.024 },
   front: { x: 0.262, y: 1.415, wide: 0.036, high: 0.055, out: 0.016 },
 };
 /** The front of the shoulder, where the middle level's faces are cut in four for it: across, up, on the marine's skin. */
@@ -89,8 +89,9 @@ export const HOLLOW = {
  * behind; the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [0, 0.091, 0.034, 0.093, 0.087],
-  [0.14, 0.081, 0.042, 0.1, 0.088],
+  [-0.25, 0.071, 0.034, 0.093, 0.087],
+  [0, 0.077, 0.034, 0.093, 0.087],
+  [0.14, 0.079, 0.042, 0.1, 0.088],
   [0.28, 0.056, 0.052, 0.079, 0.079],
   [0.41, 0.035, 0.058, 0.073, 0.074],
   [0.57, 0.048, 0.078, 0.08, 0.076],
@@ -108,6 +109,8 @@ export const ARM_SECTIONS: [number, number, number, number, number][] = [
 export const ARM_ROUND = 2.3;
 /** How much fuller his right arm, the claw's, is than the left. */
 export const ARM_RIGHT = 1.015;
+/** Where along the arm its outer side starts to be on its sections, up on the shoulder's cap. */
+export const ARM_CAP = -0.3;
 /** Where along the arm its inside leaves the chest wall (the armpit) and is its own. */
 export const ARM_FREE = [-0.1, 0];
 /** Heights on the marine's skin where the arm gets a ring more: the one his own upper arm ends on (data/muscle.ts). */

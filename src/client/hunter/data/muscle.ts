@@ -1,9 +1,9 @@
 // The Hunter's upper arm as a man's (the user, 2026-12-25: "the biceps very angular, they must be
 // rounded to have the shape of the muscles"): its own skin from the deltoid to the bracer
-// (model/muscle.ts), in place of the marine's ten flat sides, which bent 36 degrees at each edge.
+// (model/muscle.ts), in place of the marine's ten flat sides, which bent 36 degrees and more at each edge.
 
 /** Its sides and rows by level of detail, near and close (the far arm keeps the marine's). */
-export const ARM_SIDES = [0, 24, 40];
+export const ARM_SIDES = [0, 22, 40];
 export const ARM_ROWS = [0, 12, 26];
 /** The heights on the marine's skin between which it stands: the rings it is sewn to. */
 export const ARM_SPAN = [1.361, 1.092];
@@ -51,7 +51,7 @@ export const MUSCLES: Record<string, Muscle> = {
   tricepsSide: { round: 318, along: 0.52, out: 0.016, wide: 30, long: 0.15 },
   tendon: { round: 276, along: 0.8, out: -0.006, wide: 24, long: 0.14 },
   brachialis: { round: 25, along: 0.77, out: 0.008, wide: 24, long: 0.11 },
-  grooveOut: { round: 48, along: 0.54, out: -0.014, wide: 19, long: 0.19 },
+  grooveOut: { round: 48, along: 0.54, out: -0.0155, wide: 21, long: 0.19 },
   grooveIn: { round: 170, along: 0.57, out: -0.013, wide: 19, long: 0.2 },
   brachioradialis: { round: 50, along: 1.04, out: 0.008, wide: 30, long: 0.08 },
 };

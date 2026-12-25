@@ -3,7 +3,7 @@ import { ease } from '../../shape/ease';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J } from '../../rig';
 import { stature } from '../constants';
-import { ARM_FREE, ARM_RIGHT, ARM_ROUND, ARM_SECTIONS } from '../data/marine';
+import { ARM_CAP, ARM_FREE, ARM_RIGHT, ARM_ROUND, ARM_SECTIONS } from '../data/marine';
 import { HUNTER_REST } from '../rest';
 import { legRise, trunkShare } from './rise';
 
@@ -66,11 +66,11 @@ export const onSection = (p: Vec3, arm: number): [Vec3, number] => {
   const side = Math.sign(p[0]);
   const [x, y, z] = [side * p[0] * FIT[0], p[1] * FIT[1], p[2] * FIT[2]];
   const { x: bx, z: bz, t } = lineAt(y);
-  if (!arm || t < -0.1) {
+  if (!arm || t < ARM_CAP) {
     return [p, 0];
   }
   const [dx, dz] = [x - bx, z - bz];
-  const [out, into, ahead, behind] = sectionAt(Math.max(t, 0));
+  const [out, into, ahead, behind] = sectionAt(Math.max(t, ARM_SECTIONS[0][0]));
   // The marine's flat section opened out, so its corners spread evenly.
   const angle = Math.atan2(dz / 0.095, (dx + 0.012) / 0.052);
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
@@ -82,7 +82,9 @@ export const onSection = (p: Vec3, arm: number): [Vec3, number] => {
   const free = ease((t - ARM_FREE[0]) / (ARM_FREE[1] - ARM_FREE[0]));
   // The inside is on its own section from the armpit's fold down, the deltoid by degrees.
   const over = 0.2 - 0.1 * inside;
-  const k = arm * ease((t + 0.1) / over) * (1 - inside * (1 - free));
+  // Its outer side from further up: the cap runs into the arm without a dip.
+  const from = -0.1 + (ARM_CAP + 0.1) * ease((cos - 0.1) / 0.5);
+  const k = arm * ease((t - from) / over) * (1 - inside * (1 - free));
   const [nx, nz] = [x + (w * r * cos - dx) * k, z + (d * r * sin - dz) * k];
   const low = beforeFit(nx / FIT[0], p[1]);
   return [[(side * nx) / FIT[0], p[1] + (low - p[1]) * k, nz / FIT[2]], k];

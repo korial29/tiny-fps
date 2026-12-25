@@ -7,3 +7,6 @@ export const BOSS_NAMES = {
   dreadnought: 'The Dreadnought',
   kazehime: 'Kazehime',
 } as const;
+
+/** The end screen's line for a boss beaten. */
+export const beaten = (boss: keyof typeof BOSS_NAMES): string => `${BOSS_NAMES[boss]} beaten`;

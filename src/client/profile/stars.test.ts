@@ -1,3 +1,5 @@
+import { STAR_NAMES } from './stars';
+import { beaten } from '../../shared/boss/names';
 import { describe, expect, it } from 'vitest';
 import { XP } from '../../shared/rank/data';
 import type { PlayerState, Snapshot } from '../../shared/types';
@@ -164,18 +166,31 @@ describe('the stars in the XP events', () => {
     expect(lost.s.stars.map(x => x.on)).toEqual([false, false, false]);
     expect(lost.s.lines.some(l => l.deed == 'dictator')).toBe(false);
   });
-  it('the Jarl beaten pays a won match and his stars, never the Dictator’s XP', () => {
-    const p = createProfile(mem());
-    const ev = createXpEvents(createRun(p), p);
-    ev.snap(snap(480), you);
-    ev.snap(snap(300), you);
-    const won = ev.end({ ...end(0), score: [1, 0], win: 0 }, you, 'boss', 'jarl');
-    expect(won.stars).toEqual([
-      { on: true, name: 'The Jarl falls' },
-      { on: true, name: 'Won in half the time' },
-      { on: true, name: 'Two falls at most' },
-    ]);
-    expect(p.xp()).toBe(XP.MATCH + XP.WIN + 3 * XP.STAR);
+  it.each([
+    ['jarl', 'The Jarl'],
+    ['dreadnought', 'The Dreadnought'],
+  ] as const)(
+    'the %s beaten is named, pays a won match and his stars, never the Dictator’s XP',
+    (chief, name) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      ev.snap(snap(480), you);
+      ev.snap(snap(300), you);
+      const won = ev.end({ ...end(0), score: [1, 0], win: 0 }, you, 'boss', chief);
+      expect(won.stars).toEqual([
+        { on: true, name: `${name} falls` },
+        { on: true, name: 'Won in half the time' },
+        { on: true, name: 'Two falls at most' },
+      ]);
+      expect(won.lines.find(l => l.label == `${name} beaten`)?.xp).toBe(0);
+      expect(won.lines.some(l => l.deed == 'dictator')).toBe(false);
+      expect(p.xp()).toBe(XP.MATCH + XP.WIN + 3 * XP.STAR);
+    },
+  );
+  it('names every boss from one table, the one to come with them', () => {
+    expect(STAR_NAMES.boss[0]).toBe('The Dictator falls');
+    expect(STAR_NAMES.kazehime[0]).toBe('Kazehime falls');
+    expect(beaten('kazehime')).toBe('Kazehime beaten');
   });
   it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
     const p = createProfile(mem());

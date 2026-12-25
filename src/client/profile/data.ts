@@ -1,6 +1,7 @@
 // The rank interface's tuned numbers (the user, 2026-12-16): the insignia's colours and size, the XP
 // bar's look and the floaters' timing. The rules themselves (thresholds, XP per deed) live in
 // shared/rank/data.ts.
+import { beaten } from '../../shared/boss/names';
 
 /** Where the profile (its XP) is kept, so every visit and the conquest start with it. */
 export const PROFILE_KEY = 'tiny-fps-profile';
@@ -82,7 +83,9 @@ export const WORDS = {
     wave: 'Waves held',
     match: 'Match played',
     win: 'Victory',
-    dictator: 'The Dictator beaten',
+    dictator: beaten('dictator'),
+    // Named by the boss beaten (events.ts).
+    chief: 'Boss beaten',
     streak: 'Winning streak',
     loss: 'Defeat',
     // A star's line names its rule by mode (STAR_NAMES, stars.ts): these are the fall-back.

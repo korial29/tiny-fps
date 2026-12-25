@@ -43,6 +43,7 @@ import type { Step } from './replay';
 import { forecastOf, threatOf } from './threat';
 import type { Forecast, Threat } from './threat';
 import { areas, IDS, indexOf, NONE, territoryAt } from './territories';
+import { onResize } from './resize';
 import './map.css';
 
 export interface ConquestMap {
@@ -325,11 +326,9 @@ export const createConquestMap = (
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   motion.addEventListener('change', kick);
 
-  const resize = new ResizeObserver(() => {
-    const w = fit(root.clientWidth);
-    frame.style.width = `${w}px`;
+  const unsize = onResize(root, () => {
+    frame.style.width = `${fit(root.clientWidth)}px`;
   });
-  resize.observe(root);
 
   const end = () => {
     steps = [];
@@ -367,7 +366,7 @@ export const createConquestMap = (
       end();
       cancelAnimationFrame(raf);
       seen.disconnect();
-      resize.disconnect();
+      unsize();
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('keydown', onKey, true);
       motion.removeEventListener('change', kick);

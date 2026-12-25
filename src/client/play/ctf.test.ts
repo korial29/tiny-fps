@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BEACHHEAD } from '../../shared/beachhead/level';
 import { BEACH } from '../../shared/beach/level';
+import { DEN } from '../../shared/den/level';
 import type { Snapshot } from '../../shared/types';
 import { build } from '../../shared/world';
 import { ctfOf } from './ctf';
@@ -17,6 +18,10 @@ const snap = { flags: [], packs: [] } as unknown as Snapshot;
 describe('ctfOf', () => {
   it('draws no base pad on the landing, which has no flag (the user, 2026-12-21)', () => {
     const w = build(BEACHHEAD);
+    expect(ctfOf(w, snap, () => undefined, lists(w), 'gear').bases).toEqual([]);
+  });
+  it('draws none in the Jarl’s den, where a red disc on the sand is a warning', () => {
+    const w = build(DEN);
     expect(ctfOf(w, snap, () => undefined, lists(w), 'gear').bases).toEqual([]);
   });
   it('keeps both bases on a flag map', () => {

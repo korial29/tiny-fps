@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
-import { createBuffers } from './buffers';
+import { createBuffers, tailOf } from './buffers';
 import { filled, mesh, stored } from './store';
-import { TAIL } from './constants';
+import { DEN } from '../../shared/den/level';
+import { DEN_TAIL, TAIL } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = () => {
@@ -89,5 +90,25 @@ describe('the frame’s buffer', () => {
     // The slot's vertex array reads the new buffer.
     const copied = calls.findIndex(c => c[0] === 'copyBufferSubData');
     expect(calls.slice(copied).some(c => c[0] === 'vertexAttribPointer')).toBe(true);
+  });
+
+  // 2026-12-25: in the Jarl's fist a frame is 1.4 M floats; the three buffers grew one after the
+  // other and the next frame waited 25 ms on the GPU.
+  it('has room from the start for a frame in the Jarl’s fist, in his den alone', () => {
+    const { gl, calls } = fakeGl();
+    expect(tailOf({ den: undefined })).toBe(TAIL);
+    const B = createBuffers(gl, [0, 0, 0], tailOf(DEN));
+    B.setup();
+    const made = calls.filter(c => c[0] === 'bufferData');
+    expect(made.map(c => c[2])).toEqual([1, 2, 3].map(() => 12 + DEN_TAIL));
+    B.upload(new Verts());
+    calls.length = 0;
+    const v = new Verts();
+    v.length = 1.45e6;
+    v.room(0);
+    for (let k = 0; k < 3; k++) {
+      B.upload(v);
+    }
+    expect(calls.filter(c => c[0] === 'bufferData')).toEqual([]);
   });
 });

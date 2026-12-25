@@ -86,21 +86,21 @@ describe('name tags', () => {
     expect(tags.get(3)!.querySelector('.vt')).toBeNull();
   });
 
-  // The Dictator's first screenshot (2026-12-19): "Guard 3" and "The Dictator" far away, drawn
-  // over each other. His tag keeps its place; the guard's climbs over it, the others stack
-  // over it, and those past the pile hide.
-  it('unpiles tags drawn over each other, the Dictator’s first', () => {
+  // The Dictator's first screenshot (2026-12-19): two tags far away drawn over each other. One with
+  // a health bar keeps its place, the others stack over it, and those past the pile hide. A boss, whose
+  // bar at the top names him, has none (2026-12-25: the Jarl's ran into it), and takes no room.
+  it('unpiles tags drawn over each other, one with a bar first, and draws no boss’s', () => {
     const at = (id: number) => ({ ...STILL, id, x: 0, y: 0, z: -60 - id }) as PlayerState;
-    const names = new Map([2, 3, 4, 5, 6, 7].map(id => [id, `P${id}`] as [number, string]));
+    const names = new Map([2, 3, 4, 5, 6, 7, 8].map(id => [id, `P${id}`] as [number, string]));
     const screen = document.createElement('div');
     const { tags, frame } = createTags(
       screen,
       () => names,
       () => new Map(),
       () => new Map(),
-      () => new Map(),
+      () => new Map([[3, 16]]),
       () => undefined,
-      () => 3,
+      () => 8,
     );
     const size = (el: HTMLElement, w: number, h: number) => {
       Object.defineProperty(el, 'offsetWidth', { value: w });
@@ -112,7 +112,8 @@ describe('name tags', () => {
     const draw = (ids: number[]) => frame(at(1), ids.map(at), [0, 2, 0], rd, land(), () => false);
     draw([2, 3, 4, 5, 6, 7]);
     tags.forEach(el => size(el, 60, 14));
-    draw([2, 3, 4, 5, 6, 7]);
+    draw([8, 2, 3, 4, 5, 6, 7]);
+    expect(tags.get(8)!.hasAttribute('hidden')).toBe(true);
     const top = (id: number) => tags.get(id)!.style.top;
     expect(top(3)).toBe('50%');
     expect(top(2)).toBe('calc(50% - 16px)');

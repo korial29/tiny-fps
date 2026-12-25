@@ -26,6 +26,8 @@ import { FALL_STEP, LYING_FALL, LYING_RISE, LYING_TOP, SLIDE_SEAT } from './data
 import type { Trunk } from './reach';
 import type { Body } from './types';
 import { clasp } from './wield';
+import { clutch } from './clutch';
+import { holderOf } from '../jarl/state';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { rifleSwaps, tucked } from './reload-view';
@@ -396,6 +398,10 @@ export const poseOf =
     };
     for (const sd of [-1, 1]) {
       poseHand(st, c, sd);
+    }
+    const by = holderOf(st.me.id);
+    if (by) {
+      clutch(q, by, yaw, st.curls);
     }
     return finishPose(st, q, eye, turn, view, [r, u, f], pat);
   };

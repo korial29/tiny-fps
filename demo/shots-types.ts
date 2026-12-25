@@ -19,6 +19,8 @@ export type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
+  /** From the eyes of the red the Jarl grabs (--move jarlgrab*). */
+  | { held: { fov: number } }
   | {
       fp: {
         pitch: number;
@@ -40,6 +42,8 @@ export type Cam =
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
 export type Fly = {
+  /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
+  jarl?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -75,6 +79,20 @@ export type Fly = {
     breaks?: [number, number][];
     gone?: number[];
   };
+  /**
+   * The Jarl's fight (shots-raid.ts), the page's first fighter: he stands at `him`, turned `yaw` degrees, his acts
+   * [the seconds after the reset it starts at, ACT, seconds it lasts], where each leap lands (x, z), how far his
+   * axe goes, the seconds his cuts feed him at, off the second fighter; `rage`, his last phase.
+   */
+  raid?: {
+    him: Vec3;
+    yaw: number;
+    acts: [number, number, number][];
+    marks?: [number, number][];
+    out?: number;
+    cuts?: number[];
+    rage?: boolean;
+  };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
@@ -102,6 +120,8 @@ export type Fly = {
 };
 export type Config = {
   map?: string;
+  /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
+  den?: 'jarl';
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
   /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */
@@ -164,4 +184,6 @@ export type Config = {
   aa?: Aa;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
+  jarl?: boolean;
 };

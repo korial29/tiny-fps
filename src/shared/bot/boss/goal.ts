@@ -1,4 +1,4 @@
-// The Dictator's fight's goals (mode 'boss', bot/boss/): over escort's (vip/goal.ts), by its phase.
+// A boss's fight's goals (mode 'boss', bot/boss/), the Dictator's then the Jarl's (jarl.ts): over escort's (vip/goal.ts), by its phase.
 // Phase 1, his guards hold their lane's posts up the rostrums and galleries and behind the cover,
 // then push south at red, while red's bots hunt them (he, on his throne, is no target: room/boss.ts
 // aloof()). With the saber he walks at his mark (Throne.foe), steps back when surrounded, and red's
@@ -32,11 +32,14 @@ import {
   waitSpot,
 } from '.';
 import type { BossSight } from '.';
+import { jarlDodge, opening, within, wits } from './jarl';
 import {
   BLADES_AT,
   GATHER_AT,
   HOLD_MAX,
   HOLD_MIN,
+  JARL_WAIT,
+  MELEE_R,
   ORBS_AT,
   ORB_LOOK,
   ORB_SHARE,
@@ -75,6 +78,9 @@ export class BotBoss extends BotLand {
 
   private weave: number | undefined;
 
+  /** Red: what it makes of the Jarl's act (jarl.ts). */
+  private wits = wits();
+
   /** On its way round the shell (skirt()): it does not strafe, which would hold it on one side. */
   private rounds = false;
 
@@ -106,6 +112,14 @@ export class BotBoss extends BotLand {
     const p = me.state;
     if (me.id === b.boss) {
       return this.dictator(s, b);
+    }
+    if (b.raid.held && b.raid.held.id !== me.id) {
+      // A mate in the Jarl's hands: everyone strikes, no errand first.
+      const jarl = s.others.find(o => o.id === b.boss);
+      if (jarl) {
+        this.why = 'free';
+        return within(b.lair, ringSpot(me, this.reds(s), jarl, s.world.def.teams[me.team].base));
+      }
     }
     // Health when low, then a gun from its own side's racks, as a bot of its class does.
     const home = s.world.def.teams[me.team];
@@ -140,6 +154,10 @@ export class BotBoss extends BotLand {
       return waitSpot(me, reds, seat(b.lair.arena), home.base, r);
     }
     this.why = 'duel';
+    if (b.kind === 'jarl') {
+      const melee = opening(b.act) ? MELEE_R : JARL_WAIT;
+      return within(b.lair, ringSpot(me, reds, him, home.base, melee));
+    }
     // Round the floor under him: in the storm he hangs over it, out of the blades' reach till he sinks.
     const under = { ...him, state: { ...him.state, y: b.lair.arena[1] } };
     const high = him.state.y - b.lair.arena[1] > 1.2;
@@ -169,7 +187,7 @@ export class BotBoss extends BotLand {
         this.persona.react,
         yaw => !!this.open(s.world, p, yaw, ASIDE),
       ) ??
-      (him && this.wards(s, b, him)) ??
+      (him && (b.kind === 'jarl' ? this.sidesteps(s, b, him) : this.wards(s, b, him))) ??
       this.weaves(s, b);
     const jump = p.ground && !(p.held & JUMP) && orbJump(p, this.heed(b), b.lair.arena) ? JUMP : 0;
     if (jump || (way !== undefined && p.ground)) {
@@ -225,6 +243,21 @@ export class BotBoss extends BotLand {
     return b.strikes.filter(k => this.marks.get(`${k.x},${k.z}`));
   }
 
+  /** The way out of what the Jarl tells. */
+  private sidesteps(s: Sight, b: BossSight, him: Seen['state']): number | undefined {
+    const p = s.me.state;
+    return jarlDodge(
+      this.wits,
+      p,
+      him,
+      b,
+      this.ticks,
+      this.persona,
+      () => this.rnd(),
+      yaw => !!this.open(s.world, p, yaw, ASIDE),
+    );
+  }
+
   /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */
   private wards(s: Sight, b: BossSight, him: Seen['state']): number | undefined {
     const runs = b.act === ACT.AIM || b.act === ACT.CHARGE;
@@ -266,6 +299,10 @@ export class BotBoss extends BotLand {
 
   /** His katana in the duel: light cuts and arcs (duelKeys()). */
   protected duel(s: Sight, foe: Seen, d: number, ready: boolean): number | undefined {
+    if (s.boss?.boss === s.me.id && s.boss.kind === 'jarl') {
+      // His blows are his acts' (room/boss/jarl/): his bot walks at his mark, no more.
+      return 0;
+    }
     if (s.boss?.boss !== s.me.id || s.boss.phase !== PHASE.SABER) {
       return undefined;
     }
@@ -294,8 +331,8 @@ export class BotBoss extends BotLand {
       return seat(b.lair.arena);
     }
     const reds = this.reds(s);
-    // A step back, then RETREAT_GAP before the next: he fights his way out, he does not flee.
-    if (this.ticks >= this.awayTill) {
+    // The Jarl gives no ground. A step back, then RETREAT_GAP before the next: he fights his way out, he does not flee.
+    if (b.kind !== 'jarl' && this.ticks >= this.awayTill) {
       this.away = this.ticks >= this.awayTill + RETREAT_GAP ? retreatOf(s.me, reds) : undefined;
       this.awayTill = this.away ? this.ticks + RETREAT_TICKS : this.awayTill;
     }

@@ -22,6 +22,7 @@ import { isEscortMode } from './vip';
 import { Convoy } from './vip/match';
 import { routeOf } from './vip/route';
 import { isBoss } from './boss';
+import { bossOf } from './boss/kinds';
 import { Throne } from './boss/match';
 import { isAssault } from './assault';
 import { Assault } from './assault/match';
@@ -119,7 +120,7 @@ export class Ctf {
       this.vip = new Convoy(routeOf(world));
     }
     if (isBoss(rules)) {
-      this.boss = new Throne(rules.seed);
+      this.boss = new Throne(rules.seed, bossOf(rules.boss));
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);
@@ -357,7 +358,11 @@ export class Ctf {
       this.vip.tick(players);
       this.score = [this.vip.percent(), this.vip.downs];
     } else if (this.boss) {
-      // The Dictator's fight: red scores its one point when he is beaten (boss/).
+      // A boss's fight: red scores its one point when he is beaten (boss/), and his death was seen: the
+      // clock stands meanwhile.
+      if (this.boss.slain() && !this.boss.buried()) {
+        return;
+      }
       this.score = [this.boss.slain() ? 1 : 0, 0];
     } else if (this.assault) {
       // The landing: its rounds tick in the room (room/assault.ts), before this; the score is each

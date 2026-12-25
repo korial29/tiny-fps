@@ -1,21 +1,21 @@
 // Whether a shot's line meets a body's head (the user, 2026-12-09): the hitbox stays the body's
 // cylinder; the head is a thinner one inside it, round its axis, from HEAD_FROM of the height up.
 // One test for the balls (room/shots.ts) and the rail gun's beam (room/melee.ts). No DOM, no Node API.
-import { HEAD_FROM, HEAD_R } from '../constants/guns';
-import { heightOf } from '../physics';
+import { HEAD_FROM } from '../constants/guns';
+import { headOf } from '../survival/crawler/body';
 import type { PlayerState } from '../types';
 
 type Vec3 = readonly [number, number, number];
 
 /**
- * Whether the line from `o` along the unit `d` passes within HEAD_R of the vertical axis of `f`
+ * Whether the line from `o` along the unit `d` passes within the head's radius (HEAD_R, headOf()) of the vertical axis of `f`
  * at HEAD_FROM of his height or over: where it comes closest to the axis on the part of it inside
  * his body's cylinder of radius `reach` (the one the hit was found with), so a shot that enters
  * by the side of the cylinder's top is not taken for one through the head. The projectile's own
  * radius does not widen HEAD_R: the head is the line's, a precise target.
  */
 export const headOn = (f: PlayerState, o: Vec3, d: Vec3, reach: number): boolean => {
-  const h = heightOf(f);
+  const [r, h] = headOf(f);
   const [px, pz] = [o[0] - f.x, o[2] - f.z];
   const flat = d[0] * d[0] + d[2] * d[2];
   // The span of the line inside the cylinder: across its round side, then between its caps.
@@ -34,5 +34,5 @@ export const headOn = (f: PlayerState, o: Vec3, d: Vec3, reach: number): boolean
   const mid = flat > 1e-12 ? -(px * d[0] + pz * d[2]) / flat : 0;
   const t = Math.min(Math.max(mid, Math.min(lo, hi)), hi);
   const [x, y, z] = [px + d[0] * t, o[1] + d[1] * t, pz + d[2] * t];
-  return x * x + z * z <= HEAD_R * HEAD_R && (y - f.y) / h >= HEAD_FROM;
+  return x * x + z * z <= r * r && (y - f.y) / h >= HEAD_FROM;
 };

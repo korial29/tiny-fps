@@ -65,8 +65,8 @@ describe('conquest modes', () => {
     expect([...seen].sort()).toEqual([...POOLS.rival].sort());
   });
 
-  it('keeps a rival capital in one mode, whatever the last mode: ctf, the landing on Landfall (the user, 2026-12-19)', () => {
-    expect(capitalMode(CAPITAL[ROLE.HUNTER])).toBe('assault');
+  it('keeps a rival capital in one mode, whatever the last mode: ctf, the Jarl on Landfall (the user, 2026-12-25)', () => {
+    expect(capitalMode(CAPITAL[ROLE.HUNTER])).toBe('boss');
     expect(capitalMode(CAPITAL[ROLE.NINJA])).toBe('ctf');
     expect(capitalMode(CAPITAL[ROLE.MARINE])).toBe('ctf');
     for (const rival of [ROLE.NINJA, ROLE.HUNTER]) {
@@ -74,7 +74,7 @@ describe('conquest modes', () => {
       for (let seed = 0; seed < 20; seed++) {
         const c = begin(ROLE.MARINE, 0, seed);
         expect(c.owners[id]).toBe(rival);
-        for (const lastMode of ['ctf', 'assault'] as const) {
+        for (const lastMode of ['ctf', 'boss'] as const) {
           const f = attack({ ...offering(c, id), lastMode }, id);
           expect(f.pending!.mode).toBe(capitalMode(id));
           expect(parse(JSON.parse(JSON.stringify(f)))).toBeTruthy();

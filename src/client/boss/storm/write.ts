@@ -58,7 +58,10 @@ export const fan = (
   return w;
 };
 
-/** Writes a flat band round (x, z) from the radius `r0`, coloured `in0`, to `r1`, coloured `out1`. */
+/** How far over the shape's height the floor is at the spoke `i` of its circle, `r` from its middle (boss/jarl/patch.ts): sand is not level. */
+export type Up = (i: number, r: number) => number;
+
+/** Writes a flat band round (x, z) from the radius `r0`, coloured `in0`, to `r1`, coloured `out1`; on the floor `up` tells of. */
 export const band = (
   a: Floats,
   w: number,
@@ -71,18 +74,23 @@ export const band = (
   in0: Rgb,
   out1: Rgb,
   k = 1,
+  up?: Up,
 ): number => {
   for (let i = 0; i + 3 < c.length; i += 2) {
     const ax = c[i];
     const az = c[i + 1];
     const bx = c[i + 2];
     const bz = c[i + 3];
-    w = point(a, w, x + ax * r0, y, z + az * r0, in0, k);
-    w = point(a, w, x + ax * r1, y, z + az * r1, out1, k);
-    w = point(a, w, x + bx * r1, y, z + bz * r1, out1, k);
-    w = point(a, w, x + ax * r0, y, z + az * r0, in0, k);
-    w = point(a, w, x + bx * r1, y, z + bz * r1, out1, k);
-    w = point(a, w, x + bx * r0, y, z + bz * r0, in0, k);
+    const a0 = up ? y + up(i >> 1, r0) : y;
+    const a1 = up ? y + up(i >> 1, r1) : y;
+    const b0 = up ? y + up((i >> 1) + 1, r0) : y;
+    const b1 = up ? y + up((i >> 1) + 1, r1) : y;
+    w = point(a, w, x + ax * r0, a0, z + az * r0, in0, k);
+    w = point(a, w, x + ax * r1, a1, z + az * r1, out1, k);
+    w = point(a, w, x + bx * r1, b1, z + bz * r1, out1, k);
+    w = point(a, w, x + ax * r0, a0, z + az * r0, in0, k);
+    w = point(a, w, x + bx * r1, b1, z + bz * r1, out1, k);
+    w = point(a, w, x + bx * r0, b0, z + bz * r0, in0, k);
   }
   return w;
 };

@@ -2,6 +2,7 @@
 // from the own player, a flag he carried home, a flag he sent home, a wave held, the match's end.
 // The wire carries states, not events, so a capture and a return are read off two snapshots
 // (play/beats.ts). No DOM.
+import type { BossKind } from '../../shared/boss/kinds';
 import type { Beat } from '../play/beats';
 import { winnerOf } from '../../shared/protocol/text';
 import type { ServerText } from '../../shared/protocol/text';
@@ -123,8 +124,11 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       wave = n;
     },
     /** The host's end message: settles the match and returns what the end screen shows. */
-    /** `played`: the room's mode (the roster's), which decides the stars' rules where the end message cannot. */
-    end(m: End, you: { id: number; team: number }, played?: GameMode): XpSummary {
+    /**
+     * `played`: the room's mode (the roster's), which decides the stars' rules where the end message
+     * cannot; `chief`, who was fought in mode 'boss'.
+     */
+    end(m: End, you: { id: number; team: number }, played?: GameMode, chief?: BossKind): XpSummary {
       if (m.lost === false) {
         // Survival held to the end: the last wave counts too.
         run.deed('wave');
@@ -133,9 +137,11 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         ? 'deathmatch'
         : m.lost !== undefined
           ? 'survival'
-          : played === 'assassination' || played === 'escort' || played === 'boss'
-            ? played
-            : 'ctf';
+          : played === 'boss' && chief === 'jarl'
+            ? 'jarl'
+            : played === 'assassination' || played === 'escort' || played === 'boss'
+              ? played
+              : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
         outcome,

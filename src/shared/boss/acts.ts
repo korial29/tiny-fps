@@ -24,6 +24,8 @@ export const KNEEL_HURT = 1.5;
 
 /** An empty bar: ticks he is stunned, open to an execution, before he rises alone. */
 export const BROKEN = secs(7);
+/** A boss who starts in his arena waits that long at most for a first person in play, whose page may still load. */
+export const WAIT_MOST = secs(15);
 /** On the last bar the person alone takes him (the user's kill), for that long; then he dies by himself. */
 export const BROKEN_LAST = secs(12);
 /** While a person is up, a bot leaves him the execution for that long. */

@@ -27,6 +27,15 @@ const SHARED = {
     'client/foliage/layers.ts',
     'client/landfall/constants.ts',
   ],
+  // The Jarl's den: its places, which his room and the bots in the entry play on, the beach's ground and
+  // rocks, the roles and the maths they are built with. No drawing.
+  'client/den/index.ts': [
+    'shared/beach.ts',
+    'shared/den/data.ts',
+    'shared/kit.ts',
+    'shared/maths/hash.ts',
+    'shared/moon.ts',
+  ],
   // The open Seraphfall's scenery: the sides' tint (TEAM_TINT), a constant of the map's hub, which
   // the entry's maps read too.
   'client/seraph/open/sanctuary.ts': ['shared/map.ts'],

@@ -1,8 +1,9 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
 import { hasCamps } from '../../shared/respawn';
-import { bossId, lookMode, looked, toldMode } from '../survival/look';
+import { foughtId, lookMode, looked, toldMode } from '../survival/look';
 import { mapOf } from '../../shared/maps';
+import type { BossKind } from '../../shared/boss/kinds';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
 import type { Scene } from './types';
@@ -92,6 +93,8 @@ export const play = (
    * conquest's offensive's, whose tactics room is not ranked (the user, 2026-12-21).
    */
   kept = ranked,
+  /** Mode 'boss': who is fought (Rules.boss, the roster's word). */
+  chief?: BossKind,
 ): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -121,7 +124,7 @@ export const play = (
     kept,
   );
 
-  const world = build(looked(def ?? mapOf(key, lookMode(), seed)));
+  const world = build(looked(def ?? mapOf(key, lookMode(), seed, chief)));
   if (ranked) {
     world.ranked = true;
   }
@@ -272,7 +275,7 @@ export const play = (
     () => s.ranks,
     () => s.bars,
     vipId,
-    bossId,
+    foughtId,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xeno's body goes after a while. */

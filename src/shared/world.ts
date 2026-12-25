@@ -188,6 +188,11 @@ export interface WorldDef {
    */
   remains?: Remains;
   /**
+   * The Jarl's den (den/level.ts, maps.ts DENS): the hand-made Landfall with blue's camp fenced in for
+   * his fight, whose scenery draws the den in the camp's place (client/den/). Absent: every other map.
+   */
+  den?: boolean;
+  /**
    * The landing's places (assault/types.ts): barges, bunkers, summit, rear, shell band. Only the
    * map built for the mode 'assault' has them. Absent: a map the landing is not played on.
    */

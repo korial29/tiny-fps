@@ -1,5 +1,6 @@
 // Conquests to look at a screen with (?conquest=<screen>, dev server only): played from fixed
 // seeds, not saved.
+import { CAPITAL } from '../../src/client/conquest/data';
 import { enterPalace, recordPalace } from '../../src/client/conquest/palace';
 import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
@@ -7,7 +8,7 @@ import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
 /** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
-export type Sample = View | 'defence' | 'offensive' | 'uprising' | 'raid' | 'frontier';
+export type Sample = View | 'defence' | 'offensive' | 'uprising' | 'raid' | 'frontier' | 'jarl';
 
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
@@ -63,6 +64,17 @@ const offensive = (role: number, id = 'antenna-row'): Conquest => {
   };
 };
 
+/**
+ * The Jarl's fight waiting (?conquest=jarl): the attack on Driftwood Cove, at its briefing. The
+ * Krigare do not attack their own capital: &faction=krigare plays the Terran.
+ */
+const jarl = (role: number): Conquest => ({
+  ...START(29, role == ROLE.HUNTER ? ROLE.MARINE : role),
+  phase: 'fight',
+  offered: [],
+  pending: { territory: CAPITAL[ROLE.HUNTER], kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER },
+});
+
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
@@ -76,6 +88,9 @@ export const sample = (
     return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
+  if (want == 'jarl') {
+    return { c: jarl(role) };
+  }
   if (want == 'uprising' || want == 'raid') {
     const pending = {
       territory: territory ?? 'antenna-row',

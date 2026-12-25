@@ -1,13 +1,18 @@
 // ACT.BROKEN: on both knees, stunned, swaying.
 import { mixed, plus } from './body';
-import type { Body } from './body';
+import type { Body, Parts } from './body';
 import { BROKEN, SPENT } from './data';
 import { bump, drift, eased, falling, knock, panting, swaying } from './life';
 import { alive } from './moment';
 import type { Moment } from './moment';
 
 /** The stunned man's swaying laid over `b`, `k` of it: from the hips up, each joint after the one under it. */
-export const reeling = (b: Body, t: number, k: number, slack = 1): Body => {
+export const reeling = <B extends Pick<Body, 'armL' | 'armR'> & Parts<B>>(
+  b: B,
+  t: number,
+  k: number,
+  slack = 1,
+): B => {
   const at = (late: number) => swaying(t - late).map(v => v * k) as [number, number];
   const [p, s, c, n, h, a, l] = [0, 0.09, 0.17, 0.3, 0.42, 0.24, 0.34].map(at);
   const T = BROKEN.trunk;
@@ -26,7 +31,7 @@ export const reeling = (b: Body, t: number, k: number, slack = 1): Body => {
       ...[0, 0, slack * 0.15 * drift(t, 49 + sd, 0.8)],
     ];
   };
-  return plus(b, {
+  const sway: Partial<Body> = {
     hips: [-BROKEN.hips * p[0], 0, -0.8 * BROKEN.hips * p[1]],
     pelvis: [0.25 * T * p[1], k * (0.12 * drift(t, 52, 0.7) + 0.05 * s[0]), 0.1 * T * p[0]],
     spine: [0.4 * T * s[1] - 0.5 * pant, 0.05 * s[0], 0.45 * T * s[0]],
@@ -66,7 +71,8 @@ export const reeling = (b: Body, t: number, k: number, slack = 1): Body => {
     ],
     armL: arm(-1, c, a),
     armR: arm(1, c, l),
-  });
+  };
+  return plus(b, sway as Partial<Parts<B>>);
 };
 
 export const spent = (blade: boolean): Body =>

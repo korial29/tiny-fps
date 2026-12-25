@@ -2,7 +2,7 @@ import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
 import { look, onLook, onPixelSize, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
-import { toldMode } from '../survival/look';
+import { chiefTold, toldMode } from '../survival/look';
 import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, modeGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
@@ -32,7 +32,7 @@ export const createMenu = (
 ) => {
   if (toldMode() !== 'ctf') {
     // The title screen's game: the mode's own box in place of capture the flag's (the markup's).
-    const [abbr, name, lines] = modeGoal(toldMode(), kept);
+    const [abbr, name, lines] = modeGoal(toldMode(), kept, chiefTold());
     const goal = screen.querySelector('blockquote')!;
     goal.querySelector('abbr')!.textContent = abbr;
     goal.querySelector('strong')!.textContent = name;

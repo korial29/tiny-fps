@@ -13,6 +13,7 @@ import { vacant } from '../rover/vacant';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { lairOf } from '../boss';
+import { leash } from '../boss/jarl/ground';
 import { ward, warded } from '../boss/ward';
 import { rejoin } from './escort';
 import { isLong, lyingTicks } from '../respawn';
@@ -20,6 +21,7 @@ import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
 import { aloft } from './boss/flight';
+import { gripped } from './boss/jarl/grab';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
 import { spot } from './shared';
@@ -45,6 +47,11 @@ export const stepping = {
       }
       // The Dictator off the floor: his act moves him, no physics (room/boss/flight.ts).
       if (aloft(this, p)) {
+        p.ack = input.seq;
+        return;
+      }
+      // Held up by the Jarl: he hangs there (room/boss/jarl/grab.ts).
+      if (gripped(this, p, input)) {
         p.ack = input.seq;
         return;
       }
@@ -74,7 +81,7 @@ export const stepping = {
         }
       } else {
         const lying = p.state.down > 0;
-        const { x, z } = p.state;
+        const { x, y, z } = p.state;
         const struck = step(
           p.state,
           input,
@@ -96,6 +103,10 @@ export const stepping = {
         if (boss && boss.boss !== p.info.id && warded(boss)) {
           // The Dictator's shell of stones keeps him out.
           ward(p.state, lairOf(this.mapName, this.world.def).arena, x, z);
+        }
+        if (boss?.kind === 'jarl' && boss.boss === p.info.id) {
+          // The Jarl stays on his floor, in his arena.
+          leash(this.world, lairOf(this.mapName, this.world.def, boss.kind), p.state, x, y, z);
         }
         if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
           // His count sits at 1 until his wait is over (respawn/).
@@ -170,8 +181,10 @@ export const stepping = {
         }
       }
       // The ring's shock drains him: 1 hp each RAIL_DRAIN ticks after its first.
-      p.burn = slow ? (p.burn ?? 0) + 1 : 0;
-      if (slow && !(p.burn % RAIL_DRAIN)) {
+      // The Jarl's howl slows him without it.
+      p.howled = !!slow && p.howled;
+      p.burn = slow && !p.howled ? (p.burn ?? 0) + 1 : 0;
+      if (p.burn && !(p.burn % RAIL_DRAIN)) {
         this.fry(p);
       }
       this.scorch(p);

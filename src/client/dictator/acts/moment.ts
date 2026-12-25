@@ -1,6 +1,6 @@
 // What the Dictator's acts are posed from, and the fine life they all have.
 import { plus } from './body';
-import type { Body } from './body';
+import type { Body, Frame, Parts } from './body';
 import { drift } from './life';
 
 /** What an act is posed from. */
@@ -45,9 +45,9 @@ export interface Gesture {
 export const EXECUTION = -1;
 
 /** The fine life every stance has: each joint's own slow drift, `k` of it. */
-export const alive = (b: Body, t: number, k = 1): Body => {
+export const alive = <B extends Frame & Parts<B>>(b: B, t: number, k = 1): B => {
   const n = (c: number, by: number, rate?: number) => k * by * drift(t, c, rate);
-  return plus(b, {
+  const life: Partial<Body> = {
     hips: [n(1, 0.008), 0, n(2, 0.008)],
     pelvis: [n(3, 0.02), n(4, 0.03), n(5, 0.015)],
     spine: [n(6, 0.02), n(7, 0.025), n(8, 0.02)],
@@ -69,5 +69,6 @@ export const alive = (b: Body, t: number, k = 1): Body => {
       n(24, 0.05, 1.1),
     ],
     legR: [0, 0, 0, 0, 0, 0, n(25, 0.03, 1.4), 0, n(26, 0.03), n(27, 0.06, 1.3)],
-  });
+  };
+  return plus(b, life as Partial<Parts<B>>);
 };

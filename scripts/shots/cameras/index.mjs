@@ -24,6 +24,7 @@ import {
   itchSeraph,
   itchTranquility,
 } from './itch.mjs';
+import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -57,6 +58,8 @@ import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.
 import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
 import shell from './shell.mjs';
 import storm from './storm.mjs';
+import jarl from './jarl.mjs';
+import jarlRaid from './jarl-raid.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
@@ -66,6 +69,8 @@ import rise, { riseHunter, riseNinja } from './rise.mjs';
 import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
+  // The Jarl's den, a closed part of Landfall (docs/JARL.md).
+  'jarl-den': jarlDen,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,
@@ -82,6 +87,10 @@ export const TARGETS = {
   astro,
   armor,
   dictator,
+  // The boss of the Krigare capital (src/client/jarl/).
+  jarl,
+  // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
+  'jarl-raid': jarlRaid,
   'dictator-throne': dictatorThrone,
   ninja,
   marine,

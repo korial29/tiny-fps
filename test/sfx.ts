@@ -8,11 +8,27 @@ import { render } from '../src/client/sfx/render';
 import { SHELL_SOUNDS, shellSamples } from '../src/client/sfx/shell/render';
 import { GUN_SOUNDS, gunSamples } from '../src/client/sfx/gunshot/render';
 import { BOSS_SOUNDS, bossSamples } from '../src/client/sfx/boss/blows/render';
+import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
 export const rms = (s: Float32Array) => Math.sqrt(s.reduce((m, x) => m + x * x, 0) / s.length);
+/**
+ * The milliseconds of processor `render` takes: this thread's alone, not its wait for a core, and the
+ * least of its runs, `most` at most, done once one is under `limit`. A busy machine slows a run (452 ms
+ * by the clock for the Jarl's hunt, 2026-12-25), a render grown too slow fails them all.
+ */
+export const cpuOf = (render: () => unknown, limit: number, most = 6): number => {
+  let least = Infinity;
+  for (let k = 0; k < most && least >= limit; k++) {
+    const from = process.threadCpuUsage();
+    render();
+    const { user, system } = process.threadCpuUsage(from);
+    least = Math.min(least, (user + system) / 1000);
+  }
+  return least;
+};
 /** Zero crossings a second. */
 export const crossings = (s: Float32Array) =>
   s.reduce((n, x, i) => n + +(i > 0 && s[i - 1] < 0 !== x < 0), 0) / (s.length / RATE);
@@ -28,7 +44,9 @@ export const samplesOf = (id: number) =>
           ? gunSamples(id)
           : BOSS_SOUNDS.includes(id)
             ? bossSamples(id)
-            : render(id, LAYERS);
+            : JARL_SOUNDS.includes(id)
+              ? jarlSamples(id)
+              : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

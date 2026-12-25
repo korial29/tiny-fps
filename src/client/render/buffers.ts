@@ -1,7 +1,8 @@
 import { STRIDE } from '../mesh';
 import { data, filled, stored, used } from './store';
 import type { Verts } from '../verts';
-import { TAIL, TEXELS } from './constants';
+import type { WorldDef } from '../../shared/world';
+import { DEN_TAIL, TAIL, TEXELS } from './constants';
 
 /**
  * The frame's buffers taken in turn. Writing the frame's vertices into the buffer the GPU still
@@ -30,12 +31,20 @@ export interface Buffers {
   upload: (v: Verts) => void;
 }
 
-export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buffers => {
+/** Bytes each of the frame's buffers starts with on the map `def`. */
+export const tailOf = (def: Pick<WorldDef, 'den'>): number => (def.den ? DEN_TAIL : TAIL);
+
+/** `start`: bytes the frame's vertices have room for from the start (tailOf()). */
+export const createBuffers = (
+  gl: WebGL2RenderingContext,
+  ground: number[],
+  start = TAIL,
+): Buffers => {
   const tail = ground.length * 4;
   /** The frame's buffers, the one in use, and the frame's vertices as the GPU takes them, kept from frame to frame. */
   let ring: Slot[] = [];
   let at = 0;
-  let floats = new Float32Array(0);
+  let floats = new Float32Array(start / 4);
   /** The store's floats sent and room, its data texture (store.ts, unit 4), its rows, and the floats of `data` it holds. */
   let [sent, roomy, rows, read] = [0, 0, 0, 0];
   let [held, flesh] = [{} as WebGLBuffer, {} as WebGLTexture];
@@ -108,7 +117,7 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       // The meshes drawn by instance for good (render/instanced/), and the buffer of their copies.
       copies?.setup(layout);
       ring = Array.from({ length: RING }, () => {
-        const s = { vao: gl.createVertexArray(), buf: gl.createBuffer(), cap: tail + TAIL };
+        const s = { vao: gl.createVertexArray(), buf: gl.createBuffer(), cap: tail + start };
         gl.bindVertexArray(s.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
         alloc(s.cap);

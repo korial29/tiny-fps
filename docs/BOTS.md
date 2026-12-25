@@ -521,6 +521,39 @@ shorter fight is also one it wins more. The bunker's downs fell with its bar
 and with `SPARE` on his rockets. A denser storm alone took no bot more: they
 left every mark, until they weighed each (`MARK_SHARE`).
 
+## The Jarl's fight (docs/JARL.md, 2026-12-25)
+
+Red's bots leave a sweep's arc, the axe's line and a leap's mark, step back from the open hand, shoot at him
+while he holds one of them, and close in when he rests, kneels or is bare-handed (`src/shared/bot/boss/jarl.ts`).
+
+`BOTMATCH_MODE=boss BOTMATCH_BOSS=jarl BOTMATCH_MAP=landfall` plays the same bench on him, with `rageAt`, `landed`
+(his blows) and `fed` (what his cuts gave him back). Two benches of 6 matches, on the placeholder arena:
+
+| `BARS`    | red wins | `endAt`                | hunt, mean | rage, mean | kneels | executions | downs by phase |
+| --------- | -------- | ---------------------- | ---------- | ---------- | ------ | ---------- | -------------- |
+| 320 / 300 | 6 of 6   | 111 to 266 s, mean 173 | 76 s       | 97 s       | 4.3    | 1 each     | 2.8, 0.5       |
+| 440 / 410 | 6 of 6   | 130 to 314 s, mean 233 | 110 s      | 124 s      | 6.5    | 5 in 6     | 4.3, 1.2       |
+
+In his den (docs/JARL.md, "The den"), `BARS` 440 / 410 (2026-12-25): 6 of 6, 165 to 399 s, mean 258; hunt 144 s, rage 114 s;
+6.5 kneels, 1 execution each; downs 3.3, 0.2. No bot stuck. `idle` 1.2 a fight: he himself, knelt with his last bar empty
+(the bots execute nobody), and once a red standing in the open: not the ground.
+
+RAGE made harsher the same day: too mild at 0.2 downs. His claws missed for want of turning: of 87 first cuts, 63 had
+their mark in reach and 48 of those out of the arc. And the howl's 2 s of slowness ended with the act and the rest after it.
+6 matches each, in the den, `BARS` unchanged; the hunt is the same in all, 144 s and 3.3 downs:
+
+| `FLURRY.turn`, pace    | after the howl | red wins | `endAt`                | rage, mean | downs in RAGE |
+| ---------------------- | -------------- | -------- | ---------------------- | ---------- | ------------- |
+| 0.03, 4 m/s            | rest           | 6 of 6   | 165 to 399 s, mean 258 | 114 s      | 0 to 1, 0.2   |
+| 0.07, 4 m/s            | rest           | 6 of 6   | mean 284               | 140 s      | 1.2           |
+| 0.07, 5.4 m/s          | rest           | 6 of 6   | mean 274               | 130 s      | 1.2           |
+| 0.1, 5.8 m/s           | rest           | 6 of 6   | mean 283               | 139 s      | 2.2           |
+| 0.1, 5.8 m/s           | his next blow  | 6 of 6   | 191 to 449 s, mean 292 | 148 s      | 3 to 8, 4.8   |
+| **0.07, 4 m/s** (kept) | his next blow  | 6 of 6   | 163 to 400 s, mean 264 | 120 s      | 2 to 4, 2.8   |
+
+In the last row the bots no longer take the howl for an opening. The bench no longer counts as `idle` a boss beaten
+(BROKEN): that flag was his last knee, 12 s long, which ends the fight as it runs out.
+
 ## Under a commander's order (the user, 2026-12-22)
 
 For a bot with an entry in `Room.orders` alone; any other bot plays as before,

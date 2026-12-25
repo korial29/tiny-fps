@@ -28,14 +28,17 @@ import { crest } from './crest';
 import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
 import { beachhead } from '../beachhead';
+import type * as Den from '../den';
 
 /**
  * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'
- * `crests` at its camps (crest.ts), or on the landing's bunkers (beachhead/banners.ts).
+ * `crests` at its camps (crest.ts), or on the landing's bunkers (beachhead/banners.ts); `den`, the Jarl's
+ * (WorldDef.den, docs/JARL.md), a chunk of its own that his fight alone loads.
  */
 export default function* (
   def: WorldDef,
   crests: Crests = [[], []],
+  den?: typeof Den,
 ): Generator<undefined, Decor, undefined> {
   // The landing's map (WorldDef.assault, docs/ASSAULT.md): its own pieces on Landfall's sand and sea.
   if (def.assault) {
@@ -51,7 +54,7 @@ export default function* (
   // A generated beach (WorldDef.cove) has no wreck, so no cockpit's glass and no fires in the
   // trees it burnt, and no volcano behind: its camps' hearths only.
   const cove = !!def.cove;
-  const fires = [...(cove ? [] : blazes(def)), ...hearths()];
+  const fires = [...(cove ? [] : blazes(def)), ...hearths(def), ...(den?.flames() ?? [])];
   yield;
   // The metal's and the wood's drawn strokes (drawn.ts, 2026-12-19), on the beach's own layers.
   const layers = drawnLayers();
@@ -65,6 +68,7 @@ export default function* (
       bunker(def),
       ruins(def.cove),
       crest(def, crests, trees),
+      den?.den() ?? [],
     ),
     sky: [],
     layers,
@@ -84,5 +88,6 @@ export default function* (
     smoke: plumes(def, fires),
     station: STATION,
     shader: BEACH_SHADER,
+    ...(den && { storm: den.createRaid }),
   };
 }

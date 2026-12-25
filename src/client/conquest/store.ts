@@ -2,7 +2,16 @@
 // was left. Anything unreadable or inconsistent is no conquest at all.
 import { RANK_MAX } from '../../shared/rank/data';
 import { MODES } from '../../shared/mode';
-import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES, capitalMode } from './data';
+import {
+  CAPITAL,
+  FACTIONS,
+  NEUTRAL,
+  POOLS,
+  SKILLS,
+  TERRITORIES,
+  capitalMode,
+  landsAt,
+} from './data';
 import { offensiveOn } from './enemy';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
@@ -58,11 +67,15 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
   }
   return (
     (MODE[p.kind!].includes(p.mode!) ||
-      (p.kind == 'counter' && p.mode == 'assault' && capitalMode(p.territory) == 'assault')) &&
+      (p.kind == 'counter' && p.mode == 'assault' && landsAt(p.territory))) &&
     c.owners[p.territory] == c.role &&
     (p.kind == 'counter' ? rival : p.enemy === undefined)
   );
 };
+
+/** An attack on Driftwood Cove saved as the landing, before the Jarl took it (2026-12-25): his fight. */
+const upgraded = (p: Pending | undefined): Pending | undefined =>
+  p?.kind == 'attack' && p.mode == 'assault' && landsAt(p.territory) ? { ...p, mode: 'boss' } : p;
 
 const changeOk = (e: Partial<Change>): boolean =>
   !!e &&
@@ -111,7 +124,7 @@ export const parse = (v: unknown): Conquest | undefined => {
         c.owners[CAPITAL[c.role]] == c.role &&
         mine < TERRITORIES.length
       : c.phase == 'fight'
-        ? !c.offered.length && pendingOk(c.pending, c)
+        ? !c.offered.length && pendingOk(upgraded(c.pending), c)
         : !c.offered.length &&
           !c.pending &&
           (c.phase == 'done' ? mine == TERRITORIES.length : c.owners[CAPITAL[c.role]] != c.role);
@@ -191,7 +204,7 @@ export const parse = (v: unknown): Conquest | undefined => {
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }
   if (phase == 'fight') {
-    const { territory, kind, mode, enemy } = c.pending!;
+    const { territory, kind, mode, enemy } = upgraded(c.pending)!;
     out.pending =
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }

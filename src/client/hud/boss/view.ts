@@ -1,7 +1,8 @@
-// The Dictator's bar at the top of the screen, under the score bar (boss/): his name in gold, a
+// A boss's bar at the top of the screen, under the score bar (boss/): his name in gold, a
 // segment for each phase's bar, shielded and blue while nothing hurts him, and the line on what he
 // does under it. While he hunts this player his name turns to a red warning and the screen's edges
 // glow. Its own style, in the HUD's shadow root; written only when it changes.
+import { bossIn } from '../../../shared/boss/kinds';
 import type { BossState } from '../../../shared/types';
 import { set } from '../dom';
 import {
@@ -9,13 +10,14 @@ import {
   ALARM_INK,
   ALARM_STRIP,
   BANNER_TOP,
-  BARRED,
   BAR_TOP,
   BAR_W,
-  BOSS_NAME,
   FRAG_TOP,
   GOLD,
   HUNTED,
+  NAMES,
+  SEGMENTS,
+  SLOWED,
 } from './data';
 import { bossLine } from './logic';
 
@@ -28,6 +30,12 @@ const CSS =
   `div.bb span{display:flex;gap:5px}` +
   `div.bb i{position:relative;left:auto;top:auto;display:block;flex:1;width:auto;height:10px;margin:0;border-radius:2px;background:linear-gradient(90deg,${GOLD} calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
   `div.bb.sh i{background:linear-gradient(90deg,#9fd8ff calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #bfe6ff,0 0 12px #6cc4ff}` +
+  `div.bb i[hidden]{display:none}` +
+  // The Jarl's claws feed his bar: it flashes red as it goes up.
+  `div.bb.f1 i{animation:bbf .6s ease-out}div.bb.f2 i{animation:bbg .6s ease-out}` +
+  ['bbf', 'bbg']
+    .map(n => `@keyframes ${n}{from{box-shadow:0 0 0 2px ${ALARM},0 0 18px ${ALARM}}}`)
+    .join('') +
   `div.bb.br small{color:${GOLD};font-size:clamp(12px,3vw,16px)}` +
   // On a strip as tall as its line and its gaps: the bar takes no more room.
   `div.bb.hu b,div.bb.hu small{justify-self:center;margin:-2px 0;padding:2px 10px;border-radius:3px;background:${ALARM_STRIP};color:${ALARM_INK};opacity:1}` +
@@ -39,6 +47,8 @@ const CSS =
   `div.bh{pointer-events:none;position:absolute;inset:0;width:auto;height:auto;transform:none;background:none;box-shadow:inset 0 0 90px 10px ${ALARM}88;animation:bbh .5s ease-in-out infinite alternate}` +
   `div.bh[hidden]{display:none}` +
   `@keyframes bbh{to{opacity:.45}}` +
+  // Slowed by his howl: the edges closed in, dull and still, so that it is not his hunt's red.
+  `div.bh.sl{box-shadow:inset 0 0 110px 26px ${SLOWED};opacity:0;transition:opacity .35s;animation:none}div.bh.sl.on{opacity:1;transition:opacity .08s}` +
   `div.bb small{font:800 clamp(9px,2.2vw,11px)/1 system-ui,sans-serif;letter-spacing:.16em;opacity:.9}`;
 
 /** The bar, appended to the HUD's `screen`; hidden until a snapshot carries a Dictator. */
@@ -48,33 +58,42 @@ export const createBossBar = (screen: HTMLElement) => {
   box.hidden = true;
   const style = document.createElement('style');
   style.textContent = CSS;
-  const [name, row, line, edge] = [
+  const [name, row, line, edge, dull] = [
     document.createElement('b'),
     document.createElement('span'),
     document.createElement('small'),
     document.createElement('div'),
+    document.createElement('div'),
   ];
-  const bars = BARRED.map(() => document.createElement('i'));
+  const bars = Array.from({ length: SEGMENTS }, () => document.createElement('i'));
   row.append(...bars);
   edge.className = 'bh';
   edge.hidden = true;
-  name.textContent = BOSS_NAME;
+  dull.className = 'bh sl';
   box.append(style, name, row, line);
-  screen.append(edge, box);
+  screen.append(dull, edge, box);
   let shown = '';
+  /** The points his claws had given back, and the flash of the bar for the next (two names of one animation, in turn). */
+  let [fed, flash] = [0, 0];
   return {
     box,
     edge,
-    /** The fight as the last snapshot told it, read by the player `you`; undefined hides the bar. */
-    show(b: BossState | undefined, you?: number) {
-      const key = b ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you}` : '';
+    /** The edges of a player his howl slowed. */
+    dull,
+    /** The fight as the last snapshot told it, read by the player `you`, `slow` when the Jarl's howl has him; undefined hides the bar. */
+    show(b: BossState | undefined, you?: number, nameOf?: (id: number) => string, slow = false) {
+      const [held, points] = [b?.jarl?.held?.id ?? -1, b?.jarl?.fed ?? 0];
+      const key = b
+        ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you},${held},${points},${slow}`
+        : '';
       if (key === shown) {
         return;
       }
       shown = key;
       box.hidden = !b;
       screen.classList.toggle('duel', !!b);
-      const l = b && bossLine(b, you);
+      dull.classList.toggle('on', !!b?.jarl && slow);
+      const l = b && bossLine(b, you, nameOf);
       edge.hidden = !l?.hunted;
       if (!l) {
         return;
@@ -82,8 +101,15 @@ export const createBossBar = (screen: HTMLElement) => {
       box.classList.toggle('sh', l.shield);
       box.classList.toggle('br', l.broken);
       box.classList.toggle('hu', l.hunted);
-      bars.forEach((bar, k) => bar.style.setProperty('--f', `${l.fills[k]}`));
-      set(name, l.hunted ? HUNTED : BOSS_NAME);
+      bars.forEach((bar, k) => {
+        bar.hidden = k >= l.fills.length;
+        bar.style.setProperty('--f', `${l.fills[k] ?? 0}`);
+      });
+      flash = points > fed ? 1 + (flash % 2) : points ? flash : 0;
+      fed = points;
+      box.classList.toggle('f1', flash === 1);
+      box.classList.toggle('f2', flash === 2);
+      set(name, l.hunted ? HUNTED : NAMES[(b && bossIn(b.phase)) ?? 'dictator']);
       set(line, l.text);
     },
   };

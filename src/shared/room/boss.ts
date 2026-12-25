@@ -1,15 +1,17 @@
-// The Dictator's fight in the room (boss/): his bots in and out, where he stands and what he holds in
+// A boss's fight in the room (boss/), the Dictator's or the Jarl's: the bots in and out, where he stands and what he holds in
 // each phase, his health taken from his own bars, and his guards lying where they fell. Throne
 // (boss/match.ts) keeps the state; this moves the bodies by it. What he does in each phase is in
-// room/boss/: his acts (saber.ts, storm.ts, shell.ts), his flight, his execution, and the keys his
+// room/boss/: the Dictator's acts (saber.ts, storm.ts, shell.ts), the Jarl's (jarl/), his flight, his execution, and the keys his
 // acts leave his bot, whose choices are bot/boss/'s.
 import { DOWN_TICKS } from '../constants/guns';
 import { GLORY_HP } from '../constants/health';
 import { STUMBLE_TICKS } from '../constants/movement';
 import { lairOf } from '../boss';
 import { FLOAT, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
-import { ACT, ATTACKERS, BOSS_ROLE, DICTATOR, PHASE } from '../boss/data';
+import { ACT, ATTACKERS, DICTATOR, PHASE } from '../boss/data';
 import { struck } from '../boss/hunt';
+import { BRUNT, GRAB } from '../boss/jarl/data';
+import { BOSSES } from '../boss/kinds';
 import type { Throne } from '../boss/match';
 import { toward } from '../bot/geometry';
 import { norm } from '../physics/maths';
@@ -18,10 +20,11 @@ import type { Conn, PlayerState } from '../types';
 import type { Room } from '../room';
 import { apart, throwOff } from './boss/body';
 import { gliding } from './boss/flight';
+import { jarl } from './boss/jarl';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
-import { FREE, byHand } from './shared';
+import { FREE, NO_ACK, byHand } from './shared';
 import type { Player } from './shared';
 
 /** Every weapon out of his hands, as at a down: the throne's empty hands. */
@@ -56,6 +59,9 @@ const ARMS: Record<number, Partial<PlayerState>> = {
   [PHASE.SABER]: { ...UNARMED, blade: true, wield: true },
   [PHASE.STORM]: UNARMED,
   [PHASE.SHELL]: UNARMED,
+  // The Jarl's axe and claws are his acts' alone: no weapon of the racks.
+  [PHASE.HUNT]: UNARMED,
+  [PHASE.RAGE]: UNARMED,
 };
 
 /** One bot in on `side`, its name and picks given; the player it made. */
@@ -80,8 +86,8 @@ const out = (room: Room, p: Player): void => {
 };
 
 /**
- * The bots in and out for the Dictator's fight (Room.fill() in this mode): red's bots beside the
- * people as survival's allies (Room.allies()), the Dictator, then the guards his wave still owes,
+ * The bots in and out for a boss's fight (Room.fill() in this mode): red's bots beside the
+ * people as survival's allies (Room.allies()), up to his Boss.reds, the boss, then the guards his wave still owes,
  * within rules.maxPlayers. With nobody in, every bot leaves. A guard takes the lead human's rank.
  */
 export const levy = (room: Room): void => {
@@ -89,11 +95,12 @@ export const levy = (room: Room): void => {
   if (!throne) {
     return;
   }
+  const him = BOSSES[throne.kind];
   for (;;) {
     const players = room.players();
     const bots = players.filter(p => p.bot);
     const mine = bots.filter(p => p.info.team === ATTACKERS);
-    const allies = room.allies(room.size);
+    const allies = Math.max(0, Math.min(room.allies(room.size), him.reds - room.size));
     const full = players.length >= room.rules.maxPlayers;
     const lead = players.find(p => !p.bot);
     // A blue bot who is neither the Dictator nor a guard of this wave has no place here.
@@ -111,7 +118,7 @@ export const levy = (room: Room): void => {
     } else if (mine.length > allies) {
       out(room, mine.at(-1)!);
     } else if (!full && !bots.some(p => p.info.team === DICTATOR && p.info.id === throne.boss)) {
-      const p = recruit(room, 'The Dictator', { role: BOSS_ROLE }, DICTATOR);
+      const p = recruit(room, him.name, { role: him.role }, DICTATOR);
       if (!p) {
         return;
       }
@@ -138,9 +145,9 @@ const arm = (throne: Throne, p: Player): void => {
   throne.armed = throne.phase;
 };
 
-/** Puts the Dictator where his phase wants him, still, facing its way, with its weapon alone. */
+/** Puts the boss where his phase wants him, still, facing its way, with its weapon alone. */
 const seat = (room: Room, throne: Throne, p: Player): void => {
-  const lair = lairOf(room.mapName, room.world.def);
+  const lair = lairOf(room.mapName, room.world.def, throne.kind);
   // In his shell he floats over the arena's floor; stunned on his last bar he is down on it.
   const floats = throne.phase === PHASE.SHELL && throne.act !== ACT.BROKEN;
   const [x, y, z, yaw] = throne.phase === PHASE.THRONE ? lair.throne : lair.arena;
@@ -168,7 +175,10 @@ const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
   if (throne.act === ACT.RISE && throne.t === RISE_SHOCK) {
     reds
       .filter(r => apart(p.state, r.state) <= SHOCK_R && Math.abs(r.state.y - p.state.y) < SHOCK_R)
-      .forEach(r => throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH));
+      .forEach(r => {
+        throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH);
+        r.by = p.info.id;
+      });
   }
 };
 
@@ -186,6 +196,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     if (!q.down) {
       room.harm(p, Infinity);
     }
+    // He lies there till the match ends: his count never brings him back.
+    q.down = Math.max(q.down, 2);
     return;
   }
   // An execution takes the katana out of his hand (gun/melee.ts): cut short, he has it back.
@@ -199,6 +211,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     storm(room, throne, p, reds, ended);
   } else if (throne.phase === PHASE.SHELL) {
     shell(room, throne, p, reds, ended);
+  } else if (throne.kind === 'jarl') {
+    jarl(room, throne, p, reds, ended);
   }
   // A knee or a stun ends the saber lock he was in; an execution holds him to its end.
   if (q.lock && !taken && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
@@ -207,6 +221,25 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     );
   }
   q.hp = throne.act === ACT.BROKEN ? GLORY_HP : room.kit(p).hp;
+};
+
+/**
+ * Whether the fight waits for a first person in play: the room stands still meanwhile (Room.held), a
+ * boss who starts in his arena seated there. A page joins before it loads its scene, and sends its first
+ * input once it plays (Player.ack): the user's first fight had begun under his loading screen
+ * (2026-12-25). Throne.wait ticks at most, so that nobody holds a room.
+ */
+export const awaits = (room: Room, players: readonly Player[]): boolean => {
+  const throne = room.ctf.boss;
+  if (!throne?.wait || !throne.seated) {
+    return false;
+  }
+  if (players.some(p => !p.bot && p.ack !== NO_ACK)) {
+    throne.wait = 0;
+    return false;
+  }
+  throne.wait--;
+  return true;
 };
 
 /**
@@ -241,6 +274,8 @@ export const reign = (room: Room, players: readonly Player[]): void => {
   if (!boss) {
     return;
   }
+  // The Jarl's own body for the hits (survival/crawler/body.ts).
+  boss.state.giant = throne.kind === 'jarl' || undefined;
   if (!throne.seated) {
     seat(room, throne, boss);
   }
@@ -255,6 +290,28 @@ export const aloof = (room: Room, id: number): boolean =>
   room.ctf.boss?.boss === id && room.ctf.boss.phase === PHASE.THRONE;
 
 /**
+ * What a hit of `hp` that kills any man outright (Infinity: a full-drawn arrow, a harpoon, a car's
+ * charge) takes from the Jarl, BRUNT; every other hit and body, `hp` itself.
+ */
+export const brunt = (room: Room, foe: Player, hp: number): number => {
+  const throne = room.ctf.boss;
+  return hp === Infinity &&
+    throne?.kind === 'jarl' &&
+    throne.boss === foe.info.id &&
+    !throne.slain()
+    ? BRUNT
+    : hp;
+};
+
+/** The others strike the Jarl while he holds a red: GRAB.free points, and he lets go, on his knee. */
+const pry = (throne: Throne, by: number, lost: number): void => {
+  const r = throne.jarl;
+  if (r.held && r.held.id !== by && (r.pried += lost) >= GRAB.free) {
+    throne.kneel();
+  }
+};
+
+/**
  * The damage `lost` (after his armour) that player `foe` takes from his health: all of it, but the
  * Dictator's goes to his bar (Throne.hurt()), his body's health left to his act until he is dead. What
  * no red dealt him (a fall, a fire) is nothing; a death that skips health (Infinity: a fall into the
@@ -265,12 +322,16 @@ export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player): nu
   if (!throne || throne.boss !== foe.info.id || throne.slain()) {
     return lost;
   }
+  if (by && by !== foe) {
+    lost = brunt(room, foe, lost);
+  }
   if (!Number.isFinite(lost)) {
     throne.seated = false;
   } else if (by && by !== foe && lost > 0) {
     struck(throne.hunt, by.info.id, lost, throne.now);
     const [p, q] = [foe.state, by.state];
     throne.hurt(lost, byHand(by), toward(p.x, p.z, q.x, q.z), room.ticks);
+    pry(throne, by.info.id, lost);
   }
   return 0;
 };

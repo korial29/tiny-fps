@@ -2,6 +2,8 @@
 // stones, logs to sit on round it, a pile of firewood, woven mats on the sand, dirty and torn, and a rack of fish
 // drying, all askew: nothing square to the map (the user, 2026-11-27). The map lays them out (shared/beach.ts prop()); all are drawn only and walked through.
 import { CABIN, LAYOUT } from '../../shared/beach';
+import { cleared } from '../../shared/den/level';
+import type { WorldDef } from '../../shared/world';
 import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
@@ -319,9 +321,10 @@ export const CAMPSITE: Record<string, (p: Piece, t?: V, s?: number) => void> = {
 };
 
 /** The camps' fires, drawn only (Decor.blazes, as burnt/fire.ts's): small flames, a thin column of smoke. */
-export const hearths = (): number[][] =>
+export const hearths = (def?: Pick<WorldDef, 'den'>): number[][] =>
   LAYOUT.pieces
-    .filter(p => p.kind == 'hearth')
+    // Blue's is cleared for the Jarl's den.
+    .filter(p => p.kind == 'hearth' && !(def?.den && cleared(p)))
     .map(({ min: a, max: b }) => [
       (a[0] + b[0]) / 2,
       a[1] + 0.1,

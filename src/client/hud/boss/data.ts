@@ -1,9 +1,14 @@
-// The Dictator's bar's numbers and words (hud/boss/; the bar asked by the main session, 2026-12-19;
+// The bosses' bar's numbers and words (hud/boss/; the bar asked by the main session, 2026-12-19;
 // a segment for each phase's bar and the line on what he does, the user's new fight, 2026-12-24).
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { BOSSES, BOSS_KINDS } from '../../../shared/boss/kinds';
+import type { BossKind } from '../../../shared/boss/kinds';
 
-/** The name over the bar. */
-export const BOSS_NAME = 'The Dictator';
+/** The name over each boss's bar. */
+export const NAMES: Readonly<Record<BossKind, string>> = {
+  dictator: 'The Dictator',
+  jarl: 'The Jarl',
+};
 
 /** In its place while he hunts this player, and the rest of the warning. */
 export const HUNTED = 'Hunting you';
@@ -14,10 +19,16 @@ export const PHASE_NAMES: Readonly<Record<number, string>> = {
   [PHASE.SABER]: 'THE SABER',
   [PHASE.STORM]: 'THE STORM',
   [PHASE.SHELL]: 'THE STONE SHELL',
+  [PHASE.HUNT]: 'THE HUNT',
+  [PHASE.RAGE]: 'THE RAGE',
 };
 
-/** The phases with a bar, a segment each, in their order. */
-export const BARRED: readonly number[] = [PHASE.SABER, PHASE.STORM, PHASE.SHELL];
+/** The phases of `kind` with a bar, a segment each, in their order. */
+export const barred = (kind: BossKind): number[] =>
+  BOSSES[kind].phases.filter(p => p !== PHASE.THRONE);
+
+/** The most segments a boss has: as many are made, the others hidden. */
+export const SEGMENTS = Math.max(...BOSS_KINDS.map(k => barred(k).length));
 
 /** What each ACT calls for, in place of the phase's name; the others keep it. */
 export const ACT_LINES: Readonly<Record<number, string>> = {
@@ -33,7 +44,23 @@ export const ACT_LINES: Readonly<Record<number, string>> = {
   [ACT.SINK]: 'SPENT · STRIKE',
   [ACT.ORBS]: 'BALLS OF ENERGY · FIND THE GAP',
   [ACT.GATHER]: 'HE GATHERS HIS ENERGY · SHOOT',
+  // The Jarl's (docs/JARL.md).
+  [ACT.ROAR]: 'THE JARL ROARS · GET READY',
+  [ACT.SWEEP_WIND]: 'WIDE SWEEP · STEP BACK',
+  [ACT.SWEEP]: 'WIDE SWEEP',
+  [ACT.THROW_WIND]: 'HE THROWS HIS AXE · STEP ASIDE',
+  [ACT.BARE]: 'THE AXE IS OUT · STRIKE',
+  [ACT.LEAP_WIND]: 'HE LEAPS · LEAVE THE MARK',
+  [ACT.LEAP]: 'HE LEAPS · LEAVE THE MARK',
+  [ACT.GRAB_WIND]: 'THE OPEN HAND · STEP BACK',
+  [ACT.FLURRY]: 'HIS CLAWS · STAY OUT OF REACH',
+  [ACT.HOWL_WIND]: 'HE HOWLS · HIDE FROM HIM',
+  [ACT.HOWL]: 'HE HOWLS',
 };
+
+/** Whom the Jarl holds up: this player, or a mate by his name. */
+export const HELD_LINE = 'HE HOLDS YOU';
+export const holdsLine = (name: string): string => `HE HOLDS ${name.toUpperCase()} · FREE THEM`;
 
 /** While he hunts this player with the saber. */
 export const HUNT_LINE = 'HE HUNTS YOU · BREAK HIS SIGHT';
@@ -46,6 +73,9 @@ export const GOLD = '#ffc93c';
 
 /** The warning's red: his name and the screen's edges while he hunts this player. */
 export const ALARM = '#ff4a3d';
+
+/** The edges of the screen of a player the Jarl's howl slows (the user, 2026-12-25: discreet): the cold dark of dried blood. */
+export const SLOWED = '#1c0a14b8';
 
 /** The warning's words, lighter than ALARM, on their dark strip: ALARM alone is lost on the palace's red sky (2026-12-25). */
 export const [ALARM_INK, ALARM_STRIP] = ['#ffc2b8', '#1a0000d9'];

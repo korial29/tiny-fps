@@ -2,7 +2,9 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
+import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
+import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
@@ -10,6 +12,8 @@ import { eyeHeight } from '../../src/shared/physics';
 import { basis } from '../../src/client/mesh';
 import type { Out } from '../../src/client/verts';
 import type { Cam, Fly, Vec3 } from '../shots-types';
+import { ROLE } from '../../src/shared/kit';
+import { bared, heldEye } from '../shots-held';
 import { killerOf, victimShot } from '../shots-survival';
 import { cfg, w, h } from './config';
 import { st, id, LEECH, turning } from './state';
@@ -160,6 +164,17 @@ export const step = (cam: Cam & Fly) => {
       cam.victim.fov,
     ];
     outside = kill.k > 0.2;
+  } else if ('held' in cam) {
+    if (!st.me || !st.own || !st.fight?.others[0]) {
+      throw new Error('a held camera needs a move that grabs');
+    }
+    advance();
+    const [red] = st.fight.others;
+    const { role: worn } = st.fight;
+    st.own.wear(0, undefined, worn === ROLE.NINJA, worn === ROLE.XENO, worn === ROLE.HUNTER);
+    [eye, look, pitch, roll] = heldEye(red, st.me, st.dt);
+    st.own.update(bared(red), st.dt, 0, w / h);
+    fov = cam.held.fov;
   } else if ('eye' in cam) {
     if (cam.gun?.man && st.me && guns) {
       guns.seat(st.me, cam.gun);
@@ -191,7 +206,8 @@ export const step = (cam: Cam & Fly) => {
   } else {
     throw new Error('a portrait is drawn by render()');
   }
-  const first = 'fp' in cam || ('victim' in cam && !outside);
+  const seized = 'held' in cam;
+  const first = seized || 'fp' in cam || ('victim' in cam && !outside);
   if (cfg.zap && st.me) {
     // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
     // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
@@ -211,8 +227,9 @@ export const step = (cam: Cam & Fly) => {
   rd.vision(cam.see === 'xeno');
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
-  if (pin) {
-    (rd as Partial<typeof rd>).pin?.(id, pin);
+  const laid = pin ?? jarlSeen(id, cam.jarl);
+  if (laid) {
+    (rd as Partial<typeof rd>).pin?.(id, laid);
   }
   // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
   const lanes = world.def.assault?.barges;
@@ -233,15 +250,19 @@ export const step = (cam: Cam & Fly) => {
     guns!.kick(burst, st.me!.id);
     guns!.fire(st.tracer, burst, st.me!);
   }
+  // The Jarl's fight (Fly.raid), told before he is drawn.
+  const told = raidOf(cam.raid, squad, st.now, st.elapsed);
   rd.frame(
     eye,
     look,
     pitch,
     [
       ...squad,
-      ...(st.me && !first ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me] : []),
+      ...(st.me && (!first || seized)
+        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
+        : []),
       ...(st.foe ? [st.foe] : []),
-      ...(st.fight?.others ?? []),
+      ...((!seized && st.fight?.others) || []),
       ...leech(),
       ...riser(),
     ],
@@ -251,15 +272,16 @@ export const step = (cam: Cam & Fly) => {
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
-    // And the Dictator's storm (Fly.storm), or his shell (Fly.shell).
-    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell
+    // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
+    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !cam.raid
       ? undefined
       : {
           bases: [],
           flags: [],
           landing: landingOf(cam),
           holder: cam.holder,
-          duel: (shellOf(cam.shell, squad, st.now, st.elapsed) ??
+          duel: (told ??
+            shellOf(cam.shell, squad, st.now, st.elapsed) ??
             duelOf(cam.storm, squad, st.now, st.elapsed)) as never,
         },
     cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,

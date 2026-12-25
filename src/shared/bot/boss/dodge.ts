@@ -22,17 +22,19 @@ import {
 /**
  * The way red `p` leaves the bolts about to fall, as a yaw: of the eight round it the one that ends
  * the farthest from them, DODGE_WAY on, where `open` lets it; undefined when it stands clear.
- * Those told less than `react` ticks ago it has not seen yet.
+ * Those told less than `react` ticks ago it has not seen yet. A mark takes within `r`, told `warn` ahead (a bolt's).
  */
 export const boltDodge = (
   p: PlayerState,
   strikes: readonly Strike[],
   react: number,
   open: (yaw: number) => boolean,
+  r: number = BOLT_R,
+  warn: number = WARN,
 ): number | undefined => {
-  const seen = strikes.filter(s => s.t <= WARN - react);
+  const seen = strikes.filter(s => s.t <= warn - react);
   const gap = (x: number, z: number) =>
-    Math.min(...seen.map(s => flat(x, z, s.x, s.z))) - BOLT_R - BOLT_CLEAR;
+    Math.min(...seen.map(s => flat(x, z, s.x, s.z))) - r - BOLT_CLEAR;
   if (!seen.length || gap(p.x, p.z) >= 0) {
     return undefined;
   }
@@ -55,7 +57,7 @@ export const boltDodge = (
  */
 export const lineDodge = (
   p: PlayerState,
-  him: PlayerState,
+  him: Pick<PlayerState, 'x' | 'z'>,
   aim: number,
   charge: boolean,
 ): number | undefined => {

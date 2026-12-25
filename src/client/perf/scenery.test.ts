@@ -27,11 +27,18 @@ describe('scenery vertices', () => {
   });
 
   it.each(Object.keys(VARIANT_SCENERY))('the variant %s keeps its vertex counts', async name => {
-    const [key, mode] = name.split(':');
-    const def = mapOf(key, mode as Parameters<typeof mapOf>[1]);
+    const [key, mode, boss] = name.split(':');
+    const def = mapOf(
+      key,
+      mode as Parameters<typeof mapOf>[1],
+      undefined,
+      boss as Parameters<typeof mapOf>[3],
+    );
+
     expect(def).not.toBe(MAPS[key]);
     const s = sceneryOf(build(def), await decor(def));
     const [all, detail] = [s.v.length / STRIDE, s.detail?.n ?? 0];
+    expect(s.v.findIndex(v => !Number.isFinite(v))).toBe(-1);
     const want = VARIANT_SCENERY[name];
     expect(
       `${name} all: ${all}, detail: ${detail}`,

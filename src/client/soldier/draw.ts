@@ -71,6 +71,8 @@ import { faceOf } from '../dictator/acts';
 import { halted } from './halt';
 import { TONE } from '../dictator/data';
 import { regalia } from '../dictator/draw';
+import { jarlOf } from '../jarl/state';
+import { jarlKit } from '../jarl/kit';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -355,6 +357,12 @@ export const soldier = (
     carry,
     dictator,
   };
+  // The Jarl (jarl/, the boss of the Krigare capital): a body of his own on the runner's pose.
+  const jarl = jarlOf(p.id);
+  if (jarl && jarlKit.draw) {
+    jarlKit.draw(d, jarl, yaw);
+    return s;
+  }
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
   if (r.cut && cuts && !xeno && !isHunter) {

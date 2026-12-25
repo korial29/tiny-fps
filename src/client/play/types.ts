@@ -1,5 +1,6 @@
 import type { WorldDef } from '../../shared/world';
 import type { Result } from '../../shared/protocol/text';
+import type { BossKind } from '../../shared/boss/kinds';
 import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
 import type { Factions } from '../emblem/crests';
@@ -39,6 +40,8 @@ export interface TinyFpsOptions {
    * no flag, first to 20 frags). The roster's word wins, as for the map.
    */
   mode?: GameMode;
+  /** In mode 'boss', who is fought (Rules.boss); absent, the Dictator. The roster's word wins. */
+  boss?: BossKind;
   /** The character to play (BODY): the man (0, the default) or the woman (1). The look only. */
   body?: number;
   /**

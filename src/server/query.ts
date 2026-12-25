@@ -1,3 +1,4 @@
+import { bossOf } from '../shared/boss/kinds';
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
 import { defaultModeOn, modeOf } from '../shared/mode';
@@ -21,6 +22,10 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   const mode = query.get('mode');
   if (mode !== null) {
     rules.mode = modeOf(mode);
+  }
+  // Who is fought in mode 'boss' (Rules.boss): `boss=jarl`, else the Dictator.
+  if (query.has('boss')) {
+    rules.boss = bossOf(query.get('boss'));
   }
   // Landfall without a mode plays the landing (the user, 2026-12-19); a mode set by the server's
   // own defaults (MODE) or by the query stays.

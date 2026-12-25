@@ -57,6 +57,8 @@ import {
   isEscortLook,
   isFfa,
   officerId,
+  jarlId,
+  chiefTold,
   setBoss,
   offered,
   lookMode,
@@ -68,6 +70,7 @@ import {
   toldMode,
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
+import { bossOf } from '../../shared/boss/kinds';
 import type { createBossBar } from '../hud/boss/view';
 import type { createBossMusic } from '../sfx/boss/cue';
 import { seenOf } from '../boss/excite';
@@ -77,6 +80,7 @@ import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
 import { setAct, setBursts, setPhase } from '../dictator/state';
+import { tellJarl } from '../jarl/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -202,12 +206,21 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
+        // Nor is the Jarl's.
+        s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         predictor.snapshot(s, performance.now());
-        bossBar?.show(s.boss, st.you.id);
+        bossBar?.show(
+          s.boss,
+          st.you.id,
+          id => st.names.get(id) ?? 'a mate',
+          !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
+        );
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         setBursts(s.boss?.bursts ?? [], s.tick);
+        // The Jarl plays his from the same word (jarl/acts/).
+        tellJarl(jarlId(), s.boss);
         bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),
@@ -366,7 +379,7 @@ export const createNet = (
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);
       setOfficer(m.officer);
-      setBoss(m.boss);
+      setBoss(m.boss, bossOf(m.chief));
       setVip(m.vip, m.extract);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);
@@ -553,7 +566,7 @@ export const createNet = (
         top: m.top,
         win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
-        xp: xp?.end(m, st.you, lookMode()),
+        xp: xp?.end(m, st.you, lookMode(), chiefTold()),
         ranks: st.ranks,
       };
       // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.

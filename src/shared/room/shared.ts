@@ -6,6 +6,9 @@ import { BODY, HAIRS_N, TONES_N } from '../types';
 import type { Link } from '../tesla/link';
 import type { Choice, Conn, Every, PlayerInfo, PlayerState } from '../types';
 
+/** Player.ack before his first input. */
+export const NO_ACK = 0xffff;
+
 export interface Player {
   conn: Conn;
   info: PlayerInfo;
@@ -41,6 +44,8 @@ export interface Player {
   run: number;
   /** Ticks drained by the rail gun's ring since its shock, while `slow` runs. */
   burn?: number;
+  /** The Jarl's howl slows him (room/boss/jarl/claws.ts), not the ring: it drains nothing. */
+  howled?: boolean;
   /** His rail gun's hold on its target. */
   link?: Link;
   /** Steps he has waited at the end of a saber lock for the other's inputs (duel()). */

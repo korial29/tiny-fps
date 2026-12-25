@@ -1,5 +1,6 @@
 import type { BotView } from '../bot';
 import type { GameMode } from '../mode';
+import type { BossKind } from '../boss/kinds';
 import type { Choice, PlayerInfo } from '../types';
 import type { Perk } from '../perks/data';
 import type { Result as TacticsEnd } from '../tactics/result';
@@ -90,6 +91,8 @@ export type ServerText =
       officer?: number;
       /** The Dictator's fight: his id (boss/), drawn in gold with his bar at the top; absent before he comes in. */
       boss?: number;
+      /** Who that boss is (Rules.boss); absent, the Dictator. */
+      chief?: BossKind;
       /** Escort: the id of red's VIP (vip/), his health in view under his name; absent before one is chosen. */
       vip?: number;
       /** Escort: the extraction [x, y, z] (blue's flag stand), to the centimetre; the client never reads the nav. */

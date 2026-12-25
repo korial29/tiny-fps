@@ -23,6 +23,7 @@ import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
 import { gunsOf, man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { lairOf } from '../../shared/boss';
+import { grasp, heldBy } from '../../shared/boss/jarl/grasp';
 import { ward, warded } from '../../shared/boss/ward';
 import { kitOf } from '../../shared/kit';
 import { respawn, sink } from '../../shared/physics';
@@ -137,6 +138,12 @@ export const createPredictor = (
   /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. */
   const walk = (p: PlayerState, i: Input): void => {
     const [def, t, last] = [world.def.assault, tide.t, snaps.at(-1)?.s];
+    // Held up by the Jarl, as the host holds him (room/boss/jarl/grab.ts).
+    const held = !p.down && heldBy(last?.boss, id);
+    if (held) {
+      grasp(p, i, held);
+      return;
+    }
     const on = def && t !== undefined ? aboardAt(def, tide.lanes, p, t) : undefined;
     if (on) {
       const at = (last?.assault?.t ?? t!) - tide.lanes[on.k].start;

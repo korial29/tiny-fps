@@ -4,7 +4,8 @@ import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NONE } from './assault/data';
 import { TICK_HZ } from './constants/core';
-import { DICTATOR, PHASE } from './boss/data';
+import { ACT, DICTATOR, PHASE } from './boss/data';
+import { BOSSES, bossOf } from './boss/kinds';
 import { ARENAS, MAPS } from './maps';
 import { modeOf } from './mode';
 import { FRAG } from './protocol/text';
@@ -32,6 +33,9 @@ const STUCK = 10 * TICK_HZ;
 /** The Dictator's fight (mode `boss`): ticks a bot stands within a metre that make it idle (10 s). */
 const IDLE = 600;
 const BOSS = MODE === 'boss';
+/** Who is fought (Rules.boss): BOTMATCH_BOSS=jarl, else the Dictator. */
+const CHIEF = bossOf(process.env.BOTMATCH_BOSS);
+const JARL = BOSS && CHIEF === 'jarl';
 /** Ticks without a blow of his that end a stretch of them on one red (2 s). */
 const STRETCH = 120;
 
@@ -90,6 +94,10 @@ interface Tally {
   saberAt: number;
   stormAt: number;
   shellAt: number;
+  /** The Jarl's: the second his RAGE began (-1: never), his blows that landed, and the points his claws gave back. */
+  rageAt: number;
+  landed: number;
+  fed: number;
   endAt: number;
   redWon: number;
   bossHp: number;
@@ -97,7 +105,7 @@ interface Tally {
   kneels: number;
   executions: number;
   struck: number;
-  /** Red's downs on the throne's phase, in the duel, under the storm and round the shell. */
+  /** Red's downs by phase: on the throne's, in the duel, under the storm and round the shell; the Jarl's HUNT and RAGE. */
   downs1: number;
   downs2: number;
   downs3: number;
@@ -121,6 +129,8 @@ const play = (
   tally: Tally;
   ends: Round[];
   idlers: string[];
+  /** How many times the boss did each act (ACT's names). */
+  acts: Record<string, number>;
   /** The landing's rounds and its stuck bots (test/landing-stats.ts); none in another mode. */
   landing?: ReturnType<NonNullable<ReturnType<typeof landingStats>>['report']>;
 } => {
@@ -128,6 +138,7 @@ const play = (
   const room = new Room({
     bots: BOSS ? 11 : 9,
     map: MAP,
+    ...(BOSS ? { boss: CHIEF } : {}),
     botSkill: n % 8,
     ...(SEED === undefined ? {} : { seed: SEED + n }),
     ...(MODE ? { mode: MODE } : {}),
@@ -159,7 +170,7 @@ const play = (
   const players = [
     ...(
       room as unknown as {
-        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState }>;
+        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState; ack: number }>;
       }
     ).peers.values(),
   ];
@@ -200,6 +211,9 @@ const play = (
     saberAt: -1,
     stormAt: -1,
     shellAt: -1,
+    rageAt: -1,
+    landed: 0,
+    fed: 0,
     endAt: -1,
     redWon: 0,
     bossHp: -1,
@@ -214,6 +228,8 @@ const play = (
     idle: 0,
   };
   const idlers: string[] = [];
+  const acts: Record<string, number> = {};
+  let act = -1;
   /** Each red's run of the Dictator's blows: its first and last tick (Throne.landed's own clock). */
   const runs = new Map<number, [from: number, to: number]>();
   const landing = landingStats(room);
@@ -241,6 +257,8 @@ const play = (
   let teams = [0, 0];
   let exchange = 0;
   const start = n * 37;
+  // As one in play: a boss waits for nobody here (room/boss.ts awaits()).
+  me.ack = 0;
   for (let k = 0; k < 60 * 60 * MINUTES + start; k++) {
     me.state.down = 999;
     room.tick();
@@ -263,18 +281,28 @@ const play = (
     const throne = room.ctf.boss;
     if (BOSS && throne) {
       const sec = Math.round((k - start) / TICK_HZ);
-      if (throne.phase >= PHASE.SABER && t.saberAt < 0) {
+      if (throne.act !== act) {
+        act = throne.act;
+        const name = Object.entries(ACT).find(([, v]) => v === act)?.[0] ?? '';
+        acts[name] = (acts[name] ?? 0) + 1;
+      }
+      if (throne.phase === PHASE.RAGE) {
+        t.rageAt = t.rageAt < 0 ? sec : t.rageAt;
+        t.fed = throne.jarl.fed;
+      }
+      if (!JARL && throne.phase >= PHASE.SABER && t.saberAt < 0) {
         t.saberAt = sec;
       }
-      if (throne.phase >= PHASE.STORM && t.stormAt < 0) {
+      if (!JARL && throne.phase >= PHASE.STORM && t.stormAt < 0) {
         t.stormAt = sec;
       }
-      if (throne.phase >= PHASE.SHELL && t.shellAt < 0) {
+      if (!JARL && throne.phase >= PHASE.SHELL && t.shellAt < 0) {
         t.shellAt = sec;
       }
       [t.kneels, t.executions] = [throne.kneels, throne.executions];
       for (const [id, at] of throne.landed) {
         const run = runs.get(id);
+        t.landed += run?.[1] === at ? 0 : 1;
         const [from] = run && at - run[1] < STRETCH ? run : [at];
         runs.set(id, [from, at]);
         t.struck = Math.max(t.struck, Math.round((10 * (at - from)) / TICK_HZ) / 10);
@@ -319,7 +347,11 @@ const play = (
         t.deaths++;
         if (BOSS && throne && p.info.team !== DICTATOR) {
           t.redDowns++;
-          t[(['downs1', 'downs2', 'downs3', 'downs4'] as const)[throne.phase - 1]]++;
+          t[
+            (['downs1', 'downs2', 'downs3', 'downs4'] as const)[
+              BOSSES[CHIEF].phases.indexOf(throne.phase)
+            ]
+          ]++;
         }
       }
       // Put back at a spawn up: a fall under the kill floor (a respawn after going down is no fall).
@@ -341,7 +373,10 @@ const play = (
         landing?.stuck(p as Player);
       }
       // The Dictator stands seated on his throne, and hangs in his storm and his shell.
-      const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
+      // Beaten, either boss kneels to the end of his stun: 12 s on his last bar, over IDLE.
+      const seated =
+        throne?.boss === p.info.id &&
+        (throne.act === ACT.BROKEN || (!JARL && throne.phase !== PHASE.SABER));
       // Nor is one that shoots or swings.
       if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
         o.still = k;
@@ -403,7 +438,7 @@ const play = (
   // Escort's score is the VIP's progress, then his downs.
   t.progress =
     MODE === 'escort' && ends.length ? ends.reduce((a, e) => a + e.score[0], 0) / ends.length : 0;
-  return { tally: t, ends, idlers, ...(landing ? { landing: landing.report() } : {}) };
+  return { tally: t, ends, idlers, acts, ...(landing ? { landing: landing.report() } : {}) };
 };
 
 describe.skipIf(!MATCHES)('bot matches', () => {
@@ -428,6 +463,7 @@ describe.skipIf(!MATCHES)('bot matches', () => {
         all,
         rounds: played.map(p => p.ends),
         idlers: played.map(p => p.idlers),
+        ...(BOSS ? { acts: played.map(p => p.acts) } : {}),
         ...(played[0].landing ? { landing: played.map(p => p.landing) } : {}),
       }),
     );

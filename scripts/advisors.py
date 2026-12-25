@@ -130,6 +130,20 @@ WORDS = {
                 ("Take your squad in and end his show.", "tˈAk jʊɹ skwˈɑd ˈɪn ænd ˈɛnd hɪz ʃˈO."),
             ]
         ],
+        # Before the Jarl's fight (JARL_ADVICE); the Krigare never attack their own capital: none of theirs.
+        "jarl-terran": [
+            [
+                (
+                    "Their chief, the Jarl, waits in his den on the beach.",
+                    "ðɛɹ ʧˈif, ðə jˈɑɹl, wˈAts ɪn hɪz dˈɛn ˌɔn ðə bˈiʧ.",
+                ),
+                (
+                    "Two fights in one, commander: the axe first, then the claws.",
+                    "tˈu fˈIts ɪn wˈʌn, kəmˈændəɹ: ði ˈæks fˈɜɹst, ðˌɛn ðə klˈɔz.",
+                ),
+                ("Watch him, step clear, then hit back.", "wˈɑʧ hɪm, stˈɛp klˈɪɹ, ðˌɛn hˈɪt bˈæk."),
+            ]
+        ],
     },
     "krigare": {
         "attack-krigare": [

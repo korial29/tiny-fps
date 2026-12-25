@@ -67,6 +67,7 @@ import { laughing } from '../dictator/laugh';
 import { acting, lowered } from '../dictator/acts';
 import { RISE } from '../dictator/acts/data';
 import { flinched } from './flinched';
+import { jarlKit } from '../jarl/kit';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
@@ -90,9 +91,31 @@ const rocking = (r: Runner): number => {
   );
 };
 
-export const stance = (r: Runner) => {
+/** The Jarl's (jarl/acts/): his whole body is his own, on his own bones, whatever he is at. */
+const giant = (r: Runner, g: NonNullable<Runner['giant']>): ReturnType<typeof stance> => {
+  const { p } = r;
+  // Dead, he lies where he fell: the boss does not sink away as one who comes back does.
+  const sink = 0;
+  let pose = jarlKit.pose!(g, [p.x, p.y, p.z], p.yaw, BARE);
+  if (p.down) {
+    pose = kit.xeno.topple(pose, g.m.t);
+  } else {
+    pose = r.flinch > 0 ? flinched(pose, r) : pose;
+    pose = r.smote ? recoil(pose, r.smote) : pose;
+  }
+  const s = solve(pose);
+  jarlKit.holds!(g, s, p.yaw);
+  return { s, sink, yaw: pose.yaw, carry: undefined };
+};
+
+export const stance = (
+  r: Runner,
+): { s: ReturnType<typeof solve>; sink: number; yaw: number; carry?: [Vec3, Vec3[]] } => {
   const { p } = r;
   r.hold = undefined;
+  if (r.giant && jarlKit.pose && !r.pin) {
+    return giant(r, r.giant);
+  }
   // Down or floored, the weapon stays in the hand as it falls. At the wheel both hands are on the yoke.
   const lying = !!p.down || floored(p) || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
@@ -607,6 +630,16 @@ export const stance = (r: Runner) => {
       // Killed on his knees, he tips over from there (topple()).
       r.knelt = pose;
     }
+    s = solve(pose);
+  }
+  if (r.hung && jarlKit.held) {
+    // In the Jarl's fist (jarl/acts/held.ts), or thrown out of it.
+    const { by, w } = r.hung;
+    const own =
+      r.look?.role === ROLE.HUNTER
+        ? (z: typeof s, q: Pose) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
+        : undefined;
+    pose = jarlKit.swung!(pose, jarlKit.held(pose, by, { own, seed: (p.id * 0.382) % 1 }), w);
     s = solve(pose);
   }
   if (r.pin) {

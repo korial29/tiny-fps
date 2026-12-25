@@ -1,6 +1,8 @@
 // The bots in the Dictator's fight (mode 'boss', boss/): pure choices the bots make by its phase.
 // Red's spots round him in the duel and round his shell, his choice of a foe and the cut his katana makes at a distance, the guards' posts. The bot goes by them (boss/goal.ts).
 import type { Lair } from '../../boss/data';
+import type { Raid } from '../../boss/jarl/state';
+import type { BossKind } from '../../boss/kinds';
 import { WARD_R } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
 import { forward, norm } from '../../physics/maths';
@@ -58,7 +60,10 @@ export interface BossSight {
   bursts: readonly Burst[];
   /** This bot may execute him now (room/boss/execute.ts mayTake()). */
   take: boolean;
-  /** The Dictator's id, -1 before he is chosen. */
+  /** Who is fought, and the Jarl's axe, mark and held red (boss/jarl/state.ts). */
+  kind: BossKind;
+  raid: Raid;
+  /** The boss's id, -1 before he is chosen. */
   boss: number;
   lair: Lair;
   ground: Ground;
@@ -220,11 +225,17 @@ const dealt = (reds: readonly Seen[], blades: boolean): Seen[] =>
     .sort((a, b) => a.id - b.id);
 
 /**
- * Where red's bot `me` stands in the duel round `him`: a blade (its katana out) MELEE_R behind
+ * Where red's bot `me` stands in the duel round `him`: a blade (its katana out) `melee` metres (MELEE_R) behind
  * him, MELEE_SPREAD from the next; a gun at its distance from him (DUEL_R when out of DUEL_MIN to
  * DUEL_MAX), at its own angle about the way from him to `home`, DUEL_SPREAD from the next.
  */
-export const ringSpot = (me: Seen, reds: readonly Seen[], him: Seen, home: Vec3): Vec3 => {
+export const ringSpot = (
+  me: Seen,
+  reds: readonly Seen[],
+  him: Seen,
+  home: Vec3,
+  melee: number = MELEE_R,
+): Vec3 => {
   const [p, q] = [me.state, him.state];
   const blades = closeIn(p);
   const mine = dealt(reds, blades);
@@ -235,7 +246,7 @@ export const ringSpot = (me: Seen, reds: readonly Seen[], him: Seen, home: Vec3)
   const off = k - (mine.length - 1) / 2;
   const d = flat(p.x, p.z, q.x, q.z);
   const [yaw, r] = blades
-    ? [norm(q.yaw + Math.PI + off * MELEE_SPREAD), MELEE_R]
+    ? [norm(q.yaw + Math.PI + off * MELEE_SPREAD), melee]
     : [
         norm(toward(q.x, q.z, home[0], home[2]) + off * DUEL_SPREAD),
         d >= DUEL_MIN && d <= DUEL_MAX ? d : DUEL_R,

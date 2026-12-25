@@ -30,6 +30,7 @@ import { PARRY_IN } from '../katana/poses';
 import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { Verts } from '../verts';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
@@ -43,6 +44,8 @@ import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND } from './fingers';
 import { ownClaws } from './claws';
 import { hands, palmsOf } from './hands';
+import { HELD_SHADE } from './data/clutch';
+import { holderOf } from '../jarl/state';
 import { stepped } from './grip-steps';
 import {
   armTurn,
@@ -87,7 +90,7 @@ import { kit } from '../classes/kit';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>
-  (out, eye, yaw, pitch, roll = 0, color = GREY, pieces, view) => {
+  (out, eye, yaw, pitch, roll = 0, team = GREY, pieces, view) => {
     const s = pose(eye, yaw, pitch, roll);
     if (s) {
       palmsOf(s, st.palms);
@@ -98,6 +101,9 @@ export const drawOf =
       const ranked = st.xeno || st.hunter ? undefined : rankedOf(st.rank);
       const cover = ranked?.cover ?? COVER.ALL;
       const armour = !!st.world?.def.armor && (!!(cover & ~COVER.HEAD) || helmets);
+      // In the Jarl's fist his plates are in the giant's shade, a hand from the eye: in the sun there
+      // their gloss turned a red's to a glowing pink.
+      const color = armour && st.me && holderOf(st.me.id) ? team.map(v => v * HELD_SHADE) : team;
       const suit = armour && !st.ninja && !st.xeno && !st.hunter;
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);
@@ -192,6 +198,17 @@ export const drawOf =
       // near plane cut them looking down.
       if (suit && cover & COVER.ARMS) {
         kit.ninja.pads(out, s, st.build, plate ?? WHITE, true, accent, false, pieces, true, true);
+        // The Jarl's den: their colour in his fist (HELD_SHADE) made with the first own view, not at the grab (2 ms).
+        if (st.world?.def.den && pieces && st.shaded !== `${team}`) {
+          st.shaded = `${team}`;
+          const held = liveryOf(
+            team.map(v => v * HELD_SHADE),
+            role,
+            helmets,
+          );
+          const [own, trim] = [held.plate ?? WHITE, held.accent];
+          kit.ninja.pads(new Verts(), s, st.build, own, true, trim, false, [], true, true);
+        }
       }
       if (st.hunter) {
         for (const part of hunterView(st.build)) {

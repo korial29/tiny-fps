@@ -161,7 +161,7 @@ flight go. No last wave of guards: the balls are enough to read.
 
 In his music's chunk (`src/client/sfx/boss/`, loaded on the fight's first snapshot). Each phase has its
 variation of the one theme; the storm's hangs, its drums counting half as fast. His acts
-(`blows/fight.ts`) sound once each, where he stands: the wind-up of the heavy blow and of the charge,
+(`blows/fight.ts`, over `blows/hearing.ts`, which every boss shares) sound once each, where he stands: the wind-up of the heavy blow and of the charge,
 told apart; his knee, as it meets the floor; the toll of his empty bar; the shock wave of his rise. A
 bolt crackles for its warning, then cracks: of a volley the nearest three alone, four of a kind at
 most. The drawn storm tells which (`src/client/boss/storm/ear.ts`): nothing works them out twice. The

@@ -222,8 +222,8 @@ export const createBlocks = (kit: Kit, arena: Point) => {
       return;
     }
     const t = age - SHARDS.hot;
-    const n = T.blown ? SHARDS.last : SHARDS.n;
-    const [slow, fast] = T.blown ? SHARDS.blast : SHARDS.out;
+    const n = T.blown[k] ? SHARDS.last : SHARDS.n;
+    const [slow, fast] = T.blown[k] ? SHARDS.blast : SHARDS.out;
     const [sn, cs] = [Math.sin(b.yaw), Math.cos(b.yaw)];
     const cool = clamp(1 - t / SHARDS.cool);
     for (let i = 0; i < n; i++) {

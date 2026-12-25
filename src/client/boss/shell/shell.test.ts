@@ -102,6 +102,21 @@ describe('the stones', () => {
     expect(of(pieces, kit.shards)).toHaveLength(STONES * SHARDS.last);
   });
 
+  it('leave the splinters in flight on their way as the bar empties', () => {
+    const [one, two] = [stage(), stage()];
+    const gone = WHOLE & ~(1 << 9);
+    const end = { stones: 0, act: ACT.BROKEN, t: 700 };
+    for (const frame of [one, two]) {
+      frame(1000, boss());
+      frame(1002, boss({ stones: gone }));
+      frame(1020, boss({ stones: gone }));
+    }
+    const were = of(one(1024, boss({ stones: gone })).pieces, kit.shards);
+    const left = two(1024, boss(end)).pieces;
+    const now = of(left, kit.shards).filter(d => were.some(w => w.t.every((x, i) => x === d.t[i])));
+    expect(now).toHaveLength(SHARDS.n);
+  });
+
   it('lock one after the other, the last with the shock wave', () => {
     expect(locksAt(STONES - 1)).toBe(RISE - RISE_SHOCK);
     for (let k = 0; k < STONES; k++) {

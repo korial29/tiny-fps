@@ -50,9 +50,9 @@ export const createTrack = (world: World, arena: Point) => {
     ends: 0,
     /** The stones in place. */
     stones: 0,
-    /** The tick each stone broke at, -1 while it stands or if it went unseen; whether all went at once, at the empty bar. */
+    /** The tick each stone broke at, -1 while it stands or if it went unseen; and whether it went with all the rest, at the empty bar. */
     broke: new Array<number>(STONES).fill(-1),
-    blown: false,
+    blown: new Array<boolean>(STONES).fill(false),
     /** The bursts in the hall, in slots kept for the match. */
     thrown: Array.from({ length: BURSTS_MAX }, (): Thrown => ({ f: undefined, born: 0, gone: -1 })),
     /** The tick the last shove was told at, -1 with none. */
@@ -68,7 +68,7 @@ export const createTrack = (world: World, arena: Point) => {
       const b = s?.boss;
       if (!s || !b || b.phase !== PHASE.SHELL) {
         if (T.on) {
-          [T.on, T.stones, T.blown, T.pushed, seen] = [false, 0, false, -1, undefined];
+          [T.on, T.stones, T.pushed, seen] = [false, 0, -1, undefined];
           T.broke.fill(-1);
           T.thrown.forEach(h => (h.f = undefined));
         }
@@ -113,15 +113,14 @@ export const createTrack = (world: World, arena: Point) => {
     if (b.stones === WHOLE && T.stones !== WHOLE) {
       // A new shell.
       T.broke.fill(-1);
-      T.blown = false;
     }
     T.stones = b.stones;
     if (lost) {
-      // At the empty bar what is left goes at once.
-      T.blown ||= b.act === ACT.BROKEN;
       for (let k = 0; k < STONES; k++) {
         if (lost & (1 << k)) {
           T.broke[k] = T.clock;
+          // At the empty bar what is left goes at once.
+          T.blown[k] = b.act === ACT.BROKEN;
         }
       }
     }

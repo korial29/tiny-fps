@@ -62,7 +62,7 @@ export const LEGS = [
   [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R],
 ];
 export const HEAD_PARTS =
-  /^(Bare |Mask lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
+  /^(Bare |Mask lining|Jaw lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
 export const TRUNK_PARTS = new Set([
   'Harpoon harness',
   'Laser saddle',

@@ -50,6 +50,7 @@ import { stance } from './stance';
 import { pool } from '../survival/acid';
 import type { Dress, Runner } from './types';
 import { armed } from './arms';
+import { aside } from './aside';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
@@ -306,27 +307,25 @@ export const soldier = (
     // Out of the ninja's body under his clothes, which hide some of it: drawn aside for that.
     if (armour) {
       const under = ninja ? kit.ninja.garb.under(sk) : sk;
-      const aside: number[] = [];
-      if (under !== sk) {
-        skin(aside, under, at, colors, face);
-      }
-      const bodies = aside.length;
-      armor(
-        bodies ? aside : out,
-        bodies ? 0 : from,
-        under,
-        lod > 2,
-        plate,
-        ninja,
-        accent,
-        !plated,
-        undefined,
-        helmets && !ninja,
-        breast,
-        cover,
-      );
-      for (let i = bodies; i < aside.length; i++) {
-        out.push(aside[i]);
+      const plates = (o: Out, first: number) =>
+        armor(
+          o,
+          first,
+          under,
+          lod > 2,
+          plate,
+          ninja,
+          accent,
+          !plated,
+          undefined,
+          helmets && !ninja,
+          breast,
+          cover,
+        );
+      if (under === sk) {
+        plates(out, from);
+      } else {
+        aside(out, under, at, colors, face, plates);
       }
     }
   };

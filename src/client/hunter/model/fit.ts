@@ -7,9 +7,15 @@ import { legRise, trunkShare } from './rise';
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {
     const head =
-      ['Mandible shell', 'Visor grille', 'Cranial shell', 'Temple optics', 'Mask lining'].includes(
-        name,
-      ) ||
+      [
+        'Mandible shell',
+        'Visor grille',
+        'Cranial shell',
+        'Temple optics',
+        'Mask lining',
+        'Jaw lining',
+        'Rangefinder',
+      ].includes(name) ||
       name.startsWith('Dreads') ||
       name.startsWith('Swept temple rail');
     // The talons are the hands', whose skin they come out of.
@@ -76,8 +82,7 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       } else {
         mesh[i] *= stature * 0.9;
         mesh[i + 1] *= stature;
-        // The rangefinder, built at his size, stays by the shell.
-        mesh[i + 2] = mesh[i + 2] * stature * 0.92 - (name === 'Rangefinder' ? HEAD_AHEAD : 0);
+        mesh[i + 2] *= stature * 0.92;
         const n = unit([mesh[i + 3] / 0.9, mesh[i + 4], mesh[i + 5] / 0.92]);
         mesh[i + 3] = n[0];
         mesh[i + 4] = n[1];

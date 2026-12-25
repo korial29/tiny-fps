@@ -3,7 +3,9 @@ import type { Vec3 } from '../../mesh';
 import { HEAD_AHEAD, HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
 import { HELMED } from '../data/hair';
+import { JAW_FLOOR, POD, RAIL, RIM, ROOTED } from '../data/helmet';
 import type { Strand } from './locks';
+import { belt, down, edge, shellAt, shellUp } from './shell';
 import type { Model, Surface } from './types';
 import { limb, panel, part, sweep } from './surface';
 
@@ -79,9 +81,21 @@ export const lock = (
   }
 };
 
-/** The knots of the helmet's lock `j`: its root goes ahead with the shell (fit()), its end stays where it lay on him. */
-const trailing = (s: number, j: number): Vec3[] =>
-  knotsOf(s, j).map((p, i) => add(p, [0, 0, HEAD_AHEAD * [0, 0.3, 1, 1][i]]));
+/**
+ * The knots of the helmet's lock `j`: its root goes ahead with the shell (fit()), its end stays where it
+ * lay on him. Behind the jaw it comes out from under the shell's edge (ROOTED), down before out.
+ */
+const trailing = (s: number, j: number): Vec3[] => {
+  const knots = knotsOf(s, j);
+  const a = Math.PI / 2 + (DREADS[j][0] * Math.PI) / 180;
+  if (a > ROOTED.from) {
+    knots[0] = shellAt(s * a, edge(a) + ROOTED.over, -ROOTED.in);
+    knots[1] = shellAt(s * a, edge(a), -ROOTED.in);
+    knots[1][1] -= ROOTED.under;
+    knots[2] = add(knots[2], [s * ROOTED.off * Math.sin(a), 0, -ROOTED.off * Math.cos(a)]);
+  }
+  return knots.map((p, i) => add(p, [0, 0, HEAD_AHEAD * [0, 0.3, 1, 1][i]]));
+};
 
 /** The helmet's dreadlocks into `m`, a part a side; each of them (hair.ts hangs it), its places as sculpted. */
 export function dreads(m: Model): Strand[] {
@@ -112,14 +126,25 @@ export const helmetStrands = (lod: 0 | 1 | 2): Strand[] =>
     at: t => add(k.at(t), [0, HEAD_RISE, -HEAD_AHEAD]),
   }));
 
+/** What of RAIL is `of` at `u` along the rail: over the nose, at the temple, at the tip. */
+const along = ([nose, temple, tip]: number[], u: number) =>
+  u < RAIL.temple
+    ? nose + (temple - nose) * Math.sin((Math.PI / 2) * (u / RAIL.temple))
+    : tip + (temple - tip) * (1 - ((u - RAIL.temple) / (1 - RAIL.temple)) ** 2);
+/** The height of the rail's lower edge at the angle `a`. */
+const railFoot = (a: number) => belt(a) + 0.001 + RAIL.rise * (a / RAIL.end) ** 2;
+/** The rail's face at the angle `a`, `v` of the way up it, `out` metres off it: slanted out to a sharp upper edge, a little hollow. */
+const railAt = (a: number, v: number, out = 0): Vec3 => {
+  const u = Math.abs(a) / RAIL.end;
+  const stand = RAIL.foot + (1 - RAIL.foot) * v ** 1.3;
+  return shellAt(a, railFoot(a) + v * along(RAIL.high, u), along(RAIL.out, u) * stand + out);
+};
+
 /** The helmet: its shell, the visor, the jaw, the temple rails, the optics and the rangefinder. */
 export function helmet(m: Model) {
   const { lod } = m;
   const slices = [16, 36, 72][lod];
   const rings = [5, 10, 18][lod];
-  // The shell's lower edge dips to the bridge of the nose and climbs to the temples.
-  const brow = (a: number) =>
-    1.731 + (0.116 * (1 - Math.cos(a))) / 2 + 0.022 * (1 - Math.exp(-((a / 0.55) ** 2)));
   // The eyes: two slots close to the bridge, a slit beyond them.
   const aperture = (a: number) => 0.005 + 0.031 * Math.exp(-((Math.abs(a) - 0.5) ** 2) / 0.05);
   const polar = (a: number, w: number, depth: number, y: number, z = 0): Vec3 => [
@@ -129,23 +154,15 @@ export function helmet(m: Model) {
   ];
 
   part(m, 'Cranial shell');
-  const dome: Surface = (u, v) => {
-    const a = (u - 0.5) * 2 * Math.PI,
-      t = v * Math.PI * 0.4999;
-    return polar(
-      a,
-      0.153 * Math.cos(t),
-      0.181 * Math.cos(t),
-      brow(a) + (2.01 - brow(a)) * Math.sin(t),
-      0.132 * Math.sin(t) ** 1.35 + ((0.039 * (1 - Math.cos(a))) / 2) * Math.sin(2 * t),
-    );
-  };
-  panel(m, dome, slices, rings, alloy);
+  const round = (u: number) => (u - 0.5) * 2 * Math.PI;
+  panel(m, (u, v) => shellUp(round(u), v), slices, rings, alloy);
   panel(
     m,
     (u, v) => {
-      const a = (u - 0.5) * 2 * Math.PI;
-      return polar(a, 0.147 + v * 0.006, 0.174 + v * 0.007, brow(a) - 0.003 * (1 - v));
+      const a = round(u);
+      const inward = RIM.in[0] + (RIM.in[1] - RIM.in[0]) * down(a);
+      const p = shellAt(a, edge(a), -inward * (1 - v));
+      return [p[0], p[1] - RIM.up * (1 - v) * (1 - 2 * down(a)), p[2]];
     },
     slices,
     2,
@@ -156,7 +173,7 @@ export function helmet(m: Model) {
   const visor: Surface = (u, v) => {
     const a = (u - 0.5) * 3.36;
     // Set back inside the shell and the jaw, its top under the brow's rim: no two faces share a place.
-    return polar(a, 0.1455, 0.1705, brow(a) + 0.004 - (aperture(a) + 0.006) * (1 - v));
+    return polar(a, 0.1455, 0.1705, belt(a) + 0.004 - (aperture(a) + 0.006) * (1 - v));
   };
   // The eyes are glossy black lenses: a highlight, but no sky in them, which would turn them blue.
   panel(m, visor, slices, 2, [0.012, 0.012, 0.014], false, GLOSS);
@@ -166,14 +183,31 @@ export function helmet(m: Model) {
     const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
     return t * t * (3 - 2 * t);
   };
+  /** The height of the jaw's lower edge at `a`. */
+  const under = (a: number) => 1.574 + 0.052 * Math.sin(a) ** 2 + 0.016 * (1 - Math.cos(a));
+  part(m, 'Jaw lining');
+  panel(
+    m,
+    (u, v) => {
+      const a = (u - 0.5) * 3.76;
+      const inward = JAW_FLOOR.in[0] + (JAW_FLOOR.in[1] - JAW_FLOOR.in[0]) * v;
+      const y = under(a) + 0.002 + (JAW_FLOOR.top - under(a)) * v;
+      return polar(a, 0.127 - inward, 0.159 - inward, y, -0.012 * (1 - v));
+    },
+    slices / 2,
+    1,
+    JAW_FLOOR.tint,
+    true,
+    -1,
+  );
   part(m, 'Mandible shell');
   panel(
     m,
     (u, v) => {
       const a = (u - 0.5) * (3.76 - 0.48 * v),
         side = Math.abs(Math.sin(a));
-      const bottom = 1.574 + 0.052 * side ** 2 + 0.016 * (1 - Math.cos(a));
-      const top = brow(a) - aperture(a) - 0.0015;
+      const bottom = under(a);
+      const top = belt(a) - aperture(a) - 0.0015;
       const bulge = Math.sin(Math.PI * v);
       const p = polar(
         a,
@@ -204,39 +238,16 @@ export function helmet(m: Model) {
 
   for (const sign of [-1, 1]) {
     part(m, 'Swept temple rail' + sign);
-    const rail: Surface = (u, v) => {
-      const a = sign * u * 2.27;
-      const taper = Math.sin(Math.PI * (0.16 + 0.84 * u)) ** 0.64;
-      const sweep = Math.max(0, (u - 0.66) / 0.34) ** 2;
-      return polar(
-        a,
-        0.154 + 0.006 * taper + 0.011 * Math.sin(Math.PI * v) * taper,
-        0.183 + 0.008 * Math.sin(Math.PI * v) * taper,
-        brow(a) + 0.001 + 0.111 * u * u + v * 0.082 * taper,
-        0.107 * sweep,
-      );
+    const face: Surface = (u, v) => railAt(sign * u * RAIL.end, v);
+    // The ledge from that edge back into the shell.
+    const ledge: Surface = (u, v) => {
+      const a = sign * u * RAIL.end;
+      const out = along(RAIL.out, u);
+      const y = railFoot(a) + along(RAIL.high, u) + v * RAIL.ledge;
+      return shellAt(a, y, out - v * (out + RAIL.sunk));
     };
-    // Close the swept tip on the inner face where it lifts clear of the shell: its back half only.
-    // Over the brow the inner face would lie in the outer one and show through it as a grey patch.
-    panel(m, rail, slices / 2, 5, rim, sign < 0);
-    panel(
-      m,
-      (h, v) => {
-        const u = 0.5 + 0.5 * h;
-        const p = rail(u, v);
-        p[0] -=
-          sign *
-          0.012 *
-          Math.sin(Math.PI * h) ** 0.5 *
-          Math.sin(Math.PI * u) *
-          Math.sin(Math.PI * v);
-        return p;
-      },
-      slices / 4,
-      5,
-      rim,
-      sign > 0,
-    );
+    panel(m, face, slices / 2, 4, rim, sign < 0);
+    panel(m, ledge, slices / 2, 1, rim, sign < 0);
   }
   // A flush three-port optical cluster sits just above the outer eye.
   part(m, 'Temple optics');
@@ -256,15 +267,37 @@ export function helmet(m: Model) {
     const lip = port(base, 0.0014, [0.0058, 0.0057], alloy);
     port(lip, 0.0004, [0.0038, 0.0038], [0.055, 0.063, 0.06]);
   }
+  rangefinder(m);
+}
+
+/** The rangefinder at his left temple: a pod facing ahead, clamped on a plate sunk in the rail (POD). */
+function rangefinder(m: Model) {
+  const { lod } = m;
   part(m, 'Rangefinder');
-  limb(
+  const [turn, up] = POD.at;
+  // The plate: flat, along the rail, its edges rounded down into the metal all round.
+  const [long, high] = POD.plate.half;
+  const [sunk, thick] = POD.plate.out;
+  panel(
     m,
-    [-0.221, 1.704, 0.064],
-    [-0.231, 1.691, -0.052],
-    [0.011, 0.015, 0.012],
-    graphite,
-    1,
-    TWILL,
+    (u, v) => {
+      const [p, q] = [-Math.cos(Math.PI * u), -Math.cos(Math.PI * v)];
+      const full = (1 - p ** 6) * (1 - q ** 6);
+      return railAt(p * long - turn, up + q * high, sunk + (thick - sunk) * full);
+    },
+    [4, 6, 10][lod],
+    [4, 5, 8][lod],
+    rim,
   );
-  limb(m, [-0.231, 1.691, -0.052], [-0.231, 1.691, -0.054], [0.006, 0.006], light, 1, -2);
+  const middle = railAt(-turn, up, POD.off);
+  const ahead = unit([Math.sin(POD.toe), -Math.sin(POD.dip), -Math.cos(POD.toe)]);
+  /** The point of its axis `d` metres ahead of its middle. */
+  const axis = (d: number) => middle.map((c, k) => c + d * ahead[k]) as Vec3;
+  const [back, front] = POD.long;
+  limb(m, axis(back), axis(front), POD.radii, graphite, 1, TWILL);
+  // Two clamps round it, into the plate.
+  for (const d of POD.clamps.at) {
+    limb(m, axis(d - POD.clamps.half), axis(d + POD.clamps.half), POD.clamps.radii, rim, 1, TWILL);
+  }
+  limb(m, axis(front), axis(front + 0.002), [POD.light, POD.light], light, 1, -2);
 }

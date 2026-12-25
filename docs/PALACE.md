@@ -44,8 +44,7 @@ the south door and faces north (yaw 0) toward the throne. Everything is mirrored
 - The bounding walls are sheer (6 m): the stands and their crowd are over them, out of reach.
 
 The Dictator's spots (`SPOTS`, read by `LAIRS.palace`): the throne (0, 10, -32) and the arena
-(0, 0, -3), facing south. `SPOTS.bunker` (the arena's spot) and `BUNKER` (laid on the stair) stay only
-until the shell phase merges.
+(0, 0, -3), facing south.
 
 ## Parkour lines (`jumps.ts`, `WorldDef.jumps`)
 

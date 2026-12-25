@@ -86,19 +86,6 @@ export const OBELISK = {
 } as const;
 
 /**
- * What the boss mode's code still reads of the bunker (bot/boss/data.ts and the room's tests), laid
- * on the stair so its spots stand on a floor. It goes at the merge with the shell phase
- * (docs/BOSS.md "SHELL"), which reads none of it.
- */
-export const BUNKER = {
-  half: STAIR.half,
-  front: STAIR.front,
-  roof: STAIR.top,
-  door: [-29, -27] as [number, number],
-  hatch: [1.5, 1.5] as [number, number],
-};
-
-/**
  * The throne's tower behind the great stair: `half` wide, from the stair's back to the north wall,
  * `top` high: 6.4 m over the stair's landing, out of any reach from it (a jump, a double jump and a
  * ledge's reach make 4.5 m), its sides slick to the chain. On it the throne, `seat` metres back
@@ -168,13 +155,9 @@ export const KILL = -6;
 
 /**
  * Where the Dictator stands in each phase (boss/data.ts Lair): on his throne atop the tower; on
- * the floor 3 m north of the middle. He faces
- * south (yaw π), toward red. The spots are tested standing over a floor (palace.test.ts).
+ * the floor 3 m north of the middle, every later phase. He faces south (yaw π), toward red. The spots are tested standing over a floor (palace.test.ts).
  */
 export const SPOTS = {
   throne: [0, TOWER.top, STAIR.back - TOWER.seat] as Vec3,
   arena: [0, 0, -3] as Vec3,
-  // The last phase's old place, still read by boss/data.ts: the arena's. It goes at the merge with
-  // the shell phase (docs/BOSS.md "SHELL").
-  bunker: [0, 0, -3] as Vec3,
 };

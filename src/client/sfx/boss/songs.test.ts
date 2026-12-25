@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PHASE } from '../../../shared/boss/data';
-import { peak, rms } from '../../../../test/sfx';
+import { cpuOf, peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
 import { sixteenth } from '../conquest/tracker';
@@ -32,13 +32,7 @@ describe.each([...PIECES, ...JARL_PIECES])(
   'the bosses’ %s (the user, 2026-12-19: a final boss’s, 8-bit)',
   id => {
     const song = SCORES[id];
-    const times: number[] = [];
-    const m = Array.from({ length: 2 }, () => {
-      const t0 = performance.now();
-      const out = piece(id);
-      times.push(performance.now() - t0);
-      return out;
-    })[0];
+    const m = piece(id);
 
     it('is whole bars of whole samples at its tempo, as long as asked', () => {
       expect(song.bpm).toBe(BPM[id]);
@@ -104,7 +98,7 @@ describe.each([...PIECES, ...JARL_PIECES])(
     }
 
     it('renders fast enough for the load', () => {
-      expect(Math.min(...times)).toBeLessThan(400);
+      expect(cpuOf(() => piece(id), 400)).toBeLessThan(400);
     });
   },
 );

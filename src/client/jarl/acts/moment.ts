@@ -11,6 +11,10 @@ export interface Moment {
   /** Seconds since it started, and until it ends (Infinity: nobody said). */
   t: number;
   left: number;
+  /** Seconds the act before still had as this one was told: its clock and the host's do not agree to the frame. */
+  early: number;
+  /** The seconds it was told to have, first told. */
+  began: number;
   /** His own clock: what his small motions run on. */
   T: number;
   /** The act before it (ACT, or EXECUTION), and its PHASE. */
@@ -40,6 +44,15 @@ export const [EXECUTION, DEAD] = [-1, -2];
 export const into = (m: Moment, long: number): number =>
   Number.isFinite(m.left) ? Math.max(0, long - m.left) : m.t;
 
+/** What is left of `m.early`: a blow that goes on from one act into the next takes it back over its first moments. */
+export const carried = (m: Moment): number => m.early * Math.exp(-m.t / 0.05);
+
+/** into() an act of `long` seconds that goes on from the one before, from the very moment that one was left at. */
+export const onward = (m: Moment, long: number): number =>
+  Number.isFinite(m.left)
+    ? long - m.left - (m.early + long - m.began) * Math.exp(-m.t / 0.05)
+    : m.t - carried(m);
+
 /** How far a foot comes up on its way from `a` to `b`, `w` of the way: only if both are on the floor. */
 export const stepped = (a: number[], b: number[], w: number): number => {
   const far = Math.hypot(b[0] - a[0], b[2] - a[2]);
@@ -56,8 +69,13 @@ export const unknelt = (a: number[], b: number[], u: number): number[] => {
   return o;
 };
 
-/** through() the stances `keys`, the feet it moves off the floor on their way, the trunk and the arms after the hips by `lag`. */
-export const course = (keys: [number, Stance][], t: number, lag = 0): Stance => {
+/** through() the stances `keys`, the feet it moves off the floor on their way, the trunk and the arms after the hips by `lag`, his left hand by `left`: a little late on the right one, unless one haft is in both. */
+export const course = (
+  keys: [number, Stance][],
+  t: number,
+  lag = 0,
+  left = keys.some(([, s]) => s.grip[0] > 0.5) ? 0 : lag * 2,
+): Stance => {
   const b = through(keys, t, {
     pelvis: lag * 1.1,
     spine: lag * 0.3,
@@ -66,8 +84,7 @@ export const course = (keys: [number, Stance][], t: number, lag = 0): Stance => 
     head: lag * 4.6,
     clavR: lag * 0.9,
     clavL: lag * 1.2,
-    // His left hand a little late on the right one, unless one haft is in both.
-    armL: keys.some(([, s]) => s.grip[0] > 0.5) ? 0 : lag * 2,
+    armL: left,
   });
   const n = Math.max(
     1,

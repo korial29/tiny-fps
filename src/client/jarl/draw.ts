@@ -1,6 +1,7 @@
 // The Jarl drawn on a posed runner: his skin, then what he wears and holds, by his look (state.ts).
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { turn } from '../rig';
 import type { Quat } from '../rig';
 import { placeHunterPart } from '../soldier/hunter';
 import type { Dress } from '../soldier/types';
@@ -92,9 +93,10 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
     const suit = suitOf(key, lod, build);
     bend(out, suit.soft, pos, rot);
     for (const [j, v] of suit.rigid) {
-      rigid(`jarl ${key} ${lod} ${j}`, [...pos[j]], rot[j], (o, at, q) =>
-        placeHunterPart(o, v, at, q),
-      );
+      // His fist lower on the haft than it is modelled: the axe as far on, the way of its head.
+      const on = own && key === 'axe' ? turn(rot[j], [0, 0, -giant.b.grip[2]]) : [0, 0, 0];
+      const spot = pos[j].map((v, i) => v + on[i]) as Vec3;
+      rigid(`jarl ${key} ${lod} ${j}`, spot, rot[j], (o, at, q) => placeHunterPart(o, v, at, q));
     }
     suit.hung.forEach((h, i) => {
       const [at, q] = hungAt(h, pos, rot);

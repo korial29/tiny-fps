@@ -100,10 +100,12 @@ In the den's chunk, `src/client/boss/jarl/`, brought as the Dictator's storm is 
 
 - **The axe** (`src/client/jarl/flight.ts`, numbers in `data/flight.ts`): it leaves his fist where his arm has it, read
   from his bones as drawn, runs on between the snapshots, and ends its spin as his hand holds it. His model holds none
-  meanwhile: in his hand or in the air at every frame, never both (`flight.test.ts`). Behind it a short trail, under it
+  meanwhile: in his hand or in the air at every frame, never both (`flight.test.ts`). Behind it a short trail,
+  thinned near the eye (`TRAIL.near`), under it
   a red spot on the sand, before it the dashes of the way left (`lane.ts`), which his wind-up already lays out.
 - **The mark** (`mark.ts`): a disc of `LEAP_R` that fills till he lands, fangs on its rim; then flat puffs of sand and a
   short wave. It lands once, as his drawn feet touch down, and never when his act was broken off (`track.ts`).
+  The den draws no base pad (`play/ctf.ts`): a red disc there is always a warning.
 - **The howl**: rings out to `HOWL.r`; who it slowed has the edges of his screen closed in, dull (`hud/boss/view.ts`).
 - **The feed** (`streak.ts`): a red streak to his chest from each red the cut wounded.
 - **The rise** uses the storm's wave (`boss/storm/wave.ts`, its `Look`) in his colours.

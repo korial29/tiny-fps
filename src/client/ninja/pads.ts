@@ -13,6 +13,11 @@ import { room } from '../verts';
 import { slopes } from '../shape/normal';
 import { COLLAR_CLOTH, collar } from './collar';
 import { lacing } from './lacing';
+import { bend } from '../armor/bell/bend';
+import type { Bend } from '../armor/bell/bend';
+import { BELL } from '../armor/bell/data';
+import { bellAt } from '../armor/bell/pose';
+import { BAND, bell, bellN } from '../armor/bell/shape';
 import { BEVEL, RIM } from './data/pads';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
@@ -182,53 +187,6 @@ const rows = (i: number, mid: number, far: boolean) => {
   ];
 };
 
-/**
- * The marine's shoulder bell (the user, 2026-11-13, on a picture of a trooper's armour: a big round
- * shell over each shoulder, hanging over the top of the arm): from the arm's joint at rest, its
- * middle across, its radius out and fore and aft, its top, how far round it goes each side of
- * straight out (rad), its length at its outer middle and how much shorter at its ends, and how much
- * it flares at its rim; and her bell's size to his.
- */
-export const BELL = {
-  x: -0.012,
-  r: [0.09, 0.092],
-  top: 0.064,
-  a: 1.9,
-  len: 0.2,
-  cut: 0.075,
-  flare: 0.06,
-  fem: 0.8,
-};
-/** The share of its length that is its dome, a quarter of a round; under it the bell is straight. */
-const DOME = 0.55;
-
-/** The bell at `u` round it (-1 its front end, 1 its back) and `v` down it, `d` inside its outer face. */
-const bell = (u: number, v: number, d = 0): Vec3 => {
-  const { x, r, top, a, len, cut, flare } = BELL;
-  const [l, t] = [len - cut * u * u, (Math.min(v / DOME, 1) * Math.PI) / 2];
-  // Round as a ball down to its widest, then straight, flaring a little.
-  const w = Math.sin(t) + flare * Math.max(v - DOME, 0);
-  const drop = l * DOME * (1 - Math.cos(t)) + l * Math.max(v - DOME, 0);
-  return [
-    x + (r[0] - d) * w * Math.cos(u * a),
-    top - d * Math.cos(t) - drop,
-    (r[1] - d) * w * Math.sin(u * a),
-  ];
-};
-/** Its outer face's normal there, off its slopes: smooth shading, no facets. */
-const bellN = (u: number, v: number): Vec3 => {
-  const n = slopes(bell, u, v, 1e-3, [-Infinity, 1e-4], [Infinity, 1]);
-  const k = Math.hypot(...n);
-  // At its top the slopes round it are nil: up.
-  return k < 1e-12 ? [0, 1, 0] : [n[0] / k, n[1] / k, n[2] / k];
-};
-
-/**
- * The band round the bell (the user, 2026-11-13: more detail on the astronaut): its rows of the
- * bell's outer face, drawn in `pads()`'s `band` colour, and the shade that tells them.
- */
-export const BAND = { rows: [8], shade: 2 };
-
 /** Where lame `i` ends at `z` (its outer x, at rest), or undefined where it is not as wide. */
 const end = (i: number, z: number) => {
   const l = LAMES[i];
@@ -368,6 +326,16 @@ const make = (far: boolean) => {
   return [pad, out];
 };
 
+/** Where the ninja's pad on the shoulder `side` (1 the right) is: on the arm's joint, turned as the collarbone and LIFT of the way to the arm. */
+const padAt = ({ pos, rot }: { pos: Vec3[]; rot: Quat[] }, side: number): { t: Vec3; q: Quat } => {
+  const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
+  const [a, b] = [rot[clavicle], rot[arm]];
+  const f = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1) * LIFT;
+  const q = a.map((c, i) => c * (1 - LIFT) + b[i] * f);
+  const n = Math.hypot(...q) || 1;
+  return { t: pos[arm], q: q.map(c => c / n) as Quat };
+};
+
 /**
  * Appends the ninja's shoulder pads and his collar on the solved pose `s`, the pads in `color` (the
  * sash's grey for him, brushed metal), the collar in COLLAR_CLOTH;
@@ -389,6 +357,8 @@ export const pads = (
   shouldersOnly = false,
   /** A close runner's: the collar stitched (collar.ts). */
   fine = false,
+  /** The laser rifle in a marine's hands, for its butt against his right bell (armor/bell/press.ts). */
+  rifle = false,
 ) => {
   const [lames, shell] = (made[+far] ??= make(far));
   const pad = marine ? shell : lames;
@@ -403,27 +373,33 @@ export const pads = (
     side: number,
     kk: number,
     cloth?: number[],
+    e?: Bend,
   ) => {
     let w = to.length;
     const dst = room(to, (m.length / 7) * STRIDE);
     const [qx, qy, qz, qw] = rot;
     for (let i = 0; i < m.length; i += 7 * 3) {
       // Mirrored: its corners in the other order.
-      for (let e = 0; e < 3; e++) {
-        const j = i + (side > 0 ? e : (3 - e) % 3) * 7;
+      for (let c = 0; c < 3; c++) {
+        const j = i + (side > 0 ? c : (3 - c) % 3) * 7;
         // turn() written out, in plain numbers: a pad is some three thousand vertices a frame.
-        const x = m[j] * kk * side;
-        const y = m[j + 1] * kk;
-        const z = m[j + 2] * kk;
+        let x = m[j] * kk * side;
+        let y = m[j + 1] * kk;
+        let z = m[j + 2] * kk;
+        let nx = m[j + 3] * side;
+        let ny = m[j + 4];
+        let nz = m[j + 5];
+        if (e) {
+          // The marine's bell, bent toward the arm.
+          [[x, y, z], [nx, ny, nz]] = bend([m[j] * side, m[j + 1], m[j + 2]], [nx, ny, nz], e);
+          [x, y, z] = [x * kk, y * kk, z * kk];
+        }
         const tx = 2 * (qy * z - qz * y);
         const ty = 2 * (qz * x - qx * z);
         const tz = 2 * (qx * y - qy * x);
         dst[w] = o[0] + (x + qw * tx + qy * tz - qz * ty);
         dst[w + 1] = o[1] + (y + qw * ty + qz * tx - qx * tz);
         dst[w + 2] = o[2] + (z + qw * tz + qx * ty - qy * tx);
-        const nx = m[j + 3] * side;
-        const ny = m[j + 4];
-        const nz = m[j + 5];
         const sx = 2 * (qy * nz - qz * ny);
         const sy = 2 * (qz * nx - qx * nz);
         const sz = 2 * (qx * ny - qy * nx);
@@ -447,7 +423,13 @@ export const pads = (
     to.length = w;
   };
   /** Into the frame's vertices, or the piece made once into the store and placed there. */
-  const lay = (key: string, m: number[], o: Vec3, rot: Quat, side: number, cloth?: number[]) =>
+  const lay = (
+    key: string,
+    m: number[],
+    { t: o, q: rot, e }: { t: Vec3; q: Quat; e?: Bend },
+    side: number,
+    cloth?: number[],
+  ) =>
     list
       ? list.push({
           m: mesh(`${key} ${+far} ${+marine} ${color} ${band} ${side}`, v =>
@@ -456,18 +438,14 @@ export const pads = (
           q: rot,
           t: o,
           k,
+          ...(e && { e }),
         })
-      : place(out, m, o, rot, side, k, cloth);
+      : place(out, m, o, rot, side, k, cloth, e);
   for (const side of [1, -1]) {
-    const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
-    const [a, b] = [s.rot[clavicle], s.rot[arm]];
-    const f = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1) * LIFT;
-    const q = a.map((c, i) => c * (1 - LIFT) + b[i] * f);
-    const n = Math.hypot(...q) || 1;
-    lay('pad', pad, s.pos[arm], q.map(c => c / n) as Quat, side);
+    lay('pad', pad, marine ? bellAt(s, side, build, rifle) : padAt(s, side), side);
   }
   if (!marine && !shouldersOnly) {
     const level = far ? 0 : fine ? 2 : 1;
-    lay(`collar${level}`, collar(level), s.pos[J.NECK], s.rot[J.CHEST], 1, COLLAR_CLOTH);
+    lay(`collar${level}`, collar(level), { t: s.pos[J.NECK], q: s.rot[J.CHEST] }, 1, COLLAR_CLOTH);
   }
 };

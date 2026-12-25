@@ -3,6 +3,7 @@ import { KIND } from '../../shared/survival/crawler/data';
 import { crawled, kindOf } from '../survival/crawler/kin';
 import { PAD } from '../armor/regions/colours';
 import { COVER } from '../armor/regions/types';
+import { kindOf as kindGun } from '../gun/kinds';
 import { WHITE } from '../armor/regions/table';
 import { helmetOn } from '../armor/rank/helmet';
 import { hachiganeOn } from '../armor/rank/hachigane';
@@ -104,6 +105,7 @@ export const gear = (d: Dress) => {
       gpu,
       false,
       lod > 2,
+      kindGun(p) == 3,
     );
     // And so are the bells and the pads, gilt on a champion too.
     gpu?.forEach((d, i) => i >= n0 && (d.w = d.g = true));

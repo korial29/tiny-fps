@@ -46,7 +46,7 @@ export const partsOf = (s: Skin): string[] => {
 };
 
 /** A part of the skin as one pair measures it: its vertices and triangles, and its open rim. */
-interface Patch {
+export interface Patch {
   verts: number[];
   tris: number[];
   /** The vertices and the edges ('a b', a < b) on the patch's open border. */
@@ -129,14 +129,15 @@ const toTri = (P: ArrayLike<number>, p: number, B: Patch, t: number) => {
  * place, normal): to the nearest point of its triangles, negative when the vertex is behind the
  * surface's normal there (on the open rim, only when nearly straight behind it: CLEARANCE.rim).
  * `spheres` bound B's triangles; `last.t` is a triangle to start from (the last vertex's nearest).
- * Returns the distance; the nearest triangle is left in `last.t`.
+ * Returns the distance; the nearest triangle is left in `last.t`, and whether its nearest point is on
+ * the open rim in `last.rim`.
  */
-const signed = (
+export const signed = (
   P: ArrayLike<number>,
   i: number,
   B: Patch,
   spheres: Float64Array,
-  last: { t: number },
+  last: { t: number; rim?: boolean },
 ): number => {
   const p = i * 6;
   const [px, py, pz] = [P[p], P[p + 1], P[p + 2]];
@@ -156,6 +157,7 @@ const signed = (
     }
   }
   last.t = hit;
+  last.rim = false;
   if (best < 1e-9) {
     return 0;
   }
@@ -170,11 +172,12 @@ const signed = (
     on.length == 1
       ? B.rimVerts.has(on[0])
       : on.length == 2 && B.rimEdges.has(on[0] < on[1] ? `${on[0]} ${on[1]}` : `${on[1]} ${on[0]}`);
+  last.rim = rim;
   return cos < (rim ? -CLEARANCE.rim : 0) ? -best : best;
 };
 
 /** Each triangle of `B` posed in `P` as a bounding sphere: centre and radius, four floats. */
-const spheresOf = (P: ArrayLike<number>, B: Patch): Float64Array => {
+export const spheresOf = (P: ArrayLike<number>, B: Patch): Float64Array => {
   const out = new Float64Array((B.tris.length / 3) * 4);
   for (let t = 0, k = 0; t < B.tris.length; t += 3, k += 4) {
     const v = [B.tris[t] * 6, B.tris[t + 1] * 6, B.tris[t + 2] * 6];
@@ -270,6 +273,10 @@ export interface Clearance extends Pair {
   least: number;
   frame: number;
   ok: boolean;
+  /** How far a bell's rim stands off the arm at most, metres (bells.ts). */
+  gap?: number;
+  /** And how far its inner edge stood off the body (metres). */
+  edge?: number;
 }
 
 /** The pairs `a:b,c:d` of a command line, each held to `min`; an unknown part throws. */
@@ -323,5 +330,5 @@ export const clearance = (
 export const clearanceLines = (cs: Clearance[]): string[] =>
   cs.map(
     c =>
-      `clearance ${`${c.a}:${c.b}`.padEnd(20)} ${c.least.toFixed(4).padStart(8)} m  frame ${String(c.frame).padStart(3)}   min ${c.min}  ${c.ok ? 'OK' : 'FAIL'}`,
+      `clearance ${`${c.a}:${c.b}`.padEnd(20)} ${c.least.toFixed(4).padStart(8)} m  frame ${String(c.frame).padStart(3)}   min ${c.min}  ${c.ok ? 'OK' : 'FAIL'}${c.gap === undefined ? '' : `  rim gap ${c.gap.toFixed(4)} m`}${c.edge === undefined ? '' : `  inner edge ${c.edge.toFixed(4)} m`}`,
   );

@@ -42,7 +42,10 @@ const PARTS: [key: string, when: (l: JarlLook) => boolean, build: Build[]][] = [
 export const LODS = [0, 1, 3];
 
 const suits = new Map<string, Suit>();
+/** Pieces the same near and close (his face is a class's own, of two levels): built once. */
+const SAME = ['face'];
 const suitOf = (key: string, lod: number, build: Build[]): Suit => {
+  lod = SAME.includes(key) ? Math.min(lod, 1) : lod;
   const k = `${key} ${lod}`;
   let s = suits.get(k);
   if (!s) {

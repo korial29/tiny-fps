@@ -8,6 +8,9 @@ import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
 import { STRIDE } from '../mesh';
+import { BODY } from './data/body';
+import { MASK } from './data/head';
+import { fleshy, mass, melt } from './field';
 import { LODS, axePart, counted } from './draw';
 import { jarlKit, loadJarl } from './kit';
 import { LOOKS, setJarl } from './state';
@@ -80,5 +83,23 @@ describe('the Jarl', () => {
     const all = LODS.map(l => counted(l).reduce((n, [, a, b]) => n + a + b, 0));
     expect(all[0]).toBeLessThan(all[1] / 2);
     expect(all[1]).toBeLessThan(all[2]);
+  });
+});
+
+describe('his distance (field.ts), which skips the masses too far to melt', () => {
+  it('is the one all his masses give, to the bit', () => {
+    for (const list of [BODY, MASK]) {
+      const all = list.map(m => [fleshy(m), m.k] as const);
+      const f = mass(list);
+      for (let i = 0; i < 4000; i++) {
+        const at = [0.7, 2.9, 0.8].map((v, c) => (((i * [37, 101, 59][c]) % 997) / 997 - 0.1) * v);
+        const [x, y, z] = list === MASK ? at.map(v => v * 0.3) : at;
+        let d = Infinity;
+        for (const [g, k] of all) {
+          d = d === Infinity ? g(x, y, z) : melt(d, g(x, y, z), k);
+        }
+        expect(f(x, y, z)).toBe(d);
+      }
+    }
   });
 });

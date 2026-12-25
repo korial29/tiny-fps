@@ -152,6 +152,11 @@ export const SKIN = `
   color: #f2c94c;
   text-shadow: 0 0 8px #f2c94c66;
 }
+#rts-side .points em {
+  font-size: 12px;
+  font-style: normal;
+  color: #7fe0a0;
+}
 #rts-side .cards {
   display: flex;
   gap: 6px;

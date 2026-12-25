@@ -109,6 +109,15 @@ export const DROP_DELAY = 15;
 export const FORWARD_DELAY = 10;
 export const [GENERATOR_CUT, LANDING] = [0.1, 6];
 /**
+ * The side behind earns KILL_BOUNTY points for each enemy fighter it puts down, so that it can come
+ * back (the user, 2026-12-25; a fighter costs 20 to 27). Behind: BEHIND_BY seconds of majority fewer
+ * than the other, the score bar's count, so that it does not flicker (bounty.ts). On 14 staged
+ * fights of 120 s, the side behind starting 40 s down, it held the majority 31 s without it (the other
+ * 63, error 5), 41 at 5 points (53) and 46 at 10 (48), where it ended with twice the fighters: 5. On 14
+ * fresh ones 5 moved no majority (43 s both), but left the side behind 9.1 fighters up against 6.5.
+ */
+export const [KILL_BOUNTY, BEHIND_BY] = [5, 10];
+/**
  * A new squad's DROP_DELAY in two (training.ts, the user, 2026-12-23): the dropship's flight in
  * sight (dropship/data.ts FLIGHT.IN), and before it the loading its card shows.
  */

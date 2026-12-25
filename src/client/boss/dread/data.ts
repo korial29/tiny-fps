@@ -92,7 +92,7 @@ export const TARGET = {
 /** Its missiles: how high it goes, its size, its trail's puffs and their gap. */
 export const MISSILE = {
   ...{ up: 8.5, out: 1.6, long: 0.75, r: 0.11, sides: 6 },
-  ...{ puffs: 11, gap: 0.042, size: [0.09, 0.34] },
+  ...{ puffs: 14, gap: 0.034, size: [0.13, 0.42] },
   body: [0.62, 0.66, 0.72],
   nose: [0.75, 0.09, 0.04],
   flame: [3.2, 1.9, 0.6],
@@ -107,14 +107,14 @@ export const BURST = {
   top: [2.8, 1.5, 0.45],
 } as const;
 export const BURST_PAST = 0.35;
-export const BURST_THROWS = { fire: 9, smoke: 6, spark: 8, dust: 5 } as const;
+export const BURST_THROWS = { fire: 9, smoke: 2, spark: 8, dust: 9 } as const;
 
 /** The stomp's own shock, out to where it hurts. */
 export const STAMP = {
   ...{ out: 0.18, life: 0.36, band: 0.8, crest: 0.35, lift: 0.07 },
   tail: [0.3, 0.2, 0.12],
-  front: [0.8, 0.45, 0.16],
-  top: [1.5, 0.9, 0.4],
+  front: [1.5, 0.6, 0.12],
+  top: [2.6, 1.5, 0.5],
 } as const;
 
 /** The ring of its fist: the rule's own radius, half width and height; dark at its foot, hot along its top. */

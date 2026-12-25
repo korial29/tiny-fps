@@ -87,3 +87,29 @@ and `BARS`, tuned by [bot matches](BOTS.md) for 4 to 5 minutes and 3 to 5 downs 
   drawn as a shrine, not as a soldier.
 - **Animator.** Each act's ticks left are in `BossState.t`; the blades, the gust, the eye, the updrafts and the lane carry their own
   exact clocks in `BossState.kaze`. Draw the blades with `reachOf`, `waysOf` and `footOf` (`boss/kaze/gales.ts`), the rule's own.
+
+## Her model (2026-12-25)
+
+`src/client/kaze/`, a chunk of its own (`kit.ts` `loadKaze()`), drawn by `soldier/draw.ts` in place of the runner that
+`setKaze(id, look, pose?)` names (`state.ts`). `play/entry.ts` loads it behind the loading screen; `play/net.ts` hands each
+snapshot to `tellKaze()`, which sets her look and her shrines'. Shapes and joints only: her motion is the animator's.
+
+- **71 joints of her own** (`data/joints.ts`: places, parents, ranges in degrees). Every turn the identity is her neutral hang.
+  A pose (`pose.ts` `KazePose`) is each joint's turn (`rot`), how far the pelvis is moved (`lift`) and each fan's opening
+  (`fan`, 0 shut to 1 open, right then left).
+- **Joints**: pelvis, chest, neck, head; each arm's shoulder, elbow, wrist, fingers, finger tips and fan; circle, gusts
+  (two rings that turn apart, about z). `hinged(joint, degrees)` turns the fingers: positive opens the hand.
+- **Chains** (`CHAINS`): the under-robe (3), six robe panels (3 each: ahead, side, behind, right then left), two sleeves (3), three
+  falls of hair (4), two locks by the face (3), two ribbons (4). Cloth and hair bend without a seam: each piece between two
+  joints is bent by the vertex shader's armour mode (`armor/bell/bend.ts`), its ends rigid with their bones.
+- **Named points** (`POINTS`, in the world by `pointOf()`; as last drawn in `drawn.at`): fanR/L, handR/L (1.6 m up), chest, eyes,
+  circle, hem.
+- **Looks** (`LOOKS`): spirit, whole, torn, dead. The spirit is her own mesh in the smoke's layer (`ghost.ts`), pale and with no
+  shadow; no shader was added. `fallen()` is a held pose of her on the floor, to start her fall from.
+- **Feet**: her origin is the body's place on the floor; her hem hangs just over it. Trunk and robe stay in the 0.55 m cylinder at rest.
+- **Shrine** (`shrine.ts`): whole, struck, broken, with `setShrine(id, look)`. **Blades** (`blade.ts`): flat, edge and feather, placed by
+  `placeBlade()`; the wheel's ring is left to an effect.
+- **Vertices** at most: 15,000 far, 50,000 near, 120,000 close; a shrine 9,100 close (`kaze.test.ts`, which with `KAZE_BENCH=1` prints
+  the counts and the build's longest slices).
+- Cameras: `npm run shots -- --target kaze --cams wholeq,spiritq,eyeq,eyeface,fallenq,triedq,shrine --pixel`; beside a marine,
+  `--target kaze-scale`.

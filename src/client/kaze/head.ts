@@ -6,6 +6,7 @@ import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
 import { loft } from '../dread/forge';
 import type { Ink } from '../dread/forge';
+import { vertex } from '../shape/emit';
 import { along, blend } from '../shape/vec';
 import { by, hang } from './bench';
 import type { Bench, Build } from './bench';
@@ -257,24 +258,31 @@ const cracks = (b: Bench, out: number[]) => {
   }
   // A shard is gone from her cheek: the light behind the porcelain.
   const c = SHARD.reduce(([a, d], [x, y]) => [a + x / SHARD.length, d + y / SHARD.length], [0, 0]);
+  // Cut in rings from its rim to its middle, each corner laid on the cheek: one flat piece sank in its curve.
+  const rings = steps(0, 1, by(b, 1, 2, 4));
   const poly = (k: number, h: number, rgb: readonly number[], layer: number) =>
     SHARD.forEach((p, i) => {
-      const q = SHARD[(i + 1) % SHARD.length];
-      const [a, d] = [p, q].map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
-      stroke(
-        out,
-        lay(h),
-        [
-          [(a[0] + d[0]) / 2, (a[1] + d[1]) / 2, Math.hypot(d[0] - a[0], d[1] - a[1]) / 2],
-          [c[0], c[1], 0],
-        ],
-        rgb,
-        layer,
-        AHEAD,
-      );
+      const ends = [p, SHARD[(i + 1) % SHARD.length]];
+      const at = (e: number, t: number) => {
+        const to = (n: 0 | 1) =>
+          c[n] + (ends[0][n] + (ends[1][n] - ends[0][n]) * e - c[n]) * k * (1 - t);
+        return lay(h)(to(0), to(1));
+      };
+      for (const [n, t1] of rings.slice(1).entries()) {
+        const t0 = rings[n];
+        for (const [e0, e1] of [
+          [0, 0.5],
+          [0.5, 1],
+        ]) {
+          const [q, r, u, w] = [at(e0, t0), at(e1, t0), at(e1, t1), at(e0, t1)];
+          for (const x of [q, r, u, q, u, w]) {
+            vertex(out, x, unit(AHEAD), rgb as number[], layer);
+          }
+        }
+      }
     });
-  poly(1.18, 0.003, INK, -1);
-  poly(0.86, 0.0038, light.rgb, light.layer);
+  poly(1.2, 0.005, INK, -1);
+  poly(0.82, 0.0065, light.rgb, light.layer);
 };
 
 /** A blade of steel along `pts`, `wide` at each, a ridge down its middle; `flat` the way its edge lies. */

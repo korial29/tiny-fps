@@ -85,7 +85,7 @@ const charm = (b: Bench, i: number) => {
     const p = round(
       a,
       l,
-      0.012 + h + bend * Math.sin(v * 2.6 + i) * v + 0.012 * Math.sin(x * 20 + i),
+      0.012 + h + bend * Math.sin(v * 2.6 + i) * v + 0.008 * Math.sin(x * 20 + i),
     );
     return add(p, [Math.cos(a) * x, -Math.sin(a) * x, 0]);
   };
@@ -106,7 +106,7 @@ const charm = (b: Bench, i: number) => {
     () => out,
   );
   for (const side of [-1, 1]) {
-    const on = (x: number, v: number) => lay(x, v, side * over + (side > 0 ? 0 : -0.003));
+    const on = (x: number, v: number) => lay(x, v, side * over + (side > 0 ? 0.003 : 0));
     const way: Vec3 = [0, 0, side];
     const mark = (path: [number, number, number][], rgb: readonly number[]) => {
       const seen = path.filter(([x, v]) => v < cut(x / w / 2 + 0.5) - 0.02 || !b.torn);

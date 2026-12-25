@@ -210,7 +210,7 @@ export const planted = (live: Pose, b: Frame, G: Bones = MAN): [Pose, ReturnType
   q.rot[J.HEAD] = euler(b.head);
   q.rot[J.CLAVICLE_L] = mul(axis(Y, -b.clavL[1]), axis(Z, -b.clavL[0]));
   q.rot[J.CLAVICLE_R] = mul(axis(Y, b.clavR[1]), axis(Z, b.clavR[0]));
-  let s = solve(q);
+  const s = solve(q);
   for (const [k, thigh, leg] of [
     [0, J.THIGH_L, b.legL],
     [1, J.THIGH_R, b.legR],

@@ -41,6 +41,8 @@ export default {
     // On his knees: a player 4.5 m off; and the red in his fist, close.
     fightdown: { orbit: { away: 4.8, fov: 42, deg: 38, eye: 1.6, at: 1.0, level: true } },
     fightheld: { orbit: { away: 3.6, fov: 44, deg: 74, eye: 1.8, at: 1.75, level: true } },
+    // From the eyes of the red in his fist.
+    heldeyes: { held: { fov: 70 } },
   },
   scenes: {
     looks: { cams: 'axe,bare,rage' },

@@ -49,14 +49,31 @@ export const fleshy = (m: Flesh): Field => {
   };
 };
 
+/** A ball no part of `m` leaves (its middle and radius), and the least its distance grows for a metre away from it. */
+const round = (m: Flesh): [number, number, number, number, number] => {
+  if ('at' in m) {
+    const [min, max] = [Math.min(...m.size), Math.max(...m.size)];
+    return [...m.at, max, min / max];
+  }
+  const c = add(m.a, sub(m.b, m.a).map(v => v / 2) as Vec3);
+  return [...c, Math.hypot(...sub(m.b, m.a)) / 2 + Math.max(...m.r) + (m.swell ?? 0), 1];
+};
+
 /** All of `list` melted together in order. */
 export const mass = (list: Flesh[]): Field => {
-  const parts = list.map(m => [fleshy(m), m.k] as const);
+  const parts = list.map(fleshy);
+  const ks = list.map(m => m.k);
+  const balls = new Float64Array(list.flatMap(round));
   return (x, y, z) => {
-    let d = Infinity;
-    for (const [f, k] of parts) {
-      const e = f(x, y, z);
-      d = d === Infinity ? e : melt(d, e, k);
+    let d = parts[0](x, y, z);
+    for (let i = 1; i < parts.length; i++) {
+      const k = ks[i];
+      // Too far from it to melt into it: the distance is what it was, to the bit.
+      const [u, v, w] = [x - balls[5 * i], y - balls[5 * i + 1], z - balls[5 * i + 2]];
+      const past = (d + k) / balls[5 * i + 4] + balls[5 * i + 3] + 1e-6;
+      if (past <= 0 || u * u + v * v + w * w < past * past) {
+        d = melt(d, parts[i](x, y, z), k);
+      }
     }
     return d;
   };

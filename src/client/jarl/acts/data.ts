@@ -1,6 +1,7 @@
 // The Jarl's acts as numbers (acts/): metres from his feet's place (x his right, y up, -z ahead),
 // radians (bowed forward, turned to his left, leaned to his left). body.ts says what a stance holds.
 import type { Vec3 } from '../../mesh';
+import { RIPPED, SNAPPED, STRIDES } from '../data/pace';
 import { LEG as LONG } from '../data/rest';
 import type { Stance } from './body';
 
@@ -29,10 +30,14 @@ export const TURNS = {
   wrist: [-0.32, 0.58],
   bend: [-1.1, 1.05],
   roll: [-1.38, 1.36],
-  /** How fast his elbows swing round and his hands turn, radians a second. */
-  swing: 50,
-  twist: 34,
 };
+/**
+ * How his elbows and hands follow what is asked of them (follow.ts): the hardest they change their
+ * speed, radians a second each second (past it what is asked is a jump, not a blow), and how quickly
+ * they come back to it then, a second; how hard while that keeps the joint past where one goes; how
+ * far past it, radians, it is stopped at once.
+ */
+export const FOLLOW = { jolt: 400, back: 15, strained: 700, near: 0.22 };
 /**
  * His axe from his right fist (data/axe.ts): how far its head and its butt go, how high its middle line
  * lies on the floor at that end, what of it stays `clear` of the floor ([along, to the edge]); how far his left hand
@@ -89,7 +94,7 @@ export const HUNTING: Stance = {
     arm([-0.18, 1.55, -0.42], [-1, -0.8, 0.3], [-0.8, 0.6, -0.1]),
   ),
   axe: [1, -0.84, 0.6, -0.12, -0.45, -0.75, -0.6, 0],
-  grip: [1, 0.64],
+  grip: [1, 0.64, 0],
 };
 /** His hands empty, hanging ahead of him, open to grab. */
 export const BARED: Stance = {
@@ -99,7 +104,7 @@ export const BARED: Stance = {
     arm([-0.58, 1.24, -0.22], [-1, 0.1, 0.8], [0.7, 0, -0.7]),
   ),
   axe: [0, -0.84, 0.6, -0.12, -0.45, -0.75, -0.6, 0],
-  grip: [0, 0.64],
+  grip: [0, 0.64, 0],
 };
 /** The claws low and wide, one ahead; lower on his legs, the head thrust out. */
 export const RAGING: Stance = {
@@ -121,11 +126,7 @@ export const RAGING: Stance = {
  * stride, `most` at a walk; `reach` metres behind and ahead at most), how quickly he takes a new pace (a second).
  */
 export const GAIT = {
-  strides: [
-    [0, 0.8],
-    [1.5, 1.8],
-    [5.4, 3.5],
-  ],
+  strides: STRIDES,
   most: 0.62,
   reach: 1.3,
   takes: 9,
@@ -143,16 +144,18 @@ export const GAIT = {
 
 /** Seconds a pose takes to go over into the next act's, by act; the others `into`. */
 export const INTO = 0.16;
+/** Seconds the way he was going takes to die away in the next act (deed.ts). */
+export const COAST = 0.06;
 
 /** RISE, seconds into it: thrown down first after an execution (`floored`), then gathered, the axe up, broken, torn apart, his hand on the mask, off, his arms wide as the wave leaves him (RISE_SHOCK). */
 export const RISING = {
   floored: 0.3,
   gathered: 0.38,
   heaved: 0.76,
-  snapped: 0.94,
+  snapped: SNAPPED,
   torn: 1.06,
   clutched: 1.24,
-  ripped: 1.4,
+  ripped: RIPPED,
   wide: 1.5,
 };
 /** What he throws off then (shed.ts): how far along the haft from his right fist it breaks, and his left one is; the mask's place past his fingers and its tip; how fast the halves and the mask go, out and up, m/s; their turning, radians a second; seconds they lie; half their thickness. */
@@ -170,4 +173,4 @@ export const SHED = {
 export const HELD = { behind: 0.05, under: 0.02, on: [0.1, 0.23] };
 
 /** Dead: when the leg on top begins to fall over the other and how long it takes, seconds; how far ahead and across, radians. */
-export const SPRAWL = { from: 0.45, takes: 0.7, ahead: 0.36, across: 0.42 };
+export const SPRAWL = { from: 0.45, takes: 0.7, ahead: 0.36, across: 0.82 };

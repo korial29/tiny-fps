@@ -19,6 +19,8 @@ export type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
+  /** From the eyes of the red the Jarl grabs (--move jarlgrab*). */
+  | { held: { fov: number } }
   | {
       fp: {
         pitch: number;

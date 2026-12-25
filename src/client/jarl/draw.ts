@@ -2,6 +2,7 @@
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
+import { turn } from '../rig';
 import type { Quat } from '../rig';
 import { placeHunterPart } from '../soldier/hunter';
 import { ID, ORIGIN, mesh } from '../render/store';
@@ -45,7 +46,10 @@ const PARTS: [key: string, when: (l: JarlLook) => boolean, build: Build[]][] = [
 export const LODS = [0, 1, 3];
 
 const suits = new Map<string, Suit>();
+/** Pieces the same near and close (his face is a class's own, of two levels): built once. */
+const SAME = ['face'];
 const suitOf = (key: string, lod: number, build: Build[]): Suit => {
+  lod = SAME.includes(key) ? Math.min(lod, 1) : lod;
   const k = `${key} ${lod}`;
   let s = suits.get(k);
   if (!s) {
@@ -110,9 +114,10 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
     const suit = suitOf(key, lod, build);
     bend(out, suit.soft, pos, rot);
     for (const [j, v] of suit.rigid) {
-      rigid(`jarl ${key} ${lod} ${j}`, [...pos[j]], rot[j], (o, at, q) =>
-        placeHunterPart(o, v, at, q),
-      );
+      // His fist lower on the haft than it is modelled: the axe as far on, the way of its head.
+      const on = own && key === 'axe' ? turn(rot[j], [0, 0, -giant.b.grip[2]]) : [0, 0, 0];
+      const spot = pos[j].map((v, i) => v + on[i]) as Vec3;
+      rigid(`jarl ${key} ${lod} ${j}`, spot, rot[j], (o, at, q) => placeHunterPart(o, v, at, q));
     }
     suit.hung.forEach((h, i) => {
       const [at, q] = hungAt(h, pos, rot);

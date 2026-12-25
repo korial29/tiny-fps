@@ -54,9 +54,14 @@ const seat = (o: number[]) => {
   return o;
 };
 
-/** The mask alone, in the head's space. */
+const forged = new Map<number, number[]>();
+/** The mask alone, in the head's space: made once a level, not to be written over. */
 export const maskPart = (lod: number): number[] => {
-  const o: number[] = [];
+  let o = forged.get(lod);
+  if (o) {
+    return o;
+  }
+  forged.set(lod, (o = []));
   const m = net(
     faceplate,
     [0, -0.08, -0.25],
@@ -140,7 +145,7 @@ export const maskPart = (lod: number): number[] => {
   return o;
 };
 /** The mask on his face. */
-export const mask = (t: Tailor, lod: number) => t.solid(seat(maskPart(lod)), J.HEAD);
+export const mask = (t: Tailor, lod: number) => t.solid(seat([...maskPart(lod)]), J.HEAD);
 
 /** His face: the Krigare's, at his size, painted and scarred. */
 export const face = (t: Tailor, lod: number) => {

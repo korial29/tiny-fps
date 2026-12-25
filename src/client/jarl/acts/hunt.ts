@@ -24,11 +24,15 @@ import {
   REACHING,
   SEIZING,
   SOARING,
+  SWEPT,
+  SWEPT_BACK,
   SWUNG,
+  TRAILING,
   WOUND,
   WRAPPED,
 } from './hunt-stances';
-import { course, into, strained } from './moment';
+import { carried, course, into, onward, strained } from './moment';
+import type { Stance } from './body';
 import type { Scene } from './moment';
 import { PINNED, PRONE, RENDING, SPREAD } from './rage-stances';
 
@@ -41,12 +45,14 @@ const sweeping = (m: Parameters<Scene>[0], u: number) => {
   const keys: Parameters<typeof course>[0] = m.back
     ? [
         [0, m.after === ACT.SWEEP ? GONE_BY : m.stand],
-        [0.36, WRAPPED],
+        [0.34, WRAPPED],
         [
-          told - 0.06,
-          plus(WRAPPED, { pelvis: [0, 0.08], chest: [-0.03, 0.04], hips: [-0.02, -0.04, 0.05] }),
+          told - 0.14,
+          plus(WRAPPED, { pelvis: [0, 0.03], chest: [-0.03, 0], hips: [-0.02, -0.04, 0.04] }),
         ],
-        [hit, BACKHAND],
+        [told + 0.01, TRAILING],
+        [hit - 0.015, BACKHAND],
+        [hit + 0.045, SWEPT_BACK],
         [hit + 0.11, FLUNG],
         [
           S(SWEEP.wind + SWEEP.ticks) + 0.1,
@@ -55,13 +61,14 @@ const sweeping = (m: Parameters<Scene>[0], u: number) => {
       ]
     : [
         [0, m.stand],
-        [0.4, WOUND],
+        [0.38, WOUND],
         [
-          told - 0.06,
+          told - 0.14,
           plus(WOUND, { pelvis: [0, -0.07], chest: [-0.03, -0.1], hips: [0.02, -0.04, 0.03] }),
         ],
-        [told + 0.03, LOOSED],
-        [hit, SWUNG],
+        [told, LOOSED],
+        [hit - 0.015, SWUNG],
+        [hit + 0.05, SWEPT],
         [hit + 0.11, GONE_BY],
         [
           S(SWEEP.wind + SWEEP.ticks) + 0.1,
@@ -82,24 +89,35 @@ const sweeping = (m: Parameters<Scene>[0], u: number) => {
   });
 };
 export const windSweep: Scene = m => sweeping(m, into(m, S(SWEEP.wind)));
-export const sweep: Scene = m => sweeping(m, S(SWEEP.wind) + into(m, S(SWEEP.ticks)));
+export const sweep: Scene = m => sweeping(m, S(SWEEP.wind) + onward(m, S(SWEEP.ticks)));
 
-/** The axe drawn back over his shoulder, his other hand on his mark; whipped forward as it leaves (BARE). */
-export const windThrow: Scene = m => {
-  const u = into(m, S(THROW.wind));
-  const b = course(
+/** THROW_WIND then BARE, `u` seconds from the start of the first: one whip of the arm, let go in its middle. */
+const throwing = (stand: Stance, u: number, rest: Stance): Stance => {
+  const go = S(THROW.wind);
+  return course(
     [
-      [0, m.stand],
+      [0, stand],
       [0.44, COCKED],
       [
-        0.68,
+        0.66,
         plus(COCKED, { pelvis: [-0.03, -0.06], chest: [-0.05, -0.1], hips: [0.02, -0.03, 0.05] }),
       ],
-      [S(THROW.wind), HURLED],
+      [go, HURLED],
+      [go + 0.15, EMPTIED],
+      [go + 0.34, plus(EMPTIED, { hips: [0, 0.03, 0.03], chest: [0.06, 0.08] })],
+      [go + THROWN, rest],
     ],
     u,
     0.03,
+    0.05,
   );
+};
+/** Seconds till he is ready again after it. */
+const THROWN = 1.1;
+/** The axe drawn back over his shoulder, his other hand on his mark; whipped forward as it leaves (BARE). */
+export const windThrow: Scene = m => {
+  const u = into(m, S(THROW.wind));
+  const b = throwing(m.stand, u, m.stand);
   const k = bump(u, 0.35, 0.78);
   // He finds his mark: the hand that points weaves a little.
   return plus(strained(b, m.T, 0.7 * k), {
@@ -109,19 +127,9 @@ export const windThrow: Scene = m => {
 /** His hands empty: the arm that threw past him, then ready; up for the axe as it comes home. */
 export const bare: Scene = m => {
   const idle = ready(m);
-  const { t } = m;
   let b =
-    m.after === ACT.THROW_WIND && t < 1.1
-      ? course(
-          [
-            [0, HURLED],
-            [0.14, EMPTIED],
-            [0.3, plus(EMPTIED, { hips: [0, 0.03, 0.03], chest: [0.06, 0.08] })],
-            [1.1, idle],
-          ],
-          t,
-          0.04,
-        )
+    m.after === ACT.THROW_WIND && m.t < THROWN
+      ? throwing(idle, S(THROW.wind) + m.t - carried(m), idle)
       : idle;
   const near = eased(-m.axe, [-7.5, -2.2]);
   if (near > 0) {
@@ -156,91 +164,88 @@ const caught: Scene = m => {
   return b;
 };
 
-/** LEAP's (POUNCE's in the rage) wind-up: down on his hams, then his legs let go. */
-export const windLeap: Scene = m => {
+/** His arms still up so long before his feet are down, his blow in the floor so long after. */
+const [FALLS, STRUCK] = [0.07, 0.06];
+
+/** LEAP_WIND then LEAP (POUNCE's in the rage) then the floor, `u` seconds from the start of the first: down on his hams, off, over, down on it. */
+const leaping = (m: Parameters<Scene>[0], u: number): Stance => {
   const rage = m.phase === PHASE.RAGE;
-  const long = S((rage ? POUNCE : LEAP).wind);
-  const u = into(m, long);
+  const { wind, air } = rage ? POUNCE : LEAP;
+  const [off, down] = [S(wind), S(wind + air)];
   const low = rage ? PRONE : CROUCHED;
-  const deep = plus(low, {
-    hips: [0, -0.03, 0.04],
-    pelvis: [-0.06],
-    spine: [0.07],
-    chest: [0.05],
-    head: [-0.06],
-  });
-  const b = course(
+  const [up, end, hit] = rage ? [SPREAD, RENDING, PINNED] : [SOARING, CHOPPING, LANDED];
+  return course(
     [
-      [0, m.stand],
+      [0, m.after === ACT.LEAP_WIND ? low : m.stand],
       [0.36, low],
-      [long - 0.1, deep],
       [
-        long,
+        off - 0.12,
         plus(low, {
-          hips: [0, 0.26, -0.3],
-          pelvis: [-0.3],
-          legR: [0, 0, 0, 0, 0, 0, 0.4],
-          legL: [0, 0, 0, 0, 0, 0, 0.35],
+          hips: [0, -0.03, 0.04],
+          pelvis: [-0.06],
+          spine: [0.07],
+          chest: [0.05],
+          head: [-0.06],
         }),
       ],
+      [
+        off,
+        plus(low, {
+          hips: [0, 0.26, -0.28],
+          axe: [0, 0, 0, 0, -0.5, 0.7, -0.2],
+          pelvis: [-0.32],
+          legR: [0, 0.03, 0.1, 0, 0, 0, 0.5],
+          legL: [0, 0.03, 0.12, 0, 0, 0, 0.45],
+        }),
+      ],
+      [off + 0.24, up],
+      [
+        down - 0.2,
+        plus(up, { spine: [-0.06], chest: [-0.08], armR: [0, 0.03, 0.06], armL: [0, 0.03, 0.06] }),
+      ],
+      [down - FALLS, end],
+      [down + STRUCK, hit],
     ],
     u,
     0.02,
   );
+};
+export const windLeap: Scene = m => {
+  const rage = m.phase === PHASE.RAGE;
+  const long = S((rage ? POUNCE : LEAP).wind);
+  const u = into(m, long);
   const k = eased(u, [0.25, long - 0.12]);
-  return plus(strained(b, m.T, 1.1 * k), {
+  return plus(strained(leaping(m, u), m.T, 1.1 * k), {
     // His hindquarters settle, side to side, as a cat's do.
     hips: [0.035 * k * Math.sin(11 * u + 0.4) * (rage ? 1 : 0.4), 0, 0],
     pelvis: [0, 0.07 * k * Math.sin(11 * u - 0.3) * (rage ? 1 : 0.4), 0],
   });
 };
 export const leap: Scene = m => {
-  const rage = m.phase === PHASE.RAGE;
-  const long = S((rage ? POUNCE : LEAP).air);
+  const { wind, air } = m.phase === PHASE.RAGE ? POUNCE : LEAP;
+  const long = S(air);
   const u = into(m, long);
-  const [off, up, down] = rage ? [PRONE, SPREAD, RENDING] : [CROUCHED, SOARING, CHOPPING];
-  const b = course(
-    [
-      [
-        0,
-        plus(off, {
-          hips: [0, 0.3, -0.26],
-          pelvis: [-0.35],
-          legR: [0, 0.1, 0.3, 0, 0, 0, 0.8],
-          legL: [0, 0.1, 0.35, 0, 0, 0, 0.7],
-        }),
-      ],
-      [0.24, up],
-      [
-        long - 0.2,
-        plus(up, { spine: [-0.06], chest: [-0.08], armR: [0, 0.03, 0.06], armL: [0, 0.03, 0.06] }),
-      ],
-      [long - 0.01, down],
-    ],
-    u,
-    0.02,
-  );
   // His legs pedal the air.
   const k = bump(u, 0.05, long - 0.05);
-  return plus(b, {
+  return plus(leaping(m, S(wind) + onward(m, long)), {
     legR: [0, 0, 0.12 * k * Math.sin(9 * u), 0, 0, 0, 0.2 * k * Math.sin(9 * u + 0.6)],
     legL: [0, 0, -0.13 * k * Math.sin(8.3 * u + 0.3), 0, 0, 0, -0.2 * k * Math.sin(8.3 * u + 1)],
-    hips: [0, 0, 0],
   });
 };
 /** Down on it: his blow in the floor, held there, then wrenched out of it. */
 const landed: Scene = m => {
   const rage = m.phase === PHASE.RAGE;
-  const [air, low] = rage ? [RENDING, PINNED] : [CHOPPING, LANDED];
-  const t = m.down;
-  if (t <= 0) {
+  const [up, air, low] = rage ? [SPREAD, RENDING, PINNED] : [SOARING, CHOPPING, LANDED];
+  const t = m.down - carried(m);
+  if (m.down <= 0) {
     return air;
   }
   const rest = spent(m);
   const b = course(
     [
-      [0, air],
-      [0.07, low],
+      [-0.2, up],
+      [-FALLS, air],
+      [STRUCK, low],
       [0.5, plus(low, { hips: [0, 0.05, 0], chest: [-0.04] })],
       [
         0.68,

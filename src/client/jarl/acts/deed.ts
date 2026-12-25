@@ -19,7 +19,7 @@ import { ARMS, HANDS, holds, toldOf } from '../state';
 import type { JarlLook } from '../state';
 import { embody, ways } from './body';
 import type { Stance, Ways } from './body';
-import { BARED, HUNTING, INTO, RAGING, RISING, SPRAWL } from './data';
+import { BARED, COAST, HUNTING, INTO, RAGING, RISING, SPRAWL } from './data';
 import { LOOSE } from './fight';
 import { walk, walkOn, walking } from './gait';
 import type { Walk } from './gait';
@@ -36,7 +36,13 @@ export interface Giant {
   scene: number;
   /** His stance now, all but the way he is turned; the one the scene took him from, and the seconds that takes. */
   b: Stance;
+  /** The stance before `b`, and the seconds between them. */
+  was: Stance;
+  gap: number;
+  /** The last two of the act before, and the seconds between them: where it left him, and going which way. */
   from: Stance;
+  before: Stance;
+  apart: number;
   over: number;
   walk: Walk;
   /** How his arms were turned as he was last posed. */
@@ -62,13 +68,15 @@ const ON: Record<number, number[]> = {
   [ACT.HOWL]: [ACT.HOWL_WIND],
   [ACT.REST]: [ACT.FLURRY, ACT.LEAP, ACT.HOLD],
 };
+/** Those of them whose stances are one way through both acts (hunt.ts, rage.ts). */
+const ONE: number[] = [ACT.SWEEP, ACT.LEAP, ACT.BARE, ACT.REST];
 /** Seconds to go over into the scene `to` from `was`. */
 const overOf = (to: number, was: number): number => {
   if (to === ACT.FIGHT && was === ACT.BROKEN) {
     return 1;
   }
   if (ON[to]?.includes(was)) {
-    return 0.05;
+    return ONE.includes(to) && was !== ACT.HOLD ? 0 : 0.05;
   }
   // His own scenes start from how he stands, whatever he was at: a longer way from the end of a blow.
   return to === ACT.REST
@@ -117,10 +125,30 @@ export const riseAt = (m: Moment): number => {
 
 const fresh = (): Giant => ({
   m: {
-    ...{ t: 9, left: Infinity, T: 0, after: ACT.FIGHT, phase: PHASE.HUNT, arms: ARMS.AXE },
+    ...{
+      t: 9,
+      left: Infinity,
+      early: 0,
+      began: 0,
+      T: 0,
+      after: ACT.FIGHT,
+      phase: PHASE.HUNT,
+      arms: ARMS.AXE,
+    },
     ...{ stand: HUNTING, back: false, felled: false, down: 9, axe: Infinity, e: 0, fist: false },
   },
-  ...{ scene: ACT.FIGHT, b: HUNTING, from: HUNTING, over: 0, walk: walk(), ways: ways() },
+  ...{
+    scene: ACT.FIGHT,
+    b: HUNTING,
+    was: HUNTING,
+    gap: 0,
+    from: HUNTING,
+    before: HUNTING,
+    apart: 0,
+    over: 0,
+    walk: walk(),
+    ways: ways(),
+  },
   ...{ look: { arms: ARMS.AXE, mask: true }, turned: 0, shed: [], flight: noFlight() },
 });
 
@@ -146,6 +174,12 @@ const giving = (a: Stance, b: Stance, u: number, over: number): Stance => {
   });
   return o;
 };
+
+/** Where the last act left him, `t` seconds on: the way he was going dies away, it does not stop dead. */
+const coasting = (g: Giant, t: number): Stance =>
+  g.apart > 0
+    ? mixed(g.before, g.from, 1 + (COAST * (1 - Math.exp(-t / COAST))) / g.apart)
+    : g.from;
 
 /** What a scene is posed with beside his own state: the execution's ticks, by the fists, his killer's feet. */
 export interface With {
@@ -197,9 +231,10 @@ export const giantOn = (
     // The same blow told again (a sweep back, a pounce after a pounce) starts anew, as any other act.
     m.after = g.scene;
     m.felled = scene === ACT.RISE && g.scene === EXECUTION;
-    [m.t, m.left] = [0, ends];
+    m.early = Number.isFinite(m.left) ? Math.max(-0.07, Math.min(0.07, m.left - dt)) : 0;
+    [m.t, m.left, m.began] = [0, ends, ends];
     m.down = p.ground ? 1e-3 : 0;
-    g.from = g.b;
+    [g.from, g.before, g.apart] = [g.b, g.was, g.gap];
     g.over = was ? overOf(scene, m.after) : 0;
     g.scene = scene;
     if (scene === ACT.RISE) {
@@ -210,16 +245,15 @@ export const giantOn = (
   if (p.ground || p.down) {
     m.down += dt;
   }
-  if (p.ground && scene === ACT.REST && m.after === ACT.LEAP && m.down <= dt * 2) {
-    // The floor stops him now: nothing eases into it.
-    g.over = 0;
-  }
   const loose = LOOSE.includes(scene);
   const own = scene === DEAD ? sceneOf(scene)(m) : living(sceneOf(scene)(m), m.T);
   walkOn(g.walk, p, dt, loose, own);
   const to = loose ? walking(own, g.walk, p, m.T) : own;
-  const u = g.over ? m.t / g.over : 1;
-  g.b = u < 1 ? giving(g.from, to, u, g.over) : to;
+  // This frame is already one of the new act's: he stops at no change of act.
+  const since = m.t + dt;
+  const u = g.over ? since / g.over : 1;
+  const b = u < 1 ? giving(coasting(g, since), to, u, g.over) : to;
+  [g.was, g.gap, g.b] = [g.b, dt, b];
   g.look =
     scene === ACT.RISE
       ? rising(g)

@@ -6,7 +6,7 @@ import { mixed, plus } from '../../dictator/acts/body';
 import { bump, drift, eased, knock } from '../../dictator/acts/life';
 import type { Stance } from './body';
 import { spent } from './fight';
-import { course, into, strained } from './moment';
+import { carried, course, into, strained } from './moment';
 import type { Scene } from './moment';
 import { HOWLING, HOWL_IN, PAST, RAKED, REARED } from './rage-stances';
 
@@ -42,9 +42,9 @@ const cuts: [number, Stance][] = CUTS.flatMap(([up, round, low], n) => {
   const at = (n + 1) * EVERY;
   const own = (s: Stance) => (n % 2 ? mirrored(s) : s);
   return [
-    [at - (n ? 0.24 : 0.28), own(plus(REARED, { armR: [0, up, 0], hips: [0, up / 2, 0] }))],
+    [at - (n ? 0.26 : 0.3), own(plus(REARED, { armR: [0, up, 0], hips: [0, up / 2, 0] }))],
     [
-      at - 0.11,
+      at - 0.145,
       own(
         plus(REARED, { armR: [0.02, up + 0.04, 0.08], chest: [-0.05, -0.05], pelvis: [0, -0.07] }),
       ),
@@ -79,7 +79,7 @@ const raking = (stand: Stance, u: number, T: number, rest?: Stance): Stance => {
 export const flurry: Scene = m => raking(m.stand, into(m, FLURRY_LONG), m.T);
 /** Out of the flurry: the last cut lands as it ends. */
 export const raked: Scene = m =>
-  m.t < 0.9 ? raking(m.stand, FLURRY_LONG + m.t, m.T, spent(m)) : spent(m);
+  m.t < 0.9 ? raking(m.stand, FLURRY_LONG + m.t - carried(m), m.T, spent(m)) : spent(m);
 
 /** Told: curled in on himself, his blades before his face; then thrown open, his throat to the sky. */
 export const windHowl: Scene = m => {

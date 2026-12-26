@@ -182,9 +182,10 @@ describe('the cue in a match', () => {
         createFight: () => fight,
       }),
     );
-    const hear = createBossMusic(audio, load);
+    let waits: Promise<unknown> | undefined;
+    const hear = createBossMusic(audio, load, p => (waits = p));
     const cue = (b: BossState | undefined) => hear({ boss: b, over: false, players: [] }, 1);
-    return { audio, cue, load, idle, rendered, fight, take: () => take! };
+    return { audio, cue, load, idle, rendered, fight, take: () => take!, waits: () => waits! };
   };
 
   it('stays silent in every other mode: no stage, no chunk', () => {
@@ -218,6 +219,20 @@ describe('the cue in a match', () => {
     expect(ctx.sources.slice(3).map(nameOf)).toEqual(['storm-in', 'storm']);
     // Rendered once each, ahead.
     expect(rendered).toEqual(PIECES);
+  });
+
+  it('keeps the loading bar till the last piece is rendered', async () => {
+    const { cue, idle, rendered, waits } = setup();
+    cue(boss(PHASE.FORTRESS));
+    let ready = false;
+    void waits().then(() => (ready = true));
+    await new Promise(r => setTimeout(r));
+    while (idle.length) {
+      expect(ready).toBe(false);
+      idle.shift()!();
+      await new Promise(r => setTimeout(r));
+    }
+    expect([ready, rendered]).toEqual([true, DREAD_PIECES]);
   });
 
   it('banks the acts’ sounds first, then hands them each snapshot', async () => {

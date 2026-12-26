@@ -39,7 +39,7 @@ const PIECES_OF: Readonly<Record<BossKind, readonly PieceId[]>> = {
 export const createBossMusic = (
   audio: Audio,
   load: (kind: BossKind) => Promise<Score> = kind => CHUNKS[kind](),
-  /** The loading bar's (play/loads.ts): it waits for the scores. */
+  /** The loading bar's (play/loads.ts): it waits for the scores, rendered: the last pieces took a frame of 40 ms as the match showed (2026-12-26). */
   wait: (p: Promise<unknown>) => void = () => {},
 ) => {
   const ready = new Map<PieceId, Float32Array>();
@@ -60,16 +60,16 @@ export const createBossMusic = (
     return s;
   };
   /** The acts' sounds first, all short: nothing renders them in time once he strikes. */
-  const ahead = () => {
-    if (fight!.bank()) {
-      later(ahead);
-      return;
-    }
-    const id = pieces.find(p => !ready.has(p));
-    if (id) {
+  const ahead = (done: () => void) => {
+    if (!fight!.bank()) {
+      const id = pieces.find(p => !ready.has(p));
+      if (!id) {
+        done();
+        return;
+      }
       samples(id);
-      later(ahead);
     }
+    later(() => ahead(done));
   };
   /** Plays once both the scores and the sound are there. */
   const begin = () => {
@@ -98,8 +98,8 @@ export const createBossMusic = (
           .then(m => {
             render = m.piece;
             fight = m.createFight(audio);
-            later(ahead);
             begin();
+            return new Promise<void>(r => later(() => ahead(r)));
           })
           .catch(() => {}),
       );

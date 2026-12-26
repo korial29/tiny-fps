@@ -98,6 +98,12 @@ export type Fly = {
     cuts?: number[];
     rage?: boolean;
   };
+  /**
+   * Kazehime's acts (shots-goddess.ts): the page's first fighter is she, over `at` on the floor, turned `yaw`
+   * degrees, playing this move of the report's (src/client/pose/report/kaze.ts); the second her killer, if she has
+   * one; `follow`: `eye` and `at` go with her, over the floor (1) or up and down too (2); `low`: she is on it.
+   */
+  goddess?: { move: string; at: Vec3; yaw: number; follow?: 1 | 2; low?: boolean };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
@@ -126,7 +132,7 @@ export type Fly = {
 export type Config = {
   map?: string;
   /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
-  den?: 'jarl';
+  den?: 'jarl' | 'kazehime';
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
   /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */

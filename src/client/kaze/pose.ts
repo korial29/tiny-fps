@@ -12,6 +12,8 @@ export interface KazePose {
   lift?: Vec3;
   /** The right fan's opening and the left's, 0 shut to 1; both open when absent. */
   fan?: readonly [right: number, left: number];
+  /** How far her circle and the wind in it float off their place, in her chest's frame. */
+  ring?: Vec3;
 }
 export interface Posed {
   pos: Vec3[];
@@ -81,7 +83,8 @@ export const solveKaze = (p: KazePose, at: Vec3, yaw: number): Posed => {
   JOINTS.forEach(({ parent }, j) => {
     const by = parent < 0 ? root : rot[parent];
     const from = parent < 0 ? add(at, turn(root, p.lift ?? [0, 0, 0])) : pos[parent];
-    pos[j] = add(from, turn(by, BONES[j]));
+    const loose = p.ring && (j === J.CIRCLE || j === J.GUSTS);
+    pos[j] = add(from, turn(by, loose ? add(BONES[j], p.ring!) : BONES[j]));
     rot[j] = mul(by, p.rot[j] ?? NONE);
   });
   return { pos, rot };

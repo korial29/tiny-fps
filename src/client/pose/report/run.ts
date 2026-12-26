@@ -47,8 +47,11 @@ import { loadJarl } from '../../jarl/kit';
 import { tellJarl } from '../../jarl/state';
 import { loadDread } from '../../dread/kit';
 import { tellDread } from '../../dread/state';
+import { loadKaze } from '../../kaze/kit';
+import { tellKaze } from '../../kaze/state';
 import type { Vec3 } from '../../mesh';
 import { DREAD_GIRTH } from '../../../shared/boss/dread/data';
+import { divined, solvedKaze } from './goddess';
 import { machined, solved } from './machine';
 import { victim } from './jarl';
 
@@ -65,6 +68,8 @@ export const ROLES: Record<string, number> = {
   jarl: ROLE.MARINE,
   // The Terran capital's: a machine on joints of its own (dread/, machine.ts), on its own moves alone.
   dread: ROLE.MARINE,
+  // The Hyoko capital's: joints of her own (kaze/, goddess.ts), on her own moves alone.
+  kaze: ROLE.MARINE,
 };
 
 /** The weapons a run can hold, as the state's flags put them in hand; `kit` keeps the class's own. */
@@ -114,6 +119,7 @@ export const load = async () => {
   await loadBrood();
   await loadJarl();
   await loadDread();
+  await loadKaze();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
@@ -258,6 +264,12 @@ export const replay = (
           p.down = Math.max(1, DOWN_TICKS - (tick - m.dread.dies));
         }
       }
+      if (m.kaze) {
+        tellKaze(1, m.kaze.word(tick, p) as BossState);
+        if (m.kaze.dies !== undefined && tick >= m.kaze.dies) {
+          p.down = Math.max(1, DOWN_TICKS - (tick - m.kaze.dies));
+        }
+      }
       if (m.jarl) {
         tellJarl(1, m.jarl.word(tick, p) as BossState);
         if (m.jarl.dies !== undefined && tick >= m.jarl.dies) {
@@ -294,6 +306,7 @@ export const replay = (
   setLanding(undefined);
   tellJarl(undefined, undefined);
   tellDread(undefined, undefined);
+  tellKaze(undefined, undefined);
 };
 
 /** Plays the move and checks every frame. load() must have run. */
@@ -306,7 +319,9 @@ export const play = (o: Options): Checked[] => {
       mode: p.mode,
       out: r.machine
         ? machined(r.machine, p, solved(r.machine, p), soles)
-        : [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
+        : r.goddess
+          ? divined(r.goddess, solvedKaze(r.goddess, p))
+          : [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
     }),
   );
   return out;

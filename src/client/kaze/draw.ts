@@ -188,11 +188,13 @@ const FANS = [1, -1].map((s): Quat => {
   return quatOf([x, y, [-z[0], -z[1], -z[2]]]);
 });
 
-/** Draws her in the look `l` on the runner `d`, facing `yaw`, in the pose she was given or at rest. */
-export const drawKaze = (d: Dress, l: KazeLook, yaw: number): void => {
+/** Draws her in the look `seen` on the runner `d`, facing `yaw`: in the pose she was given, as her fight has her (acts/), or at rest. */
+export const drawKaze = (d: Dress, seen: KazeLook, yaw: number): void => {
+  const on = poseOf() ? undefined : d.r.goddess;
+  const l = on?.look ?? seen;
   const level = levelOf(d.lod);
   const { x, y, z } = d.r.p;
-  const pose = poseOf() ?? standing();
+  const pose = poseOf() ?? on?.pose ?? standing();
   const s = solveKaze(pose, [x, y, z], yaw);
   drawn.at = s;
   const place = (v: number[]) => (o: Out, at: Vec3, r: Quat) => placeHunterPart(o, v, at, r);

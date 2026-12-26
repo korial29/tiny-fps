@@ -193,7 +193,7 @@ describe('Kazehime', () => {
   it('takes its look from what the fight tells', () => {
     const boss = (phase: number, act: number, hp: number[]) => ({
       phase,
-      act,
+      ...{ act, t: 0, hp: 300 },
       kaze: {
         round: 1,
         shrines: hp.map((h, i) => ({ id: h ? 5 + i : -1, priest: -1, hp: h })),

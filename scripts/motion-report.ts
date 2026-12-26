@@ -14,6 +14,7 @@ import { analyse } from '../src/client/pose/report/motion/analyse';
 import type { Verdict } from '../src/client/pose/report/motion/analyse';
 import { MOTION } from '../src/client/pose/report/motion/data';
 import { signals } from '../src/client/pose/report/motion/signals';
+import { DIVINE, DIVINED, solvedKaze } from '../src/client/pose/report/goddess';
 import { JUDGED, NAMED, solved } from '../src/client/pose/report/machine';
 import { ROLES, WEAPONS, load, replay } from '../src/client/pose/report/run';
 import type { Solved } from '../src/client/pose/report/angles';
@@ -75,22 +76,27 @@ for (const role of roles) {
         weapon: o.weapon,
       },
       f => {
-        const s = f.r.machine ? solved(f.r.machine, f.p) : f.s;
+        const s = f.r.machine
+          ? solved(f.r.machine, f.p)
+          : f.r.goddess
+            ? solvedKaze(f.r.goddess, f.p)
+            : f.s;
         frames.push({
           pos: s.pos.map(v => [...v]) as Solved['pos'],
           rot: s.rot.map(q => [...q]) as Solved['rot'],
         });
       },
     );
-    // The Dreadnought is judged on its own joints (machine.ts).
-    const own = role === 'dread';
-    const { curves, ranges } = signals(frames, own ? NAMED : undefined);
-    for (const j of own ? JUDGED.skip : []) {
+    // The Dreadnought and Kazehime are judged on their own joints (machine.ts, goddess.ts).
+    const [names, own] =
+      role === 'dread' ? [NAMED, JUDGED] : role === 'kaze' ? [DIVINE, DIVINED] : [];
+    const { curves, ranges } = signals(frames, names);
+    for (const j of own?.skip ?? []) {
       delete curves[j];
     }
     const verdicts = analyse(curves, fps, ranges, {
       allowSymmetric: o['allow-symmetric'],
-      ...(own ? { chains: JUDGED.chains, sides: JUDGED.sides, cycles: JUDGED.cycles } : {}),
+      ...(own ? { chains: own.chains, sides: own.sides, cycles: own.cycles } : {}),
     });
     bad ||= verdicts.some(v => v.flags.length);
     const meta = `${role} ${move} (${o.weapon}, ${o.build}, ${fps} fps, ${frames.length} frames)`;

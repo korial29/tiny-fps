@@ -26,16 +26,26 @@ export const LOOKS: readonly KazeLook[] = [
 let who: number | undefined;
 let look: KazeLook = LOOKS[1];
 let pose: KazePose | undefined;
-let told = false;
 /** Her shrines' bodies: which of its looks each has (shrine.ts SHRINE). */
 const shrines = new Map<number, number>();
 
 /** Her joints as last drawn, for her hands, her fans and her eyes (pose.ts pointOf()). */
 export const drawn: { at?: Posed } = {};
 
+/** Her fight as a snapshot tells it: its PHASE, its ACT, the ticks left in it (0: no end told), her health, her own state; whether she is a spirit. */
+export interface Told extends Partial<Pick<BossState, 'kaze' | 'hp'>> {
+  phase: number;
+  act: number;
+  left: number;
+  spirit?: boolean;
+}
+let fight: Told | undefined;
+/** Her fight as last told, when she is in one (her model's own pictures have none). */
+export const toldOf = (): Told | undefined => fight;
+
 /** The runner `id` is Kazehime, seen as `l`, in the pose `p` or at rest; nobody is with none. */
 export const setKaze = (id: number | undefined, l: KazeLook = LOOKS[1], p?: KazePose): void => {
-  [who, look, pose, told] = [id, l, p, false];
+  [who, look, pose, fight] = [id, l, p, undefined];
   drawn.at = undefined;
 };
 /** The runner `id` is one of her shrines, in its look `n`; no longer with none. */
@@ -55,20 +65,23 @@ export const poseOf = (): KazePose | undefined => pose;
 /** The snapshot's word on her, the runner `id`, and on her shrines; nobody is with none. */
 export const tellKaze = (
   id: number | undefined,
-  boss: Pick<BossState, 'phase' | 'act' | 'kaze'> | undefined,
+  boss: Pick<BossState, 'phase' | 'act' | 't' | 'hp' | 'kaze'> | undefined,
 ): void => {
   shrines.clear();
   if (id === undefined || !boss) {
-    if (told) {
+    if (fight) {
       setKaze(undefined);
     }
     return;
   }
-  [who, told] = [id, true];
+  who = id;
   for (const s of boss.kaze?.shrines ?? []) {
     if (s.id >= 0) {
       shrines.set(s.id, +(s.hp <= SHRINE.hp / 2));
     }
   }
+  // What she is drawn as before her acts say better (acts/deed.ts).
   look = LOOKS[boss.phase === PHASE.EYE ? 2 : boss.act === ACT.SUMMON || shrines.size > 0 ? 0 : 1];
+  const { phase, act, t: left, hp, kaze } = boss;
+  fight = { phase, act, left, hp, kaze, spirit: look.spirit };
 };

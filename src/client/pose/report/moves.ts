@@ -22,6 +22,8 @@ import { JARL_MOVES } from './jarl';
 import type { JarlPlay } from './jarl';
 import { DREAD_MOVES } from './dread';
 import type { DreadPlay } from './dread';
+import { KAZE_MOVES } from './kaze';
+import type { KazePlay } from './kaze';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -62,6 +64,8 @@ export interface Move {
   jarl?: JarlPlay;
   /** The Dreadnought's fight (dread.ts). */
   dread?: DreadPlay;
+  /** Kazehime's fight (kaze.ts). */
+  kaze?: KazePlay;
 }
 
 /** Acts one after another: each [ACT, the ticks it lasts, whether its end is told], then his plain fight. */
@@ -561,6 +565,7 @@ export const MOVES: Record<string, Move> = {
   },
   ...JARL_MOVES,
   ...DREAD_MOVES,
+  ...KAZE_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -586,4 +591,5 @@ export const ONLY: Record<string, string[]> = {
   bossfists: ['dictator'],
   ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
   ...Object.fromEntries(Object.keys(DREAD_MOVES).map(m => [m, ['dread']])),
+  ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

@@ -12,10 +12,10 @@ import { room } from '../../verts';
 import type { Out } from '../../verts';
 import { drawWave } from '../storm/wave';
 import { POINT, circle, point } from '../storm/write';
-import { chevron } from './beam';
 import { CRACKS, LANE, LIFT, RING, RING_SIDES, STAMP, STEP } from './data';
-import type { Motes } from './motes';
-import { strip, target } from './shapes';
+import type { Motes } from './data';
+import { chevron, strip } from '../storm/shapes';
+import { target } from './target';
 import { locate } from './spots';
 import type { Track } from './track';
 

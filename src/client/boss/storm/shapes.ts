@@ -1,13 +1,10 @@
-// The small shapes the Dreadnought's effects are made of: a line lying on the floor, a star and a ring turned to the
-// eye. Plain numbers, nothing allocated (rules 4 and 6, docs/PERFORMANCE.md).
+// The small shapes the bosses' effects are made of: a line and a chevron lying on the floor, a star and a ring turned to
+// the eye. Plain numbers, nothing allocated (rules 4 and 6, docs/PERFORMANCE.md).
 import { FLOOR } from '../../beams/floor';
 import type { Vec3 } from '../../mesh';
 import { room } from '../../verts';
 import type { Floats, Out } from '../../verts';
-import { drawMark } from '../jarl/mark';
-import { RIBBON, ribbon } from '../storm/ribbon';
-import { POINT, point } from '../storm/write';
-import { LIFT, STEP, TARGET } from './data';
+import { POINT, point } from './write';
 
 type Rgb = readonly number[];
 
@@ -36,38 +33,6 @@ export const strip = (
   w = point(a, w, bx - sx * q, y, bz - sz * q, rgb);
   return w;
 };
-
-/** Appends a mark on the floor round (x, y, z), `r` the reach of the blow told, `k` of its time run, `left` seconds before it falls: a disc that fills, a target's four ticks over it; a missile's has a thin `light` over it that sinks. */
-export const target = (
-  out: Out,
-  x: number,
-  y: number,
-  z: number,
-  r: number,
-  k: number,
-  left: number,
-  light: boolean,
-  eye: Vec3,
-): void => {
-  [SPOT.x, SPOT.y, SPOT.z] = [x, y, z];
-  drawMark(out, SPOT, k, left, eye, r, false);
-  const a = room(out, 5 * RIBBON);
-  let w = out.length;
-  const h = y + LIFT + 4 * STEP;
-  for (let i = 0; i < 4; i++) {
-    const [s, c] = [Math.sin((i * Math.PI) / 2), Math.cos((i * Math.PI) / 2)];
-    const [p, q] = [r + TARGET.out, r - TARGET.in];
-    w = strip(a, w, x + s * p, h, z + c * p, x + s * q, z + c * q, TARGET.half, TARGET.rgb, eye);
-  }
-  if (light) {
-    const l = TARGET.light;
-    const high = y + l.high * (1 - 0.75 * k);
-    w = ribbon(a, w, x, y, z, x, high, z, l.half, l.half, l.rgb, l.top, eye);
-  }
-  out.length = w;
-};
-/** What drawMark() reads: the yard is level. */
-const SPOT = { x: 0, y: 0, z: 0, up: () => 0 };
 
 /** The eye's own right and up at (x, y, z), and the way to it. */
 const [R, U, N] = [
@@ -158,4 +123,30 @@ export const halo = (
     put(i + 2, r - h);
   }
   out.length = w;
+};
+
+/** Writes a chevron on the floor at (x, y, z): its point (gx, gz) ahead, its arms (ox, oz) aside and back; 12 vertices. */
+export const chevron = (
+  a: Floats,
+  w: number,
+  x: number,
+  y: number,
+  z: number,
+  gx: number,
+  gz: number,
+  ox: number,
+  oz: number,
+  rgb: readonly number[],
+): number => {
+  for (let s = -1; s <= 1; s += 2) {
+    const [ex, ez] = [x + ox * s - gx * 0.5, z + oz * s - gz * 0.5];
+    const [tx, tz] = [gx * 0.62, gz * 0.62];
+    w = point(a, w, x + gx * 0.5, y, z + gz * 0.5, rgb);
+    w = point(a, w, ex, y, ez, rgb);
+    w = point(a, w, ex - tx, y, ez - tz, rgb);
+    w = point(a, w, x + gx * 0.5, y, z + gz * 0.5, rgb);
+    w = point(a, w, ex - tx, y, ez - tz, rgb);
+    w = point(a, w, x + gx * 0.5 - tx, y, z + gz * 0.5 - tz, rgb);
+  }
+  return w;
 };

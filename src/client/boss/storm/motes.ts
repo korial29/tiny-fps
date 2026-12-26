@@ -1,15 +1,32 @@
-// What flies off in the Dreadnought's fight: dust, steam, smoke, fire, sparks and chips of the slabs. Each is where its
-// throw has it at its age: nothing is stepped, nothing is made in a frame (rule 4, docs/PERFORMANCE.md).
+// What flies off in a boss's fight, by the kinds his data gives (dread/data.ts, kaze/data.ts MOTES): dust, sparks,
+// chips, leaves. Each is where its throw has it at its age: nothing is stepped, nothing is made in a frame (rule 4,
+// docs/PERFORMANCE.md).
 import { hash } from '../../../shared/maths/hash';
 import type { Vec3 } from '../../mesh';
 import { room } from '../../verts';
 import type { Out } from '../../verts';
-import { clod, puff } from '../storm/puff';
-import { RIBBON, ribbon } from '../storm/ribbon';
-import { MOTES, MOTES_MAX } from './data';
+import { leaf } from './leaf';
+import { clod, puff } from './puff';
+import { RIBBON, ribbon } from './ribbon';
 
-export type Mote = keyof typeof MOTES;
-const KINDS = Object.keys(MOTES) as Mote[];
+/**
+ * A kind of them: seconds, how fast the air stops it, what it falls by (under 0: it rises), its size as it leaves and at
+ * its most, the share of its life from which it shrinks away, its colour then and at its end, `under` of it at its foot;
+ * `long`: a streak that long, seconds of its way, not a ball; `spins`: a leaf that turns so fast, radians a second.
+ */
+export interface Kind {
+  life: number;
+  slows: number;
+  fall: number;
+  size: readonly number[];
+  goes: number;
+  hot: readonly number[];
+  cold: readonly number[];
+  cools: number;
+  under: number;
+  long: number;
+  spins?: number;
+}
 const BALL = clod();
 /** Numbers a mote takes at most. */
 const MOST = Math.max(RIBBON, (BALL.length / 6) * 10);
@@ -18,13 +35,15 @@ const KEPT = 10;
 
 const rgb = [0, 0, 0];
 
-export const createMotes = () => {
-  const kept = new Float64Array(MOTES_MAX * KEPT).fill(-Infinity);
+/** Those of `kinds`, `max` at once: a new one writes over the oldest. */
+export const createMotes = <K extends string>(kinds: Readonly<Record<K, Kind>>, max: number) => {
+  const names = Object.keys(kinds) as K[];
+  const kept = new Float64Array(max * KEPT).fill(-Infinity);
   let n = 0;
   return {
     /** Throws one from (x, y, z) at (u, v, w) m/s at `now`; `floor`: it goes no lower. */
     add(
-      kind: Mote,
+      kind: K,
       x: number,
       y: number,
       z: number,
@@ -34,8 +53,8 @@ export const createMotes = () => {
       floor: number,
       now: number,
     ): void {
-      const o = (n % MOTES_MAX) * KEPT;
-      kept[o] = KINDS.indexOf(kind);
+      const o = (n % max) * KEPT;
+      kept[o] = names.indexOf(kind);
       kept[o + 1] = now;
       kept[o + 2] = x;
       kept[o + 3] = y;
@@ -48,7 +67,7 @@ export const createMotes = () => {
     },
     /** Throws `count` of a kind all round from (x, y, z): out and up between nothing and these speeds, off (u, w) if told. */
     burst(
-      kind: Mote,
+      kind: K,
       count: number,
       x: number,
       y: number,
@@ -77,14 +96,14 @@ export const createMotes = () => {
       }
     },
     draw(out: Out, eye: Vec3, now: number): void {
-      const a = room(out, MOTES_MAX * MOST);
+      const a = room(out, max * MOST);
       let w = out.length;
       for (let o = 0; o < kept.length; o += KEPT) {
         const age = now - kept[o + 1];
         if (!(age >= 0 && age < 4)) {
           continue;
         }
-        const k = MOTES[KINDS[kept[o]]];
+        const k: Kind = kinds[names[kept[o]]];
         const own = kept[o + 9];
         const t = age / (k.life * (0.7 + 0.6 * own));
         if (t >= 1) {
@@ -123,6 +142,8 @@ export const createMotes = () => {
             rgb,
             eye,
           );
+        } else if (k.spins) {
+          w = leaf(a, w, x, y, z, size, own * 60 + age * k.spins, own, rgb, k.under);
         } else {
           // One that would cover the view shrinks as the eye comes on it.
           const near = Math.min(1, Math.hypot(x - eye[0], y - eye[1], z - eye[2]) / 2.5);
@@ -133,4 +154,4 @@ export const createMotes = () => {
     },
   };
 };
-export type Motes = ReturnType<typeof createMotes>;
+export type Motes<K extends string> = ReturnType<typeof createMotes<K>>;

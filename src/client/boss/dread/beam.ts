@@ -13,8 +13,8 @@ import type { Floats, Out } from '../../verts';
 import { RIBBON, ribbon } from '../storm/ribbon';
 import { POINT, point } from '../storm/write';
 import { BURN, LASER, LENS, LIFT, STEP, TURNS } from './data';
-import type { Motes } from './motes';
-import { star, strip } from './shapes';
+import type { Motes } from './data';
+import { chevron, star, strip } from '../storm/shapes';
 import { locate } from './spots';
 import type { Track } from './track';
 
@@ -250,30 +250,4 @@ export const createBeam = (world: World, motes: Motes) => {
     }
     burnt(out, eye, now);
   };
-};
-
-/** Writes a chevron on the floor at (x, y, z): its point (gx, gz) ahead, its arms (ox, oz) aside and back; 12 vertices. */
-export const chevron = (
-  a: Floats,
-  w: number,
-  x: number,
-  y: number,
-  z: number,
-  gx: number,
-  gz: number,
-  ox: number,
-  oz: number,
-  rgb: readonly number[],
-): number => {
-  for (let s = -1; s <= 1; s += 2) {
-    const [ex, ez] = [x + ox * s - gx * 0.5, z + oz * s - gz * 0.5];
-    const [tx, tz] = [gx * 0.62, gz * 0.62];
-    w = point(a, w, x + gx * 0.5, y, z + gz * 0.5, rgb);
-    w = point(a, w, ex, y, ez, rgb);
-    w = point(a, w, ex - tx, y, ez - tz, rgb);
-    w = point(a, w, x + gx * 0.5, y, z + gz * 0.5, rgb);
-    w = point(a, w, ex - tx, y, ez - tz, rgb);
-    w = point(a, w, x + gx * 0.5 - tx, y, z + gz * 0.5 - tz, rgb);
-  }
-  return w;
 };

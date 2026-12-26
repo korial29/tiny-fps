@@ -1085,7 +1085,21 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   throws no swing in it, the blows are drawn (`pummel()`, `PUMMEL` in
   `src/client/xeno/feast/`, the killer's ticks smoothed between snapshots, the
   follow-through
-  after the kill). A frag of `FRAG.GLORY`; the killer watches it from outside.
+  after the kill). A frag of `FRAG.GLORY`. That is what the victim and the others see.
+- The fists' killer sees his own glory kill from his eyes (the user, 2026-12-26,
+  after DOOM 2016; `src/client/glory/`), over the same lock and drawn on his
+  screen alone: nothing on the wire. The move leads his view (eased from his look,
+  thrown by each blow, eased back to his aim), lays his body under it
+  (`Body.lay()`) and gives the foe the pose that takes it (`Renderer.pin()`); the
+  guns, the crosshair and the visor are away meanwhile. A move is a `Move`
+  (`glory/types.ts`): keys by tick for the view, both bodies, the hands and the
+  sounds, and the `touches` that pull a limb onto the foe's drawn joint. Add it to
+  `MOVES` (`glory/moves.ts`): the kill's seed picks among them, `?glory=<name>` in
+  the address forces one, and `glory.test.ts` holds each to the joints' ranges, no
+  stiffness, no jump of the view and blows that land. `kick`: a boot in the belly,
+  a beat over him, a hook through the head. A boss's execution keeps the camera
+  outside. Rendered by `npm run shots -- --target glory --scene kick` (or
+  `strip`; `glory-ninja`, `glory-hunter`, `glory-xeno`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the
@@ -1096,7 +1110,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The killer watches a glory kill in third person (the user, 2026-11-16;
+- The xenomorph and the katana's killer watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

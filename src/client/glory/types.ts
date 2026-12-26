@@ -1,0 +1,78 @@
+// What a glory kill seen by its killer is made of (docs/WEAPON.md): a Move is numbers alone, keyed
+// on the ticks of the lock, played by glory.ts.
+import type { Cue } from '../sfx/gloryfx';
+
+/** Places are across (the killer's right), ahead (from him to his foe) and up, metres. */
+export type Spot = readonly [number, number, number];
+
+/** A key of a track: its tick, its values, and whether it is a blow's (reached at full speed, not eased into). */
+export type Key = readonly [tick: number, value: readonly number[], hit?: boolean];
+export type Track = readonly Key[];
+
+/**
+ * A body through the move, a track a part, each on its own ticks so that no two joints go together.
+ * Places (Spot) are from the foe's feet; angles are degrees in the body's own terms: `turn` is the
+ * pelvis's [yaw to his left, pitch forward, roll to his right], `waist`, `chest`, `neck`, `head`
+ * each [bend forward, twist to his left, tip to his right].
+ */
+export interface Figure {
+  /** The pelvis. The killer's hangs under the eye instead (Move.view) and has none. */
+  hips?: Track;
+  turn: Track;
+  waist: Track;
+  chest: Track;
+  neck: Track;
+  head: Track;
+  /** The wrists, and the ways their elbows point. */
+  handL: Track;
+  handR: Track;
+  elbowL: Track;
+  elbowR: Track;
+  /** How far the hands are turned palm down about their forearms, degrees from the thumb up. */
+  rollL: Track;
+  rollR: Track;
+  /** How flat the palms lie on the floor, 0 to 1. */
+  palmL?: Track;
+  palmR?: Track;
+  /** The ankles, the ways the knees point, and the soles: degrees the toes are up, and turned out. */
+  footL: Track;
+  footR: Track;
+  kneeL: Track;
+  kneeR: Track;
+  soleL: Track;
+  soleR: Track;
+  /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
+  effort?: Track;
+}
+
+/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it. */
+export interface Touch {
+  limb: number;
+  joint: number;
+  off: Spot;
+  on: Track;
+}
+
+/** A blow through the view: the tick it lands on, the ticks it rings for and its beats, and how far it throws the view [yaw, pitch, roll, lens], degrees. */
+export interface Knock {
+  at: number;
+  over: number;
+  beats: number;
+  throw: readonly [number, number, number, number];
+}
+
+export interface Move {
+  name: string;
+  /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
+  view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
+  killer: Figure;
+  foe: Figure;
+  touches: readonly Touch[];
+  /** The killer's hands, left and right: 0 flat to 1 a fist. */
+  curls: Track;
+  /** And the foe's. */
+  foeCurls: Track;
+  /** The sounds in the killer's own ears (sfx/gloryfx.ts), over the lock and after the kill. */
+  cues: readonly Cue[];
+  after: readonly (readonly [number, number, number, number, number])[];
+}

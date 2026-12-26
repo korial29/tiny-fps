@@ -270,6 +270,9 @@ export const animate = (
         // The Dictator's hands lie open on his throne, drifting, the slapping one opening (dictator/laugh.ts).
         [g[0], g[1]] = curlsOf(r.t);
       }
+      if (r.pinned) {
+        [g[0], g[1]] = r.pinned;
+      }
       const fists = r.deed?.on && fistsOf(r.deed, p);
       if (fists) {
         [g[0], g[1]] = fists;
@@ -284,7 +287,7 @@ export const animate = (
       // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).
       const lw = r.gait.leap;
       const push = pushOf(lw);
-      r.stow += (+(stowed(p) || push > 0) - r.stow) * (1 - Math.exp(-dt * RATES.gun));
+      r.stow += (+(stowed(p) || push > 0 || !!r.pinned) - r.stow) * (1 - Math.exp(-dt * RATES.gun));
       if (push > 0) {
         const i = lw.wall > 0 ? 1 : 0;
         r.curls[i] += (PUSH_CURL - r.curls[i]) * push;

@@ -19,6 +19,8 @@ export type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
+  /** A fists' glory kill (Config.glory) in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
+  | { glory: { fov: number; side?: [number, number] } }
   /** From the eyes of the red the Jarl grabs (--move jarlgrab*). */
   | { held: { fov: number } }
   | {
@@ -186,6 +188,11 @@ export type Config = {
     /** The foe's class (`role`'s names): a marine when absent. */
     role?: string;
   };
+  /**
+   * The runner kills a foe with his fists from 0.25 s after the reset (shots/glory.ts): the foe's class (`role`), the
+   * metres to him, the radians the runner looks aside of him, and the move (glory/moves.ts) it plays.
+   */
+  glory?: { move?: string; role?: string; from?: number; aim?: number };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */

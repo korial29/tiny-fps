@@ -38,6 +38,7 @@ import {
 import { landingOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
+import { gloryFrame } from './glory';
 import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
 
@@ -172,6 +173,24 @@ export const step = (cam: Cam & Fly) => {
       cam.victim.fov,
     ];
     outside = kill.k > 0.2;
+  } else if ('glory' in cam) {
+    ({ eye, look, pitch, roll, fov } = gloryFrame(cam.glory.fov));
+    const { side } = cam.glory;
+    if (side && st.me && st.foe) {
+      const { yaw } = st.me;
+      eye = [
+        st.foe.x + Math.cos(yaw) * side[0],
+        st.foe.y + side[1],
+        st.foe.z - Math.sin(yaw) * side[0],
+      ];
+      [look, pitch, roll, fov] = [
+        yaw + Math.PI / 2,
+        Math.atan2(0.7 - side[1], side[0]),
+        0,
+        cam.glory.fov,
+      ];
+      outside = true;
+    }
   } else if ('held' in cam) {
     if (!st.me || !st.own || !st.fight?.others[0]) {
       throw new Error('a held camera needs a move that grabs');
@@ -224,7 +243,8 @@ export const step = (cam: Cam & Fly) => {
     throw new Error('a portrait is drawn by render()');
   }
   const seized = 'held' in cam;
-  const first = seized || 'fp' in cam || ('victim' in cam && !outside);
+  const first =
+    seized || 'fp' in cam || ('glory' in cam && !outside) || ('victim' in cam && !outside);
   if (cfg.zap && st.me) {
     // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
     // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
@@ -284,7 +304,7 @@ export const step = (cam: Cam & Fly) => {
     pitch,
     [
       ...shown,
-      ...(st.me && (!first || seized)
+      ...(st.me && (!first || seized) && !('glory' in cam)
         ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
         : []),
       ...(st.foe ? [st.foe] : []),
@@ -294,7 +314,7 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || burst ? st.tracer.lights() : [],
+    cfg.zap || cfg.glory || burst ? st.tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
@@ -310,7 +330,11 @@ export const step = (cam: Cam & Fly) => {
             shellOf(cam.shell, squad, st.now, st.elapsed) ??
             duelOf(cam.storm, squad, st.now, st.elapsed)) as never,
         },
-    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,
+    cam.fly && st.me
+      ? (flying(cam.fly) as never)
+      : cfg.zap || cfg.glory || burst
+        ? st.tracer
+        : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
     cam.gun && guns

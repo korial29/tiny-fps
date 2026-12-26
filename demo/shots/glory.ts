@@ -1,0 +1,75 @@
+// A fists' glory kill (cfg.glory): the runner is its killer, the `zap` foe's stand-in its victim, the
+// lock run down by the clock from the reset as a room runs it (shared/room/hunter.ts feast()); the
+// `glory` cameras see it as the killer's eyes do in a match (src/client/glory/, play/frame/camera.ts).
+import { DOWN_TICKS } from '../../src/shared/constants/guns';
+import { EXEC, GLORY_DASH } from '../../src/shared/constants/health';
+import { TICK_HZ } from '../../src/shared/constants/core';
+import { eyeHeight } from '../../src/shared/physics';
+import { LIMB } from '../../src/shared/types';
+import { disarmed } from '../../src/client/soldier/disarm';
+import { kit } from '../../src/client/classes/kit';
+import type { Vec3 } from '../shots-types';
+import { cfg, w, h } from './config';
+import { st, foeId } from './state';
+import { rd } from './scene';
+
+/** Seconds from the reset to the lock: he stands before his foe, his gun in hand. */
+export const BEFORE = 0.25;
+
+/** A tree from before the first-person kills has none: its fighters stand as the lock has them. */
+const make = (kit as Partial<typeof kit>).glory?.createGlory;
+let glory = make?.();
+if (cfg.glory?.move) {
+  // As a player forces a move, by the page's address.
+  const u = new URL(location.href);
+  u.searchParams.set('glory', cfg.glory.move);
+  history.replaceState(null, '', u);
+}
+
+export const resetGlory = () => {
+  glory = make?.();
+};
+
+/** The two at `st.elapsed`: before the lock, in it, or past the kill. */
+const staged = () => {
+  const [me, foe] = [st.me!, st.foe!];
+  const e = Math.round((st.elapsed - BEFORE) * TICK_HZ);
+  const from = cfg.glory!.from ?? 2.1;
+  const d = from + (EXEC.FIST - from) * Math.min(Math.max(e / GLORY_DASH, 0), 1);
+  me.x = foe.x + Math.sin(me.yaw - (cfg.glory!.aim ?? 0)) * d;
+  me.z = foe.z + Math.cos(me.yaw - (cfg.glory!.aim ?? 0)) * d;
+  const on = e >= 0 && e < EXEC.TICKS;
+  Object.assign(me, { lock: on ? EXEC.TICKS - e : 0, foe: foeId, exec: on ? EXEC.KILLER : 0 });
+  Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });
+  foe.ammo = 30;
+  if (e >= EXEC.TICKS) {
+    Object.assign(foe, { hp: 0, down: DOWN_TICKS - (e - EXEC.TICKS), lost: LIMB.BURST });
+  }
+};
+
+/** A frame of the kill in the killer's eyes: his view, the bodies told to the renderer. */
+export const gloryFrame = (
+  fov: number,
+): { eye: Vec3; look: number; pitch: number; roll: number; fov: number } => {
+  if (!st.me || !st.foe || !st.own) {
+    throw new Error('a glory camera needs cfg.glory');
+  }
+  staged();
+  const { me, foe } = st;
+  glory?.frame(me, [foe], st.dt);
+  st.own.lay?.(glory?.laid());
+  st.own.update(glory?.bare ? disarmed(me) : me, st.dt, 0, w / h);
+  for (const [id, pose, curls] of glory?.pins() ?? []) {
+    rd.pin?.(id, pose, curls);
+  }
+  st.tracer.update(st.dt);
+  const own = {
+    at: [me.x, me.y + eyeHeight(me), me.z] as Vec3,
+    yaw: me.yaw,
+    pitch: me.pitch,
+    roll: 0,
+    fov: 0,
+  };
+  const v = glory?.led ? glory.view(own) : own;
+  return { eye: v.at, look: v.yaw, pitch: v.pitch, roll: v.roll, fov: fov + v.fov };
+};

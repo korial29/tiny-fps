@@ -541,10 +541,10 @@ export const createRenderer = (
         }
       }
     },
-    pin: (id, f) => {
+    pin: (id, f, curls) => {
       const r = S.runners.get(id);
       if (r) {
-        r.pin = f;
+        [r.pin, r.pinned] = [f, curls];
       }
     },
     vision: on => (S.seeing = on),

@@ -87,9 +87,16 @@ export const FIST_AFTER: [number, number, number, number, number][] = [
   [0.7, SOUND.THUD, 1, 1, 1.1],
 ];
 
+/** The own player's fists' kill as he sees it (glory/): its sounds in place of the fists' (FIST_CUES, FIST_AFTER). */
+export interface OwnCues {
+  id: number;
+  cues: readonly Cue[];
+  after: readonly (readonly [number, number, number, number, number])[];
+}
+
 export interface GloryFx {
   /** Plays what the glory kills of `players` (the own one among them) cue since the last frame. */
-  frame(players: PlayerState[]): void;
+  frame(players: PlayerState[], own?: OwnCues): void;
 }
 
 /** One killer in a glory kill as last seen: its lock, whose, and where the two stood. */
@@ -99,6 +106,7 @@ interface Kill {
   /** An execution with no katana in hand: the fists'. */
   fist: boolean;
   victim: number;
+  own?: OwnCues;
   at: [Vec3, Vec3];
 }
 
@@ -112,7 +120,7 @@ export const createGloryFx = (
   const sound = (k: Kill, [, s, on, gain, rate, , , voiced]: Cue | number[]) =>
     play(s, k.at[on], gain, rate * (voiced ? voice(k.victim) : 1));
   return {
-    frame(players) {
+    frame(players, own) {
       for (const p of players) {
         const foe = players.find(q => q.id === p.foe);
         const was = kills.get(p.id);
@@ -124,12 +132,19 @@ export const createGloryFx = (
             exec,
             fist: exec && !p.wield,
             victim: foe.id,
+            own: exec && !p.wield && own?.id === p.id ? own : undefined,
             at: [p, foe].map(q => [q.x, q.y + 1.3, q.z] as Vec3) as [Vec3, Vec3],
           };
           const all = exec ? EXEC.TICKS : GLORY_TICKS;
           // From the tick last seen (none when first seen: what has gone is not played late).
           const [e0, e1] = [all - (was?.lock ?? p.lock), all - p.lock];
-          for (const cue of k.fist ? FIST_CUES : exec ? EXEC_CUES : FEAST_CUES) {
+          for (const cue of k.own
+            ? k.own.cues
+            : k.fist
+              ? FIST_CUES
+              : exec
+                ? EXEC_CUES
+                : FEAST_CUES) {
             const [tick, , , , , every, last] = cue;
             for (let t = tick; t <= (every ? last! : tick); t += every || 1) {
               if (e0 < t && t <= e1) {
@@ -142,7 +157,8 @@ export const createGloryFx = (
           // The kill (or the lock let go): what follows plays on the clock, where they stood.
           kills.delete(p.id);
           if (was.lock <= 2) {
-            for (const [s, ...cue] of was.fist ? FIST_AFTER : was.exec ? EXEC_AFTER : FEAST_AFTER) {
+            for (const [s, ...cue] of was.own?.after ??
+              (was.fist ? FIST_AFTER : was.exec ? EXEC_AFTER : FEAST_AFTER)) {
               later(() => sound(was, [0, ...cue]), s * 1000);
             }
           }

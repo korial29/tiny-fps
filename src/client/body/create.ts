@@ -96,6 +96,7 @@ export const createBody = (world?: World): Body => {
       st.me && st.prog >= 0 ? SWAY * bentOwn(st.me, st.prog, st.flow)[0] * st.w.blade : 0,
     parried: () => (st.parry = 0),
     grip: k => (st.held = k),
+    lay: laid => (st.laid = laid),
     chain: out => (st.chained = out),
     whirl(out, eye, yaw, pitch, arc) {
       if (!st.me || !st.hook || !hookIn(st.me)) {

@@ -27,7 +27,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     hunt,
     botcam,
     team,
-    parts: { tracer, body, doors, melee, button, lamps, wrecks },
+    parts: { tracer, body, doors, melee, button, lamps, wrecks, glory },
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
@@ -63,6 +63,10 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     // The palace's crowd (boss/crowd.ts), on the frame's own clock as drawn below.
     if (world.def.scenery === 'palace') {
       s.crowd(rd, melee.clock(now) / 1000);
+    }
+    // A glory kill's foe as his killer sees him (glory/).
+    for (const [id, pose, curls] of glory.pins()) {
+      rd.pin?.(id, pose, curls);
     }
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
     const loading = s.step < STEPS.length && s.loads.busy(now);

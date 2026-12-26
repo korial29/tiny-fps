@@ -41,8 +41,10 @@ export type Look = Choice & { bare?: boolean };
 
 /** What a runner keeps between frames. */
 export interface Runner {
-  /** A fixed pose laid over all the others (the shots harness's posed scenes, demo/shots-pins.ts): never in a match. */
+  /** A pose laid over all the others: a glory kill's foe as his killer sees him (glory/), the shots harness's posed scenes (demo/shots-pins.ts). */
   pin?: (pose: Pose) => Pose;
+  /** And its hands' curls, left and right: empty, his gun put away. */
+  pinned?: number[];
   /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
   hold?: Hold;
   /** The player as last seen. */

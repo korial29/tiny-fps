@@ -18,6 +18,7 @@ import { kit } from '../classes/kit';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
 import type { Swiping } from '../xeno/swipe/swipe';
+import type { Laid } from './types';
 import { stepsOf } from './grip-steps';
 import type { Steps } from './grip-steps';
 
@@ -73,6 +74,8 @@ export interface BodyState {
   kick: number;
   /** How strongly the own Tesla bolt holds its target, 0 to 1 (Body.grip()). */
   held: number;
+  /** What is laid over its pose (Body.lay()). */
+  laid?: Laid;
   hold: number;
   grasp: number;
   wide: number;

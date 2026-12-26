@@ -1,0 +1,18 @@
+// The kick: a boot in the belly, a beat over him, a hook through the head (data/).
+import type { Move } from '../types';
+import { FOE, FOE_CURLS } from './data/foe';
+import { KILLER } from './data/killer';
+import { AFTER, CUES, CURLS, TOUCHES } from './data/touch';
+import { VIEW } from './data/view';
+
+export const KICK: Move = {
+  name: 'kick',
+  view: VIEW,
+  killer: KILLER,
+  foe: FOE,
+  touches: TOUCHES,
+  curls: CURLS,
+  foeCurls: FOE_CURLS,
+  cues: CUES,
+  after: AFTER,
+};

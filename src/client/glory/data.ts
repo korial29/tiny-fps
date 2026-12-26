@@ -1,0 +1,41 @@
+// The numbers shared by every glory kill seen by its killer. Ticks are the lock's, on past the kill.
+import { EXEC } from '../../shared/constants/health';
+
+/** The kill's tick: every move's last blow lands on it. */
+export const KILL = EXEC.TICKS;
+
+export const LED = {
+  /** The view and the body go from the player's own into the move's over the first ticks. */
+  IN: [0, 11],
+  /** And back to his real aim: the gun comes up on the way. */
+  OUT: [KILL + 18, KILL + 46],
+  /** The gun is out of the hands until here; it takes some ten ticks to come up. */
+  GUN: KILL + 26,
+  /** The crosshair comes back. */
+  SIGHT: KILL + 38,
+  /** The foe's own pose goes into the move's. */
+  FOE: [2, 15],
+  /** The foe's fall is over: he lies there as he is until he is gone. */
+  LIES: KILL + 60,
+  /** A lock let go of before the kill: ticks back to the player's own view. */
+  CUT: 10,
+} as const;
+
+/** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
+export const NECK = [0.13, 0.2] as const;
+
+/** What no key says: how far the parts wander (degrees, metres), a strain's tremor and a breath's heave (degrees). */
+export const LOOSE = {
+  turn: 1.3,
+  bend: 1.8,
+  hand: 0.012,
+  foot: 0.004,
+  eye: 0.006,
+  look: 0.5,
+  tremor: 1.1,
+  pant: 4,
+  /** Breaths a second. */
+  breath: 2.3,
+  /** Under this height a hand is on the floor, and still. */
+  floor: 0.14,
+} as const;

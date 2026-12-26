@@ -18,6 +18,7 @@ import type { Controls } from './input';
 import { createKillCam } from './killcam';
 import { createHeldView } from './held/view';
 import { createFollowCam } from './victim/follow';
+import { kit } from '../classes/kit';
 import { brood, landed } from '../survival/kit';
 import { createTaunts, speakerOf } from './taunt';
 import { arms } from '../weapons/kit';
@@ -62,6 +63,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
+  const glory = kit.glory.createGlory();
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
   const deathcam = landed(() => brood.createDeathCam?.(world));
@@ -117,6 +119,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     crawl,
     chase,
     killcam,
+    glory,
     grasped,
     followcam,
     deathcam,

@@ -2,12 +2,20 @@ import type { PlayerState } from '../../shared/types';
 import type { Plant } from '../render/prints';
 import type { Vec3 } from '../mesh';
 import type { Chain } from '../ninja/kusarigama/beat';
-import type { solve } from '../rig';
+import type { Pose, solve } from '../rig';
 
 import type { Out } from '../verts';
 import type { Pieces } from '../render/store';
 
 export type Solved = ReturnType<typeof solve>;
+
+/** A whole-body pose laid over the own body's, and its hands' curls, left and right, by the share `w` (glory/). */
+export interface Laid {
+  w: number;
+  curls: readonly [number, number];
+  /** The own pose with it laid over, by that share. */
+  pose(own: Pose): Pose;
+}
 
 export interface Body {
   /** The own player's id, -1 before the first snapshot. */
@@ -42,6 +50,8 @@ export interface Body {
   head(): Vec3;
   /** How strongly the own Tesla bolt holds its target, 0 to 1 (Tracer.held()): the gun fights the hands harder. */
   grip(k: number): void;
+  /** What is laid over its pose from now on, or nothing. */
+  lay(laid: Laid | undefined): void;
   /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back. */
   parried(): void;
   /** The ninja's own kusarigama's chain this frame, if it is out (Tracer.chain()). */

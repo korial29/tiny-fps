@@ -94,8 +94,7 @@ const machine = (r: Runner, p: PlayerState, dt: number): void => {
 /** Kazehime's fight on her runner `r`, `dt` seconds on (kaze/acts/): nothing for anyone else. */
 const goddess = (r: Runner, p: PlayerState, dt: number): void => {
   if (r.goddess || kazeOf(p.id)) {
-    r.goddess =
-      kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom) : undefined;
+    r.goddess = kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom) : undefined;
   }
 };
 

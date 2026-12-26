@@ -262,7 +262,7 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
   ],
 };
 
-/** Her voice: a woman's throat, clear, no rasp, more breath than a mortal's. */
+/** Her voice: a woman's throat, clear, no rasp, more breath than a mortal's. Kept short: the loading bar waits for them, half her sounds' time. */
 const THROAT: Omit<Cry, 'len' | 'hz' | 'up' | 'hold' | 'fade' | 'vol' | 'seed'> = {
   ...{ vib: [5.2, 0.018], shim: 0.08, rasp: 0, breath: [0.3, 0.7], choke: 0 },
   F: [
@@ -308,13 +308,13 @@ export const HER_CRIES: Readonly<Record<number, Cry>> = {
   /** The change: the same far tone, gone wrong. */
   [SOUND.KAZE_EYE]: {
     ...THROAT,
-    ...{ len: 1.9, hz: [300, 494, 700, 523], up: 0.8, hold: 1.45, fade: 0.35 },
+    ...{ len: 1.6, hz: [300, 494, 700, 523], up: 0.7, hold: 1.25, fade: 0.35 },
     ...{ vib: [8, 0.045], shim: 0.3, rasp: 0.2, vol: 0.5, seed: 237 },
   },
   /** Let go: down her scale, to a breath. */
   [SOUND.KAZE_DEATH]: {
     ...THROAT,
-    ...{ len: 2.7, hz: [587, 740, 659, 247], up: 0.2, hold: 0.7, fade: 1.6 },
+    ...{ len: 2.1, hz: [587, 740, 659, 247], up: 0.2, hold: 0.6, fade: 1.3 },
     ...{ breath: [0.25, 1], vol: 0.55, seed: 238 },
   },
 };

@@ -471,7 +471,9 @@ const LAZY = {
   // measured locally; the user, 2026-12-22).
   // 30,976 B: its drawing kit shared with the open Tranquility, in a chunk of its own (30,492 B
   // measured locally, room left for CI's 300 B; the user's rule of 2026-12-10, 2026-12-22). Before 30,464 B.
-  sanctuary: 30_976,
+  // 31,232 B: the katana's step in (gun/lunge.ts stepIn()) in the simulation it takes in; 30,979 B
+  // read by CI; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-26.
+  sanctuary: 31_232,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xeno's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).

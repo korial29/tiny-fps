@@ -1097,9 +1097,14 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `MOVES` (`glory/moves.ts`): the kill's seed picks among them, `?glory=<name>` in
   the address forces one, and `glory.test.ts` holds each to the joints' ranges, no
   stiffness, no jump of the view and blows that land. `kick`: a boot in the belly,
-  a beat over him, a hook through the head. A boss's execution keeps the camera
+  a beat over him, a hook through the head; he fills at least 0.6 of the picture's
+  height from the first blow to the last. A boss's execution keeps the camera
   outside. Rendered by `npm run shots -- --target glory --scene kick` (or
   `strip`; `glory-ninja`, `glory-hunter`, `glory-xeno`).
+  The move's `spurts` replace the others' blood on his screen, in the tracer's own
+  drops (`Tracer.gore()`, 192 at most; `near` keeps them big at the lens).
+  The banner "glory kill!" waits for the follow-through (`LED.SAY`).
+  The foe's weapon falls out of his hand (`soldier/loose.ts`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

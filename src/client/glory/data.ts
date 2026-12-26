@@ -13,6 +13,8 @@ export const LED = {
   GUN: KILL + 26,
   /** The crosshair comes back. */
   SIGHT: KILL + 38,
+  /** The kill is named on the screen: the arm's follow-through is over, nothing of the foe is hidden (the user, 2026-12-26). */
+  SAY: KILL + 30,
   /** The foe's own pose goes into the move's. */
   FOE: [2, 15],
   /** The foe's fall is over: he lies there as he is until he is gone. */
@@ -36,8 +38,8 @@ export const LOOSE = {
   pant: 4,
   /** Breaths a second. */
   breath: 2.3,
-  /** Under this height a hand is on the floor, and still. */
-  floor: 0.14,
   /** Drops of blood that leave from one place together. */
   clot: 5,
+  /** Under this height a hand is on the floor, and still. */
+  floor: 0.14,
 } as const;

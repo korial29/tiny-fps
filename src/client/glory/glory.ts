@@ -57,6 +57,8 @@ export interface Glory {
   frame(me: PlayerState | undefined, others: readonly PlayerState[], dt: number): void;
   /** Whether the kill of player `id` is this view's: the kill camera leaves it alone. */
   mine(id: number): boolean;
+  /** Runs `say` when the kill of player `id` has been seen through, at once when it is not this view's. */
+  after(id: number, say: () => void): void;
   /** The view is the move's, by any share. */
   readonly led: boolean;
   /** Nothing in the hands, and nothing of the aim on the screen. */
@@ -68,12 +70,12 @@ export interface Glory {
   laid(): Laid | undefined;
   /** The foes whose bodies are the moves', each with his pose from his own; and those given back since the last call, with none. */
   pins(): [id: number, pose?: (own: Pose) => Pose, curls?: number[]][];
-  /** The move under way, for its sounds. */
-  readonly move: Move | undefined;
   /** The move's blood since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
   bleed(
     gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
   ): void;
+  /** The move under way, for its sounds. */
+  readonly move: Move | undefined;
 }
 
 export const createGlory = (): Glory => {
@@ -84,6 +86,13 @@ export const createGlory = (): Glory => {
   /** The foe's skeleton, for where he is touched. */
   let bones: Pose = rest();
   let now: PlayerState | undefined;
+  /** What waits for the end of the kill of player `id`. */
+  let told: { id: number; say: () => void } | undefined;
+  const tell = () => {
+    const t = told;
+    told = undefined;
+    t?.say();
+  };
 
   const share = (): number =>
     !k
@@ -159,6 +168,16 @@ export const createGlory = (): Glory => {
         l.e += dt * TICK_HZ;
         return (l.foe !== k?.foe && down(l.foe)) || (l.foe !== k?.foe && drop(l));
       });
+      if (told && (k?.foe !== told.id || k.cut !== undefined || k.e >= LED.SAY)) {
+        tell();
+      }
+    },
+    after(id, say) {
+      tell();
+      told = { id, say };
+      if (k?.foe !== id || k.cut !== undefined) {
+        tell();
+      }
     },
     mine: id =>
       (k?.foe === id && k.cut === undefined) || lying.some(l => l.foe === id && l.e >= KILL),
@@ -233,11 +252,6 @@ export const createGlory = (): Glory => {
       }
       return out;
     },
-    get move() {
-      return k?.move;
-    },
-  };
-};
     bleed(gore) {
       if (!k || k.cut !== undefined) {
         return;
@@ -275,3 +289,8 @@ export const createGlory = (): Glory => {
         shed[i] = due;
       });
     },
+    get move() {
+      return k?.move;
+    },
+  };
+};

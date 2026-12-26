@@ -412,6 +412,7 @@ export const play = (
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),
+    glory: parts.glory,
   });
 
   /** The frame's values, written over by its stages each frame. */

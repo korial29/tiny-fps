@@ -566,6 +566,8 @@ describe('createRenderer', () => {
       whirl: vi.fn(),
       plant: { n: 0, x: 0, y: 0, z: 0, yaw: 0, side: 1 },
       parried: vi.fn(),
+
+      blocked: () => {},
       grip: vi.fn(),
       steps: 0,
       phase: 0,

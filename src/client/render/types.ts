@@ -155,6 +155,8 @@ export interface Renderer {
   cheer(ids: number[]): void;
   /** The katana of player `id` struck a ball back, or his guard met a cut (`met`), seen `late` s before he is drawn there. */
   parried(id: number, late: number, met?: Fend): void;
+  /** The cut of the runner `id` is blocked by a guard (katana/stop.ts), told of before it is drawn. */
+  blocked(id: number): void;
   /** The xeno's vision (the own player is one): a grey-blue world, the enemies in sight glowing. */
   vision(on: boolean): void;
   /** The Hunter's local vision filter and the players it can detect. */

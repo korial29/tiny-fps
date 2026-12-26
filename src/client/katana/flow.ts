@@ -7,6 +7,8 @@ import { CUTS } from '../../shared/constants/blade';
 import { clamp } from '../../shared/maths/clamp';
 import { ease } from '../shape/ease';
 import { sinHash } from '../shape/sinhash';
+import { stopOn } from './stop';
+import type { Stop } from './stop';
 
 /** Each row [share of the swing, values...] of a cut: from the guard and back to it, then out of the last cut's link and into the next one's. */
 export interface Track {
@@ -39,6 +41,8 @@ export interface Flow {
    * cut down keep the keys its poses were set on (keys.ts DEED), alone and as one, with no lead.
    */
   exec: boolean;
+  /** The cut blocked by a guard (stop.ts): none otherwise. */
+  stop?: Stop;
 }
 export const createFlow = (seed = 0): Flow => ({
   ...{ cut: 0, heavy: false, prog: -1, from: 0, to: 0, rate: 0, n: 13 * seed },
@@ -82,6 +86,7 @@ export const flowOn = (
   if (prog < 0 || deed) {
     [f.cut, f.heavy, f.prog, f.exec] = [cut, !!p.heavy, prog < 0 ? -1 : prog, deed];
     [f.from, f.to, f.rate, f.off] = [0, 0, 0, []];
+    f.stop = undefined;
     return;
   }
   if (f.prog < 0) {
@@ -93,6 +98,8 @@ export const flowOn = (
     [f.from, f.to, f.rate] = flows ? [f.to, 0, f.rate] : [0, 0, 0];
     [f.cut, f.heavy, f.prog, f.n] = [cut, !!p.heavy, prog, f.n + 1];
     [f.off, f.exec] = [[], false];
+    // One told of before its own cut is drawn stays for it.
+    f.stop = f.stop?.from === Infinity ? f.stop : undefined;
     const now = drawn(cut, prog, f);
     // The leftover is worn off by its share at `prog`, a little already.
     const k = 1 - ease(prog / WORN);
@@ -100,6 +107,7 @@ export const flowOn = (
     return;
   }
   const d = Math.max(prog - f.prog, 0);
+  stopOn(f, prog);
   [f.prog, f.heavy] = [prog, !!p.heavy];
   if (prog < JOINED) {
     // The rest of a late press's way out goes on into the new cut's way in.

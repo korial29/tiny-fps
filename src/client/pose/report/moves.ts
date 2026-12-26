@@ -65,6 +65,8 @@ export interface Move {
   killer?: { blade: boolean; from: number };
   /** The cuts his katana's guard meets: [tick, how]. */
   fends?: [number, Fend][];
+  /** The ticks his own cut is blocked at (katana/stop.ts). */
+  blocks?: number[];
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
   drafts?: (k: number) => Draft[];
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
@@ -696,6 +698,12 @@ export const MOVES: Record<string, Move> = {
     ...{ secs: 2.5, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
     host: warding(0, [[20, 60]], [[60, 62]]),
   },
+  // A cut from the right blocked, and the one chained out of it blocked too.
+  cutblocked: {
+    ...{ secs: 2.6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: cutting(ROLE.MARINE, [20, 22, KEY.LEFT], [34, 36, 0]),
+    blocks: [31, 60],
+  },
   cutparried: {
     ...{ secs: 2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
     host: parried([20, 22, KEY.LEFT], 33),
@@ -732,6 +740,7 @@ export const ONLY: Record<string, string[]> = {
   guardblock: [],
   guardparry: [],
   guardcut: [],
+  cutblocked: [],
   cutparried: [],
   cutchain: [],
   cutchainfast: [],

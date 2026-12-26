@@ -29,6 +29,7 @@ import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { loadBrood } from '../../survival/kit';
 import { loadWeapons } from '../../weapons/kit';
+import { block } from '../../katana/stop';
 import { fend } from '../../katana/ward/state';
 import type { Solved } from './angles';
 import { contacts } from './contacts';
@@ -302,6 +303,11 @@ export const replay = (
     for (const [at, how] of m.fends ?? []) {
       if (at >= (i * TICK_HZ) / fps && at < ((i + 1) * TICK_HZ) / fps) {
         fend(r.ward, how);
+      }
+    }
+    for (const at of m.blocks ?? []) {
+      if (at >= (i * TICK_HZ) / fps && at < ((i + 1) * TICK_HZ) / fps) {
+        block(r.flow, true);
       }
     }
     const { s } = stance(r);

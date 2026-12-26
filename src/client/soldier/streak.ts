@@ -9,7 +9,7 @@ type Solved = ReturnType<typeof solve>;
 
 /** Marks `r`'s trail with the blade `ends` gives of the pose `s` drawn; `held`: the pose is not the cut's own this frame (halt.ts). */
 export const streak = (r: Runner, s: Solved, ends: (s: Solved) => Blade, held = false) => {
-  const [at, span] = stroking(r.p.cut ?? 0, r.prog, r.parry);
+  const [at, span] = stroking(r.p.cut ?? 0, r.prog, r.parry, r.flow);
   const posed = (p: number) => {
     const now = r.prog;
     r.prog = p;

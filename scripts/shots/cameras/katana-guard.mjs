@@ -65,3 +65,29 @@ export const katanaOpened = {
   },
   defaults: ['duelfp'],
 };
+// His own cut blocked, then the next one chained out of it (`katana-blocked`). --frames 90 --warmup 30.
+export const katanaBlocked = {
+  ...katanaDuel,
+  page: {
+    ...katanaDuel.page,
+    keys: [
+      ['LEFT', 0.97, 1.05],
+      ['FIRE', 1, 1.05],
+      ['LEFT', 2.17, 2.25],
+      ['FIRE', 2.2, 2.25],
+      ['FIRE', 2.4, 2.45],
+    ],
+    duel: { apart: 2, role: 'marine', keys: [['GUARD', 0.6, 3.6]] },
+  },
+  defaults: ['duelfp', 'duelside'],
+};
+// The pose report's moves by the real physics: the guard on a slow walk, a cut out of the guard.
+// --warmup 1 --frames 120 (--move is the page's own).
+const moved = move => ({
+  kind: 'scene',
+  page: { role: 'marine', body: 0, set: page.set, move },
+  cams,
+  defaults: ['guardfp', 'guardfront'],
+});
+export const katanaWalk = moved('guardwalk');
+export const katanaFrom = moved('guardcut');

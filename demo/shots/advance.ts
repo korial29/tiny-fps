@@ -34,6 +34,14 @@ export const advance = () => {
             st.own?.parried(met);
           }
           rd.parried(who.id, 0, met);
+          if (met === 'block') {
+            // A ref from before has neither.
+            const by = who === st.me ? st.foe! : st.me!;
+            (rd as Partial<typeof rd>).blocked?.(by.id);
+            if (by === st.me) {
+              (st.own as Partial<NonNullable<typeof st.own>> | undefined)?.blocked?.();
+            }
+          }
         },
       );
       pair.forEach((p, k) => (evs[k] |= p.ev));

@@ -18,8 +18,8 @@ export const fended = (
   at: Vec3 | undefined,
   to: {
     audio: Pick<ReturnType<typeof createAudio>, 'play'>;
-    body: Pick<Body, 'parried'>;
-    rd?: Pick<Renderer, 'parried'>;
+    body: Pick<Body, 'parried' | 'blocked'>;
+    rd?: Pick<Renderer, 'parried' | 'blocked'>;
   },
 ): void => {
   const own = m.who === you;
@@ -33,5 +33,14 @@ export const fended = (
     to.body.parried(met);
   } else {
     to.rd?.parried(m.who, INTERP_DELAY / 1000, met);
+  }
+  // Blocked, the blade of `m.by` stops on it; parried, his stumble tells it (katana/ward/state.ts).
+  if (m.parry) {
+    return;
+  }
+  if (m.by === you) {
+    to.body.blocked();
+  } else {
+    to.rd?.blocked(m.by);
   }
 };

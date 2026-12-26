@@ -7,6 +7,7 @@
 // model. No DOM, pure but for the state it keeps.
 
 import { SWAY, bentOwn } from '../katana/progress';
+import { block } from '../katana/stop';
 import { fend } from '../katana/ward/state';
 import { createGait } from '../gait/create';
 import { THROWN, bombIn, hookIn } from '../ninja/wind';
@@ -102,6 +103,7 @@ export const createBody = (world?: World): Body => {
         st.parry = 0;
       }
     },
+    blocked: () => block(st.flow),
     grip: k => (st.held = k),
     chain: out => (st.chained = out),
     whirl(out, eye, yaw, pitch, arc) {

@@ -75,7 +75,7 @@ export const duel = (p: PlayerState, i: Input): Strike => {
   p.pressed = fire;
   p.lock = Math.max(1, p.lock! - 1);
   // The katana stays in hand: a glory kill's two (room.ts) hold none.
-  [p.wield, p.swing, p.charge] = [!!p.blade, 0, 0];
+  [p.wield, p.swing, p.charge, p.chain] = [!!p.blade, 0, 0, false];
   return STRIKE.NONE;
 };
 
@@ -96,6 +96,6 @@ export const execute = (p: PlayerState): Strike => {
   const blade = p.exec === EXEC.KILLER && !!p.wield;
   p.cut = blade && at >= 0 ? [CUT.THRUST, CUT.SLASH][at] : p.cut;
   p.swing = blade && at >= 0 ? CUTS[p.cut!].ticks : Math.max(0, (p.swing ?? 0) - 1);
-  [p.wield, p.charge, p.heavy] = [blade, 0, false];
+  [p.wield, p.charge, p.heavy, p.chain] = [blade, 0, false, false];
   return STRIKE.NONE;
 };

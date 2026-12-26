@@ -90,6 +90,15 @@ export const cutOf = (keys: number, thrust = true): number => {
         : CUT.SLASH;
 };
 
+/**
+ * The cut chained after `cut` (the user, 2026-12-26: cuts that flow into each other), from where it
+ * leaves the blade: LEFT ends low on the right, so RIGHT, which ends on the left, whence the blade
+ * goes up for the SLASH, the hardest; a thrust and a slash end ahead, whence it goes round to LEFT.
+ * A special counts as its base cut. The keys pick the first cut only.
+ */
+export const chained = (cut: number): number =>
+  [CUT.LEFT, CUT.RIGHT, CUT.SLASH, CUT.LEFT][cut % SPECIAL_CUT];
+
 /** Whether the last blow of the xeno `p` is its claws' (BLOW), not its tail's: whose its `charge` is. */
 export const clawing = (p: Pick<PlayerState, 'cut'>): boolean =>
   p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R;

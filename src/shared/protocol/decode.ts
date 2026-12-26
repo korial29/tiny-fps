@@ -97,7 +97,8 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       lost: v.getUint8(o + 46) & 7,
       // While he is down the charge's byte carries his fall: he holds no weapon then.
       charge: (gun >> 13) & 127 ? 0 : v.getUint8(o + 47) & 63,
-      burst: (gun >> 13) & 127 ? 0 : v.getUint8(o + 47) >> 6,
+      burst: (gun >> 13) & 127 || (gun >> 22) & 1 ? 0 : v.getUint8(o + 47) >> 6,
+      chain: !((gun >> 13) & 127) && ((gun >> 22) & 1) === 1 && v.getUint8(o + 47) >> 6 === 1,
       fell: (gun >> 13) & 127 ? v.getUint8(o + 47) & 127 : 0,
       shred: (gun >> 13) & 127 ? v.getUint8(o + 47) >= 128 : false,
       lock: v.getUint8(o + 48) | ((v.getUint8(o + 51) & 1) << 8),

@@ -12,8 +12,8 @@ import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
 import { hairOf } from './hair';
 import type { Hair } from './hair';
-import { hingeOf } from './strip';
-import type { HunterStrip } from './strip';
+import { hingeOf, thighsOf } from './strip';
+import type { HunterStrip, Thighs } from './strip';
 import { CAP_BEND, PIT_BEND } from './data/animation';
 import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
@@ -164,6 +164,8 @@ export interface HunterBand {
 export interface HunterRig {
   pieces: HunterPiece[];
   bands: HunterBand[];
+  /** The strips under his belt and the thighs they lie on (stripTurns()); far, they are rigid. */
+  skirt?: { strips: HunterStrip[]; thighs: Thighs };
   /** What of the head moves on it: the dreadlocks (hair.ts), and the bare head's eyes open and shut, in the head's frame. */
   life?: { hair?: Hair; eyes?: number[]; shut?: number[] };
 }
@@ -253,6 +255,13 @@ const NECK_BONES = [
   [J.CHEST, J.NECK],
   [J.NECK, J.HEAD],
 ];
+/** The thighs under his strips: the same in every rig. */
+let thighs: Thighs | undefined;
+/** His thighs' skin (thighsOf()), each point's share of its thigh as his own hips' band has it (BENDS). */
+const hips = (parts: Record<string, number[]>) => {
+  const bend = [J.THIGH_L, J.THIGH_R].map(hip => BENDS.findIndex(([, b]) => b === hip));
+  return thighsOf(parts['Marine anatomy'], (p, side) => shareOf(p, bend[+(side > 0)]));
+};
 /** The rigs by level of detail, his zombie's three levels on. */
 export const rigs: Partial<Record<number, HunterRig>> = {};
 
@@ -437,8 +446,10 @@ export const hunterRig = (
       }
     }
   }
+  const strips = [...pieces.values()].flatMap(piece => piece.strip ?? []);
   return (rigs[at] = {
     ...(life && { life }),
+    ...(strips.length > 0 && { skirt: { strips, thighs: (thighs ??= hips(parts)) } }),
     pieces: [...pieces.keys()]
       .sort((a, b) => a - b)
       .map(k => Object.assign(pieces.get(k)!, talon ? { talon } : {})),

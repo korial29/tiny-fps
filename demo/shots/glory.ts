@@ -42,7 +42,8 @@ const staged = () => {
   const on = e >= 0 && e < EXEC.TICKS;
   Object.assign(me, { lock: on ? EXEC.TICKS - e : 0, foe: foeId, exec: on ? EXEC.KILLER : 0 });
   Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });
-  foe.ammo = 30;
+  // A xeno holds no gun.
+  foe.ammo = foeRole === ROLE.XENO ? -1 : 30;
   if (e >= EXEC.TICKS) {
     Object.assign(foe, { hp: 0, down: DOWN_TICKS - (e - EXEC.TICKS), lost: LIMB.BURST });
   }

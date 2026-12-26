@@ -273,7 +273,8 @@ export const animate = (
       }
       if (r.pinned) {
         [g[0], g[1]] = r.pinned;
-        r.loose ??= r.s && letFall(r.s);
+        // A xeno has none, and one put away stays so.
+        r.loose ??= r.s && r.stow < 0.5 ? letFall(r.s) : undefined;
         r.loose && (r.loose.t += dt);
       } else {
         r.loose = undefined;

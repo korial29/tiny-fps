@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GUARD_FULL } from '../../../shared/constants/blade';
+import { CUTS, GUARD_FULL, OPEN_TICKS } from '../../../shared/constants/blade';
 import { EYE } from '../../../shared/constants/core';
+import { CUT } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { DT, man, watch } from '../../../../test/body';
 import { createBody } from '../../body/create';
@@ -109,6 +110,33 @@ describe("the katana's held guard", () => {
     // The point up and off the one who parried.
     expect(d[1]).toBeGreaterThan(0.5);
     expect(off(f[119].s.pos[J.HAND_L], f[119].s.pos[J.HAND_R])).toBeLessThan(0.3);
+  });
+
+  it('keeps the katana in his own right hand as his cut is parried, the left one off it', () => {
+    const body = createBody();
+    const p = man({ blade: true, wield: true }) as PlayerState;
+    watch(p, 90, body);
+    const { ticks } = CUTS[CUT.LEFT];
+    for (let k = 0; k < 10; k++) {
+      Object.assign(p, { cut: CUT.LEFT, swing: ticks - k });
+      body.update(p, DT);
+    }
+    let before: number[] | undefined;
+    for (let k = OPEN_TICKS; k > -30; k--) {
+      Object.assign(p, { swing: 0, zap: k > 0, stun: Math.max(k, 0) });
+      body.update(p, DT);
+      const s = body.pose([0, EYE, 0], 0, 0)!;
+      const { at } = held(s, [0, EYE, 0]);
+      if (k === OPEN_TICKS - 9) {
+        expect(at[0]).toBeGreaterThan(0.15);
+        expect(off(s.pos[J.HAND_L], s.pos[J.HAND_R])).toBeGreaterThan(0.5);
+      }
+      // No jump as the stumble ends.
+      if (before && k < 4) {
+        expect(off(at, before)).toBeLessThan(0.12);
+      }
+      before = at;
+    }
   });
 
   it('is the same from the same inputs, and holds a moment past a hit', () => {

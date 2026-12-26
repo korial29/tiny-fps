@@ -25,6 +25,8 @@ export interface Ward {
   open: number;
   cut: number;
   prog: number;
+  /** Whether the katana stays in his hand through the stumble he is in: a parry's, not a shock's. */
+  kept: boolean;
   /** The cut last drawn, -1 for none, and the stumble last seen. */
   last: number;
   stun: number;
@@ -39,7 +41,7 @@ export const createWard = (id = 0, up = false): Ward => ({
     aside: 0,
   },
   ...{ hit: Infinity, kind: 'block', n: 0 },
-  ...{ open: Infinity, cut: 0, prog: -1, last: -1, stun: 0 },
+  ...{ open: Infinity, kept: false, cut: 0, prog: -1, last: -1, stun: 0 },
 });
 
 /** Its parts in Ward.s. */
@@ -58,7 +60,10 @@ export const wardOn = (w: Ward, p: PlayerState, prog: number, dt: number): void 
   w.aside += (Math.min(aside, 1) - w.aside) * (1 - Math.exp(-8 * dt));
   w.hit += dt;
   w.open = w.open < FLUNG_FOR ? w.open + dt : Infinity;
-  if (p.stun > w.stun && p.zap && p.wield && w.last >= 0 && prog < 0 && !p.down) {
+  if (p.stun > w.stun) {
+    w.kept = !!p.zap && !!p.wield && w.last >= 0 && prog < 0 && !p.down;
+  }
+  if (p.stun > w.stun && w.kept) {
     // His blade stopped in its cut and thrown aside: from where it was.
     [w.open, w.prog] = [0, w.last];
   }

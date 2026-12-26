@@ -55,3 +55,13 @@ export const katanaDuel = {
   },
   defaults: ['duelside', 'duelfp'],
 };
+// The other side of it: the runner's own cut parried by the foe's fresh guard. --frames 90 --warmup 30.
+export const katanaOpened = {
+  ...katanaDuel,
+  page: {
+    ...katanaDuel.page,
+    keys: katanaDuel.page.duel.keys.slice(0, 2),
+    duel: { apart: 2, role: 'marine', keys: [['GUARD', 1.05, 1.8]] },
+  },
+  defaults: ['duelfp'],
+};

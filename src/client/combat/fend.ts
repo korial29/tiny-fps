@@ -1,0 +1,29 @@
+// The katana's guard met by a cut, seen and heard (the user, 2026-12-26; shared/gun/guard.ts).
+import type { ServerText } from '../../shared/protocol/text';
+import { INTERP_DELAY } from '../../shared/constants/core';
+import type { Vec3 } from '../mesh';
+import type { Body } from '../body/types';
+import type { Renderer } from '../render/types';
+import { SOUND } from '../sfx/sounds';
+import type { createAudio } from '../sfx/audio';
+import { PARRY_DB } from './constants';
+
+/** The blade of `m.who` snaps to its block and rings, where he stands (`at`; the own player's, in his ears). */
+export const fended = (
+  m: Extract<ServerText, { t: 'fend' }>,
+  you: number,
+  at: Vec3 | undefined,
+  to: {
+    audio: Pick<ReturnType<typeof createAudio>, 'play'>;
+    body: Pick<Body, 'parried'>;
+    rd?: Pick<Renderer, 'parried'>;
+  },
+): void => {
+  const own = m.who === you;
+  to.audio.play(SOUND.KATANA_PARRY, own ? undefined : at, PARRY_DB.ring, m.parry ? 1.12 : 0.85);
+  if (own) {
+    to.body.parried();
+  } else {
+    to.rd?.parried(m.who, INTERP_DELAY / 1000);
+  }
+};

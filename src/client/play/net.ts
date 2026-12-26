@@ -31,6 +31,7 @@ import { tell } from '../ragdoll/blows';
 import { killFeedback } from '../combat/kill';
 import { PARRY_DB } from '../combat/constants';
 import { headFeedback } from '../combat/head';
+import { fended } from '../combat/fend';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
@@ -600,6 +601,9 @@ export const createNet = (
       st.msg = 'Room is full';
     } else if (m?.t == 'hurt') {
       hud.hurtFrom(m.x, m.z);
+    } else if (m?.t == 'fend') {
+      const at = predictor.others(performance.now()).find(p => p.id === m.who);
+      fended(m, st.you.id, at && [at.x, at.y + 1.2, at.z], { audio, body, rd });
     } else if (m?.t == 'head') {
       headFeedback(hud, audio);
     } else if (m?.t == 'bot') {

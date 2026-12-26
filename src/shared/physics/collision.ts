@@ -118,6 +118,8 @@ export interface Body {
    * or a ceiling (span()): one who drops on a head slides off it.
    */
   soft?: boolean;
+  /** An enemy of the mover's: the katana's cuts step toward him (gun/lunge.ts stepIn()). */
+  foe?: boolean;
 }
 
 /** The offset from the closest point of a body's axis to (x, z), and the height of its bottom there. */

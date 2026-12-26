@@ -47,7 +47,7 @@ import type { World } from './world';
 import { STRIKE } from './gun/strike';
 import type { Strike } from './gun/strike';
 import { beast, duel, sabering } from './gun/melee';
-import { launch } from './gun/lunge';
+import { launch, stepIn } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
 import { loosen } from './gun/spread';
 import { FIRED, pull } from './flak/trigger';
@@ -468,6 +468,7 @@ const act = (
   if (p.wield && next && !busy) {
     p.cut = chained(p.cut ?? 0);
     [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
+    stepIn(p, w, bodies, !!(i.keys & KEY.BACK));
     return STRIKE.NONE;
   }
   // With the katana in hand and no swing, G or the right button (SPECIAL alone) cuts the ARC, from
@@ -503,7 +504,9 @@ const act = (
     } else if (p.wield && !p.swing) {
       p.cut = cutOf(i.keys, !kit.hunter);
       [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
-      launch(p);
+      if (!kit.hunter) {
+        stepIn(p, w, bodies, !!(i.keys & KEY.BACK));
+      }
     } else if (p.rifled && kit.hunter) {
       // The Hunter's disc (the user, 2026-11-23: a weapon of its own, on key 4): thrown on FIRE,
       // it comes back like a boomerang (Room.fly()); thrown again only once it is back in the hand.

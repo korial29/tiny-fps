@@ -65,4 +65,62 @@ describe('prediction against the room with soft player collision', () => {
     expect(me.z - friend.state.z).toBeGreaterThan(2 * PLAYER_R - 0.06);
     expect(me.z - friend.state.z).toBeLessThan(2 * PLAYER_R);
   });
+
+  it('agrees exactly on the step in of a cut toward a standing foe', () => {
+    const room = new Room({}, ROOFTOPS);
+    const conn: Conn & { bins: ArrayBuffer[] } = {
+      bins: [],
+      send: d => typeof d !== 'string' && conn.bins.push(d),
+    };
+    const other: Conn = { send: () => {} };
+    for (const [c, name] of [
+      [conn, 'me'],
+      [other, 'foe'],
+    ] as const) {
+      room.connect(c);
+      room.receive(c, JSON.stringify({ t: 'join', name }));
+    }
+    const me = room['peers'].get(conn)!.state;
+    const foe = room['peers'].get(other)!;
+    Object.assign(me, { x: 6, y: 10, z: 72, vx: 0, vy: 0, vz: 0, blade: true, wield: true });
+    Object.assign(foe.state, { x: 6, y: 10, z: 69.4, vx: 0, vy: 0, vz: 0 });
+    room.tick();
+    const pred = createPredictor(world);
+    pred.you(
+      0,
+      0,
+      undefined,
+      new Map([
+        [0, 0],
+        [foe.info.id, 1],
+      ]),
+    );
+    let seen = 0;
+    const feed = (k: number) => {
+      for (; seen < conn.bins.length; seen++) {
+        pred.snapshot(decodeSnapshot(conn.bins[seen])!, k * STEP);
+      }
+    };
+    feed(0);
+    let checked = 0;
+    // Up to the strike, whose shock moves the foe.
+    for (let k = 1; k <= 14; k++) {
+      const keys = KEY.BLADE | (k === 1 ? KEY.FIRE : 0);
+      const input = pred.step({ keys, yaw: 0, pitch: 0 }, k * STEP);
+      room.receive(conn, encodeInput(input));
+      room.tick();
+      const guess = pred.me(1);
+      const last = conn.bins.at(-1);
+      const host = last && decodeSnapshot(last)!.players.find(p => p.id === 0);
+      if (guess && host && host.ack === input.seq) {
+        checked++;
+        for (const f of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'swing'] as const) {
+          expect(guess[f], `${f} at step ${k}`).toBe(host[f]);
+        }
+      }
+      feed(k);
+    }
+    expect(checked).toBeGreaterThan(5);
+    expect(72 - me.z).toBeGreaterThan(0.6);
+  });
 });

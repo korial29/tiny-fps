@@ -21,8 +21,13 @@ const solidOf = (p: Other): boolean => !p.down && !p.lock && p.mode !== MODE.RID
  * runs, the client's prediction the latest snapshot's: the same float32 values while they stand.
  * The Dreadnought (boss/dread/) is as wide as its hull, and no man pushes it;
  * nor does it push a man it has thrown off (stun): it goes on past him, and his way stays the same on both sides.
+ * `foe` tells his enemies (Body.foe).
  */
-export const crowd = (players: readonly Other[], me: Other): Body[] =>
+export const crowd = (
+  players: readonly Other[],
+  me: Other,
+  foe: (id: number) => boolean = () => false,
+): Body[] =>
   solidOf(me) && !me.dread
     ? players
         .filter(q => q.id !== me.id && solidOf(q) && !(q.dread && me.stun))
@@ -32,5 +37,6 @@ export const crowd = (players: readonly Other[], me: Other): Body[] =>
           r: q.dread ? DREAD_BOX[0] : PLAYER_R,
           h: q.dread ? DREAD_BOX[1] : heightOf(q),
           soft: true,
+          foe: foe(q.id),
         }))
     : [];

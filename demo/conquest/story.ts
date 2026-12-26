@@ -119,6 +119,14 @@ export const BOSS_BRIEFS = {
     goal: (minutes: number): string =>
       `Bring down the Dreadnought: empty its two bars, behind its armour then at its bare core, and execute it. If the ${minutes} minutes run out, it is a defeat.`,
   },
+  // docs/KAZEHIME.md
+  kazehime: {
+    foe: 'Kazehime, goddess of the wind of the Hyōkō',
+    stake:
+      'Her chapel: bring Kazehime down and the Hyōkō surrender all their land. A defeat only costs the turn.',
+    goal: (minutes: number): string =>
+      `Bring down Kazehime: empty her two bars, breaking her shrines first, then riding the wind to her, and execute her. If the ${minutes} minutes run out, it is a defeat.`,
+  },
 } as const;
 
 /**
@@ -141,6 +149,18 @@ export const DREADNOUGHT_ADVICE: Readonly<Record<number, string>> = {
     'Their iron giant stands in its yard! Its front laughs at your fire. Get round it, break its back, and tear out that burning heart!',
   [ROLE.NINJA]:
     'Even a mountain of iron has a side it cannot watch. Let it turn toward your allies, then strike the fire it carries on its back.',
+};
+
+/**
+ * The advisor's words before Kazehime, by the player's faction; no Hyōkō line: the chapel is their
+ * own capital. Both give her weakness: the shrines, then the wind. Typed only: no voice has read
+ * them yet.
+ */
+export const KAZEHIME_ADVICE: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]:
+    'Their wind goddess waits in the chapel, commander. Down her priests and break the three shrines first. Then, in the storm, ride the wind up to her and strike.',
+  [ROLE.HUNTER]:
+    'A goddess made of wind! Gut her priests and smash her shrines first! Then throw yourself on the rising wind and rip her out of her own sky!',
 };
 
 /** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */

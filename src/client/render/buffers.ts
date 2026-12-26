@@ -32,8 +32,8 @@ export interface Buffers {
 }
 
 /** Bytes each of the frame's buffers starts with on the map `def`. */
-export const tailOf = (def: Pick<WorldDef, 'den' | 'yard'>): number =>
-  def.den || def.yard ? BOSS_TAIL : TAIL;
+export const tailOf = (def: Pick<WorldDef, 'den' | 'yard' | 'altar'>): number =>
+  def.den || def.yard || def.altar ? BOSS_TAIL : TAIL;
 
 /** `start`: bytes the frame's vertices have room for from the start (tailOf()). */
 export const createBuffers = (

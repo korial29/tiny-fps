@@ -1,7 +1,7 @@
-// A boss's fight in the room (boss/), the Dictator's, the Jarl's or the Dreadnought's: the bots in and out, where he stands and what he holds in
+// A boss's fight in the room (boss/), the Dictator's, the Jarl's, the Dreadnought's or Kazehime's: the bots in and out, where he stands and what he holds in
 // each phase, his health taken from his own bars, and his guards lying where they fell. Throne
 // (boss/match.ts) keeps the state; this moves the bodies by it. What he does in each phase is in
-// room/boss/: the Dictator's acts (saber.ts, storm.ts, shell.ts), the Jarl's (jarl/), the Dreadnought's (dread/), his flight, his execution, and the keys his
+// room/boss/: the Dictator's acts (saber.ts, storm.ts, shell.ts), the Jarl's (jarl/), the Dreadnought's (dread/), Kazehime's (kaze/), his flight, his execution, and the keys his
 // acts leave his bot, whose choices are bot/boss/'s.
 import { DOWN_TICKS } from '../constants/guns';
 import { GLORY_HP } from '../constants/health';
@@ -13,6 +13,7 @@ import { plateOf, through } from '../boss/dread/armour';
 import { DREAD_BRUNT } from '../boss/dread/data';
 import { struck } from '../boss/hunt';
 import { BRUNT, GRAB } from '../boss/jarl/data';
+import { AIR, HEIGHT, KAZE_BRUNT, SHRINE } from '../boss/kaze/data';
 import { BOSSES } from '../boss/kinds';
 import type { Throne } from '../boss/match';
 import { toward, turn } from '../bot/geometry';
@@ -26,6 +27,8 @@ import { dreadnought } from './boss/dread';
 import { rain } from './boss/dread/blows';
 import { gliding } from './boss/flight';
 import { jarl } from './boss/jarl';
+import { kazehime } from './boss/kaze';
+import { broken } from './boss/kaze/shrines';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
@@ -70,6 +73,9 @@ const ARMS: Record<number, Partial<PlayerState>> = {
   // Nor the Dreadnought's gun, missiles and laser.
   [PHASE.FORTRESS]: UNARMED,
   [PHASE.CORE]: UNARMED,
+  // Nor Kazehime's fans: the blades of wind are her acts' alone.
+  [PHASE.SUMMONING]: UNARMED,
+  [PHASE.EYE]: UNARMED,
 };
 
 /** One bot in on `side`, its name and picks given; the player it made. */
@@ -86,11 +92,16 @@ const recruit = (
   return room.peers.get(conn);
 };
 
+/** What the `k`-th of a wave's bodies is called: a guard, or Kazehime's priests, then their shrines. */
+const nameOf = (throne: Throne, k: number): string =>
+  throne.kind !== 'kazehime' ? 'Guard' : k < SHRINE.n ? 'Priest' : 'Shrine';
+
 /** Player `p` out of the room, as a bot that leaves. */
 const out = (room: Room, p: Player): void => {
   room.peers.delete(p.conn);
   room.ctf.leave(p.info.id);
   room.freed.add(p.info.id);
+  room.minds.delete(p.info.id);
 };
 
 /**
@@ -132,13 +143,18 @@ export const levy = (room: Room): void => {
       }
       throne.appoint([{ id: p.info.id, team: DICTATOR, bot: true, since: p.since }]);
     } else if (!full && throne.owed) {
-      const role = throne.guardRole(throne.guards.length);
+      const k = throne.guards.length;
+      const role = throne.guardRole(k);
       const rank = rankFrom(lead.info.rank ?? 1);
-      const p = recruit(room, 'Guard', { role, rank }, DICTATOR);
+      const p = recruit(room, nameOf(throne, k), { role, rank }, DICTATOR);
       if (!p) {
         return;
       }
       throne.enlisted(p.info.id);
+      if (throne.kind === 'kazehime' && k >= SHRINE.n) {
+        // A shrine's body plays nothing and never steps (kaze/shrines.ts holds it).
+        room.minds.set(p.info.id, () => null);
+      }
     } else if (!full && mine.length < allies) {
       room.enlist(players, ATTACKERS);
     } else {
@@ -158,10 +174,12 @@ const seat = (room: Room, throne: Throne, p: Player): void => {
   const lair = lairOf(room.mapName, room.world.def, throne.kind);
   // In his shell he floats over the arena's floor; stunned on his last bar he is down on it.
   const floats = throne.phase === PHASE.SHELL && throne.act !== ACT.BROKEN;
+  // Kazehime is over her altar from the start.
+  const hangs = throne.kind === 'kazehime' && throne.air;
   const [x, y, z, yaw] = throne.phase === PHASE.THRONE ? lair.throne : lair.arena;
   Object.assign(p.state, {
     x: Math.fround(x),
-    y: Math.fround(y + (floats ? FLOAT : 0)),
+    y: Math.fround(y + (floats ? FLOAT : hangs ? HEIGHT.altar : 0)),
     z: Math.fround(z),
     yaw: Math.fround(norm(yaw)),
     vx: 0,
@@ -170,7 +188,7 @@ const seat = (room: Room, throne: Throne, p: Player): void => {
   });
   arm(throne, p);
   [throne.seated, throne.leapt] = [true, undefined];
-  throne.air = floats || (throne.air && throne.phase === PHASE.STORM);
+  throne.air = floats || hangs || (throne.air && throne.phase === PHASE.STORM);
   room.ctf.place(p.info.id, p.state);
 };
 
@@ -223,6 +241,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     jarl(room, throne, p, reds, ended);
   } else if (throne.kind === 'dreadnought') {
     dreadnought(room, throne, p, reds, ended);
+  } else if (throne.kind === 'kazehime') {
+    kazehime(room, throne, p, reds, ended);
   }
   // A knee or a stun ends the saber lock he was in; an execution holds him to its end.
   if (q.lock && !taken && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
@@ -279,7 +299,10 @@ export const reign = (room: Room, players: readonly Player[]): void => {
       room.roster();
     }
   }
-  throne.left = throne.guards.filter(up).length;
+  throne.left =
+    throne.kind === 'kazehime'
+      ? throne.kaze.shrines.filter(s => s.id >= 0).length
+      : throne.guards.filter(up).length;
   const boss = room.players().find(p => p.info.id === throne.boss);
   if (!boss) {
     return;
@@ -288,6 +311,7 @@ export const reign = (room: Room, players: readonly Player[]): void => {
   boss.state.giant = throne.kind === 'jarl' || undefined;
   // The Dreadnought's, for the bodies too (physics/crowd.ts).
   boss.state.dread = throne.kind === 'dreadnought' || undefined;
+  boss.state.kaze = throne.kind === 'kazehime' || undefined;
   if (!throne.seated) {
     seat(room, throne, boss);
   }
@@ -296,21 +320,33 @@ export const reign = (room: Room, players: readonly Player[]): void => {
 
 /**
  * Whether player `id` is no target for the bots: the Dictator on his throne, out of the fight
- * (the user, 2026-12-19).
+ * (the user, 2026-12-19); Kazehime behind her shrines, and a shrine whose priest is up.
  */
-export const aloof = (room: Room, id: number): boolean =>
-  room.ctf.boss?.boss === id && room.ctf.boss.phase === PHASE.THRONE;
+export const aloof = (room: Room, id: number): boolean => {
+  const throne = room.ctf.boss;
+  return (
+    !!throne &&
+    ((throne.boss === id && (throne.phase === PHASE.THRONE || throne.sealed())) ||
+      throne.kaze.shrines.some(s => s.id === id && s.priest >= 0))
+  );
+};
 
 /**
  * What a hit of `hp` that kills any man outright (Infinity: a full-drawn arrow, a harpoon, a car's
- * charge) takes from the Jarl, BRUNT, or the Dreadnought, DREAD_BRUNT; every other hit and body, `hp` itself.
+ * charge) takes from the Jarl, BRUNT, the Dreadnought, DREAD_BRUNT, or Kazehime, KAZE_BRUNT; every other hit and body, `hp` itself.
  */
 export const brunt = (room: Room, foe: Player, hp: number): number => {
   const throne = room.ctf.boss;
   if (hp !== Infinity || !throne || throne.boss !== foe.info.id || throne.slain()) {
     return hp;
   }
-  return throne.kind === 'jarl' ? BRUNT : throne.kind === 'dreadnought' ? DREAD_BRUNT : hp;
+  return throne.kind === 'jarl'
+    ? BRUNT
+    : throne.kind === 'dreadnought'
+      ? DREAD_BRUNT
+      : throne.kind === 'kazehime'
+        ? KAZE_BRUNT
+        : hp;
 };
 
 /**
@@ -342,6 +378,12 @@ const plated = (throne: Throne, foe: Player, lost: number, by: Player, fell: num
   return lost * through(plate);
 };
 
+/** Whether red `q` strikes Kazehime from the air, up an updraft (boss/kaze/data.ts AIR). */
+const airy = (room: Room, throne: Throne, q: PlayerState): boolean =>
+  throne.phase === PHASE.EYE &&
+  !q.ground &&
+  q.y >= lairOf(room.mapName, room.world.def, throne.kind).arena[1] + AIR.over;
+
 /** The others strike the Jarl while he holds a red: GRAB.free points, and he lets go, on his knee. */
 const pry = (throne: Throne, by: number, lost: number): void => {
   const r = throne.jarl;
@@ -358,6 +400,11 @@ const pry = (throne: Throne, by: number, lost: number): void => {
  */
 export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player, fell = 0): number => {
   const throne = room.ctf.boss;
+  const shrine = throne?.kaze.shrines.find(s => s.id === foe.info.id);
+  if (shrine) {
+    broken(shrine, lost, by);
+    return 0;
+  }
   if (!throne || throne.boss !== foe.info.id || throne.slain()) {
     return lost;
   }
@@ -369,6 +416,9 @@ export const bossBlow = (room: Room, foe: Player, lost: number, by?: Player, fel
   } else if (by && by !== foe && lost > 0) {
     struck(throne.hunt, by.info.id, lost, throne.now);
     const [p, q] = [foe.state, by.state];
+    const aired = airy(room, throne, q);
+    throne.kaze.aired = aired;
+    lost *= aired ? AIR.hurt : 1;
     throne.hurt(lost, byHand(by), toward(p.x, p.z, q.x, q.z), room.ticks);
     pry(throne, by.info.id, lost);
   }

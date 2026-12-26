@@ -73,6 +73,15 @@ export const [AWAY_PAST, JARL_WAIT, BOUND_IN] = [0.8, 5, 1];
  */
 export const [DREAD_BLADES, DREAD_GUNS, DUCK_AHEAD, DUCK_PAST] = [2, 9, 16, 8];
 export const [DWELT, DREAD_OUT] = [60, 4.4];
+/**
+ * Against Kazehime (kaze.ts): a priest leaves his shrine for a red within PRIEST_FAR of it. In the eye red keeps
+ * EYE_IN from its edge, its guns EYE_GUNS from its middle, its blades EYE_BLADES, near the updrafts; up one, a bot
+ * goes at her from RIDE_UP metres. It jumps a flat blade GALE_JUMP ticks before it comes, and leaves GALE_SIDE more
+ * than a body's room beside an upright one.
+ */
+export const PRIEST_FAR = 8;
+export const [EYE_IN, EYE_GUNS, EYE_BLADES, RIDE_UP] = [2, 5, 3.5, 3.5];
+export const [GALE_JUMP, GALE_SIDE] = [13, 0.05];
 /** Red's blades wait that far from the storm's middle, on red's side, till he sinks. */
 export const STORM_WAIT = 8;
 

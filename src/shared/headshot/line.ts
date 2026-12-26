@@ -15,8 +15,9 @@ type Vec3 = readonly [number, number, number];
  * radius does not widen HEAD_R: the head is the line's, a precise target.
  */
 export const headOn = (f: PlayerState, o: Vec3, d: Vec3, reach: number): boolean => {
-  if (f.dread) {
-    // A machine: no head (its reactor is its weak spot, boss/dread/armour.ts).
+  if (f.dread || f.kaze || f.shrine) {
+    // A machine: no head (its reactor is its weak spot, boss/dread/armour.ts). Nor for a goddess or a shrine:
+    // the hits from the air are what counts more on her (boss/kaze/data.ts AIR).
     return false;
   }
   const [r, h] = headOf(f);

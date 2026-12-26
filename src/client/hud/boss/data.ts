@@ -9,6 +9,7 @@ export const NAMES: Readonly<Record<BossKind, string>> = {
   dictator: 'The Dictator',
   jarl: 'The Jarl',
   dreadnought: 'The Dreadnought',
+  kazehime: 'Kazehime',
 };
 
 /** In its place while he hunts this player, and the rest of the warning. */
@@ -24,6 +25,8 @@ export const PHASE_NAMES: Readonly<Record<number, string>> = {
   [PHASE.RAGE]: 'THE RAGE',
   [PHASE.FORTRESS]: 'THE FORTRESS',
   [PHASE.CORE]: 'THE CORE',
+  [PHASE.SUMMONING]: 'THE SUMMONING',
+  [PHASE.EYE]: 'THE EYE OF THE CYCLONE',
 };
 
 /** The phases of `kind` with a bar, a segment each, in their order. */
@@ -73,7 +76,27 @@ export const ACT_LINES: Readonly<Record<number, string>> = {
   [ACT.SLAM]: 'JUMP THE WAVE',
   [ACT.BEAM_WIND]: 'A LASER · CROUCH OR TAKE COVER',
   [ACT.BEAM]: 'GET UNDER THE BEAM',
+  // Kazehime's (docs/KAZEHIME.md).
+  [ACT.SUMMON]: 'THE WIND TAKES SHAPE · GET READY',
+  [ACT.CRESCENTS]: 'WIND BLADES · FLAT: JUMP · TALL: ASIDE',
+  [ACT.GUST]: 'A GUST · TAKE COVER OR RUN AGAINST IT',
+  [ACT.FALLEN]: 'SHE HAS FALLEN · STRIKE',
+  [ACT.FEATHERS]: 'FEATHERS · STEP BETWEEN THEM',
+  [ACT.WHEEL]: 'THE WHEEL · STAND IN A DOOR',
+  [ACT.DIVE_WIND]: 'SHE DIVES · LEAVE THE LANE',
+  [ACT.DIVE]: 'SHE DIVES · LEAVE THE LANE',
+  [ACT.SPENT]: 'SPENT · STRIKE',
 };
+
+/** The lines Kazehime has in place of a man's; between her attacks, behind her shrines, past them, in the eye, and while an updraft blows. */
+export const HER_LINES: Readonly<Record<number, string>> = {
+  [ACT.KNEEL]: 'ON HER KNEE · STRIKE',
+  [ACT.RISE]: 'SHE RISES · STAND BACK',
+};
+export const shrinesLine = (left: number): string => `BREAK THE SHRINES · ${left} LEFT`;
+export const BARE_LINE = 'HER SHRINES ARE GONE · STRIKE';
+export const EYE_LINE = 'STAY IN THE EYE';
+export const RIDE_LINE = 'RIDE THE WIND TO HER';
 
 /** The lines the Dreadnought has in place of a man's, and between its attacks where to hit it, by its phase. */
 export const IT_LINES: Readonly<Record<number, string>> = {

@@ -51,7 +51,7 @@ const FACES: Face[] = [
 const UP: Vec3 = [0, 1, 0];
 
 /** The masonry over red's box lo..hi into `o`, in red's stone or blue's. */
-const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
+export const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
   const seed = Math.round(lo[0] * 13 + lo[2] * 7 + hi[1] * 3) % 9973;
   const hd = BLOCK.depth / 2;
   const paint = (burnt: number) => (p: Vec3, m: Vec3) => stone(p, m, red, burnt);

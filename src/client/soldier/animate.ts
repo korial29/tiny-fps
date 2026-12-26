@@ -66,6 +66,8 @@ import { jarlKit } from '../jarl/kit';
 import { holderOf, jarlOf, toldOf } from '../jarl/state';
 import { dreadKit } from '../dread/kit';
 import { dreadOf, toldOf as machineTold } from '../dread/state';
+import { kazeKit } from '../kaze/kit';
+import { kazeOf, toldOf as goddessTold } from '../kaze/state';
 import { haltOn, smite } from './halt';
 export { FLINCH } from './data/animate';
 
@@ -86,6 +88,13 @@ const machine = (r: Runner, p: PlayerState, dt: number): void => {
       dreadOf(p.id) && machineTold()
         ? dreadKit.on?.(r.machine, p, dt, { doom: r.doom, killer: r.with })
         : undefined;
+  }
+};
+
+/** Kazehime's fight on her runner `r`, `dt` seconds on (kaze/acts/): nothing for anyone else. */
+const goddess = (r: Runner, p: PlayerState, dt: number): void => {
+  if (r.goddess || kazeOf(p.id)) {
+    r.goddess = kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom) : undefined;
   }
 };
 
@@ -411,7 +420,7 @@ export const animate = (
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
         const on = book.get(p.foe ?? -1);
-        r.stooped = !!on?.deed || !!on?.giant || !!on?.machine;
+        r.stooped = !!on?.deed || !!on?.giant || !!on?.machine || !!on?.goddess;
         r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else if (r.exe !== undefined) {
         const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;
@@ -478,7 +487,8 @@ export const animate = (
       hanging(r, p, dt);
       giant(r, p, dt);
       machine(r, p, dt);
-      if ((r.giant || r.machine) && p.down) {
+      goddess(r, p, dt);
+      if ((r.giant || r.machine || r.goddess) && p.down) {
         // He tips over from his knees (stance.ts), no rag.
         r.slain ??= { at: [p.x, p.y, p.z], t: 0 };
       }
@@ -489,6 +499,7 @@ export const animate = (
       brood.rouse?.(made, p, dt, book);
       giant(made, p, dt);
       machine(made, p, dt);
+      goddess(made, p, dt);
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;

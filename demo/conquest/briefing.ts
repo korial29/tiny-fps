@@ -27,6 +27,7 @@ import {
   BOSS_BRIEFS,
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
+  KAZEHIME_ADVICE,
   NO_PERK,
   OFFENSIVE_ADVICE,
   OFFENSIVE_GOAL,
@@ -102,13 +103,18 @@ type CapitalBoss = keyof typeof BOSS_BRIEFS;
 const BOSS_READ: Readonly<Record<CapitalBoss, Readonly<Partial<Record<FactionKey, Reading>>>>> = {
   jarl: { terran: 'jarl-terran', hyoko: 'jarl-hyoko' },
   dreadnought: { krigare: 'dreadnought-krigare', hyoko: 'dreadnought-hyoko' },
+  kazehime: { terran: 'kazehime-terran', krigare: 'kazehime-krigare' },
 };
 
 /** The capital's boss the match waiting fights, if any. */
 const bossOfPending = (p: Pending) => (p.mode == 'boss' ? bossAt(p.territory) : undefined);
 
 /** The advisors' words before each capital's boss. */
-const BOSS_ADVICE = { jarl: JARL_ADVICE, dreadnought: DREADNOUGHT_ADVICE };
+const BOSS_ADVICE = {
+  jarl: JARL_ADVICE,
+  dreadnought: DREADNOUGHT_ADVICE,
+  kazehime: KAZEHIME_ADVICE,
+};
 
 /** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
 export const readingsOf = (c: Conquest): Reading[] => {

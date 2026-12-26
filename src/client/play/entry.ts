@@ -7,6 +7,7 @@ import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
 import { dreadKit, loadDread } from '../dread/kit';
+import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
@@ -174,9 +175,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const played = mode;
     const drawn = seed;
     const progress = ranked;
-    /** The Jarl or the Dreadnought is fought: its model and its acts come in a chunk of their own (jarl/kit.ts, dread/kit.ts), built behind the loading screen. */
+    /** The Jarl, the Dreadnought or Kazehime is fought: its model and its acts come in a chunk of their own (jarl/kit.ts, dread/kit.ts, kaze/kit.ts), built behind the loading screen. */
     const giant = played === 'boss' && chief === 'jarl';
     const robot = played === 'boss' && chief === 'dreadnought';
+    const goddess = played === 'boss' && chief === 'kazehime';
     const loader = createLoader(container, defOf(key, played, drawn));
     let live: Scene | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
@@ -250,6 +252,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
+            ...((goddess && kazeKit.steps?.()) || []),
           ];
           stepwise(
             // Each build done moves the bar.
@@ -267,8 +270,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             () => !live,
           );
         };
-        // Survival's crawlers and zombies too, before its first wave; the Jarl and the Dreadnought before they are seen.
-        const load = giant ? loadJarl : robot ? loadDread : undefined;
+        // Survival's crawlers and zombies too, before its first wave; the bosses of the capitals before they are seen.
+        const load = giant ? loadJarl : robot ? loadDread : goddess ? loadKaze : undefined;
         withMode(load ? () => void load().then(build, lose) : build);
       }, lose);
     }, lose);

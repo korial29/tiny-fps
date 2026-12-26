@@ -1,4 +1,5 @@
-// The music of the bosses' fights: the Dreadnought's (dread/songs.ts; docs/DREADNOUGHT.md, 2026-12-25), a march
+// The music of the bosses' fights: Kazehime's (kaze/songs.ts; docs/KAZEHIME.md, 2026-12-26), a rite in a Japanese
+// scale, then torn; the Dreadnought's (dread/songs.ts; docs/DREADNOUGHT.md, 2026-12-25), a march
 // in two variations; the Jarl's (jarl/songs.ts; docs/JARL.md, 2026-12-25) is a war theme of
 // his own, two variations; the rest is the Dictator's.
 // The music of the Dictator's fight (boss/, the conquest's final boss; the user, 2026-12-19: a final
@@ -8,7 +9,7 @@
 import { PHASE } from '../../../shared/boss/data';
 
 /** The variations: his throne (phase 1), his saber (2), his storm (3; the user, 2026-12-24), his shell (4),
- * whose tune was written for the bunker it replaced and keeps its name; the Jarl's axe and his claws; the Dreadnought whole, then bare. */
+ * whose tune was written for the bunker it replaced and keeps its name; the Jarl's axe and his claws; the Dreadnought whole, then bare; Kazehime called, then in the eye. */
 export type TuneId =
   | 'throne'
   | 'saber'
@@ -17,17 +18,20 @@ export type TuneId =
   | 'hunt'
   | 'rage'
   | 'fortress'
-  | 'core';
+  | 'core'
+  | 'rite'
+  | 'eye';
 
 /** A variation, or the one-bar fill into it (none into the throne nor the hunt: the fight starts there). */
-export type PieceId = DictatorPiece | JarlPiece | DreadPiece;
+export type PieceId = DictatorPiece | JarlPiece | DreadPiece | KazePiece;
 export type DictatorPiece =
-  | Exclude<TuneId, 'hunt' | 'rage' | 'fortress' | 'core'>
+  | Exclude<TuneId, 'hunt' | 'rage' | 'fortress' | 'core' | 'rite' | 'eye'>
   | 'saber-in'
   | 'storm-in'
   | 'bunker-in';
 export type JarlPiece = 'hunt' | 'rage-in' | 'rage';
 export type DreadPiece = 'fortress' | 'core-in' | 'core';
+export type KazePiece = 'rite' | 'eye-in' | 'eye';
 
 /** Every piece the Dictator's chunk renders, in the order the page's idle time renders them: the first heard first. */
 export const PIECES: readonly DictatorPiece[] = [
@@ -46,6 +50,9 @@ export const JARL_PIECES: readonly JarlPiece[] = ['hunt', 'rage-in', 'rage'];
 /** The Dreadnought's. */
 export const DREAD_PIECES: readonly DreadPiece[] = ['fortress', 'core-in', 'core'];
 
+/** Kazehime's. */
+export const KAZE_PIECES: readonly KazePiece[] = ['rite', 'eye-in', 'eye'];
+
 /** The variation of each phase (PHASE, as Snapshot.boss tells it). */
 export const TUNE_OF: Readonly<Record<number, TuneId>> = {
   [PHASE.THRONE]: 'throne',
@@ -56,6 +63,8 @@ export const TUNE_OF: Readonly<Record<number, TuneId>> = {
   [PHASE.RAGE]: 'rage',
   [PHASE.FORTRESS]: 'fortress',
   [PHASE.CORE]: 'core',
+  [PHASE.SUMMONING]: 'rite',
+  [PHASE.EYE]: 'eye',
 };
 
 /** The fill played into a variation, on the bar line where the last one stops. */
@@ -65,12 +74,14 @@ export const FILL_OF: Readonly<Partial<Record<TuneId, PieceId>>> = {
   bunker: 'bunker-in',
   rage: 'rage-in',
   core: 'core-in',
+  eye: 'eye-in',
 };
 
 /**
  * The tempo of each piece, a fill at its variation's. Whole sixteenths of samples at MUSIC_RATE:
  * the throne slow and stately, the saber's duel twice as fast, the storm a little over it (2,100
- * samples a sixteenth), the bunker the fastest. The Jarl's hunt heavy, his rage exactly twice as fast; the Dreadnought's march, then half as fast again.
+ * samples a sixteenth), the bunker the fastest. The Jarl's hunt heavy, his rage exactly twice as fast; the Dreadnought's march, then half as fast again;
+ * Kazehime's rite the slowest of all, her eye more than twice as fast (2,000 samples a sixteenth).
  */
 export const BPM: Readonly<Record<PieceId, number>> = {
   throne: 75,
@@ -86,6 +97,9 @@ export const BPM: Readonly<Record<PieceId, number>> = {
   fortress: 105,
   'core-in': 157.5,
   core: 157.5,
+  rite: 73.5,
+  'eye-in': 165.375,
+  eye: 165.375,
 };
 
 /**
@@ -99,6 +113,7 @@ export const GAIN: Readonly<Partial<Record<PieceId, number>>> = {
   'bunker-in': 0.6,
   'rage-in': 0.55,
   'core-in': 0.55,
+  'eye-in': 0.55,
 };
 
 /** Seconds: a bar line nearer than this is too near to start the fill on in time; the next one then. */

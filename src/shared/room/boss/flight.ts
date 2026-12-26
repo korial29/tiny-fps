@@ -1,12 +1,10 @@
 // A boss off the floor: the Jarl in his leap (jarl/leap.ts), the Dictator (docs/BOSS.md "STORM", "SHELL"): the host moves him by his act instead
 // of the physics, smoothly, for nobody predicts him (he is a bot): he sways high, sinks low, falls to
-// his knee, comes down from his throne, and floats still in his shell.
+// his knee, comes down from his throne, and floats still in his shell. Kazehime has her own ways (kaze/flight.ts).
 import { lairOf } from '../../boss';
 import {
   FALL_ACCEL,
   FLOAT,
-  FLY,
-  FLY_ACCEL,
   GLIDE,
   HIGH,
   LOW,
@@ -21,27 +19,18 @@ import { toward, turn } from '../../bot/geometry';
 import { STEP_H, TICK_HZ } from '../../constants/core';
 import { floorAt, norm } from '../../physics';
 import { enter } from '../../physics/state';
-import type { Vec3 } from '../../nav';
 import { MODE } from '../../types';
-import type { PlayerState } from '../../types';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
+import { drift, land, mix, smooth } from './hover';
 import { soar } from './jarl/leap';
+import { float } from './kaze/flight';
 
 const DT = 1 / TICK_HZ;
 /** Radians a tick he turns to his mark in the air. */
 const TURN = 0.06;
-/** How near the wished spot he slows down: his speed is that many times the metres left, a second. */
-const EASE = 3;
 /** His way down from his throne rises that much over the straight line. */
 const ARCH = 3;
-
-const smooth = (u: number): number => u * u * (3 - 2 * u);
-const mix = (a: Vec3, b: Vec3, u: number): Vec3 => [
-  a[0] + (b[0] - a[0]) * u,
-  a[1] + (b[1] - a[1]) * u,
-  a[2] + (b[2] - a[2]) * u,
-];
 
 /** Whether his RISE takes him to another place now: down to the arena, or, once up from his knee, to its middle into his shell. */
 export const gliding = (throne: Throne): boolean =>
@@ -55,31 +44,17 @@ const glided = (throne: Throne): number => {
   return Math.max(0, Math.min(1, (all + RISE_SHOCK - throne.t) / all));
 };
 
-/** Down on the floor at `y`, on his feet. */
-const land = (throne: Throne, p: PlayerState, y: number): void => {
-  p.y = Math.fround(y);
-  [p.vx, p.vy, p.vz, p.ground] = [0, 0, 0, true];
-  enter(p, MODE.GROUND);
-  throne.air = false;
-};
-
-/** Toward `want` at FLY at most, his speed changed by FLY_ACCEL. */
-const drift = (p: PlayerState, want: Vec3): void => {
-  const d = [want[0] - p.x, want[1] - p.y, want[2] - p.z];
-  const far = Math.hypot(...d);
-  const v = Math.min(FLY, far * EASE) / (far || 1);
-  const dv = [d[0] * v - p.vx, d[1] * v - p.vy, d[2] * v - p.vz];
-  const k = Math.min(1, (FLY_ACCEL * DT) / (Math.hypot(...dv) || 1));
-  [p.vx, p.vy, p.vz] = [p.vx + dv[0] * k, p.vy + dv[1] * k, p.vz + dv[2] * k];
-  [p.x, p.y, p.z] = [p.x + p.vx * DT, p.y + p.vy * DT, p.z + p.vz * DT];
-};
-
 /** A step of the Dictator in the air, in place of the physics'; false when he is on the floor. */
 export const aloft = (room: Room, p: Player): boolean => {
   const throne = room.ctf.boss;
   const q = p.state;
   if (!throne?.air || throne.boss !== p.info.id || q.down) {
     return false;
+  }
+  if (throne.kind === 'kazehime') {
+    float(room, throne, q);
+    room.ctf.moved(q);
+    return true;
   }
   const lair = lairOf(room.mapName, room.world.def, throne.kind);
   const [ax, ay, az] = lair.arena;

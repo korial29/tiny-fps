@@ -33,7 +33,7 @@ const STUCK = 10 * TICK_HZ;
 /** The Dictator's fight (mode `boss`): ticks a bot stands within a metre that make it idle (10 s). */
 const IDLE = 600;
 const BOSS = MODE === 'boss';
-/** Who is fought (Rules.boss): BOTMATCH_BOSS=jarl or dreadnought, else the Dictator. */
+/** Who is fought (Rules.boss): BOTMATCH_BOSS=jarl, dreadnought or kazehime, else the Dictator. */
 const CHIEF = bossOf(process.env.BOTMATCH_BOSS);
 const DICTATES = BOSS && CHIEF === 'dictator';
 /** Ticks without a blow of his that end a stretch of them on one red (2 s). */
@@ -98,6 +98,8 @@ interface Tally {
   rageAt: number;
   /** The Dreadnought: the second its CORE starts, -1 when never. */
   coreAt: number;
+  /** Kazehime: the second her EYE starts, -1 when never. */
+  eyeAt: number;
   landed: number;
   fed: number;
   endAt: number;
@@ -215,6 +217,7 @@ const play = (
     shellAt: -1,
     rageAt: -1,
     coreAt: -1,
+    eyeAt: -1,
     landed: 0,
     fed: 0,
     endAt: -1,
@@ -295,6 +298,9 @@ const play = (
       }
       if (throne.phase === PHASE.CORE && t.coreAt < 0) {
         t.coreAt = sec;
+      }
+      if (throne.phase === PHASE.EYE && t.eyeAt < 0) {
+        t.eyeAt = sec;
       }
       if (DICTATES && throne.phase >= PHASE.SABER && t.saberAt < 0) {
         t.saberAt = sec;
@@ -389,9 +395,13 @@ const play = (
         (throne.act === ACT.BROKEN ||
           // The Dreadnought stands still through most of its acts.
           throne.kind === 'dreadnought' ||
+          // Kazehime hangs over her altar and her eye.
+          throne.kind === 'kazehime' ||
           (DICTATES && throne.phase !== PHASE.SABER));
+      // Nor does a shrine move, nor a priest who keeps his.
+      const kept = throne?.kaze.shrines.some(o => [o.id, o.priest].includes(p.info.id));
       // Nor is one that shoots or swings.
-      if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
+      if (s.down || distance2 > 1 || seated || kept || s.shots !== o.shots || s.swing) {
         o.still = k;
       } else if (BOSS && k - o.still === IDLE) {
         t.idle++;

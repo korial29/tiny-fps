@@ -46,6 +46,9 @@ export type Fly = {
   jarl?: number;
   /** The runner is the Dreadnought in this of its looks (shots-dread.ts; dread/state.ts LOOKS). */
   dread?: number;
+  /** The runner is Kazehime in this of her looks (shots-kaze.ts; kaze/state.ts LOOKS), or one of her shrines in this of its own. */
+  kaze?: number;
+  shrine?: number;
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -96,6 +99,20 @@ export type Fly = {
     rage?: boolean;
   };
   /**
+   * Kazehime's acts (shots-goddess.ts): the page's first fighter is she, over `at` on the floor, turned `yaw`
+   * degrees, playing this move of the report's (src/client/pose/report/kaze.ts); the second her killer, if she has
+   * one; `follow`: `eye` and `at` go with her, over the floor (1) or up and down too (2); `low`: she is on it.
+   */
+  goddess?: {
+    move: string;
+    at: Vec3;
+    yaw: number;
+    follow?: 1 | 2;
+    low?: boolean;
+    /** Her winds and her shrines too, as a match draws them (boss/kaze/): seconds each shrine loses its priest, then breaks; the storm closing from its start; seconds her updrafts are told. */
+    fight?: { shrines?: [free: number, broken: number][]; closes?: boolean; drafts?: number[] };
+  };
+  /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;
    * `follow`: `eye` and `at` go with it.
@@ -129,7 +146,7 @@ export type Fly = {
 export type Config = {
   map?: string;
   /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
-  den?: 'jarl' | 'dreadnought';
+  den?: 'jarl' | 'dreadnought' | 'kazehime';
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
   /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */
@@ -196,4 +213,6 @@ export type Config = {
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */
   dread?: boolean;
+  /** Kazehime's chunk loaded and built, for the cameras that show her or a shrine (Fly.kaze, Fly.shrine). */
+  kaze?: boolean;
 };

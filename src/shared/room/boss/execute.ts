@@ -12,6 +12,10 @@ import type { Player } from '../shared';
 /** Whether a glory kill of `p` may take player `id`: anyone but the Dictator, him only when takeable(). */
 export const mayTake = (room: Room, p: Player, id: number): boolean => {
   const throne = room.ctf.boss;
+  if (throne?.kaze.shrines.some(s => s.id === id)) {
+    // A shrine is no prey.
+    return false;
+  }
   if (!throne || throne.boss !== id) {
     return true;
   }

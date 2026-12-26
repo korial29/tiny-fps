@@ -15,6 +15,7 @@ import type { Input, PlayerState, Rover } from '../types';
 import { lairOf } from '../boss';
 import { tread } from '../boss/dread/ground';
 import { leash } from '../boss/jarl/ground';
+import { blow } from '../boss/kaze/wind';
 import { ward, warded } from '../boss/ward';
 import { rejoin } from './escort';
 import { isLong, lyingTicks } from '../respawn';
@@ -112,6 +113,10 @@ export const stepping = {
         if (boss?.kind === 'dreadnought' && boss.boss === p.info.id) {
           // As wide as its hull against the walls, on the floor of its arena.
           tread(this.world, lairOf(this.mapName, this.world.def, boss.kind), p.state, x, y, z);
+        }
+        if (boss?.kind === 'kazehime' && boss.boss !== p.info.id && !this.ctf.over) {
+          // Her gusts and her updrafts, as his page predicts them (client/play/predict.ts).
+          blow(this.world, lairOf(this.mapName, this.world.def, boss.kind), p.state, boss.kaze);
         }
         if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
           // His count sits at 1 until his wait is over (respawn/).

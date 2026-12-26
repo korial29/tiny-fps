@@ -58,6 +58,7 @@ import {
   isFfa,
   officerId,
   dreadId,
+  kazeId,
   jarlId,
   chiefTold,
   setBoss,
@@ -82,6 +83,7 @@ import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
 import { setAct, setBursts, setPhase } from '../dictator/state';
 import { tellDread } from '../dread/state';
+import { tellKaze } from '../kaze/state';
 import { tellJarl } from '../jarl/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
@@ -211,6 +213,11 @@ export const createNet = (
         // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));
+        // Nor Kazehime's and her shrines'.
+        s.players.forEach(p => {
+          p.kaze = p.id === kazeId() || undefined;
+          p.shrine = s.boss?.kaze?.shrines.some(o => o.id === p.id) || undefined;
+        });
         predictor.snapshot(s, performance.now());
         bossBar?.show(
           s.boss,
@@ -225,6 +232,7 @@ export const createNet = (
         // The Jarl and the Dreadnought play theirs from the same word (jarl/acts/, dread/acts/).
         tellJarl(jarlId(), s.boss);
         tellDread(dreadId(), s.boss);
+        tellKaze(kazeId(), s.boss);
         bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),

@@ -14,7 +14,8 @@ export const DICTATOR = 1;
 
 /**
  * The Dictator's phases in order (1 to 4), then the Jarl's (HUNT, RAGE: docs/JARL.md) and the
- * Dreadnought's (FORTRESS, CORE: docs/DREADNOUGHT.md; 7 and 8 are nobody's), as
+ * Dreadnought's (FORTRESS, CORE: docs/DREADNOUGHT.md; 7 and 8 are nobody's) and Kazehime's
+ * (SUMMONING, EYE: docs/KAZEHIME.md), as
  * Snapshot.boss tells them (15 at most; 0 on the wire is no boss). No two bosses share one, so a
  * phase says whose it is (kinds.ts bossIn()) and nothing of one boss's is drawn for another. STORM
  * (the user, 2026-12-24): he levitates and sends intermittent lightning. SHELL (the user,
@@ -25,6 +26,7 @@ export const PHASE = {
   ...{ THRONE: 1, SABER: 2, STORM: 3, SHELL: 4 },
   ...{ HUNT: 5, RAGE: 6 },
   ...{ FORTRESS: 9, CORE: 10 },
+  ...{ SUMMONING: 11, EYE: 12 },
 } as const;
 
 /**
@@ -69,6 +71,16 @@ export const PHASE = {
  * - RAM_WIND, RAM: the charge told along its line, then the run; a wall in the way puts it on its KNEEL.
  * - SLAM_WIND, SLAM: the fist up, then down: a ring runs out on the floor (DreadState.rings).
  * - BEAM_WIND, BEAM: the laser's line told, then it turns (DreadState.line, arc, twin).
+ *
+ * Kazehime's own (docs/KAZEHIME.md), beside the same five; FIGHT is her drift between two attacks. What she
+ * throws and blows (KazeState.gales, gust) runs on its own exact clock, past the act that told it:
+ *
+ * - SUMMON: the fight's start, she takes shape, untouchable.
+ * - CRESCENTS: three blades of wind thrown one after the other, each told where it leaves.
+ * - GUST: her fans told the way of the wind (KazeState.gust), then it blows.
+ * - FALLEN: her last shrine broken, she is on the floor, whole and touchable.
+ * - FEATHERS: a fan of five blades at one red, then at another; WHEEL: a ring of blades with three doors.
+ * - DIVE_WIND, DIVE: the lane told on the floor (KazeState.lane), then the crossing; SPENT: it met nobody, she is low.
  */
 export const ACT = {
   FIGHT: 0,
@@ -110,6 +122,15 @@ export const ACT = {
   SLAM: 36,
   BEAM_WIND: 37,
   BEAM: 38,
+  SUMMON: 39,
+  CRESCENTS: 40,
+  GUST: 41,
+  FALLEN: 42,
+  FEATHERS: 43,
+  WHEEL: 44,
+  DIVE_WIND: 45,
+  DIVE: 46,
+  SPENT: 47,
 } as const;
 
 /**
@@ -131,6 +152,10 @@ export const BARS: Readonly<Record<number, number>> = {
   // The Dreadnought's (docs/DREADNOUGHT.md), as proposed.
   [PHASE.FORTRESS]: 540,
   [PHASE.CORE]: 480,
+  // Kazehime's (docs/KAZEHIME.md), from the 300 and 380 first proposed: bots won one fight in six then, six in
+  // six in 283 s with these (docs/BOTS.md).
+  [PHASE.SUMMONING]: 230,
+  [PHASE.EYE]: 320,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */
@@ -163,6 +188,8 @@ export interface Lair {
   arena: Seat;
   /** The floor he may stand on, x and z in metres: no step nor leap takes him past it. Absent: the whole map. */
   bounds?: readonly [x0: number, z0: number, x1: number, z1: number];
+  /** Kazehime's three shrines, on the floor. */
+  shrines?: readonly (readonly [x: number, z: number])[];
 }
 
 /**

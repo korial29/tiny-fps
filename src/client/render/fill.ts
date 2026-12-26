@@ -89,7 +89,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const motes = d.motes?.(world.def);
   // The landing's barges (assault/barge/), which its map's chunk brings.
   const sail = d.barges?.(world.def);
-  // The Dictator's lightning (boss/storm/), which the palace's chunk brings; the Jarl's marks (boss/jarl/), his den's; the Dreadnought's (boss/dread/), its yard's.
+  // The Dictator's lightning (boss/storm/), which the palace's chunk brings; the Jarl's marks (boss/jarl/), his den's; the Dreadnought's (boss/dread/), its yard's; Kazehime's winds (boss/kaze/), her nave's.
   const storm = d.storm?.(world);
   // His shell of stones and his balls of energy (boss/shell/), which it brings too.
   const shell = d.shell?.(world);
@@ -99,8 +99,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   // Survival's crawlers and zombies (survival/horde.ts), once their chunk is in: none elsewhere.
   const hordeOf = landed(() => brood.createHorde?.(world));
   const v = new Verts();
-  if (world.def.den || world.def.yard) {
-    // As much as the GPU's (BOSS_TAIL): no frame of the Jarl's or the Dreadnought's fight copies the last ones' vertices over.
+  if (world.def.den || world.def.yard || world.def.altar) {
+    // As much as the GPU's (BOSS_TAIL): no frame of a capital boss's fight copies the last ones' vertices over.
     v.room(BOSS_TAIL / 4);
   }
   const F: Fill = {
@@ -307,7 +307,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       tracer?.draw(v, eye);
       // A portrait's frame has no match to read.
       if (storm && !S.posing) {
-        storm(v, eye, now, ctf?.duel);
+        storm(v, eye, now, ctf?.duel, pieces);
       }
       if (shell && !S.posing) {
         shell.glows(v, eye);

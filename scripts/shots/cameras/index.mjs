@@ -25,9 +25,13 @@ import {
   itchTranquility,
 } from './itch.mjs';
 import dread, { dreadScale } from './dread.mjs';
+import kaze, { kazeScale } from './kaze.mjs';
 import dreadActs from './dread-acts.mjs';
 import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
+import kazeNave from './kaze-nave.mjs';
+import kazeActs from './kaze-acts.mjs';
+import kazeFight from './kaze-fight.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -75,6 +79,11 @@ export const TARGETS = {
   // The Jarl's den, a closed part of Landfall (docs/JARL.md).
   'jarl-den': jarlDen,
   'dread-yard': dreadYard,
+  'kaze-nave': kazeNave,
+  // Kazehime's acts in it (demo/shots-goddess.ts).
+  'kaze-acts': kazeActs,
+  // And what she throws and blows round them (src/client/boss/kaze/).
+  'kaze-fight': kazeFight,
   // The Dreadnought's acts in its yard (demo/shots-machine.ts).
   'dread-acts': dreadActs,
   // Marketing pictures for the itch.io page (itch.mjs).
@@ -98,6 +107,9 @@ export const TARGETS = {
   // The boss of the Terran capital (src/client/dread/).
   dread,
   'dread-scale': dreadScale,
+  // The boss of the Hyoko capital and her shrines (src/client/kaze/).
+  kaze,
+  'kaze-scale': kazeScale,
   // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
   'jarl-raid': jarlRaid,
   'dictator-throne': dictatorThrone,

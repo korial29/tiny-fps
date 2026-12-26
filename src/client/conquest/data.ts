@@ -2,6 +2,7 @@
 // 4 regions of 3 territories, the player's class against the two others, each rival holding its
 // own region and tranquility neutral. Names, links and the tuned numbers below are proposals
 // from the same day, agreed with the design.
+import type { BossKind } from '../../shared/boss/kinds';
 import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
 import type { Mission } from './types';
@@ -168,19 +169,23 @@ export const CAPITAL: Readonly<Record<number, string>> = {
  */
 export const landsAt = (territory: string): boolean => territory == CAPITAL[ROLE.HUNTER];
 
+/** A faction's capital's boss: any but the Dictator, whose fight is the palace's. */
+export type CapitalBoss = Exclude<BossKind, 'dictator'>;
+
 /**
  * The boss that guards a faction's capital, by territory (the user, 2026-12-25: "instead of a normal
  * match for the taking of the capital, have a boss in 2 phases"): the Jarl in his den on Driftwood
- * Cove (docs/JARL.md), the Dreadnought in its yard on Cinder Roof (docs/DREADNOUGHT.md).
+ * Cove (docs/JARL.md), the Dreadnought in its yard on Cinder Roof (docs/DREADNOUGHT.md), Kazehime
+ * in her nave at Ash Chapel (docs/KAZEHIME.md).
  */
-const CAPITAL_BOSSES: Readonly<Record<string, 'jarl' | 'dreadnought'>> = {
+const CAPITAL_BOSSES: Readonly<Record<string, CapitalBoss>> = {
   [CAPITAL[ROLE.HUNTER]]: 'jarl',
   [CAPITAL[ROLE.MARINE]]: 'dreadnought',
+  [CAPITAL[ROLE.NINJA]]: 'kazehime',
 };
 
 /** The boss the attack on `territory`'s capital fights, where its own faction holds it. */
-export const bossAt = (territory: string): 'jarl' | 'dreadnought' | undefined =>
-  CAPITAL_BOSSES[territory];
+export const bossAt = (territory: string): CapitalBoss | undefined => CAPITAL_BOSSES[territory];
 
 /**
  * The mode of an attack on a rival's capital: its boss's fight, else capture the flag with its

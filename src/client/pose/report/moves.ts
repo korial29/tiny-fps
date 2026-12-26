@@ -9,7 +9,7 @@ import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
 import { enter } from '../../../shared/physics/state';
 import { KEY, MODE } from '../../../shared/types';
-import type { Burst, PlayerState } from '../../../shared/types';
+import type { Burst, Draft, PlayerState } from '../../../shared/types';
 import { GUN_UP } from '../../../shared/assault/data';
 import type { BargeLane, Seat } from '../../../shared/assault/types';
 import { CHARGE_PACE, FLOAT, WARN } from '../../../shared/boss/acts';
@@ -17,11 +17,14 @@ import { ACT, PHASE } from '../../../shared/boss/data';
 import { BURST as THROW, burst, lifeOf } from '../../../shared/boss/orbs';
 import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
+import { DRAFT } from '../../../shared/boss/kaze/data';
 import { yard } from './yard';
 import { JARL_MOVES } from './jarl';
 import type { JarlPlay } from './jarl';
 import { DREAD_MOVES } from './dread';
 import type { DreadPlay } from './dread';
+import { KAZE_MOVES } from './kaze';
+import type { KazePlay } from './kaze';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -58,10 +61,14 @@ export interface Move {
   bursts?: (k: number) => Burst[];
   /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
   killer?: { blade: boolean; from: number };
+  /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
+  drafts?: (k: number) => Draft[];
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
   jarl?: JarlPlay;
   /** The Dreadnought's fight (dread.ts). */
   dread?: DreadPlay;
+  /** Kazehime's fight (kaze.ts). */
+  kaze?: KazePlay;
 }
 
 /** Acts one after another: each [ACT, the ticks it lasts, whether its end is told], then his plain fight. */
@@ -131,6 +138,21 @@ const executed = (blade: boolean): Move => ({
   acts: acting([ACT.BROKEN, BROKEN_FOR + EXEC.TICKS, true], [ACT.RISE, RISE_FOR]),
   killer: { blade, from: BROKEN_FOR },
 });
+
+/** One of Kazehime's updrafts on him, as the host blows it (shared/boss/kaze/wind.ts). */
+const lofted = (k: number, p: PlayerState): void => {
+  if (k < 24 || (k > 474 && p.ground)) {
+    return;
+  }
+  if (k <= 474) {
+    [p.mode, p.ground] = [MODE.AIR, false];
+    // He keeps himself in it.
+    [p.vx, p.vz] = [p.vx * 0.85, p.vz * 0.85];
+    p.vy = Math.min(DRAFT.lift, (DRAFT.top - p.y) * 6);
+  } else {
+    p.vy = Math.max(p.vy, -DRAFT.fall);
+  }
+};
 
 /**
  * The host's bump (room/harm.ts bump()) at tick `at`: the stumble thrown along (dx, dz), his hands
@@ -442,6 +464,16 @@ export const MOVES: Record<string, Move> = {
     speed: RUN_SPEED,
     keys: hold(FORWARD | CROUCH),
   },
+  // One of Kazehime's updrafts, risen under him: carried up 5 m, held there, let down slowly (gait/borne.ts).
+  updraft: {
+    secs: 10.5,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: lofted,
+    drafts: k => (k < 24 || k > 594 ? [] : [{ x: 0, z: 40, t: DRAFT.wind }]),
+  },
   // Stood facing north, bumped by an enemy's dash from his left (thrown east, to his right), then
   // from behind (thrown north, ahead of him), 1.5 s in (a weapon drawn in his own view by then):
   // the stagger on his feet (gait/stagger.ts).
@@ -561,6 +593,7 @@ export const MOVES: Record<string, Move> = {
   },
   ...JARL_MOVES,
   ...DREAD_MOVES,
+  ...KAZE_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -586,4 +619,5 @@ export const ONLY: Record<string, string[]> = {
   bossfists: ['dictator'],
   ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
   ...Object.fromEntries(Object.keys(DREAD_MOVES).map(m => [m, ['dread']])),
+  ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

@@ -6,7 +6,7 @@ import { ROLE } from '../kit';
 import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
 import { BOSS_NAMES } from './names';
 
-export const BOSS_KINDS = ['dictator', 'jarl', 'dreadnought'] as const;
+export const BOSS_KINDS = ['dictator', 'jarl', 'dreadnought', 'kazehime'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
 
 /** Who a boss is. */
@@ -41,6 +41,12 @@ const DREAD_ACTS: ReadonlySet<number> = new Set([
   ...Object.values(ACT).filter(a => a >= ACT.WAKE && a <= ACT.BEAM),
 ]);
 
+/** Kazehime's acts: her own, from SUMMON to SPENT, and those she shares. */
+const KAZE_ACTS: ReadonlySet<number> = new Set([
+  ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...Object.values(ACT).filter(a => a >= ACT.SUMMON && a <= ACT.SPENT),
+]);
+
 export const BOSSES: Readonly<Record<BossKind, Boss>> = {
   dictator: {
     name: BOSS_NAMES.dictator,
@@ -71,6 +77,17 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     plays: act => DREAD_ACTS.has(act),
     time: 480,
     map: 'highline',
+    farewell: 3 * TICK_HZ,
+    reds: 4,
+  },
+  // The goddess of the wind of the Hyoko capital, Ash Chapel (docs/KAZEHIME.md; the user, 2026-12-25).
+  kazehime: {
+    name: 'Kazehime',
+    role: ROLE.NINJA,
+    phases: [PHASE.SUMMONING, PHASE.EYE],
+    plays: act => KAZE_ACTS.has(act),
+    time: 480,
+    map: 'seraphfall',
     farewell: 3 * TICK_HZ,
     reds: 4,
   },

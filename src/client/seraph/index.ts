@@ -77,8 +77,14 @@ function* remainsOf(r: Remains): Generator<undefined, Sculpture, undefined> {
   return { land, veil };
 }
 
-/** The map's own scenery, a family at a time (a yield between two: tasks.ts drive()); a generated map's when `remains`. */
-export function* sculpture(remains?: Remains): Generator<undefined, Sculpture, undefined> {
+/**
+ * The map's own scenery, a family at a time (a yield between two: tasks.ts drive()); a generated map's when `remains`.
+ * With `nave`, Kazehime's (client/altar/), whose own chains hold it: without the three that would come up through its floor.
+ */
+export function* sculpture(
+  remains?: Remains,
+  nave = false,
+): Generator<undefined, Sculpture, undefined> {
   if (remains) {
     return yield* remainsOf(remains);
   }
@@ -113,7 +119,9 @@ export function* sculpture(remains?: Remains): Generator<undefined, Sculpture, u
   from = half.length;
   hangers(half);
   // Three a side (past the wrist, past the elbow, the shoulder blade): with the one at the base of the spine, the seven.
-  heaven(half, HOLD, GATE, RISE);
+  if (!nave) {
+    heaven(half, HOLD, GATE, RISE);
+  }
   for (const ring of RINGS) {
     heaven(half, ring, GATE, RISE, false);
   }
@@ -134,7 +142,9 @@ export function* sculpture(remains?: Remains): Generator<undefined, Sculpture, u
   COUNT.body += line.length / STRIDE;
   cast(line, 0, BONY);
   from = line.length;
-  heaven(line, [9, LEVEL.high - 1.5, MID], GATE, RISE);
+  if (!nave) {
+    heaven(line, [9, LEVEL.high - 1.5, MID], GATE, RISE);
+  }
   COUNT.chains += (line.length - from) / STRIDE;
   cast(line, from, IRONY);
   from = line.length;

@@ -61,6 +61,7 @@ import {
   SKIN_UNDER,
   SKY_STEPS,
   SMOKE_BODY,
+  SPIRIT,
 } from './data';
 
 /** Luminance weights, as the scene's shaders take them. */
@@ -258,6 +259,13 @@ const BAND_WRITE = `if(o1.w>${NOTHING})o1.zw*=vec2(mod(pxt,2.)>.5?-1.:1.,pxt>1.5
 const SMOKE_DOOR = `if(C.z<-2.5){if(pxs(o.a,${f(SMOKE_BODY)})<.5)discard;o.rgb=pxg(o.rgb);}
 `;
 
+/**
+ * On Kazehime's map alone (WorldDef.altar), before it: her body while she is a spirit (kaze/ghost.ts, a layer under
+ * the smoke's). A cloud solid in its middle made her nearly solid, and dropped the parts that turn from the eye: her
+ * folds are half a screen door here, her outline whole, so that she is one figure one sees through.
+ */
+const SPIRIT_DOOR = `if(C.z<${f(SPIRIT.under)}){float sk=C.y>.95?1.:mix(1.,${f(SPIRIT.body)}+${f(SPIRIT.folds)}*C.y,smoothstep(${f(SPIRIT.rim[0])},${f(SPIRIT.rim[1])},abs(dot(n,V))));if(pxd()>sk)discard;o.rgb=pxg(o.rgb);}else `;
+
 /** At PIXEL_PLUME: Landfall's flames' f in PUFF_STEPS steps, dithered (pxp()). */
 const PLUME_BANDS = `f=pxp(f);
 `;
@@ -296,7 +304,7 @@ const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(
  * for the G-buffer's twin (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write
  * (BAND_WRITE).
  */
-export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>, cel = PIXEL_CEL) => {
+export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>, cel = PIXEL_CEL) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_LIGHT) || !frag.includes(PIXEL_OUT)) {
     throw new Error('pixel: a scene shader without its seams');
   }
@@ -304,7 +312,10 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>, cel = PIXEL_
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky, cel)}`)
     .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS(cel) + GLOW_BANDS + PIXEL_LIGHT)
-    .replace(PIXEL_OUT, FOG_BANDS + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE)
+    .replace(
+      PIXEL_OUT,
+      FOG_BANDS + (def.altar ? SPIRIT_DOOR : '') + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE,
+    )
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
     .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)
     .replace(PIXEL_DEPTH, DEPTH_BANDS + PIXEL_DEPTH)

@@ -11,9 +11,9 @@ import type { Out } from '../../verts';
 import { drawWave } from '../storm/wave';
 import { circle } from '../storm/write';
 import { BLOWN, BLOWN_R, DEATH, PUFFS, PULSE, SIDES, STRIKE, STRUCK } from './data';
+import type { Motes } from './data';
 import type { Cracks } from './floor';
-import type { Motes } from './motes';
-import { halo, star } from './shapes';
+import { halo, star } from '../storm/shapes';
 import { locate } from './spots';
 import type { Track } from './track';
 

@@ -108,6 +108,9 @@ export const jarlId = (): number | undefined => (chief === 'jarl' ? boss : undef
 /** The Dreadnought's id (setBoss()), or undefined. */
 export const dreadId = (): number | undefined => (chief === 'dreadnought' ? boss : undefined);
 
+/** Kazehime's id (setBoss()), or undefined. */
+export const kazeId = (): number | undefined => (chief === 'kazehime' ? boss : undefined);
+
 /** Who is fought (setBoss()): the Dictator till the page or the roster says another. */
 export const chiefTold = (): BossKind => chief;
 

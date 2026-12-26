@@ -10,11 +10,11 @@ import type { Out } from '../../verts';
 import { createTrack as createShock } from '../storm/track';
 import { drawWave } from '../storm/wave';
 import { createBeam } from './beam';
-import { RISING } from './data';
+import { MOTES, MOTES_MAX, RISING } from './data';
 import { createCracks, createFloor } from './floor';
 import { createGun } from './gun';
 import { createHeat } from './heat';
-import { createMotes } from './motes';
+import { createMotes } from '../storm/motes';
 import { createSalvo } from './salvo';
 import { createTrack } from './track';
 import type { Told } from './track';
@@ -24,7 +24,7 @@ export const createBattle = (world: World) => {
   const track = createTrack();
   // The wave of its rise leaves as the Dictator's does: the storm's own reading of it.
   const shock = createShock();
-  const [motes, cracks] = [createMotes(), createCracks()];
+  const [motes, cracks] = [createMotes(MOTES, MOTES_MAX), createCracks()];
   const beam = createBeam(world, motes);
   const gun = createGun(world, motes);
   const salvo = createSalvo(motes, cracks);

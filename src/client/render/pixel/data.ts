@@ -287,6 +287,9 @@ export const PUFF_STEPS = 3;
  */
 export const SMOKE_BODY = 5;
 
+/** Kazehime as a spirit (bands.ts SPIRIT_DOOR): the layers under `under`; how much of a fold that faces the eye shows, and more by its own opacity; the cosines between which her outline turns whole. */
+export const SPIRIT = { under: -3.2, body: 0.36, folds: 0.3, rim: [0.15, 0.5] } as const;
+
 /**
  * Art pixels drawn past each side of the screen (turn.ts): the picture is shifted by the part of a
  * pixel its snapped look leaves over, at most half a pixel each way, and the margin fills what the

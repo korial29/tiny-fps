@@ -1,4 +1,6 @@
+import { GHOST } from '../../kaze/data/paint';
 import { describe, expect, it } from 'vitest';
+import { ALTAR } from '../../../shared/altar/level';
 import { MAPS } from '../../../shared/maps';
 import {
   PIXEL_LIGHT,
@@ -30,6 +32,7 @@ import {
   SKIN_PLANES,
   SKY_STEPS,
   SMOKE_BODY,
+  SPIRIT,
 } from './data';
 import {
   ambient,
@@ -321,6 +324,19 @@ describe('the bands in the twins', () => {
     // The classic plume has no line of it, the puffs' none but under Pd: their smoke as the rest.
     expect(plume).not.toMatch(/px[psg]\(/);
     expect(PUFF_FRAG).toMatch(/if\(Pd\.x>0\.\)\{float s=k\.x<\.5\?pxs\(a,Pd\.y\)/);
+  });
+
+  it("doors Kazehime's spirit on her map alone, before the smoke", () => {
+    const of = (def: Parameters<typeof bands>[1]) =>
+      bands(`out vec4 o;void main(){${PIXEL_LIGHT}${PIXEL_OUT}}`, def);
+    const door = `if(C.z<${SPIRIT.under.toFixed(4)}){`;
+    const b = of(ALTAR);
+    expect(b.split(door)).toHaveLength(2);
+    expect(b.indexOf(door)).toBeLessThan(b.indexOf('if(C.z<-2.5){'));
+    expect(GHOST.layer).toBeLessThan(SPIRIT.under);
+    for (const name of ['highline', 'tranquility', 'landfall', 'seraphfall'] as const) {
+      expect(of(MAPS[name])).not.toContain(door);
+    }
   });
 
   it('draws smoke solid in its body, a two-pixel dithered fringe round it, in flat greys', () => {

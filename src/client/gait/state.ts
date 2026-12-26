@@ -109,6 +109,8 @@ export interface State {
   y1: number;
   /** The jump under way, if any: its clip and its flight (leap.ts). */
   leap: Leap;
+  /** How much one of Kazehime's updrafts has him, 0 to 1 (borne.ts). */
+  borne: number;
   /** The landing of a big drop under way, if any: a roll or a hard one (land.ts). */
   land: Land;
   /** The vault over a low obstacle under way, if any (vault.ts). */
@@ -281,6 +283,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     y0,
     y1,
     leap: createLeap(),
+    borne: 0,
     land: createLand(),
     vault: createVault(),
     ledge: createLedge(),

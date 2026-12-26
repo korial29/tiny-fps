@@ -2,6 +2,7 @@
 // 2026-12-25). Drawn only: the radii, the heights, the speeds and the times are the rules'
 // (shared/boss/dread/data.ts). Metres, seconds, linear RGB, over 1 to glow. Its reactor's orange is the colour of all
 // it has, red-hot where it hurts; on the yard's pale slabs a dark foot under each light reads first.
+import type { Motes as Flying } from '../storm/motes';
 
 /** Segments round its marks, and round its ring. */
 export const SIDES = 24;
@@ -194,11 +195,7 @@ export const DEATH = {
   smokes: 14,
 } as const;
 
-/**
- * What flies: seconds, how fast the air stops it, what it falls by (under 0: it rises), its size as it leaves and
- * at its most, the share of its life from which it shrinks away, its colour then and at its end, `under` of it at
- * its foot; `long`: a streak that long, seconds of its way, not a ball.
- */
+/** What flies (storm/motes.ts Kind). */
 export const MOTES = {
   dust: {
     life: 0.9,
@@ -275,3 +272,4 @@ export const MOTES = {
 } as const;
 /** The most that fly at once; a new one writes over the oldest. */
 export const MOTES_MAX = 420;
+export type Motes = Flying<keyof typeof MOTES>;

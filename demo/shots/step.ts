@@ -6,6 +6,8 @@ import { machineAt, machineTold } from '../shots-machine';
 import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
+import { kazeSeen } from '../shots-kaze';
+import { goddessAt, goddessTold } from '../shots-goddess';
 import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
@@ -64,7 +66,10 @@ export const step = (cam: Cam & Fly) => {
       (rd as Partial<typeof rd>).setCrowd?.(excite, st.ola);
     }
   }
-  const shown = machineAt(cam.machine, squad, world, st.elapsed);
+  const shown = cam.machine
+    ? machineAt(cam.machine, squad, world, st.elapsed)
+    : goddessAt(cam.goddess, squad, world, st.elapsed);
+  const followed = cam.goddess?.follow;
   let eye: Vec3;
   let look: number;
   let pitch: number;
@@ -194,7 +199,14 @@ export const step = (cam: Cam & Fly) => {
           })()
         : cam.machine?.follow
           ? [shown[0].x - cam.machine.at[0], 0, shown[0].z - cam.machine.at[2]]
-          : [0, 0, 0];
+          : followed
+            ? [
+                shown[0].x - cam.goddess!.at[0],
+                // Aloft she is 5 m over the floor.
+                followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
+                shown[0].z - cam.goddess!.at[2],
+              ]
+            : [0, 0, 0];
     eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
     const [dx, dy, dz] = [
       cam.at[0] + by[0] - eye[0],
@@ -236,6 +248,9 @@ export const step = (cam: Cam & Fly) => {
   if (!cam.machine) {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
+  if (!cam.goddess) {
+    kazeSeen(id, cam.kaze, cam.shrine);
+  }
   if (laid) {
     (rd as Partial<typeof rd>).pin?.(id, laid);
   }
@@ -259,7 +274,10 @@ export const step = (cam: Cam & Fly) => {
     guns!.fire(st.tracer, burst, st.me!);
   }
   // The Jarl's fight (Fly.raid), told before he is drawn.
-  const told = raidOf(cam.raid, squad, st.now, st.elapsed) ?? machineTold(cam.machine);
+  const told =
+    raidOf(cam.raid, squad, st.now, st.elapsed) ??
+    machineTold(cam.machine) ??
+    goddessTold(cam.goddess);
   rd.frame(
     eye,
     look,

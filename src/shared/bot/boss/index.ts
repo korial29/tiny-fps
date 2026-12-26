@@ -3,6 +3,7 @@
 import type { Lair } from '../../boss/data';
 import type { Dread } from '../../boss/dread/state';
 import type { Raid } from '../../boss/jarl/state';
+import type { Kaze } from '../../boss/kaze/state';
 import type { BossKind } from '../../boss/kinds';
 import { WARD_R } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
@@ -66,6 +67,8 @@ export interface BossSight {
   raid: Raid;
   /** The Dreadnought's lines and rings (boss/dread/state.ts). */
   dread: Dread;
+  /** Kazehime's shrines, blades, wind, eye and lane (boss/kaze/state.ts). */
+  kaze: Kaze;
   /** The boss's id, -1 before he is chosen. */
   boss: number;
   lair: Lair;

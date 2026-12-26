@@ -144,6 +144,23 @@ WORDS = {
                 ("Watch him, step clear, then hit back.", "wˈɑʧ hɪm, stˈɛp klˈɪɹ, ðˌɛn hˈɪt bˈæk."),
             ]
         ],
+        # Before Kazehime's fight (KAZEHIME_ADVICE).
+        "kazehime-terran": [
+            [
+                (
+                    "Their wind goddess waits in the chapel, commander.",
+                    "ðɛɹ wˈɪnd ɡˈɑdəs wˈAts ɪn ðə ʧˈæpᵊl, kəmˈændəɹ.",
+                ),
+                (
+                    "Down her priests and break the three shrines first.",
+                    "dˈWn hɜɹ pɹˈists ænd bɹˈAk ðə θɹˈi ʃɹˈInz fˈɜɹst.",
+                ),
+                (
+                    "Then, in the storm, ride the wind up to her and strike.",
+                    "ðˌɛn, ɪn ðə stˈɔɹm, ɹˈId ðə wˈɪnd ˈʌp tə hˌɜɹ ænd stɹˈIk.",
+                ),
+            ]
+        ],
     },
     "krigare": {
         "attack-krigare": [
@@ -259,6 +276,20 @@ WORDS = {
                 (
                     "Get round it, break its back, and tear out that burning heart!",
                     "ɡˈɛt ɹˈWnd ɪt, bɹˈAk ɪts bˈak, and tˈɛːɹ ˈWt ðˌat bˈɜːnɪŋ hˈɑːt!",
+                ),
+            ]
+        ],
+        # Before Kazehime's fight (KAZEHIME_ADVICE).
+        "kazehime-krigare": [
+            [
+                ("A goddess made of wind!", "ə ɡˈɒdɛs mˈAd ɒv wˈɪnd!"),
+                (
+                    "Gut her priests and smash her shrines first!",
+                    "ɡˈʌt hɜː pɹˈiːsts, and smˈaʃ hɜː ʃɹˈInz fˈɜːst!",
+                ),
+                (
+                    "Then throw yourself on the rising wind and rip her out of her own sky!",
+                    "ðˈɛn θɹˈQ jɔːsˈɛlf ɒn ðə ɹˈIzɪŋ wˈɪnd, and ɹˈɪp hɜːɹ ˈWt ɒv hɜːɹ ˈQn skˈI!",
                 ),
             ]
         ],

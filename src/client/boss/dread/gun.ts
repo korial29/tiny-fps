@@ -11,10 +11,9 @@ import { room } from '../../verts';
 import type { Out } from '../../verts';
 import { RIBBON, ribbon } from '../storm/ribbon';
 import { POINT } from '../storm/write';
-import { chevron } from './beam';
 import { AIMS, LIFT, MUZZLE, STEP, TRACERS } from './data';
-import type { Motes } from './motes';
-import { star, strip } from './shapes';
+import type { Motes } from './data';
+import { chevron, star, strip } from '../storm/shapes';
 import { locate } from './spots';
 import type { Track } from './track';
 

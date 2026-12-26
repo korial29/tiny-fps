@@ -1,4 +1,4 @@
-// A boss's fight's goals (mode 'boss', bot/boss/), the Dictator's then the Jarl's (jarl.ts) and the Dreadnought's (dread.ts): over escort's (vip/goal.ts), by its phase.
+// A boss's fight's goals (mode 'boss', bot/boss/), the Dictator's then the Jarl's (jarl.ts) the Dreadnought's (dread.ts) and Kazehime's (kaze.ts): over escort's (vip/goal.ts), by its phase.
 // Phase 1, his guards hold their lane's posts up the rostrums and galleries and behind the cover,
 // then push south at red, while red's bots hunt them (he, on his throne, is no target: room/boss.ts
 // aloof()). With the saber he walks at his mark (Throne.foe), steps back when surrounded, and red's
@@ -8,11 +8,12 @@
 import { ACT, ATTACKERS, DICTATOR, PHASE } from '../../boss/data';
 import type { Seat } from '../../boss/data';
 import { GATHER_WARN } from '../../boss/acts';
+import { postAt } from '../../boss/kaze/places';
 import { warded } from '../../boss/ward';
 import type { Vec3 } from '../../nav';
 import { glory } from '../../tackle';
 import { KEY } from '../../types';
-import type { Burst, PlayerState, Strike } from '../../types';
+import type { Burst, Gale, PlayerState, Strike } from '../../types';
 import type { World } from '../../world';
 import { leaderOf } from '../follow';
 import { ASIDE, FORWARD, JUMP, SPRINT } from '../constants';
@@ -34,6 +35,7 @@ import {
 import type { BossSight } from '.';
 import { dreadDodge, dreadSpot, missileDodge } from './dread';
 import type { Reflex } from './dread';
+import { kazeDodge, kazeSpot, priestSpot, ride, shrineSpot } from './kaze';
 import { jarlDodge, opening, within, wits } from './jarl';
 import {
   BLADES_AT,
@@ -80,6 +82,9 @@ export class BotBoss extends BotLand {
 
   private weave: number | undefined;
 
+  /** Red: the blades of wind told, whether it heeds each, and the lane of her dive. */
+  private winds = new Map<object, boolean>();
+
   /** Red: what it makes of the Jarl's act (jarl.ts), or the Dreadnought's (dread.ts). */
   private wits = wits();
 
@@ -123,6 +128,12 @@ export class BotBoss extends BotLand {
         return within(b.lair, ringSpot(me, this.reds(s), jarl, s.world.def.teams[me.team].base));
       }
     }
+    if (b.kind === 'kazehime') {
+      const to = this.windward(s, b);
+      if (to) {
+        return to;
+      }
+    }
     // Health when low, then a gun from its own side's racks, as a bot of its class does.
     const home = s.world.def.teams[me.team];
     const pack = this.mend(s);
@@ -141,6 +152,11 @@ export class BotBoss extends BotLand {
       return this.guard(s, b);
     }
     const him = s.others.find(o => o.id === b.boss && !o.state.down);
+    if (b.kind === 'kazehime' && !him) {
+      this.why = 'shrines';
+      const foes = s.others.filter(o => o.team === DICTATOR);
+      return shrineSpot(me, foes) ?? seat(b.lair.arena);
+    }
     if (b.phase === PHASE.THRONE || !him) {
       return this.cull(s, b);
     }
@@ -160,6 +176,9 @@ export class BotBoss extends BotLand {
       const melee = opening(b.act) ? MELEE_R : JARL_WAIT;
       return within(b.lair, ringSpot(me, reds, him, home.base, melee));
     }
+    if (b.kind === 'kazehime') {
+      return within(b.lair, kazeSpot(me, reds, him, b, home.base));
+    }
     if (b.kind === 'dreadnought') {
       return within(b.lair, dreadSpot(me, reds, him, b));
     }
@@ -169,6 +188,38 @@ export class BotBoss extends BotLand {
     return high && closeIn(p)
       ? waitSpot(me, reds, seat(b.lair.arena), home.base)
       : ringSpot(me, reds, b.phase === PHASE.STORM ? under : him, home.base);
+  }
+
+  /** The bots of Kazehime's fight, before their errands: a priest by his shrine, red kept in the eye. Undefined: as any bot. */
+  private windward(s: Sight, b: BossSight): Vec3 | undefined {
+    const { me } = s;
+    const reds = this.reds(s);
+    if (me.team === DICTATOR) {
+      const mine = b.kaze.shrines.findIndex(o => o.priest === me.id);
+      this.why = 'shrine';
+      return mine < 0
+        ? undefined
+        : priestSpot(
+            me,
+            postAt(b.lair, mine),
+            reds.filter(o => o !== me),
+          );
+    }
+    const him = s.others.find(o => o.id === b.boss && !o.state.down);
+    if (b.phase !== PHASE.EYE || !him || (b.act === ACT.BROKEN && b.take)) {
+      return undefined;
+    }
+    // Without a gun it goes for one through the storm, as a man would.
+    if (this.bare(s)) {
+      return undefined;
+    }
+    const { eye } = b.kaze;
+    const pack = this.mend(s);
+    if (pack && eye && flat(pack[0], pack[2], eye.x, eye.z) < eye.r) {
+      return pack;
+    }
+    this.why = 'eye';
+    return within(b.lair, kazeSpot(me, reds, him, b, s.world.def.teams[me.team].base));
   }
 
   /**
@@ -185,6 +236,18 @@ export class BotBoss extends BotLand {
       return undefined;
     }
     const him = s.others.find(o => o.id === b.boss && !o.state.down)?.state;
+    if (b.kind === 'kazehime') {
+      const up = him && ride(p, him, b);
+      if (up) {
+        [this.look, this.aim] = [up.yaw, up.yaw];
+        return up;
+      }
+      const now = this.blown(s, b);
+      if (now.keys || (now.way !== undefined && p.ground)) {
+        return this.keyed(now);
+      }
+      return him && this.takes(b, p, him);
+    }
     if (b.kind === 'dreadnought') {
       const now = him && this.leaves(s, b, him);
       if (now && (now.keys || (now.way !== undefined && p.ground))) {
@@ -291,6 +354,22 @@ export class BotBoss extends BotLand {
     );
     const way = missileDodge(p, this.heeded(b), b, persona.react, open) ?? now.way;
     return { ...now, way };
+  }
+
+  /** What it does about Kazehime's blades and her lane, each weighed once (DODGE_SHARE), its reaction after it is told. */
+  private blown(s: Sight, b: BossSight): Reflex {
+    const p = s.me.state;
+    const { gales, lane } = b.kaze;
+    const was = this.winds;
+    this.winds = new Map(
+      [...gales, ...(lane ? [lane] : [])].map(o => [
+        o,
+        was.get(o) ?? this.rnd() < DODGE_SHARE + this.persona.duck,
+      ]),
+    );
+    const heeded = gales.filter((g: Gale) => g.t >= this.persona.react && this.winds.get(g));
+    const wary = !!lane && !!this.winds.get(lane);
+    return kazeDodge(p, b, heeded, wary, yaw => !!this.open(s.world, p, yaw, ASIDE));
   }
 
   /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */

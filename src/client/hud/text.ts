@@ -174,11 +174,21 @@ export const DREAD_GOAL = [
   `Execute it when a bar is empty. Beat its two bars within ${BOSSES.dreadnought.time / 60} minutes.`,
 ];
 
+/** The title screen's words on Kazehime's fight (docs/KAZEHIME.md), in place of BOSS_GOAL. */
+export const KAZE_GOAL = [
+  'Kazehime hangs out of reach while a shrine stands: put its priest down, then break it.',
+  'With the last shrine broken she falls: strike before the priests come back.',
+  'Jump the flat blades of wind, step aside from the upright ones, and take cover from her gusts.',
+  'Her first bar empty, a cyclone closes in: stay in its eye, and ride the updrafts to strike her in the air.',
+  `Execute her when a bar is empty. Beat her two bars within ${BOSSES.kazehime.time / 60} minutes.`,
+];
+
 /** Each boss's box on the title screen. */
 const FOES: Readonly<Record<BossKind, [abbr: string, name: string, lines: string[]]>> = {
   dictator: ['DIC', 'The Dictator', BOSS_GOAL],
   jarl: ['JRL', 'The Jarl', JARL_GOAL],
   dreadnought: ['DRD', 'The Dreadnought', DREAD_GOAL],
+  kazehime: ['KAZ', 'Kazehime', KAZE_GOAL],
 };
 
 /** The title screen's words on the landing (assault/), in place of GOAL's; `ranked`, the conquest's one round (Rules.landOnce). */

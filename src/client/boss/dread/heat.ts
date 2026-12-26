@@ -4,7 +4,7 @@
 import { ACT, PHASE } from '../../../shared/boss/data';
 import { PLATE } from '../../../shared/boss/dread/data';
 import { hash } from '../../../shared/maths/hash';
-import { BLOWS } from '../../dread/acts/beaten';
+import { BLOWS } from '../../dread/data/pace';
 import { drawn } from '../../dread/state';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';

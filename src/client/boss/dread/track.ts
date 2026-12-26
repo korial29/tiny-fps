@@ -6,7 +6,7 @@ import { BEAM, HEAT_MAX, MISSILES } from '../../../shared/boss/dread/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState, Snapshot } from '../../../shared/types';
-import { SALVO } from '../../dread/acts/data';
+import { LAUNCH } from '../../dread/data/pace';
 import { LASER, RING } from './data';
 
 /** What it reads of a snapshot. */
@@ -213,8 +213,8 @@ export const createTrack = () => {
 };
 export type Track = ReturnType<typeof createTrack>;
 
-/** Seconds a mark is told before its missile leaves the rack (SALVO: the k-th goes `gap` later, as its mark does). */
-export const FLIES = MISSILES.wind / TICK_HZ - SALVO.from;
+/** Seconds a mark is told before its missile leaves the rack (LAUNCH: the k-th goes `gap` later, as its mark does). */
+export const FLIES = MISSILES.wind / TICK_HZ - LAUNCH.from;
 
 /** How far the time of the mark `m` has run at `now`, 0 as it is told to 1 as it is struck. */
 export const ran = (m: Shell, now: number): number => {

@@ -1,7 +1,6 @@
 // The Jarl's fight heard, from the snapshots (docs/JARL.md "Heard"; ../blows/hearing.ts): each act once,
 // where he stands; his steps as far as he walks; his axe in flight, sent back, caught; the red he
 // holds; his cuts, and what they feed. In his chunk (../jarl-fight.ts), handed each snapshot by cue.ts.
-import { RISE_SHOCK } from '../../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../../shared/boss/data';
 import { FLURRY, REST_AFTER, ROAR } from '../../../../shared/boss/jarl/data';
 import type { Axe } from '../../../../shared/types';
@@ -11,14 +10,12 @@ import type { Vec3 } from '../../../mesh';
 import { jarlId } from '../../../survival/look';
 import type { Audio, Loop } from '../../audio';
 import { SOUND } from '../../sounds';
-import { createHearing } from '../blows/hearing';
+import { createHearing, SLACK } from '../blows/hearing';
 import type { Fight, Scene } from '../blows/hearing';
+import { createSteps, strideAt } from '../blows/steps';
 import { STRIDES } from '../../../jarl/data/pace';
 import { CAUGHT, CUTS, FLIGHT, REACH, flightAt } from './data';
 import { JARL_SOUNDS, jarlSamples } from './render';
-
-/** The wire rounds an act's ticks up to this many less one more (protocol/boss.ts T_STEP). */
-const SLACK = 3;
 
 /** The sound that tells each act, or is it. */
 const SAID: Readonly<Record<number, number>> = {
@@ -36,13 +33,6 @@ const SAID: Readonly<Record<number, number>> = {
 const spot = ({ x, y, z }: { x: number; y: number; z: number }): Vec3 => [x, y, z];
 const apart = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** His stride at `v` m/s, metres (STRIDES). */
-const strideOf = (v: number): number => {
-  const [, mid, top] = STRIDES;
-  const [a, b] = v < mid[0] ? STRIDES : [mid, top];
-  return a[1] + (b[1] - a[1]) * Math.min(1, (v - a[0]) / (b[0] - a[0]));
-};
-
 /** The cut of the flurry he is telling with `t` ticks left, 0 to 3. */
 const cutAt = (t: number): number => FLURRY.cuts - Math.max(1, Math.ceil(t / FLURRY.every));
 
@@ -50,10 +40,8 @@ export const createFight = (audio: Pick<Audio, 'play' | 'bank' | 'loop'>): Fight
   // No other boss's ears are left from a match before.
   hearShell(undefined);
   hearStorm(undefined);
-  let roared = false;
-  /** Where he was, how far through his stride, 0 to 1. */
-  let stood: Vec3 | undefined;
-  let stride = 0;
+  /** Where his feet are. */
+  let feet: Vec3 = [0, 0, 0];
   let spin: Loop | undefined;
   /** Where the axe left his hand. */
   let from: Vec3 = [0, 0, 0];
@@ -74,26 +62,10 @@ export const createFight = (audio: Pick<Audio, 'play' | 'bank' | 'loop'>): Fight
     return unsaid;
   };
 
-  const steps = ({ boss: { act }, him, at }: Scene) => {
-    const far = stood ? Math.hypot(at[0] - stood[0], at[2] - stood[2]) : 0;
-    stood = at;
-    // Standing, or in the air, he starts again with a foot nearly down.
-    if (!him.ground || act === ACT.LEAP || far < 0.01) {
-      stride = 0.3;
-      return;
-    }
-    const was = stride;
-    stride += far / strideOf(Math.hypot(him.vx ?? 0, him.vz ?? 0));
-    if (Math.floor(2 * stride) > Math.floor(2 * was)) {
-      audio.play(
-        SOUND.JARL_STEP,
-        [him.x, him.y, him.z],
-        0,
-        Math.floor(2 * stride) % 2 ? 0.94 : 1.05,
-      );
-    }
-    stride %= 1;
-  };
+  const steps = createSteps(
+    v => strideAt(STRIDES, v) / 2,
+    foot => audio.play(SOUND.JARL_STEP, feet, 0, foot ? 0.94 : 1.05),
+  );
 
   const flight = ({ boss, at, players, me }: Scene) => {
     const now = boss.jarl?.axe;
@@ -148,6 +120,8 @@ export const createFight = (audio: Pick<Audio, 'play' | 'bank' | 'loop'>): Fight
   };
 
   return createHearing(audio, { ids: JARL_SOUNDS, samples: jarlSamples }, jarlId, {
+    starts: [ACT.ROAR, ROAR, SOUND.JARL_ROAR],
+    shock: true,
     tell({ boss: { act, t, phase, jarl }, was, at }) {
       if (was!.act === ACT.LEAP && act !== ACT.KNEEL && act !== ACT.BROKEN) {
         audio.play(SOUND.JARL_LAND, at, 0, phase === PHASE.RAGE ? 1.12 : 1);
@@ -165,23 +139,17 @@ export const createFight = (audio: Pick<Audio, 'play' | 'bank' | 'loop'>): Fight
       return cut || undefined;
     },
     each(s) {
-      const { boss, was, at } = s;
-      if (boss.act === ACT.ROAR) {
-        // The match may still be loading as it starts: its first half is waited for, no more.
-        roared ||= boss.t > ROAR / 2 && !!audio.play(SOUND.JARL_ROAR, at);
-      }
-      const gate = RISE_SHOCK + SLACK;
-      if (boss.act === ACT.RISE && was?.act === ACT.RISE && was.t > gate && boss.t <= gate) {
-        audio.play(SOUND.BOSS_SHOCK, spot(s.him));
-      }
-      steps(s);
+      const { boss, him } = s;
+      feet = spot(him);
+      const v = Math.hypot(him.vx ?? 0, him.vz ?? 0);
+      steps.see(feet, v, 0, !him.ground || boss.act === ACT.LEAP);
       flight(s);
       grip(s);
       claws(s);
     },
     end() {
       down();
-      [roared, stood] = [false, undefined];
+      steps.end();
     },
   });
 };

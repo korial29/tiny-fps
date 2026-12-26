@@ -4,7 +4,7 @@ import { ACT } from '../../../shared/boss/data';
 import { EXEC } from '../../../shared/constants/health';
 import { drift } from '../../dictator/acts/life';
 import { toldOf } from '../state';
-import { BLOWS } from './beaten';
+import { BLOWS } from '../data/pace';
 import { SALVO, SHOT } from './data';
 import { DEAD, EXECUTION } from './moment';
 import { kick } from './servos';

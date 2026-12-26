@@ -7,6 +7,7 @@ import { EXEC } from '../../../shared/constants/health';
 import { bump, drift, eased, falling, knock } from '../../dictator/acts/life';
 import { into } from '../../boss/clock';
 import { ease, span } from '../../shape/ease';
+import { BLOWS } from '../data/pace';
 import type { Scene } from './moment';
 import { fit } from './servos';
 import { over, plus, through } from './stance';
@@ -231,8 +232,6 @@ export const rises: Scene = m => {
   };
 };
 
-/** When its reactor blows, seconds after it died. */
-export const BLOWS = 0.55;
 /** Dead: its fist gives, the reactor throws it up once, and it comes down on its legs for good, aslant, everything hanging. */
 export const dies: Scene = m => {
   const { t } = m;

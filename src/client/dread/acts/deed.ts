@@ -14,7 +14,7 @@ import { ease } from '../../shape/ease';
 import { solveDread } from '../pose';
 import { toldOf } from '../state';
 import type { DreadLook, Told } from '../state';
-import { BLOWS } from './beaten';
+import { BLOWS } from '../data/pace';
 import { GAIT, LIMPS, RECOVERS, SPIN, STANDS } from './data';
 import { walk, walkOn, wrap } from './gait';
 import { DEAD, EXECUTION } from './moment';

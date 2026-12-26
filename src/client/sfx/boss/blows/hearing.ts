@@ -2,6 +2,7 @@
 // his knee as it meets the floor, his empty bar's toll, the own player becoming his mark; a tell cut
 // short when his knee or his stun takes the blow from him. What his acts sound like is his own's to
 // say (fight.ts the Dictator's, ../jarl/fight.ts the Jarl's).
+import { RISE_SHOCK } from '../../../../shared/boss/acts';
 import { ACT } from '../../../../shared/boss/data';
 import type { BossState, Snapshot } from '../../../../shared/types';
 import { hunts } from '../../../hud/boss/logic';
@@ -14,7 +15,7 @@ type Player = Snapshot['players'][number];
 
 /** A player as the fight's sounds read him. */
 export type Body = Pick<Player, 'id' | 'x' | 'y' | 'z' | 'ground'> &
-  Partial<Pick<Player, 'vx' | 'vz' | 'stun' | 'down'>>;
+  Partial<Pick<Player, 'yaw' | 'vx' | 'vz' | 'stun' | 'down' | 'exec' | 'lock'>>;
 
 /** What the fight's sounds read of a snapshot. */
 export interface Told {
@@ -25,6 +26,9 @@ export interface Told {
 
 /** Metres over his feet his blows are heard from. */
 const CHEST = 1.2;
+
+/** The wire rounds an act's ticks up to this many less one more (protocol/boss.ts T_STEP). */
+export const SLACK = 3;
 
 export interface Fight {
   /** Renders and banks one more of the sounds: false once all are in. */
@@ -49,6 +53,14 @@ export interface Scene {
 export interface Part {
   /** An act that starts: what cuts its sound short, when it tells a blow. */
   tell(s: Scene): (() => void) | undefined;
+  /** The act the fight starts on, its ticks, and its sound: heard once it runs, though the page may still be loading then. */
+  starts?: readonly [act: number, ticks: number, id: number];
+  /** The shock wave of his rise is heard from its ticks: the Dictator's comes with his drawn storm. */
+  shock?: boolean;
+  /** What his knee sounds like as it meets the floor, for this one; BOSS_KNEE without. */
+  knee?(s: Scene): number;
+  /** Metres over his feet his sounds come from; CHEST without. */
+  chest?: number;
   /** Each snapshot with him standing, after tell(). */
   each?(s: Scene): void;
   /** He is gone, or the match is over. */
@@ -60,7 +72,7 @@ export const createHearing = (
   { ids, samples }: Bank,
   /** His player id. */
   who: () => number | undefined,
-  { tell, each, end }: Part,
+  { tell, starts, shock, knee, chest = CHEST, each, end }: Part,
 ): Fight => {
   let banked = 0;
   /** What he did at the last snapshot, undefined before the first. */
@@ -69,6 +81,8 @@ export const createHearing = (
   let falling = false;
   /** This player is his mark, and was told so. */
   let marked = false;
+  /** His first act was heard. */
+  let started = false;
   /** Cuts the wind-up's sound short. */
   let cut: (() => void) | undefined;
   return {
@@ -83,7 +97,7 @@ export const createHearing = (
       const was = last;
       last = over ? undefined : boss;
       if (!boss || over) {
-        falling = marked = false;
+        falling = marked = started = false;
         if (was) {
           end?.();
         }
@@ -99,7 +113,7 @@ export const createHearing = (
       if (!him) {
         return;
       }
-      const at: Vec3 = [him.x, him.y + CHEST, him.z];
+      const at: Vec3 = [him.x, him.y + chest, him.z];
       const scene = { boss, was, him, at, players, me };
       const { act } = boss;
       if (was && act !== was.act) {
@@ -115,7 +129,15 @@ export const createHearing = (
       }
       if (was && falling && him.ground) {
         falling = false;
-        audio.play(SOUND.BOSS_KNEE, [him.x, him.y, him.z]);
+        audio.play(knee?.(scene) ?? SOUND.BOSS_KNEE, [him.x, him.y, him.z]);
+      }
+      if (starts && act === starts[0]) {
+        // Not before it runs: the room stands still till a first person plays. Its first half is waited for, no more.
+        started ||= boss.t < starts[1] && boss.t > starts[1] / 2 && !!audio.play(starts[2], at);
+      }
+      const gate = RISE_SHOCK + SLACK;
+      if (shock && act === ACT.RISE && was?.act === act && was.t > gate && boss.t <= gate) {
+        audio.play(SOUND.BOSS_SHOCK, [him.x, him.y, him.z]);
       }
       each?.(scene);
     },

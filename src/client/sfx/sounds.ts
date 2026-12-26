@@ -27,7 +27,7 @@ export const SOUND = {
   GUN: 20,
   PACK: 21,
   DRY: 22,
-  /** The katana: the shing of drawing or sheathing it, the swish of a cut (played faster for a thrust, slower for a slash), the electric zap of a hit. */
+  /** The katana: the shing of drawing or sheathing it, put away in a glory kill, a swish the fists play too, the electric zap; its own are KATANA_*. */
   SHING: 23,
   SWISH: 24,
   ZAP: 25,
@@ -443,4 +443,23 @@ export const SOUND = {
   KAZE_KNEE: 255,
   KAZE_CRACK: 256,
   KAZE_DEATH: 257,
+  /**
+   * The katana's own (katana/; the user, 2026-12-26: serious, sharp, thin), with IGNITE, its draw, and
+   * DUEL_CLASH: its cuts through the air, two takes each; the flesh cut, two takes; a heavy or last
+   * cut's; the ring over a kill; it put away; a shot struck back.
+   */
+  KATANA_THRUST_A: 258,
+  KATANA_THRUST_B: 259,
+  KATANA_ACROSS_A: 260,
+  KATANA_ACROSS_B: 261,
+  KATANA_SLASH_A: 262,
+  KATANA_SLASH_B: 263,
+  KATANA_HEAVY_A: 264,
+  KATANA_HEAVY_B: 265,
+  KATANA_HIT_A: 266,
+  KATANA_HIT_B: 267,
+  KATANA_DEEP: 268,
+  KATANA_KILL: 269,
+  KATANA_SHEATHE: 270,
+  KATANA_PARRY: 271,
 } as const;

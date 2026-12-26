@@ -135,7 +135,7 @@ describe('the scars', () => {
 });
 
 describe('the feedback of a landed blow', () => {
-  const setup = () => {
+  const setup = (hunter?: (id: number) => boolean) => {
     const played: number[] = [];
     const gore: number[] = [];
     const halts: number[] = [];
@@ -152,6 +152,7 @@ describe('the feedback of a landed blow', () => {
       fx,
       () => false,
       t => halts.push(t),
+      hunter,
     );
     return { played, gore, fx, melee, halts, smote };
   };
@@ -161,7 +162,7 @@ describe('the feedback of a landed blow', () => {
     const { by, foe } = pair();
     melee.frame(by, [foe], 1 / 60);
     melee.frame({ ...by, hits: by.hits + 1 }, [{ ...foe, hp: foe.hp - 2 }], 1 / 60);
-    expect(played).toEqual([SOUND.SLICE]);
+    expect(played).toEqual([SOUND.KATANA_HIT_A]);
     expect(gore.length).toBe(1);
     // The hit-stop: the clock stands still for STOP[0] s, as frames go by.
     for (let i = 0; i < 10; i++) {
@@ -170,6 +171,14 @@ describe('the feedback of a landed blow', () => {
     expect(melee.clock(10_000)).toBeCloseTo(10_000 - STOP[0] * 1000, 6);
     fx.update(by, 0, 1 / 60);
     expect(fx.fov).toBeLessThan(0);
+  });
+
+  it('keeps the Hunter’s blades’ own cut and kill, apart from the katana’s', () => {
+    const { played, melee } = setup(() => true);
+    const { by, foe } = pair();
+    melee.frame(by, [foe], 1 / 60);
+    melee.frame({ ...by, hits: by.hits + 1 }, [{ ...foe, hp: 0, down: 100 }], 1 / 60);
+    expect(played).toEqual([SOUND.SLICE, SOUND.KILL]);
   });
 
   it('holds the own striking hand and the victim as drawn for HOLD, the sim untouched (the user, 2026-12-22)', () => {
@@ -206,7 +215,7 @@ describe('the feedback of a landed blow', () => {
     melee.frame(by, [foe], 1 / 60);
     const landed = melee.frame({ ...by, hits: by.hits + 1 }, [{ ...foe, hp: foe.hp - 2 }], 1 / 60);
     expect(landed.length).toBe(1);
-    expect(played).toEqual([SOUND.SLICE]);
+    expect(played).toEqual([SOUND.KATANA_HIT_A]);
     // A stop already longer is not cut short; the gun kill's alone lasts GUN_STOP.
     const other = setup().melee;
     other.hold(GUN_STOP);
@@ -230,7 +239,7 @@ describe('the feedback of a landed blow', () => {
       ],
       1 / 60,
     );
-    expect(played).toEqual([SOUND.SLICE, SOUND.KILL, SOUND.SEVER]);
+    expect(played).toEqual([SOUND.KATANA_DEEP, SOUND.KATANA_KILL, SOUND.SEVER]);
     expect(melee.clock(5000)).toBe(5000);
   });
 });

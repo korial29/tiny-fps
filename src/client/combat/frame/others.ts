@@ -16,7 +16,7 @@ import type { Zap } from '../../tesla/types';
 import { SOUND } from '../../sfx/sounds';
 import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
 import { begun, filled, heat } from '../cues';
-import { swung, life, dreadful } from '../events';
+import { swept, swung, life, dreadful } from '../events';
 import { blast, bucked } from '../flak';
 import { launched, loads } from '../rocket';
 import { fists } from '../state';
@@ -113,7 +113,8 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   const { swish, shing, reloads } = s.cues;
   const old = s.blades.get(p.id);
   s.claws.hear(p, old, at);
-  const c = swung(old, p, beast(p.id));
+  const steel = p.wield && !beast(p.id) && !hunter(p.id) && !fists(p);
+  const c = steel ? swept(old, p) : swung(old, p, beast(p.id));
   if (c >= 0) {
     const cue = fists(p) ? FIST_CUE + blowOf(p, beast(p.id)) : c + (p.heavy ? HEAVY_CUE : 0);
     swish(cue, at, hunter(p.id) && cue < FIST_CUE);

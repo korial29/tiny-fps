@@ -29,6 +29,7 @@ import { db } from '../sfx/audio';
 import { onBody } from '../combat/balls';
 import { tell } from '../ragdoll/blows';
 import { killFeedback } from '../combat/kill';
+import { PARRY_DB } from '../combat/constants';
 import { headFeedback } from '../combat/head';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
@@ -256,8 +257,8 @@ export const createNet = (
             continue;
           }
           if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE && !rocketOf(b)) {
-            audio.play(SOUND.SHING, at, -1.9, 1.6);
-            audio.play(SOUND.ZAP, at, -8, 1.3);
+            audio.play(SOUND.KATANA_PARRY, at, PARRY_DB.ring, 0.95 + 0.1 * ((b.id * 0.618) % 1));
+            audio.play(SOUND.ZAP, at, PARRY_DB.zap, 1.3);
             rd?.parried(b.by, at ? INTERP_DELAY / 1000 : 0);
             if (!at) {
               body.parried();

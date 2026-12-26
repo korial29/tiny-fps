@@ -26,6 +26,12 @@ export const LOUD: Record<number, number> = {
   // death and a kill stand out of the fight (the user, 2026-12-16).
   [SOUND.DOWN]: 3,
   [SOUND.KILL]: 3,
+  // The katana in flesh and its kill (the user, 2026-12-26): thin sounds, brought to what the broad
+  // ones they replace were heard at (A-weighted).
+  [SOUND.KATANA_HIT_A]: 3,
+  [SOUND.KATANA_HIT_B]: 3,
+  [SOUND.KATANA_DEEP]: 3,
+  [SOUND.KATANA_KILL]: 3,
   // The Dictator's (the user, 2026-12-24): a bolt about to fall and his blows told must be heard over
   // the fight, his thunder is about the Tesla gun's crack, the toll of his empty bar over the guns.
   [SOUND.BOSS_WARN]: 2,
@@ -132,4 +138,6 @@ export const GROUP =
   // DREAD_WAKE to DREAD_DEATH: the Dreadnought's fight, with the weapons; its steps with the moves.
   '2112222222222222222222222' +
   // KAZE_SUMMON to KAZE_DEATH: Kazehime's fight, with the weapons.
-  '222222222222222222222222';
+  '222222222222222222222222' +
+  // KATANA_THRUST_A to KATANA_PARRY: the katana's, with the weapons.
+  '22222222222222';

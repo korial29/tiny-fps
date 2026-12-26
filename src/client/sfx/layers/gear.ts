@@ -49,16 +49,8 @@ export const GEAR: Voice[][] = [
     [3, 7000, -0.5, 0.02, 0.35, 0.55, 0, 0.7, 0, 1, 0.5],
     [2, 2900, -0.6, 0.05, 0.4, 0.4, 0.05, 1, 0, 1, 0.22, 0.03],
   ],
-  // IGNITE (the user, 2026-11-09: the katana lights up, it is no light saber): the click of the
-  // button on the hilt, then the edge's current: three crackles of bright noise and an electric
-  // buzz rising a little, dying in half a second.
-  [
-    [3, 5000, 0, 0.001, 0.004, 0.025, 0, 0.6, 0, 1, 0.4],
-    [3, 7000, -1, 0.001, 0.01, 0.04, 0, 0.6, 0, 1, 0.4, 0.01],
-    [3, 6000, -1, 0.001, 0.01, 0.04, 0, 0.6, 0, 1, 0.35, 0.07],
-    [3, 8000, -1, 0.001, 0.01, 0.05, 0, 0.6, 0, 1, 0.3, 0.15],
-    [0, 110, 0.6, 0.01, 0.15, 0.3, 0.3, 0.3, 0, 1, 0.3, 0.01],
-  ],
+  // IGNITE, the katana drawn: forged apart (katana/render.ts).
+  [],
   // CHARGE (the user, 2026-11-09): a sine at 330 Hz with a quick vibrato, a soft saw an octave under
   // it, a fizz of held noise; held, to loop, its pitch raised with the charge.
   [

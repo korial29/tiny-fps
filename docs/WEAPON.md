@@ -597,7 +597,11 @@ Rule / Value
   The release runs from there at `HEAVY` times the time (`progress()`), and from
   the strike on the hands go `AMPLE` (1.3) times as far across and up, and the
   trunk `AMPLE_TRUNK` (1.5) times (`poised()`, `bent()` in `katana.ts`). The
-  release's swish is louder and much deeper. The cut across holds early in its
+  release's swish is longer, with more body under the same edge. The katana's
+  sounds are forged apart (`sfx/katana/`: narrow bands of torn air and beating
+  steel partials; two takes of each cut), and a cut is heard `CUT_LEAD` ticks
+  before its strike (`swept()`), so a held one is silent until let go. The cut
+  across holds early in its
   wind-up, the blade raised: held over the shoulder, the arms would fill the
   view.
 
@@ -645,7 +649,8 @@ Rule / Detail
   hand turns the rail gun's capsule a quarter of a turn (`tune()`, which it then
   keeps). From the press the weapon lights up (`power()`, 0.6 s; the gun's 0.95
   s; the katana's 0.3 s, its whole blade: it is no light saber) and combat/index.ts
-  plays `BOOT`, or the katana's `IGNITE` (a click, crackles and a rising buzz).
+  plays `BOOT`, or the katana's `IGNITE` (a click, the edge hissing out and a long
+  fine ring).
   Drawn again, or after a swap, it lights up at once. The spark and the crackle
   only at full.
 - Counters: The gun's back shows the battery (red at 4 or fewer) on the gun's
@@ -1109,7 +1114,7 @@ With the katana in hand the ninja meets the shots that come at him and strikes t
   snapshot shows the ball he sent back; a runner (`Renderer.parried()`,
   `Runner.parry`) is at its block `INTERP_DELAY` later, when the ball meets the
   blade where he is drawn.
-- Feedback: a client hears a ring (`SHING` high, with a `ZAP`) where a new ball
+- Feedback: a client hears hard steel (`KATANA_PARRY`, a faint `ZAP` under it) where a new ball
   of a player with the katana in hand appears: he fires none, so it can only be
   a parry. The class menu says it in the ninja's strengths.
 
@@ -1234,7 +1239,9 @@ Part / What it does
   blade's way (`scars.ts`): white hot, yellow and orange for 1.5 s, an ember by
   `SCAR_LIFE` (4 s), three streaks for the claws, gone when he is down. Blood is
   thrown the way of the cut, more on a kill, with the blade's sparks. Each blow
-  has its own sound: `SLICE` (katana), `REND` (claws), `KILL` and `SEVER`
+  has its own sound: `KATANA_HIT_A`/`_B` (katana; `KATANA_DEEP` for a heavy
+  or last cut, `KATANA_KILL` over it), `SLICE` and `KILL` (the Hunter's blades),
+  `REND` and `KILL` (claws), and `SEVER`
   (`sfx/layers.ts`).
 - Own blow: A hit-stop (`STOP`: the drawn clock stands still 55 ms, 80 for a
   heavy cut, 110 for a kill; the camera stays free), a short shake rolled toward

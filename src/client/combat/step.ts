@@ -10,7 +10,7 @@ import type { PlayerState } from '../../shared/types';
 import { blowOf } from '../gait/fists';
 import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
-import { fired, swung, struck } from './events';
+import { fired, struck, swept, swung } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';
 import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
 import { PUNCH, climbed, pistolIn, settle } from './pistol';
@@ -107,7 +107,9 @@ const effortOf = (p: PlayerState) => ((p.charge ? smoking(p) : p.power === SMOKE
 const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
   const { fx } = s;
   const xeno = !!b && s.beast(b.id);
-  const c = swung(a, b, xeno);
+  // The katana is heard as its blade is at its fastest; the Hunter's blades, the claws and the fists as they start.
+  const steel = !!b?.wield && !xeno && !s.hunter(b.id) && !fists(b);
+  const c = steel ? swept(a, b) : swung(a, b, xeno);
   if (c >= 0) {
     s.cuts.push(fists(b) ? FIST_CUE + blowOf(b!, xeno) : c + (b?.heavy ? HEAVY_CUE : 0));
   }

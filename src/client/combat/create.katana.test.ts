@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUN_RELOAD, RAIL_RELOAD } from '../../shared/constants/guns';
+import { swingOf } from '../../shared/blade';
 import { CUTS } from '../../shared/constants/blade';
 import { step } from '../../shared/gun';
 import { KITS, ROLE } from '../../shared/kit';
@@ -9,45 +10,93 @@ import { CUT, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import { createCombat } from '.';
+import { CUT_HIT } from './constants';
 import { pressAt } from '../gun/reload';
 import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, cutting, player, setup } from './testing';
 
 describe('the own cuts', () => {
-  it('play the swish when a swing starts, once, at a pitch and a weight that follow the cut', () => {
+  /** The own cut `cut` from its press to its end, a tick a frame: each swish and the tick it is heard on. */
+  const heard = (cut: number) => {
     const { combat, frame, audio } = setup();
-    frame(cutting(CUT.SLASH, 0));
-    combat.step(cutting(CUT.SLASH, 0), cutting(CUT.SLASH, 36));
-    frame(cutting(CUT.SLASH, 36));
-    expect(audio.play).toHaveBeenCalledWith(SOUND.SWISH, undefined, 0, 0.8);
-    combat.step(cutting(CUT.SLASH, 36), cutting(CUT.SLASH, 35));
-    frame(cutting(CUT.SLASH, 35));
-    expect(audio.play).toHaveBeenCalledTimes(1);
+    const { ticks } = CUTS[cut];
+    let was = cutting(cut, 0);
+    frame(was);
+    const out: [number, number, number][] = [];
+    for (let n = 0; n <= ticks; n++) {
+      const now = cutting(cut, ticks - n);
+      combat.step(was, now);
+      frame(now);
+      out.push(
+        ...audio.play.mock.calls
+          .filter(c => c[0] !== SOUND.IGNITE)
+          .map((c): [number, number, number] => [n, c[0], c[3]]),
+      );
+      audio.play.mockClear();
+      was = now;
+    }
+    return out;
+  };
+
+  it('sound each once, as the blade is at its fastest: past the wind-up, just before the strike', () => {
+    for (const cut of [
+      CUT.THRUST,
+      CUT.LEFT,
+      CUT.RIGHT,
+      CUT.SLASH,
+      CUT.LUNGE,
+      CUT.ARC_L,
+      CUT.LEAP,
+    ]) {
+      const all = heard(cut);
+      expect(all, `cut ${cut}`).toHaveLength(1);
+      expect(all[0][0]).toBeGreaterThan(CUTS[cut].hold);
+      expect(all[0][0]).toBeLessThan(CUTS[cut].strike);
+      expect(all[0][0]).toBeGreaterThanOrEqual(CUTS[cut].strike - 4);
+      expect(all[0][2]).toBeGreaterThan(0.8);
+    }
   });
 
-  it('make a thrust higher and shorter than a slash, with the cut across between', () => {
-    const rate = (cut: number) => {
-      const { combat, frame, audio } = setup();
-      frame(cutting(cut, 0));
-      combat.step(cutting(cut, 0), cutting(cut, CUTS[cut].ticks));
-      frame(cutting(cut, CUTS[cut].ticks));
-      return audio.play.mock.calls.find(c => c[0] == SOUND.SWISH)![3];
-    };
-    expect(rate(CUT.THRUST)).toBeGreaterThan(rate(CUT.LEFT));
-    expect(rate(CUT.LEFT)).toBeGreaterThan(rate(CUT.SLASH));
-    expect(rate(CUT.RIGHT)).toBeGreaterThan(rate(CUT.SLASH));
+  it('have a sound for the thrust, the cut across and the slash, none the fists’ (the user, 2026-12-26)', () => {
+    const ids = [CUT.THRUST, CUT.LEFT, CUT.SLASH].map(c => heard(c)[0][1]);
+    expect(ids).toEqual([SOUND.KATANA_THRUST_A, SOUND.KATANA_ACROSS_A, SOUND.KATANA_SLASH_A]);
   });
 
-  it('play a swish for each of two cuts in a frame, and none without a swing', () => {
+  it('are silent while held to charge, then heard once, heavy, as they are let go', () => {
+    for (const cut of [CUT.THRUST, CUT.LEFT, CUT.SLASH]) {
+      const { combat, frame, ids } = setup();
+      const { ticks, hold } = CUTS[cut];
+      const full = swingOf({ cut, heavy: true });
+      const states = [
+        ...Array.from({ length: hold + 1 }, (_, n) => cutting(cut, ticks - n)),
+        ...Array.from({ length: 30 }, (_, n) => cutting(cut, ticks - hold, { charge: n + 1 })),
+      ];
+      let was = cutting(cut, 0);
+      const run = (now: PlayerState) => {
+        combat.step(was, now);
+        frame((was = now));
+      };
+      // The draw of a blade spawned with in hand comes in the same frames.
+      const cuts = () => ids().filter(id => id !== SOUND.IGNITE);
+      states.forEach(run);
+      expect(cuts()).toEqual([]);
+      for (let n = 0; n < full.strike; n++) {
+        run(cutting(cut, full.ticks - n, { heavy: true }));
+      }
+      expect(cuts()).toEqual([SOUND.KATANA_HEAVY_A]);
+    }
+  });
+
+  it('play the other take of the sound each time, and none without a swing', () => {
     const { combat, frame, ids } = setup();
-    frame(cutting(CUT.THRUST, 0));
-    combat.step(cutting(CUT.THRUST, 0), cutting(CUT.THRUST, 0));
-    frame(cutting(CUT.THRUST, 0));
+    frame(cutting(CUT.LEFT, 0));
+    combat.step(cutting(CUT.LEFT, 0), cutting(CUT.LEFT, 0));
+    frame(cutting(CUT.LEFT, 0));
     expect(ids()).toEqual([]);
-    combat.step(cutting(CUT.THRUST, 0), cutting(CUT.THRUST, 24));
-    combat.step(cutting(CUT.THRUST, 1), cutting(CUT.LEFT, 30));
-    frame(cutting(CUT.LEFT, 30));
-    expect(ids()).toEqual([SOUND.SWISH, SOUND.SWISH]);
+    combat.step(cutting(CUT.LEFT, 22), cutting(CUT.LEFT, 21));
+    combat.step(cutting(CUT.RIGHT, 22), cutting(CUT.RIGHT, 21));
+    frame(cutting(CUT.RIGHT, 21));
+    expect(ids()).toEqual([SOUND.KATANA_ACROSS_A, SOUND.KATANA_ACROSS_B]);
   });
 
   it('punch the camera on the strike tick, not before and not twice, with the cut', () => {
@@ -77,11 +126,13 @@ describe('the own cuts', () => {
 });
 
 describe('the own hits with the katana', () => {
-  it('play the zap with the hit sound when the katana is in hand', () => {
-    const { frame, ids, hud } = setup();
+  it('play the hit mark and a faint zap, under the cut’s own sound, when the katana is in hand', () => {
+    const { frame, ids, hud, audio } = setup();
     frame(cutting(CUT.SLASH, 20, { hits: 0 }));
     frame(cutting(CUT.SLASH, 19, { hits: 1 }));
     expect(ids()).toEqual([SOUND.HIT, SOUND.ZAP]);
+    expect(audio.play.mock.calls.map(c => c[2])).toEqual([CUT_HIT.mark, CUT_HIT.zap]);
+    expect(CUT_HIT.zap).toBeLessThanOrEqual(-12);
     expect(hud.hit).toHaveBeenCalledTimes(1);
   });
 
@@ -161,7 +212,7 @@ describe('drawing and sheathing the katana', () => {
     frame(player({ blade: true, wield: true }));
     expect(audio.play).toHaveBeenCalledTimes(1);
     frame(player({ blade: true, wield: false }));
-    expect(audio.play).toHaveBeenCalledWith(SOUND.SHING, undefined, expect.any(Number), 0.85);
+    expect(audio.play).toHaveBeenCalledWith(SOUND.KATANA_SHEATHE, undefined, expect.any(Number), 1);
     // The gun back in hand powers up.
     expect(audio.play).toHaveBeenLastCalledWith(SOUND.BOOT, undefined, expect.any(Number), 1);
     expect(audio.play).toHaveBeenCalledTimes(3);
@@ -321,6 +372,6 @@ describe('drawing and sheathing the katana', () => {
     frame(player({ ammo: -1, blade: true, wield: true }));
     ids().length = 0;
     frame(player({ ammo: -1, blade: false, wield: false, hp: 0, down: 60 }));
-    expect(ids()).not.toContain(SOUND.SHING);
+    expect(ids()).not.toContain(SOUND.KATANA_SHEATHE);
   });
 });

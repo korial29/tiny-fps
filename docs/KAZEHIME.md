@@ -156,5 +156,25 @@ snapshot to `tellKaze()`, which sets her look and her shrines'. Shapes and joint
   into the lines her body is judged by, which are fuller than she is.
 - **Cameras**: `npm run shots -- --target kaze-acts --cams kazegust --frames 60 --fps 10 --warmup 1 --pixel`; `<move>front`, `<move>20`
   (a red's eyes at 20 m), `<move>side`, `<move>back`, `<move>close`. One camera a run.
-- **Not drawn yet**: the blades, the gust, the storm, the updrafts and the dive's mark (`placeBlade()` and the effects); a shrine that
-  breaks leaves the room at once, without a move of its own.
+
+## What she throws and blows (2026-12-26)
+
+`src/client/boss/kaze/`, in the nave's lazy chunk (`Decor.storm`), drawn each frame from the snapshot at the rules' own places
+and sizes (`reachOf()`, `footOf()`, `waysOf()`, `doorOff()`; `battle.test.ts` holds them to it). Four colours, one meaning each:
+
+| Colour | Says          | Where                                                                                    |
+| ------ | ------------- | ---------------------------------------------------------------------------------------- |
+| ice    | jump          | a flat crescent, and hurdles on the floor as wide as it is                               |
+| rose   | step aside    | an upright crescent (chevrons part to both sides), the feathers, the wheel, the dive     |
+| jade   | go there      | the eye's line and the arrows back to it, the updrafts, the wheel's doors, a cover's lee |
+| gold   | strike it now | a shrine without its priest, her on the floor or spent                                   |
+
+- `track.ts` reads the snapshot; `blades.ts`, `wheel.ts`, `eye.ts`, `drafts.ts`, `gust.ts`, `dive.ts`, `shrines.ts`, `her.ts` draw.
+  A cover cuts out of a blade what the rule's ray stops (`clear()` in `place.ts`); nothing blows where it shelters.
+- The storm's wall is some 150 streaks with room between them, not a surface: she and the reds are seen through it from both
+  sides, and few pixels are drawn. What comes near the eye thins, so that nothing covers the view.
+- While a shrine stands she is a spirit: her folds are half a screen door, her outline, face and hands whole
+  (`SPIRIT_DOOR` in `render/pixel/bands.ts`, compiled for her map alone).
+- `boss/storm/` holds what the bosses share: motes, leaves, strips, halos, stars, waves.
+- **Cameras**: `npm run shots -- --target kaze-fight --cams kazecrescents20 --frames 30 --fps 10 --warmup 1 --pixel`, one a run.
+  In a match, on the dev page: `?conquest=kazehime&fight=1`.

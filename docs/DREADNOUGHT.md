@@ -167,6 +167,6 @@ sizes: what one sees is what hits. The looks are in its `data.ts`, `battle.test.
 - `salvo.ts`: marks of 1.8 m that fill, a light over each that sinks, the missiles out of the racks and their bursts.
 - `floor.ts`: the stomp's 3.5 m, the slam's ring at `ringR()` and stopped by covers, the charge's lane, the cracks.
 - `heat.ts`: steam and rings that close on the reactor while it vents, the bare core's pulse, hits by plate, the front torn
-  off, the end. `motes.ts`: the 420 sparks and puffs that all of it shares.
+  off, the end. `boss/storm/motes.ts`: the 420 sparks and puffs that all of it shares.
 - **See it**: `demo/?conquest=dreadnought&fight=1` (the Hyoko against it; `&faction=krigare`), or the cameras above.
 - **Room**: the yard's frame buffers start at `BOSS_TAIL`, as the den's.

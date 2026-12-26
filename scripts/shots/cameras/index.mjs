@@ -28,6 +28,7 @@ import dread, { dreadScale } from './dread.mjs';
 import kaze, { kazeScale } from './kaze.mjs';
 import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
+import kazeNave from './kaze-nave.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -75,6 +76,7 @@ export const TARGETS = {
   // The Jarl's den, a closed part of Landfall (docs/JARL.md).
   'jarl-den': jarlDen,
   'dread-yard': dreadYard,
+  'kaze-nave': kazeNave,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,

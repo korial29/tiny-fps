@@ -8,13 +8,18 @@ import { sculpture } from '../seraph';
 import { crest } from './crest/crest';
 import { look } from './look';
 
-/** The sculpture, a family at a time, a yield between two (tasks.ts drive()); a generated map's own (WorldDef.remains); last the factions' `crests` at its camps (crest/crest.ts). */
+/** The sculpture, a family at a time, a yield between two (tasks.ts drive()); a generated map's own (WorldDef.remains); Kazehime's `own` nave over it (client/altar/), a chunk that her fight alone loads; last the factions' `crests` at its camps (crest/crest.ts). */
 export default function* (
   def: WorldDef,
   crests: Crests = [[], []],
+  own?: { nave: () => Generator<undefined, number[], undefined> },
 ): Generator<undefined, Decor, undefined> {
-  const made = yield* sculpture(def.remains);
+  const made = yield* sculpture(def.remains, !!own);
   yield;
+  if (own) {
+    made.land = made.land.concat(yield* own.nave());
+    yield;
+  }
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return { ...made, land: made.land.concat(crest(crests, def.remains?.tint)), ...look() };
 }

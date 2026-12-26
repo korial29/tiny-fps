@@ -590,6 +590,9 @@ arena:
 | 230 / 320            | longer pauses, feathers 1, air hits ×2, shrines 24    | 6 of 6   | 205 to 361 s, mean 273 | 160 s            | 5.3, 2.5       |
 | **230 / 320** (kept) | pause 2.4 s in SUMMONING, priests stay nearer, dive 3 | 6 of 6   | 178 to 381 s, mean 283 | 149 s            | 4.3, 3.3       |
 
+In her nave (docs/KAZEHIME.md, "The nave"), the same numbers, 6 matches: 6 of 6 won, `endAt` 191 to 371 s, mean 286, EYE at 172 s,
+downs 4.2 then 2.3, `stuck` 0, no fall.
+
 ## Under a commander's order (the user, 2026-12-22)
 
 For a bot with an entry in `Room.orders` alone; any other bot plays as before,

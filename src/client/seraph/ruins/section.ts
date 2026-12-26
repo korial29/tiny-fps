@@ -259,9 +259,15 @@ const stepped = (
   end(o, f, red, s1, Y(h), 1);
 };
 
-/** What is drawn over box `box` of section `s` (number `id`): a step its own, the rest with the section's first box. */
-export const section = (o: number[], s: Section, box: number, red: boolean, id: number) => {
-  const f = frameOf(s.wall);
+/** What is drawn over box `box` of section `s` (number `id`): a step its own, the rest with the section's first box; in its wall's frame, or another's (the nave's, client/altar/). */
+export const section = (
+  o: number[],
+  s: Section,
+  box: number,
+  red: boolean,
+  id: number,
+  f = frameOf(s.wall),
+) => {
   if (s.steps) {
     const [a, b, h] = s.steps[box];
     stepped(o, f, a, b, h, red, id * 7 + box);

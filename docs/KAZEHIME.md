@@ -80,13 +80,33 @@ and `BARS`, tuned by [bot matches](BOTS.md) for 4 to 5 minutes and 3 to 5 downs 
 
 ### What the arena, the model and the animator hold to
 
-- **Arena.** `src/shared/altar/` is a placeholder. Hers needs one flat floor at one height under the whole fight (the blades run at
+- **Arena.** `src/shared/altar/` ("The nave" below). It keeps one flat floor at one height under the whole fight (the blades run at
   `Lair.arena`'s height), `Lair.bounds`, three places in `Lair.shrines`, covers over 2.2 m, room for a circle of 9 m to glide, nothing over
   the fight below 7 m, and red's racks near its spawns: who comes back crosses the storm.
 - **Model.** Her feet are at the body's place, her hands 1.6 m over them, her hit body 0.55 by 3 m. A player with `shrine` set is
   drawn as a shrine, not as a soldier.
 - **Animator.** Each act's ticks left are in `BossState.t`; the blades, the gust, the eye, the updrafts and the lane carry their own
   exact clocks in `BossState.kaze`. Draw the blades with `reachOf`, `waysOf` and `footOf` (`boss/kaze/gales.ts`), the rule's own.
+
+## The nave (2026-12-25)
+
+A closed part of Seraphfall (`src/shared/altar/`, drawn by `src/client/altar/`): the ruined nave across the seraph's back, between
+the wings, open to the sky, kept by the Hyōkō. The plain map and the generated ones do not change: the capital's brushes come first in the
+same order, the nave's after them, and `WorldDef.altar` marks the map.
+
+- **Floor.** x 12 to 54, z 79.5 to 120.5 (42 by 41 m) at y 25, one height. Red comes in by the west arch at x 14, facing +x, 26 m
+  from the altar at (40, 100), over which she hangs. All that is inlaid in it is flush.
+- **Shrines.** (35, 86.5), (35, 113.5) and (49, 100), each its priest's place, a gilt ring on the floor.
+- **Covers.** Six piers' stumps 2.6 m wide (3.6 to 5.6 m high) and two lengths of wall 3.6 by 1.6 m (2.6 m high): each stops a
+  blade and a gust.
+- **Edges.** Broken walls, walls with a lancet, and between them balustrades under ropes of paper charms on red poles. Each is a
+  sheer box to a body, up to the sky: nobody leaves by a jump, a dash, a wall, the grapple, the gust or an updraft
+  (`src/shared/altar/altar.test.ts`).
+- **Racks.** Red's along the west wall, off the storm's worst.
+- **Drawn round it.** The great gate behind her, maples on spurs of rock, pieces of the sanctuary adrift. Three of the plain map's
+  chains to Heaven would come up through the floor: her map leaves them out and hangs the nave by its own. The broken tip of the seraph's crest
+  leans over the east rail 5.7 m up (x 52 and past, z 97 to 101): drawn only, nothing stops there.
+- **Look at it:** `npm run shots -- --target kaze-nave --pixel`.
 
 ## Her model (2026-12-25)
 

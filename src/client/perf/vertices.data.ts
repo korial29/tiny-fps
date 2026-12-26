@@ -70,11 +70,14 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * north camp, its tents and its emblems it takes the place of.
  * `highline:boss:dreadnought`, the Dreadnought's yard (client/yard/, 2026-12-25), over the plain map's: the
  * hangar and its gantry, six of the eight covers, the fences, the floodlights, the crane and the pad.
+ * `seraphfall:boss:kazehime`, Kazehime's nave (client/altar/, 2026-12-25), over the plain map's: its walls and covers, its
+ * floor, gates, ropes of charms and maples, and the pieces that drift round it, less three of the plain map's chains.
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
   'landfall:assault': { all: 1523487, detail: 0 },
   'landfall:boss:jarl': { all: 2003643, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
+  'seraphfall:boss:kazehime': { all: 761940, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

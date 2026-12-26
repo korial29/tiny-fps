@@ -38,6 +38,8 @@ const SHARED = {
   ],
   // The Dreadnought's yard: its places, which its room and the bots in the entry play on. No drawing.
   'client/yard/index.ts': ['shared/yard/data.ts'],
+  // Kazehime's nave: the classes' numbers, whose emblem its banners show (kit.ts ROLE). No drawing.
+  'client/altar/index.ts': ['shared/kit.ts'],
   // The open Seraphfall's scenery: the sides' tint (TEAM_TINT), a constant of the map's hub, which
   // the entry's maps read too.
   'client/seraph/open/sanctuary.ts': ['shared/map.ts'],

@@ -11,7 +11,7 @@ const cams = {
   cutside: { orbit: { away: 4.2, fov: 40, deg: -80, eye: 1.5, at: 1.05 } },
 };
 export const katanaChain = {
-  kind: 'model',
+  kind: 'scene',
   page: {
     role: 'ninja',
     body: 0,
@@ -27,7 +27,7 @@ export const katanaChain = {
   defaults: ['cutfp', 'cutfront'],
 };
 export const katanaSlash = {
-  kind: 'model',
+  kind: 'scene',
   page: {
     role: 'marine',
     body: 0,

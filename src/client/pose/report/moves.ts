@@ -6,7 +6,7 @@ import { HEAT_MAX } from '../../../shared/constants/guns';
 import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
-import { stumble } from '../../../shared/physics';
+import { move, stumble } from '../../../shared/physics';
 import { enter } from '../../../shared/physics/state';
 import { KEY, MODE } from '../../../shared/types';
 import type { Burst, Draft, PlayerState } from '../../../shared/types';
@@ -25,6 +25,8 @@ import { DREAD_MOVES } from './dread';
 import type { DreadPlay } from './dread';
 import { KAZE_MOVES } from './kaze';
 import type { KazePlay } from './kaze';
+import type { Fend } from '../../katana/ward/state';
+import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -61,6 +63,8 @@ export interface Move {
   bursts?: (k: number) => Burst[];
   /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
   killer?: { blade: boolean; from: number };
+  /** The cuts his katana's guard meets: [tick, how]. */
+  fends?: [number, Fend][];
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
   drafts?: (k: number) => Draft[];
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
@@ -255,6 +259,38 @@ const cutting = (role: number, ...presses: [number, number, number][]) => {
     const keys = press ? KEY.FIRE | press[2] : 0;
     arm(own, { seq: 0, keys, yaw: p.yaw, pitch: 0 }, yard, 0, true, [], KITS[role]);
     Object.assign(p, own);
+  };
+};
+
+/** The katana's guard held through each of `spans` (ticks) by the real rules, and FIRE through each of `cuts`; it walks with `keys`. */
+const warding = (keys: number, spans: [number, number][], cuts: [number, number][] = []) => {
+  let own: PlayerState | undefined;
+  return (k: number, p: PlayerState): void => {
+    if (!k || !own) {
+      // Asked for from the start, it is up already.
+      p.guard = spans[0][0] <= 0 ? GUARD_FULL : 0;
+      own = { ...p };
+      return;
+    }
+    const on = (s: [number, number][], key: number) =>
+      s.some(([a, b]) => k >= a && k < b) ? key : 0;
+    const held = keys | on(spans, KEY.GUARD) | on(cuts, KEY.FIRE | KEY.BLADE);
+    move(own, { seq: 0, keys: held, yaw: p.yaw, pitch: 0 }, yard, 0, []);
+    arm(own, { seq: 0, keys: held, yaw: p.yaw, pitch: 0 }, yard, 0, true, []);
+    Object.assign(p, own);
+  };
+};
+/** His cut parried at tick `at`, as the host opens him (room/melee.ts fend()). */
+const parried = (press: [number, number, number], at: number) => {
+  const cut = cutting(ROLE.MARINE, press);
+  return (k: number, p: PlayerState): void => {
+    if (k < at) {
+      cut(k, p);
+    } else if (k === at) {
+      [p.swing, p.charge, p.chain] = [0, 0, false];
+      stumble(p, Math.sin(p.yaw), Math.cos(p.yaw), OPEN_TICKS, OPEN_KNOCK);
+      p.zap = true;
+    }
   };
 };
 
@@ -623,6 +659,47 @@ export const MOVES: Record<string, Move> = {
       [159, 161, 0],
     ),
   },
+  // The guard held up (the user, 2026-12-26; katana/ward/): standing, walking slowly in it, two cuts
+  // blocked, two parried, a cut from it; and his own cut parried.
+  guard: {
+    ...{ secs: 9, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: warding(0, [[0, 540]]),
+  },
+  guardwalk: {
+    ...{ secs: 3, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(0) },
+    host: warding(FORWARD, [[10, 170]]),
+  },
+  guardside: {
+    ...{ secs: 3, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: warding(RIGHT, [[10, 170]]),
+  },
+  guardblock: {
+    ...{ secs: 3, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: warding(0, [[20, 160]]),
+    fends: [
+      [60, 'block'],
+      [107, 'block'],
+    ],
+  },
+  guardparry: {
+    ...{ secs: 3, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: warding(0, [
+      [20, 50],
+      [90, 150],
+    ]),
+    fends: [
+      [28, 'parry'],
+      [96, 'parry'],
+    ],
+  },
+  guardcut: {
+    ...{ secs: 2.5, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: warding(0, [[20, 60]], [[60, 62]]),
+  },
+  cutparried: {
+    ...{ secs: 2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: parried([20, 22, KEY.LEFT], 33),
+  },
   cutchain: {
     ...{ secs: 3.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
     host: cutting(ROLE.MARINE, [20, 22, KEY.LEFT], [34, 36, 0], [71, 73, 0], [98, 100, 0]),
@@ -648,6 +725,14 @@ export const ONLY: Record<string, string[]> = {
   // Played by hand only (--move), by no class in the matrix: the locked wrists put every cut's
   // forearms past the pronation limit, before 2026-12-26 too, and known.ts takes no new entry.
   cuts: [],
+  // The guard's, held by katana/ward/ward.test.ts instead.
+  guard: [],
+  guardwalk: [],
+  guardside: [],
+  guardblock: [],
+  guardparry: [],
+  guardcut: [],
+  cutparried: [],
   cutchain: [],
   cutchainfast: [],
   throne: ['dictator'],

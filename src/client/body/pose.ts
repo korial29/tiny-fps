@@ -14,6 +14,8 @@ import { BOW } from '../katana/poses';
 import { LEADS, shifted } from '../katana/flow';
 import { SPECIAL_CUT } from '../../shared/types';
 import { SWAY, bentOwn } from '../katana/progress';
+import { CHEST, WAIST, wardTrunk, warded } from '../katana/ward/pose';
+import { PART_HANDS } from '../katana/ward/state';
 import { add, basis, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
@@ -151,9 +153,13 @@ export const poseOf =
       sw && !lock && st.prog >= 0 && !st.flow.exec && (st.me?.cut ?? 0) < SPECIAL_CUT
         ? bentOwn(st.me, shifted(st.prog, LEADS[1]), st.flow).map(v => v * st.w.blade)
         : [tw, bd, ln];
+    // The held guard's trunk goes with the arms alone: the view and the hands keep their places.
+    const warding = sw && !lock && !st.hunter ? st.ward : undefined;
+    const waist = wardTrunk(warding, WAIST, st.prog, [tw0, bd0, ln0]);
+    const chest = wardTrunk(warding, CHEST, st.prog, [tw, bd, ln]);
     for (const [j, k, a, b, c] of [
-      [J.SPINE, SPINE_SHARE, tw0, bd0, ln0],
-      [J.CHEST, CHEST_SHARE, tw, bd, ln],
+      [J.SPINE, SPINE_SHARE, ...waist],
+      [J.CHEST, CHEST_SHARE, ...chest],
     ]) {
       q.rot[j] = mul(
         q.rot[j],
@@ -349,7 +355,8 @@ export const poseOf =
             at,
             g,
             [keep(SWORD_POLES[0]), keep(SWORD_POLES[1])],
-            FISTS_APART * (1 - BRACED * st.braced),
+            FISTS_APART *
+              (1 - BRACED * clamp(Math.max(st.braced, warded(st.ward, PART_HANDS, st.prog)))),
           );
     }
     /** The left hand's slap of the gun's battery: its weight and how far off the battery it is. */

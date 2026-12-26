@@ -1,0 +1,57 @@
+// The katana's held guard (the user, 2026-12-26: realistic kenjutsu), first and third person.
+// `katana-ward`: up at 0.75 s, a cut parried at 0.87, one blocked at 1.6 (`smites` 5 and 4), let go
+// at 2.3. `katana-duel`: a marine's guard met by a foe's two cuts, the first blocked (the guard long
+// up), the second parried (just up), by the real rules (demo/shots-duel.ts). Motion:
+// --frames 120 --warmup 40, the duel --frames 170 --warmup 30. Never move a camera: add one.
+const orbit = (deg, away = 3.4, more = {}) => ({
+  orbit: { away, fov: 40, deg, eye: 1.6, at: 1.05, ...more },
+});
+const cams = {
+  guardfp: { fp: { pitch: -0.05, fov: 70, feel: true } },
+  guardfront: orbit(20),
+  guardside: orbit(-80),
+  // The hands on the grip, near.
+  guardhands: { orbit: { away: 1.5, fov: 40, deg: 25, eye: 1.55, at: 1.25 } },
+};
+const keys = [['GUARD', 0.75, 2.3]];
+const page = { role: 'marine', body: 0, floor: true, set: { blade: true, wield: true }, keys };
+const smites = [
+  [0.87, 5],
+  [1.6, 4],
+];
+export const katanaWard = {
+  kind: 'scene',
+  page: { ...page, smites },
+  cams,
+  defaults: ['guardfp', 'guardfront', 'guardhands'],
+};
+export const katanaWardNinja = {
+  ...katanaWard,
+  page: { role: 'ninja', body: 0, floor: true, keys, smites },
+};
+export const katanaDuel = {
+  kind: 'scene',
+  page: {
+    ...page,
+    keys: [
+      ['GUARD', 0.6, 1.5],
+      ['GUARD', 2.45, 3.2],
+    ],
+    duel: {
+      apart: 2,
+      role: 'marine',
+      keys: [
+        ['LEFT', 0.97, 1.05],
+        ['FIRE', 1, 1.05],
+        ['RIGHT', 2.37, 2.45],
+        ['FIRE', 2.4, 2.45],
+      ],
+    },
+  },
+  cams: {
+    duelside: { orbit: { away: 4.6, fov: 40, deg: -75, eye: 1.6, at: 1, aside: 0 } },
+    duelover: { orbit: { away: 3.6, fov: 50, deg: 150, eye: 2, at: 1.15, aside: 0.5 } },
+    duelfp: cams.guardfp,
+  },
+  defaults: ['duelside', 'duelfp'],
+};

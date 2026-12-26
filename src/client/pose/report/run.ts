@@ -29,6 +29,7 @@ import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { loadBrood } from '../../survival/kit';
 import { loadWeapons } from '../../weapons/kit';
+import { fend } from '../../katana/ward/state';
 import type { Solved } from './angles';
 import { contacts } from './contacts';
 import type { Context } from './contacts';
@@ -298,6 +299,11 @@ export const replay = (
       looks,
     );
     const r = book.get(1)!;
+    for (const [at, how] of m.fends ?? []) {
+      if (at >= (i * TICK_HZ) / fps && at < ((i + 1) * TICK_HZ) / fps) {
+        fend(r.ward, how);
+      }
+    }
     const { s } = stance(r);
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };

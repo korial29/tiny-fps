@@ -1,3 +1,4 @@
+import type { Fend } from '../katana/ward/state';
 import type { PlayerState } from '../../shared/types';
 import type { Plant } from '../render/prints';
 import type { Vec3 } from '../mesh';
@@ -42,8 +43,8 @@ export interface Body {
   head(): Vec3;
   /** How strongly the own Tesla bolt holds its target, 0 to 1 (Tracer.held()): the gun fights the hands harder. */
   grip(k: number): void;
-  /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back. */
-  parried(): void;
+  /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back; or its guard met a cut (`met`, katana/ward/). */
+  parried(met?: Fend): void;
   /** The ninja's own kusarigama's chain this frame, if it is out (Tracer.chain()). */
   chain(out: Chain | undefined): void;
   /** His own sickle whirling, seen from `eye` looking along `yaw` and `pitch`; with `arc`, the glowing arc it leaves. */

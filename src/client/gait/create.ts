@@ -68,5 +68,8 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     vault: me.vault,
     ledge: me.ledge,
     stagger: me.stagger,
+    get fallen() {
+      return me.fallen;
+    },
   };
 };

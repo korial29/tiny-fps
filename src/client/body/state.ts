@@ -1,5 +1,7 @@
 import { createFlow } from '../katana/flow';
 import type { Flow } from '../katana/flow';
+import { createWard } from '../katana/ward/state';
+import type { Ward } from '../katana/ward/state';
 import { newClinch } from '../duel/clinch';
 import type { Clinch } from '../duel/clinch';
 import type { PlayerState } from '../../shared/types';
@@ -113,6 +115,8 @@ export interface BodyState {
   readonly halt: { left: number; lag: number };
   /** How his katana's cuts flow into each other (katana/flow.ts). */
   readonly flow: Flow;
+  /** Its held guard as drawn (katana/ward/). */
+  readonly ward: Ward;
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
   splay: number;
   /** What each digit of the xeno's own hands adds to its curl, left then right (index to little, the thumb). */
@@ -234,6 +238,7 @@ export const createState = (world?: World): BodyState => {
     cut: -1,
     halt: { left: 0, lag: 0 },
     flow: createFlow(),
+    ward: createWard(),
     splay: 0,
     digits: [
       [0, 0, 0, 0, 0],

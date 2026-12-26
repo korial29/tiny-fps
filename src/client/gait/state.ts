@@ -119,6 +119,8 @@ export interface State {
   ledge: Ledge;
   /** A bump's stagger on his feet, if any (stagger.ts). */
   stagger: Stagger;
+  /** Thrown to the ground by an arc of energy (floored()), not a parried attacker's stumble. */
+  fallen: boolean;
   /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
   wallIn: Cue;
   /** The last update's world and floor, which keep the feet over it after every clip (floor.ts). */
@@ -288,6 +290,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     vault: createVault(),
     ledge: createLedge(),
     stagger: createStagger(),
+    fallen: false,
     wallIn: cue(),
     world: undefined,
     floor: undefined,

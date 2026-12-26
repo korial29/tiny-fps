@@ -3,17 +3,42 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { move as physics } from '../../src/shared/physics';
 import { onWire } from '../../src/shared/protocol/input';
 import { step as weapon } from '../../src/shared/gun';
-import { KEY } from '../../src/shared/types';
+import type { PlayerState } from '../../src/shared/types';
 import { tumbling } from '../../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../../src/client/rocket/fx';
 import type { Vec3 } from '../shots-types';
-import { cfg } from './config';
+import { duelTick, keysAt } from '../shots-duel';
+import { cfg, foeRole } from './config';
 import { st } from './state';
-import { played, world, kitOf } from './scene';
+import { played, world, rd, kitOf } from './scene';
 
 /** The runner a frame on: a played move by the physics' ticks up to the frame's time, else straight on. */
 export const advance = () => {
   if (!st.me) {
+    return;
+  }
+  if (cfg.duel && st.foe && !played) {
+    st.frames++;
+    const pair: [PlayerState, PlayerState] = [st.me, st.foe];
+    const evs = [0, 0];
+    for (; st.tick < st.frames * TICK_HZ * st.dt - 1e-9; st.tick++) {
+      const t = st.tick / TICK_HZ;
+      duelTick(
+        pair,
+        [keysAt(cfg.keys ?? [], t), keysAt(cfg.duel.keys, t)],
+        st.tick,
+        [st.role!, foeRole],
+        world,
+        (who, met) => {
+          if (who === st.me) {
+            st.own?.parried(met);
+          }
+          rd.parried(who.id, 0, met);
+        },
+      );
+      pair.forEach((p, k) => (evs[k] |= p.ev));
+    }
+    pair.forEach((p, k) => (p.ev = evs[k]));
     return;
   }
   if (cfg.keys && !played) {
@@ -23,7 +48,7 @@ export const advance = () => {
     let ev = 0;
     for (; st.tick < st.frames * TICK_HZ * st.dt - 1e-9; st.tick++) {
       const t = st.tick / TICK_HZ;
-      const keys = cfg.keys.reduce((k, [name, a, b]) => (t >= a && t < b ? k | KEY[name] : k), 0);
+      const keys = keysAt(cfg.keys, t);
       const [x, y, z] = [st.me.x, st.me.y, st.me.z];
       weapon(
         st.me,

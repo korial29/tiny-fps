@@ -8,7 +8,7 @@ import { SOUND } from '../sfx/sounds';
 import type { createAudio } from '../sfx/audio';
 import { PARRY_DB } from './constants';
 
-/** The blade of `m.who` snaps to its block and rings, where he stands (`at`; the own player's, in his ears). */
+/** The blade of `m.who` takes the cut or beats it aside (katana/ward/) and rings, where he stands (`at`; the own player's, in his ears). */
 export const fended = (
   m: Extract<ServerText, { t: 'fend' }>,
   you: number,
@@ -20,10 +20,11 @@ export const fended = (
   },
 ): void => {
   const own = m.who === you;
+  const met = m.parry ? 'parry' : 'block';
   to.audio.play(SOUND.KATANA_PARRY, own ? undefined : at, PARRY_DB.ring, m.parry ? 1.12 : 0.85);
   if (own) {
-    to.body.parried();
+    to.body.parried(met);
   } else {
-    to.rd?.parried(m.who, INTERP_DELAY / 1000);
+    to.rd?.parried(m.who, INTERP_DELAY / 1000, met);
   }
 };

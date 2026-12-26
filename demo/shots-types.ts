@@ -172,7 +172,12 @@ export type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
-  /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry] (shots/smite.ts). */
+  /**
+   * A second katana (shots-duel.ts) `apart` metres ahead, facing the runner, on `keys` of his own
+   * (as `keys`): both by the real rules, a cut met by a guard blocked or parried as the host has it.
+   */
+  duel?: { apart: number; role?: string; keys: [keyof typeof KEY, number, number][] };
+  /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry | 4 a block and 5 a parry of the guard] (shots/smite.ts). */
   smites?: [number, number][];
   /**
    * `champion`: the foe is a conquest capital's champion (shots-champion.ts) of that rank, at `hp`

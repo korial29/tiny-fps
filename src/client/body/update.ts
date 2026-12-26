@@ -10,6 +10,7 @@ import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
 import { flowing, progress, rateOf } from '../katana/progress';
+import { wardOn } from '../katana/ward/state';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { clamp } from './constants';
 import { ON } from './data/left-hand';
@@ -115,6 +116,7 @@ export const updateOf =
     // As drawn: held at the impact through the own hit's hold (Body.halt()), then making it up.
     st.prog = st.cut < 0 ? st.cut : Math.max(st.cut - st.halt.lag * rateOf(p), 0);
     flowing(st.flow, st.me, st.prog);
+    wardOn(st.ward, p, st.prog, dt);
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;

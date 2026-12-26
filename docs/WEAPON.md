@@ -331,6 +331,10 @@ calm return to the guard.
 - `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
   blade comes down in about four ticks round the strike, settles a centimetre or
   two, holds, and goes back slowly. The specials keep their keys.
+- In his own view the plain cuts have keys of their own (`katana/own/`, the
+  user, 2026-12-26: fluid, ample, realistic): splines in ticks, one peak of
+  speed at most 30 m/s, the view rolling with them (`Body.tilt()`). A heavy
+  cut, an execution, a lock's break and the Hunter keep the shared keys.
 - The body leads the blade (`LEADS`, `katana/flow.ts`): hips, waist and chest
   before the hands, neck and head after them. A runner standing still steps in
   with his front foot (`katana/step.ts`).

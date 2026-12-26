@@ -122,3 +122,5 @@ export const katanaOwnGuard = own({
     [1.95, 5],
   ],
 });
+// His own cut stopped by a held guard, one alone, then two chained: --frames 170 --warmup 40.
+export const katanaOwnBlocked = own({ ...katanaBlocked.page });

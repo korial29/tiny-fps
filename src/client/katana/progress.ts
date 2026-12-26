@@ -1,4 +1,4 @@
-import { swingOf } from '../../shared/blade';
+import { chained, swingOf } from '../../shared/blade';
 import { CUTS } from '../../shared/constants/blade';
 import { TICK_HZ } from '../../shared/constants/core';
 import { CUT } from '../../shared/types';
@@ -120,6 +120,35 @@ export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Fl
   const k = broad(c, prog, BROAD_TRUNK) * (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(c, prog) : 1);
   return trunk(c, prog, f).map((v, i) => v * k + (w ? w * f!.off[6 + i] : 0));
 };
+
+/**
+ * The trunk of the cut `p` as his own eyes see it: coiled to the right, for the cut from there and in
+ * the chain into it, it brings the left shoulder and its sleeve in front of them, and carries the
+ * blade out of the view, so that twist levels off at OWN_RIGHT (radians; the user, 2026-12-26). The
+ * rest, and all of it seen by the others, is bent()'s.
+ */
+export const bentOwn = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
+  const v = bent(p, prog, f);
+  const c = p.cut ?? 0;
+  const k =
+    c === CUT.RIGHT
+      ? 1
+      : f && chained(c) === CUT.RIGHT
+        ? f.to * ease((prog - COILS[0]) / (COILS[1] - COILS[0]))
+        : 0;
+  if (k > 0 && v[0] < 0) {
+    v[0] += (OWN_RIGHT * Math.tanh(v[0] / OWN_RIGHT) - v[0]) * k;
+  }
+  if (c === CUT.RIGHT) {
+    v[0] += OPENING[0] * Math.exp(-(((prog - OPENING[1]) / OPENING[2]) ** 2));
+  }
+  return v;
+};
+const OWN_RIGHT = 0.15;
+/** As that cut comes down the chest opens to the left under it, which takes the left arm down out of the view: radians, about which share of the swing and how wide. */
+const OPENING = [0.3, 0.36, 0.07];
+/** Where a chain goes from the last cut's follow-through into the coil, shares of its swing. */
+const COILS = [0.6, 0.9];
 
 /** How much of a heavy release's width is on at `prog` of cut `cut`: none in the wind-up, all from just before the strike, none at the end. */
 const ample = (cut: number, prog: number) =>

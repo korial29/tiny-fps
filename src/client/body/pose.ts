@@ -13,7 +13,7 @@ import { BASE, BEHIND as BACK } from '../katana/constants';
 import { BOW } from '../katana/poses';
 import { LEADS, shifted } from '../katana/flow';
 import { SPECIAL_CUT } from '../../shared/types';
-import { SWAY, bent } from '../katana/progress';
+import { SWAY, bentOwn } from '../katana/progress';
 import { add, basis, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
@@ -130,7 +130,7 @@ export const poseOf =
       sw && lock
         ? [LEFT_IN * lock, (LOCK_BEND + LOCK_CHEST * st.clinch.chest[0]) * lock, 0]
         : sw && st.prog >= 0
-          ? bent(st.me, st.prog, st.flow).map(v => v * st.w.blade)
+          ? bentOwn(st.me, st.prog, st.flow).map(v => v * st.w.blade)
           : [0, 0, 0];
     // The body turns on its feet as the view does: a share of the twist.
     q.yaw += sw && st.prog >= 0 ? SWAY * tw : 0;
@@ -149,7 +149,7 @@ export const poseOf =
     // Through a plain cut the waist leads the chest (LEADS); a special keeps the arms' whole reach.
     const [tw0, bd0, ln0] =
       sw && !lock && st.prog >= 0 && (st.me?.cut ?? 0) < SPECIAL_CUT
-        ? bent(st.me, shifted(st.prog, LEADS[1]), st.flow).map(v => v * st.w.blade)
+        ? bentOwn(st.me, shifted(st.prog, LEADS[1]), st.flow).map(v => v * st.w.blade)
         : [tw, bd, ln];
     for (const [j, k, a, b, c] of [
       [J.SPINE, SPINE_SHARE, tw0, bd0, ln0],

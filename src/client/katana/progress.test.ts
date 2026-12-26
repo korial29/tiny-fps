@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { swingOf } from '../../shared/blade';
 import { CUTS, HEAVY } from '../../shared/constants/blade';
 import { CUT } from '../../shared/types';
-import { AMPLE, AMPLE_TRUNK, bent, poised, progress, stroking } from './progress';
+import { AMPLE, AMPLE_TRUNK, bent, bentOwn, poised, progress, stroking } from './progress';
 import { DEFLECT, GUARD, PARRY_IN, PARRY_OUT, deflect, parrying } from './poses';
 import { strikeOf } from './testing';
 
@@ -52,6 +52,14 @@ describe('progress', () => {
     }
     // The parry's own sweep, whatever the cut.
     expect(stroking(0, 0.3, PARRY_IN)).toEqual([PARRY_IN, [0, 2 * PARRY_IN]]);
+  });
+
+  it('turns the trunk to the right less in his own eyes, as much to the left', () => {
+    const least = (f: typeof bent) =>
+      Math.min(...Array.from({ length: 60 }, (_, i) => f({ cut: CUT.RIGHT }, i / 60)[0]));
+    expect(least(bent)).toBeLessThan(-0.4);
+    expect(least(bentOwn)).toBeGreaterThan(-0.15);
+    expect(bentOwn({ cut: CUT.LEFT }, 0.2)).toEqual(bent({ cut: CUT.LEFT }, 0.2));
   });
 });
 

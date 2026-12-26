@@ -464,15 +464,15 @@ export const MOVES: Record<string, Move> = {
     speed: RUN_SPEED,
     keys: hold(FORWARD | CROUCH),
   },
-  // Into one of Kazehime's updrafts at a walk: carried up 5 m, held there, let down slowly (gait/borne.ts).
+  // One of Kazehime's updrafts, risen under him: carried up 5 m, held there, let down slowly (gait/borne.ts).
   updraft: {
     secs: 10.5,
     at: [0, 0, 40],
     yaw: NORTH,
     speed: 0,
-    keys: k => (k < 20 ? FORWARD : 0),
+    keys: hold(0),
     host: lofted,
-    drafts: k => (k < 24 || k > 594 ? [] : [{ x: 0, z: 38, t: DRAFT.wind }]),
+    drafts: k => (k < 24 || k > 594 ? [] : [{ x: 0, z: 40, t: DRAFT.wind }]),
   },
   // Stood facing north, bumped by an enemy's dash from his left (thrown east, to his right), then
   // from behind (thrown north, ahead of him), 1.5 s in (a weapon drawn in his own view by then):

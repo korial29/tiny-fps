@@ -128,6 +128,9 @@ export interface Persona {
   fail: number;
   /** The same against a ninja (FAIL_NINJA by skill). */
   failNinja: number;
+  /** Its chance, every GUARD_EVERY ticks at blade's length, of holding the katana's guard up, and of parrying a cut it sees start. */
+  guard: number;
+  parry: number;
   /** The share of its shots it aims at the head (HEAD_NOVICE to HEAD_GODLIKE by skill). */
   head: number;
 }

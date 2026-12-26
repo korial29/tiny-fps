@@ -165,3 +165,14 @@ export const SWEEP = 0.35;
 
 /** Ticks between two looks of a bot under an order for a farther point of its way straight ahead (nav/short.ts). */
 export const GLANCE = 10;
+
+/**
+ * The katana's guard (the user, 2026-12-26: the bots guard, more or less by difficulty): how long
+ * it is held (ticks), how often the chance of it is drawn, that chance from a novice to a godlike
+ * bot, and the chance of parrying a cut seen to start.
+ */
+export const [GUARD_HOLD, GUARD_EVERY] = [30, 20];
+/** The keys that hold it (KEY.GUARD). */
+export const { GUARD } = KEY;
+export const GUARD_SHARE = [0.05, 0.25];
+export const PARRY_SHARE = [0, 0.2];

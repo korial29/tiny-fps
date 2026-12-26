@@ -5,6 +5,9 @@ import {
   SHOCK_KNOCK,
   SHOCK_TICKS,
   DAZE_TICKS,
+  GUARD_PUSH,
+  OPEN_KNOCK,
+  OPEN_TICKS,
 } from '../constants/blade';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
 import { PLAYER_R, TICK_HZ } from '../constants/core';
@@ -21,9 +24,11 @@ import { FAN, SHELL_R } from '../boss/acts';
 import { warded } from '../boss/ward';
 import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
+import { parries, wards } from '../gun/guard';
 import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
+import type { ServerText } from '../protocol/text';
 import { beam } from '../rail';
 import { LINK_HULL, drain, hold } from '../tesla/link';
 import { slashed, struck } from '../rover/hits';
@@ -61,6 +66,37 @@ const close = (room: Room, a: Player, b: Player): void => {
       [q.vx, q.vz] = [Math.fround(x * v), Math.fround(z * v)];
     }
   }
+};
+
+/**
+ * Whether the katana's guard of `foe` stops the cut of `p` (the user, 2026-12-26; gun/guard.ts): a
+ * charged cut goes through. Fresh, it parries: the cut ends and `p` stumbles back, open; else `foe`
+ * is pushed back a little. A boss's cut is stopped, but he never stumbles for it. All are told, to
+ * see and hear it.
+ */
+const fend = (room: Room, p: Player, foe: Player): boolean => {
+  if (p.state.heavy || !wards(foe.state, p.state)) {
+    return false;
+  }
+  const [dx, dz] = [foe.state.x - p.state.x, foe.state.z - p.state.z];
+  const d = Math.hypot(dx, dz) || 1;
+  const parry = parries(foe.state);
+  if (parry && room.ctf.boss?.boss !== p.info.id) {
+    [p.state.swing, p.state.charge, p.state.chain] = [0, 0, false];
+    stumble(p.state, -dx / d, -dz / d, OPEN_TICKS, OPEN_KNOCK);
+    [p.state.zap, p.by] = [true, foe.info.id];
+  } else if (!parry) {
+    foe.state.vx = Math.fround((dx / d) * GUARD_PUSH);
+    foe.state.vz = Math.fround((dz / d) * GUARD_PUSH);
+  }
+  const text = JSON.stringify({
+    t: 'fend',
+    by: p.info.id,
+    who: foe.info.id,
+    ...(parry && { parry }),
+  } satisfies ServerText);
+  room.players().forEach(q => q.conn.send(text));
+  return true;
 };
 
 /** The close and the rail weapons: blade cuts, punches and the rail gun's bolt. */
@@ -120,6 +156,7 @@ export const striking = {
       close(this, p, locked);
       foes = foes.filter(q => q !== locked);
     }
+    foes = foes.filter(foe => !fend(this, p, foe));
     if (!foes.length && !cars.length) {
       return;
     }

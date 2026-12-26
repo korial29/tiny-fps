@@ -45,6 +45,9 @@ import {
   NINJA_FAIL,
   NINJA_STRAY,
   STRAY_YAW,
+  GUARD,
+  GUARD_EVERY,
+  GUARD_HOLD,
 } from './constants';
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
@@ -226,6 +229,29 @@ export class BotCombat extends BotMove {
     return undefined;
   }
 
+  /**
+   * Whether it holds the katana's guard up against `q`, who has a blade in hand (the user,
+   * 2026-12-26): now and then between two cuts (Persona.guard) for GUARD_HOLD ticks, and on a
+   * cut it sees start (Persona.parry), which its fresh guard parries.
+   */
+  private shields(q: PlayerState, p: PlayerState, hunter: boolean): boolean {
+    if (hunter || !q.wield || p.swing || q.heavy) {
+      this.warded = 0;
+      return false;
+    }
+    if (this.ticks < this.warded) {
+      return true;
+    }
+    const cut = !!q.swing && q.swing > this.foeSwing;
+    this.foeSwing = q.swing ?? 0;
+    const due = this.ticks % GUARD_EVERY === 0;
+    if ((cut && this.rnd() < this.persona.parry) || (due && this.rnd() < this.persona.guard)) {
+      this.warded = this.ticks + GUARD_HOLD;
+      return true;
+    }
+    return false;
+  }
+
   /** The look and the trigger at the enemy to fight now, if any. */
   /**
    * `seated`: it rides in seat 1 of a mate's car (bot/lift/), off the ground, and fights from there,
@@ -396,6 +422,11 @@ export class BotCombat extends BotMove {
         return own ? { keys: own, alone: true } : { keys: 0 };
       }
       const inReach = d - hullOf(q) < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
+      // A boss never guards: he is there to be struck.
+      if (inReach && s.boss?.boss !== this.id && this.shields(q, p, !!s.kit?.hunter)) {
+        this.flinch = 0;
+        return { keys: GUARD };
+      }
       const keys = ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0;
       // A ninja's cut that goes wide does so from its press to its strike and on to its end.
       if (keys) {

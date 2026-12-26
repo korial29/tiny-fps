@@ -47,6 +47,7 @@ import type { World } from './world';
 import { STRIKE } from './gun/strike';
 import type { Strike } from './gun/strike';
 import { beast, duel, sabering } from './gun/melee';
+import { guard, guardKey, guarding } from './gun/guard';
 import { launch, stepIn } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
 import { loosen } from './gun/spread';
@@ -179,7 +180,7 @@ const act = (
   p.rest = Math.max(0, (p.rest ?? 0) - 1);
   wait(p);
   if (down || locked) {
-    [p.burst, p.chain] = [0, false];
+    [p.burst, p.chain, p.guard] = [0, false, 0];
     unload(p);
     // A throw of the ninja's being wound up is dropped (ninja/throw.ts).
     if (kit.ninja && (p.sided || p.railed || p.rifled)) {
@@ -238,7 +239,7 @@ const act = (
   // The user, 2026-12-18: so do they over the first LOCK_CALM ticks after a saber lock (`rest`).
   if (p.bump || (p.rest ?? 0) > LOCK_REST - LOCK_CALM) {
     // `charge` and `burst` hold the ninja's throw too (dropThrow()).
-    [p.charge, p.swing, p.heavy, p.burst, p.chain] = [0, 0, false, 0, false];
+    [p.charge, p.swing, p.heavy, p.burst, p.chain, p.guard] = [0, 0, false, 0, false, 0];
     unload(p);
     return STRIKE.NONE;
   }
@@ -333,6 +334,7 @@ const act = (
   const shuriken = ninja && hand == 4;
   const bow = ninja && hand == 0;
   if (!armed) {
+    p.guard = 0;
     [p.charge, p.reload] = [kit.xeno ? p.charge : 0, 0];
     p.burst = ninja || p.flaked ? 0 : p.burst;
     return STRIKE.NONE;
@@ -384,6 +386,9 @@ const act = (
     !busy &&
     !!p.swing &&
     (!!p.chain || (fresh && c.ticks - p.swing > (p.heavy ? 0 : CUTS[p.cut ?? 0].hold)));
+  // The guard: the katana in hand and no cut under way or asked for (gun/guard.ts).
+  const able = hand == 1 && !kit.hunter && !busy && !p.swing && !next && !p.stun;
+  guard(p, guardKey(i.keys), able);
   if (p.swing && c.ticks - p.swing === c.strike) {
     return STRIKE.CUT;
   }
@@ -467,7 +472,7 @@ const act = (
   }
   if (p.wield && next && !busy) {
     p.cut = chained(p.cut ?? 0);
-    [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
+    [p.swing, p.charge, p.guard] = [CUTS[p.cut].ticks, 0, 0];
     stepIn(p, w, bodies, !!(i.keys & KEY.BACK));
     return STRIKE.NONE;
   }
@@ -481,7 +486,7 @@ const act = (
         : (i.keys & (KEY.LEFT | KEY.RIGHT)) === KEY.LEFT
           ? CUT.ARC_L
           : CUT.ARC_R;
-    [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
+    [p.swing, p.charge, p.guard] = [CUTS[p.cut].ticks, 0, 0];
     launch(p);
     return STRIKE.NONE;
   }
@@ -501,9 +506,10 @@ const act = (
         p.cut!++;
         p.swing = PUNCHES[p.cut!].ticks;
       }
-    } else if (p.wield && !p.swing) {
+    } else if (p.wield && !p.swing && (fresh || !guarding(p))) {
+      // Out of the guard only a fresh press cuts: FIRE still held from before leaves it up.
       p.cut = cutOf(i.keys, !kit.hunter);
-      [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
+      [p.swing, p.charge, p.guard] = [CUTS[p.cut].ticks, 0, 0];
       if (!kit.hunter) {
         stepIn(p, w, bodies, !!(i.keys & KEY.BACK));
       }

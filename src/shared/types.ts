@@ -122,6 +122,11 @@ export const KEY = {
   USE: 16384,
   /** Select bare hands even while carrying a weapon. */
   FISTS: 32768,
+  /**
+   * The katana's guard, held (the user, 2026-12-26): KEY.BLADE with KEY.RIFLE, RAIL clear, a pair no
+   * weapon is chosen by (guardKey(), gun/guard.ts): the u16 of keys is full.
+   */
+  GUARD: 512 | 8192,
 } as const;
 
 /**
@@ -406,6 +411,11 @@ export interface PlayerState {
   cut?: number;
   /** The katana's next cut is asked for: it starts as the running one ends (chained(), blade.ts). Absent reads false. */
   chain?: boolean;
+  /**
+   * The katana's guard (gun/guard.ts): the ticks it has been up, GUARD_FULL at most; from GUARD_DOWN
+   * on, its rest once let go. Absent reads 0.
+   */
+  guard?: number;
   /** The running stumble (`stun`) is a katana's shock, not a tackle. Absent reads false. */
   zap?: boolean;
   /**

@@ -290,6 +290,19 @@ describe('createInput', () => {
     lock(false);
   });
 
+  it('holds the katana’s guard with the right button, its arc on G alone (the user, 2026-12-26)', () => {
+    make();
+    lock(true);
+    ctl.track(undefined, { ...STILL, blade: true, wield: true } as PlayerState);
+    ctl.weapon = WEAPON.BLADE;
+    document.dispatchEvent(new MouseEvent('mousedown', { button: 2 }));
+    expect([ctl.take(), ctl.take()]).toEqual([KEY.GUARD, KEY.GUARD]);
+    document.dispatchEvent(new MouseEvent('mouseup', { button: 2 }));
+    expect(ctl.take()).toBe(KEY.BLADE);
+    key('keydown', 'KeyG');
+    expect(ctl.take()).toBe(KEY.BLADE | KEY.SPECIAL);
+  });
+
   it('takes the right button for G with every weapon and at a ship’s stick, the xeno’s for its tail', () => {
     make();
     lock(true);
@@ -822,7 +835,7 @@ describe('createInput', () => {
       }
     });
 
-    it('sends one step of SPECIAL with the katana chosen on a press of G or of the right button, and of FIRE and SPECIAL on a double click', () => {
+    it('sends one step of SPECIAL with the katana chosen on a press of G, and of FIRE and SPECIAL on a double click', () => {
       make();
       lock(true);
       ctl.weapon = WEAPON.BLADE;
@@ -837,9 +850,9 @@ describe('createInput', () => {
       key('keyup', 'KeyG');
       expect(ctl.take()).toBe(KEY.BLADE);
       button('mousedown', 2);
-      expect(ctl.take()).toBe(KEY.SPECIAL | KEY.BLADE);
-      // Held, the right button is one special.
-      expect(ctl.take()).toBe(KEY.BLADE);
+      // Held, the right button is the guard (the user, 2026-12-26).
+      expect(ctl.take()).toBe(KEY.GUARD);
+      expect(ctl.take()).toBe(KEY.GUARD);
       button('mouseup', 2);
       lock(false);
       button('mousedown', 2);

@@ -263,7 +263,7 @@ export interface Controls {
 /**
  * Click the canvas to lock the pointer; while locked the mouse looks, the keys move (WASD, Shift
  * sprints, Space jumps, Q dashes, C crouches, E gets in and out of a rover, a direction key pressed twice within DOUBLE_TAP_MS dashes that
- * way, the left button fires or cuts, G or the right button cuts the katana's special or launches a
+ * way, the left button fires or cuts, the right button held guards with the katana, G cuts its special; either launches a
  * grenade with the rifle, 1, 2 and 3 or the wheel pick
  * the gun, the katana or the rail gun) M calls `onMute` and P `onPixel`.
  */
@@ -293,6 +293,15 @@ export const createInput = (
    */
   const scopeReady = () =>
     c.mounted || (c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN);
+  /** Whether the right button holds the katana's guard up (the user, 2026-12-26); not the Hunter's blades'. */
+  const warding = () =>
+    alt.has(2) &&
+    !c.beast &&
+    !c.hunter &&
+    !c.pilot &&
+    !c.mounted &&
+    c.weapon === WEAPON.BLADE &&
+    have[WEAPON.BLADE];
   /** The left button's clicks, played one flip a step with the pistol in hand, the marine's or the Hunter's. */
   const clicks = createClicks();
   const pistol = () =>
@@ -340,7 +349,7 @@ export const createInput = (
         (nade || loading() ? KEY.SPECIAL : 0) |
         // The katana's alone (the user, 2026-12-03): with any other weapon a double click is two clicks.
         (special && !c.pilot && c.weapon == WEAPON.BLADE ? KEY.FIRE | KEY.SPECIAL : 0);
-      return withWeapon(keys, c.weapon);
+      return withWeapon(keys, c.weapon) | (warding() ? KEY.GUARD : 0);
     },
     take() {
       const keys = c.peek();
@@ -409,7 +418,8 @@ export const createInput = (
         return;
       }
       // On every weapon and vehicle the right button is G (the user, 2026-11-16); the xeno's is its tail.
-      nade ||= !c.beast;
+      // But for the katana, which it guards with (the user, 2026-12-26): its arc is G's.
+      nade ||= !c.beast && !warding();
       tail();
     }
     if (c.locked() && !e.button) {

@@ -66,6 +66,17 @@ export const LUNGE_SPEED = 13;
  * by a whole step. The floor's friction (FRICTION) stops it before the strike or just after.
  */
 export const [STEP_IN, STEP_NEAR, STEP_FADE, STEP_ARC] = [0.9, 1.7, 1, 0.5];
+/**
+ * The guard (the user, 2026-12-26: the right button held; gun/guard.ts): a cut that comes from
+ * within GUARD_ARC radians of his look takes nothing and pushes him back at GUARD_PUSH m/s; a
+ * charged one goes through. He runs at GUARD_PACE of his speeds, and does not sprint. Within the
+ * first GUARD_PARRY ticks (0.2 s) it parries: the attacker's cut ends and he stumbles OPEN_TICKS,
+ * thrown back at OPEN_KNOCK m/s. PlayerState.guard counts to GUARD_FULL while it is up; GUARD_DOWN
+ * and the ticks left of GUARD_REST once it is let go.
+ */
+export const [GUARD_ARC, GUARD_PUSH, GUARD_PACE] = [1.1, 5, 0.4];
+export const [GUARD_PARRY, GUARD_FULL, GUARD_DOWN, GUARD_REST] = [12, 20, 32, 24];
+export const [OPEN_TICKS, OPEN_KNOCK] = [36, 3];
 /** The leap's jump (m/s up), from a floor only: 1.4 m up and down in 45 ticks, the blow (LEAP's strike) just before the landing. */
 export const LEAP_SPEED = 7.5;
 /**

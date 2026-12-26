@@ -1,6 +1,6 @@
 import { CUT } from '../../shared/types';
 import type { Flow, Link } from './flow';
-import { along, strikeAt, tracks } from './keys';
+import { along, strikeAt, through, tracks } from './keys';
 
 /**
  * How the trunk moves through each cut, so that the shoulders and the arms carry the blade and not
@@ -96,7 +96,28 @@ const LINKS: Record<number, Link> = {
   [CUT.SLASH]: { before: [0.33, 0.05, 0.05], at: [0.19, -0.06, 0.035] },
 };
 const TRACKS = tracks(TRUNK, LINKS);
+/** The execution's trunk (keys.ts DEED). */
+const DEED: Record<number, number[][]> = {
+  [CUT.THRUST]: [
+    [0, 0, 0, 0],
+    [0.3, -0.32, -0.04, 0],
+    [strikeAt(0), 0.36, 0.2, 0.04],
+    [strikeAt(0) + 0.2, 0.36, 0.2, 0.04],
+    [1, 0, 0, 0],
+  ],
+  [CUT.SLASH]: [
+    [0, 0, 0, 0],
+    [0.14, 0, -0.1, 0],
+    [0.28, 0.04, -0.26, 0],
+    [0.34, 0.04, -0.2, 0],
+    [strikeAt(3), 0, 0.16, 0],
+    [0.52, 0, 0.4, 0],
+    [0.64, 0, 0.42, 0],
+    [1, 0, 0, 0],
+  ],
+};
 const BODY: number[] = [];
 
 /** The trunk's [twist, bend, lean] (radians, see TRUNK) of cut `cut` at `p` of its swing, chained as `f` has it: one array, rewritten by each call. */
-export const trunk = (cut: number, p: number, f?: Flow): number[] => along(TRACKS[cut], p, BODY, f);
+export const trunk = (cut: number, p: number, f?: Flow): number[] =>
+  f?.exec && DEED[cut] ? through(DEED[cut], p, BODY) : along(TRACKS[cut], p, BODY, f);

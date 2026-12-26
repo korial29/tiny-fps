@@ -148,7 +148,7 @@ export const poseOf =
     ];
     // Through a plain cut the waist leads the chest (LEADS); a special keeps the arms' whole reach.
     const [tw0, bd0, ln0] =
-      sw && !lock && st.prog >= 0 && (st.me?.cut ?? 0) < SPECIAL_CUT
+      sw && !lock && st.prog >= 0 && !st.flow.exec && (st.me?.cut ?? 0) < SPECIAL_CUT
         ? bentOwn(st.me, shifted(st.prog, LEADS[1]), st.flow).map(v => v * st.w.blade)
         : [tw, bd, ln];
     for (const [j, k, a, b, c] of [

@@ -180,6 +180,24 @@ export const tracks = (tables: number[][][], links: Record<number, Link>): Track
 };
 
 const TRACKS = tracks(KEYS, LINKS);
+/** The execution's thrust and its cut down (Flow.exec): the cuts' keys of before 2026-12-26, which its victim's poses are set on. */
+const DEED: Record<number, number[][]> = {
+  [CUT.THRUST]: [
+    [0, ...GUARD],
+    [0.3, 0.12, -0.16, 0.24, -0.08, 0.25, 1],
+    [strikeAt(0), 0.04, -0.12, 0.38, -0.02, 0.1, 1],
+    [strikeAt(0) + 0.2, 0.04, -0.12, 0.38, -0.02, 0.1, 1],
+    [1, ...GUARD],
+  ],
+  [CUT.SLASH]: swung(0, [
+    [0.14, 0.03, -0.06, 0.44],
+    [SLASH_TOP, 0.02, 0.2, 0.28],
+    [0.34, 0.02, 0.06, 0.44],
+    [strikeAt(3), 0, -0.45, 0.4],
+    [0.52, 0, -0.62, 0.16],
+    [0.64, 0, -0.64, 0.12],
+  ]),
+};
 const NOW: number[] = [];
 
 /** The keys `K` of [share, values...] at `p`, each value through its neighbours' slope (Catmull-Rom), into `out`. */
@@ -224,4 +242,5 @@ export const along = (t: Track, p: number, out: number[], f?: Flow): number[] =>
 };
 
 /** The grip and the blade direction (x, y, z each) of cut `cut` at `p` of the swing, chained as `f` has it: one array, rewritten by each call. */
-export const stroke = (cut: number, p: number, f?: Flow): number[] => along(TRACKS[cut], p, NOW, f);
+export const stroke = (cut: number, p: number, f?: Flow): number[] =>
+  f?.exec && DEED[cut] ? through(DEED[cut], p, NOW) : along(TRACKS[cut], p, NOW, f);

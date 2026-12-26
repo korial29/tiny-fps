@@ -139,4 +139,32 @@ describe('a chained cut', () => {
       }
     },
   );
+
+  it.each(Object.keys(VIEWS))(
+    'leaves an execution its own cut down to its end, past the lock, as another cut has its own, in %s',
+    view => {
+      const { ticks } = CUTS[CUT.SLASH];
+      let guard: Vec3 = [0, 0, 0];
+      const run = (exec: number) => {
+        const step = VIEWS[view]();
+        for (let i = 0; i < 59; i++) {
+          step(man({ cut: CUT.SLASH }));
+        }
+        guard = parts(step(man({ cut: CUT.SLASH })))[0];
+        // The lock ends on the strike: the rest of the cut is told by no `exec`.
+        return Array.from(
+          { length: ticks },
+          (_, i) =>
+            parts(step(man({ cut: CUT.SLASH, swing: ticks - i, exec: i < 14 ? exec : 0 })))[0],
+        );
+      };
+      const [plain, deed] = [run(0), run(1)];
+      const apart = plain.map((v, i) => gap(v, deed[i]));
+      // Its own keys still ten ticks after the lock, and no step where it ends.
+      expect(apart[24]).toBeGreaterThan(0.03);
+      expect(gap(deed[14], deed[13])).toBeLessThan(2 * gap(deed[13], deed[12]));
+      // Back in the guard at its end.
+      expect(gap(deed[ticks - 1], guard)).toBeLessThan(0.15);
+    },
+  );
 });

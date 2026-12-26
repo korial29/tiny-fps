@@ -90,7 +90,7 @@ export const poised = (
     k[0] += 0.004 * Math.sin(t * 47);
     k[1] += 0.004 * Math.sin(t * 53 + 1);
   }
-  if (f) {
+  if (f && !f.exec) {
     // No two cuts alike: the hands a little higher or further as they wind up and where they stop,
     // never at the strike nor at the ends.
     const s = strikeAt(p.cut ?? 0);
@@ -166,7 +166,7 @@ export const engaged = (prog: number, f?: Flow) =>
 /** The cut `p` is in as drawn at `prog`, told to its flow `f`: once a frame, before it is posed. */
 export const flowing = (
   f: Flow,
-  p: Pick<PlayerState, 'cut' | 'heavy' | 'charge' | 'chain'>,
+  p: Pick<PlayerState, 'cut' | 'heavy' | 'charge' | 'chain' | 'exec'>,
   prog: number,
 ) =>
   flowOn(f, p, prog, (cut, at, g) => {

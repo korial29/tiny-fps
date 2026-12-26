@@ -34,10 +34,16 @@ export interface Flow {
   n: number;
   /** What the hand-over left between what was drawn and the new cut's start (a cut held at its impact, a snapshot missed), worn off through the wind-up. */
   off: number[];
+  /**
+   * In a glory kill's execution (EXEC), to the end of its last cut, past the lock: its thrust and its
+   * cut down keep the keys its poses were set on (keys.ts DEED), alone and as one, with no lead.
+   */
+  exec: boolean;
 }
 export const createFlow = (seed = 0): Flow => ({
   ...{ cut: 0, heavy: false, prog: -1, from: 0, to: 0, rate: 0, n: 13 * seed },
   off: [],
+  exec: false,
 });
 
 /** The ticks a link starts before the hand-over: as many for every cut, so that the blade keeps its speed through it. */
@@ -67,14 +73,15 @@ const follow = (x: number, v: number, on: number, d: number): [number, number] =
  */
 export const flowOn = (
   f: Flow,
-  p: Pick<PlayerState, 'cut' | 'heavy' | 'chain'>,
+  p: Pick<PlayerState, 'cut' | 'heavy' | 'chain' | 'exec'>,
   prog: number,
   drawn: (cut: number, prog: number, f: Flow) => number[],
 ) => {
   const cut = p.cut ?? 0;
-  if (prog < 0) {
-    [f.prog, f.from, f.to, f.rate] = [-1, 0, 0, 0];
-    f.off = [];
+  const deed = !!p.exec || (f.exec && prog >= 0 && prog >= f.prog - 0.25 && cut === f.cut);
+  if (prog < 0 || deed) {
+    [f.cut, f.heavy, f.prog, f.exec] = [cut, !!p.heavy, prog < 0 ? -1 : prog, deed];
+    [f.from, f.to, f.rate, f.off] = [0, 0, 0, []];
     return;
   }
   if (f.prog < 0) {
@@ -85,7 +92,7 @@ export const flowOn = (
     const flows = f.prog > PARTED && chained(f.cut) === cut;
     [f.from, f.to, f.rate] = flows ? [f.to, 0, f.rate] : [0, 0, 0];
     [f.cut, f.heavy, f.prog, f.n] = [cut, !!p.heavy, prog, f.n + 1];
-    f.off = [];
+    [f.off, f.exec] = [[], false];
     const now = drawn(cut, prog, f);
     // The leftover is worn off by its share at `prog`, a little already.
     const k = 1 - ease(prog / WORN);

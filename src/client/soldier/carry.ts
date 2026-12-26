@@ -462,8 +462,9 @@ export const brandish = (
     const w = engaged(at, flow);
     return prog < 0 ? [0, 0, 0] : bent(p, at, flow).map(v => v * w);
   };
-  // The Hunter's blades cut from his crouch as one: no lead.
-  const [hips, waist, , neck, head] = oneHand ? [0, 0, 0, 0, 0] : LEADS;
+  // The Hunter's blades cut from his crouch as one, and an execution too: no lead.
+  const one = oneHand || !!flow?.exec;
+  const [hips, waist, , neck, head] = one ? [0, 0, 0, 0, 0] : LEADS;
   const [tw, sweep, ln] = trunk(0);
   /** How much the Hunter's arms hang as the stance has them, standing ready (ready/trunk.ts). */
   const hung = oneHand ? at_ * (1 - e) * (1 - pe) : 0;
@@ -489,7 +490,7 @@ export const brandish = (
   pose = { ...pose, rot };
   // Standing, he steps into the cut (stepping()).
   const planted =
-    prog < 0 || oneHand || p.mode !== MODE.GROUND || p.lock || p.stun > 0 || p.down
+    prog < 0 || one || p.mode !== MODE.GROUND || p.lock || p.stun > 0 || p.down
       ? 0
       : 1 - ease(Math.hypot(p.vx, p.vz) / STEP_UNDER);
   if (planted > 0) {
@@ -513,7 +514,7 @@ export const brandish = (
       ),
     );
   }
-  if (prog >= 0 && !oneHand && !p.lock) {
+  if (prog >= 0 && !one && !p.lock) {
     // His eyes stay on the foe: the neck, then the head, take back most of the trunk's turn, late.
     for (const [j, by, k] of [
       [J.NECK, neck, HEADED[0]],

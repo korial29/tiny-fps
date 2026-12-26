@@ -285,6 +285,21 @@ export const placeBlade = (
   });
 };
 
+/** The numbers of a blade of `kind`, as placeBlade() lays it whole: for one a cover has cut (boss/kaze/blades.ts). */
+export const bladeOf = (kind: number, lod: number): readonly number[] =>
+  bladeAt(kind, levelOf(lod));
+
+/** Lays a shrine in its look `n` at `at`, its open side to `yaw`, into the frame's pieces: what is left of one the room has no more. */
+export const placeShrine = (list: Pieces, n: number, at: Vec3, yaw: number, lod: number): void => {
+  const q = levelOf(lod);
+  list.push({
+    m: mesh(shrineKey(n, q), o => placeHunterPart(o, shrineAt(n, q), ORIGIN, ID)),
+    q: axis([0, 1, 0], yaw),
+    t: at,
+    k: 1,
+  });
+};
+
 /** Her looks whose pieces differ from one another's. */
 const ALL: readonly KazeLook[] = [
   { spirit: false, torn: false, dead: false },

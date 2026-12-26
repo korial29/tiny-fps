@@ -3,6 +3,7 @@ import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import { createBuffers, tailOf } from './buffers';
 import { filled, mesh, stored } from './store';
+import { ALTAR } from '../../shared/altar/level';
 import { DEN } from '../../shared/den/level';
 import { BOSS_TAIL, TAIL } from './constants';
 
@@ -97,6 +98,7 @@ describe('the frame’s buffer', () => {
   it('has room from the start for a frame in the Jarl’s fist, in his den alone', () => {
     const { gl, calls } = fakeGl();
     expect(tailOf({ den: undefined })).toBe(TAIL);
+    expect(tailOf(ALTAR)).toBe(BOSS_TAIL);
     const B = createBuffers(gl, [0, 0, 0], tailOf(DEN));
     B.setup();
     const made = calls.filter(c => c[0] === 'bufferData');

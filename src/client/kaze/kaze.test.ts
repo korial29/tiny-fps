@@ -15,6 +15,7 @@ import { axis } from '../rig';
 import type { Quat } from '../rig';
 import { BLADES } from './blade';
 import { BENT, GRIP, JOINT, JOINTS, POINTS } from './data/joints';
+import { GHOST } from './data/paint';
 import { LODS, bladeCount, counted, kazeSteps, shrineCount } from './draw';
 import { loadKaze } from './kit';
 import { carried, fallen, hinged, solveKaze, standing } from './pose';
@@ -95,8 +96,8 @@ describe('Kazehime', () => {
       const v = her(1, n);
       return v.filter(on).length / v.length;
     };
-    expect(share(0, v => v[8] === -3)).toBeGreaterThan(0.95);
-    expect(share(1, v => v[8] === -3)).toBe(0);
+    expect(share(0, v => v[8] === GHOST.layer)).toBeGreaterThan(0.95);
+    expect(share(1, v => v[8] === GHOST.layer)).toBe(0);
     const lit = (v: number[]) => v[8] === -2;
     expect(share(2, lit)).toBeGreaterThan(share(1, lit) * 2);
     expect(share(3, lit)).toBe(0);

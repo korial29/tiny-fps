@@ -177,7 +177,9 @@ export type Decor = {
    * (CtfScene.duel). What it draws glows and casts no shadow. The Jarl's marks, his axe's trail and
    * his howl (boss/jarl/) come the same way, with his den's chunk.
    */
-  storm?: (world: World) => (out: Out, eye: Vec3, now: number, duel: CtfScene['duel']) => void;
+  storm?: (
+    world: World,
+  ) => (out: Out, eye: Vec3, now: number, duel: CtfScene['duel'], pieces: Pieces) => void;
   /**
    * The drawer of the Dictator's shell of stones and of his balls of energy (boss/shell/), which the
    * palace's chunk brings, made with the renderer: each frame `solids` reads the latest snapshot at the

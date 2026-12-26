@@ -1,6 +1,7 @@
 // Seraphfall's scenery (docs/SERAPH.md), loaded with its own chunk when a match starts there: the
 // fallen angel drawn over the map's ghost brushes, and what of it nobody touches. Nothing else
 // imports these meshes.
+import type * as Altar from '../altar';
 import type { WorldDef } from '../../shared/world';
 import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
@@ -12,7 +13,7 @@ import { look } from './look';
 export default function* (
   def: WorldDef,
   crests: Crests = [[], []],
-  own?: { nave: () => Generator<undefined, number[], undefined> },
+  own?: Pick<typeof Altar, 'nave' | 'createBattle'>,
 ): Generator<undefined, Decor, undefined> {
   const made = yield* sculpture(def.remains, !!own);
   yield;
@@ -21,5 +22,11 @@ export default function* (
     yield;
   }
   // concat(), not push(...): a spread of a million numbers overflows the stack.
-  return { ...made, land: made.land.concat(crest(crests, def.remains?.tint)), ...look() };
+  return {
+    ...made,
+    land: made.land.concat(crest(crests, def.remains?.tint)),
+    ...look(),
+    // What Kazehime throws and blows (boss/kaze/), with her nave.
+    ...(own && { storm: own.createBattle }),
+  };
 }

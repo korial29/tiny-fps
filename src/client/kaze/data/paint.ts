@@ -27,7 +27,7 @@ export const PALE = [0.8, 1.1, 1.15];
 export const COLD = [0.4, 0.55, 0.62];
 export const OUT = [0.06, 0.08, 0.1];
 /** Half transparent, she is drawn in the smoke's layer: its grey and its blue from her own light, and how opaque. */
-export const GHOST = { grey: [0.2, 0.62], blue: 1.22, solid: 1, thin: 0.3 } as const;
+export const GHOST = { grey: [0.2, 0.62], blue: 1.22, solid: 1, thin: 0.3, layer: -3.5 } as const;
 
 /** Stone, wood and moss of the shrines. */
 export const STONE = [0.36, 0.37, 0.39];

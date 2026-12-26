@@ -11,6 +11,8 @@ import { gate, lantern } from './kit';
 import { ruins } from './ruins';
 import { around } from './sky';
 
+export { createBattle } from '../boss/kaze/battle';
+
 /** The nave, a family at a time (a yield between two: tasks.ts drive()). */
 export function* nave(): Generator<undefined, number[], undefined> {
   const [stone, plain, iron]: number[][] = [[], [], []];

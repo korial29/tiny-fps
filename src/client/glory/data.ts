@@ -19,6 +19,8 @@ export const LED = {
   FOE: [2, 15],
   /** The foe's fall is over: he lies there as he is until he is gone. */
   LIES: KILL + 60,
+  /** Ticks before the kill that a slow frame may have seen last, the foe down the next. */
+  LATE: 24,
   /** A lock let go of before the kill: ticks back to the player's own view. */
   CUT: 10,
 } as const;

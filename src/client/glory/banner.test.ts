@@ -37,6 +37,21 @@ describe('the banner of a kill in its killer’s eyes', () => {
     expect(named(2, KILL)).toBeLessThan(LED.SAY + 3);
   });
 
+  it('is still his at a few frames a second, the last ticks of the lock never seen', () => {
+    const g = createGlory();
+    let seen = false;
+    for (let e = 0; e < LED.SAY; e += 13) {
+      const lock = Math.max(EXEC.TICKS - e, 0);
+      const me = player({ id: 1, z: 0.85, lock, foe: 2, exec: lock ? EXEC.KILLER : 0 });
+      g.frame(me, [player({ id: 2, lock, foe: 1, down: lock ? 0 : 300 })], 0.1);
+      if (!lock) {
+        expect(g.mine(2)).toBe(true);
+        seen ||= g.led;
+      }
+    }
+    expect(seen).toBe(true);
+  });
+
   it('names at once a kill that this view does not show', () => {
     expect(named(3, KILL)).toBe(KILL);
     expect(named(2, 60, 50)).toBe(60);

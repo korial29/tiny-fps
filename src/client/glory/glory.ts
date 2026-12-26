@@ -151,8 +151,17 @@ export const createGlory = (): Glory => {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
           k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
         }
-      } else if (k && k.e >= KILL - 3 && k.cut === undefined && !me?.down) {
-        k.from ??= me && [me.x, me.y, me.z];
+      } else if (
+        k &&
+        k.cut === undefined &&
+        !me?.down &&
+        // Drawn at a few frames a second, the lock ends well before its last tick was seen: he is down then.
+        k.e >= KILL - (down(k.foe) ? LED.LATE : 3)
+      ) {
+        if (!k.from) {
+          k.e = Math.max(k.e, KILL - 3);
+          k.from = me && [me.x, me.y, me.z];
+        }
         k.e += dt * TICK_HZ;
         if (k.e > LED.OUT[1]) {
           lying.push(k);

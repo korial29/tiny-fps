@@ -29,7 +29,7 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     0,
     undefined,
   ];
-  [st.feel, st.stunned] = [createEffects(), 0];
+  [st.feel, st.stunned, st.swung] = [createEffects(), 0, 0];
   if (st.role === undefined) {
     return;
   }

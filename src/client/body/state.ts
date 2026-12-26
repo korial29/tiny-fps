@@ -238,7 +238,7 @@ export const createState = (world?: World): BodyState => {
     cut: -1,
     halt: { left: 0, lag: 0 },
     flow: createFlow(),
-    ward: createWard(),
+    ward: createWard(0, false, true),
     splay: 0,
     digits: [
       [0, 0, 0, 0, 0],

@@ -8,6 +8,7 @@ import type { Pose, Quat } from '../../rig';
 import { ease } from '../../shape/ease';
 import { WORN } from '../flow';
 import { through } from '../keys';
+import { curve as splined, sample } from '../own/spline';
 import {
   ALIVE,
   BREATH,
@@ -17,20 +18,24 @@ import {
   FLUNG_OWN,
   FLUNG_TRUNK,
   HIPS,
+  HIT_OWN,
   LATE,
   LET,
   OWN,
   PASS,
+  ROLL_OWN,
   SEEN,
   SHIFT,
   SHOCK,
   SHOCK_HIPS,
+  SHOCK_OWN,
   SHOCK_TRUNK,
   SHUDDER,
   SPENT,
   SQUARED,
   SWEEP,
   SWEEP_HIPS,
+  SWEEP_OWN,
   SWEEP_TRUNK,
   TRUNK,
   WALKED,
@@ -53,9 +58,18 @@ export const warded = (w: Ward | undefined, part: number, prog = -1): number =>
 /** No two hits as hard: this one's strength. */
 const force = (w: Ward) => 1 + 0.14 * drift(w.n * 1.7, w.seed + 40, 1);
 const shock = (w: Ward, late: number) =>
-  w.kind === 'block' ? force(w) * curve(SHOCK, w.hit - late) : 0;
+  w.kind === 'block' ? force(w) * curve(w.own ? SHOCK_OWN : SHOCK, w.hit - late) : 0;
 const sweep = (w: Ward, late: number) =>
-  w.kind === 'parry' ? force(w) * curve(SWEEP, w.hit - late) : 0;
+  w.kind === 'parry' ? force(w) * curve(w.own ? SWEEP_OWN : SWEEP, w.hit - late) : 0;
+const HITS = { block: splined(HIT_OWN.block), parry: splined(HIT_OWN.parry) };
+const OFF = [0, 0, 0, 0, 0, 0];
+/** His own hold's way off the guard through a hit: one array, rewritten. */
+const struck = (w: Ward): number[] =>
+  w.hit > 0 && w.hit < 1 ? sample(HITS[w.kind], w.hit, OFF).map(v => v * force(w)) : OFF.fill(0);
+
+/** The roll of his own view as his guard meets a cut, radians to the left. */
+export const wardRoll = (w: Ward): number =>
+  w.s[PART_TRUNK] * (shock(w, LATE[1]) * ROLL_OWN[0] + sweep(w, LATE[1]) * ROLL_OWN[1]);
 
 /** The hold `k` (grip, blade) taken into the guard `H` as far as it is up, through a block or a parry: `k` itself, rewritten. */
 export const wardHold = (k: number[], w: Ward | undefined, H: Holds, prog = -1): number[] => {
@@ -64,12 +78,14 @@ export const wardHold = (k: number[], w: Ward | undefined, H: Holds, prog = -1):
     return k;
   }
   const [hit, swept] = [shock(w, 0), sweep(w, 0)];
+  const by = w.own ? struck(w) : undefined;
   // The steel rings in his hands.
   const buzz = w.hit > 0 && w.hit < 0.4 ? SHUDDER[0] * Math.exp(-SHUDDER[2] * w.hit) : 0;
   for (let i = 0; i < 6; i++) {
     const live = ALIVE[i < 3 ? 0 : 1] * drift(w.t, w.seed + i, ALIVE[2] * (1 + 0.11 * i));
     const ring = i < 3 || !buzz ? 0 : buzz * Math.sin(SHUDDER[1] * w.hit * (1 + 0.13 * i) + i);
-    const g = H.guard[i] + live + hit * H.block[i] + swept * (H.parry[i] - H.guard[i]) + ring;
+    const met = by ? by[i] : hit * H.block[i] + swept * (H.parry[i] - H.guard[i]);
+    const g = H.guard[i] + live + met + ring;
     k[i] += (g - k[i]) * u;
   }
   const n = Math.hypot(k[3], k[4], k[5]) || 1;

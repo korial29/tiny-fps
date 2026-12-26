@@ -55,10 +55,10 @@ const seen = (move: string, frames: number, role = 'marine') => {
 };
 
 describe("the katana's held guard", () => {
-  it('is across his view within 0.1 s and still by 0.16, under the crosshair', () => {
+  it('is across his view within 0.1 s and still by 0.2, under the crosshair', () => {
     const f = own(60);
     expect(f[5].d[0]).toBeGreaterThan(0.6);
-    expect(off(f[10].d, f[40].d)).toBeLessThan(0.1);
+    expect(off(f[12].d, f[40].d)).toBeLessThan(0.1);
     for (const { at, d } of f.slice(6, 60)) {
       // Where the blade crosses the middle of the view, it is well below it.
       expect(at[1] - (at[0] / d[0]) * d[1]).toBeLessThan(-0.15);
@@ -75,7 +75,9 @@ describe("the katana's held guard", () => {
     const [still, block, parry] = [own(80), own(80, [20, 'block']), own(80, [20, 'parry'])];
     expect(block[23].at[2]).toBeLessThan(still[23].at[2] - 0.04);
     expect(block[23].d[0]).toBeGreaterThan(0.4);
-    expect(parry[24].d[0]).toBeLessThan(-0.4);
+    // Across the middle within 0.1 s of the clash, well over to the other side by 0.17.
+    expect(parry[26].d[0]).toBeLessThan(-0.1);
+    expect(parry[30].d[0]).toBeLessThan(-0.55);
     for (const f of [block, parry]) {
       expect(off(f[60].d, still[60].d)).toBeLessThan(0.05);
     }

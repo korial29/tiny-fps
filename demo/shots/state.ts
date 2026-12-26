@@ -41,6 +41,8 @@ export const st = {
   /** The camera's feel (play/effects.ts) for an fp camera with `feel`, and the stumble it last saw. */
   feel: createEffects(),
   stunned: 0,
+  /** The own katana's ticks left as last seen (`fp.cuts`). */
+  swung: 0,
   /** His own body, for a first-person camera, made at the first. */
   own: undefined as ReturnType<typeof arms.createBody> | undefined,
   /** The `zap` scene's foe, the tracer that draws the bolt, and the seconds the bolt has been out. */

@@ -115,6 +115,8 @@ export const updateOf =
     st.cut = cut;
     // As drawn: held at the impact through the own hit's hold (Body.halt()), then making it up.
     st.prog = st.cut < 0 ? st.cut : Math.max(st.cut - st.halt.lag * rateOf(p), 0);
+    // The Hunter's wrist blades and a lock's break keep the cuts as the others see them.
+    st.flow.own = !st.hunter && through < 0;
     flowing(st.flow, st.me, st.prog);
     wardOn(st.ward, p, st.prog, dt);
     st.trail.update(dt);

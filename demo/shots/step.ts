@@ -12,6 +12,7 @@ import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
+import { CUTS } from '../../src/shared/constants/blade';
 import { eyeHeight } from '../../src/shared/physics';
 import { basis } from '../../src/client/mesh';
 import type { Out } from '../../src/client/verts';
@@ -142,6 +143,18 @@ export const step = (cam: Cam & Fly) => {
       eye[1] += st.feel.dy;
       [look, pitch, roll] = [look + st.feel.yaw, pitch + st.feel.pitch, st.feel.roll];
       fov += st.feel.fov;
+    }
+    if (cam.fp.cuts) {
+      // The view goes with the own katana's cut as a match has it (play/frame/camera.ts). A ref from
+      // before has no tilt().
+      const own = st.own as typeof st.own & { tilt?: () => number };
+      [look, roll] = [look + own.spun(), roll + (own.tilt?.() ?? 0)];
+      const { cut = 0, swing = 0 } = st.me;
+      const at = CUTS[cut].ticks - CUTS[cut].strike;
+      if (st.swung > at && swing <= at && swing) {
+        st.feel.cut(cut);
+      }
+      st.swung = swing;
     }
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);

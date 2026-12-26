@@ -41,6 +41,10 @@ export interface Flow {
    * cut down keep the keys its poses were set on (keys.ts DEED), alone and as one, with no lead.
    */
   exec: boolean;
+  /** The cut it was chained on, -1 for none. */
+  before: number;
+  /** Whether it is drawn as his own eyes see a plain cut (own/): his own katana, out of a lock's break. */
+  own: boolean;
   /** The cut blocked by a guard (stop.ts): none otherwise. */
   stop?: Stop;
 }
@@ -48,6 +52,8 @@ export const createFlow = (seed = 0): Flow => ({
   ...{ cut: 0, heavy: false, prog: -1, from: 0, to: 0, rate: 0, n: 13 * seed },
   off: [],
   exec: false,
+  before: -1,
+  own: false,
 });
 
 /** The ticks a link starts before the hand-over: as many for every cut, so that the blade keeps its speed through it. */
@@ -90,11 +96,12 @@ export const flowOn = (
     return;
   }
   if (f.prog < 0) {
-    [f.cut, f.heavy, f.prog, f.n] = [cut, !!p.heavy, prog, f.n + 1];
+    [f.cut, f.heavy, f.prog, f.n, f.before] = [cut, !!p.heavy, prog, f.n + 1, -1];
   } else if (prog < f.prog - 0.25 || cut !== f.cut) {
     // Where it would be by now: a frame goes up to AHEAD ticks.
     const was = drawn(f.cut, Math.min(f.prog + AHEAD / CUTS[f.cut].ticks, 1), f);
     const flows = f.prog > PARTED && chained(f.cut) === cut;
+    f.before = flows ? f.cut : -1;
     [f.from, f.to, f.rate] = flows ? [f.to, 0, f.rate] : [0, 0, 0];
     [f.cut, f.heavy, f.prog, f.n] = [cut, !!p.heavy, prog, f.n + 1];
     [f.off, f.exec] = [[], false];

@@ -91,3 +91,34 @@ const moved = move => ({
 });
 export const katanaWalk = moved('guardwalk');
 export const katanaFrom = moved('guardcut');
+// His own eyes as a match draws them, the view turned and rolled by the cut (`fp.cuts`), a marine:
+// the cut down alone (--frames 60 --warmup 40), the cuts chained left, right, down, left, then a thrust
+// (--frames 210), the guard raised, a cut blocked, one parried, let go (--frames 160).
+const eyes = {
+  ownfp: { fp: { pitch: -0.05, fov: 70, feel: true, cuts: true } },
+};
+const own = more => ({
+  kind: 'scene',
+  page: { ...page, ...more },
+  cams: eyes,
+  defaults: ['ownfp'],
+});
+export const katanaOwnSlash = own({ keys: [['FIRE', 0.75, 0.8]] });
+export const katanaOwnCuts = own({
+  keys: [
+    ['LEFT', 0.73, 0.8],
+    ['FIRE', 0.75, 0.8],
+    ['FIRE', 1, 1.05],
+    ['FIRE', 1.5, 1.55],
+    ['FIRE', 2, 2.05],
+    ['FORWARD', 3.12, 3.2],
+    ['FIRE', 3.15, 3.2],
+  ],
+});
+export const katanaOwnGuard = own({
+  keys: [['GUARD', 0.75, 2.75]],
+  smites: [
+    [1.3, 4],
+    [1.95, 5],
+  ],
+});

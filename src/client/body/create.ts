@@ -6,8 +6,9 @@
 // ledge on a hang, the wall on a wall-run. Drawn by the renderer over a cleared depth, like a view
 // model. No DOM, pure but for the state it keeps.
 
-import { SWAY, bentOwn } from '../katana/progress';
+import { SWAY, bentOwn, rolled } from '../katana/progress';
 import { block } from '../katana/stop';
+import { wardRoll } from '../katana/ward/pose';
 import { fend } from '../katana/ward/state';
 import { createGait } from '../gait/create';
 import { THROWN, bombIn, hookIn } from '../ninja/wind';
@@ -96,6 +97,10 @@ export const createBody = (world?: World): Body => {
     head: () => headOf(st),
     spun: () =>
       st.me && st.prog >= 0 ? SWAY * bentOwn(st.me, st.prog, st.flow)[0] * st.w.blade : 0,
+    tilt: () => {
+      const met = st.hunter || st.prog >= 0 ? 0 : wardRoll(st.ward);
+      return st.me ? (rolled(st.me, st.prog, st.flow) + met) * st.w.blade : 0;
+    },
     parried: met => {
       if (met) {
         fend(st.ward, met);

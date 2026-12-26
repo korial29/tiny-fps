@@ -54,6 +54,9 @@ import {
   katanaBlocked,
   katanaWalk,
   katanaFrom,
+  katanaOwnCuts,
+  katanaOwnGuard,
+  katanaOwnSlash,
 } from './katana-guard.mjs';
 import slashhit from './slashhit.mjs';
 import reload from './reload.mjs';
@@ -205,6 +208,9 @@ export const TARGETS = {
   'katana-blocked': katanaBlocked,
   'katana-guard-walk': katanaWalk,
   'katana-guard-cut': katanaFrom,
+  'katana-own-slash': katanaOwnSlash,
+  'katana-own-cuts': katanaOwnCuts,
+  'katana-own-guard': katanaOwnGuard,
   'katana-chain': katanaChain,
   'katana-slash': katanaSlash,
   rifle,

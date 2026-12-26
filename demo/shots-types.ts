@@ -29,6 +29,8 @@ export type Cam =
         sway?: boolean;
         aim?: [number, number];
         feel?: boolean;
+        /** The view turns and rolls with the own katana's cut, and takes its strike's kick, as in a match. */
+        cuts?: boolean;
         bare?: boolean;
       };
     }

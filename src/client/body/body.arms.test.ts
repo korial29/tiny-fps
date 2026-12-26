@@ -198,12 +198,17 @@ describe('the katana in both hands', () => {
       const f = turn(s.rot[J.CHEST], [0, 0, -1]);
       return Math.atan2(-f[0], -f[2]);
     };
-    // The slash raised over the head: the right shoulder up with the hands.
-    const up = into(CUT.SLASH, Math.round(0.28 * CUTS[CUT.SLASH].ticks));
-    const raised = pose(up.body, up.p);
-    expect(raised.pos[J.ARM_R][1] - guard.pos[J.ARM_R][1]).toBeGreaterThan(0.03);
+    // The slash raised by the right shoulder (the user, 2026-12-26: ample, realistic): the chest turned
+    // to it, then well past the look with the cut, that shoulder down with it.
+    const slashed = (t: number) => {
+      const { body, p } = into(CUT.SLASH, t);
+      return pose(body, p);
+    };
+    expect(facing(slashed(7)) - facing(guard)).toBeLessThan(-0.15);
+    expect(facing(slashed(20)) - facing(guard)).toBeGreaterThan(0.25);
+    expect(slashed(20).pos[J.ARM_R][1]).toBeLessThan(guard.pos[J.ARM_R][1] - 0.01);
     // The cut from the left: the chest turned left in the wind-up, right in the follow-through.
-    const [wind, after] = [8, 21].map(t => {
+    const [wind, after] = [5, 21].map(t => {
       const { body, p } = into(CUT.LEFT, t);
       return facing(pose(body, p));
     });
@@ -227,7 +232,7 @@ describe('the katana in both hands', () => {
     [CUT.THRUST, 'thrusts: the point goes forward to the crosshair'],
     [CUT.LEFT, 'cuts from the left to the right'],
     [CUT.RIGHT, 'cuts from the right to the left'],
-    [CUT.SLASH, 'slashes down through the middle'],
+    [CUT.SLASH, 'slashes down from over the right shoulder to low on the left'],
   ])('does cut %i: %s', (cut, _name) => {
     const { ticks, strike } = CUTS[cut];
     const path = Array.from({ length: ticks }, (_, i) => tipOf(cut, i));
@@ -244,12 +249,14 @@ describe('the katana in both hands', () => {
       expect(path[strike][2]).toBeGreaterThan(path[tick(0.22)][2] + 0.15);
       expect(path[strike][2]).toBeGreaterThan(Math.max(...path.map(v => v[2])) - 0.12);
     } else if (cut == CUT.SLASH) {
-      // Over the head, the blade upright, then down through the middle to far below the view.
-      expect(path[tick(0.28)][1]).toBeGreaterThan(0.9);
-      expect(path[tick(0.28)][2]).toBeLessThan(0.4);
+      // High on the right, the blade back over the shoulder, then down across to low on the left.
+      expect(path[tick(0.28)][0]).toBeGreaterThan(0.25);
+      expect(path[tick(0.28)][1]).toBeGreaterThan(0.6);
+      expect(path[tick(0.28)][2]).toBeLessThan(0.75);
+      expect(path[tick(0.6)][0]).toBeLessThan(-0.3);
       expect(path[strike - 2][1]).toBeGreaterThan(path[strike][1]);
       expect(path[strike][1]).toBeGreaterThan(path[strike + 2][1]);
-      expect(path[tick(0.55)][1]).toBeLessThan(-0.7);
+      expect(path[tick(0.6)][1]).toBeLessThan(-0.45);
     } else {
       // On a diagonal: from high over the shoulder on one side, down across to low on the other.
       const sign = cut == CUT.LEFT ? 1 : -1;

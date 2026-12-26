@@ -4,12 +4,14 @@ import { guarding } from '../../../shared/gun/guard';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { sway } from '../../gait/spring';
-import { FALL, FLUNG, KEPT, RISE, WALKED } from './data';
+import { FALL, FALL_OWN, FLUNG, KEPT, KEPT_OWN, RISE, RISE_OWN, WALKED } from './data';
 
 /** What the guard does to a cut it meets: it takes it, or beats it aside. */
 export type Fend = 'block' | 'parry';
 
 export interface Ward {
+  /** Whether it is drawn in his own eyes (data.ts HIT_OWN), not as the others see him. */
+  own: boolean;
   /** How far up it is and its speed: the hips, the trunk, the hands, the head. */
   s: number[];
   /** How much he steps sideways, 0 to 1, eased. */
@@ -33,7 +35,8 @@ export interface Ward {
 }
 
 /** The ward of player `id`, `up` for one first seen in his guard. */
-export const createWard = (id = 0, up = false): Ward => ({
+export const createWard = (id = 0, up = false, own = false): Ward => ({
+  own,
   ...{
     s: [0, 0, 0, 0, 0, 0, 0, 0].map((_, i) => +(up && !(i & 1))),
     t: 0,
@@ -75,13 +78,14 @@ export const wardOn = (w: Ward, p: PlayerState, prog: number, dt: number): void 
     w.cut = p.cut ?? 0;
   }
   w.last = prog;
-  const met = w.hit >= 0 && w.hit < KEPT && !!p.wield && prog < 0 && !p.down && !p.stun;
+  const met =
+    w.hit >= 0 && w.hit < (w.own ? KEPT_OWN : KEPT) && !!p.wield && prog < 0 && !p.down && !p.stun;
   const up = guarding(p) || met;
   if (!up && still(w)) {
     w.s.fill(0);
     return;
   }
-  const rate = up ? RISE : FALL;
+  const rate = w.own ? (up ? RISE_OWN : FALL_OWN) : up ? RISE : FALL;
   // His hips sink on his feet alone, not in a jump.
   for (let i = 0; i < rate.length; i++) {
     sway(w.s, 2 * i, +(up && (i > 0 || p.mode === MODE.GROUND)), rate[i][0], dt, rate[i][1]);

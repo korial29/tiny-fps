@@ -127,7 +127,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const [turned, tilted, roll] = crawl.view(
     ctl.yaw + (body.spun() + fx.yaw) * (1 - k),
     shot.pitch,
-    (fx.roll + (jolt?.roll ?? 0) + hang.roll) * (1 - k),
+    (fx.roll + body.tilt() + (jolt?.roll ?? 0) + hang.roll) * (1 - k),
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));

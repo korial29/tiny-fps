@@ -70,8 +70,25 @@ export const [WALK_SINK, WALKED] = [0.6, 1.5];
 export const BREATH = { bend: 0.022, hz: 0.47 } as const;
 export const DRIFT = [0.05, 1.13] as const;
 
+/**
+ * The same in his own eyes, slower and wider (the user, 2026-12-26: "in first person the movements
+ * are too fast and short"): across in 0.1 s all the same, as the parry's window asks, still by 0.2.
+ */
+export const RISE_OWN = [
+  [30, 0.8],
+  [22, 0.75],
+  [25, 0.82],
+  [17, 0.7],
+] as const;
+export const FALL_OWN = [
+  [9, 0.85],
+  [10, 0.85],
+  [12, 0.92],
+  [8, 0.8],
+] as const;
 /** Seconds the guard stays up after a hit, the button let go or not. */
 export const KEPT = 0.26;
+export const KEPT_OWN = 0.36;
 /** The shock of a blocked cut: [seconds, how far driven in]: at once, then eased back past the guard. */
 export const SHOCK = [
   [0, 0],
@@ -82,6 +99,41 @@ export const SHOCK = [
   [0.4, 0.04],
   [0.52, 0],
 ];
+/**
+ * His own hold through a hit, on one curve with no corner in its speed (own/spline.ts): [seconds, grip
+ * x, y, z, blade x, y, z] off the guard. A blocked cut drives the hands down and back to him, the
+ * blade after them, and he pushes it back out past the guard. The parry beats across over the
+ * top, across the middle by 0.1 s, runs on low there, and comes round to the guard.
+ */
+export const HIT_OWN = {
+  block: [
+    [0, 0, 0, 0, 0, 0, 0],
+    [0.1, -0.06, -0.06, -0.12, -0.3, 0.12, -0.3],
+    [0.29, 0.01, 0.01, 0.02, 0.05, -0.04, 0.05],
+    [0.48, 0, 0, 0, 0, 0, 0],
+  ],
+  parry: [
+    [0, 0, 0, 0, 0, 0, 0],
+    [0.1, -0.09, 0, 0.01, -1.05, 0.35, 0.22],
+    [0.21, -0.16, -0.01, -0.02, -1.5, 0.02, 0],
+    [0.36, -0.07, 0, -0.01, -0.62, 0.36, 0.02],
+    [0.54, 0, 0, 0, 0, 0, 0],
+  ],
+};
+/** And how far his trunk goes with it, as SHOCK and SWEEP, and the view rolls with a whole one, radians to the left. */
+export const SHOCK_OWN = [
+  [0, 0],
+  [0.08, 1],
+  [0.28, -0.12],
+  [0.46, 0],
+];
+export const SWEEP_OWN = [
+  [0, 0],
+  [0.17, 1],
+  [0.36, 0.4],
+  [0.54, 0],
+];
+export const ROLL_OWN = [-0.022, 0.035] as const;
 /** What it does to the trunk and to the hips (as TRUNK, HIPS), and the blade's shudder: how far, radians a second, how fast it dies. */
 export const SHOCK_TRUNK = [0.12, -0.24, 0.06] as const;
 export const SHOCK_HIPS = [-0.05, 0.045, 0.01] as const;

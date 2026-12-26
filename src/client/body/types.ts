@@ -39,6 +39,8 @@ export interface Body {
   muzzle(): Vec3;
   /** How far a share of the trunk's twist in a cut has turned the body as of the last update (radians, trunk()): the drawn view turns with it. */
   spun(): number;
+  /** The roll of the view through the own katana's cut, radians to the left. */
+  tilt(): number;
   /** Where the own head's tilt looking down carries the render camera from the simulation's eye, metres in the world (headOf()). */
   head(): Vec3;
   /** How strongly the own Tesla bolt holds its target, 0 to 1 (Tracer.held()): the gun fights the hands harder. */

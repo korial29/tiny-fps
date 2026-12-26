@@ -6,7 +6,7 @@ import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
 import type { Audio } from '../audio';
 import { MUSIC_RATE } from '../music';
-import { BPM, FADE, GAIN, JARL_PIECES, LEAD, PIECES } from './data';
+import { BPM, FADE, GAIN, DREAD_PIECES, JARL_PIECES, LEAD, PIECES } from './data';
 import type { PieceId } from './data';
 import { createBossMusic } from './cue';
 import { barOf, nextBar, plan } from './logic';
@@ -67,7 +67,7 @@ class FakeContext {
   close = () => Promise.resolve();
 }
 
-const ALL: readonly PieceId[] = [...PIECES, ...JARL_PIECES];
+const ALL: readonly PieceId[] = [...PIECES, ...JARL_PIECES, ...DREAD_PIECES];
 /** Each piece's samples as long as its index in ALL plus one: a source names its piece. */
 const samples = (id: PieceId) => new Float32Array(ALL.indexOf(id) + 1);
 const nameOf = (n: Node) => ALL[n.buffer!.length - 1];
@@ -182,9 +182,10 @@ describe('the cue in a match', () => {
         createFight: () => fight,
       }),
     );
-    const hear = createBossMusic(audio, load);
+    let waits: Promise<unknown> | undefined;
+    const hear = createBossMusic(audio, load, p => (waits = p));
     const cue = (b: BossState | undefined) => hear({ boss: b, over: false, players: [] }, 1);
-    return { audio, cue, load, idle, rendered, fight, take: () => take! };
+    return { audio, cue, load, idle, rendered, fight, take: () => take!, waits: () => waits! };
   };
 
   it('stays silent in every other mode: no stage, no chunk', () => {
@@ -220,6 +221,20 @@ describe('the cue in a match', () => {
     expect(rendered).toEqual(PIECES);
   });
 
+  it('keeps the loading bar till the last piece is rendered', async () => {
+    const { cue, idle, rendered, waits } = setup();
+    cue(boss(PHASE.FORTRESS));
+    let ready = false;
+    void waits().then(() => (ready = true));
+    await new Promise(r => setTimeout(r));
+    while (idle.length) {
+      expect(ready).toBe(false);
+      idle.shift()!();
+      await new Promise(r => setTimeout(r));
+    }
+    expect([ready, rendered]).toEqual([true, DREAD_PIECES]);
+  });
+
   it('banks the acts’ sounds first, then hands them each snapshot', async () => {
     const { cue, idle, rendered, fight } = setup();
     fight.bank.mockReturnValueOnce(true);
@@ -248,6 +263,21 @@ describe('the cue in a match', () => {
     take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
     cue(boss(PHASE.RAGE));
     expect(ctx.sources.map(nameOf)).toEqual(['hunt', 'rage-in', 'rage']);
+  });
+
+  it('loads the Dreadnought’s chunk for its fight, and its pieces alone', async () => {
+    const { cue, load, idle, rendered, take } = setup();
+    cue(boss(PHASE.FORTRESS));
+    expect(load.mock.calls).toEqual([['dreadnought']]);
+    await Promise.resolve();
+    while (idle.length) {
+      idle.shift()!();
+    }
+    expect(rendered).toEqual(DREAD_PIECES);
+    const ctx = fake();
+    take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
+    cue(boss(PHASE.CORE));
+    expect(ctx.sources.map(nameOf)).toEqual(['fortress', 'core-in', 'core']);
   });
 
   it('plays the phase told while the chunk loaded, when the sound came first', async () => {

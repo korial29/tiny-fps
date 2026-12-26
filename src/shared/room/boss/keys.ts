@@ -1,10 +1,13 @@
 // What a boss's bot may play in each act: the keys left to it, the look his blows hold, and
-// his body's own pace. The acts themselves are the room's (saber.ts, storm.ts, shell.ts, jarl/).
+// his body's own pace. The acts themselves are the room's (saber.ts, storm.ts, shell.ts, jarl/, dread/).
 import { CHARGE_PACE, PACE, REST_PACE } from '../../boss/acts';
 import { ACT, PHASE } from '../../boss/data';
+import { DREAD_GIRTH, NEAR, RAM, WALK, WALK_CORE } from '../../boss/dread/data';
 import { FLURRY, JARL_PACE } from '../../boss/jarl/data';
 import type { Throne } from '../../boss/match';
+import { keysFor } from '../../bot/geometry';
 import type { Kit } from '../../kit';
+import { norm } from '../../physics/maths';
 import { unload } from '../../rocket/trigger';
 import { KEY } from '../../types';
 import type { Room } from '../../room';
@@ -30,6 +33,7 @@ const LOOSE: ReadonlySet<number> = new Set([ACT.FIGHT, ACT.REST, ACT.BARE]);
 
 /** Whether `throne`'s act holds him still. */
 const held = (throne: Throne): boolean =>
+  throne.kind === 'dreadnought' ||
   (throne.kind === 'jarl' && !LOOSE.has(throne.act) && throne.act !== ACT.FLURRY) ||
   throne.act === ACT.WINDUP ||
   throne.act === ACT.AIM ||
@@ -54,19 +58,46 @@ const jarlKeys = (room: Room, throne: Throne, p: Player, keys: number): number =
   return foe && apart(p.state, foe.state) < FLURRY.near ? 0 : KEY.FORWARD;
 };
 
-/** The keys the boss's bot asked for, as his phase and his act let him play them. */
-export const bossKeys = (room: Room, p: Player, keys: number): number => {
+/** The way the walk keys of `keys` go from the look `yaw`; undefined for none. */
+const wayOf = (keys: number, yaw: number): number | undefined => {
+  const ahead = +!!(keys & KEY.FORWARD) - +!!(keys & KEY.BACK);
+  const left = +!!(keys & KEY.LEFT) - +!!(keys & KEY.RIGHT);
+  return ahead || left ? norm(yaw + Math.atan2(left, ahead)) : undefined;
+};
+
+/** The Dreadnought's: between its attacks it walks the way its bot would from its look `yaw`, its own look on its mark; straight on in its charge. */
+const dreadKeys = (room: Room, throne: Throne, p: Player, keys: number, yaw: number): number => {
+  if (throne.act === ACT.RAM) {
+    return KEY.FORWARD;
+  }
+  const foe = room.players().find(o => o.info.id === throne.foe);
+  if ((throne.act !== ACT.FIGHT && throne.act !== ACT.REST) || !foe || p.state.lock) {
+    return 0;
+  }
+  const way = apart(p.state, foe.state) > NEAR ? wayOf(keys, yaw) : undefined;
+  return way === undefined ? 0 : keysFor(throne.aim, way);
+};
+
+/** The keys the boss's bot asked for from its look `yaw`, as his phase and his act let him play them. */
+export const bossKeys = (room: Room, p: Player, keys: number, yaw = p.state.yaw): number => {
   const throne = throneOf(room, p);
   if (!throne) {
     return keys;
   }
   const q = p.state;
+  if (throne.kind === 'dreadnought' && q.stun && !q.lock) {
+    // Nothing throws nor lifts it.
+    [q.vx, q.vy, q.vz] = [0, Math.min(0, q.vy), 0];
+  }
   if (braced(throne) && !q.lock) {
     [q.stun, q.daze, q.slow, q.zap, q.bump, q.swing, q.charge] = [0, 0, 0, false, false, 0, 0];
     unload(q);
   }
   if (throne.kind === 'jarl') {
     return jarlKeys(room, throne, p, keys);
+  }
+  if (throne.kind === 'dreadnought') {
+    return dreadKeys(room, throne, p, keys, yaw);
   }
   // On his throne he watches; in the air and in his shell his flight moves him (flight.ts).
   if (throne.phase !== PHASE.SABER || held(throne)) {
@@ -88,6 +119,9 @@ export const bossLook = (room: Room, p: Player): { yaw: number; pitch: number } 
     const lost = throne.act === ACT.KNEEL || throne.act === ACT.BROKEN || throne.act === ACT.ROAR;
     return { yaw: lost ? p.state.yaw : throne.aim, pitch: 0 };
   }
+  if (throne.kind === 'dreadnought') {
+    return { yaw: p.state.lock ? p.state.yaw : throne.aim, pitch: 0 };
+  }
   const aimed =
     throne.act === ACT.WINDUP ||
     throne.act === ACT.AIM ||
@@ -102,6 +136,12 @@ export const bossKit = (kit: Kit, throne: Throne): Kit => {
     const { act } = throne;
     const pace = act === ACT.REST ? REST_PACE : act === ACT.FLURRY ? FLURRY.pace : JARL_PACE;
     return { ...kit, run: pace, sprint: pace, racks: false };
+  }
+  if (throne.kind === 'dreadnought') {
+    const rams = throne.act === ACT.RAM;
+    const pace = rams ? RAM.pace : throne.phase === PHASE.CORE ? WALK_CORE : WALK;
+    const accel = rams ? SURGE : kit.accel;
+    return { ...kit, run: pace, sprint: pace, accel, girth: DREAD_GIRTH, racks: false };
   }
   const charge = throne.act === ACT.CHARGE;
   const slow = throne.phase === PHASE.SABER && throne.act === ACT.REST;

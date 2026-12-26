@@ -31,6 +31,17 @@ describe('the dev samples', () => {
     }
   });
 
+  it('give the Dreadnought’s fight a faction that attacks the Terran’s capital, never the Terran', () => {
+    for (const [faction, role] of [
+      [undefined, ROLE.NINJA],
+      ['krigare', ROLE.HUNTER],
+      ['terran', ROLE.NINJA],
+    ] as const) {
+      const c = sample('dreadnought', faction).c!;
+      expect([c.role, rulesOf(c)!.map]).toEqual([role, 'highline']);
+    }
+  });
+
   it('give the intro and the briefing the faction asked for', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);

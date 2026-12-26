@@ -1,4 +1,4 @@
-// A boss's fight's goals (mode 'boss', bot/boss/), the Dictator's then the Jarl's (jarl.ts): over escort's (vip/goal.ts), by its phase.
+// A boss's fight's goals (mode 'boss', bot/boss/), the Dictator's then the Jarl's (jarl.ts) and the Dreadnought's (dread.ts): over escort's (vip/goal.ts), by its phase.
 // Phase 1, his guards hold their lane's posts up the rostrums and galleries and behind the cover,
 // then push south at red, while red's bots hunt them (he, on his throne, is no target: room/boss.ts
 // aloof()). With the saber he walks at his mark (Throne.foe), steps back when surrounded, and red's
@@ -32,6 +32,8 @@ import {
   waitSpot,
 } from '.';
 import type { BossSight } from '.';
+import { dreadDodge, dreadSpot, missileDodge } from './dread';
+import type { Reflex } from './dread';
 import { jarlDodge, opening, within, wits } from './jarl';
 import {
   BLADES_AT,
@@ -78,7 +80,7 @@ export class BotBoss extends BotLand {
 
   private weave: number | undefined;
 
-  /** Red: what it makes of the Jarl's act (jarl.ts). */
+  /** Red: what it makes of the Jarl's act (jarl.ts), or the Dreadnought's (dread.ts). */
   private wits = wits();
 
   /** On its way round the shell (skirt()): it does not strafe, which would hold it on one side. */
@@ -158,6 +160,9 @@ export class BotBoss extends BotLand {
       const melee = opening(b.act) ? MELEE_R : JARL_WAIT;
       return within(b.lair, ringSpot(me, reds, him, home.base, melee));
     }
+    if (b.kind === 'dreadnought') {
+      return within(b.lair, dreadSpot(me, reds, him, b));
+    }
     // Round the floor under him: in the storm he hangs over it, out of the blades' reach till he sinks.
     const under = { ...him, state: { ...him.state, y: b.lair.arena[1] } };
     const high = him.state.y - b.lair.arena[1] > 1.2;
@@ -180,6 +185,13 @@ export class BotBoss extends BotLand {
       return undefined;
     }
     const him = s.others.find(o => o.id === b.boss && !o.state.down)?.state;
+    if (b.kind === 'dreadnought') {
+      const now = him && this.leaves(s, b, him);
+      if (now && (now.keys || (now.way !== undefined && p.ground))) {
+        return this.keyed(now);
+      }
+      return him && this.takes(b, p, him);
+    }
     const way =
       boltDodge(
         p,
@@ -191,14 +203,24 @@ export class BotBoss extends BotLand {
       this.weaves(s, b);
     const jump = p.ground && !(p.held & JUMP) && orbJump(p, this.heed(b), b.lair.arena) ? JUMP : 0;
     if (jump || (way !== undefined && p.ground)) {
-      const keys = way === undefined ? 0 : keysFor(this.aim, way);
-      return {
-        keys: keys | jump | (keys === FORWARD ? SPRINT : 0),
-        yaw: this.aim,
-        pitch: this.pitch,
-      };
+      return this.keyed({ way, keys: jump });
     }
-    if (him && b.take && glory({ ...p, yaw: toward(p.x, p.z, him.x, him.z) }, [him])) {
+    return him && this.takes(b, p, him);
+  }
+
+  /** A reflex as its keys, its look kept. */
+  private keyed({ way, keys }: Reflex): Intent {
+    const walk = way === undefined ? 0 : keysFor(this.aim, way);
+    return {
+      keys: walk | keys | (walk === FORWARD ? SPRINT : 0),
+      yaw: this.aim,
+      pitch: this.pitch,
+    };
+  }
+
+  /** Its execution of `him`, stunned before it. */
+  private takes(b: BossSight, p: PlayerState, him: PlayerState): Intent | undefined {
+    if (b.take && glory({ ...p, yaw: toward(p.x, p.z, him.x, him.z) }, [him])) {
       this.look = this.aim = toward(p.x, p.z, him.x, him.z);
       // A press of E, then up: the room wants a fresh one.
       return { keys: p.held & KEY.USE ? 0 : KEY.USE, yaw: this.aim, pitch: 0 };
@@ -258,6 +280,19 @@ export class BotBoss extends BotLand {
     );
   }
 
+  /** What it does about what the Dreadnought tells: its missiles' marks first. */
+  private leaves(s: Sight, b: BossSight, him: Seen['state']): Reflex {
+    const p = s.me.state;
+    const { persona } = this;
+    const open = (yaw: number) => !!this.open(s.world, p, yaw, ASIDE);
+    const now = dreadDodge(
+      ...([this.wits, s.world, p, him, b, this.ticks, persona] as const),
+      ...([() => this.rnd(), open] as const),
+    );
+    const way = missileDodge(p, this.heeded(b), b, persona.react, open) ?? now.way;
+    return { ...now, way };
+  }
+
   /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */
   private wards(s: Sight, b: BossSight, him: Seen['state']): number | undefined {
     const runs = b.act === ACT.AIM || b.act === ACT.CHARGE;
@@ -299,8 +334,8 @@ export class BotBoss extends BotLand {
 
   /** His katana in the duel: light cuts and arcs (duelKeys()). */
   protected duel(s: Sight, foe: Seen, d: number, ready: boolean): number | undefined {
-    if (s.boss?.boss === s.me.id && s.boss.kind === 'jarl') {
-      // His blows are his acts' (room/boss/jarl/): his bot walks at his mark, no more.
+    if (s.boss?.boss === s.me.id && s.boss.kind !== 'dictator') {
+      // His blows are his acts' (room/boss/jarl/, dread/): his bot walks at his mark, no more.
       return 0;
     }
     if (s.boss?.boss !== s.me.id || s.boss.phase !== PHASE.SABER) {
@@ -331,8 +366,8 @@ export class BotBoss extends BotLand {
       return seat(b.lair.arena);
     }
     const reds = this.reds(s);
-    // The Jarl gives no ground. A step back, then RETREAT_GAP before the next: he fights his way out, he does not flee.
-    if (b.kind !== 'jarl' && this.ticks >= this.awayTill) {
+    // The Jarl and the Dreadnought give no ground. A step back, then RETREAT_GAP before the next: he fights his way out, he does not flee.
+    if (b.kind === 'dictator' && this.ticks >= this.awayTill) {
       this.away = this.ticks >= this.awayTill + RETREAT_GAP ? retreatOf(s.me, reds) : undefined;
       this.awayTill = this.away ? this.ticks + RETREAT_TICKS : this.awayTill;
     }

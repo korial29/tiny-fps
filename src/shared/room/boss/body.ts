@@ -47,14 +47,31 @@ export const meets = (
   );
 };
 
-/** `q` stumbles for `ticks`, thrown away from `p` at `push` m/s; not one in a lock nor lying. */
-export const throwOff = (p: PlayerState, q: PlayerState, ticks: number, push: number): void => {
+/**
+ * The stumble a boss's blow leaves on `foe`, thrown (dx, dz). It is the boss's (`by`): the banner names
+ * who tackled (beats.ts), and a `by` left at 0 told the player he had tackled himself.
+ */
+export const knock = (
+  boss: Player,
+  foe: Player,
+  dx: number,
+  dz: number,
+  ticks: number,
+  push?: number,
+): void => {
+  stumble(foe.state, dx, dz, ticks, push);
+  foe.by = boss.info.id;
+};
+
+/** `foe` stumbles for `ticks`, thrown away from `boss` at `push` m/s; not one in a lock nor lying. */
+export const throwOff = (boss: Player, foe: Player, ticks: number, push: number): void => {
+  const [p, q] = [boss.state, foe.state];
   if (q.down || q.lock) {
     return;
   }
   const d = apart(p, q);
   const [dx, dz] = d > 1e-3 ? [(q.x - p.x) / d, (q.z - p.z) / d] : [0, 1];
-  stumble(q, dx, dz, ticks, push);
+  knock(boss, foe, dx, dz, ticks, push);
   q.zap = false;
 };
 

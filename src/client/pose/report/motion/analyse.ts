@@ -23,6 +23,8 @@ export interface Options {
   /** Chains and left/right pairs to test (the rig's by default). */
   chains?: string[][];
   sides?: [string, string][];
+  /** The fewest times round in the frames judged for a curve to be `periodic` (0: any). */
+  cycles?: number;
   /** Skip the mirror test: the move is symmetric by design. */
   allowSymmetric?: boolean;
 }
@@ -102,7 +104,7 @@ export const analyse = (
   ranges: Record<string, number> = {},
   o: Options = {},
 ): Verdict[] => {
-  const { chains = CHAINS, sides = SIDES } = o;
+  const { chains = CHAINS, sides = SIDES, cycles = 0 } = o;
   const range = (j: string) => ranges[j] ?? swing(curves[j]);
   const out = Object.keys(curves).map<Verdict>(joint => {
     const r = range(joint);
@@ -112,7 +114,7 @@ export const analyse = (
     if (r < MOTION.frozen) {
       flags.push('frozen');
     }
-    if (share > MOTION.periodic) {
+    if (share > MOTION.periodic && (hz * curves[joint].length) / fps > cycles - 0.5) {
       flags.push('periodic');
     }
     return { joint, range: r, share, hz, flags, with: [] };

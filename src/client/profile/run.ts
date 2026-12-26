@@ -15,6 +15,7 @@ export const DEEDS = [
   'match',
   'win',
   'dictator',
+  'chief',
   'streak',
   'loss',
   'star1',
@@ -32,6 +33,8 @@ const WORTH: Record<Deed, number> = {
   match: XP.MATCH,
   win: XP.WIN,
   dictator: XP.DICTATOR,
+  // A capital's boss: its line only names him, his match pays the win and the stars.
+  chief: 0,
   // The streak bonus is a share of the match's gain (createRun's `bonus`), not a fixed deed.
   streak: 0,
   loss: XP.LOSS,

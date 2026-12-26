@@ -11,6 +11,7 @@ import type { GameMode } from '../../shared/mode';
 import type { Snapshot } from '../../shared/types';
 import { standing } from './store';
 import type { Standing } from './store';
+import { beaten } from '../../shared/boss/names';
 import { DEEDS } from './run';
 import type { Deed, Outcome, Run } from './run';
 import { STAR_NAMES, starsOf } from './stars';
@@ -137,8 +138,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         ? 'deathmatch'
         : m.lost !== undefined
           ? 'survival'
-          : played === 'boss' && chief === 'jarl'
-            ? 'jarl'
+          : played === 'boss' && chief && chief !== 'dictator'
+            ? chief
             : played === 'assassination' || played === 'escort' || played === 'boss'
               ? played
               : 'ctf';
@@ -147,9 +148,11 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         outcome,
         m.players.find(p => p.id === you.id),
       );
-      // The Dictator beaten: the conquest's last and richest win (XP.DICTATOR).
-      if (mode == 'boss' && outcome == 'win') {
-        run.deed('dictator');
+      // The Dictator beaten: the conquest's last and richest win (XP.DICTATOR). A capital's boss
+      // is named too (`chief`).
+      const boss = played === 'boss' && !m.top && m.lost === undefined ? mode : undefined;
+      if (boss && outcome == 'win') {
+        run.deed(boss === 'boss' ? 'dictator' : 'chief');
       }
       const earned: Stars = starsOf({
         mode,
@@ -170,6 +173,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
           times: run.count(deed),
           xp: run.xp(deed),
           ...(deed.startsWith('star') ? { label: `★ ${names[+deed.slice(4) - 1]}` } : {}),
+          ...(deed === 'chief' ? { label: beaten(chief!) } : {}),
         })),
         stars: earned.map((on, i) => ({ on, name: names[i] })),
         total: run.total(),

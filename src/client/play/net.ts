@@ -57,6 +57,7 @@ import {
   isEscortLook,
   isFfa,
   officerId,
+  dreadId,
   jarlId,
   chiefTold,
   setBoss,
@@ -80,6 +81,7 @@ import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
 import { setAct, setBursts, setPhase } from '../dictator/state';
+import { tellDread } from '../dread/state';
 import { tellJarl } from '../jarl/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
@@ -206,8 +208,9 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
-        // Nor is the Jarl's.
+        // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
+        s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));
         predictor.snapshot(s, performance.now());
         bossBar?.show(
           s.boss,
@@ -219,8 +222,9 @@ export const createNet = (
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         setBursts(s.boss?.bursts ?? [], s.tick);
-        // The Jarl plays his from the same word (jarl/acts/).
+        // The Jarl and the Dreadnought play theirs from the same word (jarl/acts/, dread/acts/).
         tellJarl(jarlId(), s.boss);
+        tellDread(dreadId(), s.boss);
         bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),

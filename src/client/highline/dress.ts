@@ -85,9 +85,9 @@ export const plain = (v: Out, full: Out): number[] => {
   return out;
 };
 
-/** A map with Highline's detail: Highline itself. */
-export const detailed = (def: Pick<WorldDef, 'brushes' | 'of'>) =>
-  (ownOf(def) as Pick<WorldDef, 'brushes'>).brushes === HIGHLINE.brushes;
+/** A map with Highline's detail: Highline itself, and the Dreadnought's yard on it. */
+export const detailed = (def: Pick<WorldDef, 'brushes' | 'of' | 'yard'>) =>
+  def.yard || (ownOf(def) as Pick<WorldDef, 'brushes'>).brushes === HIGHLINE.brushes;
 
 /**
  * The detail of `world` drawn as `drawn` (city(), its first `n` brushes the map's, then the

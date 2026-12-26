@@ -6,7 +6,8 @@ import { mixed, plus } from '../../dictator/acts/body';
 import { bump, drift, eased, knock } from '../../dictator/acts/life';
 import type { Stance } from './body';
 import { spent } from './fight';
-import { carried, course, into, strained } from './moment';
+import { carried, into } from '../../boss/clock';
+import { course, strained } from './moment';
 import type { Scene } from './moment';
 import { HOWLING, HOWL_IN, PAST, RAKED, REARED } from './rage-stances';
 

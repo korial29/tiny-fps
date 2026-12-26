@@ -28,7 +28,8 @@ import {
 } from './beaten-stances';
 import { RISING } from './data';
 import { HOWLING } from './rage-stances';
-import { course, into, strained, unknelt, winded } from './moment';
+import { into } from '../../boss/clock';
+import { course, strained, unknelt, winded } from './moment';
 import type { Scene } from './moment';
 
 const byArms = (arms: number, axe: Stance, bare: Stance, claws: Stance): Stance =>

@@ -4,7 +4,7 @@ import { Verts } from '../verts';
 import { createBuffers, tailOf } from './buffers';
 import { filled, mesh, stored } from './store';
 import { DEN } from '../../shared/den/level';
-import { DEN_TAIL, TAIL } from './constants';
+import { BOSS_TAIL, TAIL } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = () => {
@@ -100,7 +100,7 @@ describe('the frame’s buffer', () => {
     const B = createBuffers(gl, [0, 0, 0], tailOf(DEN));
     B.setup();
     const made = calls.filter(c => c[0] === 'bufferData');
-    expect(made.map(c => c[2])).toEqual([1, 2, 3].map(() => 12 + DEN_TAIL));
+    expect(made.map(c => c[2])).toEqual([1, 2, 3].map(() => 12 + BOSS_TAIL));
     B.upload(new Verts());
     calls.length = 0;
     const v = new Verts();

@@ -537,7 +537,8 @@ export const createConquest = (page: Page) => {
               want == 'uprising' ||
               want == 'raid' ||
               want == 'frontier' ||
-              want == 'jarl'
+              want == 'jarl' ||
+              want == 'dreadnought'
             ? 'briefing'
             : want,
       );

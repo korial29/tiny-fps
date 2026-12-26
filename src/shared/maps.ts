@@ -11,6 +11,7 @@ import { PALACE_KEY } from './palace/data';
 import { PALACE } from './palace/level';
 import { SERAPH } from './seraph';
 import type { WorldDef } from './world';
+import { YARD } from './yard/level';
 
 export const MAPS: Record<string, WorldDef> = {
   highline: HIGHLINE,
@@ -42,10 +43,11 @@ const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
 /**
  * A map's own variant in a boss's fight (Rules.boss), before its mode's: the Jarl fights in his den, a
  * closed part of Landfall (den/, docs/JARL.md; the user, 2026-12-25: no new map, the capital keeps its
- * identity).
+ * identity); the Dreadnought in its yard, a closed part of Highline (yard/, docs/DREADNOUGHT.md).
  */
 const DENS: Partial<Record<BossKind, Record<string, WorldDef>>> = {
   jarl: { landfall: DEN },
+  dreadnought: { highline: YARD },
 };
 
 /** The fallback's warning is said once. */

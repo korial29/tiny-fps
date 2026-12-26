@@ -31,7 +31,8 @@ import {
   WOUND,
   WRAPPED,
 } from './hunt-stances';
-import { carried, course, into, onward, strained } from './moment';
+import { carried, into, onward } from '../../boss/clock';
+import { course, strained } from './moment';
 import type { Stance } from './body';
 import type { Scene } from './moment';
 import { PINNED, PRONE, RENDING, SPREAD } from './rage-stances';

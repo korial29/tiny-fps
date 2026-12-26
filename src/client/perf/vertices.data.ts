@@ -68,10 +68,13 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * of a tile, about 0.25M vertices in a round where it drew 1.2M. No vertex cap on a map's look (the user).
  * `landfall:boss:jarl`, the Jarl's den (client/den/, 2026-12-25): 2,003,643, 45,942 under the plain map, whose
  * north camp, its tents and its emblems it takes the place of.
+ * `highline:boss:dreadnought`, the Dreadnought's yard (client/yard/, 2026-12-25), over the plain map's: the
+ * hangar and its gantry, six of the eight covers, the fences, the floodlights, the crane and the pad.
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
   'landfall:assault': { all: 1523487, detail: 0 },
   'landfall:boss:jarl': { all: 2003643, detail: 0 },
+  'highline:boss:dreadnought': { all: 785646, detail: 483915 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

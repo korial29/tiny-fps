@@ -1011,6 +1011,11 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
   drops, their seconds recorded: a drop with one in the replays within 1.5 s, in at least half of them,
   `repeats`; else `once`. Each drop prints its command: `--monkey --seed n --from <s> --to <s>` plays the
   seed up to `to` and records `from`..`to` alone, 3 times by default, grouping the drops by time.
+- **The browser's own drop, near t 99 s (2026-12-26).** V8 collects its whole heap 100 s after its last
+  collection whatever happens (`memory reducer` in a trace of `disabled-by-default-v8.gc`): one frame of
+  26 to 38 ms, 19 to 24 of them the pause, once a match, in the Dreadnought's fight as in a plain capture the
+  flag on Highline. It `repeats`, since the clock brings it. No first use and no growing buffer; collecting the
+  loading's 500 MB of garbage behind the bar left the pause at 19 ms (tried, dropped).
 - **Report.** A block a map: the frame median, p99, long frames (over 20 ms) and frames over 16.7 ms of
   the whole run, the CPU and GPU medians, then the ten worst drops (frame ms and times the median, CPU,
   GPU, time, goal and action, runners near, what happened, place, repeats or once, screenshot, replay).

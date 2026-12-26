@@ -20,6 +20,8 @@ import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
 import { JARL_MOVES } from './jarl';
 import type { JarlPlay } from './jarl';
+import { DREAD_MOVES } from './dread';
+import type { DreadPlay } from './dread';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -58,6 +60,8 @@ export interface Move {
   killer?: { blade: boolean; from: number };
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
   jarl?: JarlPlay;
+  /** The Dreadnought's fight (dread.ts). */
+  dread?: DreadPlay;
 }
 
 /** Acts one after another: each [ACT, the ticks it lasts, whether its end is told], then his plain fight. */
@@ -556,6 +560,7 @@ export const MOVES: Record<string, Move> = {
     host: pressing(FORWARD | SPRINT, [20, 90]),
   },
   ...JARL_MOVES,
+  ...DREAD_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -580,4 +585,5 @@ export const ONLY: Record<string, string[]> = {
   bosskatana: ['dictator'],
   bossfists: ['dictator'],
   ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
+  ...Object.fromEntries(Object.keys(DREAD_MOVES).map(m => [m, ['dread']])),
 };

@@ -7,10 +7,11 @@
 // stones of his shell (u24, a bit each), then SNAP_STRIKE bytes a bolt: x, y, z (i16, over CM a metre)
 // and its ticks left (u8); and SNAP_BURST bytes a burst: its kind (bits 12-15) and its age in ticks, exact
 // (bits 0-11), its yaw (u16, YAW_STEPS a turn), its pitch (i16, PITCH_STEPS a radian), its seed (u8).
-// In the Jarl's phases, his own bytes last (protocol/jarl.ts).
+// In the Jarl's phases, his own bytes last (protocol/jarl.ts), in the Dreadnought's its own (protocol/dread.ts).
 import { PITCH_STEPS, yawOff, yawOn } from '../boss/orbs';
 import { BOSSES, bossIn } from '../boss/kinds';
-import type { BossState, Burst, JarlState, Strike } from '../types';
+import type { BossState, Burst, DreadState, JarlState, Strike } from '../types';
+import { dreadBytes, readDread, writeDread } from './dread';
 import { jarlBytes, readJarl, writeJarl } from './jarl';
 
 /** Snapshot.boss's bytes with no boss: its byte, 0. */
@@ -32,13 +33,22 @@ const PLAIN: JarlState = { back: false, fed: 0 };
 const own = (boss: BossState): JarlState | undefined =>
   bossIn(boss.phase) === 'jarl' ? (boss.jarl ?? PLAIN) : undefined;
 
+/** The Dreadnought's, the same way. */
+const COLD: DreadState = { heat: 0, line: 0, arc: 0, twin: false, rings: [] };
+const its = (boss: BossState): DreadState | undefined =>
+  bossIn(boss.phase) === 'dreadnought' ? (boss.dread ?? COLD) : undefined;
+
 const count = (boss: BossState) => Math.min(STRIKES_MAX, boss.strikes.length);
 const thrown = (boss: BossState) => Math.min(BURSTS_MAX, boss.bursts.length);
 
 /** The bytes of Snapshot.boss at a frame's tail. */
 export const bossBytes = (boss: BossState | undefined): number =>
   boss
-    ? SNAP_HIM + SNAP_STRIKE * count(boss) + SNAP_BURST * thrown(boss) + jarlBytes(own(boss))
+    ? SNAP_HIM +
+      SNAP_STRIKE * count(boss) +
+      SNAP_BURST * thrown(boss) +
+      jarlBytes(own(boss)) +
+      dreadBytes(its(boss))
     : SNAP_BOSS;
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
@@ -85,6 +95,10 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
   if (his) {
     writeJarl(v, o + SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST, his);
   }
+  const machine = its(boss);
+  if (machine) {
+    writeDread(v, o + SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST, machine);
+  }
 };
 
 /**
@@ -117,7 +131,8 @@ export const readBoss = (
     return null;
   }
   const his = kind === 'jarl' ? readJarl(v, o + bytes) : undefined;
-  if (his === null) {
+  const machine = kind === 'dreadnought' ? readDread(v, o + bytes) : undefined;
+  if (his === null || machine === null) {
     return null;
   }
   const strikes = Array.from({ length: n }, (_, k): Strike => {
@@ -154,7 +169,8 @@ export const readBoss = (
       stones: (v.getUint8(o + 8) << 16) | v.getUint16(o + 9),
       bursts,
       ...(his ? { jarl: his[0] } : {}),
+      ...(machine ? { dread: machine[0] } : {}),
     },
-    bytes + (his?.[1] ?? 0),
+    bytes + (his?.[1] ?? machine?.[1] ?? 0),
   ];
 };

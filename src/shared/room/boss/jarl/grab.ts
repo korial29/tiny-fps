@@ -7,7 +7,7 @@ import { grasp } from '../../../boss/jarl/grasp';
 import { opens } from '../../../boss/jarl/ground';
 import type { Throne } from '../../../boss/match';
 import { PLAYER_H } from '../../../constants/core';
-import { forward, stumble } from '../../../physics';
+import { forward } from '../../../physics';
 import { clear } from '../../../physics/collision';
 import { toCm } from '../../../protocol/jarl';
 import { FRAG } from '../../../protocol/text';
@@ -15,7 +15,7 @@ import { MODE } from '../../../types';
 import type { Input } from '../../../types';
 import type { Room } from '../../../room';
 import type { Player } from '../../shared';
-import { meets, wound } from '../body';
+import { knock, meets, wound } from '../body';
 
 /** The hand closes on `foe`, or on whoever is in its reach; false when it met nobody. */
 export const seize = (room: Room, throne: Throne, boss: Player, up: readonly Player[]): boolean => {
@@ -45,17 +45,15 @@ export const seize = (room: Room, throne: Throne, boss: Player, up: readonly Pla
 };
 
 /** Throws `q` down THROWN metres off, where he has a floor and no wall: before the Jarl, else more and more aside. */
-const hurlDown = (room: Room, throne: Throne, q: Player, by: number): void => {
+const hurlDown = (room: Room, throne: Throne, boss: Player, q: Player): void => {
   const lair = lairOf(room.mapName, room.world.def, throne.kind);
   const { x, y, z } = q.state;
   for (let k = 0; k < 12; k++) {
     const yaw = throne.aim + (Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI) / 6;
     const way = forward(yaw);
     if (opens(room.world, lair, [x, y - GRAB.up, z], way, THROWN + 1)) {
-      stumble(q.state, way[0], way[1], GRAB.stun, GRAB.push);
+      knock(boss, q, way[0], way[1], GRAB.stun, GRAB.push);
       q.state.zap = false;
-      // Whose stumble it is: his clients' banner names the thrower (beats.ts).
-      q.by = by;
       return;
     }
   }
@@ -74,7 +72,7 @@ export const squeeze = (
   if (!foe || foe.state.lock || over) {
     r.held = undefined;
     if (foe && up.length > 1 && !foe.state.lock) {
-      hurlDown(room, throne, foe, boss.info.id);
+      hurlDown(room, throne, boss, foe);
     }
     throne.go(ACT.REST, REST_AFTER);
     return;

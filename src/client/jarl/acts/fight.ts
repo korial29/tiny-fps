@@ -8,7 +8,8 @@ import { bump, drift, eased, knock } from '../../dictator/acts/life';
 import { ARMS } from '../state';
 import type { Stance } from './body';
 import { DRAWN_IN, ROARING, SPENT_AXE, SPENT_BARE, SPENT_CLAWS } from './hunt-stances';
-import { course, into, strained, winded } from './moment';
+import { into } from '../../boss/clock';
+import { course, strained, winded } from './moment';
 import type { Scene } from './moment';
 
 const TAU = 2 * Math.PI;

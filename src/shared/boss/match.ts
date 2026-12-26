@@ -25,6 +25,9 @@ import {
   STONE_BURST,
 } from './acts';
 import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
+import { WAKE } from './dread/data';
+import { dread, dreadWire, halt } from './dread/state';
+import type { Dread } from './dread/state';
 import { hunt } from './hunt';
 import type { Hunt } from './hunt';
 import { BARE_HURT, ROAR } from './jarl/data';
@@ -46,7 +49,7 @@ export interface Candidate {
   since: number;
 }
 
-/** A boss's fight, one match long: the Dictator's, or the Jarl's (`kind`). */
+/** A boss's fight, one match long: the Dictator's, the Jarl's or the Dreadnought's (`kind`). */
 export class Throne {
   /** The match's seed, which draws the guards' classes and his patterns (Rules.seed, 0 without one). */
   public readonly seed: number;
@@ -54,7 +57,7 @@ export class Throne {
   public readonly kind: BossKind;
   /** The Dictator's id: blue's first bot in; -1 before he is chosen. */
   public boss = -1;
-  /** PHASE: the throne, the saber, the storm, the shell; the Jarl's hunt and rage. */
+  /** PHASE: the throne, the saber, the storm, the shell; the Jarl's hunt and rage; the Dreadnought's fortress and core. */
   public phase: number;
   /** Phase 1's wave, from 1 to WAVES.length; 0 before the first. */
   public wave = 0;
@@ -89,6 +92,7 @@ export class Throne {
   public spell: Spell = spell();
   public shell: Shell = shell(barOf(PHASE.SHELL));
   public jarl: Raid = raid();
+  public dread: Dread = dread();
   /** The phase whose weapon he holds. */
   public armed = 0;
   /** Where his way to his next place starts (room/boss/flight.ts). */
@@ -118,11 +122,13 @@ export class Throne {
     this.open();
   }
 
-  /** The fight's first act: the Dictator sits on his throne, the Jarl roars. */
+  /** The fight's first act: the Dictator sits on his throne, the Jarl roars, the Dreadnought wakes. */
   private open(): void {
     this.wait = this.phase === PHASE.THRONE ? 0 : WAIT_MOST;
     if (this.kind === 'jarl') {
       this.go(ACT.ROAR, ROAR);
+    } else if (this.kind === 'dreadnought') {
+      this.go(ACT.WAKE, WAKE);
     } else {
       this.go(ACT.FIGHT);
     }
@@ -191,11 +197,12 @@ export class Throne {
     }
   }
 
-  /** Nothing hurts him: on his throne, roaring, stunned, rising, beaten. */
+  /** Nothing hurts him: on his throne, roaring, waking, stunned, rising, beaten. */
   public untouchable(): boolean {
     return (
       this.phase === PHASE.THRONE ||
       this.act === ACT.ROAR ||
+      this.act === ACT.WAKE ||
       this.act === ACT.BROKEN ||
       this.act === ACT.RISE ||
       this.fallen
@@ -241,9 +248,11 @@ export class Throne {
     }
   }
 
-  /** `n` points of posture; full, he kneels. None while he is steady after his knee, nor in his shell: GATHER is his pause there. */
+  /** `n` points of posture; full, he kneels. None while he is steady after his knee, nor in his shell: GATHER is his pause there, as VENT is the Dreadnought's. */
   public strain(n: number): void {
-    if (this.phase === PHASE.SHELL || this.steady || this.act === ACT.KNEEL || this.untouchable()) {
+    const { act } = this;
+    const still = this.phase === PHASE.SHELL || act === ACT.KNEEL || act === ACT.VENT;
+    if (still || this.steady || this.untouchable()) {
       return;
     }
     this.posture += n;
@@ -302,7 +311,7 @@ export class Throne {
     [this.steady, this.foe] = [0, -1];
     this.hunt = hunt();
     this.shell = shell(this.phase === PHASE.SHELL ? this.hp : barOf(PHASE.SHELL));
-    this.jarl = raid();
+    [this.jarl, this.dread] = [raid(), dread()];
     this.go(ACT.RISE, RISE);
     this.quiet();
   }
@@ -313,6 +322,7 @@ export class Throne {
     this.spell.bolts = [];
     hush(this.shell);
     drop(this.jarl);
+    halt(this.dread);
   }
 
   /**
@@ -335,7 +345,7 @@ export class Throne {
       return undefined;
     }
     const was = this.act;
-    if (was === ACT.KNEEL || was === ACT.RISE || was === ACT.ROAR) {
+    if (was === ACT.KNEEL || was === ACT.RISE || was === ACT.ROAR || was === ACT.WAKE) {
       this.resume();
     } else if (was === ACT.BROKEN) {
       if (this.last()) {
@@ -386,6 +396,7 @@ export class Throne {
       stones: this.kind === 'dictator' ? this.shell.stones : 0,
       bursts: bursts(this.shell),
       ...(this.kind === 'jarl' ? { jarl: jarlWire(this.jarl) } : {}),
+      ...(this.kind === 'dreadnought' ? { dread: dreadWire(this.dread) } : {}),
     };
   }
 
@@ -405,7 +416,7 @@ export class Throne {
     this.hunt = hunt();
     this.spell = spell();
     this.shell = shell(barOf(PHASE.SHELL));
-    this.jarl = raid();
+    [this.jarl, this.dread] = [raid(), dread()];
     this.landed.clear();
     this.quiet();
     this.seated = false;

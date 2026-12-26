@@ -1,5 +1,6 @@
 // The three stars of a conquest match (the main session on the user's delegation, 2026-12-18),
 // decided at its end from what the client saw of the own player. No DOM.
+import { BOSS_NAMES } from '../../shared/boss/names';
 import type { Outcome } from './run';
 
 export type StarMode =
@@ -9,7 +10,8 @@ export type StarMode =
   | 'assassination'
   | 'escort'
   | 'boss'
-  | 'jarl';
+  // A capital's boss, by his kind.
+  | Exclude<keyof typeof BOSS_NAMES, 'dictator'>;
 
 /** Three stars: the first for the win, the other two by mode. */
 export type Stars = readonly [boolean, boolean, boolean];
@@ -39,6 +41,9 @@ export const DEATHS = { DEATHMATCH: 2, SURVIVAL_SECOND: 1, SURVIVAL_THIRD: 0 } a
 /** The second star's clock: the win comes in less than this share of the match time. */
 export const QUICK_SHARE = 0.5;
 
+const bossStars = (boss: keyof typeof BOSS_NAMES) =>
+  [`${BOSS_NAMES[boss]} falls`, 'Won in half the time', 'Two falls at most'] as const;
+
 /** The name each star's deed line carries, by mode: "★ <name>". */
 export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   ctf: ['Mission accomplished', 'Won in half the time', 'Own capture'],
@@ -48,9 +53,11 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   // Escort's second star is the VIP never downed, the clock's the third (the user, 2026-12-19).
   escort: ['Mission accomplished', 'VIP never downed', 'Won in half the time'],
   // The Dictator's fight: the clock, then deathmatch's two falls at most (2026-12-20).
-  boss: ['The Dictator falls', 'Won in half the time', 'Two falls at most'],
-  // The Jarl's fight, the conquest's other boss: the same two, over his own clock.
-  jarl: ['The Jarl falls', 'Won in half the time', 'Two falls at most'],
+  boss: bossStars('dictator'),
+  // A capital's boss: the same two, over his own clock.
+  jarl: bossStars('jarl'),
+  dreadnought: bossStars('dreadnought'),
+  kazehime: bossStars('kazehime'),
 };
 
 /** The bit mask of star flags, the first star the lowest bit (conquest/stars.ts keeps it per territory). */

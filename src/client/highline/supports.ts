@@ -144,8 +144,8 @@ const once = (o: Out) => {
   bar(o, [x, min[1] - 1.75, 120], [x, min[1], 120], 0.12, undefined, [1, 0, 0]);
 };
 
-/** Red's half of the steel, and the pieces of the centre that are mirrored. */
-const half = (): number[] => {
+/** Red's half of the steel, and the pieces of the centre that are mirrored: without the plaza's ledges and canopy on the Dreadnought's `yard`, which has neither. */
+const half = (yard = false): number[] => {
   const o: Out = [];
   banner(o, RAISED.bannerWest as [Vec3, Vec3], 0, 12);
   banner(o, RAISED.bannerSouth as [Vec3, Vec3], 2, 212);
@@ -153,21 +153,23 @@ const half = (): number[] => {
   for (const x of MIDTOWN_X) {
     ledge(o, x, 19, 208.7, 212.3, 212, -1);
   }
-  for (const x of PLAZA_X) {
+  for (const x of yard ? [] : PLAZA_X) {
     ledge(o, x, 15, 135.05, 140.3, 140, -1, 1.6);
   }
   sign(o);
-  canopy(o);
+  if (!yard) {
+    canopy(o);
+  }
   beam(o);
   return o;
 };
 
 /** Highline's supports, both halves (vertices in the format of mesh.ts); none for another map. */
 export const supports = (def: WorldDef): number[] => {
-  if (ownOf(def).brushes !== HIGHLINE.brushes) {
+  if (ownOf(def).brushes !== HIGHLINE.brushes && !def.yard) {
     return [];
   }
-  const h = half();
+  const h = half(def.yard);
   const o: Out = [];
   once(o);
   return [...h, ...mirror(h), ...o];

@@ -8,7 +8,15 @@ import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
 /** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
-export type Sample = View | 'defence' | 'offensive' | 'uprising' | 'raid' | 'frontier' | 'jarl';
+export type Sample =
+  | View
+  | 'defence'
+  | 'offensive'
+  | 'uprising'
+  | 'raid'
+  | 'frontier'
+  | 'jarl'
+  | 'dreadnought';
 
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
@@ -75,6 +83,14 @@ const jarl = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.HUNTER], kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER },
 });
 
+/** The Dreadnought's waiting (?conquest=dreadnought): the attack on the Terran's capital; &faction=terran plays the Hyōkō. */
+const dreadnought = (role: number): Conquest => ({
+  ...START(29, role == ROLE.MARINE ? ROLE.NINJA : role),
+  phase: 'fight',
+  offered: [],
+  pending: { territory: CAPITAL[ROLE.MARINE], kind: 'attack', mode: 'boss', enemy: ROLE.MARINE },
+});
+
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
@@ -90,6 +106,9 @@ export const sample = (
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'jarl') {
     return { c: jarl(role) };
+  }
+  if (want == 'dreadnought') {
+    return { c: dreadnought(role) };
   }
   if (want == 'uprising' || want == 'raid') {
     const pending = {

@@ -33,9 +33,9 @@ const STUCK = 10 * TICK_HZ;
 /** The Dictator's fight (mode `boss`): ticks a bot stands within a metre that make it idle (10 s). */
 const IDLE = 600;
 const BOSS = MODE === 'boss';
-/** Who is fought (Rules.boss): BOTMATCH_BOSS=jarl, else the Dictator. */
+/** Who is fought (Rules.boss): BOTMATCH_BOSS=jarl or dreadnought, else the Dictator. */
 const CHIEF = bossOf(process.env.BOTMATCH_BOSS);
-const JARL = BOSS && CHIEF === 'jarl';
+const DICTATES = BOSS && CHIEF === 'dictator';
 /** Ticks without a blow of his that end a stretch of them on one red (2 s). */
 const STRETCH = 120;
 
@@ -96,6 +96,8 @@ interface Tally {
   shellAt: number;
   /** The Jarl's: the second his RAGE began (-1: never), his blows that landed, and the points his claws gave back. */
   rageAt: number;
+  /** The Dreadnought: the second its CORE starts, -1 when never. */
+  coreAt: number;
   landed: number;
   fed: number;
   endAt: number;
@@ -212,6 +214,7 @@ const play = (
     stormAt: -1,
     shellAt: -1,
     rageAt: -1,
+    coreAt: -1,
     landed: 0,
     fed: 0,
     endAt: -1,
@@ -290,19 +293,26 @@ const play = (
         t.rageAt = t.rageAt < 0 ? sec : t.rageAt;
         t.fed = throne.jarl.fed;
       }
-      if (!JARL && throne.phase >= PHASE.SABER && t.saberAt < 0) {
+      if (throne.phase === PHASE.CORE && t.coreAt < 0) {
+        t.coreAt = sec;
+      }
+      if (DICTATES && throne.phase >= PHASE.SABER && t.saberAt < 0) {
         t.saberAt = sec;
       }
-      if (!JARL && throne.phase >= PHASE.STORM && t.stormAt < 0) {
+      if (DICTATES && throne.phase >= PHASE.STORM && t.stormAt < 0) {
         t.stormAt = sec;
       }
-      if (!JARL && throne.phase >= PHASE.SHELL && t.shellAt < 0) {
+      if (DICTATES && throne.phase >= PHASE.SHELL && t.shellAt < 0) {
         t.shellAt = sec;
       }
       [t.kneels, t.executions] = [throne.kneels, throne.executions];
       for (const [id, at] of throne.landed) {
         const run = runs.get(id);
-        t.landed += run?.[1] === at ? 0 : 1;
+        if (run?.[1] !== at) {
+          t.landed++;
+          const name = `hit in ${Object.entries(ACT).find(([, v]) => v === act)?.[0] ?? ''}`;
+          acts[name] = (acts[name] ?? 0) + 1;
+        }
         const [from] = run && at - run[1] < STRETCH ? run : [at];
         runs.set(id, [from, at]);
         t.struck = Math.max(t.struck, Math.round((10 * (at - from)) / TICK_HZ) / 10);
@@ -376,7 +386,10 @@ const play = (
       // Beaten, either boss kneels to the end of his stun: 12 s on his last bar, over IDLE.
       const seated =
         throne?.boss === p.info.id &&
-        (throne.act === ACT.BROKEN || (!JARL && throne.phase !== PHASE.SABER));
+        (throne.act === ACT.BROKEN ||
+          // The Dreadnought stands still through most of its acts.
+          throne.kind === 'dreadnought' ||
+          (DICTATES && throne.phase !== PHASE.SABER));
       // Nor is one that shoots or swings.
       if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
         o.still = k;

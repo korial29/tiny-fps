@@ -24,6 +24,9 @@ import {
   itchSeraph,
   itchTranquility,
 } from './itch.mjs';
+import dread, { dreadScale } from './dread.mjs';
+import dreadActs from './dread-acts.mjs';
+import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
@@ -71,6 +74,9 @@ import { zombieHunter } from './zombie-roles.mjs';
 export const TARGETS = {
   // The Jarl's den, a closed part of Landfall (docs/JARL.md).
   'jarl-den': jarlDen,
+  'dread-yard': dreadYard,
+  // The Dreadnought's acts in its yard (demo/shots-machine.ts).
+  'dread-acts': dreadActs,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,
@@ -89,6 +95,9 @@ export const TARGETS = {
   dictator,
   // The boss of the Krigare capital (src/client/jarl/).
   jarl,
+  // The boss of the Terran capital (src/client/dread/).
+  dread,
+  'dread-scale': dreadScale,
   // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
   'jarl-raid': jarlRaid,
   'dictator-throne': dictatorThrone,

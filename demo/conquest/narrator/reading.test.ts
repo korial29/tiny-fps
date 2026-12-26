@@ -5,6 +5,7 @@ import { WORLDS } from '../origins/data';
 import {
   ADVICE,
   FACTION_INTRO,
+  DREADNOUGHT_ADVICE,
   JARL_ADVICE,
   LAUGH_TEXT,
   OFFENSIVE_ADVICE,
@@ -36,8 +37,10 @@ const WRITTEN = Object.fromEntries([
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
     ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
   ]),
-  // The two factions that attack the Krigare's capital.
-  ...FACTIONS.filter(r => JARL_ADVICE[r]).map(r => [`jarl-${factionKey(r)}`, JARL_ADVICE[r]]),
+  // The two factions that attack each capital with a boss.
+  ...Object.entries({ jarl: JARL_ADVICE, dreadnought: DREADNOUGHT_ADVICE }).flatMap(([boss, say]) =>
+    FACTIONS.filter(r => say[r]).map(r => [`${boss}-${factionKey(r)}`, say[r]]),
+  ),
   ['laugh', LAUGH_TEXT],
 ]) as Record<Reading, string>;
 const IDS = Object.keys(WRITTEN) as Reading[];

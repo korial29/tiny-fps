@@ -6,7 +6,7 @@
 // map without such a tower (the test course) and the tactics' open maps have none.
 import { TEX } from '../../shared/types';
 import type { Brush, WorldDef } from '../../shared/world';
-import { TEAM_TINT } from '../../shared/map';
+import { HIGHLINE, TEAM_TINT } from '../../shared/map';
 import { banner } from '../emblem/banner';
 import type { BannerAt } from '../emblem/banner';
 import type { Crests } from '../emblem/crests';
@@ -222,13 +222,13 @@ const pedestal = (out: number[], [x, y, z]: readonly number[]) => {
   }
 };
 
-/** The vertices of the crests of `def`: a banner and a statue on its building at each base somebody holds. */
+/** The vertices of the crests of `def`: a banner and a statue on its building at each base somebody holds; on the Dreadnought's yard, whose teams start in it, at the plain map's bases. */
 export const crest = (def: WorldDef, crests: Crests): number[] => {
   const out: number[] = [];
   if (crests.every(([role]) => role === undefined)) {
     return out;
   }
-  crestsAt(def).forEach((at, team) => {
+  crestsAt(def.yard ? HIGHLINE : def).forEach((at, team) => {
     const [role] = crests[team];
     if (role !== undefined) {
       banner(out, { ...at.banner, role });

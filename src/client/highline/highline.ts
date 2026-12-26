@@ -9,6 +9,8 @@ import { createDetail, layDetail } from '../render/detail/detail';
 import { flatSource } from '../render/detail/flat';
 import { crest } from './crest';
 import { town } from './town';
+import type { Yard } from './town';
+import type { createBattle } from '../boss/dread/battle';
 import { traffic } from '../city/traffic';
 import { city } from '../city/drawn';
 import { trees } from '../city/skyline';
@@ -20,13 +22,18 @@ import { CITY_HEAD, CITY_NORMAL, CITY_PIXEL, CITY_RELIEF, CITY_SPEC } from './su
 
 /**
  * The city's look, drawn from each world (City.town), with no vertex of its own but the factions'
- * `crests` at the bases of the map `def`.
+ * `crests` at the bases of the map `def`;
+ * on the Dreadnought's (WorldDef.yard) with its yard, `own`'s, a chunk that its fight alone loads.
  */
-export default (def?: WorldDef, crests?: Crests): Decor => ({
+export default (
+  def?: WorldDef,
+  crests?: Crests,
+  own?: { yard: Yard; createBattle: typeof createBattle },
+): Decor => ({
   land: [],
   sky: [],
   city: {
-    town,
+    town: world => town(world, own?.yard),
     drawn: city,
     street,
     trees,
@@ -45,5 +52,7 @@ export default (def?: WorldDef, crests?: Crests): Decor => ({
     },
   },
   traffic,
+  // What it fires and marks the floor with, in the same chunk.
+  ...(own && { storm: own.createBattle }),
   shader: CITY_SHADER,
 });

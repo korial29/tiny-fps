@@ -10,26 +10,10 @@ import { KITS } from '../../../shared/kit';
 import { STILL, spawn } from '../../../shared/physics';
 import type { BossState, JarlState, PlayerState } from '../../../shared/types';
 import type { World } from '../../../shared/world';
+import { again, at, beat } from './beats';
+import type { Beat } from './beats';
 import { KILLER } from './execution';
 import type { Move } from './moves';
-
-/** An act of a move: what it is, its ticks; whether its end is told; how fast he walks (m/s) and turns (radians a second); the sweep's way back; his phase. */
-interface Beat {
-  act: number;
-  ticks: number;
-  untold?: boolean;
-  pace?: number;
-  turn?: number;
-  back?: boolean;
-  phase?: number;
-  /** Metres a leap goes. */
-  far?: number;
-}
-const beat = (act: number, ticks: number, more: Partial<Beat> = {}): Beat => ({
-  act,
-  ticks,
-  ...more,
-});
 
 /** The word of a snapshot at a tick, for tellJarl(). */
 export type Word = Pick<BossState, 'phase' | 'act' | 't' | 'jarl'>;
@@ -44,18 +28,6 @@ export interface JarlPlay {
 const NORTH = 0;
 /** How far his axe goes before it turns, metres. */
 const OUT = 14;
-const at = (beats: Beat[], k: number): [Beat, number] => {
-  let from = 0;
-  for (const b of beats) {
-    if (k < from + b.ticks) {
-      return [b, k - from];
-    }
-    from += b.ticks;
-  }
-  const last = beats[beats.length - 1];
-  return [last, last.ticks - 1];
-};
-
 const playing = (phase: number, beats: Beat[], more: Partial<JarlPlay> = {}): Move => {
   const long = beats.reduce((n, b) => n + b.ticks, 0);
   const axeAt = (n: number, p: PlayerState, gone?: boolean): JarlState['axe'] => {
@@ -143,9 +115,6 @@ export const victim = (p: PlayerState, j: JarlPlay, w: World) => {
 };
 
 const { HUNT, RAGE } = PHASE;
-/** `beats` at uneven intervals, `gaps` ticks of his fight's stance before, between and after: once alone is one slow swing, a sine to motion-report whatever the joints do (moves.ts, bosskneel). */
-const again = (beats: Beat[], ...gaps: number[]): Beat[] =>
-  gaps.flatMap((g, i) => [beat(ACT.FIGHT, g), ...(i < gaps.length - 1 ? beats : [])]);
 const sweeping = [
   beat(ACT.FIGHT, 40),
   beat(ACT.SWEEP_WIND, SWEEP.wind),

@@ -8,6 +8,7 @@ import type { BossKind } from '../../../shared/boss/kinds';
 export const NAMES: Readonly<Record<BossKind, string>> = {
   dictator: 'The Dictator',
   jarl: 'The Jarl',
+  dreadnought: 'The Dreadnought',
 };
 
 /** In its place while he hunts this player, and the rest of the warning. */
@@ -21,6 +22,8 @@ export const PHASE_NAMES: Readonly<Record<number, string>> = {
   [PHASE.SHELL]: 'THE STONE SHELL',
   [PHASE.HUNT]: 'THE HUNT',
   [PHASE.RAGE]: 'THE RAGE',
+  [PHASE.FORTRESS]: 'THE FORTRESS',
+  [PHASE.CORE]: 'THE CORE',
 };
 
 /** The phases of `kind` with a bar, a segment each, in their order. */
@@ -56,6 +59,30 @@ export const ACT_LINES: Readonly<Record<number, string>> = {
   [ACT.FLURRY]: 'HIS CLAWS · STAY OUT OF REACH',
   [ACT.HOWL_WIND]: 'HE HOWLS · HIDE FROM HIM',
   [ACT.HOWL]: 'HE HOWLS',
+  // The Dreadnought's (docs/DREADNOUGHT.md).
+  [ACT.WAKE]: 'THE DREADNOUGHT WAKES · GET READY',
+  [ACT.SPIN]: 'THE GUN SPINS UP · TAKE COVER',
+  [ACT.SPRAY]: 'THE GUN SWEEPS · TAKE COVER',
+  [ACT.MISSILES]: 'MISSILES · LEAVE THE MARKS',
+  [ACT.STOMP_WIND]: 'IT STOMPS · STAND BACK',
+  [ACT.STOMP]: 'IT STOMPS',
+  [ACT.VENT]: 'OVERHEATED · STRIKE',
+  [ACT.RAM_WIND]: 'IT CHARGES · STEP ASIDE',
+  [ACT.RAM]: 'IT CHARGES · STEP ASIDE',
+  [ACT.SLAM_WIND]: 'ITS FIST IS UP · READY TO JUMP',
+  [ACT.SLAM]: 'JUMP THE WAVE',
+  [ACT.BEAM_WIND]: 'A LASER · CROUCH OR TAKE COVER',
+  [ACT.BEAM]: 'GET UNDER THE BEAM',
+};
+
+/** The lines the Dreadnought has in place of a man's, and between its attacks where to hit it, by its phase. */
+export const IT_LINES: Readonly<Record<number, string>> = {
+  [ACT.KNEEL]: 'STUNNED · STRIKE',
+  [ACT.RISE]: 'IT RISES · STAND BACK',
+};
+export const PLATE_LINES: Readonly<Record<number, string>> = {
+  [PHASE.FORTRESS]: 'ARMOURED · HIT ITS BACK',
+  [PHASE.CORE]: 'CORE BARE · HIT CHEST OR BACK',
 };
 
 /** Whom the Jarl holds up: this player, or a mate by his name. */

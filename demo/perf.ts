@@ -37,7 +37,7 @@ import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
-import { BOSSES } from '../src/shared/boss/kinds';
+import { BOSSES, BOSS_KINDS } from '../src/shared/boss/kinds';
 import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import type { WorldDef } from '../src/shared/world';
@@ -103,8 +103,10 @@ const seed = seedText === null ? undefined : Math.floor(+seedText);
 /** The world played: the hand-made one, or the generated one once begin() has drawn it. */
 let def: WorldDef = MAPS[map] ?? ARENAS[map];
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
-// `--maps landfall --game boss` plays the Jarl in his den; the Dictator's fight is the palace's.
-const boss = mode == 'boss' && map == BOSSES.jarl.map ? ('jarl' as const) : undefined;
+// `--maps landfall --game boss` plays the Jarl in his den, `--maps highline` the Dreadnought in its
+// yard; the Dictator's fight is the palace's.
+const boss =
+  mode == 'boss' ? BOSS_KINDS.find(k => k != 'dictator' && BOSSES[k].map == map) : undefined;
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 let room: Room;

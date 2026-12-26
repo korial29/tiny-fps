@@ -70,7 +70,7 @@ const SLACK = 0.1;
  */
 export const onBody = (
   b: Ball,
-  p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode' | 'crawler' | 'giant' | 'rise'>,
+  p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode' | 'crawler' | 'giant' | 'dread' | 'rise'>,
 ): boolean => {
   const r =
     girthOf(p) +

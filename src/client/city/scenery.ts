@@ -11,7 +11,12 @@ export const townly = (def: Pick<ShaderDef, 'scenery'>) =>
 export const CITY_SCENERY: MapScenery = {
   of: townly,
   crests: true,
-  load: (def, crests) => import('../highline/highline').then(m => m.default(def, crests)),
+  load: (def, crests) =>
+    Promise.all([
+      import('../highline/highline'),
+      // The Dreadnought's yard (WorldDef.yard): in its fight alone.
+      def.yard ? import('../yard') : undefined,
+    ]).then(([m, yard]) => m.default(def, crests, yard)),
   /**
    * The city (townOf()), the street under the brushes and the parks' trees (Highline's chunk's,
    * Decor.city), the runner's red, the team zones and the factions' crests; last Highline's small detail, laid out by the detail module, which draws it by distance.

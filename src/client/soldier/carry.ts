@@ -594,6 +594,9 @@ export const brandish = (
     KATANA_LEFT,
     KATANA_TILT,
     true,
+    // Leaning into a sprint, a cut across the body brings the fists to the left shoulder: it backs
+    // the last 2 cm rather than the hand leave the grip.
+    prog >= 0,
   );
   return q;
 };

@@ -351,6 +351,33 @@ describe('a runner with the katana', () => {
     expect(turned(CUT.RIGHT, 0.6)).toBeGreaterThan(0.06);
   });
 
+  it('keeps the left hand on the grip through every cut at a sprint', () => {
+    for (const cut of Object.values(CUT)) {
+      const book = new Map<number, Runner>();
+      const { ticks } = CUTS[cut];
+      for (let i = -60; i < ticks; i++) {
+        const z = (-9 * i) / 60;
+        animate(book, [blade({ cut, z, vz: -9, swing: i < 0 ? 0 : ticks - i })], DT);
+        if (i < 0) {
+          continue;
+        }
+        const s = stance(book.get(1)!).s;
+        const g = grip(s.pos[J.HAND_R], s.rot[J.HAND_R]);
+        const up = axes(s.rot[J.HAND_R])[2];
+        const [fing, back] = [turn(s.rot[J.HAND_L], [0, -1, 0]), turn(s.rot[J.HAND_L], [1, 0, 0])];
+        const off = g.map(
+          (v, k) =>
+            s.pos[J.HAND_L][k] +
+            fing[k] * KATANA_LEFT[0] +
+            back[k] * KATANA_LEFT[1] -
+            v +
+            0.1 * up[k],
+        );
+        expect(Math.hypot(...off), `cut ${cut} tick ${i}`).toBeLessThan(0.006);
+      }
+    }
+  });
+
   it('leaves a ribbon of light behind the blade through the cut only, which fades after it', () => {
     const book = new Map<number, Runner>();
     animate(book, [blade({ cut: CUT.LEFT })], DT);

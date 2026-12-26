@@ -138,7 +138,7 @@ describe('the briefing', () => {
     expect(Object.keys(DREADNOUGHT_ADVICE)).toHaveLength(2);
   });
 
-  it('tells Kazehime and her weakness to both rivals of the Hyōkō, typed only', () => {
+  it('tells Kazehime and her weakness to both rivals of the Hyōkō, each read by its advisor', () => {
     for (const role of [ROLE.MARINE, ROLE.HUNTER]) {
       const c = {
         ...on({ territory: 'ash-chapel', kind: 'attack', mode: 'boss', enemy: ROLE.NINJA }),
@@ -156,7 +156,12 @@ describe('the briefing', () => {
       expect(b.advice.startsWith(KAZEHIME_ADVICE[role])).toBe(true);
       expect(KAZEHIME_ADVICE[role]).toMatch(/shrines.*wind/);
       expect(b.champion).toBeUndefined();
-      expect([b.read, readingsOf(c)]).toEqual([[], []]);
+      const read =
+        role == ROLE.MARINE
+          ? ['kazehime-terran', 'streak-three-terran']
+          : ['kazehime-krigare', 'streak-three-krigare'];
+      expect([b.read, readingsOf(c)]).toEqual([read, read]);
+      expect(sequence(b.read).cues.at(-1)![0]).toBe(b.advice.length);
       expect(quitNoteOf(c.pending!)).toContain('the territory is not taken');
     }
     expect(Object.keys(KAZEHIME_ADVICE)).toHaveLength(2);

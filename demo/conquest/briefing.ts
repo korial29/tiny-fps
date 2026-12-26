@@ -103,8 +103,7 @@ type CapitalBoss = keyof typeof BOSS_BRIEFS;
 const BOSS_READ: Readonly<Record<CapitalBoss, Readonly<Partial<Record<FactionKey, Reading>>>>> = {
   jarl: { terran: 'jarl-terran', hyoko: 'jarl-hyoko' },
   dreadnought: { krigare: 'dreadnought-krigare', hyoko: 'dreadnought-hyoko' },
-  // Hers have no voice yet: typed only.
-  kazehime: {},
+  kazehime: { terran: 'kazehime-terran', krigare: 'kazehime-krigare' },
 };
 
 /** The capital's boss the match waiting fights, if any. */

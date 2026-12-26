@@ -321,6 +321,13 @@ The user found the cuts unreal and isolated, and chose realistic kenjutsu: a
 short wind-up, a very fast cut led by the hips and the feet, a clean stop, a
 calm return to the guard.
 
+- Rule: cuts chain. A press during a cut, once its wind-up is over, asks for the
+  next, which starts on the step the first ends: left, right, down, left; a
+  thrust, then left; a special counts as its base cut (`chained()`,
+  `shared/blade.ts`). The direction keys pick the first cut only. Same pace,
+  damage and reach. Not the Hunter's blades; bots do not chain.
+  `PlayerState.chain` travels in bit 6 of the charge byte while the katana is in
+  hand, so the snapshot keeps its size.
 - `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
   blade comes down in about four ticks round the strike, settles a centimetre or
   two, holds, and goes back slowly. The specials keep their keys.

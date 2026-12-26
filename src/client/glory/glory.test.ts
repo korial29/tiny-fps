@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { EXEC } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
-import { sub } from '../mesh';
+import { add, basis, dot, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { anatomy } from '../pose/report/limits';
 import { HUMAN } from '../pose/report/data';
 import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
-import { rest, solve } from '../rig';
+import { FOV_DEG } from '../render/constants';
+import { JOINT as J, PARENT, rest, solve, turn } from '../rig';
+import { clamp } from '../../shared/maths/clamp';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { MOVES, pick } from './moves';
@@ -46,6 +48,56 @@ const bodies = (hits = 0) => {
   }, hits);
   return { mine, his };
 };
+
+/** The height and half the width of the picture, over the distance, at a lens `fov` degrees off the player's own. */
+const lensOf = (fov: number) => {
+  const t = Math.tan(((FOV_DEG + fov) * Math.PI) / 360);
+  return [2 * t, (t * 16) / 9] as const;
+};
+/**
+ * The foe in the killer's 16:9 picture at each tick: the share of its height his body takes, that
+ * his head takes, and how near his skull comes to the eye.
+ */
+const framed = (hits: number) => {
+  const out: { body: number; head: number; near: number }[] = [];
+  play((g, _, me) => {
+    const his = solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI)));
+    const v = g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 });
+    const [r, u, f] = basis(v.yaw, v.pitch, v.roll);
+    const [h, w] = lensOf(v.fov);
+    /** From 0 at the bottom of the picture to 1 at its top. */
+    const at = (p: Vec3) => {
+      const d = sub(p, v.at);
+      const z = dot(d, f);
+      return z > 0.1 && Math.abs(dot(d, r) / z) < w ? [dot(d, u) / z / h + 0.5] : [];
+    };
+    const span = (ps: Vec3[]) => {
+      const ys = ps.flatMap(at).map(y => clamp(y, 0, 1));
+      return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+    };
+    // His skull, from the chin to the crown: SKULL metres.
+    const skull = [0, SKULL].map(y => add(his.pos[J.HEAD], turn(his.rot[J.HEAD], [0, y, 0])));
+    out.push({
+      body: span([
+        ...flesh(his).flatMap(p => [-FLESH, FLESH].map(k => add(p, u.map(c => c * k) as Vec3))),
+        ...skull.flatMap(p =>
+          [-SKULL / 2.5, SKULL / 2.5].map(k => add(p, u.map(c => c * k) as Vec3)),
+        ),
+      ]),
+      head: span(skull),
+      near: Math.min(...skull.map(p => dist(p, v.at))),
+    });
+  }, hits);
+  return out;
+};
+const SKULL = 0.23;
+/** And how thick a limb is about its bone, at the least. */
+const FLESH = 0.07;
+/** Points down the middle of every bone. */
+const flesh = ({ pos }: ReturnType<typeof solve>): Vec3[] =>
+  pos.flatMap((p, j) =>
+    PARENT[j] < 0 ? [p] : [0, 0.25, 0.5, 0.75].map(k => mix(p, pos[PARENT[j]], k)),
+  );
 
 describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
   const force = MOVES.indexOf(move);
@@ -101,6 +153,20 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
       const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
       expect(bad.map(v => `${who} ${v.joint} ${v.flags.join()} ${v.with.join()}`)).toEqual([]);
     }
+  });
+
+  it('fills the picture with him from the first blow to the last', () => {
+    const seen = framed(hits);
+    const from = Math.min(
+      ...move.touches.flatMap(t => t.on.filter(k => k[1][0] === 1).map(k => k[0])),
+    );
+    seen.forEach((s, e) => {
+      if (e >= from && e < KILL) {
+        expect(s.body, `his body at ${e}`).toBeGreaterThan(0.6);
+        expect(s.near, `his skull at ${e}`).toBeGreaterThan(0.3);
+      }
+    });
+    expect(seen[KILL - 1].head).toBeGreaterThan(0.35);
   });
 
   it('meets him with every blow', () => {

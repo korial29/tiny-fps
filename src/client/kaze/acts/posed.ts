@@ -1,6 +1,6 @@
 // Kazehime's stance (stance.ts) turned into her joints: her trunk, her arms, her hands and her fans. Her cloth, her
 // hair and her circle are added by drape.ts and ring.ts.
-import { X, Y, Z, RAD } from '../../dread/acts/legs';
+import { X, Y, Z, RAD } from '../../boss/turns';
 import { inv } from '../../body/constants';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';

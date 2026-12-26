@@ -1,6 +1,6 @@
 // Kazehime's circle in her fight: it floats after her, leans with its lag, turns at a pace of its own; spent, it
 // rests on its edge on the floor; dead, it goes over backwards and lies there.
-import { X, Y, Z, RAD } from '../../dread/acts/legs';
+import { X, Y, Z, RAD } from '../../boss/turns';
 import { drift } from '../../dictator/acts/life';
 import { sway } from '../../gait/spring';
 import { add, sub } from '../../mesh';

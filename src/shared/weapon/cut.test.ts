@@ -66,7 +66,7 @@ describe('a cut', () => {
     m.cut(m.cy, strike, FORWARD);
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX, 0]);
     expect(m.state(m.cy).swing).toBe(ticks - strike + 1);
-    m.cut(m.cy, 1, FORWARD);
+    m.hold(m.cy, 1, FORWARD);
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - 2, 1]);
     // The rest of the swing hits nothing more, he is only out of reach by then or not: one strike.
     m.put(m.bob, 4);

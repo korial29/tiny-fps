@@ -165,3 +165,51 @@ export const CLASH: Blow = {
     [210, -2.5, 0, 0.001, 0.09, 0.5],
   ],
 };
+
+/**
+ * A cut stopped on the guard (the user, 2026-12-26): two edges knock `gap` seconds apart, the second
+ * pitched `k`, and the hands choke them: dense, hardly a ring. Its two takes knock apart.
+ */
+const blocked = (gap: number, k: number): Blow => ({
+  stray: 0.05,
+  air: [
+    [6800, 6400, 3600, 0.7, 0, 0.0006, 0.03, 2.4],
+    [2700, 2500, 1500, 1, 0, 0.0008, 0.045, 1.8],
+    [5600, 5200, 3400, 1, gap, 0.0008, 0.035, 1.5],
+  ],
+  steel: [
+    ...struck(0.9, 0, 1.1, 0.34),
+    ...struck(0.9 * k, gap, 0.9, 0.4),
+    [260, -3, 0, 0.001, 0.05, 0.4],
+  ],
+});
+export const BLOCK_A = blocked(0.011, 1.21);
+export const BLOCK_B = blocked(0.019, 1.13);
+/**
+ * A cut parried, well timed: a needle of a tick, the foe's edge flung off up the blade, and a clean
+ * high ring, thin and long, that no other sound of the blade has.
+ */
+export const PARRIED: Blow = {
+  air: [
+    [11000, 11000, 8500, 0.8, 0, 0.0005, 0.022, 2.8],
+    [5200, 9800, 11500, 4, 0.006, 0.05, 0.12, 1.3, 0.3],
+  ],
+  steel: [
+    [3280, 0, 0, 0.0006, 0.5, 0.1, 5],
+    [4920, 0, 0, 0.0006, 0.98, 0.24, 4],
+    [7430, 0, 0.004, 0.0008, 0.85, 0.19, 7],
+    [10260, 0, 0.004, 0.0008, 0.6, 0.11, 11],
+    [13100, 0, 0, 0.0006, 0.25, 0.07, 17],
+  ],
+};
+/** The own guard going up: the blade turned in the hands, a touch of steel and no more. */
+export const GUARD: Blow = {
+  air: [
+    [4200, 7600, 6200, 3, 0, 0.018, 0.06, 0.8, 0.3],
+    [6000, 6000, 4800, 1, 0.022, 0.0008, 0.014, 0.7],
+  ],
+  steel: [
+    [4180, 0, 0.022, 0.001, 0.1, 0.09, 13],
+    [6650, 0, 0.022, 0.001, 0.13, 0.08, 19],
+  ],
+};

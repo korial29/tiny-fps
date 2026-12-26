@@ -1,5 +1,6 @@
 // The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
 import { clawing } from '../../../shared/blade';
+import { guarding } from '../../../shared/gun/guard';
 import { holstered } from '../../../shared/gun/stow';
 import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
 import { CHARGE_TAP, HEAT_MAX } from '../../../shared/constants/guns';
@@ -14,7 +15,7 @@ import { blowOf } from '../../gait/fists';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
-import { CUT_HIT, FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
+import { CUT_HIT, FEND_DB, FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { hitPitch, pistolIn } from '../pistol';
@@ -80,6 +81,10 @@ const hitsAndHands = (
     loads(audio, was, me);
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
     shing(was, me, undefined, f, hunter(me.id));
+    // The katana's guard going up, for him alone: once as it does, nothing while it is held.
+    if (guarding(me) && !guarding(was)) {
+      audio.play(SOUND.KATANA_GUARD, undefined, FEND_DB.raise, rate());
+    }
     // A ninja's bombs have no battery to swap nor boot.
     if (!(s.ninja(me.id) && bombIn(me))) {
       reloads(was, me, undefined, f, hunter(me.id) && !me.sided, s.ninja(me.id));

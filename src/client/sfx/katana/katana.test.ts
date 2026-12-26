@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { crossings, peak, rms, sound } from '../../../../test/sfx';
 import { LEVELS, gain } from '../audio';
 import { GROUP, LOUD } from '../levels';
+import { FEND_DB } from '../../combat/constants';
 
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
@@ -88,5 +89,26 @@ describe('the katana heard', () => {
     }
     // The limiter turns the sum down from -3 dB on.
     expect(peak(sum)).toBeLessThan(gain(-3));
+  });
+
+  it('stops a cut with a short dense clash, two takes, and rings long and higher for a parry', () => {
+    const [a, b] = [sound('KATANA_BLOCK_A'), sound('KATANA_BLOCK_B')];
+    const [timed, shot] = [sound('KATANA_PARRIED'), sound('KATANA_PARRY')];
+    expect(a).not.toEqual(b);
+    for (const s of [a, b]) {
+      expect(s.length / RATE).toBeLessThan(0.3);
+      // Choked: next to nothing left of it after 0.15 s, where the parry still rings.
+      expect(rms(part(s, 0.15, 0.2))).toBeLessThan(0.1 * rms(part(timed, 0.15, 0.2)));
+      expect(crossings(part(timed, 0, 0.1))).toBeGreaterThan(1.3 * crossings(part(s, 0, 0.1)));
+    }
+    expect(timed.length).toBeGreaterThan(1.7 * shot.length);
+    expect(under(timed, 1500)).toBeLessThan(under(shot, 1500));
+  });
+
+  it('raises the guard with a touch of steel, far quieter than the blade put away', () => {
+    const s = sound('KATANA_GUARD');
+    expect(s.length / RATE).toBeLessThan(0.2);
+    const [up, away] = [peak(s) * gain(FEND_DB.raise), peak(sound('KATANA_SHEATHE')) * gain(-4.4)];
+    expect(up).toBeLessThan(0.5 * away);
   });
 });

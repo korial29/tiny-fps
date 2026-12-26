@@ -6,7 +6,10 @@ import type { Body } from '../body/types';
 import type { Renderer } from '../render/types';
 import { SOUND } from '../sfx/sounds';
 import type { createAudio } from '../sfx/audio';
-import { PARRY_DB } from './constants';
+import { FEND_DB } from './constants';
+
+/** The blocks heard so far: each the other take than the last. */
+let takes = 0;
 
 /** The blade of `m.who` snaps to its block and rings, where he stands (`at`; the own player's, in his ears). */
 export const fended = (
@@ -20,7 +23,11 @@ export const fended = (
   },
 ): void => {
   const own = m.who === you;
-  to.audio.play(SOUND.KATANA_PARRY, own ? undefined : at, PARRY_DB.ring, m.parry ? 1.12 : 0.85);
+  to.audio.play(
+    m.parry ? SOUND.KATANA_PARRIED : SOUND.KATANA_BLOCK_A + (takes++ % 2),
+    own ? undefined : at,
+    m.parry ? FEND_DB.parry : FEND_DB.block,
+  );
   if (own) {
     to.body.parried();
   } else {

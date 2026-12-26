@@ -68,7 +68,8 @@ describe('a saber lock', () => {
 
   it('brings the two chest to chest, LOCK_GAP apart, each half the way', () => {
     const m = lock(3);
-    expect(m.state(m.bob).x - m.state(m.cy).x).toBeGreaterThan(LOCK_GAP + 0.5);
+    // Both cuts step in (stepIn()), so they lock nearer than they started.
+    expect(m.state(m.bob).x - m.state(m.cy).x).toBeGreaterThan(LOCK_GAP + 0.2);
     const mid = (m.state(m.cy).x + m.state(m.bob).x) / 2;
     both(
       m,

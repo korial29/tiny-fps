@@ -385,8 +385,12 @@ the blade's curve the right way round.
   grip off the guard, `body.ts`), as the runners' already did. The shoulders
   follow and the keys go further: the cut across travels 64 cm, and the slash
   rises higher.
-- G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL`
-  alone (`play/input.ts`): with the katana in hand and no swing running, it cuts the
+- G or the right button held raises the guard (`KEY.GUARD`, `gun/guard.ts`; the user,
+  2026-12-26): a cut from within `GUARD_ARC` of the look takes nothing and pushes him
+  back, a charged one goes through; up for `GUARD_PARRY` ticks at most, it parries and
+  the attacker stumbles `OPEN_TICKS`. He walks at `GUARD_PACE` and does not sprint.
+  Pressed twice within `DOUBLE_CLICK_MS`, either sends one step with `KEY.SPECIAL`
+  (`play/input.ts`): with the katana in hand and no swing running, it cuts the
   energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
   A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
   `KEY.SPECIAL` with the katana in hand alone (the user, 2026-12-03; with any

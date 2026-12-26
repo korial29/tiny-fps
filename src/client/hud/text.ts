@@ -327,10 +327,10 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['W|+|Left click', 'thrust'],
       ['A|or|D|+|Left click', 'cut across'],
       [
-        'Right click',
-        'hold to guard: stops cuts from ahead, not charged ones; raised just in time, it parries',
+        'Hold right click|or|G',
+        'guard: stops cuts from ahead, not charged ones; raised just in time, it parries',
       ],
-      ['G', 'energy arc'],
+      ['Right click|or|G|twice', 'energy arc'],
       ['Double click', 'special: lunge, energy arc, leap'],
       ['Blades locked', 'click fast; step aside to break'],
     ],

@@ -103,6 +103,17 @@ describe('the katana’s guard (the user, 2026-12-26)', () => {
     expect(m.state(m.cy).swing).toBeGreaterThan(0);
   });
 
+  it('gives way to the arc of energy', () => {
+    const m = match();
+    m.put(m.cy, 0, 0, SWORD);
+    for (const keys of [GUARD, GUARD, GUARD | KEY.SPECIAL]) {
+      m.send(m.cy, keys);
+      m.ticks(1);
+    }
+    expect(m.state(m.cy)).toMatchObject({ cut: CUT.ARC_R, guard: 0 });
+    expect(m.state(m.cy).swing).toBeGreaterThan(0);
+  });
+
   it('counts up while held, and reads no other weapon’s keys', () => {
     const p = { guard: 0 } as PlayerState;
     for (let k = 0; k < 100; k++) {

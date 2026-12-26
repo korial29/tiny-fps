@@ -69,9 +69,18 @@ describe('snapshot frame', () => {
 
   it('carries the next cut asked for with the katana in hand, where the pistol has its burst', () => {
     for (const [over, want] of [
-      [{ wield: true, chain: true }, { chain: true, burst: 0 }],
-      [{ wield: true, chain: false }, { chain: false, burst: 0 }],
-      [{ wield: false, burst: 1 }, { chain: false, burst: 1 }],
+      [
+        { wield: true, chain: true },
+        { chain: true, burst: 0 },
+      ],
+      [
+        { wield: true, chain: false },
+        { chain: false, burst: 0 },
+      ],
+      [
+        { wield: false, burst: 1 },
+        { chain: false, burst: 1 },
+      ],
     ]) {
       const p = player(3, { swing: 9, cut: CUT.LEFT, charge: 5, down: 0, ...over });
       const buf = encodeSnapshot({ tick: 0, players: [p], ...IDLE });

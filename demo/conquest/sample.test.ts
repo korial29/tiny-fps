@@ -42,6 +42,17 @@ describe('the dev samples', () => {
     }
   });
 
+  it('play Kazehime’s fight in her nave as either rival of the Hyōkō', () => {
+    for (const [faction, role] of [
+      [undefined, ROLE.MARINE],
+      ['krigare', ROLE.HUNTER],
+      ['hyoko', ROLE.HUNTER],
+    ] as const) {
+      const c = sample('kazehime', faction).c!;
+      expect([c.role, rulesOf(c)!.boss, rulesOf(c)!.map]).toEqual([role, 'kazehime', 'seraphfall']);
+    }
+  });
+
   it('give the intro and the briefing the faction asked for', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);

@@ -1,7 +1,8 @@
+import { BOSS_NAMES } from '../../../src/shared/boss/names';
 import { describe, expect, it } from 'vitest';
 import {
   CAPITAL,
-  capitalMode,
+  bossAt,
   FACTIONS,
   FACTION_NAMES,
   NEUTRAL,
@@ -28,7 +29,7 @@ describe('the target tip', () => {
     expect(text).not.toContain('XP');
   });
 
-  it('says the modes of a rival land, only capture the flag for a capital', () => {
+  it('says the modes of a rival land', () => {
     // A rival's lesser land, whichever rival holds it: every region draws the offensive too since
     // Landfall's (lot 5, 2026-12-20), so its pool is capture the flag, assassination and the offensive.
     const land = TERRITORIES.find(
@@ -49,23 +50,21 @@ describe('the target tip', () => {
     expect(targetLines(c, land!, 4)[1]).toMatch(/^6 foes/);
   });
 
-  it('names the mode of each rival capital: the Jarl on Landfall, else capture the flag', () => {
+  it('names each rival capital by its boss', () => {
     for (const f of FACTIONS.slice(1)) {
-      const word = capitalMode(CAPITAL[f]) == 'boss' ? 'the Jarl' : 'capture the flag';
+      const word = BOSS_NAMES[bossAt(CAPITAL[f])!].replace('The', 'the');
       expect(targetLines(c, CAPITAL[f], 4)[0]).toBe(`${FACTION_NAMES[f]} ${word}`);
     }
-    expect(FACTIONS.slice(1).map(f => capitalMode(CAPITAL[f]))).toContain('boss');
   });
 
   it('clamps the ranks to 1..10', () => {
-    expect(targetLines(c, capital, 1)[1]).toContain('rank 1-2');
-    expect(targetLines(c, capital, 10)[1]).toContain('rank 8-10');
+    expect(targetLines(c, free, 1)[1]).toContain('rank 1-2');
+    expect(targetLines(c, free, 10)[1]).toContain('rank 8-10');
   });
 
-  it('names a rival capital and its faction, counts the team foes', () => {
+  it('names a rival capital and its faction, counts its boss and the allies', () => {
     const l = targetLines(c, capital, 4);
-    expect(l[0]).toBe(`${FACTION_NAMES[rival]} capture the flag`);
-    expect(l[1]).toMatch(/^6 foes/);
+    expect(l[1]).toBe('1 boss · 3 allies at your side');
     expect(l).toContain('Capital: their faction surrenders');
   });
 

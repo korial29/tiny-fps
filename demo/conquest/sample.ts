@@ -16,7 +16,8 @@ export type Sample =
   | 'raid'
   | 'frontier'
   | 'jarl'
-  | 'dreadnought';
+  | 'dreadnought'
+  | 'kazehime';
 
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
@@ -91,6 +92,14 @@ const dreadnought = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.MARINE], kind: 'attack', mode: 'boss', enemy: ROLE.MARINE },
 });
 
+/** Kazehime's waiting (?conquest=kazehime): the attack on the Hyōkō's capital; &faction=hyoko plays the Krigare. */
+const kazehime = (role: number): Conquest => ({
+  ...START(29, role == ROLE.NINJA ? ROLE.HUNTER : role),
+  phase: 'fight',
+  offered: [],
+  pending: { territory: CAPITAL[ROLE.NINJA], kind: 'attack', mode: 'boss', enemy: ROLE.NINJA },
+});
+
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
@@ -109,6 +118,9 @@ export const sample = (
   }
   if (want == 'dreadnought') {
     return { c: dreadnought(role) };
+  }
+  if (want == 'kazehime') {
+    return { c: kazehime(role) };
   }
   if (want == 'uprising' || want == 'raid') {
     const pending = {

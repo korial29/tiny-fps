@@ -6,6 +6,9 @@ draft to the main session. The numbers are proposals. What every capital's boss 
 
 - **The attack on Ash Chapel is this fight** (`Rules.boss: 'kazehime'`), in place of capture the flag and its gold
   champion. The defence of that capital does not change.
+  A save made with that capture the flag pending loads as the fight; a win makes the Hyōkō surrender.
+  The briefing's words are `BOSS_BRIEFS` and `KAZEHIME_ADVICE` (`demo/conquest/story.ts`), typed only.
+  See it: `demo/?conquest=kazehime&fight=1` (the Terran; `&faction=krigare`).
 - **The place** is a closed part of Seraphfall, its ruined nave, open to the sky, with an edge over the void on some sides.
 
 ## The body

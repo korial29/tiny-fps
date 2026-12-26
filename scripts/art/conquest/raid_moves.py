@@ -30,6 +30,30 @@ def stood(bare, pic, who, k):
     return np.where(m[..., None], pic, bare), m
 
 
+def scene(pic, bare, act, ours=True):
+    """That moment, and the mask of the last xeno laid. `ours`: with our two gunners' fire (False: the factions' versions,
+    raid_fighters.py, lay their own)."""
+    out, mask = bare.copy(), None  # with no shot in the air
+    out[:60, 836:] = pic[:60, 836:]
+    for who in RUNNERS:
+        if who not in act.gone:
+            alone, mask = stood(bare, pic, who, act.pose(who))
+            out[mask] = alone[mask]
+    if act.pose('banner'):
+        out[:53, 838:901] = bare[:53, 838:901]
+        flag(out, pic, act.pose('banner'))
+    for who in GUNNERS if ours else ():
+        if act.firing and who in act.firing:
+            shot(out, pic, bare, who)
+    colours = {tuple(c) for c in np.unique(pic.reshape(-1, 3), axis=0)}
+    odd = [c for c in map(tuple, np.unique(out.reshape(-1, 3), axis=0)) if c not in colours]
+    if odd:  # the rims' and the tracers' colours, named by hand: the picture's nearest
+        inks = np.array([c for c in colours if c not in RESERVED])
+        for c in odd:
+            out[(out == c).all(-1)] = inks[np.argmin(((inks - np.array(c, int)) ** 2).sum(-1))]
+    return out, mask
+
+
 def briefing_raid(act=STILL):
     """The picture; `act`: another moment of it (actors.py). Every pixel is one of its own colours."""
     look = {} if act.look is None else act.look  # the picture and its plate, kept from moment to moment
@@ -40,25 +64,7 @@ def briefing_raid(act=STILL):
         look['plate'] = plate(pic, [covered(r) for r in RUNNERS.values()])
     if act.firing is None and not any(act.poses.values()):
         return Picture(Image.fromarray(pic))
-    bare = look['plate']
-    out, mask = bare.copy(), None  # with no shot in the air
-    out[:60, 836:] = pic[:60, 836:]
-    for who in RUNNERS:
-        if who not in act.gone:
-            alone, mask = stood(bare, pic, who, act.pose(who))
-            out[mask] = alone[mask]
-    if act.pose('banner'):
-        out[:53, 838:901] = bare[:53, 838:901]
-        flag(out, pic, act.pose('banner'))
-    for who in GUNNERS:
-        if act.firing and who in act.firing:
-            shot(out, pic, bare, who)
-    colours = {tuple(c) for c in np.unique(pic.reshape(-1, 3), axis=0)}
-    odd = [c for c in map(tuple, np.unique(out.reshape(-1, 3), axis=0)) if c not in colours]
-    if odd:  # the rims' and the tracers' colours, named by hand: the picture's nearest
-        inks = np.array([c for c in colours if c not in RESERVED])
-        for c in odd:
-            out[(out == c).all(-1)] = inks[np.argmin(((inks - np.array(c, int)) ** 2).sum(-1))]
+    out, mask = scene(pic, look['plate'], act)
     picture = Picture(Image.fromarray(out))
     picture.mask = mask
     return picture

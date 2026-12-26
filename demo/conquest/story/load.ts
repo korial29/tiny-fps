@@ -16,10 +16,19 @@ const LOADERS = {
   'advisor-hyoko': () => import('./advisor-hyoko'),
   'advisor-krigare': () => import('./advisor-krigare'),
   'briefing-assault': () => import('./briefing-assault'),
+  // The scenes with a faction's own fighters (the user, 2026-12-25); the Terrans have the first.
+  'briefing-assault-krigare': () => import('./briefing-assault-krigare'),
+  'briefing-assault-hyoko': () => import('./briefing-assault-hyoko'),
   'briefing-frontier': () => import('./briefing-frontier'),
+  'briefing-frontier-krigare': () => import('./briefing-frontier-krigare'),
+  'briefing-frontier-hyoko': () => import('./briefing-frontier-hyoko'),
   'briefing-defence': () => import('./briefing-defence'),
+  'briefing-defence-krigare': () => import('./briefing-defence-krigare'),
+  'briefing-defence-hyoko': () => import('./briefing-defence-hyoko'),
   'briefing-uprising': () => import('./briefing-uprising'),
   'briefing-raid': () => import('./briefing-raid'),
+  'briefing-raid-krigare': () => import('./briefing-raid-krigare'),
+  'briefing-raid-hyoko': () => import('./briefing-raid-hyoko'),
   'conquest-lost': () => import('./conquest-lost'),
   'the-palace': () => import('./the-palace'),
   // The Dictator beaten in his palace, one a faction (2026-12-20).
@@ -31,10 +40,19 @@ const LOADERS = {
 /** The pictures whose figures move (the user, 2026-12-21): their poses, a chunk beside the picture's. */
 const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
   'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
+  'briefing-assault-krigare': () => import('./briefing-assault-krigare-actors').then(m => m.ACTORS),
+  'briefing-assault-hyoko': () => import('./briefing-assault-hyoko-actors').then(m => m.ACTORS),
   'briefing-defence': () => import('./briefing-defence-actors').then(m => m.ACTORS),
+  'briefing-defence-krigare': () => import('./briefing-defence-krigare-actors').then(m => m.ACTORS),
+  'briefing-defence-hyoko': () => import('./briefing-defence-hyoko-actors').then(m => m.ACTORS),
   'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
   'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
+  'briefing-frontier-krigare': () =>
+    import('./briefing-frontier-krigare-actors').then(m => m.ACTORS),
+  'briefing-frontier-hyoko': () => import('./briefing-frontier-hyoko-actors').then(m => m.ACTORS),
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
+  'briefing-raid-krigare': () => import('./briefing-raid-krigare-actors').then(m => m.ACTORS),
+  'briefing-raid-hyoko': () => import('./briefing-raid-hyoko-actors').then(m => m.ACTORS),
   'victory-terran': () => import('./victory-terran-actors').then(m => m.ACTORS),
   'victory-hyoko': () => import('./victory-hyoko-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
@@ -43,6 +61,15 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
 export type StoryName = keyof typeof LOADERS;
 
 export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
+
+/** The briefings' scenes, each with a picture every faction can show. */
+type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid';
+
+/** The picture of a briefing's `scene`: with the faction's own fighters where it has one, else the shared one. */
+export const briefingArt = (scene: Scene, faction: string): StoryName => {
+  const own = `briefing-${scene}-${faction}`;
+  return STORY_NAMES.find(name => name == own) ?? `briefing-${scene}`;
+};
 
 /** A loaded picture: its keys, its pixels and its size. */
 export type Story = StoryArt & { pick: ModePicture };

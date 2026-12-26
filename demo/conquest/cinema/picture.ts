@@ -6,7 +6,8 @@ import { decode } from '../../art';
 import type { ModePicture } from '../../mode-art';
 import { createActors } from './actors';
 import type { ActorCels } from './actors';
-import { ACTING, CORNER, KEEP, LAYOUT_W, MOTION, MOTION_FPS } from './data';
+import { LAYOUT_W, MOTION_FPS } from './data';
+import { actingOf, framingOf, motionOf } from './fighters';
 import { createMotion } from './motion';
 import type { Rect, Region } from './motion';
 
@@ -28,7 +29,7 @@ const scaled = (r: Region, k: number): Region =>
 export const reducedMotion = () =>
   typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Shows the picture `load` gives in `frame`, moving as MOTION[motion] says; returns its stop. */
+/** Shows the picture `load` gives in `frame`, moving as MOTION and ACTING say of `motion` (fighters.ts); returns its stop. */
 export const showPicture = (
   frame: HTMLElement,
   label: string,
@@ -43,10 +44,11 @@ export const showPicture = (
   canvas.setAttribute('aria-label', label);
   const still = reducedMotion();
   canvas.classList.toggle('pan', !still);
-  canvas.classList.toggle('corner', CORNER.has(motion));
-  if (KEEP[motion]) {
+  const { keep, corner } = framingOf(motion);
+  canvas.classList.toggle('corner', corner);
+  if (keep) {
     canvas.classList.add('keep');
-    canvas.style.setProperty('--aspect', String(960 / KEEP[motion]));
+    canvas.style.setProperty('--aspect', String(960 / keep));
   }
   frame.append(canvas);
   let raf = 0;
@@ -63,8 +65,8 @@ export const showPicture = (
     const img = g.createImageData(w, h);
     img.data.set(base);
     g.putImageData(img, 0, 0);
-    const regions = MOTION[motion]?.map(r => scaled(r, w / LAYOUT_W));
-    const acts = ACTING[motion];
+    const regions = motionOf(motion)?.map(r => scaled(r, w / LAYOUT_W));
+    const acts = actingOf(motion);
     if (still || !(regions?.length || acts)) {
       return;
     }

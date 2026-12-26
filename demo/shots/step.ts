@@ -7,7 +7,7 @@ import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
-import { goddessAt } from '../shots-goddess';
+import { goddessAt, goddessTold } from '../shots-goddess';
 import { jarlSeen } from '../shots-jarl';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
@@ -274,7 +274,10 @@ export const step = (cam: Cam & Fly) => {
     guns!.fire(st.tracer, burst, st.me!);
   }
   // The Jarl's fight (Fly.raid), told before he is drawn.
-  const told = raidOf(cam.raid, squad, st.now, st.elapsed) ?? machineTold(cam.machine);
+  const told =
+    raidOf(cam.raid, squad, st.now, st.elapsed) ??
+    machineTold(cam.machine) ??
+    goddessTold(cam.goddess);
   rd.frame(
     eye,
     look,

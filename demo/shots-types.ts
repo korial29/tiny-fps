@@ -103,7 +103,15 @@ export type Fly = {
    * degrees, playing this move of the report's (src/client/pose/report/kaze.ts); the second her killer, if she has
    * one; `follow`: `eye` and `at` go with her, over the floor (1) or up and down too (2); `low`: she is on it.
    */
-  goddess?: { move: string; at: Vec3; yaw: number; follow?: 1 | 2; low?: boolean };
+  goddess?: {
+    move: string;
+    at: Vec3;
+    yaw: number;
+    follow?: 1 | 2;
+    low?: boolean;
+    /** Her winds and her shrines too, as a match draws them (boss/kaze/): seconds each shrine loses its priest, then breaks; the storm closing from its start; seconds her updrafts are told. */
+    fight?: { shrines?: [free: number, broken: number][]; closes?: boolean; drafts?: number[] };
+  };
   /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;

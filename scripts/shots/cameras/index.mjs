@@ -31,6 +31,7 @@ import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
 import kazeNave from './kaze-nave.mjs';
 import kazeActs from './kaze-acts.mjs';
+import kazeFight from './kaze-fight.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -81,6 +82,8 @@ export const TARGETS = {
   'kaze-nave': kazeNave,
   // Kazehime's acts in it (demo/shots-goddess.ts).
   'kaze-acts': kazeActs,
+  // And what she throws and blows round them (src/client/boss/kaze/).
+  'kaze-fight': kazeFight,
   // The Dreadnought's acts in its yard (demo/shots-machine.ts).
   'dread-acts': dreadActs,
   // Marketing pictures for the itch.io page (itch.mjs).

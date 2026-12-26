@@ -147,7 +147,7 @@ const KEYS: number[][][] = [
  */
 const LINKS: Record<number, Link> = {
   [CUT.LEFT]: { before: held(0.35, -0.15, -0.33, 0.28), at: held(0.65, -0.29, -0.18, 0.3) },
-  [CUT.RIGHT]: { before: held(0.3, 0.27, -0.37, 0.31), at: held(-0.3, 0.285, -0.18, 0.37) },
+  [CUT.RIGHT]: { before: held(0.3, 0.2, -0.37, 0.35), at: held(-0.3, 0.14, -0.18, 0.44) },
   [CUT.SLASH]: { before: held(-0.3, -0.06, -0.32, 0.36), at: held(-0.1, -0.02, -0.12, 0.43) },
 };
 

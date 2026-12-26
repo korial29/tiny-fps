@@ -100,4 +100,43 @@ describe('a chained cut', () => {
       }
     });
   });
+
+  /** The widest and the highest of a 16 to 9 view, for a metre ahead. */
+  const VIEW = [1.244, 0.7];
+  it.each([1, 2])(
+    'keeps a part of the blade in his view through the wind-up from the right, his left sleeve low, by %i ticks a frame',
+    haste => {
+      const step = VIEWS['his own view']();
+      for (let i = 0; i < 60; i++) {
+        step(man({ cut: CUT.LEFT }));
+      }
+      const see = (o: Partial<PlayerState>, name: string) => {
+        const s = step(man(o));
+        const cam = (v: number[]) => [v[0], v[1] - 1.6, -v[2]];
+        const [base, tip] = ends(s.pos[J.HAND_R], s.rot[J.HAND_R]).map(cam);
+        const along = Array.from({ length: 21 }, (_, i) =>
+          base.map((v, k) => v + ((tip[k] - v) * i) / 20),
+        );
+        const seen = along.filter(
+          v => v[2] > 0.05 && Math.abs(v[0] / v[2]) < VIEW[0] && Math.abs(v[1] / v[2]) < VIEW[1],
+        );
+        expect(seen.length, name).toBeGreaterThan(4);
+        // The elbow well under the eye, all through the strike.
+        const elbow = cam(s.pos[J.FOREARM_L]);
+        expect(elbow[1] / elbow[2], name).toBeLessThan(-0.7);
+      };
+      const [a, b] = [CUTS[CUT.LEFT].ticks, CUTS[CUT.RIGHT].ticks];
+      for (let left = a; left > 0; left -= haste) {
+        const o = { cut: CUT.LEFT, swing: left, chain: 1 - left / a >= 0.4 };
+        if (left > 8) {
+          step(man(o));
+        } else {
+          see(o, `the cut before, ${left} ticks left`);
+        }
+      }
+      for (let left = b; left > b - 14; left -= haste) {
+        see({ cut: CUT.RIGHT, swing: left }, `tick ${b - left}`);
+      }
+    },
+  );
 });

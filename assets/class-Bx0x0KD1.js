@@ -1,0 +1,1 @@
+import{H_ as e}from"./index-CT6_pVOI.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

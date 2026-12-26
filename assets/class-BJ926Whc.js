@@ -1,0 +1,1 @@
+import{ry as e}from"./index-C_wenyTr.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

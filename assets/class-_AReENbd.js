@@ -1,0 +1,1 @@
+import{py as e}from"./index-CgOVWP7k.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

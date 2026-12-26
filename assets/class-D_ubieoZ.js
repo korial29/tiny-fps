@@ -1,0 +1,1 @@
+import{Lg as e}from"./index-BhQ-kDnK.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

@@ -1,0 +1,1 @@
+import{tg as e,wg as t,yg as n}from"./index-BvRFFaVG.js";var r=[n.chest,400,100],i=[30.5,19.5,t.root+7.5],a=(e,t)=>{let n=Math.max(1,e.findIndex(e=>e[2]>=t)),[r,i]=[e[n-1],e[n]],a=(t-r[2])/(i[2]-r[2]);return[r[0]+(i[0]-r[0])*a,r[1]+(i[1]-r[1])*a,t]},o=[167,138].map(t=>{let[n,r]=a(e,t);return[n,r-2.5,t]});export{a as i,i as n,o as r,r as t};

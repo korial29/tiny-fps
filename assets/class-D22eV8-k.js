@@ -1,0 +1,1 @@
+import{Jg as e}from"./index-Dyx9ehN1.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

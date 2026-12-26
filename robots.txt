@@ -1,0 +1,6 @@
+# Google reads robots.txt only at the host root, so on korial29.github.io/tiny-fps/ this file
+# has no effect: it takes effect once the game is served from a custom domain.
+User-agent: *
+Allow: /
+
+Sitemap: https://korial29.github.io/tiny-fps/sitemap.xml

@@ -1,0 +1,1 @@
+var e=(e,t)=>{let n=e.slice();for(let r=0;r<e.length;r+=30)for(let i=0;i<3;i++){let[a,o]=[r+i*10,r+(3-i)%3*10];for(let t=0;t<10;t++)n[a+t]=e[o+t];n[a+2]=t-n[a+2],n[a+5]=-n[a+5]}return n};export{e as t};

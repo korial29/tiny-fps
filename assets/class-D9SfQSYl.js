@@ -1,0 +1,1 @@
+import{e_ as e}from"./index-BvRFFaVG.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

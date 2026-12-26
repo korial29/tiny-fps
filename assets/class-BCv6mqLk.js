@@ -1,0 +1,1 @@
+import{zv as e}from"./index-CD2dFW4y.js";var t=t=>t==e.NINJA?`ninja`:t==e.HUNTER?`hunter`:t==e.XENO?`xeno`:`marine`;export{t};

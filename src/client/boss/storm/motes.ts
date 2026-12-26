@@ -142,12 +142,12 @@ export const createMotes = <K extends string>(kinds: Readonly<Record<K, Kind>>, 
             rgb,
             eye,
           );
-        } else if (k.spins) {
-          w = leaf(a, w, x, y, z, size, own * 60 + age * k.spins, own, rgb, k.under);
         } else {
           // One that would cover the view shrinks as the eye comes on it.
           const near = Math.min(1, Math.hypot(x - eye[0], y - eye[1], z - eye[2]) / 2.5);
-          w = puff(a, w, BALL, x, y, z, size * near, rgb, 0.88 + 0.2 * own, k.under);
+          w = k.spins
+            ? leaf(a, w, x, y, z, size * near, own * 60 + age * k.spins, own, rgb, k.under)
+            : puff(a, w, BALL, x, y, z, size * near, rgb, 0.88 + 0.2 * own, k.under);
         }
       }
       out.length = w;

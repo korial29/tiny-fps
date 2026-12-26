@@ -147,7 +147,12 @@ export const createHer = (motes: Motes) => {
       const gone = t - death.rays;
       drawWave(out, T.x, GROUND, T.z, gone, ENDS, ENDS_R);
       if (gone >= 0 && gone < death.flash) {
-        const r = death.r * (1 - gone / death.flash) ** 0.6;
+        // Small for who struck her down, a step away.
+        const close = Math.min(
+          1,
+          Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) / death.near,
+        );
+        const r = death.r * close * (1 - gone / death.flash) ** 0.6;
         star(out, p[0], p[1], p[2], r, r * 0.4, 12, WHITE, ICE, gone * 4, eye, 1.2);
       }
       if (due && gone > 0 && gone < death.rises && n++ % 2) {

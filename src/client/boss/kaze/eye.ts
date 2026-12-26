@@ -19,7 +19,7 @@ const TURN = 2 * Math.PI;
 const ROUND = circle(EYE_SIDES);
 const { rim, floor, out: OUT, glide } = STORM;
 const MOST =
-  EYE_SIDES * (2 * QUAD + 3 * POINT) +
+  EYE_SIDES * (2 * QUAD + 3 * POINT + RIBBON) +
   STORM.streaks * STORM.n * RIBBON +
   STORM.leaves * 6 * POINT +
   floor.n * 3 * QUAD +
@@ -67,6 +67,13 @@ export const createEye = () => {
         w = point(a, w, x + c * r2, y, z + s * r2, rim.dark);
         w = point(a, w, x + c1 * r2, y, z + s1 * r2, rim.dark);
         w = point(a, w, x + c2 * (r2 + rim.teeth), y, z + s2 * (r2 + rim.teeth), rim.dark);
+        const [fx, fz] = [x + c1 * r, z + s1 * r];
+        if (within(fx, fz)) {
+          const high = rim.stands * (0.55 + 0.45 * Math.sin(now * 9 + i * 2.1));
+          const [gx, gz] = [x + c2 * (r + 0.1), z + s2 * (r + 0.1)];
+          const wide = rim.wide * Math.min(1, Math.hypot(fx - eye[0], fz - eye[2]) / 3);
+          w = ribbon(a, w, fx, y, fz, gx, y + high, gz, wide, 0, JADE, ROSE, eye);
+        }
       }
     }
 

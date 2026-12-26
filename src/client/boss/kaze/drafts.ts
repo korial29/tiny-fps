@@ -95,7 +95,7 @@ export const createDrafts = (motes: Motes) => {
           const [e, drop] = [COLUMNS.wide * k, 0.34 * k];
           for (let s = -1; s <= 1; s += 2) {
             const [ex, ez] = [c.x + sx * e * s, c.z + sz * e * s];
-            const t2 = COLUMNS.thick * k;
+            const t2 = COLUMNS.thick * k * slim;
             w = ribbon(
               a,
               w,

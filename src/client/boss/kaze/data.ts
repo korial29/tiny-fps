@@ -47,12 +47,13 @@ export const RINGS = {
 } as const;
 
 /**
- * The storm round the eye. `rim`: the circle on the floor, jade inside its line and dark red out of it. Its wall:
+ * The storm round the eye. `rim`: the circle on the floor, jade inside its line and dark red out of it, flames of
+ * wind `stands` metres high along it, seen from inside where the floor is edge-on. Its wall:
  * `streaks` arcs of wind in `layers` rows `gap` metres apart, up to `high`, each `long` radians, `n` pieces; they run
  * at `pace` m/s. `thins`: metres from the eye under which one goes thin, so that nothing covers the view.
  */
 export const STORM = {
-  rim: { half: 0.09, out: 0.42, dark: [0.3, 0.015, 0.05], teeth: 0.5 },
+  rim: { half: 0.09, out: 0.42, dark: [0.3, 0.015, 0.05], teeth: 0.5, stands: 0.55, wide: 0.05 },
   ...{ streaks: 150, layers: 4, from: 0.45, gap: 1.1, high: 8.5, long: 0.42, n: 5 },
   ...{ pace: 13, half: [0.03, 0.1], climbs: 0.5, thins: 7, leaves: 70 },
   rgb: [
@@ -71,11 +72,11 @@ export const STORM = {
 
 /** An updraft: its foot, `coils` ribbons that climb it, chevrons that rise in it. */
 export const COLUMNS = {
-  ...{ coils: 4, n: 16, turns: 1.15, pace: 0.5, half: 0.055, rim: 0.1 },
-  ...{ ups: 4, rise: 2.6, wide: 0.42, thick: 0.13, leaf: 0.05, over: 0.7 },
+  ...{ coils: 4, n: 16, turns: 1.15, pace: 0.5, half: 0.045, rim: 0.1 },
+  ...{ ups: 4, rise: 2.6, wide: 0.4, thick: 0.1, leaf: 0.05, over: 0.7 },
   rgb: JADE,
   low: JADE_DIM,
-  pale: [1.1, 1.9, 1.4],
+  pale: [0.75, 1.75, 1.15],
 } as const;
 
 /** The gust: streaks and leaves in a box round the eye that wraps, `pace` m/s told and blowing; cloth; the way on the floor; the lee of each cover, hatched. */
@@ -143,7 +144,7 @@ export const HERSELF = {
   /** Light out of her cracks: rays from her chest, and her eyes. */
   rays: { n: 9, long: 3.4, half: 0.12, eyes: 0.55, rgb: [2.4, 3, 3.2], tip: [0.3, 1, 1.5] },
   /** Her end: the rays grow for so long, then all of her light leaves at once; leaves go up from her after. */
-  death: { rays: 1.1, flash: 0.3, r: 3.4, rises: 5, every: 0.05 },
+  death: { rays: 1.1, flash: 0.3, r: 3.4, near: 9, rises: 5, every: 0.05 },
 } as const;
 
 /** The shocks: her fall, her change, her end. */

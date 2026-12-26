@@ -45,6 +45,7 @@ import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
 import pistolHunter from './pistol-hunter.mjs';
 import clawhit from './clawhit.mjs';
+import { katanaChain, katanaSlash } from './katana-chain.mjs';
 import slashhit from './slashhit.mjs';
 import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
@@ -187,6 +188,8 @@ export const TARGETS = {
   'pistol-hunter': pistolHunter,
   clawhit,
   slashhit,
+  'katana-chain': katanaChain,
+  'katana-slash': katanaSlash,
   rifle,
   rocket,
   reload,

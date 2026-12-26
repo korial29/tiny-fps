@@ -306,14 +306,36 @@ The fix:
   the grip, so it rises and falls with the arms.
 - The planes: upright for the slash and the leap, leaning 0.7 rad for the cuts
   across (now diagonals, from high on one side to low on the other), 0.85 rad
-  for the arc's cut. The cuts from the right go half as far on the far side
-  (`FAR`), where the right arm reaches across the body. A test fails if the
+  for the arc's cut. The arc's cut from the right goes half as far on the far
+  side (`FAR`, and `BACKHAND` for the plain one), where the right arm reaches across the body. A test fails if the
   blade leaves its plane, lies out level to a side or points back.
 - `clasp()` now weighs a radian of the blade as 3 m of the hands: the hands
   move, the blade keeps its line. `GUARD` and the runners' `CARRY` became the
   hold the old solve drew, so the guard and the carry do not change.
 - Left as it is: in a cut from the right, the left elbow comes up into the left
   of the view at the strike for a few frames.
+
+## Kenjutsu cuts that flow (the user, 2026-12-26)
+
+The user found the cuts unreal and isolated, and chose realistic kenjutsu: a
+short wind-up, a very fast cut led by the hips and the feet, a clean stop, a
+calm return to the guard.
+
+- `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
+  blade comes down in about four ticks round the strike, settles a centimetre or
+  two, holds, and goes back slowly. The specials keep their keys.
+- The body leads the blade (`LEADS`, `katana/flow.ts`): hips, waist and chest
+  before the hands, neck and head after them. A runner standing still steps in
+  with his front foot (`katana/step.ts`).
+- A chained cut (`PlayerState.chain`) leaves by its `out` track into the next
+  cut's link pose (`LINKS`), and the next one comes in by its `into` track, so
+  the blade does not go back through the guard. The keys run past the hand-over
+  on both sides, which keeps its speed. What is left over by a late press or by
+  the hit's hold wears off over the first fifth of the new cut.
+- `katana/chain.test.ts` holds the hand-over of every cut, in both views, at the
+  marine's pace and the ninja's, for early and late presses.
+- Cameras: `npm run shots -- --target katana-chain` and `katana-slash`
+  (`--frames 72 --warmup 40`).
 
 ## Wider swings, special cuts, the curve (the user, 2026-11-07)
 

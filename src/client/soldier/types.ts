@@ -30,6 +30,7 @@ import type { Pieces } from '../render/store';
 import type { Trail } from '../katana/trail';
 import type { Out } from '../verts';
 import type { Shaft } from './harpoon';
+import type { Loose } from './loose';
 import type { stance } from './stance';
 
 /**
@@ -45,6 +46,8 @@ export interface Runner {
   pin?: (pose: Pose) => Pose;
   /** And its hands' curls, left and right: empty, his gun put away. */
   pinned?: number[];
+  /** And his weapon since, falling out of his hand (loose.ts). */
+  loose?: Loose;
   /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
   hold?: Hold;
   /** The player as last seen. */

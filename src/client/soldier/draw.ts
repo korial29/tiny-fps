@@ -258,7 +258,7 @@ export const soldier = (
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
   });
   r.dt = 0;
-  const blade = p.wield && !p.down && !driving(r);
+  const blade = p.wield && (!p.down || !!r.loose) && !driving(r);
   /**
    * The skin `sk` in the pose `at` with the face `face`, the armour cut out of it and the ninja's
    * hood of the build `hood`: posed by the shader (flesh.ts), or drawn into `out`.
@@ -573,7 +573,7 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
-      if (blade) {
+      if (blade && !p.down) {
         const at = (by: typeof s) => {
           const own =
             by === s ? joints : kit.hunter.hunterPose(by.pos, by.rot, [p.x, p.y, p.z], yaw);

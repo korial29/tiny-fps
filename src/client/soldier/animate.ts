@@ -39,6 +39,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
+import { letFall } from './loose';
 import {
   FLINCH,
   FLINCH_UP,
@@ -272,6 +273,10 @@ export const animate = (
       }
       if (r.pinned) {
         [g[0], g[1]] = r.pinned;
+        r.loose ??= r.s && letFall(r.s);
+        r.loose && (r.loose.t += dt);
+      } else {
+        r.loose = undefined;
       }
       const fists = r.deed?.on && fistsOf(r.deed, p);
       if (fists) {

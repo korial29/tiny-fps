@@ -3,7 +3,8 @@ import { DRAFT } from '../../shared/boss/kaze/data';
 import { STILL } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { borneOn, loft } from './borne';
+import { loft } from '../kaze/state';
+import { borneOn } from './borne';
 import type { State } from './state';
 
 describe('carried by an updraft', () => {

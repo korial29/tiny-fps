@@ -3,7 +3,7 @@
 // the move has one. A tree from before her acts shows her as she hangs.
 import type { executioner } from '../src/client/pose/report/execution';
 import type { KAZE_MOVES } from '../src/client/pose/report/kaze';
-import type * as Borne from '../src/client/gait/borne';
+import type * as Borne from '../src/client/kaze/state';
 import type * as State from '../src/client/kaze/state';
 import { DRAFT, HEIGHT } from '../src/shared/boss/kaze/data';
 import { DOWN_TICKS } from '../src/shared/constants/guns';
@@ -28,12 +28,12 @@ const [exec] = Object.values(
 );
 
 const [borne] = Object.values(
-  import.meta.glob<typeof Borne>('../src/client/gait/borne.ts', { eager: true }),
+  import.meta.glob<Partial<typeof Borne>>('../src/client/kaze/state.ts', { eager: true }),
 );
 
 /** A red carried by one of her updrafts, `t` seconds in (shared/boss/kaze/wind.ts): up, held, let down. */
 const ride = (p: PlayerState, [x, floor, z]: readonly number[], t: number): void => {
-  borne?.loft([{ x, z, t: DRAFT.wind }]);
+  borne?.loft?.([{ x, z, t: DRAFT.wind }]);
   const up = DRAFT.up / TICK_HZ;
   const rise = Math.min(DRAFT.lift * t, DRAFT.top * (1 - Math.exp(-3 * t)));
   const y = t < up ? rise : Math.max(0, DRAFT.top - DRAFT.fall * (t - up));

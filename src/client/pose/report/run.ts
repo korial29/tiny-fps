@@ -48,7 +48,7 @@ import { tellJarl } from '../../jarl/state';
 import { loadDread } from '../../dread/kit';
 import { tellDread } from '../../dread/state';
 import { loadKaze } from '../../kaze/kit';
-import { loft } from '../../gait/borne';
+import { loft } from '../../kaze/state';
 import { tellKaze } from '../../kaze/state';
 import type { Vec3 } from '../../mesh';
 import { DREAD_GIRTH } from '../../../shared/boss/dread/data';

@@ -3,6 +3,7 @@
 import { MODE } from '../../shared/types';
 import type { Draft, PlayerState } from '../../shared/types';
 import { DRAFT } from '../../shared/boss/kaze/data';
+import { draftsOf } from '../kaze/state';
 import { drift } from '../ready/life';
 import { JOINT as J, axis, mul, slerp } from '../rig';
 import { ARMS, BLADE, HANG, TAKES, TURNS, WANDER } from './data/borne';
@@ -10,14 +11,9 @@ import { X, Y } from './maths';
 import { FK, fk } from './moves';
 import type { State } from './state';
 
-let drafts: readonly Draft[] = [];
-/** The updrafts that blow, as the last snapshot told them (kaze/state.ts). */
-export const loft = (d: readonly Draft[]): void => {
-  drafts = d;
-};
-
 /** One frame on: taken in the column, let go on the floor or out of the wind. */
 export const borneOn = (me: State, p: PlayerState, dt: number): void => {
+  const drafts = draftsOf();
   if (!drafts.length && !me.borne) {
     return;
   }

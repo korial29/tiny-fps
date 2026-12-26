@@ -2,8 +2,7 @@
 // their models.
 import { ACT, PHASE } from '../../shared/boss/data';
 import { SHRINE } from '../../shared/boss/kaze/data';
-import type { BossState } from '../../shared/types';
-import { loft } from '../gait/borne';
+import type { BossState, Draft } from '../../shared/types';
 import type { KazePose, Posed } from './pose';
 
 /** Her look, plain flags: all false is whole. */
@@ -41,6 +40,14 @@ export interface Told extends Partial<Pick<BossState, 'kaze' | 'hp'>> {
   spirit?: boolean;
 }
 let fight: Told | undefined;
+let drafts: readonly Draft[] = [];
+/** The updrafts that blow, as last told. Kept here, in the main bundle: the gaits, which load later, read it (gait/borne.ts). */
+export const draftsOf = (): readonly Draft[] => drafts;
+/** Tells which blow. */
+export const loft = (d: readonly Draft[]): void => {
+  drafts = d;
+};
+
 /** Her fight as last told, when she is in one (her model's own pictures have none). */
 export const toldOf = (): Told | undefined => fight;
 

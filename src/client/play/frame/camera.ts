@@ -3,7 +3,7 @@ import { arc, gunsOf } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
-import { killerOf, victimShot } from '../victim/victim';
+import { killerOf } from '../victim/victim';
 import { holderOf, jarlOf } from '../../jarl/state';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
@@ -24,7 +24,20 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { tracer, fx, chase, killcam, followcam, deathcam, grasped, crawl, body, beast, glory },
+    parts: {
+      tracer,
+      fx,
+      chase,
+      killcam,
+      followcam,
+      deathcam,
+      grasped,
+      crawl,
+      body,
+      beast,
+      glory,
+      suffering,
+    },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -80,7 +93,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // the user 2026-12-12): a zombie is of the xenos' side whatever class it wears. A crawler's
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
-  const suffered = victimShot(me, killer);
+  const suffered = suffering(me, killer, dt);
   // Waiting for his return he follows his killer, in every mode but tactics, whose commander has his
   // own view (victim/follow.ts, the user 2026-12-23). Up again, the next fall has its own.
   if (me && !me.down && s.lay) {

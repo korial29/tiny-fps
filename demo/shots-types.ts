@@ -21,6 +21,8 @@ export type Cam =
   | { victim: { fov: number } }
   /** A fists' glory kill (Config.glory) in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
   | { glory: { fov: number; side?: [number, number] } }
+  /** The same from outside, both of them drawn: from `eye` to `at` [across, ahead, up] from the foe's feet, or his own kill camera (`victim`). */
+  | { glory: { fov: number; eye?: Vec3; at?: Vec3; victim?: boolean } }
   /** From the eyes of the red the Jarl grabs (--move jarlgrab*). */
   | { held: { fov: number } }
   | {

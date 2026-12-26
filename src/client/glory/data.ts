@@ -1,5 +1,6 @@
 // The numbers shared by every glory kill seen by its killer. Ticks are the lock's, on past the kill.
 import { EXEC } from '../../shared/constants/health';
+import { JOINT as J } from '../rig';
 
 /** The kill's tick: every move's last blow lands on it. */
 export const KILL = EXEC.TICKS;
@@ -25,6 +26,23 @@ export const LED = {
   CUT: 10,
 } as const;
 
+/** The kill seen from outside (played.ts). Ticks after the kill, unless said. */
+export const SEEN = {
+  /** The killer goes back to his own pose from LEAVE on if he walks (over WALK m/s), else from STAY; in QUICK ticks, or SLOW. */
+  WALK: 0.8,
+  LEAVE: 5,
+  STAY: 20,
+  QUICK: 12,
+  SLOW: 28,
+  /** Ticks into the lock within which it is seen from its start. */
+  FRESH: 6,
+  /** A foe not told down by then was let go of. */
+  WAIT: 10,
+  /** His blood is thrown this many times as hard as before the killer's lens, the burst and what one joint bleeds; the joint the burst leaves from. */
+  WIDE: [2.4, 1.15],
+  HEAD: J.HEAD,
+} as const;
+
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
 export const NECK = [0.13, 0.2] as const;
 
@@ -32,6 +50,7 @@ export const NECK = [0.13, 0.2] as const;
 export const LOOSE = {
   turn: 1.3,
   bend: 1.8,
+  girdle: 3,
   hand: 0.012,
   foot: 0.004,
   eye: 0.006,

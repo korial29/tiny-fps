@@ -16,7 +16,7 @@ import { jarlReady } from '../shots-jarl';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
-import { createDeathCam, zombieKit } from '../shots-survival';
+import { createDeathCam, createSuffering, zombieKit } from '../shots-survival';
 import { cfg, color, w, h } from './config';
 import { st, id, foeId, RISER, LEECH } from './state';
 import { shotDef } from './map';
@@ -67,6 +67,8 @@ export const pin = cfg.pin === undefined ? undefined : pinOf(cfg.pin);
 export const sparks = cfg.kind || cfg.rise ? createTracer() : undefined;
 /** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
 export const killcam = createKillCam(world);
+/** Its shot of the fists' kill, held on his fall. */
+export const suffering = createSuffering?.(() => true);
 export const deathcam = createDeathCam?.(world);
 
 export const colors = new Map([

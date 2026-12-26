@@ -10,7 +10,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
     ctl,
     hud,
     hunt,
-    parts: { back, body, glory, gloryfx, combat, melee, fx, wrecks },
+    parts: { back, body, gloryfx, combat, melee, fx, wrecks },
   } = s;
   const { me, third, eye, cam, pitch, others, dt, flashed, st, bunker, rovers } = fr;
   // The driver is unarmed and his body is the renderer's to draw whole: no sight, no muzzle.
@@ -26,7 +26,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
     }
   }
   // The glory kills' sounds, on their locks' ticks (gloryfx.ts).
-  gloryfx.frame(me ? [me, ...others] : others, me && glory.move && { id: me.id, ...glory.move });
+  gloryfx.frame(me ? [me, ...others] : others);
   combat.frame(
     me &&
       look && {

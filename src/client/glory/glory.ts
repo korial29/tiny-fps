@@ -5,19 +5,18 @@ import { EXEC } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import type { PlayerState } from '../../shared/types';
 import type { Laid } from '../body/types';
-import { isDictator } from '../dictator/state';
 import { add, mix } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { rest, solve } from '../rig';
 import type { Pose } from '../rig';
-import { clamp } from '../../shared/maths/clamp';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, NECK } from './data';
-import { blended, figure, held, spot, way } from './figure';
+import { blended, figure, held, spot } from './figure';
 import type { Stage } from './figure';
 import { pick } from './moves';
+import { foeLaid, mortal, spurt } from './played';
 import { at, knocked, over } from './track';
 import type { Move } from './types';
 
@@ -48,17 +47,13 @@ interface Kill {
   cut?: number;
 }
 
-/** The bosses are executed as they always were. */
-const mortal = (p: PlayerState): boolean =>
-  !p.giant && !p.dread && !p.kaze && !p.shrine && !isDictator(p.id);
-
 export interface Glory {
   /** Moves on `dt` seconds with the own player and the others as drawn this frame. */
   frame(me: PlayerState | undefined, others: readonly PlayerState[], dt: number): void;
   /** Whether the kill of player `id` is this view's: the kill camera leaves it alone. */
   mine(id: number): boolean;
-  /** Runs `say` when the kill of player `id` has been seen through, at once when it is not this view's. */
-  after(id: number, say: () => void): void;
+  /** Runs `say` when the kill of player `id` (any, without) has been seen through, at once when it is not this view's. */
+  after(id: number | undefined, say: () => void): void;
   /** The view is the move's, by any share. */
   readonly led: boolean;
   /** Nothing in the hands, and nothing of the aim on the screen. */
@@ -74,8 +69,6 @@ export interface Glory {
   bleed(
     gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
   ): void;
-  /** The move under way, for its sounds. */
-  readonly move: Move | undefined;
 }
 
 export const createGlory = (): Glory => {
@@ -87,12 +80,8 @@ export const createGlory = (): Glory => {
   let bones: Pose = rest();
   let now: PlayerState | undefined;
   /** What waits for the end of the kill of player `id`. */
-  let told: { id: number; say: () => void } | undefined;
-  const tell = () => {
-    const t = told;
-    told = undefined;
-    t?.say();
-  };
+  let told: { id: number; say: () => void }[] = [];
+  const due = (id: number) => k?.foe !== id || k.cut !== undefined || k.e >= LED.SAY;
 
   const share = (): number =>
     !k
@@ -100,12 +89,7 @@ export const createGlory = (): Glory => {
       : over(LED.IN, k.e) *
         (1 - over(LED.OUT, k.e)) *
         (k.cut === undefined ? 1 : 1 - over([0, LED.CUT], k.cut));
-  const foeAt = (own: Pose, { move, fate, e, g }: Kill): Pose => {
-    const fig = figure(move.foe, Math.min(e, LED.LIES), { ...g, o: own.at }, own, fate, {
-      back: true,
-    });
-    return blended(own, fig, over(LED.FOE, e));
-  };
+  const foeAt = (own: Pose, l: Kill): Pose => foeLaid(own, l, over(LED.FOE, l.e));
   /** The killer's stage goes with him once he is free. */
   const mine = (): Stage => {
     const { g, from } = k!;
@@ -177,15 +161,16 @@ export const createGlory = (): Glory => {
         l.e += dt * TICK_HZ;
         return (l.foe !== k?.foe && down(l.foe)) || (l.foe !== k?.foe && drop(l));
       });
-      if (told && (k?.foe !== told.id || k.cut !== undefined || k.e >= LED.SAY)) {
-        tell();
-      }
+      const ready = told.filter(t => due(t.id));
+      told = told.filter(t => !ready.includes(t));
+      ready.forEach(t => t.say());
     },
     after(id, say) {
-      tell();
-      told = { id, say };
-      if (k?.foe !== id || k.cut !== undefined) {
-        tell();
+      const of = id ?? k?.foe;
+      if (of === undefined || due(of)) {
+        say();
+      } else {
+        told.push({ id: of, say });
       }
     },
     mine: id =>
@@ -265,41 +250,13 @@ export const createGlory = (): Glory => {
       if (!k || k.cut !== undefined) {
         return;
       }
-      const { move, e, g, shed, fate, from } = k;
-      let his: ReturnType<typeof solve> | undefined;
-      move.spurts.forEach((s, i) => {
-        // The kill's own wait for it: the ticks run a little ahead of the snapshots.
-        if (e < s.at || (s.at >= KILL && !from)) {
-          return;
-        }
-        const due = Math.round(s.drops * clamp((e - s.at + 1) / s.over, 0, 1));
-        his ??= solve(foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!));
-        for (let n = shed[i] ?? 0; n < due; n += LOOSE.clot) {
-          const u = n / s.drops;
-          const off = s.path[0].map((a, c) => a + (s.path[1][c] - a) * u) as [
-            number,
-            number,
-            number,
-          ];
-          // No two clots go the same way.
-          const by = 1 + 0.45 * drift(7 * n, fate, 70 + i);
-          gore(
-            s.joint === undefined ? spot(g, off) : add(his.pos[s.joint], way(g, off)),
-            Math.min(LOOSE.clot, due - n),
-            s.scatter,
-            way(
-              g,
-              s.way.map(c => c * by),
-            ),
-            k!.foe,
-            s.near && s.near[0] + (s.near[1] - s.near[0]) * drift(5 * n, fate, 80 + i) ** 2,
-          );
-        }
-        shed[i] = due;
-      });
-    },
-    get move() {
-      return k?.move;
+      const { g } = k;
+      let his: Vec3[] | undefined;
+      spurt(
+        k,
+        () => (his ??= solve(foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!)).pos),
+        (at, n, speed, dir, near) => gore(at, n, speed, dir, k!.foe, near),
+      );
     },
   };
 };

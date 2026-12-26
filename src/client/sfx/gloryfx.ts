@@ -87,16 +87,15 @@ export const FIST_AFTER: [number, number, number, number, number][] = [
   [0.7, SOUND.THUD, 1, 1, 1.1],
 ];
 
-/** The own player's fists' kill as he sees it (glory/): its sounds in place of the fists' (FIST_CUES, FIST_AFTER). */
-export interface OwnCues {
-  id: number;
+/** What the fists' move of a kill sounds like (glory/), in place of the fists' (FIST_CUES, FIST_AFTER): those are a boss's alone. */
+export interface MoveCues {
   cues: readonly Cue[];
   after: readonly (readonly [number, number, number, number, number])[];
 }
 
 export interface GloryFx {
   /** Plays what the glory kills of `players` (the own one among them) cue since the last frame. */
-  frame(players: PlayerState[], own?: OwnCues): void;
+  frame(players: PlayerState[]): void;
 }
 
 /** One killer in a glory kill as last seen: its lock, whose, and where the two stood. */
@@ -106,7 +105,7 @@ interface Kill {
   /** An execution with no katana in hand: the fists'. */
   fist: boolean;
   victim: number;
-  own?: OwnCues;
+  own?: MoveCues;
   at: [Vec3, Vec3];
 }
 
@@ -115,12 +114,14 @@ export const createGloryFx = (
   voice: (id: number) => number,
   xeno: (id: number) => boolean,
   later: (f: () => void, ms: number) => void = (f, ms) => setTimeout(f, ms),
+  /** The move the fists of `by` kill `foe` with, if it is one. */
+  moveOf: (by: PlayerState, foe: PlayerState) => MoveCues | undefined = () => undefined,
 ): GloryFx => {
   const kills = new Map<number, Kill>();
   const sound = (k: Kill, [, s, on, gain, rate, , , voiced]: Cue | number[]) =>
     play(s, k.at[on], gain, rate * (voiced ? voice(k.victim) : 1));
   return {
-    frame(players, own) {
+    frame(players) {
       for (const p of players) {
         const foe = players.find(q => q.id === p.foe);
         const was = kills.get(p.id);
@@ -132,7 +133,7 @@ export const createGloryFx = (
             exec,
             fist: exec && !p.wield,
             victim: foe.id,
-            own: exec && !p.wield && own?.id === p.id ? own : undefined,
+            own: was ? was.own : exec ? moveOf(p, foe) : undefined,
             at: [p, foe].map(q => [q.x, q.y + 1.3, q.z] as Vec3) as [Vec3, Vec3],
           };
           const all = exec ? EXEC.TICKS : GLORY_TICKS;

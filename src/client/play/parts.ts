@@ -16,6 +16,7 @@ import { createGloryFx } from '../sfx/gloryfx';
 import type { createHud } from '../hud/create';
 import type { Controls } from './input';
 import { createKillCam } from './killcam';
+import { createSuffering } from './victim/victim';
 import { createHeldView } from './held/view';
 import { createFollowCam } from './victim/follow';
 import { kit } from '../classes/kit';
@@ -64,6 +65,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
   const glory = kit.glory.createGlory();
+  const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me));
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
   const deathcam = landed(() => brood.createDeathCam?.(world));
@@ -88,6 +90,8 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     hunter,
     ninja,
     id => roster().find(p => p.id == id)?.team,
+    // His own fists' glory kill in his eyes: nothing on the crosshair before its end.
+    mark => glory.after(undefined, mark),
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
   const melee = arms.createMelee(world, audio, tracer, fx, beast, t => body.halt(t), hunter);
@@ -102,6 +106,8 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     (id, at, gain, rate) => audio.play(id, at, db(gain), rate),
     id => voiceOf(id, roster().find(p => p.id == id)?.body),
     beast,
+    undefined,
+    kit.glory.moveOf,
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts });
@@ -120,6 +126,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     chase,
     killcam,
     glory,
+    suffering,
     grasped,
     followcam,
     deathcam,

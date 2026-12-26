@@ -37,6 +37,7 @@ import type { Limits } from './data';
 import { anatomy } from './limits';
 import type { Violation } from './limits';
 import { KILLER, executioner } from './execution';
+import { gloried } from './glory';
 import { MOVES } from './moves';
 import { yard } from './yard';
 import { setBoss } from '../../survival/look';
@@ -232,7 +233,9 @@ export const replay = (
   const other =
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
-      : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
+      : m.glory
+        ? gloried(p, m.glory === 'killer', yard)
+        : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
     looks.set(KILLER, { role: grabbed ?? ROLE.MARINE, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);

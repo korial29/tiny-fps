@@ -61,13 +61,13 @@ export interface Knock {
   throw: readonly [number, number, number, number];
 }
 
-/** Blood out of the foe, seen by his killer alone, in the game's own drops (beams/ gore()). */
+/** Blood out of the foe, in the game's own drops (beams/ gore()), as his killer sees it; the others see it thrown wider (played.ts SEEN). */
 export interface Spurt {
   /** The tick it starts on, the ticks it takes, and its drops: the renderer keeps 192 in all, the newest. */
   at: number;
   over: number;
   drops: number;
-  /** The line its source runs along meanwhile: from this joint of the foe's, else from the stage's feet. */
+  /** The line its source runs along meanwhile: from this joint of the foe's, else from the stage's feet (out of his head, for the others). */
   joint?: number;
   path: readonly [Spot, Spot];
   /** The way it is thrown on the stage, m/s, and how far it scatters off it. */
@@ -82,15 +82,16 @@ export interface Move {
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
   view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
   killer: Figure;
+  /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
+  outside: Partial<Figure> & { hips: Track };
   foe: Figure;
   touches: readonly Touch[];
-  /** In place of the blood the others see (soldier/animate.ts). */
   spurts: readonly Spurt[];
   /** The killer's hands, left and right: 0 flat to 1 a fist. */
   curls: Track;
   /** And the foe's. */
   foeCurls: Track;
-  /** The sounds in the killer's own ears (sfx/gloryfx.ts), over the lock and after the kill. */
+  /** The sounds (sfx/gloryfx.ts), over the lock and after the kill. */
   cues: readonly Cue[];
   after: readonly (readonly [number, number, number, number, number])[];
 }

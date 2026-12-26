@@ -16,6 +16,7 @@ import { eyeHeight } from '../../src/shared/physics';
 import { basis } from '../../src/client/mesh';
 import type { Out } from '../../src/client/verts';
 import type { Cam, Fly, Vec3 } from '../shots-types';
+import type { PlayerState } from '../../src/shared/types';
 import { ROLE } from '../../src/shared/kit';
 import { bared, heldEye } from '../shots-held';
 import { killerOf, victimShot } from '../shots-survival';
@@ -32,13 +33,14 @@ import {
   pin,
   sparks,
   killcam,
+  suffering,
   deathcam,
   colors,
 } from './scene';
 import { landingOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
-import { gloryFrame } from './glory';
+import { gloryFrame, gloryScene } from './glory';
 import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
 
@@ -173,9 +175,38 @@ export const step = (cam: Cam & Fly) => {
       cam.victim.fov,
     ];
     outside = kill.k > 0.2;
+  } else if ('glory' in cam && 'victim' in cam.glory) {
+    // The victim's own screen: his kill camera from the lock on (play/frame/camera.ts).
+    gloryScene();
+    const { me, foe } = st as { me: PlayerState; foe: PlayerState };
+    const eye0: Vec3 = [foe.x, foe.y + eyeHeight(foe), foe.z];
+    const shot = suffering?.(
+      foe,
+      killerOf?.(foe, [me], () => false),
+      st.dt,
+    );
+    const kill = killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, eye0, st.dt);
+    const swing = Math.atan2(Math.sin(kill.yaw - foe.yaw), Math.cos(kill.yaw - foe.yaw));
+    eye = kill.at;
+    [look, pitch, fov] = [foe.yaw + swing * kill.k, kill.pitch * kill.k, cam.glory.fov];
+    outside = true;
+  } else if ('glory' in cam && 'eye' in cam.glory) {
+    gloryScene();
+    const { me, foe } = st as { me: PlayerState; foe: PlayerState };
+    const [c, n] = [Math.cos(me.yaw), Math.sin(me.yaw)];
+    const put = ([s, a, u]: Vec3): Vec3 => [
+      foe.x + c * s - n * a,
+      foe.y + u,
+      foe.z - n * s - c * a,
+    ];
+    eye = put(cam.glory.eye!);
+    const d = put(cam.glory.at!).map((v, i) => v - eye[i]);
+    [look, pitch] = [Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))];
+    fov = cam.glory.fov;
+    outside = true;
   } else if ('glory' in cam) {
     ({ eye, look, pitch, roll, fov } = gloryFrame(cam.glory.fov));
-    const { side } = cam.glory;
+    const { side } = cam.glory as { side?: [number, number] };
     if (side && st.me && st.foe) {
       const { yaw } = st.me;
       eye = [
@@ -304,7 +335,7 @@ export const step = (cam: Cam & Fly) => {
     pitch,
     [
       ...shown,
-      ...(st.me && (!first || seized) && !('glory' in cam)
+      ...(st.me && (!first || seized) && !('glory' in cam && 'side' in cam.glory)
         ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
         : []),
       ...(st.foe ? [st.foe] : []),

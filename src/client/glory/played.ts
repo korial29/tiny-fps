@@ -1,0 +1,221 @@
+// The fists' glory kill as everyone but its killer sees it (the user, 2026-12-26): the same move as in
+// his eyes (glory.ts), picked by the kill's own seed, so every client plays the same one with nothing
+// on the wire. A runner of either of the two (soldier/) keeps a Played: its clock, smoothed between
+// the snapshots and running on past the kill, and where it stands. Pure, no DOM.
+import { EXEC } from '../../shared/constants/health';
+import { TICK_HZ } from '../../shared/constants/core';
+import { clamp } from '../../shared/maths/clamp';
+import type { PlayerState } from '../../shared/types';
+import { isDictator } from '../dictator/state';
+import { add } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { rest, solve } from '../rig';
+import type { Pose } from '../rig';
+import { drift, fateOf } from '../xeno/feast/flex';
+import { pummeling } from '../xeno/feast/pummel';
+import { KILL, LED, LOOSE, SEEN } from './data';
+import { blended, figure, held, spot, way } from './figure';
+import type { Stage } from './figure';
+import { pick } from './moves';
+import { at, over } from './track';
+import type { Move } from './types';
+
+/** The bosses are executed as they always were (feast/pummel.ts, their own acts). */
+export const mortal = (p: PlayerState): boolean =>
+  !p.giant && !p.dread && !p.kaze && !p.shrine && !isDictator(p.id);
+
+export interface Played {
+  move: Move;
+  fate: number;
+  /** Ticks into the lock, and on past it. */
+  e: number;
+  /** The foe's feet and the way to him at the lock's start. */
+  g: Stage;
+  /** This body is the killer's, and the id of the other of the two. */
+  killer: boolean;
+  other: number;
+  /** The foe's skeleton (Pose.rest), for where the killer's limbs meet him. */
+  bones?: Vec3[];
+  /** The pose he was last drawn in when the lock found him. */
+  was?: Pose;
+  /** Where he stood at the kill, and how far he has gone from there: he is free to walk. */
+  from?: Vec3;
+  gone: Vec3;
+  /** How far the killer is back in his own pose after it, 0 to 1. */
+  out: number;
+  /** The drops each spurt has let out. */
+  shed: number[];
+  /** The lock let go of before the kill: ticks since. */
+  cut?: number;
+}
+
+/** The move of the kill of `foe` by the fists of `by`, if it is one of these. */
+export const moveOf = (by: PlayerState, foe: PlayerState): Move | undefined =>
+  pummeling(by) && mortal(foe) ? pick(fateOf(by.id, foe.id, by.hits)) : undefined;
+
+/**
+ * `k` a frame of `dt` seconds later for the body of `p`, `find` giving the other of the two, `drawn` his pose as last drawn:
+ * started by the lock, let go of with it, and over once the killer is back in his own pose, or the
+ * foe up again.
+ */
+export const played = (
+  k: Played | undefined,
+  p: PlayerState,
+  find: (id: number) => PlayerState | undefined,
+  dt: number,
+  bones?: (id: number) => Vec3[],
+  drawn?: Pose,
+): Played | undefined => {
+  // The lock let go of, the other one is no longer named.
+  const foe = find((p.lock ? p.foe : k?.other) ?? -1);
+  if (p.exec && p.lock && !p.down && foe) {
+    const e = EXEC.TICKS - p.lock;
+    if (k && !k.from && k.cut === undefined) {
+      // The snapshots bring every second tick: smoothed.
+      k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
+      return k;
+    }
+    const killer = p.exec === EXEC.KILLER;
+    const [by, on] = killer ? [p, foe] : [foe, p];
+    const move = moveOf(by, on);
+    return (
+      move && {
+        move,
+        fate: fateOf(by.id, on.id, by.hits),
+        e,
+        g: { o: [on.x, on.y, on.z], yaw: Math.atan2(-(on.x - by.x), -(on.z - by.z)) },
+        killer,
+        other: foe.id,
+        bones: killer ? bones?.(foe.id) : undefined,
+        gone: [0, 0, 0],
+        out: 0,
+        shed: [],
+        was: drawn && e < SEEN.FRESH ? { ...drawn, rot: [...drawn.rot] } : undefined,
+      }
+    );
+  }
+  if (!k) {
+    return undefined;
+  }
+  const dead = !!(k.killer ? foe : p)?.down;
+  const on =
+    k.cut === undefined &&
+    !(k.killer && p.down) &&
+    (!!k.from || k.e >= KILL - (dead ? LED.LATE : 3));
+  if (!on) {
+    // Let go of, or the killer put down: back in his own body, or limp from where he is (ragdoll/).
+    k.cut = (k.cut ?? 0) + dt * TICK_HZ;
+    return k.cut > LED.CUT ? undefined : k;
+  }
+  k.e = Math.max(k.e, KILL - 3) + dt * TICK_HZ;
+  k.from ??= [p.x, p.y, p.z];
+  if (!k.killer) {
+    return p.down || k.e < KILL + SEEN.WAIT ? k : undefined;
+  }
+  k.gone = [p.x - k.from[0], p.y - k.from[1], p.z - k.from[2]];
+  const walks = Math.hypot(p.vx, p.vz) > SEEN.WALK;
+  if (k.out > 0 || k.e > KILL + (walks ? SEEN.LEAVE : SEEN.STAY)) {
+    k.out += (dt * TICK_HZ) / (walks ? SEEN.QUICK : SEEN.SLOW);
+  }
+  return k.out >= 1 ? undefined : k;
+};
+
+/** By how much the body is the move's. */
+export const share = (k: Played): number =>
+  over(k.killer ? LED.IN : LED.FOE, k.e) *
+  (1 - over([0, 1], k.out)) *
+  (k.cut === undefined ? 1 : 1 - over([0, LED.CUT], k.cut));
+
+/**
+ * What the move comes in over: the pose the lock found him in, on his place, since his own drops his
+ * weapon's hold and his stance at once.
+ */
+export const before = (own: Pose, k: Played): Pose =>
+  k.was && k.cut === undefined && k.e < (k.killer ? LED.IN : LED.FOE)[1]
+    ? { ...k.was, at: own.at, yaw: own.yaw }
+    : own;
+
+/** The foe's own pose with the move's laid over it. */
+export const foeLaid = (own: Pose, k: Pick<Played, 'move' | 'fate' | 'e' | 'g'>, w: number): Pose =>
+  blended(
+    own,
+    figure(k.move.foe, Math.min(k.e, LED.LIES), { ...k.g, o: own.at }, own, k.fate, { back: true }),
+    w,
+  );
+
+/** The pose `now` of the body of one of the two, with the move's over it. */
+export const seen = (now: Pose, k: Played): Pose => {
+  const w = share(k);
+  const own = before(now, k);
+  if (w <= 0) {
+    return own;
+  }
+  if (!k.killer) {
+    return foeLaid(own, k, w);
+  }
+  const { move, fate, e, g } = k;
+  const base = rest(g.o, g.yaw + Math.PI);
+  const his = solve(foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1));
+  // His feet stay where they stood until he goes.
+  const stage = { ...g, o: add(g.o, k.gone) };
+  return blended(
+    own,
+    figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
+      back: false,
+      held: root => {
+        const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
+        return t && [held(g, his.pos[t.joint], t.off), at(t.on, e)[0]];
+      },
+    }),
+    w,
+  );
+};
+
+/** Drops of blood thrown out of a place, as the tracer's (beams/). */
+export type Gore = (at: Vec3, n: number, speed: number, dir: Vec3, near?: number) => void;
+
+/**
+ * The move's blood since the last call, out of the foe's joints as drawn (`pos`): in his killer's
+ * eyes, or as the others see it (`far`), out of his head and thrown as wide as they need to see it.
+ */
+export const spurt = (
+  k: Pick<Played, 'move' | 'fate' | 'e' | 'g' | 'from' | 'shed'>,
+  pos: () => readonly Vec3[],
+  gore: Gore,
+  far = false,
+) => {
+  const { move, fate, e, g, from, shed } = k;
+  move.spurts.forEach((s, i) => {
+    // The kill's own wait for it: the ticks run a little ahead of the snapshots.
+    if (e < s.at || (s.at >= KILL && !from)) {
+      return;
+    }
+    const due = Math.round(s.drops * clamp((e - s.at + 1) / s.over, 0, 1));
+    const wide = far ? SEEN.WIDE[s.joint === undefined ? 0 : 1] : 1;
+    for (let n = shed[i] ?? 0; n < due; n += LOOSE.clot) {
+      const u = n / s.drops;
+      const off = s.path[0].map((a, c) => a + (s.path[1][c] - a) * u) as Vec3;
+      // No two clots go the same way.
+      const by = wide * (1 + 0.45 * drift(7 * n, fate, 70 + i));
+      const out =
+        s.joint !== undefined
+          ? add(pos()[s.joint], way(g, off))
+          : far
+            ? pos()[SEEN.HEAD]
+            : spot(g, off);
+      gore(
+        out,
+        Math.min(LOOSE.clot, due - n),
+        s.scatter * wide,
+        way(
+          g,
+          s.way.map(c => c * by),
+        ),
+        far || !s.near
+          ? undefined
+          : s.near[0] + (s.near[1] - s.near[0]) * drift(5 * n, fate, 80 + i) ** 2,
+      );
+    }
+    shed[i] = due;
+  });
+};

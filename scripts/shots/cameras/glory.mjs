@@ -16,6 +16,13 @@ const target = (role, foe) => ({
     eyes: { glory: { fov: 70 } },
     // The same kill from the side, the killer not drawn: the foe's pose alone.
     side: { glory: { fov: 70, side: [2.6, 1.1] } },
+    // Both of them, as any other player sees it: square from the side, and from the killer's right
+    // and left before him, [across, ahead, up] from the foe's feet.
+    both: { glory: { fov: 55, eye: [3.1, -0.42, 1.15], at: [0, -0.42, 0.85] } },
+    front: { glory: { fov: 55, eye: [-2.2, 1.75, 1.45], at: [0, -0.4, 0.8] } },
+    back: { glory: { fov: 55, eye: [-2.5, -2, 1.5], at: [0, -0.35, 0.8] } },
+    // The victim's own screen: his kill camera.
+    victim: { glory: { fov: 70, victim: true } },
   },
   defaults: ['eyes'],
   scenes: {

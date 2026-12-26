@@ -42,21 +42,32 @@ describe('the killer’s motion in an execution', () => {
     katana = played(ROLE.NINJA, 150);
   });
 
-  it('arches his back under the raised fist or blade, then rounds it over the blow', () => {
-    for (const kill of [fists, katana]) {
+  it('arches his back under the raised blade, then rounds it over the blow', () => {
+    for (const kill of [katana]) {
       const raised = arch(kill[78]);
       const after = arch(kill[EXEC.TICKS + 4]);
       expect(raised - after).toBeGreaterThan(0.9);
     }
   });
 
-  it('lands the fist in his belly, then on his head, on their ticks', () => {
-    const [gut, smash] = [fists[strike], fists[EXEC.TICKS - 1]];
-    expect(dist(gut.killer.pos[J.HAND_R], gut.prey.pos[J.SPINE])).toBeLessThan(0.28);
-    // His left hand is on that head as the punch falls on it.
-    expect(dist(smash.killer.pos[J.HAND_L], smash.prey.pos[J.HEAD])).toBeLessThan(0.2);
-    const last = fists[EXEC.TICKS];
-    expect(dist(last.killer.pos[J.HAND_R], last.prey.pos[J.HEAD])).toBeLessThan(0.2);
+  it('plays the fists’ kill as the move its seed picks (glory/), out of the room itself', () => {
+    // His boot on the belly, then his fist through the head as the lock ends.
+    const near = (e: number, mine: number, his: number) =>
+      Math.min(
+        ...[-2, -1, 0, 1, 2].map(k =>
+          dist(fists[e + k].killer.pos[mine], fists[e + k].prey.pos[his]),
+        ),
+      );
+    expect(near(23, J.FOOT_L, J.SPINE)).toBeLessThan(0.3);
+    expect(near(60, J.HAND_L, J.NECK)).toBeLessThan(0.25);
+    expect(near(86, J.HAND_R, J.HEAD)).toBeLessThan(0.25);
+    // His hands on the floor between the two, and he goes down from the pose he was in.
+    const floor = fists[0].prey.pos[J.TOE_R][1];
+    expect(fists[50].prey.pos[J.HAND_L][1] - floor).toBeLessThan(0.15);
+    for (let e = EXEC.TICKS - 4; e < EXEC.TICKS + 50; e++) {
+      const [was, is] = [fists[e].prey.pos, fists[e + 1].prey.pos];
+      is.forEach((p, j) => expect(dist(p, was[j]), `joint ${j} at ${e}`).toBeLessThan(0.2));
+    }
   });
 
   it('thrusts the blade furthest at his chest, then cuts his neck, on their ticks', () => {

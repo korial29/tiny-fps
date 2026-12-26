@@ -31,6 +31,16 @@ export const resetGlory = () => {
   glory = make?.();
 };
 
+/** What the fighters hang on is the killer's view alone: seen from outside, the renderer plays both itself (glory/played.ts). */
+export const gloryScene = () => {
+  if (!st.me || !st.foe || !st.own) {
+    throw new Error('a glory camera needs cfg.glory');
+  }
+  staged();
+  st.own.update(st.me, st.dt, 0, w / h);
+  st.tracer.update(st.dt);
+};
+
 /** The two at `st.elapsed`: before the lock, in it, or past the kill. */
 const staged = () => {
   const [me, foe] = [st.me!, st.foe!];

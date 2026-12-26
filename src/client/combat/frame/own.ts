@@ -44,7 +44,7 @@ const hitsAndHands = (
       // Under the katana's own cut (melee/index.ts), which it covered.
       audio.play(SOUND.HIT, undefined, steel ? CUT_HIT.mark : 0);
     }
-    hud.hit();
+    s.mark(() => hud.hit());
     // A blow of the fists that landed: a thud, and a hook or a lunge kicks the look.
     if (fists(me)) {
       const b = blowOf(me, beast(me.id));

@@ -122,6 +122,14 @@ export const figure = (
   ];
   shrug(q, s, J.ARM_L, toL);
   shrug(q, s, J.ARM_R, toR);
+  // The shoulders give on their own too, not only with their arm's reach.
+  for (const [j, k, sd] of [
+    [J.CLAVICLE_L, 60, 1],
+    [J.CLAVICLE_R, 62, -1],
+  ] as const) {
+    const roll = axis(Z, sd * (wander(k, LOOSE.girdle) - breath * 0.4) * D);
+    q.rot[j] = mul(q.rot[j], mul(axis(Y, wander(k + 1, LOOSE.girdle) * D), roll));
+  }
   s = solve(q);
   const rests = q.rest ?? RESTS[0];
   for (const [root, to, bend, roll, palm, sd] of [

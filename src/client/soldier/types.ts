@@ -9,6 +9,7 @@ import type { Clinch } from '../duel/clinch';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
+import type { Played } from '../glory/played';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
@@ -204,6 +205,10 @@ export interface Runner {
    * `fist`, set while he kneels to fists rather than a katana.
    */
   pum?: number;
+  /** The fists' glory kill he is in, either of the two, and over which body (glory/played.ts): a boss's victim apart, whose killer has `pum`. */
+  glory?: Played;
+  /** His pose as last drawn. */
+  drawn?: Pose;
   prey?: Prey;
   /** The katana's execution (feast.ts lunge()): its swordsman's ticks into the lock, smoothed as `pum`, running on past it for his recovery. */
   exe?: number;

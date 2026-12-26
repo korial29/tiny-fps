@@ -70,6 +70,8 @@ export interface CombatState {
   hunter: (id: number) => boolean;
   /** Whether a player is a ninja. */
   ninja: (id: number) => boolean;
+  /** Puts a hit's mark on the crosshair, or holds it back (glory/). */
+  mark: (show: () => void) => void;
   /** The sounds and beams of the shots, cuts and cries (createCues()). */
   cues: ReturnType<typeof createCues>;
   /** The xenos' claws raised and let go charged (claws.ts). */
@@ -144,6 +146,7 @@ export const createState = (
   hunter: (id: number) => boolean,
   ninja: (id: number) => boolean,
   team: (id: number) => number | undefined,
+  mark: (show: () => void) => void,
 ): CombatState => {
   const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter, team);
   const { rate } = cues;
@@ -187,6 +190,7 @@ export const createState = (
     beast,
     hunter,
     ninja,
+    mark,
     cues,
     claws: createClaws(audio, beast, rate),
     throwCue,

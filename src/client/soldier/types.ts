@@ -1,5 +1,6 @@
 import type { Flow } from '../katana/flow';
 import type { Swing } from '../hunter/hair';
+import type { Hung } from '../hunter/strip';
 import type { Ranked } from '../armor/rank/pieces';
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/clock';
@@ -149,6 +150,8 @@ export interface Runner {
   nape?: number[];
   /** The swing of a bare-headed Hunter's dreadlocks (hunter/hair.ts). */
   hair?: Swing;
+  /** How the strips under the Hunter's belt hung on his last frame (hunter/strip.ts). */
+  skirt?: Hung;
   /** The muzzle of the long gun in his hands as last drawn, from his feet: where its shots are seen to leave (combat.ts). */
   tip?: Vec3;
   /**

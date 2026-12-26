@@ -14,6 +14,7 @@ import { hunterPieces } from '../soldier/hunter';
 import type { Runner } from '../soldier/types';
 import type { Pieces } from '../render/store';
 import { setLook } from '../survival/look';
+import { liveryOf } from './livery';
 
 const world = build(MAPS.highline);
 const BLUE = [0.1, 0.2, 0.9];
@@ -105,5 +106,20 @@ describe("a player's colour on his armour in deathmatch (the user, 2026-12-03)",
     for (let i = 0; i < skin.pal.length; i += 3) {
       expect(skin.pal[i + 2]).not.toBeCloseTo(BLUE[2], 3);
     }
+  });
+
+  it('leaves the ninja black where the neutral modes would paint him white (the user, 2026-12-26)', () => {
+    const white = [1, 1, 1];
+    for (const mode of ['survival', 'deathmatch'] as const) {
+      setLook(mode);
+      const { accent, sign, breast } = liveryOf(white, ROLE.NINJA, false);
+      expect(breast).toBe(false);
+      expect(Math.max(...accent, ...sign)).toBeLessThan(0.1);
+      expect(liveryOf(white, ROLE.MARINE, false).plate).toEqual(white);
+    }
+    // Another player's colour stays on his armour.
+    expect(liveryOf(BLUE, ROLE.NINJA, false)).toMatchObject({ plate: BLUE, breast: true });
+    setLook('ctf');
+    expect(liveryOf(BLUE, ROLE.NINJA, false).sign).toEqual(BLUE);
   });
 });

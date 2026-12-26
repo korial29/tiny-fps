@@ -131,7 +131,7 @@ describe('the ninja', () => {
     expect(dashes(NINJA, 0, 9)).toBe(6);
   });
 
-  it('cuts twice as fast, and every cut still strikes once', () => {
+  it('cuts at the marine’s speed (the user, 2026-12-26), every cut striking once', () => {
     const cut = (kit: Kit) => {
       const p = at(-50, 0, { blade: true });
       let [strikes, at0, hit] = [0, -1, -1];
@@ -154,8 +154,7 @@ describe('the ninja', () => {
     const [m, n] = [cut(MARINE), cut(NINJA)];
     expect([m.strikes, n.strikes]).toEqual([1, 1]);
     expect(m.after).toBe(m.strike);
-    // Half, give or take the tick it waits on the wind-up's top.
-    expect(n.after).toBeLessThanOrEqual(Math.ceil(m.strike / 2) + 1);
+    expect(n.after).toBe(m.after);
   });
 
   it('sends his chain of dashes and his long cooldown on the wire', () => {

@@ -50,7 +50,8 @@ export const wind = (w: World, p: PlayerState, i: Input, kit: Kit, free: boolean
   } else {
     // The xeno's charge is held at the top or let go, or begun by the claws: anywhere else it is gone.
     p.charge = top || (kit.xeno && !p.heavy) ? 0 : p.charge;
-    // A hastier class runs the swing down faster, but stops on the tick of the wind-up's top and of
+    // The katana's cuts go at one speed for all (the user, 2026-12-26: the ninja's went twice as
+    // fast). Bare-handed, a hastier class runs the swing down faster, but stops on the tick of the wind-up's top and of
     // the strike (the cut's, or the punch's), so neither is skipped.
     const s = p.swing ?? 0;
     const c = swingOf(p, table);
@@ -58,7 +59,8 @@ export const wind = (w: World, p: PlayerState, i: Input, kit: Kit, free: boolean
     const stop = (v: number) =>
       v == s - 1 &&
       (v == c.ticks - c.strike || v == blow.ticks - blow.strike || (!p.heavy && v == ticks - hold));
-    p.swing = Math.max(0, kit.haste > 1 && stop(s - 1) ? s - 1 : s - kit.haste);
+    const haste = p.wield ? 1 : kit.haste;
+    p.swing = Math.max(0, haste > 1 && stop(s - 1) ? s - 1 : s - haste);
     if (claw && p.heavy) {
       surge(p, kit, c.ticks - p.swing);
     }

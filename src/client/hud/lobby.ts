@@ -56,7 +56,6 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
     pros: [
       '20 % faster, higher jumps',
       'Twice the wall-run time, 3 dashes',
-      'A katana that cuts twice as fast',
       `The katana parries ${Math.round(PARRY * 100)} % of frontal shots`,
       'Shuriken, a yumi bow, a chain sickle that hooks',
       'Explosive bombs and smoke bombs',

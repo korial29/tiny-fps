@@ -287,7 +287,7 @@ All in `src/client/hunter/`; nothing here is on the wire.
   and the yoke do. The ring of strips under the belt looked puffy: their flare is 2 cm at the
   sides and 2.2 cm front and back (`FLARE`, was 5.5 and 4.1), `OVER_THIGH` 8.5 cm (was 11; at 5 cm
   the thighs came through) and the tassets flare 2 and 3 cm. The strips lie closer to the thighs,
-  so at rest some swing out up to 7 degrees (`stripSwing()`). A thin gap shows between two front
+  so at rest some swing out up to 7 degrees, and up to 22 with his legs apart (`stripTurns()`: laid on the skin of the thighs, 2026-12-26). A thin gap shows between two front
   strips with the legs apart.
 
 ## Radio, racks and HUD (the user, 2026-11-24)

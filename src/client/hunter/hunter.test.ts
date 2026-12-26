@@ -4,7 +4,8 @@ import { HUNTER_REST } from './rest';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from './harpoon/draw';
 import { hunter } from './model';
 import { hunterPose, hunterRig, followed, BENDY } from './animation';
-import { stripSwing } from './strip';
+import { SKIRT } from './data/animation';
+import { stripSwing, stripTurns } from './strip';
 import { JOINT, axis, mul, rest, solve, turn } from '../rig';
 import { GILT, SHINE, STRIDE, TWILL, WEAVE } from '../mesh';
 
@@ -205,8 +206,10 @@ it('swings the strips and the tassets under the belt out of a raised thigh’s w
     pose.rot[JOINT.THIGH_R] = mul(pose.rot[JOINT.THIGH_R], axis([1, 0, 0], lift));
     const s = solve(pose);
     const joints = hunterPose(s.pos, s.rot, [0, 0, 0], 0);
+    const skirt = hunterRig(1).skirt!;
+    const hung = stripTurns(skirt.strips, skirt.thighs, s.rot);
     return strips.map(piece => {
-      const [, q] = stripSwing(piece.strip!, joints[JOINT.PELVIS], s.rot[JOINT.PELVIS], joints);
+      const [, q] = stripSwing(piece.strip!, joints[JOINT.PELVIS], s.rot[JOINT.PELVIS], hung);
       // The turn left once the pelvis's own is taken off.
       const [x, y, z, w] = mul([-s.rot[0][0], -s.rot[0][1], -s.rot[0][2], s.rot[0][3]], q);
       return [piece.strip!, 2 * Math.atan2(Math.hypot(x, y, z), Math.abs(w))] as const;
@@ -219,16 +222,23 @@ it('swings the strips and the tassets under the belt out of a raised thigh’s w
   for (const [, turned] of hung) {
     expect(turned).toBeLessThan(0.15);
   }
-  // The thigh raised to a sprint's: the strips in front of it swing up over it, those behind the
-  // body and on the other side hang still.
+  // The thigh raised to a sprint's: the strips in front of it swing up over it, those on the
+  // other side hang still, but the first two past the middle, which the front ones draw out.
   const raised = swings(1.2);
   const front = raised.filter(([strip]) => strip.at[0] > 0.08 && strip.at[2] < -0.08);
   expect(front.length).toBeGreaterThan(1);
   // The one right over the thigh by 30 degrees and more; those beside it less, or not at all.
   expect(Math.max(...front.map(([, turned]) => turned))).toBeGreaterThan(0.5);
+  // Leather on one belt (2026-12-26): in front, the two past the middle are drawn out by the next one
+  // along, each SKIRT.apart less than it.
+  const [next, last] = [15, 14].map(i => raised.find(([strip]) => strip.i === i)![1]);
+  expect(next - last).toBeCloseTo(SKIRT.apart, 6);
   raised.forEach(([strip, turned], i) => {
-    if (strip.at[0] < -0.08 || strip.at[2] > 0.08) {
+    if (strip.at[0] < -0.08 && strip.at[2] > -0.2) {
       expect(turned).toBeCloseTo(hung[i][1], 6);
+    } else if (strip.at[2] > 0.08) {
+      // Behind the raised thigh: no longer held out by it.
+      expect(turned).toBeLessThan(hung[i][1] + 1e-6);
     }
   });
 });

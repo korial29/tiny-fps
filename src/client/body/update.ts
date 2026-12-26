@@ -9,7 +9,7 @@ import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
-import { progress, rateOf } from '../katana/progress';
+import { flowing, progress, rateOf } from '../katana/progress';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { clamp } from './constants';
 import { ON } from './data/left-hand';
@@ -106,9 +106,15 @@ export const updateOf =
     struggle(st.clinch, p, foe, dt, size);
     const through = breaking(st.clinch);
     st.me.cut = through < 0 ? p.cut : CUT.SLASH;
-    st.cut = Math.max(progress(st.cut, p, dt), through);
+    const cut = Math.max(progress(st.cut, p, dt), through);
+    if (cut >= 0 && cut < st.cut - 0.5) {
+      // The next cut has started under a hold: it is on its time, what was drawn worn off (flow.ts).
+      [st.halt.left, st.halt.lag] = [0, 0];
+    }
+    st.cut = cut;
     // As drawn: held at the impact through the own hit's hold (Body.halt()), then making it up.
     st.prog = st.cut < 0 ? st.cut : Math.max(st.cut - st.halt.lag * rateOf(p), 0);
+    flowing(st.flow, st.me, st.prog);
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;

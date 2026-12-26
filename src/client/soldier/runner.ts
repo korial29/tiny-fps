@@ -3,6 +3,7 @@
 // toward it; the dash streaks are the only thing drawn here that the gait does not pose. A
 // player's (x, y, z) is the bottom of the feet. No DOM.
 
+import { createFlow } from '../katana/flow';
 import { stowed } from '../body/motion';
 import { EYE, STEP_H } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -106,6 +107,7 @@ export const createRunner = (
     stow: +stowed(p),
     focus: far(p),
     prog: -1,
+    flow: createFlow(p.id),
     parry: Infinity,
     trail: createTrail(),
     t: 0,

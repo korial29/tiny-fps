@@ -21,7 +21,7 @@ import { deckOf, onDeck, underfoot } from '../gait/deck';
 import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
-import { progress } from '../katana/progress';
+import { flowing, progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
 import { FLAT_OPEN } from '../body/data/left-hand';
 import { add, mix, sub, unit } from '../mesh';
@@ -192,6 +192,7 @@ export const animate = (
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
+      flowing(r.flow, p, r.prog);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);

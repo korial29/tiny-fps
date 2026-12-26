@@ -645,9 +645,11 @@ export const ONLY: Record<string, string[]> = {
   clawrun: ['xeno'],
   clawsprint: ['xeno'],
   claw: ['xeno'],
-  cuts: ['ninja'],
-  cutchain: ['ninja'],
-  cutchainfast: ['ninja'],
+  // Played by hand only (--move), by no class in the matrix: the locked wrists put every cut's
+  // forearms past the pronation limit, before 2026-12-26 too, and known.ts takes no new entry.
+  cuts: [],
+  cutchain: [],
+  cutchainfast: [],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

@@ -299,7 +299,7 @@ describe('a runner with the katana', () => {
     // Where it is at the strike: ahead of the runner (z = -3, ahead is -z), around the height of the eyes.
     expect(path[strike][2]).toBeLessThan(-3 - 0.7);
     if (cut == CUT.THRUST) {
-      expect(path[strike][2]).toBeLessThan(path[tick(0.3)][2] - 0.2);
+      expect(path[strike][2]).toBeLessThan(path[tick(0.25)][2] - 0.2);
     } else if (cut == CUT.SLASH) {
       // Raised over the head and behind it, then down to below the hips.
       expect(path[tick(0.28)][1]).toBeGreaterThan(path[strike][1] + 0.5);

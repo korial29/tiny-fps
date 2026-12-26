@@ -336,6 +336,7 @@ export const stance = (
       r.parry,
       r.look?.role === ROLE.HUNTER,
       up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
+      up < 0 ? r.flow : undefined,
     );
     // A saber lock takes the whole body.
     if (r.clinch?.w) {

@@ -14,7 +14,10 @@ import { foregrip, span, swapOf } from '../gun/reload';
 import { shouldered } from '../gun/held';
 import { BEHIND } from '../katana/constants';
 import { BOW, DEFLECT_LOW, deflect, parrying } from '../katana/poses';
-import { SWAY, bent, poised } from '../katana/progress';
+import { LEADS, shifted } from '../katana/flow';
+import type { Flow } from '../katana/flow';
+import { SWAY, bent, engaged, poised } from '../katana/progress';
+import { stepping } from '../katana/step';
 import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../gait/maths';
@@ -411,6 +414,12 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */
 export const pumping = (speed: number) => ease((speed - 1.5) / (RUN_SPEED - 2.5));
 
+/** Under this speed (m/s) a swordsman steps into his cuts, the more the slower; on the move his gait has his feet. */
+const STEP_UNDER = 1.6;
+/** The share of the trunk's twist his spine leaves to his hips when he steps into it. */
+const TURNED = 0.16;
+/** How much of the trunk's turn the neck and the head take back through a cut. */
+const HEADED = [0.42, 0.3];
 /**
  * The pose with the katana in both hands: in the guard, or in a cut, which is the first person's cut
  * seen from the runner's eye (the share `e` of it, so that it is drawn from the guard and back to
@@ -426,9 +435,11 @@ export const brandish = (
   oneHand = false,
   /** The guard of one standing ready (ready/blade.ts), its share `k`. */
   held?: typeof HELD,
+  /** How this cut comes from the last one and goes into the next (katana/flow.ts). */
+  flow?: Flow,
 ): Pose => {
-  const e = prog < 0 ? 0 : ease(prog * 6) * ease((1 - prog) * 5);
-  const k = poised(p, Math.max(prog, 0), t);
+  const e = engaged(prog, flow);
+  const k = poised(p, Math.max(prog, 0), t, flow);
   // A parry snaps the blade across from whatever hold it is in, and holds its line (clasp()).
   const pe = parrying(parry);
   const base = oneHand ? HUNT : CARRY;
@@ -445,13 +456,21 @@ export const brandish = (
   );
   g[1] += 0.02 * Math.sin(TAU * ph) * (1 - e);
   // A cut turns the whole body on its feet with a share of the trunk's twist.
-  const [tw, sweep, ln] = prog < 0 ? [0, 0, 0] : bent(p, prog).map(v => v * e);
+  /** The trunk's twist, bend and lean `by` of the swing ahead of the hands, or late (LEADS). */
+  const trunk = (by: number): number[] => {
+    const at = shifted(prog, by);
+    const w = engaged(at, flow);
+    return prog < 0 ? [0, 0, 0] : bent(p, at, flow).map(v => v * w);
+  };
+  // The Hunter's blades cut from his crouch as one: no lead.
+  const [hips, waist, , neck, head] = oneHand ? [0, 0, 0, 0, 0] : LEADS;
+  const [tw, sweep, ln] = trunk(0);
   /** How much the Hunter's arms hang as the stance has them, standing ready (ready/trunk.ts). */
   const hung = oneHand ? at_ * (1 - e) * (1 - pe) : 0;
   // The Hunter hunched over his guard, upright as he stands ready.
   const bd = sweep + (oneHand ? HUNCH * (1 - e) * (1 - hung) : 0);
   const spin = prog < 0 ? 0 : SWAY * tw;
-  const pose = { ...from, yaw: from.yaw + spin };
+  let pose: Pose = { ...from, yaw: from.yaw + spin };
   // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
   // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
   const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) * (1 - at_) : 0;
@@ -467,19 +486,45 @@ export const brandish = (
     r[2] * a + u[2] * b + f[2] * c,
   ];
   const rot = pose.rot.slice();
+  pose = { ...pose, rot };
+  // Standing, he steps into the cut (stepping()).
+  const planted =
+    prog < 0 || oneHand || p.mode !== MODE.GROUND || p.lock || p.stun > 0 || p.down
+      ? 0
+      : 1 - ease(Math.hypot(p.vx, p.vz) / STEP_UNDER);
+  if (planted > 0) {
+    const stood = solve(from);
+    pose = stepping(pose, stood, p.yaw, p.cut ?? 0, prog, planted, trunk(hips)[0], flow);
+  }
   const q = { ...pose, rot };
-  // The trunk twists, bends and leans through the cut (trunk()), the chest more than the waist.
-  for (const [j, k] of [
-    [J.SPINE, 0.4],
-    [J.CHEST, 0.6],
+  // The trunk twists, bends and leans through the cut (trunk()), the chest more than the waist,
+  // which leads it.
+  const [wt, wb, wl] = trunk(waist);
+  const share = 1 - TURNED * planted;
+  for (const [j, k, a, b, c] of [
+    [J.SPINE, 0.4, wt * share, wb + bd - sweep, wl],
+    [J.CHEST, 0.6, tw * share, bd, ln],
   ]) {
     rot[j] = mul(
       rot[j],
       mul(
-        mul(axis([0, 1, 0], tw * k + pumped * k), axis([1, 0, 0], -bd * k)),
-        axis([0, 0, 1], ln * k),
+        mul(axis([0, 1, 0], a * k + pumped * k), axis([1, 0, 0], -b * k)),
+        axis([0, 0, 1], c * k),
       ),
     );
+  }
+  if (prog >= 0 && !oneHand && !p.lock) {
+    // His eyes stay on the foe: the neck, then the head, take back most of the trunk's turn, late.
+    for (const [j, by, k] of [
+      [J.NECK, neck, HEADED[0]],
+      [J.HEAD, head, HEADED[1]],
+    ]) {
+      const [a, b, c] = trunk(by);
+      rot[j] = mul(
+        mul(axis([0, 1, 0], -k * a), mul(axis([1, 0, 0], k * b), axis([0, 0, 1], -k * c))),
+        rot[j],
+      );
+    }
   }
   // The head stays on his look as the chest turns with the pump.
   rot[J.NECK] = mul(axis([0, 1, 0], -pumped), rot[J.NECK]);

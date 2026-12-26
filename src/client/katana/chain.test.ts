@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { chained } from '../../shared/blade';
+import { CUTS } from '../../shared/constants/blade';
+import { STILL } from '../../shared/physics';
+import { CUT } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { createBody } from '../body/create';
+import type { Vec3 } from '../mesh';
+import type { solve } from '../rig';
+import { JOINT as J, turn } from '../rig';
+import { animate } from '../soldier/animate';
+import type { Runner } from '../soldier/types';
+import { stance } from '../soldier/stance';
+import { ends } from './sword';
+
+const DT = 1 / 60;
+type Solved = ReturnType<typeof solve>;
+const man = (o: Partial<PlayerState>) =>
+  ({
+    ...{ id: 1, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ...STILL },
+    ...{ wield: true, blade: true, ...o },
+  }) as PlayerState;
+
+/** Draws one frame of him and gives his skeleton. */
+const VIEWS: Record<string, () => (p: PlayerState) => Solved> = {
+  'his own view': () => {
+    const b = createBody();
+    return p => {
+      b.update(p, DT);
+      return b.pose([0, 1.6, 0], b.spun(), 0)!;
+    };
+  },
+  'a runner': () => {
+    const book = new Map<number, Runner>();
+    return p => {
+      animate(book, [p], DT);
+      return stance(book.get(1)!).s;
+    };
+  },
+};
+
+/** Where the blade's tip, the grip and the chest's front are. */
+const parts = (s: Solved): Vec3[] => [
+  [...ends(s.pos[J.HAND_R], s.rot[J.HAND_R])[1]] as Vec3,
+  [...s.pos[J.HAND_R]] as Vec3,
+  turn(s.rot[J.CHEST], [0, 0, -1]),
+];
+const gap = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** A cut asked to chain from the share `press` of it on, by `haste` ticks a frame: every frame's parts, and the frame the next one starts on. */
+const play = (view: string, cut: number, press: number, haste: number) => {
+  const step = VIEWS[view]();
+  for (let i = 0; i < 60; i++) {
+    step(man({ cut }));
+  }
+  const guard = parts(step(man({ cut })));
+  const out: Vec3[][] = [];
+  const first = CUTS[cut].ticks;
+  for (let left = first; left > 0; left -= haste) {
+    out.push(parts(step(man({ cut, swing: left, chain: 1 - left / first >= press }))));
+  }
+  const at = out.length;
+  const next = chained(cut);
+  for (let left = CUTS[next].ticks; left > 0; left -= haste) {
+    out.push(parts(step(man({ cut: next, swing: left }))));
+  }
+  return { out, at, guard };
+};
+
+describe('a chained cut', () => {
+  const cuts = Object.values(CUT);
+  describe.each(Object.keys(VIEWS))('in %s', view => {
+    it.each([1, 2])(
+      'takes over where the last one is, by %i ticks a frame: no jump of the blade, the grip or the chest',
+      haste => {
+        for (const cut of cuts) {
+          // Early, in the recovery, and on its last ticks.
+          for (const press of [0, 0.4, 0.75, 0.93]) {
+            const { out, at } = play(view, cut, press, haste);
+            const step = (i: number, k: number) => gap(out[i][k], out[i - 1][k]);
+            for (const k of [0, 1, 2]) {
+              const round = Math.max(step(at - 1, k), step(at + 1, k));
+              const name = `cut ${cut} pressed at ${press}, part ${k}`;
+              expect(step(at, k), name).toBeLessThan(round + [0.03, 0.03, 0.03][k]);
+            }
+          }
+        }
+      },
+    );
+
+    it('goes from the end of the last one straight into the wind-up, not through the guard', () => {
+      for (const cut of [CUT.LEFT, CUT.RIGHT, CUT.SLASH]) {
+        const near = (press: number) => {
+          const { out, at, guard } = play(view, cut, press, 1);
+          return Math.min(...out.slice(at - 8, at + 4).map(o => gap(o[0], guard[0])));
+        };
+        expect(near(0.4), `cut ${cut}`).toBeGreaterThan(0.25);
+        // Not asked for, he is back in it.
+        expect(near(2), `cut ${cut}`).toBeLessThan(0.1);
+      }
+    });
+  });
+});

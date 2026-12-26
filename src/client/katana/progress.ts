@@ -8,6 +8,9 @@ import { GUARD } from './poses';
 import { clamp } from '../../shared/maths/clamp';
 import { trunk } from './trunk';
 import { ease } from '../shape/ease';
+import { lerp } from '../shape/vec';
+import { flowOn, leftover, vary } from './flow';
+import type { Flow } from './flow';
 
 /** The share of the trunk's twist the view turns with in the first person, and the runner's whole body. */
 export const SWAY = 0.2;
@@ -36,7 +39,10 @@ export const progress = (
   if (!p.heavy && p.charge) {
     return at;
   }
-  return was < 0 ? at : Math.min(Math.max(was + dt * TICK_HZ * rate, at), at + 2 * rate, 1);
+  // A new cut straight after another starts at its own first tick, not two ahead.
+  return was < 0 || at < was - 0.5
+    ? at
+    : Math.min(Math.max(was + dt * TICK_HZ * rate, at), at + 2 * rate, 1);
 };
 
 /** How far through its cut `p` goes a second (progress()'s share of the cut a second). */
@@ -70,8 +76,9 @@ export const poised = (
   p: Pick<PlayerState, 'cut' | 'heavy' | 'charge'>,
   prog: number,
   t: number,
+  f?: Flow,
 ) => {
-  const k = stroke(p.cut ?? 0, prog);
+  const k = stroke(p.cut ?? 0, prog, f);
   // Across and up only, and from the strike on: nearer the eye, or wider in the wind-up over the
   // shoulder, the arms would fill the view.
   const big =
@@ -83,20 +90,60 @@ export const poised = (
     k[0] += 0.004 * Math.sin(t * 47);
     k[1] += 0.004 * Math.sin(t * 53 + 1);
   }
+  if (f) {
+    // No two cuts alike: the hands a little higher or further as they wind up and where they stop,
+    // never at the strike nor at the ends.
+    const s = strikeAt(p.cut ?? 0);
+    const [up, low] = [swell(prog, 0, s - 0.03), swell(prog, s + 0.03, 1)];
+    for (let j = 0; j < 3; j++) {
+      k[j] += OWN * (up * vary(f, j) + low * vary(f, j + 3));
+    }
+    const w = leftover(f, prog);
+    for (let j = 0; w && j < 6; j++) {
+      k[j] += w * f.off[j];
+    }
+  }
   return k;
 };
 
-/** The trunk's twist, bend and lean (see trunk()) for the cut `p` swings at `prog`: AMPLE_TRUNK times a heavy release's, from its strike on. */
-export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number) =>
-  trunk(p.cut ?? 0, prog).map(
-    v =>
-      v *
-      broad(p.cut ?? 0, prog, BROAD_TRUNK) *
-      (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(p.cut ?? 0, prog) : 1),
-  );
+/** How far the hands of one cut stray from another's, metres. */
+const OWN = 0.012;
+/** 0 at `a` and before, 1 halfway, 0 at `b` and after. */
+const swell = (x: number, a: number, b: number) => {
+  const u = clamp((x - a) / (b - a));
+  return 16 * u * u * (1 - u) * (1 - u);
+};
 
-/** How much of a heavy release's width is on at `prog` of cut `cut`: none in the wind-up, all from just before the strike. */
-const ample = (cut: number, prog: number) => clamp((prog - strikeAt(cut) + 0.08) / 0.08);
+/** The trunk's twist, bend and lean (see trunk()) for the cut `p` swings at `prog`: AMPLE_TRUNK times a heavy release's, from its strike on. */
+export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
+  const [c, w] = [p.cut ?? 0, leftover(f, prog)];
+  const k = broad(c, prog, BROAD_TRUNK) * (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(c, prog) : 1);
+  return trunk(c, prog, f).map((v, i) => v * k + (w ? w * f!.off[6 + i] : 0));
+};
+
+/** How much of a heavy release's width is on at `prog` of cut `cut`: none in the wind-up, all from just before the strike, none at the end. */
+const ample = (cut: number, prog: number) =>
+  clamp((prog - strikeAt(cut) + 0.08) / 0.08) * ease((1 - prog) / 0.25);
+
+/** How much of the cut a runner's arms are in at `prog`, 0 in his own carry: out of it over the first sixth and back over the last fifth, unless it is chained there (`f`). */
+export const engaged = (prog: number, f?: Flow) =>
+  prog < 0
+    ? 0
+    : clamp(
+        lerp(ease(prog * 6), 1, f?.from ?? 0) * lerp(ease((1 - prog) * 5), 1, f?.to ?? 0) +
+          leftover(f, prog) * (f?.off[9] ?? 0),
+      );
+
+/** The cut `p` is in as drawn at `prog`, told to its flow `f`: once a frame, before it is posed. */
+export const flowing = (
+  f: Flow,
+  p: Pick<PlayerState, 'cut' | 'heavy' | 'charge' | 'chain'>,
+  prog: number,
+) =>
+  flowOn(f, p, prog, (cut, at, g) => {
+    const q = { cut, heavy: g.heavy };
+    return [...poised(q, at, 0, g), ...bent(q, at, g), engaged(at, g)];
+  });
 
 /** Whether the blade is cutting at `p` of its swing: the wind-up, over by 0.22 to 0.27, and the recovery leave no trail. */
 export const cutting = (p: number) => p > 0.24 && p < 0.6;

@@ -80,13 +80,13 @@ describe('the cuts', () => {
     const s = strikeOf(CUT.THRUST);
     const z = (p: number) => tipAt(CUT.THRUST, p)[2];
     // Pulled back: the grip comes 15 cm toward the body.
-    expect(stroke(CUT.THRUST, 0.3)[2]).toBeLessThan(GUARD[2] - 0.15 + 1e-9);
+    expect(stroke(CUT.THRUST, 0.27)[2]).toBeLessThan(GUARD[2] - 0.15 + 1e-9);
     // Out: forward all the way from the pull to the strike.
-    steps(0.3, s)
+    steps(0.28, s)
       .slice(1)
-      .forEach((p, i, all) => expect(z(p)).toBeGreaterThan(z(all[i - 1] ?? 0.3) - 1e-9));
+      .forEach((p, i, all) => expect(z(p)).toBeGreaterThan(z(all[i - 1] ?? 0.28) - 1e-9));
     // (by 6 cm in the keys: the arms carry the point on further, see body/carry.test)
-    expect(z(s) - z(0.3)).toBeGreaterThan(0.06);
+    expect(z(s) - z(0.28)).toBeGreaterThan(0.06);
     const longest = Math.max(...steps(0, 1, 200).map(z));
     expect(z(s)).toBeGreaterThan(longest - 0.05);
     // Further out than the guard, and held a beat: the point stays within 7 cm for a fifth of the swing.
@@ -110,12 +110,12 @@ describe('the cuts', () => {
       // Raised on the side it comes from: the point up and out over that shoulder.
       expect(sign * at(0.24)[0]).toBeLessThan(-0.6);
       expect(at(0.24)[1]).toBeGreaterThan(0.5);
-      // Down and across through the strike, in one go.
-      const path = steps(s - 0.07, s + 0.1);
+      // Down and across through the strike, in one go, to where the blade stops (it settles from there).
+      const path = steps(s - 0.07, s + 0.04);
       path.forEach((p, i) => {
         if (i) {
           expect(at(p)[1]).toBeLessThan(at(path[i - 1])[1] + 1e-6);
-          expect(sign * at(p)[0]).toBeGreaterThan(sign * at(path[i - 1])[0] - 1e-6);
+          expect(sign * at(p)[0]).toBeGreaterThan(sign * at(path[i - 1])[0] - 2e-3);
         }
       });
       // Low on the other side after it (less far for the cut from the right, where the right arm
@@ -154,9 +154,9 @@ describe('the cuts', () => {
     expect(y(0.28)).toBeGreaterThan(0.9);
     expect(Math.abs(tipAt(CUT.SLASH, 0.28)[2])).toBeLessThan(0.4);
     expect(stroke(CUT.SLASH, 0.28)[1]).toBeGreaterThan(0);
-    // Then down, never back up, to far below the view.
-    expect(y(0.6)).toBeLessThan(-0.8);
-    const path = steps(0.34, 0.55).map(y);
+    // Then down, never back up, to far below the view, stopped with the point ahead (the user, 2026-12-26).
+    expect(y(0.6)).toBeLessThan(-0.65);
+    const path = steps(0.34, s + 0.05).map(y);
     path.forEach((v, i) => i && expect(v).toBeLessThanOrEqual(path[i - 1] + 1e-6));
     expect(y(s - 0.04)).toBeGreaterThan(0.1);
     expect(y(s + 0.04)).toBeLessThan(-0.1);

@@ -1,3 +1,4 @@
+import type { Flow } from '../katana/flow';
 import type { Swing } from '../hunter/hair';
 import type { Ranked } from '../armor/rank/pieces';
 import type { Hold } from '../ninja/pose';
@@ -84,6 +85,8 @@ export interface Runner {
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */
   prog: number;
+  /** How his cuts flow into each other (katana/flow.ts). */
+  flow: Flow;
   /** Seconds since his katana struck a ball back (DEFLECT, katana.ts), from below 0 when it is yet to be drawn. */
   parry: number;
   trail: Trail;

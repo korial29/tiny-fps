@@ -92,7 +92,7 @@ export const createBody = (world?: World): Body => {
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
     head: () => headOf(st),
-    spun: () => (st.me && st.prog >= 0 ? SWAY * bent(st.me, st.prog)[0] * st.w.blade : 0),
+    spun: () => (st.me && st.prog >= 0 ? SWAY * bent(st.me, st.prog, st.flow)[0] * st.w.blade : 0),
     parried: () => (st.parry = 0),
     grip: k => (st.held = k),
     chain: out => (st.chained = out),

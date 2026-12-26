@@ -305,7 +305,9 @@ export const animate = (
       if (slain) {
         // A xeno has none, and one put away stays so.
         r.loose ??= r.s && r.stow < 0.5 ? letFall(r.s) : undefined;
-        r.loose && (r.loose.t += dt);
+        if (r.loose) {
+          r.loose.t += dt;
+        }
       } else {
         r.loose = undefined;
       }

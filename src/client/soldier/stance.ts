@@ -641,7 +641,13 @@ export const stance = (
   }
   if (r.glory && !r.pin && !rag) {
     // The fists' glory kill, whichever of the two he is (glory/).
-    pose = kit.glory.seen(pose, r.glory);
+    pose = kit.glory.seen(
+      pose,
+      r.glory,
+      r.look?.role === ROLE.HUNTER
+        ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, [p.x, p.y, p.z], q.yaw)
+        : undefined,
+    );
     r.laid = p.down ? pose : undefined;
     s = solve(pose);
   }

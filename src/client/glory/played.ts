@@ -7,10 +7,11 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { clamp } from '../../shared/maths/clamp';
 import type { PlayerState } from '../../shared/types';
 import { isDictator } from '../dictator/state';
-import { add } from '../mesh';
+import { add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { rest, solve } from '../rig';
 import type { Pose } from '../rig';
+import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, SEEN } from './data';
@@ -36,6 +37,8 @@ export interface Played {
   other: number;
   /** The foe's skeleton (Pose.rest), for where the killer's limbs meet him. */
   bones?: Vec3[];
+  /** Where the foe's joints are drawn, if not there. */
+  drawn?: Drawn;
   /** The pose he was last drawn in when the lock found him. */
   was?: Pose;
   /** Where he stood at the kill, and how far he has gone from there: he is free to walk. */
@@ -54,7 +57,7 @@ export const moveOf = (by: PlayerState, foe: PlayerState): Move | undefined =>
   pummeling(by) && mortal(foe) ? pick(fateOf(by.id, foe.id, by.hits)) : undefined;
 
 /**
- * `k` a frame of `dt` seconds later for the body of `p`, `find` giving the other of the two, `drawn` his pose as last drawn:
+ * `k` a frame of `dt` seconds later for the body of `p`, `find` giving the other of the two, `last` his pose as last drawn:
  * started by the lock, let go of with it, and over once the killer is back in his own pose, or the
  * foe up again.
  */
@@ -64,7 +67,8 @@ export const played = (
   find: (id: number) => PlayerState | undefined,
   dt: number,
   bones?: (id: number) => Vec3[],
-  drawn?: Pose,
+  last?: Pose,
+  drawn?: (id: number) => Drawn | undefined,
 ): Played | undefined => {
   // The lock let go of, the other one is no longer named.
   const foe = find((p.lock ? p.foe : k?.other) ?? -1);
@@ -87,10 +91,11 @@ export const played = (
         killer,
         other: foe.id,
         bones: killer ? bones?.(foe.id) : undefined,
+        drawn: killer ? drawn?.(foe.id) : undefined,
         gone: [0, 0, 0],
         out: 0,
         shed: [],
-        was: drawn && e < SEEN.FRESH ? { ...drawn, rot: [...drawn.rot] } : undefined,
+        was: last && e < SEEN.FRESH ? { ...last, rot: [...last.rot] } : undefined,
       }
     );
   }
@@ -143,8 +148,11 @@ export const foeLaid = (own: Pose, k: Pick<Played, 'move' | 'fate' | 'e' | 'g'>,
     w,
   );
 
-/** The pose `now` of the body of one of the two, with the move's over it. */
-export const seen = (now: Pose, k: Played): Pose => {
+/** Where a pose's joints are drawn, when they are not the runner's: the Hunter's longer bones under his turns. */
+export type Drawn = (s: ReturnType<typeof solve>, q: Pose) => Vec3[];
+
+/** The pose `now` of the body of one of the two, with the move's over it, his own joints `drawn` there. */
+export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const w = share(k);
   const own = before(now, k);
   if (w <= 0) {
@@ -155,20 +163,50 @@ export const seen = (now: Pose, k: Played): Pose => {
   }
   const { move, fate, e, g } = k;
   const base = rest(g.o, g.yaw + Math.PI);
-  const his = solve(foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1));
+  const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1);
+  const on = solve(laid);
+  const his = k.drawn?.(on, laid) ?? on.pos;
   // His feet stay where they stood until he goes.
   const stage = { ...g, o: add(g.o, k.gone) };
-  return blended(
-    own,
+  const meets = move.touches.filter(t => at(t.on, e)[0] > 0);
+  /** What each limb that meets the foe is sent past its spot by, for his own bones to be there. */
+  const past = meets.map((): Vec3 => [0, 0, 0]);
+  const pose = () =>
     figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
       back: false,
       held: root => {
-        const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
-        return t && [held(g, his.pos[t.joint], t.off), at(t.on, e)[0]];
+        const i = meets.findIndex(t => t.limb === root);
+        const t = meets[i];
+        return t && [add(held(g, his[t.joint], t.off), past[i]), at(t.on, e)[0]];
       },
-    }),
-    w,
-  );
+    });
+  let q = pose();
+  for (let n = 0; drawn && meets.length && n < SEEN.PASSES; n++) {
+    const got = drawn(solve(q), q);
+    meets.forEach((t, i) => {
+      // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
+      const gap = sub(held(g, his[t.joint], t.off), got[t.limb + 2]);
+      past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
+    });
+    q = pose();
+  }
+  return blended(own, q, w);
+};
+
+/**
+ * The tail's pose `lash` of a xeno foe: once killed it comes down on the floor and curls along it to
+ * his side, whichever way he lies, never through it.
+ */
+export const trail = (lash: Lash, k: Played | undefined): Lash => {
+  const w = k && !k.killer && k.from ? over(SEEN.LIMP, k.e - KILL) : 0;
+  if (!k || w <= 0) {
+    return lash;
+  }
+  const to = SEEN.TRAIL.map((c, i) => {
+    const from = lash[i] ?? 0;
+    return from + (c - from) * w;
+  });
+  return [...to, k.g.o[1]] as unknown as Lash;
 };
 
 /** Drops of blood thrown out of a place, as the tracer's (beams/). */

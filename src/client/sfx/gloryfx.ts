@@ -50,7 +50,7 @@ export const EXEC_CUES: Cue[] = [
 ];
 
 /**
- * The fists', over EXEC.TICKS (feast.ts PUMMEL): the push off at 2 and 3, down on the left foot at 19
+ * The fists' on a boss (a man's are his move's own, glory/), over EXEC.TICKS (feast.ts PUMMEL): the push off at 2 and 3, down on the left foot at 19
  * and the right at 24, the fist driven in from 31 and home in his belly at 36, his knee at 46, the
  * hand on his head at 58, the breath and the effort of the punch down from 76, its whoosh from 82.
  */

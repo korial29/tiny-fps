@@ -9,10 +9,21 @@ import { inv } from '../body/constants';
 import { frame } from '../gait/maths';
 import { add, basis, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { IDENTITY, JOINT as J, JOINTS, RESTS, axis, mul, slerp, solve, turn } from '../rig';
+import {
+  IDENTITY,
+  JOINT as J,
+  JOINTS,
+  RESTS,
+  SKELETON,
+  axis,
+  mul,
+  slerp,
+  solve,
+  turn,
+} from '../rig';
 import type { Pose, Quat } from '../rig';
 import { drift, tremble } from '../xeno/feast/flex';
-import { LOOSE } from './data';
+import { LOOSE, XENO_FIT } from './data';
 import { at } from './track';
 import type { Figure, Spot, Track } from './types';
 
@@ -61,6 +72,9 @@ export const figure = (
   { back, neck, held }: Rooted,
 ): Pose => {
   const n0 = back ? 20 : 0;
+  /** On a xeno's bones: its longer thighs and feet as it kneels. */
+  const fit = +(base.rest === RESTS[SKELETON.XENO]);
+  const low = (h: number) => clamp(1.6 - Math.abs(h - XENO_FIT.at) / XENO_FIT.within);
   const wander = (k: number, by: number) => by * drift(e, v, n0 + k);
   const [strain, pant] = fig.effort ? at(fig.effort, e) : [0, 0];
   const shake = (k: number) => strain * LOOSE.tremor * tremble(e, v, n0 + k);
@@ -95,6 +109,7 @@ export const figure = (
     q.at = add(q.at, sub(neck, solve(q).pos[J.NECK]));
   } else {
     const to = sub(spot(g, at(fig.hips!, e)), g.o);
+    to[1] += fit * XENO_FIT.hips * low(to[1]);
     const [r, , f] = basis(q.yaw, 0);
     const b = (q.rest ?? RESTS[0])[0];
     q.hips = [
@@ -160,12 +175,31 @@ export const figure = (
     [J.THIGH_L, fig.footL, fig.kneeL, fig.soleL, 50, -1],
     [J.THIGH_R, fig.footR, fig.kneeR, fig.soleR, 53, 1],
   ] as const) {
-    const [up, out] = at(sole, e);
+    const [pitch, out] = at(sole, e);
+    // On its toes tucked under, a xeno's long foot stands up on them.
+    const tucked = fit * clamp((XENO_FIT.from - pitch) / XENO_FIT.over);
+    const up = pitch - XENO_FIT.sole * tucked;
     const yaw = q.yaw + (0.6 * ty - sd * out) * D;
     s.rot[root + 2] = mul(axis(Y, yaw), axis(X, up * D));
-    reach(q, s, root, own(root, foot, LOOSE.foot, k), pole(knee), true);
+    const ankle = own(root, foot, LOOSE.foot, k);
+    ankle[1] += XENO_FIT.ankle * tucked;
+    if (fit) {
+      // Its heel no nearer its hip than its knee can fold.
+      const leg = sub(ankle, s.pos[root]);
+      const by = Math.max(XENO_FIT.fold / Math.hypot(...leg) - 1, 0);
+      leg.forEach((v, i) => (ankle[i] += v * by));
+    }
+    reach(q, s, root, ankle, pole(knee), true);
+    if (fit) {
+      // Its shin leans further over its foot than a man's as it goes over: the heel comes up with it.
+      const a = q.rot[root + 2];
+      const bend = (2 * Math.acos(Math.min(Math.abs(a[3]), 1))) / D;
+      if (a[0] * a[3] > 0 && bend > XENO_FIT.dorsi) {
+        q.rot[root + 2] = slerp(IDENTITY, a, XENO_FIT.dorsi / bend);
+      }
+    }
     // The toes grip and give.
-    q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7)) * D);
+    q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked) * D);
   }
   return q;
 };

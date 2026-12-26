@@ -37,6 +37,24 @@ describe('the banner of a kill in its killer’s eyes', () => {
     expect(named(2, KILL)).toBeLessThan(LED.SAY + 3);
   });
 
+  it('keeps the kill’s mark off the crosshair as long, both shown', () => {
+    const told: string[] = [];
+    let at = 0;
+    play((g, e) => {
+      if (e === KILL) {
+        g.after(undefined, () => told.push('mark'));
+        g.after(2, () => told.push('banner'));
+        expect(told).toEqual([]);
+      }
+      at ||= told.length ? e : 0;
+    });
+    expect(told).toEqual(['mark', 'banner']);
+    expect(at).toBeGreaterThanOrEqual(LED.SAY - 1);
+    // Any other hit is marked at once.
+    createGlory().after(undefined, () => told.push('hit'));
+    expect(told).toHaveLength(3);
+  });
+
   it('is still his at a few frames a second, the last ticks of the lock never seen', () => {
     const g = createGlory();
     let seen = false;

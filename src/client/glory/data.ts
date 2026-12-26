@@ -41,6 +41,11 @@ export const SEEN = {
   /** His blood is thrown this many times as hard as before the killer's lens, the burst and what one joint bleeds; the joint the burst leaves from. */
   WIDE: [2.4, 1.15],
   HEAD: J.HEAD,
+  /** Times a Hunter's hand or boot is sent again, for his own longer bones to bring it to the foe. */
+  PASSES: 2,
+  /** A dead xeno's tail comes down over these ticks past the kill, turned out to his side and curled on the floor (Lash). */
+  LIMP: [3, 24],
+  TRAIL: [0, 2, 0, 0, 0.8, 0, 0.25, 0, 0],
 } as const;
 
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
@@ -63,4 +68,23 @@ export const LOOSE = {
   clot: 5,
   /** Under this height a hand is on the floor, and still. */
   floor: 0.14,
+} as const;
+
+/**
+ * A man's keys on a xeno's bones (rig.ts): how far its hips go up on its knees (metres), about the
+ * height `at` and `within`; its ankles up and its soles down (degrees) once they are pitched `from`
+ * on, over `over` degrees, its `toes` bent back under them (left, right); its heels no nearer its hips than `fold`, its ankles bent up or twisted by
+ * `dorsi` degrees at most.
+ */
+export const XENO_FIT = {
+  hips: 0.07,
+  at: 0.53,
+  within: 0.22,
+  ankle: 0.08,
+  sole: 35,
+  from: -45,
+  over: 15,
+  toes: [38, 24],
+  dorsi: 34,
+  fold: 0.275,
 } as const;

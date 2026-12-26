@@ -286,6 +286,10 @@ export const animate = (
           return RESTS[skeletonOf(v?.build ?? 0, v?.look?.role === ROLE.XENO)];
         },
         r.drawn,
+        id =>
+          book.get(id)?.look?.role === ROLE.HUNTER
+            ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
+            : undefined,
       );
       const held =
         r.glory &&

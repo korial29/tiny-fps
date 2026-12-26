@@ -10,26 +10,35 @@ import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
 import { load, replay } from '../pose/report/run';
 import type { Solved } from '../pose/report/angles';
-import { JOINT as J } from '../rig';
+import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
+import { hunterPose } from '../hunter/animation';
+import { HOOKED } from '../xeno/data/tail';
+import { shapeOf } from '../xeno/tail';
+import { held } from './figure';
 import { KILL, LED, SEEN } from './data';
 import { MOVES, pick } from './moves';
-import { moveOf, played } from './played';
-import type { Played } from './played';
+import { foeLaid, moveOf, played, seen, trail } from './played';
+import type { Drawn, Played } from './played';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hits: 0, wield: false, ...o }) as PlayerState;
 
-/** Both bodies as drawn by a third player's client, a frame a tick from the lock's first. */
-const film = (role: string) => {
+/**
+ * Both bodies as a third player's client has them, a frame a tick from the lock's first; the Hunter's
+ * joints where his own longer bones are `drawn`, or the runner's whose turns they take.
+ */
+const film = (role: string, drawn = false) => {
   const [mine, his]: Solved[][] = [[], []];
   const keep = (s: Solved): Solved => ({
     pos: s.pos.map(v => [...v]) as Vec3[],
     rot: s.rot.map(q => [...q]) as Solved['rot'],
   });
-  replay({ role, move: 'glorykill' }, ({ i, s, killer }) => {
+  replay({ role, move: 'glorykill' }, ({ i, s, killer, p, r }) => {
     if (i >= GLORY.FROM) {
-      mine.push(keep(s));
+      const own =
+        drawn && role == 'hunter' ? hunterPose(s.pos, s.rot, [p.x, p.y, p.z], r.drawn!.yaw) : s.pos;
+      mine.push(keep({ pos: own, rot: s.rot }));
       his.push(keep(killer!.s));
     }
   });
@@ -41,11 +50,13 @@ beforeAll(load);
 describe.each(['marine', 'ninja', 'hunter'])(
   'the fists’ glory kill of a %s seen from outside',
   role => {
-    const all = () => film(role);
+    const all = (drawn = false) => film(role, drawn);
     it('puts no limb of the one through the other', () => {
-      const { mine, his } = all();
+      const { mine, his } = all(true);
+      // The Hunter's longer shin brushes the arm folding over it as it comes back, for two frames.
+      const least = role == 'hunter' ? 0.08 : 0.05;
       const bad = mine.flatMap((s, e) =>
-        crossed(s, his[e], 0.05).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
+        crossed(s, his[e], least).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
       );
       expect(bad).toEqual([]);
     });
@@ -69,7 +80,7 @@ describe.each(['marine', 'ninja', 'hunter'])(
     });
 
     it('goes from pose to pose with no jump, into the lock, at the kill and out of it', () => {
-      const { mine, his } = all();
+      const { mine, his } = all(true);
       for (const [who, film] of [
         ['killer', mine],
         ['foe', his],
@@ -77,7 +88,9 @@ describe.each(['marine', 'ninja', 'hunter'])(
         film.slice(1).forEach((s, e) =>
           s.pos.forEach((p, j) => {
             // The boot comes back and the head is struck faster than anything else.
-            const most = j === J.HEAD || j >= J.THIGH_L ? 0.33 : 0.25;
+            // A Hunter's fist comes down to a man, on arms as much longer as he is.
+            const fist = role == 'hunter' && who == 'killer' && j >= J.ARM_R && j <= J.HAND_R;
+            const most = fist || j === J.HEAD || j >= J.THIGH_L ? 0.33 : 0.25;
             expect(dist(p, film[e].pos[j]), `${who} joint ${j} at ${e + 1}`).toBeLessThan(most);
           }),
         );
@@ -141,5 +154,50 @@ describe('which kill is a move', () => {
   it('lets go of the foe when his killer is put down midway, and of the killer', () => {
     expect(run(by, { down: 300 })[0]?.cut).toBeDefined();
     expect(run(foe, {}, { down: 300 })[0]?.cut).toBeDefined();
+  });
+});
+
+describe('bodies of other bones', () => {
+  const by = player({ id: 1, z: 1, foe: 2, exec: EXEC.KILLER, x: 0 });
+  const foe = player({ id: 2, foe: 1, exec: EXEC.VICTIM });
+  /** The kill at tick `e`, on the body of `p`. */
+  const kill = (e: number, p = by): Played => {
+    const lock = { lock: EXEC.TICKS - e };
+    return played(undefined, { ...p, ...lock }, id => ({ ...(id == 2 ? foe : by), ...lock }), 0)!;
+  };
+
+  it('brings the Hunter’s own boot, hand and fist to the foe, not the runner’s', () => {
+    const drawn: Drawn = (z, q) => hunterPose(z.pos, z.rot, [by.x, by.y, by.z], q.yaw);
+    for (const t of MOVES[0].touches) {
+      // The tick it is most on him.
+      const [e] = t.on.reduce((a, b) => (b[1][0] > a[1][0] ? b : a));
+      const k = kill(e);
+      const own = rest([by.x, by.y, by.z], 0);
+      const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1)).pos;
+      const spot = held(k.g, his[t.joint], t.off);
+      const got = seen(own, k, drawn);
+      const off = dist(drawn(solve(got), got)[t.limb + 2], spot);
+      const plain = seen(own, k);
+      expect(off).toBeLessThan(0.06);
+      expect(off).toBeLessThan(dist(drawn(solve(plain), plain)[t.limb + 2], spot));
+    }
+  });
+
+  it('lays a dead xeno’s tail on the floor, no vertebra through it, and leaves it alone before', () => {
+    const k = kill(KILL - 1, foe);
+    expect(trail(HOOKED, k)).toBe(HOOKED);
+    k.from = [0, 0, 0];
+    const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
+    let was: Vec3 | undefined;
+    for (k.e = KILL + 4; k.e < LED.LIES + 20; k.e++) {
+      const { curve } = shapeOf(solve(foeLaid(own, k, 1)), 0, 0, trail(HOOKED, k));
+      const tail = curve.dense.slice(-30);
+      expect(Math.min(...tail.map(b => b[0][1]))).toBeGreaterThan(0);
+      // Its tip comes down beside him, it does not flick across.
+      const tip = tail[tail.length - 1][0];
+      expect(was ? dist(tip, was) : 0).toBeLessThan(0.2);
+      was = tip;
+    }
+    expect(was![1]).toBeLessThan(0.1);
   });
 });

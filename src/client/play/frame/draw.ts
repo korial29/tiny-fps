@@ -27,7 +27,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     hunt,
     botcam,
     team,
-    parts: { tracer, body, doors, melee, button, lamps, wrecks, glory },
+    parts: { tracer, beast, body, doors, melee, button, lamps, wrecks, glory },
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
@@ -68,6 +68,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     for (const [id, pose, curls] of glory.pins()) {
       rd.pin?.(id, pose, curls);
     }
+    glory.bleed((at, n, speed, dir, foe, near) => tracer.gore(at, n, speed, dir, beast(foe), near));
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
     const loading = s.step < STEPS.length && s.loads.busy(now);
     const painted = rd.frame(

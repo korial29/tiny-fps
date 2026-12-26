@@ -249,7 +249,7 @@ export const createTracer = (): Tracer => {
     spit(at) {
       sparks.push({ p: at, v: [rnd(), rnd() + 2, rnd()], age: 0 });
     },
-    gore(at, n, speed = 2, dir, acid) {
+    gore(at, n, speed = 2, dir, acid, near) {
       for (let i = 0; i < n; i++) {
         // Thrown along `dir` (m/s) on top of the spray, when the blow has a way.
         const v: Vec3 = [
@@ -257,7 +257,7 @@ export const createTracer = (): Tracer => {
           rnd() * speed + speed * 0.8 + (dir?.[1] ?? 0),
           rnd() * speed + (dir?.[2] ?? 0) * (0.6 + 0.4 * Math.abs(rnd())),
         ];
-        sparks.push({ p: at, v, age: 0, blood: true, acid });
+        sparks.push({ p: at, v, age: 0, blood: true, acid, near });
       }
       sparks = sparks.slice(-MAX * SPARKS);
     },

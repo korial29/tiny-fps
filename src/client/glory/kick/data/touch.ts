@@ -43,6 +43,78 @@ export const TOUCHES: readonly Touch[] = [
   },
 ];
 
+/**
+ * Seen from his eyes alone (the user, 2026-12-26: the blood was weak): spat out as the boot lands,
+ * a dense burst that goes with the fist, across and at the lens, then his neck in three beats, each
+ * weaker. 150 drops at once at most: the burst the others see has 140.
+ */
+export const SPURTS: Move['spurts'] = [
+  {
+    at: BOOT + 1,
+    over: 3,
+    drops: 18,
+    joint: J.HEAD,
+    path: [
+      [0, -0.12, 0.03],
+      [0.02, -0.16, -0.02],
+    ],
+    way: [0.1, -1.5, -0.2],
+    scatter: 0.7,
+    near: [0.1, 0.26],
+  },
+  {
+    at: 88,
+    over: 3,
+    drops: 150,
+    path: [
+      [0.16, -0.12, 1.33],
+      [-0.26, -0.4, 1.2],
+    ],
+    way: [-1.1, -0.45, -0.1],
+    scatter: 0.75,
+    near: [0.14, 0.46],
+  },
+  {
+    at: 91,
+    over: 4,
+    drops: 18,
+    joint: J.NECK,
+    path: [
+      [0, 0, 0.06],
+      [0, 0, 0.06],
+    ],
+    way: [0.3, -0.5, 2.6],
+    scatter: 0.45,
+    near: [0.2, 0.45],
+  },
+  {
+    at: 99,
+    over: 5,
+    drops: 14,
+    joint: J.NECK,
+    path: [
+      [0, 0, 0.06],
+      [0, 0, 0.06],
+    ],
+    way: [-0.2, 0.3, 2.1],
+    scatter: 0.4,
+    near: [0.2, 0.45],
+  },
+  {
+    at: 109,
+    over: 6,
+    drops: 9,
+    joint: J.NECK,
+    path: [
+      [0, 0, 0.05],
+      [0, 0, 0.05],
+    ],
+    way: [0.2, 0.7, 1.1],
+    scatter: 0.35,
+    near: [0.2, 0.45],
+  },
+];
+
 /** A fist but for the hand that opens to take him by the neck. */
 export const CURLS: Move['curls'] = [
   [0, [0.8, 0.9]],

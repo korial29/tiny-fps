@@ -9,7 +9,8 @@ import { LIMB } from '../../src/shared/types';
 import { disarmed } from '../../src/client/soldier/disarm';
 import { kit } from '../../src/client/classes/kit';
 import type { Vec3 } from '../shots-types';
-import { cfg, w, h } from './config';
+import { ROLE } from '../../src/shared/kit';
+import { cfg, foeRole, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
 
@@ -62,6 +63,9 @@ export const gloryFrame = (
   for (const [id, pose, curls] of glory?.pins() ?? []) {
     rd.pin?.(id, pose, curls);
   }
+  glory?.bleed?.((at, n, speed, dir, _, near) =>
+    st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),
+  );
   st.tracer.update(st.dt);
   const own = {
     at: [me.x, me.y + eyeHeight(me), me.z] as Vec3,

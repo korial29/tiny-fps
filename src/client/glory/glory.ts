@@ -10,11 +10,12 @@ import { add, mix } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { rest, solve } from '../rig';
 import type { Pose } from '../rig';
+import { clamp } from '../../shared/maths/clamp';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, NECK } from './data';
-import { blended, figure, held, spot } from './figure';
+import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
 import { pick } from './moves';
 import { at, knocked, over } from './track';
@@ -41,6 +42,8 @@ interface Kill {
   g: Stage;
   /** Where the killer was at the kill: he is free to walk from there, and takes his view along. */
   from?: Vec3;
+  /** The drops each of the move's spurts has let out. */
+  shed: number[];
   /** Let go of before the kill: ticks since. */
   cut?: number;
 }
@@ -67,6 +70,10 @@ export interface Glory {
   pins(): [id: number, pose?: (own: Pose) => Pose, curls?: number[]][];
   /** The move under way, for its sounds. */
   readonly move: Move | undefined;
+  /** The move's blood since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
+  bleed(
+    gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
+  ): void;
 }
 
 export const createGlory = (): Glory => {
@@ -122,7 +129,14 @@ export const createGlory = (): Glory => {
           }
           const fate = fateOf(me.id, foe.id, me.hits);
           const yaw = Math.atan2(-(foe.x - me.x), -(foe.z - me.z));
-          k = { move: pick(fate), foe: foe.id, fate, e, g: { o: [foe.x, foe.y, foe.z], yaw } };
+          k = {
+            move: pick(fate),
+            foe: foe.id,
+            fate,
+            e,
+            g: { o: [foe.x, foe.y, foe.z], yaw },
+            shed: [],
+          };
           bones = rest();
         } else {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
@@ -224,3 +238,40 @@ export const createGlory = (): Glory => {
     },
   };
 };
+    bleed(gore) {
+      if (!k || k.cut !== undefined) {
+        return;
+      }
+      const { move, e, g, shed, fate, from } = k;
+      let his: ReturnType<typeof solve> | undefined;
+      move.spurts.forEach((s, i) => {
+        // The kill's own wait for it: the ticks run a little ahead of the snapshots.
+        if (e < s.at || (s.at >= KILL && !from)) {
+          return;
+        }
+        const due = Math.round(s.drops * clamp((e - s.at + 1) / s.over, 0, 1));
+        his ??= solve(foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!));
+        for (let n = shed[i] ?? 0; n < due; n += LOOSE.clot) {
+          const u = n / s.drops;
+          const off = s.path[0].map((a, c) => a + (s.path[1][c] - a) * u) as [
+            number,
+            number,
+            number,
+          ];
+          // No two clots go the same way.
+          const by = 1 + 0.45 * drift(7 * n, fate, 70 + i);
+          gore(
+            s.joint === undefined ? spot(g, off) : add(his.pos[s.joint], way(g, off)),
+            Math.min(LOOSE.clot, due - n),
+            s.scatter,
+            way(
+              g,
+              s.way.map(c => c * by),
+            ),
+            k!.foe,
+            s.near && s.near[0] + (s.near[1] - s.near[0]) * drift(5 * n, fate, 80 + i) ** 2,
+          );
+        }
+        shed[i] = due;
+      });
+    },

@@ -38,4 +38,6 @@ export const LOOSE = {
   breath: 2.3,
   /** Under this height a hand is on the floor, and still. */
   floor: 0.14,
+  /** Drops of blood that leave from one place together. */
+  clot: 5,
 } as const;

@@ -61,6 +61,22 @@ export interface Knock {
   throw: readonly [number, number, number, number];
 }
 
+/** Blood out of the foe, seen by his killer alone, in the game's own drops (beams/ gore()). */
+export interface Spurt {
+  /** The tick it starts on, the ticks it takes, and its drops: the renderer keeps 192 in all, the newest. */
+  at: number;
+  over: number;
+  drops: number;
+  /** The line its source runs along meanwhile: from this joint of the foe's, else from the stage's feet. */
+  joint?: number;
+  path: readonly [Spot, Spot];
+  /** The way it is thrown on the stage, m/s, and how far it scatters off it. */
+  way: Spot;
+  scatter: number;
+  /** The least and the most of its size a drop keeps close to the lens, where the game's shrink to a tenth. */
+  near?: readonly [number, number];
+}
+
 export interface Move {
   name: string;
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
@@ -68,6 +84,8 @@ export interface Move {
   killer: Figure;
   foe: Figure;
   touches: readonly Touch[];
+  /** In place of the blood the others see (soldier/animate.ts). */
+  spurts: readonly Spurt[];
   /** The killer's hands, left and right: 0 flat to 1 a fist. */
   curls: Track;
   /** And the foe's. */

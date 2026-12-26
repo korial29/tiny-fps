@@ -2,7 +2,7 @@
 import type { Move } from '../types';
 import { FOE, FOE_CURLS } from './data/foe';
 import { KILLER } from './data/killer';
-import { AFTER, CUES, CURLS, TOUCHES } from './data/touch';
+import { AFTER, CUES, CURLS, SPURTS, TOUCHES } from './data/touch';
 import { VIEW } from './data/view';
 
 export const KICK: Move = {
@@ -11,6 +11,7 @@ export const KICK: Move = {
   killer: KILLER,
   foe: FOE,
   touches: TOUCHES,
+  spurts: SPURTS,
   curls: CURLS,
   foeCurls: FOE_CURLS,
   cues: CUES,

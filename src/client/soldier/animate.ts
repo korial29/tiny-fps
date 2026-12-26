@@ -380,7 +380,8 @@ export const animate = (
       r.fist = victim(p) ? !!foe && !foe.wield : !!r.fist && !!p.down;
       if (victim(p) && victim(r.p)) {
         const was = EXEC.TICKS - r.p.lock! < EXECUTE.KNEEL[0];
-        if (was && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
+        // His own fists' killer sees the move's blood instead (glory/).
+        if (was && !r.pinned && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
           // The Dictator is on his knees already.
           const sunk = r.deed ? SUNK : 0;
           const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25) - sunk, p.z];
@@ -396,7 +397,9 @@ export const animate = (
         const head = r.s?.pos[J.HEAD];
         const neck: Vec3 =
           r.fist && head ? [head[0], head[1] + 0.1, head[2]] : [p.x, p.y + 1.05, p.z];
-        if (r.fist) {
+        if (r.pinned) {
+          // The move's (glory/).
+        } else if (r.fist) {
           tracer?.gore?.(neck, PUMMEL.BURST[0], PUMMEL.BURST[1], undefined, xeno);
         } else {
           tracer?.gore?.(neck, EXECUTE.NECK, 3.5, undefined, xeno);

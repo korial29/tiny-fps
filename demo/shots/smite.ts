@@ -1,5 +1,5 @@
 // The `smites` script: an own melee blow landed at each [second, i] (i: 0 a hit, 1 a heavy one, 2 a
-// kill), told as a match tells it (melee/index.ts): the own striking hand held (Body.halt()), the
+// kill; 3: an own parry, as net.ts tells it), told as a match tells it (melee/index.ts): the own striking hand held (Body.halt()), the
 // `zap` foe held then thrown back (Tracer.smote()) and the camera's kick (Effects.smite()). The
 // shots page runs no melee detection: the script says when the blow lands.
 import { cfg } from './config';
@@ -15,8 +15,15 @@ const melee = Object.values(
 /** The script's blows that land in this frame (from `was` to st.elapsed seconds). */
 export const smiteFrame = (was: number) => {
   for (const [t, i] of cfg.smites ?? []) {
+    if (!(was < t && t <= st.elapsed)) {
+      continue;
+    }
+    if (i === 3) {
+      st.own?.parried();
+      continue;
+    }
     const hold = melee?.HOLD?.[i];
-    if (hold === undefined || !(was < t && t <= st.elapsed)) {
+    if (hold === undefined) {
       continue;
     }
     (st.own as { halt?: (s: number) => void } | undefined)?.halt?.(hold);

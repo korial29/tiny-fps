@@ -40,7 +40,7 @@ export interface Kit {
   dashes: number;
   /** A dash's burst, m/s: its length goes with it, the burst's ticks being everyone's. */
   dash: number;
-  /** Swing ticks the katana runs down per step. */
+  /** Swing ticks a swing runs down per step, the katana's cuts apart: they go one a step for all (gun/swing.ts). */
   haste: number;
   /** What the racks fill and the packs top up to: the gun's shots, the rail gun's lightning, the rifle's rounds. */
   ammo: number;

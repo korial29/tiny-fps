@@ -31,13 +31,13 @@ import { toward } from '../../bot/geometry';
 import { SHOCK_KNOCK, SHOCK_TICKS } from '../../constants/blade';
 import { PLAYER_R, TICK_HZ } from '../../constants/core';
 import { STUMBLE_TICKS } from '../../constants/movement';
-import { forward, stumble } from '../../physics';
+import { forward } from '../../physics';
 import { FRAG } from '../../protocol/text';
 import { CUT } from '../../types';
 import { ray } from '../../world';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
-import { apart, meets, sees, stalk, wound } from './body';
+import { apart, knock, meets, sees, stalk, wound } from './body';
 
 /** Metres over or under his feet his blows still meet a body. */
 const LEVEL = 1.5;
@@ -58,7 +58,7 @@ const heavy = (room: Room, throne: Throne, boss: Player, up: readonly Player[]):
   const met = up.filter(r => meets(room, p, r.state, throne.aim, HEAVY_REACH, HEAVY_ARC, LEVEL));
   for (const foe of met) {
     if (wound(room, boss, foe, HEAVY_HIT, FRAG.BLADE, fx, fz)) {
-      stumble(foe.state, fx, fz, SHOCK_TICKS, SHOCK_KNOCK * 2);
+      knock(boss, foe, fx, fz, SHOCK_TICKS, SHOCK_KNOCK * 2);
       foe.state.zap = true;
     }
   }
@@ -99,7 +99,7 @@ const charge = (
   );
   for (const foe of met) {
     if (wound(room, boss, foe, CHARGE_HIT, FRAG.BLADE, fx, fz)) {
-      stumble(foe.state, fx, fz, STUMBLE_TICKS);
+      knock(boss, foe, fx, fz, STUMBLE_TICKS);
       foe.state.zap = false;
     }
   }

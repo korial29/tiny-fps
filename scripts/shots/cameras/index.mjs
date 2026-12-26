@@ -26,6 +26,7 @@ import {
 } from './itch.mjs';
 import dread, { dreadScale } from './dread.mjs';
 import kaze, { kazeScale } from './kaze.mjs';
+import dreadActs from './dread-acts.mjs';
 import dreadYard from './dread-yard.mjs';
 import jarlDen from './jarl-den.mjs';
 import kazeNave from './kaze-nave.mjs';
@@ -80,6 +81,8 @@ export const TARGETS = {
   'kaze-nave': kazeNave,
   // Kazehime's acts in it (demo/shots-goddess.ts).
   'kaze-acts': kazeActs,
+  // The Dreadnought's acts in its yard (demo/shots-machine.ts).
+  'dread-acts': dreadActs,
   // Marketing pictures for the itch.io page (itch.mjs).
   'itch-cover': itchCover,
   'itch-og': itchOg,

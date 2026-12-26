@@ -95,7 +95,7 @@ export const idle = (T: number, core: boolean): Bits => {
     },
     ...{ nx: n(26, 3, 0.5) - 1.2 * lean, ny: scan(T * (core ? 1.5 : 1)) },
     ...{
-      rx: n(27, 2.4, 0.33),
+      rx: n(27, 2.4, 0.43),
       ry: n(28, 2, 0.4),
       rz: n(29, 1.8, 0.29),
       ex: n(30, 5, 0.36 * q),

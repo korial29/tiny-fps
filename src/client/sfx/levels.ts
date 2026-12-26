@@ -45,6 +45,25 @@ export const LOUD: Record<number, number> = {
   [SOUND.JARL_CUT_WIND]: 3,
   [SOUND.JARL_POUNCE]: 3,
   [SOUND.JARL_HOWL_WIND]: 3,
+  // The Dreadnought's (2026-12-25), the same way: its burst and its missiles under what it tells next.
+  [SOUND.DREAD_WAKE]: 1,
+  [SOUND.DREAD_STEP]: 4,
+  [SOUND.DREAD_LIMP]: 4,
+  [SOUND.DREAD_SPIN]: 3,
+  [SOUND.DREAD_SPRAY]: -1,
+  [SOUND.DREAD_RACKS]: 3,
+  [SOUND.DREAD_LAUNCH]: -2,
+  [SOUND.DREAD_WHISTLE]: -1,
+  [SOUND.DREAD_BLAST]: -1,
+  [SOUND.DREAD_STOMP_WIND]: 3,
+  [SOUND.DREAD_VENT]: 1,
+  [SOUND.DREAD_HORN]: 3,
+  [SOUND.DREAD_RATCHET]: 3,
+  [SOUND.DREAD_CHARGE]: 3,
+  [SOUND.DREAD_HUM]: 0,
+  [SOUND.DREAD_DULL]: -5,
+  [SOUND.DREAD_BRIGHT]: -4,
+  [SOUND.DREAD_DEATH]: 2,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -97,4 +116,6 @@ export const GROUP =
   // BOSS_ASSEMBLE to BOSS_BLOW: his shell of stones, with the weapons.
   '22222222222222' +
   // JARL_ROAR to JARL_HOWL: the Jarl's fight, with the weapons; his steps with the moves.
-  '21222222222222222222222';
+  '21222222222222222222222' +
+  // DREAD_WAKE to DREAD_DEATH: the Dreadnought's fight, with the weapons; its steps with the moves.
+  '2112222222222222222222222';

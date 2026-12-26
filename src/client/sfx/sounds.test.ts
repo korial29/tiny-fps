@@ -24,6 +24,7 @@ describe('the sounds of the game', () => {
       SOUND.TESLA_SNARL,
       SOUND.BARGE_ENGINE,
       SOUND.JARL_AXE,
+      SOUND.DREAD_HUM,
     ]);
   });
 
@@ -51,8 +52,16 @@ describe('the sounds of the game', () => {
       // of his shell's, the spiral lasts its throw and the light he gathers its 4.2 s (2026-12-25).
       const shell =
         (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
-        (id >= SOUND.BOSS_WARN && id <= SOUND.JARL_HOWL);
-      const long = id == SOUND.BOSS_SPIRAL || id == SOUND.BOSS_GATHER;
+        (id >= SOUND.BOSS_WARN && id <= SOUND.DREAD_DEATH);
+      // The Dreadnought's burst lasts its 3 s, its steam and its end nearly as long.
+      const long = [
+        SOUND.BOSS_SPIRAL,
+        SOUND.BOSS_GATHER,
+        SOUND.DREAD_SPRAY,
+        SOUND.DREAD_VENT,
+        SOUND.DREAD_RAM,
+        SOUND.DREAD_DEATH,
+      ].some(l => l == id);
       expect(s.length).toBeLessThan(
         (long
           ? 4.6

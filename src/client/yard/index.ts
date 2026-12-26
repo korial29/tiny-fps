@@ -13,6 +13,8 @@ import { marks } from './marks';
 import { around } from './sky';
 import { walls } from './walls';
 
+export { createBattle } from '../boss/dread/battle';
+
 /** The yard's pieces in the palette `pal`: those on the city's whole program, those on the simple one. */
 export const yard = (pal: Vec3[]): Pick<Shop, 'full' | 'flat'> => {
   const keys = pal.map(String);

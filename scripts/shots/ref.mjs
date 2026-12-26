@@ -50,6 +50,7 @@ export const HARNESS_FILES = [
   'demo/shots-jarl.ts',
   'demo/shots-held.ts',
   'demo/shots-raid.ts',
+  'demo/shots-machine.ts',
   'demo/shots-dread.ts',
   'demo/shots-goddess.ts',
   'demo/shots-kaze.ts',

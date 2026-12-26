@@ -6,12 +6,23 @@ import { STORY_KEYS } from '../story/keys';
 import { loadStory } from '../story/load';
 import { createActors, firesAt, poseAt } from './actors';
 import type { Cel } from './actors';
-import { ACTING, ASH, LAYOUT_W, MOTION, MOTION_FPS } from './data';
+import { ACTING, ASH, LAYOUT_W, MOTION_FPS } from './data';
+import { FIGHTERS, actingOf, framingOf, motionOf } from './fighters';
 import { createMotion } from './motion';
 
 const NAME = 'briefing-assault';
 /** The briefings with soldiers running and firing. */
 const BATTLES = ['briefing-assault', 'briefing-defence'] as const;
+/** The assault with a faction's own fighters (the user, 2026-12-25), and the other scenes with them. */
+const FACTIONS = ['briefing-assault-krigare', 'briefing-assault-hyoko'] as const;
+const OTHERS = [
+  'briefing-defence-krigare',
+  'briefing-defence-hyoko',
+  'briefing-frontier-krigare',
+  'briefing-frontier-hyoko',
+  'briefing-raid-krigare',
+  'briefing-raid-hyoko',
+] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
@@ -19,6 +30,8 @@ const MINUTE = 60 * MOTION_FPS;
 /** Every briefing with figures. */
 const SCENES = [
   ...BATTLES,
+  ...FACTIONS,
+  ...OTHERS,
   'briefing-uprising',
   'briefing-raid',
   'briefing-frontier',
@@ -42,7 +55,7 @@ const load = async (
     cels,
     still,
     palette: pick[0],
-    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, ACTING[name]),
+    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, actingOf(name)!),
   };
 };
 
@@ -52,7 +65,7 @@ const player = ({ name, w, still, actors }: Awaited<ReturnType<typeof load>>) =>
   const m = createMotion(
     actors.quiet,
     w,
-    MOTION[name].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
+    motionOf(name).map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
   );
   const out = still.slice();
   return (n: number) => {
@@ -62,6 +75,117 @@ const player = ({ name, w, still, actors }: Awaited<ReturnType<typeof load>>) =>
     return out;
   };
 };
+
+describe('the assault with a faction’s own fighters', () => {
+  it.each(FACTIONS)('keeps the scene’s lights, framing, flags and rivals: %s', name => {
+    expect(motionOf(name)).toBe(motionOf(NAME));
+    expect(framingOf(name)).toEqual({ keep: 330, corner: false });
+    const rivals = ['colours', 'banner', 'port', 'gunner', 'sentry'];
+    const all = actingOf(name)!;
+    expect(all.slice(0, 5)).toEqual(acts.filter(a => rivals.includes(a.who)));
+    expect(all.slice(5)).toEqual(FIGHTERS[name]);
+    expect(actingOf(NAME)).toEqual(acts);
+  });
+
+  it.each([
+    ['briefing-assault-krigare', 'bolt', 2],
+    ['briefing-assault-hyoko', 'arrow', 4],
+  ] as const)('has a cel for every pose, all of them shown: %s', async (name, shot, states) => {
+    const { cels } = await load(ROLE.MARINE, undefined, name);
+    for (const act of actingOf(name)!) {
+      const { poses } = cels.figures[act.who];
+      const seen = new Set(Array.from({ length: MINUTE }, (_, n) => poseAt(act, n, poses.length)));
+      expect([...seen].sort((a, b) => a - b)).toEqual([...poses.keys()]);
+    }
+    expect(cels.figures.point.poses).toHaveLength(4 * states);
+    expect(cels.figures[shot].poses[1][4]).toBe(''); // between two shots, the sky is empty
+  });
+
+  it.each(FACTIONS)('runs all three at their own pace, and shoots as the arm lets go: %s', name => {
+    const at = (who: string) => FIGHTERS[name].find(a => a.who == who)!;
+    const steps = ['rear', 'lead', 'point'].map(who =>
+      Array.from({ length: MINUTE }, (_, n) => {
+        const [a, b] = [n, n + 1].map(k => poseAt(at(who), k, 4) % 4);
+        return (b - a + 4) % 4;
+      }),
+    );
+    for (const [i, s] of steps.entries()) {
+      expect(Math.max(...s)).toBe(1);
+      expect(s.filter(Boolean).length / 60).toBeGreaterThan(4.5);
+      expect(s.filter(Boolean).length / 60).toBeLessThan(6);
+      for (const other of steps.slice(i + 1)) {
+        expect(s.filter((v, n) => v && other[n]).length).toBeLessThan(
+          s.filter(Boolean).length * 0.6,
+        );
+      }
+    }
+    const shot = FIGHTERS[name].at(-1)!;
+    const left = [...Array(MINUTE).keys()].filter(n => poseAt(shot, n, 5) == 2);
+    expect(left.length).toBeGreaterThan(10);
+    for (const n of left) {
+      expect(Math.floor(poseAt(at('point'), n + 1, 4) / 4)).toBe(1);
+      expect([1, 2, 3].map(k => poseAt(shot, n + k, 5))).toEqual([0, 3, 4]);
+    }
+  });
+});
+
+describe('the other scenes with a faction’s own fighters', () => {
+  it.each(OTHERS)(
+    'keep the lights, the framing and the others; every pose shows: %s',
+    async name => {
+      const scene = name.slice(0, name.lastIndexOf('-'));
+      expect(motionOf(name)).toBe(motionOf(scene));
+      expect(framingOf(name)).toEqual(framingOf(scene));
+      const own = FIGHTERS[name];
+      const others = ACTING[scene].filter(a => !own.some(o => o.who == a.who));
+      expect(actingOf(name)).toEqual([...others, ...own]);
+      const { cels } = await load(ROLE.MARINE, undefined, name);
+      expect(Object.keys(cels.figures).sort()).toEqual(
+        actingOf(name)!
+          .map(a => a.who)
+          .sort(),
+      );
+      for (const act of own) {
+        const { poses } = cels.figures[act.who];
+        const seen = new Set(
+          Array.from({ length: MINUTE }, (_, n) => poseAt(act, n, poses.length)),
+        );
+        expect([...seen].sort((a, b) => a - b)).toEqual([...poses.keys()]);
+      }
+    },
+  );
+
+  it.each([
+    ['briefing-defence-krigare', 'bolt', 'laser'],
+    ['briefing-defence-hyoko', 'arrow', 'shaft'],
+    ['briefing-raid-krigare', 'bolt', 'ball'],
+    ['briefing-raid-hyoko', 'arrow', 'shaft'],
+  ] as const)('never shoot two together: %s', (name, ...shots) => {
+    const [one, other] = shots.map(who => {
+      const act = FIGHTERS[name].find(a => a.who == who)!;
+      return [...Array(10 * MINUTE).keys()].filter(n => poseAt(act, n, 5) == 2);
+    });
+    const late = new Set(other);
+    expect(one.length).toBeGreaterThan(50);
+    expect(one.filter(n => [-2, -1, 0, 1, 2].some(d => late.has(n + d)))).toEqual([]);
+  });
+
+  it.each(OTHERS)('never move two of ours in step: %s', name => {
+    const ours = FIGHTERS[name].filter(a =>
+      ACTING[name.slice(0, name.lastIndexOf('-'))].some(o => o.who == a.who),
+    );
+    expect(ours.length).toBeGreaterThan(1);
+    const moves = ours.map(a =>
+      Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 9) != poseAt(a, n + 1, 9)),
+    );
+    for (const [i, one] of moves.entries()) {
+      for (const other of moves.slice(i + 1)) {
+        const both = one.filter((v, n) => v && other[n]).length;
+        expect(both).toBeLessThan(one.filter(Boolean).length * 0.5);
+      }
+    }
+  });
+});
 
 describe('the figures of a story picture', () => {
   it.each(SCENES)('leave every pixel outside their rectangles as painted: %s', async scene => {
@@ -80,12 +204,14 @@ describe('the figures of a story picture', () => {
     }
     all.forEach(([x, y, cw, ch]) => open(x, y, cw, ch));
     // Falling ash crosses the whole picture: a fleck a path may change, no more.
-    const falls = MOTION[name].filter(r => r.kind == 'fall');
+    const falls = motionOf(name).filter(r => r.kind == 'fall');
     const flecks = falls.reduce((s, r) => s + Math.round((r.w * k) / ASH.apart), 0);
-    MOTION[name]
+    motionOf(name)
       .filter(r => r.kind != 'fall')
       .forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
-    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length * 0.4);
+    // A third where our own stand apart: the picture without them is one patch, trench to fort.
+    const least = FIGHTERS[name] ? 1 / 3 : 0.4;
+    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length * least);
     const frame = player(it);
     let strayed = 0;
     for (let n = 0; n < 10 * MOTION_FPS; n++) {

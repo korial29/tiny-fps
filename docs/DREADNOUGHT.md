@@ -7,6 +7,9 @@ of fair blows, defeat and surrender) is in [JARL.md](JARL.md) and [BOSS.md](BOSS
 
 - **The attack on Cinder Roof is this fight** (`Rules.boss: 'dreadnought'`), in place of capture the flag and
   its gold champion. The defence of that capital does not change.
+  A save made with that capture the flag pending loads as the fight; a win makes the Terrans surrender.
+  The briefing's words are `BOSS_BRIEFS` and `DREADNOUGHT_ADVICE` (`demo/conquest/story.ts`), read by the
+  Krigare and the Hyoko advisors (`dreadnought-krigare`, `dreadnought-hyoko`).
 - **The place** is a closed part of Highline, the roofs, with solid covers that stop bullets.
 
 ## The body
@@ -44,7 +47,7 @@ Its death: the last execution, then the reactor blows (light and wave, harmless)
 
 ## Telling the player
 
-Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
+Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "CORE BARE · HIT CHEST OR BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
 "GET UNDER THE BEAM".
 
 ## Settled in lot 1 (2026-12-25)
@@ -61,7 +64,26 @@ Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK
   1 s between two attacks.
 - **The arena** was a placeholder on Highline's open plaza; it is the yard now (below), its bounds in `DREAD_LAIRS`.
 - Numbers: `src/shared/boss/dread/data.ts`. Acts: `src/shared/room/boss/dread/`. Walls and floor: `boss/dread/ground.ts`.
-  Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md. It has no music of its own yet: silence.
+  Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md.
+
+## Heard (2026-12-25)
+
+In a lazy chunk of its own (`src/client/sfx/boss/dread-fight.ts`), loaded by `sfx/boss/cue.ts` on the fight's first snapshot, its
+sounds then its music rendered in the page's idle time. A machine: iron, servos, pressure, a few tones. It never speaks.
+
+- **Music** (`dread/songs.ts`): a brass march in C minor over a piston, an anvil and gears, 8-bit. FORTRESS at 105 bpm; CORE half as fast
+  again, a tone up, with a klaxon of two tones that fall.
+- **Its tells** (`dread/fight.ts`, sounds in `dread/data.ts`), each another kind of sound, once, at its hull: a whirr that climbs (gun),
+  two doors and three pips (missiles), a breath of pressure (stomp), a ship's horn (charge), a ratchet (slam), a clean whine up two
+  octaves (laser). Overheated: steam, and twice three bright tones that climb: strike.
+- **The burst** is one sound of 3 s, cut by its knee. A mark whistles for its last 0.6 s, the nearest two at most.
+- **The laser hums**, a loop: its pitch climbs as a beam comes round to the player and drops once it has gone by (`nearing()`).
+- **Its hits** say the plate: a dead knock on the armour, a little higher on the sides, glass that rings on the reactor. One each
+  0.07 s at most, the others' 7 dB under the player's own.
+- **Its steps** follow its model's (`src/client/dread/data/pace.ts`, which its acts read too), one foot dragged in CORE; a little apart
+  from the drawn feet, which step by themselves. `foley.ts` leaves them to it.
+- **Shared** with the other bosses (`blows/common.ts`, `hearing.ts`, `steps.ts`): the empty bar's toll, the shock wave, the two notes of
+  the player it hunts, a tell cut short by a knee.
 
 ## The yard (2026-12-25)
 
@@ -111,4 +133,40 @@ its canopy, crates, ledges, blue's Midtown roof), the yard's come after them; th
   The rams between two parts slide by themselves (`RAMS`).
 - **Vertices** at most: 15,000 far, 50,000 near, 120,000 close (`dread.test.ts`). `dreadKit.steps()` builds it all behind the loading screen.
 - Cameras: `npm run shots -- --target dread --cams wholeq,openback,coreq,deadq,triedq,tornq --pixel`; beside a marine, `--target dread-scale`.
-- **Not wired yet**: `play/entry.ts` loading it and running its steps, `play/net.ts` calling `setDread()` with the snapshot's phase and heat.
+
+## Its acts in motion (2026-12-25)
+
+`src/client/dread/acts/`, played on its runner (`machineOn()` in `deed.ts`) from what the snapshot tells
+(`tellDread()` in `state.ts`, called by `play/net.ts`). `play/entry.ts` loads the chunk and runs `dreadKit.steps()`
+behind the loading screen; the torn plates and the rams are built there too.
+
+- **How it moves**: an act (`fortress.ts`, `core.ts`, `beaten.ts`) wants a stance of 45 channels; each is a servo
+  (`servos.ts`) that runs after it, late and a little past it. A blow (`blows.ts`) is a kick on the servos' speed, so the
+  hull sinks and rings by itself. The rules' clock leads: an act is posed from the ticks it has left.
+- **Feet** (`gait.ts`): prints held in the world, a step at a time, uneven, limping in CORE. The hull turns on its ring apart
+  from its legs. A planted foot goes up on its toes or its heel past its ankle's range; it never slides.
+- **Never still**: the engine's tremor, a head that scans, claws that flex, a worn joint that catches.
+- **Tells**: gun up and level (cover), racks open (move), foot up (stand back), fist over its head (jump the ring), shoulder down (sidestep),
+  sunk with its arms out (crouch under the laser, or take cover). `acts.test.ts` holds the lens, the muzzle, the racks, the foot,
+  the fist, the vents and the reactor to the rules.
+- **Reports**: moves `dread*` in `pose-report` and `motion-report`. The machine has its own settings (`JUDGED` in
+  `pose/report/machine.ts`): its legs are not judged as chains or sides (a flat foot shuts the loop), the barrels' spin is
+  left out, and `periodic` counts from the third time round, since it does not breathe.
+- **Cameras**: `npm run shots -- --target dread-acts --cams dreadgun --frames 100 --fps 20 --warmup 8 --pixel`; `<move>20` is
+  from 20 m, `<move>side`, `<move>back` and `<move>close` go round it. One camera a run.
+
+## What it fires, drawn (2026-12-25)
+
+`src/client/boss/dread/`, in the yard's chunk (`Decor.storm`, `highline.ts`), from the snapshot at the rules' own places and
+sizes: what one sees is what hits. The looks are in its `data.ts`, `battle.test.ts` holds it to `shared/boss/dread/data.ts`.
+
+- `track.ts` reads the snapshots and runs the laser's and the gun's line on between two of them. Everything else is a function
+  of the drawn clock: nothing is stepped, nothing is made in a frame.
+- `beam.ts`: the laser at 1.25 m up to what stops it, its line on the floor, chevrons for the way it will turn, the burn it leaves.
+- `gun.ts`: dashes and arc told, muzzle, tracers from the muzzle to the rule's line, impacts.
+- `salvo.ts`: marks of 1.8 m that fill, a light over each that sinks, the missiles out of the racks and their bursts.
+- `floor.ts`: the stomp's 3.5 m, the slam's ring at `ringR()` and stopped by covers, the charge's lane, the cracks.
+- `heat.ts`: steam and rings that close on the reactor while it vents, the bare core's pulse, hits by plate, the front torn
+  off, the end. `motes.ts`: the 420 sparks and puffs that all of it shares.
+- **See it**: `demo/?conquest=dreadnought&fight=1` (the Hyoko against it; `&faction=krigare`), or the cameras above.
+- **Room**: the yard's frame buffers start at `BOSS_TAIL`, as the den's.

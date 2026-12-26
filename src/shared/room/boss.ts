@@ -202,8 +202,7 @@ const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
     reds
       .filter(r => apart(p.state, r.state) <= SHOCK_R && Math.abs(r.state.y - p.state.y) < SHOCK_R)
       .forEach(r => {
-        throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH);
-        r.by = p.info.id;
+        throwOff(p, r, STUMBLE_TICKS, SHOCK_PUSH);
       });
   }
 };

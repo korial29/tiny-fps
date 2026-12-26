@@ -4,6 +4,8 @@ import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/d
 import { rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { BOSSES } from '../../src/shared/boss/kinds';
+import { BOSS_NAMES } from '../../src/shared/boss/names';
+import { bossAt } from '../../src/client/conquest/data';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { modeName } from '../modes';
@@ -22,11 +24,9 @@ import {
   ADVICE,
   FOE,
   HEADLINE,
+  BOSS_BRIEFS,
+  DREADNOUGHT_ADVICE,
   JARL_ADVICE,
-  JARL_FOE,
-  JARL_NAME,
-  JARL_STAKE,
-  jarlGoal,
   NO_PERK,
   OFFENSIVE_ADVICE,
   OFFENSIVE_GOAL,
@@ -95,30 +95,39 @@ export const streakLineOf = (c: Pick<Conquest, 'role' | 'streak' | 'broke'>): st
   return key ? STREAK_ADVICE[factionKey(c.role)][key] : '';
 };
 
-/** The advisors' words before the Jarl's fight, read: the Krigare hold his cove, and never attack it. */
-const JARL_READ: Readonly<Partial<Record<FactionKey, Reading>>> = {
-  terran: 'jarl-terran',
-  hyoko: 'jarl-hyoko',
+/** A capital's boss. */
+type CapitalBoss = keyof typeof BOSS_BRIEFS;
+
+/** The advisors' words before each capital's boss, read: his own faction holds it, and never attacks it. */
+const BOSS_READ: Readonly<Record<CapitalBoss, Readonly<Partial<Record<FactionKey, Reading>>>>> = {
+  jarl: { terran: 'jarl-terran', hyoko: 'jarl-hyoko' },
+  dreadnought: { krigare: 'dreadnought-krigare', hyoko: 'dreadnought-hyoko' },
 };
+
+/** The capital's boss the match waiting fights, if any. */
+const bossOfPending = (p: Pending) => (p.mode == 'boss' ? bossAt(p.territory) : undefined);
+
+/** The advisors' words before each capital's boss. */
+const BOSS_ADVICE = { jarl: JARL_ADVICE, dreadnought: DREADNOUGHT_ADVICE };
 
 /** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
 export const readingsOf = (c: Conquest): Reading[] => {
   const advice = adviceKeyOf(c.pending!);
   const streak = streakKeyOf(c);
   const faction = factionKey(c.role);
-  const first =
-    c.pending!.mode == 'boss'
-      ? JARL_READ[faction]
-      : advice == 'offensive'
-        ? (`offensive-${faction}` as const)
-        : spokenBy(faction, advice);
+  const boss = bossOfPending(c.pending!);
+  const first = boss
+    ? BOSS_READ[boss][faction]
+    : advice == 'offensive'
+      ? (`offensive-${faction}` as const)
+      : spokenBy(faction, advice);
   return first ? [first, ...(streak ? [spokenBy(faction, `streak-${streak}`)] : [])] : [];
 };
 
 /** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */
 const foeOf = (p: Pending): string =>
-  p.mode == 'boss'
-    ? JARL_FOE
+  bossOfPending(p)
+    ? BOSS_BRIEFS[bossOfPending(p)!].foe
     : p.enemy !== undefined
       ? `${FACTION_NAMES[p.enemy]} troops`
       : p.kind == 'raid'
@@ -128,11 +137,11 @@ const foeOf = (p: Pending): string =>
           : FOE.neutral;
 
 /** What a match is won by, by its mode. */
-export const objectiveOf = (mode: Pending['mode']): string =>
+export const objectiveOf = (mode: Pending['mode'], boss: CapitalBoss = 'jarl'): string =>
   mode == 'offensive'
     ? OFFENSIVE_GOAL
     : mode == 'boss'
-      ? jarlGoal(BOSSES.jarl.time / 60)
+      ? BOSS_BRIEFS[boss].goal(BOSSES[boss].time / 60)
       : mode == 'deathmatch'
         ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
         : mode == 'survival'
@@ -146,9 +155,9 @@ export const objectiveOf = (mode: Pending['mode']): string =>
                 : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
-export const botsOf = (mode: Pending['mode'], bots: number): string =>
+export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 'jarl'): string =>
   mode == 'boss'
-    ? `You and ${BOSSES.jarl.reds - 1} allied bots against the Jarl`
+    ? `You and ${BOSSES[boss].reds - 1} allied bots against ${BOSS_NAMES[boss].replace('The', 'the')}`
     : mode == 'deathmatch'
       ? `${bots - 1} rival fighters`
       : mode == 'survival'
@@ -159,7 +168,7 @@ export const botsOf = (mode: Pending['mode'], bots: number): string =>
 const stakeOf = (c: Conquest, p: Pending): string => {
   const capital = p.territory == CAPITAL[c.role];
   if (p.mode == 'boss') {
-    return JARL_STAKE;
+    return BOSS_BRIEFS[bossOfPending(p)!].stake;
   }
   if (p.kind == 'attack') {
     // A rival's capital: taking it makes the rival surrender (state.ts, collapse()).
@@ -184,20 +193,21 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   const p = c.pending!;
   const rules = rulesOf(c)!;
   const advice = adviceKeyOf(p);
+  const boss = bossOfPending(p);
   const up = p.mode == 'survival' ? undefined : rules.champion;
   return {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
     region: MAPS[rules.map!].name!,
-    // The title page's 'boss' is the Dictator's: the conquest's is the Jarl.
-    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : p.mode == 'boss' ? JARL_NAME : modeName(p.mode),
-    objective: objectiveOf(p.mode),
+    // The title page's 'boss' is the Dictator's: the conquest's is named.
+    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : boss ? BOSS_NAMES[boss] : modeName(p.mode),
+    objective: objectiveOf(p.mode, boss),
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
-    bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!),
+    bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!, boss),
     advice: [
-      p.mode == 'boss'
-        ? JARL_ADVICE[c.role]
+      boss
+        ? BOSS_ADVICE[boss][c.role]
         : advice == 'offensive'
           ? OFFENSIVE_ADVICE[c.role]
           : ADVICE[factionKey(c.role)][advice],

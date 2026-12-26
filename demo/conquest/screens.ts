@@ -25,7 +25,7 @@ import type { ConquestMap } from './map';
 import { recolour } from './recolour';
 import { DONE_TEXT, OVER_TEXT, SCENE_LABELS, VICTORY_LABELS, VICTORY_TEXT } from './story';
 import { factionKey } from './start';
-import { loadStory } from './story/load';
+import { briefingArt, loadStory } from './story/load';
 
 /** Territories held by each faction and by none. */
 export const countsOf = (c: Conquest): { faction: number; n: number }[] => [
@@ -123,12 +123,12 @@ const briefing = (
 ) => {
   const p = c.pending!;
   const scene = sceneOf(p);
+  const art = briefingArt(scene, factionKey(c.role));
   story(
     stage,
     SCENE_LABELS[scene],
-    () =>
-      loadStory(`briefing-${scene}`).then(a => ({ ...a, pick: recolour(a.pick, c.role, p.enemy) })),
-    `briefing-${scene}`,
+    () => loadStory(art).then(a => ({ ...a, pick: recolour(a.pick, c.role, p.enemy) })),
+    art,
   );
   showPortrait(stage, c.role);
   stage.head.innerHTML =

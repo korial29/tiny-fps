@@ -251,6 +251,17 @@ WORDS = {
                 ("Hunt well, chief.", "hˈʌnt, wˈɛl, ʧˈiːf."),
             ]
         ],
+        # Before the Dreadnought's fight (DREADNOUGHT_ADVICE), the Terrans' own capital: none of theirs.
+        "dreadnought-krigare": [
+            [
+                ("Their iron giant stands in its yard!", "ðɛːɹ ˈIən ʤˈIənt, stˈandz ɪn ɪts jˈɑːd!"),
+                ("Its front laughs at your fire.", "ɪts fɹˈʌnt lˈɑːfs at jɔː fˈIə."),
+                (
+                    "Get round it, break its back, and tear out that burning heart!",
+                    "ɡˈɛt ɹˈWnd ɪt, bɹˈAk ɪts bˈak, and tˈɛːɹ ˈWt ðˌat bˈɜːnɪŋ hˈɑːt!",
+                ),
+            ]
+        ],
     },
 }
 # Each advisor: Kokoro's voices and their share, the tempo heard, and

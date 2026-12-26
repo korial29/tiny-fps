@@ -128,7 +128,7 @@ const cross = (room: Room, throne: Throne, boss: Player, up: readonly Player[]):
     if (apart(p, q) <= DIVE.r && q.y < p.y + 2 && q.y + heightOf(q) > p.y) {
       const [fx, fz] = forward(throne.kaze.lane!.yaw);
       if (wound(room, boss, foe, DIVE.hit, FRAG.BLADE, fx, fz, ARM.KATANA)) {
-        throwOff(p, q, DIVE.stun, DIVE.push);
+        throwOff(boss, foe, DIVE.stun, DIVE.push);
       }
       throne.kaze.met = true;
     }

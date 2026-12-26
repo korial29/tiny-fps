@@ -267,6 +267,8 @@ describe('the Dreadnought: FORTRESS', () => {
     expect(f.until(ACT.STOMP, stay)).toBeGreaterThanOrEqual(STOMP.wind - 1);
     expect(f.reds[0].state.hp).toBe(HP_MAX - STOMP.hit);
     expect(f.reds[0].state.stun).toBeGreaterThan(0);
+    // The stumble is the boss's: his banner must not say the player tackled anyone (beats.ts).
+    expect(f.reds[0].by).toBe(f.boss.info.id);
     const { x } = f.reds[0].state;
     f.live(20);
     expect(f.reds[0].state.x).toBeGreaterThan(x + 1);
@@ -298,6 +300,7 @@ describe('the Dreadnought: CORE', () => {
       expect(x - f.boss.state.x).toBeGreaterThan(8);
       expect(f.reds[0].state.hp).toBe(side ? HP_MAX : HP_MAX - RAM.hit);
       expect(!!f.reds[0].state.stun).toBe(!side);
+      expect(f.reds[0].by === f.boss.info.id).toBe(!side);
     }
   });
 

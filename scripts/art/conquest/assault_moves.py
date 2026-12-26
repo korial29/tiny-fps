@@ -22,25 +22,26 @@ ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False), *(Actor
           *(Actor(who, 4, False) for who in WATCH), *(Actor(who, 4, who != 'rear') for who in RUNNERS))
 
 
-def scene(pic, bare, armed, men, act):
+def scene(pic, bare, armed, men, act, ours=True):
+    """`ours`: with our six marines (False: the factions' versions, assault_fighters.py, lay their own)."""
     out = bare.copy()
     shooting = act.firing or ()
     y = np.mgrid[0:H, 0:W][0]
     # Whoever is in the picture's own pose is the picture's, ground and all, but for what the shots light.
-    zones = dict(zip(('banner', 'colours'), cloths())) | {who: spread(m, 2) for who, m in men.items()}
+    zones = dict(zip(('banner', 'colours'), cloths())) | {who: spread(m, 2) for who, m in men.items() if ours or who in GUNNERS}
     own_pose = np.logical_or.reduce([m for who, m in zones.items() if not act.pose(who) and who not in shooting])
-    for who, (waist, _) in WAISTS.items():
+    for who, (waist, _) in WAISTS.items() if ours else ():
         own_pose |= zones[who] & (y >= waist)
     own_pose &= ~lit()
     out[own_pose] = pic[own_pose]
     flags(out, pic, act)
     for who in GUNNERS:
         gunner(out, pic, men[who], who in shooting)
-    for who in WATCH:
+    for who in WATCH if ours else ():
         watch(out, pic, men[who], who, act.pose(who))
     for who in shooting:
         shot(out, pic, bare, men, who, act.pose(who))
-    for who in RUNNERS:
+    for who in RUNNERS if ours else ():
         stand(out, armed, men[who], who, act.pose(who), kick=int(who in shooting))
     return out
 

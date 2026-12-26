@@ -4,7 +4,8 @@
 import type { PlayerState } from '../../../shared/types';
 import { drift } from '../../dictator/acts/life';
 import { ease } from '../../shape/ease';
-import { FOOT, GAIT, LIMP } from './data';
+import { LIMP } from '../data/pace';
+import { FOOT, GAIT } from './data';
 
 /** A foot: under its ankle, in the world, and the way it points; `u`, how far through its step it is (1: down), out of `T` seconds. */
 export interface Print {

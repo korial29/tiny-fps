@@ -105,7 +105,7 @@ export const IT_LINES: Readonly<Record<number, string>> = {
 };
 export const PLATE_LINES: Readonly<Record<number, string>> = {
   [PHASE.FORTRESS]: 'ARMOURED · HIT ITS BACK',
-  [PHASE.CORE]: 'ITS CORE IS BARE · HIT ITS CHEST OR ITS BACK',
+  [PHASE.CORE]: 'CORE BARE · HIT CHEST OR BACK',
 };
 
 /** Whom the Jarl holds up: this player, or a mate by his name. */

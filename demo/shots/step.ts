@@ -2,6 +2,7 @@
 import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
+import { machineAt, machineTold } from '../shots-machine';
 import { raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
@@ -65,7 +66,9 @@ export const step = (cam: Cam & Fly) => {
       (rd as Partial<typeof rd>).setCrowd?.(excite, st.ola);
     }
   }
-  const shown = goddessAt(cam.goddess, squad, world, st.elapsed);
+  const shown = cam.machine
+    ? machineAt(cam.machine, squad, world, st.elapsed)
+    : goddessAt(cam.goddess, squad, world, st.elapsed);
   const followed = cam.goddess?.follow;
   let eye: Vec3;
   let look: number;
@@ -194,14 +197,16 @@ export const step = (cam: Cam & Fly) => {
             const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
             return [on.x - was.x, on.y - was.y, on.z - was.z];
           })()
-        : followed
-          ? [
-              shown[0].x - cam.goddess!.at[0],
-              // Aloft she is 5 m over the floor.
-              followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
-              shown[0].z - cam.goddess!.at[2],
-            ]
-          : [0, 0, 0];
+        : cam.machine?.follow
+          ? [shown[0].x - cam.machine.at[0], 0, shown[0].z - cam.machine.at[2]]
+          : followed
+            ? [
+                shown[0].x - cam.goddess!.at[0],
+                // Aloft she is 5 m over the floor.
+                followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
+                shown[0].z - cam.goddess!.at[2],
+              ]
+            : [0, 0, 0];
     eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
     const [dx, dy, dz] = [
       cam.at[0] + by[0] - eye[0],
@@ -240,7 +245,9 @@ export const step = (cam: Cam & Fly) => {
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   const laid = pin ?? jarlSeen(id, cam.jarl);
-  dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
+  if (!cam.machine) {
+    dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
+  }
   if (!cam.goddess) {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
@@ -267,7 +274,7 @@ export const step = (cam: Cam & Fly) => {
     guns!.fire(st.tracer, burst, st.me!);
   }
   // The Jarl's fight (Fly.raid), told before he is drawn.
-  const told = raidOf(cam.raid, squad, st.now, st.elapsed);
+  const told = raidOf(cam.raid, squad, st.now, st.elapsed) ?? machineTold(cam.machine);
   rd.frame(
     eye,
     look,
@@ -289,7 +296,7 @@ export const step = (cam: Cam & Fly) => {
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
     // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
-    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !cam.raid
+    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !told
       ? undefined
       : {
           bases: [],

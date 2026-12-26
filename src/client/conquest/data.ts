@@ -169,11 +169,24 @@ export const CAPITAL: Readonly<Record<number, string>> = {
 export const landsAt = (territory: string): boolean => territory == CAPITAL[ROLE.HUNTER];
 
 /**
- * The mode of an attack on a rival's capital: capture the flag, with its champion (POOLS), except
- * on Landfall's, which is the Jarl's fight in his den (docs/JARL.md; the user, 2026-12-25: "instead
- * of a normal match for the taking of the capital, have a boss in 2 phases").
+ * The boss that guards a faction's capital, by territory (the user, 2026-12-25: "instead of a normal
+ * match for the taking of the capital, have a boss in 2 phases"): the Jarl in his den on Driftwood
+ * Cove (docs/JARL.md), the Dreadnought in its yard on Cinder Roof (docs/DREADNOUGHT.md).
  */
-export const capitalMode = (territory: string): GameMode => (landsAt(territory) ? 'boss' : 'ctf');
+const CAPITAL_BOSSES: Readonly<Record<string, 'jarl' | 'dreadnought'>> = {
+  [CAPITAL[ROLE.HUNTER]]: 'jarl',
+  [CAPITAL[ROLE.MARINE]]: 'dreadnought',
+};
+
+/** The boss the attack on `territory`'s capital fights, where its own faction holds it. */
+export const bossAt = (territory: string): 'jarl' | 'dreadnought' | undefined =>
+  CAPITAL_BOSSES[territory];
+
+/**
+ * The mode of an attack on a rival's capital: its boss's fight, else capture the flag with its
+ * champion (POOLS).
+ */
+export const capitalMode = (territory: string): GameMode => (bossAt(territory) ? 'boss' : 'ctf');
 
 /**
  * The territories that play their region's hand-made map, the first of each region: the three

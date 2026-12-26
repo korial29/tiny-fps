@@ -101,7 +101,7 @@ const shove = (throne: Throne, boss: Player, up: readonly Player[]): void => {
     up.filter(q => apart(p, q.state) <= r && Math.abs(q.state.y - p.y) < LEVEL);
   s.shoved = Math.max(0, s.shoved - 1);
   if (s.flights.some(f => f.burst.kind === BURST.PUSH && f.burst.t === SHOVE_WIND)) {
-    within(SHOVE_R).forEach(q => throwOff(p, q.state, STUMBLE_TICKS, SHOVE_PUSH));
+    within(SHOVE_R).forEach(q => throwOff(boss, q, STUMBLE_TICKS, SHOVE_PUSH));
   }
   if (!s.shoved && s.flights.length < BURSTS_MAX && within(SHOVE_FROM).length) {
     s.shoved = SHOVE_WIND + SHOVE_GAP;

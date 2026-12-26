@@ -243,6 +243,18 @@ ADVICE = {
             ("and strike when he is empty.", "and stɹˈIk wˌɛn hiː ɪz ˈɛmpti!", 0.88, 0),
         ]
     ],
+    "dreadnought-hyoko": [
+        [
+            (
+                "Even a mountain of iron has a side it cannot watch.",
+                "ˈiːvᵊn ə mˈWntɪn ɒv ˈIən, haz ə sˈId ɪt kˈanɒt wˈɒʧ.",
+                0.85,
+                0.8,
+            ),
+            ("Let it turn toward your allies,", "lˈɛt ɪt tˈɜːn təwˈɔːd jɔːɹ ˈalIz,", 0.9, 0.35),
+            ("then strike the fire it carries on its back.", "ðˈɛn stɹˈIk ðə fˈIə ɪt kˈaɹiz ɒn ɪts bˈak!", 0.88, 0),
+        ]
+    ],
     "streak-two": [
         [
             ("Two wins,", "tˈuː wˈɪnz,", 0.88, 0.3),
@@ -354,9 +366,10 @@ def briefings_written(faction):
     written = {key + end: text for key, text in texts(own("ADVICE"))}
     written |= {f"streak-{key}{end}": text for key, text in texts(own("STREAK_ADVICE"))}
     written |= {f"offensive-{faction}": by_role("OFFENSIVE_ADVICE"), f"palace-{faction}": by_role("PALACE_ADVICE")}
-    # The Krigare's capital is his: no line of theirs.
-    if faction != "krigare":
-        written[f"jarl-{faction}"] = by_role("JARL_ADVICE")
+    # A capital's boss is its own faction's: no line of theirs before him.
+    for boss, home in (("jarl", "krigare"), ("dreadnought", "terran")):
+        if faction != home:
+            written[f"{boss}-{faction}"] = by_role(f"{boss.upper()}_ADVICE")
     if faction == "hyoko":
         written["laugh"] = re.search(r"'([^']*)'", const("LAUGH_TEXT"))[1]
     return {name: [text] for name, text in written.items()}

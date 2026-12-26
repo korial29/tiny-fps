@@ -34,7 +34,7 @@ import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
 import type { Sample } from './sample';
-import { factionScreen, introScreen, levelScreen } from './start';
+import { factionKey, factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
 import { createNarrator } from './narrator/narrator';
 import { createPause } from './cinema/pause';
@@ -42,7 +42,7 @@ import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
 import { createStage } from './cinema/stage';
 import type { Stage } from './cinema/stage';
-import { prefetchStory } from './story/load';
+import { briefingArt, prefetchStory } from './story/load';
 import { TITLE, viewOf } from './view';
 import type { View } from './view';
 
@@ -401,9 +401,12 @@ export const createConquest = (page: Page) => {
     const defending = c.phase == 'fight';
     // The briefing comes next: the fight waiting's scene, or an attack's on a free or a rival's land.
     if (defending) {
-      prefetchStory(`briefing-${sceneOf(c.pending!)}`);
+      prefetchStory(briefingArt(sceneOf(c.pending!), factionKey(c.role)));
     } else {
-      prefetchStory('briefing-frontier', 'briefing-assault');
+      prefetchStory(
+        briefingArt('frontier', factionKey(c.role)),
+        briefingArt('assault', factionKey(c.role)),
+      );
     }
     prefetchStory(ADVISORS[c.role].art);
     // Its voice too, decoded by the time the briefing opens: the text then follows it.
@@ -534,7 +537,8 @@ export const createConquest = (page: Page) => {
               want == 'uprising' ||
               want == 'raid' ||
               want == 'frontier' ||
-              want == 'jarl'
+              want == 'jarl' ||
+              want == 'dreadnought'
             ? 'briefing'
             : want,
       );

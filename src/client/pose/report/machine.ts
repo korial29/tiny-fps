@@ -3,7 +3,7 @@
 // and sides whose stiffness is judged.
 import { angles } from '../../dread/acts/legs';
 import { FOOT } from '../../dread/acts/data';
-import type { Machine } from '../../dread/acts/deed';
+import type { Machine } from '../../dread/acts/machine';
 import { JOINT as J, JOINTS } from '../../dread/data/joints';
 import { carried, solveDread } from '../../dread/pose';
 import type { Posed } from '../../dread/pose';

@@ -1,5 +1,6 @@
 // The numbers of the Dreadnought's motion (docs/DREADNOUGHT.md, "Its acts"): 4 m and tens of tons. Degrees,
 // metres, seconds; times are the rules' (shared/boss/dread/data.ts) unless said.
+import { LAUNCH, ROUND, STRIDES, TEARS } from '../data/pace';
 import type { Bits, Key, Stance } from './stance';
 
 /** The servo of each channel: how stiff (1 / s), and its damping: under 1 it passes its mark and comes back. */
@@ -53,12 +54,7 @@ export const LIMPS = stand({
  * that a foot is in the air, and how high it goes. A foot leaves the floor `reach` metres behind at most.
  */
 export const GAIT = {
-  strides: [
-    [0, 0.7],
-    [2.5, 1.2],
-    [4, 1.1],
-    [12, 1.95],
-  ],
+  strides: STRIDES,
   air: [
     [0, 0.8],
     [2.5, 0.74],
@@ -72,7 +68,7 @@ export const GAIT = {
     [12, 0.36],
   ],
   // Round itself: the seconds of a step, and between two; how far a foot may be off its place or turned off its hull.
-  ...{ step: 0.38, every: 0.44, slack: 0.16, turned: 0.24 },
+  ...{ step: 0.38, every: ROUND, slack: 0.16, turned: 0.24 },
   // A foot turns no further off the other than that, radians (the hips give 15 degrees each).
   apart: 0.5,
   ...{ reach: 0.86, drag: 0.5 },
@@ -98,9 +94,6 @@ export const GAIT = {
     wx: 60,
   } as Bits,
 };
-/** CORE's limp: how much longer its good leg's step is, and how much less far the bad one's goes. */
-export const LIMP = { long: 1.16, short: 0.74, low: 0.45 };
-
 /** Its feet from under the ankle ahead to the tips of the toes and back to the heel, and the ankle's height, metres. */
 export const FOOT = { toe: 0.86, heel: 0.52, ankle: 0.34 };
 /** From its wrist down the fist to what it leans on, shut, metres. */
@@ -110,6 +103,8 @@ export const KNUCKLE = 0.8;
 export const IDLE = { shake: 0.09, heat: 0.05, core: 0.13, heave: 0.0022 };
 /** The head's looks: how often it turns, how far. */
 export const SCAN = { every: 1.7, far: 24 };
+/** Out of an act and back on its legs, seconds. */
+export const RECOVERS = 0.65;
 /** The joints that catch: held till their servo has that much to make up, then let go. */
 export const CATCH: readonly (readonly [Key, number])[] = [
   ['wt', 7],
@@ -124,11 +119,11 @@ export const SPIN = { idle: 0.05, fires: 9, up: 3.2, down: 1.1 };
 export const SHOT = { every: 0.09, kick: { ex: 26, rx: -16, hy: -10, hp: 5, wx: 8 } as Bits };
 
 /** The missiles off: the first, seconds into the act, and one each (so the first is up and down as its mark ends, 1.2 s). */
-export const SALVO = { from: 0.3, gap: 8 / 60, n: 6, kick: { py: -0.22, hp: -26, k: 95 } };
+export const SALVO = { ...LAUNCH, kick: { py: -0.22, hp: -26, k: 95 } };
 
 /** A plate torn off: when each goes, seconds after the blow (0 the right breast, 1 the left, 2 the prow), how it is thrown (to its right, up, ahead, m/s), and how it lies. */
 export const TORN = {
-  after: [0.02, 0.2, 0.44],
+  after: TEARS,
   cast: [
     [2.6, 3.4, 3.1],
     [-3.1, 2.6, 2.3],

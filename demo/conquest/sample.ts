@@ -8,7 +8,15 @@ import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
 /** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
-export type Sample = View | 'defence' | 'offensive' | 'uprising' | 'raid' | 'frontier' | 'jarl';
+export type Sample =
+  | View
+  | 'defence'
+  | 'offensive'
+  | 'uprising'
+  | 'raid'
+  | 'frontier'
+  | 'jarl'
+  | 'dreadnought';
 
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
@@ -35,11 +43,11 @@ const play = (c: Conquest, until: (c: Conquest) => boolean, holdDefence: boolean
 /** A conquest a few turns in, waiting for the player's pick. */
 const mid = (): Conquest => play(START(7), c => c.turn >= 4 && c.phase == 'pick', true);
 
-/** The first conquest whose enemy phase set a defence, from a seed. */
-const defence = (): Conquest => {
+/** The first conquest of `role` whose enemy phase set a defence, from a seed. */
+const defence = (role: number): Conquest => {
   for (let seed = 1; ; seed++) {
-    const c = play(START(seed), c => c.phase == 'fight', true);
-    if (c.phase == 'fight') {
+    const c = play(START(seed, role), c => c.phase == 'fight', true);
+    if (c.phase == 'fight' && c.pending?.kind == 'counter') {
       return c;
     }
   }
@@ -75,6 +83,14 @@ const jarl = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.HUNTER], kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER },
 });
 
+/** The Dreadnought's waiting (?conquest=dreadnought): the attack on the Terran's capital; &faction=terran plays the Hyōkō. */
+const dreadnought = (role: number): Conquest => ({
+  ...START(29, role == ROLE.MARINE ? ROLE.NINJA : role),
+  phase: 'fight',
+  offered: [],
+  pending: { territory: CAPITAL[ROLE.MARINE], kind: 'attack', mode: 'boss', enemy: ROLE.MARINE },
+});
+
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
@@ -90,6 +106,9 @@ export const sample = (
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'jarl') {
     return { c: jarl(role) };
+  }
+  if (want == 'dreadnought') {
+    return { c: dreadnought(role) };
   }
   if (want == 'uprising' || want == 'raid') {
     const pending = {
@@ -115,10 +134,11 @@ export const sample = (
   }
   if (want == 'briefing') {
     const c = START(29, role);
-    return { c, target: targets(c)[0] };
+    const near = targets(c);
+    return { c, target: near.find(id => id == territory) ?? near[0] };
   }
   if (want == 'defence') {
-    return { c: defence() };
+    return { c: defence(role) };
   }
   if (want == 'over') {
     return { c: lost() };

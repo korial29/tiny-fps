@@ -65,10 +65,10 @@ describe('conquest modes', () => {
     expect([...seen].sort()).toEqual([...POOLS.rival].sort());
   });
 
-  it('keeps a rival capital in one mode, whatever the last mode: ctf, the Jarl on Landfall (the user, 2026-12-25)', () => {
+  it('keeps a rival capital in one mode, whatever the last mode: its boss, else ctf (the user, 2026-12-25)', () => {
     expect(capitalMode(CAPITAL[ROLE.HUNTER])).toBe('boss');
     expect(capitalMode(CAPITAL[ROLE.NINJA])).toBe('ctf');
-    expect(capitalMode(CAPITAL[ROLE.MARINE])).toBe('ctf');
+    expect(capitalMode(CAPITAL[ROLE.MARINE])).toBe('boss');
     for (const rival of [ROLE.NINJA, ROLE.HUNTER]) {
       const id = CAPITAL[rival];
       for (let seed = 0; seed < 20; seed++) {

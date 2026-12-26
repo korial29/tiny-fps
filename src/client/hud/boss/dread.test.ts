@@ -34,7 +34,7 @@ describe('the Dreadnought’s bar', () => {
         ...{ text: 'ARMOURED · HIT ITS BACK', hunted: true },
       });
       expect(bossLine(dread({ act, phase: PHASE.CORE })).text).toBe(
-        'ITS CORE IS BARE · HIT ITS CHEST OR ITS BACK',
+        'CORE BARE · HIT CHEST OR BACK',
       );
     }
   });

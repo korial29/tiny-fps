@@ -239,6 +239,25 @@ const pressing = (keys: number, ...spans: [number, number][]) => {
 };
 const XENO_KIT = KITS[ROLE.XENO];
 
+/**
+ * The katana's cuts by the real rules (shared/gun.ts) in place of the physics alone, on the spot, at
+ * the pace of `role`'s hands (Kit.haste): FIRE with `keys` (which pick the first cut) through each of
+ * `presses` [from, to, keys] (ticks). A press through a cut chains the next (shared/blade.ts chained()).
+ */
+const cutting = (role: number, ...presses: [number, number, number][]) => {
+  let own: PlayerState | undefined;
+  return (k: number, p: PlayerState): void => {
+    if (!k || !own) {
+      own = { ...p };
+      return;
+    }
+    const press = presses.find(([a, b]) => k >= a && k < b);
+    const keys = press ? KEY.FIRE | press[2] : 0;
+    arm(own, { seq: 0, keys, yaw: p.yaw, pitch: 0 }, yard, 0, true, [], KITS[role]);
+    Object.assign(p, own);
+  };
+};
+
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
@@ -591,6 +610,27 @@ export const MOVES: Record<string, Move> = {
     keys: hold(FORWARD | SPRINT),
     host: pressing(FORWARD | SPRINT, [20, 90]),
   },
+  // The katana (the user, 2026-12-26), standing: the four plain cuts one by one, at uneven
+  // intervals; then a chain, left, right, down and left again, at a marine's pace and at the ninja's
+  // (twice as fast), the last cut's return to the guard watched. A marine: --weapon katana.
+  cuts: {
+    ...{ secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: cutting(
+      ROLE.MARINE,
+      [20, 22, FORWARD],
+      [61, 63, KEY.LEFT],
+      [113, 115, RIGHT],
+      [159, 161, 0],
+    ),
+  },
+  cutchain: {
+    ...{ secs: 3.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: cutting(ROLE.MARINE, [20, 22, KEY.LEFT], [34, 36, 0], [71, 73, 0], [98, 100, 0]),
+  },
+  cutchainfast: {
+    ...{ secs: 2.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: cutting(ROLE.NINJA, [20, 22, KEY.LEFT], [28, 30, 0], [46, 47, 0], [59, 61, 0]),
+  },
   ...JARL_MOVES,
   ...DREAD_MOVES,
   ...KAZE_MOVES,
@@ -605,6 +645,9 @@ export const ONLY: Record<string, string[]> = {
   clawrun: ['xeno'],
   clawsprint: ['xeno'],
   claw: ['xeno'],
+  cuts: ['ninja'],
+  cutchain: ['ninja'],
+  cutchainfast: ['ninja'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

@@ -27,7 +27,10 @@ export const SOUND = {
   GUN: 20,
   PACK: 21,
   DRY: 22,
-  /** The katana: the shing of drawing or sheathing it, put away in a glory kill, a swish the fists play too, the electric zap; its own are KATANA_*. */
+  /**
+   * The katana's first sounds: the shing and the electric zap, still a glory kill's, and the swish,
+   * the fists'. Its cuts, hits, sheathing and parry have their own (KATANA_THRUST_A on).
+   */
   SHING: 23,
   SWISH: 24,
   ZAP: 25,
@@ -54,7 +57,7 @@ export const SOUND = {
   LASE: 36,
   /** The rail gun overheating: a burst of steam hissing out and a whistle falling under it. */
   HISS: 37,
-  /** The katana coming on: its button clicked, then its edge's current crackling and buzzing. */
+  /** The katana drawn (katana/): its button clicked, the edge hissing out, then a long fine ring. */
   IGNITE: 38,
   /** The plasma gun charging, held: a whine played higher as the charge grows (combat.ts), looped. */
   CHARGE: 39,

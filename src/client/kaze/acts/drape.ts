@@ -65,16 +65,20 @@ const STRANDS: readonly Strand[] = [
   ...CHAINS.ribbons.map(c => strand(c, DRAPES.ribbons, { clear: true, band: true })),
 ];
 
-/** Each weight's place and its speed, in the world. */
+/** Each weight's place in the world, and its speed from what it hangs on; each strand's root a frame ago, and its speed. */
 export interface Cloth {
   p: Float64Array;
   v: Float64Array;
+  root: Float64Array;
+  goes: Float64Array;
   /** Set once it hangs from her. */
   hung: boolean;
 }
 export const cloth = (): Cloth => ({
   p: new Float64Array(size),
   v: new Float64Array(size),
+  root: new Float64Array(3 * STRANDS.length),
+  goes: new Float64Array(3 * STRANDS.length),
   hung: false,
 });
 
@@ -95,6 +99,10 @@ const GIVE = 32;
 /** The same for all of it on the floor, where it lies as it falls. */
 const FELL = 180;
 const AXES = ['x', 'y', 'z'] as const;
+/** Further than that in a frame, metres, she was put there. */
+const FAR = 1.5;
+/** How high her hips are as she stands. */
+const HIPS = JOINTS[J.PELVIS].at[1] - 0.05;
 const UP: Vec3 = [0, 1, 0];
 const upright = (q: Quat): Quat => axis(UP, 2 * Math.atan2(q[1], q[3]));
 
@@ -115,7 +123,7 @@ const push = (p: Float64Array, k: number, [a, b, ra, rb]: Limb): void => {
   }
 };
 /** Out of the circle's band: before it, or through its middle for what already streams there. */
-const pass = (p: Float64Array, k: number, { at, rot }: Hung, first: boolean): void => {
+const pass = (p: Float64Array, k: number, { at, rot, upon }: Hung, first: boolean): void => {
   const n = turn(rot, [0, 0, 1]);
   const d: Vec3 = [p[k] - at[0], p[k + 1] - at[1], p[k + 2] - at[2]];
   const z = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
@@ -124,7 +132,13 @@ const pass = (p: Float64Array, k: number, { at, rot }: Hung, first: boolean): vo
   if (far < BAND.from || far > BAND.to || z < -BAND.off || z > 0.5) {
     return;
   }
-  if (!first && far < 0.95 && z > 0.05) {
+  if (Math.abs(n[1]) > 0.5 || !upon) {
+    // Turned level or edge on: to whichever side it is on.
+    if (Math.abs(z) < BAND.off) {
+      const by = Math.sign(z || 1) * BAND.off - z;
+      [p[k], p[k + 1], p[k + 2]] = [p[k] + n[0] * by, p[k + 1] + n[1] * by, p[k + 2] + n[2] * by];
+    }
+  } else if (!first && far < 0.95 && z > 0.05) {
     const by = BAND.from / far - 1;
     [p[k], p[k + 1], p[k + 2]] = [p[k] + r[0] * by, p[k + 1] + r[1] * by, p[k + 2] + r[2] * by];
   } else {
@@ -177,7 +191,7 @@ const bent = (
       return [most, own, add(q, turn(own ? mul(on, own) : on, bones[i]))];
     };
     let to = bend(more);
-    if (clear && inside(to[2], limbs) > 0.02) {
+    if (clear && inside(to[2], limbs) > 0.005) {
       // Rather bent further than through her.
       to = bend(FELL);
     }
@@ -202,8 +216,7 @@ export const drape = (
   const h = dt / steps;
   const low = floor + LIES;
   const wide = Math.max(laid, landed);
-  const speed = Math.hypot(...wind);
-  const eddy = EDDY.still + EDDY.share * speed;
+  const folded = Math.max(0, Math.min(1, (HIPS - s.pos[J.PELVIS][1] + floor) / 0.55));
   const legs: Vec3[] = [s.pos[J.PELVIS]];
   const limbs: Limb[] = [[s.pos[J.PELVIS], s.pos[J.NECK], GIRTH.hips, GIRTH.chest]];
   STRANDS.forEach((o, n) => {
@@ -214,10 +227,12 @@ export const drape = (
     const flat = upright(o.on === J.ELBOW_R || o.on === J.ELBOW_L ? s.rot[J.CHEST] : by);
     const frame = slerp(by, flat, how.up);
     // Where each weight belongs from the one before it.
+    // Down on her knees, her legs fold back under her as her hips sink.
+    const lies = n ? laid : Math.max(laid, folded);
     const shape = bones.map((b, i) => {
       const a = turn(frame, b);
       const l = turn(flat, o.laid[i]);
-      return [0, 1, 2].map(x => a[x] + (l[x] - a[x]) * laid) as Vec3;
+      return [0, 1, 2].map(x => a[x] + (l[x] - a[x]) * lies) as Vec3;
     });
     if (!c.hung) {
       shape.reduce((q, d, i) => {
@@ -226,15 +241,30 @@ export const drape = (
         return to;
       }, root);
     }
+    // Carried along by its root; what its root does it feels as wind, and as a pull when that changes.
+    const felt = [0, 1, 2].map(x => {
+      const r = 3 * n + x;
+      const by_ = c.hung ? root[x] - c.root[r] : 0;
+      const now = dt > 0 && Math.abs(by_) < FAR ? by_ / dt : c.goes[r];
+      const goes = c.goes[r] + (now - c.goes[r]) * (c.hung ? 1 - Math.exp(-dt * 25) : 1);
+      j.forEach((_, i) => {
+        p[at + 3 * i + x] += by_;
+        v[at + 3 * i + x] -= goes - c.goes[r];
+      });
+      [c.root[r], c.goes[r]] = [root[x], goes];
+      return wind[x] - goes;
+    }) as Vec3;
+    const speed = Math.hypot(...felt);
+    const eddy = Math.min(EDDY.most, EDDY.still + EDDY.share * speed);
     // The air there, a wave that runs down it.
     const air = j.map((_, i): Vec3 => {
       const t = T - i * EDDY.lag;
       const k = eddy * (0.75 + 0.25 * i) * (1 - 0.8 * laid);
-      const rate = 0.9 + 0.13 * speed;
+      const rate = 0.9 + 0.13 * Math.min(speed, 12);
       return [
-        wind[0] + k * (drift(t, 500 + 3 * n, rate) + 0.5 * drift(t, 600 + 3 * n, 2.7 * rate)),
-        wind[1] + 0.4 * k * drift(t, 501 + 3 * n, 1.3 * rate),
-        wind[2] + k * (drift(t, 502 + 3 * n, rate) + 0.5 * drift(t, 602 + 3 * n, 2.7 * rate)),
+        felt[0] + k * (drift(t, 500 + 3 * n, rate) + 0.5 * drift(t, 600 + 3 * n, 2.7 * rate)),
+        felt[1] + 0.4 * k * drift(t, 501 + 3 * n, 1.3 * rate),
+        felt[2] + k * (drift(t, 502 + 3 * n, rate) + 0.5 * drift(t, 602 + 3 * n, 2.7 * rate)),
       ];
     });
     const outs = o.out?.map(d => turn(upright(s.rot[J.PELVIS]), d));
@@ -243,7 +273,7 @@ export const drape = (
       for (let i = 0; i < j.length; i++) {
         const k = at + 3 * i;
         const [ox, oy, oz] = [p[k], p[k + 1], p[k + 2]];
-        const pull = how.k * how.loose ** i;
+        const pull = how.k * how.loose ** i * (n ? 1 : 1 + 3 * folded);
         const slow = Math.exp(-(how.d + how.air + 5 * laid) * h);
         const a = air[i];
         const d = shape[i];
@@ -270,7 +300,7 @@ export const drape = (
           pass(p, k, ring, i === 0);
         }
         // As long as it is, and out of her: twice, as the one undoes some of the other.
-        for (let r = 0; r < (o.clear ? 3 : 1); r++) {
+        for (let r = 0; r < (o.clear ? 5 : 1); r++) {
           if (o.clear) {
             for (const l of limbs) {
               push(p, k, l);

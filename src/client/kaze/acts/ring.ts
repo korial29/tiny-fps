@@ -27,6 +27,8 @@ export interface Hoop {
 export interface Hung {
   at: Vec3;
   rot: Quat;
+  /** Behind her as it was made, not turned edge on. */
+  upon: boolean;
   ring: Vec3;
 }
 /** What it goes by: her look (not wrapped), her floor, her clock, the EYE, what the act wants of it. */
@@ -86,21 +88,35 @@ export const hung = (
       [yaw, 0],
     ];
   }
-  want.forEach((v, i) => sway(h.c, 2 * i, v, RING.stiff * (r.back ? 2.2 : 1), dt, RING.damping));
+  want.forEach((v, i) =>
+    sway(h.c, 2 * i, v, RING.stiff * (r.brisk ?? (r.back ? 2.2 : 1)), dt, RING.damping),
+  );
   // Never far behind, nor into her back; it gives way to her arms.
   const off = turn(Y(-yaw), [h.c[0] - want[0], h.c[2] - want[1], h.c[4] - want[2]]);
+  // Turned from its place behind her it is clear of them by itself.
+  const before = Math.max(
+    0,
+    1 - Math.max(Math.abs(h.tips[0]) - 15, Math.abs(h.way[0] - yaw) / RAD - 25, 0) / 20,
+  );
   const flown = mul(Y(h.way[0]), X((h.tips[0] || 0) * RAD));
-  const least = flat ? 0 : gives(s, add(want, turn(Y(yaw), [off[0], off[1], 0])), flown);
+  const least = flat ? 0 : before * gives(s, add(want, turn(Y(yaw), [off[0], off[1], 0])), flown);
   const kept: Vec3 = [
     Math.max(-0.4, Math.min(0.4, off[0])),
-    Math.max(-0.35, Math.min(0.35, off[1])),
-    Math.max(-0.05, least, Math.min(0.5 + least, off[2])),
+    Math.max(-0.35 - (1 - before), Math.min(0.35 + 1 - before, off[1])),
+    Math.max(-0.05 - (1 - before), least, Math.min(0.5 + least + 1 - before, off[2])),
   ];
   const at = add(want, turn(Y(yaw), kept));
   at[1] = Math.max(at[1], floor + RING_UP);
   at.forEach((v, i) => (h.c[2 * i] = v));
-  sway(h.way, 0, yaw, 3.6, dt, 0.6);
-  sway(h.tips, 0, (r.tips ?? 0) + 12 * kept[2], RING.tilt, dt, 0.45);
+  sway(h.way, 0, yaw + (r.edge ?? 0) * RAD, r.edge === undefined ? 5 : 11, dt, 0.72);
+  sway(
+    h.tips,
+    0,
+    (r.tips ?? 0) - (r.lies ?? 0) + 12 * least,
+    r.lies === undefined ? RING.tilt + 1.4 : 11,
+    dt,
+    0.6,
+  );
 
   const pace =
     r.turns ??
@@ -118,7 +134,7 @@ export const hung = (
   const face = mul(Y(way), mul(X(lean * RAD), Z(roll * RAD)));
   if (!flat) {
     // What its lag and its lean leave of them in it.
-    const out = turn(face, [0, 0, gives(s, at, face)]);
+    const out = turn(face, [0, 0, before * gives(s, at, face)]);
     at.forEach((_, i) => (at[i] += out[i]));
   }
   if (flat) {
@@ -132,5 +148,10 @@ export const hung = (
   const back = inv(s.rot[J.CHEST]);
   rot[J.CIRCLE] = mul(back, mul(face, Z(h.a * RAD)));
   rot[J.GUSTS] = mul(back, mul(face, Z(h.gusts * RAD)));
-  return { at, rot: face, ring: sub(turn(back, sub(at, s.pos[J.CHEST])), BONE) };
+  return {
+    at,
+    rot: face,
+    upon: before > 0.5,
+    ring: sub(turn(back, sub(at, s.pos[J.CHEST])), BONE),
+  };
 };

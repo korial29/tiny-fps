@@ -11,7 +11,7 @@ const is = (...b: Bits[]): Stance => over(NONE, ...b);
 
 /** Over the altar: she looks down on them. */
 const SEALED: readonly Stance[] = [
-  is(right(H.WARD), left(H.LOW), {
+  is(right(H.COILED), left(H.LOW), {
     ...{ pp: 2, pt: 9, pr: 2, cp: -3, ct: 8, cr: -4, np: -7, hp: -12, ht: -13, hr: 6 },
     ...{ or: 0.95, ol: 0.7 },
   }),

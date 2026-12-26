@@ -45,13 +45,14 @@ const within = (v: number, r: readonly [number, number] | undefined): number =>
 /** Each joint's degrees about x, y and z as last asked for, before its range stops it (the report's); a hinge's about its axis alone. */
 export type Degrees = (readonly number[] | undefined)[];
 
-/** Her joints' turns in the stance `b`, within their ranges: about y, then z, then x. Her pelvis turns freely: she goes round. */
+/** Her joints' turns in the stance `b`, within their ranges: about y, then z, then x. Her pelvis turns freely. */
 export const posed = (b: Stance): { rot: (Quat | undefined)[]; deg: Degrees } => {
   const rot: (Quat | undefined)[] = [];
   const deg: Degrees = [];
   for (const [j, [x, y, z], side] of TURNS) {
     const { range } = JOINTS[j];
-    const ax = within(b[x], range.x);
+    // She flies: as a whole she turns any way, head first in her dive, round in the wheel.
+    const ax = j === J.PELVIS ? b[x] : within(b[x], range.x);
     const ay = j === J.PELVIS ? b[y] : within(b[y] * side, range.y);
     const az = within(b[z] * side, range.z);
     // Of the left arm too, in the joint's own signs.

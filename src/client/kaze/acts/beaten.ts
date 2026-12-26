@@ -37,13 +37,24 @@ const DROPPING = is(right(H.HIGH), left(H.WIDE), {
 });
 /** On the floor: folded on her legs, bowed over her hands, her robes round her (pose.ts fallen()). */
 const LYING = is(right(H.BOWED), left(H.BOWED), {
-  ...{ py: -1.25, pz: 0.1, pp: -16, pr: 5, cp: -24, ct: 8, np: -16, hp: -20, hr: -7 },
-  ...{ rsx: 44, lsx: 38, lsz: 24, or: 0.75, ol: 0.2, laid: 1 },
+  ...{ py: -1.25, pz: 0.1, pp: -13, pr: 5, cp: -19, ct: 8, np: -7, hp: -9, hr: -7 },
+  ...{ rsx: 44, lsx: 38, lsz: 24, rwx: 16, rwz: -9, lwz: 14, lwx: -8, or: 0.75, ol: 0.2, laid: 1 },
 });
 /** Up on one hand, her face to them. */
 const PROPPED = is(right(H.BOWED), left(H.BOWED), {
   ...{ py: -1.12, pz: 0.06, pp: -9, pr: 3, cp: -8, ct: -7, cr: 5, np: 3, hp: 8, ht: 11, hr: 6 },
-  ...{ rsx: 52, rex: -36, lsx: 24, lsz: 12, lex: -14, or: 0.6, ol: 0.25, laid: 0.9 },
+  ...{
+    rsx: 52,
+    rex: -36,
+    rwx: 30,
+    lwx: 4,
+    lsx: 24,
+    lsz: 12,
+    lex: -14,
+    or: 0.6,
+    ol: 0.25,
+    laid: 0.9,
+  },
 });
 /** Struck to the floor, and the wave of it through her. */
 const met = (t: number, b: Stance): Stance =>

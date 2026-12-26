@@ -42,6 +42,10 @@ export interface Ring {
   back?: number;
   up?: number;
   flat?: number;
+  /** Turned to be seen from before her: laid level (degrees its top comes ahead), edge on (degrees round); how fast it goes there. */
+  lies?: number;
+  edge?: number;
+  brisk?: number;
 }
 export type Scene = (m: Moment) => Posture;
 

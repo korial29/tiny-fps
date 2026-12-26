@@ -41,7 +41,7 @@ const fresh = (p: PlayerState, stand: Stance, eye: boolean): Goddess => ({
   },
   ...{ scene: ACT.FIGHT, s: springs(KEYS, stand), at: [p.x, p.y, p.z], v: [0, 0, 0, 0, 0, 0] },
   ...{ yaw: p.yaw, floor: -Infinity, down: 0, wind: [0, 0, 0, 0], hoop: hoop(), cloth: cloth() },
-  hung: { at: [0, 0, 0], rot: [0, 0, 0, 1], ring: [0, 0, 0] },
+  hung: { at: [0, 0, 0], rot: [0, 0, 0, 1], upon: true, ring: [0, 0, 0] },
   ...{ live: 1, hits: 0, since: 9, torn: eye, pose: { rot: [] }, deg: [] },
   look: { spirit: false, torn: eye, dead: false },
 });
@@ -238,7 +238,7 @@ export const goddessOn = (
   onFloor(rot, s, floor);
   const { T } = m;
   const wind = blowing(g, told, dt);
-  g.hung = hung(g.hoop, s, rot, { yaw, floor, T, eye: g.torn, r: o.ring ?? {}, dt });
+  g.hung = hung(g.hoop, s, rot, { yaw, floor, T, eye: g.torn, r: cast?.ring ?? o.ring ?? {}, dt });
   const landed = Math.min(1, 8 * g.down);
   const laid = Math.max(0, Math.min(1, b.laid));
   drape(g.cloth, s, rot, deg, { T, wind, floor, laid, landed, ring: g.hung }, dt);

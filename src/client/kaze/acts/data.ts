@@ -15,13 +15,13 @@ export const HOLDS = {
   WARD: [13, 11, 24, 37, 45, 18, -28, -7, 10, -35, -9, 14],
   /** Out to the side and low; straight out, the fan flat; up and out. */
   LOW: [-18, 0, 17, -30, -29, -18, -39, -4, -26, -36, -4, -33],
-  WIDE: [51, -25, 5, 28, -40, -18, -2, 7, -44, -12, 15, -49],
+  WIDE: [10, -18, 55, -6, -23, -18, -24, 2, -32, -24, 6, -40],
   HIGH: [-26, 9, 87, 19, -39, -18, -7, 7, -37, -13, 6, -39],
   /** Across her to the other side, the fan flat; the same, low before the hip. */
   ACROSS: [75, 37, -13, -20, 64, -18, -35, 20, -12, -37, 26, -33],
   COILED: [42, 37, -15, -39, 27, -18, -34, 15, -27, -37, 28, -51],
   /** Over her head, the fan straight up; its blow, down before her. */
-  OVER: [110, 17, 73, 46, -41, -4, -39, 0, 1, -37, 23, -55],
+  OVER: [110, 26, 70, 43, -41, -18, -7, -9, -39, -19, 23, -55],
   CHOP: [33, 28, 3, -20, -8, -18, -19, 8, -33, -23, 12, -40],
   /** Cocked at the other shoulder; the flick out of it. */
   COCKED: [38, 37, 87, 30, 31, -1, -27, -8, -6, -37, -10, -5],
@@ -73,7 +73,7 @@ export const HOVER = { up: 0.085, aside: 0.06 } as const;
 /** Flying, she leans: degrees for each m/s ahead and aside, at most. */
 export const LEAN = { ahead: 2.6, aside: 2.2, most: 15 } as const;
 /** A hit throws her by that share of BUFFET (blows.ts) for each point lost, `most` at once, `every` seconds at least. */
-export const STRUCK = { by: 0.09, least: 0.4, most: 1.5, every: 0.16 } as const;
+export const STRUCK = { by: 0.14, least: 0.65, most: 1.8, every: 0.16 } as const;
 
 /**
  * The cloth and the hair (drape.ts), by chain: the pull back to its shape (1/s²), its damping (1/s), how the wind takes
@@ -97,7 +97,7 @@ export const DRAPES = {
 /** Its weight, m/s², on the floor: what does not lie on her falls. */
 export const WEIGHT = 7;
 /** The air never rests: m/s, and the share of the wind that gusts and eddies in it; seconds a wave takes from a joint to the next. */
-export const EDDY = { still: 0.75, share: 0.24, lag: 0.17 } as const;
+export const EDDY = { still: 0.75, share: 0.24, most: 3, lag: 0.17 } as const;
 /** The wind she stands in, m/s: the gust told, then blown; round her in the eye. */
 export const WIND = { told: 2.4, blown: 9.5, eye: 2.2 } as const;
 

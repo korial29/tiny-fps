@@ -26,7 +26,7 @@ const ALOFT = [
   ...['kazeidle', 'kazesummon', 'kazecrescents', 'kazeflat', 'kazeedge', 'kazegust'],
   ...['kazeeye', 'kazefeathers', 'kazewheel', 'kazehiteye'],
 ];
-const FLOOR = ['kazekneel', 'kazebroken', 'kazeexec', 'kazedeath'];
+const FLOOR = ['kazebroken', 'kazeexec', 'kazedeath'];
 
 export default {
   kind: 'map',
@@ -43,9 +43,12 @@ export default {
     {},
     ...ALOFT.map(m => views(m, HIGH + 0.8)),
     ...FLOOR.map(m => views(m, 26.5, { low: true })),
-    ...['kazelow', 'kazehit', 'kazecrescentslow'].map(m => views(m, 27, { follow: 1, low: true })),
+    ...['kazelow', 'kazekneel', 'kazehit', 'kazecrescentslow'].map(m =>
+      views(m, 27, { follow: 1, low: true }),
+    ),
     // Both high and low: the camera takes in the whole way, or goes with her.
-    ...['kazefallen', 'kazerise'].map(m => views(m, 28.4, { wide: 14 })),
+    views('kazefallen', 28.4, { wide: 14 }),
+    views('kazerise', 29.3, { wide: 24 }),
     views('kazefly', 31, { follow: 1, wide: 6 }),
     views('kazedive', 31, { follow: 2, wide: 6 }),
   ),

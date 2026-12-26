@@ -60,7 +60,7 @@ export const divined = (g: Goddess, s: Posed): Violation[] => {
     }
     (['x', 'y', 'z'] as const).forEach((a, i) => {
       const [lo, hi] = range[a] ?? [0, 0];
-      if (j !== J.PELVIS || a !== 'y') {
+      if (j !== J.PELVIS || a === 'z') {
         put(outOf(name, a, at[i], [lo - SLACK.asks, hi + SLACK.asks], 'deg'));
       }
     });
@@ -113,7 +113,9 @@ export const divined = (g: Goddess, s: Posed): Violation[] => {
   for (const n of ['handR', 'handL', 'fanR', 'fanL'] as const) {
     const [r, z] = inRing(s, pointOf(s, n));
     if (r > BAND.from && r < BAND.to) {
-      put(outOf(n, 'in circle', z, [-Infinity, -0.02], 'm'));
+      // Turned level or edge on, it has her arms on either side.
+      const deep = g.hung.upon && Math.abs(g.hoop.tips[0]) < 30 ? z : -Math.abs(z);
+      put(outOf(n, 'in circle', deep, [-Infinity, -0.02], 'm'));
     }
   }
   const [head, up] = [carried(s, J.HEAD, [0, 2.5, 0]), carried(s, J.HEAD, [0, 2.68, 0])];

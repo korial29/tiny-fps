@@ -118,8 +118,8 @@ const HAWK = is(right(H.DRAWN), left(H.AHEAD), {
   ...{ py: 0.12, pp: 15, pt: -17, cp: 13, ct: -19, np: -6, hp: -13, ht: 31, or: 0, ol: 0 },
 });
 /** The dive: thrown flat along her lane, the right fan before her as a spear. */
-const STOOP = is(right(H.AHEAD), left(H.TRAIL), {
-  ...{ py: -0.12, pz: 0.1, pp: -36, pt: 7, cp: -21, ct: 12, np: 15, hp: 25, ht: -14 },
+const STOOP = is(right(H.OVER), left(H.LOW), {
+  ...{ py: -0.72, pz: 0.25, pp: -64, pt: 7, cp: -9, ct: 10, np: 19, hp: 28, ht: -9 },
   ...{ or: 0, ol: 0.3 },
 });
 const hangsBack: Scene = m => {
@@ -131,7 +131,7 @@ const hangsBack: Scene = m => {
         [0, m.stand],
         [0.42, HAWK],
         [long - 0.2, plus(HAWK, { pp: 5, cp: 4, rsz: 6, py: 0.05 })],
-        [long + 0.06, STOOP],
+        [long + 0.02, STOOP],
       ],
       t,
       ease,
@@ -149,7 +149,7 @@ const dives: Scene = m => ({
   }),
   brisk: 2,
   live: 0.5,
-  ring: { turns: 260, back: 1.25, up: -0.55 },
+  ring: { turns: 260, back: 1.55, up: -0.25 },
 });
 /** Spent: she hangs low by her shoulders, her arms down, her head on one side. */
 const SLUMPED = is(right(H.HANG), left(H.HANG), {
@@ -177,7 +177,7 @@ const drained: Scene = m => {
     b: through(
       [
         // The way she had, taken back by her whole trunk.
-        [0, plus(STOOP, { pp: 30, cp: 16 })],
+        [0, plus(STOOP, { py: 0.45, pp: 52, cp: 14, hp: -12 })],
         [0.42, plus(SLUMPED, { py: -0.08, pp: -4 })],
         [long - 0.4, plus(SLUMPED, { pp: 5 * pull, cp: 8 * pull, hp: 9 * pull, py: 0.06 * pull })],
         [long + 0.1, m.stand],

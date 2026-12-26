@@ -7,7 +7,7 @@ import { drift, eased } from '../../dictator/acts/life';
 import { over, plus, through } from '../../boss/channels';
 import { ease } from '../../shape/ease';
 import { HOLDS as H } from './data';
-import type { Cast } from './moment';
+import type { Cast, Ring } from './moment';
 import { NONE, left, right } from './stance';
 import type { Bits, Stance } from './stance';
 
@@ -16,7 +16,7 @@ const is = (...b: Bits[]): Stance => over(NONE, ...b);
 
 /** Flat: both arms straight out, the fans open and level, her weight low and ahead. */
 const SPREAD = is(right(H.WIDE), left(H.WIDE), {
-  ...{ py: -0.16, pp: -7, cp: -8, np: 5, hp: 6, pr: 3, cr: -4, ht: 3, or: 1, ol: 1 },
+  ...{ py: -0.28, pp: -7, cp: -8, np: 5, hp: 6, pr: 3, cr: -4, ht: 3, or: 1, ol: 1 },
 });
 /** Its blow: they cross before her, the right over the left. */
 const CROSSED = is(right(H.ACROSS), left(H.COILED), {
@@ -24,7 +24,7 @@ const CROSSED = is(right(H.ACROSS), left(H.COILED), {
 });
 /** Upright: both fans over her head, she is as tall and as narrow as she can be. */
 const TALL = is(right(H.OVER), left(H.OVER), {
-  ...{ py: 0.24, pz: 0.08, pp: 7, cp: 11, np: -6, hp: -9, cr: 2, ht: -3, or: 0.22, ol: 0.3 },
+  ...{ py: 0.36, pz: 0.08, pp: 7, cp: 11, np: -6, hp: -9, cr: 2, ht: -3, or: 0.34, ol: 0.3 },
 });
 /** Its blow, straight down. */
 const CLOVEN = is(right(H.CHOP), left(H.CHOP), {
@@ -57,7 +57,7 @@ const flicked = (r: boolean): Stance =>
 /** The wheel: coiled on herself, low; unwound, her arms flung out as she goes round. */
 const WOUND = is(right(H.COILED), left(H.WARD), {
   ...{ py: -0.3, pp: -7, pt: -52, cp: -15, ct: -26, np: -5, hp: -16, ht: 12, hr: -6 },
-  ...{ or: 0.05, ol: 0.12 },
+  ...{ or: 0.05, ol: 0.12, rex: 8 },
 });
 const UNWOUND = is(right(H.WIDE), left(H.HIGH), {
   ...{ py: 0.26, pp: 3, pr: -5, cp: 5, ct: 12, cr: 5, np: -2, hp: -3, ht: -14, or: 1, ol: 1 },
@@ -70,7 +70,13 @@ export interface Throw {
   /** How much of her it has, 0 to 1. */
   w: number;
   brisk: number;
+  ring?: Ring;
 }
+/** Her circle says it too, from as far as she is seen: level over her head for the flat blades, edge on behind her for the upright ones. */
+const RINGS: Record<number, Ring> = {
+  [GALE.FLAT]: { lies: 84, edge: 0, up: 1.28, back: -0.36, turns: 210, brisk: 2.6 },
+  [GALE.EDGE]: { lies: 0, edge: 87, up: 0.1, back: 1.2, turns: 210, brisk: 2.6 },
+};
 const TOLD: Record<number, number> = {
   [GALE.FLAT]: S(CRESCENTS.wind),
   [GALE.EDGE]: S(CRESCENTS.wind),
@@ -130,7 +136,8 @@ export const throws = ({ kind, t, n }: Cast): Throw | undefined => {
       };
     }
   }
-  return { b: plus(b, odd), w, brisk: strikes ? 2.5 : t < at ? 1.5 : 1.15 };
+  const ring = t < at + 0.3 ? RINGS[kind] : undefined;
+  return { b: plus(b, odd), w, ring, brisk: strikes ? 2.5 : t < at ? 1.5 : 1.15 };
 };
 /** Whether the wheel's turn is over: she then faces as before she went round. */
 export const cameRound = ({ kind, t }: Cast): boolean =>

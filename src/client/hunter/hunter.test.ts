@@ -4,6 +4,7 @@ import { HUNTER_REST } from './rest';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from './harpoon/draw';
 import { hunter } from './model';
 import { hunterPose, hunterRig, followed, BENDY } from './animation';
+import { SKIRT } from './data/animation';
 import { stripSwing, stripTurns } from './strip';
 import { JOINT, axis, mul, rest, solve, turn } from '../rig';
 import { GILT, SHINE, STRIDE, TWILL, WEAVE } from '../mesh';
@@ -228,13 +229,16 @@ it('swings the strips and the tassets under the belt out of a raised thigh’s w
   expect(front.length).toBeGreaterThan(1);
   // The one right over the thigh by 30 degrees and more; those beside it less, or not at all.
   expect(Math.max(...front.map(([, turned]) => turned))).toBeGreaterThan(0.5);
-  const most = Math.max(...front.map(([, turned]) => turned));
+  // Leather on one belt (2026-12-26): in front, the two past the middle are drawn out by the next one
+  // along, each SKIRT.apart less than it.
+  const [next, last] = [15, 14].map(i => raised.find(([strip]) => strip.i === i)![1]);
+  expect(next - last).toBeCloseTo(SKIRT.apart, 6);
   raised.forEach(([strip, turned], i) => {
-    if (strip.at[0] < -0.2) {
+    if (strip.at[0] < -0.08 && strip.at[2] > -0.2) {
       expect(turned).toBeCloseTo(hung[i][1], 6);
     } else if (strip.at[2] > 0.08) {
-      // Drawn out by the next one along alone, less and less (2026-12-26).
-      expect(turned).toBeLessThan(most / 2);
+      // Behind the raised thigh: no longer held out by it.
+      expect(turned).toBeLessThan(hung[i][1] + 1e-6);
     }
   });
 });

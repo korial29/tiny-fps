@@ -4,7 +4,7 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { stroke, strikeAt } from './keys';
-import { GUARD } from './poses';
+import { GUARD, PARRY_IN } from './poses';
 import { clamp } from '../../shared/maths/clamp';
 import { trunk } from './trunk';
 import { ease } from '../shape/ease';
@@ -145,5 +145,27 @@ export const flowing = (
     return [...poised(q, at, 0, g), ...bent(q, at, g), engaged(at, g)];
   });
 
-/** Whether the blade is cutting at `p` of its swing: the wind-up, over by 0.22 to 0.27, and the recovery leave no trail. */
-export const cutting = (p: number) => p > 0.24 && p < 0.6;
+/**
+ * The part of each cut, by CUT, that leaves a ribbon of light (trail.ts), shares of the swing off its
+ * strike: from the top of the wind-up, its turn left out, to where the blade stops (the user,
+ * 2026-12-26: one clean arc, no corner where the blade turns round).
+ */
+const SWEEP = [
+  [-0.045, 0.05],
+  [-0.08, 0.05],
+  [-0.065, 0.05],
+  [-0.08, 0.05],
+  [-0.1, 0.05],
+  [-0.1, 0.13],
+  [-0.1, 0.13],
+  [-0.08, 0.11],
+].map(([a, b], c) => [strikeAt(c) + a, strikeAt(c) + b] as const);
+const PARRIED = [0, 2 * PARRY_IN] as const;
+
+/** The stroke a blade is in for its ribbon (Trail.mark()): the parry's sweep, `parry` seconds old, or cut `cut` at `prog`; none out of both. */
+export const stroking = (
+  cut: number,
+  prog: number,
+  parry: number,
+): [at: number, span?: readonly [number, number]] =>
+  parry >= 0 && parry < 2 * PARRY_IN ? [parry, PARRIED] : prog < 0 ? [0] : [prog, SWEEP[cut]];

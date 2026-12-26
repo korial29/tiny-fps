@@ -5,8 +5,8 @@ import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
-import { PARRY_IN } from '../katana/poses';
-import { cutting } from '../katana/progress';
+import type { Blade } from '../katana/trail';
+import { streak } from './streak';
 import { ends as swordEnds, held as sword } from '../katana/sword';
 import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -31,8 +31,11 @@ export const armed = (d: Dress) => {
   if (blade) {
     if (!isHunter) {
       sword(out, s.pos[J.HAND_R], s.rot[J.HAND_R], Math.min(lod, 1), r.t, 1, 1, 0, gpu);
-      const [base, tip] = swordEnds(s.pos[J.HAND_R], s.rot[J.HAND_R]);
-      r.trail.mark(base, tip, cutting(r.prog) || (r.parry >= 0 && r.parry < 2 * PARRY_IN));
+      const at = (by: typeof s): Blade => {
+        const [base, tip] = swordEnds(by.pos[J.HAND_R], by.rot[J.HAND_R]);
+        return [base, tip];
+      };
+      streak(r, s, at, !!r.halt);
     }
   } else if (
     !p.fists &&

@@ -24,9 +24,9 @@ import { held, cellsOf, tip } from '../gun/held';
 import { BLAZE, blaze } from '../gun/flak/blaze';
 import { FLAK_FIST, FLAK_MUZZLES } from '../gun/flak/constants';
 import { PLASMA_FIST } from '../gun/plasma/constants';
-import { cutting } from '../katana/progress';
+import { stroking } from '../katana/progress';
+import type { Blade } from '../katana/trail';
 import { ends, held as sword } from '../katana/sword';
-import { PARRY_IN } from '../katana/poses';
 import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -540,14 +540,28 @@ export const drawOf =
           );
         }
       }
-      const [base, point] = st.hunter
-        ? wristEnds(s.pos[J.HAND_R], s.rot[J.FOREARM_R])
-        : ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
+      const at = (by: typeof s): Blade => {
+        const [a, b] = st.hunter
+          ? wristEnds(by.pos[J.HAND_R], by.rot[J.FOREARM_R])
+          : ends(by.pos[J.HAND_R], by.rot[J.HAND_R]);
+        return [a, b];
+      };
       // The parry's sweep leaves a streak like a cut's.
+      const [share, sweep] = stroking(st.me?.cut ?? 0, st.prog, st.parry);
+      const cuts = sweep && share === st.prog;
       st.trail.mark(
-        base,
-        point,
-        st.grasp > STREAK && (cutting(st.prog) || st.parry < 2 * PARRY_IN),
+        ...at(s),
+        share,
+        st.grasp > STREAK ? sweep : undefined,
+        cuts
+          ? p => {
+              const now = st.prog;
+              st.prog = p;
+              const by = pose(eye, yaw, pitch, roll) ?? s;
+              st.prog = now;
+              return at(by);
+            }
+          : undefined,
       );
       st.trail.draw(out);
     }

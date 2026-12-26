@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { swingOf } from '../../shared/blade';
 import { CUTS, HEAVY } from '../../shared/constants/blade';
 import { CUT } from '../../shared/types';
-import { AMPLE, AMPLE_TRUNK, bent, cutting, poised, progress } from './progress';
+import { AMPLE, AMPLE_TRUNK, bent, poised, progress, stroking } from './progress';
 import { DEFLECT, GUARD, PARRY_IN, PARRY_OUT, deflect, parrying } from './poses';
 import { strikeOf } from './testing';
 
@@ -40,14 +40,18 @@ describe('progress', () => {
   });
 
   it('draws the trail only through the cut, not the wind-up nor the recovery', () => {
-    expect(cutting(0)).toBe(false);
-    // Still winding up behind the shoulder or over the head.
-    expect(cutting(0.2)).toBe(false);
-    for (const c of [0, 1, 2, 3]) {
-      expect(cutting(strikeOf(c))).toBe(true);
+    expect(stroking(0, -1, Infinity)[1]).toBeUndefined();
+    for (let c = 0; c < CUTS.length; c++) {
+      const [at, span] = stroking(c, strikeOf(c), Infinity);
+      expect(at).toBe(strikeOf(c));
+      expect(span![0]).toBeLessThan(at);
+      expect(span![1]).toBeGreaterThan(at);
+      // Never the wind-up's turn, nor the blade once it has stopped.
+      expect(span![0]).toBeGreaterThan(at - 0.11);
+      expect(span![1]).toBeLessThan(at + 0.14);
     }
-    expect(cutting(0.55)).toBe(true);
-    expect(cutting(0.9)).toBe(false);
+    // The parry's own sweep, whatever the cut.
+    expect(stroking(0, 0.3, PARRY_IN)).toEqual([PARRY_IN, [0, 2 * PARRY_IN]]);
   });
 });
 

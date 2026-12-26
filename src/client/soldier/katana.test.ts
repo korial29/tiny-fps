@@ -363,8 +363,10 @@ describe('a runner with the katana', () => {
     }
     const n = CUTS[CUT.LEFT].ticks;
     expect(marks[1]).toBe(0);
+    // Nothing of the wind-up, whose turn made a hook of it (the user, 2026-12-26).
+    expect(marks[Math.round(0.28 * n)]).toBe(0);
     expect(marks[Math.round(0.42 * n)]).toBeGreaterThan(3);
-    // The cut is over at 0.6 of the swing: the ribbon fades in about 0.15 s, and is gone by the end.
+    // The blade stops at about 0.43 of the swing: the ribbon fades in about 0.15 s, and is gone by the end.
     expect(marks[Math.round(0.6 * n)]).toBeGreaterThan(0);
     expect(marks[n - 1]).toBe(0);
     // A runner with the gun never makes one.

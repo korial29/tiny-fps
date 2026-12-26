@@ -16,8 +16,8 @@ import { STYLE, styleOf } from '../hair/constants';
 
 import { CANNON_MUZZLE } from '../hunter/constants';
 import { repaint } from '../hunter/paint';
-import { PARRY_IN } from '../katana/poses';
-import { cutting } from '../katana/progress';
+import type { Blade } from '../katana/trail';
+import { streak } from './streak';
 import { piece, placed } from '../ragdoll/limbs';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -574,9 +574,12 @@ export const soldier = (
         }
       }
       if (blade) {
-        const [elbow, q] = [joints[J.FOREARM_R], s.rot[J.FOREARM_R]];
-        const [base, tip] = hunterTrail.map(p => add(elbow, turn(q, p)));
-        r.trail.mark(base, tip, cutting(r.prog) || (r.parry >= 0 && r.parry < 2 * PARRY_IN));
+        const at = (by: typeof s) => {
+          const own =
+            by === s ? joints : kit.hunter.hunterPose(by.pos, by.rot, [p.x, p.y, p.z], yaw);
+          return hunterTrail.map(e => add(own[J.FOREARM_R], turn(by.rot[J.FOREARM_R], e))) as Blade;
+        };
+        streak(r, s, at, !!r.halt);
       }
     } else {
       // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing.

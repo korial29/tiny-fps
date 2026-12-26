@@ -3,10 +3,12 @@
 // the move has one. A tree from before her acts shows her as she hangs.
 import type { executioner } from '../src/client/pose/report/execution';
 import type { KAZE_MOVES } from '../src/client/pose/report/kaze';
+import type * as Borne from '../src/client/gait/borne';
 import type * as State from '../src/client/kaze/state';
-import { HEIGHT } from '../src/shared/boss/kaze/data';
+import { DRAFT, HEIGHT } from '../src/shared/boss/kaze/data';
 import { DOWN_TICKS } from '../src/shared/constants/guns';
 import { TICK_HZ } from '../src/shared/constants/core';
+import { MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
 import type { World } from '../src/shared/world';
 import type { Fly } from './shots-types';
@@ -25,6 +27,22 @@ const [exec] = Object.values(
   }),
 );
 
+const [borne] = Object.values(
+  import.meta.glob<typeof Borne>('../src/client/gait/borne.ts', { eager: true }),
+);
+
+/** A red carried by one of her updrafts, `t` seconds in (shared/boss/kaze/wind.ts): up, held, let down. */
+const ride = (p: PlayerState, [x, floor, z]: readonly number[], t: number): void => {
+  borne?.loft([{ x, z, t: DRAFT.wind }]);
+  const up = DRAFT.up / TICK_HZ;
+  const rise = Math.min(DRAFT.lift * t, DRAFT.top * (1 - Math.exp(-3 * t)));
+  const y = t < up ? rise : Math.max(0, DRAFT.top - DRAFT.fall * (t - up));
+  const flies = y > 0 && t > 0;
+  Object.assign(p, { x, y: floor + y, z, vx: 0, vz: 0, ground: !flies });
+  p.mode = flies ? MODE.AIR : MODE.GROUND;
+  p.vy = t >= up ? -DRAFT.fall : DRAFT.lift * Math.exp(-3 * t);
+};
+
 let on: { cam: Fly['goddess']; k: number; killer?: ReturnType<typeof executioner> } | undefined;
 
 /** Moves her on to `elapsed` seconds after the reset: whom the frame draws of `squad`. */
@@ -40,6 +58,10 @@ export const goddessAt = (
   const [me, foe] = squad;
   const move = moves?.KAZE_MOVES[cam.move];
   const [x, y, z] = cam.at;
+  if (cam.move === 'updraft') {
+    ride(foe, cam.at, elapsed - 0.8);
+    return [foe];
+  }
   const to = Math.floor(elapsed * TICK_HZ + 1e-6);
   if (on?.cam !== cam || to < on.k) {
     on = { cam, k: -1 };

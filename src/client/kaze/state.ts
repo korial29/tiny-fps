@@ -3,6 +3,7 @@
 import { ACT, PHASE } from '../../shared/boss/data';
 import { SHRINE } from '../../shared/boss/kaze/data';
 import type { BossState } from '../../shared/types';
+import { loft } from '../gait/borne';
 import type { KazePose, Posed } from './pose';
 
 /** Her look, plain flags: all false is whole. */
@@ -68,6 +69,7 @@ export const tellKaze = (
   boss: Pick<BossState, 'phase' | 'act' | 't' | 'hp' | 'kaze'> | undefined,
 ): void => {
   shrines.clear();
+  loft(boss?.kaze?.drafts ?? []);
   if (id === undefined || !boss) {
     if (fight) {
       setKaze(undefined);

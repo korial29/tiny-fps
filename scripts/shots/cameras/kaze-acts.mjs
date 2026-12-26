@@ -51,5 +51,7 @@ export default {
     views('kazerise', 29.3, { wide: 24 }),
     views('kazefly', 31, { follow: 1, wide: 6 }),
     views('kazedive', 31, { follow: 2, wide: 6 }),
+    // A red carried by one of her updrafts.
+    views('updraft', 30.8),
   ),
 };

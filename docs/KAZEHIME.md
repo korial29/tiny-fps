@@ -133,3 +133,28 @@ snapshot to `tellKaze()`, which sets her look and her shrines'. Shapes and joint
   the counts and the build's longest slices).
 - Cameras: `npm run shots -- --target kaze --cams wholeq,spiritq,eyeq,eyeface,fallenq,triedq,shrine --pixel`; beside a marine,
   `--target kaze-scale`.
+
+## Her acts in motion (2026-12-26)
+
+`src/client/kaze/acts/`, played on her runner (`goddessOn()` in `deed.ts`) from what the snapshot tells (`tellKaze()` in
+`state.ts`). `play/entry.ts` loads the chunk and runs `kazeKit.steps()` behind the loading screen, the torn robes included.
+
+- **How she moves**: an act (`dance.ts`, `scenes.ts`, `beaten.ts`) wants a stance (`stance.ts`), each channel a spring that runs after
+  it. The body leads; the head, the hands and the left arm are read later (`trailing()`). An attack (`casts.ts`) is laid over the
+  act from the blade's own clock, so that it leaves her as the gesture ends. A blow (`blows.ts`) is a push on the springs' speed.
+- **Cloth and hair** (`drape.ts`): one weight a joint, carried by its root, which takes the wind (the gust's when it blows, else her
+  own speed) and stays out of her body, the circle and the floor. On the floor it falls by its weight.
+- **Circle** (`ring.ts`): it gives way behind her arms, falls and rises with her, topples at her death.
+- **Tells**: a flat crescent has her arms wide and the circle level over her head (jump); an upright one, her arm straight up and
+  the circle edge on behind her (sidestep). In the gust both fans and all her cloth go its way. The dive hangs her back, wings
+  up, then throws her flat behind her right fan. `acts.test.ts` holds hands, blades and floor to the rules.
+- **In the eye**: `twitching` adds quick uneven starts, her stance is lopsided, the circle turns broken.
+- **A red in an updraft** (`src/client/gait/borne.ts`): he hangs and kicks for his balance where a jump's pose froze for seconds.
+  It takes hold only within a column that blows; every other flight is as before.
+- **Reports**: moves `kaze*`, and `updraft` for a red, in `pose-report` and `motion-report`. She has her own settings (`DIVINED` in
+  `pose/report/goddess.ts`): cycles count from the third, and the circle and the fingers are left out; her cloth may come 12.5 cm
+  into the lines her body is judged by, which are fuller than she is.
+- **Cameras**: `npm run shots -- --target kaze-acts --cams kazegust --frames 60 --fps 10 --warmup 1 --pixel`; `<move>front`, `<move>20`
+  (a red's eyes at 20 m), `<move>side`, `<move>back`, `<move>close`. One camera a run.
+- **Not drawn yet**: the blades, the gust, the storm, the updrafts and the dive's mark (`placeBlade()` and the effects); a shrine that
+  breaks leaves the room at once, without a move of its own.

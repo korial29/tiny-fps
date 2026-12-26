@@ -34,6 +34,7 @@ import {
 import { checks, fidget } from './fidget';
 import { balanceOf, staggerOn } from './stagger';
 import { STAGGER_CADENCE, STAGGER_HOLD, STAGGER_PACE, STAGGER_PHASE } from './data/stagger';
+import { borneOn } from './borne';
 import { leapOn } from './leap';
 import { landOn } from './land';
 import { vaultOn } from './vault';
@@ -142,6 +143,7 @@ export const update = (
   me.kick *= Math.exp(-dt * 7);
   // A jump's take-off and flight, read before the feet leave their stance.
   leapOn(me, p, me.q, air, dt, floor);
+  borneOn(me, p, dt);
 
   // The moves other than the stride.
   const dir = TOWARD[p.wall];

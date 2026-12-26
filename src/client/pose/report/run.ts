@@ -48,6 +48,7 @@ import { tellJarl } from '../../jarl/state';
 import { loadDread } from '../../dread/kit';
 import { tellDread } from '../../dread/state';
 import { loadKaze } from '../../kaze/kit';
+import { loft } from '../../gait/borne';
 import { tellKaze } from '../../kaze/state';
 import type { Vec3 } from '../../mesh';
 import { DREAD_GIRTH } from '../../../shared/boss/dread/data';
@@ -258,6 +259,9 @@ export const replay = (
         setAct(...(m.acts?.(tick) ?? ([ACT.FIGHT, 0] as const)));
         setBursts(m.bursts?.(tick) ?? [], tick);
       }
+      if (m.drafts) {
+        loft(m.drafts(tick));
+      }
       if (m.dread) {
         tellDread(1, m.dread.word(tick, p) as BossState);
         if (m.dread.dies !== undefined && tick >= m.dread.dies) {
@@ -307,6 +311,7 @@ export const replay = (
   tellJarl(undefined, undefined);
   tellDread(undefined, undefined);
   tellKaze(undefined, undefined);
+  loft([]);
 };
 
 /** Plays the move and checks every frame. load() must have run. */

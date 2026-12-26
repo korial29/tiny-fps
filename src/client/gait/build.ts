@@ -52,6 +52,7 @@ import { GUN_ALIVE, GUN_DROP, GUN_KNEE, GUN_LEAN } from './data/gun';
 import { braced, gunHead, gunHips, gunTrunk } from './gun';
 import { wallRow, wallTwist } from './wallrun';
 import { slideTwist } from './slide';
+import { bornePose } from './borne';
 import { leapPose, leapRow } from './leap';
 import { kickPush } from './kick';
 import { landPose } from './land';
@@ -351,6 +352,7 @@ export const build = (me: State) => {
     // A jump's own move goes over the air's, under the flip and what comes after.
     if (k == MOVE.RISE) {
       leapPose(me);
+      bornePose(me);
     }
   });
   // Along a wall the pelvis turns with each step and the chest against it (wallrun.ts).

@@ -64,7 +64,26 @@ Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK
   1 s between two attacks.
 - **The arena** was a placeholder on Highline's open plaza; it is the yard now (below), its bounds in `DREAD_LAIRS`.
 - Numbers: `src/shared/boss/dread/data.ts`. Acts: `src/shared/room/boss/dread/`. Walls and floor: `boss/dread/ground.ts`.
-  Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md. It has no music of its own yet: silence.
+  Bots: `src/shared/bot/boss/dread.ts`. Bench: docs/BOTS.md.
+
+## Heard (2026-12-25)
+
+In a lazy chunk of its own (`src/client/sfx/boss/dread-fight.ts`), loaded by `sfx/boss/cue.ts` on the fight's first snapshot, its
+sounds then its music rendered in the page's idle time. A machine: iron, servos, pressure, a few tones. It never speaks.
+
+- **Music** (`dread/songs.ts`): a brass march in C minor over a piston, an anvil and gears, 8-bit. FORTRESS at 105 bpm; CORE half as fast
+  again, a tone up, with a klaxon of two tones that fall.
+- **Its tells** (`dread/fight.ts`, sounds in `dread/data.ts`), each another kind of sound, once, at its hull: a whirr that climbs (gun),
+  two doors and three pips (missiles), a breath of pressure (stomp), a ship's horn (charge), a ratchet (slam), a clean whine up two
+  octaves (laser). Overheated: steam, and twice three bright tones that climb: strike.
+- **The burst** is one sound of 3 s, cut by its knee. A mark whistles for its last 0.6 s, the nearest two at most.
+- **The laser hums**, a loop: its pitch climbs as a beam comes round to the player and drops once it has gone by (`nearing()`).
+- **Its hits** say the plate: a dead knock on the armour, a little higher on the sides, glass that rings on the reactor. One each
+  0.07 s at most, the others' 7 dB under the player's own.
+- **Its steps** follow its model's (`src/client/dread/data/pace.ts`, which its acts read too), one foot dragged in CORE; a little apart
+  from the drawn feet, which step by themselves. `foley.ts` leaves them to it.
+- **Shared** with the other bosses (`blows/common.ts`, `hearing.ts`, `steps.ts`): the empty bar's toll, the shock wave, the two notes of
+  the player it hunts, a tell cut short by a knee.
 
 ## The yard (2026-12-25)
 

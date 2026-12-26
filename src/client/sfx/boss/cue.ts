@@ -1,5 +1,5 @@
-// A boss's fight's music in a match (the Dictator's; the Jarl's, docs/JARL.md): on the first snapshot with him, the map's music gives
-// way (Audio.stage()), his scores' chunk (dictator.ts, jarl-fight.ts) loads and renders its pieces in the page's
+// A boss's fight's music in a match (the Dictator's; the Jarl's, docs/JARL.md; the Dreadnought's, docs/DREADNOUGHT.md): on the first snapshot with him, the map's music gives
+// way (Audio.stage()), his scores' chunk (dictator.ts, jarl-fight.ts, dread-fight.ts) loads and renders its pieces in the page's
 // idle time, one at a time, the first heard first, while the match still loads; then each phase
 // the snapshots tell switches the variation (player.ts). The same chunk brings his acts' sounds
 // (blows/fight.ts), handed each snapshot from here. Keyed on the fight, never on the map.
@@ -7,7 +7,7 @@ import type { Snapshot } from '../../../shared/types';
 import type { Audio } from '../audio';
 import { bossIn } from '../../../shared/boss/kinds';
 import type { BossKind } from '../../../shared/boss/kinds';
-import { JARL_PIECES, PIECES } from './data';
+import { DREAD_PIECES, JARL_PIECES, PIECES } from './data';
 import type { Fight } from './blows/hearing';
 import type { PieceId } from './data';
 import { createBossPlayer } from './player';
@@ -23,11 +23,22 @@ interface Score {
   createFight: (audio: Audio) => Fight;
 }
 
+/** Each boss's chunk, and the pieces it renders. */
+const CHUNKS: Readonly<Record<BossKind, () => Promise<Score>>> = {
+  dictator: () => import('./dictator'),
+  jarl: () => import('./jarl-fight'),
+  dreadnought: () => import('./dread-fight'),
+};
+const PIECES_OF: Readonly<Record<BossKind, readonly PieceId[]>> = {
+  dictator: PIECES,
+  jarl: JARL_PIECES,
+  dreadnought: DREAD_PIECES,
+};
+
 /** Hears each snapshot, for the player `me` (no Snapshot.boss in every other mode, silent here). */
 export const createBossMusic = (
   audio: Audio,
-  load: (kind?: BossKind) => Promise<Score> = kind =>
-    kind === 'jarl' ? import('./jarl-fight') : import('./dictator'),
+  load: (kind: BossKind) => Promise<Score> = kind => CHUNKS[kind](),
   /** The loading bar's (play/loads.ts): it waits for the scores. */
   wait: (p: Promise<unknown>) => void = () => {},
 ) => {
@@ -76,12 +87,8 @@ export const createBossMusic = (
     const first = !want;
     want = p;
     if (first) {
-      const kind = bossIn(p);
-      if (kind === 'dreadnought') {
-        // No score of its own yet: the Dictator's is not for it.
-        return;
-      }
-      pieces = kind === 'jarl' ? JARL_PIECES : PIECES;
+      const kind = bossIn(p) ?? 'dictator';
+      pieces = PIECES_OF[kind];
       audio.stage((ctx, b) => {
         bus = [ctx, b];
         begin();

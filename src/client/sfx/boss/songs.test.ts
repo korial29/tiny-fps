@@ -4,13 +4,15 @@ import { cpuOf, peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
 import { sixteenth } from '../conquest/tracker';
-import { BPM, FILL_OF, JARL_PIECES, PIECES, TUNE_OF } from './data';
+import { BPM, DREAD_PIECES, FILL_OF, JARL_PIECES, PIECES, TUNE_OF } from './data';
 import type { PieceId } from './data';
 import * as dictator from './dictator';
+import * as dread from './dread-fight';
 import * as jarl from './jarl-fight';
 
-const SCORES = { ...dictator.SCORES, ...jarl.SCORES };
-const piece = (id: PieceId) => (id in jarl.SCORES ? jarl : dictator).piece(id);
+const SCORES = { ...dictator.SCORES, ...jarl.SCORES, ...dread.SCORES };
+const piece = (id: PieceId) =>
+  (id in jarl.SCORES ? jarl : id in dread.SCORES ? dread : dictator).piece(id);
 
 /** The seconds each piece lasts: the loops 16 to 32 bars, a fill one bar. */
 const LENGTH: Record<PieceId, [number, number]> = {
@@ -24,11 +26,14 @@ const LENGTH: Record<PieceId, [number, number]> = {
   hunt: [40, 65],
   'rage-in': [1, 2],
   rage: [40, 60],
+  fortress: [40, 60],
+  'core-in': [1, 2],
+  core: [40, 60],
 };
 const FILLS = new Set(Object.values(FILL_OF));
 const DRUMS = new Set([...'ktshrz.-']);
 
-describe.each([...PIECES, ...JARL_PIECES])(
+describe.each([...PIECES, ...JARL_PIECES, ...DREAD_PIECES])(
   'the bosses’ %s (the user, 2026-12-19: a final boss’s, 8-bit)',
   id => {
     const song = SCORES[id];
@@ -129,4 +134,14 @@ it('gives the Jarl a theme of his own: a horn’s fifth, then the tritone, not t
   expect([...new Set(notes('rage'))].slice(0, 4)).toEqual([4, 11, 10, 9]);
   // His rage is twice the hunt's pace.
   expect(BPM.rage).toBe(2 * BPM.hunt);
+});
+
+it('gives the Dreadnought a march of its own: the tonic hammered, the fifth, then down a minor scale', () => {
+  const notes = (id: 'fortress' | 'core' | 'hunt') =>
+    [...SCORES[id].parts![0].score].filter(c => c >= 'a').map(c => key(c) % 12);
+  // C, C, C, G, A flat, G, F in both variations: no tritone, no flat second.
+  for (const id of ['fortress', 'core'] as const) {
+    expect(notes(id).slice(0, 7)).toEqual([0, 0, 0, 7, 8, 7, 5]);
+  }
+  expect(BPM.core).toBe(1.5 * BPM.fortress);
 });

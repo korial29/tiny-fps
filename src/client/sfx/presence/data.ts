@@ -84,4 +84,44 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.JARL_STEP,
     ].map(id => [id, { voices: 2, heard: TOLD }]),
   ),
+  // The Dreadnought's fight (boss/dread/, 2026-12-25), its yard 40 m wide: what it tells and does, one of each.
+  ...Object.fromEntries(
+    [
+      SOUND.DREAD_WAKE,
+      SOUND.DREAD_SPIN,
+      SOUND.DREAD_SPRAY,
+      SOUND.DREAD_RACKS,
+      SOUND.DREAD_LAUNCH,
+      SOUND.DREAD_STOMP_WIND,
+      SOUND.DREAD_STOMP,
+      SOUND.DREAD_VENT,
+      SOUND.DREAD_KNEE,
+      SOUND.DREAD_TEAR,
+      SOUND.DREAD_RISE,
+      SOUND.DREAD_HORN,
+      SOUND.DREAD_RAM,
+      SOUND.DREAD_CRASH,
+      SOUND.DREAD_RATCHET,
+      SOUND.DREAD_CHARGE,
+      SOUND.DREAD_DEATH,
+    ].map(id => [id, { voices: 1, heard: TOLD }]),
+  ),
+  [SOUND.DREAD_SLAM]: { voices: 2, heard: TOLD },
+  // At a charge a foot comes down six times a second.
+  [SOUND.DREAD_STEP]: { voices: 2, heard: TOLD },
+  [SOUND.DREAD_LIMP]: { voices: 1, heard: TOLD },
+  // Its hits are for who shoots: few at once, or four men's guns cover what it tells.
+  [SOUND.DREAD_DULL]: { voices: 2, heard: TOLD },
+  [SOUND.DREAD_BRIGHT]: { voices: 2, heard: TOLD },
+  // A mark's whistle is for who stands near it, the nearest two; its blast carries a little more.
+  [SOUND.DREAD_WHISTLE]: {
+    voices: 2,
+    heard: [
+      [2, 0],
+      [6, -8],
+      [12, -18],
+      [22, -34],
+    ],
+  },
+  [SOUND.DREAD_BLAST]: { voices: 3, heard: TOLD },
 };

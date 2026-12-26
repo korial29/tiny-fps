@@ -42,9 +42,13 @@ export const createMelee = (
   xeno: (id: number) => boolean,
   /** Holds the own striking hand at its impact for that many seconds (Body.halt()). */
   halt?: (seconds: number) => void,
+  /** Whose blades are the Hunter's: they keep their sound, the katana has its own (sfx/katana/). */
+  hunter: (id: number) => boolean = () => false,
 ): Melee => {
   const hits = createHits(world, xeno);
   const scars = createScars();
+  /** The katana's plain hits heard so far: each the other take than the last. */
+  let takes = 0;
   /** Seconds of hit-stop left, and the ms the drawn clock has stood still in all. */
   let stop = 0;
   let lag = 0;
@@ -76,9 +80,17 @@ export const createMelee = (
           tracer.shock(at);
         }
         const where = own ? undefined : at;
-        audio.play(kind === 'claw' ? SOUND.REND : SOUND.SLICE, where, mine ? 0 : -2, rate());
+        const katana = kind === 'blade' && !hunter(by.id);
+        const cut = !katana
+          ? kind === 'claw'
+            ? SOUND.REND
+            : SOUND.SLICE
+          : kill || by.heavy
+            ? SOUND.KATANA_DEEP
+            : SOUND.KATANA_HIT_A + (takes++ % 2);
+        audio.play(cut, where, mine ? 0 : -2, rate());
         if (kill) {
-          audio.play(SOUND.KILL, where, mine ? 0 : -4, rate());
+          audio.play(katana ? SOUND.KATANA_KILL : SOUND.KILL, where, mine ? 0 : -4, rate());
         }
         if (severed) {
           audio.play(SOUND.SEVER, where, -1, rate());

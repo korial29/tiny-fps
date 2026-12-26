@@ -6,6 +6,7 @@ import type { PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import { basis } from '../mesh';
+import { CUT_LEAD, HEAVY_LEAD } from './constants';
 import type { Vec3 } from '../mesh';
 import type { View, Blade } from './types';
 
@@ -65,6 +66,20 @@ export const swung = (a?: Blade, b?: Blade, xeno = false): number => {
     return b.cut ?? 0;
   }
   return (b.swing ?? 0) > (a.swing ?? 0) || (b.cut ?? 0) != (a.cut ?? 0) ? (b.cut ?? 0) : -1;
+};
+
+/**
+ * The CUT of a katana heard between two states of a player, or -1: its blade reached its fast part,
+ * CUT_LEAD ticks before its strike. Told by `swing`, not by the clock: a hastier class swings sooner,
+ * and a cut held at the top of its wind-up is heard once let go.
+ */
+export const swept = (a?: Blade, b?: Blade): number => {
+  if (!a || !b || !b.swing) {
+    return -1;
+  }
+  const { ticks, strike } = swingOf(b);
+  const at = ticks - strike + (b.heavy ? HEAVY_LEAD : CUT_LEAD[b.cut ?? 0]);
+  return b.swing <= at && ((a.swing ?? 0) > at || swung(a, b) >= 0) ? (b.cut ?? 0) : -1;
 };
 
 /**

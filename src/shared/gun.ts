@@ -5,7 +5,7 @@
 // and swing are predicted exactly. Health and the packs are the host's: they never feed back into movement.
 // A player who is down is moved with no keys (`down` is in the snapshot), so the predictor replays
 // a fall and a respawn the way the host plays them.
-import { cutOf, swingOf } from './blade';
+import { chained, cutOf, swingOf } from './blade';
 import {
   GUN_MAG,
   CHARGE_TICKS,
@@ -179,7 +179,7 @@ const act = (
   p.rest = Math.max(0, (p.rest ?? 0) - 1);
   wait(p);
   if (down || locked) {
-    p.burst = 0;
+    [p.burst, p.chain] = [0, false];
     unload(p);
     // A throw of the ninja's being wound up is dropped (ninja/throw.ts).
     if (kit.ninja && (p.sided || p.railed || p.rifled)) {
@@ -238,7 +238,7 @@ const act = (
   // The user, 2026-12-18: so do they over the first LOCK_CALM ticks after a saber lock (`rest`).
   if (p.bump || (p.rest ?? 0) > LOCK_REST - LOCK_CALM) {
     // `charge` and `burst` hold the ninja's throw too (dropThrow()).
-    [p.charge, p.swing, p.heavy, p.burst] = [0, 0, false, 0];
+    [p.charge, p.swing, p.heavy, p.burst, p.chain] = [0, 0, false, 0, false];
     unload(p);
     return STRIKE.NONE;
   }
@@ -375,6 +375,15 @@ const act = (
   // With no weapon at all the swing is a punch (PUNCHES, by its blow), not a cut.
   const bare = hand < 0;
   const c = kit.xeno ? swingOf(p, TAILS) : bare ? (PUNCHES[p.cut ?? 0] ?? PUNCHES[0]) : swingOf(p);
+  // A press once the katana's cut is on its way down asks for the next (chained()), which starts as
+  // this one ends: no faster than two cuts apart. Not the Hunter's blades.
+  const next = !!p.chain && !p.swing;
+  p.chain =
+    hand == 1 &&
+    !kit.hunter &&
+    !busy &&
+    !!p.swing &&
+    (!!p.chain || (fresh && c.ticks - p.swing > (p.heavy ? 0 : CUTS[p.cut ?? 0].hold)));
   if (p.swing && c.ticks - p.swing === c.strike) {
     return STRIKE.CUT;
   }
@@ -455,6 +464,11 @@ const act = (
     [p.lob, p.cool] = [NADE_COOL, NADE_HOLD];
     p.shots = (p.shots + 1) & 255;
     return STRIKE.NADE;
+  }
+  if (p.wield && next && !busy) {
+    p.cut = chained(p.cut ?? 0);
+    [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
+    return STRIKE.NONE;
   }
   // With the katana in hand and no swing, G or the right button (SPECIAL alone) cuts the ARC, from
   // the left with LEFT alone held, else from the right; a double click (SPECIAL with FIRE) cuts the

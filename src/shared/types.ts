@@ -404,6 +404,8 @@ export interface PlayerState {
   swing?: number;
   /** CUT of the running or last swing. Absent reads 0. */
   cut?: number;
+  /** The katana's next cut is asked for: it starts as the running one ends (chained(), blade.ts). Absent reads false. */
+  chain?: boolean;
   /** The running stumble (`stun`) is a katana's shock, not a tackle. Absent reads false. */
   zap?: boolean;
   /**

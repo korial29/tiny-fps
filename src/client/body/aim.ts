@@ -322,7 +322,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
 export const blade = (st: BodyState) => {
   const a = st.w.amp * (1 + SPRINT_SWAY * st.w.sprint);
   const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
-  const k = deflect(poised(st.me ?? {}, Math.max(st.prog, 0), st.clock), st.braced);
+  const k = deflect(poised(st.me ?? {}, Math.max(st.prog, 0), st.clock, st.flow), st.braced);
   // The guard breathes standing still, but not through a cut.
   const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * +(st.prog < 0));
   const at: Vec3 = [

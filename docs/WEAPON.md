@@ -306,14 +306,50 @@ The fix:
   the grip, so it rises and falls with the arms.
 - The planes: upright for the slash and the leap, leaning 0.7 rad for the cuts
   across (now diagonals, from high on one side to low on the other), 0.85 rad
-  for the arc's cut. The cuts from the right go half as far on the far side
-  (`FAR`), where the right arm reaches across the body. A test fails if the
+  for the arc's cut. The arc's cut from the right goes half as far on the far
+  side (`FAR`, and `BACKHAND` for the plain one), where the right arm reaches across the body. A test fails if the
   blade leaves its plane, lies out level to a side or points back.
 - `clasp()` now weighs a radian of the blade as 3 m of the hands: the hands
   move, the blade keeps its line. `GUARD` and the runners' `CARRY` became the
   hold the old solve drew, so the guard and the carry do not change.
 - Left as it is: in a cut from the right, the left elbow comes up into the left
   of the view at the strike for a few frames.
+
+## Kenjutsu cuts that flow (the user, 2026-12-26)
+
+The user found the cuts unreal and isolated, and chose realistic kenjutsu: a
+short wind-up, a very fast cut led by the hips and the feet, a clean stop, a
+calm return to the guard.
+
+- Rule: cuts chain. A press during a cut, once its wind-up is over, asks for the
+  next, which starts on the step the first ends: left, right, down, left; a
+  thrust, then left; a special counts as its base cut (`chained()`,
+  `shared/blade.ts`). The direction keys pick the first cut only. Same pace,
+  damage and reach. Not the Hunter's blades; bots do not chain.
+  `PlayerState.chain` travels in bit 6 of the charge byte while the katana is in
+  hand, so the snapshot keeps its size.
+- `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
+  blade comes down in about four ticks round the strike, settles a centimetre or
+  two, holds, and goes back slowly. The specials keep their keys.
+- The body leads the blade (`LEADS`, `katana/flow.ts`): hips, waist and chest
+  before the hands, neck and head after them. A runner standing still steps in
+  with his front foot (`katana/step.ts`).
+- A chained cut (`PlayerState.chain`) leaves by its `out` track into the next
+  cut's link pose (`LINKS`), and the next one comes in by its `into` track, so
+  the blade does not go back through the guard. The keys run past the hand-over
+  on both sides, which keeps its speed. What is left over by a late press or by
+  the hit's hold wears off over the first fifth of the new cut.
+- `katana/chain.test.ts` holds the hand-over of every cut, in both views, at the
+  marine's pace and the ninja's, for early and late presses.
+- The ribbon of light (`katana/trail.ts`) covers the cut alone (`stroking()`,
+  `katana/progress.ts`), never the wind-up's turn. The blade goes over a metre
+  between two frames: the body is posed again at up to four shares in between, and
+  the ribbon curves through them.
+- In his own view the trunk turns less to the right than the others see it, and
+  opens early under the cut from the right (`bentOwn()`): the left sleeve stays
+  low and a part of the blade in view.
+- Cameras: `npm run shots -- --target katana-chain`, `katana-slash` and `katana-arc`
+  (`--frames 72 --warmup 40`).
 
 ## Wider swings, special cuts, the curve (the user, 2026-11-07)
 
@@ -597,7 +633,11 @@ Rule / Value
   The release runs from there at `HEAVY` times the time (`progress()`), and from
   the strike on the hands go `AMPLE` (1.3) times as far across and up, and the
   trunk `AMPLE_TRUNK` (1.5) times (`poised()`, `bent()` in `katana.ts`). The
-  release's swish is louder and much deeper. The cut across holds early in its
+  release's swish is longer, with more body under the same edge. The katana's
+  sounds are forged apart (`sfx/katana/`: narrow bands of torn air and beating
+  steel partials; two takes of each cut), and a cut is heard `CUT_LEAD` ticks
+  before its strike (`swept()`), so a held one is silent until let go. The cut
+  across holds early in its
   wind-up, the blade raised: held over the shoulder, the arms would fill the
   view.
 
@@ -645,7 +685,8 @@ Rule / Detail
   hand turns the rail gun's capsule a quarter of a turn (`tune()`, which it then
   keeps). From the press the weapon lights up (`power()`, 0.6 s; the gun's 0.95
   s; the katana's 0.3 s, its whole blade: it is no light saber) and combat/index.ts
-  plays `BOOT`, or the katana's `IGNITE` (a click, crackles and a rising buzz).
+  plays `BOOT`, or the katana's `IGNITE` (a click, the edge hissing out and a long
+  fine ring).
   Drawn again, or after a swap, it lights up at once. The spark and the crackle
   only at full.
 - Counters: The gun's back shows the battery (red at 4 or fewer) on the gun's
@@ -1109,7 +1150,7 @@ With the katana in hand the ninja meets the shots that come at him and strikes t
   snapshot shows the ball he sent back; a runner (`Renderer.parried()`,
   `Runner.parry`) is at its block `INTERP_DELAY` later, when the ball meets the
   blade where he is drawn.
-- Feedback: a client hears a ring (`SHING` high, with a `ZAP`) where a new ball
+- Feedback: a client hears hard steel (`KATANA_PARRY`, a faint `ZAP` under it) where a new ball
   of a player with the katana in hand appears: he fires none, so it can only be
   a parry. The class menu says it in the ninja's strengths.
 
@@ -1234,7 +1275,9 @@ Part / What it does
   blade's way (`scars.ts`): white hot, yellow and orange for 1.5 s, an ember by
   `SCAR_LIFE` (4 s), three streaks for the claws, gone when he is down. Blood is
   thrown the way of the cut, more on a kill, with the blade's sparks. Each blow
-  has its own sound: `SLICE` (katana), `REND` (claws), `KILL` and `SEVER`
+  has its own sound: `KATANA_HIT_A`/`_B` (katana; `KATANA_DEEP` for a heavy
+  or last cut, `KATANA_KILL` over it), `SLICE` and `KILL` (the Hunter's blades),
+  `REND` and `KILL` (claws), and `SEVER`
   (`sfx/layers.ts`).
 - Own blow: A hit-stop (`STOP`: the drawn clock stands still 55 ms, 80 for a
   heavy cut, 110 for a kill; the camera stays free), a short shake rolled toward

@@ -28,7 +28,8 @@ import {
   FIST_CUE,
   WHOOSH,
   RAKE,
-  SWISH,
+  CUT_AIR,
+  HEAVY_AIR,
   CRAWLER_PITCH,
   OWN_CRY_DB,
 } from './constants';
@@ -243,7 +244,9 @@ export const createCues = (
       : [SOUND.TESLA_TAIL, TESLA_DB.tail];
     audio.play(sound, at, level[at ? 1 : 0], rate());
   };
-  /** The swish of the cut `c`, at `at`; a heavy release's (c + HEAVY_CUE) louder and much deeper. */
+  /** The katana's cuts heard so far: each the other take of its sound than the last. */
+  let takes = 0;
+  /** The swish of the cut `c`, at `at`; a heavy release's (c + HEAVY_CUE) longer, with more body. */
   const swish = (c: number, at?: Vec3, isHunter = false) => {
     if (c >= FIST_CUE + BLOW.CLAW_L) {
       const b = c - FIST_CUE;
@@ -264,11 +267,12 @@ export const createCues = (
       audio.play(SOUND.HUNTER_BLADE_SWISH, at, db(heavy ? 1 : 0.7), rate() * (heavy ? 0.82 : 1));
       return;
     }
+    const { sound, gain, rate: pace } = CUT_AIR[k];
     audio.play(
-      SOUND.SWISH,
+      (heavy ? SOUND.KATANA_HEAVY_A : sound) + (takes++ % 2),
       at,
-      db(SWISH.gain[k] * (heavy ? 1.5 : 1)),
-      SWISH.rate[k] * (heavy ? 0.55 : 1),
+      db(gain * (heavy ? HEAVY_AIR : 1)),
+      pace * rate(),
     );
   };
 
@@ -370,14 +374,14 @@ export const createCues = (
         : SOUND.HUNTER_BLADE_SHEATHE
       : now.wield
         ? SOUND.IGNITE
-        : SOUND.SHING;
+        : SOUND.KATANA_SHEATHE;
     if (now.wield) {
       // The Hunter's blades slide out each time they are taken, after the press (body.ts): their
       // sound with them, not only on a first taking (the user, 2026-11-24).
       // boot() takes a gain, not decibels: at 0 the draw was silent (the user, 2026-11-24: not heard).
       boot(sound, at, isHunter ? 1 : 0.6, isHunter ? rate() : 1, isHunter ? 1 : first);
     } else {
-      audio.play(sound, at, isHunter ? -2.5 : -4.4, isHunter ? rate() : 0.85);
+      audio.play(sound, at, isHunter ? -2.5 : -4.4, isHunter ? rate() : 1);
     }
   };
   /** Plays the boots whose press has come, at `now` (ms). */

@@ -83,7 +83,8 @@ describe('the weapons coming on (the user, 2026-11-09)', () => {
     for (const name of ['BOOT', 'IGNITE'] as const) {
       const s = sound(name);
       expect(rms(s.subarray(0, 0.03 * RATE))).toBeGreaterThan(0.01);
-      expect(s.length).toBeLessThan(0.7 * RATE);
+      // The katana's draw rings on (the user, 2026-12-26: finer, longer).
+      expect(s.length).toBeLessThan((name == 'IGNITE' ? 1 : 0.7) * RATE);
     }
   });
 });

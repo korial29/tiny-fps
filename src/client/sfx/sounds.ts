@@ -27,7 +27,10 @@ export const SOUND = {
   GUN: 20,
   PACK: 21,
   DRY: 22,
-  /** The katana: the shing of drawing or sheathing it, the swish of a cut (played faster for a thrust, slower for a slash), the electric zap of a hit. */
+  /**
+   * The katana's first sounds: the shing and the electric zap, still a glory kill's, and the swish,
+   * the fists'. Its cuts, hits, sheathing and parry have their own (KATANA_THRUST_A on).
+   */
   SHING: 23,
   SWISH: 24,
   ZAP: 25,
@@ -54,7 +57,7 @@ export const SOUND = {
   LASE: 36,
   /** The rail gun overheating: a burst of steam hissing out and a whistle falling under it. */
   HISS: 37,
-  /** The katana coming on: its button clicked, then its edge's current crackling and buzzing. */
+  /** The katana drawn (katana/): its button clicked, the edge hissing out, then a long fine ring. */
   IGNITE: 38,
   /** The plasma gun charging, held: a whine played higher as the charge grows (combat.ts), looped. */
   CHARGE: 39,
@@ -443,4 +446,23 @@ export const SOUND = {
   KAZE_KNEE: 255,
   KAZE_CRACK: 256,
   KAZE_DEATH: 257,
+  /**
+   * The katana's own (katana/; the user, 2026-12-26: serious, sharp, thin), with IGNITE, its draw, and
+   * DUEL_CLASH: its cuts through the air, two takes each; the flesh cut, two takes; a heavy or last
+   * cut's; the ring over a kill; it put away; a shot struck back.
+   */
+  KATANA_THRUST_A: 258,
+  KATANA_THRUST_B: 259,
+  KATANA_ACROSS_A: 260,
+  KATANA_ACROSS_B: 261,
+  KATANA_SLASH_A: 262,
+  KATANA_SLASH_B: 263,
+  KATANA_HEAVY_A: 264,
+  KATANA_HEAVY_B: 265,
+  KATANA_HIT_A: 266,
+  KATANA_HIT_B: 267,
+  KATANA_DEEP: 268,
+  KATANA_KILL: 269,
+  KATANA_SHEATHE: 270,
+  KATANA_PARRY: 271,
 } as const;

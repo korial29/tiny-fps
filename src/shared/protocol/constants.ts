@@ -32,7 +32,8 @@
 //   and the hits landed (a plasma ball or a cut).
 //   swing: bits 0-5 the ticks left in the katana's swing, bits 6-7 the low two bits of its cut (CUT).
 //   lost: bits 0-2 the LIMB a katana's cut took off when it put him down (NONE once up), bit 3 the
-//   high bit of the cut (a special), bits 6-7 the armour's low bits (its high ones are bits 4-5 of mag: SUPER_ARMOR at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`);
+//   high bit of the cut (a special), bits 6-7 the armour's low bits (its high ones are bits 4-5 of mag: SUPER_ARMOR at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`),
+//   or, with the katana in hand, which has none, bit 6 the next cut asked for (`chain`);
 //   with the ninja's throwing weapons, the ticks of a throw's wind-up and what it throws (ninja/throw.ts):
 //   a bomb's held charge goes on to BOMB_CHARGE (48 ticks, within bits 0-5), bit 6 a smoke bomb, bit 7
 //   (LOOSE_MARK) once let go, its whip counted down in cool (7 ticks at most, in its 3 bits);

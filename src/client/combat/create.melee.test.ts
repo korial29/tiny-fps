@@ -13,29 +13,40 @@ describe('the others and the katana', () => {
   const other = (cut: number, swing: number, o: Partial<PlayerState> = {}) =>
     cutting(cut, swing, { id: 2, x: 5, z: -3, ...o });
 
-  it('swish at the runner when his swing starts, once, and again for the next', () => {
+  it('swish at the runner as his cut comes round, once, and again for the next', () => {
     const { frame, audio } = setup();
     frame(player(), [other(CUT.SLASH, 0)]);
-    frame(player(), [other(CUT.SLASH, 36)]);
-    expect(audio.play).toHaveBeenCalledWith(SOUND.SWISH, [5, 1.6, -3], 0, 0.8);
-    frame(player(), [other(CUT.SLASH, 20)]);
+    frame(player(), [other(CUT.SLASH, 34)]);
+    expect(audio.play).not.toHaveBeenCalled();
+    frame(player(), [other(CUT.SLASH, 22)]);
+    expect(audio.play).toHaveBeenCalledWith(
+      SOUND.KATANA_SLASH_A,
+      [5, 1.6, -3],
+      0,
+      expect.any(Number),
+    );
+    frame(player(), [other(CUT.SLASH, 19)]);
     frame(player(), [other(CUT.SLASH, 0)]);
     expect(audio.play).toHaveBeenCalledTimes(1);
-    frame(player(), [other(CUT.THRUST, 24)]);
+    // A snapshot missed: his next one, first seen past its fast part, is heard all the same.
+    frame(player(), [other(CUT.THRUST, 15)]);
     expect(audio.play).toHaveBeenCalledTimes(2);
-    expect(audio.play).toHaveBeenLastCalledWith(
-      SOUND.SWISH,
-      [5, 1.6, -3],
-      expect.closeTo(-4.44, 2),
-      1.3,
-    );
+    expect(audio.play.mock.calls[1][0]).toBe(SOUND.KATANA_THRUST_B);
   });
 
   it('swish for a cut that changed under a running swing', () => {
     const { frame, ids } = setup();
     frame(player(), [other(CUT.LEFT, 10)]);
     frame(player(), [other(CUT.SLASH, 9)]);
-    expect(ids()).toEqual([SOUND.SWISH]);
+    expect(ids()).toEqual([SOUND.KATANA_SLASH_A]);
+  });
+
+  it('leaves the Hunter’s blades as they were: heard as the swing starts', () => {
+    const { frame, ids } = setup(id => id == 2);
+    frame(player(), [other(CUT.SLASH, 0)]);
+    frame(player(), [other(CUT.SLASH, 34)]);
+    frame(player(), [other(CUT.SLASH, 22)]);
+    expect(ids()).toEqual([SOUND.HUNTER_BLADE_SWISH]);
   });
 
   it('do not swish for a runner met mid-swing, nor one who left and is back', () => {
@@ -55,11 +66,16 @@ describe('the others and the katana', () => {
     }
     expect(audio.play).toHaveBeenLastCalledWith(SOUND.IGNITE, [5, 1.6, -3], expect.any(Number), 1);
     frame(player(), [other(0, 0, { blade: true, wield: false })]);
-    expect(audio.play).toHaveBeenCalledWith(SOUND.SHING, [5, 1.6, -3], expect.any(Number), 0.85);
+    expect(audio.play).toHaveBeenCalledWith(
+      SOUND.KATANA_SHEATHE,
+      [5, 1.6, -3],
+      expect.any(Number),
+      1,
+    );
     frame(player(), [other(0, 0, { blade: true, wield: true })]);
     frame(player(), [other(0, 0, { blade: false, wield: false })]);
     const calls = (s: number) => vi.mocked(audio.play).mock.calls.filter(([id]) => id === s);
-    expect(calls(SOUND.SHING)).toHaveLength(1);
+    expect(calls(SOUND.KATANA_SHEATHE)).toHaveLength(1);
     expect(calls(SOUND.IGNITE)).toHaveLength(2);
   });
 

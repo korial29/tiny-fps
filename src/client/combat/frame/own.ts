@@ -5,7 +5,7 @@ import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
 import { CHARGE_TAP, HEAT_MAX } from '../../../shared/constants/guns';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { reaping } from '../../../shared/ninja/hook';
-import { KEY } from '../../../shared/types';
+import { CUT, KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../sfx/audio';
@@ -14,7 +14,7 @@ import { blowOf } from '../../gait/fists';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
-import { FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
+import { CUT_HIT, FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { hitPitch, pistolIn } from '../pistol';
@@ -34,11 +34,15 @@ const hitsAndHands = (
   const { audio, hud, fx, beast, hunter } = s;
   const { rate, shing, reloads } = s.cues;
   if (was && me.hits != was.hits) {
+    // His blade in a foe: not the arc of energy it throws, which is all current.
+    const steel =
+      me.wield && !hunter(me.id) && !beast(me.id) && me.cut != CUT.ARC_L && me.cut != CUT.ARC_R;
     // The pistol's hits rise in pitch as they follow each other (the user, 2026-12-12).
     if (pistolIn(me, hunter(me.id), s.ninja(me.id))) {
       audio.play(SOUND.HIT, undefined, 0, hitPitch(s.combo, now));
     } else {
-      audio.play(SOUND.HIT);
+      // Under the katana's own cut (melee/index.ts), which it covered.
+      audio.play(SOUND.HIT, undefined, steel ? CUT_HIT.mark : 0);
     }
     hud.hit();
     // A blow of the fists that landed: a thud, and a hook or a lunge kicks the look.
@@ -53,7 +57,11 @@ const hitsAndHands = (
       s.cues.bite();
     }
     if (me.wield) {
-      audio.play(hunter(me.id) ? SOUND.HUNTER_BLADE_HIT : SOUND.ZAP);
+      if (hunter(me.id)) {
+        audio.play(SOUND.HUNTER_BLADE_HIT);
+      } else {
+        audio.play(SOUND.ZAP, undefined, steel ? CUT_HIT.zap : 0, steel ? 1.4 : 1);
+      }
     }
   }
   // The xeno hisses as it starts to charge its tail (its dash's shriek is foley.ts's), not at a swipe.

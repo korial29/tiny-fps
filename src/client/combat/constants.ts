@@ -54,8 +54,32 @@ export const RAKE = [1.05, 0.95, 1];
  */
 export const CLAW_RAISE = { from: 8, late: 6, db: -11 };
 export const CLAW_BLOW = { db: [-9, -4], rate: [1.25, 0.85] };
-/** The swish of a cut, by CUT: higher and quieter for a thrust, lower and fuller for a slash. */
-export const SWISH = { rate: [1.3, 1.05, 0.95, 0.8], gain: [0.6, 0.8, 0.8, 1] };
+/**
+ * The katana's cuts heard (sfx/katana/; the user, 2026-12-26: serious, sharp, thin), by CUT: the first
+ * of its sound's two takes, its gain and its rate; a heavy release's sound by the same rate, over HEAVY.
+ */
+export const CUT_AIR = [
+  { sound: SOUND.KATANA_THRUST_A, gain: 0.9, rate: 1 },
+  { sound: SOUND.KATANA_ACROSS_A, gain: 0.9, rate: 1.04 },
+  { sound: SOUND.KATANA_ACROSS_A, gain: 0.9, rate: 0.97 },
+  { sound: SOUND.KATANA_SLASH_A, gain: 1, rate: 1 },
+  // The lunge, the arcs and the leap: the whole body behind the blade.
+  { sound: SOUND.KATANA_THRUST_A, gain: 1.1, rate: 0.88 },
+  { sound: SOUND.KATANA_HEAVY_A, gain: 1, rate: 1.04 },
+  { sound: SOUND.KATANA_HEAVY_A, gain: 1, rate: 0.97 },
+  { sound: SOUND.KATANA_HEAVY_A, gain: 1.1, rate: 0.93 },
+];
+export const HEAVY_AIR = 1.2;
+/**
+ * Ticks before its strike (CUTS) a cut is heard, by CUT, then a heavy one: its sound peaks 15 to 40 ms
+ * in, as the blade is at its fastest. Past the wind-up's top, so a cut held there to charge is silent.
+ */
+export const CUT_LEAD = [1, 3, 3, 3, 3, 4, 4, 4];
+export const HEAVY_LEAD = 4;
+/** dB of the own katana's hit marker (HIT) and of the current's crackle (ZAP) under the cut's own sound (melee/index.ts). */
+export const CUT_HIT = { mark: -7, zap: -15 };
+/** The ring over a shot struck back, and the current's crackle under it, dB. */
+export const PARRY_DB = { ring: -1, zap: -16 };
 
 /** A survival crawler's squeal of pain: the xeno's, this much higher, for its small body (the user, 2026-12-12). */
 export const CRAWLER_PITCH = 1.6;

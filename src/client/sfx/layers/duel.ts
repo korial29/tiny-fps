@@ -19,14 +19,8 @@ const steel = (hz: number, ring: number, vol: number, late = 0): Voice[] =>
 
 /** LAYERS from DUEL_CLASH on: a saber lock (duel/cues.ts). */
 export const DUEL: Voice[][] = [
-  // DUEL_CLASH: steel on steel, a hard knock under it, the edges biting and a crackle of the current.
-  [
-    ...steel(930, 0.75, 0.34),
-    ...steel(1240, 0.5, 0.2, 0.012),
-    [3, 8000, -3, 0.001, 0.006, 0.07, 0, 0.7, 0, 1, 0.8],
-    [2, 165, -2.5, 0.001, 0.015, 0.13, 0, 1, 0, 1, 0.7],
-    [0, 150, 0.5, 0.004, 0.05, 0.18, 0.4, 0.3, 0.02, 1.5, 0.18, 0.02],
-  ],
+  // DUEL_CLASH: forged apart (katana/render.ts).
+  [],
   // DUEL_GRIND: one edge dragged along the other: a rough scrape that shudders, a thin whine, the current's buzz.
   [
     [3, 5200, 0.25, 0.09, 0.22, 0.2, 0.5, 0.4, 0, 1, 0.5],

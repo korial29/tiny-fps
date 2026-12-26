@@ -258,8 +258,9 @@ describe('the katana in both hands', () => {
       expect(sign * path[strike - 2][0]).toBeLessThan(sign * path[strike][0]);
       expect(sign * path[strike][0]).toBeLessThan(sign * path[strike + 2][0]);
       expect(path[strike - 2][1]).toBeGreaterThan(path[strike + 2][1]);
-      expect(sign * path[tick(0.6)][0]).toBeGreaterThan(0.2);
-      expect(path[tick(0.6)][1]).toBeLessThan(-0.2);
+      // (less far for the cut from the right, whose arm reaches across the body)
+      expect(sign * path[tick(0.6)][0]).toBeGreaterThan(cut == CUT.LEFT ? 0.2 : 0.15);
+      expect(path[tick(0.6)][1]).toBeLessThan(-0.15);
     }
     // And back at the guard at the end.
     const rest = tipOf(cut, CUTS[cut].ticks - 1);

@@ -6,7 +6,7 @@ import { JOINT as J, PARENT, REST, axis, mul, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 
 import { clamp, dist, inv } from './constants';
-import { CLASP_TURN, LOCK, LOCK_IK, POLE_AWAY } from './data/reach';
+import { CLASP_TURN, LOCK, LOCK_IK, NEAR, POLE_AWAY } from './data/reach';
 import { C0, FIST, KATANA_LEFT, REACH, S0, across, along, ik, lay, shrug, twist } from './reach';
 import type { Solved } from './types';
 
@@ -31,7 +31,7 @@ export const wield = (
   [S, C]: number[] = [S0, C0],
   /** The forearm on `held`'s line, not the hand's: the wrist cocked by the hand's own tilt. */
   bent = false,
-  /** The shoulder follows a hand out of reach. */
+  /** The shoulder follows a hand out of reach, and backs from one too near. */
   far = false,
   /** How far the pole takes the elbow of a hand `held` off the line of the fingers: the wrist bends. */
   down = 0,
@@ -64,14 +64,16 @@ export const wield = (
   // the left hand, a mirror, has on its other side.
   const wrist = along(along(at, fing, -reach), x, j == J.ARM_L ? -palm : palm);
   // `far`: out of reach the shoulder comes after the hand (the clavicle turns toward the wrist,
-  // REACH at most) rather than the hand stop short: crouched, the shoulders are further back.
+  // REACH at most) rather than the hand stop short: crouched, the shoulders are further back. Nearer
+  // than the arm folds, it gives way from the hand as much.
   const c = s.pos[j - 1];
-  const [R, D, L] = [dist(a, c), dist(wrist, c), (l1 + l2) * lock];
-  if (far && dist(a, wrist) > L) {
+  const [R, D] = [dist(a, c), dist(wrist, c)];
+  const L = clamp(dist(a, wrist), NEAR, (l1 + l2) * lock);
+  if (far && dist(a, wrist) !== L) {
     const to = unit(sub(wrist, c));
     const now = Math.acos(clamp(dot(unit(sub(a, c)), to), -1, 1));
     const need = Math.acos(clamp((R * R + D * D - L * L) / (2 * R * D), -1, 1));
-    const w = axis(unit(cross(sub(a, c), to)), Math.min(now - need, REACH));
+    const w = axis(unit(cross(sub(a, c), to)), clamp(now - need, -REACH, REACH));
     const up = s.rot[PARENT[j - 1]];
     q.rot[j - 1] = mul(inv(up), mul(w, mul(up, q.rot[j - 1])));
     s = solve(q);

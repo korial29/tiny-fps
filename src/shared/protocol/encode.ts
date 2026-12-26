@@ -115,7 +115,9 @@ export function encodeSnapshot(
     );
     v.setUint8(
       o + 47,
-      p.down ? (p.fell ?? 0) | (p.shred ? 128 : 0) : (p.charge ?? 0) | ((p.burst ?? 0) << 6),
+      p.down
+        ? (p.fell ?? 0) | (p.shred ? 128 : 0)
+        : (p.charge ?? 0) | ((p.wield ? +!!p.chain : (p.burst ?? 0)) << 6),
     );
     v.setUint8(o + 48, (p.lock ?? 0) & 255);
     v.setUint8(

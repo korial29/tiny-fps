@@ -19,6 +19,7 @@ import { CUTS, HEAVY, HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
 import { HP_MAX } from '../constants/health';
 import { swingOf } from '../blade';
 import { STRIKE, step } from '../gun';
+import { KITS } from '../kit';
 import { onWire } from '../protocol/input';
 import { CUT, KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -266,5 +267,57 @@ describe('the katana through a respawn and the shock', () => {
     const q = armed(0, 0, { zap: true });
     go(q, 0);
     expect(q.zap).toBe(false);
+  });
+});
+
+describe('cuts chained (the user, 2026-12-26)', () => {
+  /** The cuts of `n` steps, with a press every `every` steps, as [step it started, cut]. */
+  const cutsOf = (p: PlayerState, n: number, every: number, keys: number, kit = KITS[0]) => {
+    const seen: number[][] = [];
+    for (let k = 0; k < n; k++) {
+      const was = p.swing ?? 0;
+      const i = onWire({ keys: k % every ? keys : keys | FIRE, yaw: EAST, pitch: 0, seq: 0 });
+      step(p, i, yard, 0, true, [], kit);
+      if ((p.swing ?? 0) > was) {
+        seen.push([k, p.cut!]);
+      }
+    }
+    return seen;
+  };
+
+  it('flow left, right, down and left again from where the blade ends, no faster than one by one', () => {
+    const [across, down] = [CUTS[CUT.LEFT].ticks, CUTS[CUT.SLASH].ticks];
+    expect(cutsOf(sword(), 100, 6, LEFT)).toEqual([
+      [0, CUT.LEFT],
+      [across, CUT.RIGHT],
+      [2 * across, CUT.SLASH],
+      [2 * across + down, CUT.LEFT],
+    ]);
+  });
+
+  it('one press makes one cut more, and none before the wind-up is over', () => {
+    const p = sword();
+    hit(p, FIRE | LEFT);
+    hit(p, 0);
+    hit(p, FIRE);
+    expect(p.chain).toBe(false);
+    for (let k = 0; k < 8; k++) {
+      hit(p, 0);
+    }
+    hit(p, FIRE);
+    expect(p.chain).toBe(true);
+    const cuts = cutsOf(p, 90, 1000, 0).filter(([k]) => k);
+    expect(cuts.map(c => c[1])).toEqual([CUT.RIGHT]);
+    expect(p).toMatchObject({ swing: 0, chain: false });
+  });
+
+  it('never by the Hunter’s blades, nor through a fall', () => {
+    const hunter = KITS.find(k => k.hunter)!;
+    const p = sword();
+    cutsOf(p, 60, 6, LEFT, hunter);
+    expect(p.chain).toBe(false);
+    const q = sword(0, 0, { swing: 5, cut: CUT.LEFT, chain: true, hp: 0, down: 9, wield: true });
+    hit(q, 0);
+    expect(q.chain).toBe(false);
   });
 });

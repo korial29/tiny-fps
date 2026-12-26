@@ -65,9 +65,9 @@ describe('conquest modes', () => {
     expect([...seen].sort()).toEqual([...POOLS.rival].sort());
   });
 
-  it('keeps a rival capital in one mode, whatever the last mode: its boss, else ctf (the user, 2026-12-25)', () => {
+  it('keeps a rival capital in one mode, whatever the last mode: its boss (the user, 2026-12-25)', () => {
     expect(capitalMode(CAPITAL[ROLE.HUNTER])).toBe('boss');
-    expect(capitalMode(CAPITAL[ROLE.NINJA])).toBe('ctf');
+    expect(capitalMode(CAPITAL[ROLE.NINJA])).toBe('boss');
     expect(capitalMode(CAPITAL[ROLE.MARINE])).toBe('boss');
     for (const rival of [ROLE.NINJA, ROLE.HUNTER]) {
       const id = CAPITAL[rival];

@@ -7,6 +7,7 @@ import {
   FACTION_INTRO,
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
+  KAZEHIME_ADVICE,
   LAUGH_TEXT,
   OFFENSIVE_ADVICE,
   PALACE_ADVICE,
@@ -38,7 +39,11 @@ const WRITTEN = Object.fromEntries([
     ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
   ]),
   // The two factions that attack each capital with a boss.
-  ...Object.entries({ jarl: JARL_ADVICE, dreadnought: DREADNOUGHT_ADVICE }).flatMap(([boss, say]) =>
+  ...Object.entries({
+    jarl: JARL_ADVICE,
+    dreadnought: DREADNOUGHT_ADVICE,
+    kazehime: KAZEHIME_ADVICE,
+  }).flatMap(([boss, say]) =>
     FACTIONS.filter(r => say[r]).map(r => [`${boss}-${factionKey(r)}`, say[r]]),
   ),
   ['laugh', LAUGH_TEXT],

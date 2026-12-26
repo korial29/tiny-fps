@@ -62,6 +62,12 @@ export const commonLayers = (): Voice[][] => {
   return layers;
 };
 
+/** `a` with `b` over it, within [-1, 1]: a sound and the cry of who makes it. */
+export const over = (a: Float32Array, b: Float32Array): Float32Array =>
+  Float32Array.from({ length: Math.max(a.length, b.length) }, (_, i) =>
+    Math.tanh((a[i] ?? 0) + (b[i] ?? 0)),
+  );
+
 /** The sounds a boss's chunk banks. */
 export interface Bank {
   /** Their ids, in the order they are banked. */

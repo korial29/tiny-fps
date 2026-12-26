@@ -6,6 +6,10 @@ draft to the main session. The numbers are proposals. What every capital's boss 
 
 - **The attack on Ash Chapel is this fight** (`Rules.boss: 'kazehime'`), in place of capture the flag and its gold
   champion. The defence of that capital does not change.
+  A save made with that capture the flag pending loads as the fight; a win makes the Hyōkō surrender.
+  The briefing's words are `BOSS_BRIEFS` and `KAZEHIME_ADVICE` (`demo/conquest/story.ts`), read by the
+  Terran's and the Krigare's advisors, each in his own voice (`scripts/advisors.py`).
+  See it: `demo/?conquest=kazehime&fight=1` (the Terran; `&faction=krigare`).
 - **The place** is a closed part of Seraphfall, its ruined nave, open to the sky, with an edge over the void on some sides.
 
 ## The body
@@ -87,6 +91,26 @@ and `BARS`, tuned by [bot matches](BOTS.md) for 4 to 5 minutes and 3 to 5 downs 
   drawn as a shrine, not as a soldier.
 - **Animator.** Each act's ticks left are in `BossState.t`; the blades, the gust, the eye, the updrafts and the lane carry their own
   exact clocks in `BossState.kaze`. Draw the blades with `reachOf`, `waysOf` and `footOf` (`boss/kaze/gales.ts`), the rule's own.
+
+## Heard (2026-12-26)
+
+In a lazy chunk of its own (`src/client/sfx/boss/kaze-fight.ts`), loaded by `sfx/boss/cue.ts` on the fight's first snapshot, its
+sounds then its music rendered behind the loading bar. Air, small bells, wood and skin. She has a breath and a sung tone, synthesised
+(`scream()`), never a word.
+
+- **Music** (`kaze/songs.ts`), 8-bit, in a Japanese scale on B with two half steps (B C E F sharp G): a flute, plucked strings, temple bells, one
+  low drum. SUMMONING at 73.5 bpm, a rite with silences in it; the eye at 165.375, the same theme torn, then whole for four bars as the wind drops.
+- **Her blades** (`kaze/fight.ts`, sounds in `kaze/data.ts`), each at its tell and its throw, from her hands: a flat one is a low drum and a
+  sweep that sinks (jump), an upright one two clacks of wood and a thin ring that climbs (sidestep), the feathers a fan that opens rib by rib, the
+  wheel a gong that spins up. The gust is leaves, then a wind that rises, 6 m from the ear on the side it comes from. Her dive is a hawk's cry.
+- **The shrines**: a bell let free as a priest falls (it may be broken), a note a blow, the same note let ring as it breaks; the note goes up
+  with each one broken (first, fourth, fifth), so the ear counts what is left. Her fall, then twice three bells that climb: strike.
+- **The storm**, a loop: a breath in the middle of the eye, over 20 dB under every tell, louder at the edge, a roar outside (`stormAt()`).
+- **The updrafts**: a flute that climbs at the foot of each, a fourth apart, as they are told; the last note held as they lift.
+- **A hit on her** knocks from the floor, rings from the air. No snapshot says by whose hand: in the eye, it rings when the player is up
+  in the air as her bar drops, or a mate within 3.5 m of her.
+- `foley.ts` leaves her fall and her shrines to it. Shared with the other bosses (`blows/common.ts`, `hearing.ts`): the toll, the shock wave, the two notes
+  of the player she hunts, a tell cut short by a knee.
 
 ## The nave (2026-12-25)
 

@@ -367,7 +367,7 @@ def briefings_written(faction):
     written |= {f"streak-{key}{end}": text for key, text in texts(own("STREAK_ADVICE"))}
     written |= {f"offensive-{faction}": by_role("OFFENSIVE_ADVICE"), f"palace-{faction}": by_role("PALACE_ADVICE")}
     # A capital's boss is its own faction's: no line of theirs before him.
-    for boss, home in (("jarl", "krigare"), ("dreadnought", "terran")):
+    for boss, home in (("jarl", "krigare"), ("dreadnought", "terran"), ("kazehime", "hyoko")):
         if faction != home:
             written[f"{boss}-{faction}"] = by_role(f"{boss.upper()}_ADVICE")
     if faction == "hyoko":

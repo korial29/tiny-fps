@@ -334,7 +334,14 @@ calm return to the guard.
   the hit's hold wears off over the first fifth of the new cut.
 - `katana/chain.test.ts` holds the hand-over of every cut, in both views, at the
   marine's pace and the ninja's, for early and late presses.
-- Cameras: `npm run shots -- --target katana-chain` and `katana-slash`
+- The ribbon of light (`katana/trail.ts`) covers the cut alone (`stroking()`,
+  `katana/progress.ts`), never the wind-up's turn. The blade goes over a metre
+  between two frames: the body is posed again at up to four shares in between, and
+  the ribbon curves through them.
+- In his own view the trunk turns less to the right than the others see it, and
+  opens early under the cut from the right (`bentOwn()`): the left sleeve stays
+  low and a part of the blade in view.
+- Cameras: `npm run shots -- --target katana-chain`, `katana-slash` and `katana-arc`
   (`--frames 72 --warmup 40`).
 
 ## Wider swings, special cuts, the curve (the user, 2026-11-07)

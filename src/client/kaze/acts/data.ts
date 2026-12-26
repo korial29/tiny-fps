@@ -57,7 +57,7 @@ const rate = (k: Key): Rate => {
               ? [11, 0.7]
               : // An arm: the left a little later than the right.
                 [
-                  [11, 8.7, 7, 5][joint] * (k[0] === 'l' ? 0.93 : 1),
+                  [11, 7.9, 6.8, 5][joint] * (k[0] === 'l' ? 0.93 : 1),
                   [0.74, 0.66, 0.58, 0.46][joint],
                 ];
 };
@@ -88,7 +88,7 @@ export interface Drape {
 }
 export const DRAPES = {
   under: { k: 46, d: 5, air: 1.5, up: 0.45, loose: 0.8 },
-  panels: { k: 32, d: 3.4, air: 2.1, up: 0.65, loose: 0.76 },
+  panels: { k: 32, d: 4.6, air: 2.1, up: 0.65, loose: 0.76 },
   sleeves: { k: 27, d: 2.9, air: 2.2, up: 0.85, loose: 0.74 },
   hair: { k: 20, d: 2.5, air: 1.9, up: 0.7, loose: 0.8 },
   locks: { k: 30, d: 3.2, air: 1.7, up: 0.75, loose: 0.8 },
@@ -96,8 +96,8 @@ export const DRAPES = {
 } as const satisfies Record<string, Drape>;
 /** Its weight, m/s², on the floor: what does not lie on her falls. */
 export const WEIGHT = 7;
-/** The air never rests: m/s, and the share of the wind that gusts and eddies in it; seconds a wave takes from a joint to the next. */
-export const EDDY = { still: 0.75, share: 0.24, most: 3, lag: 0.17 } as const;
+/** The air never rests: m/s, and the share of the wind that gusts and eddies in it; how much more her robe stirs; seconds a wave takes from a joint to the next. */
+export const EDDY = { robe: 1.4, still: 1, share: 0.24, most: 3, lag: 0.17 } as const;
 /** The wind she stands in, m/s: the gust told, then blown; round her in the eye. */
 export const WIND = { told: 2.4, blown: 9.5, eye: 2.2 } as const;
 

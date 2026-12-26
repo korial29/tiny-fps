@@ -242,9 +242,19 @@ export const KAZE_MOVES: Record<string, Move> = {
     [FIGHT(30), crescents(FLAT, EDGE, FLAT), FIGHT(144), crescents(EDGE, FLAT, EDGE), FIGHT(120)],
     { sealed: true },
   ),
-  kazeflat: playing([FIGHT(30), crescents(FLAT, FLAT, FLAT), FIGHT(110)], { sealed: true }),
-  kazeedge: playing([FIGHT(30), crescents(EDGE, EDGE, EDGE), FIGHT(110)], { sealed: true }),
-  kazecrescentslow: playing([FIGHT(30), crescents(EDGE, FLAT, EDGE), FIGHT(120)], {}),
+  // One kind alone, two volleys with the rules' pause between.
+  kazeflat: playing(
+    [FIGHT(30), crescents(FLAT, FLAT, FLAT), FIGHT(144), crescents(FLAT, FLAT, FLAT), FIGHT(120)],
+    { sealed: true },
+  ),
+  kazeedge: playing(
+    [FIGHT(30), crescents(EDGE, EDGE, EDGE), FIGHT(144), crescents(EDGE, EDGE, EDGE), FIGHT(120)],
+    { sealed: true },
+  ),
+  kazecrescentslow: playing(
+    [FIGHT(30), crescents(EDGE, FLAT, EDGE), FIGHT(144), crescents(FLAT, EDGE, FLAT), FIGHT(120)],
+    {},
+  ),
   // One way, the other, then at them.
   kazegust: playing(
     [FIGHT(30), gust(1.2), FIGHT(144), gust(-1.3), FIGHT(130), gust(0.1), FIGHT(90)],

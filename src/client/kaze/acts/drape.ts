@@ -101,6 +101,11 @@ const FELL = 180;
 const AXES = ['x', 'y', 'z'] as const;
 /** Further than that in a frame, metres, she was put there. */
 const FAR = 1.5;
+/** Its noise's channels, from here. */
+const SEED = 2100;
+/** An eddy: a slow one with two quicker on it, none a multiple of another. */
+const gusty = (t: number, k: number, rate: number): number =>
+  drift(t, k, rate) + 0.8 * drift(t, k + 100, 2.7 * rate) + 0.5 * drift(t, k + 200, 6.1 * rate);
 /** How high her hips are as she stands. */
 const HIPS = JOINTS[J.PELVIS].at[1] - 0.05;
 const UP: Vec3 = [0, 1, 0];
@@ -259,12 +264,12 @@ export const drape = (
     // The air there, a wave that runs down it.
     const air = j.map((_, i): Vec3 => {
       const t = T - i * EDDY.lag;
-      const k = eddy * (0.75 + 0.25 * i) * (1 - 0.8 * laid);
+      const k = eddy * (n < 7 ? EDDY.robe : 1) * (0.75 + 0.25 * i) * (1 - 0.8 * laid);
       const rate = 0.9 + 0.13 * Math.min(speed, 12);
       return [
-        felt[0] + k * (drift(t, 500 + 3 * n, rate) + 0.5 * drift(t, 600 + 3 * n, 2.7 * rate)),
-        felt[1] + 0.4 * k * drift(t, 501 + 3 * n, 1.3 * rate),
-        felt[2] + k * (drift(t, 502 + 3 * n, rate) + 0.5 * drift(t, 602 + 3 * n, 2.7 * rate)),
+        felt[0] + k * gusty(t, SEED + 0 + 3 * n, rate),
+        felt[1] + 0.4 * k * drift(t, SEED + 1 + 3 * n, 1.3 * rate),
+        felt[2] + k * gusty(t, SEED + 2 + 3 * n, rate),
       ];
     });
     const outs = o.out?.map(d => turn(upright(s.rot[J.PELVIS]), d));

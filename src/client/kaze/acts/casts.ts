@@ -4,7 +4,7 @@
 import { CRESCENTS, FEATHERS, GALE, WHEEL } from '../../../shared/boss/kaze/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { drift, eased } from '../../dictator/acts/life';
-import { over, plus, through } from '../../boss/channels';
+import { mixed, over, plus, through } from '../../boss/channels';
 import { ease } from '../../shape/ease';
 import { HOLDS as H } from './data';
 import type { Cast, Ring } from './moment';
@@ -22,6 +22,8 @@ const SPREAD = is(right(H.WIDE), left(H.WIDE), {
 const CROSSED = is(right(H.ACROSS), left(H.COILED), {
   ...{ py: -0.2, pz: -0.16, pp: -13, pt: 12, cp: -14, ct: 17, np: 7, hp: 8, ht: -21, or: 1, ol: 1 },
 });
+/** Her left hand passes clear of the right. */
+const CLEAR: Bits = { lsx: 10 };
 /** Upright: both fans over her head, she is as tall and as narrow as she can be. */
 const TALL = is(right(H.OVER), left(H.OVER), {
   ...{ py: 0.36, pz: 0.08, pp: 7, cp: 11, np: -6, hp: -9, cr: 2, ht: -3, or: 0.34, ol: 0.3 },
@@ -65,6 +67,8 @@ const UNWOUND = is(right(H.WIDE), left(H.HIGH), {
 /** Seconds she takes to go round, and when she is back at rest. */
 export const ROUND = { long: 0.62, done: 0.95 } as const;
 
+/** Her arms part as they rise, out of a blow that crossed them. */
+const APART: Bits = { rsz: -45, lsz: -35 };
 export interface Throw {
   b: Stance;
   /** How much of her it has, 0 to 1. */
@@ -83,6 +87,7 @@ const TOLD: Record<number, number> = {
   [GALE.FAN]: S(FEATHERS.wind),
   [GALE.WHEEL]: S(WHEEL.wind),
 };
+const elbows = ({ rex, lex }: Stance): Bits => ({ rex, lex });
 /** The springs are that late: the blow is sent so much sooner. */
 const LEAD = 0.06;
 const sharp = (u: number) => u * u * (2.2 - 1.2 * u);
@@ -96,32 +101,41 @@ export const throws = ({ kind, t, n }: Cast): Throw | undefined => {
   }
   const w = eased(t, [-0.04, 0.2]) * (1 - eased(t, [at + (kind === GALE.WHEEL ? 1 : 0.26), last]));
   const strikes = t > at - 0.14 - LEAD && t < at + 0.16;
-  const go = (ready: Stance, blow: Stance, more: Bits = {}): Stance =>
-    through(
+  // No two alike: a tilt of its own for each, a readiness that comes sooner or later, a blow that goes further or less.
+  const own = (c: number, by: number) => by * drift(n * 1.7, 390 + c, 1);
+  const hard = Math.min(1, 0.92 + own(5, 0.24));
+  const go = (ready: Stance, end: Stance, more: Bits = {}, first: Bits = {}): Stance => {
+    const blow = mixed(ready, end, hard);
+    // The elbows open after the shoulders.
+    const half = { ...blow, ...elbows(mixed(ready, blow, 0.5)) };
+    return through(
       [
-        [0.02, plus(ready, more, -0.35)],
-        [at - 0.32, ready],
+        [0.02, plus(plus(ready, more, -0.35), first)],
+        [at - 0.32 + own(6, 0.09), ready],
         // Held, drawn a little further: the breath before the blow.
         [at - 0.13 - LEAD, plus(ready, more)],
-        [at - LEAD + 0.02, blow],
+        [at - LEAD + 0.02, half],
+        [at - LEAD + 0.13, blow],
       ],
       t,
       t > at - 0.14 - LEAD ? sharp : ease,
     );
-  // No two alike: a tilt of its own for each.
-  const own = (c: number, by: number) => by * drift(n * 1.7, 390 + c, 1);
+  };
   const odd: Bits = {
-    pr: own(0, 4),
-    cr: own(1, 5),
-    ct: own(2, 5),
-    hr: own(3, 7),
-    py: own(4, 0.05),
+    pr: own(0, 6),
+    cr: own(1, 7),
+    ct: own(2, 4),
+    hr: own(3, 9),
+    rey: own(8, 16),
+    rez: own(9, 12),
+    pt: own(7, 8),
+    py: own(4, 0.09),
   };
   let b: Stance;
   if (kind === GALE.FLAT) {
-    b = go(SPREAD, CROSSED, { py: -0.05, cp: 7, rsx: -7, lsx: -9 });
+    b = go(SPREAD, plus(CROSSED, CLEAR), { py: -0.05, cp: 7, rsx: -7, lsx: -9, rex: 16, lex: 7 });
   } else if (kind === GALE.EDGE) {
-    b = go(TALL, CLOVEN, { py: 0.06, cp: 5, pp: 3, rex: 8, lex: 6 });
+    b = go(TALL, CLOVEN, { py: 0.06, cp: 5, pp: 3, rex: 8, lex: 6 }, APART);
   } else if (kind === GALE.FAN) {
     const r = n % 2 === 0;
     b = go(cocked(r), flicked(r), { ct: r ? 6 : -6, py: 0.03 });

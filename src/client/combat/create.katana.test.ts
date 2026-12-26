@@ -367,6 +367,19 @@ describe('drawing and sheathing the katana', () => {
     expect(hunter.ids()).toEqual([SOUND.HUNTER_BLADE_DRAW]);
   });
 
+  it('touch steel once as the own guard goes up, not while it is held or let go', () => {
+    const { frame, ids } = setup();
+    const at = (guard: number) => frame(player({ ammo: -1, blade: true, wield: true, guard }));
+    at(0);
+    ids().length = 0;
+    const heard = () => ids().filter(id => id === SOUND.KATANA_GUARD).length;
+    [1, 2, 20, 20, 56, 40].forEach(at);
+    expect(heard()).toBe(1);
+    // Up again out of its rest.
+    at(20);
+    expect(heard()).toBe(2);
+  });
+
   it('play no sheath for a katana that is lost, going down', () => {
     const { frame, ids } = setup();
     frame(player({ ammo: -1, blade: true, wield: true }));

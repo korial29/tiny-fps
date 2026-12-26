@@ -139,5 +139,5 @@ export const GROUP =
   '2112222222222222222222222' +
   // KAZE_SUMMON to KAZE_DEATH: Kazehime's fight, with the weapons.
   '222222222222222222222222' +
-  // KATANA_THRUST_A to KATANA_PARRY: the katana's, with the weapons.
-  '22222222222222';
+  // KATANA_THRUST_A to KATANA_GUARD: the katana's, with the weapons.
+  '222222222222222222';

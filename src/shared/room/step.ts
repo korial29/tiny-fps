@@ -97,6 +97,10 @@ export const stepping = {
             ...crowd(
               this.players().map(q => q.state),
               p.state,
+              // A boss fights by his own acts: no step in for him.
+              id =>
+                this.ctf.boss?.boss !== p.info.id &&
+                this.players().some(q => q.info.id === id && q.info.team !== p.info.team),
             ),
           ],
           kitted(this, p),

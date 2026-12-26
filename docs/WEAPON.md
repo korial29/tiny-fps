@@ -351,6 +351,21 @@ calm return to the guard.
 - Cameras: `npm run shots -- --target katana-chain`, `katana-slash` and `katana-arc`
   (`--frames 72 --warmup 40`).
 
+## The step in (the user, 2026-12-26)
+
+So that cuts miss less, a plain cut of the katana, chained ones too, that starts
+on the floor steps toward the nearest foe before him (`stepIn()`,
+`shared/gun/lunge.ts`).
+
+- `STEP_IN` 0.9 m at most, down to `STEP_NEAR` 1.7 m between the two centres. It
+  fades over `STEP_FADE` 1 m past that reach and dies out at `STEP_ARC` 0.5 rad
+  off the look (`shared/constants/blade.ts`).
+- It turns no look and never steps off an edge. None while drawing back,
+  stumbling or off the floor, none for the Hunter's blades or a boss. Damage and
+  pace are unchanged.
+- The host and the prediction read the foes from the crowd's soft bodies
+  (`Body.foe`, `crowd()`); the wire does not change.
+
 ## Wider swings, special cuts, the curve (the user, 2026-11-07)
 
 The user asked for even wider swings with the arms, a special move on a double

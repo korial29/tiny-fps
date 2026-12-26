@@ -141,7 +141,7 @@ export const createPredictor = (
    */
   const solids = (p: PlayerState) => [
     ...solid(fleet(), p),
-    ...crowd(snaps.at(-1)?.s.players ?? [], p),
+    ...crowd(snaps.at(-1)?.s.players ?? [], p, q => teams.has(q) && teams.get(q) !== team),
   ];
 
   /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. */

@@ -58,6 +58,14 @@ export const [ARC_SPEED, ARC_RANGE, ARC_R] = [24, 15, 0.6];
 export const [FLOOR_TICKS, ARC_KNOCK] = [63, 7];
 /** The lunge's throw along the look (m/s), held for the burst of a dash: it spends the dash. */
 export const LUNGE_SPEED = 13;
+/**
+ * The step in (the user, 2026-12-26): a plain cut that starts on the floor steps toward a foe just
+ * out of a comfortable distance, STEP_IN metres at most, to STEP_NEAR metres between the two
+ * centres. It fades to nothing STEP_FADE metres past STEP_NEAR + STEP_IN and at STEP_ARC radians
+ * off the look, so that a foe the client draws a little off steps the prediction a little off, not
+ * by a whole step. The floor's friction (FRICTION) stops it before the strike or just after.
+ */
+export const [STEP_IN, STEP_NEAR, STEP_FADE, STEP_ARC] = [0.9, 1.7, 1, 0.5];
 /** The leap's jump (m/s up), from a floor only: 1.4 m up and down in 45 ticks, the blow (LEAP's strike) just before the landing. */
 export const LEAP_SPEED = 7.5;
 /**

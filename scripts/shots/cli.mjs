@@ -72,16 +72,17 @@ const main = async () => {
   }
   const base = TARGETS[o.target];
   // A played move (demo/shots/main.ts `move`): the runner in the pose-report yard, the physics running;
-  // a game mode's variant of the map (`mode`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
+  // a game mode's variant of the map (`mode`); the runner's colour (`color`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
   // an anti-aliasing mode (`aa`).
   const target =
-    base && (o.move || o.mode || o.seed || o.palette || o.pixel || o.pin || o.aa)
+    base && (o.move || o.mode || o.color || o.seed || o.palette || o.pixel || o.pin || o.aa)
       ? {
           ...base,
           page: {
             ...base.page,
             ...(o.move && { move: o.move }),
             ...(o.mode && { mode: o.mode }),
+            ...(o.color && { color: o.color }),
             ...(o.seed && { seed: Number(o.seed) }),
             ...(o.palette && { palette: Number(o.palette) }),
             ...(o.pixel && { pixel: true }),

@@ -128,6 +128,16 @@ describe('SUMMONING heard', () => {
     expect(z).toBeCloseTo(UPWIND, 6);
   });
 
+  it('rings a shrine a few times a second at most, however fast it is struck', () => {
+    const { heard, see } = setup();
+    // Two seconds of shots, ten a second.
+    for (let hp = 24; hp > 4; hp--) {
+      see({}, { shrines: [{ id: 20, priest: -1, hp }] });
+    }
+    expect(heard.length).toBeGreaterThanOrEqual(6);
+    expect(heard.length).toBeLessThanOrEqual(10);
+  });
+
   it('counts her shrines: open, struck, each broken one a note higher, then her fall and the floor', () => {
     const { audio, heard, cuts, see } = setup();
     const whole = (k: number): Shrine => ({ id: 20 + k, priest: 30 + k, hp: 24 });

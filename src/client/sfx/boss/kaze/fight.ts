@@ -25,6 +25,7 @@ import {
   OTHERS,
   PAIR,
   REACH,
+  TOLLS,
   UPWIND,
   stormAt,
 } from './data';
@@ -75,6 +76,7 @@ export const createFight = (
   /** Where each shrine stood, for the one that breaks: its body is gone from the snapshot that says so. */
   const places: Vec3[] = [];
   let struck = -Infinity;
+  let rung = -Infinity;
   let falling = false;
   let cracked = false;
   let dead = false;
@@ -137,7 +139,8 @@ export const createFight = (
         audio.play(SOUND.KAZE_BREAK, spot, 0, NOTES[Math.min(broken++, SHRINE.n - 1)]);
       } else if (o.priest >= 0 && s.priest < 0) {
         audio.play(SOUND.KAZE_OPEN, spot);
-      } else if (s.hp < o.hp) {
+      } else if (s.hp < o.hp && clock() - rung >= TOLLS) {
+        rung = clock();
         audio.play(SOUND.KAZE_STRUCK, spot, 0, NOTES[Math.min(broken, SHRINE.n - 1)]);
       }
     });
@@ -259,6 +262,7 @@ export const createFight = (
       halt = undefined;
       places.length = 0;
       [blowing, falling, cracked, dead] = [false, false, false, false];
+      [struck, rung] = [-Infinity, -Infinity];
     },
   });
 };

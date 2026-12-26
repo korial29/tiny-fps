@@ -16,6 +16,8 @@ export const BREAST = 1.9;
 export const UPWIND = 6;
 /** Seconds between two hits heard on her. */
 export const APART = 0.09;
+/** Between two notes of a shrine that is struck: a rifle's shots would hammer them ten a second (a bot match, 2026-12-26). */
+export const TOLLS = 0.2;
 /** What is dB under what the own player does: a hit from the floor, whoever's (no snapshot says whose); another's from the air. */
 export const [GROUNDED, OTHERS] = [-4, -5];
 /** Within that many metres of her a red up in the air may have struck her with a blade. */

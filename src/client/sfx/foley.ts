@@ -278,8 +278,9 @@ export const createFoley = (
         const n = steps(p.id);
         if (s && !a.muted) {
           const at: Vec3 = [p.x, p.y + 0.1, p.z];
-          // The Jarl's and the Dreadnought's steps and landings are their fights' own (boss/{jarl,dread}/fight.ts).
-          const own = p.giant || p.dread;
+          // The Jarl's and the Dreadnought's steps and landings are their fights' own (boss/{jarl,dread}/fight.ts);
+          // Kazehime floats and her fall is hers (boss/kaze/fight.ts), her shrines never move.
+          const own = p.giant || p.dread || p.kaze || p.shrine;
           if (!own && n !== undefined && s.steps !== undefined && n > s.steps) {
             tap(p, n, at);
           }

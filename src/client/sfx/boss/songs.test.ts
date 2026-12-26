@@ -4,15 +4,15 @@ import { cpuOf, peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
 import { sixteenth } from '../conquest/tracker';
-import { BPM, DREAD_PIECES, FILL_OF, JARL_PIECES, PIECES, TUNE_OF } from './data';
+import { BPM, DREAD_PIECES, FILL_OF, JARL_PIECES, KAZE_PIECES, PIECES, TUNE_OF } from './data';
 import type { PieceId } from './data';
 import * as dictator from './dictator';
 import * as dread from './dread-fight';
 import * as jarl from './jarl-fight';
+import * as kaze from './kaze-fight';
 
-const SCORES = { ...dictator.SCORES, ...jarl.SCORES, ...dread.SCORES };
-const piece = (id: PieceId) =>
-  (id in jarl.SCORES ? jarl : id in dread.SCORES ? dread : dictator).piece(id);
+const SCORES = { ...dictator.SCORES, ...jarl.SCORES, ...dread.SCORES, ...kaze.SCORES };
+const piece = (id: PieceId) => [jarl, dread, kaze, dictator].find(m => id in m.SCORES)!.piece(id);
 
 /** The seconds each piece lasts: the loops 16 to 32 bars, a fill one bar. */
 const LENGTH: Record<PieceId, [number, number]> = {
@@ -29,11 +29,14 @@ const LENGTH: Record<PieceId, [number, number]> = {
   fortress: [40, 60],
   'core-in': [1, 2],
   core: [40, 60],
+  rite: [40, 60],
+  'eye-in': [1, 2],
+  eye: [40, 60],
 };
 const FILLS = new Set(Object.values(FILL_OF));
 const DRUMS = new Set([...'ktshrz.-']);
 
-describe.each([...PIECES, ...JARL_PIECES, ...DREAD_PIECES])(
+describe.each([...PIECES, ...JARL_PIECES, ...DREAD_PIECES, ...KAZE_PIECES])(
   'the bosses’ %s (the user, 2026-12-19: a final boss’s, 8-bit)',
   id => {
     const song = SCORES[id];
@@ -144,4 +147,31 @@ it('gives the Dreadnought a march of its own: the tonic hammered, the fifth, the
     expect(notes(id).slice(0, 7)).toEqual([0, 0, 0, 7, 8, 7, 5]);
   }
   expect(BPM.core).toBe(1.5 * BPM.fortress);
+});
+
+it('gives Kazehime a rite in a Japanese scale: two half steps, no note out of it, its theme torn in the eye', () => {
+  const notes = (id: 'rite' | 'eye') =>
+    (SCORES[id].parts ?? []).map(p => [...p.score].filter(c => c >= 'a').map(c => key(c) % 12));
+  const SCALE = new Set([11, 0, 4, 6, 7]);
+  // F sharp, G, F sharp, E, C, B.
+  const theme = [6, 7, 6, 4, 0, 11];
+  expect(notes('rite')[0].slice(0, 6)).toEqual(theme);
+  // Torn, its notes hammered: the same order. Whole again on the flute, as the wind drops.
+  const torn = notes('eye')[0].filter((n, i, all) => n !== all[i - 1]);
+  expect(torn.join().includes(theme.join())).toBe(true);
+  expect(notes('eye').some(p => p.slice(0, 6).join() === theme.join())).toBe(true);
+  for (const id of ['rite', 'eye'] as const) {
+    // The bells' upper partial is bronze's, out of it.
+    for (const p of notes(id).slice(0, 2).flat()) {
+      expect(SCALE.has(p)).toBe(true);
+    }
+    expect(
+      Object.values(SCORES[id].table!)
+        .flat()
+        .every(n => SCALE.has(n % 12)),
+    ).toBe(true);
+  }
+  // The slowest of the bosses', then more than twice as fast.
+  expect(BPM.rite).toBe(Math.min(...Object.values(BPM)));
+  expect(BPM.eye).toBeGreaterThan(2 * BPM.rite);
 });

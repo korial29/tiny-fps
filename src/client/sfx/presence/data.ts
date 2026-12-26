@@ -124,4 +124,37 @@ export const PRESENCE: Record<number, Presence> = {
     ],
   },
   [SOUND.DREAD_BLAST]: { voices: 3, heard: TOLD },
+  // Kazehime's fight (boss/kaze/, 2026-12-26), her nave 42 m wide: what she tells and does, one of each.
+  ...Object.fromEntries(
+    [
+      SOUND.KAZE_SUMMON,
+      SOUND.KAZE_GUST,
+      SOUND.KAZE_HAWK,
+      SOUND.KAZE_DIVE,
+      SOUND.KAZE_SPENT,
+      SOUND.KAZE_FALL,
+      SOUND.KAZE_LAND,
+      SOUND.KAZE_RAISE,
+      SOUND.KAZE_EYE,
+      SOUND.KAZE_KNEE,
+      SOUND.KAZE_CRACK,
+      SOUND.KAZE_DEATH,
+    ].map(id => [id, { voices: 1, heard: TOLD }]),
+  ),
+  // Her blades follow each other, the last thrown as the next is told; her shrines; both updrafts at once; few hits.
+  ...Object.fromEntries(
+    [
+      SOUND.KAZE_FLAT,
+      SOUND.KAZE_EDGE,
+      SOUND.KAZE_FEATHERS,
+      SOUND.KAZE_WHEEL,
+      SOUND.KAZE_OPEN,
+      SOUND.KAZE_STRUCK,
+      SOUND.KAZE_BREAK,
+      SOUND.KAZE_DRAFT,
+      SOUND.KAZE_LIFT,
+      SOUND.KAZE_HIT,
+      SOUND.KAZE_HIT_AIR,
+    ].map(id => [id, { voices: 2, heard: TOLD }]),
+  ),
 };

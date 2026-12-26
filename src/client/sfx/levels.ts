@@ -64,6 +64,18 @@ export const LOUD: Record<number, number> = {
   [SOUND.DREAD_DULL]: -5,
   [SOUND.DREAD_BRIGHT]: -4,
   [SOUND.DREAD_DEATH]: 2,
+  // Kazehime's (2026-12-26), the same way: her tells over her wind and the hits she takes.
+  [SOUND.KAZE_FLAT]: 1,
+  [SOUND.KAZE_EDGE]: 3,
+  [SOUND.KAZE_FEATHERS]: 3,
+  [SOUND.KAZE_WHEEL]: 3,
+  [SOUND.KAZE_GUST]: 1,
+  [SOUND.KAZE_HAWK]: 3,
+  [SOUND.KAZE_FALL]: 2,
+  [SOUND.KAZE_STORM]: -2,
+  [SOUND.KAZE_DRAFT]: 2,
+  [SOUND.KAZE_HIT]: -4,
+  [SOUND.KAZE_HIT_AIR]: -1,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -118,4 +130,6 @@ export const GROUP =
   // JARL_ROAR to JARL_HOWL: the Jarl's fight, with the weapons; his steps with the moves.
   '21222222222222222222222' +
   // DREAD_WAKE to DREAD_DEATH: the Dreadnought's fight, with the weapons; its steps with the moves.
-  '2112222222222222222222222';
+  '2112222222222222222222222' +
+  // KAZE_SUMMON to KAZE_DEATH: Kazehime's fight, with the weapons.
+  '222222222222222222222222';

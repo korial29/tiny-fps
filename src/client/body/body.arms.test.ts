@@ -261,7 +261,7 @@ describe('the katana in both hands', () => {
       // On a diagonal: from high over the shoulder on one side, down across to low on the other.
       const sign = cut == CUT.LEFT ? 1 : -1;
       expect(sign * path[tick(0.24)][0]).toBeLessThan(-0.5);
-      expect(path[tick(0.24)][1]).toBeGreaterThan(0.5);
+      expect(path[tick(0.24)][1]).toBeGreaterThan(0.4);
       expect(sign * path[strike - 2][0]).toBeLessThan(sign * path[strike][0]);
       expect(sign * path[strike][0]).toBeLessThan(sign * path[strike + 2][0]);
       expect(path[strike - 2][1]).toBeGreaterThan(path[strike + 2][1]);

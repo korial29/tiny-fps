@@ -9,10 +9,10 @@ import { clamp } from '../../shared/maths/clamp';
 import { trunk } from './trunk';
 import { ease } from '../shape/ease';
 import { lerp } from '../shape/vec';
-import { flowOn, leftover, vary } from './flow';
+import { flowOn, leftover, outOf, vary } from './flow';
 import type { Flow } from './flow';
-import { HEAVIER, RIBBON, STRAY, isOwn } from './own/data';
-import { ownRoll, ownStroke, ownTrunk } from './own/track';
+import { EASY, HEAVIER, RIBBON, STRAY, isOwn } from './own/data';
+import { ownLunge, ownRoll, ownStroke, ownTrunk } from './own/track';
 import { through } from './stop';
 
 /** The share of the trunk's twist the view turns with in the first person, and the runner's whole body. */
@@ -110,9 +110,9 @@ const poise = (
       k[j] += (own ? STRAY[0] : OWN) * (up * vary(f, j) + low * vary(f, j + 3));
       k[j + 3] += own ? STRAY[1] * (up * vary(f, j + 6) + low * vary(f, j + 9)) : 0;
     }
-    const w = leftover(f, prog);
-    for (let j = 0; w && j < 6; j++) {
-      k[j] += w * f.off[j];
+    k[5] += outOf(f) ? EASY.ahead * swell(prog, 0, EASY.worn) : 0;
+    for (let j = 0; j < 6; j++) {
+      k[j] += leftover(f, prog, j);
     }
   }
   return k;
@@ -124,6 +124,10 @@ const owned = (c: number, f?: Flow) => !!f?.own && !f.exec && isOwn(c);
 /** The roll of his own view through the cut `p`, radians to the left. */
 export const rolled = (p: Pick<PlayerState, 'cut'>, prog: number, f: Flow): number =>
   prog >= 0 && owned(p.cut ?? 0, f) ? through(f, prog, at => [ownRoll(p.cut ?? 0, at, f)])[0] : 0;
+
+/** How far his own trunk goes forward under his eye through the cut `p`, metres. */
+export const lunged = (p: Pick<PlayerState, 'cut'>, prog: number, f: Flow): number =>
+  prog >= 0 && owned(p.cut ?? 0, f) ? through(f, prog, at => [ownLunge(p.cut ?? 0, at, f)])[0] : 0;
 
 /** How far the hands of one cut stray from another's, metres. */
 const OWN = 0.012;
@@ -137,13 +141,13 @@ const swell = (x: number, a: number, b: number) => {
 export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) =>
   through(f, prog, at => bend(p, at, f));
 const bend = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
-  const [c, w] = [p.cut ?? 0, leftover(f, prog)];
+  const c = p.cut ?? 0;
   const own = owned(c, f);
   const k =
     (own ? 1 : broad(c, prog, BROAD_TRUNK)) *
     (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(c, prog) : 1);
   return (own ? ownTrunk(c, prog, f) : trunk(c, prog, f)).map(
-    (v, i) => v * k + (w ? w * f!.off[6 + i] : 0),
+    (v, i) => v * k + leftover(f, prog, 6 + i),
   );
 };
 
@@ -192,7 +196,7 @@ const engage = (prog: number, f?: Flow) =>
     ? 0
     : clamp(
         lerp(ease(prog * 6), 1, f?.from ?? 0) * lerp(ease((1 - prog) * 5), 1, f?.to ?? 0) +
-          leftover(f, prog) * (f?.off[9] ?? 0),
+          leftover(f, prog, 9),
       );
 
 /** The cut `p` is in as drawn at `prog`, told to its flow `f`: once a frame, before it is posed. */

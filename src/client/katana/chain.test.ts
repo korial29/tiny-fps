@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chained } from '../../shared/blade';
 import { CUTS } from '../../shared/constants/blade';
 import { STILL } from '../../shared/physics';
-import { CUT } from '../../shared/types';
+import { CUT, SPECIAL_CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { createBody } from '../body/create';
 import type { Vec3 } from '../mesh';
@@ -81,9 +81,8 @@ describe('a chained cut', () => {
             for (const k of [0, 1, 2]) {
               const round = Math.max(step(at - 1, k), step(at + 1, k));
               const name = `cut ${cut} pressed at ${press}, part ${k}`;
-              // A heavy one's end runs on faster than his own plain cut's wind-up starts (own/).
-              const more = cut > CUT.SLASH && k === 0 && view === 'his own view' ? 0.09 : 0.03;
-              expect(step(at, k), name).toBeLessThan(round + more);
+              // (a dropped frame's two ticks: a centimetre more)
+              expect(step(at, k), name).toBeLessThan(round + 0.02 + 0.01 * haste);
             }
           }
         }
@@ -103,10 +102,25 @@ describe('a chained cut', () => {
     });
   });
 
+  it('goes on out of a special with no frame out of step', () => {
+    for (const cut of [CUT.THRUST, CUT.LEFT, CUT.RIGHT, CUT.SLASH].map(c => c + SPECIAL_CUT)) {
+      const { out, at } = play('his own view', cut, 0, 1);
+      const speed = Array.from({ length: 11 }, (_, i) =>
+        gap(out[at - 2 + i][0], out[at - 3 + i][0]),
+      );
+      speed.slice(1, -1).forEach((v, i) => {
+        // Metres a tick: no more than its neighbours and 3 cm.
+        expect(v, `cut ${cut}, tick ${i - 1}`).toBeLessThan(
+          Math.max(speed[i], speed[i + 2]) + 0.03,
+        );
+      });
+    }
+  });
+
   /** The widest and the highest of a 16 to 9 view, for a metre ahead. */
   const VIEW = [1.244, 0.7];
   it.each([1, 2])(
-    'keeps a part of the blade in his view through the wind-up from the right, his left sleeve low, by %i ticks a frame',
+    'keeps a part of the blade in his view through the strike from the right, his left sleeve low all along, by %i ticks a frame',
     haste => {
       const body = createBody();
       const step = (p: PlayerState) => {
@@ -128,10 +142,18 @@ describe('a chained cut', () => {
         const seen = along.filter(
           v => v[2] > 0.05 && Math.abs(v[0] / v[2]) < VIEW[0] && Math.abs(v[1] / v[2]) < VIEW[1],
         );
-        expect(seen.length, name).toBeGreaterThan(4);
-        // The elbow well under the eye, all through the strike (the bottom of the view is at -0.7).
+        // Between the two cuts it may leave the view (the user, 2026-12-26: "even if the blade leaves
+        // the screen, that's fine").
+        if (
+          o.cut === CUT.RIGHT &&
+          Math.abs(CUTS[CUT.RIGHT].ticks - o.swing! - CUTS[CUT.RIGHT].strike) < 4
+        ) {
+          expect(seen.length, name).toBeGreaterThan(4);
+        }
+        // The elbow well under the eye, all through the strike (the bottom of the view is at -0.7),
+        // or behind it.
         const elbow = cam(s.pos[J.FOREARM_L]);
-        expect(elbow[1] / elbow[2], name).toBeLessThan(-0.55);
+        expect(elbow[2] < 0.05 || elbow[1] / elbow[2] < -0.55, name).toBe(true);
       };
       const [a, b] = [CUTS[CUT.LEFT].ticks, CUTS[CUT.RIGHT].ticks];
       for (let left = a; left > 0; left -= haste) {

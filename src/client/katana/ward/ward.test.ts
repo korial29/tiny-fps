@@ -78,6 +78,9 @@ describe("the katana's held guard", () => {
     // Across the middle within 0.1 s of the clash, well over to the other side by 0.17.
     expect(parry[26].d[0]).toBeLessThan(-0.1);
     expect(parry[30].d[0]).toBeLessThan(-0.55);
+    // A deep give, and a parry wider than the guard's own half of the view.
+    expect(Math.min(...block.slice(20, 40).map(v => v.at[2]))).toBeLessThan(still[23].at[2] - 0.1);
+    expect(Math.min(...parry.slice(20, 50).map(v => v.d[0]))).toBeLessThan(-0.85);
     for (const f of [block, parry]) {
       expect(off(f[60].d, still[60].d)).toBeLessThan(0.05);
     }

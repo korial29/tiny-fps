@@ -13,7 +13,7 @@ import { BASE, BEHIND as BACK } from '../katana/constants';
 import { BOW } from '../katana/poses';
 import { LEADS, shifted } from '../katana/flow';
 import { SPECIAL_CUT } from '../../shared/types';
-import { SWAY, bentOwn } from '../katana/progress';
+import { SWAY, bentOwn, lunged } from '../katana/progress';
 import { CHEST, WAIST, wardTrunk, warded } from '../katana/ward/pose';
 import { PART_HANDS } from '../katana/ward/state';
 import { add, basis, dot, mix, sub, unit } from '../mesh';
@@ -53,6 +53,7 @@ import {
   LOCK_CHEST,
   LOOK_BOW,
   LOOK_MOST,
+  LUNGE_LOOK,
   NOSE,
   SPINE_SHARE,
   STOCK_FROM,
@@ -189,12 +190,17 @@ export const poseOf =
     // In a slide the body sits back and down from the eye (SLIDE_SEAT), so the chest drops out of
     // the bottom of the view and the lead knee shows over it.
     const seat = st.w.slide;
+    // A thrust's lunge: the shoulders go forward under the eye, less so looking down at them.
+    const lunge =
+      sw && !lock && st.me
+        ? lunged(st.me, st.prog, st.flow) * st.w.blade * clamp(1 + pitch / LUNGE_LOOK)
+        : 0;
     q.at = add(
       shift,
       add(q.at, [
-        ahead[0] * -SLIDE_SEAT[0] * seat,
+        ahead[0] * (lunge - SLIDE_SEAT[0] * seat),
         -SLIDE_SEAT[1] * seat,
-        ahead[2] * -SLIDE_SEAT[0] * seat,
+        ahead[2] * (lunge - SLIDE_SEAT[0] * seat),
       ]),
     );
     const s = solve(q);

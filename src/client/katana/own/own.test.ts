@@ -51,8 +51,8 @@ describe('the plain cuts in his own view (the user, 2026-12-26: fluid, ample, re
       const peak = Math.max(...speed);
       const top = speed.indexOf(peak);
       expect(Math.abs(top + 1 - strike)).toBeLessThan(4);
-      // An arc the eye can follow: 44 to 52 m/s before.
-      expect(peak).toBeLessThan(30);
+      // An arc the eye can follow: 44 to 52 m/s was too fast.
+      expect(peak).toBeLessThan(33);
       // From the top of the wind-up to the end of the follow-through, up to the peak and down from it.
       const low = (a: number, b: number) => speed.indexOf(Math.min(...speed.slice(a, b)), a);
       const [a, b] = [low(4, top), low(top, Math.min(top + 12, ticks))];
@@ -65,13 +65,28 @@ describe('the plain cuts in his own view (the user, 2026-12-26: fluid, ample, re
     },
   );
 
+  it('takes the cuts across from one side of the view out to the other, the fists with them', () => {
+    // The tip's share of the half width (the user, 2026-12-26: "ampler, further, even if the blade
+    // leaves the screen").
+    for (const [cut, way] of [
+      [CUT.LEFT, 1],
+      [CUT.RIGHT, -1],
+    ]) {
+      const across = swung(cut).map(({ tip }) => (way * tip[0]) / Math.max(tip[2], 0.05) / 1.244);
+      expect(Math.min(...across.slice(0, CUTS[cut].strike))).toBeLessThan(-1);
+      expect(Math.max(...across.slice(CUTS[cut].strike))).toBeGreaterThan(1);
+    }
+  });
+
   it('takes the slash from high on the right through the crosshair to low on the left, and rolls the view with it', () => {
     const f = swung(CUT.SLASH);
     const { strike } = CUTS[CUT.SLASH];
     expect(gap(f[strike].tip.slice(0, 2), [0, 0])).toBeLessThan(0.12);
     expect(f[8].tip[0]).toBeGreaterThan(0.25);
     expect(f[8].tip[1]).toBeGreaterThan(0.55);
-    expect(Math.min(...f.map(v => v.tip[0]))).toBeLessThan(-0.45);
+    // Well past the target: out of the view, low on the left.
+    expect(Math.min(...f.map(v => v.tip[0]))).toBeLessThan(-0.85);
+    expect(Math.min(...f.map(v => v.tip[1]))).toBeLessThan(-0.75);
     const roll = f.map(v => v.roll);
     expect(Math.max(...roll) - Math.min(...roll)).toBeGreaterThan(0.02);
     expect(Math.max(...roll.map(Math.abs))).toBeLessThan(0.08);
@@ -86,6 +101,29 @@ describe('the plain cuts in his own view (the user, 2026-12-26: fluid, ample, re
         }
       }
     }
+  });
+
+  it('brings the sleeves in with no jerk', () => {
+    for (const cut of [CUT.THRUST, CUT.LEFT, CUT.RIGHT, CUT.SLASH]) {
+      const all = swung(cut).map(v => v.elbows);
+      for (const side of [0, 1]) {
+        // Metres a tick: no tick of an elbow's way stands out from the two beside it.
+        const step = all.slice(1).map((v, i) => gap(v[side], all[i][side]));
+        for (let i = 1; i < step.length - 1; i++) {
+          // Beside the eye or behind it, he sees none of it.
+          if (Math.min(all[i][side][2], all[i + 1][side][2]) < 0.1) {
+            continue;
+          }
+          expect(step[i], `cut ${cut}, elbow ${side}, tick ${i}`).toBeLessThan(
+            Math.max(step[i - 1], step[i + 1]) + 0.035,
+          );
+        }
+      }
+    }
+  });
+
+  it('carries the trunk forward behind the thrust', () => {
+    expect(Math.max(...OWN[CUT.THRUST].lunge!.map(k => k[1]))).toBeGreaterThan(0.1);
   });
 
   it('staggers the trunk, the hands and the blade', () => {

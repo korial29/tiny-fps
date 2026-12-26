@@ -17,7 +17,7 @@ export const ROLES: Record<string, number> = {
   hunter: ROLE.HUNTER,
 };
 /** The `zap` foe's class. */
-export const foeRole = ROLES[cfg.zap?.role ?? ''] ?? ROLE.MARINE;
+export const foeRole = ROLES[(cfg.zap ?? cfg.glory)?.role ?? ''] ?? ROLE.MARINE;
 /** The runner's class at the reset: `cfg.role`, absent for an empty map. */
 export const role0 = cfg.role === undefined ? undefined : (ROLES[cfg.role] ?? ROLE.MARINE);
 export const mapKey = cfg.map ?? (role0 === ROLE.ASTRONAUT ? 'tranquility' : 'highline');

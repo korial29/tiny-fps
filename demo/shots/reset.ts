@@ -11,6 +11,7 @@ import { createTracer } from '../../src/client/beams';
 import { KILLER, fought } from '../shots-boss';
 import type { Fly } from '../shots-types';
 import { cfg, foeRole } from './config';
+import { resetGlory } from './glory';
 import { st, id, foeId, RISER } from './state';
 import { played, world, squad, rd, kitOf, champ, champion } from './scene';
 
@@ -62,14 +63,16 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     [st.tick, st.frames] = [0, 0];
   }
   [st.tracer, st.zapped] = [createTracer(), 0];
-  st.foe = cfg.zap
+  resetGlory();
+  const apart = cfg.zap?.foe ?? (cfg.glory && (cfg.glory.from ?? 2.1));
+  st.foe = apart
     ? ({
         ...STILL,
         ...spawn(foeId, world, 1, 0, KITS[foeRole]),
         id: foeId,
-        x: st.me.x - Math.sin(st.me.yaw) * cfg.zap.foe,
+        x: st.me.x - Math.sin(st.me.yaw) * apart,
         y: st.me.y,
-        z: st.me.z - Math.cos(st.me.yaw) * cfg.zap.foe,
+        z: st.me.z - Math.cos(st.me.yaw) * apart,
         yaw: st.me.yaw + Math.PI,
         pitch: 0,
         ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },

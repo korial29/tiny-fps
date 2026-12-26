@@ -178,6 +178,8 @@ describe('the fists’ execution drawn (pummel())', () => {
             lock,
             foe: K,
             exec: lock ? EXEC.VICTIM : 0,
+            // A man's is a move of glory/'s.
+            giant: true,
             ...over,
           }),
         ],

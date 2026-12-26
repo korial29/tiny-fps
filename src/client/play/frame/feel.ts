@@ -120,9 +120,12 @@ export const animate = (s: Match, fr: Frame) => {
     ctl,
     world,
     rd,
-    parts: { fx, body, foley, hunter },
+    parts: { fx, body, foley, hunter, glory },
   } = s;
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
+  // His own fists' glory kill, in his eyes (glory/): his body is the move's.
+  glory.frame(me, others, dt);
+  body.lay(glory.laid());
   const foe = rival(fr);
   const size = foe && me && arms.sizeOf(me, hunter);
   body.grip(fx.held);
@@ -130,7 +133,8 @@ export const animate = (s: Match, fr: Frame) => {
   const drawn =
     me && s.guns ? s.guns.mount([me], s.match?.assault, s.you.id, s.predictor.gunning())[0] : me;
   // In the Jarl's fist nothing is in his hands (soldier/disarm.ts), as the others see him.
-  const bare = me && holderOf(me.id) && drawn ? disarmed(drawn) : drawn;
+  // Nor through the glory kill: the gun comes up again at its end.
+  const bare = me && (holderOf(me.id) || glory.bare) && drawn ? disarmed(drawn) : drawn;
   body.update(bare, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);

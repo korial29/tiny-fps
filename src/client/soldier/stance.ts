@@ -131,7 +131,8 @@ export const stance = (
     played ||
     crawler ||
     (p.exec === EXEC.VICTIM && !!p.lock) ||
-    r.pum !== undefined;
+    r.pum !== undefined ||
+    (!!r.glory && r.glory.out <= 0);
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
   let pose = fours
@@ -271,23 +272,16 @@ export const stance = (
       kit.xeno.strength(e),
     );
     pose = r.knelt = kit.xeno.throes(pose, e, v, p.lock ? 1 : r.mount!);
-  } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying && !played) {
+  } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying && !played && !r.glory) {
     const e = r.doom ?? EXEC.TICKS - p.lock;
-    pose = r.knelt = kit.xeno.kneel(
-      pose,
-      r.with,
-      EXEC.TICKS - e,
-      kit.xeno.breathing(e),
-      r.fate,
-      r.fist,
-    );
+    pose = r.knelt = kit.xeno.kneel(pose, r.with, EXEC.TICKS - e, kit.xeno.breathing(e), r.fate);
   }
   // The fists' execution's blows, and their follow-through after the kill.
   if (r.pum !== undefined && r.prey && !lying) {
     pose = kit.xeno.pummel(pose, r.pum, r.prey, r.fate);
   }
   // Beheaded on his knee: the same kneel, tipping over, not another fall.
-  if (r.slain && p.down && r.knelt) {
+  if (r.slain && p.down && r.knelt && !r.glory) {
     pose = kit.xeno.topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
   }
   // A zombie getting up from the body it took, as that body was last drawn lying (survival/rise/).
@@ -301,7 +295,9 @@ export const stance = (
   // Down, kneeling or held by the xeno, nothing goes through the floor (it still sinks into
   // it at the end).
   const held = (!!mate || crawler) && r.look?.role !== ROLE.XENO;
-  if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
+  // The fists' glory kill stands on its own numbers (glory/).
+  const told = r.glory && r.glory.cut === undefined;
+  if (!told && ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held)) {
     pose = footing(pose, p.y - sink);
   }
   // The Hunter's harpoon, in the gun's place, keeps the rifle's moments; the pistol's battery is
@@ -643,9 +639,22 @@ export const stance = (
     pose = jarlKit.swung!(pose, jarlKit.held(pose, by, { own, seed: (p.id * 0.382) % 1 }), w);
     s = solve(pose);
   }
-  if (r.pin) {
-    pose = r.pin(pose);
+  if (r.glory && !r.pin && !rag) {
+    // The fists' glory kill, whichever of the two he is (glory/).
+    pose = kit.glory.seen(
+      pose,
+      r.glory,
+      r.look?.role === ROLE.HUNTER
+        ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, [p.x, p.y, p.z], q.yaw)
+        : undefined,
+    );
+    r.laid = p.down ? pose : undefined;
     s = solve(pose);
   }
+  if (r.pin) {
+    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose);
+    s = solve(pose);
+  }
+  r.drawn = pose;
   return { s, sink, yaw: pose.yaw, carry };
 };

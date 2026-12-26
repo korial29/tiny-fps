@@ -96,6 +96,7 @@ for (const role of roles) {
     }
     const verdicts = analyse(curves, fps, ranges, {
       allowSymmetric: o['allow-symmetric'],
+      ...(MOVES[move].once ? { cycles: JUDGED.cycles } : {}),
       ...(own ? { chains: own.chains, sides: own.sides, cycles: own.cycles } : {}),
     });
     bad ||= verdicts.some(v => v.flags.length);

@@ -6,6 +6,7 @@
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
+import { KILLCAM } from '../killcam';
 
 /**
  * The one killing `me` in a glory kill among `others`, if any: the two locked together and `me`
@@ -48,6 +49,25 @@ export const victimShot = (
         yaw: killer.yaw,
       }
     : undefined;
+
+/**
+ * The same shot, frame after frame, held KILLCAM.HOLD past a kill whose fall belongs to it: that of
+ * the fists' move (glory/), whose foe goes down from the pose he was in. `falls` tells one.
+ */
+export const createSuffering = (falls: (killer: PlayerState, me: PlayerState) => boolean) => {
+  let shot: ReturnType<typeof victimShot>;
+  /** Seconds left of it once he is down. */
+  let left = 0;
+  return (me: PlayerState | undefined, killer: PlayerState | undefined, dt: number) => {
+    if (me && killer) {
+      left = falls(killer, me) ? KILLCAM.HOLD : 0;
+      shot = victimShot(me, killer);
+    } else {
+      left = me?.down ? left - dt : 0;
+    }
+    return killer || left > 0 ? shot : undefined;
+  };
+};
 
 /**
  * The way the victim's face turns in a kill on his head (a crawler's latch): to his killer's feet,

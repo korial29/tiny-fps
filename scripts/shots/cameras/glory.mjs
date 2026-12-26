@@ -1,0 +1,38 @@
+// The fists' glory kill in its killer's own eyes (src/client/glory/, demo/shots/glory.ts): the foe
+// before him, the lock from 0.25 s after the reset, 88 ticks, the kill, his fall and the gun back up.
+// Fixed cameras, never moved to flatter a result. The scene `kick` plays the whole move at 60 fps.
+const target = (role, foe) => ({
+  kind: 'standin',
+  page: {
+    role,
+    body: 0,
+    floor: true,
+    pixel: true,
+    set: { ammo: 30, mag: 12 },
+    glory: { move: 'kick', role: foe },
+  },
+  cams: {
+    // The killer's screen as a match draws it.
+    eyes: { glory: { fov: 70 } },
+    // The same kill from the side, the killer not drawn: the foe's pose alone.
+    side: { glory: { fov: 70, side: [2.6, 1.1] } },
+    // Both of them, as any other player sees it: square from the side, and from the killer's right
+    // and left before him, [across, ahead, up] from the foe's feet.
+    both: { glory: { fov: 55, eye: [3.1, -0.42, 1.15], at: [0, -0.42, 0.85] } },
+    front: { glory: { fov: 55, eye: [-2.2, 1.75, 1.45], at: [0, -0.4, 0.8] } },
+    back: { glory: { fov: 55, eye: [-2.5, -2, 1.5], at: [0, -0.35, 0.8] } },
+    // The victim's own screen: his kill camera.
+    victim: { glory: { fov: 70, victim: true } },
+  },
+  defaults: ['eyes'],
+  scenes: {
+    kick: { cams: 'eyes', frames: '150', warmup: '1', speed: '0' },
+    strip: { cams: 'eyes', frames: '25', fps: '10', warmup: '1', speed: '0' },
+    side: { cams: 'side', frames: '25', fps: '10', warmup: '1', speed: '0' },
+  },
+});
+
+export const glory = target('marine', 'marine');
+export const gloryNinja = target('ninja', 'marine');
+export const gloryHunter = target('hunter', 'marine');
+export const gloryXeno = target('marine', 'xeno');

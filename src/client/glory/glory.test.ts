@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import { EXEC } from '../../shared/constants/health';
+import type { PlayerState } from '../../shared/types';
+import { add, basis, dot, mix, sub } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { anatomy } from '../pose/report/limits';
+import { HUMAN } from '../pose/report/data';
+import { analyse } from '../pose/report/motion/analyse';
+import { signals } from '../pose/report/motion/signals';
+import { FOV_DEG } from '../render/constants';
+import { JOINT as J, PARENT, rest, solve, turn } from '../rig';
+import { clamp } from '../../shared/maths/clamp';
+import { KILL, LED } from './data';
+import { createGlory } from './glory';
+import { MOVES, pick } from './moves';
+
+const player = (o: Partial<PlayerState>) =>
+  ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hits: 0, wield: false, ...o }) as PlayerState;
+
+/** Plays a whole kill at 60 fps, the lock as the snapshots bring it (every second tick), `see` told each frame. */
+const play = (
+  see: (g: ReturnType<typeof createGlory>, e: number, me: PlayerState) => void,
+  hits = 0,
+  until = LED.LIES,
+) => {
+  const g = createGlory();
+  for (let e = 0; e <= until; e++) {
+    const lock = Math.max(EXEC.TICKS - 2 * Math.floor(e / 2), 0);
+    const on = lock > 0;
+    const me = player({ id: 1, z: 0.85, hits, lock, foe: 2, exec: on ? EXEC.KILLER : 0 });
+    const foe = player({ id: 2, lock, foe: 1, exec: on ? EXEC.VICTIM : 0, down: on ? 0 : 300 });
+    g.frame(me, [foe], 1 / 60);
+    see(g, e, me);
+  }
+  return g;
+};
+const own = { at: [0, 1.6, 0.85] as Vec3, yaw: 0.4, pitch: 0.1, roll: 0, fov: 0 };
+const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
+
+/** Both bodies, solved, over the ticks each is wholly the move's. */
+const bodies = (hits = 0) => {
+  const [mine, his]: ReturnType<typeof solve>[][] = [[], []];
+  play((g, _, me) => {
+    const pose = g.pins()[0]?.[1];
+    his.push(solve(pose!(rest([0, 0, 0], Math.PI))));
+    const laid = g.laid();
+    mine.push(solve(laid ? laid.pose(rest([me.x, me.y, me.z])) : rest([me.x, me.y, me.z])));
+  }, hits);
+  return { mine, his };
+};
+
+/** The height and half the width of the picture, over the distance, at a lens `fov` degrees off the player's own. */
+const lensOf = (fov: number) => {
+  const t = Math.tan(((FOV_DEG + fov) * Math.PI) / 360);
+  return [2 * t, (t * 16) / 9] as const;
+};
+/**
+ * The foe in the killer's 16:9 picture at each tick: the share of its height his body takes, that
+ * his head takes, and how near his skull comes to the eye.
+ */
+const framed = (hits: number) => {
+  const out: { body: number; head: number; near: number }[] = [];
+  play((g, _, me) => {
+    const his = solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI)));
+    const v = g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 });
+    const [r, u, f] = basis(v.yaw, v.pitch, v.roll);
+    const [h, w] = lensOf(v.fov);
+    /** From 0 at the bottom of the picture to 1 at its top. */
+    const at = (p: Vec3) => {
+      const d = sub(p, v.at);
+      const z = dot(d, f);
+      return z > 0.1 && Math.abs(dot(d, r) / z) < w ? [dot(d, u) / z / h + 0.5] : [];
+    };
+    const span = (ps: Vec3[]) => {
+      const ys = ps.flatMap(at).map(y => clamp(y, 0, 1));
+      return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+    };
+    // His skull, from the chin to the crown: SKULL metres.
+    const skull = [0, SKULL].map(y => add(his.pos[J.HEAD], turn(his.rot[J.HEAD], [0, y, 0])));
+    out.push({
+      body: span([
+        ...flesh(his).flatMap(p => [-FLESH, FLESH].map(k => add(p, u.map(c => c * k) as Vec3))),
+        ...skull.flatMap(p =>
+          [-SKULL / 2.5, SKULL / 2.5].map(k => add(p, u.map(c => c * k) as Vec3)),
+        ),
+      ]),
+      head: span(skull),
+      near: Math.min(...skull.map(p => dist(p, v.at))),
+    });
+  }, hits);
+  return out;
+};
+const SKULL = 0.23;
+/** And how thick a limb is about its bone, at the least. */
+const FLESH = 0.07;
+/** Points down the middle of every bone. */
+const flesh = ({ pos }: ReturnType<typeof solve>): Vec3[] =>
+  pos.flatMap((p, j) =>
+    PARENT[j] < 0 ? [p] : [0, 0.25, 0.5, 0.75].map(k => mix(p, pos[PARENT[j]], k)),
+  );
+
+describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
+  const force = MOVES.indexOf(move);
+  /** Hits that seed this move. */
+  const hits = Array.from({ length: 64 }, (_, i) => i).find(
+    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null) === MOVES[force],
+  )!;
+
+  it('leaves his own look and comes back to it with no jump', () => {
+    let last: { at: Vec3; yaw: number; pitch: number } = own;
+    let still = true;
+    play((g, e) => {
+      const v = g.view(own);
+      // Nothing moves faster than a blow throws it: no cut anywhere.
+      expect(dist(v.at, last.at), `eye at ${e}`).toBeLessThan(0.09);
+      expect(Math.abs(v.yaw - last.yaw), `yaw at ${e}`).toBeLessThan(0.16);
+      expect(Math.abs(v.pitch - last.pitch), `pitch at ${e}`).toBeLessThan(0.16);
+      still &&= !g.led || e < LED.OUT[1] + 4;
+      last = v;
+    }, hits);
+    expect(still).toBe(true);
+    expect(last).toEqual(own);
+  });
+
+  it('keeps every joint in a man’s range', () => {
+    const { mine, his } = bodies(hits);
+    /** Each joint's worst: the ticks it is out on, and how far. */
+    const out: Record<string, string> = {};
+    const worst: Record<string, number> = {};
+    const told = (who: string, s: (typeof mine)[0], e: number) => {
+      for (const o of anatomy(s, HUMAN)) {
+        const k = `${who} ${o.joint} ${o.dof}`;
+        if (o.over > (worst[k] ?? 0)) {
+          worst[k] = o.over;
+          out[k] = `${o.value.toFixed(0)} at ${e}, ${o.over.toFixed(0)} over`;
+        }
+      }
+    };
+    mine.forEach((s, e) => e >= LED.IN[1] && e <= LED.OUT[0] && told('killer', s, e));
+    // His head is gone after the kill, his neck with it.
+    his.forEach((s, e) => e >= LED.FOE[1] && told('foe', s, e));
+    expect(out).toEqual({});
+  });
+
+  it('moves every joint, none as one with the next', () => {
+    const { mine, his } = bodies(hits);
+    for (const [who, frames] of [
+      ['killer', mine.slice(LED.IN[1], LED.OUT[0])],
+      ['foe', his.slice(LED.FOE[1], KILL)],
+    ] as const) {
+      const { curves, ranges } = signals(frames);
+      // One blow after another, not a gait: a swing there and back is no loop (as pose/report/machine.ts).
+      const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
+      expect(bad.map(v => `${who} ${v.joint} ${v.flags.join()} ${v.with.join()}`)).toEqual([]);
+    }
+  });
+
+  it('fills the picture with him from the first blow to the last', () => {
+    const seen = framed(hits);
+    const from = Math.min(
+      ...move.touches.flatMap(t => t.on.filter(k => k[1][0] === 1).map(k => k[0])),
+    );
+    seen.forEach((s, e) => {
+      if (e >= from && e < KILL) {
+        expect(s.body, `his body at ${e}`).toBeGreaterThan(0.6);
+        expect(s.near, `his skull at ${e}`).toBeGreaterThan(0.3);
+      }
+    });
+    expect(seen[KILL - 1].head).toBeGreaterThan(0.35);
+  });
+
+  it('meets him with every blow', () => {
+    const { mine, his } = bodies(hits);
+    for (const t of move.touches) {
+      for (const [e, [w]] of t.on) {
+        if (w === 1) {
+          const reach = dist(mine[e].pos[t.limb + 2], his[e].pos[t.joint]);
+          expect(reach, `limb ${t.limb} at ${e}`).toBeLessThan(Math.hypot(...t.off) + 0.05);
+        }
+      }
+    }
+  });
+});
+
+describe('whose kill it is', () => {
+  const locked = (foe: Partial<PlayerState>, me: Partial<PlayerState> = {}) => {
+    const g = createGlory();
+    g.frame(
+      player({ id: 1, z: 0.85, lock: 60, foe: 2, exec: EXEC.KILLER, ...me }),
+      [player({ id: 2, lock: 60, foe: 1, exec: EXEC.VICTIM, ...foe })],
+      1 / 60,
+    );
+    return g;
+  };
+  it('is the fists’ over a man alone: the katana’s and a boss’s stay seen from outside', () => {
+    expect(locked({}).mine(2)).toBe(true);
+    expect(locked({}, { wield: true }).mine(2)).toBe(false);
+    expect(locked({}, { exec: 0 }).mine(2)).toBe(false);
+    expect(locked({ giant: true }).mine(2)).toBe(false);
+  });
+
+  it('gives the foe his own body back once he is up again', () => {
+    const g = play(() => {});
+    expect(g.pins()).toHaveLength(1);
+    expect(g.mine(2)).toBe(true);
+    g.frame(player({ id: 1 }), [player({ id: 2 })], 1 / 60);
+    expect(g.pins()).toEqual([[2]]);
+    expect(g.pins()).toEqual([]);
+    expect(g.mine(2)).toBe(false);
+  });
+});

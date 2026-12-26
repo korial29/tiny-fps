@@ -82,6 +82,7 @@ import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
+import type { Glory } from '../glory/glory';
 import { setAct, setBursts, setPhase } from '../dictator/state';
 import { tellDread } from '../dread/state';
 import { tellKaze } from '../kaze/state';
@@ -169,6 +170,8 @@ export interface NetDeps {
   send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
   stop?: (seconds: number) => void;
+  /** The own fists' glory kill in his eyes: its banner waits for its end. */
+  glory?: Pick<Glory, 'after'>;
 }
 
 /** The roster with each player's rank as the HUD shows it: a ranked room's alone (NetState.ranks). */
@@ -203,6 +206,7 @@ export const createNet = (
     excite,
     send,
     stop,
+    glory,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
   return ({ data }) => {
@@ -550,10 +554,18 @@ export const createNet = (
         killFeedback(hud, audio, m, st.you.id, stop);
         hud.frags(m.n);
         const line = announcer.frag(m, st.you, performance.now() / 1000);
-        hud.fragged(
-          m.how == FRAG.GLORY ? `${who(m.who)[0]}: glory kill!` : `${who(m.who)[0]} killed!`,
-          line === undefined ? '' : SAID[line],
-        );
+        const [name] = who(m.who);
+        const banner = () =>
+          hud.fragged(
+            m.how == FRAG.GLORY ? `${name}: glory kill!` : `${name} killed!`,
+            line === undefined ? '' : SAID[line],
+          );
+        // One seen from his own eyes is named once it is over: the words hid the last blow (glory/).
+        if (m.how == FRAG.GLORY && glory) {
+          glory.after(m.who, banner);
+        } else {
+          banner();
+        }
         if (line !== undefined) {
           audio.say(line);
         }

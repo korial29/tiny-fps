@@ -258,7 +258,7 @@ export const soldier = (
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
   });
   r.dt = 0;
-  const blade = p.wield && !p.down && !driving(r);
+  const blade = p.wield && (!p.down || !!r.loose) && !driving(r);
   /**
    * The skin `sk` in the pose `at` with the face `face`, the armour cut out of it and the ninja's
    * hood of the build `hood`: posed by the shader (flesh.ts), or drawn into `out`.
@@ -573,7 +573,7 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
-      if (blade) {
+      if (blade && !p.down) {
         const at = (by: typeof s) => {
           const own =
             by === s ? joints : kit.hunter.hunterPose(by.pos, by.rot, [p.x, p.y, p.z], yaw);
@@ -608,8 +608,10 @@ export const soldier = (
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
       const hang = restless(kit.xeno.lashOf(p, r.t), r);
-      const lash =
-        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
+      const lash = kit.glory.trail(
+        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0),
+        r.glory,
+      );
       if (gpu) {
         kit.xeno.bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {

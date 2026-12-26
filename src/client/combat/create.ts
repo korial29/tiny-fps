@@ -29,6 +29,8 @@ export const createCombat = (
   ninja: (id: number) => boolean = () => false,
   /** A player's team: a rail gun's bolt stops on an enemy. */
   team: (id: number) => number | undefined = () => undefined,
+  /** Puts a hit's mark on the crosshair, or holds it back (glory/). */
+  mark: (show: () => void) => void = show => show(),
 ): Combat => {
   // Every stage reads and writes this one state, made once here (state.ts).
   const s = createState(
@@ -46,6 +48,7 @@ export const createCombat = (
     hunter,
     ninja,
     team,
+    mark,
   );
   return {
     lock(at) {

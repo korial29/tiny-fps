@@ -27,6 +27,7 @@ export const HARNESS_FILES = [
   'demo/shots/main.ts',
   'demo/shots/advance.ts',
   'demo/shots/config.ts',
+  'demo/shots/glory.ts',
   'demo/shots/map.ts',
   'demo/shots/menu.ts',
   'demo/shots/radio.ts',

@@ -1069,23 +1069,51 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and not held counts for nothing), sees the same enemies flash and executes one
   the same way on E within 2.5 m ahead: the same lock (`EXEC.TICKS`, `exec`),
   the killer's `wield` false all through it, which tells the clients it is the
-  fists'. He bounds in to 0.7 m (`EXEC.FIST`) over `GLORY_DASH` ticks, a
-  fighter's leap and not a slide (the user, 2026-11-17: `PUMMEL.LEAP`, `LEAD`,
-  `TRAIL`: a dip, a push off the back foot, the left knee driven up and the
-  right leg folded behind in the air, down on the left foot then the right, the
-  knees taking it), then stands in his guard, the feet under him. His right fist
-  drawn back low by the hip goes up into the victim's belly on the very tick the
-  katana's cut down strikes, so the victim kneels as for the katana: blood from
-  his belly and his mouth, no sparks. He puts his left hand on the bowed head,
-  raises the right fist high over his shoulder, holds it a beat and brings it
-  down on the head on the lock's last tick: the head bursts (`LIMB.BURST`: no
-  piece thrown, a raw neck, a burst of blood where it was drawn, then the neck
-  bleeding) and the body tips over from its knee as for the katana. His weapon
-  is put away for the time of it. Nothing of the fists is on the host: `step()`
-  throws no swing in it, the blows are drawn (`pummel()`, `PUMMEL` in
-  `src/client/xeno/feast/`, the killer's ticks smoothed between snapshots, the
-  follow-through
-  after the kill). A frag of `FRAG.GLORY`; the killer watches it from outside.
+  fists'. He closes in to `EXEC.FIST` over `GLORY_DASH` ticks and plays one of
+  the moves of `src/client/glory/` (below), the same for everyone who watches:
+  the kill's own seed picks it (`fateOf()`), so nothing of it is on the wire, and
+  `step()` throws no swing in it. The head bursts (`LIMB.BURST`: no piece thrown,
+  a raw neck) on the lock's last tick and the body falls from the pose it was in.
+  His weapon is put away for the time of it, his foe's falls. A frag of
+  `FRAG.GLORY`.
+- The victim and the others see the move from outside (the user, 2026-12-26: "do
+  the outside view too"; `glory/played.ts`): each of the two runners keeps a
+  `Played` (the move, its ticks smoothed between snapshots and running on past the
+  kill, where they stand), laid over his own pose at the end of `stance()`. The
+  killer's body is `Move.killer` with `Move.outside` over it: the pelvis's place,
+  and what his own eyes are cheated on (the lean of the kick, the stance, the hook
+  drawn back behind the shoulder). The `touches`, the foe, the blood (thrown wider,
+  `SEEN`) and the sounds are the same data. The lock let go of midway fades back
+  over `LED.CUT`; whoever is put down in it goes limp from where he is drawn.
+  Checked by `glory/played.test.ts` and by `pose-report` and `motion-report` on
+  the moves `glorykill` and `gloryfoe`; cameras `both`, `front`, `back` and
+  `victim` of the target `glory`.
+- A boss executed with the fists keeps the first drawing of it (the user,
+  2026-11-17; `pummel()`, `PUMMEL` in `src/client/xeno/feast/`, `FIST_CUES`): his
+  own acts (`dictator/acts/executed.ts`, `jarl/acts/beaten.ts`) are timed on it. A
+  fighter's leap in (`PUMMEL.LEAP`, `LEAD`, `TRAIL`), the right fist up into the
+  belly on the tick the katana's cut down strikes, the left hand on the bowed
+  head, the right fist raised high, held a beat and brought down on the head on
+  the lock's last tick, then the follow-through.
+- The fists' killer sees his own glory kill from his eyes (the user, 2026-12-26,
+  after DOOM 2016; `src/client/glory/`), over the same lock: nothing on the wire. The move leads his view (eased from his look,
+  thrown by each blow, eased back to his aim), lays his body under it
+  (`Body.lay()`) and gives the foe the pose that takes it (`Renderer.pin()`); the
+  guns, the crosshair and the visor are away meanwhile. A move is a `Move`
+  (`glory/types.ts`): keys by tick for the view, both bodies, the hands and the
+  sounds, and the `touches` that pull a limb onto the foe's drawn joint. Add it to
+  `MOVES` (`glory/moves.ts`): the kill's seed picks among them, `?glory=<name>` in
+  the address forces one, and `glory.test.ts` holds each to the joints' ranges, no
+  stiffness, no jump of the view and blows that land. `kick`: a boot in the belly,
+  a beat over him, a hook through the head; he fills at least 0.6 of the picture's
+  height from the first blow to the last. A boss's execution keeps the camera
+  outside. Rendered by `npm run shots -- --target glory --scene kick` (or
+  `strip`; `glory-ninja`, `glory-hunter`, `glory-xeno`).
+  The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
+  192 at most; `near` keeps them big at the lens).
+  The banner "glory kill!" and the kill's mark on the crosshair wait for the
+  follow-through (`LED.SAY`).
+  The foe's weapon falls out of his hand (`soldier/loose.ts`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the
@@ -1096,7 +1124,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The killer watches a glory kill in third person (the user, 2026-11-16;
+- The xenomorph and the katana's killer watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through
@@ -1107,7 +1135,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   in their own colours, no glow. The client's alone: nothing on the wire.
 - The victim watches it from the same camera (the user, 2026-12-12: friends
   were glory killed and never saw by whom; `play/victim/`), for its whole
-  length, then goes to the down view. A crawler's latch has its own camera, in
+  length, then goes to the down view; after the fists' move it stays
+  `KILLCAM.HOLD` more, on his fall. A crawler's latch has its own camera, in
   third person up to the respawn (`play/victim/death.ts`;
   [SURVIVAL.md](SURVIVAL.md)).
 - Acid: an enemy's katana or fists that hit it cost him 1 hp, never another xenomorph's.
@@ -1118,8 +1147,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   the bite's crunch, its chewing; after the kill two more rakes, its landing, a
   low hiss as it crouches. The katana's: the cut down's zap and his cry, his
   knee on the roof, his panting, the blade's shing before the spin; after the
-  kill, his body hitting the roof. The fists' (`FIST_CUES`, the user
-  2026-11-17): the effort and the jump of the bound, the left foot then the
+  kill, his body hitting the roof. The fists' on a man are the move's own
+  (`Move.cues`, `Move.after`); on a boss (`FIST_CUES`, the user 2026-11-17): the effort and the jump of the bound, the left foot then the
   right landing, the fist's whoosh and its thud in his belly, his cry in his
   voice, his knee on the roof, his panting, the hand slapping onto his head, the
   killer's breath in and effort, the whoosh of the punch down; after the kill

@@ -107,10 +107,11 @@ export interface FrameView {
 
 export interface Renderer {
   /**
-   * Lays `f` over the drawn runner `id`'s pose from its next frame on (none: lets go of it): the
-   * shots harness's posed scenes (demo/shots-pins.ts), never a match.
+   * Lays `f` over the drawn runner `id`'s pose from its next frame on (none: lets go of it), and
+   * `curls` over its hands', left and right: a glory kill's foe in his killer's eyes (glory/), the
+   * shots harness's posed scenes (demo/shots-pins.ts).
    */
-  pin?(id: number, f?: (pose: Pose) => Pose): void;
+  pin?(id: number, f?: (pose: Pose) => Pose, curls?: number[]): void;
   /**
    * Draws one frame: the sky, the brushes and the others as seen from eye, then the own `body` over
    * a cleared depth, lit but casting no shadow. colors maps player id to CSS.

@@ -28,7 +28,7 @@ import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
 import { locking } from '../duel/near';
-import { JOINT as J, axis, mul, slerp, solve, turn } from '../rig';
+import { JOINT as J, RESTS, axis, mul, skeletonOf, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
@@ -39,6 +39,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
+import { letFall } from './loose';
 import {
   FLINCH,
   FLINCH_UP,
@@ -270,6 +271,46 @@ export const animate = (
         // The Dictator's hands lie open on his throne, drifting, the slapping one opening (dictator/laugh.ts).
         [g[0], g[1]] = curlsOf(r.t);
       }
+      // The own player in his own eyes is not one of the others, but he may be the one locked
+      // with: his killer is drawn feasting on him or executing him all the same (the user,
+      // 2026-12-12: a glory kill's victim did not see it).
+      const whom = (id: number | undefined) =>
+        others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
+      r.glory = kit.glory.played(
+        r.glory,
+        p,
+        whom,
+        dt,
+        id => {
+          const v = book.get(id);
+          return RESTS[skeletonOf(v?.build ?? 0, v?.look?.role === ROLE.XENO)];
+        },
+        r.drawn,
+        id =>
+          book.get(id)?.look?.role === ROLE.HUNTER
+            ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
+            : undefined,
+      );
+      const held =
+        r.glory &&
+        kit.glory.trackAt(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);
+      if (held && r.glory!.out <= 0) {
+        // The fists' glory kill (glory/): both of them.
+        [g[0], g[1]] = held;
+      }
+      const slain = !!r.pinned || (!!r.glory && !r.glory.killer);
+      if (r.pinned) {
+        [g[0], g[1]] = r.pinned;
+      }
+      if (slain) {
+        // A xeno has none, and one put away stays so.
+        r.loose ??= r.s && r.stow < 0.5 ? letFall(r.s) : undefined;
+        if (r.loose) {
+          r.loose.t += dt;
+        }
+      } else {
+        r.loose = undefined;
+      }
       const fists = r.deed?.on && fistsOf(r.deed, p);
       if (fists) {
         [g[0], g[1]] = fists;
@@ -284,7 +325,9 @@ export const animate = (
       // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).
       const lw = r.gait.leap;
       const push = pushOf(lw);
-      r.stow += (+(stowed(p) || push > 0) - r.stow) * (1 - Math.exp(-dt * RATES.gun));
+      r.stow +=
+        (+(stowed(p) || push > 0 || slain || (!!r.glory && r.glory.out <= 0)) - r.stow) *
+        (1 - Math.exp(-dt * RATES.gun));
       if (push > 0) {
         const i = lw.wall > 0 ? 1 : 0;
         r.curls[i] += (PUSH_CURL - r.curls[i]) * push;
@@ -315,11 +358,6 @@ export const animate = (
       }
       // A glory kill: the two locked, a xeno and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
-      // The own player in his own eyes is not one of the others, but he may be the one locked
-      // with: his killer is drawn feasting on him or executing him all the same (the user,
-      // 2026-12-12: a glory kill's victim did not see it).
-      const whom = (id: number | undefined) =>
-        others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
       const foe = p.lock && p.foe !== undefined ? whom(p.foe) : undefined;
       const mate = foe && !p.exec && xeno != (book.get(foe.id)?.look?.role === ROLE.XENO);
       if (mate) {
@@ -363,7 +401,8 @@ export const animate = (
       // His body tips over from his knee, before the swordsman he knelt to (r.slain).
       const victim = (q: PlayerState) => q.exec === EXEC.VICTIM && !!q.lock;
       r.slain = p.down && r.slain ? { ...r.slain, t: r.slain.t + dt } : undefined;
-      if (victim(r.p) && p.down && r.killer) {
+      // Let go of before the kill and put down, he goes limp from where he is (ragdoll/).
+      if (victim(r.p) && p.down && r.killer && r.glory?.cut === undefined) {
         r.slain = { at: r.killer, t: 0 };
       }
       // The xeno's prey, let go of as his head goes: he falls on his side from where it
@@ -377,7 +416,8 @@ export const animate = (
       r.fist = victim(p) ? !!foe && !foe.wield : !!r.fist && !!p.down;
       if (victim(p) && victim(r.p)) {
         const was = EXEC.TICKS - r.p.lock! < EXECUTE.KNEEL[0];
-        if (was && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
+        // The fists' move has its own blood (glory/).
+        if (was && !r.pinned && !r.glory && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
           // The Dictator is on his knees already.
           const sunk = r.deed ? SUNK : 0;
           const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25) - sunk, p.z];
@@ -393,13 +433,24 @@ export const animate = (
         const head = r.s?.pos[J.HEAD];
         const neck: Vec3 =
           r.fist && head ? [head[0], head[1] + 0.1, head[2]] : [p.x, p.y + 1.05, p.z];
-        if (r.fist) {
+        if (r.pinned || r.glory) {
+          // The move's, below and in its killer's eyes (glory/).
+        } else if (r.fist) {
           tracer?.gore?.(neck, PUMMEL.BURST[0], PUMMEL.BURST[1], undefined, xeno);
         } else {
           tracer?.gore?.(neck, EXECUTE.NECK, 3.5, undefined, xeno);
           tracer?.shock(neck);
         }
         r.bleed = EXECUTE.BLEEDING;
+      }
+      if (r.glory && !r.glory.killer && !r.pinned && r.s && tracer?.gore) {
+        const { pos } = r.s;
+        kit.glory.spurt(
+          r.glory,
+          () => pos,
+          (at, n, speed, dir) => tracer.gore!(at, n, speed, dir, xeno),
+          true,
+        );
       }
       // An execution's two start on the same small motions, and its victim's ticks run smoothly: the
       // snapshots bring every second one.
@@ -429,7 +480,7 @@ export const animate = (
       }
       // The fists' execution's killer: his ticks into it, smoothed, his victim's belly and head as
       // last drawn; after the kill they run on for the follow-through, kept where they were.
-      if (kit.xeno.pummeling(p) && foe && !p.down) {
+      if (kit.xeno.pummeling(p) && !r.glory && foe && !p.down) {
         const e = EXEC.TICKS - p.lock!;
         const was = r.pum ?? -Infinity;
         r.pum = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);

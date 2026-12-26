@@ -36,7 +36,7 @@ import { CHITIN_X, SIDES } from './data/common';
  * its length, a whip stretched), how much of the hook at its tip it keeps, how far its root
  * rises, how far it coils in an S, how strongly its stinger follows the aim, and how far its tip
  * is drawn onto the foe ahead of the eyes (tail(), the user 2026-11-23: in the own view the strike
- * lands on the crosshair).
+ * lands on the crosshair), and the height of the floor a dead one's lies on (none told: it is free).
  */
 export type Lash = readonly [
   sting: number,
@@ -48,6 +48,7 @@ export type Lash = readonly [
   coil?: number,
   aim?: number,
   pull?: number,
+  floor?: number,
 ];
 
 /**
@@ -263,6 +264,21 @@ export const shapeOf = (
   swim?: Wave,
 ): Shaped => {
   const bones = bonesOf(s, t, run, lash, 1, fours, swim);
+  const floor = lash[9];
+  if (floor !== undefined) {
+    // Down on the floor and along it, no vertebra through it, as long as it was.
+    let was = bones[BACK.length - 1][0];
+    for (let k = BACK.length; k < bones.length; k++) {
+      const [b, before] = [bones[k], bones[k - 1][0]];
+      const seg = [0, 1, 2].map(i => b[0][i] - was[i]);
+      was = b[0];
+      const long = Math.hypot(seg[0], seg[1], seg[2]);
+      const y = Math.max(before[1] + seg[1], floor + b[2]);
+      const dy = Math.max(-long, Math.min(long, y - before[1]));
+      const flat = Math.sqrt(long * long - dy * dy) / (Math.hypot(seg[0], seg[2]) || 1);
+      b[0] = [before[0] + seg[0] * flat, before[1] + dy, before[2] + seg[2] * flat];
+    }
+  }
   const pull = look ? (lash[8] ?? 0) : 0;
   if (pull > 0 && look) {
     // The strike lands ahead of the eyes, a little under the crosshair, further the more the tail

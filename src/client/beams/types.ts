@@ -41,6 +41,8 @@ export interface Spark {
   red?: boolean;
   /** A grenade's ember: orange, and it lasts EMBER. */
   hot?: boolean;
+  /** A drop thrown at the lens: the least share of its size it keeps close to the eye (geometry.ts far()). */
+  near?: number;
   /** A drop of blood: dark red, bigger, and it lasts GORE. */
   blood?: boolean;
   /** The blood a xeno's: acid, glowing yellow green (ACID). */
@@ -169,7 +171,7 @@ export interface Tracer {
   /** One spark out of `at`, up and a little aside: a cut limb's stump spitting. */
   spit(at: Vec3): void;
   /** `n` drops of blood out of `at`, flung at `speed` m/s each way and up, falling; a xeno's `acid`. */
-  gore(at: Vec3, n: number, speed?: number, dir?: Vec3, acid?: boolean): void;
+  gore(at: Vec3, n: number, speed?: number, dir?: Vec3, acid?: boolean, near?: number): void;
   /** Where the own muzzle is now: its flash stays there, so that a kick of the view does not leave it behind. */
   mount(a: Vec3): void;
   /** Ages everything by dt seconds and drops what is over. */

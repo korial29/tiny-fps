@@ -66,7 +66,7 @@ export const poseOf =
     if (
       !st.me ||
       st.me.down ||
-      dist(eye, [st.me.x, st.me.y + eyeHeight(st.me), st.me.z]) > AWAY ||
+      (!st.laid && dist(eye, [st.me.x, st.me.y + eyeHeight(st.me), st.me.z]) > AWAY) ||
       unseen(st.gait.land)
     ) {
       return undefined;

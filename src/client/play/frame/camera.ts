@@ -3,7 +3,7 @@ import { arc, gunsOf } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
-import { killerOf, victimShot } from '../victim/victim';
+import { killerOf } from '../victim/victim';
 import { holderOf, jarlOf } from '../../jarl/state';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
@@ -24,7 +24,20 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { tracer, fx, chase, killcam, followcam, deathcam, grasped, crawl, body, beast },
+    parts: {
+      tracer,
+      fx,
+      chase,
+      killcam,
+      followcam,
+      deathcam,
+      grasped,
+      crawl,
+      body,
+      beast,
+      glory,
+      suffering,
+    },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -64,20 +77,23 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     dt,
   );
   // A glory kill of the own player's is watched from outside (killcam.ts): the xeno's lock
-  // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16).
+  // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16). His own
+  // fists' is seen from his eyes instead (glory/, the user 2026-12-26).
   const victim =
     me && !driving
-      ? others.find(p =>
-          (ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
-            ? p.id == me.foe
-            : p.id == s.kill.who && now < s.kill.until,
+      ? others.find(
+          p =>
+            !glory.mine(p.id) &&
+            ((ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
+              ? p.id == me.foe
+              : p.id == s.kill.who && now < s.kill.until),
         )
       : undefined;
   // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
   // the user 2026-12-12): a zombie is of the xenos' side whatever class it wears. A crawler's
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
-  const suffered = victimShot(me, killer);
+  const suffered = suffering(me, killer, dt);
   // Waiting for his return he follows his killer, in every mode but tactics, whose commander has his
   // own view (victim/follow.ts, the user 2026-12-23). Up again, the next fall has its own.
   if (me && !me.down && s.lay) {
@@ -103,7 +119,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const watched = killcam.frame(kill?.[0], kill?.[1] ?? ctl.yaw, cam, dt);
   const watch = death ?? watched;
   const k = Math.max(shot.k, watch.k);
-  hud.outside(watch.k > 0);
+  hud.outside(watch.k > 0 || glory.blind);
   rd?.vision(sees(ctl.beast, watch.k));
   const hunterMode = vision.frame(rd, others, s.you.team);
   // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
@@ -117,7 +133,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const by = me && !me.down ? holderOf(me.id) : undefined;
   const hang = grasped.frame(by, by && others.find(p => jarlOf(p.id)), cam, ctl, dt, me?.id);
   tilt.forEach((v, i) => (tilt[i] = v + hang.off[i] * (1 - k)));
-  const pov: [number, number, number] = spy
+  let pov: [number, number, number] = spy
     ? [spy.x, spy.y + eyeHeight(spy), spy.z]
     : watch.k
       ? watch.at
@@ -131,9 +147,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
-  const view = spy ? spy.yaw : turned + swing * watch.k;
-  const pitch = spy ? spy.pitch : tilted + (watch.pitch - tilted) * watch.k;
-  const lens = spy
+  let view = spy ? spy.yaw : turned + swing * watch.k;
+  let pitch = spy ? spy.pitch : tilted + (watch.pitch - tilted) * watch.k;
+  let lens = spy
     ? fx
     : third
       ? { ...fx, roll, fov: fx.fov * (1 - k) + shot.fov }
@@ -145,6 +161,13 @@ export const camera = (s: Match, fr: Frame, now: number) => {
             fx.fov +
             (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
+  // The move leads his view, from his own look and back to it (glory/).
+  const led = !third && glory.led;
+  if (led) {
+    const to = glory.view({ at: pov, yaw: view, pitch, roll: lens.roll, fov: lens.fov });
+    [pov, view, pitch] = [to.at, to.yaw, to.pitch];
+    lens = { ...lens, roll: to.roll, fov: to.fov };
+  }
   fr.cam = cam;
   fr.k = k;
   fr.spy = spy;

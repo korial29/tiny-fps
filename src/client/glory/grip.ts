@@ -1,0 +1,55 @@
+// A hand laid on the foe (types.ts Lay): its palm on a spot of the joint it holds and its fingers
+// along him, in that joint's own frame, so that it goes with him however he turns.
+import { frame } from '../gait/maths';
+import { add, mix, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, turn } from '../rig';
+import type { Quat } from '../rig';
+import { PALM } from './data';
+import { held } from './figure';
+import type { Stage } from './figure';
+import { at, offOf } from './track';
+import type { Touch } from './types';
+
+const ZERO: Vec3 = [0, 0, 0];
+
+/** The hand's own space (body/glove.ts hand()) in the world: its thumb's way, its back's and its fingers'. */
+export const axesOf = (limb: number, rot: Quat): [thumb: Vec3, back: Vec3, finger: Vec3] => [
+  turn(rot, [0, 0, -1]),
+  turn(rot, [limb === J.ARM_R ? 1 : -1, 0, 0]),
+  turn(rot, [0, -1, 0]),
+];
+
+/** The middle of the palm of the hand on the wrist `at`. */
+export const palmAt = (limb: number, at: Vec3, rot: Quat): Vec3 =>
+  axesOf(limb, rot).reduce((p, a, i) => add(p, mix(ZERO, a, PALM[i])), at);
+
+/** Where the touch `t` has the wrist (or the ankle) at tick `e`, on the foe as drawn, and its hand's turn if it lies on him; `size`: his, over a man's. */
+export const holding = (
+  t: Touch,
+  e: number,
+  g: Stage,
+  foe: { pos: readonly Vec3[]; rot: readonly Quat[] },
+  size = 1,
+): [Vec3, Quat | undefined] => {
+  const joint = foe.pos[t.joint];
+  if (!t.lay) {
+    return [held(g, joint, offOf(t, e).map(c => c * size) as Vec3), undefined];
+  }
+  const own = (p: readonly number[]) => turn(foe.rot[t.joint], p as Vec3);
+  const back = unit(own(at(t.lay.back, e)));
+  const along = own(at(t.lay.finger, e));
+  const finger = unit(
+    sub(
+      along,
+      mix(
+        ZERO,
+        back,
+        along.reduce((s, c, i) => s + c * back[i], 0),
+      ),
+    ),
+  );
+  const rot = frame(mix(ZERO, back, t.limb === J.ARM_R ? 1 : -1), finger);
+  const spot = add(joint, mix(ZERO, own(at(t.lay.palm, e)), size));
+  return [sub(spot, palmAt(t.limb, ZERO, rot)), rot];
+};

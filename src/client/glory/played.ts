@@ -9,16 +9,17 @@ import type { PlayerState } from '../../shared/types';
 import { isDictator } from '../dictator/state';
 import { add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { rest, solve } from '../rig';
+import { JOINT as J, rest, solve } from '../rig';
 import type { Pose } from '../rig';
 import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, SEEN } from './data';
-import { blended, figure, held, spot, way } from './figure';
+import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
+import { holding } from './grip';
 import { pick } from './moves';
-import { at, offOf, over } from './track';
+import { at, over } from './track';
 import type { Move } from './types';
 
 /** The bosses are executed as they always were (feast/pummel.ts, their own acts). */
@@ -176,6 +177,8 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1);
   const on = solve(laid);
   const his = k.drawn?.(on, laid) ?? on.pos;
+  // The kick's blows keep the spots they had.
+  const size = move.follow ? larger(his, on.pos) : 1;
   // His feet stay where they stood until he goes.
   const stage = { ...g, o: add(g.o, k.gone) };
   const meets = move.touches.filter(t => at(t.on, e)[0] > 0);
@@ -187,7 +190,11 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
       held: root => {
         const i = meets.findIndex(t => t.limb === root);
         const t = meets[i];
-        return t && [add(held(g, his[t.joint], offOf(t, e)), past[i]), at(t.on, e)[0]];
+        if (!t) {
+          return undefined;
+        }
+        const [to, hand] = holding(t, e, g, { pos: his, rot: on.rot }, size);
+        return [add(to, past[i]), at(t.on, e)[0], hand];
       },
     });
   let q = pose();
@@ -195,7 +202,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     const got = drawn(solve(q), q);
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
-      const gap = sub(held(g, his[t.joint], offOf(t, e)), got[t.limb + 2]);
+      const gap = sub(holding(t, e, g, { pos: his, rot: on.rot }, size)[0], got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();
@@ -217,6 +224,12 @@ export const trail = (lash: Lash, k: Played | undefined): Lash => {
     return from + (c - from) * w;
   });
   return [...to, k.g.o[1]] as unknown as Lash;
+};
+
+/** How much larger than a man's a foe drawn at `his` is, on the runner's joints `own`: by his shin's length. */
+export const larger = (his: readonly Vec3[], own: readonly Vec3[]): number => {
+  const long = (p: readonly Vec3[]) => Math.hypot(...sub(p[J.SHIN_L], p[J.THIGH_L]));
+  return long(his) / long(own);
 };
 
 /** Drops of blood thrown out of a place, as the tracer's (beams/). */

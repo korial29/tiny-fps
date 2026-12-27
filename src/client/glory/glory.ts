@@ -8,17 +8,18 @@ import type { Laid } from '../body/types';
 import { add, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve } from '../rig';
-import type { Pose } from '../rig';
+import type { Pose, Quat } from '../rig';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, NECK } from './data';
-import { blended, figure, held, spot } from './figure';
+import { blended, figure, spot } from './figure';
+import { holding } from './grip';
 import type { Stage } from './figure';
 import { pick } from './moves';
-import { foeLaid, mortal, spurt } from './played';
+import { foeLaid, larger, mortal, spurt } from './played';
 import type { Drawn } from './played';
-import { at, knocked, offOf, over } from './track';
+import { at, knocked, over } from './track';
 import type { Move } from './types';
 
 const D = Math.PI / 180;
@@ -103,20 +104,20 @@ export const createGlory = (): Glory => {
       : g;
   };
   /** The foe's joints, and how much larger than a man's he is drawn, as far as the move follows him (Move.follow). */
-  const his = (): { pos: Vec3[]; size: number; off?: Vec3; skull: Vec3 } => {
+  const his = (): { pos: Vec3[]; rot: Quat[]; size: number; off?: Vec3; skull: Vec3 } => {
     const { move, g, e } = k!;
     const pose = foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!);
     const s = solve(pose);
     const skull = s.pos[J.HEAD];
     const w = theirs && move.follow ? at(move.follow, e)[0] : 0;
     if (!w) {
-      return { pos: s.pos, size: 1, skull };
+      return { pos: s.pos, rot: s.rot, size: 1, skull };
     }
     const own = theirs!(s, pose);
-    const long = (p: Vec3[]) => Math.hypot(...sub(p[J.SHIN_L], p[J.THIGH_L]));
     return {
       pos: s.pos.map((p, i) => mix(p, own[i], w)),
-      size: 1 + (long(own) / long(s.pos) - 1) * w,
+      rot: s.rot,
+      size: 1 + (larger(own, s.pos) - 1) * w,
       off: sub(own[J.HEAD], skull).map(c => c * w) as Vec3,
       skull,
     };
@@ -241,7 +242,7 @@ export const createGlory = (): Glory => {
         return undefined;
       }
       const { move, e, fate, g } = k;
-      const { pos, size } = his();
+      const foe = his();
       const own = mine();
       const [behind, under] = NECK;
       const [x, y, z] = eye(own);
@@ -256,9 +257,11 @@ export const createGlory = (): Glory => {
             neck,
             held: root => {
               const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
-              return (
-                t && [held(g, pos[t.joint], offOf(t, e).map(c => c * size) as Vec3), at(t.on, e)[0]]
-              );
+              if (!t) {
+                return undefined;
+              }
+              const [to, hand] = holding(t, e, g, foe, foe.size);
+              return [to, at(t.on, e)[0], hand];
             },
           });
           return blended(body, fig, w);

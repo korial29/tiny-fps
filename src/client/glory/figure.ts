@@ -3,7 +3,7 @@
 // kill, so that the same kill plays the same.
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
-import { ik, reach, shrug } from '../body/reach';
+import { arc, ik, reach, shrug } from '../body/reach';
 import { seat } from '../body/wield';
 import { inv } from '../body/constants';
 import { frame } from '../gait/maths';
@@ -23,7 +23,7 @@ import {
 } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { drift, tremble } from '../xeno/feast/flex';
-import { LOOSE, XENO_FIT } from './data';
+import { LOOSE, WRIST, XENO_FIT } from './data';
 import { at } from './track';
 import type { Figure, Spot, Track } from './types';
 
@@ -56,7 +56,7 @@ export interface Rooted {
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
   /** Where a limb is held instead of its own place, and by how much (Move.touches). */
-  held?: (root: number) => [Vec3, number] | undefined;
+  held?: (root: number) => [to: Vec3, share: number, hand?: Quat] | undefined;
 }
 
 /**
@@ -163,6 +163,10 @@ export const figure = (
       mul(axis(X, (wander(42 + sd, 5) - 3) * D), axis(Z, sd * (6 + wander(46 + sd, 4)) * D)),
     );
     const flat = palm ? at(palm, e)[0] : 0;
+    const on = held?.(root);
+    if (on?.[2]) {
+      hand = wristed(slerp(hand, on[2], on[1]), v2, sd);
+    }
     if (flat > 0) {
       // On the floor, on its fingers more than its heel, them ahead of him and a little out.
       const f = basis(q.yaw + 0.35 * ty * D, -0.45)[2];
@@ -202,6 +206,21 @@ export const figure = (
     q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked) * D);
   }
   return q;
+};
+
+/**
+ * The hand `q` of the side `sd` on the forearm that runs along `fore`, no further bent than a wrist
+ * goes (WRIST): a hand laid on somebody is where his body has it, not where the arm would.
+ */
+const wristed = (q: Quat, fore: Vec3, sd: number): Quat => {
+  const b = turn(inv(q), mix([0, 0, 0], fore, -1));
+  const [ext, side] = [Math.atan2(sd * b[0], b[1]) / D, Math.atan2(b[2], b[1]) / D];
+  const [e, u] = [clamp(ext, ...WRIST.back), clamp(side, ...WRIST.little)];
+  if (e === ext && u === side) {
+    return q;
+  }
+  const to = turn(q, unit([sd * Math.tan(e * D), 1, Math.tan(u * D)]));
+  return mul(arc(to, mix([0, 0, 0], fore, -1)), q);
 };
 
 /** From the pose `a` to `b`, `w` of the way, the pelvis on a straight line. */

@@ -61,10 +61,10 @@ export const UNDER: Track = [
   [KILL, [0, 0, -0.02]],
 ];
 /** From his face to his chest as he goes down headless. */
-export const DOWN = [KILL + 2, KILL + 24] as const;
+export const DOWN = [KILL, KILL + 21] as const;
 
 /** His flailing arms and his gun put the eye aside: from how near, how much of it, at most (metres), and how far past his wrist his fist and gun go. */
-export const DODGE = { from: 0.42, k: 0.7, most: 0.13, fist: 0.16 } as const;
+export const DODGE = { from: 0.42, k: 0.7, most: 0.13, fist: 0.24 } as const;
 /** Seconds the eye and the look take after his head, which he throws about. */
 export const LAG = { eye: 0.09, look: 0.075 } as const;
 /** How far the pulls and shoves (wrestle.ts) take the eye: across, down and off him, metres; and roll it, degrees. */
@@ -97,10 +97,14 @@ export const OPEN: Track = [
   [KILL + 20, [0.4, 0.44, -0.24]],
   [KILL + 44, [0.34, 0.46, -0.27]],
 ];
-/** Its wrists on his shoulders, from their joints: out, toward it, and up; the claws over them, turned in and dug down (degrees). */
-export const GRIP = { at: [0.05, 0.07, 0.085], in: 14, down: 34 } as const;
+/** Its wrists on his shoulders, from their joints: out, toward it, and up; the claws over them, turned in and dug down (degrees), and how much of that its wrists leave to the forearms' own line. */
+export const GRIP = { at: [0.05, 0.07, 0.085], in: 14, down: 34, wrist: 0.5 } as const;
 /** What its trunk gives to a hand short of him: radians of turn a metre short, at most; and metres it goes ahead, at most. */
-export const TWIST = { per: 3, most: 0.55, ahead: 0.09 } as const;
+export const TWIST = { per: 3, most: 0.55, ahead: 0.12 } as const;
+/** The ticks its feet leave him over, hopping off. */
+export const LOOSED = [KILL - 1, KILL + 8] as const;
+/** How much of the look's turn from him its body follows, its hands off him. */
+export const TURNS = 0.85;
 /** How far each hand is on him: the left first, each off him once to get a better hold. */
 export const HOLD: readonly [Track, Track] = [
   [
@@ -151,14 +155,24 @@ export const SPURTS: readonly Spurt[] = [
     near: [0.25, 0.55],
   },
   {
-    ...{ at: KILL, over: 2, drops: 84, scatter: 1.5 },
+    ...{ at: KILL, over: 1, drops: 44, scatter: 1.6 },
     joint: J.HEAD,
     path: [
-      [-0.09, -0.02, 0.02],
-      [0.09, 0.02, 0.18],
+      [-0.09, -0.02, 0],
+      [0.08, 0.02, 0.17],
     ],
     way: [0, -1.5, 0.5],
     near: [0.25, 0.75],
+  },
+  {
+    ...{ at: KILL, over: 2, drops: 46, scatter: 1.3 },
+    joint: J.HEAD,
+    path: [
+      [-0.08, 0.02, 0.19],
+      [0.1, -0.04, 0.03],
+    ],
+    way: [0.2, -1.2, 0.9],
+    near: [0.2, 0.6],
   },
   {
     ...{ at: KILL + 5, over: 34, drops: 44, scatter: 0.5 },

@@ -8,14 +8,15 @@ import { seat } from '../../../body/wield';
 import { frame } from '../../../gait/maths';
 import { way } from '../../../glory/figure';
 import type { Stage } from '../../../glory/figure';
-import { at } from '../../../glory/track';
+import { at, over } from '../../../glory/track';
 import { add, basis, cross, mix, sub, unit } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
 import { JOINT as J, axis, mul, slerp, solve } from '../../../rig';
 import type { Pose } from '../../../rig';
 import { dist } from '../../../body/constants';
 import { drift, tremble } from '../flex';
-import { GRIP, HOLD, NAPE, OPEN, TWIST } from './data';
+import { wrap } from '../helpers';
+import { GRIP, HOLD, LOOSED, NAPE, OPEN, TURNS, TWIST } from './data';
 import type { Led } from './lead';
 
 const D = TAU / 360;
@@ -30,12 +31,18 @@ export const holding = (
   his?: readonly Vec3[],
 ) => {
   const was = solve(pose);
+  // Its hands off him, it turns with its look: its arms never reach across the lens.
+  const loose = 1 - (his ? Math.max(at(HOLD[0], e)[0], at(HOLD[1], e)[0]) : 0);
+  const by = TURNS * loose * wrap(l.yaw - g.yaw);
+  const faced: Stage = { o: g.o, yaw: g.yaw + by };
   const [r, u, f] = basis(l.yaw, l.pitch);
   const [back, under] = NAPE;
-  const neck = add(l.at, way(g, [0, -back, -under]));
+  const neck = add(l.at, way(faced, [0, -back, -under]));
+  const about = solve({ ...pose, yaw: pose.yaw + by });
   const q: Pose = {
     ...pose,
-    at: add(pose.at, sub(neck, was.pos[J.NECK])),
+    yaw: pose.yaw + by,
+    at: add(pose.at, sub(neck, about.pos[J.NECK])),
     rot: pose.rot.slice(),
   };
   const hands = (
@@ -68,7 +75,7 @@ export const holding = (
   });
   q.at = add(q.at, way(g, [0, Math.min(TWIST.ahead, (l1 + r1) / 1.5), 0]));
   const twist = clamp(TWIST.per * (r1 - l1), -TWIST.most, TWIST.most);
-  q.rot[J.CHEST - 1] = mul(q.rot[J.CHEST - 1], axis([0, 1, 0], twist));
+  q.rot[J.SPINE] = mul(q.rot[J.SPINE], axis([0, 1, 0], twist));
   s = solve(q);
   for (const h of hands) {
     shrug(q, s, h.arm, h.to);
@@ -76,7 +83,7 @@ export const holding = (
   s = solve(q);
   for (const { arm, sd, w, to } of hands) {
     // The elbows down and out, more out as it holds him.
-    const pole = way(g, [sd * (0.7 + 0.3 * w), -0.25, -0.9]);
+    const pole = way(faced, [sd * (0.7 + 0.3 * w), -0.25, -0.9]);
     const a = s.pos[arm];
     const [elbow, wrist] = ik(
       a,
@@ -92,18 +99,25 @@ export const holding = (
       return frame(mix([0, 0, 0], cross(side, d), sd), d);
     };
     const dug = basis(g.yaw + sd * GRIP.in * D, -(GRIP.down + 5 * drift(e, v, 112 + arm)) * D)[2];
-    seat(q, s.rot[arm - 1], arm, a, elbow, wrist, pole, slerp(palm(v2), palm(dug), w));
-  }
-  // Its feet where the others see them.
-  for (const thigh of [J.THIGH_L, J.THIGH_R]) {
-    reach(
+    seat(
       q,
-      s,
-      thigh,
-      was.pos[thigh + 2],
-      way(g, [thigh === J.THIGH_L ? -0.5 : 0.5, 1, 0.4]),
-      true,
+      s.rot[arm - 1],
+      arm,
+      a,
+      elbow,
+      wrist,
+      pole,
+      slerp(palm(v2), palm(unit(mix(dug, v2, GRIP.wrist))), w),
     );
+  }
+  // Its feet where the others see them on him; its legs as they go when it hops off.
+  const loosed = over(LOOSED, e);
+  for (const thigh of [J.THIGH_L, J.THIGH_R]) {
+    const sd = thigh === J.THIGH_L ? -1 : 1;
+    reach(q, s, thigh, was.pos[thigh + 2], way(g, [0.5 * sd, 1, 0.4]), true);
+    for (let j = thigh; j <= thigh + 2; j++) {
+      q.rot[j] = slerp(q.rot[j], pose.rot[j], loosed);
+    }
   }
   return q;
 };

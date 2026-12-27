@@ -1136,11 +1136,12 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   everyone, at any frame rate, another from kill to kill.
 - The xenomorph's killer sees his glory kill from its own eyes (the user, 2026-12-27;
   `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
-  apart with the renderer's own `animate()` and `stance()`: the view rides the head of that body (its look a
-  little late, `EYES.EASE`), and his own body is laid in the same pose (`Body.lay()`). The own player is
+  apart with the renderer's own `animate()` and `stance()`. The view is led off the prey's drawn face
+  (`lead.ts`): it stays on him, never goes into his head, and dodges his arms. His own body hangs under it
+  (`hold.ts`), the claws on the shoulders as drawn; `bleed()` throws blood at the lens. The own player is
   posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
-  prey's hands and blood. The view stays `KILLCAM.HOLD` after the kill, then goes back to his aim; its
-  vision stays on. A boss's execution keeps the camera outside. Rendered by
+  prey's hands and blood. The view stays `EYES.HOLD` after the kill, looking down at the body, then goes back to
+  his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by
   `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
   `feast-eyes-hunter`).
 - The katana's killer, and the xenomorph over a boss, watch a glory kill in third person (the user, 2026-11-16;

@@ -177,10 +177,11 @@ describe.each(PREYS)('the xeno’s eyes over a %s', (_, role) => {
         [J.HAND_R, J.ARM_L],
       ]) {
         const at = x.body!.pos[hand];
-        expect(far(at, x.pos[his]), `hand ${hand} at ${x.e}`).toBeLessThan(0.19);
+        expect(far(at, x.pos[his]), `hand ${hand} at ${x.e}`).toBeLessThan(0.24);
+        // The wrist: its claws are ahead of it, further in.
         const [a, b, ahead] = seen(x.v, at);
         expect(ahead).toBeGreaterThan(0.15);
-        expect(Math.max(Math.abs(a), Math.abs(b)), `hand ${hand} at ${x.e}`).toBeLessThan(1.05);
+        expect(Math.max(Math.abs(a), Math.abs(b)), `hand ${hand} at ${x.e}`).toBeLessThan(1.2);
       }
     }
   });

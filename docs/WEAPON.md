@@ -1143,6 +1143,19 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `-hunter`, `-xeno` (the foe) and `glory-twist-by-hunter`; moves `twistkill` and
   `twistfoe` in the reports. Its neck cracks with `SOUND.SMASH` played high, for
   want of a sound of its own.
+  `stomp` (the user, 2026-12-27, after DOOM 2016): both hands round his upper arms by
+  tick 13, his legs swept from under him by a boot at 20;
+  hips, shoulder and head strike the floor at 37, 40 and 43. A beat: he rolls on his
+  back, props himself on an elbow and holds a hand up at the boot. The knee comes up
+  to tick 78, to the right of his face, which stays clear until the boot starts down, the sole lands on his face at 86, the head bursts under it at 88, and
+  the boot stays on the floor to 103. `stomp/stomp.test.ts` holds the sole on the
+  skull, the head on the floor on its beat and nothing under it, in both views.
+  `Figure.hangL` and `hangR` let the feet of a body off the floor or lying hang on
+  their shins; without them the soles keep their own turn. A touch `off` the head
+  goes farther up a Hunter's (`CROWN`), as a laid hand does (`TALLER`). Targets
+  `glory-stomp`, `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-stomp-by-hunter`;
+  moves `stompkill` and `stompfoe`. The sweep, the boot on the
+  skull and the crush have sounds of their own (`sfx/gore/`, below).
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the
@@ -1213,6 +1226,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   on it; `GLORY_GASP`, then `GLORY_CHOKE`, his breath, in his own voice's rate;
   `GLORY_NECK` for a neck cut through (`trophy`, both weapons). Cue each on the tick
   its first contact is drawn. `gore.test.ts` holds these times to the moves' beats.
+  The stomp's are there too: `GLORY_SWEEP`, the boot hooking his shins; `GLORY_BOOT` as the
+  sole lands on his head, and `GLORY_CRUSH` on the kill, 2 ticks on: one blow heard, in two
+  sounds, so that the skull never gives before the host's kill bursts it.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

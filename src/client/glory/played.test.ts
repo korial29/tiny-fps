@@ -8,7 +8,7 @@ import { HUMAN } from '../pose/report/data';
 import { GLORY, crossed } from '../pose/report/glory';
 import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
-import { load, replay } from '../pose/report/run';
+import { load, play, replay } from '../pose/report/run';
 import { setBoss } from '../survival/look';
 import type { Solved } from '../pose/report/angles';
 import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
@@ -22,6 +22,7 @@ import { force, MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
 import { SKEWER } from './skewer/skewer';
+import { STOMP } from './stomp/stomp';
 import { TEMPLE } from './temple/temple';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 import { TWIST } from './twist/twist';
@@ -59,7 +60,7 @@ beforeAll(load);
 describe.each(
   FISTS.flatMap((m, i) =>
     ['marine', 'ninja', 'hunter'].map(
-      role => [m.name, role, ['glorykill', 'twistkill'][i]] as const,
+      role => [m.name, role, ['glorykill', 'twistkill', 'stompkill'][i]] as const,
     ),
   ),
 )('the fists’ %s of a %s seen from outside', (name, role, reported) => {
@@ -69,7 +70,10 @@ describe.each(
     // The Hunter's longer shin brushes the arm folding over it as it comes back, for two frames.
     const least = role == 'hunter' ? 0.08 : 0.05;
     const bad = mine.flatMap((s, e) =>
-      crossed(s, his[e], least).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
+      crossed(s, his[e], least)
+        // The stomp's boot goes through a head that has burst, on to the floor.
+        .filter(([n]) => name !== 'stomp' || e < KILL || !n.endsWith('in head'))
+        .map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
     );
     expect(bad).toEqual([]);
   });
@@ -120,11 +124,24 @@ describe.each(
   });
 });
 
+describe('the stomp of a xeno', () => {
+  it('keeps its longer legs in range and apart, and moves no joint as one with another', () => {
+    const frames = play({ role: 'xeno', move: 'stompfoe' });
+    const out = frames.flatMap(f => f.out.map(o => `${o.joint} ${o.dof} at ${f.i - GLORY.FROM}`));
+    expect(out).toEqual([]);
+    const all: Solved[] = [];
+    replay({ role: 'xeno', move: 'stompfoe' }, ({ s }) => all.push(structuredClone(s)));
+    const { curves, ranges } = signals(all);
+    const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
+    expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
+  });
+});
+
 describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
   it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
-    expect([KICK, TWIST]).toContain(moveOf(by, foe));
+    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe));
     expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
@@ -139,7 +156,7 @@ describe('which kill is a move', () => {
     const blades = { ...by, wield: true };
     expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
     expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
-    expect([KICK, TWIST]).toContain(moveOf(by, foe, true));
+    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe, true));
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();
       expect([TEMPLE, TROPHY_BLADES]).toContain(pick(i / 64, null, 'claws'));
@@ -147,10 +164,10 @@ describe('which kill is a move', () => {
     }
   });
 
-  it('is one of the weapon’s two, each about as often, the same on every screen', () => {
+  it('is one of the weapon’s, each about as often, the same on every screen', () => {
     for (const [hunter, wield, all] of [
-      [false, false, [KICK, TWIST]],
-      [true, false, [KICK, TWIST]],
+      [false, false, [KICK, TWIST, STOMP]],
+      [true, false, [KICK, TWIST, STOMP]],
       [false, true, [SKEWER, TROPHY]],
       [true, true, [TEMPLE, TROPHY_BLADES]],
     ] as const) {
@@ -173,7 +190,7 @@ describe('which kill is a move', () => {
         return of(a);
       });
       for (const m of all) {
-        expect(got.filter(g => g === m).length).toBeGreaterThan(20);
+        expect(got.filter(g => g === m).length).toBeGreaterThan(40 / all.length);
       }
     }
   });

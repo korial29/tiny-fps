@@ -482,4 +482,12 @@ export const SOUND = {
   GLORY_NECK: 280,
   GLORY_GASP: 281,
   GLORY_CHOKE: 282,
+  /**
+   * The stomp's (gore/; the user, 2026-12-27): a boot hooking his shins away, the sole landing on his
+   * head, and the skull giving under it. The last two are one blow heard, cued apart: the crush is
+   * the kill's, which the host may bring late.
+   */
+  GLORY_SWEEP: 283,
+  GLORY_BOOT: 284,
+  GLORY_CRUSH: 285,
 } as const;

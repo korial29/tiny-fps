@@ -70,6 +70,28 @@ describe('the blades’ glory kills heard', () => {
     }
   });
 
+  it('sweeps his legs with a dry knock, over long before his hips land', () => {
+    const s = sound('GLORY_SWEEP');
+    expect(s.length).toBeLessThan(0.25 * RATE);
+    expect(rms(part(s, 0.1, 0.15))).toBeLessThan(0.3 * rms(part(s, 0, 0.05)));
+    expect(crossings(part(s, 0, 0.05))).toBeLessThan(crossings(part(sound('GLORY_BONE'), 0, 0.05)));
+  });
+
+  it('crushes a skull 2 ticks after the boot, heavier than the boot, the fists or the blades', () => {
+    const [boot, crush] = [sound('GLORY_BOOT'), sound('GLORY_CRUSH')];
+    const at = 2 * TICK;
+    expect(rms(part(crush, 0, 0.02))).toBeGreaterThan(1.5 * rms(part(boot, at, at + 0.02)));
+    const loud = (n: 'GLORY_CRUSH' | 'SMASH' | 'GLORY_BONE') =>
+      rms(part(sound(n), 0, 0.3)) * gain(LOUD[SOUND[n]] ?? 0);
+    expect(loud('GLORY_CRUSH')).toBeGreaterThan(1.3 * loud('SMASH'));
+    expect(loud('GLORY_CRUSH')).toBeGreaterThan(1.3 * loud('GLORY_BONE'));
+    // Wet and low where the blades' rings: still there at 0.2 s, and without their edge.
+    expect(crossings(crush)).toBeLessThan(0.5 * crossings(sound('GLORY_BONE')));
+    expect(rms(part(crush, 0.2, 0.3))).toBeGreaterThan(
+      3 * rms(part(sound('GLORY_BONE'), 0.2, 0.3)),
+    );
+  });
+
   it('stays under the limiter with all a kill’s cues at once on their ticks', () => {
     for (const { cues, after } of [TEMPLE, SKEWER, TROPHY]) {
       const sum = new Float32Array(4 * RATE);

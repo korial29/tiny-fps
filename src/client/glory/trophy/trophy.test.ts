@@ -14,7 +14,7 @@ import { played, trophyAt } from '../played';
 import type { Played } from '../played';
 import { force } from '../moves';
 import { FOES } from '../testing';
-import type { Shot } from '../testing';
+import type { FoeRole, Shot } from '../testing';
 import { clutch } from '../trophy';
 import { DRAW, DROP, FALLS, GRAB, LAID, LOWER, THROUGH } from './data/beats';
 import {
@@ -37,9 +37,10 @@ const SEEDS = [0, 3];
 const BOTH = ARMS.flatMap(arm => FOES.map(role => [arm, role] as const));
 /** Every eighth tick his head is in the hand: hung by it, then cut off. */
 const HANDED = Array.from({ length: Math.ceil((DROP - GRAB) / 8) }, (_, i) => GRAB + 1 + 8 * i);
-const crownOf = (s: Shot): Vec3 => {
+/** The top of his head, or of a Hunter's helmet. */
+const crownOf = (s: Shot, role: FoeRole): Vec3 => {
   const { at, q } = headAt(s);
-  return at.map((c, i) => c + turn(q, [0, 0.21, 0])[i]) as Vec3;
+  return at.map((c, i) => c + turn(q, [0, role === 'hunter' ? 0.33 : 0.21, 0])[i]) as Vec3;
 };
 
 describe.each(BOTH)('the trophy of the %s off a %s', (arm, role) => {
@@ -101,7 +102,7 @@ describe.each(BOTH)('the trophy of the %s off a %s', (arm, role) => {
     for (const hits of SEEDS) {
       for (const s of eyes(arm, role, hits, LOWER).filter(q => q.e >= 44 && q.e % 4 === 0)) {
         expect(facing(s), `face at ${s.e}`).toBeLessThan(25);
-        for (const p of [headAt(s).at, crownOf(s)]) {
+        for (const p of [headAt(s).at, crownOf(s, role)]) {
           for (const x of pictured(s, p)) {
             expect(x, `in the picture at ${s.e}`).toBeGreaterThan(0.03);
             expect(x, `in the picture at ${s.e}`).toBeLessThan(0.97);

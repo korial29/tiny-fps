@@ -10,8 +10,13 @@ export const FOLLOW: Move['follow'] = [
   [DROP + 4, [0]],
 ];
 
-/** Before a Hunter, whose helmet fills more of the picture. */
-export const TALLER: Move['taller'] = { eye: [0, 0.07, 0.03], hips: [0, -0.03, 0.125] };
+/** Before a Hunter, whose helmet fills more of the picture: the lens takes it in, as the arms hang from the eye. */
+export const TALLER: Move['taller'] = {
+  eye: [0, 0.07, 0.03],
+  hips: [0, -0.03, 0.125],
+  look: [0, 6.5, 0],
+  lens: 11,
+};
 
 export const viewFrom = (near: number): Move['view'] => ({
   eye: [

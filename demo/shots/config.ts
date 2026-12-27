@@ -1,4 +1,5 @@
 // The page's parameters (cfg=...) and what is read from them alone.
+import { setLook } from '../../src/client/survival/look';
 import { ROLE } from '../../src/shared/kit';
 import type { Config } from '../shots-types';
 import { KIND } from '../shots-survival';
@@ -7,6 +8,11 @@ export const cfg: Config = JSON.parse(new URLSearchParams(location.search).get('
 if (!KIND) {
   // A tree from before the crawlers draws the runner alone.
   cfg.kind = cfg.latch = cfg.rise = undefined;
+}
+
+if (cfg.role && (cfg.mode === 'survival' || cfg.mode === 'deathmatch')) {
+  // A runner in a mode without team colours wears its look, as in a match.
+  setLook(cfg.mode);
 }
 
 export const ROLES: Record<string, number> = {

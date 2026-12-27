@@ -1,14 +1,15 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
-import { sub } from '../../mesh';
+import { add, basis, dot, mix, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { GLORY } from '../../pose/report/glory';
 import { load, replay } from '../../pose/report/run';
-import { JOINT as J, rest, solve } from '../../rig';
+import { JOINT as J, rest, solve, turn } from '../../rig';
 import { body, Q, skin } from '../../skin/pose';
 import { KILL } from '../data';
 import { createGlory } from '../glory';
+import type { View } from '../glory';
 import { force } from '../moves';
 import { FLOOR, HIGH, LAND, SKULL } from './data/beats';
 
@@ -30,8 +31,8 @@ const skinned = (s: Solved, ...joints: number[]) => {
   return { lo, hi, mid: lo.map((v, c) => (v + hi[c]) / 2) };
 };
 
-/** Both bodies at the tick `e` of the lock, as measured by `tell`. */
-type Tell = (e: number, mine: Solved, his: Solved) => void;
+/** Both bodies at the tick `e` of the lock, and the killer's view in his own eyes, as measured by `tell`. */
+type Tell = (e: number, mine: Solved, his: Solved, view?: View) => void;
 
 const eyes = (tell: Tell) => {
   force('stomp');
@@ -46,7 +47,9 @@ const eyes = (tell: Tell) => {
     g.frame(me, [foe], 1 / 60);
     const own = rest([me.x, me.y, me.z]);
     const laid = g.laid();
-    tell(e, solve(laid ? laid.pose(own) : own), solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI))));
+    const his = solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI)));
+    const view = g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 });
+    tell(e, solve(laid ? laid.pose(own) : own), his, view);
   }
 };
 const outside = (tell: Tell) =>
@@ -100,6 +103,39 @@ describe.each([
       } else if (e > SKULL && e < KILL) {
         // No higher than he props himself up on his elbow.
         expect(low, `his head at ${e}`).toBeLessThan(e >= LAND ? 0.05 : 0.36);
+      }
+    });
+  });
+});
+
+describe('the killer’s legs in his own eyes', () => {
+  afterEach(() => force());
+
+  it('leave the face clear as his head strikes the floor, and until the boot starts down', () => {
+    eyes((e, mine, his, v) => {
+      if (!(e >= SKULL && e <= SKULL + 4) && !(e >= 62 && e <= LAND - 3)) {
+        return;
+      }
+      const [r, u, f] = basis(v!.yaw, v!.pitch, v!.roll);
+      /** Where a point is in the picture, and the size of a metre there. */
+      const seen = (p: Vec3) => {
+        const d = sub(p, v!.at);
+        const z = Math.max(dot(d, f), 0.05);
+        return [dot(d, r) / z, dot(d, u) / z, 1 / z];
+      };
+      const skull = seen(add(his.pos[J.HEAD], turn(his.rot[J.HEAD], [0, 0.11, -0.02])));
+      for (const [a, b, thick] of [
+        [J.THIGH_L, J.SHIN_L, 0.09],
+        [J.SHIN_L, J.FOOT_L, 0.07],
+        [J.THIGH_R, J.SHIN_R, 0.09],
+        [J.SHIN_R, J.FOOT_R, 0.07],
+        [J.FOOT_R, J.TOE_R, 0.05],
+      ]) {
+        for (let i = 0; i <= 10; i++) {
+          const p = seen(mix(mine.pos[a], mine.pos[b], i / 10));
+          const gap = Math.hypot(p[0] - skull[0], p[1] - skull[1]) - thick * p[2];
+          expect(gap, `limb ${a} at ${e}`).toBeGreaterThan(0.11 * skull[2]);
+        }
       }
     });
   });

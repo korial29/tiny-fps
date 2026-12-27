@@ -62,7 +62,7 @@ describe('the blood of a kill in its killer’s eyes', () => {
     const n = shed('stomp');
     expect(sum(n.slice(0, SKULL))).toBe(0);
     expect(sum(n.slice(SKULL, KILL))).toBe(8);
-    expect(sum(n.slice(KILL, KILL + 4))).toBe(150);
+    expect(sum(n.slice(KILL, KILL + 4))).toBe(165);
   });
 
   it.each(MOVES)('never has more drops in the air than the tracer keeps in the $name', m => {

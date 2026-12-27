@@ -5,7 +5,7 @@ import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { PALM, TALLER } from './data';
+import { CROWN, PALM, TALLER } from './data';
 import { held } from './figure';
 import type { Stage } from './figure';
 import { at, offOf } from './track';
@@ -34,8 +34,8 @@ export const holding = (
 ): [Vec3, Quat | undefined] => {
   const joint = foe.pos[t.joint];
   const own = (p: readonly number[]) => turn(foe.rot[t.joint], p as Vec3);
-  /** How much farther up it the middle of a longer head is. */
-  const up = t.joint === J.HEAD ? (size - 1) * TALLER : 0;
+  /** How much farther up a longer head the spot is. */
+  const up = t.joint === J.HEAD ? (size - 1) * (t.lay ? TALLER : CROWN) : 0;
   if (!t.lay) {
     const to = held(g, joint, offOf(t, e).map(c => c * size) as Vec3);
     return [up ? add(to, own([0, up, 0])) : to, undefined];

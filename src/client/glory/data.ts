@@ -64,6 +64,8 @@ export const PALM = [0.004, -0.02, 0.068] as const;
 
 /** How much higher a hand lies on a larger foe's head (a Hunter's, long under his mask) than its spot scaled with him, metres for each time larger. */
 export const TALLER = 0.35;
+/** And a boot on it, over the middle of his helmet. */
+export const CROWN = 0.8;
 
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
 export const NECK = [0.13, 0.2] as const;

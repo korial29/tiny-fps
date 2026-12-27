@@ -1,22 +1,31 @@
 // Where the killer's hands and boot meet the foe in the stomp, his blood and the sounds (beats.ts).
 import { JOINT as J } from '../../../rig';
 import { SOUND } from '../../../sfx/sounds';
-import type { Move, Touch } from '../../types';
+import type { Move, Spot, Touch } from '../../types';
 import { FLOOR, GRAB, HIGH, HIPS, LAND, LIFT, OFF, SHOULDER, SKULL, SWEEP, SWEPT } from './beats';
 
 export const TOUCHES: readonly Touch[] = [
-  // The left hand on the front of his right shoulder, fingers over the top of it: it throws him over.
+  // The left round his right arm under the shoulder, thumb up, fingers behind it: it throws him over.
   {
     limb: J.ARM_L,
-    joint: J.CHEST,
+    joint: J.ARM_R,
     lay: {
-      palm: [[GRAB, [0.17, 0.19, -0.1]]],
-      back: [[GRAB, [0.15, 0.25, -1]]],
-      // Up, as his shoulder tips away under it.
+      // As his arm rolls under it, the palm stays on its outer side.
+      palm: [
+        [GRAB, [0.05, -0.11, 0.02]],
+        [SWEEP, [0.055, -0.1, 0.025]],
+      ],
+      back: [
+        [GRAB, [0.75, 0.07, 0.55]],
+        [17, [0.74, 0.07, 0.62]],
+        [21, [0.86, 0.09, 0.5]],
+        [26, [0.78, 0.08, 0.6]],
+      ],
       finger: [
-        [GRAB, [0.4, 1, 0.3]],
-        [SWEEP, [1.1, 0.7, 0.3]],
-        [26, [1.2, 0.2, 0.2]],
+        [GRAB, [-0.6, -0.07, 0.8]],
+        [17, [-0.68, -0.07, 0.73]],
+        [21, [-0.49, -0.05, 0.87]],
+        [26, [-0.62, -0.06, 0.78]],
       ],
     },
     on: [
@@ -68,9 +77,34 @@ export const TOUCHES: readonly Touch[] = [
   },
 ];
 
+/** The burst under the sole: each jet's drops, the edge of the sole it leaves from and its way, m/s. */
+const JETS: readonly (readonly [number, Spot, Spot])[] = [
+  [25, [0.12, -0.24, 0.07], [-3.3, 0.5, 0]],
+  [20, [0.16, -0.12, 0.06], [-1.2, 1.5, 0.1]],
+  [30, [0.24, -0.08, 0.06], [0.3, 3.4, 0]],
+  [20, [0.32, -0.12, 0.06], [1.3, 1.5, 0.2]],
+  [25, [0.36, -0.22, 0.07], [3.5, 0.3, 0]],
+  [20, [0.34, -0.36, 0.06], [1.7, -1, 0.1]],
+  [15, [0.13, -0.36, 0.06], [-1.6, -0.8, 0.2]],
+  // At the lens.
+  [10, [0.12, -0.2, 0.14], [-0.6, -1.2, 2.6]],
+];
+const BURST: Move['spurts'] = JETS.map(([drops, [x, z, y], way], i) => ({
+  at: 88,
+  over: 1 + (i % 3),
+  drops,
+  path: [
+    [x - 0.08, z + 0.07, y],
+    [x + 0.08, z - 0.07, y],
+  ],
+  way,
+  scatter: i % 2 ? 1.25 : 0.95,
+  near: i === JETS.length - 1 ? [0.2, 0.5] : [0.3, 1.1],
+}));
+
 /**
  * Seen from his eyes alone: spat out as his skull meets the floor and as the sole lands, then a
- * dense burst from under it, low and wide along the floor on every side, and his neck in two beats.
+ * dense burst from under it, low and wide along the floor on every side and at the lens, and his neck in two beats.
  * 150 drops at once at most, as the kick's.
  */
 export const SPURTS: Move['spurts'] = [
@@ -87,42 +121,7 @@ export const SPURTS: Move['spurts'] = [
     scatter: 0.5,
     near: [0.12, 0.28],
   },
-  {
-    at: 88,
-    over: 2,
-    drops: 60,
-    path: [
-      [0.2, -0.36, 0.08],
-      [0.24, -0.24, 0.08],
-    ],
-    way: [-2.7, 0.7, 0.3],
-    scatter: 0.9,
-    near: [0.3, 0.95],
-  },
-  {
-    at: 88,
-    over: 2,
-    drops: 55,
-    path: [
-      [0.38, -0.4, 0.08],
-      [0.36, -0.28, 0.08],
-    ],
-    way: [2.9, 0.5, 0.25],
-    scatter: 0.9,
-    near: [0.3, 0.95],
-  },
-  {
-    at: 88,
-    over: 3,
-    drops: 35,
-    path: [
-      [0.24, -0.24, 0.08],
-      [0.38, -0.24, 0.08],
-    ],
-    way: [0.2, 3, 0.45],
-    scatter: 0.9,
-    near: [0.3, 0.95],
-  },
+  ...BURST,
   {
     at: 95,
     over: 5,
@@ -155,8 +154,8 @@ export const SPURTS: Move['spurts'] = [
 export const CURLS: Move['curls'] = [
   [0, [0.8, 0.9]],
   [6, [0.25, 0.2]],
-  [GRAB, [0.27, 0.45]],
-  [21, [0.33, 0.48]],
+  [GRAB, [0.45, 0.45]],
+  [21, [0.5, 0.48]],
   [30, [0.12, 0.45]],
   [38, [0.4, 0.2]],
   [55, [0.6, 0.65]],

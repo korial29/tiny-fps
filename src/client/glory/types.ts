@@ -45,11 +45,11 @@ export interface Figure {
   effort?: Track;
 }
 
-/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it. */
+/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it (a track where the hand travels on him). */
 export interface Touch {
   limb: number;
   joint: number;
-  off: Spot;
+  off: Spot | Track;
   on: Track;
 }
 
@@ -79,6 +79,14 @@ export interface Spurt {
 
 export interface Move {
   name: string;
+  /**
+   * The tick the foe's neck breaks on, in a move that leaves him his head: it stays on, whole and with
+   * its eyes open, where the host tells it burst (LIMB.BURST; keeps() in played.ts), and neck and
+   * head are past a man's range from then on.
+   */
+  snapped?: number;
+  /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */
+  trail?: readonly number[];
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
   view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
   killer: Figure;

@@ -18,7 +18,7 @@ import { KILL, LED, LOOSE, SEEN } from './data';
 import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
 import { pick } from './moves';
-import { at, over } from './track';
+import { at, offOf, over } from './track';
 import type { Move } from './types';
 
 /** The bosses are executed as they always were (feast/pummel.ts, their own acts). */
@@ -125,6 +125,13 @@ export const played = (
   return k.out >= 1 ? undefined : k;
 };
 
+/**
+ * Whether the body of `k` keeps its head, on the neck its killer broke (Move.snapped): the host tells
+ * every kill of the fists as a head burst, and the seed that picks the move is known here alone.
+ */
+export const keeps = (k: Played | undefined): boolean =>
+  !!k && !k.killer && k.cut === undefined && k.move.snapped !== undefined;
+
 /** By how much the body is the move's. */
 export const share = (k: Played): number =>
   over(k.killer ? LED.IN : LED.FOE, k.e) *
@@ -177,7 +184,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
       held: root => {
         const i = meets.findIndex(t => t.limb === root);
         const t = meets[i];
-        return t && [add(held(g, his[t.joint], t.off), past[i]), at(t.on, e)[0]];
+        return t && [add(held(g, his[t.joint], offOf(t, e)), past[i]), at(t.on, e)[0]];
       },
     });
   let q = pose();
@@ -185,7 +192,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     const got = drawn(solve(q), q);
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
-      const gap = sub(held(g, his[t.joint], t.off), got[t.limb + 2]);
+      const gap = sub(held(g, his[t.joint], offOf(t, e)), got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();
@@ -202,7 +209,7 @@ export const trail = (lash: Lash, k: Played | undefined): Lash => {
   if (!k || w <= 0) {
     return lash;
   }
-  const to = SEEN.TRAIL.map((c, i) => {
+  const to = (k.move.trail ?? SEEN.TRAIL).map((c, i) => {
     const from = lash[i] ?? 0;
     return from + (c - from) * w;
   });

@@ -297,6 +297,7 @@ export const animate = (
             ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
             : undefined,
       );
+      r.whole = kit.glory.keeps(r.glory);
       const held =
         r.glory &&
         kit.glory.trackAt(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);

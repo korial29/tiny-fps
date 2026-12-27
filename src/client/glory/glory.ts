@@ -17,7 +17,7 @@ import { blended, figure, held, spot } from './figure';
 import type { Stage } from './figure';
 import { pick } from './moves';
 import { foeLaid, mortal, spurt } from './played';
-import { at, knocked, over } from './track';
+import { at, knocked, offOf, over } from './track';
 import type { Move } from './types';
 
 const D = Math.PI / 180;
@@ -224,7 +224,7 @@ export const createGlory = (): Glory => {
             neck,
             held: root => {
               const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
-              return t && [held(g, his.pos[t.joint], t.off), at(t.on, e)[0]];
+              return t && [held(g, his.pos[t.joint], offOf(t, e)), at(t.on, e)[0]];
             },
           });
           return blended(body, fig, w);

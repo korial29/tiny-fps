@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { EXEC } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
 import { GORE } from '../beams/constants';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
+import { force, MOVES } from './moves';
 
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hits: 0, wield: false, ...o }) as PlayerState;
@@ -20,7 +21,9 @@ const play = (see: (g: Kill, e: number) => void, off: number = KILL) => {
 };
 
 describe('the blood of a kill in its killer’s eyes', () => {
-  const shed = (off?: number) => {
+  afterEach(() => force());
+  const shed = (name: string, off?: number) => {
+    force(name);
     const out: number[] = [];
     play((g, e) => {
       out[e] = 0;
@@ -34,8 +37,8 @@ describe('the blood of a kill in its killer’s eyes', () => {
   };
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
-  it('spits at the boot, bursts at the last blow, and then his neck spurts', () => {
-    const n = shed();
+  it('spits at the boot of the kick, bursts at the last blow, and then his neck spurts', () => {
+    const n = shed('kick');
     expect(sum(n.slice(0, 23))).toBe(0);
     expect(sum(n.slice(23, 30))).toBe(18);
     expect(sum(n.slice(30, KILL))).toBe(0);
@@ -43,13 +46,19 @@ describe('the blood of a kill in its killer’s eyes', () => {
     expect(sum(n.slice(KILL + 3))).toBe(41);
   });
 
-  it('never has more drops in the air than the tracer keeps', () => {
-    const n = shed();
+  it('bursts out of the neck as the twist breaks it, not before', () => {
+    const n = shed('twist');
+    expect(sum(n.slice(0, 84))).toBe(0);
+    expect(sum(n.slice(84, 90))).toBeGreaterThan(100);
+  });
+
+  it.each(MOVES)('never has more drops in the air than the tracer keeps in the $name', m => {
+    const n = shed(m.name);
     const lives = Math.ceil(GORE * 60);
     n.forEach((_, e) => expect(sum(n.slice(Math.max(e - lives, 0), e + 1))).toBeLessThan(192));
   });
 
-  it('has no burst when the lock is let go of before it', () => {
-    expect(sum(shed(50).slice(50))).toBe(0);
+  it.each(MOVES)('has no burst when the lock is let go of before it in the $name', m => {
+    expect(sum(shed(m.name, 50).slice(50))).toBe(0);
   });
 });

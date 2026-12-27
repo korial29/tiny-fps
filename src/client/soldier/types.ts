@@ -213,6 +213,8 @@ export interface Runner {
   pum?: number;
   /** The fists' glory kill he is in, either of the two, and over which body (glory/played.ts): a boss's victim apart, whose killer has `pum`. */
   glory?: Played;
+  /** That kill leaves him his head (glory/played.ts keeps()): no stump, his eyes open. */
+  whole?: boolean;
   /** His pose as last drawn. */
   drawn?: Pose;
   prey?: Prey;

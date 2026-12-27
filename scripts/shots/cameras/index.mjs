@@ -11,7 +11,17 @@ import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import { feastEyes, feastEyesHunter, feastEyesNinja } from './feast-eyes.mjs';
-import { glory, gloryNinja, gloryHunter, gloryXeno } from './glory.mjs';
+import {
+  glory,
+  gloryNinja,
+  gloryHunter,
+  gloryXeno,
+  gloryTwist,
+  gloryTwistNinja,
+  gloryTwistHunter,
+  gloryTwistXeno,
+  gloryTwistByHunter,
+} from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
 import tranquilityGen from './tranquility-gen.mjs';
@@ -244,6 +254,11 @@ export const TARGETS = {
   'glory-ninja': gloryNinja,
   'glory-hunter': gloryHunter,
   'glory-xeno': gloryXeno,
+  'glory-twist': gloryTwist,
+  'glory-twist-ninja': gloryTwistNinja,
+  'glory-twist-hunter': gloryTwistHunter,
+  'glory-twist-xeno': gloryTwistXeno,
+  'glory-twist-by-hunter': gloryTwistByHunter,
   rise,
   'rise-hunter': riseHunter,
   'rise-ninja': riseNinja,

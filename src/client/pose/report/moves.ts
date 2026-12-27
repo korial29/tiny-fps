@@ -69,6 +69,8 @@ export interface Move {
   blocks?: number[];
   /** One of the two of a fists' glory kill (glory.ts), on a marine or by one. */
   glory?: 'killer' | 'foe';
+  /** And which of its moves (glory/moves.ts): `kick` unless told. */
+  act?: string;
   /** One act seen once, which goes and comes back once or twice: `periodic` is only from the third time round (machine.ts JUDGED). */
   once?: boolean;
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
@@ -308,6 +310,8 @@ export const MOVES: Record<string, Move> = {
   // The fists' glory kill (glory/): the one who kills, the one who dies.
   glorykill: { ...STANDS, secs: 2.75, glory: 'killer', once: true },
   gloryfoe: { ...STANDS, secs: 2.75, glory: 'foe', once: true },
+  twistkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'twist', once: true },
+  twistfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'twist', once: true },
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
   gunner: {
     secs: 7.5,
@@ -755,6 +759,7 @@ export const ONLY: Record<string, string[]> = {
   cutchain: [],
   cutchainfast: [],
   glorykill: ['marine', 'ninja', 'astronaut', 'hunter'],
+  twistkill: ['marine', 'ninja', 'astronaut', 'hunter'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

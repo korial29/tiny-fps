@@ -4,6 +4,8 @@ import { crossings, peak, rms, sound } from '../../../../test/sfx';
 import { SKEWER } from '../../glory/skewer/skewer';
 import { OFF, OUT, POINT, STAB as HOME } from '../../glory/skewer/data/beats';
 import { TEMPLE } from '../../glory/temple/temple';
+import { TROPHY, TROPHY_BLADES } from '../../glory/trophy/trophy';
+import { DRAW, THROUGH as CUT } from '../../glory/trophy/data/beats';
 import { OUT as FREED, STAB, THROUGH } from '../../glory/temple/data/beats';
 import { LEVELS, gain } from '../audio';
 import { GROUP, LOUD } from '../levels';
@@ -48,19 +50,28 @@ describe('the blades’ glory kills heard', () => {
     const s = sound('GLORY_NECK');
     expect(crossings(part(s, 0, 0.012))).toBeGreaterThan(9000);
     expect(crossings(part(s, 0.06, 0.1))).toBeLessThan(crossings(part(s, 0, 0.012)));
+    for (const { cues, after } of [TROPHY, TROPHY_BLADES]) {
+      const at = cues.filter(c => c[1] == SOUND.GLORY_NECK).map(c => c[0]);
+      expect(at).toHaveLength(1);
+      expect(at[0]).toBeGreaterThan(DRAW);
+      expect(at[0]).toBeLessThan(CUT);
+      const ids = [...cues.map(c => c[1]), ...after.map(c => c[1])];
+      expect(ids).not.toContain(SOUND.CLAW);
+      expect(ids).not.toContain(SOUND.SHING);
+    }
   });
 
   it('chokes the breath off rather than cry: gone in 0.15 s, and never the same take twice running', () => {
     const s = sound('GLORY_GASP');
     expect(rms(part(s, 0.25, 0.38))).toBeLessThan(0.2 * rms(part(s, 0, 0.12)));
-    for (const { cues } of [TEMPLE, SKEWER]) {
+    for (const { cues } of [TEMPLE, SKEWER, TROPHY]) {
       const throat = cues.filter(c => c[7]).map(c => c[1]);
       expect(throat).toEqual([SOUND.GLORY_GASP, SOUND.GLORY_CHOKE]);
     }
   });
 
   it('stays under the limiter with all a kill’s cues at once on their ticks', () => {
-    for (const { cues, after } of [TEMPLE, SKEWER]) {
+    for (const { cues, after } of [TEMPLE, SKEWER, TROPHY]) {
       const sum = new Float32Array(4 * RATE);
       const add = (t: number, id: number, g: number, rate: number) => {
         const s = Object.entries(SOUND).find(([, v]) => v == id)![0] as keyof typeof SOUND;

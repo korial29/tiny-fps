@@ -1188,7 +1188,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `GLORY_FLESH` through a trunk, the guard home 4 ticks in; `GLORY_DRAWN` out of
   him, the blade free and ringing 8 ticks in at rate 1; `GLORY_WRITHE` as he shifts
   on it; `GLORY_GASP`, then `GLORY_CHOKE`, his breath, in his own voice's rate;
-  `GLORY_NECK` for a neck cut through, which no move plays yet. Cue each on the tick
+  `GLORY_NECK` for a neck cut through (`trophy`, both weapons). Cue each on the tick
   its first contact is drawn. `gore.test.ts` holds these times to the moves' beats.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends

@@ -3,7 +3,7 @@ import { JOINT as J } from '../../../rig';
 import { SOUND } from '../../../sfx/sounds';
 import { KILL } from '../../data';
 import type { Move, Trophy } from '../../types';
-import { COMES, DRAW, DROP, FALLS, GRAB, KNEES, LAID, LOWER, THROUGH, UP } from './beats';
+import { DRAW, DROP, FALLS, GRAB, KNEES, LAID, LOWER, THROUGH, UP } from './beats';
 
 /**
  * How the hand turns on the skull as it shuts: his head is bowed when it is taken, and the wrist comes
@@ -198,19 +198,19 @@ export const CUES: Move['cues'] = [
   [15, SOUND.LAND, 0, 0.8, 1],
   [GRAB - 3, SOUND.SWISH, 0, 0.7, 0.9],
   [GRAB, SOUND.TACKLE, 1, 0.9, 1.15],
-  [GRAB + 2, SOUND.PAIN, 1, 0.9, 1.05, 0, 0, true],
+  [GRAB + 2, SOUND.GLORY_GASP, 1, 1, 1.05, 0, 0, true],
   [30, SOUND.GRUNT, 0, 0.8, 0.85],
-  [46, SOUND.PAIN, 1, 0.55, 1.2, 0, 0, true],
-  [COMES + 2, SOUND.SHING, 0, 0.5, 0.9],
+  [46, SOUND.GLORY_CHOKE, 1, 1, 1, 0, 0, true],
+  // He squirms in the hand, the steel on his throat.
+  [71, SOUND.GLORY_WRITHE, 1, 0.7, 1.1],
   [DRAW - 2, SOUND.GRUNT, 0, 0.8, 1],
   [DRAW + 1, SOUND.SWISH, 0, 1, 1.25],
-  [THROUGH - 1, SOUND.CLAW, 1, 1.2, 0.6],
+  // The edge goes in, and is through at THROUGH; the sound has the blade's own ring.
+  [DRAW + 2, SOUND.GLORY_NECK, 1, 1, 1],
 ];
 
 const secs = (tick: number) => (tick - KILL) / 60;
 export const AFTER: Move['after'] = [
-  [0, SOUND.CLAW, 1, 0.7, 0.45],
-  [secs(THROUGH + 5), SOUND.SHING, 0, 0.6, 1.15],
   // His knees, then the length of him.
   [secs(KNEES - 1), SOUND.THUD, 1, 0.7, 1.4],
   [secs(FALLS - 1), SOUND.THUD, 1, 1, 1.05],

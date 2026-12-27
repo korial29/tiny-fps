@@ -1156,6 +1156,18 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `glory-stomp`, `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-stomp-by-hunter`;
   moves `stompkill` and `stompfoe`. The sweep, the boot on the
   skull and the crush have sounds of their own (`sfx/gore/`, below).
+  `crush` (the user, 2026-12-27, after DOOM 2016): the right palm claps on his skull at
+  tick 12, the left at 15, and pull him down and in to 24; he hangs from them on legs
+  that give, face up at the lens, screaming, his hands clawing at the arms. The squeeze
+  comes in uneven surges (35, 51, 67), eases to gather at 79, is on at 86, and the head
+  bursts at 88; the palms meet at 91 and part at 98, and he goes down on his rump at 106,
+  on his back at 117. `crush/crush.test.ts` holds a palm on each side of the skull at every
+  tick of the clamp, the face clear and the palms together after the burst, in both views.
+  `Move.round` draws the killer's body in the scene's depth while his hands are round the
+  head, as a blade in it does (`amid`), so the fingers go behind it. `Figure.hunter` moves
+  the pelvis and the hands of a foe drawn on a Hunter's bones. Targets `glory-crush`,
+  `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-crush-by-hunter`; moves `crushkill`
+  and `crushfoe`. It plays sounds that were there; it has none of its own.
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the

@@ -7,6 +7,7 @@ import { TEMPLE } from '../../glory/temple/temple';
 import { TROPHY, TROPHY_BLADES } from '../../glory/trophy/trophy';
 import { DRAW, THROUGH as CUT } from '../../glory/trophy/data/beats';
 import { OUT as FREED, STAB, THROUGH } from '../../glory/temple/data/beats';
+import { CRUSH as GRIP } from '../../glory/crush/crush';
 import { CLAP, CLASP, ONE, PRESS, THREE, TWO } from '../../glory/crush/data/beats';
 import { LEVELS, gain } from '../audio';
 import { GROUP, LOUD } from '../levels';
@@ -133,7 +134,7 @@ describe('the blades’ glory kills heard', () => {
   });
 
   it('stays under the limiter with all a kill’s cues at once on their ticks', () => {
-    for (const { cues, after } of [TEMPLE, SKEWER, TROPHY]) {
+    for (const { cues, after } of [TEMPLE, SKEWER, TROPHY, GRIP]) {
       const sum = new Float32Array(4 * RATE);
       const add = (t: number, id: number, g: number, rate: number) => {
         const s = Object.entries(SOUND).find(([, v]) => v == id)![0] as keyof typeof SOUND;

@@ -187,22 +187,20 @@ export const CUES: Move['cues'] = [
   [2, SOUND.GRUNT, 0, 0.45, 1.2],
   [3, SOUND.JUMP, 0, 0.7, 0.9],
   [10, SOUND.LAND, 0, 0.9, 1],
-  [CLAP, SOUND.GRAB, 1, 1.2, 0.85],
-  [CLASP, SOUND.GRAB, 1, 1, 1.05],
-  [18, SOUND.PAIN, 1, 0.9, 0.9, 0, 0, true],
+  // Both palms, the second on CLASP.
+  [CLAP, SOUND.GLORY_CLAP, 1, 1, 1],
+  [18, SOUND.PAIN, 1, 0.6, 0.9, 0, 0, true],
   [22, SOUND.STEP, 1, 0.8, 0.9],
+  // The skull under the whole squeeze, its surges in the one sound.
+  [28, SOUND.GLORY_CREAK, 1, 1, 1],
   [ONE - 3, SOUND.GRUNT, 0, 0.7, 0.95],
-  [41, SOUND.PAIN, 1, 0.8, 1.1, 0, 0, true],
+  [ONE - 1, SOUND.GLORY_STRAIN, 1, 0.8, 1, 0, 0, true],
   [46, SOUND.SCUFF, 1, 0.6, 1],
   [TWO - 2, SOUND.GRUNT, 0, 0.85, 0.88],
-  // The skull starts to give before it bursts.
-  [TWO + 1, SOUND.GLORY_BONE, 1, 0.35, 0.8],
   [61, SOUND.SCUFF, 1, 0.6, 0.85],
-  [THREE - 5, SOUND.GLORY_GASP, 1, 0.8, 1],
-  [THREE + 1, SOUND.GLORY_BONE, 1, 0.55, 0.7],
+  [THREE - 9, SOUND.GLORY_SQUEAL, 1, 1, 1, 0, 0, true],
   [GATHER - 4, SOUND.INHALE, 0, 0.6, 1.1],
   [GATHER + 1, SOUND.GRUNT, 0, 1.1, 0.78],
-  [PRESS, SOUND.GLORY_NECK, 1, 0.7, 0.8],
 ];
 
 export const AFTER: Move['after'] = [

@@ -1172,7 +1172,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   that hold him (one slips at 40, the other at 56, not a Hunter's). `Move.spits` is the tick
   a foe's cigar drops from his lips, tumbling for half a second (`SPIT`). Targets `glory-crush`,
   `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-crush-by-hunter`; moves `crushkill`
-  and `crushfoe`. It plays sounds that were there; it has none of its own.
+  and `crushfoe`. It has sounds of its own (`sfx/gore/`, below).
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the

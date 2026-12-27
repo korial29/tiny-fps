@@ -250,7 +250,7 @@ export const soldier = (
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
-      noCigar: r.noCigar || !!glory.snapped?.(r.glory),
+      noCigar: r.noCigar || !!glory.spat?.(r.glory),
     }),
     shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar, glory.crying?.(r.glory) ?? 0),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).

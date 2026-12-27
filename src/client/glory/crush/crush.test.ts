@@ -6,12 +6,16 @@ import { between } from '../../pose/report/contacts';
 import { crossed } from '../../pose/report/glory';
 import { load } from '../../pose/report/run';
 import { FOV_DEG } from '../../render/constants';
-import { JOINT as J, rest, solve, turn } from '../../rig';
+import { IDENTITY, JOINT as J, rest, solve, turn } from '../../rig';
 import { KIND } from '../../face/features';
 import { body, Q, skin } from '../../skin/pose';
-import { KILL, LED } from '../data';
+import { KILL, LED, SPIT } from '../data';
 import { axesOf, palmAt } from '../grip';
+import { MOVES } from '../moves';
+import { falling, spat } from '../played';
+import type { Played } from '../played';
 import { FOES, eyesOf, outsideOf } from '../testing';
+import type { Move } from '../types';
 import type { FoeRole, Shot } from '../testing';
 import { CLASP, HOLD, MEET, PRESS } from './data/beats';
 import { CRUSH } from './crush';
@@ -40,6 +44,13 @@ const HEIGHT: Record<FoeRole, readonly [number, number]> = {
   xeno: [0.02, 0.12],
 };
 
+/** How far before the middle of his head: the widest of it behind them, not between them and the eye (touch.ts WIDE). */
+const FORE: Record<FoeRole, readonly [number, number]> = {
+  marine: [-0.005, 0.08],
+  hunter: [0.045, 0.12],
+  xeno: [0.03, 0.12],
+};
+
 /** How far a palm may shift on him once he is held: on a Hunter it still settles as the killer's eye goes to his taller head (CRUSH.follow). */
 const SLIDE: Record<FoeRole, number> = { marine: 0.035, hunter: 0.05, xeno: 0.035 };
 
@@ -51,39 +62,77 @@ describe.each(FOES)('the crush of a %s', role => {
     [`the others’, seed ${hits}`, () => outsideOf(BOUT, role, hits, 110)] as const,
   ]);
 
-  it.each(films)('has a palm on each side of his skull at every tick of the clamp, in %s', (_, film) => {
-    const first: Record<number, Vec3> = {};
-    for (const s of film().filter(clamped)) {
-      for (const limb of HANDS) {
-        const { palm, back } = laid(s, limb);
-        const at = `limb ${limb} at ${s.e}`;
-        const side = limb === J.ARM_L ? 1 : -1;
-        // Over the temple and the cheek, neither off it nor in it, its back turned out of him.
-        expect(side * palm[0], `side of ${at}`).toBeGreaterThan(0.055);
-        expect(side * palm[0], `side of ${at}`).toBeLessThan(role === 'hunter' ? 0.115 : 0.105);
-        expect(palm[1], `height of ${at}`).toBeGreaterThan(HEIGHT[role][0]);
-        expect(palm[1], `height of ${at}`).toBeLessThan(HEIGHT[role][1]);
-        expect(Math.abs(palm[2]), `depth of ${at}`).toBeLessThan(0.065);
-        expect(side * back[0], `lie of ${at}`).toBeGreaterThan(Math.cos(25 / DEG));
-        // Once he is held, the same spot of him to the last tick.
-        if (s.e >= HOLD) {
-          first[limb] ??= palm;
-          expect(dist(palm, first[limb]), `slide of ${at}`).toBeLessThan(SLIDE[role]);
+  it.each(films)(
+    'has a palm on each side of his skull at every tick of the clamp, in %s',
+    (_, film) => {
+      const first: Record<number, Vec3> = {};
+      for (const s of film().filter(clamped)) {
+        for (const limb of HANDS) {
+          const { palm, back } = laid(s, limb);
+          const at = `limb ${limb} at ${s.e}`;
+          const side = limb === J.ARM_L ? 1 : -1;
+          // Over the temple and the cheek, neither off it nor in it, its back turned out of him.
+          expect(side * palm[0], `side of ${at}`).toBeGreaterThan(0.055);
+          expect(side * palm[0], `side of ${at}`).toBeLessThan(role === 'hunter' ? 0.155 : 0.105);
+          expect(palm[1], `height of ${at}`).toBeGreaterThan(HEIGHT[role][0]);
+          expect(palm[1], `height of ${at}`).toBeLessThan(HEIGHT[role][1]);
+          expect(-palm[2], `depth of ${at}`).toBeGreaterThan(FORE[role][0]);
+          expect(-palm[2], `depth of ${at}`).toBeLessThan(FORE[role][1]);
+          expect(side * back[0], `lie of ${at}`).toBeGreaterThan(
+            Math.cos((s.e < HOLD ? 35 : 25) / DEG),
+          );
+          // Once he is held, the same spot of him to the last tick.
+          if (s.e >= HOLD) {
+            first[limb] ??= palm;
+            expect(dist(palm, first[limb]), `slide of ${at}`).toBeLessThan(SLIDE[role]);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   it.each(films)('brings the palms together where his head was, in %s', (_, film) => {
     const all = film();
     const gap = (e: number) => {
-      const [l, r] = HANDS.map(limb => palmAt(limb, all[e].shown[limb + 2], all[e].mine.rot[limb + 2]));
+      const [l, r] = HANDS.map(limb =>
+        palmAt(limb, all[e].shown[limb + 2], all[e].mine.rot[limb + 2]),
+      );
       return dist(l, r);
     };
     expect(gap(PRESS)).toBeGreaterThan(0.13);
     expect(gap(MEET)).toBeLessThan(0.06);
     expect(gap(MEET + 10)).toBeGreaterThan(0.12);
   });
+
+  it.each([
+    ['a man', false],
+    ['a Hunter', true],
+  ])(
+    'shows the fingers and the thumbs of %s on both sides, none on the eyes or the mouth',
+    (_, hunter) => {
+      for (const s of eyesOf({ ...BOUT, hunter }, role, 0, KILL).filter(
+        ({ e }) => e >= HOLD && e < KILL,
+      )) {
+        const own = inv(s.his.rot[J.HEAD]);
+        for (const limb of HANDS) {
+          const at = `limb ${limb} at ${s.e}`;
+          const side = limb === J.ARM_L ? 1 : -1;
+          const q = s.mine.rot[limb + 2];
+          const [thumb, , finger] = axesOf(limb, q);
+          const p = palmAt(limb, s.shown[limb + 2], q);
+          const on = (v: Vec3) => turn(own, sub(v, s.his.pos[J.HEAD]));
+          const tip = on(add(p, mix([0, 0, 0], finger, 0.09)));
+          const inner = on(add(p, add(mix([0, 0, 0], thumb, 0.05), mix([0, 0, 0], finger, 0.02))));
+          // The thumb along the cheekbone, toward the eye that looks: before the ear, beside the eye.
+          expect(-inner[2], `thumb of ${at}`).toBeGreaterThan(0.025);
+          expect(side * inner[0], `thumb of ${at}`).toBeGreaterThan(0.035);
+          // The fingers up over the temple, not across the brow.
+          expect(tip[1], `fingers of ${at}`).toBeGreaterThan(on(p)[1] + 0.05);
+          expect(side * tip[0], `fingers of ${at}`).toBeGreaterThan(0.02);
+        }
+      }
+    },
+  );
 
   it('leaves his face clear, close and up at the lens, from the hold to the burst', () => {
     for (const hits of SEEDS) {
@@ -121,17 +170,37 @@ describe.each(FOES)('the crush of a %s', role => {
     }
   });
 
-  it.each(films)('claws at the arms that hold him, a hand on one at every tick, in %s', (_, film) => {
-    for (const { e, shown, his } of film().filter(s => s.e >= HOLD && s.e < KILL)) {
-      const off = HANDS.map(limb => {
-        const hand = his.pos[limb + 2];
+  it.each(films)(
+    'claws at the arms that hold him, a hand on one at every tick, in %s',
+    (_, film) => {
+      for (const { e, shown, his } of film().filter(s => s.e >= HOLD && s.e < KILL)) {
+        const off = HANDS.map(limb => {
+          const hand = his.pos[limb + 2];
+          const [arm] = HANDS.filter(l => l !== limb);
+          return Math.min(
+            between(shown[arm], shown[arm + 1], hand, hand),
+            between(shown[arm + 1], shown[arm + 2], hand, hand),
+          );
+        });
+        expect(Math.min(...off), `at ${e}`).toBeLessThan(0.14);
+      }
+    },
+  );
+
+  it.each(films)('shuts his hands on the forearms, but while one slips, in %s', (_, film) => {
+    for (const { e, shown, his } of film().filter(s => s.e >= HOLD && s.e < KILL - 2)) {
+      for (const limb of HANDS) {
+        const [from, to] = limb === J.ARM_L ? [53, 62] : [37, 47];
+        // They close on them as he is pulled down; a Hunter's do not slip.
+        if (e < HOLD + 4 || (role !== 'hunter' && e >= from && e <= to)) {
+          continue;
+        }
         const [arm] = HANDS.filter(l => l !== limb);
-        return Math.min(
-          between(shown[arm], shown[arm + 1], hand, hand),
-          between(shown[arm + 1], shown[arm + 2], hand, hand),
-        );
-      });
-      expect(Math.min(...off), `at ${e}`).toBeLessThan(0.14);
+        const palm = palmAt(limb, his.pos[limb + 2], his.rot[limb + 2]);
+        const off = between(shown[arm + 1], shown[arm + 2], palm, palm);
+        // A Hunter's hand is a fifth larger than the palm measured.
+        expect(off, `limb ${limb} at ${e}`).toBeLessThan(role === 'hunter' ? 0.115 : 0.1);
+      }
     }
   });
 
@@ -139,7 +208,9 @@ describe.each(FOES)('the crush of a %s', role => {
     const bad = outsideOf(BOUT, role, 0, KILL - 1)
       .filter(s => s.e >= LED.IN[1])
       .flatMap(({ e, mine, shown, his }) =>
-        crossed({ ...mine, pos: shown }, his, 0.07).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
+        crossed({ ...mine, pos: shown }, his, 0.07).map(
+          ([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`,
+        ),
       );
     expect(bad).toEqual([]);
   });
@@ -177,5 +248,37 @@ describe('the head in the crush', () => {
     const ticks = width.map(([t]) => t);
     const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
     expect(new Set(gaps).size).toBeGreaterThan(2);
+  });
+});
+
+describe('the cigar of the crushed marine', () => {
+  const foe = (move: Move, e: number) =>
+    ({ killer: false, move, e, hits: 0, g: { o: [0, 0, 0], yaw: 0 } }) as unknown as Played;
+  const at: Vec3 = [0, 1.6, 0];
+
+  it('falls from his lips as he is seized, turning, and is gone before he is held long', () => {
+    const k = foe(CRUSH, CRUSH.spits! - 1);
+    expect(spat(k)).toBe(false);
+    expect(falling(k, at, IDENTITY)).toBeUndefined();
+    expect(CRUSH.spits).toBeGreaterThanOrEqual(CLASP);
+    expect(CRUSH.spits).toBeLessThan(HOLD);
+    const path: Vec3[] = [];
+    for (k.e = CRUSH.spits!; k.e < CRUSH.spits! + 30; k.e += 3) {
+      expect(spat(k)).toBe(true);
+      const [p, q] = falling(k, at, IDENTITY)!;
+      path.push(add(p, turn(q, SPIT.lips)));
+    }
+    expect(dist(path[0], add(at, SPIT.lips))).toBeLessThan(1e-6);
+    path.slice(1).forEach((p, i) => expect(p[1]).toBeLessThan(path[i][1]));
+    k.e = CRUSH.spits! + SPIT.gone * 60 + 1;
+    expect(falling(k, at, IDENTITY)).toBeUndefined();
+    expect(spat(k)).toBe(true);
+  });
+
+  it('stays between them in every other move, until the head goes', () => {
+    for (const move of MOVES.filter(m => m !== CRUSH)) {
+      expect(move.spits).toBeUndefined();
+      expect(spat(foe(move, 30))).toBe(false);
+    }
   });
 });

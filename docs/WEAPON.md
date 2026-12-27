@@ -1165,7 +1165,12 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   tick of the clamp, the face clear and the palms together after the burst, in both views.
   `Move.round` draws the killer's body in the scene's depth while his hands are round the
   head, as a blade in it does (`amid`), so the fingers go behind it. `Figure.hunter` moves
-  the pelvis and the hands of a foe drawn on a Hunter's bones. Targets `glory-crush`,
+  the pelvis, the hands and the elbows of a foe drawn on a Hunter's bones. The palms lie
+  forward on the skull, thumbs along the cheekbones, so that his killer sees his own fingers
+  on both sides; `Lay.wide` puts them farther out and forward on a Hunter's helmet and a
+  xeno's head. `Figure.clenchL` and `clenchR` turn the foe's hands to shut on the forearms
+  that hold him (one slips at 40, the other at 56, not a Hunter's). `Move.spits` is the tick
+  a foe's cigar drops from his lips, tumbling for half a second (`SPIT`). Targets `glory-crush`,
   `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-crush-by-hunter`; moves `crushkill`
   and `crushfoe`. It plays sounds that were there; it has none of its own.
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,

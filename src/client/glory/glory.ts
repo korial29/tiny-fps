@@ -360,7 +360,7 @@ export const createGlory = (
                 if (!t) {
                   return undefined;
                 }
-                const [to, hand] = holding(t, e, g, { pos, rot }, size);
+                const [to, hand] = holding(t, e, g, { pos, rot, kin }, size);
                 return [to, at(t.on, e)[0], undefined, undefined, hand];
               },
             });

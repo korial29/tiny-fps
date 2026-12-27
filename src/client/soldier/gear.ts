@@ -78,15 +78,17 @@ export const gear = (d: Dress) => {
   // when he goes down (lying face down, it would go through the roof) or a survival crawler wraps
   // his face or rides his zombie's head (it would go through its belly, survival/crawler/grip.ts).
   const masked = kindOf(p.id) === KIND.ZOMBIE || crawled(p);
+  const tossed = glory.falling?.(r.glory, s.pos[J.HEAD], s.rot[J.HEAD]);
   if (
     smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator },
-      noCigar: r.noCigar || !!glory.snapped?.(r.glory),
+      noCigar: r.noCigar || (!!glory.spat?.(r.glory) && !tossed),
     })
   ) {
     const from = out.length;
     const fine = lod > 2;
-    rigid(`cigar ${fine}`, s.pos[J.HEAD], s.rot[J.HEAD], (o, a, q) => cigar(o, a, q, fine));
+    const [at, q] = tossed ?? [s.pos[J.HEAD], s.rot[J.HEAD]];
+    rigid(`cigar ${fine}`, at, q, (o, a, q) => cigar(o, a, q, fine));
     if (k > 0) {
       dissolve(out, from, k);
     }

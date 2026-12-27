@@ -1,8 +1,16 @@
 // Where the killer's palms are on the foe's head in the crush, his blood and the sounds (beats.ts).
 import { JOINT as J } from '../../../rig';
 import { SOUND } from '../../../sfx/sounds';
-import type { Move, Spot, Touch } from '../../types';
+import type { Lay, Move, Spot, Touch } from '../../types';
 import { CLAP, CLASP, GATHER, HOLD, MEET, ONE, PART, PRESS, THREE, TWO } from './beats';
+
+/** Round a Hunter's helmet (its cheek is 14 cm out) and before the back of a xeno's dome: his fingers seen from the eye there too. */
+const WIDE: Lay['wide'] = {
+  from: 0.025,
+  out: 0.065,
+  hunter: [0.042, -0.01, -0.04],
+  xeno: [0.01, 0, -0.05],
+};
 
 /**
  * A palm on each side of his skull from the clap until they part: the heel of the hand before the ear,
@@ -15,24 +23,25 @@ export const TOUCHES: readonly Touch[] = [
     limb: J.ARM_L,
     joint: J.HEAD,
     lay: {
+      wide: WIDE,
       palm: [
-        [CLASP, [0.083, 0.062, 0.018]],
-        [HOLD, [0.08, 0.066, 0.014]],
-        [ONE, [0.078, 0.068, 0.014]],
-        [43, [0.081, 0.065, 0.016]],
-        [TWO, [0.077, 0.069, 0.013]],
-        [60, [0.08, 0.066, 0.016]],
-        [THREE, [0.077, 0.069, 0.013]],
-        [GATHER, [0.08, 0.065, 0.016]],
-        [PRESS, [0.075, 0.07, 0.012]],
-        [88, [0.07, 0.071, 0.012]],
+        [CLASP, [0.081, 0.062, -0.027]],
+        [HOLD, [0.078, 0.066, -0.031]],
+        [ONE, [0.076, 0.068, -0.031]],
+        [43, [0.079, 0.065, -0.029]],
+        [TWO, [0.075, 0.069, -0.032]],
+        [60, [0.078, 0.066, -0.029]],
+        [THREE, [0.075, 0.069, -0.032]],
+        [GATHER, [0.078, 0.065, -0.029]],
+        [PRESS, [0.073, 0.07, -0.033]],
+        [88, [0.068, 0.071, -0.033]],
         [MEET, [0.022, 0.081, 0.006]],
         [PART, [0.05, 0.066, 0.002]],
       ],
-      back: [[CLASP, [0.97, -0.04, 0.24]]],
+      back: [[CLASP, [0.97, -0.04, 0.0]]],
       finger: [
-        [CLASP, [-0.12, 0.8, 0.58]],
-        [PRESS, [-0.12, 0.86, 0.5]],
+        [CLASP, [-0.12, 0.86, 0.48]],
+        [PRESS, [-0.12, 0.9, 0.42]],
       ],
     },
     on: [
@@ -46,24 +55,25 @@ export const TOUCHES: readonly Touch[] = [
     limb: J.ARM_R,
     joint: J.HEAD,
     lay: {
+      wide: WIDE,
       palm: [
-        [CLAP, [-0.082, 0.078, 0.01]],
-        [HOLD, [-0.08, 0.076, 0.008]],
-        [ONE + 1, [-0.077, 0.078, 0.006]],
-        [45, [-0.08, 0.075, 0.009]],
-        [TWO + 1, [-0.077, 0.079, 0.006]],
-        [58, [-0.08, 0.076, 0.009]],
-        [THREE + 1, [-0.076, 0.079, 0.005]],
-        [GATHER, [-0.08, 0.075, 0.009]],
-        [PRESS, [-0.074, 0.08, 0.004]],
-        [88, [-0.068, 0.081, 0.004]],
+        [CLAP, [-0.08, 0.078, -0.035]],
+        [HOLD, [-0.078, 0.076, -0.037]],
+        [ONE + 1, [-0.075, 0.078, -0.039]],
+        [45, [-0.078, 0.075, -0.036]],
+        [TWO + 1, [-0.075, 0.079, -0.039]],
+        [58, [-0.078, 0.076, -0.036]],
+        [THREE + 1, [-0.0785, 0.079, -0.04]],
+        [GATHER, [-0.078, 0.075, -0.036]],
+        [PRESS, [-0.072, 0.08, -0.041]],
+        [88, [-0.066, 0.081, -0.041]],
         [MEET, [-0.016, 0.086, 0.014]],
         [PART, [-0.05, 0.076, 0.012]],
       ],
-      back: [[CLAP, [-0.975, -0.03, 0.22]]],
+      back: [[CLAP, [-0.975, -0.03, -0.02]]],
       finger: [
-        [CLAP, [0.14, 0.72, 0.68]],
-        [PRESS, [0.13, 0.78, 0.61]],
+        [CLAP, [0.14, 0.8, 0.56]],
+        [PRESS, [0.13, 0.84, 0.5]],
       ],
     },
     on: [

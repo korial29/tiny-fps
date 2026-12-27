@@ -136,9 +136,11 @@ export const createGlory = (
       skull,
     };
   };
+  /** How far the view goes with a taller foe, now. */
+  const follows = () => (theirs && k?.move.follow ? at(k.move.follow, k.e)[0] : 0);
   const eye = (g: Stage): Vec3 => {
     const { move, e, fate } = k!;
-    const taller = theirs && move.follow ? at(move.follow, e)[0] : 0;
+    const taller = follows();
     const from = spot(
       g,
       at(move.view.eye, e).map(
@@ -251,16 +253,18 @@ export const createGlory = (
       }
       const { move, e, fate, g } = k;
       const [ky, kp, kr, kf] = knocked(move.view.knocks, e);
+      const taller = follows();
       const [y, p, r] = at(move.view.look, e).map(
-        (a, i) => a + LOOSE.look * drift(e, fate, 63 + i),
+        (a, i) => a + LOOSE.look * drift(e, fate, 63 + i) + taller * (move.taller?.look?.[i] ?? 0),
       );
+      const lens = at(move.view.lens, e)[0] + taller * (move.taller?.lens ?? 0);
       const to = g.yaw + (y + ky) * D;
       return {
         at: mix(own.at, eye(mine()), w),
         yaw: own.yaw + wrap(to - own.yaw) * w,
         pitch: own.pitch + ((p + kp) * D - own.pitch) * w,
         roll: own.roll + ((r + kr) * D - own.roll) * w,
-        fov: own.fov + (at(move.view.lens, e)[0] + kf - own.fov) * w,
+        fov: own.fov + (lens + kf - own.fov) * w,
       };
     },
     laid() {

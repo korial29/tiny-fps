@@ -137,8 +137,8 @@ export interface Move {
   view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[]; lean?: Track };
   /** By how much the view and the hands go with the skull of a foe of other bones than a man's (a Hunter's), 0 to 1. */
   follow?: Track;
-  /** How much farther off such a foe the eye is by the same share, and the killer's pelvis from outside, on the stage: his helmet is larger than a head. */
-  taller?: { eye: Vec3; hips: Vec3 };
+  /** How much farther off such a foe the eye is by the same share, and the killer's pelvis from outside, on the stage: his helmet is larger than a head. `look` and `lens` go on top of the view's. */
+  taller?: { eye: Vec3; hips: Vec3; look?: Vec3; lens?: number };
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };

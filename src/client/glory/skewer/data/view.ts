@@ -10,8 +10,13 @@ export const FOLLOW: Move['follow'] = [
   [104, [0]],
 ];
 
-/** Before a Hunter, whose belly is higher. */
-export const TALLER: Move['taller'] = { eye: [-0.1, 0.035, -0.055], hips: [0, -0.04, 0.08] };
+/** Before a Hunter, whose belly is higher, and whose helmet and locks fill more of the picture. */
+export const TALLER: Move['taller'] = {
+  eye: [-0.1, 0.035, -0.055],
+  hips: [0, -0.04, 0.08],
+  look: [7, 5, 0],
+  lens: 9,
+};
 
 export const VIEW: Move['view'] = {
   eye: [
@@ -61,8 +66,8 @@ export const VIEW: Move['view'] = {
     [12, [8]],
     [COCK, [6]],
     [STAB, [2], true],
-    [42, [5]],
-    [61, [6]],
+    [42, [2]],
+    [61, [3]],
     [BOOT - 3, [1]],
     [OFF + 2, [6], true],
     [104, [0]],

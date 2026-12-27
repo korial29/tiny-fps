@@ -117,7 +117,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         // A page's own pieces (the tactics demo's buildings, overview.ts).
         overview.draw?.(v);
       },
-      { width, height, now: melee.clock(now), fury: !!me?.fury },
+      { width, height, now: melee.clock(now), fury: !!me?.fury, amid: glory.amid },
     );
     if (painted) {
       s.displayed = predictor.viewTick(now);

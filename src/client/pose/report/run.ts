@@ -38,6 +38,7 @@ import { anatomy } from './limits';
 import type { Violation } from './limits';
 import { KILLER, executioner } from './execution';
 import { gloried } from './glory';
+import { force } from '../../glory/moves';
 import { MOVES } from './moves';
 import { yard } from './yard';
 import { setBoss } from '../../survival/look';
@@ -229,15 +230,17 @@ export const replay = (
   const boss = name === 'dictator';
   setBoss(boss ? 1 : undefined);
   setPhase(boss ? (m.boss ?? PHASE.SABER) : 0);
+  force(m.glory && (m.act ?? 'kick'));
   const grabbed = m.jarl?.held;
   const other =
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
       : m.glory
-        ? gloried(p, m.glory === 'killer', yard)
+        ? gloried(p, m.glory === 'killer', yard, m.blades)
         : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
-    looks.set(KILLER, { role: grabbed ?? ROLE.MARINE, body: 0, tone: 0, hair: 0 });
+    const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;
+    looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
   for (let i = 0; i < n; i++) {
@@ -315,7 +318,12 @@ export const replay = (
   tellDread(undefined, undefined);
   tellKaze(undefined, undefined);
   loft([]);
+  force();
 };
+
+/** A glory kill has broken his neck (Move.snapped; the user, 2026-12-26): it alone is past its range, by design, from that tick on. */
+const broken = ({ glory: k }: Runner) =>
+  !!k && !k.killer && k.move.snapped !== undefined && k.e >= k.move.snapped;
 
 /** Plays the move and checks every frame. load() must have run. */
 export const play = (o: Options): Checked[] => {
@@ -329,7 +337,10 @@ export const play = (o: Options): Checked[] => {
         ? machined(r.machine, p, solved(r.machine, p), soles)
         : r.goddess
           ? divined(r.goddess, solvedKaze(r.goddess, p))
-          : [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
+          : [
+              ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
+              ...contacts(s, holding(p, r, role)),
+            ],
     }),
   );
   return out;

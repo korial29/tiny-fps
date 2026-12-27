@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { EXEC } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
 import { add, basis, dot, mix, sub } from '../mesh';
@@ -13,9 +13,13 @@ import { clamp } from '../../shared/maths/clamp';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { MOVES, pick } from './moves';
+import { offOf } from './track';
 
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hits: 0, wield: false, ...o }) as PlayerState;
+
+/** Whether the killer is a Hunter with his blades drawn, for a move of theirs. */
+let claws = false;
 
 /** Plays a whole kill at 60 fps, the lock as the snapshots bring it (every second tick), `see` told each frame. */
 const play = (
@@ -23,11 +27,12 @@ const play = (
   hits = 0,
   until = LED.LIES,
 ) => {
-  const g = createGlory();
+  const g = createGlory(id => claws && id === 1);
   for (let e = 0; e <= until; e++) {
     const lock = Math.max(EXEC.TICKS - 2 * Math.floor(e / 2), 0);
     const on = lock > 0;
-    const me = player({ id: 1, z: 0.85, hits, lock, foe: 2, exec: on ? EXEC.KILLER : 0 });
+    const exec = on ? EXEC.KILLER : 0;
+    const me = player({ id: 1, z: 0.85, hits, lock, foe: 2, exec, wield: claws });
     const foe = player({ id: 2, lock, foe: 1, exec: on ? EXEC.VICTIM : 0, down: on ? 0 : 300 });
     g.frame(me, [foe], 1 / 60);
     see(g, e, me);
@@ -100,10 +105,14 @@ const flesh = ({ pos }: ReturnType<typeof solve>): Vec3[] =>
   );
 
 describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
-  const force = MOVES.indexOf(move);
+  const blades = !!move.with?.includes('claws');
+  beforeAll(() => {
+    claws = blades;
+    return () => (claws = false);
+  });
   /** Hits that seed this move. */
   const hits = Array.from({ length: 64 }, (_, i) => i).find(
-    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null) === MOVES[force],
+    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null, blades ? 'claws' : 'fists') === move,
   )!;
 
   it('leaves his own look and comes back to it with no jump', () => {
@@ -166,7 +175,9 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
         expect(s.near, `his skull at ${e}`).toBeGreaterThan(0.3);
       }
     });
-    expect(seen[KILL - 1].head).toBeGreaterThan(0.35);
+    // With a blade in him, on the last tick it is all the way through.
+    const last = move.steel?.on.filter(k => k[1][0] === 1).at(-1)?.[0] ?? KILL;
+    expect(seen[last - 1].head).toBeGreaterThan(0.35);
   });
 
   it('meets him with every blow', () => {
@@ -175,7 +186,7 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
       for (const [e, [w]] of t.on) {
         if (w === 1) {
           const reach = dist(mine[e].pos[t.limb + 2], his[e].pos[t.joint]);
-          expect(reach, `limb ${t.limb} at ${e}`).toBeLessThan(Math.hypot(...t.off) + 0.05);
+          expect(reach, `limb ${t.limb} at ${e}`).toBeLessThan(Math.hypot(...offOf(t, e)) + 0.05);
         }
       }
     }
@@ -183,8 +194,8 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
 });
 
 describe('whose kill it is', () => {
-  const locked = (foe: Partial<PlayerState>, me: Partial<PlayerState> = {}) => {
-    const g = createGlory();
+  const locked = (foe: Partial<PlayerState>, me: Partial<PlayerState> = {}, hunter = false) => {
+    const g = createGlory(() => hunter);
     g.frame(
       player({ id: 1, z: 0.85, lock: 60, foe: 2, exec: EXEC.KILLER, ...me }),
       [player({ id: 2, lock: 60, foe: 1, exec: EXEC.VICTIM, ...foe })],
@@ -192,9 +203,11 @@ describe('whose kill it is', () => {
     );
     return g;
   };
-  it('is the fists’ over a man alone: the katana’s and a boss’s stay seen from outside', () => {
+  it('is the fists’ and the Hunter’s blades’ over a man alone: the katana’s and a boss’s stay seen from outside', () => {
     expect(locked({}).mine(2)).toBe(true);
     expect(locked({}, { wield: true }).mine(2)).toBe(false);
+    expect(locked({}, { wield: true }, true).mine(2)).toBe(true);
+    expect(locked({ giant: true }, { wield: true }, true).mine(2)).toBe(false);
     expect(locked({}, { exec: 0 }).mine(2)).toBe(false);
     expect(locked({ giant: true }).mine(2)).toBe(false);
   });

@@ -51,6 +51,9 @@ export const SEEN = {
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
 export const NECK = [0.13, 0.2] as const;
 
+/** A blade through the foe (steel.ts): how far its point is from the wrist, and the wrist from the elbow, for the first pass, metres; the passes after it, and what a radian off its way weighs, metres. */
+export const STEEL = { REACH: 0.274, FOREARM: 0.26, PASSES: 9, SKEW: 0.15 } as const;
+
 /** What no key says: how far the parts wander (degrees, metres), a strain's tremor and a breath's heave (degrees). */
 export const LOOSE = {
   turn: 1.3,

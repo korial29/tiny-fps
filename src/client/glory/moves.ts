@@ -1,13 +1,36 @@
 // The moves there are, and which one a kill plays. A new one: its Move (types.ts) in a folder of its
 // own, added here.
 import { KICK } from './kick/kick';
-import type { Move } from './types';
+import { TEMPLE } from './temple/temple';
+import type { Arm, Move } from './types';
 
-export const MOVES: readonly Move[] = [KICK];
+export const MOVES: readonly Move[] = [KICK, TEMPLE];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
-const forced = () => new URLSearchParams(globalThis.location?.search ?? '').get('glory');
+const forced = () => told ?? new URLSearchParams(globalThis.location?.search ?? '').get('glory');
 
-/** The move of the kill seeded `fate` (feast/flex.ts fateOf(), 0 to 1), or the one `name`d. */
-export const pick = (fate: number, name: string | null = forced()): Move =>
-  MOVES.find(m => m.name === name) ?? MOVES[Math.floor(fate * MOVES.length) % MOVES.length];
+let told: string | undefined;
+/** Has every kill play the move `name`, until told none: the reports' own runs (pose/report/). */
+export const force = (name?: string) => {
+  told = name;
+};
+
+/** What the killer `by` does it with: a Hunter's blades are on his wrist (`claws`), anyone else's is the katana. */
+export const armOf = (by: { wield?: boolean }, hunter: boolean): Arm =>
+  by.wield ? (hunter ? 'claws' : 'katana') : 'fists';
+
+/** Whether the weapon stays in hand through `m`: the fists' moves put it away. */
+export const armed = (m: Move): boolean => !!m.with && !m.with.includes('fists');
+
+/**
+ * The move of the kill seeded `fate` (feast/flex.ts fateOf(), 0 to 1) with `arm` in hand, or the one
+ * `name`d if it is one of that arm's; none for an arm without a move, which keeps its old kill.
+ */
+export const pick = (
+  fate: number,
+  name: string | null = forced(),
+  arm: Arm = 'fists',
+): Move | undefined => {
+  const all = MOVES.filter(m => (m.with ?? ['fists']).includes(arm));
+  return all.find(m => m.name === name) ?? all[Math.floor(fate * all.length) % all.length];
+};

@@ -64,8 +64,8 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
-  const glory = kit.glory.createGlory();
-  const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me));
+  const glory = kit.glory.createGlory(hunter);
+  const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me, hunter(by.id)));
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
   const deathcam = landed(() => brood.createDeathCam?.(world));
@@ -107,7 +107,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     id => voiceOf(id, roster().find(p => p.id == id)?.body),
     beast,
     undefined,
-    kit.glory.moveOf,
+    (by, foe) => kit.glory.moveOf(by, foe, hunter(by.id)),
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts });

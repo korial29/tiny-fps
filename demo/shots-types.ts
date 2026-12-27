@@ -192,9 +192,10 @@ export type Config = {
   };
   /**
    * The runner kills a foe with his fists from 0.25 s after the reset (shots/glory.ts): the foe's class (`role`), the
-   * metres to him, the radians the runner looks aside of him, and the move (glory/moves.ts) it plays.
+   * metres to him, the radians the runner looks aside of him, the move (glory/moves.ts) it plays, and
+   * whether it is one of the Hunter's blades.
    */
-  glory?: { move?: string; role?: string; from?: number; aim?: number };
+  glory?: { move?: string; role?: string; from?: number; aim?: number; blades?: boolean };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */

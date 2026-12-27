@@ -1,7 +1,7 @@
 // The fists' glory kill in its killer's own eyes (src/client/glory/, demo/shots/glory.ts): the foe
 // before him, the lock from 0.25 s after the reset, 88 ticks, the kill, his fall and the gun back up.
 // Fixed cameras, never moved to flatter a result. The scene `kick` plays the whole move at 60 fps.
-const target = (role, foe) => ({
+const target = (role, foe, move = 'kick', blades = false) => ({
   kind: 'standin',
   page: {
     role,
@@ -9,7 +9,7 @@ const target = (role, foe) => ({
     floor: true,
     pixel: true,
     set: { ammo: 30, mag: 12 },
-    glory: { move: 'kick', role: foe },
+    glory: { move, role: foe, ...(blades && { blades }) },
   },
   cams: {
     // The killer's screen as a match draws it.
@@ -36,3 +36,8 @@ export const glory = target('marine', 'marine');
 export const gloryNinja = target('ninja', 'marine');
 export const gloryHunter = target('hunter', 'marine');
 export const gloryXeno = target('marine', 'xeno');
+/** The Hunter's blades through the temples of each foe (src/client/glory/temple/). */
+export const gloryTemple = target('hunter', 'marine', 'temple', true);
+export const gloryTempleNinja = target('hunter', 'ninja', 'temple', true);
+export const gloryTempleHunter = target('hunter', 'hunter', 'temple', true);
+export const gloryTempleXeno = target('hunter', 'xeno', 'temple', true);

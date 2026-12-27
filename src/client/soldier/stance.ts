@@ -1,4 +1,5 @@
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import type { Drawn } from '../glory/played';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
@@ -639,20 +640,18 @@ export const stance = (
     pose = jarlKit.swung!(pose, jarlKit.held(pose, by, { own, seed: (p.id * 0.382) % 1 }), w);
     s = solve(pose);
   }
+  const bones: Drawn | undefined =
+    (r.glory || r.pin) && r.look?.role === ROLE.HUNTER
+      ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, [p.x, p.y, p.z], q.yaw)
+      : undefined;
   if (r.glory && !r.pin && !rag) {
     // The fists' glory kill, whichever of the two he is (glory/).
-    pose = kit.glory.seen(
-      pose,
-      r.glory,
-      r.look?.role === ROLE.HUNTER
-        ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, [p.x, p.y, p.z], q.yaw)
-        : undefined,
-    );
+    pose = kit.glory.seen(pose, r.glory, bones);
     r.laid = p.down ? pose : undefined;
     s = solve(pose);
   }
   if (r.pin) {
-    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose);
+    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose, bones);
     s = solve(pose);
   }
   r.drawn = pose;

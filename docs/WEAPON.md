@@ -1114,6 +1114,26 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   The banner "glory kill!" and the kill's mark on the crosshair wait for the
   follow-through (`LED.SAY`).
   The foe's weapon falls out of his hand (`soldier/loose.ts`).
+- The Hunter's wrist blades have glory kills of their own (the user, 2026-12-27:
+  after DOOM Eternal's Doomblade, in the killer's own eyes and from outside). A
+  `Move` names the weapons it is for (`with`: `claws`, `katana`; none, the
+  fists), and the seed picks among the moves of what the killer has in hand
+  (`armOf()`: a Hunter's `wield` is his blades). The katana has no move yet and
+  keeps its execution above; so do the bosses. The weapon stays drawn: `steel`
+  says where the blade goes through the foe, and `run()` (`glory/steel.ts`)
+  solves the arm from the drawn blades, so they pass where it says on any foe.
+  The old cut's pose, trail and view are off meanwhile. The host still tells the
+  kill as `LIMB.HEAD`; a move with `snapped` leaves the foe his head (`keeps()`).
+  In the killer's eyes the body is then drawn without clearing the depth
+  (`FrameView.amid`), so that the skull hides the blades inside it.
+- `temple` (`glory/temple/`): he closes in, stabs both blades through the skull
+  from the right, holds the foe's face to his own, alive, about 0.7 s, wrenches
+  them out to the right and lets him turn and drop. The blades slide out 1.3
+  times their length for the hold. `temple.test.ts` holds them within 3 cm of the
+  temples' line and 8 cm out of the far side, in both views, on a marine, a
+  Hunter and a xenomorph. Reports: moves `templekill` and `templefoe`. Rendered by
+  `npm run shots -- --target glory-temple --cams eyes` (or `both`, `front`,
+  `back`, `victim`; `glory-temple-ninja`, `-hunter`, `-xeno`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

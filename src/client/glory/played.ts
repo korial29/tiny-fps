@@ -9,16 +9,17 @@ import type { PlayerState } from '../../shared/types';
 import { isDictator } from '../dictator/state';
 import { add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { rest, solve } from '../rig';
+import { JOINT as J, rest, solve } from '../rig';
 import type { Pose } from '../rig';
 import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
-import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, SEEN } from './data';
 import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
-import { pick } from './moves';
-import { at, over } from './track';
+import { armOf, armed, pick } from './moves';
+import { kinOf, run, seenBlades } from './steel';
+import type { Hold } from './steel';
+import { at, offOf, over } from './track';
 import type { Move } from './types';
 
 /** The bosses are executed as they always were (feast/pummel.ts, their own acts). */
@@ -52,9 +53,11 @@ export interface Played {
   cut?: number;
 }
 
-/** The move of the kill of `foe` by the fists of `by`, if it is one of these. */
-export const moveOf = (by: PlayerState, foe: PlayerState): Move | undefined =>
-  pummeling(by) && mortal(foe) ? pick(fateOf(by.id, foe.id, by.hits)) : undefined;
+/** The move of the execution of `foe` by `by`, a `hunter` or not, if it is one of these for what he has in hand. */
+export const moveOf = (by: PlayerState, foe: PlayerState, hunter = false): Move | undefined =>
+  by.exec === EXEC.KILLER && by.lock && mortal(foe)
+    ? pick(fateOf(by.id, foe.id, by.hits), undefined, armOf(by, hunter))
+    : undefined;
 
 /**
  * `k` a frame of `dt` seconds later for the body of `p`, `find` giving the other of the two, `last` his pose as last drawn:
@@ -69,6 +72,7 @@ export const played = (
   bones?: (id: number) => Vec3[],
   last?: Pose,
   drawn?: (id: number) => Drawn | undefined,
+  hunter: (id: number) => boolean = () => false,
 ): Played | undefined => {
   // The lock let go of, the other one is no longer named.
   const foe = find((p.lock ? p.foe : k?.other) ?? -1);
@@ -81,7 +85,7 @@ export const played = (
     }
     const killer = p.exec === EXEC.KILLER;
     const [by, on] = killer ? [p, foe] : [foe, p];
-    const move = moveOf(by, on);
+    const move = moveOf(by, on, hunter(by.id));
     return (
       move && {
         move,
@@ -124,6 +128,20 @@ export const played = (
   }
   return k.out >= 1 ? undefined : k;
 };
+
+/**
+ * Whether the body of `k` keeps its head, on the neck its killer broke (Move.snapped): the host tells
+ * every kill of the fists as a head burst, and the seed that picks the move is known here alone.
+ */
+export const keeps = (k: Played | undefined): boolean =>
+  !!k && !k.killer && k.cut === undefined && k.move.snapped !== undefined;
+
+/** `k` is its killer's, whose weapon stays in his hand: the host's own cuts are not drawn over the move. */
+export const wielding = (k: Played | undefined): boolean => !!k?.killer && armed(k.move);
+
+/** How far the foe of `k` cries out, 0 to 1. */
+export const crying = (k: Played | undefined): number =>
+  k && !k.killer && k.cut === undefined && k.move.cry ? at(k.move.cry, k.e)[0] : 0;
 
 /** By how much the body is the move's. */
 export const share = (k: Played): number =>
@@ -171,13 +189,16 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const meets = move.touches.filter(t => at(t.on, e)[0] > 0);
   /** What each limb that meets the foe is sent past its spot by, for his own bones to be there. */
   const past = meets.map((): Vec3 => [0, 0, 0]);
-  const pose = () =>
+  const pose = (arm?: Hold) =>
     figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
       back: false,
       held: root => {
+        if (arm && root === J.ARM_R) {
+          return arm;
+        }
         const i = meets.findIndex(t => t.limb === root);
         const t = meets[i];
-        return t && [add(held(g, his[t.joint], t.off), past[i]), at(t.on, e)[0]];
+        return t && [add(held(g, his[t.joint], offOf(t, e)), past[i]), at(t.on, e)[0]];
       },
     });
   let q = pose();
@@ -185,10 +206,23 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     const got = drawn(solve(q), q);
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
-      const gap = sub(held(g, his[t.joint], t.off), got[t.limb + 2]);
+      const gap = sub(held(g, his[t.joint], offOf(t, e)), got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();
+  }
+  if (move.steel) {
+    q = run(
+      move,
+      e,
+      () => ({ pos: his, rot: on.rot, kin: kinOf(k.bones, !!k.drawn) }),
+      pose,
+      p => {
+        const s = solve(p);
+        return { own: s, shown: { pos: drawn?.(s, p) ?? s.pos, rot: s.rot } };
+      },
+      seenBlades,
+    );
   }
   return blended(own, q, w);
 };
@@ -202,7 +236,7 @@ export const trail = (lash: Lash, k: Played | undefined): Lash => {
   if (!k || w <= 0) {
     return lash;
   }
-  const to = SEEN.TRAIL.map((c, i) => {
+  const to = (k.move.trail ?? SEEN.TRAIL).map((c, i) => {
     const from = lash[i] ?? 0;
     return from + (c - from) * w;
   });

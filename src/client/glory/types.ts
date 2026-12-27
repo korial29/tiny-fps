@@ -45,11 +45,11 @@ export interface Figure {
   effort?: Track;
 }
 
-/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it. */
+/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it (a track where the hand travels on him). */
 export interface Touch {
   limb: number;
   joint: number;
-  off: Spot;
+  off: Spot | Track;
   on: Track;
 }
 
@@ -77,10 +77,43 @@ export interface Spurt {
   near?: readonly [number, number];
 }
 
+/** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
+export type Arm = 'fists' | 'katana' | 'claws';
+
+/**
+ * The blades of the killer's right hand run through a joint of the foe's as drawn (steel.ts), by the share
+ * `on`: through the spot `at` of the joint's own frame, by whose body it is, along `way` in that frame; their
+ * points `tip` metres past the spot (short of it before they are in), slid `long` times as far out as in a fight.
+ */
+export interface Steel {
+  joint: number;
+  at: Readonly<Record<'man' | 'hunter' | 'xeno', Spot>>;
+  way: Spot;
+  tip: Track;
+  long: Track;
+  on: Track;
+}
+
 export interface Move {
   name: string;
-  /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
-  view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
+  /** What it is done with, which stays in hand through it: the fists alone, when not told. */
+  with?: readonly Arm[];
+  /** Its blades through the foe. */
+  steel?: Steel;
+  /** How far the foe's mouth is open on a cry, 0 to 1. */
+  cry?: Track;
+  /**
+   * The tick the foe's neck breaks on, in a move that leaves him his head: it stays on, whole and with
+   * its eyes open, where the host tells it burst (LIMB.BURST; keeps() in played.ts), and neck and
+   * head are past a man's range from then on.
+   */
+  snapped?: number;
+  /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */
+  trail?: readonly number[];
+  /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees; `lean`, the trunk's own way off the eye it hangs under (a Spot's axes): the shoulder brought behind an arm. */
+  view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[]; lean?: Track };
+  /** By how much the view and the hands go with the skull of a foe of other bones than a man's (a Hunter's), 0 to 1. */
+  follow?: Track;
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };

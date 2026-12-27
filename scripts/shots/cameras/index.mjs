@@ -9,7 +9,16 @@ import effects from './effects.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
-import { glory, gloryNinja, gloryHunter, gloryXeno } from './glory.mjs';
+import {
+  glory,
+  gloryNinja,
+  gloryHunter,
+  gloryXeno,
+  gloryTemple,
+  gloryTempleNinja,
+  gloryTempleHunter,
+  gloryTempleXeno,
+} from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
 import tranquilityGen from './tranquility-gen.mjs';
@@ -209,6 +218,10 @@ export const TARGETS = {
   'glory-ninja': gloryNinja,
   'glory-hunter': gloryHunter,
   'glory-xeno': gloryXeno,
+  'glory-temple': gloryTemple,
+  'glory-temple-ninja': gloryTempleNinja,
+  'glory-temple-hunter': gloryTempleHunter,
+  'glory-temple-xeno': gloryTempleXeno,
   rise,
   'rise-hunter': riseHunter,
   'rise-ninja': riseNinja,

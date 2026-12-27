@@ -55,8 +55,8 @@ export interface Rooted {
   back: boolean;
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
-  /** Where a limb is held instead of its own place, and by how much (Move.touches). */
-  held?: (root: number) => [Vec3, number] | undefined;
+  /** Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should be then (steel.ts). */
+  held?: (root: number) => [Vec3, number, Vec3?] | undefined;
 }
 
 /**
@@ -151,8 +151,9 @@ export const figure = (
     [J.ARM_L, toL, fig.elbowL, fig.rollL, fig.palmL, -1],
     [J.ARM_R, toR, fig.elbowR, fig.rollR, fig.palmR, 1],
   ] as const) {
-    const p = pole(bend);
     const a = s.pos[root];
+    const [, on = 0, joint] = held?.(root) ?? [];
+    const p = joint ? mix(unit(pole(bend)), unit(sub(joint, a)), on * 0.85) : pole(bend);
     const [elbow, wrist] = ik(a, to, p, norm(rests[root + 1]), norm(rests[root + 2]));
     const v2 = unit(sub(wrist, elbow));
     const hinge = unit(cross(sub(elbow, a), v2));

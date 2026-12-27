@@ -6,7 +6,7 @@ import { EXEC, GLORY_DASH } from '../../src/shared/constants/health';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { eyeHeight } from '../../src/shared/physics';
 import { LIMB } from '../../src/shared/types';
-import { disarmed } from '../../src/client/soldier/disarm';
+import * as hands from '../../src/client/soldier/disarm';
 import { kit } from '../../src/client/classes/kit';
 import type { Vec3 } from '../shots-types';
 import { ROLE } from '../../src/shared/kit';
@@ -18,8 +18,11 @@ import { rd } from './scene';
 export const BEFORE = 0.25;
 
 /** A tree from before the first-person kills has none: its fighters stand as the lock has them. */
-const make = (kit as Partial<typeof kit>).glory?.createGlory;
-let glory = make?.();
+const create = (kit as Partial<typeof kit>).glory?.createGlory;
+/** A move of the Hunter's blades: they are out for all of it, and the runner is a Hunter. */
+const blades = !!cfg.glory?.blades;
+const make = () => create?.(id => blades && id !== foeId);
+let glory = make();
 if (cfg.glory?.move) {
   // As a player forces a move, by the page's address.
   const u = new URL(location.href);
@@ -27,8 +30,11 @@ if (cfg.glory?.move) {
   history.replaceState(null, '', u);
 }
 
+/** Whether his blade is in the foe, his body in the scene's depth (render/types.ts FrameView.amid). */
+export const amid = (): boolean => !!glory?.amid;
+
 export const resetGlory = () => {
-  glory = make?.();
+  glory = make();
 };
 
 /** What the fighters hang on is the killer's view alone: seen from outside, the renderer plays both itself (glory/played.ts). */
@@ -52,10 +58,15 @@ const staged = () => {
   const on = e >= 0 && e < EXEC.TICKS;
   Object.assign(me, { lock: on ? EXEC.TICKS - e : 0, foe: foeId, exec: on ? EXEC.KILLER : 0 });
   Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });
+  me.wield = blades;
   // A xeno holds no gun.
   foe.ammo = foeRole === ROLE.XENO ? -1 : 30;
   if (e >= EXEC.TICKS) {
-    Object.assign(foe, { hp: 0, down: DOWN_TICKS - (e - EXEC.TICKS), lost: LIMB.BURST });
+    Object.assign(foe, {
+      hp: 0,
+      down: DOWN_TICKS - (e - EXEC.TICKS),
+      lost: blades ? LIMB.HEAD : LIMB.BURST,
+    });
   }
 };
 
@@ -70,7 +81,8 @@ export const gloryFrame = (
   const { me, foe } = st;
   glory?.frame(me, [foe], st.dt);
   st.own.lay?.(glory?.laid());
-  st.own.update(glory?.bare ? disarmed(me) : me, st.dt, 0, w / h);
+  const still = glory?.armed ? hands.stilled(me) : me;
+  st.own.update(glory?.bare ? hands.disarmed(me) : still, st.dt, 0, w / h);
   for (const [id, pose, curls] of glory?.pins() ?? []) {
     rd.pin?.(id, pose, curls);
   }

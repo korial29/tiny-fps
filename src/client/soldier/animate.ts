@@ -290,7 +290,14 @@ export const animate = (
           book.get(id)?.look?.role === ROLE.HUNTER
             ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
             : undefined,
+        id => looks?.get(id)?.role === ROLE.HUNTER,
       );
+      const wielding = kit.glory.wielding(r.glory);
+      if (wielding) {
+        // The host's thrust and cut are not drawn over the move, nor what is left of them after it.
+        r.prog = -1;
+      }
+      r.whole = kit.glory.keeps(r.glory);
       const held =
         r.glory &&
         kit.glory.trackAt(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);
@@ -315,7 +322,11 @@ export const animate = (
       if (fists) {
         [g[0], g[1]] = fists;
       }
-      if ((xeno || (role === ROLE.HUNTER && (p.wield || bare(p)))) && r.gait.taut > 0) {
+      if (
+        (xeno || (role === ROLE.HUNTER && (p.wield || bare(p)))) &&
+        r.gait.taut > 0 &&
+        !wielding
+      ) {
         // Its claws, and the Hunter's fingers under his blades, open and working as they stand ready.
         const k = tightness(r);
         [g[0], g[1]] = g.map((c, i) => c + (working(r, i) - c) * k);
@@ -326,7 +337,8 @@ export const animate = (
       const lw = r.gait.leap;
       const push = pushOf(lw);
       r.stow +=
-        (+(stowed(p) || push > 0 || slain || (!!r.glory && r.glory.out <= 0)) - r.stow) *
+        (+(stowed(p) || push > 0 || slain || (!!r.glory && r.glory.out <= 0 && !wielding)) -
+          r.stow) *
         (1 - Math.exp(-dt * RATES.gun));
       if (push > 0) {
         const i = lw.wall > 0 ? 1 : 0;
@@ -468,7 +480,7 @@ export const animate = (
         r.doom = undefined;
       }
       // The katana's execution's swordsman: his ticks into it, smoothed, and on past the kill.
-      if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down) {
+      if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down && !r.glory) {
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
         const on = book.get(p.foe ?? -1);

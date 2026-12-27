@@ -19,7 +19,7 @@ import { KILLER as OTHER } from './execution';
 export const GLORY = { FROM: 15, OFF: 2.1 } as const;
 
 /** The other one of the kill `p` is in, its killer or its foe; `step(k)` after the physics tick `k`. */
-export const gloried = (p: PlayerState, killer: boolean, w: World) => {
+export const gloried = (p: PlayerState, killer: boolean, w: World, blades = false) => {
   const [s, c, yaw] = [Math.sin(p.yaw), Math.cos(p.yaw), p.yaw];
   const me: PlayerState = {
     ...STILL,
@@ -28,8 +28,8 @@ export const gloried = (p: PlayerState, killer: boolean, w: World) => {
     ...{ ground: true, vx: 0, vy: 0, vz: 0 },
   };
   const [by, foe] = killer ? [p, me] : [me, p];
-  // No katana in hand: his fists.
-  Object.assign(by, { wield: false, blade: false });
+  // No katana in hand: his fists. Or his blades (a Hunter's).
+  Object.assign(by, { wield: blades, blade: blades });
   const [x, z] = [foe.x, foe.z];
   // From him to his foe.
   const [dx, dz] = killer ? [-s, -c] : [s, c];
@@ -44,7 +44,11 @@ export const gloried = (p: PlayerState, killer: boolean, w: World) => {
     Object.assign(by, { lock, foe: foe.id, exec: on ? EXEC.KILLER : 0 });
     Object.assign(foe, { x, z, vx: 0, vz: 0, lock, foe: by.id, exec: on ? EXEC.VICTIM : 0 });
     if (e >= EXEC.TICKS) {
-      Object.assign(foe, { hp: 0, down: DOWN_TICKS - (e - EXEC.TICKS), lost: LIMB.BURST });
+      Object.assign(foe, {
+        hp: 0,
+        down: DOWN_TICKS - (e - EXEC.TICKS),
+        lost: blades ? LIMB.HEAD : LIMB.BURST,
+      });
     }
   };
   return { me, step };

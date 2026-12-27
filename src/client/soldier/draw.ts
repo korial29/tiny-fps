@@ -243,6 +243,7 @@ export const soldier = (
   const [pain, roar] = r.deed ? faceOf(r.deed) : [0, 0];
   r.face.update(r.dt, {
     down: p.down > 0,
+    stare: +(!!r.whole && r.glory!.e >= r.glory!.move.snapped!),
     hurt: Math.max(r.hurt / HURT, pain),
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
@@ -250,7 +251,7 @@ export const soldier = (
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
       noCigar: r.noCigar,
     }),
-    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar),
+    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar, kit.glory.crying(r.glory)),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
     grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
     anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
@@ -492,9 +493,11 @@ export const soldier = (
         for (const piece of rig.pieces) {
           // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
           // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
+          // Fallen out of a hand the twist left whole, the harpoon stays at his feet (loose.ts).
           if (
             !has(piece.joint) ||
-            (piece.harpoon && (p.ammo < 0 || (handOf(p) === 0 && !p.sided))) ||
+            (piece.harpoon &&
+              (p.ammo < 0 || (!p.sided && (handOf(p) === 0 || (r.whole && !!r.loose))))) ||
             (piece.disc &&
               ((p.rifle ?? -1) < 0 || (p.rifled && r.disc >= DISC_DRAW.grab) || !!p.clip)) ||
             (piece.cannon && (p.rail ?? -1) < 0)
@@ -586,6 +589,11 @@ export const soldier = (
           put(lying, j => ofLimb(j, c.limb));
           face(out, c.limb, lying, color, true);
         }
+      }
+      const slid = r.glory?.killer ? kit.glory.longOf(r.glory.move, r.glory.e) : 1;
+      if (slid > 1) {
+        // A glory kill's blades slide out farther than a fight's, which are part of his arm.
+        kit.hunter.slideBlades(out, joints, s.rot, detail, slid);
       }
       if (blade && !p.down) {
         const at = (by: typeof s) => {

@@ -103,6 +103,8 @@ export interface FrameView {
   now: number;
   /** A double damage runs on the own player: his own body is tinted red, as the others see him. */
   fury?: boolean;
+  /** The own body stands in the scene's own depth instead of over it: a blade of his through a head shows on its two sides (glory/steel.ts). */
+  amid?: boolean;
 }
 
 export interface Renderer {

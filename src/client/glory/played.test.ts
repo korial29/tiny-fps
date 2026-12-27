@@ -19,6 +19,8 @@ import { KILL, LED, SEEN } from './data';
 import { MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
+import { TEMPLE } from './temple/temple';
+import { offOf } from './track';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 const player = (o: Partial<PlayerState>) =>
@@ -119,6 +121,18 @@ describe('which kill is a move', () => {
     }
   });
 
+  it('is the weapon’s in hand: the Hunter’s blades have theirs, the fists never draw one', () => {
+    const blades = { ...by, wield: true };
+    expect(moveOf(blades, foe, true)).toBe(TEMPLE);
+    expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
+    expect(moveOf(by, foe, true)).toBe(MOVES[0]);
+    for (let i = 0; i < 64; i++) {
+      expect(pick(i / 64, null)?.with).toBeUndefined();
+      expect(pick(i / 64, null, 'claws')).toBe(TEMPLE);
+      expect(pick(i / 64, null, 'katana')).toBeUndefined();
+    }
+  });
+
   it('is picked by the seed alone, the same for both bodies on every client', () => {
     const at = (p: PlayerState) => played(undefined, p, id => (id === 1 ? by : foe), 1 / 60)!;
     expect(at(by).fate).toBe(at(foe).fate);
@@ -174,7 +188,7 @@ describe('bodies of other bones', () => {
       const k = kill(e);
       const own = rest([by.x, by.y, by.z], 0);
       const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1)).pos;
-      const spot = held(k.g, his[t.joint], t.off);
+      const spot = held(k.g, his[t.joint], offOf(t, e));
       const got = seen(own, k, drawn);
       const off = dist(drawn(solve(got), got)[t.limb + 2], spot);
       const plain = seen(own, k);

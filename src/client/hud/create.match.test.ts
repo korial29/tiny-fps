@@ -17,6 +17,8 @@ describe('createHud', () => {
   let hud: Hud;
   beforeEach(() => {
     screen = document.createElement('div');
+    Object.defineProperty(screen, 'clientWidth', { value: 1280 });
+    Object.defineProperty(screen, 'clientHeight', { value: 720 });
     hud = createHud(screen);
   });
   const q = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
@@ -100,8 +102,7 @@ describe('createHud', () => {
     it('puts a mark over its target with its distance, pointing down at it', () => {
       hud.marks([mark()]);
       const [m] = pins();
-      expect(m.style.left).toBe('25%');
-      expect(m.style.top).toBe('50%');
+      expect(m.style.translate).toBe('320px 360px');
       expect(m.textContent).toBe('▼42 m');
       expect(m.style.color).not.toBe('');
     });
@@ -126,9 +127,12 @@ describe('createHud', () => {
     it('moves the same element from frame to frame, without rebuilding', () => {
       hud.marks([mark()]);
       const [m] = pins();
+      const corner = [m.style.left, m.style.top];
       hud.marks([mark({ x: 0.6 })]);
       expect(pins()[0]).toBe(m);
-      expect(m.style.left).toBe('60%');
+      expect(m.style.translate).toBe('768px 360px');
+      // Never by its left and top: each write there costs a layout (2026-12-27).
+      expect([m.style.left, m.style.top]).toEqual(corner);
     });
   });
 

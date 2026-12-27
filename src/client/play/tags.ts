@@ -6,6 +6,7 @@ import type { Renderer } from '../render';
 import { XENO_COLOR } from '../../shared/survival';
 import { KIND } from '../../shared/survival/crawler/data';
 import { insigniaImg } from '../profile/insignia';
+import { glide, pinned, sizeOf } from '../hud/dom';
 import { kindOf } from '../survival/crawler/kin';
 import { unpile } from './piles/unpile';
 import type { Placed } from './piles/unpile';
@@ -16,6 +17,9 @@ import type { Placed } from './piles/unpile';
  */
 export const tagColor = (id: number, colors: ReadonlyMap<number, string>): string =>
   kindOf(id) === KIND.ZOMBIE ? XENO_COLOR : (colors.get(id) ?? '');
+
+/** Pixels past the screen's edge a tag's anchor goes before it hides: over half a long name. */
+const PAST = 120;
 
 /** The name tags above the other players: one element each, in the match's shadow DOM. */
 export const createTags = (
@@ -40,6 +44,7 @@ export const createTags = (
   const fills = new Map<number, [el: HTMLElement, share: number]>();
   /** Each tag's size in pixels, measured once it shows after each label(). */
   const sizes = new Map<number, [w: number, h: number]>();
+  const size = sizeOf(screen);
   const label = (id: number, el: HTMLElement) => {
     const r = ranks().get(id);
     fills.delete(id);
@@ -74,7 +79,7 @@ export const createTags = (
   const tag = (id: number) => {
     let el = tags.get(id);
     if (!el) {
-      tags.set(id, (el = document.createElement('b')));
+      tags.set(id, (el = pinned(document.createElement('b'))));
       label(id, el);
       screen.append(el);
     }
@@ -94,14 +99,13 @@ export const createTags = (
       own?: number,
     ) {
       const seen = new Set<number>();
-      // The screen's size, read before this frame writes anything: tags are unpiled in pixels.
-      const [sw, sh] = [screen.clientWidth, screen.clientHeight];
-      const shown: (Placed & { el: HTMLElement; top: number })[] = [];
+      const { w: sw, h: sh } = size;
+      const shown: (Placed & { el: HTMLElement })[] = [];
       for (const p of others) {
         const top: [number, number, number] = [p.x, p.y + PLAYER_H + 0.3, p.z];
         // Behind a wall the tag would give the player away.
         // Nor is the tag of one `gone` shown.
-        const at =
+        const spot =
           me &&
           p.id !== own &&
           p.id !== boss() &&
@@ -109,23 +113,24 @@ export const createTags = (
           !hidden(world, pov, top)
             ? rd?.project(...top)
             : undefined;
+        const [x, y] = spot ? [spot[0] * sw, spot[1] * sh] : [0, 0];
+        // One off the screen is not moved about out of sight.
+        const at = spot && x > -PAST && x < sw + PAST && y > -PAST && y < sh + PAST;
         const el = tag(p.id);
         seen.add(p.id);
         el.toggleAttribute('hidden', !at);
         if (at) {
-          el.style.left = at[0] * 100 + '%';
           const far = Math.hypot(p.x - pov[0], p.y - pov[1], p.z - pov[2]);
           const rank = bars().has(p.id) ? 1 : 0;
           shown.push({
             id: p.id,
             el,
-            x: at[0] * sw,
-            y: at[1] * sh,
+            x,
+            y,
             w: 0,
             h: 0,
             rank,
             far,
-            top: at[1],
           });
           const fill = fills.get(p.id);
           const max = bars().get(p.id);
@@ -141,17 +146,17 @@ export const createTags = (
       // Tags drawn over each other (far fighters close together): the first in priority keeps its
       // place, the others climb over it or hide (piles/unpile.ts). A size is read once a label.
       for (const t of shown) {
-        const size = sizes.get(t.id) ?? [t.el.offsetWidth, t.el.offsetHeight];
-        if (size[0] && !sizes.has(t.id)) {
-          sizes.set(t.id, size);
+        const box = sizes.get(t.id) ?? [t.el.offsetWidth, t.el.offsetHeight];
+        if (box[0] && !sizes.has(t.id)) {
+          sizes.set(t.id, box);
         }
-        [t.w, t.h] = size;
+        [t.w, t.h] = box;
       }
       const lifts = unpile(shown);
       for (const t of shown) {
         const lift = lifts.get(t.id);
         t.el.toggleAttribute('hidden', lift === null);
-        t.el.style.top = lift ? `calc(${t.top * 100}% - ${lift}px)` : t.top * 100 + '%';
+        glide(t.el, t.x, t.y - (lift ?? 0));
       }
       for (const [id, el] of tags) {
         if (!seen.has(id)) {

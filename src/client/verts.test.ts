@@ -7,7 +7,7 @@ import { createBody } from './body/create';
 import { animate } from './soldier/animate';
 import { soldier } from './soldier/draw';
 import type { Runner } from './soldier/types';
-import { Verts, room } from './verts';
+import { Verts, room, scratch } from './verts';
 
 describe('Verts, the frame vertices (docs/PERFORMANCE.md)', () => {
   it('grows as it is written, keeps what it holds, and starts again from a lower length', () => {
@@ -25,6 +25,29 @@ describe('Verts, the frame vertices (docs/PERFORMANCE.md)', () => {
     v.push(7, 8);
     expect(v.a).toBe(store);
     expect(v.slice(0, v.length)).toEqual([7, 8]);
+  });
+
+  it('lends the same scratch buffer again, empty, and another one inside a scratch', () => {
+    const first = scratch(v => {
+      v.push(1, 2, 3);
+      const inner = scratch(w => w);
+      expect(inner).not.toBe(v);
+      expect(v.slice(0, v.length)).toEqual([1, 2, 3]);
+      return v;
+    });
+    expect(
+      scratch(v => {
+        expect(v.length).toBe(0);
+        return v;
+      }),
+    ).toBe(first);
+    // Taken back from a builder that throws as well.
+    expect(() =>
+      scratch(() => {
+        throw new Error('no');
+      }),
+    ).toThrow('no');
+    expect(scratch(v => v)).toBe(first);
   });
 
   it('gives room to write by index in a plain array or a Verts alike', () => {

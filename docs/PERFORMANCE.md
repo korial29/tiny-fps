@@ -1016,6 +1016,15 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
   26 to 38 ms, 19 to 24 of them the pause, once a match, in the Dreadnought's fight as in a plain capture the
   flag on Highline. It `repeats`, since the clock brings it. No first use and no growing buffer; collecting the
   loading's 500 MB of garbage behind the bar left the pause at 19 ms (tried, dropped).
+  Traced again on 2026-12-27 (`--trace-gc-nvp`, one run each), its cost over the frames it spans is the
+  start of the marking (Chrome's DOM heap), the sweep of the dead `ArrayBuffer`s and the final pause:
+  7.6 + 9.0 + 15.9 = 32.5 ms. Building in `scratch()` (`verts.ts`) and uploading without copies
+  (`render/buffers.ts`) took the dead typed arrays from 409 to 61 MB, and the collection to
+  5.6 + 7.7 + 11.7 = 25.0 ms. One frame of 33 ms still shows in 2 monkey plays of 3 (Highline, xeno, seed 7).
+  What is left to gain is the DOM heap, which grows by 0.8 MB/s while name tags and markers move: with them
+  hidden the collection takes 18.3 ms. Moving them by `translate` instead of `left` and `top` cut the
+  layouts from 117 to 11 a second but not that growth, and `will-change` gave no clear gain. Drawing them
+  on a canvas is the lead not tried.
 - **Report.** A block a map: the frame median, p99, long frames (over 20 ms) and frames over 16.7 ms of
   the whole run, the CPU and GPU medians, then the ten worst drops (frame ms and times the median, CPU,
   GPU, time, goal and action, runners near, what happened, place, repeats or once, screenshot, replay).

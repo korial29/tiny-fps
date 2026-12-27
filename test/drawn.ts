@@ -5,3 +5,10 @@ import './classes';
 import './weapons';
 import './survival';
 import './glory';
+
+// jsdom has none: the HUD follows the screen's size with one (hud/dom.ts sizeOf()).
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

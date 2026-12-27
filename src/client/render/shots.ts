@@ -16,7 +16,7 @@ import { ID, ORIGIN, mesh } from './store';
 import { plating, textures } from './textures';
 import { kit } from '../classes/kit';
 import { arms } from '../weapons/kit';
-import { Verts } from '../verts';
+import { scratch } from '../verts';
 
 /** Pixels high a picture is drawn at least, for a small card's to be smooth. */
 export const PICTURE_MIN = 320;
@@ -169,13 +169,13 @@ export const warmSteps = (
   ].map(
     ([far, fine]) =>
       () =>
-        kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, far, undefined, fine),
+        scratch(v => kit.ninja.mask(v, ORIGIN, ID, 0, undefined, far, undefined, fine)),
   ),
   // The cloth round his neck and his buckle at their levels: 2 to 9 ms each (2026-12-25).
-  ...[0, 1, 2].map(level => () => kit.ninja.scarf(new Verts(), ORIGIN, ID, level)),
+  ...[0, 1, 2].map(level => () => scratch(v => kit.ninja.scarf(v, ORIGIN, ID, level))),
   ...[false, true].map(fine => () => {
-    kit.ninja.buckle(new Verts(), ORIGIN, ID, 0, fine);
-    kit.ninja.buckle(new Verts(), ORIGIN, ID, 1, fine);
+    scratch(v => kit.ninja.buckle(v, ORIGIN, ID, 0, fine));
+    scratch(v => kit.ninja.buckle(v, ORIGIN, ID, 1, fine));
   }),
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   // What the own body wears of it, as its marine (or astronaut) and as its ninja (body/draw.ts): a
@@ -225,7 +225,7 @@ export const warmSteps = (
     [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();
     // The super armour's gold shell (boons/: plateMesh()), built on the first one in view before.
-    plate(new Verts(), ORIGIN, 0, []);
+    scratch(v => plate(v, ORIGIN, 0, []));
   },
 ];
 
@@ -256,6 +256,6 @@ export const pictureSteps = (role: number, build: number, lod: number, look?: Lo
       ]),
   ...(role === ROLE.MARINE ? [() => void skinOf(kit.fatigues.body(lod, build))] : []),
   ...(role === ROLE.NINJA
-    ? [() => kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, false, undefined, lod > 2)]
+    ? [() => scratch(v => kit.ninja.mask(v, ORIGIN, ID, 0, undefined, false, undefined, lod > 2))]
     : []),
 ];

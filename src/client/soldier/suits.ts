@@ -7,7 +7,7 @@ import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { teamRgb } from '../flag/flag';
-import { Verts } from '../verts';
+import { scratch } from '../verts';
 import { animate } from './animate';
 import { soldier } from './draw';
 import type { Runner } from './types';
@@ -29,7 +29,7 @@ export const suits = (armored: boolean): (() => void)[] =>
         const builds = new Map([[p.id, build]]);
         const looks = new Map([[p.id, { role: ROLE.ASTRONAUT }]]);
         animate(book, [p], 1 / 60, undefined, undefined, [], builds, looks);
-        soldier(new Verts(), book.get(p.id)!, teamRgb(team), lod, true, armored, []);
+        scratch(v => soldier(v, book.get(p.id)!, teamRgb(team), lod, true, armored, []));
       }),
     ),
   );

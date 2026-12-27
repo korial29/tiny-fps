@@ -49,3 +49,21 @@ export class Verts {
  * count by itself (a plain array does, and the assignment is then a no-op).
  */
 export const room = (out: Out, n: number): Floats => (Array.isArray(out) ? out : out.room(n));
+
+/** The scratch() buffers no one is using. */
+const idle: Verts[] = [];
+
+/**
+ * Runs `f` with an empty Verts to write in and throw away: one of the few kept for this, taken back
+ * once `f` returns, so `f` must not keep it. A new one for each piece built is a dead buffer that the
+ * browser's collection, some 100 s after the load, pays for in one frame (2026-12-27, docs/PERFORMANCE.md).
+ */
+export const scratch = <T>(f: (v: Verts) => T): T => {
+  const v = idle.pop() ?? new Verts();
+  v.length = 0;
+  try {
+    return f(v);
+  } finally {
+    idle.push(v);
+  }
+};

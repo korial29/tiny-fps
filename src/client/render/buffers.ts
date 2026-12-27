@@ -41,7 +41,12 @@ export const createBuffers = (
   ground: number[],
   start = TAIL,
 ): Buffers => {
-  const tail = ground.length * 4;
+  /**
+   * The level as the GPU takes it, made once for the RING buffers and a restored context, not one copy
+   * for each: 26 MB on Highline, in place of the 53 MB array `ground`, which nothing keeps after this.
+   */
+  const level = new Float32Array(ground);
+  const tail = level.byteLength;
   /** The frame's buffers, the one in use, and the frame's vertices as the GPU takes them, kept from frame to frame. */
   let ring: Slot[] = [];
   let at = 0;
@@ -52,7 +57,7 @@ export const createBuffers = (
   /** (Re)allocates the bound buffer at cap bytes and puts the level back at its head. */
   const alloc = (cap: number) => {
     gl.bufferData(gl.ARRAY_BUFFER, cap, gl.DYNAMIC_DRAW);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, level);
   };
   /**
    * The bound slot `s` made again at `s.cap` bytes: the level at its head copied on the GPU from the
@@ -164,15 +169,19 @@ export const createBuffers = (
         if (need > rows) {
           // Room to grow, within the 2048 rows every WebGL2 allows (every skin and armour is some 1000).
           rows = Math.max(need, Math.min(need * 2, 2048));
-          const all = new Float32Array(rows * row);
-          all.set(data.subarray(0, used));
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEXELS, rows, 0, gl.RGBA, gl.FLOAT, all);
-        } else {
-          const from = Math.floor(read / row);
-          const part = new Float32Array((need - from) * row);
-          part.set(data.subarray(from * row, used));
-          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, from, TEXELS, need - from, gl.RGBA, gl.FLOAT, part);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEXELS, rows, 0, gl.RGBA, gl.FLOAT, null);
+          read = 0;
         }
+        // Out of the store itself: a copy of the first rows was 58 MB to throw away. Only a last row
+        // the store ends in the middle of is copied, to fill it up.
+        const from = Math.floor(read / row);
+        let part = data.subarray(from * row, need * row);
+        if (part.length < (need - from) * row) {
+          const whole = new Float32Array((need - from) * row);
+          whole.set(part);
+          part = whole;
+        }
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, from, TEXELS, need - from, gl.RGBA, gl.FLOAT, part);
         gl.activeTexture(gl.TEXTURE0);
         read = used;
       }

@@ -97,6 +97,8 @@ export interface Steel {
   past?: Readonly<Record<Kin, number>>;
   way: Readonly<Record<Kin, Spot>>;
   tip: Track;
+  /** Laid across him instead: how far off the spot it goes by [across, ahead, up], metres, and the way it points [yaw to the left, pitch up], degrees, all on the stage. */
+  drag?: Track;
   slid?: Track;
   on: Track;
 }
@@ -110,6 +112,24 @@ export interface Hilt {
   at: Track;
   aim: Track;
   left: Track;
+}
+
+/**
+ * The foe's head taken for a trophy (trophy.ts): the killer's left hand closed on it by the share `on`,
+ * its wrist at `at` in the head's own frame, turned by `turn` [yaw to the left, pitch up, roll to the
+ * right] from flat on its right side, by whose head it is. The host cuts it off at the kill (LIMB.HEAD):
+ * from then on it hangs in that hand, `way` telling how far it goes from where it was cut [across,
+ * ahead, up, then as `turn`], till the tick `drop`, or sooner if its killer walks off, goes down or
+ * puts his weapon away.
+ */
+export interface Trophy {
+  at: Readonly<Record<Kin, Spot>>;
+  turn: Readonly<Record<Kin, Spot>>;
+  /** How far the hand is turned on it about its own palm, degrees: it settles as it shuts, and gives as it lets go. */
+  settle: Track;
+  on: Track;
+  way: Track;
+  drop: number;
 }
 
 export interface Move {
@@ -131,6 +151,9 @@ export interface Move {
   whole?: boolean;
   /** How far he is thrown, his whole body on past his feet, metres from his killer's way: as far as the map leaves him room (room.ts). */
   fly?: Track;
+  trophy?: Trophy;
+  /** The tick the killer goes back to his own pose and view from, if he stands still: SEEN.STAY and LED.OUT unless told. */
+  stay?: number;
   /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */
   trail?: readonly number[];
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees; `lean`, the trunk's own way off the eye it hangs under (a Spot's axes): the shoulder brought behind an arm. */

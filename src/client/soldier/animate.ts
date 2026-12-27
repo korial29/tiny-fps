@@ -28,7 +28,7 @@ import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
 import { locking } from '../duel/near';
-import { JOINT as J, RESTS, axis, mul, skeletonOf, slerp, solve, turn } from '../rig';
+import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
@@ -292,7 +292,9 @@ export const animate = (
             : undefined,
         id => looks?.get(id)?.role === ROLE.HUNTER,
         world && kit.glory.roomIn(world),
+        id => kit.glory.helmOf(looks?.get(id), !!world?.def.helmets),
       );
+      r.helm = r.glory && kit.glory.helmOf(r.look, !!world?.def.helmets);
       const wielding = kit.glory.wielding(r.glory);
       if (wielding) {
         // The host's thrust and cut are not drawn over the move, nor what is left of them after it.
@@ -568,7 +570,19 @@ export const animate = (
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;
-    track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
+    const now = book.get(p.id)!;
+    if (!now.pinned) {
+      now.trophy =
+        now.glory &&
+        kit.glory.trophyAt(
+          now.glory,
+          rest([p.x, p.y, p.z], p.yaw, skeletonOf(now.build ?? 0, look?.role === ROLE.XENO)),
+          look?.role === ROLE.HUNTER
+            ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
+            : undefined,
+        );
+    }
+    track(now, dt, ground(world, p.y), !r, tracer);
     // A crawler bleeds none.
     // A survival xeno's pool spreads from when it fell; one first seen down lies in a full one.
     const run = book.get(p.id)!;

@@ -9,9 +9,11 @@ import type { Pose, Quat } from '../rig';
 import { LED } from './data';
 import { createGlory } from './glory';
 import type { View } from './glory';
-import { played, seen } from './played';
+import { played, seen, trophyAt } from './played';
 import type { Drawn, Played } from './played';
+import { force } from './moves';
 import { longOf, ownBlades, seenBlades } from './steel';
+import type { Held } from './trophy';
 import type { Kin, Move } from './types';
 
 export const FOES = ['marine', 'hunter', 'xeno'] as const;
@@ -35,6 +37,8 @@ export interface Shot {
   his: { pos: Vec3[]; rot: Quat[] };
   blades: [Vec3, Vec3];
   view?: View;
+  /** The foe's cut head in his killer's hand. */
+  head?: Held;
 }
 
 /** Whose kill it is: the move, the metres the host stops its killer at, whether he is a Hunter. */
@@ -66,12 +70,11 @@ const bodyOf = (role: FoeRole): Pose => {
 const boned = (role: FoeRole): Drawn | undefined =>
   role === 'hunter' ? (s, q) => hunterPose(s.pos, s.rot, q.at, q.yaw) : undefined;
 
-/** In his killer's eyes. */
-export const eyesOf = (
+const inEyes = (
   { move, near, hunter }: Bout,
   role: FoeRole,
-  hits = 0,
-  until: number = LED.LIES,
+  hits: number,
+  until: number,
 ): Shot[] => {
   const g = createGlory(id => hunter && id === 1);
   const out: Shot[] = [];
@@ -79,7 +82,8 @@ export const eyesOf = (
   for (let e = 0; e <= until; e++) {
     const { me, foe } = two(e, hits, near);
     g.frame(me, [foe], 1 / 60);
-    const pose = g.pins()[0][1]!(bodyOf(role), drawn);
+    const [, laid, , head] = g.pins()[0];
+    const pose = laid!(bodyOf(role), drawn);
     const s = solve(pose);
     const own = rest([me.x, me.y, me.z]);
     const mine = solve(g.laid()?.pose(own) ?? own);
@@ -90,17 +94,17 @@ export const eyesOf = (
       his: { pos: drawn?.(s, pose) ?? s.pos, rot: s.rot },
       blades: hunter ? ownBlades(mine, longOf(move, e, KIN[role])) : sword(mine),
       view: g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 }),
+      head,
     });
   }
   return out;
 };
 
-/** As the others see it. */
-export const outsideOf = (
+const fromOutside = (
   { move, near, hunter }: Bout,
   role: FoeRole,
-  hits = 0,
-  until: number = LED.LIES,
+  hits: number,
+  until: number,
 ): Shot[] => {
   const drawn = boned(role);
   const out: Shot[] = [];
@@ -136,7 +140,24 @@ export const outsideOf = (
       blades: hunter
         ? seenBlades({ pos: shown, rot: mine.rot }, longOf(move, e, KIN[role]))
         : sword(mine),
+      head: trophyAt(his, bodyOf(role), drawn),
     });
   }
   return out;
 };
+
+/** The bout's own move, whichever its seed picks. */
+const forced = (of: typeof inEyes) => {
+  return (bout: Bout, role: FoeRole, hits = 0, until: number = LED.LIES): Shot[] => {
+    force(bout.move.name);
+    try {
+      return of(bout, role, hits, until);
+    } finally {
+      force();
+    }
+  };
+};
+/** In his killer's eyes. */
+export const eyesOf = forced(inEyes);
+/** As the others see it. */
+export const outsideOf = forced(fromOutside);

@@ -55,7 +55,7 @@ import { aside } from './aside';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
-import { chitin, lostOf } from './xeno';
+import { chitin, dome, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH, SLATE } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
@@ -340,6 +340,7 @@ export const soldier = (
     out,
     r,
     s,
+    top: r.cut?.limb !== LIMB.HEAD ? s : r.cut.prize && placed(r.cut, sink),
     colors,
     lod,
     gpu,
@@ -622,6 +623,11 @@ export const soldier = (
       clad(bs, face, ninja && !helmets ? build : undefined);
       for (const c of (xeno && cuts) || []) {
         c.at = capOf(r.rest ? gash(lod, c.limb)[1] : bs, s);
+        if (c.prize) {
+          // Its head, a trophy in its killer's hand (glory/trophy.ts).
+          const own = gpu && ((sk: Skin, at: typeof s) => clad(sk, undefined, undefined, at, false));
+          piece(out, c, colors, lod, sink, undefined, false, own, gash(lod, c.limb)[1]);
+        }
       }
     }
     if (xeno && r.pool !== undefined) {
@@ -646,6 +652,11 @@ export const soldier = (
         ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
         lostOf(r),
       );
+      if (r.cut?.prize) {
+        dome(placed(r.cut, sink), lod, ({ key, make, thin }, at, q) =>
+          rigid(key, at, q, make, 1, false, thin),
+        );
+      }
     } else if (!isHunter && !dictator && !ninja) {
       // Not on the ninja, who carries no gun with a battery: it came through his side panel.
       rigid('pouch', s.pos[J.PELVIS], s.rot[J.PELVIS], pouch);

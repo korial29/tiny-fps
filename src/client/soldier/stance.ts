@@ -651,7 +651,7 @@ export const stance = (
     s = solve(pose);
   }
   if (r.pin) {
-    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose, bones);
+    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose, bones, r.helm);
     s = solve(pose);
   }
   r.drawn = pose;

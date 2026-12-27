@@ -12,25 +12,22 @@ import { along } from '../shape/vec';
 import { HILT } from './data';
 import { spot, way } from './figure';
 import type { Stage } from './figure';
-import { mark } from './steel';
+import { aimed, mark } from './steel';
 import type { Foe, Hold } from './steel';
 import { at } from './track';
 import type { Move } from './types';
 
-const D = Math.PI / 180;
-
 /** The right hand's grip and the blade's way at `e`: keyed on the stage `g`, or in the foe by the share he has of it. */
 export const swordAt = (move: Move, e: number, g: Stage, foe: () => Foe): [Vec3, Vec3] => {
   const { hilt, steel } = move;
-  const [yaw, pitch] = at(hilt!.aim, e).map(a => a * D);
-  const lie = Math.cos(pitch);
   const free = spot(g, at(hilt!.at, e));
-  const aim = way(g, [-Math.sin(yaw) * lie, Math.cos(yaw) * lie, Math.sin(pitch)]);
+  const [yaw, pitch] = at(hilt!.aim, e);
+  const aim = aimed(g, yaw, pitch);
   const share = steel ? at(steel.on, e)[0] : 0;
   if (!steel || share <= 0) {
     return [free, aim];
   }
-  const [to, through] = mark(steel, foe());
+  const [to, through] = mark(steel, foe(), g, e);
   const f = unit(mix(aim, through, share));
   return [mix(free, along(to, through, at(steel.tip, e)[0] - TIP), share), f];
 };

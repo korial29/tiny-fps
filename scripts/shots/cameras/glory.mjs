@@ -48,3 +48,14 @@ export const glorySkewerMarine = skewer('marine', 'marine');
 export const glorySkewerNinja = skewer('ninja', 'ninja');
 export const glorySkewerHunter = skewer('ninja', 'hunter');
 export const glorySkewerXeno = skewer('ninja', 'xeno');
+/** The head cut off and held up for a trophy (src/client/glory/trophy/): by the katana, a ninja's or a marine's, and by the Hunter's blades. */
+const trophy = (role, foe, blades) => target(role, foe, 'trophy', blades, !blades);
+export const gloryTrophy = trophy('ninja', 'marine', false);
+export const gloryTrophyMarine = trophy('marine', 'marine', false);
+export const gloryTrophyNinja = trophy('ninja', 'ninja', false);
+export const gloryTrophyHunter = trophy('ninja', 'hunter', false);
+export const gloryTrophyXeno = trophy('ninja', 'xeno', false);
+export const gloryTrophyBlades = trophy('hunter', 'marine', true);
+export const gloryTrophyBladesNinja = trophy('hunter', 'ninja', true);
+export const gloryTrophyBladesHunter = trophy('hunter', 'hunter', true);
+export const gloryTrophyBladesXeno = trophy('hunter', 'xeno', true);

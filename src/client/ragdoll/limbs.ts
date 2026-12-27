@@ -15,6 +15,7 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
 import type { Gait } from '../gait/types';
+import type { Held } from '../glory/trophy';
 import { STRIDE, add, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, solve, turn } from '../rig';
@@ -92,7 +93,28 @@ export interface Piece {
   age: number;
   /** The BUILD of the body it came off (rig.ts). */
   b?: number;
+  /** A head taken for a trophy (glory/trophy.ts), all its gear still on it: in its killer's hand, then let go of. */
+  prize?: 'held' | 'loose';
 }
+
+/** The fastest a trophy leaves the hand that lets go of it, m/s, and how it turns then, rad/s. */
+const TOSS = 1.2;
+const ROLL: Vec3 = [1.6, 0.7, -2.1];
+
+/** Hangs the piece `c` where its head joint is at `on`, over `dt` seconds: it leaves with the speed it is swung at. */
+const hang = (c: Piece, on: Held, dt: number) => {
+  const [x, y, z, w] = c.s.rot[J.HEAD];
+  const was = c.p;
+  c.q = mul(on.q, [-x, -y, -z, w]);
+  c.p = add(on.at, turn(c.q, sub(c.c, c.s.pos[J.HEAD])));
+  if (dt > 0 && c.prize) {
+    const v = sub(c.p, was).map(d => d / dt) as Vec3;
+    const k = Math.min(1, TOSS / Math.max(Math.hypot(...v), 1e-6));
+    c.v = v.map(d => d * k) as Vec3;
+  }
+  [c.w, c.prize] = [ROLL, 'held'];
+  c.age += dt;
+};
 
 /** What sever() skins a limb into, kept: a plain array through skin() took some 5 ms of the kill's frame. */
 const skinned = new Verts();
@@ -106,9 +128,10 @@ export const sever = (
   s: ReturnType<typeof solve>,
   p: PlayerState,
   build = 0,
+  part: Skin = cut(1, limb, build)[1],
 ): Piece => {
   skinned.length = 0;
-  skin(skinned, cut(1, limb, build)[1], s, palette([0, 0, 0]));
+  skin(skinned, part, s, palette([0, 0, 0]));
   const { a: v, length } = skinned;
   const last = length - STRIDE;
   const at: Vec3 = [v[last], v[last + 1], v[last + 2]];
@@ -242,6 +265,8 @@ export const track = (
     whole?: boolean;
     /** Seconds since a kusarigama's chain let go of him. */
     pulled?: number;
+    /** Where its killer holds the head cut off, while he does (glory/trophy.ts). */
+    trophy?: Held;
     /** The skeleton as last drawn, which the limb leaves from: the gait's pose without it. */
     s?: ReturnType<typeof solve>;
   },
@@ -269,7 +294,9 @@ export const track = (
           ? burst(limb, h, cutAt(limb, h))
           : severHunter(limb, h, r.p)
         : xeno
-          ? stump(limb, s, gash(1, limb)[+shred])
+          ? r.trophy && !shred
+            ? sever(limb, s, r.p, r.build, gash(1, limb)[1])
+            : stump(limb, s, gash(1, limb)[+shred])
           : eaten
             ? stump(limb, s, cut(1, limb, r.build)[+shred])
             : sever(limb, s, r.p, r.build);
@@ -301,6 +328,9 @@ export const track = (
         tracer?.gore?.(c.at, shred ? SHRED_DROPS : BURST_DROPS, BURST_SPRAY, undefined, true);
       } else if (c.eaten || c.raw) {
         tracer?.gore?.(c.at, SHRED_DROPS, SHRED_SPRAY);
+      } else if (r.trophy) {
+        // Close to its killer's eyes, its face not to be hidden: the stump's sparks alone.
+        tracer?.spit(c.at);
       } else {
         tracer?.shock(c.at);
       }
@@ -310,7 +340,11 @@ export const track = (
     const t = c.age;
     if (c.eaten) {
       c.age += dt;
+    } else if (r.trophy && !shred && c.prize !== 'loose') {
+      hang(c, r.trophy, dt);
     } else {
+      // Let go of, it falls as any other.
+      c.prize &&= 'loose';
       fall(c, dt, floor);
     }
     if (t < SPIT && Math.floor(c.age * SPITS) > Math.floor(t * SPITS)) {

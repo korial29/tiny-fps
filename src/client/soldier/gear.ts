@@ -1,4 +1,3 @@
-import { LIMB } from '../../shared/types';
 import { KIND } from '../../shared/survival/crawler/data';
 import { crawled, kindOf } from '../survival/crawler/kin';
 import { PAD } from '../armor/regions/colours';
@@ -25,6 +24,7 @@ export const gear = (d: Dress) => {
     out,
     r,
     s,
+    top,
     lod,
     gpu,
     rigid,
@@ -45,9 +45,9 @@ export const gear = (d: Dress) => {
     dictator,
   } = d;
   // A ranked marine's combat helmet (armor/rank/): not under a space helmet, which wins.
-  const helmed = !!ranked?.helmet && !helmets && !ninja && !isHunter && r.cut?.limb !== LIMB.HEAD;
+  const helmed = !!top && !!ranked?.helmet && !helmets && !ninja && !isHunter;
   // The ninja's is a steel plate on a band over his brow (armor/rank/hachigane.ts).
-  const banded = !!ranked?.helmet && !helmets && ninja && r.cut?.limb !== LIMB.HEAD;
+  const banded = !!top && !!ranked?.helmet && !helmets && ninja;
   const { p } = r;
   /** The piece just placed is of the rank's armour: gilt on a champion (Draw.g). */
   const gilt = () => {
@@ -56,12 +56,12 @@ export const gear = (d: Dress) => {
     }
   };
   // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
-  if (build && !helmets && !helmed && !ninja && !xeno && !isHunter && r.cut?.limb !== LIMB.HEAD) {
+  if (top && build && !helmets && !helmed && !ninja && !xeno && !isHunter) {
     const from = out.length;
     hair(
       out,
-      s.pos[J.HEAD],
-      s.rot[J.HEAD],
+      top.pos[J.HEAD],
+      top.rot[J.HEAD],
       styleOf(p.id, picked),
       tressOf(p.id, picked),
       lod,
@@ -114,32 +114,32 @@ export const gear = (d: Dress) => {
       dissolve(out, from, k);
     }
   }
-  if (ninja && !helmets && r.cut?.limb !== LIMB.HEAD) {
+  if (top && ninja && !helmets) {
     const from = out.length;
     if (gpu) {
       // Hers is his, smaller.
       rigid(
         `mask ${livery.sign} ${!lod} ${lod > 2}`,
-        s.pos[J.HEAD],
-        s.rot[J.HEAD],
+        top.pos[J.HEAD],
+        top.rot[J.HEAD],
         (o, a, q) => kit.ninja.mask(o, a, q, 0, livery.sign, !lod, PAD, lod > 2),
         build ? HEAD_SCALE : 1,
       );
     } else {
-      kit.ninja.mask(out, s.pos[J.HEAD], s.rot[J.HEAD], build, livery.sign, !lod, PAD, lod > 2);
+      kit.ninja.mask(out, top.pos[J.HEAD], top.rot[J.HEAD], build, livery.sign, !lod, PAD, lod > 2);
     }
     if (k > 0) {
       dissolve(out, from, k);
     }
   }
   // The helmet is on the head: not on one a katana cut has taken off.
-  if (helmets && r.cut?.limb !== LIMB.HEAD) {
+  if (top && helmets) {
     if (build) {
       // Hers is another helmet, with no hose: told from his at a glance.
       rigid(
         `helm ${color} ${lod}`,
-        s.pos[J.HEAD],
-        s.rot[J.HEAD],
+        top.pos[J.HEAD],
+        top.rot[J.HEAD],
         (o, a, q) => helm(o, a, q, color, lod),
         1,
         true,
@@ -147,21 +147,24 @@ export const gear = (d: Dress) => {
     } else {
       rigid(
         `helmet ${color} ${lod}`,
-        s.pos[J.HEAD],
-        s.rot[J.HEAD],
+        top.pos[J.HEAD],
+        top.rot[J.HEAD],
         (o, a, q) => helmet(o, a, q, color, lod),
         1,
         true,
       );
-      hose(out, s.pos[J.HEAD], s.rot[J.HEAD], s.pos[J.CHEST], s.rot[J.CHEST], lod);
+      // It hangs from the chest: cut with the neck.
+      if (top === s) {
+        hose(out, top.pos[J.HEAD], top.rot[J.HEAD], s.pos[J.CHEST], s.rot[J.CHEST], lod);
+      }
     }
   }
   if (banded) {
     const fine = Math.min(lod, 2);
     rigid(
       `hachigane ${fine}`,
-      s.pos[J.HEAD],
-      s.rot[J.HEAD],
+      top.pos[J.HEAD],
+      top.rot[J.HEAD],
       (o, a, q) => hachiganeOn(o, a, q, fine),
       build ? HEAD_SCALE : 1,
       true,
@@ -172,8 +175,8 @@ export const gear = (d: Dress) => {
     const fine = Math.min(lod, 2);
     rigid(
       `combat ${fine} ${plate ?? WHITE} ${build ? 1 : 0}`,
-      s.pos[J.HEAD],
-      s.rot[J.HEAD],
+      top.pos[J.HEAD],
+      top.rot[J.HEAD],
       (o, a, q) => helmetOn(o, a, q, plate ?? WHITE, fine, build),
       build ? HEAD_SCALE : 1,
       true,

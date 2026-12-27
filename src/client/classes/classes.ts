@@ -75,9 +75,11 @@ import {
   slid,
   spurt,
   trail,
+  trophyAt,
   wielding,
 } from '../glory/played';
 import { roomIn } from '../glory/room';
+import { helmOf } from '../glory/trophy';
 import { at as trackAt } from '../glory/track';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
@@ -293,6 +295,8 @@ export const classes = {
     slid,
     spurt,
     trackAt,
+    trophyAt,
+    helmOf,
     trail,
     wielding,
   },

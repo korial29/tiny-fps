@@ -65,8 +65,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       s.crowd(rd, melee.clock(now) / 1000);
     }
     // A glory kill's foe as his killer sees him (glory/).
-    for (const [id, pose, curls] of glory.pins()) {
-      rd.pin?.(id, pose, curls);
+    for (const [id, pose, curls, trophy] of glory.pins()) {
+      rd.pin?.(id, pose, curls, trophy);
     }
     glory.bleed((at, n, speed, dir, foe, near) => tracer.gore(at, n, speed, dir, beast(foe), near));
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).

@@ -86,8 +86,8 @@ export const gloryFrame = (
   st.own.lay?.(glory?.laid());
   const still = glory?.armed ? hands.stilled(me) : me;
   st.own.update(glory?.bare ? hands.disarmed(me) : still, st.dt, 0, w / h);
-  for (const [id, pose, curls] of glory?.pins() ?? []) {
-    rd.pin?.(id, pose, curls);
+  for (const [id, pose, curls, trophy] of glory?.pins() ?? []) {
+    rd.pin?.(id, pose, curls, trophy);
   }
   glory?.bleed?.((at, n, speed, dir, _, near) =>
     st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),

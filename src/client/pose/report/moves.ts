@@ -281,6 +281,13 @@ export const MOVES: Record<string, Move> = {
   templefoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'temple', blades: true, once: true },
   skewerkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'skewer', katana: true, once: true },
   skewerfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'skewer', katana: true, once: true },
+  // And his head cut off in the hand that holds it, by the katana or the Hunter's blades (glory/trophy/).
+  trophykill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'trophy', katana: true, once: true },
+  trophyfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'trophy', katana: true, once: true },
+  trophybladeskill: {
+    ...{ ...STANDS, secs: 2.75, glory: 'killer', act: 'trophy' },
+    ...{ blades: true, once: true },
+  },
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
   gunner: {
     secs: 7.5,
@@ -675,6 +682,8 @@ export const ONLY: Record<string, string[]> = {
   templekill: ['hunter'],
   twistkill: ['marine', 'ninja', 'astronaut', 'hunter'],
   skewerkill: ['marine', 'ninja'],
+  trophykill: ['marine', 'ninja'],
+  trophybladeskill: ['hunter'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

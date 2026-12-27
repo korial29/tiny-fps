@@ -11,18 +11,20 @@ import { JOINT as J, rest, solve } from '../rig';
 import type { Pose } from '../rig';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
-import { KILL, LED, LOOSE, NECK } from './data';
+import { KILL, LED, LOOSE, NECK, SEEN } from './data';
 import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
 import { wield } from './hilt';
 import { armed } from './moves';
-import { foeLaid, moveOf, spurt } from './played';
+import { foeLaid, lets, moveOf, spurt } from './played';
 import type { Drawn } from './played';
 import { thrown } from './room';
 import type { Room } from './room';
 import { kinOf, longOf, ownBlades, run } from './steel';
 import type { Hold } from './steel';
 import { at, knocked, offOf, over } from './track';
+import { carried, clutch, headOf, headless } from './trophy';
+import type { Held } from './trophy';
 import type { Move } from './types';
 
 const D = Math.PI / 180;
@@ -52,6 +54,11 @@ interface Kill {
   from?: Vec3;
   /** The drops each of the move's spurts has let out. */
   shed: number[];
+  /** The foe's head off his body, on the kill's tick (Move.trophy), and the tick he lets go of it on. */
+  head?: Held;
+  dropped?: number;
+  /** The tick the view and the body start back to his own. */
+  leaves: number;
   /** Let go of before the kill: ticks since. */
   cut?: number;
 }
@@ -77,7 +84,7 @@ export interface Glory {
   /** The own body as the move has it (body/). */
   laid(): Laid | undefined;
   /** The foes whose bodies are the moves', each with his pose from his own; and those given back since the last call, with none. */
-  pins(): [id: number, pose?: (own: Pose, drawn?: Drawn) => Pose, curls?: number[]][];
+  pins(): [id: number, pose?: (own: Pose, drawn?: Drawn, helm?: number) => Pose, curls?: number[], trophy?: Held][];
   /** The move's blood since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
   bleed(
     gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
@@ -97,6 +104,8 @@ export const createGlory = (
   let bones: Pose = rest();
   /** And where his joints are drawn, when they are not the runner's. */
   let theirs: Drawn | undefined;
+  /** How thick a helmet he wears. */
+  let helm = 0;
   let now: PlayerState | undefined;
   /** What waits for the end of the kill of player `id`. */
   let told: { id: number; say: () => void }[] = [];
@@ -106,7 +115,7 @@ export const createGlory = (
     !k
       ? 0
       : over(LED.IN, k.e) *
-        (1 - over(LED.OUT, k.e)) *
+        (1 - over([k.leaves, k.leaves + LED.OUT[1] - LED.OUT[0]], k.e)) *
         (k.cut === undefined ? 1 : 1 - over([0, LED.CUT], k.cut));
   const foeAt = (own: Pose, l: Kill): Pose => foeLaid(own, l, over(LED.FOE, l.e));
   /** The killer's stage goes with him once he is free. */
@@ -119,22 +128,48 @@ export const createGlory = (
   /** The foe's joints, and how much larger than a man's he is drawn, as far as the move follows him (Move.follow). */
   const his = (): { pos: Vec3[]; rot: Pose['rot']; size: number; off?: Vec3; skull: Vec3 } => {
     const { move, g, e } = k!;
-    const pose = foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!);
+    const base = { ...bones, at: g.o, yaw: g.yaw + Math.PI };
+    const pose = foeAt(base, k!);
     const s = solve(pose);
-    const skull = s.pos[J.HEAD];
     const w = theirs && move.follow ? at(move.follow, e)[0] : 0;
+    const off = headless(move, e);
+    // The view stays with the head, whatever becomes of the body it was cut from.
+    const was = off ? foeAt(base, { ...k!, e: KILL }) : pose;
+    const on = off ? solve(was) : s;
+    const skull = on.pos[J.HEAD];
+    /** The head in his hand, no longer on the body. */
+    const cut = (pos: Vec3[], drawn?: Drawn): Vec3[] => {
+      if (off) {
+        k!.head ??= headOf(was, drawn);
+        const held = carried(move, e, g, k!.head);
+        [pos[J.HEAD], s.rot[J.HEAD]] = [held.at, held.q];
+      }
+      return pos;
+    };
     if (!w) {
-      return { pos: s.pos, rot: s.rot, size: 1, skull };
+      return { pos: cut(s.pos), rot: s.rot, size: 1, skull };
     }
     const own = theirs!(s, pose);
     const long = (p: Vec3[]) => Math.hypot(...sub(p[J.SHIN_L], p[J.THIGH_L]));
     return {
-      pos: s.pos.map((p, i) => mix(p, own[i], w)),
+      pos: cut(
+        s.pos.map((p, i) => mix(p, own[i], w)),
+        theirs,
+      ),
       rot: s.rot,
       size: 1 + (long(own) / long(s.pos) - 1) * w,
-      off: sub(own[J.HEAD], skull).map(c => c * w) as Vec3,
+      off: sub((off ? theirs!(on, was) : own)[J.HEAD], skull).map(c => c * w) as Vec3,
       skull,
     };
+  };
+  /** The foe's head as it hangs in his hand, until he lets go of it. */
+  const trophy = (): Held | undefined => {
+    const { move, g, from, dropped, cut } = k!;
+    if (!move.trophy || !from || dropped || cut !== undefined) {
+      return undefined;
+    }
+    const { pos, rot } = his();
+    return { at: add(pos[J.HEAD], sub(mine().o, g.o)), q: rot[J.HEAD] };
   };
   /** How far the view goes with a taller foe, now. */
   const follows = () => (theirs && k?.move.follow ? at(k.move.follow, k.e)[0] : 0);
@@ -183,9 +218,10 @@ export const createGlory = (
             e,
             g,
             room: thrown(move, g, room),
+            leaves: move.stay ?? LED.OUT[0],
             shed: [],
           };
-          [bones, theirs] = [rest(), undefined];
+          [bones, theirs, helm] = [rest(), undefined, 0];
         } else {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
           k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
@@ -202,7 +238,13 @@ export const createGlory = (
           k.from = me && [me.x, me.y, me.z];
         }
         k.e += dt * TICK_HZ;
-        if (k.e > LED.OUT[1]) {
+        if (k.move.trophy && me) {
+          const walks = Math.hypot(me.vx, me.vz) > SEEN.WALK;
+          k.dropped ??= lets(k, me, walks) ? k.e : undefined;
+          // Gone before its time, he is held no longer than by another move.
+          k.leaves = k.dropped && k.dropped < k.move.trophy.drop ? Math.min(k.leaves, Math.max(k.dropped, LED.OUT[0])) : k.leaves;
+        }
+        if (k.e > k.leaves + LED.OUT[1] - LED.OUT[0]) {
           lying.push(k);
           k = undefined;
         }
@@ -240,8 +282,8 @@ export const createGlory = (
       return !!k && !armed(k.move) && k.cut === undefined && k.e < LED.GUN;
     },
     get amid() {
-      const { steel } = k?.move ?? {};
-      return !!k && !!steel && at(steel.on, k.e)[0] > 0;
+      const { steel, trophy } = k?.move ?? {};
+      return !!k && [steel, trophy].some(t => t && at(t.on, k!.e)[0] > 0);
     },
     get blind() {
       return !!k && k.cut === undefined && k.e < LED.SIGHT;
@@ -275,6 +317,15 @@ export const createGlory = (
       const { move, e, fate, g } = k;
       const { pos, rot, size } = his();
       const own = mine();
+      const kin = kinOf(bones.rest, !!theirs);
+      const gone = sub(own.o, g.o);
+      // Gone with him, as he walks.
+      const grasp = clutch(
+        move,
+        e,
+        { pos: headless(move, e) ? pos.map(p => add(p, gone)) : pos, rot, kin },
+        helm,
+      );
       const [behind, under] = NECK;
       const [x, y, z] = eye(own);
       const [side, on, up] = move.view.lean ? at(move.view.lean, e) : [0, 0, 0];
@@ -282,8 +333,9 @@ export const createGlory = (
       const [l, r] = at(move.curls, e);
       return {
         w,
-        curls: [l, r],
-        long: longOf(move, e, kinOf(bones.rest, !!theirs)),
+        // Opened, once he has let go of it.
+        curls: [k.dropped ? l * (1 - over([k.dropped, k.dropped + 6], e)) : l, r],
+        long: longOf(move, e, kin),
         pose: body => {
           const lay = (arm?: Hold, left?: Hold) =>
             figure(move.killer, e, own, body, fate, {
@@ -292,6 +344,9 @@ export const createGlory = (
               held: root => {
                 if ((arm && root === J.ARM_R) || (left && root === J.ARM_L)) {
                   return root === J.ARM_R ? arm : left;
+                }
+                if (grasp && root === J.ARM_L) {
+                  return grasp;
                 }
                 const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
                 return (
@@ -302,14 +357,14 @@ export const createGlory = (
                 );
               },
             });
-          const foe = () => ({ pos, rot, kin: kinOf(bones.rest, !!theirs) });
+          const foe = () => ({ pos, rot, kin });
           const both = (q: Pose) => {
             const s = solve(q);
             return { own: s, shown: s };
           };
           const q = move.hilt
             ? wield(move, e, own, foe, lay)
-            : run(move, e, foe, lay, both, ownBlades);
+            : run(move, e, foe, lay, both, ownBlades, g);
           return blended(body, q, w);
         },
       };
@@ -320,11 +375,12 @@ export const createGlory = (
       for (const l of k ? [...lying, k] : lying) {
         out.push([
           l.foe,
-          (own, drawn) => {
-            [bones, theirs] = l === k ? [own, drawn] : [bones, theirs];
+          (own, drawn, thick = 0) => {
+            [bones, theirs, helm] = l === k ? [own, drawn, thick] : [bones, theirs, helm];
             return foeAt(own, l);
           },
           at(l.move.foeCurls, l.e),
+          l === k ? trophy() : undefined,
         ]);
       }
       return out;

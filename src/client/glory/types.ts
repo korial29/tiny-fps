@@ -42,6 +42,9 @@ export interface Figure {
   kneeR: Track;
   soleL: Track;
   soleR: Track;
+  /** How far the feet hang on their shins instead, off the floor or lying, 0 to 1, and how many degrees their toes point then. */
+  hangL?: Track;
+  hangR?: Track;
   /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
   effort?: Track;
 }

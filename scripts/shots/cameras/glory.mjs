@@ -66,3 +66,10 @@ export const gloryTwistNinja = target('marine', 'ninja', 'twist');
 export const gloryTwistHunter = target('marine', 'hunter', 'twist');
 export const gloryTwistXeno = target('marine', 'xeno', 'twist');
 export const gloryTwistByHunter = target('hunter', 'marine', 'twist');
+
+// The stomp (glory/stomp/), on the same cameras.
+export const gloryStomp = target('marine', 'marine', 'stomp');
+export const gloryStompNinja = target('marine', 'ninja', 'stomp');
+export const gloryStompHunter = target('marine', 'hunter', 'stomp');
+export const gloryStompXeno = target('marine', 'xeno', 'stomp');
+export const gloryStompByHunter = target('hunter', 'marine', 'stomp');

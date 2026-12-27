@@ -14,6 +14,7 @@ import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { holding } from './grip';
 import { MOVES, force } from './moves';
+import { STOMP } from './stomp/stomp';
 import { TWIST } from './twist/twist';
 import type { Arm } from './types';
 
@@ -68,7 +69,7 @@ const lensOf = (fov: number) => {
  * his head takes, and how near his skull comes to the eye.
  */
 const framed = (hits: number) => {
-  const out: { body: number; head: number; near: number }[] = [];
+  const out: { body: number; head: number; long: number; near: number }[] = [];
   play((g, _, me) => {
     const his = solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI)));
     const v = g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 });
@@ -84,6 +85,14 @@ const framed = (hits: number) => {
       const ys = ps.flatMap(at).map(y => clamp(y, 0, 1));
       return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
     };
+    /** How long the line between two points is, whichever way it lies. */
+    const across = (a: Vec3, b: Vec3) => {
+      const [p, q] = [a, b].map(c => {
+        const d = sub(c, v.at);
+        return [dot(d, r), dot(d, u)].map(x => x / dot(d, f) / h);
+      });
+      return Math.hypot(p[0] - q[0], p[1] - q[1]);
+    };
     // His skull, from the chin to the crown: SKULL metres.
     const skull = [0, SKULL].map(y => add(his.pos[J.HEAD], turn(his.rot[J.HEAD], [0, y, 0])));
     out.push({
@@ -94,6 +103,7 @@ const framed = (hits: number) => {
         ),
       ]),
       head: span(skull),
+      long: across(skull[0], skull[1]),
       near: Math.min(...skull.map(p => dist(p, v.at))),
     });
   }, hits);
@@ -196,8 +206,14 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     });
     // With a blade in him, on the last tick it is all the way through.
     const last = move.steel?.on.filter(k => k[1][0] === 1).at(-1)?.[0] ?? KILL;
-    // Or, killed otherwise than by his head, folded over it: his body alone tells.
-    expect(seen[last - 1].head).toBeGreaterThan(move.whole ? 0 : 0.35);
+    const { head, long } = seen[last - 1];
+    if (move === STOMP) {
+      // The stomp's foe lies across the picture, on the floor.
+      expect(long).toBeGreaterThan(0.25);
+    } else {
+      // Or, killed otherwise than by his head, folded over it: his body alone tells.
+      expect(head).toBeGreaterThan(move.whole ? 0 : 0.35);
+    }
   });
 
   it('meets him with every blow', () => {

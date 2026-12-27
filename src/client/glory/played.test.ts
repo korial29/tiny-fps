@@ -59,7 +59,7 @@ beforeAll(load);
 describe.each(
   FISTS.flatMap((m, i) =>
     ['marine', 'ninja', 'hunter'].map(
-      role => [m.name, role, ['glorykill', 'twistkill'][i]] as const,
+      role => [m.name, role, ['glorykill', 'stompkill', 'twistkill'][i]] as const,
     ),
   ),
 )('the fists’ %s of a %s seen from outside', (name, role, reported) => {
@@ -69,7 +69,10 @@ describe.each(
     // The Hunter's longer shin brushes the arm folding over it as it comes back, for two frames.
     const least = role == 'hunter' ? 0.08 : 0.05;
     const bad = mine.flatMap((s, e) =>
-      crossed(s, his[e], least).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
+      crossed(s, his[e], least)
+        // The stomp's boot goes through a head that has burst, on to the floor.
+        .filter(([n]) => name !== 'stomp' || e < KILL || !n.endsWith('in head'))
+        .map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
     );
     expect(bad).toEqual([]);
   });

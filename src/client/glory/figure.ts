@@ -192,9 +192,9 @@ export const figure = (
     }
     seat(q, s.rot[root - 1], root, a, elbow, wrist, p, hand);
   }
-  for (const [root, foot, knee, sole, k, sd] of [
-    [J.THIGH_L, fig.footL, fig.kneeL, fig.soleL, 50, -1],
-    [J.THIGH_R, fig.footR, fig.kneeR, fig.soleR, 53, 1],
+  for (const [root, foot, knee, sole, hang, k, sd] of [
+    [J.THIGH_L, fig.footL, fig.kneeL, fig.soleL, fig.hangL, 50, -1],
+    [J.THIGH_R, fig.footR, fig.kneeR, fig.soleR, fig.hangR, 53, 1],
   ] as const) {
     const [pitch, out] = at(sole, e);
     // On its toes tucked under, a xeno's long foot stands up on them.
@@ -218,6 +218,10 @@ export const figure = (
       if (a[0] * a[3] > 0 && bend > XENO_FIT.dorsi) {
         q.rot[root + 2] = slerp(IDENTITY, a, XENO_FIT.dorsi / bend);
       }
+    }
+    if (hang) {
+      const [share, point] = at(hang, e);
+      q.rot[root + 2] = slerp(q.rot[root + 2], axis(X, -point * D), share);
     }
     // The toes grip and give.
     q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked) * D);

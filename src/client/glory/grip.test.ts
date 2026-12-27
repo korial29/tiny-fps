@@ -98,6 +98,40 @@ describe('the twist’s hold on the head', () => {
       }
     }
   });
+
+  it('always has a palm on it that drives it, from the clasp through the snap to the stare', () => {
+    const skull = face(solve(rest()));
+    const seen = film();
+    const last = new Map<number, Vec3>();
+    const handovers: number[] = [];
+    for (let e = 46; e <= 100; e++) {
+      const { mine, his } = seen[e];
+      const own = inv(his.rot[J.HEAD]);
+      const slides: number[] = [];
+      let on = 0;
+      for (const limb of [J.ARM_L, J.ARM_R]) {
+        const q = mine.rot[limb + 2];
+        const palm = turn(own, sub(palmAt(limb, mine.pos[limb + 2], q), his.pos[J.HEAD]));
+        const was = last.get(limb);
+        last.delete(limb);
+        if (Math.min(...skull.map(([p]) => Math.hypot(...sub(p, palm)))) < 20 * MM) {
+          on++;
+          last.set(limb, palm);
+          if (was) {
+            slides.push(Math.hypot(...sub(palm, was)));
+          }
+        }
+      }
+      expect(on, `palms on him at ${e}`).toBeGreaterThan(0);
+      // The tick one hand takes over from the other has no slide to measure.
+      if (!slides.length) {
+        handovers.push(e);
+      } else {
+        expect(Math.min(...slides), `slide at ${e}`).toBeLessThan(10 * MM);
+      }
+    }
+    expect(handovers).toEqual([46, 85]);
+  });
 });
 
 /** How far a point of the face may be off its place on the skull, metres. */

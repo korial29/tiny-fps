@@ -2,6 +2,14 @@
 import type { Move } from '../../types';
 import { CLASP, GRAB, LET, SHOVE, SNAP, WIND } from './beats';
 
+/** To a Hunter's taller head from the grab to the shove. */
+export const FOLLOW: Move['follow'] = [
+  [4, [0]],
+  [GRAB, [1]],
+  [LET, [1]],
+  [122, [0]],
+];
+
 export const VIEW: Move['view'] = {
   eye: [
     [0, [0, -1.35, 1.6]],

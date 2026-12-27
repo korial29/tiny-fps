@@ -89,6 +89,8 @@ export interface Move {
   trail?: readonly number[];
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
   view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
+  /** By how much the view and the hands go with the skull of a foe of other bones than a man's (a Hunter's), 0 to 1. */
+  follow?: Track;
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };

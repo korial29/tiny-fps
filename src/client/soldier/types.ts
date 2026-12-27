@@ -11,7 +11,7 @@ import type { Clinch } from '../duel/clinch';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
-import type { Played } from '../glory/played';
+import type { Drawn, Played } from '../glory/played';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
@@ -46,7 +46,7 @@ export type Look = Choice & { bare?: boolean };
 /** What a runner keeps between frames. */
 export interface Runner {
   /** A pose laid over all the others: a glory kill's foe as his killer sees him (glory/), the shots harness's posed scenes (demo/shots-pins.ts). */
-  pin?: (pose: Pose) => Pose;
+  pin?: (pose: Pose, drawn?: Drawn) => Pose;
   /** And its hands' curls, left and right: empty, his gun put away. */
   pinned?: number[];
   /** And his weapon since, falling out of his hand (loose.ts). */

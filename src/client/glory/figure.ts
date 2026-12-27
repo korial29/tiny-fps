@@ -204,13 +204,20 @@ export const figure = (
     s.rot[root + 2] = mul(axis(Y, yaw), axis(X, up * D));
     const ankle = own(root, foot, LOOSE.foot, k);
     ankle[1] += XENO_FIT.ankle * tucked;
+    let to = pole(knee);
+    let grip = 0;
+    if (fit && fig.xeno && sd > 0) {
+      pole(fig.xeno.footR).forEach((v, i) => (ankle[i] += v));
+      to = add(to, pole(fig.xeno.kneeR));
+      grip = at(fig.xeno.toeR, e)[0];
+    }
     if (fit) {
       // Its heel no nearer its hip than its knee can fold.
       const leg = sub(ankle, s.pos[root]);
       const by = Math.max(XENO_FIT.fold / Math.hypot(...leg) - 1, 0);
       leg.forEach((v, i) => (ankle[i] += v * by));
     }
-    reach(q, s, root, ankle, pole(knee), true);
+    reach(q, s, root, ankle, to, true);
     if (fit) {
       // Its shin leans further over its foot than a man's as it goes over: the heel comes up with it.
       const a = q.rot[root + 2];
@@ -224,7 +231,10 @@ export const figure = (
       q.rot[root + 2] = slerp(q.rot[root + 2], axis(X, -point * D), share);
     }
     // The toes grip and give.
-    q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked) * D);
+    q.rot[root + 3] = axis(
+      X,
+      (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked + grip) * D,
+    );
   }
   return q;
 };

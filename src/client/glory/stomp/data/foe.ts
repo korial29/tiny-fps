@@ -286,6 +286,27 @@ export const FOE: Figure = {
     [93, [1, 20]],
     [110, [1, 38]],
   ],
+  // A xeno's right shin clears its left one as they are swept, its knee stays over its foot as it lands, and
+  // its right toes keep hold of the floor after the left ones, as that foot is pulled off it.
+  xeno: {
+    footR: [
+      [21, [0, 0, 0]],
+      [25, [0, 0, 0.05]],
+      [34, [0, 0, 0]],
+    ],
+    kneeR: [
+      [36, [0, 0, 0]],
+      [44, [0, -0.2, 0]],
+      [52, [0, 0, 0]],
+    ],
+    toeR: [
+      [4, [0]],
+      [12, [24]],
+      [20, [15]],
+      [29, [-5]],
+      [38, [0]],
+    ],
+  },
   effort: [
     [0, [0.3, 0.3]],
     [16, [0.6, 0.3]],

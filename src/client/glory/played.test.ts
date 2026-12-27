@@ -8,7 +8,7 @@ import { HUMAN } from '../pose/report/data';
 import { GLORY, crossed } from '../pose/report/glory';
 import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
-import { load, replay } from '../pose/report/run';
+import { load, play, replay } from '../pose/report/run';
 import { setBoss } from '../survival/look';
 import type { Solved } from '../pose/report/angles';
 import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
@@ -119,6 +119,19 @@ describe.each(
     const out = mine.flatMap((s, e) => anatomy(s, HUMAN).map(o => `${o.joint} ${o.dof} at ${e}`));
     expect(out).toEqual([]);
     const { curves, ranges } = signals(mine.slice(LED.IN[1], KILL + SEEN.STAY));
+    const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
+    expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
+  });
+});
+
+describe('the stomp of a xeno', () => {
+  it('keeps its longer legs in range and apart, and moves no joint as one with another', () => {
+    const frames = play({ role: 'xeno', move: 'stompfoe' });
+    const out = frames.flatMap(f => f.out.map(o => `${o.joint} ${o.dof} at ${f.i - GLORY.FROM}`));
+    expect(out).toEqual([]);
+    const all: Solved[] = [];
+    replay({ role: 'xeno', move: 'stompfoe' }, ({ s }) => all.push(structuredClone(s)));
+    const { curves, ranges } = signals(all);
     const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
     expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
   });

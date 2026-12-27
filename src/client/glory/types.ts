@@ -45,6 +45,8 @@ export interface Figure {
   /** How far the feet hang on their shins instead, off the floor or lying, 0 to 1, and how many degrees their toes point then. */
   hangL?: Track;
   hangR?: Track;
+  /** Added to the right foot's place, its knee's way and its toes' bend back (degrees) on a xeno's bones, over what fits every move to them (data.ts XENO_FIT). */
+  xeno?: { footR: Track; kneeR: Track; toeR: Track };
   /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
   effort?: Track;
 }

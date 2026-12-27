@@ -9,9 +9,7 @@ import { placePieces } from './render/pieces';
 import { createInstanced } from './render/instanced/instanced';
 import { ROLE } from '../shared/kit';
 import { clamp } from '../shared/maths/clamp';
-import { heightOf } from '../shared/physics';
 import { altitude } from '../shared/ship/pilot';
-import { hidden } from '../shared/world';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { JOINT as J } from './rig';
@@ -20,6 +18,8 @@ import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { GRIN } from './soldier/data/runner';
+import { block } from './katana/stop';
+import { fend } from './katana/ward/state';
 import { seen } from './render/cells';
 import type { Marks } from './render/pixel/marks';
 import {
@@ -40,6 +40,7 @@ import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
 import { createBuffers, tailOf } from './render/buffers';
 import { createFill } from './render/fill';
+import { createPrey } from './render/prey/prey';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
@@ -100,7 +101,7 @@ export const createRenderer = (
   const drawn = sceneryOf(world, d);
   const ground = drawn.v;
   const P = createPrograms(gl, world, d, drawn.detail?.material);
-  const { uni, use, see, moving, still } = P;
+  const { uni, use, moving, still } = P;
   const B = createBuffers(gl, ground, tailOf(world.def));
   const G = createGround(gl, d, drawn, P);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, grass, map } = G;
@@ -128,6 +129,9 @@ export const createRenderer = (
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
+  const hunt = createPrey(gl, world, S, P, F, (from, to) =>
+    placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
+  );
 
   const setup = () => {
     X.setup();
@@ -310,34 +314,13 @@ export const createRenderer = (
       X.mirror(eye[0], eye[2]);
       uni('uniform1f', 'T', now);
       uni('uniform1f', 'Z', 1);
-      // Xeno vision uses enemy positions to reveal them through walls.
-      const activeHunterMode = S.seeing ? 0 : S.hunterMode;
-      const prey = S.seeing
-        ? crowd.filter(p => !p.down && colors.get(p.id) !== own)
-        : activeHunterMode
-          ? [...S.hunterTargets, ...(activeHunterMode === 1 ? S.hunterCold : [])].filter(
-              p => !p.down,
-            )
-          : [];
-      prey.length = Math.min(prey.length, 16);
+      hunt.mark(crowd, colors, own, eye);
       // A picture (portrait()) marks no foe: only a match's enemies get their team's outline.
-      marks?.(uni, S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded, fwd, tan, w / h);
-      see(!!(S.seeing || activeHunterMode));
-      uni('uniform1i', 'Vn', S.seeing || activeHunterMode ? prey.length + 1 : 0);
-      uni('uniform1i', 'Hv', activeHunterMode);
-      if (prey.length) {
-        uni(
-          'uniform4fv',
-          'Ve',
-          prey.flatMap(p => {
-            const h = heightOf(p);
-            const seen = [0.6, 0.95].some(k => !hidden(world, eye, [p.x, p.y + h * k, p.z]));
-            // A cold one (thermal, a xeno) is told by its height 100 m too tall: all blue.
-            const cold = activeHunterMode === 1 && S.hunterCold.includes(p) ? 100 : 0;
-            return [p.x, p.y, p.z, seen ? h + 0.3 + cold : -h - 0.3 - cold];
-          }),
-        );
-      }
+      marks?.(
+        uni,
+        ...([S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded] as const),
+        ...([fwd, tan, w / h, hunt.line] as const),
+      );
       uni('uniform1i', 'Q', pk.n);
       uni('uniform4fv', 'A', pk.a);
       uni('uniform4fv', 'B', pk.b);
@@ -406,6 +389,10 @@ export const createRenderer = (
       }
       // What moves, with the code of its own materials and none of the map's (fragOf()).
       if (bodyAt || pieces.length) {
+        // The pixel mode draws the line itself (pixel/edges.ts), in its foes' line's place.
+        if (!T.art && !S.posing) {
+          hunt.contours(vp, fwd, eye, first, w, h);
+        }
         moving();
         if (bodyAt) {
           let start = 0;
@@ -469,8 +456,12 @@ export const createRenderer = (
         }
         // The own body keeps the vision's filter but lists no enemy: standing inside an enemy's
         // cylinder, its arms and weapon would glow as his (the user, 2026-11-24).
-        if (prey.length) {
+        if (hunt.n()) {
           uni('uniform1i', 'Vn', 1);
+        }
+        // Nor, in the pixel mode, the yellow line of a prey it reaches into (pixel/gbuffer.ts).
+        if (marks && S.seeing) {
+          uni('uniform1i', 'Fn', 0);
         }
         moving();
         // A double damage running: the own arms and weapon in its red, as the others see him.
@@ -491,8 +482,8 @@ export const createRenderer = (
         }
         uni('uniform1f', 'Fu', 0);
         still();
-        if (prey.length) {
-          uni('uniform1i', 'Vn', prey.length + 1);
+        if (hunt.n()) {
+          uni('uniform1i', 'Vn', hunt.n() + 1);
         }
       }
       T.resolve(w, h, fx.lines, under);
@@ -561,11 +552,19 @@ export const createRenderer = (
       stands.excite = excite;
       stands.ola = ola;
     },
-    parried: (id, late) => {
+    parried: (id, late, met) => {
       const r = S.runners.get(id);
-      if (r) {
+      if (r && met) {
+        fend(r.ward, met, late);
+      } else if (r) {
         // At its block as the ball meets the blade where he is drawn, `late` s behind.
         r.parry = arms.PARRY_IN - late;
+      }
+    },
+    blocked: id => {
+      const r = S.runners.get(id);
+      if (r) {
+        block(r.flow, true);
       }
     },
     cheer: ids =>

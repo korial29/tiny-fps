@@ -300,7 +300,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   } else if (!charged) {
     h = mix(h, strikes ? fist : DRAWN, jab);
   }
-  h = mix(h, [REEL_X, REEL_Y + REEL_FLAIL_Y * flail, REEL_Z + REEL_FLAIL_Z * flail], st.w.stun);
+  // Parried, his right hand keeps the katana, flung aside with it (katana/ward/); the left lets go.
+  const reeling = sd > 0 && !st.hunter && st.ward.kept ? 0 : st.w.stun;
+  h = mix(h, [REEL_X, REEL_Y + REEL_FLAIL_Y * flail, REEL_Z + REEL_FLAIL_Z * flail], reeling);
   // A glory kill: both claws up in the view holding the prey, torn apart as the bite goes in.
   const bite = st.me?.lock ? Math.max(devour(st.me.lock), 0) : 0;
   h = mix(
@@ -353,7 +355,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   // The weapons take the hand unless it is on a ledge or a wall or reeling. The katana takes
   // both hands.
-  const free = 1 - clamp(st.w.plant + toWall + st.w.stun + push);
+  const free = 1 - clamp(st.w.plant + toWall + reeling + push);
   const onSword = sw ? st.w.blade * free * (st.hunter && sd < 0 ? 0 : 1) : 0;
   // With his wrist blades out the Hunter's left arm comes up into view in a guard, balanced
   // against the right, its hand open, ready to fight (the user, 2026-11-23).
@@ -391,7 +393,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     [OPEN_FLAT, st.w.slide],
     [loop(CURLS, st.swimPh), st.w.swim],
     [flatCurl, st.w.plant],
-    [OPEN_REEL, st.w.stun],
+    [OPEN_REEL, reeling],
     [OPEN_FEAST, st.w.feast],
   ]) {
     curl += (open - curl) * t;

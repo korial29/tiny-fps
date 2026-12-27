@@ -541,7 +541,7 @@ A miss costs time: ledges lead back up, and only a fall into the street puts you
 | Class         | What sets it apart                                                 | Where                        |
 | ------------- | ------------------------------------------------------------------ | ---------------------------- |
 | **Marine**    | The guns, the katana and the flak shotgun.                         | Every map but Tranquility    |
-| **Ninja**     | Faster, with a parry. Spawns with a katana that runs down quickly. | Every map but Tranquility    |
+| **Ninja**     | Faster, with a parry. Spawns with a katana. | Every map but Tranquility    |
 | **Astronaut** | The marine's counterpart on the moon.                              | Tranquility                  |
 | **Xeno**      | Runs on all fours, walks on walls, fights with its claws and tail. | Every map (bots in survival) |
 | **Hunter**    | Spawns with wrist blades and has a thermal vision.                 | Every map                    |

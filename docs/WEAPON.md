@@ -331,6 +331,12 @@ calm return to the guard.
 - `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
   blade comes down in about four ticks round the strike, settles a centimetre or
   two, holds, and goes back slowly. The specials keep their keys.
+- In his own view the plain cuts have keys of their own (`katana/own/`, the
+  user, 2026-12-26: fluid, ample, realistic; the blade may leave the screen):
+  splines in ticks, one peak of speed at most 33 m/s, the ends of the arcs out
+  of the view, the view rolling with them (`Body.tilt()`), the trunk going
+  forward under the eye behind the thrust (`Keys.lunge`). A heavy
+  cut, an execution, a lock's break and the Hunter keep the shared keys.
 - The body leads the blade (`LEADS`, `katana/flow.ts`): hips, waist and chest
   before the hands, neck and head after them. A runner standing still steps in
   with his front foot (`katana/step.ts`).
@@ -379,8 +385,12 @@ the blade's curve the right way round.
   grip off the guard, `body.ts`), as the runners' already did. The shoulders
   follow and the keys go further: the cut across travels 64 cm, and the slash
   rises higher.
-- G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL`
-  alone (`play/input.ts`): with the katana in hand and no swing running, it cuts the
+- G or the right button held raises the guard (`KEY.GUARD`, `gun/guard.ts`; the user,
+  2026-12-26): a cut from within `GUARD_ARC` of the look takes nothing and pushes him
+  back, a charged one goes through; up for `GUARD_PARRY` ticks at most, it parries and
+  the attacker stumbles `OPEN_TICKS`. He walks at `GUARD_PACE` and does not sprint.
+  Pressed twice within `DOUBLE_CLICK_MS`, either sends one step with `KEY.SPECIAL`
+  (`play/input.ts`): with the katana in hand and no swing running, it cuts the
   energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
   A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
   `KEY.SPECIAL` with the katana in hand alone (the user, 2026-12-03; with any
@@ -988,6 +998,11 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   stumble of a second; the burst stops on him, and the next pin waits half a
   second (`TACKLE_COOLDOWN`), so a chain is not three pins. It shrieks as it
   dashes.
+- Vision up close (the user, 2026-12-27; every mode; `src/client/render/prey/`): a prey in sight
+  glows whole from 12 m away (`GLOW_FULL`), as before; nearer, the glow fades and at 3 m
+  (`GLOW_GONE`) only a yellow contour line is left on its own colours, so its face, armour and blood
+  read. Behind a wall it glows at any distance. A corpse in sight within 12 m keeps its colours, as
+  does a player within 3.5 m of a near prey. The Hunter's visions are unchanged.
 - Glory kill (the user, 2026-11-16, after DOOM 2016): an enemy up with 3 hp or
   less (`GLORY_HP`) pulses lightly blue-white in the xenomorph's vision, and "E
   glory kill" shows when one is within 2.5 m and ahead. E there locks the two
@@ -1177,7 +1192,18 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The xenomorph, and the katana's killer of a boss, watch a glory kill in third person (the user, 2026-11-16;
+- The xenomorph's killer sees his glory kill from its own eyes (the user, 2026-12-27;
+  `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
+  apart with the renderer's own `animate()` and `stance()`. The view is led off the prey's drawn face
+  (`lead.ts`): it stays on him, never goes into his head, and dodges his arms. His own body hangs under it
+  (`hold.ts`), the claws on the shoulders as drawn; `bleed()` throws blood at the lens.
+  For him alone the prey drops his gun early and pushes at its flanks, his arms off his face (`foe.ts`, `pins()`). The own player is
+  posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
+  prey's hands and blood. The view stays `EYES.HOLD` after the kill, looking down at the body, then goes back to
+  his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by
+  `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
+  `feast-eyes-hunter`).
+- The xenomorph's and the katana's killer of a boss watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

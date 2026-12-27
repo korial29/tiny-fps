@@ -30,7 +30,7 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     0,
     undefined,
   ];
-  [st.feel, st.stunned] = [createEffects(), 0];
+  [st.feel, st.stunned, st.swung] = [createEffects(), 0, 0];
   if (st.role === undefined) {
     return;
   }
@@ -64,22 +64,24 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
   }
   [st.tracer, st.zapped] = [createTracer(), 0];
   resetGlory();
-  const apart = cfg.zap?.foe ?? (cfg.glory && (cfg.glory.from ?? 2.1));
-  st.foe = apart
-    ? ({
-        ...STILL,
-        ...spawn(foeId, world, 1, 0, KITS[foeRole]),
-        id: foeId,
-        x: st.me.x - Math.sin(st.me.yaw) * apart,
-        y: st.me.y,
-        z: st.me.z - Math.cos(st.me.yaw) * apart,
-        yaw: st.me.yaw + Math.PI,
-        pitch: 0,
-        ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },
-        ground: true,
-        ...(champion && { hp: Math.round(champion.max * champ!.hp) }),
-      } as PlayerState)
-    : undefined;
+  const apart = cfg.duel?.apart ?? cfg.zap?.foe ?? (cfg.glory && (cfg.glory.from ?? 2.1));
+  st.foe =
+    apart !== undefined
+      ? ({
+          ...STILL,
+          ...spawn(foeId, world, 1, 0, KITS[foeRole]),
+          id: foeId,
+          x: st.me.x - Math.sin(st.me.yaw) * apart,
+          y: st.me.y,
+          z: st.me.z - Math.cos(st.me.yaw) * apart,
+          yaw: st.me.yaw + Math.PI,
+          pitch: 0,
+          ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },
+          ground: true,
+          ...(cfg.duel && { wield: true, blade: true }),
+          ...(champion && { hp: Math.round(champion.max * champ!.hp) }),
+        } as PlayerState)
+      : undefined;
   dress();
 };
 /** The runner's and the others' looks, and his own body, as a match's roster wears them. */

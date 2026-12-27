@@ -4,6 +4,7 @@ import { DOWN_TICKS } from '../../shared/constants/guns';
 import { gunsOf } from '../../shared/assault/gun';
 import { TICK_HZ } from '../../shared/constants/core';
 import { onChain } from '../../shared/ninja/grapple';
+import { OPEN_TICKS } from '../../shared/constants/blade';
 import { TOWARD, floored } from '../../shared/physics';
 import { FALL, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -185,7 +186,9 @@ export const update = (
     me.flip && Math.sqrt(Math.sin(Math.PI * me.flip)),
   ].forEach((g, i) => set(W + 2 * i, +g, 12));
   // Floored by an arc, he lies as one down, falling faster.
-  set(W + 2 * MOVE.DOWN, +(p.down > 0 || floored(p)), floored(p) ? 9 : 5);
+  // A parried attacker's stumble (OPEN_TICKS) starts over floored()'s count too, but he keeps his feet.
+  me.fallen = floored(p) && (me.fallen || me.fresh || p.stun > OPEN_TICKS);
+  set(W + 2 * MOVE.DOWN, +(p.down > 0 || me.fallen), me.fallen ? 9 : 5);
   const rides = p.mode == MODE.RIDE;
   set(W + 2 * MOVE.RIDE, +rides, 14);
   set(W + 2 * MOVE.CLING, +cling, 12);

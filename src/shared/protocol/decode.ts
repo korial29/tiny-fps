@@ -45,6 +45,8 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     const [dash, stun] = [v.getUint8(o + 37), v.getUint8(o + 39)];
     const m = (mode & 7) | ((v.getUint8(o + 49) >> 3) & 8);
     const gun = (v.getUint8(o + 40) << 16) | v.getUint16(o + 41);
+    /** The katana in hand, no cut under way: the charge's byte is his guard. */
+    const resting = !!((gun >> 22) & 1) && !(v.getUint8(o + 45) & 63);
     players.push({
       id: v.getUint8(o),
       x: v.getFloat32(o + 1),
@@ -96,7 +98,9 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       cut: (v.getUint8(o + 45) >> 6) | ((v.getUint8(o + 46) >> 1) & 4),
       lost: v.getUint8(o + 46) & 7,
       // While he is down the charge's byte carries his fall: he holds no weapon then.
-      charge: (gun >> 13) & 127 ? 0 : v.getUint8(o + 47) & 63,
+      // With the katana in hand and no cut under way it is the guard.
+      charge: (gun >> 13) & 127 || resting ? 0 : v.getUint8(o + 47) & 63,
+      guard: !((gun >> 13) & 127) && resting ? v.getUint8(o + 47) & 63 : 0,
       burst: (gun >> 13) & 127 || (gun >> 22) & 1 ? 0 : v.getUint8(o + 47) >> 6,
       chain: !((gun >> 13) & 127) && ((gun >> 22) & 1) === 1 && v.getUint8(o + 47) >> 6 === 1,
       fell: (gun >> 13) & 127 ? v.getUint8(o + 47) & 127 : 0,

@@ -112,7 +112,19 @@ export const stepping = (
   f?: Flow,
 ): Pose => {
   const k = along(TRACKS[cut], clamp(p), NOW, f);
-  const own = 1 + 0.16 * vary(f, 7);
+  return footwork(pose, stood, yaw, k, w, tw, 1 + 0.16 * vary(f, 7));
+};
+
+/** `pose` with the share `w` of a row `k` of STEPS (its share left out), `own` times its way ahead: a cut's, or the held guard's (ward/). */
+export const footwork = (
+  pose: Pose,
+  stood: ReturnType<typeof solve>,
+  yaw: number,
+  k: number[],
+  w: number,
+  tw: number,
+  own = 1,
+): Pose => {
   const [sn, cs] = [Math.sin(yaw), Math.cos(yaw)];
   const q = { ...pose };
   // The hips' own way is told in the body's space: to his right, up, behind him.

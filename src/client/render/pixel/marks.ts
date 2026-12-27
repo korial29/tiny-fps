@@ -9,15 +9,17 @@ import { heightOf } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { createRgb } from '../colour';
+import { LINE_ART } from '../prey/data';
 import type { Setter } from '../shader';
-import { CHAMPION_LINE, FOES } from './data';
+import { CHAMPION_LINE, FOES, FOE_WIDE } from './data';
 
 type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
 
 /**
  * Takes the frame's foes (the players of `crowd` not in the colour `own`, standing, nearest `eye`
  * first; those `gilded`, a champion, are lined in gold), the camera's `right` and `up`, and its `fwd`, the tangent of half its field `tan` and
- * the target's `aspect` (width over height) for the view rays.
+ * the target's `aspect` (width over height) for the view rays; `line`, how much of the yellow of a
+ * xeno's prey up close his line takes over his colour (prey/prey.ts).
  */
 export type Marks = (
   uni: Uni,
@@ -31,6 +33,7 @@ export type Marks = (
   fwd?: Vec3,
   tan?: number,
   aspect?: number,
+  line?: (id: number) => number,
 ) => void;
 
 /**
@@ -41,6 +44,8 @@ export const createMarks = () => {
   const rgb = createRgb();
   const at = new Float32Array(FOES * 4);
   const teams = new Float32Array(FOES * 3);
+  /** The metres beyond which each foe's line is two pixels wide. */
+  const wides = new Float32Array(FOES);
   const axes = new Float32Array(6);
   const view = new Float32Array(9);
   /** The camera's forward along the ground (Fh, bands.ts): its right turned a quarter round y. */
@@ -57,6 +62,7 @@ export const createMarks = () => {
     fwd,
     tan = 1,
     aspect = 1,
+    line,
   ) => {
     const near = (p: PlayerState) => (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
     const foes = crowd
@@ -66,6 +72,12 @@ export const createMarks = () => {
     foes.forEach((p, i) => {
       at.set([p.x, p.y, p.z, heightOf(p) + 0.3], i * 4);
       teams.set(rgb(gilded?.has(p.id) ? CHAMPION_LINE : (colors.get(p.id) ?? '#888')), i * 3);
+      const k = line?.(p.id) ?? 0;
+      // A xeno's prey: all that is left of his glow, so wide as soon as it is mostly yellow.
+      wides[i] = k > 0.5 ? 0 : FOE_WIDE;
+      for (let j = 0; k && j < 3; j++) {
+        teams[i * 3 + j] += (LINE_ART[j] - teams[i * 3 + j]) * k;
+      }
     });
     uni('uniform4fv', 'Fe', at);
     uni('uniform1i', 'Fn', foes.length);
@@ -83,5 +95,5 @@ export const createMarks = () => {
       }
     }
   };
-  return { mark, teams, axes, view };
+  return { mark, teams, wides, axes, view };
 };

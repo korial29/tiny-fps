@@ -1,3 +1,4 @@
+import type { Fend } from '../katana/ward/state';
 import type { Pieces } from './store';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { Look } from '../soldier/types';
@@ -135,7 +136,7 @@ export interface Renderer {
     tracer?: Tracer,
     /** The map's rovers (Predictor.rovers()): drawn lit, casting shadows, with the other players. */
     rovers?: Rover[],
-    /** The own player when the camera is not in his head (seated in a rover): drawn whole, like the others. */
+    /** The own player when the camera is not in his head (seated in a rover): drawn whole, like the others; with `body` too, only posed among them (the xeno on its prey, xeno/feast/eyes/). */
     self?: PlayerState,
     /**
      * Adds what else moves in the map (the doors): drawn lit, casting shadows, with the other
@@ -156,8 +157,10 @@ export interface Renderer {
   middle(id: number): Vec3 | undefined;
   /** The runners of the players `ids` grin for a moment: their team has captured. */
   cheer(ids: number[]): void;
-  /** The katana of player `id` struck a ball back, seen `late` s before he is drawn there: his runner parries. */
-  parried(id: number, late: number): void;
+  /** The katana of player `id` struck a ball back, or his guard met a cut (`met`), seen `late` s before he is drawn there. */
+  parried(id: number, late: number, met?: Fend): void;
+  /** The cut of the runner `id` is blocked by a guard (katana/stop.ts), told of before it is drawn. */
+  blocked(id: number): void;
   /** The xeno's vision (the own player is one): a grey-blue world, the enemies in sight glowing. */
   vision(on: boolean): void;
   /** The Hunter's local vision filter and the players it can detect. */

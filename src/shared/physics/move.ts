@@ -10,7 +10,8 @@ import {
 import { wireAt } from '../assault/wire';
 import { MAX_PITCH } from '../constants/core';
 import { SLOW_SPEED } from '../constants/guns';
-import { DAZE_SPEED, DAZE_TICKS } from '../constants/blade';
+import { DAZE_SPEED, DAZE_TICKS, GUARD_PACE } from '../constants/blade';
+import { guarding } from '../gun/guard';
 import { KEY, MODE } from '../types';
 import type { Input, PlayerState } from '../types';
 import { KITS } from '../kit';
@@ -58,7 +59,8 @@ export const move = (
   // In the landing's barbed wire: no jump, no dash, no slide, no hold on a wall (assault/wire.ts).
   const caught = !!w.def.assault?.wires && !riding && !!wireAt(w, p);
   const c: Ctl = {
-    keys: i.keys,
+    // No sprint behind the katana's guard.
+    keys: guarding(p) ? i.keys & ~KEY.SPRINT : i.keys,
     stumble: stumbling,
     jump: !stumbling && !riding && !caught && pressed(KEY.JUMP),
     dash: !stumbling && !riding && !caught && !kit.zombie && pressed(KEY.DASH),
@@ -72,13 +74,15 @@ export const move = (
     caught,
     // A gun in hand: one carried, and the katana not in hand (gun.ts's choice at the last step).
     // The ninja's weapons are light: only drawing his bow (the gun's slot, a charge) slows him.
-    pace: kit.ninja
-      ? !p.wield && !p.sided && !p.railed && !p.rifled && (p.charge ?? 0) > 0
-        ? kit.slow
-        : 1
-      : !p.fists && !p.wield && (p.ammo >= 0 || (p.rail ?? -1) >= 0 || (p.rifle ?? -1) >= 0)
-        ? kit.slow
-        : 1,
+    pace: guarding(p)
+      ? GUARD_PACE
+      : kit.ninja
+        ? !p.wield && !p.sided && !p.railed && !p.rifled && (p.charge ?? 0) > 0
+          ? kit.slow
+          : 1
+        : !p.fists && !p.wield && (p.ammo >= 0 || (p.rail ?? -1) >= 0 || (p.rifle ?? -1) >= 0)
+          ? kit.slow
+          : 1,
   };
 
   const before = p.mode;

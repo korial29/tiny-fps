@@ -67,6 +67,8 @@ export interface Gait {
   readonly ledge: Readonly<Ledge>;
   /** A bump's stagger on his feet (stagger.ts): one object, rewritten each frame. */
   readonly stagger: Readonly<Stagger>;
+  /** Whether an arc of energy has him on the ground (floored()), which a parried attacker is not. */
+  readonly fallen: boolean;
 }
 export interface Foot {
   /** The ankle now. */

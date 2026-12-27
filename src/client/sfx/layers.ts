@@ -150,7 +150,11 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
-  // KATANA_THRUST_A to KATANA_PARRY: forged apart (katana/render.ts), as IGNITE and DUEL_CLASH.
+  // KATANA_THRUST_A to KATANA_GUARD: forged apart (katana/render.ts), as IGNITE and DUEL_CLASH.
+  [],
+  [],
+  [],
+  [],
   [],
   [],
   [],

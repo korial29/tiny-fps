@@ -465,4 +465,9 @@ export const SOUND = {
   KATANA_KILL: 269,
   KATANA_SHEATHE: 270,
   KATANA_PARRY: 271,
+  /** Its guard's (shared/gun/guard.ts): a cut blocked, two takes; one parried; the guard going up. */
+  KATANA_BLOCK_A: 272,
+  KATANA_BLOCK_B: 273,
+  KATANA_PARRIED: 274,
+  KATANA_GUARD: 275,
 } as const;

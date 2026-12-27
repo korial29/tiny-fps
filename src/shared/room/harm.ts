@@ -237,7 +237,7 @@ export const harming = {
     const quiet = !!by && !!this.kit(by).crawler;
     // A double damage running doubles whatever its holder deals to another.
     hp = quiet ? hp : this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
-    // A ninja takes more from an enemy (Kit.frail), the fraction kept toward the next hit.
+    // A frailer class takes more from an enemy (Kit.frail), the fraction kept toward the next hit.
     const { frail } = this.kit(foe);
     if (frail !== 1 && by && by !== foe && !quiet && hp > 0 && hp !== Infinity) {
       hp = this.tally(foe, hp * frail);

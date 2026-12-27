@@ -19,8 +19,9 @@ const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0
 describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
     // The lines' pass changed on purpose (the user, 2026-12-18): it adds the soft ambient occlusion.
+    // And 2026-12-27: how far a foe's line is two pixels wide comes in by foe (Pw), for a xeno's prey.
     expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
-      'f0db25d4b6d5859c',
+      'f999ba169b0b66ff',
       '30569ba21210f0eb',
     ]);
   });
@@ -34,19 +35,20 @@ describe('the pixel mode, unchanged', () => {
   // skin and the shaved scalp alone; the lines' pass and the scale-up are the same.
   // Re-hashed 2026-12-25 without the ninja's lacquered bands and quilting (`#ifdef NINJA`): his
   // plates of light steel are smooth.
+  // Re-hashed 2026-12-27 for the xeno's prey up close (`Vk`, in the `#ifdef VISION` block alone).
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '077ea28341ad892d',
-      '077ea28341ad892d',
-      'a3ecc801d290f4dc',
-      'bd1bd2545589383a',
-      'bd1bd2545589383a',
-      'bd1bd2545589383a',
-      '3e6b3889b3d7b08a',
-      '3e6b3889b3d7b08a',
-      '3e6b3889b3d7b08a',
+      '4522ebcd9f456e15',
+      '4522ebcd9f456e15',
+      '5162e5fa320dc84d',
+      '39c46073522dde7d',
+      '39c46073522dde7d',
+      '39c46073522dde7d',
+      'c6422ca6674a9241',
+      'c6422ca6674a9241',
+      'c6422ca6674a9241',
     ]);
   });
 });

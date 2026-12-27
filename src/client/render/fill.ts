@@ -44,6 +44,8 @@ export interface Fill {
   /** Each piece's power-up flash, fury and gold (the champion's, Session.gilded), when it has one. */
   glowPieces: (readonly [gp: number, fu: number, au: number] | undefined)[];
   glowRanges: [a: number, b: number, gp: number, fu: number, au: number][];
+  /** Each player of the crowd's own vertices and pieces, SPAN numbers a player (prey/spans.ts). */
+  spans: number[];
   /** The players drawn this frame: the others, and the own one when he is seen from outside. */
   crowd: PlayerState[];
   /** The colour of the own player, undefined when he has none. */
@@ -109,6 +111,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
     bodyPieces: [],
     glowPieces: [],
     glowRanges: [],
+    spans: [],
     crowd: [],
     own: undefined,
     beamAt: 0,
@@ -132,16 +135,18 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       prints,
       vp,
     ) => {
-      const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
+      const { v, pieces, bodyPieces, glowPieces, glowRanges, spans } = F;
       const { runners } = S;
       // The own player, seen from outside his head, is one of the crowd.
-      const crowd = self ? [...others, self] : others;
+      // With his own body in view too he is posed, for whom he has hold of, and not drawn.
+      const cast = self ? [...others, self] : others;
+      const crowd = body ? others : cast;
       F.crowd = crowd;
       // A picture's runner moves on by its own time (poseDt); the scene's drops and dust wait.
       const step = S.posing ? S.poseDt : dt;
       // The landing's clock, which tells the runners riding a barge (gait/deck.ts).
       setLanding(ctf?.landing, ctf?.lanes);
-      arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
+      arms.animate(runners, cast, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
         for (const [id, r] of runners) {
@@ -223,18 +228,20 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.own = own;
       glowRanges.length = 0;
       glowPieces.length = 0;
+      spans.length = 0;
       const horde = hordeOf();
       horde?.begin(crowd, self, eye);
       for (const p of crowd) {
         // A crawler, drawn here in place of the xeno it plays as, or the body a zombie rose
         // from. Without the chunk it shows as that xeno: no one is killed by what he can't see.
+        const start = v.length;
+        const firstPiece = pieces.length;
         if (horde?.takes(v, p)) {
+          spans.push(p.id, start, v.length, firstPiece, pieces.length);
           continue;
         }
         const flash =
           !S.posing && S.keen && !p.down && !p.lock && p.hp <= GLORY_HP && colors.get(p.id) !== own;
-        const start = v.length;
-        const firstPiece = pieces.length;
         const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
         const s = arms.soldier(
           v,
@@ -246,6 +253,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           pieces,
         );
         horde?.wears(p, s, runners.get(p.id)!, pieces);
+        spans.push(p.id, start, v.length, firstPiece, pieces.length);
         const gold = S.gilded.has(p.id);
         if (flash || p.fury || gold) {
           // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of

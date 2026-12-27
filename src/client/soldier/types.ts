@@ -1,4 +1,5 @@
 import type { Flow } from '../katana/flow';
+import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
 import type { Hung } from '../hunter/strip';
 import type { Ranked } from '../armor/rank/pieces';
@@ -95,6 +96,8 @@ export interface Runner {
   prog: number;
   /** How his cuts flow into each other (katana/flow.ts). */
   flow: Flow;
+  /** His katana's held guard as drawn (katana/ward/). */
+  ward: Ward;
   /** Seconds since his katana struck a ball back (DEFLECT, katana.ts), from below 0 when it is yet to be drawn. */
   parry: number;
   trail: Trail;

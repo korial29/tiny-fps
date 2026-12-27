@@ -19,7 +19,7 @@ export type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
-  /** A fists' glory kill (Config.glory) in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
+  /** A fists' glory kill, or a xeno's when the runner is one (Config.glory, shots/feast.ts), in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
   | { glory: { fov: number; side?: [number, number] } }
   /** The same from outside, both of them drawn: from `eye` to `at` [across, ahead, up] from the foe's feet, or his own kill camera (`victim`). */
   | { glory: { fov: number; eye?: Vec3; at?: Vec3; victim?: boolean } }
@@ -33,6 +33,8 @@ export type Cam =
         sway?: boolean;
         aim?: [number, number];
         feel?: boolean;
+        /** The view turns and rolls with the own katana's cut, and takes its strike's kick, as in a match. */
+        cuts?: boolean;
         bare?: boolean;
       };
     }
@@ -176,7 +178,12 @@ export type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
-  /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry] (shots/smite.ts). */
+  /**
+   * A second katana (shots-duel.ts) `apart` metres ahead, facing the runner, on `keys` of his own
+   * (as `keys`): both by the real rules, a cut met by a guard blocked or parried as the host has it.
+   */
+  duel?: { apart: number; role?: string; keys: [keyof typeof KEY, number, number][] };
+  /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry | 4 a block and 5 a parry of the guard] (shots/smite.ts). */
   smites?: [number, number][];
   /**
    * `champion`: the foe is a conquest capital's champion (shots-champion.ts) of that rank, at `hp`

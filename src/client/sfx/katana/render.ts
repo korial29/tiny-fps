@@ -1,6 +1,22 @@
 // The katana's sounds by their SOUND id (data.ts), which render() forges with the game's layers.
 import { SOUND } from '../sounds';
-import { ACROSS, CLASH, DEEP, DRAW, HEAVY, HIT, KILL, PARRY, SHEATHE, SLASH, THRUST } from './data';
+import {
+  ACROSS,
+  BLOCK_A,
+  BLOCK_B,
+  CLASH,
+  DEEP,
+  DRAW,
+  GUARD,
+  HEAVY,
+  HIT,
+  KILL,
+  PARRIED,
+  PARRY,
+  SHEATHE,
+  SLASH,
+  THRUST,
+} from './data';
 import type { Blow } from './forge';
 
 export const STEEL: Record<number, Blow> = {
@@ -20,4 +36,8 @@ export const STEEL: Record<number, Blow> = {
   [SOUND.KATANA_KILL]: KILL,
   [SOUND.KATANA_SHEATHE]: SHEATHE,
   [SOUND.KATANA_PARRY]: PARRY,
+  [SOUND.KATANA_BLOCK_A]: BLOCK_A,
+  [SOUND.KATANA_BLOCK_B]: BLOCK_B,
+  [SOUND.KATANA_PARRIED]: PARRIED,
+  [SOUND.KATANA_GUARD]: GUARD,
 };

@@ -551,7 +551,7 @@ export const drawOf =
         return [a, b];
       };
       // The parry's sweep leaves a streak like a cut's.
-      const [share, sweep] = stroking(st.me?.cut ?? 0, st.prog, st.parry);
+      const [share, sweep] = stroking(st.me?.cut ?? 0, st.prog, st.parry, st.flow);
       const cuts = sweep && share === st.prog;
       st.trail.mark(
         ...at(s),

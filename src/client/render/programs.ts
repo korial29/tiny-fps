@@ -6,6 +6,7 @@ import type { Decor } from './scene';
 import { linkProgram } from './program';
 import { FLAT_PIECES } from './shader/flat';
 import type { FlatMaterial } from './detail/flat';
+import { LINE_FRAG, LINE_UNIFORMS } from './prey/glsl';
 
 /**
  * The flags of a program's twins (Programs.use): each one a twin of a variant is linked with,
@@ -31,6 +32,7 @@ const LOOK = PIXEL;
 const BARE: Record<string, number> = {
   DEPTH: VISION | LOOK | CUT,
   ORB: VISION | LOOK | CUT,
+  OUTLINE: VISION | LOOK | CUT,
   FLESH: CUT,
 };
 
@@ -48,6 +50,8 @@ export interface Programs {
   globed: Variant | undefined;
   /** The shadow maps' program: depth only. */
   shade: Variant;
+  /** The contour of a xeno's prey up close (prey/glsl.ts), linked with the visions' twins (prime()), else on first use. */
+  outline: () => Variant;
   /** Forgets the scene program in use and draws with the land's: after what left another bound. */
   fresh: () => void;
   link: (vert: string, frag: string, names: string[]) => ReturnType<typeof linkProgram>;
@@ -102,6 +106,8 @@ export const createPrograms = (
   /** Each variant's twins, by their flags (index 0 unused: a variant is its own twin of none). */
   const twins = new Map<Variant, Variant[]>();
   const given = new Map<string, [Setter, unknown[]]>();
+  /** The prey's contour's program (outline()). */
+  let line: Variant | undefined;
   const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
   /** Makes a scene program of `kind` for this map, with the code of the `flags` (PIXEL's from P.pix). */
   const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {
@@ -109,11 +115,15 @@ export const createPrograms = (
     // Instances only where the map has them (INSTANCES), its own code for them spliced in.
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
     // A crowd's motion (Decor.crowd) only on the map that brings one: elsewhere VERT compiles as before.
+    const lined = kind === 'OUTLINE';
     const vert = has(
-      VERT.replace('//INSTANCE', d.instanced ?? '').replace('//CROWD', d.crowd ?? ''),
+      (lined ? VERT.replace('\n', '\n#define OUTLINE\n') : VERT)
+        .replace('//INSTANCE', d.instanced ?? '')
+        .replace('//CROWD', d.crowd ?? ''),
     );
-    const frag =
-      kind == 'FLAT'
+    const frag = lined
+      ? LINE_FRAG
+      : kind == 'FLAT'
         ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))
         : kind == 'LEAVES'
           ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
@@ -168,6 +178,14 @@ export const createPrograms = (
    * mode's too while it is on, the one a vision frame then draws with (VISION | PIXEL).
    */
   const sightOf = (v: Variant) => twinOf(v, VISION | (mask & LOOK));
+  const outline = () => {
+    if (!line) {
+      line = make('OUTLINE', [...DEPTH_UNIFORMS, ...LINE_UNIFORMS]);
+      // As in twinOf(): back to the program the draws go on with.
+      gl.useProgram(live?.p ?? null);
+    }
+    return line;
+  };
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
   const use = (plain: Variant) => {
     const v = twinOf(plain, mask & ~(BARE[plain.kind] ?? 0));
@@ -186,6 +204,9 @@ export const createPrograms = (
    */
   const prime = (f: number) => {
     wanted |= f;
+    if (wanted & VISION) {
+      outline();
+    }
     for (const v of [P.land, P.faded, P.leaves, P.flat, P.bodies, P.globed, P.shade]) {
       // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them:
       // every set of the wanted flags (VISION, CUT), each with the render's.
@@ -220,6 +241,7 @@ export const createPrograms = (
     prime,
     sightOf,
     twinOf,
+    outline,
     use,
     flag,
     build: () => {
@@ -239,6 +261,10 @@ export const createPrograms = (
       P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
       P.flat = flat ? variant('FLAT') : undefined;
       live = undefined;
+      if (line) {
+        gl.deleteProgram(line.p);
+        line = undefined;
+      }
       // A restored context: the twins linked ahead are linked again.
       prime(0);
     },

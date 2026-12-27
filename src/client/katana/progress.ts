@@ -9,8 +9,11 @@ import { clamp } from '../../shared/maths/clamp';
 import { trunk } from './trunk';
 import { ease } from '../shape/ease';
 import { lerp } from '../shape/vec';
-import { flowOn, leftover, vary } from './flow';
+import { flowOn, leftover, outOf, vary } from './flow';
 import type { Flow } from './flow';
+import { EASY, HEAVIER, RIBBON, STRAY, isOwn } from './own/data';
+import { ownLunge, ownRoll, ownStroke, ownTrunk } from './own/track';
+import { through } from './stop';
 
 /** The share of the trunk's twist the view turns with in the first person, and the runner's whole body. */
 export const SWAY = 0.2;
@@ -77,12 +80,20 @@ export const poised = (
   prog: number,
   t: number,
   f?: Flow,
+) => through(f, prog, at => poise(p, at, t, f));
+const poise = (
+  p: Pick<PlayerState, 'cut' | 'heavy' | 'charge'>,
+  prog: number,
+  t: number,
+  f?: Flow,
 ) => {
-  const k = stroke(p.cut ?? 0, prog, f);
+  const own = owned(p.cut ?? 0, f);
+  const k = own ? ownStroke(p.cut ?? 0, prog, f) : stroke(p.cut ?? 0, prog, f);
   // Across and up only, and from the strike on: nearer the eye, or wider in the wind-up over the
   // shoulder, the arms would fill the view.
   const big =
-    broad(p.cut ?? 0, prog, BROAD) * (p.heavy ? 1 + (AMPLE - 1) * ample(p.cut ?? 0, prog) : 1);
+    (own ? 1 : broad(p.cut ?? 0, prog, BROAD)) *
+    (p.heavy ? 1 + ((own ? HEAVIER : AMPLE) - 1) * ample(p.cut ?? 0, prog) : 1);
   for (let j = 0; j < 2; j++) {
     k[j] = GUARD[j] + (k[j] - GUARD[j]) * big;
   }
@@ -96,15 +107,27 @@ export const poised = (
     const s = strikeAt(p.cut ?? 0);
     const [up, low] = [swell(prog, 0, s - 0.03), swell(prog, s + 0.03, 1)];
     for (let j = 0; j < 3; j++) {
-      k[j] += OWN * (up * vary(f, j) + low * vary(f, j + 3));
+      k[j] += (own ? STRAY[0] : OWN) * (up * vary(f, j) + low * vary(f, j + 3));
+      k[j + 3] += own ? STRAY[1] * (up * vary(f, j + 6) + low * vary(f, j + 9)) : 0;
     }
-    const w = leftover(f, prog);
-    for (let j = 0; w && j < 6; j++) {
-      k[j] += w * f.off[j];
+    k[5] += outOf(f) ? EASY.ahead * swell(prog, 0, EASY.worn) : 0;
+    for (let j = 0; j < 6; j++) {
+      k[j] += leftover(f, prog, j);
     }
   }
   return k;
 };
+
+/** Whether cut `c` is drawn as his own eyes see it (own/): not an execution's. */
+const owned = (c: number, f?: Flow) => !!f?.own && !f.exec && isOwn(c);
+
+/** The roll of his own view through the cut `p`, radians to the left. */
+export const rolled = (p: Pick<PlayerState, 'cut'>, prog: number, f: Flow): number =>
+  prog >= 0 && owned(p.cut ?? 0, f) ? through(f, prog, at => [ownRoll(p.cut ?? 0, at, f)])[0] : 0;
+
+/** How far his own trunk goes forward under his eye through the cut `p`, metres. */
+export const lunged = (p: Pick<PlayerState, 'cut'>, prog: number, f: Flow): number =>
+  prog >= 0 && owned(p.cut ?? 0, f) ? through(f, prog, at => [ownLunge(p.cut ?? 0, at, f)])[0] : 0;
 
 /** How far the hands of one cut stray from another's, metres. */
 const OWN = 0.012;
@@ -115,10 +138,17 @@ const swell = (x: number, a: number, b: number) => {
 };
 
 /** The trunk's twist, bend and lean (see trunk()) for the cut `p` swings at `prog`: AMPLE_TRUNK times a heavy release's, from its strike on. */
-export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
-  const [c, w] = [p.cut ?? 0, leftover(f, prog)];
-  const k = broad(c, prog, BROAD_TRUNK) * (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(c, prog) : 1);
-  return trunk(c, prog, f).map((v, i) => v * k + (w ? w * f!.off[6 + i] : 0));
+export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) =>
+  through(f, prog, at => bend(p, at, f));
+const bend = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
+  const c = p.cut ?? 0;
+  const own = owned(c, f);
+  const k =
+    (own ? 1 : broad(c, prog, BROAD_TRUNK)) *
+    (p.heavy ? 1 + (AMPLE_TRUNK - 1) * ample(c, prog) : 1);
+  return (own ? ownTrunk(c, prog, f) : trunk(c, prog, f)).map(
+    (v, i) => v * k + leftover(f, prog, 6 + i),
+  );
 };
 
 /**
@@ -127,9 +157,14 @@ export const bent = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Fl
  * blade out of the view, so that twist levels off at OWN_RIGHT (radians; the user, 2026-12-26). The
  * rest, and all of it seen by the others, is bent()'s.
  */
-export const bentOwn = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
-  const v = bent(p, prog, f);
+export const bentOwn = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) =>
+  through(f, prog, at => bendOwn(p, at, f));
+const bendOwn = (p: Pick<PlayerState, 'cut' | 'heavy'>, prog: number, f?: Flow) => {
+  const v = bend(p, prog, f);
   const c = p.cut ?? 0;
+  if (owned(c, f)) {
+    return v;
+  }
   const k =
     c === CUT.RIGHT
       ? 1
@@ -155,12 +190,13 @@ const ample = (cut: number, prog: number) =>
   clamp((prog - strikeAt(cut) + 0.08) / 0.08) * ease((1 - prog) / 0.25);
 
 /** How much of the cut a runner's arms are in at `prog`, 0 in his own carry: out of it over the first sixth and back over the last fifth, unless it is chained there (`f`). */
-export const engaged = (prog: number, f?: Flow) =>
+export const engaged = (prog: number, f?: Flow) => through(f, prog, at => [engage(at, f)])[0];
+const engage = (prog: number, f?: Flow) =>
   prog < 0
     ? 0
     : clamp(
         lerp(ease(prog * 6), 1, f?.from ?? 0) * lerp(ease((1 - prog) * 5), 1, f?.to ?? 0) +
-          leftover(f, prog) * (f?.off[9] ?? 0),
+          leftover(f, prog, 9),
       );
 
 /** The cut `p` is in as drawn at `prog`, told to its flow `f`: once a frame, before it is posed. */
@@ -171,7 +207,9 @@ export const flowing = (
 ) =>
   flowOn(f, p, prog, (cut, at, g) => {
     const q = { cut, heavy: g.heavy };
-    return [...poised(q, at, 0, g), ...bent(q, at, g), engaged(at, g)];
+    // The trunk as it was drawn: a heavy one's twist levels off in his own eyes (bentOwn()).
+    const turned = g.own ? bentOwn(q, at, g) : bent(q, at, g);
+    return [...poised(q, at, 0, g), ...turned, engaged(at, g)];
   });
 
 /**
@@ -189,12 +227,18 @@ const SWEEP = [
   [-0.1, 0.13],
   [-0.08, 0.11],
 ].map(([a, b], c) => [strikeAt(c) + a, strikeAt(c) + b] as const);
+const TRAILS = RIBBON.map(([a, b], c) => [strikeAt(c) + a, strikeAt(c) + b] as const);
 const PARRIED = [0, 2 * PARRY_IN] as const;
 
-/** The stroke a blade is in for its ribbon (Trail.mark()): the parry's sweep, `parry` seconds old, or cut `cut` at `prog`; none out of both. */
+/** The stroke a blade is in for its ribbon (Trail.mark()): the parry's sweep, `parry` seconds old, or cut `cut` at `prog`; none out of both, nor once `f` has it blocked. */
 export const stroking = (
   cut: number,
   prog: number,
   parry: number,
+  f?: Flow,
 ): [at: number, span?: readonly [number, number]] =>
-  parry >= 0 && parry < 2 * PARRY_IN ? [parry, PARRIED] : prog < 0 ? [0] : [prog, SWEEP[cut]];
+  parry >= 0 && parry < 2 * PARRY_IN
+    ? [parry, PARRIED]
+    : prog < 0 || (f?.stop && f.stop.from <= prog)
+      ? [0]
+      : [prog, owned(cut, f) ? TRAILS[cut] : SWEEP[cut]];

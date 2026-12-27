@@ -41,6 +41,7 @@ export const UNIFORMS = [
   'Cb',
   'Sn',
   'Ve',
+  'Vk',
   'Vn',
   'Hv',
   'Pl',

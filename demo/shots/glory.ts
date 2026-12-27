@@ -13,6 +13,7 @@ import { ROLE } from '../../src/shared/kit';
 import { cfg, foeRole, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
+import { feastFrame, feastStaged, feasting, resetFeast } from './feast';
 
 /** Seconds from the reset to the lock: he stands before his foe, his gun in hand. */
 export const BEFORE = 0.25;
@@ -38,6 +39,7 @@ export const amid = (): boolean => !!glory?.amid;
 
 export const resetGlory = () => {
   glory = make();
+  resetFeast();
 };
 
 /** What the fighters hang on is the killer's view alone: seen from outside, the renderer plays both itself (glory/played.ts). */
@@ -52,6 +54,9 @@ export const gloryScene = () => {
 
 /** The two at `st.elapsed`: before the lock, in it, or past the kill. */
 const staged = () => {
+  if (feasting()) {
+    return feastStaged();
+  }
   const [me, foe] = [st.me!, st.foe!];
   const e = Math.round((st.elapsed - BEFORE) * TICK_HZ);
   const from = cfg.glory!.from ?? 2.1;
@@ -79,6 +84,9 @@ export const gloryFrame = (
 ): { eye: Vec3; look: number; pitch: number; roll: number; fov: number } => {
   if (!st.me || !st.foe || !st.own) {
     throw new Error('a glory camera needs cfg.glory');
+  }
+  if (feasting()) {
+    return feastFrame(fov);
   }
   staged();
   const { me, foe } = st;

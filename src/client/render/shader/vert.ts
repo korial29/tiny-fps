@@ -25,6 +25,7 @@ import { SLATE } from '../../ninja/data/mask';
 import { FRAMES } from '../../xeno/data/bend';
 import { SHADE } from '../../hunter/data/paint';
 import { CHITIN_X } from '../../xeno/data/common';
+import { LINE_HEAD, LINE_PUSH } from '../prey/glsl';
 
 // Y > 0 is the sky: a fullscreen triangle from gl_VertexID at depth 1, whose varying P is the view
 // ray (J: the camera's right and up scaled by the field of view, then forward). R places a piece of
@@ -51,13 +52,14 @@ import { CHITIN_X } from '../../xeno/data/common';
 // frame's own vertices it marks (their layer) moved and given their layer back, each frame.
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
+// place() is all of it; main() then pushes the prey's contour out (OUTLINE, prey/glsl.ts).
 export const VERT = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;
 uniform mat4 m,Hh[2];uniform float Y;uniform vec3 J[3];uniform vec4 R[2];
 uniform highp sampler2D Sg;uniform int Sm;uniform ivec4 Sb;uniform vec4 Sq[${2 * Math.max(JOINTS + 2, FRAMES)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc;uniform float Ak,Fz;uniform vec4 Hs;
 out vec3 P,N,Rp;out vec4 C;out float Wa;
 ${INST_VERT_HEAD}//CROWD
-vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
+${LINE_HEAD}vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
 vec4 g(int i){return texelFetch(Sg,ivec2(i&2047,i>>11),0);}
 float sh,ry;vec2 hb;vec3 kr;
 void k(int i,out vec3 x,out vec3 y){
@@ -70,7 +72,7 @@ vec3 t=cross(E.xyz,x);x+=2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xy
 t=cross(E.xyz,y);y+=2.*(E.w*t+cross(E.xyz,t));}
 void fz(){int i=gl_VertexID/3;float h=float(uint(i+1)*0x9e3779b1u%1000u)/1000.,fi=float(i),w=min(1.,Fz*4.);
 if(h<Fz){P=vec3(-1e4);return;}P+=vec3(sin(fi)*.3,1.2*h,cos(fi)*.3)*Fz*Fz;C.xyw+=(vec3(${ARC.join(',')})*(1.-Fz)-C.xyw)*w;if(w>.5)C.z=-2.;}
-void main(){
+void place(){
 Rp=vec3(0);Wa=0.;
 ${INST_VERT_INIT}
 if(Y>.5){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,1,1);P=J[0]*q.x+J[1]*q.y+J[2];N=vec3(0);C=vec4(0);return;}
@@ -109,7 +111,9 @@ ${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;
 crowd();
 #endif
 if(Sm==6)C.xyw=Sc[0]*(c.x+c.y+c.w)*${SHADE.toFixed(4)};fz();gl_Position=m*vec4(P,1);
-${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}`;
+${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}
+void main(){place();
+${LINE_PUSH}}`;
 
 // A fullscreen triangle from gl_VertexID, no buffer.
 export const POST_VERT = `#version 300 es

@@ -5,7 +5,9 @@ import { TAP, swapOf } from '../gun/reload';
 import { ease, span } from '../shape/ease';
 import { cycleOf } from '../gun/rocket/cycle';
 import { pointed } from '../gun/held';
-import { deflect } from '../katana/poses';
+import { GUARD, deflect } from '../katana/poses';
+import { OWN } from '../katana/ward/data';
+import { flungOwn, spent, thrown, wardHold } from '../katana/ward/pose';
 import { poised } from '../katana/progress';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -322,7 +324,19 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
 export const blade = (st: BodyState) => {
   const a = st.w.amp * (1 + SPRINT_SWAY * st.w.sprint);
   const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
-  const k = deflect(poised(st.me ?? {}, Math.max(st.prog, 0), st.clock, st.flow), st.braced);
+  // His guard held up (katana/ward/); his own cut parried goes out of the blade as it is flung aside.
+  const wide = !st.hunter && st.prog < 0 && thrown(st.ward) ? st.ward : undefined;
+  const left = wide ? spent(wide) : 0;
+  const swung =
+    wide && left > 0
+      ? poised({ cut: wide.cut }, wide.prog, st.clock, st.flow).map(
+          (v, i) => GUARD[i] + (v - GUARD[i]) * left,
+        )
+      : poised(st.me ?? {}, Math.max(st.prog, 0), st.clock, st.flow);
+  const k = wardHold(deflect(swung, st.braced), st.hunter ? undefined : st.ward, OWN, st.prog);
+  if (wide) {
+    flungOwn(k, wide);
+  }
   // The guard breathes standing still, but not through a cut.
   const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * +(st.prog < 0));
   const at: Vec3 = [

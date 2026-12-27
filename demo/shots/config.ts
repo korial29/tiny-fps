@@ -22,8 +22,8 @@ export const ROLES: Record<string, number> = {
   xeno: ROLE.XENO,
   hunter: ROLE.HUNTER,
 };
-/** The `zap` foe's class. */
-export const foeRole = ROLES[(cfg.zap ?? cfg.glory)?.role ?? ''] ?? ROLE.MARINE;
+/** The `zap`, `duel` or `glory` foe's class. */
+export const foeRole = ROLES[(cfg.duel ?? cfg.zap ?? cfg.glory)?.role ?? ''] ?? ROLE.MARINE;
 /** The runner's class at the reset: `cfg.role`, absent for an empty map. */
 export const role0 = cfg.role === undefined ? undefined : (ROLES[cfg.role] ?? ROLE.MARINE);
 export const mapKey = cfg.map ?? (role0 === ROLE.ASTRONAUT ? 'tranquility' : 'highline');

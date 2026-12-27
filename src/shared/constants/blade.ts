@@ -42,12 +42,6 @@ export const CUTS = [
 export const [HEAVY, HEAVY_TAP, HEAVY_MAX] = [1.8, 15, 60];
 export const [HEAVY_HP, HEAVY_REACH, HEAVY_ARC] = [2, 0.5, 1.4];
 /**
- * The share of a cut's hp a ninja's katana takes (Kit.blade), its heavy cuts and energy arcs too
- * (the user, 2026-12-24: the ninjas were too strong): he cuts twice as fast as the marine (Kit.haste), whose katana takes it all. A fresh
- * foe takes five plain cuts, four before. A saber lock and an execution are as they were.
- */
-export const NINJA_BLADE = 0.9;
-/**
  * The arc of energy an ARC cut throws: it leaves the eye along the look at ARC_SPEED m/s, flies
  * ARC_RANGE metres at most, stops on the first brush, and meets a body ARC_R metres off its line
  * (it is about 1.5 m wide). The foe it meets is floored: a stumble of FLOOR_TICKS (a second on the
@@ -66,6 +60,17 @@ export const LUNGE_SPEED = 13;
  * by a whole step. The floor's friction (FRICTION) stops it before the strike or just after.
  */
 export const [STEP_IN, STEP_NEAR, STEP_FADE, STEP_ARC] = [0.9, 1.7, 1, 0.5];
+/**
+ * The guard (the user, 2026-12-26: the right button held; gun/guard.ts): a cut that comes from
+ * within GUARD_ARC radians of his look takes nothing and pushes him back at GUARD_PUSH m/s; a
+ * charged one goes through. He runs at GUARD_PACE of his speeds, and does not sprint. Within the
+ * first GUARD_PARRY ticks (0.2 s) it parries: the attacker's cut ends and he stumbles OPEN_TICKS,
+ * thrown back at OPEN_KNOCK m/s. PlayerState.guard counts to GUARD_FULL while it is up; GUARD_DOWN
+ * and the ticks left of GUARD_REST once it is let go.
+ */
+export const [GUARD_ARC, GUARD_PUSH, GUARD_PACE] = [1.1, 5, 0.4];
+export const [GUARD_PARRY, GUARD_FULL, GUARD_DOWN, GUARD_REST] = [12, 20, 32, 24];
+export const [OPEN_TICKS, OPEN_KNOCK] = [36, 3];
 /** The leap's jump (m/s up), from a floor only: 1.4 m up and down in 45 ticks, the blow (LEAP's strike) just before the landing. */
 export const LEAP_SPEED = 7.5;
 /**

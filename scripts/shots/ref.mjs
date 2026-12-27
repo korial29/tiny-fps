@@ -41,6 +41,7 @@ export const HARNESS_FILES = [
   'demo/shots/smite.ts',
   'demo/shots-kit.ts',
   'demo/shots-types.ts',
+  'demo/shots-glory.ts',
   'demo/shots-survival.ts',
   'demo/shots-pins.ts',
   'demo/shots-champion.ts',

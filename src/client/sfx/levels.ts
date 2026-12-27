@@ -32,6 +32,14 @@ export const LOUD: Record<number, number> = {
   [SOUND.KATANA_HIT_B]: 3,
   [SOUND.KATANA_DEEP]: 3,
   [SOUND.KATANA_KILL]: 3,
+  // The blades' glory kills (2026-12-27): steel through a body as loud as the katana's deep cut in it;
+  // the throat up to 4 dB over a cry of pain (A-weighted): it is breath, made out up close.
+  [SOUND.GLORY_BONE]: 3,
+  [SOUND.GLORY_FLESH]: 3,
+  [SOUND.GLORY_DRAWN]: 3,
+  [SOUND.GLORY_NECK]: 3,
+  [SOUND.GLORY_GASP]: 3,
+  [SOUND.GLORY_CHOKE]: 5,
   // The Dictator's (the user, 2026-12-24): a bolt about to fall and his blows told must be heard over
   // the fight, his thunder is about the Tesla gun's crack, the toll of his empty bar over the guns.
   [SOUND.BOSS_WARN]: 2,
@@ -140,4 +148,7 @@ export const GROUP =
   // KAZE_SUMMON to KAZE_DEATH: Kazehime's fight, with the weapons.
   '222222222222222222222222' +
   // KATANA_THRUST_A to KATANA_GUARD: the katana's, with the weapons.
-  '222222222222222222';
+  '222222222222222222' +
+  // GLORY_BONE to GLORY_NECK: the blades' glory kills', with the weapons; the foe's throat with the voices.
+  '22222' +
+  '00';

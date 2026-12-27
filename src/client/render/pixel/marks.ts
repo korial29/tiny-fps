@@ -11,7 +11,7 @@ import type { Vec3 } from '../../mesh';
 import { createRgb } from '../colour';
 import { LINE_ART } from '../prey/data';
 import type { Setter } from '../shader';
-import { CHAMPION_LINE, FOES } from './data';
+import { CHAMPION_LINE, FOES, FOE_WIDE } from './data';
 
 type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
 
@@ -44,6 +44,8 @@ export const createMarks = () => {
   const rgb = createRgb();
   const at = new Float32Array(FOES * 4);
   const teams = new Float32Array(FOES * 3);
+  /** The metres beyond which each foe's line is two pixels wide. */
+  const wides = new Float32Array(FOES);
   const axes = new Float32Array(6);
   const view = new Float32Array(9);
   /** The camera's forward along the ground (Fh, bands.ts): its right turned a quarter round y. */
@@ -71,6 +73,8 @@ export const createMarks = () => {
       at.set([p.x, p.y, p.z, heightOf(p) + 0.3], i * 4);
       teams.set(rgb(gilded?.has(p.id) ? CHAMPION_LINE : (colors.get(p.id) ?? '#888')), i * 3);
       const k = line?.(p.id) ?? 0;
+      // A xeno's prey: all that is left of his glow, so wide as soon as it is mostly yellow.
+      wides[i] = k > 0.5 ? 0 : FOE_WIDE;
       for (let j = 0; k && j < 3; j++) {
         teams[i * 3 + j] += (LINE_ART[j] - teams[i * 3 + j]) * k;
       }
@@ -91,5 +95,5 @@ export const createMarks = () => {
       }
     }
   };
-  return { mark, teams, axes, view };
+  return { mark, teams, wides, axes, view };
 };

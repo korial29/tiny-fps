@@ -31,7 +31,6 @@ import {
   FADE_FAR,
   FADE_NEAR,
   FOES,
-  FOE_WIDE,
   INK_CLOSE,
   INK_DISTANT,
   INK_THIN,
@@ -48,7 +47,7 @@ import { KIND, NOTHING, OCT } from './gbuffer';
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
  * to a foe standing well in front of it takes his team's colour (tm()), outside his dark outline,
  * at any distance; beyond FOE_WIDE, a pixel two steps off or diagonal to him too (nw()), so the
- * line is two pixels wide. A foe's own outline does not fade either.
+ * line is two pixels wide; at any distance on a xeno's prey up close (Pw, marks.ts). A foe's own outline does not fade either.
  * Then each pixel against its four neighbours: the neighbour's distance against where the pixel's
  * own surface, carried on from the opposite neighbour, would put it (linear in the inverse
  * distance), so a floor seen at a grazing angle draws no line; across two kinds of thing, against
@@ -118,7 +117,7 @@ if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(
 `;
 
 export const edgesFrag = (L: Lines = PIXEL_LINES) => `#version 300 es
-precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2],Av[3];out vec4 o;
+precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2],Av[3];uniform float Pw[${FOES}];out vec4 o;
 const vec2 AK[${AO_SAMPLES}]=vec2[${AO_SAMPLES}](${TAPS});
 vec3 ry(vec2 p,vec2 z){vec2 u=p/z*2.-1.;return Av[0]+u.x*Av[1]+u.y*Av[2];}
 ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),0);}
@@ -130,7 +129,7 @@ vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,v
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
 float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
-for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>${FOE_WIDE}.)&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
+for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>Pw[int(kb)-${KIND.FOE}])&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
 if(tk>=0.){o=vec4(tm(Pc[int(tk)-${KIND.FOE}]),0);return;}
 bool lf=k==${KIND.LEAF}.;float f=k>=${KIND.FOE}.?1.:1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
 if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,0);return;}
@@ -151,23 +150,25 @@ export const EDGES_FRAG = edgesFrag();
 
 /** The lines' program, linked on first use and again after a lost context. */
 export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, frag = EDGES_FRAG) => {
-  const use = keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Ax', 'Av'], epoch, u => {
+  const use = keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Pw', 'Ax', 'Av'], epoch, u => {
     gl.uniform1i(u.G, 1);
   });
   /**
    * The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`:
-   * the foes' colours, `axes`: the camera's right and up, `view`: its view rays (marks.ts).
+   * the foes' colours, `wides`: the metres beyond which their line is two pixels wide, `axes`: the camera's right and up, `view`: its view rays (marks.ts).
    */
   const lines = (
     from: Target,
     gb: WebGLTexture,
     to: Target,
     teams: Float32Array,
+    wides: Float32Array,
     axes: Float32Array,
     view: Float32Array,
   ) => {
     const u = use();
     gl.uniform3fv(u.Pc, teams);
+    gl.uniform1fv(u.Pw, wides);
     gl.uniform3fv(u.Ax, axes);
     gl.uniform3fv(u.Av, view);
     gl.bindFramebuffer(gl.FRAMEBUFFER, to.f);

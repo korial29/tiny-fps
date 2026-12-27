@@ -2,6 +2,8 @@
 // up close only a yellow contour is left, src/client/render/prey/). On Highline, on the roof along
 // the long wall (x 14 to 15): he stands west of it and faces south, to the eye at a xeno's height,
 // that many metres off. Never move a camera: add one.
+import { glory } from './glory.mjs';
+
 const AT = [12.6, 26, 172];
 const see = 'xeno';
 const cam = (eye, at, fov = 70) => ({ eye, at, fov, see, settle: 40 });
@@ -29,6 +31,11 @@ export const prey = {
     up: cam([AT[0] - 0.4, 26.2, AT[2] + 2], [AT[0], 27.4, AT[2]]),
     // The wall between them, 3 m apart.
     wall: cam([15.6, 27.6, AT[2]], [AT[0], 27.1, AT[2]]),
+    // The other classes 2 m off: a tail, a hood, dreads, a helmet, each with its weapon in hand.
+    ninja: { ...off(2), as: { role: 'ninja' } },
+    hunter: { ...off(2), as: { role: 'hunter' } },
+    xeno: { ...off(2), as: { role: 'xeno' } },
+    astro: { ...off(2), as: { role: 'astro' } },
     // Without the vision: the same picture before and after.
     plain: { ...off(3), see: undefined },
   },
@@ -75,4 +82,14 @@ export const preyClaw = {
   },
   cams: { clawfp: { fp: { pitch: -0.05, fov: 70, feel: true }, see } },
   defaults: ['clawfp'],
+};
+
+// A glory kill at the lens (glory.mjs's `kick`, by a marine: the page's only one in his eyes) in the
+// xeno's vision: the victim's own colours, his blood, then his corpse. --frames 25 --fps 10
+// --warmup 1 --speed 0, or --frames 150 --fps 60.
+export const preyGlory = {
+  kind: 'standin',
+  page: { ...glory.page, pixel: false },
+  cams: { eyes: { ...glory.cams.eyes, see } },
+  defaults: ['eyes'],
 };

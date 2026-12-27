@@ -792,9 +792,9 @@ const LAZY = {
   // 300 B. Over half of its source is the arms' and the guns' code it shares with the classes and the weapons, which are
   // loaded with it: counted in each. Before 55,040 B: the fists' twist moved in from the classes (58,930 B measured
   // locally; agreed by the user, 2026-12-27).
-  // 62,976 B: the fists' stomp glory kill (glory/stomp/); +3,661 B over 62b007883's 59,010 B, 62,671 B measured
+  // 63,232 B: the fists' stomp glory kill (glory/stomp/); +3,787 B over 62b007883's 59,010 B, 62,797 B measured
   // locally, room left for CI's 300 B; the user agreed to its cost, even above 3 KB, 2026-12-27. Before, 59,392 B.
-  kills: 62_976,
+  kills: 63_232,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

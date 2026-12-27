@@ -1,5 +1,6 @@
 // What a glory kill seen by its killer is made of (docs/WEAPON.md): a Move is numbers alone, keyed
 // on the ticks of the lock, played by glory.ts.
+import type { Vec3 } from '../mesh';
 import type { Cue } from '../sfx/gloryfx';
 
 /** Places are across (the killer's right), ahead (from him to his foe) and up, metres. */
@@ -78,19 +79,25 @@ export interface Spurt {
 }
 
 /** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
+/** Whose head the steel goes through: a man's, a Hunter's on his own bones, a xenomorph's. */
+export type Kin = 'man' | 'hunter' | 'xeno';
+
 export type Arm = 'fists' | 'katana' | 'claws';
 
 /**
  * The blades of the killer's right hand run through a joint of the foe's as drawn (steel.ts), by the share
  * `on`: through the spot `at` of the joint's own frame, by whose body it is, along `way` in that frame; their
- * points `tip` metres past the spot (short of it before they are in), slid `long` times as far out as in a fight.
+ * points `tip` metres past the spot (short of it before they are in). By the share `slid` they are out `long`
+ * times as far as in a fight and `past` metres farther through: a helmet is wider than a head.
  */
 export interface Steel {
   joint: number;
-  at: Readonly<Record<'man' | 'hunter' | 'xeno', Spot>>;
-  way: Spot;
+  at: Readonly<Record<Kin, Spot>>;
+  long: Readonly<Record<Kin, number>>;
+  past: Readonly<Record<Kin, number>>;
+  way: Readonly<Record<Kin, Spot>>;
   tip: Track;
-  long: Track;
+  slid: Track;
   on: Track;
 }
 
@@ -114,6 +121,8 @@ export interface Move {
   view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[]; lean?: Track };
   /** By how much the view and the hands go with the skull of a foe of other bones than a man's (a Hunter's), 0 to 1. */
   follow?: Track;
+  /** How much farther off such a foe the eye is by the same share, and the killer's pelvis from outside, on the stage: his helmet is larger than a head. */
+  taller?: { eye: Vec3; hips: Vec3 };
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };

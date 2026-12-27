@@ -1129,7 +1129,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
 - `temple` (`glory/temple/`): he closes in, stabs both blades through the skull
   from the right, holds the foe's face to his own, alive, about 0.7 s, wrenches
   them out to the right and lets him turn and drop. The blades slide out 1.3
-  times their length for the hold. `temple.test.ts` holds them within 3 cm of the
+  times their length for the hold; 1.72 through a Hunter's helmet, wider than a
+  head, or his locks would hide the points (`Steel.long`, `past`, `Move.taller`). `temple.test.ts` holds them within 3 cm of the
   temples' line and 8 cm out of the far side, in both views, on a marine, a
   Hunter and a xenomorph. Reports: moves `templekill` and `templefoe`. Rendered by
   `npm run shots -- --target glory-temple --cams eyes` (or `both`, `front`,

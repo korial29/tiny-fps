@@ -72,7 +72,7 @@ export const eyes = (role: FoeRole, hits = 0, until: number = LED.LIES): Shot[] 
       mine,
       shown: mine.pos,
       his: { pos: drawn?.(s, pose) ?? s.pos, rot: s.rot },
-      blades: ownBlades(mine, longOf(TEMPLE, e)),
+      blades: ownBlades(mine, longOf(TEMPLE, e, KIN[role])),
       view: g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 }),
     });
   }
@@ -112,14 +112,14 @@ export const outside = (role: FoeRole, hits = 0, until: number = LED.LIES): Shot
       mine,
       shown,
       his: { pos: drawn?.(s, fell) ?? s.pos, rot: s.rot },
-      blades: seenBlades({ pos: shown, rot: mine.rot }, longOf(TEMPLE, e)),
+      blades: seenBlades({ pos: shown, rot: mine.rot }, longOf(TEMPLE, e, KIN[role])),
     });
   }
   return out;
 };
 
 /** Half the width of his skull at the temples, metres. */
-export const HALF = { marine: 0.08, hunter: 0.1, xeno: 0.09 } as const;
+export const HALF = { marine: 0.08, hunter: 0.16, xeno: 0.09 } as const;
 const KIN = { marine: 'man', hunter: 'hunter', xeno: 'xeno' } as const;
 
 /** How the blades cross his skull: how far off each temple they pass, and how far past the far one the points are. */

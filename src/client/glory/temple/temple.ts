@@ -5,7 +5,7 @@ import { CRY, FOE, FOE_CURLS } from './data/foe';
 import { KILLER } from './data/killer';
 import { OUTSIDE } from './data/outside';
 import { AFTER, CUES, CURLS, SPURTS, STEEL, TOUCHES } from './data/touch';
-import { FOLLOW, VIEW } from './data/view';
+import { FOLLOW, TALLER, VIEW } from './data/view';
 
 export const TEMPLE: Move = {
   name: 'temple',
@@ -15,6 +15,7 @@ export const TEMPLE: Move = {
   snapped: WHIP,
   view: VIEW,
   follow: FOLLOW,
+  taller: TALLER,
   killer: KILLER,
   outside: OUTSIDE,
   foe: FOE,

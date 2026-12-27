@@ -4,11 +4,14 @@ import { SOUND } from '../../../sfx/sounds';
 import type { Move, Touch } from '../../types';
 import { OUT, PULL, STAB, THROUGH } from './beats';
 
-/** From his left temple to his right, the near end a little forward as the forearm comes. */
+/** From his left temple to his right, the near end a little forward as the forearm comes. A Hunter's are
+ * level with his helmet's eyes, above the roots of his locks, which would hide the points. */
 export const STEEL: Move['steel'] = {
   joint: J.HEAD,
-  at: { man: [0, 0.11, -0.01], hunter: [0, 0.13, -0.01], xeno: [0, 0.115, 0] },
-  way: [0.97, 0, 0.105],
+  at: { man: [0, 0.11, -0.01], hunter: [0, 0.22, -0.032], xeno: [0, 0.115, 0] },
+  long: { man: 1.303, hunter: 1.721, xeno: 1.303 },
+  past: { man: 0, hunter: 0.121, xeno: 0 },
+  way: { man: [0.97, 0, 0.105], hunter: [0.97, -0.016, 0.026], xeno: [0.97, 0, 0.105] },
   tip: [
     [26, [-0.02]],
     [STAB, [0.09], true],
@@ -20,11 +23,11 @@ export const STEEL: Move['steel'] = {
     [OUT, [-0.09]],
     [OUT + 3, [-0.14]],
   ],
-  long: [
-    [STAB - 1, [1]],
-    [THROUGH, [1.303], true],
-    [PULL, [1.303]],
-    [OUT, [1]],
+  slid: [
+    [STAB - 1, [0]],
+    [THROUGH, [1], true],
+    [PULL, [1]],
+    [OUT, [0]],
   ],
   on: [
     [25, [0]],

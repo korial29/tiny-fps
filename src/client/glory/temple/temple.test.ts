@@ -15,6 +15,8 @@ const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 /** Two kills: the small motions are not the same (types.ts). */
 const SEEDS = [0, 3];
 /** The ticks the points are held out past him, the jolt of the blow over. */
+/** The top of his head over its joint: a Hunter's is his helmet's, metres. */
+const CROWN = { marine: 0.23, hunter: 0.31, xeno: 0.23 };
 const held = ({ e }: { e: number }) => e >= THROUGH + 2 && e <= PULL;
 
 describe.each(FOES)('the blades through the temples of a %s', role => {
@@ -47,7 +49,7 @@ describe.each(FOES)('the blades through the temples of a %s', role => {
         const v = s.view!;
         const [r, u, f] = basis(v.yaw, v.pitch, v.roll);
         const h = 2 * Math.tan(((FOV_DEG + v.fov) * Math.PI) / 360);
-        const [chin, crown] = [0, 0.23].map(y => {
+        const [chin, crown] = [0, CROWN[role]].map(y => {
           const d = sub(add(s.his.pos[J.HEAD], turn(s.his.rot[J.HEAD], [0, y, 0])), v.at);
           const z = dot(d, f);
           expect(Math.abs(dot(d, r) / z / h), `aside at ${s.e}`).toBeLessThan(0.6);

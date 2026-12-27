@@ -11,7 +11,7 @@ import type { Pose, Quat, solve } from '../rig';
 import { along } from '../shape/vec';
 import { STEEL } from './data';
 import { at } from './track';
-import type { Move, Steel } from './types';
+import type { Kin, Move, Steel } from './types';
 
 type Solved = Pick<ReturnType<typeof solve>, 'pos' | 'rot'>;
 /** The middle of the two blades of a body as drawn, from their heels to their points, `long` times as long. */
@@ -33,11 +33,12 @@ export const seenBlades: Blades = ({ pos, rot }, long) =>
     add(pos[J.FOREARM_R], turn(rot[J.FOREARM_R], [x, MOUNT + (y - MOUNT) * long, z])),
   ) as [Vec3, Vec3];
 
-/** How long the blades of `m` are at `e`, to what they are in a fight. */
-export const longOf = (m: Move, e: number): number => (m.steel ? at(m.steel.long, e)[0] : 1);
+/** How long the blades of `m` are at `e` through a `kin`'s head, to what they are in a fight. */
+export const longOf = ({ steel }: Move, e: number, kin: Kin): number =>
+  steel ? 1 + (steel.long[kin] - 1) * at(steel.slid, e)[0] : 1;
 
 /** Whose head it is: a man's, a Hunter's drawn on his own bones, a xeno's. */
-export const kinOf = (rests: Vec3[] | undefined, drawn: boolean): keyof Steel['at'] =>
+export const kinOf = (rests: Vec3[] | undefined, drawn: boolean): Kin =>
   drawn ? 'hunter' : rests === RESTS[SKELETON.XENO] ? 'xeno' : 'man';
 
 const span = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
@@ -46,12 +47,12 @@ const span = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 export interface Foe {
   pos: Vec3[];
   rot: Quat[];
-  kin: keyof Steel['at'];
+  kin: Kin;
 }
 /** The spot the blades go through, and the way they go. */
 export const mark = ({ joint, at: spots, way }: Steel, foe: Foe): [Vec3, Vec3] => [
   add(foe.pos[joint], turn(foe.rot[joint], spots[foe.kin] as unknown as Vec3)),
-  unit(turn(foe.rot[joint], way as unknown as Vec3)),
+  unit(turn(foe.rot[joint], way[foe.kin] as unknown as Vec3)),
 ];
 
 /** Where a limb is held (figure.ts Rooted.held). */
@@ -75,9 +76,10 @@ export const run = (
   if (!steel || share <= 0) {
     return lay();
   }
-  const [to, way] = mark(steel, foe());
-  const past = at(steel.tip, e)[0];
-  const long = longOf(move, e);
+  const through = foe();
+  const [to, way] = mark(steel, through);
+  const past = at(steel.tip, e)[0] + steel.past[through.kin] * at(steel.slid, e)[0];
+  const long = longOf(move, e, through.kin);
   let wrist = along(to, way, past - STEEL.REACH * long);
   let elbow = along(wrist, way, -STEEL.FOREARM);
   // Out of the arm's reach it never settles: the nearest it came is kept.

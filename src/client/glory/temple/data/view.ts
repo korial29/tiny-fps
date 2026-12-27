@@ -10,6 +10,9 @@ export const FOLLOW: Move['follow'] = [
   [112, [0]],
 ];
 
+/** Before a Hunter, whose helmet's crown stays in the picture, his temples within the arm's reach from outside. */
+export const TALLER: Move['taller'] = { eye: [0, 0.01, 0.1], hips: [0, 0.049, 0.09] };
+
 export const VIEW: Move['view'] = {
   eye: [
     [0, [0, -1.35, 1.6]],

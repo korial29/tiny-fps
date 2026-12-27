@@ -72,11 +72,11 @@ import {
   moveOf,
   played,
   seen,
+  slid,
   spurt,
   trail,
   wielding,
 } from '../glory/played';
-import { longOf } from '../glory/steel';
 import { at as trackAt } from '../glory/track';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
@@ -285,10 +285,10 @@ export const classes = {
     createGlory,
     crying,
     keeps,
-    longOf,
     moveOf,
     played,
     seen,
+    slid,
     spurt,
     trackAt,
     trail,

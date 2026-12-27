@@ -53,6 +53,8 @@ const bent = ([b, t, r]: number[]): Quat =>
 export interface Rooted {
   /** Turned to his killer (the foe) rather than the way of the stage. */
   back: boolean;
+  /** What Figure.hips is moved by on the stage. */
+  shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
   /** Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should be then (steel.ts). */
@@ -69,7 +71,7 @@ export const figure = (
   g: Stage,
   base: Pose,
   v: number,
-  { back, neck, held }: Rooted,
+  { back, shift, neck, held }: Rooted,
 ): Pose => {
   const n0 = back ? 20 : 0;
   /** On a xeno's bones: its longer thighs and feet as it kneels. */
@@ -108,7 +110,13 @@ export const figure = (
   if (neck) {
     q.at = add(q.at, sub(neck, solve(q).pos[J.NECK]));
   } else {
-    const to = sub(spot(g, at(fig.hips!, e)), g.o);
+    const to = sub(
+      spot(
+        g,
+        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0)),
+      ),
+      g.o,
+    );
     to[1] += fit * XENO_FIT.hips * low(to[1]);
     const [r, , f] = basis(q.yaw, 0);
     const b = (q.rest ?? RESTS[0])[0];

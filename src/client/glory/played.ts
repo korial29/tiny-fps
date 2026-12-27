@@ -17,7 +17,7 @@ import { KILL, LED, LOOSE, SEEN } from './data';
 import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
 import { armOf, armed, pick } from './moves';
-import { kinOf, run, seenBlades } from './steel';
+import { kinOf, longOf, run, seenBlades } from './steel';
 import type { Hold } from './steel';
 import { at, offOf, over } from './track';
 import type { Move } from './types';
@@ -169,6 +169,9 @@ export const foeLaid = (own: Pose, k: Pick<Played, 'move' | 'fate' | 'e' | 'g'>,
 /** Where a pose's joints are drawn, when they are not the runner's: the Hunter's longer bones under his turns. */
 export type Drawn = (s: ReturnType<typeof solve>, q: Pose) => Vec3[];
 
+/** How long the blades of a killer's move are, to what they are in a fight. */
+export const slid = (k: Played): number => longOf(k.move, k.e, kinOf(k.bones, !!k.drawn));
+
 /** The pose `now` of the body of one of the two, with the move's over it, his own joints `drawn` there. */
 export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const w = share(k);
@@ -192,6 +195,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const pose = (arm?: Hold) =>
     figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
       back: false,
+      shift: k.drawn && move.follow && move.taller?.hips.map(c => c * at(move.follow!, e)[0]),
       held: root => {
         if (arm && root === J.ARM_R) {
           return arm;

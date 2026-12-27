@@ -130,11 +130,14 @@ export const createGlory = (hunter: (id: number) => boolean = () => false): Glor
   };
   const eye = (g: Stage): Vec3 => {
     const { move, e, fate } = k!;
+    const taller = theirs && move.follow ? at(move.follow, e)[0] : 0;
     const from = spot(
       g,
-      at(move.view.eye, e).map((x, i) => x + LOOSE.eye * drift(e, fate, 60 + i)),
+      at(move.view.eye, e).map(
+        (x, i) => x + LOOSE.eye * drift(e, fate, 60 + i) + taller * (move.taller?.eye[i] ?? 0),
+      ),
     );
-    if (!theirs || !move.follow) {
+    if (!taller) {
       return from;
     }
     // The same picture of a larger head: as much farther off it.
@@ -266,7 +269,7 @@ export const createGlory = (hunter: (id: number) => boolean = () => false): Glor
       return {
         w,
         curls: [l, r],
-        long: longOf(move, e),
+        long: longOf(move, e, kinOf(bones.rest, !!theirs)),
         pose: body => {
           const lay = (arm?: Hold) =>
             figure(move.killer, e, own, body, fate, {

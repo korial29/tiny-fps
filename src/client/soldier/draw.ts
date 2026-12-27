@@ -590,7 +590,7 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
-      const slid = r.glory?.killer ? kit.glory.longOf(r.glory.move, r.glory.e) : 1;
+      const slid = r.glory?.killer ? kit.glory.slid(r.glory) : 1;
       if (slid > 1) {
         // A glory kill's blades slide out farther than a fight's, which are part of his arm.
         kit.hunter.slideBlades(out, joints, s.rot, detail, slid);

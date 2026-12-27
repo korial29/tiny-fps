@@ -1154,8 +1154,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   their shins; without them the soles keep their own turn. A touch `off` the head
   goes farther up a Hunter's (`CROWN`), as a laid hand does (`TALLER`). Targets
   `glory-stomp`, `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-stomp-by-hunter`;
-  moves `stompkill` and `stompfoe`. The sweep and the boot on the skull borrow
-  `SOUND.TACKLE` and `SMASH`, for want of sounds of their own.
+  moves `stompkill` and `stompfoe`. The sweep, the boot on the
+  skull and the crush have sounds of their own (`sfx/gore/`, below).
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the

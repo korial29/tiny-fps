@@ -173,7 +173,7 @@ export const CUES: Move['cues'] = [
   [GRAB, SOUND.GRAB, 1, 1.1, 0.9],
   [15, SOUND.GRUNT, 0, 0.8, 0.95],
   [17, SOUND.SWISH, 0, 0.8, 0.85],
-  [SWEEP, SOUND.TACKLE, 1, 1.1, 0.75],
+  [SWEEP, SOUND.GLORY_SWEEP, 1, 1, 1],
   [SWEEP + 1, SOUND.PAIN, 1, 0.8, 0.95, 0, 0, true],
   [HIPS, SOUND.THUD, 1, 1.2, 0.9],
   [HIPS + 1, SOUND.LAND, 0, 0.6, 0.9],
@@ -186,11 +186,11 @@ export const CUES: Move['cues'] = [
   [71, SOUND.EXHALE, 1, 0.5, 1.6],
   [80, SOUND.GRUNT, 0, 1, 0.8],
   [81, SOUND.SWISH, 0, 1, 0.65],
-  [LAND, SOUND.TACKLE, 1, 1.3, 0.5],
+  [LAND, SOUND.GLORY_BOOT, 1, 1, 1],
 ];
 
 export const AFTER: Move['after'] = [
-  [0, SOUND.SMASH, 1, 1.5, 0.85],
+  [0, SOUND.GLORY_CRUSH, 1, 1.3, 1],
   [0.03, SOUND.LAND, 0, 1.2, 0.7],
   // His arm and his heels on the floor (ticks 97 to 102), the boot ground on it, and off.
   [0.15, SOUND.THUD, 1, 0.4, 1.6],

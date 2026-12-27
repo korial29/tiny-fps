@@ -561,6 +561,7 @@ describe('createRenderer', () => {
       muzzle: () => [0, 0, 0] as [number, number, number],
       spun: () => 0,
       tilt: () => 0,
+      lay: () => {},
       head: () => [0, 0, 0] as [number, number, number],
       palms: new Float32Array(32),
       chain: vi.fn(),

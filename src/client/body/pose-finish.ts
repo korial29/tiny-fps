@@ -107,6 +107,11 @@ export const finishPose = (
     st.curls[0] += (curl - st.curls[0]) * st.hold;
     st.fan = 1 + (fan - 1) * st.hold;
   }
+  if (st.laid) {
+    // A glory kill's own body (glory/), over whatever the hands were at.
+    Object.assign(q, st.laid.pose(q));
+    st.curls.forEach((c, i) => (st.curls[i] = c + (st.laid!.curls[i] - c) * st.laid!.w));
+  }
   const posed = solve(q);
   st.wristMuzzle = st.repeating
     ? view(

@@ -258,7 +258,7 @@ export const soldier = (
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
   });
   r.dt = 0;
-  const blade = p.wield && !p.down && !driving(r);
+  const blade = p.wield && (!p.down || !!r.loose) && !driving(r);
   /**
    * The skin `sk` in the pose `at` with the face `face`, the armour cut out of it and the ninja's
    * hood of the build `hood`: posed by the shader (flesh.ts), or drawn into `out`.
@@ -476,6 +476,19 @@ export const soldier = (
             placeHunterPart(out, open, at.pos[J.HEAD], at.rot[J.HEAD]);
           }
         }
+        const hung =
+          rig.skirt && has(J.PELVIS)
+            ? kit.hunter.stripTurns(
+                rig.skirt.strips,
+                rig.skirt.thighs,
+                at.rot,
+                r.t,
+                at === own ? r.skirt : undefined,
+              )
+            : undefined;
+        if (at === own) {
+          r.skirt = hung;
+        }
         for (const piece of rig.pieces) {
           // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
           // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
@@ -505,13 +518,14 @@ export const soldier = (
             }
             continue;
           }
-          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing());
+          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripTurns());
           // a knee cap rides on the bent knee.
-          const [on, q] = piece.strip
-            ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
-            : piece.knee
-              ? kit.hunter.kneeCap(piece.joint, at.pos, at.rot)
-              : [at.pos[piece.joint], at.rot[piece.joint]];
+          const [on, q] =
+            piece.strip && hung
+              ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], hung)
+              : piece.knee
+                ? kit.hunter.kneeCap(piece.joint, at.pos, at.rot)
+                : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
           const long = talonsOf(r);
           if (piece.stub && long < 1) {
@@ -573,7 +587,7 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
-      if (blade) {
+      if (blade && !p.down) {
         const at = (by: typeof s) => {
           const own =
             by === s ? joints : kit.hunter.hunterPose(by.pos, by.rot, [p.x, p.y, p.z], yaw);
@@ -608,8 +622,10 @@ export const soldier = (
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
       const hang = restless(kit.xeno.lashOf(p, r.t), r);
-      const lash =
-        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
+      const lash = kit.glory.trail(
+        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0),
+        r.glory,
+      );
       if (gpu) {
         kit.xeno.bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {

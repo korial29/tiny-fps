@@ -100,7 +100,16 @@ export const wield = (
  * elbow's hinge (toward `pole`'s side when the arm is straight), the forearm's turn about itself
  * half the forearm's and half the wrist's, as a forearm's twist is.
  */
-const seat = (q: Pose, up: Quat, j: number, a: Vec3, e: Vec3, f: Vec3, pole: Vec3, hand: Quat) => {
+export const seat = (
+  q: Pose,
+  up: Quat,
+  j: number,
+  a: Vec3,
+  e: Vec3,
+  f: Vec3,
+  pole: Vec3,
+  hand: Quat,
+) => {
   const [u, v] = [unit(sub(e, a)), unit(sub(f, e))];
   const bend = cross(u, v);
   const h = unit(Math.hypot(...bend) > 1e-3 ? bend : cross(u, mix([0, 0, 0], pole, -1)));

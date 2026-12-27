@@ -110,6 +110,7 @@ export const createBody = (world?: World): Body => {
     },
     blocked: () => block(st.flow),
     grip: k => (st.held = k),
+    lay: laid => (st.laid = laid),
     chain: out => (st.chained = out),
     whirl(out, eye, yaw, pitch, arc) {
       if (!st.me || !st.hook || !hookIn(st.me)) {

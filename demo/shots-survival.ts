@@ -18,7 +18,7 @@ export const { zombieKit } = had(
 export const { setKin } = had(
   import.meta.glob<typeof Kin>('../src/client/survival/crawler/kin.ts', { eager: true }),
 );
-export const { killerOf, victimShot } = had(
+export const { killerOf, victimShot, createSuffering } = had(
   import.meta.glob<typeof Victim>('../src/client/play/victim/victim.ts', { eager: true }),
 );
 export const { createDeathCam } = had(

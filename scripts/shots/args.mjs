@@ -5,7 +5,9 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --target <name>       ninja | marine | astro | hunter | xeno | highline | landfall | tranquility | seraphfall | tesla
   --scene <name>        a preset of the flags below for the target (bowdraw, throw, overhead, fp, idle...);
                         flags given too win over it; \`--scene list\` prints every target's scenes
-  --mode <game mode>    a map's variant in that mode (tranquility in survival has no station or ships)
+  --mode <game mode>    a map's variant in that mode (tranquility in survival has no station or ships);
+                        a runner in survival or deathmatch wears that mode's look
+  --color '#ffffff'     the runner's colour (over the target's own)
   --seed <n>            a generated variant of the map drawn from that seed (src/shared/gen/; targets highline-gen, tranquility-gen, landfall-gen, seraph-gen)
   --palette <n>         with --seed: that seed's layout as drawn, in palette n (gen/highline/data.ts, gen/moon/data.ts, gen/beach/data.ts, gen/seraph/data.ts PALETTES)
   --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/

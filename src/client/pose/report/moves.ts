@@ -67,6 +67,10 @@ export interface Move {
   fends?: [number, Fend][];
   /** The ticks his own cut is blocked at (katana/stop.ts). */
   blocks?: number[];
+  /** One of the two of a fists' glory kill (glory.ts), on a marine or by one. */
+  glory?: 'killer' | 'foe';
+  /** One act seen once, which goes and comes back once or twice: `periodic` is only from the third time round (machine.ts JUDGED). */
+  once?: boolean;
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
   drafts?: (k: number) => Draft[];
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
@@ -175,6 +179,9 @@ const bumped =
   };
 
 const hold = (keys: number) => (): number => keys;
+
+/** On his feet in the open, hands off the keys. */
+const STANDS = { at: [0, 0, 40] as [number, number, number], yaw: NORTH, speed: 0, keys: hold(0) };
 
 /** Seconds the gunner's burst starts and ends at. */
 export const BURST = [1, 5];
@@ -298,6 +305,9 @@ const parried = (press: [number, number, number], at: number) => {
 
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
+  // The fists' glory kill (glory/): the one who kills, the one who dies.
+  glorykill: { ...STANDS, secs: 2.75, glory: 'killer', once: true },
+  gloryfoe: { ...STANDS, secs: 2.75, glory: 'foe', once: true },
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
   gunner: {
     secs: 7.5,
@@ -744,6 +754,7 @@ export const ONLY: Record<string, string[]> = {
   cutparried: [],
   cutchain: [],
   cutchainfast: [],
+  glorykill: ['marine', 'ninja', 'astronaut', 'hunter'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

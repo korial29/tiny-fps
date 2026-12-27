@@ -13,6 +13,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
 import { ease } from './carry';
+import { fallen } from './loose';
 import { driving } from './grasp';
 import { hunterAt } from './hunter';
 import type { HunterLod } from './hunter';
@@ -26,8 +27,11 @@ const grown = (stow: number) => clamp((1 - stow) * GROW - GROW_LATE);
 
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
-  const { out, r, s, lod, gpu, isHunter, ninja, blade, carry } = d;
-  const { p } = r;
+  const { out, r, lod, gpu, isHunter, ninja, blade, carry } = d;
+  const { p, loose } = r;
+  // Fallen out of the hand (loose.ts): drawn whole where it is, even past his death.
+  const s = loose ? fallen(d.s, loose, p.y) : d.s;
+  const size = loose ? 1 : grown(r.stow);
   if (blade) {
     if (!isHunter) {
       sword(out, s.pos[J.HAND_R], s.rot[J.HAND_R], Math.min(lod, 1), r.t, 1, 1, 0, gpu);
@@ -35,15 +39,17 @@ export const armed = (d: Dress) => {
         const [base, tip] = swordEnds(by.pos[J.HAND_R], by.rot[J.HAND_R]);
         return [base, tip];
       };
-      streak(r, s, at, !!r.halt);
+      if (!loose) {
+        streak(r, s, at, !!r.halt);
+      }
     }
   } else if (
     !p.fists &&
     (p.railed || p.ammo >= 0 || p.rifled || p.flaked || p.rocketed || (ninja && !!p.sided)) &&
     // Put away through a parkour move (stowed()): it shrinks into the hand as the first
     // person's does (body/draw.ts), and grows back out of it.
-    grown(r.stow) > 0 &&
-    !p.down &&
+    size > 0 &&
+    (!p.down || !!loose) &&
     !driving(r) &&
     r.pum === undefined
   ) {
@@ -86,7 +92,7 @@ export const armed = (d: Dress) => {
       kit.hunter.drawHarpoon(
         out,
         Math.min(lod, 1) as HunterLod,
-        grip(hunterAt[J.HAND_R] ?? s.pos[J.HAND_R], q),
+        grip((!loose && hunterAt[J.HAND_R]) || s.pos[J.HAND_R], q),
         axes(q),
         0.82,
         1,
@@ -98,10 +104,10 @@ export const armed = (d: Dress) => {
       held(
         out,
         // The Hunter's pistol in his own hand too, as his harpoon.
-        (isHunter && p.sided && hunterAt[J.HAND_R]) || s.pos[J.HAND_R],
+        (isHunter && p.sided && !loose && hunterAt[J.HAND_R]) || s.pos[J.HAND_R],
         s.rot[J.HAND_R],
         Math.min(lod, 1),
-        grown(r.stow),
+        size,
         undefined,
         0,
         kindOf(p),

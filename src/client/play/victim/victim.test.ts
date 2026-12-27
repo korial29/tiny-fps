@@ -3,7 +3,8 @@ import { LOCK_TICKS } from '../../../shared/constants/blade';
 import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { STILL } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
-import { killerOf, victimShot } from './victim';
+import { KILLCAM } from '../killcam';
+import { createSuffering, killerOf, victimShot } from './victim';
 
 const at = (id: number, over: Partial<PlayerState> = {}): PlayerState =>
   ({
@@ -56,5 +57,30 @@ describe('the victim of a glory kill', () => {
     });
     const down = { ...me, lock: 0, down: 80 };
     expect(victimShot(down, killerOf(down, [xeno], beast))).toBeUndefined();
+  });
+});
+
+describe('the fists’ kill suffered', () => {
+  const me = at(2, { lock: 5, foe: 3 });
+  const by = at(3, { lock: 5, foe: 2, z: 1 });
+  /** Seconds the shot is held once he is down. */
+  const held = (falls: boolean) => {
+    const shot = createSuffering(() => falls);
+    expect(shot(me, by, 0.1)).toEqual(victimShot(me, by));
+    let t = 0;
+    while (shot({ ...me, lock: 0, down: 200 }, undefined, 0.1) && t < 5) {
+      t += 0.1;
+    }
+    return t;
+  };
+  it('keeps the kill camera on his fall, another’s gives it back at the kill', () => {
+    expect(Math.abs(held(true) - KILLCAM.HOLD)).toBeLessThan(0.11);
+    expect(held(false)).toBe(0);
+  });
+
+  it('gives it back at once when he is let go of', () => {
+    const shot = createSuffering(() => true);
+    shot(me, by, 0.1);
+    expect(shot({ ...me, lock: 0 }, undefined, 0.1)).toBeUndefined();
   });
 });

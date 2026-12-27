@@ -1,6 +1,7 @@
 import type { Flow } from '../katana/flow';
 import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
+import type { Hung } from '../hunter/strip';
 import type { Ranked } from '../armor/rank/pieces';
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/clock';
@@ -10,6 +11,7 @@ import type { Clinch } from '../duel/clinch';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
+import type { Played } from '../glory/played';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
@@ -31,6 +33,7 @@ import type { Pieces } from '../render/store';
 import type { Trail } from '../katana/trail';
 import type { Out } from '../verts';
 import type { Shaft } from './harpoon';
+import type { Loose } from './loose';
 import type { stance } from './stance';
 
 /**
@@ -42,8 +45,12 @@ export type Look = Choice & { bare?: boolean };
 
 /** What a runner keeps between frames. */
 export interface Runner {
-  /** A fixed pose laid over all the others (the shots harness's posed scenes, demo/shots-pins.ts): never in a match. */
+  /** A pose laid over all the others: a glory kill's foe as his killer sees him (glory/), the shots harness's posed scenes (demo/shots-pins.ts). */
   pin?: (pose: Pose) => Pose;
+  /** And its hands' curls, left and right: empty, his gun put away. */
+  pinned?: number[];
+  /** And his weapon since, falling out of his hand (loose.ts). */
+  loose?: Loose;
   /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
   hold?: Hold;
   /** The player as last seen. */
@@ -152,6 +159,8 @@ export interface Runner {
   nape?: number[];
   /** The swing of a bare-headed Hunter's dreadlocks (hunter/hair.ts). */
   hair?: Swing;
+  /** How the strips under the Hunter's belt hung on his last frame (hunter/strip.ts). */
+  skirt?: Hung;
   /** The muzzle of the long gun in his hands as last drawn, from his feet: where its shots are seen to leave (combat.ts). */
   tip?: Vec3;
   /**
@@ -202,6 +211,10 @@ export interface Runner {
    * `fist`, set while he kneels to fists rather than a katana.
    */
   pum?: number;
+  /** The fists' glory kill he is in, either of the two, and over which body (glory/played.ts): a boss's victim apart, whose killer has `pum`. */
+  glory?: Played;
+  /** His pose as last drawn. */
+  drawn?: Pose;
   prey?: Prey;
   /** The katana's execution (feast.ts lunge()): its swordsman's ticks into the lock, smoothed as `pum`, running on past it for his recovery. */
   exe?: number;

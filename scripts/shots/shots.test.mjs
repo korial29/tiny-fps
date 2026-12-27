@@ -401,7 +401,7 @@ describe('named crops fit some cameras only', () => {
 });
 
 describe('--scene presets', () => {
-  const FLAGS = ['cams', 'set', 'keys', 'frames', 'warmup', 'move', 'speed', 'pin'];
+  const FLAGS = ['cams', 'set', 'keys', 'frames', 'warmup', 'fps', 'move', 'speed', 'pin'];
   const scenes = Object.entries(TARGETS).flatMap(([t, target]) =>
     Object.entries(target.scenes ?? {}).map(([name, flags]) => [`${t} ${name}`, t, name, flags]),
   );

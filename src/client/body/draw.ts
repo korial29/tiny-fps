@@ -218,7 +218,9 @@ export const drawOf =
           const noDisc =
             (!!st.me?.rifled && st.discHeld >= DISC_DRAW.grab) ||
             (!!st.me && (st.me.rifle ?? -1) < 0);
-          if (!(noDisc && part.key.endsWith('Flying disc'))) {
+          // In a glory kill the laser's mount would come across the picture as he stoops (glory/).
+          const across = !!st.laid && part.key.includes('Laser ');
+          if (!across && !(noDisc && part.key.endsWith('Flying disc'))) {
             drawHunterPart(out, part, s, pieces);
           }
         }

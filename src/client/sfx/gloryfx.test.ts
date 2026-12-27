@@ -11,7 +11,8 @@ import {
   FIST_CUES,
   createGloryFx,
 } from './gloryfx';
-import type { Cue } from './gloryfx';
+import type { Cue, MoveCues } from './gloryfx';
+import { MOVES } from '../glory/moves';
 import type { Vec3 } from '../mesh';
 import { SOUND } from './sounds';
 
@@ -29,7 +30,7 @@ const state = (id: number, over: Partial<PlayerState>): PlayerState => ({
   ...over,
 });
 /** The sounds played, with where and how, and the ones put off with their delay. */
-const rig = (xenos: number[] = []) => {
+const rig = (xenos: number[] = [], move?: MoveCues) => {
   const played: [number, Vec3, number, number][] = [];
   const later: [() => void, number][] = [];
   const fx = createGloryFx(
@@ -37,6 +38,7 @@ const rig = (xenos: number[] = []) => {
     id => (id == V ? 1.5 : 1),
     id => xenos.includes(id),
     (f, ms) => later.push([f, ms]),
+    () => move,
   );
   return { fx, played, later };
 };
@@ -83,7 +85,7 @@ describe('the glory kills’ sounds', () => {
     expect(played.map(p => p[0]).slice(0, 3)).toEqual([SOUND.ZAP, SOUND.PAIN, SOUND.THUD]);
   });
 
-  it('plays the fists’ when no katana is in hand: the bound in, the punch in his belly, his cry, the punch down', () => {
+  it('plays the fists’ on a boss when no katana is in hand: the bound in, the punch in his belly, his cry, the punch down', () => {
     const { fx, played } = rig();
     for (let lock = EXEC.TICKS; lock > 0; lock -= 2) {
       fx.frame(pair(lock, 'fist'));
@@ -102,6 +104,17 @@ describe('the glory kills’ sounds', () => {
     // The punch down's whoosh is the last, on the killer.
     expect(played.at(-1)![0]).toBe(SOUND.SWISH);
     expect(played.at(-1)![1]).toEqual([0, 1.3, 0]);
+  });
+
+  it('plays the move’s own cues for the fists’ kill of a man, heard by everyone, and what follows it', () => {
+    const [move] = MOVES;
+    const { fx, played, later } = rig([], move);
+    for (let lock = EXEC.TICKS; lock > 0; lock -= 2) {
+      fx.frame(pair(lock, 'fist'));
+    }
+    fx.frame([state(K, {}), state(V, { z: -1, down: 100 })]);
+    expect(played).toHaveLength(move.cues.reduce((n, c) => n + times(c), 0));
+    expect(later.map(l => l[1])).toEqual(move.after.map(a => a[0] * 1000));
   });
 
   it('does not play late what went before one is seen', () => {

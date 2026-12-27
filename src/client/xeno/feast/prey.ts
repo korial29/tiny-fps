@@ -77,14 +77,14 @@ export const knelt = (q: Pose, f: Vec3, r: Vec3, k: number, side = 0, on = 0) =>
  * The victim's `pose` before the killer whose feet are at `killer`, with `lock` ticks of the
  * execution left, at `t` seconds of his breath: turned to him, then down on his right knee, his left
  * foot ahead, bent over with his hands on his belly, panting, his head shaking no. Over that, his
- * own small motions (suffering()), other ones for the fists' (`fist`) than for the katana's.
+ * own small motions (suffering()).
  */
-export const kneel = (pose: Pose, killer: Vec3, lock: number, t = 0, v = 0, fist = false): Pose => {
+export const kneel = (pose: Pose, killer: Vec3, lock: number, t = 0, v = 0): Pose => {
   const e = into(lock);
   const [turn, k] = [clamp(e / EXECUTE.TURN), kneeling(lock)];
   const [yaw, f, r] = facing(pose.at, killer);
   const q: Pose = { ...pose, yaw: pose.yaw + wrap(yaw - pose.yaw) * turn };
-  const my = suffering(e, v, fist);
+  const my = suffering(e, v);
   if (k <= 0) {
     return my.wince ? wince(q, my.wince) : q;
   }
@@ -98,18 +98,16 @@ export const kneel = (pose: Pose, killer: Vec3, lock: number, t = 0, v = 0, fist
   rot[J.SPINE] = mul(rot[J.SPINE], axis([0, 0, 1], my.tip));
   rot[J.CHEST] = mul(rot[J.CHEST], axis([0, 1, 0], my.twist));
   rot[J.NECK] = mul(rot[J.NECK], axis([0, 0, 1], -0.6 * my.tip));
-  const no = EXECUTE.NO[0] * k * my.no * shaking(t, v);
+  const no = EXECUTE.NO[0] * k * shaking(t, v);
   rot[J.HEAD] = mul(rot[J.HEAD], mul(axis([0, 1, 0], no), axis(X, -my.press)));
   const l = knelt(q, f, r, k, my.side * k, my.on * k);
   // His hands on his belly, the elbows out: the right one first, pressed on the wound, the left one
-  // after it, and off it for a moment (my.hand): to his own knee, or to the killer's wrist.
+  // after it, and off it for a moment (my.hand): to his own knee.
   const [across, ahead, high] = EXECUTE.BELLY;
   const pelvis = l.pos[J.PELVIS];
   const held = (sd: number, u: number) =>
     off(pelvis, r, f, sd * across, ahead + my.clutch, high + u);
-  const grab: Vec3 = fist
-    ? off(l.pos[J.HEAD], r, f, -0.06, 0.2, 0.16)
-    : off(l.pos[J.SHIN_L], r, f, 0.02, 0.03 + 0.1 * my.slip, 0.09 - 0.05 * my.slip);
+  const grab: Vec3 = off(l.pos[J.SHIN_L], r, f, 0.02, 0.03 + 0.1 * my.slip, 0.09 - 0.05 * my.slip);
   limb(q, J.ARM_R, held(1, 0.012), off([0, 0, 0], r, f, 1, 0.2, -0.6), my.right, l);
   limb(
     q,

@@ -1,6 +1,6 @@
 // The executions' victim's own small motions, over his kneel (prey.ts): he winces as the blow comes,
 // folds over it, his hips going down after his chest; he rocks on his knee, catches himself, his
-// breath catches; he is pushed by the hand on his head and pulled by the blade as it comes out.
+// breath catches; he is pulled by the blade as it comes out.
 import { JOINT as J, axis, mul } from '../../rig';
 import type { Pose } from '../../rig';
 import { TAU } from '../../../shared/physics';
@@ -43,55 +43,47 @@ export const shaking = (t: number, v: number): number => {
 };
 
 /** His motions on tick `e` of the lock: shares of EXECUTE's kneel, radians and metres over it. */
-export const suffering = (e: number, v: number, fist: boolean) => {
+export const suffering = (e: number, v: number) => {
   // Rocking on his knee, once he is on it, and still again for the last blow.
   const free = swell(e, HIT + 10, HIT + 20, 76, 86);
   // The katana: its blade drawn out pulls him forward, then he looks up at it as it rises over him,
-  // and bows again. The fists: the hand lands on his head, pushes it down and leans on it.
-  const pull = fist ? 0 : swell(e, HIT + 5, HIT + 9, HIT + 10, HIT + 22);
-  const plead = fist ? 0 : swell(e, 58, 66, 73, 83);
-  const push = fist ? ring(e, 58, 16) : 0;
-  const lean = fist ? ease(clamp((e - 57) / 4)) : 0;
-  // His left hand off his belly: out to his own knee to hold him up, or up at the killer's wrist.
-  const [from, to] = fist ? [63 + 2 * v, 71 + 2 * v] : [50 + 3 * v, 58 + 3 * v];
+  // and bows again.
+  const pull = swell(e, HIT + 5, HIT + 9, HIT + 10, HIT + 22);
+  const plead = swell(e, 58, 66, 73, 83);
+  // His left hand off his belly: out to his own knee to hold him up.
+  const [from, to] = [50 + 3 * v, 58 + 3 * v];
   const hand = swell(e, from, to, 73, 85);
   // It slips, he sags after it and gets hold again.
-  const slip = fist ? 0 : swell(e, to + 1, to + 5, to + 5.5, to + 10);
+  const slip = swell(e, to + 1, to + 5, to + 5.5, to + 10);
   return {
     /** The blow seen coming: his trunk back, his shoulder up, his head aside. */
     wince: swell(e, 12, 25, 28, HIT),
     /** The bow of his trunk and of his neck, as shares of EXECUTE.BOW: folded over the blow, the head after it. */
     bow:
       1 +
-      // Less over the fist: his head would go into the arm.
-      (fist ? 0.3 : 0.7) * swell(e, HIT, HIT + 5, HIT + 7, HIT + 20) +
+      0.7 * swell(e, HIT, HIT + 5, HIT + 7, HIT + 20) +
       0.25 * pull -
       0.22 * plead +
-      0.2 * push +
       0.1 * free * drift(e, v, 1),
     nod:
       1 -
-      2.4 * swell(e, HIT, HIT + 5, HIT + (fist ? 10 : 6), HIT + (fist ? 20 : 15)) +
-      (fist ? 0 : 1.3) * swell(e, HIT + 7, HIT + 14, HIT + 15, HIT + 28) -
+      2.4 * swell(e, HIT, HIT + 5, HIT + 6, HIT + 15) +
+      1.3 * swell(e, HIT + 7, HIT + 14, HIT + 15, HIT + 28) -
       2.4 * plead +
-      0.9 * push +
       0.8 * free * drift(e, v, 2),
-    /** His head pushed down, or lifted to the blade over him (under 0), radians. */
-    press: 0.14 * lean + 0.3 * push + 0.02 * lean * tremble(e, v) - 0.45 * plead,
+    /** His head lifted to the blade over him (under 0), radians. */
+    press: -0.45 * plead,
     tip:
-      free * (0.07 * drift(e, v, 3) + (fist ? 0 : 0.07 * slip)) +
+      free * (0.07 * drift(e, v, 3) + 0.07 * slip) +
       0.1 * ring(e, HIT + 12, 16) * (v < 0.5 ? 1 : -1),
     twist: 0.22 * ring(e, HIT, 18) + free * 0.06 * drift(e, v, 4),
-    /** How far he shakes his head: hardly, with a hand on it. */
-    no: 1 - 0.55 * lean,
     /** His hips over the knee: across and ahead, metres. Driven back by the blow, then settling on it. */
     side: 0.035 * free * drift(e, v, 5) + 0.02 * ring(e, HIT + 12, 16),
     on:
       -0.045 * swell(e, HIT, HIT + 5, HIT + 6, HIT + 18) +
       0.05 * pull +
       0.03 * ring(e, HIT + 11, 14) +
-      free * 0.03 * drift(e, v, 6) +
-      0.02 * push,
+      free * 0.03 * drift(e, v, 6),
     right: ease(clamp((e - HIT - 1) / 8)),
     left: ease(clamp((e - HIT - 3) / 12)),
     hand,

@@ -5,7 +5,7 @@ import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { PALM } from './data';
+import { PALM, TALLER } from './data';
 import { held } from './figure';
 import type { Stage } from './figure';
 import { at, offOf } from './track';
@@ -50,6 +50,10 @@ export const holding = (
     ),
   );
   const rot = frame(mix(ZERO, back, t.limb === J.ARM_R ? 1 : -1), finger);
-  const spot = add(joint, mix(ZERO, own(at(t.lay.palm, e)), size));
+  const palm = mix(ZERO, at(t.lay.palm, e) as Vec3, size);
+  if (t.joint === J.HEAD) {
+    palm[1] += (size - 1) * TALLER;
+  }
+  const spot = add(joint, own(palm));
   return [sub(spot, palmAt(t.limb, ZERO, rot)), rot];
 };

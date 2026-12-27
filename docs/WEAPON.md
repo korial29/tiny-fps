@@ -998,6 +998,11 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   stumble of a second; the burst stops on him, and the next pin waits half a
   second (`TACKLE_COOLDOWN`), so a chain is not three pins. It shrieks as it
   dashes.
+- Vision up close (the user, 2026-12-27; every mode; `src/client/render/prey/`): a prey in sight
+  glows whole from 12 m away (`GLOW_FULL`), as before; nearer, the glow fades and at 3 m
+  (`GLOW_GONE`) only a yellow contour line is left on its own colours, so its face, armour and blood
+  read. Behind a wall it glows at any distance. A corpse in sight within 12 m keeps its colours, as
+  does a player within 3.5 m of a near prey. The Hunter's visions are unchanged.
 - Glory kill (the user, 2026-11-16, after DOOM 2016): an enemy up with 3 hp or
   less (`GLORY_HP`) pulses lightly blue-white in the xenomorph's vision, and "E
   glory kill" shows when one is within 2.5 m and ahead. E there locks the two

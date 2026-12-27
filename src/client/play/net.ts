@@ -11,8 +11,7 @@ import { officerKit } from '../../shared/assassination';
 import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
 import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
-import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
-import { armourRank } from '../armor/rank/pieces';
+import { ROLE, kitOf, roleOf } from '../../shared/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
@@ -35,6 +34,7 @@ import { fended } from '../combat/fend';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
+import { dress } from './dress';
 import { rackSetOf } from '../render/props';
 import type { RackSet } from '../render/props';
 import type { Frags } from '../deathmatch/ranking';
@@ -425,41 +425,11 @@ export const createNet = (
           }),
       );
       tags.forEach((el, id) => label(id, el));
-      // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
-      // gold would mark as a foe's target (the main session, 2026-12-19).
-      const gilded = new Set([...st.bars.keys()].filter(id => id !== m.vip));
-      // The Dictator wears his own robes (dictator/), not the champions' gold; his bar is at the
-      // top in place of one over his head.
-      rd?.gild(gilded);
-      rd?.wear(
-        new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
-        new Map(
-          // In a ranked room his rank too: he wears its armour (armor/rank/). The gilded wear all
-          // of it, whatever their rank (the user, 2026-12-19: their armour is what is gold).
-          st.roster.map(({ id, tone, hair, role, rank }) => [
-            id,
-            {
-              tone,
-              hair,
-              role: roleOf(role, world.def),
-              ...(world.ranked && { rank: armourRank(rank ?? 1, gilded.has(id)) }),
-            },
-          ]),
-        ),
-        st.colors,
-      );
       const own = st.roster.find(p => p.id == m.you);
+      dress(rd, body, world, st, m.you, m.vip);
       st.you = { id: m.you, team: own?.team ?? 0 };
       const build = own?.body ?? 0;
       st.picked = { body: build, tone: own?.tone, hair: own?.hair, role: own?.role };
-      body.wear(
-        own ? buildOf(own, world.def) : 0,
-        own?.tone === undefined ? undefined : TONES[own.tone],
-        roleOf(own?.role, world.def) == ROLE.NINJA,
-        roleOf(own?.role, world.def) == ROLE.XENO,
-        roleOf(own?.role, world.def) == ROLE.HUNTER,
-        world.ranked ? (own?.rank ?? 1) : undefined,
-      );
       // The title screen shows what his id gives where he has picked nothing: his skin and cut as drawn.
       st.worn = {
         body: build,

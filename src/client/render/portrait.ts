@@ -8,7 +8,7 @@ import { HUNTER_GEAR } from '../soldier/data/hunter';
 import type { Look, Runner } from '../soldier/types';
 import type { Offscreen } from './targets';
 import type { Session } from './state';
-import { HUNTER_FRAME, PICTURE_MIN, PORTRAIT } from './shots';
+import { HEAD, HUNTER_FRAME, PICTURE_MIN, PORTRAIT } from './shots';
 import type { Shot } from './shots';
 import type { Renderer } from './types';
 import { arms } from '../weapons/kit';
@@ -21,6 +21,8 @@ export interface PortraitEnv {
   T: Offscreen;
   sunDir: Vec3;
   frame: Renderer['frame'];
+  /** Whether a look can be drawn without a long build (late/wardrobe.ts), which it then queues. */
+  posable: (id: number, build: number, color: string, look?: Look, face?: boolean) => boolean;
 }
 
 /** The pictures to fence (fenceNext()), and each fenced picture's test of its fence. */
@@ -62,7 +64,15 @@ const fenceOf = (gl: WebGL2RenderingContext | null) => {
   };
 };
 
-export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: PortraitEnv) => {
+export const createPortrait = ({
+  canvas,
+  size,
+  S,
+  T,
+  sunDir,
+  frame: draw,
+  posable,
+}: PortraitEnv) => {
   /**
    * The runner each picture last showed, its look (`key`), where he stands and when it was drawn
    * (performance.now(), s): drawn again with the same look, the same runner moves on by the time
@@ -82,6 +92,10 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
   ) => {
     const card = into.getContext('2d');
     if (S.lost || !card || !size()[1]) {
+      return false;
+    }
+    // In a match its pieces come first, a slice a frame: the caller asks again.
+    if (!posable(p.id, build, color, look, inputShot === HEAD)) {
       return false;
     }
     if (look?.role === ROLE.HUNTER) {

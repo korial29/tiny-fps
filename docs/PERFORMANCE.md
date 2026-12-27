@@ -559,6 +559,10 @@ deferred.
    first build takes over about 1 ms, or of which several can be built in one frame (a spawn), is
    warmed at load or in idle time. Warm only what the room can show (a ranked room's armour by
    rank and team colour, nothing of it elsewhere), from the lazy chunk that owns it.
+   In a match under way (a woman or a Hunter who joins, a class changed), `render/late/wardrobe.ts`
+   builds what the newcomer needs in slices of some 4 ms, one a frame, and draws him as he was, or as
+   the map's man, until then. So a new step of `outfit()`, `hunterSteps()`, `fitting()` or `ownSteps()`
+   comes in slices: a generator (`shape/slices.ts`) that yields every few milliseconds.
 6. **Write into the frame's `Verts`, never a new array.** A model takes `out: Out` (`number[] |
    Verts`, `verts.ts`): `out.push(...)` for a few numbers, and for many, `const a = room(out, n)`
    (room for `n` numbers more), writes `a[w++] = …` from `w = out.length`, then `out.length = w`.

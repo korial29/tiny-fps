@@ -1040,7 +1040,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   kill, then hardly chews, and once landed it is still but for its breath (the
   user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
-  not at once): with the katana in hand the same enemies flash, and E on one
+  not at once; drawn so on a boss alone since 2026-12-27, a man is run through:
+  `skewer` below, over the same lock): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
   KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
   `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
@@ -1118,8 +1119,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   after DOOM Eternal's Doomblade, in the killer's own eyes and from outside). A
   `Move` names the weapons it is for (`with`: `claws`, `katana`; none, the
   fists), and the seed picks among the moves of what the killer has in hand
-  (`armOf()`: a Hunter's `wield` is his blades). The katana has no move yet and
-  keeps its execution above; so do the bosses. The weapon stays drawn: `steel`
+  (`armOf()`: a Hunter's `wield` is his blades). The bosses keep
+  their executions above, by any weapon. The weapon stays drawn: `steel`
   says where the blade goes through the foe, and `run()` (`glory/steel.ts`)
   solves the arm from the drawn blades, so they pass where it says on any foe.
   The old cut's pose, trail and view are off meanwhile. The host still tells the
@@ -1135,6 +1136,20 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   Hunter and a xenomorph. Reports: moves `templekill` and `templefoe`. Rendered by
   `npm run shots -- --target glory-temple --cams eyes` (or `both`, `front`,
   `back`, `victim`; `glory-temple-ninja`, `-hunter`, `-xeno`).
+- `skewer` (`glory/skewer/`; the user, 2026-12-27), the katana's on any man: he
+  closes in, stabs low from the hip, the blade in under the ribs and slanting up
+  out of the upper back, both hands on the hilt from tick 39 (`glory/hilt.ts`);
+  the foe hangs folded over it, alive, 0.7 s, then a boot throws him off the blade
+  and onto his back. The katana keeps its true length. He keeps his head, his
+  neck unbroken (`Move.whole`). The flight (`Move.fly`, 2.6 m at most, the slide
+  included) is drawn only: the host leaves the body where he was killed, and a
+  wall or a roof's edge in the way shortens it (`glory/room.ts`).
+  `skewer.test.ts` holds the blade within 5 cm of its mark and at least 15 cm
+  out of his back, off the killer's own body, the hands on the hilt and the sole
+  within 3 cm of the trunk, in both views, on a marine, a Hunter and a xenomorph.
+  Reports: moves `skewerkill` and `skewerfoe`. Rendered by `npm run shots --
+  --target glory-skewer --cams eyes` (or `both`, `front`, `back`, `victim`;
+  `glory-skewer-marine`, a marine's katana, `-ninja`, `-hunter`, `-xeno`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the
@@ -1145,7 +1160,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The xenomorph and the katana's killer watch a glory kill in third person (the user, 2026-11-16;
+- The xenomorph, and the katana's killer of a boss, watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

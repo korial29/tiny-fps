@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { HUMAN } from '../../pose/report/data';
 import { anatomy } from '../../pose/report/limits';
+import { analyse } from '../../pose/report/motion/analyse';
+import { signals } from '../../pose/report/motion/signals';
 import { basis, dot, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J } from '../../rig';
@@ -134,5 +136,11 @@ describe('the one thrown off it', () => {
     expect(-lies[2]).toBeGreaterThan(2);
     expect(dist(lies, film.at(-8)!.his.pos[J.PELVIS])).toBeLessThan(0.05);
     expect(keeps({ move: SKEWER } as Played)).toBe(true);
+  });
+
+  it.each(FOES)('moves no joint as one with the next, as a %s', role => {
+    const { curves, ranges } = signals(outside(role).map(({ his }) => his));
+    const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
+    expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
   });
 });

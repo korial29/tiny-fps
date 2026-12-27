@@ -9,6 +9,7 @@ import { GLORY, crossed } from '../pose/report/glory';
 import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
 import { load, replay } from '../pose/report/run';
+import { setBoss } from '../survival/look';
 import type { Solved } from '../pose/report/angles';
 import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
 import { hunterPose } from '../hunter/animation';
@@ -121,6 +122,9 @@ describe('which kill is a move', () => {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
       expect(moveOf({ ...by, wield: true }, { ...foe, ...boss } as PlayerState)).toBeUndefined();
     }
+    setBoss(foe.id);
+    expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
+    setBoss(undefined);
   });
 
   it('is the weapon’s in hand: the Hunter’s blades have theirs, the fists never draw one', () => {

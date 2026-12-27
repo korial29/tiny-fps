@@ -85,9 +85,9 @@ describe('the xeno’s glory kill in a match', () => {
       snap(GLORY_TICKS - e);
     }
     const [eye, , pitch, , , , , body, , , , self] = seen.last as Drawn;
-    // Over his chest, looking down on him: not the kill camera, metres aside.
+    // On him, looking at his face: not the kill camera, metres aside.
     expect(Math.hypot(eye[0] - at.x, eye[2] - at.z)).toBeLessThan(1.3);
-    expect(pitch).toBeLessThan(-0.3);
+    expect(Math.abs(pitch)).toBeLessThan(0.4);
     expect(body).toBeDefined();
     expect(self?.id).toBe(0);
     expect(seen.vision).toBe(true);

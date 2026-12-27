@@ -1,24 +1,33 @@
-// The xeno's glory kill from its own eyes (the user, 2026-12-27; docs/WEAPON.md): the view rides the
-// head of its body as the others see it, posed here by the same animate() and stance() over the same
-// lock, and its own body is laid in that pose. Its killer's alone: nothing on the wire, and every
+// The xeno's glory kill from its own eyes (the user, 2026-12-27; docs/WEAPON.md): the two are posed here
+// by the animate() and stance() the others see them by, over the same lock; the view is led off its
+// prey's face (lead.ts) and its own body hung under it (hold.ts). Its killer's alone: nothing on the wire, and every
 // other view of the kill is as it was. No DOM.
-import { ROLE } from '../../../../shared/kit';
+import { GLORY_TICKS } from '../../../../shared/constants/health';
+import { TICK_HZ } from '../../../../shared/constants/core';
+import { KITS, ROLE } from '../../../../shared/kit';
 import type { PlayerState } from '../../../../shared/types';
 import type { World } from '../../../../shared/world';
 import type { Laid } from '../../../body/types';
 import { blended } from '../../../glory/figure';
 import type { View } from '../../../glory/glory';
-import { mortal } from '../../../glory/played';
-import { add, basis, dot, mix } from '../../../mesh';
+import type { Stage } from '../../../glory/figure';
+import { mortal, spurt } from '../../../glory/played';
+import { at as keyed } from '../../../glory/track';
+import { kit } from '../../../classes/kit';
+import { add, mix, sub, unit } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
-import { JOINT as J, slerp, turn } from '../../../rig';
-import type { Pose, Quat } from '../../../rig';
+import { JOINT as J, turn } from '../../../rig';
+import type { Pose } from '../../../rig';
 import { ease } from '../../../shape/ease';
 import type { Runner } from '../../../soldier/types';
 import { crawled } from '../../../survival/crawler/kin';
 import { arms } from '../../../weapons/kit';
 import { wrap } from '../helpers';
-import { EYES } from './data';
+import { fateOf } from '../flex';
+import { CURLS, DODGE, EYES, FACE, SPURTS } from './data';
+import { holding } from './hold';
+import { follow, led } from './lead';
+import type { Drawn, Led, Trail } from './lead';
 
 export interface Eyes {
   /** Moves on `dt` seconds with the own player and the others as drawn this frame. */
@@ -29,18 +38,18 @@ export interface Eyes {
   readonly led: boolean;
   /** The player's own view, taken to its head. */
   view(own: View): View;
-  /** The own body in the feast's pose (Body.lay()). */
+  /** The own body under it (Body.lay()). */
   laid(): Laid | undefined;
+  /** His blood at the lens since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
+  bleed(gore: (at: Vec3, n: number, speed: number, dir: Vec3, near?: number) => void): void;
 }
 
-/** The yaw, pitch and roll (basis()) of a head turned by `q`, looking along its -z. */
-export const looking = (q: Quat): [number, number, number] => {
-  const f = turn(q, [0, 0, -1]);
-  const right = turn(q, [1, 0, 0]);
-  const [yaw, pitch] = [Math.atan2(-f[0], -f[2]), Math.asin(Math.max(-1, Math.min(1, f[1])))];
-  const [r, u] = basis(yaw, pitch);
-  return [yaw, pitch, Math.atan2(-dot(right, u), dot(right, r))];
-};
+/** His elbows, his wrists, and his fists or his gun past them. */
+const fists = (his: readonly Vec3[]) =>
+  [J.ARM_L, J.ARM_R].flatMap(j => {
+    const [elbow, wrist] = [his[j + 1], his[j + 2]];
+    return [elbow, wrist, add(wrist, mix([0, 0, 0], unit(sub(wrist, elbow)), DODGE.fist))];
+  });
 
 /** `roleOf` is a player's class. */
 export const createEyes = (world: World | undefined, roleOf: (id: number) => number): Eyes => {
@@ -55,9 +64,15 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
   /** The lock last seen. */
   let lock = 0;
   let pose: Pose | undefined;
-  let at: Vec3 = [0, 0, 0];
-  let look: Quat | undefined;
-  let curls: [number, number] = [0, 0];
+  let trail: Trail | undefined;
+  let view: Led | undefined;
+  let him: Drawn | undefined;
+  /** His joints as drawn. */
+  let his: readonly Vec3[] | undefined;
+  let g: Stage = { o: [0, 0, 0], yaw: 0 };
+  /** Ticks into the kill, its seed, and the drops each spurt has let out. */
+  let [e, fate] = [0, 0];
+  let shed: number[] = [];
 
   return {
     frame(me, others, dt) {
@@ -71,7 +86,12 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         others.find(q => q.id === me.foe && mortal(q) && roleOf(q.id) !== ROLE.XENO);
       if (on) {
         if (!lock || on.id !== foe) {
-          [book, look, foe] = [new Map(), undefined, on.id];
+          [book, trail, foe, shed] = [new Map(), undefined, on.id, []];
+          fate = fateOf(me.id, on.id, me.hits);
+          g = {
+            o: [on.x, on.y, on.z],
+            yaw: Math.atan2(-(on.x - me.x), -(on.z - me.z)),
+          };
         }
         [lock, since, out] = [me.lock!, Infinity, EYES.OUT];
       } else if (lock) {
@@ -98,33 +118,70 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         r.s = arms.stance(r).s;
       }
       const r = book.get(xeno.id)!;
-      const { pos, rot } = r.s!;
       pose = r.drawn;
-      curls = [r.curls[0], r.curls[1]];
-      at = add(pos[J.HEAD], turn(rot[J.HEAD], EYES.AT));
-      look = look ? slerp(look, rot[J.HEAD], 1 - Math.exp(-dt / EYES.EASE)) : rot[J.HEAD];
+      e =
+        r.maul ??
+        GLORY_TICKS - (on ? xeno.lock! : 0) + (Number.isFinite(since) ? since * TICK_HZ : 0);
+      const role = roleOf(foe);
+      const f = prey && book.get(foe)?.s;
+      if (f && prey) {
+        // The Hunter on his own longer bones, as he is drawn.
+        his =
+          role === ROLE.HUNTER
+            ? kit.hunter.hunterPose(
+                f.pos,
+                f.rot,
+                [prey.x, prey.y, prey.z],
+                book.get(foe)!.drawn!.yaw,
+              )
+            : f.pos;
+        const size = KITS[role].size ?? 1;
+        const mid = FACE.map(x => x * size) as Vec3;
+        him = {
+          face: add(his[J.HEAD], turn(f.rot[J.HEAD], mid)),
+          chest: his[J.CHEST],
+          size,
+          arms: fists(his),
+        };
+      }
+      if (him) {
+        trail = follow(trail, him, e, !on, dt);
+        view = led(trail, e, fate, g, [xeno.x, xeno.y, xeno.z], him.size);
+      }
     },
     mine: id => id === foe && (lock > 0 || since < EYES.KEPT),
     get led() {
-      return k > 0 && !!pose;
+      return k > 0 && !!view;
     },
     view(own) {
-      if (!k || !look) {
+      if (!k || !view) {
         return own;
       }
       const w = ease(k);
-      const [yaw, pitch, roll] = looking(look);
       return {
-        at: mix(own.at, at, w),
-        yaw: own.yaw + wrap(yaw - own.yaw) * w,
-        pitch: own.pitch + (pitch - own.pitch) * w,
-        roll: own.roll + (roll - own.roll) * w,
-        fov: own.fov * (1 - w),
+        at: mix(own.at, view.at, w),
+        yaw: own.yaw + wrap(view.yaw - own.yaw) * w,
+        pitch: own.pitch + (view.pitch - own.pitch) * w,
+        roll: own.roll + (view.roll - own.roll) * w,
+        fov: own.fov + (view.fov - own.fov) * w,
       };
     },
     laid() {
-      const [w, p] = [ease(k), pose];
-      return k && p ? { w, curls, pose: own => blended(own, p, w) } : undefined;
+      if (!k || !pose || !view) {
+        return undefined;
+      }
+      const w = ease(k);
+      const held = holding(pose, view, e, fate, g, his);
+      const [l, r] = keyed(CURLS, e);
+      return { w, curls: [l, r], pose: own => blended(own, held, w) };
+    },
+    bleed(gore) {
+      const from = his;
+      if (k && from) {
+        // Its last tick is the kill's own (`since`): what waits for it waits for that.
+        const now = since === Infinity ? Math.min(e, GLORY_TICKS - 0.5) : Math.max(e, GLORY_TICKS);
+        spurt({ move: { spurts: SPURTS }, fate, e: now, g, from: g.o, shed }, () => from, gore);
+      }
     },
   };
 };

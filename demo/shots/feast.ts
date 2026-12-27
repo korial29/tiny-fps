@@ -58,6 +58,7 @@ export const feastFrame = (fov: number) => {
   eyes?.frame(me, [foe], st.dt);
   st.own!.lay(eyes?.laid());
   st.own!.update(me, st.dt, 0, w / h);
+  eyes?.bleed((at, n, speed, dir, near) => st.tracer.gore(at, n, speed, dir, false, near));
   st.tracer.update(st.dt);
   const own = {
     at: [me.x, me.y + eyeHeight(me), me.z] as Vec3,

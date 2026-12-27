@@ -217,7 +217,7 @@ export type Gore = (at: Vec3, n: number, speed: number, dir: Vec3, near?: number
  * eyes, or as the others see it (`far`), out of his head and thrown as wide as they need to see it.
  */
 export const spurt = (
-  k: Pick<Played, 'move' | 'fate' | 'e' | 'g' | 'from' | 'shed'>,
+  k: Pick<Played, 'fate' | 'e' | 'g' | 'from' | 'shed'> & { move: Pick<Move, 'spurts'> },
   pos: () => readonly Vec3[],
   gore: Gore,
   far = false,

@@ -1,30 +1,41 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { GLORY_DASH, GLORY_TICKS } from '../../../../shared/constants/health';
-import { ROLE } from '../../../../shared/kit';
+import { KITS, ROLE } from '../../../../shared/kit';
 import { STILL } from '../../../../shared/physics';
 import { LIMB } from '../../../../shared/types';
 import type { PlayerState } from '../../../../shared/types';
 import type { View } from '../../../glory/glory';
-import { add, basis } from '../../../mesh';
+import { kit } from '../../../classes/kit';
+import { add, basis, dot, mix, sub } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
-import { JOINT as J, axis, mul, rest, solve, turn } from '../../../rig';
+import { JOINT as J, RESTS, SKELETON, rest, solve, turn } from '../../../rig';
 import { animate } from '../../../soldier/animate';
 import { stance } from '../../../soldier/stance';
 import type { Runner } from '../../../soldier/types';
-import { EYES } from './data';
-import { createEyes, looking } from './eyes';
+import { EYES, SKULL } from './data';
+import { createEyes } from './eyes';
 
 const [ME, FOE] = [2, 5];
 const DT = 1 / 60;
-const own: View = { at: [0, 1.6, 0], yaw: 0, pitch: 0, roll: 0, fov: 0 };
+const DEG = 180 / Math.PI;
+const own = (me: PlayerState): View => ({
+  at: [me.x, 1.6, me.z],
+  yaw: 0,
+  pitch: 0,
+  roll: 0,
+  fov: 0,
+});
 const turned = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** The two, `e` ticks into the lock (before it under 0). */
-const pair = (e: number, foe: Partial<PlayerState> = {}): [PlayerState, PlayerState] => {
+/** The two, `e` ticks into the lock (before it under 0), the `hits`th kill. */
+const pair = (e: number, foe: Partial<PlayerState> = {}, hits = 0): [PlayerState, PlayerState] => {
   const on = e >= 0 && e < GLORY_TICKS;
   const z = 1 + 1.1 * (1 - Math.min(Math.max(e / GLORY_DASH, 0), 1));
   const lock = on ? GLORY_TICKS - e : 0;
-  const base = { ...STILL, ground: true, hp: 50, yaw: 0, pitch: 0 } as unknown as PlayerState;
+  const base = {
+    ...STILL,
+    ...{ ground: true, hp: 50, yaw: 0, pitch: 0, hits },
+  } as unknown as PlayerState;
   return [
     { ...base, id: ME, x: 0, y: 0, z, lock, foe: FOE },
     {
@@ -37,30 +48,149 @@ const pair = (e: number, foe: Partial<PlayerState> = {}): [PlayerState, PlayerSt
 };
 
 const roleOf =
-  (role = ROLE.MARINE as number) =>
+  (role: number = ROLE.MARINE) =>
   (id: number) =>
     id === ME ? ROLE.XENO : role;
 
-describe('looking()', () => {
-  it('is the yaw, pitch and roll that basis() makes the same axes of', () => {
-    const q = mul(mul(axis([0, 1, 0], 0.7), axis([1, 0, 0], -0.9)), axis([0, 0, 1], 0.3));
-    const [r, u, f] = basis(...looking(q));
+interface Shown {
+  e: number;
+  v: View;
+  /** The prey's joints as drawn, the middle of his head, and the size of him. */
+  pos: Vec3[];
+  skull: Vec3;
+  rot: NonNullable<Runner['s']>['rot'];
+  size: number;
+  body?: ReturnType<typeof solve>;
+}
+
+/** A whole kill of a `role` as its killer sees it, its prey posed apart as the renderer does. */
+const kill = (role: number, hits = 0): Shown[] => {
+  const eyes = createEyes(undefined, roleOf(role));
+  const book = new Map<number, Runner>();
+  const looks = new Map([ME, FOE].map(id => [id, { role: roleOf(role)(id) }]));
+  const size = KITS[role].size ?? 1;
+  const out: Shown[] = [];
+  for (let e = 0; e < GLORY_TICKS + 90; e++) {
+    const [me, foe] = pair(e, {}, hits);
+    eyes.frame(me, [foe], DT);
+    if (!eyes.led) {
+      break;
+    }
+    animate(book, [foe, me], DT, undefined, undefined, [], undefined, looks);
+    [FOE, ME].forEach(id => (book.get(id)!.s = stance(book.get(id)!).s));
+    const r = book.get(FOE)!;
+    const { rot } = r.s!;
+    const pos =
+      role === ROLE.HUNTER
+        ? kit.hunter.hunterPose(r.s!.pos, rot, [foe.x, foe.y, foe.z], r.drawn!.yaw)
+        : r.s!.pos;
+    const laid = eyes.laid();
+    out.push({
+      ...{ e, v: eyes.view(own(me)), pos, rot, size },
+      skull: add(pos[J.HEAD], turn(rot[J.HEAD], SKULL.map(x => x * size) as Vec3)),
+      body: laid && solve(laid.pose({ ...rest([me.x, 0, me.z], 0), rest: RESTS[SKELETON.XENO] })),
+    });
+  }
+  return out;
+};
+
+const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** How far `p` is from the segment `a` to `b`. */
+const off = (p: Vec3, a: Vec3, b: Vec3) => {
+  const d = sub(b, a);
+  return far(p, mix(a, b, Math.max(0, Math.min(1, dot(sub(p, a), d) / dot(d, d)))));
+};
+/** Where `p` is in a 16:9 picture of 70 degrees, each way from -1 to 1. */
+const seen = (v: View, p: Vec3): [number, number, number] => {
+  const [r, u, f] = basis(v.yaw, v.pitch, v.roll);
+  const d = sub(p, v.at);
+  const t = Math.tan((70 + v.fov) / 2 / DEG) * dot(d, f);
+  return [dot(d, r) / (t * (16 / 9)), dot(d, u) / t, dot(d, f)];
+};
+/** The top and the chin of his head, and its two sides, in the picture. */
+const head = ({ v, skull, rot, size }: Shown) =>
+  (
     [
-      [r, [1, 0, 0]],
-      [u, [0, 1, 0]],
-      [f, [0, 0, -1]],
-    ].forEach(([a, v]) =>
-      turn(q, v as Vec3).forEach((x, i) => expect((a as Vec3)[i]).toBeCloseTo(x, 6)),
-    );
+      [0, 0.13, 0],
+      [0, -0.12, -0.04],
+      [-0.08, 0, 0],
+      [0.08, 0, 0],
+    ] as Vec3[]
+  ).map(p => seen(v, add(skull, turn(rot[J.HEAD], p.map(x => x * size) as Vec3))));
+
+const PREYS = [
+  ['marine', ROLE.MARINE],
+  ['ninja', ROLE.NINJA],
+  ['Hunter', ROLE.HUNTER],
+] as const;
+
+describe.each(PREYS)('the xeno’s eyes over a %s', (_, role) => {
+  let kills: Shown[][] = [];
+  beforeAll(() => {
+    kills = [0, 1, 2].map(hits => kill(role, hits));
+  });
+
+  it('never go into his head or his neck: the near plane stays out of them', () => {
+    for (const x of kills.flat().filter(x => x.e < GLORY_TICKS)) {
+      expect(far(x.v.at, x.skull), `head at ${x.e}`).toBeGreaterThan(0.29 * x.size);
+      expect(off(x.v.at, x.pos[J.NECK], x.pos[J.HEAD]), `neck at ${x.e}`).toBeGreaterThan(0.25);
+    }
+  });
+
+  it('keep the whole of his head in the picture through the struggle, a third to a half of its height', () => {
+    for (const x of kills.flat().filter(x => x.e >= 30 && x.e < 112)) {
+      for (const [a, b, ahead] of head(x)) {
+        expect(ahead).toBeGreaterThan(0.1);
+        expect(Math.abs(a), `across at ${x.e}`).toBeLessThan(1);
+        expect(Math.abs(b), `up at ${x.e}`).toBeLessThan(1);
+      }
+    }
+    for (const k of kills) {
+      const tall = k
+        .filter(x => x.e >= 36 && x.e < 100)
+        .map(
+          x => (0.28 * x.size) / (2 * Math.tan((70 + x.v.fov) / 2 / DEG) * far(x.v.at, x.skull)),
+        );
+      const mean = tall.reduce((a, b) => a + b, 0) / tall.length;
+      expect(mean).toBeGreaterThan(0.33);
+      expect(mean).toBeLessThan(0.5);
+    }
+  });
+
+  it('turn no more than 5 degrees a frame out of the strike, and roll no more than 8', () => {
+    for (const k of kills) {
+      k.forEach(({ e, v }, i) => {
+        expect(Math.abs(v.roll) * DEG, `roll at ${e}`).toBeLessThan(8);
+        if (i && !(e >= 110 && e <= 122)) {
+          const was = basis(k[i - 1].v.yaw, k[i - 1].v.pitch)[2];
+          const cos = dot(was, basis(v.yaw, v.pitch)[2]);
+          expect(Math.acos(Math.min(cos, 1)) * DEG, `turn at ${e}`).toBeLessThan(5);
+        }
+      });
+    }
+  });
+
+  it('hold him by the shoulders, both hands in the picture', () => {
+    for (const x of kills.flat().filter(x => (x.e >= 38 && x.e < 56) || (x.e >= 90 && x.e < 104))) {
+      for (const [hand, his] of [
+        [J.HAND_L, J.ARM_R],
+        [J.HAND_R, J.ARM_L],
+      ]) {
+        const at = x.body!.pos[hand];
+        expect(far(at, x.pos[his]), `hand ${hand} at ${x.e}`).toBeLessThan(0.19);
+        const [a, b, ahead] = seen(x.v, at);
+        expect(ahead).toBeGreaterThan(0.15);
+        expect(Math.max(Math.abs(a), Math.abs(b)), `hand ${hand} at ${x.e}`).toBeLessThan(1.05);
+      }
+    }
   });
 });
 
-describe('the xeno’s eyes over its prey', () => {
-  it('ride the head of the body the others see, its own body in the same pose, then go back to his aim', () => {
+describe('the xeno’s eyes', () => {
+  it('go back to his aim soon after the kill, smoothly', () => {
     const eyes = createEyes(undefined, roleOf());
-    const book = new Map<number, Runner>();
-    const looks = new Map([ME, FOE].map(id => [id, { role: roleOf()(id) }]));
     let last: View | undefined;
+    let over = 0;
     for (let e = -10; e < GLORY_TICKS + 120; e++) {
       const [me, foe] = pair(e);
       eyes.frame(me, [foe], DT);
@@ -68,31 +198,39 @@ describe('the xeno’s eyes over its prey', () => {
         expect(eyes.led).toBe(false);
         continue;
       }
-      if (eyes.led) {
-        animate(book, [foe, me], DT, undefined, undefined, [], undefined, looks);
-        [FOE, ME].forEach(id => (book.get(id)!.s = stance(book.get(id)!).s));
-      }
-      const v = eyes.view({ ...own, at: [me.x, 1.6, me.z] });
-      const secs = (e - GLORY_TICKS) * DT;
-      if (e * DT > EYES.IN + DT && secs < EYES.HOLD) {
-        const s = book.get(ME)!.s!;
-        const at = add(s.pos[J.HEAD], turn(s.rot[J.HEAD], EYES.AT));
-        at.forEach((x, i) => expect(v.at[i]).toBeCloseTo(x, 6));
-        const laid = solve(eyes.laid()!.pose(rest([0, 0, 0], 0)));
-        expect(laid.pos[J.HAND_L]).toEqual(s.pos[J.HAND_L]);
-      }
+      const v = eyes.view(own(me));
       if (last) {
-        // No cut anywhere: 18 cm and 17 degrees a frame at most.
-        expect(Math.hypot(...v.at.map((x, i) => x - last!.at[i]))).toBeLessThan(0.18);
-        expect(Math.abs(turned(v.yaw - last.yaw))).toBeLessThan(0.3);
-        expect(Math.abs(v.pitch - last.pitch)).toBeLessThan(0.26);
+        expect(far(v.at, last.at), `eye at ${e}`).toBeLessThan(0.13);
+        expect(Math.abs(turned(v.yaw - last.yaw))).toBeLessThan(0.1);
       }
       last = v;
+      over = eyes.led ? e : over;
       expect(eyes.mine(FOE)).toBe(true);
     }
-    expect(eyes.led).toBe(false);
+    expect((over - GLORY_TICKS) / 60).toBeLessThan(1.25);
+    expect((over - GLORY_TICKS) / 60).toBeGreaterThan(0.9);
     expect(eyes.laid()).toBeUndefined();
-    expect(eyes.view(own)).toBe(own);
+    const [me] = pair(300);
+    const mine = own(me);
+    expect(eyes.view(mine)).toBe(mine);
+  });
+
+  it('throw his blood at the lens as his head goes, none before the bite', () => {
+    const eyes = createEyes(undefined, roleOf());
+    const drops: [number, number][] = [];
+    for (let e = 0; e < GLORY_TICKS + 60; e++) {
+      const [me, foe] = pair(e);
+      eyes.frame(me, [foe], DT);
+      eyes.bleed((_, n, __, ___, near) => {
+        expect(near).toBeGreaterThan(0.1);
+        drops.push([e, n]);
+      });
+    }
+    const sum = (a: number, b: number) =>
+      drops.filter(([e]) => e >= a && e < b).reduce((n, d) => n + d[1], 0);
+    expect(sum(0, 112)).toBe(0);
+    expect(sum(112, GLORY_TICKS)).toBeGreaterThan(5);
+    expect(sum(GLORY_TICKS, GLORY_TICKS + 6)).toBeGreaterThan(60);
   });
 
   it('leave a boss, another xeno and a lock with a blade to the views they have', () => {

@@ -69,6 +69,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       rd.pin?.(id, pose, curls);
     }
     glory.bleed((at, n, speed, dir, foe, near) => tracer.gore(at, n, speed, dir, beast(foe), near));
+    // The xeno's prey, at its lens (xeno/feast/eyes/).
+    eyes.bleed((at, n, speed, dir, near) => tracer.gore(at, n, speed, dir, false, near));
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
     const loading = s.step < STEPS.length && s.loads.busy(now);
     const painted = rd.frame(

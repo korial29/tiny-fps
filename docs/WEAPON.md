@@ -1134,7 +1134,11 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `Move.snapped` (the tick the neck breaks) keeps the head on, eyes open, on the
   client alone (`keeps()` in `played.ts`, `track()` in `ragdoll/limbs.ts`). Who
   did not see the lock (a late joiner) sees the burst. Only that foe's neck is
-  past a man's range, from that tick on. Targets `glory-twist`, `-ninja`,
+  past a man's range, from that tick on. The turn is the neck's on the
+  collar, the head within 4° of its neck: the jaw is skinned partly to the neck
+  and leaves its place by 1.2 mm a degree between the two. The hands are laid by
+  their palms in the joint's own frame (`Lay`, `grip.ts`), so they go with the
+  head; the snap turns it further than arms can, so it slides through them then. Targets `glory-twist`, `-ninja`,
   `-hunter`, `-xeno` (the foe) and `glory-twist-by-hunter`; moves `twistkill` and
   `twistfoe` in the reports. Its neck cracks with `SOUND.SMASH` played high, for
   want of a sound of its own.

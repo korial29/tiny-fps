@@ -38,12 +38,22 @@ import {
   WRIST_FIT,
 } from './data/hunter';
 import { kit } from '../classes/kit';
+import { whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 
 type HunterViewPart = { key: string; joint: number; orientation: number; vertices: number[] };
 const hunterViewParts = new Map<string, HunterViewPart[]>();
 
+/** Rows of a bracer between two pauses (fitBracer()). */
+const ROWS = 8;
+
 /** The Hunter's equipment that can be seen from the eye: wrists, shoulder, chest and belt. */
-const fitBracer = (source: number[], build: number, joints: Solved, right: boolean): number[] => {
+function* fitBracer(
+  source: number[],
+  build: number,
+  joints: Solved,
+  right: boolean,
+): Slices<number[]> {
   const [hand, fore] = right ? [J.HAND_R, J.FOREARM_R] : [J.HAND_L, J.FOREARM_L];
   const skinOf = body(2, build);
   const [wrist, elbow] = [joints.pos[hand], joints.pos[fore]];
@@ -94,6 +104,7 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
     );
     return { y, mid, half: half.map(h => h * fit) };
   });
+  yield;
   // Neighbouring rings averaged, so the skin's bumps do not dent the tube.
   const even = rings.map((r, j) => {
     const near = rings.slice(Math.max(0, j - 1), j + 2);
@@ -143,6 +154,9 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
   };
   const flip = (n: Vec3): Vec3 => [-n[0], -n[1], -n[2]];
   for (let j = 0; j < rows; j++) {
+    if (j % ROWS == ROWS - 1) {
+      yield;
+    }
     for (let i = 0; i < sides; i++) {
       const corners: [number, number][] = [
         [j, i],
@@ -200,9 +214,11 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
     }
   }
   return out;
-};
+}
 
-export const hunterView = (build: number): HunterViewPart[] => {
+export const hunterView = (build: number): HunterViewPart[] => whole(hunterViewing(build));
+/** hunterView(), in slices: some 24 ms for the refitted bracers. */
+export function* hunterViewing(build: number): Slices<HunterViewPart[]> {
   const key = `1:${build}`;
   const cached = hunterViewParts.get(key);
   if (cached) {
@@ -232,18 +248,19 @@ export const hunterView = (build: number): HunterViewPart[] => {
     'Belt',
     'Flying disc',
   ]);
-  const whole = kit.hunter.hunter(1);
+  const near = yield* kit.hunter.hunting(1);
+  yield;
   // The strips and the tassets under the belt are parts of their own (hunter.ts, stripSwing());
   // in the own view they hang with the belt, one piece.
-  const model: typeof whole = {
-    ...whole,
-    Belt: Object.keys(whole)
+  const model: typeof near = {
+    ...near,
+    Belt: Object.keys(near)
       .filter(name => name.startsWith('Belt'))
-      .flatMap(name => whole[name]),
+      .flatMap(name => near[name]),
   };
-  const parts = Object.entries(model)
-    .filter(([name]) => visible.has(name))
-    .map(([name, source]) => {
+  const parts: HunterViewPart[] = [];
+  for (const [name, source] of Object.entries(model)) {
+    if (visible.has(name)) {
       const joint = at(name);
       const wrist = joint === J.HAND_L || joint === J.HAND_R;
       const orientation = wrist ? (joint === J.HAND_L ? J.FOREARM_L : J.FOREARM_R) : joint;
@@ -261,7 +278,7 @@ export const hunterView = (build: number): HunterViewPart[] => {
       const rotation = joints.rot[orientation];
       const inverse: Quat = [-rotation[0], -rotation[1], -rotation[2], rotation[3]];
       const vertices = bracer
-        ? fitBracer(source, build, joints, joint === J.HAND_R)
+        ? yield* fitBracer(source, build, joints, joint === J.HAND_R)
         : source.slice();
       for (let i = 0; i < vertices.length; i += STRIDE) {
         const [qx, qy, qz, qw] = inverse;
@@ -284,11 +301,13 @@ export const hunterView = (build: number): HunterViewPart[] => {
         vertices[i + 4] = ny + qw * nty + qz * ntx - qx * ntz;
         vertices[i + 5] = nz + qw * ntz + qx * nty - qy * ntx;
       }
-      return { key: `hunter view ${build} ${name}`, joint, orientation, vertices };
-    });
+      parts.push({ key: `hunter view ${build} ${name}`, joint, orientation, vertices });
+      yield;
+    }
+  }
   hunterViewParts.set(key, parts);
   return parts;
-};
+}
 
 /** The shoulder cannon's vertices from its hinge, for the own view, made once. */
 let cannonBuilt: number[] | undefined;

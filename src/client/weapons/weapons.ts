@@ -39,6 +39,7 @@ import { armsSteps } from '../gun/warm';
 import { suits } from '../soldier/suits';
 import { gloves, warmXenoHands } from '../soldier/hands';
 import { warmClaws } from '../body/claws';
+import { ownFitting } from '../body/rehearse';
 import { keepHands } from '../body/glove';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
@@ -73,6 +74,8 @@ export const weapons = {
   PARRY_IN,
   rehearse,
   fitting,
+  // The own body's pieces of a class taken in the match, before he wears it (render/late/).
+  ownFitting,
   armsSteps,
   soldier,
   // A map's space suits dressed at the renderer's warm-up (render/shots.ts warmSteps()).

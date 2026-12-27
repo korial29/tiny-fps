@@ -10,6 +10,9 @@ import { crawled, kindOf } from '../survival/crawler/kin';
 export const emptied = (p: PlayerState, was = false): boolean =>
   crawled(p) || !!holderOf(p.id) || (was && !!p.down) || kindOf(p.id) === KIND.ZOMBIE;
 
+/** `p` with his weapon in hand but none of the host's cuts drawn: a glory kill's own move is (glory/). */
+export const stilled = (p: PlayerState): PlayerState => ({ ...p, swing: 0, charge: 0 });
+
 /** `p` as drawn with bare hands: no weapon out, loading, aimed or lit. */
 export const disarmed = (p: PlayerState): PlayerState => ({
   ...p,

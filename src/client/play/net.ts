@@ -6,7 +6,7 @@ import { decodeSnapshot } from '../../shared/protocol/decode';
 import type { Loads } from './loads';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
-import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
+import type { Choice, PlayerInfo, PlayerState, Snapshot, SocketLike } from '../../shared/types';
 import { officerKit } from '../../shared/assassination';
 import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
@@ -152,7 +152,7 @@ export interface NetDeps {
   announcer: ReturnType<typeof createAnnouncer>;
   taunts: ReturnType<typeof createTaunts>;
   botcam: ReturnType<typeof createWatch>;
-  /** The killers of executions seen under way, and whether with the fists (no katana in hand). */
+  /** The killers of executions seen under way, and whether their kill has its own sounds: the fists', a blade's move (glory/). */
   fisted: Map<number, boolean>;
   /** Tags above the others, by player id. */
   tags: Map<number, HTMLElement>;
@@ -172,7 +172,9 @@ export interface NetDeps {
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
   stop?: (seconds: number) => void;
   /** The own fists' glory kill in his eyes: its banner waits for its end. */
-  glory?: Pick<Glory, 'after'>;
+  glory?: () => Pick<Glory, 'after'> | undefined;
+  /** Whether a kill is a move of glory/, which sounds of its own (sfx/gloryfx.ts). */
+  moved?: (by: PlayerState, foe: PlayerState) => boolean;
 }
 
 /** The roster with each player's rank as the HUD shows it: a ranked room's alone (NetState.ranks). */
@@ -208,6 +210,7 @@ export const createNet = (
     send,
     stop,
     glory,
+    moved,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
   return ({ data }) => {
@@ -380,7 +383,8 @@ export const createNet = (
         st.match = s;
         for (const q of s.players) {
           if (q.exec === EXEC.KILLER && q.lock) {
-            fisted.set(q.id, !q.wield);
+            const foe = s.players.find(o => o.id === q.foe);
+            fisted.set(q.id, !q.wield || (!!foe && !!moved?.(q, foe)));
           }
         }
       }
@@ -562,8 +566,9 @@ export const createNet = (
             line === undefined ? '' : SAID[line],
           );
         // One seen from his own eyes is named once it is over: the words hid the last blow (glory/).
-        if (m.how == FRAG.GLORY && glory) {
-          glory.after(m.who, banner);
+        const seen = m.how == FRAG.GLORY ? glory?.() : undefined;
+        if (seen) {
+          seen.after(m.who, banner);
         } else {
           banner();
         }

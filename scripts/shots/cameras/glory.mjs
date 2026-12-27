@@ -1,7 +1,7 @@
 // The fists' glory kill in its killer's own eyes (src/client/glory/, demo/shots/glory.ts): the foe
 // before him, the lock from 0.25 s after the reset, 88 ticks, the kill, his fall and the gun back up.
 // Fixed cameras, never moved to flatter a result. The scene `kick` plays the whole move at 60 fps.
-const target = (role, foe, move = 'kick') => ({
+const target = (role, foe, move = 'kick', blades = false, katana = false) => ({
   kind: 'standin',
   page: {
     role,
@@ -9,7 +9,7 @@ const target = (role, foe, move = 'kick') => ({
     floor: true,
     pixel: true,
     set: { ammo: 30, mag: 12 },
-    glory: { move, role: foe },
+    glory: { move, role: foe, ...(blades && { blades }), ...(katana && { katana }) },
   },
   cams: {
     // The killer's screen as a match draws it.
@@ -36,6 +36,29 @@ export const glory = target('marine', 'marine');
 export const gloryNinja = target('ninja', 'marine');
 export const gloryHunter = target('hunter', 'marine');
 export const gloryXeno = target('marine', 'xeno');
+/** The Hunter's blades through the temples of each foe (src/client/glory/temple/). */
+export const gloryTemple = target('hunter', 'marine', 'temple', true);
+export const gloryTempleNinja = target('hunter', 'ninja', 'temple', true);
+export const gloryTempleHunter = target('hunter', 'hunter', 'temple', true);
+export const gloryTempleXeno = target('hunter', 'xeno', 'temple', true);
+/** The katana's run through each foe and the boot off it (src/client/glory/skewer/), by a ninja, and by a marine who took one. */
+const skewer = (role, foe) => target(role, foe, 'skewer', false, true);
+export const glorySkewer = skewer('ninja', 'marine');
+export const glorySkewerMarine = skewer('marine', 'marine');
+export const glorySkewerNinja = skewer('ninja', 'ninja');
+export const glorySkewerHunter = skewer('ninja', 'hunter');
+export const glorySkewerXeno = skewer('ninja', 'xeno');
+/** The head cut off and held up for a trophy (src/client/glory/trophy/): by the katana, a ninja's or a marine's, and by the Hunter's blades. */
+const trophy = (role, foe, blades) => target(role, foe, 'trophy', blades, !blades);
+export const gloryTrophy = trophy('ninja', 'marine', false);
+export const gloryTrophyMarine = trophy('marine', 'marine', false);
+export const gloryTrophyNinja = trophy('ninja', 'ninja', false);
+export const gloryTrophyHunter = trophy('ninja', 'hunter', false);
+export const gloryTrophyXeno = trophy('ninja', 'xeno', false);
+export const gloryTrophyBlades = trophy('hunter', 'marine', true);
+export const gloryTrophyBladesNinja = trophy('hunter', 'ninja', true);
+export const gloryTrophyBladesHunter = trophy('hunter', 'hunter', true);
+export const gloryTrophyBladesXeno = trophy('hunter', 'xeno', true);
 
 // The neck twist (glory/twist/), on the same cameras; `kick` in a scene's name is the whole move.
 export const gloryTwist = target('marine', 'marine', 'twist');

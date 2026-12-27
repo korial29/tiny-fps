@@ -54,7 +54,7 @@ import { aside } from './aside';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
-import { chitin, lostOf } from './xeno';
+import { chitin, dome, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH, SLATE } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
@@ -62,6 +62,7 @@ import { NAPE } from '../hunter/data/hair';
 import { seedOf } from '../ready/trunk';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
+import { glory } from '../glory/kit';
 import { worn } from './shinobi';
 import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
@@ -243,15 +244,15 @@ export const soldier = (
   const [pain, roar] = r.deed ? faceOf(r.deed) : [0, 0];
   r.face.update(r.dt, {
     down: p.down > 0,
-    stare: +(!!r.whole && kit.glory.snapped(r.glory)),
+    stare: +!!glory.snapped?.(r.glory),
     hurt: Math.max(r.hurt / HURT, pain),
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
-      noCigar: r.noCigar || (!!r.whole && kit.glory.snapped(r.glory)),
+      noCigar: r.noCigar || !!glory.snapped?.(r.glory),
     }),
-    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar),
+    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar, glory.crying?.(r.glory) ?? 0),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
     grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
     anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
@@ -339,6 +340,7 @@ export const soldier = (
     out,
     r,
     s,
+    top: r.cut?.limb !== LIMB.HEAD ? s : r.cut.prize && placed(r.cut, sink),
     colors,
     lod,
     gpu,
@@ -589,6 +591,11 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
+      const slid = (r.glory?.killer && glory.slid?.(r.glory)) || 1;
+      if (slid > 1) {
+        // A glory kill's blades slide out farther than a fight's, which are part of his arm.
+        kit.hunter.slideBlades(out, joints, s.rot, detail, slid);
+      }
       if (blade && !p.down) {
         const at = (by: typeof s) => {
           const own =
@@ -598,7 +605,11 @@ export const soldier = (
         streak(r, s, at, !!r.halt);
       }
     } else {
-      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing.
+      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing; raw where
+      // steel took its head for a trophy.
+      if (xeno && r.cut?.raw) {
+        colors[REGION.CAP] = RAW;
+      }
       const bs = xeno
         ? r.cut
           ? r.rest
@@ -615,6 +626,12 @@ export const soldier = (
       clad(bs, face, ninja && !helmets ? build : undefined);
       for (const c of (xeno && cuts) || []) {
         c.at = capOf(r.rest ? gash(lod, c.limb)[1] : bs, s);
+        if (c.prize) {
+          // Its head, a trophy in its killer's hand (glory/trophy.ts).
+          const own =
+            gpu && ((sk: Skin, at: typeof s) => clad(sk, undefined, undefined, at, false));
+          piece(out, c, colors, lod, sink, undefined, false, own, gash(lod, c.limb)[1]);
+        }
       }
     }
     if (xeno && r.pool !== undefined) {
@@ -624,10 +641,9 @@ export const soldier = (
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
       const hang = restless(kit.xeno.lashOf(p, r.t), r);
-      const lash = kit.glory.trail(
-        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0),
-        r.glory,
-      );
+      const own =
+        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
+      const lash = glory.trail?.(own, r.glory) ?? own;
       if (gpu) {
         kit.xeno.bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {
@@ -639,6 +655,14 @@ export const soldier = (
         ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
         lostOf(r),
       );
+      if (r.cut?.prize) {
+        dome(
+          placed(r.cut, sink),
+          lod,
+          ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
+          true,
+        );
+      }
     } else if (!isHunter && !dictator && !ninja) {
       // Not on the ninja, who carries no gun with a battery: it came through his side panel.
       rigid('pouch', s.pos[J.PELVIS], s.rot[J.PELVIS], pouch);

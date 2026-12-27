@@ -652,6 +652,34 @@ describe('createRenderer', () => {
       expect(vn(calls.length)).toBe(2);
     });
 
+    it('keeps the world’s depth when it is amid it: the blades of a glory kill, in a skull', () => {
+      const rd = createRenderer(canvas, ROOM);
+      const clears = (amid: boolean) => {
+        const from = calls.length;
+        const view = { width: 1600, height: 900, now: 0, amid };
+
+        rd.frame(
+          [1, 1.6, 1],
+          0,
+          0,
+          [],
+          new Map(),
+          createEffects(),
+          [],
+          body(),
+          undefined,
+          undefined,
+          [],
+          undefined,
+          undefined,
+          view,
+        );
+        return calls.slice(from).filter(c => c[0] == 'clear' && c[1] == K('DEPTH_BUFFER_BIT'))
+          .length;
+      };
+      expect(clears(true)).toBe(clears(false) - 1);
+    });
+
     it('is not drawn, and costs no clear, when it has nothing to show', () => {
       const rd = createRenderer(canvas, ROOM);
       rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], body(vi.fn()));

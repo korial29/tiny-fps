@@ -5,16 +5,20 @@ import { GORE } from '../beams/constants';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { force, MOVES } from './moves';
+import type { Arm } from './types';
 
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hits: 0, wield: false, ...o }) as PlayerState;
+/** What the killer has in hand. */
+let arm: Arm = 'fists';
 type Kill = ReturnType<typeof createGlory>;
 /** Plays a kill at 60 fps, the lock let go of at `off`. */
 const play = (see: (g: Kill, e: number) => void, off: number = KILL) => {
-  const g = createGlory();
+  const g = createGlory(() => arm === 'claws');
+  const wield = arm !== 'fists';
   for (let e = 0; e <= LED.LIES; e++) {
     const lock = e < off ? EXEC.TICKS - e : 0;
-    const me = player({ id: 1, z: 0.85, lock, foe: 2, exec: lock ? EXEC.KILLER : 0 });
+    const me = player({ id: 1, z: 0.85, lock, foe: 2, exec: lock ? EXEC.KILLER : 0, wield });
     g.frame(me, [player({ id: 2, lock, foe: 1, down: e < KILL ? 0 : 300 })], 1 / 60);
     see(g, e);
   }
@@ -22,7 +26,8 @@ const play = (see: (g: Kill, e: number) => void, off: number = KILL) => {
 
 describe('the blood of a kill in its killer’s eyes', () => {
   afterEach(() => force());
-  const shed = (name: string, off?: number) => {
+  const shed = (name: string, off?: number, held: Arm = 'fists') => {
+    arm = held;
     force(name);
     const out: number[] = [];
     play((g, e) => {
@@ -53,12 +58,12 @@ describe('the blood of a kill in its killer’s eyes', () => {
   });
 
   it.each(MOVES)('never has more drops in the air than the tracer keeps in the $name', m => {
-    const n = shed(m.name);
+    const n = shed(m.name, undefined, m.with?.[0]);
     const lives = Math.ceil(GORE * 60);
     n.forEach((_, e) => expect(sum(n.slice(Math.max(e - lives, 0), e + 1))).toBeLessThan(192));
   });
 
   it.each(MOVES)('has no burst when the lock is let go of before it in the $name', m => {
-    expect(sum(shed(m.name, 50).slice(50))).toBe(0);
+    expect(sum(shed(m.name, 50, m.with?.[0]).slice(50))).toBe(0);
   });
 });

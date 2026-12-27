@@ -158,3 +158,5 @@ export const JAW_STEPS = [
  * 0 on all fours and near 0 biting before).
  */
 export const NAPE = [0.35, 0.75];
+/** The neck's column under a cut head, in the head joint's frame: within X of its middle and before Z, metres; the share LEFT of what hangs lower than UNDER. */
+export const STUMP = { X: 0.045, Z: 0.1, UNDER: -0.05, LEFT: 0.12 } as const;

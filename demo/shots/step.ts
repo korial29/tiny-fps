@@ -41,7 +41,7 @@ import {
 import { landingOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
-import { gloryFrame, gloryScene } from './glory';
+import { amid, gloryFrame, gloryScene } from './glory';
 import { posed as fed } from './feast';
 import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
@@ -389,7 +389,7 @@ export const step = (cam: Cam & Fly) => {
           rtsDraw?.(v);
         })(cam.gun)
       : rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))),
-    { width: w, height: h, now: st.now },
+    { width: w, height: h, now: st.now, ...(first && 'glory' in cam && { amid: amid() }) },
   );
   if (champion && st.foe) {
     champion.frame(st.me, st.foe, eye);

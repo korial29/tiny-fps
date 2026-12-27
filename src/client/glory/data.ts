@@ -26,6 +26,9 @@ export const LED = {
   CUT: 10,
 } as const;
 
+/** Ticks between two frames of the moves run through at load (warm.ts). */
+export const WARM = { step: 4 } as const;
+
 /** The kill seen from outside (played.ts). Ticks after the kill, unless said. */
 export const SEEN = {
   /** The killer goes back to his own pose from LEAVE on if he walks (over WALK m/s), else from STAY; in QUICK ticks, or SLOW. */
@@ -46,6 +49,11 @@ export const SEEN = {
   /** A dead xeno's tail comes down over these ticks past the kill, turned out to his side and curled on the floor (Lash). */
   LIMP: [3, 24],
   TRAIL: [0, 2, 0, 0, 0.8, 0, 0.25, 0, 0],
+  /**
+   * The same for one flat on his front, his rump to the sky: down over it and along the floor beside
+   * his legs. No hook, which stood the tip up and swayed with the clock: a dead tail lies still.
+   */
+  PRONE: [-0.4, 2, 0, 0, 0, -1.2, 0.1, 0, 0],
 } as const;
 
 /** How far the wrist of a laid hand goes, degrees: toward its back, and toward the little finger (a man's range, a little inside). */
@@ -59,6 +67,31 @@ export const TALLER = 0.35;
 
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
 export const NECK = [0.13, 0.2] as const;
+
+/** A blade through the foe (steel.ts): how far its point is from the wrist, and the wrist from the elbow, for the first pass, metres; the passes after it, and what a radian off its way weighs, metres. */
+export const STEEL = {
+  REACH: 0.274,
+  FOREARM: 0.26,
+  PASSES: 9,
+  SKEW: 0.15,
+  EASE: [0.7, 0.5],
+} as const;
+
+/** The katana in both hands (hilt.ts): how many times the arms are laid, each hand turned round the grip as its forearm then comes. */
+export const HILT = { PASSES: 4 } as const;
+
+/** How far out a hand on the skull is held by a helmet (trophy.ts), metres: the astronaut's, and the ranked marine's. */
+export const HELM = { space: 0.055, combat: 0.03 } as const;
+
+/** The way a thrown foe needs clear (room.ts), metres: his length past his hips, half his width, the heights looked along, the steps his floor is looked for at, from how far over it, and how far off level it may be. */
+export const ROOM = {
+  length: 1,
+  half: 0.25,
+  heights: [0.3, 1.1],
+  step: 0.25,
+  over: 0.5,
+  level: 0.12,
+} as const;
 
 /** What no key says: how far the parts wander (degrees, metres), a strain's tremor and a breath's heave (degrees). */
 export const LOOSE = {

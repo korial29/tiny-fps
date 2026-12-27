@@ -14,6 +14,8 @@ export type Solved = ReturnType<typeof solve>;
 export interface Laid {
   w: number;
   curls: readonly [number, number];
+  /** How much farther than in a fight the Hunter's blades are slid out, 1 as far. */
+  long?: number;
   /** The own pose with it laid over, by that share. */
   pose(own: Pose): Pose;
 }

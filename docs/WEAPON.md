@@ -1055,7 +1055,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   kill, then hardly chews, and once landed it is still but for its breath (the
   user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
-  not at once): with the katana in hand the same enemies flash, and E on one
+  not at once; drawn so on a boss alone since 2026-12-27, a man gets
+  `skewer` or `trophy` below, over the same lock): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
   KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
   `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
@@ -1147,6 +1148,71 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   The banner "glory kill!" and the kill's mark on the crosshair wait for the
   follow-through (`LED.SAY`).
   The foe's weapon falls out of his hand (`soldier/loose.ts`).
+- The Hunter's wrist blades have glory kills of their own (the user, 2026-12-27:
+  after DOOM Eternal's Doomblade, in the killer's own eyes and from outside). A
+  `Move` names the weapons it is for (`with`: `claws`, `katana`; none, the
+  fists), and the seed picks among the moves of what the killer has in hand
+  (`armOf()`: a Hunter's `wield` is his blades). The bosses keep
+  their executions above, by any weapon. The weapon stays drawn: `steel`
+  says where the blade goes through the foe, and `run()` (`glory/steel.ts`)
+  solves the arm from the drawn blades, so they pass where it says on any foe.
+  The old cut's pose, trail and view are off meanwhile. The host still tells the
+  kill as `LIMB.HEAD`; a move with `snapped` leaves the foe his head (`keeps()`).
+  In the killer's eyes the body is then drawn without clearing the depth
+  (`FrameView.amid`), so that the skull hides the blades inside it.
+- `temple` (`glory/temple/`): he closes in, stabs both blades through the skull
+  from the right, holds the foe's face to his own, alive, about 0.7 s, wrenches
+  them out to the right and lets him turn and drop. The blades slide out 1.3
+  times their length for the hold; 1.72 through a Hunter's helmet, wider than a
+  head, or his locks would hide the points (`Steel.long`, `past`, `Move.taller`). `temple.test.ts` holds them within 3 cm of the
+  temples' line and 8 cm out of the far side, in both views, on a marine, a
+  Hunter and a xenomorph. Reports: moves `templekill` and `templefoe`. Rendered by
+  `npm run shots -- --target glory-temple --cams eyes` (or `both`, `front`,
+  `back`, `victim`; `glory-temple-ninja`, `-hunter`, `-xeno`).
+- `skewer` (`glory/skewer/`; the user, 2026-12-27), the katana's on any man: he
+  closes in, stabs low from the hip, the blade in under the ribs and slanting up
+  out of the upper back, both hands on the hilt from tick 39 (`glory/hilt.ts`);
+  the foe hangs folded over it, alive, 0.7 s, then a boot throws him off the blade
+  and onto his back. The katana keeps its true length. He keeps his head, his
+  neck unbroken (`Move.whole`). The flight (`Move.fly`, 2.6 m at most, the slide
+  included) is drawn only: the host leaves the body where he was killed, and a
+  wall or a roof's edge in the way shortens it (`glory/room.ts`).
+  `skewer.test.ts` holds the blade within 5 cm of its mark and at least 15 cm
+  out of his back, off the killer's own body, the hands on the hilt and the sole
+  within 3 cm of the trunk, in both views, on a marine, a Hunter and a xenomorph.
+  Reports: moves `skewerkill` and `skewerfoe`. Rendered by `npm run shots --
+  --target glory-skewer --cams eyes` (or `both`, `front`, `back`, `victim`;
+  `glory-skewer-marine`, a marine's katana, `-ninja`, `-hunter`, `-xeno`).
+- `trophy` (`glory/trophy/`; the user, 2026-12-27), the katana's and the Hunter's
+  blades' both, drawn by the lock's seed against `skewer` or `temple`: his open
+  left hand shuts on the foe's skull (tick 25) and hauls him up by it, the steel
+  rests on the bared throat from tick 65, and one draw takes the head off in the
+  hand. He holds it up face to face while the body goes down on its knees and
+  over, then lowers it and lets it go (tick 121). The cut piece hangs by the hand
+  (`Piece.prize`, `ragdoll/limbs.ts`) and falls as any other from there; it is
+  let go of at once when its killer walks off, dies or puts the weapon away, and
+  is gone with a foe who comes back. Drawn only, nothing on the wire: the host
+  tells `LIMB.HEAD` as before. The move is shared but for the right arm, its steel
+  and the turn of the left hand (`Move.trophy`, `Steel.drag`). The cut is raw, dark red
+  (`Piece.raw` in `ragdoll/limbs.ts`), on the neck and under the head, where any
+  other head cut off by the katana or the Hunter's blades glows (the user, 2026-12-27).
+  `trophy.test.ts` holds the palm within 2 cm of the skull, the head still in the
+  hand over the cut (1 cm), the edge within 2 cm of the stump and off his own
+  arm, and the face within 25 degrees of the eye. Reports: moves `trophykill`,
+  `trophybladeskill`, `trophyfoe`. Rendered by `npm run shots -- --target
+  glory-trophy --cams eyes` (and `glory-trophy-blades`; `both`, `front`, `back`,
+  `victim`, `side`).
+- All the moves are in a lazy chunk, `kills` (`glory/kit.ts`; see
+  [lazy chunks](ARCHITECTURE.md#lazy-chunks)), in before the match starts; without it
+  a kill is drawn as before them and watched from outside.
+- The blades' moves have sounds of their own (the user, 2026-12-27; `sfx/gore/`,
+  forged as the katana's, `sfx/katana/forge.ts`; the throat, `GASPED` and `CHOKED`,
+  in `sfx/voices.ts`): `GLORY_BONE` through a skull, cracked twice, 3 ticks apart;
+  `GLORY_FLESH` through a trunk, the guard home 4 ticks in; `GLORY_DRAWN` out of
+  him, the blade free and ringing 8 ticks in at rate 1; `GLORY_WRITHE` as he shifts
+  on it; `GLORY_GASP`, then `GLORY_CHOKE`, his breath, in his own voice's rate;
+  `GLORY_NECK` for a neck cut through (`trophy`, both weapons). Cue each on the tick
+  its first contact is drawn. `gore.test.ts` holds these times to the moves' beats.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the
@@ -1168,7 +1234,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by
   `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
   `feast-eyes-hunter`).
-- The katana's killer, and the xenomorph over a boss, watch a glory kill in third person (the user, 2026-11-16;
+- The xenomorph's and the katana's killer of a boss watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

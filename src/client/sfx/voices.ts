@@ -27,6 +27,8 @@ export type Cry = {
   F: number[][];
   /** Seconds where the voice stops dead, a breath let out after it; 0 fades it out over `fade` s. */
   choke: number;
+  /** How strong that breath is; 1.5 when absent. */
+  air?: number;
   fade: number;
   /** The peak of the samples. */
   vol: number;
@@ -104,12 +106,53 @@ export const MOANED: Cry = {
   seed: 60,
 };
 
-/** The death cries by SOUND id. */
+/**
+ * A foe run through (the glory kills, the user, 2026-12-27): the breath struck out of him, "hkh", his
+ * voice no more than a creak that shuts at once. Mostly breath, so that it fits any throat.
+ */
+export const GASPED: Cry = {
+  len: 0.38,
+  hz: [120, 150, 105, 60],
+  up: 0.02,
+  hold: 0.06,
+  vib: [9, 0.05],
+  shim: 0.6,
+  rasp: 0.8,
+  breath: [2.2, 2.2],
+  F: [
+    [520, 430, 120, 1],
+    [1350, 1150, 160, 0.8],
+    [2500, 2300, 240, 0.45],
+    [3700, 3400, 400, 0.25],
+  ],
+  choke: 0.13,
+  air: 9,
+  fade: 0.2,
+  vol: 0.8,
+  seed: 61,
+};
+
+/** Hanging on the steel: a strangled rattle in the throat, its pulses told apart, that gives out. */
+export const CHOKED: Cry = {
+  ...GASPED,
+  len: 0.5,
+  hz: [46, 62, 52, 30],
+  up: 0.08,
+  hold: 0.2,
+  breath: [1.3, 2.4],
+  choke: 0,
+  fade: 0.34,
+  seed: 62,
+};
+
+/** The death cries by SOUND id, and the throat of a foe run through. */
 export const CRIES: Record<number, Cry> = {
   [SOUND.DEATH]: HIS,
   [SOUND.HER_DEATH]: HERS,
   [SOUND.GROAN]: GROANED,
   [SOUND.HER_GROAN]: MOANED,
+  [SOUND.GLORY_GASP]: GASPED,
+  [SOUND.GLORY_CHOKE]: CHOKED,
 };
 
 /** The flow through the folds over a period: opening over 40 %, shut over 16 %, closed the rest. */
@@ -165,7 +208,7 @@ export const scream = (c: Cry = HIS): Float32Array => {
       Math.min(1, t / 0.008) *
       (c.choke ? Math.max(0, 1 - (t - c.choke) / 0.015) : Math.min(1, ((c.len - t) / c.fade) ** 2));
     // The breath let out after a choke.
-    const air = c.choke && t > c.choke ? 1.5 * Math.exp(-(t - c.choke) / 0.07) : 0;
+    const air = c.choke && t > c.choke ? (c.air ?? 1.5) * Math.exp(-(t - c.choke) / 0.07) : 0;
     const x = (fold + breath) * (1 - 0.5 * fall) * on + rand() * air;
     let y = 0;
     for (let k = 0; k < 4; k++) {

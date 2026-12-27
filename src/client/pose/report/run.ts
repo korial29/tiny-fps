@@ -20,6 +20,7 @@ import { coldGun, man, sit } from '../../../shared/assault/gun';
 import type { AssaultDef } from '../../../shared/assault/types';
 import { mounted } from '../../assault/gun/rider';
 import { loadClasses } from '../../classes/kit';
+import { loadGlory } from '../../glory/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
@@ -122,6 +123,7 @@ export const load = async () => {
   await loadClasses();
   await loadWeapons();
   await loadBrood();
+  await loadGlory();
   await loadJarl();
   await loadDread();
   await loadKaze();
@@ -238,10 +240,11 @@ export const replay = (
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
       : m.glory
-        ? gloried(p, m.glory === 'killer', yard)
+        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana)
         : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
-    looks.set(KILLER, { role: grabbed ?? ROLE.MARINE, body: 0, tone: 0, hair: 0 });
+    const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;
+    looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
   for (let i = 0; i < n; i++) {

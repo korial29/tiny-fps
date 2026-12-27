@@ -8,6 +8,7 @@ import type { Effects } from '../play/effects';
 import type { CtfScene } from '../flag/flag';
 import type { Light } from './lights';
 import type { Vec3 } from '../mesh';
+import type { Held as Trophy } from '../glory/trophy';
 import type { Pose } from '../rig';
 import type { Out } from '../verts';
 
@@ -104,15 +105,17 @@ export interface FrameView {
   now: number;
   /** A double damage runs on the own player: his own body is tinted red, as the others see him. */
   fury?: boolean;
+  /** The own body stands in the scene's own depth instead of over it: a blade of his through a head shows on its two sides (glory/steel.ts). */
+  amid?: boolean;
 }
 
 export interface Renderer {
   /**
    * Lays `f` over the drawn runner `id`'s pose from its next frame on (none: lets go of it), and
-   * `curls` over its hands', left and right: a glory kill's foe in his killer's eyes (glory/), the
+   * `curls` over its hands', left and right, `trophy` where its cut head is held: a glory kill's foe in his killer's eyes (glory/), the
    * shots harness's posed scenes (demo/shots-pins.ts).
    */
-  pin?(id: number, f?: (pose: Pose) => Pose, curls?: number[]): void;
+  pin?(id: number, f?: (pose: Pose) => Pose, curls?: number[], trophy?: Trophy): void;
   /**
    * Draws one frame: the sky, the brushes and the others as seen from eye, then the own `body` over
    * a cleared depth, lit but casting no shadow. colors maps player id to CSS.

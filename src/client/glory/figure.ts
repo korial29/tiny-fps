@@ -53,10 +53,18 @@ const bent = ([b, t, r]: number[]): Quat =>
 export interface Rooted {
   /** Turned to his killer (the foe) rather than the way of the stage. */
   back: boolean;
+  /** What Figure.hips is moved by on the stage. */
+  shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
-  /** Where a limb is held instead of its own place, and by how much (Move.touches). */
-  held?: (root: number) => [to: Vec3, share: number, hand?: Quat] | undefined;
+  /**
+   * Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should
+   * be then (steel.ts), how its hand is turned (hilt.ts), or how it lies on the foe (grip.ts), within
+   * what its wrist can do.
+   */
+  held?: (
+    root: number,
+  ) => [to: Vec3, share: number, elbow?: Vec3, turned?: Quat, laid?: Quat] | undefined;
 }
 
 /**
@@ -69,7 +77,7 @@ export const figure = (
   g: Stage,
   base: Pose,
   v: number,
-  { back, neck, held }: Rooted,
+  { back, shift, neck, held }: Rooted,
 ): Pose => {
   const n0 = back ? 20 : 0;
   /** On a xeno's bones: its longer thighs and feet as it kneels. */
@@ -108,7 +116,13 @@ export const figure = (
   if (neck) {
     q.at = add(q.at, sub(neck, solve(q).pos[J.NECK]));
   } else {
-    const to = sub(spot(g, at(fig.hips!, e)), g.o);
+    const to = sub(
+      spot(
+        g,
+        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0)),
+      ),
+      g.o,
+    );
     to[1] += fit * XENO_FIT.hips * low(to[1]);
     const [r, , f] = basis(q.yaw, 0);
     const b = (q.rest ?? RESTS[0])[0];
@@ -151,8 +165,9 @@ export const figure = (
     [J.ARM_L, toL, fig.elbowL, fig.rollL, fig.palmL, -1],
     [J.ARM_R, toR, fig.elbowR, fig.rollR, fig.palmR, 1],
   ] as const) {
-    const p = pole(bend);
     const a = s.pos[root];
+    const [, on = 0, joint, turned, laid] = held?.(root) ?? [];
+    const p = joint ? mix(unit(pole(bend)), unit(sub(joint, a)), on * 0.85) : pole(bend);
     const [elbow, wrist] = ik(a, to, p, norm(rests[root + 1]), norm(rests[root + 2]));
     const v2 = unit(sub(wrist, elbow));
     const hinge = unit(cross(sub(elbow, a), v2));
@@ -163,15 +178,17 @@ export const figure = (
       mul(axis(X, (wander(42 + sd, 5) - 3) * D), axis(Z, sd * (6 + wander(46 + sd, 4)) * D)),
     );
     const flat = palm ? at(palm, e)[0] : 0;
-    const on = held?.(root);
-    if (on?.[2]) {
-      hand = wristed(slerp(hand, on[2], on[1]), v2, sd);
+    if (laid) {
+      hand = wristed(slerp(hand, laid, on), v2, sd);
     }
     if (flat > 0) {
       // On the floor, on its fingers more than its heel, them ahead of him and a little out.
       const f = basis(q.yaw + 0.35 * ty * D, -0.45)[2];
       const side = unit(cross(f, Y));
       hand = slerp(hand, frame(mix([0, 0, 0], cross(side, f), sd), f), flat);
+    }
+    if (turned) {
+      hand = slerp(hand, turned, on);
     }
     seat(q, s.rot[root - 1], root, a, elbow, wrist, p, hand);
   }

@@ -19,6 +19,7 @@ import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
 import { arms, loadWeapons, withWeapons } from '../weapons/kit';
+import { glory, loadGlory, withGlory } from '../glory/kit';
 import { createLoader } from '../hud/loading';
 import { pixelOn } from '../options/pixel';
 import { createLobby } from '../hud/lobby';
@@ -56,6 +57,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   void loadClasses();
   // The weapons' and vehicles' drawing code too (weapons/kit.ts).
   void loadWeapons();
+  // The glory kills' moves (glory/kit.ts), which a match does without where they do not load.
+  loadGlory().catch(() => {});
   // The pixel-art mode's chunk (render/pixel/), the default since V3: on its way when the mode is
   // on, so the match's first frame does not wait for it (Renderer.pixel() imports the same chunk).
   if (pixelOn()) {
@@ -249,6 +252,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           const def = defOf(key, played, drawn);
           const steps = [
             ...warmSteps(buildOf(picked ?? {}, def), false, def),
+            ...(glory.warmKills?.() ?? []),
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
@@ -272,7 +276,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         };
         // Survival's crawlers and zombies too, before its first wave; the bosses of the capitals before they are seen.
         const load = giant ? loadJarl : robot ? loadDread : goddess ? loadKaze : undefined;
-        withMode(load ? () => void load().then(build, lose) : build);
+        withGlory(() => withMode(load ? () => void load().then(build, lose) : build));
       }, lose);
     }, lose);
     const start = (period?: number) => {

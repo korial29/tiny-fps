@@ -9,17 +9,26 @@ import { GLORY, crossed } from '../pose/report/glory';
 import { analyse } from '../pose/report/motion/analyse';
 import { signals } from '../pose/report/motion/signals';
 import { load, replay } from '../pose/report/run';
+import { setBoss } from '../survival/look';
 import type { Solved } from '../pose/report/angles';
 import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
 import { hunterPose } from '../hunter/animation';
 import { HOOKED } from '../xeno/data/tail';
 import { shapeOf } from '../xeno/tail';
 import { KILL, LED, SEEN } from './data';
-import { force, MOVES, pick } from './moves';
 import { holding } from './grip';
+import { KICK } from './kick/kick';
+import { force, MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
+import { SKEWER } from './skewer/skewer';
+import { TEMPLE } from './temple/temple';
+import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
+import { TWIST } from './twist/twist';
+import type { Arm } from './types';
 
+/** The moves done with nothing in hand. */
+const FISTS = MOVES.filter(m => !m.with);
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hits: 0, wield: false, ...o }) as PlayerState;
@@ -48,7 +57,7 @@ const film = (role: string, drawn = false, move = 'glorykill') => {
 beforeAll(load);
 
 describe.each(
-  MOVES.flatMap((m, i) =>
+  FISTS.flatMap((m, i) =>
     ['marine', 'ninja', 'hunter'].map(
       role => [m.name, role, ['glorykill', 'twistkill'][i]] as const,
     ),
@@ -114,11 +123,58 @@ describe.each(
 describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
-  it('is a man’s by the fists alone: a boss keeps his own execution, the katana its own', () => {
-    expect(MOVES).toContain(moveOf(by, foe));
-    expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
+  it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
+    expect([KICK, TWIST]).toContain(moveOf(by, foe));
+    expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
+      expect(moveOf({ ...by, wield: true }, { ...foe, ...boss } as PlayerState)).toBeUndefined();
+    }
+    setBoss(foe.id);
+    expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
+    setBoss(undefined);
+  });
+
+  it('is the weapon’s in hand: the Hunter’s blades have theirs, the fists never draw one', () => {
+    const blades = { ...by, wield: true };
+    expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
+    expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
+    expect([KICK, TWIST]).toContain(moveOf(by, foe, true));
+    for (let i = 0; i < 64; i++) {
+      expect(pick(i / 64, null)?.with).toBeUndefined();
+      expect([TEMPLE, TROPHY_BLADES]).toContain(pick(i / 64, null, 'claws'));
+      expect([SKEWER, TROPHY]).toContain(pick(i / 64, null, 'katana'));
+    }
+  });
+
+  it('is one of the weapon’s two, each about as often, the same on every screen', () => {
+    for (const [hunter, wield, all] of [
+      [false, false, [KICK, TWIST]],
+      [true, false, [KICK, TWIST]],
+      [false, true, [SKEWER, TROPHY]],
+      [true, true, [TEMPLE, TROPHY_BLADES]],
+    ] as const) {
+      const got = Array.from({ length: 60 }, (_, hits) => {
+        const a = { ...by, wield, hits };
+        const of = (p: PlayerState) =>
+          played(
+            undefined,
+            p,
+            id => (id === 1 ? a : foe),
+            1 / 60,
+            undefined,
+            undefined,
+            undefined,
+            id => hunter && id === 1,
+          )!.move;
+        // His own body's, his foe's, and his own view's (glory.ts), all off the same seed.
+        expect(of(a)).toBe(of(foe));
+        expect(moveOf(a, foe, hunter)).toBe(of(a));
+        return of(a);
+      });
+      for (const m of all) {
+        expect(got.filter(g => g === m).length).toBeGreaterThan(20);
+      }
     }
   });
 
@@ -165,12 +221,15 @@ describe('bodies of other bones', () => {
   const by = player({ id: 1, z: 1, foe: 2, exec: EXEC.KILLER, x: 0 });
   const foe = player({ id: 2, foe: 1, exec: EXEC.VICTIM });
   /** The kill at tick `e`, on the body of `p`. */
-  const kill = (e: number, p = by): Played => {
-    const lock = { lock: EXEC.TICKS - e };
-    return played(undefined, { ...p, ...lock }, id => ({ ...(id == 2 ? foe : by), ...lock }), 0)!;
+  const kill = (e: number, p = by, arm: Arm = 'fists'): Played => {
+    const lock = { lock: EXEC.TICKS - e, wield: arm !== 'fists' };
+    const none = undefined;
+    const find = (id: number) => ({ ...(id == 2 ? foe : by), ...lock });
+    const hunter = () => arm === 'claws';
+    return played(none, { ...p, ...lock }, find, 0, none, none, none, hunter)!;
   };
 
-  it.each(MOVES)('brings the Hunter’s own limbs to the foe in the $name, not the runner’s', m => {
+  it.each(FISTS)('brings the Hunter’s own limbs to the foe in the $name, not the runner’s', m => {
     force(m.name);
     const drawn: Drawn = (z, q) => hunterPose(z.pos, z.rot, [by.x, by.y, by.z], q.yaw);
     for (const t of m.touches) {
@@ -192,7 +251,8 @@ describe('bodies of other bones', () => {
     'lays a dead xeno’s tail on the floor after the $name, no vertebra through it',
     m => {
       force(m.name);
-      const k = kill(KILL - 1, foe);
+      const k = kill(KILL - 1, foe, m.with?.[0]);
+      expect(k.move).toBe(m);
       expect(trail(HOOKED, k)).toBe(HOOKED);
       k.from = [0, 0, 0];
       const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
@@ -207,6 +267,28 @@ describe('bodies of other bones', () => {
         was = tip;
       }
       expect(was![1]).toBeLessThan(0.1);
+    },
+  );
+
+  it.each([TEMPLE, SKEWER, TROPHY, TROPHY_BLADES])(
+    'leaves it still and flat along its length after the $name, whatever the clock and however he fell',
+    m => {
+      force(m.name);
+      const k = kill(LED.LIES + 20, foe, m.with![0]);
+      k.from = [0, 0, 0];
+      const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
+      for (const fate of [0, 0.3, 0.6, 0.9]) {
+        k.fate = fate;
+        const lies = (t: number) =>
+          shapeOf(solve(foeLaid(own, k, 1)), t, 0, trail(HOOKED, k)).curve.dense.slice(-30);
+        const tail = lies(0);
+        // A bone is its place, its back's way and how thick it is there.
+        const under = tail.map(b => b[0][1] - b[2]);
+        expect(Math.min(...under)).toBeGreaterThan(-0.02);
+        expect(Math.max(...under.slice(-20))).toBeLessThan(0.05);
+        // A hook swayed with the clock: his tip rose to 0.2 m and came down again, for ever.
+        expect(dist(lies(2.4)[29][0], tail[29][0])).toBeLessThan(0.001);
+      }
     },
   );
 });

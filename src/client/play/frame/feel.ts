@@ -11,7 +11,7 @@ import { arms } from '../../weapons/kit';
 import { crawled } from '../../survival/crawler/kin';
 import { gaugeOf } from './gauge';
 import { holderOf } from '../../jarl/state';
-import { disarmed } from '../../soldier/disarm';
+import { disarmed, stilled } from '../../soldier/disarm';
 
 /** The foe the own player is in a saber lock with: not a crawler latched on him. */
 const rival = ({ me, who }: Frame) =>
@@ -120,14 +120,15 @@ export const animate = (s: Match, fr: Frame) => {
     ctl,
     world,
     rd,
-    parts: { fx, body, foley, hunter, glory, eyes },
+    parts: { fx, body, foley, hunter },
   } = s;
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
   // His own fists' glory kill, in his eyes (glory/): his body is the move's.
-  glory.frame(me, others, dt);
+  const [glory, eyes] = [s.parts.glory(), s.parts.eyes()];
+  glory?.frame(me, others, dt);
   // The xeno's own (xeno/feast/eyes/): its body is the one the others see.
-  eyes.frame(me, others, dt);
-  body.lay(glory.laid() ?? eyes.laid());
+  eyes?.frame(me, others, dt);
+  body.lay(glory?.laid() ?? eyes?.laid());
   const foe = rival(fr);
   const size = foe && me && arms.sizeOf(me, hunter);
   body.grip(fx.held);
@@ -136,7 +137,13 @@ export const animate = (s: Match, fr: Frame) => {
     me && s.guns ? s.guns.mount([me], s.match?.assault, s.you.id, s.predictor.gunning())[0] : me;
   // In the Jarl's fist nothing is in his hands (soldier/disarm.ts), as the others see him.
   // Nor through the glory kill: the gun comes up again at its end.
-  const bare = me && (holderOf(me.id) || glory.bare) && drawn ? disarmed(drawn) : drawn;
+  // A blade's own kill keeps it in hand, without the host's cuts.
+  const bare =
+    me && (holderOf(me.id) || glory?.bare) && drawn
+      ? disarmed(drawn)
+      : drawn && glory?.armed
+        ? stilled(drawn)
+        : drawn;
   body.update(bare, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);

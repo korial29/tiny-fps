@@ -222,14 +222,16 @@ export const wristBlades = (
   lod: number,
   extend = 1,
   list?: Pieces,
+  /** The mount's own scale: the Hunter's sculpted one, as the others see him. */
+  [kx, ky, kz]: Vec3 = [1, 1, 1],
 ) => {
   const all = wristBlade(lod);
   const part = all.slice(wristSplit[lod]);
-  if (list && extend >= 1) {
+  if (list && extend === 1) {
     list.push({ m: mesh(`wrist blades only ${lod}`, o => o.push(...part)), q, t: pos, k: 1 });
   } else {
     const axes = [turn(q, [1, 0, 0]), turn(q, [0, 1, 0]), turn(q, [0, 0, -1])];
-    place(out, part, pos, axes, ORIGIN, [1, 0.08 + 0.92 * extend, 1]);
+    place(out, part, pos, axes, ORIGIN, [kx, ky * (0.08 + 0.92 * extend), kz]);
   }
 };
 

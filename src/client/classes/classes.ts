@@ -33,6 +33,7 @@ import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
 import { scarf } from '../ninja/scarf';
 import { tekko } from '../ninja/tekko';
+import { slideBlades } from '../hunter/rest';
 import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
 import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
@@ -63,12 +64,8 @@ import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
 import { deltoidOf } from '../xeno/deltoid';
 import { bent, straightOf } from '../xeno/bend';
-import { createGlory } from '../glory/glory';
-import { before, keeps, moveOf, played, seen, snapped, spurt, trail } from '../glory/played';
-import { at as trackAt } from '../glory/track';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
-import { createEyes } from '../xeno/feast/eyes/eyes';
 import { glare, glaring, shaking } from '../xeno/feast/glare';
 import { follow, lunge } from '../xeno/feast/lunge';
 import { maul, trailing } from '../xeno/feast/maul';
@@ -184,7 +181,6 @@ export const classes = {
     chew,
     nape,
     clutched,
-    createEyes,
     createFours,
     createSwim,
     crouch,
@@ -246,6 +242,7 @@ export const classes = {
     repeaterPieces,
     repeaterWhole,
     wristComputer,
+    slideBlades,
     // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
     // (and its READY, which the entry reads, so that its data file leaves the entry).
     READY,
@@ -268,8 +265,6 @@ export const classes = {
   },
   // The marine's combat uniform, where he has no plates.
   fatigues: { body: fatigues, cut: fatiguesCut, trunk: fatiguesTrunk, dye },
-  // The fists' glory kill, in its killer's own eyes and as the others see it.
-  glory: { before, createGlory, keeps, moveOf, played, seen, snapped, spurt, trackAt, trail },
   // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
   // the zombie's rise: through here, or the files they come from would be counted in it too.
   poses: {

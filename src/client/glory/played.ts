@@ -13,13 +13,19 @@ import { JOINT as J, rest, solve } from '../rig';
 import type { Pose } from '../rig';
 import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
-import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, SEEN } from './data';
 import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
 import { holding } from './grip';
-import { pick } from './moves';
+import { armOf, armed, pick } from './moves';
+import { wield } from './hilt';
+import { thrown } from './room';
+import type { Room } from './room';
+import { kinOf, longOf, run, seenBlades } from './steel';
+import type { Hold } from './steel';
 import { at, over } from './track';
+import { carried, clutch, headOf, headless, since } from './trophy';
+import type { Held } from './trophy';
 import type { Move } from './types';
 
 /** The bosses are executed as they always were (feast/pummel.ts, their own acts). */
@@ -40,6 +46,10 @@ export interface Played {
   bones?: Vec3[];
   /** Where the foe's joints are drawn, if not there. */
   drawn?: Drawn;
+  /** How thick a helmet the foe wears, metres (trophy.ts helmOf()). */
+  helm: number;
+  /** Of the way the move throws him (Move.fly), how much the map leaves him, 0 to 1. */
+  room: number;
   /** The pose he was last drawn in when the lock found him. */
   was?: Pose;
   /** Where he stood at the kill, and how far he has gone from there: he is free to walk. */
@@ -49,13 +59,18 @@ export interface Played {
   out: number;
   /** The drops each spurt has let out. */
   shed: number[];
+  /** The foe's head off his body, on the kill's tick (Move.trophy); and the tick its killer let go of it, on its foe's side. */
+  head?: Held;
+  dropped?: number;
   /** The lock let go of before the kill: ticks since. */
   cut?: number;
 }
 
-/** The move of the kill of `foe` by the fists of `by`, if it is one of these. */
-export const moveOf = (by: PlayerState, foe: PlayerState): Move | undefined =>
-  pummeling(by) && mortal(foe) ? pick(fateOf(by.id, foe.id, by.hits)) : undefined;
+/** The move of the execution of `foe` by `by`, a `hunter` or not, if it is one of these for what he has in hand. */
+export const moveOf = (by: PlayerState, foe: PlayerState, hunter = false): Move | undefined =>
+  by.exec === EXEC.KILLER && by.lock && mortal(foe)
+    ? pick(fateOf(by.id, foe.id, by.hits), undefined, armOf(by, hunter))
+    : undefined;
 
 /**
  * `k` a frame of `dt` seconds later for the body of `p`, `find` giving the other of the two, `last` his pose as last drawn:
@@ -70,6 +85,9 @@ export const played = (
   bones?: (id: number) => Vec3[],
   last?: Pose,
   drawn?: (id: number) => Drawn | undefined,
+  hunter: (id: number) => boolean = () => false,
+  room: Room = () => 1,
+  helm: (id: number) => number = () => 0,
 ): Played | undefined => {
   // The lock let go of, the other one is no longer named.
   const foe = find((p.lock ? p.foe : k?.other) ?? -1);
@@ -82,13 +100,16 @@ export const played = (
     }
     const killer = p.exec === EXEC.KILLER;
     const [by, on] = killer ? [p, foe] : [foe, p];
-    const move = moveOf(by, on);
+    const move = moveOf(by, on, hunter(by.id));
+    const g: Stage = { o: [on.x, on.y, on.z], yaw: Math.atan2(-(on.x - by.x), -(on.z - by.z)) };
     return (
       move && {
         move,
         fate: fateOf(by.id, on.id, by.hits),
         e,
-        g: { o: [on.x, on.y, on.z], yaw: Math.atan2(-(on.x - by.x), -(on.z - by.z)) },
+        g,
+        helm: killer ? helm(foe.id) : 0,
+        room: thrown(move, g, room),
         killer,
         other: foe.id,
         bones: killer ? bones?.(foe.id) : undefined,
@@ -114,27 +135,61 @@ export const played = (
     return k.cut > LED.CUT ? undefined : k;
   }
   k.e = Math.max(k.e, KILL - 3) + dt * TICK_HZ;
-  k.from ??= [p.x, p.y, p.z];
+  const by = k.killer ? p : foe;
+  k.from ??= by && [by.x, by.y, by.z];
+  if (by && k.from) {
+    k.gone = since(by, k.from);
+  }
+  const walks = !!by && Math.hypot(by.vx, by.vz) > SEEN.WALK;
   if (!k.killer) {
+    if (k.move.trophy && lets(k, by, walks)) {
+      k.dropped ??= k.e;
+    }
     return p.down || k.e < KILL + SEEN.WAIT ? k : undefined;
   }
-  k.gone = [p.x - k.from[0], p.y - k.from[1], p.z - k.from[2]];
-  const walks = Math.hypot(p.vx, p.vz) > SEEN.WALK;
-  if (k.out > 0 || k.e > KILL + (walks ? SEEN.LEAVE : SEEN.STAY)) {
+  if (k.out > 0 || k.e > (walks ? KILL + SEEN.LEAVE : (k.move.stay ?? KILL + SEEN.STAY))) {
     k.out += (dt * TICK_HZ) / (walks ? SEEN.QUICK : SEEN.SLOW);
   }
   return k.out >= 1 ? undefined : k;
 };
 
+/** Whether the killer `by` lets go of his trophy at `e`: its time is up, or he walks off, falls or puts his weapon away. */
+export const lets = (
+  { move, e }: Pick<Played, 'move' | 'e'>,
+  by: PlayerState | undefined,
+  walks: boolean,
+): boolean =>
+  e >= move.trophy!.drop || !by || !!by.down || !by.wield || (walks && e > KILL + SEEN.LEAVE);
+
 /**
- * Whether the body of `k` keeps its head, on the neck its killer broke (Move.snapped): the host tells
+ * Where the head cut off the foe `k` hangs in his killer's hand, his body's own pose being `own` and his
+ * joints `drawn` elsewhere than the runner's or not; none once it is let go of, or in any other move.
+ */
+export const trophyAt = (k: Played | undefined, own: Pose, drawn?: Drawn): Held | undefined => {
+  if (!k || k.killer || !k.move.trophy || !k.from || k.cut !== undefined || k.dropped) {
+    return undefined;
+  }
+  k.head ??= headOf(foeLaid(own, { ...k, e: KILL }, 1), drawn);
+  return carried(k.move, k.e, k.g, k.head, k.gone);
+};
+
+/**
+ * Whether the body of `k` keeps its head, its neck broken or not (Move.snapped, whole): the host tells
  * every kill of the fists as a head burst, and the seed that picks the move is known here alone.
  */
 export const keeps = (k: Played | undefined): boolean =>
-  !!k && !k.killer && k.cut === undefined && k.move.snapped !== undefined;
+  !!k && !k.killer && k.cut === undefined && (!!k.move.whole || k.move.snapped !== undefined);
 
-/** From the tick his neck breaks: he stares, and his cigar is gone. */
-export const snapped = (k: Played | undefined): boolean => keeps(k) && k!.e >= k!.move.snapped!;
+/** From the tick his neck breaks, or his kill where it is whole: he stares, and his cigar is gone. */
+export const snapped = (k: Played | undefined): boolean =>
+  keeps(k) && k!.e >= (k!.move.snapped ?? EXEC.TICKS);
+
+/** `k` is its killer's, whose weapon stays in his hand: the host's own cuts are not drawn over the move. */
+export const wielding = (k: Played | undefined): boolean => !!k?.killer && armed(k.move);
+
+/** How far the foe of `k` cries out, 0 to 1. */
+export const crying = (k: Played | undefined): number =>
+  k && !k.killer && k.cut === undefined && k.move.cry ? at(k.move.cry, k.e)[0] : 0;
 
 /** By how much the body is the move's. */
 export const share = (k: Played): number =>
@@ -152,15 +207,24 @@ export const before = (own: Pose, k: Played): Pose =>
     : own;
 
 /** The foe's own pose with the move's laid over it. */
-export const foeLaid = (own: Pose, k: Pick<Played, 'move' | 'fate' | 'e' | 'g'>, w: number): Pose =>
-  blended(
+export const foeLaid = (
+  own: Pose,
+  { move, g, e, fate, room }: Pick<Played, 'move' | 'fate' | 'e' | 'g' | 'room'>,
+  w: number,
+): Pose => {
+  const o = move.fly ? add(own.at, way(g, [0, at(move.fly, e)[0] * room, 0])) : own.at;
+  return blended(
     own,
-    figure(k.move.foe, Math.min(k.e, LED.LIES), { ...k.g, o: own.at }, own, k.fate, { back: true }),
+    figure(move.foe, Math.min(e, LED.LIES), { ...g, o }, own, fate, { back: true }),
     w,
   );
+};
 
 /** Where a pose's joints are drawn, when they are not the runner's: the Hunter's longer bones under his turns. */
 export type Drawn = (s: ReturnType<typeof solve>, q: Pose) => Vec3[];
+
+/** How long the blades of a killer's move are, to what they are in a fight. */
+export const slid = (k: Played): number => longOf(k.move, k.e, kinOf(k.bones, !!k.drawn));
 
 /** The pose `now` of the body of one of the two, with the move's over it, his own joints `drawn` there. */
 export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
@@ -176,36 +240,70 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const base = rest(g.o, g.yaw + Math.PI);
   const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1);
   const on = solve(laid);
-  const his = k.drawn?.(on, laid) ?? on.pos;
-  // The kick's blows keep the spots they had.
-  const size = move.follow ? larger(his, on.pos) : 1;
+  const his = [...(k.drawn?.(on, laid) ?? on.pos)];
+  if (headless(move, e)) {
+    // It is in his hand, no longer on the body.
+    k.head ??= headOf(foeLaid(laid, { ...k, e: KILL }, 1), k.drawn);
+    const off = carried(move, e, g, k.head, k.gone);
+    [his[J.HEAD], on.rot[J.HEAD]] = [off.at, off.q];
+  }
+  // The kick's blows keep the spots they had, and so do a move's that stands off a taller foe (Move.taller).
+  const size = move.follow && !move.taller ? larger(his, on.pos) : 1;
   // His feet stay where they stood until he goes.
   const stage = { ...g, o: add(g.o, k.gone) };
   const meets = move.touches.filter(t => at(t.on, e)[0] > 0);
   /** What each limb that meets the foe is sent past its spot by, for his own bones to be there. */
   const past = meets.map((): Vec3 => [0, 0, 0]);
-  const pose = () =>
+  const kin = kinOf(k.bones, !!k.drawn);
+  const grasp = clutch(move, e, { pos: his, rot: on.rot, kin }, k.helm);
+  const wide: Vec3 = [0, 0, 0];
+  const pose = (arm?: Hold, left?: Hold) =>
     figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
       back: false,
+      shift: k.drawn && move.follow && move.taller?.hips.map(c => c * at(move.follow!, e)[0]),
       held: root => {
+        if ((arm && root === J.ARM_R) || (left && root === J.ARM_L)) {
+          return root === J.ARM_R ? arm : left;
+        }
+        if (grasp && root === J.ARM_L) {
+          return [add(grasp[0], wide), ...grasp.slice(1)] as unknown as Hold;
+        }
         const i = meets.findIndex(t => t.limb === root);
         const t = meets[i];
         if (!t) {
           return undefined;
         }
         const [to, hand] = holding(t, e, g, { pos: his, rot: on.rot }, size);
-        return [add(to, past[i]), at(t.on, e)[0], hand];
+        return [add(to, past[i]), at(t.on, e)[0], undefined, undefined, hand];
       },
     });
   let q = pose();
-  for (let n = 0; drawn && meets.length && n < SEEN.PASSES; n++) {
+  for (let n = 0; drawn && (meets.length || grasp) && n < SEEN.PASSES; n++) {
     const got = drawn(solve(q), q);
+    grasp?.[0].forEach((c, i) => (wide[i] += (c - got[J.HAND_L][i]) * grasp[1]));
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
       const gap = sub(holding(t, e, g, { pos: his, rot: on.rot }, size)[0], got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();
+  }
+  const foe = () => ({ pos: his, rot: on.rot, kin });
+  if (move.hilt) {
+    q = wield(move, e, stage, foe, pose);
+  } else if (move.steel) {
+    q = run(
+      move,
+      e,
+      foe,
+      pose,
+      p => {
+        const s = solve(p);
+        return { own: s, shown: { pos: drawn?.(s, p) ?? s.pos, rot: s.rot } };
+      },
+      seenBlades,
+      g,
+    );
   }
   return blended(own, q, w);
 };

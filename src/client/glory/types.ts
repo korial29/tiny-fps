@@ -1,5 +1,6 @@
 // What a glory kill seen by its killer is made of (docs/WEAPON.md): a Move is numbers alone, keyed
 // on the ticks of the lock, played by glory.ts.
+import type { Vec3 } from '../mesh';
 import type { Cue } from '../sfx/gloryfx';
 
 /** Places are across (the killer's right), ahead (from him to his foe) and up, metres. */
@@ -89,20 +90,90 @@ export interface Spurt {
   near?: readonly [number, number];
 }
 
+/** Whose head the steel goes through: a man's, a Hunter's on his own bones, a xenomorph's. */
+export type Kin = 'man' | 'hunter' | 'xeno';
+
+/** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
+export type Arm = 'fists' | 'katana' | 'claws';
+
+/**
+ * The blades in the killer's hand run through a joint of the foe's as drawn (steel.ts), by the share
+ * `on`: through the spot `at` of the joint's own frame, by whose body it is, along `way` in that frame; their
+ * points `tip` metres past the spot (short of it before they are in). By the share `slid` they are out `long`
+ * times as far as in a fight and `past` metres farther through: a helmet is wider than a head.
+ */
+export interface Steel {
+  joint: number;
+  at: Readonly<Record<Kin, Spot>>;
+  long?: Readonly<Record<Kin, number>>;
+  past?: Readonly<Record<Kin, number>>;
+  way: Readonly<Record<Kin, Spot>>;
+  tip: Track;
+  /** Laid across him instead: how far off the spot it goes by [across, ahead, up], metres, and the way it points [yaw to the left, pitch up], degrees, all on the stage. */
+  drag?: Track;
+  slid?: Track;
+  on: Track;
+}
+
+/**
+ * The katana in the killer's hands (hilt.ts), told instead of where his wrists are: the right hand's grip
+ * on it (a Spot), the way its blade points [yaw to the left, pitch up], degrees, and how far the left
+ * hand is on the hilt behind the right, 0 to 1. Steel in the foe takes it over by its own share.
+ */
+export interface Hilt {
+  at: Track;
+  aim: Track;
+  left: Track;
+}
+
+/**
+ * The foe's head taken for a trophy (trophy.ts): the killer's left hand closed on it by the share `on`,
+ * its wrist at `at` in the head's own frame, turned by `turn` [yaw to the left, pitch up, roll to the
+ * right] from flat on its right side, by whose head it is. The host cuts it off at the kill (LIMB.HEAD):
+ * from then on it hangs in that hand, `way` telling how far it goes from where it was cut [across,
+ * ahead, up, then as `turn`], till the tick `drop`, or sooner if its killer walks off, goes down or
+ * puts his weapon away.
+ */
+export interface Trophy {
+  at: Readonly<Record<Kin, Spot>>;
+  turn: Readonly<Record<Kin, Spot>>;
+  /** How far the hand is turned on it about its own palm, degrees: it settles as it shuts, and gives as it lets go. */
+  settle: Readonly<Record<Kin, Track>>;
+  on: Track;
+  way: Track;
+  drop: number;
+}
+
 export interface Move {
   name: string;
+  /** What it is done with, which stays in hand through it: the fists alone, when not told. */
+  with?: readonly Arm[];
+  /** Its blades through the foe. */
+  steel?: Steel;
+  hilt?: Hilt;
+  /** How far the foe's mouth is open on a cry, 0 to 1. */
+  cry?: Track;
   /**
    * The tick the foe's neck breaks on, in a move that leaves him his head: it stays on, whole and with
    * its eyes open, where the host tells it burst (LIMB.BURST; keeps() in played.ts), and neck and
    * head are past a man's range from then on.
    */
   snapped?: number;
+  /** He keeps his head as in a `snapped` move, his neck unbroken: he is killed otherwise. */
+  whole?: boolean;
+  /** How far he is thrown, his whole body on past his feet, metres from his killer's way: as far as the map leaves him room (room.ts). */
+  fly?: Track;
+  trophy?: Trophy;
+  /** The tick the killer goes back to his own pose and view from, if he stands still: SEEN.STAY and LED.OUT unless told. */
+  stay?: number;
   /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */
   trail?: readonly number[];
-  /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees. */
-  view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[] };
+  /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees; `lean`, the trunk's own way off the eye it hangs under (a Spot's axes): the shoulder brought behind an arm. */
+  view: { eye: Track; look: Track; lens: Track; knocks: readonly Knock[]; lean?: Track };
   /** By how much the view and the hands go with the skull of a foe of other bones than a man's (a Hunter's), 0 to 1. */
   follow?: Track;
+  /** How much farther off such a foe the eye is by the same share, and the killer's pelvis from outside, on the stage: his helmet is larger than a head. `look` and `lens` go on top of the view's. */
+  taller?: { eye: Vec3; hips: Vec3; look?: Vec3; lens?: number };
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };

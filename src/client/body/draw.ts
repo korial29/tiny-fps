@@ -523,7 +523,9 @@ export const drawOf =
           ? ease(clamp((st.since - pressAt(1)) / BLADE_EXTEND))
           : clamp(st.grasp * GROW - GROW_LATE);
         if (extended > BLADES_OUT) {
-          wristBlades(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, extended, pieces);
+          // A glory kill slides them out farther (glory/steel.ts).
+          const slid = extended * (1 + ((st.laid?.long ?? 1) - 1) / 0.92);
+          wristBlades(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, slid, pieces);
         }
       }
       if (st.grasp > IN_HAND) {

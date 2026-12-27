@@ -451,7 +451,9 @@ export const createRenderer = (
       }
       if (v.length > bodyAt || bodyPieces.length) {
         // Last, over a cleared depth: the body never sinks into a wall.
-        gl.clear(gl.DEPTH_BUFFER_BIT);
+        if (!view?.amid) {
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+        }
         // The own body keeps the vision's filter but lists no enemy: standing inside an enemy's
         // cylinder, its arms and weapon would glow as his (the user, 2026-11-24).
         if (hunt.n()) {
@@ -532,10 +534,10 @@ export const createRenderer = (
         }
       }
     },
-    pin: (id, f, curls) => {
+    pin: (id, f, curls, trophy) => {
       const r = S.runners.get(id);
       if (r) {
-        [r.pin, r.pinned] = [f, curls];
+        [r.pin, r.pinned, r.trophy] = [f, curls, trophy];
       }
     },
     vision: on => (S.seeing = on),

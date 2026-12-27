@@ -12,6 +12,7 @@ import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
 import type { Drawn, Played } from '../glory/played';
+import type { Held as Trophy } from '../glory/trophy';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
@@ -46,7 +47,7 @@ export type Look = Choice & { bare?: boolean };
 /** What a runner keeps between frames. */
 export interface Runner {
   /** A pose laid over all the others: a glory kill's foe as his killer sees him (glory/), the shots harness's posed scenes (demo/shots-pins.ts). */
-  pin?: (pose: Pose, drawn?: Drawn) => Pose;
+  pin?: (pose: Pose, drawn?: Drawn, helm?: number) => Pose;
   /** And its hands' curls, left and right: empty, his gun put away. */
   pinned?: number[];
   /** And his weapon since, falling out of his hand (loose.ts). */
@@ -213,6 +214,10 @@ export interface Runner {
   pum?: number;
   /** The fists' glory kill he is in, either of the two, and over which body (glory/played.ts): a boss's victim apart, whose killer has `pum`. */
   glory?: Played;
+  /** How thick a helmet he wears in it, metres (glory/trophy.ts helmOf()). */
+  helm?: number;
+  /** Where his head hangs in his killer's hand, cut off (glory/trophy.ts): in that killer's own eyes, `pinned`'s. */
+  trophy?: Trophy;
   /** That kill leaves him his head (glory/played.ts keeps()): no stump, his eyes open. */
   whole?: boolean;
   /** His pose as last drawn. */
@@ -266,6 +271,8 @@ export interface Dress {
   out: Out;
   r: Runner;
   s: ReturnType<typeof solve>;
+  /** The skeleton its head's gear is on: `s`, or a trophy's in its killer's hand (glory/trophy.ts); none on a head cut off as any other. */
+  top?: Pick<ReturnType<typeof solve>, 'pos' | 'rot'>;
   colors: number[][];
   lod: number;
   /** The frame's pieces of the store, for a body posed by the shader. */

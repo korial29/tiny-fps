@@ -1,8 +1,11 @@
+import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { JOINT as J, rest, solve } from '../rig';
+import { JOINT as J, rest, solve, turn } from '../rig';
+import type { Quat } from '../rig';
+import type { Out } from '../verts';
 import { WRIST_LIFT, WRIST_UP, stature } from './constants';
-import { wristEnds } from '../katana/wrist';
+import { wristBlades, wristEnds } from '../katana/wrist';
 
 /**
  * The Hunter's own rest skeleton in model space: the rig's joints on his 1.2 m stature, the arms
@@ -41,3 +44,19 @@ export const hunterWristEnds = () =>
         z * 0.86 * stature * 0.92,
       ] as Vec3,
   );
+
+/**
+ * His blades slid `long` times as far out as in a fight (a glory kill's, glory/steel.ts), over those
+ * his arm is sculpted with (model/arms.ts bladeMount()): on his own joints `pos` (hunterPose()).
+ */
+export const slideBlades = (out: Out, pos: Vec3[], rot: Quat[], lod: number, long: number) => {
+  const [q, [x, y, z]] = [rot[J.FOREARM_R], HUNTER_REST[J.FOREARM_R]];
+  const mount: Vec3 = [
+    (0.392 + WRIST_LIFT) * stature * 0.9 - x,
+    (0.884 + WRIST_UP) * stature - y,
+    -z,
+  ];
+  const size: Vec3 = [0.86 * stature * 0.9, 0.86 * stature, 0.86 * stature * 0.92];
+  const at = add(pos[J.FOREARM_R], turn(q, mount));
+  wristBlades(out, at, q, lod, (long - 0.08) / 0.92, undefined, size);
+};

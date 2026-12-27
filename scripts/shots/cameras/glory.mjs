@@ -59,3 +59,10 @@ export const gloryTrophyBlades = trophy('hunter', 'marine', true);
 export const gloryTrophyBladesNinja = trophy('hunter', 'ninja', true);
 export const gloryTrophyBladesHunter = trophy('hunter', 'hunter', true);
 export const gloryTrophyBladesXeno = trophy('hunter', 'xeno', true);
+
+// The neck twist (glory/twist/), on the same cameras; `kick` in a scene's name is the whole move.
+export const gloryTwist = target('marine', 'marine', 'twist');
+export const gloryTwistNinja = target('marine', 'ninja', 'twist');
+export const gloryTwistHunter = target('marine', 'hunter', 'twist');
+export const gloryTwistXeno = target('marine', 'xeno', 'twist');
+export const gloryTwistByHunter = target('hunter', 'marine', 'twist');

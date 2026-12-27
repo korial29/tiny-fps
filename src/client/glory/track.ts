@@ -45,7 +45,7 @@ export const at = (k: Track, e: number): number[] => {
 
 /** How far off its joint a touch holds the limb at `e`. */
 export const offOf = ({ off }: Touch, e: number): Spot =>
-  (typeof off[0] === 'number' ? off : at(off as Track, e)) as Spot;
+  (!off ? [0, 0, 0] : typeof off[0] === 'number' ? off : at(off as Track, e)) as Spot;
 
 /** What the blows throw the view by at `e`: [yaw, pitch, roll, lens], degrees. */
 export const knocked = (ks: readonly Knock[], e: number): number[] =>

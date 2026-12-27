@@ -14,15 +14,16 @@ import type { Pose } from '../rig';
 import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { KILL, LED, LOOSE, SEEN } from './data';
-import { blended, figure, held, spot, way } from './figure';
+import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
+import { holding } from './grip';
 import { armOf, armed, pick } from './moves';
 import { wield } from './hilt';
 import { thrown } from './room';
 import type { Room } from './room';
 import { kinOf, longOf, run, seenBlades } from './steel';
 import type { Hold } from './steel';
-import { at, offOf, over } from './track';
+import { at, over } from './track';
 import { carried, clutch, headOf, headless, since } from './trophy';
 import type { Held } from './trophy';
 import type { Move } from './types';
@@ -179,6 +180,10 @@ export const trophyAt = (k: Played | undefined, own: Pose, drawn?: Drawn): Held 
 export const keeps = (k: Played | undefined): boolean =>
   !!k && !k.killer && k.cut === undefined && (!!k.move.whole || k.move.snapped !== undefined);
 
+/** From the tick his neck breaks, or his kill where it is whole: he stares, and his cigar is gone. */
+export const snapped = (k: Played | undefined): boolean =>
+  keeps(k) && k!.e >= (k!.move.snapped ?? EXEC.TICKS);
+
 /** `k` is its killer's, whose weapon stays in his hand: the host's own cuts are not drawn over the move. */
 export const wielding = (k: Played | undefined): boolean => !!k?.killer && armed(k.move);
 
@@ -242,6 +247,8 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     const off = carried(move, e, g, k.head, k.gone);
     [his[J.HEAD], on.rot[J.HEAD]] = [off.at, off.q];
   }
+  // The kick's blows keep the spots they had, and so do a move's that stands off a taller foe (Move.taller).
+  const size = move.follow && !move.taller ? larger(his, on.pos) : 1;
   // His feet stay where they stood until he goes.
   const stage = { ...g, o: add(g.o, k.gone) };
   const meets = move.touches.filter(t => at(t.on, e)[0] > 0);
@@ -263,7 +270,11 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
         }
         const i = meets.findIndex(t => t.limb === root);
         const t = meets[i];
-        return t && [add(held(g, his[t.joint], offOf(t, e)), past[i]), at(t.on, e)[0]];
+        if (!t) {
+          return undefined;
+        }
+        const [to, hand] = holding(t, e, g, { pos: his, rot: on.rot }, size);
+        return [add(to, past[i]), at(t.on, e)[0], undefined, undefined, hand];
       },
     });
   let q = pose();
@@ -272,7 +283,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     grasp?.[0].forEach((c, i) => (wide[i] += (c - got[J.HAND_L][i]) * grasp[1]));
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
-      const gap = sub(held(g, his[t.joint], offOf(t, e)), got[t.limb + 2]);
+      const gap = sub(holding(t, e, g, { pos: his, rot: on.rot }, size)[0], got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();
@@ -311,6 +322,12 @@ export const trail = (lash: Lash, k: Played | undefined): Lash => {
     return from + (c - from) * w;
   });
   return [...to, k.g.o[1]] as unknown as Lash;
+};
+
+/** How much larger than a man's a foe drawn at `his` is, on the runner's joints `own`: by his shin's length. */
+export const larger = (his: readonly Vec3[], own: readonly Vec3[]): number => {
+  const long = (p: readonly Vec3[]) => Math.hypot(...sub(p[J.SHIN_L], p[J.THIGH_L]));
+  return long(his) / long(own);
 };
 
 /** Drops of blood thrown out of a place, as the tracer's (beams/). */

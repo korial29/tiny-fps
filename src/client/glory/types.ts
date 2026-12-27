@@ -46,11 +46,23 @@ export interface Figure {
   effort?: Track;
 }
 
-/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it (a track where the hand travels on him). */
+/**
+ * A hand laid flat on the foe, in the own frame of the joint it holds (x to his right, y up, z behind
+ * him; metres from the joint): the middle of the palm, the way the back of the hand faces, straight
+ * out of him, and the way the fingers point along him.
+ */
+export interface Lay {
+  palm: Track;
+  back: Track;
+  finger: Track;
+}
+
+/** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it (a track where the hand travels on him), or how a hand is laid on it. */
 export interface Touch {
   limb: number;
   joint: number;
-  off: Spot | Track;
+  off?: Spot | Track;
+  lay?: Lay;
   on: Track;
 }
 

@@ -12,8 +12,9 @@ import { JOINT as J, PARENT, rest, solve, turn } from '../rig';
 import { clamp } from '../../shared/maths/clamp';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
+import { holding } from './grip';
 import { MOVES, force } from './moves';
-import { offOf } from './track';
+import { TWIST } from './twist/twist';
 import type { Arm } from './types';
 
 const player = (o: Partial<PlayerState>) =>
@@ -149,6 +150,9 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     const worst: Record<string, number> = {};
     const told = (who: string, s: (typeof mine)[0], e: number) => {
       for (const o of anatomy(s, HUMAN)) {
+        if (who === 'foe' && o.joint === 'neck') {
+          expect(e, `his ${o.dof}`).toBeGreaterThanOrEqual(move.snapped ?? Infinity);
+        }
         const k = `${who} ${o.joint} ${o.dof}`;
         if (o.over > (worst[k] ?? 0)) {
           worst[k] = o.over;
@@ -159,6 +163,10 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     mine.forEach((s, e) => e >= LED.IN[1] && e <= LED.OUT[0] && told('killer', s, e));
     // His head is gone after the kill, his neck with it.
     his.forEach((s, e) => e >= LED.FOE[1] && told('foe', s, e));
+    // The neck the twist breaks is past a man's range from then on, and nothing else is.
+    const broken = Object.keys(out).filter(k => k.startsWith('foe neck'));
+    expect(broken.length > 0).toBe(move === TWIST);
+    broken.forEach(k => delete out[k]);
     expect(out).toEqual({});
   });
 
@@ -197,11 +205,52 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     for (const t of move.touches) {
       for (const [e, [w]] of t.on) {
         if (w === 1) {
-          const reach = dist(mine[e].pos[t.limb + 2], his[e].pos[t.joint]);
-          expect(reach, `limb ${t.limb} at ${e}`).toBeLessThan(Math.hypot(...offOf(t, e)) + 0.05);
+          const [to] = holding(t, e, { o: [0, 0, 0], yaw: 0 }, his[e]);
+          expect(dist(mine[e].pos[t.limb + 2], to), `limb ${t.limb} at ${e}`).toBeLessThan(0.05);
         }
       }
     }
+  });
+});
+
+describe('the twist', () => {
+  /** How far his face is turned off his killer's eye at each tick, degrees, and where it is in the picture, half-heights from its middle. */
+  const faced = () => {
+    const out: { off: number; up: number; across: number }[] = [];
+    force(TWIST.name);
+    play((g, _, me) => {
+      const his = solve(g.pins()[0][1]!(rest([0, 0, 0], Math.PI)));
+      const v = g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 });
+      const [r, u, f] = basis(v.yaw, v.pitch, v.roll);
+      const face = add(his.pos[J.HEAD], turn(his.rot[J.HEAD], [0, SKULL / 2, 0]));
+      const d = sub(v.at, face);
+      const to = turn(his.rot[J.HEAD], [0, 0, -1]);
+      const [h] = lensOf(v.fov);
+      const z = -dot(d, f);
+      out.push({
+        off: (Math.acos(dot(to, d) / Math.hypot(...d)) * 180) / Math.PI,
+        up: (-2 * dot(d, u)) / z / h,
+        across: (-2 * dot(d, r)) / z / h,
+      });
+    });
+    force();
+    return out;
+  };
+
+  it('wrenches his face round to his killer by tick 86, at full speed, and holds it there', () => {
+    const seen = faced();
+    // The back of his head until the wrench.
+    for (let e = 56; e <= 78; e++) {
+      expect(seen[e].off, `at ${e}`).toBeGreaterThan(120);
+    }
+    expect(seen[86].off).toBeLessThan(20);
+    for (let e = 87; e <= 103; e++) {
+      expect(seen[e].off, `at ${e}`).toBeLessThan(25);
+      expect(Math.abs(seen[e].up), `height at ${e}`).toBeLessThan(0.4);
+      expect(Math.abs(seen[e].across), `side at ${e}`).toBeLessThan(0.4);
+    }
+    const turns = seen.slice(1).map((s, e) => Math.abs(s.off - seen[e].off));
+    expect(Math.max(...turns.slice(79, 86))).toBeGreaterThan(20);
   });
 });
 

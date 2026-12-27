@@ -51,6 +51,15 @@ export const SEEN = {
   TRAIL: [0, 2, 0, 0, 0.8, 0, 0.25, 0, 0],
 } as const;
 
+/** How far the wrist of a laid hand goes, degrees: toward its back, and toward the little finger (a man's range, a little inside). */
+export const WRIST = { back: [-76, 68], little: [-20, 34] } as const;
+
+/** The middle of an open palm's skin in the hand's own space (body/glove.ts hand()): toward the thumb, out of the back, along the fingers from the wrist, metres. */
+export const PALM = [0.004, -0.02, 0.068] as const;
+
+/** How much higher a hand lies on a larger foe's head (a Hunter's, long under his mask) than its spot scaled with him, metres for each time larger. */
+export const TALLER = 0.35;
+
 /** Where the root of the killer's neck is from his eye, metres: behind it and under it. */
 export const NECK = [0.13, 0.2] as const;
 

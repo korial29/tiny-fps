@@ -3,7 +3,7 @@
 // kill, so that the same kill plays the same.
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
-import { ik, reach, shrug } from '../body/reach';
+import { arc, ik, reach, shrug } from '../body/reach';
 import { seat } from '../body/wield';
 import { inv } from '../body/constants';
 import { frame } from '../gait/maths';
@@ -23,7 +23,7 @@ import {
 } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { drift, tremble } from '../xeno/feast/flex';
-import { LOOSE, XENO_FIT } from './data';
+import { LOOSE, WRIST, XENO_FIT } from './data';
 import { at } from './track';
 import type { Figure, Spot, Track } from './types';
 
@@ -57,8 +57,14 @@ export interface Rooted {
   shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
-  /** Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should be then (steel.ts), or how its hand is turned (hilt.ts). */
-  held?: (root: number) => [Vec3, number, Vec3?, Quat?] | undefined;
+  /**
+   * Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should
+   * be then (steel.ts), how its hand is turned (hilt.ts), or how it lies on the foe (grip.ts), within
+   * what its wrist can do.
+   */
+  held?: (
+    root: number,
+  ) => [to: Vec3, share: number, elbow?: Vec3, turned?: Quat, laid?: Quat] | undefined;
 }
 
 /**
@@ -160,7 +166,7 @@ export const figure = (
     [J.ARM_R, toR, fig.elbowR, fig.rollR, fig.palmR, 1],
   ] as const) {
     const a = s.pos[root];
-    const [, on = 0, joint, turned] = held?.(root) ?? [];
+    const [, on = 0, joint, turned, laid] = held?.(root) ?? [];
     const p = joint ? mix(unit(pole(bend)), unit(sub(joint, a)), on * 0.85) : pole(bend);
     const [elbow, wrist] = ik(a, to, p, norm(rests[root + 1]), norm(rests[root + 2]));
     const v2 = unit(sub(wrist, elbow));
@@ -172,6 +178,9 @@ export const figure = (
       mul(axis(X, (wander(42 + sd, 5) - 3) * D), axis(Z, sd * (6 + wander(46 + sd, 4)) * D)),
     );
     const flat = palm ? at(palm, e)[0] : 0;
+    if (laid) {
+      hand = wristed(slerp(hand, laid, on), v2, sd);
+    }
     if (flat > 0) {
       // On the floor, on its fingers more than its heel, them ahead of him and a little out.
       const f = basis(q.yaw + 0.35 * ty * D, -0.45)[2];
@@ -214,6 +223,21 @@ export const figure = (
     q.rot[root + 3] = axis(X, (6 + wander(k + 2, 7) + XENO_FIT.toes[+(sd > 0)] * tucked) * D);
   }
   return q;
+};
+
+/**
+ * The hand `q` of the side `sd` on the forearm that runs along `fore`, no further bent than a wrist
+ * goes (WRIST): a hand laid on somebody is where his body has it, not where the arm would.
+ */
+const wristed = (q: Quat, fore: Vec3, sd: number): Quat => {
+  const b = turn(inv(q), mix([0, 0, 0], fore, -1));
+  const [ext, side] = [Math.atan2(sd * b[0], b[1]) / D, Math.atan2(b[2], b[1]) / D];
+  const [e, u] = [clamp(ext, ...WRIST.back), clamp(side, ...WRIST.little)];
+  if (e === ext && u === side) {
+    return q;
+  }
+  const to = turn(q, unit([sd * Math.tan(e * D), 1, Math.tan(u * D)]));
+  return mul(arc(to, mix([0, 0, 0], fore, -1)), q);
 };
 
 /** From the pose `a` to `b`, `w` of the way, the pelvis on a straight line. */

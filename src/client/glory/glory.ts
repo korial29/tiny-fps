@@ -12,17 +12,18 @@ import type { Pose } from '../rig';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
 import { KILL, LED, LOOSE, NECK, SEEN } from './data';
-import { blended, figure, held, spot, way } from './figure';
+import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
 import { wield } from './hilt';
+import { holding } from './grip';
 import { armed } from './moves';
-import { foeLaid, lets, moveOf, spurt } from './played';
+import { foeLaid, larger, lets, moveOf, spurt } from './played';
 import type { Drawn } from './played';
 import { thrown } from './room';
 import type { Room } from './room';
 import { kinOf, longOf, ownBlades, run } from './steel';
 import type { Hold } from './steel';
-import { at, knocked, offOf, over } from './track';
+import { at, knocked, over } from './track';
 import { carried, clutch, headOf, headless } from './trophy';
 import type { Held } from './trophy';
 import type { Move } from './types';
@@ -155,14 +156,13 @@ export const createGlory = (
       return { pos: cut(s.pos), rot: s.rot, size: 1, skull };
     }
     const own = theirs!(s, pose);
-    const long = (p: Vec3[]) => Math.hypot(...sub(p[J.SHIN_L], p[J.THIGH_L]));
     return {
       pos: cut(
         s.pos.map((p, i) => mix(p, own[i], w)),
         theirs,
       ),
       rot: s.rot,
-      size: 1 + (long(own) / long(s.pos) - 1) * w,
+      size: 1 + (larger(own, s.pos) - 1) * w,
       off: sub((off ? theirs!(on, was) : own)[J.HEAD], skull).map(c => c * w) as Vec3,
       skull,
     };
@@ -357,12 +357,11 @@ export const createGlory = (
                   return grasp;
                 }
                 const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
-                return (
-                  t && [
-                    held(g, pos[t.joint], offOf(t, e).map(c => c * size) as Vec3),
-                    at(t.on, e)[0],
-                  ]
-                );
+                if (!t) {
+                  return undefined;
+                }
+                const [to, hand] = holding(t, e, g, { pos, rot }, size);
+                return [to, at(t.on, e)[0], undefined, undefined, hand];
               },
             });
           const foe = () => ({ pos, rot, kin });

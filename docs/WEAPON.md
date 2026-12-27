@@ -1089,7 +1089,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   the moves of `src/client/glory/` (below), the same for everyone who watches:
   the kill's own seed picks it (`fateOf()`), so nothing of it is on the wire, and
   `step()` throws no swing in it. The head bursts (`LIMB.BURST`: no piece thrown,
-  a raw neck) on the lock's last tick and the body falls from the pose it was in.
+  a raw neck) on the lock's last tick and the body falls from the pose it was in;
+  after the `twist` it stays on, turned round (below).
   His weapon is put away for the time of it, his foe's falls. A frag of
   `FRAG.GLORY`.
 - The victim and the others see the move from outside (the user, 2026-12-26: "do
@@ -1125,6 +1126,23 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   height from the first blow to the last. A boss's execution keeps the camera
   outside. Rendered by `npm run shots -- --target glory --scene kick` (or
   `strip`; `glory-ninja`, `glory-hunter`, `glory-xeno`).
+  `twist` (the user, 2026-12-26, after DOOM 2016): the right hand on top of his
+  head and the left on his shoulder by tick 21, he is dragged round with his back
+  to the killer, clawing at the arms, his knees giving; both hands close on his
+  skull and the head is wrenched round, reached at full speed on tick 86, and
+  stares into the lens to tick 103; then a shove, and he goes down on his front.
+  The host tells every kill of the fists as `LIMB.BURST`; a move with
+  `Move.snapped` (the tick the neck breaks) keeps the head on, eyes open, on the
+  client alone (`keeps()` in `played.ts`, `track()` in `ragdoll/limbs.ts`). Who
+  did not see the lock (a late joiner) sees the burst. Only that foe's neck is
+  past a man's range, from that tick on. The turn is the neck's on the
+  collar, the head within 4° of its neck: the jaw is skinned partly to the neck
+  and leaves its place by 1.2 mm a degree between the two. The hands are laid by
+  their palms in the joint's own frame (`Lay`, `grip.ts`), so they go with the
+  head; the snap turns it further than arms can, so they share it: the right pulls it round to tick 84, the left takes it at 85 and carries it to the stop at 86, the right settles for the stare at 90. Targets `glory-twist`, `-ninja`,
+  `-hunter`, `-xeno` (the foe) and `glory-twist-by-hunter`; moves `twistkill` and
+  `twistfoe` in the reports. Its neck cracks with `SOUND.SMASH` played high, for
+  want of a sound of its own.
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the

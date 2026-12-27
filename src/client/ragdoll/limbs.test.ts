@@ -1,9 +1,10 @@
 // The marine without armour, in his uniform.
 import { fatigues as body, fatiguesCut as cut, fatiguesTrunk as trunk } from '../fatigues/fatigues';
 import { cigar } from '../soldier/cigar';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pouch } from '../soldier/pouch';
 import { STILL } from '../../shared/physics';
+import { EXEC } from '../../shared/constants/health';
 import { ROLE } from '../../shared/kit';
 import { LIMB, TEX } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -14,6 +15,7 @@ import { STRIDE } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
+import { force } from '../glory/moves';
 import type { Runner } from '../soldier/types';
 
 const DT = 1 / 60;
@@ -232,6 +234,43 @@ describe('a limb cut off', () => {
     expect(gone.size).toBe(0);
     const shot = felled(LIMB.NONE, 30);
     expect(shot.get(1)!.cut).toBeUndefined();
+  });
+});
+
+describe('the head of a man the fists executed (glory/)', () => {
+  afterEach(() => force());
+  /** The victim of the move `name`, `n` frames after the kill, his head told burst. */
+  const executed = (name: string, n: number) => {
+    force(name);
+    const book = new Map<number, Runner>();
+    const two = (mine: Partial<PlayerState>, his: Partial<PlayerState>) => [
+      man({ id: 2, z: -3 + 0.85, foe: 1, ...mine }),
+      man({ foe: 2, yaw: Math.PI, ...his }),
+    ];
+    for (let e = 0; e < EXEC.TICKS; e++) {
+      const lock = EXEC.TICKS - e;
+      const both = two({ lock, exec: EXEC.KILLER }, { lock, exec: EXEC.VICTIM });
+      animate(book, both, DT, undefined, tracer());
+    }
+    for (let i = 0; i < n; i++) {
+      const dead = two({ foe: 0 }, { foe: 0, down: 300 - i, hp: 0, lost: LIMB.BURST });
+      animate(book, dead, DT, undefined, tracer());
+    }
+    return book.get(1)!;
+  };
+
+  it('stays on, turned round, from the twist until the body is gone', () => {
+    for (const n of [1, 4, 60, 290]) {
+      const r = executed('twist', n);
+      expect(r.whole, `${n} frames after`).toBe(true);
+      expect(r.cut, `${n} frames after`).toBeUndefined();
+    }
+  });
+
+  it('bursts at the kick', () => {
+    for (const n of [1, 60]) {
+      expect(executed('kick', n).cut?.limb).toBe(LIMB.HEAD);
+    }
   });
 });
 

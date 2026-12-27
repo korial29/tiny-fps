@@ -17,6 +17,7 @@ import { tressOf } from '../skin/head';
 import { dissolve } from './grasp';
 import type { Dress } from './types';
 import { kit } from '../classes/kit';
+import { glory } from '../glory/kit';
 
 /** What is worn on the body: her hair, the cigar, the pads, the mask, the helmet, the pack and the crotch plate. */
 export const gear = (d: Dress) => {
@@ -80,7 +81,7 @@ export const gear = (d: Dress) => {
   if (
     smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator },
-      noCigar: r.noCigar,
+      noCigar: r.noCigar || !!glory.snapped?.(r.glory),
     })
   ) {
     const from = out.length;

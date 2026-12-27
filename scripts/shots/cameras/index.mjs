@@ -34,6 +34,11 @@ import {
   gloryTrophyBladesNinja,
   gloryTrophyBladesHunter,
   gloryTrophyBladesXeno,
+  gloryTwist,
+  gloryTwistNinja,
+  gloryTwistHunter,
+  gloryTwistXeno,
+  gloryTwistByHunter,
 } from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
@@ -285,6 +290,11 @@ export const TARGETS = {
   'glory-trophy-blades-ninja': gloryTrophyBladesNinja,
   'glory-trophy-blades-hunter': gloryTrophyBladesHunter,
   'glory-trophy-blades-xeno': gloryTrophyBladesXeno,
+  'glory-twist': gloryTwist,
+  'glory-twist-ninja': gloryTwistNinja,
+  'glory-twist-hunter': gloryTwistHunter,
+  'glory-twist-xeno': gloryTwistXeno,
+  'glory-twist-by-hunter': gloryTwistByHunter,
   rise,
   'rise-hunter': riseHunter,
   'rise-ninja': riseNinja,

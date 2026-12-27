@@ -1,6 +1,7 @@
 // The trophy: the foe hauled up by his skull, his head cut off in the hand that holds it, held up and let
 // fall (data/). One move for the katana and for the Hunter's blades but for the right arm.
 import { EXEC } from '../../../shared/constants/health';
+import { SEEN } from '../data';
 import type { Move, Track } from '../types';
 import { LEAVES } from './data/beats';
 import { CRY, FOE, FOE_CURLS } from './data/foe';
@@ -16,6 +17,7 @@ const from = (near: number, elbowR: Track, back = 0) => ({
   name: 'trophy',
   cry: CRY,
   stay: LEAVES,
+  trail: SEEN.PRONE,
   view: viewFrom(near),
   follow: FOLLOW,
   taller: TALLER,

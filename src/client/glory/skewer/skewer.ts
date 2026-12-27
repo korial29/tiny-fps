@@ -14,6 +14,8 @@ export const SKEWER: Move = {
   cry: CRY,
   whole: true,
   fly: FLY,
+  // On his back: out to his side as after the kick, without the hook that stood its tip up with the clock.
+  trail: [0, 1.4, 0.05, 0, 0, 0, 0.4, 0, 0],
   view: VIEW,
   follow: FOLLOW,
   taller: TALLER,

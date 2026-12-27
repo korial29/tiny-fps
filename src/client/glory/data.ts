@@ -49,6 +49,11 @@ export const SEEN = {
   /** A dead xeno's tail comes down over these ticks past the kill, turned out to his side and curled on the floor (Lash). */
   LIMP: [3, 24],
   TRAIL: [0, 2, 0, 0, 0.8, 0, 0.25, 0, 0],
+  /**
+   * The same for one flat on his front, his rump to the sky: down over it and along the floor beside
+   * his legs. No hook, which stood the tip up and swayed with the clock: a dead tail lies still.
+   */
+  PRONE: [-0.4, 2, 0, 0, 0, -1.2, 0.1, 0, 0],
 } as const;
 
 /** How far the wrist of a laid hand goes, degrees: toward its back, and toward the little finger (a man's range, a little inside). */

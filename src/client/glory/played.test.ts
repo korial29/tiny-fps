@@ -247,8 +247,7 @@ describe('bodies of other bones', () => {
     }
   });
 
-  // The temple's and the trophies' foes lie otherwise: their tail's tip stays up (no Move.trail yet).
-  it.each([...FISTS, SKEWER])(
+  it.each(MOVES)(
     'lays a dead xeno’s tail on the floor after the $name, no vertebra through it',
     m => {
       force(m.name);
@@ -268,6 +267,28 @@ describe('bodies of other bones', () => {
         was = tip;
       }
       expect(was![1]).toBeLessThan(0.1);
+    },
+  );
+
+  it.each([TEMPLE, SKEWER, TROPHY, TROPHY_BLADES])(
+    'leaves it still and flat along its length after the $name, whatever the clock and however he fell',
+    m => {
+      force(m.name);
+      const k = kill(LED.LIES + 20, foe, m.with![0]);
+      k.from = [0, 0, 0];
+      const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
+      for (const fate of [0, 0.3, 0.6, 0.9]) {
+        k.fate = fate;
+        const lies = (t: number) =>
+          shapeOf(solve(foeLaid(own, k, 1)), t, 0, trail(HOOKED, k)).curve.dense.slice(-30);
+        const tail = lies(0);
+        // A bone is its place, its back's way and how thick it is there.
+        const under = tail.map(b => b[0][1] - b[2]);
+        expect(Math.min(...under)).toBeGreaterThan(-0.02);
+        expect(Math.max(...under.slice(-20))).toBeLessThan(0.05);
+        // A hook swayed with the clock: his tip rose to 0.2 m and came down again, for ever.
+        expect(dist(lies(2.4)[29][0], tail[29][0])).toBeLessThan(0.001);
+      }
     },
   );
 });

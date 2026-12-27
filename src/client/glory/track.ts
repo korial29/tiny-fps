@@ -2,7 +2,7 @@
 // them, stopping only where the motion turns back; a blow's key is reached at full speed.
 import { ring } from '../xeno/feast/flex';
 import { clamp } from '../../shared/maths/clamp';
-import type { Knock, Track } from './types';
+import type { Knock, Spot, Touch, Track } from './types';
 
 /** How much faster than its mean speed a blow comes onto its key. */
 const HIT = 2.4;
@@ -42,6 +42,10 @@ export const at = (k: Track, e: number): number[] => {
     );
   });
 };
+
+/** How far off its joint a touch holds the limb at `e`. */
+export const offOf = ({ off }: Touch, e: number): Spot =>
+  (!off ? [0, 0, 0] : typeof off[0] === 'number' ? off : at(off as Track, e)) as Spot;
 
 /** What the blows throw the view by at `e`: [yaw, pitch, roll, lens], degrees. */
 export const knocked = (ks: readonly Knock[], e: number): number[] =>

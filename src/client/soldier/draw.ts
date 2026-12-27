@@ -49,7 +49,7 @@ import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
 import { pool } from '../survival/acid';
 import type { Dress, Runner } from './types';
-import { armed } from './arms';
+import { armed, strewn } from './arms';
 import { aside } from './aside';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
@@ -243,12 +243,13 @@ export const soldier = (
   const [pain, roar] = r.deed ? faceOf(r.deed) : [0, 0];
   r.face.update(r.dt, {
     down: p.down > 0,
+    stare: +(!!r.whole && kit.glory.snapped(r.glory)),
     hurt: Math.max(r.hurt / HURT, pain),
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
-      noCigar: r.noCigar,
+      noCigar: r.noCigar || (!!r.whole && kit.glory.snapped(r.glory)),
     }),
     shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
@@ -492,9 +493,10 @@ export const soldier = (
         for (const piece of rig.pieces) {
           // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
           // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
+          // Fallen out of a hand the twist left whole, the harpoon stays at his feet (loose.ts).
           if (
             !has(piece.joint) ||
-            (piece.harpoon && (p.ammo < 0 || (handOf(p) === 0 && !p.sided))) ||
+            (piece.harpoon && (p.ammo < 0 || (!p.sided && (handOf(p) === 0 || strewn(r))))) ||
             (piece.disc &&
               ((p.rifle ?? -1) < 0 || (p.rifled && r.disc >= DISC_DRAW.grab) || !!p.clip)) ||
             (piece.cannon && (p.rail ?? -1) < 0)

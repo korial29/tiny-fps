@@ -5,22 +5,26 @@ import { EXEC } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import type { PlayerState } from '../../shared/types';
 import type { Laid } from '../body/types';
-import { add, mix } from '../mesh';
+import { add, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { rest, solve } from '../rig';
-import type { Pose } from '../rig';
+import { JOINT as J, rest, solve } from '../rig';
+import type { Pose, Quat } from '../rig';
 import { drift, fateOf } from '../xeno/feast/flex';
 import { wrap } from '../xeno/feast/helpers';
 import { pummeling } from '../xeno/feast/pummel';
 import { KILL, LED, LOOSE, NECK } from './data';
-import { blended, figure, held, spot } from './figure';
+import { blended, figure, spot } from './figure';
+import { holding } from './grip';
 import type { Stage } from './figure';
 import { pick } from './moves';
-import { foeLaid, mortal, spurt } from './played';
+import { foeLaid, larger, mortal, spurt } from './played';
+import type { Drawn } from './played';
 import { at, knocked, over } from './track';
 import type { Move } from './types';
 
 const D = Math.PI / 180;
+/** Of the way a larger foe's skull should be farther from the eye, for all of it to be in the picture. */
+const FARTHER = 1.2;
 
 /** What the camera is drawn from. */
 export interface View {
@@ -64,7 +68,7 @@ export interface Glory {
   /** The own body as the move has it (body/). */
   laid(): Laid | undefined;
   /** The foes whose bodies are the moves', each with his pose from his own; and those given back since the last call, with none. */
-  pins(): [id: number, pose?: (own: Pose) => Pose, curls?: number[]][];
+  pins(): [id: number, pose?: (own: Pose, drawn?: Drawn) => Pose, curls?: number[]][];
   /** The move's blood since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
   bleed(
     gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
@@ -78,6 +82,8 @@ export const createGlory = (): Glory => {
   let given: number[] = [];
   /** The foe's skeleton, for where he is touched. */
   let bones: Pose = rest();
+  /** And where his joints are drawn, when they are not the runner's. */
+  let theirs: Drawn | undefined;
   let now: PlayerState | undefined;
   /** What waits for the end of the kill of player `id`. */
   let told: { id: number; say: () => void }[] = [];
@@ -97,12 +103,39 @@ export const createGlory = (): Glory => {
       ? { ...g, o: add(g.o, [now.x - from[0], now.y - from[1], now.z - from[2]]) }
       : g;
   };
+  /** The foe's joints, and how much larger than a man's he is drawn, as far as the move follows him (Move.follow). */
+  const his = (): { pos: Vec3[]; rot: Quat[]; size: number; off?: Vec3; skull: Vec3 } => {
+    const { move, g, e } = k!;
+    const pose = foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!);
+    const s = solve(pose);
+    const skull = s.pos[J.HEAD];
+    const w = theirs && move.follow ? at(move.follow, e)[0] : 0;
+    if (!w) {
+      return { pos: s.pos, rot: s.rot, size: 1, skull };
+    }
+    const own = theirs!(s, pose);
+    return {
+      pos: s.pos.map((p, i) => mix(p, own[i], w)),
+      rot: s.rot,
+      size: 1 + (larger(own, s.pos) - 1) * w,
+      off: sub(own[J.HEAD], skull).map(c => c * w) as Vec3,
+      skull,
+    };
+  };
   const eye = (g: Stage): Vec3 => {
     const { move, e, fate } = k!;
-    return spot(
+    const from = spot(
       g,
       at(move.view.eye, e).map((x, i) => x + LOOSE.eye * drift(e, fate, 60 + i)),
     );
+    if (!theirs || !move.follow) {
+      return from;
+    }
+    // The same picture of a larger head: as much farther off it.
+    const { off, size, skull } = his();
+    return off
+      ? add(add(from, off), sub(from, skull).map(c => c * (size - 1) * FARTHER) as Vec3)
+      : from;
   };
 
   return {
@@ -130,7 +163,7 @@ export const createGlory = (): Glory => {
             g: { o: [foe.x, foe.y, foe.z], yaw },
             shed: [],
           };
-          bones = rest();
+          [bones, theirs] = [rest(), undefined];
         } else {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
           k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
@@ -209,7 +242,7 @@ export const createGlory = (): Glory => {
         return undefined;
       }
       const { move, e, fate, g } = k;
-      const his = solve(foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k));
+      const foe = his();
       const own = mine();
       const [behind, under] = NECK;
       const [x, y, z] = eye(own);
@@ -224,7 +257,11 @@ export const createGlory = (): Glory => {
             neck,
             held: root => {
               const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
-              return t && [held(g, his.pos[t.joint], t.off), at(t.on, e)[0]];
+              if (!t) {
+                return undefined;
+              }
+              const [to, hand] = holding(t, e, g, foe, foe.size);
+              return [to, at(t.on, e)[0], hand];
             },
           });
           return blended(body, fig, w);
@@ -237,8 +274,8 @@ export const createGlory = (): Glory => {
       for (const l of k ? [...lying, k] : lying) {
         out.push([
           l.foe,
-          own => {
-            bones = l === k ? own : bones;
+          (own, drawn) => {
+            [bones, theirs] = l === k ? [own, drawn] : [bones, theirs];
             return foeAt(own, l);
           },
           at(l.move.foeCurls, l.e),
@@ -250,11 +287,10 @@ export const createGlory = (): Glory => {
       if (!k || k.cut !== undefined) {
         return;
       }
-      const { g } = k;
-      let his: Vec3[] | undefined;
+      let pos: Vec3[] | undefined;
       spurt(
         k,
-        () => (his ??= solve(foeAt({ ...bones, at: g.o, yaw: g.yaw + Math.PI }, k!)).pos),
+        () => (pos ??= his().pos),
         (at, n, speed, dir, near) => gore(at, n, speed, dir, k!.foe, near),
       );
     },

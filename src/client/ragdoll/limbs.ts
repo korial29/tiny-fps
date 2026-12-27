@@ -238,6 +238,8 @@ export const track = (
     rest?: Piece[];
     build?: number;
     look?: Choice;
+    /** A glory kill that leaves him his head, told burst all the same (glory/played.ts keeps()). */
+    whole?: boolean;
     /** Seconds since a kusarigama's chain let go of him. */
     pulled?: number;
     /** The skeleton as last drawn, which the limb leaves from: the gait's pose without it. */
@@ -248,7 +250,8 @@ export const track = (
   fresh: boolean,
   tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore'>>,
 ) => {
-  const k = r.p.down ? (r.p.lost ?? 0) : 0;
+  const kept = r.whole && r.p.lost === LIMB.BURST && !r.p.shred;
+  const k = r.p.down && !kept ? (r.p.lost ?? 0) : 0;
   if (!k) {
     r.cut = r.rest = undefined;
     return;

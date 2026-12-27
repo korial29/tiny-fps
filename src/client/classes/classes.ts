@@ -64,7 +64,7 @@ import { ankleOf } from '../xeno/ankle';
 import { deltoidOf } from '../xeno/deltoid';
 import { bent, straightOf } from '../xeno/bend';
 import { createGlory } from '../glory/glory';
-import { before, moveOf, played, seen, spurt, trail } from '../glory/played';
+import { before, keeps, moveOf, played, seen, snapped, spurt, trail } from '../glory/played';
 import { at as trackAt } from '../glory/track';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
@@ -269,7 +269,7 @@ export const classes = {
   // The marine's combat uniform, where he has no plates.
   fatigues: { body: fatigues, cut: fatiguesCut, trunk: fatiguesTrunk, dye },
   // The fists' glory kill, in its killer's own eyes and as the others see it.
-  glory: { before, createGlory, moveOf, played, seen, spurt, trackAt, trail },
+  glory: { before, createGlory, keeps, moveOf, played, seen, snapped, spurt, trackAt, trail },
   // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
   // the zombie's rise: through here, or the files they come from would be counted in it too.
   poses: {

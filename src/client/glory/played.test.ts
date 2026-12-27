@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { EXEC } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
 import { sub } from '../mesh';
@@ -14,9 +14,9 @@ import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
 import { hunterPose } from '../hunter/animation';
 import { HOOKED } from '../xeno/data/tail';
 import { shapeOf } from '../xeno/tail';
-import { held } from './figure';
 import { KILL, LED, SEEN } from './data';
-import { MOVES, pick } from './moves';
+import { force, MOVES, pick } from './moves';
+import { holding } from './grip';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
 
@@ -28,13 +28,13 @@ const player = (o: Partial<PlayerState>) =>
  * Both bodies as a third player's client has them, a frame a tick from the lock's first; the Hunter's
  * joints where his own longer bones are `drawn`, or the runner's whose turns they take.
  */
-const film = (role: string, drawn = false) => {
+const film = (role: string, drawn = false, move = 'glorykill') => {
   const [mine, his]: Solved[][] = [[], []];
   const keep = (s: Solved): Solved => ({
     pos: s.pos.map(v => [...v]) as Vec3[],
     rot: s.rot.map(q => [...q]) as Solved['rot'],
   });
-  replay({ role, move: 'glorykill' }, ({ i, s, killer, p, r }) => {
+  replay({ role, move }, ({ i, s, killer, p, r }) => {
     if (i >= GLORY.FROM) {
       const own =
         drawn && role == 'hunter' ? hunterPose(s.pos, s.rot, [p.x, p.y, p.z], r.drawn!.yaw) : s.pos;
@@ -47,72 +47,75 @@ const film = (role: string, drawn = false) => {
 
 beforeAll(load);
 
-describe.each(['marine', 'ninja', 'hunter'])(
-  'the fists’ glory kill of a %s seen from outside',
-  role => {
-    const all = (drawn = false) => film(role, drawn);
-    it('puts no limb of the one through the other', () => {
-      const { mine, his } = all(true);
-      // The Hunter's longer shin brushes the arm folding over it as it comes back, for two frames.
-      const least = role == 'hunter' ? 0.08 : 0.05;
-      const bad = mine.flatMap((s, e) =>
-        crossed(s, his[e], least).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
-      );
-      expect(bad).toEqual([]);
-    });
+describe.each(
+  MOVES.flatMap((m, i) =>
+    ['marine', 'ninja', 'hunter'].map(
+      role => [m.name, role, ['glorykill', 'twistkill'][i]] as const,
+    ),
+  ),
+)('the fists’ %s of a %s seen from outside', (name, role, reported) => {
+  const all = (drawn = false) => film(role, drawn, reported);
+  it('puts no limb of the one through the other', () => {
+    const { mine, his } = all(true);
+    // The Hunter's longer shin brushes the arm folding over it as it comes back, for two frames.
+    const least = role == 'hunter' ? 0.08 : 0.05;
+    const bad = mine.flatMap((s, e) =>
+      crossed(s, his[e], least).map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
+    );
+    expect(bad).toEqual([]);
+  });
 
-    it('keeps the planted feet where they are', () => {
-      const { mine } = all();
-      const { outside, killer } = MOVES[0];
-      for (const [track, joint] of [
-        [outside.footL ?? killer.footL, J.FOOT_L],
-        [outside.footR ?? killer.footR, J.FOOT_R],
-      ] as const) {
-        track.slice(1).forEach(([to, b], i) => {
-          const [from, a] = track[i];
-          if (from >= LED.IN[1] && to <= KILL + SEEN.STAY && a.every((v, c) => v === b[c])) {
-            for (let e = from + 1; e <= to; e++) {
-              expect(dist(mine[e].pos[joint], mine[from].pos[joint]), `at ${e}`).toBeLessThan(0.01);
-            }
+  it('keeps the planted feet where they are', () => {
+    const { mine } = all();
+    const { outside, killer } = MOVES.find(m => m.name === name)!;
+    for (const [track, joint] of [
+      [outside.footL ?? killer.footL, J.FOOT_L],
+      [outside.footR ?? killer.footR, J.FOOT_R],
+    ] as const) {
+      track.slice(1).forEach(([to, b], i) => {
+        const [from, a] = track[i];
+        if (from >= LED.IN[1] && to <= KILL + SEEN.STAY && a.every((v, c) => v === b[c])) {
+          for (let e = from + 1; e <= to; e++) {
+            expect(dist(mine[e].pos[joint], mine[from].pos[joint]), `at ${e}`).toBeLessThan(0.01);
           }
-        });
-      }
-    });
+        }
+      });
+    }
+  });
 
-    it('goes from pose to pose with no jump, into the lock, at the kill and out of it', () => {
-      const { mine, his } = all(true);
-      for (const [who, film] of [
-        ['killer', mine],
-        ['foe', his],
-      ] as const) {
-        film.slice(1).forEach((s, e) =>
-          s.pos.forEach((p, j) => {
-            // The boot comes back and the head is struck faster than anything else.
-            // A Hunter's fist comes down to a man, on arms as much longer as he is.
-            const fist = role == 'hunter' && who == 'killer' && j >= J.ARM_R && j <= J.HAND_R;
-            const most = fist || j === J.HEAD || j >= J.THIGH_L ? 0.33 : 0.25;
-            expect(dist(p, film[e].pos[j]), `${who} joint ${j} at ${e + 1}`).toBeLessThan(most);
-          }),
-        );
-      }
-    });
+  it('goes from pose to pose with no jump, into the lock, at the kill and out of it', () => {
+    const { mine, his } = all(true);
+    for (const [who, film] of [
+      ['killer', mine],
+      ['foe', his],
+    ] as const) {
+      film.slice(1).forEach((s, e) =>
+        s.pos.forEach((p, j) => {
+          // The boot comes back and the head is struck faster than anything else.
+          // A Hunter's fist comes down to a man, on arms as much longer as he is.
+          const fist = role == 'hunter' && who == 'killer' && j >= J.ARM_R && j <= J.HAND_R;
+          const most = fist || j === J.HEAD || j >= J.THIGH_L ? 0.33 : 0.25;
+          expect(dist(p, film[e].pos[j]), `${who} joint ${j} at ${e + 1}`).toBeLessThan(most);
+        }),
+      );
+    }
+  });
 
-    it('keeps the killer’s joints in range and none as one with the next', () => {
-      const { mine } = all();
-      const out = mine.flatMap((s, e) => anatomy(s, HUMAN).map(o => `${o.joint} ${o.dof} at ${e}`));
-      expect(out).toEqual([]);
-      const { curves, ranges } = signals(mine.slice(LED.IN[1], KILL + SEEN.STAY));
-      const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
-      expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
-    });
-  },
-);
+  it('keeps the killer’s joints in range and none as one with the next', () => {
+    const { mine } = all();
+    const out = mine.flatMap((s, e) => anatomy(s, HUMAN).map(o => `${o.joint} ${o.dof} at ${e}`));
+    expect(out).toEqual([]);
+    const { curves, ranges } = signals(mine.slice(LED.IN[1], KILL + SEEN.STAY));
+    const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
+    expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
+  });
+});
 
 describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
   it('is a man’s by the fists alone: a boss keeps his own execution, the katana its own', () => {
-    expect(moveOf(by, foe)).toBe(MOVES[0]);
+    expect(MOVES).toContain(moveOf(by, foe));
     expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
@@ -158,6 +161,7 @@ describe('which kill is a move', () => {
 });
 
 describe('bodies of other bones', () => {
+  afterEach(() => force());
   const by = player({ id: 1, z: 1, foe: 2, exec: EXEC.KILLER, x: 0 });
   const foe = player({ id: 2, foe: 1, exec: EXEC.VICTIM });
   /** The kill at tick `e`, on the body of `p`. */
@@ -166,15 +170,16 @@ describe('bodies of other bones', () => {
     return played(undefined, { ...p, ...lock }, id => ({ ...(id == 2 ? foe : by), ...lock }), 0)!;
   };
 
-  it('brings the Hunter’s own boot, hand and fist to the foe, not the runner’s', () => {
+  it.each(MOVES)('brings the Hunter’s own limbs to the foe in the $name, not the runner’s', m => {
+    force(m.name);
     const drawn: Drawn = (z, q) => hunterPose(z.pos, z.rot, [by.x, by.y, by.z], q.yaw);
-    for (const t of MOVES[0].touches) {
+    for (const t of m.touches) {
       // The tick it is most on him.
       const [e] = t.on.reduce((a, b) => (b[1][0] > a[1][0] ? b : a));
       const k = kill(e);
       const own = rest([by.x, by.y, by.z], 0);
-      const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1)).pos;
-      const spot = held(k.g, his[t.joint], t.off);
+      const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1));
+      const [spot] = holding(t, e, k.g, his);
       const got = seen(own, k, drawn);
       const off = dist(drawn(solve(got), got)[t.limb + 2], spot);
       const plain = seen(own, k);
@@ -183,21 +188,25 @@ describe('bodies of other bones', () => {
     }
   });
 
-  it('lays a dead xeno’s tail on the floor, no vertebra through it, and leaves it alone before', () => {
-    const k = kill(KILL - 1, foe);
-    expect(trail(HOOKED, k)).toBe(HOOKED);
-    k.from = [0, 0, 0];
-    const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
-    let was: Vec3 | undefined;
-    for (k.e = KILL + 4; k.e < LED.LIES + 20; k.e++) {
-      const { curve } = shapeOf(solve(foeLaid(own, k, 1)), 0, 0, trail(HOOKED, k));
-      const tail = curve.dense.slice(-30);
-      expect(Math.min(...tail.map(b => b[0][1]))).toBeGreaterThan(0);
-      // Its tip comes down beside him, it does not flick across.
-      const tip = tail[tail.length - 1][0];
-      expect(was ? dist(tip, was) : 0).toBeLessThan(0.2);
-      was = tip;
-    }
-    expect(was![1]).toBeLessThan(0.1);
-  });
+  it.each(MOVES)(
+    'lays a dead xeno’s tail on the floor after the $name, no vertebra through it',
+    m => {
+      force(m.name);
+      const k = kill(KILL - 1, foe);
+      expect(trail(HOOKED, k)).toBe(HOOKED);
+      k.from = [0, 0, 0];
+      const own = { ...rest([0, 0, 0], 0), rest: RESTS[SKELETON.XENO] };
+      let was: Vec3 | undefined;
+      for (k.e = KILL + 4; k.e < LED.LIES + 20; k.e++) {
+        const { curve } = shapeOf(solve(foeLaid(own, k, 1)), 0, 0, trail(HOOKED, k));
+        const tail = curve.dense.slice(-30);
+        expect(Math.min(...tail.map(b => b[0][1]))).toBeGreaterThan(0);
+        // Its tip comes down beside him, it does not flick across.
+        const tip = tail[tail.length - 1][0];
+        expect(was ? dist(tip, was) : 0).toBeLessThan(0.2);
+        was = tip;
+      }
+      expect(was![1]).toBeLessThan(0.1);
+    },
+  );
 });

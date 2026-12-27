@@ -19,7 +19,7 @@ import { REPEATER_ROUNDS } from './repeater/constants';
 import { ROCKET_MAX } from './rocket/constants';
 import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE, XENO_STROKE, XENO_SWIM } from './constants/health';
 import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core';
-import { NINJA_BLADE, PARRY } from './constants/blade';
+import { PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
 import { hpBonus } from './rank/ladder';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from './perks/data';
@@ -40,7 +40,7 @@ export interface Kit {
   dashes: number;
   /** A dash's burst, m/s: its length goes with it, the burst's ticks being everyone's. */
   dash: number;
-  /** Swing ticks the katana runs down per step. */
+  /** Swing ticks a swing runs down per step, the katana's cuts apart: they go one a step for all (gun/swing.ts). */
   haste: number;
   /** What the racks fill and the packs top up to: the gun's shots, the rail gun's lightning, the rifle's rounds. */
   ammo: number;
@@ -159,9 +159,6 @@ const MARINE: Kit = {
   xeno: false,
 };
 
-/** A ninja takes a tenth more from every enemy's hit (the user, 2026-12-24: they must get hurt). */
-export const NINJA_FRAIL = 1.1;
-
 /**
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
  * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
@@ -193,9 +190,11 @@ const NINJA: Kit = {
   accel: 1,
   swim: SWIM_SPEED,
   stroke: SWIM_ACCEL,
-  blade: NINJA_BLADE,
+  // His katana's share (0.9) and the tenth more he took (1.1), both of 2026-12-24, went with its
+  // doubled speed (the user, 2026-12-27).
+  blade: 1,
   parry: PARRY,
-  frail: NINJA_FRAIL,
+  frail: 1,
   katana: true,
   ninja: true,
   hp: HP_MAX,

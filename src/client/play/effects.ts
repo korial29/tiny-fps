@@ -1,6 +1,6 @@
 // Camera feel, fed each frame: field of view, eye height, roll and speed lines. No DOM, times in
 // seconds, unit-tested. It only moves what is drawn: the inputs sent keep the real eye and angles.
-import { HEAVY_MAX } from '../../shared/constants/blade';
+import { HEAVY_MAX, OPEN_TICKS } from '../../shared/constants/blade';
 import { BLOW } from '../../shared/constants/health';
 import {
   DASH_COOLDOWN,
@@ -271,6 +271,7 @@ export const createEffects = (): Effects => {
   let slam = 0;
   let reel = 0;
   let fall = 0;
+  let fallen = false;
   let shots = 0;
   let zap = 1;
   /** The field of view's surge at the bolt's pulses, degrees, eased off (ZAP_VIEW). */
@@ -538,7 +539,9 @@ export const createEffects = (): Effects => {
       // Back in his own eyes at his respawn: no getting up off a floor he did not see.
       fx.lie = me && !me.down && fx.outside ? 0 : fx.lie + (+!!me?.down - fx.lie) * ease(5);
       // Floored by an arc: down on the roof as fast as he fell, then up again.
-      fall += (+(!!me && floored(me)) - fall) * ease(8);
+      // A parried attacker's stumble (OPEN_TICKS) starts over floored()'s count, but he keeps his feet.
+      fallen = !!me && floored(me) && (fallen || me.stun > OPEN_TICKS);
+      fall += (+fallen - fall) * ease(8);
       const lie = Math.max(fx.lie, fall);
       // Stumbling: the view reels, in and out of balance as long as the timer runs.
       reel += dt * REEL[2];

@@ -82,6 +82,9 @@ export class BotState {
   protected cuts = 0;
 
   protected stray = false;
+  /** The tick its katana's guard comes down, and the ticks left in its foe's cut as last seen (shields(), combat.ts). */
+  protected warded = 0;
+  protected foeSwing = 0;
 
   /** Whether it pulled the trigger last tick: the pistol's shot leaves as it lets go. */
   protected pulled = false;

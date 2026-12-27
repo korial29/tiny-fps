@@ -17,7 +17,23 @@ import { BOW, DEFLECT_LOW, deflect, parrying } from '../katana/poses';
 import { LEADS, shifted } from '../katana/flow';
 import type { Flow } from '../katana/flow';
 import { SWAY, bent, engaged, poised } from '../katana/progress';
-import { stepping } from '../katana/step';
+import { footwork, stepping } from '../katana/step';
+import { HEADED as WARD_HEADED, SEEN } from '../katana/ward/data';
+import {
+  CHEST,
+  HEAD,
+  NECK,
+  WAIST,
+  flungOpen,
+  spent,
+  thrown,
+  wardHips,
+  wardHold,
+  wardTrunk,
+  warded,
+} from '../katana/ward/pose';
+import { PART_HANDS, PART_HIPS } from '../katana/ward/state';
+import type { Ward } from '../katana/ward/state';
 import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../gait/maths';
@@ -427,8 +443,8 @@ const HEADED = [0.42, 0.3];
  */
 export const brandish = (
   from: Pose,
-  p: PlayerState,
-  prog: number,
+  state: PlayerState,
+  swung: number,
   ph: number,
   t = 0,
   parry = Infinity,
@@ -437,8 +453,15 @@ export const brandish = (
   held?: typeof HELD,
   /** How this cut comes from the last one and goes into the next (katana/flow.ts). */
   flow?: Flow,
+  /** His held guard, the hits on it, and his own cut parried (katana/ward/). */
+  ward?: Ward,
 ): Pose => {
-  const e = engaged(prog, flow);
+  // Parried, his cut stops where it is and goes out of him as his blade is flung aside.
+  const wide = swung < 0 && thrown(ward) ? ward : undefined;
+  const ebb = wide ? spent(wide) : 1;
+  const prog = wide && ebb > 0 ? wide.prog : swung;
+  const p = wide ? { ...state, cut: wide.cut } : state;
+  const e = ebb * engaged(prog, flow);
   const k = poised(p, Math.max(prog, 0), t, flow);
   // A parry snaps the blade across from whatever hold it is in, and holds its line (clasp()).
   const pe = parrying(parry);
@@ -454,23 +477,25 @@ export const brandish = (
     pe,
     DEFLECT_LOW,
   );
+  const up = warded(ward, PART_HANDS, swung);
+  wardHold(g, ward, SEEN, swung);
   g[1] += 0.02 * Math.sin(TAU * ph) * (1 - e);
   // A cut turns the whole body on its feet with a share of the trunk's twist.
   /** The trunk's twist, bend and lean `by` of the swing ahead of the hands, or late (LEADS). */
   const trunk = (by: number): number[] => {
     const at = shifted(prog, by);
-    const w = engaged(at, flow);
+    const w = ebb * engaged(at, flow);
     return prog < 0 ? [0, 0, 0] : bent(p, at, flow).map(v => v * w);
   };
   // The Hunter's blades cut from his crouch as one, and an execution too: no lead.
   const one = oneHand || !!flow?.exec;
   const [hips, waist, , neck, head] = one ? [0, 0, 0, 0, 0] : LEADS;
-  const [tw, sweep, ln] = trunk(0);
+  const [tw, sweep, ln] = wardTrunk(ward, CHEST, swung, trunk(0));
   /** How much the Hunter's arms hang as the stance has them, standing ready (ready/trunk.ts). */
   const hung = oneHand ? at_ * (1 - e) * (1 - pe) : 0;
   // The Hunter hunched over his guard, upright as he stands ready.
   const bd = sweep + (oneHand ? HUNCH * (1 - e) * (1 - hung) : 0);
-  const spin = prog < 0 ? 0 : SWAY * tw;
+  const spin = SWAY * tw;
   let pose: Pose = { ...from, yaw: from.yaw + spin };
   // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
   // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
@@ -479,7 +504,10 @@ export const brandish = (
   const walk = oneHand ? Math.min(Math.hypot(p.vx, p.vz) / 1.2, 1) * (1 - run) * (1 - e) : 0;
   const pumped = PUMP_TWIST * sw * (run + STEP[2] * walk);
   // The hands go round with the chest's whole twist and down and up with its bend.
-  const [r, u, f] = basis(p.yaw + spin + (1 - SWAY) * tw, Math.max(p.pitch, -BOW) * e - 0.6 * bd);
+  const [r, u, f] = basis(
+    p.yaw + spin + (1 - SWAY) * tw,
+    Math.max(p.pitch, -BOW) * Math.max(e, 0.5 * up) - 0.6 * bd,
+  );
   /** The camera's space at the eye (right, up, forward) to the world. */
   const turn = ([a, b, c]: number[]): Vec3 => [
     r[0] * a + u[0] * b + f[0] * c,
@@ -490,17 +518,23 @@ export const brandish = (
   pose = { ...pose, rot };
   // Standing, he steps into the cut (stepping()).
   const planted =
-    prog < 0 || one || p.mode !== MODE.GROUND || p.lock || p.stun > 0 || p.down
+    prog < 0 || one || p.mode !== MODE.GROUND || p.lock || (p.stun > 0 && !wide) || p.down
       ? 0
-      : 1 - ease(Math.hypot(p.vx, p.vz) / STEP_UNDER);
-  if (planted > 0) {
-    const stood = solve(from);
+      : ebb * (1 - ease(Math.hypot(p.vx, p.vz) / STEP_UNDER));
+  const low = Math.abs(warded(ward, PART_HIPS, swung));
+  const stood = planted > 0 || low > 0.002 ? solve(from) : undefined;
+  if (stood && ward && low > 0.002) {
+    // His weight sinks into the guard, the feet where the gait has them.
+    const hips = wardHips(ward, swung, Math.hypot(p.vx, p.vz));
+    pose = footwork(pose, stood, p.yaw, hips, 1, wardTrunk(ward, WAIST, swung, [0, 0, 0])[0]);
+  }
+  if (stood && planted > 0) {
     pose = stepping(pose, stood, p.yaw, p.cut ?? 0, prog, planted, trunk(hips)[0], flow);
   }
   const q = { ...pose, rot };
   // The trunk twists, bends and leans through the cut (trunk()), the chest more than the waist,
   // which leads it.
-  const [wt, wb, wl] = trunk(waist);
+  const [wt, wb, wl] = wardTrunk(ward, WAIST, swung, trunk(waist));
   const share = 1 - TURNED * planted;
   for (const [j, k, a, b, c] of [
     [J.SPINE, 0.4, wt * share, wb + bd - sweep, wl],
@@ -521,6 +555,19 @@ export const brandish = (
       [J.HEAD, head, HEADED[1]],
     ]) {
       const [a, b, c] = trunk(by);
+      rot[j] = mul(
+        mul(axis([0, 1, 0], -k * a), mul(axis([1, 0, 0], k * b), axis([0, 0, 1], -k * c))),
+        rot[j],
+      );
+    }
+  }
+  if (Math.abs(up) > 0.002) {
+    // So do they in the guard, whatever the cut on it does to his trunk.
+    for (const [j, part, k] of [
+      [J.NECK, NECK, WARD_HEADED[0]],
+      [J.HEAD, HEAD, WARD_HEADED[1]],
+    ]) {
+      const [a, b, c] = wardTrunk(ward, part, swung, [0, 0, 0]);
       rot[j] = mul(
         mul(axis([0, 1, 0], -k * a), mul(axis([1, 0, 0], k * b), axis([0, 0, 1], -k * c))),
         rot[j],
@@ -582,7 +629,13 @@ export const brandish = (
     return q;
   }
   shrug(q, s, J.ARM_L, add(at, dir.map(v => -BEHIND * v) as Vec3));
-  const [grip, d, right, left] = clasp(solve(q), at, dir, poles, 0.1 * (1 - 0.98 * pe));
+  const [grip, d, right, left] = clasp(
+    solve(q),
+    at,
+    dir,
+    poles,
+    0.1 * (1 - 0.98 * Math.min(Math.max(pe, up), 1)),
+  );
   wield(q, s, J.ARM_R, grip, d, poles[0], right);
   wield(
     q,
@@ -599,5 +652,5 @@ export const brandish = (
     // the last 2 cm rather than the hand leave the grip.
     prog >= 0,
   );
-  return q;
+  return wide ? flungOpen(q, wide) : q;
 };

@@ -2,6 +2,8 @@ import {
   FAIL_GODLIKE,
   FAIL_NINJA,
   FAIL_NOVICE,
+  GUARD_SHARE,
+  PARRY_SHARE,
   HEAD_GODLIKE,
   HEAD_NOVICE,
   SKILL,
@@ -33,6 +35,8 @@ export const personaOf = (id: number, skill = SKILL): Persona => {
     ride: 0.25 + 0.4 * r(7),
     fail: FAIL_NOVICE + (FAIL_GODLIKE - FAIL_NOVICE) * s,
     failNinja: FAIL_NINJA[0] + (FAIL_NINJA[1] - FAIL_NINJA[0]) * s,
+    guard: GUARD_SHARE[0] + (GUARD_SHARE[1] - GUARD_SHARE[0]) * s,
+    parry: PARRY_SHARE[0] + (PARRY_SHARE[1] - PARRY_SHARE[0]) * s,
     head: HEAD_NOVICE + (HEAD_GODLIKE - HEAD_NOVICE) * s,
   };
 };

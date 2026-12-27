@@ -47,6 +47,19 @@ import pistol from './pistol.mjs';
 import pistolHunter from './pistol-hunter.mjs';
 import clawhit from './clawhit.mjs';
 import { katanaArc, katanaChain, katanaSlash } from './katana-chain.mjs';
+import {
+  katanaDuel,
+  katanaOpened,
+  katanaWard,
+  katanaWardNinja,
+  katanaBlocked,
+  katanaWalk,
+  katanaFrom,
+  katanaOwnBlocked,
+  katanaOwnCuts,
+  katanaOwnGuard,
+  katanaOwnSlash,
+} from './katana-guard.mjs';
 import slashhit from './slashhit.mjs';
 import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
@@ -190,6 +203,17 @@ export const TARGETS = {
   clawhit,
   slashhit,
   'katana-arc': katanaArc,
+  'katana-ward': katanaWard,
+  'katana-ward-ninja': katanaWardNinja,
+  'katana-duel': katanaDuel,
+  'katana-opened': katanaOpened,
+  'katana-blocked': katanaBlocked,
+  'katana-guard-walk': katanaWalk,
+  'katana-guard-cut': katanaFrom,
+  'katana-own-blocked': katanaOwnBlocked,
+  'katana-own-slash': katanaOwnSlash,
+  'katana-own-cuts': katanaOwnCuts,
+  'katana-own-guard': katanaOwnGuard,
   'katana-chain': katanaChain,
   'katana-slash': katanaSlash,
   rifle,

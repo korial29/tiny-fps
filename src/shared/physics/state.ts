@@ -93,6 +93,7 @@ export const STILL = {
   fried: false,
   heavy: false,
   chain: false,
+  guard: 0,
   tow: 0,
   ev: 0,
   fall: 0,

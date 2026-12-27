@@ -398,7 +398,7 @@ describe('createHud', () => {
       expect(rows).toContain(
         'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
-      expect(rows).toContain('G or Right clickenergy arc');
+      expect(rows).toContain('Right click or G twiceenergy arc');
       expect(rows).toContain('Double clickspecial: lunge, energy arc, leap');
     });
 

@@ -1,7 +1,6 @@
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
-import { floored } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
 import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
@@ -117,7 +116,7 @@ export const stance = (
     return giant(r, r.giant);
   }
   // Down or floored, the weapon stays in the hand as it falls. At the wheel both hands are on the yoke.
-  const lying = !!p.down || floored(p) || driving(r);
+  const lying = !!p.down || r.gait.fallen || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
   const mate = (r.mount ?? 0) > 0 ? r.with : undefined;
   // A crawler on his face from the latch's first tick, before a xeno's leap would be on him.
@@ -333,6 +332,7 @@ export const stance = (
       r.look?.role === ROLE.HUNTER,
       up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
       r.flow,
+      r.look?.role === ROLE.HUNTER ? undefined : r.ward,
     );
     // A saber lock takes the whole body.
     if (r.clinch?.w) {

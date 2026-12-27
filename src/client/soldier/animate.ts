@@ -22,6 +22,7 @@ import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { flowing, progress } from '../katana/progress';
+import { wardOn } from '../katana/ward/state';
 import { ground, track } from '../ragdoll/limbs';
 import { FLAT_OPEN } from '../body/data/left-hand';
 import { add, mix, sub, unit } from '../mesh';
@@ -194,6 +195,7 @@ export const animate = (
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);
+      wardOn(r.ward, p, r.prog, dt);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);
@@ -237,7 +239,11 @@ export const animate = (
       const xeno = r.look?.role === ROLE.XENO;
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
       const role = r.look?.role;
-      const g = grasp(p, r.seat, role === ROLE.HUNTER);
+      // Parried, he keeps the katana in his right fist, his left hand open (katana/ward/).
+      const g =
+        role !== ROLE.HUNTER && r.ward.open < Infinity
+          ? [0.45, 0.9]
+          : grasp(p, r.seat, role === ROLE.HUNTER);
       const sp = swapOf(p);
       const feeds = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
       if (sp >= 0 && feeds && (!kindOf(p) || p.rifled)) {

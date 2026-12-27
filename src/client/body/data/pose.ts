@@ -10,6 +10,8 @@ export const SPINE_SHARE = 0.4;
 export const CHEST_SHARE = 0.6;
 /** How far the trunk bows with the look's pitch (of it), and the pitch it follows at most. */
 export const LOOK_BOW = 0.12;
+/** The look down, radians, at which a lunge (katana/own/) no longer brings the chest under the eye. */
+export const LUNGE_LOOK = 0.7;
 export const LOOK_MOST = 1.3;
 /** The nose from the head joint (up, ahead): what the eye's camera is put on. */
 export const NOSE: Vec3 = [0, 0.02, -0.08];

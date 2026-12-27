@@ -245,8 +245,8 @@ export interface Controls {
    * The KEY bits of the next step, read once per step. Same as `keys`, plus BLADE while the katana
    * is chosen and RAIL while the rail gun is, except for the step right after a double tap: it carries DASH and only the tapped
    * direction, so the dash goes that way whatever else is held, and nothing else is on the wire.
-   * The step after a press of G or of the right button carries SPECIAL: the katana's special cut
-   * with it in hand, a grenade with the rifle, a missile at a ship's stick (step() ignores it with
+   * The step after a press of G or of the right button carries SPECIAL (the second of two
+   * quick ones with the katana in hand: its arc; held, KEY.GUARD): a grenade with the rifle, a missile at a ship's stick (step() ignores it with
    * the other guns). With the rocket launcher, every step they are held carries it.
    */
   take(): number;
@@ -263,7 +263,7 @@ export interface Controls {
 /**
  * Click the canvas to lock the pointer; while locked the mouse looks, the keys move (WASD, Shift
  * sprints, Space jumps, Q dashes, C crouches, E gets in and out of a rover, a direction key pressed twice within DOUBLE_TAP_MS dashes that
- * way, the left button fires or cuts, G or the right button cuts the katana's special or launches a
+ * way, the left button fires or cuts, the right button or G guards with the katana while held and pressed twice cuts its arc, or launches a
  * grenade with the rifle, 1, 2 and 3 or the wheel pick
  * the gun, the katana or the rail gun) M calls `onMute` and P `onPixel`.
  */
@@ -282,6 +282,8 @@ export const createInput = (
   let swapped = -Infinity;
   /** G (or the right button, but for the xeno) pressed, waiting for its step: the katana's special, a grenade with the rifle, a missile at a ship's stick. */
   let nade = false;
+  /** When the guard was last raised (second()). */
+  let warded = -Infinity;
   /** The right button (2) and G held now: with the rocket launcher in hand SPECIAL is held with them. */
   const alt = new Set<number | string>();
   const loading = () =>
@@ -293,6 +295,28 @@ export const createInput = (
    */
   const scopeReady = () =>
     c.mounted || (c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN);
+  /** Whether the right button or G holds the katana's guard up (the user, 2026-12-26); not the Hunter's blades'. */
+  const warding = () =>
+    alt.size > 0 &&
+    !c.beast &&
+    !c.hunter &&
+    !c.pilot &&
+    !c.mounted &&
+    c.weapon === WEAPON.BLADE &&
+    have[WEAPON.BLADE];
+  /**
+   * A press of the right button or of G for SPECIAL. With the katana it raises the guard, and only a
+   * second one within DOUBLE_CLICK_MS cuts the arc of energy (the user, 2026-12-26).
+   */
+  const second = () => {
+    if (!warding()) {
+      nade = true;
+      return;
+    }
+    const now = performance.now();
+    nade ||= now - warded <= DOUBLE_CLICK_MS;
+    warded = nade ? -Infinity : now;
+  };
   /** The left button's clicks, played one flip a step with the pistol in hand, the marine's or the Hunter's. */
   const clicks = createClicks();
   const pistol = () =>
@@ -340,7 +364,7 @@ export const createInput = (
         (nade || loading() ? KEY.SPECIAL : 0) |
         // The katana's alone (the user, 2026-12-03): with any other weapon a double click is two clicks.
         (special && !c.pilot && c.weapon == WEAPON.BLADE ? KEY.FIRE | KEY.SPECIAL : 0);
-      return withWeapon(keys, c.weapon);
+      return withWeapon(keys, c.weapon) | (warding() ? KEY.GUARD : 0);
     },
     take() {
       const keys = c.peek();
@@ -409,7 +433,9 @@ export const createInput = (
         return;
       }
       // On every weapon and vehicle the right button is G (the user, 2026-11-16); the xeno's is its tail.
-      nade ||= !c.beast;
+      if (!c.beast) {
+        second();
+      }
       tail();
     }
     if (c.locked() && !e.button) {
@@ -467,7 +493,7 @@ export const createInput = (
         // G as the right button: the harpoon's scope or the yumi's zoom while it is held.
         c.scoped = true;
       } else {
-        nade = true;
+        second();
       }
     }
     if (e.code === VISION && !e.repeat && c.locked() && c.hunter) {
@@ -506,6 +532,7 @@ export const createInput = (
     sting = stinging = false;
     clicks.clear();
     alt.clear();
+    warded = -Infinity;
     down.clear();
     tapped.clear();
   };

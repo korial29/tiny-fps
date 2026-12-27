@@ -80,6 +80,8 @@ export const HEAVY_LEAD = 4;
 export const CUT_HIT = { mark: -7, zap: -15 };
 /** The ring over a shot struck back, and the current's crackle under it, dB. */
 export const PARRY_DB = { ring: -1, zap: -16 };
+/** The katana's guard (the user, 2026-12-26), dB: a cut blocked, one parried, and the own guard going up, hardly heard. */
+export const FEND_DB = { block: -2, parry: 0, raise: -9 };
 
 /** A survival crawler's squeal of pain: the xeno's, this much higher, for its small body (the user, 2026-12-12). */
 export const CRAWLER_PITCH = 1.6;

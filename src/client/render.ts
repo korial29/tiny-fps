@@ -20,6 +20,8 @@ import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { GRIN } from './soldier/data/runner';
+import { block } from './katana/stop';
+import { fend } from './katana/ward/state';
 import { seen } from './render/cells';
 import type { Marks } from './render/pixel/marks';
 import {
@@ -559,11 +561,19 @@ export const createRenderer = (
       stands.excite = excite;
       stands.ola = ola;
     },
-    parried: (id, late) => {
+    parried: (id, late, met) => {
       const r = S.runners.get(id);
-      if (r) {
+      if (r && met) {
+        fend(r.ward, met, late);
+      } else if (r) {
         // At its block as the ball meets the blade where he is drawn, `late` s behind.
         r.parry = arms.PARRY_IN - late;
+      }
+    },
+    blocked: id => {
+      const r = S.runners.get(id);
+      if (r) {
+        block(r.flow, true);
       }
     },
     cheer: ids =>

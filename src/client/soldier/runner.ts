@@ -4,6 +4,8 @@
 // player's (x, y, z) is the bottom of the feet. No DOM.
 
 import { createFlow } from '../katana/flow';
+import { guarding } from '../../shared/gun/guard';
+import { createWard } from '../katana/ward/state';
 import { stowed } from '../body/motion';
 import { EYE, STEP_H } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -108,6 +110,7 @@ export const createRunner = (
     focus: far(p),
     prog: -1,
     flow: createFlow(p.id),
+    ward: createWard(p.id, guarding(p)),
     parry: Infinity,
     trail: createTrail(),
     t: 0,

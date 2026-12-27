@@ -14,7 +14,7 @@ import {
   SLIDE_TICKS,
   STUMBLE_TICKS,
 } from '../constants/movement';
-import { CUTS, SHOCK_TICKS } from '../constants/blade';
+import { CUTS, GUARD_DOWN, GUARD_REST, SHOCK_TICKS } from '../constants/blade';
 import {
   AMMO_MAX,
   DOWN_TICKS,
@@ -245,6 +245,8 @@ describe('snapshot frame', () => {
     // A slide, a wall-run and a climb end long before t saturates, and the key bits are fifteen.
     expect(SLIDE_TICKS).toBeLessThan(255);
     expect(Math.max(...Object.values(KEY))).toBeLessThanOrEqual(0x8000);
+    // The guard and its rest go in the charge's 6 bits.
+    expect(GUARD_DOWN + GUARD_REST).toBeLessThanOrEqual(63);
     expect(Math.max(GUN_RELOAD, RAIL_RELOAD, RIFLE_RELOAD)).toBeLessThan(128);
     // The rifle's rounds plus one, its cell and its cooldown (the gun's 3 bits).
     expect(Math.max(RIFLE_MAX + 1, RIFLE_CLIP, RIFLE_RELOAD)).toBeLessThanOrEqual(255);

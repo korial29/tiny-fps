@@ -331,6 +331,12 @@ calm return to the guard.
 - `katana/keys.ts` and `katana/trunk.ts` key the four plain cuts that way: the
   blade comes down in about four ticks round the strike, settles a centimetre or
   two, holds, and goes back slowly. The specials keep their keys.
+- In his own view the plain cuts have keys of their own (`katana/own/`, the
+  user, 2026-12-26: fluid, ample, realistic; the blade may leave the screen):
+  splines in ticks, one peak of speed at most 33 m/s, the ends of the arcs out
+  of the view, the view rolling with them (`Body.tilt()`), the trunk going
+  forward under the eye behind the thrust (`Keys.lunge`). A heavy
+  cut, an execution, a lock's break and the Hunter keep the shared keys.
 - The body leads the blade (`LEADS`, `katana/flow.ts`): hips, waist and chest
   before the hands, neck and head after them. A runner standing still steps in
   with his front foot (`katana/step.ts`).
@@ -379,8 +385,12 @@ the blade's curve the right way round.
   grip off the guard, `body.ts`), as the runners' already did. The shoulders
   follow and the keys go further: the cut across travels 64 cm, and the slash
   rises higher.
-- G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL`
-  alone (`play/input.ts`): with the katana in hand and no swing running, it cuts the
+- G or the right button held raises the guard (`KEY.GUARD`, `gun/guard.ts`; the user,
+  2026-12-26): a cut from within `GUARD_ARC` of the look takes nothing and pushes him
+  back, a charged one goes through; up for `GUARD_PARRY` ticks at most, it parries and
+  the attacker stumbles `OPEN_TICKS`. He walks at `GUARD_PACE` and does not sprint.
+  Pressed twice within `DOUBLE_CLICK_MS`, either sends one step with `KEY.SPECIAL`
+  (`play/input.ts`): with the katana in hand and no swing running, it cuts the
   energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
   A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
   `KEY.SPECIAL` with the katana in hand alone (the user, 2026-12-03; with any

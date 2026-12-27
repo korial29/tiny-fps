@@ -54,18 +54,20 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'landfall.heavy': { draws: 1249, verts: 3138750, programs: 61, bytes: 8893080, textures: 0 },
     'landfall.close': { draws: 1636, verts: 8709168, programs: 60, bytes: 19073760, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
-    'landfall.hot': { draws: 1532, verts: 5985108, programs: 60, bytes: 8478560, textures: 0 },
+    'landfall.hot': { draws: 1543, verts: 5994282, programs: 63, bytes: 8837888, textures: 0 },
+    // landfall.hot, seraphfall.close and .hot: the bots play otherwise since the katana's guard and the
+    // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).
     'seraphfall.base': { draws: 1364, verts: 5650296, programs: 48, bytes: 12744960, textures: 0 },
     'seraphfall.busy': { draws: 1200, verts: 4450029, programs: 48, bytes: 9544680, textures: 0 },
     'seraphfall.heavy': { draws: 1184, verts: 4335462, programs: 48, bytes: 9108960, textures: 0 },
     'seraphfall.close': {
       draws: 1724,
-      verts: 10548672,
+      verts: 10552620,
       programs: 48,
-      bytes: 23325120,
+      bytes: 23456160,
       textures: 0,
     },
-    'seraphfall.hot': { draws: 1472, verts: 7330272, programs: 48, bytes: 8722560, textures: 0 },
+    'seraphfall.hot': { draws: 1472, verts: 7331400, programs: 48, bytes: 8740800, textures: 0 },
   },
 };

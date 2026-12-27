@@ -13,7 +13,7 @@ import { clamp } from '../../shared/maths/clamp';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { force, MOVES, pick } from './moves';
-import { offOf } from './track';
+import { holding } from './grip';
 import { TWIST } from './twist/twist';
 
 const player = (o: Partial<PlayerState>) =>
@@ -182,8 +182,8 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     for (const t of move.touches) {
       for (const [e, [w]] of t.on) {
         if (w === 1) {
-          const reach = dist(mine[e].pos[t.limb + 2], his[e].pos[t.joint]);
-          expect(reach, `limb ${t.limb} at ${e}`).toBeLessThan(Math.hypot(...offOf(t, e)) + 0.05);
+          const [to] = holding(t, e, { o: [0, 0, 0], yaw: 0 }, his[e]);
+          expect(dist(mine[e].pos[t.limb + 2], to), `limb ${t.limb} at ${e}`).toBeLessThan(0.05);
         }
       }
     }

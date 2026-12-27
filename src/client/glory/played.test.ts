@@ -14,10 +14,9 @@ import { JOINT as J, RESTS, SKELETON, rest, solve } from '../rig';
 import { hunterPose } from '../hunter/animation';
 import { HOOKED } from '../xeno/data/tail';
 import { shapeOf } from '../xeno/tail';
-import { held } from './figure';
 import { KILL, LED, SEEN } from './data';
 import { force, MOVES, pick } from './moves';
-import { offOf } from './track';
+import { holding } from './grip';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
 
@@ -179,8 +178,8 @@ describe('bodies of other bones', () => {
       const [e] = t.on.reduce((a, b) => (b[1][0] > a[1][0] ? b : a));
       const k = kill(e);
       const own = rest([by.x, by.y, by.z], 0);
-      const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1)).pos;
-      const spot = held(k.g, his[t.joint], offOf(t, e));
+      const his = solve(foeLaid(rest(k.g.o, k.g.yaw + Math.PI), k, 1));
+      const [spot] = holding(t, e, k.g, his);
       const got = seen(own, k, drawn);
       const off = dist(drawn(solve(got), got)[t.limb + 2], spot);
       const plain = seen(own, k);

@@ -1134,7 +1134,16 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The xenomorph and the katana's killer watch a glory kill in third person (the user, 2026-11-16;
+- The xenomorph's killer sees his glory kill from its own eyes (the user, 2026-12-27;
+  `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
+  apart with the renderer's own `animate()` and `stance()`: the view rides the head of that body (its look a
+  little late, `EYES.EASE`), and his own body is laid in the same pose (`Body.lay()`). The own player is
+  posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
+  prey's hands and blood. The view stays `KILLCAM.HOLD` after the kill, then goes back to his aim; its
+  vision stays on. A boss's execution keeps the camera outside. Rendered by
+  `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
+  `feast-eyes-hunter`).
+- The katana's killer, and the xenomorph over a boss, watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

@@ -42,6 +42,7 @@ import { landingOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
 import { gloryFrame, gloryScene } from './glory';
+import { posed as fed } from './feast';
 import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
 
@@ -380,7 +381,7 @@ export const step = (cam: Cam & Fly) => {
         ? st.tracer
         : sparks,
     cfg.park ? park(world) : undefined,
-    undefined,
+    'glory' in cam && first ? fed() : undefined,
     cam.gun && guns
       ? (gun => (v: Out, pieces: Pieces) => {
           guns!.more(gun, () => eye, st.me)(v, pieces);

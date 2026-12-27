@@ -27,7 +27,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     hunt,
     botcam,
     team,
-    parts: { tracer, beast, body, doors, melee, button, lamps, wrecks, glory },
+    parts: { tracer, beast, body, doors, melee, button, lamps, wrecks, glory, eyes },
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
@@ -91,7 +91,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       tracer,
       shown,
       // Not while the camera is still in the head: it would see the inside of it.
-      k > 0.2 || spy ? me && mount([me])[0] : undefined,
+      // In the xeno's eyes over its prey it is posed among them, for his struggle and his blood.
+      k > 0.2 || spy || eyes.led ? me && mount([me])[0] : undefined,
       (v, pieces) => {
         doors.draw(v, pov, dt);
         melee.draw(v, visible);

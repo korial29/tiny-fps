@@ -65,6 +65,10 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
   const glory = kit.glory.createGlory();
+  // The xeno's own glory kill in its eyes (xeno/feast/eyes/).
+  const eyes = kit.xeno.createEyes(world, id =>
+    roleOf(roster().find(p => p.id == id)?.role, world.def),
+  );
   const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me));
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
@@ -126,6 +130,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     chase,
     killcam,
     glory,
+    eyes,
     suffering,
     grasped,
     followcam,

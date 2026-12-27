@@ -138,13 +138,15 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       const { v, pieces, bodyPieces, glowPieces, glowRanges, spans } = F;
       const { runners } = S;
       // The own player, seen from outside his head, is one of the crowd.
-      const crowd = self ? [...others, self] : others;
+      // With his own body in view too he is posed, for whom he has hold of, and not drawn.
+      const cast = self ? [...others, self] : others;
+      const crowd = body ? others : cast;
       F.crowd = crowd;
       // A picture's runner moves on by its own time (poseDt); the scene's drops and dust wait.
       const step = S.posing ? S.poseDt : dt;
       // The landing's clock, which tells the runners riding a barge (gait/deck.ts).
       setLanding(ctf?.landing, ctf?.lanes);
-      arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
+      arms.animate(runners, cast, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
         for (const [id, r] of runners) {

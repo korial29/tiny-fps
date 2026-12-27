@@ -4,10 +4,11 @@ import { ease } from '../../shape/ease';
 import { ELBOW, HINGE, POST, graphite, silver } from '../constants';
 import { X, alloy, rim } from './constants';
 import type { Model } from './types';
+import type { Slices } from '../../shape/slices';
 import { limb, part } from './surface';
 import { blend, block, drum, facing, frame, hull } from './solids';
 
-export function laserMount(m: Model) {
+export function* laserMount(m: Model): Slices<void> {
   const { lod, parts } = m;
   // The shoulder cannon, after the user's reference (2026-11-24) and no bigger than the one it
   // replaces: a slab-sided receiver with a short fat barrel and a drum on its side at the back,
@@ -43,6 +44,7 @@ export function laserMount(m: Model) {
     return [x, skirt + (Math.max(top, skirt) - skirt) * ease((0.84 - r) / 0.5), z];
   };
   const under: Vec3 = [POST[0], 1.3, POST[2]];
+  yield;
   facing(
     m,
     (u, v) => boss(Math.max(0.01, v), 2 * Math.PI * u, 0.007),
@@ -51,6 +53,7 @@ export function laserMount(m: Model) {
     alloy,
     under,
   );
+  yield;
   if (lod > 1) {
     // A dark gasket round the swell, and six studs on the skirt.
     facing(

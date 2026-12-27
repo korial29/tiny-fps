@@ -15,6 +15,7 @@ import { drift } from '../ready/life';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { ease, span } from '../shape/ease';
+import type { Slices } from '../shape/slices';
 import { sinHash } from '../shape/sinhash';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -140,8 +141,12 @@ const breastAt = (x: number, y: number) => {
 const UPRIGHT: Quat[] = HUNTER_REST.map(() => [0, 0, 0, 1]);
 
 const hairs: Partial<Record<number, Hair>> = {};
-/** The hair at `lod`, built once, of `parts`, the bare head's or the finished model's under its helmet (hunterRig()). */
-export const hairOf = (lod: 0 | 1 | 2, parts: Record<string, number[]>, helmed = false): Hair => {
+/** In slices, the hair at `lod`, built once, of `parts`, the bare head's or the finished model's under its helmet (hunterRig()). */
+export function* hairOf(
+  lod: 0 | 1 | 2,
+  parts: Record<string, number[]>,
+  helmed = false,
+): Slices<Hair> {
   const at = helmed ? 2 + lod : +!!lod;
   if (hairs[at]) {
     return hairs[at]!;
@@ -152,10 +157,13 @@ export const hairOf = (lod: 0 | 1 | 2, parts: Record<string, number[]>, helmed =
   const first: number[] = [];
   const last = HANG.nodes - 1;
   const [foot, post, hinge] = rodsOf(HUNTER_REST, UPRIGHT);
-  const trunk = helmed ? trunkOf(parts) : undefined;
+  const trunk = helmed ? yield* trunkOf(parts) : undefined;
   const skull = helmed ? HELM : OVAL;
   const strands = helmed ? helmetStrands(lod) : kit.hunter.bareLife(lod).strands;
-  const locks = strands.map((k, n): Hung => {
+  yield;
+  const locks: Hung[] = [];
+  for (const [n, k] of strands.entries()) {
+    yield;
     const from = along.length;
     const points = Array.from({ length: 65 }, (_, i) => sub(k.at(i / 64), HEAD));
     const v = parts[k.part];
@@ -178,7 +186,7 @@ export const hairOf = (lod: 0 | 1 | 2, parts: Record<string, number[]>, helmed =
     const vary = (i: number) => 1 + HANG.vary * (2 * sinHash(n * 5.3 + i) - 1);
     const [ox, oz] = [nodes[0][0], nodes[0][2]];
     const wide = Math.sqrt(ox * ox + oz * oz) || 1;
-    return {
+    locks.push({
       ...{ from, to: along.length, nodes },
       lie: trunk
         ? nodes.map(p =>
@@ -198,9 +206,9 @@ export const hairOf = (lod: 0 | 1 | 2, parts: Record<string, number[]>, helmed =
       ]),
       cling: (k.chest ? HANG.cling.chest : HANG.cling.nape) * vary(2),
       pace: vary(3),
-    };
-  });
-  return (hairs[at] = {
+    });
+  }
+  return (hairs[at] ??= {
     vertices,
     along: Float32Array.from(along),
     first: Uint32Array.from(first),
@@ -208,7 +216,7 @@ export const hairOf = (lod: 0 | 1 | 2, parts: Record<string, number[]>, helmed =
     skull,
     trunk,
   });
-};
+}
 
 /** The heading of `q`, and its tilt on it about the right and the rear axes. */
 const headingOf = (q: Quat): [number, number, number] => {

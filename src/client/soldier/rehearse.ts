@@ -10,6 +10,7 @@ import { soldier } from './draw';
 import { LODS, warmDictator } from '../dictator/draw';
 import { isDictator } from '../dictator/state';
 import { gloves } from './hands';
+import { rankSteps } from './hunter';
 import { createRunner } from './runner';
 import type { Runner } from './types';
 import { FRAMES, DT, SLICE } from './data/rehearse';
@@ -94,6 +95,7 @@ export const fitting = (
       dressed();
     });
   return [
+    ...(look.role === ROLE.HUNTER ? rankSteps(look) : []),
     ...[0, 1, 3].map(lod => fit(() => draw(lod))),
     // The Dictator's robes and throne (dictator/draw.ts), a level a step: 33 ms all at once.
     ...(isDictator(id) ? LODS.map(lod => () => warmDictator(lod)) : []),

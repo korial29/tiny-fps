@@ -41,7 +41,15 @@ import { blades, drape } from '../ninja/sash';
 import { scarf } from '../ninja/scarf';
 import { tekko } from '../ninja/tekko';
 import { slideBlades } from '../hunter/rest';
-import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
+import {
+  blendHunter,
+  folded,
+  handsFree,
+  hunterPose,
+  hunterRig,
+  rigging,
+  unfold,
+} from '../hunter/animation';
 import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
 import { hinged } from '../body/wield';
@@ -51,7 +59,7 @@ import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { stubs } from '../hunter/marine';
 import { stripSwing, stripTurns } from '../hunter/strip';
-import { hunter } from '../hunter/model';
+import { hunter, hunting } from '../hunter/model';
 import { bareHead, bareLife } from '../hunter/model/bare';
 import { drawHair, swung } from '../hunter/hair';
 import { lids, regard } from '../hunter/regard';
@@ -250,6 +258,7 @@ export const classes = {
     drawHarpoon,
     harpoonFeed,
     hunter,
+    hunting,
     hunterHarpoon,
     repeaterAll,
     repeaterMuzzle,
@@ -268,6 +277,7 @@ export const classes = {
     hunterPose,
     kneeCap,
     hunterRig,
+    rigging,
     stubs,
     raise: raiseLaser,
     settle,

@@ -5,9 +5,13 @@ import { GUARD_STEP, GUARD_THIN } from '../data/marine';
 import { bell } from '../marine';
 import { FLARE, OVER_THIGH, alloy, rim } from './constants';
 import type { Model } from './types';
+import type { Slices } from '../../shape/slices';
 import { limb, panel, part, plate } from './surface';
 
-export function shoulderPlates(m: Model, chestFaces: number[]) {
+/** Triangles fitted between two pauses. */
+const FACES = 60;
+
+export function* shoulderPlates(m: Model, chestFaces: number[]): Slices<void> {
   const { lod, parts } = m;
   const skin = parts['Marine anatomy'];
   part(m, 'Shoulder plates');
@@ -16,6 +20,9 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
   // Fit the shell directly to the sculpted deltoid and clavicle. Its front
   // edge sweeps inward across the pec, and its outer skirt sits on the arm.
   for (let i = 0; i < skin.length; i += 3 * STRIDE) {
+    if (i % (3 * STRIDE * FACES) == 0) {
+      yield;
+    }
     const corners = [0, 1, 2].map(k => i + k * STRIDE);
     if (corners.every(k => skin[k + 1] < 1.02 || Math.abs(skin[k]) < 0.035)) {
       continue;

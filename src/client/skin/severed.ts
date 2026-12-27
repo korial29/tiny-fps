@@ -4,7 +4,7 @@ import { LIMB } from '../../shared/types';
 import { JOINT as J } from '../rig';
 import { CAP } from './head';
 import type { Skin } from './lofts';
-import { bodied, body } from './pose';
+import { bodied } from './pose';
 import { kept, whole } from '../shape/slices';
 import type { Slices } from '../shape/slices';
 
@@ -133,4 +133,9 @@ const trunks: Skin[] = [];
  * face (sever() in turn); the limbs alone are cut()'s. Built once.
  */
 export const trunk = (lod: number, build = 0) =>
-  (trunks[lod + 4 * build] ??= whole(shredding(body(lod, build))));
+  trunks[lod + 4 * build] ?? whole(shredded(lod, build));
+/** trunk(), in slices. */
+export const shredded = (lod: number, build = 0): Slices<Skin> =>
+  kept(trunks, lod + 4 * build, function* () {
+    return yield* shredding(yield* bodied(lod, build));
+  });

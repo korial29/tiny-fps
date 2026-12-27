@@ -2,11 +2,15 @@
 import { STRIDE, WEAVE, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { stature, strap } from '../constants';
+import type { Slices } from '../../shape/slices';
 import { YOKE_DIP, YOKE_LINE, YOKE_SPAN } from '../data/marine';
 
-// Cut each diagonal ribbon on the finished skin triangles. Interpolating at
+/** Faces netted between two pauses. */
+const FACES = 80;
+
+// In slices. Cut each diagonal ribbon on the finished skin triangles. Interpolating at
 // their shared edges keeps the diamonds continuous over the pecs and flanks.
-export function net(
+export function* net(
   skin: number[],
   faces: number[],
   // Where a point of the skin is on the net: its turn round the body or the limb, how far along,
@@ -15,7 +19,7 @@ export function net(
   // The strands round the body and per unit along it.
   around: number,
   along: number,
-): number[] {
+): Slices<number[]> {
   const mesh: number[] = [];
   type Corner = { p: Vec3; angle: number; y: number; collar: number; low: number };
   function clip(polygon: Corner[], distance: (v: Corner) => number): Corner[] {
@@ -42,7 +46,10 @@ export function net(
     }
     return kept;
   }
-  for (const start of faces) {
+  for (const [f, start] of faces.entries()) {
+    if (f % FACES == FACES - 1) {
+      yield;
+    }
     const tri = [0, 1, 2].map(k => {
       const i = start + k * STRIDE;
       // A hair over the skin: it follows the same bones (BENDY), so it never sinks in.

@@ -73,3 +73,10 @@ export const gloryStompNinja = target('marine', 'ninja', 'stomp');
 export const gloryStompHunter = target('marine', 'hunter', 'stomp');
 export const gloryStompXeno = target('marine', 'xeno', 'stomp');
 export const gloryStompByHunter = target('hunter', 'marine', 'stomp');
+
+// The crush (glory/crush/), on the same cameras.
+export const gloryCrush = target('marine', 'marine', 'crush');
+export const gloryCrushNinja = target('marine', 'ninja', 'crush');
+export const gloryCrushHunter = target('marine', 'hunter', 'crush');
+export const gloryCrushXeno = target('marine', 'xeno', 'crush');
+export const gloryCrushByHunter = target('hunter', 'marine', 'crush');

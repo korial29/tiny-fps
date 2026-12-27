@@ -77,7 +77,7 @@ export interface Glory {
   readonly bare: boolean;
   /** The weapon stays in his hand, and the host's own cuts are not to be drawn (soldier/disarm.ts stilled()). */
   readonly armed: boolean;
-  /** His blade is in the foe: his own body is drawn in the scene's depth (render/types.ts FrameView.amid). */
+  /** His blade is in the foe, or his hands are round him: his own body is drawn in the scene's depth (render/types.ts FrameView.amid). */
   readonly amid: boolean;
   readonly blind: boolean;
   /** The player's own view, turned to the move's. */
@@ -290,8 +290,8 @@ export const createGlory = (
       return !!k && !armed(k.move) && k.cut === undefined && k.e < LED.GUN;
     },
     get amid() {
-      const { steel, trophy } = k?.move ?? {};
-      return !!k && [steel, trophy].some(t => t && at(t.on, k!.e)[0] > 0);
+      const { steel, trophy, round } = k?.move ?? {};
+      return !!k && [steel?.on, trophy?.on, round].some(t => t && at(t, k!.e)[0] > 0);
     },
     get blind() {
       return !!k && k.cut === undefined && k.e < LED.SIGHT;

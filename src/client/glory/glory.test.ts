@@ -247,7 +247,7 @@ describe('his skull and the eye', () => {
    * in the stomp; the twist's keys bring it to 0.30 on tick 18, for his head bent into the grab, and
    * the wander of the head and of the eye (LOOSE) makes that 0.289 to 0.315.
    */
-  const NEAREST = { kick: 0.3, twist: 0.28, stomp: 0.3 };
+  const NEAREST = { kick: 0.3, twist: 0.28, stomp: 0.3, crush: 0.3 };
   it.each(Object.entries(NEAREST))('stay apart in the %s on any of 50 seeds', (name, least) => {
     force(name);
     for (let hits = 0; hits < 50; hits++) {

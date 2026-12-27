@@ -169,6 +169,8 @@ export interface Move {
   /** How far he is thrown, his whole body on past his feet, metres from his killer's way: as far as the map leaves him room (room.ts). */
   fly?: Track;
   trophy?: Trophy;
+  /** Over 0 while his hands are round the foe: they are drawn in the scene's depth, what is behind him hidden, as steel in him is. */
+  round?: Track;
   /** The tick the killer goes back to his own pose and view from, if he stands still: SEEN.STAY and LED.OUT unless told. */
   stay?: number;
   /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */

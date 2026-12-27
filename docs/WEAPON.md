@@ -1138,7 +1138,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   collar, the head within 4° of its neck: the jaw is skinned partly to the neck
   and leaves its place by 1.2 mm a degree between the two. The hands are laid by
   their palms in the joint's own frame (`Lay`, `grip.ts`), so they go with the
-  head; the snap turns it further than arms can, so it slides through them then. Targets `glory-twist`, `-ninja`,
+  head; the snap turns it further than arms can, so both throw it, let go and catch it on the other side (left at tick 89, right at 91). Targets `glory-twist`, `-ninja`,
   `-hunter`, `-xeno` (the foe) and `glory-twist-by-hunter`; moves `twistkill` and
   `twistfoe` in the reports. Its neck cracks with `SOUND.SMASH` played high, for
   want of a sound of its own.

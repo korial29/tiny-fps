@@ -70,7 +70,7 @@ describe('the twist’s hold on the head', () => {
     const seen = film();
     for (const [from, to] of [
       [53, 80],
-      [88, 100],
+      [91, 100],
     ]) {
       for (const limb of [J.ARM_L, J.ARM_R]) {
         let first: Vec3 | undefined;

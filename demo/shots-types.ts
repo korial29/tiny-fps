@@ -19,7 +19,7 @@ export type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
-  /** A fists' glory kill (Config.glory) in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
+  /** A fists' glory kill, or a xeno's when the runner is one (Config.glory, shots/feast.ts), in its killer's own eyes; `side` [metres to its right, up]: from there, the killer not drawn. */
   | { glory: { fov: number; side?: [number, number] } }
   /** The same from outside, both of them drawn: from `eye` to `at` [across, ahead, up] from the foe's feet, or his own kill camera (`victim`). */
   | { glory: { fov: number; eye?: Vec3; at?: Vec3; victim?: boolean } }

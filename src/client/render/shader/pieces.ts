@@ -1,6 +1,7 @@
 // GLSL pieces of the scene's fragment shaders: FRAG (frag.ts) is assembled from them, and so is
 // the palms' own (palms/leaves.ts), so the two cannot drift apart.
 
+import { TRUE_IN, TRUE_OUT } from '../prey/data';
 import { FOLIAGE_SHADOW } from '../../foliage/layers';
 import { MAX_LIGHTS, MAX_SHADOWS } from '../lights';
 import { LAYERS } from '../textures';
@@ -17,7 +18,7 @@ const v3 = (c: readonly number[]) => `vec3(${c.map(f).join(',')})`;
 export const HEAD = `precision highp float;precision highp sampler2DArray;precision highp sampler2DArrayShadow;
 in vec3 P,N,Rp;in vec4 C;in float Wa;uniform vec3 E;uniform float T,Z,Y,Ss;uniform int Q;
 uniform vec4 A[${MAX_LIGHTS}],B[${MAX_LIGHTS}],K[${MAX_LIGHTS}],F,Ob,Cb;uniform float U;uniform float Sn;uniform vec3 G[${MAX_TINTS}],H[5],O,X;uniform mat4 M[${MAX_SHADOWS}],W;
-uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform float Au;uniform sampler2D Og;out vec4 o;
+uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform float Vk[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform float Au;uniform sampler2D Og;out vec4 o;
 `;
 
 /** The light eased toward 2 (e), and a normalisation that survives a zero vector (nz). */
@@ -71,13 +72,22 @@ vec3 hv(vec3 c){return Hv==1?tv(c):Hv==2?av(c):xv(c);}
 vec3 hpal(float t){return t<.33?mix(vec3(.1,1.3,.25),vec3(1.8,1.7,.15),t*3.):t<.66?mix(vec3(1.8,1.7,.15),vec3(2.1,.75,.06),t*3.-1.):mix(vec3(2.1,.75,.06),vec3(2.3,.12,.06),t*3.-2.);}
 `;
 
-/** The vision's pixel (VISION), given c, n, V, P and fc: the enemies' glow (ht, hc), the glow through what hides them (xr), the world in the vision's colours. The loop is bounded by Ve's size, with a break at Vn: bounded by the uniform itself, it cost an M2 up to 28 ms a frame. */
+/** The vision's pixel (VISION), given c, n, V, P and fc: the enemies' glow (ht, hc), of which each keeps its share Vk (hg: all of it but on a xeno's prey up close, prey/data.ts, whose own colours show instead on what moves, FLESH, and on what is round it: its arms, its gun, its blood; under 0, one who fell there: his colours alone, by 1 + Vk), the glow through what hides them (xr), the world in the vision's colours. The loop is bounded by Ve's size, with a break at Vn: bounded by the uniform itself, it cost an M2 up to 28 ms a frame. */
 export const VISION_PIXEL = `#ifdef VISION
 if(Vn>0){
 vec3 xd=P-E;float xa=max(dot(xd.xz,xd.xz),1e-4);
-float hh=0.,hc=0.;for(int i=0;i<16;i++){if(i>=Vn-1)break;vec4 e=Ve[i];float cw=step(50.,abs(e.w)),eh=abs(e.w)-100.*cw;vec2 dq=P.xz-e.xz;float reach=Hv==2||cw>.5?1.4:.5;float hi=step(dot(dq,dq),reach)*step(e.y+.03,P.y)*step(P.y,e.y+eh);hc=max(hc,hi*cw);hi*=1.-cw;ht=max(ht,hi);float hf=(P.y-e.y)/eh;float rd=length(dq),vo=exp(-(hf-.56)*(hf-.56)*25.)*(1.-smoothstep(.24,.44,rd)),hbd=max(1.-abs(hf-.68)*1.6+1.1*vo,step(.85,hf)*mix(.8,.45,smoothstep(.9,1.,hf)));float hb=mix(mix(hbd,.42,smoothstep(.76,.85,hf)),mix(.15,.45,smoothstep(.45,.75,hf)),smoothstep(.19,.26,rd));hh=max(hh,hi*clamp(hb*(.7+.3*abs(dot(n,V))),0.,1.));
+float hh=0.,hc=0.,hg=0.;for(int i=0;i<16;i++){if(i>=Vn-1)break;vec4 e=Ve[i];float cw=step(50.,abs(e.w)),eh=abs(e.w)-100.*cw;vec2 dq=P.xz-e.xz;float reach=Hv==2||cw>.5?1.4:.5;float hi=step(dot(dq,dq),reach)*step(e.y+.03,P.y)*step(P.y,e.y+eh);hc=max(hc,hi*cw);hi*=1.-cw;ht=max(ht,hi*step(0.,Vk[i]));hg=max(hg,hi*max(Vk[i],0.));
+#ifdef FLESH
+if(Vk[i]<1.){vec3 dv=vec3(dq.x,P.y-clamp(P.y,e.y,e.y+eh),dq.y);ht=max(ht,(1.-abs(Vk[i]))*(1.-smoothstep(${TRUE_IN.toFixed(1)},${TRUE_OUT.toFixed(1)},length(dv))));}
+#endif
+float hf=(P.y-e.y)/eh;float rd=length(dq),vo=exp(-(hf-.56)*(hf-.56)*25.)*(1.-smoothstep(.24,.44,rd)),hbd=max(1.-abs(hf-.68)*1.6+1.1*vo,step(.85,hf)*mix(.8,.45,smoothstep(.9,1.,hf)));float hb=mix(mix(hbd,.42,smoothstep(.76,.85,hf)),mix(.15,.45,smoothstep(.45,.75,hf)),smoothstep(.19,.26,rd));hh=max(hh,hi*clamp(hb*(.7+.3*abs(dot(n,V))),0.,1.));
 if(e.w>0.||cw>.5)continue;float xs=max(dot(e.xz-E.xz,xd.xz)/xa,0.);vec3 xp=E+xd*xs;float xh=eh*.5;float halo=Hv==2?.9:.34;xr=max(xr,(1.-smoothstep(halo*.35,halo,length(xp.xz-e.xz)))*(1.-smoothstep(.8,1.,abs(xp.y-e.y-xh)/xh)));}
-c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.,.3)*(.45+.55*abs(dot(n,V))),ht);c=mix(c,Hv==2?vec3(.1,1.8,2.):Hv==1?vec3(2.,.75,.06):vec3(2.,.75,.2),xr*(.6+.15*sin(T*7.)));c=mix(c,vec3(.03,.1,.55)*(.6+.4*abs(dot(n,V))),hc);fc=hv(fc);}
+#ifdef FLESH
+vec3 cv=mix(hv(c),c,ht);
+#else
+vec3 cv=hv(c);ht=hg;
+#endif
+c=mix(cv,Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.,.3)*(.45+.55*abs(dot(n,V))),hg);c=mix(c,Hv==2?vec3(.1,1.8,2.):Hv==1?vec3(2.,.75,.06):vec3(2.,.75,.2),xr*(.6+.15*sin(T*7.)));c=mix(c,vec3(.03,.1,.55)*(.6+.4*abs(dot(n,V))),hc);fc=hv(fc);}
 #endif
 `;
 

@@ -36,6 +36,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
       body,
       beast,
       glory,
+      eyes,
       suffering,
     },
   } = s;
@@ -78,12 +79,14 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   );
   // A glory kill of the own player's is watched from outside (killcam.ts): the xeno's lock
   // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16). His own
-  // fists' is seen from his eyes instead (glory/, the user 2026-12-26).
+  // fists' is seen from his eyes instead (glory/, the user 2026-12-26), and the xeno's from its own
+  // (xeno/feast/eyes/, the user 2026-12-27): but a boss's.
   const victim =
     me && !driving
       ? others.find(
           p =>
             !glory.mine(p.id) &&
+            !eyes.mine(p.id) &&
             ((ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
               ? p.id == me.foe
               : p.id == s.kill.who && now < s.kill.until),
@@ -119,7 +122,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const watched = killcam.frame(kill?.[0], kill?.[1] ?? ctl.yaw, cam, dt);
   const watch = death ?? watched;
   const k = Math.max(shot.k, watch.k);
-  hud.outside(watch.k > 0 || glory.blind);
+  hud.outside(watch.k > 0 || glory.blind || eyes.led);
   rd?.vision(sees(ctl.beast, watch.k));
   const hunterMode = vision.frame(rd, others, s.you.team);
   // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
@@ -162,9 +165,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
             (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
   // The move leads his view, from his own look and back to it (glory/).
-  const led = !third && glory.led;
+  const led = third ? undefined : glory.led ? glory : eyes.led ? eyes : undefined;
   if (led) {
-    const to = glory.view({ at: pov, yaw: view, pitch, roll: lens.roll, fov: lens.fov });
+    const to = led.view({ at: pov, yaw: view, pitch, roll: lens.roll, fov: lens.fov });
     [pov, view, pitch] = [to.at, to.yaw, to.pitch];
     lens = { ...lens, roll: to.roll, fov: to.fov };
   }

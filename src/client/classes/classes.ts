@@ -68,6 +68,7 @@ import { before, moveOf, played, seen, spurt, trail } from '../glory/played';
 import { at as trackAt } from '../glory/track';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
+import { createEyes } from '../xeno/feast/eyes/eyes';
 import { glare, glaring, shaking } from '../xeno/feast/glare';
 import { follow, lunge } from '../xeno/feast/lunge';
 import { maul, trailing } from '../xeno/feast/maul';
@@ -183,6 +184,7 @@ export const classes = {
     chew,
     nape,
     clutched,
+    createEyes,
     createFours,
     createSwim,
     crouch,

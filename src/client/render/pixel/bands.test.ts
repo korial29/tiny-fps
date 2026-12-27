@@ -15,7 +15,7 @@ import { PLUME, WATER, WET } from '../../landfall/water';
 import { CAUSTIC_TINT } from '../../landfall/data';
 import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
-import { FOE_HAZE, FOE_WIDE } from './data';
+import { FOE_HAZE } from './data';
 import { frag } from '../shader/frag';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
@@ -275,9 +275,10 @@ describe('the bands in the twins', () => {
     // The team line and the dark outline of a foe do not fade with distance.
     expect(EDGES_FRAG).toContain(`k>=${KIND.FOE}.?1.:1.-`);
     expect(EDGES_FRAG).not.toMatch(/tk>=0\.[^\n]*smoothstep/);
-    // Twelve offsets (ring 1, radius 2, diagonals); the outer ones beyond FOE_WIDE.
+    // Twelve offsets (ring 1, radius 2, diagonals); the outer ones beyond the foe's own distance (Pw),
+    // FOE_WIDE but for a xeno's prey up close (render/prey/prey.test.ts).
     expect(EDGES_FRAG).toContain('for(int i=0;i<12;i++){vec4 b=g(q+nw(i))');
-    expect(EDGES_FRAG).toContain(`b.z>${FOE_WIDE}.`);
+    expect(EDGES_FRAG).toContain(`b.z>Pw[int(kb)-${KIND.FOE}]`);
     // Inside a body's cylinder the haze takes FOE_HAZE of its share, before the output.
     const b = bands(sources[0], MAPS.highline);
     const i = b.indexOf(`pq=pk*${FOE_HAZE}`);

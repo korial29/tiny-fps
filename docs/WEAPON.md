@@ -998,6 +998,11 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   stumble of a second; the burst stops on him, and the next pin waits half a
   second (`TACKLE_COOLDOWN`), so a chain is not three pins. It shrieks as it
   dashes.
+- Vision up close (the user, 2026-12-27; every mode; `src/client/render/prey/`): a prey in sight
+  glows whole from 12 m away (`GLOW_FULL`), as before; nearer, the glow fades and at 3 m
+  (`GLOW_GONE`) only a yellow contour line is left on its own colours, so its face, armour and blood
+  read. Behind a wall it glows at any distance. A corpse in sight within 12 m keeps its colours, as
+  does a player within 3.5 m of a near prey. The Hunter's visions are unchanged.
 - Glory kill (the user, 2026-11-16, after DOOM 2016): an enemy up with 3 hp or
   less (`GLORY_HP`) pulses lightly blue-white in the xenomorph's vision, and "E
   glory kill" shows when one is within 2.5 m and ahead. E there locks the two
@@ -1134,7 +1139,18 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
-- The xenomorph and the katana's killer watch a glory kill in third person (the user, 2026-11-16;
+- The xenomorph's killer sees his glory kill from its own eyes (the user, 2026-12-27;
+  `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
+  apart with the renderer's own `animate()` and `stance()`. The view is led off the prey's drawn face
+  (`lead.ts`): it stays on him, never goes into his head, and dodges his arms. His own body hangs under it
+  (`hold.ts`), the claws on the shoulders as drawn; `bleed()` throws blood at the lens.
+  For him alone the prey drops his gun early and pushes at its flanks, his arms off his face (`foe.ts`, `pins()`). The own player is
+  posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
+  prey's hands and blood. The view stays `EYES.HOLD` after the kill, looking down at the body, then goes back to
+  his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by
+  `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
+  `feast-eyes-hunter`).
+- The katana's killer, and the xenomorph over a boss, watch a glory kill in third person (the user, 2026-11-16;
   `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through

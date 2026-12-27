@@ -1214,7 +1214,8 @@ its view turns over onto it, the wall its floor (`crawl.ts`, the user
 2026-11-16, after Aliens versus Predator, 1999: a quarter turn about the wall's
 horizontal on a spring, drawn only: the inputs keep the world's yaw and pitch);
 its vision (`Renderer.vision()`): the world grey-blue and the fog thinner in the
-scene shader, the enemies glowing orange through it (`Ve`, `Vn`), and through
+scene shader, the enemies glowing orange through it (`Ve`, `Vn`), fading up close to a
+yellow contour on their own colours (`render/prey/`, the user, 2026-12-27), and through
 the walls (the user, 2026-11-16): a soft column on what hides one whose chest
 and head a brush hides (`hidden()`, a negative `Ve.w`), where the view ray
 through a pixel passes within his cylinder (`xr` in the scene shader); none

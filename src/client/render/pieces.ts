@@ -7,7 +7,7 @@ import { DENSE } from '../xeno/data/bend';
 /** A piece's power-up, fury and gold when it has none. */
 const NO_GLOW = [0, 0, 0] as const;
 
-/** The frame's pieces, drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
+/** The frame's pieces `from` one `to` before another (all of them), drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
 export const placePieces = (
   gl: WebGL2RenderingContext,
   uni: (f: Setter, n: string, ...a: unknown[]) => void,
@@ -17,9 +17,11 @@ export const placePieces = (
   kept: WebGLVertexArrayObject,
   none: WebGLVertexArrayObject,
   depth = false,
+  from = 0,
+  to = pieces.length,
 ) => {
   let [gp, fu, au] = [0, 0, 0];
-  for (let i = 0; i < pieces.length; i++) {
+  for (let i = from; i < to; i++) {
     const { m, q, t, k, f, w, h, s, z, b, c, e } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
@@ -72,16 +74,16 @@ export const placePieces = (
       }
       if (c && !depth) {
         // The painted run in mode 6, between what comes before it and after it.
-        const [from, to] = c.run;
-        if (from) {
-          gl.drawArrays(gl.TRIANGLES, m.first, from);
+        const [start, end] = c.run;
+        if (start) {
+          gl.drawArrays(gl.TRIANGLES, m.first, start);
         }
         uni('uniform1i', 'Sm', 6);
         uni('uniform3fv', 'Sc', [...c.rgb, 0, 0, 0]);
-        gl.drawArrays(gl.TRIANGLES, m.first + from, to - from);
+        gl.drawArrays(gl.TRIANGLES, m.first + start, end - start);
         uni('uniform1i', 'Sm', 0);
-        if (to < m.count) {
-          gl.drawArrays(gl.TRIANGLES, m.first + to, m.count - to);
+        if (end < m.count) {
+          gl.drawArrays(gl.TRIANGLES, m.first + end, m.count - end);
         }
       } else {
         gl.drawArrays(gl.TRIANGLES, m.first, m.count);

@@ -5,10 +5,12 @@ import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
+import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
+import { feastEyes, feastEyesHunter, feastEyesNinja } from './feast-eyes.mjs';
 import { glory, gloryNinja, gloryHunter, gloryXeno } from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
@@ -198,6 +200,11 @@ export const TARGETS = {
   shell,
   tesla,
   effects,
+  prey,
+  'prey-hunter': preyHunter,
+  'prey-run': preyRun,
+  'prey-claw': preyClaw,
+  'prey-glory': preyGlory,
   pistol,
   'pistol-hunter': pistolHunter,
   clawhit,
@@ -229,6 +236,10 @@ export const TARGETS = {
   zombie,
   'zombie-hunter': zombieHunter,
   feast,
+  // The same from the xeno's own eyes (src/client/xeno/feast/eyes/).
+  'feast-eyes': feastEyes,
+  'feast-eyes-ninja': feastEyesNinja,
+  'feast-eyes-hunter': feastEyesHunter,
   glory,
   'glory-ninja': gloryNinja,
   'glory-hunter': gloryHunter,

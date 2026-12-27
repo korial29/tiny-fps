@@ -133,7 +133,7 @@ export interface Renderer {
     tracer?: Tracer,
     /** The map's rovers (Predictor.rovers()): drawn lit, casting shadows, with the other players. */
     rovers?: Rover[],
-    /** The own player when the camera is not in his head (seated in a rover): drawn whole, like the others. */
+    /** The own player when the camera is not in his head (seated in a rover): drawn whole, like the others; with `body` too, only posed among them (the xeno on its prey, xeno/feast/eyes/). */
     self?: PlayerState,
     /**
      * Adds what else moves in the map (the doors): drawn lit, casting shadows, with the other

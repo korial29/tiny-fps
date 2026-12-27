@@ -19,8 +19,11 @@ import { shaded } from '../../../test/shaders';
 /** The scene's fragment shader with Landfall's code (its chunk's, Decor.shader). */
 const FRAG = frag(shaded(MAPS.landfall));
 
-/** `src` without its `#ifdef VISION` blocks (none of them nests another `#if`). */
-const unseen = (src: string) => src.replace(/#ifdef VISION\n[\s\S]*?#endif\n/g, '');
+/** `src` without its `#ifdef VISION` blocks, the `#ifdef FLESH` ones they nest taken out first. */
+const unseen = (src: string) =>
+  src
+    .replace(/#ifdef FLESH\n[\s\S]*?#endif\n/g, '')
+    .replace(/#ifdef VISION\n[\s\S]*?#endif\n/g, '');
 
 describe("the palms' shader", () => {
   it('builds both shaders from the same pieces', () => {

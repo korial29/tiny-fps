@@ -120,12 +120,14 @@ export const animate = (s: Match, fr: Frame) => {
     ctl,
     world,
     rd,
-    parts: { fx, body, foley, hunter, glory },
+    parts: { fx, body, foley, hunter, glory, eyes },
   } = s;
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
   // His own fists' glory kill, in his eyes (glory/): his body is the move's.
   glory.frame(me, others, dt);
-  body.lay(glory.laid());
+  // The xeno's own (xeno/feast/eyes/): its body is the one the others see.
+  eyes.frame(me, others, dt);
+  body.lay(glory.laid() ?? eyes.laid());
   const foe = rival(fr);
   const size = foe && me && arms.sizeOf(me, hunter);
   body.grip(fx.held);

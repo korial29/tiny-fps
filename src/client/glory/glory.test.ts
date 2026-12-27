@@ -12,7 +12,7 @@ import { JOINT as J, PARENT, rest, solve, turn } from '../rig';
 import { clamp } from '../../shared/maths/clamp';
 import { KILL, LED } from './data';
 import { createGlory } from './glory';
-import { MOVES, pick } from './moves';
+import { MOVES, force } from './moves';
 import { offOf } from './track';
 import type { Arm } from './types';
 
@@ -111,27 +111,33 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
   const held = move.with?.[0] ?? 'fists';
   beforeAll(() => {
     arm = held;
+    // Whichever its seed picks among that weapon's.
+    force(move.name);
     return () => {
       arm = 'fists';
+      force();
     };
   });
-  /** Hits that seed this move. */
-  const hits = Array.from({ length: 64 }, (_, i) => i).find(
-    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null, held) === move,
-  )!;
+  const hits = 0;
+  /** The tick the view starts back to his own on. */
+  const leaves = move.stay ?? LED.OUT[0];
 
   it('leaves his own look and comes back to it with no jump', () => {
     let last: { at: Vec3; yaw: number; pitch: number } = own;
     let still = true;
-    play((g, e) => {
-      const v = g.view(own);
-      // Nothing moves faster than a blow throws it: no cut anywhere.
-      expect(dist(v.at, last.at), `eye at ${e}`).toBeLessThan(0.09);
-      expect(Math.abs(v.yaw - last.yaw), `yaw at ${e}`).toBeLessThan(0.16);
-      expect(Math.abs(v.pitch - last.pitch), `pitch at ${e}`).toBeLessThan(0.16);
-      still &&= !g.led || e < LED.OUT[1] + 4;
-      last = v;
-    }, hits);
+    play(
+      (g, e) => {
+        const v = g.view(own);
+        // Nothing moves faster than a blow throws it: no cut anywhere.
+        expect(dist(v.at, last.at), `eye at ${e}`).toBeLessThan(0.09);
+        expect(Math.abs(v.yaw - last.yaw), `yaw at ${e}`).toBeLessThan(0.16);
+        expect(Math.abs(v.pitch - last.pitch), `pitch at ${e}`).toBeLessThan(0.16);
+        still &&= !g.led || e < leaves + LED.OUT[1] - LED.OUT[0] + 4;
+        last = v;
+      },
+      hits,
+      Math.max(LED.LIES, leaves + LED.OUT[1] - LED.OUT[0] + 8),
+    );
     expect(still).toBe(true);
     expect(last).toEqual(own);
   });

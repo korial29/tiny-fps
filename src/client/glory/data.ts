@@ -52,7 +52,13 @@ export const SEEN = {
 export const NECK = [0.13, 0.2] as const;
 
 /** A blade through the foe (steel.ts): how far its point is from the wrist, and the wrist from the elbow, for the first pass, metres; the passes after it, and what a radian off its way weighs, metres. */
-export const STEEL = { REACH: 0.274, FOREARM: 0.26, PASSES: 9, SKEW: 0.15, EASE: [0.7, 0.5] } as const;
+export const STEEL = {
+  REACH: 0.274,
+  FOREARM: 0.26,
+  PASSES: 9,
+  SKEW: 0.15,
+  EASE: [0.7, 0.5],
+} as const;
 
 /** The katana in both hands (hilt.ts): how many times the arms are laid, each hand turned round the grip as its forearm then comes. */
 export const HILT = { PASSES: 4 } as const;

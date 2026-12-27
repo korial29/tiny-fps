@@ -23,6 +23,7 @@ import type { Drawn, Played } from './played';
 import { SKEWER } from './skewer/skewer';
 import { TEMPLE } from './temple/temple';
 import { offOf } from './track';
+import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 const player = (o: Partial<PlayerState>) =>
@@ -117,7 +118,7 @@ describe('which kill is a move', () => {
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
   it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
     expect(moveOf(by, foe)).toBe(MOVES[0]);
-    expect(moveOf({ ...by, wield: true }, foe)).toBe(SKEWER);
+    expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
       expect(moveOf({ ...by, wield: true }, { ...foe, ...boss } as PlayerState)).toBeUndefined();
@@ -129,13 +130,42 @@ describe('which kill is a move', () => {
 
   it('is the weapon’s in hand: the Hunter’s blades have theirs, the fists never draw one', () => {
     const blades = { ...by, wield: true };
-    expect(moveOf(blades, foe, true)).toBe(TEMPLE);
+    expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
     expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
     expect(moveOf(by, foe, true)).toBe(MOVES[0]);
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();
-      expect(pick(i / 64, null, 'claws')).toBe(TEMPLE);
-      expect(pick(i / 64, null, 'katana')).toBe(SKEWER);
+      expect([TEMPLE, TROPHY_BLADES]).toContain(pick(i / 64, null, 'claws'));
+      expect([SKEWER, TROPHY]).toContain(pick(i / 64, null, 'katana'));
+    }
+  });
+
+  it('is one of the weapon’s two, each about as often, the same on every screen', () => {
+    for (const [hunter, all] of [
+      [false, [SKEWER, TROPHY]],
+      [true, [TEMPLE, TROPHY_BLADES]],
+    ] as const) {
+      const got = Array.from({ length: 60 }, (_, hits) => {
+        const a = { ...by, wield: true, hits };
+        const of = (p: PlayerState) =>
+          played(
+            undefined,
+            p,
+            id => (id === 1 ? a : foe),
+            1 / 60,
+            undefined,
+            undefined,
+            undefined,
+            id => hunter && id === 1,
+          )!.move;
+        // His own body's, his foe's, and his own view's (glory.ts), all off the same seed.
+        expect(of(a)).toBe(of(foe));
+        expect(moveOf(a, foe, hunter)).toBe(of(a));
+        return of(a);
+      });
+      for (const m of all) {
+        expect(got.filter(g => g === m).length).toBeGreaterThan(20);
+      }
     }
   });
 

@@ -625,7 +625,8 @@ export const soldier = (
         c.at = capOf(r.rest ? gash(lod, c.limb)[1] : bs, s);
         if (c.prize) {
           // Its head, a trophy in its killer's hand (glory/trophy.ts).
-          const own = gpu && ((sk: Skin, at: typeof s) => clad(sk, undefined, undefined, at, false));
+          const own =
+            gpu && ((sk: Skin, at: typeof s) => clad(sk, undefined, undefined, at, false));
           piece(out, c, colors, lod, sink, undefined, false, own, gash(lod, c.limb)[1]);
         }
       }
@@ -653,8 +654,11 @@ export const soldier = (
         lostOf(r),
       );
       if (r.cut?.prize) {
-        dome(placed(r.cut, sink), lod, ({ key, make, thin }, at, q) =>
-          rigid(key, at, q, make, 1, false, thin),
+        dome(
+          placed(r.cut, sink),
+          lod,
+          ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
+          true,
         );
       }
     } else if (!isHunter && !dictator && !ninja) {

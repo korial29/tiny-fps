@@ -1040,8 +1040,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   kill, then hardly chews, and once landed it is still but for its breath (the
   user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
-  not at once; drawn so on a boss alone since 2026-12-27, a man is run through:
-  `skewer` below, over the same lock): with the katana in hand the same enemies flash, and E on one
+  not at once; drawn so on a boss alone since 2026-12-27, a man gets
+  `skewer` or `trophy` below, over the same lock): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
   KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
   `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
@@ -1150,6 +1150,23 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   Reports: moves `skewerkill` and `skewerfoe`. Rendered by `npm run shots --
   --target glory-skewer --cams eyes` (or `both`, `front`, `back`, `victim`;
   `glory-skewer-marine`, a marine's katana, `-ninja`, `-hunter`, `-xeno`).
+- `trophy` (`glory/trophy/`; the user, 2026-12-27), the katana's and the Hunter's
+  blades' both, drawn by the lock's seed against `skewer` or `temple`: his open
+  left hand shuts on the foe's skull (tick 25) and hauls him up by it, the steel
+  rests on the bared throat from tick 65, and one draw takes the head off in the
+  hand. He holds it up face to face while the body goes down on its knees and
+  over, then lowers it and lets it go (tick 121). The cut piece hangs by the hand
+  (`Piece.prize`, `ragdoll/limbs.ts`) and falls as any other from there; it is
+  let go of at once when its killer walks off, dies or puts the weapon away, and
+  is gone with a foe who comes back. Drawn only, nothing on the wire: the host
+  tells `LIMB.HEAD` as before. The move is shared but for the right arm, its steel
+  and the turn of the left hand (`Move.trophy`, `Steel.drag`).
+  `trophy.test.ts` holds the palm within 2 cm of the skull, the head still in the
+  hand over the cut (1 cm), the edge within 2 cm of the stump and off his own
+  arm, and the face within 25 degrees of the eye. Reports: moves `trophykill`,
+  `trophybladeskill`, `trophyfoe`. Rendered by `npm run shots -- --target
+  glory-trophy --cams eyes` (and `glory-trophy-blades`; `both`, `front`, `back`,
+  `victim`, `side`).
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

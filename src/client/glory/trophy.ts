@@ -55,7 +55,7 @@ export const clutch = (
     return undefined;
   }
   const shut = mul(rot[J.HEAD], mul(turned(trophy.turn[kin]), LAID));
-  const q = mul(shut, axis([1, 0, 0], at(trophy.settle, e)[0] * D));
+  const q = mul(shut, axis([1, 0, 0], at(trophy.settle[kin], e)[0] * D));
   const wrist = add(pos[J.HEAD], turn(rot[J.HEAD], trophy.at[kin] as unknown as Vec3));
   // The middle of the palm stays where it is, however the hand is turned on it.
   const from = add(wrist, sub(turn(shut, PALM), turn(q, PALM)));
@@ -95,4 +95,3 @@ export const headless = (move: Move, e: number): boolean => !!move.trophy && e >
 /** How far `p` has gone from `from`. */
 export const since = (p: { x: number; y: number; z: number }, from: Vec3): Vec3 =>
   sub([p.x, p.y, p.z], from);
-

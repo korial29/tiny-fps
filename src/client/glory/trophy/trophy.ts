@@ -1,26 +1,26 @@
 // The trophy: the foe hauled up by his skull, his head cut off in the hand that holds it, held up and let
 // fall (data/). One move for the katana and for the Hunter's blades but for the right arm.
 import { EXEC } from '../../../shared/constants/health';
-import type { Move } from '../types';
+import type { Move, Track } from '../types';
 import { LEAVES } from './data/beats';
 import { CRY, FOE, FOE_CURLS } from './data/foe';
 import { killerFrom } from './data/killer';
 import { outsideFrom } from './data/outside';
-import { BLADES, HILT, SWORD } from './data/steel';
+import { BLADES, ELBOW_R, HILT, SWORD } from './data/steel';
 import { AFTER, CUES, SETTLE, SPURTS, curlsOf, heldBy } from './data/touch';
 import { FOLLOW, TALLER, viewFrom } from './data/view';
 
 /** A Hunter's shoulders are as broad as his forearm is long. */
 const BACK = 0.1;
-const from = (near: number, back = 0) => ({
+const from = (near: number, elbowR: Track, back = 0) => ({
   name: 'trophy',
   cry: CRY,
   stay: LEAVES,
   view: viewFrom(near),
   follow: FOLLOW,
   taller: TALLER,
-  killer: killerFrom(near),
-  outside: outsideFrom(near, back),
+  killer: { ...killerFrom(near), elbowR },
+  outside: { ...outsideFrom(near, back), elbowR },
   foe: FOE,
   touches: [],
   spurts: SPURTS,
@@ -31,7 +31,7 @@ const from = (near: number, back = 0) => ({
 
 /** With the katana. */
 export const TROPHY: Move = {
-  ...from(EXEC.REACH),
+  ...from(EXEC.REACH, ELBOW_R.katana),
   with: ['katana'],
   trophy: heldBy(SETTLE.man),
   steel: SWORD,
@@ -41,7 +41,7 @@ export const TROPHY: Move = {
 
 /** With the Hunter's blades. */
 export const TROPHY_BLADES: Move = {
-  ...from(EXEC.FIST, BACK),
+  ...from(EXEC.FIST, ELBOW_R.claws, BACK),
   with: ['claws'],
   trophy: heldBy(SETTLE.hunter),
   steel: BLADES,

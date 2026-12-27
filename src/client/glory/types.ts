@@ -126,7 +126,7 @@ export interface Trophy {
   at: Readonly<Record<Kin, Spot>>;
   turn: Readonly<Record<Kin, Spot>>;
   /** How far the hand is turned on it about its own palm, degrees: it settles as it shuts, and gives as it lets go. */
-  settle: Track;
+  settle: Readonly<Record<Kin, Track>>;
   on: Track;
   way: Track;
   drop: number;

@@ -14,4 +14,6 @@ export const PART = {
   HIPS: 9,
   // The right forefoot, its big toe on the other side (TOES the left's, 2026-12-09).
   TOES_R: 10,
+  // The head off its body, in its killer's hand (glory/trophy/, 2026-12-27).
+  CUT: 11,
 };

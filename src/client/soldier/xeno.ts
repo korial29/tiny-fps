@@ -71,9 +71,10 @@ export const dome = (
   s: Pick<ReturnType<typeof solve>, 'pos' | 'rot'>,
   lod: number,
   put: (part: Part, at: Vec3, q: Quat) => void,
+  cut = false,
 ) => {
   const part = kit.xeno.partsOf(lod);
-  put(part[PART.HEAD], s.pos[J.HEAD], s.rot[J.HEAD]);
+  put(part[cut ? PART.CUT : PART.HEAD], s.pos[J.HEAD], s.rot[J.HEAD]);
   if (lod) {
     put(part[PART.FINE], s.pos[J.HEAD], s.rot[J.HEAD]);
   }

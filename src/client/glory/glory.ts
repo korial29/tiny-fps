@@ -84,7 +84,12 @@ export interface Glory {
   /** The own body as the move has it (body/). */
   laid(): Laid | undefined;
   /** The foes whose bodies are the moves', each with his pose from his own; and those given back since the last call, with none. */
-  pins(): [id: number, pose?: (own: Pose, drawn?: Drawn, helm?: number) => Pose, curls?: number[], trophy?: Held][];
+  pins(): [
+    id: number,
+    pose?: (own: Pose, drawn?: Drawn, helm?: number) => Pose,
+    curls?: number[],
+    trophy?: Held,
+  ][];
   /** The move's blood since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
   bleed(
     gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
@@ -242,7 +247,10 @@ export const createGlory = (
           const walks = Math.hypot(me.vx, me.vz) > SEEN.WALK;
           k.dropped ??= lets(k, me, walks) ? k.e : undefined;
           // Gone before its time, he is held no longer than by another move.
-          k.leaves = k.dropped && k.dropped < k.move.trophy.drop ? Math.min(k.leaves, Math.max(k.dropped, LED.OUT[0])) : k.leaves;
+          k.leaves =
+            k.dropped && k.dropped < k.move.trophy.drop
+              ? Math.min(k.leaves, Math.max(k.dropped, LED.OUT[0]))
+              : k.leaves;
         }
         if (k.e > k.leaves + LED.OUT[1] - LED.OUT[0]) {
           lying.push(k);

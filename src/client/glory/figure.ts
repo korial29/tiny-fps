@@ -53,6 +53,8 @@ const bent = ([b, t, r]: number[]): Quat =>
 export interface Rooted {
   /** Turned to his killer (the foe) rather than the way of the stage. */
   back: boolean;
+  /** His joints are drawn on a Hunter's bones (Figure.hunter). */
+  tall?: boolean;
   /** What Figure.hips is moved by on the stage. */
   shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
@@ -77,7 +79,7 @@ export const figure = (
   g: Stage,
   base: Pose,
   v: number,
-  { back, shift, neck, held }: Rooted,
+  { back, tall, shift, neck, held }: Rooted,
 ): Pose => {
   const n0 = back ? 20 : 0;
   /** On a xeno's bones: its longer thighs and feet as it kneels. */
@@ -116,10 +118,11 @@ export const figure = (
   if (neck) {
     q.at = add(q.at, sub(neck, solve(q).pos[J.NECK]));
   } else {
+    const more = tall && fig.hunter ? at(fig.hunter.hips, e) : [0, 0, 0];
     const to = sub(
       spot(
         g,
-        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0)),
+        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0) + more[i]),
       ),
       g.o,
     );
@@ -149,6 +152,10 @@ export const figure = (
     own(J.ARM_L, fig.handL, LOOSE.hand, 31),
     own(J.ARM_R, fig.handR, LOOSE.hand, 34),
   ];
+  if (tall && fig.hunter) {
+    way(g, at(fig.hunter.handL, e)).forEach((v, i) => (toL[i] += v));
+    way(g, at(fig.hunter.handR, e)).forEach((v, i) => (toR[i] += v));
+  }
   shrug(q, s, J.ARM_L, toL);
   shrug(q, s, J.ARM_R, toR);
   // The shoulders give on their own too, not only with their arm's reach.

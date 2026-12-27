@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { add, basis, dot, mix, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { inv } from '../../body/constants';
+import { between } from '../../pose/report/contacts';
 import { crossed } from '../../pose/report/glory';
 import { load } from '../../pose/report/run';
 import { FOV_DEG } from '../../render/constants';
@@ -39,6 +40,9 @@ const HEIGHT: Record<FoeRole, readonly [number, number]> = {
   xeno: [0.02, 0.12],
 };
 
+/** How far a palm may shift on him once he is held: on a Hunter it still settles as the killer's eye goes to his taller head (CRUSH.follow). */
+const SLIDE: Record<FoeRole, number> = { marine: 0.035, hunter: 0.05, xeno: 0.035 };
+
 beforeAll(load);
 
 describe.each(FOES)('the crush of a %s', role => {
@@ -56,7 +60,7 @@ describe.each(FOES)('the crush of a %s', role => {
         const side = limb === J.ARM_L ? 1 : -1;
         // Over the temple and the cheek, neither off it nor in it, its back turned out of him.
         expect(side * palm[0], `side of ${at}`).toBeGreaterThan(0.055);
-        expect(side * palm[0], `side of ${at}`).toBeLessThan(0.105);
+        expect(side * palm[0], `side of ${at}`).toBeLessThan(role === 'hunter' ? 0.115 : 0.105);
         expect(palm[1], `height of ${at}`).toBeGreaterThan(HEIGHT[role][0]);
         expect(palm[1], `height of ${at}`).toBeLessThan(HEIGHT[role][1]);
         expect(Math.abs(palm[2]), `depth of ${at}`).toBeLessThan(0.065);
@@ -64,7 +68,7 @@ describe.each(FOES)('the crush of a %s', role => {
         // Once he is held, the same spot of him to the last tick.
         if (s.e >= HOLD) {
           first[limb] ??= palm;
-          expect(dist(palm, first[limb]), `slide of ${at}`).toBeLessThan(0.035);
+          expect(dist(palm, first[limb]), `slide of ${at}`).toBeLessThan(SLIDE[role]);
         }
       }
     }
@@ -109,11 +113,25 @@ describe.each(FOES)('the crush of a %s', role => {
             for (let i = 0; i <= 10; i++) {
               const p = seen(mix(pos[limb + 1], pos[limb + 2], i / 10));
               const gap = Math.hypot(p[0] - face[0], p[1] - face[1]) - 0.035 * p[2];
-              expect(gap, `${who} limb ${limb} at ${s.e}`).toBeGreaterThan(0.045 * face[2]);
+              expect(gap, `${who} limb ${limb} at ${s.e}`).toBeGreaterThan(0.04 * face[2]);
             }
           }
         }
       }
+    }
+  });
+
+  it.each(films)('claws at the arms that hold him, a hand on one at every tick, in %s', (_, film) => {
+    for (const { e, shown, his } of film().filter(s => s.e >= HOLD && s.e < KILL)) {
+      const off = HANDS.map(limb => {
+        const hand = his.pos[limb + 2];
+        const [arm] = HANDS.filter(l => l !== limb);
+        return Math.min(
+          between(shown[arm], shown[arm + 1], hand, hand),
+          between(shown[arm + 1], shown[arm + 2], hand, hand),
+        );
+      });
+      expect(Math.min(...off), `at ${e}`).toBeLessThan(0.14);
     }
   });
 

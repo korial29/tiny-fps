@@ -129,7 +129,7 @@ const fromOutside = (
     const kin: Drawn = (s, q) => hunterPose(s.pos, s.rot, [me.x, me.y, me.z], q.yaw);
     const pose = k ? seen(own, k, hunter ? kin : undefined) : own;
     const mine = solve(pose);
-    const fell = his ? seen(bodyOf(role), his) : bodyOf(role);
+    const fell = his ? seen(bodyOf(role), his, drawn) : bodyOf(role);
     const s = solve(fell);
     const shown = hunter ? [...kin(mine, pose)] : mine.pos;
     out.push({

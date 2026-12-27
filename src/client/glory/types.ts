@@ -47,6 +47,8 @@ export interface Figure {
   hangR?: Track;
   /** Added to the right foot's place, its knee's way and its toes' bend back (degrees) on a xeno's bones, over what fits every move to them (data.ts XENO_FIT). */
   xeno?: { footR: Track; kneeR: Track; toeR: Track };
+  /** Added to the pelvis's and the hands' places where his joints are drawn on a Hunter's longer bones, which carry the hands past what they hold. */
+  hunter?: { hips: Track; handL: Track; handR: Track };
   /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
   effort?: Track;
 }

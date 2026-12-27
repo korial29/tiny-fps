@@ -169,7 +169,7 @@ export const trophyAt = (k: Played | undefined, own: Pose, drawn?: Drawn): Held 
   if (!k || k.killer || !k.move.trophy || !k.from || k.cut !== undefined || k.dropped) {
     return undefined;
   }
-  k.head ??= headOf(foeLaid(own, { ...k, e: KILL }, 1), drawn);
+  k.head ??= headOf(foeLaid(own, { ...k, e: KILL }, 1, !!drawn), drawn);
   return carried(k.move, k.e, k.g, k.head, k.gone);
 };
 
@@ -206,16 +206,17 @@ export const before = (own: Pose, k: Played): Pose =>
     ? { ...k.was, at: own.at, yaw: own.yaw }
     : own;
 
-/** The foe's own pose with the move's laid over it. */
+/** The foe's own pose with the move's laid over it, `tall` where he is drawn on a Hunter's bones. */
 export const foeLaid = (
   own: Pose,
   { move, g, e, fate, room }: Pick<Played, 'move' | 'fate' | 'e' | 'g' | 'room'>,
   w: number,
+  tall = false,
 ): Pose => {
   const o = move.fly ? add(own.at, way(g, [0, at(move.fly, e)[0] * room, 0])) : own.at;
   return blended(
     own,
-    figure(move.foe, Math.min(e, LED.LIES), { ...g, o }, own, fate, { back: true }),
+    figure(move.foe, Math.min(e, LED.LIES), { ...g, o }, own, fate, { back: true, tall }),
     w,
   );
 };
@@ -234,16 +235,16 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     return own;
   }
   if (!k.killer) {
-    return foeLaid(own, k, w);
+    return foeLaid(own, k, w, !!drawn);
   }
   const { move, fate, e, g } = k;
   const base = rest(g.o, g.yaw + Math.PI);
-  const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1);
+  const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1, !!k.drawn);
   const on = solve(laid);
   const his = [...(k.drawn?.(on, laid) ?? on.pos)];
   if (headless(move, e)) {
     // It is in his hand, no longer on the body.
-    k.head ??= headOf(foeLaid(laid, { ...k, e: KILL }, 1), k.drawn);
+    k.head ??= headOf(foeLaid(laid, { ...k, e: KILL }, 1, !!k.drawn), k.drawn);
     const off = carried(move, e, g, k.head, k.gone);
     [his[J.HEAD], on.rot[J.HEAD]] = [off.at, off.q];
   }

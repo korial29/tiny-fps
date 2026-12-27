@@ -284,6 +284,45 @@ export const FOE: Figure = {
     [104, [-6, 14]],
     [122, [2, 8]],
   ],
+  // On the killer's forearms with a Hunter's longer arms too, one a little more in than the other.
+  hunter: {
+    // Pulled in further at first: the killer stands off his larger head, his arms at full stretch.
+    hips: [
+      [8, [0, 0, 0]],
+      [15, [0.005, -0.06, 0]],
+      [25, [0, -0.055, 0.01]],
+      [36, [0, 0, 0]],
+      [66, [0, 0, 0]],
+      // And as the killer rears back to gather.
+      [77, [0, -0.045, 0]],
+      [PRESS, [0, -0.02, 0]],
+      [96, [0, 0, 0]],
+    ],
+    handL: [
+      [CLASP, [0, 0, 0]],
+      [22, [-0.14, -0.01, -0.02]],
+      [37, [-0.13, -0.03, -0.03]],
+      [50, [-0.12, -0.02, -0.02]],
+      // It slips off there, clear of his chest.
+      [56, [-0.02, -0.03, 0]],
+      [63, [-0.11, -0.02, -0.01]],
+      [THREE + 1, [-0.13, -0.02, 0]],
+      [74, [-0.15, -0.04, 0]],
+      [PRESS, [-0.13, -0.02, -0.02]],
+      [94, [0, 0, 0]],
+    ],
+    handR: [
+      [CLASP, [0, 0, 0]],
+      [24, [0.13, -0.02, -0.01]],
+      [33, [0.1, -0.02, 0]],
+      [40, [0.04, 0.02, 0.02]],
+      [47, [0.09, -0.02, 0]],
+      [TWO, [0.12, -0.03, -0.02]],
+      [GATHER, [0.14, -0.02, 0]],
+      [PRESS, [0.08, 0, 0]],
+      [92, [0, 0, 0]],
+    ],
+  },
   effort: [
     [0, [0.3, 0.3]],
     [CLASP, [0.6, 0.2]],

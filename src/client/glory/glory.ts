@@ -123,7 +123,7 @@ export const createGlory = (
       : over(LED.IN, k.e) *
         (1 - over([k.leaves, k.leaves + LED.OUT[1] - LED.OUT[0]], k.e)) *
         (k.cut === undefined ? 1 : 1 - over([0, LED.CUT], k.cut));
-  const foeAt = (own: Pose, l: Kill): Pose => foeLaid(own, l, over(LED.FOE, l.e));
+  const foeAt = (own: Pose, l: Kill): Pose => foeLaid(own, l, over(LED.FOE, l.e), !!theirs);
   /** The killer's stage goes with him once he is free. */
   const mine = (): Stage => {
     const { g, from } = k!;

@@ -8,15 +8,7 @@ import { SKEWER } from './skewer/skewer';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 import type { Arm, Move } from './types';
 
-export const MOVES: readonly Move[] = [
-  KICK,
-  TWIST,
-  STOMP,
-  TEMPLE,
-  SKEWER,
-  TROPHY,
-  TROPHY_BLADES,
-];
+export const MOVES: readonly Move[] = [KICK, TWIST, STOMP, TEMPLE, SKEWER, TROPHY, TROPHY_BLADES];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
 const forced = () => told ?? new URLSearchParams(globalThis.location?.search ?? '').get('glory');

@@ -22,6 +22,7 @@ import { force, MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
 import { SKEWER } from './skewer/skewer';
+import { STOMP } from './stomp/stomp';
 import { TEMPLE } from './temple/temple';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 import { TWIST } from './twist/twist';
@@ -59,7 +60,7 @@ beforeAll(load);
 describe.each(
   FISTS.flatMap((m, i) =>
     ['marine', 'ninja', 'hunter'].map(
-      role => [m.name, role, ['glorykill', 'stompkill', 'twistkill'][i]] as const,
+      role => [m.name, role, ['glorykill', 'twistkill', 'stompkill'][i]] as const,
     ),
   ),
 )('the fists’ %s of a %s seen from outside', (name, role, reported) => {
@@ -127,7 +128,7 @@ describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
   it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
-    expect([KICK, TWIST]).toContain(moveOf(by, foe));
+    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe));
     expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
@@ -142,7 +143,7 @@ describe('which kill is a move', () => {
     const blades = { ...by, wield: true };
     expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
     expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
-    expect([KICK, TWIST]).toContain(moveOf(by, foe, true));
+    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe, true));
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();
       expect([TEMPLE, TROPHY_BLADES]).toContain(pick(i / 64, null, 'claws'));
@@ -150,10 +151,10 @@ describe('which kill is a move', () => {
     }
   });
 
-  it('is one of the weapon’s two, each about as often, the same on every screen', () => {
+  it('is one of the weapon’s, each about as often, the same on every screen', () => {
     for (const [hunter, wield, all] of [
-      [false, false, [KICK, TWIST]],
-      [true, false, [KICK, TWIST]],
+      [false, false, [KICK, TWIST, STOMP]],
+      [true, false, [KICK, TWIST, STOMP]],
       [false, true, [SKEWER, TROPHY]],
       [true, true, [TEMPLE, TROPHY_BLADES]],
     ] as const) {
@@ -176,7 +177,7 @@ describe('which kill is a move', () => {
         return of(a);
       });
       for (const m of all) {
-        expect(got.filter(g => g === m).length).toBeGreaterThan(20);
+        expect(got.filter(g => g === m).length).toBeGreaterThan(40 / all.length);
       }
     }
   });

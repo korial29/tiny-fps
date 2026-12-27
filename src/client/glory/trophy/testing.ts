@@ -3,7 +3,7 @@
 import { EXEC } from '../../../shared/constants/health';
 import { nearest } from '../../../shared/maths/triangle';
 import { kit } from '../../classes/kit';
-import { STRIDE, add, basis, dot, mix, sub, unit } from '../../mesh';
+import { STRIDE, add, basis, cross, dot, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, turn } from '../../rig';
 import type { Quat } from '../../rig';
@@ -96,6 +96,36 @@ export const edge = ({ blades: [a, b] }: Shot, at: Vec3): [number, number] => {
   const d = sub(b, a);
   const k = Math.min(Math.max(dot(sub(at, a), d) / dot(d, d), 0), 1);
   return [Math.hypot(...sub(mix(a, b, k), at)), k];
+};
+
+/**
+ * How much of the steel is inside a man's skin below his neck, 0 to 1: of SAMPLES down its middle,
+ * those from which a ray leaves the skin an odd number of times.
+ */
+const SAMPLES = 60;
+export const sunk = ({ his, blades: [a, b] }: Shot): number => {
+  const out: number[] = [];
+  skin(out, cut(1, LIMB.HEAD)[0], his as Parameters<typeof skin>[2], WHITE);
+  // Askew, so that it runs along no face.
+  const ray = unit([0.123, 0.031, -0.992]);
+  const faces = cornered(out).map(([o, u, v]) => [o, sub(u, o), sub(v, o)] as Tri);
+  const crosses =
+    (p: Vec3) =>
+    ([o, u, v]: Tri) => {
+      const n = cross(ray, v);
+      const d = dot(u, n);
+      if (Math.abs(d) < 1e-12) {
+        return false;
+      }
+      const s = sub(p, o);
+      const q = cross(s, u);
+      const [x, y] = [dot(s, n) / d, dot(ray, q) / d];
+      return x >= 0 && y >= 0 && x + y <= 1 && dot(v, q) / d > 0;
+    };
+  const inside = Array.from({ length: SAMPLES }, (_, i) => mix(a, b, (i + 0.5) / SAMPLES)).filter(
+    p => faces.filter(crosses(p)).length % 2,
+  );
+  return inside.length / SAMPLES;
 };
 
 /** His head, on him or in the hand. */

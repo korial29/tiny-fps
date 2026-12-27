@@ -16,7 +16,7 @@ import { force } from '../moves';
 import { FOES } from '../testing';
 import type { Shot } from '../testing';
 import { clutch } from '../trophy';
-import { DROP, FALLS, GRAB, LAID, LOWER, THROUGH } from './data/beats';
+import { DRAW, DROP, FALLS, GRAB, LAID, LOWER, THROUGH } from './data/beats';
 import {
   ARMS,
   MOVE,
@@ -28,6 +28,7 @@ import {
   outside,
   palmOff,
   pictured,
+  sunk,
 } from './testing';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
@@ -77,11 +78,21 @@ describe.each(BOTH)('the trophy of the %s off a %s', (arm, role) => {
 
   it.each(films)('never puts the steel through its bearer’s own arm, in %s', (_, film) => {
     for (const { e, shown, blades } of film.filter(s => s.e >= LED.IN[1] && s.e <= DROP)) {
+      // From the middle of the limb: half a forearm's thickness.
       for (const [a, b] of [
         [J.ARM_L, J.FOREARM_L],
         [J.FOREARM_L, J.HAND_L],
       ]) {
-        expect(between(...blades, shown[a], shown[b]), `at ${e}`).toBeGreaterThan(0.04);
+        expect(between(...blades, shown[a], shown[b]), `at ${e}`).toBeGreaterThan(0.034);
+      }
+    }
+  });
+
+  // By a man's skin; the others' is not their skeleton's (soldier/hunter.ts, xeno/).
+  it.runIf(role === 'marine')('lays the steel on his throat, not in his chest', () => {
+    for (const film of [eyes(arm, role, 0, DRAW), outside(arm, role, 0, DRAW)]) {
+      for (const e of [LAID, LAID + 5, 74, 78, DRAW]) {
+        expect(sunk(film[e]), `at ${e}`).toBeLessThan(0.08);
       }
     }
   });

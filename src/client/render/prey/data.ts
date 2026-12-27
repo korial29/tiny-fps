@@ -17,10 +17,10 @@ export const LINE_ART = [1, 0.8, 0.12] as const;
 
 /**
  * Metres round a prey's axis where what moves keeps its own colours near (its arms, its gun, its
- * blood in the air), and where the grey-blue is whole again.
+ * blood in the air, his whole body once he lies there), and where the grey-blue is whole again.
  */
-export const TRUE_IN = 1.2;
-export const TRUE_OUT = 2.2;
+export const TRUE_IN = 2;
+export const TRUE_OUT = 3.5;
 
 /**
  * Metres past a prey's middle, along the view, of the depth its contour is drawn at once seen:

@@ -40,15 +40,15 @@ describe('the pixel mode, unchanged', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      'ac0a656f6b6cddbc',
-      'ac0a656f6b6cddbc',
-      '0728fd9e35d881a5',
-      '7d2681b714183af1',
-      '7d2681b714183af1',
-      '7d2681b714183af1',
-      'ec77d553cd9b9a19',
-      'ec77d553cd9b9a19',
-      'ec77d553cd9b9a19',
+      '4522ebcd9f456e15',
+      '4522ebcd9f456e15',
+      '5162e5fa320dc84d',
+      '39c46073522dde7d',
+      '39c46073522dde7d',
+      '39c46073522dde7d',
+      'c6422ca6674a9241',
+      'c6422ca6674a9241',
+      'c6422ca6674a9241',
     ]);
   });
 });

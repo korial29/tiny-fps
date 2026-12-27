@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAPS } from '../../../shared/maps';
 import type { PlayerState } from '../../../shared/types';
 import { build } from '../../../shared/world';
-import type { World } from '../../../shared/world';
 import type { Fill } from '../fill';
 import { FOE_WIDE } from '../pixel/data';
 import { createMarks } from '../pixel/marks';
@@ -38,7 +37,7 @@ describe('the prey of a frame', () => {
   const world = build(MAPS.highline);
   // On the roof west of the long wall (x 14 to 15), as the shots' `prey` target.
   const man = { id: 1, x: 12.6, y: 26, z: 172, down: 0 } as PlayerState;
-  const marked = (S: Partial<Session>, eye: [number, number, number], w: World = world) => {
+  const marked = (S: Partial<Session>, eye: [number, number, number], p = man) => {
     const sent = new Map<string, unknown>();
     const P = {
       uni: (_: string, n: string, a: unknown) => void sent.set(n, a),
@@ -46,18 +45,33 @@ describe('the prey of a frame', () => {
     } as unknown as Programs;
     const S0 = { seeing: false, hunterMode: 0, hunterTargets: [], hunterCold: [], ...S };
     const gl = {} as WebGL2RenderingContext;
-    const prey = createPrey(gl, w, S0 as unknown as Session, P, {} as Fill, () => {});
-    prey.mark([man], new Map([[1, '#f00']]), '#00f', eye);
-    return { glow: (sent.get('Vk') as Float32Array)[0], line: prey.line(1) };
+    const prey = createPrey(gl, world, S0 as unknown as Session, P, {} as Fill, () => {});
+    prey.mark([p], new Map([[1, '#f00']]), '#00f', eye);
+    return {
+      glow: (sent.get('Vk') as Float32Array | undefined)?.[0],
+      line: prey.line(1),
+      n: prey.n(),
+    };
   };
 
   it('loses its glow to the contour near the xeno, not far off', () => {
-    expect(marked({ seeing: true }, [12.6, 27.6, 175])).toEqual({ glow: 0, line: 1 });
-    expect(marked({ seeing: true }, [12.6, 27.6, 187])).toEqual({ glow: 1, line: 0 });
+    expect(marked({ seeing: true }, [12.6, 27.6, 175])).toEqual({ glow: 0, line: 1, n: 1 });
+    expect(marked({ seeing: true }, [12.6, 27.6, 187])).toEqual({ glow: 1, line: 0, n: 1 });
   });
 
   it('keeps all its glow behind a wall, however near', () => {
-    expect(marked({ seeing: true }, [15.6, 27.6, 172])).toEqual({ glow: 1, line: 0 });
+    expect(marked({ seeing: true }, [15.6, 27.6, 172])).toEqual({ glow: 1, line: 0, n: 1 });
+  });
+
+  it('leaves one who fell near his colours alone, and shows none far off or behind a wall', () => {
+    const dead = { ...man, down: 100, hp: 0 };
+    const near = marked({ seeing: true }, [12.6, 27.6, 180], dead);
+    expect(near.n).toBe(1);
+    // Under 0 (VISION_PIXEL): no glow, no column (hidden), no line.
+    expect(near.glow).toBeLessThan(0);
+    expect(near.line).toBe(0);
+    expect(marked({ seeing: true }, [12.6, 27.6, 187], dead).n).toBe(0);
+    expect(marked({ seeing: true }, [15.6, 27.6, 172], dead).n).toBe(0);
   });
 
   it('keeps all its glow in both of the Hunter’s visions', () => {
@@ -65,6 +79,7 @@ describe('the prey of a frame', () => {
       expect(marked({ hunterMode, hunterTargets: [man] }, [12.6, 27.6, 173])).toEqual({
         glow: 1,
         line: 0,
+        n: 1,
       });
     }
   });

@@ -9,7 +9,7 @@ import type { Vec3 } from '../../mesh';
 import type { Fill } from '../fill';
 import type { Programs } from '../programs';
 import type { Session } from '../state';
-import { LINE_BEHIND, LINE_LEAST, LINE_WIDE } from './data';
+import { GLOW_FULL, LINE_BEHIND, LINE_LEAST, LINE_WIDE } from './data';
 import { SPAN } from './spans';
 import { glowAt, lineAt, reachOf } from './near';
 
@@ -24,7 +24,7 @@ export interface Prey {
     own: string | undefined,
     eye: Vec3,
   ) => void;
-  /** How many the frame has. */
+  /** How many the frame has, the fallen near among them. */
   n: () => number;
   /** How much of the contour the player `id` has in this frame, 0 to 1 (lineAt()). */
   line: (id: number) => number;
@@ -47,8 +47,13 @@ export const createPrey = (
   place: (from: number, to: number) => void,
 ): Prey => {
   let prey: PlayerState[] = [];
+  /** Those who fell near and in sight: no glow, no line, but their colours and their blood's stay (data.ts). */
+  let fallen: PlayerState[] = [];
   const glows = new Float32Array(MOST);
   const { uni } = P;
+  /** Whether the eye sees the head or the chest of `p`. */
+  const inSight = (eye: Vec3, p: PlayerState, h: number) =>
+    [0.6, 0.95].some(k => !hidden(world, eye, [p.x, p.y + h * k, p.z]));
   return {
     mark: (crowd, colors, own, eye) => {
       // Xeno vision uses enemy positions to reveal them through walls.
@@ -59,20 +64,28 @@ export const createPrey = (
           ? [...S.hunterTargets, ...(mode === 1 ? S.hunterCold : [])].filter(p => !p.down)
           : [];
       prey.length = Math.min(prey.length, MOST);
+      fallen = S.seeing
+        ? crowd.filter(p => p.down && reachOf(eye, p) < GLOW_FULL && inSight(eye, p, heightOf(p)))
+        : [];
+      fallen.length = Math.min(fallen.length, MOST - prey.length);
+      const shown = [...prey, ...fallen];
       P.see(!!(S.seeing || mode));
-      uni('uniform1i', 'Vn', S.seeing || mode ? prey.length + 1 : 0);
+      uni('uniform1i', 'Vn', S.seeing || mode ? shown.length + 1 : 0);
       uni('uniform1i', 'Hv', mode);
-      if (!prey.length) {
+      if (!shown.length) {
         return;
       }
       uni(
         'uniform4fv',
         'Ve',
-        prey.flatMap((p, i) => {
+        shown.flatMap((p, i) => {
           const h = heightOf(p);
-          const seen = [0.6, 0.95].some(k => !hidden(world, eye, [p.x, p.y + h * k, p.z]));
+          const seen = i >= prey.length || inSight(eye, p, h);
           // Behind a wall it glows whole at any distance, and so does all the Hunter sees.
           glows[i] = S.seeing && seen ? glowAt(reachOf(eye, p)) : 1;
+          if (i >= prey.length) {
+            glows[i] *= -1;
+          }
           // A cold one (thermal, a xeno) is told by its height 100 m too tall: all blue.
           const cold = mode === 1 && S.hunterCold.includes(p) ? 100 : 0;
           return [p.x, p.y, p.z, seen ? h + 0.3 + cold : -h - 0.3 - cold];
@@ -80,7 +93,7 @@ export const createPrey = (
       );
       uni('uniform1fv', 'Vk', glows);
     },
-    n: () => prey.length,
+    n: () => prey.length + fallen.length,
     line: id => {
       const i = prey.findIndex(p => p.id === id);
       return i < 0 ? 0 : lineAt(glows[i]);

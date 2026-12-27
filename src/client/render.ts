@@ -457,6 +457,10 @@ export const createRenderer = (
         if (hunt.n()) {
           uni('uniform1i', 'Vn', 1);
         }
+        // Nor, in the pixel mode, the yellow line of a prey it reaches into (pixel/gbuffer.ts).
+        if (marks && S.seeing) {
+          uni('uniform1i', 'Fn', 0);
+        }
         moving();
         // A double damage running: the own arms and weapon in its red, as the others see him.
         uni('uniform1f', 'Fu', +!!view?.fury);

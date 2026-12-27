@@ -788,8 +788,9 @@ const LAZY = {
   // The glory kills' moves, in their killer's eyes and as the others see them, and the xeno's own view of its kill
   // (glory/kills.ts; the user's agreement to a chunk, 2026-12-27): 54,557 B measured locally, room left for CI's
   // 300 B. Over half of its source is the arms' and the guns' code it shares with the classes and the weapons, which are
-  // loaded with it: counted in each.
-  kills: 55_040,
+  // loaded with it: counted in each. Before 55,040 B: the fists' twist moved in from the classes (58,930 B measured
+  // locally; agreed by the user, 2026-12-27).
+  kills: 59_392,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

@@ -33,10 +33,13 @@ export const holding = (
   size = 1,
 ): [Vec3, Quat | undefined] => {
   const joint = foe.pos[t.joint];
-  if (!t.lay) {
-    return [held(g, joint, offOf(t, e).map(c => c * size) as Vec3), undefined];
-  }
   const own = (p: readonly number[]) => turn(foe.rot[t.joint], p as Vec3);
+  /** How much farther up it the middle of a longer head is. */
+  const up = t.joint === J.HEAD ? (size - 1) * TALLER : 0;
+  if (!t.lay) {
+    const to = held(g, joint, offOf(t, e).map(c => c * size) as Vec3);
+    return [up ? add(to, own([0, up, 0])) : to, undefined];
+  }
   const back = unit(own(at(t.lay.back, e)));
   const along = own(at(t.lay.finger, e));
   const finger = unit(
@@ -51,9 +54,7 @@ export const holding = (
   );
   const rot = frame(mix(ZERO, back, t.limb === J.ARM_R ? 1 : -1), finger);
   const palm = mix(ZERO, at(t.lay.palm, e) as Vec3, size);
-  if (t.joint === J.HEAD) {
-    palm[1] += (size - 1) * TALLER;
-  }
+  palm[1] += up;
   const spot = add(joint, own(palm));
   return [sub(spot, palmAt(t.limb, ZERO, rot)), rot];
 };

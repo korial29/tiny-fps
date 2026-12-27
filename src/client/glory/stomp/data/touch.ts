@@ -58,7 +58,7 @@ export const TOUCHES: readonly Touch[] = [
   {
     limb: J.THIGH_R,
     joint: J.HEAD,
-    off: [0.07, -0.13, 0.22],
+    off: [0.07, -0.13, 0.13],
     on: [
       [81, [0]],
       [LAND, [1], true],
@@ -95,8 +95,8 @@ export const SPURTS: Move['spurts'] = [
       [0.2, -0.36, 0.08],
       [0.24, -0.24, 0.08],
     ],
-    way: [-2.2, 0.8, 1],
-    scatter: 1.5,
+    way: [-2.7, 0.7, 0.3],
+    scatter: 0.9,
     near: [0.3, 0.95],
   },
   {
@@ -107,8 +107,8 @@ export const SPURTS: Move['spurts'] = [
       [0.38, -0.4, 0.08],
       [0.36, -0.28, 0.08],
     ],
-    way: [2.5, 0.6, 0.9],
-    scatter: 1.5,
+    way: [2.9, 0.5, 0.25],
+    scatter: 0.9,
     near: [0.3, 0.95],
   },
   {
@@ -119,8 +119,8 @@ export const SPURTS: Move['spurts'] = [
       [0.24, -0.24, 0.08],
       [0.38, -0.24, 0.08],
     ],
-    way: [0.2, 2.6, 1.3],
-    scatter: 1.4,
+    way: [0.2, 3, 0.45],
+    scatter: 0.9,
     near: [0.3, 0.95],
   },
   {
@@ -155,8 +155,8 @@ export const SPURTS: Move['spurts'] = [
 export const CURLS: Move['curls'] = [
   [0, [0.8, 0.9]],
   [6, [0.25, 0.2]],
-  [GRAB, [0.1, 0.45]],
-  [21, [0.16, 0.48]],
+  [GRAB, [0.27, 0.45]],
+  [21, [0.33, 0.48]],
   [30, [0.12, 0.45]],
   [38, [0.4, 0.2]],
   [55, [0.6, 0.65]],

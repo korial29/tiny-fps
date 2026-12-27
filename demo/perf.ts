@@ -33,6 +33,7 @@ import type { Rec } from './perf-probe';
 import { tinyFps } from '../src/client/play/entry';
 import type { ClassKey } from '../src/client/catalog';
 import { loadClasses } from '../src/client/classes/kit';
+import { loadGlory } from '../src/client/glory/kit';
 import { loadWeapons } from '../src/client/weapons/kit';
 import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
@@ -396,6 +397,7 @@ const begin = async () => {
   await Promise.all([
     loadClasses(),
     loadWeapons(),
+    loadGlory(),
     survival && loadHorde(),
     frozen && preload(map),
   ]);

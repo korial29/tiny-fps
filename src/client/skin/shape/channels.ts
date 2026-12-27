@@ -2,10 +2,11 @@ import { LIMB } from '../../../shared/types';
 import { CHANNELS, shift } from '../../face/features';
 import { onHead } from '../head';
 import type { Skin } from '../lofts';
+import type { Slices } from '../../shape/slices';
 import type { Shape } from './types';
 
 /** The head's channels (none far, on the eye's own body or on the xeno); `near` from armpits(). */
-export const channels = (s: Shape, near: Set<number>[]): Skin['m'] => {
+export function* channels(s: Shape, near: Set<number>[]): Slices<Skin['m']> {
   const { lod, xeno, tier, v, w, t, l, g, uvs } = s;
   // The channels: each field of features.ts on the vertices it moves, and what it does to the
   // normals of those and of their neighbours.
@@ -26,6 +27,7 @@ export const channels = (s: Shape, near: Set<number>[]): Skin['m'] => {
     const P = Float32Array.from({ length: w.length * 3 }, (_, i) => v[((i / 3) | 0) * 6 + (i % 3)]);
     const N = new Float32Array(w.length * 3);
     for (let ch = 0; ch < CHANNELS; ch++) {
+      yield;
       const moved = new Map<number, number[]>();
       for (const i of heads) {
         const p = v.slice(i * 6, i * 6 + 6);
@@ -72,4 +74,4 @@ export const channels = (s: Shape, near: Set<number>[]): Skin['m'] => {
     }
   }
   return m;
-};
+}

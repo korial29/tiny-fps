@@ -4,7 +4,9 @@
 import { LIMB } from '../../shared/types';
 import type { Skin } from './lofts';
 import { beast } from './pose';
-import { SHRED, parts, sever } from './severed';
+import { parts, sever, shredding } from './severed';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 
 const { NONE, HEAD, ARM_L, ARM_R, LEG_L, LEG_R } = LIMB;
 /** Per joint (JOINT in rig.ts) the LIMB it belongs to: the pelvis, spine, chest, neck and collarbones none. */
@@ -32,5 +34,7 @@ export const gash = (lod: number, limb: number) =>
 
 const husks: Skin[] = [];
 /** The xeno's skin at a level of detail without its head and four limbs, as trunk()'s. Built once. */
-export const husk = (lod: number) =>
-  (husks[lod] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], sorted(beast(lod))));
+export const husk = (lod: number) => husks[lod] ?? whole(husking(lod));
+/** husk(), in slices. */
+export const husking = (lod: number): Slices<Skin> =>
+  kept(husks, lod, () => shredding(sorted(beast(lod))));

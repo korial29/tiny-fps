@@ -13,6 +13,8 @@ import { gloves } from './hands';
 import { createRunner } from './runner';
 import type { Runner } from './types';
 import { FRAMES, DT, SLICE } from './data/rehearse';
+import { sliced } from '../shape/slices';
+import { asked } from '../render/late/asked';
 
 /** The steps of the curl (notch() in hands.ts) a woman's hands go limp through: from a fist to a dead hand's 0.3. */
 const CURLS = Array.from({ length: 15 }, (_, i) => (20 - i) / 20);
@@ -59,7 +61,7 @@ export const rehearse = () => {
 
 /**
  * The runner `id`, of the build `build` and the look `look`, in `color`, drawn for nobody at each
- * level runners are drawn at (render/fill.ts: 0 far, 1 near, 3 close): a step a level. Some
+ * level runners are drawn at (render/fill.ts: 0 far, 1 near, 3 close): a step a level, in slices. Some
  * pieces are a runner's own, kept by his face, build, look and colours (a ninja's hood, hoodOf();
  * his armour, armourOf(); his kote, pads and collar): the first ninja seen near built his in a
  * frame of the match, 16 ms on Seraphfall's monkey run (seed 1, 2026-12-18). Every class is
@@ -72,7 +74,7 @@ export const fitting = (
   color: number[],
   helmets: boolean,
   armor: boolean,
-): (() => void)[] => {
+): (() => boolean | void)[] => {
   const book = new Map<number, Runner>();
   const up: PlayerState = {
     ...STILL,
@@ -81,20 +83,32 @@ export const fitting = (
   animate(book, [up], DT, undefined, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
   const r = book.get(id)!;
   const draw = (lod: number) => void scratch(v => soldier(v, r, color, lod, helmets, armor, []));
+  /** Draws him, what he misses built a piece at a time first: his level close up took up to 50 ms at once. */
+  const fit = (dressed: () => void) =>
+    sliced(function* () {
+      for (const build of asked(dressed)) {
+        yield;
+        yield* build();
+      }
+      yield;
+      dressed();
+    });
   return [
-    ...[0, 1, 3].map(lod => () => draw(lod)),
+    ...[0, 1, 3].map(lod => fit(() => draw(lod))),
     // The Dictator's robes and throne (dictator/draw.ts), a level a step: 33 ms all at once.
     ...(isDictator(id) ? LODS.map(lod => () => warmDictator(lod)) : []),
     // A ninja's hands are pieces a step of their curl (soldier/hands.ts ninjaHands()), near and
     // close, a thumb up a handguard (cup) or not: the steps his grips ease through (NINJA_GRIPS),
-    // a step each (one a frame for one who joins the match, render.ts wear()).
+    // a step each.
     ...(look.role === ROLE.NINJA ? NINJA_GRIPS : []).flatMap(([lod, cup, steps]) =>
-      steps.map(c => () => {
-        const [p, curls] = [r.p, r.curls];
-        [r.p, r.curls] = [{ ...p, rifled: cup }, [c, c]];
-        draw(lod);
-        [r.p, r.curls] = [p, curls];
-      }),
+      steps.map(c =>
+        fit(() => {
+          const [p, curls] = [r.p, r.curls];
+          [r.p, r.curls] = [{ ...p, rifled: cup }, [c, c]];
+          draw(lod);
+          [r.p, r.curls] = [p, curls];
+        }),
+      ),
     ),
   ];
 };

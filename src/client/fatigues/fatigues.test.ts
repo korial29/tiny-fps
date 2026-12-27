@@ -11,13 +11,14 @@ import { Verts } from '../verts';
 import { DEEP, LOOSE, SHALLOW } from './data';
 import { fatigues, fatiguesCut, loose } from './fatigues';
 import { joined, sew } from './sew';
+import { whole } from '../shape/slices';
 
 const LODS = [0, 1, 2, 3];
 
 describe('the uniform of the marine without armour', () => {
   it.each(LODS)('stays within a shallow depth of his body, pouches excepted (level %i)', lod => {
     for (const build of [0, 1]) {
-      const { spots, under, names } = sew(loose(body(lod, build)), lod);
+      const { spots, under, names } = whole(sew(whole(loose(body(lod, build))), lod));
       const worn = names.map(([name]) => name);
       for (const name of ['belt', 'belt pouch', 'cargo pocket', 'knee', 'elbow', 'sole']) {
         expect(worn, name).toContain(name);

@@ -1,13 +1,14 @@
 import { clamp } from '../head';
 import { SPLIT } from '../lofts';
 import type { Skin } from '../lofts';
+import type { Slices } from '../../shape/slices';
 import type { Shape, Trunk } from './types';
 
 /** Smoothstep of k, clamped to 0..1: the weight of a relaxed vertex. */
 export const soft = (k: number) => clamp(k) ** 2 * (3 - 2 * clamp(k));
 
 /** Relaxes the armpits; the neighbours of each vertex, which the channels and the eye's shoulders use too. */
-export const armpits = (s: Shape, { hole }: Trunk) => {
+export function* armpits(s: Shape, { hole }: Trunk): Slices<Set<number>[]> {
   const { lod, xeno, v, w, t } = s;
   // The armpits relaxed: each vertex round them drawn toward the mean of its neighbours, the
   // shrinking undone every other pass (Taubin), fading out from the middle of the region. The
@@ -32,6 +33,7 @@ export const armpits = (s: Shape, { hole }: Trunk) => {
   hole.forEach(k => (pull[k] = 0));
   // Close only: farther the step does not show, and the eye's own body never sees its armpits.
   for (let pass = 0; pass < (lod == 3 ? (xeno ? 40 : 24) : xeno && lod == 1 ? 24 : 0); pass++) {
+    yield;
     const k0 = pass % 2 ? -0.53 : 0.5;
     const next = v.slice();
     pull.forEach((g, k) => {
@@ -47,7 +49,7 @@ export const armpits = (s: Shape, { hole }: Trunk) => {
     next.forEach((c, i) => (v[i] = c));
   }
   return near;
-};
+}
 
 /** The vertices the eye's own body relaxes once posed, their neighbours and their triangles; none but at lod 2. */
 export const shoulders = (s: Shape, near: Set<number>[]): Skin['r'] => {

@@ -39,6 +39,8 @@ import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
 import type { Skin } from './lofts';
 import { shape } from './shape';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 import {
   ARMED,
   BUST,
@@ -82,7 +84,7 @@ export { SCALE, BUST, BUST_Y, MOUTH } from './data/pose';
  * the waist drawn in higher), then each vertex goes where its joints' own scales about their binds
  * carry it, mixed by its weights, onto her skeleton (RESTS). The man's mesh is kept as `u`.
  */
-export const retarget = (s: Skin, build: number): Skin => {
+export function* retarget(s: Skin, build: number): Slices<Skin> {
   const n = s.w.length;
   const v = s.v.slice();
   const [from, to] = [BINDS[0], BINDS[build]];
@@ -147,7 +149,9 @@ export const retarget = (s: Skin, build: number): Skin => {
       v[i * 6 + r] = (1 - w) * carry(a, p, r) + w * carry(b, p, r);
     }
   }
+  yield;
   normals(s, v);
+  yield;
   // The xeno's deltoids grown out of its skin where they finally meet it, then their normals anew.
   if (xeno && s.d) {
     graft(v, s.j, s.w, s.d);
@@ -165,7 +169,7 @@ export const retarget = (s: Skin, build: number): Skin => {
     return { i, d: e };
   });
   return { ...s, v, m, b: build, u: s.v };
-};
+}
 
 /** Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made. */
 export const normals = (s: Skin, v: Float32Array) => {
@@ -193,19 +197,29 @@ export const normals = (s: Skin, v: Float32Array) => {
   }
 };
 
-export const generate = (lod: number, build: number, xeno = false, pit = false): Skin => {
+/** Runs a slice of `g` with the head's shape (fem, the eyes' place) set for the build: nothing else runs in between. */
+const slice = (g: Slices<Skin>, build: number) => {
   female(+(build == BUILD.FEMALE));
   eyes(sex(fem).eyes);
   try {
-    const s = shape(lod, xeno, pit);
-    // On its skeleton (skeletonOf()): the xeno's its own, whatever its build.
-    const k = skeletonOf(build, xeno);
-    return k ? retarget(s, k) : s;
+    return g.next();
   } finally {
     female(0);
     eyes();
   }
 };
+
+function* generate(lod: number, build: number, xeno = false, pit = false): Slices<Skin> {
+  const g = shape(lod, xeno, pit);
+  let n = slice(g, build);
+  while (!n.done) {
+    yield;
+    n = slice(g, build);
+  }
+  // On its skeleton (skeletonOf()): the xeno's its own, whatever its build.
+  const k = skeletonOf(build, xeno);
+  return k ? yield* retarget(n.value, k) : n.value;
+}
 
 export const skins: Skin[] = [];
 /**
@@ -216,16 +230,21 @@ export const skins: Skin[] = [];
  * on weights of its own, his armpits going up with his arms (PIT_FLOOR).
  */
 export const body = (lod: number, build = 0, pit = false): Skin =>
-  pit
-    ? (skins[lod + 4 * build + 12] ??= (({ j, w }) => ({ ...body(lod, build), j, w }))(
-        generate(lod, build, false, true),
-      ))
-    : (skins[lod + 4 * build] ??= generate(lod, build));
+  skins[lod + 4 * build + 12 * +pit] ?? whole(bodied(lod, build, pit));
+/** body(), in slices. */
+export const bodied = (lod: number, build = 0, pit = false): Slices<Skin> =>
+  kept(skins, lod + 4 * build + 12 * +pit, function* () {
+    if (!pit) {
+      return yield* generate(lod, build);
+    }
+    const { j, w } = yield* generate(lod, build, false, true);
+    return { ...(yield* bodied(lod, build)), j, w };
+  });
 /**
  * The xeno's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
  * its own skeleton (SKELETON.XENO, retarget()), no face.
  */
-export const beast = (lod: number) => (skins[lod + 8] ??= generate(lod, 0, true));
+export const beast = (lod: number) => (skins[lod + 8] ??= whole(generate(lod, 0, true)));
 
 /** Per SKELETON the joints' places at rest, the skin's two swing joints (the shoulders') last. */
 export const BINDS = RESTS.map((_, skeleton) => {

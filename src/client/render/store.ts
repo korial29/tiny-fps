@@ -7,6 +7,7 @@ import type { Quat } from '../rig';
 import { bend } from '../armor/bell/bend';
 import type { Bend } from '../armor/bell/bend';
 import { room, scratch } from '../verts';
+import { aside } from './late/asked';
 import type { Out } from '../verts';
 
 /** A piece built once: where its vertices start in the store and how many there are. */
@@ -102,11 +103,21 @@ export let stored = new Float32Array(1 << 16);
 /** The floats of `stored` written: a renderer uploads what it has not yet. */
 export let filled = 0;
 const meshes = new Map<string, Mesh>();
+/** What a drawing gets for a piece put aside (late/asked.ts). */
+const NOTHING: Mesh = { first: 0, count: 0 };
 
 /** The piece `key`, made by `make` (into an empty array, at the origin) the first time it is asked for. */
 export const mesh = (key: string, make: (out: Out) => void): Mesh => {
   let m = meshes.get(key);
   if (!m) {
+    if (
+      // oxlint-disable-next-line require-yield -- one piece, one slice
+      aside(function* () {
+        mesh(key, make);
+      })
+    ) {
+      return NOTHING;
+    }
     // Into a Verts, as in a frame: a plain array through the same models would slow them for good (V8).
     m = scratch(v => {
       make(v);

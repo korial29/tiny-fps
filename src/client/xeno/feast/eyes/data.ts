@@ -46,8 +46,8 @@ export const HUNG: Track = [
   [87, [0.05, -0.44, 0.08]],
   [98, [0.02, -0.48, 0.08]],
   [110, [-0.03, -0.66, 0.17]],
-  [117, [0, -0.35, 0.06], true],
-  [KILL, [0.01, -0.34, 0.05]],
+  [117, [0, -0.39, 0.06], true],
+  [KILL, [0.01, -0.38, 0.05]],
   [KILL + 9, [0.02, -0.5, 0.16]],
   [KILL + 26, [-0.04, -0.66, 0.2]],
   [KILL + 48, [-0.1, -0.74, 0.12]],
@@ -57,8 +57,8 @@ export const UNDER: Track = [
   [16, [0, 0, -0.02]],
   [34, [0, 0, -0.105]],
   [100, [0, 0, -0.095]],
-  [112, [0, 0, -0.03]],
-  [KILL, [0, 0, -0.02]],
+  [112, [0, 0, -0.07]],
+  [KILL, [0, 0, -0.085]],
 ];
 /** From his face to his chest as he goes down headless. */
 export const DOWN = [KILL, KILL + 21] as const;
@@ -140,6 +140,35 @@ export const CURLS: Track = [
   [118, [0.72, 0.68]],
   [KILL + 14, [0.24, 0.3]],
   [KILL + 44, [0.42, 0.36]],
+];
+
+/** The tick his gun leaves his hand at, for his killer's eyes alone. */
+export const DROPS = 24;
+/** How much of his arms goes to its flanks there, left then right: in on the leap, out of step, his own again as he falls. */
+export const PUSHING: Track = [
+  [20, [0, 0]],
+  [27, [0.35, 1]],
+  [33, [1, 1]],
+  [KILL + 2, [1, 1]],
+  [KILL + 16, [0, 0]],
+];
+/** His wrists from his shoulders, left then right [out, toward it, up]; the way of his elbows [out, up]; how straight his wrists go. */
+export const PUSH = {
+  at: [
+    [0.12, 0.3, -0.37],
+    [0.16, 0.27, -0.4],
+  ],
+  pole: [0.8, -0.6],
+  wrist: 0.7,
+} as const;
+/** His hands' curls, left then right: spread on it, then slack once he is dead. */
+export const SPREAD: Track = [
+  [DROPS, [0.3, 0.45]],
+  [36, [0.18, 0.22]],
+  [70, [0.32, 0.15]],
+  [96, [0.2, 0.34]],
+  [KILL, [0.24, 0.3]],
+  [KILL + 20, [0.45, 0.4]],
 ];
 
 /** His blood as its killer sees it, over the drops the others see: at the bite, his head bursting at the lens, his neck after. */

@@ -1138,7 +1138,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
   apart with the renderer's own `animate()` and `stance()`. The view is led off the prey's drawn face
   (`lead.ts`): it stays on him, never goes into his head, and dodges his arms. His own body hangs under it
-  (`hold.ts`), the claws on the shoulders as drawn; `bleed()` throws blood at the lens. The own player is
+  (`hold.ts`), the claws on the shoulders as drawn; `bleed()` throws blood at the lens.
+  For him alone the prey drops his gun early and pushes at its flanks, his arms off his face (`foe.ts`, `pins()`). The own player is
   posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
   prey's hands and blood. The view stays `EYES.HOLD` after the kill, looking down at the body, then goes back to
   his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by

@@ -11,7 +11,7 @@ import { kit } from '../../src/client/classes/kit';
 import type { Vec3 } from '../shots-types';
 import { cfg, foeRole, w, h } from './config';
 import { st, foeId } from './state';
-import { world } from './scene';
+import { rd, world } from './scene';
 
 /** Seconds from the reset to the lock: it stands before its prey, its claws up. */
 export const FEAST_BEFORE = 0.5;
@@ -58,6 +58,9 @@ export const feastFrame = (fov: number) => {
   eyes?.frame(me, [foe], st.dt);
   st.own!.lay(eyes?.laid());
   st.own!.update(me, st.dt, 0, w / h);
+  for (const [id, pose, curls] of eyes?.pins?.() ?? []) {
+    rd.pin?.(id, pose, curls);
+  }
   eyes?.bleed((at, n, speed, dir, near) => st.tracer.gore(at, n, speed, dir, false, near));
   st.tracer.update(st.dt);
   const own = {

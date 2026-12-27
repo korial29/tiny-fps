@@ -10,9 +10,10 @@ import { add, basis, dot, mix, sub } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
 import { JOINT as J, RESTS, SKELETON, rest, solve, turn } from '../../../rig';
 import { animate } from '../../../soldier/animate';
+import { fallen } from '../../../soldier/loose';
 import { stance } from '../../../soldier/stance';
 import type { Runner } from '../../../soldier/types';
-import { EYES, SKULL } from './data';
+import { DROPS, EYES, SKULL } from './data';
 import { createEyes } from './eyes';
 
 const [ME, FOE] = [2, 5];
@@ -60,6 +61,8 @@ interface Shown {
   skull: Vec3;
   rot: NonNullable<Runner['s']>['rot'];
   size: number;
+  /** His gun, out of his hand. */
+  gun?: Vec3;
   body?: ReturnType<typeof solve>;
 }
 
@@ -77,6 +80,9 @@ const kill = (role: number, hits = 0): Shown[] => {
       break;
     }
     animate(book, [foe, me], DT, undefined, undefined, [], undefined, looks);
+    for (const [id, pose, curls] of eyes.pins()) {
+      [book.get(id)!.pin, book.get(id)!.pinned] = [pose, curls];
+    }
     [FOE, ME].forEach(id => (book.get(id)!.s = stance(book.get(id)!).s));
     const r = book.get(FOE)!;
     const { rot } = r.s!;
@@ -87,6 +93,7 @@ const kill = (role: number, hits = 0): Shown[] => {
     const laid = eyes.laid();
     out.push({
       ...{ e, v: eyes.view(own(me)), pos, rot, size },
+      gun: r.loose && fallen(r.s!, r.loose, 0).pos[J.HAND_R],
       skull: add(pos[J.HEAD], turn(rot[J.HEAD], SKULL.map(x => x * size) as Vec3)),
       body: laid && solve(laid.pose({ ...rest([me.x, 0, me.z], 0), rest: RESTS[SKELETON.XENO] })),
     });
@@ -170,6 +177,28 @@ describe.each(PREYS)('the xeno’s eyes over a %s', (_, role) => {
     }
   });
 
+  it('see his face clear of his arms and his gun, which he lets go of', () => {
+    for (const x of kills.flat().filter(x => x.e >= 30 && x.e <= 118)) {
+      expect(x.gun, `gun at ${x.e}`).toBeDefined();
+      const f = sub(x.skull, x.v.at);
+      const [ahead, thick] = [Math.hypot(...f), 0.055 * x.size];
+      const clear = (p: Vec3, r: number, what: string) => {
+        const t = dot(sub(p, x.v.at), f) / (ahead * ahead);
+        if (t > 0 && t < 1) {
+          const across = far(p, add(x.v.at, mix([0, 0, 0], f, t)));
+          expect(across, `${what} at ${x.e}`).toBeGreaterThan(0.12 * x.size * t + r);
+        }
+      };
+      for (const arm of [J.ARM_L, J.ARM_R]) {
+        for (let i = 0; i <= 4; i++) {
+          clear(mix(x.pos[arm], x.pos[arm + 1], i / 4), thick, `upper arm ${arm}`);
+          clear(mix(x.pos[arm + 1], x.pos[arm + 2], i / 4), thick, `forearm ${arm}`);
+        }
+      }
+      clear(x.gun!, 0.15, 'gun');
+    }
+  });
+
   it('hold him by the shoulders, both hands in the picture', () => {
     for (const x of kills.flat().filter(x => (x.e >= 38 && x.e < 56) || (x.e >= 90 && x.e < 104))) {
       for (const [hand, his] of [
@@ -246,6 +275,22 @@ describe('the xeno’s eyes', () => {
       expect(eyes.led).toBe(false);
       expect(eyes.mine(FOE)).toBe(false);
     }
+  });
+
+  it('hold his body from the drop of his gun, and give it back once he is up again', () => {
+    const eyes = createEyes(undefined, roleOf());
+    for (let e = 0; e < GLORY_TICKS + 200; e++) {
+      const [me, foe] = pair(e);
+      eyes.frame(me, [foe], DT);
+      const pins = eyes.pins();
+      expect(pins.length, `at ${e}`).toBe(+(e >= DROPS));
+      expect(pins.every(p => p[1])).toBe(true);
+    }
+    const [me, foe] = pair(-1);
+    eyes.frame(me, [foe], DT);
+    expect(eyes.pins()).toEqual([[FOE]]);
+    eyes.frame(me, [foe], DT);
+    expect(eyes.pins()).toEqual([]);
   });
 
   it('give him his view back at once when it lets go of him', () => {

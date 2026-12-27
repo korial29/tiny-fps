@@ -24,7 +24,8 @@ import { crawled } from '../../../survival/crawler/kin';
 import { arms } from '../../../weapons/kit';
 import { wrap } from '../helpers';
 import { fateOf } from '../flex';
-import { CURLS, DODGE, EYES, FACE, SPURTS } from './data';
+import { CURLS, DODGE, DROPS, EYES, FACE, SPREAD, SPURTS } from './data';
+import { pushing } from './foe';
 import { holding } from './hold';
 import { follow, led } from './lead';
 import type { Drawn, Led, Trail } from './lead';
@@ -40,6 +41,8 @@ export interface Eyes {
   view(own: View): View;
   /** The own body under it (Body.lay()). */
   laid(): Laid | undefined;
+  /** The prey's body as his killer alone sees it (foe.ts, Renderer.pin()), and those given back since the last call, with none. */
+  pins(): [id: number, pose?: (own: Pose) => Pose, curls?: number[]][];
   /** His blood at the lens since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
   bleed(gore: (at: Vec3, n: number, speed: number, dir: Vec3, near?: number) => void): void;
 }
@@ -73,6 +76,12 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
   /** Ticks into the kill, its seed, and the drops each spurt has let out. */
   let [e, fate] = [0, 0];
   let shed: number[] = [];
+  /** His prey let go of his gun; those dead before him, who lie without theirs; those given back. */
+  let dropped = false;
+  let dead: number[] = [];
+  let given: number[] = [];
+  const pushed = (own: Pose) => pushing(own, e, fate, g);
+  const back = (id: number) => given.push(id);
 
   return {
     frame(me, others, dt) {
@@ -86,6 +95,10 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         others.find(q => q.id === me.foe && mortal(q) && roleOf(q.id) !== ROLE.XENO);
       if (on) {
         if (!lock || on.id !== foe) {
+          if (dropped) {
+            dead.push(foe);
+          }
+          dropped = false;
           [book, trail, foe, shed] = [new Map(), undefined, on.id, []];
           fate = fateOf(me.id, on.id, me.hits);
           g = {
@@ -99,8 +112,19 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         const eaten = !!others.find(q => q.id === foe)?.down && !me?.down;
         [since, out] = eaten ? [0, EYES.OUT] : [Infinity, EYES.CUT];
         lock = 0;
+        if (!eaten && dropped) {
+          dropped = false;
+          back(foe);
+        }
       } else {
         since += dt;
+      }
+      // Each lies without his gun until he is up again, or gone.
+      const lies = (id: number) => !!others.find(q => q.id === id)?.down;
+      dead = dead.filter(id => (id !== foe || !on) && (lies(id) || (back(id), false)));
+      if (dropped && !on && !lies(foe)) {
+        dropped = false;
+        back(foe);
       }
       const held = !!on || (since < EYES.HOLD && !me?.down);
       out = me?.down ? EYES.CUT : out;
@@ -113,15 +137,20 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       const two = prey ? [prey, xeno] : [xeno];
       const looks = new Map(two.map(p => [p.id, { role: roleOf(p.id) }]));
       arms.animate(book, two, dt, world, undefined, [], undefined, looks);
+      const r = book.get(xeno.id)!;
+      e =
+        r.maul ??
+        GLORY_TICKS - (on ? xeno.lock! : 0) + (Number.isFinite(since) ? since * TICK_HZ : 0);
+      dropped ||= !!on && e >= DROPS;
+      const kept = book.get(foe);
+      if (kept && dropped) {
+        [kept.pin, kept.pinned] = [pushed, keyed(SPREAD, e)];
+      }
       for (const p of two) {
         const r = book.get(p.id)!;
         r.s = arms.stance(r).s;
       }
-      const r = book.get(xeno.id)!;
       pose = r.drawn;
-      e =
-        r.maul ??
-        GLORY_TICKS - (on ? xeno.lock! : 0) + (Number.isFinite(since) ? since * TICK_HZ : 0);
       const role = roleOf(foe);
       const f = prey && book.get(foe)?.s;
       if (f && prey) {
@@ -174,6 +203,17 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       const held = holding(pose, view, e, fate, g, his);
       const [l, r] = keyed(CURLS, e);
       return { w, curls: [l, r], pose: own => blended(own, held, w) };
+    },
+    pins() {
+      const out: ReturnType<Eyes['pins']> = given.map(id => [id]);
+      given = [];
+      for (const id of dead) {
+        out.push([id, own => own, keyed(SPREAD, Infinity)]);
+      }
+      if (dropped) {
+        out.push([foe, pushed, keyed(SPREAD, e)]);
+      }
+      return out;
     },
     bleed(gore) {
       const from = his;

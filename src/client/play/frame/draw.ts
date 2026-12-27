@@ -64,8 +64,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     if (world.def.scenery === 'palace') {
       s.crowd(rd, melee.clock(now) / 1000);
     }
-    // A glory kill's foe as his killer sees him (glory/).
-    for (const [id, pose, curls] of glory.pins()) {
+    // A glory kill's foe as his killer sees him (glory/, xeno/feast/eyes/).
+    for (const [id, pose, curls] of [...glory.pins(), ...eyes.pins()]) {
       rd.pin?.(id, pose, curls);
     }
     glory.bleed((at, n, speed, dir, foe, near) => tracer.gore(at, n, speed, dir, beast(foe), near));

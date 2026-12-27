@@ -25,6 +25,10 @@ import { kit } from '../classes/kit';
 /** The gun's size in the hand as it is put away (`stow` 0 to 1): whole until half way, then none. */
 const grown = (stow: number) => clamp((1 - stow) * GROW - GROW_LATE);
 
+/** Whether his gun, fallen as the twist took him, still lies there once he is down (handOf() has none then): a Hunter's harpoon, not back on his shoulders. */
+export const strewn = ({ p, whole, loose }: Dress['r']) =>
+  !!whole && !!loose && handOf({ ...p, down: 0 }) === 0;
+
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
   const { out, r, lod, gpu, isHunter, ninja, blade, carry } = d;
@@ -86,7 +90,7 @@ export const armed = (d: Dress) => {
       const at = grip(s.pos[J.HAND_R], q);
       const hold = [0, 1, 2].map(i => fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1]) as Vec3;
       kit.hunter.drawDisc(out, add(at, hold), fwd, up, ax, 1, kit.hunter.discOpen(r.disc));
-    } else if (isHunter && handOf(p) === 0 && !p.sided) {
+    } else if (isHunter && !p.sided && (handOf(p) === 0 || strewn(r))) {
       // In his own hand (hunterPose()), which is not where the runner's smaller arm ends.
       const q = s.rot[J.HAND_R];
       kit.hunter.drawHarpoon(

@@ -80,7 +80,7 @@ export const gear = (d: Dress) => {
   if (
     smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator },
-      noCigar: r.noCigar,
+      noCigar: r.noCigar || (!!r.whole && kit.glory.snapped(r.glory)),
     })
   ) {
     const from = out.length;

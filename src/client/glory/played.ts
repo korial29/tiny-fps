@@ -132,6 +132,9 @@ export const played = (
 export const keeps = (k: Played | undefined): boolean =>
   !!k && !k.killer && k.cut === undefined && k.move.snapped !== undefined;
 
+/** From the tick his neck breaks: he stares, and his cigar is gone. */
+export const snapped = (k: Played | undefined): boolean => keeps(k) && k!.e >= k!.move.snapped!;
+
 /** By how much the body is the move's. */
 export const share = (k: Played): number =>
   over(k.killer ? LED.IN : LED.FOE, k.e) *

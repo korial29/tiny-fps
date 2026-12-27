@@ -31,6 +31,7 @@ import type { Runner } from './perf-horde';
 import { newRec, probe, settled } from './perf-probe';
 import type { Rec } from './perf-probe';
 import { tinyFps } from '../src/client/play/entry';
+import type { ClassKey } from '../src/client/catalog';
 import { loadClasses } from '../src/client/classes/kit';
 import { loadWeapons } from '../src/client/weapons/kit';
 import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
@@ -452,6 +453,8 @@ const begin = async () => {
   tinyFps(document.getElementById('game')!, {
     name: 'perf',
     map,
+    // `&role=<class>`: the class the own player joins as (--role).
+    ...(q.get('role') ? { role: q.get('role') as ClassKey } : {}),
     ...(seed === undefined ? {} : { seed }),
     mode,
     boss,

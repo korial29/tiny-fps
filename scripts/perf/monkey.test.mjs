@@ -186,6 +186,12 @@ describe('monkey report', () => {
     expect(pageUrl(o)).not.toContain('defend');
     expect(pageUrl({ ...o, defend: true })).toMatch(/&defend=1$/);
     expect(replayCmd({ ...o, defend: true })).toContain('--game assault --defend --seed 1');
+    expect(pageUrl(o)).not.toContain('role');
+    expect(pageUrl({ ...o, role: 'xeno' })).toMatch(/&role=xeno$/);
+    expect(replayCmd({ ...o, role: 'xeno' })).toContain('--role xeno --seed 1');
+    expect(settle(parseArgs(['--monkey', '--role', 'xeno'])).role).toBe('xeno');
+    expect(() => settle(parseArgs(['--monkey', '--role', 'cat']))).toThrow(/role/);
+    expect(() => settle(parseArgs(['--role', 'xeno']))).toThrow(/--monkey/);
   });
 
   it('marks a drop that comes back in most replays as repeating, else once', () => {

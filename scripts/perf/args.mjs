@@ -37,6 +37,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --tries <n>           the monkey's replays (default 2 after a run, 3 for a window)
   --defend              the monkey defends the landing's first round (--game assault): behind the bunkers, in
                         the trenches; without it he comes by barge
+  --role <class>        the class the monkey's own player plays (marine, ninja, hunter, xeno; default: the map's
+                        first): the xeno's and the Hunter's visions are drawn for them alone
   --no-pixel            the monkey in the classic render
   --uncapped            the monkey uncapped, as the other modes run (default: vsync and the game's pacing,
                         as players play; a drop is then a frame of two refresh intervals or more)
@@ -151,6 +153,9 @@ export const vec = (text, what) => {
   return v;
 };
 
+/** The classes --role takes (src/client/catalog/index.ts ClassKey). */
+export const ROLE_NAMES = ['marine', 'ninja', 'hunter', 'xeno'];
+
 /** The monkey's own options (--monkey): seed, minutes, the window to replay and the replays. */
 const monkeyOf = (o, num) => {
   if (o.ref) {
@@ -168,6 +173,7 @@ const monkeyOf = (o, num) => {
   return {
     monkey: true,
     defend: !!o.defend,
+    role: o.role === undefined ? undefined : list(o.role, ROLE_NAMES, 'role')[0],
     seed: o.seed === undefined ? Math.floor(Math.random() * 1e6) : num('seed', 0, 0),
     minutes: num('minutes', 3, 0.1),
     from,
@@ -208,6 +214,9 @@ export const settle = o => {
     }
     return v;
   };
+  if (o.role !== undefined && !o.monkey) {
+    throw new Error("--role is the monkey's own player: it wants --monkey");
+  }
   if (o.generated !== undefined && (o.target || o.monkey || o.counters)) {
     throw new Error('--generated plays the map sweep alone: no --target, --monkey or --counters');
   }

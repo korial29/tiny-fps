@@ -27,6 +27,10 @@ export type Cry = {
   F: number[][];
   /** Seconds where the voice stops dead, a breath let out after it; 0 fades it out over `fade` s. */
   choke: number;
+  /** The voice catching as the throat is squeezed: about how many times a second, and how deep, 0 to 1. */
+  catch?: [number, number];
+  /** Seconds the voice takes to come up to its full strength; 0.008, at once, when absent. */
+  swell?: number;
   /** How strong that breath is; 1.5 when absent. */
   air?: number;
   fade: number;
@@ -145,6 +149,61 @@ export const CHOKED: Cry = {
   seed: 62,
 };
 
+/**
+ * A scream that cannot get out (the crush, the user, 2026-12-27): his jaw held shut between two palms,
+ * "mmngh!". The low, damped formants of a closed mouth and a nose, no bright one; the voice pushed up,
+ * raw, catching unevenly, then shut off. Its vowel is no one's, so that it passes for a man, for a
+ * masked Hunter and for a xeno.
+ */
+export const STRAINED: Cry = {
+  len: 0.46,
+  hz: [165, 285, 265, 200],
+  up: 0.09,
+  hold: 0.2,
+  vib: [7.5, 0.03],
+  shim: 0.55,
+  rasp: 0.55,
+  breath: [0.2, 0.4],
+  F: [
+    [330, 300, 90, 1],
+    [820, 720, 170, 0.95],
+    [1500, 1350, 260, 0.5],
+    [2500, 2300, 420, 0.07],
+  ],
+  choke: 0.34,
+  catch: [17, 0.55],
+  swell: 0.11,
+  air: 1.2,
+  fade: 0.2,
+  vol: 0.75,
+  seed: 63,
+};
+
+/** The same throat at the hardest of the squeeze: higher, longer, torn, the jaw forced a little open. Over in 0.45 s, before his head goes, in the lowest voice too. */
+export const SQUEALED: Cry = {
+  ...STRAINED,
+  len: 0.5,
+  hz: [230, 390, 425, 270],
+  up: 0.12,
+  hold: 0.33,
+  vib: [8.5, 0.04],
+  shim: 0.65,
+  rasp: 0.7,
+  breath: [0.28, 0.8],
+  F: [
+    [430, 340, 110, 1],
+    [980, 800, 190, 0.95],
+    [1750, 1500, 280, 0.5],
+    [2700, 2450, 420, 0.1],
+  ],
+  choke: 0.4,
+  catch: [21, 0.7],
+  swell: 0.22,
+  air: 1.6,
+  vol: 0.85,
+  seed: 64,
+};
+
 /** The death cries by SOUND id, and the throat of a foe run through. */
 export const CRIES: Record<number, Cry> = {
   [SOUND.DEATH]: HIS,
@@ -153,6 +212,8 @@ export const CRIES: Record<number, Cry> = {
   [SOUND.HER_GROAN]: MOANED,
   [SOUND.GLORY_GASP]: GASPED,
   [SOUND.GLORY_CHOKE]: CHOKED,
+  [SOUND.GLORY_STRAIN]: STRAINED,
+  [SOUND.GLORY_SQUEAL]: SQUEALED,
 };
 
 /** The flow through the folds over a period: opening over 40 %, shut over 16 %, closed the rest. */
@@ -171,6 +232,9 @@ export const scream = (c: Cry = HIS): Float32Array => {
   // Each formant's two past inputs and outputs, a band-pass biquad of 0 dB at its peak.
   const z = c.F.map(() => [0, 0, 0, 0]);
   const rand = lcgSigned(c.seed);
+  // The catches' own noise: a cry without them keeps the samples it was approved with.
+  const caught = lcgSigned(c.seed + 1000);
+  let [grip, held, wait] = [0, 0, 0];
   let phase = 0;
   let last = 0;
   let odd = 1;
@@ -203,13 +267,19 @@ export const scream = (c: Cry = HIS): Float32Array => {
     const fold = ((u - last) * RATE * 0.2 * (1 + c.rasp * odd * (1 - fall * 0.6)) * shim) / f0;
     last = u;
     const breath = rand() * (c.breath[0] + c.breath[1] * fall) * (0.3 + u);
-    // In in 8 ms, then out quadratically over the last `fade` s, or stopped in 15 ms.
+    // In in 8 ms (or its swell), then out quadratically over the last `fade` s, or stopped in 15 ms.
     const on =
-      Math.min(1, t / 0.008) *
+      Math.min(1, t / (c.swell ?? 0.008)) *
       (c.choke ? Math.max(0, 1 - (t - c.choke) / 0.015) : Math.min(1, ((c.len - t) / c.fade) ** 2));
     // The breath let out after a choke.
     const air = c.choke && t > c.choke ? (c.air ?? 1.5) * Math.exp(-(t - c.choke) / 0.07) : 0;
-    const x = (fold + breath) * (1 - 0.5 * fall) * on + rand() * air;
+    if (c.catch && --wait <= 0) {
+      // Squeezed, then let by, never for the same time nor as hard.
+      wait = (RATE / c.catch[0]) * (0.55 + 0.35 * caught());
+      held = held ? 0 : c.catch[1] * (0.65 + 0.35 * caught());
+    }
+    grip += (held - grip) * 0.004;
+    const x = (fold + breath) * (1 - 0.5 * fall) * on * (1 - grip) + rand() * air;
     let y = 0;
     for (let k = 0; k < 4; k++) {
       const [a, b, bw, g] = c.F[k];

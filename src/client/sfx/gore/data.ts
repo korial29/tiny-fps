@@ -162,3 +162,66 @@ export const CRUSH: Blow = {
     [140, -2, 0, 0.001, 0.22, 0.6],
   ],
 };
+
+/**
+ * The crush's palms on his skull (glory/crush/data/beats.ts CLAP, then CLASP 3 ticks on): two gloved
+ * hands, a dull flat slap each and the bone under it, no snap. The second is lighter and higher.
+ */
+export const CLAP: Blow = {
+  air: [
+    [1900, 1500, 520, 0.9, 0, 0.001, 0.026, 3.4],
+    [720, 560, 260, 1.2, 0, 0.0015, 0.075, 4.6],
+    [2300, 1800, 640, 0.9, 0.05, 0.001, 0.022, 2.4],
+    [880, 690, 320, 1.2, 0.05, 0.0015, 0.065, 3.3],
+    // The gloves settling on him.
+    [1100, 1500, 900, 1.6, 0.07, 0.025, 0.08, 0.9, 0.9],
+  ],
+  steel: [
+    [128, -2, 0, 0.002, 0.13, 0.85],
+    [410, -2, 0, 0.001, 0.035, 0.4],
+    [152, -2, 0.05, 0.002, 0.11, 0.6],
+    [480, -2, 0.05, 0.001, 0.03, 0.3],
+  ],
+};
+
+/**
+ * Bone that sticks and slips under a load, from `from` s over `len`: ticks 26 ms apart that close up
+ * to 11 as the load rises, each astray of its place, its pitch and its strength.
+ */
+const creak = (from: number, len: number, hz: number, vol: number): Air[] => {
+  const ticks: Air[] = [];
+  for (let [t, n] = [0, 0]; t < len; n++) {
+    // The golden ratio's steps: no two alike, none coming back.
+    const [a, b] = [(n * 0.618) % 1, (n * 0.382 + from) % 1];
+    const k = t / len;
+    const f = hz * (0.86 + 0.2 * k + 0.22 * a);
+    ticks.push([f, f, f * 0.72, 5, from + t, 0.0012, 0.03, vol * (0.35 + 0.65 * k) * (0.5 + b)]);
+    t += (0.026 - 0.015 * k) * (0.6 + 0.8 * a);
+  }
+  return ticks;
+};
+
+/**
+ * His skull under the squeeze, cued on tick 28 for all of it: a groan of the bone up to each surge
+ * (glory/crush/data/beats.ts ONE, TWO, THREE: 0.117, 0.383 and 0.65 s in), higher, longer and louder,
+ * a small crack or two as it peaks, almost nothing between; and the last from GATHER on, that never
+ * lets go, up to the kill at 1 s. No beat to it: a surge is a load, not a blow.
+ */
+export const CREAK: Blow = {
+  air: [
+    ...creak(0.02, 0.13, 430, 2.2),
+    ...crunch([0.122, 1300, 1.5]),
+    ...creak(0.262, 0.16, 500, 2.3),
+    ...crunch([0.386, 1500, 1.7], [0.421, 1050, 1.2]),
+    ...creak(0.5, 0.2, 560, 3),
+    ...crunch([0.612, 1250, 1.4], [0.655, 1750, 2.4], [0.671, 1200, 2]),
+    ...creak(0.835, 0.125, 640, 8),
+    ...crunch([0.884, 1450, 2], [0.931, 1900, 3.4], [0.95, 1300, 3.8], [0.968, 2100, 4]),
+  ],
+  steel: [
+    [92, 0.9, 0.02, 0.1, 0.1, 0.16, 13],
+    [104, 0.8, 0.24, 0.14, 0.13, 0.25, 17],
+    [112, 0.9, 0.48, 0.17, 0.13, 0.33, 19],
+    [122, 1.4, 0.82, 0.13, 0.045, 0.62, 23],
+  ],
+};

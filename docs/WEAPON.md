@@ -1241,6 +1241,10 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   The stomp's are there too: `GLORY_SWEEP`, the boot hooking his shins; `GLORY_BOOT` as the
   sole lands on his head, and `GLORY_CRUSH` on the kill, 2 ticks on: one blow heard, in two
   sounds, so that the skull never gives before the host's kill bursts it.
+  The crush's too: `GLORY_CLAP`, both palms 3 ticks apart; `GLORY_CREAK`, his skull over the
+  whole squeeze, cued on tick 28, a surge of it on each of the move's; his scream through a jaw
+  held shut, `GLORY_STRAIN` then `GLORY_SQUEAL` (`voices.ts`), fit for any foe and shut off before
+  the kill in the lowest voice (0.9); then `GLORY_CRUSH`.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

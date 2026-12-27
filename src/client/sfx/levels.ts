@@ -43,6 +43,10 @@ export const LOUD: Record<number, number> = {
   [SOUND.GLORY_SWEEP]: 3,
   [SOUND.GLORY_BOOT]: 3,
   [SOUND.GLORY_CRUSH]: 3,
+  [SOUND.GLORY_CLAP]: 3,
+  [SOUND.GLORY_CREAK]: 3,
+  [SOUND.GLORY_STRAIN]: 6,
+  [SOUND.GLORY_SQUEAL]: 6,
   // The Dictator's (the user, 2026-12-24): a bolt about to fall and his blows told must be heard over
   // the fight, his thunder is about the Tesla gun's crack, the toll of his empty bar over the guns.
   [SOUND.BOSS_WARN]: 2,
@@ -156,4 +160,7 @@ export const GROUP =
   '22222' +
   '00' +
   // GLORY_SWEEP to GLORY_CRUSH: the stomp's, with the weapons.
-  '222';
+  '222' +
+  // GLORY_CLAP, GLORY_CREAK: the crush's, with the weapons; the foe's muffled scream with the voices.
+  '22' +
+  '00';

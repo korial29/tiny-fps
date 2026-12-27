@@ -490,4 +490,13 @@ export const SOUND = {
   GLORY_SWEEP: 283,
   GLORY_BOOT: 284,
   GLORY_CRUSH: 285,
+  /**
+   * The crush's (gore/; the user, 2026-12-27): both palms clapped on his skull, one just after the
+   * other; the bone creaking over the whole squeeze, surge by surge; and his scream through a jaw
+   * held shut, two takes (voices.ts). Its kill is GLORY_CRUSH.
+   */
+  GLORY_CLAP: 286,
+  GLORY_CREAK: 287,
+  GLORY_STRAIN: 288,
+  GLORY_SQUEAL: 289,
 } as const;

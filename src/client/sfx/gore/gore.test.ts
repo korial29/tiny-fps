@@ -7,6 +7,7 @@ import { TEMPLE } from '../../glory/temple/temple';
 import { TROPHY, TROPHY_BLADES } from '../../glory/trophy/trophy';
 import { DRAW, THROUGH as CUT } from '../../glory/trophy/data/beats';
 import { OUT as FREED, STAB, THROUGH } from '../../glory/temple/data/beats';
+import { CLAP, CLASP, ONE, PRESS, THREE, TWO } from '../../glory/crush/data/beats';
 import { LEVELS, gain } from '../audio';
 import { GROUP, LOUD } from '../levels';
 import { SOUND } from '../sounds';
@@ -14,6 +15,8 @@ import { RATE } from '../synth';
 
 const part = (s: Float32Array, a: number, b: number) => s.subarray(a * RATE, b * RATE);
 const TICK = 1 / 60;
+/** The tick the crush cues GLORY_CREAK on. */
+const CREAKS = 28;
 
 describe('the blades’ glory kills heard', () => {
   it('cracks a skull twice, as the points go in and as they come out', () => {
@@ -90,6 +93,43 @@ describe('the blades’ glory kills heard', () => {
     expect(rms(part(crush, 0.2, 0.3))).toBeGreaterThan(
       3 * rms(part(sound('GLORY_BONE'), 0.2, 0.3)),
     );
+  });
+
+  it('claps two palms on a skull, the second on its tick and lighter, duller than a blade through it', () => {
+    const s = sound('GLORY_CLAP');
+    const second = (CLASP - CLAP) * TICK;
+    expect(s.length).toBeLessThan(0.25 * RATE);
+    const [one, two] = [part(s, 0, 0.02), part(s, second, second + 0.02)].map(rms);
+    expect(two).toBeGreaterThan(1.3 * rms(part(s, second - 0.015, second - 0.001)));
+    expect(two).toBeLessThan(one);
+    expect(crossings(s)).toBeLessThan(0.5 * crossings(sound('GLORY_BONE')));
+  });
+
+  it('creaks harder at each surge of the squeeze, eased between them, done as the head bursts', () => {
+    const s = sound('GLORY_CREAK');
+    const at = (tick: number) => (tick - CREAKS) * TICK;
+    const surges = [ONE, TWO, THREE, PRESS + 1].map(t => rms(part(s, at(t) - 0.06, at(t) + 0.02)));
+    for (const [i, x] of surges.slice(1).entries()) {
+      expect(x).toBeGreaterThan(1.15 * surges[i]);
+    }
+    for (const lull of [42, 57, 75]) {
+      expect(rms(part(s, at(lull) - 0.02, at(lull) + 0.02))).toBeLessThan(0.35 * surges[1]);
+    }
+    expect(s.length / RATE).toBeLessThan(at(88) + 0.02);
+  });
+
+  it('muffles his scream, swelling, and shuts it before his head goes, in the lowest voice too', () => {
+    for (const n of ['GLORY_STRAIN', 'GLORY_SQUEAL'] as const) {
+      const s = sound(n);
+      expect(rms(part(s, 0.1, 0.3))).toBeGreaterThan(1.3 * rms(part(s, 0, 0.05)));
+      // The voiced part has less edge than a cry let out.
+      expect(crossings(part(s, 0.05, 0.3))).toBeLessThan(
+        crossings(part(sound('DEATH'), 0.05, 0.3)),
+      );
+    }
+    const s = sound('GLORY_SQUEAL');
+    const burst = ((88 - (THREE - 9)) / 60) * 0.9;
+    expect(rms(part(s, burst, s.length / RATE))).toBeLessThan(0.1 * rms(part(s, 0.1, 0.4)));
   });
 
   it('stays under the limiter with all a kill’s cues at once on their ticks', () => {

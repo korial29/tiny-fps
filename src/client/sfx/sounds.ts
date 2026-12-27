@@ -465,4 +465,16 @@ export const SOUND = {
   KATANA_KILL: 269,
   KATANA_SHEATHE: 270,
   KATANA_PARRY: 271,
+  /**
+   * The blades' glory kills (gore/; the user, 2026-12-27): steel through a skull, through a trunk,
+   * drawn out of the flesh, the foe shifting on it, a neck cut through (the trophy's); then his
+   * throat (voices.ts), the breath struck out of him, and strangled as he hangs there.
+   */
+  GLORY_BONE: 272,
+  GLORY_FLESH: 273,
+  GLORY_DRAWN: 274,
+  GLORY_WRITHE: 275,
+  GLORY_NECK: 276,
+  GLORY_GASP: 277,
+  GLORY_CHOKE: 278,
 } as const;

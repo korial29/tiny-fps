@@ -2,6 +2,7 @@ import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
+import { GORE } from './gore/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
 import { SOUND } from './sounds';
@@ -154,8 +155,9 @@ export const render = (id: number, layers: Voice[][] = LAYERS): Float32Array => 
     return radio();
   }
   const seed = (id < REMOVED ? id : id + 1) * 9;
-  if (layers == LAYERS && STEEL[id]) {
-    return forge(STEEL[id], seed);
+  const steel = STEEL[id] ?? GORE[id];
+  if (layers == LAYERS && steel) {
+    return forge(steel, seed);
   }
   const voices = layers[id].map(
     (v, i) => [synth(v, seed + i), Math.round((v[11] ?? 0) * RATE)] as const,

@@ -128,19 +128,19 @@ export const CUES: Move['cues'] = [
   [15, SOUND.LAND, 0, 0.8, 1],
   [26, SOUND.SWISH, 0, 0.9, 1.1],
   [27, SOUND.GRUNT, 0, 0.8, 0.95],
-  [STAB, SOUND.CLAW, 1, 1.1, 0.7],
-  [STAB, SOUND.TACKLE, 1, 0.9, 0.8],
-  [THROUGH - 1, SOUND.SHING, 0, 0.6, 1.25],
-  [THROUGH + 1, SOUND.PAIN, 1, 1, 0.95, 0, 0, true],
-  [49, SOUND.CLAW, 1, 0.35, 0.5, 15, 65],
-  [58, SOUND.PAIN, 1, 0.6, 1.15, 0, 0, true],
+  // Its far side gives at THROUGH.
+  [STAB, SOUND.GLORY_BONE, 1, 1, 1],
+  [THROUGH + 2, SOUND.GLORY_GASP, 1, 1, 1, 0, 0, true],
+  [47, SOUND.GLORY_WRITHE, 1, 0.8, 1.1],
+  [53, SOUND.GLORY_CHOKE, 1, 1, 1.05, 0, 0, true],
+  [64, SOUND.GLORY_WRITHE, 1, 1, 0.9],
   [74, SOUND.GRUNT, 0, 0.8, 0.9],
-  [PULL + 1, SOUND.CLAW, 1, 1.2, 0.55],
-  [OUT - 1, SOUND.SHING, 0, 0.7, 1],
+  // The blades ring free on the tick after OUT.
+  [PULL - 2, SOUND.GLORY_DRAWN, 1, 1, 1.25],
 ];
 
 export const AFTER: Move['after'] = [
-  [0, SOUND.CLAW, 1, 0.7, 0.45],
+  [0, SOUND.GLORY_WRITHE, 1, 1, 0.7],
   [0.17, SOUND.STEP, 1, 0.8, 0.9],
   // His knees, then the length of him.
   [0.42, SOUND.THUD, 1, 0.7, 1.4],

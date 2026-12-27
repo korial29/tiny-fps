@@ -167,20 +167,20 @@ export const CUES: Move['cues'] = [
   [16, SOUND.LAND, 0, 0.8, 1],
   [COCK + 2, SOUND.SWISH, 0, 0.9, 1.1],
   [COCK + 3, SOUND.GRUNT, 0, 0.8, 0.95],
-  [POINT + 1, SOUND.CLAW, 1, 1.1, 0.7],
-  [STAB, SOUND.TACKLE, 1, 0.9, 0.8],
-  [STAB, SOUND.SHING, 0, 0.5, 1.2],
-  [STAB + 2, SOUND.PAIN, 1, 1, 0.95, 0, 0, true],
-  [47, SOUND.CLAW, 1, 0.35, 0.5, 15, 65],
-  [59, SOUND.PAIN, 1, 0.6, 1.15, 0, 0, true],
+  // The guard thumps home in it at STAB.
+  [POINT + 1, SOUND.GLORY_FLESH, 1, 1, 1],
+  [STAB + 2, SOUND.GLORY_GASP, 1, 1, 0.92, 0, 0, true],
+  [45, SOUND.GLORY_WRITHE, 1, 1, 0.85],
+  [54, SOUND.GLORY_CHOKE, 1, 1, 0.95, 0, 0, true],
+  [66, SOUND.GLORY_WRITHE, 1, 0.8, 1],
   [BOOT - 3, SOUND.GRUNT, 0, 0.8, 0.9],
   [BOOT, SOUND.TACKLE, 1, 1, 1.05],
-  [OFF, SOUND.CLAW, 1, 1.2, 0.55],
+  // The katana rings free at OUT.
+  [OFF, SOUND.GLORY_DRAWN, 1, 1, 1],
 ];
 
 const secs = (tick: number) => (tick - 88) / 60;
 export const AFTER: Move['after'] = [
-  [secs(OUT - 2), SOUND.SHING, 0, 0.7, 1],
   // His back, then his heels.
   [secs(FALLS - 2), SOUND.THUD, 1, 1, 1.05],
   [secs(FALLS + 6), SOUND.THUD, 1, 0.6, 1.4],

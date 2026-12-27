@@ -14,12 +14,14 @@ import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { MOVES, pick } from './moves';
 import { offOf } from './track';
+import type { Arm } from './types';
 
 const player = (o: Partial<PlayerState>) =>
   ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hits: 0, wield: false, ...o }) as PlayerState;
 
-/** Whether the killer is a Hunter with his blades drawn, for a move of theirs. */
-let claws = false;
+/** What the killer has in hand, for a move of its own, and the metres the host stops him at with it. */
+let arm: Arm = 'fists';
+const near = () => (arm === 'katana' ? EXEC.REACH : 0.85);
 
 /** Plays a whole kill at 60 fps, the lock as the snapshots bring it (every second tick), `see` told each frame. */
 const play = (
@@ -27,12 +29,13 @@ const play = (
   hits = 0,
   until = LED.LIES,
 ) => {
-  const g = createGlory(id => claws && id === 1);
+  const g = createGlory(id => arm === 'claws' && id === 1);
   for (let e = 0; e <= until; e++) {
     const lock = Math.max(EXEC.TICKS - 2 * Math.floor(e / 2), 0);
     const on = lock > 0;
     const exec = on ? EXEC.KILLER : 0;
-    const me = player({ id: 1, z: 0.85, hits, lock, foe: 2, exec, wield: claws });
+    const wield = arm !== 'fists';
+    const me = player({ id: 1, z: near(), hits, lock, foe: 2, exec, wield });
     const foe = player({ id: 2, lock, foe: 1, exec: on ? EXEC.VICTIM : 0, down: on ? 0 : 300 });
     g.frame(me, [foe], 1 / 60);
     see(g, e, me);
@@ -105,14 +108,16 @@ const flesh = ({ pos }: ReturnType<typeof solve>): Vec3[] =>
   );
 
 describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
-  const blades = !!move.with?.includes('claws');
+  const held = move.with?.[0] ?? 'fists';
   beforeAll(() => {
-    claws = blades;
-    return () => (claws = false);
+    arm = held;
+    return () => {
+      arm = 'fists';
+    };
   });
   /** Hits that seed this move. */
   const hits = Array.from({ length: 64 }, (_, i) => i).find(
-    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null, blades ? 'claws' : 'fists') === move,
+    i => pick((0.382 + 2 * 0.271 + i * 0.618) % 1, null, held) === move,
   )!;
 
   it('leaves his own look and comes back to it with no jump', () => {
@@ -177,7 +182,8 @@ describe.each(MOVES)('the glory kill $name in its killer’s eyes', move => {
     });
     // With a blade in him, on the last tick it is all the way through.
     const last = move.steel?.on.filter(k => k[1][0] === 1).at(-1)?.[0] ?? KILL;
-    expect(seen[last - 1].head).toBeGreaterThan(0.35);
+    // Or, killed otherwise than by his head, folded over it: his body alone tells.
+    expect(seen[last - 1].head).toBeGreaterThan(move.whole ? 0 : 0.35);
   });
 
   it('meets him with every blow', () => {
@@ -203,9 +209,10 @@ describe('whose kill it is', () => {
     );
     return g;
   };
-  it('is the fists’ and the Hunter’s blades’ over a man alone: the katana’s and a boss’s stay seen from outside', () => {
+  it('is any weapon’s over a man alone: a boss’s stays seen from outside', () => {
     expect(locked({}).mine(2)).toBe(true);
-    expect(locked({}, { wield: true }).mine(2)).toBe(false);
+    expect(locked({}, { wield: true }).mine(2)).toBe(true);
+    expect(locked({ giant: true }, { wield: true }).mine(2)).toBe(false);
     expect(locked({}, { wield: true }, true).mine(2)).toBe(true);
     expect(locked({ giant: true }, { wield: true }, true).mine(2)).toBe(false);
     expect(locked({}, { exec: 0 }).mine(2)).toBe(false);

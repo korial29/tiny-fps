@@ -57,8 +57,8 @@ export interface Rooted {
   shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
   neck?: Vec3;
-  /** Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should be then (steel.ts). */
-  held?: (root: number) => [Vec3, number, Vec3?] | undefined;
+  /** Where a limb is held instead of its own place, by how much (Move.touches), and where its elbow should be then (steel.ts), or how its hand is turned (hilt.ts). */
+  held?: (root: number) => [Vec3, number, Vec3?, Quat?] | undefined;
 }
 
 /**
@@ -160,7 +160,7 @@ export const figure = (
     [J.ARM_R, toR, fig.elbowR, fig.rollR, fig.palmR, 1],
   ] as const) {
     const a = s.pos[root];
-    const [, on = 0, joint] = held?.(root) ?? [];
+    const [, on = 0, joint, turned] = held?.(root) ?? [];
     const p = joint ? mix(unit(pole(bend)), unit(sub(joint, a)), on * 0.85) : pole(bend);
     const [elbow, wrist] = ik(a, to, p, norm(rests[root + 1]), norm(rests[root + 2]));
     const v2 = unit(sub(wrist, elbow));
@@ -177,6 +177,9 @@ export const figure = (
       const f = basis(q.yaw + 0.35 * ty * D, -0.45)[2];
       const side = unit(cross(f, Y));
       hand = slerp(hand, frame(mix([0, 0, 0], cross(side, f), sd), f), flat);
+    }
+    if (turned) {
+      hand = slerp(hand, turned, on);
     }
     seat(q, s.rot[root - 1], root, a, elbow, wrist, p, hand);
   }

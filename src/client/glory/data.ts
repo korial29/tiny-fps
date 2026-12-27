@@ -54,6 +54,19 @@ export const NECK = [0.13, 0.2] as const;
 /** A blade through the foe (steel.ts): how far its point is from the wrist, and the wrist from the elbow, for the first pass, metres; the passes after it, and what a radian off its way weighs, metres. */
 export const STEEL = { REACH: 0.274, FOREARM: 0.26, PASSES: 9, SKEW: 0.15 } as const;
 
+/** The katana in both hands (hilt.ts): how many times the arms are laid, each hand turned round the grip as its forearm then comes. */
+export const HILT = { PASSES: 4 } as const;
+
+/** The way a thrown foe needs clear (room.ts), metres: his length past his hips, half his width, the heights looked along, the steps his floor is looked for at, from how far over it, and how far off level it may be. */
+export const ROOM = {
+  length: 1,
+  half: 0.25,
+  heights: [0.3, 1.1],
+  step: 0.25,
+  over: 0.5,
+  level: 0.12,
+} as const;
+
 /** What no key says: how far the parts wander (degrees, metres), a strain's tremor and a breath's heave (degrees). */
 export const LOOSE = {
   turn: 1.3,

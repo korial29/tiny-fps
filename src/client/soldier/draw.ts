@@ -1,3 +1,4 @@
+import { EXEC } from '../../shared/constants/health';
 import { ROLE } from '../../shared/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf } from '../survival/crawler/kin';
@@ -243,7 +244,7 @@ export const soldier = (
   const [pain, roar] = r.deed ? faceOf(r.deed) : [0, 0];
   r.face.update(r.dt, {
     down: p.down > 0,
-    stare: +(!!r.whole && r.glory!.e >= r.glory!.move.snapped!),
+    stare: +(!!r.whole && r.glory!.e >= (r.glory!.move.snapped ?? EXEC.TICKS)),
     hurt: Math.max(r.hurt / HURT, pain),
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),

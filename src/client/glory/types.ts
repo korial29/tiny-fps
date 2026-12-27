@@ -78,14 +78,14 @@ export interface Spurt {
   near?: readonly [number, number];
 }
 
-/** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
 /** Whose head the steel goes through: a man's, a Hunter's on his own bones, a xenomorph's. */
 export type Kin = 'man' | 'hunter' | 'xeno';
 
+/** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
 export type Arm = 'fists' | 'katana' | 'claws';
 
 /**
- * The blades of the killer's right hand run through a joint of the foe's as drawn (steel.ts), by the share
+ * The blades in the killer's hand run through a joint of the foe's as drawn (steel.ts), by the share
  * `on`: through the spot `at` of the joint's own frame, by whose body it is, along `way` in that frame; their
  * points `tip` metres past the spot (short of it before they are in). By the share `slid` they are out `long`
  * times as far as in a fight and `past` metres farther through: a helmet is wider than a head.
@@ -93,12 +93,23 @@ export type Arm = 'fists' | 'katana' | 'claws';
 export interface Steel {
   joint: number;
   at: Readonly<Record<Kin, Spot>>;
-  long: Readonly<Record<Kin, number>>;
-  past: Readonly<Record<Kin, number>>;
+  long?: Readonly<Record<Kin, number>>;
+  past?: Readonly<Record<Kin, number>>;
   way: Readonly<Record<Kin, Spot>>;
   tip: Track;
-  slid: Track;
+  slid?: Track;
   on: Track;
+}
+
+/**
+ * The katana in the killer's hands (hilt.ts), told instead of where his wrists are: the right hand's grip
+ * on it (a Spot), the way its blade points [yaw to the left, pitch up], degrees, and how far the left
+ * hand is on the hilt behind the right, 0 to 1. Steel in the foe takes it over by its own share.
+ */
+export interface Hilt {
+  at: Track;
+  aim: Track;
+  left: Track;
 }
 
 export interface Move {
@@ -107,6 +118,7 @@ export interface Move {
   with?: readonly Arm[];
   /** Its blades through the foe. */
   steel?: Steel;
+  hilt?: Hilt;
   /** How far the foe's mouth is open on a cry, 0 to 1. */
   cry?: Track;
   /**
@@ -115,6 +127,10 @@ export interface Move {
    * head are past a man's range from then on.
    */
   snapped?: number;
+  /** He keeps his head as in a `snapped` move, his neck unbroken: he is killed otherwise. */
+  whole?: boolean;
+  /** How far he is thrown, his whole body on past his feet, metres from his killer's way: as far as the map leaves him room (room.ts). */
+  fly?: Track;
   /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */
   trail?: readonly number[];
   /** The view: the eye (Spot), the look off the way to the foe [yaw to the left, pitch up, roll to the right] and the lens added to the field of view, degrees; `lean`, the trunk's own way off the eye it hangs under (a Spot's axes): the shoulder brought behind an arm. */

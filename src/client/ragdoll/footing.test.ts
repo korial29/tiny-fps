@@ -60,7 +60,8 @@ describe('a body down on the floor (footing())', () => {
         book,
         [
           { ...killer, lock, foe: 2, exec: EXEC.KILLER },
-          state(2, { z: -1, yaw: Math.PI, lock, foe: 1, exec: EXEC.VICTIM }),
+          // As a boss is still executed: a man is run through (glory/skewer/).
+          state(2, { z: -1, yaw: Math.PI, lock, foe: 1, exec: EXEC.VICTIM, shrine: true }),
         ],
         1 / 60,
         undefined,

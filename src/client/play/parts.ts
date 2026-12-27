@@ -64,7 +64,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
-  const glory = kit.glory.createGlory(hunter);
+  const glory = kit.glory.createGlory(hunter, kit.glory.roomIn(world));
   const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me, hunter(by.id)));
   const grasped = createHeldView();
   const followcam = createFollowCam(world);

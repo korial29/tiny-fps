@@ -2,9 +2,10 @@
 // own, added here.
 import { KICK } from './kick/kick';
 import { TEMPLE } from './temple/temple';
+import { SKEWER } from './skewer/skewer';
 import type { Arm, Move } from './types';
 
-export const MOVES: readonly Move[] = [KICK, TEMPLE];
+export const MOVES: readonly Move[] = [KICK, TEMPLE, SKEWER];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
 const forced = () => told ?? new URLSearchParams(globalThis.location?.search ?? '').get('glory');

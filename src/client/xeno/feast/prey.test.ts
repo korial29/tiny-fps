@@ -15,6 +15,9 @@ import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { dist } from './testing';
 
+/** Only a boss is still executed so, by a mark that changes nothing else of him here: a man is run through (glory/skewer/). */
+const BOSS = { shrine: true };
+
 describe('the katana’s execution drawn', () => {
   const at = (e: number) => EXEC.TICKS - e;
 
@@ -161,7 +164,15 @@ describe('the katana’s execution drawn', () => {
             foe: V,
             exec: lock ? EXEC.KILLER : 0,
           }),
-          state(V, { z: -1, yaw: Math.PI, lock, foe: K, exec: lock ? EXEC.VICTIM : 0, ...over }),
+          state(V, {
+            ...BOSS,
+            z: -1,
+            yaw: Math.PI,
+            lock,
+            foe: K,
+            exec: lock ? EXEC.VICTIM : 0,
+            ...over,
+          }),
         ],
         1 / 60,
         undefined,
@@ -236,7 +247,15 @@ describe('the katana’s execution drawn', () => {
             foe: V,
             exec: lock ? EXEC.KILLER : 0,
           }),
-          state(V, { z: -1, yaw: Math.PI, lock, foe: K, exec: lock ? EXEC.VICTIM : 0, ...over }),
+          state(V, {
+            ...BOSS,
+            z: -1,
+            yaw: Math.PI,
+            lock,
+            foe: K,
+            exec: lock ? EXEC.VICTIM : 0,
+            ...over,
+          }),
         ],
         1 / 60,
         undefined,

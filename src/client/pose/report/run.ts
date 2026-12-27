@@ -236,7 +236,7 @@ export const replay = (
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
       : m.glory
-        ? gloried(p, m.glory === 'killer', yard, m.blades)
+        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana)
         : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
     const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;

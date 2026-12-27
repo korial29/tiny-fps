@@ -14,9 +14,12 @@ import { wrap } from '../xeno/feast/helpers';
 import { KILL, LED, LOOSE, NECK } from './data';
 import { blended, figure, held, spot, way } from './figure';
 import type { Stage } from './figure';
+import { wield } from './hilt';
 import { armed } from './moves';
 import { foeLaid, moveOf, spurt } from './played';
 import type { Drawn } from './played';
+import { thrown } from './room';
+import type { Room } from './room';
 import { kinOf, longOf, ownBlades, run } from './steel';
 import type { Hold } from './steel';
 import { at, knocked, offOf, over } from './track';
@@ -43,6 +46,8 @@ interface Kill {
   fate: number;
   e: number;
   g: Stage;
+  /** Of the way the move throws the foe, how much the map leaves him (Played.room). */
+  room: number;
   /** Where the killer was at the kill: he is free to walk from there, and takes his view along. */
   from?: Vec3;
   /** The drops each of the move's spurts has let out. */
@@ -79,8 +84,11 @@ export interface Glory {
   ): void;
 }
 
-/** `hunter` tells whose blades are a Hunter's. */
-export const createGlory = (hunter: (id: number) => boolean = () => false): Glory => {
+/** `hunter` tells whose blades are a Hunter's, `room` how far the map lets a body be thrown. */
+export const createGlory = (
+  hunter: (id: number) => boolean = () => false,
+  room: Room = () => 1,
+): Glory => {
   let k: Kill | undefined;
   /** The bodies of the kills before it, which lie as they fell until they are gone. */
   let lying: Kill[] = [];
@@ -165,12 +173,14 @@ export const createGlory = (hunter: (id: number) => boolean = () => false): Glor
           }
           const fate = fateOf(me.id, foe.id, me.hits);
           const yaw = Math.atan2(-(foe.x - me.x), -(foe.z - me.z));
+          const g: Stage = { o: [foe.x, foe.y, foe.z], yaw };
           k = {
             move,
             foe: foe.id,
             fate,
             e,
-            g: { o: [foe.x, foe.y, foe.z], yaw },
+            g,
+            room: thrown(move, g, room),
             shed: [],
           };
           [bones, theirs] = [rest(), undefined];
@@ -271,13 +281,13 @@ export const createGlory = (hunter: (id: number) => boolean = () => false): Glor
         curls: [l, r],
         long: longOf(move, e, kinOf(bones.rest, !!theirs)),
         pose: body => {
-          const lay = (arm?: Hold) =>
+          const lay = (arm?: Hold, left?: Hold) =>
             figure(move.killer, e, own, body, fate, {
               back: false,
               neck,
               held: root => {
-                if (arm && root === J.ARM_R) {
-                  return arm;
+                if ((arm && root === J.ARM_R) || (left && root === J.ARM_L)) {
+                  return root === J.ARM_R ? arm : left;
                 }
                 const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
                 return (
@@ -293,7 +303,10 @@ export const createGlory = (hunter: (id: number) => boolean = () => false): Glor
             const s = solve(q);
             return { own: s, shown: s };
           };
-          return blended(body, run(move, e, foe, lay, both, ownBlades), w);
+          const q = move.hilt
+            ? wield(move, e, own, foe, lay)
+            : run(move, e, foe, lay, both, ownBlades);
+          return blended(body, q, w);
         },
       };
     },

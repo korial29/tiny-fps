@@ -21,6 +21,9 @@ export const BEFORE = 0.25;
 const create = (kit as Partial<typeof kit>).glory?.createGlory;
 /** A move of the Hunter's blades: they are out for all of it, and the runner is a Hunter. */
 const blades = !!cfg.glory?.blades;
+/** Or of the katana, which the host stops him farther off with. */
+const katana = !!cfg.glory?.katana;
+const near = katana ? EXEC.REACH : EXEC.FIST;
 const make = () => create?.(id => blades && id !== foeId);
 let glory = make();
 if (cfg.glory?.move) {
@@ -52,20 +55,20 @@ const staged = () => {
   const [me, foe] = [st.me!, st.foe!];
   const e = Math.round((st.elapsed - BEFORE) * TICK_HZ);
   const from = cfg.glory!.from ?? 2.1;
-  const d = from + (EXEC.FIST - from) * Math.min(Math.max(e / GLORY_DASH, 0), 1);
+  const d = from + (near - from) * Math.min(Math.max(e / GLORY_DASH, 0), 1);
   me.x = foe.x + Math.sin(me.yaw - (cfg.glory!.aim ?? 0)) * d;
   me.z = foe.z + Math.cos(me.yaw - (cfg.glory!.aim ?? 0)) * d;
   const on = e >= 0 && e < EXEC.TICKS;
   Object.assign(me, { lock: on ? EXEC.TICKS - e : 0, foe: foeId, exec: on ? EXEC.KILLER : 0 });
   Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });
-  me.wield = blades;
+  me.wield = blades || katana;
   // A xeno holds no gun.
   foe.ammo = foeRole === ROLE.XENO ? -1 : 30;
   if (e >= EXEC.TICKS) {
     Object.assign(foe, {
       hp: 0,
       down: DOWN_TICKS - (e - EXEC.TICKS),
-      lost: blades ? LIMB.HEAD : LIMB.BURST,
+      lost: me.wield ? LIMB.HEAD : LIMB.BURST,
     });
   }
 };

@@ -1,7 +1,7 @@
 // The fists' glory kill in its killer's own eyes (src/client/glory/, demo/shots/glory.ts): the foe
 // before him, the lock from 0.25 s after the reset, 88 ticks, the kill, his fall and the gun back up.
 // Fixed cameras, never moved to flatter a result. The scene `kick` plays the whole move at 60 fps.
-const target = (role, foe, move = 'kick', blades = false) => ({
+const target = (role, foe, move = 'kick', blades = false, katana = false) => ({
   kind: 'standin',
   page: {
     role,
@@ -9,7 +9,7 @@ const target = (role, foe, move = 'kick', blades = false) => ({
     floor: true,
     pixel: true,
     set: { ammo: 30, mag: 12 },
-    glory: { move, role: foe, ...(blades && { blades }) },
+    glory: { move, role: foe, ...(blades && { blades }), ...(katana && { katana }) },
   },
   cams: {
     // The killer's screen as a match draws it.
@@ -41,3 +41,10 @@ export const gloryTemple = target('hunter', 'marine', 'temple', true);
 export const gloryTempleNinja = target('hunter', 'ninja', 'temple', true);
 export const gloryTempleHunter = target('hunter', 'hunter', 'temple', true);
 export const gloryTempleXeno = target('hunter', 'xeno', 'temple', true);
+/** The katana's run through each foe and the boot off it (src/client/glory/skewer/), by a ninja, and by a marine who took one. */
+const skewer = (role, foe) => target(role, foe, 'skewer', false, true);
+export const glorySkewer = skewer('ninja', 'marine');
+export const glorySkewerMarine = skewer('marine', 'marine');
+export const glorySkewerNinja = skewer('ninja', 'ninja');
+export const glorySkewerHunter = skewer('ninja', 'hunter');
+export const glorySkewerXeno = skewer('ninja', 'xeno');

@@ -195,7 +195,14 @@ export type Config = {
    * metres to him, the radians the runner looks aside of him, the move (glory/moves.ts) it plays, and
    * whether it is one of the Hunter's blades.
    */
-  glory?: { move?: string; role?: string; from?: number; aim?: number; blades?: boolean };
+  glory?: {
+    move?: string;
+    role?: string;
+    from?: number;
+    aim?: number;
+    blades?: boolean;
+    katana?: boolean;
+  };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */

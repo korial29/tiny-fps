@@ -33,9 +33,12 @@ export const seenBlades: Blades = ({ pos, rot }, long) =>
     add(pos[J.FOREARM_R], turn(rot[J.FOREARM_R], [x, MOUNT + (y - MOUNT) * long, z])),
   ) as [Vec3, Vec3];
 
+/** By how much they are slid out of their housing beyond a fight's (Steel.slid). */
+const out = (s: Steel, e: number): number => (s.slid ? at(s.slid, e)[0] : 0);
+
 /** How long the blades of `m` are at `e` through a `kin`'s head, to what they are in a fight. */
 export const longOf = ({ steel }: Move, e: number, kin: Kin): number =>
-  steel ? 1 + (steel.long[kin] - 1) * at(steel.slid, e)[0] : 1;
+  steel?.long ? 1 + (steel.long[kin] - 1) * out(steel, e) : 1;
 
 /** Whose head it is: a man's, a Hunter's drawn on his own bones, a xeno's. */
 export const kinOf = (rests: Vec3[] | undefined, drawn: boolean): Kin =>
@@ -56,7 +59,7 @@ export const mark = ({ joint, at: spots, way }: Steel, foe: Foe): [Vec3, Vec3] =
 ];
 
 /** Where a limb is held (figure.ts Rooted.held). */
-export type Hold = [wrist: Vec3, share: number, elbow?: Vec3];
+export type Hold = [wrist: Vec3, share: number, elbow?: Vec3, hand?: Quat];
 
 /**
  * The pose `lay` makes of the right arm's hold, its blades through the foe: `lay` is asked again
@@ -78,7 +81,7 @@ export const run = (
   }
   const through = foe();
   const [to, way] = mark(steel, through);
-  const past = at(steel.tip, e)[0] + steel.past[through.kin] * at(steel.slid, e)[0];
+  const past = at(steel.tip, e)[0] + (steel.past?.[through.kin] ?? 0) * out(steel, e);
   const long = longOf(move, e, through.kin);
   let wrist = along(to, way, past - STEEL.REACH * long);
   let elbow = along(wrist, way, -STEEL.FOREARM);

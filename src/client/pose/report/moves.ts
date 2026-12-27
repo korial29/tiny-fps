@@ -65,8 +65,9 @@ export interface Move {
   glory?: 'killer' | 'foe';
   /** And which of its moves (glory/moves.ts): `kick` unless told. */
   act?: string;
-  /** Done with a Hunter's blades, whoever of the two is watched. */
+  /** Done with a Hunter's blades or with the katana, whoever of the two is watched. */
   blades?: boolean;
+  katana?: boolean;
   /** One act seen once, which goes and comes back once or twice: `periodic` is only from the third time round (machine.ts JUDGED). */
   once?: boolean;
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
@@ -278,6 +279,8 @@ export const MOVES: Record<string, Move> = {
   twistfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'twist', once: true },
   templekill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'temple', blades: true, once: true },
   templefoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'temple', blades: true, once: true },
+  skewerkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'skewer', katana: true, once: true },
+  skewerfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'skewer', katana: true, once: true },
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
   gunner: {
     secs: 7.5,
@@ -671,6 +674,7 @@ export const ONLY: Record<string, string[]> = {
   glorykill: ['marine', 'ninja', 'astronaut', 'hunter'],
   templekill: ['hunter'],
   twistkill: ['marine', 'ninja', 'astronaut', 'hunter'],
+  skewerkill: ['marine', 'ninja'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

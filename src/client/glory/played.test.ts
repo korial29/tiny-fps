@@ -19,6 +19,7 @@ import { KILL, LED, SEEN } from './data';
 import { MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
 import type { Drawn, Played } from './played';
+import { SKEWER } from './skewer/skewer';
 import { TEMPLE } from './temple/temple';
 import { offOf } from './track';
 
@@ -113,11 +114,12 @@ describe.each(['marine', 'ninja', 'hunter'])(
 describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
-  it('is a man’s by the fists alone: a boss keeps his own execution, the katana its own', () => {
+  it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
     expect(moveOf(by, foe)).toBe(MOVES[0]);
-    expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
+    expect(moveOf({ ...by, wield: true }, foe)).toBe(SKEWER);
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
+      expect(moveOf({ ...by, wield: true }, { ...foe, ...boss } as PlayerState)).toBeUndefined();
     }
   });
 
@@ -129,7 +131,7 @@ describe('which kill is a move', () => {
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();
       expect(pick(i / 64, null, 'claws')).toBe(TEMPLE);
-      expect(pick(i / 64, null, 'katana')).toBeUndefined();
+      expect(pick(i / 64, null, 'katana')).toBe(SKEWER);
     }
   });
 

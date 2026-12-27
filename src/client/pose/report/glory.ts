@@ -19,7 +19,13 @@ import { KILLER as OTHER } from './execution';
 export const GLORY = { FROM: 15, OFF: 2.1 } as const;
 
 /** The other one of the kill `p` is in, its killer or its foe; `step(k)` after the physics tick `k`. */
-export const gloried = (p: PlayerState, killer: boolean, w: World, blades = false) => {
+export const gloried = (
+  p: PlayerState,
+  killer: boolean,
+  w: World,
+  blades = false,
+  katana = false,
+) => {
   const [s, c, yaw] = [Math.sin(p.yaw), Math.cos(p.yaw), p.yaw];
   const me: PlayerState = {
     ...STILL,
@@ -28,16 +34,18 @@ export const gloried = (p: PlayerState, killer: boolean, w: World, blades = fals
     ...{ ground: true, vx: 0, vy: 0, vz: 0 },
   };
   const [by, foe] = killer ? [p, me] : [me, p];
-  // No katana in hand: his fists. Or his blades (a Hunter's).
-  Object.assign(by, { wield: blades, blade: blades });
+  // Nothing in hand: his fists. Or his blades (a Hunter's), or the katana.
+  const wield = blades || katana;
+  const near = katana ? EXEC.REACH : EXEC.FIST;
+  Object.assign(by, { wield, blade: wield });
   const [x, z] = [foe.x, foe.z];
   // From him to his foe.
   const [dx, dz] = killer ? [-s, -c] : [s, c];
   const step = (k: number) => {
     const e = k - GLORY.FROM;
     const u = Math.min(Math.max(e / GLORY_DASH, 0), 1);
-    const off = GLORY.OFF + (EXEC.FIST - GLORY.OFF) * u;
-    const v = u > 0 && u < 1 ? ((GLORY.OFF - EXEC.FIST) * TICK_HZ) / GLORY_DASH : 0;
+    const off = GLORY.OFF + (near - GLORY.OFF) * u;
+    const v = u > 0 && u < 1 ? ((GLORY.OFF - near) * TICK_HZ) / GLORY_DASH : 0;
     const on = e >= 0 && e < EXEC.TICKS;
     const lock = on ? EXEC.TICKS - e : 0;
     Object.assign(by, { x: x - dx * off, z: z - dz * off, vx: dx * v, vz: dz * v });
@@ -47,7 +55,7 @@ export const gloried = (p: PlayerState, killer: boolean, w: World, blades = fals
       Object.assign(foe, {
         hp: 0,
         down: DOWN_TICKS - (e - EXEC.TICKS),
-        lost: blades ? LIMB.HEAD : LIMB.BURST,
+        lost: wield ? LIMB.HEAD : LIMB.BURST,
       });
     }
   };

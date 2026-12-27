@@ -18,6 +18,11 @@ import {
   gloryTempleNinja,
   gloryTempleHunter,
   gloryTempleXeno,
+  glorySkewer,
+  glorySkewerMarine,
+  glorySkewerNinja,
+  glorySkewerHunter,
+  glorySkewerXeno,
 } from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
@@ -222,6 +227,11 @@ export const TARGETS = {
   'glory-temple-ninja': gloryTempleNinja,
   'glory-temple-hunter': gloryTempleHunter,
   'glory-temple-xeno': gloryTempleXeno,
+  'glory-skewer': glorySkewer,
+  'glory-skewer-marine': glorySkewerMarine,
+  'glory-skewer-ninja': glorySkewerNinja,
+  'glory-skewer-hunter': glorySkewerHunter,
+  'glory-skewer-xeno': glorySkewerXeno,
   rise,
   'rise-hunter': riseHunter,
   'rise-ninja': riseNinja,

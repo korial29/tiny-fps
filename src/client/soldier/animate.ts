@@ -291,6 +291,7 @@ export const animate = (
             ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
             : undefined,
         id => looks?.get(id)?.role === ROLE.HUNTER,
+        world && kit.glory.roomIn(world),
       );
       const wielding = kit.glory.wielding(r.glory);
       if (wielding) {

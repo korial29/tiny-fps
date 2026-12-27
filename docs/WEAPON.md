@@ -1143,16 +1143,16 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `-hunter`, `-xeno` (the foe) and `glory-twist-by-hunter`; moves `twistkill` and
   `twistfoe` in the reports. Its neck cracks with `SOUND.SMASH` played high, for
   want of a sound of its own.
-  `stomp` (the user, 2026-12-27, after DOOM 2016): the left hand on his shoulder and
-  the right round his arm by tick 13, his legs swept from under him by a boot at 20;
+  `stomp` (the user, 2026-12-27, after DOOM 2016): both hands round his upper arms by
+  tick 13, his legs swept from under him by a boot at 20;
   hips, shoulder and head strike the floor at 37, 40 and 43. A beat: he rolls on his
   back, props himself on an elbow and holds a hand up at the boot. The knee comes up
-  to tick 78, the sole lands on his face at 86, the head bursts under it at 88, and
+  to tick 78, to the right of his face, which stays clear until the boot starts down, the sole lands on his face at 86, the head bursts under it at 88, and
   the boot stays on the floor to 103. `stomp/stomp.test.ts` holds the sole on the
   skull, the head on the floor on its beat and nothing under it, in both views.
   `Figure.hangL` and `hangR` let the feet of a body off the floor or lying hang on
   their shins; without them the soles keep their own turn. A touch `off` the head
-  goes as much farther up a Hunter's as a laid hand does (`TALLER`). Targets
+  goes farther up a Hunter's (`CROWN`), as a laid hand does (`TALLER`). Targets
   `glory-stomp`, `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-stomp-by-hunter`;
   moves `stompkill` and `stompfoe`. The sweep and the boot on the skull borrow
   `SOUND.TACKLE` and `SMASH`, for want of sounds of their own.

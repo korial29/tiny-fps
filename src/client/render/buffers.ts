@@ -103,15 +103,45 @@ export const createBuffers = (
     gl.bindVertexArray(back);
     roomy = stored.length;
   };
+  /** Makes the store's texture, bound to unit 4. */
+  const texture = () => {
+    gl.bindTexture(gl.TEXTURE_2D, (flesh = gl.createTexture()));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  };
+  /**
+   * The store's texture, in use, made again with room for `rows`, its first `full` rows copied on the
+   * GPU: the first woman to join a match had 42 MB sent again in one frame (2026-12-28). The copy
+   * reads a float texture through a framebuffer, which EXT_color_buffer_float allows; without it,
+   * or with nothing sent yet (a restored context), all of the data is to be sent.
+   */
+  const widen = (full: number) => {
+    const old = flesh;
+    const copied = full > 0 && !!gl.getExtension('EXT_color_buffer_float');
+    if (copied) {
+      texture();
+    } else {
+      read = 0;
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEXELS, rows, 0, gl.RGBA, gl.FLOAT, null);
+    if (copied) {
+      const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+      const from = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, old, 0);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, TEXELS, full);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bound);
+      gl.deleteFramebuffer(from);
+      gl.deleteTexture(old);
+    }
+  };
   const B = {
     // Zeros before setup(), as the closures' lets were.
     ...({ main: {}, kept: {}, frameBuf: {}, none: {} } as Buffers),
     setup: copies => {
       // The store's data, read by texel: sent again whole on a new context.
       gl.activeTexture(gl.TEXTURE4);
-      gl.bindTexture(gl.TEXTURE_2D, (flesh = gl.createTexture()));
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      texture();
       gl.activeTexture(gl.TEXTURE0);
       [rows, read] = [0, 0];
       B.none = gl.createVertexArray();
@@ -160,7 +190,7 @@ export const createBuffers = (
         sent = filled;
         gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
       }
-      // The data made since the last frame, by whole rows of 2048 texels (all of it when it has grown).
+      // The data made since the last frame, by whole rows of 2048 texels.
       if (read < used) {
         const row = TEXELS * 4;
         const need = Math.ceil(used / row);
@@ -169,8 +199,7 @@ export const createBuffers = (
         if (need > rows) {
           // Room to grow, within the 2048 rows every WebGL2 allows (every skin and armour is some 1000).
           rows = Math.max(need, Math.min(need * 2, 2048));
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEXELS, rows, 0, gl.RGBA, gl.FLOAT, null);
-          read = 0;
+          widen(Math.floor(read / row));
         }
         // Out of the store itself: a copy of the first rows was 58 MB to throw away. Only a last row
         // the store ends in the middle of is copied, to fill it up.

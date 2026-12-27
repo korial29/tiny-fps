@@ -13,7 +13,7 @@ import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import { LIMB } from '../../shared/types';
 import type { Skin } from '../skin/lofts';
-import { ORIGIN, ID, texels } from './store';
+import { ORIGIN, ID, texelling, texels } from './store';
 import type { Pieces } from './store';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
@@ -78,7 +78,7 @@ function* pack(
       w += 8;
     }
   }
-  return texels(out);
+  return yield* texelling(out);
 }
 
 /** Where the corners of the skin `s` are in `data`, made once: its vertex, its colour, the colour it fades to and how far. */
@@ -248,7 +248,7 @@ export function* armouring(...of: Wearer): Slices<Worn> {
         v.set([t[i], t[i + 1], t[i + 2], 0], o + 24);
       }
     }
-    at = book.get(key) ?? [texels(v), list.length * 3, limbs];
+    at = book.get(key) ?? [yield* texelling(v), list.length * 3, limbs];
     book.set(key, at);
   }
   return at;

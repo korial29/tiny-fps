@@ -1,6 +1,7 @@
 // Pieces kept on the GPU (docs/PERFORMANCE.md): a rigid piece (a shoulder pad, a guard, a helmet)
 // is built once at the origin, its vertices go to the GPU once, and a frame only says where each
 // one stands: a turn, a place and a scale, applied by the scene's vertex shader as turn() does.
+import type { Slices } from '../shape/slices';
 import { CARD_BASE, CARD_STEP, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
@@ -97,6 +98,27 @@ export const texels = (v: ArrayLike<number>) => {
   used += n;
   return (used - n) / 4;
 };
+
+/** Floats of a block handed over between two pauses (texelling()): 1 MB. */
+export const PART = 1 << 18;
+/**
+ * texels() in slices: the close armour of a runner is 6.4 MB, more than one frame should send. Its
+ * parts must follow one another: a frame that made something of its own in between has the block
+ * written again after it, whole.
+ */
+export function* texelling(v: Float32Array): Slices<number> {
+  const from = used;
+  for (let at = 0; at < v.length; at += PART) {
+    if (at) {
+      yield;
+      if (used !== from + at) {
+        return texels(v);
+      }
+    }
+    texels(v.subarray(at, at + PART));
+  }
+  return from / 4;
+}
 
 /** Every piece's vertices one after the other, in the renderer's vertex format: what the GPU gets. */
 export let stored = new Float32Array(1 << 16);

@@ -6,3 +6,5 @@ export const BUDGET = 4;
 export const PLAIN_RANK = 1;
 /** An id no player has: the man fitted to stand in. */
 export const NOBODY = -2;
+/** Floats a slice adds to the store (1 MB) before it leaves the next piece to another frame: the next frame sends them to the GPU. */
+export const SENT = 1 << 18;

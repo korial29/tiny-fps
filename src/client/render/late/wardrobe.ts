@@ -19,7 +19,8 @@ import { outfit, ownSteps, through } from '../shots';
 import type { Step } from '../shots';
 import type { Session } from '../state';
 import { later } from '../tasks';
-import { BUDGET, NOBODY, PLAIN_RANK } from './data';
+import { filled, used } from '../store';
+import { BUDGET, NOBODY, PLAIN_RANK, SENT } from './data';
 
 /** The own player of the roster, and what to do once he can be drawn in his look (Body.wear()). */
 export interface Own {
@@ -219,8 +220,9 @@ export const createWardrobe = (S: Session, world: World, P: Programs) => {
   const slice = () => {
     queued = false;
     const from = performance.now();
+    const had = used + filled;
     let now = from;
-    while (!stopped && now - from + last < BUDGET) {
+    while (!stopped && now - from + last < BUDGET && used + filled - had < SENT) {
       const j = next();
       if (!j) {
         break;

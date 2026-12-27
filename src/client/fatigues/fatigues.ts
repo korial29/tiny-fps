@@ -3,7 +3,8 @@
 // once, which draws as the bare body does.
 import { LIMB } from '../../shared/types';
 import { REGION } from '../skin/head';
-import { SHRED, body, normals, sever } from '../skin/pose';
+import { body, normals } from '../skin/pose';
+import { SHRED, sever } from '../skin/severed';
 import type { Skin } from '../skin/lofts';
 import { along } from './cloth';
 import type { Hang } from './data';

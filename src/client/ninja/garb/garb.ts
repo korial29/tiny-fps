@@ -8,7 +8,8 @@ import { bared, joined, sew } from '../../fatigues/sew';
 import { REGION } from '../../skin/head';
 import type { Skin } from '../../skin/lofts';
 import { LIMB } from '../../../shared/types';
-import { SHRED, body, cut, sever } from '../../skin/pose';
+import { body } from '../../skin/pose';
+import { SHRED, cut, sever } from '../../skin/severed';
 import { hidden } from '../mask';
 import { FOREARM, GARB, GARB_LOOSE, WAIST } from './data';
 

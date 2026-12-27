@@ -9,7 +9,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { husk } from '../skin/gash';
-import { trunk } from '../skin/pose';
+import { trunk } from '../skin/severed';
 import type { Look } from './types';
 import { ID, ORIGIN, mesh } from '../render/store';
 import { scratch } from '../verts';

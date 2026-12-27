@@ -3,7 +3,8 @@
 // triangle is labelled here by the limb its corners hang on most. No DOM.
 import { LIMB } from '../../shared/types';
 import type { Skin } from './lofts';
-import { SHRED, beast, parts, sever } from './pose';
+import { beast } from './pose';
+import { SHRED, parts, sever } from './severed';
 
 const { NONE, HEAD, ARM_L, ARM_R, LEG_L, LEG_R } = LIMB;
 /** Per joint (JOINT in rig.ts) the LIMB it belongs to: the pelvis, spine, chest, neck and collarbones none. */

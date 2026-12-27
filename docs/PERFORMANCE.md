@@ -414,7 +414,7 @@ The frame a katana took a limb off a marine in armour stalled by about half a se
 
 - **The armour of the cut body was cooked anew on its first draw.** A severed part was a body of
   its own, so its armour was built and sent to the GPU from scratch. `Skin.of` (`skin/lofts.ts`,
-  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `render/flesh.ts` draws runs
+  set by `sever()` in `skin/severed.ts`) now ties a part to its whole body, and `render/flesh.ts` draws runs
   of the whole body's armour, already on the GPU (`wear.ts` lists its triangles limb by limb).
   `partial()` in `wear.ts` filters the recipe for the CPU path.
 - **A human head burst by the fists or eaten by a xenomorph was skinned and dropped 240 steps at

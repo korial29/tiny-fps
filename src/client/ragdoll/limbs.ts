@@ -3,7 +3,8 @@
 // bounces on the roof and lies there until the body is gone. Both cut faces glow, cauterized; the
 // cut bursts in cyan sparks and the stump spits a few more for a second. A head a xeno ate
 // (LIMB.EATEN), or one the fists' execution burst (LIMB.BURST), is the head's cut with no piece, no
-// sparks and a raw stump. A xeno's limb (a shot's, burstOf() in shared/survival) bursts: no
+// sparks and a raw stump; so is a head cut for a trophy (glory/trophy/), its piece in its killer's
+// hand. A xeno's limb (a shot's, burstOf() in shared/survival) bursts: no
 // piece either, a spray of its acid blood at the cut and drops out of the stump. A Hunter's kill
 // (PlayerState.shred) takes the head and all four limbs: thrown as pieces by the harpoon, burst in
 // blood (acid on a xeno) by his pistol or shoulder cannon. Changes no rule. No DOM.
@@ -75,7 +76,7 @@ export interface Piece {
   limb: number;
   /** The head a xeno ate (LIMB.EATEN), a punch burst (LIMB.BURST) or a xeno's limb burst: the stump is drawn, not the piece. */
   eaten?: boolean;
-  /** Cut off by steel, the kusarigama's sickle: the cut bleeds and does not glow. */
+  /** Cut off by steel, the kusarigama's sickle or a trophy's blade (the user, 2026-12-27): the cut is raw and does not glow. */
   raw?: boolean;
   /** The joints in the pose of the cut, which the limb is skinned with, and its middle then. */
   s: ReturnType<typeof solve>;
@@ -300,7 +301,8 @@ export const track = (
           : eaten
             ? stump(limb, s, cut(1, limb, r.build)[+shred])
             : sever(limb, s, r.p, r.build);
-      c.raw = !xeno && k === LIMB.HEAD && (r.pulled ?? Infinity) < STRUCK;
+      c.raw =
+        k === LIMB.HEAD && ((!!r.trophy && !shred) || (!xeno && (r.pulled ?? Infinity) < STRUCK));
       if (shred && !c.eaten) {
         c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;
         c.w = c.w.map(x => x * FLING) as Vec3;
@@ -326,11 +328,11 @@ export const track = (
     for (const c of all) {
       if (xeno) {
         tracer?.gore?.(c.at, shred ? SHRED_DROPS : BURST_DROPS, BURST_SPRAY, undefined, true);
+      } else if (r.trophy && !shred) {
+        // Close to its killer's eyes, its face not to be hidden: the move's own blood alone (Move.spurts).
+        continue;
       } else if (c.eaten || c.raw) {
         tracer?.gore?.(c.at, SHRED_DROPS, SHRED_SPRAY);
-      } else if (r.trophy) {
-        // Close to its killer's eyes, its face not to be hidden: the stump's sparks alone.
-        tracer?.spit(c.at);
       } else {
         tracer?.shock(c.at);
       }

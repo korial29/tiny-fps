@@ -1175,7 +1175,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   let go of at once when its killer walks off, dies or puts the weapon away, and
   is gone with a foe who comes back. Drawn only, nothing on the wire: the host
   tells `LIMB.HEAD` as before. The move is shared but for the right arm, its steel
-  and the turn of the left hand (`Move.trophy`, `Steel.drag`).
+  and the turn of the left hand (`Move.trophy`, `Steel.drag`). The cut is raw, dark red
+  (`Piece.raw` in `ragdoll/limbs.ts`), on the neck and under the head, where any
+  other head cut off by the katana or the Hunter's blades glows (the user, 2026-12-27).
   `trophy.test.ts` holds the palm within 2 cm of the skull, the head still in the
   hand over the cut (1 cm), the edge within 2 cm of the stump and off his own
   arm, and the face within 25 degrees of the eye. Reports: moves `trophykill`,

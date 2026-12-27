@@ -606,7 +606,11 @@ export const soldier = (
         streak(r, s, at, !!r.halt);
       }
     } else {
-      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing.
+      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing; raw where
+      // steel took its head for a trophy.
+      if (xeno && r.cut?.raw) {
+        colors[REGION.CAP] = RAW;
+      }
       const bs = xeno
         ? r.cut
           ? r.rest

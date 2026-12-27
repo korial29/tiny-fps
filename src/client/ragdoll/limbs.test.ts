@@ -191,6 +191,30 @@ describe('a limb cut off', () => {
     expect(Math.max(...reds(drawn(felled(LIMB.HEAD, 1).get(1)!)))).toBeGreaterThan(2);
   });
 
+  it('cuts a trophy raw, any other head taken by the same blade glowing (the user, 2026-12-27)', () => {
+    const glow = (r: Runner) => {
+      const v = drawn(r);
+      return Math.max(...v.filter((_, i) => i % STRIDE == 6 && v[i + 2] == -2));
+    };
+    const t = tracer();
+    const r = felled(LIMB.HEAD, 0, t).get(1)!;
+    const book = new Map([[1, r]]);
+    const down = () =>
+      animate(book, [man({ down: 300, hp: 0, lost: LIMB.HEAD })], DT, undefined, t);
+    // As his killer's own view hands it over (Renderer.pin()).
+    [r.pinned, r.trophy] = [[0, 0], { at: [0, 1.6, 0], q: [0, 0, 0, 1] }];
+    down();
+    expect(r.cut?.raw).toBe(true);
+    // The body's stump and the head's underside, both; no sparks at the lens.
+    expect(glow(r)).toBeLessThan(0.5);
+    expect([t.shock.mock.calls.length, t.spit.mock.calls.length]).toEqual([0, 0]);
+    // Let go of, it stays raw.
+    r.trophy = undefined;
+    down();
+    expect(glow(r)).toBeLessThan(0.5);
+    expect(glow(felled(LIMB.HEAD, 2).get(1)!)).toBeGreaterThan(2);
+  });
+
   it('is forgotten when the runner is up again or leaves, and never made by a shot', () => {
     const book = felled(LIMB.HEAD, 30);
     animate(book, [man({ down: 0 })], DT);

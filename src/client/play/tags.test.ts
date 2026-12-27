@@ -93,6 +93,8 @@ describe('name tags', () => {
     const at = (id: number) => ({ ...STILL, id, x: 0, y: 0, z: -60 - id }) as PlayerState;
     const names = new Map([2, 3, 4, 5, 6, 7, 8].map(id => [id, `P${id}`] as [number, string]));
     const screen = document.createElement('div');
+    Object.defineProperty(screen, 'clientWidth', { value: 1280 });
+    Object.defineProperty(screen, 'clientHeight', { value: 720 });
     const { tags, frame } = createTags(
       screen,
       () => names,
@@ -106,24 +108,26 @@ describe('name tags', () => {
       Object.defineProperty(el, 'offsetWidth', { value: w });
       Object.defineProperty(el, 'offsetHeight', { value: h });
     };
-    Object.defineProperty(screen, 'clientWidth', { value: 1280 });
-    Object.defineProperty(screen, 'clientHeight', { value: 720 });
     const rd = { project: () => [0.5, 0.5] } as unknown as Renderer;
     const draw = (ids: number[]) => frame(at(1), ids.map(at), [0, 2, 0], rd, land(), () => false);
     draw([2, 3, 4, 5, 6, 7]);
     tags.forEach(el => size(el, 60, 14));
     draw([8, 2, 3, 4, 5, 6, 7]);
     expect(tags.get(8)!.hasAttribute('hidden')).toBe(true);
-    const top = (id: number) => tags.get(id)!.style.top;
-    expect(top(3)).toBe('50%');
-    expect(top(2)).toBe('calc(50% - 16px)');
-    expect(top(4)).toBe('calc(50% - 32px)');
-    expect(top(5)).toBe('calc(50% - 48px)');
+    const top = (id: number) => tags.get(id)!.style.translate.split(' ')[1];
+    expect(top(3)).toBe('360px');
+    expect(top(2)).toBe('344px');
+    expect(top(4)).toBe('328px');
+    expect(top(5)).toBe('312px');
     expect([6, 7].map(id => tags.get(id)!.hasAttribute('hidden'))).toEqual([true, true]);
     // Apart, every tag stands at its own anchor again.
     let x = 0;
     const apart = { project: () => [(x += 0.15), 0.5] } as unknown as Renderer;
     frame(at(1), [2, 3].map(at), [0, 2, 0], apart, land(), () => false);
-    expect([top(2), top(3)]).toEqual(['50%', '50%']);
+    expect([top(2), top(3)]).toEqual(['360px', '360px']);
+    // Off the screen a tag hides rather than move about out of sight, each move a style to work out.
+    const past = { project: () => [1.2, 0.5] } as unknown as Renderer;
+    frame(at(1), [at(2)], [0, 2, 0], past, land(), () => false);
+    expect(tags.get(2)!.hasAttribute('hidden')).toBe(true);
   });
 });

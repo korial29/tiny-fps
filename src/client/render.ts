@@ -100,6 +100,8 @@ export const createRenderer = (
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
   const drawn = sceneryOf(world, d);
   const ground = drawn.v;
+  /** Where the frame's vertices start. The frame reads this, not `ground`: a match would keep its 50 MB. */
+  const groundN = ground.length / STRIDE;
   const P = createPrograms(gl, world, d, drawn.detail?.material);
   const { uni, use, moving, still } = P;
   const B = createBuffers(gl, ground, tailOf(world.def));
@@ -261,7 +263,7 @@ export const createRenderer = (
         }
       }
       const pk = pack(lit);
-      const first = ground.length / STRIDE;
+      const first = groundN;
       const sunM = aim(eye, yaw);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
       if (X.prints && !S.posing) {

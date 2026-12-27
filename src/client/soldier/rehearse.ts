@@ -4,7 +4,7 @@ import { LIMB } from '../../shared/types';
 import type { Choice, PlayerState } from '../../shared/types';
 import { rest, solve } from '../rig';
 import { palette } from '../skin/head';
-import { Verts } from '../verts';
+import { scratch } from '../verts';
 import { animate } from './animate';
 import { soldier } from './draw';
 import { LODS, warmDictator } from '../dictator/draw';
@@ -30,7 +30,7 @@ const herHands = (curl: number, up: PlayerState) => {
   r.curls = [curl, curl];
   const s = solve(rest([0, 0, 0], 0, 1));
   const colors = palette([1, 1, 1], undefined, undefined, true);
-  gloves(new Verts(), r, s, colors, 3, true, LIMB.HEAD, true);
+  scratch(v => gloves(v, r, s, colors, 3, true, LIMB.HEAD, true));
 };
 
 /**
@@ -39,7 +39,6 @@ const herHands = (curl: number, up: PlayerState) => {
  * of the renderer's warm-up (render.ts warmSteps()), a slice at a time: true while there is more to do.
  */
 export const rehearse = () => {
-  const out = new Verts();
   const up: PlayerState = {
     ...STILL,
     ...{ id: -1, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ammo: 1 },
@@ -53,8 +52,7 @@ export const rehearse = () => {
     const p = n ? { ...up, hp: 0, down: FRAMES, lost: LIMB.HEAD } : up;
     const looks = new Map([[p.id, { role: ROLE.MARINE }]]);
     animate(book, [p], DT, undefined, undefined, [], undefined, looks);
-    out.length = 0;
-    soldier(out, book.get(p.id)!, [1, 1, 1], 3, false, true, []);
+    scratch(v => soldier(v, book.get(p.id)!, [1, 1, 1], 3, false, true, []));
   }
   return n < all;
 };
@@ -82,7 +80,7 @@ export const fitting = (
   };
   animate(book, [up], DT, undefined, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
   const r = book.get(id)!;
-  const draw = (lod: number) => void soldier(new Verts(), r, color, lod, helmets, armor, []);
+  const draw = (lod: number) => void scratch(v => soldier(v, r, color, lod, helmets, armor, []));
   return [
     ...[0, 1, 3].map(lod => () => draw(lod)),
     // The Dictator's robes and throne (dictator/draw.ts), a level a step: 33 ms all at once.

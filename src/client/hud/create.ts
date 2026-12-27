@@ -32,7 +32,7 @@ import {
 import { markupOf } from './markup';
 import { glyph, glyphName } from './glyphs/svg';
 import { armOf } from '../../shared/protocol/arm';
-import { set } from './dom';
+import { glide, pinned, set, sizeOf, vary } from './dom';
 import { createEnd } from './end';
 import { createVitals } from './vitals';
 import { createMenu } from './menu';
@@ -110,6 +110,7 @@ export const createHud = (
   const ticks = one('i.sp');
   let strayed = '';
   const pins: HTMLElement[] = [];
+  const size = sizeOf(screen);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const [tally, list, notice] = [one('h1'), one('ol'), one('h2')];
   const [victim, award] = [...notice.children] as HTMLElement[];
@@ -134,7 +135,7 @@ export const createHud = (
     match: scorebar.match,
     marks(list) {
       while (pins.length < list.length) {
-        const el = document.createElement('em');
+        const el = pinned(document.createElement('em'));
         el.innerHTML = '<span></span><small></small>';
         pins.push(el);
         screen.append(el);
@@ -142,9 +143,8 @@ export const createHud = (
       pins.splice(list.length).forEach(el => el.remove());
       list.forEach((m, i) => {
         const el = pins[i];
-        el.style.left = `${m.x * 100}%`;
-        el.style.top = `${m.y * 100}%`;
-        el.style.color =
+        glide(el, m.x * size.w, m.y * size.h);
+        const color =
           m.team === EMPTY_MARK
             ? NEUTRAL_COLOR
             : m.team === OFFICER_MARK
@@ -155,10 +155,16 @@ export const createHud = (
         const [arrow, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
         // A landing's point is a badge, ringed by the share of its hold done.
         el.classList.toggle('pt', !!m.badge);
-        el.style.setProperty('--c', el.style.color);
-        el.style.setProperty('--p', `${Math.round((m.badge?.share ?? 0) * 100)}%`);
+        if (el.style.getPropertyValue('--c') !== color) {
+          el.style.color = color;
+          el.style.setProperty('--c', color);
+        }
+        vary(el, '--p', `${Math.round((m.badge?.share ?? 0) * 100)}%`);
         // Over its target a mark points down at it; at the edge it points the way to turn.
-        arrow.style.transform = m.arrow === undefined ? '' : `rotate(${m.arrow}rad)`;
+        const turn = m.arrow === undefined ? '' : `rotate(${Math.round(m.arrow * 100) / 100}rad)`;
+        if (arrow.style.transform !== turn) {
+          arrow.style.transform = turn;
+        }
         set(arrow, m.arrow === undefined ? (m.badge?.sign ?? '▼') : '▲');
         set(text, `${LABEL[m.kind]}${m.text}`);
       });
@@ -166,7 +172,7 @@ export const createHud = (
     mission(text = '', hot = false, share = 0) {
       mission.toggleAttribute('hidden', !text);
       mission.classList.toggle('hot', hot);
-      mission.style.setProperty('--p', `${Math.round(share * 100)}%`);
+      vary(mission, '--p', `${Math.round(share * 100)}%`);
       set(mission, text);
     },
     hunterVision(text = '', scoped = false, hint = false, bow = false) {

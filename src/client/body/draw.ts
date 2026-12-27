@@ -30,7 +30,7 @@ import { ends, held as sword } from '../katana/sword';
 import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { Verts } from '../verts';
+import { scratch } from '../verts';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
@@ -207,7 +207,7 @@ export const drawOf =
             helmets,
           );
           const [own, trim] = [held.plate ?? WHITE, held.accent];
-          kit.ninja.pads(new Verts(), s, st.build, own, true, trim, false, [], true, true);
+          scratch(v => kit.ninja.pads(v, s, st.build, own, true, trim, false, [], true, true));
         }
       }
       if (st.hunter) {

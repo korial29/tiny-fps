@@ -12,7 +12,7 @@ import { husk } from '../skin/gash';
 import { trunk } from '../skin/pose';
 import type { Look } from './types';
 import { ID, ORIGIN, mesh } from '../render/store';
-import { Verts } from '../verts';
+import { scratch } from '../verts';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { kit } from '../classes/kit';
@@ -108,7 +108,7 @@ const repeaterStep = () => {
  */
 const harpoonStep = () =>
   ([0, 1, 2] as const).forEach(lod =>
-    kit.hunter.drawHarpoon(new Verts(), lod, ORIGIN, AXES, 1, 1, true, 1, []),
+    scratch(v => kit.hunter.drawHarpoon(v, lod, ORIGIN, AXES, 1, 1, true, 1, [])),
   );
 
 /** warmHunter() a level at a time, a step each (render.ts warmSteps()): some 150 ms each on an M2. */

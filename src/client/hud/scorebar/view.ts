@@ -20,7 +20,7 @@ import {
   teamColor,
   waveOf,
 } from '../../survival/look';
-import { set } from '../dom';
+import { set, vary } from '../dom';
 import { clock } from '../format';
 import type { Hud } from '../types';
 import { LATE } from './data';
@@ -151,14 +151,12 @@ export const createScorebar = (bar: HTMLElement) => {
       const lead = Math.sign(m.score[0] - m.score[1]);
       panels.forEach(({ pips, score }, k) => {
         set(score, `${m.score[k]}`);
-        pips.style.setProperty('--n', `${Math.min(m.score[k], limit)}`);
+        vary(pips, '--n', `${Math.min(m.score[k], limit)}`);
         teams[k].classList.toggle('lead', lead === (k ? -1 : 1));
       });
       if (m.zone !== undefined) {
         const zone = m.zone;
-        panels.forEach(({ pips }, k) =>
-          pips.style.setProperty('--f', `${Math.min(m.score[k] / limit, 1)}`),
-        );
+        panels.forEach(({ pips }, k) => vary(pips, '--f', `${Math.min(m.score[k] / limit, 1)}`));
         smalls.forEach((el, k) => {
           const [text, cls] = zoneLine(zone, k);
           set(el, text);
@@ -169,7 +167,10 @@ export const createScorebar = (bar: HTMLElement) => {
       m.flags.forEach((f, k) => {
         const el = smalls[k];
         set(el, flagLine(f, who));
-        el.className = f.state === FLAG.CARRIED ? 'tk' : f.state === FLAG.DROPPED ? 'dr' : '';
+        const cls = f.state === FLAG.CARRIED ? 'tk' : f.state === FLAG.DROPPED ? 'dr' : '';
+        if (el.className !== cls) {
+          el.className = cls;
+        }
       });
     },
   };

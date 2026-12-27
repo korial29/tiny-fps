@@ -6,7 +6,7 @@ import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { bend } from '../armor/bell/bend';
 import type { Bend } from '../armor/bell/bend';
-import { Verts, room } from '../verts';
+import { room, scratch } from '../verts';
 import type { Out } from '../verts';
 
 /** A piece built once: where its vertices start in the store and how many there are. */
@@ -108,16 +108,18 @@ export const mesh = (key: string, make: (out: Out) => void): Mesh => {
   let m = meshes.get(key);
   if (!m) {
     // Into a Verts, as in a frame: a plain array through the same models would slow them for good (V8).
-    const v = new Verts();
-    make(v);
-    if (filled + v.length > stored.length) {
-      const s = new Float32Array(Math.max(filled + v.length, stored.length * 2));
-      s.set(stored);
-      stored = s;
-    }
-    stored.set(v.a.subarray(0, v.length), filled);
-    meshes.set(key, (m = { first: filled / STRIDE, count: v.length / STRIDE }));
-    filled += v.length;
+    m = scratch(v => {
+      make(v);
+      if (filled + v.length > stored.length) {
+        const s = new Float32Array(Math.max(filled + v.length, stored.length * 2));
+        s.set(stored);
+        stored = s;
+      }
+      stored.set(v.a.subarray(0, v.length), filled);
+      filled += v.length;
+      return { first: (filled - v.length) / STRIDE, count: v.length / STRIDE };
+    });
+    meshes.set(key, m);
   }
   return m;
 };

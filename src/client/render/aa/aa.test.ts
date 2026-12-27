@@ -82,10 +82,12 @@ describe('Renderer.aa (the user, 2026-12-19)', () => {
       153,
       17,
     ]);
-    expect(named('texSubImage2D')).toHaveLength(1);
+    // The area texture's own upload: the pieces' data goes by the same call (render/buffers.ts).
+    const areas = () => named('texSubImage2D').filter(c => c[5] === 153);
+    expect(areas()).toHaveLength(1);
     rig.calls.length = 0;
     frame(rd);
-    expect(named('texSubImage2D')).toHaveLength(0);
+    expect(areas()).toHaveLength(0);
   });
 
   it('applies in the pixel mode: MSAA on its target without lines, a pass before its scale-up', async () => {

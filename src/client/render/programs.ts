@@ -3,7 +3,7 @@ import { orbed } from './scenery/registry';
 import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, mirrors } from './shader';
 import type { Setter, Variant } from './shader';
 import type { Decor } from './scene';
-import { linkProgram } from './program';
+import { linkProgram, startProgram, uniformsOf } from './program';
 import { FLAT_PIECES } from './shader/flat';
 import type { FlatMaterial } from './detail/flat';
 import { LINE_FRAG, LINE_UNIFORMS } from './prey/glsl';
@@ -63,6 +63,18 @@ export interface Programs {
   twinOf: (v: Variant, flags: number) => Variant;
   /** Links the twins of every scene variant with the flags (VISION) now, and again for each new render. */
   prime: (flags: number) => void;
+  /**
+   * prime() in a match under way (a xeno or a Hunter who joins it): nothing is linked here, but one
+   * program at a time by the calls of behind(). A vision switched on before they are all in links
+   * what it still needs, as ever.
+   */
+  primeLater: (flags: number) => void;
+  /**
+   * One step of the links primeLater() left, a frame: a program started, then once the driver says
+   * it is linked (KHR_parallel_shader_compile, asked without waiting) its uniforms read; without
+   * the extension, one program linked. True while there is more.
+   */
+  behind: () => boolean;
   /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
   see: (on: boolean) => void;
   /** Turns the frame's `flag` (VISION, PIXEL) on or off: the program in use is swapped at once for its twin. */
@@ -106,11 +118,16 @@ export const createPrograms = (
   /** Each variant's twins, by their flags (index 0 unused: a variant is its own twin of none). */
   const twins = new Map<Variant, Variant[]>();
   const given = new Map<string, [Setter, unknown[]]>();
-  /** The prey's contour's program (outline()). */
+  /** The prey's contour's program (outline()) and its uniforms. */
+  const LINED = [...DEPTH_UNIFORMS, ...LINE_UNIFORMS];
   let line: Variant | undefined;
   const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
-  /** Makes a scene program of `kind` for this map, with the code of the `flags` (PIXEL's from P.pix). */
-  const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {
+  /** The code of a scene program of `kind` for this map, with that of the `flags` (PIXEL's from P.pix), and its uniforms. */
+  const codeOf = (
+    kind: string,
+    names = UNIFORMS,
+    flags = 0,
+  ): [vert: string, frag: string, names: string[]] => {
     const sight = !!(flags & VISION);
     // Instances only where the map has them (INSTANCES), its own code for them spliced in.
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
@@ -145,15 +162,29 @@ export const createPrograms = (
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
     // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
     const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
-    const [p, l] = link(vert, has(code(cut(frag), world.def, flags)), [...names, ...more]);
-    return { p, u: l, sent: new Map(), kind };
+    return [vert, has(code(cut(frag), world.def, flags)), [...names, ...more]];
   };
+  /** Makes a scene program (codeOf()). */
+  const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {
+    const [p, u] = link(...codeOf(kind, names, flags));
+    return { p, u, sent: new Map(), kind };
+  };
+  /** The driver links on threads of its own and says when it is done; asked for once a link is left for later. */
+  let parallel: KHR_parallel_shader_compile | null | undefined;
+  /** The link behind() has started: the variant it is a twin of (none: the prey's contour), its flags, the program and its uniforms' names. */
+  let begun: { of?: Variant; flags: number; p: WebGLProgram; names: string[] } | undefined;
   /** One uniform into its place in `v`, unless `v` already has these arguments. */
   const send = (v: Variant, n: string, f: Setter, a: unknown[]) => {
     if (v.sent.get(n) !== a && v.u[n]) {
       (gl[f] as (...x: unknown[]) => void)(v.u[n], ...a);
     }
     v.sent.set(n, a);
+  };
+  /** The program behind() has started, finished: waits for it if it is not linked yet. */
+  const ended = (): Variant => {
+    const { of, p, names } = begun!;
+    begun = undefined;
+    return { p, u: uniformsOf(gl, p, names), sent: new Map(), kind: of?.kind ?? 'OUTLINE' };
   };
   /** The twin of `v` with the code of the `flags`, linked the first time it is asked for. */
   const twinOf = (v: Variant, flags: number) => {
@@ -166,8 +197,9 @@ export const createPrograms = (
     }
     let w = of[flags];
     if (!w) {
+      const early = begun?.of === v && begun.flags === flags ? ended() : undefined;
       // The scene's uniforms: the depth program, the one made with others, never has a twin (BARE).
-      w = of[flags] = { ...make(v.kind, UNIFORMS, flags), base: v };
+      w = of[flags] = { ...(early ?? make(v.kind, UNIFORMS, flags)), base: v };
       // link() left the new program in use: back to the one the draws go on with.
       gl.useProgram(live?.p ?? null);
     }
@@ -180,7 +212,7 @@ export const createPrograms = (
   const sightOf = (v: Variant) => twinOf(v, VISION | (mask & LOOK));
   const outline = () => {
     if (!line) {
-      line = make('OUTLINE', [...DEPTH_UNIFORMS, ...LINE_UNIFORMS]);
+      line = begun && !begun.of ? ended() : make('OUTLINE', LINED);
       // As in twinOf(): back to the program the draws go on with.
       gl.useProgram(live?.p ?? null);
     }
@@ -207,18 +239,55 @@ export const createPrograms = (
     if (wanted & VISION) {
       outline();
     }
+    ahead().forEach(([v, flags]) => twinOf(v, flags));
+  };
+  /** The twins prime() links: every scene variant's, by their flags. */
+  const ahead = (): [Variant, number][] => {
+    const all: [Variant, number][] = [];
     for (const v of [P.land, P.faded, P.leaves, P.flat, P.bodies, P.globed, P.shade]) {
       // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them:
       // every set of the wanted flags (VISION, CUT), each with the render's.
       for (let flags = 0; flags <= wanted; flags++) {
-        if ((flags & wanted) !== flags) {
-          continue;
-        }
-        if (v) {
-          twinOf(v, (flags | (mask & LOOK)) & ~(BARE[v.kind] ?? 0));
+        if (v && (flags & wanted) === flags) {
+          all.push([v, (flags | (mask & LOOK)) & ~(BARE[v.kind] ?? 0)]);
         }
       }
     }
+    return all;
+  };
+  /** Whether links are left for later (primeLater()). */
+  let due = false;
+  const behind = () => {
+    if (!due) {
+      return false;
+    }
+    if (begun) {
+      const { of, flags, p } = begun;
+      if (gl.getProgramParameter(p, parallel!.COMPLETION_STATUS_KHR)) {
+        if (of) {
+          twinOf(of, flags);
+        } else {
+          outline();
+        }
+      }
+      return true;
+    }
+    const next = ahead().find(([v, flags]) => flags && !twins.get(v)?.[flags]);
+    const contour = !!(wanted & VISION) && !line;
+    if (!contour && !next) {
+      return (due = false);
+    }
+    parallel ??= gl.getExtension('KHR_parallel_shader_compile');
+    if (parallel) {
+      const [of, flags] = contour ? [undefined, 0] : next!;
+      const [vert, frag, names] = of ? codeOf(of.kind, UNIFORMS, flags) : codeOf('OUTLINE', LINED);
+      begun = { of, flags, p: startProgram(gl, vert, frag), names };
+    } else if (contour) {
+      outline();
+    } else {
+      twinOf(...next!);
+    }
+    return true;
   };
   /** Turns the frame's `flag` on or off, swapping the program in use for its twin at once. */
   const flag = (f: number, on: boolean) => {
@@ -239,6 +308,11 @@ export const createPrograms = (
   const P = {
     link,
     prime,
+    primeLater: (f: number) => {
+      wanted |= f;
+      due = true;
+    },
+    behind,
     sightOf,
     twinOf,
     outline,
@@ -261,6 +335,11 @@ export const createPrograms = (
       P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
       P.flat = flat ? variant('FLAT') : undefined;
       live = undefined;
+      // The link under way went with the context, and the extension is asked for again.
+      if (begun) {
+        gl.deleteProgram(begun.p);
+      }
+      begun = parallel = undefined;
       if (line) {
         gl.deleteProgram(line.p);
         line = undefined;

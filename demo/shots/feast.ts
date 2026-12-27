@@ -7,8 +7,8 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { eyeHeight } from '../../src/shared/physics';
 import { ROLE } from '../../src/shared/kit';
 import { LIMB } from '../../src/shared/types';
-import { kit } from '../../src/client/classes/kit';
 import type { Vec3 } from '../shots-types';
+import { createEyes } from '../shots-glory';
 import { cfg, foeRole, w, h } from './config';
 import { st, foeId } from './state';
 import { rd, world } from './scene';
@@ -22,10 +22,7 @@ const NEAR = 1;
 export const feasting = () => st.role === ROLE.XENO;
 
 /** A tree from before the first-person feast has none. */
-const make = () =>
-  (kit.xeno as Partial<typeof kit.xeno>).createEyes?.(world, id =>
-    id === foeId ? foeRole : (st.role ?? ROLE.XENO),
-  );
+const make = () => createEyes()?.(world, id => (id === foeId ? foeRole : (st.role ?? ROLE.XENO)));
 let eyes = make();
 export const resetFeast = () => {
   eyes = make();

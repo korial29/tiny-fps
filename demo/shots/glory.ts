@@ -7,9 +7,9 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { eyeHeight } from '../../src/shared/physics';
 import { LIMB } from '../../src/shared/types';
 import * as hands from '../../src/client/soldier/disarm';
-import { kit } from '../../src/client/classes/kit';
 import type { Vec3 } from '../shots-types';
 import { ROLE } from '../../src/shared/kit';
+import { createGlory } from '../shots-glory';
 import { cfg, foeRole, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
@@ -19,7 +19,7 @@ import { feastFrame, feastStaged, feasting, resetFeast } from './feast';
 export const BEFORE = 0.25;
 
 /** A tree from before the first-person kills has none: its fighters stand as the lock has them. */
-const create = (kit as Partial<typeof kit>).glory?.createGlory;
+const create = createGlory();
 /** A move of the Hunter's blades: they are out for all of it, and the runner is a Hunter. */
 const blades = !!cfg.glory?.blades;
 /** Or of the katana, which the host stops him farther off with. */

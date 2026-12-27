@@ -55,6 +55,7 @@ import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
+import { glory } from '../glory/kit';
 import { isDictator, throned } from '../dictator/state';
 import { fistsOf } from '../dictator/acts';
 import { deedOn, kneels } from '../dictator/acts/deed';
@@ -282,7 +283,7 @@ export const animate = (
       // 2026-12-12: a glory kill's victim did not see it).
       const whom = (id: number | undefined) =>
         others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
-      r.glory = kit.glory.played(
+      r.glory = glory.played?.(
         r.glory,
         p,
         whom,
@@ -297,19 +298,19 @@ export const animate = (
             ? (z, q) => kit.hunter.hunterPose(z.pos, z.rot, q.at, q.yaw)
             : undefined,
         id => looks?.get(id)?.role === ROLE.HUNTER,
-        world && kit.glory.roomIn(world),
-        id => kit.glory.helmOf(looks?.get(id), !!world?.def.helmets),
+        world && glory.roomIn?.(world),
+        id => glory.helmOf?.(looks?.get(id), !!world?.def.helmets) ?? 0,
       );
-      r.helm = r.glory && kit.glory.helmOf(r.look, !!world?.def.helmets);
-      const wielding = kit.glory.wielding(r.glory);
+      r.helm = r.glory && glory.helmOf?.(r.look, !!world?.def.helmets);
+      const wielding = glory.wielding?.(r.glory);
       if (wielding) {
         // The host's thrust and cut are not drawn over the move, nor what is left of them after it.
         r.prog = -1;
       }
-      r.whole = kit.glory.keeps(r.glory);
+      r.whole = glory.keeps?.(r.glory);
       const held =
         r.glory &&
-        kit.glory.trackAt(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);
+        glory.trackAt?.(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);
       if (held && r.glory!.out <= 0) {
         // The fists' glory kill (glory/): both of them.
         [g[0], g[1]] = held;
@@ -466,7 +467,7 @@ export const animate = (
       }
       if (r.glory && !r.glory.killer && !r.pinned && r.s && tracer?.gore) {
         const { pos } = r.s;
-        kit.glory.spurt(
+        glory.spurt?.(
           r.glory,
           () => pos,
           (at, n, speed, dir) => tracer.gore!(at, n, speed, dir, xeno),
@@ -580,7 +581,7 @@ export const animate = (
     if (!now.pinned) {
       now.trophy =
         now.glory &&
-        kit.glory.trophyAt(
+        glory.trophyAt?.(
           now.glory,
           rest([p.x, p.y, p.z], p.yaw, skeletonOf(now.build ?? 0, look?.role === ROLE.XENO)),
           look?.role === ROLE.HUNTER

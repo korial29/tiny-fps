@@ -26,6 +26,9 @@ export const LED = {
   CUT: 10,
 } as const;
 
+/** Ticks between two frames of the moves run through at load (warm.ts). */
+export const WARM = { step: 4 } as const;
+
 /** The kill seen from outside (played.ts). Ticks after the kill, unless said. */
 export const SEEN = {
   /** The killer goes back to his own pose from LEAVE on if he walks (over WALK m/s), else from STAY; in QUICK ticks, or SLOW. */

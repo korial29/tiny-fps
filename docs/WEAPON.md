@@ -1184,6 +1184,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `trophybladeskill`, `trophyfoe`. Rendered by `npm run shots -- --target
   glory-trophy --cams eyes` (and `glory-trophy-blades`; `both`, `front`, `back`,
   `victim`, `side`).
+- All the moves are in a lazy chunk, `kills` (`glory/kit.ts`; see
+  [lazy chunks](ARCHITECTURE.md#lazy-chunks)), in before the match starts; without it
+  a kill is drawn as before them and watched from outside.
 - The blades' moves have sounds of their own (the user, 2026-12-27; `sfx/gore/`,
   forged as the katana's, `sfx/katana/forge.ts`; the throat, `GASPED` and `CHOKED`,
   in `sfx/voices.ts`): `GLORY_BONE` through a skull, cracked twice, 3 ticks apart;

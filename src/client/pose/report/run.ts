@@ -20,6 +20,7 @@ import { coldGun, man, sit } from '../../../shared/assault/gun';
 import type { AssaultDef } from '../../../shared/assault/types';
 import { mounted } from '../../assault/gun/rider';
 import { loadClasses } from '../../classes/kit';
+import { loadGlory } from '../../glory/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
@@ -122,6 +123,7 @@ export const load = async () => {
   await loadClasses();
   await loadWeapons();
   await loadBrood();
+  await loadGlory();
   await loadJarl();
   await loadDread();
   await loadKaze();

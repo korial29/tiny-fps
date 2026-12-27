@@ -27,7 +27,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     hunt,
     botcam,
     team,
-    parts: { tracer, beast, body, doors, melee, button, lamps, wrecks, glory, eyes },
+    parts: { tracer, beast, body, doors, melee, button, lamps, wrecks },
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
@@ -64,16 +64,19 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     if (world.def.scenery === 'palace') {
       s.crowd(rd, melee.clock(now) / 1000);
     }
+    const [glory, eyes] = [s.parts.glory(), s.parts.eyes()];
     // A glory kill's foe as his killer sees him (glory/, xeno/feast/eyes/).
-    for (const [id, pose, curls, trophy] of glory.pins()) {
+    for (const [id, pose, curls, trophy] of glory?.pins() ?? []) {
       rd.pin?.(id, pose, curls, trophy);
     }
-    for (const [id, pose, curls] of eyes.pins()) {
+    for (const [id, pose, curls] of eyes?.pins() ?? []) {
       rd.pin?.(id, pose, curls);
     }
-    glory.bleed((at, n, speed, dir, foe, near) => tracer.gore(at, n, speed, dir, beast(foe), near));
+    glory?.bleed((at, n, speed, dir, foe, near) =>
+      tracer.gore(at, n, speed, dir, beast(foe), near),
+    );
     // The xeno's prey, at its lens (xeno/feast/eyes/).
-    eyes.bleed((at, n, speed, dir, near) => tracer.gore(at, n, speed, dir, false, near));
+    eyes?.bleed((at, n, speed, dir, near) => tracer.gore(at, n, speed, dir, false, near));
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
     const loading = s.step < STEPS.length && s.loads.busy(now);
     const painted = rd.frame(
@@ -97,7 +100,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       shown,
       // Not while the camera is still in the head: it would see the inside of it.
       // In the xeno's eyes over its prey it is posed among them, for his struggle and his blood.
-      k > 0.2 || spy || eyes.led ? me && mount([me])[0] : undefined,
+      k > 0.2 || spy || eyes?.led ? me && mount([me])[0] : undefined,
       (v, pieces) => {
         doors.draw(v, pov, dt);
         melee.draw(v, visible);
@@ -123,7 +126,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         // A page's own pieces (the tactics demo's buildings, overview.ts).
         overview.draw?.(v);
       },
-      { width, height, now: melee.clock(now), fury: !!me?.fury, amid: glory.amid },
+      { width, height, now: melee.clock(now), fury: !!me?.fury, amid: glory?.amid },
     );
     if (painted) {
       s.displayed = predictor.viewTick(now);

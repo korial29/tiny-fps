@@ -172,7 +172,7 @@ export interface NetDeps {
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
   stop?: (seconds: number) => void;
   /** The own fists' glory kill in his eyes: its banner waits for its end. */
-  glory?: Pick<Glory, 'after'>;
+  glory?: () => Pick<Glory, 'after'> | undefined;
   /** Whether a kill is a move of glory/, which sounds of its own (sfx/gloryfx.ts). */
   moved?: (by: PlayerState, foe: PlayerState) => boolean;
 }
@@ -566,8 +566,9 @@ export const createNet = (
             line === undefined ? '' : SAID[line],
           );
         // One seen from his own eyes is named once it is over: the words hid the last blow (glory/).
-        if (m.how == FRAG.GLORY && glory) {
-          glory.after(m.who, banner);
+        const seen = m.how == FRAG.GLORY ? glory?.() : undefined;
+        if (seen) {
+          seen.after(m.who, banner);
         } else {
           banner();
         }

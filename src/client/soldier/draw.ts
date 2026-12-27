@@ -63,6 +63,7 @@ import { NAPE } from '../hunter/data/hair';
 import { seedOf } from '../ready/trunk';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
+import { glory } from '../glory/kit';
 import { worn } from './shinobi';
 import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
@@ -252,7 +253,7 @@ export const soldier = (
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
       noCigar: r.noCigar,
     }),
-    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar, kit.glory.crying(r.glory)),
+    shout: Math.max(+(r.prog >= 0 || dashing(p) || !!r.mount), roar, glory.crying?.(r.glory) ?? 0),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
     grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
     anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
@@ -592,7 +593,7 @@ export const soldier = (
           face(out, c.limb, lying, color, true);
         }
       }
-      const slid = r.glory?.killer ? kit.glory.slid(r.glory) : 1;
+      const slid = (r.glory?.killer && glory.slid?.(r.glory)) || 1;
       if (slid > 1) {
         // A glory kill's blades slide out farther than a fight's, which are part of his arm.
         kit.hunter.slideBlades(out, joints, s.rot, detail, slid);
@@ -642,10 +643,9 @@ export const soldier = (
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
       const hang = restless(kit.xeno.lashOf(p, r.t), r);
-      const lash = kit.glory.trail(
-        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0),
-        r.glory,
-      );
+      const own =
+        r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
+      const lash = glory.trail?.(own, r.glory) ?? own;
       if (gpu) {
         kit.xeno.bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {

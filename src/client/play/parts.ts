@@ -12,6 +12,7 @@ import { createCrawl } from '../xeno/crawl';
 import { createDoors } from '../doors/doors';
 import { createEffects } from './effects';
 import { createFoley } from '../sfx/foley';
+import { glory as kills } from '../glory/kit';
 import { createGloryFx } from '../sfx/gloryfx';
 import type { createHud } from '../hud/create';
 import type { Controls } from './input';
@@ -19,7 +20,6 @@ import { createKillCam } from './killcam';
 import { createSuffering } from './victim/victim';
 import { createHeldView } from './held/view';
 import { createFollowCam } from './victim/follow';
-import { kit } from '../classes/kit';
 import { brood, landed } from '../survival/kit';
 import { createTaunts, speakerOf } from './taunt';
 import { arms } from '../weapons/kit';
@@ -64,12 +64,13 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
-  const glory = kit.glory.createGlory(hunter, kit.glory.roomIn(world));
+  // His own glory kill in his eyes; none without its chunk (glory/kit.ts): he watches it from outside.
+  const glory = landed(() => kills.createGlory?.(hunter, kills.roomIn?.(world)));
   // The xeno's own glory kill in its eyes (xeno/feast/eyes/).
-  const eyes = kit.xeno.createEyes(world, id =>
-    roleOf(roster().find(p => p.id == id)?.role, world.def),
+  const eyes = landed(() =>
+    kills.createEyes?.(world, id => roleOf(roster().find(p => p.id == id)?.role, world.def)),
   );
-  const suffering = createSuffering((by, me) => !!kit.glory.moveOf(by, me, hunter(by.id)));
+  const suffering = createSuffering((by, me) => !!kills.moveOf?.(by, me, hunter(by.id)));
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
   const deathcam = landed(() => brood.createDeathCam?.(world));
@@ -95,7 +96,14 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     ninja,
     id => roster().find(p => p.id == id)?.team,
     // His own fists' glory kill in his eyes: nothing on the crosshair before its end.
-    mark => glory.after(undefined, mark),
+    mark => {
+      const seen = glory();
+      if (seen) {
+        seen.after(undefined, mark);
+      } else {
+        mark();
+      }
+    },
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
   const melee = arms.createMelee(world, audio, tracer, fx, beast, t => body.halt(t), hunter);
@@ -111,7 +119,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     id => voiceOf(id, roster().find(p => p.id == id)?.body),
     beast,
     undefined,
-    (by, foe) => kit.glory.moveOf(by, foe, hunter(by.id)),
+    (by, foe) => kills.moveOf?.(by, foe, hunter(by.id)),
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts });

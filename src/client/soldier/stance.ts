@@ -55,6 +55,7 @@ import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { glory } from '../glory/kit';
 import { crawled } from '../survival/crawler/kin';
 import { brood } from '../survival/kit';
 import { menace, prowl, stood } from './prowl';
@@ -646,12 +647,12 @@ export const stance = (
       : undefined;
   if (r.glory && !r.pin && !rag) {
     // The fists' glory kill, whichever of the two he is (glory/).
-    pose = kit.glory.seen(pose, r.glory, bones);
+    pose = glory.seen?.(pose, r.glory, bones) ?? pose;
     r.laid = p.down ? pose : undefined;
     s = solve(pose);
   }
   if (r.pin) {
-    pose = r.pin(r.glory ? kit.glory.before(pose, r.glory) : pose, bones, r.helm);
+    pose = r.pin((r.glory && glory.before?.(pose, r.glory)) ?? pose, bones, r.helm);
     s = solve(pose);
   }
   r.drawn = pose;

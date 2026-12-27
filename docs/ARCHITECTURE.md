@@ -516,6 +516,18 @@ load stops the match: the loading screen says so and offers to reload
   that only the guns used in the entry (`shape/emit.ts`, `grid.ts`,
   `sweep.ts`) now come in a chunk the weapons share with Landfall's and
   Seraphfall's, counted in each.
+- `kills` (`src/client/glory/kills.ts`): the glory kills' moves in the killer's
+  eyes and as the others see them (`glory/`), and the xenomorph's own view of its
+  kill (`xeno/feast/eyes/`) (the user, 2026-12-27; before, in `classes`).
+  `glory/kit.ts` holds `glory`, typed from the chunk with `import type`.
+  `play/entry.ts` asks for it with the classes and waits for it before the
+  renderer's builds, every mode included, then runs each move through once behind
+  the loading bar (`glory/warm.ts`). Like `brood` it may be missing: every use is
+  guarded (`glory.x?.()`), `play/parts.ts` makes the two views with `landed()`,
+  and a match whose chunk did not load starts all the same, its kills drawn as
+  before the moves and watched from outside. The tests' setup fills `glory`
+  (`test/glory.ts`). A new move goes in `MOVES` (`glory/moves.ts`); what the
+  runners' code calls of it goes in `kills`.
 - `survival` (`src/client/survival/survival.ts`): what only runs with a crawler
   or a zombie (the user, 2026-12-13): the crawler's model and grip, its burst,
   the man's struggle and the zombie's rise, the victim's death camera and the

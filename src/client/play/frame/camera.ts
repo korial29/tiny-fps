@@ -35,12 +35,11 @@ export const camera = (s: Match, fr: Frame, now: number) => {
       crawl,
       body,
       beast,
-      glory,
-      eyes,
       suffering,
     },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
+  const [glory, eyes] = [s.parts.glory(), s.parts.eyes()];
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
   // cut's twist turns the drawn view a little with the body.
   // At a bunker's gun the look stops at its arc, as the host holds the gun's, and the eye rides with
@@ -85,8 +84,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     me && !driving
       ? others.find(
           p =>
-            !glory.mine(p.id) &&
-            !eyes.mine(p.id) &&
+            !glory?.mine(p.id) &&
+            !eyes?.mine(p.id) &&
             ((ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
               ? p.id == me.foe
               : p.id == s.kill.who && now < s.kill.until),
@@ -122,7 +121,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const watched = killcam.frame(kill?.[0], kill?.[1] ?? ctl.yaw, cam, dt);
   const watch = death ?? watched;
   const k = Math.max(shot.k, watch.k);
-  hud.outside(watch.k > 0 || glory.blind || eyes.led);
+  hud.outside(watch.k > 0 || !!glory?.blind || !!eyes?.led);
   rd?.vision(sees(ctl.beast, watch.k));
   const hunterMode = vision.frame(rd, others, s.you.team);
   // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
@@ -165,7 +164,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
             (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
   // The move leads his view, from his own look and back to it (glory/).
-  const led = third ? undefined : glory.led ? glory : eyes.led ? eyes : undefined;
+  const led = third ? undefined : glory?.led ? glory : eyes?.led ? eyes : undefined;
   if (led) {
     const to = led.view({ at: pov, yaw: view, pitch, roll: lens.roll, fov: lens.fov });
     [pov, view, pitch] = [to.at, to.yaw, to.pitch];

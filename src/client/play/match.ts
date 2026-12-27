@@ -38,7 +38,7 @@ import { createBossBar } from '../hud/boss/view';
 import { createBossMusic } from '../sfx/boss/cue';
 import { createExcitement } from '../boss/excite';
 import { crowdDriver } from '../boss/crowd';
-import { kit } from '../classes/kit';
+import { glory as kills } from '../glory/kit';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
@@ -414,7 +414,7 @@ export const play = (
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),
     glory: parts.glory,
-    moved: (by, foe) => !!kit.glory.moveOf(by, foe, parts.hunter(by.id)),
+    moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id)),
   });
 
   /** The frame's values, written over by its stages each frame. */

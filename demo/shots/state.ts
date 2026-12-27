@@ -8,9 +8,10 @@ import { createTracer } from '../../src/client/beams';
 import type { Vec3 } from '../shots-types';
 import type { fought } from '../shots-boss';
 import { loadBrood } from '../shots-survival';
+import { loadGlory } from '../shots-glory';
 import { cfg, role0 } from './config';
 
-await Promise.all([loadClasses(), loadWeapons(), loadBrood?.()]);
+await Promise.all([loadClasses(), loadWeapons(), loadBrood?.(), loadGlory?.()]);
 
 /** The page's mutable state, shared by the pieces that reset, advance and draw the scene. */
 export const st = {

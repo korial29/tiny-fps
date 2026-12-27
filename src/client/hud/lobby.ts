@@ -9,7 +9,7 @@ import { PARRY } from '../../shared/constants/blade';
 import { RIFLE_CLIP } from '../../shared/constants/guns';
 import { XENO_HP } from '../../shared/constants/health';
 import { offered, teamColor } from '../survival/look';
-import { NINJA_FRAIL, ROLE, buildOf } from '../../shared/kit';
+import { ROLE, buildOf } from '../../shared/kit';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { STILL, spawn } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
@@ -60,12 +60,7 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
       'Shuriken, a yumi bow, a chain sickle that hooks',
       'Explosive bombs and smoke bombs',
     ],
-    cons: [
-      `Takes ${Math.round((NINJA_FRAIL - 1) * 100)} % more damage`,
-      'None of the marine’s guns',
-      'No fists',
-      'Drawing the bow slows him',
-    ],
+    cons: ['None of the marine’s guns', 'No fists', 'Drawing the bow slows him'],
   },
   {
     name: 'Astronaut',

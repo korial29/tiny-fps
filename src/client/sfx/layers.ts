@@ -169,7 +169,11 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
-  // GLORY_BONE to GLORY_NECK: forged too (gore/render.ts); GLORY_GASP, GLORY_CHOKE: cries (voices.ts).
+  // GLORY_BONE to GLORY_NECK, GLORY_SWEEP to GLORY_CRUSH: forged too (gore/render.ts); GLORY_GASP,
+  // GLORY_CHOKE: cries (voices.ts).
+  [],
+  [],
+  [],
   [],
   [],
   [],

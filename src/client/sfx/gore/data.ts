@@ -97,3 +97,68 @@ export const NECK: Blow = {
     [8270, -0.2, 0.035, 0.004, 0.24, 0.055, 26],
   ],
 };
+
+/**
+ * The stomp's sweep (glory/stomp/): an armoured boot hooks one shin and, 45 ms on, the other: a dull
+ * bony knock each, then cloth and plate scraping past as his feet leave the ground. Dry and over in
+ * 0.2 s: his fall has its own thuds, 17 ticks on.
+ */
+export const SWEEP: Blow = {
+  air: [
+    [2600, 2000, 800, 1.2, 0, 0.0008, 0.016, 2],
+    [1250, 1000, 420, 1.3, 0, 0.001, 0.06, 4.2],
+    [1000, 820, 380, 1.4, 0.045, 0.0015, 0.05, 2.6],
+    // The cloth, and the plate's edge over it.
+    [1500, 2100, 1300, 1.5, 0.02, 0.03, 0.13, 2, 0.85],
+    [3100, 3700, 2700, 3, 0.03, 0.02, 0.1, 1.2, 0.95],
+  ],
+  steel: [
+    [112, -2, 0, 0.002, 0.18, 0.9],
+    [340, -2.5, 0, 0.001, 0.05, 0.55],
+    [790, -1.5, 0, 0.001, 0.022, 0.3],
+    [390, -2.5, 0.045, 0.0015, 0.04, 0.35],
+  ],
+};
+
+/**
+ * The sole on his head (glory/stomp/, the tick it lands): a heavy boot's flat blow, the bone under it
+ * creaking but whole. It stands alone for as long as the host keeps the kill, and CRUSH ends it.
+ */
+export const BOOT: Blow = {
+  air: [
+    [2600, 2100, 800, 1, 0, 0.0008, 0.018, 2.2],
+    [950, 700, 280, 1.1, 0, 0.0015, 0.12, 5],
+    ...crunch([0.013, 1300, 1.6], [0.024, 1700, 1.8]),
+  ],
+  steel: [
+    [88, -1.2, 0, 0.002, 0.34, 1],
+    [190, -2.5, 0, 0.001, 0.1, 0.55],
+  ],
+};
+
+/**
+ * The skull giving under the sole, on the kill, 2 ticks after BOOT: one broad crack, the bone going
+ * to pieces unevenly, the boot's weight through it to the floor, and the wet of it spreading on the
+ * hard ground. No steel in it: what tells it from BONE, with the weight.
+ */
+export const CRUSH: Blow = {
+  air: [
+    [2700, 2200, 600, 0.8, 0, 0.0008, 0.05, 4.2],
+    [1100, 820, 320, 1.1, 0, 0.001, 0.12, 5],
+    ...crunch(
+      [0.009, 2100, 3.4],
+      [0.021, 1500, 3.8],
+      [0.028, 2700, 2.6],
+      [0.046, 1800, 3],
+      [0.071, 2300, 2],
+    ),
+    [620, 460, 210, 1, 0.012, 0.02, 0.55, 9, 0.8],
+    [1300, 1800, 850, 1.3, 0.03, 0.035, 0.42, 2.4, 0.95],
+    // What lands round the boot.
+    ...crunch([0.21, 1300, 1.3], [0.268, 950, 1.1], [0.352, 1150, 0.8]),
+  ],
+  steel: [
+    [68, -0.7, 0, 0.003, 0.62, 1.15],
+    [140, -2, 0, 0.001, 0.22, 0.6],
+  ],
+};

@@ -1226,6 +1226,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   on it; `GLORY_GASP`, then `GLORY_CHOKE`, his breath, in his own voice's rate;
   `GLORY_NECK` for a neck cut through (`trophy`, both weapons). Cue each on the tick
   its first contact is drawn. `gore.test.ts` holds these times to the moves' beats.
+  The stomp's are there too: `GLORY_SWEEP`, the boot hooking his shins; `GLORY_BOOT` as the
+  sole lands on his head, and `GLORY_CRUSH` on the kill, 2 ticks on: one blow heard, in two
+  sounds, so that the skull never gives before the host's kill bursts it.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

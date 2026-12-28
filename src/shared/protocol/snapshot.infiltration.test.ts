@@ -52,6 +52,29 @@ describe('snapshot: the infiltration', () => {
     }
   });
 
+  it('carries each weak spot, with and without searchlights and the parts before them', () => {
+    const weak = [
+      { blows: 2, open: false },
+      { blows: 0, open: true },
+      { blows: 3, open: true },
+    ];
+    // Eight of each, the most, and a count that a lamp's bytes could pass for.
+    const eight = Array.from({ length: 8 }, (_, k) => ({ blows: k % 3, open: k % 2 > 0 }));
+    const lamp = { x: 1, y: 2, z: 3, lit: true };
+    for (const part of PARTS) {
+      for (const all of [weak, eight]) {
+        for (const lamps of [undefined, [lamp], Array.from({ length: 8 }, () => lamp)]) {
+          const more = { ...(lamps && { lamps }), weak: all };
+          const buf = encodeSnapshot(frame({ ...part, sneak: { ...sneak, ...more } }));
+          const s = decodeSnapshot(buf)!;
+          const bare = decodeSnapshot(encodeSnapshot(frame(part)))!;
+          expect(s.sneak).toMatchObject(more);
+          expect([s.balls, s.doors, s.station]).toEqual([bare.balls, bare.doors, bare.station]);
+        }
+      }
+    }
+  });
+
   it('carries nobody in doubt, and refuses bytes that are none', () => {
     const none = { alert: ALERT.CALM, lives: 3, seen: false, doubt: 0, by: -1, aware: 0 };
     const buf = encodeSnapshot(frame({ sneak: none }));

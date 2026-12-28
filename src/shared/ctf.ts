@@ -343,7 +343,7 @@ export class Ctf {
       ...(this.zone ? { zone: this.zone.holder } : {}),
       ...(this.boss ? { boss: this.boss.wire() } : {}),
       ...(this.assault ? { assault: this.assault.wire() } : {}),
-      ...(this.sneak ? { sneak: this.sneak.wire() } : {}),
+      ...(this.sneak ? { sneak: this.sneak.wire(this.world.weak) } : {}),
     };
   }
 

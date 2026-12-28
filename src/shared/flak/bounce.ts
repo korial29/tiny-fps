@@ -75,6 +75,7 @@ export const ricochet = (
     [b.x, b.y, b.z] = at;
     b.burst = false;
     b.bounces = (b.bounces ?? 0) + 1;
+    (b.met ??= []).push(at);
     if (go <= 0) {
       break;
     }

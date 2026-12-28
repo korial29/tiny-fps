@@ -4,7 +4,7 @@
 import { ROLE } from '../src/shared/kit';
 import { Room } from '../src/shared/room';
 import type { Player } from '../src/shared/room/shared';
-import type { FortDef, Round, Vec3 } from '../src/shared/infiltration/types';
+import type { FortDef, Round, Vec3, Weak } from '../src/shared/infiltration/types';
 import { TEX } from '../src/shared/types';
 import type { Rules } from '../src/shared/types';
 import type { Brush, Spawn, WorldDef } from '../src/shared/world';
@@ -74,6 +74,32 @@ export const LAMPS_WORLD: WorldDef = {
       { at: [-25, 9, -20], sweep: [[-25, 1, 5]], r: 3, post: [-46, 1, -46, 0] },
     ],
   },
+};
+
+/** The weak spots of WEAK_WORLD, in the outer wall: a cracked wall, a window with its sill 0.9 m up, a low grate. */
+export const WEAK: Weak[] = [
+  { kind: 'wall', min: [20, 1, 19.5], max: [22, 3.5, 20.5] },
+  { kind: 'window', min: [-22, 1.9, 19.5], max: [-20, 3.9, 20.5] },
+  { kind: 'grate', min: [40, 1, 19.5], max: [42, 2.2, 20.5] },
+];
+
+/** FORT_WORLD with WEAK in its outer wall, beside the gate. */
+export const WEAK_WORLD: WorldDef = {
+  ...FORT_WORLD,
+  brushes: [
+    FORT_WORLD.brushes[0],
+    box([-50, 1, 19.5], [-22, 5, 20.5]),
+    box([-22, 1, 19.5], [-20, 1.9, 20.5]),
+    box([-22, 3.9, 19.5], [-20, 5, 20.5]),
+    box([-20, 1, 19.5], [-3, 5, 20.5]),
+    box([3, 1, 19.5], [20, 5, 20.5]),
+    box([20, 3.5, 19.5], [22, 5, 20.5]),
+    box([22, 1, 19.5], [40, 5, 20.5]),
+    box([40, 2.2, 19.5], [42, 5, 20.5]),
+    box([42, 1, 19.5], [50, 5, 20.5]),
+    FORT_WORLD.brushes[3],
+  ],
+  fort: { ...FORT, weak: WEAK },
 };
 
 /** An infiltration on FORT_WORLD (or `def`) with the player in: marines all, or `rules`. */

@@ -55,7 +55,7 @@ Everything below is the main session's proposal, to tune by the user's play.
 
 - A closed compound of about 70 × 70 m by night: high walls, watchtowers, yard, barracks, the
   officer's building on two floors. Moonlight, warm lamps that leave wide dark ways between them.
-- Four entries, none marked: the guarded gate, a breach in the wall, a sewer, a way over the roofs
+- Four entries (closed ones: see The weak spots): the guarded gate, a breach in the wall, a sewer, a way over the roofs
   by parkour. Each class can take each one, bar none.
 - Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
 - Dark, but readable: the player always tells floor, wall and guard apart.
@@ -76,6 +76,28 @@ The user: "go over the architecture of the buildings and scenery again: round it
 - In an alarm the lamps go to the last place seen and search round it; the calm sends them back.
 - A sentry killed leaves his lamp still, lit where it was: a tower is worth climbing. A shot at the
   lamp puts it out for good, and is heard as any shot.
+
+## The weak spots (the user, 2026-12-28, after playing)
+
+"The ways in should be harder and more discreet": the open breach with its path and the easy platform
+to the roofs go. Beside the guarded gate, every way in is closed by a weak spot (`FortDef.weak`) that the
+player finds and breaks. This replaces "none marked": the user asks for a light yellow blink.
+
+| Kind | Replaces | Broken by | Heard, quietly broken |
+|---|---|---|---|
+| `wall`, cracked | the open breach | 3 melee blows | 14 m each blow |
+| `window` | the platform and the low wall | 1 melee blow, crouched | 4 m (standing: 14 m) |
+| `grate`, rusted | the open sewer | 2 melee blows | 8 m each blow |
+
+- A shot, a rocket or a bomb breaks any of them at once, with the noise it already makes (`SHOT_HEARD`).
+- Closed, a weak spot stops bodies, shots, sight and light; a window lets sight and light through.
+- Broken, it stays open to the match's end, lives lost included, for the guards too. Closed, the guards
+  never break it nor plan a way through it: they come out by the gate or by what is open.
+- Only the player's side breaks them. A noise is heard as any other (doubt, a look), never an alarm by itself.
+- The blink: a light yellow highlight on a closed weak spot, a slow soft pulse (about 2.5 s), from 18 m
+  and in plain sight only, faint enough to be missed at a run. Gone once broken.
+- No way in is walked into: each asks for a detour, a climb or a crouch, and a guard's round or a pool
+  goes by it, with a moment to break it unseen.
 
 ## The mentor
 
@@ -111,8 +133,19 @@ before leaving; samples for the user to pick from.
   and by a shadow map of the still scenery seen from the lamp's rim, one of `MAX_SHADOWS` a lamp in view (three of
   the four). A body casts no shadow there, since none hides the player. They are not among the 16 `MAX_LIGHTS`: the
   yard's 13 lamps and the shots' three keep their places. The dazzle at the lens shows while the player's feet are in the pool.
-- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone, then 7 a
-  searchlight. Screen:
+- The weak spots: `src/shared/weak/`: the numbers (`data.ts`), each one's brush and state (`state.ts`) and what opens
+  one (`index.ts`). `build()` adds a brush a weak spot after the map's own and its state in `World.weak`;
+  open, the brush is off the grid (`setSolid()`), so bodies, rays, probes and blasts all follow. A line of sight
+  (`hidden(…, true)`: the senses, the pools) goes through a closed window; a guard's bot does not shoot through it.
+  The host's side is `src/shared/room/weak.ts`: `bash()` for a swing of any class, `burstOn()` and `pierced()` for shots and
+  blasts, and the text `{ t: 'weak', k, kind, at, open? }` at each blow and at the break. The page plays the
+  player's own blows ahead, after the snapshot's state (`predict.ts`); a shot's break waits for the host. The page reads
+  `Predictor.weak()`. The bots' map is built once with all of them open; a closed one bars its own floors (`barred()`).
+- Placing a weak spot: a box that fills its opening flush with the wall, 0.3 to 1 m thick, 1 m from the next. An
+  opening to walk through is 1.2 m wide at least and 1.9 m high (1 m crouched, for a grate). A window's sill is at most
+  1.4 m over the floor on the side he strikes from (`LOW_H` + `ARM_UP`), or a crouched blow misses it. Eight at most.
+- Wire: `src/shared/protocol/infiltration.ts`, at the end of this mode's frames alone: 7 bytes, 7 a searchlight, 1 a
+  weak spot, and a last byte that counts both. Screen:
   `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.
 - Choices the rules above left open: the officer and his bodyguards turn to a noise but do not leave
   their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the

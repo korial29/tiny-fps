@@ -113,7 +113,7 @@ export class Lamp {
     const d = body.map((c, i) => c - at[i]);
     const l = Math.hypot(...d);
     // From the lamp's rim: its housing is no shade.
-    return l <= LAMP_R || !unseen(s, at.map((c, i) => c + (d[i] / l) * LAMP_R) as Vec3, body);
+    return l <= LAMP_R || !unseen(s, at.map((c, i) => c + (d[i] / l) * LAMP_R) as Vec3, body, true);
   }
 
   /** Whether a shot that went from `a` to `b` met the lamp's head. */

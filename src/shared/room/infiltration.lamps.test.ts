@@ -20,8 +20,7 @@ import { encodeInput } from '../protocol/input';
 import { eyeHeight } from '../physics';
 import { ROLE } from '../kit';
 import { KEY, MODE } from '../types';
-import { STRIKE } from '../gun/strike';
-import { clatter } from './infiltration';
+import { bolt } from './infiltration';
 import type { Player } from './shared';
 
 type Match = ReturnType<typeof infiltrate>;
@@ -253,7 +252,7 @@ describe('the searchlights', () => {
       const [x, y, z] = [25 - at[0], 9 - at[1] - eyeHeight(m.man.state), -at[2]];
       m.man.state.yaw = Math.atan2(-x, -z);
       m.man.state.pitch = Math.atan2(y, Math.hypot(x, z));
-      clatter(m.room, m.man, STRIKE.RAIL, false);
+      bolt(m.room, m.man);
       return pool(m, 1).lit;
     };
     // Close behind the south wall, then before it.

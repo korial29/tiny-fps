@@ -18,7 +18,10 @@
 // tick; his own brake is predicted on the same drawn enemies, so the hit does not snap him back.
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
-import { step } from '../../shared/gun';
+import { STRIKE, step } from '../../shared/gun';
+import type { Strike } from '../../shared/gun/strike';
+import { batter, swingAt, takeWeak } from '../../shared/weak';
+import type { WeakState } from '../../shared/weak/state';
 import { officerKit } from '../../shared/assassination';
 import { bargeOff, bargeSpeed } from '../../shared/assault';
 import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
@@ -65,6 +68,8 @@ export const ROVER_BLEND = 300;
 const GHOST_MS = 4000;
 const GHOST_NEAR = 0.05;
 const STEP = 1000 / TICK_HZ;
+
+const NO_WEAK: readonly WeakState[] = [];
 
 /** Whether the host's ack covers seq, on the u16 circle: seq is at most half a turn behind it. */
 const acked = (seq: number, ack: number): boolean => ((ack - seq) & 0xffff) < 0x8000;
@@ -146,28 +151,30 @@ export const createPredictor = (
     ...crowd(snaps.at(-1)?.s.players ?? [], p, q => teams.has(q) && teams.get(q) !== team),
   ];
 
-  /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. */
-  const walk = (p: PlayerState, i: Input): void => {
+  /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. What it struck (STRIKE). */
+  const walk = (p: PlayerState, i: Input): Strike => {
     const [def, t, last] = [world.def.assault, tide.t, snaps.at(-1)?.s];
     // Held up by the Jarl, as the host holds him (room/boss/jarl/grab.ts).
     const held = !p.down && heldBy(last?.boss, id);
     if (held) {
       grasp(p, i, held);
-      return;
+      return STRIKE.NONE;
     }
     const on = def && t !== undefined ? aboardAt(def, tide.lanes, p, t) : undefined;
     if (on) {
       const at = (last?.assault?.t ?? t!) - tide.lanes[on.k].start;
       sail(p, i, world, on, last?.players ?? [], at, kit);
+      return STRIKE.NONE;
     } else {
       const { x, z } = p;
-      step(p, i, shoreWorld(world, tide.lanes, t), team, armed, solids(p), kit);
+      const struck = step(p, i, shoreWorld(world, tide.lanes, t), team, armed, solids(p), kit);
       if (last?.boss && warded(last.boss)) {
         ward(p, arena, x, z);
       }
       if (wind && armed) {
         blow(world, altar, p, wind);
       }
+      return struck;
     }
   };
   /** The host's tick after an input: the barges go on, unless the match is over. */
@@ -200,7 +207,14 @@ export const createPredictor = (
         car = park(world)[carK];
       }
     } else {
-      walk(own!, i);
+      const up = !own!.down;
+      // His blow on a weak spot, as the host's bash() (room/weak.ts): what it opens, his next step goes through.
+      if (walk(own!, i) === STRIKE.CUT && world.weak && up && !own!.down && armed) {
+        const k = swingAt(world, own!, kit);
+        if (k >= 0) {
+          batter(world, k);
+        }
+      }
       // The host's bump after the step (Room.tackle()): his side of it, the brake.
       if (!kit.xeno && ramming(own!) && drawn.get(i)?.some(s => reaches(own!, s))) {
         brake(own!);
@@ -464,6 +478,8 @@ export const createPredictor = (
       if (snaps.length > MAX_SNAPS) {
         snaps.shift();
       }
+      // The weak spots as the host has them; the inputs replayed below strike them again.
+      takeWeak(world, s.sneak?.weak);
       const me = s.players.find(p => p.id === id);
       if (!me) {
         return;
@@ -546,6 +562,7 @@ export const createPredictor = (
     others,
     landing,
     lamps,
+    weak: () => world.weak ?? NO_WEAK,
     viewTick: view,
     piloting: () => driving() && !!car?.ship,
     rovers,

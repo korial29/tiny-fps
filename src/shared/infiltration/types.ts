@@ -1,6 +1,7 @@
 // The places of an infiltration (Rules.infiltration, docs/INFILTRATION.md): what the fort's map
 // (fort/) gives to the rules, the guards and the officer. Types, shared by the map, the room
 // and the bots.
+import type { WeakWire } from '../weak/state';
 import type { Spawn } from '../world';
 
 /** A point of the map: x, y (up), z, in metres. */
@@ -19,6 +20,14 @@ export interface Entry {
   /** Outside, on the floor in front of it, and inside, on the floor behind it. */
   from: Vec3;
   to: Vec3;
+}
+
+/** What closes a way in until the player breaks it (docs/INFILTRATION.md, The weak spots). */
+export interface Weak {
+  kind: 'wall' | 'window' | 'grate';
+  /** The box it fills while closed. */
+  min: Vec3;
+  max: Vec3;
 }
 
 /** A watchtower's searchlight: its pool of light goes back and forth over the ground, and the player must keep out of it. */
@@ -45,6 +54,8 @@ export interface FortDef {
   rounds: Round[];
   /** The watchtowers' searchlights, a sentry each. Absent: none. */
   searchlights?: Searchlight[];
+  /** The closed ways in, at most 8. Absent: none. */
+  weak?: Weak[];
 }
 
 /** How the garrison stands (SneakState.alert). */
@@ -65,6 +76,8 @@ export interface SneakState {
   aware: number;
   /** Each searchlight of FortDef.searchlights (lamps.ts). Absent: the fort has none. */
   lamps?: LampState[];
+  /** Each weak spot of FortDef.weak: the melee blows it took and whether it is open (weak/). Absent: the fort has none. */
+  weak?: WeakWire[];
 }
 
 /** A searchlight: the middle of its pool on the floor, metres (the wire keeps the centimetre), and whether it still shines. */

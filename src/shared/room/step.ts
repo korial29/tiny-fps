@@ -26,7 +26,8 @@ import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
-import { clatter, repost } from './infiltration';
+import { bolt, clatter, repost } from './infiltration';
+import { bash } from './weak';
 import { spot } from './shared';
 import type { Player } from './shared';
 import { kitted } from './supply';
@@ -173,8 +174,13 @@ export const stepping = {
           this.shoot(p, input.view);
         } else if (struck === STRIKE.CUT) {
           this.cut(p, input.view);
+          // After it: a swing that opens a weak spot reaches nobody behind it.
+          if (!lying) {
+            bash(this, p);
+          }
         } else if (struck === STRIKE.RAIL) {
           this.rail(p, input.view);
+          bolt(this, p);
         } else if (struck === STRIKE.PULSE) {
           this.pulse(p, input.view);
         } else if (struck === STRIKE.LASER) {

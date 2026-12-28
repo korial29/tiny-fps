@@ -30,6 +30,7 @@ import {
 import { TICK_HZ } from '../constants/core';
 import { drawOf } from './draw';
 import type { Draw } from './draw';
+import type { WeakWire } from '../weak/state';
 import { Lamp } from './lamps';
 import { floorAt } from '../physics/collision';
 import { fillOf, reachOf, sees } from './senses';
@@ -330,8 +331,8 @@ export class Sneak {
     }
   }
 
-  /** What the snapshot carries. */
-  public wire(): SneakState {
+  /** What the snapshot carries, with the state of the world's `weak` spots. */
+  public wire(weak?: readonly WeakWire[]): SneakState {
     let [doubt, by, aware, looks] = [0, -1, 0, false];
     for (const g of this.guards.values()) {
       if (g.doubt > doubt) {
@@ -348,6 +349,7 @@ export class Sneak {
       by,
       aware,
       ...(this.lamps.length ? { lamps: this.lamps.map(l => l.wire()) } : {}),
+      ...(weak?.length ? { weak: weak.map(({ blows, open }) => ({ blows, open })) } : {}),
     };
   }
 }

@@ -12,6 +12,8 @@ import type { Cove } from './beach/cove';
 import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
+import { weakOf, withWeak } from './weak/state';
+import type { WeakState } from './weak/state';
 
 type Vec3 = [number, number, number];
 
@@ -46,6 +48,8 @@ export interface Brush {
    * the automatic vault put the player on or past the desk instead of at its button.
    */
   fixture?: boolean;
+  /** A closed window (weak/): it stops bodies and shots; sight and light go through it (hidden() of a sight line). */
+  pane?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
   road?: boolean;
 }
@@ -228,6 +232,11 @@ export interface World {
    */
   doors?: { open: number; wait: number }[];
   /**
+   * The state of each of WorldDef.fort's weak spots (weak/), their brushes the last of `def`'s: a
+   * closed one's is in the grid, an open one's is not (setSolid()). Absent: none.
+   */
+  weak?: WeakState[];
+  /**
    * A ranked room's world (Rules.ranked, conquest; the user, 2026-12-16): the rank gives the
    * weapons, so no rack is drawn, taken or sought by a bot, and WorldDef.rankPlates are laid.
    * Absent: every other room's, racks and all.
@@ -282,7 +291,8 @@ export const racksOf = (w: World): readonly TeamDef[] => (w.ranked ? [] : w.def.
 /** The hand-made map a definition is (WorldDef.of), else the definition itself. */
 export const ownOf = <D extends Pick<WorldDef, 'of'>>(def: D): D | WorldDef => def.of ?? def;
 
-export const build = (def: WorldDef, cell = CELL): World => {
+export const build = (from: WorldDef, cell = CELL): World => {
+  const def = withWeak(from);
   const grid = new Map<number, number[]>();
   def.brushes.forEach(({ min, max }, i) => {
     for (let cx = at(min[0], cell); cx <= at(max[0], cell); cx++) {
@@ -303,7 +313,23 @@ export const build = (def: WorldDef, cell = CELL): World => {
     grid,
     ...(def.relief ? { relief: raise(def.relief) } : {}),
     ...(def.doors ? { doors: def.doors.map(() => ({ open: 0, wait: 0 })) } : {}),
+    ...(def.fort?.weak?.length ? { weak: weakOf(def) } : {}),
   };
+};
+
+/**
+ * Puts the brush `i` in the grid or takes it off (weak/): off it, no body, ray or probe meets it. The lists
+ * keep the order of the brushes, which the push out of two of them goes by, so a world opened and closed again is as built.
+ */
+export const setSolid = (w: World, i: number, solid: boolean): void => {
+  const { min, max } = w.def.brushes[i];
+  for (let cx = at(min[0], w.cell); cx <= at(max[0], w.cell); cx++) {
+    for (let cz = at(min[2], w.cell); cz <= at(max[2], w.cell); cz++) {
+      const k = key(cx, cz);
+      const rest = (w.grid.get(k) ?? []).filter(j => j !== i);
+      w.grid.set(k, solid ? [...rest, i].sort((a, b) => a - b) : rest);
+    }
+  }
 };
 
 /** The call of near() that last listed each brush, so a brush in several cells is listed once (the bots' mesh asks for hundreds). */
@@ -338,10 +364,11 @@ export const near = (w: World, x: number, z: number, r: number): number[] => {
  * the relief, at most max. A ray that starts inside a brush hits at 0; one that starts on a face
  * and moves away from it does not hit it.
  * With `grow`, every brush is that much bigger on each side: the path of a sphere of that radius
- * (its corners square, and a brush is only found in the cells the ray crosses).
+ * (its corners square, and a brush is only found in the cells the ray crosses). With `sight`, it goes
+ * through the closed windows (Brush.pane).
  */
-export const ray = (w: World, o: Vec3, d: Vec3, max: number, grow = 0): number => {
-  let hit = faces(w, o, d, max, grow);
+export const ray = (w: World, o: Vec3, d: Vec3, max: number, grow = 0, sight = false): number => {
+  let hit = faces(w, o, d, max, grow, sight);
   // A door less than half open is a wall to a shot and to the eye.
   w.doors?.forEach(({ open }, i) => {
     if (open < 0.5) {
@@ -370,7 +397,7 @@ export const ray = (w: World, o: Vec3, d: Vec3, max: number, grow = 0): number =
  * best hit or max. A brush spanning several cells is tested in each: the hit is the same, and
  * lists are short.
  */
-const faces = (w: World, o: Vec3, d: Vec3, max: number, grow: number): number => {
+const faces = (w: World, o: Vec3, d: Vec3, max: number, grow: number, sight: boolean): number => {
   const { cell, def } = w;
   let best = max;
   // Cell of the origin, step direction, distance to the next boundary and between boundaries.
@@ -387,6 +414,9 @@ const faces = (w: World, o: Vec3, d: Vec3, max: number, grow: number): number =>
   for (;;) {
     for (const i of w.grid.get(key(cx, cz)) ?? []) {
       const b = def.brushes[i];
+      if (sight && b.pane) {
+        continue;
+      }
       let [lo, hi] = [0, best];
       for (let a = 0; a < 3 && lo <= hi; a++) {
         if (!d[a]) {
@@ -421,10 +451,10 @@ const faces = (w: World, o: Vec3, d: Vec3, max: number, grow: number): number =>
   }
 };
 
-/** Whether a brush hides b from a. */
-export const hidden = (w: World, a: Vec3, b: Vec3): boolean => {
+/** Whether a brush hides b from a; to a line of `sight`, a closed window does not. */
+export const hidden = (w: World, a: Vec3, b: Vec3, sight = false): boolean => {
   const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const len = Math.hypot(dx, dy, dz);
   // A point on a face is not behind it: 0.1 mm of slack for rounding.
-  return len > 0 && ray(w, a, [dx / len, dy / len, dz / len], len) < len - 1e-4;
+  return len > 0 && ray(w, a, [dx / len, dy / len, dz / len], len, 0, sight) < len - 1e-4;
 };

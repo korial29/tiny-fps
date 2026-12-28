@@ -6,7 +6,7 @@ import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { texLevel } from '../shape/textured';
 import { rod } from '../yard/kit';
-import { boulder } from './props';
+import { boulder } from './props/rocks';
 import { chance } from './stuff';
 import type { Stuff } from './stuff';
 

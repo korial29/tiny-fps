@@ -1,18 +1,19 @@
 // The night fort's brushes (data.ts has the numbers): the ground with the sewer cut in it, the curtain
-// wall and the rocks that close the strip outside, the buildings with their doors and slits, the bridge,
-// the towers, and the ghost boxes under what the client draws in their place (Brush.ghost).
+// wall, its drums and the rocks that close the strip outside, the buildings with their doors and slits,
+// the bridge, the watchtowers, and the ghost boxes under what the client draws in their place (Brush.ghost).
 import { TEX } from '../types';
 import type { Brush } from '../world';
 import {
-  BARRACKS,
   BREACH,
   BRIDGE,
+  CORNER,
+  CUPOLA,
   DEEP,
   DOOR,
+  DRUMS,
   GATE,
   HQ,
   LODGE,
-  MESS,
   PIERS,
   PROPS,
   RADIO,
@@ -20,13 +21,17 @@ import {
   ROOFS,
   SEWER,
   SHED,
-  SHELTER,
-  SLIT,
   TOWERS,
   WALL,
 } from './data';
+import { STRETCHES } from './curtain';
 import type { Box, Hole, Kind, Vec3 } from './data';
+import type { House, Side } from './houses';
+import { houseOf } from './houses';
+import type { Corner } from './round';
+import { disc, plate, quarter, vault } from './round';
 import { TINT } from './tints';
+import { towerBoxes } from './towers';
 
 /** A surface: its top's and its sides' textures, its tint. */
 type Skin = readonly [top: number, side: number, tint: Vec3];
@@ -52,6 +57,9 @@ const box = ([x0, x1, y0, y1, z0, z1]: Box, [top, side, tint]: Skin): Brush => (
 /** What no body gets over and nothing holds on. */
 const bound = (b: Brush): Brush => ({ ...b, sheer: true, slick: true });
 
+/** Drawn by the client in its place. */
+const ghost = (b: Brush): Brush => ({ ...b, ghost: true });
+
 /**
  * A wall from `y0` to `y1`, along x (its thickness on z from `t0` to `t1`) or along z, from `a0` to `a1`, with
  * openings: a full piece between two of them, and one under and one over each.
@@ -71,28 +79,72 @@ const pierced = (
   const out: Brush[] = [];
   let at = a0;
   for (const [a, b, lo, hi] of [...holes].sort((p, q) => p[0] - q[0])) {
-    out.push(...piece(at, a, y0, y1), ...piece(a, b, y0, y0 + lo), ...piece(a, b, y0 + hi, y1));
+    out.push(...piece(at, a, y0, y1), ...piece(a, b, y0, lo), ...piece(a, b, hi, y1));
     at = b;
   }
   return [...out, ...piece(at, a1, y0, y1)];
 };
 
-const door = (a: number, b: number): Hole => [a, b, 0, DOOR];
-const slit = (a: number, b: number): Hole => [a, b, SLIT[0], SLIT[1]];
+const door = (a: number, b: number, y = 0): Hole => [a, b, y, y + DOOR];
 
-/** Four walls `t` thick inside the footprint, from `y0` to `y1`, each with its openings. */
-const shell = (
-  { x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number },
-  t: number,
-  ys: readonly [number, number],
-  skin: Skin,
-  { n = [], s = [], w = [], e = [] }: { n?: Hole[]; s?: Hole[]; w?: Hole[]; e?: Hole[] },
-): Brush[] => [
-  ...pierced('x', [z0, z0 + t], [x0, x1], ys, skin, n),
-  ...pierced('x', [z1 - t, z1], [x0, x1], ys, skin, s),
-  ...pierced('z', [x0, x0 + t], [z0 + t, z1 - t], ys, skin, w),
-  ...pierced('z', [x1 - t, x1], [z0 + t, z1 - t], ys, skin, e),
-];
+/** A building's walls, a storey at a time, round at its free corners (houses.ts). */
+const walls = (h: House, skin: Skin): Brush[] => {
+  const { x0, x1, z0, z1, t, ys, round } = h;
+  const { r, cuts } = CORNER;
+  const inner = r - t;
+  const is = (c: Corner) => round.includes(c);
+  return ys.slice(1).flatMap((y1, k) => {
+    const y0 = ys[k];
+    const holes = (s: Side) => (h.holes[s] ?? []).filter(([, , lo]) => lo >= y0 && lo < y1);
+    const from = (c: Corner) => (is(c) ? r : 0);
+    const end = (c: Corner) => (is(c) ? r : t);
+    const y = [y0, y1] as const;
+    const out = [
+      ...pierced('x', [z0, z0 + t], [x0 + from('nw'), x1 - from('ne')], y, skin, holes('n')),
+      ...pierced('x', [z1 - t, z1], [x0 + from('sw'), x1 - from('se')], y, skin, holes('s')),
+      ...pierced('z', [x0, x0 + t], [z0 + end('nw'), z1 - end('sw')], y, skin, holes('w')),
+      ...pierced('z', [x1 - t, x1], [z0 + end('ne'), z1 - end('se')], y, skin, holes('e')),
+    ];
+    for (const c of round) {
+      const [w, n] = [c[1] === 'w', c[0] === 'n'];
+      const [cx, cz] = [w ? x0 + r : x1 - r, n ? z0 + r : z1 - r];
+      for (const [u0, u1, v] of quarter(r, cuts)) {
+        // The slice, less the room's own corner: over it, then beside it.
+        for (const [a, b, lo] of [
+          [u0, Math.min(u1, inner), inner],
+          [Math.max(u0, inner), u1, 0],
+        ]) {
+          if (b > a + 1e-9 && v > lo + 1e-9) {
+            out.push(
+              box(
+                [
+                  w ? cx - b : cx + a,
+                  w ? cx - a : cx + b,
+                  y0,
+                  y1,
+                  n ? cz - v : cz + lo,
+                  n ? cz - lo : cz + v,
+                ],
+                skin,
+              ),
+            );
+          }
+        }
+      }
+    }
+    return out.map(ghost);
+  });
+};
+
+/** A building's roof from its walls' top to its own, round at the same corners. */
+const roofed = (h: House, skin: Skin): Brush[] =>
+  plate(h, h.round, CORNER.r, CORNER.cuts, [h.ys.at(-1)!, h.top], b => ghost(box(b, skin)));
+
+/** What nobody goes on: a roof's rounded top, drawn by the client. */
+const crown =
+  (skin: Skin) =>
+  (b: Box): Brush =>
+    bound(ghost(box(b, skin)));
 
 const { far, north } = RIM;
 const { half, out: W, top } = WALL;
@@ -136,16 +188,33 @@ const ground: Brush[] = [
   ]),
 ];
 
-/** The curtain wall, its gate, its breach and its low stretch. */
+/** The curtain wall, its gate, its breach and its low stretch, and the drums on it. */
 const curtain: Brush[] = [
-  box([-W, W, 0, top, -W, -half], wall),
-  box([-W, GATE.x0, 0, top, half, W], wall),
-  box([GATE.x0, GATE.x1, GATE.lintel, top, half, W], wall),
-  box([GATE.x1, W, 0, top, half, W], wall),
-  box([-W, -half, 0, top, -half, ROOFS.z0], wall),
-  box([-W, -half, 0, top, ROOFS.z1, half], wall),
-  box([half, W, 0, top, -half, BREACH.z0], wall),
-  box([half, W, 0, top, BREACH.z1, half], wall),
+  ...STRETCHES.map(({ along, c, a, b, y }) =>
+    box(along === 'x' ? [a, b, y, top, c - 0.5, c + 0.5] : [c - 0.5, c + 0.5, y, top, a, b], wall),
+  ),
+  ...DRUMS.at.flatMap(({ x, z, half: only }) => {
+    const make = crown(wall);
+    return only
+      ? quarter(DRUMS.r, DRUMS.cuts).flatMap(([u0, u1, v]) =>
+          // Off the wall's face, the wall itself being whole there.
+          [1, -1].flatMap(e =>
+            v > 0.5
+              ? [
+                  make([
+                    x - v,
+                    -W,
+                    0,
+                    DRUMS.top,
+                    Math.min(z + e * u0, z + e * u1),
+                    Math.max(z + e * u0, z + e * u1),
+                  ]),
+                ]
+              : [],
+          ),
+        )
+      : disc(x, z, DRUMS.r, DRUMS.cuts, [0, DRUMS.top], make);
+  }),
 ].map(bound);
 
 /** The rocks round the strip outside: drawn by the client (client/fort/land.ts). */
@@ -163,7 +232,15 @@ const rim: Brush[] = (
 const ways: Brush[] = [
   { ...box([GATE.x0, GATE.leaf, 0, GATE.lintel, half + 0.3, half + 0.6], sheet), slick: true },
   box([-W, -half, 0, ROOFS.low, ROOFS.z0, ROOFS.z1], wall),
-  box([ROOFS.x, -W, 0, ROOFS.hut, ROOFS.z0, ROOFS.z1], brick),
+  // Its free corners are drawn round.
+  ...plate(
+    { x0: ROOFS.x, x1: -W, z0: ROOFS.z0, z1: ROOFS.z1 },
+    ['nw', 'sw'],
+    CORNER.r,
+    CORNER.cuts,
+    [0, ROOFS.hut],
+    b => ghost(box(b, brick)),
+  ),
 ];
 
 const { sill, z0: b0, z1: b1 } = BREACH;
@@ -176,49 +253,59 @@ const rubble: Brush[] = (
   ] as Box[]
 ).map(b => ({ ...box(b, bunker), ghost: true }));
 
-/** A building of one floor: its walls, its roof over them. */
 const barracks: Brush[] = [
-  ...shell(BARRACKS, 0.4, [0, BARRACKS.ceil], brick, {
-    n: [door(-29, -27.2)],
-    s: [door(-26, -24.2)],
-    e: [door(3.8, 5.6), slit(10, 13), slit(14.2, 15.2)],
-  }),
-  box([-34, -22, BARRACKS.ceil, BARRACKS.top, 0, 20], sheet),
+  ...walls(houseOf('barracks'), brick),
+  ...roofed(houseOf('barracks'), sheet),
 ];
 
 const radio: Brush[] = [
-  ...shell(RADIO, 0.4, [0, RADIO.ceil], sheet, {
-    n: [slit(-31, -28), door(-25, -23.2)],
-    s: [door(-30, -28.2)],
-    e: [door(-9, -7.2), slit(-16, -14)],
-  }),
+  ...walls(houseOf('radio'), render),
   ...pierced('x', [-12.15, -11.85], [-33.6, -21.4], [0, RADIO.ceil], brick, [door(-25, -23.4)]),
-  box([-34, -21, RADIO.ceil, RADIO.top, -19, -5], sheet),
+  ...roofed(houseOf('radio'), sheet),
   // A parapet along the yard, either side of the bridge: a round walks this roof.
-  box([-21.15, -21, RADIO.top, RADIO.top + 1, -19, BRIDGE.z0 - 0.15], sheet),
-  box([-21.15, -21, RADIO.top, RADIO.top + 1, BRIDGE.z1 + 0.15, -5], sheet),
+  ...(
+    [
+      [RADIO.z0 + CORNER.r, BRIDGE.z0 - 0.15],
+      [BRIDGE.z1 + 0.15, RADIO.z1 - CORNER.r],
+    ] as const
+  ).map(([a, b]) => ghost(box([-21.2, -21, RADIO.top, RADIO.top + 1, a, b], render))),
 ];
 
+/** A barrel's or a dome's boxes over a building's roof: a layer for each hand's breadth its edge comes in. */
+const capped = (h: House, skin: Skin): Brush[] =>
+  h.barrel
+    ? vault(h, h.top, h.barrel, 4, crown(skin))
+    : [0, 1, 2].map(i => {
+        const inset = [0.5, 1.2, 2.2][i] * (h.name === 'lodge' ? 0.55 : 1);
+        const rise = h.dome! / 3;
+        return crown(skin)([
+          h.x0 + inset,
+          h.x1 - inset,
+          h.top + rise * i,
+          h.top + rise * (i + 1),
+          h.round.includes('nw') ? h.z0 + inset : h.z0,
+          h.z1 - inset,
+        ]);
+      });
+
 const mess: Brush[] = [
-  ...shell(MESS, 0.4, [0, MESS.ceil], brick, {
-    n: [door(-7, -5.2), slit(-13, -10)],
-    s: [slit(-9, -6)],
-    w: [door(9.8, 11.6)],
-    e: [slit(7.6, 10.6)],
-  }),
-  box([-16, -4, MESS.ceil, MESS.top, 4, 14], sheet),
+  ...walls(houseOf('mess'), brick),
+  ...roofed(houseOf('mess'), sheet).map(bound),
+  ...capped(houseOf('mess'), sheet),
+];
+
+/** The guard house: solid. */
+const lodge: Brush[] = [
+  ...plate(LODGE, houseOf('lodge').round, CORNER.r, CORNER.cuts, [0, LODGE.top], crown(brick)),
+  ...capped(houseOf('lodge'), bunker),
 ];
 
 const { stair } = HQ;
 /** Where its stair ends: the landing's edge. */
 const LANDING = stair.z - stair.n * stair.tread;
-const [hx0, hx1, hz0] = [HQ.x0 + 0.5, HQ.x1 - 0.5, HQ.z0 + 0.5];
+const [hx0, hx1, hz0, hz1] = [HQ.x0 + 0.5, HQ.x1 - 0.5, HQ.z0 + 0.5, HQ.z1 - 0.5];
 const quarters: Brush[] = [
-  ...shell(HQ, 0.5, [0, HQ.ceil], render, {
-    s: [door(18, 20), slit(11, 14), slit(24, 27)],
-    w: [door(-28, -26.2), slit(-20.4, -18.6)],
-    e: [slit(-20, -17)],
-  }),
+  ...walls(houseOf('hq'), render),
   ...pierced('x', [-22.15, -21.85], [hx0, hx1], [0, HQ.ceil], render, [
     door(12, 13.6),
     door(22.5, 24.1),
@@ -238,35 +325,35 @@ const quarters: Brush[] = [
     ),
   ),
   // The upper floor round the stair's well, and the rails of the well.
-  box([HQ.x0, stair.x, HQ.ceil, HQ.floor, HQ.z0, HQ.z1], room),
-  box([stair.x, HQ.x1, HQ.ceil, HQ.floor, HQ.z0, LANDING], room),
-  box([stair.x, HQ.x1, HQ.ceil, HQ.floor, stair.z, HQ.z1], room),
-  box([hx1, HQ.x1, HQ.ceil, HQ.floor, LANDING, stair.z], render),
+  box([hx0, stair.x, HQ.ceil, HQ.floor, hz0, hz1], room),
+  box([stair.x, hx1, HQ.ceil, HQ.floor, hz0, LANDING], room),
+  box([stair.x, hx1, HQ.ceil, HQ.floor, stair.z, hz1], room),
   box(
     [stair.x - 0.12, stair.x, HQ.floor, HQ.floor + 1, LANDING + stair.tread, stair.z + 0.12],
     room,
   ),
   box([stair.x, hx1, HQ.floor, HQ.floor + 1, stair.z, stair.z + 0.12], room),
-  ...shell(HQ, 0.5, [HQ.floor, HQ.ceil2], render, {
-    s: [slit(12, 15), slit(22, 25)],
-    w: [door(BRIDGE.z0, BRIDGE.z1), slit(-28.4, -25.4)],
-    e: [slit(-28, -25)],
-  }),
   ...pierced('x', [-22.15, -21.85], [hx0, hx1], [HQ.floor, HQ.ceil2], render, [
-    door(14, 15.6),
-    door(21.5, 23.1),
+    door(14, 15.6, HQ.floor),
+    door(21.5, 23.1, HQ.floor),
   ]),
-  ...pierced('z', [19.85, 20.15], [hz0, -22.15], [HQ.floor, HQ.ceil2], render, [door(-26, -24.4)]),
-  box([HQ.x0, HQ.x1, HQ.ceil2, HQ.top, HQ.z0, HQ.z1], sheet),
+  ...pierced('z', [19.85, 20.15], [hz0, -22.15], [HQ.floor, HQ.ceil2], render, [
+    door(-26, -24.4, HQ.floor),
+  ]),
+  // Its roof, its curved parapet and the dome on it, the fort's landmark: nobody goes up there.
+  ...roofed(houseOf('hq'), sheet).map(bound),
+  ...disc(CUPOLA.x, CUPOLA.z, CUPOLA.r, CUPOLA.cuts, [HQ.top, CUPOLA.drum], crown(render)),
+  ...[0.8, 1.6].map((inset, i) => {
+    const [r, h] = [CUPOLA.r - inset, (CUPOLA.top - CUPOLA.drum) / 2];
+    const y = CUPOLA.drum + h * i;
+    return crown(sheet)([CUPOLA.x - r, CUPOLA.x + r, y, y + h, CUPOLA.z - r, CUPOLA.z + r]);
+  }),
 ];
 
 const shelter: Brush[] = [
-  ...shell(SHELTER, SHELTER.thick, [0, SHELTER.ceil], bunker, {
-    s: [door(-5, -3.2), slit(-1.6, 0)],
-    w: [slit(-32, -29.6)],
-    e: [slit(-32, -29.6)],
-  }),
-  box([SHELTER.x0, SHELTER.x1, SHELTER.ceil, SHELTER.top, SHELTER.z0, SHELTER.z1], bunker),
+  ...walls(houseOf('shelter'), bunker),
+  ...roofed(houseOf('shelter'), bunker).map(bound),
+  ...capped(houseOf('shelter'), bunker),
 ];
 
 const bridge: Brush[] = [
@@ -278,33 +365,20 @@ const bridge: Brush[] = [
   ...PIERS.map(x => box([x - 0.25, x + 0.25, 0, BRIDGE.under, -16.25, -15.75], bunker)),
 ];
 
-/** A tower on [x0, x1] by [z0, z1] and its stairs down to the east, against the wall on `side`'s z. */
-const tower = (
-  [x0, x1, z0, z1]: readonly [number, number, number, number],
-  side: 'n' | 's',
-): Brush[] => {
-  const { top: y, n, tread, w, rail, roof } = TOWERS;
-  const [a, b] = side === 'n' ? [z0, z0 + w] : [z1 - w, z1];
-  /** The parapet's side on the yard, and the one beside the stairs' head. */
-  const [f0, f1] = side === 'n' ? [z1 - 0.3, z1] : [z0, z0 + 0.3];
-  const [g0, g1] = side === 'n' ? [b, z1 - 0.3] : [z0 + 0.3, a];
-  return [
-    box([x0, x1, 0, y, z0, z1], wall),
-    ...Array.from({ length: n - 1 }, (_, k) =>
-      box([x1 + tread * k, x1 + tread * (k + 1), 0, y - (y / n) * (k + 1), a, b], bunker),
-    ),
-    box([x0, x1, y, y + rail, f0, f1], wall),
-    box([x1 - 0.3, x1, y, y + rail, g0, g1], wall),
-    ...(side === 's' ? [box([x0, x0 + 0.3, y, y + rail, z0 + 0.3, z1], wall)] : []),
-    // Its roof, on posts the client draws.
-    bound({ ...box([x0 - 0.3, x1 + 0.3, roof, roof + 0.2, z0, z1], sheet) }),
-  ];
-};
+const towers: Brush[] = TOWERS.at.flatMap(t =>
+  towerBoxes(
+    t,
+    b => ghost(box(b, wall)),
+    b => box(b, bunker),
+    crown(sheet),
+  ),
+);
 
 const shed: Brush[] = [
-  box([SHED.x0, SHED.x1, SHED.under, SHED.top, SHED.z0, SHED.z1], sheet),
+  crown(sheet)([SHED.x0, SHED.x1, SHED.under, SHED.top, SHED.z0, SHED.z1]),
+  ...vault(SHED, SHED.top, SHED.rise, 3, crown(sheet)),
   ...[SHED.z0, SHED.z1 - 0.3].flatMap(z =>
-    [SHED.x0, 25.9, 31].map(x => box([x, x + 0.3, 0, SHED.under, z, z + 0.3], sheet)),
+    [SHED.x0, 25.9, 31].map(x => ghost(box([x, x + 0.3, 0, SHED.under, z, z + 0.3], sheet))),
   ),
 ];
 
@@ -344,10 +418,9 @@ export const BRUSHES: Brush[] = [
   ...quarters,
   ...shelter,
   ...bridge,
-  ...tower(TOWERS.south, 's'),
-  ...tower(TOWERS.north, 'n'),
+  ...towers,
   ...shed,
-  box(LODGE, brick),
+  ...lodge,
   ...props,
   step,
 ];

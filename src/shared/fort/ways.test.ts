@@ -1,8 +1,9 @@
 // The infiltration of the fort (docs/INFILTRATION.md): from each way in to each of the officer's posts, a
 // way that keeps within 8 m of cover, and one a patient player walks crouched with every round of the
-// map manned at once, never before a guard's eyes (test/stealth.ts).
+// map and every watchtower manned at once, never before a guard's eyes nor in a searchlight
+// (test/stealth.ts).
 import { describe, expect, it } from 'vitest';
-import { DT, beats, cover, nearest, sneak, squares } from '../../../test/stealth';
+import { DT, beats, cover, lights, nearest, pools, sneak, squares } from '../../../test/stealth';
 import type { Square } from '../../../test/stealth';
 import { build, hidden } from '../world';
 import { FORT } from './level';
@@ -10,7 +11,10 @@ import { PLACES } from './places';
 
 const w = build(FORT);
 const all = squares(w, [-50, 50, -35, 50]);
-const { start, entries, posts, rounds } = PLACES;
+const { start, entries, posts, rounds, searchlights = [] } = PLACES;
+const ways = searchlights.map(l => pools(l.sweep));
+const lit = (t: number, at: [number, number, number]) =>
+  searchlights.some((l, k) => lights(w, l.at, ways[k][t % ways[k].length], l.r, at));
 /** What is climbed and jumped, flown in fort.test.ts: the pump house, the wall, the alley between the roofs. */
 const HOPS: [readonly number[], readonly number[]][] = [
   [
@@ -54,7 +58,10 @@ describe('the fort: the ways to the officer', () => {
   });
 
   it('leaves a gap in the rounds, all walked at once, on every way', () => {
-    const guards = rounds.map(r => beats(w, r));
+    const guards = [
+      ...rounds.map(r => beats(w, r)),
+      ...searchlights.map(({ post: [x, y, z, yaw] }) => beats(w, { points: [[x, y, z]], yaw })),
+    ];
     const max = (PATIENCE * 60) / DT;
     const on = (v: readonly number[]) => {
       const n = nearest(all, v);
@@ -66,8 +73,15 @@ describe('the fort: the ways to the officer', () => {
         ({ at: [a, b, c] }: Square) =>
           Math.hypot(a - x, b - y, c - z) < 12 && !hidden(w, [a, b + 0.7, c], [x, y + 1.4, z]),
     );
-    const go = (from: readonly number[], goals: Parameters<typeof sneak>[4]) =>
-      sneak(w, all, guards, nearest(all, from), goals, max);
+    // He sets off when no pool is on him, the first time it is so for two seconds.
+    const go = (from: readonly number[], goals: Parameters<typeof sneak>[4]) => {
+      const n = nearest(all, from);
+      let t0 = 0;
+      while ([0, 1, 2, 3, 4, 5].some(k => lit(t0 + k, all[n].at))) {
+        t0++;
+      }
+      return sneak(w, all, guards, n, goals, max, lit, t0);
+    };
     const never = (what: string, ts: number[]) =>
       ts.flatMap((t, i) => (t < 0 ? [`${what} ${i}`] : []));
     expect([

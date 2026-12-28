@@ -1,6 +1,5 @@
 // The prologue (the user, 2026-12-28), round the arena's picture (start.ts introScreen()): the
 // faction at home on its last evening, the Dictator's game, the arena, then the mentor's welcome.
-import { FACTION_NAMES } from '../../../src/client/conquest/data';
 import { ADVISORS } from '../advisor/data';
 import { showPicture } from '../cinema/picture';
 import type { Stage } from '../cinema/stage';
@@ -70,9 +69,6 @@ export const chapterScreen = (
 ) => {
   const { art, label, lines, ahead, go } = pageOf(chapter, role);
   stage.own(showPicture(stage.frame, label, () => loadStory(art), art));
-  if (chapter == 'welcome') {
-    stage.head.innerHTML = `<div class="stage-head"><h3>Mentor of the ${FACTION_NAMES[role]}</h3></div>`;
-  }
   stage.say(lines);
   prefetchStory(...ahead);
   stage.actions.innerHTML =

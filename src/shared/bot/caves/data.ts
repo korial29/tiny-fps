@@ -3,8 +3,11 @@
 
 /** The wall it goes up: how far at most, and how near or far its prey is meanwhile. */
 export const WALL = { REACH: 8, NEAR: 4, FAR: 30 };
-/** Ticks a way up a wall takes at most, played ahead before it goes; then between two looks for one, and after one that failed on every side. */
-export const CLIMB = { TICKS: 150, LOOK: 5, AGAIN: 120 };
+/**
+ * Ticks a way up a wall takes at most, played ahead before it goes, STEPS of them a tick; then between two looks
+ * for one, and after one that failed on every side. FOOT: how near the wall's foot it turns to it, metres.
+ */
+export const CLIMB = { TICKS: 150, STEPS: 10, LOOK: 5, AGAIN: 120, FOOT: 0.6 };
 /** Ticks it crosses the ceiling for its prey at most, and without coming nearer. */
 export const CROSS = { TICKS: 8 * 60, STUCK: 90 };
 /** How near on the floor plane it is over him, how near it drops from, and past which it runs to him. */

@@ -18,7 +18,8 @@ import type { Intent, Sight } from '../types';
 import { CLIMB, CROSS, FLOOR_TICKS, LEAD, OVER, WAIT, WALL } from './data';
 import { diveAt } from './dive';
 import type { BroodSight } from './types';
-import { UP, climbs, stays, turnOver } from './ways';
+import { UP, goOn, stays, trialOf, turnOver } from './ways';
+import type { Trial } from './ways';
 
 const { FORWARD, SPRINT, JUMP, FIRE } = KEY;
 const { reach: CLAWS, strike: STRIKE } = TAILS[BLOW.CLAW_L];
@@ -33,6 +34,9 @@ export class Stalk {
   /** The wall it goes up, a yaw; the sides it has looked at. */
   private wall = 0;
   private looked = 0;
+  /** The way up it plays ahead, and the foot of the wall it found. */
+  private trial: Trial | undefined;
+  private foot: Trial['foot'];
   /** Under the ceiling: the side it last turned to off its way. */
   private side = 1;
   /** The nearest it has been to him, and when; the ticks it still waits over him. */
@@ -111,6 +115,7 @@ export class Stalk {
     const p = s.me.state;
     const d = flat(p.x, p.z, q.x, q.z);
     if (lurk.busy) {
+      this.trial = undefined;
       return undefined;
     }
     if (p.mode === MODE.CLING) {
@@ -118,19 +123,25 @@ export class Stalk {
         lurk.watch(p, q.id, t);
         return undefined;
       }
-      this.wall = [0, 3, 1, 2, 0][p.wall] * (Math.PI / 2);
+      [this.wall, this.foot] = [[0, 3, 1, 2, 0][p.wall] * (Math.PI / 2), undefined];
       this.start('climb', t);
       return this.climb(p, t);
     }
     if (!may || !p.ground || p.stun || t < this.next || d < WALL.NEAR || d > WALL.FAR || !s.kit) {
       return undefined;
     }
-    const yaw = (this.looked++ % 4) * (Math.PI / 2);
-    this.next = t + (this.looked % 4 ? CLIMB.LOOK : CLIMB.AGAIN);
-    if (!climbs(s.world, p, yaw, s.kit)) {
+    this.trial ??= trialOf(s.world, p, (this.looked++ % 4) * (Math.PI / 2));
+    const up = this.trial ? goOn(s.world, this.trial, s.kit) : false;
+    if (up === undefined) {
       return undefined;
     }
-    this.wall = yaw;
+    const { yaw, foot } = this.trial ?? {};
+    this.trial = undefined;
+    this.next = t + (this.looked % 4 ? CLIMB.LOOK : CLIMB.AGAIN);
+    if (!up || yaw === undefined) {
+      return undefined;
+    }
+    [this.wall, this.foot] = [yaw, foot];
     this.start('climb', t);
     return this.climb(p, t);
   }
@@ -140,7 +151,10 @@ export class Stalk {
       this.land(t);
       return p.mode === MODE.CLING ? { keys: KEY.CROUCH, yaw: p.yaw, pitch: 0 } : undefined;
     }
-    return { keys: UP, yaw: this.wall, pitch: 0 };
+    // To the wall's foot first: it went on about its goal while the way up was played ahead.
+    const [x, z] = this.foot ?? [p.x, p.z];
+    const yaw = p.ground && flat(p.x, p.z, x, z) > CLIMB.FOOT ? toward(p.x, p.z, x, z) : this.wall;
+    return { keys: UP, yaw, pitch: 0 };
   }
 
   /** Its look at him from the rock. */

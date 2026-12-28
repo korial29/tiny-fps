@@ -5,7 +5,7 @@ import type { Kit } from '../../kit';
 import { forward, move } from '../../physics';
 import { holdOver, roomUnder } from '../../physics/ceiling';
 import { overhead } from '../../physics/state';
-import { KEY } from '../../types';
+import { KEY, MODE } from '../../types';
 import type { PlayerState } from '../../types';
 import { ray } from '../../world';
 import type { World } from '../../world';
@@ -15,17 +15,39 @@ import { CLIMB, FEEL, WALL } from './data';
 /** The keys of a way up: straight at the wall, up it and onto the ceiling. */
 export const UP = KEY.FORWARD | KEY.SPRINT;
 
-/** Whether going straight along `yaw` brings `p` up a wall within reach and under the ceiling. */
-export const climbs = (w: World, p: PlayerState, yaw: number, kit: Kit): boolean => {
+/** A way up a wall played ahead, CLIMB.STEPS steps a tick: a whole one takes up to 10 ms on the caves' map. */
+export interface Trial {
+  readonly yaw: number;
+  /** The body played, and the steps it has. */
+  readonly q: PlayerState;
+  k: number;
+  /** Where it took the wall it is on: the bot, gone on meanwhile, starts from there (stalk.ts). */
+  foot?: readonly [x: number, z: number];
+}
+
+/** A trial straight along `yaw` from where `p` is; undefined with no wall within reach. */
+export const trialOf = (w: World, p: PlayerState, yaw: number): Trial | undefined => {
   const [fx, fz] = forward(yaw);
-  if (ray(w, [p.x, p.y + 1.2, p.z], [fx, 0, fz], WALL.REACH) >= WALL.REACH) {
-    return false;
-  }
-  const q = { ...p };
-  for (let k = 0; k < CLIMB.TICKS && !overhead(q); k++) {
+  return ray(w, [p.x, p.y + 1.2, p.z], [fx, 0, fz], WALL.REACH) < WALL.REACH
+    ? { yaw, q: { ...p }, k: 0 }
+    : undefined;
+};
+
+/** One tick of it: whether it came up under the ceiling, undefined while it plays on. */
+export const goOn = (w: World, trial: Trial, kit: Kit): boolean | undefined => {
+  const { q, yaw } = trial;
+  const till = Math.min(trial.k + CLIMB.STEPS, CLIMB.TICKS);
+  for (; trial.k < till; trial.k++) {
+    const held = q.mode === MODE.CLING;
     move(q, { seq: 0, keys: UP, yaw, pitch: 0 }, w, 0, [], kit);
+    if (!held && q.mode === MODE.CLING) {
+      trial.foot = [q.x, q.z];
+    }
+    if (overhead(q)) {
+      return true;
+    }
   }
-  return overhead(q);
+  return trial.k < CLIMB.TICKS ? undefined : false;
 };
 
 /** Whether the ceiling goes on along `yaw` with room under it, as far as it feels. */

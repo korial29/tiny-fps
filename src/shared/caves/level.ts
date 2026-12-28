@@ -22,13 +22,13 @@ export const CAVES: WorldDef = {
     { base: [-4, 17, 9.4], spawns: [[-4, 17, 9.4, 0]] },
   ],
   floor: KILL,
-  // A low hard sun: a slanted beam down the shaft over the pit, full light in the last canyon.
-  sun: { dir: [-0.2, 0.95, 0.24], color: [1.9, 1.7, 1.35] },
+  // Full day (the user, 2026-12-28): a high sun, slanted beams down the shafts (client/caves/day/), all of it in the last canyon.
+  sun: { dir: [-0.2, 0.95, 0.24], color: [2.5, 2.25, 1.8] },
   sky: [
-    [0.13, 0.24, 0.42],
-    [0.3, 0.33, 0.36],
+    [0.36, 0.56, 0.88],
+    [0.86, 0.84, 0.78],
   ],
-  fog: [0.012, 0.02, 0.026, 0.006],
+  fog: [0.07, 0.075, 0.08, 0.005],
   jumps: JUMPS,
   scenery: 'caves',
   caves: CAVES_PLACES,

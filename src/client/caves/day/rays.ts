@@ -1,53 +1,47 @@
-// The shafts of light down the holes and into the last way: beams of a sheet or two each, added over the scene
-// (render/blend.ts smoke(): no alpha adds) by their own few lines in the map's program (RAY_GLSL, in rock/glsl.ts OWN).
-import { hash } from '../../../shared/caves/layout';
-import type { Vec3 } from '../../mesh';
-import { cross, unit } from '../../mesh';
-import { across, add, times } from '../dress/shapes';
-import { RAY, SHAFTS } from './data';
+// The sun in the caves, worked out by the map's own shader (rock/glsl.ts) from one shape a shaft (data.ts SHAFTS): a
+// cylinder that leans the sun's way. It is the beam in the air, the pool of sun on the ground and all the sun a point
+// may get, so the three always match. The renderer's shadow map alone let the sun into the rock (2026-12-28, "artefacts
+// of shadow on the walls"): the skin is one sheet with nothing over it, a ray up from a wall went through its own sheet
+// and out by the hollow rock; and the hole over the pit, 38 m of it, let none down.
+import { CAVES } from '../../../shared/caves/level';
+import { BEAM, OPEN, SHAFTS } from './data';
 
-const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${x}`);
+const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
+const { dir } = CAVES.sun;
+/** Metres a beam goes sideways a metre up. */
+const LEAN = `vec2(${f(dir[0] / dir[1])},${f(dir[2] / dir[1])})`;
+const [first, great] = SHAFTS;
 
-/** C.x goes from -1 to 1 across a beam, C.y from 0 at its top to 1 at its foot, C.w its strength; dust drifts in it. */
-export const RAY_GLSL = `if(L<${f(RAY.layer + 0.5)}){if(Z>1.5){o=vec4(0);return;}float x=1.-C.x*C.x,s=abs(dot(normalize(N),normalize(E-P)));
-float k=C.w*x*x*smoothstep(0.,.12,C.y)*(1.-smoothstep(.55,1.,C.y))*smoothstep(.1,.55,s)*smoothstep(${f(RAY.near[0])},${f(RAY.near[1])},distance(E,P));
-k*=.6+.8*cvg(vec3(P.x*.9,P.y*.25-T*.06,P.z*.9)).x;o=vec4(vec3(${RAY.color.map(f).join(',')})*k*k*.5,0);return;}
+/**
+ * cvq(): where p is across a shaft whose mouth is at m, along the sun. cvu(): the sun p gets, 0 to a shaft's gain,
+ * given what the shadow map says of it (sh): soft at its edge, softer the further from the mouth; under the pit's hole
+ * the map has no say. cvb(): the light the air of a shaft of radius r between two heights sends along the view d as far
+ * as zf: (1 - q²/r²) between the two ends, Simpson's rule being exact on it; `q`: its middle there.
+ */
+export const SUN_GLSL = `vec2 cvq(vec3 p,vec3 m){return p.xz-m.xz-${LEAN}*(p.y-m.y);}
+float cvp(vec3 p,vec3 m,float r,float lo){vec2 q=cvq(p,m);float a=atan(q.y,q.x),s=.2+.05*max(m.y-p.y,0.);
+return (1.-smoothstep(r-s,r+s*.5,length(q)*(1.+.05*sin(a*3.+1.)+.035*sin(a*7.))))*step(lo,p.y);}
+float cvu(vec3 p,float sh){float a=cvp(p,${v(first.mouth)},${f(first.r)},${f(first.foot - 1)})*(1.-smoothstep(${f(first.mouth[1])},${f(first.mouth[1] + 4)},p.y))*${f(first.gain)};
+float b=p.y<${f(great.mouth[1])}?cvp(p,${v(great.mouth)},${f(great.r)},${f(great.foot - 1)})*${f(great.gain)}:step(max(abs(p.x-${f(great.mouth[0])}),abs(p.z-${f(great.mouth[2])})),7.);
+vec2 o=abs(p.xz-vec2(${f(OPEN.at[0])},${f(OPEN.at[1])}))-vec2(${f(OPEN.r[0])},${f(OPEN.r[1])});
+b=max(b,max(step(${f(OPEN.y)},p.y)*(1.-smoothstep(-.5,.5,max(o.x,o.y))),step(${f(OPEN.rim)},p.y)));return max(a,b*sh);}
+float cvb(vec3 d,float zf,vec3 m,float r,float lo,float hi,out vec2 q){vec2 a=cvq(E,m),b=d.xz-${LEAN}*d.y;float A=max(dot(b,b),1e-5),B=dot(a,b),D=B*B-A*(dot(a,a)-r*r);q=a;if(D<=0.)return 0.;D=sqrt(D);
+float y=abs(d.y)<1e-4?1e-4:d.y,u=(lo-E.y)/y,w=(hi-E.y)/y,s=max(max((-B-D)/A,min(u,w)),0.),e=min(min((D-B)/A,max(u,w)),zf);if(e<=s)return 0.;
+vec2 k=a+b*s,n=a+b*e;q=(k+n)*.5;vec3 g=1.-vec3(dot(k,k),dot(q,q),dot(n,n))/(r*r);
+return (e-s)*dot(max(g,0.),vec3(1,4,1))*.1667*mix(${f(BEAM.foot)},1.,clamp((E.y+d.y*(s+e)*.5-lo)/(hi-lo),0.,1.));}
 `;
 
-export const raysOf = (): number[] => {
-  const out: number[] = [];
-  SHAFTS.forEach(({ top, r, foot, way, beams, power }, i) => {
-    const d = unit(way);
-    const [a, b] = across(d);
-    const long = (top[1] - foot) / -d[1];
-    for (let k = 0; k < beams; k++) {
-      const rnd = (n: number) => hash(i * 40 + k, n, 77);
-      const [e, off] = [6.28 * rnd(1), k ? r * Math.sqrt(rnd(2)) : 0];
-      const c = add(add(top, a, Math.cos(e) * off), b, Math.sin(e) * off);
-      const half = r * (0.22 + 0.4 * rnd(3));
-      const turn = 3.14 * rnd(4);
-      for (const q of [0, 1]) {
-        const g = turn + (q * Math.PI) / 2;
-        const side = add(times(a, Math.cos(g)), b, Math.sin(g));
-        const n = unit(cross(side, d));
-        // Wider to its foot, as the day comes in from more than the sun.
-        const p = (u: number, t: number): number[] => [
-          ...(add(add(c, d, long * t), side, u * half * (1 + 0.7 * t)) as Vec3),
-          ...n,
-          ...[u, t, RAY.layer, power * (0.6 + 0.6 * rnd(5))],
-        ];
-        for (const [u, t] of [
-          [-1, 0],
-          [1, 0],
-          [1, 1],
-          [-1, 0],
-          [1, 1],
-          [-1, 1],
-        ]) {
-          out.push(...p(u, t));
-        }
-      }
-    }
-  });
-  return out;
-};
+/** At `lit`: the sun already in l, sp and sv, whole or shadowed, is brought to what the point gets. */
+export const SUN_LIT = `{float k=cvu(P,sv);vec3 u=y*X*mix(vec3(sd),sw,kb);l+=u*(k-sv);sp*=sv>0.?k/sv:0.;sv=min(k,1.);}
+`;
+
+/** At `fog`, given d the view and z the pixel's distance: the beams, in streaks along the sun (`streak`: with the noise's cube at hand). */
+export const beams = (streak: boolean) =>
+  SHAFTS.map(
+    ({ mouth, r, foot, top, power }) =>
+      `{vec2 q;float b=cvb(d,z,${v(mouth)},${f(r)},${f(foot)},${f(top)},q);if(b>0.)c+=vec3(${BEAM.color.map(f).join(',')})*b*${f(power)}/(1.+1.5*dot(c,vec3(.33)))${streak ? '*(.45+1.1*cvg(vec3(q*1.7,T*.05)).x)' : ''};}`,
+  ).join('\n');
+
+function v(p: readonly number[]) {
+  return `vec3(${p.map(f).join(',')})`;
+}

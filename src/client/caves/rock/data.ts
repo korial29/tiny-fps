@@ -12,7 +12,7 @@ export const FALL = -3;
 
 /** Metres a cell of each of the grain's octaves spans (glsl.ts), the largest first, and metres of relief each stands for. */
 export const GRAIN_AT = [
-  { cell: 0.085, high: 0.02 },
+  { cell: 0.085, high: 0.012 },
   { cell: 0.031, high: 0.012 },
   { cell: 0.011, high: 0.0036 },
   { cell: 0.0042, high: 0.0012 },
@@ -52,3 +52,13 @@ export const RIVER = {
  * the pixel mode's outline (the brief of 2026-12-28: foes stay readable). None on what the player holds: from `from` metres, whole at `full`.
  */
 export const RIM = { tint: [0.2, 0.36, 0.42], from: 3, full: 8 };
+
+/**
+ * The limestone (the user, 2026-12-28: light, in place of the dark rock): its cream over the tint its vertices carry,
+ * the ochre and the grey it goes to, as shares of the cream. Near neutral: the glows' colours paint it.
+ */
+export const LIME = {
+  cream: [0.68, 0.61, 0.5],
+  ochre: [0.96, 0.8, 0.6],
+  grey: [0.84, 0.88, 0.94],
+} as const;

@@ -148,12 +148,13 @@ export const LIVE = 2.1;
 /** His eyes used to the dark: a faint light that goes with him, so that a foe at arm's reach always shows. */
 export const EYES = { color: [0.34, 0.36, 0.4], range: 9 } as const;
 /** The rock's own light where no glow reaches, and under the open sky. */
-export const DARK = 1.15;
+export const DARK = 1.45;
 export const DAY = 1.15;
 
 /**
  * The skin of rock: smoothing passes; metres it may leave the brushes smoothed, then broken in facets, and up into
- * a ceiling; metres of a facet and of a chip of it, and how much each leans in the light; and a crack's dark.
+ * a ceiling; metres of a facet and of a chip of it, and how much each leans in the light; a crack's dark; and the
+ * passes that even the baked light.
  */
 export const SKIN = {
   passes: 3,
@@ -162,9 +163,11 @@ export const SKIN = {
   roof: 0.35,
   facet: 1.5,
   flake: 0.55,
-  lean: 0.8,
-  leanSmall: 0.34,
-  dark: 0.6,
+  // Half a metre between two points shows a strong lean as triangles: the shader's relief does the rest.
+  lean: 0.3,
+  leanSmall: 0.1,
+  dark: 0.12,
+  even: 4,
 } as const;
 /** The small pieces (dress/): metres a side of their tiles, metres up of one floor of them, and from the eye within which they are drawn; the large ones always are. */
 export const NEAR = { tile: 9, floor: 8.5, reach: 26, end: 26 } as const;

@@ -9,7 +9,7 @@ import type { Vec3 } from '../mesh';
 import { meet } from './crystals/build';
 import { BAKE, CLUSTERS, REACH } from './crystals/data';
 import type { Cluster } from './crystals/data';
-import { DAYLIGHTS, dayOf } from './day/data';
+import { DAYLIGHTS, SHAFTS, dayOf } from './day/data';
 import { add } from './dress/shapes';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
@@ -103,6 +103,12 @@ const sees = (a: Vec3, b: Vec3) => {
   return true;
 };
 
+/** The pools of sun under the shafts, as lamps: the light they give back round them. */
+const POOLS = SHAFTS.map(({ mouth: [x, y, z], foot, lean, back }) => ({
+  at: [x + lean[0] * (foot - y), foot + 1.4, z + lean[1] * (foot - y)] as Vec3,
+  ...back,
+}));
+
 /** The light, 0 to 2, of a point `p` of the rock facing `n`. */
 export const litOf = (w: World, lamps: readonly Lamp[]) => {
   // The lamps by the squares they reach, 8 m a side.
@@ -144,6 +150,12 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
         l += BAKED * glow.power * k;
       }
     }
+    for (const { at, range } of POOLS) {
+      const len = Math.hypot(at[0] - p[0], at[1] - p[1], at[2] - p[2]);
+      if (len < range && sees(o, at)) {
+        l += 0.6 * (1 - len / range) ** 1.5;
+      }
+    }
     // The sky it sees; nothing high up for most of the caves.
     let sky = 0;
     for (const u of UPS) {
@@ -181,6 +193,13 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     };
     return { light, full, d: 0 };
   });
+  for (const { at, range, color } of POOLS) {
+    const light: Light = {
+      ...{ kind: LIGHT.POINT, p: at, d: [0, -1, 0], cone: 0, range },
+      ...{ color: [...color], shadow: false },
+    };
+    all.push({ light, full: color, d: 0 });
+  }
   const eyes: Light = {
     kind: LIGHT.POINT,
     p: [0, 0, 0],

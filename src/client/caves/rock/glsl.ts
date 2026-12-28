@@ -9,8 +9,9 @@ import { TEX } from '../../../shared/types';
 import { MAX_LIGHTS } from '../../render/lights';
 import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
-import { CUSHION, GRAIN_AT, HALO, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
-import { RAY_GLSL } from '../day/rays';
+import { CUSHION, GRAIN_AT, HALO, LIME, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
+import { FLY_GLSL } from '../day/flies';
+import { SUN_GLSL, SUN_LIT, beams } from '../day/rays';
 import { STREAM_GLSL } from './water';
 
 /** A GLSL float literal, and a vec3's. */
@@ -39,12 +40,14 @@ vec3 p=E+d*s,q=E+d*e,r=(p+q)*.5;vec3 u=1.-clamp((vec3(p.y,r.y,q.y)-a.y)/h,0.,1.)
 float n=.35*cvr(p*.35+vec3(T*.05,0,T*.03)).x+.65*cvr(r*.5-vec3(T*.04,0,T*.05)).y+.6*cvr(q*.8+vec3(T*.07,T*.02,0)).z;
 vec2 g=min(r.xz-a.xz,b.xz-r.xz);return (e-s)*k*dot(u,vec3(1,4,1))*.1667*(.35+.8*n)*smoothstep(0.,2.,min(g.x,g.y));}
 #endif
+#if defined(CAVE)||defined(DEN)
+${SUN_GLSL}#endif
 `;
 
-/** The daylight's shafts (day/rays.ts), then the stream and its fall, shaded by their own code. */
+/** The lights in the air (day/flies.ts), then the stream and its fall, shaded by their own code. */
 const OWN = `#ifdef CAVE
 float cw=0.,cd=0.,cm=0.;
-${RAY_GLSL}if(L<${f(STREAM + 0.5)})${STREAM_GLSL}
+${FLY_GLSL}if(L<${f(STREAM + 0.5)})${STREAM_GLSL}
 #endif
 `;
 
@@ -56,7 +59,7 @@ const octave = (o: string, p: string, g: (typeof GRAIN_AT)[number], tone: number
 /**
  * The rock: beds a hand thick that wander, thinner layers in them, each a tone and a ledge of its own on the steep
  * faces; cracks between plates a metre wide, and finer ones in patches; then the grain. Its tint goes from one of
- * the rock's own (TINTS) to the next by a slow noise, the nest's and the wet floors' by where it is. Over it moss
+ * the limestone's own (LIME) to the next by a slow noise, the nest's and the wet floors' by where it is. Over it moss
  * (C.y, more on what faces up, ragged at its edge), and water: damp in runs down the walls, a pool's wet rim and the
  * pool (C.x, pools.ts). The wide relief goes as the eye comes within a metre (cl): a cell then covers more pixels
  * than the sampler has steps between two texels, and its slope showed as rows of ticks.
@@ -69,30 +72,29 @@ vec3 wp=P+.7*(a0.xyz-.5)+.3*(a1.xyz-.5)+.07*(a2.xyz-.5);
 float by=wp.y+.16*wp.x-.11*wp.z;
 vec4 b0=cvg(vec3(wp.x*.14,by*2.9,wp.z*.14)),b1=cvg(vec3(wp.x*.45+9.,by*10.,wp.z*.45));
 float cl=smoothstep(.0008,.004,pw),bd=smoothstep(.38,.6,b0.x),be=bd*(1.-bd)*4.,fb=1.-smoothstep(.25,.7,pw*10.),bs=.35+.65*smoothstep(.35,.6,a1.w);
-ch+=st*(cl*.1*bd+.03*fb*bs*b1.x);ct*=1.+st*(.5*(b0.y-.5)+.38*fb*bs*(b1.y-.5)-.16*be*bs);
+ch+=st*(cl*.05*bd+.03*fb*bs*b1.x);ct*=1.+st*(.22*(b0.y-.5)+.3*fb*bs*(b1.y-.5)-.08*be*bs);
 float c1=texture(Pl,wp*vec3(1,1.5,1)*${f(0.62 / PLATES)}).r,c2=texture(Pl,CQ*wp*${f(2.6 / PLATES)}).r,fc=1.-smoothstep(.3,1.,pw*30.),fd=(1.-smoothstep(.3,1.,pw*40.)),br=smoothstep(.4,.6,a0.w+.5*(a1.y-.5)),rg=.3+.7*smoothstep(.35,.65,a1.x+.3*(a2.w-.5));
-float k1=(1.-smoothstep(.0,.03+pw*.9,c1))*smoothstep(.46,.6,a1.w+.5*(a2.x-.5))*(.3+.7*fc),k2=(1.-smoothstep(0.,.1,c2))*fd*br;
-ch+=cl*.045*br*min(c2,.55)*(1.-smoothstep(.3,1.,pw*12.))-cl*(.018*k1*fc+.004*k2);ct*=(1.-.6*k1)*(1.-.42*k2);
-ct*=1.+.55*(a0.z-.5)+.4*(a1.y-.5)+.35*(a2.y-.5);ch+=cl*.05*(1.-abs(2.*a2.z-1.))*(1.-smoothstep(.25,.7,pw*4.6));
-${octave('float q=1.-1.6*abs(o.x-.5)-.3*o.y;', 'P', G1, 0.5)}
-${octave('float q=1.-1.7*abs(o.x-.5)-.25*o.y;', 'CQ*P', G2, 0.7)}
+float k1=(1.-smoothstep(.0,.03+min(pw*.6,.02),c1))*smoothstep(.46,.6,a1.w+.5*(a2.x-.5))*(.3+.7*fc),k2=(1.-smoothstep(0.,.1,c2))*fd*br;
+ch+=cl*.045*br*min(c2,.55)*(1.-smoothstep(.3,1.,pw*12.))-cl*(.018*k1*fc+.004*k2);ct*=(1.-.16*k1)*(1.-.26*k2);
+ct*=1.+.16*(a0.z-.5)+.2*(a1.y-.5)+.26*(a2.y-.5);ch+=cl*.05*(1.-abs(2.*a2.z-1.))*(1.-smoothstep(.25,.7,pw*4.6));
+${octave('float q=1.-1.6*abs(o.x-.5)-.3*o.y;', 'P', G1, 0.26)}
+${octave('float q=1.-1.7*abs(o.x-.5)-.25*o.y;', 'CQ*P', G2, 0.42)}
 ${octave('float q=o.y;', 'P.zxy', G3, 0.6)}
 ${octave('float q=o.z;', 'CQ*P.yzx', G4, 0.5)}
-c=vec3(.25,.246,.24)*max(ct,.1);
+c=${v3(LIME.cream)}*max(ct,.1);
 if(sk>.5){
-vec3 tn=mix(vec3(1),${tone('dark')},smoothstep(.52,.36,a0.x+.25*(a1.x-.5)));tn=mix(tn,${tone('pale')},smoothstep(.6,.72,a0.y+.3*(b0.z-.5))*.8);
-tn=mix(tn,${tone('warm')},smoothstep(.45,.62,a0.w+.2*(a1.z-.5))*(.4+.5*max(up,0.)));
-float ne=smoothstep(16.,17.2,P.y)*(1.-smoothstep(24.,25.,P.y))*smoothstep(1.,-1.5,max(abs(P.x+4.)-13.,abs(P.z-2.)-13.)+4.*(a0.z-.5));tn=mix(tn,${tone('nest')},ne*.5);
-float lo=max((1.-smoothstep(.9,1.6,P.y))*step(P.z,-6.)*step(-41.,P.z)*step(P.x,-3.),(1.-smoothstep(-3.6,-2.6,P.y))*step(14.,P.z)*step(P.z,34.));tn=mix(tn,${tone('wet')},lo);
+vec3 tn=mix(vec3(1),${v3(LIME.ochre)},smoothstep(.3,.75,a0.w+.25*(a1.z-.5)+.2*(b0.z-.5)));tn=mix(tn,${v3(LIME.grey)},.8*smoothstep(.4,.8,a0.x+.2*(a1.x-.5)));
+float ne=smoothstep(16.,17.2,P.y)*(1.-smoothstep(24.,25.,P.y))*smoothstep(1.,-1.5,max(abs(P.x+4.)-13.,abs(P.z-2.)-13.)+4.*(a0.z-.5));tn=mix(tn,${tone('nest')},ne*.4);
+float lo=max((1.-smoothstep(.9,1.6,P.y))*step(P.z,-6.)*step(-41.,P.z)*step(P.x,-3.),(1.-smoothstep(-3.6,-2.6,P.y))*step(14.,P.z)*step(P.z,34.));tn=mix(tn,${tone('wet')},lo*.45);
 c*=tn;
 cd=max(.75*smoothstep(.6,.74,cvg(vec3(P.x*.75,P.y*.16,P.z*.75)+.5*a0.xyz).x+.1*(a1.y-.5))*(1.-.55*max(up,0.)),lo*.8);
 float mo=C.y*(.45+.75*smoothstep(-.35,.7,up))*1.1+.75*(a1.x-.5)+.8*(a0.y-.5)+.35*(a2.x-.5);cm=smoothstep(.42,.66,mo);
 float po=C.x+(.2*(a1.z-.5)+.3*(a2.y-.5))*step(.01,C.x);cd=max(cd,.9*smoothstep(.1,.8,po));cw=smoothstep(.97,1.04,po);
 }else cm=step(C.y,${f((PIECE + CUSHION) / 2)});
 if(cm>0.){float w=1.-smoothstep(.25,.7,pw*70.);vec4 o=cvg(P*34.),q=cvg(CQ*P*75.);float tf=.55*o.x+.45*mix(.5,q.y,w);
-c=mix(c,(sk>.5?mix(vec3(.8),${tone('moss')},.55+.45*a1.z):vec3(1))*vec3(.2,.205,.17)*(.25+1.4*tf)*(.8+.5*a1.w),cm);ch=mix(ch,ch*.4+.02*cm+.011*tf,cm);cd*=1.-.7*cm;}
-c*=1.-.42*cd;h=mix(ch,.25*ch,max(cw,.55*cd));f*=1.-cw;t.a=1.;
-c=mix(c,c*vec3(.14,.17,.18),cw);
+c=mix(c,(sk>.5?mix(vec3(.8),${tone('moss')},.55+.45*a1.z):vec3(1))*vec3(.5,.52,.36)*(.3+1.3*tf)*(.8+.5*a1.w),cm);ch=mix(ch,ch*.4+.02*cm+.011*tf,cm);cd*=1.-.7*cm;}
+c*=1.-.24*cd;h=mix(ch,.25*ch,max(cw,.55*cd));f*=1.-cw;t.a=1.;
+c=mix(c,c*vec3(.1,.3,.34),cw);
 }
 #endif
 `;
@@ -119,17 +121,30 @@ c+=${v3(RIM.tint)}*pow(1.-clamp(dot(n,V),0.,1.),2.)*smoothstep(${f(RIM.from)},${
 #endif
 `;
 
-/** The mist and the halos over the pixel's colour, before the haze: lit as the pixel is. */
+/** The mist, the halos and the sun's beams (day/rays.ts) over the pixel's colour, before the haze: lit as the pixel is. */
 const FOG = `#ifdef CAVE
 {vec3 d=P-E;float z=max(length(d),1e-3);d/=z;float k=${MISTS.map(m => `cvm(d,z,${v3(m.min)},${v3(m.max)},${f(m.high)},${f(m.thick)})`).join('+')};
 if(k>0.)c=mix(c,vec3(.012,.018,.022)+.12*e(l)*(1.-g),min(1.-exp(-k),.5));
-c+=cvh(d,z);}
+c+=cvh(d,z);
+${beams(true)}}
 #endif
+#ifdef DEN
+{vec3 d=P-E;float z=max(length(d),1e-3);d/=z;${beams(false)}}
+#endif
+`;
+
+/** The sun, on the rock and on who stands in it (day/rays.ts). */
+const LIT = `#if defined(CAVE)||defined(DEN)
+${SUN_LIT}#endif
 `;
 
 /** What the caves' chunk brings to the scene's shaders. */
 export const CAVES_SHADER: SceneryShader = {
   defines: (def, land) =>
     def.scenery === 'caves' ? (land ? '#define CAVE\n' : '#define DEN\n') : '',
-  glsl: { noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC, reflect: REFLECT, fog: FOG },
+  evenShade: true,
+  glsl: {
+    ...{ noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC },
+    ...{ lit: LIT, reflect: REFLECT, fog: FOG },
+  },
 };

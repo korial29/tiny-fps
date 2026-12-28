@@ -1,5 +1,6 @@
 // The daylight's own (the user, 2026-12-28: he looks for the surface): what grows as it nears, its shafts through the
 // rock, and the canyon he comes out in. Drawn only; metres.
+import { CAVES } from '../../../shared/caves/level';
 import { HALLS, HOLES } from '../../../shared/caves/map.data';
 import type { Vec3 } from '../../mesh';
 
@@ -26,33 +27,66 @@ export const GREEN = 0.62;
 export const LEAF: Vec3 = [0.12, 0.25, 0.06];
 
 /**
- * A shaft of light: through the hole's middle `top`, its radius, down to the height `foot`; how many beams in it and
- * how strong. The sun's own way, but for where it would miss what it must show.
+ * A shaft of sun: the middle of its mouth, where the hole's rock ends, its radius there, the ground under it, how high
+ * the beam shows; how strong the beam is, how much of the open sun its pool gets, its grains of dust, and the light the
+ * pool gives back round it (metres it carries, colour). It leans the sun's own way (`lean`: metres a metre up).
  */
 export interface Shaft {
-  top: Vec3;
+  mouth: Vec3;
   r: number;
   foot: number;
-  way: Vec3;
-  beams: number;
+  top: number;
+  lean: readonly [x: number, z: number];
   power: number;
+  gain: number;
+  dust: number;
+  back: { range: number; color: Vec3 };
 }
 const [pit, sky] = HOLES;
+const { dir } = CAVES.sun;
+const lean = [dir[0] / dir[1], dir[2] / dir[1]] as const;
 export const SHAFTS: readonly Shaft[] = [
-  { top: [pit.at[0], 13, pit.at[1]], r: 2, foot: 0, way: [0.3, -1, -0.2], beams: 6, power: 0.5 },
   {
-    top: [sky.at[0], 42, sky.at[1]],
-    r: 3.4,
-    foot: 20,
-    way: [0.3, -1, -0.24],
-    beams: 10,
-    power: 0.6,
+    ...{ mouth: [pit.at[0], 7.4, pit.at[1]], r: 2.5, foot: 0, top: 13, lean, power: 0.2 },
+    ...{ gain: 1.35, dust: 26, back: { range: 15, color: [0.55, 0.47, 0.35] } },
   },
-  // Into the mouth of the last way, from the canyon over it.
-  { top: [-4, 43, 48], r: 1.8, foot: 35, way: [-0.4, -1, -0.15], beams: 5, power: 0.5 },
+  {
+    // The sun comes past the hole's upper edge and its lower one: what is left between them.
+    ...{
+      mouth: [sky.at[0] + 1, 34, sky.at[1] - 1.2],
+      r: 3.1,
+      foot: 20,
+      top: 43,
+      lean,
+      power: 0.13,
+    },
+    ...{ gain: 1.3, dust: 34, back: { range: 18, color: [0.8, 0.68, 0.5] } },
+  },
 ];
-/** Their layer (glsl.ts RAY_GLSL), under the stream's (rock/data.ts STREAM), their colour, and metres from the eye where they are gone and whole. */
-export const RAY = { layer: -7, color: [1, 0.86, 0.6], near: [1.2, 6] } as const;
+/** The beams' colour, and what is left of one at its foot. */
+export const BEAM = { color: [1, 0.87, 0.62], foot: 0.5 } as const;
+/** Where the open sun falls, but for the shadows in it: over the canyon's floor `y` in its box, and over the rock's rim. */
+export const OPEN = {
+  at: canyon.at,
+  r: [canyon.r[0] + 2.4, canyon.r[1] + 2.4],
+  y: canyon.y - 1,
+  rim: 42.8,
+} as const;
+
+/**
+ * The lights in the air (flies.ts): their layer, under the stream's (rock/data.ts STREAM), half the side of the cube one
+ * wanders in, their radius and that of a grain of dust, how many at most by a glow, metres from the eye they are gone at.
+ */
+export const FLY = {
+  layer: -7,
+  half: 0.6,
+  r: 0.018,
+  dust: 0.006,
+  each: 2,
+  far: 34,
+  color: [0.42, 0.85, 1.25] as Vec3,
+  gold: [0.9, 0.75, 0.48] as Vec3,
+} as const;
 
 /** Where the shuttle comes down: the exit's goal (shared/caves/places.ts), its beacons' ring, and the mast that calls it, by the wall. */
 export const PAD = { at: [11, 35, 52] as Vec3, r: 3, lamps: 6, mast: [10.4, 35, 47.7] as Vec3 };

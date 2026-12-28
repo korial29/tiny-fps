@@ -43,7 +43,8 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // Then 2 867 010 -> 2 583 093 (the user, 2026-12-28: "crystals of every colour"): the skin's quarter-metre faces near
   // the ways gone, nobody saw them (-840 000); in their place the great crystals, the canyon and its sky, the ferns, the
   // nest's eggs, webs and camp, the rocks round the fall.
-  caves: { all: 2583093, detail: 0 },
+  // 2026-12-28: the fireflies and the dust of the sunbeams, 134 cubes, in place of the crossed quads of the beams.
+  caves: { all: 2587917, detail: 0 },
 };
 
 /**

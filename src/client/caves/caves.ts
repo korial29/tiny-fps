@@ -13,7 +13,7 @@ import { NEAR, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
 import { GREEN, dayOf } from './day/data';
-import { raysOf } from './day/rays';
+import { fliesOf } from './day/flies';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { CAVES_SHADER } from './rock/glsl';
@@ -58,6 +58,30 @@ const broken = (p: Vec3, m: Vec3, light: number, pool: number, moss: number): Ro
   };
 };
 
+/**
+ * The light evened over the rock, `passes` times, each point half the mean of those beside it: worked out every half
+ * metre with rock in the way or not, it went from lit to dark along the faces' edges (2026-12-28).
+ */
+const smoothed = (light: Float32Array, quads: Uint32Array, passes: number) => {
+  const [sum, count] = [new Float32Array(light.length), new Uint8Array(light.length)];
+  for (let k = 0; k < passes; k++) {
+    sum.fill(0);
+    count.fill(0);
+    for (let q = 0; q < quads.length; q += 4) {
+      for (let e = 0; e < 4; e++) {
+        const [a, b] = [quads[q + e], quads[q + ((e + 1) % 4)]];
+        sum[a] += light[b];
+        sum[b] += light[a];
+        count[a]++;
+        count[b]++;
+      }
+    }
+    for (let i = 0; i < light.length; i++) {
+      light[i] += 0.6 * (sum[i] / (count[i] || 1) - light[i]);
+    }
+  }
+};
+
 /** The scenery, a part at a time, a yield between two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
@@ -75,6 +99,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       yield;
     }
   }
+  smoothed(light, quads, SKIN.even);
+  yield;
   const steps = createSteps(NEAR.tile);
   const pools: Pool[] = [];
   // Two floors one over the other are two tiles, the upper one put aside: the rock hides one from the other.
@@ -142,7 +168,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land,
     sky: [],
     sea,
-    smoke: raysOf(),
+    smoke: fliesOf(lamps),
     dressing: laySteps(steps, NEAR),
     lamps: createLights(lamps),
     grain: grain(),

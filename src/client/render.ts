@@ -586,7 +586,7 @@ export const createRenderer = (
             : undefined,
         )
         .then(s => T.antialias(mode, s))),
-    shadows: level => shadows.fine(level === 'fine'),
+    shadows: (level, later) => shadows.fine(level === 'fine', later),
     marks: scars.set,
     destroy() {
       late.stop();

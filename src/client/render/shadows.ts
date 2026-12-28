@@ -81,10 +81,11 @@ export const createShadows = (
     }
   };
   return {
-    fine: (on: boolean) => {
+    /** Renderer.shadows(): with the near window or not. */
+    fine: (on: boolean, later = false) => {
       fine = on;
       X.near(on);
-      P.flag(SHARP, on);
+      P.flag(SHARP, on, later);
     },
     /**
      * The maps for the view `vp` from an eye looking along `yaw`, the sun's of `sunM`, those of the lights `pk`

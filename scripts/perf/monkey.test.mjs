@@ -1,7 +1,8 @@
 // The monkey test of `npm run perf -- --monkey` (docs/PERFORMANCE.md, "Monkey testing"): its seeded plan,
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
-import { ARENA_MODES, HOLDER_NAMES, parseArgs, settle } from './args.mjs';
+import { SHADOW_LEVELS } from '../../src/client/render/cascade/levels.ts';
+import { ARENA_MODES, HOLDER_NAMES, SHADOW_NAMES, parseArgs, settle } from './args.mjs';
 import { monkeyArgs, pageUrl } from './monkey.mjs';
 import {
   groupTries,
@@ -14,7 +15,7 @@ import {
   worst,
 } from './monkey-report.mjs';
 import { isRts, rtsUrl } from './monkey-rts.mjs';
-import { CHROME_ARGS } from './run.mjs';
+import { CHROME_ARGS, pageUrl as spotUrl } from './run.mjs';
 import {
   DROP,
   Detector,
@@ -294,6 +295,24 @@ describe('monkey report', () => {
     expect(t).toContain('ship/climb | 3 near | boarded | 1,120,3 yaw 0.5 pitch 0.4 ship');
     expect(t).toContain('repeats 2/2 | /x/drop-t33.2.png');
     expect(monkeyText({ ...run, worst: [] })).toContain('no drop');
+  });
+});
+
+describe('--shadows (2026-12-28)', () => {
+  it('plays the standard ones unless told, and says so to the page whatever its default', () => {
+    expect(SHADOW_NAMES).toEqual([...SHADOW_LEVELS]);
+    expect(settle(parseArgs(['--monkey'])).shadows).toBe('standard');
+    const { shadows } = settle(parseArgs(['--monkey', '--shadows', 'fine']));
+    expect(shadows).toBe('fine');
+    expect(() => settle(parseArgs(['--shadows', 'soft']))).toThrow(/unknown shadows/);
+    const o = { url: '', map: 'landfall', game: 'ctf', seed: 1, t: 10, pixel: true, art: 1 };
+    expect(pageUrl({ ...o, shadows })).toMatch(/&shadows=fine$/);
+    expect(pageUrl({ ...o, shadows: 'standard' })).toMatch(/&shadows=standard$/);
+    expect(pageUrl({ ...o, game: 'tactics', shadows })).toMatch(/&shadows=fine$/);
+    const group = { map: 'highline', spots: [] };
+    expect(spotUrl({ url: '', group, shadows })).toContain('&shadows=fine');
+    expect(replayCmd({ ...o, shadows })).toMatch(/--to 12 --shadows fine$/);
+    expect(replayCmd({ ...o, shadows: 'standard' })).not.toContain('shadows');
   });
 });
 

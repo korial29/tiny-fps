@@ -23,7 +23,8 @@ export const CHROME_ARGS = [
 
 /**
  * The perf page of a group: its map and mode, the render, the grain, (--champion) the capital's
- * champion and the anti-aliasing (`base`: the renderer's own, whatever the kept choice); with
+ * champion the anti-aliasing (`base`: the renderer's own, whatever the kept choice) and, told, the sun's
+ * `shadows`; with
  * `generated`, the map's generated variant of that seed.
  */
 export const pageUrl = ({
@@ -34,9 +35,10 @@ export const pageUrl = ({
   champion = false,
   rank = 0,
   aa = 'base',
+  shadows,
   generated,
 }) =>
-  `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}${rank ? `&rank=${rank}` : ''}&aa=${aa}${generated === undefined ? '' : `&generated=${generated}`}`;
+  `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}${rank ? `&rank=${rank}` : ''}&aa=${aa}${shadows ? `&shadows=${shadows}` : ''}${generated === undefined ? '' : `&generated=${generated}`}`;
 
 /**
  * Plays `group` ({ map, spots, mode? }) on the page at `url`, `secs` a spot; with `events`, also the one-off
@@ -56,6 +58,7 @@ export const visit = async ({
   champion = false,
   rank = 0,
   aa = 'base',
+  shadows,
   generated,
 }) => {
   const b = new Browser(tmp, port, {
@@ -66,7 +69,10 @@ export const visit = async ({
   try {
     // `art` forces a grain (Low, 2, unless --art/--base-art say otherwise), so every run draws
     // the same grain whatever the player's kept choice.
-    await b.load(pageUrl({ url, group, pixel, art, champion, rank, aa, generated }), 240_000);
+    await b.load(
+      pageUrl({ url, group, pixel, art, champion, rank, aa, shadows, generated }),
+      240_000,
+    );
     const begun = await b.eval('perf.begin()', 240_000);
     const spots = {};
     const costs = {};

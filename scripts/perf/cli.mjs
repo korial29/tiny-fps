@@ -181,6 +181,7 @@ const main = async () => {
           generated: o.generated,
           art: variant === 'base' ? o.baseArt : o.art,
           aa: variant === 'base' ? 'base' : o.aa,
+          shadows: variant === 'base' ? 'standard' : o.shadows,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
         });

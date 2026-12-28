@@ -3,7 +3,7 @@ import { MAPS } from '../../shared/maps';
 import { build } from '../../shared/world';
 import highline from '../highline/highline';
 import { NAMES, twin } from './pixel/gbuffer';
-import { PIXEL, VISION, createPrograms } from './programs';
+import { PIXEL, SHARP, VISION, createPrograms } from './programs';
 
 /** The scene's programs over a context that does nothing, and the fragment shaders it compiled. */
 const programs = (gone?: () => boolean) => {
@@ -52,6 +52,21 @@ describe('the vision twins linked ahead (Programs.prime(), Renderer.wear())', ()
     P.use(P.land);
     expect(frags).toHaveLength(linked);
     expect(frags.filter(f => f.includes('#define VISION')).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('links the fine shadows with the pixel mode in one go when told it comes next', () => {
+    const { P, frags } = programs();
+    const plain = frags.length;
+    P.flag(SHARP, true, true);
+    expect(frags.length - plain).toBeLessThanOrEqual(1);
+    P.pix = [twin, NAMES];
+    P.flag(PIXEL, true);
+    const linked = frags.length;
+    [P.land, P.bodies, P.shade].forEach(P.use);
+    expect(frags).toHaveLength(linked);
+    expect(
+      frags.slice(plain).filter(f => f.includes('uniform vec4 Wn;')).length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
   /** The fragment shaders compiled by each step of behind(), to the end. */

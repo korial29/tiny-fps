@@ -89,8 +89,8 @@ export interface Programs {
   behind: () => boolean;
   /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
   see: (on: boolean) => void;
-  /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. */
-  flag: (flag: number, on: boolean) => void;
+  /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. With `later`, the others are linked by the flag() that comes next, before a frame. */
+  flag: (flag: number, on: boolean, later?: boolean) => void;
   /** The map's SceneryShader.evenShade: the pixel mode's occlusion without its steps. */
   even: boolean;
   /** The map's SceneryShader.bareRock: no line of the pixel mode on the map's own things. */
@@ -312,7 +312,7 @@ export const createPrograms = (
     return true;
   };
   /** Turns the frame's `flag` on or off, swapping the program in use for its twin at once. */
-  const flag = (f: number, on: boolean) => {
+  const flag = (f: number, on: boolean, later = false) => {
     const next = on ? mask | f : mask & ~f;
     if (next != mask) {
       mask = next;
@@ -322,7 +322,7 @@ export const createPrograms = (
         use(plain);
       }
       // A new render (the pixel mode): the visions' twins for it too.
-      if (f & LOOK) {
+      if (f & LOOK && !later) {
         prime(0);
       }
     }

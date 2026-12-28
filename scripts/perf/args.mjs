@@ -56,6 +56,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --aa <mode>           the anti-aliasing on the branch (?aa=): fxaa, msaa2, msaa4, smaa; default base, the
                         renderer's own from before the option (MSAA 4x classic, none in pixel art), which
                         the base always plays, so the numbers hold without the flag
+  --shadows <level>     the sun's shadows on the branch (?shadows=): standard (default) or fine, the monkey's
+                        too; the base always plays standard
   --game <mode>         the game mode the match plays (ctf, survival, deathmatch, zone, assassination, escort;
                         default ctf); its base numbers are cached apart
   --champion            Rules.champion = 3 as in conquest: the first foe bot is gold with his health bar
@@ -112,6 +114,8 @@ export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];
 
 /** The anti-aliasing modes (src/client/render/aa/data.ts AA_MODES) and `base`, the renderer's own. */
 export const AA_NAMES = ['base', 'fxaa', 'msaa2', 'msaa4', 'smaa'];
+/** The Shadows option's levels (src/client/render/cascade/levels.ts SHADOW_LEVELS). */
+export const SHADOW_NAMES = ['standard', 'fine'];
 
 /** A grain the Options tab offers (options/pixel.ts PIXEL_SIZES), else `fallback` when none is given. */
 const grain = (v, fallback) => {
@@ -281,6 +285,7 @@ export const settle = o => {
     rank: o.rank === undefined ? 0 : rankOf(o.rank),
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     aa: o.aa === undefined ? 'base' : list(o.aa, AA_NAMES, 'anti-aliasing')[0],
+    shadows: o.shadows === undefined ? 'standard' : list(o.shadows, SHADOW_NAMES, 'shadows')[0],
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),

@@ -13,6 +13,7 @@ import { LEVELS } from '../sfx/audio';
 import { look, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { aa, setAa } from '../options/aa';
 import { detail, setDetail } from '../options/detail';
+import { setShadows, shadows } from '../options/shadows';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -231,7 +232,7 @@ describe('createHud', () => {
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['true', 'false']);
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
       expect(parts[0].querySelectorAll('input[type=range]').length).toBe(MIXES.length);
-      expect(parts[1].querySelectorAll('select').length).toBe(4);
+      expect(parts[1].querySelectorAll('select').length).toBe(5);
       subs[1].click();
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'true']);
       expect(parts.map(p => p.hidden)).toEqual([true, false]);
@@ -275,6 +276,19 @@ describe('createHud', () => {
       expect(localStorage.getItem('tiny-fps:detail')).toBe('low');
       setDetail('high');
       expect(list.value).toBe('high');
+    });
+
+    it('has a Shadows list under Display (Standard, Fine), Standard by default, kept in step with setShadows()', () => {
+      show();
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Shadows]');
+      expect([...list.options].map(o => o.textContent)).toEqual(['Standard', 'Fine']);
+      expect(list.value).toBe('standard');
+      list.value = 'fine';
+      list.dispatchEvent(new Event('change'));
+      expect(shadows()).toBe('fine');
+      expect(localStorage.getItem('tiny-fps:shadows')).toBe('fine');
+      setShadows('standard');
+      expect(list.value).toBe('standard');
     });
 
     it('offers Ultra where the screen has more pixels than High draws, and keeps the choice', () => {

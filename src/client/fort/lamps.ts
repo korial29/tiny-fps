@@ -20,12 +20,10 @@ const aimOf = ({ yaw }: LampAt): Vec3 =>
     ? [0, -1, 0]
     : [-Math.sin(yaw) * Math.sin(LEAN), -Math.cos(LEAN), -Math.cos(yaw) * Math.sin(LEAN)];
 
-/** The lights of `lamps` near the eye, refilled each frame: the list and its lights are the same from one to the next. */
-export const createLamps = (
-  lamps: readonly LampAt[] = LAMPS,
-): ((eye: Vec3) => readonly Light[]) => {
-  const all = lamps.map(l => {
-    const { cone, range, color } = l.light ?? (l.room ? ROOM_LIGHT : YARD_LIGHT);
+/** The lamps' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
+export const createLamps = (): ((eye: Vec3) => readonly Light[]) => {
+  const all = LAMPS.map(l => {
+    const { cone, range, color } = l.room ? ROOM_LIGHT : YARD_LIGHT;
     const light: Light = {
       kind: LIGHT.SPOT,
       p: bulbOf(l),
@@ -61,9 +59,9 @@ export const createLamps = (
 };
 
 /** The lamps' heads: a bracket and a tin shade over a bulb on a wall, a caged tube under a ceiling. */
-export const heads = (out: number[], s: Stuff, lamps: readonly LampAt[] = LAMPS) => {
+export const heads = (out: number[], s: Stuff) => {
   const tin = s.of('soot', 1.2);
-  for (const l of lamps) {
+  for (const l of LAMPS) {
     const [bx, by, bz] = bulbOf(l);
     if (l.yaw === undefined) {
       const to = frame([bx, by, bz], 0);

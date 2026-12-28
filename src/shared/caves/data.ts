@@ -1,0 +1,54 @@
+// The caves' numbers (Rules.escape, docs/CAVES.md; the main session's proposal of 2026-12-28, to tune by
+// the user's play). Metres and host ticks.
+import { TICK_HZ } from '../constants/core';
+import type { ClassKey } from '../rank';
+import { ROLE } from '../kit';
+import type { PlayerInfo } from '../types';
+import type { Find, SceneDef } from './types';
+
+/** The arena it is played on (WorldDef.caves). */
+export const CAVES_MAP = 'caves';
+
+/** The rank his health comes from, whatever his profile's. */
+export const CAVES_RANK = 1;
+/** The rank whose weapons an ammunition pack fills, of those he carries: the second's (rank/data.ts UNLOCKS). */
+export const FOUND_RANK = 2;
+
+/** The finds that are weapons, and the bit of CavesState.found each sets. */
+export type WeaponFind = Extract<Find['kind'], 'first' | 'second'>;
+export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second: 2 };
+
+/** What each find gives a class, ids of UNLOCKS. The rifle comes with its grenades (rank/index.ts ARMS). */
+export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]: string[] } } = {
+  marine: { first: ['pistol'], second: ['rifle'] },
+  ninja: { first: ['katana'], second: ['shuriken'] },
+  hunter: { first: ['blades', 'pistol'], second: ['harpoon'] },
+  xeno: { first: [], second: [] },
+};
+
+/** Metres round a find where he takes it. */
+export const FIND_R = 1.2;
+
+/** The brood's level (Rules.botSkill). */
+export const CAVES_SKILL = 1;
+/** Players the room holds at most, he and the fallen counted, and of the brood up at once. */
+export const CAVES_FIELD = 15;
+export const BROOD_UP = 10;
+
+/** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
+export const CAVES_DOWN = 4;
+
+/** Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting. */
+export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
+  latched: 8 * TICK_HZ,
+  ceiling: 5 * TICK_HZ,
+};
+export const SKIP_AFTER = TICK_HZ / 2;
+
+/** The looks of the lost squad's men, the ambushes' zombies, in turn. */
+export const SQUAD: readonly Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>[] = [
+  { role: ROLE.MARINE, tone: 0, hair: 0 },
+  { role: ROLE.MARINE, body: 1, tone: 2, hair: 1 },
+  { role: ROLE.MARINE, tone: 3, hair: 2 },
+  { role: ROLE.MARINE, body: 1, tone: 1, hair: 0 },
+];

@@ -26,6 +26,7 @@ import { lairsOf } from '../survival/lairs';
 import { campsOf } from '../respawn/camp';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
+import { tend } from './caves';
 import { vipKeys } from './vip';
 import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
@@ -578,6 +579,11 @@ export const thinking = {
    * owed (room/escort.ts) come first and never leave to make room: the others fill what is left.
    */
   fill(this: Room, want: number = this.wanted()): void {
+    // The caves' brood comes with its ambushes alone (room/caves.ts).
+    if (this.ctf.caves) {
+      tend(this);
+      return;
+    }
     if (isSurvival(this.rules)) {
       this.muster(want);
       return;

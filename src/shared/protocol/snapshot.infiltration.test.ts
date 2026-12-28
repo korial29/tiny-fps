@@ -88,29 +88,4 @@ describe('snapshot: the infiltration', () => {
     ticks(room, 2);
     expect(snap(conn).sneak).toMatchObject({ alert: ALERT.CALM, lives: 3, seen: false });
   });
-
-  it('carries the escape in one byte more, in its frames alone', () => {
-    const lamps = [{ x: 1, y: 2, z: 3, lit: true }];
-    const weak = [{ blows: 1, open: false }];
-    const plain = encodeSnapshot(frame({ sneak: { ...sneak, lamps, weak } }));
-    for (const part of PARTS) {
-      for (const step of [0, 1, 2, 3, 4, 5] as const) {
-        for (const found of [0, 1, 3]) {
-          for (const more of [{}, { lamps }, { lamps, weak }]) {
-            const s = { ...sneak, ...more, escape: { step, found } };
-            const got = decodeSnapshot(encodeSnapshot(frame({ ...part, sneak: s })))!.sneak!;
-            expect(got).toEqual({ ...s, doubt: expect.closeTo(0.6, 2) });
-          }
-        }
-      }
-    }
-    const on = encodeSnapshot(
-      frame({ sneak: { ...sneak, lamps, weak, escape: { step: 5, found: 3 } } }),
-    );
-    expect(new Uint8Array(on).slice(0, -1)).toEqual(new Uint8Array(plain));
-    expect(on.byteLength).toBe(plain.byteLength + 1);
-    // A step that does not exist is no frame.
-    new Uint8Array(on)[on.byteLength - 1] = 0xe0 | (6 << 2);
-    expect(decodeSnapshot(on)).toBeNull();
-  });
 });

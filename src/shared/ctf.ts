@@ -27,8 +27,8 @@ import { Throne } from './boss/match';
 import { isAssault } from './assault';
 import { isInfiltration } from './infiltration';
 import { Sneak } from './infiltration/match';
-import { isEscape } from './escape';
-import { Escape } from './escape/match';
+import { isCaves } from './caves';
+import { Caves } from './caves/match';
 import { Assault } from './assault/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
@@ -114,8 +114,8 @@ export class Ctf {
    * officer's downs. Absent in the other modes, and on a map with no fort (WorldDef.fort).
    */
   public sneak?: Sneak;
-  /** The escape's (escape/), `sneak` itself; absent in every other infiltration. */
-  public escape?: Escape;
+  /** The caves (caves/): the ambushes and the scenes on the host. Absent in every other game. */
+  public caves?: Caves;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -134,10 +134,10 @@ export class Ctf {
       this.boss = new Throne(rules.seed, bossOf(rules.boss));
     }
     if (isInfiltration(rules) && world.def.fort) {
-      if (isEscape(rules) && world.escape) {
-        this.escape = new Escape(world.def.fort, world.escape, rules.escapeStep);
-      }
-      this.sneak = this.escape ?? new Sneak(world.def.fort, rules.seed);
+      this.sneak = new Sneak(world.def.fort, rules.seed);
+    }
+    if (isCaves(rules) && world.caves) {
+      this.caves = new Caves(world.caves, rules.escapeStep);
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);
@@ -309,6 +309,7 @@ export class Ctf {
     this.boss?.reset();
     this.assault?.reset();
     this.sneak?.reset();
+    this.caves?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
@@ -339,7 +340,7 @@ export class Ctf {
   /** The part of a snapshot that is the match's. */
   public wire(): Pick<
     Snapshot,
-    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault' | 'sneak'
+    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault' | 'sneak' | 'caves'
   > {
     return {
       score: [...this.score],
@@ -351,6 +352,7 @@ export class Ctf {
       ...(this.boss ? { boss: this.boss.wire() } : {}),
       ...(this.assault ? { assault: this.assault.wire() } : {}),
       ...(this.sneak ? { sneak: this.sneak.wire(this.world.weak) } : {}),
+      ...(this.caves ? { caves: this.caves.wire() } : {}),
     };
   }
 
@@ -406,8 +408,8 @@ export class Ctf {
       !!this.vip?.done(this.rules.scoreLimit) ||
       !!this.assault?.done ||
       scores.some(s => s >= this.rules.scoreLimit) ||
-      // The escape has no clock.
-      (!this.escape && --this.clock <= 0)
+      // The caves have no clock.
+      (!this.caves && --this.clock <= 0)
     ) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;

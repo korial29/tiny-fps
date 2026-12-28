@@ -105,7 +105,7 @@ export interface Kit {
   racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
-  /** The escaping player's (escape/kit.ts): his spawns give what he has found, not his rank's weapons. */
+  /** The exile's in the caves (caves/kit.ts): his spawns give what he has found, not his rank's weapons. */
   captive?: true;
   /**
    * The xeno's body: claws and a tail for weapons (PUNCHES from BLOW.CLAW_L), clinging to the

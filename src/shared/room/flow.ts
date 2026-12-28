@@ -5,8 +5,8 @@ import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { isZone } from '../zone';
 import { zoneOf } from '../zone/place';
 import { ROLE, kitOf } from '../kit';
-import { ESCAPE_RANK } from '../escape/data';
-import { playerKit } from '../escape/kit';
+import { CAVES_RANK } from '../caves/data';
+import { playerKit } from '../caves/kit';
 import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
 import { perksFrom } from '../perks';
@@ -79,7 +79,10 @@ export const flowing = {
       t: 'end',
       score: this.ctf.score,
       players: tally,
-      ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
+      // The caves have no wave to tell.
+      ...(isSurvival(this.rules)
+        ? { ...(this.ctf.caves ? {} : { wave: this.wave }), lost: this.ctf.lost }
+        : {}),
       ...(isDeathmatch(this.rules) ? { top: this.ctf.top() } : {}),
       ...(this.ctf.hit || this.ctf.vip || this.ctf.boss || this.ctf.assault
         ? { win: this.ctf.winner() }
@@ -101,6 +104,12 @@ export const flowing = {
     this.calm();
     // A rank won or lost on the end screen brings an escort in or sends it out for the new match.
     let all = players;
+    if (this.ctf.caves) {
+      // The last match's brood is gone.
+      this.fill();
+      this.roster();
+      all = this.players();
+    }
     if (players.filter(isEscort).length !== owners(this, players).length) {
       this.fill();
       this.roster();
@@ -142,8 +151,8 @@ export const flowing = {
       this.fill(Math.min(this.wanted(), this.players().length) - 1);
     }
     const players = this.players();
-    // The infiltration's player is alone (the user, 2026-12-28).
-    const taken = !!this.ctf.sneak && !bot && players.some(p => !p.bot);
+    // The infiltration's player is alone (the user, 2026-12-28), and the caves'.
+    const taken = (!!this.ctf.sneak || !!this.ctf.caves) && !bot && players.some(p => !p.bot);
     if (taken || players.length >= this.rules.maxPlayers) {
       conn.send(JSON.stringify({ t: 'full' } satisfies ServerText));
       return;
@@ -178,10 +187,10 @@ export const flowing = {
     const rank =
       bot && picked.rank === undefined
         ? botRank(this.rules.botSkill ?? SKILL)
-        : this.ctf.escape
-          ? ESCAPE_RANK
+        : this.ctf.caves
+          ? CAVES_RANK
           : rankFrom(picked.rank);
-    const perks = bot || this.ctf.escape ? undefined : perksFrom(picked.perks);
+    const perks = bot || this.ctf.caves ? undefined : perksFrom(picked.perks);
     const player: Player = {
       conn,
       info: {

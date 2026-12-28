@@ -1,0 +1,82 @@
+// The caves on the host (docs/CAVES.md): what each ambush has sent, whose each of the brood is, and the
+// scenes played. How far he is is the world's (state.ts); who comes in and when, the room's (room/caves.ts).
+import { FOUND } from './data';
+import { has, plus } from './state';
+import type { CavesState, CavesWire } from './state';
+import { PART } from './types';
+import type { Part } from './types';
+
+/** An ambush under way: how many it has sent, and the tick the next may come. */
+export interface Run {
+  on: boolean;
+  sent: number;
+  next: number;
+}
+
+const idle = (): Run => ({ on: false, sent: 0, next: 0 });
+
+export class Caves {
+  /** How far he is: the world's own (World.caves). */
+  public readonly state: CavesState;
+  /** He has played: until then the room waits for him (room/caves.ts waits()), for he joins behind a menu. */
+  public awake = false;
+  /** Each ambush, by its place in CavesDef.ambushes. */
+  public runs: Run[] = [];
+  /** The ambush each of the brood came with, by id. */
+  public owner = new Map<number, number>();
+  /** The scenes played this match, a bit each. */
+  public played = 0;
+  /** The keys of his last input in the cinematic, undefined before its first; and whether a new press skips it. */
+  public keys?: number;
+  public skip = false;
+  /** CavesState.returns when the room last looked. */
+  public seen = 0;
+  private readonly from: Part;
+
+  /** `from`: the part it starts at (Rules.escapeStep). */
+  public constructor(state: CavesState, from = 0) {
+    this.state = state;
+    this.from = Math.max(0, Math.min(PART.ASCENT, Math.floor(from) || 0)) as Part;
+    this.reset();
+  }
+
+  /** A new match: the part it starts at, with the weapons found by then and what comes before it over. */
+  public reset(): void {
+    const { state, from } = this;
+    const before = (l: readonly { part: Part }[]) =>
+      l.reduce((m, { part }, i) => (part < from ? plus(m, i) : m), 0);
+    state.part = from;
+    // The first lies in the PIT, the second in the CRYSTALS.
+    state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.CRYSTALS ? FOUND.second : 0);
+    state.taken = 0;
+    state.done = before(state.def.ambushes);
+    state.held = false;
+    [state.scene, state.t] = [-1, 0];
+    this.played = before(state.def.scenes);
+    this.runs = state.def.ambushes.map(idle);
+    this.owner.clear();
+  }
+
+  /**
+   * He is back from a death: an ambush of the current part that was not over starts afresh when he steps
+   * into its zone again; one he had left behind under way is over.
+   */
+  public again(): void {
+    const { state } = this;
+    this.runs.forEach((r, i) => {
+      if (r.on && !has(state.done, i)) {
+        if (state.def.ambushes[i].part < state.part) {
+          state.done = plus(state.done, i);
+        }
+        Object.assign(r, idle());
+      }
+    });
+    state.held = false;
+    this.owner.clear();
+  }
+
+  public wire(): CavesWire {
+    const { part, found, taken, done, held, scene, t } = this.state;
+    return { part, found, taken, done, held, scene, t };
+  }
+}

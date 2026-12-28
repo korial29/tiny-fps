@@ -3,7 +3,6 @@
 // view (glsl.ts), its shadow map's matrix among it. Nothing is allocated from one frame to the next.
 import { LAMP_R } from '../../../shared/infiltration/data';
 import { PLACES } from '../../../shared/fort/places';
-import type { Searchlight } from '../../../shared/infiltration/types';
 import type { Pool } from '../../../shared/infiltration/pools';
 import type { Vec3 } from '../../mesh';
 import type { Search } from '../../render/scene';
@@ -86,11 +85,8 @@ export const beamProj = (m: Float32Array, o: number, h: Vec3, p: Vec3, r: number
   m[o + 15] = -df;
 };
 
-/** The map's `lights`, the fort's unless told, `pal` its palette (render/level.ts): their pieces are made here, at the map's load. */
-export const createSearch = (
-  pal: Vec3[],
-  lights: readonly Searchlight[] = PLACES.searchlights ?? [],
-): Search => {
+/** The searchlights of the fort, `pal` its palette (render/level.ts): their pieces are made here, at the map's load. */
+export const createSearch = (pal: Vec3[]): Search => {
   /** A piece of a lamp at the origin, its glass to -z. */
   const made = (name: string, build: (v: number[]) => void) =>
     mesh(`fort:${name}`, out => {
@@ -105,7 +101,7 @@ export const createSearch = (
   const yoke = made('yoke', v => lampYoke(stuffOf(v, pal), at));
   const lit = made('lamp', v => lampHead(v, stuffOf(v, pal), at, LAMP_HEAD.glow));
   const dark = made('lamp out', v => lampHead(v, stuffOf(v, pal), at, GLASS_OUT));
-  const lamps = lights.slice(0, BEAMS).map(({ at: t, sweep }) => {
+  const lamps = (PLACES.searchlights ?? []).slice(0, BEAMS).map(({ at: t, sweep }) => {
     // Before the first snapshot: at rest, out, turned to the middle of its way.
     const [a, b] = [sweep[LAMP_AIM], sweep[LAMP_AIM + 1]];
     const rest: Vec3 = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2];

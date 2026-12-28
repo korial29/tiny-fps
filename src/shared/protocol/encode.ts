@@ -24,6 +24,7 @@ import {
   toPitch,
   toTurn,
 } from './wire';
+import { cavesBytes, writeCaves } from './caves';
 import { sneakBytes, writeSneak } from './infiltration';
 import { SNAP_ZONE, writeZone } from './zone';
 import { bossBytes, writeBoss } from './boss';
@@ -53,15 +54,16 @@ export function encodeSnapshot(
     assaultBytes(s.assault);
   const doors = s.doors ?? [];
   const st = s.station;
-  const sneak = s.sneak;
-  const gate = doors.length || st || sneak ? 1 + Math.ceil(doors.length / 2) : 0;
+  const { sneak, caves } = s;
+  const gate = doors.length || st || sneak || caves ? 1 + Math.ceil(doors.length / 2) : 0;
   const v = new DataView(
     new ArrayBuffer(
       tail +
         (balls.length || gate ? 1 + SNAP_BALL * balls.length : 0) +
         gate +
         (st ? 2 : 0) +
-        sneakBytes(sneak),
+        sneakBytes(sneak) +
+        cavesBytes(caves),
     ),
   );
   v.setUint8(0, MSG_SNAPSHOT);
@@ -261,6 +263,9 @@ export function encodeSnapshot(
   }
   if (sneak) {
     writeSneak(v, v.byteLength - sneakBytes(sneak), sneak);
+  }
+  if (caves) {
+    writeCaves(v, caves);
   }
   return v.buffer;
 }

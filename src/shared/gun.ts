@@ -30,7 +30,7 @@ import {
   RING_COST,
 } from './constants/guns';
 import { FFA } from './deathmatch';
-import { progress } from './escape/step';
+import { progress } from './caves/step';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
 import { CUTS, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
 import { EXEC, GLORY_DASH, GLORY_TICKS, BLOW, PUNCHES, TAILS } from './constants/health';
@@ -211,9 +211,9 @@ const act = (
   p.pressed = !!(i.keys & KEY.FIRE);
   // The racks, and nothing carried past the kit (gun/racks.ts).
   restock(p, w, kit, armed);
-  // The escape's finds and steps (escape/): his alone, not the guards'.
-  if (kit.captive && w.escape && armed) {
-    progress(p, w.escape, kit);
+  // The caves' finds and parts (caves/): his alone, not the brood's.
+  if (kit.captive && w.caves && armed) {
+    progress(p, w.caves, kit);
   }
   const gear = kit.gear;
   const ninja = !!kit.ninja;
@@ -266,7 +266,7 @@ const act = (
     p.flak! >= 0,
     p.rockets! >= 0,
   ];
-  // The Hunter has no fists (the user, 2026-11-23; bare he strikes with them, in the escape alone, `hand` -1): KEY.FISTS picks his pistol instead
+  // The Hunter has no fists (the user, 2026-11-23; bare he strikes with them, in the caves alone, `hand` -1): KEY.FISTS picks his pistol instead
   // (the user, 2026-11-26), and his blades come first when the choice is not his. RAIL and RIFLE
   // together ask for the flak shotgun (KEY.RAIL), BLADE and RAIL without RIFLE for the rocket launcher.
   const want =

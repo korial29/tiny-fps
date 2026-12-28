@@ -3,7 +3,6 @@
 // No DOM, no Node API.
 
 import type { CavesDef } from './caves/types';
-import type { EscapeDef } from './escape/types';
 import type { FortDef } from './infiltration/types';
 import type { OpenDef } from './gen/open/types';
 import { raise, trace } from './relief';
@@ -16,8 +15,8 @@ import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
-import { escapeOf } from './escape/state';
-import type { EscapeState } from './escape/state';
+import { cavesOf } from './caves/state';
+import type { CavesState } from './caves/state';
 
 type Vec3 = [number, number, number];
 
@@ -137,8 +136,8 @@ export interface WorldDef {
   fog?: [r: number, g: number, b: number, density: number];
   /** The share of GRAVITY that pulls the players down. Absent: 1. */
   gravity?: number;
-  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps), or the Dictator's jails (their lamps and the lava under them). Absent: the city. */
-  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'cells';
+  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps). Absent: the city. */
+  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort';
   /** Whether the runners wear space helmets, with the pack on the back, its hose and the breath. */
   helmets?: boolean;
   /** Whether the runners wear armour over a grey suit: white with space helmets, else in the team's colour. */
@@ -218,8 +217,6 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
-  /** The escape's steps, finds and way out (escape/types.ts): the cells' map alone, beside its `fort`. */
-  escape?: EscapeDef;
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
 }
@@ -244,8 +241,8 @@ export interface World {
    * closed one's is in the grid, an open one's is not (setSolid()). Absent: none.
    */
   weak?: WeakState[];
-  /** How far the escape is (WorldDef.escape, escape/state.ts). Absent: every other map. */
-  escape?: EscapeState;
+  /** How far he is in the caves (WorldDef.caves, caves/state.ts). Absent: every other map. */
+  caves?: CavesState;
   /**
    * A ranked room's world (Rules.ranked, conquest; the user, 2026-12-16): the rank gives the
    * weapons, so no rack is drawn, taken or sought by a bot, and WorldDef.rankPlates are laid.
@@ -324,7 +321,7 @@ export const build = (from: WorldDef, cell = CELL): World => {
     ...(def.relief ? { relief: raise(def.relief) } : {}),
     ...(def.doors ? { doors: def.doors.map(() => ({ open: 0, wait: 0 })) } : {}),
     ...(def.fort?.weak?.length ? { weak: weakOf(def) } : {}),
-    ...(def.escape ? { escape: escapeOf(def) } : {}),
+    ...(def.caves ? { caves: cavesOf(def) } : {}),
   };
 };
 

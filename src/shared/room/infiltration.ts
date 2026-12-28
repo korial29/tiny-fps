@@ -3,7 +3,6 @@
 // shown. The guards know the player by Sneak (infiltration/match.ts) alone: watchSight() is where the
 // room keeps him from their bots.
 import { ATTACKERS, DEFENDERS } from '../assassination/data';
-import { GUARD_ROLES } from '../boss/data';
 import { flanksOf, orderOf, startOf } from '../bot/infiltration';
 import type { Seen, Sight, Squad } from '../bot';
 import { NADE, RAIL_RANGE } from '../constants/guns';
@@ -92,16 +91,13 @@ export const station = (room: Room): void => {
 /**
  * The bots in and out (Room.fill() in this mode): the officer, his bodyguards, then the guards, of the
  * holder's classes (Rules.botRoles) and ranks (Rules.botRankSpread), with the player in; none without.
- * The escape's are guards alone, of the Dictator's classes.
  */
 export const garrison = (room: Room): void => {
   const lead = room.players().some(p => !p.bot);
-  const { escape } = room.ctf;
-  const want = escape?.size ?? GARRISON;
   for (;;) {
     const players = room.players();
     const bots = players.filter(p => p.bot);
-    const out = lead && bots.length <= want ? undefined : bots.at(-1);
+    const out = lead ? undefined : bots.at(-1);
     if (out) {
       room.peers.delete(out.conn);
       room.ctf.leave(out.info.id);
@@ -109,14 +105,12 @@ export const garrison = (room: Room): void => {
       continue;
     }
     const n = bots.length;
-    if (!lead || n >= want || players.length >= room.rules.maxPlayers) {
+    if (!lead || n >= GARRISON || players.length >= room.rules.maxPlayers) {
       break;
     }
-    const role = escape
-      ? GUARD_ROLES[n % GUARD_ROLES.length]
-      : (room.fixedRole(players, undefined, false, n) ?? BOT_ROLES[n % BOT_ROLES.length]);
+    const role = room.fixedRole(players, undefined, false, n) ?? BOT_ROLES[n % BOT_ROLES.length];
     const rank = room.spreadRank(players, undefined, false);
-    const name = escape || n > BODYGUARDS ? 'Guard' : n ? 'Bodyguard' : 'Officer';
+    const name = n === 0 ? 'Officer' : n <= BODYGUARDS ? 'Bodyguard' : 'Guard';
     // What the room sends a bot is of no use: it reads the room itself.
     const conn: Conn = { send: () => undefined };
     room.peers.set(conn, null);

@@ -18,16 +18,33 @@ It is full of xenomorphs, and we look for the surface."
 
 Everything else is the main session's proposal, to tune by the user's play.
 
+## The look (the user, 2026-12-28, after playing)
+
+Reference: the caves of the game "Revenant" (1999), which the user loves: coloured, varied, with bright green grass
+and mushrooms at times. Its spirit is taken, never its assets.
+
+- **Full day outside**: sun, no night. The shafts at the start let real sunbeams in, and the ground under a shaft is
+  lit as by the sun: a bright pool with a soft edge, dust in the beam.
+- A **light limestone** for the rock, to try in place of the dark one; the coloured lights play on it.
+- One even texture over the walls, and **no shadow or texture artefact** on them.
+- More **recesses** in the rock, and shapes that recall a **flow**: draperies and tiers of flowstone. Today it looks
+  like "a mushroom of rock".
+- **Blocks of stone in the walls** everywhere, after the stalagmites of the reference (the user's own picture of the
+  shape did not reach us).
+- **Crystals in the walls**, blue, yellow, purple, green, red and white, that light the way on.
+- **Light blue fireflies** in the air.
+- The **rifle** (the second weapon) is found **before the first xenomorphs**. This moves it out of `CRYSTALS`.
+
 ## The way up (about 10 minutes the first time)
 
-| Part       | Place                                         | What happens                                                              |
-| ---------- | --------------------------------------------- | ------------------------------------------------------------------------- |
-| `PIT`      | the shaft he was thrown down; moss, a sunbeam | bare hands; a dead marine and the first weapon, then two crawlers         |
-| `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes  |
-| `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                            |
-| `CRYSTALS` | a tall cavern of crystals of every colour     | the second weapon; scene `ceiling`, then they drop: the first big fight   |
-| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall |
-| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, fights or runs |
+| Part       | Place                                         | What happens                                                                                                                  |
+| ---------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `PIT`      | the shaft he was thrown down; moss, a sunbeam | bare hands; a dead marine and the first weapon, then two crawlers                                                             |
+| `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes; then the second weapon, before the first xenomorphs |
+| `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                                                                                |
+| `CRYSTALS` | a tall cavern of crystals of every colour     | scene `ceiling`, then they drop: the first big fight                                                                          |
+| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall                                                     |
+| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, fights or runs                                                     |
 
 The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
 

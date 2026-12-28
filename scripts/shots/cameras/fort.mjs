@@ -3,6 +3,16 @@
 // result; add a camera under a new name instead. Eyes stand 1.6 m over the floor, 0.9 m crouched.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
+/**
+ * A view of a way in, three times (demo/shots-weak.ts): `name`, its weak spot shut between two pulses; `nameLit`,
+ * at the blink's top; `nameOpen`, broken.
+ */
+const way = (name, eye, at, fov) => ({
+  [name]: { ...free(eye, at, fov), weak: { pulse: 0 } },
+  [`${name}Lit`]: { ...free(eye, at, fov), weak: { pulse: 0.5 } },
+  [`${name}Open`]: { ...free(eye, at, fov), weak: { open: true } },
+});
+
 export default {
   kind: 'map',
   page: {
@@ -89,5 +99,27 @@ export default {
     lorryRear: free([-7.6, 1.7, 29], [-10.7, 1.2, 23.4]),
     lorryDoor: free([-7.2, 1.5, 19.4], [-9.4, 1.2, 20]),
     lorryFar: free([0.4, 1.6, 15.8], [-10.7, 1.1, 21.6]),
+    // The ways in (the user, 2026-12-28: harder, more discreet, closed by what one breaks). The cracked wall: from
+    // the strip 21 m off, from between the rocks, from the yard. The window: the climb from the strip, from under it,
+    // from the cornice, from the loft; the loft from the roofs. The grate: crouched in the tunnel, and from the pit.
+    ...way('wallFar', [42.6, 1.6, 19.5], [35, 1.4, 0]),
+    ...way('wallNear', [39.6, 1.6, 0.7], [35, 1.15, 0.2]),
+    ...way('wallYard', [26.4, 1.6, 4.4], [34, 1.2, 0]),
+    ...way('climb', [-46, 1.6, 19], [-35, 4, 12.4]),
+    ...way('climbUnder', [-41, 1.6, 14.6], [-35, 5.2, 11]),
+    ...way('cornice', [-35.45, 6.6, 13.2], [-35.05, 6, 10], 80),
+    ...way('loft', [-31, 5.6, 8.9], [-34.8, 5.6, 10.6]),
+    ...way('loftRoof', [-23.6, 5.6, 14], [-32.4, 5.4, 10]),
+    ...way('grate', [-26, -1, -27.3], [-20.5, -1.2, -27.2]),
+    ...way('gratePit', [-14.8, -0.7, -27], [-20.5, -1.2, -27.2]),
+    // Struck: the wall after two blows, the grate after one; the debris a fifth of a second after the break.
+    wallStruck: { ...free([38, 1.6, 0.9], [35, 1.1, 0.2]), weak: { blows: [2, 0, 1], pulse: 0 } },
+    grateStruck: {
+      ...free([-23, -1, -27.3], [-20.5, -1.2, -27.2]),
+      weak: { blows: [2, 0, 1], pulse: 0 },
+    },
+    // The strip each is come to by: from the start's side to the east wall, along the west one.
+    stripEast: free([44, 1.6, 27], [36, 1.4, 0]),
+    stripWest: free([-41.5, 1.6, 31], [-36, 3, 6]),
   },
 };

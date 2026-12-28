@@ -55,8 +55,8 @@ Everything below is the main session's proposal, to tune by the user's play.
 
 - A closed compound of about 70 × 70 m by night: high walls, watchtowers, yard, barracks, the
   officer's building on two floors. Moonlight, warm lamps that leave wide dark ways between them.
-- Four entries (closed ones: see The weak spots): the guarded gate, a breach in the wall, a sewer, a way over the roofs
-  by parkour. Each class can take each one, bar none.
+- Four entries (closed ones: see The weak spots): the guarded gate, a cracked stretch of the east wall, a sewer, the
+  window of a loft up the west wall. Each class can take each one, bar none.
 - Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
 - Dark, but readable: the player always tells floor, wall and guard apart.
 
@@ -83,11 +83,11 @@ The user: "go over the architecture of the buildings and scenery again: round it
 to the roofs go. Beside the guarded gate, every way in is closed by a weak spot (`FortDef.weak`) that the
 player finds and breaks. This replaces "none marked": the user asks for a light yellow blink.
 
-| Kind | Replaces | Broken by | Heard, quietly broken |
-|---|---|---|---|
-| `wall`, cracked | the open breach | 3 melee blows | 14 m each blow |
-| `window` | the platform and the low wall | 1 melee blow, crouched | 4 m (standing: 14 m) |
-| `grate`, rusted | the open sewer | 2 melee blows | 8 m each blow |
+| Kind            | Replaces                      | Broken by              | Heard, quietly broken |
+| --------------- | ----------------------------- | ---------------------- | --------------------- |
+| `wall`, cracked | the open breach               | 3 melee blows          | 14 m each blow        |
+| `window`        | the platform and the low wall | 1 melee blow, crouched | 4 m (standing: 14 m)  |
+| `grate`, rusted | the open sewer                | 2 melee blows          | 8 m each blow         |
 
 - A shot, a rocket or a bomb breaks any of them at once, with the noise it already makes (`SHOT_HEARD`).
 - Closed, a weak spot stops bodies, shots, sight and light; a window lets sight and light through.
@@ -98,6 +98,14 @@ player finds and breaks. This replaces "none marked": the user asks for a light 
   and in plain sight only, faint enough to be missed at a run. Gone once broken.
 - No way in is walked into: each asks for a detour, a climb or a crouch, and a guard's round or a pool
   goes by it, with a moment to break it unseen.
+- Where they are (`src/shared/fort/data.ts`, `CRACKED`, `LOFT`, `SEWER.grate`). East: no road leads to the cracks;
+  between two rocks and scrub, seen from close up only. West: a jump and a grab to a corbel (3.2 m), a leap to a
+  cornice 0.5 m wide (5 m), along it to the window; a loft over the barracks behind it, its door on the roofs. Sewer: the
+  grate is 14 m down the tunnel, crouched all the way, out of sight of the start.
+- With every round walked at once, a player neither seen, heard nor lit has at each, at the longest: 14 s at the
+  wall, 33 s at the window, 8 s at the grate (`src/shared/fort/weak.test.ts` holds 4 s).
+- Two rounds are walked whatever the seed (`Round.always`): one stands before the gate, so that it is never the easy
+  way, one goes under the window along the west wall.
 
 ## The mentor
 
@@ -141,6 +149,10 @@ before leaving; samples for the user to pick from.
   blasts, and the text `{ t: 'weak', k, kind, at, open? }` at each blow and at the break. The page plays the
   player's own blows ahead, after the snapshot's state (`predict.ts`); a shot's break waits for the host. The page reads
   `Predictor.weak()`. The bots' map is built once with all of them open; a closed one bars its own floors (`barred()`).
+- The weak spots drawn: `src/client/fort/weak/`, in the fort's chunk, from `CtfScene.weak`: a piece of the store for each
+  number of blows and one broken, made at the load, drawn by the map's program (`Fill.mapPieces`) so that the
+  cracked stretch is lit as the wall round it. The blink is a self-lit line in the cracks or on the bars and one point light;
+  the debris 26 chips at the break, 7 at a blow. The sounds go in `Night.weak()` (`src/client/sfx/night/`), empty until then.
 - Placing a weak spot: a box that fills its opening flush with the wall, 0.3 to 1 m thick, 1 m from the next. An
   opening to walk through is 1.2 m wide at least and 1.9 m high (1 m crouched, for a grate). A window's sill is at most
   1.4 m over the floor on the side he strikes from (`LOW_H` + `ARM_UP`), or a crouched blow misses it. Eight at most.

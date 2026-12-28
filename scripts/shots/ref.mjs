@@ -54,6 +54,7 @@ export const HARNESS_FILES = [
   'demo/shots-held.ts',
   'demo/shots-raid.ts',
   'demo/shots-lamps.ts',
+  'demo/shots-weak.ts',
   'demo/shots-machine.ts',
   'demo/shots-dread.ts',
   'demo/shots-duel.ts',

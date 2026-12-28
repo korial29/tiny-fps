@@ -74,6 +74,8 @@ export type Fly = {
   landing?: number;
   /** The night fort's searchlights (CtfScene.pools, demo/shots-lamps.ts) `t` seconds along their ways at the first frame, `out` those shot out: none lit when absent. */
   lamps?: { t: number; out?: number[] };
+  /** Its weak spots (CtfScene.weak, demo/shots-weak.ts): the melee blows each took, or all broken, `after` seconds on, the clock held at the share `pulse` of the blink's period (0.5 its top); whole and without a blink when absent. */
+  weak?: { blows?: number[]; open?: boolean; after?: number; pulse?: number };
   /** The team that holds the landing's bunkers (CtfScene.holder, beachhead/banners.ts): no banner when absent. */
   holder?: number;
   /**

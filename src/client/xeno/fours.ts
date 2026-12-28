@@ -34,6 +34,7 @@ import {
   STANCE,
   MID,
   STRAY,
+  STRIKES,
   NECK_UP,
   TURNING,
 } from './data/fours';
@@ -128,14 +129,14 @@ export const createFours = (): Fours => {
     // Under a ceiling and on its way down off it (the caves' brood).
     const hung = hang.on;
     hang.update(p, dt, live && !fresh ? { S, O: O0, paws: paws.map(w => w.now) } : undefined, rock);
-    // Once it has struck on its way down it lands on its feet, not back on its claws.
+    // On its way down off a ceiling the slash takes half of it over: its trunk and its claws stay ahead of it.
     spent = hang.on && air && (spent || claws);
     const want =
       (hang.limp || ((cling || fast || hang.on) && !p.down)) && !p.stun && !claws && !spent;
     if (fresh) {
       [sp[0], sp[1], sp[2], sp[3]] = [+want, 0, +(air || wet), 0];
     } else {
-      damp(sp, 0, +want, hang.on && want ? 20 : 9, dt);
+      damp(sp, 0, spent ? STRIKES : +want, hang.on && want ? 20 : 9, dt);
       damp(sp, 2, +(air || wet), 10, dt);
     }
     if (hung && !hang.on && !want) {

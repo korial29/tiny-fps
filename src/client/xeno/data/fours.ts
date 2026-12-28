@@ -54,3 +54,5 @@ export const STRAY = 0.35;
  * shoulders on all fours, its dome's rear into the dorsal tubes).
  */
 export const NECK_UP = 0.5;
+/** How much of its own pose a body falling off a ceiling keeps as it slashes, and till it lands (hang/). */
+export const STRIKES = 0.4;

@@ -7,8 +7,11 @@
  * Never two at even beats: a big cat's walk, each hind paw a little before the fore one of its side.
  */
 export const AT = [0.06, 0.52, 0.31, 0.8];
-/** Where each pair grips, ahead of the middle of the body and out to its side; how much farther behind the hind one waits. */
-export const HOME = { hind: [-0.93, 0.32], fore: [0.46, 0.3], waits: 0.05 };
+/**
+ * Where each pair grips on the move, ahead of the middle of the body and out to its side; how much farther behind the
+ * hind one waits, still, and how much farther ahead the fore one. A mark past the arm's reach (0.47 ahead) drags the hand.
+ */
+export const HOME = { hind: [-0.93, 0.32], fore: [0.18, 0.3], waits: 0.05, ahead: 0.18 };
 /** How long a stance carries the body, at rest and at speed, and the speed it is at its longest at. */
 export const STANCE = { shortest: 0.4, long: 0.57, at: 4 };
 /** The share of the stride a paw holds, at a creep and at a run (m/s): a run is nearly all reach. */
@@ -25,7 +28,7 @@ export const LIFT = { most: 0.22, uneven: 0.5, round: [0.06, 0.07] };
  */
 export const ROOM = {
   hind: [-1.2, -0.7, 0.16, 0.48],
-  fore: [0.05, 0.98, 0.08, 0.62],
+  fore: [-0.16, 0.44, 0.08, 0.5],
   over: 0.04,
   up: 0.5,
   down: 0.24,
@@ -41,7 +44,7 @@ export const REGRIP = { every: [0.9, 1.9], takes: 0.62, off: 0.09, lift: 0.075 }
  * Where its weight goes, metres: off the paw that lets go, and here and there on its own as it hangs still. And how
  * uneven its pace is, as a share of it.
  */
-export const WEIGHT = { off: 0.055, side: 0.05, ahead: 0.04, pace: 0.45 };
+export const WEIGHT = { off: 0.055, side: 0.065, ahead: 0.06, pace: 0.45 };
 /** How far under the rock the pelvis hangs, still; how much lower the belly sags as a paw lets go. */
 export const DEPTH = 0.475;
 export const SAG = 0.09;
@@ -68,12 +71,14 @@ export const FOLLOW = {
 /** The most it bends to a turn, and how much of the turn still to go it bends by. */
 export const LEAD = { most: 0.6, share: 0.55, bank: 0.3 };
 /** Its breath: how often, how far the chest swells and the body rises on it. */
-export const BREATH = { hz: 0.27, chest: 0.05, rise: 0.012 };
+export const BREATH = { hz: 0.27, chest: 0.075, rise: 0.02 };
 
 /** The furthest its head looks off its chest's front: its dome's rear meets its back past it. And the rest of the dome's room off its back (xeno/nape.ts), told as its share. */
 export const GAZE = { most: 1.75, nape: -1.05 };
-/** How much its head wanders as it watches him, and tilts. */
-export const WATCH = { yaw: 0.13, pitch: 0.08, tilt: 0.16 };
+/** How much its head wanders as it watches him, and tilts; how far it cocks it all at once now and then, still. */
+export const WATCH = { yaw: 0.13, pitch: 0.08, tilt: 0.16, glance: 0.11 };
+/** How much its spine and its shoulders work on their own, and how much more as it hangs still (radians, a share). */
+export const LOOSE = { most: 0.05, still: 0.6 };
 
 /** How fast it goes over from the wall to the rock over it and back (1/s): a roll of about half a second. */
 export const OVER = 7.5;
@@ -84,16 +89,19 @@ export const OVER = 7.5;
  * roll and sag (`sags`), the chest after them.
  */
 export const WARN = {
-  gather: [0, 0.17],
-  pull: 0.1,
+  gather: [0, 0.12],
+  pull: 0.17,
   lock: 0.12,
-  legs: [0.17, 0.25],
-  drops: 0.24,
-  roll: [0.2, 0.52],
+  legs: [0.11, 0.2],
+  drops: 0.2,
+  roll: [0.16, 0.45],
   hips: 0.6,
   chest: 0.2,
-  sags: 0.62,
-  sink: 0.08,
+  sags: 0.68,
+  sink: 0.12,
+  /** And it quivers all through it: how far (radians), how fast. */
+  shiver: 0.07,
+  hz: 8.3,
 };
 /** The hind legs let go: where the feet hang then and where they reach to land, off the hips in their own frame (out, up the spine, off the back); how fast they swing (1/s) and how little that dies. */
 export const DANGLE = {

@@ -117,7 +117,7 @@ export const createLimbs = () => {
     /** Its mark in the frame of the body: ahead, out. */
     const mark = (i: number) => {
       const [f, r] = i > 1 ? HOME.fore : HOME.hind;
-      return [i > 1 ? f : f - HOME.waits * calm, i % 2 ? r : -r];
+      return [f + (i > 1 ? HOME.ahead : -HOME.waits) * calm, i % 2 ? r : -r];
     };
     const rel = (at: Vec3) => {
       const d = [at[0] - O[0], at[2] - O[2]];

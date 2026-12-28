@@ -24,6 +24,7 @@ import {
   FOLLOW,
   GAZE,
   LEAD,
+  LOOSE,
   OVER,
   RATE,
   SAG,
@@ -297,8 +298,11 @@ export const createHang = (): Hang => {
     // Its eyes on him: wandering while it waits, fast on him and still once it warns.
     const lock = holds ? 1 - 0.85 * span(w, [0, WARN.lock]) : 0.15;
     const wide = lock * (0.45 + 0.55 * calm);
-    const yaw = p.yaw + wide * WATCH.yaw * n(5, 0.52);
-    const pitch = p.pitch + wide * WATCH.pitch * n(6, 0.61);
+    // Held one way, then all at once another: a beast that listens.
+    const cocks = (k: number, hz: number) =>
+      lock * calm * WATCH.glance * Math.tanh(5 * drift(t, seed + k, hz));
+    const yaw = p.yaw + wide * WATCH.yaw * n(5, 0.52) + cocks(33, 0.71);
+    const pitch = p.pitch + wide * WATCH.pitch * n(6, 0.61) + 0.6 * cocks(34, 0.93);
     const quick = FOLLOW.head * (w >= 0 ? 1.5 : 1);
     damp(gaze, 0, gaze[0] + arc(gaze[0], yaw), quick, dt);
     damp(gaze, 2, pitch, quick, dt);
@@ -315,6 +319,7 @@ export const createHang = (): Hang => {
     const breath =
       Math.sin(2 * Math.PI * BREATH.hz * t + 0.9 * n(7, 0.17)) * (0.8 + 0.3 * n(8, 0.13));
     const swell = breath * (holds ? 1 - 0.8 * pull : 0);
+    const shiver = holds ? WARN.shiver * span(w, WARN.gather) * n(40, WARN.hz) : 0;
     const arched = holds ? 1 : DROP.arch / ARCHED.chest;
     held = {
       ...{ S, O },
@@ -328,7 +333,7 @@ export const createHang = (): Hang => {
       },
       chest: {
         yaw: chest.yaw[0],
-        roll: chest.bank[0] + chest.roll[0],
+        roll: chest.bank[0] + chest.roll[0] + shiver,
         pitch: ARCHED.chest * arched + 0.04 * n(10, 0.41) + BREATH.chest * swell - 0.16 * pull * go,
       },
       mid: {
@@ -336,10 +341,10 @@ export const createHang = (): Hang => {
         roll: mid[2],
         pitch: (hips.pitch[0] + ARCHED.chest * arched) / 2 + 0.05 * n(15, 0.33) - 0.08 * pull * go,
       },
-      loose: [0.47, 0.39, 0.35, 0.83, 0.67, 0.71, 0.93, 0.59].map((hz, i) => 0.05 * n(11 + i, hz)),
+      loose: [0.47, 0.39, 0.35, 0.83, 0.67, 0.71, 0.93, 0.59].map((hz, i) => LOOSE.most * (1 + LOOSE.still * idle) * n(11 + i, hz)),
       gaze: [gaze[0], gaze[2]],
       neck: [neck[0], neck[2]],
-      tilt: lock * WATCH.tilt * n(24, 0.33) + cock,
+      tilt: lock * WATCH.tilt * n(24, 0.33) + cock - 0.8 * shiver,
       nod: [neck[4], neck[6]],
       swell,
       paws: limbs.paws,

@@ -114,6 +114,14 @@ What stands in it is drawn only, under `src/client/caves/`: the skin's own growt
 the first bend and in the nest (`set/`), and the dead on the finds (`dead/`, the runners' own bodies). A leaf carries its
 own colour: under the glows' lights a white texture stays white, whatever its tint.
 
+The flowstone (the user, 2026-12-28) is solid and drawn from one list, `src/shared/caves/flow.data.ts`: `NICHES` cut
+in the walls, with a shelf at their back where crystals grow, and `FLOWS`, masses at the walls' feet (terraces, stands of
+candles, columns). `layout.ts` fills three quarters of each mass; `src/client/caves/flow/` draws it whole, with skirts
+round the blocks and pillars and curtains down the walls. Every piece is widest at its foot: the other way round it reads
+as a mushroom of rock. `STRETCH` (`flow/data.ts`) gives each hall and way its two hues; the glows of the niches take
+theirs from it, those placed by hand (`GLOWS`) keep to it (`flow.test.ts`). The lawns are `dress/lawn.data.ts`, their
+groves of mushrooms `GROVES`.
+
 ## Lots
 
 1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).

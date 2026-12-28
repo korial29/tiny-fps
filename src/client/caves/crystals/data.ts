@@ -44,31 +44,33 @@ const rock = (
 const mid = (y: number): Vec3 => [17, y, -45];
 
 /** The first dozen light the frame (data.ts LIT); a `0` at the end is one that only shines itself, by another's light. */
+// Ice and violet where he comes in, embers to the south, green to the east where the gallery starts: one or two hues a
+// side, as in "Revenant" (the user, 2026-12-28), not every one everywhere.
 export const CLUSTERS: readonly Cluster[] = [
   // At the walls' feet: north, before him as he comes in, then south under the gallery's end.
   foot('ice', 'blue', [17.5, 9, -54.6], 5, 1),
-  foot('violet', 'pink', [8.4, 9, -53], 4.6, 1),
+  foot('violet', 'blue', [8.4, 9, -53], 4.6, 1),
   foot('amber', 'red', [6, 9, -37], 4, 1),
-  foot('pink', 'violet', [14.6, 9, -30], 4.4, 1),
+  foot('red', 'amber', [14.6, 9, -30], 4.4, 1),
   foot('green', 'teal', [23, 9, -44], 2.6, 1, 2),
   // The walls, all round, over a leap's reach.
   rock('blue', 'violet', mid(14), [5, 16, -53], 4, 1),
-  rock('pink', 'violet', mid(15), [13, 18, -57], 3.4, 0, 0),
-  rock('teal', 'ice', mid(16), [26, 18, -55], 4.6, 1),
-  rock('violet', 'blue', mid(17), [32, 20, -46], 4.8),
-  rock('amber', 'pink', [17, 17, -38], [31, 20.4, -35], 3),
-  rock('red', 'amber', [17, 15, -37], [3, 18.4, -36], 3.8, 1),
-  rock('teal', 'green', [17, 14, -37], [11, 18.6, -26], 3.4),
-  rock('violet', 'pink', [12, 15, -43], [2, 17.4, -43], 4, 0, 0),
-  rock('pink', 'red', [17, 17, -38], [22, 25, -27], 2.4, 0, 0),
+  rock('ice', 'blue', mid(15), [13, 18, -57], 3.4, 0, 0),
+  rock('teal', 'green', mid(16), [26, 18, -55], 4.6, 1),
+  rock('green', 'teal', mid(17), [32, 20, -46], 4.8),
+  rock('teal', 'green', [17, 17, -38], [31, 20.4, -35], 3),
+  rock('amber', 'pink', [17, 15, -37], [3, 18.4, -36], 3.8, 1),
+  rock('amber', 'red', [17, 14, -37], [11, 18.6, -26], 3.4),
+  rock('violet', 'blue', [12, 15, -43], [2, 17.4, -43], 4, 0, 0),
+  rock('green', 'teal', [17, 17, -38], [22, 25, -27], 2.4, 0, 0),
   // The ceiling: long ones between the stalactites, none over the way the brood crosses.
-  rock('ice', 'teal', [12.6, 15, -38], [12.6, 26, -38], 5, 1),
-  rock('blue', 'ice', [21, 15, -37.6], [21, 26, -37.6], 4.6, 0, 0),
-  rock('pink', 'red', [5.8, 14, -39.4], [5.4, 26, -39.4], 3, 0, 0),
-  rock('green', 'teal', [11, 15, -52], [10.8, 26, -52.6], 3.4, 0, 0),
+  rock('red', 'amber', [12.6, 15, -38], [12.6, 26, -38], 5, 1),
+  rock('amber', 'pink', [21, 15, -37.6], [21, 26, -37.6], 4.6, 0, 0),
+  rock('amber', 'red', [5.8, 14, -39.4], [5.4, 26, -39.4], 3, 0, 0),
+  rock('blue', 'violet', [11, 15, -52], [10.8, 26, -52.6], 3.4, 0, 0),
   // Out of the pillar's flanks.
-  rock('red', 'pink', [10.4, 13.4, -45], [15.6, 13.6, -41.6], 2.2, 0, 0),
-  rock('ice', 'violet', [20.4, 15.4, -40], [15.6, 15.6, -41.6], 2.4, 0, 0),
+  rock('ice', 'blue', [10.4, 13.4, -45], [15.6, 13.6, -41.6], 2.2, 0, 0),
+  rock('violet', 'blue', [20.4, 15.4, -40], [15.6, 15.6, -41.6], 2.4, 0, 0),
 ];
 
 /** Still water on their floor, for them to shine in. */

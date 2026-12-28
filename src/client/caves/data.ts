@@ -3,9 +3,10 @@
 // the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way).
 import type { TINTS } from '../../shared/caves/map.data';
 import type { Vec3 } from '../mesh';
+import { wallGlows } from './flow/stretch';
 
 export type Tint = keyof typeof TINTS;
-export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg';
+export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg' | 'pool';
 
 /** The glows' colours, linear RGB. */
 export const HUE = {
@@ -47,94 +48,96 @@ export const GLOWS: Glow[] = [
   // The pit: moss where the beam falls, the first caps by the way out.
   moss('green', -14.6, 0, 41, 8),
   moss('green', -23, 0, 51, 7),
-  cap('teal', -10.8, 0, 43.4, 7, 1.2),
+  cap('blue', -10.8, 0, 43.4, 7, 1.2),
   cap('amber', -28.6, 0.5, 52, 5, 0.8),
   // The first passage: a pool past each bend.
   moss('green', -1.6, 0.25, 45.6, 6.5, 0.6),
-  cap('teal', 1, 0.5, 51.4, 7.5, 1.2),
+  cap('red', 1, 0.5, 51.4, 7.5, 1.2),
   cap('amber', 12, 1, 54.4, 6, 0.9),
-  cap('teal', 16, 1.25, 45, 6.5),
+  cap('red', 16, 1.25, 45, 6.5),
   cap('amber', 27, 1.75, 50, 5, 0.8),
-  cap('teal', 27, 1.5, 40, 7, 1.2),
-  crystal('violet', 21.6, 2, 32.4, 8, 1.7),
-  cap('amber', 14.4, 2.75, 28.4, 6, 1),
+  cap('red', 27, 1.5, 40, 7, 1.2),
+  crystal('amber', 21.6, 2, 32.4, 8, 1.7),
+  cap('red', 14.4, 2.75, 28.4, 6, 1),
   moss('green', 9.6, 3, 29.6, 7),
-  cap('teal', 11.4, 3, 21, 6.5, 1.1),
+  cap('green', 11.4, 3, 21, 6.5, 1.1),
   // The chasm: its bottom faint, his comrade's ledge lit whole.
-  crystal('blue', 2, -5, 19, 9, 1),
-  crystal('violet', -10, -5, 29, 8, 0.8),
-  cap('teal', -7, -4.5, 33.4, 6),
+  crystal('violet', 2, -5, 19, 9, 1),
+  crystal('blue', -10, -5, 29, 8, 0.8),
+  cap('violet', -7, -4.5, 33.4, 6),
   cap('amber', -21.6, 4, 25.6, 10, 2),
   cap('amber', -18.6, 4, 26.4, 9, 1.8),
   cap('amber', -15.8, 4, 20.6, 13, 2.2),
   cap('amber', -15.8, 4, 25.8, 12, 2),
   // Its walls, from below and by the lookout: he sees how wide and how deep it is.
-  crystal('ice', -13.6, -5, 21, 13, 1.7),
-  crystal('blue', -4, -5, 16.6, 13, 1.6),
-  crystal('violet', -5, -5, 31.6, 13, 1.6),
+  crystal('blue', -13.6, -5, 21, 13, 1.7),
+  crystal('violet', -4, -5, 16.6, 13, 1.6),
+  crystal('blue', -5, -5, 31.6, 13, 1.6),
   cap('teal', -19, 4, 18.4, 7),
   // Round it.
-  cap('teal', 16.8, 3.25, 13, 6.5, 1.1),
-  cap('amber', 6, 3.75, -2, 5, 0.8),
-  crystal('blue', 9.4, 3.5, 8.6, 6.5, 0.9),
+  cap('green', 16.8, 3.25, 13, 6.5, 1.1),
+  cap('teal', 6, 3.75, -2, 5, 0.8),
+  crystal('green', 9.4, 3.5, 8.6, 6.5, 0.9),
   cap('teal', 1.4, 4, 1.8, 7, 1.1),
   moss('green', -8.6, 4, 10.4, 6.5),
-  cap('teal', -17.4, 4, 11, 7, 1.1),
+  cap('green', -17.4, 4, 11, 7, 1.1),
   // To the stream.
-  cap('teal', -26.4, 4.25, 21, 6.5, 1.1),
+  cap('pink', -26.4, 4.25, 21, 6.5, 1.1),
   crystal('violet', -30.4, 4.5, 10, 6.5, 0.9),
-  cap('teal', -22.6, 4.5, 4.6, 6.5),
+  cap('pink', -22.6, 4.5, 4.6, 6.5),
   moss('green', -17.6, 5, -3, 7, 1.1),
-  cap('teal', -23, 5, -9, 11.2, 1.4),
-  crystal('blue', -26.4, 0, -17, 14, 1.4),
-  crystal('ice', -8, 0, -28, 14, 1.54),
+  cap('violet', -23, 5, -9, 11.2, 1.4),
+  crystal('teal', -26.4, 0, -17, 14, 1.4),
+  crystal('green', -8, 0, -28, 14, 1.54),
   moss('green', -25.6, 0, -31, 12.6, 1.4),
-  cap('teal', -11.6, 5.5, -38, 12.6, 1.82),
+  cap('blue', -11.6, 5.5, -38, 12.6, 1.82),
   cap('teal', -3, 3.25, -14, 6),
   // To the crystals.
-  cap('teal', -23.6, 5.75, -43, 6.5),
-  crystal('pink', -28, 6, -47, 6.5, 0.9),
-  cap('teal', -23, 6.5, -54.4, 6.5, 1.1),
+  cap('violet', -23.6, 5.75, -43, 6.5),
+  crystal('blue', -28, 6, -47, 6.5, 0.9),
+  cap('violet', -23, 6.5, -54.4, 6.5, 1.1),
   moss('green', -17, 7, -58.4, 7),
-  cap('amber', -12, 7.25, -49, 5, 0.8),
-  cap('teal', -3.4, 8, -50, 7, 1.1),
-  crystal('pink', 1, 8.75, -48.6, 6, 1),
+  cap('blue', -12, 7.25, -49, 5, 0.8),
+  cap('violet', -3.4, 8, -50, 7, 1.1),
+  crystal('blue', 1, 8.75, -48.6, 6, 1),
   // Their cavern, every colour: crystals/data.ts.
   // Up to the nest.
-  cap('teal', 23.4, 15, -24, 7),
+  cap('ice', 23.4, 15, -24, 7),
   crystal('pink', 8, 16, -14.6, 7),
-  cap('teal', 17.4, 16.5, -5.4, 6.5, 1.1),
-  cap('amber', 10, 17, 5, 6, 1),
+  cap('ice', 17.4, 16.5, -5.4, 6.5, 1.1),
+  cap('pink', 10, 17, 5, 6, 1),
   // The nest: sick green and embers.
   moss('green', 6, 17, 8.6, 12.6, 1.54),
-  crystal('amber', 3, 17, -8, 12.6, 1.4),
+  crystal('red', 3, 17, -8, 12.6, 1.4),
   moss('green', -6, 17, -9.6, 11.2, 1.4),
-  crystal('red', -14, 17, 9, 12.6, 1.26),
-  cap('teal', -15.4, 17, 2, 7.5, 1.4),
+  crystal('amber', -14, 17, 9, 12.6, 1.26),
+  cap('red', -15.4, 17, 2, 7.5, 1.4),
   moss('green', -4, 17, 13, 11.2, 1.4),
   // Its eggs, by the pillar and by their holes (set/nest.ts).
   { at: [-4.6, 17, 4.4], kind: 'egg', hue: 'amber', range: 8, power: 1.1 },
   { at: [-8.4, 17, -6.6], kind: 'egg', hue: 'amber', range: 9, power: 1.2 },
   { at: [5.4, 17, 7], kind: 'egg', hue: 'amber', range: 7, power: 0.8 },
   // Round the west.
-  cap('teal', -22, 17, 7.4, 7),
-  crystal('violet', -30.6, 17.75, 18, 7),
-  cap('teal', -23, 18.25, 25, 6.5, 1.1),
+  cap('green', -22, 17, 7.4, 7),
+  crystal('amber', -30.6, 17.75, 18, 7),
+  cap('green', -23, 18.25, 25, 6.5, 1.1),
   cap('amber', -28.6, 19, 36, 5, 0.8),
   moss('green', -20.6, 18.75, 33.6, 7),
-  cap('teal', -11, 19.75, 36, 7, 1.1),
+  cap('green', -11, 19.75, 36, 7, 1.1),
   // The great shaft: caps up its ledge, one to the next.
-  cap('teal', 3, 20, 40, 11.2, 1.54),
-  cap('teal', 12, 24, 42, 11.2, 1.68),
-  cap('teal', 20, 26, 35, 11.2, 1.68),
-  cap('teal', 19.6, 28.5, 23, 11.2, 1.68),
-  cap('teal', 8, 30.5, 18.6, 11.2, 1.68),
-  cap('teal', -1.6, 32.75, 22, 11.2, 1.82),
-  crystal('ice', 14, 20, 35, 14, 1.4),
+  cap('violet', 3, 20, 40, 11.2, 1.54),
+  cap('blue', 12, 24, 42, 11.2, 1.68),
+  cap('violet', 20, 26, 35, 11.2, 1.68),
+  cap('blue', 19.6, 28.5, 23, 11.2, 1.68),
+  cap('violet', 8, 30.5, 18.6, 11.2, 1.68),
+  cap('ice', -1.6, 32.75, 22, 11.2, 1.82),
+  crystal('blue', 14, 20, 35, 14, 1.4),
   crystal('violet', 6, 20, 24, 12.6, 1.26),
   // The last bends.
-  crystal('ice', -13.6, 34.25, 29, 7),
-  cap('teal', -13, 34.5, 39, 6.5),
+  crystal('blue', -13.6, 34.25, 29, 7),
+  cap('ice', -13, 34.5, 39, 6.5),
+  // In the walls' niches, the pools and the lawns' groves: flow/stretch.ts.
+  ...wallGlows(),
 ];
 
 /** Lights lit at once, the nearest to the eye: the rest of MAX_LIGHTS is the shots'; metres over which the last fades. */

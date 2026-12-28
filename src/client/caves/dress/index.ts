@@ -7,11 +7,13 @@ import type { Vec3 } from '../../mesh';
 import type { Step } from '../../render/detail/steps';
 import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
-import { cluster } from '../crystals/build';
+import { burst, cluster } from '../crystals/build';
 import { MIRRORS } from '../crystals/data';
 import { dayOf } from '../day/data';
 import { open } from '../day/open';
 import { creeper, fern, taproot, tuft } from '../day/plants';
+import { flowstone } from '../flow';
+import { huesAt } from '../flow/stretch';
 import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
@@ -208,19 +210,29 @@ export function* dress({
       cluster(spot(foot, out, 1.4, 5000 + i), great, lamp);
     } else if (glow.kind === 'crystal') {
       const s = spot(foot, [out[0] * 0.5, 0.86, out[2] * 0.5], 1.4, 5000 + i);
-      crystals({ ...s, out: s.big }, Math.min(1.5, 0.45 + 0.09 * glow.range * glow.power), hue);
+      const [a, b] = huesAt(glow.at);
+      const mix = HUE[a === glow.hue ? b : a] as Vec3;
+      burst(s, Math.min(1.5, 0.4 + 0.08 * glow.range * glow.power), hue, mix);
     } else if (glow.kind === 'cap') {
       const s = spot(foot, out, 1.4, 5000 + i);
-      mushroom({ ...s, out: s.big }, 0.55 + 0.2 * s.r(80), i % 3, hue);
+      // A strong one is a grove (the user, 2026-12-28): domes from the knee to the waist, a dozen and more of them.
+      const grove = glow.power > 1.15;
+      mushroom({ ...s, out: s.big }, (grove ? 1.15 : 0.55) + 0.2 * s.r(80), grove ? 3 : i % 3, hue);
       // Its family along the wall's foot, smaller the further.
-      for (let k = 0; k < 8; k++) {
-        const [a, b] = [(s.r(90 + k) - 0.5) * 1.9, 0.38 * s.r(100 + k)];
+      for (let k = 0; k < (grove ? 18 : 8); k++) {
+        const [a, b] = [(s.r(90 + k) - 0.5) * (grove ? 3.4 : 1.9), 0.42 * s.r(120 + k)];
         const [x, z] = [foot[0] - out[2] * a + out[0] * b, foot[2] + out[0] * a + out[2] * b];
         const s0 = spanAt(x, foot[1] + 0.6, z);
         const at: Vec3 = [x, s0?.[0] ?? 0, z];
         if (s0 && Math.abs(at[1] - foot[1]) < 0.6 && KEEP.every(q => far(q, at) > CLEAR)) {
-          const h = (0.12 + 0.36 * s.r(110 + k)) * (1.1 - 0.6 * Math.abs(a));
-          mushroom(spot(at, out, 1.4, 6000 + i * 10 + k), h, (i + (k % 4 ? 0 : 1)) % 3, hue);
+          const m = spot(at, out, 1.4, 6000 + i * 20 + k);
+          if (grove) {
+            const h = (0.26 + 0.75 * s.r(150 + k) ** 1.4) * (1.1 - 0.35 * Math.abs(a));
+            mushroom({ ...m, out: m.big }, h, k % 5 ? 3 : 0, hue);
+          } else {
+            const h = (0.12 + 0.36 * s.r(150 + k)) * (1.1 - 0.6 * Math.abs(a));
+            mushroom(m, h, (i + (k % 4 ? 0 : 1)) % 3, hue);
+          }
         }
       }
     }
@@ -238,6 +250,7 @@ export function* dress({
   yield;
   open(spot, slot);
   setting(spot);
+  yield* flowstone(spot, { at, n, light });
   yield;
   // The glows by the 4 m columns their groups reach.
   const great = lamps.filter(l => l.great);

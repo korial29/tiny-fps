@@ -17,7 +17,7 @@ import { FORT } from './level';
 import { PLACES } from './places';
 
 const w = build(FORT);
-const { posts, shelter, rounds, start } = PLACES;
+const { posts, shelter, rounds, start, searchlights } = PLACES;
 const off = (p: PlayerState, [x, y, z]: readonly number[]) => Math.hypot(p.x - x, p.y - y, p.z - z);
 
 /** The fewest seeds whose draws have, together, every round and every post. */
@@ -81,7 +81,12 @@ describe('the fort: the garrison at work', () => {
           }
         }
         if (g.role !== 'guard') {
-          const spot = g.role === 'officer' ? draw.post : flanks.post[g.n];
+          const spot =
+            g.role === 'officer'
+              ? draw.post
+              : g.role === 'sentry'
+                ? searchlights![g.n].post
+                : flanks.post[g.n];
           expect(off(p, spot), `${g.role} ${g.n}`).toBeLessThan(ROUND_AT + 0.1);
         } else if (p.vy < -9) {
           falls.push(`${draw.rounds[g.n].points[0]} at ${p.x}, ${p.y}, ${p.z}`);

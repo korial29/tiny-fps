@@ -23,7 +23,8 @@ import type { Rules } from '../../src/shared/types';
 import { ADVISORS } from './advisor/data';
 import { isMoment, momentOf } from './advisor/moment';
 import { quitNoteOf, readingsOf, sceneOf } from './briefing';
-import { CREDITS, PALACE_QUIT } from './story';
+import { escapeRules } from '../../src/client/conquest/escape';
+import { CREDITS, ESCAPE_QUIT, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
 import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
 import { offensiveOf } from '../../src/client/conquest/offensive/army';
@@ -550,13 +551,20 @@ export const createConquest = (page: Page) => {
     debugWin: (stars = 0b111) => live?.win(stars),
     /**
      * ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. `now`
-     * (&fight=1) plays its waiting match at once, and saves nothing of it either.
+     * (&fight=1) plays its waiting match at once, and saves nothing of it either; 'escape' always is, from `step`
+     * (&step=, escape/types.ts STEP).
      */
-    debug: (want: Sample, faction?: string, territory?: string, now = false) => {
+    debug: (want: Sample, faction?: string, territory?: string, now = false, step = 0) => {
       const s = sample(want, faction, territory);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;
+      if (want == 'escape') {
+        unsaved = true;
+        push('map');
+        play(s.c!, escapeRules(step), ESCAPE_QUIT, () => ({ c: s.c!, view: 'map' }));
+        return;
+      }
       push(
         want == 'defence'
           ? 'map'

@@ -18,6 +18,7 @@ export type Sample =
   | 'raid'
   | 'frontier'
   | 'infiltration'
+  | 'escape'
   | 'jarl'
   | 'dreadnought'
   | 'kazehime';
@@ -142,6 +143,10 @@ export const sample = (
     return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
+  if (want == 'escape') {
+    // Played at once (index.ts debug()): nothing of the conquest waits.
+    return { c: START(29, role) };
+  }
   if (want == 'infiltration') {
     return { c: infiltration(role, territory) };
   }

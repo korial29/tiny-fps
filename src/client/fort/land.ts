@@ -87,7 +87,7 @@ export const land = (out: number[], s: Stuff) => {
     const a = (i * 2 * Math.PI) / 26;
     const R = 175 + 45 * chance(i, 1);
     const w = 34 + 26 * chance(i, 2);
-    boulder(out, [R * Math.cos(a), -8, R * Math.sin(a)], [w, 20 + 34 * chance(i, 4), w], 0.4, 4);
+    boulder(out, [R * Math.cos(a), -8, R * Math.sin(a)], [w, 20 + 34 * chance(i, 4), w], 0.4, 2);
   }
   const { tex, w } = s.of('earth', 0.6, TEX.STONE);
   texLevel(out, -240, -240, 240, -37, -7, tex, w);

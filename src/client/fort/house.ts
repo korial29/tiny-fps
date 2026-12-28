@@ -1,7 +1,7 @@
 // The fort's buildings as they are drawn on their boxes (shared/fort/houses.ts): walls with round corners,
 // a spread foot and a coved eave, openings with rounded corners in rolled frames, and their roofs: flat behind
 // a rolled eave where a player walks, a barrel, a shallow dome, or the officer's parapet and its dome.
-import { CORNER_R, HOUSES } from '../../shared/fort/houses';
+import { CORNER_R, HOUSES, PARTITIONS, PARTITION_T } from '../../shared/fort/houses';
 import type { House, Side } from '../../shared/fort/houses';
 import type { Hole } from '../../shared/fort/data';
 import { CUPOLA } from '../../shared/fort/data';
@@ -383,5 +383,12 @@ export const houses = (out: number[], s: Stuff) => {
       inside(s.of(h.tint, 0.92), h);
     }
     roof(out, s, h);
+  }
+  // The doors between rooms: their corners round, framed on both sides.
+  for (const { along, c, tint, doors } of PARTITIONS) {
+    for (const way of [1, -1] as const) {
+      const at: Face = { x: along === 'x', f: c + (way * PARTITION_T) / 2, way };
+      doors.forEach(d => opening(s.of(tint, 1), s.of('bunker', 0.95), at, d, PARTITION_T / 2));
+    }
   }
 };

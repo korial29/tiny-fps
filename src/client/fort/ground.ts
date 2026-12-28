@@ -53,12 +53,15 @@ const strip = (k: Ink, line: readonly Flat[], w: number, y: number, off = 0) => 
   }
 };
 
-/** An uneven round patch. */
-const blot = (x: number, z: number, r: number, n = 12): Rim[] =>
-  ring(x, z, 1, n).map(([a, b, c, d], i) => {
-    const q = r * (0.75 + 0.4 * chance(x, z, i % n));
+/** An uneven round patch, its edge smooth. */
+const blot = (x: number, z: number, r: number, n = 22): Rim[] => {
+  const p = 6 * chance(x, z);
+  return ring(x, z, 1, n).map(([a, b, c, d], i) => {
+    const e = (i * 2 * Math.PI) / n;
+    const q = r * (0.95 + 0.16 * Math.sin(2 * e + p) + 0.1 * Math.sin(3 * e - 2 * p));
     return [x + (a - x) * q * 1.3, z + (b - z) * q, c, d];
   });
+};
 
 const weeds = (s: Stuff, x: number, z: number, i: number) => {
   for (let j = 0; j < 5; j++) {
@@ -134,7 +137,7 @@ export const ground = (out: number[], s: Stuff) => {
   }
   for (const [x, z, r] of PUDDLES) {
     lid(s.of('earth', 0.5), blot(x, z, r * 1.25).slice(0, -1), 0.023);
-    lid(s.of('soot', 1.9, TEX.GLASS), blot(x, z, r).slice(0, -1), 0.027);
+    lid(s.of('soot', 1.7, TEX.PAINT), blot(x, z, r).slice(0, -1), 0.027);
   }
   // Gravel and weeds along the walls' feet, inside: off every way, out of the light.
   for (let i = 0; i < 110; i++) {

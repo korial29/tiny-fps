@@ -115,6 +115,43 @@ export const HOUSES: House[] = [
     holes: {},
   },
 ];
+/** The walls between two rooms: along x or z, their middle line, from `a` to `b`, their heights, their doors. */
+export interface Partition {
+  along: 'x' | 'z';
+  c: number;
+  a: number;
+  b: number;
+  y: readonly [number, number];
+  tint: House['tint'];
+  doors: Hole[];
+}
+/** Their thickness. */
+export const PARTITION_T = 0.3;
+const HALL = { a: HQ.x0 + 0.5, b: HQ.x1 - 0.5, tint: 'render' } as const;
+const MAPS = { a: HQ.z0 + 0.5, b: -22.15, tint: 'render' } as const;
+export const PARTITIONS: Partition[] = [
+  // The radio room and the store before it; the officer's building, below and above.
+  {
+    along: 'x',
+    c: -12,
+    a: RADIO.x0 + 0.4,
+    b: RADIO.x1 - 0.4,
+    y: [0, RADIO.ceil],
+    tint: 'brick',
+    doors: [door(-25, -23.4)],
+  },
+  { along: 'x', c: -22, ...HALL, y: [0, HQ.ceil], doors: [door(12, 13.6), door(22.5, 24.1)] },
+  { along: 'z', c: 20, ...MAPS, y: [0, HQ.ceil], doors: [door(-27, -25.4)] },
+  {
+    along: 'x',
+    c: -22,
+    ...HALL,
+    y: [UP, HQ.ceil2],
+    doors: [door(14, 15.6, UP), door(21.5, 23.1, UP)],
+  },
+  { along: 'z', c: 20, ...MAPS, y: [UP, HQ.ceil2], doors: [door(-26, -24.4, UP)] },
+];
+
 export const houseOf = (name: House['name']): House => HOUSES.find(h => h.name === name)!;
 
 /** The radius the buildings' corners are drawn to. */

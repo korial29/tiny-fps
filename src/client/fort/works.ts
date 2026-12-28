@@ -3,19 +3,22 @@
 import {
   BARRACKS,
   BRIDGE,
+  DEEP,
   LODGE,
   MESS,
   PIERS,
   RADIO,
   ROOFS,
+  SEWER,
   SHED,
   WALL,
 } from '../../shared/fort/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { arc, barrel, dome, lid, ring, roundBox, swept, tube } from '../shape/rounded';
+import { arc, barrel, dome, lid, patch, ring, roundBox, swept, tube } from '../shape/rounded';
 import { lamp, lampBox, rod, slab } from '../yard/kit';
 import { ARC, EAVE, FOOT } from './data';
+import type { Ink } from '../yard/kit';
 import { curtain } from './curtain';
 import { houses } from './house';
 import type { Stuff } from './stuff';
@@ -238,6 +241,87 @@ const bridge = (s: Stuff) => {
   }
 };
 
+/** The sewer: its tunnel's upper corners rounded, ribbed, rolled lips round its ditch, its pit and its mouths. */
+const sewer = (s: Stuff) => {
+  const { z0, z1, ditch, tunnel, bore, pit, lid: thick } = SEWER;
+  const [cast, trim] = [s.of('bunker', 0.8), s.of('bunker', 1.05)];
+  const r = 0.34;
+  const y = -thick;
+  for (const [z, way] of [
+    [bore[0], 1],
+    [bore[1], -1],
+  ]) {
+    const [cz, cy] = [z + way * r, y - r];
+    const bend = arc(cz, cy, r, way > 0 ? Math.PI : 0, Math.PI / 2, 4);
+    bend.slice(1).forEach((q, i) => {
+      const p = bend[i];
+      const v = (g: typeof p, x: number) =>
+        [[x, g[1], g[0]] as Vec3, [0, -g[3], -g[2]] as Vec3, x, g[1] + g[0]] as const;
+      patch(cast, [v(p, tunnel[0]), v(p, tunnel[1]), v(q, tunnel[1]), v(q, tunnel[0])]);
+      // The corner behind it, seen at the mouths.
+      for (const [x, n] of [
+        [tunnel[0], -1],
+        [tunnel[1], 1],
+      ]) {
+        const e = (g: readonly number[]) =>
+          [[x, g[1], g[0]] as Vec3, [n, 0, 0] as Vec3, g[0], g[1]] as const;
+        patch(cast, [e([z, y]), e(p), e(q), e(q)]);
+      }
+    });
+  }
+  // Ribs, and a rolled frame round each mouth.
+  const hoop = (x: number, k: Ink, w: number, off: number) =>
+    tube(
+      k,
+      [
+        [x, -DEEP, bore[0] - off],
+        ...arc(bore[0] - off + r, y + off - r, r, Math.PI, Math.PI / 2, 4).map(([z, h]): Vec3 => [
+          x,
+          h,
+          z,
+        ]),
+        ...arc(bore[1] + off - r, y + off - r, r, Math.PI / 2, 0, 4).map(([z, h]): Vec3 => [
+          x,
+          h,
+          z,
+        ]),
+        [x, -DEEP, bore[1] + off],
+      ],
+      w,
+      6,
+    );
+  for (let x = tunnel[0] + 2.5; x < tunnel[1] - 1; x += 2.5) {
+    hoop(x, s.of('rust', 0.8), 0.05, 0);
+  }
+  hoop(tunnel[0] - 0.02, trim, 0.11, 0.08);
+  hoop(tunnel[1] + 0.02, trim, 0.11, 0.08);
+  for (const [a, b, end] of [
+    [ditch[0], ditch[1], ditch[1]],
+    [pit[0], pit[1], pit[0]],
+  ]) {
+    for (const z of [z0, z1]) {
+      tube(
+        trim,
+        [
+          [a, -0.02, z],
+          [b, -0.02, z],
+        ],
+        0.1,
+        6,
+      );
+    }
+    tube(
+      trim,
+      [
+        [end, -0.02, z0],
+        [end, -0.02, z1],
+      ],
+      0.1,
+      6,
+    );
+  }
+};
+
 export const works = (out: number[], s: Stuff) => {
   curtain(s);
   houses(out, s);
@@ -245,15 +329,16 @@ export const works = (out: number[], s: Stuff) => {
   mast(out, s);
   lodge(out, s);
   shed(s);
+  sewer(s);
   pump(s);
   bridge(s);
-  pipe(s, false, BARRACKS.x1 + 0.12, 6.6, 9.4, 2.9);
-  pipe(s, false, BARRACKS.x1 + 0.12, 15.6, 18.6, 2.6, 0.07);
-  pipe(s, true, RADIO.z0 - 0.12, -33.6, -26, 2.95);
-  pipe(s, false, MESS.x0 - 0.12, 5.2, 9, 2.8, 0.08);
-  pipe(s, true, -WALL.half + 0.12, -21, -11, 3.2, 0.12);
-  pipe(s, false, WALL.half - 0.12, -30.6, -24.4, 2.6, 0.12);
-  pipe(s, false, -WALL.half + 0.12, 21, 25.4, 2.4, 0.1);
+  pipe(s, false, BARRACKS.x1 + 0.06, 6.6, 9.4, 2.9);
+  pipe(s, false, BARRACKS.x1 + 0.06, 15.6, 18.6, 2.6, 0.07);
+  pipe(s, true, RADIO.z0 - 0.06, -33.6, -26, 2.95);
+  pipe(s, false, MESS.x0 - 0.06, 5.2, 9, 2.8, 0.08);
+  pipe(s, true, -WALL.half + 0.06, -21, -11, 3.2);
+  pipe(s, false, WALL.half - 0.06, -30.6, -24.4, 2.6);
+  pipe(s, false, -WALL.half + 0.06, 21, 25.4, 2.4);
   chimney(s, -32, 8, BARRACKS.top, 1.5);
   chimney(s, -32.6, 18.4, BARRACKS.top, 1.2);
   chimney(s, -13.4, 6.4, MESS.top + 0.9, 1.7);

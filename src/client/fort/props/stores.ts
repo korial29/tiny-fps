@@ -171,7 +171,7 @@ const sack = (k: Ink, [x, y, z]: Vec3, [a, h, b]: Vec3) => {
     [0.78, 0.95],
     [1, 0.5],
   ];
-  const n = 7;
+  const n = 6;
   const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6;
   const pt = (i: number, j: number) => {
     const [u, f] = ends[i];
@@ -313,7 +313,7 @@ export const rubble = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       i < 4 ? hy * 0.9 : h - hy * 1.1,
       (b - hz) * (2 * c(4) - 1) * 0.9,
     ];
-    slab(
+    block(
       tilted(
         s.of('bunker', 0.85 + 0.3 * c(1), TEX.CONCRETE, to),
         [cx, cy, cz],
@@ -322,7 +322,8 @@ export const rubble = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       ),
       [-hx, -hy, -hz],
       [hx, hy, hz],
-      0.05,
+      0.14,
+      0.09,
     );
   }
   slab(

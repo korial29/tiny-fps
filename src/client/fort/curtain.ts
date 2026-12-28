@@ -2,7 +2,7 @@
 // corners and along its faces, the wire over it wherever it holds, the gate, and the torn edges of its gaps.
 import { STRETCHES } from '../../shared/fort/curtain';
 import type { Stretch } from '../../shared/fort/curtain';
-import { BREACH, DRUMS, GATE, ROOFS, WALL } from '../../shared/fort/data';
+import { BARRACKS, BREACH, DRUMS, GATE, RADIO, ROOFS, SHELTER, WALL } from '../../shared/fort/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { arc, block, dome, ring, roundBox, swept, tube } from '../shape/rounded';
@@ -35,6 +35,13 @@ const wire = (s: Stuff, { along, c, a, b }: Stretch) => {
   }
 };
 
+/** The wall's inner faces hidden by a building: along x or z, from, to. */
+const BACKS = [
+  ['z', BARRACKS.z0, BARRACKS.z1],
+  ['z', RADIO.z0, RADIO.z1],
+  ['x', SHELTER.x0, SHELTER.x1],
+] as const;
+
 const stretch = (s: Stuff, t: Stretch) => {
   const { along, c, a, b, y } = t;
   const x = along === 'x';
@@ -57,6 +64,10 @@ const stretch = (s: Stuff, t: Stretch) => {
     for (let i = 0; i < n; i++) {
       const u = a + ((b - a) * (i + 0.5)) / n;
       for (const way of [-1, 1] as const) {
+        // None behind a building that stands against the wall.
+        if (way * c < 0 && BACKS.some(q => q[0] === along && c < 0 && u > q[1] && u < q[2])) {
+          continue;
+        }
         pier(s.of('wall', 0.9), { x, f: c + way * 0.5, way }, u, 0, WALL.top - 0.6);
       }
     }
@@ -166,7 +177,7 @@ const torn = (s: Stuff, x0: number, x1: number, z: number, way: 1 | -1, y0: numb
 const portal = (s: Stuff) => {
   const k = s.of('bunker', 1.15);
   const r = 0.9;
-  for (const z of [WALL.half - 0.04, WALL.out + 0.04]) {
+  for (const z of [WALL.half + 0.03, WALL.out - 0.03]) {
     const over = (x: number, a: number, b: number) =>
       arc(x, GATE.lintel + 0.16 - r, r, a, b, 5).map(([p, q]): Vec3 => [p, q, z]);
     const [x0, x1] = [GATE.x0 - 0.16, GATE.x1 + 0.16];
@@ -178,7 +189,7 @@ const portal = (s: Stuff) => {
         ...over(x1 - r, Math.PI / 2, 0),
         [x1, 0, z],
       ],
-      0.22,
+      0.18,
       8,
     );
   }

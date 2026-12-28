@@ -9,7 +9,6 @@ import {
   CORNER,
   CUPOLA,
   DEEP,
-  DOOR,
   DRUMS,
   GATE,
   HQ,
@@ -27,7 +26,7 @@ import {
 import { STRETCHES } from './curtain';
 import type { Box, Hole, Kind, Vec3 } from './data';
 import type { House, Side } from './houses';
-import { houseOf } from './houses';
+import { PARTITIONS, PARTITION_T, houseOf } from './houses';
 import type { Corner } from './round';
 import { disc, plate, quarter, vault } from './round';
 import { TINT } from './tints';
@@ -85,7 +84,18 @@ const pierced = (
   return [...out, ...piece(at, a1, y0, y1)];
 };
 
-const door = (a: number, b: number, y = 0): Hole => [a, b, y, y + DOOR];
+/** The walls between the rooms, those `which` picks (houses.ts). */
+const parted = (which: (c: number) => boolean): Brush[] =>
+  PARTITIONS.filter(p => which(p.c)).flatMap(({ along, c, a, b, y, tint, doors }) =>
+    pierced(
+      along,
+      [c - PARTITION_T / 2, c + PARTITION_T / 2],
+      [a, b],
+      y,
+      tint === 'brick' ? brick : render,
+      doors,
+    ),
+  );
 
 /** A building's walls, a storey at a time, round at its free corners (houses.ts). */
 const walls = (h: House, skin: Skin): Brush[] => {
@@ -260,7 +270,7 @@ const barracks: Brush[] = [
 
 const radio: Brush[] = [
   ...walls(houseOf('radio'), render),
-  ...pierced('x', [-12.15, -11.85], [-33.6, -21.4], [0, RADIO.ceil], brick, [door(-25, -23.4)]),
+  ...parted(c => c === -12),
   ...roofed(houseOf('radio'), sheet),
   // A parapet along the yard, either side of the bridge: a round walks this roof.
   ...(
@@ -306,11 +316,7 @@ const LANDING = stair.z - stair.n * stair.tread;
 const [hx0, hx1, hz0, hz1] = [HQ.x0 + 0.5, HQ.x1 - 0.5, HQ.z0 + 0.5, HQ.z1 - 0.5];
 const quarters: Brush[] = [
   ...walls(houseOf('hq'), render),
-  ...pierced('x', [-22.15, -21.85], [hx0, hx1], [0, HQ.ceil], render, [
-    door(12, 13.6),
-    door(22.5, 24.1),
-  ]),
-  ...pierced('z', [19.85, 20.15], [hz0, -22.15], [0, HQ.ceil], render, [door(-27, -25.4)]),
+  ...parted(c => c !== -12),
   ...Array.from({ length: stair.n }, (_, k) =>
     box(
       [
@@ -333,13 +339,6 @@ const quarters: Brush[] = [
     room,
   ),
   box([stair.x, hx1, HQ.floor, HQ.floor + 1, stair.z, stair.z + 0.12], room),
-  ...pierced('x', [-22.15, -21.85], [hx0, hx1], [HQ.floor, HQ.ceil2], render, [
-    door(14, 15.6, HQ.floor),
-    door(21.5, 23.1, HQ.floor),
-  ]),
-  ...pierced('z', [19.85, 20.15], [hz0, -22.15], [HQ.floor, HQ.ceil2], render, [
-    door(-26, -24.4, HQ.floor),
-  ]),
   // Its roof, its curved parapet and the dome on it, the fort's landmark: nobody goes up there.
   ...roofed(houseOf('hq'), sheet).map(bound),
   ...disc(CUPOLA.x, CUPOLA.z, CUPOLA.r, CUPOLA.cuts, [HQ.top, CUPOLA.drum], crown(render)),

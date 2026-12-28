@@ -27,6 +27,7 @@ from .frontier_fighters import briefing_frontier_hyoko, briefing_frontier_krigar
 from .frontier_moves import ACTORS as FRONTIER_ACTORS, briefing_frontier
 from .given import (advisor_hyoko, advisor_krigare, advisor_terran, conquest_lost, intro_hyoko,
                     intro_krigare, intro_terran, the_palace)
+from .home_terran import home_terran
 from .raid_fighters import HYOKO as RAID_HYOKO, KRIGARE as RAID_KRIGARE
 from .raid_fighters import briefing_raid_hyoko, briefing_raid_krigare
 from .raid_moves import ACTORS as RAID_ACTORS, briefing_raid
@@ -35,7 +36,8 @@ from .victory_hyoko import ACTORS as HYOKO_ACTORS, victory_hyoko
 from .victory_krigare import ACTORS as KRIGARE_ACTORS, victory_krigare
 from .victory_terran import ACTORS as TERRAN_ACTORS, victory_terran
 
-PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
+PICTURES = (('dictator', dictator), ('home-terran', home_terran),
+            ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
             ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare),
             ('briefing-assault', briefing_assault), ('briefing-frontier', briefing_frontier), ('briefing-defence', briefing_defence),
             ('briefing-uprising', briefing_uprising), ('briefing-raid', briefing_raid),
@@ -46,7 +48,7 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
             ('conquest-lost', conquest_lost), ('the-palace', the_palace),
             ('victory-terran', victory_terran), ('victory-hyoko', victory_hyoko), ('victory-krigare', victory_krigare))
 
-ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 1,
+ZOOM = {'dictator': 3, 'home-terran': 2, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 1,
         'advisor-krigare': 1, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 1, 'briefing-uprising': 1,
         'briefing-raid': 1, 'briefing-assault-krigare': 1, 'briefing-assault-hyoko': 1,
         'briefing-defence-krigare': 1, 'briefing-defence-hyoko': 1,
@@ -63,8 +65,9 @@ ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 
 # A briefing's picture with a faction's own fighters is named after it (the user, 2026-12-25).
 # The victories (the Dictator beaten in his palace, one a faction, 2026-12-20) are shown once the
 # boss match is hooked to the conquest's flow (a later lot), each previewed by ?conquest=victory.
+# The homes: each faction on its own world just before its intro (the user, 2026-12-28).
 # The advisors: the briefings' portrait, and full screen at the big moments (the user, 2026-12-21).
-SHIPPED = ('intro-terran', 'intro-hyoko', 'intro-krigare', 'advisor-terran', 'advisor-hyoko', 'advisor-krigare',
+SHIPPED = ('home-terran', 'intro-terran', 'intro-hyoko', 'intro-krigare', 'advisor-terran', 'advisor-hyoko', 'advisor-krigare',
            'briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid',
            'briefing-assault-krigare', 'briefing-assault-hyoko', 'briefing-defence-krigare', 'briefing-defence-hyoko',
            'briefing-frontier-krigare', 'briefing-frontier-hyoko', 'briefing-raid-krigare', 'briefing-raid-hyoko',

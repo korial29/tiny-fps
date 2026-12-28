@@ -5,10 +5,10 @@ import fort from './fort.mjs';
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const views = {
   // The officer's building from the yard; the watchtower over the cracked wall; that wall from outside, its
-  // weak spot between two pulses; the east yard, the towers and the hall from over the barracks' roof.
+  // weak spot at its pulse's height; the east yard, the towers and the hall from over the barracks' roof.
   dressHall: free([10.5, 1.6, 0], [20, 5.2, -17], 85),
   dressTower: free([21, 1.6, 10], [32, 5.2, 14.6], 75),
-  dressWall: { ...free([40.6, 1.6, 1.3], [34, 2.7, -2.6], 85), weak: { pulse: 0 } },
+  dressWall: { ...free([40.4, 1.6, 1.2], [34, 2.3, -1.6], 85), weak: { pulse: 0.5 } },
   dressWide: free([-3, 10, 17], [22, 3.4, -8], 78),
   // The lorry's and the crate's boxes, close.
   dressProps: free([19.5, 1.6, 12.5], [14.2, 1.1, 6.5], 75),

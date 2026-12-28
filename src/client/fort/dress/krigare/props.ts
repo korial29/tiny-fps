@@ -206,7 +206,7 @@ export const redleaf = (_: number[], s: Stuff, [x, y, z]: Vec3, h: number) => {
     // A cloud of leaves, leaning its own way.
     const lean = 0.5 * (c(16 + i) - 0.5);
     const cloud: Ink = {
-      ...s.of('olive', 0.75 + 0.4 * c(13 + i), TEX.STONE),
+      ...s.of('rust', 0.95 + 0.4 * c(13 + i), TEX.STONE),
       to: ([a, b, q]) => [o[0] + a + lean * b, o[1] + b, o[2] + q],
     };
     swept(cloud, ring(0, 0, r, 6), [

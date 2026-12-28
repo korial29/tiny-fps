@@ -171,20 +171,11 @@ export const hall = (s: Stuff, h: House): true => {
     0.2,
     8,
   );
-  // Over the door: a hood of hide on two spears, a great skull.
+  // Over the door: a great skull.
   const door = frame([19, 5, h.z1 + 0.14], Math.PI);
   skull(s, ([a, b, c]) => door([a, b, -c]), 1.7);
   const hide: Ink = s.of('rust', 0.85, TEX.HIDE);
   for (const e of [-1, 1]) {
-    tube(
-      timber,
-      [
-        [19 + e * 1.55, 2.75, h.z1],
-        [19 + e * 1.6, 3.9, h.z1 + 1.5],
-      ],
-      0.07,
-      6,
-    );
     // Hides hung to dry on the wall, dyed, a ragged foot.
     const c = 19 + e * 9.05 * 0.52;
     const n = 6;

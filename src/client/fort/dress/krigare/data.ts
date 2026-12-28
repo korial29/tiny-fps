@@ -20,8 +20,8 @@ const TINTS: Record<Tint, Vec3> = {
   yard: [0.62, 0.53, 0.46],
   earth: [0.55, 0.52, 0.42],
   rock: [0.6, 0.58, 0.62],
-  /** Blood-red leaves; dyed hide, then raw. */
-  olive: [0.56, 0.13, 0.1],
+  /** Moss; dyed hide and blood-red leaves, then raw hide. */
+  olive: [0.3, 0.29, 0.17],
   rust: [0.42, 0.12, 0.09],
   sack: [0.55, 0.42, 0.29],
   wood: [0.92, 0.69, 0.51],
@@ -45,7 +45,7 @@ export const CLOTH: Partial<Record<Tint, number>> = {
 };
 
 /** The broken moon low in the east, over the officer's hall: a cracked disc, a shard come off it, its dust. */
-export const MOON = `{const vec3 M=vec3(.42,.42,-.8);float r=.075;vec3 mx=normalize(cross(vec3(0,1,0),M)),my=cross(M,mx);
+export const MOON = `{const vec3 M=vec3(.43,.34,-.836);float r=.075;vec3 mx=normalize(cross(vec3(0,1,0),M)),my=cross(M,mx);
 vec2 q=vec2(dot(d,mx),dot(d,my))/r;if(dot(d,M)>0.&&dot(q,q)<6.){
 float c=q.x*.8+q.y*.6+.12*sin(q.y*5.)+.06*sin(q.x*11.),t=q.y*.9-q.x*.5+.1*sin(q.x*7.);
 float m=smoothstep(1.,.95,length(q))*smoothstep(.62,.58,c);

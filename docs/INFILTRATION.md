@@ -168,6 +168,13 @@ before leaving; samples for the user to pick from.
   blasts, and the text `{ t: 'weak', k, kind, at, open?, low? }` at each blow and at the break. The page plays the
   player's own blows ahead, after the snapshot's state (`predict.ts`); a shot's break waits for the host. The page reads
   `Predictor.weak()`. The bots' map is built once with all of them open; a closed one bars its own floors (`barred()`).
+- The dresses: `src/client/fort/dress/types.ts` (`Dress`: its colours, cloths and sky, and the pieces it draws in the
+  Terrans' place; what it leaves out is theirs, recoloured), chosen by the holder in `src/client/fort/scenery.ts`.
+  `dress/hyoko/` and `dress/krigare/` are a chunk each and share `roof.ts` and `walls.ts`. A dress keeps the palette's order
+  and has one tint of its own. Dressed so far: the officer's building outside, the towers, the curtain wall and its
+  drums, the lorries, the crates, the wall lamps, the trees, the ground's colours, the sky. `terran.test.ts` holds the
+  Terran fort to the vertex, `dress/dress.test.ts` the others under it. Views: `npm run shots -- --target fort-hyoko`
+  (`fort-krigare`, `fort-terran`).
 - The weak spots drawn: `src/client/fort/weak/`, in the fort's chunk, from `CtfScene.weak`: a piece of the store for each
   number of blows and one broken, made at the load, drawn by the map's program (`Fill.mapPieces`) so that the
   cracked stretch is lit as the wall round it. The blink is a self-lit line in the cracks or on the bars and one point light;

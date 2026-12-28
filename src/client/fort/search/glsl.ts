@@ -87,3 +87,9 @@ export const FORT_SHADER: SceneryShader = {
   uniforms: ['Sl'],
   glsl: { head: HEAD, lit: LIT, over: OVER, skyGlow: 's+=slb(d,1e3);\n' },
 };
+
+/** The same with a dress's own sky (fort/dress/). */
+export const skied = (sky: string): SceneryShader => ({
+  ...FORT_SHADER,
+  glsl: { ...FORT_SHADER.glsl, skyGlow: `${sky}${FORT_SHADER.glsl!.skyGlow}` },
+});

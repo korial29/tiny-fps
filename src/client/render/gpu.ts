@@ -41,7 +41,8 @@ export const createGpu = (
   d: Decor,
 ): Gpu => {
   const { uni, use } = P;
-  const { sun, sky } = world.def;
+  const def = d.air ? { ...world.def, ...d.air } : world.def;
+  const { sun, sky } = def;
   const pixels = d.layers ?? textures();
   const X = {} as Gpu;
   // The mirrors' boxes (MIRROR): the texture, where the eye was when they were chosen, and whether the map has any.
@@ -190,10 +191,10 @@ export const createGpu = (
   const climate = () => {
     // The city's (Decor.city) as it is drawn, skyline included; any other map's own: the drawn
     // city's tints start with the map's, so a vertex of the map's brushes reads the same either way.
-    const tints = palette(town ? town.drawn(world) : world);
-    uni('uniform4fv', 'F', fogOf(world.def));
-    uni('uniform1f', 'U', fogRef(world.def));
-    uni('uniform3fv', 'H', daylight(world.def).flat());
+    const tints = palette(town ? town.drawn(world) : { def });
+    uni('uniform4fv', 'F', fogOf(def));
+    uni('uniform1f', 'U', fogRef(def));
+    uni('uniform3fv', 'H', daylight(def).flat());
     uni('uniform3fv', 'O', sunDir);
     uni('uniform3fv', 'X', sun.color);
     uni(

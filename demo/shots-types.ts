@@ -154,6 +154,8 @@ export type Fly = {
   cut?: number;
 };
 export type Config = {
+  /** Who holds the bases, a ROLE: his emblems and, at the night fort, his dress of it (fort/dress/). */
+  holder?: number;
   map?: string;
   /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
   den?: 'jarl' | 'dreadnought' | 'kazehime';

@@ -20,7 +20,7 @@ const CLIFFS: { a: [number, number]; b: [number, number]; n: [number, number] }[
 ];
 
 /** A pine: its trunk, tiers of boughs that narrow upward, each hung over the next. */
-const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 6) => {
+export const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 6) => {
   rod(s.of('wood', 0.3), [x, y - 0.5, z], [x, y + h * 0.5, z], h * 0.022, 5);
   const tiers = 5;
   for (let i = 0; i < tiers; i++) {
@@ -70,6 +70,8 @@ const tuft = (s: Stuff, x: number, z: number, i: number, size: number) => {
 };
 
 export const land = (out: number[], s: Stuff) => {
+  const tree = (at: Vec3, h: number) =>
+    s.dress.tree ? s.dress.tree(out, s, at, h) : pine(s, at, h);
   for (const { a, b, n } of CLIFFS) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
@@ -96,8 +98,7 @@ export const land = (out: number[], s: Stuff) => {
       }
       for (const k of [0, 1]) {
         const e = r + 1 + 6 * c(7 + k);
-        pine(
-          s,
+        tree(
           [
             px + n[0] * e + dx * 4 * (c(9 + k) - 0.5),
             top * 0.8,
@@ -111,7 +112,7 @@ export const land = (out: number[], s: Stuff) => {
   // North, past the wall: the ground falls away to a wood, seen from the towers and the roofs.
   for (let i = 0; i < 70; i++) {
     const [u, v] = [chance(i, 3), chance(i, 8)];
-    pine(s, [-90 + 180 * u, -7, -44 - 45 * v], 10 + 7 * chance(i, 5), 6);
+    tree([-90 + 180 * u, -7, -44 - 45 * v], 10 + 7 * chance(i, 5));
   }
   // Hills all round, soft in the haze.
   for (let i = 0; i < 26; i++) {

@@ -153,6 +153,8 @@ export type Decor = {
   lamps?: (eye: Vec3) => readonly Light[];
   /** The map's searchlights, which its chunk brings: the night fort's (fort/search/). */
   search?: Search;
+  /** The colours, the sky and the haze it is drawn with in place of the map's own (fort/dress/); the sun keeps its direction. */
+  air?: Pick<WorldDef, 'tints' | 'sky' | 'fog' | 'sun'>;
   /** The map's weak spots, which its chunk brings: the night fort's (fort/weak/). */
   weak?: WeakDraw;
   /**

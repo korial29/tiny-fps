@@ -12,6 +12,7 @@ import { CREST_CLOTHS } from '../highline/data';
 import { cross } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ring } from '../shape/rounded';
+import type { Dress } from './dress/types';
 import { doorsOf } from './props/lorry/lorry';
 
 /** How bright they glow of themselves: a night's worth (CREST_LAMP is a day's). */
@@ -43,7 +44,7 @@ const painted = (
   }
 };
 
-export const holder = (out: number[], [, [role]]: Crests) => {
+export const holder = (out: number[], [, [role]]: Crests, dress: Dress) => {
   if (role === undefined) {
     return;
   }
@@ -72,6 +73,9 @@ export const holder = (out: number[], [, [role]]: Crests) => {
     reach: 0.2,
     lamp: GLOW,
   });
+  if (dress.props?.truck) {
+    return;
+  }
   for (const p of PROPS.filter(({ kind }) => kind === 'truck')) {
     for (const door of doorsOf(p)) {
       painted(out, role, door);

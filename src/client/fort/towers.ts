@@ -16,7 +16,7 @@ import { ARC } from './data';
 import type { Stuff } from './stuff';
 
 /** An outline in a tower's frame, (a, b), in the world. */
-const placed = (t: Tower, plan: readonly Rim[]): Rim[] => {
+export const placed = (t: Tower, plan: readonly Rim[]): Rim[] => {
   const to = towerTo(t);
   const o = to([0, 0, 0]);
   return plan.map(([a, b, n, m]) => {
@@ -26,7 +26,7 @@ const placed = (t: Tower, plan: readonly Rim[]): Rim[] => {
 };
 
 /** The outline of its yard side: up the stairs' side from `b0`, round the front, back to the wall. */
-const front = (t: Tower, b0: number): Rim[] => {
+export const front = (t: Tower, b0: number): Rim[] => {
   const { r } = TOWERS;
   const n = ARC * 2;
   const bend = t.corner ? arc(0, 0, r, 0, Math.PI / 2, n) : arc(0, 0, r, 0, Math.PI, 2 * n);
@@ -37,8 +37,9 @@ const front = (t: Tower, b0: number): Rim[] => {
   ]);
 };
 
-const tower = (s: Stuff, t: Tower) => {
-  const { r, top, n, tread, w, rail, thick, eaves } = TOWERS;
+/** Its shaft, its platform and its parapet. */
+const body = (s: Stuff, t: Tower) => {
+  const { r, top, w, rail, thick } = TOWERS;
   const to = towerTo(t);
   const [stone, trim] = [s.of('wall', 0.95), s.of('bunker', 1.05)];
   // The shaft, drawn in at its waist, then the corbel under the platform.
@@ -91,7 +92,11 @@ const tower = (s: Stuff, t: Tower) => {
     thick / 2 + 0.03,
     10,
   );
-  // Round posts, and the bell over them.
+};
+/** Round posts, and the bell over them. */
+const canopy = (s: Stuff, t: Tower) => {
+  const { r, top, thick, eaves } = TOWERS;
+  const to = towerTo(t);
   const post = r - thick / 2;
   const iron = s.of('iron', 0.85, TEX.STEEL);
   const feet: [number, number][] = [0.2, 0.8].map(k => [
@@ -125,7 +130,12 @@ const tower = (s: Stuff, t: Tower) => {
     true,
   );
   dome(iron, ring(x, z, 0.24, 10), eaves + 1.6, 0.34, 3);
-  // A rail up the stairs, along the wall behind them.
+};
+/** A rail up the stairs, along the wall behind them, and the conduits to its lamp. */
+export const fittings = (s: Stuff, t: Tower) => {
+  const { r, top, n, tread, eaves } = TOWERS;
+  const to = towerTo(t);
+  const iron = s.of('iron', 0.85, TEX.STEEL);
   const rise = (k: number) => top - (top / n) * k;
   const rung = (k: number, h: number) => to([r + tread * k, rise(k) + h, 0.1 - r]);
   tube(
@@ -254,4 +264,13 @@ export const lampHead = (
 };
 
 /** The towers; their lamps turn, and are drawn apart (search/). */
-export const towers = (s: Stuff) => TOWERS.at.forEach(t => tower(s, t));
+export const towers = (s: Stuff) =>
+  TOWERS.at.forEach(t => {
+    if (s.dress.tower) {
+      s.dress.tower(s, t);
+    } else {
+      body(s, t);
+      canopy(s, t);
+    }
+    fittings(s, t);
+  });

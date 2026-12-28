@@ -14,6 +14,8 @@ import { ID, ORIGIN, mesh } from '../../render/store';
 import type { Draw } from '../../render/store';
 import { room } from '../../verts';
 import type { Out } from '../../verts';
+import { TERRAN } from '../dress/types';
+import type { Dress } from '../dress/types';
 import type { Stuff } from '../stuff';
 import { stuffOf } from '../stuff';
 import { createBurst } from './burst';
@@ -80,16 +82,17 @@ const gleamOf = (w: Weak, n: number): Float32Array => {
 /** `pal`: the fort's palette (render/level.ts); `spots`: its weak spots. */
 export const createWeak = (
   pal: Vec3[],
+  dress: Dress = TERRAN,
   spots: readonly Weak[] = PLACES.weak ?? [],
 ): WeakDraw & {
   lit: (lamps: (eye: Vec3) => readonly Light[]) => (eye: Vec3) => readonly Light[];
 } => {
   const all = spots.map((w, k) => {
     const piece = (n: number, open: boolean): Draw => ({
-      m: mesh(`fort:weak ${k} ${open ? 'open' : n}`, out => {
+      m: mesh(`fort:weak ${dress.name}${k} ${open ? 'open' : n}`, out => {
         // Into an array of its own, copied: the kit's loops never see the frame's vertices.
         const v: number[] = [];
-        drawn(stuffOf(v, pal), w, n, open);
+        drawn(stuffOf(v, pal, dress), w, n, open);
         for (let i = 0; i < v.length; i += STRIDE) {
           out.push(...v.slice(i, i + STRIDE));
         }

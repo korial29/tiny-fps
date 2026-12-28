@@ -24,4 +24,4 @@ const DRAW: Record<Kind, (out: number[], s: Stuff, p: Piece) => void> = {
 };
 
 export const props = (out: number[], s: Stuff) =>
-  PROPS.forEach(p => DRAW[p.kind](out, s, pieceOf(p)));
+  PROPS.forEach(p => (s.dress.props?.[p.kind] ?? DRAW[p.kind])(out, s, pieceOf(p)));

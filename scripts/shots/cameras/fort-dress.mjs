@@ -1,0 +1,20 @@
+// The night fort in each faction's dress (src/client/fort/dress/; the user, 2026-12-28): the fort's own cameras, the
+// holder told to the page (a ROLE: 1 the Hyoko's, 4 the Krigare's), and four views to set the three side by side.
+import fort from './fort.mjs';
+
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+const views = {
+  // The officer's building from the yard; the watchtower over the cracked wall; that wall from outside, its
+  // weak spot between two pulses; the east yard, the towers and the hall from over the barracks' roof.
+  dressHall: free([7, 1.6, 4.5], [19, 4.6, -15], 80),
+  dressTower: free([20.5, 1.6, 8], [32, 5, 15], 75),
+  dressWall: { ...free([46.5, 1.6, 9.5], [35, 3.4, -1], 78), weak: { pulse: 0 } },
+  dressWide: free([-16, 11, 27], [17, 3.5, -4], 72),
+};
+const held = holder => ({
+  ...fort,
+  page: { ...fort.page, ...(holder !== undefined && { holder }) },
+  defaults: Object.keys(views),
+  cams: { ...fort.cams, ...views },
+});
+export const [terran, hyoko, krigare] = [held(0), held(1), held(4)];

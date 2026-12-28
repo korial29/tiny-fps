@@ -35,13 +35,17 @@ const wire = (s: Stuff, { along, c, a, b }: Stretch) => {
 };
 
 /** The wall's inner faces hidden by a building: along x or z, from, to. */
-const BACKS = [
+export const BACKS = [
   ['z', BARRACKS.z0, BARRACKS.z1],
   ['z', RADIO.z0, RADIO.z1],
   ['x', SHELTER.x0, SHELTER.x1],
 ] as const;
 
 const stretch = (s: Stuff, t: Stretch) => {
+  if (s.dress.stretch) {
+    s.dress.stretch(s, t);
+    return;
+  }
   const { along, c, a, b, y } = t;
   const x = along === 'x';
   const plan = x
@@ -78,6 +82,10 @@ const stretch = (s: Stuff, t: Stretch) => {
 const drums = (s: Stuff) => {
   const { r, top, at } = DRUMS;
   for (const { x, z, half } of at) {
+    if (s.dress.drum) {
+      s.dress.drum(s, { x, z, ...(half && { half }) });
+      continue;
+    }
     const plan = half ? arc(x, z, r, Math.PI / 2, 1.5 * Math.PI, ROUND / 2) : ring(x, z, r, ROUND);
     swept(s.of('wall', 0.95), plan, [
       [0.14, 0],

@@ -3,8 +3,11 @@
 import { TINT } from '../../shared/fort/tints';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
+import { STRIDE } from '../mesh';
 import { lightOf } from '../shape/textured';
 import type { Ink } from '../yard/kit';
+import { TERRAN } from './dress/types';
+import type { Dress } from './dress/types';
 
 export type Tint = keyof typeof TINT;
 
@@ -30,19 +33,47 @@ const CLOTH: Record<Tint, number> = {
 };
 
 export interface Stuff {
+  /** The faction's dress of the fort (dress/). */
+  dress: Dress;
+  /** An ink of the dress's own tint `i`, after TINT's. */
+  own: (i: number, light: number, tex: number, to?: (p: Vec3) => Vec3) => Ink;
   /** An ink of the tint at `light` (0 to 2, 1 its own). */
   of: (t: Tint, light?: number, tex?: number, to?: (p: Vec3) => Vec3) => Ink;
 }
 
-export const stuffOf = (out: number[], pal: Vec3[]): Stuff => ({
+/** `pal`: the map's palette, whose order a dress's keeps. */
+export const stuffOf = (out: number[], pal: Vec3[], dress: Dress = TERRAN): Stuff => ({
+  dress,
+  own: (i, light, tex, to) => ({
+    out,
+    tex,
+    w: 2 * (Object.keys(TINT).length + i) + Math.min(light, 1.99),
+    to,
+  }),
   // lightOf() packs a light of 1.
-  of: (t, light = 1, tex = CLOTH[t], to) => ({
+  of: (t, light = 1, tex = dress.cloth?.[t] ?? CLOTH[t], to) => ({
     out,
     tex,
     w: lightOf(pal, TINT[t]) - 1 + Math.min(light, 1.99),
     to,
   }),
 });
+
+/** The brushes' textures in the dress's cloths, on the vertices `v` they were drawn to: those of a tint's own cloth. */
+export const reclad = (v: number[], pal: Vec3[], { cloth }: Dress) => {
+  if (!cloth) {
+    return;
+  }
+  const by = new Map(
+    (Object.keys(cloth) as Tint[]).map(t => [(lightOf(pal, TINT[t]) - 1) / 2, t] as const),
+  );
+  for (let i = 0; i < v.length; i += STRIDE) {
+    const t = v[i + 8] >= 0 ? by.get(Math.floor(v[i + 9] / 2)) : undefined;
+    if (t && v[i + 8] === CLOTH[t]) {
+      v[i + 8] = cloth[t]!;
+    }
+  }
+};
 
 /** A chance from 0 to 1 of a place and a number. */
 export const chance = (x: number, z: number, k = 0): number => {

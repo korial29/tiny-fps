@@ -14,18 +14,19 @@ import { lampBox, rod } from '../yard/kit';
 import { ARC, ARCHITRAVE, DOOR_R, EAVE, FOOT, PARAPET, PIER, SLIT_R } from './data';
 import type { Stuff } from './stuff';
 
-type Profile = readonly (readonly [number, number])[];
+export type Profile = readonly (readonly [number, number])[];
 
 /** A wall's face: along x or z, its plane at `f` on the other axis, facing `way`. */
-interface Face {
+export interface Face {
   x: boolean;
   f: number;
   way: 1 | -1;
 }
 /** The point of a face at `s` along it, `y` up, `o` off it. */
-const on = ({ x, f, way }: Face, s: number, y: number, o = 0): Vec3 =>
+export const on = ({ x, f, way }: Face, s: number, y: number, o = 0): Vec3 =>
   x ? [s, y, f + way * o] : [f + way * o, y, s];
-const facing = ({ x, way }: Face, side = 1): Vec3 => (x ? [0, 0, way * side] : [way * side, 0, 0]);
+export const facing = ({ x, way }: Face, side = 1): Vec3 =>
+  x ? [0, 0, way * side] : [way * side, 0, 0];
 
 const within = (h: readonly number[], v: number) => v > h[0] + 1e-6 && v < h[1] - 1e-6;
 
@@ -40,7 +41,7 @@ const offAt = (p: Profile, y: number): number => {
 };
 
 /** A wall's face from `a` to `b` up `profile`, less its openings. */
-const face = (k: Ink, at: Face, a: number, b: number, profile: Profile, holes: Hole[]) => {
+export const face = (k: Ink, at: Face, a: number, b: number, profile: Profile, holes: Hole[]) => {
   const own = holes.filter(h => h[1] > a && h[0] < b);
   const sorted = (v: number[]) => [...new Set(v)].sort((p, q) => p - q);
   const [y0, y1] = [profile[0][1], profile.at(-1)![1]];
@@ -84,7 +85,7 @@ const outline = ([a, b, lo, hi]: Hole, sill: boolean): Rim[] => {
 };
 
 /** An opening through a wall `t` thick: its reveal, its corners filled round, a rolled frame outside, a slit's bars; `kept`: a window, over a sill. */
-const opening = (wall: Ink, trim: Ink, at: Face, hole: Hole, t: number, kept = false) => {
+export const opening = (wall: Ink, trim: Ink, at: Face, hole: Hole, t: number, kept = false) => {
   const [a, b, lo, hi] = hole;
   const slit = hi - lo < 1;
   const sill = slit || kept;
@@ -198,20 +199,32 @@ const profileOf = (h: House): Profile => {
   ];
 };
 
-const outside = (k: Ink, trim: Ink, h: House) => {
-  const { x0, x1, z0, z1, round } = h;
-  const all = profileOf(h);
-  // The straight faces go up to the eave's top; over the roof it turns in, on the whole outline.
-  const turn = all.findIndex(([, y]) => y > h.top - 0.7);
-  const [low, high] = [all.slice(0, turn + 1), all.slice(turn)];
+/** A building's straight faces, between its round corners. */
+export const sidesOf = ({ x0, x1, z0, z1, round }: House): [Side, Face, number, number][] => {
   const r = (c: House['round'][number]) => (round.includes(c) ? CORNER_R : 0);
-  const sides: [Side, Face, number, number][] = [
+  return [
     ['n', { x: true, f: z0, way: -1 }, x0 + r('nw'), x1 - r('ne')],
     ['s', { x: true, f: z1, way: 1 }, x0 + r('sw'), x1 - r('se')],
     ['w', { x: false, f: x0, way: -1 }, z0 + r('nw'), z1 - r('sw')],
     ['e', { x: false, f: x1, way: 1 }, z0 + r('ne'), z1 - r('se')],
   ];
-  for (const [side, at, a, b] of sides) {
+};
+/** Its round corners' outlines. */
+export const cornersOf = ({ x0, x1, z0, z1, round }: House): Rim[][] =>
+  round.map(c => {
+    const [w, n] = [c[1] === 'w', c[0] === 'n'];
+    const a0 = w ? (n ? Math.PI : Math.PI / 2) : n ? 1.5 * Math.PI : 0;
+    const [x, z] = [w ? x0 + CORNER_R : x1 - CORNER_R, n ? z0 + CORNER_R : z1 - CORNER_R];
+    return arc(x, z, CORNER_R, a0, a0 + Math.PI / 2, ARC);
+  });
+
+const outside = (k: Ink, trim: Ink, h: House) => {
+  const { x0, z0 } = h;
+  const all = profileOf(h);
+  // The straight faces go up to the eave's top; over the roof it turns in, on the whole outline.
+  const turn = all.findIndex(([, y]) => y > h.top - 0.7);
+  const [low, high] = [all.slice(0, turn + 1), all.slice(turn)];
+  for (const [side, at, a, b] of sidesOf(h)) {
     // Never seen: against the curtain wall.
     if ((side === 'w' && x0 === -34) || (side === 'n' && z0 <= -34)) {
       continue;
@@ -230,12 +243,7 @@ const outside = (k: Ink, trim: Ink, h: House) => {
       }
     }
   }
-  for (const c of round) {
-    const [w, n] = [c[1] === 'w', c[0] === 'n'];
-    const a0 = w ? (n ? Math.PI : Math.PI / 2) : n ? 1.5 * Math.PI : 0;
-    const [x, z] = [w ? x0 + CORNER_R : x1 - CORNER_R, n ? z0 + CORNER_R : z1 - CORNER_R];
-    swept(k, arc(x, z, CORNER_R, a0, a0 + Math.PI / 2, ARC), low);
-  }
+  cornersOf(h).forEach(c => swept(k, c, low));
   swept(trim, planOf(h), high);
   if (h.name === 'hq') {
     // A rolled band between its two floors.
@@ -251,7 +259,7 @@ const outside = (k: Ink, trim: Ink, h: House) => {
 };
 
 /** The rooms' side of the walls, a storey at a time. */
-const inside = (k: Ink, h: House) => {
+export const inside = (k: Ink, h: House) => {
   const { x0, x1, z0, z1, t, ys } = h;
   for (let i = 0; i + 1 < ys.length; i += 2) {
     const profile: Profile = [
@@ -381,6 +389,9 @@ const roof = (out: number[], s: Stuff, h: House) => {
 
 export const houses = (out: number[], s: Stuff) => {
   for (const h of HOUSES) {
+    if (s.dress.house?.(out, s, h)) {
+      continue;
+    }
     const wall = s.of(h.tint, 1);
     outside(wall, s.of('bunker', h.tint === 'bunker' ? 1.15 : 0.95), h);
     if (h.name !== 'lodge') {

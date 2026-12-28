@@ -35,7 +35,11 @@ if (cfg.move !== undefined && !played) {
 export const world = played ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
-export const rd = createRenderer(canvas, world, await decor(world.def));
+export const rd = createRenderer(
+  canvas,
+  world,
+  await decor(world.def, ...(cfg.holder === undefined ? [] : [[[], [cfg.holder]] as const])),
+);
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 export const guns = world.def.assault && createGunShots(world);
 if (cfg.pixel) {

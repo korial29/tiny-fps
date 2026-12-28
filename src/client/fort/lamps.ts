@@ -70,6 +70,10 @@ export const heads = (out: number[], s: Stuff) => {
       continue;
     }
     const to = frame([bx, by, bz], l.yaw);
+    if (s.dress.lamp) {
+      s.dress.lamp(out, s, to, REACH);
+      continue;
+    }
     const k = { ...tin, to };
     slab(k, [-0.12, -0.02, REACH - 0.06], [0.12, 0.42, REACH], 0.02);
     rod(k, [0, 0.3, REACH - 0.05], [0, 0.22, 0], 0.035);

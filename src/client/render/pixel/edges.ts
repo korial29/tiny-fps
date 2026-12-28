@@ -88,14 +88,17 @@ export const PIXEL_LINES: Lines = {
 };
 
 /**
- * The pixels read round one for a foe's team line (nw() in EDGES_FRAG), how many there are and how
- * many of them, the first, count at any distance: 12 and 4. Where a picture is twice as fine
- * (size.ts fineness(), Ultra) the same twice as far, the next pixel's too: the line keeps its width
+ * The pixels read round one for a foe's team line (nw() in EDGES_FRAG): 12 (EACH), the first 4 at
+ * any distance. Where a picture is twice as fine
+ * (size.ts fineness(), Ultra) the same twice as far, and the next pixels too, 16 and 8: the line keeps its width
  * on the screen, and an arm a pixel wide is not stepped over.
  */
 const NEXT = `ivec2 nw(int i){return i<4?nb(i):i<8?2*nb(i-4):ivec2(i<10?1:-1,i==8||i==10?1:-1);}`;
 const NEXT_FINE = (n: number) =>
   `ivec2 nw(int i){return i<4?nb(i):i<8?${n}*nb(i-4):i<12?${2 * n}*nb(i-8):${n}*ivec2(i<14?1:-1,i==12||i==14?1:-1);}`;
+
+const EACH = 'for(int i=0;i<12;i++)';
+const EACH_FINE = 'for(int i=0;i<16;i++)';
 
 const f3 = (n: number) => n.toFixed(3);
 
@@ -145,7 +148,7 @@ vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,v
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
 float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
-for(int i=0;i<${n > 1 ? 16 : 12};i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<${n > 1 ? 8 : 4}||b.z>Pw[int(kb)-${KIND.FOE}])&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
+${n > 1 ? EACH_FINE : EACH}{vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<${n > 1 ? 8 : 4}||b.z>Pw[int(kb)-${KIND.FOE}])&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
 if(tk>=0.){o=vec4(tm(Pc[int(tk)-${KIND.FOE}]),0);return;}
 bool lf=k==${KIND.LEAF}.;float f=k>=${KIND.FOE}.?1.:1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
 if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,0);return;}

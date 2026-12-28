@@ -765,7 +765,10 @@ const LAZY = {
   // 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23); before 6,912 B.
   // 7,680 B: the prey's contour in the ink pass; +81 B, 7,167 B measured locally, room left for CI's 300 B;
   // raised under 3 KB without asking, 2026-12-27.
-  pixel: 7_680,
+  // 7,936 B: Ultra, the mode at the screen's own pixels (render/pixel/size.ts native(), the lines' pass twice as
+  // fine); 7,475 B measured locally over 7,167 B, room left for CI's 300 B; raised under 3 KB without asking, the
+  // user's rule of 2026-12-10, 2026-12-28.
+  pixel: 7_936,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
   // 31,232 B: the generated Seraphfall (gen/seraph/: its lanes, centre and nave, bodies, palettes

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state';
-import { FACTIONS } from '../../src/client/conquest/data';
+import { FACTIONS, TERRITORIES } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
@@ -246,6 +246,21 @@ describe('the briefing', () => {
       at({ kind: 'uprising', mode: 'deathmatch' }),
       at({ kind: 'raid', mode: 'survival' }),
     ]).toEqual(['assault', 'frontier', 'defence', 'uprising', 'raid']);
+  });
+
+  it('shows the night for the infiltration alone (the user, 2026-12-28)', () => {
+    const at = (territory: string, mode: Pending['mode']) =>
+      sceneOf({ territory, kind: 'attack', mode, enemy: ROLE.HUNTER });
+    expect(at('salt-flats', 'assassination')).toBe('infiltration');
+    for (const mode of ['ctf', 'offensive', 'boss'] as const) {
+      expect(at('salt-flats', mode)).toBe('assault');
+    }
+    // No fort on the moon: an officer's mission there is no infiltration.
+    const moon = TERRITORIES.filter(t => t.region == 'tranquility');
+    expect(moon.length).toBeGreaterThan(0);
+    for (const { id } of moon) {
+      expect(at(id, 'assassination')).toBe('assault');
+    }
   });
 
   it('lists the region bonuses held, or how to earn one (the user, 2026-12-18)', () => {

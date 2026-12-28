@@ -5,6 +5,7 @@
 import type { ModePicture } from '../../mode-art';
 import type { ActorCels } from '../cinema/actors';
 import type { StoryArt } from '../cinema/picture';
+import { infiltration, infiltrationMoves } from './infiltration';
 import { STORY_KEYS } from './keys';
 
 /** One loader a picture: each `import()` is a chunk of its own. */
@@ -29,6 +30,10 @@ const LOADERS = {
   'briefing-raid': () => import('./briefing-raid'),
   'briefing-raid-krigare': () => import('./briefing-raid-krigare'),
   'briefing-raid-hyoko': () => import('./briefing-raid-hyoko'),
+  // The night infiltration (the user, 2026-12-28): one scenery, a fighter a faction (infiltration.ts).
+  'briefing-infiltration': infiltration('terran'),
+  'briefing-infiltration-krigare': infiltration('krigare'),
+  'briefing-infiltration-hyoko': infiltration('hyoko'),
   'conquest-lost': () => import('./conquest-lost'),
   'the-palace': () => import('./the-palace'),
   // The Dictator beaten in his palace, one a faction (2026-12-20).
@@ -53,6 +58,9 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
   'briefing-raid-krigare': () => import('./briefing-raid-krigare-actors').then(m => m.ACTORS),
   'briefing-raid-hyoko': () => import('./briefing-raid-hyoko-actors').then(m => m.ACTORS),
+  'briefing-infiltration': infiltrationMoves('terran'),
+  'briefing-infiltration-krigare': infiltrationMoves('krigare'),
+  'briefing-infiltration-hyoko': infiltrationMoves('hyoko'),
   'victory-terran': () => import('./victory-terran-actors').then(m => m.ACTORS),
   'victory-hyoko': () => import('./victory-hyoko-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
@@ -63,7 +71,7 @@ export type StoryName = keyof typeof LOADERS;
 export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
 
 /** The briefings' scenes, each with a picture every faction can show. */
-type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid';
+type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid' | 'infiltration';
 
 /** The picture of a briefing's `scene`: with the faction's own fighters where it has one, else the shared one. */
 export const briefingArt = (scene: Scene, faction: string): StoryName => {

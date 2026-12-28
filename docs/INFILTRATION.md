@@ -106,6 +106,11 @@ before leaving; samples for the user to pick from.
   pool of that long ago (`LAMP_LAG`): he is lit by the light he sees. A hunting pool stays 5 m clear of
   the start (`LAMP_START`), where he comes back. A shot puts a lamp out by meeting the sphere of `LAMP_R`
   round its head (`room/infiltration.ts` `douse()`), with no wall before it.
+- The searchlights drawn: `src/client/fort/search/`, in the fort's chunk, from `CtfScene.pools`. The yokes and
+  heads are pieces of the store; the shader (`glsl.ts`) cuts each pool by the rule's own cone, a pixel at a time,
+  and by a shadow map of the still scenery seen from the lamp's rim, one of `MAX_SHADOWS` a lamp in view (three of
+  the four). A body casts no shadow there, since none hides the player. They are not among the 16 `MAX_LIGHTS`: the
+  yard's 13 lamps and the shots' three keep their places. The dazzle at the lens shows while the player's feet are in the pool.
 - Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone, then 7 a
   searchlight. Screen:
   `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.

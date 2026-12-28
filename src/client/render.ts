@@ -12,7 +12,7 @@ import { altitude } from '../shared/ship/pilot';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { JOINT as J } from './rig';
-import { beams } from './render/lights';
+import { MAX_SHADOWS, beams } from './render/lights';
 import type { Light } from './render/lights';
 import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
@@ -264,6 +264,9 @@ export const createRenderer = (
         }
       }
       const pk = pack(lit);
+      // Then the map's searchlights' maps, of its still scenery alone.
+      const maps =
+        d.search?.aim(vp, S.posing ? undefined : ctf?.pools, pk.m, pk.maps, MAX_SHADOWS) ?? pk.maps;
       const first = groundN;
       const sunM = aim(eye, yaw);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
@@ -290,12 +293,15 @@ export const createRenderer = (
       gl.viewport(0, 0, SHADOW, SHADOW);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       use(P.shade);
-      for (let i = 0; i <= pk.maps; i++) {
+      for (let i = 0; i <= maps; i++) {
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, i);
         const lm = i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM;
         uni('uniformMatrix4fv', 'm', false, lm);
         gl.clear(gl.DEPTH_BUFFER_BIT);
         map(lm, eye, true);
+        if (i > pk.maps) {
+          continue;
+        }
         // The near copies drawn by instance (Landfall's palms), fading out with their near mesh;
         // then from after the undergrowth, which casts nothing: the glass, the smoke, the sea, what moves.
         copies?.draw(lm, eye, true);
@@ -329,6 +335,9 @@ export const createRenderer = (
       uni('uniform4fv', 'B', pk.b);
       uni('uniform4fv', 'K', pk.k);
       uni('uniformMatrix4fv', 'M', false, pk.m);
+      if (d.search) {
+        uni('uniform4fv', 'Sl', d.search.sl);
+      }
       // Over the edge of space the crater fades into the moon's globe, drawn with the sky.
       const high = S.posing || world.def.seam === undefined ? 0 : eye[1] - world.def.seam;
       // From a little height the globe is the ground past the relief's edge, where that edge fades.

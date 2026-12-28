@@ -162,7 +162,11 @@ export const createPrograms = (
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
     // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
     const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
-    return [vert, has(code(cut(frag), world.def, flags)), [...names, ...more]];
+    return [
+      vert,
+      has(code(cut(frag), world.def, flags)),
+      [...names, ...(d.shader?.uniforms ?? []), ...more],
+    ];
   };
   /** Makes a scene program (codeOf()). */
   const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {

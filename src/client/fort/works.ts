@@ -325,7 +325,7 @@ const sewer = (s: Stuff) => {
 export const works = (out: number[], s: Stuff) => {
   curtain(s);
   houses(out, s);
-  towers(out, s);
+  towers(s);
   mast(out, s);
   lodge(out, s);
   shed(s);

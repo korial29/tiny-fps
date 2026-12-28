@@ -1,10 +1,9 @@
 // The three watchtowers as they are drawn on their boxes (shared/fort/towers.ts): a round shaft drawn in at its
 // waist, a corbelled platform behind a rolled parapet, a bell roof on round posts, and a big lamp hung under its
 // front. The lamp comes in two pieces of their own, each about the pivot the rules know (Searchlight.at): the
-// yoke, that turns about y, and the head, that turns to its pool. The beam is the renderer's.
-import { LAMP_AIM, LAMP_HEAD } from './data';
+// yoke, that turns about y, and the head, that turns to its pool. Both are drawn each frame, with their beam (search/).
+import { LAMP_HEAD } from './data';
 import { TOWERS, WALL } from '../../shared/fort/data';
-import { PLACES } from '../../shared/fort/places';
 import type { Tower } from '../../shared/fort/towers';
 import { towerTo } from '../../shared/fort/towers';
 import { TEX } from '../../shared/types';
@@ -196,9 +195,14 @@ export const lampYoke = (s: Stuff, to: (p: Vec3) => Vec3) => {
   }
 };
 
-/** The lamp's head, its pivot at `to`'s origin, its glass to -z: a round back, a finned drum, a rolled rim, the glass. */
-export const lampHead = (out: number[], s: Stuff, to: (p: Vec3) => Vec3) => {
-  const { r, back, front: f, glow } = LAMP_HEAD;
+/** The lamp's head, its pivot at `to`'s origin, its glass to -z: a round back, a finned drum, a rolled rim, the glass, that glows by `glow`. */
+export const lampHead = (
+  out: number[],
+  s: Stuff,
+  to: (p: Vec3) => Vec3,
+  glow: readonly number[],
+) => {
+  const { r, back, front: f } = LAMP_HEAD;
   // Swept about its axis: its outline's (x, z) are the head's (x, y), its height the head's -z.
   const along = (p: Vec3) => to([p[0], p[2], -p[1]]);
   const plan = ring(0, 0, r, 20);
@@ -249,19 +253,5 @@ export const lampHead = (out: number[], s: Stuff, to: (p: Vec3) => Vec3) => {
   }
 };
 
-/** The yaw and the pitch from a lamp to a point. */
-export const aimAt = (at: Vec3, to: Vec3): [yaw: number, pitch: number] => {
-  const [x, y, z] = [0, 1, 2].map(i => to[i] - at[i]);
-  return [Math.atan2(-x, -z), Math.atan2(-y, Math.hypot(x, z))];
-};
-
-export const towers = (out: number[], s: Stuff) => {
-  TOWERS.at.forEach(t => tower(s, t));
-  // Turned to the middle of their ways until the renderer turns them.
-  for (const { at, sweep } of PLACES.searchlights ?? []) {
-    const [a, b] = [sweep[LAMP_AIM], sweep[LAMP_AIM + 1]];
-    const [yaw, pitch] = aimAt(at, [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]);
-    lampYoke(s, aimed(at, yaw));
-    lampHead(out, s, aimed(at, yaw, pitch));
-  }
-};
+/** The towers; their lamps turn, and are drawn apart (search/). */
+export const towers = (s: Stuff) => TOWERS.at.forEach(t => tower(s, t));

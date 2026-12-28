@@ -15,6 +15,8 @@ import { createLamps, heads } from './lamps';
 import { land } from './land';
 import { props } from './props/index';
 import { rooms } from './rooms';
+import { FORT_SHADER } from './search/glsl';
+import { createSearch } from './search/index';
 import { stuffOf } from './stuff';
 import { works } from './works';
 
@@ -35,5 +37,11 @@ export default function* (def: WorldDef, crests: Crests): Generator<undefined, D
   ground(v, s);
   yield;
   holder(v, crests);
-  return { land: v, sky: [], lamps: createLamps() };
+  return {
+    land: v,
+    sky: [],
+    lamps: createLamps(),
+    shader: FORT_SHADER,
+    search: createSearch(pal),
+  };
 }

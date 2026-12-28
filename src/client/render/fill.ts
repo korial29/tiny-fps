@@ -219,6 +219,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       motes?.(v, eye, fwd, now);
       sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
       d.held?.(pieces, ctf?.holder);
+      d.search?.pieces(pieces, ctf?.pools);
       if (shell && !S.posing) {
         shell.solids(pieces, now, ctf?.duel);
       }

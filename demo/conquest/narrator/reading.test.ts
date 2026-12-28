@@ -13,6 +13,7 @@ import {
   PALACE_ADVICE,
   STREAK_ADVICE,
 } from '../story';
+import { HOME_TEXT, WELCOME_TEXT, gameText } from '../prologue/words';
 import { CUES, REST, filesOf, sequence, shownAt, spokenBy, voiceOf } from './reading';
 import type { Reading } from './reading';
 import type { AdviceKey, FactionKey } from '../story';
@@ -34,6 +35,9 @@ const WRITTEN = Object.fromEntries([
   ...FACTIONS.flatMap(r => [
     [factionKey(r), WORLDS[r].lines.join('\n')],
     [`intro-${factionKey(r)}`, FACTION_INTRO[r].join('\n')],
+    [`home-${factionKey(r)}`, HOME_TEXT[r].join('\n')],
+    [`game-${factionKey(r)}`, gameText(r).join('\n')],
+    [`welcome-${factionKey(r)}`, WELCOME_TEXT[r].join('\n')],
     [`offensive-${factionKey(r)}`, OFFENSIVE_ADVICE[r]],
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
     ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
@@ -64,12 +68,14 @@ describe('the text in step with the reading', () => {
   it('has each faction’s words in its own advisor’s voice, the rest in the narrator’s', () => {
     for (const faction of FACTIONS.map(factionKey)) {
       const voice = faction == 'hyoko' ? 'briefings' : faction;
-      const own = [`offensive-${faction}`, `palace-${faction}`] as const;
+      const own = [`offensive-${faction}`, `palace-${faction}`, `welcome-${faction}`] as const;
       for (const id of [...own, ...SHARED.map(line => spokenBy(faction, line))]) {
         expect(voiceOf(id), id).toBe(voice);
       }
       expect(voiceOf(faction)).toBe('origins');
       expect(voiceOf(`intro-${faction}`)).toBe('intros');
+      expect(voiceOf(`home-${faction}`)).toBe('prologue');
+      expect(voiceOf(`game-${faction}`)).toBe('prologue');
     }
     expect(voiceOf('laugh')).toBe('briefings');
   });

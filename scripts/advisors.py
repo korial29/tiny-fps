@@ -4,7 +4,7 @@
 band, his growl an octave under the voice, a whisper along with it, a rasp drawn in between phrases.
 
 Writes demo/conquest/narrator/voice/<faction>/ as narrator.py does: each line as <line>-<faction>. The
-words are those of demo/conquest/story.ts, checked as narrator.py's; since 2026-12-23 each faction has
+words are those of demo/conquest/story.ts, and of prologue/words.ts for the welcome, checked as narrator.py's; since 2026-12-23 each faction has
 its own, in its own temper (the user), the Krigare's the fiercest.
 
     ~/.venvs/kokoro/bin/python scripts/advisors.py terran|krigare ~/models/kokoro \
@@ -18,6 +18,37 @@ from narrator import RATE, TAIL, eq, room
 # Krigare's in British, with the stresses and stops his growl needs to stay clear and his temper asks for.
 WORDS = {
     "terran": {
+        # Colonel Mercer's welcome, after the arena (prologue/words.ts; the user, 2026-12-28).
+        "welcome-terran": [
+            [
+                ("Colonel Mercer, Terran fleet.", "kˈɜɹnᵊl mˈɜɹsəɹ, tˈɛɹən flˈit."),
+                ("Good to see you standing, commander.", "ɡˈʊd tə sˈi jˌu stˈændɪŋ, kəmˈændəɹ."),
+                (
+                    "His teleporter swallows every ship we send down,",
+                    "hɪz tˈɛləpˌɔɹTəɹ swˈɑlOz ˈɛvɹi ʃˈɪp wi sˈɛnd dˈWn,",
+                ),
+                ("so the marines he took are all we have.", "sˌO ðə məɹˈinz hi tˈʊk ɑɹ ˈɔl wi hˈæv."),
+                ("They are yours.", "ðA ɑɹ jˈʊɹz."),
+            ],
+            [
+                ("The situation:", "ðə sˌɪʧuˈAʃᵊn:"),
+                ("twelve territories, three factions.", "twˈɛlv tˈɛɹətˌɔɹiz, θɹˈi fˈækʃᵊnz."),
+                (
+                    "The Hyōkō and the Krigare were taken like us, but they will not step aside, and the crowd wants blood.",
+                    "ðə hjˈOkˌO ænd ðə kɹˈiɡɑɹɛ wɜɹ tˈAkᵊn lˌIk ˈʌs, bˌʌt ðA wɪl nˈɑt stˈɛp əsˈId, ænd ðə kɹˈWd wˈɑnts blˈʌd.",
+                ),
+            ],
+            [
+                ("What I expect:", "wˌʌt ˈI ɪkspˈɛkt:"),
+                (
+                    "take ground every turn, and never lose Cinder Roof, our capital.",
+                    "tˈAk ɡɹˈWnd ˈɛvɹi tˈɜɹn, ænd nˈɛvəɹ lˈuz sˈɪndəɹ ɹˈuf, ˌWəɹ kˈæpəTᵊl.",
+                ),
+                ("If it falls, we are finished.", "ˌɪf ɪt fˈɔlz, wi ɑɹ fˈɪnɪʃt."),
+                ("Hold all twelve, and his palace opens.", "hˈOld ˈɔl twˈɛlv, ænd hɪz pˈæləs ˈOpᵊnz."),
+                ("Then we end this and go home.", "ðˈɛn wi ˈɛnd ðˈɪs ænd ɡˌO hˈOm."),
+            ],
+        ],
         "attack-terran": [
             [
                 ("Our scouts say this ground can be taken.", "ˌWəɹ skˈWts sˈA ðɪs ɡɹˈWnd kæn bi tˈAkᵊn."),
@@ -163,6 +194,41 @@ WORDS = {
         ],
     },
     "krigare": {
+        # Torgrim's welcome, after the arena (prologue/words.ts; the user, 2026-12-28).
+        "welcome-krigare": [
+            [
+                ("You stand.", "jˈuː stˈand."),
+                ("Good!", "ɡˈʊd!"),
+                ("I am Torgrim, and I have buried four chiefs.", "ˈI am tˈɔːɡɹɪm, and ˈI hav bˈɛɹɪd fˈɔː ʧˈiːfs."),
+                ("Do not be the fifth.", "dˈuː nˈɒt biː ðə fˈɪfθ."),
+                (
+                    "The old man baited us like beasts, and he will choke on it.",
+                    "ði ˈQld mˈan bˈAtɪd ˌʌs lˌIk bˈiːsts, and hiː wɪl ʧˈQk ˈɒn ɪt!",
+                ),
+            ],
+            [
+                (
+                    "Twelve hunting grounds, and two other packs on them:",
+                    "twˈɛlv hˈʌntɪŋ ɡɹˈWndz, and tˈuː ˈʌðə pˈaks ˈɒn ðˌɛm:",
+                ),
+                (
+                    "the Terran in their iron, the Hyōkō in their shadows.",
+                    "ðə tˈɛɹən ɪn ðɛːɹ ˈIən, ðə hjˈoːkˌɔː ɪn ðɛː ʃˈadQz.",
+                ),
+                ("The crowd came to see us bleed.", "ðə kɹˈWd kˈAm tə sˈiː ˌʌs blˈiːd."),
+                ("Show them whose blood it is!", "ʃˈQ ðˌɛm hˈuːz blˈʌd ɪt ˈɪz!"),
+            ],
+            [
+                ("Hear what the band wants from you, chief.", "hˈɪə wˌɒt ðə bˈand wˈɒnts fɹɒm jˈuː, ʧˈiːf."),
+                ("Take a territory, then another!", "tˈAk ə tˈɛɹɪtɹi, ðˈɛn ənˈʌðə!"),
+                ("Guard Driftwood Cove, our den:", "ɡˈɑːd dɹˈɪftwʊd kˈQv, ˈWə dˈɛn:"),
+                ("lose it, and the hunt is over.", "lˈuːz ɪt, and ðə hˈʌnt ɪz ˈQvə."),
+                (
+                    "Bring me all twelve, and we go and take his skull!",
+                    "bɹˈɪŋ mˌiː ˈɔːl twˈɛlv, and wiː ɡˈQ and tˈAk hɪz skˈʌl!",
+                ),
+            ],
+        ],
         "attack-krigare": [
             [
                 ("Their walls are thin and their guards are soft.", "ðɛː wˈɔːlz ɑː θˈɪn, and ðɛː ɡˈɑːdz ɑː sˈɒft."),
@@ -314,6 +380,8 @@ VOICES = {
 }  # fmt: skip
 # Kept before a phrase's first loud sound, seconds: a soft s or h.
 HEAD = 0.06
+# A silence between two paragraphs (the welcome's), times the voice's `pause`.
+PARAGRAPH = 1.4
 # The narrator's own lines once decoded, LUFS: the codec takes up to 1 dB.
 HEARD = -21
 # The highest peak a decoded file may reach.
@@ -402,12 +470,12 @@ def settle(a):
 
 def read(kokoro, v, paragraphs):
     """The reading, and its cues, as narrator.py's."""
-    [phrases] = paragraphs
+    phrases = [(*phrase, i == len(p) - 1) for p in paragraphs for i, phrase in enumerate(p)]
     rng = np.random.default_rng(SEED)
     voice = sum(kokoro.get_voice_style(name) * w for name, w in v["blend"].items()).astype(np.float32)
     b, r = v["bright"], v["deep"]
     parts, cues, t, chars = [], [], 0, 0
-    for i, (text, phonemes) in enumerate(phrases):
+    for i, (text, phonemes, ends) in enumerate(phrases):
         a = deepen(narrator.say(kokoro, phonemes, voice, v["speed"] / r, HEAD).astype(float), r)
         a = compress(a)
         dry = a
@@ -420,7 +488,7 @@ def read(kokoro, v, paragraphs):
         cues.append((chars, round(t / RATE + HEAD / r, 2), round((t + len(a)) / RATE - TAIL / r, 2)))
         t += len(a)
         if i < len(phrases) - 1:
-            pause = np.zeros(int(RATE * v["pause"]))
+            pause = np.zeros(int(RATE * v["pause"] * (PARAGRAPH if ends else 1)))
             if v["breath"]:
                 n = len(pause) - int(0.12 * RATE)
                 pause[int(0.06 * RATE) :][:n] = breath(n, rng) * v["breath"] * 0.5

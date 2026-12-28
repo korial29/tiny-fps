@@ -5,6 +5,7 @@ import { enterPalace, recordPalace } from '../../src/client/conquest/palace';
 import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
+import { OPENING } from './view';
 import type { View } from './view';
 
 /** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
@@ -141,7 +142,7 @@ export const sample = (
   if (want == 'level' || want == 'faction') {
     return {};
   }
-  if (want == 'intro') {
+  if (OPENING.includes(want as View)) {
     return { c: START(29, role) };
   }
   if (want == 'briefing') {

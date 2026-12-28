@@ -9,7 +9,11 @@ export type SceneId = 'pick' | 'intro' | 'map' | 'briefing' | 'lost' | 'palace' 
 export const SCENE: Readonly<Record<View, SceneId>> = {
   level: 'pick',
   faction: 'pick',
+  // The story's opening is one scene, without music (the user, 2026-12-23).
+  home: 'intro',
+  game: 'intro',
   intro: 'intro',
+  welcome: 'intro',
   map: 'map',
   briefing: 'briefing',
   over: 'lost',

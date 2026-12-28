@@ -7,7 +7,10 @@ import type { Conquest } from '../../src/client/conquest/types';
 export type View =
   | 'level'
   | 'faction'
+  | 'home'
+  | 'game'
   | 'intro'
+  | 'welcome'
   | 'map'
   | 'briefing'
   | 'over'
@@ -16,6 +19,9 @@ export type View =
   | 'retry'
   | 'victory'
   | 'credits';
+
+/** The story's opening, in order (the user, 2026-12-28): shown when asked, once a faction is locked in. */
+export const OPENING: readonly View[] = ['home', 'game', 'intro', 'welcome'];
 
 export interface Drafts {
   /** The bot level is picked: the faction screen may show. */
@@ -52,13 +58,16 @@ export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {})
   if (want == 'briefing') {
     return c.phase == 'fight' || drafts.attack ? 'briefing' : 'map';
   }
-  return want == 'intro' ? 'intro' : 'map';
+  return OPENING.includes(want) ? want : 'map';
 };
 
 export const TITLE: Record<View, string> = {
   level: 'Choose your difficulty!',
   faction: 'Pick your faction!',
-  intro: 'The Dictator’s game',
+  home: 'Before the light',
+  game: 'The Dictator’s game',
+  intro: 'The arena',
+  welcome: 'Your mentor',
   map: 'The conquest',
   briefing: 'Briefing',
   over: 'Conquest lost',

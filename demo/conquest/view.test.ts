@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
-import { TITLE, viewOf } from './view';
+import { OPENING, TITLE, viewOf } from './view';
 import type { View } from './view';
 
 describe('viewOf', () => {
@@ -19,7 +19,8 @@ describe('viewOf', () => {
   it('shows the map where a saved conquest is asked the level or the faction', () => {
     expect(viewOf('level', c)).toBe('map');
     expect(viewOf('faction', c)).toBe('map');
-    expect((['intro', 'map'] as View[]).map(v => viewOf(v, c))).toEqual(['intro', 'map']);
+    expect(OPENING.map(v => viewOf(v, c))).toEqual(['home', 'game', 'intro', 'welcome']);
+    expect(OPENING.map(v => viewOf(v, undefined))).toEqual(OPENING.map(() => 'level'));
   });
 
   it('shows the briefing only with a match waiting: a saved defence or a picked attack', () => {
@@ -62,6 +63,6 @@ describe('viewOf', () => {
   });
 
   it('titles every screen', () => {
-    expect(Object.keys(TITLE)).toHaveLength(11);
+    expect(Object.keys(TITLE)).toHaveLength(14);
   });
 });

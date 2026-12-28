@@ -8,7 +8,7 @@ import type { Region } from './motion';
  * 960 x 360, the user, 2026-12-19) has them scaled to its own width (picture.ts). */
 export const LAYOUT_W = 480;
 
-/** The arena's stands, the same in the three intros and the lost conquest: the crowd shifts. */
+/** The arena's stands, the same in the intros and the lost conquest: the crowd shifts. */
 const STANDS: Region = {
   kind: 'crowd',
   x: 0,
@@ -18,6 +18,15 @@ const STANDS: Region = {
   // A patch of stands with no one in front: the crowd's colours.
   sample: { x: 0, y: 55, w: 40, h: 40 },
 };
+/** The Terran intro's, on the user's picture of 2026-12-28: clear of the marines, their rifles, the
+ * throne and its banners. */
+const TERRAN_STANDS: readonly Region[] = [
+  { x: 0, y: 8, w: 52, h: 88 },
+  { x: 52, y: 8, w: 90, h: 24 },
+  { x: 146, y: 8, w: 30, h: 88 },
+  { x: 301, y: 8, w: 179, h: 80 },
+  { x: 432, y: 88, w: 48, h: 8 },
+].map(r => ({ ...STANDS, ...r }));
 /** The Hyoko intro's stands, in the patches clear of the figures: on the user's picture (2026-12-24) the
  * archer, the swordsman and the throne share the crowd's dark colours and would shift with it. */
 const HYOKO_STANDS: readonly Region[] = [
@@ -46,7 +55,7 @@ const KRIGARE_STANDS: readonly Region[] = [
 const BEAMS: Region = { kind: 'glow', x: 0, y: 0, w: 480, h: 180 };
 
 export const MOTION: Readonly<Record<string, readonly Region[]>> = {
-  'intro-terran': [STANDS, BEAMS],
+  'intro-terran': [...TERRAN_STANDS, BEAMS],
   'intro-hyoko': [...HYOKO_STANDS, BEAMS],
   'intro-krigare': [...KRIGARE_STANDS, BEAMS],
   // The two torches on the walls.

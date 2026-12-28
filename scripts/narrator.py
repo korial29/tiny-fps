@@ -1,16 +1,16 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
-announcer keeps af_heart), reads the home worlds at the faction pick (origins), the story's opening (intros)
-and the Dictator's laugh, in a long, quiet reverb, a voice come from space (space(); the user, 2026-12-24).
+announcer keeps af_heart), reads the home worlds at the faction pick (origins), the story's opening (intros),
+the prologue's screens before it (prologue; the user, 2026-12-28) and the Dictator's laugh, in a long, quiet reverb, a voice come from space (space(); the user, 2026-12-24).
 She is the Hyoko advisor too (briefings, one file a line), there with a livelier melody and a pace of
 her own (ADVISOR_MELODY; the user, 2026-12-23). The Terran and Krigare advisors speak for themselves,
 each his own words: scripts/advisors.py, with this file's code.
 
 Writes demo/conquest/narrator/voice/<set>/: <line>-opus.ts and <line>-mp3.ts (the reading as base64:
 Ogg Opus first, MP3 for the browsers that cannot decode it) and cues.ts (when each phrase is said, for
-the text typed in step). The words are those of demo/conquest/origins/data.ts and story.ts, checked
-here: change both, then make that set again, or only the lines whose words changed (--only).
+the text typed in step). The words are those of demo/conquest/origins/data.ts, story.ts and
+prologue/words.ts, checked here: change both, then make that set again, or only the lines whose words changed (--only).
 
-    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|intros|briefings ~/models/kokoro \
+    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|intros|prologue|briefings ~/models/kokoro \
         [directory for .wav copies] [--only line,line]
 """
 import argparse, base64, os, re, subprocess, sys, tempfile
@@ -143,6 +143,124 @@ INTROS = {
             ("Every territory is a trophy.", "ˈɛvɹi tˈɛɹɪtɹi ɪz ə tɹˈQfi."),
             ("The Krigare start collecting.", "ðə kɹˈiːɡɑːɹɛ stˈɑːt kəlˈɛktɪŋ."),
         ],
+    ],
+}
+# The prologue's screens before the arena (the user, 2026-12-28: the narrator reads the intro screens,
+# the mentor his own welcome): each faction at home, then the Dictator's game, whose last line is the
+# faction's own. Ludus as in Latin, LOO-dus.
+GAME = [
+    [
+        ("The light belongs to one man.", "ðə lˈIt bɪlˈɒŋz tə wˈʌn mˈan."),
+        (
+            "The Dictator ended every war on his world, and his people thanked him.",
+            "ðə dɪktˈAtəɹ ˈɛndɪd ˈɛvɹi wˈɔːɹ ˈɒn hɪz wˈɜːld, and hɪz pˈiːpᵊl θˈaŋkt hˌɪm.",
+        ),
+        (
+            "Then they grew bored, and he saw what his peace was missing.",
+            "ðˈɛn ðA ɡɹˈuː bˈɔːd, and hiː sˈɔː wˌɒt hɪz pˈiːs wɒz mˈɪsɪŋ.",
+        ),
+    ],
+    [
+        ("So he made his planet a board and named it Ludus:", "sˌQ hiː mˈAd hɪz plˈanɪt ə bˈɔːd, and nˈAmd ɪt lˈuːdəs:"),
+        (
+            "in a dead tongue, the word means both game and school.",
+            "ɪn ə dˈɛd tˈʌŋ, ðə wˈɜːd mˈiːnz bˈQθ ɡˈAm and skˈuːl.",
+        ),
+        (
+            "His quantum teleporter fetches the players from the stars.",
+            "hɪz kwˈɒntəm tˈɛlɪpˌɔːtə fˈɛʧɪz ðə plˈAəz fɹɒm ðə stˈɑːz.",
+        ),
+    ],
+]
+PROLOGUE = {
+    "home-terran": [
+        [
+            ("Terra Nova, the last evening.", "tˈɛɹə nˈQvə, ðə lˈɑːst ˈiːvnɪŋ."),
+            (
+                "A distress call has come in from a planet on no chart,",
+                "ə dɪstɹˈɛs kˌɔːl haz kˈʌm ˈɪn fɹɒm ə plˈanɪt ɒn nˈQ ʧˈɑːt,",
+            ),
+            (
+                "and the last marines cross the quay to join the fleet.",
+                "and ðə lˈɑːst məɹˈiːnz kɹˈɒs ðə kˈiː tə ʤˈYn ðə flˈiːt.",
+            ),
+        ],
+        [
+            ("They have answered a hundred calls like this one.", "ðA hav ˈɑːnsəd ə hˈʌndɹəd kˈɔːlz lˌIk ðˈɪs wˌʌn."),
+            ("Nobody asks who sent it.", "nˈQbədi ˈɑːsks hˌuː sˈɛnt ɪt."),
+        ],
+        [
+            (
+                "A thin ring of gold draws itself around a soldier’s boots,",
+                "ə θˈɪn ɹˈɪŋ ɒv ɡˈQld dɹˈɔːz ɪtsˈɛlf əɹˈWnd ə sˈQlʤəz bˈuːts,",
+            ),
+            ("then fades.", "ðˌɛn fˈAdz."),
+            ("He blames the landing lights.", "hiː blˈAmz ðə lˈandɪŋ lˈIts."),
+        ],
+    ],
+    "home-hyoko": [
+        [
+            ("Shirayuki, under the aurora.", "ʃˌiːɹɑːjˈuːkiː, ˌʌndə ði ɔːɹˈɔːɹə."),
+            (
+                "The Hyōkō guard an old chapel there, raised to the goddess of the wind,",
+                "ðə hjˈoːkˌɔː ɡˈɑːd ən ˈQld ʧˈapᵊl ðˌɛː, ɹˈAzd tə ðə ɡˈɒdɛs ɒv ðə wˈɪnd,",
+            ),
+            ("and ask the stars for nothing but silence.", "and ˈɑːsk ðə stˈɑːz fɔː nˈʌθɪŋ bʌt sˈIləns."),
+        ],
+        [
+            (
+                "Tonight the wind drops, for the first time in ten thousand years.",
+                "tənˈIt ðə wˈɪnd dɹˈɒps, fɔː ðə fˈɜːst tˈIm ɪn tˈɛn θˈWzᵊnd jˈɪəz.",
+            ),
+            ("The sentries look up.", "ðə sˈɛntɹɪz, lˈʊk ˈʌp."),
+        ],
+        [
+            ("Snow should be falling.", "snˈQ ʃˌʊd biː fˈɔːlɪŋ."),
+            ("It is light that falls,", "ɪt ɪz lˈIt ðat fˈɔːlz,"),
+            ("and it is gold.", "and ɪt ɪz ɡˈQld."),
+        ],
+    ],
+    "home-krigare": [
+        [
+            ("Jaktmark, under the broken moon.", "jˈɑːktmɑːɹk, ˌʌndə ðə bɹˈQkən mˈuːn."),
+            ("The Jarl has called the hunt:", "ðə jˈɑːɹl haz kˈɔːld ðə hˈʌnt:"),
+            (
+                "a beast no one can name has left its tracks across the red forest.",
+                "ə bˈiːst nˈQ wˌʌn kan nˈAm, haz lˈɛft ɪts tɹˈaks əkɹˌɒs ðə ɹˈɛd fˈɒɹɪst.",
+            ),
+        ],
+        [
+            (
+                "The trail is fresh, and every print glows faintly gold.",
+                "ðə tɹˈAl ɪz fɹˈɛʃ, and ˈɛvɹi pɹˈɪnt ɡlˈQz fˈAntli ɡˈQld.",
+            ),
+        ],
+        [
+            ("A wiser band would wonder why.", "ɐ wˈIzə bˈand wʊd wˈʌndə wˈI."),
+            ("A hungry one runs.", "ɐ hˈʌŋɡɹi wˌʌn ɹˈʌnz."),
+        ],
+    ],
+    "game-terran": GAME
+    + [
+        [
+            ("The distress call was his.", "ðə dɪstɹˈɛs kˌɔːl wɒz hˈɪz."),
+            ("He knew the Terran would come:", "hiː njˈuː ðə tˈɛɹən wʊd kˈʌm:"),
+            ("they always do.", "ðA ˈɔːlwAz dˈuː."),
+        ]
+    ],
+    "game-hyoko": GAME
+    + [
+        [
+            ("He had heard of warriors whom nobody hears.", "hiː had hˈɜːd ɒv wˈɒɹɪəz hˌuːm nˈQbədi hˈɪəz."),
+            ("He wished to hear them.", "hiː wˈɪʃt tə hˈɪə ðˌɛm."),
+        ]
+    ],
+    "game-krigare": GAME
+    + [
+        [
+            ("The golden tracks were his.", "ðə ɡˈQldən tɹˈaks wɜː hˈɪz."),
+            ("To catch hunters, he only had to be prey.", "tə kˈaʧ hˈʌntəz, hiː ˈQnli hˈad tə biː pɹˈA."),
+        ]
     ],
 }
 # The Hyoko advisor's own voice (the user, 2026-12-23: more involved, less neutral; picked from
@@ -288,6 +406,51 @@ ADVICE = {
             ("The next win ties a new one.", "ðə nˈɛkst wˈɪn tˈIz ə njˈuː wˌʌn!", 0.92, 0),
         ]
     ],
+    # Tsurara's welcome to the clan's new chief, after the arena (the user, 2026-12-28).
+    "welcome-hyoko": [
+        [
+            ("Sit, the tea is still warm.", "sˈɪt, ðə tˈiː ɪz stˈɪl wˈɔːm.", 0.88, 0.7),
+            (
+                "I am Tsurara, weapon-master of the clan.",
+                "ˌI am tsuːɹˈɑːɹɑː, wˈɛpən mˌɑːstəɹ ɒv ðə klˈan.",
+                0.88,
+                0.8,
+            ),
+            (
+                "The light carried our chapel here stone by stone.",
+                "ðə lˈIt kˈaɹid ˌWə ʧˈapᵊl hˈɪə, stˈQn bI stˈQn.",
+                0.9,
+                0.7,
+            ),
+            ("So we are at home,", "sˌQ wiː ɑːɹ at hˈQm,", 0.86, 0.35),
+            ("and we are in a cage.", "ˌand wiː ˈɑːɹ ɪn ə kˈAʤ.", 0.86, 1),
+        ],
+        [
+            (
+                "Twelve territories lie on this board, and three hands reach for them.",
+                "twˈɛlv tˈɛɹɪtɹiz lˈI ɒn ðɪs bˈɔːd, and θɹˈiː hˈandz ɹˈiːʧ fɔː ðˌɛm.",
+                0.9,
+                0.7,
+            ),
+            ("The Terran march,", "ðə tˈɛɹən mˈɑːʧ,", 0.88, 0.3),
+            ("the Krigare howl.", "ðə kɹˈiːɡɑːɹɛ hˈWl!", 0.9, 0.8),
+            ("The old man watches,", "ði ˈQld mˈan wˈɒʧɪz,", 0.86, 0.35),
+            ("and believes that he alone is playing.", "and bɪlˈiːvz ðat hˈiː əlˈQn ɪz plˈAɪŋ.", 0.86, 1),
+        ],
+        [
+            ("Here is what I ask of you.", "hˈɪəɹ ɪz wˌɒt ˌI ˈɑːsk ɒv juː.", 0.9, 0.7),
+            ("Take one stone, then the next.", "tˈAk wˈʌn stˈQn, ðˈɛn ðə nˈɛkst.", 0.88, 0.8),
+            ("Keep Ash Chapel, our capital,", "kˈiːp ˈaʃ ʧˈapᵊl, ˌWə kˈapɪtᵊl,", 0.92, 0.3),
+            (
+                "for a tree without roots does not see spring.",
+                "fɔːɹ ə tɹˈiː wɪðˌWt ɹˈuːts dʌz nˌɒt sˈiː spɹˈɪŋ.",
+                0.84,
+                0.85,
+            ),
+            ("When all twelve are ours,", "wˈɛn ˈɔːl twˈɛlv ˌɑːɹ ˈWəz,", 0.88, 0.35),
+            ("his door will open by itself.", "hɪz dˈɔː wɪl ˈQpᵊn bI ɪtsˈɛlf.", 0.84, 0),
+        ],
+    ],
     "palace-hyoko": [
         [
             (
@@ -344,23 +507,42 @@ def origins_written():
     return dict(zip(ORIGINS, (re.findall(r"'([^']*)'", block) for block in blocks), strict=True))
 
 
+# Each faction's class, as the game's tables are keyed.
+ROLES = {"terran": "MARINE", "hyoko": "NINJA", "krigare": "HUNTER"}
+
+
+def paragraphs_written(path, const):
+    """The paragraphs of `const`, a table by class in a file of the game, by faction."""
+    code = open(os.path.join(DEMO, path), encoding="utf8").read()
+    block = re.search(rf"^export const {const}\b[^=]*=(.*?);$", code, re.S | re.M)[1]
+    roles = dict(re.findall(r"^  \[ROLE\.(\w+)\]: \[\n(.*?)^  \],$", block, re.S | re.M))
+    return {faction: re.findall(r"'([^']*)'", roles[role]) for faction, role in ROLES.items()}
+
+
 def intros_written():
     """The paragraphs of each faction's opening in story.ts, by file name."""
-    code = open(os.path.join(DEMO, "story.ts"), encoding="utf8").read()
-    block = re.search(r"^export const FACTION_INTRO\b[^=]*=(.*?);$", code, re.S | re.M)[1]
-    roles = re.findall(r"^  \[ROLE\.(\w+)\]: \[\n(.*?)^  \],$", block, re.S | re.M)
-    names = {"MARINE": "intro-terran", "NINJA": "intro-hyoko", "HUNTER": "intro-krigare"}
-    return {names[role]: re.findall(r"'([^']*)'", lines) for role, lines in roles}
+    return {f"intro-{faction}": lines for faction, lines in paragraphs_written("story.ts", "FACTION_INTRO").items()}
+
+
+def prologue_written():
+    """The paragraphs of the prologue's screens the narrator reads (prologue/words.ts), by file name."""
+    path = os.path.join("prologue", "words.ts")
+    code = open(os.path.join(DEMO, path), encoding="utf8").read()
+    block = lambda name: re.search(rf"^const {name}\b[^=]*=(.*?);$", code, re.S | re.M)[1]
+    game = re.findall(r"'([^']*)'", block("GAME"))
+    lure = dict(re.findall(r"\[ROLE\.(\w+)\]:\s*'([^']*)'", block("LURE")))
+    written = {f"home-{faction}": lines for faction, lines in paragraphs_written(path, "HOME_TEXT").items()}
+    return written | {f"game-{faction}": [*game, lure[role]] for faction, role in ROLES.items()}
 
 
 def briefings_written(faction):
-    """The words of a faction's advisor in story.ts, a paragraph each, by file name; the narrator, who
-    speaks for the Hyoko, has the shared lines' plain names and the laugh."""
+    """The words of a faction's advisor in story.ts, a paragraph each, and his welcome in the prologue, by file
+    name; the narrator, who speaks for the Hyoko, has the shared lines' plain names and the laugh."""
     code = open(os.path.join(DEMO, "story.ts"), encoding="utf8").read()
     const = lambda name: re.search(rf"^export const {name}\b[^=]*=(.*?);$", code, re.S | re.M)[1]
     own = lambda name: re.search(rf"^  {faction}: \{{\n(.*?)^  \}},$", const(name), re.S | re.M)[1]
     texts = lambda block: re.findall(r"^    (\w+):\s*'([^']*)',$", block, re.M)
-    role = {"terran": "MARINE", "hyoko": "NINJA", "krigare": "HUNTER"}[faction]
+    role = ROLES[faction]
     by_role = lambda name: re.search(rf"^  \[ROLE\.{role}\]:\s*'([^']*)',$", const(name), re.M)[1]
     end = "" if faction == "hyoko" else f"-{faction}"
     written = {key + end: text for key, text in texts(own("ADVICE"))}
@@ -372,13 +554,15 @@ def briefings_written(faction):
             written[f"{boss}-{faction}"] = by_role(f"{boss.upper()}_ADVICE")
     if faction == "hyoko":
         written["laugh"] = re.search(r"'([^']*)'", const("LAUGH_TEXT"))[1]
-    return {name: [text] for name, text in written.items()}
+    welcome = paragraphs_written(os.path.join("prologue", "words.ts"), "WELCOME_TEXT")[faction]
+    return {name: [text] for name, text in written.items()} | {f"welcome-{faction}": welcome}
 
 
 # Each set's lines, and their words as the game writes them.
 SETS = {
     "origins": (ORIGINS, origins_written),
     "intros": (INTROS, intros_written),
+    "prologue": (PROLOGUE, prologue_written),
     "briefings": (BRIEFINGS, lambda: briefings_written("hyoko")),
 }
 
@@ -481,13 +665,30 @@ def space(a, rng):
     return out
 
 
+def unhissed(a, phonemes):
+    """Without the hiss Kokoro may add after a last vowel, nasal or l, heard as an s that is not written
+    ("the Krigare howls", 2026-12-28): cut where the voice ends. The readings made before keep theirs."""
+    if re.sub(r"[^\w]|[ˈˌː]", "", phonemes)[-1] not in "AIOQWYaiuæɑɐɒɔəɛɜɪʊʌɹlmnŋ":
+        return a
+    hop = RATE // 100
+    power = np.abs(np.fft.rfft(a[: len(a) // hop * hop].reshape(-1, hop) * np.hanning(hop))) ** 2
+    split = 3500 * hop // RATE
+    low, high = power[:, :split].sum(1), power[:, split:].sum(1)
+    voiced = np.where((low > high) & (low > 0.01 * low.max()))[0][-1] + 1
+    if high[voiced:].sum() < 0.05 * low.max():
+        return a
+    a = a[: voiced * hop].copy()
+    a[-2 * hop :] *= np.linspace(1, 0, 2 * hop)
+    return np.pad(a, (0, int(TAIL * RATE)))
+
+
 def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
     a, sr = kokoro.create(phonemes, voice=voice, speed=speed, lang="en-gb", is_phonemes=True, trim=False)
     assert sr == RATE
     loud = np.where(np.abs(a) > 0.01 * np.abs(a).max())[0]
-    a = a[max(loud[0] - int(head * RATE), 0) : loud[-1] + int(TAIL * RATE)].copy()
+    a = unhissed(a[max(loud[0] - int(head * RATE), 0) : loud[-1] + int(TAIL * RATE)].copy(), phonemes)
     ramp = RATE // 200
     a[:ramp] *= np.linspace(0, 1, ramp)
     a[-ramp:] *= np.linspace(1, 0, ramp)

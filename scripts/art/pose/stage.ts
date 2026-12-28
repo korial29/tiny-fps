@@ -77,9 +77,8 @@ export interface Stage {
   katana?: { both?: At };
   /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
   boss?: boolean;
-  /** His haircut and its colour (skin/head.ts Choice), shaved by default. */
+  /** His haircut (skin/head.ts Choice), shaved by default. */
   hair?: number;
-  tress?: number;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
   /** How closed each hand is, left then right, 0 open: fists by default. */
@@ -211,7 +210,6 @@ const body = (g: Stage, role: number, bare: boolean) => {
     body: 0,
     rank: g.rank,
     hair: g.hair ?? 0,
-    tress: g.tress,
     tone: 1,
   });
   r.pin = pose => {

@@ -2,6 +2,8 @@
 // at z 236 behind its dome, blue's the mirror across z = 140; y up, docs/MOON.md): never moved to
 // flatter a result; add a camera under a new name instead. Eyes stand 1.7 m over the floor.
 // Blue's cameras mirror red's across z = 140.
+import { marks } from './marks.mjs';
+
 const mirror = ([x, y, z]) => [x, y, 280 - z];
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
@@ -31,6 +33,13 @@ export default {
   kind: 'map',
   page: { map: 'tranquility', park: true },
   cams: {
+    // The marks of shots (marks.mjs): on a wall, an explosion's, and from down the field.
+    ...marks({
+      wall: { eye: [93, 5.2, 226.5], at: [96, 5.2, 223.5] },
+      blast: { eye: [84, 2.6, 262], at: [76, 0.4, 253.5] },
+      far: { eye: [84, 5.2, 232], at: [96, 5.2, 223.5] },
+      ground: { eye: [70, 1.7, 262], at: [68, 0, 260] },
+    }),
     ...crests,
     ...crestsBlue,
     // Blue's east banner, in full sun: how the emblem's colours stand in daylight.

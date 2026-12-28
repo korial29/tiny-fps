@@ -75,7 +75,8 @@ const main = async () => {
   // a game mode's variant of the map (`mode`); the runner's colour (`color`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
   // an anti-aliasing mode (`aa`).
   const target =
-    base && (o.move || o.mode || o.color || o.seed || o.palette || o.pixel || o.pin || o.aa)
+    base &&
+    (o.move || o.mode || o.color || o.seed || o.palette || o.pixel || o.pin || o.aa || o.detail)
       ? {
           ...base,
           page: {
@@ -87,6 +88,7 @@ const main = async () => {
             ...(o.palette && { palette: Number(o.palette) }),
             ...(o.pixel && { pixel: true }),
             ...(o.aa && { aa: o.aa }),
+            ...(o.detail && { detail: o.detail }),
             ...(o.pin && { pin: o.pin }),
           },
         }

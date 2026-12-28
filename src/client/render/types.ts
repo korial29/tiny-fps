@@ -1,3 +1,5 @@
+import type { MarkBudget } from '../details/data';
+import type { Marks } from '../marks/types';
 import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
 import type { Pieces } from './store';
@@ -216,5 +218,11 @@ export interface Renderer {
    * the pixel mode. The targets are built again on the next frame; the calls land in their order.
    */
   aa(mode: Aa | undefined): Promise<void>;
+  /**
+   * The marks of shots on the world, as many as the Details option gives (options/detail.ts), or
+   * none: their own chunk (marks/), loaded and warmed on the first call. Resolves to where the hits
+   * are told (Tracer.marks); those already laid go when the number changes.
+   */
+  marks(budget: MarkBudget | undefined): Promise<Marks | undefined>;
   destroy(): void;
 }

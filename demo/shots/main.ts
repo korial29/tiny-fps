@@ -47,10 +47,11 @@ import { warmHunter } from '../../src/client/soldier/hunter';
 import { ROLE } from '../../src/shared/kit';
 import { DOM_SHOT } from '../shots-champion';
 import type { Cam, Fly } from '../shots-types';
+import { lay } from '../shots-marks';
 import { KIND, setKin } from '../shots-survival';
 import { cfg, ROLES, color, w, h } from './config';
 import { st, id, RISER, LEECH } from './state';
-import { canvas, rd, champion } from './scene';
+import { canvas, rd, champion, marks, world } from './scene';
 import { reset, dress } from './reset';
 import { step } from './step';
 import { MENU_SHOT, MENU_ARMS } from './menu';
@@ -122,6 +123,9 @@ const shots = {
         }
       }
       return into.toDataURL('image/png');
+    }
+    if (steps > 1) {
+      lay(marks, world, cam, w / h);
     }
     for (let i = 0; i < steps; i++) {
       step(cam);

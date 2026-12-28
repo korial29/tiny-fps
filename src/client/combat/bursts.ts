@@ -1,6 +1,14 @@
 // The balls that burst this frame (Balls.frame()), seen and heard: a grenade's fireball, a harpoon
 // bolt's impact, a plasma or laser ball's splash. No DOM.
-import { HARPOON, NADE, NADE_R, boltKind } from '../../shared/constants/guns';
+import {
+  CHARGE_MAX,
+  DISK,
+  DISK_RETURN,
+  HARPOON,
+  NADE,
+  NADE_R,
+  boltKind,
+} from '../../shared/constants/guns';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
@@ -11,11 +19,15 @@ import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import { exploded } from './rocket';
 import { surface } from '../melt';
+import { STRUCK } from '../marks/types';
 import { SOUND } from '../sfx/sounds';
 import { IMPACT } from '../sfx/surface/data';
 import { impact } from './impact';
 import type { Struck } from './impact';
 import { ROUND, bodyAt, joltOf, plasma } from './pistol';
+
+/** The marks left on the world, times a plain one's (marks/data.ts): the harpoon's and the disc's cuts, a vehicle's or a bunker gun's burn, and what each step of a charge adds. */
+const [HARPOON_MARK, DISK_MARK, BOLT_MARK, CHARGED_MARK] = [1.3, 1.6, 1.5, 0.3];
 
 /**
  * Each of `bursts` where it burst, the own player `me` shaken by a grenade near him; a plasma ball
@@ -24,7 +36,7 @@ import { ROUND, bodyAt, joltOf, plasma } from './pistol';
 export const burstAll = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'jolt' | 'smoke' | 'rockets'>,
+  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'jolt' | 'smoke' | 'rockets' | 'marks'>,
   fx: Pick<Effects, 'quake'>,
   me: PlayerState | undefined,
   bursts: Burst[],
@@ -50,6 +62,9 @@ export const burstAll = (
     if (ninjaKind(k)) {
       // Steel biting where it struck: a spark, a dry tock.
       tracer.impact(at);
+      if (d && !bodyAt(at, others)) {
+        tracer.marks?.hit(STRUCK.STEEL, at, d);
+      }
       audio.play(SOUND.NINJA_HIT, at, -1, rate());
       continue;
     }
@@ -66,6 +81,9 @@ export const burstAll = (
     }
     if (k === HARPOON) {
       tracer.impact(at);
+      if (d && !bodyAt(at, others)) {
+        tracer.marks?.hit(STRUCK.STEEL, at, d, HARPOON_MARK);
+      }
       audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
       continue;
     }
@@ -96,6 +114,19 @@ export const burstAll = (
     tracer.burst(at, !k, false, face, gold);
     audio.play(SOUND.SPLASH, at, (k ? 0 : 2.3) + (face ? IMPACT.SPLASH_ON_FACE : 0), k ? 1 : 0.6);
     if (face) {
+      const disk = k === DISK || k === DISK_RETURN;
+      tracer.marks?.hit(
+        disk ? STRUCK.STEEL : k && !boltKind(k) ? STRUCK.PLASMA : STRUCK.LASER,
+        face.p,
+        d,
+        disk
+          ? DISK_MARK
+          : boltKind(k)
+            ? BOLT_MARK
+            : k <= CHARGE_MAX
+              ? 1 + CHARGED_MARK * Math.max(0, k - 1)
+              : 1,
+      );
       impact(world, audio, face, now, struck);
     }
   }

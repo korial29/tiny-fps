@@ -51,8 +51,12 @@ import {
   FLARE_LIGHT,
   FLARE_RANGE,
   JOLT_SPARKS,
+  SEAR,
+  SOOT_R,
+  CANNON_MARK,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
+import { STRUCK } from '../marks/types';
 import { sub } from '../mesh';
 import { spun } from './geometry';
 import { ninjaKind } from '../../shared/ninja/constants';
@@ -84,6 +88,8 @@ export const createTracer = (): Tracer => {
   /** How long each bolt has been out (tesla/zaps.ts), and the last frame's step. */
   const ages = createAges();
   let step = 0;
+  /** Seconds since the Tesla guns' bolts last burnt the walls they play on. */
+  let seared = 0;
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
@@ -120,7 +126,7 @@ export const createTracer = (): Tracer => {
     sparks = sparks.slice(-MAX * SPARKS);
   };
 
-  return {
+  const tracer: Tracer = {
     rockets,
     flak,
     guns: new Map(),
@@ -134,12 +140,17 @@ export const createTracer = (): Tracer => {
       zaps = list;
       ages(list, step);
       // Sparks spray where it ends, more as it holds, and where a branch strikes.
-      for (const { b, k = 0, strike } of list) {
+      seared = seared >= SEAR ? step : seared + step;
+      for (const { a, b, k = 0, strike, on } of list) {
         if (rnd() > 0.2) {
           spray(b, 3 + Math.round(4 * k), 3.5 + 2.5 * k);
         }
         if (strike && rnd() > 0) {
           spray(strike.p, 2, 2.5);
+        }
+        // On a wall, a burn each SEAR as it plays there.
+        if (seared >= SEAR && !on) {
+          tracer.marks?.hit(STRUCK.TESLA, b, sub(b, a));
         }
       }
     },
@@ -196,6 +207,7 @@ export const createTracer = (): Tracer => {
       spray(at, RICOCHET_SPARKS[+end], end ? 3 : 6, false, true);
     },
     blast(at, size = 1) {
+      tracer.marks?.boom(at, SOOT_R * size);
       const puffs = Array.from({ length: PUFFS }, (): Vec3 => [
         rnd() * 0.7,
         rnd() * 0.5 + 0.2,
@@ -287,6 +299,7 @@ export const createTracer = (): Tracer => {
       clouds.update(dt);
       rockets.update(dt);
       flak.update(dt);
+      tracer.marks?.update(dt);
       for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts, ...streaks]) {
         x.age += dt;
       }
@@ -299,6 +312,7 @@ export const createTracer = (): Tracer => {
             { p: l.b, age: 0, flare: true },
           ].slice(-MAX);
           spray(l.b, 2 * SPARKS, 7, true);
+          tracer.marks?.hit(STRUCK.LASER, l.b, sub(l.b, l.a), CANNON_MARK);
           landed = [...landed, l.b].slice(-MAX);
         }
       }
@@ -446,4 +460,5 @@ export const createTracer = (): Tracer => {
       ];
     },
   };
+  return tracer;
 };

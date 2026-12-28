@@ -1,6 +1,8 @@
 // Highline's fixed cameras (the map is 94 x 240 m, red's base at z 224 and blue's at z 16, y up):
 // never moved to flatter a result; add a camera under a new name instead. Eyes stand 1.7 m over a roof (red base 26 m, Midtown 19 m).
 // Blue's cameras mirror red's across z = 120.
+import { marks } from './marks.mjs';
+
 const mirror = ([x, y, z]) => [x, y, 240 - z];
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
@@ -31,6 +33,13 @@ export default {
   kind: 'map',
   page: { map: 'highline' },
   cams: {
+    // The marks of shots (marks.mjs): on a wall, an explosion's, and from down the field.
+    ...marks({
+      wall: { eye: [19, 27.7, 174], at: [15, 27.7, 173] },
+      blast: { eye: [18, 28.4, 217], at: [23, 26, 226] },
+      far: { eye: [29, 28.4, 184], at: [15, 27.5, 173] },
+      ground: { eye: [18, 27.7, 217], at: [20, 26, 219.5] },
+    }),
     ...crests,
     ...crestsBlue,
     // The demo's map card (720x405, --pixel): red's flag pad from behind and above, the city haze beyond.

@@ -32,6 +32,7 @@ import type { TacticsMatch } from '../rts/mount';
 import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
+import { chapterScreen } from './prologue/screens';
 import { sample } from './sample';
 import type { Sample } from './sample';
 import { factionKey, factionScreen, introScreen, levelScreen } from './start';
@@ -461,11 +462,31 @@ export const createConquest = (page: Page) => {
       const lock = (role: number) => {
         current = begin(role, skill!);
         keep(current);
-        push('intro');
+        push('home');
       };
       factionScreen(screen, lock, narrator);
     } else if (v == 'intro') {
-      introScreen(screen, c.role, () => push('map'), narrator);
+      introScreen(screen, c.role, () => push('welcome'), narrator);
+    } else if (v == 'home') {
+      // The arena's words are read aloud: ready by the time it shows, a skip aside.
+      narrator.load(`intro-${factionKey(c.role)}`);
+      chapterScreen(
+        screen,
+        v,
+        c.role,
+        () => push('game'),
+        () => push('map'),
+      );
+    } else if (v == 'game') {
+      chapterScreen(
+        screen,
+        v,
+        c.role,
+        () => push('intro'),
+        () => push('map'),
+      );
+    } else if (v == 'welcome') {
+      chapterScreen(screen, v, c.role, () => push('map'));
     } else if (v == 'map') {
       showMap(screen, c);
     } else if (v == 'briefing') {

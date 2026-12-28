@@ -12,6 +12,15 @@ const LOADERS = {
   'intro-terran': () => import('./intro-terran'),
   'intro-hyoko': () => import('./intro-hyoko'),
   'intro-krigare': () => import('./intro-krigare'),
+  // The prologue (the user, 2026-12-28): each faction at home, the Dictator's game, the mentors.
+  // STAND-INS until each picture is drawn: they must not ship.
+  'home-terran': () => import('./intro-terran'),
+  'home-hyoko': () => import('./intro-hyoko'),
+  'home-krigare': () => import('./intro-krigare'),
+  'dictator-game': () => import('./the-palace'),
+  'welcome-terran': () => import('./advisor-terran'),
+  'welcome-hyoko': () => import('./advisor-hyoko'),
+  'welcome-krigare': () => import('./advisor-krigare'),
   'advisor-terran': () => import('./advisor-terran'),
   'advisor-hyoko': () => import('./advisor-hyoko'),
   'advisor-krigare': () => import('./advisor-krigare'),

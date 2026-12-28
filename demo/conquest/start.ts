@@ -192,7 +192,7 @@ export const introScreen = (stage: Stage, role: number, onward: () => void, narr
     briefingArt('frontier', factionKey(role)),
     briefingArt('assault', factionKey(role)),
   );
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>Meet your mentor →</button>`;
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
 };

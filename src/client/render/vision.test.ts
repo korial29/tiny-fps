@@ -3,6 +3,7 @@ import { duo } from '../../../test/teams';
 import { GRAB_MAX } from '../../shared/constants/movement';
 import { ROOFTOPS } from '../../shared/map';
 import { BEACHHEAD } from '../../shared/beachhead/level';
+import { FORT } from '../../shared/fort/level';
 import { TEX } from '../../shared/types';
 import type { Brush, WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
@@ -218,5 +219,6 @@ describe('zones', () => {
   });
   it('paints none on the landing, which has no flag (the user, 2026-12-21)', () => {
     expect(zones(BEACHHEAD)).toEqual([]);
+    expect(zones(FORT)).toEqual([]);
   });
 });

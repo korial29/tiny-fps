@@ -172,10 +172,11 @@ const FRAME = 0.35;
  * square cut through the hill's slope behind the crest (the user, 2026-12-21: "the blue slab
  * behind the hill conflicts with the hill"), and red's lay on the wet sand. None in the Jarl's den
  * (WorldDef.den) nor in the Dreadnought's yard (WorldDef.yard), nor in Kazehime's nave (WorldDef.altar): no flag either, and he starts by one.
+ * Nor in the night fort (WorldDef.fort): the square would mark the officer's building.
  */
-export const zones = ({ teams, scenery, assault, den, yard, altar }: WorldDef): number[] => {
+export const zones = ({ teams, scenery, assault, den, yard, altar, fort }: WorldDef): number[] => {
   const out: number[] = [];
-  if (scenery === 'moon' || assault || den || yard || altar || isFfa()) {
+  if (scenery === 'moon' || assault || den || yard || altar || fort || isFfa()) {
     return out;
   }
   teams.forEach(({ base: [x, y, z] }, team) => {

@@ -14,6 +14,7 @@ import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
 import type { Loads } from './loads';
 import type { BargeSound } from '../assault/barge/wake';
+import type { Night } from '../sfx/night';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
 import type { createHunter } from './hunter';
@@ -74,6 +75,8 @@ export interface Match extends NetState {
   shells: Shells | undefined;
   /** The landing barges' engines and ramps heard, once their chunk is in (the landing's maps only). */
   wake: BargeSound | undefined;
+  /** The night infiltration heard, once its chunk is in (a fort's assassination only). */
+  night: Night | undefined;
   /** The character screen while it is open in the match. */
   recast: Lobby | undefined;
   /**

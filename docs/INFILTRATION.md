@@ -87,8 +87,21 @@ before leaving; samples for the user to pick from.
   their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the
   ninja throws or looses is quiet, and so is the Hunter's disc.
 
+## Heard (lot 5, the user, 2026-12-28)
+
+- `src/client/sfx/night/`, a chunk loaded on a fort alone (`play/match.ts`), numbers in `data.ts`;
+  `veil.ts`, in the entry, keeps out the map's music, the pause menu's theme, the announcer but his last
+  line, and the usual sounds over a silent kill. The players' taunts are off. The end screen has its music.
+- The night: wind in gusts that never come round, and every 22 to 60 s an owl, a dog or a gate, never
+  the same twice running, none during an alarm.
+- The guards' steps by distance (`TREAD`): a walk at 15 m a little under the player's own walk, a run
+  about 7 dB louder, higher, its gear knocking; gone past 32 and 40 m.
+- A guard draws a breath as his doubt begins and says "hm?" at half; an alarm is one siren of three
+  turns; its end, a breaker thrown off and a hum running down.
+- The silent kill: cloth, a stopped breath, a body laid down.
+
 ## Lots
 
 1. Rules, senses, guards, screen (`builder`). 2. Voices and briefing words (`sound-designer`).
-3. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. The map's music off,
+2. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. The map's music off,
    quiet night sounds, the guards' steps and the alarm (`sound-designer`). Then a match watched, the monkey, the user's play, the PR.

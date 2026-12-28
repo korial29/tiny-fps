@@ -1,7 +1,14 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
 import { hasCamps } from '../../shared/respawn';
-import { foughtId, lookMode, looked, toldMode } from '../survival/look';
+import {
+  foughtId,
+  isAssassinationLook,
+  lookMode,
+  looked,
+  officerId,
+  toldMode,
+} from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { BossKind } from '../../shared/boss/kinds';
 import type { ClientText } from '../../shared/protocol/text';
@@ -14,6 +21,8 @@ import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
 import { createAudio } from '../sfx/audio';
+import { veiled } from '../sfx/night/veil';
+import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
@@ -161,7 +170,7 @@ export const play = (
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
   const predictor = createPredictor(world, { fog: toldMode() === 'tactics', map: key });
-  const audio = createAudio(
+  const sound = createAudio(
     undefined,
     voices ? undefined : [],
     songOf(key, lookMode()),
@@ -169,6 +178,21 @@ export const play = (
     undefined,
     AIRS[key],
   );
+  // The night infiltration (the user, 2026-12-28): no music nor announcer over it, and its own sounds.
+  const veil = world.def.fort && isAssassinationLook() ? veiled(sound) : undefined;
+  const audio = veil?.audio ?? sound;
+  if (veil) {
+    loads.wait(
+      import('../sfx/night').then(({ createNight }) => {
+        s.night = createNight(sound, {
+          veil,
+          voice: id => voiceOf(id, s.roster.find(p => p.id === id)?.body),
+          beast,
+          officer: officerId,
+        });
+      }),
+    );
+  }
   audio.mute(savedMute());
   // The theme is the overture's until the player is in the game: one theme, not two out of step.
   audio.hold(!!overture?.live);
@@ -202,6 +226,10 @@ export const play = (
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
     look,
+    tread: (...foot) => {
+      s.night?.step(...foot);
+      return !!s.night;
+    },
   });
   const { fx, announcer, beast, body, balls, doors, tracer, taunts } = parts;
   loads.wait(audio.loaded);
@@ -336,6 +364,7 @@ export const play = (
     guns: undefined,
     shells: undefined,
     wake: undefined,
+    night: undefined,
     recast: undefined,
     lock,
     started: cast,
@@ -398,7 +427,8 @@ export const play = (
     ctl,
     tracer,
     announcer,
-    taunts,
+    // Nobody taunts in the night.
+    taunts: veil ? { ...taunts, frag: () => {} } : taunts,
     botcam,
     fisted,
     tags,

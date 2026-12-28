@@ -112,6 +112,16 @@ const SHARED = {
   // The landing barges heard (the user, 2026-12-22): the hull's numbers (OFF), which the host's room
   // and the predictor read in the entry; the sound ids.
   'client/assault/barge/wake.ts': ['shared/assault/hull.ts', 'client/sfx/sounds.ts'],
+  // The night infiltration heard (the user, 2026-12-28): the guards' states and the silent kill's rule,
+  // which the HUD and the host's room read in the entry, the locks' lengths, the fade by distance the
+  // sound's own mix uses, the sound ids.
+  'client/sfx/night/index.ts': [
+    'shared/constants/health.ts',
+    'shared/infiltration/silent.ts',
+    'shared/infiltration/types.ts',
+    'client/sfx/presence/index.ts',
+    'client/sfx/sounds.ts',
+  ],
   // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every
   // map's drawing runs in the entry, and the palace's tints (shared/palace/layout.ts), which its
   // brushes in the entry's map list are painted with.

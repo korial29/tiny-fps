@@ -28,6 +28,9 @@ interface Site {
   pools: Pool[];
 }
 
+/** Metres round a glow its group grows over. */
+const GROUP = 2.4;
+
 /** What a place is like. */
 interface Mood {
   /** The glow it is by, its colour, and how near: 1 at its foot, 0 from 2.4 m. */
@@ -194,22 +197,33 @@ export function* dress({
     }
   });
   yield;
+  // The glows by the 4 m columns their groups reach.
+  const near = new Map<number, Lamp[]>();
+  const column = (x: number, z: number) => Math.floor(x / 4) * 1000 + Math.floor(z / 4);
+  for (const l of lamps) {
+    const [x, , z] = l.foot;
+    for (const k of new Set(
+      [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => column(x + a * GROUP, z + b * GROUP))),
+    )) {
+      near.set(k, [...(near.get(k) ?? []), l]);
+    }
+  }
   for (let i = 0; i < light.length; i++) {
     if (i % 3000 === 2999) {
       yield;
     }
     const p: Vec3 = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]];
     const up: Vec3 = [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]];
-    let [by, near]: [Lamp | undefined, number] = [undefined, 0];
-    for (const l of lamps) {
-      const k = 1 - far(l.foot, p) / 2.4;
-      if (k > near) {
-        [by, near] = [l, k];
+    let [by, close]: [Lamp | undefined, number] = [undefined, 0];
+    for (const l of near.get(column(p[0], p[2])) ?? []) {
+      const k = 1 - far(l.foot, p) / GROUP;
+      if (k > close) {
+        [by, close] = [l, k];
       }
     }
     const mood: Mood = {
       by,
-      near,
+      near: close,
       hue: by && (HUE[by.glow.hue] as Vec3),
       wet: noise3(...p, 4.5, 41),
       dead: noise3(...p, 5.5, 42),

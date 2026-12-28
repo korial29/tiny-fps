@@ -59,6 +59,9 @@ const UPS: Vec3[] = [
   [0, 0.89, -0.45],
 ];
 
+/** Metres up each of UPS looked at before a ray is cast. */
+const STEPS = [2, 5, 1, 9, 14, 20];
+
 /** Whether nothing but air is between two points, looked at every 0.4 m: rock is never thinner. */
 const sees = (a: Vec3, b: Vec3) => {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.4);
@@ -115,6 +118,15 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
     // The sky it sees; nothing high up for most of the caves.
     let sky = 0;
     for (const u of UPS) {
+      // Rock on the way, most often: no ray to cast.
+      if (
+        STEPS.some(d => {
+          const y = o[1] + d * u[1];
+          return y < ROCK.y[1] - 0.1 && !spanAt(o[0] + d * u[0], y, o[2] + d * u[2]);
+        })
+      ) {
+        continue;
+      }
       sky +=
         u[1] * n[1] + u[0] * n[0] + u[2] * n[2] > -0.2 && ray(w, o, u, 60) >= ROCK.y[1] - o[1]
           ? 0.2

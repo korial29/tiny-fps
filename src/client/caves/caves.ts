@@ -1,6 +1,6 @@
 // The caves' scenery (shared/caves/, docs/CAVES.md), loaded with its own chunk: the skin of rock over the brushes
 // (skin.ts), lit once at load (light.ts), and what grows and lies on it (dress/).
-import { carving, spanAt } from '../../shared/caves/layout';
+import { carving } from '../../shared/caves/layout';
 import { TINTS } from '../../shared/caves/map.data';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -103,61 +103,20 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     }
     return t;
   };
-  // A passage's rock is cut finer than a hall's; a side both share stays straight, so that no gap opens.
-  const fine = Float32Array.from(light, (_, i) => {
-    const [x, y, z] = v3(at, i);
-    const [a, b, c] = v3(n, i);
-    const s = spanAt(x + a * 0.4, y + b * 0.4, z + c * 0.4);
-    return s && s[1] - s[0] < SKIN.fine && y < s[0] + 5 ? 1 : 0;
-  });
-  yield;
   const stone = 2 * slot('rock');
+  // Half-metre faces everywhere: what is finer is the shader's (rock/glsl.ts; 2026-12-28, cut in four in the
+  // passages before it, 840 000 vertices nobody could tell from these).
+  const points: (Rock | undefined)[] = [];
+  const point = (i: number): Rock =>
+    (points[i] ??= broken(v3(at, i), v3(n, i), light[i], pool[i], moss[i]));
   for (let q = 0; q < quads.length; q += 4) {
-    const ids = [0, 1, 2, 3].map(e => quads[q + e]);
-    const cut = ids.some(i => fine[i]) ? 2 : 1;
-    const corner = ids.map(i => ({
-      p: v3(at, i),
-      n: v3(n, i),
-      l: light[i],
-      f: fine[i],
-      pool: pool[i],
-      moss: moss[i],
-    }));
-    const whole = corner.map(c => broken(c.p, c.n, c.l, c.pool, c.moss));
-    /** The rock at (a, b) of the face, 0 to 1 each way: on the straight line between moved corners where a coarse face may meet it. */
-    const spot = (a: number, b: number): Rock => {
-      const k = [(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b];
-      const one = k.indexOf(1);
-      if (one >= 0) {
-        return whole[one];
-      }
-      const sum = (f: (i: number) => number) => k.reduce((t, w, i) => t + w * f(i), 0);
-      const mix = (f: (i: number) => Vec3) => [0, 1, 2].map(m => sum(i => f(i)[m])) as Vec3;
-      const r = broken(
-        mix(i => corner[i].p),
-        mix(i => corner[i].n),
-        sum(i => corner[i].l),
-        sum(i => corner[i].pool),
-        sum(i => corner[i].moss),
-      );
-      return k.every((w, i) => !w || corner[i].f) ? r : { ...r, p: mix(i => whole[i].p) };
-    };
-    const grid = Array.from({ length: (cut + 1) ** 2 }, (_, i) =>
-      spot((i % (cut + 1)) / cut, Math.floor(i / (cut + 1)) / cut),
-    );
-    const mid = [0, 1, 2].map(k => corner.reduce((s, c) => s + c.p[k] / 4, 0)) as Vec3;
-    const out = tile(mid);
-    for (let b = 0; b < cut; b++) {
-      for (let a = 0; a < cut; a++) {
-        const o = b * (cut + 1) + a;
-        const ring = [o, o + 1, o + cut + 2, o, o + cut + 2, o + cut + 1];
-        for (let e = 0; e < 6; e++) {
-          const { p, n: m, l, pool: k, moss: g } = grid[ring[e]];
-          out.push(...p, ...m, k, g, TEX.ROCK, stone + l);
-        }
-      }
+    const ring = [0, 1, 2, 0, 2, 3].map(e => point(quads[q + e]));
+    const [a, c] = [ring[0].p, ring[2].p];
+    const out = tile(a.map((v, k) => (v + c[k]) / 2) as Vec3);
+    for (const { p, n: m, l, pool: k, moss: g } of ring) {
+      out.push(...p, ...m, k, g, TEX.ROCK, stone + l);
     }
-    if (q % 4000 === 0) {
+    if (q % 8000 === 0) {
       yield;
     }
   }

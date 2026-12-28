@@ -159,8 +159,7 @@ export const DAY = 1.15;
 
 /**
  * The skin of rock: smoothing passes; metres it may leave the brushes smoothed, then broken in facets, and up into
- * a ceiling; metres of a facet and of a chip of it, and how much each leans in the light; a crack's dark; and
- * the height of a passage, under which its rock is cut twice as fine as a hall's.
+ * a ceiling; metres of a facet and of a chip of it, and how much each leans in the light; and a crack's dark.
  */
 export const SKIN = {
   passes: 3,
@@ -172,7 +171,6 @@ export const SKIN = {
   lean: 0.8,
   leanSmall: 0.34,
   dark: 0.6,
-  fine: 6.8,
 } as const;
 /** The small pieces (dress/): metres a side of their tiles, metres up of one floor of them, and from the eye within which they are drawn; the large ones always are. */
 export const NEAR = { tile: 9, floor: 8.5, reach: 26, end: 26 } as const;

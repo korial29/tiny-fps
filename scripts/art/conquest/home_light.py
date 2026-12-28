@@ -200,7 +200,7 @@ def stand(c, cover, ref, x, d, deg, dye, lamps, air, rim, cool, dark=0.5, omen_k
     lit = shade(g, albedo, (strength, power), lamps, air, n) * gain
     if omen_k:
         up = g.place[..., 1]
-        near = np.exp(-np.clip(up, 0, None) / 0.42) + 0.17
+        near = np.exp(-np.clip(up, 0, None) / 0.55) + 0.17
         lit = lit + albedo * GOLD * (omen_k * near * (0.12 + np.clip(n @ unit((0, -0.75, 0.5)), 0, 1)))[..., None]
     lit = np.where(glow[..., None] > 0, glow[..., None] * np.array((1.0, 0.66, 0.25)), lit)
     lin, full = down(lit, g.on)
@@ -222,6 +222,8 @@ def stand(c, cover, ref, x, d, deg, dye, lamps, air, rim, cool, dark=0.5, omen_k
         low = (edge(m, 1, 0) | edge(m, -1, 0)) & (rows > 0.70) & (rows < 0.975)
         b = (np.clip((rows - 0.70) / 0.2, 0, 1) * 0.75 * np.ones(m.shape))[low][:, None]
         col[low] = col[low] * (1 - b) + GOLD * b
+        under = edge(m, 0, 1) & (rows > 0.40) & (rows < 0.95)  # and the underside of what he holds low
+        col[under] = col[under] * 0.5 + GOLD * 0.5
     col[-9:] *= np.where(m[-9:] & ~np.roll(m, -3, 0)[-9:], 0.55, 1)[..., None]  # his soles
     paste(c, cover, col, m, px, py)
     selout(c, body, 0.3)

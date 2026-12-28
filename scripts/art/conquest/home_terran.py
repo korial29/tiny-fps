@@ -77,42 +77,53 @@ def quay(c, seed):
         c += np.array([0.12, 0.24, 0.40]) * np.exp(-((x - lx) / 7.0) ** 2 - ((y - r - 2) / 3.0) ** 2)[..., None]
 
 
-def bay(g, deg, d):
-    """The ship's open bay seen through its mouth: where a look through each sample ends in a box 2.5 m wide, 2 m
-    high and 6 m deep, its ribs, its benches and its cold lamps. Its light, and the samples it fills."""
-    a = np.radians(deg)
-    cam = np.array([-np.sin(a) * d, EYE, -np.cos(a) * d])
-    f = unit(-cam * [1, 0, 1])
-    r = unit(np.cross(f, [0, 1, 0]))
-    p = g.place @ np.stack([r, np.cross(r, f), -f])  # in the ship's own frame: z its rear
-    dark = g.on & (g.colour.max(-1) < 0.10) & (np.abs(p[..., 2] - 4.6) < 0.35) & (np.abs(p[..., 0]) < 1.4) & (p[..., 1] > 1.0)
-    way = unit(p - cam)
-    x, y = np.clip(p[..., 0], -1.249, 1.249), np.clip(p[..., 1] - 1.0, 0.001, 2.2)
-    with np.errstate(divide='ignore', invalid='ignore'):
-        tx = np.where(way[..., 0] > 0, 1.25 - x, -1.25 - x) / way[..., 0]
-        ty = np.where(way[..., 1] > 0, 2.21 - y, -y) / way[..., 1]
-        tz = -6.0 / way[..., 2]
-    t = np.minimum(np.minimum(np.abs(tx), np.abs(ty)), np.abs(tz))
-    hx, hy, hz = x + way[..., 0] * t, y + way[..., 1] * t, -way[..., 2] * t
-    wall, back = np.abs(np.abs(hx) - 1.25) < 0.01, hz > 5.98
-    top, low = hy > 2.19, hy < 0.02
-    fall = 0.13 + 0.62 * np.exp(-((hy - 1.68) / 0.42) ** 2)
-    lit = np.array([0.32, 0.45, 0.68]) * (fall * np.exp(-hz * 0.09))[..., None]
-    seat = np.abs(hz % 0.6 - 0.37)  # two seats between two ribs: a dark blue back, a headrest, an edge that takes the lamp
-    back_ = wall & (hz % 1.2 > 0.14) & (seat < 0.20) & (hy > 0.56)
-    lit = np.where((back_ & (hy < 1.12))[..., None], np.array([0.07, 0.13, 0.33]) * (0.7 + 2.2 * np.clip(hy - 0.6, 0, 1))[..., None], lit)
-    lit = np.where((back_ & (hy >= 1.12) & (hy < 1.17))[..., None], np.array([0.36, 0.46, 0.68]), lit)
-    lit = np.where((back_ & (seat < 0.10) & (hy >= 1.17) & (hy < 1.36))[..., None], np.array([0.10, 0.16, 0.34]), lit)
-    lit = np.where((wall & (hz % 1.2 < 0.14))[..., None], lit * 1.75, lit)
-    lit = np.where((wall & (hy > 0.42) & (hy < 0.56))[..., None], np.array([0.06, 0.13, 0.42]), lit)  # the benches
-    lit = np.where((wall & (hy < 0.42))[..., None], lit * 0.42, lit)
-    lit = np.where((wall & (hy > 1.62) & (hy < 1.74) & (hz % 1.2 > 0.3))[..., None], LAMP * 1.4, lit)
-    lit = np.where((low & (hz % 0.6 < 0.08))[..., None], lit * 0.55, lit)
-    lit = np.where((top & (np.abs(hx) < 0.22) & (hz % 1.2 > 0.35))[..., None], LAMP * 1.5, lit)
-    lit = np.where(back[..., None], lit * 0.8, lit)
-    lit = np.where((back & (np.abs(hx) < 0.42) & (hy < 1.75))[..., None], np.array([0.10, 0.17, 0.32]), lit)
-    lit = np.where((back & (np.abs(hx) < 0.2) & (np.abs(hy - 1.45) < 0.1))[..., None], np.array([0.45, 0.80, 1.0]) * 1.3, lit)
-    return lit, dark
+DEEP_IN, LENS, VIEW = 4.2, 4.6, (0.42, 1.18)  # the bay's depth, and from where its mouth is looked into, metres
+
+
+def bay(g, deg):
+    """The ship's open bay seen through its mouth, 2.5 m wide and 2 m high: a floor that carries the ramp on, two
+    walls of benches, a back wall with its hatch. The ship is looked at from its flank and from the ground, which
+    shows one wall and no floor ("a flat side wall", the review of 2026-12-28): the inside has a point of view of
+    its own, VIEW, before the mouth's middle. Its light, and the samples it fills."""
+    p = g.place @ facing(deg)  # in the ship's own frame: z its rear
+    dark = g.on & (g.colour.max(-1) < 0.10) & (np.abs(p[..., 2] - 4.6) < 0.35) & (np.abs(p[..., 0]) < 1.4) & (p[..., 1] > 0.98)
+    top_ = p[..., 1][dark].max() - 1.0
+    x, y = np.clip(p[..., 0], -1.249, 1.249), np.clip((p[..., 1] - 1.0) / top_ * 2.0, 0.001, 1.999)
+    dx, dy = x - VIEW[0], y - VIEW[1]
+    dx, dy = np.where(np.abs(dx) < 1e-6, 1e-6, dx), np.where(np.abs(dy) < 1e-6, 1e-6, dy)
+    side = (np.where(dx > 0, 1.25, -1.25) - VIEW[0]) / dx  # how many times farther than the mouth each face lies
+    level = (np.where(dy > 0, 2.0, 0.0) - VIEW[1]) / dy
+    end = 1 + DEEP_IN / LENS
+    t = np.minimum(np.minimum(side, level), end)
+    hx, hy, hz = VIEW[0] + dx * t, VIEW[1] + dy * t, (t - 1) * LENS
+    back = t >= end
+    wall = ~back & (side <= level)
+    low, top = ~back & ~wall & (dy < 0), ~back & ~wall & (dy > 0)
+    far = np.exp(-hz * 0.07)
+    lay = lambda m, colour, k=1.0: np.where(m[..., None], np.asarray(colour) * np.asarray(k)[..., None] if np.ndim(k) else np.asarray(colour) * k, lit)
+    lit = np.zeros(g.on.shape + (3,))
+    # The walls: lamps along the top, their light running down, ribs, the benches and the dark under them.
+    lit = lay(wall, (0.33, 0.44, 0.64), (0.34 + 0.66 * np.exp(-((hy - 1.7) / 0.5) ** 2)) * far)
+    rib = wall & (hz % 1.05 < 0.12)
+    seat = wall & ~rib & (hy > 0.45) & (hy < 1.12) & (np.abs((hz % 1.05 - 0.12) % 0.465 - 0.232) < 0.19)
+    lit = lay(seat, (0.10, 0.19, 0.50), (0.75 + 0.5 * (hy > 1.04)) * far)
+    lit = lay(rib, (0.50, 0.60, 0.80), far * (0.5 + 0.35 * hy))
+    lit = lay(wall & (hy > 0.38) & (hy < 0.47), (0.42, 0.52, 0.78), far)  # the bench's edge
+    lit = lay(wall & (hy < 0.38), (0.13, 0.17, 0.28), far)
+    lit = lay(wall & ~rib & (hy > 1.62) & (hy < 1.74), LAMP, 1.35)
+    # The floor: the ramp's own plates carried in, their treads, the lamps' sheen down its middle.
+    lit = lay(low, (0.40, 0.46, 0.62), (0.62 + 0.45 * np.exp(-(hx / 0.55) ** 2)) * far)
+    lit = lay(low & (hz % 0.5 < 0.09), (0.17, 0.20, 0.31), far)
+    lit = lay(low & (np.abs(np.abs(hx) - 0.82) < 0.035), LAMP, 0.75 * far)
+    lit = lay(top, (0.20, 0.25, 0.38), far)
+    lit = lay(top & (np.abs(hx) < 0.2) & (hz % 1.05 > 0.2), LAMP, 1.35)
+    # The back wall: its frame, the hatch to the cockpit, the screen over it.
+    lit = lay(back, (0.27, 0.36, 0.55), 0.62 + 0.2 * hy)
+    hatch = back & (np.abs(hx) < 0.48) & (hy < 1.52)
+    lit = lay(hatch, (0.52, 0.62, 0.82), 0.85)
+    lit = lay(hatch & (np.abs(hx) < 0.40) & (hy < 1.44), (0.12, 0.17, 0.32), 1.0)
+    lit = lay(hatch & (np.abs(hx) < 0.22) & (np.abs(hy - 1.12) < 0.13), (0.45, 0.80, 1.0), 1.1)
+    return lit * 0.88, dark  # under the gold, which stays the brightest thing
 
 
 def facing(deg):
@@ -152,7 +163,7 @@ def ship(c, cover):
     albedo = albedo * (lines * rust)[..., None]
     lamps = [Lamp((-0.85, 0.42, -0.10), ROSE * 1.9, 0.05, True), Lamp((0.2, 1, 0.35), np.array([0.40, 0.50, 0.85]) * 0.75, 0.4)]
     lit = shade(g, albedo, (np.full(g.on.shape, 0.16), np.full(g.on.shape, 18.0)), lamps, ((0.30, 0.37, 0.66), (0.05, 0.06, 0.13)))
-    inside, dark = bay(g, deg, d)
+    inside, dark = bay(g, deg)
     lit[dark] = inside[dark] ** 1.6 * 1.5
     lin, full = down(lit, g.on)
     out = np.clip(lin / (1 + 0.18 * lin), 0, 1) ** (1 / 2.2)
@@ -194,6 +205,12 @@ def dye(g):
     albedo[skin] = albedo[skin] * [0.74, 0.50, 0.40]
     albedo[steel] = np.clip(albedo[steel] * 0.85 + 0.035, 0, 0.6) * [0.46, 0.66, 1.05]
     albedo[grey] = albedo[grey] * [0.55, 0.66, 0.95]
+    # The one with hair: near black, cropped short, its grain apart from the skin's (the review of 2026-12-28: two bald
+    # heads were the same man).
+    hair = np.where(skin, np.clip((0.44 - b / np.maximum(r, 1e-3)) / 0.16, 0, 1), 0.0)
+    p = g.place
+    nap = 0.75 + 0.5 * fbm(p[..., 0] * 60 + 40, p[..., 1] * 160 + p[..., 2] * 60, 3, 2)
+    albedo = mix(albedo, np.array([0.020, 0.016, 0.020]) * nap[..., None], hair)
     strength = np.select([steel | grey, hard, skin, leather], [0.28, 0.25, 0.05, 0.07], 0.0)
     power = np.select([steel | grey, hard, skin, leather], [26.0, 34.0, 10.0, 14.0], 8.0)
     return albedo, strength, power, np.where(team & ~hard, 0.75, 0.0), glow
@@ -230,7 +247,7 @@ def laid(*rows):
 # Their faces, laid by hand in the picture's pixels: at this size the model's features are one pixel.
 FACES = {
     # In profile, his eyes on the city: the brow, the eye and its white, the nostril, a shut mouth, the jaw, the ear.
-    'leaving': laid((94, 254, 258, SHADE, 0.7), (95, 254, 258, FOLD, 0.95), (96, 255, 257, SHADE, 0.7), (97, 254, 254, DEEP, 1), (97, 255, 255, WHITE_, 0.9),
+    'leaving': laid((94, 254, 258, DEEP, 0.8), (95, 255, 258, SHADE, 0.6), (96, 255, 257, SHADE, 0.7), (97, 254, 254, DEEP, 1), (97, 255, 255, WHITE_, 0.9),
                     (97, 256, 257, DEEP, 0.9), (98, 255, 257, SHADE, 0.7), (99, 256, 257, WARM, 0.8), (102, 252, 253, FOLD, 0.95), (101, 255, 255, SHADE, 0.8),
                     (102, 256, 256, SHADE, 0.6), (105, 252, 256, DEEP, 0.8), (106, 253, 255, PALE, 0.7), (107, 253, 255, SHADE, 0.6),
                     (103, 259, 261, SHADE, 0.45), (104, 260, 262, SHADE, 0.45), (108, 258, 261, FOLD, 0.6), (107, 262, 264, FOLD, 0.6), (106, 265, 266, FOLD, 0.6),
@@ -238,16 +255,17 @@ FACES = {
                     (97, 264, 264, FOLD, 0.7), (97, 265, 265, WARM, 1), (97, 266, 268, DEEP, 0.75), (97, 269, 269, WARM, 1), (98, 265, 265, SHADE, 0.9),
                     (98, 266, 267, DEEP, 0.8), (98, 268, 269, WARM, 0.9), (99, 265, 265, FOLD, 0.8), (99, 266, 267, SHADE, 1), (99, 268, 268, WARM, 0.9),
                     (100, 265, 267, WARM, 0.9), (100, 268, 268, FOLD, 0.7), (101, 265, 266, WARM, 0.9), (101, 267, 267, FOLD, 0.7), (102, 265, 266, FOLD, 0.8)),
-    # Bowed to the ring: the brows down, the lids lowered on it, the nose's shade, the mouth a little open.
-    'omen': laid((104, 440, 443, FOLD, 0.6), (105, 437, 441, FOLD, 0.8), (105, 433, 435, FOLD, 0.7), (106, 438, 443, WARM, 1),
-                 (106, 433, 435, WARM, 0.9), (107, 438, 442, WARM, 0.8), (108, 438, 441, DEEP, 0.9), (108, 442, 443, FOLD, 0.7), (107, 434, 435, DEEP, 0.8), (109, 438, 441, SHADE, 0.8),
-                 (108, 434, 435, SHADE, 0.6), (108, 436, 436, PALE, 1), (109, 436, 436, PALE, 1), (110, 435, 436, PALE, 1), (111, 434, 436, PALE, 1),
-                 (109, 437, 437, FOLD, 0.6), (110, 437, 437, FOLD, 0.7), (111, 437, 438, FOLD, 0.8), (112, 435, 435, WARM, 1), (112, 436, 437, FOLD, 0.9),
-                 (112, 438, 440, WARM, 0.8), (113, 436, 442, WARM, 0.8), (114, 436, 440, WARM, 0.6), (115, 437, 441, FOLD, 1), (114, 441, 442, SHADE, 0.8), (116, 438, 441, WARM, 0.9), (117, 438, 440, SHADE, 0.6), 
-                 (110, 443, 443, SHADE, 0.6), (111, 443, 444, SHADE, 0.6), (112, 444, 444, SHADE, 0.6),
-                 (98, 449, 452, WARM, 1), (99, 448, 448, FOLD, 0.8), (99, 449, 449, WARM, 1), (99, 450, 452, FOLD, 0.8), (99, 453, 453, WARM, 1),
-                 (100, 448, 448, FOLD, 0.7), (100, 449, 449, WARM, 1), (100, 450, 451, DEEP, 0.8), (100, 452, 453, WARM, 1), (101, 449, 449, WARM, 1), (101, 450, 451, DEEP, 0.7),
-                 (101, 452, 452, WARM, 1), (102, 449, 450, SHADE, 1), (102, 451, 452, WARM, 1), (103, 449, 451, WARM, 0.9), (104, 449, 450, WARM, 0.9), (105, 449, 450, FOLD, 0.7)),
+    # Bowed to the ring: the brows down, the lids lowered on it, the nose's shade, a shut mouth, the ear.
+    'omen': laid((106, 424, 427, FOLD, 0.6), (107, 422, 426, FOLD, 0.95), (107, 417, 419, FOLD, 0.85), (108, 422, 427, WARM, 0.9), (108, 417, 419, WARM, 0.8),
+                 (109, 423, 426, WARM, 0.7), (109, 417, 418, SHADE, 0.6), (110, 423, 426, DEEP, 0.9), (110, 427, 427, FOLD, 0.7), (110, 418, 419, DEEP, 0.85),
+                 (111, 423, 425, SHADE, 0.7), (109, 420, 421, PALE, 0.9), (110, 420, 421, PALE, 1), (111, 420, 421, PALE, 1), (112, 419, 421, PALE, 1),
+                 (113, 420, 421, PALE, 0.9), (111, 422, 422, SHADE, 0.8), (112, 422, 422, FOLD, 0.7), (113, 422, 423, FOLD, 0.8), (114, 421, 422, DEEP, 0.75),
+                 (114, 423, 423, SHADE, 0.8), (115, 422, 424, WARM, 0.6), (116, 422, 426, DEEP, 0.8), (117, 423, 426, WARM, 0.85), (118, 424, 426, SHADE, 0.6),
+                 (113, 427, 427, FOLD, 0.45), (114, 428, 428, FOLD, 0.45),
+                 (99, 434, 437, WARM, 1), (100, 433, 433, FOLD, 0.7), (100, 434, 434, WARM, 1), (100, 435, 436, FOLD, 0.8), (100, 437, 437, WARM, 1),
+                 (101, 433, 433, FOLD, 0.6), (101, 434, 434, WARM, 1), (101, 435, 436, DEEP, 0.75), (101, 437, 437, WARM, 1), (102, 434, 434, WARM, 1),
+                 (102, 435, 436, DEEP, 0.7), (102, 437, 437, WARM, 0.9), (103, 434, 434, SHADE, 1), (103, 435, 437, WARM, 0.9), (104, 434, 436, WARM, 0.9),
+                 (105, 434, 435, WARM, 0.8), (106, 434, 435, FOLD, 0.7)),
     # Under the visor: both eyes on the other man, the nose, a hard mouth.
     'ready': laid((96, 850, 864, DEEP, 0.6), (97, 851, 855, FOLD, 0.8), (97, 859, 863, FOLD, 0.8), (98, 851, 851, WHITE_, 0.85), (98, 852, 853, DEEP, 1), (98, 854, 854, WHITE_, 0.9),
                   (98, 859, 859, WHITE_, 0.8), (98, 860, 861, DEEP, 1), (98, 862, 862, WHITE_, 0.7), (99, 851, 854, SHADE, 0.7), (99, 859, 862, SHADE, 0.7),
@@ -264,7 +282,7 @@ def home_terran():
     orbit(c, (372, 45), 74)
     clouds(c, 21, (58, 158), (0.86, 0.56, 0.64), (0.29, 0.28, 0.48), 0.52)
     city(c, 8, 372)
-    crane(c, 404, 60, 0.55)
+    crane(c, 386, 60, 0.55)
     warship(c, 366, 104, 4, 0.62)
     sea(c, 6, quay_edge())
     quay(c, 14)

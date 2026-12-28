@@ -8,6 +8,8 @@ export const HOME: Record<string, Stage> = {
   // left shoulder at the city he leaves, the rifle low in his right hand.
   leaving: {
     rank: 1,
+    hair: 1,
+    tress: 0,
     hips: [0.05, 0.935, 0],
     pelvis: [18, -2, 4],
     spine: [34, 1, 1],
@@ -30,31 +32,32 @@ export const HOME: Record<string, Stage> = {
     },
     left: { at: [-0.4, 0.86, 0.02], thumb: [0.25, -0.2, 1], elbow: [-0.7, 0, -1] },
   },
-  // The first the light finds: bald, his feet drawn apart on the ring, his head bowed to it, the rifle
-  // forgotten along his thigh, the other arm held off his side.
+  // The first the light finds: bald, his weight on his right leg, the left foot just drawn back, its heel
+  // off the ground, his shoulders and his head bowed to the ring; the rifle forgotten along his thigh, the
+  // other arm slack.
   omen: {
     rank: 1,
-    hips: [0.03, 0.925, -0.05],
-    pelvis: [4, -3, -3],
-    spine: [2, -9, 0],
-    chest: [-3, -15, 3],
-    neck: [6, -27, 2],
-    head: [12, -35, 3],
+    hips: [0.075, 0.925, 0.02],
+    pelvis: [-4, -4, 4],
+    spine: [-2, -12, 1],
+    chest: [0, -20, -3],
+    neck: [4, -31, 0],
+    head: [8, -39, 1],
     blades: [
-      [5, 8],
-      [2, 2],
+      [-3, 9],
+      [-4, 6],
     ],
     feet: [
-      { at: [-0.2, 0.06, 0.16], turn: [20, 0], knee: [-0.3, 0, 1] },
-      { at: [0.17, 0.06, -0.12], turn: [-28, 0], knee: [0.35, 0, 1] },
+      { at: [-0.15, 0.115, -0.2], turn: [16, -26], knee: [-0.18, 0, 1], toes: 26 },
+      { at: [0.12, 0.06, 0.12], turn: [-10, 0], knee: [0.14, 0, 1] },
     ],
     rifle: {
-      butt: [0.1, -0.34, -0.1],
-      way: [0.28, -0.7, 0.62],
-      side: [0.9, 0.2, -0.3],
-      elbow: [0.7, 0, -1],
+      butt: [0.07, -0.36, -0.06],
+      way: [0.16, -0.66, 0.72],
+      side: [0.95, 0.15, -0.2],
+      elbow: [0.6, 0, -1],
     },
-    left: { at: [-0.58, 0.95, 0.06], thumb: [0.1, 0.3, 1], elbow: [-0.3, -0.7, -0.9] },
+    left: { at: [-0.27, 0.84, 0.13], thumb: [0.25, -0.35, 1], elbow: [-0.55, 0, -1] },
     anger: 1,
   },
   // Helmet on, ready to board: square on his feet, the rifle across his chest, his eyes on the one the light found.

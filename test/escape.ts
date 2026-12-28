@@ -70,6 +70,7 @@ export const ESCAPE_WORLD: WorldDef = {
 export const escape = (
   role: number = ROLE.MARINE,
   rules: Partial<Rules> = {},
+  awake = true,
 ): { room: Room; conn: Peer; man: Player; blue: Player[] } => {
   const room = new Room(
     {
@@ -88,6 +89,8 @@ export const escape = (
     conn,
     JSON.stringify({ t: 'join', name: 'a', role, rank: 9, perks: ['landfall', 'highline'] }),
   );
+  // He is at play already, unless told: the room waits for his first move (room/escape.ts waits()).
+  room.ctf.escape!.awake = awake;
   const all = room.players().sort((a, b) => a.since - b.since);
   return { room, conn, man: all[0], blue: all.slice(1) };
 };

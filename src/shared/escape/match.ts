@@ -23,6 +23,8 @@ export class Escape extends Sneak {
   public readonly state: EscapeState;
   /** The bodies the reinforcements have in the room, RESERVE at most: a fallen one's serves again. */
   public bodies = 0;
+  /** He has played: until then the room waits for him (room/escape.ts waits()), for he joins behind a menu. */
+  public awake = false;
   /** The reinforcements who came in so far, and the tick the next may. */
   public sent = 0;
   public next = 0;

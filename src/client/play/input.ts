@@ -150,7 +150,8 @@ export const owned = (p?: PlayerState, own = false, hunter = false): boolean[] =
 
 /**
  * Follow the spawn's weapon and switch to newly picked-up special weapons unless fists are selected.
- * `first`: what a class with no blade of its own comes in with in hand (Controls.first).
+ * `first`: what a class with no blade of its own comes in with in hand (Controls.first). `best`: what he
+ * comes back with instead, once he has it (Controls.best).
  */
 export const chosen = (
   weapon: number,
@@ -159,12 +160,16 @@ export const chosen = (
   own = false,
   hunter = false,
   first: number = WEAPON.GUN,
+  best?: number,
 ): number => {
   // The Hunter's wrist blades come first (the user, 2026-11-23), the ninja's katana too.
   if (!now || now.down) {
     return own ? WEAPON.BLADE : first;
   }
   if (!was || was.down || now.ev & EV.RESPAWN || (own && weapon === WEAPON.FISTS)) {
+    if (best !== undefined && owned(now, own, hunter)[best]) {
+      return best;
+    }
     return now.wield ? WEAPON.BLADE : first;
   }
   // A weapon just found comes to hand: the katana, the rail gun, the rifle, the flak shotgun or the rocket launcher, and for
@@ -237,6 +242,8 @@ export interface Controls {
   own: boolean;
   /** What he comes in with in hand when it is no blade: the gun, the rifle for the landing's marine (play/net.ts). */
   first: number;
+  /** What he comes back with in hand once he has it: the escape's second weapon (play/net.ts). None elsewhere. */
+  best?: number;
   canScope: boolean;
   /** On a bunker's gun (the client sets it): the right button or G held zooms, whatever the weapon he came with. */
   mounted: boolean;
@@ -382,7 +389,7 @@ export const createInput = (
       return keys;
     },
     track: (was, now) => {
-      c.weapon = chosen(c.weapon, was, now, c.own, c.hunter, c.first);
+      c.weapon = chosen(c.weapon, was, now, c.own, c.hunter, c.first, c.best);
       have = owned(now, c.own, c.hunter);
       if (
         !now ||

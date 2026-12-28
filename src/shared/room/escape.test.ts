@@ -284,3 +284,25 @@ describe('escape: the flight', () => {
     expect(room.ctf['clock']).toBe(clock);
   });
 });
+
+describe('escape: until he plays', () => {
+  it('holds the garrison and the flight’s alarm while he only stands behind his menu', () => {
+    const { room, man, blue } = escape(ROLE.MARINE, { escapeStep: STEP.FLIGHT }, false);
+    const at = () => blue.map(p => [p.state.x, p.state.z, p.state.yaw]);
+    const before = at();
+    const hp = man.state.hp;
+    for (let k = 0; k < 600; k++) {
+      // A page behind its menu sends the weapon he chose, and no move.
+      act(room, man, KEY.RIFLE);
+    }
+    expect(at()).toEqual(before);
+    expect(man.state.hp).toBe(hp);
+    expect(room.ctf.sneak!.alarm).toBeFalsy();
+    expect(room.ctf.escape!.sent).toBe(0);
+    act(room, man, KEY.FORWARD);
+    act(room, man);
+    expect(room.ctf.escape!.awake).toBe(true);
+    ticks(room, 5);
+    expect(room.ctf.sneak!.alarm).toBeTruthy();
+  });
+});

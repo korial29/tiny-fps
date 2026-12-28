@@ -8,6 +8,7 @@ import type { ClientText } from '../protocol/text';
 import { ROLE, kitOf } from '../kit';
 import { humanRole, isSurvival } from '../survival';
 import type { Conn } from '../types';
+import { rouse } from './escape';
 import { chosen } from './shared';
 import type { Room } from '../room';
 
@@ -92,6 +93,7 @@ export const receiving = {
     const input = p && decodeInput(data);
     // A hero his squad's bot plays (Player.driven false) takes no input of his page's.
     if (input && p.driven !== false) {
+      rouse(this, input.keys);
       this.apply(p, input);
     }
   },

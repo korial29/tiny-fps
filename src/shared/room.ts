@@ -62,7 +62,7 @@ import { isEscape } from './escape';
 import { ESCAPE_SKILL } from './escape/data';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
-import { flee } from './room/escape';
+import { flee, waits } from './room/escape';
 import { douse, sense } from './room/infiltration';
 export { chosen } from './room/shared';
 
@@ -399,7 +399,7 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held || awaits(this, players)) {
+    if (this.held || awaits(this, players) || waits(this)) {
       this.sendSnapshot(now, players);
       return;
     }

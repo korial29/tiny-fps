@@ -8,6 +8,7 @@ import { STEP } from '../escape/types';
 import { SHOULDERS } from '../infiltration/data';
 import { eyeHeight } from '../physics';
 import type { Room } from '../room';
+import { KEY } from '../types';
 import type { PlayerState } from '../types';
 import { hidden } from '../world';
 import type { Spawn } from '../world';
@@ -63,6 +64,32 @@ const reinforce = (room: Room, man: Player): void => {
     escape.next = escape.ticks + RESERVE_EVERY;
   }
 };
+
+/** The keys that are a move of his own: not the weapon's choice, which his page sends from behind its menu. */
+const PLAYED =
+  KEY.FORWARD |
+  KEY.BACK |
+  KEY.LEFT |
+  KEY.RIGHT |
+  KEY.JUMP |
+  KEY.SPRINT |
+  KEY.DASH |
+  KEY.CROUCH |
+  KEY.FIRE |
+  KEY.SPECIAL |
+  KEY.RELOAD |
+  KEY.USE;
+
+/** A person's step came in: the first with a move of his own starts the escape (2026-12-28). */
+export const rouse = (room: Room, keys: number): void => {
+  const { escape } = room.ctf;
+  if (escape && keys & PLAYED) {
+    escape.awake = true;
+  }
+};
+
+/** Whether the escape waits for him to play, the garrison and its lamps standing still meanwhile. */
+export const waits = (room: Room): boolean => !!room.ctf.escape && !room.ctf.escape.awake;
 
 /** One tick of the escape, after the players' steps: who leaves, who comes in, and whether he is out. */
 export const flee = (room: Room, players: readonly Player[]): void => {

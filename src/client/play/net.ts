@@ -338,7 +338,10 @@ export const createNet = (
           }
           xp?.beat(beat, st.match, s, st.you);
           if (beat.kind == 'start') {
-            hud.frags(0);
+            // The escape counts no kills (docs/ESCAPE.md).
+            if (!world.def.escape) {
+              hud.frags(0);
+            }
             hud.hurtArcs(0, 0, 0, 0, false);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
             const way =
@@ -475,6 +478,14 @@ export const createNet = (
       // The landing's marine comes in with his rifle in hand (assault/arms.ts).
       const rifleman = !!world.def.assault && !world.ranked && classOf(kit) === 'marine';
       ctl.first = rifleman ? WEAPON.RIFLE : WEAPON.GUN;
+      // The escape's second weapon, once found, is what he comes back with from a death (docs/ESCAPE.md).
+      ctl.best = kit.captive
+        ? kit.hunter
+          ? WEAPON.GUN
+          : kit.ninja
+            ? WEAPON.SIDE
+            : WEAPON.RIFLE
+        : undefined;
       // The escape's Hunter and ninja too, before they have found their blades.
       const weapon =
         kit.katana || (kit.captive && (kit.hunter || kit.ninja)) ? WEAPON.BLADE : ctl.first;
@@ -546,7 +557,9 @@ export const createNet = (
       if (m.by == st.you.id) {
         // A gun's kill: its own marker and sound, apart from a plain hit's.
         killFeedback(hud, audio, m, st.you.id, stop);
-        hud.frags(m.n);
+        if (!world.def.escape) {
+          hud.frags(m.n);
+        }
         const line = announcer.frag(m, st.you, performance.now() / 1000);
         const [name] = who(m.who);
         const banner = () =>

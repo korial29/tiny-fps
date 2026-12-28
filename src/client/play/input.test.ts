@@ -191,6 +191,22 @@ describe('the weapon choice', () => {
     expect(chosen(RIFLE, armed, player({ down: 90 }))).toBe(GUN);
   });
 
+  it('puts the escape’s second weapon in his hand after a death, once found, and not before', () => {
+    const { RIFLE, SIDE } = WEAPON;
+    const lying = player({ down: 1 });
+    const pistol = player({ ammo: 60 });
+    const rifle = player({ ammo: 60, rifle: 90 });
+    expect(chosen(GUN, lying, pistol, false, false, GUN, RIFLE)).toBe(GUN);
+    expect(chosen(GUN, lying, rifle, false, false, GUN, RIFLE)).toBe(RIFLE);
+    // His choice while he is up.
+    expect(chosen(GUN, rifle, rifle, false, false, GUN, RIFLE)).toBe(GUN);
+    const blade = player({ ammo: -1, blade: true, wield: true });
+    expect(chosen(BLADE, lying, blade, true, false, GUN, SIDE)).toBe(BLADE);
+    expect(chosen(BLADE, lying, { ...blade, side: 6 }, true, false, GUN, SIDE)).toBe(SIDE);
+    expect(chosen(BLADE, lying, { ...blade, side: 6 }, true, true, GUN, GUN)).toBe(BLADE);
+    expect(chosen(BLADE, lying, { ...blade, ammo: 3 }, true, true, GUN, GUN)).toBe(GUN);
+  });
+
   it('brings the Hunter each weapon he finds on a rack to hand, and not a refill (the user, 2026-11-26)', () => {
     const blades = player({ blade: true, wield: true, ammo: -1 });
     const harpoon = player({ blade: true, ammo: 12, mag: 1 });

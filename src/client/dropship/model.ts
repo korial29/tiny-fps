@@ -1,8 +1,8 @@
 // The dropship's meshes, built once a level of detail and a team: the body (hull, pods, gear, in
 // the team's paint), the ramp round its hinge, one fan's blades and the position lights, each in
 // model space (data.ts) for draw.ts to place.
-import { teamRgb } from '../../../src/client/flag/flag';
-import { PAINT_K } from '../../../src/shared/tactics/dropship/data';
+import { teamRgb } from '../flag/flag';
+import { PAINT_K } from '../../shared/tactics/dropship/data';
 import { gear, lights, ramp } from './gear';
 import { hull } from './hull';
 import { blades, pods } from './pods';

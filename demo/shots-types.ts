@@ -174,10 +174,16 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent). */
+  evac?: { role: number; at: Vec3; yaw: number; ramp?: number }[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
 export type Config = {
+  /** The played moves' bare yard (pose/report/yard.ts), lit as Highline, in place of the map. */
+  yard?: boolean;
+  /** The evacuation ships' chunk loaded, for the cameras that show them (Fly.evac). */
+  evac?: boolean;
   /** Who holds the bases, a ROLE: his emblems and, at the night fort, his dress of it (fort/dress/). */
   holder?: number;
   map?: string;
@@ -195,7 +201,7 @@ export type Config = {
   rts?: boolean;
   owners?: number[];
   /**
-   * With `rts`: dropships (demo/rts/dropship/) set down at `at` (their centre on the ground),
+   * With `rts`: dropships (src/client/dropship/) set down at `at` (their centre on the ground),
    * heading `yaw` (radians), `t` seconds from their landing at the first frame (dropship/flight.ts).
    */
   ships?: { at: [number, number, number]; team: number; yaw: number; t: number }[];

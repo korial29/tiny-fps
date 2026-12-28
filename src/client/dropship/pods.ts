@@ -1,7 +1,7 @@
 // The dropship's four lift pods: the stub wings swept out to them from the hull (the X seen from
 // above), the nacelle under each, the duct with its team-painted rim, the fan's dark well and hub.
 // The blades turn: blades() builds one fan's, in its own frame, for draw.ts to spin.
-import type { Vec3 } from '../../../src/client/mesh';
+import type { Vec3 } from '../mesh';
 import {
   BLADES,
   DARK,
@@ -18,7 +18,7 @@ import {
   WING_ROOT_Z,
   WING_T,
   WING_Y,
-} from '../../../src/shared/tactics/dropship/data';
+} from '../../shared/tactics/dropship/data';
 import type { Axes } from './parts';
 import { slab, turned } from './parts';
 

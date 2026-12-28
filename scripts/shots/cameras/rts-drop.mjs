@@ -1,4 +1,4 @@
-// The tactics demo's dropship (demo/rts/dropship/, lot 3, 2026-12-20): one setting down on red's
+// The tactics demo's dropship (src/client/dropship/, flown by demo/rts/dropship/, lot 3, 2026-12-20): one setting down on red's
 // landing zone on Highline (reinforce.ts landingOf(): 6 m from red's base toward blue's), seen as
 // the tactics camera sees it (28 m up pitched 50°, its nearest 15 m at 40°, its far 60 m at 56°)
 // and close for the model. The page's `t` is the seconds from its landing at the first frame:

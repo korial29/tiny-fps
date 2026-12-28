@@ -54,6 +54,9 @@ const SHARED = {
     'client/mesh.ts',
     'client/foliage/layers.ts',
   ],
+  // The caves' evacuation ships: the kit's hub, the roles they are chosen by, and the numbers of the tactics'
+  // dropship, whose place on the ground they share. No drawing.
+  'client/caves/ship/index.ts': ['client/mesh.ts', 'shared/kit.ts'],
   // The rank panel (character screen) and the XP summary (end screen): the profile's data, its
   // standing() and the insignia are the live bar's and the name tags' too (the user, 2026-12-16).
   'client/profile/panel.ts': [

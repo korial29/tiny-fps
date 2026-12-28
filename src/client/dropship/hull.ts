@@ -2,9 +2,9 @@
 // armour plates on its flat faces (the gaps between them are the panel lines), the dorsal hump,
 // the cockpit's slit windows, the team's paint (the spine, the flank stripes, the nose cheeks)
 // and the bay at the rear.
-import { PANE } from '../../../src/client/mesh';
-import type { Vec3 } from '../../../src/client/mesh';
-import { facets } from '../../../src/client/shape/sweep';
+import { PANE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { facets } from '../shape/sweep';
 import {
   BAY_H,
   DARK,
@@ -21,7 +21,7 @@ import {
   SLITS,
   SPINE,
   STEEL,
-} from '../../../src/shared/tactics/dropship/data';
+} from '../../shared/tactics/dropship/data';
 import { LEVEL, plate, slab } from './parts';
 
 /** A station's six corners (x, y), from the bottom left round by the right. */
@@ -66,13 +66,20 @@ const stationAt = (z: number): number[] => {
   return [...HULL[z > HULL[0][0] ? 0 : HULL.length - 1]];
 };
 
-export const hull = (out: number[], lod: number, paint: number[]) => {
+/** The hull's rear end, whose bay's mouth is cut in it when it is `open`: its outline (x, y) and its z. */
+export const stern = (): { at: Vec3[]; z: number } => ({
+  at: section(HULL[0], HULL_BEVEL, 0.06),
+  z: HULL[0][0],
+});
+
+/** With `open`, no rear end nor dark mouth: for who builds the inside (caves/ship/). */
+export const hull = (out: number[], lod: number, paint: number[], open = false) => {
   const b = lod ? HULL_BEVEL : 0;
   const [rear, nose] = [HULL[0], HULL[HULL.length - 1]];
   const mid = (s: readonly number[]): Vec3 => [0, (s[4] + s[6]) / 2, s[0]];
   const end = (s: readonly number[], dz: number) => [s[0] + dz, ...s.slice(1)];
   const rings = [
-    [mid(rear)],
+    ...(open ? [] : [[mid(rear)]]),
     ...(lod ? [section(rear, b, 0.06)] : []),
     ...HULL.map((s, i) =>
       section(
@@ -90,7 +97,9 @@ export const hull = (out: number[], lod: number, paint: number[]) => {
   }
   spine(out, lod, paint);
   flanks(out, lod, paint);
-  bay(out);
+  if (!open) {
+    bay(out);
+  }
 };
 
 /**

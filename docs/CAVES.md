@@ -110,9 +110,12 @@ The main session's proposal for the rest:
 - The ship waits with its ramp down, engines turning, at the far side of the clearing, 30 to 40 m from the mouth.
   Nothing blocks the run to it. `exit` moves from the mouth to its ramp.
 - Aboard: a cinematic of 4 to 5 s, any key skips it (the ramp shuts, the ship lifts and leaves), then the end as wired.
-- Terran: the tactics' transport the user approved (`demo/rts/dropship/`, moved to a folder both can load). Krigare and
+- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
+- The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
+  what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
+  test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 

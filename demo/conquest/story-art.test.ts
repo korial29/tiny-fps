@@ -110,11 +110,11 @@ describe("the conquest's story pictures", () => {
     expect(hex).toBe(palette.slice(last, last + 6));
   });
 
-  it('pin the Terran intro the user made (the user, 2026-12-24)', async () => {
+  it('pin the Terran intro the user made (the user, 2026-12-24, redone 2026-12-28)', async () => {
     const [palette, pixels] = (await loadStory('intro-terran')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('150ef6c54f65ec1f9750d75168680d7efda50fbc1adbc43500f7b21df9d123f4');
+    expect(hash).toBe('012abd744b94979c109e2f89a431027597dd27cb3cf842766cc1c8f9ea9fd8f0');
   });
 
   it('pin the Hyoko intro the user made (the user, 2026-12-24)', async () => {

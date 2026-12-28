@@ -88,8 +88,9 @@ def given(ref, whole=False, hue=1.0, area=None, retouch=None):
 
 
 def intro_terran():
-    """The Terran intro, a picture the user made and gave to replace the drawn one (2026-12-24)."""
-    return given('conquest-art/intro-terran-2026-12-24/intro')
+    """The Terran intro, the user's own; redone on 2026-12-28 after the prologue's pictures: the uniforms and
+    rifles of home_terran(), the first marine still forming in the light. Its blocks on SIZE."""
+    return given('conquest-art/intro-terran-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def intro_hyoko():

@@ -12,6 +12,7 @@ import { pinOf } from '../shots-pins';
 import { KILLER, crown } from '../shots-boss';
 import { dreadReady } from '../shots-dread';
 import { kazeReady } from '../shots-kaze';
+import { evacReady } from '../shots-evac';
 import { jarlReady } from '../shots-jarl';
 import { markable } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
@@ -33,7 +34,7 @@ if (cfg.move !== undefined && !played) {
 }
 // A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
 // armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
-export const world = played ? withKit(yard, shotDef) : build(shotDef);
+export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
 export const rd = createRenderer(
@@ -63,6 +64,7 @@ export const kitOf = () =>
 if (cfg.boss !== undefined) {
   crown(rd, id, cfg.boss);
 }
+await evacReady(cfg);
 await jarlReady(cfg);
 await dreadReady(cfg);
 await kazeReady(cfg);

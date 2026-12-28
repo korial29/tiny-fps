@@ -7,6 +7,7 @@ import crawler from './crawler.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
+import evac from './evac.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
@@ -199,7 +200,9 @@ export const TARGETS = {
   'rts-moon-drop': rtsMoonDrop,
   // The same on a generated Landfall (`--seed`), on plinths on dry sand (src/shared/tactics/buildings/site/relief.ts).
   'rts-beach': rtsBeach,
-  // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
+  // The caves' evacuation ships, one a faction (src/client/caves/ship/).
+  evac,
+  // The dropship that brings the tactics demo's reinforcements (src/client/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,
   // The tactics view's cut-away over the fighters (render/cut/): Landfall's forest, Seraphfall's chains.

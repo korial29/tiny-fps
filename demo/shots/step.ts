@@ -9,6 +9,7 @@ import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { hangAt } from '../shots-hang';
+import { evacDraw } from '../shots-evac';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -403,7 +404,7 @@ export const step = (cam: Cam & Fly) => {
           st.shotEye = eye;
           rtsDraw?.(v);
         })(cam.gun)
-      : rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))),
+      : (evacDraw(cam, st.elapsed) ?? (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),
     {
       width: w,
       height: h,

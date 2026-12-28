@@ -60,6 +60,23 @@ Everything below is the main session's proposal, to tune by the user's play.
 - Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
 - Dark, but readable: the player always tells floor, wall and guard apart.
 
+## The watchtowers (the user, 2026-12-28, after the first sheet)
+
+The user: "go over the architecture of the buildings and scenery again: round it, no raw angles";
+"I imagined towers or miradors with big lamps, with a halo of light to avoid."
+
+- Three watchtowers (`FortDef.searchlights`), a big lamp and a sentry on each. The sentries are three
+  of the 8 guards: five rounds are drawn, not eight.
+- Each lamp's pool of light, about 3 m in radius, goes slowly back and forth (about 3 m/s, a pause at
+  each end). Its beam shows in the air and its edge on the ground is sharp: the player sees where it is
+  and where it goes. No pool crosses the start; each entry and way has a moment without one.
+- Standing or crouched, in the pool with a clear line to the lamp, the player is seen by its sentry
+  whatever the distance: the doubt fills in 0.8 s. Whoever else has him in his cone sees him there as a
+  sprinter in daylight, without the night's cut. A wall's shadow hides him.
+- In an alarm the lamps go to the last place seen and search round it; the calm sends them back.
+- A sentry killed leaves his lamp still, lit where it was: a tower is worth climbing. A shot at the
+  lamp puts it out for good, and is heard as any shot.
+
 ## The mentor
 
 Three tempers, first words voiced. The same three mentors, low and close, as one speaks at night

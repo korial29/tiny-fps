@@ -21,6 +21,18 @@ export interface Entry {
   to: Vec3;
 }
 
+/** A watchtower's searchlight: its pool of light goes back and forth over the ground, and the player must keep out of it. */
+export interface Searchlight {
+  /** The lamp's head, on its tower. */
+  at: Vec3;
+  /** Where the middle of the pool goes, on the floor, from the first point to the last and back. */
+  sweep: Vec3[];
+  /** Metres from the middle of the pool to its edge. */
+  r: number;
+  /** The sentry's place beside the lamp, and the yaw he watches along. */
+  post: Spawn;
+}
+
 export interface FortDef {
   /** Where the player starts and comes back after a death: outside, out of every guard's sight. */
   start: Spawn;
@@ -49,4 +61,6 @@ export interface SneakState {
   by: number;
   /** The guards who know he is there, a bit an id (16 at most): no silent kill of those. */
   aware: number;
+  /** The watchtowers' searchlights, a sentry each. Absent: none. */
+  searchlights?: Searchlight[];
 }

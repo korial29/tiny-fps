@@ -29,7 +29,7 @@ export const MISTS: { min: Vec3; max: Vec3; high: number; thick: number }[] = [
   { min: [-17, -5, 15], max: [8.5, 1, 33], high: 4.2, thick: 0.13 },
   { min: [-17, 17, -10.5], max: [9, 19, 14.5], high: 1, thick: 0.15 },
   // The spray at the fall's foot.
-  { min: [-28.5, 0.3, -28.4], max: [-22.2, 3, -22], high: 2.2, thick: 0.4 },
+  { min: [-28.5, 0.3, -28.4], max: [-21.8, 3.6, -21.8], high: 2.8, thick: 0.6 },
 ];
 
 /** A halo round a glow: metres of its radius, how far under its light its middle is, and its strength. */
@@ -42,7 +42,7 @@ export const RIVER = {
   z: [-41, -5],
   /** The fall's foot, x (stream.ts wallAt()). */
   foot: -26,
-  fall: { z: -25.2, half: 1, top: 8.6 },
+  fall: { z: -25.2, half: 0.85, top: 8.15 },
   /** Where it runs out, under the rock. */
   out: [-9.5, -13],
 } as const;

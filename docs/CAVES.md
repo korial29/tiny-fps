@@ -87,6 +87,11 @@ damp and moss are worked out from the point in space, so nothing stretches; the 
 stream and its fall are one sheet blended in two passes (`stream.ts`, `water.ts`); the mist lies in the boxes of
 `MISTS`. `npm run shots -- --target caves-foes --pixel` shows whether a xenomorph stands out of the dark.
 
+What stands in it is drawn only, under `src/client/caves/`: the skin's own growth (`dress/`), the great crystals
+(`crystals/`), what the daylight brings and the canyon with its sky (`day/`), the pieces set by hand round the fall, on
+the first bend and in the nest (`set/`), and the dead on the finds (`dead/`, the runners' own bodies). A leaf carries its
+own colour: under the glows' lights a white texture stays white, whatever its tint.
+
 ## Lots
 
 1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).

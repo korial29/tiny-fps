@@ -12,6 +12,8 @@ import type { Decor } from '../render/scene';
 import { NEAR, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
+import { GREEN, dayOf } from './day/data';
+import { raysOf } from './day/rays';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { CAVES_SHADER } from './rock/glsl';
@@ -19,7 +21,7 @@ import { MOSS, POOL } from './rock/data';
 import { createPools } from './rock/pools';
 import type { Pool } from './rock/pools';
 import { streamOf } from './rock/stream';
-import { reliefOf, skinOf } from './skin';
+import { noise3, reliefOf, skinOf } from './skin';
 import { grain } from '../seraph/grain';
 
 /** A point of the rock as it is drawn: its place, how it faces, its light, how deep in a pool and how mossy it is (rock/glsl.ts). */
@@ -85,10 +87,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   const pool = Float32Array.from(light, (_, i) => (n[i * 3 + 1] > 0.6 ? deep(v3(at, i)) : 0));
   const moss = Float32Array.from(light, (_, i) => {
     const p = v3(at, i);
+    // Under the daylight in patches, more as he nears it.
+    const day = dayOf(p);
+    const green = day && GREEN * day * (0.75 + 0.9 * noise3(...p, 3.2, 43));
     return mossy.reduce(
       (k, { foot }) =>
         Math.max(k, 1 - Math.hypot(foot[0] - p[0], foot[1] - p[1], foot[2] - p[2]) / MOSS.reach),
-      0,
+      green,
     );
   });
   yield;
@@ -133,6 +138,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land,
     sky: [],
     sea,
+    smoke: raysOf(),
     dressing: laySteps(steps, NEAR),
     lamps: createLights(lamps),
     grain: grain(),

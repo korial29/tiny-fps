@@ -126,7 +126,9 @@ export function* streamOf(
     for (let d = 0; d <= DN; d++) {
       const t = d / DN;
       const y = fall.top + (level - fall.top) * t;
-      const z = fall.z + u * fall.half * (0.8 + 0.35 * t);
+      // Its sides come and go as the rock parts it, wider to its foot.
+      const ragged = 0.24 * Math.sin(5.1 * t + 2 * Math.sign(u)) + 0.13 * Math.sin(13 * t + 4 * u);
+      const z = fall.z + u * fall.half * (0.8 + 0.55 * t + ragged * Math.abs(u));
       x = Math.max(x + (d ? 0.03 : 0), wallAt(y, z) + (d ? 0.16 : -0.5));
       rows[d][a] = [
         ...[x + 0.12 * (1 - u * u), y, z],

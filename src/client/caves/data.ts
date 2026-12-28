@@ -5,7 +5,7 @@ import type { TINTS } from '../../shared/caves/map.data';
 import type { Vec3 } from '../mesh';
 
 export type Tint = keyof typeof TINTS;
-export type GlowKind = 'cap' | 'moss' | 'crystal';
+export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg';
 
 /** The glows' colours, linear RGB. */
 export const HUE = {
@@ -50,7 +50,7 @@ export const GLOWS: Glow[] = [
   cap('teal', -10.8, 0, 43.4, 7, 1.2),
   cap('amber', -28.6, 0.5, 52, 5, 0.8),
   // The first passage: a pool past each bend.
-  moss('green', -1.6, 0.25, 45.6, 6.5, 1),
+  moss('green', -1.6, 0.25, 45.6, 6.5, 0.6),
   cap('teal', 1, 0.5, 51.4, 7.5, 1.2),
   cap('amber', 12, 1, 54.4, 6, 0.9),
   cap('teal', 16, 1.25, 45, 6.5),
@@ -112,6 +112,10 @@ export const GLOWS: Glow[] = [
   crystal('red', -14, 17, 9, 12.6, 1.26),
   cap('teal', -15.4, 17, 2, 7.5, 1.4),
   moss('green', -4, 17, 13, 11.2, 1.4),
+  // Its eggs, by the pillar and by their holes (set/nest.ts).
+  { at: [-4.6, 17, 4.4], kind: 'egg', hue: 'amber', range: 8, power: 1.1 },
+  { at: [-8.4, 17, -6.6], kind: 'egg', hue: 'amber', range: 9, power: 1.2 },
+  { at: [5.4, 17, 7], kind: 'egg', hue: 'amber', range: 7, power: 0.8 },
   // Round the west.
   cap('teal', -22, 17, 7.4, 7),
   crystal('violet', -30.6, 17.75, 18, 7),

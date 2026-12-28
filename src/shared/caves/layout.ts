@@ -10,6 +10,7 @@ import {
   DROP,
   FANGS,
   FLUES,
+  SPOUT,
   HALLS,
   HOLES,
   LEDGES,
@@ -120,7 +121,7 @@ const hollow = (x: number, z: number): [number, number][] => {
     }
   }
   out.push(...passages(chains, x, z));
-  for (const [x0, x1, z0, z1, y0, y1] of Object.values(FLUES)) {
+  for (const [x0, x1, z0, z1, y0, y1] of [...Object.values(FLUES), SPOUT]) {
     if (x > x0 && x < x1 && z > z0 && z < z1) {
       out.push([y0, y1]);
     }

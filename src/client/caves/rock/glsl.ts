@@ -10,6 +10,7 @@ import { MAX_LIGHTS } from '../../render/lights';
 import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
 import { CUSHION, GRAIN_AT, HALO, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
+import { RAY_GLSL } from '../day/rays';
 import { STREAM_GLSL } from './water';
 
 /** A GLSL float literal, and a vec3's. */
@@ -40,10 +41,10 @@ vec2 g=min(r.xz-a.xz,b.xz-r.xz);return (e-s)*k*dot(u,vec3(1,4,1))*.1667*(.35+.8*
 #endif
 `;
 
-/** The stream and its fall, shaded by their own code. */
+/** The daylight's shafts (day/rays.ts), then the stream and its fall, shaded by their own code. */
 const OWN = `#ifdef CAVE
 float cw=0.,cd=0.,cm=0.;
-if(L<${f(STREAM + 0.5)})${STREAM_GLSL}
+${RAY_GLSL}if(L<${f(STREAM + 0.5)})${STREAM_GLSL}
 #endif
 `;
 

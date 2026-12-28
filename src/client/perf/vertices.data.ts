@@ -40,7 +40,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
   // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).
-  caves: { all: 2867010, detail: 0 },
+  // Then 2 867 010 -> 2 583 093 (the user, 2026-12-28: "crystals of every colour"): the skin's quarter-metre faces near
+  // the ways gone, nobody saw them (-840 000); in their place the great crystals, the canyon and its sky, the ferns, the
+  // nest's eggs, webs and camp, the rocks round the fall.
+  caves: { all: 2583093, detail: 0 },
 };
 
 /**

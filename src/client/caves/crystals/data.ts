@@ -57,10 +57,10 @@ export const CLUSTERS: readonly Cluster[] = [
   rock('teal', 'ice', mid(16), [26, 18, -55], 4.6, 1),
   rock('violet', 'blue', mid(17), [32, 20, -46], 4.8),
   rock('amber', 'pink', [17, 17, -38], [31, 20.4, -35], 3),
-  rock('red', 'amber', [17, 15, -37], [3, 16, -36], 4.4, 1),
-  rock('teal', 'green', [17, 14, -37], [12, 17, -26], 4),
+  rock('red', 'amber', [17, 15, -37], [3, 18.4, -36], 3.8, 1),
+  rock('teal', 'green', [17, 14, -37], [11, 18.6, -26], 3.4),
   rock('violet', 'pink', [12, 15, -43], [2, 17.4, -43], 4, 0, 0),
-  rock('pink', 'red', [17, 14, -38], [21, 19, -26], 3.4, 0, 0),
+  rock('pink', 'red', [17, 17, -38], [22, 25, -27], 2.4, 0, 0),
   // The ceiling: long ones between the stalactites, none over the way the brood crosses.
   rock('ice', 'teal', [12.6, 15, -38], [12.6, 26, -38], 5, 1),
   rock('blue', 'ice', [21, 15, -37.6], [21, 26, -37.6], 4.6, 0, 0),

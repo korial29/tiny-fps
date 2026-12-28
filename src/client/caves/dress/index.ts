@@ -9,9 +9,14 @@ import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
 import { cluster } from '../crystals/build';
 import { MIRRORS } from '../crystals/data';
+import { dayOf } from '../day/data';
+import { open } from '../day/open';
+import { creeper, fern, taproot, tuft } from '../day/plants';
 import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
+import { setting } from '../set';
+import { times } from './shapes';
 import { crystals, moss, mushroom, roots, shelf } from './growth';
 import { bones, claws, kit, web } from './remains';
 import { walled } from './spot';
@@ -65,7 +70,7 @@ const lit = (s: Spot, dice: number, { by, near, hue }: Mood, side: boolean, free
     return true;
   }
   if (kind === 'moss' && dice < near * 0.8) {
-    moss(s, 0.14 + 0.24 * s.r(62), s.r(63) > 0.35 ? hue : undefined);
+    moss(s, 0.14 + 0.24 * s.r(62), s.r(63) > 0.7 ? times(hue!, 0.5) : undefined);
     return true;
   }
   if (kind === 'crystal' && side && free && dice < near * 0.5) {
@@ -110,6 +115,39 @@ const floor = (s: Spot, dice: number, mood: Mood, pools: Pool[]) => {
   }
 };
 
+/** What grows by the daylight, `day` of it (day/data.ts); whether anything does. Knee high by a wall, else ankle high. */
+const grown = (s: Spot, day: number) => {
+  const [dice, group] = [s.r(5), 0.6 + 0.8 * noise3(...s.p, 2.6, 44)];
+  if (s.n[1] > 0.6) {
+    const side = walled(s.p, 0.8);
+    if (side && dice < 0.3 * day * group && KEEP.every(k => far(k, s.p) > CLEAR)) {
+      fern(s, 0.35 + 0.4 * day * s.r(6));
+      return true;
+    }
+    if (dice > 1 - 0.3 * day * group) {
+      tuft(s, 0.12 + 0.16 * day * s.r(6));
+      return true;
+    }
+  } else if (s.n[1] < -0.55) {
+    const s0 = spanAt(s.p[0], s.p[1] - 0.6, s.p[2]);
+    const room = s0 ? s.p[1] - s0[0] - HEAD : 0;
+    if (room > 0.3 && dice < 0.16 * day * group) {
+      roots(s, Math.min(room, 0.6 + 1.1 * s.r(6)));
+      return true;
+    }
+  } else if (Math.abs(s.n[1]) < 0.45) {
+    if (dice < 0.045 * day * group) {
+      creeper(s, 0.6 + 1.6 * s.r(6));
+      return true;
+    }
+    if (dice > 1 - 0.012 * day) {
+      taproot(s, 1 + 1.6 * s.r(6));
+      return true;
+    }
+  }
+  return false;
+};
+
 const roof = (s: Spot, dice: number, { wet, dead }: Mood) => {
   const s0 = spanAt(s.p[0], s.p[1] - 0.6, s.p[2]);
   const h = s0 ? s.p[1] - s0[0] : 0;
@@ -130,7 +168,7 @@ const wall = (s: Spot, dice: number, { by, near, hue, wet, dead }: Mood) => {
   if (kind === 'cap' && dice < near * 0.3) {
     shelf(s, 0.06 + 0.12 * s.r(60), hue);
   } else if (kind === 'moss' && dice < near * 0.6) {
-    moss(s, 0.14 + 0.22 * s.r(61), s.r(62) > 0.5 ? hue : undefined);
+    moss(s, 0.14 + 0.22 * s.r(61), s.r(62) > 0.75 ? times(hue!, 0.5) : undefined);
   } else if (kind === 'crystal' && dice < near * 0.35) {
     crystals(s, 0.1 + 0.3 * s.r(63) ** 2, hue!);
   } else if (wet > 0.35 && dice < 0.06) {
@@ -198,6 +236,9 @@ export function* dress({
     }
   });
   yield;
+  open(spot, slot);
+  setting(spot);
+  yield;
   // The glows by the 4 m columns their groups reach.
   const great = lamps.filter(l => l.great);
   const near = new Map<number, Lamp[]>();
@@ -234,6 +275,10 @@ export function* dress({
       dead: noise3(...p, 5.5, 42),
     };
     const s = spot(p, up, light[i], i);
+    const day = dayOf(p);
+    if (day && grown(s, day)) {
+      continue;
+    }
     if (up[1] > 0.6) {
       floor(s, s.r(0), mood, pools);
     } else if (up[1] < -0.55) {

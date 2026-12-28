@@ -224,6 +224,9 @@ export const FLUES = {
   last1: [-15, -12.5, 31, 33.5, 36, 41.5],
 } satisfies Record<string, Air>;
 
+/** The hollow in the river's west wall that the stream falls out of, out of his reach (the user, 2026-12-28). */
+export const SPOUT: Air = [-29.4, -26.4, -26.1, -24.3, 7.75, 9.8];
+
 /** The shaft he was thrown down, over the pit; and the skylight over the great shaft: round, up to the sky. */
 export const HOLES = [
   { at: [-18, 46], r: 2.6, y: 6 },

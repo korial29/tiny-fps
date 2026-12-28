@@ -64,6 +64,17 @@ export default {
     // The crystals from the way in, wide, the ceiling with them; and from the gallery's end back over all of it.
     'crystals-in': free([5.4, 10.6, -44], [18, 14.6, -44], 100),
     'crystals-top': free([20.6, 16.1, -31], [13, 13.4, -47], 95),
+    // The last way with the day in it, then the canyon: the shuttle's place, the sky over it, and back to the cave's mouth.
+    // The fall from the stone before it; the nest's eggs and webs, and the lost squad's camp.
+    fall: free([-20.4, 6.9, -21.6], [-26.6, 4.6, -25.2], 70),
+    eggs: free([-2.4, 18.6, -1.4], [-8.6, 18.4, -7], 75),
+    webs: free([1.4, 18.6, 7.4], [-6.4, 21, 1.6], 85),
+    'camp-close': free([-3.6, 18.6, 7.2], [-6.4, 17, 10.4], 75),
+    'day-near': free([-11.4, 36.1, 37], [-9, 36.6, 46], 80),
+    'day-pad': free([2.6, 36.6, 55], [13, 37.4, 50.4], 85),
+    'day-back': free([13, 36.6, 54], [-6, 38.4, 48], 90),
+    'shaft-up': free([4.4, 21.6, 36.6], [10.4, 34, 30], 85),
+    'pit-light': free([-24.6, 1.6, 51], [-16, 3.6, 42.6], 90),
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },

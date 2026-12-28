@@ -8,13 +8,17 @@ import { drive } from '../render/tasks';
 export const CAVES_SCENERY: MapScenery = {
   of: def => def.scenery === 'caves',
   load: def => import('./caves').then(m => drive(m.default(def))),
-  scenery: (world, { land, dressing, sea = [] }) =>
+  scenery: (world, { land, dressing, sea = [], smoke = [] }) =>
     dressing
       ? {
-          v: land.concat(dressing.v, sea),
+          v: land.concat(dressing.v, smoke, sea),
           dressed: dressing.v.length / STRIDE,
-          // The stream, blended over its bed (render/blend.ts sea()).
-          layers: [{ role: 'sea', n: sea.length / STRIDE }],
+          // The shafts of light, added over the scene (day/rays.ts), and the stream, blended over its bed
+          // (render/blend.ts smoke(), sea()).
+          layers: [
+            { role: 'smoke', n: smoke.length / STRIDE },
+            { role: 'sea', n: sea.length / STRIDE },
+          ],
         }
       : { v: level(world) },
 };

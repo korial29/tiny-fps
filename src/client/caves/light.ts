@@ -9,6 +9,7 @@ import type { Vec3 } from '../mesh';
 import { meet } from './crystals/build';
 import { BAKE, CLUSTERS, REACH } from './crystals/data';
 import type { Cluster } from './crystals/data';
+import { DAYLIGHTS, dayOf } from './day/data';
 import { add } from './dress/shapes';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
@@ -166,8 +167,8 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
 
 /** The glows' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
 export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly Light[]) => {
-  const lit = lamps.filter(l => !l.great || l.great.power);
-  const all = lit.map(({ glow, at, great }) => {
+  const live = lamps.filter(l => !l.great || l.great.power);
+  const all = live.map(({ glow, at, great }) => {
     const full = HUE[glow.hue].map(c => c * (great ?? glow).power * LIVE) as Vec3;
     const light: Light = {
       kind: LIGHT.POINT,
@@ -189,6 +190,18 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     color: [...EYES.color],
     shadow: false,
   };
+  const days = DAYLIGHTS.map(({ p, range, color }) => ({
+    light: {
+      kind: LIGHT.POINT,
+      p,
+      d: [0, -1, 0],
+      cone: 0,
+      range,
+      color: [0, 0, 0],
+      shadow: false,
+    } as Light,
+    full: color,
+  }));
   const out: Light[] = [];
   return eye => {
     for (const l of all) {
@@ -200,8 +213,19 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     out.length = 0;
     eyes.p = [eye[0], eye[1] + 0.2, eye[2]];
     out.push(eyes);
-    const end = all[LIT]?.d ?? Infinity;
-    for (let i = 0; i < LIT && i < all.length; i++) {
+    // The day's first, in the place of the farthest glows.
+    const day = eye[1] > 33.5 ? Math.max(0, dayOf(eye) - 0.4) / 0.6 : 0;
+    const lit = day ? LIT - days.length : LIT;
+    if (day) {
+      for (const { light, full } of days) {
+        for (let c = 0; c < 3; c++) {
+          light.color[c] = full[c] * day;
+        }
+        out.push(light);
+      }
+    }
+    const end = all[lit]?.d ?? Infinity;
+    for (let i = 0; i < lit && i < all.length; i++) {
       const { light, full, d } = all[i];
       const k = Math.min(1, (end - d) / FADE);
       if (k > 0) {

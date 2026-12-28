@@ -2,6 +2,7 @@
 // (render/scenery/types.ts MapScenery): the generic renderer reads them in this order, which is
 // also the order of their GLSL at each place of the scene's shader and of their defines.
 import { CITY_SCENERY } from '../city/scenery';
+import { FORT_SCENERY } from '../fort/scenery';
 import { BEACH_SCENERY } from '../landfall/scenery';
 import { MOON_SCENERY } from '../moonscape/scenery';
 import { PALACE_SCENERY } from '../palace/scenery';
@@ -13,5 +14,6 @@ export const SCENERIES: readonly MapScenery[] = [
   SERAPH_SCENERY,
   BEACH_SCENERY,
   PALACE_SCENERY,
+  FORT_SCENERY,
   CITY_SCENERY,
 ];

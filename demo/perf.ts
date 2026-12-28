@@ -340,6 +340,7 @@ const SCENERY = import.meta.glob([
   '../src/client/landfall/landfall.ts',
   '../src/client/seraph/seraphfall.ts',
   '../src/client/palace/palace.ts',
+  '../src/client/fort/fort.ts',
 ]);
 const OWN: Record<string, string> = {
   highline: 'highline/highline',
@@ -347,6 +348,7 @@ const OWN: Record<string, string> = {
   landfall: 'landfall/landfall',
   seraphfall: 'seraph/seraphfall',
   palace: 'palace/palace',
+  fort: 'fort/fort',
 };
 const preload = (key: string) =>
   Promise.all(

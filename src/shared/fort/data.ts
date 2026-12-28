@@ -232,6 +232,8 @@ const ROOMS: Prop[] = [
   // The officer's building: the hall's desk and benches, the map room, the stair's store.
   p('table', 22.6, 26, -17.2, -16.2, 1.05),
   p('machine', 9.5, 10.3, -17.6, -15, 1.6),
+  p('machine', 14.8, 18.4, -21.85, -21.15, 1.7),
+  p('table', 12.4, 15, -16.6, -15.6, 1),
   p('table', 13.6, 16.8, -27.6, -25.8, 1),
   p('crate', 20.15, 21.6, -30.5, -29.1, 1.4),
   // Its upper floor: the archives, his desk.

@@ -1,0 +1,67 @@
+// The night fort's fixed cameras (docs/INFILTRATION.md, shared/fort/): x east, z south, the compound 70 m
+// by 70 round the origin, the player's start to the south-west outside; y up. Never moved to flatter a
+// result; add a camera under a new name instead. Eyes stand 1.6 m over the floor, 0.9 m crouched.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: {
+    map: 'fort',
+    mode: 'assassination',
+    // Guards on their rounds and the officer's men: x, y, z, team, yaw in degrees.
+    squad: [
+      [5, 0, 37.4, 1, 208],
+      [-6.4, 0, 24, 1, 180],
+      [-2.6, 0, 16, 1, 90],
+      [2.6, 0, -19.4, 1, 180],
+      [18.4, 0, -2, 1, 90],
+      [15, 5, 32, 1, 45],
+      [-32, 5, -32, 1, 225],
+      [12.6, 3.6, -28.6, 1, 180],
+      [10.6, 3.6, -29.5, 1, 160],
+      [-20.6, 0, 6, 1, 180],
+      [28, 0, 1.6, 1, 270],
+      [11.5, 0, -11.4, 1, 160],
+    ],
+  },
+  defaults: ['start', 'yard', 'roofs', 'hq', 'shelter'],
+  cams: {
+    // From straight above, for the plan.
+    plan: { eye: [0, 118, 8.01], at: [0, 0, 8], fov: 55 },
+    over: free([-46, 34, 58], [0, 0, -4], 62),
+    // What the player first sees; then on his way to each entry.
+    start: free([-43, 1.6, 44.5], [-30, 3, 22]),
+    startOut: free([-36, 1.6, 38.5], [-4, 3, 34]),
+    gate: free([-10, 1.6, 40.5], [3, 2, 33]),
+    breach: free([42.5, 1.6, 8], [32, 1.8, 0]),
+    ditch: free([-48.5, 1.6, -26], [-36, 0, -28]),
+    tunnel: free([-37, -1, -27.2], [-18, -1, -27.2]),
+    pit: free([-16.5, 0.5, -27.2], [-2, 1.4, -23]),
+    roofs: free([-46.5, 1.6, 15], [-34, 3.4, 9]),
+    roofTop: free([-31, 5.6, 11], [-20, 3.4, -10]),
+    // The yard, from the ground: a guard stands 25 m off in the first.
+    yard: free([-8, 1.6, 31], [2, 1.4, 4]),
+    yardWest: free([-19, 0.9, 22], [-18, 1.4, -6]),
+    yardEast: free([31, 1.6, 12], [16, 2, -12]),
+    emblem: free([-2, 1.6, 2.4], [-4, 2.4, -6]),
+    // The officer's building, its hall and his office; the shelter; the radio room; the barracks; the mess.
+    hq: free([10, 1.6, -2.5], [20, 3.2, -15]),
+    hall: free([12, 1.6, -21], [24, 1.2, -15]),
+    office: free([18.8, 5.2, -23], [11, 4.4, -29]),
+    shelter: free([-9.5, 1.6, -17.5], [-3.5, 1.5, -28]),
+    shelterIn: free([-4.1, 1.6, -26.4], [-4, 1, -33]),
+    radio: free([-24.2, 1.6, -13], [-32, 1.2, -17]),
+    barracks: free([-24.5, 1.6, 18.5], [-31, 1.2, 4]),
+    mess: free([-5, 1.6, 5], [-13, 1.1, 12]),
+    // A guard 25 m off across the yard, clear of the lamps: he must part from the ground and the walls.
+    far25: free([11.5, 1.6, 14], [11.5, 1.4, -11.4], 60),
+    // Behind the gate with the guard house and the south tower, the motor pool, the alley under the roofs.
+    gateIn: free([-7, 1.6, 29], [9, 2.4, 31]),
+    motor: free([18, 1.6, 17], [29, 1.6, 25]),
+    alley: free([-19, 1.6, -2.4], [-32, 2, -2.4]),
+    // Sewer's yard and its tanks, the north tower over it.
+    north: free([-13.6, 0.9, -28], [-30, 2.6, -28]),
+    // From the south tower's floor, a guard's view.
+    tower: free([15, 6.6, 31.2], [-4, 0, -4]),
+  },
+};

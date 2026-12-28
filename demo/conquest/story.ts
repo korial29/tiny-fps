@@ -2,6 +2,7 @@
 // dictator rules a planet and pits three factions against each other for it, for the amusement of
 // his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
 // final boss, and each faction's victory over him (VICTORY_TEXT, 2026-12-20).
+import { INFILTRATION_TIME, LIVES } from '../../src/shared/infiltration/data';
 import { ROLE } from '../../src/shared/kit';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
@@ -165,6 +166,13 @@ export const KAZEHIME_ADVICE: Readonly<Record<number, string>> = {
 };
 
 /** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */
+/**
+ * The night infiltration's place and goal (the user, 2026-12-28, docs/INFILTRATION.md), what the
+ * conquest's assassination is played as.
+ */
+export const FORT_NAME = 'Night fort';
+export const INFILTRATION_GOAL = `Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have ${LIVES} lives and ${INFILTRATION_TIME / 60} minutes.`;
+
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
   'Hold most of the control points for 4 minutes in all, or wipe out the enemy. Your hero fights among your squads: Tab switches between them.';

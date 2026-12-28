@@ -267,7 +267,7 @@ describe('the briefing', () => {
       'Hold the zone alone for 60 s, or longer than them when the clock runs out. A draw is a defeat.',
     );
     expect(objectiveOf('assassination')).toBe(
-      'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.',
+      'Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have 3 lives and 8 minutes.',
     );
   });
 
@@ -288,7 +288,12 @@ describe('the briefing', () => {
       enemy: ROLE.HUNTER,
     };
     const b = briefingOf(on(p));
-    expect(b.mode).toBe('Assassination');
+    expect([b.mode, b.region, b.bots, b.foe]).toEqual([
+      'Assassination',
+      'Night fort',
+      '1 against 11',
+      'Krigare troops',
+    ]);
     expect(b.advice).toContain('Intelligence has located one of their officers');
   });
 });

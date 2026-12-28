@@ -23,7 +23,9 @@ import { perksOf } from '../../src/client/conquest/perks';
 import {
   ADVICE,
   FOE,
+  FORT_NAME,
   HEADLINE,
+  INFILTRATION_GOAL,
   BOSS_BRIEFS,
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
@@ -155,7 +157,7 @@ export const objectiveOf = (mode: Pending['mode'], boss: CapitalBoss = 'jarl'): 
           : mode == 'zone'
             ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
             : mode == 'assassination'
-              ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
+              ? INFILTRATION_GOAL
               : mode == 'escort'
                 ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
                 : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
@@ -168,7 +170,9 @@ export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 
       ? `${bots - 1} rival fighters`
       : mode == 'survival'
         ? `${bots / 2 - 1} allied bots at your side`
-        : `${bots / 2} against ${bots / 2}`;
+        : mode == 'assassination'
+          ? `1 against ${bots - 1}`
+          : `${bots / 2} against ${bots / 2}`;
 
 /** What losing costs, by kind: an attack costs nothing but the turn, a defence the territory. */
 const stakeOf = (c: Conquest, p: Pending): string => {
@@ -204,7 +208,8 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   return {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
-    region: MAPS[rules.map!].name!,
+    // The fort is an arena, out of the maps' list.
+    region: rules.infiltration ? FORT_NAME : MAPS[rules.map!].name!,
     // The title page's 'boss' is the Dictator's: the conquest's is named.
     mode: p.mode == 'offensive' ? OFFENSIVE_NAME : boss ? BOSS_NAMES[boss] : modeName(p.mode),
     objective: objectiveOf(p.mode, boss),

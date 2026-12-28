@@ -297,7 +297,8 @@ export const createConquest = (page: Page) => {
       perks: perksOf(c),
       // A win in a row earns more XP (streakBonus(); the main session on the user's delegation, 2026-12-18).
       xpBonus: streakBonus(c.streak),
-      cast: true,
+      // The escape has no character screen: his arms are what he finds (docs/ESCAPE.md).
+      cast: !rules.escape,
       quitNote,
       // The host's room plays the map the page drew from the seed, the very object the client
       // builds from: the local host's library carries no generator (shared/gen/registry.ts).

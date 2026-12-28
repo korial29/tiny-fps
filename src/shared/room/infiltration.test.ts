@@ -280,24 +280,36 @@ describe('a guard reads nothing of a player nobody noticed', () => {
   const base = record(away);
 
   it('at the back of one on his round', () => {
-    // 3 m behind guard 4 all along, whichever way he turns, unless another guard would see him there.
-    const seen = record(m => {
-      const g = m.blue[4].state;
-      put(m.man, [g.x + 3 * Math.sin(g.yaw), 1, g.z + 3 * Math.cos(g.yaw)], g.yaw);
-      const others = m.blue.filter(
-        p => p !== m.blue[4] && Math.hypot(p.state.x - g.x, p.state.z - g.z) < 60,
-      );
-      others.forEach(p => (watch(m, p).doubt = 0));
-      const looks = others.some(p => {
-        const [dx, dz] = [m.man.state.x - p.state.x, m.man.state.z - p.state.z];
-        const d = Math.hypot(dx, dz);
-        return d < 30 && (-Math.sin(p.state.yaw) * dx - Math.cos(p.state.yaw) * dz) / d > 0.4;
-      });
-      if (looks) {
-        away(m);
+    // He alone, the officer far off with his back to him: no other eye reaches the player.
+    const setup = (m: Match) => {
+      const g = m.blue[4];
+      if (!m.room.ticks) {
+        alone(m, [g]);
+        sneakOf(m.room).draw.post = [45, 1, -45, 0];
+        put(m.blue[0], [45, 1, -45]);
+        sneakOf(m.room).draw.rounds[watch(m, g).n] = {
+          points: [
+            [-20, 1, 10],
+            [-20, 1, 0],
+          ],
+        };
+        put(g, [-20, 1, 10]);
       }
-    });
-    expect(seen).toBe(base);
+      return g.state;
+    };
+    const free = record(m => {
+      setup(m);
+      away(m);
+    }, 900);
+    const yaws = new Set<number>();
+    // 3 m behind him all along, whichever way he turns.
+    const tailed = record(m => {
+      const g = setup(m);
+      yaws.add(Math.round(g.yaw));
+      put(m.man, [g.x + 3 * Math.sin(g.yaw), 1, g.z + 3 * Math.cos(g.yaw)], g.yaw);
+    }, 900);
+    expect(yaws.size).toBeGreaterThan(2);
+    expect(tailed).toBe(free);
   });
 
   it('nor behind a wall, right by the gate wall', () => {

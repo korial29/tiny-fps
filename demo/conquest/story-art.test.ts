@@ -58,6 +58,8 @@ describe("the conquest's story pictures", () => {
       'home-terran',
       'dictator-game',
       'welcome-terran',
+      'welcome-hyoko',
+      'welcome-krigare',
       'advisor-terran',
       'advisor-hyoko',
       'advisor-krigare',
@@ -82,6 +84,8 @@ describe("the conquest's story pictures", () => {
     // The user's own pictures, at their own size: halved, they looked blurred (the user, 2026-12-24).
     expect((await loadStory('intro-hyoko')).size).toEqual([1920, 720]);
     expect((await loadStory('intro-krigare')).size).toEqual([1920, 720]);
+    expect((await loadStory('home-hyoko')).size).toEqual([1920, 720]);
+    expect((await loadStory('home-krigare')).size).toEqual([1920, 720]);
     // Its figures are 640 wide and its sky 960: the size both fall whole on.
     for (const own of ['', '-krigare', '-hyoko'] as const) {
       expect((await loadStory(`briefing-frontier${own}`)).size).toEqual([1920, 720]);

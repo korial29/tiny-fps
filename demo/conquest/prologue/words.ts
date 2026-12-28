@@ -1,8 +1,8 @@
 // The prologue's words (the user, 2026-12-28: "add lore", each faction on its own planet before
 // the teleportation, the Dictator's game introduced, then a welcome by each mentor, who tells the
 // situation and what is expected of the player). By the player's faction (its class), the mentors
-// each in his own temper (story.ts ADVICE). The names (Ludus, Mercer, Tsurara, Torgrim) are
-// proposals. The narrator reads home and game, each mentor his own welcome (the user, 2026-12-28):
+// each in his own temper (story.ts ADVICE). The user kept the names (Ludus, Mercer,
+// Tsurara, Torgrim) the same day. The narrator reads home and game, each mentor his own welcome (the user, 2026-12-28):
 // scripts/narrator.py and scripts/advisors.py hold the same words; change both, then record them again.
 import { ROLE } from '../../../src/shared/kit';
 
@@ -78,5 +78,5 @@ export const WELCOME_LABELS: Readonly<Record<number, string>> = {
   [ROLE.MARINE]:
     'The veteran Terran officer stands on the bridge, marines in rank behind him, the Dictator’s planet in the window',
   [ROLE.NINJA]: 'The Hyōkō clan’s weapon-master welcomes you in the chapel, by lantern light',
-  [ROLE.HUNTER]: 'The Krigare band’s old chief welcomes you to the den, by the fire',
+  [ROLE.HUNTER]: 'The Krigare band’s old chief welcomes you aboard his ship, his hunters raising their blades',
 };

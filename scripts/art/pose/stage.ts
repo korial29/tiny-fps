@@ -46,8 +46,6 @@ interface Fist {
   at: At;
   thumb: At;
   elbow: At;
-  /** An open hand: the way its fingers point (the palm on the side its thumb leaves). */
-  fingers?: At;
 }
 
 export interface Stage {
@@ -77,12 +75,8 @@ export interface Stage {
   katana?: { both?: At };
   /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
   boss?: boolean;
-  /** His haircut (skin/head.ts Choice), shaved by default. */
-  hair?: number;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
-  /** How closed each hand is, left then right, 0 open: fists by default. */
-  curls?: readonly [number, number];
 }
 
 const DEG = Math.PI / 180;
@@ -142,15 +136,7 @@ export const posed = (base: Pose, g: Stage): Pose => {
     ]);
   }
   const fist = (j: number, f: Fist) =>
-    wield(
-      pose,
-      solve(pose),
-      j,
-      v(f.at),
-      unit(v(f.thumb)),
-      v(f.elbow),
-      f.fingers && unit(v(f.fingers)),
-    );
+    wield(pose, solve(pose), j, v(f.at), unit(v(f.thumb)), v(f.elbow));
   if (g.right) {
     fist(J.ARM_R, g.right);
   }
@@ -204,14 +190,8 @@ const body = (g: Stage, role: number, bare: boolean) => {
     Object.assign(p, { rail: -1, rifle: -1, flak: -1 });
   }
   setBoss(g.boss ? p.id : undefined);
-  // Shaved unless the stage says, on the skin tone of the picture's soldiers.
-  const r = createRunner(p, undefined, 0, {
-    role,
-    body: 0,
-    rank: g.rank,
-    hair: g.hair ?? 0,
-    tone: 1,
-  });
+  // Shaved, on the skin tone of the picture's soldiers.
+  const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
   r.pin = pose => {
     const q = posed(pose, g);
     if (!g.bow) {
@@ -223,8 +203,7 @@ const body = (g: Stage, role: number, bare: boolean) => {
     return drawn.pose;
   };
   r.noCigar = true;
-  r.curls = [...(g.curls ?? [1, 1])];
-  r.pinned = g.curls && [...g.curls];
+  r.curls = [1, 1];
   r.mad = g.anger ? 1e3 : 0;
   let out: number[] = [];
   let s: ReturnType<typeof soldier>;

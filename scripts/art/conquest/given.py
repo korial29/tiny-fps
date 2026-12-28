@@ -146,3 +146,24 @@ def dictator_game():
 def welcome_terran():
     """Colonel Mercer's welcome, the user's own too (2026-12-28), its blocks on SIZE."""
     return given('conquest-art/welcome-terran-given-2026-12-28/welcome', hue=1.8, area=0.35)
+
+
+def home_hyoko():
+    """Shirayuki before the light, the user's own too (2026-12-28), kept at its own size."""
+    return given('conquest-art/home-hyoko-given-2026-12-28/home', whole=True, hue=1.8, area=0.3)
+
+
+def home_krigare():
+    """Jaktmark and the golden tracks, the user's own too (2026-12-28), kept at its own size."""
+    return given('conquest-art/home-krigare-given-2026-12-28/home', whole=True, hue=1.8, area=0.3)
+
+
+def welcome_hyoko():
+    """Tsurara's welcome, the user's own too (2026-12-28). It came smooth, on no grid of pixels: brought down to
+    SIZE it gets the other welcomes' grain."""
+    return given('conquest-art/welcome-hyoko-given-2026-12-28/welcome', hue=1.8, area=0.35)
+
+
+def welcome_krigare():
+    """Torgrim's welcome, the user's own too (2026-12-28), smooth as Tsurara's and brought down like it."""
+    return given('conquest-art/welcome-krigare-given-2026-12-28/welcome', hue=1.8, area=0.35)

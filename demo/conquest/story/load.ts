@@ -14,7 +14,7 @@ const LOADERS = {
   'intro-krigare': () => import('./intro-krigare'),
   // The prologue (the user, 2026-12-28): each faction at home, the Dictator's game, the mentors.
   // STAND-INS until each picture is drawn: they must not ship.
-  'home-terran': () => import('./intro-terran'),
+  'home-terran': () => import('./home-terran'),
   'home-hyoko': () => import('./intro-hyoko'),
   'home-krigare': () => import('./intro-krigare'),
   'dictator-game': () => import('./the-palace'),

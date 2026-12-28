@@ -94,7 +94,9 @@ export const createRenderer = (
   if (warm) {
     warmSteps(undefined, false, world.def).forEach(through);
   }
-  const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
+  /** The canvas's size: Targets.full's (the pixel mode's Ultra), else backing()'s. */
+  const backed = (w: number, h: number) => T.full?.(w, h) ?? backing(w, h, devicePixelRatio);
+  const size = () => backed(canvas.clientWidth, canvas.clientHeight);
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
   const drawn = sceneryOf(world, d);
   const ground = drawn.v;
@@ -182,7 +184,7 @@ export const createRenderer = (
         late.frame();
       }
       const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
-      const [cw, ch] = backing(css.width, css.height, devicePixelRatio);
+      const [cw, ch] = backed(css.width, css.height);
       // The scene's size: the canvas's, or less in the pixel mode (Targets.low).
       const [w, h] = S.posing && S.poseAt ? S.poseAt : (T.low?.(css.width, css.height) ?? [cw, ch]);
       if (S.lost || !w || !h) {

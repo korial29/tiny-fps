@@ -47,7 +47,7 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --port <n>            port of the server (default 5198)
   --pixel               play in the pixel-art mode (?pixel=1) on both builds; its base numbers are cached apart;
                         without it the classic render (?pixel=0), the game's default being pixel art since V3
-  --art <n>             the pixel grain on the branch (?art=): 1 Fine, 1.5 Medium, 2 Coarse (default 2)
+  --art <n>             the pixel grain on the branch (?art=): 0 Ultra (the screen's own pixels), 1 Fine, 1.5 Medium, 2 Coarse (default 2)
   --base-art <n>        the pixel grain on the base (default: --art's), to set one grain against another
   --aa <mode>           the anti-aliasing on the branch (?aa=): fxaa, msaa2, msaa4, smaa; default base, the
                         renderer's own from before the option (MSAA 4x classic, none in pixel art), which
@@ -114,8 +114,8 @@ const grain = (v, fallback) => {
   if (v === undefined) {
     return fallback;
   }
-  if (!['1', '1.5', '2'].includes(v)) {
-    throw new Error(`a grain is 1, 1.5 or 2, not ${v}`);
+  if (!['0', '1', '1.5', '2'].includes(v)) {
+    throw new Error(`a grain is 0, 1, 1.5 or 2, not ${v}`);
   }
   return +v;
 };

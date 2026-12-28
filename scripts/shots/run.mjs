@@ -46,9 +46,10 @@ export const renderStills = async (browser, base, target, names, size, set, dir)
       `window.shots.reset(${JSON.stringify({ ...target.page.set, ...set })}, 0), window.shots.render(${JSON.stringify(target.cams[name])}, ${settleOf(target.cams[name])})`,
     );
     const file = join(dir, `${name}.png`);
-    // A picture with the page's own HTML over the canvas (demo/shots-champion.ts): the screen's.
+    // A picture with the page's own HTML over the canvas (demo/shots-champion.ts), or one at a
+    // device pixel ratio (--dpr): the screen's.
     const png =
-      url === 'dom'
+      url === 'dom' || target.page.screen
         ? Buffer.from(
             (
               await browser.send('Page.captureScreenshot', {

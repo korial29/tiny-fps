@@ -16,10 +16,14 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --size 800x450        picture size
   --pixel               draw in the pixel-art mode (Renderer.pixel()); a --ref without the mode draws
                         its classic picture, the base to compare with
+  --art <n>             the pixel mode's quality (options/pixel.ts PIXEL_SIZES): 2 Low, 1.5 Medium, 1 High
+                        (the default), 0 Ultra, which needs --dpr 2 to differ from High
+  --dpr <n>             the page's device pixel ratio (default 1); given, each still is a capture of the
+                        page in device pixels (--size times n), what the screen shows, the canvas
+                        stretched by the browser where it is smaller; motion frames stay the canvas's own
   --aa <mode>           anti-aliasing (Renderer.aa()): fxaa, msaa2, msaa4 or smaa; without it the renderer's
                         own from before the option (MSAA 4x classic, none in pixel art); a --ref without
                         the option draws its own
-  --art <n>             with --pixel: the Quality option, CSS pixels to an art pixel (options/pixel.ts PIXEL_SIZES; 1 is High)
   --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)

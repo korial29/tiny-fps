@@ -304,6 +304,13 @@ export const MARGIN = 1;
 export const PITCH_COS = 0.5;
 
 /**
+ * Ultra (options/pixel.ts NATIVE; the user, 2026-12-28): the most device pixels it draws, a 4K
+ * screen's; past them the canvas is scaled down to as many (a 5K screen at 2x draws 77 % a side).
+ * High's canvas stays under MAX_PIXELS (render/constants.ts).
+ */
+export const NATIVE_PIXELS = 3840 * 2160;
+
+/**
  * Soft ambient occlusion (edges.ts; the user, 2026-12-18, after a painted-comic reference: darker
  * inner corners and contact shade under and behind things, warm, never a black halo). Each pixel's
  * place is found from its distance and the view rays, then AO_SAMPLES neighbours AO_RADIUS metres

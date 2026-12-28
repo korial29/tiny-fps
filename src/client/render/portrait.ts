@@ -184,6 +184,7 @@ export const createPortrait = ({
     const art = T.picture?.(
       into.clientWidth || into.width / devicePixelRatio,
       into.clientHeight || into.height / devicePixelRatio,
+      into.width,
     );
     const fit = art
       ? Math.min(1, canvas.width / into.width, canvas.height / into.height)

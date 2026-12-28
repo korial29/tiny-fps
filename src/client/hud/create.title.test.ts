@@ -277,6 +277,28 @@ describe('createHud', () => {
       expect(list.value).toBe('high');
     });
 
+    it('offers Ultra where the screen has more pixels than High draws, and keeps the choice', () => {
+      vi.stubGlobal('devicePixelRatio', 2);
+      show();
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Quality]');
+      const names = () => [...list.options].map(o => o.textContent);
+      list.dispatchEvent(new Event('focus'));
+      expect(names()).toEqual(['Low', 'Medium', 'High', 'Ultra']);
+      list.value = '0';
+      list.dispatchEvent(new Event('change'));
+      expect(pixelSize()).toBe(0);
+      // The window moves to a 1x screen, then back.
+      vi.stubGlobal('devicePixelRatio', 1);
+      list.dispatchEvent(new Event('focus'));
+      expect([names(), list.value]).toEqual([['Low', 'Medium', 'High'], '1']);
+      expect(pixelSize()).toBe(0);
+      vi.stubGlobal('devicePixelRatio', 2);
+      list.dispatchEvent(new Event('focus'));
+      expect(list.value).toBe('0');
+      setPixelSize(1);
+      vi.unstubAllGlobals();
+    });
+
     it('has an Anti-aliasing list under Display, FXAA by default, kept in step with setAa()', () => {
       show();
       const list = q<HTMLSelectElement>('.mx select[aria-label=Anti-aliasing]');

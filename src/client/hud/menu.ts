@@ -1,6 +1,15 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
-import { look, onLook, onPixelSize, pixelSize, setLook, setPixelSize } from '../options/pixel';
+import {
+  look,
+  onLook,
+  onPixelSize,
+  PIXEL_DEFAULT,
+  pixelSize,
+  setLook,
+  setPixelSize,
+  sharper,
+} from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { chiefTold, toldMode } from '../survival/look';
 import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, modeGoal } from './text';
@@ -138,10 +147,21 @@ export const createMenu = (
   shown();
   onLook(shown);
   render.onchange = () => setLook(render.value as Look);
-  // The quality (the pixel mode's grain, Low, Medium or High), applied from the next frame.
-  const grained = () => (grain.value = `${pixelSize()}`);
+  // The quality (the pixel mode's grain, Low, Medium, High or Ultra), applied from the next frame.
+  // Ultra is offered where it is sharper than High on this screen, asked again as the list opens
+  // (the window may have changed screens); elsewhere a kept Ultra shows as High, which it draws as.
+  const ultra = grain.lastElementChild!;
+  const grained = () => {
+    if (sharper(innerWidth, innerHeight, devicePixelRatio)) {
+      grain.append(ultra);
+    } else {
+      ultra.remove();
+    }
+    grain.value = `${ultra.parentNode ? pixelSize() : pixelSize() || PIXEL_DEFAULT}`;
+  };
   grained();
   onPixelSize(grained);
+  grain.onfocus = grained;
   grain.onchange = () => setPixelSize(+grain.value);
   // The anti-aliasing (FXAA by default, the user, 2026-12-19), in both renders; none shown under
   // ?aa=base (the harness's, the renderer's default).

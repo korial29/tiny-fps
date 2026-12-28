@@ -167,10 +167,11 @@ describe('the fort: down from the roofs', () => {
     const yaw = -Math.PI / 2;
     s.put(-24, 4, 16.5, yaw);
     let fall = 0;
-    for (let t = 0; t < 300 && s.p.x < -17.6; t++) {
+    for (let t = 0; t < 300 && s.p.x < -16.8; t++) {
       s.step(KEY.FORWARD | KEY.CROUCH, yaw);
       fall = Math.max(fall, -s.p.vy);
     }
+    s.settle();
     expect(s.p.y).toBe(0);
     expect(fall).toBeLessThan(LANDING_HARD);
   });

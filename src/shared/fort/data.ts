@@ -212,7 +212,7 @@ const YARD: Prop[] = [
   p('crate', -13, -11.3, -31.6, -29.9, 1.6),
   p('bags', -13, -12.3, -25.4, -22, 1.1),
   // Down from the barracks' roof without a noise: two metres, then two.
-  p('crate', -22, -20.2, 15.6, 17.4, 2),
+  p('crate', -22, -19.2, 15.6, 17.4, 2),
 ];
 
 /** Inside the buildings. */

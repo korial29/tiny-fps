@@ -14,10 +14,11 @@ const code = Object.values(CAVES_SHADER.glsl!).join('\n');
 
 it('gives its shader to the caves’ land and to no other map', () => {
   expect(CAVES_SHADER.defines!(CAVES, true)).toContain('CAVE');
-  expect(CAVES_SHADER.defines!(CAVES, false)).toBe('');
+  expect(CAVES_SHADER.defines!(CAVES, false)).not.toContain('CAVE');
   for (const def of Object.values(MAPS).filter(m => m.scenery !== 'caves')) {
     expect(shaded(def).shader, def.name).not.toBe(CAVES_SHADER);
     expect(CAVES_SHADER.defines!(def, true), def.name).toBe('');
+    expect(CAVES_SHADER.defines!(def, false), def.name).toBe('');
   }
 });
 

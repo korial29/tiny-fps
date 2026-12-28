@@ -9,7 +9,7 @@ import { TEX } from '../../../shared/types';
 import { MAX_LIGHTS } from '../../render/lights';
 import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
-import { CUSHION, GRAIN_AT, HALO, MISTS, PIECE, RIVER, STREAM } from './data';
+import { CUSHION, GRAIN_AT, HALO, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
 import { STREAM_GLSL } from './water';
 
 /** A GLSL float literal, and a vec3's. */
@@ -105,12 +105,16 @@ if(cw>0.){vec4 o=cvg(vec3(P.x*7.+T*.35,T*.4,P.z*7.));m=normalize(mix(m,vec3((o.x
 
 /**
  * What the wet stone and the water mirror: the glows near by, and the cave round them, its light taken as the
- * pixel's own (l) and its patches from the noise where the ray would meet a wall some metres off.
+ * pixel's own (l) and its patches from the noise where the ray would meet a wall some metres off. Then, on what is not the
+ * map's own (DEN: runners, weapons), a faint cold rim (RIM).
  */
 const REFLECT = `#ifdef CAVE
 if(cw+cd>.05&&abs(L-${TEX.ROCK}.)<.5&&g<.5){
 c+=cw*((.22+.9*fr)*e(l)*.17*(.1+1.7*smoothstep(.35,.65,cvg((P+r*2.4)*vec3(2.1,1.1,2.1)).x))+(.3+.9*fr)*cvl(P,r,1.));
 c+=(1.-cw)*cd*(1.-cm)*(.012+.16*fr)*e(l);}
+#endif
+#ifdef DEN
+c+=${v3(RIM.tint)}*pow(1.-clamp(dot(n,V),0.,1.),2.)*smoothstep(${f(RIM.from)},${f(RIM.full)},length(P-E))*(1.-g);
 #endif
 `;
 
@@ -124,6 +128,7 @@ c+=cvh(d,z);}
 
 /** What the caves' chunk brings to the scene's shaders. */
 export const CAVES_SHADER: SceneryShader = {
-  defines: (def, land) => (def.scenery === 'caves' && land ? '#define CAVE\n' : ''),
+  defines: (def, land) =>
+    def.scenery === 'caves' ? (land ? '#define CAVE\n' : '#define DEN\n') : '',
   glsl: { noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC, reflect: REFLECT, fog: FOG },
 };

@@ -46,3 +46,9 @@ export const RIVER = {
   /** Where it runs out, under the rock. */
   out: [-9.5, -13],
 } as const;
+
+/**
+ * The cold light on a runner's outline: a black xenomorph 15 m off in a dark opening was lost against the rock without
+ * the pixel mode's outline (the brief of 2026-12-28: foes stay readable). None on what the player holds: from `from` metres, whole at `full`.
+ */
+export const RIM = { tint: [0.2, 0.36, 0.42], from: 3, full: 8 };

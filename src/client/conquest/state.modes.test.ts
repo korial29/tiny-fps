@@ -153,6 +153,31 @@ describe('conquest modes', () => {
     expect(parse(f)).toBeUndefined();
   });
 
+  /** A conquest whose rival holds a land of Tranquility's, offered. */
+  const onTheMoon = (seed: number): Conquest => {
+    const c = begin(ROLE.MARINE, 0, seed);
+    return offering({ ...c, owners: { ...c.owners, 'dust-basin': ROLE.NINJA } }, 'dust-basin');
+  };
+
+  it("never draws assassination on Tranquility's lands (the fort's gravity, 2026-12-28)", () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 60; seed++) {
+      for (const lastMode of [undefined, 'ctf', 'offensive'] as const) {
+        seen.add(attack({ ...onTheMoon(seed), lastMode }, 'dust-basin').pending!.mode);
+      }
+    }
+    expect([...seen].sort()).toEqual(['ctf', 'offensive']);
+  });
+
+  it('loads an assassination saved on Tranquility as another mode of its pool', () => {
+    const f = attack(onTheMoon(3), 'dust-basin');
+    for (const lastMode of ['ctf', 'offensive'] as const) {
+      const saved = { ...f, lastMode, pending: { ...f.pending!, mode: 'assassination' } };
+      const mode = parse(JSON.parse(JSON.stringify(saved)))!.pending!.mode;
+      expect(mode).toBe(lastMode == 'ctf' ? 'offensive' : 'ctf');
+    }
+  });
+
   it('replays the same draw from the same save', () => {
     const c = begin(ROLE.MARINE, 0, 5);
     const id = neutralTarget(c)!;

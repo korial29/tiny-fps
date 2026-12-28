@@ -330,6 +330,13 @@ export const LOOK_TRIES = 16;
  * layer (demo/rts/), on the territories of OFFENSIVE_REGIONS alone for now (offensive/data.ts);
  * elsewhere it is left out of the pool before the draw, so their draws stay as they were.
  */
+/**
+ * The regions whose lands never draw assassination, played as the night infiltration (the user,
+ * 2026-12-28, docs/INFILTRATION.md): the fort has an ordinary gravity, so Tranquility leaves the
+ * pool for now.
+ */
+export const NO_INFILTRATION: ReadonlySet<string> = new Set(['tranquility']);
+
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone', 'offensive'],

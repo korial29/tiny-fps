@@ -7,13 +7,8 @@ import { DENSE } from '../xeno/data/bend';
 
 /** A piece's power-up, fury and gold when it has none. */
 const NO_GLOW = [0, 0, 0] as const;
-/** Where a blade's lines are drawn in the near shadow window, in texels aside. */
-const WIDE = [
-  [0, 0],
-  [1, 0],
-  [0, 1],
-  [1, 1],
-] as const;
+/** Where a blade's line is drawn in the near shadow window, in texels aside: round it, so three texels wide or more at any slope. */
+const WIDE = [-1, 0, 1].flatMap(x => [-1, 0, 1].map(y => [x, y] as const));
 
 /** The frame's pieces `from` one `to` before another (all of them), drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones but in the sun's near window's. */
 export const placePieces = (
@@ -49,17 +44,18 @@ export const placePieces = (
       uni('uniform1i', 'Sm', f.kind);
       uni('uniform1f', 'Ss', f.seed ?? 0);
       // The skin's last: 2 its chitin (CHITIN), 3 a woven suit (WEAVE), 4 the ninja's plated armour (quilted on the trunk, Wa + 4), 5 the same with its breastplate painted, else whether an armour is plated.
+      const [at, count] = (depth === 'thin' && f.low) || [f.at, m.count];
       uni(
         'uniform4i',
         'Sb',
-        ...f.at,
+        ...at,
         f.chitin ? 2 : f.woven ? 3 : f.quilt ? 4 + +!!f.breast : +!!f.plate,
       );
       uni('uniform4fv', 'Sq', f.d);
       uni('uniform3fv', 'Sp', f.pal);
       uni('uniform4fv', 'Sw', f.face);
       uni('uniform3fv', 'Sc', [...(f.plate ?? [0, 0, 0]), ...(f.accent ?? [0, 0, 0])]);
-      gl.drawArrays(gl.TRIANGLES, 0, m.count);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
       uni('uniform1i', 'Sm', 0);
     } else {
       gl.bindVertexArray(kept);
@@ -96,11 +92,12 @@ export const placePieces = (
       } else {
         gl.drawArrays(gl.TRIANGLES, m.first, m.count);
         if (l && depth === 'thin') {
-          // A line covers a texel all along it, however narrow the blade is from the sun; four times, a
-          // texel aside and up, it is two wide whatever its slope, dark all along and not in beads.
+          // A line covers a texel all along it, however narrow the blade is from the sun. The lookup's
+          // tent is three texels across: on a line two wide it came to 3/4 of the shadow at most, which
+          // crossed the pixel mode's step in beads (2026-12-28); on three it is whole all along.
           for (const [x, y] of WIDE) {
             gl.viewport(x, y, SHADOW, SHADOW);
-            gl.drawArrays(gl.LINE_STRIP, m.first, m.count);
+            gl.drawArrays(gl.LINE_STRIP, l.first, l.count);
           }
           gl.viewport(0, 0, SHADOW, SHADOW);
         }

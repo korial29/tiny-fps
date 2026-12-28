@@ -3,7 +3,7 @@ import type { Vec3 } from '../mesh';
 import { createPrints } from './prints';
 import type { Prints } from './prints';
 import { MAX_SHADOWS } from './lights';
-import { NEAR_LAYER } from './cascade/data';
+import { NEAR_LAYER, SOFT_LAYER } from './cascade/data';
 import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from './textures';
 import type { Buffers } from './buffers';
 import { MAX_TINTS, SHADOW, STILL } from './constants';
@@ -78,7 +78,7 @@ export const createGpu = (
   const maps = () => {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, (X.shadows = gl.createTexture()));
-    const layers = close ? NEAR_LAYER + 1 : MAX_SHADOWS + 1;
+    const layers = close ? (copies ? SOFT_LAYER : NEAR_LAYER) + 1 : MAX_SHADOWS + 1;
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, layers);
     for (const [name, value] of [
       [gl.TEXTURE_MIN_FILTER, gl.LINEAR],

@@ -149,3 +149,6 @@ export const ARC_LIFT = 0.004;
 export const ARC_HALF = 0.0035;
 /** Its blue-white glow, which blooms. */
 export const ARC_GLOW = [0.7, 1.9, 2.4];
+/** Points along the line that casts the blade's shadow where it lies edge-on to the sun: the bend is 3 cm over a metre. It starts POMMEL behind the right hand. */
+export const LINE_POINTS = 14;
+export const POMMEL = 0.17;

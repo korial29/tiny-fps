@@ -18,6 +18,8 @@ export const FADE_AT = 12;
 export type Instances = {
   mesh: number[];
   ranges: number[];
+  /** Per mesh, how many of its vertices, its first ones, are hard (a trunk's); the rest is soft (a crown's), as a shadow pass may draw them apart. */
+  hard?: number[];
   inst: number[];
   sphere: number[];
   near: number[];

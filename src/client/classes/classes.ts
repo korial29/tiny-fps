@@ -7,6 +7,7 @@ import {
   garb,
   garbCut,
   garbCutting,
+  garbMade,
   garbTrunk,
   garbTrunking,
   garbUnder,
@@ -18,6 +19,7 @@ import {
   fatigues,
   fatiguesCut,
   fatiguesCutting,
+  fatiguesMade,
   fatiguesTrunk,
   fatiguesTrunking,
 } from '../fatigues/fatigues';
@@ -140,6 +142,7 @@ export const classes = {
     // His trousers and sleeves, on his skin.
     garb: {
       body: garb,
+      made: garbMade,
       cut: garbCut,
       trunk: garbTrunk,
       under: garbUnder,
@@ -303,6 +306,7 @@ export const classes = {
   // The marine's combat uniform, where he has no plates.
   fatigues: {
     body: fatigues,
+    made: fatiguesMade,
     cut: fatiguesCut,
     trunk: fatiguesTrunk,
     dye,

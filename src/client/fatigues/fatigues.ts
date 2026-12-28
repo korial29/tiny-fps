@@ -68,6 +68,8 @@ const made: Skin[] = [];
 /** The uniformed marine at a level of detail (body()'s) in his build. Built once. */
 export const fatigues = (lod: number, build = 0): Skin =>
   made[lod + 4 * build] ?? whole(fatigued(lod, build));
+/** fatigues(), if it is built already. */
+export const fatiguesMade = (lod: number, build = 0): Skin | undefined => made[lod + 4 * build];
 /** fatigues(), in slices. */
 export const fatigued = (lod: number, build = 0): Slices<Skin> =>
   kept(made, lod + 4 * build, function* () {

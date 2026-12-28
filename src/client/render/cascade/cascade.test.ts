@@ -9,11 +9,12 @@ import { flatFrag } from '../detail/flat';
 import { FLAT_PIECES } from '../shader/flat';
 import highline from '../../highline/highline';
 import { frag } from '../shader/frag';
-import { SHADE } from '../shader/pieces';
+import { SEA_SHADE, SHADE } from '../shader/pieces';
 import { sunAt, sunProj } from '../camera';
+import { ORIGIN } from '../store';
 import type { Pieces } from '../store';
-import { nearPieces } from './cull';
-import { NEAR_AREA, NEAR_LAYER } from './data';
+import { castPieces } from './cull';
+import { NEAR_AHEAD, NEAR_AREA, NEAR_LAYER } from './data';
 import { sharpened } from './glsl';
 import { nearSun } from './sun';
 
@@ -52,19 +53,39 @@ describe('the near window', () => {
     expect(NEAR_LAYER).toBe(MAX_SHADOWS + 1);
   });
 
-  it('draws the runners in it, and leaves the far ones out', () => {
-    const man = (x: number) => ({ x, y: 0, z: eye[2] }) as PlayerState;
-    const piece = (x: number) => ({ t: [x, 1, eye[2]] }) as unknown as Pieces[number];
-    const far = eye[0] + NEAR_AREA * 3;
-    const crowd = [man(eye[0]), man(far), man(eye[0] + 1)];
-    const pieces = [0, eye[0], far, far, eye[0] + 1, 0].map(piece);
-    const spans = [1, 0, 0, 1, 2, 2, 0, 0, 2, 4, 3, 0, 0, 4, 5];
-    const runs: number[][] = [];
-    nearPieces(m, crowd, spans, pieces, (...r) => runs.push(r));
-    expect(runs).toEqual([
-      [0, 2],
-      [4, 6],
-    ]);
+  describe('its runners', () => {
+    const [cos, sin] = [Math.cos(0.7), Math.sin(0.7)];
+    /** A man `d` metres ahead of the window's middle, feet at the eye's height. */
+    const man = (d: number) => {
+      const k = NEAR_AHEAD + d;
+      return { x: eye[0] - sin * k, y: eye[1], z: eye[2] - cos * k } as PlayerState;
+    };
+    const crowd = [man(0), man(NEAR_AREA * 6), man(9.5)];
+    /** His skin, then his helmet. */
+    const drawn = ({ x, y, z }: PlayerState) =>
+      [{ t: ORIGIN, f: {} }, { t: [x, y + 1.7, z] }] as unknown as Pieces;
+    const loose = [{ t: ORIGIN }] as unknown as Pieces;
+    const pieces = [...loose, ...crowd.flatMap(drawn), ...loose];
+    const spans = [1, 0, 0, 1, 3, 2, 0, 0, 3, 5, 3, 0, 0, 5, 7];
+    const runs = (of: Float32Array, near?: Float32Array) => {
+      const out: number[][] = [];
+      castPieces(of, near, crowd, spans, pieces, (from, to) => out.push([from, to]));
+      return out;
+    };
+
+    it('are those in it, not the far ones', () => {
+      expect(runs(m)).toEqual([
+        [0, 3],
+        [5, 8],
+      ]);
+    });
+
+    it('go to the wide window too but for those whole in its core', () => {
+      expect(runs(wide, m)).toEqual([
+        [0, 1],
+        [5, 8],
+      ]);
+    });
   });
 });
 
@@ -79,5 +100,11 @@ describe('the SHARP twins', () => {
     expect(out.split('uniform vec4 Wn;').length).toBe(2);
     expect(out.split(SHADE).length).toBe(2);
     expect(out).toContain('if(nk<1.){');
+  });
+
+  it("put it in the sea's too", () => {
+    const out = sharpened(`x;${SEA_SHADE}y;`);
+    expect(out).toContain(SEA_SHADE);
+    expect(out).toContain('sv=min(sv,');
   });
 });

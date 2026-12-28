@@ -3,8 +3,8 @@
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { pack } from './camera';
-import { nearPieces } from './cascade/cull';
-import { NEAR_LAYER } from './cascade/data';
+import { castPieces } from './cascade/cull';
+import { NEAR_LAYER, SOFT_LAYER } from './cascade/data';
 import type { Cast } from './cascade/data';
 import { NOWHERE, nearSun } from './cascade/sun';
 import { SHADOW } from './constants';
@@ -37,9 +37,17 @@ export const createShadows = (
   /** Whether the sun has its near window (Renderer.shadows()). */
   let fine = false;
   const thinly = (from: number, to: number) => place('thin', from, to);
+  const plainly = (from: number, to: number) => place(true, from, to);
+  /** Points the maps' framebuffer at the layer, emptied, seen by `lm`. */
+  const into = (layer: number, lm: Float32Array) => {
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, layer);
+    uni('uniformMatrix4fv', 'm', false, lm);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+  };
   /**
-   * Draws what casts in the frustum of `lm` into the layer; `thin`: the near window's. The ground only where the
-   * sun shows (`sunny`, Decor.sunlit); `still`: a searchlight's map, of the still scenery alone (Decor.search).
+   * Draws what casts in the frustum of `lm` into the layer; `near`: the near window, if the layer is it or the wide
+   * one under it. The ground only where the sun shows (`sunny`, Decor.sunlit); `still`: a searchlight's map, of the
+   * still scenery alone (Decor.search).
    */
   const cast = (
     layer: number,
@@ -47,12 +55,11 @@ export const createShadows = (
     eye: Vec3,
     first: number,
     sunny: boolean,
-    still = false,
-    thin = false,
+    still: boolean,
+    near?: Float32Array,
   ) => {
-    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, layer);
-    uni('uniformMatrix4fv', 'm', false, lm);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const thin = near === lm;
+    into(layer, lm);
     if (sunny) {
       map(lm, eye, thin ? 'thin' : true);
     }
@@ -61,10 +68,11 @@ export const createShadows = (
     }
     // The near copies drawn by instance (Landfall's palms), fading out with their near mesh;
     // then from after the undergrowth, which casts nothing: the glass, the smoke, the sea, what moves.
-    copies?.draw(lm, eye, true);
+    // The near window has their trunks only, their crowns in a map of their own (SOFT_LAYER).
+    copies?.draw(lm, eye, true, thin ? 'hard' : undefined);
     gl.drawArrays(gl.TRIANGLES, after, first - after + F.beamAt / STRIDE);
-    if (thin) {
-      nearPieces(lm, F.crowd, F.spans, F.pieces, thinly);
+    if (near) {
+      castPieces(lm, thin ? undefined : near, F.crowd, F.spans, F.pieces, thin ? thinly : plainly);
     } else {
       place(true);
     }
@@ -80,7 +88,8 @@ export const createShadows = (
     },
     /**
      * The maps for the view `vp` from an eye looking along `yaw`, the sun's of `sunM`, those of the lights `pk`
-     * and the searchlights' after them, `maps` in all; the frame's vertices from `first` on. Leaves the maps' framebuffer bound, and the land's program in use.
+     * and the searchlights' after them, `maps` in all; the frame's vertices from `first` on.
+     * Leaves the maps' framebuffer bound, and the land's program in use.
      */
     draw: (
       vp: Float32Array,
@@ -101,16 +110,28 @@ export const createShadows = (
       gl.enable(gl.POLYGON_OFFSET_FILL);
       use(P.shade);
       const sunny = d.sunlit?.seen(vp, eye) ?? true;
+      // In a match's own view: not a picture's (portrait()), nor from overhead, whose window is its own; nor
+      // where no place in the sun can be seen (Decor.sunlit), the window then nowhere for the shader.
+      const near =
+        fine && sunny && !S.posing && !overhead.at ? nearSun(sunDir, eye, yaw, sunM) : undefined;
       for (let i = 0; i <= maps; i++) {
-        cast(i, i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM, eye, first, sunny, i > pk.maps);
+        cast(
+          i,
+          i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM,
+          eye,
+          first,
+          sunny,
+          i > pk.maps,
+          i ? undefined : near?.m,
+        );
       }
       if (fine) {
-        // In a match's own view: not a picture's (portrait()), nor from overhead, whose window is its own; nor
-        // where no place in the sun can be seen (Decor.sunlit), the window then nowhere for the shader.
-        const near =
-          S.posing || overhead.at || !sunny ? undefined : nearSun(sunDir, eye, yaw, sunM);
         if (near) {
-          cast(NEAR_LAYER, near.m, eye, first, sunny, false, true);
+          cast(NEAR_LAYER, near.m, eye, first, sunny, false, near.m);
+          if (copies) {
+            into(SOFT_LAYER, sunM);
+            copies.draw(near.m, eye, true, 'soft');
+          }
         }
         uni('uniform4fv', 'Wn', near ? near.wn : NOWHERE);
       }

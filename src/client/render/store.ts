@@ -40,9 +40,9 @@ export interface Draw {
   s?: boolean;
   /**
    * An edge: a blade that can lie edge-on to the sun, narrower than a texel of its near window
-   * (cascade/), where its shadow would be dots that jump as it moves: that window draws its lines too.
+   * (cascade/), where its shadow would be dots that jump as it moves: that window draws this line along it too, a strip.
    */
-  l?: boolean;
+  l?: Mesh;
   /** Close hair (hair.ts), coloured `rgb`, swung by `sw` in the head's frame at the time `t`: the shader sways it (swayOf()). */
   h?: { rgb: number[]; sw: Vec3; t: number };
   /** How far the rail gun's bolt has burnt it away, 0 to 1 (fried()): the shader does dissolve(). */
@@ -69,6 +69,8 @@ export interface Draw {
 export interface Flesh {
   kind: number;
   at: [number, number, number];
+  /** Close up, for the sun's near shadow map (render/cascade/): `at` and the vertices of the level under it, whose difference is finer than that map's texels. */
+  low?: readonly [at: readonly [number, number, number], count: number];
   d: Float32Array;
   pal: Float32Array;
   face: Float32Array;

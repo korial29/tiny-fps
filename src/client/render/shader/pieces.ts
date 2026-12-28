@@ -50,6 +50,9 @@ float v=0.;${FOLIAGE_SHADOW}
 for(int j=0;j<4;j++)v+=texture(D,vec4(q.xy+(vec2(j&1,j>>1)*2.-1.)*${0.75 / SHADOW},0,q.z-.0004));
 sv=mix(v/4.,1.,smoothstep(.8,1.,max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5))*2.));}`;
 
+/** The sun's shadow sv on a map's sea, one tap at `sq` (Landfall's, landfall/water.ts). */
+export const SEA_SHADE = `float sv=mix(texture(D,vec4(sq.xy,0,sq.z-.0004)),1.,smoothstep(.8,1.,max(max(abs(sq.x-.5),abs(sq.y-.5)),abs(sq.z-.5))*2.));`;
+
 /** The daylight l (sky ambient along w, the sun in y's tint, sw on skin by kb) and the sun's highlight sp, given R, m, V and sv. */
 export const LIGHT = `vec3 l=y*(mix(mix(H[1],H[0],max(w.y,0.)),H[2],max(-w.y,0.))+X*mix(vec3(sd),sw,kb)*sv),sp=X*sv*sd*pow(max(dot(m,nz(O+V)),0.),R.y);`;
 

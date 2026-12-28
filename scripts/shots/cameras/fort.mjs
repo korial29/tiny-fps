@@ -63,5 +63,14 @@ export default {
     north: free([-13.6, 0.9, -28], [-30, 2.6, -28]),
     // From the south tower's floor, a guard's view.
     tower: free([15, 6.6, 31.2], [-4, 0, -4]),
+    // The watchtowers: the gate's from the yard, a whole one over the breach, the corner's, and what the sentry
+    // over the breach sees from his platform.
+    towerYard: free([7, 1.6, 19.5], [15, 4.6, 31.5]),
+    towerBreach: free([19, 1.6, 12.8], [31.5, 4.2, 13.4]),
+    towerCorner: free([-15.4, 1.6, -26], [-31, 4.4, -31.5]),
+    towerTop: free([32.7, 6.6, 15.3], [22, 1, 0]),
+    // The curtain wall and its drums from outside; the lorries and the dome over the officer's building.
+    wallOut: free([-46, 1.6, 31], [-30, 3.4, 36]),
+    dome: free([-3, 5.6, -13], [19, 7.6, -22]),
   },
 };

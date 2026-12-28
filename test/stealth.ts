@@ -84,6 +84,30 @@ export const beats = (
   return out;
 };
 
+/** A searchlight's pool by night, as the rules have it: m/s over its way, seconds still at each end. */
+export const POOL = { speed: 3, stop: 1.5 };
+
+/** The middle of a lamp's pool at each DT of its way there and back, over one loop. */
+export const pools = (sweep: readonly Vec3[], { speed, stop } = POOL): Vec3[] => {
+  const there: Vec3[] = [];
+  let over = 0;
+  sweep.slice(1).forEach((b, k) => {
+    const a = sweep[k];
+    const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    let d = over;
+    for (; d < l; d += speed * DT) {
+      there.push([0, 1, 2].map(i => a[i] + ((b[i] - a[i]) * d) / l) as Vec3);
+    }
+    over = d - l;
+  });
+  const still = (p: Vec3) => Array.from({ length: Math.round(stop / DT) }, () => p);
+  return [...still(sweep[0]), ...there, ...still(sweep.at(-1)!), ...[...there].reverse()];
+};
+
+/** Whether the lamp at `lamp`, its pool of radius `r` round `mid`, lights the crouched man at `at`. */
+export const lights = (w: World, lamp: Vec3, mid: Vec3, r: number, at: Vec3): boolean =>
+  Math.hypot(at[0] - mid[0], at[2] - mid[2]) <= r && !hidden(w, lamp, [at[0], at[1] + LOW, at[2]]);
+
 /** A square of floor a crouched body fits on. */
 export interface Square {
   at: Vec3;
@@ -174,18 +198,22 @@ export const sneak = (
   from: number,
   goals: ((s: Square, i: number) => boolean)[],
   max: number,
+  /** Whether a light has him at the tick. */
+  lit: (t: number, at: Vec3) => boolean = () => false,
+  /** The tick he sets off at. */
+  t0 = 0,
 ): number[] => {
   const found = goals.map(() => -1);
   const targets = goals.map(g => new Set(all.flatMap((s, i) => (g(s, i) ? [i] : []))));
   let here = new Set([from]);
-  for (let t = 0; t < max && here.size && found.includes(-1); t++) {
+  for (let t = t0; t < t0 + max && here.size && found.includes(-1); t++) {
     const guards = rounds.map(r => r[t % r.length]);
     const next = new Set<number>();
     const tried = new Set<number>();
     const come = (i: number) => {
       if (!tried.has(i)) {
         tried.add(i);
-        if (!guards.some(g => spots(w, g, all[i].at))) {
+        if (!lit(t, all[i].at) && !guards.some(g => spots(w, g, all[i].at))) {
           next.add(i);
         }
       }

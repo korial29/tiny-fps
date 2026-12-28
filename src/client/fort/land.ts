@@ -6,7 +6,7 @@ import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { texLevel } from '../shape/textured';
 import { rod } from '../yard/kit';
-import { boulder } from './props';
+import { boulder } from './props/rocks';
 import { chance } from './stuff';
 import type { Stuff } from './stuff';
 
@@ -20,7 +20,7 @@ const CLIFFS: { a: [number, number]; b: [number, number]; n: [number, number] }[
 ];
 
 /** A pine: its trunk, tiers of boughs that narrow upward, each hung over the next. */
-const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 7) => {
+const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 6) => {
   rod(s.of('wood', 0.3), [x, y - 0.5, z], [x, y + h * 0.5, z], h * 0.022, 5);
   const tiers = 5;
   for (let i = 0; i < tiers; i++) {
@@ -87,7 +87,7 @@ export const land = (out: number[], s: Stuff) => {
     const a = (i * 2 * Math.PI) / 26;
     const R = 175 + 45 * chance(i, 1);
     const w = 34 + 26 * chance(i, 2);
-    boulder(out, [R * Math.cos(a), -8, R * Math.sin(a)], [w, 20 + 34 * chance(i, 4), w], 0.4, 4);
+    boulder(out, [R * Math.cos(a), -8, R * Math.sin(a)], [w, 20 + 34 * chance(i, 4), w], 0.4, 2);
   }
   const { tex, w } = s.of('earth', 0.6, TEX.STONE);
   texLevel(out, -240, -240, 240, -37, -7, tex, w);

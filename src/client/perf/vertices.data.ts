@@ -28,8 +28,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // 2026-12-25, +19 656: the great stair in the bunker's place, each stone's edges bevelled
   // (palace/stair.ts, the user).
   palace: { all: 380742, detail: 0 },
-  // The night fort, the infiltration's arena (the user, 2026-12-28).
-  fort: { all: 578106, detail: 0 },
+  // The night fort, the infiltration's arena (the user, 2026-12-28); the same day, -2 517: every shape
+  // rounded and three watchtowers added (the user), the cover and the far hills lighter.
+  fort: { all: 575589, detail: 0 },
 };
 
 /**

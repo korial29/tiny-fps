@@ -10,7 +10,8 @@ and must free himself, so an infiltration passage."
 - **All three factions** play it.
 - It is **mandatory**: no button to skip it.
 - The run of the six steps below, no limit of lives, a raw playable version before the scenery.
-- It ends on rank 2 with the second weapon. The marine's katana stays at rank 3.
+- It ends on rank 2 with the second weapon. The marine's katana stays at rank 3; the Hunter's harpoon
+  comes at rank 2 instead of 3, so that he keeps it.
 
 Everything else is the main session's proposal, to tune by the user's play.
 
@@ -41,11 +42,11 @@ Everything else is the main session's proposal, to tune by the user's play.
 | `ARMOURY` | the armoury                | he takes the second weapon: the alarm goes off       | the new weapon        |
 | `FLIGHT`  | ramparts, landing terrace  | stealth is over: he fights and runs to the shuttle   | fight and parkour     |
 
-| Class  | First          | Second             |
-| ------ | -------------- | ------------------ |
-| marine | pistol         | rifle, grenades    |
-| ninja  | katana         | shuriken           |
-| hunter | blades, pistol | harpoon (see Open) |
+| Class  | First          | Second          |
+| ------ | -------------- | --------------- |
+| marine | pistol         | rifle, grenades |
+| ninja  | katana         | shuriken        |
+| hunter | blades, pistol | harpoon         |
 
 ## Rules (`Rules.escape`, on top of `Rules.infiltration`, `src/shared/escape/`)
 
@@ -82,11 +83,6 @@ Everything else is the main session's proposal, to tune by the user's play.
 - No music until `FLIGHT`, then an 8-bit chase theme. The night's sounds of the infiltration.
 - The Dictator's voice through the loudspeakers in a few lines; the mentor speaks at the shuttle.
 - A story picture before the level (the cell), offered to the user to make, as for the prologue.
-
-## Open, for the user
-
-- The Hunter gains no weapon at rank 2 (`harpoon: 3`). Proposed: 2, so that what he found stays his.
-  `UNLOCKS` is left alone until the user says yes.
 
 ## Lots
 

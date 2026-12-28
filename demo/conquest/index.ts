@@ -430,7 +430,7 @@ export const createConquest = (page: Page) => {
         c.jailed ? GO.jails : GO.welcome,
       );
     } else if (v == 'escape') {
-      jailScreen(screen, c.role, () => breakOut(c));
+      jailScreen(screen, c.role, () => breakOut(c), fresh);
     } else if (v == 'promotion') {
       promotionScreen(screen, c.role, rise ?? { xp: loadProfile().xp }, narrator, () =>
         push('welcome'),

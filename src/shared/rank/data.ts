@@ -60,12 +60,13 @@ export const XP = {
  * name the weapon; rank/index.ts says which PlayerState fields carry it.
  * The marine's katana, which took a rack of its own before, comes at rank 3 (the user,
  * 2026-12-16). The Hunter's pistol comes at rank 1 since 2026-12-23 (the user: the Krigare start the
- * conquest with it; 2 before).
+ * conquest with it; 2 before), his harpoon at rank 2 since 2026-12-28 (the user: he keeps what the escape
+ * gave him, docs/ESCAPE.md; 3 before).
  */
 export const UNLOCKS = {
   marine: { pistol: 1, rifle: 2, katana: 3, flak: 5, rail: 6, rocket: 7 },
   ninja: { katana: 1, shuriken: 2, yumi: 3, bombs: 5, kusarigama: 6 },
-  hunter: { blades: 1, pistol: 1, harpoon: 3, disc: 5, laser: 6, cannon: 7 },
+  hunter: { blades: 1, pistol: 1, harpoon: 2, disc: 5, laser: 6, cannon: 7 },
   xeno: {},
 } as const;
 

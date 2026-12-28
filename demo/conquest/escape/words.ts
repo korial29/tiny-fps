@@ -22,6 +22,7 @@ export const JAIL_TEXT: Readonly<Record<number, readonly string[]>> = {
 export const GO = {
   jails: 'To the jails →',
   escape: 'Break out',
+  again: 'Start over',
   welcome: 'Meet your mentor →',
 } as const;
 

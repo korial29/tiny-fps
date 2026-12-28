@@ -38,23 +38,27 @@ export interface Rise {
 export const raised = ({ xp, gained }: Rise): boolean =>
   gained === undefined ? rankOf(xp) == RANK : xp - gained < XP_RANKS[RANK - 1];
 
-/** The ids (UNLOCKS) of the weapons class `role` gets at the escape's rank: none for the Hunter today. */
+/** The ids (UNLOCKS) of the weapons class `role` gets at the escape's rank. */
 export const armsOf = (role: number): string[] =>
   Object.entries(UNLOCKS[classKey(role)])
     .filter(([, at]) => at == RANK)
     .map(([id]) => id);
 
-/** The jails: the escape starts on its button or a press. */
-export const jailScreen = (stage: Stage, role: number, start: () => void) => {
+/**
+ * The jails: the escape starts on its button or a press. `again` starts the conquest over, for a faction
+ * picked by mistake: nothing is lost yet, so nothing is asked, and the escape stays to be won.
+ */
+export const jailScreen = (stage: Stage, role: number, start: () => void, again: () => void) => {
   // The arena's picture goes on: he is taken down from there.
   const art = `intro-${factionKey(role)}` as const;
   stage.own(
     showPicture(stage.frame, 'The prisoners before the Dictator', () => loadStory(art), art),
   );
   stage.say(JAIL_TEXT[role]);
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${GO.escape}</button>`;
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${GO.escape}</button><button type="button" data-again>${GO.again}</button>`;
   stage.next = start;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', start);
+  stage.actions.querySelector('[data-again]')!.addEventListener('click', again);
 };
 
 /** One of the promotion's tiles: its picture, its name and a line under it. */

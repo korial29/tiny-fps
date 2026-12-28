@@ -129,7 +129,7 @@ describe('a new conquest', () => {
         ? ['Private', 'Laser rifle + grenades', 'Helmet']
         : role == ROLE.NINJA
           ? ['Private', 'Shuriken', 'Helmet']
-          : ['Private', 'Helmet'],
+          : ['Private', 'Harpoon rifle', 'Helmet'],
     );
     v.go();
     expect(v.view()).toBe('welcome');
@@ -141,6 +141,19 @@ describe('a new conquest', () => {
     const v = start(ROLE.MARINE);
     v.click('[data-skip]');
     expect(v.view()).toBe('escape');
+  });
+
+  it('starts over from the jails, for a faction picked by mistake, and the escape is still to do', () => {
+    const v = start(ROLE.HUNTER);
+    v.click('[data-skip]');
+    v.click('[data-again]');
+    expect(v.view()).toBe('level');
+    expect(load()).toBeUndefined();
+    v.go();
+    v.root.querySelectorAll<HTMLElement>('.factions button')[0].click();
+    v.click('.cine-band');
+    v.go();
+    expect(load()!.jailed).toBe(true);
   });
 
   it('comes back to the escape after a reload in its middle, or a quit', () => {

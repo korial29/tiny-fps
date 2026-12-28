@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { ONLY_TIME } from '../../shared/assault/data';
-import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
+import { FORT_MAP, GARRISON } from '../../shared/infiltration/data';
 import {
   BOTS,
   CAPITAL,
@@ -120,7 +120,7 @@ describe('conquest modes', () => {
     }
   });
 
-  it('plays assassination hunting the officer: 2 downs, its own clock, team bots, no champion', () => {
+  it('plays assassination as the night infiltration of the fort (the user, 2026-12-28)', () => {
     let c: Conquest | undefined;
     for (let seed = 0; seed < 80 && !c; seed++) {
       const b = begin(ROLE.MARINE, 1, seed);
@@ -131,14 +131,21 @@ describe('conquest modes', () => {
     const rules = rulesOf(c!)!;
     expect(rules).toMatchObject({
       mode: 'assassination',
-      bots: BOTS.assassination,
-      scoreLimit: OFFICER_DOWNS,
-      timeLimit: ASSASSINATION_TIME,
+      map: FORT_MAP,
+      infiltration: true,
+      bots: 1 + GARRISON,
       ranked: true,
       botRoles: { mates: ROLE.MARINE, foes: [c!.pending!.enemy] },
     });
-    expect(rules).not.toHaveProperty('champion');
-    expect(rules).not.toHaveProperty('waves');
+    expect(Number.isInteger(rules.seed)).toBe(true);
+    // Lot 1 sets the score and the clock; no champion, no nemesis.
+    for (const none of ['champion', 'waves', 'scoreLimit', 'timeLimit', 'nemesis']) {
+      expect(rules).not.toHaveProperty(none);
+    }
+    const nemesis = { name: 'Rex (bot)', role: c!.pending!.enemy!, rank: 5 };
+    expect(rulesOf({ ...c!, nemesis })).not.toHaveProperty('nemesis');
+    // The seed draws no map: no look kept for the region.
+    expect(record(c!, true).looks).toBeUndefined();
     const copy = parse(JSON.parse(JSON.stringify(c)))!;
     expect(copy.pending).toEqual(c!.pending);
     expect(record(c!, true).lastMode).toBe('assassination');

@@ -2,6 +2,9 @@
 // tune by the user's play). Metres, radians and seconds; the _TICKS are host ticks.
 import { TICK_HZ } from '../constants/core';
 
+/** The arena it is played on (WorldDef.fort, src/shared/fort/): the conquest's assassination. */
+export const FORT_MAP = 'fort';
+
 /** Lives the player has: the last death loses. */
 export const LIVES = 3;
 /** Downs of the officer that win (Rules.scoreLimit), and seconds the match lasts (Rules.timeLimit). */

@@ -3,7 +3,7 @@
 import { generator, opener, routable } from '../../shared/gen/registry';
 import { mapOf } from '../../shared/maps';
 import { hash } from '../../shared/maths/hash';
-import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
+import { FORT_MAP } from '../../shared/infiltration/data';
 import { VIP_DOWNS } from '../../shared/vip/data';
 import { ESCORT_TIME } from '../../shared/vip/data';
 import { BOSS_DOWNS } from '../../shared/boss/data';
@@ -250,7 +250,14 @@ const baseSeed = (c: Conquest, p: Pending): number =>
  * Whether the match plays a map drawn from a seed: a lesser territory's variant (gen/), and the
  * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too.
  */
-const seeded = (p: Pending): boolean => p.mode == 'offensive' || !MAIN.has(p.territory);
+const seeded = (p: Pending): boolean =>
+  p.mode == 'offensive' || (!infiltrated(p) && !MAIN.has(p.territory));
+
+/**
+ * Assassination is played as the night infiltration (the user, 2026-12-28): on the fort, the
+ * territory's map unused; its seed draws the officer's post and the rounds, no map.
+ */
+const infiltrated = (p: Pending): boolean => p.mode == 'assassination';
 
 /** What draws that map; none until the generators' chunk is in. */
 const drawerOf = (p: Pending) => (p.mode == 'offensive' ? opener() : generator());
@@ -343,7 +350,8 @@ const LIMITS: Record<GameMode, number> = {
   deathmatch: FRAGS,
   survival: 0,
   zone: ZONE_HOLD,
-  assassination: OFFICER_DOWNS,
+  // The infiltration's own rules set its score and clock (shared/room.ts).
+  assassination: 0,
   escort: VIP_DOWNS,
   boss: BOSS_DOWNS,
   // The landing ends on its round, not on a score (assault/).
@@ -354,7 +362,6 @@ const LIMITS: Record<GameMode, number> = {
 
 /** The clock of the modes whose own rules set one (the others play MATCH_TIME). */
 const TIMES: Partial<Record<GameMode, number>> = {
-  assassination: ASSASSINATION_TIME,
   escort: ESCORT_TIME,
   // Each capital's boss sets his own (rulesOf()).
   boss: 0,
@@ -377,6 +384,9 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
     p && {
       map: regionOf(p.territory),
       ...(seeded(p) ? { seed: seedOf(c, p) } : {}),
+      ...(infiltrated(p)
+        ? { map: FORT_MAP, seed: baseSeed(c, p), infiltration: true as const }
+        : {}),
       lockMap: true,
       mode,
       bots: BOTS[mode],
@@ -394,13 +404,15 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       // One round of 5 minutes, won or lost (the user, 2026-12-24); Battle and multiplayer keep two.
       ...(mode == 'assault' ? { landOnce: true as const } : {}),
       // The foe that downed him most comes back when his class can be among the bots (nemesis.ts).
-      ...nemesisRules(c, botRolesOf(c, p)?.foes),
+      ...(infiltrated(p) ? {} : nemesisRules(c, botRolesOf(c, p)?.foes)),
       ...(mode == 'survival'
         ? { waves: SURVIVE_WAVES }
-        : {
-            scoreLimit: LIMITS[mode],
-            timeLimit: TIMES[mode] ?? MATCH_TIME,
-          }),
+        : infiltrated(p)
+          ? {}
+          : {
+              scoreLimit: LIMITS[mode],
+              timeLimit: TIMES[mode] ?? MATCH_TIME,
+            }),
       ...(mode == 'boss' ? bossRules(p.territory) : {}),
     }
   );

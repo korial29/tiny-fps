@@ -1,15 +1,17 @@
-// A conquest assassination match in the room (rulesOf() of a rival's attack): the human is on the
-// attackers' team and the officer is a defending bot, whatever the bots' count and the join order.
+// A conquest assassination match in the room (rulesOf() of a rival's attack), the night
+// infiltration: the human alone, the officer and his guards of the territory's holder. Played on the
+// tests' fort (test/fort.ts).
 import { describe, expect, it } from 'vitest';
 import { ATTACKERS, DEFENDERS } from '../../shared/assassination/data';
 import { ROLE } from '../../shared/kit';
-import { ROOFTOPS } from '../../shared/map';
+import { GARRISON } from '../../shared/infiltration/data';
 import { Room } from '../../shared/room';
+import { FORT_WORLD } from '../../../test/fort';
 import { join, roster, ticks } from '../../../test/room';
-import { BOTS, CAPITAL, NEUTRAL, TERRITORIES } from './data';
+import { CAPITAL, NEUTRAL, TERRITORIES } from './data';
 import { attack, begin, rulesOf } from './state';
 
-const assassinationRules = (bots: number) => {
+const assassinationRules = () => {
   for (let seed = 0; seed < 200; seed++) {
     const c = begin(ROLE.MARINE, 0, seed);
     const t = TERRITORIES.find(
@@ -17,24 +19,26 @@ const assassinationRules = (bots: number) => {
     )!;
     const a = attack({ ...c, offered: [t.id] }, t.id);
     if (a.pending?.mode == 'assassination') {
-      return { ...rulesOf(a)!, bots };
+      return rulesOf(a)!;
     }
   }
   throw new Error('no assassination draw');
 };
 
 describe('conquest assassination in the room', () => {
-  for (const bots of [4, BOTS.assassination]) {
-    it(`puts the human on the attackers and the officer among the bots at ${bots} bots`, () => {
-      const room = new Room({ ...assassinationRules(bots), map: undefined }, ROOFTOPS);
-      const human = join(room, 'me');
-      ticks(room, 4);
-      const r = roster(human);
-      const me = r.players.find(p => p.id == r.you)!;
-      expect(me.team).toBe(ATTACKERS);
-      const officer = r.players.find(p => p.id == r.officer)!;
-      expect(officer.team).toBe(DEFENDERS);
-      expect(room.players().find(p => p.info.id == officer.id)!.bot).toBeTruthy();
-    });
-  }
+  it('puts the human alone against the officer and his guards, of the holder’s class', () => {
+    const rules = assassinationRules();
+    const room = new Room({ ...rules, map: undefined }, FORT_WORLD);
+    const human = join(room, 'me');
+    ticks(room, 4);
+    const r = roster(human);
+    const me = r.players.find(p => p.id == r.you)!;
+    expect(me.team).toBe(ATTACKERS);
+    const blue = r.players.filter(p => p.team == DEFENDERS);
+    expect([r.players.length, blue.length]).toEqual([1 + GARRISON, GARRISON]);
+    expect(new Set(blue.map(p => p.role))).toEqual(new Set(rules.botRoles!.foes));
+    const officer = r.players.find(p => p.id == r.officer)!;
+    expect(officer.team).toBe(DEFENDERS);
+    expect(room.players().find(p => p.info.id == officer.id)!.bot).toBeTruthy();
+  });
 });

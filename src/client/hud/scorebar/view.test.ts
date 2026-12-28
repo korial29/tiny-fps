@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { ALERT } from '../../../shared/infiltration/types';
+import { sneakLine } from './sneak';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IDLE } from '../../../../test/teams';
 import { RULES } from '../../../shared/constants/core';
@@ -182,6 +184,27 @@ describe('the assassination score bar', () => {
     expect(scoreLimitOf()).toBe(OFFICER_DOWNS);
     expect(officerLine(5, 2)).toBe('OFFICER 2/2');
     expect(officerDown(1, 2)).toBe('Officer down (1/2)');
+  });
+});
+
+describe('the infiltration score bar', () => {
+  beforeEach(() => setLook('assassination'));
+  afterEach(() => setLook('ctf'));
+
+  it('shows the lives left and how the guards stand, and tells the goal at the start', () => {
+    const screen = document.createElement('div');
+    const hud = createHud(screen);
+    const sneak = { alert: ALERT.CALM, lives: 3, seen: false, doubt: 0, by: -1, aware: 0 };
+    const spans = () => [...screen.querySelectorAll('nav span')].map(s => s.textContent);
+    hud.match({ ...IDLE, sneak }, () => '');
+    expect(spans()).toEqual(['LIVES 3', 'CALM']);
+    hud.match({ ...IDLE, sneak: { ...sneak, alert: ALERT.SEARCHING } }, () => '');
+    expect(spans()[1]).toBe('SEARCHING');
+    hud.match({ ...IDLE, sneak: { ...sneak, alert: ALERT.ALARM, lives: 1 } }, () => '');
+    expect(spans()).toEqual(['LIVES 1', 'ALARM']);
+    expect(sneakLine({ sneak, clock: 480, over: false })).toBe('Find a way in. Kill the officer.');
+    expect(sneakLine({ sneak, clock: 460, over: false })).toBeUndefined();
+    expect(sneakLine({ clock: 480, over: false })).toBeUndefined();
   });
 });
 

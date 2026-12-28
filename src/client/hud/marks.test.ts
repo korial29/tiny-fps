@@ -222,3 +222,26 @@ describe('the VIP and extraction marks (escort)', () => {
     expect(marks({ ...scene, vip: undefined, extract: undefined })).toEqual([]);
   });
 });
+
+describe('the infiltration’s mark on the guard in doubt', () => {
+  const scene: MarkScene = {
+    eye: [0, 2.2, 0],
+    id: 0,
+    team: 0,
+    yaw: 0,
+    flags: [],
+    bases: [],
+    where: () => undefined,
+    project: (_x, _y, z) => (z < 0 ? [0.5, 0.5] : undefined),
+  };
+
+  it('shows how full his doubt is, over him or on the edge', () => {
+    const doubt = { at: [0, 0, -10] as Vec3, share: 0.4, alarm: false };
+    expect(marks({ ...scene, doubt })).toEqual([
+      { team: -1, kind: 'doubt', x: 0.5, y: 0.5, badge: { sign: '?', share: 0.4 }, text: '10 m' },
+    ]);
+    const [behind] = marks({ ...scene, doubt: { ...doubt, at: [0, 0, 10], alarm: true } });
+    expect(behind.badge?.sign).toBe('!');
+    expect(Math.abs(behind.arrow!)).toBeCloseTo(Math.PI, 9);
+  });
+});

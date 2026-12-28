@@ -1,3 +1,5 @@
+import { takenAt } from '../../shared/infiltration/silent';
+import type { SneakState } from '../../shared/infiltration/types';
 import { gap2 } from '../../shared/rover/seats';
 import { vacant } from '../../shared/rover/vacant';
 
@@ -10,7 +12,7 @@ import { VEHICLE } from '../../shared/constants/core';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { actOf } from '../dictator/state';
-import { foughtId } from '../survival/look';
+import { foughtId, officerId } from '../survival/look';
 import { GLORY_ACT, OUT_HINT } from '../hud/text';
 import { boarding, kmh } from '../hud/format';
 import type { createHud } from '../hud/create';
@@ -42,13 +44,23 @@ export const rideHud = (
   team: (id: number) => number | undefined,
   /** What E does at a bunker's gun (assault/gunpost.ts): before a rover, as the room tries it. */
   gun = '',
+  /** The infiltration's guards who know he is there: the others are taken from behind (infiltration/silent.ts). */
+  sneak?: SneakState,
 ) => {
   const prey =
     me && !seat && !me.lock
       ? glory(
           me,
           // A boss only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
-          others.filter(p => team(p.id) !== youTeam && (p.id !== foughtId() || broken())),
+          others.flatMap(p => {
+            if (team(p.id) === youTeam || (p.id === foughtId() && !broken())) {
+              return [];
+            }
+            const hp = sneak
+              ? takenAt(me, p, p.id === officerId(), !!(sneak.aware & (1 << p.id)))
+              : p.hp;
+            return hp === undefined ? [] : hp === p.hp ? [p] : [{ ...p, hp }];
+          }),
           ctl.beast ? world : undefined,
         )
       : undefined;

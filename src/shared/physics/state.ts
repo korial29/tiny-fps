@@ -107,7 +107,9 @@ export const spawn = (
   team = 0,
   kit: Kit = KITS[0],
 ): PlayerState => {
-  const { spawns } = w.def.teams[sideOf(team)];
+  // The infiltration's player starts, and comes back, outside the fort (infiltration/), here and at his page alike.
+  const spawns =
+    w.def.fort && !sideOf(team) ? [w.def.fort.start] : w.def.teams[sideOf(team)].spawns;
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   const p: PlayerState = {
     id,

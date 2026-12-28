@@ -17,6 +17,8 @@ import argparse, base64, os, re, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
+import night
+from throat import RATE, deepen, eq, hush, whisper
 
 VOICE, SPEED = "bf_emma", 0.86
 # Seconds of silence after a phrase: inside a sentence, between sentences, between paragraphs.
@@ -194,16 +196,19 @@ ADVICE = {
             ("and do not hate the rain.", "and dˌuː nˈɒt hˈAt ðə ɹˈAn.", 0.82, 0),
         ]
     ],
+    # The night infiltration (the user, 2026-12-28); its other takes: scripts/night.py.
     "assassination": [
         [
-            ("Cut the right thread,", "kˈʌt ðə ɹˈIt θɹˈɛd,", 0.9, 0.35),
-            ("and the whole cloth falls.", "and ðə hˈQl klˈɒθ fˈɔːlz.", 0.86, 0.8),
             (
-                "Their officer wears gold: he must fall twice.",
-                "ðɛːɹ ˈɒfɪsə wˈɛːz ɡˈQld: hiː mˌʌst fˈɔːl twˈIs!",
-                0.9,
-                0,
+                "Our eyes in the dark have found one of their officers.",
+                "ˌWəɹ ˈIz ɪn ðə dˈɑːk, hav fˈWnd wˈʌn ɒv ðɛːɹ ˈɒfɪsəz.",
+                0.88,
+                0.8,
             ),
+            ("Such a door opens only once.", "sˈʌʧ ə dˈɔːɹ ˈQpᵊnz ˈQnli wˈʌns.", 0.84, 0.8),
+            ("Enter with the night,", "ˈɛntə wɪð ðə nˈIt,", 0.9, 0.35),
+            ("pass his guards like a shadow,", "pˈɑːs hɪz ɡˈɑːdz lˌIk ə ʃˈadQ,", 0.9, 0.35),
+            ("and cut the thread.", "and kˈʌt ðə θɹˈɛd!", 0.84, 0),
         ]
     ],
     "escort": [
@@ -315,7 +320,6 @@ LAUGH = {
     ],
 }
 BRIEFINGS = ADVICE | LAUGH
-RATE = 24000
 # The readings' loudness (LUFS, ITU-R BS.1770), the same for every line.
 LOUDNESS = -20
 # The space round the narrator, never round an advisor (the user, 2026-12-24: "comme une voix venant de
@@ -406,14 +410,6 @@ def level(a, top):
             over = np.maximum(np.abs(a) - (top - 0.3), 0)
             a = np.sign(a) * (np.minimum(np.abs(a), top - 0.3) + 0.3 * np.tanh(over / 0.3))
     return a
-
-
-def eq(a, points):
-    """Gains in dB at (Hz) points."""
-    n = len(a) + 4800
-    x, y = zip(*points)
-    db = np.interp(np.log(np.fft.rfftfreq(n, 1 / RATE) + 1), np.log(x), y)
-    return np.fft.irfft(np.fft.rfft(a, n) * 10 ** (db / 20), n)[: len(a)]
 
 
 def room(a, rng, wet, decay=0.25):
@@ -526,6 +522,24 @@ def read(kokoro, paragraphs):
     return a, cues
 
 
+def read_night(kokoro, v, paragraphs):
+    """The advisor's reading of a night take (scripts/night.py), and its cues, as read()'s."""
+    [phrases] = paragraphs
+    rng, r = np.random.default_rng(SEED), v["deep"]
+    parts, cues, t, chars = [], [], 0, 0
+    for text, phonemes, pace, rest, whispered in phrases:
+        chars += len(text) + (1 if cues else 0)
+        # A soft first h or p kept: the hushed phrases start under say()'s threshold.
+        a = deepen(say(kokoro, phonemes, advisor(kokoro), pace * ADVISOR_TEMPO / r, night.HEAD).astype(float), r)
+        a = hush(a, v["hush"]) + whispered * whisper(a, rng)
+        cues.append((chars, round(t / RATE + night.HEAD / r, 2), round((t + len(a)) / RATE - TAIL / r, 2)))
+        parts += [a, np.zeros(int(RATE * rest))]
+        t += len(a) + len(parts[-1])
+    a = level(np.concatenate(parts), 0.8) * 10 ** (-v["soft"] / 20)
+    assert np.abs(a).max() < 0.95, "clips"
+    return a, cues
+
+
 def encode(a):
     """The two files' bytes, by format."""
     files = {}
@@ -617,4 +631,9 @@ if __name__ == "__main__":
     lines, written = SETS[args.kind]
     check(lines, written())
     kokoro = load(args.models)
-    record("narrator.py", args.kind, lines, lambda line: read(kokoro, line), args.copies, args.only)
+    take = night.picked("hyoko") if args.kind == "briefings" else None
+    if take:
+        lines = lines | {"assassination": take["words"]}
+        check(lines, written())
+    reading = lambda line: read_night(kokoro, take, line) if take and line is take["words"] else read(kokoro, line)
+    record("narrator.py", args.kind, lines, reading, args.copies, args.only)

@@ -48,7 +48,7 @@ import {
 import { drawing } from './arsenal';
 import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
-import { BotBoss } from './boss/goal';
+import { BotWatch } from './infiltration/goal';
 import type { BotView, Intent, Sight } from './types';
 import { CROUCH_AT, CROUCH_SPEED, stale } from './order';
 import { asides, Unstick } from './unstick';
@@ -56,7 +56,7 @@ import { ahead, ashore, navOf } from '../nav';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
-export class Bot extends BotBoss {
+export class Bot extends BotWatch {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
   /** An ordered bot's watch on its progress (unstick.ts). */
@@ -267,6 +267,11 @@ export class Bot extends BotBoss {
     if (reflex) {
       return reflex;
     }
+    // An infiltration's guard stands where his orders have him stand (bot/infiltration/).
+    const post = this.sentinel(s);
+    if (post) {
+      return post;
+    }
     const lead = leaderOf(s)?.state;
     this.held = !!lead && holds(p, lead, this.held);
     if (lead && this.held) {
@@ -286,7 +291,7 @@ export class Bot extends BotBoss {
     } else {
       this.sortie.board = undefined;
     }
-    if (this.climbs && this.lurk.drops(s.world, p)) {
+    if (this.climbs && !s.guard && this.lurk.drops(s.world, p)) {
       return { keys: 0, yaw: p.yaw, pitch: 0 };
     }
     this.gaze = undefined;
@@ -297,7 +302,7 @@ export class Bot extends BotBoss {
       if (l) {
         return l;
       }
-    } else if (this.climbs) {
+    } else if (this.climbs && !s.guard) {
       const l = this.lurk.think(s, t, () => this.rnd());
       if (l) {
         this.why = 'lurk';
@@ -346,7 +351,7 @@ export class Bot extends BotBoss {
         this.next();
       }
     }
-    const move = this.pilot(p);
+    const move = this.gait(s, this.pilot(p));
     // An escort whose owner is past the leash runs back to him rather than fight; so does an
     // officer in flight who is not cornered (assassination/goal.ts).
     const fight = this.fight(s, move.free && !(lead && astray(p, lead)) && !this.flees(s));

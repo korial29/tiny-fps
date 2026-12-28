@@ -1,3 +1,4 @@
+import type { SneakState } from './infiltration/types';
 import type { LaneState } from './assault/lanes';
 import type { BossKind } from './boss/kinds';
 import type { GameMode } from './mode';
@@ -677,6 +678,8 @@ export interface Snapshot {
   boss?: BossState;
   /** The landing (assault/): its round, the attacking team, the bunkers, the summit and the round's clock. Absent: another mode. */
   assault?: AssaultState;
+  /** The infiltration (infiltration/): the guards' state, the player's lives, the officer seen or not. Absent: another mode. */
+  sneak?: SneakState;
 }
 
 /**

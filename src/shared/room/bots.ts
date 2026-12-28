@@ -29,6 +29,7 @@ import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
 import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
+import { fallen, garrison, watchSight } from './infiltration';
 import { bossKeys, bossLook } from './boss/keys';
 import { kitted, served } from './supply';
 import { alongOf } from '../vip/route';
@@ -99,7 +100,7 @@ export const thinking = {
         ? landSquad(team, others, land, this.squads[team])
         : vip
           ? vipSquad(team, others, vip, this.squads[team])
-          : hit
+          : hit && !this.ctf.sneak
             ? hitSquad(team, others, hit, this.world, this.squads[team])
             : zone
               ? zoneSquad(team, others, zone, this.squads[team])
@@ -142,6 +143,10 @@ export const thinking = {
         seed: throne.seed,
       };
     for (const [index, p] of players.entries()) {
+      // An infiltration's dead guard lies where he fell for good.
+      if (fallen(this, p)) {
+        continue;
+      }
       // A mode's own mind for him (Room.minds: the tactics' drivers and pilots), or he is out of play.
       const mind = this.minds.get(p.info.id)?.();
       if (mind === null) {
@@ -188,6 +193,8 @@ export const thinking = {
           ...(boss ? { boss: { ...boss, take: mayTake(this, p, boss.boss) } } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
           ...(order ? { order } : {}),
+          // An infiltration's guard: his orders, and what he knows of the player in place of the above.
+          ...watchSight(this, p, others),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.
@@ -397,7 +404,7 @@ export const thinking = {
     } else if (this.world.camps) {
       campsOf(this.world);
     }
-    if (this.rules.bots) {
+    if (this.rules.bots || this.ctf.sneak) {
       navOf(this.world);
       navOf(this.world, true);
       // The landing's cover spots up each gully (bot/assault/).
@@ -578,6 +585,11 @@ export const thinking = {
     // The Dictator's fight has its own sides: his, and red's bots beside the people (room/boss.ts).
     if (this.ctf.boss) {
       levy(this);
+      return;
+    }
+    // The infiltration's garrison, whatever the rules' bots (room/infiltration.ts).
+    if (this.ctf.sneak) {
+      garrison(this);
       return;
     }
     dismiss(this);

@@ -1,7 +1,10 @@
 // The places of an infiltration (Rules.infiltration, docs/INFILTRATION.md): what the fort's map
-// (fort/) gives to the rules, the guards and the officer. Types alone, shared by the map, the room
+// (fort/) gives to the rules, the guards and the officer. Types, shared by the map, the room
 // and the bots.
-import type { Spawn, Vec3 } from '../world';
+import type { Spawn } from '../world';
+
+/** A point of the map: x, y (up), z, in metres. */
+export type Vec3 = [number, number, number];
 
 /** A guard's round: feet on the floor in order, walked in a loop; one point is a post he stands at. */
 export interface Round {
@@ -28,4 +31,22 @@ export interface FortDef {
   shelter: Vec3;
   /** At least 12 rounds: the seed draws 8 of them, one a guard. */
   rounds: Round[];
+}
+
+/** How the garrison stands (SneakState.alert). */
+export const ALERT = { CALM: 0, SEARCHING: 1, ALARM: 2 } as const;
+
+/** What a snapshot carries of an infiltration (protocol/infiltration.ts): the player's signs. */
+export interface SneakState {
+  /** ALERT. */
+  alert: number;
+  /** Lives left, the one played counted. */
+  lives: number;
+  /** The player has seen the officer: his mark shows from then on. */
+  seen: boolean;
+  /** The guards' most filled doubt, 0 to 1, and whose it is: -1 for none. */
+  doubt: number;
+  by: number;
+  /** The guards who know he is there, a bit an id (16 at most): no silent kill of those. */
+  aware: number;
 }

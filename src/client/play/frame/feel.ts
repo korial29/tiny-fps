@@ -86,6 +86,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
     s.you.team,
     team,
     gun,
+    s.match?.sneak,
   );
   mind.frame(
     now,

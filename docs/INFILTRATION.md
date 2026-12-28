@@ -66,6 +66,21 @@ before leaving; samples for the user to pick from.
 - Krigare: "Our spies have sniffed out one of their officers! He sleeps behind his walls and thinks
   himself safe. Slip in, get past his guards, and kill him before he can howl!"
 
+## Code (lot 1)
+
+- `src/shared/infiltration/`: every number (`data.ts`), the eyes (`senses.ts`), the seed's draw
+  (`draw.ts`), the silent kill (`silent.ts`) and what the guards know, the alarm and the lives
+  (`match.ts` `Sneak`, held by `Ctf.sneak`).
+- `src/shared/bot/infiltration/`: a guard's orders from what he knows (`index.ts`) and the bots' layer
+  that plays them (`goal.ts`). `src/shared/room/infiltration.ts`: the garrison in and out, the noises,
+  and `watchSight()`, which shows the player to a guard's bot only while that guard sees him and
+  knows him for a foe.
+- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone. Screen:
+  `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.
+- Choices the rules above left open: the officer and his bodyguards turn to a noise but do not leave
+  their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the
+  ninja throws or looses is quiet, and so is the Hunter's disc.
+
 ## Lots
 
 1. Rules, senses, guards, screen (`builder`). 2. Voices and briefing words (`sound-designer`).

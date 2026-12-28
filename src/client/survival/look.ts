@@ -26,19 +26,22 @@ export const setLook = (m: GameMode): void => {
 /** The game the scene and the HUD show (setLook()). */
 export const lookMode = (): GameMode => mode;
 
-let told: GameMode | undefined;
+/** What the Game mode panel tells: a mode, or the conquest's escape, a level of its own (docs/ESCAPE.md, 2026-12-28). */
+export type Told = GameMode | 'escape';
+
+let told: Told | undefined;
 
 /**
  * The mode the HUD's Game mode panel tells in place of the mode played (TinyFpsOptions.goal):
  * tactics, whose room plays capture the flag under the squads (demo/rts/, 2026-12-21). Unset, the
  * mode played.
  */
-export const setTold = (m?: GameMode): void => {
+export const setTold = (m?: Told): void => {
   told = m;
 };
 
 /** The mode the Game mode panel tells (setTold(), else lookMode()). */
-export const toldMode = (): GameMode => told ?? mode;
+export const toldMode = (): Told => told ?? mode;
 
 /** No flag, white bases, neutral map accents: survival and deathmatch. Survival-only things use isSurvival. */
 export const isNeutral = (): boolean => mode === 'survival' || mode === 'deathmatch';

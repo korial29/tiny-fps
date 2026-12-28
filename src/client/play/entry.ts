@@ -238,7 +238,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       );
     };
     // The bases' crests follow the mode played, the roster's word (mount() again when it differs).
-    const crests = crestsOf(opts.goal ?? played, opts.factions);
+    const crests = crestsOf(opts.goal && opts.goal != 'escape' ? opts.goal : played, opts.factions);
     const came = decor(defOf(key, played, drawn), crests);
     if (came instanceof Promise) {
       void came.then(got, lose);

@@ -78,5 +78,6 @@ export const WELCOME_LABELS: Readonly<Record<number, string>> = {
   [ROLE.MARINE]:
     'The veteran Terran officer stands on the bridge, marines in rank behind him, the Dictator’s planet in the window',
   [ROLE.NINJA]: 'The Hyōkō clan’s weapon-master welcomes you in the chapel, by lantern light',
-  [ROLE.HUNTER]: 'The Krigare band’s old chief welcomes you aboard his ship, his hunters raising their blades',
+  [ROLE.HUNTER]:
+    'The Krigare band’s old chief welcomes you aboard his ship, his hunters raising their blades',
 };

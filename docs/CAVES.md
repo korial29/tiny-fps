@@ -47,7 +47,7 @@ and mushrooms at times. Its spirit is taken, never its assets.
 | `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                                                                                |
 | `CRYSTALS` | a tall cavern of crystals of every colour     | scene `ceiling`, then they drop: the first big fight                                                                          |
 | `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall                                                     |
-| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, fights or runs                                                     |
+| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, runs, boards ship                                                  |
 
 The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
 
@@ -98,6 +98,22 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   for him meanwhile: nothing can hurt him. It hands back the view he had.
 - Each plays once a match, never again after a death.
 
+## The way out (the user, 2026-12-29)
+
+At the cave's mouth, a clearing in full sun, and in it a ship of his faction, Terran, Krigare or Hyoko. A radio call
+comes in on the same screen as the killer camera's messages (`src/client/play/radio.ts`): his own side calls him to
+evacuate, his position has been detected. He boards, and the mission is over.
+
+The main session's proposal for the rest:
+
+- The call comes as he steps into the daylight, the ship in view; his mentor's face and voice, one or two short lines.
+- The ship waits with its ramp down, engines turning, at the far side of the clearing, 30 to 40 m from the mouth.
+  Nothing blocks the run to it. `exit` moves from the mouth to its ramp.
+- Aboard: a cinematic of 4 to 5 s, any key skips it (the ramp shuts, the ship lifts and leaves), then the end as wired.
+- Terran: the tactics' transport the user approved (`demo/rts/dropship/`, moved to a folder both can load). Krigare and
+  Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
+  (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
+
 ## The map (`src/shared/caves/`, arena key `caves`)
 
 - About 60 x 120 m in plan and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a
@@ -130,5 +146,7 @@ groves of mushrooms `GROVES`.
 2. The blockout (`level-designer`), beside lot 1.
 3. Ceiling: moves and bots (`builder`), its poses (`animator`). Then the user plays.
 4. The two scenes (`animator`), the cave's scenery (`level-designer`, `render-engineer`).
-5. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
-6. Perf monkey, budgets with the user, PR (`release:minor`).
+5. The way out: the ships (`sculptor`), the clearing (`level-designer`), the call and the boarding (`builder`), the lift-off
+   (`animator`).
+6. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
+7. Perf monkey, budgets with the user, PR (`release:minor`).

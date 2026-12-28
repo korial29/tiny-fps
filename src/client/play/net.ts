@@ -12,6 +12,7 @@ import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
 import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
 import { ROLE, kitOf, roleOf } from '../../shared/kit';
+import { playerKit } from '../../shared/escape/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
@@ -456,13 +457,15 @@ export const createNet = (
         officer,
         own?.trait,
       );
-      const base = kitOf(own?.role, world.def, grade, own?.perks, own?.trait);
+      const base = playerKit(own?.role, world.def, grade, own?.perks, own?.trait);
       const kit = officer ? officerKit(base) : base;
       st.rackSet = rackSetOf(kit);
       // The landing's marine comes in with his rifle in hand (assault/arms.ts).
       const rifleman = !!world.def.assault && !world.ranked && classOf(kit) === 'marine';
       ctl.first = rifleman ? WEAPON.RIFLE : WEAPON.GUN;
-      const weapon = kit.katana ? WEAPON.BLADE : ctl.first;
+      // The escape's Hunter and ninja too, before they have found their blades.
+      const weapon =
+        kit.katana || (kit.captive && (kit.hunter || kit.ninja)) ? WEAPON.BLADE : ctl.first;
       if (weapon !== st.defaultWeapon) {
         ctl.weapon = st.defaultWeapon = weapon;
       }

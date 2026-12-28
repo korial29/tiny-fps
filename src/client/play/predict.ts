@@ -36,6 +36,8 @@ import { ward, warded } from '../../shared/boss/ward';
 import { poolsAt } from '../../shared/infiltration/pools';
 import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
+import { playerKit } from '../../shared/escape/kit';
+import { takeEscape } from '../../shared/escape/state';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
 import { onWire } from '../../shared/protocol/input';
@@ -431,7 +433,7 @@ export const createPredictor = (
     you: (n, t = 0, role, all = new Map(), rank, perks, officer = false, trait) => {
       // In a ranked room the kit at his rank and bonuses, as the host's: his health, the weapons and
       // armour of a respawn, and its time. The officer's has more health (assassination/).
-      const own = kitOf(role, world.def, ranked(rank), perks, trait);
+      const own = playerKit(role, world.def, ranked(rank), perks, trait);
       [id, team, kit, teams] = [n, t, officer ? officerKit(own) : own, all];
     },
 
@@ -480,6 +482,8 @@ export const createPredictor = (
       }
       // The weak spots as the host has them; the inputs replayed below strike them again.
       takeWeak(world, s.sneak?.weak);
+      // And the escape's step and finds, which they take again.
+      takeEscape(world.escape, s.sneak?.escape);
       const me = s.players.find(p => p.id === id);
       if (!me) {
         return;

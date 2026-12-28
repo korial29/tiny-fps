@@ -282,12 +282,14 @@ export const play = (
   const bossBar = createBossBar(screen);
   // The crowd's excitement at the Dictator's fight, which its drawing will read (boss/).
   const excite = createExcitement();
+  // Nothing done in the escape earns XP (docs/ESCAPE.md): starting it again farms none.
   const xp =
-    profile &&
-    createXpEvents(
-      createRun(profile, g => xpHud!.gain(g), xpBonus),
-      profile,
-    );
+    profile && !world.def.escape
+      ? createXpEvents(
+          createRun(profile, g => xpHud!.gain(g), xpBonus),
+          profile,
+        )
+      : undefined;
   const bases = world.def.teams.map(t => t.base);
   // No rack in a ranked room (racksOf()).
   const racks = racksOf(world).map(t => t.rack);

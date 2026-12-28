@@ -5,12 +5,7 @@
 // Then SNAP_LAMP bytes a searchlight, in the order of FortDef.searchlights: the middle of its pool (three
 // i16, POOL_STEPS a metre) and whether it shines; a byte a weak spot, in the order of FortDef.weak: the blows it
 // took, and 128 once open. The frame's very last byte counts the searchlights (low half) and the weak
-// spots (high half): the decoder reads it first, and so knows where the section starts. The escape's frames
-// (escape/) have one byte more after it, SNAP_ESCAPE: 0xe0, the step (3 bits) and the finds taken (2 bits). No count
-// reads as high, a fort having 8 weak spots at most.
-import type { EscapeWire } from '../escape/state';
-import { STEP } from '../escape/types';
-import type { Step } from '../escape/types';
+// spots (high half): the decoder reads it first, and so knows where the section starts.
 import { POOL_STEPS } from '../infiltration/pools';
 import { ALERT } from '../infiltration/types';
 import type { LampState, SneakState } from '../infiltration/types';
@@ -20,33 +15,20 @@ import type { WeakWire } from '../weak/state';
 export const SNAP_SNEAK = 8;
 export const SNAP_LAMP = 7;
 export const SNAP_WEAK = 1;
-export const SNAP_ESCAPE = 1;
 /** The fields' own, before the searchlights'. */
 const HEAD = 7;
 
 const bytesOf = (lamps: number, weak: number): number =>
   SNAP_SNEAK + SNAP_LAMP * lamps + SNAP_WEAK * weak;
 
-/** What the escape's byte starts with, over any count. */
-const ESCAPE = 0xe0;
-/** The bytes after the count: the escape's, when the frame ends with it. */
-const tailOf = (v: DataView): number => (v.getUint8(v.byteLength - 1) >= ESCAPE ? SNAP_ESCAPE : 0);
-
-/** The escape's byte read, null when it is none. */
-const readEscape = (b: number): EscapeWire | null => {
-  const [step, found] = [(b >> 2) & 7, b & 3];
-  return step > STEP.FLIGHT ? null : { step: step as Step, found };
-};
-
 /** The bytes of Snapshot.sneak: 0 in every other mode. */
 export const sneakBytes = (s: SneakState | undefined): number =>
-  s ? bytesOf(s.lamps?.length ?? 0, s.weak?.length ?? 0) + (s.escape ? SNAP_ESCAPE : 0) : 0;
+  s ? bytesOf(s.lamps?.length ?? 0, s.weak?.length ?? 0) : 0;
 
 /** The bytes of the infiltration that ends the frame `v`, of the `n` left there, as its last one counts them; 0 when they are none. */
 export const sneakAt = (v: DataView, n: number): number => {
-  const tail = n > SNAP_SNEAK ? tailOf(v) : 0;
-  const count = n < SNAP_SNEAK ? 0 : v.getUint8(v.byteLength - 1 - tail);
-  const bytes = bytesOf(count & 15, count >> 4) + tail;
+  const count = n < SNAP_SNEAK ? 0 : v.getUint8(v.byteLength - 1);
+  const bytes = bytesOf(count & 15, count >> 4);
   return n < bytes ? 0 : bytes;
 };
 
@@ -67,9 +49,6 @@ export const writeSneak = (v: DataView, o: number, s: SneakState): void => {
   const at = o + HEAD + lamps * SNAP_LAMP;
   s.weak?.forEach((k, i) => v.setUint8(at + i * SNAP_WEAK, k.blows | (+k.open << 7)));
   v.setUint8(at + weak * SNAP_WEAK, lamps | (weak << 4));
-  if (s.escape) {
-    v.setUint8(at + weak * SNAP_WEAK + 1, ESCAPE | (s.escape.step << 2) | s.escape.found);
-  }
 };
 
 /** Snapshot.sneak read from `o` to the frame's end, null when the bytes there are none. */
@@ -79,13 +58,8 @@ export const readSneak = (v: DataView, o: number): SneakState | null => {
   if (alert < ALERT.CALM || alert > ALERT.ALARM || seen > 1) {
     return null;
   }
-  const tail = tailOf(v);
-  const escape = tail ? readEscape(v.getUint8(v.byteLength - 1)) : undefined;
-  if (escape === null) {
-    return null;
-  }
   const lamps: LampState[] = [];
-  const count = v.getUint8(v.byteLength - 1 - tail);
+  const count = v.getUint8(v.byteLength - 1);
   const end = o + HEAD + (count & 15) * SNAP_LAMP;
   for (let at = o + HEAD; at < end; at += SNAP_LAMP) {
     const [x, y, z] = [0, 2, 4].map(i => v.getInt16(at + i) / POOL_STEPS);
@@ -108,6 +82,5 @@ export const readSneak = (v: DataView, o: number): SneakState | null => {
     aware: v.getUint16(o + 5),
     ...(lamps.length ? { lamps } : {}),
     ...(weak.length ? { weak } : {}),
-    ...(escape ? { escape } : {}),
   };
 };

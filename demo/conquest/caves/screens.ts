@@ -1,5 +1,5 @@
-// The escape's two pages in the conquest (docs/ESCAPE.md, 2026-12-28): the jails before it, which its
-// button starts (and which a quit or a reload comes back to), and the promotion after it: his rank, the
+// The caves' two pages in the conquest (docs/CAVES.md, 2026-12-28): the exile before them, which its
+// button starts (and which a quit or a reload comes back to), and the promotion after them: his rank, the
 // weapons and the armour it gives. The weapons are read from UNLOCKS, so that a change there shows here.
 import { classKey } from '../../../src/client/profile/class';
 import { WEAPON_NAMES, WORDS } from '../../../src/client/profile/data';
@@ -14,9 +14,9 @@ import { esc } from '../frame';
 import type { Narrator } from '../narrator/narrator';
 import { factionKey } from '../start';
 import { loadStory, prefetchStory } from '../story/load';
-import { GO, JAIL_TEXT, KEPT, PROMOTED, VETERAN } from './words';
+import { EXILE_TEXT, GO, KEPT, PROMOTED, VETERAN } from './words';
 
-/** The rank the escape gives. */
+/** The rank the caves give. */
 const RANK = 2;
 /** The insignia's pixels, 15 across, and how many times over they show. */
 const SCALE = 6;
@@ -34,27 +34,27 @@ export interface Rise {
   gained?: number;
 }
 
-/** Whether the escape raised him: he was under rank 2 before it. */
+/** Whether the caves raised him: he was under rank 2 before them. */
 export const raised = ({ xp, gained }: Rise): boolean =>
   gained === undefined ? rankOf(xp) == RANK : xp - gained < XP_RANKS[RANK - 1];
 
-/** The ids (UNLOCKS) of the weapons class `role` gets at the escape's rank. */
+/** The ids (UNLOCKS) of the weapons class `role` gets at the caves' rank. */
 export const armsOf = (role: number): string[] =>
   Object.entries(UNLOCKS[classKey(role)])
     .filter(([, at]) => at == RANK)
     .map(([id]) => id);
 
 /**
- * The jails: the escape starts on its button or a press. `again` starts the conquest over, for a faction
- * picked by mistake: nothing is lost yet, so nothing is asked, and the escape stays to be won.
+ * The exile: the caves start on its button or a press. `again` starts the conquest over, for a faction
+ * picked by mistake: nothing is lost yet, so nothing is asked, and the caves stay to be won.
  */
-export const jailScreen = (stage: Stage, role: number, start: () => void, again: () => void) => {
-  // The arena's picture goes on: he is taken down from there.
+export const exileScreen = (stage: Stage, role: number, start: () => void, again: () => void) => {
+  // The arena's picture goes on: he is taken away from there.
   const art = `intro-${factionKey(role)}` as const;
   stage.own(
-    showPicture(stage.frame, 'The prisoners before the Dictator', () => loadStory(art), art),
+    showPicture(stage.frame, 'The Dictator judges the prisoners', () => loadStory(art), art),
   );
-  stage.say(JAIL_TEXT[role]);
+  stage.say(EXILE_TEXT[role]);
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>${GO.escape}</button><button type="button" data-again>${GO.again}</button>`;
   stage.next = start;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', start);
@@ -120,7 +120,7 @@ export const promotionScreen = (
     }
   }
   stage.frame.append(list);
-  stage.say(up ? [PROMOTED(RANKS[rank - 1].id), KEPT(said.join(' and '))] : [VETERAN]);
+  stage.say(up ? [PROMOTED[role](RANKS[rank - 1].id), KEPT(said.join(' and '))] : [VETERAN]);
   // The mentor's welcome comes next.
   const next = `welcome-${factionKey(role)}` as const;
   narrator.load(next);

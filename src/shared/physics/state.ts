@@ -22,7 +22,7 @@ import { EV, LIMB, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import { KITS } from '../kit';
 import { grant } from '../rank';
-import { rearm } from '../escape/step';
+import { rearm } from '../caves/step';
 import type { Kit } from '../kit';
 import type { World } from '../world';
 import { norm, f32, len } from './maths';
@@ -109,10 +109,10 @@ export const spawn = (
   kit: Kit = KITS[0],
 ): PlayerState => {
   // The infiltration's player starts, and comes back, outside the fort (infiltration/), here and at his page alike.
-  // The escape's (escape/) comes back at his step's place, with what he has found.
-  const escape = kit.captive && w.escape;
-  const spawns = escape
-    ? [escape.def.steps[escape.step].back]
+  // The caves' (caves/) comes back at his part's place, with what he has found.
+  const caves = kit.captive && w.caves;
+  const spawns = caves
+    ? [caves.def.parts[caves.part].back]
     : w.def.fort && !sideOf(team)
       ? [w.def.fort.start]
       : w.def.teams[sideOf(team)].spawns;
@@ -135,8 +135,8 @@ export const spawn = (
     wield: !!kit.katana,
   };
   // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
-  if (escape) {
-    rearm(p, escape, kit);
+  if (caves) {
+    rearm(p, caves, kit);
   } else {
     grant(p, kit);
   }

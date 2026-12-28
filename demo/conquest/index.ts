@@ -21,7 +21,7 @@ import type { Rules } from '../../src/shared/types';
 import { ADVISORS } from './advisor/data';
 import { isMoment, momentOf } from './advisor/moment';
 import { quitNoteOf, readingsOf, sceneOf } from './briefing';
-import { escapeRules, jail } from '../../src/client/conquest/escape';
+import { escapeRules, exile } from '../../src/client/conquest/caves';
 import { CREDITS, ESCAPE_QUIT, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
 import { after, afterEscape, afterPalace, once, roomOf, wonBy } from './run';
@@ -30,9 +30,9 @@ import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { chapterScreen } from './prologue/screens';
-import { jailScreen, promotionScreen } from './escape/screens';
-import type { Rise } from './escape/screens';
-import { GO } from './escape/words';
+import { exileScreen, promotionScreen } from './caves/screens';
+import type { Rise } from './caves/screens';
+import { GO } from './caves/words';
 import { offend } from './offend';
 import type { Fight } from './offend';
 import { sample } from './sample';
@@ -83,7 +83,7 @@ export const createConquest = (page: Page) => {
   let current: Conquest | undefined = load();
   /** The level picked, until the faction is locked in. */
   let skill: number | undefined;
-  /** What the escape has just given the profile, for the promotion; none once the page is reloaded. */
+  /** What the caves have just given the profile, for the promotion; none once the page is reloaded. */
   let rise: Rise | undefined;
   /** An attack picked on the map and not fought yet: Back from the briefing drops it. */
   let draft: Conquest | undefined;
@@ -218,7 +218,7 @@ export const createConquest = (page: Page) => {
   };
 
   /**
-   * The escape (docs/ESCAPE.md, 2026-12-28), from `step`: still to do until it is won (Conquest.jailed),
+   * The caves (docs/CAVES.md, 2026-12-28), from the part `step`: still to do until it is won (Conquest.jailed),
    * its promotion paid then, once. A sample's pays a profile that nothing keeps.
    */
   const breakOut = (c: Conquest, step = 0): void =>
@@ -315,7 +315,7 @@ export const createConquest = (page: Page) => {
       perks: perksOf(c),
       // A win in a row earns more XP (streakBonus(); the main session on the user's delegation, 2026-12-18).
       xpBonus: streakBonus(c.streak),
-      // The escape has no character screen: his arms are what he finds (docs/ESCAPE.md).
+      // The caves have no character screen: his arms are what he finds (docs/CAVES.md).
       cast: !rules.escape,
       goal: rules.escape ? 'escape' : undefined,
       quitNote,
@@ -416,7 +416,7 @@ export const createConquest = (page: Page) => {
       });
     } else if (v == 'faction') {
       const lock = (role: number) => {
-        current = jail(begin(role, skill!));
+        current = exile(begin(role, skill!));
         keep(current);
         push('home');
       };
@@ -427,10 +427,10 @@ export const createConquest = (page: Page) => {
         c.role,
         () => push(c.jailed ? 'escape' : 'welcome'),
         narrator,
-        c.jailed ? GO.jails : GO.welcome,
+        c.jailed ? GO.caves : GO.welcome,
       );
     } else if (v == 'escape') {
-      jailScreen(screen, c.role, () => breakOut(c), fresh);
+      exileScreen(screen, c.role, () => breakOut(c), fresh);
     } else if (v == 'promotion') {
       promotionScreen(screen, c.role, rise ?? { xp: loadProfile().xp }, narrator, () =>
         push('welcome'),
@@ -513,7 +513,7 @@ export const createConquest = (page: Page) => {
     /**
      * ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. `now`
      * (&fight=1) plays its waiting match at once, and saves nothing of it either; 'escape' always is, from `step`
-     * (&step=, escape/types.ts STEP).
+     * (&step=, shared/caves/types.ts PART).
      */
     debug: (want: Sample, faction?: string, territory?: string, now = false, step = 0) => {
       const s = sample(want, faction, territory);

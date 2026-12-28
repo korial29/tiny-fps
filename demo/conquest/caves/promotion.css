@@ -1,4 +1,4 @@
-/* The promotion after the escape (screens.ts promotionScreen()): a tile for the rank, one for each
+/* The promotion after the caves (screens.ts promotionScreen()): a tile for the rank, one for each
    weapon and piece of armour it gives. Over the title's scenery, as the faction's choice. */
 #conquest .promotion {
   display: flex;

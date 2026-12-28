@@ -123,6 +123,58 @@ describe('the caves: the places', () => {
     }
   });
 
+  it('shuts the nest: nobody goes round its fights’ zones nor their gate', () => {
+    const held = ambushes.filter(a => a.hold);
+    expect(held.map(a => a.part)).toEqual([PART.NEST, PART.NEST]);
+    const door = parts[PART.ASCENT].back;
+    for (const { on, gate } of held) {
+      const { min, max } = gate!;
+      expect(max[1] - min[1]).toBeGreaterThanOrEqual(2);
+      expect(Math.min(max[0] - min[0], max[2] - min[2])).toBeGreaterThanOrEqual(0.6);
+      for (const z of [on, gate!]) {
+        // The floors he gets to with the zone's own taken out.
+        const [from] = locate(mesh, w, at3(parts[PART.NEST].back));
+        const seen = new Set([from]);
+        for (const i of seen) {
+          for (const e of mesh.out[i]) {
+            const { q, y } = mesh.polys[e.to];
+            const cut =
+              y >= z.min[1] &&
+              y <= z.max[1] &&
+              q[0] < z.max[0] &&
+              q[2] > z.min[0] &&
+              q[1] < z.max[2] &&
+              q[3] > z.min[2];
+            if (!cut) {
+              seen.add(e.to);
+            }
+          }
+        }
+        expect(seen.has(locate(mesh, w, at3(door))[0])).toBe(false);
+      }
+      // No gap at its sides nor over it: rock all round the throat.
+      const x = (min[0] + max[0]) / 2;
+      for (const z of [min[2], max[2]]) {
+        expect(spanAt(x, min[1] + 1, z)).toBeUndefined();
+      }
+      expect(spanAt(x, min[1] + 1, 4)![1]).toBeLessThanOrEqual(max[1]);
+    }
+  });
+
+  it('keeps to what the rules can count, and both bases on a floor', () => {
+    expect(finds.length).toBeLessThanOrEqual(32);
+    expect(ambushes.length).toBeLessThanOrEqual(32);
+    for (const t of CAVES.teams) {
+      stands(t.base);
+      t.spawns.forEach(stands);
+    }
+    for (const { lairs } of ambushes) {
+      for (const { at } of lairs.filter(l => l.on === 'ceiling')) {
+        expect(spanAt(at[0], at[1] - 1, at[2])![0]).toBeLessThanOrEqual(at[1] - PLAYER_H);
+      }
+    }
+  });
+
   it('brings ten at once at most, of any two fights that can overlap', () => {
     const zones = ambushes.map(a => ({ n: a.count, run: WAY[entry(a.on)].run }));
     for (const a of zones) {

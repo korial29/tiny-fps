@@ -42,8 +42,8 @@ export const matchHud = (
   ended: Summary | undefined,
   /** The landing's points at stake (assault/objective/). */
   points: readonly Point[] = [],
-  /** The escape's objective and hint (hud/escape/). */
-  escape?: string,
+  /** The caves' objective and hint (hud/caves/). */
+  caves?: string,
 ) => {
   const st = match?.station;
   // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed;
@@ -98,14 +98,14 @@ export const matchHud = (
               : {}),
             ...(vip && !vip.down ? { vip: [vip.x, vip.y, vip.z] } : {}),
             ...(extract ? { extract } : {}),
-            ...(sneak?.escape && world.def.escape && !match.over
-              ? { way: world.def.escape.steps[sneak.escape.step].goal }
+            ...(match.caves && world.def.caves && !match.over
+              ? { way: world.def.caves.parts[match.caves.part].goal }
               : {}),
           })
         : [],
     );
     const order = aim ? undefined : orderOf(points, match.assault?.attack === you.team, me);
-    const line = match.over ? undefined : escape;
+    const line = match.over ? undefined : caves;
     hud.mission(
       (aim ?? order)?.text ?? line ?? sneakLine(match),
       (aim ?? order)?.hot,

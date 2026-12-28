@@ -1,7 +1,7 @@
 // The numbers of the caves' look (client/caves/), drawn only: what stands is in shared/caves/map.data.ts.
 // Glowing mushrooms and moss mark his way on, pools of light with dark between them; crystals are the big rooms';
 // the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way).
-import { TINTS } from '../../shared/caves/map.data';
+import type { TINTS } from '../../shared/caves/map.data';
 import type { Vec3 } from '../mesh';
 
 export type Tint = keyof typeof TINTS;

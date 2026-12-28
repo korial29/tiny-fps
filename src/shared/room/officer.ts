@@ -10,8 +10,6 @@ export const appoint = (room: Room, players: readonly Player[]): void => {
   const hit = room.ctf.hit;
   if (
     !hit ||
-    // The escape has none.
-    room.ctf.escape ||
     !hit.appoint(
       players.map(p => ({ id: p.info.id, team: p.info.team, bot: !!p.bot, since: p.since })),
     )

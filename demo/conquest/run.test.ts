@@ -14,11 +14,11 @@ import {
   roomOf,
   wonBy,
 } from './run';
-import { jail } from '../../src/client/conquest/escape';
+import { exile } from '../../src/client/conquest/caves';
 import { createProfile, loadProfile } from '../../src/client/profile/store';
 import { XP } from '../../src/shared/rank/data';
 import { sample } from './sample';
-import { raised } from './escape/screens';
+import { raised } from './caves/screens';
 import { viewOf } from './view';
 
 describe('once', () => {
@@ -234,14 +234,14 @@ describe("an offensive's XP", () => {
   });
 });
 
-describe('after the escape', () => {
+describe('after the caves', () => {
   /** A profile of `xp`, and what its storage holds. */
   const profile = (xp: number) => {
     let kept: string | null = JSON.stringify({ xp });
     const storage = { getItem: () => kept, setItem: (_: string, v: string) => void (kept = v) };
     return { live: createProfile(storage), saved: () => loadProfile(storage).xp };
   };
-  const c = jail(begin(ROLE.MARINE, 2, 5));
+  const c = exile(begin(ROLE.MARINE, 2, 5));
 
   it.each([
     [0, 150, true],

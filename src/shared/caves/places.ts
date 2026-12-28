@@ -8,7 +8,7 @@ import { leap } from '../routes/legs';
 import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
 import { PART } from './types';
-import type { CavesDef, Lair, Vec3 } from './types';
+import type { CavesDef, Lair, Vec3, Zone } from './types';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const floor = (x: number, y: number, z: number, yaw: number): Lair => ({
@@ -26,6 +26,9 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
   yaw,
   on: 'ceiling',
 });
+
+/** Across the nest's way out, a throat 2 m wide: solid until its spiders and the squad are dead (Ambush.gate). */
+const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
 
 export const CAVES_PLACES: CavesDef = {
   parts: [
@@ -160,6 +163,7 @@ export const CAVES_PLACES: CavesDef = {
       every: 0.8,
       lairs: [floor(-9, 17, -13.2, E), floor(-3.6, 17, 17, E)],
       hold: true,
+      gate: GATE,
     },
     {
       part: PART.NEST,
@@ -169,6 +173,7 @@ export const CAVES_PLACES: CavesDef = {
       every: 1.5,
       lairs: [floor(-14.2, 17, -12.6, W), floor(-15.2, 17, -12, W)],
       hold: true,
+      gate: GATE,
     },
     // ASCENT: the great shaft's floor, its ledge half way, then the last bend before the light. He may run.
     {

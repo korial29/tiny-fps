@@ -91,18 +91,17 @@ const gleamOf = (w: Weak, n: number, { weak: own }: Dress): Float32Array => {
   return new Float32Array(v);
 };
 
-/** `pal`: the map's palette (render/level.ts); `spots`: its weak spots, the fort's unless told; `map`: its name among the store's pieces. */
+/** `pal`: the fort's palette (render/level.ts); `spots`: its weak spots. */
 export const createWeak = (
   pal: Vec3[],
   dress: Dress = TERRAN,
   spots: readonly Weak[] = PLACES.weak ?? [],
-  map = 'fort',
 ): WeakDraw & {
   lit: (lamps: (eye: Vec3) => readonly Light[]) => (eye: Vec3) => readonly Light[];
 } => {
   const all = spots.map((w, k) => {
     const piece = (n: number, open: boolean): Draw => ({
-      m: mesh(`${map}:weak ${dress.name}${k} ${open ? 'open' : n}`, out => {
+      m: mesh(`fort:weak ${dress.name}${k} ${open ? 'open' : n}`, out => {
         // Into an array of its own, copied: the kit's loops never see the frame's vertices.
         const v: number[] = [];
         drawn(stuffOf(v, pal, dress), w, n, open);

@@ -52,6 +52,8 @@ export interface Ambush {
   lairs: Lair[];
   /** The way on stays shut until they are all dead. Absent: he may run past them. */
   hold?: true;
+  /** With `hold`: the box across the way on, solid until they are all dead (2 m high or more, 0.6 m thick or more). Absent: only the next part waits. */
+  gate?: Zone;
 }
 
 /** A scene played before him in the level, once. */

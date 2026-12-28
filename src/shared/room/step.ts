@@ -24,7 +24,9 @@ import { settle } from './vip';
 import { reseat } from './boss';
 import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
+import { gatesOf } from '../caves/state';
 import { aboard, reland } from './assault';
+import { watching } from './caves';
 import { manned, mount } from './gun';
 import { bolt, clatter, repost } from './infiltration';
 import { bash } from './weak';
@@ -39,6 +41,11 @@ export const stepping = {
   apply(this: Room, p: Player, input: Input): void {
     if (p.bank > 0) {
       p.bank--;
+      // A cinematic of the caves plays: nobody moves (room/caves.ts).
+      if (watching(this, p, input)) {
+        p.ack = input.seq;
+        return;
+      }
       // A barge carries him: his step is on its deck (room/assault.ts).
       if (aboard(this, p, input)) {
         p.ack = input.seq;
@@ -96,6 +103,8 @@ export const stepping = {
           // The vehicles, and the other players as they stand now (soft: crowd.ts).
           [
             ...this.solids(p.state),
+            // What bars the caves' way (caves/state.ts).
+            ...gatesOf(this.world.caves),
             ...crowd(
               this.players().map(q => q.state),
               p.state,

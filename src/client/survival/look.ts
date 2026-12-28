@@ -26,7 +26,7 @@ export const setLook = (m: GameMode): void => {
 /** The game the scene and the HUD show (setLook()). */
 export const lookMode = (): GameMode => mode;
 
-/** What the Game mode panel tells: a mode, or the conquest's escape, a level of its own (docs/ESCAPE.md, 2026-12-28). */
+/** What the Game mode panel tells: a mode, or the conquest's caves, a level of its own (docs/CAVES.md, 2026-12-28). */
 export type Told = GameMode | 'escape';
 
 let told: Told | undefined;

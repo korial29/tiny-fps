@@ -12,6 +12,7 @@ import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
+import type { Stage } from '../caves/scene';
 import type { Loads } from './loads';
 import type { BargeSound } from '../assault/barge/wake';
 import type { Night } from '../sfx/night';
@@ -52,8 +53,9 @@ export interface Match extends NetState {
   lists: Parameters<typeof ctfOf>[3];
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];
-  /** The escape's objective and hint this frame (hud/escape/); absent on every other map. */
+  /** The caves' objective and hint this frame (hud/caves/), and their scenes (caves/scene.ts); absent on every other map. */
   coach?: () => string | undefined;
+  stage?: Stage;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
   /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */

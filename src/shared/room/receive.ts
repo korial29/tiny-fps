@@ -8,7 +8,7 @@ import type { ClientText } from '../protocol/text';
 import { ROLE, kitOf } from '../kit';
 import { humanRole, isSurvival } from '../survival';
 import type { Conn } from '../types';
-import { rouse } from './escape';
+import { rouse } from './caves';
 import { chosen } from './shared';
 import type { Room } from '../room';
 
@@ -47,7 +47,7 @@ export const receiving = {
         const pick = chosen(msg);
         if (this.ctf.over) {
           // The profile's new rank gives the new loadout at the next spawn (the user, 2026-12-16).
-          if (msg.rank !== undefined && !this.ctf.escape) {
+          if (msg.rank !== undefined && !this.ctf.caves) {
             rank = rankFrom(msg.rank);
           }
         } else if (this.rules.ranked) {

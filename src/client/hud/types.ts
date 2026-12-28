@@ -55,7 +55,10 @@ export interface Hud {
    * a player (`who` gives his name) or dropped with the seconds left. Over, the clock reads END.
    */
   match(
-    m: Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak'>,
+    m: Pick<
+      Snapshot,
+      'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak' | 'caves'
+    >,
     who: (id: number) => string,
   ): void;
   /** The markers of this frame (see marks.ts), in the order given; the ones before are removed. */

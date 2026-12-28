@@ -123,6 +123,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         s.guns?.draw(v, pov, own ? [own, ...others] : others, s.match?.assault, pieces);
         // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
         s.shells?.draw(v, pov, now);
+        // The caves' scenes (caves/scene.ts).
+        s.stage?.draw(v, s.match?.caves);
         // A page's own pieces (the tactics demo's buildings, overview.ts).
         overview.draw?.(v);
       },

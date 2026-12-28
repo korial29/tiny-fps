@@ -20,8 +20,6 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   palace: undefined,
   // The night fort's searchlights.
   fort: FORT_SHADER,
-  // And the jails' (client/cells/).
-  cells: FORT_SHADER,
   // The caves bring none of their own yet (client/caves/).
   caves: undefined,
 };

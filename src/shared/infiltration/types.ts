@@ -1,7 +1,6 @@
 // The places of an infiltration (Rules.infiltration, docs/INFILTRATION.md): what the fort's map
 // (fort/) gives to the rules, the guards and the officer. Types, shared by the map, the room
 // and the bots.
-import type { EscapeWire } from '../escape/state';
 import type { WeakWire } from '../weak/state';
 import type { Spawn } from '../world';
 
@@ -81,8 +80,6 @@ export interface SneakState {
   lamps?: LampState[];
   /** Each weak spot of FortDef.weak: the melee blows it took and whether it is open (weak/). Absent: the fort has none. */
   weak?: WeakWire[];
-  /** How far the escape is (escape/). Absent: another infiltration. */
-  escape?: EscapeWire;
 }
 
 /** A searchlight: the middle of its pool on the floor, metres (the wire keeps the centimetre), and whether it still shines. */

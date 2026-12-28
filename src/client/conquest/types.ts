@@ -86,7 +86,7 @@ export interface Conquest {
   stars?: Record<string, number>;
   /** The palace's fight, in phase 'done' once the first starts; absent before it and in older saves. */
   palace?: Palace;
-  /** Still in the Dictator's jails: the escape is to be won before the map (docs/ESCAPE.md, 2026-12-28); absent once it is, and in older saves. */
+  /** Still in the caves he is exiled to: they are to be won before the map (docs/CAVES.md, 2026-12-28); absent once they are, and in older saves. The key is the jails', the level's first design: a conquest left there goes on in the caves. */
   jailed?: true;
   /** The changes of owner of each turn, in order; log[turn] is the current one. */
   log: Change[][];

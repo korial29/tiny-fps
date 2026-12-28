@@ -242,7 +242,7 @@ export interface Controls {
   own: boolean;
   /** What he comes in with in hand when it is no blade: the gun, the rifle for the landing's marine (play/net.ts). */
   first: number;
-  /** What he comes back with in hand once he has it: the escape's second weapon (play/net.ts). None elsewhere. */
+  /** What he comes back with in hand once he has it: the caves' second weapon (play/net.ts). None elsewhere. */
   best?: number;
   canScope: boolean;
   /** On a bunker's gun (the client sets it): the right button or G held zooms, whatever the weapon he came with. */

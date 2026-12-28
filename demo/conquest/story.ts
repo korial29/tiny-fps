@@ -298,8 +298,8 @@ export const LAUGH_TEXT =
 export const PALACE_STAKE =
   'A defeat costs nothing: the planet stays yours and the palace stays open. Quitting the fight counts as a defeat.';
 
-/** The pause menu's Quit note in the escape. */
-export const ESCAPE_QUIT = 'Quitting starts the escape again from the cell';
+/** The pause menu's Quit note in the caves. */
+export const ESCAPE_QUIT = 'Quitting starts the caves again from the pit';
 
 /** The pause menu's Quit note in the palace. */
 export const PALACE_QUIT =

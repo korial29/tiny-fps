@@ -1,3 +1,4 @@
+import type { CavesWire } from './caves/state';
 import type { SneakState } from './infiltration/types';
 import type { LaneState } from './assault/lanes';
 import type { BossKind } from './boss/kinds';
@@ -680,6 +681,8 @@ export interface Snapshot {
   assault?: AssaultState;
   /** The infiltration (infiltration/): the guards' state, the player's lives, the officer seen or not. Absent: another mode. */
   sneak?: SneakState;
+  /** The caves (caves/): how far he is, what he found, the scene that plays. Absent: every other game. */
+  caves?: CavesWire;
 }
 
 /**
@@ -982,11 +985,11 @@ export interface Rules {
    */
   infiltration?: true;
   /**
-   * The infiltration played as the conquest's first level, the escape from the Dictator's jails (the
-   * user, 2026-12-28, docs/ESCAPE.md): with `infiltration`, steps in place of the officer. Absent: none.
+   * Survival played as the conquest's first level, the way up out of the caves (the user, 2026-12-28,
+   * docs/CAVES.md): the map's ambushes in place of the waves, one human alone, no clock. Absent: none.
    */
   escape?: true;
-  /** The escape's step (escape/types.ts STEP) it starts at, with what is found by then: the dev URL's alone. Absent: the first. */
+  /** The part of the caves (caves/types.ts PART) it starts at, with what is found by then: the dev URL's alone. Absent: the first. */
   escapeStep?: number;
   /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in

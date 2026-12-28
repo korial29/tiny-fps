@@ -60,6 +60,25 @@ Everything below is the main session's proposal, to tune by the user's play.
 - Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
 - Dark, but readable: the player always tells floor, wall and guard apart.
 
+## A fort for each faction (the user, 2026-12-28)
+
+"Variants of scenery and textures for the Hyoko and the Krigare": the fort takes the style of who holds it
+(`holder`'s role, the enemy of the player). The present one is the Terrans', and stays as it is.
+
+- **One plan, three dresses.** Boxes, ways in, weak spots, towers, lamps, rounds, cover and light are the
+  same to the byte in `src/shared/fort`: only what `src/client/fort` draws changes. A silhouette may leave
+  its box where nobody can touch or hide behind it (roofs, crests, above 3 m on the outer face).
+- **Hyōkō** (Shirayuki, temples carved in the ice): white plaster on a battered base of fitted dark stone,
+  dark timber frames, sweeping tiled roofs under snow, sliding paper screens lit from inside, watchtowers as
+  yagura, stone and paper lanterns, raked snow and frozen puddles, bamboo and snowy pines, a faint aurora.
+- **Krigare** (Jaktmark, the hunting ground): great logs and rough dark stone, iron bands and rivets,
+  turf and shingle roofs with carved prows, hides, bones and beast skulls as trophies, braziers, a longhouse
+  for the officer, towers of timber on stone, red-leaved trees, mud and planks, a broken moon.
+- Vehicles and stores change with it: sleds and lacquered chests, or carts, barrels and beast cages, in the
+  same boxes. The weak spots stay readable: the same blink, a crack, a pane or a grate of the place's own.
+- Rounded, no raw angles, as the first. Night, calm and readability come first: no variant is brighter.
+- Each faction's dress is its own lazy chunk: only the one played is loaded and built.
+
 ## The watchtowers (the user, 2026-12-28, after the first sheet)
 
 The user: "go over the architecture of the buildings and scenery again: round it, no raw angles";

@@ -25,6 +25,8 @@ export interface Buffers {
   kept: WebGLVertexArrayObject;
   frameBuf: WebGLBuffer;
   none: WebGLVertexArrayObject;
+  /** The level's vertices, STRIDE floats each, as the GPU has them: read, never written. */
+  readonly level: Float32Array;
   /** Makes the buffers and arrays again: on creation, and on a restored context. */
   setup: (copies?: { setup: (layout: () => void) => void }) => void;
   /** Moves to the next of the frame's buffers, binds it, and sends the frame's vertices `v` to it, then the pieces and the data made since the last frame. */
@@ -137,7 +139,7 @@ export const createBuffers = (
   };
   const B = {
     // Zeros before setup(), as the closures' lets were.
-    ...({ main: {}, kept: {}, frameBuf: {}, none: {} } as Buffers),
+    ...({ main: {}, kept: {}, frameBuf: {}, none: {}, level } as Buffers),
     setup: copies => {
       // The store's data, read by texel: sent again whole on a new context.
       gl.activeTexture(gl.TEXTURE4);

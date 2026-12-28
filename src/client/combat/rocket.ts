@@ -99,6 +99,8 @@ export const ticked = (
   }
 };
 
+/** Metres a rocket's or a launcher's grenade's soot goes round it (marks/). */
+const ROCKET_SOOT = 1.9;
 /** Metres a fireball's middle is kept off what it burst on. */
 const CLEAR = 0.85;
 /** `at` moved off the faces near it, so that no wall or floor cuts the ball in two. */
@@ -120,7 +122,7 @@ export const clear = (world: World, at: Vec3): Vec3 => {
  */
 export const exploded = (
   world: World,
-  tracer: Pick<Tracer, 'rockets'>,
+  tracer: Pick<Tracer, 'rockets' | 'marks'>,
   audio: Pick<Audio, 'play'>,
   fx: Pick<Effects, 'quake'>,
   at: Vec3,
@@ -129,6 +131,7 @@ export const exploded = (
   rate: number,
 ) => {
   tracer.rockets.explode(clear(world, at));
+  tracer.marks?.boom(at, ROCKET_SOOT);
   audio.play(SOUND.ROCKET_BLAST, at, -5 * nth, rate);
   const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
   fx.quake(Math.max(0, 1 - d / (3 * ROCKET_BLAST)));

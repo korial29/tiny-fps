@@ -2,6 +2,8 @@
 // the water level y 0, the bed falling 0.1 m a metre out to sea; the wreck along z 125, y up):
 // never moved to flatter a result; add a camera under a new name instead. Eyes stand 1.6 m over
 // the feet, as a runner's: on the wet sand or wading knee-deep.
+import { marks } from './marks.mjs';
+
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
 // Who holds each camp (client/landfall/crest.ts, 2026-12-23): the banner on the west tent's mast (red's
@@ -28,6 +30,13 @@ export default {
   kind: 'map',
   page: { map: 'landfall' },
   cams: {
+    // The marks of shots (marks.mjs): on a wall, an explosion's, and from down the field.
+    ...marks({
+      wall: { eye: [66.2, 2.4, 181], at: [67.6, 2.2, 178] },
+      blast: { eye: [60, 3.4, 200], at: [62, 1.2, 194] },
+      far: { eye: [60, 3.4, 193], at: [67.6, 2.2, 178] },
+      ground: { eye: [60, 3.0, 200], at: [62, 1.2, 198.5] },
+    }),
     ...crests,
     ...crestsBlue,
     // The demo's map card (720x405, --pixel): red's camp between its awnings, the wreck behind, the lagoon left, palms right.

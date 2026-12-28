@@ -4,7 +4,7 @@
 // body, a runner coming apart).
 import { CHANNELS, TRAITS } from '../face/features';
 import { CORNER, TRI } from '../armor/types';
-import { wornOf } from '../armor/wear';
+import { preparing, wornOf } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
 import { COLOURS } from '../skin/head';
 import { duals, mouthed, skin } from '../skin/pose';
@@ -13,14 +13,19 @@ import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import { LIMB } from '../../shared/types';
 import type { Skin } from '../skin/lofts';
-import { ORIGIN, ID, texels } from './store';
+import { ORIGIN, ID, texelling, texels } from './store';
 import type { Pieces } from './store';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { kit } from '../classes/kit';
+import { whole as run } from '../shape/slices';
+import type { Slices } from '../shape/slices';
+import { aside } from './late/asked';
 
 /** Texels a skin vertex takes (then its face's records, two each), a corner, an armour vertex. */
 export const [VERT, CORN, PLATE] = [4, 1, 7];
+/** Vertices, corners and armour triangles written between two pauses: a millisecond or two each. */
+const [PACKED, CORNERS, PLATES] = [2500, 12000, 1000];
 
 /** Where a skin's corners are in `data`, and its vertices: plain, and hooded by the traits of a face (a ninja's). */
 const corners = new WeakMap<Skin, number>();
@@ -37,18 +42,22 @@ const skins = new WeakMap<object, Map<string, number>>();
  * bare share over it (-1: no hood) and whether it is on the head or the neck. `keep` says which of
  * its face's channels it takes.
  */
-const pack = (
+function* pack(
   s: Skin,
   v: ArrayLike<number>,
   keep: (k: number, ch: number) => boolean,
   bare?: Float64Array,
-) => {
+): Slices<number> {
   const n = s.w.length;
   const recs: number[][] = Array.from({ length: n }, () => []);
   s.m.forEach(({ i }, ch) => i.forEach((k, r) => keep(k, ch) && recs[k].push(ch, r)));
   const out = new Float32Array(n * VERT * 4 + recs.reduce((a, r) => a + r.length * 4, 0));
   let w = n * VERT * 4;
+  yield;
   for (let k = 0; k < n; k++) {
+    if (k % PACKED == PACKED - 1) {
+      yield;
+    }
     const [o, q, a, b] = [k * VERT * 4, k * 6, s.j[k * 2], s.j[k * 2 + 1]];
     out.set([v[q], v[q + 1], v[q + 2], s.w[k], v[q + 3], v[q + 4], v[q + 5], s.o[k]], o);
     out.set(
@@ -69,21 +78,27 @@ const pack = (
       w += 8;
     }
   }
-  return texels(out);
-};
+  return yield* texelling(out);
+}
 
 /** Where the corners of the skin `s` are in `data`, made once: its vertex, its colour, the colour it fades to and how far. */
-const cornersOf = (s: Skin) => {
+const cornersOf = (s: Skin) =>
+  corners.get(s) ?? (aside(() => cornering(s)) ? 0 : run(cornering(s)));
+/** cornersOf(), in slices. */
+function* cornering(s: Skin): Slices<number> {
   let cs = corners.get(s);
   if (cs === undefined) {
     const c = new Float32Array(s.t.length * 4);
     for (let h = 0; h < s.t.length; h++) {
+      if (h % CORNERS == CORNERS - 1) {
+        yield;
+      }
       c.set([s.t[h], s.c[h], s.c2[h], s.cm[h]], h * 4);
     }
-    corners.set(s, (cs = texels(c)));
+    corners.set(s, (cs = corners.get(s) ?? texels(c)));
   }
   return cs;
-};
+}
 
 /** The hood's work at rest on a skin, by build and face traits (hoodOf()). */
 const hoods = new WeakMap<Skin, Map<string, Hood>>();
@@ -96,7 +111,10 @@ type Hood = [bare: Float64Array, press: Float64Array, rested: Float32Array];
  * CPU's (soldier/draw.ts) both take its bare shares, so an expression that moves the skin (the brow
  * down over the eyes' opening) moves the hood's edge with it on both, and they draw the same.
  */
-export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood => {
+export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood =>
+  run(hooding(s, build, face));
+/** hoodOf(), in slices. */
+function* hooding(s: Skin, build: number, face: ArrayLike<number>): Slices<Hood> {
   const traits = Array.from(face).slice(TRAITS, CHANNELS);
   const key = `${build} ${traits}`;
   const book = hoods.get(s) ?? new Map<string, Hood>();
@@ -116,8 +134,10 @@ export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood =>
       Array.from({ length: COLOURS }, () => [1, 1, 1]),
       shaped,
     );
+    yield;
     kit.ninja.dress(v, 0, s, at.pos[J.HEAD], at.rot[J.HEAD], build);
     const [bare, press] = kit.ninja.dressedOf(n);
+    yield;
     const rested = Float32Array.from(s.v);
     for (let t = s.t.length - 1; t >= 0; t--) {
       rested.set(v.a.subarray(t * STRIDE, t * STRIDE + 6), s.t[t] * 6);
@@ -125,7 +145,7 @@ export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood =>
     book.set(key, (h = [bare, press, rested]));
   }
   return h;
-};
+}
 
 /**
  * Where the skin `s` is in `data`, made once: its vertices and its corners (cornersOf()). With `hood`, the ninja's (build and face): hoodOf()'s
@@ -133,9 +153,20 @@ export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood =>
  * the shader, none under the guard (hidden there, and the jaw would push the face through it).
  */
 export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, number] => {
-  const cs = cornersOf(s);
-  const traits = hood ? Array.from(hood[1]).slice(TRAITS, CHANNELS) : [];
-  const key = hood ? `${hood[0]} ${traits}` : '';
+  const [cs, vs] = [corners.get(s), skins.get(hood ? s : s.v)?.get(hoodKey(hood))];
+  if (cs !== undefined && vs !== undefined) {
+    return [vs, cs];
+  }
+  return aside(() => skinning(s, hood)) ? [0, 0] : run(skinning(s, hood));
+};
+/** The key of a skin's vertices by the hood on them: none, a build's and a face's traits. */
+const hoodKey = (hood?: [number, ArrayLike<number>]) =>
+  hood ? `${hood[0]} ${Array.from(hood[1]).slice(TRAITS, CHANNELS)}` : '';
+/** skinOf(), in slices. */
+export function* skinning(s: Skin, hood?: [number, ArrayLike<number>]): Slices<[number, number]> {
+  const cs = yield* cornering(s);
+  yield;
+  const key = hoodKey(hood);
   // dress() reads the triangles, which differ between the halves.
   const by = hood ? s : s.v;
   const book = skins.get(by) ?? new Map<string, number>();
@@ -143,15 +174,16 @@ export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, nu
   let vs = book.get(key);
   if (vs === undefined) {
     if (hood) {
-      const [bare, press, rested] = hoodOf(s, hood[0], hood[1]);
-      vs = pack(s, rested, (k, ch) => ch < TRAITS && press[k * 3] !== press[k * 3], bare);
+      const [bare, press, rested] = yield* hooding(s, hood[0], hood[1]);
+      yield;
+      vs = yield* pack(s, rested, (k, ch) => ch < TRAITS && press[k * 3] !== press[k * 3], bare);
     } else {
-      vs = pack(s, s.v, () => true);
+      vs = yield* pack(s, s.v, () => true);
     }
     book.set(key, vs);
   }
   return [vs, cs];
-};
+}
 
 /** An armour: where it is in `data`, its vertices, and how many come before each LIMB's. */
 type Worn = [at: number, count: number, limbs: number[]];
@@ -165,27 +197,44 @@ const worn = new WeakMap<Skin, Map<string, Worn>>();
  * rest, its colour. Each vertex carries its triangle's corners: a wall's normal is the triangle's.
  * Limb by limb, so a part of a body draws runs of the whole one's (runsOf()).
  */
-export const armourOf = (
+export const armourOf = (...of: Wearer): Worn => {
+  const at = worn.get(of[0])?.get(wornKey(of));
+  return at ?? (aside(() => armouring(...of)) ? NO_ARMOUR : run(armouring(...of)));
+};
+/** A skin, whether close up, and its wearer: a ninja, an astronaut, without plates, and the pieces worn (COVER, armor()'s). */
+type Wearer = [
   s: Skin,
   fine: boolean,
   ninja: boolean,
   astro: boolean,
   bare: boolean,
-  /** The pieces worn (COVER, armor()'s). */
-  cover: number = COVER.ALL,
-): Worn => {
-  const key = `${+fine} ${+ninja} ${+astro} ${+bare} ${cover}`;
+  cover?: number,
+];
+const wornKey = ([, fine, ninja, astro, bare, cover = COVER.ALL]: Wearer) =>
+  `${+fine} ${+ninja} ${+astro} ${+bare} ${cover}`;
+/** What a drawing gets for an armour put aside (late/asked.ts). */
+const NO_ARMOUR: Worn = [0, 0, []];
+/** armourOf(), in slices. */
+export function* armouring(...of: Wearer): Slices<Worn> {
+  const [s, fine, ninja, astro, bare, cover = COVER.ALL] = of;
+  const key = wornKey(of);
   const book = worn.get(s) ?? new Map<string, Worn>();
   worn.set(s, book);
   let at = book.get(key);
   if (!at) {
+    while (preparing(s, fine)) {
+      yield;
+    }
     const [{ c, t }, list] = wornOf(s, fine, ninja, astro, bare, cover);
     const limbs = Array.from(
       { length: LIMB.LEG_R + 2 },
       (_, k) => 3 * list.filter(i => s.l![c[(i / TRI) * 3 * CORNER]] < k).length,
     );
     const v = new Float32Array(list.length * 3 * PLATE * 4);
-    list.forEach((i, n) => {
+    for (const [n, i] of list.entries()) {
+      if (n % PLATES == 0) {
+        yield;
+      }
       const ci = (i / TRI) * 3 * CORNER;
       for (let j = 0; j < 3; j++) {
         const o = (n * 3 + j) * PLATE * 4;
@@ -198,11 +247,12 @@ export const armourOf = (
         v.set([c[cj + 8], c[cj + 9], c[cj + 10], 0], o + 20);
         v.set([t[i], t[i + 1], t[i + 2], 0], o + 24);
       }
-    });
-    book.set(key, (at = [texels(v), list.length * 3, limbs]));
+    }
+    at = book.get(key) ?? [yield* texelling(v), list.length * 3, limbs];
+    book.set(key, at);
   }
   return at;
-};
+}
 
 /** The limbs a part of a body has, kept by part. */
 const kept = new WeakMap<Skin, Set<number>>();

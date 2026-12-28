@@ -6,18 +6,21 @@ import { spots } from './hide';
 import { net, yoke, yokeLine } from './net';
 import { HUNTER_REST } from '../rest';
 import type { Model } from './types';
+import type { Slices } from '../../shape/slices';
 import { part, sweep } from './surface';
 
-export function chestDetails(
+export function* chestDetails(
   m: Model,
   chestFaces: number[],
   armFaces: number[],
   spotFaces: [number, number][],
-) {
+): Slices<void> {
   const { lod, parts } = m;
   const skin = parts['Marine anatomy'];
   parts['Yoke'] = yoke(skin, chestFaces.concat(armFaces));
+  yield;
   parts['Spots'] = spots(skin, spotFaces);
+  yield;
   // A tribal necklace (the user, 2026-11-24): a cord from the neck down to the breastbone,
   // strung with small rodent skulls and fangs, a round jewel at its lowest. It lies on the
   // chest: `front` is where the skin's front, or the armour's, is at a place across it.
@@ -62,6 +65,7 @@ export function chestDetails(
     strap,
     WEAVE,
   );
+  yield;
   const bone: Vec3 = [0.74, 0.69, 0.56],
     ivory: Vec3 = [0.78, 0.6, 0.34],
     socket: Vec3 = [0.03, 0.028, 0.025];
@@ -126,8 +130,9 @@ export function chestDetails(
     [0.42, 0.05, 0.04],
     GLOSS,
   );
+  yield;
   // From the waist up to the yoke.
-  parts['Chest net'] = net(
+  parts['Chest net'] = yield* net(
     skin,
     chestFaces,
     ([x, y, z]) => ({
@@ -139,8 +144,9 @@ export function chestDetails(
     28,
     18,
   );
+  yield;
   // The sleeves: round each arm's line from the shoulder to the wrist, down to the bracer.
-  parts['Arm net'] = net(
+  parts['Arm net'] = yield* net(
     skin,
     armFaces,
     p => {

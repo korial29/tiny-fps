@@ -2,10 +2,11 @@ import { JOINT as J } from '../../rig';
 import { KIND, EYE as EYE_AT, lipLine } from '../../face/features';
 import { NECK_Y, fem, jaw, bell, step, clamp } from '../head';
 import { lines } from './lines';
+import type { Slices } from '../../shape/slices';
 import type { Shape } from './types';
 
 /** Puts the smooth normals in `v` and returns the baked occlusion, a float per vertex. */
-export const shade = (s: Shape) => {
+export function* shade(s: Shape): Slices<Float32Array> {
   const { tier, v, j, w, t, g } = s;
   /** Smooth normals of the positions P (`st` floats a vertex): the area-weighted mean of the triangles around a vertex. */
   const normals = (P: ArrayLike<number>, st: number) => {
@@ -33,6 +34,7 @@ export const shade = (s: Shape) => {
     return out;
   };
   normals(v, 6).forEach((f, i) => (v[((i / 3) | 0) * 6 + 3 + (i % 3)] = f));
+  yield;
   // Occlusion, baked in the rest pose so the arms stand off the chest: the torso's sides in the
   // shadow of the upper arms hanging by them, the insides of the sleeves and the armpits in the
   // torso's. Each occluder shades a vertex by the cosine toward its closest point and by how near
@@ -56,6 +58,7 @@ export const shade = (s: Shape) => {
     // Gone some centimetres off its surface, so the rest of the body keeps the palette's colours.
     o[i] = reach ? 1 - 0.9 * cos * clamp((r + reach - l) / reach) ** 0.8 : 1;
   }
+  yield;
   // The face's own shadows, which no light of the game is fine enough to cast: the sockets, under
   // the nose, under the lower lip, under the jaw; the upper lids' under the brow.
   for (let i = 0; i < w.length; i++) {
@@ -90,4 +93,4 @@ export const shade = (s: Shape) => {
     }
   }
   return o;
-};
+}

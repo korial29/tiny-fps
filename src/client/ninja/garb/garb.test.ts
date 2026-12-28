@@ -13,6 +13,7 @@ import { hold } from '../../soldier/kit.setup';
 import { soldier } from '../../soldier/draw';
 import { GARB } from './data';
 import { garb, garbCut, garbTrunk, garbUnder } from './garb';
+import { whole } from '../../shape/slices';
 
 /** The colours of the armour of `cover` cut out of the body under his clothes, a corner each: [y, r, g, b]. */
 const worn = (build: number, lod: number, bare: boolean, cover: number = COVER.ALL) => {
@@ -53,7 +54,7 @@ describe("the ninja's trousers and sleeves (the user, 2026-12-25, on the archer 
       it(`sews cloth outside his skin, all finite, ${who}`, () => {
         const { v } = garb(lod, build);
         expect(v.every(Number.isFinite)).toBe(true);
-        const { spots, under } = sew(body(lod, build, true), lod, GARB, false);
+        const { spots, under } = whole(sew(body(lod, build, true), lod, GARB, false));
         spots.forEach(({ p, n }, i) => {
           const d = p.reduce((m, x, j) => m + (x - under[i][j]) * n[j], 0);
           expect(d).toBeGreaterThan(-0.004);

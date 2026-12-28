@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMB } from '../../shared/types';
-import { parts } from '../skin/pose';
+import { parts } from '../skin/severed';
 import { gash, husk } from '../skin/gash';
 import { straightOf } from '../xeno/bend';
 import { maskBuilt } from '../ninja/mask';

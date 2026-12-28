@@ -4,7 +4,8 @@ import { clamp } from '../../shared/maths/clamp';
 import { ease as fade } from '../gait/maths';
 import type { Vec3 } from '../mesh';
 
-import { body } from '../skin/pose';
+import { bodied } from '../skin/pose';
+import type { Slices } from '../shape/slices';
 import { hands } from '../body/hands';
 import type { Grip } from '../body/hands';
 import { HUNTER_HAND } from '../body/fingers';
@@ -58,13 +59,16 @@ const shoulderFront = ([x, y, z]: Vec3, arm: number): [number, number] => {
   ];
 };
 /** The Hunter's parts by level of detail, his zombie's (talons on his hands) three levels on. */
-export const built: Partial<Record<number, Record<string, number[]>>> = {};
+export const built: Record<string, number[]>[] = [];
 /** His zombie's talons not grown yet by level of detail, vertex for vertex his part 'Talons'. */
 export const stubs: Partial<Record<number, number[]>> = {};
 
-// Sculpt the Marine's rest skin, including the shared shoulder and crotch vertices.
+/** Faces coloured between two pauses. */
+const FACES = 800;
+
+// In slices, sculpt the Marine's rest skin, including the shared shoulder and crotch vertices.
 // Bone weights distinguish the inside of an arm from the adjacent chest wall.
-export function marineBuild(
+export function* marineBuild(
   lod: 0 | 1 | 2,
   chestFaces: number[],
   swordArm: number[],
@@ -73,8 +77,9 @@ export function marineBuild(
   talon = false,
   /** His zombie's talons, grown and not yet, vertex for vertex: apart from his hands. */
   claws: [number[], number[]] = [[], []],
-): number[] {
-  const base = body([0, 1, 3][lod]);
+): Slices<number[]> {
+  const base = yield* bodied([0, 1, 3][lod]);
+  yield;
   const points: Vec3[] = [];
   const facing: Vec3[] = [];
   const arm: number[] = [],
@@ -140,6 +145,7 @@ export function marineBuild(
     }
   }
 
+  yield;
   if (lod === 1) {
     // Finer at the front of the shoulder and over its cap: an edge there is cut in two, for both its faces.
     const fine = (a: number, b: number) => {
@@ -172,6 +178,7 @@ export function marineBuild(
     }
   }
 
+  yield;
   // A ring more where the arm's muscles need it: each face across it cut in two, its edges shared.
   for (const at of lod ? ARM_RINGS : []) {
     const rings = new Map<number, number>();
@@ -289,7 +296,9 @@ export function marineBuild(
       depth,
     ];
   }
+  yield;
   const vertices = points.map((p, i) => shape(p, arm[i], leg[i]));
+  yield;
   // Both Marine rings at the armpit share a height. Fit the front of their
   // junction to the same chest surface, with a rounded belly and a shallow sternum.
   const pecSurface = (x: number, y: number) => {
@@ -326,6 +335,7 @@ export function marineBuild(
     influence[i] *= (1 - k) * (1 - groove);
     shade[i] = 1 - HOLLOW_SHADE.chest * groove;
   });
+  yield;
   if (lod) {
     // His own upper arms in place of the marine's, whose few sides showed as corners.
     const [high, low] = [ARM_SPAN[0] + 1e-6, ARM_SPAN[1] - 1e-6];
@@ -346,6 +356,7 @@ export function marineBuild(
     };
     muscledArms(lod, gone, vertices, add, (a, b, c) => faces.push([a, b, c]));
   }
+  yield;
   const normals: Vec3[] = points.map(() => [0, 0, 0]);
   for (const [a, b, c] of faces) {
     const u = sub(vertices[b], vertices[a]),
@@ -361,6 +372,7 @@ export function marineBuild(
       }
     }
   }
+  yield;
   const smooth = normals.map((n, i) => {
       const w = influence[i],
         original = unit(n);
@@ -402,7 +414,10 @@ export function marineBuild(
     smooth[i] = unit([nx - depthNormal * dx, ny - depthNormal * dy, depthNormal]);
     p[2] += collarDepth(x, y, z);
   });
-  for (const face of faces) {
+  for (const [f, face] of faces.entries()) {
+    if (f % FACES == 0) {
+      yield;
+    }
     if (face.every(k => points[k][0] > 0 && arm[k] > 0.3 && points[k][1] <= 1.361)) {
       swordArm.push(result.length);
     }
@@ -437,6 +452,7 @@ export function marineBuild(
       );
     }
   }
+  yield;
   if (lod) {
     // Use the same buffer type as the hands drawn every frame.
     const skeleton = solve(rest());

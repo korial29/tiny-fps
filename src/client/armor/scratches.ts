@@ -4,6 +4,7 @@ import { REGIONS, OFF, partOf } from './regions/table';
 import type { Region } from './regions/types';
 import { landed, LIMITS, SCRATCHES, WORN } from './clip';
 import { seeded, shaped } from './shell';
+import type { Slices } from '../shape/slices';
 import {
   DETAILS,
   NINJA_DETAILS,
@@ -29,7 +30,10 @@ import {
   SCRATCH_W_MORE,
 } from './data/plates';
 
-export const scratchesOn = (
+/** Tries at a scratch between two pauses. */
+const TRIES = 40;
+
+export function* scratchesOn(
   s: Skin,
   add: (
     cs: Corner[],
@@ -44,7 +48,7 @@ export const scratchesOn = (
   moulds: (((c: Corner, k: number) => Moulded) | undefined)[],
   /** The region the triangles added next are tagged with (-1: a scratch), and the plate they lie on. */
   tag: (g: number, on: number) => void,
-) => {
+): Slices<void> {
   const { t, l } = s;
   const v = s.u ?? s.v;
   const rand = seeded(0xa4f0);
@@ -262,6 +266,9 @@ export const scratchesOn = (
   };
   let made = 0;
   for (let tries = 0; tries < SCRATCHES * 60 && made < SCRATCHES; tries++) {
+    if (tries % TRIES == 0) {
+      yield;
+    }
     const k = Math.floor(rand() * n);
     const P = corners(k);
     const [u, w] = [rand(), rand()];
@@ -280,6 +287,7 @@ export const scratchesOn = (
     const [col, layer] = marine ? KIT[look] : [lit ? ACCENT : DARK, -1];
     const kind = astro ? ASTRO : marine ? MARINE | OWN : 0;
     for (const side of only ? [only] : [1, -1]) {
+      yield;
       const r = (ang * Math.PI) / 180;
       const hit = hitOf(part, [cx * side, y, 0], [Math.sin(r) * side, 0, -Math.cos(r)]);
       if (!hit) {
@@ -329,4 +337,4 @@ export const scratchesOn = (
       }
     }
   }
-};
+}

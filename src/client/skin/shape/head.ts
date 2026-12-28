@@ -23,13 +23,17 @@ import { put } from './context';
 import { ears } from './ears';
 import { eyes, marks } from './face';
 import { tri } from './patch';
+import type { Slices } from '../../shape/slices';
 import type { Head, Shape, Trunk } from './types';
+
+/** The rows laid between two pauses: about a millisecond close. */
+const ROWS = 8;
 
 /**
  * The head, on the trunk's last row, then the face's pieces: marks far, the eyes, the lids, the
  * teeth and the ears near and close.
  */
-export const head = (s: Shape, { T, N }: Trunk) => {
+export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
   const { tier, uvs } = s;
   // The head, from the trunk's last row (the neck) to a point at the crown. Its first ring has
   // twice the neck's sides, on the neck's angles and between them (2.5 times close, for the
@@ -78,6 +82,9 @@ export const head = (s: Shape, { T, N }: Trunk) => {
     y = key ?? y;
     if (y > CROWN - 0.003) {
       break;
+    }
+    if (rows.length % ROWS == 0) {
+      yield;
     }
     const yr = y;
     const ramp = clamp((yr - NECK_Y) / 0.025);
@@ -181,7 +188,9 @@ export const head = (s: Shape, { T, N }: Trunk) => {
   if (!fine) {
     marks(hd);
   } else {
+    yield;
     eyes(hd);
+    yield;
     ears(hd);
   }
-};
+}

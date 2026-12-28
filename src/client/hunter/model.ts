@@ -10,13 +10,18 @@ import { laserMount, shoulderLaser } from './model/laser';
 import { legKit } from './model/legs';
 import { belt, shoulderPlates } from './model/torso';
 import type { Model } from './model/types';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 
 /** The Hunter's parts at `lod`; `talon`, his zombie's: talons on his hands. */
-export function hunter(lod: 0 | 1 | 2, talon = false) {
-  const at = lod + 3 * +talon;
-  if (built[at]) {
-    return built[at]!;
-  }
+export const hunter = (lod: 0 | 1 | 2, talon = false): Parts =>
+  built[lod + 3 * +talon] ?? whole(hunting(lod, talon));
+/** hunter(), in slices: some 200 ms near. */
+export const hunting = (lod: 0 | 1 | 2, talon = false): Slices<Parts> =>
+  kept(built, lod + 3 * +talon, () => sculpting(lod, talon));
+
+type Parts = Record<string, number[]>;
+function* sculpting(lod: 0 | 1 | 2, talon: boolean): Slices<Parts> {
   const parts: Record<string, number[]> = {};
   // The order of the calls is the order of the parts, which fit() and the renderer walk.
   const m: Model = { lod, parts, out: [] };
@@ -27,28 +32,41 @@ export function hunter(lod: 0 | 1 | 2, talon = false) {
   const spotFaces: [number, number][] = [];
   const claws: [number[], number[]] = [[], []];
   const marine = [chestFaces, swordArm, armFaces, spotFaces] as const;
-  parts['Marine anatomy'] = marineBuild(lod, ...marine, talon, claws);
+  parts['Marine anatomy'] = yield* marineBuild(lod, ...marine, talon, claws);
+  yield;
   maskLining(m);
   dreads(m);
+  yield;
   harpoonHarness(m);
   cuffs(m);
-  const bootCentres = legKit(m);
+  yield;
+  const bootCentres = yield* legKit(m);
+  yield;
   helmet(m);
+  yield;
   const skin = parts['Marine anatomy'];
-  shoulderPlates(m, chestFaces);
+  yield* shoulderPlates(m, chestFaces);
+  yield;
   belt(m);
   bladeMount(m);
-  laserMount(m);
+  yield;
+  yield* laserMount(m);
+  yield;
   shoulderLaser(m);
+  yield;
   harpoon(m);
+  yield;
   flyingDisc(m);
+  yield;
   fit(lod && talon ? { ...parts, Talons: claws[0], 'Talon stubs': claws[1] } : parts, bootCentres);
   if (claws[0].length) {
     [parts['Talons'], stubs[lod]] = claws;
   }
   if (lod) {
-    chestDetails(m, chestFaces, armFaces, spotFaces);
+    yield;
+    yield* chestDetails(m, chestFaces, armFaces, spotFaces);
+    yield;
   }
   parts['Right arm'] = splitArm(skin, swordArm);
-  return (built[at] = parts);
+  return parts;
 }

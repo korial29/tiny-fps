@@ -3,15 +3,18 @@
 // once, which draws as the bare body does.
 import { LIMB } from '../../shared/types';
 import { REGION } from '../skin/head';
-import { SHRED, body, normals, sever } from '../skin/pose';
+import { bodied, normals } from '../skin/pose';
+import { severing, shredding } from '../skin/severed';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 import type { Skin } from '../skin/lofts';
 import { along } from './cloth';
 import type { Hang } from './data';
 import { LEATHER, LOOSE, RUBBER, TROUSERS, WEBBING, YOKE, YOKE_FOOT } from './data';
 import { bared, joined, sew } from './sew';
 
-/** The skin `s` with its cloth hanging `hang` (LOOSE) off the body, its own vertices and triangles otherwise. */
-export const loose = (s: Skin, hang: Hang = LOOSE): Skin => {
+/** In slices, the skin `s` with its cloth hanging `hang` (LOOSE) off the body, its own vertices and triangles otherwise. */
+export function* loose(s: Skin, hang: Hang = LOOSE): Slices<Skin> {
   const v = s.v.slice();
   const at = s.u ?? s.v;
   const { JACKET, PANTS, BELT, STRIPE, STRIPE_LOW } = REGION;
@@ -24,6 +27,7 @@ export const loose = (s: Skin, hang: Hang = LOOSE): Skin => {
     const l = s.l![Math.floor(h / 3)];
     by[k] = by[k] < 0 ? l : Math.min(by[k], l);
   });
+  yield;
   const moved = new Uint8Array(s.w.length);
   for (let k = 0; k < s.w.length; k++) {
     if (fixed[k] || by[k] < 0 || by[k] == LIMB.HEAD) {
@@ -36,11 +40,13 @@ export const loose = (s: Skin, hang: Hang = LOOSE): Skin => {
     }
     moved[k] = 1;
   }
+  yield;
   const fresh = v.slice();
   normals(s, fresh);
+  yield;
   moved.forEach((m, k) => m && v.set(fresh.subarray(k * 6 + 3, k * 6 + 6), k * 6 + 3));
   return { ...s, v, u: at };
-};
+}
 
 /**
  * The own eye's body with its shoulders in the yoke's colour: the yoke itself would come in front
@@ -60,25 +66,35 @@ const yoked = (s: Skin): Skin => {
 
 const made: Skin[] = [];
 /** The uniformed marine at a level of detail (body()'s) in his build. Built once. */
-export const fatigues = (lod: number, build = 0): Skin => {
-  const k = lod + 4 * build;
-  if (!made[k]) {
-    const bare = loose(body(lod, build));
+export const fatigues = (lod: number, build = 0): Skin =>
+  made[lod + 4 * build] ?? whole(fatigued(lod, build));
+/** fatigues(), in slices. */
+export const fatigued = (lod: number, build = 0): Slices<Skin> =>
+  kept(made, lod + 4 * build, function* () {
+    const bare = yield* loose(yield* bodied(lod, build));
+    yield;
     const s = lod == 2 ? yoked(bare) : bare;
-    made[k] = joined(bared(s, lod), sew(s, lod));
-  }
-  return made[k];
-};
+    const left = yield* bared(s, lod);
+    yield;
+    const add = yield* sew(s, lod);
+    yield;
+    return joined(left, add);
+  });
 
 const halves: Skin[][] = [];
 /** cut()'s two halves of the uniformed marine. Built once. */
 export const fatiguesCut = (lod: number, limb: number, build = 0): Skin[] =>
-  (halves[(lod + 4 * build) * 8 + limb] ??= sever(fatigues(lod, build), limb));
+  halves[(lod + 4 * build) * 8 + limb] ?? whole(fatiguesCutting(lod, limb, build));
+/** fatiguesCut(), in slices. */
+export const fatiguesCutting = (lod: number, limb: number, build = 0): Slices<Skin[]> =>
+  kept(halves, (lod + 4 * build) * 8 + limb, function* () {
+    return yield* severing(yield* fatigued(lod, build), limb);
+  });
 
 const trunks: Skin[] = [];
 /** trunk()'s of the uniformed marine. Built once. */
 export const fatiguesTrunk = (lod: number, build = 0): Skin =>
-  (trunks[lod + 4 * build] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], fatigues(lod, build)));
+  (trunks[lod + 4 * build] ??= whole(shredding(fatigues(lod, build))));
 
 /** The uniform's own colours over a marine's palette: the trousers, the webbing, the boots and their soles. */
 export const dye = (colors: number[][]) => {

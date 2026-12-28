@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
+import { createEffects } from '../play/effects';
 import { createRenderer } from '../render';
 import { ROOM, fakeGl, resize, rig as gl } from '../renderer.moon.setup';
 import { animate } from '../soldier/animate';
@@ -57,6 +58,52 @@ describe('a roster runner, fitted at load (Renderer.wear(), soldier/rehearse.ts 
       expect([store.used, store.filled]).toEqual([texels, meshes]);
     },
   );
+
+  it('builds nothing of a Hunter or a ninja who joins, in the roster\u2019s task nor in the next frame', () => {
+    // 2026-12-27: his pieces froze the frame of everyone in the match for 0.7 s (late/wardrobe.ts).
+    // The slices that would follow are left out.
+    vi.stubGlobal('scheduler', { postTask: () => Promise.resolve() });
+    const rd = createRenderer(gl.canvas, ROOM);
+    const at = (id: number): PlayerState => ({
+      ...STILL,
+      ...{ id, x: 1, y: 0, z: id - 40, vy: 0, yaw: 0, pitch: 0, ground: true, ammo: 1 },
+    });
+    const [red, man] = ['#e23b3b', { role: ROLE.MARINE }];
+    const wear = (looks: [number, Choice][]) =>
+      rd.wear(
+        new Map(looks.map(([id]) => [id, 0])),
+        new Map(looks),
+        new Map(looks.map(([id]) => [id, red])),
+        { id: 31, worn: () => {} },
+      );
+    const draw = (...ids: number[]) =>
+      expect(
+        rd.frame(
+          [1, 1.6, 1],
+          0,
+          0,
+          ids.map(at),
+          new Map(ids.map(id => [id, red])),
+          createEffects(),
+          [],
+        ),
+      ).toBe(true);
+    wear([
+      [31, man],
+      [32, man],
+    ]);
+    draw(32);
+    const before = [store.used, store.filled];
+    wear([
+      [31, man],
+      [32, man],
+      [33, { role: ROLE.HUNTER }],
+      [34, { role: ROLE.NINJA }],
+    ]);
+    expect([store.used, store.filled]).toEqual(before);
+    draw(32, 33, 34);
+    expect([store.used, store.filled]).toEqual(before);
+  });
 
   it('builds no ninja hand near at any step of its curl, cupped or not, nor close in a held grip', () => {
     const rd = createRenderer(gl.canvas, ROOM);

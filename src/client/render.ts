@@ -7,7 +7,6 @@
 // turns it into the picture on the canvas. No DOM beyond the canvas.
 import { placePieces } from './render/pieces';
 import { createInstanced } from './render/instanced/instanced';
-import { ROLE } from '../shared/kit';
 import { clamp } from '../shared/maths/clamp';
 import { altitude } from '../shared/ship/pilot';
 import type { World } from '../shared/world';
@@ -37,15 +36,15 @@ import { BARE } from './render/scene';
 import { createOverheadPass } from './render/cut/pass';
 import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
-import { backing, outfit, through, warmSteps } from './render/shots';
+import { backing, through, warmSteps } from './render/shots';
 import { createBuffers, tailOf } from './render/buffers';
 import { createFill } from './render/fill';
 import { createPrey } from './render/prey/prey';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
-import { createRgb } from './render/colour';
-import { VISION, createPrograms } from './render/programs';
+import { createWardrobe } from './render/late/wardrobe';
+import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
 import { createOffscreen } from './render/targets';
@@ -94,8 +93,6 @@ export const createRenderer = (
   if (warm) {
     warmSteps(undefined, false, world.def).forEach(through);
   }
-  /** Another build's skins and armour, as a runner of it comes (wear()). */
-  const dressed = (build: number) => outfit(build).forEach(through);
   const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
   const drawn = sceneryOf(world, d);
@@ -153,12 +150,8 @@ export const createRenderer = (
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
-  /** The runners fitted (wear()), and the levels still to draw, a frame each once the match runs. */
-  const fitted = new Set<string>();
-  const fits: (() => void)[] = [];
-  const fitRgb = createRgb();
-  /** A frame of the match was drawn, not a portrait's. */
-  let started = false;
+  /** What the roster's players are drawn in, built at once before the match and a slice a frame in it. */
+  const late = createWardrobe(S, world, P);
   /** The last anti-aliasing mode asked for (Renderer.aa()), set once its pass is in. */
   let smoothing = Promise.resolve();
   /** A page's overhead camera's work in each frame (overhead.ts): the sun, the fog, the cut-away. */
@@ -183,8 +176,7 @@ export const createRenderer = (
     ) {
       // A portrait's frame (S.posing) is not the match's.
       if (!S.posing) {
-        started = true;
-        fits.shift()?.();
+        late.frame();
       }
       const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
       const [cw, ch] = backing(css.width, css.height, devicePixelRatio);
@@ -505,37 +497,7 @@ export const createRenderer = (
         ) as Vec3)
       );
     },
-    wear: (b, l = new Map(), colors) => {
-      [S.builds, S.looks] = [b, l];
-      // Her skins and their armour now, as the man's are built at the start: not in a frame of the match.
-      new Set(b.values()).forEach(k => k && dressed(k));
-      // Each runner's own pieces, of every class (soldier/rehearse.ts fitting(); the user,
-      // 2026-12-18): before the match all at once, and for one who joins it a level a frame.
-      for (const [id, look] of colors ? l : []) {
-        const color = colors!.get(id);
-        const key = `${id} ${b.get(id) ?? 0} ${color} ${JSON.stringify(look)}`;
-        if (color && !fitted.has(key)) {
-          fitted.add(key);
-          const { helmets = false, armor } = world.def;
-          fits.push(...arms.fitting(id, b.get(id) ?? 0, look, fitRgb(color), helmets, !!armor));
-        }
-      }
-      if (!started) {
-        fits.splice(0).forEach(f => f());
-      }
-      for (const look of l.values()) {
-        // The programs of their vision, linked now rather than on the frame it is switched on.
-        if (look.role === ROLE.XENO || look.role === ROLE.HUNTER) {
-          P.prime(VISION);
-        }
-      }
-      for (const look of l.values()) {
-        if (look.role === ROLE.HUNTER) {
-          arms.warmHunter();
-          break;
-        }
-      }
-    },
+    wear: (b, l = new Map(), colors, own) => late.wear(b, l, colors, own),
     pin: (id, f, curls, trophy) => {
       const r = S.runners.get(id);
       if (r) {
@@ -593,11 +555,20 @@ export const createRenderer = (
         )
         .then(s => T.antialias(mode, s))),
     destroy() {
+      late.stop();
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
-  const portrait = createPortrait({ canvas, size, S, T, sunDir, frame: api.frame });
+  const portrait = createPortrait({
+    canvas,
+    size,
+    S,
+    T,
+    sunDir,
+    frame: api.frame,
+    posable: late.posable,
+  });
   return api;
 };

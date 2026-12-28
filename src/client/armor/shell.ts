@@ -45,8 +45,10 @@ import {
 
 // The names importers take from here.
 export { DOME, SLIM, SWELL } from './data/shell';
-import { BUST, BUST_Y, body } from '../skin/pose';
+import { BUST, BUST_Y, bodied } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
+import { whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 import { TURN } from './types';
 import type { Corner, Moulded, Shell } from './types';
 import { PART, smooth, twin } from './regions/types';
@@ -67,6 +69,8 @@ export const shaped = (g: Region, s: Skin): Region =>
 export { bell };
 
 const shells = new Map<number, Shell>();
+/** Points shelling() fits between two pauses. */
+const POINTS = 800;
 
 /** The fit's terms: even powers of the angle round the axis by powers of the height. */
 const [POW_A, POW_Y] = [4, 5];
@@ -136,13 +140,17 @@ const rawR = (b: number, gi: number, w: number[], a: number, y: number) => {
  * all over its trunk's triangles, the corners and between them, the bust taken off, fitted by least
  * squares; then OFF clear of the region's points but the closest CLEAR of them.
  */
-const shellOf = (b: number, gi: number): Shell => {
+const shellOf = (b: number, gi: number): Shell =>
+  shells.get(b * REGIONS.length + gi) ?? whole(shelling(b, gi));
+/** shellOf(), in slices: cooking() has them fitted before it cuts. */
+export function* shelling(b: number, gi: number): Slices<Shell> {
   const key = b * REGIONS.length + gi;
   const had = shells.get(key);
   if (had) {
     return had;
   }
-  const { t, l, u, v: own } = body(1, b);
+  const { t, l, u, v: own } = yield* bodied(1, b);
+  yield;
   const v = u ?? own;
   const W = [
     [1, 0, 0],
@@ -178,7 +186,10 @@ const shellOf = (b: number, gi: number): Shell => {
   const M = POW_A * POW_Y;
   const A = Array.from({ length: M }, () => new Array<number>(M + 1).fill(0));
   const e = new Array<number>(M).fill(0);
-  for (const [x, y, z, nz] of pts) {
+  for (const [i, [x, y, z, nz]] of pts.entries()) {
+    if (i % POINTS == 0) {
+      yield;
+    }
     const [a, r] = polar(z0, x, z);
     if (Math.abs(a) < FIT) {
       const f = e.map((_, p) => {
@@ -195,6 +206,7 @@ const shellOf = (b: number, gi: number): Shell => {
       }
     }
   }
+  yield;
   // Gauss-Jordan with partial pivoting.
   for (let p = 0; p < M; p++) {
     let m = p;
@@ -224,7 +236,7 @@ const shellOf = (b: number, gi: number): Shell => {
   const shell = { z0, w, clear: over[Math.floor(over.length * CLEAR)] + OFF };
   shells.set(key, shell);
   return shell;
-};
+}
 
 /**
  * A moulded plate (the user, 2026-11-12: the chest uneven, as the plate followed every facet of the

@@ -8,8 +8,13 @@ import { REGIONS } from './regions/table';
 import { COVER } from './regions/types';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 import { ASTRO, BREAST, MARINE, OWN } from './details';
 import { ACCENT, DARK_PLATE, DARK_SCRATCH, LIGHT_PLATE, WALL_SHADE } from './data/plates';
+
+/** Triangles partial() and shared() go through between two pauses: a millisecond or two. */
+const [SLICE, CORNERS] = [4000, 500];
 
 const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
 
@@ -51,11 +56,14 @@ const wearing = (
  * The recipe of a part of a body (Skin.of), out of the whole body's `r`: what is cut out of the skin
  * triangles the part kept. Cooked anew, it stalled the frame a limb came off by up to half a second.
  */
-const partial = (r: Recipe, { s, k }: NonNullable<Skin['of']>): Recipe => {
+function* partial(r: Recipe, { s, k }: NonNullable<Skin['of']>): Slices<Recipe> {
   const to = new Int32Array(s.t.length / 3).fill(-1);
   k.forEach((was, i) => was >= 0 && (to[was] = i));
   const out: Recipe = { c: [], t: [], on: [] };
   for (let i = 0, ci = 0; i < r.t.length; i += TRI, ci += 3 * CORNER) {
+    if (i % (SLICE * TRI) == 0) {
+      yield;
+    }
     const now = to[r.c[ci]];
     if (now < 0) {
       continue;
@@ -69,13 +77,17 @@ const partial = (r: Recipe, { s, k }: NonNullable<Skin['of']>): Recipe => {
     }
   }
   return out;
-};
+}
+/** partial(), once the whole body's recipe is there. */
+function* parting(of: NonNullable<Skin['of']>, fine: boolean): Slices<Recipe> {
+  while (preparing(of.s, fine)) {
+    yield;
+  }
+  return yield* partial(recipes[+fine].get(of.s)!, of);
+}
 
 /** The recipes under way (preparing()), by skin, not `fine` then `fine`. */
-const cooks = [
-  new WeakMap<Skin, Generator<undefined, Recipe, undefined>>(),
-  new WeakMap<Skin, Generator<undefined, Recipe, undefined>>(),
-];
+const cooks = [new WeakMap<Skin, Slices<Recipe>>(), new WeakMap<Skin, Slices<Recipe>>()];
 
 /**
  * Takes the recipe of the armour on `s` a slice further (cooking()): true while there is more to
@@ -85,16 +97,9 @@ export const preparing = (s: Skin, fine: boolean): boolean => {
   if (recipes[+fine].has(s)) {
     return false;
   }
-  if (s.of) {
-    const more = preparing(s.of.s, fine);
-    if (!more) {
-      recipes[+fine].set(s, partial(recipes[+fine].get(s.of.s)!, s.of));
-    }
-    return more;
-  }
   let g = cooks[+fine].get(s);
   if (!g) {
-    cooks[+fine].set(s, (g = cooking(s, fine)));
+    cooks[+fine].set(s, (g = s.of ? parting(s.of, fine) : cooking(s, fine)));
   }
   const n = g.next();
   if (n.done) {
@@ -139,12 +144,15 @@ const wearerOf = (ninja: boolean, astro: boolean, bare: boolean, cover: number) 
   +ninja | (+astro << 1) | (+bare << 2) | (cover << 3);
 
 /** The triangles `list` of a recipe and their distinct corners, as armor() reads them (Shared), not painted yet. */
-const shared = (c: number[], t: number[], list: Int32Array): Shared => {
+function* shared(c: number[], t: number[], list: Int32Array): Slices<Shared> {
   const seen = new Map<string, number>();
   const o: number[] = [];
   const g: number[] = [];
   const x = new Int32Array(list.length * 3);
   for (let n = 0; n < list.length; n++) {
+    if (n % CORNERS == CORNERS - 1) {
+      yield;
+    }
     const i = list[n];
     const turn = t[i + 4] & (TURN * 7);
     for (let j = 0, ci = (i / TRI) * 3 * CORNER; j < 3; j++, ci += CORNER) {
@@ -175,28 +183,35 @@ const shared = (c: number[], t: number[], list: Int32Array): Shared => {
     tint: new Float64Array(list.length * 4),
     by: [],
   };
-};
+}
 
 /** The distinct corners of what a wearer has of the recipe `r` (wornOf()), made on his first frame or at load (dressing()). */
 const cornersOf = (r: Recipe, list: Int32Array, wearer: number): Shared =>
-  ((r.s ??= [])[wearer] ??= shared(r.c, r.t, list));
+  (r.s ??= [])[wearer] ?? whole(cornering(r, list, wearer));
+/** cornersOf(), in slices. */
+const cornering = (r: Recipe, list: Int32Array, wearer: number): Slices<Shared> =>
+  kept((r.s ??= []), wearer, () => shared(r.c, r.t, list));
 
 /**
  * What armor() keeps of a wearer besides the recipe: his triangles and their distinct corners. The
  * own body's close ones took some 40 ms of the first frame in his eyes (the tactics' first Tab,
- * 2026-12-24): a step of the renderer's warm-up (render/shots.ts warmSteps()).
+ * 2026-12-24): a step of the renderer's warm-up (render/shots.ts warmSteps()), in slices.
  */
-export const dressing = (
+export function* dressing(
   s: Skin,
   fine: boolean,
   ninja: boolean,
   astro: boolean,
   bare: boolean,
   cover: number = COVER.ALL,
-) => {
+): Slices<void> {
+  while (preparing(s, fine)) {
+    yield;
+  }
   const [r, list] = wornOf(s, fine, ninja, astro, bare, cover);
-  cornersOf(r, list, wearerOf(ninja, astro, bare, cover));
-};
+  yield;
+  yield* cornering(r, list, wearerOf(ninja, astro, bare, cover));
+}
 
 /** The colours of the triangles `list` into `S.tint`: nothing to do while the wearer keeps his. */
 const paint = (

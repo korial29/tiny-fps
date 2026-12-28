@@ -8,6 +8,7 @@ import { inv } from '../body/constants';
 import { JOINT as J, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { ease } from '../shape/ease';
+import type { Slices } from '../shape/slices';
 import { DRAPE } from './data/hair';
 import { HUNTER_REST } from './rest';
 
@@ -21,8 +22,11 @@ export interface Trunk {
 /** The parts whose outside it is: the skin, and the armour that lies on it. */
 const SOLID = /^(Marine anatomy|Right arm|Shoulder plates|Rib guard)$/;
 
-/** Samples of the surface of `parts` above `floor`, about `step` apart, none twice: x, y, z and the normal of each. */
-const samples = (parts: Record<string, number[]>, floor: number, step: number): number[] => {
+/** Triangles sampled and samples spread between two pauses. */
+const [FACES, SPREAD, OPENED] = [600, 800, 15000];
+
+/** In slices, samples of the surface of `parts` above `floor`, about `step` apart, none twice: x, y, z and the normal of each. */
+function* samples(parts: Record<string, number[]>, floor: number, step: number): Slices<number[]> {
   const out: number[] = [];
   const seen = new Set<number>();
   for (const [name, v] of Object.entries(parts)) {
@@ -30,6 +34,9 @@ const samples = (parts: Record<string, number[]>, floor: number, step: number): 
       continue;
     }
     for (let i = 0; i < v.length; i += 3 * STRIDE) {
+      if (i % (3 * STRIDE * FACES) == 0) {
+        yield;
+      }
       const [a, b, c] = [i, i + STRIDE, i + 2 * STRIDE];
       if (Math.max(v[a + 1], v[b + 1], v[c + 1]) < floor) {
         continue;
@@ -61,10 +68,10 @@ const samples = (parts: Record<string, number[]>, floor: number, step: number): 
     }
   }
   return out;
-};
+}
 
-/** The trunk of the finished `parts` (hunter()). */
-export const trunkOf = (parts: Record<string, number[]>): Trunk => {
+/** In slices, the trunk of the finished `parts` (hunter()). */
+export function* trunkOf(parts: Record<string, number[]>): Slices<Trunk> {
   const { cell, low, high, reach, far } = DRAPE;
   const size = high.map((v, k) => Math.ceil((v - low[k]) / cell) + 1) as Trunk['size'];
   const [nx, ny, nz] = size;
@@ -73,7 +80,7 @@ export const trunkOf = (parts: Record<string, number[]>): Trunk => {
   const d = new Float32Array(count).fill(far);
   /** The square of how far the nearest sample of the surface is from each point, in cells. */
   const near = new Float32Array(count).fill(reach * reach);
-  const at = samples(parts, low[1], 0.7 * cell);
+  const at = yield* samples(parts, low[1], 0.7 * cell);
   // The neck's opening, closed: its hollow is no way into him.
   const { lid } = DRAPE;
   for (let x = -lid.wide; x <= lid.wide; x += cell) {
@@ -84,6 +91,9 @@ export const trunkOf = (parts: Record<string, number[]>): Trunk => {
     }
   }
   for (let i = 0; i < at.length; i += 6) {
+    if (i % (6 * SPREAD) == 0) {
+      yield;
+    }
     const [px, py, pz] = [
       (at[i] - low[0]) / cell,
       (at[i + 1] - low[1]) / cell,
@@ -110,6 +120,7 @@ export const trunkOf = (parts: Record<string, number[]>): Trunk => {
       }
     }
   }
+  yield;
   // What the samples did not reach is out of him if it is open to the grid's sides, else deep in him.
   const open: number[] = [];
   const free = new Uint8Array(count);
@@ -125,7 +136,11 @@ export const trunkOf = (parts: Record<string, number[]>): Trunk => {
       visit(nx - 1 + nx * y + layer * z);
     }
   }
+  let opened = 0;
   for (let o = open.pop(); o !== undefined; o = open.pop()) {
+    if (++opened % OPENED == 0) {
+      yield;
+    }
     const [x, y] = [o % nx, Math.floor(o / nx) % ny];
     for (const [ok, by] of [
       [x > 0, -1],
@@ -146,7 +161,7 @@ export const trunkOf = (parts: Record<string, number[]>): Trunk => {
     }
   }
   return { low: sub(low as Vec3, HUNTER_REST[J.CHEST]), size, d };
-};
+}
 
 /** Into `out`, the way out of the trunk at (x, y, z) of the chest's frame, of length 1, and how far out of it that is. */
 export const outOf = (t: Trunk, x: number, y: number, z: number, out: Float64Array): void => {

@@ -1,9 +1,5 @@
-export const linkProgram = (
-  gl: WebGL2RenderingContext,
-  vert: string,
-  frag: string,
-  names: string[],
-) => {
+/** A program given to the driver to compile and link: nothing asked of it yet, which would wait for it. */
+export const startProgram = (gl: WebGL2RenderingContext, vert: string, frag: string) => {
   const prog = gl.createProgram();
   for (const [type, src] of [
     [gl.VERTEX_SHADER, vert],
@@ -15,8 +11,26 @@ export const linkProgram = (
     gl.attachShader(prog, sh);
   }
   gl.linkProgram(prog);
+  return prog;
+};
+
+/** Where the uniforms `names` are in `prog`: waits until it is linked. */
+export const uniformsOf = (
+  gl: WebGL2RenderingContext,
+  prog: WebGLProgram,
+  names: string[],
+): Record<string, WebGLUniformLocation> =>
+  Object.fromEntries(names.map(n => [n, gl.getUniformLocation(prog, n)!]));
+
+export const linkProgram = (
+  gl: WebGL2RenderingContext,
+  vert: string,
+  frag: string,
+  names: string[],
+) => {
+  const prog = startProgram(gl, vert, frag);
   gl.useProgram(prog);
-  return [prog, Object.fromEntries(names.map(n => [n, gl.getUniformLocation(prog, n)!]))] as const;
+  return [prog, uniformsOf(gl, prog, names)] as const;
 };
 
 /**

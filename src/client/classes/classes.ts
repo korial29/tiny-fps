@@ -2,8 +2,15 @@
 // built once, and the code that poses them each frame, gathered from the files that declare them.
 // Nothing in the entry imports this file but as a type: whatever it reaches only through here
 // stays out of the entry. What the simulation, the prediction or combat/ use stays in the entry.
-import { dyed, garb, garbCut, garbTrunk, garbUnder } from '../ninja/garb/garb';
-import { dye, fatigues, fatiguesCut, fatiguesTrunk } from '../fatigues/fatigues';
+import { dyed, garb, garbCut, garbCutting, garbTrunk, garbUnder, garbed } from '../ninja/garb/garb';
+import {
+  dye,
+  fatigued,
+  fatigues,
+  fatiguesCut,
+  fatiguesCutting,
+  fatiguesTrunk,
+} from '../fatigues/fatigues';
 import { shuriken } from '../ninja/arms';
 import { newWind, windOn } from '../ninja/clock';
 import { BALL } from '../ninja/bomb/motions';
@@ -34,7 +41,15 @@ import { blades, drape } from '../ninja/sash';
 import { scarf } from '../ninja/scarf';
 import { tekko } from '../ninja/tekko';
 import { slideBlades } from '../hunter/rest';
-import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
+import {
+  blendHunter,
+  folded,
+  handsFree,
+  hunterPose,
+  hunterRig,
+  rigging,
+  unfold,
+} from '../hunter/animation';
 import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
 import { hinged } from '../body/wield';
@@ -44,7 +59,7 @@ import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { stubs } from '../hunter/marine';
 import { stripSwing, stripTurns } from '../hunter/strip';
-import { hunter } from '../hunter/model';
+import { hunter, hunting } from '../hunter/model';
 import { bareHead, bareLife } from '../hunter/model/bare';
 import { drawHair, swung } from '../hunter/hair';
 import { lids, regard } from '../hunter/regard';
@@ -110,7 +125,14 @@ export const classes = {
     dress,
     dressedOf,
     // His trousers and sleeves, on his skin.
-    garb: { body: garb, cut: garbCut, trunk: garbTrunk, under: garbUnder, dye: dyed },
+    garb: {
+      body: garb,
+      cut: garbCut,
+      trunk: garbTrunk,
+      under: garbUnder,
+      dye: dyed,
+      slices: { body: garbed, cut: garbCutting },
+    },
     kote,
     mask,
     pads,
@@ -236,6 +258,7 @@ export const classes = {
     drawHarpoon,
     harpoonFeed,
     hunter,
+    hunting,
     hunterHarpoon,
     repeaterAll,
     repeaterMuzzle,
@@ -254,6 +277,7 @@ export const classes = {
     hunterPose,
     kneeCap,
     hunterRig,
+    rigging,
     stubs,
     raise: raiseLaser,
     settle,
@@ -264,7 +288,13 @@ export const classes = {
     unfold,
   },
   // The marine's combat uniform, where he has no plates.
-  fatigues: { body: fatigues, cut: fatiguesCut, trunk: fatiguesTrunk, dye },
+  fatigues: {
+    body: fatigues,
+    cut: fatiguesCut,
+    trunk: fatiguesTrunk,
+    dye,
+    slices: { body: fatigued, cut: fatiguesCutting },
+  },
   // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
   // the zombie's rise: through here, or the files they come from would be counted in it too.
   poses: {

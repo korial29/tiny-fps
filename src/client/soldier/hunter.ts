@@ -8,8 +8,9 @@ import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
-import { husk } from '../skin/gash';
-import { trunk } from '../skin/pose';
+import { husking } from '../skin/gash';
+import { shredded } from '../skin/severed';
+import { sliced } from '../shape/slices';
 import type { Look } from './types';
 import { ID, ORIGIN, mesh } from '../render/store';
 import { scratch } from '../verts';
@@ -21,22 +22,25 @@ export { HUNTER_GEAR } from './data/hunter';
 export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
 /** The far level leaves out the dreadlocks and the visor grille. */
-export const hunterPieces = (
+export const hunterPieces = (...of: Pieces) => kit.hunter.hunterRig(...rigOf(...of));
+type Pieces = [
   lod: HunterLod,
-  talon = false,
-  cover: number = COVER.ALL,
+  talon?: boolean,
+  cover?: number,
   /** Without his helmet (Look.bare): his own head, whatever the helmet's piece says. */
-  bare = false,
-) =>
-  kit.hunter.hunterRig(
+  bare?: boolean,
+];
+/** hunterRig()'s arguments for them. */
+const rigOf = (...[lod, talon = false, cover = COVER.ALL, bare = false]: Pieces) =>
+  [
     lod,
-    name =>
+    (name: string) =>
       (lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille')) ||
       !hunterWears(name, cover),
     talon,
     bare ? cover & ~COVER.HEAD : cover,
     bare,
-  );
+  ] as const;
 /** Each piece's key in the store, made once: a Hunter has some forty pieces a frame. */
 const hunterKeys = new WeakMap<HunterPiece, string>();
 export const hunterKey = (
@@ -86,33 +90,42 @@ let hunterWarmed = false;
 let hunterPictured = false;
 
 /** Build and index the Hunter models before they can be drawn during a match. */
-export const warmHunter = () => hunterSteps().forEach(step => step());
-
-/** His pieces at the level `lod` (0 far, 1 near): some 100 ms each. */
-const pieceStep = (lod: 0 | 1, cover?: number, bare?: boolean) => () => {
-  for (const piece of hunterPieces(lod, false, cover, bare).pieces) {
-    mesh(hunterKey(lod, piece, cover, bare), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
-  }
+export const warmHunter = () => hunterSteps().forEach(finish);
+/** Runs a step to its end. */
+const finish = (step: () => boolean | void) => {
+  while (step()) {}
 };
+
+/** His pieces at the level `lod` (0 far, 1 near), in slices: some 300 ms near. */
+const pieceStep = (lod: 0 | 1, cover?: number, bare?: boolean) =>
+  sliced(function* () {
+    for (const piece of (yield* kit.hunter.rigging(...rigOf(lod, false, cover, bare))).pieces) {
+      yield;
+      mesh(hunterKey(lod, piece, cover, bare), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
+    }
+  });
 
 /** His repeater's pieces. */
-const repeaterStep = () => {
+const repeaterStep = sliced(function* () {
   for (const [key, vertices] of kit.hunter.repeaterAll()) {
+    yield;
     mesh(key, o => placeHunterPart(o, vertices, ORIGIN, ID));
   }
-};
+});
 
 /**
  * His harpoon's shell, slide and stock, far, near and in his own hands (2), not on the frame it
  * first comes to hand (the user, 2026-12-18).
  */
-const harpoonStep = () =>
-  ([0, 1, 2] as const).forEach(lod =>
-    scratch(v => kit.hunter.drawHarpoon(v, lod, ORIGIN, AXES, 1, 1, true, 1, [])),
-  );
+const harpoonStep = sliced(function* () {
+  for (const lod of [0, 1, 2] as const) {
+    scratch(v => kit.hunter.drawHarpoon(v, lod, ORIGIN, AXES, 1, 1, true, 1, []));
+    yield;
+  }
+});
 
-/** warmHunter() a level at a time, a step each (render.ts warmSteps()): some 150 ms each on an M2. */
-export const hunterSteps = (): (() => void)[] =>
+/** warmHunter() a level at a time, a step each in slices (render.ts warmSteps()). */
+export const hunterSteps = (): (() => boolean | void)[] =>
   hunterWarmed
     ? []
     : [
@@ -122,13 +135,26 @@ export const hunterSteps = (): (() => void)[] =>
         // in the frame of the first.
         // A level a step: the four husks in one took over a second, a task the character screen,
         // drawn by then, would freeze for (hud/lobby.ts).
-        ...[0, 1, 2, 3].map(lod => () => [0, 1].forEach(build => trunk(lod, build))),
-        ...[0, 1, 2, 3].map(lod => () => void husk(lod)),
+        ...[0, 1, 2, 3].map(lod =>
+          sliced(function* () {
+            yield* shredded(lod);
+            yield* shredded(lod, 1);
+          }),
+        ),
+        ...[0, 1, 2, 3].map(lod => sliced(() => husking(lod))),
         ...(hunterPictured ? [] : [harpoonStep]),
         () => {
           hunterWarmed = hunterPictured = true;
         },
       ];
+
+/** The pieces of the armour of `look` that hunterSteps() does not build: a rank's, or without his helmet (hunterPieces()'s `cover` and `bare`). */
+export const rankSteps = (look: Look): (() => boolean | void)[] => {
+  const cover = rankedOf(look.rank)?.cover ?? COVER.ALL;
+  return look.bare || cover !== COVER.ALL
+    ? ([0, 1] as const).map(lod => pieceStep(lod, cover, !!look.bare))
+    : [];
+};
 
 /** The ranked pictures' pieces already built (hunterPictureSteps()), by armour and bare head. */
 const ranked = new Set<string>();
@@ -141,7 +167,7 @@ const ranked = new Set<string>();
  * (`look`'s `rank` and `bare`): those pieces instead of the whole set's, which the rest of the
  * warm-up then builds.
  */
-export const hunterPictureSteps = (look?: Look): (() => void)[] => {
+export const hunterPictureSteps = (look?: Look): (() => boolean | void)[] => {
   const bare = !!look?.bare;
   const cover = rankedOf(look?.rank)?.cover ?? COVER.ALL;
   if (bare || cover !== COVER.ALL) {
@@ -168,7 +194,7 @@ export const hunterPictureSteps = (look?: Look): (() => void)[] => {
 };
 
 /** hunterPictureSteps() at once. */
-export const warmHunterPicture = (look?: Look) => hunterPictureSteps(look).forEach(step => step());
+export const warmHunterPicture = (look?: Look) => hunterPictureSteps(look).forEach(finish);
 
 /** A hand's talons `k` grown, between `stub` and `full`, vertex for vertex: one buffer, reused. */
 export const growing = (stub: number[], full: number[], k: number): number[] => {

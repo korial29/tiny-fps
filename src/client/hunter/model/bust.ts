@@ -6,6 +6,7 @@ import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
+import { whole } from '../../shape/slices';
 import { stature, strap } from '../constants';
 import { BUST, COLLAR, HEM } from '../data/face';
 import { net, yokeLift, yokeLine } from './net';
@@ -108,18 +109,20 @@ export function bust(
     }
   }
   m.parts['Chest net'] = parts['Chest net'].concat(
-    net(
-      shoulders,
-      faces,
-      ([x, y, z]) => ({
-        angle: Math.atan2(x, -z) / (2 * Math.PI),
-        // The shoulders are nearly level at the sides: longer cords there than their height gives.
-        y: y / stature + (0.4 + 8 * Math.abs(x)) * Math.max(0, y / stature - yokeLine(x)),
-        collar: Math.hypot(x / COLLAR.wide, z / COLLAR.deep) - 1 - COLLAR.band / 2,
-        low: 1,
-      }),
-      28,
-      18,
+    whole(
+      net(
+        shoulders,
+        faces,
+        ([x, y, z]) => ({
+          angle: Math.atan2(x, -z) / (2 * Math.PI),
+          // The shoulders are nearly level at the sides: longer cords there than their height gives.
+          y: y / stature + (0.4 + 8 * Math.abs(x)) * Math.max(0, y / stature - yokeLine(x)),
+          collar: Math.hypot(x / COLLAR.wide, z / COLLAR.deep) - 1 - COLLAR.band / 2,
+          low: 1,
+        }),
+        28,
+        18,
+      ),
     ),
   );
   // The spots stay on the skin; those of the stump go with it.

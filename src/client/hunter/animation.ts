@@ -17,6 +17,8 @@ import type { HunterStrip, Thighs } from './strip';
 import { CAP_BEND, PIT_BEND } from './data/animation';
 import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
+import { kept, whole } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
 export const unfold = (k: number, out: boolean, dt: number): number =>
@@ -241,15 +243,20 @@ const BARE_RIGS = 6 * 17;
  * His parts at `lod` with his bare head (model/bare.ts) for the helmet, its lining and the
  * dreadlocks, which it roots in his skull, and the bust under his neck (model/bust.ts).
  */
-export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => {
-  const parts = kit.hunter.hunter(lod, talon);
+export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> =>
+  whole(unmasking(lod, talon));
+/** unmasked(), in slices. */
+function* unmasking(lod: 0 | 1 | 2, talon = false): Slices<Record<string, number[]>> {
+  const parts = yield* kit.hunter.hunting(lod, talon);
+  yield;
   const head = kit.hunter.bareHead(lod);
+  yield;
   return {
     ...Object.fromEntries(Object.entries(parts).filter(([name]) => !HEAD_PARTS.test(name))),
     ...kit.hunter.bust(parts, head['Bare neck'], lod),
     ...head,
   };
-};
+}
 /** The bare neck's two bands (HunterBand), so it twists from the chest to the head without a seam. */
 const NECK_BONES = [
   [J.CHEST, J.NECK],
@@ -263,7 +270,7 @@ const hips = (parts: Record<string, number[]>) => {
   return thighsOf(parts['Marine anatomy'], (p, side) => shareOf(p, bend[+(side > 0)]));
 };
 /** The rigs by level of detail, his zombie's three levels on. */
-export const rigs: Partial<Record<number, HunterRig>> = {};
+export const rigs: HunterRig[] = [];
 
 /**
  * The Hunter cut into rigid pieces, one per joint (and shadow flag, and the stowed harpoon), so the runner's animated
@@ -271,19 +278,29 @@ export const rigs: Partial<Record<number, HunterRig>> = {};
  * far level, the triangles across a bend go to a blended band instead (BENDS).
  * `skip` leaves out parts (the far level's dreadlocks and grille); `talon`, his zombie's (hunter()).
  */
-export const hunterRig = (
+export const hunterRig = (...of: Rigged): HunterRig => rigs[rigAt(of)] ?? whole(rigging(...of));
+/** hunterRig(), in slices: some 300 ms near. */
+export const rigging = (...of: Rigged): Slices<HunterRig> =>
+  kept(rigs, rigAt(of), () => rigged(...of));
+
+/** Which rig: a level, the parts left out, his zombie's, the armour's pieces he has, and without his helmet. */
+type Rigged = [
   lod: 0 | 1 | 2,
-  skip: (name: string) => boolean = () => false,
-  talon = false,
+  skip?: (name: string) => boolean,
+  talon?: boolean,
   /** The armour pieces `skip` leaves him (COVER, armor/rank/): another rig per set, all by default. */
-  cover = 15,
+  cover?: number,
   /** Without his helmet: his own head in its place (model/face.ts), another rig again. */
-  bare = false,
-): HunterRig => {
-  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1)) + (bare ? BARE_RIGS : 0);
-  if (rigs[at]) {
-    return rigs[at]!;
-  }
+  bare?: boolean,
+];
+const rigAt = ([lod, , talon = false, cover = 15, bare = false]: Rigged) =>
+  lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1)) + (bare ? BARE_RIGS : 0);
+/** Triangles sorted between two pauses. */
+const SLICE = 400;
+
+function* rigged(
+  ...[lod, skip = () => false, talon = false, , bare = false]: Rigged
+): Slices<HunterRig> {
   const pieces = new Map<number, HunterPiece>();
   let life: HunterRig['life'];
   const nape = NECK_BONES.map(() => ({ vertices: [] as number[], w: [] as number[] }));
@@ -293,20 +310,22 @@ export const hunterRig = (
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  const parts = bare ? unmasked(lod, talon) : kit.hunter.hunter(lod, talon);
+  const parts = bare ? yield* unmasking(lod, talon) : yield* kit.hunter.hunting(lod, talon);
+  yield;
   if (bare) {
     const onHead = (v: number[]) =>
       v.map((x, i) => (i % STRIDE < 3 ? x - HUNTER_REST[J.HEAD][i % STRIDE] : x));
     life = {
-      ...(!skip('Dreads1') && { hair: hairOf(lod, parts) }),
+      ...(!skip('Dreads1') && { hair: yield* hairOf(lod, parts) }),
       eyes: onHead(parts['Bare eyes']),
       shut: onHead(kit.hunter.bareLife(lod).shut),
     };
   }
   if (!bare && lod && !skip('Dreads1')) {
     // The helmet's own hang and lie on his shoulders; far they are left out, or rigid on the head.
-    life = { hair: hairOf(lod, parts, true) };
+    life = { hair: yield* hairOf(lod, parts, true) };
   }
+  let sorted = 0;
   for (const [name, v] of Object.entries(parts)) {
     if (skip(name) || name === 'Bare eyes' || (life?.hair && name.startsWith('Dreads'))) {
       continue;
@@ -329,6 +348,9 @@ export const hunterRig = (
       continue;
     }
     for (let i = 0; i < v.length; i += 3 * STRIDE) {
+      if (++sorted % SLICE == 0) {
+        yield;
+      }
       const corners = [0, 1, 2].map(
         k => [v[i + k * STRIDE], v[i + k * STRIDE + 1], v[i + k * STRIDE + 2]] as Vec3,
       );
@@ -447,7 +469,8 @@ export const hunterRig = (
     }
   }
   const strips = [...pieces.values()].flatMap(piece => piece.strip ?? []);
-  return (rigs[at] = {
+  yield;
+  return {
     ...(life && { life }),
     ...(strips.length > 0 && { skirt: { strips, thighs: (thighs ??= hips(parts)) } }),
     pieces: [...pieces.keys()]
@@ -472,8 +495,8 @@ export const hunterRig = (
         })),
       )
       .filter(band => band.w.length > 0),
-  });
-};
+  };
+}
 
 /**
  * Where the Hunter's joints stand in the posed runner `pos`/`rot` (solve()): his own bones

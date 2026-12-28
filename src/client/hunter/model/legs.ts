@@ -4,14 +4,15 @@ import { graphite, leather } from '../constants';
 import { alloy, rim } from './constants';
 import { CAP, GREAVE_HEM } from '../data/legs';
 import type { Model, Surface } from './types';
+import type { Slices } from '../../shape/slices';
 import { armor, panel, part } from './surface';
 
 /** A plate's relief at `u` across it, brought down to `hem` along its two back edges. */
 const hemmed = (u: number, relief: number, hem: number) =>
   relief + (Math.min(relief, hem) - relief) * Math.abs(2 * u - 1) ** GREAVE_HEM.late;
 
-/** The leg kit, side by side; returns the boots' centres across, by side, for fit(). */
-export function legKit(m: Model) {
+/** In slices, the leg kit, side by side; returns the boots' centres across, by side, for fit(). */
+export function* legKit(m: Model): Slices<Record<number, number>> {
   const { lod, parts } = m;
   // Fit the kit to cross-sections of the actual leg at this level of detail.
   // Each ray meets the skin before the ankle straps or the cords stand off it.
@@ -22,6 +23,7 @@ export function legKit(m: Model) {
     sectors = [12, 24, 36][lod];
   const bootCentres: Record<number, number> = {};
   for (const side of [-1, 1]) {
+    yield;
     const centres: number[] = [];
     const radii: number[][] = [];
     const slices: number[][] = Array.from({ length: levels }, () => []);
@@ -107,6 +109,7 @@ export function legKit(m: Model) {
       ];
     }
 
+    yield;
     if (lod) {
       part(m, 'Thigh net ' + side);
       const cords = lod === 2 ? 11 : 8;
@@ -129,6 +132,7 @@ export function legKit(m: Model) {
         }
       }
     }
+    yield;
     part(m, 'Leg straps ' + side);
     for (const [base, width] of [
       [0.087, 0.029],

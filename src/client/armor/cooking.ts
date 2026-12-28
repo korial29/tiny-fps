@@ -10,19 +10,23 @@ import { CLOTH, PAD } from './regions/colours';
 import { REGIONS, OFF, WHITE, WALL, partOf } from './regions/table';
 import type { Region } from './regions/types';
 import { angle, split, landed, clip, REACH, BITS, LIMITS, SPANS } from './clip';
-import { shaped, moulding, casting } from './shell';
+import { shaped, moulding, casting, shelling } from './shell';
 import { scratchesOn } from './scratches';
 import { BREAST, OWN } from './details';
 import { rimming } from './rim';
 import { inSplit, onSplit } from './seam';
 import { FACES_OUT, WALL_FOOT, WALL_SHADE } from './data/plates';
 
-/** Skin triangles cooking() goes through between two of its pauses: some 40 ms on an M2. */
+/**
+ * What cooking() goes through between two of its pauses, a millisecond or two on an M2: the skin's
+ * triangles, and the pieces of them cut to a region's edges, far more under the moulded plates.
+ */
 const SLICE = 250;
+const PIECES = 40;
 
 /**
  * The recipe of the armour on the skin `s`, `fine` (curved outlines refined, scratches) or not,
- * pausing (yield) every SLICE skin triangles and before the scratches: the close one takes a
+ * pausing (yield) every SLICE skin triangles or PIECES of them and through the scratches: the close one takes a
  * third of a second, which preparing() spreads over tasks of their own.
  */
 export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, undefined> {
@@ -79,7 +83,13 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
     const nl = Math.hypot(c[6], c[7], c[8]) || 1;
     return [0, 1, 2].map(j => c[j] + (c[6 + j] / nl) * d);
   };
+  let cut = 0;
   const rims = rimming(s, add);
+  for (const [i, g] of REGIONS.entries()) {
+    if (g.mould) {
+      yield* shelling(s.b ?? 0, i);
+    }
+  }
   const moulds = REGIONS.map((g, i) =>
     g.mould ? moulding(s, i) : g.cast ? casting(s) : undefined,
   );
@@ -183,6 +193,9 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             ? split([tri])
             : [tri];
       for (const piece of pieces) {
+        if (++cut % PIECES == 0) {
+          yield;
+        }
         const shell = moulds[g];
         const mould = shell && ((c: Corner, k: number) => shell(c, k, flat));
         // A moulded plate is cut where it lies, on its shell, not where its skin is: set off some
@@ -323,7 +336,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
   flat = 0;
   if (fine) {
     yield;
-    scratchesOn(s, add, moulds, (g, o) => ([at, on] = [g, o]));
+    yield* scratchesOn(s, add, moulds, (g, o) => ([at, on] = [g, o]));
     on = -1;
     at = -1;
   }

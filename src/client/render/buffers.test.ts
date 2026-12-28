@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import { createBuffers, tailOf } from './buffers';
-import { filled, mesh, stored } from './store';
+import { PART, data, filled, mesh, stored, texelling, texels, used } from './store';
 import { ALTAR } from '../../shared/altar/level';
 import { DEN } from '../../shared/den/level';
-import { BOSS_TAIL, TAIL } from './constants';
+import { BOSS_TAIL, TAIL, TEXELS } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
-const fakeGl = () => {
+const fakeGl = (float = true) => {
   const calls: [string, ...unknown[]][] = [];
   const gl = new Proxy({} as Record<string, unknown>, {
     get: (_, k: string) =>
@@ -16,7 +16,11 @@ const fakeGl = () => {
         ? k
         : (...a: unknown[]) => {
             calls.push([k, ...a]);
-            return { made: k };
+            return k === 'getExtension' && !float
+              ? null
+              : k === 'getParameter'
+                ? 'was bound'
+                : { made: k };
           },
   });
   return { gl: gl as unknown as WebGL2RenderingContext, calls };
@@ -54,6 +58,80 @@ describe('the store’s buffer', () => {
     const subs = calls.filter(c => c[0] === 'bufferSubData').map(c => c[3] as Float32Array);
     // The frame's vertices (none here) and the new piece: nothing of what was there before.
     expect(subs.reduce((a, s) => a + s.length, 0)).toBe(filled - sent);
+  });
+});
+
+// 2026-12-28: the first woman to join a match grew the texture, and all of it, 42 MB, went again.
+describe('the store\u2019s data texture', () => {
+  const ROW = TEXELS * 4;
+  /** Sent once, then grown past its room: the calls of that frame, and the floats there were before and since. */
+  const grown = (float: boolean) => {
+    const { gl, calls } = fakeGl(float);
+    const B = createBuffers(gl, [0, 0, 0]);
+    B.setup();
+    texels(new Float32Array(ROW * 3 + 40));
+    B.upload(new Verts());
+    const before = used;
+    // Its room is twice the rows it had.
+    texels(new Float32Array(Math.ceil(before / ROW) * ROW + ROW * 2));
+    calls.length = 0;
+    B.upload(new Verts());
+    const named = (name: string) => calls.filter(c => c[0] === name);
+    const floats = named('texSubImage2D').reduce((a, c) => a + (c[9] as Float32Array).length, 0);
+    return { B, calls, named, floats, before };
+  };
+
+  it('grows with the rows already there copied on the GPU, the new ones alone sent', () => {
+    const { calls, named, floats, before } = grown(true);
+    const full = Math.floor(before / ROW);
+    expect(named('copyTexSubImage2D').map(c => c.slice(7))).toEqual([[TEXELS, full]]);
+    expect(named('texSubImage2D').map(c => c[4])).toEqual([full]);
+    expect(floats).toBe((Math.ceil(used / ROW) - full) * ROW);
+    // The framebuffer the frame had is bound again, and unit 0 active, unit 4 left with the new texture.
+    expect(named('bindFramebuffer').at(-1)).toEqual([
+      'bindFramebuffer',
+      'READ_FRAMEBUFFER',
+      'was bound',
+    ]);
+    expect(named('activeTexture').map(c => c[1])).toEqual(['TEXTURE4', 'TEXTURE0']);
+    expect(named('deleteTexture')).toHaveLength(1);
+    expect(named('bindTexture').at(-1)![2]).not.toBe(named('deleteTexture')[0][1]);
+    const at = (name: string) => calls.findIndex(c => c[0] === name);
+    expect(at('copyTexSubImage2D')).toBeLessThan(at('deleteTexture'));
+  });
+
+  it('sends all of it without float framebuffers, and on a restored context', () => {
+    const whole = () => Math.ceil(used / ROW) * ROW;
+    const without = grown(false);
+    expect(without.named('copyTexSubImage2D')).toEqual([]);
+    expect(without.floats).toBe(whole());
+    const { B, calls } = grown(true);
+    B.setup();
+    calls.length = 0;
+    B.upload(new Verts());
+    const subs = calls.filter(c => c[0] === 'texSubImage2D');
+    expect(subs.map(c => (c[9] as Float32Array).length)).toEqual([whole()]);
+    expect(calls.some(c => c[0] === 'copyTexSubImage2D')).toBe(false);
+  });
+
+  it('takes a long block a part at a time, in one piece whatever is made in between', () => {
+    const v = Float32Array.from({ length: PART * 2 + 8 }, (_, i) => i % 1000);
+    const build = (between: () => void) => {
+      const g = texelling(v);
+      for (;;) {
+        const had = used;
+        const n = g.next();
+        if (n.done) {
+          return data.subarray(n.value * 4, n.value * 4 + v.length);
+        }
+        expect(used - had).toBeLessThanOrEqual(PART);
+        between();
+      }
+    };
+    const same = (a: Float32Array) => a.every((x, i) => x === v[i]);
+    expect(same(build(() => {}))).toBe(true);
+    let once = true;
+    expect(same(build(() => void (once && texels([1, 2, 3, 4]), (once = false))))).toBe(true);
   });
 });
 

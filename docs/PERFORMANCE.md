@@ -414,7 +414,7 @@ The frame a katana took a limb off a marine in armour stalled by about half a se
 
 - **The armour of the cut body was cooked anew on its first draw.** A severed part was a body of
   its own, so its armour was built and sent to the GPU from scratch. `Skin.of` (`skin/lofts.ts`,
-  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `render/flesh.ts` draws runs
+  set by `sever()` in `skin/severed.ts`) now ties a part to its whole body, and `render/flesh.ts` draws runs
   of the whole body's armour, already on the GPU (`wear.ts` lists its triangles limb by limb).
   `partial()` in `wear.ts` filters the recipe for the CPU path.
 - **A human head burst by the fists or eaten by a xenomorph was skinned and dropped 240 steps at
@@ -559,6 +559,10 @@ deferred.
    first build takes over about 1 ms, or of which several can be built in one frame (a spawn), is
    warmed at load or in idle time. Warm only what the room can show (a ranked room's armour by
    rank and team colour, nothing of it elsewhere), from the lazy chunk that owns it.
+   In a match under way (a woman or a Hunter who joins, a class changed), `render/late/wardrobe.ts`
+   builds what the newcomer needs in slices of some 4 ms, one a frame, and draws him as he was, or as
+   the map's man, until then. So a new step of `outfit()`, `hunterSteps()`, `fitting()` or `ownSteps()`
+   comes in slices: a generator (`shape/slices.ts`) that yields every few milliseconds.
 6. **Write into the frame's `Verts`, never a new array.** A model takes `out: Out` (`number[] |
    Verts`, `verts.ts`): `out.push(...)` for a few numbers, and for many, `const a = room(out, n)`
    (room for `n` numbers more), writes `a[w++] = …` from `w = out.length`, then `out.length = w`.

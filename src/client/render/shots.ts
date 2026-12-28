@@ -4,12 +4,16 @@ import type { PlayerState } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
 import type { Look } from '../soldier/types';
 import { rackWeapon, vestMesh } from './props';
-import { beast, body, cut } from '../skin/pose';
+import { beast, bodied, body } from '../skin/pose';
+import { cutting } from '../skin/severed';
+import type { Skin } from '../skin/lofts';
+import { sliced } from '../shape/slices';
+import type { Slices } from '../shape/slices';
 import { gash, husk } from '../skin/gash';
 import { isSurvival } from '../survival/look';
 import { dressing, preparing } from '../armor/wear';
 import { plate } from '../boons';
-import { skinOf } from './flesh';
+import { skinOf, skinning } from './flesh';
 import { STYLES } from '../hair/constants';
 import { closeMesh } from '../hair/close';
 import { ID, ORIGIN, mesh } from './store';
@@ -114,37 +118,76 @@ export const through = (step: Step) => {
   while (step()) {}
 };
 
-/** A build's skins at the levels runners are drawn at, their armour's recipes and the halves of the cuts. */
-export const outfit = (build: number): Step[] => [
-  ...[0, 1, 3].map(lod => () => preparing(body(lod, build), lod > 2)),
-  // The ninja's, cut out of the body under his clothes (ninja/garb/).
-  ...[0, 1, 3].map(lod => () => preparing(kit.ninja.garb.body(lod, build), lod > 2)),
-  ...[0, 1, 2, 3].map(lod => () => {
-    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
-      cut(lod, limb, build);
+/** The limbs a cut takes (LIMB). */
+const LIMBS = [LIMB.HEAD, LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R] as const;
+
+/** The armour's recipe on the skin `body` makes, both in slices. */
+const armoured = (body: () => Slices<Skin>, fine: boolean) =>
+  sliced(function* () {
+    const s = yield* body();
+    while (preparing(s, fine)) {
+      yield;
     }
-  }),
-  // The marine's uniform where he has no plates, and the halves of its cuts (fatigues/).
-  ...[0, 1, 2, 3].map(lod => () => void kit.fatigues.body(lod, build)),
-  ...[0, 1, 3].map(lod => () => void skinOf(kit.fatigues.body(lod, build))),
-  ...[0, 1, 2, 3].map(lod => () => {
-    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
-      kit.fatigues.cut(lod, limb, build);
+  });
+
+/** Each limb's halves of the cut `cutting` makes. */
+const halved = (cutting: (limb: number) => Slices<Skin[]>) =>
+  sliced(function* () {
+    for (const limb of LIMBS) {
+      yield* cutting(limb);
+      yield;
     }
-  }),
-  // The ninja's trousers and sleeves on his skin, and the halves of its cuts (ninja/garb/).
-  ...[0, 1, 3].map(lod => () => void skinOf(kit.ninja.garb.body(lod, build))),
-  ...[0, 1, 2, 3].map(lod => () => {
-    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
-      kit.ninja.garb.cut(lod, limb, build);
+  });
+
+/** The skins `of` makes, for the shader. */
+const packed = (of: () => Slices<Skin | Skin[]>) =>
+  sliced(function* () {
+    for (const s of [yield* of()].flat()) {
+      yield* skinning(s);
+      yield;
     }
-  }),
-  // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
-  // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
-  ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),
-  ...[0, 1, 3].map(
-    lod => () => kit.ninja.garb.cut(lod, LIMB.HEAD, build).forEach(s => void skinOf(s)),
-  ),
+  });
+
+/**
+ * A build's skins at the levels runners are drawn at, their armour's recipes and the halves of the
+ * cuts: each step in slices, for the first woman of a match under way (late/).
+ */
+export const outfit = (build: number): Step[] => {
+  const { garb } = kit.ninja;
+  return [
+    ...[0, 1, 3].map(lod => armoured(() => bodied(lod, build), lod > 2)),
+    // The ninja's, cut out of the body under his clothes (ninja/garb/).
+    ...[0, 1, 3].map(lod => armoured(() => garb.slices.body(lod, build), lod > 2)),
+    ...[0, 1, 2, 3].map(lod => halved(limb => cutting(lod, limb, build))),
+    // The marine's uniform where he has no plates, and the halves of its cuts (fatigues/).
+    ...[0, 1, 2, 3].map(lod => sliced(() => kit.fatigues.slices.body(lod, build))),
+    ...[0, 1, 3].map(lod => packed(() => kit.fatigues.slices.body(lod, build))),
+    ...[0, 1, 2, 3].map(lod => halved(limb => kit.fatigues.slices.cut(lod, limb, build))),
+    // The ninja's trousers and sleeves on his skin, and the halves of its cuts (ninja/garb/).
+    ...[0, 1, 3].map(lod => packed(() => garb.slices.body(lod, build))),
+    ...[0, 1, 2, 3].map(lod => halved(limb => garb.slices.cut(lod, limb, build))),
+    // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
+    // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
+    ...[0, 1, 3].map(lod => packed(() => cutting(lod, LIMB.HEAD, build))),
+    ...[0, 1, 3].map(lod => packed(() => garb.slices.cut(lod, LIMB.HEAD, build))),
+  ];
+};
+
+/**
+ * What the own body draws of a runner in `build`, close: his skin's armour, and what he wears of it
+ * as the map's marine (or astronaut) and as its ninja (body/draw.ts).
+ */
+export const ownSteps = (build: number, def?: Pick<WorldDef, 'helmets' | 'armor'>): Step[] => [
+  armoured(() => bodied(2, build), true),
+  // A page that starts out of his eyes (the tactics) made these on its first frame in them.
+  ...(def ? [false, true] : [])
+    .filter(ninja => (ninja ? !def!.helmets : def!.armor))
+    .map(ninja =>
+      sliced(function* () {
+        const s = yield* ninja ? kit.ninja.garb.slices.body(2, build) : bodied(2, build);
+        yield* dressing(s, true, ninja, !!def!.helmets && !ninja, !def!.armor);
+      }),
+    ),
 ];
 
 export const warmSteps = (
@@ -177,23 +220,7 @@ export const warmSteps = (
     scratch(v => kit.ninja.buckle(v, ORIGIN, ID, 0, fine));
     scratch(v => kit.ninja.buckle(v, ORIGIN, ID, 1, fine));
   }),
-  ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
-  // What the own body wears of it, as its marine (or astronaut) and as its ninja (body/draw.ts): a
-  // page that starts out of his eyes (the tactics) made it on its first frame in them.
-  ...(own === undefined || !def
-    ? []
-    : [false, true]
-        .filter(ninja => (ninja ? !def.helmets : def.armor))
-        .map(
-          ninja => () =>
-            dressing(
-              ninja ? kit.ninja.garb.body(2, own) : body(2, own),
-              true,
-              ninja,
-              !!def.helmets && !ninja,
-              !def.armor,
-            ),
-        )),
+  ...(own === undefined ? [] : ownSteps(own, def)),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),
   // Its skins down without a limb (gash()) or all of them (husk()): built on its first kill, they

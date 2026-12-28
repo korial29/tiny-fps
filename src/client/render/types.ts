@@ -1,3 +1,4 @@
+import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
 import type { Pieces } from './store';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
@@ -171,8 +172,14 @@ export interface Renderer {
   wear(
     builds: ReadonlyMap<number, number>,
     looks?: ReadonlyMap<number, Choice>,
-    /** The roster's colours (CSS): with them, each ninja's own pieces are made too (fitting()). */
+    /** The roster's colours (CSS): with them, each runner's own pieces are made too (fitting()). */
     colors?: ReadonlyMap<number, string>,
+    /**
+     * A match's own player. With him, what a player who joins once the match runs needs is built a
+     * slice a frame (late/wardrobe.ts), the player drawn as he was, or as the map's man, until
+     * then; `worn` is called once the own body can be drawn in his look. Without, all at once.
+     */
+    own?: Own,
   ): void;
   /**
    * The map's crowd from the next frame on (Decor.crowd, the palace's stands): its excitement, 0 to

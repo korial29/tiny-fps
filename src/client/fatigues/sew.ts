@@ -11,6 +11,7 @@ import { along, reader } from './cloth';
 import type { Spot } from './cloth';
 import { COLLAR, PIECES } from './data';
 import type { Dye, Piece } from './data';
+import type { Slices } from '../shape/slices';
 
 /** What the pieces add to a skin's mesh, and where each one's vertices are: [name, first, end]. */
 export interface Sewn {
@@ -24,6 +25,8 @@ export interface Sewn {
 }
 
 const RAD = Math.PI / 180;
+/** Triangles bared() sorts between two pauses. */
+const SLICE = 3000;
 /** The light a rim gets: the shadow at a piece's foot. */
 const RIM_SHADE = 0.72;
 /** How deep under the skin a rim ends, metres. */
@@ -123,8 +126,17 @@ const wraps = (a: number, b: number, tall: number) => {
   return [...list, b];
 };
 
+/** Rows of a piece read off the skin between two pauses: a millisecond or two close. */
+const ROWS = 3;
+
 /** Sews the piece `P` on the side `side`, its angles taken the other way with `flip`. */
-const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number, tier: number) => {
+function* sewn(
+  out: Sewn,
+  read: ReturnType<typeof reader>,
+  P: Piece,
+  side: number,
+  tier: number,
+): Slices<void> {
   const { on, y, a, lift, shape, round = 0, point = 0, folds, level, wound } = P;
   const n = on.n[tier];
   const step = 360 / n;
@@ -155,8 +167,12 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
   const limb = on === TRUNK ? LIMB.NONE : (on === LEG ? LIMB.LEG_L : LIMB.ARM_L) + +(side > 0);
   const [q0, half] = a ? [(a[0] + a[1]) / 2, (a[1] - a[0]) / 2] : [0, 180];
   const from = out.spots.length;
-  const at = vs.map((level0, r) =>
-    qs.map((deg, k) => {
+  const at: Spot[][] = [];
+  for (const [r, level0] of vs.entries()) {
+    if (r % ROWS == ROWS - 1) {
+      yield;
+    }
+    const row = qs.map((deg, k) => {
       const rim = r == 0 || r == vs.length - 1 || (!!a && (k == 0 || k == qs.length - 1));
       const h = (level0 - y[0]) / (y[1] - y[0]);
       // The corners rounded: the ends narrower than the middle.
@@ -183,8 +199,10 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
       s.p = s.p.map((x, e) => x + d[e] * by) as Vec3;
       s.o *= rim ? RIM_SHADE : 1;
       return s;
-    }),
-  );
+    });
+    at.push(row);
+  }
+  yield;
   grid(out, at, !a, limb, (r, k) =>
     P.rim &&
     (r == 0 || (wound && r % 2 == 0) || r == vs.length - 2 || (a && (k == 0 || k == qs.length - 2)))
@@ -192,7 +210,7 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
       : P.dye,
   );
   out.names.push([P.name, from, out.spots.length]);
-};
+}
 
 /** Sews the stand-up collar: up its outer face, over its top and down inside, open at the throat. */
 const collar = (out: Sewn, read: ReturnType<typeof reader>, tier: number) => {
@@ -238,8 +256,8 @@ const collar = (out: Sewn, read: ReturnType<typeof reader>, tier: number) => {
   out.names.push(['collar', from, out.spots.length]);
 };
 
-/** Every one of the `pieces` a skin at the level `lod` wears, laid on `s`; `collared`, the marine's collar too. */
-export const sew = (s: Skin, lod: number, pieces = PIECES, collared = true): Sewn => {
+/** In slices, every one of the `pieces` a skin at the level `lod` wears, laid on `s`; `collared`, the marine's collar too. */
+export function* sew(s: Skin, lod: number, pieces = PIECES, collared = true): Slices<Sewn> {
   const tier = [0, 1, 1, 2][lod];
   const out: Sewn = { spots: [], under: [], t: [], c: [], l: [], names: [] };
   const read = reader(s);
@@ -248,20 +266,22 @@ export const sew = (s: Skin, lod: number, pieces = PIECES, collared = true): Sew
       continue;
     }
     for (const side of P.on.m || P.pair ? [1, -1] : [1]) {
-      sewn(out, read, P, side, tier);
+      yield;
+      yield* sewn(out, read, P, side, tier);
     }
   }
   if (collared && lod != 2) {
+    yield;
     collar(out, read, tier);
   }
   return out;
-};
+}
 
 /**
- * The skin `s` less the triangles wholly under a piece that hides them (Piece.whole), a rim's width
+ * In slices, the skin `s` less the triangles wholly under a piece that hides them (Piece.whole), a rim's width
  * inside it.
  */
-export const bared = (s: Skin, lod: number, pieces = PIECES): Skin => {
+export function* bared(s: Skin, lod: number, pieces = PIECES): Slices<Skin> {
   const tier = [0, 1, 1, 2][lod];
   const hiding = pieces.filter(P => P.whole && (P.from ?? 0) <= tier && !(lod == 2 && P.others));
   const at = s.u ?? s.v;
@@ -269,7 +289,10 @@ export const bared = (s: Skin, lod: number, pieces = PIECES): Skin => {
   const keep: number[] = [];
   // The own eye's relaxed shoulders read their triangles: those stay.
   const relaxed = new Set(s.r?.t);
-  s.l!.forEach((l, i) => {
+  for (const [i, l] of s.l!.entries()) {
+    if (i % SLICE == SLICE - 1) {
+      yield;
+    }
     const ys = [0, 1, 2].map(e => at[s.t[i * 3 + e] * 6 + 1]);
     const under = hiding.some(
       ({ on, y }) =>
@@ -286,7 +309,8 @@ export const bared = (s: Skin, lod: number, pieces = PIECES): Skin => {
     if (!under) {
       keep.push(i);
     }
-  });
+  }
+  yield;
   const three = <T extends Float32Array | Uint8Array | Uint16Array>(a: T): T =>
     a.filter((_: number, h: number) => now[Math.floor(h / 3)] >= 0) as T;
   return {
@@ -301,7 +325,7 @@ export const bared = (s: Skin, lod: number, pieces = PIECES): Skin => {
     // The relaxed shoulders' triangles where they are now.
     r: s.r && { ...s.r, t: s.r.t.map(h => now[h / 3] * 3) },
   };
-};
+}
 
 /** The skin `s` with `add` sewn on it: its own vertices first, untouched. */
 export const joined = (s: Skin, add: Sewn): Skin => {

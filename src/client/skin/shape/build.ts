@@ -9,22 +9,27 @@ import { armpits, shoulders } from './relax';
 import { shade as occlusion } from './shade';
 import { kit } from '../../classes/kit';
 import type { Baked } from '../../xeno/back';
+import type { Slices } from '../../shape/slices';
 
 /**
  * The skin's mesh at a level of detail, the xeno's or the runner's: each stage pushes into
  * one context made here, in this order; the stages that read what an earlier one left take it
- * as an argument (the trunk's rows, the vertices' neighbours).
+ * as an argument (the trunk's rows, the vertices' neighbours). In slices, for one built in a match.
  */
-export const shape = (lod: number, xeno = false, pit = false): Skin => {
+export function* shape(lod: number, xeno = false, pit = false): Slices<Skin> {
   const s = context(lod, xeno, pit);
   const { v, j, w, t, c, l, g, c2, cm } = s;
   const trunk = lofts(s);
   if (lod != 2 && !xeno) {
-    head(s, trunk);
+    yield;
+    yield* head(s, trunk);
   }
-  const near = armpits(s, trunk);
-  const o = occlusion(s);
-  const m = channels(s, near);
+  yield;
+  const near = yield* armpits(s, trunk);
+  yield;
+  const o = yield* occlusion(s);
+  const m = yield* channels(s, near);
+  yield;
   const r = shoulders(s, near);
   // The xeno's spine down its back and the pipes up its neck (backOf() in xeno.ts), and its
   // ankles' arches (ankleOf() in xeno/ankle.ts), each on its leg: baked in, so the shader poses
@@ -78,4 +83,4 @@ export const shape = (lod: number, xeno = false, pit = false): Skin => {
     r,
     d,
   };
-};
+}

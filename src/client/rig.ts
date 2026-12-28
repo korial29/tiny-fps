@@ -190,12 +190,24 @@ export const rest = (at: Vec3 = [0, 0, 0], yaw = 0, skeleton = 0): Pose => ({
 });
 
 /** a then b: the rotation b applied in a's frame. */
-export const mul = ([ax, ay, az, aw]: Quat, [bx, by, bz, bw]: Quat): Quat => [
-  aw * bx + ax * bw + ay * bz - az * by,
-  aw * by - ax * bz + ay * bw + az * bx,
-  aw * bz + ax * by - ay * bx + az * bw,
-  aw * bw - ax * bx - ay * by - az * bz,
-];
+export const mul = (a: Quat, b: Quat): Quat => {
+  // By index: called hundreds of times a frame, taking the arguments apart as `[x, y, z, w]` made
+  // a third of the frame's garbage, `turn()`'s with it (2026-12-28).
+  const ax = a[0];
+  const ay = a[1];
+  const az = a[2];
+  const aw = a[3];
+  const bx = b[0];
+  const by = b[1];
+  const bz = b[2];
+  const bw = b[3];
+  return [
+    aw * bx + ax * bw + ay * bz - az * by,
+    aw * by - ax * bz + ay * bw + az * bx,
+    aw * bz + ax * by - ay * bx + az * bw,
+    aw * bw - ax * bx - ay * by - az * bz,
+  ];
+};
 
 /** The rotation of `angle` radians about the unit `axis`. */
 export const axis = ([x, y, z]: Vec3, angle: number): Quat => {
@@ -204,9 +216,17 @@ export const axis = ([x, y, z]: Vec3, angle: number): Quat => {
 };
 
 /** v turned by q. */
-export const turn = (q: Quat, [x, y, z]: Vec3): Vec3 => {
-  const [qx, qy, qz, qw] = q;
-  const [tx, ty, tz] = [2 * (qy * z - qz * y), 2 * (qz * x - qx * z), 2 * (qx * y - qy * x)];
+export const turn = (q: Quat, v: Vec3): Vec3 => {
+  const x = v[0];
+  const y = v[1];
+  const z = v[2];
+  const qx = q[0];
+  const qy = q[1];
+  const qz = q[2];
+  const qw = q[3];
+  const tx = 2 * (qy * z - qz * y);
+  const ty = 2 * (qz * x - qx * z);
+  const tz = 2 * (qx * y - qy * x);
   return [
     x + qw * tx + qy * tz - qz * ty,
     y + qw * ty + qz * tx - qx * tz,

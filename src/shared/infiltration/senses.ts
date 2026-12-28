@@ -45,7 +45,7 @@ export const sees = (
   }
   // Straight under or over him there is no side to be on.
   const off = flat(p.x, p.z, at[0], at[2]) < 1e-3 ? 0 : turn(p.yaw, toward(p.x, p.z, at[0], at[2]));
-  return Math.abs(off) > cone || unseen(s, eye, at) ? undefined : d;
+  return Math.abs(off) > cone || unseen(s, eye, at, true) ? undefined : d;
 };
 
 /** What a tick in sight at `d` metres of a sight of `reach` adds to a doubt, 1 a full one. */

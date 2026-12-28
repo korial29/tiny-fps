@@ -42,6 +42,13 @@ const veiled = (clouds: readonly Cloud[], a: Vec3, b: Vec3): boolean =>
     return off < veilOf(c) ** 2;
   });
 
-/** Whether a bot at `a` cannot see the point `b`: smoke or a brush of the map is between them. */
-export const unseen = (s: { world: World; clouds?: readonly Cloud[] }, a: Vec3, b: Vec3): boolean =>
-  veiled(s.clouds ?? [], a, b) || hidden(s.world, a, b);
+/**
+ * Whether a bot at `a` cannot see the point `b`: smoke or a brush of the map is between them. With `sight`, a
+ * closed window (Brush.pane) is not one; without, it is, for the bots who look for a foe to shoot.
+ */
+export const unseen = (
+  s: { world: World; clouds?: readonly Cloud[] },
+  a: Vec3,
+  b: Vec3,
+  sight = false,
+): boolean => veiled(s.clouds ?? [], a, b) || hidden(s.world, a, b, sight);

@@ -3,7 +3,7 @@ import { key } from '../world';
 import type { World } from '../world';
 import type { Nav, Poly, Vec3 } from './types';
 import { CELL } from './constants';
-import { flat, heightAt } from './geometry';
+import { barred, flat, heightAt } from './geometry';
 import { cells } from './portals';
 
 /**
@@ -18,7 +18,7 @@ export const under = (nav: Nav, w: World, x: number, y: number, z: number, m: nu
   for (const i of nav.grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
     const p = nav.polys[i];
     const q = p.q;
-    if (x < q[0] - m || x > q[2] + m || z < q[1] - m || z > q[3] + m) {
+    if (barred(w, p) || x < q[0] - m || x > q[2] + m || z < q[1] - m || z > q[3] + m) {
       continue;
     }
     const h = heightAt(w, p, Math.min(Math.max(x, q[0]), q[2]), Math.min(Math.max(z, q[1]), q[3]));
@@ -66,6 +66,9 @@ export const locate = (nav: Nav, w: World, v: Vec3, above = ABOVE, near = NEAR):
         continue;
       }
       seen.add(j);
+      if (barred(w, nav.polys[j])) {
+        continue;
+      }
       const o = onto(w, nav.polys[j], v[0], v[2]);
       const d = flat(v[0], v[2], o[0], o[2]) + Math.abs(o[1] - v[1]);
       if (d < least && o[1] - v[1] <= above && v[1] - o[1] <= BELOW) {

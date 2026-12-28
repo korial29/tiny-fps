@@ -9,6 +9,7 @@ import { UP, flip } from '../routes/highline';
 import { leap, mirror } from '../routes/legs';
 import type { Leg } from '../routes/legs';
 import { SERAPH, ZED as SERAPH_ZED } from '../seraph';
+import { whileOpen } from '../weak';
 import { ownOf } from '../world';
 import type { World } from '../world';
 import type { Nav, Vec3 } from './types';
@@ -248,7 +249,8 @@ export const navOf = (w: World, climbs = false): Nav => {
   const maps = climbs ? climbed : built;
   let nav = maps.get(w);
   if (!nav) {
-    nav = build(w, climbs);
+    // Every weak spot open: a closed one bars its own floors (geometry.ts).
+    nav = whileOpen(w, () => build(w, climbs));
     maps.set(w, nav);
   }
   return nav;

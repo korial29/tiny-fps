@@ -3,23 +3,34 @@
 // one (never 0), the lives left, whether the officer was seen, the guards' most filled doubt (0 to
 // 255), whose it is plus one (0 for none), and the guards who know he is there (u16, a bit an id).
 // Then SNAP_LAMP bytes a searchlight, in the order of FortDef.searchlights: the middle of its pool (three
-// i16, POOL_STEPS a metre) and whether it shines. The balls' and doors' counts are always written before
-// them, so the decoder finds where they start, and the lamps are counted by the bytes left.
+// i16, POOL_STEPS a metre) and whether it shines; a byte a weak spot, in the order of FortDef.weak: the blows it
+// took, and 128 once open. The frame's very last byte counts the searchlights (low half) and the weak
+// spots (high half): the decoder reads it first, and so knows where the section starts.
 import { POOL_STEPS } from '../infiltration/pools';
 import { ALERT } from '../infiltration/types';
 import type { LampState, SneakState } from '../infiltration/types';
+import type { WeakWire } from '../weak/state';
 
-/** The infiltration's bytes, at the end of its frames, and those of each searchlight after them. */
-export const SNAP_SNEAK = 7;
+/** The infiltration's bytes, at the end of its frames, the count at their end included, and those of each searchlight and weak spot before it. */
+export const SNAP_SNEAK = 8;
 export const SNAP_LAMP = 7;
+export const SNAP_WEAK = 1;
+/** The fields' own, before the searchlights'. */
+const HEAD = 7;
+
+const bytesOf = (lamps: number, weak: number): number =>
+  SNAP_SNEAK + SNAP_LAMP * lamps + SNAP_WEAK * weak;
 
 /** The bytes of Snapshot.sneak: 0 in every other mode. */
 export const sneakBytes = (s: SneakState | undefined): number =>
-  s ? SNAP_SNEAK + SNAP_LAMP * (s.lamps?.length ?? 0) : 0;
+  s ? bytesOf(s.lamps?.length ?? 0, s.weak?.length ?? 0) : 0;
 
-/** Whether `n` bytes left at the end of a frame are an infiltration's. */
-export const isSneak = (n: number): boolean =>
-  n >= SNAP_SNEAK && (n - SNAP_SNEAK) % SNAP_LAMP === 0;
+/** The bytes of the infiltration that ends the frame `v`, of the `n` left there, as its last one counts them; 0 when they are none. */
+export const sneakAt = (v: DataView, n: number): number => {
+  const count = n < SNAP_SNEAK ? 0 : v.getUint8(v.byteLength - 1);
+  const bytes = bytesOf(count & 15, count >> 4);
+  return n < bytes ? 0 : bytes;
+};
 
 /** Writes Snapshot.sneak at `o`. */
 export const writeSneak = (v: DataView, o: number, s: SneakState): void => {
@@ -30,10 +41,14 @@ export const writeSneak = (v: DataView, o: number, s: SneakState): void => {
   v.setUint8(o + 4, s.by + 1);
   v.setUint16(o + 5, s.aware);
   s.lamps?.forEach((l, k) => {
-    const at = o + SNAP_SNEAK + k * SNAP_LAMP;
+    const at = o + HEAD + k * SNAP_LAMP;
     [l.x, l.y, l.z].forEach((c, i) => v.setInt16(at + 2 * i, Math.round(c * POOL_STEPS)));
     v.setUint8(at + 6, +l.lit);
   });
+  const [lamps, weak] = [s.lamps?.length ?? 0, s.weak?.length ?? 0];
+  const at = o + HEAD + lamps * SNAP_LAMP;
+  s.weak?.forEach((k, i) => v.setUint8(at + i * SNAP_WEAK, k.blows | (+k.open << 7)));
+  v.setUint8(at + weak * SNAP_WEAK, lamps | (weak << 4));
 };
 
 /** Snapshot.sneak read from `o` to the frame's end, null when the bytes there are none. */
@@ -44,7 +59,9 @@ export const readSneak = (v: DataView, o: number): SneakState | null => {
     return null;
   }
   const lamps: LampState[] = [];
-  for (let at = o + SNAP_SNEAK; at < v.byteLength; at += SNAP_LAMP) {
+  const count = v.getUint8(v.byteLength - 1);
+  const end = o + HEAD + (count & 15) * SNAP_LAMP;
+  for (let at = o + HEAD; at < end; at += SNAP_LAMP) {
     const [x, y, z] = [0, 2, 4].map(i => v.getInt16(at + i) / POOL_STEPS);
     const lit = v.getUint8(at + 6);
     if (lit > 1) {
@@ -52,6 +69,10 @@ export const readSneak = (v: DataView, o: number): SneakState | null => {
     }
     lamps.push({ x, y, z, lit: lit === 1 });
   }
+  const weak = Array.from({ length: count >> 4 }, (_, k): WeakWire => {
+    const b = v.getUint8(end + k * SNAP_WEAK);
+    return { blows: b & 127, open: b > 127 };
+  });
   return {
     alert,
     lives: v.getUint8(o + 1),
@@ -60,5 +81,6 @@ export const readSneak = (v: DataView, o: number): SneakState | null => {
     by: v.getUint8(o + 4) - 1,
     aware: v.getUint16(o + 5),
     ...(lamps.length ? { lamps } : {}),
+    ...(weak.length ? { weak } : {}),
   };
 };

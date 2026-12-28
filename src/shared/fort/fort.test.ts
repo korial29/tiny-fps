@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Sim } from '../../../test/pilot';
 import { fly, go, leap } from '../../../test/routes';
 import type { Leg } from '../../../test/routes';
+import { LANDING_HARD } from '../infiltration/data';
 import { KITS, ROLE } from '../kit';
 import { cracks, overlaps } from '../mapcheck/geometry';
 import { mapOf } from '../maps';
@@ -43,10 +44,11 @@ const POINTS: [string, Vec3][] = [
   ...FORT.ammo!.map((p, i): [string, Vec3] => [`ammo ${i}`, p]),
 ];
 
-/** Whether the bots' mesh leads from `a` to within 0.6 m of `b`. */
+/** Whether the bots' mesh leads from `a` to within 0.6 m of `b`, on foot: no jump, no drop. */
 const leads = (a: Vec3, b: Vec3): boolean => {
-  const end = path(navOf(w), w, a, b)?.at(-1)?.to;
-  return !!end && Math.hypot(...end.map((v, i) => v - b[i])) < 0.6;
+  const way = path(navOf(w), w, a, b);
+  const end = way?.at(-1)?.to;
+  return !!end && way!.every(s => !s.leg) && Math.hypot(...end.map((v, i) => v - b[i])) < 0.6;
 };
 
 describe('the fort: the map', () => {
@@ -157,6 +159,21 @@ describe('the fort: the ways in', () => {
       expect(fly(s, [leap([-23.6, 0.6], [-23.6, -6.5], 4)]).failed).toBeUndefined();
     },
   );
+});
+
+describe('the fort: down from the roofs', () => {
+  it('has a silent way: no landing a guard hears', () => {
+    const s = Sim.at(w);
+    const yaw = -Math.PI / 2;
+    s.put(-24, 4, 16.5, yaw);
+    let fall = 0;
+    for (let t = 0; t < 300 && s.p.x < -17.6; t++) {
+      s.step(KEY.FORWARD | KEY.CROUCH, yaw);
+      fall = Math.max(fall, -s.p.vy);
+    }
+    expect(s.p.y).toBe(0);
+    expect(fall).toBeLessThan(LANDING_HARD);
+  });
 });
 
 describe('the fort: the garrison', () => {

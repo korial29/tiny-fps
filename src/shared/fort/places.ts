@@ -26,9 +26,9 @@ export const PLACES: FortDef = {
     // His office, on the upper floor.
     [12.6, UP, -28.6, Math.PI],
     // The officers' mess.
-    [-12.6, 0, 11.6, -Math.PI / 2],
+    [-12.6, 0, 11, -Math.PI / 2],
     // The radio room.
-    [-30.6, 0, -14, -Math.PI / 2],
+    [-30.6, 0, -15.6, -Math.PI / 2],
   ],
   shelter: [-4, 0, -31.8],
   rounds: [
@@ -54,7 +54,7 @@ export const PLACES: FortDef = {
     {
       points: [
         ...flat(UP, [15, -16], [8, -16], [BRIDGE.x0 + 1, -16]),
-        ...flat(RADIO.top, [-23, -13.6], [-28, -7.6]),
+        ...flat(RADIO.top, [-25, -15.4], [-28.2, -9.6]),
       ],
     },
     // The officer's building, below.

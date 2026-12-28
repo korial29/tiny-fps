@@ -194,6 +194,9 @@ const radio: Brush[] = [
   }),
   ...pierced('x', [-12.15, -11.85], [-33.6, -21.4], [0, RADIO.ceil], brick, [door(-25, -23.4)]),
   box([-34, -21, RADIO.ceil, RADIO.top, -19, -5], sheet),
+  // A parapet along the yard, either side of the bridge: a round walks this roof.
+  box([-21.15, -21, RADIO.top, RADIO.top + 1, -19, BRIDGE.z0 - 0.15], sheet),
+  box([-21.15, -21, RADIO.top, RADIO.top + 1, BRIDGE.z1 + 0.15, -5], sheet),
 ];
 
 const mess: Brush[] = [

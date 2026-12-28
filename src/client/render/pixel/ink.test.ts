@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INK_SIGMA, INK_WIDE } from './data';
+import { EDGES_FRAG, edgesFrag, PIXEL_LINES } from './edges';
+import { KIND } from './gbuffer';
 import { UPSCALE_FRAG } from './upscale';
 
 /** The shader's sum (upscale.ts) for a straight row of marks, one a art pixel, at `across` art pixels from the row. */
@@ -31,5 +33,17 @@ describe('ink width', () => {
   it('inks the wide line over the width the shader scales by', () => {
     expect(UPSCALE_FRAG).toContain('a*W');
     expect(INK_WIDE).toBe(1.5);
+  });
+});
+
+describe('a map whose rock takes no ink (SceneryShader.bareRock)', () => {
+  it('draws no line on the map and leaves every other line and map as it is', () => {
+    const none = `k==${KIND.MAP}.?0.:`;
+    for (const n of [1, 2]) {
+      const bare = edgesFrag(PIXEL_LINES, n, false, true);
+      expect(bare).toContain(`float w=${none}edge>gap?1.:`);
+      expect(bare.replace(none, '')).toBe(edgesFrag(PIXEL_LINES, n));
+    }
+    expect(EDGES_FRAG).not.toContain(none);
   });
 });

@@ -33,6 +33,8 @@ and mushrooms at times. Its spirit is taken, never its assets.
 - **Crystals in the walls**, blue, yellow, purple, green, red and white, that light the way on.
 - A **lawn**: a stretch whose floor is bright green grass from wall to wall, edged with big blue and purple glowing
   mushrooms, pale tiers of flowstone round it (the user's second reference, part 10 of the same game at 24:18).
+- **No black line on the rock** in pixel mode (`SceneryShader.bareRock`); the fighters, the arms and the foliage keep
+  theirs.
 - **Light blue fireflies** in the air.
 - The **rifle** (the second weapon) is found **before the first xenomorphs**. This moves it out of `CRYSTALS`.
 

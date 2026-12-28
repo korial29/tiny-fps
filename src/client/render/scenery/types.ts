@@ -113,6 +113,8 @@ export interface SceneryShader {
    * each step was a flat grey patch with a hard edge (2026-12-28).
    */
   evenShade?: boolean;
+  /** Whether the pixel mode draws no ink on the map's own things (pixel/edges.ts): the caves' rock (the user, 2026-12-28); fighters, arms and foliage keep theirs. */
+  bareRock?: boolean;
   /** Its defines after the program's others. */
   late?: (def: ShaderDef, land: boolean) => string;
   /** Whether the map has a globe in its sky, drawn by its own program (ORB) at half size. */

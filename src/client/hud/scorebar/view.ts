@@ -75,7 +75,8 @@ export const createScorebar = (bar: HTMLElement) => {
   teams.forEach((el, k) => (el.style.color = teamColor(k)));
   [...teams, ...smalls].forEach((el, i) => el.style.setProperty('--c', teamColor(i % 2)));
   const clockOf = (m: Match) => {
-    set(time, m.over ? 'END' : clock(m.clock));
+    // The escape has no clock.
+    set(time, m.over ? 'END' : m.sneak?.escape ? '' : clock(m.clock));
     time.classList.toggle('late', !m.over && m.clock <= LATE);
   };
   return {

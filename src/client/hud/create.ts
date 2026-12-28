@@ -54,6 +54,7 @@ const LABEL = {
   vip: 'VIP ',
   extract: 'Extraction ',
   doubt: '',
+  way: '',
 };
 
 /**

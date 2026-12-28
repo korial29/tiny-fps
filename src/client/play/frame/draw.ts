@@ -173,6 +173,7 @@ export const overlay = (s: Match, fr: Frame) => {
     s.names,
     s.ended,
     fr.ctf?.points,
+    s.coach?.(),
   );
   drawTags(
     me,

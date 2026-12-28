@@ -28,6 +28,7 @@ import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
+import { createCoach } from '../hud/escape/hint';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
@@ -347,6 +348,8 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
+  const { escape } = world.def;
+  const coach = escape && createCoach(escape);
   const s: Match = {
     ws,
     canvas,
@@ -363,6 +366,15 @@ export const play = (
     lists,
     bases,
     drawTags,
+    ...(coach
+      ? {
+          coach: () => {
+            const at = s.match?.sneak?.escape;
+            const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
+            return at && coach(at, predictor.me(1), ctl.keys, cls);
+          },
+        }
+      : {}),
     team,
     crowd: crowdDriver(excite),
     rot,

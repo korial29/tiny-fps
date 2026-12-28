@@ -302,6 +302,11 @@ export const createNet = (
         // Escort's progress rises without a capture: its beats go (vip/state.ts).
         const escort = isEscortLook();
         const told = escort ? escortBeats(beats(st.match, s)) : beats(st.match, s);
+        const from = s.sneak?.escape && world.def.escape?.steps[s.sneak.escape.step].back;
+        if (from && !st.match) {
+          // The escape's first view is his step's, not north.
+          ctl.yaw = from[3];
+        }
         for (const beat of told) {
           // Assassination's "capture" is the officer downed, escort's the VIP: told in the banner
           // and the kill feed.
@@ -309,7 +314,11 @@ export const createNet = (
             beat.kind != 'capture'
               ? []
               : isAssassinationLook()
-                ? [officerDown(s.score[0], scoreLimitOf()), ATTACKERS]
+                ? [
+                    // The escape's is the way out reached.
+                    world.def.escape ? 'Escaped' : officerDown(s.score[0], scoreLimitOf()),
+                    ATTACKERS,
+                  ]
                 : escort
                   ? [vipDown(s.score[1], scoreLimitOf()), STOPPERS]
                   : [];
@@ -332,7 +341,10 @@ export const createNet = (
             hud.frags(0);
             hud.hurtArcs(0, 0, 0, 0, false);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
-            [ctl.yaw, ctl.pitch] = [world.def.teams[sideOf(st.you.team)].spawns[0][3], 0];
+            const way =
+              world.def.escape?.steps[s.sneak?.escape?.step ?? 0].back ??
+              world.def.teams[sideOf(st.you.team)].spawns[0];
+            [ctl.yaw, ctl.pitch] = [way[3], 0];
           }
           for (const c of cues(beat, st.you)) {
             audio.play(c.id, c.at, db(c.gain ?? 1), c.rate);

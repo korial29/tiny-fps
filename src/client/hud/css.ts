@@ -111,8 +111,9 @@ export const HUD_CSS =
   `nav.dm b{position:static;transform:none;max-width:9ch;overflow:hidden;text-overflow:ellipsis;font:800 clamp(11px,2.8vw,14px)/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--c)}` +
   `nav.dm data{min-width:1ch;font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--c)}` +
   `nav.dm time::after{content:"FRAGS";display:block;margin-top:3px;font:800 9px/1 system-ui,sans-serif;letter-spacing:.24em;opacity:.7}` +
-  // The orbital station's mission under the score, in amber; urgent, red and blinking.
-  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:linear-gradient(90deg,#ffb34766 var(--p,0%),#0000 0),#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
+  // The orbital station's mission under the score, in amber; urgent, red and blinking. A line break of
+  // its text (the escape's hint, hud/escape/) is one on the screen.
+  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:linear-gradient(90deg,#ffb34766 var(--p,0%),#0000 0),#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:pre}` +
   `var.hot{color:#ff8a70;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
   `i.hv{pointer-events:none;top:auto;bottom:12px;left:auto;right:calc(50% + 176px);width:auto;height:auto;margin:0;white-space:nowrap;padding:8px 14px 8px 8px;border:1px solid #8fffc080;border-radius:6px;background:#00130dcc;color:#a4ffcf;font:800 16px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}` +
   // The Hunter's V: a key cap before the view's name; blinking while the view is the plain one, to

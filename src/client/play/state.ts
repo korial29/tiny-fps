@@ -52,6 +52,8 @@ export interface Match extends NetState {
   lists: Parameters<typeof ctfOf>[3];
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];
+  /** The escape's objective and hint this frame (hud/escape/); absent on every other map. */
+  coach?: () => string | undefined;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
   /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */

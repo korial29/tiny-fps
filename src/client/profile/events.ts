@@ -2,6 +2,7 @@
 // from the own player, a flag he carried home, a flag he sent home, a wave held, the match's end.
 // The wire carries states, not events, so a capture and a return are read off two snapshots
 // (play/beats.ts). No DOM.
+import { ALERT } from '../../shared/infiltration/types';
 import type { BossKind } from '../../shared/boss/kinds';
 import type { Beat } from '../play/beats';
 import { winnerOf } from '../../shared/protocol/text';
@@ -56,6 +57,10 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
   let down = false;
   /** The times the own player downed the officer (assassination), from the kill feed. */
   let officerDowns = 0;
+  /** An infiltration's snapshots carry its guards' state: the alarms raised, and whether one is on. */
+  let infiltration = false;
+  let alarms = 0;
+  let alarmed = false;
   let [first, last]: (number | undefined)[] = [];
   return {
     /** The profile's rank now, for the host's roster (sent on the end screen). */
@@ -86,6 +91,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         before = standing(profile.xp());
         wave = 0;
         [deaths, officerDowns, down, first, last] = [0, 0, false, undefined, undefined];
+        [infiltration, alarms, alarmed] = [false, 0, false];
       } else if (beat.kind == 'capture' && beat.team === you.team) {
         const carried = prev?.flags[1 - beat.team];
         if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
@@ -103,13 +109,19 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         }
       }
     },
-    /** Each snapshot: the own falls and the match's clock, for the second and third stars. */
+    /** Each snapshot: the own falls, the match's clock and the alarms, for the second and third stars. */
     snap(cur: Snapshot, you: { id: number }) {
       if (cur.over) {
         return;
       }
       first ??= cur.clock;
       last = cur.clock;
+      if (cur.sneak) {
+        infiltration = true;
+        const on = cur.sneak.alert === ALERT.ALARM;
+        alarms += on && !alarmed ? 1 : 0;
+        alarmed = on;
+      }
       const me = cur.players.find(p => p.id === you.id);
       if (me) {
         const now = me.down > 0;
@@ -140,9 +152,11 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
           ? 'survival'
           : played === 'boss' && chief && chief !== 'dictator'
             ? chief
-            : played === 'assassination' || played === 'escort' || played === 'boss'
-              ? played
-              : 'ctf';
+            : played === 'assassination' && infiltration
+              ? 'infiltration'
+              : played === 'assassination' || played === 'escort' || played === 'boss'
+                ? played
+                : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
         outcome,
@@ -161,6 +175,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         limit: first,
         caps: m.players.find(p => p.id === you.id)?.caps ?? 0,
         officerDowns,
+        alarms,
         // Escort's end message carries the VIP's downs as blue's score (ctf.ts).
         vipDowns: m.score[1],
         deaths,

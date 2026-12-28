@@ -66,9 +66,9 @@ export interface Night {
   /** The footfall `n` of `p`, the sound `id` of what is under it, at `at` (foley.ts). */
   step(p: PlayerState, n: number, id: number, at: Vec3): void;
   /**
-   * A blow on a weak spot (`kind`, at `at`), or its break (`open`), as the host tells it (ServerText 'weak'). `low`:
-   * a window broken by a player who keeps low, or not. The host's word does not say it yet: without it a window is silent. */
-  weak(m: WeakTold, low?: boolean): void;
+   * A blow on a weak spot (`kind`, at `at`), or its break (`open`), as the host tells it (ServerText 'weak'). A
+   * window broken by a player who keeps low (`low`) cracks; else it shatters. */
+  weak(m: WeakTold): void;
 }
 
 /** The sounds of the own blows, heard centred: a silent kill's are left out. */
@@ -285,7 +285,7 @@ export const createNight = (
       killing(m, me, others, t);
       guards(m, others, t);
     },
-    weak({ k, kind, at, open: broken }, low) {
+    weak({ k, kind, at, open: broken, low }) {
       const n = blows.get(k) ?? 0;
       blows.set(k, broken ? 0 : n + 1);
       const [quiet, loud] = BLOW_HEARD[kind];
@@ -301,7 +301,7 @@ export const createNight = (
         if (broken) {
           crash(SOUND.NIGHT_BARS, at, loud);
         }
-      } else if (low !== undefined) {
+      } else {
         crash(low ? SOUND.NIGHT_CRACK : SOUND.NIGHT_SHATTER, at, low ? quiet : loud);
       }
     },

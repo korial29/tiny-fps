@@ -18,8 +18,8 @@ import { BLOW_HEARD } from '../weak/data';
 import { upOf } from './garrison';
 import type { Player } from './shared';
 
-/** The weak spot `k` was struck or broken: heard `reach` metres round it, and told to every page. */
-const told = (room: Room, k: number, reach: number): void => {
+/** The weak spot `k` was struck or broken: heard `reach` metres round it, and told to every page, `low` when he who struck it kept low. */
+const told = (room: Room, k: number, reach: number, low = false): void => {
   const { weak, open } = room.world.weak![k];
   const at = [0, 1, 2].map(a => (weak.min[a] + weak.max[a]) / 2) as Vec3;
   room.ctf.sneak!.noise(upOf(room.players()), at, reach);
@@ -29,6 +29,7 @@ const told = (room: Room, k: number, reach: number): void => {
     kind: weak.kind,
     at,
     ...(open && { open }),
+    ...(low && { low }),
   } satisfies ServerText);
   room.players().forEach(p => p.conn.send(text));
 };
@@ -42,7 +43,8 @@ export const bash = (room: Room, p: Player): void => {
   if (k >= 0) {
     batter(room.world, k);
     const [low, up] = BLOW_HEARD[room.world.weak![k].weak.kind];
-    told(room, k, heightOf(p.state) < PLAYER_H ? low : up);
+    const crouched = heightOf(p.state) < PLAYER_H;
+    told(room, k, crouched ? low : up, crouched);
   }
 };
 

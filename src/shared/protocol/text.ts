@@ -144,7 +144,14 @@ export type ServerText =
    * The infiltration's weak spot `k` (FortDef.weak), of `kind`, took a blow at `at`, metres, or is broken for good
    * (`open`): to all, for the sound and the debris. Its state is the snapshot's (SneakState.weak).
    */
-  | { t: 'weak'; k: number; kind: Weak['kind']; at: [number, number, number]; open?: true }
+  | {
+      t: 'weak';
+      k: number;
+      kind: Weak['kind'];
+      at: [number, number, number];
+      open?: true;
+      low?: true;
+    }
   /**
    * The receiver's hit just landed on a foe's head (HEADSHOT, the user 2026-12-09): sent to the
    * shooter alone, before a frag it makes, so his HUD and sound tell it. Presentation only.

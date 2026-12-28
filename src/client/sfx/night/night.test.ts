@@ -183,8 +183,8 @@ describe('the guards heard', () => {
 
 describe('the weak spots broken', () => {
   const at: Vec3 = [3, 1, 0];
-  const told = (kind: 'wall' | 'window' | 'grate', open?: true, k = 0) =>
-    ({ t: 'weak', k, kind, at, ...(open && { open }) }) as const;
+  const told = (kind: 'wall' | 'window' | 'grate', open?: true, low?: true) =>
+    ({ t: 'weak', k: 0, kind, at, ...(open && { open }), ...(low && { low }) }) as const;
 
   it('shakes more crumbs out of the wall at each blow, then brings it down, where it stands', () => {
     const { heard, played } = night();
@@ -205,12 +205,10 @@ describe('the weak spots broken', () => {
     expect(played.map(p => p.id)).toEqual([SOUND.NIGHT_CLANK, SOUND.NIGHT_CLANK, SOUND.NIGHT_BARS]);
   });
 
-  it('cracks a pane for who keeps low, shatters it else, and guesses neither when it is not told', () => {
+  it('cracks a pane for who keeps low, shatters it else', () => {
     const { heard, played } = night();
+    heard.weak(told('window', true, true));
     heard.weak(told('window', true));
-    expect(played).toEqual([]);
-    heard.weak(told('window', true), true);
-    heard.weak(told('window', true), false);
     expect(played.map(p => p.id)).toEqual([SOUND.NIGHT_CRACK, SOUND.NIGHT_SHATTER]);
   });
 

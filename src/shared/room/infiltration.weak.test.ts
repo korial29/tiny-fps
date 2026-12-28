@@ -125,6 +125,7 @@ describe('a weak spot, heard', () => {
     }
     expect(spots(m)[k].blows).toBe(1);
     expect(m.man.state.mode === MODE.CROUCH).toBe(crouched);
+    expect(events(m)[0].low).toBe(crouched || undefined);
     expect(m.room.ctf.sneak!.alarm).toBe(false);
     return w.place !== undefined;
   };

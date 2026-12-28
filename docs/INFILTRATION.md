@@ -146,13 +146,13 @@ before leaving; samples for the user to pick from.
   open, the brush is off the grid (`setSolid()`), so bodies, rays, probes and blasts all follow. A line of sight
   (`hidden(…, true)`: the senses, the pools) goes through a closed window; a guard's bot does not shoot through it.
   The host's side is `src/shared/room/weak.ts`: `bash()` for a swing of any class, `burstOn()` and `pierced()` for shots and
-  blasts, and the text `{ t: 'weak', k, kind, at, open? }` at each blow and at the break. The page plays the
+  blasts, and the text `{ t: 'weak', k, kind, at, open?, low? }` at each blow and at the break. The page plays the
   player's own blows ahead, after the snapshot's state (`predict.ts`); a shot's break waits for the host. The page reads
   `Predictor.weak()`. The bots' map is built once with all of them open; a closed one bars its own floors (`barred()`).
 - The weak spots drawn: `src/client/fort/weak/`, in the fort's chunk, from `CtfScene.weak`: a piece of the store for each
   number of blows and one broken, made at the load, drawn by the map's program (`Fill.mapPieces`) so that the
   cracked stretch is lit as the wall round it. The blink is a self-lit line in the cracks or on the bars and one point light;
-  the debris 26 chips at the break, 7 at a blow. The sounds go in `Night.weak()` (`src/client/sfx/night/`), empty until then.
+  the debris 26 chips at the break, 7 at a blow. The sounds are in `Night.weak()` (`src/client/sfx/night/`).
 - Placing a weak spot: a box that fills its opening flush with the wall, 0.3 to 1 m thick, 1 m from the next. An
   opening to walk through is 1.2 m wide at least and 1.9 m high (1 m crouched, for a grate). A window's sill is at most
   1.4 m over the floor on the side he strikes from (`LOW_H` + `ARM_UP`), or a crouched blow misses it. Eight at most.
@@ -177,8 +177,8 @@ before leaving; samples for the user to pick from.
 - The silent kill: cloth, a stopped breath, a body laid down.
 - The weak spots (`breaks.ts`), where they stand, as loud as `BLOW_HEARD` says they are heard far: the wall, a dull
   blow with more crumbs each time, then its blocks and dust; the grate, a rusty clank, then its bars on wet stone;
-  the window, a muffled crack for a player who keeps low, a shatter else. The host's `weak` text does not say yet
-  which of the two it was: until `Night.weak()` is given `low`, a window is silent.
+  the window, a muffled crack for a player who keeps low, a shatter else. The host's `weak` text says it
+  (`low`).
 
 ## Lots
 

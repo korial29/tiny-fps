@@ -332,7 +332,7 @@ export class Ctf {
   /** The part of a snapshot that is the match's. */
   public wire(): Pick<
     Snapshot,
-    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault'
+    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault' | 'sneak'
   > {
     return {
       score: [...this.score],
@@ -343,6 +343,7 @@ export class Ctf {
       ...(this.zone ? { zone: this.zone.holder } : {}),
       ...(this.boss ? { boss: this.boss.wire() } : {}),
       ...(this.assault ? { assault: this.assault.wire() } : {}),
+      ...(this.sneak ? { sneak: this.sneak.wire() } : {}),
     };
   }
 

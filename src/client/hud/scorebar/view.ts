@@ -3,7 +3,8 @@
 // in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's;
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
 // under them who holds the zone; in assassination the officer's downs toward the limit on red's
-// side, and the clock that blue holds out against; in escort the VIP's progress on red's side and
+// side, and the clock that blue holds out against, or in an infiltration the player's lives and the
+// guards' state (sneak.ts); in escort the VIP's progress on red's side and
 // his downs on blue's; against the Dictator the clock alone, his own bar under it (hud/boss/); in the
 // landing each team's part, attack or defend, and the bunkers and the summit under them (landing.ts).
 import { TEAM_NAME } from '../../../shared/constants/core';
@@ -25,6 +26,7 @@ import { clock } from '../format';
 import type { Hud } from '../types';
 import { LATE } from './data';
 import { createLanding } from './landing';
+import { sneakSides } from './sneak';
 
 type Match = Parameters<Hud['match']>[0];
 
@@ -104,6 +106,14 @@ export const createScorebar = (bar: HTMLElement) => {
         return;
       }
       if (hunt) {
+        if (m.sneak) {
+          // The infiltration: the player's lives and how the guards stand, the clock between them.
+          const [lives, state] = sneakSides(m.sneak);
+          set(red, lives);
+          set(blue, state);
+          smalls.forEach(el => set(el, ''));
+          return;
+        }
         // Assassination: red's downs of the officer; blue has no score, only the clock.
         set(red, officerLine(m.score[0], scoreLimitOf()));
         set(blue, '');

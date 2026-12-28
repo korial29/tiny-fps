@@ -53,6 +53,7 @@ const LABEL = {
   officer: 'Officer ',
   vip: 'VIP ',
   extract: 'Extraction ',
+  doubt: '',
 };
 
 /**

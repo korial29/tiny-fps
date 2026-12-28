@@ -25,6 +25,14 @@ The world's textures are anisotropic in every render: 8 samples on the shared la
 
 The tab's Volume part also has a Master slider (`LEVELS[7]`, 0 dB as made) that scales every bus ahead of the limiter and the M mute.
 
+## The sun's shadows
+
+Options > Display > Shadows (`options/shadows.ts`, kept as `tiny-fps:shadows`, `?shadows=` for a visit)
+applies at once. **Standard**, the default, has one map of the sun, 9.4 cm a texel. **Fine** adds one
+of 2.3 cm over the 24 m round the player, blended into the first over its last 2 m: a rope, a blade, an arm
+cast a clean shadow. Palm crowns keep the soft one. The own body casts none in either. How it
+is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow-window-2026-12-28).
+
 ## Marks of shots
 
 Shots leave lasting marks on the world (the user, 2026-12-28): `marks/`, a lazy

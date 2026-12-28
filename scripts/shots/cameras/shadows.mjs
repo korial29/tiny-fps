@@ -11,6 +11,11 @@ const scene = (map, man, cams, more = {}) => {
   for (const [name, cam] of Object.entries(cams)) {
     all[`${name}_drift`] = drift(cam);
   }
+  // Rendered before man3 (--cams man6,man3), it has him built at the level under, as a match has at its
+  // load: what he casts with close up.
+  const { man3: a, man10: b } = cams;
+  const mix = k => a[k].map((v, i) => v + (3 / 7) * (b[k][i] - v));
+  all.man6 = free(mix('eye'), mix('at'));
   return {
     kind: 'map',
     page: { map, squad: [[...man, 0, 200]], ...more },
@@ -56,3 +61,16 @@ export const shadowsSeraphfall = scene('seraphfall', [40, 18, 180], {
   man10: free([39.5, 17.7, 190], [39.6, 16.8, 180]),
   chain: free([31.5, 17.7, 180], [27, 16, 183]),
 });
+// His own eyes on his spawn's floor, the katana then the gun out, looking ahead and down at himself:
+// what falls on his body and weapon, and what they cast.
+const eyes = set => ({
+  kind: 'scene',
+  page: { role: 'marine', body: 0, floor: true, set },
+  cams: {
+    ahead: { fp: { pitch: -0.15, fov: 70 } },
+    down: { fp: { pitch: -0.9, fov: 70 } },
+  },
+  defaults: ['ahead', 'down'],
+});
+export const shadowsEyes = eyes({ blade: true, wield: true });
+export const shadowsEyesGun = eyes({ ammo: 1, blade: false, wield: false });

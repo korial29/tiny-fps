@@ -94,6 +94,8 @@ import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
 import {
+  shadowsEyes,
+  shadowsEyesGun,
   shadowsHighline,
   shadowsLandfall,
   shadowsSeraphfall,
@@ -170,6 +172,8 @@ export const TARGETS = {
   farfoe40,
   farfoe70,
   // The sun's shadows up close (shadows.mjs, --shadows fine).
+  'shadows-eyes': shadowsEyes,
+  'shadows-eyes-gun': shadowsEyesGun,
   'shadows-highline': shadowsHighline,
   'shadows-tranquility': shadowsTranquility,
   'shadows-landfall': shadowsLandfall,

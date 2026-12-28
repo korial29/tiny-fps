@@ -45,6 +45,11 @@ export const shadowsLandfall = scene('landfall', [60, 6, 200], {
   ropes: free([48, 3, 212], [51, 1.7, 217]),
   forest: free([98, 4.4, 187.5], [110, 3.5, 187.5]),
 });
+// At a runner's pace down the path, turning: the near window's edge goes over the palms' shadows.
+shadowsLandfall.cams.forest_walk = {
+  ...shadowsLandfall.cams.forest,
+  drift: [6, 0, 0, 20],
+};
 // Red's perch (y 16), the sun high behind the choir; the shadow of the chain that holds it.
 export const shadowsSeraphfall = scene('seraphfall', [40, 18, 180], {
   man3: free([39.5, 17.7, 183], [39.6, 16.6, 180]),

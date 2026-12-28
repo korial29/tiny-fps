@@ -38,6 +38,11 @@ export interface Draw {
   g?: boolean;
   /** Thin: too fine for a shadow, left out of the depth passes (the xeno's teeth and hoses). */
   s?: boolean;
+  /**
+   * An edge: a blade that can lie edge-on to the sun, narrower than a texel of its near window
+   * (cascade/), where its shadow would be dots that jump as it moves: that window draws its lines too.
+   */
+  l?: boolean;
   /** Close hair (hair.ts), coloured `rgb`, swung by `sw` in the head's frame at the time `t`: the shader sways it (swayOf()). */
   h?: { rgb: number[]; sw: Vec3; t: number };
   /** How far the rail gun's bolt has burnt it away, 0 to 1 (fried()): the shader does dissolve(). */

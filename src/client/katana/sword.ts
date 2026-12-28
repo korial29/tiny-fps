@@ -82,6 +82,7 @@ export const sword = (
       q,
       t: at,
       k,
+      l: true,
     });
   } else {
     place(out, katana(lod), at, ax, [0, 0, 0], k);

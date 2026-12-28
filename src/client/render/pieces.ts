@@ -23,7 +23,7 @@ export const placePieces = (
 ) => {
   let [gp, fu, au] = [0, 0, 0];
   for (let i = from; i < to; i++) {
-    const { m, q, t, k, f, w, h, s, z, b, c, e } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, b, c, e, l } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
       [gp, fu, au] = [g, r, a];
@@ -88,6 +88,10 @@ export const placePieces = (
         }
       } else {
         gl.drawArrays(gl.TRIANGLES, m.first, m.count);
+        if (l && depth === 'thin') {
+          // A line covers a texel all along it, however narrow the blade is from the sun.
+          gl.drawArrays(gl.LINE_STRIP, m.first, m.count);
+        }
       }
       if (h || b || e) {
         uni('uniform1i', 'Sm', 0);

@@ -16,8 +16,8 @@ export const NEAR_LAYER = MAX_SHADOWS + 1;
 export const NEAR_FADE = [0.8, 0.97] as const;
 /** Metres the point is moved off its face before it is looked up: some one and a half texels (the wide window's: 8 cm). */
 export const NEAR_OFF = 0.03;
-/** The depth bias, a share of the window's depth (2 * SUN_DEPTH): 3 cm (the wide window's: 8 cm). At 1 cm the flag's square, laid 3 cm over the sand, drew stripes along its edge. */
-export const NEAR_BIAS = 0.00015;
+/** The depth bias, a share of the window's depth (2 * SUN_DEPTH): 5 cm (the wide window's: 8 cm). At 1 cm the flag's square, laid 3 cm over the sand, drew stripes along its edge. */
+export const NEAR_BIAS = 0.00025;
 
 /** What a pass draws for: the picture (false), a shadow map (true), or the near window's ('thin'), where what is too thin for the others' texels casts too. */
 export type Cast = boolean | 'thin';

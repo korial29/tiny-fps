@@ -20,12 +20,13 @@ from . import night_fort as fort
 from . import night_land as land
 from .brief_kit import OURS, THEIRS
 from .given import nearest, oklab, fitted
-from .night_men import H, POSE, REST, W, officer, small
+from .night_hero import FIGHTERS, HERO, gun
+from .night_men import H, REST, W, officer, small
 from .night_trace import fbm, noise, unit
 from .realism import B4, Picture, blur, selout
-from .solid import SS, Lamp, crumple, down, shade, view
 
 DITHER = 0.014
+FINE = 0.024  # on the fighters who came after the palette was cut on the marine: fewer of its colours are theirs
 
 
 @lru_cache(maxsize=8)
@@ -230,89 +231,32 @@ def slope(c, lit):
 # The boulder he hides behind and the cliff over him, each some rocks: middle, half sizes, faces, from the back to the front.
 BOULDER = ((214, 304, 52, 60, 14, 401), (276, 318, 58, 52, 16, 402), (322, 344, 44, 38, 13, 403), (168, 344, 44, 34, 12, 404))
 CLIFF = ((8, 128, 34, 64, 13, 411), (-4, 210, 66, 72, 16, 412), (14, 292, 68, 66, 16, 413), (30, 352, 72, 36, 13, 414))
-HERO = (152, 336)  # where his feet's middle stands
-SIZE_ = 158.0  # his pixels a metre
-J_FOREARM_L, J_HAND_L, J_FOREARM_R, J_HAND_R = 7, 8, 11, 12  # src/client/rig.ts JOINT
-SIDE = -112  # seen from his right, a little behind
-
-
 def beamlight(x, y, n):
     """The searchlight's pool on the rocks' far side: warm, from the right."""
     k = np.clip(n[..., 0] * 0.8 + n[..., 1] * 0.25 - 0.25, 0, 1)
     return k[..., None] * np.array([0.5, 0.4, 0.23])
 
 
-def hero(breath):
-    """Our marine: the moon on his back and helmet, the searchlight's far glow on his face, his gun and his knee."""
-    g = view(POSE + ('breath' if breath else 'hero'), SIZE_, SIDE, eye=1.25, at=0.62)
-    a = np.clip(g.colour, 0, 1).copy()
-    r, gr, b = a[..., 0], a[..., 1], a[..., 2]
-    cloth = (r > 2.4 * gr) & (r > 2.4 * b)
-    skin = ~cloth & (r > 1.25 * b) & (r > 0.18) & (g.layer > -1.5)
-    worn = ~cloth & (np.abs(r - b) < 0.12) & (r > 0.55) & (g.place[..., 1] < 1.1) & (g.place[..., 0] < 0.25)
-    p = g.place
-    grain = 1 + 0.1 * np.sin(p[..., 1] * 60 + 3 * np.sin(p[..., 0] * 25))
-    a[cloth] = (r * grain)[cloth][:, None] * np.array([0.155, 0.235, 0.56])
-    a[worn] = np.array([0.155, 0.235, 0.54]) * 1.2
-    black = ~cloth & ~skin & ~worn
-    a[black] = a[black] * np.array([0.8, 0.95, 1.3]) + np.array([0.045, 0.055, 0.085])
-    # His gloves, a lighter leather than the gun they close on (its shell is of another layer), so each fist reads.
-    yy, xx = (np.mgrid[0:r.shape[0], 0:r.shape[1]] + 0.5) / SS
-    for wrist, elbow in ((J_HAND_R, J_FOREARM_R), (J_HAND_L, J_FOREARM_L)):
-        fist = g.joints[wrist] + unit(g.joints[wrist] - g.joints[elbow]) * 9
-        near = black & (g.layer > -1.1) & (np.hypot(xx - fist[0], yy - fist[1]) < 17)
-        a[near] = a[near] * 2 + np.array([0.23, 0.26, 0.3])
-    a[skin] = np.clip(a[skin] * np.array([1.0, 1.12, 1.3]) + 0.05, 0, 1)
-    gloss = np.where(cloth, 0.34, np.where(skin, 0.05, 0.4)), np.where(cloth, 22, np.where(skin, 8, 34))
-    soft = crumple(g, 0.16)
-    n = np.where((black & (g.layer == -1))[..., None], soft, g.normal)
-    c = shade(g, a, gloss, [Lamp((-0.78, 0.62, 0.16), (0.95, 1.18, 1.75), 0.0, True), Lamp((-0.35, 0.6, -0.75), (0.9, 1.15, 1.8)),
-                            Lamp((0.9, 0.12, -0.12), (0.62, 0.47, 0.25), 0.0, True)],
-              ((0.2, 0.26, 0.46), (0.07, 0.085, 0.15)), n)
-    out, cover = down(c, g.on)
-    return np.clip(out, 0, 1), cover > 0.5, g
+def hide(c, ground_, breath, who):
+    """`who` (night_hero.FIGHTERS) on the ground and the rocks `ground_`: his pixels."""
+    out, on, g = FIGHTERS[who](breath)
+    h, w = on.shape
+    ox, oy = int(round(HERO[0] - g.box[0])), int(round(HERO[1] - g.box[1]))
+    # His shadow on the rock and the ground.
+    full = np.zeros((H, W), bool)
+    y0, x0 = max(0, oy), max(0, ox)
+    full[y0:min(H, oy + h), x0:min(W, ox + w)] = on[y0 - oy:min(H, oy + h) - oy, x0 - ox:min(W, ox + w) - ox]
+    cast_ = blur(np.roll(np.roll(full, 5, 0), 12, 1).astype(float), 3)
+    under = ground_ & ~full
+    c[under] *= (1 - 0.6 * cast_)[under][:, None]
+    colour = np.zeros((H, W, 3))
+    colour[y0:min(H, oy + h), x0:min(W, ox + w)] = out[y0 - oy:min(H, oy + h) - oy, x0 - ox:min(W, ox + w) - ox]
+    c[full] = colour[full]
+    selout(c, full, 0.16)
+    return full | gun(c, full, 1 if breath else 0) if who == 'terran' else full
 
 
-TIP, REAR = np.array([279.5, 272.0]), np.array([191.5, 211.5])  # the staged rifle's muzzle and the top of its butt
-
-
-def gun(c, on, lift):
-    """The rifle's parts, drawn on the staged one, whose body is one plain shell: its barrel, its rail and sight, its vents."""
-    y, x = np.mgrid[0:H, 0:W].astype(float)
-    way = unit(TIP - REAR)
-    at = TIP - (0, lift)
-    s, t = (x - at[0]) * way[0] + (y - at[1]) * way[1], -(x - at[0]) * way[1] + (y - at[1]) * way[0]
-    steel, bright, dark = np.array([0.1, 0.13, 0.2]), np.array([0.36, 0.45, 0.66]), np.array([0.02, 0.024, 0.04])
-    m = np.zeros((H, W), bool)
-
-    def bar(s0, s1, t0, t1, tone=steel):
-        """A straight part along the barrel, its top edge lit, its lower one dark, a line round it."""
-        nonlocal m
-        k = (s >= s0) & (s < s1) & (t >= t0) & (t < t1)
-        ring = (s >= s0 - 1) & (s < s1 + 1) & (t >= t0 - 1) & (t < t1 + 1) & ~k
-        c[ring] = dark
-        c[k] = tone
-        c[k & (t < t0 + 1)] = bright
-        c[k & (t >= t1 - 1)] = np.array(tone) * 0.5
-        m |= k | ring
-    # Its shell in cold steel: the searchlight's glow had turned it to wood.
-    b = c.sum(-1)
-    shell = (s > -100) & (s < -6) & (t > -13) & (t < 9) & (x > REAR[0] + 3) & on & (c[..., 2] < c[..., 0] * 1.9 + 0.03)
-    c[shell] = np.clip(b[shell][:, None] / 3 * np.array([0.92, 1.12, 1.55]) * 1.25, 0, 1)
-    top = shell & ~np.roll(shell, 1, 0) & ~np.roll(shell, (1, -1), (0, 1))
-    c[top] = (0.34, 0.43, 0.64)
-    for k in (-44, -39, -34, -29):  # the vents of its fore-end
-        slot = shell & (np.abs(s - k + t * 0.6) < 1.1) & (t > -3.2) & (t < 1.2)
-        c[slot] = dark
-        c[np.roll(slot, 1, 1) & shell & ~slot] = steel * 2.2
-    cell = shell & (np.abs(s + 56) < 3) & (np.abs(t + 1) < 1)
-    c[cell] = (0.22, 0.62, 0.7)  # its charge, the one small light on him
-    bar(-7, 9, -2.2, 1.6)  # the barrel
-    bar(9, 14, -3.0, 2.4, steel * 1.25)  # its muzzle brake
-    return m
-
-
-def front(c, tags, breath):
+def front(c, tags, breath, who):
     """The rocks he hides behind, him, and the dark ground under us."""
     y, x = np.mgrid[0:H, 0:W].astype(float)
     edge, side = c[:2].copy(), c[:, -1].copy()  # selout() rolls the picture round: a rock's edge would come out opposite
@@ -328,21 +272,7 @@ def front(c, tags, breath):
         c[m] = stone[m]
         selout(c, m, 0.2)
         rocks |= m
-    out, on, g = hero(breath)
-    h, w = on.shape
-    ox, oy = int(round(HERO[0] - g.box[0])), int(round(HERO[1] - g.box[1]))
-    # His shadow on the rock and the ground.
-    full = np.zeros((H, W), bool)
-    y0, x0 = max(0, oy), max(0, ox)
-    full[y0:min(H, oy + h), x0:min(W, ox + w)] = on[y0 - oy:min(H, oy + h) - oy, x0 - ox:min(W, ox + w) - ox]
-    cast_ = blur(np.roll(np.roll(full, 5, 0), 12, 1).astype(float), 3)
-    under = (rocks | knoll) & ~full
-    c[under] *= (1 - 0.6 * cast_)[under][:, None]
-    colour = np.zeros((H, W, 3))
-    colour[y0:min(H, oy + h), x0:min(W, ox + w)] = out[y0 - oy:min(H, oy + h) - oy, x0 - ox:min(W, ox + w) - ox]
-    c[full] = colour[full]
-    selout(c, full, 0.16)
-    full |= gun(c, full, 1 if breath else 0)
+    full = hide(c, rocks | knoll, breath, who) if who else np.zeros((H, W), bool)
     # The cliff at our left, over him, and what grows at our feet.
     for cx, cy, a, b, faces, seed in CLIFF:
         stone, m = land.rock(H, W, cx, cy, a, b, seed, faces, ((0.45, 0.8, 0.3), (0.17, 0.23, 0.42)), (0.04, 0.052, 0.095))
@@ -359,16 +289,20 @@ def front(c, tags, breath):
     return knoll | full | rocks
 
 
-def coloured(c, tags):
-    """The picture's 90 colours: the rival's five exact, the rest fitted to what is there and never one of a banner's."""
+def coloured(c, tags, look=None, fine=None):
+    """The picture's 90 colours: the rival's five exact, the rest fitted to what is there and never one of a banner's.
+    `look` keeps them: cut once, for every other moment and fighter; `fine`: where the dither is stronger."""
+    look = {} if look is None else look
     b = np.clip(c * 255 + 0.5, 0, 255).astype(np.uint8)
     reserved = np.array([rgb(k) for k in (*OURS, *THEIRS)], np.uint8)
-    pal = fitted(b[tags < 0], len(KEYS) - len(THEIRS), 0.42, 1.35)
-    _, d = nearest(oklab(pal), oklab(reserved))
-    pal = pal[d > 1e-5]
+    if 'pal' not in look:
+        pal = fitted(b[tags < 0], len(KEYS) - len(THEIRS), 0.42, 1.35)
+        _, d = nearest(oklab(pal), oklab(reserved))
+        look['pal'] = pal[d > 1e-5]
+    pal = look['pal']
     lab = oklab(b, 1.35)
     y, x = np.mgrid[0:H, 0:W]
-    lab[..., 0] += B4[y & 3, x & 3] * DITHER
+    lab[..., 0] += B4[y & 3, x & 3] * (DITHER if fine is None else np.where(fine, FINE, DITHER))
     own, _d = nearest(lab.reshape(-1, 3), oklab(pal, 1.35))
     out = pal[own].reshape(b.shape)
     ramp = np.array([rgb(k) for k in THEIRS], np.uint8)
@@ -376,7 +310,7 @@ def coloured(c, tags):
     return out
 
 
-def scene(sweep=0.0, flicker=1.0, breath=False, walk=0):
+def scene(sweep=0.0, flicker=1.0, breath=False, walk=0, hero='terran'):
     """The picture in one moment, its colours not yet cut to a palette, and where the rival's ramp goes (-1: nowhere)."""
     c = backdrop()
     a, who, z, face = ground(sweep, flicker)
@@ -429,7 +363,7 @@ def scene(sweep=0.0, flicker=1.0, breath=False, walk=0):
     c[int(bulb[1]):int(bulb[1]) + 2, int(bulb[0]) - 3:int(bulb[0]) + 4] = (1.0, 0.92, 0.66)
     glow(c, bulb[0], bulb[1] + 1, 9, 0.3 * flicker, (1.0, 0.7, 0.32))
     glow(c, *at, 26, 0.13, (1.0, 0.66, 0.28))
-    cover = front(c, tags, breath)
+    cover = front(c, tags, breath, hero)
     tags[cover] = REST
     return np.clip(c, 0, 1), tags
 

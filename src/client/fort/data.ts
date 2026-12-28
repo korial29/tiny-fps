@@ -59,11 +59,13 @@ export const DROP = 0.16;
 
 /**
  * Their light (render/lights.ts): the cosine of the cone's half-angle, the metres it carries and its
- * colour, outside and in a room. Straight down and no farther than its floor: a light casts no
- * shadow, and would be seen through the walls.
+ * colour, outside and in a room. A light casts no shadow and would show through the walls: a room's goes
+ * straight down and no farther than its floor, a wall's leans out by LEAN, so that its cone ends at the
+ * wall's far foot.
  */
-export const YARD_LIGHT = { cone: 0.36, range: 10, color: [4.6, 2.9, 1.35] as Vec3 };
+export const YARD_LIGHT = { cone: 0.57, range: 10, color: [4.6, 2.9, 1.35] as Vec3 };
 export const ROOM_LIGHT = { cone: 0.6, range: 5, color: [2.6, 1.8, 1] as Vec3 };
+export const LEAN = 0.56;
 /** The bulb as it is drawn: over 1, the bloom picks it up. */
 export const BULB: Vec3 = [1.9, 1.35, 0.7];
 

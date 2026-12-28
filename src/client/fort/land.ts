@@ -91,7 +91,8 @@ export const land = (out: number[], s: Stuff) => {
   }
   const { tex, w } = s.of('earth', 0.6, TEX.STONE);
   texLevel(out, -240, -240, 240, -37, -7, tex, w);
-  texLevel(out, 52, -37, 240, 240, -1.5, tex, w);
+  texLevel(out, 35, -37, 240, -9, -1.5, tex, w);
+  texLevel(out, 52, -9, 240, 240, -1.5, tex, w);
   texLevel(out, -240, -37, -52, 240, -1.5, tex, w);
   texLevel(out, -52, 52, 52, 240, -1.5, tex, w);
   // Stones and tufts on the strip, off its middle: along the cliffs and the wall's foot.

@@ -4,7 +4,7 @@ import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import { frame, lampBox, rod, slab } from '../yard/kit';
-import { BULB, DROP, FADE, FAR, LAMPS, LIT, REACH, ROOM_LIGHT, YARD_LIGHT } from './data';
+import { BULB, DROP, FADE, FAR, LAMPS, LEAN, LIT, REACH, ROOM_LIGHT, YARD_LIGHT } from './data';
 import type { LampAt } from './data';
 import type { Stuff } from './stuff';
 
@@ -14,6 +14,12 @@ const bulbOf = ({ at: [x, y, z], yaw }: LampAt): Vec3 =>
     ? [x, y - DROP, z]
     : [x - Math.sin(yaw) * REACH, y - DROP, z - Math.cos(yaw) * REACH];
 
+/** The way its light goes: down, a wall's leant out from it. */
+const aimOf = ({ yaw }: LampAt): Vec3 =>
+  yaw === undefined
+    ? [0, -1, 0]
+    : [-Math.sin(yaw) * Math.sin(LEAN), -Math.cos(LEAN), -Math.cos(yaw) * Math.sin(LEAN)];
+
 /** The lamps' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
 export const createLamps = (): ((eye: Vec3) => readonly Light[]) => {
   const all = LAMPS.map(l => {
@@ -21,9 +27,8 @@ export const createLamps = (): ((eye: Vec3) => readonly Light[]) => {
     const light: Light = {
       kind: LIGHT.SPOT,
       p: bulbOf(l),
-      d: [0, -1, 0],
+      d: aimOf(l),
       cone,
-      // A tower's floor is nearer than the yard: its light stops there.
       range,
       color: [...color],
       shadow: false,

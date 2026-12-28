@@ -29,7 +29,7 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // (palace/stair.ts, the user).
   palace: { all: 380742, detail: 0 },
   // The night fort, the infiltration's arena (the user, 2026-12-28).
-  fort: { all: 579504, detail: 0 },
+  fort: { all: 579510, detail: 0 },
 };
 
 /**

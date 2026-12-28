@@ -20,6 +20,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   palace: undefined,
   // The night fort's searchlights.
   fort: FORT_SHADER,
+  // The caves bring none of their own yet (client/caves/).
+  caves: undefined,
 };
 
 /** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */

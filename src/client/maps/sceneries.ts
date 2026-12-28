@@ -1,6 +1,7 @@
 // Every kind of scenery the renderer draws, the one place a new map registers its own
 // (render/scenery/types.ts MapScenery): the generic renderer reads them in this order, which is
 // also the order of their GLSL at each place of the scene's shader and of their defines.
+import { CAVES_SCENERY } from '../caves/scenery';
 import { CITY_SCENERY } from '../city/scenery';
 import { FORT_SCENERY } from '../fort/scenery';
 import { BEACH_SCENERY } from '../landfall/scenery';
@@ -15,5 +16,6 @@ export const SCENERIES: readonly MapScenery[] = [
   BEACH_SCENERY,
   PALACE_SCENERY,
   FORT_SCENERY,
+  CAVES_SCENERY,
   CITY_SCENERY,
 ];

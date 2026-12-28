@@ -1,0 +1,60 @@
+// The caves' fixed cameras (docs/CAVES.md, shared/caves/): x east, z south, the pit at y 0 in the south-west, the
+// daylight at y 35 over it. One a part at a standing eye, 1.6 m over the floor, on his way up; four along the
+// TUNNELS, the sample of the rock (tun-*); the chasm of the `latched` scene; and one from above. Never moved to
+// flatter a result; add a camera under a new name instead.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+/** Three foes and the marine beyond the chasm, to judge what stands out: x, y, z, team, yaw in degrees, role. */
+const SQUAD = [
+  [-16.4, 4.25, 23.4, 0, -90],
+  [22.6, 1.75, 43, 1, 60, 3],
+  [-22, 0, -17, 1, -90, 3],
+  [16.6, 9, -44.6, 1, 90, 3],
+  [-7, 17, 0, 1, -90, 3],
+];
+
+export default {
+  kind: 'map',
+  page: { map: 'caves', mode: 'survival', squad: SQUAD },
+  defaults: [
+    'pit',
+    'tun-in',
+    'tun-bend',
+    'tun-pinch',
+    'tun-out',
+    'chasm',
+    'river',
+    'crystals',
+    'nest',
+    'ascent',
+    'day',
+  ],
+  cams: {
+    // What he sees as he wakes: the way out east, the dead marine in it.
+    pit: free([-20.8, 1.6, 46.7], [-8.5, 0.8, 45]),
+    // The TUNNELS: in from the pit, a bend, the narrowest place, the way out over the chasm.
+    'tun-in': free([-5.6, 1.6, 45.6], [3.6, 1.6, 51.2]),
+    'tun-bend': free([15.6, 2.85, 46.4], [24.4, 2.6, 42.4]),
+    'tun-pinch': free([15.4, 4.6, 15.6], [14.2, 4.6, 8.4]),
+    'tun-out': free([19.4, 4.1, 31], [9, 4.2, 27.4]),
+    // From the lookout: the marine's ledge, whole.
+    chasm: free([8.4, 4.6, 25], [-16.4, 4.6, 23.4], 62),
+    // From the south bank: the stones, the far bank.
+    river: free([-17, 6.6, -9.6], [-17.4, 5.4, -34]),
+    // Past the second weapon: the pillar, the gallery on the right.
+    crystals: free([4.6, 10.6, -46.2], [20, 12.4, -41], 85),
+    nest: free([7, 18.6, 3.2], [-10, 18, 1], 85),
+    // The great shaft from its floor, up its ledge to the sky.
+    ascent: free([1.6, 21.6, 32.4], [14, 30, 28], 90),
+    day: free([-6.4, 36.6, 46.6], [10, 36.6, 53]),
+    // On the way between: the round of the chasm, the marine's ledge, to the stream, to the crystals, the ledge half way.
+    round: free([10, 5.1, 5.6], [-1, 5.6, 4.4]),
+    third: free([-24.6, 5.85, 19.4], [-28, 6, 9.6]),
+    fourth: free([-25.4, 7.6, -46.6], [-23, 7.8, -55]),
+    gallery: free([28, 13.9, -43], [14, 11, -40]),
+    fifth: free([20.8, 16.1, -26.6], [18, 17, -18]),
+    sixth: free([-26.6, 18.85, 11.4], [-26.6, 19.4, 22]),
+    ledge: free([16.4, 26.6, 37], [2, 27, 24], 85),
+    // The whole, cut open from over the south-east.
+    over: free([46, 92, 78], [0, 6, 0], 55),
+  },
+};

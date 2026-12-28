@@ -58,3 +58,28 @@ export default {
     over: free([46, 92, 78], [0, 6, 0], 55),
   },
 };
+
+/**
+ * Whether a foe stands out of the dark (2026-12-28): a xenomorph on the dark round of the chasm at 8 m, one at 15 m
+ * past it, one in the stream. A target of its own, so that they are in no other picture.
+ */
+export const foes = {
+  kind: 'map',
+  page: {
+    map: 'caves',
+    mode: 'survival',
+    // The xenomorphs' look needs a runner on the page: he stands high over the map.
+    role: 'marine',
+    squad: [
+      [4.6, 4, 3, 1, -90, 3],
+      [-3.8, 4, 7.1, 1, -90, 3],
+      [-12.4, 0, -25.6, 1, 180, 3],
+    ],
+  },
+  defaults: ['near', 'far', 'bed'],
+  cams: {
+    near: free([11.8, 5.1, 5.6], [3.4, 5.1, 4]),
+    far: free([11.2, 5.1, 6.7], [-3.8, 5, 7.1], 60),
+    bed: free([-13.6, 5.6, -11], [-12.4, 1, -25.6], 60),
+  },
+};

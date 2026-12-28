@@ -36,6 +36,7 @@ export default function* (
   yield;
   const s = stuffOf(v, pal, dress);
   props(v, s);
+  yield;
   rooms(v, s);
   yield;
   works(v, s);

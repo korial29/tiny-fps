@@ -175,9 +175,13 @@ const portal = (s: Stuff) => {
   }
 };
 
-export const curtain = (s: Stuff) => {
+export const curtain = (out: number[], s: Stuff) => {
   STRETCHES.forEach(t => stretch(s, t));
   drums(s);
+  if (s.dress.gate) {
+    s.dress.gate(out, s);
+    return;
+  }
   gate(s);
   portal(s);
 };

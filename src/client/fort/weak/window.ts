@@ -12,15 +12,20 @@ import type { Stuff } from '../stuff';
 const W = 0.07;
 const DEEP = 0.16;
 /** The bars across: one up its middle, two level. */
-export const barsOf = ({ min, max }: Weak): { z: number[]; y: number[] } => ({
-  z: [(min[2] + max[2]) / 2],
-  y: [1, 2].map(i => min[1] + ((max[1] - min[1]) * i) / 3),
-});
+export const barsOf = (
+  { min, max }: Weak,
+  n: { z: number; y: number } = { z: 1, y: 2 },
+): { z: number[]; y: number[] } => {
+  const cut = (k: number, a: number) =>
+    Array.from({ length: k }, (_, i) => min[a] + ((max[a] - min[a]) * (i + 1)) / (k + 1));
+  return { z: cut(n.z, 2), y: cut(n.y, 1) };
+};
 
 const frame = (s: Stuff, weak: Weak, whole: boolean) => {
   const { min, max } = weak;
   const [x0, x1] = [min[0] + DEEP - 0.04, min[0] + DEEP + 0.04];
-  const k = s.of('iron', 0.8, TEX.STEEL);
+  const own = s.dress.weak?.window;
+  const k = s.part('frame', 'iron', 0.8, TEX.STEEL);
   slab(k, [x0, min[1], min[2]], [x1, min[1] + W, max[2]], 0.012);
   slab(k, [x0, max[1] - W, min[2]], [x1, max[1], max[2]], 0.012);
   slab(k, [x0, min[1], min[2]], [x1, max[1], min[2] + W], 0.012);
@@ -32,8 +37,9 @@ const frame = (s: Stuff, weak: Weak, whole: boolean) => {
     [min[0] + 0.03, min[1] + 0.02, max[2] + 0.14],
     0.03,
   );
-  const { z, y } = barsOf(weak);
-  const t = 0.022;
+  const { z, y } = barsOf(weak, own);
+  const t = own?.t ?? 0.022;
+  own?.more?.(s, weak);
   if (whole) {
     z.forEach(c => slab(k, [x0, min[1], c - t], [x1, max[1], c + t], 0.008));
     y.forEach(c => slab(k, [x0, c - t, min[2]], [x1, c + t, max[2]], 0.008));
@@ -51,7 +57,7 @@ export const glazed = (s: Stuff, weak: Weak) => {
   for (const way of [-1, 1]) {
     const at = (y: number, z: number) =>
       [[x + way * 0.006, y, z] as Vec3, [way, 0, 0] as Vec3, z, y] as const;
-    patch(s.of('soot', 0.8, TEX.GLASS), [
+    patch(s.part('pane', 'soot', 0.8, TEX.GLASS), [
       at(min[1], min[2]),
       at(min[1], max[2]),
       at(max[1], max[2]),
@@ -64,7 +70,7 @@ export const broken = (s: Stuff, weak: Weak) => {
   frame(s, weak, false);
   const { min, max } = weak;
   const x = min[0] + DEEP;
-  const glass = s.of('iron', 1.6, TEX.GLASS);
+  const glass = s.part('shard', 'iron', 1.6, TEX.GLASS);
   /** A splinter on both its sides. */
   const shard = (a: Vec3, b: Vec3, c: Vec3, n: Vec3) => {
     for (const e of [1, -1]) {

@@ -218,22 +218,25 @@ export const cornersOf = ({ x0, x1, z0, z1, round }: House): Rim[][] =>
     return arc(x, z, CORNER_R, a0, a0 + Math.PI / 2, ARC);
   });
 
+/** A side never seen: against the curtain wall. */
+export const buried = (side: Side, { x0, z0 }: House) =>
+  (side === 'w' && x0 === -34) || (side === 'n' && z0 <= -34);
+/** Whether an opening is a window over a sill, not a door. */
+export const sills = (h: House, q: Hole) =>
+  q[2] > h.ys[0] && q[3] - q[2] > 1 && !h.ys.includes(q[2]);
+
 const outside = (k: Ink, trim: Ink, h: House) => {
-  const { x0, z0 } = h;
   const all = profileOf(h);
   // The straight faces go up to the eave's top; over the roof it turns in, on the whole outline.
   const turn = all.findIndex(([, y]) => y > h.top - 0.7);
   const [low, high] = [all.slice(0, turn + 1), all.slice(turn)];
   for (const [side, at, a, b] of sidesOf(h)) {
-    // Never seen: against the curtain wall.
-    if ((side === 'w' && x0 === -34) || (side === 'n' && z0 <= -34)) {
+    if (buried(side, h)) {
       continue;
     }
     const holes = h.holes[side] ?? [];
     face(k, at, a, b, low, holes);
-    holes.forEach(q =>
-      opening(k, trim, at, q, h.t, q[2] > h.ys[0] && q[3] - q[2] > 1 && !h.ys.includes(q[2])),
-    );
+    holes.forEach(q => opening(k, trim, at, q, h.t, sills(h, q)));
     // Piers between the openings of a long side.
     const n = Math.round((b - a) / (PIER.every * 0.66));
     for (let i = 0; i <= n; i++) {
@@ -258,20 +261,23 @@ const outside = (k: Ink, trim: Ink, h: House) => {
   }
 };
 
+/** The rooms' side of a building's four walls: their faces, from, to. */
+export const innerOf = ({ x0, x1, z0, z1, t }: House): [Side, Face, number, number][] => [
+  ['n', { x: true, f: z0 + t, way: 1 }, x0 + t, x1 - t],
+  ['s', { x: true, f: z1 - t, way: -1 }, x0 + t, x1 - t],
+  ['w', { x: false, f: x0 + t, way: 1 }, z0 + t, z1 - t],
+  ['e', { x: false, f: x1 - t, way: -1 }, z0 + t, z1 - t],
+];
+
 /** The rooms' side of the walls, a storey at a time. */
 export const inside = (k: Ink, h: House) => {
-  const { x0, x1, z0, z1, t, ys } = h;
+  const { ys } = h;
   for (let i = 0; i + 1 < ys.length; i += 2) {
     const profile: Profile = [
       [0, ys[i]],
       [0, ys[i + 1]],
     ];
-    for (const [side, at, a, b] of [
-      ['n', { x: true, f: z0 + t, way: 1 }, x0 + t, x1 - t],
-      ['s', { x: true, f: z1 - t, way: -1 }, x0 + t, x1 - t],
-      ['w', { x: false, f: x0 + t, way: 1 }, z0 + t, z1 - t],
-      ['e', { x: false, f: x1 - t, way: -1 }, z0 + t, z1 - t],
-    ] as [Side, Face, number, number][]) {
+    for (const [side, at, a, b] of innerOf(h)) {
       face(k, at, a, b, profile, h.holes[side] ?? []);
     }
   }

@@ -36,7 +36,10 @@ export const reach = (d: number): number => Math.min(1, Math.max(0, (BLINK.far -
 const outOf = (w: Weak): 1 | -1 => ((w.min[0] + w.max[0]) / 2 > 0 ? 1 : -1);
 
 const drawn = (s: Stuff, w: Weak, n: number, open: boolean) => {
-  if (w.kind === 'wall') {
+  const own = w.kind === 'wall' ? s.dress.weak?.wall : undefined;
+  if (open ? own?.open : own?.shut) {
+    (open ? own!.open! : own!.shut!)(s, w, n);
+  } else if (w.kind === 'wall') {
     (open ? fallen : standing)(s, w, n);
   } else if (w.kind === 'window') {
     (open ? broken : glazed)(s, w);
@@ -46,7 +49,7 @@ const drawn = (s: Stuff, w: Weak, n: number, open: boolean) => {
 };
 
 /** What gleams of the closed spot after `n` blows: quads' corners and their facing, x y z nx. */
-const gleamOf = (w: Weak, n: number): Float32Array => {
+const gleamOf = (w: Weak, n: number, { weak: own }: Dress): Float32Array => {
   const v: number[] = [];
   const way = outOf(w);
   const quad = (q: readonly Vec3[]) => {
@@ -64,11 +67,13 @@ const gleamOf = (w: Weak, n: number): Float32Array => {
       [x, y1, z1],
       [x, y1, z0],
     ]);
-  if (w.kind === 'wall') {
+  if (w.kind === 'wall' && own?.wall?.gleam) {
+    own.wall.gleam(w, n, quad);
+  } else if (w.kind === 'wall') {
     ribbons(w, n, 0.017, 0.022 + 0.01 * n, quad);
   } else if (w.kind === 'window') {
     const x = w.min[0] + 0.115;
-    const { z, y } = barsOf(w);
+    const { z, y } = barsOf(w, own?.window);
     z.forEach(c => strip(x, w.min[1] + 0.07, w.max[1] - 0.07, c - 0.011, c + 0.011));
     y.forEach(c => strip(x, c - 0.011, c + 0.011, w.min[2] + 0.07, w.max[2] - 0.07));
   } else {
@@ -122,7 +127,7 @@ export const createWeak = (
       mid,
       shut: stages.map(n => piece(n, false)),
       open: piece(0, true),
-      gleams: stages.map(n => gleamOf(w, n)),
+      gleams: stages.map(n => gleamOf(w, n, dress)),
       full: color,
       light,
       /** The floor its debris falls on, its foot over it within. */
@@ -133,7 +138,7 @@ export const createWeak = (
       was: undefined as boolean | undefined,
     };
   });
-  const burst = createBurst();
+  const burst = createBurst(dress.weak?.chips);
   const lights: Light[] = [];
   return {
     pieces: (pieces, scene: WeakScene | undefined, eye, now) => {

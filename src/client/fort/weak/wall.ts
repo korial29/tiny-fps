@@ -38,7 +38,7 @@ const bare = ({ min, max }: Weak, n: number) => {
 };
 
 /** A crack: points on the wall's face, and its width at each. */
-type Crack = { at: [z: number, y: number][]; w: number };
+export type Crack = { at: [z: number, y: number][]; w: number };
 
 /** The cracks after `n` blows, from the bare patch out to the edges and a little past them. */
 export const cracksOf = (weak: Weak, n: number): Crack[] => {
@@ -97,16 +97,19 @@ export const ribbons = (
   off: number,
   wide: number,
   put: (q: readonly [Vec3, Vec3, Vec3, Vec3]) => void,
+  /** The cracks, and how far the face stands out under them. */
+  cracks: Crack[] = cracksOf(weak, n),
+  skin: (y: number, z: number) => number = foot,
 ) => {
   const X = weak.max[0];
-  for (const { at, w } of cracksOf(weak, n)) {
+  for (const { at, w } of cracks) {
     const half = (i: number) => (wide / 2) * w * (1 - (0.85 * i) / (at.length - 1));
     const side = (i: number, e: number): Vec3 => {
       const [a, b] = [at[Math.max(0, i - 1)], at[Math.min(at.length - 1, i + 1)]];
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const h = (e * half(i)) / l;
       const [z, y] = [at[i][0] - (b[1] - a[1]) * h, at[i][1] + (b[0] - a[0]) * h];
-      return [X + foot(at[i][1]) + off, y, z];
+      return [X + skin(at[i][1], at[i][0]) + off, y, z];
     };
     for (let i = 0; i + 1 < at.length; i++) {
       put([side(i, -1), side(i, 1), side(i + 1, 1), side(i + 1, -1)]);
@@ -198,7 +201,8 @@ export const standing = (s: Stuff, weak: Weak, n: number) => {
   const [z0, z1] = [min[2], max[2]];
   // What is seen between its blocks.
   slab(s.of('soot', 0.35, TEX.CONCRETE), [min[0] + 0.3, 0, z0], [max[0] - 0.3, max[1], z1], 0.01);
-  for (let c = 0; c < COURSES; c++) {
+  s.dress.weak?.core?.(s, weak, n);
+  for (let c = 0; c < COURSES && !s.dress.weak?.core; c++) {
     const [y0, y1] = [(max[1] * c) / COURSES, (max[1] * (c + 1)) / COURSES];
     const cuts = c % 2 ? [z0, z0 + 0.27, z0 + 0.8, z0 + 1.33, z1] : [z0, z0 + 0.53, z0 + 1.07, z1];
     for (let i = 0; i + 1 < cuts.length; i++) {
@@ -302,7 +306,7 @@ export const fallen = (s: Stuff, { min, max }: Weak) => {
       if (q(5) < 0.6) {
         const x = mid - half + 2 * half * q(6);
         rod(
-          s.of('rust', 0.8),
+          s.part('rebar', 'rust', 0.8),
           [x, y + 0.1, z],
           [x + 0.08, y + 0.2, z + way * (0.16 + 0.2 * q(7))],
           0.014,

@@ -97,7 +97,7 @@ export const ground = (out: number[], s: Stuff) => {
   }
   for (const [x, z] of MANHOLES) {
     swept(
-      s.of('iron', 0.8, TEX.METAL),
+      s.part('cover', 'iron', 0.8, TEX.METAL),
       ring(x, z, 0.46, 14),
       [
         [0.1, 0],
@@ -136,8 +136,8 @@ export const ground = (out: number[], s: Stuff) => {
     }
   }
   for (const [x, z, r] of PUDDLES) {
-    lid(s.of('earth', 0.5), blot(x, z, r * 1.25).slice(0, -1), 0.023);
-    lid(s.of('soot', 1.7, TEX.PAINT), blot(x, z, r).slice(0, -1), 0.027);
+    lid(s.part('shore', 'earth', 0.5), blot(x, z, r * 1.25).slice(0, -1), 0.023);
+    lid(s.part('pool', 'soot', 1.7, TEX.PAINT), blot(x, z, r).slice(0, -1), 0.027);
   }
   // Gravel and weeds along the walls' feet, inside: off every way, out of the light.
   for (let i = 0; i < 110; i++) {

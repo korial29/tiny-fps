@@ -7,7 +7,7 @@ import { STRIDE } from '../mesh';
 import { lightOf } from '../shape/textured';
 import type { Ink } from '../yard/kit';
 import { TERRAN } from './dress/types';
-import type { Dress } from './dress/types';
+import type { Dress, Part } from './dress/types';
 
 export type Tint = keyof typeof TINT;
 
@@ -37,9 +37,21 @@ export interface Stuff {
   dress: Dress;
   /** An ink of the dress's own tint, after TINT's: the one place the shader's sixteen leave. */
   own: (light: number, tex: number, to?: (p: Vec3) => Vec3) => Ink;
+  /** The ink of a small piece: the dress's for it, else `of`'s. */
+  part: (p: Part, t: Tint, light: number, tex?: number, to?: (p: Vec3) => Vec3) => Ink;
   /** An ink of the tint at `light` (0 to 2, 1 its own). */
   of: (t: Tint, light?: number, tex?: number, to?: (p: Vec3) => Vec3) => Ink;
 }
+
+/** An ink of a tint; lightOf() packs a light of 1. */
+const ofIn =
+  (out: number[], pal: Vec3[], dress: Dress): Stuff['of'] =>
+  (t, light = 1, tex = dress.cloth?.[t] ?? CLOTH[t], to) => ({
+    out,
+    tex,
+    w: lightOf(pal, TINT[t]) - 1 + Math.min(light, 1.99),
+    to,
+  });
 
 /** `pal`: the map's palette, whose order a dress's keeps. */
 export const stuffOf = (out: number[], pal: Vec3[], dress: Dress = TERRAN): Stuff => ({
@@ -51,13 +63,11 @@ export const stuffOf = (out: number[], pal: Vec3[], dress: Dress = TERRAN): Stuf
     w: 2 * (Object.keys(TINT).length + 1) + Math.min(light, 1.99),
     to,
   }),
-  // lightOf() packs a light of 1.
-  of: (t, light = 1, tex = dress.cloth?.[t] ?? CLOTH[t], to) => ({
-    out,
-    tex,
-    w: lightOf(pal, TINT[t]) - 1 + Math.min(light, 1.99),
-    to,
-  }),
+  of: ofIn(out, pal, dress),
+  part: (p, t, light, tex, to) => {
+    const [t1, l1, tex1] = dress.inks?.[p] ?? [t, light, tex];
+    return ofIn(out, pal, dress)(t1, l1, tex1, to);
+  },
 });
 
 /** The brushes' textures in the dress's cloths, on the vertices `v` they were drawn to: those of a tint's own cloth. */

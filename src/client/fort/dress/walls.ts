@@ -4,22 +4,25 @@ import type { Vec3 } from '../../mesh';
 import { patch, swept } from '../../shape/rounded';
 import type { Rim } from '../../shape/rounded';
 import type { Ink } from '../../yard/kit';
-import { cornersOf, face, on, opening, planOf, sidesOf } from '../house';
+import { buried, cornersOf, face, on, opening, planOf, sidesOf, sills } from '../house';
 import type { Face, Profile } from '../house';
+
+/** The faces one may see. */
+const seen = (h: House) => sidesOf(h).filter(([side]) => !buried(side, h));
 
 /** The walls outside up a profile, round corners and openings included. */
 export const shell = (wall: Ink, trim: Ink, h: House, profile: Profile) => {
-  for (const [side, at, a, b] of sidesOf(h)) {
+  for (const [side, at, a, b] of seen(h)) {
     const holes = h.holes[side] ?? [];
     face(wall, at, a, b, profile, holes);
-    holes.forEach(q => opening(wall, trim, at, q, h.t));
+    holes.forEach(q => opening(wall, trim, at, q, h.t, sills(h, q)));
   }
   cornersOf(h).forEach(c => swept(wall, c, profile));
 };
 
 /** A second skin over their foot, cut by the openings alone: a base course. */
 export const plinth = (k: Ink, h: House, profile: Profile) => {
-  for (const [side, at, a, b] of sidesOf(h)) {
+  for (const [side, at, a, b] of seen(h)) {
     face(k, at, a, b, profile, h.holes[side] ?? []);
   }
   cornersOf(h).forEach(c => swept(k, c, profile));
@@ -36,7 +39,7 @@ export const beam = (k: Ink, h: House, y: number, t: number, o: number) =>
 
 /** The bays of a side, `w` wide or so: its face, from, to; whether an opening is in it between y0 and y1. */
 export const bays = (h: House, w: number) =>
-  sidesOf(h).flatMap(([side, at, a, b]) => {
+  seen(h).flatMap(([side, at, a, b]) => {
     const n = Math.max(1, Math.round((b - a) / w));
     return Array.from({ length: n }, (_, i) => {
       const [p, q] = [a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n];

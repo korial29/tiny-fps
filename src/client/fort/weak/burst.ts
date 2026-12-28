@@ -24,7 +24,8 @@ const FACES = [
   [2, 3, 0],
 ];
 
-export const createBurst = () => {
+/** `chips`: a dress's colours in place of CHIP's. */
+export const createBurst = (chips?: Partial<typeof CHIP>) => {
   const a = new Float32Array(BURST.most * CHIPS).fill(0);
   for (let i = 0; i < BURST.most; i++) {
     a[i * CHIPS + 6] = -Infinity;
@@ -61,7 +62,7 @@ export const createBurst = () => {
         a[o + 9] = floor;
         const shade = 0.7 + 0.5 * c(10);
         for (let k = 0; k < 3; k++) {
-          a[o + 10 + k] = CHIP[kind][k] * shade;
+          a[o + 10 + k] = (chips?.[kind] ?? CHIP[kind])[k] * shade;
         }
       }
     },

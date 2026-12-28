@@ -9,7 +9,7 @@ import { chance } from './stuff';
 import type { Stuff } from './stuff';
 
 /** A room between its walls, its ceiling, and its floor's texture when it stands on the yard's ground. */
-interface Room {
+export interface Room {
   x: [number, number];
   z: [number, number];
   ceil: number;
@@ -60,7 +60,11 @@ const floors = (s: Stuff, { x: [x0, x1], z: [z0, z1], floor }: Room) => {
   }
 };
 
-const ceilings = (out: number[], { x: [x0, x1], z: [z0, z1], ceil }: Room) => {
+const ceilings = (
+  out: number[],
+  { x: [x0, x1], z: [z0, z1], ceil }: Room,
+  { ceiling, joist, every, deep } = { ceiling: CEILING, joist: JOIST, every: 1.6, deep: 0.14 },
+) => {
   /** A panel, cut round the stair's well. */
   const panel = (a0: number, a1: number, b0: number, b1: number, y: number, t: number, c: Vec3) => {
     if (a1 - a0 > 0.01 && b1 - b0 > 0.01) {
@@ -69,22 +73,23 @@ const ceilings = (out: number[], { x: [x0, x1], z: [z0, z1], ceil }: Room) => {
   };
   const holed = ceil === HQ.ceil && x1 > WELL.x;
   if (holed) {
-    panel(x0, WELL.x, z0, z1, ceil, 0.012, CEILING);
-    panel(WELL.x, x1, z0, WELL.z0, ceil, 0.012, CEILING);
-    panel(WELL.x, x1, WELL.z1, z1, ceil, 0.012, CEILING);
+    panel(x0, WELL.x, z0, z1, ceil, 0.012, ceiling);
+    panel(WELL.x, x1, z0, WELL.z0, ceil, 0.012, ceiling);
+    panel(WELL.x, x1, WELL.z1, z1, ceil, 0.012, ceiling);
   } else {
-    panel(x0, x1, z0, z1, ceil, 0.012, CEILING);
+    panel(x0, x1, z0, z1, ceil, 0.012, ceiling);
   }
-  const n = Math.round((z1 - z0) / 1.6);
+  const n = Math.round((z1 - z0) / every);
   for (let i = 1; i < n; i++) {
     const z = z0 + ((z1 - z0) * i) / n;
     const end = holed && z > WELL.z0 - 0.1 && z < WELL.z1 + 0.1 ? WELL.x : x1;
-    panel(x0, end, z - 0.07, z + 0.07, ceil, 0.14, JOIST);
+    panel(x0, end, z - 0.07, z + 0.07, ceil, deep, joist);
   }
 };
 
 /** What hangs on a wall: a map, a board of notes, a shelf; at the wall's face, its back to it. */
-type Hung = [kind: 'map' | 'notes' | 'shelf', at: Vec3, yaw: number, width: number];
+export type Hanging = 'map' | 'notes' | 'shelf';
+type Hung = [kind: Hanging, at: Vec3, yaw: number, width: number];
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const HUNG: Hung[] = [
   // The officer's office, the room before it.
@@ -116,6 +121,11 @@ const HUNG: Hung[] = [
 
 const hang = (s: Stuff, [kind, at, yaw, w]: Hung) => {
   const to = frame(at, yaw);
+  const own = s.dress.hung?.[kind];
+  if (own) {
+    own(s, to, w, at);
+    return;
+  }
   const a = w / 2;
   if (kind === 'shelf') {
     for (const y of [-0.3, 0.15]) {
@@ -181,8 +191,12 @@ const hang = (s: Stuff, [kind, at, yaw, w]: Hung) => {
 
 export const rooms = (out: number[], s: Stuff) => {
   for (const r of ROOMS) {
-    floors(s, r);
-    ceilings(out, r);
+    if (r.floor && s.dress.floor) {
+      s.dress.floor(s, r);
+    } else {
+      floors(s, r);
+    }
+    ceilings(out, r, s.dress.glow);
   }
   HUNG.forEach(h => hang(s, h));
 };

@@ -30,7 +30,7 @@ import { towers } from './towers';
 /** The radio's lattice mast and its red lamp, the mark one finds his way by from anywhere outside. */
 const mast = (out: number[], s: Stuff) => {
   const [x, z, y0, y1] = [-31.6, -16.4, RADIO.top, 17];
-  const k = s.of('iron', 0.8, TEX.STEEL);
+  const k = s.part('mast', 'iron', 0.8, TEX.STEEL);
   const r = (y: number) => 0.75 - (0.6 * (y - y0)) / (y1 - y0);
   const leg = (i: number, y: number): Vec3 => {
     const a = (i * 2 * Math.PI) / 3;
@@ -86,7 +86,12 @@ const lodge = (out: number[], s: Stuff) => {
     ...arc(d + 0.15, 1.75, 0.35, Math.PI / 2, 0, 4),
   ].map(([a, b]): Vec3 => [x0 - 0.06, b, a]);
   tube(s.of('bunker', 1.1), [[x0 - 0.06, 0, d - 0.5], ...top, [x0 - 0.06, 0, d + 0.5]], 0.09, 6);
-  slab(s.of('olive', 0.9), [x0 - 0.07, 0.02, d - 0.46], [x0 + 0.02, 2.06, d + 0.46], 0.03);
+  slab(
+    s.part('door', 'olive', 0.9),
+    [x0 - 0.07, 0.02, d - 0.46],
+    [x0 + 0.02, 2.06, d + 0.46],
+    0.03,
+  );
 };
 
 /** The motor pool: a barrel of sheet iron on round posts. */
@@ -158,7 +163,7 @@ const climb = (s: Stuff) => {
   const x = -WALL.out - 0.16;
   const r = 0.3;
   const [z, under] = [16.4, CORNICE.y - CORNICE.thick - 0.42];
-  const rust = s.of('rust', 0.9);
+  const rust = s.part('pipe', 'rust', 0.9);
   tube(
     rust,
     [
@@ -171,7 +176,7 @@ const climb = (s: Stuff) => {
     0.1,
     9,
   );
-  const steel = s.of('iron', 0.9, TEX.STEEL);
+  const steel = s.part('collar', 'iron', 0.9, TEX.STEEL);
   for (const y of [0.4, 2, 3.4]) {
     rod(steel, [x, y - 0.06, z], [x, y + 0.06, z], 0.145, 10);
   }
@@ -192,7 +197,7 @@ const climb = (s: Stuff) => {
 /** A pipe along a wall's face at the height `y`, down to the ground at both ends by round elbows. */
 const pipe = (s: Stuff, x: boolean, f: number, a: number, b: number, y: number, r = 0.09) => {
   const P = (d: number, h: number): Vec3 => (x ? [d, h, f] : [f, h, d]);
-  const k = s.of('rust', 0.95);
+  const k = s.part('pipe', 'rust', 0.95);
   const q = 0.3;
   tube(
     k,
@@ -209,13 +214,13 @@ const pipe = (s: Stuff, x: boolean, f: number, a: number, b: number, y: number, 
   const n = Math.max(1, Math.round((b - a) / 2.4));
   for (let i = 0; i <= n; i++) {
     const d = a + 0.5 + ((b - a - 1) * i) / n;
-    rod(s.of('iron', 0.9, TEX.STEEL), P(d - 0.05, y), P(d + 0.05, y), r + 0.035, 8);
+    rod(s.part('collar', 'iron', 0.9, TEX.STEEL), P(d - 0.05, y), P(d + 0.05, y), r + 0.035, 8);
   }
 };
 
 /** A stove's chimney on a roof, a round cowl over it. */
 const chimney = (s: Stuff, x: number, z: number, y: number, h: number) => {
-  const k = s.of('soot', 1.8, COAT);
+  const k = s.part('flue', 'soot', 1.8, COAT);
   swept(k, ring(x, z, 0.16, 10), [
     [0.1, y],
     [0.02, y + 0.16],
@@ -323,7 +328,7 @@ const sewer = (s: Stuff) => {
       6,
     );
   for (let x = tunnel[0] + 2.5; x < tunnel[1] - 1; x += 2.5) {
-    hoop(x, s.of('rust', 0.8), 0.05, 0);
+    hoop(x, s.part('hoop', 'rust', 0.8), 0.05, 0);
   }
   hoop(tunnel[0] - 0.02, trim, 0.11, 0.08);
   hoop(tunnel[1] + 0.02, trim, 0.11, 0.08);
@@ -355,15 +360,15 @@ const sewer = (s: Stuff) => {
 };
 
 export const works = (out: number[], s: Stuff) => {
-  curtain(s);
+  curtain(out, s);
   houses(out, s);
   towers(s);
   mast(out, s);
   lodge(out, s);
-  shed(s);
+  (s.dress.shed ?? shed)(s);
   sewer(s);
   climb(s);
-  bridge(s);
+  (s.dress.bridge ?? bridge)(s);
   pipe(s, false, BARRACKS.x1 + 0.06, 6.6, 9.4, 2.9);
   pipe(s, false, BARRACKS.x1 + 0.06, 15.6, 18.6, 2.6, 0.07);
   pipe(s, true, RADIO.z0 - 0.06, -33.6, -26, 2.95);

@@ -289,7 +289,7 @@ describe('the briefing', () => {
     };
     const b = briefingOf(on(p));
     expect(b.mode).toBe('Assassination');
-    expect(b.advice).toContain('Their officer is the prize');
+    expect(b.advice).toContain('Intelligence has located one of their officers');
   });
 });
 

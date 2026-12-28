@@ -143,6 +143,14 @@ export const CLING_HOLD = 0.4;
 export const CLING_LEAP = 10;
 /** Its walk on a wall, a share of its run: the sprint key runs there (the user, 2026-11-16). */
 export const CLING_WALK = 0.5;
+/**
+ * The caves' brood under a ceiling (MODE.CLING, SIDE.CEILING; docs/CAVES.md): its body lies flat against
+ * the rock, so every hit meets a cylinder as wide as it is long and as deep as it hangs, its feet's
+ * height (`y`) at the bottom of it, the eye in it; and its head as a ball, so far ahead of the middle and
+ * under the rock, as the page draws it (src/client/xeno/ceiling.test.ts).
+ */
+export const CEILING = { R: 0.55, H: 0.6, EYE: 0.3 };
+export const CEILING_HEAD = { AHEAD: 0.27, UNDER: 0.3, R: 0.2 };
 /** 1.4: a step of its burst stays under PLAYER_R, so it cannot tunnel through a thin brush (physics.ts). */
 export const XENO_DASH = 1.4;
 export const [POUNCE_HP, POUNCE_STUN] = [2, 60];

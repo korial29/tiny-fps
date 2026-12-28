@@ -14,6 +14,7 @@ import {
 import { GLORY_ARC, GLORY_HP, GLORY_REACH } from './constants/health';
 import { PLAYER_H, PLAYER_R } from './constants/core';
 import { forward, heightOf } from './physics';
+import { overhead } from './physics/state';
 import { f32 } from './physics/maths';
 import { MODE } from './types';
 import type { PlayerState } from './types';
@@ -80,6 +81,10 @@ export const glory = (
   foes: readonly PlayerState[],
   w?: World,
 ): PlayerState | undefined => {
+  // Nobody is taken off a ceiling, nor from one (physics/ceiling.ts).
+  if (overhead(me)) {
+    return undefined;
+  }
   const [fx, fz] = forward(me.yaw);
   let best: PlayerState | undefined;
   let near = GLORY_REACH;
@@ -92,6 +97,7 @@ export const glory = (
       !f.lock &&
       !f.crawler &&
       f.mode !== MODE.RIDE &&
+      !overhead(f) &&
       (w ? !hidden(w, [me.x, me.y + 1.3, me.z], [f.x, f.y + 1.3, f.z]) : f.hp <= GLORY_HP) &&
       d <= near &&
       Math.abs(f.y - me.y) < PLAYER_H &&

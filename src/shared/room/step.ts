@@ -170,7 +170,8 @@ export const stepping = {
         }
         // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.
         const fall = p.state.ev & EV.LAND && !lying && !this.ctf.over ? bruise(p.state.fall) : 0;
-        if (fall) {
+        // Not one of the caves' brood: it drops off the highest ceiling unhurt.
+        if (fall && !this.kit(p).ceiling) {
           this.harm(p, fall);
         }
         this.tackle(p, input.view);

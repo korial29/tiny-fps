@@ -2,6 +2,7 @@
 // are box tops, walls box sides; boxes may float, so platforms, overhangs and ledges are free.
 // No DOM, no Node API.
 
+import type { EscapeDef } from './escape/types';
 import type { FortDef } from './infiltration/types';
 import type { OpenDef } from './gen/open/types';
 import { raise, trace } from './relief';
@@ -214,6 +215,8 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
+  /** The escape's steps, finds and way out (escape/types.ts): the cells' map alone, beside its `fort`. */
+  escape?: EscapeDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

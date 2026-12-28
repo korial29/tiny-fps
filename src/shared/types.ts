@@ -982,6 +982,11 @@ export interface Rules {
    */
   infiltration?: true;
   /**
+   * The infiltration played as the conquest's first level, the escape from the Dictator's jails (the
+   * user, 2026-12-28, docs/ESCAPE.md): with `infiltration`, steps in place of the officer. Absent: none.
+   */
+  escape?: true;
+  /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of
    * that class (the champion keeps priority). He is flagged in the roster (PlayerInfo.nemesis).

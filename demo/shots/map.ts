@@ -14,6 +14,13 @@ import { st } from './state';
 if (cfg.seed !== undefined || cfg.open !== undefined) {
   await loadGenerators();
 }
+// The caves' map comes in its own chunk (shared/caves/load.ts), where the tree has it so.
+if (mapKey === 'caves') {
+  const load = Object.values(
+    import.meta.glob<{ loadCaves: () => Promise<void> }>('../../src/shared/caves/load.ts'),
+  )[0];
+  await (await load?.())?.loadCaves();
+}
 /** The tactics' open maps (gen/open/, 2026-12-22), where the tree has them; a ref from before draws the map's own. */
 const [openMaps] = Object.values(
   import.meta.glob<{ opener: () => ((key: string, seed: number) => typeof MAPS.x) | undefined }>(

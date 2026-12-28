@@ -1,3 +1,4 @@
+import type { Cast } from './cascade/data';
 import { STILL } from './constants';
 import type { Setter } from './shader';
 import type { Pieces } from './store';
@@ -7,7 +8,7 @@ import { DENSE } from '../xeno/data/bend';
 /** A piece's power-up, fury and gold when it has none. */
 const NO_GLOW = [0, 0, 0] as const;
 
-/** The frame's pieces `from` one `to` before another (all of them), drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
+/** The frame's pieces `from` one `to` before another (all of them), drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones but in the sun's near window's. */
 export const placePieces = (
   gl: WebGL2RenderingContext,
   uni: (f: Setter, n: string, ...a: unknown[]) => void,
@@ -16,7 +17,7 @@ export const placePieces = (
   main: WebGLVertexArrayObject,
   kept: WebGLVertexArrayObject,
   none: WebGLVertexArrayObject,
-  depth = false,
+  depth: Cast = false,
   from = 0,
   to = pieces.length,
 ) => {
@@ -30,7 +31,7 @@ export const placePieces = (
       uni('uniform1f', 'Fu', fu);
       uni('uniform1f', 'Au', au);
     }
-    if (depth && s) {
+    if (depth && depth !== 'thin' && s) {
       continue;
     }
     uni('uniform1f', 'Ak', +(w ?? 0));

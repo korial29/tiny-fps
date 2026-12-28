@@ -25,6 +25,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         own from before the option (MSAA 4x classic, none in pixel art); a --ref without
                         the option draws its own
   --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
+  --shadows <level>     the sun's shadows (Renderer.shadows()): standard (the default) or fine; a --ref without
+                        the call draws its own
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
   --threshold 8         channel difference (0-255) that counts as changed

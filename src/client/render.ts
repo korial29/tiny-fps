@@ -30,7 +30,6 @@ import {
   GLOBE_IN,
   MOON_R,
   ORBIT_FADE,
-  SHADOW,
   STILL,
 } from './render/constants';
 import { cover, inView, lit, pack, project, viewProj } from './render/camera';
@@ -44,9 +43,11 @@ import { createFill } from './render/fill';
 import { createPrey } from './render/prey/prey';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
+import { createShadows } from './render/shadows';
 import { createPortrait } from './render/portrait';
 import { createWardrobe } from './render/late/wardrobe';
 import { createPrograms } from './render/programs';
+import type { Cast } from './render/cascade/data';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
 import { createScars, marked } from './render/scars';
@@ -113,7 +114,7 @@ export const createRenderer = (
   const { uni, use, moving, still } = P;
   const B = createBuffers(gl, ground, tailOf(world.def));
   const G = createGround(gl, d, drawn, P);
-  const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, grass, map } = G;
+  const { heavensN, seaN, smokeN, glassN, grassN, panes, paned, grass, map } = G;
   /** What the map draws by instance, at the distances its scenery declares (render/instanced/). */
   const copies =
     drawn.instanced && d.instances
@@ -142,11 +143,12 @@ export const createRenderer = (
   /** The crowd's state (Renderer.setCrowd()): excitement, its wave's start and the clock's first frame, s. */
   const stands = { excite: CROWD_CALM, ola: -1e9, t0: undefined as number | undefined };
 
-  const place = (depth = false) =>
-    placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
+  const place = (depth: Cast = false, from?: number, to?: number) =>
+    placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth, from, to);
   /** The map's pieces, with the program in use: the map's or the shadows'. */
-  const placeMap = (depth = false) =>
+  const placeMap = (depth: Cast = false) =>
     placePieces(gl, uni, mapPieces, UNLIT, B.main, B.kept, B.none, depth);
+  const shadows = createShadows(gl, d, sunDir, S, P, X, F, G, copies, place, placeMap);
   const hunt = createPrey(gl, world, S, P, F, (from, to) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
   );
@@ -262,7 +264,7 @@ export const createRenderer = (
         X.prints,
         vp,
       );
-      const { crowd, own, beamAt, bodyAt } = F;
+      const { crowd, own, bodyAt } = F;
       B.upload(v);
       // The headlights of the rovers that are driven, after the lights given.
       // Only the lights that reach into the view: the GPU pays for each on every fragment, and a
@@ -304,40 +306,7 @@ export const createRenderer = (
         stands.t0 ??= now;
         uni('uniform4f', 'Cw', now - stands.t0, stands.excite, stands.ola - stands.t0, 0);
       }
-      // Layer 0: the sun, once; then one layer per mapped light.
-      uni('uniform1f', 'Z', -1);
-      // Unit 1 is unbound meanwhile: sampling a map the framebuffer writes is a feedback loop.
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, X.depth);
-      gl.viewport(0, 0, SHADOW, SHADOW);
-      gl.enable(gl.POLYGON_OFFSET_FILL);
-      use(P.shade);
-      const sunny = d.sunlit?.seen(vp, eye) ?? true;
-      for (let i = 0; i <= maps; i++) {
-        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, i);
-        const lm = i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM;
-        uni('uniformMatrix4fv', 'm', false, lm);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-        if (sunny) {
-          map(lm, eye, true);
-        }
-        if (i > pk.maps) {
-          continue;
-        }
-        // The near copies drawn by instance (Landfall's palms), fading out with their near mesh;
-        // then from after the undergrowth, which casts nothing: the glass, the smoke, the sea, what moves.
-        copies?.draw(lm, eye, true);
-        gl.drawArrays(gl.TRIANGLES, after, first - after + beamAt / STRIDE);
-        place(true);
-        if (mapPieces.length) {
-          placeMap(true);
-        }
-      }
-      gl.disable(gl.POLYGON_OFFSET_FILL);
-      use(P.land);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, X.shadows);
-      gl.activeTexture(gl.TEXTURE0);
+      shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
       gl.viewport(0, 0, w, h);
       uni('uniformMatrix4fv', 'm', false, vp);
@@ -617,6 +586,7 @@ export const createRenderer = (
             : undefined,
         )
         .then(s => T.antialias(mode, s))),
+    shadows: level => shadows.fine(level === 'fine'),
     marks: scars.set,
     destroy() {
       late.stop();

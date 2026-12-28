@@ -3,6 +3,7 @@
 // renderer then draws it with createDetail() (render/ground.ts) and builds the simple program
 // (flat.ts, Programs.flat) for that level only. Fine pieces are drawn in tiles near the eye only,
 // their stand-ins past it (tiles.ts). See docs/PERFORMANCE.md rule 16.
+import type { Cast } from '../cascade/data';
 import { cells, seen } from '../cells';
 import { STRIDE } from '../../mesh';
 import type { Programs } from '../programs';
@@ -116,7 +117,7 @@ export const createLevels = (
 
 /** The detail as drawn by createDetail(). */
 export interface DrawnDetail {
-  draw: (m: Float32Array, eye: ArrayLike<number>, shadow?: boolean, scale?: number) => void;
+  draw: (m: Float32Array, eye: ArrayLike<number>, shadow?: Cast, scale?: number) => void;
 }
 
 /**
@@ -126,7 +127,8 @@ export interface DrawnDetail {
  * simple program's (Programs.flat), the land's program in use after. A `shadow` pass draws only
  * the simple program's pieces drawn at every distance and not bare, on its own program: the sun's
  * map has a texel of some 9 cm (SUN_AREA over SHADOW), as wide as a slat's pitch or a rail, and the
- * fine and bare pieces' shadows were only speckle or a dotted line there.
+ * fine and bare pieces' shadows were only speckle or a dotted line there. In the sun's near window ('thin', cascade/),
+ * whose texel is 2.3 cm, the fine pieces cast too; the bare ones never do (a grate's holes are its texture's).
  */
 export const createDetail = (
   gl: WebGL2RenderingContext,
@@ -153,10 +155,12 @@ export const createDetail = (
   const fine = createLevels(gl, v, flat + at.base, at.flatNear, at.flatFar, at.tile, at.reach);
   const flatBare = runs(flat + at.base + at.flatNear + at.flatFar, at.flatBare);
   return {
-    draw: (m: Float32Array, eye: ArrayLike<number>, shadow = false, scale = 1) => {
+    draw: (m: Float32Array, eye: ArrayLike<number>, shadow: Cast = false, scale = 1) => {
       if (!shadow) {
         land.draw(m, eye, scale);
         bare(m);
+      } else if (shadow === 'thin') {
+        land.near.draw(land.near.pick(m, eye, at.reach));
       }
       // What is drawn at every distance and not bare casts its shadow, with the shadow pass's program.
       const own = shadow ? undefined : P.flat;
@@ -167,6 +171,8 @@ export const createDetail = (
       if (!shadow) {
         fine.draw(m, eye, scale);
         flatBare(m);
+      } else if (shadow === 'thin') {
+        fine.near.draw(fine.near.pick(m, eye, at.reach));
       }
       if (own) {
         P.use(P.land);

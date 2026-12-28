@@ -93,6 +93,12 @@ import cavesScenes from './caves-scenes.mjs';
 import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
+import {
+  shadowsHighline,
+  shadowsLandfall,
+  shadowsSeraphfall,
+  shadowsTranquility,
+} from './shadows.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -163,6 +169,11 @@ export const TARGETS = {
   'itch-tactics': itchTactics,
   farfoe40,
   farfoe70,
+  // The sun's shadows up close (shadows.mjs, --shadows fine).
+  'shadows-highline': shadowsHighline,
+  'shadows-tranquility': shadowsTranquility,
+  'shadows-landfall': shadowsLandfall,
+  'shadows-seraphfall': shadowsSeraphfall,
   champion6,
   champion40,
   'champion-hunter': championHunter,

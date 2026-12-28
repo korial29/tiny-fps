@@ -32,7 +32,7 @@ export const onLayer = (v: number[], l: number) => {
 };
 
 /** Whether a pixel is foliage (leaves or bark): GLSL, of the layer `L`. */
-const LEAFY = `(abs(L-(${LEAF}))<.0008||abs(L-(${BARK}))<.0008)`;
+export const LEAFY = `(abs(L-(${LEAF}))<.0008||abs(L-(${BARK}))<.0008)`;
 /**
  * The sun's shadow on foliage from one tap of the map, not four (the hardware filters 2 by 2):
  * the fronds' own pattern hides the difference, and a leafy forest is many layers of them. GLSL

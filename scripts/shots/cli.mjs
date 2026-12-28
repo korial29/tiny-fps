@@ -87,7 +87,8 @@ const main = async () => {
       o.dpr ||
       o.pin ||
       o.aa ||
-      o.detail)
+      o.detail ||
+      o.shadows)
       ? {
           ...base,
           page: {
@@ -102,6 +103,7 @@ const main = async () => {
             ...(o.dpr && { screen: true }),
             ...(o.aa && { aa: o.aa }),
             ...(o.detail && { detail: o.detail }),
+            ...(o.shadows && { shadows: o.shadows }),
             ...(o.pin && { pin: o.pin }),
           },
         }

@@ -300,6 +300,11 @@ export const step = (cam: Cam & Fly) => {
     } else if (cam.scene?.own && scene) {
       fov += scene.gaze(eye, look, pitch);
     }
+    if (cam.drift) {
+      const [x, y, z, deg] = cam.drift.map(v => v * st.elapsed);
+      eye = [eye[0] + x, eye[1] + y, eye[2] + z];
+      look += (deg * Math.PI) / 180;
+    }
     if (cam.turn) {
       turning();
       [look, pitch] = [look + st.turnedYaw, pitch + st.turnedPitch];

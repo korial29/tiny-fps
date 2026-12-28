@@ -221,6 +221,11 @@ export interface Renderer {
    */
   aa(mode: Aa | undefined): Promise<void>;
   /**
+   * The sun's shadows (render/cascade/): 'standard', the wide window alone, or 'fine', a near one
+   * round the player over it, four times as sharp, drawn once more a frame.
+   */
+  shadows(level: 'standard' | 'fine'): void;
+  /**
    * The marks of shots on the world, as many as the Details option gives (options/detail.ts), or
    * none: their own chunk (marks/), loaded and warmed on the first call. Resolves to where the hits
    * are told (Tracer.marks); those already laid go when the number changes.

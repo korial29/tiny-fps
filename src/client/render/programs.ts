@@ -6,6 +6,7 @@ import type { Decor } from './scene';
 import { linkProgram, startProgram, uniformsOf } from './program';
 import { FLAT_PIECES } from './shader/flat';
 import type { FlatMaterial } from './detail/flat';
+import { sharpened } from './cascade/glsl';
 import { LINE_FRAG, LINE_UNIFORMS } from './prey/glsl';
 
 /**
@@ -27,8 +28,10 @@ export const CUT = 4;
  * High's program is compiled without it: under a uniform's `if`, a few of its pixels rounded otherwise.
  */
 export const FINE = 8;
+/** SHARP: the sun's near shadow window over the wide one (render/cascade/, 2026-12-28), in every program the sun lights. */
+export const SHARP = 16;
 /** The flags a restored context and a vision frame keep: the frame's render. */
-const LOOK = PIXEL | FINE;
+const LOOK = PIXEL | FINE | SHARP;
 
 /**
  * The flags each kind never takes, whatever the frame's: the shadow maps' depth has no colour to
@@ -176,9 +179,10 @@ export const createPrograms = (
     // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
     const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
     const fine = (src: string) => (flags & FINE ? src.replace('\n', '\n#define FINE\n') : src);
+    const sharp = (src: string) => (flags & SHARP ? sharpened(src) : src);
     return [
       vert,
-      has(code(fine(cut(frag)), world.def, flags)),
+      has(code(fine(cut(sharp(frag))), world.def, flags)),
       [...names, ...(d.shader?.uniforms ?? []), ...more],
     ];
   };

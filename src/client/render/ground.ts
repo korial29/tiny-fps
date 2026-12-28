@@ -1,3 +1,4 @@
+import type { Cast } from './cascade/data';
 import { GAP, cells, seen } from './cells';
 import { STRIDE } from '../mesh';
 import type { Programs } from './programs';
@@ -40,7 +41,7 @@ export interface Ground {
    * of `at` (times `scale`, Session.reach) and their stand-ins past it, but in a `shadow` pass, and
    * its simple program's pieces; then its dressing's step for the distance (detail/steps.ts).
    */
-  map: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean, scale?: number) => void;
+  map: (m: Float32Array, at: ArrayLike<number>, shadow?: Cast, scale?: number) => void;
 }
 
 export const createGround = (
@@ -115,7 +116,7 @@ export const createGround = (
       P.use(P.land);
     }
   };
-  const map = (m: Float32Array, at: ArrayLike<number>, shadow = false, scale = 1) => {
+  const map = (m: Float32Array, at: ArrayLike<number>, shadow: Cast = false, scale = 1) => {
     const n = shadow
       ? seen(casting, m, draws)
       : seen(runs, m, draws, GAP, undefined, 0, false, Infinity, look?.(m, at));
@@ -123,7 +124,7 @@ export const createGround = (
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }
     detail?.draw(m, at, shadow, scale);
-    dressing?.(m, at, shadow, scale);
+    dressing?.(m, at, !!shadow, scale);
   };
   const veils = cells(ground.slice(opaque * STRIDE, (opaque + veilN) * STRIDE), veilN);
   const veilDraws = new Int32Array(veils.n * 2);

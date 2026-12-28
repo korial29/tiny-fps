@@ -81,21 +81,10 @@ const gap = (p: PlayerState, v: Vec3) => Math.hypot(p.x - v[0], p.y - v[1], p.z 
 /** Where the eyes look for someone: his shoulders. */
 const mark = (p: PlayerState): Vec3 => [p.x, p.y + eyeHeight(p) - SHOULDERS, p.z];
 
-/** The `k`-th to come in: the officer, his bodyguards, a sentry for each of the `lamps`, the guards. */
-const postOf = (k: number, lamps: number): Pick<Watch, 'role' | 'n'> => {
-  const n = k - 1 - BODYGUARDS;
-  return k === 0
-    ? { role: 'officer', n: 0 }
-    : n < 0
-      ? { role: 'bodyguard', n: k - 1 }
-      : n < lamps
-        ? { role: 'sentry', n }
-        : { role: 'guard', n: n - lamps };
-};
-
-const fresh = (id: number, k: number, lamps: number): Watch => ({
+/** Guard `id` new at his `post`. */
+export const fresh = (id: number, post: Pick<Watch, 'role' | 'n'>): Watch => ({
   id,
-  ...postOf(k, lamps),
+  ...post,
   doubt: 0,
   sees: false,
   alert: false,
@@ -126,15 +115,15 @@ export class Sneak {
   /** Where the bodyguards stand: beside the officer's post, then beside him in his shelter (bot/infiltration/). */
   public flanks: { post: Vec3[]; shelter: Vec3[] } = { post: [], shelter: [] };
   /** The tick the player was last seen, or known to be there, in this alarm. */
-  private last = 0;
+  protected last = 0;
   /** The last place he was seen, or thought to be: the lamps hunt round it. */
-  private place: Vec3 | undefined;
+  protected place: Vec3 | undefined;
   /** The bodies found: each is found once. */
-  private found = new Set<number>();
+  protected found = new Set<number>();
 
-  public constructor(fort: FortDef, seed?: number) {
+  public constructor(fort: FortDef, seed?: number, draw: Draw = drawOf(fort, seed)) {
     this.fort = fort;
-    this.draw = drawOf(fort, seed);
+    this.draw = draw;
     this.light();
   }
 
@@ -143,13 +132,26 @@ export class Sneak {
     this.lamps = (this.fort.searchlights ?? []).map((l, k) => new Lamp(l, k));
   }
 
+  /** The `k`-th to come in: the officer, his bodyguards, a sentry for each of the searchlights, the guards. */
+  protected postOf(k: number): Pick<Watch, 'role' | 'n'> {
+    const n = k - 1 - BODYGUARDS;
+    const lamps = this.lamps.length;
+    return k === 0
+      ? { role: 'officer', n: 0 }
+      : n < 0
+        ? { role: 'bodyguard', n: k - 1 }
+        : n < lamps
+          ? { role: 'sentry', n }
+          : { role: 'guard', n: n - lamps };
+  }
+
   /** The garrison's ids, the first in first. True when one is new: the room puts him at his post. */
   public staff(ids: readonly number[]): boolean {
     if (ids.length === this.guards.size && ids.every(id => this.guards.has(id))) {
       return false;
     }
     this.guards = new Map(
-      ids.map((id, k) => [id, this.guards.get(id) ?? fresh(id, k, this.lamps.length)]),
+      ids.map((id, k) => [id, this.guards.get(id) ?? fresh(id, this.postOf(k))]),
     );
     return true;
   }
@@ -186,12 +188,17 @@ export class Sneak {
 
   /** The alarm: `g` calls those of `up` near him to `place`. */
   private raise(g: Body, up: readonly Body[], place: Vec3): void {
+    this.call(at(g.state), up, place);
+  }
+
+  /** The alarm, given from `from`: those of `up` near it, and those already in it, go to `place`. */
+  protected call(from: Vec3, up: readonly Body[], place: Vec3): void {
     this.alarm = true;
     this.last = this.ticks;
     this.place = place;
     for (const o of up) {
       const w = this.guards.get(o.id);
-      if (w && (w.alert || gap(o.state, at(g.state)) <= ALARM_R)) {
+      if (w && (w.alert || gap(o.state, from) <= ALARM_R)) {
         w.alert = true;
         [w.place, w.since, w.there, w.k, w.spot] = [place, this.ticks, -1, 0, undefined];
       }
@@ -310,17 +317,22 @@ export class Sneak {
       }
     }
     if (this.alarm && this.ticks - this.last >= CALM_TICKS) {
-      this.alarm = false;
-      this.place = undefined;
-      for (const g of this.guards.values()) {
-        [g.alert, g.doubt, g.place, g.spot] = [false, 0, undefined, undefined];
-        g.stop = 0;
-      }
+      this.calm();
     }
     if (man && !this.spotted && this.ticks % SPOT_EVERY === 0) {
       const him = up.find(o => this.guards.get(o.id)?.role === 'officer');
       this.spotted =
         !!him && sees(s, man.state, mark(him.state), SPOT_REACH, SPOT_CONE) !== undefined;
+    }
+  }
+
+  /** The alarm is over: everyone back to what he did. */
+  protected calm(): void {
+    this.alarm = false;
+    this.place = undefined;
+    for (const g of this.guards.values()) {
+      [g.alert, g.doubt, g.place, g.spot] = [false, 0, undefined, undefined];
+      g.stop = 0;
     }
   }
 

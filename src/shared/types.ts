@@ -986,6 +986,8 @@ export interface Rules {
    * user, 2026-12-28, docs/ESCAPE.md): with `infiltration`, steps in place of the officer. Absent: none.
    */
   escape?: true;
+  /** The escape's step (escape/types.ts STEP) it starts at, with what is found by then: the dev URL's alone. Absent: the first. */
+  escapeStep?: number;
   /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of

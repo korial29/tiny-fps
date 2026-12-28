@@ -4,6 +4,7 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
+import { playerKit } from '../escape/kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
 import { ARM } from '../protocol/arm';
@@ -189,8 +190,8 @@ export const waving = {
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
    */
   fierce(this: Room, p: Player): Kit {
-    // A ranked room's (conquest) at the player's rank: its health and weapons (rank/).
-    const kit = kitOf(
+    // A ranked room's (conquest) at the player's rank: its health and weapons (rank/); the escape's own (escape/kit.ts).
+    const kit = (p.bot ? kitOf : playerKit)(
       p.info.role,
       this.world.def,
       this.rules.ranked ? (p.info.rank ?? 1) : undefined,

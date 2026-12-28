@@ -15,6 +15,8 @@ import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
+import { escapeOf } from './escape/state';
+import type { EscapeState } from './escape/state';
 
 type Vec3 = [number, number, number];
 
@@ -239,6 +241,8 @@ export interface World {
    * closed one's is in the grid, an open one's is not (setSolid()). Absent: none.
    */
   weak?: WeakState[];
+  /** How far the escape is (WorldDef.escape, escape/state.ts). Absent: every other map. */
+  escape?: EscapeState;
   /**
    * A ranked room's world (Rules.ranked, conquest; the user, 2026-12-16): the rank gives the
    * weapons, so no rack is drawn, taken or sought by a bot, and WorldDef.rankPlates are laid.
@@ -317,6 +321,7 @@ export const build = (from: WorldDef, cell = CELL): World => {
     ...(def.relief ? { relief: raise(def.relief) } : {}),
     ...(def.doors ? { doors: def.doors.map(() => ({ open: 0, wait: 0 })) } : {}),
     ...(def.fort?.weak?.length ? { weak: weakOf(def) } : {}),
+    ...(def.escape ? { escape: escapeOf(def) } : {}),
   };
 };
 

@@ -27,6 +27,8 @@ import { Throne } from './boss/match';
 import { isAssault } from './assault';
 import { isInfiltration } from './infiltration';
 import { Sneak } from './infiltration/match';
+import { isEscape } from './escape';
+import { Escape } from './escape/match';
 import { Assault } from './assault/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
@@ -112,6 +114,8 @@ export class Ctf {
    * officer's downs. Absent in the other modes, and on a map with no fort (WorldDef.fort).
    */
   public sneak?: Sneak;
+  /** The escape's (escape/), `sneak` itself; absent in every other infiltration. */
+  public escape?: Escape;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -130,7 +134,10 @@ export class Ctf {
       this.boss = new Throne(rules.seed, bossOf(rules.boss));
     }
     if (isInfiltration(rules) && world.def.fort) {
-      this.sneak = new Sneak(world.def.fort, rules.seed);
+      if (isEscape(rules) && world.escape) {
+        this.escape = new Escape(world.def.fort, world.escape, rules.escapeStep);
+      }
+      this.sneak = this.escape ?? new Sneak(world.def.fort, rules.seed);
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);
@@ -399,7 +406,8 @@ export class Ctf {
       !!this.vip?.done(this.rules.scoreLimit) ||
       !!this.assault?.done ||
       scores.some(s => s >= this.rules.scoreLimit) ||
-      --this.clock <= 0
+      // The escape has no clock.
+      (!this.escape && --this.clock <= 0)
     ) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;

@@ -22,6 +22,7 @@ import { EV, LIMB, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import { KITS } from '../kit';
 import { grant } from '../rank';
+import { rearm } from '../escape/step';
 import type { Kit } from '../kit';
 import type { World } from '../world';
 import { norm, f32, len } from './maths';
@@ -108,8 +109,13 @@ export const spawn = (
   kit: Kit = KITS[0],
 ): PlayerState => {
   // The infiltration's player starts, and comes back, outside the fort (infiltration/), here and at his page alike.
-  const spawns =
-    w.def.fort && !sideOf(team) ? [w.def.fort.start] : w.def.teams[sideOf(team)].spawns;
+  // The escape's (escape/) comes back at his step's place, with what he has found.
+  const escape = kit.captive && w.escape;
+  const spawns = escape
+    ? [escape.def.steps[escape.step].back]
+    : w.def.fort && !sideOf(team)
+      ? [w.def.fort.start]
+      : w.def.teams[sideOf(team)].spawns;
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   const p: PlayerState = {
     id,
@@ -129,7 +135,11 @@ export const spawn = (
     wield: !!kit.katana,
   };
   // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
-  grant(p, kit);
+  if (escape) {
+    rearm(p, escape, kit);
+  } else {
+    grant(p, kit);
+  }
   // The landing's (assault/): its own weapons at every spawn, in a room without ranks.
   if (w.def.assault && kit.rank === undefined) {
     armLander(p, kit);

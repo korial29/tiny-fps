@@ -5,6 +5,8 @@ import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { isZone } from '../zone';
 import { zoneOf } from '../zone/place';
 import { ROLE, kitOf } from '../kit';
+import { ESCAPE_RANK } from '../escape/data';
+import { playerKit } from '../escape/kit';
 import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
 import { perksFrom } from '../perks';
@@ -176,8 +178,10 @@ export const flowing = {
     const rank =
       bot && picked.rank === undefined
         ? botRank(this.rules.botSkill ?? SKILL)
-        : rankFrom(picked.rank);
-    const perks = bot ? undefined : perksFrom(picked.perks);
+        : this.ctf.escape
+          ? ESCAPE_RANK
+          : rankFrom(picked.rank);
+    const perks = bot || this.ctf.escape ? undefined : perksFrom(picked.perks);
     const player: Player = {
       conn,
       info: {
@@ -206,7 +210,12 @@ export const flowing = {
           id,
           team,
           players.map(p => p.state),
-          kitOf(choice.role, this.world.def, this.rules.ranked ? rank : undefined, perks),
+          (bot ? kitOf : playerKit)(
+            choice.role,
+            this.world.def,
+            this.rules.ranked ? rank : undefined,
+            perks,
+          ),
         ),
         // A survival xeno comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),

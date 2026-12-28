@@ -58,8 +58,11 @@ import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
 import type { TacticsHook, TeamView } from './room/view';
 import type { Wounds } from './room/wounds';
+import { isEscape } from './escape';
+import { ESCAPE_SKILL } from './escape/data';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
+import { flee } from './room/escape';
 import { douse, sense } from './room/infiltration';
 export { chosen } from './room/shared';
 
@@ -251,6 +254,7 @@ export class Room {
       ...(isInfiltration(rules)
         ? { scoreLimit: INFILTRATION_DOWNS, timeLimit: INFILTRATION_TIME }
         : {}),
+      ...(isEscape(rules) ? { botSkill: ESCAPE_SKILL } : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: foe.time, map: foe.map } : {}),
       ...(isAssault(rules) ? { timeLimit: rules.landOnce ? ONLY_TIME : ASSAULT_TIME } : {}),
@@ -444,6 +448,8 @@ export class Room {
     reign(this, players);
     // The landing: its rounds, its barges and its rear (room/assault.ts).
     land(this, players);
+    // The escape: its way out and its reinforcements (room/escape.ts).
+    flee(this, players);
     // Someone lying down touches no flag, nor does a driver; nor does he count in the zone (zone/).
     const turn = this.ctf.tick(
       players

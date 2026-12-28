@@ -46,7 +46,7 @@ export const receiving = {
         const pick = chosen(msg);
         if (this.ctf.over) {
           // The profile's new rank gives the new loadout at the next spawn (the user, 2026-12-16).
-          if (msg.rank !== undefined) {
+          if (msg.rank !== undefined && !this.ctf.escape) {
             rank = rankFrom(msg.rank);
           }
         } else if (this.rules.ranked) {

@@ -65,6 +65,16 @@ export default {
     'crystals-in': free([5.4, 10.6, -44], [18, 14.6, -44], 100),
     'crystals-top': free([20.6, 16.1, -31], [13, 13.4, -47], 95),
     // The last way with the day in it, then the canyon: the shuttle's place, the sky over it, and back to the cave's mouth.
+    // The lawns: into the first from the stream's side, back over it from the crystals', and the last.
+    lawn: free([-25.4, 8.3, -48.2], [-15, 7.4, -57], 80),
+    'lawn-back': free([-6.4, 9.6, -53], [-18, 7.2, -56.4], 80),
+    'lawn-last': free([-11.4, 36.4, 38.4], [-6, 35.2, 48], 80),
+    // The flowstone: the lawn's great terraces close by, candles in the first passage, the stream's stones.
+    'flow-tiers': free([-16.6, 8.7, -54.4], [-17, 7.8, -60], 75),
+    'flow-pit': free([-19, 1.6, 47], [-26, 1.4, 50], 80),
+    'flow-stones': free([-17.4, 6.6, -9.6], [-17, 3.4, -18], 70),
+    // The second weapon where it lies since 2026-12-28, in the pinch past the chasm.
+    'find-rifle': free([14.8, 4.8, 17.6], [14.9, 3.9, 11], 70),
     // The fall from the stone before it; the nest's eggs and webs, and the lost squad's camp.
     fall: free([-20.4, 6.9, -21.6], [-26.6, 4.6, -25.2], 70),
     eggs: free([-2.4, 18.6, -1.4], [-8.6, 18.4, -7], 75),

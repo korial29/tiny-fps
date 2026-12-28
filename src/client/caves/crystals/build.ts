@@ -153,6 +153,18 @@ const group = ({ out, r, hue, mix, broken }: Group, foot: Vec3, up: Vec3, h: num
   }
 };
 
+/** A small cluster out of a niche or from a wall's foot, its tallest `h`, with points a hand high round it. */
+export const burst = (s: Spot, h: number, hue: Vec3, mix: Vec3) => {
+  group({ out: s.big, r: s.r, hue, mix, broken: 0 }, s.p, s.n, h, 6 + Math.floor(s.r(1) * 4));
+  const [a, b] = across(s.n);
+  for (let i = 0; i < 9; i++) {
+    const side = add(times(a, Math.cos(i * 2.4)), b, Math.sin(i * 2.4));
+    const len = h * (0.16 + 0.2 * s.r(300 + i));
+    const at = add(add(s.p, side, h * (0.22 + 0.3 * s.r(320 + i))), s.n, -0.04);
+    crystal(s.big, at, unit(add(s.n, side, 0.7)), len, len * 0.17, i % 3 ? hue : mix, s.r(340 + i));
+  }
+};
+
 /** A cluster out of the rock at its lamp's foot, `s.n` the way it grows. */
 export const cluster = (s: Spot, c: Cluster, { foot }: Lamp) => {
   const [a, b] = across(s.n);

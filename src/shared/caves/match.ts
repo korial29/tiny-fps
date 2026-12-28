@@ -53,8 +53,8 @@ export class Caves {
     const before = (l: readonly { part: Part }[]) =>
       l.reduce((m, { part }, i) => (part < from ? plus(m, i) : m), 0);
     state.part = from;
-    // The first lies in the PIT, the second in the CRYSTALS.
-    state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.CRYSTALS ? FOUND.second : 0);
+    // The first lies in the PIT, the second in the TUNNELS.
+    state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
     state.done = before(state.def.ambushes);
     state.held = false;

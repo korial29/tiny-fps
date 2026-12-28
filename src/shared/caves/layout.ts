@@ -21,6 +21,7 @@ import {
   WAYS,
 } from './map.data';
 import type { Hall, Point } from './map.data';
+import { FLOWS, NICHES, SHELF, SOLID, highOf, kindOf } from './flow.data';
 
 /** Heights of air or rock over a square, low then high, one after the other, going up. */
 export type Spans = readonly (readonly [lo: number, hi: number])[];
@@ -126,6 +127,19 @@ const hollow = (x: number, z: number): [number, number][] => {
       out.push([y0, y1]);
     }
   }
+  for (const [nx, nz, y0, y1, r, deep, ox, oz] of NICHES) {
+    const [dx, dz] = [x - nx, z - nz];
+    if (Math.abs(dx) + Math.abs(dz) > 4) {
+      continue;
+    }
+    // Along the wall, and in it.
+    const [u, v] = [(dx * oz - dz * ox) / r, -(dx * ox + dz * oz) / deep];
+    const s = u * u + v * v;
+    if (s < 1) {
+      // A shelf at its back, for what grows in it: nobody stands among the crystals.
+      out.push([v > 0.3 ? y0 + SHELF : y0, step(y1 - 0.8 * s, DROP)]);
+    }
+  }
   for (const h of HOLES) {
     if (share({ at: h.at, r: [h.r, h.r] }, x, z) + 0.12 * noise(x, z, 2, 13) < 1) {
       out.push([h.y, SKY]);
@@ -190,6 +204,16 @@ const airOver = (x: number, z: number): [number, number][] => {
       air = less(air, lo, hi);
     }
   }
+  FLOWS.forEach(([fx, fz, y, r], i) => {
+    const s = share({ at: [fx, fz], r: [r * SOLID.r, r * SOLID.r] }, x, z);
+    const over = s < 1 && room(y + 0.3);
+    if (over) {
+      const h = highOf(i);
+      const top =
+        kindOf(i) === 'column' ? over[1] : step(y + h * SOLID.h * (1 - 0.6 * s * s), RISE);
+      air = less(air, over[0], top);
+    }
+  });
   for (const f of FANGS) {
     const s = share({ at: f.at, r: [f.r, f.r] }, x, z);
     const r = room(f.tip);

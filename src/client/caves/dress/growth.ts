@@ -16,11 +16,13 @@ const CAP = [
   [0.75, 0.5],
   [1, 0],
 ] as const;
-/** The three that stand, shares of their height: how wide the cap, how thick the stem, how high the cap. */
+/** The four that stand, shares of their height: how wide the cap, how thick the stem, how high the cap. */
 const KINDS = [
   { wide: 0.26, thick: 0.05, high: 0.42 },
   { wide: 0.46, thick: 0.06, high: 0.24 },
   { wide: 0.34, thick: 0.12, high: 0.34 },
+  // A dome, for the groves.
+  { wide: 0.4, thick: 0.09, high: 0.42 },
 ] as const;
 
 /** A mushroom standing on `s`, `h` metres high: a tall bell, a broad flat cap or a round button; lit of `hue`. */

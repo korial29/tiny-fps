@@ -1,5 +1,5 @@
 import type { Cast } from './cascade/data';
-import { STILL } from './constants';
+import { SHADOW, STILL } from './constants';
 import type { Setter } from './shader';
 import type { Pieces } from './store';
 import { packed } from '../armor/bell/bend';
@@ -7,6 +7,13 @@ import { DENSE } from '../xeno/data/bend';
 
 /** A piece's power-up, fury and gold when it has none. */
 const NO_GLOW = [0, 0, 0] as const;
+/** Where a blade's lines are drawn in the near shadow window, in texels aside. */
+const WIDE = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [1, 1],
+] as const;
 
 /** The frame's pieces `from` one `to` before another (all of them), drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones but in the sun's near window's. */
 export const placePieces = (
@@ -89,8 +96,13 @@ export const placePieces = (
       } else {
         gl.drawArrays(gl.TRIANGLES, m.first, m.count);
         if (l && depth === 'thin') {
-          // A line covers a texel all along it, however narrow the blade is from the sun.
-          gl.drawArrays(gl.LINE_STRIP, m.first, m.count);
+          // A line covers a texel all along it, however narrow the blade is from the sun; four times, a
+          // texel aside and up, it is two wide whatever its slope, dark all along and not in beads.
+          for (const [x, y] of WIDE) {
+            gl.viewport(x, y, SHADOW, SHADOW);
+            gl.drawArrays(gl.LINE_STRIP, m.first, m.count);
+          }
+          gl.viewport(0, 0, SHADOW, SHADOW);
         }
       }
       if (h || b || e) {

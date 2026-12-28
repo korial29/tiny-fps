@@ -207,6 +207,15 @@ something in front hides (an M2's hidden surface removal). On only for what move
 4x MSAA costs 1 to 2 ms (1x instead): a filter in its place would take part of that back for less
 clean edges, so it stays.
 
+### The sun's near shadow window (2026-12-28)
+
+`Renderer.shadows('fine')` adds a second map of the sun over 24 m round the player
+(`src/client/render/cascade/`), 2.3 cm a texel against the wide window's 9.4 cm. It is a sixth layer of
+the same array (4 MB) and one more depth pass a frame, with the runners out of it left out. The scene's
+programs get it as twins (`SHARP`). It is off by default, and the standard path is pixel-identical to
+the one before. Its frame time is not measured yet. `npm run shots -- --shadows fine` draws it, with the
+`shadows-*` targets.
+
 ### The shadow maps' own program (2026-11-25)
 
 The shadow maps drew with the colour programs, which returned at once in the depth pass (`Z<0`):

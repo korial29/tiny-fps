@@ -29,9 +29,10 @@ and mushrooms at times. Its spirit is taken, never its assets.
 - One even texture over the walls, and **no shadow or texture artefact** on them.
 - More **recesses** in the rock, and shapes that recall a **flow**: draperies and tiers of flowstone. Today it looks
   like "a mushroom of rock".
-- **Blocks of stone in the walls** everywhere, after the stalagmites of the reference (the user's own picture of the
-  shape did not reach us).
+- **Blocks of stone in the walls** everywhere, after the stalagmites of the reference.
 - **Crystals in the walls**, blue, yellow, purple, green, red and white, that light the way on.
+- A **lawn**: a stretch whose floor is bright green grass from wall to wall, edged with big blue and purple glowing
+  mushrooms, pale tiers of flowstone round it (the user's second reference, part 10 of the same game at 24:18).
 - **Light blue fireflies** in the air.
 - The **rifle** (the second weapon) is found **before the first xenomorphs**. This moves it out of `CRYSTALS`.
 

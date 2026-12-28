@@ -24,7 +24,7 @@ const play = (move: string): Seen[] => {
       pos: s.pos.map(v => [...v] as Vec3),
       front: turn(s.rot[J.CHEST], [0, 0, -1])[1],
       dive: diveOf(p.id),
-      paws: r.fours?.hang.on ? r.fours.hang.body.paws.map(v => [...v] as Vec3) : [],
+      paws: r.fours?.hang?.on ? r.fours.hang.body.paws.map(v => [...v] as Vec3) : [],
     });
   });
   return all;

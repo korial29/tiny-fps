@@ -17,6 +17,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { neg } from '../shape/vec';
+import { cavesKit } from '../caves/kit';
 import { damp } from '../gait/spring';
 import {
   FOOT_UP,
@@ -39,7 +40,6 @@ import {
   TURNING,
 } from './data/fours';
 import { FOOT_TIP } from './data/limbs';
-import { createHang } from './hang/hang';
 import type { Hang, Rock } from './hang/hang';
 
 const [X, Y, Z]: Vec3[] = [
@@ -80,8 +80,8 @@ export interface Fours {
   readonly weight: number;
   /** The stride's phase, in cycles. */
   readonly phase: number;
-  /** Under a ceiling and off it (hang/hang.ts), where the body is wholly its own; `rock` tells it the ceiling's height. */
-  readonly hang: Hang;
+  /** Under a ceiling and off it (hang/hang.ts), where the body is wholly its own; `rock` tells it the ceiling's height. In the caves alone (caves/kit.ts). */
+  readonly hang?: Hang;
 }
 
 export const createFours = (): Fours => {
@@ -103,7 +103,7 @@ export const createFours = (): Fours => {
   let last: Vec3 = [0, 0, 0];
   let at: Vec3 = [0, 0, 0];
   let [look, pitch] = [0, 0];
-  const hang = createHang();
+  const hang = cavesKit.createHang?.();
   /** The side it held to last (PlayerState.wall while it clings), 0 for none. */
   let clung = 0;
   let spent = false;
@@ -127,16 +127,21 @@ export const createFours = (): Fours => {
     // Its claws strike reared up; its tail does not need it to.
     const claws = !!p.swing && (p.cut == BLOW.CLAW_L || p.cut == BLOW.CLAW_R);
     // Under a ceiling and on its way down off it (the caves' brood).
-    const hung = hang.on;
-    hang.update(p, dt, live && !fresh ? { S, O: O0, paws: paws.map(w => w.now) } : undefined, rock);
+    const hung = hang?.on;
+    hang?.update(
+      p,
+      dt,
+      live && !fresh ? { S, O: O0, paws: paws.map(w => w.now) } : undefined,
+      rock,
+    );
     // On its way down off a ceiling the slash takes half of it over: its trunk and its claws stay ahead of it.
-    spent = hang.on && air && (spent || claws);
+    spent = !!hang?.on && air && (spent || claws);
     const want =
-      (hang.limp || ((cling || fast || hang.on) && !p.down)) && !p.stun && !claws && !spent;
+      (!!hang?.limp || ((cling || fast || !!hang?.on) && !p.down)) && !p.stun && !claws && !spent;
     if (fresh) {
       [sp[0], sp[1], sp[2], sp[3]] = [+want, 0, +(air || wet), 0];
     } else {
-      damp(sp, 0, spent ? STRIKES : +want, hang.on && want ? 20 : 9, dt);
+      damp(sp, 0, spent ? STRIKES : +want, hang?.on && want ? 20 : 9, dt);
       damp(sp, 2, +(air || wet), 10, dt);
     }
     if (hung && !hang.on && !want) {
@@ -155,7 +160,7 @@ export const createFours = (): Fours => {
     }
     const reset = !live || fresh || cling != wall;
     live = want || sp[0] > 0.002;
-    if (!live || hang.on) {
+    if (!live || hang?.on) {
       return;
     }
     const ground = (x: number, z: number) => {
@@ -279,9 +284,9 @@ export const createFours = (): Fours => {
   const apply = (pose: Pose): Pose => {
     const w = sp[0];
     if (w < 0.002 || !live) {
-      return hang.share ? hang.join(pose) : pose;
+      return hang?.share ? hang.join(pose) : pose;
     }
-    const own = hang.on ? hang.apply(pose) : laid(pose);
+    const own = hang?.on ? hang.apply(pose) : laid(pose);
     // As far as it has blended in.
     const q =
       w > 0.998
@@ -292,7 +297,7 @@ export const createFours = (): Fours => {
             rot: pose.rot.map((r, j) => slerp(r, own.rot[j], w)),
           };
     // What it leaves a wall or a ceiling with goes on in what it does next.
-    return wall || hang.share ? hang.join(q) : q;
+    return hang && (wall || hang.share) ? hang.join(q) : q;
   };
 
   /** `pose`'s body on all fours, whole. */

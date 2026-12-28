@@ -35,7 +35,7 @@ const ROOT: Record<number, number> = {
 
 /** Whether this death is the ragdoll's to play. */
 const limpable = (r: Runner, p: PlayerState) =>
-  (r.look?.role !== ROLE.XENO || !!r.fours?.hang.limp) &&
+  (r.look?.role !== ROLE.XENO || !!r.fours?.hang?.limp) &&
   !r.slain &&
   !r.seat &&
   !r.mount &&
@@ -70,7 +70,7 @@ export const limp = (r: Runner, p: PlayerState, dt: number, world?: World) => {
       // A xeno's bones are its own; the others' as their build has them.
       r.look?.role === ROLE.XENO ? skeletonOf(r.build ?? 0, true) : r.build,
     );
-    l.rag.eased = r.fours?.hang.limp ? EASED : undefined;
+    l.rag.eased = r.fours?.hang?.limp ? EASED : undefined;
     // The Hunter's shred is told as his pistol's frag: it throws as hard as it tears.
     const b = take(p.id);
     l.told = !!b;

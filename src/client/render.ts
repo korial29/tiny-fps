@@ -12,7 +12,8 @@ import { altitude } from '../shared/ship/pilot';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { JOINT as J } from './rig';
-import { beams } from './render/lights';
+import { MAX_SHADOWS, beams } from './render/lights';
+import type { Light } from './render/lights';
 import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
@@ -62,6 +63,11 @@ export * from './render/types';
 export * from './render/shots';
 
 /** `d` is the map's own scenery (decor()): without it, Tranquility and Landfall draw their brushes only. */
+/** What a map without lamps of its own adds to a frame's lights (Decor.lamps). */
+const NO_LAMPS: readonly Light[] = [];
+/** The map's pieces never glow (placePieces()). */
+const UNLIT: [] = [];
+
 /** The pixel mode's chunk (render/pixel/), which Renderer.pixel() loads: fetched ahead, it is in by then. */
 export const loadPixel = () => import('./render/pixel/pixel');
 
@@ -115,7 +121,7 @@ export const createRenderer = (
   const { veilN, veil } = G;
   const T = createOffscreen(gl, world, d);
   const F = createFill(world, d, S, P);
-  const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
+  const { v, pieces, bodyPieces, mapPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
@@ -132,6 +138,9 @@ export const createRenderer = (
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
+  /** The map's pieces, with the program in use: the map's or the shadows'. */
+  const placeMap = (depth = false) =>
+    placePieces(gl, uni, mapPieces, UNLIT, B.main, B.kept, B.none, depth);
   const hunt = createPrey(gl, world, S, P, F, (from, to) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
   );
@@ -216,6 +225,7 @@ export const createRenderer = (
       // The frame's vertices, into the store the last frame left.
       v.length = 0;
       pieces.length = 0;
+      mapPieces.length = 0;
       const now = (view?.now ?? performance.now()) / 1000;
       // Radio and menu portraits share the renderer, but have their own animation.
       const dt = S.posing ? 0 : Math.max(0, Math.min(0.1, now - (S.clock ?? now)));
@@ -259,7 +269,15 @@ export const createRenderer = (
           lit.push(l);
         }
       }
+      for (const l of d.lamps?.(eye) ?? NO_LAMPS) {
+        if (inView(vp, l.p, l.range)) {
+          lit.push(l);
+        }
+      }
       const pk = pack(lit);
+      // Then the map's searchlights' maps, of its still scenery alone.
+      const maps =
+        d.search?.aim(vp, S.posing ? undefined : ctf?.pools, pk.m, pk.maps, MAX_SHADOWS) ?? pk.maps;
       const first = groundN;
       const sunM = aim(eye, yaw);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
@@ -286,17 +304,23 @@ export const createRenderer = (
       gl.viewport(0, 0, SHADOW, SHADOW);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       use(P.shade);
-      for (let i = 0; i <= pk.maps; i++) {
+      for (let i = 0; i <= maps; i++) {
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, i);
         const lm = i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM;
         uni('uniformMatrix4fv', 'm', false, lm);
         gl.clear(gl.DEPTH_BUFFER_BIT);
         map(lm, eye, true);
+        if (i > pk.maps) {
+          continue;
+        }
         // The near copies drawn by instance (Landfall's palms), fading out with their near mesh;
         // then from after the undergrowth, which casts nothing: the glass, the smoke, the sea, what moves.
         copies?.draw(lm, eye, true);
         gl.drawArrays(gl.TRIANGLES, after, first - after + beamAt / STRIDE);
         place(true);
+        if (mapPieces.length) {
+          placeMap(true);
+        }
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
       use(P.land);
@@ -325,6 +349,9 @@ export const createRenderer = (
       uni('uniform4fv', 'B', pk.b);
       uni('uniform4fv', 'K', pk.k);
       uni('uniformMatrix4fv', 'M', false, pk.m);
+      if (d.search) {
+        uni('uniform4fv', 'Sl', d.search.sl);
+      }
       // Over the edge of space the crater fades into the moon's globe, drawn with the sky.
       const high = S.posing || world.def.seam === undefined ? 0 : eye[1] - world.def.seam;
       // From a little height the globe is the ground past the relief's edge, where that edge fades.
@@ -414,6 +441,9 @@ export const createRenderer = (
         }
         place();
         still();
+      }
+      if (mapPieces.length) {
+        placeMap();
       }
       if (seaN) {
         sea(gl, uni, first, seaN);

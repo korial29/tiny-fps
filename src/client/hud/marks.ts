@@ -17,7 +17,17 @@ export interface Mark {
    * assassination's officer, in his gold; red (ESCORTS) for escort's VIP and extraction.
    */
   team: number;
-  kind: 'flag' | 'base' | 'station' | 'post' | 'zone' | 'point' | 'officer' | 'vip' | 'extract';
+  kind:
+    | 'flag'
+    | 'base'
+    | 'station'
+    | 'post'
+    | 'zone'
+    | 'point'
+    | 'officer'
+    | 'vip'
+    | 'extract'
+    | 'doubt';
   /** Where it is on the screen, in [0, 1] from the top left. */
   x: number;
   y: number;
@@ -25,7 +35,7 @@ export interface Mark {
   arrow?: number;
   /** The label: the distance in metres. */
   text: string;
-  /** A landing's point: its badge's sign and the share of its hold done, 0 to 1. */
+  /** A landing's point: its badge's sign and the share of its hold done, 0 to 1; a guard's doubt: its sign and how full it is. */
   badge?: { sign: string; share: number };
 }
 
@@ -87,6 +97,8 @@ export interface MarkScene {
   points?: readonly Point[];
   /** Assassination: the officer's feet, to the attackers alone while he is up (mission.ts). */
   officer?: Vec3;
+  /** The infiltration: the guard whose doubt is the most filled, how full it is, and whether he raised the alarm. */
+  doubt?: { at: Vec3; share: number; alarm: boolean };
   /** Escort: the VIP's feet, to his team alone while he is up, and the extraction, to all (mission.ts). */
   vip?: Vec3;
   extract?: Vec3;
@@ -159,6 +171,10 @@ export const marks = (s: MarkScene): Mark[] => {
   }
   if (s.officer) {
     one(OFFICER_MARK, 'officer', s.officer, HEAD);
+  }
+  if (s.doubt) {
+    const { at, share, alarm } = s.doubt;
+    one(-1, 'doubt', at, HEAD, '', { sign: alarm ? '!' : '?', share });
   }
   if (s.vip) {
     one(ESCORTS, 'vip', s.vip, HEAD);

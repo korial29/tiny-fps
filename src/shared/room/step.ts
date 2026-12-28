@@ -26,6 +26,8 @@ import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
+import { bolt, clatter, repost } from './infiltration';
+import { bash } from './weak';
 import { spot } from './shared';
 import type { Player } from './shared';
 import { kitted } from './supply';
@@ -142,7 +144,11 @@ export const stepping = {
           reseat(this, p);
           // The landing's defenders come back at the rear, its attackers with a wave (room/assault.ts).
           reland(this, p);
+          // An infiltration's guard fell off the map: back on his round (room/infiltration.ts).
+          repost(this, p);
         }
+        // What the player does aloud, the infiltration's guards hear.
+        clatter(this, p, struck, lying);
         this.ctf.moved(p.state);
         // Capture the flag's: he fell under the kill floor, and lies his time (respawn/).
         if (!lying && p.state.down) {
@@ -168,8 +174,13 @@ export const stepping = {
           this.shoot(p, input.view);
         } else if (struck === STRIKE.CUT) {
           this.cut(p, input.view);
+          // After it: a swing that opens a weak spot reaches nobody behind it.
+          if (!lying) {
+            bash(this, p);
+          }
         } else if (struck === STRIKE.RAIL) {
           this.rail(p, input.view);
+          bolt(this, p);
         } else if (struck === STRIKE.PULSE) {
           this.pulse(p, input.view);
         } else if (struck === STRIKE.LASER) {

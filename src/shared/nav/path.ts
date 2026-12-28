@@ -3,7 +3,7 @@ import { PASS } from './types';
 import type { Edge, Nav, Step, Vec3 } from './types';
 import { AREA, DOWN, DUCK_COST, EDGE, HOP_COST, OTHER, OVER, PACE, RUN_IN } from './constants';
 import { end } from './crossings';
-import { flat, heightAt } from './geometry';
+import { barred, flat, heightAt } from './geometry';
 import { locate, onto, under } from './locate';
 import { HOP_UP, quick, skips, toward } from './short';
 import type { Spot } from './short';
@@ -148,7 +148,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = 
     // Across deep water it swims, slower than it runs.
     const pace = nav.polys[i].wet ? PACE / nav.swim : PACE;
     for (const e of nav.out[i]) {
-      if (done[e.to]) {
+      if (done[e.to] || barred(w, nav.polys[e.to])) {
         continue;
       }
       let c: number;

@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { ROLE } from '../../../shared/kit';
 import { MAPS } from '../../../shared/maps';
 import { STILL } from '../../../shared/physics';
+import { LIMB } from '../../../shared/types';
 import type { Choice, PlayerState } from '../../../shared/types';
 import { build } from '../../../shared/world';
 import { animate } from '../../soldier/animate';
@@ -69,11 +70,12 @@ const match = (team: Record<number, Player> = {}) => {
   return { S, W, wear, run, worn, links, shown };
 };
 
-/** Draws the runner `id` as the session has him, far, near and close: what that builds. */
-const draw = (S: ReturnType<typeof createSession>, id: number) => {
+/** Draws the runner `id` as the session has him, `state` over his, far, near and close: what that builds. */
+const draw = (S: ReturnType<typeof createSession>, id: number, state?: Partial<PlayerState>) => {
   const p: PlayerState = {
     ...STILL,
     ...{ id, x: 3, y: 0, z: 4, vy: 0, yaw: 1, pitch: 0, ground: true, ammo: 1 },
+    ...state,
   };
   animate(S.runners, [p], 1 / 60, world, undefined, [], S.builds, S.looks);
   const before = built();
@@ -125,6 +127,20 @@ describe('a player who joins a match under way, or changes in it (Renderer.wear(
       expect(m.shown(5)).toEqual([player[0], player[1].role]);
     },
   );
+
+  // 2026-12-28, the Krigare's fort: the own marine shredded, 10 then 25 ms as the killer's camera came near.
+  it.each([
+    ['marine in plates', [0, MAN]],
+    ['marine in his uniform', [0, { ...MAN, rank: 1 }]],
+    ['woman in her uniform', [1, { ...MAN, rank: 1 }]],
+    ['ninja', [0, { role: ROLE.NINJA }]],
+  ] as [string, Player][])('has what a Hunter’s kill leaves of a %s built', (_, player) => {
+    const torn = { hp: 0, down: 30, lost: LIMB.BURST, shred: true };
+    const m = match({ 7: player, 8: [0, HUNTER] });
+    draw(m.S, 7);
+    expect(draw(m.S, 7, torn)).toEqual([0, 0]);
+    expect(m.S.runners.get(7)!.rest).toHaveLength(4);
+  });
 
   it('builds all at once before the first frame, as behind the loading screen', () => {
     const S = createSession();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state';
-import { FACTIONS } from '../../src/client/conquest/data';
+import { FACTIONS, TERRITORIES } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
@@ -248,6 +248,21 @@ describe('the briefing', () => {
     ]).toEqual(['assault', 'frontier', 'defence', 'uprising', 'raid']);
   });
 
+  it('shows the night for the infiltration alone (the user, 2026-12-28)', () => {
+    const at = (territory: string, mode: Pending['mode']) =>
+      sceneOf({ territory, kind: 'attack', mode, enemy: ROLE.HUNTER });
+    expect(at('salt-flats', 'assassination')).toBe('infiltration');
+    for (const mode of ['ctf', 'offensive', 'boss'] as const) {
+      expect(at('salt-flats', mode)).toBe('assault');
+    }
+    // No fort on the moon: an officer's mission there is no infiltration.
+    const moon = TERRITORIES.filter(t => t.region == 'tranquility');
+    expect(moon.length).toBeGreaterThan(0);
+    for (const { id } of moon) {
+      expect(at(id, 'assassination')).toBe('assault');
+    }
+  });
+
   it('lists the region bonuses held, or how to earn one (the user, 2026-12-18)', () => {
     const p: Pending = { territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER };
     expect(briefingOf(on(p)).bonuses).toBe(`Region bonuses: ${PERK_WORDS.highline}.`);
@@ -267,7 +282,7 @@ describe('the briefing', () => {
       'Hold the zone alone for 60 s, or longer than them when the clock runs out. A draw is a defeat.',
     );
     expect(objectiveOf('assassination')).toBe(
-      'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.',
+      'Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have 3 lives and 8 minutes.',
     );
   });
 
@@ -288,8 +303,13 @@ describe('the briefing', () => {
       enemy: ROLE.HUNTER,
     };
     const b = briefingOf(on(p));
-    expect(b.mode).toBe('Assassination');
-    expect(b.advice).toContain('Their officer is the prize');
+    expect([b.mode, b.region, b.bots, b.foe]).toEqual([
+      'Assassination',
+      'Night fort',
+      '1 against 11',
+      'Krigare troops',
+    ]);
+    expect(b.advice).toContain('Intelligence has located one of their officers');
   });
 });
 

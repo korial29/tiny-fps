@@ -66,6 +66,8 @@ export interface Flying extends Ball {
   back?: boolean;
   /** The brushes a flak shard has bounced off (flak/bounce.ts). Absent reads 0. */
   bounces?: number;
+  /** Where it bounced since the room last looked (room/weak.ts), metres. Host only. */
+  met?: [number, number, number][];
   /** A rocket of a tight volley: the yaw and pitch of the look it turns round, and its place round it (rocket/flight.ts). */
   bundle?: readonly [yaw: number, pitch: number, phase: number];
   /** The kusarigama's: the id of the foe on its hook, and the ticks it may pull him yet (room/hook.ts). */

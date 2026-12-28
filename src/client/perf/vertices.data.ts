@@ -28,6 +28,15 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // 2026-12-25, +19 656: the great stair in the bunker's place, each stone's edges bevelled
   // (palace/stair.ts, the user).
   palace: { all: 380742, detail: 0 },
+  // The night fort, the infiltration's arena (the user, 2026-12-28); the same day, -2 517: every shape
+  // rounded and three watchtowers added (the user), the cover and the far hills lighter; then
+  // -10 170: the towers' lamps turn, drawn as pieces of their own (fort/search/); then +24 732: the six
+  // lorries redrawn with their holder's emblem on the doors (the user: "improve the lorry"), less the
+  // sandbags' hidden under sides; then -1 764: the ways in closed (the user, 2026-12-28: "harder and more
+  // discreet"), the loft and its climb, the scrub, less the breach's rubble, its steps, the pump house
+  // and faces of the strip's small stones. The
+  // weak spots themselves are pieces of the store (fort/weak/), not counted here.
+  fort: { all: 588387, detail: 0 },
 };
 
 /**

@@ -40,6 +40,8 @@ export interface Fill {
   pieces: Pieces;
   /** The own body's pieces of the store (the Hunter's armour and harpoon), drawn with the body. */
   bodyPieces: Pieces;
+  /** The map's own pieces that change in a match (Decor.weak): lit as the map, by its program, not as the bodies. */
+  mapPieces: Pieces;
   /** The frame's pieces and vertex ranges drawn with a glow: the glory kill's pulse (Gp) and the double damage's red (Fu), each 0 or 1. */
   /** Each piece's power-up flash, fury and gold (the champion's, Session.gilded), when it has one. */
   glowPieces: (readonly [gp: number, fu: number, au: number] | undefined)[];
@@ -109,6 +111,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
     v,
     pieces: [],
     bodyPieces: [],
+    mapPieces: [],
     glowPieces: [],
     glowRanges: [],
     spans: [],
@@ -219,6 +222,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       motes?.(v, eye, fwd, now);
       sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
       d.held?.(pieces, ctf?.holder);
+      d.search?.pieces(pieces, ctf?.pools);
+      d.weak?.pieces(F.mapPieces, S.posing ? undefined : ctf?.weak, eye, now);
       if (shell && !S.posing) {
         shell.solids(pieces, now, ctf?.duel);
       }
@@ -319,6 +324,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       if (shell && !S.posing) {
         shell.glows(v, eye);
+      }
+      if (!S.posing) {
+        d.weak?.glow(v, now);
       }
       let full = FULL;
       for (const p of crowd) {

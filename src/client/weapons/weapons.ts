@@ -34,7 +34,7 @@ import {
   warmHunterPicture,
 } from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
-import { fitting, rehearse } from '../soldier/rehearse';
+import { fitting, rehearse, tornSteps } from '../soldier/rehearse';
 import { armsSteps } from '../gun/warm';
 import { suits } from '../soldier/suits';
 import { gloves, warmXenoHands } from '../soldier/hands';
@@ -74,6 +74,8 @@ export const weapons = {
   PARRY_IN,
   rehearse,
   fitting,
+  // What a Hunter's kill leaves of each player of the roster (render/late/).
+  tornSteps,
   // The own body's pieces of a class taken in the match, before he wears it (render/late/).
   ownFitting,
   armsSteps,

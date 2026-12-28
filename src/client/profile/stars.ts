@@ -8,6 +8,8 @@ export type StarMode =
   | 'deathmatch'
   | 'survival'
   | 'assassination'
+  // The conquest's assassination, the night infiltration.
+  | 'infiltration'
   | 'escort'
   | 'boss'
   // A capital's boss, by his kind.
@@ -28,6 +30,8 @@ export interface StarInput {
   officerDowns: number;
   /** The times the VIP went down (escort): the end message's blue score. */
   vipDowns: number;
+  /** The times the guards raised the alarm (infiltration). */
+  alarms: number;
   /** How many times the own player went down. */
   deaths: number;
 }
@@ -41,6 +45,9 @@ export const DEATHS = { DEATHMATCH: 2, SURVIVAL_SECOND: 1, SURVIVAL_THIRD: 0 } a
 /** The second star's clock: the win comes in less than this share of the match time. */
 export const QUICK_SHARE = 0.5;
 
+/** The alarms the infiltration's second star allows. */
+export const ALARMS_MOST = 1;
+
 const bossStars = (boss: keyof typeof BOSS_NAMES) =>
   [`${BOSS_NAMES[boss]} falls`, 'Won in half the time', 'Two falls at most'] as const;
 
@@ -50,6 +57,8 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   deathmatch: ['Mission accomplished', 'Won in half the time', 'Two deaths at most'],
   survival: ['Waves held', 'One fall at most', 'Never down'],
   assassination: ['Mission accomplished', 'Won in half the time', 'Officer downed by you'],
+  // The night infiltration (the user, 2026-12-28): the guards outwitted, no life lost.
+  infiltration: ['Mission accomplished', 'One alarm at most', 'No life lost'],
   // Escort's second star is the VIP never downed, the clock's the third (the user, 2026-12-19).
   escort: ['Mission accomplished', 'VIP never downed', 'Won in half the time'],
   // The Dictator's fight: the clock, then deathmatch's two falls at most (2026-12-20).
@@ -71,6 +80,9 @@ export const starsOf = (i: StarInput): Stars => {
   }
   if (i.mode == 'survival') {
     return [true, i.deaths <= DEATHS.SURVIVAL_SECOND, i.deaths <= DEATHS.SURVIVAL_THIRD];
+  }
+  if (i.mode == 'infiltration') {
+    return [true, i.alarms <= ALARMS_MOST, i.deaths == 0];
   }
   const quick =
     i.elapsed !== undefined && i.limit !== undefined && i.elapsed < i.limit * QUICK_SHARE;

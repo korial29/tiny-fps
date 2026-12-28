@@ -163,6 +163,7 @@ const MAP_PATHS = {
   landfall: ['beach', 'landfall', 'seabed', 'palms', 'jungle', 'foliage'],
   seraphfall: ['seraph'],
   palace: ['palace', 'boss'],
+  fort: ['fort', 'infiltration'],
 };
 
 /** The maps among `files` (changed paths) that a change touches, Highline when none shows. */

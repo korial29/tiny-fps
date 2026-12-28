@@ -13,7 +13,7 @@ import {
   capitalMode,
   landsAt,
 } from './data';
-import { offensiveOn } from './enemy';
+import { infiltrationOn, offensiveOn, poolOn } from './enemy';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
@@ -87,6 +87,21 @@ const upgraded = (p: Pending | undefined): Pending | undefined =>
     ? { ...p, mode: 'boss' }
     : p;
 
+/**
+ * An assassination saved where it is no longer drawn (Tranquility, since the night infiltration,
+ * 2026-12-28): another mode of its pool, not the one last played when there is a choice.
+ */
+const moved = (p: Pending | undefined, last: Conquest['lastMode']): Pending | undefined => {
+  if (p?.mode != 'assassination' || !known(p.territory) || infiltrationOn(p.territory)) {
+    return p;
+  }
+  const pool = poolOn(POOLS.rival, p.territory);
+  return { ...p, mode: pool.find(m => m != last) ?? pool[0] };
+};
+
+/** The pending match of a save as it is played today. */
+const current = (c: Conquest): Pending | undefined => moved(upgraded(c.pending), c.lastMode);
+
 const changeOk = (e: Partial<Change>): boolean =>
   !!e &&
   typeof e == 'object' &&
@@ -134,7 +149,7 @@ export const parse = (v: unknown): Conquest | undefined => {
         c.owners[CAPITAL[c.role]] == c.role &&
         mine < TERRITORIES.length
       : c.phase == 'fight'
-        ? !c.offered.length && pendingOk(upgraded(c.pending), c)
+        ? !c.offered.length && pendingOk(current(c), c)
         : !c.offered.length &&
           !c.pending &&
           (c.phase == 'done' ? mine == TERRITORIES.length : c.owners[CAPITAL[c.role]] != c.role);
@@ -214,7 +229,7 @@ export const parse = (v: unknown): Conquest | undefined => {
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }
   if (phase == 'fight') {
-    const { territory, kind, mode, enemy } = upgraded(c.pending)!;
+    const { territory, kind, mode, enemy } = current(c)!;
     out.pending =
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }

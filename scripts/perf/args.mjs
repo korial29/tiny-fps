@@ -1,7 +1,7 @@
 // Command line of `npm run perf`.
 export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
   --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all), or the
-                        boss arena palace, named alone and always played in --game boss
+                        arenas palace and fort, named alone, played in --game boss and assassination
   --spots all|a,b       the spots: base, busy, heavy, close, hot (the user's lag spot; not on Highline;
                         default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
@@ -39,6 +39,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         the trenches; without it he comes by barge
   --role <class>        the class the monkey's own player plays (marine, ninja, hunter, xeno; default: the map's
                         first): the xeno's and the Hunter's visions are drawn for them alone
+  --holder <faction>    who holds the fort (terran, hyoko, krigare; default terran): its dress and its garrison's class;
+                        the monkey on --maps fort alone, the night infiltration as conquest plays it
   --no-pixel            the monkey in the classic render
   --uncapped            the monkey uncapped, as the other modes run (default: vsync and the game's pacing,
                         as players play; a drop is then a frame of two refresh intervals or more)
@@ -100,7 +102,7 @@ export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
  * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
  * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
  */
-export const ARENA_MODES = { palace: 'boss' };
+export const ARENA_MODES = { palace: 'boss', fort: 'assassination' };
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 /** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
 export const GENERATED_SPOTS = ['over', 'busy'];
@@ -155,6 +157,8 @@ export const vec = (text, what) => {
 
 /** The classes --role takes (src/client/catalog/index.ts ClassKey). */
 export const ROLE_NAMES = ['marine', 'ninja', 'hunter', 'xeno'];
+/** The factions --holder takes (demo/perf-fort.ts HOLDERS; monkey.test.mjs checks they agree). */
+export const HOLDER_NAMES = ['terran', 'hyoko', 'krigare'];
 
 /** The monkey's own options (--monkey): seed, minutes, the window to replay and the replays. */
 const monkeyOf = (o, num) => {
@@ -174,6 +178,7 @@ const monkeyOf = (o, num) => {
     monkey: true,
     defend: !!o.defend,
     role: o.role === undefined ? undefined : list(o.role, ROLE_NAMES, 'role')[0],
+    holder: o.holder === undefined ? undefined : list(o.holder, HOLDER_NAMES, 'holder')[0],
     seed: o.seed === undefined ? Math.floor(Math.random() * 1e6) : num('seed', 0, 0),
     minutes: num('minutes', 3, 0.1),
     from,
@@ -216,6 +221,9 @@ export const settle = o => {
   };
   if (o.role !== undefined && !o.monkey) {
     throw new Error("--role is the monkey's own player: it wants --monkey");
+  }
+  if (o.holder !== undefined && !(o.monkey && o.maps === 'fort')) {
+    throw new Error('--holder says who holds the fort: it wants --monkey --maps fort');
   }
   if (o.generated !== undefined && (o.target || o.monkey || o.counters)) {
     throw new Error('--generated plays the map sweep alone: no --target, --monkey or --counters');

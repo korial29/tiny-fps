@@ -108,6 +108,8 @@ export const ride = (s: Match, fr: Frame, now: number) => {
       landing,
       overview.bare?.(),
       pointsOf(world.def.assault, s.match, s.team),
+      predictor.lamps(now),
+      s.weak,
     );
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();

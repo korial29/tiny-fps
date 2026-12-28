@@ -12,6 +12,8 @@ export interface Poly {
   low?: boolean;
   /** Deep water, swum at its level (`y`, the feet's): left onto a top by a climb out (portals()). */
   wet?: boolean;
+  /** Under the weak spot of that index (World.weak): no floor while it is closed (barred()). */
+  weak?: number;
 }
 
 /** How a body goes through a portal: walks either way, drops down it, or jumps up onto a box. */

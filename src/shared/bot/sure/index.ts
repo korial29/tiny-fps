@@ -8,7 +8,7 @@
 // again. Pure, no DOM, no Node API.
 import { AIR_JUMPS, GRAB_MAX, GRAB_MIN } from '../../constants/movement';
 import { PLAYER_H, PLAYER_R, STEP_H, TICK_HZ } from '../../constants/core';
-import { PASS, WADE, heightAt, locate } from '../../nav';
+import { PASS, WADE, barred, heightAt, locate } from '../../nav';
 import type { Nav, Vec3 } from '../../nav';
 import { floorAt, gravity } from '../../physics';
 import { clear } from '../../physics/collision';
@@ -115,7 +115,12 @@ export const edgeOf = (nav: Nav, w: World, to: Vec3, p: PlayerState): Vec3 | und
       [best, least] = [[x, y, z], d];
     }
     for (const e of nav.out[seen[k]]) {
-      if (e.pass === PASS.WALK && seen.length < SPREAD && !seen.includes(e.to)) {
+      if (
+        e.pass === PASS.WALK &&
+        !barred(w, nav.polys[e.to]) &&
+        seen.length < SPREAD &&
+        !seen.includes(e.to)
+      ) {
         const [mx, mz] = [(e.a![0] + e.b![0]) / 2, (e.a![1] + e.b![1]) / 2];
         if (Math.abs(heightAt(w, nav.polys[e.to], mx, mz) - to[1]) <= LEVEL) {
           seen.push(e.to);

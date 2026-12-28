@@ -3,6 +3,7 @@
 // region names its kind of motion (motion.ts); the pixels it moves are picked by colour inside it.
 import type { Act } from './actors';
 import type { Region } from './motion';
+import { NIGHT } from './night';
 
 /** The width the regions below are laid out at: a picture drawn bigger (the realistic pilot at
  * 960 x 360, the user, 2026-12-19) has them scaled to its own width (picture.ts). */
@@ -162,6 +163,7 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
  * Each has its own pace, its own place in the cycle and its own bursts, so no two move together.
  */
 export const ACTING: Readonly<Record<string, readonly Act[]>> = {
+  'briefing-infiltration': NIGHT,
   'briefing-assault': [
     // The two flags (the user, 2026-12-21), a wave running down the cloth in six poses: the
     // rival's on the tower, higher in the wind, and ours by the trench.
@@ -352,7 +354,11 @@ export const DRIFT = { poses: 0.35, period: 7.3 } as const;
  * picture is drawn narrower rather than cut higher. The assault's two nearest soldiers have their
  * feet at row 302, cut at 1280 x 720 (the user, 2026-12-21); the rest leaves room for the zoom.
  */
-export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 };
+export const KEEP: Readonly<Record<string, number>> = {
+  'briefing-assault': 330,
+  // The fighter kneels behind the rock at row 336 (2026-12-28).
+  'briefing-infiltration': 336,
+};
 
 /**
  * Pictures zoomed from their top left corner, with no pan: the raid's near xeno has its tail at

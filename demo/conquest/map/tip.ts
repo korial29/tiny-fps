@@ -56,7 +56,14 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const foes = [
     ...new Set(
       // The offensive's foes are squads (offensive/army.ts): the other modes' bots are counted.
-      modes.flatMap(m => (m == 'offensive' ? [] : m == 'deathmatch' ? BOTS[m] - 1 : BOTS[m] / 2)),
+      modes.flatMap(m =>
+        m == 'offensive'
+          ? []
+          : // Alone among foes: deathmatch, and the assassination's night infiltration.
+            m == 'deathmatch' || m == 'assassination'
+            ? BOTS[m] - 1
+            : BOTS[m] / 2,
+      ),
     ),
   ].sort((x, y) => x - y);
   const count = foes.length > 1 ? `${foes[0]}-${foes.at(-1)}` : `${foes[0]}`;

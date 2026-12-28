@@ -9,6 +9,8 @@ import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { jarlSeen } from '../shots-jarl';
+import { poolsOf } from '../shots-lamps';
+import { blinkAt, weakOf } from '../shots-weak';
 import { duelOf } from '../shots-storm';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
@@ -364,13 +366,21 @@ export const step = (cam: Cam & Fly) => {
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
     // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
-    cam.landing === undefined && cam.holder === undefined && !cam.storm && !cam.shell && !told
+    cam.landing === undefined &&
+      cam.holder === undefined &&
+      !cam.storm &&
+      !cam.shell &&
+      !cam.lamps &&
+      !cam.weak &&
+      !told
       ? undefined
       : {
           bases: [],
           flags: [],
           landing: landingOf(cam),
           holder: cam.holder,
+          pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
+          weak: cam.weak && weakOf(cam.weak, st.elapsed),
           duel: (told ??
             shellOf(cam.shell, squad, st.now, st.elapsed) ??
             duelOf(cam.storm, squad, st.now, st.elapsed)) as never,
@@ -389,7 +399,12 @@ export const step = (cam: Cam & Fly) => {
           rtsDraw?.(v);
         })(cam.gun)
       : rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))),
-    { width: w, height: h, now: st.now, ...(first && 'glory' in cam && { amid: amid() }) },
+    {
+      width: w,
+      height: h,
+      now: blinkAt(cam.weak, st.now),
+      ...(first && 'glory' in cam && { amid: amid() }),
+    },
   );
   if (champion && st.foe) {
     champion.frame(st.me, st.foe, eye);

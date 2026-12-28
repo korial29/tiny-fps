@@ -14,6 +14,7 @@ import { shouldered } from '../../../src/client/gun/held';
 import { foregrip } from '../../../src/client/gun/reload';
 import { STRIDE, add, unit } from '../../../src/client/mesh';
 import type { Vec3 } from '../../../src/client/mesh';
+import { SKIRT } from '../../../src/client/hunter/data/animation';
 import { JOINT as J, PARENT, axis, mul, solve } from '../../../src/client/rig';
 import type { Pose, Quat } from '../../../src/client/rig';
 import { lifted } from '../../../src/client/soldier/animate';
@@ -48,6 +49,14 @@ interface Fist {
   elbow: At;
 }
 
+/** A straight blade in its sheath: the pommel, the sheath's tip, how much of it is the grip, and half its width, metres. */
+export interface Sheath {
+  from: At;
+  to: At;
+  grip: number;
+  half: number;
+}
+
 export interface Stage {
   /** The rank whose armour he wears (armor/rank/): 1 the uniform, 2 the combat helmet on; none, his class's whole armour. */
   rank?: number;
@@ -73,12 +82,18 @@ export interface Stage {
   bow?: { up: number };
   /** The katana in the right fist, its blade the way of that fist's thumb; `both`: the left fist behind it on the grip, its elbow that way. */
   katana?: { both?: At };
+  /** The most the Hunter's strips swing out from under his belt, radians: kneeling, a raised thigh threw them level. */
+  flaps?: number;
+  /** Sheathed straight blades he wears (the Hyoko of the night, 2026-12-28), in the body's frame. */
+  sheaths?: readonly Sheath[];
   /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
   boss?: boolean;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
 }
 
+/** The game's own, put back for a stage that says nothing. */
+const SWING = SKIRT.most;
 const DEG = Math.PI / 180;
 /** A place or a way of the body's frame in the model's own (-z ahead). */
 const v = ([x, y, z]: At): Vec3 => [x, y, -z];
@@ -189,6 +204,7 @@ const body = (g: Stage, role: number, bare: boolean) => {
     // His claws alone: no shoulder cannon, disc, harpoon or wrist laser.
     Object.assign(p, { rail: -1, rifle: -1, flak: -1 });
   }
+  SKIRT.most = g.flaps ?? SWING;
   setBoss(g.boss ? p.id : undefined);
   // Shaved, on the skin tone of the picture's soldiers.
   const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
@@ -248,11 +264,64 @@ const prop = (mesh: Float32Array, joints: Vec3[], by: number) => {
   return { mesh, joints: moved };
 };
 
+/** The drawing layer of a sheath's lacquer and of its metal and cord: past the skin's and the armour's own (mesh.ts), so the picture tells them. */
+export const SHEATH_LAYER = { lacquer: 90, metal: 91, cord: 92 } as const;
+
+/** A sheathed blade's triangles: an eight-sided lacquered sheath, flatter than it is wide, its guard, its corded grip. */
+const sheathed = ({ from, to, grip, half }: Sheath): number[] => {
+  const [a, b] = [v(from), v(to)];
+  const way = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const wide = unit([way[1] * way[1] + way[2] * way[2], -way[0] * way[1], -way[0] * way[2]]);
+  const thin: Vec3 = [
+    way[1] * wide[2] - way[2] * wide[1],
+    way[2] * wide[0] - way[0] * wide[2],
+    way[0] * wide[1] - way[1] * wide[0],
+  ];
+  const out: number[] = [];
+  const SIDES = 12;
+  const tube = (s0: number, s1: number, w: number, t: number, tone: At, layer: number) => {
+    const at = (i: number, s: number): [Vec3, Vec3] => {
+      const [c, d] = [Math.cos((i / SIDES) * 2 * Math.PI), Math.sin((i / SIDES) * 2 * Math.PI)];
+      return [
+        [0, 1, 2].map(k => a[k] + way[k] * s + wide[k] * c * w + thin[k] * d * t) as Vec3,
+        unit([0, 1, 2].map(k => wide[k] * c * t + thin[k] * d * w) as Vec3),
+      ];
+    };
+    const put = (p: Vec3, n: Vec3) => out.push(...p, ...n, tone[0], tone[1], layer, tone[2]);
+    for (let i = 0; i < SIDES; i++) {
+      const [p, q, r, s] = [at(i, s0), at(i + 1, s0), at(i + 1, s1), at(i, s1)];
+      for (const [x, n] of [p, q, r, p, r, s]) {
+        put(x, n);
+      }
+      for (const [end, side] of [
+        [s0, -1],
+        [s1, 1],
+      ] as const) {
+        const n = way.map(x => x * side) as Vec3;
+        put(a.map((x, k) => x + way[k] * end) as Vec3, n);
+        put(at(i, end)[0], n);
+        put(at(i + 1, end)[0], n);
+      }
+    }
+  };
+  const { lacquer, metal, cord } = SHEATH_LAYER;
+  tube(0, 0.018, half * 1.05, half * 0.8, [0.6, 0.6, 0.62], metal);
+  tube(0.018, grip, half * 0.86, half * 0.62, [0.3, 0.3, 0.34], cord);
+  tube(grip, grip + 0.008, half * 2, half * 1.7, [0.6, 0.6, 0.62], metal);
+  tube(grip + 0.008, len - 0.03, half, half * 0.62, [0.12, 0.13, 0.17], lacquer);
+  tube(len - 0.03, len, half * 1.06, half * 0.68, [0.6, 0.6, 0.62], metal);
+  return out;
+};
+
 /** The staged soldier's vertices (mesh.ts STRIDE), his jacket pure red so the picture dyes it, and his joints. */
 export const drawn = async (g: Stage) => {
   const role = g.role ?? ROLE.MARINE;
   await Promise.all([loadClasses(), loadWeapons()]);
   const { out, joints } = body(g, role, !(g.rifle || g.bow || g.katana));
+  for (const sheath of g.sheaths ?? []) {
+    out.push(...sheathed(sheath));
+  }
   if (!g.rifle || !g.left || 'fore' in g.left) {
     return { mesh: Float32Array.from(out), joints };
   }

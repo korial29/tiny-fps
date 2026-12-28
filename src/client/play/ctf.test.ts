@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BEACHHEAD } from '../../shared/beachhead/level';
 import { BEACH } from '../../shared/beach/level';
 import { DEN } from '../../shared/den/level';
+import { FORT } from '../../shared/fort/level';
 import type { Snapshot } from '../../shared/types';
 import { build } from '../../shared/world';
 import { ctfOf } from './ctf';
@@ -22,6 +23,10 @@ describe('ctfOf', () => {
   });
   it('draws none in the Jarl’s den, where a red disc on the sand is a warning', () => {
     const w = build(DEN);
+    expect(ctfOf(w, snap, () => undefined, lists(w), 'gear').bases).toEqual([]);
+  });
+  it('draws none in the night fort, where a glow would tell the officer’s building', () => {
+    const w = build(FORT);
     expect(ctfOf(w, snap, () => undefined, lists(w), 'gear').bases).toEqual([]);
   });
   it('keeps both bases on a flag map', () => {

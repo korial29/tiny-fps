@@ -1,9 +1,13 @@
 import type { LaneState } from '../../shared/assault/lanes';
+import type { Pool } from '../../shared/infiltration/pools';
+import type { WeakState } from '../../shared/weak/state';
+import type { ServerText } from '../../shared/protocol/text';
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { level } from './level';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
+import type { Light } from './lights';
 import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
 import type { FlatMaterial } from './detail/flat';
 import type { FlatPieces } from './shader/flat';
@@ -143,6 +147,17 @@ export type Decor = {
    */
   layers?: Uint8ClampedArray;
   /**
+   * The map's own lamps lit near `eye`, asked each frame (the night fort's, fort/lamps.ts): lights of
+   * render/lights.ts, after the frame's own and within the same MAX_LIGHTS.
+   */
+  lamps?: (eye: Vec3) => readonly Light[];
+  /** The map's searchlights, which its chunk brings: the night fort's (fort/search/). */
+  search?: Search;
+  /** The colours, the sky and the haze it is drawn with in place of the map's own (fort/dress/); the sun keeps its direction. */
+  air?: Pick<WorldDef, 'tints' | 'sky' | 'fog' | 'sun'>;
+  /** The map's weak spots, which its chunk brings: the night fort's (fort/weak/). */
+  weak?: WeakDraw;
+  /**
    * GLSL of VERT at //CROWD, which its chunk brings: the palace's crowd on its stands (palace/crowd.ts),
    * marked in Decor.land by its layer and moved by the scene's Cw uniform (render.ts: the clock,
    * Renderer.setCrowd()'s excitement and wave).
@@ -191,6 +206,38 @@ export type Decor = {
     glows: (out: Out, eye: Vec3) => void;
   };
 };
+/** A map's searchlights (Decor.search, the night fort's, fort/search/): what the renderer asks of them each frame, for the pools of CtfScene.pools. */
+export interface Search {
+  /** Adds the lamps' own pieces, turned to their pools. */
+  pieces: (pieces: Pieces, pools: readonly Pool[] | undefined) => void;
+  /**
+   * Fills `sl` for the view `vp`, and gives each beam in it a shadow map after the `maps` taken, `most` in
+   * all: its matrix in `m`, 16 floats a map. Returns how many are taken now. Those maps hold the still scenery alone.
+   */
+  aim: (
+    vp: Float32Array,
+    pools: readonly Pool[] | undefined,
+    m: Float32Array,
+    maps: number,
+    most: number,
+  ) => number;
+  /** The shader's Sl (fort/search/glsl.ts). */
+  sl: Float32Array;
+}
+/** The host's word of a blow on a weak spot, or of its break. */
+export type WeakTold = Extract<ServerText, { t: 'weak' }>;
+/** A fort's weak spots as a match has them (CtfScene.weak): their states, and what the host told since the last frame, emptied as it is drawn. */
+export interface WeakScene {
+  spots: readonly Readonly<WeakState>[];
+  told: WeakTold[];
+}
+/** What the renderer asks each frame of what draws them. `now` in seconds. */
+export interface WeakDraw {
+  /** Adds each as it stands; whole and still without a scene. */
+  pieces: (pieces: Pieces, scene: WeakScene | undefined, eye: Vec3, now: number) => void;
+  /** Appends the blink of the closed ones and the debris that flies: no shadow. */
+  glow: (out: Out, now: number) => void;
+}
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {
   /** The city's vertices as they are drawn, and the fine detail apart (townOf()). */

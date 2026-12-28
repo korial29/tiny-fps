@@ -9,7 +9,7 @@ export type { Edge, Nav, Poly, Step, Vec3 } from './nav/types';
 export { PASS } from './nav/types';
 export { WADE } from './nav/constants';
 export { ROUTES, end } from './nav/crossings';
-export { heightAt } from './nav/geometry';
+export { barred, heightAt } from './nav/geometry';
 export { ashore, locate, stoops } from './nav/locate';
 export { navBuilt, navOf } from './nav/build';
 export { funnel, path } from './nav/path';

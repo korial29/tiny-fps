@@ -1,7 +1,7 @@
 // The monkey test of `npm run perf -- --monkey` (docs/PERFORMANCE.md, "Monkey testing"): its seeded plan,
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
-import { parseArgs, settle } from './args.mjs';
+import { HOLDER_NAMES, parseArgs, settle } from './args.mjs';
 import { monkeyArgs, pageUrl } from './monkey.mjs';
 import {
   groupTries,
@@ -24,6 +24,7 @@ import {
   rngOf,
   stepAt,
 } from '../../demo/perf-monkey-plan.ts';
+import { HOLDERS } from '../../demo/perf-fort.ts';
 import { HERO_SECS, RTS_ACTS, rtsPlan } from '../../demo/perf-rts-plan.ts';
 
 /** Feeds `dts` (ms) to a detector, a frame each, from performance.now() 0 and game second 0. */
@@ -192,6 +193,25 @@ describe('monkey report', () => {
     expect(settle(parseArgs(['--monkey', '--role', 'xeno'])).role).toBe('xeno');
     expect(() => settle(parseArgs(['--monkey', '--role', 'cat']))).toThrow(/role/);
     expect(() => settle(parseArgs(['--role', 'xeno']))).toThrow(/--monkey/);
+  });
+
+  it('takes a holder on the fort alone, and plays and replays him', () => {
+    const fort = ['--monkey', '--maps', 'fort'];
+    expect(Object.keys(HOLDERS)).toEqual(HOLDER_NAMES);
+    const o = { url: '', map: 'fort', game: 'assassination', seed: 1, t: 10, pixel: true, art: 1 };
+    expect(settle(parseArgs([...fort, '--holder', 'hyoko'])).holder).toBe('hyoko');
+    expect(settle(parseArgs(fort)).holder).toBeUndefined();
+    expect(() => settle(parseArgs([...fort, '--holder', 'xeno']))).toThrow(/holder/);
+    for (const argv of [
+      ['--monkey', '--holder', 'hyoko'],
+      ['--monkey', '--maps', 'highline', '--holder', 'hyoko'],
+      ['--maps', 'fort', '--holder', 'hyoko'],
+    ]) {
+      expect(() => settle(parseArgs(argv))).toThrow(/--maps fort/);
+    }
+    expect(pageUrl(o)).not.toContain('holder');
+    expect(pageUrl({ ...o, holder: 'krigare' })).toMatch(/&holder=krigare$/);
+    expect(replayCmd({ ...o, holder: 'krigare' })).toContain('--holder krigare --seed 1');
   });
 
   it('marks a drop that comes back in most replays as repeating, else once', () => {

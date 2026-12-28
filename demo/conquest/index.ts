@@ -181,14 +181,16 @@ export const createConquest = (page: Page) => {
     }
     // A lesser territory plays a map drawn from a seed: its chunk first, for the host's room and
     // the character screen alike (shared/gen/registry.ts).
-    if (rulesOf(c)?.seed !== undefined && !generator() && !generating) {
+    // The infiltration's seed draws no map: the fort is an arena.
+    const rules = rulesOf(c)!;
+    if (rules.seed !== undefined && !rules.infiltration && !generator() && !generating) {
       generating = true;
       void loadGenerators()
         .catch(() => {})
         .then(() => fight(c));
       return;
     }
-    play(c, rulesOf(c)!, quitNoteOf(c.pending!), (won, stars, game) =>
+    play(c, rules, quitNoteOf(c.pending!), (won, stars, game) =>
       after(c, won, stars, game.nemesis()),
     );
   };
@@ -303,7 +305,11 @@ export const createConquest = (page: Page) => {
         rules,
         rules.seed === undefined
           ? undefined
-          : mapOf(mapKey(rules.map), modeOf(rules.mode), rules.seed),
+          : mapOf(
+              mapKey(rules.map),
+              modeOf(rules.mode),
+              rules.infiltration ? undefined : rules.seed,
+            ),
       ),
     });
     game.on('end', () => {
@@ -558,6 +564,7 @@ export const createConquest = (page: Page) => {
               want == 'uprising' ||
               want == 'raid' ||
               want == 'frontier' ||
+              want == 'infiltration' ||
               want == 'jarl' ||
               want == 'dreadnought' ||
               want == 'kazehime'

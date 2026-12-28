@@ -499,4 +499,29 @@ export const SOUND = {
   GLORY_CREAK: 287,
   GLORY_STRAIN: 288,
   GLORY_SQUEAL: 289,
+  /**
+   * The night infiltration's (night/; the user, 2026-12-28): the wind, looped, an owl, a dog, a gate
+   * afar; a guard's "hm?" and the breath before it, the alarm's siren, the calm back; the silent kill's
+   * cloth, stifled breath and body laid down; the kit of a guard who runs. Its chunk banks them (Audio.bank()).
+   */
+  NIGHT_WIND: 290,
+  NIGHT_OWL: 291,
+  NIGHT_DOG: 292,
+  NIGHT_GATE: 293,
+  NIGHT_HM: 294,
+  NIGHT_SNIFF: 295,
+  NIGHT_SIREN: 296,
+  NIGHT_EASE: 297,
+  NIGHT_CLOTH: 298,
+  NIGHT_STIFLE: 299,
+  NIGHT_LAID: 300,
+  NIGHT_GEAR: 301,
+  /** The weak spots broken (night/breaks.ts): the wall's blow, crumbs and fall, the pane quietly and not, the grate's blow and its bars. */
+  NIGHT_BLOW: 302,
+  NIGHT_CRUMBS: 303,
+  NIGHT_FALL: 304,
+  NIGHT_CRACK: 305,
+  NIGHT_SHATTER: 306,
+  NIGHT_CLANK: 307,
+  NIGHT_BARS: 308,
 } as const;

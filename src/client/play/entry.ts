@@ -1,5 +1,6 @@
 import { mapKey, mapOf } from '../../shared/maps';
 import { generator } from '../../shared/gen/registry';
+import { FORT_MAP } from '../../shared/infiltration/data';
 import { loadGenerators } from '../../shared/gen/load';
 import { bossOf } from '../../shared/boss/kinds';
 import { modeOf } from '../../shared/mode';
@@ -90,7 +91,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let map = mapKey(opts.map);
   /** The seed of the generated map played (TinyFpsOptions.seed); none for the hand-made one. */
   let seed = opts.seed;
-  if (seed !== undefined) {
+  /** The seed `key`'s map is drawn from: none on the fort, whose seed draws the officer's post alone. */
+  const drawnFrom = (key: string, from?: number) => (key === FORT_MAP ? undefined : from);
+  if (drawnFrom(map, seed) !== undefined) {
     // The generators' chunk, on its way while the character screen shows (mount() waits for it).
     loadGenerators().catch(() => {});
   }
@@ -155,7 +158,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const n = ++mounts;
     // A map drawn from a seed waits for the generators' chunk (shared/gen/registry.ts), the
     // previous scene's port shut meanwhile.
-    if (seed !== undefined && !generator() && !ungenerated) {
+    if (drawnFrom(map, seed) !== undefined && !generator() && !ungenerated) {
       port = undefined;
       void loadGenerators()
         .catch(() => {
@@ -176,7 +179,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     port = p;
     const key = map;
     const played = mode;
-    const drawn = seed;
+    const drawn = drawnFrom(key, seed);
     const progress = ranked;
     /** The Jarl, the Dreadnought or Kazehime is fought: its model and its acts come in a chunk of their own (jarl/kit.ts, dread/kit.ts, kaze/kit.ts), built behind the loading screen. */
     const giant = played === 'boss' && chief === 'jarl';
@@ -395,7 +398,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const lobby = opts.cast
     ? createLobby(
         container,
-        defOf(map, mode, seed),
+        defOf(map, mode, drawnFrom(map, seed)),
         c => {
           picked = c;
           // Start goes straight into the game, not to the pause menu: its click (or Enter) is the

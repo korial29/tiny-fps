@@ -27,6 +27,7 @@ import { MODE } from '../types';
 import type { PlayerState } from '../types';
 import { hidden } from '../world';
 import { mayTake } from './boss/execute';
+import { weigh } from './infiltration';
 import { FREE } from './shared';
 import { aimedAt, girthOf } from '../survival/crawler/body';
 import type { Player } from './shared';
@@ -228,9 +229,11 @@ export const hunting = {
         const q = this.players().find(o => o.info.id === s.id);
         const { hp, down, lock, mode, crawler, giant, dread, kaze, shrine } = q?.state ?? s;
         // The Dictator only while he is stunned (room/boss/execute.ts), the xeno's bite too.
-        return q && mayTake(this, p, s.id)
-          ? [{ ...s, hp, down, lock, mode, crawler, giant, dread, kaze, shrine }]
-          : [];
+        // An infiltration's guard taken from behind, whatever his health (room/infiltration.ts).
+        const at = q && mayTake(this, p, s.id) ? weigh(this, me, { ...s, hp }) : undefined;
+        return at === undefined
+          ? []
+          : [{ ...s, hp: at, down, lock, mode, crawler, giant, dread, kaze, shrine }];
       }),
       xeno ? this.world : undefined,
     );

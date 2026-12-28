@@ -2,6 +2,7 @@
 // 4 regions of 3 territories, the player's class against the two others, each rival holding its
 // own region and tranquility neutral. Names, links and the tuned numbers below are proposals
 // from the same day, agreed with the design.
+import { GARRISON } from '../../shared/infiltration/data';
 import type { BossKind } from '../../shared/boss/kinds';
 import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
@@ -288,7 +289,9 @@ export const BOTS: Readonly<Record<GameMode, number>> = {
   // would take the xenos' places (survival/index.ts waveSize()).
   survival: 8,
   zone: FIELD, // king of the hill, two teams as in capture the flag
-  assassination: FIELD, // two teams, the officer among the defenders
+  // The night infiltration (the user, 2026-12-28): the player alone against the officer, his 2
+  // bodyguards and 8 guards, whatever his rank or bonuses.
+  assassination: 1 + GARRISON,
   escort: FIELD, // two teams, the VIP among the escorts (the uprising's, in teams)
   // The Dictator's fight (boss/, palace.ts): red's side is half of these, the player and his bots;
   // the Dictator and his guards come on top, in waves tuned against 4 (the main session on the
@@ -314,12 +317,12 @@ export const LOOK_TRIES = 16;
  * The modes a match may draw by its situation (the user, 2026-12-18; step 3 of the zone): a neutral
  * attack deathmatch or zone, a rival's counter-attack capture the flag or zone. Other matches have
  * one mode: a capital's attack stays capture the flag, with its champion, a raid survival, an
- * uprising deathmatch. Step 3 of assassination (the user, 2026-12-18; details by the main session
- * on his delegation, 2026-12-19): a rival's attack on a land that is not its capital draws capture
- * the flag or assassination, the player's team hunting the officer (2 downs, MATCH_TIME), the
- * rival's team guarding him. A capital never plays it: two gold bots, the champion and the officer,
- * would be confusing. The draw is seeded and never gives the mode of the conquest's previous match
- * when the pool has another (Conquest.lastMode).
+ * uprising deathmatch. Step 3 of assassination (the user, 2026-12-18): a rival's attack on a land
+ * that is not its capital draws capture the flag or assassination. The assassination is a night
+ * infiltration (the user, 2026-12-28, docs/INFILTRATION.md): the player goes alone into the officer's
+ * fort and kills him once, 3 lives and 8 minutes, against 11 of the territory's holder, with no
+ * champion and no nemesis; not on NO_INFILTRATION's lands. The draw is seeded and never gives the
+ * mode of the conquest's previous match when the pool has another (Conquest.lastMode).
  * Step 3 of escort (the user, 2026-12-18; details by the main session on his delegation,
  * 2026-12-19): an uprising draws deathmatch or escort, the player on team 0 with the VIP, a bot of
  * his, to walk to the rebels' base (ESCORT_TIME, 3 downs). Escort needs a nav route between the
@@ -330,6 +333,13 @@ export const LOOK_TRIES = 16;
  * layer (demo/rts/), on the territories of OFFENSIVE_REGIONS alone for now (offensive/data.ts);
  * elsewhere it is left out of the pool before the draw, so their draws stay as they were.
  */
+/**
+ * The regions whose lands never draw assassination, played as the night infiltration (the user,
+ * 2026-12-28, docs/INFILTRATION.md): the fort has an ordinary gravity, so Tranquility leaves the
+ * pool for now.
+ */
+export const NO_INFILTRATION: ReadonlySet<string> = new Set(['tranquility']);
+
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone', 'offensive'],

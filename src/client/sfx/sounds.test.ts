@@ -6,7 +6,7 @@ import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
-  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl, a landing barge’s engine, the Jarl’s axe in flight, the Dreadnought’s laser and Kazehime’s storm', () => {
+  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl, a landing barge’s engine, the Jarl’s axe in flight, the Dreadnought’s laser, Kazehime’s storm and the infiltration’s wind', () => {
     expect(LAYERS).toHaveLength(Object.keys(SOUND).length);
     expect(Object.values(SOUND).sort((a, b) => a - b)).toEqual(LAYERS.map((_, i) => i));
     expect(LOOPED).toEqual([
@@ -26,6 +26,7 @@ describe('the sounds of the game', () => {
       SOUND.JARL_AXE,
       SOUND.DREAD_HUM,
       SOUND.KAZE_STORM,
+      SOUND.NIGHT_WIND,
     ]);
   });
 
@@ -53,7 +54,8 @@ describe('the sounds of the game', () => {
       // of his shell's, the spiral lasts its throw and the light he gathers its 4.2 s (2026-12-25).
       const shell =
         (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
-        (id >= SOUND.BOSS_WARN && id <= SOUND.KAZE_DEATH);
+        (id >= SOUND.BOSS_WARN && id <= SOUND.KAZE_DEATH) ||
+        id == SOUND.NIGHT_EASE;
       // The Dreadnought's burst lasts its 3 s, its steam and its end nearly as long; Kazehime takes 2.5 s to come
       // and 3 to go, her gust as long as it is told and blows.
       const long = [
@@ -67,6 +69,11 @@ describe('the sounds of the game', () => {
         SOUND.KAZE_GUST,
         SOUND.KAZE_EYE,
         SOUND.KAZE_DEATH,
+        // The night's far sounds take their time, the siren turns three times (2026-12-28).
+        SOUND.NIGHT_OWL,
+        SOUND.NIGHT_DOG,
+        SOUND.NIGHT_GATE,
+        SOUND.NIGHT_SIREN,
       ].some(l => l == id);
       expect(s.length).toBeLessThan(
         (long

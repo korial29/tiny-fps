@@ -37,10 +37,12 @@ export interface PartsDeps {
   muzzle: (id: number) => ReturnType<NonNullable<Renderer['muzzle']>>;
   /** The map's scenery (decor()): its station's button and lamps come with its chunk (Decor.station). */
   look: Decor;
+  /** The guards' footfalls in an infiltration (sfx/night/), in place of the foley's. */
+  tread?: Parameters<typeof createFoley>[4];
 }
 
 /** The match's effects, bodies, sounds and radio: made once, each reading the roster when asked. */
-export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: PartsDeps) => {
+export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look, tread }: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
   /** The landing's count of the seconds down (back.ts). */
@@ -54,7 +56,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   /** Whether a player is a ninja: his own weapons throw steel and wood (the user, 2026-11-30). */
   const ninja = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.NINJA;
-  const foley = createFoley(audio, beast, world.def.water, world);
+  const foley = createFoley(audio, beast, world.def.water, world, tread);
   /** A player's voice: his body's, a ninja's in Japanese. */
   const speaker = (id: number) => {
     const p = roster().find(q => q.id == id);

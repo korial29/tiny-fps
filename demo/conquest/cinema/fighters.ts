@@ -69,6 +69,9 @@ export const round = (
 
 /** Each picture's own fighters, by the names of its cels; the runners from the back to the front. */
 export const FIGHTERS: Readonly<Record<string, readonly Act[]>> = {
+  // The same breath for the three (night.ts): their cels alone differ.
+  'briefing-infiltration-krigare': [],
+  'briefing-infiltration-hyoko': [],
   'briefing-assault-krigare': [
     // On watch, heavy: long holds, a spear, claws and a pistol that shift.
     {

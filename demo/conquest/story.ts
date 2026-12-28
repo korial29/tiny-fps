@@ -2,6 +2,7 @@
 // dictator rules a planet and pits three factions against each other for it, for the amusement of
 // his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
 // final boss, and each faction's victory over him (VICTORY_TEXT, 2026-12-20).
+import { INFILTRATION_TIME, LIVES } from '../../src/shared/infiltration/data';
 import { ROLE } from '../../src/shared/kit';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
@@ -46,6 +47,7 @@ export type AdviceKey =
  * The advisor’s words in the briefing, by faction and by what the match is (the user, 2026-12-23:
  * each in his own temper): the Terran plain, the Hyōkō subtle and a philosopher, the Krigare fierce.
  * Read aloud: a change here goes to scripts/narrator.py too, and the line is read again.
+ * The assassination's are a night infiltration's (the user, 2026-12-28): its takes are in scripts/night.py.
  */
 export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, string>>>> = {
   terran: {
@@ -55,7 +57,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     raid: 'Xenos are crawling out of the rift and heading for our land. Hold them off!',
     uprising: 'The people we conquered have risen against us. Put the rebellion down.',
     assassination:
-      'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
+      'Intelligence has located one of their officers. This chance will not come twice. Go in by night, find a way into his base, and take him down.',
     escort:
       'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
     zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
@@ -69,7 +71,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     uprising:
       'Those we conquered still remember the sky. Calm the storm, and do not hate the rain.',
     assassination:
-      'Cut the right thread, and the whole cloth falls. Their officer wears gold: he must fall twice.',
+      'Our eyes in the dark have found one of their officers. Such a door opens only once. Enter with the night, pass his guards like a shadow, and cut the thread.',
     escort:
       'A lone lantern goes out in the wind. Walk beside our man, for he moves only in company.',
     zone: 'An empty circle, and everyone wants to fill it. Stand in it alone, and time will be yours.',
@@ -81,7 +83,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     raid: 'Xenos pour out of the rift, and they smell meat. Show them who does the eating!',
     uprising: 'The prey has picked up stones against the hunter. Crush them, chief!',
     assassination:
-      'I smell gold on their officer. Rip through his guards and bring him down. Then do it again.',
+      'Our spies have sniffed out one of their officers! He sleeps behind his walls and thinks himself safe. Slip in, get past his guards, and kill him before he can howl!',
     escort:
       'Rebels hold the road to their base. Stay close to our man, he stops without you, and kill all that moves.',
     zone: 'One patch of ground, and two packs want it. Sink your claws in, and throw them all out!',
@@ -164,6 +166,13 @@ export const KAZEHIME_ADVICE: Readonly<Record<number, string>> = {
 };
 
 /** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */
+/**
+ * The night infiltration's place and goal (the user, 2026-12-28, docs/INFILTRATION.md), what the
+ * conquest's assassination is played as.
+ */
+export const FORT_NAME = 'Night fort';
+export const INFILTRATION_GOAL = `Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have ${LIVES} lives and ${INFILTRATION_TIME / 60} minutes.`;
+
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
   'Hold most of the control points for 4 minutes in all, or wipe out the enemy. Your hero fights among your squads: Tab switches between them.';
@@ -200,7 +209,7 @@ export const FOE = { neutral: 'Mercenaries', raid: 'Xenos', uprising: 'Rebels' }
 export const PERK_WORDS: Record<Perk, string> = {
   highline: `Highline: +${PERK_ARMOR} armour at each spawn`,
   landfall: `Landfall: +${PERK_HP} health`,
-  tranquility: 'Tranquility: your escort from the first rank',
+  tranquility: 'Tranquility: your escort from the first rank, infiltrations aside',
   seraphfall: `Seraphfall: back on your feet ${PERK_EARLY / TICK_HZ} s sooner`,
 };
 
@@ -223,6 +232,8 @@ export const SCENE_LABELS = {
   defence: 'Our defenders hold the line round our banner as the enemy wave comes on',
   uprising: 'A crowd with torches and fists raised behind a barricade, our banner torn on the hall',
   raid: 'Xenos pour out of a burning rift towards our outpost',
+  infiltration:
+    'Our lone fighter hides behind a rock by moonlight, a searchlight sweeping the slope before the rival fort, its officer in the one lit window',
 } as const;
 
 export const OVER_TEXT: readonly string[] = [

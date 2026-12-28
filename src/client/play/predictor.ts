@@ -1,4 +1,6 @@
 // What the client's prediction offers the match (predict.ts makes it).
+import type { WeakState } from '../../shared/weak/state';
+import type { Pool } from '../../shared/infiltration/pools';
 import type { Input, PlayerState, Rover, Snapshot, Trait } from '../../shared/types';
 
 export interface Predictor {
@@ -69,6 +71,13 @@ export interface Predictor {
    * else the others' at now - INTERP_DELAY. Undefined outside the landing.
    */
   landing(now: number): number | undefined;
+  /** The infiltration's searchlights as they are drawn (infiltration/pools.ts), at now - INTERP_DELAY like the others: none elsewhere. */
+  lamps(now: number): Pool[];
+  /**
+   * The infiltration's weak spots (weak/) in the order of FortDef.weak, as the own steps meet them: his
+   * blows opened ahead of the host. The same list and entries at each call, changed in place; empty elsewhere.
+   */
+  weak(): readonly Readonly<WeakState>[];
   /** The rover the own player is seated in (its index) and his seat (0 the driver's), or undefined on foot. */
   riding(): { rover: number; seat: 0 | 1 } | undefined;
   /** The bunker whose gun the own player holds (its index) and the gun's predicted heat, or undefined. */

@@ -54,6 +54,10 @@ const merge = (rs: Rect[]): Rect[] => {
   return rs;
 };
 
+/** Whether no body stands on the rectangle now: a closed weak spot is on it. */
+export const barred = (w: World, p: Poly): boolean =>
+  p.weak !== undefined && !w.weak?.[p.weak].open;
+
 /** The height of a rectangle's floor at (x, z). */
 export const heightAt = (w: World, p: Poly, x: number, z: number): number =>
   p.r ? ground(w, x, z) : p.y;
@@ -134,6 +138,36 @@ export const floors = (w: World): Poly[] => {
   const { brushes, floor, fires } = w.def;
   const polys: Poly[] = [];
   const wires = wireSquares(w, PLAYER_R + 0.1);
+  /**
+   * A rectangle in, what the weak spots (World.weak, all open here: build()) take of it while closed apart, a piece
+   * each: the closed ones are barred, and an opening costs no new map.
+   */
+  const lay = (p: Poly) => {
+    let rs = [p.q];
+    w.weak?.forEach(({ weak: { min, max } }, k) => {
+      // On the relief, its height at the box.
+      const y = p.r ? ground(w, (min[0] + max[0]) / 2, (min[2] + max[2]) / 2) : p.y;
+      if (max[1] <= y + STEP_H || min[1] >= y + (p.low ? LOW_H : PLAYER_H)) {
+        return;
+      }
+      const h: Rect = [min[0] - KEEP, min[2] - KEEP, max[0] + KEEP, max[2] + KEEP];
+      const q: Rect = [
+        Math.max(h[0], p.q[0]),
+        Math.max(h[1], p.q[1]),
+        Math.min(h[2], p.q[2]),
+        Math.min(h[3], p.q[3]),
+      ];
+      if (q[2] - q[0] > 0.1 && q[3] - q[1] > 0.1) {
+        rs = rs.flatMap(c => cut(c, h));
+        polys.push({ ...p, q, weak: k });
+      }
+    });
+    for (const q of rs) {
+      if (rs.length === 1 || (q[2] - q[0] > 0.1 && q[3] - q[1] > 0.1)) {
+        polys.push(rs.length === 1 && q === p.q ? p : { ...p, q });
+      }
+    }
+  };
   // `wet`: a rectangle of deep water at the swimming level (Poly.wet).
   const add = (q: Rect, y: number, r: boolean, self: number, wet = false) => {
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
@@ -205,7 +239,7 @@ export const floors = (w: World): Poly[] => {
     for (const l of low) {
       for (const c of solid.reduce((a, h) => a.flatMap(v => cut(v, h)), [l])) {
         if (c[2] - c[0] > 2 * PLAYER_R && c[3] - c[1] > 0.1) {
-          polys.push({ q: c, y, low: true });
+          lay({ q: c, y, low: true });
         }
       }
     }
@@ -213,11 +247,12 @@ export const floors = (w: World): Poly[] => {
       const [x, z] = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
       // A slab the relief buries is no floor.
       if (c[2] - c[0] > 0.1 && c[3] - c[1] > 0.1 && (r || wet || ground(w, x, z) <= y + 0.05)) {
-        polys.push({ q: c, y, ...(r ? { r } : {}), ...(wet ? { wet } : {}) });
+        lay({ q: c, y, ...(r ? { r } : {}), ...(wet ? { wet } : {}) });
       }
     }
   };
-  brushes.forEach((b, i) => {
+  // The weak spots' brushes, the last ones, are no floor.
+  brushes.slice(0, brushes.length - (w.weak?.length ?? 0)).forEach((b, i) => {
     // A road's top (Brush.road) is the vehicles': no floor of a way on foot. A bound's
     // (Brush.sheer) is nobody's: no bot plans over it, no xeno or player comes in on it.
     if (b.max[1] > floor && !b.road && !b.sheer) {

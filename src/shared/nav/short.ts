@@ -6,7 +6,7 @@ import { PLAYER_R, STEP_H } from '../constants/core';
 import { floorAt } from '../physics';
 import type { World } from '../world';
 import { PACE } from './constants';
-import { flat, heightAt } from './geometry';
+import { barred, flat, heightAt } from './geometry';
 import { locate } from './locate';
 import { PASS } from './types';
 import type { Edge, Nav, Poly, Step, Vec3 } from './types';
@@ -121,7 +121,12 @@ export const straight = (nav: Nav, w: World, a: Spot, b: Spot): boolean => {
       const [cx, cz] = [(p.q[0] + p.q[2]) / 2, (p.q[1] + p.q[3]) / 2];
       out = Infinity;
       for (const e of nav.out[i]) {
-        if (e.pass !== PASS.WALK || e.to === back || !plain(nav.polys[e.to])) {
+        if (
+          e.pass !== PASS.WALK ||
+          e.to === back ||
+          !plain(nav.polys[e.to]) ||
+          barred(w, nav.polys[e.to])
+        ) {
           continue;
         }
         const [[ax, az], [bx, bz]] = [e.a!, e.b!];

@@ -10,6 +10,7 @@ import { GUN_SOUNDS, gunSamples } from '../src/client/sfx/gunshot/render';
 import { BOSS_SOUNDS, bossSamples } from '../src/client/sfx/boss/blows/render';
 import { DREAD_SOUNDS, dreadSamples } from '../src/client/sfx/boss/dread/render';
 import { KAZE_SOUNDS, kazeSamples } from '../src/client/sfx/boss/kaze/render';
+import { NIGHT_SOUNDS, nightSamples } from '../src/client/sfx/night/render';
 import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
@@ -52,7 +53,9 @@ export const samplesOf = (id: number) =>
                 ? dreadSamples(id)
                 : KAZE_SOUNDS.includes(id)
                   ? kazeSamples(id)
-                  : render(id, LAYERS);
+                  : NIGHT_SOUNDS.includes(id)
+                    ? nightSamples(id)
+                    : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

@@ -37,6 +37,7 @@ import { WEAPON } from './input';
 import { dress } from './dress';
 import { rackSetOf } from '../render/props';
 import type { RackSet } from '../render/props';
+import type { WeakTold } from '../render/scene';
 import type { Frags } from '../deathmatch/ranking';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -173,6 +174,8 @@ export interface NetDeps {
   stop?: (seconds: number) => void;
   /** The own fists' glory kill in his eyes: its banner waits for its end. */
   glory?: () => Pick<Glory, 'after'> | undefined;
+  /** A blow on a weak spot of the night fort, or its break: its debris and its sound. */
+  weak?: (m: WeakTold) => void;
   /** Whether a kill is a move of glory/, which sounds of its own (sfx/gloryfx.ts). */
   moved?: (by: PlayerState, foe: PlayerState) => boolean;
 }
@@ -211,6 +214,7 @@ export const createNet = (
     stop,
     glory,
     moved,
+    weak,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
   return ({ data }) => {
@@ -593,6 +597,8 @@ export const createNet = (
       fended(m, st.you.id, at && [at.x, at.y + 1.2, at.z], { audio, body, rd });
     } else if (m?.t == 'head') {
       headFeedback(hud, audio);
+    } else if (m?.t == 'weak') {
+      weak?.(m);
     } else if (m?.t == 'bot') {
       botcam.take(m);
     }

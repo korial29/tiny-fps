@@ -1,6 +1,7 @@
 import { STAR_NAMES } from './stars';
 import { beaten } from '../../shared/boss/names';
 import { describe, expect, it } from 'vitest';
+import { ALERT } from '../../shared/infiltration/types';
 import { XP } from '../../shared/rank/data';
 import type { PlayerState, Snapshot } from '../../shared/types';
 import { createXpEvents } from './events';
@@ -18,6 +19,7 @@ const base = (o: Partial<StarInput>): StarInput => ({
   limit: 300,
   caps: 0,
   officerDowns: 0,
+  alarms: 0,
   vipDowns: 0,
   deaths: 0,
   ...o,
@@ -44,6 +46,14 @@ describe('starsOf', () => {
     expect(s(0)).toEqual([true, true, true]);
     expect(s(1)).toEqual([true, true, false]);
     expect(s(2)).toEqual([true, false, false]);
+  });
+  it('infiltration: the win, one alarm at most, no life lost, whatever the clock', () => {
+    const s = (alarms: number, deaths: number) =>
+      starsOf(base({ mode: 'infiltration', alarms, deaths, elapsed: 290, officerDowns: 1 }));
+    expect(s(0, 0)).toEqual([true, true, true]);
+    expect(s(1, 1)).toEqual([true, true, false]);
+    expect(s(2, 0)).toEqual([true, false, true]);
+    expect(starsOf(base({ mode: 'infiltration', outcome: 'loss' }))).toEqual([false, false, false]);
   });
   it('assassination: the third star is the officer downed by the player himself', () => {
     const a = (officerDowns: number) => starsOf(base({ mode: 'assassination', officerDowns }));
@@ -124,6 +134,28 @@ describe('the stars in the XP events', () => {
       { on: true, name: 'Officer downed by you' },
     ]);
     expect(run(8).stars.map(x => x.on)).toEqual([true, true, false]);
+  });
+  it('infiltration: counts each alarm raised and the lives lost from the snapshots', () => {
+    const run = (alerts: number[], down = 0) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      alerts.forEach((alert, i) => {
+        const s = { alert, lives: 3, seen: false, doubt: 0, by: -1, aware: 0 };
+        ev.snap({ ...snap(480 - i, i == 1 ? down : 0), sneak: s }, you);
+      });
+      return ev.end({ ...end(0), win: 0 }, you, 'assassination').stars;
+    };
+    // One alarm, held over several snapshots, then a search.
+    expect(run([ALERT.CALM, ALERT.ALARM, ALERT.ALARM, ALERT.SEARCHING])).toEqual([
+      { on: true, name: 'Mission accomplished' },
+      { on: true, name: 'One alarm at most' },
+      { on: true, name: 'No life lost' },
+    ]);
+    expect(run([ALERT.ALARM, ALERT.CALM, ALERT.ALARM], 30).map(x => x.on)).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
   it('escort: the win, the VIP never downed, then under half the clock', () => {
     expect(starsOf(base({ mode: 'escort' }))).toEqual([true, true, true]);

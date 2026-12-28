@@ -46,9 +46,10 @@ export const after = (
   grudge?: NemesisReport,
 ): { c: Conquest; view: View } => {
   // The foe that downed him most becomes his nemesis; the nemesis slain is forgiven (nemesis.ts).
-  // Never after a boss: the Jarl would come back as a bot among the next match's foes.
+  // Never after a boss: the Jarl would come back as a bot among the next match's foes. Nor after an
+  // infiltration, which has no nemesis (the user, 2026-12-28): its guards have no names.
   const next =
-    grudge && c.pending?.mode != 'boss'
+    grudge && c.pending?.mode != 'boss' && c.pending?.mode != 'assassination'
       ? settleNemesis(record(c, w, stars), w, grudge)
       : record(c, w, stars);
   return { c: next, view: viewOf('map', next) };

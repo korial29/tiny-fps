@@ -1,4 +1,6 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
+import type { Pool } from '../../shared/infiltration/pools';
+import type { WeakScene } from '../render/scene';
 import type { Point } from '../assault/objective';
 import { zoneHeld } from '../survival/look';
 import { extractAt } from '../vip/state';
@@ -81,9 +83,15 @@ export const ctfOf = (
   bare = false,
   /** The landing's points at stake (assault/objective/). */
   points: readonly Point[] = [],
+  /** The night fort's searchlights (Predictor.lamps()). */
+  pools?: readonly Pool[],
+  /** Its weak spots (Match.weak). */
+  weak?: WeakScene,
 ) => ({
   points,
   landing,
+  pools,
+  weak,
   lanes: match.assault?.lanes,
   // From the snapshot, so it is right after the swap, for who joins late and whoever landed first.
   holder: match.assault && 1 - match.assault.attack,
@@ -92,7 +100,11 @@ export const ctfOf = (
   // user, 2026-12-21: the level pads cut through the hill's slope).
   // Nor the Jarl's den (docs/JARL.md): a red disc on his sand is where he lands or where his axe goes, nothing else.
   // Nor the Dreadnought's yard, nor Kazehime's nave.
-  bases: world.def.assault || world.def.den || world.def.yard || world.def.altar ? [] : lists.bases,
+  // Nor the night fort (docs/INFILTRATION.md): a glow would light the start and tell the officer's building.
+  bases:
+    world.def.assault || world.def.den || world.def.yard || world.def.altar || world.def.fort
+      ? []
+      : lists.bases,
   flags: flagDraws(match.flags, lists.bases, who),
   zone: zoneHeld(match.zone),
   // Escort's extraction, as the roster told it (vip/state.ts); none in the other modes.

@@ -47,7 +47,9 @@ describe('the target tip', () => {
     expect(targetLines({ ...c, lastMode: 'offensive' }, land!, 4)[0]).toBe(
       `${who} capture the flag or assassination`,
     );
-    expect(targetLines(c, land!, 4)[1]).toMatch(/^6 foes/);
+    // 6 in capture the flag, 11 against the player alone in assassination.
+    expect(targetLines(c, land!, 4)[1]).toMatch(/^6-11 foes/);
+    expect(targetLines({ ...c, lastMode: 'ctf' }, land!, 4)[1]).toMatch(/^11 foes/);
   });
 
   it('names each rival capital by its boss', () => {

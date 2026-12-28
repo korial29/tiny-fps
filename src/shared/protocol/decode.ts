@@ -21,6 +21,7 @@ import {
   fromPitch,
   fromTurn,
 } from './wire';
+import { readSneak, sneakAt } from './infiltration';
 import { SNAP_ZONE, readZone } from './zone';
 import { readBoss } from './boss';
 import { readAssault } from './assault';
@@ -209,8 +210,16 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
   const ports = gate < buf.byteLength ? v.getUint8(gate) : 0;
   // After the doors, two bytes more are the station's; no door and no station is no doors' section.
   const at = gate + (gate < buf.byteLength ? 1 + Math.ceil(ports / 2) : 0);
-  const st = at + 2 === buf.byteLength;
-  if ((at !== buf.byteLength && !st) || (!ports && !st && (at > gate || (some && !n)))) {
+  // The infiltration's come last, after the station's if any (infiltration.ts).
+  const rest = buf.byteLength - at;
+  const sneaks = sneakAt(v, rest);
+  const st = rest - sneaks === 2;
+  const sneak = sneaks ? readSneak(v, at + (st ? 2 : 0)) : undefined;
+  if (
+    sneak === null ||
+    (rest !== sneaks && !st) ||
+    (!ports && !st && !sneaks && (at > gate || (some && !n)))
+  ) {
     return null;
   }
   const doors = Array.from(
@@ -257,6 +266,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(zone === undefined ? {} : { zone }),
     ...(boss[0] ? { boss: boss[0] } : {}),
     ...(assault[0] ? { assault: assault[0] } : {}),
+    ...(sneak ? { sneak } : {}),
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,

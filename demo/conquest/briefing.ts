@@ -1,7 +1,8 @@
 // What the briefing screen says of the match waiting (the user, 2026-12-16): the territory, the
 // mode and its goal in words, the foe and the bots. Pure: the screen only lays it out.
 import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/data';
-import { rulesOf } from '../../src/client/conquest/state';
+import { infiltrationOn } from '../../src/client/conquest/enemy';
+import { infiltrated, rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { BOSSES } from '../../src/shared/boss/kinds';
 import { BOSS_NAMES } from '../../src/shared/boss/names';
@@ -23,7 +24,9 @@ import { perksOf } from '../../src/client/conquest/perks';
 import {
   ADVICE,
   FOE,
+  FORT_NAME,
   HEADLINE,
+  INFILTRATION_GOAL,
   BOSS_BRIEFS,
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
@@ -62,15 +65,21 @@ export interface Briefing {
 /** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
 export type BriefingScene = keyof typeof SCENE_LABELS;
 
-/** The scene of a pending match: an attack on a rival or on neutral land, a defence, an uprising, a raid. */
+/**
+ * The scene of a pending match: an attack on a rival or on neutral land, a defence, an uprising, a raid.
+ * The night infiltration alone has its own (the user, 2026-12-28), not an officer's mission on a land
+ * with no fort (enemy.ts infiltrationOn(): Tranquility), which keeps the assault's.
+ */
 export const sceneOf = (p: Pending): BriefingScene =>
-  p.kind == 'attack'
-    ? p.enemy === undefined
-      ? 'frontier'
-      : 'assault'
-    : p.kind == 'counter'
-      ? 'defence'
-      : p.kind;
+  infiltrated(p) && infiltrationOn(p.territory)
+    ? 'infiltration'
+    : p.kind == 'attack'
+      ? p.enemy === undefined
+        ? 'frontier'
+        : 'assault'
+      : p.kind == 'counter'
+        ? 'defence'
+        : p.kind;
 
 /** The advisor's line for a pending match: a key of ADVICE, or the faction's own before an offensive. */
 const adviceKeyOf = (p: Pending): AdviceKey | 'offensive' =>
@@ -155,7 +164,7 @@ export const objectiveOf = (mode: Pending['mode'], boss: CapitalBoss = 'jarl'): 
           : mode == 'zone'
             ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
             : mode == 'assassination'
-              ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
+              ? INFILTRATION_GOAL
               : mode == 'escort'
                 ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
                 : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
@@ -168,7 +177,9 @@ export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 
       ? `${bots - 1} rival fighters`
       : mode == 'survival'
         ? `${bots / 2 - 1} allied bots at your side`
-        : `${bots / 2} against ${bots / 2}`;
+        : mode == 'assassination'
+          ? `1 against ${bots - 1}`
+          : `${bots / 2} against ${bots / 2}`;
 
 /** What losing costs, by kind: an attack costs nothing but the turn, a defence the territory. */
 const stakeOf = (c: Conquest, p: Pending): string => {
@@ -204,7 +215,8 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   return {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
-    region: MAPS[rules.map!].name!,
+    // The fort is an arena, out of the maps' list.
+    region: rules.infiltration ? FORT_NAME : MAPS[rules.map!].name!,
     // The title page's 'boss' is the Dictator's: the conquest's is named.
     mode: p.mode == 'offensive' ? OFFENSIVE_NAME : boss ? BOSS_NAMES[boss] : modeName(p.mode),
     objective: objectiveOf(p.mode, boss),

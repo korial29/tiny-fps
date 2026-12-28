@@ -13,6 +13,8 @@ import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
+import { pacedKit } from '../infiltration';
+import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
 import type { Player } from './shared';
@@ -130,11 +132,15 @@ export const harming = {
     if (this.ctf.boss?.boss === p.info.id) {
       return bossKit(kit, this.ctf.boss);
     }
-    return this.ctf.hit?.officer === p.info.id
-      ? officerKit(kit)
-      : this.ctf.vip?.vip === p.info.id
-        ? vipKit(kit)
-        : kit;
+    const own =
+      this.ctf.hit?.officer === p.info.id
+        ? officerKit(kit)
+        : this.ctf.vip?.vip === p.info.id
+          ? vipKit(kit)
+          : kit;
+    // An infiltration's guard goes at the pace of what he does (infiltration/).
+    const watch = this.ctf.sneak?.guards.get(p.info.id);
+    return watch ? pacedKit(own, watch.pace) : own;
   },
 
   /**
@@ -261,6 +267,8 @@ export const harming = {
     const standing = !foe.state.down;
     // The Dictator's health is his own bars (room/boss.ts): his body's goes only with the last.
     if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor), by, fell)) > 0) {
+      // An infiltration's guard hit and left alive raises the alarm (room/infiltration.ts).
+      wince(this, foe, by);
       return false;
     }
     [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];

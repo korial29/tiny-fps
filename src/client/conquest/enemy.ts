@@ -6,6 +6,7 @@ import {
   landsAt,
   NEIGHBOURS,
   NEUTRAL,
+  NO_INFILTRATION,
   POOLS,
   RIVAL_CLASH,
   RIVAL_EXPAND,
@@ -64,9 +65,20 @@ export const offensiveOn = (territory: string): boolean =>
   OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '') &&
   !landsAt(territory);
 
-/** The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone. */
+/** Whether `territory` may draw assassination (data.ts NO_INFILTRATION). */
+export const infiltrationOn = (territory: string): boolean =>
+  !NO_INFILTRATION.has(TERRITORIES.find(t => t.id == territory)?.region ?? '');
+
+/**
+ * The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone,
+ * assassination where infiltrationOn().
+ */
 export const poolOn = <M extends Mission>(pool: readonly M[], territory: string): M[] =>
-  pool.filter(m => m != 'offensive' || offensiveOn(territory));
+  pool.filter(
+    m =>
+      (m != 'offensive' || offensiveOn(territory)) &&
+      (m != 'assassination' || infiltrationOn(territory)),
+  );
 
 /**
  * The mode of a match on `territory` drawn from `pool` (poolOn()), seeded by the conquest's

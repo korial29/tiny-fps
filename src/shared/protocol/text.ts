@@ -1,3 +1,4 @@
+import type { Weak } from '../infiltration/types';
 import type { BotView } from '../bot';
 import type { GameMode } from '../mode';
 import type { BossKind } from '../boss/kinds';
@@ -139,6 +140,18 @@ export type ServerText =
   | { t: 'hurt'; x: number; z: number }
   /** The katana's guard of `who` stopped the cut of `by`, or parried it (`parry`): to all, presentation only. */
   | { t: 'fend'; by: number; who: number; parry?: true }
+  /**
+   * The infiltration's weak spot `k` (FortDef.weak), of `kind`, took a blow at `at`, metres, or is broken for good
+   * (`open`): to all, for the sound and the debris. Its state is the snapshot's (SneakState.weak).
+   */
+  | {
+      t: 'weak';
+      k: number;
+      kind: Weak['kind'];
+      at: [number, number, number];
+      open?: true;
+      low?: true;
+    }
   /**
    * The receiver's hit just landed on a foe's head (HEADSHOT, the user 2026-12-09): sent to the
    * shooter alone, before a frag it makes, so his HUD and sound tell it. Presentation only.

@@ -35,6 +35,9 @@ describe("the conquest's story pictures", () => {
       'briefing-raid',
       'briefing-raid-krigare',
       'briefing-raid-hyoko',
+      'briefing-infiltration',
+      'briefing-infiltration-krigare',
+      'briefing-infiltration-hyoko',
       'conquest-lost',
       'the-palace',
       'victory-terran',
@@ -77,6 +80,9 @@ describe("the conquest's story pictures", () => {
       'briefing-raid',
       'briefing-raid-krigare',
       'briefing-raid-hyoko',
+      'briefing-infiltration',
+      'briefing-infiltration-krigare',
+      'briefing-infiltration-hyoko',
       'victory-terran',
       'victory-hyoko',
       'victory-krigare',
@@ -223,7 +229,7 @@ describe("the conquest's story pictures", () => {
   });
 
   it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
-    for (const scene of ['assault', 'defence', 'frontier', 'raid'] as const) {
+    for (const scene of ['assault', 'defence', 'frontier', 'raid', 'infiltration'] as const) {
       expect(briefingArt(scene, 'krigare')).toBe(`briefing-${scene}-krigare`);
       expect(briefingArt(scene, 'hyoko')).toBe(`briefing-${scene}-hyoko`);
       expect(briefingArt(scene, 'terran')).toBe(`briefing-${scene}`);
@@ -232,6 +238,34 @@ describe("the conquest's story pictures", () => {
     for (const faction of ['terran', 'krigare', 'hyoko']) {
       expect(briefingArt('uprising', faction)).toBe('briefing-uprising');
     }
+  });
+
+  it('pin the Terrans’ night as the user approved it (the user, 2026-12-28)', async () => {
+    const { pick } = await loadStory('briefing-infiltration');
+    const hash = createHash('sha256').update(decode(pick, STORY_KEYS)).digest('hex');
+    expect(hash).toBe('8b421ae3f93d775f01cf0d06e1a3a712e24b44da55751713086da591355bca4d');
+  });
+
+  it('share the infiltration’s night between the factions, the fighter behind the rock apart', async () => {
+    const names = ['', '-krigare', '-hyoko'] as const;
+    const all = await Promise.all(names.map(n => loadStory(`briefing-infiltration${n}`)));
+    const [w] = all[0].size;
+    for (const { pick } of all.slice(1)) {
+      expect(pick[0]).toBe(all[0].pick[0]);
+      let own = 0;
+      for (let i = 0; i < pick[1].length; i++) {
+        if (pick[1][i] != all[0].pick[1][i]) {
+          own++;
+          // Left of the searchlight's pool.
+          expect(i % w).toBeLessThan(320);
+        }
+      }
+      expect(own).toBeGreaterThan(8000);
+    }
+    // The fort is the rival's, none of it ours, whoever plays.
+    const colours = all[0].pick[0].match(/.{6}/g)!;
+    expect(colours.filter(c => PAINTED_THEIRS.includes(c)).length).toBeGreaterThan(3);
+    expect(colours.some(c => PAINTED_OURS.includes(c))).toBe(false);
   });
 
   // Where nothing of ours reaches, and where our colours may be: our flag alone.

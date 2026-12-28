@@ -12,7 +12,9 @@ its own, in its own temper (the user), the Krigare's the fiercest.
 """
 import numpy as np
 import narrator
-from narrator import RATE, TAIL, eq, room
+import night
+from narrator import TAIL, room
+from throat import RATE, breath, compress, deepen, eq, growl, hush, phase, whisper
 
 # Each advisor's words by file name, a paragraph each, as narrator.py's: the Terran's in American, the
 # Krigare's in British, with the stresses and stops his growl needs to stay clear and his temper asks for.
@@ -85,12 +87,17 @@ WORDS = {
                 ("Put the rebellion down.", "pˌʊt ðə ɹəbˈɛljən dˈWn."),
             ]
         ],
+        # The night infiltration (the user, 2026-12-28); its other takes: scripts/night.py.
         "assassination-terran": [
             [
-                ("Their officer is the prize.", "ðɛɹ ˈɔfəsəɹ ɪz ðə pɹˈIz."),
                 (
-                    "Find the one in gold, break through his guards and bring him down twice.",
-                    "fˈInd ðə wˌʌn ɪn ɡˈOld, bɹˈAk θɹu hɪz ɡˈɑɹdz ænd bɹˈɪŋ hɪm dˌWn twˈIs.",
+                    "Intelligence has located one of their officers.",
+                    "ɪntˈɛləʤəns hæz lˈOkˌATᵻd wˈʌn ʌv ðɛɹ ˈɔfəsəɹz.",
+                ),
+                ("This chance will not come twice.", "ðˈɪs ʧˈæns wɪl nˌɑt kˌʌm twˈIs."),
+                (
+                    "Go in by night, find a way into his base, and take him down.",
+                    "ɡˌO ˈɪn bI nˈIt, fˈInd ə wˈA ˌɪntu hɪz bˈAs, ænd tˈAk hɪm dˈWn.",
                 ),
             ]
         ],
@@ -267,9 +274,18 @@ WORDS = {
         ],
         "assassination-krigare": [
             [
-                ("I smell gold on their officer.", "ˈI smˈɛl ɡˈQld ɒn ðɛːɹ ˈɒfɪsə."),
-                ("Rip through his guards and bring him down.", "ɹˈɪp θɹˈuː hɪz ɡˈɑːdz, and bɹˈɪŋ hɪm dˈWn!"),
-                ("Then do it again.", "ðˈɛn dˈuː ɪt əɡˈɛn!"),
+                (
+                    "Our spies have sniffed out one of their officers!",
+                    "ˈWə spˈIz hav snˈɪft ˈWt wˈʌn ɒv ðɛːɹ ˈɒfɪsəz!",
+                ),
+                (
+                    "He sleeps behind his walls and thinks himself safe.",
+                    "hiː slˈiːps bəhˈInd hɪz wˈɔːlz, and θˈɪŋks hɪmsˈɛlf sˈAf.",
+                ),
+                (
+                    "Slip in, get past his guards, and kill him before he can howl!",
+                    "slˈɪp ˈɪn, ɡˈɛt pˈɑːst hɪz ɡˈɑːdz, and kˈɪl hɪm bəfˈɔː hiː kan hˈWl!",
+                ),
             ]
         ],
         "escort-krigare": [
@@ -389,113 +405,48 @@ PEAK = 0.9
 SEED = 7
 
 
-def pitch(a):
-    """The pitch each 10 ms, Hz (0 unvoiced), by normalised autocorrelation, 45 to 320 Hz."""
-    hop, win, lo, hi = 240, 1440, RATE // 320, RATE // 45 + 2
-    p = np.pad(a, win)
-    f = np.stack([p[win + i * hop - win // 2 : win + i * hop + win // 2] for i in range(len(a) // hop)])
-    f = f - f.mean(1, keepdims=True)
-    w = np.hanning(win)
-    same = lambda x: np.fft.irfft(np.abs(np.fft.rfft(x, 4096)) ** 2)[..., :hi]
-    ac, wa = same(f * w), same(w)
-    ac = ac / (ac[:, :1] + 1e-9) / (wa / wa[0])
-    e = np.sqrt((f**2).mean(1))
-    k = (ac[:, lo:] - 0.00025 * np.arange(hi - lo)).argmax(1) + lo
-    voiced = (ac[np.arange(len(k)), k] > 0.5) & (e > 0.08 * np.percentile(e, 95))
-    return np.where(voiced, RATE / k, 0)
-
-
-def phase(a, rng, jitter):
-    """The voice's running pitch phase, cycles: held through the unvoiced, wandering by `jitter`."""
-    f = pitch(a)
-    mid = np.median(f[f > 0])
-    v = (f > 0.6 * mid) & (f < 1.6 * mid)
-    i = np.arange(len(f))
-    f = np.convolve(np.pad(np.interp(i, i[v], f[v]), 3, "edge"), np.ones(7) / 7, "valid")
-    f = f * (1 + jitter * np.convolve(rng.standard_normal(len(f)), np.ones(3) / 3**0.5, "same"))
-    return np.cumsum(np.interp(np.arange(len(a)), i * 240, f)) / RATE
-
-
-def deepen(a, r):
-    """Slowed by r: pitch and formants times r."""
-    m = round(len(a) / r)
-    f, g = np.fft.rfft(a), np.zeros(m // 2 + 1, complex)
-    k = min(len(f), len(g))
-    g[:k] = f[:k]
-    return np.fft.irfft(g, m) * m / len(a)
-
-
-def compress(a):
-    """Slow levelling: a voice with few peaks."""
-    e = np.sqrt(np.convolve(a**2, np.hanning(720) / 360, "same") + 1e-9)
-    return a * np.minimum(1, (e / np.percentile(e[e > 0.02 * e.max()], 60)) ** (1 / 1.8 - 1))
-
-
-def growl(a, turns, depth):
-    """The false vocal folds: every second pitch period damped, less at the phrase's first consonant."""
-    g = a * (1 - depth * (0.5 + 0.5 * np.cos(np.pi * turns)) ** 1.5)
-    return a + (g - a) * np.clip((np.arange(len(a)) / RATE - 0.08) / 0.2, 0.3, 1)
-
-
-def whisper(a, rng):
-    """The same words breathed: noise under the voice's own spectrum."""
-    win, hop = 720, 180
-    w = np.hanning(win + 1)[:-1]
-    p = np.pad(a, win)
-    s = np.abs(np.fft.rfft(np.stack([p[i : i + win] for i in range(0, (len(p) - win) // hop * hop, hop)]) * w))
-    k = np.hanning(9) / np.hanning(9).sum()
-    env = np.apply_along_axis(lambda m: np.convolve(m, k, "same"), 1, s)
-    out = np.zeros(len(s) * hop + win)
-    for i, x in enumerate(np.fft.irfft(env * np.exp(2j * np.pi * rng.random(s.shape)), win)):
-        out[i * hop : i * hop + win] += x * w
-    return eq(out[win : win + len(a)] / 1.5, [(100, -20), (600, -3), (2000, 3), (5000, 3), (9000, -6)])
-
-
-def breath(n, rng):
-    """A rasp drawn in through a big throat."""
-    a = eq(rng.standard_normal(n), [(100, -30), (350, 0), (700, -8), (1200, -2), (2200, -14), (5000, -34)])
-    a *= np.sin(np.pi * np.linspace(0, 1, n)) ** 1.5 * (1 + 0.6 * np.sin(2 * np.pi * 27 * np.arange(n) / RATE))
-    return a / np.abs(a).max()
-
-
-def settle(a):
-    """Its gain by what is heard once decoded, no peak past PEAK in either format."""
+def settle(a, soft=0):
+    """Its gain by what is heard once decoded, `soft` dB under the other lines, no peak past PEAK in either format."""
     for top in (0.8, 0.75, 0.7, 0.65, 0.6):
         b = narrator.level(a, top)
-        b = b * 10 ** ((HEARD - narrator.loudness(narrator.decode(narrator.encode(b)["opus"], "opus"))) / 20)
+        b = b * 10 ** ((HEARD - soft - narrator.loudness(narrator.decode(narrator.encode(b)["opus"], "opus"))) / 20)
         if all(np.abs(narrator.decode(d, ext)).max() < PEAK for ext, d in narrator.encode(b).items()):
             return b
     raise AssertionError("clips")
 
 
 def read(kokoro, v, paragraphs):
-    """The reading, and its cues, as narrator.py's."""
-    phrases = [(*phrase, i == len(p) - 1) for p in paragraphs for i, phrase in enumerate(p)]
+    """The reading, and its cues, as narrator.py's. A night take's phrases (scripts/night.py) bring
+    their own pace, the pause after them and how much of them is whispered."""
+    phrases = [(phrase, i == len(p) - 1) for p in paragraphs for i, phrase in enumerate(p)]
     rng = np.random.default_rng(SEED)
     voice = sum(kokoro.get_voice_style(name) * w for name, w in v["blend"].items()).astype(np.float32)
     b, r = v["bright"], v["deep"]
     parts, cues, t, chars = [], [], 0, 0
-    for i, (text, phonemes, ends) in enumerate(phrases):
-        a = deepen(narrator.say(kokoro, phonemes, voice, v["speed"] / r, HEAD).astype(float), r)
+    for i, ((text, phonemes, *own), ends) in enumerate(phrases):
+        pace, rest, whispered = own or (1, v["pause"], v["whisper"])
+        a = deepen(narrator.say(kokoro, phonemes, voice, v["speed"] * pace / r, HEAD).astype(float), r)
         a = compress(a)
         dry = a
         a = growl(a, phase(a, rng, v["jitter"]), v["growl"])
-        if v["whisper"]:
-            a = a + v["whisper"] * whisper(dry, rng)
+        if "hush" in v:
+            a = hush(a, v["hush"])
+        if whispered:
+            a = a + whispered * whisper(dry, rng)
         a = eq(a, [(60, -12), (90, 0), (300, 0), (450, -1.5), (1200, b * 0.4), (3000, b), (6000, b), (9000, 0)])
         parts.append(a * 0.1 / np.sqrt((a**2).mean()))
         chars += len(text) + (1 if cues else 0)
         cues.append((chars, round(t / RATE + HEAD / r, 2), round((t + len(a)) / RATE - TAIL / r, 2)))
         t += len(a)
         if i < len(phrases) - 1:
-            pause = np.zeros(int(RATE * v["pause"] * (PARAGRAPH if ends else 1)))
+            pause = np.zeros(int(RATE * rest * (PARAGRAPH if ends else 1)))
             if v["breath"]:
                 n = len(pause) - int(0.12 * RATE)
                 pause[int(0.06 * RATE) :][:n] = breath(n, rng) * v["breath"] * 0.5
             parts.append(pause)
             t += len(pause)
     a = np.concatenate(parts)
-    return settle(room(a, rng, v["room"]) if v["room"] else a), cues
+    return settle(room(a, rng, v["room"]) if v["room"] else a, v.get("soft", 0)), cues
 
 
 if __name__ == "__main__":
@@ -503,5 +454,9 @@ if __name__ == "__main__":
     lines = WORDS[args.kind]
     narrator.check(lines, narrator.briefings_written(args.kind))
     kokoro = narrator.load(args.models)
-    voice = VOICES[args.kind]
-    narrator.record("advisors.py", args.kind, lines, lambda line: read(kokoro, voice, line), args.copies, args.only)
+    voice, take = VOICES[args.kind], night.picked(args.kind)
+    if take:
+        lines = lines | {f"assassination-{args.kind}": take["words"]}
+        narrator.check(lines, narrator.briefings_written(args.kind))
+    of = lambda line: voice | take if take and line is take["words"] else voice
+    narrator.record("advisors.py", args.kind, lines, lambda line: read(kokoro, of(line), line), args.copies, args.only)

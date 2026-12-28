@@ -75,6 +75,8 @@ export const createFoley = (
   water?: number,
   /** The map: the surface under the feet picks the footstep, its gravity turns a landing's speed into a height. Absent: stone, GRAVITY. */
   world?: World,
+  /** Plays another player's footfall `n`, the sound `id`, in place of tap(), and says so: the infiltration's guards (night/). */
+  tread: (p: PlayerState, n: number, id: number, at: Vec3) => boolean = () => false,
 ): Foley => {
   const g = world ? gravity(world) : GRAVITY;
   /** The footstep of the surface under p. */
@@ -109,13 +111,17 @@ export const createFoley = (
       a.play(SOUND.WADE, at, run ? 0 : -4, (run ? 0.95 : 1.05) * (n & 1 ? 1.08 : 0.92));
       return;
     }
+    const step = p.mode === MODE.WALLRUN ? SOUND.WALLSTEP : stepOf(p);
+    if (at && tread(p, n, beast(p.id) ? SOUND.CHITIN : step, at)) {
+      return;
+    }
     // The xeno's footfall, played softly (it moves stealthily); its four feet each a pitch.
     if (beast(p.id)) {
       a.play(SOUND.CHITIN, at, run ? -6.9 : p.mode === MODE.CROUCH ? -16.5 : -11.1, PAWS[n & 3]);
       return;
     }
     a.play(
-      p.mode === MODE.WALLRUN ? SOUND.WALLSTEP : stepOf(p),
+      step,
       at,
       run || p.mode === MODE.WALLRUN ? 0 : p.mode === MODE.CROUCH ? -9.1 : -4.4,
       (run ? 0.92 : 1) * (n & 1 ? 1.06 : 0.94),

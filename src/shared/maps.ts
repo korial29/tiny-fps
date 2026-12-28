@@ -4,6 +4,8 @@ import { BEACH } from './beach';
 import { BEACHHEAD } from './beachhead/level';
 import type { BossKind } from './boss/kinds';
 import { DEN } from './den/level';
+import { FORT_KEY } from './fort/data';
+import { FORT } from './fort/level';
 import { generator } from './gen/registry';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
@@ -24,10 +26,12 @@ export const MAPS: Record<string, WorldDef> = {
 /**
  * The arenas: maps a game mode plays of its own, out of the maps' rotation and the menus (MAPS):
  * the Dictator's palace, the boss mode's (boss/data.ts BOSS_MAP; the user, 2026-12-19: a new
- * throne room for his fight). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not.
+ * throne room for his fight); the night fort, the infiltration's (docs/INFILTRATION.md, the user,
+ * 2026-12-28). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not.
  */
 export const ARENAS: Record<string, WorldDef> = {
   [PALACE_KEY]: PALACE,
+  [FORT_KEY]: FORT,
 };
 
 /**

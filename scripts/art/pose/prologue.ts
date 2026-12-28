@@ -5,6 +5,22 @@
 import './dictator'; // his smaller collar
 import type { Stage } from './stage';
 
+/** Parade rest. */
+const AT_EASE: Stage = {
+  hips: [0.01, 0.96, 0],
+  pelvis: [0, 0, 0],
+  spine: [0, 1, 1],
+  chest: [0, 4, -1],
+  neck: [0, -4, 0],
+  head: [0, 0, 0],
+  feet: [
+    { at: [-0.2, 0.06, 0.02], turn: [14, 0], knee: [-0.25, 0, 1] },
+    { at: [0.21, 0.06, -0.02], turn: [-16, 0], knee: [0.25, 0, 1] },
+  ],
+  left: { at: [0.03, 1.05, -0.2], thumb: [0.5, 0.85, 0], elbow: [-0.6, -0.2, -0.8] },
+  right: { at: [-0.02, 1.08, -0.24], thumb: [-0.5, 0.85, 0], elbow: [0.6, -0.2, -0.8] },
+};
+
 export const PROLOGUE: Record<string, Stage> = {
   // Seated, bent a little over his planet, a hand open under each side of it, the palms up and in.
   cradle: {
@@ -34,35 +50,47 @@ export const PROLOGUE: Record<string, Stage> = {
     },
     curls: [0.3, 0.38],
   },
-  // Upright, his weight on both feet a shoulder apart, his fists one in the other behind his belt.
-  officer: {
-    hips: [0.01, 0.96, 0],
-    pelvis: [0, 0, 0],
-    spine: [0, 1, 1],
-    chest: [0, 4, -1],
-    neck: [0, -4, 0],
-    head: [0, 0, 0],
-    feet: [
-      { at: [-0.2, 0.06, 0.02], turn: [14, 0], knee: [-0.25, 0, 1] },
-      { at: [0.21, 0.06, -0.02], turn: [-16, 0], knee: [0.25, 0, 1] },
-    ],
-    left: { at: [-0.05, 1.02, -0.24], thumb: [0.3, 1, 0], elbow: [-1, 0, -0.6] },
-    right: { at: [0.05, 1.05, -0.24], thumb: [-0.3, 1, 0], elbow: [1, 0, -0.6] },
-  },
-  // Standing by in the rank behind him, helmet on.
-  guard: {
+  // Upright, chest out, his weight on both feet a shoulder apart, his hands one in the other behind his belt,
+  // the elbows close (the review of 2026-12-28: "elbows close to the body"). His head is the picture's.
+  officer: AT_EASE,
+  // Standing by in the rank behind him: one helmet looks at his neighbour, one man is bare-headed.
+  guard: { ...AT_EASE, rank: 10 },
+  guardTurned: {
+    ...AT_EASE,
     rank: 10,
-    hips: [0.01, 0.96, 0],
-    pelvis: [0, 0, 0],
+    hips: [0.03, 0.955, 0],
+    pelvis: [2, 0, 1.5],
+    spine: [0, 1, -1.5],
+    chest: [-3, 3, -1],
+    neck: [14, -4, 0],
+    head: [34, -2, 2],
+  },
+  guardBare: {
+    ...AT_EASE,
+    hair: 1,
+    hips: [-0.03, 0.955, 0],
+    pelvis: [-2, 0, -2],
     spine: [0, 1, 1],
-    chest: [0, 4, -1],
-    neck: [0, -4, 0],
-    head: [0, 0, 0],
+    chest: [2, 5, 1],
+    neck: [-3, -4, 0],
+    head: [-4, 3, 1],
     feet: [
-      { at: [-0.2, 0.06, 0.02], turn: [14, 0], knee: [-0.25, 0, 1] },
-      { at: [0.21, 0.06, -0.02], turn: [-16, 0], knee: [0.25, 0, 1] },
+      { at: [-0.16, 0.06, 0.03], turn: [16, 0], knee: [-0.25, 0, 1] },
+      { at: [0.2, 0.06, 0.04], turn: [-24, 0], knee: [0.3, 0, 1] },
     ],
-    left: { at: [-0.05, 1.02, -0.24], thumb: [0.3, 1, 0], elbow: [-1, 0, -0.6] },
-    right: { at: [0.05, 1.05, -0.24], thumb: [-0.3, 1, 0], elbow: [1, 0, -0.6] },
+  },
+  guardLoose: {
+    ...AT_EASE,
+    rank: 10,
+    hips: [0.035, 0.95, 0],
+    pelvis: [3, 1, 2.5],
+    spine: [0, 0, -2],
+    chest: [4, 2, -2],
+    neck: [-3, -2, 1],
+    head: [-6, -5, 1],
+    feet: [
+      { at: [-0.24, 0.06, 0.06], turn: [22, 0], knee: [-0.3, 0, 1] },
+      { at: [0.17, 0.06, -0.02], turn: [-10, 0], knee: [0.2, 0, 1] },
+    ],
   },
 };

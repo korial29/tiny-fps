@@ -77,6 +77,8 @@ export interface Stage {
   katana?: { both?: At };
   /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
   boss?: boolean;
+  /** His hair's length, 0 shaved (the default). */
+  hair?: number;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
   /** How closed each hand is, left then right, 0 open: fists by default. */
@@ -203,7 +205,13 @@ const body = (g: Stage, role: number, bare: boolean) => {
   }
   setBoss(g.boss ? p.id : undefined);
   // Shaved, on the skin tone of the picture's soldiers.
-  const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
+  const r = createRunner(p, undefined, 0, {
+    role,
+    body: 0,
+    rank: g.rank,
+    hair: g.hair ?? 0,
+    tone: 1,
+  });
   r.pin = pose => {
     const q = posed(pose, g);
     if (!g.bow) {

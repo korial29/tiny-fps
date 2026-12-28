@@ -3,27 +3,30 @@ bienvenue sur les 3 mentor, pour expliquer la situation et ce qu'on attend de no
 pixel art pour ça"). The veteran of the user's advisor picture, on his feet at parade rest on the fleet's bridge,
 his eyes on the player: the Dictator's planet waits in the window, a rank of marines stands by behind him, and the
 deck before him is free: it is ours. The two sister pictures (Hyoko, Krigare) follow the same plan."""
+import json
+import os
+
 import numpy as np
+
+from scene import REFS
 
 from .game_scene import cut_back
 from .realism import blur, edge, grid, place
 from .solid import Lamp
+from .welcome_armour import armoured, body
 from .welcome_bay import EYE, room
-from .welcome_body import lacquered, marine, midriff, trunk, worn
-from .welcome_cut import ORIGIN, PARTS, SOURCE, Piece, laid
+from .welcome_body import POSES, lacquered, marine, worn
+from .welcome_cut import HEAD, ORIGIN, SOURCE, laid
 
 W, H = 960, 360
-K, AT = 0.175, (424, 14)  # canvas pixels to one of the source, and where ORIGIN falls: his head 73 pixels high
-METRE = 306  # pixels a metre at his distance
+METRE = 345  # pixels a metre at the officer's distance: his arm is 1.5 heads long, his forearm 1.3
+YAW = 20
+HIM = (566, 619)  # his feet's origin on the canvas, under it
+K = 0.1665  # canvas pixels to one of the source: his head 69 pixels high
+AT = (444, 12)  # where the source's ORIGIN falls, the chin on the staged neck
 # The rank behind him: middle of each man, his height in pixels, the nearest last.
-RANK = ((722, 146), (762, 166), (812, 192), (876, 226))
+RANK = (('guard', 722, 146, 31), ('guardLoose', 764, 163, 22), ('guardBare', 814, 194, 30), ('guardTurned', 880, 222, 24))
 ONE = np.ones(3)
-# Parade rest: his arms let down from the table, the forearms gone behind his back in the shade.
-SHADE = (0.5, 0.48, 0.66)
-STANCE = (Piece('fore_l', -37, (1345, 960), (-112, 50), SHADE), Piece('fore_r', 30, (85, 860), (200, 164), SHADE),
-          None,
-          Piece('arm_l', 0, (1200, 700), tall=1.38), Piece('arm_r', -27, (400, 575), tall=1.32),
-          Piece('trunk', 0, (0, 800), tall=2.2), Piece('pad_l'), Piece('pad_r', -12, (430, 500)), Piece('head'))
 
 
 def over(c, colour, cover, k=0.32):
@@ -48,9 +51,9 @@ def seen(g, colour, cover, x, y):
 def rank(c):
     """The marines standing by, in the half light of the bay, each smaller towards the far wall."""
     yy, xx = grid(H, W)
-    for k, (x, tall) in enumerate(RANK):
+    for pose, x, tall, deg in RANK:
         scale = tall / 1.83
-        g = marine(scale, (31, 24, 29, 26)[k])
+        g = marine(pose, scale, deg)
         near = (tall - 130) / 100
         col, cover = lacquered(g, [Lamp((-0.75, 0.45, 0.35), ONE * (0.62 + 0.2 * near), 0.1, True), Lamp((0.5, 0.8, -0.4), ONE * 0.3, 0.0)],
                                ((0.2,) * 3, (0.1,) * 3))
@@ -81,26 +84,21 @@ def eyes(a, dx, dy):
 
 
 def officer(c):
-    """The veteran: the user's own from the crown to the belly plate, the staged body under it."""
-    yy, xx = grid(H, W)
-    g = trunk(METRE, 18)
-    lights = [Lamp((-0.7, 0.45, 0.6), ONE * 0.85, 0.1, True), Lamp((0.7, 0.6, -0.4), ONE * 0.35, 0.0)]
-    legs, cover = lacquered(g, lights, ((0.22,) * 3, (0.1,) * 3), 0.92, midriff)
-    legs = worn(legs)
-    legs, on = seen(g, legs, cover, AT[0] + K * 772, AT[1] + K * 12 + 1.777 * METRE)
-    cut = STANCE.index(None)
-    behind, b = laid(SOURCE, ORIGIN, PARTS, STANCE[:cut], K, AT, W, H)
-    front, f = laid(SOURCE, ORIGIN, PARTS, STANCE[cut + 1:], K, AT, W, H, eyes)
-    whole = on | (b > 0.5) | (f > 0.5)
+    """The veteran: one staged body in the advisor's armour, and the user's own head on it."""
+    g = body(METRE, YAW)
+    joints = np.array(json.load(open(os.path.join(REFS, POSES + 'officer.json'))))
+    lights = [Lamp((-0.72, 0.45, 0.62), ONE * 0.9, 0.08, True), Lamp((0.75, 0.6, -0.35), ONE * 0.4, 0.0)]
+    col, cover = armoured(g, YAW, lights, ((0.2,) * 3, (0.08,) * 3), joints)
+    col, on = seen(g, worn(col, False), cover, *HIM)
+    head, h = laid(SOURCE, ORIGIN, HEAD, K, AT, W, H, eyes)
+    on[:round(AT[1] + K * 470)] &= False  # the staged head
+    whole = on | (h > 0.5)
     c *= (1 - 0.5 * blur(np.roll(whole, (3, 6), (0, 1)).astype(float), 5) * ~whole)[..., None]
-    over(c, behind, b)
-    c *= (1 - 0.5 * blur(on.astype(float), 3) * ((b > 0.5) & ~on))[..., None]
-    over(c, legs, on.astype(float))
-    c *= (1 - 0.6 * blur(np.roll(f > 0.5, 3, 0).astype(float), 3) * (on & (f <= 0.5)))[..., None]
-    over(c, front, f, 0.45)
-    # The planet's rust light along his side turned to the window.
+    over(c, col, on.astype(float), 0.55)
+    c *= (1 - 0.45 * blur(np.roll(h > 0.5, 3, 0).astype(float), 2) * (on & (h <= 0.5)))[..., None]
+    over(c, head, h, 0.6)
     lit = edge(whole, -1, 0, 1)
-    c[lit] = c[lit] * 0.45 + np.array([0.95, 0.62, 0.4]) * 0.55
+    c[lit] = c[lit] * 0.62 + np.array([0.95, 0.5, 0.28]) * 0.38
     return whole
 
 

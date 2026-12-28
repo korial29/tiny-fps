@@ -20,7 +20,7 @@ AXIS, CROWN = 959.5, 27  # his middle and the top of his head there
 # His outline there, clockwise from his crown: head, ear, collar, epaulette, breast, robe.
 # The right half of his outline there, his head to the end of his robe's front, the other its mirror; his collar
 # is drawn (`collar`).
-HALF = ((960, 27), (971, 30), (977, 37), (979, 45), (982, 48), (981, 56), (977.5, 62), (976, 80), (974.5, 87), (990, 87), (998, 83), (1009, 85), (1019, 93), (1024, 103.5), (1013, 116), (1003, 113.5), (997, 118), (996, 137.5), (983, 139), (982.5, 185))
+HALF = ((960, 27), (964, 27.3), (968, 28.5), (971.5, 30.6), (974.5, 33.4), (976.8, 37), (978.3, 41), (979, 45), (982, 48), (981, 56), (978.6, 63), (978, 76), (976, 87), (990, 87), (998, 83), (1009, 85), (1019, 93), (1024, 103.5), (1013, 116), (1003, 113.5), (997, 118), (996, 137.5), (983, 139), (982.5, 185))
 OUTLINE = HALF + tuple((1920 - x, y) for x, y in reversed(HALF))
 SCALE = 400  # pixels a metre of the staged body: its head is as large as the one drawn
 REF = 'conquest-art/prologue-2026-12-28/pose/cradle'

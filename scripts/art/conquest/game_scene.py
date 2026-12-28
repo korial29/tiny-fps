@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 from . import game_ball as planet
-from .game_face import gaze
+from .game_face import IRIS, gaze
 from .game_king import body, bust, collar, lines, padded, panel, rims, soft, throne
 from .game_stands import curtain, rail, stands
 from .given import DITHER, fitted, nearest, oklab
@@ -57,12 +57,12 @@ def dictator_game():
     c[a] = full[a]
     lines(c, a)
     rims(c, m | whole, CX, 0.6)
-    gaze(c, CX, TOP)
+    gaze(c, m, CX, TOP)
     c = float_ball(c)
     # Night closes on the edges.
     yy, xx = grid(H, W)
     c *= (1 - 0.35 * np.clip(np.abs(xx - W / 2) / (W / 2), 0, 1) ** 4)[..., None]
-    return cut_back(c, planet.KEEP)
+    return cut_back(c, (*planet.KEEP, IRIS))
 
 
 def float_ball(c):

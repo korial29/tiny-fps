@@ -8,6 +8,7 @@ import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
+import { hangAt } from '../shots-hang';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -75,7 +76,9 @@ export const step = (cam: Cam & Fly) => {
   }
   const shown = cam.machine
     ? machineAt(cam.machine, squad, world, st.elapsed)
-    : goddessAt(cam.goddess, squad, world, st.elapsed);
+    : cam.hang
+      ? hangAt(cam.hang, squad, world, st.elapsed)
+      : goddessAt(cam.goddess, squad, world, st.elapsed);
   const followed = cam.goddess?.follow;
   let eye: Vec3;
   let look: number;
@@ -265,14 +268,16 @@ export const step = (cam: Cam & Fly) => {
           })()
         : cam.machine?.follow
           ? [shown[0].x - cam.machine.at[0], 0, shown[0].z - cam.machine.at[2]]
-          : followed
-            ? [
-                shown[0].x - cam.goddess!.at[0],
-                // Aloft she is 5 m over the floor.
-                followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
-                shown[0].z - cam.goddess!.at[2],
-              ]
-            : [0, 0, 0];
+          : cam.hang?.follow
+            ? [shown[0].x, shown[0].y, shown[0].z]
+            : followed
+              ? [
+                  shown[0].x - cam.goddess!.at[0],
+                  // Aloft she is 5 m over the floor.
+                  followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
+                  shown[0].z - cam.goddess!.at[2],
+                ]
+              : [0, 0, 0];
     eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
     const [dx, dy, dz] = [
       cam.at[0] + by[0] - eye[0],

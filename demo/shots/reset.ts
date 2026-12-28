@@ -32,6 +32,10 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
   ];
   [st.feel, st.stunned, st.swung] = [createEffects(), 0, 0];
   if (st.role === undefined) {
+    // A map's own fighters wear their classes (Config.squad's role) with no runner beside them.
+    if (squad.some(p => p.role)) {
+      dress();
+    }
     return;
   }
   // High over the map, as the menu's pictures: the sky behind him and no roof to clip the camera.

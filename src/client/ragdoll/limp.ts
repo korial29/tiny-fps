@@ -4,21 +4,22 @@
 // body so fast that, taken as the start's speed, it flung the body over its head. A limb or the
 // head cut off (limbs.ts) leaves the ragdoll as it leaves the body, thrown by the same weapon, and
 // the pieces meet the walls as the body does. The deaths that have their own staging (a glory
-// kill, an execution, the bolt that fries him, the xeno's) keep it.
+// kill, an execution, the bolt that fries him, the xeno's) keep it; but a xeno put down under a ceiling
+// (xeno/hang/) lets go of it and falls as the others do.
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Piece } from './limbs';
 import type { Vec3 } from '../mesh';
-import { JOINT as J } from '../rig';
+import { JOINT as J, skeletonOf } from '../rig';
 import { fried } from '../soldier/grasp';
 import type { Runner } from '../soldier/types';
 import { BLOW, fallOf, strike, take, wayOf } from './blows';
 import type { Blow } from './blows';
 import { around, collide } from './collide';
 import { detach, ragdoll, step } from './create';
-import { HOLD, LATE, PIECE_R, BOUNCE } from './data';
+import { BOUNCE, EASED, HOLD, LATE, PIECE_R } from './data';
 export { HOLD } from './data';
 
 /** The joint each LIMB comes off at: the head's (eaten or burst too), a shoulder's, a hip's. */
@@ -34,7 +35,12 @@ const ROOT: Record<number, number> = {
 
 /** Whether this death is the ragdoll's to play. */
 const limpable = (r: Runner, p: PlayerState) =>
-  r.look?.role !== ROLE.XENO && !r.slain && !r.seat && !r.mount && !p.exec && !(fried(p) > 0);
+  (r.look?.role !== ROLE.XENO || !!r.fours?.hang.limp) &&
+  !r.slain &&
+  !r.seat &&
+  !r.mount &&
+  !p.exec &&
+  !(fried(p) > 0);
 
 /** Moves the runner's ragdoll on `dt` seconds, starting it or dropping it as `p` goes down or up. */
 export const limp = (r: Runner, p: PlayerState, dt: number, world?: World) => {
@@ -61,8 +67,10 @@ export const limp = (r: Runner, p: PlayerState, dt: number, world?: World) => {
       s,
       s.pos.map(() => [...v] as Vec3),
       [0, 0, 0],
-      r.build,
+      // A xeno's bones are its own; the others' as their build has them.
+      r.look?.role === ROLE.XENO ? skeletonOf(r.build ?? 0, true) : r.build,
     );
+    l.rag.eased = r.fours?.hang.limp ? EASED : undefined;
     // The Hunter's shred is told as his pistol's frag: it throws as hard as it tears.
     const b = take(p.id);
     l.told = !!b;

@@ -36,8 +36,8 @@ export const HALF = 0.26;
 export const HIGH = 0.64;
 /** On a wall: the pelvis's distance from it, low so the hind legs lie flat behind, and how far the long foot is tipped off it. */
 export const [FLAT, ARCH] = [0.4, 0.35];
-/** How fast the body turns from one surface to the next, 1/s; and over onto its feet as it drops off a ceiling, a half turn on the way down. */
-export const [TURNING, RIGHTING] = [12, 7];
+/** How fast the body turns from one surface to the next, 1/s. */
+export const TURNING = 12;
 /** The trunk's tilt on a floor, its front down: the hind legs are the longer. */
 export const TILT = 0.3;
 /** How high a swinging paw rises, on a floor and on a wall, metres. */

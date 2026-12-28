@@ -319,6 +319,10 @@ export const replay = (
       }
     }
     const { s } = stance(r);
+    if (r.fours?.hang.on) {
+      // As the renderer keeps it: put down under a rock it falls limp from where it was drawn (ragdoll/limp.ts).
+      r.s = s;
+    }
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
     visit({ i, p, r, s, role, table, killer });
@@ -343,19 +347,22 @@ const broken = ({ glory: k }: Runner) =>
 export const play = (o: Options): Checked[] => {
   const out: Checked[] = [];
   const soles: (Vec3[] | undefined)[] = [];
+  const { from = 0 } = MOVES[o.move];
   replay(o, ({ i, p, r, s, role, table }) =>
-    out.push({
-      i,
-      mode: p.mode,
-      out: r.machine
-        ? machined(r.machine, p, solved(r.machine, p), soles)
-        : r.goddess
-          ? divined(r.goddess, solvedKaze(r.goddess, p))
-          : [
-              ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
-              ...contacts(s, holding(p, r, role)),
-            ],
-    }),
+    i < from * (o.fps ?? 60)
+      ? 0
+      : out.push({
+          i,
+          mode: p.mode,
+          out: r.machine
+            ? machined(r.machine, p, solved(r.machine, p), soles)
+            : r.goddess
+              ? divined(r.goddess, solvedKaze(r.goddess, p))
+              : [
+                  ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
+                  ...contacts(s, holding(p, r, role)),
+                ],
+        }),
   );
   return out;
 };

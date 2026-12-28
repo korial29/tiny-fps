@@ -14,6 +14,7 @@ import type { Tint } from './data';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { noise3, reliefOf, skinOf } from './skin';
+import { layRoof } from '../xeno/hang/roof';
 
 /** The rock's tint at a point facing up by `up`. */
 const tintOf = (x: number, y: number, z: number, up: number): Tint => {
@@ -168,6 +169,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       land.push(f);
     }
   }
+  yield;
+  // What the brood's claws hold (xeno/hang/).
+  layRoof(land);
   yield;
   return { land, sky: [], dressing: laySteps(steps, NEAR), lamps: createLights(lamps) };
 }

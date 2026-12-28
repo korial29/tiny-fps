@@ -48,6 +48,8 @@ export const SEAT = 0.18;
 
 /** Seconds down before the body goes limp. */
 export const HOLD = 0;
+/** Seconds the joints of a xeno shot off a ceiling take to come inside a body's limits: its head is tipped back past them. */
+export const EASED = 0.35;
 /** Seconds limp in which a frag told late still throws the body as its weapon does. */
 export const LATE = 0.3;
 

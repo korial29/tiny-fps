@@ -1,3 +1,4 @@
+import { setDive } from '../xeno/hang/dive';
 import { BOLT, GUN_BOLT, NADE } from '../../shared/constants/guns';
 import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
@@ -240,6 +241,8 @@ export const createNet = (
           !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
         );
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
+        // The one of the caves' brood about to drop on him gathers itself (xeno/hang/).
+        setDive(s.caves?.diver ?? -1, s.caves?.dive ?? 0);
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         setBursts(s.boss?.bursts ?? [], s.tick);

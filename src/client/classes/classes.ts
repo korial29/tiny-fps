@@ -111,6 +111,7 @@ import {
   swaying,
 } from '../xeno/feast/xeno';
 import { createFours } from '../xeno/fours';
+import { rockOver } from '../xeno/hang/rock';
 import { partsOf } from '../xeno/parts';
 import { nape } from '../xeno/nape';
 import { swimHand } from '../xeno/swim/hand';
@@ -214,6 +215,7 @@ export const classes = {
     nape,
     clutched,
     createFours,
+    rockOver,
     createSwim,
     crouch,
     eating,

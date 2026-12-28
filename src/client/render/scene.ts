@@ -4,6 +4,7 @@ import type { Vec3 } from '../mesh';
 import { level } from './level';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
+import type { Light } from './lights';
 import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
 import type { FlatMaterial } from './detail/flat';
 import type { FlatPieces } from './shader/flat';
@@ -142,6 +143,11 @@ export type Decor = {
    * Landfall's inked metal and wood (landfall/drawn.ts, 2026-12-19).
    */
   layers?: Uint8ClampedArray;
+  /**
+   * The map's own lamps lit near `eye`, asked each frame (the night fort's, fort/lamps.ts): lights of
+   * render/lights.ts, after the frame's own and within the same MAX_LIGHTS.
+   */
+  lamps?: (eye: Vec3) => readonly Light[];
   /**
    * GLSL of VERT at //CROWD, which its chunk brings: the palace's crowd on its stands (palace/crowd.ts),
    * marked in Decor.land by its layer and moved by the scene's Cw uniform (render.ts: the clock,

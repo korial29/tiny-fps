@@ -130,6 +130,8 @@ const SHARED = {
     'client/render/level.ts',
     'shared/palace/layout.ts',
   ],
+  // The night fort's scenery: the same two.
+  'client/fort/fort.ts': ['shared/world.ts', 'client/render/level.ts'],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

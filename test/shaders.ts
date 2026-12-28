@@ -17,6 +17,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   city: CITY_SHADER,
   // The palace brings no shader code of its own: the scene's default sky and fog.
   palace: undefined,
+  // Nor does the night fort: its lamps are the renderer's lights, its sky the default one.
+  fort: undefined,
 };
 
 /** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */

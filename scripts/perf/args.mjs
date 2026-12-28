@@ -1,7 +1,7 @@
 // Command line of `npm run perf`.
 export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
   --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all), or the
-                        boss arena palace, named alone and always played in --game boss
+                        arenas palace and fort, named alone, played in --game boss and assassination
   --spots all|a,b       the spots: base, busy, heavy, close, hot (the user's lag spot; not on Highline;
                         default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
@@ -100,7 +100,7 @@ export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
  * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
  * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
  */
-export const ARENA_MODES = { palace: 'boss' };
+export const ARENA_MODES = { palace: 'boss', fort: 'assassination' };
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 /** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
 export const GENERATED_SPOTS = ['over', 'busy'];

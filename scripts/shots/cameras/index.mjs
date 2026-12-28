@@ -81,6 +81,7 @@ import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
+import fort from './fort.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -230,6 +231,8 @@ export const TARGETS = {
   gun,
   tranquility,
   seraphfall,
+  // The night fort, the infiltration's arena (docs/INFILTRATION.md).
+  fort,
   // The Dictator's palace, the boss mode's arena.
   palace,
   // His lightning and his rise's shock wave there (src/client/boss/storm/).

@@ -13,6 +13,7 @@ import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { JOINT as J } from './rig';
 import { beams } from './render/lights';
+import type { Light } from './render/lights';
 import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
@@ -61,6 +62,9 @@ export * from './render/types';
 export * from './render/shots';
 
 /** `d` is the map's own scenery (decor()): without it, Tranquility and Landfall draw their brushes only. */
+/** What a map without lamps of its own adds to a frame's lights (Decor.lamps). */
+const NO_LAMPS: readonly Light[] = [];
+
 /** The pixel mode's chunk (render/pixel/), which Renderer.pixel() loads: fetched ahead, it is in by then. */
 export const loadPixel = () => import('./render/pixel/pixel');
 
@@ -250,6 +254,11 @@ export const createRenderer = (
         }
       }
       for (const l of beams(rovers.filter(r => !r.ship))) {
+        if (inView(vp, l.p, l.range)) {
+          lit.push(l);
+        }
+      }
+      for (const l of d.lamps?.(eye) ?? NO_LAMPS) {
         if (inView(vp, l.p, l.range)) {
           lit.push(l);
         }

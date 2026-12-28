@@ -2,6 +2,7 @@
 // their sentries, and the lamps shot out. test/fort.ts LAMPS_WORLD has three.
 import { describe, expect, it } from 'vitest';
 import { FORT, LAMPS_WORLD, infiltrate, put } from '../../../test/fort';
+import { snap } from '../../../test/room';
 import { TICK_HZ } from '../constants/core';
 import {
   CALM_TICKS,
@@ -17,6 +18,7 @@ import { inBeam } from '../infiltration/pools';
 import type { Vec3 } from '../infiltration/types';
 import { encodeInput } from '../protocol/input';
 import { eyeHeight } from '../physics';
+import { ROLE } from '../kit';
 import { KEY, MODE } from '../types';
 import { STRIKE } from '../gun/strike';
 import { clatter } from './infiltration';
@@ -259,5 +261,45 @@ describe('the searchlights', () => {
     expect(rail([25, 1, 15])).toBe(false);
     sneakOf(m).reset();
     expect(pool(m, 1).lit).toBe(true);
+  });
+
+  it('have sentries of every class who shoot down at the yard at rank 1, a ninja by his bow', () => {
+    for (const role of [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER]) {
+      const m = infiltrate(
+        { ranked: true, botRoles: { foes: [role] }, botRankSpread: [0] },
+        LAMPS_WORLD,
+      );
+      const g = sentry(m, 1);
+      const check = () => {
+        m.room.tick();
+        m.room.tick();
+        expect(g.info.rank).toBe(1);
+        const seen = snap(m.conn).players.find(p => p.id === g.info.id)!;
+        expect([seen.ammo, seen.mag]).toEqual([g.state.ammo, g.state.mag]);
+        // The others keep what their rank gives.
+        const bows = m.blue.filter(p => p.state.ammo > 0).length;
+        expect(bows).toBe(role === ROLE.NINJA ? 3 : role === ROLE.MARINE ? m.blue.length : 0);
+      };
+      check();
+      // Armed again in the next match.
+      m.room.harm(m.blue[0], Infinity, m.man);
+      m.room.tick();
+      expect(m.room.ctf.over).toBe(true);
+      while (m.room.ctf.over) {
+        m.room.tick();
+      }
+      check();
+      alone(m, [g]);
+      sneakOf(m).noise([{ id: g.info.id, state: g.state }], [38, 1, -20], 40);
+      hold(m, START, 90);
+      let hit = false;
+      for (let k = 0; k < 900 && !hit; k++) {
+        m.man.state.hp = 3;
+        hold(m, [38, 1, -20], 1);
+        hit = m.man.state.hp < 3;
+      }
+      expect(hit, `class ${role}`).toBe(true);
+      expect(Math.hypot(g.state.x - 40, g.state.z + 46)).toBeLessThan(1);
+    }
   });
 });

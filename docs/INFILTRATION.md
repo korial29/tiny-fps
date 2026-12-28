@@ -98,6 +98,7 @@ before leaving; samples for the user to pick from.
   that plays them (`goal.ts`). `src/shared/room/infiltration.ts`: the garrison in and out, the noises,
   and `watchSight()`, which shows the player to a guard's bot only while that guard sees him and
   knows him for a foe.
+- A ninja sentry has the bow whatever his rank (`SENTRY_ARMS`); the marine's and the Hunter's pistols come at rank 1.
 - The searchlights: `src/shared/infiltration/lamps.ts` (`Lamp`, the host's: sweep, hunt, out) and
   `pools.ts`, which both sides share: `inBeam()`, the one test of the beam's cone, and `poolsAt()`,
   each lamp's head, pool, radius and state between two snapshots. The page reads it by

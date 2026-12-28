@@ -17,6 +17,13 @@ export const GUARDS = 8;
 /** The blue bots in all: the officer, his bodyguards, the guards. */
 export const GARRISON = 1 + BODYGUARDS + GUARDS;
 
+/**
+ * What a searchlight's sentry has whatever his rank, by class, ids of UNLOCKS (the main session,
+ * 2026-12-28): the ninja's bow, his rank giving him a blade alone at first, no use from a tower. The marine and
+ * the Hunter have their pistols from rank 1, which reach as far as a bot fights (35 m).
+ */
+export const SENTRY_ARMS: { readonly [cls: string]: readonly string[] } = { ninja: ['yumi'] };
+
 /** How far a guard sees a standing player by night, and what crouching and sprinting multiply it by. */
 export const NIGHT_REACH = 28;
 export const CROUCHED = 0.5;

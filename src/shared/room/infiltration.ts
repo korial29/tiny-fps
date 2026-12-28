@@ -9,6 +9,7 @@ import { NADE, RAIL_RANGE } from '../constants/guns';
 import { STRIKE } from '../gun/strike';
 import type { Strike } from '../gun/strike';
 import {
+  SENTRY_ARMS,
   BLAST_HEARD,
   BODYGUARDS,
   GARRISON,
@@ -25,6 +26,7 @@ import type { Flying } from '../plasma';
 import { ROCKET } from '../rocket/constants';
 import { EV } from '../types';
 import type { Conn, PlayerState } from '../types';
+import { arm, classOf } from '../rank';
 import { ray } from '../world';
 import type { Room } from '../room';
 import { BOT_ROLES } from './shared';
@@ -51,7 +53,7 @@ const bodyOf = (p: Player): Body => ({ id: p.info.id, state: p.state });
 const upOf = (players: readonly Player[]): Body[] =>
   players.filter(p => p.info.team === DEFENDERS && !p.state.down).map(bodyOf);
 
-/** Puts guard `p` where he starts. */
+/** Puts guard `p` where he starts, a sentry with a weapon that shoots from there. */
 const post = (room: Room, p: Player): void => {
   const { sneak } = room.ctf;
   const g = sneak?.guards.get(p.info.id);
@@ -61,6 +63,10 @@ const post = (room: Room, p: Player): void => {
   const { at, yaw } = startOf(sneak, g);
   const [x, y, z] = at.map(Math.fround);
   Object.assign(p.state, { x, y, z, yaw: norm(yaw) });
+  if (g.role === 'sentry') {
+    const kit = room.kit(p);
+    arm(p.state, kit, SENTRY_ARMS[classOf(kit)] ?? []);
+  }
   [g.step, g.stop, g.facing] = [0, 0, yaw];
   room.ctf.place(p.info.id, p.state);
 };

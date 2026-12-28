@@ -194,7 +194,14 @@ const body = (g: Stage, role: number, bare: boolean) => {
   }
   setBoss(g.boss ? p.id : undefined);
   // Shaved unless the stage says, on the skin tone of the picture's soldiers.
-  const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: g.hair ?? 0, tress: g.tress, tone: 1 });
+  const r = createRunner(p, undefined, 0, {
+    role,
+    body: 0,
+    rank: g.rank,
+    hair: g.hair ?? 0,
+    tress: g.tress,
+    tone: 1,
+  });
   r.pin = pose => {
     const q = posed(pose, g);
     if (!g.bow) {

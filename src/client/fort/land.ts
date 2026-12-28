@@ -10,13 +10,13 @@ import { boulder } from './props';
 import { chance } from './stuff';
 import type { Stuff } from './stuff';
 
-/** The cliff's runs, along their inner faces, and the way out of the strip. */
+/** The cliffs' runs, along their inner faces, and the way out of the strip: the east one starts a rock off the wall, not through it. */
 const CLIFFS: { a: [number, number]; b: [number, number]; n: [number, number] }[] = [
   { a: [-RIM.far, RIM.north - 6], b: [-RIM.far, RIM.far + 4], n: [-1, 0] },
   { a: [-RIM.far - 4, RIM.far], b: [RIM.far + 4, RIM.far], n: [0, 1] },
   { a: [RIM.far, RIM.far + 4], b: [RIM.far, RIM.east - 6], n: [1, 0] },
   { a: [-RIM.far, RIM.north], b: [-36, RIM.north], n: [0, -1] },
-  { a: [36, RIM.east], b: [RIM.far, RIM.east], n: [0, -1] },
+  { a: [40.4, RIM.east], b: [RIM.far, RIM.east], n: [0, -1] },
 ];
 
 /** A pine: its trunk, tiers of boughs that narrow upward, each hung over the next. */

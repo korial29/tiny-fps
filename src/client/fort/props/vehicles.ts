@@ -28,11 +28,9 @@ const wheel = (k: Ink, hub: Ink, x: number, r: number, z: number, e: number) => 
     across(e > 0 ? q : { ...q, to: ([p, y, d]: Vec3) => q.to!([p, y, -d]) });
   const [lo, hi] = [Math.min(a * e, b * e), Math.max(a * e, b * e)];
   swept(turned(k), ring(x, r, r - 0.05, 12), [
-    [-0.12, lo],
-    [0.03, lo + 0.03],
-    [0.05, lo + 0.1],
-    [0.05, hi - 0.1],
-    [0.02, hi - 0.03],
+    [0.02, lo],
+    [0.05, lo + 0.07],
+    [0.05, hi - 0.08],
     [-0.12, hi],
   ]);
   swept(

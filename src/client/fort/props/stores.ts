@@ -155,45 +155,47 @@ export const bags = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       }
       const c = chance(at[0] + i, at[1] + r);
       sack(
-        s.of('sack', 0.75 + 0.35 * c, TEX.PAINT, to),
+        s.of('sack', 0.8 + 0.3 * c, TEX.PAINT, to),
         [(x0 + x1) / 2, r * H, (c - 0.5) * 0.06],
         [(x1 - x0) / 2 + 0.03, H * 1.12, w / 2 - 0.03 * c],
+        [...(x0 < 0.01 - l / 2 ? [-1] : []), ...(x1 > l / 2 - 0.01 ? [1] : [])],
       );
     }
   }
 };
-/** A sack on `at`: half its length, its height, half its width; a pillow, its belly fuller than its ends, all closed. */
-const sack = (k: Ink, [x, y, z]: Vec3, [a, h, b]: Vec3) => {
-  // Along it, and how full it is there.
-  const ends = [
-    [-1, 0.5],
-    [-0.78, 0.95],
-    [0.78, 0.95],
-    [1, 0.5],
+/** A sack on `at`: half its length, its height, half its width; a pillow drawn in to its tied ends, those in `shut` closed. */
+const sack = (k: Ink, [x, y, z]: Vec3, [a, h, b]: Vec3, shut: readonly number[]) => {
+  // Along it, how full it is there, and how far its skin leans along it.
+  const rings = [
+    [-1, 0.42, -1],
+    [-0.8, 0.92, -0.55],
+    [0, 1.02, 0],
+    [0.8, 0.92, 0.55],
+    [1, 0.42, 1],
   ];
-  const n = 6;
-  const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6;
+  const n = 8;
+  const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.7;
   const pt = (i: number, j: number) => {
-    const [u, f] = ends[i];
+    const [u, f, lean] = rings[i];
     const t = (2 * Math.PI * (j + 0.5)) / n;
     const [c, q] = [Math.cos(t), Math.sin(t)];
     const p: Vec3 = [x + a * u, y + (h / 2) * (1 + f * full(q)), z + b * f * full(c)];
-    const lean = i === 0 ? -0.9 : i === 3 ? 0.9 : u * 0.3;
     const l = Math.hypot(lean, 1);
-    return [p, [lean / l, q / l, c / l] as Vec3, p[0], p[1] + p[2]] as const;
+    // Its cloth is laid between the paint's grooves, a metre apart.
+    return [p, [lean / l, q / l, c / l] as Vec3, 0.5 + 0.3 * u, 0.15 + (0.7 * j) / n] as const;
   };
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i + 1 < rings.length; i++) {
     for (let j = 0; j < n; j++) {
       patch(k, [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]);
     }
   }
-  for (const i of [0, 3]) {
-    const e = (j: number) => {
-      const v = pt(i, j);
-      return [v[0], [Math.sign(ends[i][0]), 0, 0] as Vec3, v[0][2], v[0][1]] as const;
+  for (const e of shut) {
+    const v = (j: number) => {
+      const q = pt(e < 0 ? 0 : 4, j);
+      return [q[0], [e, 0, 0] as Vec3, 0.5 + 0.4 * q[1][2], 0.5 + 0.4 * q[1][1]] as const;
     };
     for (let j = 1; j + 1 < n; j += 2) {
-      patch(k, [e(0), e(j), e(j + 1), e(Math.min(j + 2, n - 1))]);
+      patch(k, [v(0), v(j), v(j + 1), v(j + 2)]);
     }
   }
 };
@@ -218,7 +220,7 @@ export const drums = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       ] as [number, number][];
     swept(
       k,
-      ring(x, z, r, 14),
+      ring(x, z, r, 12),
       [
         [0, 0],
         [0, 0.03],

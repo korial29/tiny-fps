@@ -20,7 +20,7 @@ const CLIFFS: { a: [number, number]; b: [number, number]; n: [number, number] }[
 ];
 
 /** A pine: its trunk, tiers of boughs that narrow upward, each hung over the next. */
-const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 7) => {
+const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 6) => {
   rod(s.of('wood', 0.3), [x, y - 0.5, z], [x, y + h * 0.5, z], h * 0.022, 5);
   const tiers = 5;
   for (let i = 0; i < tiers; i++) {

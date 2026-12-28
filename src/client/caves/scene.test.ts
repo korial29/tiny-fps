@@ -4,11 +4,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cavesWorld } from '../../../test/caves';
 import { cavesOf } from '../../shared/caves/state';
+import type { CavesWire } from '../../shared/caves/state';
 import { PART } from '../../shared/caves/types';
 import type { SceneDef } from '../../shared/caves/types';
 import { KEY } from '../../shared/types';
+import { build } from '../../shared/world';
 import { createStage } from './scene';
-import type { Stage } from './scene';
+import type { Eye, Stage } from './scene';
 
 const zone = { min: [0, 0, 0], max: [1, 1, 1] } satisfies SceneDef['on'];
 const scenes: SceneDef[] = [
@@ -63,5 +65,35 @@ describe('a scene of the caves', () => {
     look.yaw = 2;
     stage.keys(0, look);
     expect(look.yaw).toBe(2);
+  });
+
+  it('takes the view to the cinematic’s camera between its bars, on a clock with no jerk, and hands it back', () => {
+    const def = cavesWorld({ scenes });
+    const world = build(def);
+    const caves = cavesOf(def)!;
+    stage = createStage(caves);
+    const own = () => ({ pov: [0, 2, 0], view: 1, pitch: 0.5, lens: { fov: 0, roll: 0 }, k: 0 });
+    const frame = () => ({ ...own(), dt: 1 / 60, third: false }) as unknown as Eye;
+    const now = (scene: number, t: number) => ({ scene, t }) as CavesWire;
+    const bars = () => [...document.body.children].map(e => (e as HTMLElement).style.transform);
+    expect(stage.look(frame(), now(-1, 0), world)).toBe(false);
+    expect(bars()).toEqual([]);
+    const seen: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      const fr = frame();
+      // The snapshots come one frame in three.
+      expect(stage.look(fr, now(1, i - (i % 3)), world)).toBe(true);
+      expect(fr.third).toBe(true);
+      seen.push(fr.pov[0]);
+    }
+    expect(bars()).toEqual(['scaleY(1)', 'scaleY(1)']);
+    const steps = seen.slice(1).map((x, i) => Math.abs(x - seen[i]));
+    expect(Math.max(...steps)).toBeLessThan(0.02);
+    const fr = frame();
+    expect(stage.look(fr, now(-1, 0), world)).toBe(false);
+    expect(fr).toMatchObject(own());
+    expect(bars()).toEqual(['scaleY(0)', 'scaleY(0)']);
+    stage.destroy();
+    expect(bars()).toEqual([]);
   });
 });

@@ -9,10 +9,10 @@ import { CEILING } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { ALOFT } from '../../../shared/caves/data';
 import { inv } from '../../body/constants';
+import { kit } from '../../classes/kit';
 import { arc, clamp, ease, frame, rnd } from '../../gait/maths';
 import { damp } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
-import { drift } from '../../ready/life';
 import { axis, mul, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import type { Lash } from '../tail';
@@ -251,7 +251,8 @@ export const createHang = (): Hang => {
     const go = holds ? 1 - 0.7 * span(w, WARN.gather) : 0;
     // Two rates that never fall together, so that nothing it does comes round again.
     const n = (k: number, hz: number) =>
-      0.8 * drift(t, seed + k, hz) + 0.42 * drift(t, seed + k + 50, 2.37 * hz);
+      0.8 * kit.poses.wander(t, seed + k, hz) +
+      0.42 * kit.poses.wander(t, seed + k + 50, 2.37 * hz);
     damp(
       hips.yaw,
       0,
@@ -300,7 +301,7 @@ export const createHang = (): Hang => {
     const wide = lock * (0.45 + 0.55 * calm);
     // Held one way, then all at once another: a beast that listens.
     const cocks = (k: number, hz: number) =>
-      lock * calm * WATCH.glance * Math.tanh(5 * drift(t, seed + k, hz));
+      lock * calm * WATCH.glance * Math.tanh(5 * kit.poses.wander(t, seed + k, hz));
     const yaw = p.yaw + wide * WATCH.yaw * n(5, 0.52) + cocks(33, 0.71);
     const pitch = p.pitch + wide * WATCH.pitch * n(6, 0.61) + 0.6 * cocks(34, 0.93);
     const quick = FOLLOW.head * (w >= 0 ? 1.5 : 1);
@@ -391,13 +392,13 @@ export const createHang = (): Hang => {
       const stir = TAIL.stir * (1 - 0.8 * stiff);
       const own = [
         rest[0],
-        rest[1] + thrown + stir * drift(t, seed + 20, 0.37),
-        rest[2] + 0.5 * thrown + 0.25 * stir * drift(t, seed + 21, 0.53),
+        rest[1] + thrown + stir * kit.poses.wander(t, seed + 20, 0.37),
+        rest[2] + 0.5 * thrown + 0.25 * stir * kit.poses.wander(t, seed + 21, 0.53),
         rest[3],
         rest[4],
-        rest[5] + 0.35 * stir * drift(t, seed + 22, 0.29) + TAIL.warned * stiff,
+        rest[5] + 0.35 * stir * kit.poses.wander(t, seed + 22, 0.29) + TAIL.warned * stiff,
         (rest[6] ?? 0) +
-          TAIL.coil * (stiff + 0.8 * stir * drift(t, seed + 23, 0.61)) -
+          TAIL.coil * (stiff + 0.8 * stir * kit.poses.wander(t, seed + 23, 0.61)) -
           0.3 * thrown,
         ...rest.slice(7),
       ];

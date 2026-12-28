@@ -1,6 +1,8 @@
 // The caves' brood under the rock (Fly.hang): the page's first fighter (Config.squad) up a wall, across the ceiling
 // to him, its wait, its warning and its drop, played by the real rules in the map itself (src/client/pose/report/
 // hang.ts). A tree from before it shows the squad where it stands.
+import { had } from './had';
+import type * as Kit from '../src/client/caves/kit';
 import type * as Hang from '../src/client/pose/report/hang';
 import { TICK_HZ } from '../src/shared/constants/core';
 import type { PlayerState } from '../src/shared/types';
@@ -9,6 +11,10 @@ import type { Fly } from './shots-types';
 
 const [hang] = Object.values(
   import.meta.glob<typeof Hang>('../src/client/pose/report/hang.ts', { eager: true }),
+);
+/** The caves' own code (src/client/caves/kit.ts), for a move of the brood's in the yard; a tree from before has it among the classes'. */
+export const { loadCavesKit } = had(
+  import.meta.glob<typeof Kit>('../src/client/caves/kit.ts', { eager: true }),
 );
 let on: { cam: Fly['hang']; k: number; go: ReturnType<typeof Hang.hunting> } | undefined;
 

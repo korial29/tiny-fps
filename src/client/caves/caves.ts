@@ -24,7 +24,15 @@ import type { Pool } from './rock/pools';
 import { streamOf } from './rock/stream';
 import { noise3, reliefOf, skinOf } from './skin';
 import { grain } from '../seraph/grain';
+import { createCoach } from '../hud/caves/hint';
+import { createHang } from '../xeno/hang/hang';
+import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
+import { createStage } from './scene';
+
+/** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
+export const part = { createCoach, createHang, createStage, rockOver };
+export type CavesPart = typeof part;
 
 /** A point of the rock as it is drawn: its place, how it faces, its light, how deep in a pool and how mossy it is (rock/glsl.ts). */
 interface Rock {

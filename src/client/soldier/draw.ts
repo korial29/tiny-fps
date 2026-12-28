@@ -642,7 +642,7 @@ export const soldier = (
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
       const rested = restless(kit.xeno.lashOf(p, r.t), r);
-      const hang = r.fours?.hang.lash(rested) ?? rested;
+      const hang = r.fours?.hang?.lash(rested) ?? rested;
       const own =
         r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
       const lash = glory.trail?.(own, r.glory) ?? own;

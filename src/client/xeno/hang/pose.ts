@@ -1,13 +1,12 @@
 // The rig's pose of the brood under a ceiling (hang.ts): the trunk laid in the rock's frame, the hips and the chest
 // each turned their own way, the head on its prey, the limbs reached to their paws by two-bone IK. No DOM.
 import { dist, inv } from '../../body/constants';
-import { across, arc as least, ik, twist } from '../../body/reach';
+import { kit } from '../../classes/kit';
 import { cross, dot, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { frame } from '../../gait/maths';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
-import { FOOT_TIP } from '../data/limbs';
 import { GAZE, GRIP, HALF, POLE } from './data';
 import type { Paw } from './limbs';
 import { along } from './vec';
@@ -58,7 +57,7 @@ const look = (chest: Quat, [yaw, pitch]: [number, number]): Quat => {
   const cp = Math.cos(pitch);
   const d = turn(inv(chest), [-Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp]);
   const a = Math.acos(Math.max(-1, Math.min(1, -d[2])));
-  const q = least([0, 0, -1], d);
+  const q = kit.poses.arc([0, 0, -1], d);
   return a > GAZE.most ? slerp(ID, q, GAZE.most / a) : q;
 };
 
@@ -138,18 +137,18 @@ export const posed = (pose: Pose, h: Held): Pose => {
       // The two wrists never give alike.
       const most = GRIP.wrist * (s > 0 ? 0.72 : 0.94) + 2 * h.loose[3 + i];
       for (let k = 0; k < 2; k++) {
-        d = toward(unit(along(ahead, across(l.low, n), 1.1)), l.low, most);
+        d = toward(unit(along(ahead, kit.poses.across(l.low, n), 1.1)), l.low, most);
         l = limb(s0, j, wristAt(p, d, n), pole, 1);
       }
       // The back of the hand off the rock, turned a little with the forearm.
       const x = aside(
-        unit(across(along(n, l.low, -GRIP.roll - (s > 0 ? 2.6 : 1.1) * p.free), d)),
+        unit(kit.poses.across(along(n, l.low, -GRIP.roll - (s > 0 ? 2.6 : 1.1) * p.free), d)),
         d,
         l.low,
       );
       const hand = frame(x.map(v => v * s) as Vec3, d);
       // It is the forearm that turns the hand over, not the wrist.
-      const over = twist(mul(inv(l.rot[1]), hand), Y);
+      const over = kit.poses.twist(mul(inv(l.rot[1]), hand), Y);
       l.rot[1] = mul(l.rot[1], axis(Y, Math.max(-1.1, Math.min(1.1, over))));
       lay(q, s0, j, l);
       rot[j + 2] = mul(inv(l.rot[1]), hand);
@@ -174,21 +173,21 @@ export const posed = (pose: Pose, h: Held): Pose => {
       let l: Limb;
       for (let k = 0; ; k++) {
         const pole = turn(P, unit([bent + (0.45 * s - bent) * p.free, pf, pn - 0.6 * p.free]));
-        l = limb(s0, j, along(along(p.now, n, 0.02), turn(foot, FOOT_TIP), -1), pole, -1);
+        l = limb(s0, j, along(along(p.now, n, 0.02), turn(foot, kit.poses.FOOT_TIP), -1), pole, -1);
         d = ankled(sole, l, p.free, h.loose[3 + i]);
-        const x = unit(across(l.hinge, d));
+        const x = unit(kit.poses.across(l.hinge, d));
         foot = frame(x, cross(d, x));
         if (k > 3) {
           break;
         }
         // A thigh goes no farther out, nor turns on itself, than a hip lets it.
         const [t, low] = [turn(l.rot[0], [0, -1, 0]), l.low].map(v => turn(inv(P), v));
-        const ref = turn(least([0, -1, 0], t), Z);
+        const ref = turn(kit.poses.arc([0, -1, 0], t), Z);
         const spin =
           s *
           Math.atan2(
-            dot(cross(across(ref, t), across(low, t)), t),
-            dot(across(ref, t), across(low, t)),
+            dot(cross(kit.poses.across(ref, t), kit.poses.across(low, t)), t),
+            dot(kit.poses.across(ref, t), kit.poses.across(low, t)),
           );
         const out = t[0] * s;
         const off =
@@ -232,7 +231,7 @@ const toward = (d: Vec3, u: Vec3, most: number): Vec3 => {
 
 /** The back of the hand `x`, its fingers along `d`, rolled till the wrist bends to its side no more than GRIP.side off the forearm. */
 const aside = (x: Vec3, d: Vec3, low: Vec3): Vec3 => {
-  const over = across(low, d);
+  const over = kit.poses.across(low, d);
   const most = GRIP.side / Math.max(1e-6, Math.hypot(...over));
   if (most >= 1) {
     return x;
@@ -284,12 +283,18 @@ const limb = (
   const [l1, l2] = [dist(a, b), dist(b, c)];
   // Folded no tighter than a knee goes.
   const [d, near] = [dist(a, to), Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(FOLDED))];
-  const [e, g] = ik(a, d < near ? along(a, along(to, a, -1), near / d) : to, pole, l1, l2);
+  const [e, g] = kit.poses.ik(
+    a,
+    d < near ? along(a, along(to, a, -1), near / d) : to,
+    pole,
+    l1,
+    l2,
+  );
   const [u, low] = [unit(along(e, a, -1)), unit(along(g, e, -1))];
-  const hinge = unit(across(cross(pole, unit(along(g, a, -1))), u));
+  const hinge = unit(kit.poses.across(cross(pole, unit(along(g, a, -1))), u));
   const own = (d: Vec3, k: number, from: Vec3, till: Vec3) => {
     const rest = turn(inv(s0.rot[k]), unit(along(till, from, -1)));
-    return mul(frame(hinge.map(v => v * sign) as Vec3, d), least(rest, [0, -1, 0]));
+    return mul(frame(hinge.map(v => v * sign) as Vec3, d), kit.poses.arc(rest, [0, -1, 0]));
   };
   return {
     rot: [own(u, j, a, b), own(low, j + 1, b, c)],

@@ -10,6 +10,7 @@ import type { Tracer } from '../beams';
 import { reach } from '../body/reach';
 import { poleWithin } from '../body/wrist';
 import { dist, inv } from '../body/constants';
+import { cavesKit } from '../caves/kit';
 import { hinged, rotate } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
@@ -174,7 +175,7 @@ export const animate = (
       r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
       r.gait.deck = deck;
       r.gait.update(p, dt, floor, seat, world);
-      r.fours?.update(p, dt, floor, r.fours && world && kit.xeno.rockOver(world, p));
+      r.fours?.update(p, dt, floor, r.fours?.hang && world && cavesKit.rockOver?.(world, p));
       r.swim?.update(p, dt);
       if (r.swipe) {
         kit.xeno.swipeOn(r.swipe, p, dt);
@@ -341,7 +342,7 @@ export const animate = (
         const k = tightness(r);
         [g[0], g[1]] = g.map((c, i) => c + (working(r, i) - c) * k);
       }
-      if (r.fours?.hang.on) {
+      if (r.fours?.hang?.on) {
         // Its claws in the rock, open as they reach for it.
         [g[0], g[1]] = r.fours.hang.grips;
       }

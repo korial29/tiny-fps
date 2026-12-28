@@ -140,11 +140,11 @@ export const ASSASSINATION_GOAL = [
   'Other kills score nothing.',
 ];
 
-/** The title screen's words on the conquest's escape (docs/ESCAPE.md, 2026-12-28), in place of GOAL's. */
+/** The title screen's words on the conquest's caves (docs/CAVES.md, 2026-12-28), in place of GOAL's. */
 export const ESCAPE_GOAL = [
-  'You are a prisoner under the Dictator’s palace. Get out alive: the way on is marked on the screen.',
-  'You start with your bare hands. Your weapons are on the way: the first in the guardroom, the second in the armoury.',
-  'From behind, E kills a guard who has not noticed you, without a sound. If the alarm sounds, hide until it calms down.',
+  'The Dictator had you thrown into the caves. Climb back to the surface: the way on is marked on the screen.',
+  'You start with your bare hands. Your weapons lie on dead soldiers along the way, with ammunition and bandages.',
+  'Xenomorphs wait in ambush, on the walls too. Spiders leap at the face: when you are weak, one takes your head and your body rises against you.',
   'No time limit and no lives: a death puts you back at the last place reached, with the weapons found.',
 ];
 
@@ -215,7 +215,7 @@ export const TACTICS_GOAL = [
 ];
 
 /**
- * Each game mode's box on the title screen: its short name, its name and its rules in a few lines (the conquest's escape has its own);
+ * Each game mode's box on the title screen: its short name, its name and its rules in a few lines (the conquest's caves have their own);
  * `ranked` as rolesOf()'s, `boss` who is fought in mode 'boss'. A Record over GameMode, so that a new mode fails to compile until it has
  * its own.
  */
@@ -235,7 +235,7 @@ export const modeGoal = (
       boss: FOES[boss],
       assault: ['LND', 'The landing', assaultGoal(ranked)],
       tactics: ['TAC', 'Tactics', TACTICS_GOAL],
-      escape: ['OUT', 'The escape', ESCAPE_GOAL],
+      escape: ['OUT', 'The caves', ESCAPE_GOAL],
     } satisfies Record<Told, [string, string, string[]]>
   )[mode];
 

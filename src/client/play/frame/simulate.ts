@@ -26,7 +26,9 @@ export const simulate = (s: Match, now: number) => {
     const was = predictor.me(1);
     ctl.pilot = predictor.piloting();
     // The host plays him (overview.ts follow()): the look follows him, the keys pressed meanwhile are dropped.
-    const keys = ctl.take();
+    // In a cinematic of the caves they do nothing but skip it (caves/scene.ts).
+    const taken = ctl.take();
+    const keys = s.stage?.keys(taken, ctl) ?? taken;
     const follow = overview.follow?.() ?? false;
     predictor.follow(follow);
     const input = predictor.step({ keys, yaw: ctl.yaw, pitch: ctl.pitch }, now, s.displayed);

@@ -81,7 +81,7 @@ export interface TinyFpsOptions {
   quitNote?: string;
   /**
    * The mode the HUD's Game mode panel tells, when it is not the one played (tactics, whose room
-   * plays capture the flag: demo/rts/mount.ts, 2026-12-21; the conquest's escape). The mode played by default.
+   * plays capture the flag: demo/rts/mount.ts, 2026-12-21; the conquest's caves). The mode played by default.
    */
   goal?: Told;
   /**

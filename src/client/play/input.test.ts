@@ -191,7 +191,7 @@ describe('the weapon choice', () => {
     expect(chosen(RIFLE, armed, player({ down: 90 }))).toBe(GUN);
   });
 
-  it('puts the escape’s second weapon in his hand after a death, once found, and not before', () => {
+  it('puts the caves’ second weapon in his hand after a death, once found, and not before', () => {
     const { RIFLE, SIDE } = WEAPON;
     const lying = player({ down: 1 });
     const pistol = player({ ammo: 60 });

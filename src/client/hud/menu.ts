@@ -59,7 +59,7 @@ export const createMenu = (
   const [tabs, panels, groups] = ['header [role=tab]', 'main>article', '[role=radiogroup]'].map(
     all,
   );
-  // The escape's prisoner is who his faction is, with what he finds: no character, skin or class to pick.
+  // The caves' exile is who his faction is, with what he finds: no character, skin or class to pick.
   const captive = toldMode() === 'escape';
   if (captive) {
     one('aside fieldset').style.display = 'none';

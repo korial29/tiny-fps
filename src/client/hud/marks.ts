@@ -13,7 +13,7 @@ import type { Vec3 } from '../mesh';
 export interface Mark {
   /**
    * The team whose flag or base it is, or who holds the zone: its colour; -1 for the station's and
-   * a contested zone, in amber; EMPTY_MARK for a zone nobody is in and the escape's way on, in white; OFFICER_MARK for
+   * a contested zone, in amber; EMPTY_MARK for a zone nobody is in and the caves' way on, in white; OFFICER_MARK for
    * assassination's officer, in his gold; red (ESCORTS) for escort's VIP and extraction.
    */
   team: number;
@@ -103,7 +103,7 @@ export interface MarkScene {
   /** Escort: the VIP's feet, to his team alone while he is up, and the extraction, to all (mission.ts). */
   vip?: Vec3;
   extract?: Vec3;
-  /** The escape: where the current step ends (escape/types.ts). */
+  /** The caves: where the current part ends (caves/types.ts). */
   way?: Vec3;
 }
 

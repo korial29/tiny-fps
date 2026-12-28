@@ -53,11 +53,11 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
         tr.style.color = teamColor(p.team);
       }
     } else if (built !== sum && sum.lost !== undefined) {
-      // Survival: held out or overrun, the wave they got to, and each one's kills.
+      // Survival: held out or overrun, the wave they got to, and each one's kills; the caves (no wave): out of them.
       built = sum;
-      set(title, sum.lost ? 'OVERRUN' : 'SURVIVED');
+      set(title, sum.lost ? 'OVERRUN' : sum.wave === undefined ? 'OUT OF THE CAVES' : 'SURVIVED');
       title.style.color = sum.lost ? '#f44' : '#fff';
-      set(score, `Wave ${sum.wave ?? 0}`);
+      set(score, sum.wave === undefined ? '' : `Wave ${sum.wave}`);
       const rows = sum.players
         .filter(p => p.team === HUMANS)
         .sort((x, y) => y.frags - x.frags || x.id - y.id);

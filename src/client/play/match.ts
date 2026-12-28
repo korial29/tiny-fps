@@ -28,7 +28,8 @@ import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
-import { createCoach } from '../hud/escape/hint';
+import { createCoach } from '../hud/caves/hint';
+import { createStage } from '../caves/scene';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
@@ -283,9 +284,9 @@ export const play = (
   const bossBar = createBossBar(screen);
   // The crowd's excitement at the Dictator's fight, which its drawing will read (boss/).
   const excite = createExcitement();
-  // Nothing done in the escape earns XP (docs/ESCAPE.md): starting it again farms none.
+  // Nothing done in the caves earns XP (docs/CAVES.md): starting it again farms none.
   const xp =
-    profile && !world.def.escape
+    profile && !world.def.caves
       ? createXpEvents(
           createRun(profile, g => xpHud!.gain(g), xpBonus),
           profile,
@@ -348,8 +349,7 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
-  const { escape } = world.def;
-  const coach = escape && createCoach(escape);
+  const coach = world.caves && createCoach();
   const s: Match = {
     ws,
     canvas,
@@ -369,10 +369,11 @@ export const play = (
     ...(coach
       ? {
           coach: () => {
-            const at = s.match?.sneak?.escape;
+            const at = s.match?.caves;
             const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
             return at && coach(at, predictor.me(1), ctl.keys, cls);
           },
+          stage: createStage(world.caves!),
         }
       : {}),
     team,
@@ -519,6 +520,7 @@ export const play = (
       xpHud?.destroy();
       s.recast?.destroy();
       ctl.destroy();
+      s.stage?.destroy();
       audio.destroy();
       unpixel();
       rd?.destroy();

@@ -12,7 +12,7 @@ import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
 import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
 import { ROLE, kitOf, roleOf } from '../../shared/kit';
-import { playerKit } from '../../shared/escape/kit';
+import { playerKit } from '../../shared/caves/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
@@ -302,9 +302,9 @@ export const createNet = (
         // Escort's progress rises without a capture: its beats go (vip/state.ts).
         const escort = isEscortLook();
         const told = escort ? escortBeats(beats(st.match, s)) : beats(st.match, s);
-        const from = s.sneak?.escape && world.def.escape?.steps[s.sneak.escape.step].back;
+        const from = s.caves && world.def.caves?.parts[s.caves.part].back;
         if (from && !st.match) {
-          // The escape's first view is his step's, not north.
+          // The caves' first view is his part's, not north.
           ctl.yaw = from[3];
         }
         for (const beat of told) {
@@ -314,11 +314,7 @@ export const createNet = (
             beat.kind != 'capture'
               ? []
               : isAssassinationLook()
-                ? [
-                    // The escape's is the way out reached.
-                    world.def.escape ? 'Escaped' : officerDown(s.score[0], scoreLimitOf()),
-                    ATTACKERS,
-                  ]
+                ? [officerDown(s.score[0], scoreLimitOf()), ATTACKERS]
                 : escort
                   ? [vipDown(s.score[1], scoreLimitOf()), STOPPERS]
                   : [];
@@ -338,14 +334,14 @@ export const createNet = (
           }
           xp?.beat(beat, st.match, s, st.you);
           if (beat.kind == 'start') {
-            // The escape counts no kills (docs/ESCAPE.md).
-            if (!world.def.escape) {
+            // The caves count no kills (docs/CAVES.md).
+            if (!world.def.caves) {
               hud.frags(0);
             }
             hud.hurtArcs(0, 0, 0, 0, false);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
             const way =
-              world.def.escape?.steps[s.sneak?.escape?.step ?? 0].back ??
+              world.def.caves?.parts[s.caves?.part ?? 0].back ??
               world.def.teams[sideOf(st.you.team)].spawns[0];
             [ctl.yaw, ctl.pitch] = [way[3], 0];
           }
@@ -478,7 +474,7 @@ export const createNet = (
       // The landing's marine comes in with his rifle in hand (assault/arms.ts).
       const rifleman = !!world.def.assault && !world.ranked && classOf(kit) === 'marine';
       ctl.first = rifleman ? WEAPON.RIFLE : WEAPON.GUN;
-      // The escape's second weapon, once found, is what he comes back with from a death (docs/ESCAPE.md).
+      // The caves' second weapon, once found, is what he comes back with from a death (docs/CAVES.md).
       ctl.best = kit.captive
         ? kit.hunter
           ? WEAPON.GUN
@@ -486,7 +482,7 @@ export const createNet = (
             ? WEAPON.SIDE
             : WEAPON.RIFLE
         : undefined;
-      // The escape's Hunter and ninja too, before they have found their blades.
+      // The caves' Hunter and ninja too, before they have found their blades.
       const weapon =
         kit.katana || (kit.captive && (kit.hunter || kit.ninja)) ? WEAPON.BLADE : ctl.first;
       if (weapon !== st.defaultWeapon) {
@@ -557,7 +553,7 @@ export const createNet = (
       if (m.by == st.you.id) {
         // A gun's kill: its own marker and sound, apart from a plain hit's.
         killFeedback(hud, audio, m, st.you.id, stop);
-        if (!world.def.escape) {
+        if (!world.def.caves) {
           hud.frags(m.n);
         }
         const line = announcer.frag(m, st.you, performance.now() / 1000);

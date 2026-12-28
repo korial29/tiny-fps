@@ -92,10 +92,17 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 
 ## Scenes (`SceneDef`)
 
-- `latched`: seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
-  marine backs away firing, the crawler climbs him to the head, he screams, falls, rises a zombie.
-- `ceiling`: a cinematic of 4 to 6 s with its own camera, black bars, any key skips it. The world holds still
-  for him meanwhile: nothing can hurt him. It hands back the view he had.
+- `latched` (15 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
+  marine backs away firing, the crawler climbs him to the head, he screams, falls, rises a zombie, comes straight at him and
+  goes off the lip into the chasm, where he sinks: no rule brings a zombie to that part. 25 m off he is 25 pixels high, so the
+  lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go as he turns or runs.
+- `ceiling` (5 s): a cinematic with its own camera, black bars, any key skips it. The world holds still
+  for him meanwhile: nothing can hurt him. It hands back the view he had. Five cross the roof, each at its own pace; one stops
+  and turns its head to the camera, one goes right over it; all are out of view when the ambush drops from the flues.
+- Both are played by `src/client/caves/cast/` (the caves' chunk) with fighters no room has, through the runners' own code:
+  numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
+  Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
+  `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)

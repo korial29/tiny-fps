@@ -18,6 +18,8 @@ export default {
   cams: {
     // From over his shoulder, a step behind him: the whole of it, wall to floor.
     his: { ...free([20.2, 16.1, -30.7], [20.8, 18.2, -24], 62), hang },
+    // Up the wall and over onto the rock, close, from a place of its own.
+    turn: { ...free([19.2, 16.4, -24.6], [20.4, 17.6, -20.4], 70), hang },
     // At ten metres.
     far: { ...free([20.2, 16.1, -36.5], [20.7, 17.9, -27], 50), hang },
     // From right under it, and beside it, going with it.

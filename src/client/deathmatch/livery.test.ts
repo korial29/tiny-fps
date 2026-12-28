@@ -14,7 +14,7 @@ import { hunterPieces } from '../soldier/hunter';
 import type { Runner } from '../soldier/types';
 import type { Pieces } from '../render/store';
 import { setLook } from '../survival/look';
-import { liveryOf } from './livery';
+import { KHAKI, clothOf, liveryOf } from './livery';
 
 const world = build(MAPS.highline);
 const BLUE = [0.1, 0.2, 0.9];
@@ -121,5 +121,19 @@ describe("a player's colour on his armour in deathmatch (the user, 2026-12-03)",
     expect(liveryOf(BLUE, ROLE.NINJA, false)).toMatchObject({ plate: BLUE, breast: true });
     setLook('ctf');
     expect(liveryOf(BLUE, ROLE.NINJA, false).sign).toEqual(BLUE);
+  });
+
+  it('dresses nobody in white: dark khaki, the ninja black, the Hunter in his metal (the user, 2026-12-29)', () => {
+    const white = [1, 1, 1];
+    for (const role of [undefined, ROLE.MARINE]) {
+      expect(clothOf(white, role)).toEqual(KHAKI);
+      expect(clothOf(BLUE, role)).toEqual(BLUE);
+    }
+    for (const role of [ROLE.NINJA, ROLE.HUNTER, ROLE.XENO]) {
+      expect(clothOf(white, role)).toEqual(white);
+    }
+    setLook('deathmatch');
+    expect(liveryOf(white, ROLE.HUNTER, false).hunter).toBeUndefined();
+    expect(liveryOf(BLUE, ROLE.HUNTER, false).hunter).toEqual(BLUE);
   });
 });

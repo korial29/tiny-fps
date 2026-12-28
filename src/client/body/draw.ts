@@ -35,7 +35,7 @@ import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
 import { rankedOf } from '../armor/rank/pieces';
-import { liveryOf } from '../deathmatch/livery';
+import { clothOf, liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
@@ -101,11 +101,18 @@ export const drawOf =
       const ranked = st.xeno || st.hunter ? undefined : rankedOf(st.rank);
       const cover = ranked?.cover ?? COVER.ALL;
       const armour = !!st.world?.def.armor && (!!(cover & ~COVER.HEAD) || helmets);
+      const role = st.ninja
+        ? ROLE.NINJA
+        : st.hunter
+          ? ROLE.HUNTER
+          : st.xeno
+            ? ROLE.XENO
+            : undefined;
+      const worn = clothOf(team, role);
       // In the Jarl's fist his plates are in the giant's shade, a hand from the eye: in the sun there
       // their gloss turned a red's to a glowing pink.
-      const color = armour && st.me && holderOf(st.me.id) ? team.map(v => v * HELD_SHADE) : team;
+      const color = armour && st.me && holderOf(st.me.id) ? worn.map(v => v * HELD_SHADE) : worn;
       const suit = armour && !st.ninja && !st.xeno && !st.hunter;
-      const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);
       const colors = palette(
         st.hunter ? HUNTER_CLOTH : st.ninja ? SLATE : st.xeno ? CLOTH : color,
@@ -202,7 +209,7 @@ export const drawOf =
         if (st.world?.def.den && pieces && st.shaded !== `${team}`) {
           st.shaded = `${team}`;
           const held = liveryOf(
-            team.map(v => v * HELD_SHADE),
+            worn.map(v => v * HELD_SHADE),
             role,
             helmets,
           );

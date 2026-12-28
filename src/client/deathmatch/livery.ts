@@ -28,8 +28,21 @@ const BRIGHT = 0.62;
 /** A xeno's flesh where it is cut. */
 const FLESH = [0.12, 0.13, 0.1];
 
+/** Military dark khaki: the cloth and the plates of a runner whose colour is the neutral white. */
+export const KHAKI = [0.19, 0.205, 0.125];
+
 /** The neutral white: the humans' in survival, one player's in deathmatch (NEUTRAL_COLOR). */
 const isWhite = (color: number[]): boolean => color.every(v => v === 1);
+
+/**
+ * What a runner of the class `role` wears for `color`: no uniform is white, it is dark khaki (the
+ * user, 2026-12-29). His name and the HUD keep the white. The ninja stays black and the Hunter in
+ * his own metal (liveryOf()); a xeno wears no cloth.
+ */
+export const clothOf = (color: number[], role: number | undefined): number[] =>
+  isWhite(color) && role !== ROLE.NINJA && role !== ROLE.HUNTER && role !== ROLE.XENO
+    ? KHAKI
+    : color;
 
 /** Where a runner of the class `role` wears `color`, on a map of space suits with `helmets`. */
 export const liveryOf = (color: number[], role: number | undefined, helmets: boolean): Livery => {
@@ -46,7 +59,8 @@ export const liveryOf = (color: number[], role: number | undefined, helmets: boo
     plate: color,
     accent: helmets ? (bright ? DARK : LIGHT) : color,
     breast: role === ROLE.NINJA,
-    hunter: role === ROLE.HUNTER ? color : undefined,
+    // Never white: his plates' bare metal then (the user, 2026-12-29).
+    hunter: role === ROLE.HUNTER && !isWhite(color) ? color : undefined,
     sign: LIGHT,
     stump: FLESH,
   };

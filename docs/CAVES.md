@@ -52,10 +52,19 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 
 ## Walls and ceiling
 
-- A bot of the brood in this level walks the ceiling as it does a wall (`MODE.CLING`, the side telling which): it
-  crosses it, waits on it, and drops on him, claws first. It can be shot there and falls when killed.
+- A xenomorph of the brood goes up a wall, on under the rock, crosses it toward him, waits over him and drops on him,
+  claws first (`src/shared/bot/caves/`). It can be shot there and falls when killed. Crawlers and zombies keep the floor.
+- The state: `MODE.CLING` with `SIDE.CEILING` (5), its body flat under the rock, `y` at `CEILING.H` (0.6 m) below it
+  (`src/shared/physics/ceiling.ts`). Steps of `STEP_H` do not stop it, an edge lets it fall. The body its hits meet is
+  `CEILING` and `CEILING_HEAD` (`src/shared/constants/health.ts`), kept on the drawn one by
+  `src/client/xeno/ceiling.test.ts`: a new pose moves both.
+- About a third of the brood is on a wall or the ceiling at once (`ALOFT.SHARE`, `src/shared/caves/data.ts`).
+- A lair `wall` or `ceiling` holds its xenomorph still before he comes, at most `LAIN.MOST` at once, until its ambush
+  starts or one of them is hurt (`src/shared/room/caves/lairs.ts`).
 - Only this level's bots: a human xenomorph and the other modes keep today's moves.
-- It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark.
+- It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark. The page
+  reads `CavesWire.diver` (the player's id, `NOBODY` for none) and `dive` (the ticks left, from `ALOFT.WARN`). Two never
+  come down on him within `ALOFT.GAP`; a leap off a wall counts in that gap and is not warned.
 
 ## Scenes (`SceneDef`)
 

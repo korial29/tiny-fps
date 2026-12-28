@@ -5,7 +5,15 @@ import { ATTACKERS, DEFENDERS } from '../assassination/data';
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
 import { ROLE } from '../kit';
-import { CALM_TICKS, GARRISON, INFILTRATION_TIME, LIVES, WALK } from '../infiltration/data';
+import {
+  CALM_TICKS,
+  GARRISON,
+  HALT_TICKS,
+  LOOK_TICKS,
+  INFILTRATION_TIME,
+  LIVES,
+  WALK,
+} from '../infiltration/data';
 import { ALERT } from '../infiltration/types';
 import type { Vec3 } from '../infiltration/types';
 import { KEY } from '../types';
@@ -328,5 +336,32 @@ describe('a guard reads nothing of a player nobody noticed', () => {
     ticks(m.room, TICK_HZ * 0.9);
     expect(sneakOf(m.room).knows(a.info.id)).toBe(true);
     expect(watch(m, b).alert).toBe(true);
+  });
+
+  it('keeps the officer and his bodyguards turned to a player they are watching', () => {
+    for (const k of [0, 1, 2]) {
+      const m = infiltrate();
+      const p = m.blue[k];
+      alone(m, [p]);
+      away(m);
+      ticks(m.room, 2);
+      const g = watch(m, p);
+      const [x, z] = [p.state.x, p.state.z];
+      // Behind his back, 26 m off: he has turned to a noise there a while ago.
+      const at: Vec3 = [x, 1, z + 26];
+      sneakOf(m.room).noise([{ id: p.info.id, state: p.state }], at, 40);
+      ticks(m.room, HALT_TICKS + LOOK_TICKS - 3);
+      expect(g.place).toBeDefined();
+      let watched = 0;
+      for (let n = 0; n < 300 && !g.alert; n++) {
+        put(m.man, at);
+        m.room.tick();
+        // The first tick apart, in which he comes before his eyes.
+        watched += +g.sees;
+        expect(n < 2 || g.sees, `bot ${k}, tick ${n}`).toBe(true);
+      }
+      expect(watched).toBeGreaterThan(40);
+      expect(g.alert).toBe(true);
+    }
   });
 });

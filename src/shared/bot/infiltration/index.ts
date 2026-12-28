@@ -69,7 +69,8 @@ const keep = (sneak: Sneak, g: Watch, p: PlayerState): GuardSight => {
   const { draw, fort, flanks, alarm, ticks } = sneak;
   const spot: Vec3 = alarm ? fort.shelter : [draw.post[0], draw.post[1], draw.post[2]];
   const to = g.role === 'officer' ? spot : ((alarm ? flanks.shelter : flanks.post)[g.n] ?? spot);
-  if (!alarm && g.place && ticks - g.since > HALT_TICKS + LOOK_TICKS) {
+  // Not while he has someone before his eyes.
+  if (!alarm && !g.sees && g.place && ticks - g.since > HALT_TICKS + LOOK_TICKS) {
     g.place = undefined;
   }
   // In the calm the officer looks out from his post, his bodyguards each to his own side of it.

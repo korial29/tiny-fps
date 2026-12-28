@@ -61,6 +61,9 @@ export default {
     'find-under': free([4, 5.35, -1.4], [6.4, 4, -0.8]),
     'find-far': free([-16.6, 1.6, 41.6], [-8.5, 0.8, 45]),
     camp: free([-6, 18.6, 6], [-3.4, 17.3, 9.4]),
+    // The crystals from the way in, wide, the ceiling with them; and from the gallery's end back over all of it.
+    'crystals-in': free([5.4, 10.6, -44], [18, 14.6, -44], 100),
+    'crystals-top': free([20.6, 16.1, -31], [13, 13.4, -47], 95),
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },

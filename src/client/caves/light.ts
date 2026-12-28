@@ -4,7 +4,12 @@ import { spanAt } from '../../shared/caves/layout';
 import { ROCK } from '../../shared/caves/map.data';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
+import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { meet } from './crystals/build';
+import { BAKE, CLUSTERS, REACH } from './crystals/data';
+import type { Cluster } from './crystals/data';
+import { add } from './dress/shapes';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
 import { BAKED, DARK, DAY, EYES, FADE, GLOWS, HUE, LAMP, LIT, LIVE } from './data';
@@ -16,6 +21,8 @@ export interface Lamp {
   foot: Vec3;
   out: Vec3;
   at: Vec3;
+  /** The great crystals it is in (crystals/), which grow the way `out`. */
+  great?: Cluster;
 }
 
 /** The foot of the wall nearest to (x, z) on the floor there, and the way out of it. */
@@ -43,12 +50,33 @@ export const footOf = ([x, y, z]: Vec3): { foot: Vec3; out: Vec3 } => {
   return { foot: [cx, open(cx, cz)?.[0] ?? y, cz], out: [1, 0, 0] };
 };
 
-export const lampsOf = (): Lamp[] =>
-  GLOWS.map(glow => {
+/** A great crystals' cluster's lamp, a third of the way up them. */
+const greatOf = (c: Cluster): Lamp => {
+  const glow: Glow = { at: c.at, kind: 'crystal', hue: c.hue, range: REACH, power: BAKE };
+  let [foot, out] = [c.at, [0, 1, 0] as Vec3];
+  if (c.on === 'foot') {
+    const f = footOf(c.at);
+    // Up along the wall, a little off it.
+    [foot, out] = [f.foot, unit([f.out[0] * 0.3, 1, f.out[2] * 0.3])];
+  } else {
+    const m = meet(c.at, c.to!);
+    if (m) {
+      // Off a wall, up it or down it in turn: none points at him as a star does.
+      const up = m.n[1] < -0.6 ? 0 : Math.floor(c.h * 5) % 2 ? 0.9 : -0.6;
+      [foot, out] = [m.p, unit([m.n[0], m.n[1] + up, m.n[2]])];
+    }
+  }
+  return { glow, foot, out, at: add(foot, out, 0.35 * c.h + 0.3), great: c };
+};
+
+export const lampsOf = (): Lamp[] => [
+  ...GLOWS.map((glow): Lamp => {
     const { foot, out } = footOf(glow.at);
     const at: Vec3 = [foot[0] + out[0] * LAMP.off, foot[1] + LAMP.up, foot[2] + out[2] * LAMP.off];
     return { glow, foot, out, at };
-  });
+  }),
+  ...CLUSTERS.map(greatOf),
+];
 
 /** The ways up to look for the sky, and round a point for the rock that shades it. */
 const UPS: Vec3[] = [
@@ -138,8 +166,9 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
 
 /** The glows' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
 export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly Light[]) => {
-  const all = lamps.map(({ glow, at }) => {
-    const full = HUE[glow.hue].map(c => c * glow.power * LIVE) as Vec3;
+  const lit = lamps.filter(l => !l.great || l.great.power);
+  const all = lit.map(({ glow, at, great }) => {
+    const full = HUE[glow.hue].map(c => c * (great ?? glow).power * LIVE) as Vec3;
     const light: Light = {
       kind: LIGHT.POINT,
       p: at,

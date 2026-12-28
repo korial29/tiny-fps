@@ -99,17 +99,7 @@ export const GLOWS: Glow[] = [
   cap('amber', -12, 7.25, -49, 5, 0.8),
   cap('teal', -3.4, 8, -50, 7, 1.1),
   crystal('pink', 1, 8.75, -48.6, 6, 1),
-  // Their cavern, every colour.
-  crystal('violet', 6.4, 9, -50.6, 14, 1.82),
-  crystal('blue', 12, 9, -55, 14, 1.82),
-  crystal('ice', 20, 9, -55, 14, 1.68),
-  crystal('red', 5, 9, -40, 14, 1.54),
-  crystal('amber', 7.6, 9, -31.6, 14, 1.68),
-  crystal('pink', 15, 9, -30, 14, 1.68),
-  crystal('green', 23, 9, -44, 12.6, 1.4),
-  crystal('violet', 30, 12, -45, 14, 1.68),
-  crystal('pink', 29, 14, -36, 12.6, 1.68),
-  crystal('teal', 18, 14.5, -29, 11.2, 1.96),
+  // Their cavern, every colour: crystals/data.ts.
   // Up to the nest.
   cap('teal', 23.4, 15, -24, 7),
   crystal('pink', 8, 16, -14.6, 7),

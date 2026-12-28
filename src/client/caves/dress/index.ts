@@ -7,11 +7,14 @@ import type { Vec3 } from '../../mesh';
 import type { Step } from '../../render/detail/steps';
 import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
+import { cluster } from '../crystals/build';
+import { MIRRORS } from '../crystals/data';
 import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
 import { crystals, moss, mushroom, roots, shelf } from './growth';
 import { bones, claws, kit, web } from './remains';
+import { walled } from './spot';
 import type { Spot } from './spot';
 import { column, drip, fallen, rubble } from './stones';
 import type { Pool } from '../rock/pools';
@@ -43,12 +46,6 @@ interface Mood {
 }
 
 const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-
-/** A wall within `r` of a point over the floor. */
-const walled = ([x, y, z]: Vec3, r: number) =>
-  [0, 1, 2, 3, 4, 5, 6, 7].some(
-    a => !spanAt(x + r * Math.cos((a * Math.PI) / 4), y + 1, z + r * Math.sin((a * Math.PI) / 4)),
-  );
 
 /** Places nothing may hide: the finds, the lairs. */
 const KEEP: Vec3[] = [
@@ -166,9 +163,12 @@ export function* dress({
     slot,
   });
   // What each glow comes from, at its foot; the rest of its group is among the points below.
-  lamps.forEach(({ glow, foot, out }, i) => {
+  lamps.forEach((lamp, i) => {
+    const { glow, foot, out, great } = lamp;
     const hue = HUE[glow.hue] as Vec3;
-    if (glow.kind === 'crystal') {
+    if (great) {
+      cluster(spot(foot, out, 1.4, 5000 + i), great, lamp);
+    } else if (glow.kind === 'crystal') {
       const s = spot(foot, [out[0] * 0.5, 0.86, out[2] * 0.5], 1.4, 5000 + i);
       crystals({ ...s, out: s.big }, Math.min(1.5, 0.45 + 0.09 * glow.range * glow.power), hue);
     } else if (glow.kind === 'cap') {
@@ -187,6 +187,7 @@ export function* dress({
       }
     }
   });
+  pools.push(...MIRRORS);
   CAVES_PLACES.finds.forEach((f, i) => {
     const s = spot(f.at as Vec3, [0, 1, 0], 1, 7000 + i);
     if (f.kind !== 'health') {
@@ -198,6 +199,7 @@ export function* dress({
   });
   yield;
   // The glows by the 4 m columns their groups reach.
+  const great = lamps.filter(l => l.great);
   const near = new Map<number, Lamp[]>();
   const column = (x: number, z: number) => Math.floor(x / 4) * 1000 + Math.floor(z / 4);
   for (const l of lamps) {
@@ -214,6 +216,9 @@ export function* dress({
     }
     const p: Vec3 = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]];
     const up: Vec3 = [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]];
+    if (great.some(l => far(l.foot, p) < 0.45 * l.great!.h)) {
+      continue;
+    }
     let [by, close]: [Lamp | undefined, number] = [undefined, 0];
     for (const l of near.get(column(p[0], p[2])) ?? []) {
       const k = 1 - far(l.foot, p) / GROUP;

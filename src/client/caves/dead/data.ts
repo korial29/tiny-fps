@@ -51,7 +51,7 @@ export const LAIN: readonly Lie[] = [
   { pose: 'sat', man: 3, item: [0, 0], sat: [-21.8, -30.1, 0.6] },
   { pose: 'sat', man: 1, item: [0, 0], sat: [-13.1, -36.82, 2] },
   { pose: 'still', man: 0, item: [0.8, 0] },
-  { pose: 'prone', man: 3, item: [-0.85, -0.2] },
+  { pose: 'prone', man: 3, item: [0.8, 0.2] },
   { pose: 'flung', man: 2, item: [0.9, 0.1] },
   { pose: 'heap', man: 0, item: [0.85, 0] },
   { pose: 'back', man: 2, item: [0.95, 0.1] },

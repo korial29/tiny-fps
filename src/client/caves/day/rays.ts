@@ -4,13 +4,15 @@
 // of shadow on the walls"): the skin is one sheet with nothing over it, a ray up from a wall went through its own sheet
 // and out by the hollow rock; and the hole over the pit, 38 m of it, let none down.
 import { CAVES } from '../../../shared/caves/level';
-import { BEAM, OPEN, SHAFTS } from './data';
+import { HALLS } from '../../../shared/caves/map.data';
+import { BEAM, OPEN, SHAFTS, SUNNY } from './data';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
 const { dir } = CAVES.sun;
 /** Metres a beam goes sideways a metre up. */
 const LEAN = `vec2(${f(dir[0] / dir[1])},${f(dir[2] / dir[1])})`;
 const [first, great] = SHAFTS;
+const { glade } = HALLS;
 
 /**
  * cvq(): where p is across a shaft whose mouth is at m, along the sun. cvu(): the sun p gets, 0 to a shaft's gain,
@@ -24,7 +26,8 @@ return (1.-smoothstep(r-s,r+s*.5,length(q)*(1.+.05*sin(a*3.+1.)+.035*sin(a*7.)))
 float cvu(vec3 p,float sh){float a=cvp(p,${v(first.mouth)},${f(first.r)},${f(first.foot - 1)})*(1.-smoothstep(${f(first.mouth[1])},${f(first.mouth[1] + 4)},p.y))*${f(first.gain)};
 float b=p.y<${f(great.mouth[1])}?cvp(p,${v(great.mouth)},${f(great.r)},${f(great.foot - 1)})*${f(great.gain)}:step(max(abs(p.x-${f(great.mouth[0])}),abs(p.z-${f(great.mouth[2])})),7.);
 vec2 o=abs(p.xz-vec2(${f(OPEN.at[0])},${f(OPEN.at[1])}))-vec2(${f(OPEN.r[0])},${f(OPEN.r[1])});
-b=max(b,max(step(${f(OPEN.y)},p.y)*(1.-smoothstep(-.5,.5,max(o.x,o.y))),step(${f(OPEN.rim)},p.y)));return max(a,b*sh);}
+vec2 g=(p.xz-vec2(${f(glade.at[0])},${f(glade.at[1])}))/vec2(${f(glade.r[0])},${f(glade.r[1])});
+b=max(b,max(step(${f(OPEN.y)},p.y)*max(1.-smoothstep(-.5,.5,max(o.x,o.y)),1.-smoothstep(${f(SUNNY - 0.02)},${f(SUNNY + 0.02)},length(g))),step(${f(OPEN.rim)},p.y)));return max(a,b*sh);}
 float cvb(vec3 d,float zf,vec3 m,float r,float lo,float hi,out vec2 q){vec2 a=cvq(E,m),b=d.xz-${LEAN}*d.y;float A=max(dot(b,b),1e-5),B=dot(a,b),D=B*B-A*(dot(a,a)-r*r);q=a;if(D<=0.)return 0.;D=sqrt(D);
 float y=abs(d.y)<1e-4?1e-4:d.y,u=(lo-E.y)/y,w=(hi-E.y)/y,s=max(max((-B-D)/A,min(u,w)),0.),e=min(min((D-B)/A,max(u,w)),zf);if(e<=s)return 0.;
 vec2 k=a+b*s,n=a+b*e;q=(k+n)*.5;vec3 g=1.-vec3(dot(k,k),dot(q,q),dot(n,n))/(r*r);

@@ -1,21 +1,19 @@
 // The canyon he comes out in, under the open sky: rocks over its rim, creepers and roots down its walls and down the
-// great shaft's hole, clouds, and the place where the shuttle comes down.
+// great shaft's hole, clouds; and past it the clearing (glade.ts).
 import { hash } from '../../../shared/caves/layout';
 import { HALLS, HOLES } from '../../../shared/caves/map.data';
-import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
-import { rod } from '../../yard/kit';
 import { meet } from '../crystals/build';
 import type { Tint } from '../data';
 import { crag } from '../dress/crag';
-import { across, add, glowing, rocky, times, turned } from '../dress/shapes';
-import type { Spot } from '../dress/spot';
+import { across, add, times } from '../dress/shapes';
+import { offAir } from '../dress/spot';
+import type { SpotAt } from '../dress/spot';
 import { noise3 } from '../skin';
-import { MOUTH, PAD, RIM_ROCKS, SKY } from './data';
+import { MOUTH, RIM_ROCKS, SKY } from './data';
+import { glade } from './glade';
 import { creeper, fern, taproot, tuft } from './plants';
-
-type SpotAt = (p: Vec3, up: Vec3, l: number, seed: number) => Spot;
 
 /** Round `mid`, the rock met the way `a` round it. */
 const rim = (mid: Vec3, a: number) => meet(mid, add(mid, [Math.cos(a), 0, Math.sin(a)], 10));
@@ -60,7 +58,10 @@ const dome = (out: number[]) => {
   }
 };
 
-export const open = (spot: SpotAt, slot: (t: Tint) => number) => {
+export function* open(
+  spot: SpotAt,
+  slot: (t: Tint) => number,
+): Generator<undefined, void, undefined> {
   const { canyon } = HALLS;
   const mid: Vec3 = [canyon.at[0], 43.2, canyon.at[1]];
   const rnd = (k: number) => hash(k, 31, 13);
@@ -73,6 +74,10 @@ export const open = (spot: SpotAt, slot: (t: Tint) => number) => {
         const r = size[0] + size[1] * rnd(ring * 50 + i + 500) ** 2;
         const d = off + r * 0.75;
         const at: Vec3 = [hit.p[0] + Math.cos(a) * d, up, hit.p[2] + Math.sin(a) * d];
+        // None in the clearing, nor over its edge.
+        if (offAir(at[0], at[2]) < (ring ? r : 0.3)) {
+          continue;
+        }
         const h = r * tall * (0.7 + 0.7 * rnd(ring * 50 + i + 900));
         crag(far.big, at, r, h, slot('rock'), 1.5, 0.5 * rnd(ring * 50 + i + 700));
       }
@@ -101,58 +106,6 @@ export const open = (spot: SpotAt, slot: (t: Tint) => number) => {
   for (const [x, y, z, r] of MOUTH) {
     crag(far.big, [x, y - 0.5 * r, z], r, 1.7 * r, slot('rock'), 1.25, 0.5);
   }
-  // The place kept for the shuttle: a ring of beacons, and by the wall the mast that calls it.
-  for (let i = 0; i < PAD.lamps; i++) {
-    const a = (6.28 * (i + 0.5)) / PAD.lamps;
-    const p = add(PAD.at, [Math.cos(a) * PAD.r, 0, Math.sin(a) * PAD.r]);
-    const s = spot(p, [0, 1, 0], 1.4, 8300 + i);
-    turned(
-      s.big,
-      [
-        [p, 0.2],
-        [add(p, [0, 0.1, 0]), 0.17],
-        [add(p, [0, 0.13, 0]), 0.09],
-      ],
-      8,
-      rocky(slot('dark'), 1.2),
-    );
-    turned(
-      s.big,
-      [
-        [add(p, [0, 0.12, 0]), 0.09],
-        [add(p, [0, 0.3, 0]), 0.08],
-        [add(p, [0, 0.35, 0]), 0],
-      ],
-      8,
-      glowing([1.7, 0.75, 0.15], [1.9, 1.1, 0.4]),
-    );
-  }
-  const foot = PAD.mast;
-  const s = spot(foot, [0, 1, 0], 1.4, 8320);
-  const ink = { out: s.big, tex: TEX.STEEL, w: 2 * slot('dark') + 1.4 };
-  const top = add(foot, [0, 2.1, 0]);
-  for (let i = 0; i < 3; i++) {
-    const a = 2.09 * i;
-    rod(
-      ink,
-      add(foot, [0.35 * Math.cos(a), 0, 0.35 * Math.sin(a)]),
-      add(foot, [0, 0.9, 0]),
-      0.02,
-      5,
-    );
-  }
-  rod(ink, add(foot, [0, 0.8, 0]), top, 0.018, 5);
-  for (const h of [1.5, 1.75, 1.95]) {
-    rod(ink, add(foot, [-0.22, h, 0]), add(foot, [0.22, h, 0]), 0.008, 4);
-  }
-  turned(
-    s.big,
-    [
-      [top, 0.035],
-      [add(top, [0, 0.06, 0]), 0.03],
-      [add(top, [0, 0.08, 0]), 0],
-    ],
-    6,
-    glowing([1.9, 0.12, 0.08], [1.9, 0.3, 0.2]),
-  );
-};
+  yield;
+  yield* glade(spot, slot);
+}

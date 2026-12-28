@@ -9,7 +9,7 @@ import type { Vec3 } from '../mesh';
 import { meet } from './crystals/build';
 import { BAKE, CLUSTERS, REACH } from './crystals/data';
 import type { Cluster } from './crystals/data';
-import { DAYLIGHTS, SHAFTS, dayOf } from './day/data';
+import { DAYBREAK, DAYLIGHTS, SHAFTS, dayOf } from './day/data';
 import { add } from './dress/shapes';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
@@ -209,10 +209,10 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     color: [...EYES.color],
     shadow: false,
   };
-  const days = DAYLIGHTS.map(({ p, range, color }) => ({
+  const days = DAYLIGHTS.map(({ p, range, then, color }) => ({
     light: {
       kind: LIGHT.POINT,
-      p,
+      p: [...p],
       d: [0, -1, 0],
       cone: 0,
       range,
@@ -220,6 +220,8 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
       shadow: false,
     } as Light,
     full: color,
+    from: { p, range },
+    then,
   }));
   const out: Light[] = [];
   return eye => {
@@ -236,10 +238,14 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     const day = eye[1] > 33.5 ? Math.max(0, dayOf(eye) - 0.4) / 0.6 : 0;
     const lit = day ? LIT - days.length : LIT;
     if (day) {
-      for (const { light, full } of days) {
+      const [a, b] = DAYBREAK;
+      const past = Math.max(0, Math.min(1, (eye[0] - a) / (b - a)));
+      for (const { light, full, from, then } of days) {
         for (let c = 0; c < 3; c++) {
           light.color[c] = full[c] * day;
+          light.p[c] = from.p[c] + (then.p[c] - from.p[c]) * past;
         }
+        light.range = from.range + (then.range - from.range) * past;
         out.push(light);
       }
     }

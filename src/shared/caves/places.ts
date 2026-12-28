@@ -31,8 +31,8 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
 /** Across the nest's way out, a throat 2 m wide: solid until its spiders and the squad are dead (Ambush.gate). */
 const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
 
-/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 34 m off. */
-const SHIP: CavesDef['ship'] = { at: [48, 35, 48], yaw: E };
+/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 31 m off. */
+const SHIP: CavesDef['ship'] = { at: [47, 35, 48], yaw: E };
 
 export const CAVES_PLACES: CavesDef = {
   parts: [

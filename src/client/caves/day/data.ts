@@ -5,11 +5,22 @@ import { HALLS, HOLES } from '../../../shared/caves/map.data';
 import type { Vec3 } from '../../mesh';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
-const { shaft, canyon } = HALLS;
+const { shaft, canyon, glade } = HALLS;
 
-/** How near the daylight a place is, 0 to 1: up the great shaft, then along the last way, whole in the canyon. */
+/** How far out of the clearing's middle (x, z) is: 1 at its cliffs' foot, but for their unevenness. */
+export const outOf = (x: number, z: number): number =>
+  Math.hypot((x - glade.at[0]) / glade.r[0], (z - glade.at[1]) / glade.r[1]);
+
+/** Whether a place is in the clearing, its cliffs with it: no cave any more, nothing of one drips or lies there. */
+export const inGlade = ([x, y, z]: Vec3): boolean =>
+  y > 33.4 && x > canyon.at[0] + canyon.r[0] && outOf(x, z) < SUNNY;
+
+/** How near the daylight a place is, 0 to 1: up the great shaft, then along the last way, whole in the canyon and the clearing. */
 export const dayOf = ([x, y, z]: Vec3): number => {
   if (y > 33.4) {
+    if (inGlade([x, y, z])) {
+      return 1;
+    }
     const [dx, dz] = [
       Math.max(0, Math.abs(x - canyon.at[0]) - canyon.r[0]),
       Math.max(0, Math.abs(z - canyon.at[1]) - canyon.r[1]),
@@ -65,7 +76,9 @@ export const SHAFTS: readonly Shaft[] = [
 ];
 /** The beams' colour, and what is left of one at its foot. */
 export const BEAM = { color: [1, 0.87, 0.62], foot: 0.5 } as const;
-/** Where the open sun falls, but for the shadows in it: over the canyon's floor `y` in its box, and over the rock's rim. */
+/** How far out of its middle the clearing's day goes (outOf()): past its cliffs' face, short of the great shaft's walls. */
+export const SUNNY = 1.1;
+/** Where the open sun falls, but for the shadows in it: over the canyon's floor `y` in its box, in the clearing's oval, and over the rock's rim. */
 export const OPEN = {
   at: canyon.at,
   r: [canyon.r[0] + 2.4, canyon.r[1] + 2.4],
@@ -87,9 +100,6 @@ export const FLY = {
   color: [0.42, 0.85, 1.25] as Vec3,
   gold: [0.9, 0.75, 0.48] as Vec3,
 } as const;
-
-/** Where the shuttle comes down: the exit's goal (shared/caves/places.ts), its beacons' ring, and the mast that calls it, by the wall. */
-export const PAD = { at: [11, 35, 52] as Vec3, r: 3, lamps: 6, mast: [10.4, 35, 47.7] as Vec3 };
 
 /** Lumps on the corner of the last way's mouth, a bare edge without them: where, and their size. */
 export const MOUTH: readonly (readonly [x: number, y: number, z: number, r: number])[] = [
@@ -113,8 +123,8 @@ export const RIM_ROCKS = [
  * up), its rows and columns, its colours from the rim up, its clouds' lit and shaded ones, and the way to its sun.
  */
 export const SKY = {
-  at: [5, 34, 44] as Vec3,
-  r: 92,
+  at: [28, 34, 48] as Vec3,
+  r: 112,
   low: 8,
   rows: 22,
   cols: 72,
@@ -126,8 +136,23 @@ export const SKY = {
   sun: [-0.72, 0.62, 0.3] as Vec3,
 } as const;
 
-/** The day's own lights in the canyon, on as he nears it (dayOf()): the open sky's from its middle, the sun's from over its rim. */
-export const DAYLIGHTS: readonly { p: Vec3; range: number; color: Vec3 }[] = [
-  { p: [4, 41.5, 52], range: 24, color: [0.85, 1, 1.2] },
-  { p: [-3, 50, 55], range: 34, color: [2.6, 2.15, 1.5] },
+/**
+ * The day's own lights, on as he nears it (dayOf()): the open sky's from the middle of the canyon, the sun's from over
+ * its rim; on his way through the canyon's mouth (x, DAYBREAK) they go over to the clearing's, `then`.
+ */
+export const DAYLIGHTS: readonly {
+  p: Vec3;
+  range: number;
+  then: { p: Vec3; range: number };
+  color: Vec3;
+}[] = [
+  {
+    ...{ p: [4, 41.5, 52], range: 24, then: { p: [38, 47, 50], range: 44 } },
+    color: [0.85, 1, 1.2],
+  },
+  {
+    ...{ p: [-3, 50, 55], range: 34, then: { p: [24, 62, 60], range: 66 } },
+    color: [2.6, 2.15, 1.5],
+  },
 ];
+export const DAYBREAK = [10, 24] as const;

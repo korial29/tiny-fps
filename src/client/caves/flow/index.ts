@@ -5,6 +5,7 @@ import { hash, spanAt } from '../../../shared/caves/layout';
 import { BLOCKS, PILLARS } from '../../../shared/caves/map.data';
 import type { Vec3 } from '../../mesh';
 import { HUE } from '../data';
+import { inGlade } from '../day/data';
 import { tuft } from '../day/plants';
 import { LAWNS } from '../dress/lawn.data';
 import { add } from '../dress/shapes';
@@ -115,6 +116,9 @@ const blocks = (spot: SpotAt, lightAt: (p: Vec3) => number) =>
   BLOCKS.forEach(({ at: [x, z], r, top, slope = 0 }, i) => {
     const y = top - 0.8 * slope;
     const p: Vec3 = [x, y, z];
+    if (inGlade(p)) {
+      return;
+    }
     const low = spanAt(x + r[0] + 0.7, top, z)?.[0] ?? top - 1;
     const h = Math.max(0.4, y - low);
     const edge = edgeOf(x, y - 0.3, z, Math.max(...r) + 0.8);

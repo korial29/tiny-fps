@@ -47,7 +47,11 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // Then 2 583 093 -> 4 220 391 (the user, 2026-12-28: "shapes that recall a flow", "crystals in the walls"): the
   // flowstone round every mass, pillar and block and the curtains down the walls (about a million, caves/flow/), the
   // crystals, mushrooms and pools of 80 niches, the lawns' groves, and what grows round each of those glows.
-  caves: { all: 4227195, detail: 0 },
+  // Then 4 227 195 -> 4 908 300 (the user, 2026-12-29: a ship waits "in a clearing"): the clearing past the canyon, its
+  // cliffs and their rocks 90 000 and more, the jungle over them 220 000, the ferns, bushes, grass and flowers the rest;
+  // the river's and the caverns' blocks in folds of flowstone. The ship is in the store, not counted here (15 000
+  // vertices for the Terrans', 60 000 for the two others').
+  caves: { all: 4908300, detail: 0 },
 };
 
 /**

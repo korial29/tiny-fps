@@ -85,6 +85,21 @@ export default {
     'day-back': free([13, 36.6, 54], [-6, 38.4, 48], 90),
     'shaft-up': free([4.4, 21.6, 36.6], [10.4, 34, 30], 85),
     'pit-light': free([-24.6, 1.6, 51], [-16, 3.6, 42.6], 90),
+    // The clearing (2026-12-29): the ship from where its call reaches him, for each faction; from the canyon; half way;
+    // its ramp; the bay; from its far side back to the canyon's mouth; its sides; over it.
+    'evac-terran': free([15, 36.6, 51.6], [44, 37, 48.4]),
+    'evac-krigare': { ...free([15, 36.6, 51.6], [44, 37, 48.4]), racks: 'hunter' },
+    'evac-hyoko': { ...free([15, 36.6, 51.6], [44, 37, 48.4]), racks: 'ninja' },
+    'evac-canyon': free([6.6, 36.6, 53.4], [30, 37, 50]),
+    'evac-half': free([28, 36.6, 52], [45, 37.4, 48]),
+    'evac-ramp': free([38, 36.6, 48.6], [46, 37, 48]),
+    'evac-bay': free([44.6, 37.64, 48], [20, 36.4, 51]),
+    'evac-back': free([60, 36.6, 58], [20, 38, 48], 85),
+    'evac-north': free([44, 36.6, 60], [38, 38.6, 33], 85),
+    'evac-south': free([40, 36.6, 38], [46, 38.6, 67], 85),
+    'evac-trunk': free([32.4, 36.6, 44.6], [29, 35.3, 40.4]),
+    'evac-rocks': free([51.6, 36.6, 44], [57, 35.6, 37.6]),
+    'evac-over': free([14, 62, 72], [44, 36, 48], 60),
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },

@@ -15,6 +15,7 @@ import { terran } from './terran';
 import type { EvacShip } from './types';
 
 export { RAMP, MOUTH } from './data';
+export { layShip, storeShip } from './pieces';
 export type { EvacShip, Rotor } from './types';
 
 const made = new Map<number, EvacShip>();

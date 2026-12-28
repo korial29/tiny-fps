@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { spanAt } from '../../../shared/caves/layout';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { carving, spanAt } from '../../../shared/caves/layout';
 import { CAVES_PLACES } from '../../../shared/caves/places';
 import { sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { MOUTH } from '../day/data';
 import { BEND_ROCKS, FALL_ROCKS } from './data';
 import { eggs } from './nest';
+
+// The rock cut once, before the tests: past their 10 s on a loaded machine.
+beforeAll(() => void carving(), 60_000);
 
 describe('the pieces set by hand', () => {
   it('lets its rocks in a wall: none stands out by more than 0.6 m', () => {

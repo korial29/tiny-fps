@@ -116,6 +116,14 @@ The main session's proposal for the rest:
 - The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
   what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
+- As laid out: the canyon opens east, 9 m wide, on a glade of 45 x 35 m under cliffs 9 m high, the jungle over them
+  (`HALLS.glade`; `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`). `CavesDef.ship` is where it stands, its yaw a
+  quarter turn's; `CavesDef.call` the box across the canyon's mouth, 30 m from it, from all of which it is in view;
+  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
+  `glade.test.ts` runs each class up the ramp.
+- While it waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
+  as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
+  `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 

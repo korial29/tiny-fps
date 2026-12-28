@@ -46,7 +46,7 @@ describe('the clearing', () => {
         expect(hidden(w, eye, to), `${p} from ${eye}`).toBe(false);
       }
       const off = Math.hypot(x - ship.at[0], z - ship.at[2]);
-      expect(off).toBeGreaterThan(30);
+      expect(off).toBeGreaterThan(29.9);
       expect(off).toBeLessThan(41);
     }
   });

@@ -4,6 +4,7 @@ import { hash, spanAt } from '../../../shared/caves/layout';
 import { CAVES_PLACES } from '../../../shared/caves/places';
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
+import { inGlade } from '../day/data';
 import { add } from '../dress/shapes';
 import type { Spot } from '../dress/spot';
 import { CURTAIN } from './data';
@@ -113,6 +114,7 @@ export function* curtains(
       Math.abs(n[i * 3 + 1]) > 0.3 ||
       hash(i, 5, 71) > 0.12 ||
       p[1] > 40 ||
+      inGlade(p) ||
       hung.some(h => far(h, p) < CURTAIN.apart)
     ) {
       continue;

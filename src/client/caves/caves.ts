@@ -29,6 +29,7 @@ import { createHang } from '../xeno/hang/hang';
 import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
 import { createStage } from './scene';
+import { createStand } from './ship/stand';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
 export const part = { createCoach, createHang, createStage, rockOver };
@@ -175,6 +176,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // What the brood's claws hold (xeno/hang/).
   layRoof(land);
   yield;
+  const [dead, stand] = [createDead(def.caves!.finds), createStand(def.caves!.ship)];
   return {
     land,
     sky: [],
@@ -183,7 +185,10 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     dressing: laySteps(steps, NEAR),
     lamps: createLights(lamps),
     grain: grain(),
-    laid: createDead(def.caves!.finds),
+    laid: (out, pieces, eye, t, now, set) => {
+      dead(out, pieces, eye, t, now, set);
+      stand(pieces, eye, t, set);
+    },
     shader: CAVES_SHADER,
   };
 }

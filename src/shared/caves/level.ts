@@ -2,6 +2,7 @@
 import type { Brush, WorldDef } from '../world';
 import { carving } from './layout';
 import { KILL, TINTS } from './map.data';
+import { trunkBrushes } from './trunks';
 import { CAVES_PLACES, JUMPS } from './places';
 import { shipBrushes } from './ship';
 
@@ -15,7 +16,11 @@ export const CAVES: WorldDef = {
   lore: 'The Dictator judged us too dangerous for his jails: he threw us down a shaft at the end of the world. Something lives down here. The only way out is up.',
   /** Cut out of the rock at first use (layout.ts carving()): the page that only lists the maps does not pay for it. */
   get brushes() {
-    return (brushes ??= [...carving().brushes, ...shipBrushes(CAVES_PLACES.ship)]);
+    return (brushes ??= [
+      ...carving().brushes,
+      ...trunkBrushes(),
+      ...shipBrushes(CAVES_PLACES.ship),
+    ]);
   },
   tints: Object.values(TINTS),
   // No racks: he takes his weapons off the dead. The brood's own place is its nest.

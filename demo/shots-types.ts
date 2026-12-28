@@ -174,6 +174,8 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The own class's racks, as a match tells them (CtfScene.rackSet): whose ship waits in the caves' clearing. The standard ones when absent. */
+  racks?: 'hunter' | 'ninja';
   /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent). */
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number }[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */

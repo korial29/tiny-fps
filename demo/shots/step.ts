@@ -378,6 +378,7 @@ export const step = (cam: Cam & Fly) => {
       !cam.shell &&
       !cam.lamps &&
       !cam.weak &&
+      !cam.racks &&
       !told
       ? undefined
       : {
@@ -385,6 +386,7 @@ export const step = (cam: Cam & Fly) => {
           flags: [],
           landing: landingOf(cam),
           holder: cam.holder,
+          rackSet: cam.racks,
           pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
           weak: cam.weak && weakOf(cam.weak, st.elapsed),
           duel: (told ??

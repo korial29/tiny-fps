@@ -3,6 +3,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import { spanAt } from '../../shared/caves/layout';
 import { CAVES } from '../../shared/caves/level';
+import { trunkBrushes } from '../../shared/caves/trunks';
 import { PLAYER_H } from '../../shared/constants/core';
 import { STRIDE } from '../mesh';
 import type { Decor } from '../render/scene';
@@ -53,6 +54,8 @@ it('draws finite rock within reach of what stands, a ceiling a little deeper', (
 
 it('keeps the small pieces out of a body’s way: nothing in the open between his knees and his head', () => {
   const { v } = d.dressing!;
+  // The clearing's fallen trunks are solid: he meets them, not what grows on them.
+  const trunks = trunkBrushes();
   let [all, met] = [0, 0];
   for (let o = 0; o < v.length; o += STRIDE * 31) {
     const [x, y, z] = [v[o], v[o + 1], v[o + 2]];
@@ -61,11 +64,15 @@ it('keeps the small pieces out of a body’s way: nothing in the open between hi
     if (!s || y - s[0] < 0.5 || y - s[0] > PLAYER_H) {
       continue;
     }
+    const on = trunks.some(
+      ({ min, max }) =>
+        x > min[0] - 0.4 && x < max[0] + 0.4 && z > min[2] - 0.4 && z < max[2] + 0.4,
+    );
     // Off the walls by more than his radius.
     const open = [0, 1, 2, 3, 4, 5, 6, 7].every(a =>
       spanAt(x + 0.7 * Math.cos((a * Math.PI) / 4), y, z + 0.7 * Math.sin((a * Math.PI) / 4)),
     );
-    met += open ? 1 : 0;
+    met += open && !on ? 1 : 0;
   }
   expect(all).toBeGreaterThan(20_000);
   expect(met / all).toBeLessThan(0.01);

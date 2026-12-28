@@ -274,6 +274,25 @@ export const BLOCKS: Block[] = [
   { at: [12.6, 26.6], r: [1.6, 1.8], top: 21.75, slope: 0.5 },
   // The way out.
   { at: [4.4, 50], r: [1.6, 1.3], top: 36.25, slope: 0.5 },
+  // The clearing's sides, off the run to the ship and its view.
+  { at: [35.5, 36.6], r: [1.7, 1.3], top: 36.25, slope: 0.5 },
+  { at: [56, 38.8], r: [2, 1.6], top: 36.75, slope: 0.75 },
+  { at: [28.6, 60], r: [1.5, 1.2], top: 36, slope: 0.5 },
+  { at: [55.4, 60], r: [1.8, 1.4], top: 36.5, slope: 0.5 },
+  { at: [60.4, 50.6], r: [1.3, 1.8], top: 36.5, slope: 0.5 },
+];
+
+/** The trunks fallen in the clearing: their middle, on the ground at `y`, the way they lie (radians from x to z), their length and radius. */
+export interface Trunk {
+  at: readonly [x: number, z: number];
+  y: number;
+  way: number;
+  len: number;
+  r: number;
+}
+export const TRUNKS: readonly Trunk[] = [
+  { at: [29.6, 40.6], y: 35, way: -0.42, len: 7, r: 0.42 },
+  { at: [44.6, 63], y: 35, way: 0.2, len: 8, r: 0.5 },
 ];
 
 /** Pillars from floor to ceiling, narrower at their waist: rooms to go round. */

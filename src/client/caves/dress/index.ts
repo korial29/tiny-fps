@@ -9,7 +9,7 @@ import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
 import { burst, cluster } from '../crystals/build';
 import { MIRRORS } from '../crystals/data';
-import { dayOf } from '../day/data';
+import { dayOf, inGlade } from '../day/data';
 import { open } from '../day/open';
 import { creeper, fern, taproot, tuft } from '../day/plants';
 import { flowstone } from '../flow';
@@ -248,7 +248,7 @@ export function* dress({
     }
   });
   yield;
-  open(spot, slot);
+  yield* open(spot, slot);
   setting(spot);
   yield* flowstone(spot, { at, n, light });
   yield;
@@ -289,7 +289,9 @@ export function* dress({
     };
     const s = spot(p, up, light[i], i);
     const day = dayOf(p);
-    if (day && grown(s, day)) {
+    // The clearing's grass is thinner, there is ten times as much of it; and it has nothing of a cave.
+    const clearing = day === 1 && inGlade(p);
+    if ((day && grown(s, clearing ? 0.55 : day)) || clearing) {
       continue;
     }
     if (up[1] > 0.6) {

@@ -165,7 +165,8 @@ describe('caves: the room', () => {
     const l = [ambush({ part: 2 }), ambush({ part: 4 })];
     const at = (escapeStep: number) => caves({ ambushes: l }, 0, { escapeStep }).room.world.caves;
     expect(at(0)).toMatchObject({ part: 0, found: 0, done: 0 });
-    expect(at(3)).toMatchObject({ part: 3, found: FOUND.first, done: 1 });
+    expect(at(1)).toMatchObject({ part: 1, found: FOUND.first });
+    expect(at(3)).toMatchObject({ part: 3, found: FOUND.first | FOUND.second, done: 1 });
     expect(at(5)).toMatchObject({ part: 5, found: FOUND.first | FOUND.second, done: 3 });
   });
 

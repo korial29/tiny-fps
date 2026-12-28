@@ -68,13 +68,16 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'ammo', at: [12.4, 1, 50.6], yaw: 2.4 },
     { kind: 'ammo', at: [26.4, 1.75, 49.2], yaw: S },
     { kind: 'ammo', at: [6.4, 3.75, -0.8], yaw: 0.4 },
+    // The second weapon, in the pinch past the chasm: he has just seen a man taken, and is yet to meet the first xenomorphs (the user,
+    // 2026-12-28: "the assault rifle before meeting the xenos").
+    { kind: 'second', at: [15, 3.25, 11], yaw: 0.3 },
     // His comrade's, on the ledge.
     { kind: 'ammo', at: [-19.6, 4, 24.4], yaw: -0.8 },
     { kind: 'ammo', at: [-20.4, 5, -9.4], yaw: W },
     { kind: 'health', at: [-22.4, 0, -31], yaw: 0.6 },
     { kind: 'ammo', at: [-14, 5.5, -36.4], yaw: 2 },
     { kind: 'health', at: [-12.8, 7.25, -50.6], yaw: N },
-    { kind: 'second', at: [1.6, 8.75, -47.4], yaw: 1 },
+    { kind: 'ammo', at: [1.6, 8.75, -47.4], yaw: 1 },
     { kind: 'ammo', at: [12.4, 9, -39], yaw: 1.2 },
     // The lost squad's camp.
     { kind: 'ammo', at: [-9.6, 17, -2.4], yaw: 2.2 },

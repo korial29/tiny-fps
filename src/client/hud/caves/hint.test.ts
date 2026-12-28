@@ -61,14 +61,14 @@ describe('the caves’ line', () => {
     expect(hint(KEY.FIRE, 1)).toBeUndefined();
   });
 
-  it('teaches the rest at its part: the climb, the second weapon once found, the sprint', () => {
+  it('teaches the rest at its part: the second weapon once found, the climb, the sprint', () => {
     const coach = createCoach();
     const hint = (part: Part, found: number, p = me(), keys = 0) =>
       coach(at(part, { found }), p, keys, 'hunter').split('\n')[1];
+    expect(hint(PART.TUNNELS, 1)).toBeUndefined();
+    expect(hint(PART.TUNNELS, 3)).toMatch(/harpoon/);
     expect(hint(PART.RIVER, 1)).toMatch(/^SPACE: /);
     expect(hint(PART.RIVER, 1, me({ mode: MODE.CLIMB }))).toBeUndefined();
-    expect(hint(PART.CRYSTALS, 1)).toBeUndefined();
-    expect(hint(PART.CRYSTALS, 3)).toMatch(/harpoon/);
     expect(hint(PART.ASCENT, 3)).toMatch(/^SHIFT: /);
     expect(hint(PART.ASCENT, 3, me(), KEY.SPRINT)).toBeUndefined();
   });

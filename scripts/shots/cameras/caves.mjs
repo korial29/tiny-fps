@@ -65,6 +65,8 @@ export default {
     'crystals-in': free([5.4, 10.6, -44], [18, 14.6, -44], 100),
     'crystals-top': free([20.6, 16.1, -31], [13, 13.4, -47], 95),
     // The last way with the day in it, then the canyon: the shuttle's place, the sky over it, and back to the cave's mouth.
+    // The second weapon where it lies since 2026-12-28, in the pinch past the chasm.
+    'find-rifle': free([14.8, 4.8, 17.6], [14.9, 3.9, 11], 70),
     // The fall from the stone before it; the nest's eggs and webs, and the lost squad's camp.
     fall: free([-20.4, 6.9, -21.6], [-26.6, 4.6, -25.2], 70),
     eggs: free([-2.4, 18.6, -1.4], [-8.6, 18.4, -7], 75),

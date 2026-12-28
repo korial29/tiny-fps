@@ -47,13 +47,13 @@ export const HINTS: readonly Hint[] = [
     until: 'first',
   },
   { gesture: 'fire', part: PART.PIT, text: '', after: 'first' },
+  { gesture: 'second', part: PART.TUNNELS, text: '', after: 'second' },
   {
     gesture: 'climb',
     part: PART.RIVER,
     codes: ['Space'],
     text: 'jump, and climb at a ledge. The dead carry ammunition',
   },
-  { gesture: 'second', part: PART.CRYSTALS, text: '', after: 'second' },
   {
     gesture: 'sprint',
     part: PART.ASCENT,

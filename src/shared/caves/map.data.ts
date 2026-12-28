@@ -59,11 +59,11 @@ export const WAYS = {
     [18.6, 30.6, 2.5, 1.7, 3.8],
     [9, 28.2, 3, 2.2, 4.8],
   ],
-  // Round the chasm by the north, to the marine's ledge.
+  // Round the chasm by the north, past the second weapon in its first pinch, to the marine's ledge.
   round: [
     [8.8, 22.2, 3, 2.2, 4.8],
     [14.4, 16.8, 3, 1.7, 4],
-    [15, 11, 3.25, 1.3, 3.2],
+    [15, 11, 3.25, 0.95, 3],
     [10, 6, 3.5, 2.5, 5],
     [3.6, 4, 4, 2.6, 5],
     [-3, 7, 4, 1.5, 3.4],
@@ -96,7 +96,7 @@ export const WAYS = {
     [-8, -8.4, 5, 1.6, 3.4],
     [-13, -9, 5, 2, 4],
   ],
-  // From the north bank to the crystals, the second weapon in its last pinch.
+  // From the north bank to the crystals.
   fourth: [
     [-18, -36, 5.5, 2.2, 5],
     [-21, -41, 5.5, 1.7, 3.8],

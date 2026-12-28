@@ -7,6 +7,7 @@ import { rod } from '../../../yard/kit';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
 import { paced, upright } from '../walls';
+import { forged } from './alloy';
 import { TEX } from '../../../../shared/types';
 
 /** A log's length and girth in the planks' texture: a plank 25 cm across, 1 m long, eight to its height. */
@@ -64,9 +65,9 @@ export const palisade = (
   // Sharpened, they stand free and are seen all round; against a wall, from outside alone.
   const outline = (x: number, z: number, q: number, n: number, m: number) => {
     const out = Math.atan2(m, n);
-    return point ? ring(x, z, q, 5) : arc(x, z, q, out - 1.9, out + 1.9, 4);
+    return point ? ring(x, z, q, 5) : arc(x, z, q, out - 1.7, out + 1.7, 3);
   };
-  for (const [px, pz, n, m] of paced(plan, r * 1.86)) {
+  for (const [px, pz, n, m] of paced(plan, r * 2)) {
     const [x, z] = [px - n * inset, pz - m * inset];
     const c = (k: number) => chance(px, pz, k);
     const k = s.of('wood', 0.62 + 0.3 * c(1));
@@ -85,7 +86,7 @@ export const palisade = (
 
 /** An iron band round an outline. */
 export const band = (s: Stuff, plan: readonly Rim[], y: number, off: number, t = 0.09) => {
-  const iron = s.of('iron', 0.8, TEX.METAL);
+  const iron = forged(s, 1.1);
   swept(iron, plan, [
     [off - 0.03, y - t],
     [off + 0.025, y - t + 0.02],
@@ -112,42 +113,53 @@ export const bone = (s: Stuff, light: number, to: (p: Vec3) => Vec3): Ink => ({
   to,
 });
 
+/** Under this size a skull is drawn in fewer pieces. */
+const SMALL = 1.2;
+
 /** A beast's skull, `to` its frame: its face to z, `k` its size, horns swept up. */
 export const skull = (s: Stuff, to: (p: Vec3) => Vec3, k = 1) => {
   const at = ([x, y, z]: Vec3) => to([x * k, y * k, z * k]);
+  const small = k < SMALL;
   // Turned on its own length, from the nape down the muzzle.
   const along = bone(s, 1.25, ([x, y, z]) => at([x, -y, 0.12 + z * 0.55 + y * 0.2]));
-  swept(along, ring(0, 0, 0.24, 8), [
-    [-0.24, -0.32],
-    [-0.08, -0.27],
-    [0, -0.12],
-    [-0.01, 0.04],
-    [-0.09, 0.16],
-    [-0.12, 0.42],
-    [-0.1, 0.56],
-    [-0.24, 0.62],
-  ]);
+  swept(
+    along,
+    ring(0, 0, 0.24, small ? 6 : 8),
+    small
+      ? [
+          [-0.2, -0.3],
+          [0, -0.1],
+          [-0.09, 0.16],
+          [-0.11, 0.56],
+          [-0.24, 0.62],
+        ]
+      : [
+          [-0.24, -0.32],
+          [-0.08, -0.27],
+          [0, -0.12],
+          [-0.01, 0.04],
+          [-0.09, 0.16],
+          [-0.12, 0.42],
+          [-0.1, 0.56],
+          [-0.24, 0.62],
+        ],
+  );
   const dark: Ink = { ...s.of('soot', 0.4), to: at };
+  const [parts, sides] = small ? [3, 4] : [6, 6];
   for (const e of [-1, 1]) {
-    rod(dark, [0.11 * e, 0.03, 0.16], [0.13 * e, 0.04, 0.262], 0.06, 7);
-    rod(dark, [0.035 * e, -0.46, 0.2], [0.04 * e, -0.46, 0.305], 0.022, 5);
+    rod(dark, [0.11 * e, 0.03, 0.16], [0.13 * e, 0.04, 0.262], 0.06, small ? 5 : 7);
+    if (!small) {
+      rod(dark, [0.035 * e, -0.46, 0.2], [0.04 * e, -0.46, 0.305], 0.022, 5);
+    }
     const horn: Ink = bone(s, 0.8, at);
-    const path = arc(0.2, 0.55, 0.42, -Math.PI / 2, 0.35, 6).map(([x, y]): Vec3 => [
+    const path = arc(0.2, 0.55, 0.42, -Math.PI / 2, 0.35, parts).map(([x, y]): Vec3 => [
       e * (x + 0.02),
       y,
       0.1 + 0.18 * (x - 0.2),
     ]);
+    const r = (i: number) => 0.075 * (1 - i / (parts * 1.07));
     for (let i = 0; i + 1 < path.length; i++) {
-      rod(horn, path[i], path[i + 1], 0.075 * (1 - i / 6.4), 6, 0.075 * (1 - (i + 1) / 6.4));
+      rod(horn, path[i], path[i + 1], r(i), sides, r(i + 1));
     }
   }
-};
-
-/** A bent beam with a round end, drawn thinner to it: a prow. */
-export const prow = (k: Ink, path: readonly Vec3[], r: number) => {
-  const n = path.length - 1;
-  for (let i = 0; i < n; i++) {
-    rod(k, path[i], path[i + 1], r * (1 - (0.6 * i) / n), 7, r * (1 - (0.6 * (i + 1)) / n));
-  }
-  pole(k, [path[n], path[n].map((c, i) => c + (i === 1 ? 0.02 : 0)) as Vec3], r * 0.4, 6);
 };

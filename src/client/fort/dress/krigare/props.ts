@@ -1,192 +1,128 @@
-// The Krigare's cover in the boxes of the first fort's: carts of hides and trophies for the lorries, beast cages for
-// the crates; an iron basket of fire for a wall's lamp; and their red-leaved trees.
+// The Krigare's beast cages in the crates' boxes, some closed by a grid of energy; an energy brazier for a wall's
+// lamp; and their red-leaved trees.
+import { BARRACKS, HQ, RADIO } from '../../../../shared/fort/data';
 import { TEX } from '../../../../shared/types';
 import type { Vec3 } from '../../../mesh';
-import { block, ring, swept } from '../../../shape/rounded';
+import { ring, swept } from '../../../shape/rounded';
 import type { Ink } from '../../../yard/kit';
-import { frame, rod, slab } from '../../../yard/kit';
+import { rod, slab } from '../../../yard/kit';
 import type { Piece } from '../../props/piece';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
-import { glowing } from '../walls';
+import { glowing, turned } from '../walls';
+import { blade, forged, line } from './alloy';
+import type { To } from './alloy';
 import { COALS, FLAME, PELT } from './data';
-import { bone, skull, pole } from './logs';
+import { trunk } from './chest';
+import { within } from './machines';
 
-/** A cage of stakes in iron, what is in it lost in the dark. */
-export const cage = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
-  const [timber, iron, dark]: Ink[] = [
-    { ...s.of('wood', 0.75), to },
-    { ...s.of('iron', 0.85, TEX.METAL), to },
+/** A beast's cage in forged corners: closed by stakes or by a grid of energy, what is in it lost in the dark. In a room, a chest. */
+export const cage = (out: number[], s: Stuff, p: Piece) => {
+  if ([BARRACKS, RADIO, HQ].some(r => within(r, p.at))) {
+    trunk(out, s, p);
+    return;
+  }
+  const { l, w, h, to, at } = p;
+  const [timber, alloy, dark]: Ink[] = [
+    { ...s.of('wood', 0.85), to },
+    forged(s, 1.05, to),
     { ...s.of('soot', 0.45), to },
   ];
   const [a, b] = [l / 2, w / 2];
   slab(dark, [-a + 0.16, 0.05, -b + 0.16], [a - 0.16, h - 0.1, b - 0.16], 0.04);
-  for (const [y0, y1] of [
-    [0, 0.22],
-    [h - 0.2, h],
-  ]) {
-    slab(timber, [-a, y0, -b], [a, y1, b], 0.06);
-  }
+  slab(alloy, [-a, 0, -b], [a, 0.26, b], 0.09);
+  slab(alloy, [-a, h - 0.24, -b], [a, h, b], 0.09);
+  // Hide over its lid, lashed.
+  const fur = chance(...at, 2) < 0.5 ? 'rust' : 'sack';
+  slab(
+    { ...s.of(fur, 1.35, PELT), to },
+    [-a * 0.55, h - 0.36, -b - 0.015],
+    [a * 0.6, h + 0.015, b + 0.015],
+    0.04,
+  );
+  const lit = chance(...at, 4) < 0.62;
   for (const x of [-1, 1]) {
     for (const z of [-1, 1]) {
-      rod(timber, [x * (a - 0.1), 0, z * (b - 0.1)], [x * (a - 0.1), h, z * (b - 0.1)], 0.1, 8);
+      slab(
+        alloy,
+        [x * (a - 0.1) - 0.1, 0.2, z * (b - 0.1) - 0.1],
+        [x * (a - 0.1) + 0.1, h - 0.2, z * (b - 0.1) + 0.1],
+        0.05,
+      );
     }
   }
-  const bars = (n: number, at: (t: number, e: number) => [number, number]) => {
+  const faces: [To, number][] = [-1, 1].flatMap((e): [To, number][] => [
+    [turned(to, e, b - 0.09), a - 0.2],
+    [([x, y, z]) => to([e * (a - 0.09 + z), y, e * -x]), b - 0.2],
+  ]);
+  for (const [f, half] of faces) {
+    const n = Math.max(3, Math.round((2 * half) / 0.34));
     for (let i = 1; i < n; i++) {
-      for (const e of [-1, 1]) {
-        const [x, z] = at(-1 + (2 * i) / n, e);
-        rod(timber, [x, 0.1, z], [x, h - 0.1, z], 0.05, 5);
+      const x = -half + (2 * half * i) / n;
+      if (lit) {
+        // A bar of the field, broken where it crosses the next.
+        line(
+          s,
+          f,
+          [
+            [x, 0.28],
+            [x, h - 0.26],
+          ],
+          0.02,
+          0.025,
+          0.6,
+        );
+      } else {
+        rod({ ...timber, to: f }, [x, 0.2, 0], [x, h - 0.2, 0], 0.05, 5);
       }
     }
-  };
-  bars(Math.round(l / 0.4), (t, e) => [t * (a - 0.1), e * (b - 0.08)]);
-  bars(Math.round(w / 0.4), (t, e) => [e * (a - 0.08), t * (b - 0.1)]);
-  slab(iron, [-a + 0.01, h * 0.52, -b + 0.01], [a - 0.01, h * 0.52 + 0.1, b - 0.01], 0.02);
+    if (lit) {
+      for (const y of [0.36, 0.64]) {
+        line(
+          s,
+          f,
+          [
+            [-half, h * y],
+            [half, h * y],
+          ],
+          0.022,
+          0.025,
+          0.6,
+        );
+      }
+    } else {
+      slab({ ...alloy, to: f }, [-half, h * 0.5 - 0.06, -0.02], [half, h * 0.5 + 0.06, 0.06], 0.02);
+    }
+  }
 };
 
-/** A cart: solid wheels in iron, stakes for sides, hides over its load, a skull before it. */
-export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
-  const timber: Ink = { ...s.of('wood', 0.8), to };
-  const iron: Ink = { ...s.of('iron', 0.8, TEX.METAL), to };
-  const [a, b] = [l / 2, w / 2];
-  const R = 0.72;
-  for (const x of [-a + 1.05, a - 1.35]) {
-    rod(timber, [x, R, -b + 0.05], [x, R, b - 0.05], 0.09, 7);
-    for (const e of [-1, 1]) {
-      const z = (o: number) => e * (b - o);
-      rod(timber, [x, R, z(0.3)], [x, R, z(0.1)], R - 0.04, 14);
-      rod(iron, [x, R, z(0.32)], [x, R, z(0.12)], R, 14);
-      rod(iron, [x, R, z(0.12)], [x, R, z(0)], 0.16, 8, 0.1);
-      slab(
-        { ...iron, w: iron.w - 0.2 },
-        [x - R * 0.8, R - 0.06, z(0.095) - 0.015],
-        [x + R * 0.8, R + 0.06, z(0.095) + 0.015],
-        0.01,
-      );
-    }
-  }
-  slab({ ...s.of('soot', 0.5), to }, [-a + 0.4, 0.35, -b + 0.4], [a - 0.7, 0.8, b - 0.4], 0.04);
-  slab(timber, [-a + 0.05, 0.78, -b + 0.34], [a - 0.5, 0.96, b - 0.34], 0.05);
-  // Its shafts, lying down before it.
-  for (const e of [-1, 1]) {
-    pole(
-      timber,
-      [
-        [a - 1, 0.85, e * 0.55],
-        [a - 0.35, 0.62, e * 0.5],
-        [a - 0.02, 0.12, e * 0.45],
-      ],
-      0.07,
-      6,
-    );
-  }
-  // The stakes and rails of its sides.
-  for (const e of [-1, 1]) {
-    const z = e * (b - 0.2);
-    for (let i = 0; i <= 6; i++) {
-      const x = -a + 0.15 + ((l - 0.8) * i) / 6;
-      const y = 1.75 + 0.16 * chance(at[0] + i, at[1], e);
-      rod(timber, [x, 0.85, z * 0.9], [x, y, z], 0.06, 4, 0.035);
-    }
-    for (const y of [1.15, 1.55]) {
-      pole(
-        timber,
-        [
-          [-a + 0.05, y, z * (0.9 + 0.1 * (y - 0.85))],
-          [a - 0.55, y, z * (0.9 + 0.1 * (y - 0.85))],
-        ],
-        0.05,
-        5,
-      );
-    }
-  }
-  // The load, bound under hides.
-  const dyed = chance(...at, 5) < 0.5;
-  const hide: Ink = { ...s.of(dyed ? 'rust' : 'sack', 1.2, PELT), to };
-  const raw: Ink = { ...s.of('sack', 0.96, PELT), to };
-  block(raw, [-a + 0.12, 0.9, -b + 0.36], [0.4, h - 0.22, b - 0.36], 0.4, 0.5, 4);
-  block(hide, [-0.35, 0.9, -b + 0.33], [a - 0.7, h - 0.02, b - 0.33], 0.45, 0.6, 4);
-  for (const x of [-a + 1.2, 0.3, a - 1.5]) {
-    const y = x < -0.2 ? h - 0.2 : h;
-    pole(
-      { ...s.of('wood', 0.45, TEX.FABRIC), to },
-      [
-        [x, 1, -b + 0.3],
-        [x, y - 0.5, -b + 0.32],
-        [x, y - 0.02, -b + 0.85],
-        [x, y - 0.02, b - 0.85],
-        [x, y - 0.5, b - 0.32],
-        [x, 1, b - 0.3],
-      ],
-      0.04,
-      4,
-    );
-  }
-  // Tusks lashed along its side, the skull at its head.
-  const tusk = bone(s, 0.6, to);
-  for (const e of [-1, 1]) {
-    const z = e * (b - 0.1);
-    const path: Vec3[] = [
-      [-a + 0.5, 1.3, z],
-      [-a + 1.3, 1.12, z],
-      [-a + 2.1, 1.2, z],
-      [-a + 2.7, 1.5, z],
-    ];
-    path
-      .slice(1)
-      .forEach((q, i) => rod(tusk, path[i], q, 0.1 * (1 - i / 3.4), 7, 0.1 * (1 - (i + 1) / 3.4)));
-  }
-  const head = frame([a - 0.62, 1.75, 0], -Math.PI / 2);
-  skull(s, ([x, y, z]) => to(head([x, y, -z])), 0.95);
-};
-
-/** An iron basket of coals on a bracket, its flames round the lamp's own bulb. */
+/** An energy brazier: a cell that burns in the claws of a forged hand, round the lamp's own bulb. */
 export const brazier = (_: number[], s: Stuff, to: (p: Vec3) => Vec3, back: number) => {
-  const iron: Ink = { ...s.of('iron', 0.8, TEX.METAL), to };
-  slab(iron, [-0.11, -0.45, back - 0.06], [0.11, 0.3, back], 0.02);
-  pole(
-    iron,
-    [
-      [0, -0.36, back - 0.03],
-      [0, -0.42, back * 0.5],
-      [0, -0.3, 0],
-    ],
-    0.045,
-    6,
-  );
-  for (const [y, r] of [
-    [-0.24, 0.14],
-    [0, 0.25],
-  ]) {
-    const round = Array.from({ length: 9 }, (_v, i): Vec3 => {
-      const e = (i * 2 * Math.PI) / 8;
-      return [r * Math.cos(e), y, r * Math.sin(e)];
-    });
-    pole(iron, round, 0.022, 3);
-  }
-  for (let i = 0; i < 6; i++) {
-    const e = (i * 2 * Math.PI) / 6;
+  const alloy = forged(s, 1.1, to);
+  slab(alloy, [-0.15, -0.5, back - 0.07], [0.15, 0.34, back], 0.06);
+  rod(alloy, [0, -0.36, back - 0.03], [0, -0.34, 0], 0.055, 6, 0.09);
+  rod(alloy, [0, -0.4, 0], [0, -0.2, 0], 0.08, 6, 0.17);
+  for (let i = 0; i < 5; i++) {
+    const e = (i * 2 * Math.PI) / 5 + 0.3;
     const [c, q] = [Math.cos(e), Math.sin(e)];
-    rod(iron, [0.13 * c, -0.26, 0.13 * q], [0.27 * c, 0.05, 0.27 * q], 0.02, 3);
+    blade(
+      alloy,
+      [
+        [0.13 * c, -0.26, 0.13 * q],
+        [0.27 * c, -0.02, 0.27 * q],
+        [0.25 * c, 0.22, 0.25 * q],
+        [0.12 * c, 0.42, 0.12 * q],
+      ],
+      [0.05, 0.055, 0.04, 0],
+      0.025,
+      [c, 0, q],
+    );
   }
-  glowing(iron, COALS, k => rod(k, [0, -0.22, 0], [0, -0.02, 0], 0.13, 6, 0.2));
-  for (let i = 0; i < 4; i++) {
-    const e = i * 2.1;
-    const [c, q] = [Math.cos(e), Math.sin(e)];
-    const d = i ? 0.09 : 0;
-    const tall = i ? 0.16 + 0.05 * (i % 3) : 0.36;
-    glowing(iron, i ? COALS.map((v, j) => (v + FLAME[j]) / 2) : FLAME, k => {
-      rod(
-        k,
-        [d * 1.2 * c, -0.02, d * 1.2 * q],
-        [d * 0.7 * c, 0.05 + tall, d * 0.7 * q],
-        0.075,
-        5,
-        0,
-      );
-    });
-  }
+  glowing(alloy, COALS, k => rod(k, [0, -0.2, 0], [0, -0.06, 0], 0.15, 6, 0.1));
+  glowing(alloy, FLAME, k => {
+    rod(k, [0, -0.06, 0], [0, 0.1, 0], 0.1, 6, 0.12);
+    rod(k, [0, 0.1, 0], [0, 0.34, 0], 0.12, 6, 0);
+  });
 };
 
 /** An old tree: a trunk that forks, clouds of red leaves. */

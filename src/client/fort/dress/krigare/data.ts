@@ -14,10 +14,10 @@ const TINTS: Record<Tint, Vec3> = {
   bunker: [1.3, 1.28, 1.32],
   brick: [1.2, 1.55, 2.2],
   render: [1.9, 2.45, 3.4],
-  /** Black iron. */
-  iron: [0.62, 0.56, 0.54],
+  /** The Hunter's forged alloy, dark: graphite, a tone under the logs. */
+  iron: [0.36, 0.36, 0.33],
   /** Frozen mud, the hunting ground's moss, its stone. */
-  yard: [1.3, 1.26, 1.28],
+  yard: [1.36, 1.32, 1.34],
   earth: [0.95, 0.95, 0.84],
   rock: [0.95, 0.97, 1.06],
   /** Moss; dyed hide and blood-red leaves, then raw hide. */
@@ -57,6 +57,43 @@ s+=vec3(.3,.33,.42)*m*(.72+.28*sin(q.x*4.+2.*sin(q.y*3.)))+vec3(.02,.02,.03)*exp
 /** Hides, raw or dyed: mottled, without HIDE's sewn panels, which read as masonry this large. */
 export const PELT = TEX.STONE;
 
+/** The alloy's coat: satin, no seams. */
+export const FORGED = TEX.WALL;
+/** The engraved lines: his laser's red, dim, unlit; how wide one is, metres. Far from the weak spots' yellow. */
+export const GLOW: Vec3 = [0.46, 0.038, 0.027];
+export const LINE = 0.045;
+/**
+ * The marks cut among them, strokes alone [x, y, angle, length] in a square of 1: a claw's cuts, never a script, a rune
+ * nor a cross.
+ */
+export const MARKS: readonly (readonly (readonly [number, number, number, number])[])[] = [
+  [
+    [0.2, 0.56, 1.25, 0.8],
+    [0.44, 0.5, 1.25, 0.62],
+    [0.66, 0.43, 1.25, 0.4],
+    [0.86, 0.26, 1.25, 0.16],
+  ],
+  [
+    [0.42, 0.8, 0.12, 0.66],
+    [0.3, 0.52, 0.12, 0.34],
+    [0.72, 0.58, 0.12, 0.2],
+    [0.52, 0.24, 0.12, 0.56],
+  ],
+  [
+    [0.2, 0.3, 1.9, 0.3],
+    [0.24, 0.62, 1.2, 0.3],
+    [0.48, 0.84, 0.35, 0.3],
+    [0.8, 0.8, -0.5, 0.26],
+    [0.58, 0.42, 0.9, 0.24],
+  ],
+  [
+    [0.16, 0.5, 1.5, 0.84],
+    [0.42, 0.66, 1.5, 0.46],
+    [0.42, 0.2, 1.5, 0.16],
+    [0.74, 0.42, 1.1, 0.5],
+  ],
+];
+
 /** Coals, a flame's heart and its tongues, linear. */
 export const COALS: Vec3 = [1.1, 0.26, 0.05];
 export const FLAME: Vec3 = [2, 0.95, 0.28];
@@ -64,17 +101,17 @@ export const FLAME: Vec3 = [2, 0.95, 0.28];
 /** The cut ground's texture, and the small pieces' materials. */
 export const BANK = TEX.WOOD;
 export const INKS: Partial<Record<Part, Wear>> = {
-  // Hollowed trunks for the pipes, field stone for the flues, black iron for the grate.
-  pipe: ['wood', 0.75, TEX.WOOD],
-  collar: ['iron', 0.95, TEX.METAL],
-  flue: ['bunker', 0.85, TEX.ROCK],
-  mast: ['wood', 0.85, TEX.WOOD],
+  // Forged mains lashed with hide, forged flues, hoops and mast; wood for the doors and covers.
+  pipe: ['iron', 1.05, FORGED],
+  collar: ['sack', 1.2, PELT],
+  flue: ['iron', 0.95, FORGED],
+  mast: ['iron', 1.3, FORGED],
   door: ['wood', 0.85, TEX.WOOD],
-  hoop: ['wood', 0.75, TEX.WOOD],
+  hoop: ['iron', 1.1, FORGED],
   cover: ['wood', 0.8, TEX.WOOD],
-  frame: ['wood', 0.8, TEX.WOOD],
+  frame: ['iron', 1.2, FORGED],
   pane: ['sack', 0.55, TEX.GLASS],
   shard: ['sack', 1.5, TEX.GLASS],
-  grate: ['iron', 0.9, TEX.METAL],
-  plate: ['iron', 0.7, TEX.METAL],
+  grate: ['iron', 1.25, FORGED],
+  plate: ['iron', 0.9, FORGED],
 };

@@ -77,6 +77,9 @@ Everything below is the main session's proposal, to tune by the user's play.
   "Keep the tribal side, but technological" (the user, 2026-12-28): hunters who cross the stars and live by
   their trophies. Logs, hides and skulls stay, set in dark forged alloy with engraved glowing lines, machines
   among the bones: it must never read as a plain Viking village.
+  The Hunter's own model gives the words: his satin graphite plates one upon the other (`krigare/alloy.ts`),
+  his wrist's blades for prows and spines, his disc, his cables, his laser's red for the lines, dim and unlit.
+  The marks are a claw's cuts: no script, rune or cross. No line glows within 6 m of the cracked wall.
 - Vehicles and stores change with it: sleds and lacquered chests, or carts, barrels and beast cages, in the
   same boxes. The weak spots stay readable: the same blink, a crack, a pane or a grate of the place's own.
 - Rounded, no raw angles, as the first. Night, calm and readability come first: no variant is brighter.

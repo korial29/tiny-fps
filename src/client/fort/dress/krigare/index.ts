@@ -1,12 +1,16 @@
-// The Krigare's dress of the fort (the user, 2026-12-28), a chunk of its own: great logs on field stone, iron
-// bands, turf roofs under carved prows, hides and skulls, fire baskets, red-leaved trees, a broken moon. Everything is
+// The Krigare's dress of the fort (the user, 2026-12-28), a chunk of its own: great logs held in the Hunter's
+// forged alloy, engraved lines that glow, turf roofs under spines of blades, hides and skulls, sleds and machines. Everything is
 // its own but the statue, the banners, the lamps' heads and the land's shape; the small pieces keep their shape in its inks.
 import type { Dress } from '../types';
 import { AIR, BANK, INKS, CLOTH, MOON } from './data';
-import { antlers, arms, berth, board, painted, planks, trunk } from './home';
+import { antlers, arms, berth, board, painted, planks } from './home';
 import { house } from './houses';
-import { brazier, cage, cart, redleaf } from './props';
-import { barrels, pile, rough, strong, vat } from './stores';
+import { dish } from './dish';
+import { machine } from './machines';
+import { pod, pots } from './pods';
+import { brazier, cage, redleaf } from './props';
+import { sled } from './sled';
+import { pile, rough, vat } from './stores';
 import { drum, stretch, tower } from './wall';
 import { WEAK } from './weak';
 import { bridge, gate, shed } from './works';
@@ -22,13 +26,13 @@ const KRIGARE: Dress = {
   stretch,
   drum,
   props: {
-    truck: cart,
+    truck: sled,
     crate: cage,
-    container: strong,
+    container: pod,
     bags: pile,
-    drums: barrels,
+    drums: pots,
     tank: vat,
-    machine: trunk,
+    machine,
     block: rough,
     bunk: berth,
     table: board,
@@ -40,8 +44,9 @@ const KRIGARE: Dress = {
   shed,
   bridge,
   floor: planks,
-  glow: { ceiling: [0.08, 0.055, 0.034], joist: [0.04, 0.028, 0.018], every: 1.9, deep: 0.2 },
+  glow: { ceiling: [0.08, 0.055, 0.034], joist: [0.03, 0.03, 0.03], every: 1.9, deep: 0.2 },
   hung: { map: painted, notes: arms, shelf: antlers },
   weak: WEAK,
+  more: (_, s) => dish(s),
 };
 export default KRIGARE;

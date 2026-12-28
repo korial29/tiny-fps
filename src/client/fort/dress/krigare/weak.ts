@@ -11,6 +11,7 @@ import { tilted } from '../../tilted';
 import { ribbons } from '../../weak/wall';
 import type { Crack } from '../../weak/wall';
 import type { Dress } from '../types';
+import { forged } from './alloy';
 import { PELT } from './data';
 import { bone, pole } from './logs';
 import { FOOTING, LOGS, STONE, log } from './wall';
@@ -109,13 +110,13 @@ const shut = (s: Stuff, w: Weak, n: number) => {
     );
   }
   // Two bands that hold it, one already sprung.
-  const iron = s.of('rust', 0.9, TEX.METAL);
+  const iron = forged(s, 1.3);
   const line = (y: number, out: number): Vec3[] => [
-    [max[0] + 0.15, y, min[2] - 0.12],
-    [max[0] + 0.17 + out * 0.4, y - out * 0.2, min[2] + 0.55],
-    [max[0] + 0.17 + out, y - out * 0.6, max[2] - 0.3],
+    [max[0] + 0.18, y, min[2] - 0.12],
+    [max[0] + 0.2 + out * 0.4, y - out * 0.2, min[2] + 0.55],
+    [max[0] + 0.2 + out, y - out * 0.6, max[2] - 0.3],
   ];
-  pole(iron, [...line(2.02, 0), [max[0] + 0.15, 2.02, max[2] + 0.12]], 0.035, 5);
+  pole(iron, [...line(2.02, 0), [max[0] + 0.18, 2.02, max[2] + 0.12]], 0.035, 5);
   pole(iron, line(1.1, 0.12 + 0.1 * n), 0.035, 5);
   const dark = s.of('soot', 0.2, TEX.WALL);
   ribbons(
@@ -203,7 +204,7 @@ const open = (s: Stuff, w: Weak) => {
   }
   slab(s.of('wood', 0.6), [min[0], max[1] - 0.01, min[2]], [max[0], max[1] + 0.06, max[2]], 0.01);
   // The sprung bands.
-  const iron = s.of('rust', 0.9, TEX.METAL);
+  const iron = forged(s, 1.3);
   pole(
     iron,
     [

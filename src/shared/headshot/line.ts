@@ -2,10 +2,26 @@
 // cylinder; the head is a thinner one inside it, round its axis, from HEAD_FROM of the height up.
 // One test for the balls (room/shots.ts) and the rail gun's beam (room/melee.ts). No DOM, no Node API.
 import { HEAD_FROM } from '../constants/guns';
+import { CEILING, CEILING_HEAD } from '../constants/health';
+import { forward } from '../physics/maths';
+import { overhead } from '../physics/state';
 import { headOf } from '../survival/crawler/body';
 import type { PlayerState } from '../types';
 
 type Vec3 = readonly [number, number, number];
+
+/** The head of one flat under a ceiling: a ball ahead of it, where it is drawn (CEILING_HEAD). */
+const prone = (f: PlayerState, o: Vec3, d: Vec3): boolean => {
+  const [fx, fz] = forward(f.yaw);
+  const { AHEAD, UNDER, R } = CEILING_HEAD;
+  const [x, y, z] = [
+    f.x + fx * AHEAD - o[0],
+    f.y + CEILING.H - UNDER - o[1],
+    f.z + fz * AHEAD - o[2],
+  ];
+  const t = Math.max(0, x * d[0] + y * d[1] + z * d[2]);
+  return (x - d[0] * t) ** 2 + (y - d[1] * t) ** 2 + (z - d[2] * t) ** 2 <= R * R;
+};
 
 /**
  * Whether the line from `o` along the unit `d` passes within the head's radius (HEAD_R, headOf()) of the vertical axis of `f`
@@ -19,6 +35,9 @@ export const headOn = (f: PlayerState, o: Vec3, d: Vec3, reach: number): boolean
     // A machine: no head (its reactor is its weak spot, boss/dread/armour.ts). Nor for a goddess or a shrine:
     // the hits from the air are what counts more on her (boss/kaze/data.ts AIR).
     return false;
+  }
+  if (overhead(f)) {
+    return prone(f, o, d);
   }
   const [r, h] = headOf(f);
   const [px, pz] = [o[0] - f.x, o[2] - f.z];

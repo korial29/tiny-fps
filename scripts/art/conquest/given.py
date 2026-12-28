@@ -129,3 +129,20 @@ def conquest_lost():
     """The conquest lost, the user's own too (2026-12-24), its blocks on SIZE: by the hue, or his face and
     his fist turn olive."""
     return given('conquest-art/lost-2026-12-24/lost', hue=1.8, area=0.35)
+
+
+def home_terran():
+    """Terra Nova before the light, the user's own (2026-12-28), its blocks on SIZE: by the hue, or the
+    marines' skin turns grey."""
+    return given('conquest-art/home-terran-given-2026-12-28/home', hue=1.8, area=0.35)
+
+
+def dictator_game():
+    """The Dictator with the planet between his hands, the user's own too (2026-12-28), its blocks on SIZE: by
+    the hue, and the small parts more, or his face turns olive and his blue eyes grey."""
+    return given('conquest-art/dictator-game-given-2026-12-28/game', hue=2.5, area=0.25)
+
+
+def welcome_terran():
+    """Colonel Mercer's welcome, the user's own too (2026-12-28), its blocks on SIZE."""
+    return given('conquest-art/welcome-terran-given-2026-12-28/welcome', hue=1.8, area=0.35)

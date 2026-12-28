@@ -12,6 +12,13 @@ describe("the conquest's story pictures", () => {
       'intro-terran',
       'intro-hyoko',
       'intro-krigare',
+      'home-terran',
+      'home-hyoko',
+      'home-krigare',
+      'dictator-game',
+      'welcome-terran',
+      'welcome-hyoko',
+      'welcome-krigare',
       'advisor-terran',
       'advisor-hyoko',
       'advisor-krigare',
@@ -48,6 +55,9 @@ describe("the conquest's story pictures", () => {
     }
     for (const name of [
       'intro-terran',
+      'home-terran',
+      'dictator-game',
+      'welcome-terran',
       'advisor-terran',
       'advisor-hyoko',
       'advisor-krigare',

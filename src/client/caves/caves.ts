@@ -11,6 +11,7 @@ import { createSteps, laySteps } from '../render/detail/steps';
 import type { Decor } from '../render/scene';
 import { NEAR, SKIN, TILE } from './data';
 import type { Tint } from './data';
+import { createDead } from './dead';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { CAVES_SHADER } from './rock/glsl';
@@ -176,6 +177,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     dressing: laySteps(steps, NEAR),
     lamps: createLights(lamps),
     grain: grain(),
+    laid: createDead(def.caves!.finds),
     shader: CAVES_SHADER,
   };
 }

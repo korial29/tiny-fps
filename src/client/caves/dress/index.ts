@@ -7,12 +7,13 @@ import type { Vec3 } from '../../mesh';
 import type { Step } from '../../render/detail/steps';
 import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
+import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
 import { crystals, moss, mushroom, roots, shelf } from './growth';
 import { bones, claws, kit, web } from './remains';
 import type { Spot } from './spot';
-import { column, drip, rubble } from './stones';
+import { column, drip, fallen, rubble } from './stones';
 import type { Pool } from '../rock/pools';
 
 interface Site {
@@ -184,8 +185,12 @@ export function* dress({
     }
   });
   CAVES_PLACES.finds.forEach((f, i) => {
+    const s = spot(f.at as Vec3, [0, 1, 0], 1, 7000 + i);
     if (f.kind !== 'health') {
-      kit(spot(f.at as Vec3, [0, 1, 0], 1, 7000 + i));
+      kit(s);
+    }
+    if (LAIN[i].under) {
+      fallen(s, f.yaw);
     }
   });
   yield;

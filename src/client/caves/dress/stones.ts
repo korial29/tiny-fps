@@ -1,4 +1,5 @@
 // The caves' small stones: dripstone up and down, columns, rubble.
+import type { Vec3 } from '../../mesh';
 import { add, chip, lump, rocky, turned } from './shapes';
 import type { Ring } from './shapes';
 import type { Spot } from './spot';
@@ -53,5 +54,26 @@ export const rubble = (s: Spot, r: number) => {
     const d = r * 1.1 + 0.3 * s.r(20 + i);
     const at = add(s.p, [Math.cos(e) * d, 0, Math.sin(e) * d]);
     chip(s.out, at, s.n, 0.03 + r * 0.3 * s.r(30 + i), rocky(t, s.l), s.r(40 + i));
+  }
+};
+
+/** Rock fallen on a man's legs: blocks over them and chips round, `yaw` the way his head points; his feet are a metre behind his middle. */
+export const fallen = (s: Spot, yaw: number) => {
+  const [a, b] = [Math.sin(yaw), Math.cos(yaw)];
+  const at = (x: number, z: number): Vec3 => add(s.p, [x * b + z * a, 0, z * b - x * a]);
+  [
+    [-0.12, 0.62, 0.3],
+    [0.22, 0.86, 0.26],
+    [-0.3, 0.98, 0.2],
+    [0.05, 1.14, 0.24],
+    [0.46, 0.6, 0.15],
+    [-0.52, 0.7, 0.13],
+    [0.5, 1.12, 0.16],
+  ].forEach(([x, z, r], i) =>
+    lump(s.big, at(x, z), [0, 1, 0], r, rocky(s.slot('rock'), s.l), 0.13 + i * 0.77),
+  );
+  for (let i = 0; i < 12; i++) {
+    const [x, z] = [1.5 * (s.r(200 + i) - 0.5), 0.35 + 1.1 * s.r(220 + i)];
+    chip(s.out, at(x, z), [0, 1, 0], 0.03 + 0.05 * s.r(240 + i), rocky(s.slot('rock'), s.l), i);
   }
 };

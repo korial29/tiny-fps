@@ -54,6 +54,13 @@ export default {
     fifth: free([20.8, 16.1, -26.6], [18, 17, -18]),
     sixth: free([-26.6, 18.85, 11.4], [-26.6, 19.4, 22]),
     ledge: free([16.4, 26.6, 37], [2, 27, 24], 85),
+    // The dead on the finds (caves/dead/): the first weapon, one past the first bend, the second weapon, the nest's camp.
+    'find-first': free([-12.6, 1.6, 44], [-8.5, 0.3, 45.2]),
+    'find-ammo': free([10.4, 2.6, 53], [12.4, 1.3, 50.6]),
+    'find-second': free([-1.4, 10.2, -49], [1.6, 9, -47.4]),
+    'find-under': free([4, 5.35, -1.4], [6.4, 4, -0.8]),
+    'find-far': free([-16.6, 1.6, 41.6], [-8.5, 0.8, 45]),
+    camp: free([-6, 18.6, 6], [-3.4, 17.3, 9.4]),
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },

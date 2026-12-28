@@ -187,6 +187,19 @@ export type Decor = {
    */
   held?: (pieces: Pieces, holder: number | undefined) => void;
   /**
+   * The drawer of who lies on the caves' finds and of what is still to take (caves/dead/), which the caves'
+   * chunk brings: each frame from `eye` at the time `t` (s), by the latest snapshot's caves (CtfScene.caves;
+   * without one all is there) and the own class's racks.
+   */
+  laid?: (
+    out: Out,
+    pieces: Pieces,
+    eye: Vec3,
+    t: number,
+    now: CtfScene['caves'],
+    set: CtfScene['rackSet'],
+  ) => void;
+  /**
    * The drawer of the Dictator's lightning and shock wave (boss/storm/), which the palace's chunk
    * brings, made with the renderer: each frame at the time `now` (s), from the latest snapshot
    * (CtfScene.duel). What it draws glows and casts no shadow. The Jarl's marks, his axe's trail and

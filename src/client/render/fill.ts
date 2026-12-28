@@ -222,6 +222,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       motes?.(v, eye, fwd, now);
       sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
       d.held?.(pieces, ctf?.holder);
+      if (!S.posing) {
+        d.laid?.(v, pieces, eye, now, ctf?.caves, ctf?.rackSet);
+      }
       d.search?.pieces(pieces, ctf?.pools);
       d.weak?.pieces(F.mapPieces, S.posing ? undefined : ctf?.weak, eye, now);
       if (shell && !S.posing) {

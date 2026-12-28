@@ -5,7 +5,7 @@
 import { eyeHeight } from '../../../shared/physics';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import { basis } from '../../mesh';
+import { basis, cross } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import {
@@ -18,6 +18,7 @@ import {
   FLESH,
   HIPS,
   HOOK,
+  HUG,
   HUSK_H,
   HUSK_K,
   JOINTS,
@@ -126,24 +127,24 @@ const body = (v: Out, lod: number, F: Frame, phase: number, flying: boolean) => 
   limb(v, lod, tail, TAIL_RS, F.k, FLESH, lod ? PLATE : undefined);
 };
 
-/**
- * Draws the crawler into `v`: on the ground at `p`, facing its yaw; latched, on the head `held`
- * (grip.ts: the victim's face). `lod` 0 to 2, `now` seconds. A zombie's is rider.ts's.
- */
-export const crawler = (v: Out, p: PlayerState, lod: number, held?: Head, now = 0) => {
-  if (held) {
-    grip(v, lod, held, gripOf(p.lock ?? 0), now);
-    return;
-  }
-  const [r, u, f] = basis(p.yaw, 0);
-  const flying = p.mode === MODE.AIR;
-  const { phase, go } = stride(p, now);
-  const turn = 2 * Math.PI * phase;
-  const size = HUSK_K;
-  // Over its feet, bobbing with the step.
-  const bob = flying ? 0 : BOB * go * Math.sin(2 * turn);
-  const F: Frame = { o: [p.x, p.y + (HUSK_H + bob) * size, p.z], r, u, f, k: size };
-  body(v, lod, F, turn, flying);
+/** How it goes: its step cycle's `phase` (0 to 1), `go` how far into a run, leaping or not, `hug` how far its legs close round what it is on, 0 on the flat. */
+interface Going {
+  phase: number;
+  go: number;
+  bob?: number;
+  flying?: boolean;
+  hug?: number;
+}
+
+/** Its body and its legs in the frame `F`: its up off what it stands on, its feet HUSK_H under it. */
+const whole = (
+  v: Out,
+  lod: number,
+  F: Frame,
+  { phase, go, bob = 0, flying = false, hug = 0 }: Going,
+) => {
+  const { r, u, f, k: size } = F;
+  body(v, lod, F, 2 * Math.PI * phase, flying);
   // Thin: a level coarser than the body; far off thicker, and their joints' rings only close.
   const thin = Math.max(0, lod - 1);
   const k = size * (lod ? 1 : FAR_K);
@@ -168,6 +169,11 @@ export const crawler = (v: Out, p: PlayerState, lod: number, held?: Head, now = 
       const [ahead, up] = footOf((phase + ((pair + (side > 0 ? 0 : 1)) % 2) / 2) % 1);
       z += (go * ahead) / size;
       y += (go * up) / size;
+      if (hug) {
+        // Round a limb or a back: the feet in and past it.
+        x *= 1 - HUG.in * hug;
+        y -= HUG.past * hug;
+      }
     }
     const hip = pt(F, [side * hx, hy, hz]);
     const foot = pt(F, [x, y, z]);
@@ -182,6 +188,36 @@ export const crawler = (v: Out, p: PlayerState, lod: number, held?: Head, now = 
     limb(v, thin, pts, radii, k, FLESH, ribs, SWELL, lod ? HOOK : 2, SINEW);
   }
 };
+
+/**
+ * Draws the crawler into `v`: on the ground at `p`, facing its yaw; latched, on the head `held`
+ * (grip.ts: the victim's face). `lod` 0 to 2, `now` seconds. A zombie's is rider.ts's.
+ */
+export const crawler = (v: Out, p: PlayerState, lod: number, held?: Head, now = 0) => {
+  if (held) {
+    grip(v, lod, held, gripOf(p.lock ?? 0), now);
+    return;
+  }
+  const [r, u, f] = basis(p.yaw, 0);
+  const flying = p.mode === MODE.AIR;
+  const { phase, go } = stride(p, now);
+  // Over its feet, bobbing with the step.
+  const bob = flying ? 0 : BOB * go * Math.sin(4 * Math.PI * phase);
+  const F: Frame = { o: [p.x, p.y + (HUSK_H + bob) * HUSK_K, p.z], r, u, f, k: HUSK_K };
+  whole(v, lod, F, { phase, go, bob, flying });
+};
+
+/**
+ * It on the body it climbs (caves/cast/): its middle at `o`, heading `f`, its back to `u`, `gone` metres
+ * into its way there, which its legs step by.
+ */
+export const clinging = (v: Out, lod: number, o: Vec3, u: Vec3, f: Vec3, gone: number) =>
+  whole(
+    v,
+    lod,
+    { o, r: cross(f, u), u, f, k: HUSK_K },
+    { phase: (((gone / STRIDE) % 1) + 1) % 1, go: HUG.go, hug: 1 },
+  );
 
 /** The head of the man `q` as another sees it: his eyes and his look. */
 export const headOf = (q: PlayerState): Head => ({

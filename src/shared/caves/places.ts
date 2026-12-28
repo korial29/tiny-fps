@@ -222,25 +222,26 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'latched',
       part: PART.TUNNELS,
       on: { min: [5.6, 2.6, 21.6], max: [11.2, 9.5, 29.4] },
+      // Where it has the marine, on the ledge's lip; then where he backs up from, and where he goes off it
+      // (client/caves/cast/latched.data.ts).
       path: [
-        [-16.4, 4.25, 23.4],
-        [-20.2, 4, 20.7],
-        [-18.4, 4, 21.6],
-        [-17.6, 4, 23],
+        [-16.4, 4.25, 23.1],
+        [-17.45, 4, 20.7],
+        [-15.3, 4.25, 23.2],
       ],
     },
     {
       kind: 'ceiling',
       part: PART.CRYSTALS,
       on: { min: [5.6, 8, -52], max: [7.6, 14, -40] },
-      // Over the great pillar, from the far flues to over his head.
+      // The first of them: from the far end over the hall and out over his left (client/caves/cast/ceiling.data.ts).
       path: [
-        [22, 21.5, -48],
-        [18, 23, -46],
-        [13, 22.5, -45],
-        [9.5, 21, -45],
+        [24.6, 21, -46],
+        [17, 21.5, -47.9],
+        [7.4, 19.5, -49.5],
       ],
-      camera: { at: [7.4, 10.6, -46.4], to: [17, 20.5, -45] },
+      // Where the camera starts, under the roof they cross, and what it is on.
+      camera: { at: [8.7, 17.1, -47.5], to: [14.1, 21, -45.5] },
     },
   ],
   ship: SHIP,

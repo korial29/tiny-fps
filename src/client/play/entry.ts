@@ -10,6 +10,7 @@ import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
+import { cavesKit } from '../caves/kit';
 import { dreadKit, loadDread } from '../dread/kit';
 import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
@@ -278,6 +279,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...warmSteps(buildOf(picked ?? {}, def), false, def),
             ...(glory.warmKills?.() ?? []),
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
+            ...((def.caves && cavesKit.warmScenes?.(def)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
             ...((goddess && kazeKit.steps?.()) || []),

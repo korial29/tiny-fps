@@ -328,6 +328,8 @@ export const MOVES: Record<string, Move> = {
   },
   stompkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'stomp', once: true },
   stompfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'stomp', once: true },
+  crushkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'crush', once: true },
+  crushfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'crush', once: true },
   // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
   gunner: {
     secs: 7.5,
@@ -781,6 +783,7 @@ export const ONLY: Record<string, string[]> = {
   trophykill: ['marine', 'ninja'],
   trophybladeskill: ['hunter'],
   stompkill: ['marine', 'ninja', 'astronaut', 'hunter'],
+  crushkill: ['marine', 'ninja', 'astronaut', 'hunter'],
   throne: ['dictator'],
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],

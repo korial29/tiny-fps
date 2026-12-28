@@ -1,4 +1,4 @@
-// A move of a blade played whole for its test and for tuning: in its killer's eyes and from outside, on any foe.
+// A move played whole for its test and for tuning: in its killer's eyes and from outside, on any foe.
 import { EXEC } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
 import { ends } from '../katana/sword';
@@ -11,7 +11,7 @@ import { createGlory } from './glory';
 import type { View } from './glory';
 import { played, seen, trophyAt } from './played';
 import type { Drawn, Played } from './played';
-import { force } from './moves';
+import { armed, force } from './moves';
 import { longOf, ownBlades, seenBlades } from './steel';
 import type { Held } from './trophy';
 import type { Kin, Move } from './types';
@@ -48,11 +48,11 @@ export interface Bout {
   hunter: boolean;
 }
 
-const two = (e: number, hits: number, near: number) => {
+const two = (e: number, hits: number, near: number, wield: boolean) => {
   const lock = Math.max(EXEC.TICKS - e, 0);
   const on = lock > 0;
   const off = 2.1 + (near - 2.1) * Math.min(e / 20, 1);
-  const me = player({ id: 1, z: off, hits, lock, foe: 2, exec: on ? EXEC.KILLER : 0, wield: true });
+  const me = player({ id: 1, z: off, hits, lock, foe: 2, exec: on ? EXEC.KILLER : 0, wield });
   const foe = player({
     id: 2,
     yaw: Math.PI,
@@ -80,7 +80,7 @@ const inEyes = (
   const out: Shot[] = [];
   const drawn = boned(role);
   for (let e = 0; e <= until; e++) {
-    const { me, foe } = two(e, hits, near);
+    const { me, foe } = two(e, hits, near, armed(move));
     g.frame(me, [foe], 1 / 60);
     const [, laid, , head] = g.pins()[0];
     const pose = laid!(bodyOf(role), drawn);
@@ -111,7 +111,7 @@ const fromOutside = (
   let k: Played | undefined;
   let his: Played | undefined;
   for (let e = 0; e <= until; e++) {
-    const { me, foe } = two(e, hits, near);
+    const { me, foe } = two(e, hits, near, armed(move));
     const find = (id: number) => (id === 1 ? me : foe);
     const bones = () => bodyOf(role).rest ?? RESTS[0];
     k = played(
@@ -129,7 +129,7 @@ const fromOutside = (
     const kin: Drawn = (s, q) => hunterPose(s.pos, s.rot, [me.x, me.y, me.z], q.yaw);
     const pose = k ? seen(own, k, hunter ? kin : undefined) : own;
     const mine = solve(pose);
-    const fell = his ? seen(bodyOf(role), his) : bodyOf(role);
+    const fell = his ? seen(bodyOf(role), his, drawn) : bodyOf(role);
     const s = solve(fell);
     const shown = hunter ? [...kin(mine, pose)] : mine.pos;
     out.push({

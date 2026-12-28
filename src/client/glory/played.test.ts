@@ -17,6 +17,7 @@ import { HOOKED } from '../xeno/data/tail';
 import { shapeOf } from '../xeno/tail';
 import { KILL, LED, SEEN } from './data';
 import { holding } from './grip';
+import { CRUSH } from './crush/crush';
 import { KICK } from './kick/kick';
 import { force, MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
@@ -60,7 +61,7 @@ beforeAll(load);
 describe.each(
   FISTS.flatMap((m, i) =>
     ['marine', 'ninja', 'hunter'].map(
-      role => [m.name, role, ['glorykill', 'twistkill', 'stompkill'][i]] as const,
+      role => [m.name, role, ['glorykill', 'twistkill', 'stompkill', 'crushkill'][i]] as const,
     ),
   ),
 )('the fists’ %s of a %s seen from outside', (name, role, reported) => {
@@ -71,8 +72,8 @@ describe.each(
     const least = role == 'hunter' ? 0.08 : 0.05;
     const bad = mine.flatMap((s, e) =>
       crossed(s, his[e], least)
-        // The stomp's boot goes through a head that has burst, on to the floor.
-        .filter(([n]) => name !== 'stomp' || e < KILL || !n.endsWith('in head'))
+        // The stomp's boot and the crush's hands go through a head that has burst.
+        .filter(([n]) => !['stomp', 'crush'].includes(name) || e < KILL || !n.endsWith('in head'))
         .map(([n, d]) => `${n} at ${e}: ${d.toFixed(2)}`),
     );
     expect(bad).toEqual([]);
@@ -124,13 +125,13 @@ describe.each(
   });
 });
 
-describe('the stomp of a xeno', () => {
+describe.each(['stompfoe', 'crushfoe'])('the %s of a xeno', move => {
   it('keeps its longer legs in range and apart, and moves no joint as one with another', () => {
-    const frames = play({ role: 'xeno', move: 'stompfoe' });
+    const frames = play({ role: 'xeno', move });
     const out = frames.flatMap(f => f.out.map(o => `${o.joint} ${o.dof} at ${f.i - GLORY.FROM}`));
     expect(out).toEqual([]);
     const all: Solved[] = [];
-    replay({ role: 'xeno', move: 'stompfoe' }, ({ s }) => all.push(structuredClone(s)));
+    replay({ role: 'xeno', move }, ({ s }) => all.push(structuredClone(s)));
     const { curves, ranges } = signals(all);
     const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
     expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
@@ -141,7 +142,7 @@ describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
   it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
-    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe));
+    expect([KICK, TWIST, STOMP, CRUSH]).toContain(moveOf(by, foe));
     expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
       expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
@@ -156,7 +157,7 @@ describe('which kill is a move', () => {
     const blades = { ...by, wield: true };
     expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
     expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
-    expect([KICK, TWIST, STOMP]).toContain(moveOf(by, foe, true));
+    expect([KICK, TWIST, STOMP, CRUSH]).toContain(moveOf(by, foe, true));
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();
       expect([TEMPLE, TROPHY_BLADES]).toContain(pick(i / 64, null, 'claws'));
@@ -166,8 +167,8 @@ describe('which kill is a move', () => {
 
   it('is one of the weapon’s, each about as often, the same on every screen', () => {
     for (const [hunter, wield, all] of [
-      [false, false, [KICK, TWIST, STOMP]],
-      [true, false, [KICK, TWIST, STOMP]],
+      [false, false, [KICK, TWIST, STOMP, CRUSH]],
+      [true, false, [KICK, TWIST, STOMP, CRUSH]],
       [false, true, [SKEWER, TROPHY]],
       [true, true, [TEMPLE, TROPHY_BLADES]],
     ] as const) {

@@ -1,5 +1,6 @@
 // The numbers shared by every glory kill seen by its killer. Ticks are the lock's, on past the kill.
 import { EXEC } from '../../shared/constants/health';
+import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
 /** The kill's tick: every move's last blow lands on it. */
@@ -58,6 +59,19 @@ export const SEEN = {
 
 /** How far the wrist of a laid hand goes, degrees: toward its back, and toward the little finger (a man's range, a little inside). */
 export const WRIST = { back: [-76, 68], little: [-20, 34] } as const;
+
+/**
+ * The cigar that falls from a foe's lips (Move.spits): where they hold it in the head's own frame, its way (his head is pulled down as it leaves) and
+ * the axis it tumbles about there, m/s, radians a second, its fall and how long it is seen, seconds.
+ */
+export const SPIT = {
+  lips: [0.022, 0.022, -0.115] as Vec3,
+  way: [0.3, -1.9, -0.6] as Vec3,
+  about: [0.8, 0.3, 0.5] as Vec3,
+  spin: 13,
+  pull: 9.8,
+  gone: 0.55,
+};
 
 /** The middle of an open palm's skin in the hand's own space (body/glove.ts hand()): toward the thumb, out of the back, along the fingers from the wrist, metres. */
 export const PALM = [0.004, -0.02, 0.068] as const;
@@ -131,4 +145,6 @@ export const XENO_FIT = {
   toes: [38, 24],
   dorsi: 34,
   fold: 0.275,
+  /** How much lower its hands shut on its killer's arms (Figure.clenchL), metres. */
+  grip: 0.055,
 } as const;

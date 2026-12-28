@@ -47,8 +47,22 @@ export interface Figure {
   hangR?: Track;
   /** Added to the right foot's place, its knee's way and its toes' bend back (degrees) on a xeno's bones, over what fits every move to them (data.ts XENO_FIT). */
   xeno?: { footR: Track; kneeR: Track; toeR: Track };
+  /** His hands shut on something. */
+  clenchL?: Clench;
+  clenchR?: Clench;
+  /** Added to the pelvis's and the hands' places where his joints are drawn on a Hunter's longer bones, which carry the hands past what they hold; and, instead of the figure's, the ways his elbows point and how his hands are shut. */
+  hunter?: Pick<Figure, 'handL' | 'handR' | 'elbowL' | 'elbowR' | 'clenchL' | 'clenchR'> & {
+    hips: Track;
+  };
   /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
   effort?: Track;
+}
+
+/** A hand shut on something, on the stage: the ways its back faces and its fingers point, and by how much it is, 0 to 1. */
+export interface Clench {
+  back: Track;
+  finger: Track;
+  on: Track;
 }
 
 /**
@@ -60,6 +74,10 @@ export interface Lay {
   palm: Track;
   back: Track;
   finger: Track;
+  /** On another kin's head, how much farther out, up and back the palm lies than on a man's, from nothing where it is `from` metres off its middle to the whole at `out`. */
+  wide?: { from: number; out: number } & Partial<
+    Record<Kin, readonly [out: number, up: number, back: number]>
+  >;
 }
 
 /** A limb of the killer's held on a joint of the foe's as drawn, by the share `on`: the root joint of the limb, the foe's joint, how far off it (a track where the hand travels on him), or how a hand is laid on it. */
@@ -158,6 +176,8 @@ export interface Move {
   hilt?: Hilt;
   /** How far the foe's mouth is open on a cry, 0 to 1. */
   cry?: Track;
+  /** The tick a cigar falls from the foe's lips on (dropped() in played.ts), in a move that opens them while he lives. */
+  spits?: number;
   /**
    * The tick the foe's neck breaks on, in a move that leaves him his head: it stays on, whole and with
    * its eyes open, where the host tells it burst (LIMB.BURST; keeps() in played.ts), and neck and
@@ -169,6 +189,8 @@ export interface Move {
   /** How far he is thrown, his whole body on past his feet, metres from his killer's way: as far as the map leaves him room (room.ts). */
   fly?: Track;
   trophy?: Trophy;
+  /** Over 0 while his hands are round the foe: they are drawn in the scene's depth, what is behind him hidden, as steel in him is. */
+  round?: Track;
   /** The tick the killer goes back to his own pose and view from, if he stands still: SEEN.STAY and LED.OUT unless told. */
   stay?: number;
   /** Where a dead xeno's tail comes to rest (its Lash), when SEEN.TRAIL does not suit how he lies. */

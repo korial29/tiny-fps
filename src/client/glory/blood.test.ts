@@ -6,6 +6,7 @@ import { KILL, LED } from './data';
 import { createGlory } from './glory';
 import { force, MOVES } from './moves';
 import type { Arm } from './types';
+import { THREE } from './crush/data/beats';
 import { SKULL } from './stomp/data/beats';
 
 const player = (o: Partial<PlayerState>) =>
@@ -63,6 +64,13 @@ describe('the blood of a kill in its killer’s eyes', () => {
     expect(sum(n.slice(0, SKULL))).toBe(0);
     expect(sum(n.slice(SKULL, KILL))).toBe(8);
     expect(sum(n.slice(KILL, KILL + 4))).toBe(165);
+  });
+
+  it('bleeds a little in the squeeze of the crush, and bursts between the palms, not before', () => {
+    const n = shed('crush');
+    expect(sum(n.slice(0, THREE))).toBe(0);
+    expect(sum(n.slice(THREE, KILL))).toBe(8);
+    expect(sum(n.slice(KILL, KILL + 4))).toBe(160);
   });
 
   it.each(MOVES)('never has more drops in the air than the tracer keeps in the $name', m => {

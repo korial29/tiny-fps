@@ -7,7 +7,7 @@ import { arc, ik, reach, shrug } from '../body/reach';
 import { seat } from '../body/wield';
 import { inv } from '../body/constants';
 import { frame } from '../gait/maths';
-import { add, basis, cross, mix, sub, unit } from '../mesh';
+import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import {
   IDENTITY,
@@ -53,6 +53,8 @@ const bent = ([b, t, r]: number[]): Quat =>
 export interface Rooted {
   /** Turned to his killer (the foe) rather than the way of the stage. */
   back: boolean;
+  /** His joints are drawn on a Hunter's bones (Figure.hunter). */
+  tall?: boolean;
   /** What Figure.hips is moved by on the stage. */
   shift?: readonly number[];
   /** The root of the neck in the world, where the pose hangs from it and not from Figure.hips. */
@@ -77,7 +79,7 @@ export const figure = (
   g: Stage,
   base: Pose,
   v: number,
-  { back, shift, neck, held }: Rooted,
+  { back, tall, shift, neck, held }: Rooted,
 ): Pose => {
   const n0 = back ? 20 : 0;
   /** On a xeno's bones: its longer thighs and feet as it kneels. */
@@ -116,10 +118,11 @@ export const figure = (
   if (neck) {
     q.at = add(q.at, sub(neck, solve(q).pos[J.NECK]));
   } else {
+    const more = tall && fig.hunter ? at(fig.hunter.hips, e) : [0, 0, 0];
     const to = sub(
       spot(
         g,
-        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0)),
+        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0) + more[i]),
       ),
       g.o,
     );
@@ -149,6 +152,17 @@ export const figure = (
     own(J.ARM_L, fig.handL, LOOSE.hand, 31),
     own(J.ARM_R, fig.handR, LOOSE.hand, 34),
   ];
+  if (tall && fig.hunter) {
+    way(g, at(fig.hunter.handL, e)).forEach((v, i) => (toL[i] += v));
+    way(g, at(fig.hunter.handR, e)).forEach((v, i) => (toR[i] += v));
+  }
+  // On a xeno, whose head is held lower, the arms he shuts his hands on are lower too.
+  for (const [to, shut] of [
+    [toL, fig.clenchL],
+    [toR, fig.clenchR],
+  ] as const) {
+    to[1] -= fit && shut ? XENO_FIT.grip * at(shut.on, e)[0] : 0;
+  }
   shrug(q, s, J.ARM_L, toL);
   shrug(q, s, J.ARM_R, toR);
   // The shoulders give on their own too, not only with their arm's reach.
@@ -161,9 +175,10 @@ export const figure = (
   }
   s = solve(q);
   const rests = q.rest ?? RESTS[0];
+  const bones = (tall && fig.hunter) || fig;
   for (const [root, to, bend, roll, palm, sd] of [
-    [J.ARM_L, toL, fig.elbowL, fig.rollL, fig.palmL, -1],
-    [J.ARM_R, toR, fig.elbowR, fig.rollR, fig.palmR, 1],
+    [J.ARM_L, toL, bones.elbowL, fig.rollL, fig.palmL, -1],
+    [J.ARM_R, toR, bones.elbowR, fig.rollR, fig.palmR, 1],
   ] as const) {
     const a = s.pos[root];
     const [, on = 0, joint, turned, laid] = held?.(root) ?? [];
@@ -180,6 +195,14 @@ export const figure = (
     const flat = palm ? at(palm, e)[0] : 0;
     if (laid) {
       hand = wristed(slerp(hand, laid, on), v2, sd);
+    }
+    const shut = sd < 0 ? bones.clenchL : bones.clenchR;
+    const firm = shut ? at(shut.on, e)[0] : 0;
+    if (firm > 0) {
+      const u = unit(way(g, at(shut!.back, e)));
+      const f = way(g, at(shut!.finger, e));
+      const grip = frame(mix([0, 0, 0], u, sd), unit(sub(f, mix([0, 0, 0], u, dot(f, u)))));
+      hand = wristed(slerp(hand, grip, firm), v2, sd);
     }
     if (flat > 0) {
       // On the floor, on its fingers more than its heel, them ahead of him and a little out.

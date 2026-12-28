@@ -1156,6 +1156,23 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   `glory-stomp`, `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-stomp-by-hunter`;
   moves `stompkill` and `stompfoe`. The sweep, the boot on the
   skull and the crush have sounds of their own (`sfx/gore/`, below).
+  `crush` (the user, 2026-12-27, after DOOM 2016): the right palm claps on his skull at
+  tick 12, the left at 15, and pull him down and in to 24; he hangs from them on legs
+  that give, face up at the lens, screaming, his hands clawing at the arms. The squeeze
+  comes in uneven surges (35, 51, 67), eases to gather at 79, is on at 86, and the head
+  bursts at 88; the palms meet at 91 and part at 98, and he goes down on his rump at 106,
+  on his back at 117. `crush/crush.test.ts` holds a palm on each side of the skull at every
+  tick of the clamp, the face clear and the palms together after the burst, in both views.
+  `Move.round` draws the killer's body in the scene's depth while his hands are round the
+  head, as a blade in it does (`amid`), so the fingers go behind it. `Figure.hunter` moves
+  the pelvis, the hands and the elbows of a foe drawn on a Hunter's bones. The palms lie
+  forward on the skull, thumbs along the cheekbones, so that his killer sees his own fingers
+  on both sides; `Lay.wide` puts them farther out and forward on a Hunter's helmet and a
+  xeno's head. `Figure.clenchL` and `clenchR` turn the foe's hands to shut on the forearms
+  that hold him (one slips at 40, the other at 56, not a Hunter's). `Move.spits` is the tick
+  a foe's cigar drops from his lips, tumbling for half a second (`SPIT`). Targets `glory-crush`,
+  `-ninja`, `-hunter`, `-xeno` (the foe) and `glory-crush-by-hunter`; moves `crushkill`
+  and `crushfoe`. It has sounds of its own (`sfx/gore/`, below).
   The move's `spurts` are its blood, in the tracer's own drops (`Tracer.gore()`,
   192 at most; `near` keeps them big at the lens).
   The banner "glory kill!" and the kill's mark on the crosshair wait for the
@@ -1229,6 +1246,10 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   The stomp's are there too: `GLORY_SWEEP`, the boot hooking his shins; `GLORY_BOOT` as the
   sole lands on his head, and `GLORY_CRUSH` on the kill, 2 ticks on: one blow heard, in two
   sounds, so that the skull never gives before the host's kill bursts it.
+  The crush's too: `GLORY_CLAP`, both palms 3 ticks apart; `GLORY_CREAK`, his skull over the
+  whole squeeze, cued on tick 28, a surge of it on each of the move's; his scream through a jaw
+  held shut, `GLORY_STRAIN` then `GLORY_SQUEAL` (`voices.ts`), fit for any foe and shut off before
+  the kill in the lowest voice (0.9); then `GLORY_CRUSH`.
 - The two executions are loose and human (the user, 2026-12-03: they were too
   stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
   the killer's back on keys: rounded as he coils and strikes, arched under the

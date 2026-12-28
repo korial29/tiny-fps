@@ -7,13 +7,13 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { clamp } from '../../shared/maths/clamp';
 import type { PlayerState } from '../../shared/types';
 import { isDictator } from '../dictator/state';
-import { add, sub } from '../mesh';
+import { add, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, rest, solve } from '../rig';
-import type { Pose } from '../rig';
+import { JOINT as J, axis, mul, rest, solve, turn } from '../rig';
+import type { Pose, Quat } from '../rig';
 import type { Lash } from '../xeno/tail';
 import { drift, fateOf } from '../xeno/feast/flex';
-import { KILL, LED, LOOSE, SEEN } from './data';
+import { KILL, LED, LOOSE, SEEN, SPIT } from './data';
 import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
 import { holding } from './grip';
@@ -57,6 +57,8 @@ export interface Played {
   gone: Vec3;
   /** How far the killer is back in his own pose after it, 0 to 1. */
   out: number;
+  /** Where the foe's lips were, his head turned so, as his cigar left them (Move.spits). */
+  lips?: { at: Vec3; q: Quat };
   /** The drops each spurt has let out. */
   shed: number[];
   /** The foe's head off his body, on the kill's tick (Move.trophy); and the tick its killer let go of it, on its foe's side. */
@@ -169,7 +171,7 @@ export const trophyAt = (k: Played | undefined, own: Pose, drawn?: Drawn): Held 
   if (!k || k.killer || !k.move.trophy || !k.from || k.cut !== undefined || k.dropped) {
     return undefined;
   }
-  k.head ??= headOf(foeLaid(own, { ...k, e: KILL }, 1), drawn);
+  k.head ??= headOf(foeLaid(own, { ...k, e: KILL }, 1, !!drawn), drawn);
   return carried(k.move, k.e, k.g, k.head, k.gone);
 };
 
@@ -183,6 +185,26 @@ export const keeps = (k: Played | undefined): boolean =>
 /** From the tick his neck breaks, or his kill where it is whole: he stares, and his cigar is gone. */
 export const snapped = (k: Played | undefined): boolean =>
   keeps(k) && k!.e >= (k!.move.snapped ?? EXEC.TICKS);
+
+/** The cigar is out of the mouth of the foe of `k`: spat (Move.spits) or his head snapped. */
+export const spat = (k: Played | undefined): boolean =>
+  snapped(k) || (!!k && !k.killer && k.cut === undefined && k.e >= (k.move.spits ?? Infinity));
+/**
+ * While the cigar of the foe of `k` falls: the place and the turn of a head that would hold it there; his own is at
+ * `at`, turned by `q`.
+ */
+export const falling = (k: Played | undefined, at: Vec3, q: Quat): [Vec3, Quat] | undefined => {
+  const t = k && spat(k) && k.move.spits !== undefined ? (k.e - k.move.spits) / TICK_HZ : -1;
+  if (t < 0 || t > SPIT.gone) {
+    return undefined;
+  }
+  // From where his lips were as it left them, not with his head on.
+  const from = (k!.lips ??= { at: add(at, turn(q, SPIT.lips)), q: [...q] });
+  const [x, y, z] = turn(from.q, SPIT.way);
+  const rot = mul(axis(unit(turn(from.q, SPIT.about)), SPIT.spin * t), from.q);
+  const spot = add(from.at, [x * t, y * t - 0.5 * SPIT.pull * t * t, z * t]);
+  return [sub(spot, turn(rot, SPIT.lips)), rot];
+};
 
 /** `k` is its killer's, whose weapon stays in his hand: the host's own cuts are not drawn over the move. */
 export const wielding = (k: Played | undefined): boolean => !!k?.killer && armed(k.move);
@@ -206,16 +228,17 @@ export const before = (own: Pose, k: Played): Pose =>
     ? { ...k.was, at: own.at, yaw: own.yaw }
     : own;
 
-/** The foe's own pose with the move's laid over it. */
+/** The foe's own pose with the move's laid over it, `tall` where he is drawn on a Hunter's bones. */
 export const foeLaid = (
   own: Pose,
   { move, g, e, fate, room }: Pick<Played, 'move' | 'fate' | 'e' | 'g' | 'room'>,
   w: number,
+  tall = false,
 ): Pose => {
   const o = move.fly ? add(own.at, way(g, [0, at(move.fly, e)[0] * room, 0])) : own.at;
   return blended(
     own,
-    figure(move.foe, Math.min(e, LED.LIES), { ...g, o }, own, fate, { back: true }),
+    figure(move.foe, Math.min(e, LED.LIES), { ...g, o }, own, fate, { back: true, tall }),
     w,
   );
 };
@@ -234,16 +257,16 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     return own;
   }
   if (!k.killer) {
-    return foeLaid(own, k, w);
+    return foeLaid(own, k, w, !!drawn);
   }
   const { move, fate, e, g } = k;
   const base = rest(g.o, g.yaw + Math.PI);
-  const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1);
+  const laid = foeLaid(k.bones ? { ...base, rest: k.bones } : base, k, 1, !!k.drawn);
   const on = solve(laid);
   const his = [...(k.drawn?.(on, laid) ?? on.pos)];
   if (headless(move, e)) {
     // It is in his hand, no longer on the body.
-    k.head ??= headOf(foeLaid(laid, { ...k, e: KILL }, 1), k.drawn);
+    k.head ??= headOf(foeLaid(laid, { ...k, e: KILL }, 1, !!k.drawn), k.drawn);
     const off = carried(move, e, g, k.head, k.gone);
     [his[J.HEAD], on.rot[J.HEAD]] = [off.at, off.q];
   }
@@ -273,7 +296,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
         if (!t) {
           return undefined;
         }
-        const [to, hand] = holding(t, e, g, { pos: his, rot: on.rot }, size);
+        const [to, hand] = holding(t, e, g, { pos: his, rot: on.rot, kin }, size);
         return [add(to, past[i]), at(t.on, e)[0], undefined, undefined, hand];
       },
     });
@@ -283,7 +306,7 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
     grasp?.[0].forEach((c, i) => (wide[i] += (c - got[J.HAND_L][i]) * grasp[1]));
     meets.forEach((t, i) => {
       // Of the runner's hand or foot sent there, only its share goes to the foe: the same of the gap.
-      const gap = sub(holding(t, e, g, { pos: his, rot: on.rot }, size)[0], got[t.limb + 2]);
+      const gap = sub(holding(t, e, g, { pos: his, rot: on.rot, kin }, size)[0], got[t.limb + 2]);
       past[i] = add(past[i], gap.map(c => c * at(t.on, e)[0]) as Vec3);
     });
     q = pose();

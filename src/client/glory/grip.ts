@@ -1,5 +1,6 @@
 // A hand laid on the foe (types.ts Lay): its palm on a spot of the joint it holds and its fingers
 // along him, in that joint's own frame, so that it goes with him however he turns.
+import { clamp } from '../../shared/maths/clamp';
 import { frame } from '../gait/maths';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -9,7 +10,7 @@ import { CROWN, PALM, TALLER } from './data';
 import { held } from './figure';
 import type { Stage } from './figure';
 import { at, offOf } from './track';
-import type { Touch } from './types';
+import type { Kin, Touch } from './types';
 
 const ZERO: Vec3 = [0, 0, 0];
 
@@ -29,7 +30,7 @@ export const holding = (
   t: Touch,
   e: number,
   g: Stage,
-  foe: { pos: readonly Vec3[]; rot: readonly Quat[] },
+  foe: { pos: readonly Vec3[]; rot: readonly Quat[]; kin?: Kin },
   size = 1,
 ): [Vec3, Quat | undefined] => {
   const joint = foe.pos[t.joint];
@@ -55,6 +56,12 @@ export const holding = (
   const rot = frame(mix(ZERO, back, t.limb === J.ARM_R ? 1 : -1), finger);
   const palm = mix(ZERO, at(t.lay.palm, e) as Vec3, size);
   palm[1] += up;
+  const more = t.lay.wide?.[foe.kin ?? 'man'];
+  if (more) {
+    const [x] = at(t.lay.palm, e);
+    const w = clamp((Math.abs(x) - t.lay.wide!.from) / (t.lay.wide!.out - t.lay.wide!.from), 0, 1);
+    [Math.sign(x), 1, 1].forEach((d, i) => (palm[i] += d * w * more[i]));
+  }
   const spot = add(joint, own(palm));
   return [sub(spot, palmAt(t.limb, ZERO, rot)), rot];
 };

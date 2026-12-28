@@ -1,3 +1,4 @@
+import type { BroodSight } from './caves/types';
 import type { Kit } from '../kit';
 import type { Vec3 } from '../nav';
 import type { Cloud } from '../ninja/clouds';
@@ -76,6 +77,8 @@ export interface Sight {
   boss?: BossSight;
   /** A commander's order (bot/order.ts, the tactics page): its goal instead of the flags'. Absent, none. */
   order?: Order;
+  /** One of the caves' brood: whether it may go up a wall now, and come down on him off a ceiling or a wall (bot/caves/). Absent, none. */
+  brood?: BroodSight;
   /** An infiltration's guard: where he goes, how, and where he looks (bot/infiltration/). Absent, none. */
   guard?: GuardSight;
 }

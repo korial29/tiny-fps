@@ -223,6 +223,7 @@ export const waving = {
               run: kit.run * f,
               sprint: kit.sprint * f,
               accel: kit.accel * f,
+              ...(this.world.def.caves ? { ceiling: true as const } : {}),
             };
       paced.set(key, out);
     }

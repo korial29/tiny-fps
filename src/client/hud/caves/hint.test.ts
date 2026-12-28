@@ -33,6 +33,8 @@ const at = (part: Part, over: Partial<CavesWire> = {}): CavesWire => ({
   held: false,
   scene: -1,
   t: 0,
+  diver: 255,
+  dive: 0,
   ...over,
 });
 

@@ -5,18 +5,17 @@ import { Bot } from '../bot';
 import { BROOD_UP, CAVES_SKILL, SCENE_TICKS, SKIP_AFTER, SQUAD } from '../caves/data';
 import { frozen, has, inZone, plus } from '../caves/state';
 import { PART } from '../caves/types';
-import type { Lair } from '../caves/types';
-import { PLAYER_H, TICK_HZ } from '../constants/core';
+import { TICK_HZ } from '../constants/core';
 import { respawn } from '../physics';
-import { holdAt } from '../physics/probe';
-import { enter } from '../physics/state';
 import type { Room } from '../room';
 import { NEUTRAL_COLOR, XENOS, XENO_ROT } from '../survival';
 import { KIND, RISE, ZOMBIE_NAME } from '../survival/crawler/data';
 import { isZombie } from '../survival/crawler/kits';
 import { unmask } from '../survival/crawler/zombie';
-import { EV, KEY, MODE } from '../types';
+import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
+import { warn } from './caves/aloft';
+import { roused, settle, vacant, wake } from './caves/lairs';
 import type { Player } from './shared';
 
 /** The keys that are a move of his own: not the weapon's choice, which his page sends from behind its menu. */
@@ -106,9 +105,11 @@ const dismiss = (room: Room, out: readonly Player[]): void => {
 
 /** The room's bots when someone joins or leaves, or a match starts (Room.fill()): none but an ambush's. */
 export const tend = (room: Room): void => {
-  const { runs } = room.ctf.caves!;
+  const caves = room.ctf.caves!;
+  const { runs } = caves;
   if (!room.size || !runs.some(r => r.on)) {
     dismiss(room, broodOf(room));
+    caves.forget();
   }
 };
 
@@ -125,24 +126,6 @@ const recall = (room: Room, man: Player): void => {
   room.roster();
 };
 
-/** Where one of the brood starts from the lair `l`: on the floor, holding to its wall, or dropping off the ceiling. */
-const settle = (room: Room, p: PlayerState, { at: [x, y, z], yaw, on }: Lair): void => {
-  const f = Math.fround;
-  Object.assign(p, { x: f(x), y: f(on === 'ceiling' ? y - PLAYER_H : y), z: f(z), yaw: f(yaw) });
-  Object.assign(p, { vx: 0, vy: 0, vz: 0 });
-  if (on === 'floor') {
-    return;
-  }
-  const [side] = [1, 2, 3, 4]
-    .flatMap(k => {
-      const hold = on === 'wall' ? holdAt(p, room.world, k) : undefined;
-      return hold ? [{ k, gap: hold.gap }] : [];
-    })
-    .sort((a, b) => a.gap - b.gap);
-  enter(p, side ? MODE.CLING : MODE.AIR);
-  p.wall = side?.k ?? 0;
-};
-
 /** A body for one more of the brood: a new one, else the longest fallen whose acid is gone; none while the room is full. */
 const bodyFor = (room: Room): Player | undefined => {
   if (room.players().length < room.rules.maxPlayers) {
@@ -155,31 +138,29 @@ const bodyFor = (room: Room): Player | undefined => {
     .sort((a, b) => lain(b) - lain(a))[0];
 };
 
-/** One more of ambush `i` in, from its next lair: false when the room has no body for it. */
-const bring = (room: Room, i: number): boolean => {
+/** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
+const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
   const { kind, lairs } = caves.state.def.ambushes[i];
-  const run = caves.runs[i];
   const p = bodyFor(room);
   if (!p) {
-    return false;
+    return undefined;
   }
   unmask(room, p);
   if (kind === 'crawler') {
     p.info.kind = KIND.CRAWLER;
   } else if (kind === 'zombie') {
-    Object.assign(p.info, SQUAD[run.sent % SQUAD.length]);
+    Object.assign(p.info, SQUAD[k % SQUAD.length]);
     Object.assign(p.info, { name: ZOMBIE_NAME, kind: KIND.ZOMBIE, color: NEUTRAL_COLOR });
   }
   respawn(p.state, room.world, XENOS, room.kit(p));
-  settle(room, p.state, lairs[run.sent % lairs.length]);
+  settle(room.world, p.state, lairs[k % lairs.length], kind);
   // A zombie of the squad gets up from the floor, as one of the latch's does.
   p.state.rise = kind === 'zombie' ? RISE * TICK_HZ : 0;
   p.bot = new Bot(p.info.id, room.rules.botSkill ?? CAVES_SKILL);
   room.rots.delete(p.info.id);
   caves.owner.set(p.info.id, i);
-  run.sent++;
-  return true;
+  return p;
 };
 
 /** The ambushes whose zone he steps into start, those under way send their next, and one all dead is over. */
@@ -192,20 +173,33 @@ const spring = (room: Room, man: PlayerState): void => {
     if (has(state.done, i)) {
       return;
     }
-    if (!run.on && a.part <= state.part && inZone(a.on, man)) {
+    if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
       Object.assign(run, { on: true, sent: 0, next: room.ticks });
+      wake(caves, i);
     }
     if (!run.on) {
+      const k = a.part <= state.part ? vacant(caves, i, man) : -1;
+      const p = k >= 0 && bring(room, i, k);
+      if (p) {
+        caves.waiting.add(p.info.id);
+        // It takes no step: its spawn is not to be read each tick as a fall off the map.
+        p.state.ev = 0;
+        run.early = plus(run.early, k);
+        came = true;
+      }
       return;
     }
-    while (
-      run.sent < a.count &&
-      room.ticks >= run.next &&
-      broodOf(room).filter(alive).length < BROOD_UP &&
-      bring(room, i)
-    ) {
-      run.next = room.ticks + Math.round(a.every * TICK_HZ);
-      came = true;
+    while (run.sent < a.count) {
+      // One that waited there is in already.
+      if (!has(run.early, run.sent)) {
+        const free = broodOf(room).filter(alive).length < BROOD_UP;
+        if (room.ticks < run.next || !free || !bring(room, i, run.sent)) {
+          break;
+        }
+        run.next = room.ticks + Math.round(a.every * TICK_HZ);
+        came = true;
+      }
+      run.sent++;
     }
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
@@ -245,6 +239,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (!man) {
     return;
   }
+  warn(room, players);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
     recall(room, man);

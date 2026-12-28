@@ -12,7 +12,8 @@ import { noise3 } from '../skin';
 import { crystals, moss, mushroom, roots, shelf } from './growth';
 import { bones, claws, kit, web } from './remains';
 import type { Spot } from './spot';
-import { column, drip, puddle, rubble } from './stones';
+import { column, drip, rubble } from './stones';
+import type { Pool } from '../rock/pools';
 
 interface Site {
   at: Float32Array;
@@ -21,7 +22,9 @@ interface Site {
   lamps: readonly Lamp[];
   slot: (t: Tint) => number;
   /** The tile a place is in (render/detail/steps.ts). */
-  tile: (x: number, z: number) => Step;
+  tile: (at: Vec3) => Step;
+  /** The still pools it comes upon, for the rock to carry (rock/pools.ts). */
+  pools: Pool[];
 }
 
 /** What a place is like. */
@@ -71,7 +74,7 @@ const lit = (s: Spot, dice: number, { by, near, hue }: Mood, side: boolean, free
   return false;
 };
 
-const floor = (s: Spot, dice: number, mood: Mood) => {
+const floor = (s: Spot, dice: number, mood: Mood, pools: Pool[]) => {
   const { wet, dead } = mood;
   const free = KEEP.every(k => far(k, s.p) > CLEAR);
   const side = walled(s.p, 0.55);
@@ -94,7 +97,13 @@ const floor = (s: Spot, dice: number, mood: Mood) => {
   } else if (dead > 0.42 && dice < 0.04) {
     bones(s);
   } else if (wet > 0.42 && dice < 0.035 && s.n[1] > 0.93) {
-    puddle(s, 0.3 + 0.45 * s.r(70));
+    pools.push({
+      p: s.p,
+      r: 0.3 + 0.45 * s.r(70),
+      long: 6.28 * s.r(13),
+      a: s.r(14) * 6,
+      b: s.r(15) * 6,
+    });
   } else if (wet < 0.05 && dice > 0.965) {
     rubble(s, 0.03 + 0.04 * s.r(71));
   }
@@ -141,10 +150,11 @@ export function* dress({
   lamps,
   slot,
   tile,
+  pools,
 }: Site): Generator<undefined, void, undefined> {
   const spot = (p: Vec3, up: Vec3, l: number, seed: number): Spot => ({
-    out: tile(p[0], p[2]).near,
-    big: tile(p[0], p[2]).bare,
+    out: tile(p).near,
+    big: tile(p).bare,
     p,
     n: up,
     l,
@@ -201,7 +211,7 @@ export function* dress({
     };
     const s = spot(p, up, light[i], i);
     if (up[1] > 0.6) {
-      floor(s, s.r(0), mood);
+      floor(s, s.r(0), mood, pools);
     } else if (up[1] < -0.55) {
       roof(s, s.r(0), mood);
     } else if (Math.abs(up[1]) < 0.45) {

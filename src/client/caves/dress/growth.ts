@@ -2,7 +2,8 @@
 import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
-import { across, add, crystal, glowing, matt, times, turned } from './shapes';
+import { CUSHION } from '../rock/data';
+import { across, add, crystal, glowing, matt, rocky, times, turned } from './shapes';
 import type { Ring } from './shapes';
 import type { Spot } from './spot';
 
@@ -99,7 +100,7 @@ export const moss = (s: Spot, r: number, hue?: Vec3) => {
         [add(at, s.n, k * 0.5), 0],
       ],
       6,
-      matt(s.slot('moss'), s.l * (0.9 + 0.3 * s.r(98 + i)), TEX.STONE),
+      rocky(s.slot('moss'), s.l * (0.9 + 0.3 * s.r(98 + i)), CUSHION),
       { rough: 0.2, seed: e },
     );
   }
@@ -137,7 +138,7 @@ export const roots = (s: Spot, len: number) => {
       ],
       0.026 * (1 - 0.75 * t),
     ]);
-    turned(s.out, rings, 4, matt(s.slot('root'), s.l, TEX.STONE), { seed: i });
+    turned(s.out, rings, 4, rocky(s.slot('root'), s.l), { seed: i });
   }
 };
 

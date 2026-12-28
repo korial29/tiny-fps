@@ -73,6 +73,11 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - Light tells the way: moss and mushrooms on the way on, crystals in the big rooms, daylight at the end.
 - First a blockout: true sizes, routes, ambush places and a first rock shape; the scenery after the user's play.
 
+The rock and the water are drawn by the caves' own shader code (`src/client/caves/rock/`): the grain, strata, cracks,
+damp and moss are worked out from the point in space, so nothing stretches; the pools are part of the rock's skin; the
+stream and its fall are one sheet blended in two passes (`stream.ts`, `water.ts`); the mist lies in the boxes of
+`MISTS`. `npm run shots -- --target caves-foes --pixel` shows whether a xenomorph stands out of the dark.
+
 ## Lots
 
 1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).

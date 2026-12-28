@@ -174,8 +174,8 @@ export const SKIN = {
   dark: 0.6,
   fine: 6.8,
 } as const;
-/** The small pieces (dress/): metres a side of their tiles, and from the eye within which they are drawn; the large ones always are. */
-export const NEAR = { tile: 9, reach: 26, end: 26 } as const;
+/** The small pieces (dress/): metres a side of their tiles, metres up of one floor of them, and from the eye within which they are drawn; the large ones always are. */
+export const NEAR = { tile: 9, floor: 8.5, reach: 26, end: 26 } as const;
 /** Metres a side of the squares it is cut in, so that only those in view are drawn. */
 export const TILE = 14;
 

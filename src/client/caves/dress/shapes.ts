@@ -1,6 +1,8 @@
 // The shapes of what grows and lies in the caves: tubes and domes turned round a bent line, faceted lumps, crystals.
+import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { cross, sub, unit } from '../../mesh';
+import { PIECE } from '../rock/data';
 
 /** What a point of a piece shows, by how far along (0 to 1) and round (0 to 1) it is: u, v, texture and w (mesh.ts). */
 export type Coat = (
@@ -12,6 +14,11 @@ export type Coat = (
 export const matt =
   (slot: number, light: number, tex: number): Coat =>
   (_, __, p) => [p[0] + p[2], p[1] + p[2] * 0.3, tex, 2 * slot + Math.max(0, Math.min(1.9, light))];
+/** The rock's own coat (rock/glsl.ts), worked out from the point's place: a piece of stone in the tint `slot`, or a cushion of moss (`kind`). */
+export const rocky = (slot: number, light: number, kind = PIECE): Coat => {
+  const c = [0, kind, TEX.ROCK, 2 * slot + Math.max(0, Math.min(1.9, light))] as const;
+  return () => c;
+};
 /** Its own light, unlit: `a` at the start, `b` at the end, RGB. */
 export const glowing =
   (a: Vec3, b: Vec3): Coat =>

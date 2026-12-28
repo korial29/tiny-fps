@@ -39,8 +39,8 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   fort: { all: 588387, detail: 0 },
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
-  // 26 m of the eye only (client/caves/data.ts NEAR).
-  caves: { all: 2860734, detail: 0 },
+  // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).
+  caves: { all: 2864916, detail: 0 },
 };
 
 /**

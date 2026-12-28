@@ -1,7 +1,5 @@
-// The caves' small stones: dripstone up and down, columns, rubble, puddles.
-import { TEX } from '../../../shared/types';
-import type { Vec3 } from '../../mesh';
-import { add, chip, lump, matt, turned } from './shapes';
+// The caves' small stones: dripstone up and down, columns, rubble.
+import { add, chip, lump, rocky, turned } from './shapes';
 import type { Ring } from './shapes';
 import type { Spot } from './spot';
 
@@ -21,10 +19,10 @@ export const drip = (s: Spot, way: 1 | -1, len: number, r: number) => {
   const sides = r > 0.14 ? 8 : r > 0.07 ? 6 : 5;
   // A triangle has one tint (mesh.ts): the body, then its pale wet tip.
   const cut = n - 2;
-  const body = matt(s.slot(s.r(4) > 0.4 ? 'rock' : 'warm'), s.l, TEX.STONE);
+  const body = rocky(s.slot(s.r(4) > 0.4 ? 'rock' : 'warm'), s.l);
   const out = len > 0.6 ? s.big : s.out;
   turned(out, rings.slice(0, cut + 1), sides, body, o);
-  turned(out, rings.slice(cut), sides, matt(s.slot('pale'), s.l, TEX.STONE), o);
+  turned(out, rings.slice(cut), sides, rocky(s.slot('pale'), s.l), o);
 };
 
 /** A stalactite and its stalagmite grown into one, from the floor at `s` up `h` metres. */
@@ -42,43 +40,18 @@ export const column = (s: Spot, h: number, r: number) => {
     ];
   });
   const o = { rough: 0.12, seed: s.r(8) * 6 };
-  turned(s.big, rings, 9, matt(s.slot('warm'), s.l, TEX.STONE), o);
+  turned(s.big, rings, 9, rocky(s.slot('warm'), s.l), o);
 };
 
 /** Fallen stones: one of radius `r` and the chips it broke in. */
 export const rubble = (s: Spot, r: number) => {
   const t = s.slot(s.r(9) > 0.6 ? 'pale' : s.r(9) > 0.25 ? 'rock' : 'warm');
-  lump(s.out, s.p, s.n, r, matt(t, s.l, TEX.STONE), s.r(10));
+  lump(s.out, s.p, s.n, r, rocky(t, s.l), s.r(10));
   const n = 2 + Math.floor(s.r(11) * 4);
   for (let i = 0; i < n; i++) {
     const e = 6.28 * s.r(12 + i);
     const d = r * 1.1 + 0.3 * s.r(20 + i);
     const at = add(s.p, [Math.cos(e) * d, 0, Math.sin(e) * d]);
-    chip(s.out, at, s.n, 0.03 + r * 0.3 * s.r(30 + i), matt(t, s.l, TEX.STONE), s.r(40 + i));
+    chip(s.out, at, s.n, 0.03 + r * 0.3 * s.r(30 + i), rocky(t, s.l), s.r(40 + i));
   }
-};
-
-/** The middle of a pane of the glass texture: dark blue, the sky's own sheen on it (types.ts TEX.GLASS), no frame. */
-const WATER = [0.25, 0.25] as const;
-
-/** Still water in a hollow, about `r` wide: one flat dark sheet of an uneven outline, the rock rising through its edge. */
-export const puddle = (s: Spot, r: number) => {
-  const y = s.p[1] + 0.015;
-  const long = 6.28 * s.r(13);
-  const edge = Array.from({ length: 28 }, (_, i): Vec3 => {
-    const e = (6.28 * i) / 28;
-    const d =
-      r *
-      (1 +
-        0.35 * Math.cos(2 * (e - long)) +
-        0.16 * Math.sin(3 * e + s.r(14) * 6) +
-        0.07 * Math.sin(7 * e + s.r(15) * 6));
-    return [s.p[0] + Math.cos(e) * d, y, s.p[2] + Math.sin(e) * d];
-  });
-  const w = 2 * s.slot('wet') + Math.min(1.9, s.l * 0.6);
-  edge.forEach((a, i) => {
-    for (const p of [[s.p[0], y, s.p[2]], edge[(i + 1) % edge.length], a]) {
-      s.out.push(p[0], p[1], p[2], 0, 1, 0, ...WATER, TEX.GLASS, w);
-    }
-  });
 };

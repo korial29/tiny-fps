@@ -1,6 +1,6 @@
 // The caves' scenery (shared/caves/, docs/CAVES.md), loaded with its own chunk: the skin of rock over the brushes
 // (skin.ts), lit once at load (light.ts), and what grows and lies on it (dress/).
-import { carving, hash, spanAt } from '../../shared/caves/layout';
+import { carving, spanAt } from '../../shared/caves/layout';
 import { TINTS } from '../../shared/caves/map.data';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -13,59 +13,44 @@ import { NEAR, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
-import { noise3, reliefOf, skinOf } from './skin';
+import { CAVES_SHADER } from './rock/glsl';
+import { MOSS, POOL } from './rock/data';
+import { createPools } from './rock/pools';
+import type { Pool } from './rock/pools';
+import { streamOf } from './rock/stream';
+import { reliefOf, skinOf } from './skin';
+import { grain } from '../seraph/grain';
 
-/** The rock's tint at a point facing up by `up`. */
-const tintOf = (x: number, y: number, z: number, up: number): Tint => {
-  // Ragged at the edges, a triangle here and there on the other side.
-  const n =
-    noise3(x, y, z, 5, 21) +
-    0.45 * noise3(x, y, z, 1.4, 22) +
-    0.35 * (hash(Math.round(x * 16), Math.round(y * 16), Math.round(z * 16)) - 0.5);
-  // The stream's bed and the chasm's bottom are wet.
-  if ((y < 1.2 && z < -6 && z > -40) || (y < -3 && z > 14 && z < 34)) {
-    return up > 0.5 || n > 0.1 ? 'wet' : 'dark';
-  }
-  if (x > -17 && x < 9 && z > -11 && z < 15 && y > 16 && y < 25) {
-    return n > -0.15 ? 'nest' : 'dark';
-  }
-  if (up > 0.6 && n > 0.28) {
-    return 'film';
-  }
-  if (up > 0.6) {
-    return n < -0.3 ? 'rock' : 'warm';
-  }
-  return up < -0.5 ? (n > 0.3 ? 'rock' : 'dark') : n > 0.45 ? 'pale' : n > -0.25 ? 'rock' : 'dark';
-};
-
-/** A point of the rock as it is drawn: its place, how it faces, its light and how far its texture's lines wander. */
+/** A point of the rock as it is drawn: its place, how it faces, its light, how deep in a pool and how mossy it is (rock/glsl.ts). */
 interface Rock {
   p: Vec3;
   n: Vec3;
   l: number;
-  warp: number[];
+  pool: number;
+  moss: number;
 }
 
 /** A point of the skin broken in facets (reliefOf()): moved, leant, darker in a crack. */
-const broken = (p: Vec3, m: Vec3, light: number): Rock => {
+const broken = (p: Vec3, m: Vec3, light: number, pool: number, moss: number): Rock => {
   const l = Math.hypot(...m) || 1;
   const n = m.map(v => v / l) as Vec3;
   const [big, small] = [reliefOf(...p, SKIN.facet, 1), reliefOf(...p, SKIN.flake, 2)];
   const floor = n[1] > 0.7;
   const roof = Math.max(0, -n[1] - 0.5) * 2;
-  const k = floor ? 0.45 : 1;
+  // A pool lies on a flat floor.
+  const k = (floor ? 0.45 : 1) * (1 - POOL.flat * Math.min(1, pool));
   const out =
     SKIN.chip * k * (0.7 * big.out + 0.3 * small.out) - SKIN.roof * roof * Math.max(0, -big.out);
   const lean = [0, 1, 2].map(
     i => n[i] + k * (SKIN.lean * big.lean[i] + SKIN.leanSmall * small.lean[i]),
   ) as Vec3;
   const t = Math.hypot(...lean) || 1;
-  const warp = [noise3(...p, 7, 31) * 0.8, noise3(...p, 7, 32) * 0.8];
   return {
     p: p.map((v, i) => v + n[i] * out) as Vec3,
     n: lean.map(v => v / t) as Vec3,
     l: Math.min(1.9, light * (1 - SKIN.dark * k * Math.max(big.crack, 0.6 * small.crack))),
-    warp,
+    pool,
+    moss,
   };
 };
 
@@ -73,10 +58,7 @@ const broken = (p: Vec3, m: Vec3, light: number): Rock => {
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
-  const tints = Object.fromEntries(
-    Object.entries(TINTS).map(([k, t]) => [k, pal.findIndex(p => `${p}` === `${t}`)]),
-  ) as Record<Tint, number>;
-  const slot = (t: Tint) => tints[t];
+  const slot = (t: Tint) => pal.findIndex(p => `${p}` === `${TINTS[t]}`);
   yield;
   const { at, n, quads } = yield* skinOf(carving());
   const lamps = lampsOf();
@@ -89,6 +71,26 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       yield;
     }
   }
+  const steps = createSteps(NEAR.tile);
+  const pools: Pool[] = [];
+  // Two floors one over the other are two tiles, the upper one put aside: the rock hides one from the other.
+  const at3 = ([x, y, z]: Vec3) =>
+    steps.at(x, z + 40 * NEAR.tile * Math.floor((y + 10) / NEAR.floor));
+  yield* dress({ at, n, light, lamps, slot, tile: at3, pools });
+  yield;
+  // What each point of the skin carries beside its light.
+  const deep = createPools(pools);
+  const mossy = lamps.filter(l => l.glow.kind === 'moss');
+  const pool = Float32Array.from(light, (_, i) => (n[i * 3 + 1] > 0.6 ? deep(v3(at, i)) : 0));
+  const moss = Float32Array.from(light, (_, i) => {
+    const p = v3(at, i);
+    return mossy.reduce(
+      (k, { foot }) =>
+        Math.max(k, 1 - Math.hypot(foot[0] - p[0], foot[1] - p[1], foot[2] - p[2]) / MOSS.reach),
+      0,
+    );
+  });
+  yield;
   // By tile, so that a run of the vertices is a place (render/cells.ts).
   const tiles = new Map<string, number[]>();
   /** The list of the tile a point is in. */
@@ -108,11 +110,19 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     return s && s[1] - s[0] < SKIN.fine && y < s[0] + 5 ? 1 : 0;
   });
   yield;
+  const stone = 2 * slot('rock');
   for (let q = 0; q < quads.length; q += 4) {
     const ids = [0, 1, 2, 3].map(e => quads[q + e]);
     const cut = ids.some(i => fine[i]) ? 2 : 1;
-    const corner = ids.map(i => ({ p: v3(at, i), n: v3(n, i), l: light[i], f: fine[i] }));
-    const whole = corner.map(c => broken(c.p, c.n, c.l));
+    const corner = ids.map(i => ({
+      p: v3(at, i),
+      n: v3(n, i),
+      l: light[i],
+      f: fine[i],
+      pool: pool[i],
+      moss: moss[i],
+    }));
+    const whole = corner.map(c => broken(c.p, c.n, c.l, c.pool, c.moss));
     /** The rock at (a, b) of the face, 0 to 1 each way: on the straight line between moved corners where a coarse face may meet it. */
     const spot = (a: number, b: number): Rock => {
       const k = [(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b];
@@ -126,6 +136,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
         mix(i => corner[i].p),
         mix(i => corner[i].n),
         sum(i => corner[i].l),
+        sum(i => corner[i].pool),
+        sum(i => corner[i].moss),
       );
       return k.every((w, i) => !w || corner[i].f) ? r : { ...r, p: mix(i => whole[i].p) };
     };
@@ -133,25 +145,14 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       spot((i % (cut + 1)) / cut, Math.floor(i / (cut + 1)) / cut),
     );
     const mid = [0, 1, 2].map(k => corner.reduce((s, c) => s + c.p[k] / 4, 0)) as Vec3;
-    const face = [0, 1, 2].map(k => corner.reduce((s, c) => s + c.n[k] / 4, 0));
-    const [ax, ay, az] = face.map(Math.abs);
-    const [u, v] = ay > ax && ay > az ? [0, 2] : ax > az ? [2, 1] : [0, 1];
     const out = tile(mid);
-    let w = 0;
     for (let b = 0; b < cut; b++) {
       for (let a = 0; a < cut; a++) {
         const o = b * (cut + 1) + a;
         const ring = [o, o + 1, o + cut + 2, o, o + cut + 2, o + cut + 1];
         for (let e = 0; e < 6; e++) {
-          const { p, n: m, l, warp } = grid[ring[e]];
-          if (e % 3 === 0) {
-            const c = [0, 1, 2].map(
-              k => (p[k] + grid[ring[e + 1]].p[k] + grid[ring[e + 2]].p[k]) / 3,
-            ) as Vec3;
-            w = 2 * tints[tintOf(...c, face[1])];
-          }
-          // The texture's lines wander, so that its 2 m never shows.
-          out.push(...p, ...m, p[u] * 1.1 + warp[0], p[v] * 1.1 + warp[1], TEX.STONE, w + l);
+          const { p, n: m, l, pool: k, moss: g } = grid[ring[e]];
+          out.push(...p, ...m, k, g, TEX.ROCK, stone + l);
         }
       }
     }
@@ -159,8 +160,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       yield;
     }
   }
-  const steps = createSteps(NEAR.tile);
-  yield* dress({ at, n, light, lamps, slot, tile: steps.at });
+  const sea = yield* streamOf(lit);
   yield;
   const land: number[] = [];
   for (const k of [...tiles.keys()].sort()) {
@@ -169,5 +169,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     }
   }
   yield;
-  return { land, sky: [], dressing: laySteps(steps, NEAR), lamps: createLights(lamps) };
+  return {
+    land,
+    sky: [],
+    sea,
+    dressing: laySteps(steps, NEAR),
+    lamps: createLights(lamps),
+    grain: grain(),
+    shader: CAVES_SHADER,
+  };
 }

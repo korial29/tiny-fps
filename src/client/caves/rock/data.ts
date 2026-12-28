@@ -1,0 +1,48 @@
+// The numbers of the caves' rock and water as the shader draws them (glsl.ts, water.ts), drawn only.
+import type { Vec3 } from '../../mesh';
+
+/** What a rock vertex (TEX.ROCK) carries in v where the skin has its moss (0 to 1): a piece keeps its own tint, a cushion of moss is moss whole. */
+export const PIECE = -1;
+export const CUSHION = -2;
+
+/** The stream's layer (render/shader/frag.ts: under -4.5 a map's own code draws it; under -2.5 it casts no shadow). */
+export const STREAM = -5;
+/** The fall's mark in v on that layer: how far down it is, 0 to 1, less this. */
+export const FALL = -3;
+
+/** Metres a cell of each of the grain's octaves spans (glsl.ts), the largest first, and metres of relief each stands for. */
+export const GRAIN_AT = [
+  { cell: 0.085, high: 0.02 },
+  { cell: 0.031, high: 0.012 },
+  { cell: 0.011, high: 0.0036 },
+  { cell: 0.0042, high: 0.0012 },
+] as const;
+
+/** A still pool: how far past its water's edge the stone is wet, a share of its size. */
+export const POOL = { rim: 0.85, flat: 0.8 } as const;
+
+/** The moss over the rock near a moss light: metres it reaches from its foot. */
+export const MOSS = { reach: 4.2 } as const;
+
+/** Low mist over a hall's floor: its box, the height it thins over (m) and its share a metre. */
+export const MISTS: { min: Vec3; max: Vec3; high: number; thick: number }[] = [
+  { min: [-17, -5, 15], max: [8.5, 1, 33], high: 4.2, thick: 0.13 },
+  { min: [-17, 17, -10.5], max: [9, 19, 14.5], high: 1, thick: 0.15 },
+  // The spray at the fall's foot.
+  { min: [-28.5, 0.3, -28.4], max: [-22.2, 3, -22], high: 2.2, thick: 0.4 },
+];
+
+/** A halo round a glow: metres of its radius, how far under its light its middle is, and its strength. */
+export const HALO = { r: 1.7, down: 0.5, k: 0.2 } as const;
+
+/** The stream in its bed: its level (m), the box it is looked for in, and where the fall comes out of the west wall (z, half its width, its top). */
+export const RIVER = {
+  level: 0.42,
+  x: [-30, -4],
+  z: [-41, -5],
+  /** The fall's foot, x (stream.ts wallAt()). */
+  foot: -26,
+  fall: { z: -25.2, half: 1, top: 8.6 },
+  /** Where it runs out, under the rock. */
+  out: [-9.5, -13],
+} as const;

@@ -62,3 +62,9 @@ export const LIME = {
   ochre: [0.96, 0.8, 0.6],
   grey: [0.84, 0.88, 0.94],
 } as const;
+
+/**
+ * The lawns (dress/lawn.data.ts LAWNS; the user, 2026-12-28: bright green grass from wall to wall): the grass's dark
+ * and light patches, and the metres over which a round ends, eaten into by the rock's noise.
+ */
+export const LAWN = { dark: [0.13, 0.36, 0.06], light: [0.34, 0.66, 0.13], edge: 1.6 } as const;

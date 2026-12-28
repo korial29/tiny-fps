@@ -9,7 +9,7 @@ import { TEX } from '../../../shared/types';
 import { MAX_LIGHTS } from '../../render/lights';
 import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
-import { CUSHION, GRAIN_AT, HALO, LIME, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
+import { CUSHION, GRAIN_AT, HALO, LAWN, LIME, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
 import { FLY_GLSL } from '../day/flies';
 import { SUN_GLSL, SUN_LIT, beams } from '../day/rays';
 import { STREAM_GLSL } from './water';
@@ -46,7 +46,7 @@ ${SUN_GLSL}#endif
 
 /** The lights in the air (day/flies.ts), then the stream and its fall, shaded by their own code. */
 const OWN = `#ifdef CAVE
-float cw=0.,cd=0.,cm=0.;
+float cw=0.,cd=0.,cm=0.,lw=0.;
 ${FLY_GLSL}if(L<${f(STREAM + 0.5)})${STREAM_GLSL}
 #endif
 `;
@@ -75,7 +75,7 @@ float cl=smoothstep(.0008,.004,pw),bd=smoothstep(.38,.6,b0.x),be=bd*(1.-bd)*4.,f
 ch+=st*(cl*.05*bd+.03*fb*bs*b1.x);ct*=1.+st*(.22*(b0.y-.5)+.3*fb*bs*(b1.y-.5)-.08*be*bs);
 float c1=texture(Pl,wp*vec3(1,1.5,1)*${f(0.62 / PLATES)}).r,c2=texture(Pl,CQ*wp*${f(2.6 / PLATES)}).r,fc=1.-smoothstep(.3,1.,pw*30.),fd=(1.-smoothstep(.3,1.,pw*40.)),br=smoothstep(.4,.6,a0.w+.5*(a1.y-.5)),rg=.3+.7*smoothstep(.35,.65,a1.x+.3*(a2.w-.5));
 float k1=(1.-smoothstep(.0,.03+min(pw*.6,.02),c1))*smoothstep(.46,.6,a1.w+.5*(a2.x-.5))*(.3+.7*fc),k2=(1.-smoothstep(0.,.1,c2))*fd*br;
-ch+=cl*.045*br*min(c2,.55)*(1.-smoothstep(.3,1.,pw*12.))-cl*(.018*k1*fc+.004*k2);ct*=(1.-.16*k1)*(1.-.26*k2);
+ch+=cl*.02*br*min(c2,.55)*(1.-smoothstep(.3,1.,pw*12.))-cl*(.018*k1*fc+.004*k2);ct*=(1.-.16*k1)*(1.-.26*k2);
 ct*=1.+.16*(a0.z-.5)+.2*(a1.y-.5)+.26*(a2.y-.5);ch+=cl*.05*(1.-abs(2.*a2.z-1.))*(1.-smoothstep(.25,.7,pw*4.6));
 ${octave('float q=1.-1.6*abs(o.x-.5)-.3*o.y;', 'P', G1, 0.26)}
 ${octave('float q=1.-1.7*abs(o.x-.5)-.25*o.y;', 'CQ*P', G2, 0.42)}
@@ -90,9 +90,14 @@ c*=tn;
 cd=max(.75*smoothstep(.6,.74,cvg(vec3(P.x*.75,P.y*.16,P.z*.75)+.5*a0.xyz).x+.1*(a1.y-.5))*(1.-.55*max(up,0.)),lo*.8);
 float mo=C.y*(.45+.75*smoothstep(-.35,.7,up))*1.1+.75*(a1.x-.5)+.8*(a0.y-.5)+.35*(a2.x-.5);cm=smoothstep(.42,.66,mo);
 float po=C.x+(.2*(a1.z-.5)+.3*(a2.y-.5))*step(.01,C.x);cd=max(cd,.9*smoothstep(.1,.8,po));cw=smoothstep(.97,1.04,po);
+if(C.x<-.02)lw=smoothstep(.44,.52,-C.x+.42*(a1.x-.5)+.34*(a2.y-.5)+.4*(cvg(P*11.).x-.5)*(1.-smoothstep(.2,.6,pw*11.)))*smoothstep(.45,.7,up);
 }else cm=step(C.y,${f((PIECE + CUSHION) / 2)});
 if(cm>0.){float w=1.-smoothstep(.25,.7,pw*70.);vec4 o=cvg(P*34.),q=cvg(CQ*P*75.);float tf=.55*o.x+.45*mix(.5,q.y,w);
 c=mix(c,(sk>.5?mix(vec3(.8),${tone('moss')},.55+.45*a1.z):vec3(1))*vec3(.5,.52,.36)*(.3+1.3*tf)*(.8+.5*a1.w),cm);ch=mix(ch,ch*.4+.02*cm+.011*tf,cm);cd*=1.-.7*cm;}
+if(lw>0.){float w=1.-smoothstep(.2,.6,pw*46.),v=1.-smoothstep(.25,.7,pw*17.);vec2 gd=P.xz+.35*(a0.xy-.5)+.12*(a2.xz-.5);
+vec4 g1=cvg(vec3(gd.x*21.,gd.y*6.,3.)),g2=cvg(vec3(gd.x*7.+5.,gd.y*24.,9.)),g3=cvg(vec3(gd.x*58.,gd.y*17.,5.));float tf=mix(.5,.55*max(g1.x,g2.y)+.45*mix(.5,max(g3.x,g3.y),w),v);tf=clamp(.5+1.*(mix(cvg(P*26.).x,tf,.55*v)-.47)+.6*(cvg(CQ*P*9.).x-.5),0.,1.3);
+c=mix(c,mix(${v3(LAWN.dark)},${v3(LAWN.light)},clamp(smoothstep(.3,.7,a0.x+.35*(a1.w-.5)+.25*(a2.x-.5))+.5*(a2.w-.5),0.,1.))*(.3+1.2*tf)*(1.-.4*(1.-smoothstep(.5,1.,lw))),lw);
+ch=mix(ch,.3*ch+.045+.03*tf*v,lw);cd*=1.-lw;cm=max(cm*(1.-lw),0.);}
 c*=1.-.24*cd;h=mix(ch,.25*ch,max(cw,.55*cd));f*=1.-cw;t.a=1.;
 c=mix(c,c*vec3(.1,.3,.34),cw);
 }

@@ -15,7 +15,7 @@ export const FLY_GLSL = `if(L<${f(FLY.layer + 0.5)}){if(Z>1.5){o=vec4(0);return;
 vec3 w=N+${f(FLY.half * 0.55)}*vec3(sin(t.x)+.4*sin(t.y*2.7),sin(t.y+1.)+.4*sin(t.z*2.1),sin(t.z+2.)+.4*sin(t.x*3.1))/1.4-E,d=normalize(P-E);
 float z=dot(w,d),r=max(mix(${f(FLY.r)},${f(FLY.dust)},C.y),z*.0022),q=dot(w-d*z,w-d*z)/(r*r);if(q>30.||z<.8){o=vec4(0);return;}
 float k=C.w*mix(.35+.65*smoothstep(-.3,.9,sin(T*1.3+C.x*9.)),1.,C.y);
-o=vec4(mix(vec3(${FLY.color.map(f).join(',')}),vec3(${FLY.gold.map(f).join(',')}),C.y)*k*(exp(-q*1.6)*2.2+.16*(1.-C.y)*exp(-q*.14))*smoothstep(.8,2.5,z)*(1.-smoothstep(${f(FLY.far * 0.6)},${f(FLY.far)},z)),0);return;}
+o=vec4(mix(vec3(${FLY.color.map(f).join(',')}),vec3(${FLY.gold.map(f).join(',')}),C.y)*k*(exp(-q*1.6)*1.3+.16*(1.-C.y)*exp(-q*.14))*smoothstep(.8,2.5,z)*(1.-smoothstep(${f(FLY.far * 0.6)},${f(FLY.far)},z)),0);return;}
 `;
 
 /** A cube's six faces, two triangles each, as signs of its half side. */

@@ -18,6 +18,7 @@ import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { CAVES_SHADER } from './rock/glsl';
 import { MOSS, POOL } from './rock/data';
+import { lawnOf } from './rock/lawn';
 import { createPools } from './rock/pools';
 import type { Pool } from './rock/pools';
 import { streamOf } from './rock/stream';
@@ -146,7 +147,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     const [a, c] = [ring[0].p, ring[2].p];
     const out = tile(a.map((v, k) => (v + c[k]) / 2) as Vec3);
     for (const { p, n: m, l, pool: k, moss: g } of ring) {
-      out.push(...p, ...m, k, g, TEX.ROCK, stone + l);
+      // A lawn goes where a pool would, under zero (rock/glsl.ts); water stays water.
+      const grass = k > 0 || m[1] < 0.4 ? 0 : lawnOf(p);
+      out.push(...p, ...m, grass ? -grass : k, g, TEX.ROCK, stone + l);
     }
     if (q % 8000 === 0) {
       yield;

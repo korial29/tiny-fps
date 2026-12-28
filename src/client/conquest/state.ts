@@ -257,7 +257,7 @@ const seeded = (p: Pending): boolean =>
  * Assassination is played as the night infiltration (the user, 2026-12-28): on the fort, the
  * territory's map unused; its seed draws the officer's post and the rounds, no map.
  */
-const infiltrated = (p: Pending): boolean => p.mode == 'assassination';
+export const infiltrated = (p: Pending): boolean => p.mode == 'assassination';
 
 /** What draws that map; none until the generators' chunk is in. */
 const drawerOf = (p: Pending) => (p.mode == 'offensive' ? opener() : generator());

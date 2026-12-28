@@ -232,6 +232,8 @@ export const SCENE_LABELS = {
   defence: 'Our defenders hold the line round our banner as the enemy wave comes on',
   uprising: 'A crowd with torches and fists raised behind a barricade, our banner torn on the hall',
   raid: 'Xenos pour out of a burning rift towards our outpost',
+  infiltration:
+    'Our lone fighter hides behind a rock by moonlight, a searchlight sweeping the slope before the rival fort, its officer in the one lit window',
 } as const;
 
 export const OVER_TEXT: readonly string[] = [

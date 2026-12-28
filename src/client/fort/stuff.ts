@@ -71,17 +71,19 @@ export const stuffOf = (out: number[], pal: Vec3[], dress: Dress = TERRAN): Stuf
 });
 
 /** The brushes' textures in the dress's cloths, on the vertices `v` they were drawn to: those of a tint's own cloth. */
-export const reclad = (v: number[], pal: Vec3[], { cloth }: Dress) => {
+export const reclad = (v: number[], pal: Vec3[], { cloth, bank }: Dress) => {
   if (!cloth) {
     return;
   }
   const by = new Map(
-    (Object.keys(cloth) as Tint[]).map(t => [(lightOf(pal, TINT[t]) - 1) / 2, t] as const),
+    (Object.keys(CLOTH) as Tint[]).map(t => [(lightOf(pal, TINT[t]) - 1) / 2, t] as const),
   );
   for (let i = 0; i < v.length; i += STRIDE) {
     const t = v[i + 8] >= 0 ? by.get(Math.floor(v[i + 9] / 2)) : undefined;
-    if (t && v[i + 8] === CLOTH[t]) {
-      v[i + 8] = cloth[t]!;
+    if (bank !== undefined && (t === 'yard' || t === 'earth') && v[i + 8] !== CLOTH[t]) {
+      v[i + 8] = bank;
+    } else if (t && v[i + 8] === CLOTH[t]) {
+      v[i + 8] = cloth[t] ?? CLOTH[t];
     }
   }
 };

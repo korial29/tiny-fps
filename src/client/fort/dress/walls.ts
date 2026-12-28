@@ -55,6 +55,16 @@ export const bays = (h: House, w: number) =>
     });
   });
 
+/** A building's outline less its side against the west wall, where the loft's room goes over it: one open line. */
+export const offWest = (h: House): readonly Rim[] => {
+  const plan = planOf(h);
+  const i = plan.findIndex((p, j) => {
+    const q = plan[j + 1];
+    return q && p[0] === h.x0 && q[0] === h.x0 && Math.abs(p[1] - q[1]) > 1;
+  });
+  return i < 0 ? plan : [...plan.slice(i + 1), ...plan.slice(1, i + 1)];
+};
+
 /** A frame on a wall's face: x along it, y up, z out of it. */
 export const onFace =
   (at: Face) =>
@@ -71,6 +81,12 @@ export const strip = (
   const v = (x: number, y: number) => [[x, y, o] as Vec3, [0, 0, 1] as Vec3, x, y] as const;
   patch(k, [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)]);
 };
+
+/** The frame of a piece's long face, `b` off its middle, on the side `e`: x along it, z out of it. */
+export const turned =
+  (to: (p: Vec3) => Vec3, e: number, b: number) =>
+  ([x, y, z]: Vec3): Vec3 =>
+    to([e * x, y, e * (b + z)]);
 
 /** The grain of what `draw` puts out turned upright. */
 export const upright = ({ out }: Ink, draw: () => void) => {

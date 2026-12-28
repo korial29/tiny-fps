@@ -171,13 +171,16 @@ before leaving; samples for the user to pick from.
 - The dresses: `src/client/fort/dress/types.ts` (`Dress`: its colours, cloths and sky, and the pieces it draws in the
   Terrans' place; what it leaves out is theirs, recoloured), chosen by the holder in `src/client/fort/scenery.ts`.
   `dress/hyoko/` and `dress/krigare/` are a chunk each and share `roof.ts` and `walls.ts`. A dress keeps the palette's order
-  and has one tint of its own. Dressed so far: the officer's building outside, the towers, the curtain wall and its
-  drums, the lorries, the crates, the wall lamps, the trees, the ground's colours, the sky. `terran.test.ts` holds the
+  and has one tint of its own. Both are dressed in full; only the statue, the banners, the lamps' heads and the cliffs'
+  shapes are the Terrans'. Small pieces (pipes, flues, bars) keep their shape in the dress's `inks`; `weak` draws its
+  crack, pane and grate, on the same stages and blink. Outdoors the Krigare's fort is within 10 % of the Terran's
+  mean brightness and the Hyōkō's at it or under: check with the `dress*` cameras. `terran.test.ts` holds the
   Terran fort to the vertex, `dress/dress.test.ts` the others under it. Views: `npm run shots -- --target fort-hyoko`
   (`fort-krigare`, `fort-terran`).
 - The weak spots drawn: `src/client/fort/weak/`, in the fort's chunk, from `CtfScene.weak`: a piece of the store for each
   number of blows and one broken, made at the load, drawn by the map's program (`Fill.mapPieces`) so that the
-  cracked stretch is lit as the wall round it. The blink is a self-lit line in the cracks or on the bars and one point light;
+  cracked stretch is lit as the wall round it. The blink is a self-lit line in the cracks or on the bars and one point light
+  (the window's gleams round its pane too, to be as plain as the wall's; the user, 2026-12-28);
   the debris 26 chips at the break, 7 at a blow. The sounds are in `Night.weak()` (`src/client/sfx/night/`).
 - Placing a weak spot: a box that fills its opening flush with the wall, 0.3 to 1 m thick, 1 m from the next. An
   opening to walk through is 1.2 m wide at least and 1.9 m high (1 m crouched, for a grate). A window's sill is at most

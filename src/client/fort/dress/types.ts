@@ -52,6 +52,8 @@ export interface Dress {
   air?: Air;
   /** The texture of a tint in place of its own. */
   cloth?: Partial<Record<Tint, number>>;
+  /** The texture of the ground where it is cut: the ditch, the sewer's sides. */
+  bank?: number;
   /** GLSL added to the sky `s` toward `d`. */
   sky?: string;
   house?: (out: number[], s: Stuff, h: House) => boolean;

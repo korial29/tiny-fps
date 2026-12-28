@@ -5,35 +5,35 @@ import { TINT } from '../../../../shared/fort/tints';
 import { TEX } from '../../../../shared/types';
 import type { Vec3 } from '../../../mesh';
 import type { Tint } from '../../stuff';
-import type { Air } from '../types';
+import type { Air, Part, Wear } from '../types';
 
 const TINTS: Record<Tint, Vec3> = {
   ...TINT,
-  /** Great weathered planks and logs, over dark field stone. */
-  wall: [0.84, 0.71, 0.59],
-  bunker: [0.72, 0.69, 0.7],
-  brick: [0.56, 0.44, 0.35],
-  render: [0.8, 0.63, 0.49],
+  /** Great logs weathered to silver: more blue than red over a brown texture. Under them dark field stone. */
+  wall: [1.9, 2.5, 3.6],
+  bunker: [1.3, 1.28, 1.32],
+  brick: [1.2, 1.55, 2.2],
+  render: [1.9, 2.45, 3.4],
   /** Black iron. */
-  iron: [0.42, 0.41, 0.42],
-  /** Mud, the hunting ground's moss, its stone. */
-  yard: [0.62, 0.53, 0.46],
-  earth: [0.55, 0.52, 0.42],
-  rock: [0.6, 0.58, 0.62],
+  iron: [0.62, 0.56, 0.54],
+  /** Frozen mud, the hunting ground's moss, its stone. */
+  yard: [1.3, 1.26, 1.28],
+  earth: [0.95, 0.95, 0.84],
+  rock: [0.95, 0.97, 1.06],
   /** Moss; dyed hide and blood-red leaves, then raw hide. */
-  olive: [0.3, 0.29, 0.17],
-  rust: [0.42, 0.12, 0.09],
-  sack: [0.55, 0.42, 0.29],
-  wood: [0.92, 0.69, 0.51],
-  room: [0.55, 0.42, 0.32],
+  olive: [0.52, 0.55, 0.35],
+  rust: [0.58, 0.15, 0.11],
+  sack: [0.78, 0.64, 0.47],
+  wood: [2, 2.6, 3.7],
+  room: [0.8, 0.88, 1.1],
 };
 export const AIR: Air = {
   // Its own, the last: turf on the roofs.
-  tints: [...Object.values(TINTS), [0.36, 0.41, 0.25]],
-  sun: { dir: FORT.sun.dir, color: [0.4, 0.42, 0.56] },
+  tints: [...Object.values(TINTS), [0.72, 0.84, 0.52]],
+  sun: { dir: FORT.sun.dir, color: [0.4, 0.49, 0.72] },
   sky: [
-    [0.018, 0.014, 0.036],
-    [0.085, 0.06, 0.095],
+    [0.022, 0.021, 0.052],
+    [0.095, 0.08, 0.14],
   ],
   fog: [0.055, 0.04, 0.06, 0.004],
 };
@@ -54,6 +54,27 @@ m*=1.-.75*smoothstep(.05,.02,abs(t))*step(-.2,c);
 s+=vec3(.3,.33,.42)*m*(.72+.28*sin(q.x*4.+2.*sin(q.y*3.)))+vec3(.02,.02,.03)*exp(-1.4*dot(q,q)*.4);}}
 `;
 
+/** Hides, raw or dyed: mottled, without HIDE's sewn panels, which read as masonry this large. */
+export const PELT = TEX.STONE;
+
 /** Coals, a flame's heart and its tongues, linear. */
 export const COALS: Vec3 = [1.1, 0.26, 0.05];
 export const FLAME: Vec3 = [2, 0.95, 0.28];
+
+/** The cut ground's texture, and the small pieces' materials. */
+export const BANK = TEX.WOOD;
+export const INKS: Partial<Record<Part, Wear>> = {
+  // Hollowed trunks for the pipes, field stone for the flues, black iron for the grate.
+  pipe: ['wood', 0.75, TEX.WOOD],
+  collar: ['iron', 0.95, TEX.METAL],
+  flue: ['bunker', 0.85, TEX.ROCK],
+  mast: ['wood', 0.85, TEX.WOOD],
+  door: ['wood', 0.85, TEX.WOOD],
+  hoop: ['wood', 0.75, TEX.WOOD],
+  cover: ['wood', 0.8, TEX.WOOD],
+  frame: ['wood', 0.8, TEX.WOOD],
+  pane: ['sack', 0.55, TEX.GLASS],
+  shard: ['sack', 1.5, TEX.GLASS],
+  grate: ['iron', 0.9, TEX.METAL],
+  plate: ['iron', 0.7, TEX.METAL],
+};

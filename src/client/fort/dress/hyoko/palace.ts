@@ -6,7 +6,7 @@ import { TEX } from '../../../../shared/types';
 import { roundBox, swept, tube } from '../../../shape/rounded';
 import type { Ink } from '../../../yard/kit';
 import { slab } from '../../../yard/kit';
-import { inside } from '../../house';
+
 import type { Face } from '../../house';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
@@ -19,7 +19,7 @@ import { ridge, tiled } from './roofs';
 const TIER = { in: 6, y0: 9.4, eave: 11.3, ridge: 14.1 } as const;
 
 /** A sliding screen on a face, its paper lit from behind and its lattice. */
-const screen = (s: Stuff, at: Face, a: number, b: number, y0: number, y1: number, k = 1) => {
+export const screen = (s: Stuff, at: Face, a: number, b: number, y0: number, y1: number, k = 1) => {
   const to = onFace(at);
   const timber: Ink = { ...s.of('wood', 0.75), to };
   glowing(
@@ -50,7 +50,7 @@ export const palace = (s: Stuff, h: House): true => {
     [0, 0],
     [0, HQ.top],
   ]);
-  inside(s.of('render', 0.92), h);
+
   plinth(s.of('bunker', 0.9), h, [
     [0.14, 0],
     [0.1, 0.5],

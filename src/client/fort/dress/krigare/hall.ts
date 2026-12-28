@@ -4,23 +4,25 @@ import { HQ } from '../../../../shared/fort/data';
 import type { House } from '../../../../shared/fort/houses';
 import { TEX } from '../../../../shared/types';
 import type { Vec3 } from '../../../mesh';
-import { patch, tube } from '../../../shape/rounded';
-import type { Ink } from '../../../yard/kit';
-import { frame, slab } from '../../../yard/kit';
+import { patch } from '../../../shape/rounded';
+import { frame, rod, slab } from '../../../yard/kit';
 import type { Profile } from '../../house';
-import { cornersOf, inside } from '../../house';
+import { cornersOf } from '../../house';
 import type { Stuff } from '../../stuff';
 import { hip, ribs } from '../roof';
 import type { Row } from '../roof';
 import { beam, onFace, plinth, shell, upright } from '../walls';
 import { bays } from '../walls';
-import { prow, skull } from './logs';
+import { stretched } from './home';
+import { bone, laidBark, prow, skull, pole } from './logs';
 
 /** The logs laid one on the other: how thick, how far each bulges. */
 const LOG = 0.46;
-const laidUp = (y0: number, y1: number): Profile => {
+/** A log's own height in a wall from y0 to y1. */
+export const logOf = (y0: number, y1: number) => (y1 - y0) / Math.round((y1 - y0) / LOG);
+export const laidUp = (y0: number, y1: number): Profile => {
   const n = Math.round((y1 - y0) / LOG);
-  const h = (y1 - y0) / n;
+  const h = logOf(y0, y1);
   return [
     ...Array.from({ length: n }, (_, i) => {
       const y = y0 + i * h;
@@ -39,8 +41,7 @@ const [OVER, GABLE, RIDGE] = [1.5, 1.1, 13.2];
 
 export const hall = (s: Stuff, h: House): true => {
   const [log, timber] = [s.of('render', 0.95), s.of('wood', 0.7)];
-  shell(log, timber, h, laidUp(0, HQ.top));
-  inside(s.of('render', 0.85), h);
+  laidBark(log, 0, logOf(0, HQ.top), () => shell(log, timber, h, laidUp(0, HQ.top)));
   plinth(s.of('bunker', 0.9), h, [
     [0.15, 0],
     [0.15, 0.6],
@@ -53,9 +54,9 @@ export const hall = (s: Stuff, h: House): true => {
     const [x, z, n, m] = c[Math.floor(c.length / 2)];
     const g = Math.hypot(n, m);
     const at = (y: number): Vec3 => [x - (0.3 * n) / g, y, z - (0.3 * m) / g];
-    tube(timber, [at(0), at(HQ.top)], 0.43, 12);
+    pole(timber, [at(0), at(HQ.top)], 0.43, 12);
     for (const y of [0.5, 3.45, 6.1]) {
-      tube(s.of('iron', 0.8, TEX.METAL), [at(y - 0.12), at(y + 0.12)], 0.46, 12);
+      pole(s.of('iron', 0.8, TEX.METAL), [at(y - 0.12), at(y + 0.12)], 0.46, 12);
     }
   }
   for (const { at, p, open } of bays(h, 3.4)) {
@@ -107,7 +108,7 @@ export const hall = (s: Stuff, h: House): true => {
         y + lift + 0.12,
         mid + w * (half - dz),
       ]);
-      tube(timber, edge, 0.17, 7);
+      pole(timber, edge, 0.17, 7);
       const top = edge.at(-1)!;
       prow(
         timber,
@@ -122,7 +123,7 @@ export const hall = (s: Stuff, h: House): true => {
       );
     }
     const face = frame([x, 9.6, mid], e > 0 ? -Math.PI / 2 : Math.PI / 2);
-    skull(s, ([a, b, c]) => face([a, b, -c - 0.1]), 2.1);
+    skull(s, ([a, b, c]) => face([a, b, -c - 0.1]), 2.9);
   }
   // Poles that hold the turf, a log along the eave and the ridge.
   ribs(
@@ -137,7 +138,7 @@ export const hall = (s: Stuff, h: House): true => {
   const { x0, x1 } = h;
   for (const w of [-1, 1]) {
     const z = mid + w * (half + OVER);
-    tube(
+    pole(
       timber,
       [
         [x0 - GABLE, 6, z],
@@ -147,7 +148,7 @@ export const hall = (s: Stuff, h: House): true => {
       7,
     );
     const y = slope[1][2] + 0.2;
-    tube(
+    pole(
       timber,
       [
         [x0 - GABLE, y + 0.1, mid + w * (half - 0.7)],
@@ -159,7 +160,7 @@ export const hall = (s: Stuff, h: House): true => {
       6,
     );
   }
-  tube(
+  pole(
     timber,
     [
       [x0 - GABLE, RIDGE + 1.1, mid],
@@ -171,25 +172,27 @@ export const hall = (s: Stuff, h: House): true => {
     0.2,
     8,
   );
-  // Over the door: a great skull.
+  // Over the door: a great skull between tusks, a lesser one on each side.
   const door = frame([19, 5, h.z1 + 0.14], Math.PI);
-  skull(s, ([a, b, c]) => door([a, b, -c]), 1.7);
-  const hide: Ink = s.of('rust', 0.85, TEX.HIDE);
+  skull(s, ([a, b, c]) => door([a, b, -c]), 2.7);
   for (const e of [-1, 1]) {
-    // Hides hung to dry on the wall, dyed, a ragged foot.
-    const c = 19 + e * 9.05 * 0.52;
-    const n = 6;
-    for (let i = 0; i < n; i++) {
-      const at = (j: number, y: number) =>
-        [
-          [c - 0.55 + (1.1 * j) / n, y, h.z1 + 0.2 + 0.03 * Math.sin(j * 2)] as Vec3,
-          [0, 0, 1] as Vec3,
-          j / n,
-          y,
-        ] as const;
-      const foot = (j: number) => 2.3 + 0.24 * Math.abs(Math.sin(j * 2.1));
-      patch(hide, [at(i, foot(i)), at(i + 1, foot(i + 1)), at(i + 1, 3.3), at(i, 3.3)]);
-    }
+    const tusk = bone(s, 1.2, p => p);
+    const path: Vec3[] = [
+      [19 + e * 1.5, 3.35, h.z1 + 0.3],
+      [19 + e * 2.2, 3.7, h.z1 + 0.45],
+      [19 + e * 2.55, 4.5, h.z1 + 0.5],
+      [19 + e * 2.3, 5.4, h.z1 + 0.42],
+    ];
+    path
+      .slice(1)
+      .forEach((q, i) =>
+        rod(tusk, path[i], q, 0.17 * (1 - i / 3.3), 8, 0.17 * (1 - (i + 1) / 3.3)),
+      );
+    const side = frame([19 + e * 4.75, 5.15, h.z1 + 0.14], Math.PI);
+    skull(s, ([a, b, c]) => side([a, b, -c]), 1.5);
+    // Hides laced in frames on the wall beside it.
+    const x = 19 + e * 4.75;
+    stretched(s, ([a, b, c]) => [x + a, 2.15 + b, h.z1 + 0.16 + c], 0.95, 1.1, 0.2 + e, true);
   }
   return true;
 };

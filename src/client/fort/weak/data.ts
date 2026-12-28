@@ -11,12 +11,14 @@ export const BLINK = { period: 2.5, far: 18, fade: 5 } as const;
 /** What gleams at the pulse's top, linear, and what it fades down to: the night's dark in a crack. */
 export const GLEAM: Vec3 = [0.5, 0.39, 0.11];
 export const DARK: Vec3 = [0.035, 0.035, 0.035];
+/** Half the width of the window's gleam on its bars, twice that round its pane: as plain as the wall's (the user, 2026-12-28). */
+export const PANE = 0.02;
 /** Under this share of the pulse nothing is drawn of it. */
 export const LEAST = 0.06;
 /** The light that falls on a closed one with it: how far before its face it hangs, its range, its colour at the top. */
 export const LIGHT_OF: Readonly<Record<Kind, { off: number; range: number; color: Vec3 }>> = {
   wall: { off: 0.9, range: 2.4, color: [0.4, 0.3, 0.08] },
-  window: { off: 0.7, range: 2.2, color: [0.42, 0.32, 0.09] },
+  window: { off: 0.9, range: 2.6, color: [0.8, 0.6, 0.16] },
   grate: { off: 0.8, range: 2.2, color: [0.34, 0.25, 0.07] },
 };
 

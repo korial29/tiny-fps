@@ -2,15 +2,15 @@
 // the crates; an iron basket of fire for a wall's lamp; and their red-leaved trees.
 import { TEX } from '../../../../shared/types';
 import type { Vec3 } from '../../../mesh';
-import { block, ring, swept, tube } from '../../../shape/rounded';
+import { block, ring, swept } from '../../../shape/rounded';
 import type { Ink } from '../../../yard/kit';
 import { frame, rod, slab } from '../../../yard/kit';
 import type { Piece } from '../../props/piece';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
 import { glowing } from '../walls';
-import { COALS, FLAME } from './data';
-import { bone, skull } from './logs';
+import { COALS, FLAME, PELT } from './data';
+import { bone, skull, pole } from './logs';
 
 /** A cage of stakes in iron, what is in it lost in the dark. */
 export const cage = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
@@ -40,8 +40,8 @@ export const cage = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
       }
     }
   };
-  bars(Math.round(l / 0.3), (t, e) => [t * (a - 0.1), e * (b - 0.08)]);
-  bars(Math.round(w / 0.3), (t, e) => [e * (a - 0.08), t * (b - 0.1)]);
+  bars(Math.round(l / 0.4), (t, e) => [t * (a - 0.1), e * (b - 0.08)]);
+  bars(Math.round(w / 0.4), (t, e) => [e * (a - 0.08), t * (b - 0.1)]);
   slab(iron, [-a + 0.01, h * 0.52, -b + 0.01], [a - 0.01, h * 0.52 + 0.1, b - 0.01], 0.02);
 };
 
@@ -70,7 +70,7 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   slab(timber, [-a + 0.05, 0.78, -b + 0.34], [a - 0.5, 0.96, b - 0.34], 0.05);
   // Its shafts, lying down before it.
   for (const e of [-1, 1]) {
-    tube(
+    pole(
       timber,
       [
         [a - 1, 0.85, e * 0.55],
@@ -90,7 +90,7 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       rod(timber, [x, 0.85, z * 0.9], [x, y, z], 0.06, 4, 0.035);
     }
     for (const y of [1.15, 1.55]) {
-      tube(
+      pole(
         timber,
         [
           [-a + 0.05, y, z * (0.9 + 0.1 * (y - 0.85))],
@@ -103,13 +103,13 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   }
   // The load, bound under hides.
   const dyed = chance(...at, 5) < 0.5;
-  const hide: Ink = { ...s.of(dyed ? 'rust' : 'sack', 0.75, TEX.HIDE), to };
-  const raw: Ink = { ...s.of('sack', 0.6, TEX.HIDE), to };
+  const hide: Ink = { ...s.of(dyed ? 'rust' : 'sack', 1.2, PELT), to };
+  const raw: Ink = { ...s.of('sack', 0.96, PELT), to };
   block(raw, [-a + 0.12, 0.9, -b + 0.36], [0.4, h - 0.22, b - 0.36], 0.4, 0.5, 4);
   block(hide, [-0.35, 0.9, -b + 0.33], [a - 0.7, h - 0.02, b - 0.33], 0.45, 0.6, 4);
   for (const x of [-a + 1.2, 0.3, a - 1.5]) {
     const y = x < -0.2 ? h - 0.2 : h;
-    tube(
+    pole(
       { ...s.of('wood', 0.45, TEX.FABRIC), to },
       [
         [x, 1, -b + 0.3],
@@ -145,7 +145,7 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
 export const brazier = (_: number[], s: Stuff, to: (p: Vec3) => Vec3, back: number) => {
   const iron: Ink = { ...s.of('iron', 0.8, TEX.METAL), to };
   slab(iron, [-0.11, -0.45, back - 0.06], [0.11, 0.3, back], 0.02);
-  tube(
+  pole(
     iron,
     [
       [0, -0.36, back - 0.03],
@@ -163,7 +163,7 @@ export const brazier = (_: number[], s: Stuff, to: (p: Vec3) => Vec3, back: numb
       const e = (i * 2 * Math.PI) / 8;
       return [r * Math.cos(e), y, r * Math.sin(e)];
     });
-    tube(iron, round, 0.022, 3);
+    pole(iron, round, 0.022, 3);
   }
   for (let i = 0; i < 6; i++) {
     const e = (i * 2 * Math.PI) / 6;

@@ -19,7 +19,7 @@ import type { Dress } from '../dress/types';
 import type { Stuff } from '../stuff';
 import { stuffOf } from '../stuff';
 import { createBurst } from './burst';
-import { BLINK, BURST, DARK, GLEAM, LEAST, LIGHT_OF } from './data';
+import { BLINK, BURST, DARK, GLEAM, LEAST, LIGHT_OF, PANE } from './data';
 import { BAR_R, barred, barsAt, downed } from './grate';
 import { fallen, ribbons, standing } from './wall';
 import { barsOf, broken, glazed } from './window';
@@ -74,8 +74,15 @@ const gleamOf = (w: Weak, n: number, { weak: own }: Dress): Float32Array => {
   } else if (w.kind === 'window') {
     const x = w.min[0] + 0.115;
     const { z, y } = barsOf(w, own?.window);
-    z.forEach(c => strip(x, w.min[1] + 0.07, w.max[1] - 0.07, c - 0.011, c + 0.011));
-    y.forEach(c => strip(x, c - 0.011, c + 0.011, w.min[2] + 0.07, w.max[2] - 0.07));
+    const [y0, y1, z0, z1] = [w.min[1] + 0.07, w.max[1] - 0.07, w.min[2] + 0.07, w.max[2] - 0.07];
+    const t = PANE;
+    z.forEach(c => strip(x, y0, y1, c - t, c + t));
+    y.forEach(c => strip(x, c - t, c + t, z0, z1));
+    // Round the pane, on its frame.
+    for (const e of [0, 1]) {
+      strip(x, y0, y1, e ? z1 : z0 - 2 * t, e ? z1 + 2 * t : z0);
+      strip(x, e ? y1 : y0 - 2 * t, e ? y1 + 2 * t : y0, z0 - 2 * t, z1 + 2 * t);
+    }
   } else {
     const x = (w.min[0] + w.max[0]) / 2 - BAR_R - 0.004;
     const lean = 0.09 * n * (w.max[1] - w.min[1]) * 0.5;

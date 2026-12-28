@@ -33,10 +33,10 @@ const MAX_SHOTS = 40;
 const SHOT_GAP_MS = 1000;
 
 /** The page of a play: its map in the mode `game`, the render, the seed of its inputs (tactics: the RTS page, monkey-rts.mjs). */
-export const pageUrl = ({ url, map, game, defend, role, pixel, art, seed, uncapped, aa }) =>
+export const pageUrl = ({ url, map, game, defend, role, holder, pixel, art, seed, uncapped, aa }) =>
   isRts(game)
     ? rtsUrl({ url, map, pixel, art, seed, uncapped })
-    : `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}${role ? `&role=${role}` : ''}`;
+    : `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}${role ? `&role=${role}` : ''}${holder ? `&holder=${holder}` : ''}`;
 
 /**
  * One play of `seed` on `map` for `secs` game seconds, recording from `from` to `to`: resolves the
@@ -48,6 +48,7 @@ const play = async ({
   game,
   defend,
   role,
+  holder,
   seed,
   secs,
   from,
@@ -64,7 +65,7 @@ const play = async ({
   const b = new Browser(tmp, port, { headed: true, args: monkeyArgs(uncapped), restart: false });
   try {
     await b.load(
-      pageUrl({ url, map, game, defend, role, pixel, art, seed, uncapped, aa }),
+      pageUrl({ url, map, game, defend, role, holder, pixel, art, seed, uncapped, aa }),
       240_000,
     );
     await b.eval('perf.begin()', 240_000);
@@ -131,6 +132,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
         game: ARENA_MODES[map] ?? o.game ?? 'ctf',
         defend: o.defend,
         role: o.role,
+        holder: o.holder,
         seed: o.seed,
         pixel: o.pixel,
         art: o.art,
@@ -145,6 +147,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
         map,
         game: base.game,
         role: o.role,
+        holder: o.holder,
         seed: o.seed,
         secs,
         pixel: o.pixel,

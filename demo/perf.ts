@@ -22,6 +22,7 @@
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
 import './perf-freeze';
 import './perf-probe';
+import { infiltrationOf, keeper } from './perf-fort';
 import { monkey } from './perf-monkey';
 import { poseAt } from './perf-tour';
 import type { Moving } from './perf-tour';
@@ -95,13 +96,22 @@ const mode = survival ? 'survival' : modeOf(q.get('mode'));
 // `&rank=<n>` plays a ranked room (Rules.ranked, as conquest does) where the player and every bot are
 // rank n: each wears its armour (--rank). The player's rank is read from the profile's XP at the join.
 const rank = Math.min(RANK_MAX, Math.max(0, Math.floor(+(q.get('rank') ?? 0))));
-if (rank) {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify({ xp: XP_RANKS[rank - 1] }));
+// The night infiltration (perf-fort.ts): ranked as conquest's, so its player is set to rank 1 without --rank,
+// whatever XP an earlier play of the same Chrome profile left.
+const fort = infiltrationOf(map, mode, {
+  holder: q.get('holder'),
+  role: q.get('role'),
+  seed: +(q.get('seed') ?? 0),
+});
+if (rank || fort) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({ xp: XP_RANKS[(rank || 1) - 1] }));
 }
 // `&generated=<seed>` plays the map drawn from that seed, as conquest's lesser territories do (Rules.seed,
 // TinyFpsOptions.seed; --generated): the generators' chunk loads first, derive() makes the spots.
 const seedText = q.get('generated');
 const seed = seedText === null ? undefined : Math.floor(+seedText);
+/** Keeps the infiltration going, and its player in the yard. */
+const keep = fort && keeper(+(q.get('seed') ?? 0));
 /** The world played: the hand-made one, or the generated one once begin() has drawn it. */
 let def: WorldDef = MAPS[map] ?? ARENAS[map];
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
@@ -423,6 +433,7 @@ const begin = async () => {
       boss,
       botSkill: 4,
       ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
+      ...fort?.rules,
       ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
     },
     def,
@@ -447,6 +458,7 @@ const begin = async () => {
   // last place to write them before they are encoded.
   const wire = room.ctf.wire.bind(room.ctf);
   room.ctf.wire = () => {
+    keep?.(room, human()?.state);
     pin();
     return wire();
   };
@@ -462,6 +474,7 @@ const begin = async () => {
     ...(seed === undefined ? {} : { seed }),
     mode,
     boss,
+    ...fort?.client,
     cast: false,
     voices: false,
     socket: sock,
@@ -622,6 +635,9 @@ const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
     timer: probe.timer,
     players: room ? (room as unknown as Hacks).players().length : -1,
     human: !!(room && human()),
+    at: room && human()?.state,
+    sneak: room && { ...room.ctf.sneak?.wire(room.world.weak) },
+    roles: room && (room as unknown as Hacks).players().map(p => p.info.role),
     ticks: room?.ticks ?? -1,
   }),
   events: survival ? creatureEvents : events,

@@ -36,6 +36,22 @@ describe('snapshot: the infiltration', () => {
     }
   });
 
+  it('carries each searchlight, with and without the parts before them', () => {
+    const lamps = [
+      { x: 12.34, y: 1, z: -40.05, lit: true },
+      { x: -3, y: 0.42, z: 7.5, lit: false },
+      { x: 0, y: 0, z: 0, lit: true },
+    ];
+    for (const part of PARTS) {
+      const buf = encodeSnapshot(frame({ ...part, sneak: { ...sneak, lamps } }));
+      const s = decodeSnapshot(buf)!;
+      expect(s.sneak!.lamps).toEqual(lamps);
+      const bare = decodeSnapshot(encodeSnapshot(frame(part)))!;
+      expect([s.balls, s.doors, s.station]).toEqual([bare.balls, bare.doors, bare.station]);
+      expect(decodeSnapshot(buf.slice(0, -1))).toBeNull();
+    }
+  });
+
   it('carries nobody in doubt, and refuses bytes that are none', () => {
     const none = { alert: ALERT.CALM, lives: 3, seen: false, doubt: 0, by: -1, aware: 0 };
     const buf = encodeSnapshot(frame({ sneak: none }));

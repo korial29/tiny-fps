@@ -21,7 +21,7 @@ import {
   fromPitch,
   fromTurn,
 } from './wire';
-import { SNAP_SNEAK, readSneak } from './infiltration';
+import { isSneak, readSneak } from './infiltration';
 import { SNAP_ZONE, readZone } from './zone';
 import { readBoss } from './boss';
 import { readAssault } from './assault';
@@ -212,9 +212,9 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
   const at = gate + (gate < buf.byteLength ? 1 + Math.ceil(ports / 2) : 0);
   // The infiltration's come last, after the station's if any (infiltration.ts).
   const rest = buf.byteLength - at;
-  const sneaks = rest === SNAP_SNEAK || rest === SNAP_SNEAK + 2;
-  const sneak = sneaks ? readSneak(v, buf.byteLength - SNAP_SNEAK) : undefined;
-  const st = rest === 2 || rest === SNAP_SNEAK + 2;
+  const st = rest === 2 || isSneak(rest - 2);
+  const sneaks = isSneak(st ? rest - 2 : rest);
+  const sneak = sneaks ? readSneak(v, at + (st ? 2 : 0)) : undefined;
   if (
     sneak === null ||
     (rest && !st && !sneaks) ||

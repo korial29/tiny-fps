@@ -108,13 +108,25 @@ describe("the pixel-art mode's quality", () => {
     expect(m.pixelSize()).toBe(1.5);
   });
 
-  it('is named Low, Medium and High', async () => {
+  it('is named Low, Medium, High and Ultra', async () => {
     const m = await load();
     expect(m.PIXEL_SIZES).toEqual([
       [2, 'Low'],
       [1.5, 'Medium'],
       [1, 'High'],
+      [0, 'Ultra'],
     ]);
+  });
+
+  it('has an Ultra sharper than High on a 2x screen or past 1080p only, and keeps the choice', async () => {
+    let m = await load();
+    m.setPixelSize(m.NATIVE);
+    m = await load();
+    expect(m.pixelSize()).toBe(m.NATIVE);
+    expect(m.sharper(1440, 800, 2)).toBe(true);
+    expect(m.sharper(1440, 800, 1.25)).toBe(true);
+    expect(m.sharper(2560, 1440, 1)).toBe(true);
+    expect(m.sharper(1920, 1080, 1)).toBe(false);
   });
 
   it('is forced for the visit by ?art=, over the kept choice', async () => {

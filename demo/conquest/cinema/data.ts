@@ -9,7 +9,7 @@ import { NIGHT } from './night';
  * 960 x 360, the user, 2026-12-19) has them scaled to its own width (picture.ts). */
 export const LAYOUT_W = 480;
 
-/** The arena's stands, the same in the three intros and the lost conquest: the crowd shifts. */
+/** The arena's stands, the same in the intros and the lost conquest: the crowd shifts. */
 const STANDS: Region = {
   kind: 'crowd',
   x: 0,
@@ -19,35 +19,37 @@ const STANDS: Region = {
   // A patch of stands with no one in front: the crowd's colours.
   sample: { x: 0, y: 55, w: 40, h: 40 },
 };
-/** The Hyoko intro's stands, in the patches clear of the figures: on the user's picture (2026-12-24) the
- * archer, the swordsman and the throne share the crowd's dark colours and would shift with it. */
+/** The Terran intro's, on the user's picture of 2026-12-28: clear of the marines, their rifles, the
+ * throne and its banners. */
+const TERRAN_STANDS: readonly Region[] = [
+  { x: 0, y: 8, w: 52, h: 88 },
+  { x: 52, y: 8, w: 90, h: 24 },
+  { x: 146, y: 8, w: 30, h: 88 },
+  { x: 301, y: 8, w: 179, h: 80 },
+  { x: 432, y: 88, w: 48, h: 8 },
+].map(r => ({ ...STANDS, ...r }));
+/** The Hyoko intro's, on the user's picture of 2026-12-28: clear of the arch, the archer's bow, the
+ * flying stones and the throne. */
 const HYOKO_STANDS: readonly Region[] = [
   { x: 0, y: 8, w: 46, h: 88 },
-  { x: 190, y: 62, w: 90, h: 14 },
-  { x: 222, y: 76, w: 56, h: 10 },
-  { x: 288, y: 8, w: 24, h: 78 },
-  { x: 312, y: 8, w: 73, h: 20 },
-  { x: 346, y: 28, w: 39, h: 26 },
-  { x: 300, y: 66, w: 46, h: 30 },
-  { x: 426, y: 8, w: 54, h: 88 },
+  { x: 150, y: 62, w: 16, h: 34 },
+  { x: 166, y: 8, w: 8, h: 88 },
+  { x: 301, y: 8, w: 179, h: 84 },
 ].map(r => ({ ...STANDS, ...r }));
-/** The Krigare intro's, on the user's picture (2026-12-24): under the rail, clear of the hunters, the
- * poles, the banners and the braziers. */
+/** The Krigare intro's, on the user's picture of 2026-12-28: clear of the hunters, their claws and the
+ * skull totems. */
 const KRIGARE_STANDS: readonly Region[] = [
-  { x: 0, y: 52, w: 56, h: 44 },
-  { x: 112, y: 52, w: 28, h: 14 },
-  { x: 140, y: 52, w: 38, h: 44 },
-  { x: 196, y: 62, w: 16, h: 34 },
-  { x: 301, y: 48, w: 30, h: 18 },
-  { x: 301, y: 66, w: 11, h: 30 },
-  { x: 416, y: 52, w: 28, h: 44 },
-  { x: 457, y: 52, w: 23, h: 44 },
+  { x: 0, y: 8, w: 38, h: 88 },
+  { x: 138, y: 8, w: 38, h: 62 },
+  { x: 301, y: 8, w: 179, h: 54 },
+  { x: 336, y: 62, w: 28, h: 20 },
+  { x: 420, y: 62, w: 60, h: 34 },
 ].map(r => ({ ...STANDS, ...r }));
 /** The Dictator's beams down to the three fighters, the halo of his throne and the rings. */
 const BEAMS: Region = { kind: 'glow', x: 0, y: 0, w: 480, h: 180 };
 
 export const MOTION: Readonly<Record<string, readonly Region[]>> = {
-  'intro-terran': [STANDS, BEAMS],
+  'intro-terran': [...TERRAN_STANDS, BEAMS],
   'intro-hyoko': [...HYOKO_STANDS, BEAMS],
   'intro-krigare': [...KRIGARE_STANDS, BEAMS],
   // The two torches on the walls.

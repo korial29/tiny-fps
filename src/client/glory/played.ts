@@ -25,6 +25,7 @@ import { kinOf, longOf, run, seenBlades } from './steel';
 import type { Hold } from './steel';
 import { at, over } from './track';
 import { carried, clutch, headOf, headless, since } from './trophy';
+import { stageOn } from './stage';
 import type { Held } from './trophy';
 import type { Move } from './types';
 
@@ -37,7 +38,7 @@ export interface Played {
   fate: number;
   /** Ticks into the lock, and on past it. */
   e: number;
-  /** The foe's feet and the way to him at the lock's start. */
+  /** The foe's feet and the way to him, followed through the lock (stage.ts). */
   g: Stage;
   /** This body is the killer's, and the id of the other of the two. */
   killer: boolean;
@@ -95,15 +96,19 @@ export const played = (
   const foe = find((p.lock ? p.foe : k?.other) ?? -1);
   if (p.exec && p.lock && !p.down && foe) {
     const e = EXEC.TICKS - p.lock;
+    const killer = p.exec === EXEC.KILLER;
+    const [by, on] = killer ? [p, foe] : [foe, p];
     if (k && !k.from && k.cut === undefined) {
       // The snapshots bring every second tick: smoothed.
       k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
+      const g = stageOn(by, on, k.g);
+      if (g !== k.g) {
+        [k.g, k.room] = [g, thrown(k.move, g, room)];
+      }
       return k;
     }
-    const killer = p.exec === EXEC.KILLER;
-    const [by, on] = killer ? [p, foe] : [foe, p];
     const move = moveOf(by, on, hunter(by.id));
-    const g: Stage = { o: [on.x, on.y, on.z], yaw: Math.atan2(-(on.x - by.x), -(on.z - by.z)) };
+    const g = stageOn(by, on);
     return (
       move && {
         move,

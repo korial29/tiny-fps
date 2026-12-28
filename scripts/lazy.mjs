@@ -133,6 +133,9 @@ const SHARED = {
   ],
   // The night fort's scenery: the same two.
   'client/fort/fort.ts': ['shared/world.ts', 'client/render/level.ts'],
+  // The marks of shots: the task slicer (drive()) their index is built with, which the entry's own
+  // load runs on.
+  'client/marks/index.ts': ['client/render/tasks.ts'],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

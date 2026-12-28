@@ -87,6 +87,19 @@ export const PIXEL_LINES: Lines = {
   creaseInk: CREASE_INK,
 };
 
+/**
+ * The pixels read round one for a foe's team line (nw() in EDGES_FRAG): 12 (EACH), the first 4 at
+ * any distance. Where a picture is twice as fine
+ * (size.ts fineness(), Ultra) the same twice as far, and the next pixels too, 16 and 8: the line keeps its width
+ * on the screen, and an arm a pixel wide is not stepped over.
+ */
+const NEXT = `ivec2 nw(int i){return i<4?nb(i):i<8?2*nb(i-4):ivec2(i<10?1:-1,i==8||i==10?1:-1);}`;
+const NEXT_FINE = (n: number) =>
+  `ivec2 nw(int i){return i<4?nb(i):i<8?${n}*nb(i-4):i<12?${2 * n}*nb(i-8):${n}*ivec2(i<14?1:-1,i==12||i==14?1:-1);}`;
+
+const EACH = 'for(int i=0;i<12;i++)';
+const EACH_FINE = 'for(int i=0;i<16;i++)';
+
 const f3 = (n: number) => n.toFixed(3);
 
 /**
@@ -108,15 +121,21 @@ const TAPS = Array.from({ length: AO_SAMPLES }, (_, i) => {
  * nearer than AO_NEAR (the own arms), whose taps are skipped too. The share in AO_STEPS steps, full
  * on the shadow band (gb() 0), AO_LIT of it on the lit ones. The loop's bound is constant.
  */
-const AO = `if(!lf&&d>${f3(AO_NEAR)}&&d<${f3(AO_FADE_FAR)}){vec2 Zs=vec2(textureSize(G,0));vec3 P=normalize(ry(gl_FragCoord.xy,Zs))*d;
-float rp=clamp(${f3(AO_RADIUS)}*Zs.y/(2.*length(Av[2])*d),${f3(AO_PX[0])},${f3(AO_PX[1])}),oc=0.;
+const ao = (
+  n: number,
+) => `if(!lf&&d>${f3(AO_NEAR)}&&d<${f3(AO_FADE_FAR)}){vec2 Zs=vec2(textureSize(G,0));vec3 P=normalize(ry(gl_FragCoord.xy,Zs))*d;
+float rp=clamp(${f3(AO_RADIUS)}*Zs.y/(2.*length(Av[2])*d),${f3(AO_PX[0] * n)},${f3(AO_PX[1] * n)}),oc=0.;
 for(int i=0;i<${AO_SAMPLES};i++){ivec2 sq=q+ivec2(round(AK[i]*rp));vec4 b=g(sq);if(b.z<${f3(AO_NEAR)}||floor(b.w)==${KIND.REST}.)continue;
 vec3 v=normalize(ry(vec2(sq)+.5,Zs))*b.z-P;float l=length(v);oc+=max(dot(v,n)/max(l,1e-3)-${f3(AO_BIAS)},0.)*clamp(1.-l*${f3(1 / AO_RADIUS)},0.,1.)*smoothstep(${f3(AO_FINE[0])},${f3(AO_FINE[1])},l);}
 float ao=clamp(oc*${f3(AO_GAIN / AO_SAMPLES)},0.,1.)*(1.-smoothstep(${f3(AO_FADE_NEAR)},${f3(AO_FADE_FAR)},d));ao=floor(ao*${AO_STEPS}.+.5)/${AO_STEPS}.;
 if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(AO_LIT)}));}
 `;
 
-export const edgesFrag = (L: Lines = PIXEL_LINES) => `#version 300 es
+/**
+ * `n`: the picture's fineness (size.ts), 2 in Ultra on a 2x screen, where the creases' steps, the
+ * foes' line and the occlusion's bounds are twice as many pixels.
+ */
+export const edgesFrag = (L: Lines = PIXEL_LINES, n = 1) => `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2],Av[3];uniform float Pw[${FOES}];out vec4 o;
 const vec2 AK[${AO_SAMPLES}]=vec2[${AO_SAMPLES}](${TAPS});
 vec3 ry(vec2 p,vec2 z){vec2 u=p/z*2.-1.;return Av[0]+u.x*Av[1]+u.y*Av[2];}
@@ -124,12 +143,12 @@ ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),
 vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
 float gb(ivec2 q){vec4 v=gr(q);return (v.z<0.?1.:0.)+(v.w<0.?2.:0.);}
 ivec2 nb(int i){return ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0);}
-ivec2 nw(int i){return i<4?nb(i):i<8?2*nb(i-4):ivec2(i<10?1:-1,i==8||i==10?1:-1);}
+${n > 1 ? NEXT_FINE(n) : NEXT}
 vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,vec3(.3,.59,.11))),t,${TEAM_SAT.toFixed(2)}),0.,1.);}
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
 float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
-for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>Pw[int(kb)-${KIND.FOE}])&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
+${n > 1 ? EACH_FINE : EACH}{vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<${n > 1 ? 8 : 4}||b.z>Pw[int(kb)-${KIND.FOE}])&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
 if(tk>=0.){o=vec4(tm(Pc[int(tk)-${KIND.FOE}]),0);return;}
 bool lf=k==${KIND.LEAF}.;float f=k>=${KIND.FOE}.?1.:1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
 if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,0);return;}
@@ -140,22 +159,27 @@ for(int i=0;i<4;i++){ivec2 s=nb(i);vec4 b=g(q+s),r=g(q-s);float kb=floor(b.w);
 if(kb==${KIND.REST}.||lf&&kb==k)continue;
 float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d,ex=kb==k?b.z-p:b.z-d;
 edge=max(edge,ex);
-vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan}:1)*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
+vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan * n}:${n})*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&floor(b2.w)==k&&abs(b2.z-b.z)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
-${AO}float w=edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
+${ao(n)}float w=edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
 o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
 
 /** The pixel mode's lines' program. */
 export const EDGES_FRAG = edgesFrag();
 
 /** The lines' program, linked on first use and again after a lost context. */
-export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, frag = EDGES_FRAG) => {
-  const use = keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Pw', 'Ax', 'Av'], epoch, u => {
-    gl.uniform1i(u.G, 1);
-  });
+export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number) => {
+  const kept = (frag: string) =>
+    keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Pw', 'Ax', 'Av'], epoch, u => {
+      gl.uniform1i(u.G, 1);
+    });
+  const uses = [kept(EDGES_FRAG)];
+  /** The program for a picture of that fineness (edgesFrag()'s n), Ultra's made on its first use. */
+  const at = (n: number) => (uses[n - 1] ??= kept(edgesFrag(PIXEL_LINES, n)));
   /**
    * The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`:
-   * the foes' colours, `wides`: the metres beyond which their line is two pixels wide, `axes`: the camera's right and up, `view`: its view rays (marks.ts).
+   * the foes' colours, `wides`: the metres beyond which their line is two pixels wide, `axes`: the camera's right and up, `view`: its view rays (marks.ts),
+   * `n`: the picture's fineness.
    */
   const lines = (
     from: Target,
@@ -165,8 +189,9 @@ export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, fra
     wides: Float32Array,
     axes: Float32Array,
     view: Float32Array,
+    n = 1,
   ) => {
-    const u = use();
+    const u = at(n)();
     gl.uniform3fv(u.Pc, teams);
     gl.uniform1fv(u.Pw, wides);
     gl.uniform3fv(u.Ax, axes);
@@ -183,5 +208,5 @@ export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, fra
     gl.activeTexture(gl.TEXTURE0);
   };
   /** Its program linked now (keptProgram's warm()): as the mode comes on, not in its first frame. */
-  return Object.assign(lines, { warm: use.warm });
+  return Object.assign(lines, { warm: (n: number) => at(n).warm() });
 };

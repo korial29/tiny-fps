@@ -48,6 +48,7 @@ import { createWardrobe } from './render/late/wardrobe';
 import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
+import { createScars, marked } from './render/scars';
 import { createOffscreen } from './render/targets';
 import { classesReady } from './classes/kit';
 import { arms, weaponsReady } from './weapons/kit';
@@ -99,7 +100,9 @@ export const createRenderer = (
   if (warm) {
     warmSteps(undefined, false, world.def).forEach(through);
   }
-  const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
+  /** The canvas's size: Targets.full's (the pixel mode's Ultra), else backing()'s. */
+  const backed = (w: number, h: number) => T.full?.(w, h) ?? backing(w, h, devicePixelRatio);
+  const size = () => backed(canvas.clientWidth, canvas.clientHeight);
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
   const drawn = sceneryOf(world, d);
   const ground = drawn.v;
@@ -123,6 +126,7 @@ export const createRenderer = (
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
+  const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
   let vp = new Float32Array(16);
   /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
   let sight = vp;
@@ -145,6 +149,7 @@ export const createRenderer = (
     X.setup();
     puffs.setup();
     P.fresh();
+    scars.setup();
   };
   setup();
 
@@ -188,7 +193,7 @@ export const createRenderer = (
         late.frame();
       }
       const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
-      const [cw, ch] = backing(css.width, css.height, devicePixelRatio);
+      const [cw, ch] = backed(css.width, css.height);
       // The scene's size: the canvas's, or less in the pixel mode (Targets.low).
       const [w, h] = S.posing && S.poseAt ? S.poseAt : (T.low?.(css.width, css.height) ?? [cw, ch]);
       if (S.lost || !w || !h) {
@@ -408,6 +413,10 @@ export const createRenderer = (
       } else {
         map(vp, eye, false, S.reach);
       }
+      // The marks of shots, before what moves: a body or a door in front covers them.
+      if (!S.posing) {
+        scars.draw(vp, eye);
+      }
       // What moves, with the code of its own materials and none of the map's (fragOf()).
       if (bodyAt || pieces.length) {
         // The pixel mode draws the line itself (pixel/edges.ts), in its foes' line's place.
@@ -584,6 +593,7 @@ export const createRenderer = (
             : undefined,
         )
         .then(s => T.antialias(mode, s))),
+    marks: scars.set,
     destroy() {
       late.stop();
       canvas.removeEventListener('webglcontextlost', onLost);

@@ -17,7 +17,7 @@ import { GLORY_DASH, EXEC, GLORY_TICKS } from '../constants/health';
 import { onScreen } from '../gun';
 import { PLASMA_LAG } from '../plasma';
 import { lookAt, round } from '../repeater/rounds';
-import { eyeHeight, stumble } from '../physics';
+import { eyeHeight, forward, stumble } from '../physics';
 import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
@@ -241,8 +241,11 @@ export const hunting = {
     if (!seen || !foe) {
       return false;
     }
-    const [dx, dz] = [seen.x - me.x, seen.z - me.z];
-    const d = Math.hypot(dx, dz) || 1;
+    // To where he stands now, not where `p` drew him: the lock stops him there, and at a run he is a
+    // metre or more past what `p` saw (the user, 2026-12-28). On the very same spot, by its look.
+    const way = [foe.state.x - me.x, foe.state.z - me.z];
+    const far = Math.hypot(...way);
+    const [dx, dz] = far > 1e-3 ? way.map(c => c / far) : forward(me.yaw);
     this.drop(foe.info.id);
     // The two stand apart by their bodies' girth (Kit), so neither goes into the other.
     const girth = (this.kit(p).girth ?? 0) + (this.kit(foe).girth ?? 0);
@@ -259,7 +262,7 @@ export const hunting = {
     }
     // It dashes in front of him over the lock's first GLORY_DASH ticks (step() in gun.ts), or
     // steps back from him when closer: E pressed on him would leave the two in each other.
-    const v = ((d - near) * TICK_HZ) / GLORY_DASH / d;
+    const v = ((far - near) * TICK_HZ) / GLORY_DASH;
     [me.vx, me.vz] = [Math.fround(dx * v), Math.fround(dz * v)];
     return true;
   },

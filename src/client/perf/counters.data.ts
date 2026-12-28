@@ -56,7 +56,9 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'landfall.heavy': { draws: 1249, verts: 3138750, programs: 61, bytes: 8893080, textures: 0 },
     'landfall.close': { draws: 1636, verts: 8709360, programs: 60, bytes: 19077600, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
-    'landfall.hot': { draws: 1543, verts: 5994090, programs: 63, bytes: 8834048, textures: 0 },
+    // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
+    // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
+    'landfall.hot': { draws: 1547, verts: 6252906, programs: 71, bytes: 8834048, textures: 0 },
     // landfall.hot, seraphfall.close and .hot: the bots play otherwise since the katana's guard and the
     // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).

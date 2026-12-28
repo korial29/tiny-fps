@@ -1,6 +1,8 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
 import type { GameMode } from '../src/shared/mode';
 import type { KEY } from '../src/shared/types';
+import type { Detail } from '../src/client/details/data';
+import type { STRUCK } from '../src/client/marks/types';
 import type { Aa } from '../src/client/render/aa/data';
 
 export type Vec3 = [number, number, number];
@@ -64,6 +66,16 @@ export type Fly = {
    * excitement 0 to 1, true to start its wave then].
    */
   crowd?: [number, number, boolean?][];
+  /**
+   * Marks of shots on the world (shots-marks.ts), laid before the camera's first frame: each hit [a
+   * STRUCK or an explosion, across and up the frame from its middle (-1 to 1), times its size, metres for an
+   * explosion], shot from the camera's eye or from `from`'s; `age` seconds old (5).
+   */
+  marks?: {
+    hits: [keyof typeof STRUCK | 'BOOM', number, number, number?][];
+    from?: { eye: Vec3; at: Vec3; fov: number };
+    age?: number;
+  };
   /** The runner wears the armour of this rank, as a ranked room's (armor/rank/); absent, the map's. */
   rank?: number;
   /** The Hunter without his helmet, his own head shown, as in the conquest's character picture (Look.bare, soldier/types.ts). */
@@ -211,6 +223,8 @@ export type Config = {
   glory?: {
     move?: string;
     role?: string;
+    /** Metres across and ahead the foe runs from the lock's start to where he is stopped. */
+    run?: [number, number];
     from?: number;
     aim?: number;
     blades?: boolean;
@@ -237,6 +251,8 @@ export type Config = {
   pixel?: boolean;
   /** The anti-aliasing mode (Renderer.aa(), render/aa/): none keeps the renderer's own default. */
   aa?: Aa;
+  /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks): High when absent. */
+  detail?: Detail;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */

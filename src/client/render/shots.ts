@@ -15,6 +15,7 @@ import { dressing, preparing } from '../armor/wear';
 import { plate } from '../boons';
 import { skinOf, skinning } from './flesh';
 import { STYLES } from '../hair/constants';
+import { MAX_PIXELS } from './constants';
 import { closeMesh } from '../hair/close';
 import { ID, ORIGIN, mesh } from './store';
 import { plating, textures } from './textures';
@@ -83,9 +84,6 @@ export const faceShot = (role: number, build = 0): Shot => {
   const her = build == 1 && role != ROLE.XENO && role != ROLE.HUNTER;
   return her ? { ...shot, eye: shot.eye - HER_DROP } : shot;
 };
-
-/** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
-export const MAX_PIXELS = 1920 * 1080;
 
 /** The canvas size in device pixels: the CSS size times the pixel ratio (2 at most), scaled down to MAX_PIXELS. */
 export const backing = (cw: number, ch: number, dpr: number): [number, number] => {

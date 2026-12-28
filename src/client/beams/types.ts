@@ -6,6 +6,7 @@ import type { Zap } from '../tesla/types';
 import type { RocketFx } from '../rocket/fx';
 import type { Victim } from '../tesla/victims';
 import type { Out } from '../verts';
+import type { Marks } from '../marks/types';
 
 /** A ball as drawn this frame: its centre, its unit direction, and the metres of trail behind it. */
 export interface Orb {
@@ -94,6 +95,8 @@ export interface Tracer {
   rockets: RocketFx;
   /** The flak shotgun's flashes, and the smoke of its open breech. */
   flak: FlakFx;
+  /** The marks shots leave on the world (marks/), told of each hit: absent with Details at Low, or no WebGL2. */
+  marks?: Marks;
   /**
    * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
    * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow; `green` a bunker gun's, bigger.

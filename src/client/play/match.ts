@@ -20,6 +20,8 @@ import { build, racksOf } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
+import { detail, onDetail } from '../options/detail';
+import { DETAIL_OF } from '../details/data';
 import { createAudio } from '../sfx/audio';
 import { veiled } from '../sfx/night/veil';
 import { voiceOf } from '../combat';
@@ -251,10 +253,18 @@ export const play = (
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
+    // The marks shots leave on the world, as many as the Details option gives (options/detail.ts).
+    const marked = async () => {
+      const marks = await draw.marks(DETAIL_OF[detail()].marks);
+      tracer.marks = marks;
+    };
+    loads.wait(marked());
+    const undetail = onDetail(() => void marked());
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {
       unlook();
       unaa();
+      undetail();
     };
   } catch {
     // No WebGL2: stay connected, say so on the title screen.

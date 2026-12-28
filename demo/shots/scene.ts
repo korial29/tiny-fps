@@ -13,6 +13,7 @@ import { KILLER, crown } from '../shots-boss';
 import { dreadReady } from '../shots-dread';
 import { kazeReady } from '../shots-kaze';
 import { jarlReady } from '../shots-jarl';
+import { markable } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
@@ -50,6 +51,8 @@ if (cfg.aa) {
   // A tree from before the option has no such call: it draws its own.
   await (rd as Partial<typeof rd>).aa?.(cfg.aa);
 }
+/** Where the cameras' own marks of shots are laid (Fly.marks). */
+export const marks = await markable(rd, cfg);
 if (st.role === ROLE.HUNTER) {
   warmHunter();
 }

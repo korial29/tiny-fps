@@ -7,6 +7,12 @@ import { burstAll } from './bursts';
 import { struck } from './impact';
 import { ROUND } from './pistol';
 import { WORLD, player } from './testing';
+import { BOLT, CHARGE_MAX, HARPOON, NADE } from '../../shared/constants/guns';
+import { FLAK_PELLET } from '../../shared/flak/constants';
+import { ROCKET } from '../../shared/rocket/constants';
+import { ray } from '../../shared/world';
+import { STRUCK } from '../marks/types';
+import { landed } from './flak';
 
 /** Balls of strength `power` flying +z that burst on a man facing them, each `gap` ms apart. */
 const shot = (power: number, n = 1, gap = 50) => {
@@ -37,5 +43,53 @@ describe('a ball that bursts on a body', () => {
     const { jolt, thuds } = shot(0, 10);
     expect(jolt).toHaveBeenCalledTimes(10);
     expect(thuds).toBe(5);
+  });
+});
+
+describe('the marks a burst leaves on the world (the user, 2026-12-28)', () => {
+  const foe = player({ id: 2, x: 0, z: 0, yaw: 0 });
+  const down: Vec3 = [0, -1, 0];
+  const from: Vec3 = [foe.x + 3, foe.y + 1, foe.z];
+  const floor: Vec3 = [from[0], from[1] - ray(WORLD, from, down, 50), from[2]];
+  const told = (power: number, at = floor, way: Vec3 = down) => {
+    const tracer = createTracer();
+    const marks = { hit: vi.fn(), boom: vi.fn(), update: vi.fn() };
+    tracer.marks = marks;
+    const audio = { play: vi.fn() };
+    const burst: Burst = [at, power, undefined, way];
+    const rest = landed(WORLD, tracer, audio, [], [burst], 0, { ping: -1e9, n: 0 }, struck());
+    const fx = { quake: vi.fn() };
+    burstAll(WORLD, audio, tracer, fx, undefined, rest, () => 1, 0, struck(), [foe]);
+    tracer.update(0.5);
+    expect(marks.update).toHaveBeenCalledWith(0.5);
+    return marks;
+  };
+
+  it('tells each weapon by its kind, a charged ball wider', () => {
+    for (const [power, by] of [
+      [0, STRUCK.LASER],
+      [1, STRUCK.PLASMA],
+      [BOLT, STRUCK.LASER],
+      [HARPOON, STRUCK.STEEL],
+      [FLAK_PELLET, STRUCK.PELLET],
+    ]) {
+      const { hit, boom } = told(power);
+      expect(hit).toHaveBeenCalledTimes(1);
+      expect(hit.mock.calls[0][0]).toBe(by);
+      expect(boom).not.toHaveBeenCalled();
+    }
+    expect(told(CHARGE_MAX).hit.mock.calls[0][3]).toBeGreaterThan(told(1).hit.mock.calls[0][3]);
+  });
+
+  it('tells an explosion as one, and nothing of a ball that struck a body', () => {
+    for (const power of [NADE, ROCKET]) {
+      const { hit, boom } = told(power);
+      expect(boom).toHaveBeenCalledTimes(1);
+      expect(hit).not.toHaveBeenCalled();
+    }
+    const at: Vec3 = [0.2, foe.y + 1.2, -0.45];
+    for (const power of [0, 1, HARPOON]) {
+      expect(told(power, at, [0, 0, 1]).hit).not.toHaveBeenCalled();
+    }
   });
 });

@@ -6,9 +6,12 @@ import {
   PIXEL_LIGHT,
   PIXEL_OUT,
   PIXEL_PLUME,
+  PIXEL_RAY,
+  PIXEL_RELIEF,
   PIXEL_SMOKE,
   PIXEL_SEA,
   PIXEL_SKY,
+  PIXEL_TILE,
   clearSky,
 } from '../shader/pieces';
 import { PLUME, WATER, WET } from '../../landfall/water';
@@ -206,10 +209,28 @@ describe('the bands in the twins', () => {
     expect(b.indexOf('vec3 wr=vec3(')).toBeGreaterThan(-1);
   });
 
+  it("reads the regolith and the stars at High's footprint, in Ultra's finer picture", () => {
+    const b = bands(sources[0], MAPS.tranquility);
+    // Scaled between the footprint's reading and what fades with it: the mip level, then the bump.
+    for (const [read, scale, use] of [
+      ['gx=dFdx(uv),gy=dFdy(uv);', '#ifdef FINE\ngx*=Fi;gy*=Fi;\n#endif', 'mg=1.-smoothstep('],
+      ['float fs=', '#ifdef FINE\nif(ks>.5)fs*=Fi;\n#endif', 'float f=1.-smoothstep(.6,2.5,fs)'],
+      [
+        'float kp=length(fwidth(kd))',
+        '#if defined(MOON)&&defined(FINE)\nkp*=Fi;\n#endif',
+        'K0(kd,kp)',
+      ],
+    ]) {
+      expect(b.indexOf(read)).toBeGreaterThan(-1);
+      expect(b.indexOf(scale)).toBeGreaterThan(b.indexOf(read));
+      expect(b.indexOf(use)).toBeGreaterThan(b.indexOf(scale));
+    }
+  });
+
   it('leaves the classic shaders as they were, the seams comments', () => {
     for (const f of sources) {
-      expect(f).not.toMatch(/\bpx[abhfsqu]\(|\bFh\b/);
-      for (const m of [PIXEL_LIGHT, PIXEL_OUT, PIXEL_SKY]) {
+      expect(f).not.toMatch(/\bpx[abhfsqu]\(|\bF[hi]\b/);
+      for (const m of [PIXEL_LIGHT, PIXEL_OUT, PIXEL_RAY, PIXEL_RELIEF, PIXEL_SKY, PIXEL_TILE]) {
         expect(m).toMatch(/^\/\/[A-Z_]+\n$/);
       }
     }

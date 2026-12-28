@@ -2,6 +2,8 @@
 // red's perch at the wing tip z 188 at y 16 with its spawns x 27..53, blue's the mirror across
 // z = 100; y up, docs/SERAPH.md): never moved to flatter a result; add a camera under a new name
 // instead. Eyes stand 1.7 m over the floor. Blue's cameras mirror red's across z = 100.
+import { marks } from './marks.mjs';
+
 const mirror = ([x, y, z]) => [x, y, 200 - z];
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
@@ -36,6 +38,13 @@ export default {
   kind: 'map',
   page: { map: 'seraphfall' },
   cams: {
+    // The marks of shots (marks.mjs): on a wall, an explosion's, and from down the field.
+    ...marks({
+      wall: { eye: [32, 17.7, 188.5], at: [32, 17.4, 192] },
+      blast: { eye: [40, 18.4, 188], at: [40, 16, 182] },
+      far: { eye: [45, 18.4, 178], at: [32, 17.4, 192] },
+      ground: { eye: [40, 17.7, 188], at: [40, 16, 186] },
+    }),
     ...crests,
     ...crestsBlue,
     // The demo's map card (720x405, --pixel): the whole seraph from afar over hell's glow.

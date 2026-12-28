@@ -153,3 +153,11 @@ export const FLARE_RGB = [
   [2.2, 2.6, 4],
   [6, 6, 6],
 ];
+
+// What the shots leave on the world (marks/, the user, 2026-12-28).
+/** Seconds between two burns of a Tesla gun's bolt on the wall it plays on. */
+export const SEAR = 0.12;
+/** The soot of a grenade, metres round it; a vehicle's or a missile's times its size. */
+export const SOOT_R = 2.2;
+/** The shoulder cannon's burn, times a laser rifle's. */
+export const CANNON_MARK = 1.6;

@@ -8,6 +8,7 @@ import type { Tracer } from '../beams';
 import type { Vec3 } from '../mesh';
 import type { World } from '../../shared/world';
 import { surface } from '../melt';
+import { STRUCK } from '../marks/types';
 import { SOUND } from '../sfx/sounds';
 import { IMPACT, SURFACE } from '../sfx/surface/data';
 import { impact } from './impact';
@@ -70,7 +71,7 @@ const PING_GAP = 0.04;
  */
 export const landed = (
   world: World,
-  tracer: Partial<Pick<Tracer, 'ricochet' | 'streak'>>,
+  tracer: Partial<Pick<Tracer, 'ricochet' | 'streak' | 'marks'>>,
   audio: Pick<Audio, 'play'>,
   bounces: Vec3[],
   bursts: Burst[],
@@ -101,6 +102,9 @@ export const landed = (
       }
       const shard = b[1] === FLAK_SHARD;
       const face = d && surface(world, at, d);
+      if (face) {
+        tracer.marks?.hit(shard ? STRUCK.SHARD : STRUCK.PELLET, face.p, d);
+      }
       const m = face
         ? impact(world, audio, face, now, struck, shard ? IMPACT.SHARD : IMPACT.PELLET)
         : -1;

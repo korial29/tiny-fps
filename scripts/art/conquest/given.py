@@ -88,19 +88,21 @@ def given(ref, whole=False, hue=1.0, area=None, retouch=None):
 
 
 def intro_terran():
-    """The Terran intro, a picture the user made and gave to replace the drawn one (2026-12-24)."""
-    return given('conquest-art/intro-terran-2026-12-24/intro')
+    """The Terran intro, the user's own; redone on 2026-12-28 after the prologue's pictures: the uniforms and
+    rifles of home_terran(), the first marine still forming in the light. Its blocks on SIZE."""
+    return given('conquest-art/intro-terran-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def intro_hyoko():
-    """The Hyoko intro, the user's own too (2026-12-24)."""
-    return given('conquest-art/intro-hyoko-2026-12-24/intro', whole=True)
+    """The Hyoko intro, the user's own too; redone on 2026-12-28 to match intro_terran(): same arena, the same
+    bare-headed Dictator, the archer forming on a piece of his chapel."""
+    return given('conquest-art/intro-hyoko-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def intro_krigare():
-    """The Krigare intro, the user's own too (2026-12-24), its fine lines kept at its own size, its cyan sparks
-    and grey helmets by the hue."""
-    return given('conquest-art/intro-krigare-2026-12-24/intro', whole=True, hue=2.2)
+    """The Krigare intro, the user's own too; redone on 2026-12-28 to match intro_terran(), the camp's skull
+    totems torn away with the hunters."""
+    return given('conquest-art/intro-krigare-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def advisor_terran():
@@ -129,3 +131,41 @@ def conquest_lost():
     """The conquest lost, the user's own too (2026-12-24), its blocks on SIZE: by the hue, or his face and
     his fist turn olive."""
     return given('conquest-art/lost-2026-12-24/lost', hue=1.8, area=0.35)
+
+
+def home_terran():
+    """Terra Nova before the light, the user's own (2026-12-28), its blocks on SIZE: by the hue, or the
+    marines' skin turns grey."""
+    return given('conquest-art/home-terran-given-2026-12-28/home', hue=1.8, area=0.35)
+
+
+def dictator_game():
+    """The Dictator with the planet between his hands, the user's own too (2026-12-28), its blocks on SIZE: by
+    the hue, and the small parts more, or his face turns olive and his blue eyes grey."""
+    return given('conquest-art/dictator-game-given-2026-12-28/game', hue=2.5, area=0.25)
+
+
+def welcome_terran():
+    """Colonel Mercer's welcome, the user's own too (2026-12-28), its blocks on SIZE."""
+    return given('conquest-art/welcome-terran-given-2026-12-28/welcome', hue=1.8, area=0.35)
+
+
+def home_hyoko():
+    """Shirayuki before the light, the user's own too (2026-12-28), kept at its own size."""
+    return given('conquest-art/home-hyoko-given-2026-12-28/home', whole=True, hue=1.8, area=0.3)
+
+
+def home_krigare():
+    """Jaktmark and the golden tracks, the user's own too (2026-12-28), kept at its own size."""
+    return given('conquest-art/home-krigare-given-2026-12-28/home', whole=True, hue=1.8, area=0.3)
+
+
+def welcome_hyoko():
+    """Tsurara's welcome, the user's own too (2026-12-28). It came smooth, on no grid of pixels: brought down to
+    SIZE it gets the other welcomes' grain."""
+    return given('conquest-art/welcome-hyoko-given-2026-12-28/welcome', hue=1.8, area=0.35)
+
+
+def welcome_krigare():
+    """Torgrim's welcome, the user's own too (2026-12-28), smooth as Tsurara's and brought down like it."""
+    return given('conquest-art/welcome-krigare-given-2026-12-28/welcome', hue=1.8, area=0.35)

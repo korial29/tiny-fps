@@ -3,7 +3,7 @@
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
 // in the programs' twins (bands.ts).
-import { PIXEL } from '../programs';
+import { FINE, PIXEL } from '../programs';
 import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
 import type { Resolve, Target } from '../types';
@@ -12,8 +12,8 @@ import { createMarks } from './marks';
 import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
-import { pixelSize } from '../../options/pixel';
-import { artSize, drawnSize } from './size';
+import { NATIVE, pixelSize } from '../../options/pixel';
+import { artSize, drawnSize, fineness, grain, native } from './size';
 import { createUpscale } from './upscale';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
@@ -35,6 +35,8 @@ const ART_FX: Art = {
   bloom: [BLOOM, BLOOM_STEPS, BLOOM_GREY],
   puffs: [PUFF_STEPS, SMOKE_BODY],
 };
+/** They for a picture `n` times as fine as High's (size.ts fineness()): what glows as wide on the screen. */
+const effects = (n: number): Art => (n > 1 ? { ...ART_FX, trace: TRACE * n, fine: n } : ART_FX);
 
 /** The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more). */
 interface Lines {
@@ -103,7 +105,8 @@ const upscale = (
   const pass = createUpscale(gl, epoch);
   // Both linked as the mode comes on: the lines where a set can have a G-buffer (build()).
   if (gl.getExtension('EXT_color_buffer_float')) {
-    edges.warm();
+    const { clientWidth: cw, clientHeight: ch } = gl.canvas as HTMLCanvasElement;
+    edges.warm(fineness(native(cw, ch)?.[0] ?? 0, cw));
   }
   pass.warm();
   return (w, h, fx, under) => {
@@ -113,7 +116,7 @@ const upscale = (
     const out = T.low ? (T.soft ?? T.out) : undefined;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
-      edges(out, L.gb, L.to, marks.teams, marks.wides, marks.axes, marks.view);
+      edges(out, L.gb, L.to, marks.teams, marks.wides, marks.axes, marks.view, T.art?.fine);
     }
     const shown = L?.to ?? out;
     if (shown) {
@@ -122,7 +125,9 @@ const upscale = (
       if (UPSCALE || L) {
         // A picture's (Targets.at) as the frame's: its diagonals' stairs cut as UPSCALE's way (the
         // user, 2026-12-20: the character screen's figure read as blocks, its art pixels square).
-        pass(shown, [x0, y0, x1, y1], UPSCALE, !!L);
+        // Ultra's art pixels are the canvas's own: no corner to cut, which would only blur them.
+        const own = pixelSize() === NATIVE && devicePixelRatio > 1 && x1 - x0 === shown.w;
+        pass(shown, [x0, y0, x1, y1], own ? 0 : UPSCALE, !!L);
       } else {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -139,7 +144,7 @@ const upscale = (
  */
 export const picture = (w: number, h: number, art = ART) => {
   const size = artSize(w, h, art);
-  return { size, low: () => size, art: ART_FX };
+  return { size, low: () => size, art: effects(fineness(size[0], w)) };
 };
 
 /** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
@@ -161,7 +166,7 @@ export const pixel = (
 ): Marks | undefined => {
   let mine = made.get(T);
   if (!mine) {
-    made.set(T, (mine = [createMarks(), createTurn()]));
+    made.set(T, (mine = [createMarks(() => T.art?.fine ?? 1), createTurn()]));
   }
   const [marks, turn] = mine;
   if (on !== !!T.low) {
@@ -169,8 +174,23 @@ export const pixel = (
     // The pictures' sets too: drawn again in the new mode, at its sizes.
     T.asides.forEach(set => set.owned.forEach(free => free()));
     T.asides.clear();
-    T.low = on ? (w, h) => drawnSize(w, h) : undefined;
+    // The effects follow the fineness of the size drawn, which a change of quality or screen moves.
+    let n = 0;
+    const deep = !!gl.getExtension('EXT_color_buffer_float');
+    T.low = on
+      ? (w, h) => {
+          const was = n;
+          n = fineness(native(w, h)?.[0] ?? 0, w);
+          if (n !== was) {
+            T.art = { ...effects(n), lens: turn.lens };
+            P.flag(FINE, n > 1 && deep);
+          }
+          return drawnSize(w, h);
+        }
+      : undefined;
     T.art = on ? { ...ART_FX, lens: turn.lens } : undefined;
+    // Ultra's canvas is the screen's own; the other qualities keep the renderer's (backing()).
+    T.full = on ? native : undefined;
     // Each set's lines, the frame's and the pictures' (T.asides), found by its MSAA framebuffer.
     const lines = new WeakMap<WebGLFramebuffer, Lines>();
     T.more = on
@@ -184,10 +204,14 @@ export const pixel = (
     // A picture at the match's grain (the Options tab's quality, High by default), read at each
     // draw: at ART (2 CSS pixels, Low) the character screen's figure read coarse beside the match
     // (the user, 2026-12-20: "assez laide en mode pixel").
-    T.picture = on ? (w, h) => picture(w, h, pixelSize()) : undefined;
+    // In Ultra one art pixel to each of the card's own (`px` across).
+    T.picture = on ? (w, h, px) => picture(w, h, native(w, h) ? w / px : grain()) : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
-    P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
+    // Both at once: the twins the first frame draws with are linked here, behind the loading bar.
+    const { clientWidth: cw, clientHeight: ch } = gl.canvas as HTMLCanvasElement;
+    const more = on && fineness(native(cw, ch)?.[0] ?? 0, cw) > 1;
+    P.flag(on && !more ? PIXEL : PIXEL | FINE, on && deep);
     // The warmed passes (upscale()) left theirs in use: the scene's bound again, as P knows it.
     P.fresh();
   }

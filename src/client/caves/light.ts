@@ -1,0 +1,152 @@
+// The light in the caves: what each point of the rock gets from the glows and the sky, worked out once at load with
+// the rock between them, and the glows themselves as lights of the frame, for their colours and for who walks by.
+import { spanAt } from '../../shared/caves/layout';
+import { ROCK } from '../../shared/caves/map.data';
+import { hidden, ray } from '../../shared/world';
+import type { World } from '../../shared/world';
+import type { Vec3 } from '../mesh';
+import type { Light } from '../render/lights';
+import { LIGHT } from '../render/lights';
+import { BAKED, DARK, DAY, FADE, GLOWS, HUE, LAMP, LIT, LIVE } from './data';
+import type { Glow } from './data';
+
+/** A glow at its place: the foot of its wall, the way out of the wall, and where its light hangs. */
+export interface Lamp {
+  glow: Glow;
+  foot: Vec3;
+  out: Vec3;
+  at: Vec3;
+}
+
+/** The foot of the wall nearest to (x, z) on the floor there, and the way out of it. */
+export const footOf = ([x, y, z]: Vec3): { foot: Vec3; out: Vec3 } => {
+  const open = (a: number, b: number) => {
+    const s = spanAt(a, y + 1.2, b);
+    return s && s[0] <= y + 1 ? s : undefined;
+  };
+  let [cx, cz] = [x, z];
+  // A place given inside the rock: back to the nearest air.
+  for (let r = 0.25; !open(cx, cz) && r < 4; r += 0.25) {
+    for (let a = 0; a < 16 && !open(cx, cz); a++) {
+      [cx, cz] = [x + r * Math.cos((a * Math.PI) / 8), z + r * Math.sin((a * Math.PI) / 8)];
+    }
+  }
+  for (let r = 0.25; r < 5; r += 0.25) {
+    for (let a = 0; a < 16; a++) {
+      const [dx, dz] = [Math.cos((a * Math.PI) / 8), Math.sin((a * Math.PI) / 8)];
+      if (!open(cx + dx * r, cz + dz * r)) {
+        const [fx, fz] = [cx + dx * (r - 0.3), cz + dz * (r - 0.3)];
+        return { foot: [fx, open(fx, fz)?.[0] ?? y, fz], out: [-dx, 0, -dz] };
+      }
+    }
+  }
+  return { foot: [cx, open(cx, cz)?.[0] ?? y, cz], out: [1, 0, 0] };
+};
+
+export const lampsOf = (): Lamp[] =>
+  GLOWS.map(glow => {
+    const { foot, out } = footOf(glow.at);
+    const at: Vec3 = [foot[0] + out[0] * LAMP.off, foot[1] + LAMP.up, foot[2] + out[2] * LAMP.off];
+    return { glow, foot, out, at };
+  });
+
+/** The ways up to look for the sky, and round a point for the rock that shades it. */
+const UPS: Vec3[] = [
+  [0, 1, 0],
+  [0.45, 0.89, 0],
+  [-0.45, 0.89, 0],
+  [0, 0.89, 0.45],
+  [0, 0.89, -0.45],
+];
+
+/** The light, 0 to 2, of a point `p` of the rock facing `n`. */
+export const litOf = (w: World, lamps: readonly Lamp[]) => {
+  // The lamps by the squares they reach, 8 m a side.
+  const near = new Map<string, Lamp[]>();
+  const key = (x: number, z: number) => `${Math.floor(x / 8)},${Math.floor(z / 8)}`;
+  for (const l of lamps) {
+    const r = l.glow.range;
+    for (let x = Math.floor((l.at[0] - r) / 8); x <= (l.at[0] + r) / 8; x++) {
+      for (let z = Math.floor((l.at[2] - r) / 8); z <= (l.at[2] + r) / 8; z++) {
+        near.set(`${x},${z}`, [...(near.get(`${x},${z}`) ?? []), l]);
+      }
+    }
+  }
+  return (p: Vec3, n: Vec3): number => {
+    const o: Vec3 = [p[0] + n[0] * 0.3, p[1] + n[1] * 0.3, p[2] + n[2] * 0.3];
+    // How closed in it is: a corner is darker.
+    let free = 0;
+    for (const [a, b, c] of [
+      [0.6, 0, 0],
+      [-0.6, 0, 0],
+      [0, 0.6, 0],
+      [0, -0.6, 0],
+      [0, 0, 0.6],
+      [0, 0, -0.6],
+    ]) {
+      free += spanAt(o[0] + a, o[1] + b, o[2] + c) ? 1 : 0;
+    }
+    const shade = 0.55 + 0.5 * Math.min(1, free / 5);
+    let l = DARK * (1 + 0.35 * n[1]);
+    for (const { at, glow } of near.get(key(p[0], p[2])) ?? []) {
+      const d = [0, 1, 2].map(k => at[k] - p[k]);
+      const len = Math.hypot(...d);
+      if (len >= glow.range) {
+        continue;
+      }
+      const cos = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / (len || 1);
+      const k = (1 - len / glow.range) ** 1.6 * (0.35 + 0.65 * Math.max(0, cos));
+      if (k > 0.02 && !hidden(w, o, at)) {
+        l += BAKED * glow.power * k;
+      }
+    }
+    // The sky it sees; nothing high up for most of the caves.
+    let sky = 0;
+    for (const u of UPS) {
+      sky +=
+        u[1] * n[1] + u[0] * n[0] + u[2] * n[2] > -0.2 && ray(w, o, u, 60) >= ROCK.y[1] - o[1]
+          ? 0.2
+          : 0;
+    }
+    return Math.min(1.9, (l + DAY * sky) * shade);
+  };
+};
+
+/** The glows' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
+export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly Light[]) => {
+  const all = lamps.map(({ glow, at }) => {
+    const full = HUE[glow.hue].map(c => c * glow.power * LIVE) as Vec3;
+    const light: Light = {
+      kind: LIGHT.POINT,
+      p: at,
+      d: [0, -1, 0],
+      cone: 0,
+      range: glow.range,
+      color: [...full],
+      shadow: false,
+    };
+    return { light, full, d: 0 };
+  });
+  const out: Light[] = [];
+  return eye => {
+    for (const l of all) {
+      const [x, y, z] = l.light.p;
+      // A floor over or under him counts twice: the rock is between.
+      l.d = Math.hypot(x - eye[0], 2 * (y - eye[1]), z - eye[2]) - l.light.range / 2;
+    }
+    all.sort((a, b) => a.d - b.d);
+    out.length = 0;
+    const end = all[LIT]?.d ?? Infinity;
+    for (let i = 0; i < LIT && i < all.length; i++) {
+      const { light, full, d } = all[i];
+      const k = Math.min(1, (end - d) / FADE);
+      if (k > 0) {
+        for (let c = 0; c < 3; c++) {
+          light.color[c] = full[c] * k;
+        }
+        out.push(light);
+      }
+    }
+    return out;
+  };
+};

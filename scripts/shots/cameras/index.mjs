@@ -85,6 +85,7 @@ import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
+import caves from './caves.mjs';
 import cells from './cells.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
@@ -241,6 +242,8 @@ export const TARGETS = {
   fort,
   // The Dictator's jails, the escape's arena (docs/ESCAPE.md).
   cells,
+  // The caves, the conquest's first level (docs/CAVES.md).
+  caves,
   'fort-terran': terran,
   'fort-hyoko': hyoko,
   'fort-krigare': krigare,

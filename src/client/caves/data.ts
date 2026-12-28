@@ -1,0 +1,168 @@
+// The numbers of the caves' look (client/caves/), drawn only: what stands is in shared/caves/map.data.ts.
+// Glowing mushrooms and moss mark his way on, pools of light with dark between them; crystals are the big rooms';
+// the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way).
+import { TINTS } from '../../shared/caves/map.data';
+import type { Vec3 } from '../mesh';
+
+export type Tint = keyof typeof TINTS;
+export type GlowKind = 'cap' | 'moss' | 'crystal';
+
+/** The glows' colours, linear RGB. */
+export const HUE = {
+  teal: [0.16, 0.85, 0.8],
+  green: [0.4, 0.95, 0.24],
+  amber: [1, 0.5, 0.13],
+  blue: [0.2, 0.42, 1],
+  violet: [0.62, 0.25, 1],
+  pink: [1, 0.26, 0.6],
+  red: [1, 0.16, 0.12],
+  ice: [0.5, 0.85, 1],
+  day: [1, 0.92, 0.75],
+} satisfies Record<string, Vec3>;
+export type Hue = keyof typeof HUE;
+
+/**
+ * A pool of light: about where, at what kind of thing, its colour, metres it carries and how strong. It sits at
+ * the foot of the nearest wall.
+ */
+export interface Glow {
+  at: Vec3;
+  kind: GlowKind;
+  hue: Hue;
+  range: number;
+  power: number;
+}
+const glow =
+  (kind: GlowKind) =>
+  (hue: Hue, x: number, y: number, z: number, range = 7, power = 1): Glow => ({
+    at: [x, y, z],
+    kind,
+    hue,
+    range,
+    power,
+  });
+const [cap, moss, crystal] = [glow('cap'), glow('moss'), glow('crystal')];
+
+export const GLOWS: Glow[] = [
+  // The pit: moss where the beam falls, the first caps by the way out.
+  moss('green', -14.6, 0, 41, 8),
+  moss('green', -23, 0, 51, 7),
+  cap('teal', -10.8, 0, 43.4, 7, 1.2),
+  cap('amber', -28.6, 0.5, 52, 5, 0.8),
+  // The first passage: a pool past each bend.
+  cap('teal', 1, 0.5, 51.4, 7.5, 1.2),
+  cap('amber', 12, 1, 54.4, 6, 0.9),
+  cap('teal', 16, 1.25, 45, 6.5),
+  cap('amber', 27, 1.75, 50, 5, 0.8),
+  cap('teal', 27, 1.5, 40, 7, 1.2),
+  crystal('violet', 21.6, 2, 32.4, 6, 0.9),
+  moss('green', 9.6, 3, 29.6, 7),
+  cap('teal', 11.4, 3, 21, 6.5, 1.1),
+  // The chasm: its bottom faint, his comrade's ledge lit whole.
+  crystal('blue', 2, -5, 19, 9, 1),
+  crystal('violet', -10, -5, 29, 8, 0.8),
+  cap('teal', -7, -4.5, 33.4, 6),
+  cap('amber', -21.6, 4, 25.6, 9, 1.7),
+  cap('amber', -18.6, 4, 26.4, 7, 1.2),
+  cap('teal', -19, 4, 18.4, 7),
+  // Round it.
+  cap('teal', 16.8, 3.25, 13, 6.5, 1.1),
+  cap('amber', 6, 3.75, -2, 5, 0.8),
+  crystal('blue', 9.4, 3.5, 8.6, 6.5, 0.9),
+  cap('teal', 1.4, 4, 1.8, 7, 1.1),
+  moss('green', -8.6, 4, 10.4, 6.5),
+  cap('teal', -17.4, 4, 11, 7, 1.1),
+  // To the stream.
+  cap('teal', -26.4, 4.25, 21, 6.5, 1.1),
+  crystal('violet', -30.4, 4.5, 10, 6.5, 0.9),
+  cap('teal', -22.6, 4.5, 4.6, 6.5),
+  moss('green', -17.6, 5, -3, 7, 1.1),
+  cap('teal', -23, 5, -9, 8),
+  crystal('blue', -26.4, 0, -17, 10, 1),
+  crystal('ice', -8, 0, -28, 11, 1.1),
+  moss('green', -25.6, 0, -31, 9),
+  cap('teal', -11.6, 5.5, -38, 9, 1.3),
+  cap('teal', -3, 3.25, -14, 6),
+  // To the crystals.
+  cap('teal', -23.6, 5.75, -43, 6.5),
+  crystal('pink', -28, 6, -47, 6.5, 0.9),
+  cap('teal', -23, 6.5, -54.4, 6.5, 1.1),
+  moss('green', -17, 7, -58.4, 7),
+  cap('amber', -12, 7.25, -49, 5, 0.8),
+  cap('teal', -3.4, 8, -50, 7, 1.1),
+  crystal('pink', 1, 8.75, -48.6, 6, 1),
+  // Their cavern, every colour.
+  crystal('violet', 6.4, 9, -50.6, 11, 1.3),
+  crystal('blue', 12, 9, -55, 11, 1.3),
+  crystal('ice', 20, 9, -55, 11, 1.2),
+  crystal('red', 5, 9, -40, 10, 1.1),
+  crystal('amber', 7.6, 9, -31.6, 10, 1.2),
+  crystal('pink', 15, 9, -30, 10, 1.2),
+  crystal('green', 23, 9, -44, 9, 1),
+  crystal('violet', 30, 12, -45, 10, 1.2),
+  crystal('pink', 29, 14, -36, 9, 1.2),
+  crystal('teal', 18, 14.5, -29, 8, 1.4),
+  // Up to the nest.
+  cap('teal', 23.4, 15, -24, 7),
+  crystal('pink', 8, 16, -14.6, 7),
+  cap('teal', 17.4, 16.5, -5.4, 6.5, 1.1),
+  cap('amber', 10, 17, 5, 6, 1),
+  // The nest: sick green and embers.
+  moss('green', 6, 17, 8.6, 9, 1.1),
+  crystal('amber', 3, 17, -8, 9, 1),
+  moss('green', -6, 17, -9.6, 8),
+  crystal('red', -14, 17, 9, 9, 0.9),
+  cap('teal', -15.4, 17, 2, 7.5, 1.4),
+  moss('green', -4, 17, 13, 8),
+  // Round the west.
+  cap('teal', -22, 17, 7.4, 7),
+  crystal('violet', -30.6, 17.75, 18, 7),
+  cap('teal', -23, 18.25, 25, 6.5, 1.1),
+  cap('amber', -28.6, 19, 36, 5, 0.8),
+  moss('green', -20.6, 18.75, 33.6, 7),
+  cap('teal', -11, 19.75, 36, 7, 1.1),
+  // The great shaft: caps up its ledge, one to the next.
+  cap('teal', 3, 20, 40, 8, 1.1),
+  cap('teal', 12, 24, 42, 8, 1.2),
+  cap('teal', 20, 26, 35, 8, 1.2),
+  cap('teal', 19.6, 28.5, 23, 8, 1.2),
+  cap('teal', 8, 30.5, 18.6, 8, 1.2),
+  cap('teal', -1.6, 32.75, 22, 8, 1.3),
+  crystal('ice', 14, 20, 35, 10, 1),
+  crystal('violet', 6, 20, 24, 9, 0.9),
+  // The last bends.
+  crystal('ice', -13.6, 34.25, 29, 7),
+  cap('teal', -13, 34.5, 39, 6.5),
+];
+
+/** Lights lit at once, the nearest to the eye: the rest of MAX_LIGHTS is the shots'; metres over which the last fades. */
+export const LIT = 12;
+export const FADE = 5;
+/** The height of a glow's light over its floor and how far off the wall. */
+export const LAMP = { up: 0.9, off: 0.7 } as const;
+/** How strong a glow lights: baked in the rock's own light, and as a light of the frame (render/lights.ts). */
+export const BAKED = 1;
+export const LIVE = 2.1;
+/** The rock's own light where no glow reaches, and under the open sky. */
+export const DARK = 0.72;
+export const DAY = 1.15;
+
+/**
+ * The skin of rock: smoothing passes; metres it may leave the brushes smoothed, then broken in facets, and up into
+ * a ceiling; metres of a facet and of a chip of it, and how much each leans in the light; a crack's dark; and
+ * the height of a passage, under which its rock is cut twice as fine as a hall's.
+ */
+export const SKIN = {
+  passes: 3,
+  near: 0.1,
+  chip: 0.05,
+  roof: 0.35,
+  facet: 1.5,
+  flake: 0.55,
+  lean: 0.62,
+  leanSmall: 0.34,
+  dark: 0.45,
+  fine: 6.8,
+} as const;
+/** Metres a side of the squares it is cut in, so that only those in view are drawn. */
+export const TILE = 14;

@@ -78,6 +78,93 @@ const breathing = (g: Stage, up: number, blades: Stage['blades']): Stage => ({
   sheaths: g.sheaths?.map(x => ({ ...x, from: [x.from[0], x.from[1] + up, x.from[2] - up / 2] })),
 });
 
+// On his round, mid-stride, the rifle across his body.
+const GUARD: Stage = {
+  rank: 9,
+  hips: [0, 0.94, 0],
+  pelvis: [-5, -2, 1],
+  spine: [0, -3, 0],
+  chest: [6, -3, 0],
+  neck: [0, 2, 0],
+  head: [8, 0, 0],
+  feet: [
+    { at: [-0.1, 0.09, 0.32], turn: [4, 14], knee: [-0.05, 0.2, 1] },
+    { at: [0.1, 0.12, -0.34], turn: [-5, -28], knee: [0.05, 0.2, 1], toes: 25 },
+  ],
+  rifle: {
+    butt: [0, -0.14, 0.05],
+    way: [-0.75, -0.45, 1],
+    side: [1, 0, 0.6],
+    elbow: [0.7, -1, -0.3],
+  },
+  left: { fore: [-0.6, -1, 0.1] },
+};
+
+/** The strides of his round (the coordinator's brief, 2026-12-28: "guard walking his round"): one step of each foot in so many poses. */
+const STRIDE = 8;
+/** How far his feet go ahead of him and behind, and how high one lifts as it comes forward, metres. */
+const STEP = { ahead: 0.32, behind: -0.34, lift: 0.13 };
+
+/** The guard's walk, `guard` its first pose, and `halt`: stood at an end of his round, his weight on one leg. */
+const round = (): Record<string, Stage> => {
+  const foot = (t: number, side: number): Stage['feet'][number] => {
+    const { ahead, behind, lift } = STEP;
+    const x = 0.1 * side;
+    const knee = [0.05 * side, 0.2, 1] as const;
+    if (t < 0.5) {
+      // Down: the heel first, then flat, then up on the toes as it leaves.
+      const k = t * 2;
+      const up = k < 0.25 ? 14 - 56 * k : k > 0.7 ? -28 * ((k - 0.7) / 0.3) : 0;
+      return {
+        at: [
+          x,
+          0.06 + (k < 0.25 ? 0.03 : k > 0.7 ? 0.06 * ((k - 0.7) / 0.3) : 0),
+          ahead + (behind - ahead) * k,
+        ],
+        turn: [-4 * side, up],
+        knee,
+        toes: k > 0.7 ? 25 * ((k - 0.7) / 0.3) : 0,
+      };
+    }
+    const k = t * 2 - 1;
+    return {
+      at: [
+        x,
+        0.09 + lift * Math.sin(Math.PI * k) * (1 - 0.35 * k),
+        behind + (ahead - behind) * (k * k * (3 - 2 * k)),
+      ],
+      turn: [-4 * side, -28 + 42 * k],
+      knee,
+      toes: 0,
+    };
+  };
+  const poses: Record<string, Stage> = { guard: GUARD };
+  for (let i = 1; i < STRIDE; i++) {
+    const t = i / STRIDE;
+    const swing = Math.cos(2 * Math.PI * t);
+    poses[`guard-${i}`] = {
+      ...GUARD,
+      // Highest over the leg that carries him.
+      hips: [0.015 * Math.sin(2 * Math.PI * t), 0.955 - 0.015 * Math.cos(4 * Math.PI * t), 0],
+      pelvis: [-5 * swing, -2, 1.5 * Math.sin(2 * Math.PI * t)],
+      chest: [6 * swing, -3, 0],
+      feet: [foot(t, -1), foot((t + 0.5) % 1, 1)],
+    };
+  }
+  poses.halt = {
+    ...GUARD,
+    hips: [0.03, 0.95, 0],
+    pelvis: [0, -1, 3],
+    chest: [0, -3, -2],
+    head: [4, -3, 0],
+    feet: [
+      { at: [-0.15, 0.06, 0.07], turn: [14, 0], knee: [-0.2, 0.2, 1] },
+      { at: [0.12, 0.06, -0.05], turn: [-14, 0], knee: [0.2, 0.2, 1] },
+    ],
+  };
+  return poses;
+};
+
 export const NIGHT: Record<string, Stage> = {
   hero: HERO,
   // Breathing in: the ribs open, the shoulders a finger higher, the head all but still.
@@ -102,27 +189,7 @@ export const NIGHT: Record<string, Stage> = {
     [2.2, 0],
     [3, 0],
   ]),
-  // On his round, mid-stride, the rifle across his body.
-  guard: {
-    rank: 9,
-    hips: [0, 0.94, 0],
-    pelvis: [-5, -2, 1],
-    spine: [0, -3, 0],
-    chest: [6, -3, 0],
-    neck: [0, 2, 0],
-    head: [8, 0, 0],
-    feet: [
-      { at: [-0.1, 0.09, 0.32], turn: [4, 14], knee: [-0.05, 0.2, 1] },
-      { at: [0.1, 0.12, -0.34], turn: [-5, -28], knee: [0.05, 0.2, 1], toes: 25 },
-    ],
-    rifle: {
-      butt: [0, -0.14, 0.05],
-      way: [-0.75, -0.45, 1],
-      side: [1, 0, 0.6],
-      elbow: [0.7, -1, -0.3],
-    },
-    left: { fore: [-0.6, -1, 0.1] },
-  },
+  ...round(),
   sentry: {
     rank: 9,
     hips: [0, 0.96, 0],

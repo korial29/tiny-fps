@@ -3,6 +3,8 @@ concrete with no raw angle, drums and rolls, a dome over the officer's building,
 the towers and the building stand higher over the wall than they do in the game, and only one gate shows.
 
 Metres, as night_trace.py's; the wall's corner drum is 75 m from the eye. SHAPES: (shape, what it is made of, its name)."""
+from functools import lru_cache
+
 import numpy as np
 
 from .night_trace import Ball, Block, Drum, Rod, Slope, cast, fbm, noise, shaded, unit
@@ -177,15 +179,17 @@ def pool(p, sweep=0.0, kind=None):
     return np.where((r < wide) & (along > 0), 0.62 + 0.38 * np.sqrt(core), 0) + 0.12 * np.clip(1 - (r / wide - 1) / 0.35, 0, 1) * (r >= wide)
 
 
-def render(h, w, ss=2, sweep=0.0, flicker=1.0):
-    """The fort and its ground on an h x w picture: its colours, which shape shows in each pixel (-1: the sky) and how far it is."""
+@lru_cache(maxsize=1)
+def cast_once(h, w, ss):
+    """What no lamp changes, kept for every moment of the animation: what each sample shows, its light from the moon and the sky,
+    then what the gate's lamp and the near searchlight would each add at full strength."""
     y, x = (np.mgrid[0:h * ss, 0:w * ss] + 0.5) / ss
     d = np.stack([(x - MIDDLE) / LENS, (HORIZON - y) / LENS, np.ones(x.shape)], -1)
     shapes = [s for s, _k, _n in SHAPES]
     who, t, n, u, v = cast(shapes, np.broadcast_to(EYE, d.shape), d)
     on = who >= 0
     p = EYE + np.where(on, t, 0)[..., None] * d
-    out = np.zeros(d.shape)
+    out, gate, slope = np.zeros(d.shape), np.zeros(d.shape), np.zeros(d.shape)
     solid = [s for s, k, _n in SHAPES if k != 'ground']
     for k, (_s, kind, name) in enumerate(SHAPES):
         m = who == k
@@ -201,18 +205,28 @@ def render(h, w, ss=2, sweep=0.0, flicker=1.0):
         to = bulb - q
         far = np.linalg.norm(to, axis=-1)
         fall = np.clip((norm * to).sum(-1) / far, 0, 1) / (1 + (far / 2.6) ** 2) * (q[:, 1] < bulb[1] + 0.1)
-        light += (fall * 1.9 * flicker)[:, None] * WARM
+        gated, beam = (fall * 1.9)[:, None] * WARM, 0
         if name in ('ground', 'corner', 'east'):
             lamp = lamp_of('near')
             to = unit(lamp - q)
-            beam = pool(q, sweep) * np.clip(0.35 + 0.65 * (norm * to).sum(-1) * 1.6, 0, 1.25)
-            light += beam[:, None] * np.array([2.0, 1.52, 1.12])
+            beam = np.clip(0.35 + 0.65 * (norm * to).sum(-1) * 1.6, 0, 1.25)[:, None] * np.array([2.0, 1.52, 1.12])
         if kind == 'roof' or kind == 'lamp':  # sheet metal's shine
             half = unit(MOON - d[m] / np.linalg.norm(d[m], axis=-1, keepdims=True))
             light += (np.clip((norm * half).sum(-1), 0, 1) ** 28 * (lit > 0) * 1.6)[:, None] * MOONLIGHT
-        c = c * light
         haze = np.clip((q[:, 2] - 62) / 260, 0, 0.3)[:, None]
-        out[m] = c * (1 - haze) + np.array([0.075, 0.105, 0.21]) * haze
+        out[m] = c * light * (1 - haze) + np.array([0.075, 0.105, 0.21]) * haze
+        gate[m], slope[m] = c * gated * (1 - haze), c * beam * (1 - haze)
+    return who, t, u, v, on, p, out, gate, slope
+
+
+def render(h, w, ss=2, sweep=0.0, flicker=1.0):
+    """The fort and its ground on an h x w picture: its colours, which shape shows in each pixel (-1: the sky) and how far it is.
+    `sweep` None: the near searchlight out."""
+    who, t, u, v, on, p, out, gate, slope = cast_once(h, w, ss)
+    out = out + gate * flicker
+    if sweep is not None:
+        m = (slope > 0).any(-1)
+        out[m] += slope[m] * pool(p[m], sweep)[:, None]
     front = who == next(k for k, s in enumerate(SHAPES) if s[2] == 'hq')
     # To pixels: the mean of the samples, the shape most of them show.
     a = out.reshape(h, ss, w, ss, 3).mean((1, 3))

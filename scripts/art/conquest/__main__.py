@@ -7,6 +7,7 @@ Prints each picture's colours and the gzip size of its palette and one character
 modes.py would write it."""
 import gzip
 import os
+import subprocess
 import sys
 
 from PIL import Image
@@ -27,7 +28,7 @@ from .frontier_fighters import briefing_frontier_hyoko, briefing_frontier_krigar
 from .frontier_moves import ACTORS as FRONTIER_ACTORS, briefing_frontier
 from .given import (advisor_hyoko, advisor_krigare, advisor_terran, conquest_lost, intro_hyoko,
                     intro_krigare, intro_terran, the_palace)
-from .night import briefing_infiltration
+from .night_moves import briefing_infiltration, briefing_infiltration_hyoko, briefing_infiltration_krigare, night
 from .raid_fighters import HYOKO as RAID_HYOKO, KRIGARE as RAID_KRIGARE
 from .raid_fighters import briefing_raid_hyoko, briefing_raid_krigare
 from .raid_moves import ACTORS as RAID_ACTORS, briefing_raid
@@ -40,7 +41,8 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
             ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare),
             ('briefing-assault', briefing_assault), ('briefing-frontier', briefing_frontier), ('briefing-defence', briefing_defence),
             ('briefing-uprising', briefing_uprising), ('briefing-raid', briefing_raid),
-            ('briefing-infiltration', briefing_infiltration),
+            ('briefing-infiltration', briefing_infiltration), ('briefing-infiltration-krigare', briefing_infiltration_krigare),
+            ('briefing-infiltration-hyoko', briefing_infiltration_hyoko),
             ('briefing-assault-krigare', briefing_assault_krigare), ('briefing-assault-hyoko', briefing_assault_hyoko),
             ('briefing-defence-krigare', briefing_defence_krigare), ('briefing-defence-hyoko', briefing_defence_hyoko),
             ('briefing-frontier-krigare', briefing_frontier_krigare), ('briefing-frontier-hyoko', briefing_frontier_hyoko),
@@ -50,7 +52,7 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
 
 ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 1,
         'advisor-krigare': 1, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 1, 'briefing-uprising': 1,
-        'briefing-raid': 1, 'briefing-infiltration': 1, 'briefing-assault-krigare': 1, 'briefing-assault-hyoko': 1,
+        'briefing-raid': 1, 'briefing-infiltration': 1, 'briefing-infiltration-krigare': 1, 'briefing-infiltration-hyoko': 1, 'briefing-assault-krigare': 1, 'briefing-assault-hyoko': 1,
         'briefing-defence-krigare': 1, 'briefing-defence-hyoko': 1,
         'briefing-frontier-krigare': 1, 'briefing-frontier-hyoko': 1,
         'briefing-raid-krigare': 1, 'briefing-raid-hyoko': 1,
@@ -65,7 +67,8 @@ ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 
 # A briefing's picture with a faction's own fighters is named after it (the user, 2026-12-25).
 # The victories (the Dictator beaten in his palace, one a faction, 2026-12-20) are shown once the
 # boss match is hooked to the conquest's flow (a later lot), each previewed by ?conquest=victory.
-# The infiltration's night (2026-12-28) is drawn but not shipped: the user judges it first.
+# The infiltration's night (the user approved it, 2026-12-28) is one scenery with a fighter a faction, in files of its
+# own (export_night()), exported by its name alone: `--export briefing-infiltration`, or with all the others.
 # The advisors: the briefings' portrait, and full screen at the big moments (the user, 2026-12-21).
 SHIPPED = ('intro-terran', 'intro-hyoko', 'intro-krigare', 'advisor-terran', 'advisor-hyoko', 'advisor-krigare',
            'briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid',
@@ -154,6 +157,39 @@ def export_actors(folder, name, paint, palette):
     print(name + '-actors', 'gzip', len(gzip.compress(ts.encode(), 9)))
 
 
+def export_night(folder):
+    """The infiltration's five files (night_moves.night()): the plate, what moves on it, and a fighter a faction."""
+    im = briefing_infiltration().im
+    palette, _ = coded(im)
+    code = {tuple(bytes.fromhex(palette[i:i + 6])): KEYS[i // 6] for i in range(0, len(palette), 6)}
+    plate, quiet, poses, fighters = night(code)
+
+    def write(name, about, body):
+        ts = HEAD % ("%s\n// in the infiltration's night, laid together by infiltration.ts (scripts/art/conquest/night_moves.py): a\n"
+                     "// character a pixel in the plate's palette, a space where the pixel stays.\n" % about) + body
+        with open(os.path.join(folder, 'briefing-infiltration-%s.ts' % name), 'w') as f:
+            f.write(ts)
+        print('briefing-infiltration-' + name, 'gzip', len(gzip.compress(ts.encode(), 9)))
+
+    def row(c):
+        return '[%d, %d, %d, %d, %s]' % (*c[:4], "'%s'" % c[4])
+    pixels = ''.join(code[tuple(p)] for p in plate.reshape(-1, 3))
+    write('plate', 'the scenery, no one behind the rock,',
+          "import type { ModePicture } from '../../mode-art';\n\nexport const SIZE = [%d, %d] as const;\n" % im.size
+          + "export const PICTURE: ModePicture = [\n  '%s',\n  '%s',\n];\n" % (palette, pixels))
+    none = "[0, 0, 0, 0, '']"
+    write('moves', 'what moves',
+          "import type { ActorCels } from '../cinema/actors';\n\nexport const ACTORS: ActorCels = {\n  quiet: %s,\n  figures: {\n" % row(quiet)
+          + ''.join('%s: { shots: [], tracer: %s, poses: [\n%s] },\n' % (n, none, ''.join(row(c) + ',\n' for c in p)) for n, p in poses.items())
+          + '  },\n};\n')
+    for who, (still, breath) in fighters.items():
+        write(who, 'the fighter alone', "import type { Cel } from '../cinema/actors';\n\nexport const STILL: Cel = %s;\n\n"
+              "/** Breathing in, over himself. */\nexport const BREATH: Cel = %s;\n" % (row(still), row(breath)))
+    root = os.path.join(folder, '..', '..', '..')
+    subprocess.run(['npx', 'oxfmt', *(os.path.relpath(os.path.join(folder, f), root) for f in os.listdir(folder)
+                                      if f.startswith('briefing-infiltration-'))], cwd=root, check=True)
+
+
 def save(folder, names=()):
     os.makedirs(folder, exist_ok=True)
     for name, paint in PICTURES:
@@ -188,6 +224,8 @@ def save(folder, names=()):
 
 
 if sys.argv[1:2] == ['--export']:  # --export [names]: all the shipped pictures, or those named
-    export(names=sys.argv[2:] or SHIPPED)
+    export(names=[n for n in sys.argv[2:] or SHIPPED if n != 'briefing-infiltration'])
+    if not sys.argv[2:] or 'briefing-infiltration' in sys.argv[2:]:
+        export_night(DEMO)
 else:
     save(sys.argv[1] if len(sys.argv) > 1 else '.', sys.argv[2:])

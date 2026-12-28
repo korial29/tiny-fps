@@ -310,8 +310,20 @@ def coloured(c, tags, look=None, fine=None):
     return out
 
 
+ALONG = unit(np.array(fort.EAST) - np.array(fort.CORNER))  # the wall's way, which his round follows
+
+
+def guard(c, tags, walk=0, pose='guard', deg=66):
+    """The guard on his round, `walk` pixels along the wall from where the still picture has him, turned `deg` to us."""
+    at = np.array([18.3, 0, 76.4])
+    *_, k = fort.seen(at)
+    x, y, _ = fort.seen(at + np.array([ALONG[0], 0, ALONG[1]]) * walk / k)
+    small(c, tags, pose, k * 1.42, deg, (x, y), None, 0.95)
+
+
 def scene(sweep=0.0, flicker=1.0, breath=False, walk=0, hero='terran'):
-    """The picture in one moment, its colours not yet cut to a palette, and where the rival's ramp goes (-1: nowhere)."""
+    """The picture in one moment, its colours not yet cut to a palette, and where the rival's ramp goes (-1: nowhere).
+    No near searchlight with `sweep` None, no guard with `walk` None, no one behind the rock with `hero` None."""
     c = backdrop()
     a, who, z, face = ground(sweep, flicker)
     tags = np.full((H, W), REST)
@@ -331,7 +343,8 @@ def scene(sweep=0.0, flicker=1.0, breath=False, walk=0, hero='terran'):
     lit = np.zeros((H, W), bool)
     g = who == 0
     d = np.stack([(x - fort.MIDDLE) / fort.LENS, (fort.HORIZON - y) / fort.LENS, np.ones(x.shape)], -1)
-    lit[g] = fort.pool(fort.EYE + d[g] * z[g][:, None], sweep) > 0.5
+    if sweep is not None:
+        lit[g] = fort.pool(fort.EYE + d[g] * z[g][:, None], sweep) > 0.5
     slope(c, lit)
     fence(c)
     # The sentries, each under his roof, and the guard on his round.
@@ -340,11 +353,13 @@ def scene(sweep=0.0, flicker=1.0, breath=False, walk=0, hero='terran'):
         px, py, k = fort.seen((tx + (0.3 if name == 'near' else -0.6), 9.95, tz))
         parapet = np.isin(who, [i for i, s in enumerate(fort.SHAPES) if s[2] == name and s[1] in ('wall', 'roll')])
         small(c, tags, 'sentry', k * 1.42, deg, (px, py + 4), ~parapet, 0.8, flip)
-    gx, gy, k = fort.seen((18.3, 0, 76.4))
-    small(c, tags, 'guard', k * 1.42, 66, (gx + walk, gy), None, 0.95)
+    if walk is not None:
+        guard(c, tags, walk)
     # The two lamps and their light in the air.
     for name in ('far', 'near'):
         lx, ly, _ = fort.seen(fort.lamp_of(name))
+        if name == 'near' and sweep is None:
+            continue
         if name == 'near':
             tx, ty = x[lit].mean(), y[lit].mean()
             way = unit([tx - lx, ty - ly])

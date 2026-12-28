@@ -14,8 +14,8 @@ export interface Draw {
 export const drawOf = (fort: FortDef, seed = 0): Draw => {
   const next = rng(seed);
   const post = fort.posts[Math.floor(next() * fort.posts.length)];
-  const left = [...fort.rounds];
-  const rounds: Round[] = [];
+  const left = fort.rounds.filter(r => !r.always);
+  const rounds = fort.rounds.filter(r => r.always);
   // The searchlights' sentries walk none.
   const walked = GUARDS - (fort.searchlights?.length ?? 0);
   while (rounds.length < walked && left.length) {

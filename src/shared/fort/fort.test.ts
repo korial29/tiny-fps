@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import { Sim } from '../../../test/pilot';
 import { fly, go, leap } from '../../../test/routes';
-import type { Leg } from '../../../test/routes';
 import { LANDING_HARD } from '../infiltration/data';
 import { KITS, ROLE } from '../kit';
 import { cracks, overlaps } from '../mapcheck/geometry';
@@ -76,7 +75,8 @@ describe('the fort: the map', () => {
       [-20, 0, 48],
       [48, 0, 20],
       [38, 0, -8],
-      [-36.5, 2.5, 9],
+      [-35.4, 3.2, 18],
+      [-35.4, 5, 10.2],
       [-28, 4, 10],
       [-28, 4, -17],
       [-32, 5, -32],
@@ -104,50 +104,17 @@ describe('the fort: the map', () => {
 });
 
 describe('the fort: the ways in', () => {
-  /** Onto the pump house: by its crate, or at one bound for the ninja, whose hold is longer. */
-  const HUT = (role: number): Leg[] =>
-    role === ROLE.NINJA
-      ? [leap([-42.6, 10.4], [-39, 10.4], 2.5, { sprint: false })]
-      : [
-          leap([-42.6, 10.2], [-41, 10.2], 1.3, { sprint: false }),
-          leap([-40.8, 10.4], [-39, 10.4], 2.5, { sprint: false }),
-        ];
-  const WALL: Leg[] = [
-    leap([-36, 10.4], [-34.5, 10.4], 4.6, { sprint: false }),
-    go(-31, 10.5, 4, false),
-  ];
-  const waysOf = (role: number): Record<string, Leg[]> => ({
-    gate: [go(1.2, 33, 0, false), go(2, 28.6, 0, false), go(-5.6, 29.6, 0, false)],
-    breach: [go(34.5, 1.5, 0.8, false), go(31, 1.5, 0, false)],
-    roofs: [...HUT(role), ...WALL],
-  });
-
-  it.each(Object.entries(CLASSES))(
-    'lets a %s through the gate, the breach and over the roofs',
-    (_, role) => {
-      for (const [name, legs] of Object.entries(waysOf(role))) {
-        const entry = entries.find(e => e.name === name)!;
-        const s = Sim.at(w);
-        s.kit = KITS[role];
-        s.put(...xyz(entry.from), 0);
-        expect(fly(s, legs).failed, name).toBeUndefined();
-        expect(
-          Math.hypot(s.p.x - entry.to[0], s.p.y - entry.to[1], s.p.z - entry.to[2]),
-        ).toBeLessThan(1);
-      }
-    },
-  );
-
-  it.each(Object.entries(CLASSES))('lets a %s through the sewer, crouched', (_, role) => {
-    const { from, to } = entries.find(e => e.name === 'sewer')!;
+  // The three weak spots: weak.test.ts.
+  it.each(Object.entries(CLASSES))('lets a %s through the gate, the only open one', (_, role) => {
+    const entry = entries.find(e => e.name === 'gate')!;
     const s = Sim.at(w);
     s.kit = KITS[role];
-    s.put(...xyz(from), -Math.PI / 2);
-    for (let t = 0; t < 1800 && s.p.x < to[0]; t++) {
-      s.step(KEY.FORWARD | KEY.CROUCH, -Math.PI / 2);
-    }
-    expect(s.p.x).toBeGreaterThan(to[0] - 0.1);
-    expect(s.p.y).toBeCloseTo(0, 3);
+    s.put(...xyz(entry.from), 0);
+    const legs = [go(1.2, 33, 0, false), go(2, 28.6, 0, false), go(-5.6, 29.6, 0, false)];
+    expect(fly(s, legs).failed).toBeUndefined();
+    expect(Math.hypot(s.p.x - entry.to[0], s.p.y - entry.to[1], s.p.z - entry.to[2])).toBeLessThan(
+      1,
+    );
   });
 
   it.each(Object.entries(CLASSES))(
@@ -181,7 +148,7 @@ describe('the fort: the garrison', () => {
   it('has three posts, a dozen rounds or more and the four ways in', () => {
     expect(posts).toHaveLength(3);
     expect(rounds.length).toBeGreaterThanOrEqual(12);
-    expect(entries.map(e => e.name)).toEqual(['gate', 'breach', 'sewer', 'roofs']);
+    expect(entries.map(e => e.name)).toEqual(['gate', 'wall', 'sewer', 'window']);
     expect(GARRISON.length).toBeGreaterThanOrEqual(11);
   });
 
@@ -198,7 +165,7 @@ describe('the fort: the garrison', () => {
     }
   });
 
-  it('leads a guard out by the breach and the gate, to hunt outside', () => {
+  it('leads a guard out by the gate, to hunt outside', () => {
     expect(leads(HUB, entries[0].from)).toBe(true);
     expect(leads(HUB, entries[1].from)).toBe(true);
   });

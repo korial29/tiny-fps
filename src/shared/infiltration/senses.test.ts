@@ -82,6 +82,13 @@ describe('the draw', () => {
     expect(new Set(a.rounds).size).toBe(GUARDS);
     const all = Array.from({ length: 20 }, (_, s) => s).map(s => drawOf(FORT, s));
     expect(new Set(all.map(d => d.post)).size).toBe(2);
+    // The rounds that pass by a way in are walked whatever the seed.
+    const last = { ...FORT.rounds.at(-1)!, always: true as const };
+    const held = { ...FORT, rounds: [...FORT.rounds.slice(0, -1), last] };
+    for (let s = 0; s < 20; s++) {
+      expect(drawOf(held, s).rounds).toContain(last);
+      expect(drawOf(held, s).rounds).toHaveLength(GUARDS);
+    }
     expect(new Set(all.map(d => JSON.stringify(d.rounds))).size).toBeGreaterThan(3);
   });
 });

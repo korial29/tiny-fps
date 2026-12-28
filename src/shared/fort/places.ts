@@ -4,7 +4,7 @@
 import type { FortDef, Searchlight } from '../infiltration/types';
 import type { Spawn } from '../world';
 import type { Vec3 } from './data';
-import { BRIDGE, HQ, RADIO, TOWERS } from './data';
+import { BRIDGE, CRACKED, DEEP, HQ, LOFT, RADIO, SEWER, TOWERS, WALL } from './data';
 import { lampAt, towerTo } from './towers';
 
 /** Points at one height. */
@@ -20,8 +20,8 @@ const POOL_R = 3;
 const SWEEPS: Vec3[][] = [
   // From behind the gate over the yard's south to the lane before the crates.
   flat(0, [-5.6, 30], [-7.4, 23], [5, 21.6], [9, 14]),
-  // From the breach over the east yard to the way before the officer's building.
-  flat(0, [30.4, 1.6], [25.4, -1.6], [20, -3], [13.4, -8]),
+  // From behind the cracked wall over the east yard to the way before the officer's building.
+  flat(0, [30.2, 3], [25.4, -1.6], [20, -3], [13.4, -8]),
   // From the sewer's pit over the north yard to the shelter's front.
   flat(0, [-15, -30], [-15, -22.4], [-10.4, -19.6], [2.4, -19.8]),
 ];
@@ -41,9 +41,25 @@ export const PLACES: FortDef = {
   start: START,
   entries: [
     { name: 'gate', from: [0.6, 0, 37.5], to: [-5.6, 0, 29.6] },
-    { name: 'breach', from: [38, 0, 1.5], to: [31, 0, 1.5] },
+    { name: 'wall', from: [36.4, 0, 0.2], to: [32.9, 0, 2.4] },
     { name: 'sewer', from: [-48.4, 0, -27.2], to: [-13.2, 0, -27.2] },
-    { name: 'roofs', from: [-43.2, 0, 10], to: [-31, 4, 10.5] },
+    { name: 'window', from: [-37.4, 0, 18], to: [-32.4, 4, 10.2] },
+  ],
+  weak: [
+    // Through the whole of the east wall.
+    { kind: 'wall', min: [WALL.half, 0, CRACKED.z0], max: [WALL.out, CRACKED.top, CRACKED.z1] },
+    // In the loft's west wall.
+    {
+      kind: 'window',
+      min: [LOFT.x0, LOFT.win.lo, LOFT.win.z0],
+      max: [LOFT.x0 + 0.4, LOFT.win.hi, LOFT.win.z1],
+    },
+    // Across the tunnel, from its floor to its lid.
+    {
+      kind: 'grate',
+      min: [SEWER.grate[0], -DEEP, SEWER.bore[0]],
+      max: [SEWER.grate[1], -SEWER.lid, SEWER.bore[1]],
+    },
   ],
   posts: [
     // His office, on the upper floor.
@@ -56,8 +72,10 @@ export const PLACES: FortDef = {
   shelter: [-4, 0, -31.8],
   searchlights,
   rounds: [
-    // Before the gate, turned to the road's far side: the wall's foot to the west is behind him.
-    { points: [[5, 0, 37.4]], yaw: Math.PI + 0.5 },
+    // Before the gate, on the player's side of it, his back to it: one goes round him by the road.
+    { points: [[-6, 0, 37.6]], yaw: Math.PI / 2 + 0.4, always: true },
+    // Outside the west wall, under the climb and by the ditch.
+    { points: flat(0, [-38.6, 24], [-41.4, 11], [-38.4, -2], [-41.4, -21]), always: true },
     // Behind the gate, round the blast wall.
     { points: flat(0, [4.8, 24], [-6.4, 24], [-6.4, 31], [4.4, 31]) },
     // Round the mess.
@@ -66,7 +84,7 @@ export const PLACES: FortDef = {
     { points: flat(0, [-20.6, 24], [-19.6, -2.6], [-31, -2.6]) },
     // Round the motor pool.
     { points: flat(0, [18.4, 29.4], [18.4, 16.4], [28.4, 16.4], [32, 29.8]) },
-    // The east yard, past the breach.
+    // The east yard, past the cracked wall's crates.
     { points: flat(0, [28.6, 11.4], [28, 1.6], [18.4, -2], [18.4, 11.6]) },
     // Round the officer's building.
     { points: flat(0, [7, -11.6], [30.4, -11.2], [30.4, -32.4], [7, -32.4]) },

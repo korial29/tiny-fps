@@ -1,13 +1,25 @@
 // The fort's buildings: footprints, storeys, openings, round corners and what roofs them, for the boxes
 // (layout.ts) and for the walls the client draws on them (client/fort/house.ts). Numbers in data.ts.
-import { BARRACKS, BRIDGE, CORNER, DOOR, HQ, LODGE, MESS, RADIO, SHELTER, SLIT } from './data';
+import {
+  BARRACKS,
+  BRIDGE,
+  CORNER,
+  DOOR,
+  HQ,
+  LODGE,
+  LOFT,
+  MESS,
+  RADIO,
+  SHELTER,
+  SLIT,
+} from './data';
 import type { Hole } from './data';
 import type { Corner, Rect } from './round';
 import type { TINT } from './tints';
 
 export type Side = 'n' | 's' | 'w' | 'e';
 export interface House extends Rect {
-  name: 'barracks' | 'radio' | 'mess' | 'hq' | 'shelter' | 'lodge';
+  name: 'barracks' | 'radio' | 'mess' | 'hq' | 'shelter' | 'lodge' | 'loft';
   /** The walls' thickness, inside the footprint. */
   t: number;
   tint: keyof typeof TINT;
@@ -113,6 +125,21 @@ export const HOUSES: House[] = [
     round: FREE,
     dome: 0.7,
     holes: {},
+  },
+  {
+    // Over the barracks, astride the curtain wall: its window is a weak spot, its door on the roofs.
+    // Rendered as the wall it stands on is grey: it is not picked out from afar.
+    name: 'loft',
+    ...LOFT,
+    t: 0.4,
+    tint: 'render',
+    ys: [LOFT.y, LOFT.ceil],
+    round: ['ne', 'se'],
+    dome: 0.8,
+    holes: {
+      w: [[LOFT.win.z0, LOFT.win.z1, LOFT.win.lo, LOFT.win.hi]],
+      e: [door(9.4, 11.2, LOFT.y)],
+    },
   },
 ];
 /** The walls between two rooms: along x or z, their middle line, from `a` to `b`, their heights, their doors. */

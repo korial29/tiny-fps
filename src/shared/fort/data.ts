@@ -2,9 +2,10 @@
 // infiltrate, find a way in and kill the officer; it happens at night, in the calm"): the map of the
 // conquest's assassination, played by one human against eleven bots. Its numbers, in metres, y up, the
 // yard at 0; x west (-) to east, z north (-) to south: the player starts in the rocks to the south-west.
-// Not symmetric: one side attacks, the other holds it. Four ways in, none marked: the gate (south), the breach
-// (east), the sewer (west, under the wall to the north-west yard) and the roofs (west, over a low
-// stretch of the wall onto the barracks).
+// Not symmetric: one side attacks, the other holds it. Four ways in: the gate (south), open and guarded,
+// and three weak spots the player finds and breaks (the user, 2026-12-28, after playing: "harder and more
+// discreet"): a cracked stretch of the east wall, the window of the loft on the west one, climbed to, and the
+// grate in the sewer under it.
 /** A point, metres. */
 export type Vec3 = [number, number, number];
 /** A box on the floor plane and its heights: [x0, x1, y0, y1, z0, z1]. */
@@ -17,8 +18,8 @@ export const FORT_KEY = 'fort';
 
 /**
  * The compound: 70 m by 70 to its walls' outer faces, their inner ones `half` off its middle, the
- * walls `top` high. Sheer (Brush.sheer): no body gets over them, whatever its jump or its chain, but
- * by the low stretch (ROOFS). Wire runs along them wherever they hold.
+ * walls `top` high. Sheer (Brush.sheer): no body gets over them, whatever its jump or its chain. Wire
+ * runs along them.
  */
 export const WALL = { half: 34, out: 35, top: 6 } as const;
 
@@ -45,20 +46,41 @@ export const SEWER = {
   pit: [-18, -14],
   lid: 0.4,
   tread: 0.7,
+  /** The rusted grate that closes it, in the dark of the tunnel near its yard's end, 2 blows (weak/data.ts). */
+  grate: [-20.7, -20.4],
 } as const;
 
 /** The gate in the south wall: its opening, its lintel, and the leaf that is shut. */
 export const GATE = { x0: -3, x1: 3, lintel: 4, leaf: -0.6 } as const;
 
-/** The breach in the east wall, and its rubble's height in the gap: two steps. */
-export const BREACH = { z0: 0, z1: 3, sill: 0.8 } as const;
+/**
+ * The cracked stretch of the east wall, whole until it is knocked down: over 14 m from the sentry of the tower
+ * beside it, who would hear each blow (BLOW_HEARD).
+ */
+export const CRACKED = { z0: -0.6, z1: 1, top: 2.2 } as const;
 
 /**
- * The way over the roofs: a pump house against the west wall, a crate beside it, and the wall broken
- * down to `low` there: a ledge's grab from the ground or two hops, then a grab for any class (its edge 2 m or more over the feet, HANG_H, for the body to hang), then a
- * step down onto the barracks' roof.
+ * The way over the roofs: a loft on the barracks' roof, astride the west wall, whose window looks out over the
+ * strip. `y`: the roof it stands on; the window's sill is a step over the cornice, its top under `ceil`.
  */
-export const ROOFS = { z0: 8, z1: 13, low: 4.6, hut: 2.5, x: -40, crate: 1.3 } as const;
+export const LOFT = {
+  x0: -35,
+  x1: -30.4,
+  z0: 8,
+  z1: 12.4,
+  y: 4,
+  ceil: 7.5,
+  top: 7.8,
+  win: { z0: 9.4, z1: 11, lo: 5.4, hi: 7.3 },
+} as const;
+/**
+ * The climb to it, on the wall's outer face: a corbel hung from by the hands off the ground, then a leap up along
+ * the wall to a cornice too narrow to hang from (under GRAB_MIN's hold: a body's middle has no room on it), and along it
+ * to the window. A fall from it is a hard landing the guards hear (LANDING_HARD). No class gets to the
+ * cornice from the ground alone.
+ */
+export const CORBEL = { out: 0.8, z0: 17.2, z1: 18.8, y: 3.2, thick: 0.35 } as const;
+export const CORNICE = { out: 0.5, z0: 8.6, z1: 15.4, y: 5, thick: 0.3 } as const;
 
 /** The barracks and the radio building: their roofs, 5 m apart, are the parkour line over the yard. */
 export const BARRACKS = { x0: -34, x1: -22, z0: 0, z1: 20, ceil: 3.7, top: 4 } as const;
@@ -117,7 +139,7 @@ export const TOWERS = {
   at: [
     // By the gate.
     { x: 15, z: 32, a: [1, 0], b: [0, -1], corner: false },
-    // Over the breach.
+    // Over the cracked wall's yard.
     { x: 32, z: 14.5, a: [0, -1], b: [-1, 0], corner: false },
     // Over the sewer's yard.
     { x: -32, z: -32, a: [1, 0], b: [0, 1], corner: true },
@@ -161,8 +183,7 @@ export type Kind =
   | 'machine'
   | 'block'
   | 'bunk'
-  | 'table'
-  | 'rubble';
+  | 'table';
 
 /** A piece of cover: hides a crouched man (over 0.95 m) or a standing one (over 1.8 m). */
 export interface Prop {
@@ -191,13 +212,14 @@ const OUTSIDE: Prop[] = [
   p('rock', 15.4, 18.4, 41.6, 44, 1.5),
   p('rock', 25, 28, 37.6, 40, 1.4),
   p('rock', 33, 36, 43, 46, 2.2),
-  // East, up to the breach.
+  // East, up to the cracked wall, hidden among the last three.
   p('rock', 41, 44, 32, 35, 1.6),
   p('rock', 37.4, 39.8, 20.5, 23.2, 1.4),
   p('rock', 44, 47, 11, 14, 2),
   p('rock', 38, 40.4, 6, 8.6, 1.4),
-  p('rock', 41, 44, -4.5, -1.5, 1.8),
-  // West, up to the pump house and the ditch.
+  p('rock', 37.6, 40, 1.8, 4, 1.7),
+  p('rock', 38.2, 41.2, -4.2, -1.4, 1.9),
+  // West, up to the climb and the ditch.
   p('rock', -46.5, -43.6, 26, 29, 1.7),
   p('rock', -39.6, -37.2, 18.4, 21, 1.3),
   p('rock', -47, -44.2, 1, 4, 1.8),
@@ -223,9 +245,9 @@ const YARD: Prop[] = [
   p('machine', 11, 12.4, 15.4, 16.8, 1.5),
   p('bags', 18.4, 21.6, 13.6, 14.3, 1.1),
   p('bags', 26, 29, 13.2, 13.9, 1.1),
-  // The breach: fallen slabs, containers, drums.
-  p('rubble', 30, 32, 4.4, 5.8, 1.2),
-  p('rubble', 29.6, 31.4, -3.4, -1.8, 1.3),
+  // The east yard: crates piled before the cracked wall, which hide it from the yard; containers, drums.
+  p('crate', 30.4, 32, -1, 1.2, 1.7),
+  p('drums', 31.2, 32.5, -3.9, -2.6, 1.1),
   p('container', 20.6, 23, 3.4, 9.4, 2.6),
   p('container', 23, 29, -7.6, -5.2, 2.6),
   p('drums', 26, 27.4, 7.4, 8.8, 1.1),

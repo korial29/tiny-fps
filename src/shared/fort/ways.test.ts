@@ -3,27 +3,40 @@
 // map and every watchtower manned at once, never before a guard's eyes nor in a searchlight
 // (test/stealth.ts).
 import { describe, expect, it } from 'vitest';
-import { DT, beats, cover, lights, nearest, pools, sneak, squares } from '../../../test/stealth';
+import {
+  DT,
+  beats,
+  cover,
+  lights,
+  nearest,
+  pools,
+  sneak,
+  spots,
+  squares,
+} from '../../../test/stealth';
 import type { Square } from '../../../test/stealth';
+import { setWeak } from '../weak';
 import { build, hidden } from '../world';
 import { FORT } from './level';
 import { PLACES } from './places';
 
 const w = build(FORT);
+// The weak spots broken: getting to each and breaking it is weak.test.ts's.
+w.weak!.forEach((_, k) => setWeak(w, k, 0, true));
 const all = squares(w, [-50, 50, -35, 50]);
 const { start, entries, posts, rounds, searchlights = [] } = PLACES;
 const ways = searchlights.map(l => pools(l.sweep));
 const lit = (t: number, at: [number, number, number]) =>
   searchlights.some((l, k) => lights(w, l.at, ways[k][t % ways[k].length], l.r, at));
-/** What is climbed and jumped, flown in fort.test.ts: the pump house, the wall, the alley between the roofs. */
+/** What is climbed and jumped, flown in weak.test.ts and fort.test.ts: the corbel and the cornice, the window, the alley between the roofs. */
 const HOPS: [readonly number[], readonly number[]][] = [
   [
-    [-42.5, 0, 9.5],
-    [-39.5, 2.5, 9.5],
+    [-37.5, 0, 18.5],
+    [-35.5, 5, 13.5],
   ],
   [
-    [-35.5, 2.5, 10.5],
-    [-34.5, 4.6, 10.5],
+    [-35.5, 5, 10.5],
+    [-33.5, 4, 10.5],
   ],
   [
     [-24.5, 4, 1],
@@ -73,11 +86,14 @@ describe('the fort: the ways to the officer', () => {
         ({ at: [a, b, c] }: Square) =>
           Math.hypot(a - x, b - y, c - z) < 12 && !hidden(w, [a, b + 0.7, c], [x, y + 1.4, z]),
     );
-    // He sets off when no pool is on him, the first time it is so for two seconds.
+    // He sets off when no pool nor any eye is on him, the first time it is so for two seconds.
+    const seen = (t: number, at: [number, number, number]) =>
+      guards.some(r => spots(w, r[t % r.length], at));
     const go = (from: readonly number[], goals: Parameters<typeof sneak>[4]) => {
       const n = nearest(all, from);
       let t0 = 0;
-      while ([0, 1, 2, 3, 4, 5].some(k => lit(t0 + k, all[n].at))) {
+      const caught = (k: number) => lit(t0 + k, all[n].at) || seen(t0 + k, all[n].at);
+      while (t0 < max && [0, 1, 2, 3, 4, 5].some(caught)) {
         t0++;
       }
       return sneak(w, all, guards, n, goals, max, lit, t0);

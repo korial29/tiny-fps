@@ -1,6 +1,6 @@
 // The curtain wall's stretches between its openings and its drums, along its middle line: for its boxes
 // (layout.ts) and for what the client dresses it with (client/fort/curtain.ts).
-import { BREACH, DRUMS, GATE, ROOFS, WALL } from './data';
+import { CRACKED, DRUMS, GATE, LOFT, WALL } from './data';
 
 /** A stretch along x or z, its middle line at `c` on the other axis, from `a` to `b`, over `y`. */
 export interface Stretch {
@@ -19,10 +19,11 @@ const RUNS: Stretch[] = [
   { along: 'x', c: M, a: -W, b: GATE.x0, y: 0 },
   { along: 'x', c: M, a: GATE.x0, b: GATE.x1, y: GATE.lintel },
   { along: 'x', c: M, a: GATE.x1, b: W, y: 0 },
-  { along: 'z', c: -M, a: -half, b: ROOFS.z0, y: 0 },
-  { along: 'z', c: -M, a: ROOFS.z1, b: half, y: 0 },
-  { along: 'z', c: M, a: -half, b: BREACH.z0, y: 0 },
-  { along: 'z', c: M, a: BREACH.z1, b: half, y: 0 },
+  { along: 'z', c: -M, a: -half, b: LOFT.z0, y: 0 },
+  { along: 'z', c: -M, a: LOFT.z1, b: half, y: 0 },
+  { along: 'z', c: M, a: -half, b: CRACKED.z0, y: 0 },
+  { along: 'z', c: M, a: CRACKED.z0, b: CRACKED.z1, y: CRACKED.top },
+  { along: 'z', c: M, a: CRACKED.z1, b: half, y: 0 },
 ];
 
 export const STRETCHES: Stretch[] = RUNS.flatMap(run => {

@@ -47,7 +47,7 @@ describe('the fort: its searchlights', () => {
   });
 
   it('cross each way in on the ground, and leave it dark for three seconds and more', () => {
-    for (const { name, to } of entries.filter(e => e.name !== 'roofs')) {
+    for (const { name, to } of entries.filter(e => e.name !== 'window')) {
       const on = Array.from({ length: TICKS }, (_, t) => lit(t, to));
       expect(on.some(Boolean), `${name} is lit`).toBe(true);
       const longest = on

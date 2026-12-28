@@ -4,20 +4,21 @@
 import { TEX } from '../types';
 import type { Brush } from '../world';
 import {
-  BREACH,
   BRIDGE,
+  CORBEL,
   CORNER,
+  CORNICE,
   CUPOLA,
   DEEP,
   DRUMS,
   GATE,
   HQ,
   LODGE,
+  LOFT,
   PIERS,
   PROPS,
   RADIO,
   RIM,
-  ROOFS,
   SEWER,
   SHED,
   TOWERS,
@@ -198,7 +199,7 @@ const ground: Brush[] = [
   ]),
 ];
 
-/** The curtain wall, its gate, its breach and its low stretch, and the drums on it. */
+/** The curtain wall, over the gate and the cracked stretch too, and the drums on it. */
 const curtain: Brush[] = [
   ...STRETCHES.map(({ along, c, a, b, y }) =>
     box(along === 'x' ? [a, b, y, top, c - 0.5, c + 0.5] : [c - 0.5, c + 0.5, y, top, a, b], wall),
@@ -238,30 +239,19 @@ const rim: Brush[] = (
   ] as Box[]
 ).map(b => ({ ...bound(box(b, earth)), ghost: true }));
 
-/** The gate's shut leaf, the low stretch of the wall, the pump house. */
+/** A ledge on the west wall's outer face: nothing holds on it but hands and feet. */
+const ledge = (l: typeof CORBEL | typeof CORNICE): Brush => ({
+  ...box([-W - l.out, -W, l.y - l.thick, l.y, l.z0, l.z1], bunker),
+  slick: true,
+  ghost: true,
+});
+/** The gate's shut leaf, the wall under the loft, and the two ledges up to its window. */
 const ways: Brush[] = [
   { ...box([GATE.x0, GATE.leaf, 0, GATE.lintel, half + 0.3, half + 0.6], sheet), slick: true },
-  box([-W, -half, 0, ROOFS.low, ROOFS.z0, ROOFS.z1], wall),
-  // Its free corners are drawn round.
-  ...plate(
-    { x0: ROOFS.x, x1: -W, z0: ROOFS.z0, z1: ROOFS.z1 },
-    ['nw', 'sw'],
-    CORNER.r,
-    CORNER.cuts,
-    [0, ROOFS.hut],
-    b => ghost(box(b, brick)),
-  ),
+  { ...box([-W, -half, 0, LOFT.y, LOFT.z0, LOFT.z1], wall), slick: true },
+  ledge(CORBEL),
+  ledge(CORNICE),
 ];
-
-const { sill, z0: b0, z1: b1 } = BREACH;
-/** The breach's rubble: a step up from either side to its sill. */
-const rubble: Brush[] = (
-  [
-    [half - 1, W + 1, 0, sill, b0, b1],
-    [half - 1.9, half - 1, 0, sill / 2, b0, b1],
-    [W + 1, W + 1.9, 0, sill / 2, b0, b1],
-  ] as Box[]
-).map(b => ({ ...box(b, bunker), ghost: true }));
 
 const barracks: Brush[] = [
   ...walls(houseOf('barracks'), brick),
@@ -286,7 +276,7 @@ const capped = (h: House, skin: Skin): Brush[] =>
   h.barrel
     ? vault(h, h.top, h.barrel, 4, crown(skin))
     : [0, 1, 2].map(i => {
-        const inset = [0.5, 1.2, 2.2][i] * (h.name === 'lodge' ? 0.55 : 1);
+        const inset = [0.5, 1.2, 2.2][i] * (h.name === 'lodge' || h.name === 'loft' ? 0.55 : 1);
         const rise = h.dome! / 3;
         return crown(skin)([
           h.x0 + inset,
@@ -297,6 +287,13 @@ const capped = (h: House, skin: Skin): Brush[] =>
           h.z1 - inset,
         ]);
       });
+
+/** The loft: its walls hold no chain, and nobody goes on its roof. */
+const loft: Brush[] = [
+  ...walls(houseOf('loft'), render).map(b => ({ ...b, slick: true })),
+  ...roofed(houseOf('loft'), bunker).map(bound),
+  ...capped(houseOf('loft'), bunker),
+];
 
 const mess: Brush[] = [
   ...walls(houseOf('mess'), brick),
@@ -394,15 +391,9 @@ const PROP: Record<Kind, Skin> = {
   block: [TEX.CONCRETE, TEX.CONCRETE, TINT.bunker],
   bunk: [TEX.METAL, TEX.METAL, TINT.iron],
   table: [TEX.WOOD, TEX.WOOD, TINT.wood],
-  rubble: [TEX.CONCRETE, TEX.CONCRETE, TINT.bunker],
 };
 
 const props: Brush[] = PROPS.map(({ kind, box: b }) => ({ ...box(b, PROP[kind]), ghost: true }));
-/** The crate beside the pump house. */
-const step: Brush = {
-  ...box([ROOFS.x - 1.8, ROOFS.x, 0, ROOFS.crate, 9.4, 11.2], PROP.crate),
-  ghost: true,
-};
 
 /** Every brush of the fort, in a fixed order. */
 export const BRUSHES: Brush[] = [
@@ -410,7 +401,7 @@ export const BRUSHES: Brush[] = [
   ...curtain,
   ...rim,
   ...ways,
-  ...rubble,
+  ...loft,
   ...barracks,
   ...radio,
   ...mess,
@@ -421,5 +412,4 @@ export const BRUSHES: Brush[] = [
   ...shed,
   ...lodge,
   ...props,
-  step,
 ];

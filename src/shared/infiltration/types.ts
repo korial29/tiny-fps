@@ -12,11 +12,13 @@ export interface Round {
   points: Vec3[];
   /** The yaw he watches along at a one-point post. Absent: the way he walks. */
   yaw?: number;
+  /** Walked whatever the seed: what keeps a way in from being the easy one. */
+  always?: true;
 }
 
 /** One way into the fort. */
 export interface Entry {
-  name: 'gate' | 'breach' | 'sewer' | 'roofs';
+  name: 'gate' | 'wall' | 'sewer' | 'window';
   /** Outside, on the floor in front of it, and inside, on the floor behind it. */
   from: Vec3;
   to: Vec3;
@@ -50,7 +52,7 @@ export interface FortDef {
   posts: Spawn[];
   /** Where he shuts himself in during an alarm, with his two bodyguards. */
   shelter: Vec3;
-  /** At least 12 rounds: the seed draws 8 of them, one a guard, less one a searchlight. */
+  /** At least 12 rounds: the seed draws 8 of them, one a guard, less one a searchlight, the `always` ones first. */
   rounds: Round[];
   /** The watchtowers' searchlights, a sentry each. Absent: none. */
   searchlights?: Searchlight[];

@@ -254,6 +254,10 @@ const LAZY = {
   // 2026-12-19: an anti-aliasing choice, FXAA by default); 2,499 B measured locally, rounded up to
   // the next 256 B with room left for CI's 300 B.
   aa: 2_816,
+  // 5,888 B: the marks shots leave on the world (marks/, docs/GRAPHICS.md "Marks of shots": the faces'
+  // index, the cutting, the shapes' shader, pale stone on Seraphfall's walls); agreed by the user,
+  // 2026-12-28; 5,536 B measured locally.
+  marks: 5_888,
   opus: 41_216,
   mp3: 98_560,
   // The players' voices, the same two ways.

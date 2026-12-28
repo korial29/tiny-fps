@@ -1,5 +1,6 @@
 // The numbers of the marks shots leave on the world (the user, 2026-12-28): which shape each weapon
 // leaves on each material, how big and how strong. How many are kept is details/data.ts'.
+import type { WorldDef } from '../../shared/world';
 import { SURFACE } from '../sfx/surface/data';
 
 /** The shapes the shader draws (glsl.ts). */
@@ -19,6 +20,21 @@ export const SHAPE = {
   /** Sand or dust pushed in: soft, with no broken edge. */
   DIMPLE: 6,
 } as const;
+
+/**
+ * How a map's walls take a mark (the user, 2026-12-28), added to its shape: Seraphfall's are too dark
+ * for a dark mark, so its broken edge bares PALE stone; soot on Tranquility's hull is kept TIGHT, in
+ * one patch, as its islands read as camouflage. Their floors take the plain marks.
+ */
+export const STYLE = { PLAIN: 0, PALE: 8, TIGHT: 16 } as const;
+export const WALLS: Partial<Record<NonNullable<WorldDef['scenery']>, number>> = {
+  seraph: STYLE.PALE,
+  moon: STYLE.TIGHT,
+};
+/** The radius of soot in the TIGHT style, of the plain one's. */
+export const TIGHT_R = 0.62;
+/** The most a wall's normal looks up or down. */
+export const UPRIGHT = 0.5;
 
 /** A mark: its shape, its radius (m), its strength (0 to 1). */
 type Left = readonly [shape: number, r: number, k: number];

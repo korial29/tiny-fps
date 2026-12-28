@@ -27,8 +27,12 @@ import {
   SOOT_K,
   SOOT_MAX,
   SPARE,
+  STYLE,
+  TIGHT_R,
   TRIES,
+  UPRIGHT,
   VARY,
+  WALLS,
 } from './data';
 import { cut } from './cut';
 import type { Box } from './cut';
@@ -105,6 +109,8 @@ export const createBook = (
   const next = lehmer(29);
   /** In [0, 1): the same shots leave the same marks. */
   const rnd = () => next() / LEHMER;
+  /** How this map's walls take a mark. */
+  const walls = WALLS[world.def.scenery ?? 'city'] ?? STYLE.PLAIN;
   let clock = 0;
   /** When the last mark standing is gone. */
   let last = 0;
@@ -226,7 +232,8 @@ export const createBook = (
         const tris = cutOut(box, SHOT_TRIS, () => dot(m, n) > FACING);
         if (tris >= 0) {
           if (tris) {
-            keep(small, box, tris, R, left[0], k);
+            const pale = walls === STYLE.PALE && Math.abs(n[1]) < UPRIGHT;
+            keep(small, box, tris, R, left[0] + (pale ? walls : 0), k);
           }
           return;
         }
@@ -240,14 +247,23 @@ export const createBook = (
       // Off the face it burst on, so that it looks onto it; then only as far as it sees each way:
       // no soot on the floor behind a wall.
       const p: Vec3 = [...at];
+      /** How near the closest face is, on each axis. */
+      const off = [0, 0, 0];
       for (let i = 0; i < 3; i++) {
         const up = ray(world, p, ALONG[i][1], 2 * OFF);
         const down = ray(world, p, ALONG[i][0], 2 * OFF);
+        off[i] = i === 1 ? down : Math.min(up, down);
         // Between two faces nearer than that, in the middle of them: never into the other one.
         p[i] +=
           up + down < 2 * OFF ? (up - down) / 2 : Math.max(OFF - down, 0) - Math.max(OFF - up, 0);
       }
-      let R = Math.min(r, SOOT_MAX) * (1 + VARY * (rnd() - 0.5));
+      // The shader tells the wall from the floor under PALE soot; TIGHT is for what burst on a wall.
+      const style =
+        walls === STYLE.TIGHT && Math.min(off[0], off[2]) >= Math.min(off[1], 2 * OFF)
+          ? STYLE.PLAIN
+          : walls;
+      let R =
+        Math.min(r, SOOT_MAX) * (1 + VARY * (rnd() - 0.5)) * (style === STYLE.TIGHT ? TIGHT_R : 1);
       for (let j = 0; j < TRIES; j++, R *= SHRINK) {
         const [near, far]: Vec3[] = [
           [0, 0, 0],
@@ -278,7 +294,7 @@ export const createBook = (
         if (tris > 0) {
           const k = SOOT_K * alone(big, p, R * 0.6);
           if (k) {
-            keep(big, box, tris, R, SHAPE.SOOT, k);
+            keep(big, box, tris, R, SHAPE.SOOT + style, k);
           }
           return;
         }

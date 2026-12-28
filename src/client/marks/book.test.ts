@@ -6,7 +6,7 @@ import { DETAIL_OF } from '../details/data';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { FLOATS, createBook } from './book';
-import { BOOM_TRIS, FADE, SHAPE, SHOT_TRIS } from './data';
+import { BOOM_TRIS, FADE, SHAPE, SHOT_TRIS, STYLE, TIGHT_R } from './data';
 import { indexed } from './faces';
 import type { Run } from './faces';
 import { MARK_FRAG, MARK_VERT } from './glsl';
@@ -207,6 +207,36 @@ describe('the marks of shots (the user, 2026-12-28)', () => {
     const z = corners(book).map(c => +c.p[2].toFixed(3));
     expect(z).toContain(0.02);
     expect(z).toContain(0);
+  });
+
+  it('bares pale stone on the walls of Seraphfall, not on its floors nor on another map', () => {
+    const shapes = (over: object, at: Vec3, way: Vec3) => {
+      const { book } = scene(undefined, over);
+      book.hit(STRUCK.PLASMA, at, way);
+      return new Set(corners(book).map(c => c.shape));
+    };
+    const [wall, floor]: Vec3[] = [
+      [0, 2, 0.02],
+      [0, 0.02, 4],
+    ];
+    const hell = { scenery: 'seraph' };
+    expect(shapes(hell, wall, AHEAD)).toEqual(new Set([SHAPE.SCORCH + STYLE.PALE]));
+    expect(shapes(hell, floor, [0, -1, 0])).toEqual(new Set([SHAPE.SCORCH]));
+    expect(shapes({}, wall, AHEAD)).toEqual(new Set([SHAPE.SCORCH]));
+  });
+
+  it('keeps soot tight on the hull of Tranquility, plain on its ground', () => {
+    const soot = (over: object, at: Vec3) => {
+      const { book } = scene(undefined, over);
+      book.boom(at, 2);
+      const all = corners(book);
+      return { shape: all[0].shape, wide: Math.max(...all.map(c => Math.abs(c.p[0]))) };
+    };
+    const moon = { scenery: 'moon' };
+    const [hull, plain] = [soot(moon, [0, 2, 0.05]), soot({}, [0, 2, 0.05])];
+    expect(hull.shape).toBe(SHAPE.SOOT + STYLE.TIGHT);
+    expect(hull.wide).toBeCloseTo(plain.wide * TIGHT_R, 3);
+    expect(soot(moon, [0, 0.05, 5])).toEqual(soot({}, [0, 0.05, 5]));
   });
 
   it('draws with no loop and no sampler', () => {

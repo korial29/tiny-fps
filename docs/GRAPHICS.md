@@ -37,6 +37,9 @@ chunk behind the loading bar (`Renderer.marks()`, `render/scars.ts`).
   for thrown steel; soot for explosions. None on the sea, a door, a body or a
   vehicle. The katana and the claws leave none: a cut on a wall gives the client
   no point of contact.
+- **Walls of a map.** `WALLS` (`marks/data.ts`, the user, 2026-12-28): marks on
+  Seraphfall's dark walls bare pale stone at their edge; soot on Tranquility's
+  hull is one tight patch. Floors take the plain marks.
 - **Where.** A mark is cut out of the triangles the map draws (`faces.ts` finds
   them by place, `cut.ts` cuts them to the mark's box), not out of the solid
   boxes, which carved maps do not draw. So it ends where the face ends. Soot

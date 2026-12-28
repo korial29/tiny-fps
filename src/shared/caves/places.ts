@@ -32,7 +32,8 @@ const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
 
 export const CAVES_PLACES: CavesDef = {
   parts: [
-    { back: [-20.8, 0, 46.7, E], goal: [-8.5, 0, 45] },
+    // He wakes looking at the dead marine in the way out.
+    { back: [-20.8, 0, 46.7, -1.433], goal: [-8.5, 0, 45] },
     {
       enter: { min: [3.6, 0, 48], max: [7, 5, 57] },
       back: [6.4, 0.5, 52.4, E],

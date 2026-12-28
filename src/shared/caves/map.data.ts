@@ -368,13 +368,13 @@ export const LEDGES: Ledge[] = [
 
 /** Tints of the rock, linear RGB: its own by depth, moss, wet stone, and what the crystals and mushrooms colour. */
 export const TINTS = {
-  rock: [0.4, 0.38, 0.37],
-  warm: [0.5, 0.42, 0.34],
-  pale: [0.62, 0.6, 0.56],
-  dark: [0.2, 0.2, 0.23],
-  moss: [0.26, 0.42, 0.14],
-  wet: [0.2, 0.28, 0.32],
-  nest: [0.36, 0.24, 0.26],
+  rock: [0.56, 0.53, 0.51],
+  warm: [0.66, 0.55, 0.44],
+  pale: [0.82, 0.78, 0.72],
+  dark: [0.36, 0.36, 0.41],
+  moss: [0.32, 0.52, 0.18],
+  wet: [0.3, 0.42, 0.48],
+  nest: [0.54, 0.36, 0.38],
   bone: [0.8, 0.76, 0.64],
   root: [0.3, 0.2, 0.12],
   cloth: [0.16, 0.2, 0.16],

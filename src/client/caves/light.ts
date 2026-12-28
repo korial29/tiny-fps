@@ -7,7 +7,7 @@ import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
-import { BAKED, DARK, DAY, FADE, GLOWS, HUE, LAMP, LIT, LIVE } from './data';
+import { BAKED, DARK, DAY, EYES, FADE, GLOWS, HUE, LAMP, LIT, LIVE } from './data';
 import type { Glow } from './data';
 
 /** A glow at its place: the foot of its wall, the way out of the wall, and where its light hangs. */
@@ -95,7 +95,7 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
         continue;
       }
       const cos = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / (len || 1);
-      const k = (1 - len / glow.range) ** 1.6 * (0.35 + 0.65 * Math.max(0, cos));
+      const k = (1 - len / glow.range) ** 1.2 * (0.35 + 0.65 * Math.max(0, cos));
       if (k > 0.02 && !hidden(w, o, at)) {
         l += BAKED * glow.power * k;
       }
@@ -127,15 +127,26 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     };
     return { light, full, d: 0 };
   });
+  const eyes: Light = {
+    kind: LIGHT.POINT,
+    p: [0, 0, 0],
+    d: [0, -1, 0],
+    cone: 0,
+    range: EYES.range,
+    color: [...EYES.color],
+    shadow: false,
+  };
   const out: Light[] = [];
   return eye => {
     for (const l of all) {
       const [x, y, z] = l.light.p;
-      // A floor over or under him counts twice: the rock is between.
-      l.d = Math.hypot(x - eye[0], 2 * (y - eye[1]), z - eye[2]) - l.light.range / 2;
+      // A floor over or under him counts twice, the rock is between; one that carries far counts from afar.
+      l.d = Math.hypot(x - eye[0], 2 * (y - eye[1]), z - eye[2]) - 1.3 * l.light.range;
     }
     all.sort((a, b) => a.d - b.d);
     out.length = 0;
+    eyes.p = [eye[0], eye[1] + 0.2, eye[2]];
+    out.push(eyes);
     const end = all[LIT]?.d ?? Infinity;
     for (let i = 0; i < LIT && i < all.length; i++) {
       const { light, full, d } = all[i];

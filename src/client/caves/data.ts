@@ -62,8 +62,14 @@ export const GLOWS: Glow[] = [
   crystal('blue', 2, -5, 19, 9, 1),
   crystal('violet', -10, -5, 29, 8, 0.8),
   cap('teal', -7, -4.5, 33.4, 6),
-  cap('amber', -21.6, 4, 25.6, 9, 1.7),
-  cap('amber', -18.6, 4, 26.4, 7, 1.2),
+  cap('amber', -21.6, 4, 25.6, 10, 2),
+  cap('amber', -18.6, 4, 26.4, 9, 1.8),
+  cap('amber', -15.8, 4, 20.6, 13, 2.2),
+  cap('amber', -15.8, 4, 25.8, 12, 2),
+  // Its walls, from below and by the lookout: he sees how wide and how deep it is.
+  crystal('ice', -13.6, -5, 21, 13, 1.7),
+  crystal('blue', -4, -5, 16.6, 13, 1.6),
+  crystal('violet', -5, -5, 31.6, 13, 1.6),
   cap('teal', -19, 4, 18.4, 7),
   // Round it.
   cap('teal', 16.8, 3.25, 13, 6.5, 1.1),
@@ -141,10 +147,12 @@ export const FADE = 5;
 /** The height of a glow's light over its floor and how far off the wall. */
 export const LAMP = { up: 0.9, off: 0.7 } as const;
 /** How strong a glow lights: baked in the rock's own light, and as a light of the frame (render/lights.ts). */
-export const BAKED = 1;
+export const BAKED = 1.5;
 export const LIVE = 2.1;
+/** His eyes used to the dark: a faint light that goes with him, so that a foe at arm's reach always shows. */
+export const EYES = { color: [0.34, 0.36, 0.4], range: 9 } as const;
 /** The rock's own light where no glow reaches, and under the open sky. */
-export const DARK = 0.72;
+export const DARK = 1.15;
 export const DAY = 1.15;
 
 /**
@@ -159,10 +167,17 @@ export const SKIN = {
   roof: 0.35,
   facet: 1.5,
   flake: 0.55,
-  lean: 0.62,
+  lean: 0.8,
   leanSmall: 0.34,
-  dark: 0.45,
+  dark: 0.6,
   fine: 6.8,
 } as const;
+/** The small pieces (dress/): metres a side of their tiles, and from the eye within which they are drawn; the large ones always are. */
+export const NEAR = { tile: 9, reach: 26, end: 26 } as const;
 /** Metres a side of the squares it is cut in, so that only those in view are drawn. */
 export const TILE = 14;
+
+/** Metres kept clear of anything over ankle height round a find or a lair: nothing hides one. */
+export const CLEAR = 1.3;
+/** A hanging stone's tip is at least this high over the floor: over a head. */
+export const HEAD = 2.5;

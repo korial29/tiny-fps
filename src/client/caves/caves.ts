@@ -1,21 +1,27 @@
 // The caves' scenery (shared/caves/, docs/CAVES.md), loaded with its own chunk: the skin of rock over the brushes
 // (skin.ts), lit once at load (light.ts), and what grows and lies on it (dress/).
-import { carving, spanAt } from '../../shared/caves/layout';
+import { carving, hash, spanAt } from '../../shared/caves/layout';
 import { TINTS } from '../../shared/caves/map.data';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { palette } from '../render/level';
+import { createSteps, laySteps } from '../render/detail/steps';
 import type { Decor } from '../render/scene';
-import { SKIN, TILE } from './data';
+import { NEAR, SKIN, TILE } from './data';
 import type { Tint } from './data';
+import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { noise3, reliefOf, skinOf } from './skin';
 
 /** The rock's tint at a point facing up by `up`. */
 const tintOf = (x: number, y: number, z: number, up: number): Tint => {
-  const n = noise3(x, y, z, 5, 21) + 0.4 * noise3(x, y, z, 1.6, 22);
+  // Ragged at the edges, a triangle here and there on the other side.
+  const n =
+    noise3(x, y, z, 5, 21) +
+    0.45 * noise3(x, y, z, 1.4, 22) +
+    0.35 * (hash(Math.round(x * 16), Math.round(y * 16), Math.round(z * 16)) - 0.5);
   // The stream's bed and the chasm's bottom are wet.
   if ((y < 1.2 && z < -6 && z > -40) || (y < -3 && z > 14 && z < 34)) {
     return up > 0.5 || n > 0.1 ? 'wet' : 'dark';
@@ -54,7 +60,7 @@ const broken = (p: Vec3, m: Vec3, light: number): Rock => {
     i => n[i] + k * (SKIN.lean * big.lean[i] + SKIN.leanSmall * small.lean[i]),
   ) as Vec3;
   const t = Math.hypot(...lean) || 1;
-  const warp = [noise3(...p, 6, 31) * 1.6, noise3(...p, 6, 32) * 1.6];
+  const warp = [noise3(...p, 7, 31) * 0.8, noise3(...p, 7, 32) * 0.8];
   return {
     p: p.map((v, i) => v + n[i] * out) as Vec3,
     n: lean.map(v => v / t) as Vec3,
@@ -67,7 +73,10 @@ const broken = (p: Vec3, m: Vec3, light: number): Rock => {
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
-  const slot = (t: Tint) => pal.findIndex(p => `${p}` === `${TINTS[t]}`);
+  const tints = Object.fromEntries(
+    Object.entries(TINTS).map(([k, t]) => [k, pal.findIndex(p => `${p}` === `${t}`)]),
+  ) as Record<Tint, number>;
+  const slot = (t: Tint) => tints[t];
   yield;
   const { at, n, quads } = yield* skinOf(carving());
   const lamps = lampsOf();
@@ -127,15 +136,22 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     const face = [0, 1, 2].map(k => corner.reduce((s, c) => s + c.n[k] / 4, 0));
     const [ax, ay, az] = face.map(Math.abs);
     const [u, v] = ay > ax && ay > az ? [0, 2] : ax > az ? [2, 1] : [0, 1];
-    const w = 2 * slot(tintOf(...mid, face[1]));
     const out = tile(mid);
+    let w = 0;
     for (let b = 0; b < cut; b++) {
       for (let a = 0; a < cut; a++) {
         const o = b * (cut + 1) + a;
-        for (const e of [o, o + 1, o + cut + 2, o, o + cut + 2, o + cut + 1]) {
-          const { p, n: m, l, warp } = grid[e];
+        const ring = [o, o + 1, o + cut + 2, o, o + cut + 2, o + cut + 1];
+        for (let e = 0; e < 6; e++) {
+          const { p, n: m, l, warp } = grid[ring[e]];
+          if (e % 3 === 0) {
+            const c = [0, 1, 2].map(
+              k => (p[k] + grid[ring[e + 1]].p[k] + grid[ring[e + 2]].p[k]) / 3,
+            ) as Vec3;
+            w = 2 * tints[tintOf(...c, face[1])];
+          }
           // The texture's lines wander, so that its 2 m never shows.
-          out.push(...p, ...m, p[u] * 0.6 + warp[0], p[v] * 0.6 + warp[1], TEX.STONE, w + l);
+          out.push(...p, ...m, p[u] * 1.1 + warp[0], p[v] * 1.1 + warp[1], TEX.STONE, w + l);
         }
       }
     }
@@ -143,11 +159,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       yield;
     }
   }
+  const steps = createSteps(NEAR.tile);
+  yield* dress({ at, n, light, lamps, slot, tile: steps.at });
   const land: number[] = [];
   for (const k of [...tiles.keys()].sort()) {
     for (const f of tiles.get(k)!) {
       land.push(f);
     }
   }
-  return { land, sky: [], lamps: createLights(lamps) };
+  return { land, sky: [], dressing: laySteps(steps, NEAR), lamps: createLights(lamps) };
 }

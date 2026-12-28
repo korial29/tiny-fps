@@ -46,6 +46,7 @@ export type AdviceKey =
  * The advisor’s words in the briefing, by faction and by what the match is (the user, 2026-12-23:
  * each in his own temper): the Terran plain, the Hyōkō subtle and a philosopher, the Krigare fierce.
  * Read aloud: a change here goes to scripts/narrator.py too, and the line is read again.
+ * The assassination's are a night infiltration's (the user, 2026-12-28): its takes are in scripts/night.py.
  */
 export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, string>>>> = {
   terran: {
@@ -55,7 +56,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     raid: 'Xenos are crawling out of the rift and heading for our land. Hold them off!',
     uprising: 'The people we conquered have risen against us. Put the rebellion down.',
     assassination:
-      'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
+      'Intelligence has located one of their officers. This chance will not come twice. Go in by night, find a way into his base, and take him down.',
     escort:
       'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
     zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
@@ -69,7 +70,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     uprising:
       'Those we conquered still remember the sky. Calm the storm, and do not hate the rain.',
     assassination:
-      'Cut the right thread, and the whole cloth falls. Their officer wears gold: he must fall twice.',
+      'Our eyes in the dark have found one of their officers. Such a door opens only once. Enter with the night, pass his guards like a shadow, and cut the thread.',
     escort:
       'A lone lantern goes out in the wind. Walk beside our man, for he moves only in company.',
     zone: 'An empty circle, and everyone wants to fill it. Stand in it alone, and time will be yours.',
@@ -81,7 +82,7 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     raid: 'Xenos pour out of the rift, and they smell meat. Show them who does the eating!',
     uprising: 'The prey has picked up stones against the hunter. Crush them, chief!',
     assassination:
-      'I smell gold on their officer. Rip through his guards and bring him down. Then do it again.',
+      'Our spies have sniffed out one of their officers! He sleeps behind his walls and thinks himself safe. Slip in, get past his guards, and kill him before he can howl!',
     escort:
       'Rebels hold the road to their base. Stay close to our man, he stops without you, and kill all that moves.',
     zone: 'One patch of ground, and two packs want it. Sink your claws in, and throw them all out!',

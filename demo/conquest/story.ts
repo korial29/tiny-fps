@@ -209,7 +209,7 @@ export const FOE = { neutral: 'Mercenaries', raid: 'Xenos', uprising: 'Rebels' }
 export const PERK_WORDS: Record<Perk, string> = {
   highline: `Highline: +${PERK_ARMOR} armour at each spawn`,
   landfall: `Landfall: +${PERK_HP} health`,
-  tranquility: 'Tranquility: your escort from the first rank',
+  tranquility: 'Tranquility: your escort from the first rank, infiltrations aside',
   seraphfall: `Seraphfall: back on your feet ${PERK_EARLY / TICK_HZ} s sooner`,
 };
 

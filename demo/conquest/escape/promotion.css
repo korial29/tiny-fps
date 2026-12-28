@@ -1,0 +1,78 @@
+/* The promotion after the escape (screens.ts promotionScreen()): a tile for the rank, one for each
+   weapon and piece of armour it gives. Over the title's scenery, as the faction's choice. */
+#conquest .promotion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+#conquest .promotion li {
+  display: grid;
+  grid-template-rows: 130px auto auto;
+  justify-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 250px;
+  padding: 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(8 10 14 / 82%);
+  text-align: center;
+}
+#conquest .promotion .rank {
+  border-color: #f2c230;
+  box-shadow: 0 0 26px rgb(242 194 48 / 28%);
+}
+#conquest .promotion .pic {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#conquest .promotion svg {
+  width: 100px;
+  fill: #f4ead0;
+}
+#conquest .promotion .arms svg:only-child {
+  width: 150px;
+}
+#conquest .promotion .armour img {
+  width: 132px;
+  image-rendering: pixelated;
+}
+#conquest .promotion strong {
+  font-size: 20px;
+  line-height: 1.1;
+}
+#conquest .promotion em {
+  color: var(--hot);
+  font-style: normal;
+  font-weight: 700;
+}
+@media (max-width: 760px), (max-height: 620px) {
+  #conquest .promotion {
+    gap: 8px;
+    padding: 6px;
+  }
+  #conquest .promotion li {
+    grid-template-rows: 84px auto auto;
+    width: 168px;
+    padding: 8px;
+  }
+  #conquest .promotion svg {
+    width: 64px;
+  }
+  #conquest .promotion .arms svg:only-child {
+    width: 100px;
+  }
+  #conquest .promotion .pic img {
+    max-height: 80px;
+    width: auto !important;
+    height: auto !important;
+  }
+  #conquest .promotion strong {
+    font-size: 15px;
+  }
+}

@@ -177,7 +177,13 @@ export const factionKey = (role: number): FactionKey =>
  * The opening of the story, by faction, read by the narrator without music (the user, 2026-12-23),
  * over its picture (scripts/art/conquest; each its own chunk, loaded on demand).
  */
-export const introScreen = (stage: Stage, role: number, onward: () => void, narrator: Narrator) => {
+export const introScreen = (
+  stage: Stage,
+  role: number,
+  onward: () => void,
+  narrator: Narrator,
+  go = 'Meet your mentor →',
+) => {
   stage.own(
     showPicture(
       stage.frame,
@@ -194,7 +200,7 @@ export const introScreen = (stage: Stage, role: number, onward: () => void, narr
     briefingArt('frontier', factionKey(role)),
     briefingArt('assault', factionKey(role)),
   );
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>Meet your mentor →</button>`;
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${go}</button>`;
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
 };

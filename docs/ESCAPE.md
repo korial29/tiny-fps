@@ -23,7 +23,12 @@ Everything else is the main session's proposal, to tune by the user's play.
 - Won: the profile rises to at least `XP_RANKS[1]` (150, rank 2), then a promotion screen (rank, weapon,
   helmet). A profile already at rank 2 or more gets `XP.MATCH + XP.WIN` instead. Nothing done inside earns
   XP, so that a restart cannot farm it. The escape is not a turn: no territory, no nemesis, no stars.
-- Dev: `?conquest=escape` (and `&faction=`) starts it straight away; `&step=0..5` starts at a step.
+- In the code: `Conquest.jailed` in the save (`src/client/conquest/escape.ts`), the views `escape` (the jails'
+  page, whose button starts it) and `promotion` (`demo/conquest/escape/`), `afterEscape()` in `demo/conquest/run.ts`.
+  The promotion's weapons are read from `UNLOCKS`: the Hunter's screen shows his rank and helmet alone today.
+- The room stands still until his first move, for he joins behind the start menu (`room/escape.ts` `waits()`).
+- Dev: `?conquest=escape` (and `&faction=`) starts it straight away; `&step=0..5` starts at a step;
+  `?conquest=promotion` shows the promotion.
 
 ## The six steps (about 10 minutes the first time)
 

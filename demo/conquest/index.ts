@@ -7,9 +7,6 @@ import { mapKey, mapOf } from '../../src/shared/maps';
 import { modeOf } from '../../src/shared/mode';
 import { generator } from '../../src/shared/gen/registry';
 import { loadGenerators } from '../../src/shared/gen/load';
-import { MAP_LOST } from '../../src/shared/tactics/open';
-import { twice } from '../../src/shared/twice';
-import { LOST_SHOWN, tellLost } from '../lobby/lost';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
@@ -19,21 +16,25 @@ import { beaten, enterPalace, palaceRules } from '../../src/client/conquest/pala
 import { clear, load, save, saveWin } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
+import { XP_RANKS } from '../../src/shared/rank/data';
 import type { Rules } from '../../src/shared/types';
 import { ADVISORS } from './advisor/data';
 import { isMoment, momentOf } from './advisor/moment';
 import { quitNoteOf, readingsOf, sceneOf } from './briefing';
-import { escapeRules } from '../../src/client/conquest/escape';
+import { escapeRules, jail } from '../../src/client/conquest/escape';
 import { CREDITS, ESCAPE_QUIT, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
-import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
-import { offensiveOf } from '../../src/client/conquest/offensive/army';
-import { loadProfile, standing } from '../../src/client/profile/store';
-import type { TacticsMatch } from '../rts/mount';
+import { after, afterEscape, afterPalace, once, roomOf, wonBy } from './run';
+import { createProfile, loadProfile } from '../../src/client/profile/store';
 import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { chapterScreen } from './prologue/screens';
+import { jailScreen, promotionScreen } from './escape/screens';
+import type { Rise } from './escape/screens';
+import { GO } from './escape/words';
+import { offend } from './offend';
+import type { Fight } from './offend';
 import { sample } from './sample';
 import type { Sample } from './sample';
 import { factionKey, factionScreen, introScreen, levelScreen } from './start';
@@ -82,6 +83,8 @@ export const createConquest = (page: Page) => {
   let current: Conquest | undefined = load();
   /** The level picked, until the faction is locked in. */
   let skill: number | undefined;
+  /** What the escape has just given the profile, for the promotion; none once the page is reloaded. */
+  let rise: Rise | undefined;
   /** An attack picked on the map and not fought yet: Back from the briefing drops it. */
   let draft: Conquest | undefined;
   /** The last big moment the advisor spoke at, full screen (advisor/moment.ts): once each. */
@@ -177,7 +180,7 @@ export const createConquest = (page: Page) => {
   let generating = false;
   const fight = (c: Conquest): void => {
     if (c.pending!.mode == 'offensive') {
-      offend(c);
+      offend(c, { stage: page.stage, engage, quit: () => live?.quit() });
       return;
     }
     // A lesser territory plays a map drawn from a seed: its chunk first, for the host's room and
@@ -215,6 +218,21 @@ export const createConquest = (page: Page) => {
   };
 
   /**
+   * The escape (docs/ESCAPE.md, 2026-12-28), from `step`: still to do until it is won (Conquest.jailed),
+   * its promotion paid then, once. A sample's pays a profile that nothing keeps.
+   */
+  const breakOut = (c: Conquest, step = 0): void =>
+    play(c, escapeRules(step), ESCAPE_QUIT, won => {
+      const next = afterEscape(
+        c,
+        won,
+        unsaved ? createProfile({ getItem: () => null, setItem: () => {} }) : undefined,
+      );
+      rise = won ? next.rise : undefined;
+      return next;
+    });
+
+  /**
    * Starts the fight of `c`: `c` saved at once, the attack too, so a page reloaded mid-match comes
    * back to this fight's briefing, not to a fresh pick (which would skip the enemy phase). `result`
    * says what follows its end; `close` takes the match down on the way back to the map.
@@ -223,7 +241,7 @@ export const createConquest = (page: Page) => {
     c: Conquest,
     result: (won: boolean, stars: number) => { c: Conquest; view: View },
     close: () => void = () => {},
-  ) => {
+  ): Fight => {
     current = c;
     draft = undefined;
     keep(c);
@@ -299,6 +317,7 @@ export const createConquest = (page: Page) => {
       xpBonus: streakBonus(c.streak),
       // The escape has no character screen: his arms are what he finds (docs/ESCAPE.md).
       cast: !rules.escape,
+      goal: rules.escape ? 'escape' : undefined,
       quitNote,
       // The host's room plays the map the page drew from the seed, the very object the client
       // builds from: the local host's library carries no generator (shared/gen/registry.ts).
@@ -319,77 +338,6 @@ export const createConquest = (page: Page) => {
       f.later();
     });
     game.on('quit', () => live?.quit());
-  };
-
-  /**
-   * The offensive (the user, 2026-12-20): the tactics layer (demo/rts/mount.ts) in the game's box,
-   * its chunk loaded on demand, so the conquest's carries none of it. Its room plays the match's
-   * XP as a ranked one; its end settles the stars (offensive/army.ts); a quit is a defeat. It is
-   * played on an open map of the region (the user, 2026-12-23): where it or the chunk does not come,
-   * the player is told so and finds his briefing again, no defeat counted.
-   */
-  const offend = (c: Conquest): void => {
-    let tactics: TacticsMatch | undefined;
-    let untell: (() => void) | undefined;
-    /**
-     * Escape opens the game's pause menu, whose Quit is the defeat: the tactics grant the game a lock
-     * that never lets go (perf-probe.ts), so it is let go here. Listened to before the tactics'
-     * controls, which take the keys of their view.
-     */
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code == 'Escape' && tactics) {
-        document.exitPointerLock();
-      }
-    };
-    addEventListener('keydown', onKey, true);
-    const f = engage(
-      c,
-      (won, stars) => after(c, won, stars),
-      () => {
-        removeEventListener('keydown', onKey, true);
-        tactics?.destroy();
-        tactics = undefined;
-        untell?.();
-      },
-    );
-    const host = page.stage();
-    const begin = async () => {
-      const [{ mountTactics }] = await Promise.all([
-        twice(() => import('../rts/mount')),
-        loadGenerators(),
-      ]);
-      if (!f.on()) {
-        return;
-      }
-      tactics = mountTactics(host, {
-        ...offensiveOf(c, standing(loadProfile().xp).rank),
-        next: 'Back to the map in',
-        game: {
-          ranked: true,
-          perks: perksOf(c),
-          xpBonus: streakBonus(c.streak),
-          quitNote: quitNoteOf(c.pending!),
-        },
-      });
-      tactics.on('end', r => {
-        offensiveXp(r, c.streak);
-        f.settle(...offensiveResult(r));
-        f.later();
-      });
-      tactics.on('quit', () => live?.quit());
-      tactics.on('fail', f.drop);
-      if (import.meta.env.DEV) {
-        // The headless flow checks end an offensive without playing it (dev server only).
-        Object.assign(globalThis, { offensive: tactics.debug });
-      }
-    };
-    begin().catch((e: unknown) => {
-      if (f.on()) {
-        console.error(e);
-        untell = tellLost(host, MAP_LOST);
-        setTimeout(() => f.on() && f.drop(), LOST_SHOWN * 1000);
-      }
-    });
   };
 
   /** The map: the turn replayed first after a match, then the way on to a defence waiting. */
@@ -468,13 +416,25 @@ export const createConquest = (page: Page) => {
       });
     } else if (v == 'faction') {
       const lock = (role: number) => {
-        current = begin(role, skill!);
+        current = jail(begin(role, skill!));
         keep(current);
         push('home');
       };
       factionScreen(screen, lock, narrator);
     } else if (v == 'intro') {
-      introScreen(screen, c.role, () => push('welcome'), narrator);
+      introScreen(
+        screen,
+        c.role,
+        () => push(c.jailed ? 'escape' : 'welcome'),
+        narrator,
+        c.jailed ? GO.jails : GO.welcome,
+      );
+    } else if (v == 'escape') {
+      jailScreen(screen, c.role, () => breakOut(c));
+    } else if (v == 'promotion') {
+      promotionScreen(screen, c.role, rise ?? { xp: loadProfile().xp }, narrator, () =>
+        push('welcome'),
+      );
     } else if (v == 'home') {
       chapterScreen(
         screen,
@@ -482,7 +442,7 @@ export const createConquest = (page: Page) => {
         c.role,
         narrator,
         () => push('game'),
-        () => push('map'),
+        () => push(c.jailed ? 'escape' : 'map'),
       );
     } else if (v == 'game') {
       chapterScreen(
@@ -491,7 +451,7 @@ export const createConquest = (page: Page) => {
         c.role,
         narrator,
         () => push('intro'),
-        () => push('map'),
+        () => push(c.jailed ? 'escape' : 'map'),
       );
     } else if (v == 'welcome') {
       chapterScreen(screen, v, c.role, narrator, () => push('map'));
@@ -562,9 +522,12 @@ export const createConquest = (page: Page) => {
       skill = want == 'faction' ? 2 : undefined;
       if (want == 'escape') {
         unsaved = true;
-        push('map');
-        play(s.c!, escapeRules(step), ESCAPE_QUIT, () => ({ c: s.c!, view: 'map' }));
+        push('escape');
+        breakOut(s.c!, step);
         return;
+      }
+      if (want == 'promotion') {
+        rise = { xp: XP_RANKS[1], gained: XP_RANKS[1] };
       }
       push(
         want == 'defence'

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
+import { jail } from './escape';
 import { attack, begin, record, targets } from './state';
 import { glyphs, withStars } from './stars';
 import { clear, load, parse, save } from './store';
@@ -138,5 +139,22 @@ describe('stars', () => {
     expect(load(store)?.stars).toBeUndefined();
     save({ ...old, stars: { nowhere: 1, [id]: 9, [old.offered[0]]: 3 } }, store);
     expect(load(store)?.stars).toEqual({ [old.offered[0]]: 3 });
+  });
+});
+
+describe('the escape in the save', () => {
+  it('keeps the escape still to do, before the first turn alone', () => {
+    const store = memory();
+    const c = jail(begin(ROLE.HUNTER, 1, 3));
+    save(c, store);
+    expect(load(store)).toEqual(c);
+    expect(parse({ ...played(), jailed: true })?.jailed).toBeUndefined();
+    expect(parse({ ...c, jailed: 'yes' })?.jailed).toBeUndefined();
+  });
+
+  it('gives none to a conquest saved before it', () => {
+    const old = JSON.parse(JSON.stringify(begin(ROLE.HUNTER, 1, 3)));
+    expect(parse(old)).toBeDefined();
+    expect(parse(old)).not.toHaveProperty('jailed');
   });
 });

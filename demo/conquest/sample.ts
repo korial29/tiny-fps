@@ -2,6 +2,7 @@
 // seeds, not saved.
 import { CAPITAL } from '../../src/client/conquest/data';
 import { infiltrationOn } from '../../src/client/conquest/enemy';
+import { jail } from '../../src/client/conquest/escape';
 import { enterPalace, recordPalace } from '../../src/client/conquest/palace';
 import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
@@ -18,7 +19,6 @@ export type Sample =
   | 'raid'
   | 'frontier'
   | 'infiltration'
-  | 'escape'
   | 'jarl'
   | 'dreadnought'
   | 'kazehime';
@@ -145,6 +145,9 @@ export const sample = (
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'escape') {
     // Played at once (index.ts debug()): nothing of the conquest waits.
+    return { c: jail(START(29, role)) };
+  }
+  if (want == 'promotion') {
     return { c: START(29, role) };
   }
   if (want == 'infiltration') {

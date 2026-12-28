@@ -10,13 +10,13 @@ import {
   FAR_AT,
   FLIGHT,
   POD_H,
-  RAMP_L,
   RAMP_Y,
   RAMP_Z,
   SPIN,
 } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
 import { shipOf } from '../../../src/client/dropship/model';
+import { rampAxes } from '../../../src/client/dropship/ramp';
 import { podFrames } from '../../../src/client/dropship/pods';
 
 /** A drop as the tactics layer lists it (tactics.ts drops()): its team, spot, due tick and seconds left. */
@@ -36,9 +36,6 @@ interface Flight {
   lands: number;
 }
 
-/** The ramp's angle about its hinge down from level: shut it stands up (-90°), down it rests its lip on the ground. */
-const SHUT = -Math.PI / 2;
-const DOWN = Math.asin(Math.min(1, RAMP_Y / RAMP_L));
 /** The fans' turns from the start of the flight to `t` (their thrust integrated: they idle on the ground). */
 const turns = (t: number) => {
   const F = FLIGHT;
@@ -72,11 +69,7 @@ export const drawShip = (out: Out, f: Flight, t: number, eye: Vec3) => {
   const W = (v: Vec3): Vec3 => sum(mul(v[0], r), mul(v[1], u), mul(-v[2], fw));
   place(out, ship.body, at, [r, u, fw], [0, 0, 0], 1);
   // The ramp about its hinge: shut, up the bay's mouth; down, its lip on the ground.
-  const a = SHUT + (DOWN - SHUT) * p.ramp;
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  // Rx(a): the ramp's y to (0, c, s), its z to (0, -s, c), its back (place's f) the negative.
-  const ry = W([0, c, s]);
-  const rz = W([0, -s, c]);
+  const [ry, rz] = rampAxes(p.ramp).map(W);
   place(out, ship.ramp, sum(at, W([0, RAMP_Y, RAMP_Z])), [r, ry, mul(-1, rz)], [0, 0, 0], 1);
   // Each fan's blades about its pod's axis.
   if (ship.blades.length) {

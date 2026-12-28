@@ -18,3 +18,19 @@ export const mirrorZ = (v: number[], zed: number): number[] => {
   }
   return o;
 };
+
+/** The other side of a piece: x becomes -x, the normals follow, the triangles keep their front. */
+export const mirrorX = (v: readonly number[]): number[] => {
+  const o = v.slice();
+  for (let t = 0; t < v.length; t += 3 * STRIDE) {
+    for (let k = 0; k < 3; k++) {
+      const [i, j] = [t + k * STRIDE, t + ((3 - k) % 3) * STRIDE];
+      for (let c = 0; c < STRIDE; c++) {
+        o[i + c] = v[j + c];
+      }
+      o[i] = -o[i];
+      o[i + 3] = -o[i + 3];
+    }
+  }
+  return o;
+};

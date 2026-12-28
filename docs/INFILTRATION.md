@@ -11,6 +11,7 @@ the chance to bring down one of their officers, located by our intelligence serv
   the officer takes shelter; hidden long enough, the calm comes back.
 - **3 lives**: a death puts the player back outside, dead guards stay dead, the third loses.
 - **Several ways in** to discover; the officer's death wins at once, no extraction.
+- **No music** during the match, the alarm included, to strengthen the feeling of stealth (2026-12-28).
 
 Everything below is the main session's proposal, to tune by the user's play.
 
@@ -68,5 +69,5 @@ before leaving; samples for the user to pick from.
 ## Lots
 
 1. Rules, senses, guards, screen (`builder`). 2. Voices and briefing words (`sound-designer`).
-3. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. Night music and
-   alarm sounds (`sound-designer`). Then a match watched, the monkey, the user's play, the PR.
+3. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. The map's music off,
+   quiet night sounds, the guards' steps and the alarm (`sound-designer`). Then a match watched, the monkey, the user's play, the PR.

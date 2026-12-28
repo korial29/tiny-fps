@@ -112,6 +112,13 @@ export const createWardrobe = (S: Session, world: World, P: Programs) => {
     if (look?.role === ROLE.HUNTER && !hunter) {
       yield* run(arms.hunterSteps());
       hunter = true;
+      // Those already there, whom his kills will tear apart.
+      for (const o of wants.values()) {
+        yield* run(arms.tornSteps(o.build, o.look, helmets, armor));
+      }
+    }
+    if (hunter) {
+      yield* run(arms.tornSteps(build, look, helmets, armor));
     }
     if (look && color && unfitted(w)) {
       yield* run(arms.fitting(id, build, look, rgb(color), helmets, armor));

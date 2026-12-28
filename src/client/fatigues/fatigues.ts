@@ -94,7 +94,12 @@ export const fatiguesCutting = (lod: number, limb: number, build = 0): Slices<Sk
 const trunks: Skin[] = [];
 /** trunk()'s of the uniformed marine. Built once. */
 export const fatiguesTrunk = (lod: number, build = 0): Skin =>
-  (trunks[lod + 4 * build] ??= whole(shredding(fatigues(lod, build))));
+  trunks[lod + 4 * build] ?? whole(fatiguesTrunking(lod, build));
+/** fatiguesTrunk(), in slices. */
+export const fatiguesTrunking = (lod: number, build = 0): Slices<Skin> =>
+  kept(trunks, lod + 4 * build, function* () {
+    return yield* shredding(yield* fatigued(lod, build));
+  });
 
 /** The uniform's own colours over a marine's palette: the trousers, the webbing, the boots and their soles. */
 export const dye = (colors: number[][]) => {

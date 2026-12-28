@@ -115,17 +115,18 @@ export const garbCutting = (lod: number, limb: number, build = 0): Slices<Skin[]
 
 const trunks: Skin[] = [];
 /** trunk()'s of the dressed ninja. Built once. */
-export const garbTrunk = (lod: number, build = 0): Skin => {
-  const k = lod + 4 * build;
-  if (!trunks[k]) {
-    const s = garb(lod, build);
-    trunks[k] = whole(shredding(s));
+export const garbTrunk = (lod: number, build = 0): Skin =>
+  trunks[lod + 4 * build] ?? whole(garbTrunking(lod, build));
+/** garbTrunk(), in slices. */
+export const garbTrunking = (lod: number, build = 0): Slices<Skin> =>
+  kept(trunks, lod + 4 * build, function* () {
+    const s = yield* garbed(lod, build);
+    const left = yield* shredding(s);
     if (lod != OWN) {
-      unders.set(trunks[k], whole(shredding(garbUnder(s))));
+      unders.set(left, yield* shredding(garbUnder(s)));
     }
-  }
-  return trunks[k];
-};
+    return left;
+  });
 
 /** The ties' leather, over a ninja's palette. */
 export const dyed = (colors: number[][]) => {

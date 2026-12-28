@@ -11,6 +11,11 @@ import { LODS, warmDictator } from '../dictator/draw';
 import { isDictator } from '../dictator/state';
 import { gloves } from './hands';
 import { rankSteps } from './hunter';
+import { rankedOf } from '../armor/rank/pieces';
+import { COVER } from '../armor/regions/types';
+import { kit } from '../classes/kit';
+import { skinning } from '../render/flesh';
+import { shredded } from '../skin/severed';
 import { createRunner } from './runner';
 import type { Runner } from './types';
 import { FRAMES, DT, SLICE } from './data/rehearse';
@@ -112,6 +117,55 @@ export const fitting = (
         }),
       ),
     ),
+  ];
+};
+
+/** What a man or a woman is cut out of in `look`, as soldier() dresses them: a ninja's clothes, the uniform of a marine with no plates, else the suit. */
+const clothing = (look: Choice | undefined, helmets: boolean, armor: boolean) => {
+  if (look?.role === ROLE.NINJA) {
+    return 'garb';
+  }
+  const cover = rankedOf(look?.rank)?.cover ?? COVER.ALL;
+  return helmets || (armor && cover & ~COVER.HEAD) ? 'suit' : 'uniform';
+};
+
+/** The bodies tornSteps() has built, by clothes and build. */
+const torn = new Set<string>();
+
+/**
+ * What a Hunter's kill leaves of a player in `build` and `look` (PlayerState.shred), for the shader
+ * at each level runners are drawn at: in a room with a Hunter alone. Built when first seen, the own
+ * marine's in his uniform took 10 ms near then 25 ms close, as the killer's camera came to him (the
+ * Krigare's fort, 2026-12-28). The xeno's are in the renderer's warm-up (husk()).
+ */
+export const tornSteps = (
+  build: number,
+  look: Choice | undefined,
+  helmets: boolean,
+  armor: boolean,
+): (() => boolean | void)[] => {
+  if (look?.role === ROLE.HUNTER || look?.role === ROLE.XENO) {
+    return [];
+  }
+  const worn = clothing(look, helmets, armor);
+  const key = `${worn} ${build}`;
+  if (torn.has(key)) {
+    return [];
+  }
+  const { trunk } = {
+    garb: kit.ninja.garb.slices,
+    uniform: kit.fatigues.slices,
+    suit: { trunk: shredded },
+  }[worn];
+  return [
+    ...[0, 1, 3].map(lod =>
+      sliced(function* () {
+        const s = yield* trunk(lod, build);
+        yield;
+        yield* skinning(s);
+      }),
+    ),
+    () => void torn.add(key),
   ];
 };
 

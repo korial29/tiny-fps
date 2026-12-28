@@ -2,7 +2,16 @@
 // built once, and the code that poses them each frame, gathered from the files that declare them.
 // Nothing in the entry imports this file but as a type: whatever it reaches only through here
 // stays out of the entry. What the simulation, the prediction or combat/ use stays in the entry.
-import { dyed, garb, garbCut, garbCutting, garbTrunk, garbUnder, garbed } from '../ninja/garb/garb';
+import {
+  dyed,
+  garb,
+  garbCut,
+  garbCutting,
+  garbTrunk,
+  garbTrunking,
+  garbUnder,
+  garbed,
+} from '../ninja/garb/garb';
 import {
   dye,
   fatigued,
@@ -10,6 +19,7 @@ import {
   fatiguesCut,
   fatiguesCutting,
   fatiguesTrunk,
+  fatiguesTrunking,
 } from '../fatigues/fatigues';
 import { shuriken } from '../ninja/arms';
 import { newWind, windOn } from '../ninja/clock';
@@ -131,7 +141,7 @@ export const classes = {
       trunk: garbTrunk,
       under: garbUnder,
       dye: dyed,
-      slices: { body: garbed, cut: garbCutting },
+      slices: { body: garbed, cut: garbCutting, trunk: garbTrunking },
     },
     kote,
     mask,
@@ -293,7 +303,7 @@ export const classes = {
     cut: fatiguesCut,
     trunk: fatiguesTrunk,
     dye,
-    slices: { body: fatigued, cut: fatiguesCutting },
+    slices: { body: fatigued, cut: fatiguesCutting, trunk: fatiguesTrunking },
   },
   // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
   // the zombie's rise: through here, or the files they come from would be counted in it too.

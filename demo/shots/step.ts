@@ -9,6 +9,7 @@ import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { hangAt } from '../shots-hang';
+import { sceneAt } from '../shots-scenes';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -79,6 +80,10 @@ export const step = (cam: Cam & Fly) => {
     : cam.hang
       ? hangAt(cam.hang, squad, world, st.elapsed)
       : goddessAt(cam.goddess, squad, world, st.elapsed);
+  const scene = sceneAt(cam, world, st.elapsed, st.dt);
+  if (scene) {
+    st.tracer.update(st.dt);
+  }
   const followed = cam.goddess?.follow;
   let eye: Vec3;
   let look: number;
@@ -287,6 +292,10 @@ export const step = (cam: Cam & Fly) => {
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
+    const own = cam.scene?.own && scene?.view;
+    if (own) {
+      [eye, look, pitch, roll, fov] = [own.at, own.yaw, own.pitch, own.roll, 70 + own.fov];
+    }
     if (cam.turn) {
       turning();
       [look, pitch] = [look + st.turnedYaw, pitch + st.turnedPitch];
@@ -366,7 +375,7 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || cfg.glory || burst ? st.tracer.lights() : [],
+    cfg.zap || cfg.glory || burst || scene ? st.tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
@@ -392,7 +401,7 @@ export const step = (cam: Cam & Fly) => {
         },
     cam.fly && st.me
       ? (flying(cam.fly) as never)
-      : cfg.zap || cfg.glory || burst
+      : cfg.zap || cfg.glory || burst || scene
         ? st.tracer
         : sparks,
     cfg.park ? park(world) : undefined,
@@ -403,7 +412,7 @@ export const step = (cam: Cam & Fly) => {
           st.shotEye = eye;
           rtsDraw?.(v);
         })(cam.gun)
-      : rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))),
+      : (scene?.draw(eye) ?? (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),
     {
       width: w,
       height: h,

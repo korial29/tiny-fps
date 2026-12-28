@@ -1,0 +1,32 @@
+// The caves' scenes on the page (Fly.scene): played from its start by the page's clock, as a match's snapshots
+// have it (src/client/caves/cast/). A tree from before them shows the place alone.
+import type * as Cast from '../src/client/caves/cast';
+import type { Act, View } from '../src/client/caves/cast/types';
+import type { Pieces } from '../src/client/render/store';
+import type { Out } from '../src/client/verts';
+import type { World } from '../src/shared/world';
+import type { Fly, Vec3 } from './shots-types';
+import { st } from './shots/state';
+
+const [cast] = Object.values(
+  import.meta.glob<typeof Cast>('../src/client/caves/cast/index.ts', { eager: true }),
+);
+let on: { kind: string; t: number; act: Act | undefined } | undefined;
+
+/** The scene of `cam` at `elapsed` seconds after the reset: what draws its actors, and its own view. */
+export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => {
+  const scene = cam.scene && world.def.caves?.scenes.find(s => s.kind === cam.scene!.kind);
+  if (!scene || !cast) {
+    return undefined;
+  }
+  const t = elapsed + (cam.scene!.from ?? 0);
+  const { act } = (on =
+    on?.kind === scene.kind && t >= on.t
+      ? { ...on, t }
+      : { kind: scene.kind, t, act: cast.castOf(scene, world) });
+  return {
+    view: act?.view?.(t) as View | undefined,
+    draw: (eye: Vec3) => (v: Out, pieces: Pieces) =>
+      act?.draw({ v, pieces, eye, t, dt, tracer: st.tracer }),
+  };
+};

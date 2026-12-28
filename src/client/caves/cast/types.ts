@@ -1,0 +1,31 @@
+// What a scene of the caves is played with (docs/CAVES.md "Scenes").
+import type { Tracer } from '../../beams';
+import type { Vec3 } from '../../mesh';
+import type { Pieces } from '../../render/store';
+import type { Out } from '../../verts';
+
+/** What a frame gives a scene: where it writes, where it is seen from, and how far it has moved on. */
+export interface Show {
+  v: Out;
+  pieces: Pieces;
+  eye: Vec3;
+  /** Seconds into the scene, and since the last frame. */
+  t: number;
+  dt: number;
+  tracer?: Pick<Tracer, 'flash' | 'streak' | 'burst'>;
+}
+
+/** Where a cinematic is seen from: the look in radians, `fov` in degrees over the page's. */
+export interface View {
+  at: Vec3;
+  yaw: number;
+  pitch: number;
+  roll: number;
+  fov: number;
+}
+
+/** One scene, played from any moment of it: what moves is a function of `t` alone, but the bodies' own easing. */
+export interface Act {
+  draw(show: Show): void;
+  view?(t: number): View;
+}

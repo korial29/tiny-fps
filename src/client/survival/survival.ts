@@ -5,6 +5,7 @@
 import { createDeathCam } from '../play/victim/death';
 import { createLeapCries } from './crawler/cry';
 import { HUNTER_HOLD } from './crawler/data';
+import { clinging } from './crawler/model';
 import { clutching, struggle } from './crawler/struggle';
 import { createHorde } from './horde';
 import { riseFrom } from './rise/phases';
@@ -16,6 +17,8 @@ export const brood = {
   // The crawlers, the ones on the zombies' heads and the bursts, in a frame's vertices
   // (render/fill.ts).
   createHorde,
+  // It on the body it climbs, in the caves' scene (caves/cast/).
+  clinging,
   // A crawler's victim fighting it off, his hands on it (soldier/stance.ts, animate.ts).
   clutching,
   HUNTER_HOLD,

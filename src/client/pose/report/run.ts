@@ -318,6 +318,9 @@ export const replay = (
         block(r.flow, true);
       }
     }
+    if (m.pin) {
+      r.pin = m.pin(((i + 1) * TICK_HZ) / fps - 1);
+    }
     const { s } = stance(r);
     if (r.fours?.hang.on) {
       // As the renderer keeps it: put down under a rock it falls limp from where it was drawn (ragdoll/limp.ts).

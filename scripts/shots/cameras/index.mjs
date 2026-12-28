@@ -87,6 +87,7 @@ import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
 import caves, { foes as cavesFoes } from './caves.mjs';
 import cavesHang from './caves-hang.mjs';
+import cavesScenes from './caves-scenes.mjs';
 import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
@@ -246,6 +247,8 @@ export const TARGETS = {
   'caves-foes': cavesFoes,
   // Its brood under the rock.
   'caves-hang': cavesHang,
+  // Its two scenes (src/client/caves/cast/).
+  'caves-scenes': cavesScenes,
   'xeno-hang': xenoHang,
   'fort-terran': terran,
   'fort-hyoko': hyoko,

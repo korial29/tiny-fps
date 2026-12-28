@@ -26,6 +26,8 @@ import type { DreadPlay } from './dread';
 import { KAZE_MOVES } from './kaze';
 import type { KazePlay } from './kaze';
 import { HANG_MOVES } from './hang';
+import { CAST_MOVES, ROOF_MOVES } from './cast';
+import type { Runner } from '../../soldier/types';
 import type { Fend } from '../../katana/ward/state';
 import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
 
@@ -75,6 +77,8 @@ export interface Move {
   /** Done with a Hunter's blades or with the katana, whoever of the two is watched. */
   blades?: boolean;
   katana?: boolean;
+  /** What a scene lays over his pose at the tick `k` (Runner.pin; caves/cast/). */
+  pin?: (k: number) => Runner['pin'];
   /** One act seen once, which goes and comes back once or twice: `periodic` is only from the third time round (machine.ts JUDGED). */
   once?: boolean;
   /**
@@ -758,6 +762,8 @@ export const MOVES: Record<string, Move> = {
   ...DREAD_MOVES,
   ...KAZE_MOVES,
   ...HANG_MOVES,
+  ...ROOF_MOVES,
+  ...CAST_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -805,6 +811,9 @@ export const ONLY: Record<string, string[]> = {
   bossfists: ['dictator'],
   ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
   ...Object.fromEntries(Object.keys(DREAD_MOVES).map(m => [m, ['dread']])),
-  ...Object.fromEntries(Object.keys(HANG_MOVES).map(m => [m, ['xeno']])),
+  ...Object.fromEntries(
+    [HANG_MOVES, ROOF_MOVES].flatMap(g => Object.keys(g).map(m => [m, ['xeno']])),
+  ),
+  ...Object.fromEntries(Object.keys(CAST_MOVES).map(m => [m, ['marine']])),
   ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

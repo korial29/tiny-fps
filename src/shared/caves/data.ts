@@ -38,9 +38,13 @@ export const BROOD_UP = 10;
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
 export const CAVES_DOWN = 4;
 
-/** Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting. */
+/**
+ * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.
+ * `latched` goes on until the risen man is out of sight down the chasm (2026-12-29); a man running by does not get to
+ * his ledge before.
+ */
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
-  latched: 8 * TICK_HZ,
+  latched: 13.5 * TICK_HZ,
   ceiling: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

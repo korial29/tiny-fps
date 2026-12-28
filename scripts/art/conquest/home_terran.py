@@ -164,7 +164,9 @@ def ship(c, cover):
     hot = edge(m, 0, -1) | edge(m, -1, 0)
     out[hot] = out[hot] * 0.55 + np.array([0.80, 0.62, 0.74]) * 0.45
     paste(c, cover, out, m, x, y)
+    left = c[:, 0].copy()
     selout(c, body, 0.3)
+    c[:, 0] = left  # selout() wraps round the picture, and the ship runs off its right side
     # The bay's cold light on the ramp's foot and out over the wet slabs.
     lip = np.array([[0, 0.0, 7.6]]) @ facing(deg).T
     lx, ly = g.cast(lip)
@@ -259,7 +261,7 @@ def home_terran():
             (60, 260, (0.16, 0.05, 0.02)))
     stars(c, 5)
     globe(c, (66, 40), 21, (0.92, 0.92, 1.0), (-0.6, -0.25, 0.75), 3, air=(0.16, 0.18, 0.30))
-    orbit(c, (352, 50), 74)
+    orbit(c, (372, 45), 74)
     clouds(c, 21, (58, 158), (0.86, 0.56, 0.64), (0.29, 0.28, 0.48), 0.52)
     city(c, 8, 372)
     crane(c, 404, 60, 0.55)

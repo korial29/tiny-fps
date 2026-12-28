@@ -138,7 +138,7 @@ export interface WorldDef {
   /** The share of GRAVITY that pulls the players down. Absent: 1. */
   gravity?: number;
   /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps), or the Dictator's jails (their lamps and the lava under them). Absent: the city. */
-  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'cells';
+  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'cells' | 'caves';
   /** Whether the runners wear space helmets, with the pack on the back, its hose and the breath. */
   helmets?: boolean;
   /** Whether the runners wear armour over a grey suit: white with space helmets, else in the team's colour. */

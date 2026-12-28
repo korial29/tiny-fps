@@ -2,7 +2,8 @@
 // the teleportation, the Dictator's game introduced, then a welcome by each mentor, who tells the
 // situation and what is expected of the player). By the player's faction (its class), the mentors
 // each in his own temper (story.ts ADVICE). The names (Ludus, Mercer, Tsurara, Torgrim) are
-// proposals. Typed only: no voice has read them yet.
+// proposals. The narrator reads home and game, each mentor his own welcome (the user, 2026-12-28):
+// scripts/narrator.py and scripts/advisors.py hold the same words; change both, then record them again.
 import { ROLE } from '../../../src/shared/kit';
 
 /** The last evening at home: what each faction was doing when the light came for it. */

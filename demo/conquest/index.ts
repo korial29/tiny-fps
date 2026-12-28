@@ -468,12 +468,11 @@ export const createConquest = (page: Page) => {
     } else if (v == 'intro') {
       introScreen(screen, c.role, () => push('welcome'), narrator);
     } else if (v == 'home') {
-      // The arena's words are read aloud: ready by the time it shows, a skip aside.
-      narrator.load(`intro-${factionKey(c.role)}`);
       chapterScreen(
         screen,
         v,
         c.role,
+        narrator,
         () => push('game'),
         () => push('map'),
       );
@@ -482,11 +481,12 @@ export const createConquest = (page: Page) => {
         screen,
         v,
         c.role,
+        narrator,
         () => push('intro'),
         () => push('map'),
       );
     } else if (v == 'welcome') {
-      chapterScreen(screen, v, c.role, () => push('map'));
+      chapterScreen(screen, v, c.role, narrator, () => push('map'));
     } else if (v == 'map') {
       showMap(screen, c);
     } else if (v == 'briefing') {

@@ -121,8 +121,8 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void, narrat
     const role = FACTIONS[i];
     const world = WORLDS[role];
     const reading = factionKey(role);
-    // The story's opening comes once it is locked in: its voice ready by then.
-    narrator.load(reading, `intro-${reading}`);
+    // The prologue's first screen comes once it is locked in: its voice ready by then.
+    narrator.load(reading, `home-${reading}`);
     list.classList.add('away');
     scene.hover(-1);
     home.style.setProperty('--light', FACTION_COLOURS[role].light);
@@ -187,7 +187,9 @@ export const introScreen = (stage: Stage, role: number, onward: () => void, narr
     ),
   );
   const next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
-  // The map comes next, then the first attack's briefing: a free territory or a rival's.
+  // The mentor's welcome comes next, in his voice (the user, 2026-12-28).
+  narrator.load(`welcome-${factionKey(role)}`);
+  // Then the map, and the first attack's briefing: a free territory or a rival's.
   prefetchStory(
     briefingArt('frontier', factionKey(role)),
     briefingArt('assault', factionKey(role)),

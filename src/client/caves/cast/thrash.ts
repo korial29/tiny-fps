@@ -7,7 +7,19 @@ import { JOINT as J, axis, mul, slerp, solve } from '../../rig';
 import type { Pose } from '../../rig';
 import { kit } from '../../classes/kit';
 import { ease, span } from '../../shape/ease';
-import { BACK, BLEND, ELBOWS, HANDS, KICK, LIVE, SHRUG, TENSE, TWIST, WRIST } from './latched.data';
+import {
+  BACK,
+  BLEND,
+  ELBOWS,
+  HANDS,
+  KICK,
+  LIVE,
+  REEL,
+  SHRUG,
+  TENSE,
+  TWIST,
+  WRIST,
+} from './latched.data';
 import { through } from './track';
 
 const [X, Y, Z]: Vec3[] = [
@@ -36,6 +48,41 @@ export const tense = (pose: Pose, e: number, w: number): Pose => {
     q.rot[J.HEAD],
     mul(axis(Y, w * TENSE.head * n(7)), axis(Z, w * TENSE.head * n(8))),
   );
+  return q;
+};
+
+/**
+ * `pose` `e` ticks after it has his face: the latch's own fight (struggle.ts) thrown about, large enough to read from across the
+ * chasm. The trunk alone turns, the loins first: his arms, his head and what is on it ride on it as they are.
+ */
+export const reel = (pose: Pose, e: number): Pose => {
+  const w = ease(span(e, REEL.in[0], REEL.in[1])) * (1 - ease(span(e, REEL.out[0], REEL.out[1])));
+  const { drift } = kit.poses;
+  const n = (k: number, at = e) => drift(at, SEED, k);
+  const q: Pose = { ...pose, rot: pose.rot.slice() };
+  const turn = (j: number, x: number, y: number, z: number) =>
+    (q.rot[j] = mul(q.rot[j], mul(axis(Y, y), mul(axis(Z, z), axis(X, x)))));
+  for (const [j, share, late] of REEL.trunk) {
+    const [curl, side, twist] = through(REEL.throws, e - late);
+    turn(
+      j,
+      -share * w * (curl + REEL.live * n(50 + j)),
+      share * w * (twist + REEL.live * n(60 + j)),
+      share * w * (side + REEL.live * n(70 + j)),
+    );
+  }
+  // Each shoulder works on its own, and his toes at the floor.
+  for (const [sd, clavicle, toe] of [
+    [-1, J.CLAVICLE_L, J.TOE_L],
+    [1, J.CLAVICLE_R, J.TOE_R],
+  ]) {
+    turn(clavicle, 0, 0, sd * REEL.shoulder * n(80 + sd, e * (1 + 0.22 * sd)));
+    turn(toe, REEL.toe * (0.5 + 0.5 * n(84 + sd)), 0, 0);
+  }
+  const [left, right, wrist] = through(REEL.eased, e);
+  turn(J.FOOT_L, left, 0, 0);
+  turn(J.FOOT_R, right, 0, 0);
+  turn(J.HAND_L, wrist, 0, 0);
   return q;
 };
 

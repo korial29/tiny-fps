@@ -295,6 +295,8 @@ export const step = (cam: Cam & Fly) => {
     const own = cam.scene?.own && scene?.view;
     if (own) {
       [eye, look, pitch, roll, fov] = [own.at, own.yaw, own.pitch, own.roll, 70 + own.fov];
+    } else if (cam.scene?.own && scene) {
+      fov += scene.gaze(eye, look, pitch);
     }
     if (cam.turn) {
       turning();

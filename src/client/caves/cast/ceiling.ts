@@ -19,18 +19,19 @@ import type { Act, View } from './types';
 const LOOK: Choice = { ...HOST_LOOK, role: ROLE.XENO };
 const RGB = [1, 1, 1];
 
-/** The roof's height over the way of `c`, evened, by the sample. */
-const roofOf = (world: World, { way }: Crosser): number[] => {
+/** The roof's height over the way of `c`, by the sample: the lowest rock near, then evened, so that it is never over the rock's own. */
+export const roofOf = (world: World, { way }: Crosser): number[] => {
   const [from, to] = [way[0][0], way.at(-1)![0]];
   const mid = CAMERA[0][2];
-  const over = (t: number) => {
-    const [x, z] = through(way, t);
+  const own = Array.from({ length: Math.ceil((to - from) * SAMPLES) + 1 }, (_, i) => {
+    const [x, z] = through(way, from + i / SAMPLES);
     return underside(world, x, z, mid) ?? mid;
-  };
-  return Array.from({ length: Math.ceil((to - from) * SAMPLES) + 1 }, (_, i) => {
-    const t = from + i / SAMPLES;
-    const near = [-1, -0.5, 0, 0.5, 1].map(k => over(t + k * EVEN));
-    return near.reduce((a, b) => a + b) / near.length;
+  });
+  const near = (list: number[], i: number) => list.slice(Math.max(0, i - EVEN), i + EVEN + 1);
+  const low = own.map((_, i) => Math.min(...near(own, i)));
+  return low.map((_, i) => {
+    const some = near(low, i);
+    return some.reduce((a, b) => a + b) / some.length;
   });
 };
 

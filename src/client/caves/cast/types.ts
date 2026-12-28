@@ -27,5 +27,8 @@ export interface View {
 /** One scene, played from any moment of it: what moves is a function of `t` alone, but the bodies' own easing. */
 export interface Act {
   draw(show: Show): void;
+  /** A cinematic's own camera. */
   view?(t: number): View;
+  /** What it does to the lens of his own eyes, degrees, where he stands and looks, at `speed` (m/s): he leans in to see. */
+  lens?(t: number, eye: Pick<View, 'at' | 'yaw' | 'pitch'>, speed: number): number;
 }

@@ -179,6 +179,10 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   fr.pitch = pitch;
   fr.lens = lens;
   overview.runners?.(fr.visible, me);
+  // The caves' scene that plays (caves/scene.ts): a cinematic's camera, the hands put away.
+  if (s.stage?.look(fr, s.match?.caves, s.world)) {
+    hud.outside(true);
+  }
   // A page's own camera (overview.ts): the own player seen from outside, no arms.
   const o = overview.at?.();
   if (o) {

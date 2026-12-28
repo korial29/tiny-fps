@@ -2,7 +2,9 @@
 // each of the brood of `ceiling` under the yard's.
 import { TICK_HZ } from '../../../shared/constants/core';
 import { CEILING } from '../../../shared/constants/health';
-import { hostAt, pinAt } from '../../caves/cast/host';
+import { ROLE } from '../../../shared/kit';
+import { HOST_LOOK, KIN, LEECH, hostAt, latchedOn, pinAt } from '../../caves/cast/host';
+import { castKin } from '../../survival/crawler/kin';
 import { MAN, T } from '../../caves/cast/latched.data';
 import { crosserAt } from '../../caves/cast/ceiling';
 import { BROOD } from '../../caves/cast/ceiling.data';
@@ -52,4 +54,13 @@ export const CAST_MOVES: Record<string, Move> = {
   // Giving ground and firing, to its leap; then with it up his leg and his back, to the latch, where the survival's own fight has him.
   scenefire: part(0, T.grab),
   sceneclimb: part(T.grab, T.latch),
+  // The latch's own fight, and how he reels in it.
+  scenereel: {
+    ...part(T.latch, T.dead - 0.02),
+    mate: {
+      id: LEECH,
+      look: { ...HOST_LOOK, role: ROLE.XENO },
+      at: (_, p) => (castKin(KIN), [latchedOn(p)]),
+    },
+  },
 };

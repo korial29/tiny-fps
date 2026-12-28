@@ -23,9 +23,9 @@ export const BROOD: readonly Crosser[] = [
       [0.45, 22.6, -46.3],
       [1, 19, -47.3],
       [1.35, 17, -47.9],
-      [1.7, 14.6, -49],
-      [2.15, 12.4, -50.9],
-      [2.6, 11, -53],
+      [1.7, 14.2, -48.6],
+      [2.15, 10.9, -49.5],
+      [2.6, 7.4, -49.8],
     ],
   },
   {
@@ -61,13 +61,14 @@ export const BROOD: readonly Crosser[] = [
     ],
     stops: [2.75, 4.15],
     look: [
-      [2.75, 2.35, 0],
-      [2.95, 2.3, -0.05],
-      [3.2, 1.42, -0.48],
-      [3.35, 1.3, -0.56],
-      [3.75, 1.36, -0.5],
-      [3.9, 1.22, -0.58],
-      [4.15, 2.1, -0.1],
+      [2.75, 2.2, 0],
+      [2.9, 1.75, -0.12],
+      [3.1, 1.24, -0.3],
+      [3.2, 1.3, -0.33],
+      [3.6, 1.34, -0.22],
+      [3.8, 1.2, -0.34],
+      [3.95, 1.36, -0.28],
+      [4.15, 1.85, -0.08],
     ],
   },
   {
@@ -81,8 +82,8 @@ export const BROOD: readonly Crosser[] = [
       [3.2, 17, -46],
       [3.55, 15.6, -48],
       [3.8, 15.1, -48.5],
-      [4.15, 13.2, -50],
-      [4.7, 10.6, -52.6],
+      [4.15, 13, -49.3],
+      [4.7, 9.6, -50.2],
     ],
   },
   {
@@ -101,10 +102,10 @@ export const BROOD: readonly Crosser[] = [
   },
 ];
 
-/** Half the time over which its heading is taken, seconds, so that it leans into a turn; and half that over which the roof's steps are evened. */
-export const [HEADING, EVEN] = [0.12, 0.16];
-/** Its height under the roof is worked out so many times a second, when the scene is made. */
-export const SAMPLES = 30;
+/** Half the time over which its heading is taken, seconds, so that it leans into a turn. */
+export const HEADING = 0.12;
+/** Its height under the roof is worked out so many times a second when the scene is made; over so many of those each side the roof's steps are evened. */
+export const [SAMPLES, EVEN] = [30, 2];
 
 /** The camera: [t, x, y, z, yaw, pitch, fov over the page's]. A slow push up toward the roof, late after what it follows. */
 export const CAMERA: readonly Key[] = [

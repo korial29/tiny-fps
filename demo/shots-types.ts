@@ -146,7 +146,7 @@ export type Fly = {
     beats: object[];
     follow?: boolean;
   };
-  /** A scene of the caves (shots-scenes.ts), `from` so many seconds into it; `own`: seen from its own camera. */
+  /** A scene of the caves (shots-scenes.ts), `from` so many seconds into it; `own`: seen from its own camera, or with what it does to his own eyes' lens. */
   scene?: { kind: 'latched' | 'ceiling'; from?: number; own?: boolean };
   /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,

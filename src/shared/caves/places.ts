@@ -218,11 +218,11 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'latched',
       part: PART.TUNNELS,
       on: { min: [5.6, 2.6, 21.6], max: [11.2, 9.5, 29.4] },
-      // The marine's: back along the ledge to its lip, where he falls, and off it (client/caves/cast/latched.data.ts).
+      // Where it has the marine, on the ledge's lip; then where he backs up from, and where he goes off it
+      // (client/caves/cast/latched.data.ts).
       path: [
+        [-16.4, 4.25, 23.1],
         [-17.45, 4, 20.7],
-        [-16.9, 4.25, 22.4],
-        [-16.5, 4.25, 23.1],
         [-15.3, 4.25, 23.2],
       ],
     },
@@ -230,11 +230,11 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'ceiling',
       part: PART.CRYSTALS,
       on: { min: [5.6, 8, -52], max: [7.6, 14, -40] },
-      // The first of them: from the far end over the hall and out by the west flue (client/caves/cast/ceiling.data.ts).
+      // The first of them: from the far end over the hall and out over his left (client/caves/cast/ceiling.data.ts).
       path: [
         [24.6, 21, -46],
         [17, 21.5, -47.9],
-        [11, 18.5, -53],
+        [7.4, 19.5, -49.5],
       ],
       // Where the camera starts, under the roof they cross, and what it is on.
       camera: { at: [8.7, 17.1, -47.5], to: [14.1, 21, -45.5] },

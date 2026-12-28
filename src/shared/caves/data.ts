@@ -40,11 +40,11 @@ export const CAVES_DOWN = 4;
 
 /**
  * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.
- * `latched` goes on until the risen man is out of sight down the chasm (2026-12-29); a man running by does not get to
+ * `latched` goes on until the risen man has sunk down the chasm (2026-12-29); a man running by does not get to
  * his ledge before.
  */
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
-  latched: 13.5 * TICK_HZ,
+  latched: 15 * TICK_HZ,
   ceiling: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

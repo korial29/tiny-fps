@@ -14,7 +14,7 @@ export const T = {
   drop: 2.82,
   dead: 6.35,
   rise: 8.1,
-  /** He walks off the lip; the scene ends as he is out of sight below (SCENE_TICKS). */
+  /** He walks off the lip; the scene ends once he has sunk where he fell (SCENE_TICKS). */
   off: 12.15,
 };
 
@@ -158,6 +158,48 @@ export const SHRUG = { lift: 0.5, lag: 3, live: 0.09 };
 export const TENSE = { back: 0.08, twist: 0.06, hips: 0.035, head: 0.07, hand: -0.2 };
 /** How the pose comes in, his arms once the weapon is gone, and how it goes into the latch's own (struggle.ts): from, to, in ticks. */
 export const BLEND = { in: [0, 7], arms: [6, 15], out: [96, 112] };
+/**
+ * Blind under it: how his trunk is thrown, [tick from the latch, curl (rounded), side (to his left), twist], radians in all; over his
+ * loins and his chest, [joint, share, how late]; each throw weaker, until his knees give (struggle.ts BUCKLE). Then their own wander,
+ * each shoulder's and the toes'.
+ */
+export const REEL = {
+  throws: [
+    [0, 0, 0, 0],
+    [9, -0.4, 0.16, 0.25],
+    [21, 0.5, -0.3, -0.35],
+    [30, 0.28, -0.4, -0.05],
+    [41, -0.36, 0.34, 0.32],
+    [55, 0.42, 0.1, -0.15],
+    [64, -0.05, -0.32, 0.28],
+    [77, -0.18, 0.16, -0.08],
+    [92, 0, 0, 0],
+  ] as Key[],
+  trunk: [
+    [J.SPINE, 0.55, 0],
+    [J.CHEST, 0.45, 2],
+  ],
+  in: [0, 8],
+  out: [74, 96],
+  live: 0.05,
+  shoulder: 0.09,
+  toe: 0.16,
+  // The latch's own bends his ankles further than they go as he steps and kneels: [tick, left, right], and his left wrist, let off.
+  eased: [
+    [0, 0, 0, 0],
+    [7, -0.18, 0, -0.2],
+    [11, -0.2, 0, -0.1],
+    [15, -0.08, 0, 0],
+    [24, -0.12, 0, 0],
+    [40, 0, 0, 0],
+    [57, -0.2, 0, 0],
+    [66, -0.2, 0, 0],
+    [80, 0, 0, 0],
+    [96, 0, -0.1, 0],
+    [106, 0, -0.55, 0],
+    [119, 0, -0.6, 0],
+  ] as Key[],
+};
 /** How much he shakes on top, radians, and his hips' way, metres. */
 export const LIVE = { back: 0.09, twist: 0.12, head: 0.12, hips: 0.045, hands: 0.035 };
 
@@ -182,6 +224,19 @@ export const WAY: readonly [
 
 /** His weapon, dropped: thrown at (x, y, z) metres a second, turning so fast about an axis, over the ledge's lip. */
 export const FALLING = { v: [2.7, 1.5, 0.5], spin: 7, axis: [0.5, 0.3, 0.8], to: -5.5 };
+
+/**
+ * His eyes on it from 25 m away, where the marine is 25 pixels high on a full screen: the lens closes on him (degrees) while he
+ * looks that way, all of it within the first angle and none past the second (radians), from when to when it comes and goes
+ * (seconds), and lets go as he runs (m/s).
+ */
+export const GAZE = {
+  fov: -40,
+  within: [0.24, 0.5],
+  in: [0.3, 1.5],
+  out: [12.5, 13.3],
+  speed: [3, 6],
+};
 
 /** The zombie: x, y, z, yaw. Up, his head finds him over the chasm, and he comes, straight off the lip (T.off). */
 export const RISEN: readonly Key[] = [

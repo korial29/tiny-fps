@@ -26,6 +26,8 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
       : { kind: scene.kind, t, act: cast.castOf(scene, world) });
   return {
     view: act?.view?.(t) as View | undefined,
+    /** What his own eyes' lens does from `at`, looking there, as he stands: degrees. */
+    gaze: (at: Vec3, yaw: number, pitch: number) => act?.lens?.(t, { at, yaw, pitch }, 0) ?? 0,
     draw: (eye: Vec3) => (v: Out, pieces: Pieces) =>
       act?.draw({ v, pieces, eye, t, dt, tracer: st.tracer }),
   };

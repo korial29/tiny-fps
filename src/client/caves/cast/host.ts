@@ -7,10 +7,11 @@ import { ROLE } from '../../../shared/kit';
 import { STILL } from '../../../shared/physics';
 import { KIND } from '../../../shared/survival/crawler/data';
 import type { Choice, PlayerState } from '../../../shared/types';
+import { basis } from '../../mesh';
 import type { Runner } from '../../soldier/types';
 import { MAN, SHOTS, T } from './latched.data';
 import { ease, span } from '../../shape/ease';
-import { tense, thrash } from './thrash';
+import { reel, tense, thrash } from './thrash';
 import { through } from './track';
 import type { Key } from './track';
 
@@ -69,10 +70,21 @@ export const hostAt = (t: number): PlayerState => {
   return p;
 };
 
-/** What is laid over his gait: how he braces as he fires, then his fight with it while it climbs him. */
+/** The crawler on his face, face to face with him `man`. */
+export const latchedOn = (man: PlayerState): PlayerState => {
+  const [, , f] = basis(man.yaw, 0);
+  const [x, z] = [man.x + 0.5 * f[0], man.z + 0.5 * f[2]];
+  const lock = man.lock ?? 1;
+  return { ...UP, id: LEECH, x, y: man.y, z, yaw: man.yaw + Math.PI, lock, foe: HOST };
+};
+
+/** What is laid over his gait: how he braces as he fires, then his fight with it while it climbs him, then how he reels blind under it. */
 export const pinAt = (t: number): Runner['pin'] => {
   if (t >= T.dead) {
     return undefined;
+  }
+  if (t >= T.latch) {
+    return pose => reel(pose, (t - T.latch) * TICK_HZ);
   }
   const e = (t - T.grab) * TICK_HZ;
   const w = 1 - ease(span(e, 0, 10));

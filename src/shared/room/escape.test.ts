@@ -75,6 +75,21 @@ describe('escape: what he has', () => {
     expect(arms(man.state)).toEqual([]);
   });
 
+  it.each(CLASSES)('class %i kills a guard from behind with his bare hands', role => {
+    const { room, man, blue } = escape(role);
+    act(room, man);
+    const guard = blue.find(p => room.ctf.sneak!.guards.get(p.info.id)!.role === 'guard')!;
+    const { x, z, yaw } = guard.state;
+    // He looks along his yaw, away: the man is a metre behind him.
+    put(man, [x + Math.sin(yaw), 1, z + Math.cos(yaw)], yaw);
+    for (let k = 0; k < 200 && !guard.state.down; k++) {
+      act(room, man, k % 20 < 2 ? KEY.USE : 0);
+    }
+    expect(guard.state.down).toBeGreaterThan(0);
+    expect(man.state.down).toBe(0);
+    expect(arms(man.state)).toEqual([]);
+  });
+
   it.each([
     [ROLE.MARINE, ['ammo'], ['ammo', 'rifle', 'nades']],
     [ROLE.NINJA, ['blade'], ['side', 'blade']],

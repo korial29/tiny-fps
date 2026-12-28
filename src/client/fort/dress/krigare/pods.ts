@@ -12,6 +12,7 @@ import { turned } from '../walls';
 import { cable, forged, line, mark, plate } from './alloy';
 import type { To } from './alloy';
 import { PELT } from './data';
+import { den } from './den';
 import { pole, skull } from './logs';
 
 /** The pod's section, points (across, up): eight sides, `o` out of the hull. */
@@ -26,7 +27,15 @@ const hull = (b: number, h: number, o: number): [number, number][] => [
   [-b + 0.42 - o * 0.5, 0.3 - o],
 ];
 
-export const pod = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
+/** The container before the hall (shared/fort/data.ts), a beast's cage. */
+const DEN = [26, -6.4] as const;
+
+export const pod = (_: number[], s: Stuff, p0: Piece) => {
+  const { l, w, h, to, at } = p0;
+  if (Math.hypot(at[0] - DEN[0], at[1] - DEN[1]) < 0.1) {
+    den(s, p0);
+    return;
+  }
   const [a, b] = [l / 2, w / 2];
   slab({ ...s.of('soot', 0.4), to }, [-a + 0.25, 0, -b + 0.35], [a - 0.25, 0.4, b - 0.35], 0.03);
   run(forged(s, 1, to), hull(b, h, 0), 0, -a + 0.05, a - 0.05, 0.14);

@@ -80,6 +80,8 @@ Everything below is the main session's proposal, to tune by the user's play.
   The Hunter's own model gives the words: his satin graphite plates one upon the other (`krigare/alloy.ts`),
   his wrist's blades for prows and spines, his disc, his cables, his laser's red for the lines, dim and unlit.
   The marks are a claw's cuts: no script, rune or cross. No line glows within 6 m of the cracked wall.
+  It must be told from outside: the hall's crest, its great skull and the two ribs round its door (`crest.ts`), a
+  forged pylon each 3 m of wall, one in three with its line, the mast and its dish on the east drum (`dish.ts`).
 - Vehicles and stores change with it: sleds and lacquered chests, or carts, barrels and beast cages, in the
   same boxes. The weak spots stay readable: the same blink, a crack, a pane or a grate of the place's own.
 - Rounded, no raw angles, as the first. Night, calm and readability come first: no variant is brighter.

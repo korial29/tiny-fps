@@ -1,5 +1,5 @@
-// The officer's building as the Krigare's: a longhouse of great logs on field stone, a steep roof of shingles and
-// turf under crossed prows, skulls over its door.
+// The officer's building as the Krigare's: a longhouse of great logs over a third of forged plates, a steep roof of
+// shingles and turf under a spine of blades, a crest with its skull over the door and on each gable (crest.ts).
 import { HQ } from '../../../../shared/fort/data';
 import type { House } from '../../../../shared/fort/houses';
 import { TEX } from '../../../../shared/types';
@@ -11,13 +11,14 @@ import { cornersOf } from '../../house';
 import type { Stuff } from '../../stuff';
 import { hip, ribs } from '../roof';
 import type { Row } from '../roof';
-import { beam, plinth, shell } from '../walls';
+import { bays, beam, onFace, plinth, shell, strip } from '../walls';
 import { stretched } from './home';
 import { spine } from './spine';
-import { blade, boot, cable, collar, forged, line, mark, plate, shield } from './alloy';
-import { armour, rib } from './armour';
+import { blade, boot, cable, collar, facing, forged, line, mark, plate, shield } from './alloy';
+import { armour } from './armour';
+import { crest, mandibles } from './crest';
 import type { To } from './alloy';
-import { bone, laidBark, skull, pole } from './logs';
+import { laidBark, skull, pole } from './logs';
 
 /** The logs laid one on the other: how thick, how far each bulges. */
 const LOG = 0.65;
@@ -42,7 +43,7 @@ export const laidUp = (y0: number, y1: number): Profile => {
 /** The roof: its eaves over the long sides, its gables east and west, its ridge. */
 const [OVER, GABLE, RIDGE] = [1.5, 1.1, 13.2];
 
-/** Over the officer's door: forged jambs and a lintel cut with marks, the great skull in a collar of plates, cables from it to the lesser two. */
+/** The officer's door: forged jambs and a lintel cut with marks between the two great ribs, the crest over the eave, cables from it to the lesser skulls. */
 const door = (s: Stuff, z1: number) => {
   const to: To = ([x, y, z]) => [19 + x, y, z1 + 0.1 + z];
   for (const e of [-1, 1]) {
@@ -77,49 +78,16 @@ const door = (s: Stuff, z1: number) => {
   for (let i = -2; i <= 2; i++) {
     mark(s, to, [i * 0.52, 3.17], 0.4, i + 5, 0.305);
   }
-  // The collar behind the skull: six plates round it.
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3 + Math.PI / 6;
-    const [c, d] = [Math.cos(a), Math.sin(a)];
-    const petal: To = ([x, y, z]) => to([c * x - d * y, 5.05 + d * x + c * y, z]);
-    plate(
-      s,
-      petal,
-      [
-        [0.5, -0.32],
-        [1.22, -0.5],
-        [1.5, 0],
-        [1.22, 0.5],
-        [0.5, 0.32],
-      ],
-      { deep: 0.14, light: 0.9 },
-    );
-    line(
-      s,
-      petal,
-      [
-        [1.18, -0.3],
-        [1.3, 0],
-        [1.18, 0.3],
-      ],
-      0.145,
-    );
+  mandibles(s, to);
+  crest(s, ([x, y, z]) => to([x, 7.7 + y, 1.72 + z]), 1);
+  // Held off the roof by two struts.
+  for (const [y, v, back] of [
+    [8.6, 8.3, -1],
+    [11.2, 10.6, -4.6],
+  ]) {
+    rod(forged(s, 0.9), to([0, y, 1.5]), to([0, v, back]), 0.16, 5);
   }
-  const great = frame(to([0, 5, 0.1]), Math.PI);
-  skull(s, ([a, b, c]) => great([a, b, -c]), 2.7);
   for (const e of [-1, 1]) {
-    const tusk = bone(s, 1.3, to);
-    const path: Vec3[] = [
-      [e * 1.5, 3.4, 0.16],
-      [e * 2.25, 3.65, 0.35],
-      [e * 2.65, 4.5, 0.4],
-      [e * 2.4, 5.5, 0.3],
-    ];
-    path
-      .slice(1)
-      .forEach((q, i) =>
-        rod(tusk, path[i], q, 0.17 * (1 - i / 3.3), 7, 0.17 * (1 - (i + 1) / 3.3)),
-      );
     // The lesser ones at the wall's ends, on its ribs.
     const [x, y] = [e < 0 ? -8.8 : 8.9, 5.35];
     const at: To = ([a, b, c]) => to([x + a, y + b, 0.17 + c]);
@@ -148,20 +116,47 @@ const door = (s: Stuff, z1: number) => {
 
 export const hall = (s: Stuff, h: House): true => {
   const [log, timber] = [s.of('render', 1.4), s.of('wood', 0.7)];
-  laidBark(log, 0, logOf(0, HQ.top), () => shell(log, forged(s, 1.1), h, laidUp(0, HQ.top)));
-  plinth(s.of('bunker', 0.9), h, [
-    [0.15, 0],
-    [0.15, 0.6],
-    [0.13, 0.92],
-    [0, 1],
+  laidBark(log, 0, logOf(0, HQ.top), () =>
+    shell(
+      log,
+      forged(s, 1.1),
+      h,
+      laidUp(0, HQ.top).filter(([, y]) => y > 1.9),
+    ),
+  );
+  // The lower third in forged plates, two courses, the lower one over the other's foot.
+  const base = forged(s, 1.05);
+  plinth(base, h, [
+    [0.13, 0],
+    [0.13, 1],
+    [0.09, 1.09],
+    [0.05, 1.09],
   ]);
+  plinth(base, h, [
+    [0.08, 1.05],
+    [0.08, 2.18],
+    [0.04, 2.3],
+    [0.02, 2.3],
+  ]);
+  // The seams between its plates, staggered.
+  const seam = s.of('soot', 0.5);
+  for (const { at, p, q, open } of bays(h, 1.7)) {
+    for (const [u, y0, y1, o] of [
+      [p, 0.06, 0.98, 0.136],
+      [(p + q) / 2, 1.12, 2.16, 0.086],
+    ]) {
+      if (!open(y0, y1, 0.5)) {
+        strip({ ...seam, to: onFace(at) }, [u - 0.03, y0], [u + 0.03, y1], o);
+      }
+    }
+  }
   beam(forged(s, 1), h, 3.45, 0.26, 0.16);
   // Great posts at the corners in forged feet and collars; between the openings his armour's plates, one upon the
   // other, a line cut down each.
   for (const c of cornersOf(h)) {
     const [x, z, n, m] = c[Math.floor(c.length / 2)];
     const g = Math.hypot(n, m);
-    const at = (y: number): Vec3 => [x - (0.26 * n) / g, y, z - (0.26 * m) / g];
+    const at = (y: number): Vec3 => [x - (0.12 * n) / g, y, z - (0.12 * m) / g];
     pole(timber, [at(0), at(HQ.top)], 0.43, 10);
     const [px, , pz] = at(0);
     boot(s, px, pz, 0.43, 1.5);
@@ -174,11 +169,7 @@ export const hall = (s: Stuff, h: House): true => {
     // The door and its trophies, the banners.
     skip: [['s', 15, 23]],
   });
-  // Two short ones between the slits and the banners, a line along the band over each slit.
-  for (const x of [14.66, 23.34]) {
-    const to: To = ([a, b, c]) => [x + a, b, h.z1 + c];
-    rib(s, to, 0, 3.2, 0.95, 2);
-  }
+  // A line along the band over each slit.
   for (const [a, b] of [
     [11, 14],
     [24, 27],
@@ -243,15 +234,6 @@ export const hall = (s: Stuff, h: House): true => {
         mid + w * (half - dz),
       ]);
       pole(timber, edge, 0.17, 7);
-      // A forged blade in place of a carved prow, a line down its flat.
-      const top = edge.at(-1)!;
-      const horn: Vec3[] = [
-        [top[0], top[1] - 0.7, top[2] + w * 0.55],
-        [top[0] + e * 0.05, top[1] + 0.55, mid - w * 0.5],
-        [top[0] + e * 0.12, top[1] + 1.5, mid - w * 0.85],
-        [top[0] + e * 0.2, top[1] + 2.5, mid - w * 0.6],
-      ];
-      blade(alloy, horn, [0.3, 0.34, 0.24, 0], 0.13, [1, 0, 0]);
       // Plates over the boards' lower end.
       blade(
         alloy,
@@ -261,8 +243,7 @@ export const hall = (s: Stuff, h: House): true => {
         [1, 0, 0],
       );
     }
-    const face = frame([x, 9.6, mid], e > 0 ? -Math.PI / 2 : Math.PI / 2);
-    skull(s, ([a, b, c]) => face([a, b, -c - 0.1]), 2.9);
+    crest(s, facing([x + e * (GABLE + 0.2), 10.7, mid], [e, 0]), 0.95, 3.6);
   }
   // Forged ribs that hold the turf, a log along the eave.
   ribs(
@@ -281,7 +262,7 @@ export const hall = (s: Stuff, h: House): true => {
     slab(alloy, [x0 - GABLE, 5.84, z - 0.13], [x1 + GABLE, 6.14, z + 0.13], 0.06);
     if (w > 0) {
       for (let x = x0 - 0.6, i = 0; x < x1 - 1; x += 3.1, i++) {
-        const l = i % 3 ? 2.2 : 1.1;
+        const l = i % 3 ? 2.6 : 1.4;
         line(
           s,
           undefined,
@@ -290,7 +271,7 @@ export const hall = (s: Stuff, h: House): true => {
             [x + l, 5.99],
           ],
           z + 0.135,
-          0.05,
+          0.11,
         );
       }
     }

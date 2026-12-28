@@ -189,8 +189,8 @@ export const gate = (_: number[], s: Stuff) => {
   }
   // Hides pegged out on the wall, one on each side of the gate outside, over the leaf's reach.
   for (const [x, i] of [
-    [-9.2, 0.2],
-    [6.97, 1.6],
+    [-10.4, 0.2],
+    [6.75, 1.6],
   ]) {
     stretched(s, ([a, b, c]) => [x + a, 2.7 + b, WALL.out + 0.14 + c], 1.15, 1.35, i);
   }

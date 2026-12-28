@@ -1,5 +1,5 @@
-// The Krigare's curtain wall, its drums and its watchtowers: great round logs in iron bands on field stone, sharpened
-// stakes over them. The lamps' heads and pivots stay the first fort's.
+// The Krigare's curtain wall, its drums and its watchtowers: great round logs in iron bands on field stone between
+// forged pylons, sharpened stakes over them; the towers' lower half and rail forged. The lamps' heads and pivots stay the first fort's.
 import type { Stretch } from '../../../../shared/fort/curtain';
 import { CORBEL, CORNICE, CRACKED, DRUMS, GATE, TOWERS, WALL } from '../../../../shared/fort/data';
 import type { Tower } from '../../../../shared/fort/towers';
@@ -13,9 +13,10 @@ import { BACKS } from '../../curtain';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
 import { front, placed } from '../../towers';
-import { paced, upright } from '../walls';
+import { paced, strip, upright } from '../walls';
 import { blade, facing, forged, line, mark, plate, shield } from './alloy';
 import type { To } from './alloy';
+import { MAST, mast } from './dish';
 import { band, bark, palisade, skull, pole } from './logs';
 
 /** The wall's logs: their radius, how far their middles are in from its face, how far apart they stand. */
@@ -57,14 +58,14 @@ export const log = (
 };
 
 /** One pylon of armour in so many logs' places. */
-const EVERY = 5;
+const EVERY = 4;
 
 /** A pylon on the wall's face in a log's place: three forged shells one upon the other, a line down the middle one if `told`. */
 const pylon = (s: Stuff, to: To, i: number, told: boolean) => {
   const { top } = WALL;
-  plate(s, to, shield(0.44, 0, 1.7, 0.34, 0.14), { deep: 0.25, cut: 0.09 });
-  plate(s, to, shield(0.34, 1.5, 4.1, 0.27, 0.1), { deep: 0.21, cut: 0.07, light: 1.05 });
-  plate(s, to, shield(0.38, 3.85, top - 0.05, 0.3, 0.14), { deep: 0.24, cut: 0.08 });
+  plate(s, to, shield(0.52, 0, 1.7, 0.42, 0.14), { deep: 0.3, cut: 0.1 });
+  plate(s, to, shield(0.42, 1.5, 4.1, 0.34, 0.1), { deep: 0.25, cut: 0.09, light: 1.05 });
+  plate(s, to, shield(0.47, 3.85, top - 0.05, 0.38, 0.14), { deep: 0.29, cut: 0.1 });
   if (told) {
     line(
       s,
@@ -75,10 +76,10 @@ const pylon = (s: Stuff, to: To, i: number, told: boolean) => {
         [i % 2 ? 0.1 : -0.1, 2.9],
         [i % 2 ? 0.1 : -0.1, 3.6],
       ],
-      0.215,
-      0.055,
+      0.257,
+      0.1,
     );
-    mark(s, to, [0, 4.85], 0.46, i, 0.245);
+    mark(s, to, [0, 4.85], 0.6, i, 0.297);
   }
 };
 
@@ -102,16 +103,16 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
   }
   const iron = forged(s, 1.15);
   const n = Math.max(1, Math.round((b - a) / LOGS.step));
-  // Lines on every other pylon, none in sight of the wall that can be broken: nothing glows there but its own blink.
+  // Lines on one pylon in three, none in sight of the wall that can be broken: nothing glows there but its own blink.
   const told = (i: number) => {
     const u = a + ((b - a) * (i + 0.5)) / n;
-    return i % (2 * EVERY) === EVERY >> 1 && !(!x && c > 0 && Math.abs(u) < 6);
+    return Math.floor(i / EVERY) % 3 === (x ? 0 : 1) && !(!x && c > 0 && Math.abs(u) < 6);
   };
-  // Which logs a pylon takes: none over an opening, by the wall that can be broken, nor on the climb's ledges.
+  // Which logs a pylon takes: none over an opening nor behind the gate's open leaf, by the wall that can be broken, nor on the climb's ledges.
   const armed = (i: number) => {
     const u = a + ((b - a) * (i + 0.5)) / n;
     const by = x
-      ? c > 0 && Math.abs(u) < GATE.x1 + 1.2
+      ? c > 0 && u > GATE.x0 - 1.2 && u < GATE.x1 + 2.8
       : c > 0
         ? u > CRACKED.z0 - 1.6 && u < CRACKED.z1 + 1.6
         : u > CORNICE.z0 - 0.6 && u < CORBEL.z1 + 0.6;
@@ -124,8 +125,8 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
       blade(
         iron,
         [P(u, top - 0.3, out * 0.35), P(u, top + 0.9, out * 0.5), P(u, top + 2.15, out * 0.05)],
-        [0.24, 0.3, 0],
-        0.12,
+        [0.34, 0.42, 0],
+        0.16,
         x ? [1, 0, 0] : [0, 0, 1],
       );
     }
@@ -272,12 +273,13 @@ const ribbed = (s: Stuff, plan: readonly Rim[], step: number, y0: number, y1: nu
       s,
       to,
       [
-        [0, mid + 0.35],
-        [0, mid + 0.95],
-        [x1, mid + 1.1],
-        [x1, y1 - 0.4],
+        [0, mid + 0.3],
+        [0, mid + 1],
+        [x1, mid + 1.15],
+        [x1, y1 - 0.3],
       ],
-      0.205,
+      0.212,
+      0.1,
     );
   });
 
@@ -293,7 +295,11 @@ export const drum = (s: Stuff, { x, z, half }: { x: number; z: number; half?: bo
   band(s, plan, 2.6, 0.07, 0.16);
   band(s, plan, 5, 0.07, 0.16);
   ribbed(s, plan, 2.7, 0, top - 0.7);
-  cone(s, plan, [x, z], top - 0.7, 0.5, 2.1);
+  if (x === MAST.x && z === MAST.z) {
+    mast(s);
+  } else {
+    cone(s, plan, [x, z], top - 0.7, 0.5, 2.1);
+  }
 };
 
 /** A watchtower: upright logs on stone, a platform behind stakes, a steep roof, a skull on its front. */
@@ -302,14 +308,27 @@ export const tower = (s: Stuff, t: Tower) => {
   const to = towerTo(t);
   const alloy = forged(s, 1.05);
   const round = front(t, -r);
-  swept(s.of('bunker', 0.85), round, [
+  // Its lower half in two forged shells, logs over them.
+  const shellOf = forged(s, 0.8);
+  swept(shellOf, round, [
     [0.14, 0],
-    [0.12, 0.9],
-    [0.04, 1.5],
-    [-0.3, 1.6],
+    [0.14, 1.5],
+    [0.09, 1.6],
+    [0.04, 1.6],
   ]);
-  palisade(s, round, { y0: 1.4, y1: top - 0.35, r: 0.27, inset: 0.22 });
-  band(s, round, 2.2, 0.05, 0.14);
+  swept(shellOf, round, [
+    [0.08, 1.55],
+    [0.08, 2.95],
+    [0.02, 3.06],
+    [-0.3, 3.06],
+  ]);
+  // The seams between their plates.
+  for (const [k, [x, z, n, m]] of paced(round, 0.82).entries()) {
+    const seam = { ...s.of('soot', 0.5), to: facing([x, 0, z], [n, m]) };
+    const [y0, y1, o] = k % 2 ? [0.06, 1.46, 0.155] : [1.66, 2.9, 0.095];
+    strip(seam, [-0.03, y0], [0.03, y1], o);
+  }
+  palisade(s, round, { y0: 3, y1: top - 0.35, r: 0.27, inset: 0.22 });
   ribbed(s, round, 2.05, 0, top - 0.3);
   // The floor's rim, forged.
   swept(alloy, round, [
@@ -318,10 +337,34 @@ export const tower = (s: Stuff, t: Tower) => {
     [0.14, top],
     [-0.1, top + 0.002],
   ]);
-  lid(s.of('wood', 0.75), [...round, ...placed(t, [[-r, -r, 0, 0]])], top + 0.002);
+  lid(s.of('soot', 1, TEX.STEEL), [...round, ...placed(t, [[-r, -r, 0, 0]])], top + 0.002);
   const wall = front(t, w - r);
-  palisade(s, wall, { y0: top, y1: top + rail - 0.06, r: 0.19, inset: thick / 2, point: 0.2 });
-  band(s, wall, top + 0.5, -0.01, 0.13);
+  // Its rail in one forged shell, small blades along it; blackened inside, the lamp over it is close.
+  const black = s.of('soot', 1, TEX.STEEL);
+  swept(alloy, wall, [
+    [0.02, top],
+    [0.09, top + 0.14],
+    [0.09, top + rail - 0.16],
+    [0.02, top + rail - 0.04],
+  ]);
+  swept(black, wall, [
+    [0.02, top + rail - 0.04],
+    [-thick, top + rail - 0.04],
+    [-thick, top],
+  ]);
+  for (const [x, z, n, m] of paced(wall, 0.72)) {
+    const [px, pz] = [x - (n * thick) / 2, z - (m * thick) / 2];
+    blade(
+      black,
+      [
+        [px, top + rail - 0.08, pz],
+        [px + n * 0.12, top + rail + 0.32, pz + m * 0.12],
+      ],
+      [0.17, 0],
+      0.09,
+      [n, 0, m],
+    );
+  }
   const p = r - thick / 2;
   for (const [a, b] of [
     [p * 0.81, p * 0.59],

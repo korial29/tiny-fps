@@ -13,6 +13,10 @@ const views = {
   // The lorry's and the crate's boxes, close.
   dressProps: free([19.5, 1.6, 12.5], [14.2, 1.1, 6.5], 75),
   dressCrate: free([27.5, 1.6, 4], [31.4, 0.8, 0], 75),
+  // The drum by the hall and what stands on it; the container before the hall; the hall's west gable from the bridge.
+  dressMast: free([14, 1.6, 2], [34.5, 12, -6.5], 60),
+  dressCage: free([20.5, 1.6, -1.5], [26, 1.2, -6.4], 65),
+  dressGable: free([-4, 5.6, -10], [9, 8.5, -21], 65),
   dressLamp: free([19, 1.7, -9.5], [19, 3.6, -13], 60),
 };
 const held = holder => ({

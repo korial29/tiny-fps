@@ -5,7 +5,6 @@ import type { Dress } from '../types';
 import { AIR, BANK, INKS, CLOTH, MOON } from './data';
 import { antlers, arms, berth, board, painted, planks } from './home';
 import { house } from './houses';
-import { dish } from './dish';
 import { machine } from './machines';
 import { pod, pots } from './pods';
 import { brazier, cage, redleaf } from './props';
@@ -47,6 +46,5 @@ const KRIGARE: Dress = {
   glow: { ceiling: [0.08, 0.055, 0.034], joist: [0.03, 0.03, 0.03], every: 1.9, deep: 0.2 },
   hung: { map: painted, notes: arms, shelf: antlers },
   weak: WEAK,
-  more: (_, s) => dish(s),
 };
 export default KRIGARE;

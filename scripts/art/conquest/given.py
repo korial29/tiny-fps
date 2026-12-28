@@ -94,14 +94,15 @@ def intro_terran():
 
 
 def intro_hyoko():
-    """The Hyoko intro, the user's own too (2026-12-24)."""
-    return given('conquest-art/intro-hyoko-2026-12-24/intro', whole=True)
+    """The Hyoko intro, the user's own too; redone on 2026-12-28 to match intro_terran(): same arena, the same
+    bare-headed Dictator, the archer forming on a piece of his chapel."""
+    return given('conquest-art/intro-hyoko-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def intro_krigare():
-    """The Krigare intro, the user's own too (2026-12-24), its fine lines kept at its own size, its cyan sparks
-    and grey helmets by the hue."""
-    return given('conquest-art/intro-krigare-2026-12-24/intro', whole=True, hue=2.2)
+    """The Krigare intro, the user's own too; redone on 2026-12-28 to match intro_terran(), the camp's skull
+    totems torn away with the hunters."""
+    return given('conquest-art/intro-krigare-given-2026-12-28/intro', hue=1.8, area=0.35)
 
 
 def advisor_terran():

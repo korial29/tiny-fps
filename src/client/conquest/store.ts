@@ -228,7 +228,7 @@ export const parse = (v: unknown): Conquest | undefined => {
     out.forecast =
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }
-  // The escape comes before the first turn alone (escape.ts jail()).
+  // The caves come before the first turn alone (caves.ts exile()).
   if (c.jailed === true && phase == 'pick' && turn == 0) {
     out.jailed = true;
   }

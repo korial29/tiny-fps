@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jail } from '../../src/client/conquest/escape';
+import { exile } from '../../src/client/conquest/caves';
 import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
@@ -63,8 +63,8 @@ describe('viewOf', () => {
     expect(viewOf('credits', c)).toBe('map');
   });
 
-  it('keeps a prisoner to the prologue and the escape, whatever he asks (docs/ESCAPE.md)', () => {
-    const jailed = jail(c);
+  it('keeps an exile to the prologue and the caves, whatever he asks (docs/CAVES.md)', () => {
+    const jailed = exile(c);
     expect(viewOf('home', jailed)).toBe('home');
     expect(viewOf('game', jailed)).toBe('game');
     expect(viewOf('intro', jailed)).toBe('intro');

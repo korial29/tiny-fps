@@ -25,8 +25,8 @@ export type View =
 /** The story's opening, in order (the user, 2026-12-28): shown when asked, once a faction is locked in. */
 export const OPENING: readonly View[] = ['home', 'game', 'intro', 'welcome'];
 
-/** What shows before the escape is won (docs/ESCAPE.md, 2026-12-28): the prologue up to the arena. */
-const JAILED: readonly View[] = ['home', 'game', 'intro'];
+/** What shows before he is out of the caves (docs/CAVES.md, 2026-12-28): the prologue up to the arena. */
+const EXILED: readonly View[] = ['home', 'game', 'intro'];
 
 export interface Drafts {
   /** The bot level is picked: the faction screen may show. */
@@ -41,8 +41,8 @@ export interface Drafts {
  * them shows the map; a lost conquest shows its end. A won one shows the palace (the user,
  * 2026-12-19): its opening, then its briefing when asked, the retry once a fight was tried (the
  * map too then); once the Dictator is beaten, the faction's victory, and the credits when asked.
- * A prisoner (`jailed`) sees the prologue, and the escape in place of anything else: there is no way
- * round it (docs/ESCAPE.md). The briefing shows only with a match waiting (a defence saved, or an attack just picked).
+ * An exile (`jailed`) sees the prologue, and the caves in place of anything else: there is no way
+ * round it (docs/CAVES.md). The briefing shows only with a match waiting (a defence saved, or an attack just picked).
  */
 export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {}): View => {
   if (!c) {
@@ -62,7 +62,7 @@ export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {})
     return 'done';
   }
   if (c.jailed) {
-    return JAILED.includes(want) ? want : 'escape';
+    return EXILED.includes(want) ? want : 'escape';
   }
   if (want == 'promotion') {
     return want;
@@ -79,8 +79,8 @@ export const TITLE: Record<View, string> = {
   home: 'Before the light',
   game: 'The Dictator’s game',
   intro: 'The arena',
-  escape: 'The jails',
-  promotion: 'Out of the jails',
+  escape: 'The caves',
+  promotion: 'Out of the caves',
   welcome: 'Your mentor',
   map: 'The conquest',
   briefing: 'Briefing',

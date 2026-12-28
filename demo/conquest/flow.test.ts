@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// A new conquest from its level to its map, through the escape (docs/ESCAPE.md): the page's own wiring
+// A new conquest from its level to its map, through the caves (docs/CAVES.md): the page's own wiring
 // (index.ts) on a fake game.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../../src/client/conquest/data';
@@ -108,7 +108,7 @@ const start = (role: number) => {
 };
 
 describe('a new conquest', () => {
-  it.each(FACTIONS)('takes class %i through the escape to the mentor, then the map', role => {
+  it.each(FACTIONS)('takes class %i through the caves to the mentor, then the map', role => {
     const v = start(role);
     for (const next of ['game', 'intro', 'escape']) {
       v.go();
@@ -117,7 +117,7 @@ describe('a new conquest', () => {
     v.go();
     expect(v.games).toHaveLength(1);
     const { options } = v.games[0];
-    expect(options).toMatchObject({ mode: 'assassination', goal: 'escape', cast: false });
+    expect(options).toMatchObject({ mode: 'survival', goal: 'escape', cast: false });
     v.end();
     expect(v.view()).toBe('promotion');
     expect(loadProfile().xp).toBe(150);
@@ -137,13 +137,25 @@ describe('a new conquest', () => {
     expect(v.view()).toBe('map');
   });
 
-  it('skips the story to the escape, not to the map', () => {
+  it('skips the story to the caves, not to the map', () => {
     const v = start(ROLE.MARINE);
     v.click('[data-skip]');
     expect(v.view()).toBe('escape');
+    expect(v.root.textContent).toMatch(/too dangerous, too powerful/);
   });
 
-  it('starts over from the jails, for a faction picked by mistake, and the escape is still to do', () => {
+  it('goes on in the caves with a conquest saved in the jails, the level’s first design', () => {
+    // Its save, as it was written then.
+    const old = JSON.stringify({ ...begin(ROLE.NINJA, 1, 3), jailed: true });
+    localStorage.setItem('tiny-fps-conquest', old);
+    const v = visit();
+    v.conquest.open();
+    expect(v.view()).toBe('escape');
+    v.go();
+    expect(v.games).toHaveLength(1);
+  });
+
+  it('starts over from the caves’ page, for a faction picked by mistake, and they are still to do', () => {
     const v = start(ROLE.HUNTER);
     v.click('[data-skip]');
     v.click('[data-again]');
@@ -156,7 +168,7 @@ describe('a new conquest', () => {
     expect(load()!.jailed).toBe(true);
   });
 
-  it('comes back to the escape after a reload in its middle, or a quit', () => {
+  it('comes back to the caves after a reload in its middle, or a quit', () => {
     const v = start(ROLE.NINJA);
     v.click('[data-skip]');
     v.go();
@@ -186,7 +198,7 @@ describe('a new conquest', () => {
     expect(v.root.querySelector('.promotion')!.textContent).toContain('+75 XP');
   });
 
-  it('never sends a conquest saved before it to the jails', () => {
+  it('never sends a conquest saved before them to the caves', () => {
     save(begin(ROLE.HUNTER, 1, 3));
     const v = visit();
     v.conquest.open();

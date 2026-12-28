@@ -1,0 +1,42 @@
+// The words of the caves in the conquest (docs/CAVES.md, 2026-12-28): the page before them and the
+// promotion after them. Typed, with no voice yet.
+import { ROLE } from '../../../src/shared/kit';
+
+/** The page before the caves, by faction (its class). */
+export const EXILE_TEXT: Readonly<Record<number, readonly string[]>> = {
+  [ROLE.MARINE]: [
+    'The Dictator watched you fight, and he did not like it: too dangerous, too powerful for his games. He has you thrown, unarmed, into the caves at the far end of the planet.',
+    'Nobody comes back from there: the xenomorphs nest in them. A Terran squad went down before you. Find what is left of it, and climb.',
+  ],
+  [ROLE.NINJA]: [
+    'The Dictator watched you fight and saw his own end: too dangerous, too powerful for his games. He has you cast, without a blade, into the caves at the far end of the planet.',
+    'The xenomorphs nest there in the dark. But where water runs, there is a way, and a Hyōkō knows how to follow it up to the light.',
+  ],
+  [ROLE.HUNTER]: [
+    'The Dictator watched you fight, and he was afraid: too dangerous, too powerful for his games. He has you thrown, with bare hands, into the caves at the far end of the planet.',
+    'The xenomorphs nest there, and he believes they will hunt you. He knows nothing of the Krigare.',
+  ],
+};
+
+/** The way on's words: before the caves, into them, and out of them. */
+export const GO = {
+  caves: 'To the caves →',
+  escape: 'Find the surface',
+  again: 'Start over',
+  welcome: 'Meet your mentor →',
+} as const;
+
+/** The promotion: the first line of a man raised to rank 2, and of one who was there already, by faction. */
+export const PROMOTED: Readonly<Record<number, (rank: string) => string>> = {
+  [ROLE.MARINE]: rank =>
+    `Daylight. Nobody had ever climbed out of these caves. The Terrans need someone to follow, and they have found him: you are promoted to ${rank}.`,
+  [ROLE.NINJA]: rank =>
+    `Daylight. The dark let you go, as it had let nobody go before. The Hyōkō will walk behind you: you are promoted to ${rank}.`,
+  [ROLE.HUNTER]: rank =>
+    `Daylight. The nest is behind you, and the brood has learnt fear. The Krigare will follow such a hunter: you are promoted to ${rank}.`,
+};
+export const VETERAN =
+  'Daylight. Nobody had ever climbed out of these caves. Your rank and your weapons are yours again.';
+/** What he brings back with him, told under the promotion's first line. */
+export const KEPT = (what: string): string =>
+  `From now on you start each fight of the conquest with ${what}. Fight on to rise in rank and earn the rest.`;

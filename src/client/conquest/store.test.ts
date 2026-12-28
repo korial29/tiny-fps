@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
-import { jail } from './escape';
+import { exile } from './caves';
 import { attack, begin, record, targets } from './state';
 import { glyphs, withStars } from './stars';
 import { clear, load, parse, save } from './store';
@@ -142,10 +142,10 @@ describe('stars', () => {
   });
 });
 
-describe('the escape in the save', () => {
-  it('keeps the escape still to do, before the first turn alone', () => {
+describe('the caves in the save', () => {
+  it('keeps the caves still to do, before the first turn alone', () => {
     const store = memory();
-    const c = jail(begin(ROLE.HUNTER, 1, 3));
+    const c = exile(begin(ROLE.HUNTER, 1, 3));
     save(c, store);
     expect(load(store)).toEqual(c);
     expect(parse({ ...played(), jailed: true })?.jailed).toBeUndefined();

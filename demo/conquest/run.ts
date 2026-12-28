@@ -1,5 +1,5 @@
 // One conquest match: how it ends and what follows. Pure, so the page's wiring stays thin.
-import { escapeXp, freed } from '../../src/client/conquest/escape';
+import { escapeXp, freed } from '../../src/client/conquest/caves';
 import { recordPalace } from '../../src/client/conquest/palace';
 import { offensiveStars } from '../../src/client/conquest/offensive/army';
 import type { OffensiveEnd } from '../../src/client/conquest/offensive/army';
@@ -17,7 +17,7 @@ import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps } from '../../src/client';
 import { viewOf } from './view';
 import type { View } from './view';
-import type { Rise } from './escape/screens';
+import type { Rise } from './caves/screens';
 
 /** A match settles once: the first of its end and its quit counts, a later call does nothing. */
 export const once = (
@@ -97,8 +97,8 @@ export const afterPalace = (c: Conquest, w: boolean, stars = 0): { c: Conquest; 
 };
 
 /**
- * The conquest after the escape (docs/ESCAPE.md, 2026-12-28), the screen that tells it and what the
- * profile gained: the promotion on a win, paid once, as a conquest is freed once; the escape again
+ * The conquest after the caves (docs/CAVES.md, 2026-12-28), the screen that tells it and what the
+ * profile gained: the promotion on a win, paid once, as a conquest is freed once; the caves again
  * after a quit.
  */
 export const afterEscape = (

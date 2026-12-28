@@ -228,3 +228,40 @@ export const halo = (role: number): P[][] =>
       }),
     );
   });
+
+/** Twice the area of the smallest facet flats() keeps, on an emblem 2 across. */
+const SPECK = 0.008;
+type Flat = { at: readonly (readonly number[])[]; rgb: number[]; part: number };
+
+/**
+ * An emblem as paint on something small (a lorry's door), from back to front: its plates in their relief's
+ * tones but for their specks, its bands and its horns in one tone and at half their pieces.
+ */
+export const flats = (role: number): Flat[] =>
+  (EMBLEMS[role] ?? []).flatMap((p: Part, part): Flat[] => {
+    const one = (at: P[]) => ({ at, rgb: p.ramp[1], part });
+    if ('plates' in p) {
+      return relief(role).filter(
+        f => f.part === part && !f.side && Math.abs(area(f.at.map(([x, y]): P => [x, y]))) > SPECK,
+      );
+    }
+    if ('band' in p) {
+      const [r0, r1] = p.band;
+      return Array.from({ length: Math.ceil(p.sides / 2) }, (_, k) => {
+        const [i, j] = [2 * k, Math.min(p.sides, 2 * k + 2)];
+        return one([rim(p, i, r0), rim(p, j, r0), rim(p, j, r1), rim(p, i, r1)]);
+      });
+    }
+    const all = curve(p);
+    const path = all.filter((_, i) => i % 2 === 0 || i === all.length - 1);
+    return [1, -1].flatMap(s =>
+      path.slice(1).map((b, i) => {
+        const a = path[i];
+        const at = ({ x, y, r, across }: typeof a, k: number): P => [
+          s * (x + across[0] * k * r),
+          y + across[1] * k * r,
+        ];
+        return one([at(a, -1), at(b, -1), at(b, 1), at(a, 1)]);
+      }),
+    );
+  });

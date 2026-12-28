@@ -349,7 +349,7 @@ const roof = (out: number[], s: Stuff, h: House) => {
       const x = rect.x0 + ((rect.x1 - rect.x0) * i) / n;
       const half = (rect.z1 - rect.z0) / 2;
       tube(
-        s.of('bunker', 0.9),
+        s.of('iron', 1.1, TEX.STEEL),
         Array.from({ length: 11 }, (_, j): Vec3 => {
           const a = (Math.PI * j) / 10;
           return [x, h.top + h.barrel! * Math.sin(a), (h.z0 + h.z1) / 2 - half * Math.cos(a)];

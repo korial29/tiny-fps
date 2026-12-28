@@ -9,7 +9,7 @@ import { arc, block, dome, ring, roundBox, swept, tube } from '../shape/rounded'
 import { rod, slab } from '../yard/kit';
 import { COPING, FOOT, PIER, ROUND } from './data';
 import { pier } from './house';
-import { chance } from './stuff';
+import { COAT, chance } from './stuff';
 import type { Stuff } from './stuff';
 import { tilted } from './tilted';
 
@@ -114,7 +114,7 @@ const drums = (s: Stuff) => {
 
 /** The gate: its shut leaf's ribs and brace, the open one folded on the wall, painted posts. */
 const gate = (s: Stuff) => {
-  const [paint, rib] = [s.of('olive', 0.9), s.of('olive', 1.2)];
+  const [paint, rib] = [s.of('olive', 1, COAT), s.of('olive', 1.36, COAT)];
   const leaf = (x0: number, x1: number, z0: number, z1: number, out: number) => {
     for (const y of [0.25, 1.9, 3.6]) {
       slab(

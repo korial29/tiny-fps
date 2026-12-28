@@ -4,7 +4,7 @@ import type { Vec3 } from '../../mesh';
 import { block as chunk, patch, roundBox, swept, tube } from '../../shape/rounded';
 import { lampBox, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { chance } from '../stuff';
+import { COAT, chance } from '../stuff';
 import type { Stuff } from '../stuff';
 import type { Piece } from './piece';
 
@@ -23,7 +23,7 @@ const plate = (k: Ink, x0: number, x1: number, y0: number, y1: number, z: number
 export const machine = (out: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   const [a, b] = [l / 2, w / 2];
   const [dark, body, door] = [
-    s.of('soot', 0.9, TEX.PAINT, to),
+    s.of('soot', 1, COAT, to),
     s.of('iron', 0.95, TEX.METAL, to),
     s.of('iron', 1.2, TEX.STEEL, to),
   ];
@@ -95,7 +95,7 @@ export const block = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
 /** Two beds one over the other, made, a locker under them. */
 export const bunk = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   const [a, b] = [l / 2, w / 2];
-  const iron = s.of('soot', 1.5, TEX.PAINT, to);
+  const iron = s.of('soot', 1.7, COAT, to);
   for (const p of [-1, 1]) {
     for (const q of [-1, 1]) {
       rod(iron, [p * (a - 0.05), 0, q * (b - 0.05)], [p * (a - 0.05), h, q * (b - 0.05)], 0.035);
@@ -151,7 +151,7 @@ export const table = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
     const x = -a + ((i + 0.5) * l) / n;
     for (const e of [-1, 1]) {
       const d = l / n / 2 - 0.14;
-      plate(s.of('soot', 1.2, TEX.PAINT, to), x - d, x + d, 0.16, h - 0.2, e * (b - 0.076), e);
+      plate(s.of('soot', 1.35, COAT, to), x - d, x + d, 0.16, h - 0.2, e * (b - 0.076), e);
       plate(
         s.of('wood', 0.95, TEX.WOOD, to),
         x - d + 0.02,

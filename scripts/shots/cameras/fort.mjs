@@ -83,5 +83,11 @@ export default {
     lampOver: { ...free([-14, 26, 44], [0, 0, 2], 70), lamps: { t: 5 } },
     lampOut: { ...free([19, 1.6, 12.8], [31.5, 4.2, 13.4]), lamps: { t: 3, out: [1] } },
     lampLit: { ...free([19, 1.6, 12.8], [31.5, 4.2, 13.4]), lamps: { t: 3 } },
+    // The yard's lorry, its cab to the north: three-quarter front, side, rear, a door, and from 12 m.
+    lorryFront: free([-6.8, 1.6, 14.8], [-10.6, 1.2, 20.8]),
+    lorrySide: free([-4.6, 1.6, 21.6], [-10.7, 1.2, 21.6]),
+    lorryRear: free([-7.6, 1.7, 29], [-10.7, 1.2, 23.4]),
+    lorryDoor: free([-7.2, 1.5, 19.4], [-9.4, 1.2, 20]),
+    lorryFar: free([0.4, 1.6, 15.8], [-10.7, 1.1, 21.6]),
   },
 };

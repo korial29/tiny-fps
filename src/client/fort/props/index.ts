@@ -7,7 +7,7 @@ import type { Piece } from './piece';
 import { pieceOf } from './piece';
 import { rock } from './rocks';
 import { bags, container, crate, drums, rubble, tank } from './stores';
-import { truck } from './vehicles';
+import { truck } from './lorry/lorry';
 
 const DRAW: Record<Kind, (out: number[], s: Stuff, p: Piece) => void> = {
   rock,

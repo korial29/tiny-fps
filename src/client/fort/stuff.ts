@@ -8,6 +8,9 @@ import type { Ink } from '../yard/kit';
 
 export type Tint = keyof typeof TINT;
 
+/** Smooth painted sheet metal: a coat without a seam. TEX.PAINT's joints read as masonry on anything large (the user, 2026-12-28: "stone bricks"). */
+export const COAT = TEX.WALL;
+
 /** Each tint's own texture. */
 const CLOTH: Record<Tint, number> = {
   wall: TEX.CONCRETE,
@@ -19,7 +22,7 @@ const CLOTH: Record<Tint, number> = {
   earth: TEX.STONE,
   rock: TEX.ROCK,
   olive: TEX.PAINT,
-  rust: TEX.PAINT,
+  rust: COAT,
   sack: TEX.FABRIC,
   wood: TEX.WOOD,
   soot: TEX.PAINT,

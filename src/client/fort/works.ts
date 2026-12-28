@@ -21,6 +21,7 @@ import { ARC, EAVE, FOOT } from './data';
 import type { Ink } from '../yard/kit';
 import { curtain } from './curtain';
 import { houses } from './house';
+import { COAT } from './stuff';
 import type { Stuff } from './stuff';
 import { towers } from './towers';
 
@@ -91,14 +92,14 @@ const shed = (s: Stuff) => {
   const { x0, x1, z0, z1, under, top, rise } = SHED;
   const iron = s.of('iron', 0.85, TEX.METAL);
   const plan = roundBox(x0, x1, z0, z1, [0, 0.4, 0.4, 0], ARC);
-  swept(s.of('bunker', 0.95), plan, [
+  swept(s.of('iron', 1.05, COAT), plan, [
     [0, under],
     [0.1, under + 0.05],
     [0.12, top - 0.06],
     [0.05, top + 0.03],
     [-0.1, top + 0.05],
   ]);
-  barrel(iron, s.of('bunker', 0.8), SHED, top, rise, 10);
+  barrel(iron, s.of('iron', 0.7, COAT), SHED, top, rise, 10);
   for (const x of [x0 + 0.15, 26.05, 31.15]) {
     for (const z of [z0 + 0.15, z1 - 0.15]) {
       swept(s.of('iron', 0.9, TEX.STEEL), ring(x, z, 0.15, 10), [
@@ -183,7 +184,7 @@ const pipe = (s: Stuff, x: boolean, f: number, a: number, b: number, y: number, 
 
 /** A stove's chimney on a roof, a round cowl over it. */
 const chimney = (s: Stuff, x: number, z: number, y: number, h: number) => {
-  const k = s.of('soot', 1.6, TEX.PAINT);
+  const k = s.of('soot', 1.8, COAT);
   swept(k, ring(x, z, 0.16, 10), [
     [0.1, y],
     [0.02, y + 0.16],

@@ -5,7 +5,7 @@ import { arc, block, patch, ring, roundBox, swept, tube } from '../../shape/roun
 import type { Rim } from '../../shape/rounded';
 import { rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { chance } from '../stuff';
+import { COAT, chance } from '../stuff';
 import type { Stuff } from '../stuff';
 import { tilted } from '../tilted';
 import type { Piece } from './piece';
@@ -13,7 +13,7 @@ import type { Piece } from './piece';
 /** Corrugated sides between round rails and corner posts, doors at one end. */
 export const container = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   const t = chance(...at) < 0.5 ? 'rust' : 'olive';
-  const [k, post] = [s.of(t, 0.95, TEX.PAINT, to), s.of(t, 1.2, TEX.PAINT, to)];
+  const [k, post] = [s.of(t, 1.08, COAT, to), s.of(t, 1.36, COAT, to)];
   const [a, b] = [l / 2, w / 2];
   // The sheet: waves along both sides, from the outline's straight runs.
   const n = Math.round((l - 0.36) / 0.4);
@@ -105,7 +105,7 @@ export const crate = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
       const wood = chance(at[0], at[1], c + 11 * t) < 0.6;
       const [body, band] = wood
         ? [s.of('wood', light * 0.85, TEX.WOOD, to), s.of('wood', light * 1.15, TEX.WOOD, to)]
-        : [s.of('olive', light * 1.2, TEX.WOOD, to), s.of('soot', 1.7, TEX.PAINT, to)];
+        : [s.of('olive', light * 1.2, TEX.WOOD, to), s.of('soot', 1.9, COAT, to)];
       block(
         body,
         [x - a + 0.03, y + 0.02, -b + 0.03],
@@ -186,6 +186,10 @@ const sack = (k: Ink, [x, y, z]: Vec3, [a, h, b]: Vec3, shut: readonly number[])
   };
   for (let i = 0; i + 1 < rings.length; i++) {
     for (let j = 0; j < n; j++) {
+      // Its flat under side lies on the course below, or on the ground.
+      if (j === 5) {
+        continue;
+      }
       patch(k, [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]);
     }
   }
@@ -210,7 +214,7 @@ export const drums = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
     [l / 4, w / 4],
   ].entries()) {
     const t = chance(at[0], at[1], i) < 0.6 ? 'rust' : 'olive';
-    const k = s.of(t, 0.9 + 0.3 * chance(at[0], at[1], i + 4), TEX.PAINT, to);
+    const k = s.of(t, 0.9 + 0.3 * chance(at[0], at[1], i + 4), COAT, to);
     const hoop = (y: number) =>
       [
         [-0.03, y - 0.05],
@@ -247,7 +251,7 @@ export const drums = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
 export const tank = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
   const r = Math.min(w, h - 0.2) / 2;
   const y = h - r;
-  const k = s.of('olive', 1.2, TEX.PAINT, to);
+  const k = s.of('olive', 1.36, COAT, to);
   const a = l / 2;
   // Swept along its length: [x, z, height] of the sweep are its [z, y, x].
   const along: Ink = { ...k, to: ([p, q, d]) => to([q, y + d, p]) };
@@ -265,7 +269,7 @@ export const tank = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
     [-r, a],
   ]);
   for (const e of [-1, 1]) {
-    swept({ ...s.of('soot', 1.3, TEX.PAINT), to: along.to }, plan, [
+    swept({ ...s.of('soot', 1.5, COAT), to: along.to }, plan, [
       [0, e * a * 0.5 - 0.09],
       [0.03, e * a * 0.5 - 0.05],
       [0.03, e * a * 0.5 + 0.05],
@@ -336,11 +340,6 @@ export const rubble = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   );
   for (const k of [0, 1, 2]) {
     const x = (chance(at[0], at[1], k + 60) - 0.5) * l * 0.7;
-    rod(
-      s.of('rust', 0.8, TEX.PAINT, to),
-      [x, h * 0.8, 0],
-      [x + 0.2, h + 0.25, 0.15 * (k - 1)],
-      0.018,
-    );
+    rod(s.of('rust', 0.9, COAT, to), [x, h * 0.8, 0], [x + 0.2, h + 0.25, 0.15 * (k - 1)], 0.018);
   }
 };

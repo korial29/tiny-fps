@@ -1,0 +1,83 @@
+# The caves: the conquest's first level (the user, 2026-12-28)
+
+The user, dropping the jails (docs/ESCAPE.md, kept on the branch feature/escape): "something more original:
+the Dictator has exiled us to a lost corner of the planet, a cave, being judged too dangerous, too powerful.
+It is full of xenomorphs, and we look for the surface."
+
+## Settled by the user
+
+- A **shoot'em up** against xenomorphs and spiders (the survival's crawlers), no longer a stealth level.
+- The **pistol**, then the **assault rifle**, are found on a dead marine; **ammunition** on bodies along the way.
+- **Xenomorph ambushes**, **spider invasions**, and **spider zombies** (men a crawler rides).
+- **Scripted scenes**: a marine taken by a spider that climbs to his head, screaming; **cinematics** of
+  xenomorphs climbing over the ceiling.
+- Xenomorphs attack **on the walls and on the ceiling** too.
+- The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
+- Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
+  weapon at the end, the harpoon at rank 2.
+
+Everything else is the main session's proposal, to tune by the user's play.
+
+## The way up (about 10 minutes the first time)
+
+| Part       | Place                                         | What happens                                                              |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------- |
+| `PIT`      | the shaft he was thrown down; moss, a sunbeam | bare hands; a dead marine and the first weapon, then two crawlers         |
+| `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes  |
+| `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                            |
+| `CRYSTALS` | a tall cavern of crystals of every colour     | the second weapon; scene `ceiling`, then they drop: the first big fight   |
+| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall |
+| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, fights or runs |
+
+The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
+
+| Class  | First          | Second          |
+| ------ | -------------- | --------------- |
+| marine | pistol         | rifle, grenades |
+| ninja  | katana         | shuriken        |
+| hunter | blades, pistol | harpoon         |
+
+## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
+
+- The survival's brood, acid, crawlers, latch and zombies, unchanged (docs/SURVIVAL.md). No waves, no clock,
+  no other human's bot: the map's ambushes bring the brood (`WorldDef.caves`).
+- He starts bare-handed, at rank 1's health whatever his profile. A find gives its weapons full; `ammo` and
+  `health` are taken once a life. Any class strikes bare-handed until its first weapon.
+- An ambush starts once, when he steps into its zone. 10 of the brood up at once at most, 15 players in the
+  room in all; the rest wait their turn.
+- A death puts him back at the part's `back` with the weapons found and their ammunition full. The ambushes of the
+  current part that were not finished start afresh; the finished ones stay finished. The bodies' packs are back.
+- He wins by reaching `exit` in the `ASCENT`, whatever is left alive.
+- The profile's gain, the save and the promotion are the jails', already wired.
+
+## Walls and ceiling
+
+- A bot of the brood in this level walks the ceiling as it does a wall (`MODE.CLING`, the side telling which): it
+  crosses it, waits on it, and drops on him, claws first. It can be shot there and falls when killed.
+- Only this level's bots: a human xenomorph and the other modes keep today's moves.
+- It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark.
+
+## Scenes (`SceneDef`)
+
+- `latched`: seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
+  marine backs away firing, the crawler climbs him to the head, he screams, falls, rises a zombie.
+- `ceiling`: a cinematic of 4 to 6 s with its own camera, black bars, any key skips it. The world holds still
+  for him meanwhile: nothing can hurt him. It hands back the view he had.
+- Each plays once a match, never again after a death.
+
+## The map (`src/shared/caves/`, arena key `caves`)
+
+- About 60 x 120 m in plan and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a
+  body to find. Every class can walk it. A fall into the stream costs a detour, never a dead end.
+- No bare box and no straight corridor in the end: rock that bulges, floors that slope by steps, arches.
+- Light tells the way: moss and mushrooms on the way on, crystals in the big rooms, daylight at the end.
+- First a blockout: true sizes, routes, ambush places and a first rock shape; the scenery after the user's play.
+
+## Lots
+
+1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).
+2. The blockout (`level-designer`), beside lot 1.
+3. Ceiling: moves and bots (`builder`), its poses (`animator`). Then the user plays.
+4. The two scenes (`animator`), the cave's scenery (`level-designer`, `render-engineer`).
+5. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
+6. Perf monkey, budgets with the user, PR (`release:minor`).

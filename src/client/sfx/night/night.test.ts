@@ -13,6 +13,7 @@ import type { Audio } from '../audio';
 import { createFoley } from '../foley';
 import { silent } from '../mute';
 import { SOUND } from '../sounds';
+import { LOOSER, STRAY_DB, noisy } from './breaks';
 import { BETWEEN, FAR, FIRST, SIREN_AGAIN, TREAD } from './data';
 import { createNight } from './index';
 import { NIGHT_SOUNDS, nightSamples } from './render';
@@ -95,7 +96,7 @@ describe('the veil over an infiltration', () => {
 
 describe('the night', () => {
   it('has samples for each sound, finite, unclipped, silent at both ends', () => {
-    expect(NIGHT_SOUNDS).toHaveLength(12);
+    expect(NIGHT_SOUNDS).toHaveLength(19);
     for (const id of NIGHT_SOUNDS) {
       const s = nightSamples(id);
       expect(
@@ -177,6 +178,46 @@ describe('the guards heard', () => {
     run(SIREN_AGAIN + 1);
     run(1, { alert: ALERT.ALARM });
     expect(count(SOUND.NIGHT_SIREN)).toBe(2);
+  });
+});
+
+describe('the weak spots broken', () => {
+  const at: Vec3 = [3, 1, 0];
+  const told = (kind: 'wall' | 'window' | 'grate', open?: true, k = 0) =>
+    ({ t: 'weak', k, kind, at, ...(open && { open }) }) as const;
+
+  it('shakes more crumbs out of the wall at each blow, then brings it down, where it stands', () => {
+    const { heard, played } = night();
+    heard.weak(told('wall'));
+    heard.weak(told('wall'));
+    heard.weak(told('wall', true));
+    const { NIGHT_BLOW: blow, NIGHT_CRUMBS: crumbs, NIGHT_FALL: fall } = SOUND;
+    expect(played.map(p => p.id)).toEqual([blow, crumbs, blow, crumbs, blow, fall]);
+    expect(played.every(p => p.at === at)).toBe(true);
+    expect(played[3].db - played[1].db).toBeGreaterThan(LOOSER[1] - LOOSER[0] - 2 * STRAY_DB);
+    expect(new Set(played.filter(p => p.id === blow).map(p => p.db)).size).toBe(3);
+  });
+
+  it('clanks on the grate, then tears its bars out', () => {
+    const { heard, played } = night();
+    heard.weak(told('grate'));
+    heard.weak(told('grate', true));
+    expect(played.map(p => p.id)).toEqual([SOUND.NIGHT_CLANK, SOUND.NIGHT_CLANK, SOUND.NIGHT_BARS]);
+  });
+
+  it('cracks a pane for who keeps low, shatters it else, and guesses neither when it is not told', () => {
+    const { heard, played } = night();
+    heard.weak(told('window', true));
+    expect(played).toEqual([]);
+    heard.weak(told('window', true), true);
+    heard.weak(told('window', true), false);
+    expect(played.map(p => p.id)).toEqual([SOUND.NIGHT_CRACK, SOUND.NIGHT_SHATTER]);
+  });
+
+  it('is as loud as the guards hear it far', () => {
+    expect(noisy(14)).toBe(0);
+    expect(noisy(8)).toBeCloseTo(-4.9, 1);
+    expect(noisy(4)).toBeCloseTo(-10.9, 1);
   });
 });
 

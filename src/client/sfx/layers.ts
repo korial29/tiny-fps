@@ -185,7 +185,14 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
-  // NIGHT_WIND to NIGHT_GEAR: the infiltration's (night/), which its chunk brings.
+  // NIGHT_WIND to NIGHT_BARS: the infiltration's (night/), which its chunk brings.
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
   [],
   [],
   [],

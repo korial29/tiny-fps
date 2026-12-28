@@ -5,11 +5,13 @@ import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { behind } from '../../../shared/infiltration/silent';
 import { ALERT } from '../../../shared/infiltration/types';
 import type { PlayerState, Snapshot } from '../../../shared/types';
+import { BLOW_HEARD } from '../../../shared/weak/data';
 import type { Vec3 } from '../../mesh';
 import type { WeakTold } from '../../render/scene';
 import type { Audio } from '../audio';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
+import { EVEN, LOOSER, SLACK, STRAY, STRAY_DB, noisy } from './breaks';
 import {
   AWAY,
   BETWEEN,
@@ -63,8 +65,10 @@ export interface Night {
   ): void;
   /** The footfall `n` of `p`, the sound `id` of what is under it, at `at` (foley.ts). */
   step(p: PlayerState, n: number, id: number, at: Vec3): void;
-  /** A blow on a weak spot (`kind`, at `at`), or its break (`open`), as the host tells it (ServerText 'weak'). */
-  weak(m: WeakTold): void;
+  /**
+   * A blow on a weak spot (`kind`, at `at`), or its break (`open`), as the host tells it (ServerText 'weak'). `low`:
+   * a window broken by a player who keeps low, or not. The host's word does not say it yet: without it a window is silent. */
+  weak(m: WeakTold, low?: boolean): void;
 }
 
 /** The sounds of the own blows, heard centred: a silent kill's are left out. */
@@ -130,6 +134,19 @@ export const createNight = (
     if (level > -Infinity) {
       audio.play(id, at, db + level, rate);
     }
+  };
+
+  /** The blows each weak spot has taken, by its number. */
+  const blows = new Map<number, number>();
+  /** What a blow heard `reach` metres off sounds like, the `n`th on it. */
+  const crash = (id: number, at: Vec3, reach: number, n = 0, db = 0) => {
+    const [a, b] = [2 * random() - 1, 2 * random() - 1];
+    audio.play(
+      id,
+      at,
+      noisy(reach) + EVEN[id] + db + STRAY_DB * a,
+      (1 - SLACK * n) * (1 + STRAY * b),
+    );
   };
 
   const weather = (t: number, still: boolean) => {
@@ -268,8 +285,26 @@ export const createNight = (
       killing(m, me, others, t);
       guards(m, others, t);
     },
-    // The sounds of the wall, the window and the grate go here (the sound-designer's): silent until then.
-    weak() {},
+    weak({ k, kind, at, open: broken }, low) {
+      const n = blows.get(k) ?? 0;
+      blows.set(k, broken ? 0 : n + 1);
+      const [quiet, loud] = BLOW_HEARD[kind];
+      if (kind === 'wall') {
+        crash(SOUND.NIGHT_BLOW, at, loud, n);
+        if (broken) {
+          crash(SOUND.NIGHT_FALL, at, loud);
+        } else {
+          crash(SOUND.NIGHT_CRUMBS, at, loud, n, LOOSER[Math.min(n, LOOSER.length - 1)]);
+        }
+      } else if (kind === 'grate') {
+        crash(SOUND.NIGHT_CLANK, at, loud, n);
+        if (broken) {
+          crash(SOUND.NIGHT_BARS, at, loud);
+        }
+      } else if (low !== undefined) {
+        crash(low ? SOUND.NIGHT_CRACK : SOUND.NIGHT_SHATTER, at, low ? quiet : loud);
+      }
+    },
     step(p, n, id, at) {
       const run = Math.hypot(p.vx, p.vz) >= RUNS;
       const { heard, rate } = run ? TREAD.run : TREAD.walk;

@@ -175,6 +175,10 @@ before leaving; samples for the user to pick from.
 - A guard draws a breath as his doubt begins and says "hm?" at half; an alarm is one siren of three
   turns; its end, a breaker thrown off and a hum running down.
 - The silent kill: cloth, a stopped breath, a body laid down.
+- The weak spots (`breaks.ts`), where they stand, as loud as `BLOW_HEARD` says they are heard far: the wall, a dull
+  blow with more crumbs each time, then its blocks and dust; the grate, a rusty clank, then its bars on wet stone;
+  the window, a muffled crack for a player who keeps low, a shatter else. The host's `weak` text does not say yet
+  which of the two it was: until `Night.weak()` is given `low`, a window is silent.
 
 ## Lots
 

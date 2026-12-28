@@ -516,4 +516,12 @@ export const SOUND = {
   NIGHT_STIFLE: 299,
   NIGHT_LAID: 300,
   NIGHT_GEAR: 301,
+  /** The weak spots broken (night/breaks.ts): the wall's blow, crumbs and fall, the pane quietly and not, the grate's blow and its bars. */
+  NIGHT_BLOW: 302,
+  NIGHT_CRUMBS: 303,
+  NIGHT_FALL: 304,
+  NIGHT_CRACK: 305,
+  NIGHT_SHATTER: 306,
+  NIGHT_CLANK: 307,
+  NIGHT_BARS: 308,
 } as const;

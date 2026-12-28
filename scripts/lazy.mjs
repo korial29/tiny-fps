@@ -114,11 +114,12 @@ const SHARED = {
   'client/assault/barge/wake.ts': ['shared/assault/hull.ts', 'client/sfx/sounds.ts'],
   // The night infiltration heard (the user, 2026-12-28): the guards' states and the silent kill's rule,
   // which the HUD and the host's room read in the entry, the locks' lengths, the fade by distance the
-  // sound's own mix uses, the sound ids.
+  // sound's own mix uses, the sound ids; how far a blow on a weak spot is heard, the room's rule.
   'client/sfx/night/index.ts': [
     'shared/constants/health.ts',
     'shared/infiltration/silent.ts',
     'shared/infiltration/types.ts',
+    'shared/weak/data.ts',
     'client/sfx/presence/index.ts',
     'client/sfx/sounds.ts',
   ],

@@ -6,6 +6,7 @@ import { render } from '../render';
 import { SOUND } from '../sounds';
 import { RATE, mulberry } from '../synth';
 import { scream, seam } from '../voices';
+import { BREAKS, BREAK_PEAK } from './breaks';
 import {
   BARK,
   BARKS,
@@ -106,6 +107,10 @@ const MAKE: Record<number, () => Float32Array> = {
   [SOUND.NIGHT_LAID]: () => forge(LAID, 300),
   [SOUND.NIGHT_GEAR]: () => to(forge(GEAR, 301), 0.5),
 };
+
+for (const [id, blow] of Object.entries(BREAKS)) {
+  MAKE[+id] = () => to(forge(blow, +id), BREAK_PEAK);
+}
 
 /** The infiltration's sounds. */
 export const NIGHT_SOUNDS = Object.keys(MAKE).map(Number);

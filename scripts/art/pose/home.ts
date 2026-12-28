@@ -9,7 +9,6 @@ export const HOME: Record<string, Stage> = {
   leaving: {
     rank: 1,
     hair: 1,
-    tress: 0,
     hips: [0.05, 0.935, 0],
     pelvis: [18, -2, 4],
     spine: [34, 1, 1],

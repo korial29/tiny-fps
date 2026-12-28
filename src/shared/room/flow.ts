@@ -10,6 +10,7 @@ import { botRank, rankFrom } from '../rank/ladder';
 import { perksFrom } from '../perks';
 import { SKILL } from '../bot/constants';
 import { shut } from '../doors';
+import { takeWeak } from '../weak';
 import { spawn } from '../physics';
 import type { ServerText } from '../protocol/text';
 import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
@@ -94,6 +95,7 @@ export const flowing = {
     this.station.reset();
     this.clouds = [];
     shut(this.world);
+    takeWeak(this.world);
     this.calm();
     // A rank won or lost on the end screen brings an escort in or sends it out for the new match.
     let all = players;

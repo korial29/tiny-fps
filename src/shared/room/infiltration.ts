@@ -18,7 +18,6 @@ import {
   SHOT_HEARD,
   SPRINT_HEARD,
 } from '../infiltration/data';
-import type { Body } from '../infiltration/match';
 import { sprints } from '../infiltration/senses';
 import { takenAt } from '../infiltration/silent';
 import { eyeHeight, norm } from '../physics';
@@ -30,7 +29,9 @@ import { arm, classOf } from '../rank';
 import { ray } from '../world';
 import type { Room } from '../room';
 import { BOT_ROLES } from './shared';
+import { bodyOf, upOf } from './garrison';
 import type { Player } from './shared';
+import { burstOn, pierced } from './weak';
 
 /** The strikes the guards hear: every gun's. The blades, the claws, the Hunter's disc and what the ninja throws or looses are quiet. */
 const LOUD: ReadonlySet<Strike> = new Set([
@@ -47,11 +48,6 @@ const LOUD: ReadonlySet<Strike> = new Set([
 ]);
 
 const NOBODY_SENT: Squad = { roles: new Map() };
-
-const bodyOf = (p: Player): Body => ({ id: p.info.id, state: p.state });
-/** The garrison on its feet. */
-const upOf = (players: readonly Player[]): Body[] =>
-  players.filter(p => p.info.team === DEFENDERS && !p.state.down).map(bodyOf);
 
 /** Puts guard `p` where he starts, a sentry with a weapon that shoots from there. */
 const post = (room: Room, p: Player): void => {
@@ -150,10 +146,10 @@ export const sense = (room: Room, players: readonly Player[]): void => {
 const flown = new WeakMap<Flying, [number, number, number]>();
 const eyeOf = (p: PlayerState): [number, number, number] => [p.x, p.y + eyeHeight(p), p.z];
 
-/** After the tick's flights: the searchlights the player's shots met are out, smoke bombs aside. */
+/** After the tick's flights: the searchlights and the weak spots the player's shots met are out and open, smoke bombs aside. */
 export const douse = (room: Room, players: readonly Player[]): void => {
   const { sneak } = room.ctf;
-  if (!sneak?.lamps.length) {
+  if (!sneak) {
     return;
   }
   const man = players.find(p => p.info.team === ATTACKERS);
@@ -163,12 +159,18 @@ export const douse = (room: Room, players: readonly Player[]): void => {
       // One just fired left from his eyes.
       sneak.shot(flown.get(b) ?? eyeOf(man.state), to);
       flown.set(b, to);
+      burstOn(room, b);
     }
   }
 };
 
-/** The rail gun's bolt and the Hunter's shoulder cannon strike down the look at once: no flight to follow. */
-const bolt = (room: Room, s: PlayerState): void => {
+/** The rail gun's bolt and the Hunter's shoulder cannon strike down the look at once: no flight to follow. What stands at its end is hit once the bolt is spent. */
+export const bolt = (room: Room, p: Player): void => {
+  const { sneak } = room.ctf;
+  if (!sneak || p.bot) {
+    return;
+  }
+  const s = p.state;
   const eye = eyeOf(s);
   const cp = Math.cos(s.pitch);
   const d: [number, number, number] = [
@@ -177,7 +179,9 @@ const bolt = (room: Room, s: PlayerState): void => {
     -Math.cos(s.yaw) * cp,
   ];
   const l = ray(room.world, eye, d, RAIL_RANGE);
-  room.ctf.sneak?.shot(eye, [eye[0] + d[0] * l, eye[1] + d[1] * l, eye[2] + d[2] * l]);
+  const end: [number, number, number] = [eye[0] + d[0] * l, eye[1] + d[1] * l, eye[2] + d[2] * l];
+  sneak.shot(eye, end);
+  pierced(room, end);
 };
 
 /** What the player's step made heard: a gun, a sprint, a hard landing. */
@@ -188,9 +192,6 @@ export const clatter = (room: Room, p: Player, struck: Strike, lying: boolean): 
   }
   const s = p.state;
   const kit = room.kit(p);
-  if (struck === STRIKE.RAIL && sneak.lamps.length) {
-    bolt(room, s);
-  }
   const landed = !!(s.ev & EV.LAND) && !(s.ev & EV.ROLL) && s.fall >= LANDING_HARD;
   const reach = Math.max(
     LOUD.has(struck) && !kit.ninja ? SHOT_HEARD : 0,

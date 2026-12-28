@@ -26,9 +26,12 @@ import {
   PIXEL_LIGHT,
   PIXEL_OUT,
   PIXEL_PLUME,
+  PIXEL_RAY,
+  PIXEL_RELIEF,
   PIXEL_SMOKE,
   PIXEL_SEA,
   PIXEL_SKY,
+  PIXEL_TILE,
   SKY_RAMP,
 } from '../shader/pieces';
 import {
@@ -149,12 +152,15 @@ export interface Cel {
 }
 export const PIXEL_CEL: Cel = { bands: BANDS, lift: BAND_LIFT, shadow: BAND_SHADOW };
 
-/** The uniforms the bands add: the camera's forward along the ground (marks.ts). */
-export const BAND_NAMES = ['Fh'];
+/** The uniforms the bands add: the camera's forward along the ground and the picture's fineness (marks.ts). */
+export const BAND_NAMES = ['Fh', 'Fi'];
 
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
 const HEAD = (sky: number, { bands: n, lift }: Cel) =>
   `uniform vec3 Fh;
+#ifdef FINE
+uniform float Fi;
+#endif
 ${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
 float pxb(float s){return clamp(floor(s*${n - 1}.+${Number.isInteger(lift) ? `${lift}.` : lift}),0.,${n - 1}.)/${n - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
@@ -240,6 +246,28 @@ const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd))-pxs(kd.y);
 `;
 
 /**
+ * At PIXEL_TILE and PIXEL_RELIEF: the regolith (ks) read as High reads it, a pixel of Ultra taken
+ * for Fi of them (size.ts fineness()). Its tile holds eight lumps of 25 cm a side: at Ultra's own footprint their relief and a finer mip
+ * level showed twice as far, and the light's bands cut each lump to a black dot, the tile's repeat
+ * in rows of them (2026-12-28). Under FINE (programs.ts), Ultra's own twin: High's is compiled
+ * without it.
+ */
+const SOFT_TILE = `#ifdef FINE
+gx*=Fi;gy*=Fi;
+#endif
+`;
+const SOFT_RELIEF = `#ifdef FINE
+if(ks>.5)fs*=Fi;
+#endif
+`;
+
+/** At PIXEL_RAY: the moon's stars, a pixel wide at least (moonscape/glsl.ts sk()), as large on the screen as High's. */
+const STAR_RAY = `#if defined(MOON)&&defined(FINE)
+kp*=Fi;
+#endif
+`;
+
+/**
  * After PIXEL_OUT, once the G-buffer's twin has written o1 there (gbuffer.ts WRITE): the band's
  * index pxt in the signs of o1's distance (its low bit) and kind (its high bit), both positive
  * otherwise; the lines' pass reads them back (edges.ts) to clean up a lone band's pixel. Two bits:
@@ -317,6 +345,9 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>, ce
       FOG_BANDS + (def.altar ? SPIRIT_DOOR : '') + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE,
     )
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
+    .replace(PIXEL_RAY, STAR_RAY + PIXEL_RAY)
+    .replace(PIXEL_TILE, SOFT_TILE + PIXEL_TILE)
+    .replace(PIXEL_RELIEF, SOFT_RELIEF + PIXEL_RELIEF)
     .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)
     .replace(PIXEL_DEPTH, DEPTH_BANDS + PIXEL_DEPTH)
     .replace(PIXEL_PLUME, PLUME_BANDS + PIXEL_PLUME)

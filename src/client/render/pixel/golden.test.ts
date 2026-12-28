@@ -36,19 +36,21 @@ describe('the pixel mode, unchanged', () => {
   // Re-hashed 2026-12-25 without the ninja's lacquered bands and quilting (`#ifdef NINJA`): his
   // plates of light steel are smooth.
   // Re-hashed 2026-12-27 for the xeno's prey up close (`Vk`, in the `#ifdef VISION` block alone).
+  // Re-hashed 2026-12-28 for Ultra's soft regolith and stars (`#ifdef FINE`), in its own twins alone: Low,
+  // Medium and High checked pixel for pixel on the four maps.
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '4522ebcd9f456e15',
-      '4522ebcd9f456e15',
-      '5162e5fa320dc84d',
-      '39c46073522dde7d',
-      '39c46073522dde7d',
-      '39c46073522dde7d',
-      'c6422ca6674a9241',
-      'c6422ca6674a9241',
-      'c6422ca6674a9241',
+      '273adc3ea35f7e5b',
+      '273adc3ea35f7e5b',
+      '309e3bf36185b9de',
+      'af4cda888a0b6050',
+      'af4cda888a0b6050',
+      'af4cda888a0b6050',
+      '064e09eac6e89245',
+      '064e09eac6e89245',
+      '064e09eac6e89245',
     ]);
   });
 });

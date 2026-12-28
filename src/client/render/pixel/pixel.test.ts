@@ -276,9 +276,15 @@ describe('Renderer.pixel', () => {
     await rd.pixel(true);
     frame(rd);
     const high = FLOOR.k;
+    const fine = () => named('shaderSource').filter(c => String(c[2]).includes('#define FINE'));
+    expect(fine()).toEqual([]);
     setPixelSize(NATIVE);
     rig.calls.length = 0;
     frame(rd);
+    // Its own twin of the map, whose ground reads High's footprint; the bodies keep High's.
+    expect(fine().length).toBeGreaterThan(0);
+    expect(fine().some(c => String(c[2]).includes('#define FLESH'))).toBe(false);
+    expect(named('uniform1f')).toContainEqual(['uniform1f', expect.anything(), 2]);
     expect([rig.canvas.width, rig.canvas.height]).toEqual([640, 400]);
     expect(named('renderbufferStorageMultisample')[0].slice(3)).toEqual([
       K('R11F_G11F_B10F'),

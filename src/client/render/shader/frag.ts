@@ -52,7 +52,10 @@ import {
   GLOW,
   PIXEL_LIGHT,
   PIXEL_OUT,
+  PIXEL_RAY,
+  PIXEL_RELIEF,
   PIXEL_SKY,
+  PIXEL_TILE,
   clearSky,
 } from './pieces';
 import { PITCH, PLEATS, RELIEF, SEAM } from './tuning';
@@ -162,7 +165,7 @@ ${CUT_HEAD}void main(){
 ${CUT_PIXEL}${FADE_PIXEL}#ifdef ORB
 ${hook('orb', d)}#else
 vec3 kd=Y>.5?normalize(P):-normalize(E-P);float kp=length(fwidth(kd)),fa=Y;
-${hook('skyFade', d)}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
+${PIXEL_RAY}${hook('skyFade', d)}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
 ${PIXEL_SKY}if(Y>.5){o=vec4(gk,1);
 #ifdef VISION
 if(Vn>0)o.rgb=hv(o.rgb);
@@ -178,7 +181,8 @@ if(prw>0.){vec4 prm=bp(P.xz/${SPAN}.);prk=(1.-prm.r)*prw;prh=((prm.r-1.)*.05+prm
 #endif
 float ks=LD(step(abs(L-${TEX.STONE}.),.5));vec3 cg=vec3(0);
 if(ks>.5){
-vec2 uv=C.xy/${TILE}.,gx=dFdx(uv),gy=dFdy(uv);float q=vn(C.xy*.11)*8.,iq=floor(q),mg=1.-smoothstep(.6,1.,${SIZE}.*max(length(gx),length(gy)));
+vec2 uv=C.xy/${TILE}.,gx=dFdx(uv),gy=dFdy(uv);
+${PIXEL_TILE}float q=vn(C.xy*.11)*8.,iq=floor(q),mg=1.-smoothstep(.6,1.,${SIZE}.*max(length(gx),length(gy)));
 vec2 ua=uv+sin(vec2(3,7)*iq),ub=uv+sin(vec2(3,7)*(iq+1.));vec4 ta=vec4(0),tb=vec4(0);
 if(mg<1.){ta=textureGrad(S,vec3(ua,L),gx,gy);tb=textureGrad(S,vec3(ub,L),gx,gy);}
 if(mg>0.){ta=mix(ta,bc(S,ua,L,${SIZE}.),mg);tb=mix(tb,bc(S,ub,L,${SIZE}.),mg);}
@@ -272,7 +276,8 @@ float vh=step(Wa,-.5),al=Rp.x,ln=1.-(kd<.5?.08:.2)*hs(vec3(ci,ix,3.)).x;wd*=1.-.
 ac=clamp((wd-d)/fw+.5,0.,1.)*min(1.,max(wd/fw,kd>1.5?.45:0.))*(kd<.5?1.:step(.12,hq.y))*(kd<.5?.98:.92);
 ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),0.);c*=mix(1.,.84+.16*sin(3.1416*uu),step(.5,kd));
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
-float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
+float fs=${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy)));
+${PIXEL_RELIEF}float f=1.-smoothstep(.6,2.5,fs);
 //CITY_RELIEF
 ${hook('surface', d)}#ifdef MATTER
 vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);

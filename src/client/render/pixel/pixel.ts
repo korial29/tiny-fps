@@ -3,7 +3,7 @@
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
 // in the programs' twins (bands.ts).
-import { PIXEL } from '../programs';
+import { FINE, PIXEL } from '../programs';
 import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
 import type { Resolve, Target } from '../types';
@@ -166,7 +166,7 @@ export const pixel = (
 ): Marks | undefined => {
   let mine = made.get(T);
   if (!mine) {
-    made.set(T, (mine = [createMarks(), createTurn()]));
+    made.set(T, (mine = [createMarks(() => T.art?.fine ?? 1), createTurn()]));
   }
   const [marks, turn] = mine;
   if (on !== !!T.low) {
@@ -176,12 +176,14 @@ export const pixel = (
     T.asides.clear();
     // The effects follow the fineness of the size drawn, which a change of quality or screen moves.
     let n = 0;
+    const deep = !!gl.getExtension('EXT_color_buffer_float');
     T.low = on
       ? (w, h) => {
           const was = n;
           n = fineness(native(w, h)?.[0] ?? 0, w);
           if (n !== was) {
             T.art = { ...effects(n), lens: turn.lens };
+            P.flag(FINE, n > 1 && deep);
           }
           return drawnSize(w, h);
         }
@@ -206,7 +208,10 @@ export const pixel = (
     T.picture = on ? (w, h, px) => picture(w, h, native(w, h) ? w / px : grain()) : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
-    P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
+    // Both at once: the twins the first frame draws with are linked here, behind the loading bar.
+    const { clientWidth: cw, clientHeight: ch } = gl.canvas as HTMLCanvasElement;
+    const more = on && fineness(native(cw, ch)?.[0] ?? 0, cw) > 1;
+    P.flag(on && !more ? PIXEL : PIXEL | FINE, on && deep);
     // The warmed passes (upscale()) left theirs in use: the scene's bound again, as P knows it.
     P.fresh();
   }

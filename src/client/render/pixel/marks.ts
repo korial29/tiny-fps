@@ -38,9 +38,10 @@ export type Marks = (
 
 /**
  * The frame's marks, and what the last frame set: the foes' colours (3 a foe), the camera's right
- * and up (axes), its view rays (view: forward, right times tan times aspect, up times tan).
+ * and up (axes), its view rays (view: forward, right times tan times aspect, up times tan). `fine`:
+ * how many of the picture's pixels stand for one of High's (Fi, size.ts fineness()).
  */
-export const createMarks = () => {
+export const createMarks = (fine = () => 1) => {
   const rgb = createRgb();
   const at = new Float32Array(FOES * 4);
   const teams = new Float32Array(FOES * 3);
@@ -87,6 +88,7 @@ export const createMarks = () => {
     ahead[0] = right[2] / r;
     ahead[2] = -right[0] / r;
     uni('uniform3fv', 'Fh', ahead);
+    uni('uniform1f', 'Fi', fine());
     if (fwd) {
       for (let i = 0; i < 3; i++) {
         view[i] = fwd[i];

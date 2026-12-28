@@ -5,6 +5,7 @@ import { ROLE } from '../../../shared/kit';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, turn } from '../../rig';
+import { force } from '../../glory/moves';
 import { ends } from '../../katana/sword';
 import { EXECUTE } from './constants';
 import { played } from './played';
@@ -38,7 +39,9 @@ describe('the killer’s motion in an execution', () => {
   let fists: Frame[];
   let katana: Frame[];
   beforeAll(() => {
+    force('kick');
     fists = played(ROLE.MARINE, 150);
+    force();
     katana = played(ROLE.NINJA, 150);
   });
 
@@ -50,7 +53,7 @@ describe('the killer’s motion in an execution', () => {
     }
   });
 
-  it('plays the fists’ kill as the move its seed picks (glory/), out of the room itself', () => {
+  it('plays a fists’ kill (the kick, glory/) out of the room itself', () => {
     // His boot on the belly, then his fist through the head as the lock ends.
     const near = (e: number, mine: number, his: number) =>
       Math.min(

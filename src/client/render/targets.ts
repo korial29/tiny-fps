@@ -45,12 +45,21 @@ export interface Offscreen extends Targets {
   more: ((w: number, h: number) => void) | undefined;
   /**
    * The pixel mode's take on a picture (portrait()) of w x h CSS pixels: the size it draws at (an
-   * art pixel to ART CSS pixels, as the frame's) and its set's `low` and `art`. Undefined with the
+   * art pixel to ART CSS pixels, as the frame's; the card is `px` device pixels wide) and its set's `low` and `art`. Undefined with the
    * mode off: a picture draws at its card's size.
    */
   picture:
-    | ((w: number, h: number) => Pick<Targets, 'low' | 'art'> & { size: [number, number] })
+    | ((
+        w: number,
+        h: number,
+        px: number,
+      ) => Pick<Targets, 'low' | 'art'> & { size: [number, number] })
     | undefined;
+  /**
+   * The canvas's size for w x h CSS pixels where it is not backing()'s (render/shots.ts): the
+   * screen's own in the pixel mode's Ultra quality. None, or undefined, elsewhere.
+   */
+  full: ((w: number, h: number) => [number, number] | undefined) | undefined;
   /** The anti-aliasing mode (render/aa/data.ts): undefined, the default from before the option. */
   aa: Aa | undefined;
   /** FXAA's or SMAA's pass when the mode is one (render/aa/, its chunk), else undefined. */
@@ -112,6 +121,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     samples: 0,
     soft: undefined,
     scratch: [],
+    full: undefined,
     aa: undefined,
     smooth: undefined,
     /** Deletes what build() made. */
@@ -139,8 +149,10 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       // The globe keeps its alpha: the crater fades into it by that share (Og in FRAG).
       T.orb = !orbed(world.def, d) ? undefined : target((w + 1) >> 1, (h + 1) >> 1, wide);
       // The blurs keep 16-bit floats: at 11 and 10 bits their sums moved the halos by up to 15 levels.
+      // Halved from High's size in the pixel mode's Ultra (Art.fine): the halos as wide on the screen.
+      const n = T.art?.fine ?? 1;
       T.bloom = [1, 2, 3].map(i =>
-        [0, 1].map(() => target(w >> i || 1, h >> i || 1, wide)),
+        [0, 1].map(() => target((w / n) >> i || 1, (h / n) >> i || 1, wide)),
       ) as Targets['bloom'];
       // A set drawn below the canvas's size (`low`) has its picture drawn into a target of its own
       // size, in the canvas's 8-bit format, which its resolve scales up; so has one under an
@@ -221,7 +233,8 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       gl.useProgram(post);
       // The bright parts at half size, then each level blurred along x into its scratch and back
       // along y; the next level reads the last one, so each is blurrier and half the size.
-      pass(bloom[0][0], 0, 1 / w, 1 / h, hdr);
+      const n = T.art?.fine ?? 1;
+      pass(bloom[0][0], 0, n / w, n / h, hdr);
       bloom.forEach(([a, b], i) => {
         pass(b, 1, 1 / b.w, 0, bloom[i && i - 1][0]);
         pass(a, 1, 0, 1 / a.h, b);
@@ -231,7 +244,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       gl.uniform3fv(pu.Bl, T.art?.bloom ?? SMOOTH);
       // Under the sea's surface: tinted and a little blurred (the step between pixels is Y.xy).
       gl.uniform1f(pu.Dp, under);
-      pass(T.out, 2, 1 / w, 1 / h, hdr, ...bloom.map(l => l[0]));
+      pass(T.out, 2, n / w, n / h, hdr, ...bloom.map(l => l[0]));
       // Units 1 to 3 hold the blurs, which the next frame draws into.
       for (let i = 3; i > 0; i--) {
         gl.activeTexture(gl.TEXTURE0 + i);

@@ -5,9 +5,9 @@ import { createRenderer } from '../../render';
 import { K, ROOM, hooks, resize, rig } from '../../renderer.moon.setup';
 import { FLOOR } from '../../beams/floor';
 import { FOV_DEG } from '../constants';
-import { setPixelSize } from '../../options/pixel';
+import { NATIVE, setPixelSize } from '../../options/pixel';
 import { UPSCALE_FRAG } from './upscale';
-import { EDGES_FRAG } from './edges';
+import { EDGES_FRAG, PIXEL_LINES, edgesFrag } from './edges';
 import { BLOOM, BLOOM_GREY, BLOOM_STEPS, TRACE, UPSCALE } from './data';
 
 describe('Renderer.pixel', () => {
@@ -269,6 +269,44 @@ describe('Renderer.pixel', () => {
     rig.calls.length = 0;
     frame(rd);
     expect(bloom()).toEqual([[BLOOM, BLOOM_STEPS, BLOOM_GREY]]);
+  });
+
+  it("draws Ultra at the canvas's own pixels, what is counted in art pixels twice as many", async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    const high = FLOOR.k;
+    const fine = () => named('shaderSource').filter(c => String(c[2]).includes('#define FINE'));
+    expect(fine()).toEqual([]);
+    setPixelSize(NATIVE);
+    rig.calls.length = 0;
+    frame(rd);
+    // Its own twin of the map, whose ground reads High's footprint; the bodies keep High's.
+    expect(fine().length).toBeGreaterThan(0);
+    expect(fine().some(c => String(c[2]).includes('#define FLESH'))).toBe(false);
+    expect(named('uniform1f')).toContainEqual(['uniform1f', expect.anything(), 2]);
+    expect([rig.canvas.width, rig.canvas.height]).toEqual([640, 400]);
+    expect(named('renderbufferStorageMultisample')[0].slice(3)).toEqual([
+      K('R11F_G11F_B10F'),
+      642,
+      402,
+    ]);
+    // One art pixel past each edge, now one device pixel, its corners left alone.
+    expect(scaled()).toEqual([-1, -1, 641, 401]);
+    expect(named('uniform1i').at(-1)?.[2]).toBe(0);
+    // The first blur a quarter of the picture, as large on the screen as half of High's.
+    expect(named('texStorage2D')).toContainEqual([
+      'texStorage2D',
+      K('TEXTURE_2D'),
+      1,
+      K('RGBA16F'),
+      160,
+      100,
+    ]);
+    // A glow is a CSS pixel wide at least, half of Low's two.
+    expect(FLOOR.k).toBeCloseTo(high / 2, 9);
+    expect(named('shaderSource').map(c => c[2])).toContain(edgesFrag(PIXEL_LINES, 2));
+    setPixelSize(2);
   });
 
   it('does nothing when asked for the mode it is in', async () => {

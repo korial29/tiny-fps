@@ -1,10 +1,13 @@
-import { pixelSize } from '../../options/pixel';
-import { ART, MARGIN } from './data';
+import { NATIVE, PIXEL_DEFAULT, pixelSize, sharper } from '../../options/pixel';
+import { ART, MARGIN, NATIVE_PIXELS } from './data';
+
+/** The most device pixels to a CSS pixel, as the canvas's in the other qualities (render/shots.ts backing()). */
+const MOST = 2;
 
 /**
  * The size the scene draws at for a canvas of w x h CSS pixels: one pixel to ART CSS pixels, rounded
  * (an odd side keeps its last half pixel). The pixel ratio plays no part: an art pixel is as big on
- * every screen.
+ * every screen, but in Ultra (native()).
  */
 export const artSize = (w: number, h: number, art = ART): [number, number] => [
   Math.round(w / art),
@@ -12,11 +15,35 @@ export const artSize = (w: number, h: number, art = ART): [number, number] => [
 ];
 
 /**
- * The scene's target for that canvas (Targets.low): its art pixels at the Options tab's grain
- * (pixelSize(), read each frame: a change rebuilds the targets) and MARGIN more past each side,
- * which the resolve's shift brings into view (turn.ts). An empty canvas draws nothing.
+ * In Ultra, the size of the canvas and of the picture drawn for w x h CSS pixels: the screen's own
+ * device pixels, NATIVE_PIXELS at the most. None in the other qualities, nor where Ultra has nothing
+ * to add (sharper()): it draws as High there.
  */
-export const drawnSize = (w: number, h: number, art = pixelSize()): [number, number] => {
-  const [x, y] = artSize(w, h, art);
+export const native = (w: number, h: number): [number, number] | undefined => {
+  if (pixelSize() !== NATIVE || !sharper(w, h, devicePixelRatio)) {
+    return undefined;
+  }
+  const k = Math.min(devicePixelRatio, MOST, Math.sqrt(NATIVE_PIXELS / (w * h || 1)));
+  return artSize(w, h, 1 / k);
+};
+
+/** CSS pixels to an art pixel off Ultra's own resolution: the quality's, High's for Ultra. */
+export const grain = () => pixelSize() || PIXEL_DEFAULT;
+
+/**
+ * The scene's target for that canvas (Targets.low): its art pixels at the Options tab's grain
+ * (read each frame: a change rebuilds the targets), or the canvas's own in Ultra, and MARGIN more
+ * past each side, which the resolve's shift brings into view (turn.ts). An empty canvas draws nothing.
+ */
+export const drawnSize = (w: number, h: number, art?: number): [number, number] => {
+  const [x, y] = (art ? undefined : native(w, h)) ?? artSize(w, h, art ?? grain());
   return x && y ? [x + 2 * MARGIN, y + 2 * MARGIN] : [0, 0];
 };
+
+/**
+ * How many of a picture's pixels, w of them over `css` CSS pixels, stand for one of High's: 1, or 2
+ * in Ultra on a 2x screen. What the mode counts in art pixels (the lines' marks and creases, the
+ * foes' line, the occlusion's bounds, the bloom, the least width of what glows) is as many times
+ * more there, so it stays as large on the screen. Never under 1: Low and Medium keep their own.
+ */
+export const fineness = (w: number, css: number) => Math.max(1, Math.round(w / (css || 1)));

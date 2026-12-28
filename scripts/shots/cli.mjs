@@ -73,7 +73,8 @@ const main = async () => {
   const base = TARGETS[o.target];
   // A played move (demo/shots/main.ts `move`): the runner in the pose-report yard, the physics running;
   // a game mode's variant of the map (`mode`); the runner's colour (`color`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
-  // an anti-aliasing mode (`aa`).
+  // an anti-aliasing mode (`aa`); the pixel mode's quality (`art`); a page of 2 device pixels a CSS
+  // pixel, captured as the screen shows it (`dpr`).
   const target =
     base &&
     (o.move ||
@@ -82,10 +83,11 @@ const main = async () => {
       o.seed ||
       o.palette ||
       o.pixel ||
+      o.art ||
+      o.dpr ||
       o.pin ||
       o.aa ||
-      o.detail ||
-      o.art)
+      o.detail)
       ? {
           ...base,
           page: {
@@ -96,9 +98,10 @@ const main = async () => {
             ...(o.seed && { seed: Number(o.seed) }),
             ...(o.palette && { palette: Number(o.palette) }),
             ...(o.pixel && { pixel: true }),
+            ...(o.art && { art: o.art }),
+            ...(o.dpr && { screen: true }),
             ...(o.aa && { aa: o.aa }),
             ...(o.detail && { detail: o.detail }),
-            ...(o.art && { art: Number(o.art) }),
             ...(o.pin && { pin: o.pin }),
           },
         }
@@ -141,7 +144,11 @@ const main = async () => {
   );
 
   const stops = [];
-  const browser = new Browser(cache);
+  const browser = new Browser(
+    cache,
+    undefined,
+    o.dpr ? { args: [`--force-device-scale-factor=${+o.dpr}`] } : {},
+  );
   try {
     const server = o.static
       ? await serveStatic(resolve(o.static), port)

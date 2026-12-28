@@ -81,6 +81,8 @@ export interface Art {
   trace: number;
   /** The bloom's weight, the steps its brightness is cut into and the share of its grey taken out (the post program's Bl). */
   bloom: [number, number, number];
+  /** How many of its pixels stand for one of the High quality's (pixel/size.ts fineness()): 1 when absent. */
+  fine?: number;
   /** The steps the puffs' opacity is cut into, dithered, and their smoke's gain (rocket/glsl.ts Pd). */
   puffs: [number, number];
   /**

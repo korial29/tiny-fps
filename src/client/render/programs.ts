@@ -21,8 +21,14 @@ export const PIXEL = 2;
  * map's programs only: never on what moves (the runners it shows), the shadow maps or the globe.
  */
 export const CUT = 4;
+/**
+ * FINE: with PIXEL, a picture of several pixels to one of High's (Ultra, pixel/size.ts fineness()):
+ * the regolith and the stars read at High's footprint (pixel/bands.ts). A twin of its own, so that
+ * High's program is compiled without it: under a uniform's `if`, a few of its pixels rounded otherwise.
+ */
+export const FINE = 8;
 /** The flags a restored context and a vision frame keep: the frame's render. */
-const LOOK = PIXEL;
+const LOOK = PIXEL | FINE;
 
 /**
  * The flags each kind never takes, whatever the frame's: the shadow maps' depth has no colour to
@@ -33,7 +39,10 @@ const BARE: Record<string, number> = {
   DEPTH: VISION | LOOK | CUT,
   ORB: VISION | LOOK | CUT,
   OUTLINE: VISION | LOOK | CUT,
-  FLESH: CUT,
+  // No ground and no sky: nothing of FINE's.
+  FLESH: CUT | FINE,
+  LEAVES: FINE,
+  FLAT: FINE,
 };
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
@@ -77,7 +86,7 @@ export interface Programs {
   behind: () => boolean;
   /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
   see: (on: boolean) => void;
-  /** Turns the frame's `flag` (VISION, PIXEL) on or off: the program in use is swapped at once for its twin. */
+  /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. */
   flag: (flag: number, on: boolean) => void;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
@@ -162,7 +171,8 @@ export const createPrograms = (
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
     // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
     const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
-    return [vert, has(code(cut(frag), world.def, flags)), [...names, ...more]];
+    const fine = (src: string) => (flags & FINE ? src.replace('\n', '\n#define FINE\n') : src);
+    return [vert, has(code(fine(cut(frag)), world.def, flags)), [...names, ...more]];
   };
   /** Makes a scene program (codeOf()). */
   const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {
@@ -209,7 +219,7 @@ export const createPrograms = (
    * The twin of `v` with the vision's code, linked the first time it is asked for: with the pixel
    * mode's too while it is on, the one a vision frame then draws with (VISION | PIXEL).
    */
-  const sightOf = (v: Variant) => twinOf(v, VISION | (mask & LOOK));
+  const sightOf = (v: Variant) => twinOf(v, VISION | (mask & LOOK & ~(BARE[v.kind] ?? 0)));
   const outline = () => {
     if (!line) {
       line = begun && !begun.of ? ended() : make('OUTLINE', LINED);

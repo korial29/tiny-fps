@@ -10,6 +10,9 @@ export const TAIL = 1 << 19;
  * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25).
  */
 export const BOSS_TAIL = 1 << 23;
+/** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
+export const MAX_PIXELS = 1920 * 1080;
+
 /** Metres one texture covers. */
 export const TILE = 2;
 /** Shadow map side in texels. */

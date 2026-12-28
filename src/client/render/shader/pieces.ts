@@ -103,6 +103,14 @@ export const PIXEL_LIGHT = '//PIXEL_LIGHT\n';
 export const PIXEL_OUT = '//PIXEL_OUT\n';
 export const PIXEL_SKY = '//PIXEL_SKY\n';
 /**
+ * Where FRAG knows how far a pixel spans, before what fades with it reads it: PIXEL_RAY, a sky
+ * pixel's angle kp; PIXEL_TILE, the slopes gx and gy of the regolith's tile; PIXEL_RELIEF, the
+ * texels fs under a pixel, which the bump fades with.
+ */
+export const PIXEL_RAY = '//PIXEL_RAY\n';
+export const PIXEL_TILE = '//PIXEL_TILE\n';
+export const PIXEL_RELIEF = '//PIXEL_RELIEF\n';
+/**
  * PIXEL_SEA, in Landfall's sea (landfall/water.ts), which returns before the others: where its
  * fresnel fr and its haze fz are known, before both of its passes (Z) read them.
  */

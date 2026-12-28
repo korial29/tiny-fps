@@ -7,7 +7,7 @@ import type { Lamp } from '../light';
 import { CAVES_SHADER } from '../rock/glsl';
 import { FLY, SHAFTS } from './data';
 import { fliesOf } from './flies';
-import { SUN_GLSL, SUN_LIT, beams } from './rays';
+import { EXPOSED, SUN_GLSL, SUN_LIT, beams } from './rays';
 
 describe("the caves' sun", () => {
   it("leans every shaft the sun's way, its pool on the ground of its hall", () => {
@@ -25,11 +25,13 @@ describe("the caves' sun", () => {
     });
   });
   it('brings its beams and its mask with no trap for the compiler', () => {
-    for (const s of [SUN_GLSL, SUN_LIT, beams(true), beams(false)]) {
+    for (const s of [SUN_GLSL, SUN_LIT, EXPOSED, beams(true), beams(false)]) {
       expect(s).not.toMatch(/--|\+\+|NaN|undefined|for\(/);
       expect(s.split('(').length).toBe(s.split(')').length);
     }
     expect(CAVES_SHADER.glsl!.lit).toContain(SUN_LIT);
+    // The lamps' ceiling, on the rock and on who stands by it alike.
+    expect(CAVES_SHADER.glsl!.reflect).toContain(`#if defined(CAVE)||defined(DEN)\n${EXPOSED}`);
   });
 });
 

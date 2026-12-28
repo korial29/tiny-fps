@@ -11,7 +11,7 @@ import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
 import { CUSHION, GRAIN_AT, HALO, LAWN, LIME, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
 import { FLY_GLSL } from '../day/flies';
-import { SUN_GLSL, SUN_LIT, beams } from '../day/rays';
+import { EXPOSED, SUN_GLSL, SUN_LIT, beams } from '../day/rays';
 import { STREAM_GLSL } from './water';
 
 /** A GLSL float literal, and a vec3's. */
@@ -130,7 +130,7 @@ c+=${v3(RIM.tint)}*pow(1.-clamp(dot(n,V),0.,1.),2.)*smoothstep(${f(RIM.from)},${
 const FOG = `#ifdef CAVE
 {vec3 d=P-E;float z=max(length(d),1e-3);d/=z;float k=${MISTS.map(m => `cvm(d,z,${v3(m.min)},${v3(m.max)},${f(m.high)},${f(m.thick)})`).join('+')};
 if(k>0.)c=mix(c,vec3(.012,.018,.022)+.12*e(l)*(1.-g),min(1.-exp(-k),.5));
-c+=cvh(d,z);
+c+=cvh(d,z)/(1.+2.*dot(c,vec3(.33)));
 ${beams(true)}}
 #endif
 #ifdef DEN
@@ -143,6 +143,10 @@ const LIT = `#if defined(CAVE)||defined(DEN)
 ${SUN_LIT}#endif
 `;
 
+const EXPOSE = `#if defined(CAVE)||defined(DEN)
+${EXPOSED}#endif
+`;
+
 /** What the caves' chunk brings to the scene's shaders. */
 export const CAVES_SHADER: SceneryShader = {
   defines: (def, land) =>
@@ -151,6 +155,6 @@ export const CAVES_SHADER: SceneryShader = {
   bareRock: true,
   glsl: {
     ...{ noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC },
-    ...{ lit: LIT, reflect: REFLECT, fog: FOG },
+    ...{ lit: LIT, reflect: EXPOSE + REFLECT, fog: FOG },
   },
 };

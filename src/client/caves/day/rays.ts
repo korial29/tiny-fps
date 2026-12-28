@@ -5,7 +5,7 @@
 // and out by the hollow rock; and the hole over the pit, 38 m of it, let none down.
 import { CAVES } from '../../../shared/caves/level';
 import { HALLS } from '../../../shared/caves/map.data';
-import { BEAM, OPEN, SHAFTS, SUNNY } from './data';
+import { BEAM, EXPOSURE, OPEN, SHAFTS, SUNNY } from './data';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
 const { dir } = CAVES.sun;
@@ -34,8 +34,19 @@ vec2 k=a+b*s,n=a+b*e;q=(k+n)*.5;vec3 g=1.-vec3(dot(k,k),dot(q,q),dot(n,n))/(r*r)
 return (e-s)*dot(max(g,0.),vec3(1,4,1))*.1667*mix(${f(BEAM.foot)},1.,clamp((E.y+d.y*(s+e)*.5-lo)/(hi-lo),0.,1.));}
 `;
 
-/** At `lit`: the sun already in l, sp and sv, whole or shadowed, is brought to what the point gets. */
-export const SUN_LIT = `{float k=cvu(P,sv);vec3 u=y*X*mix(vec3(sd),sw,kb);l+=u*(k-sv);sp*=sv>0.?k/sv:0.;sv=min(k,1.);}
+/**
+ * At `lit`: the sun already in l, sp and sv, whole or shadowed, is brought to what the point gets; csu: its share of l.
+ * In the caves sv is 0 even in a pool: the pixel mode cuts the light by sv in bands, rings round a soft edge.
+ */
+export const SUN_LIT = `float csk=cvu(P,sv);vec3 csu=y*X*mix(vec3(sd),sw,kb)*csk;l+=csu-y*X*mix(vec3(sd),sw,kb)*sv;sp*=sv>0.?csk/sv:0.;sv=P.y<${f(OPEN.y)}?0.:min(csk,1.);
+`;
+
+/**
+ * At `reflect`, the lights summed and in c: all but the sun's brought under a ceiling by its strongest channel, its hue
+ * kept (EXPOSURE). A glow by pale limestone, or by white armour, burnt out to white (2026-12-29).
+ */
+export const EXPOSED = `if(g<=0.){vec3 cl=max(l-csu,0.);float cx=max(cl.r,max(cl.g,cl.b));
+if(cx>${f(EXPOSURE.from)}){vec3 ck=csu+cl*(${f(EXPOSURE.from)}+${f(EXPOSURE.over)}*(1.-exp((${f(EXPOSURE.from)}-cx)/${f(EXPOSURE.over)})))/cx;c*=(e(ck)+.001)/(e(l)+.001);l=ck;}}
 `;
 
 /** At `fog`, given d the view and z the pixel's distance: the beams, in streaks along the sun (`streak`: with the noise's cube at hand). */

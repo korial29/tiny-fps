@@ -74,6 +74,8 @@ export const SHAFTS: readonly Shaft[] = [
     ...{ gain: 1.3, dust: 34, back: { range: 18, color: [0.8, 0.68, 0.5] } },
   },
 ];
+/** The lamps' sum on a thing: as it is up to `from`, then eased to `from` + `over` at most (rays.ts EXPOSED). */
+export const EXPOSURE = { from: 0.8, over: 1.15 } as const;
 /** The beams' colour, and what is left of one at its foot. */
 export const BEAM = { color: [1, 0.87, 0.62], foot: 0.5 } as const;
 /** How far out of its middle the clearing's day goes (outOf()): past its cliffs' face, short of the great shaft's walls. */

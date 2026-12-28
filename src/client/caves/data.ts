@@ -65,10 +65,11 @@ export const GLOWS: Glow[] = [
   crystal('violet', 2, -5, 19, 9, 1),
   crystal('blue', -10, -5, 29, 8, 0.8),
   cap('violet', -7, -4.5, 33.4, 6),
-  cap('amber', -21.6, 4, 25.6, 10, 2),
-  cap('amber', -18.6, 4, 26.4, 9, 1.8),
-  cap('amber', -15.8, 4, 20.6, 13, 2.2),
-  cap('amber', -15.8, 4, 25.8, 12, 2),
+  // Faint by his side, so that he and what takes him stand out of a calm wall (2026-12-29).
+  cap('amber', -21.6, 4, 25.6, 10, 1.1),
+  cap('amber', -18.6, 4, 26.4, 7, 0.45),
+  cap('amber', -15.8, 4, 20.6, 9, 1),
+  cap('amber', -15.8, 4, 25.8, 7, 0.4),
   // Its walls, from below and by the lookout: he sees how wide and how deep it is.
   crystal('blue', -13.6, -5, 21, 13, 1.7),
   crystal('violet', -4, -5, 16.6, 13, 1.6),

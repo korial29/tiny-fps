@@ -39,6 +39,12 @@ Everything below is the main session's proposal, to tune by the user's play.
 - **Alarm**: guards within about 40 m fight and search the last place seen; the officer walks to his
   shelter with his bodyguards. 20 s with nobody seeing the player, and all go back to their rounds.
 
+## In the conquest
+
+- Every assassination drawn is this mission, on `fort`; `?conquest=infiltration` shows its briefing
+  (dev server), `&fight=1` plays it.
+- Stars: mission accomplished; no more than one alarm; no life lost.
+
 ## The player's screen
 
 - No mark on the officer until the player has seen him once; then his gold mark stays.

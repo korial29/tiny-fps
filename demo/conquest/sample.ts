@@ -1,6 +1,7 @@
 // Conquests to look at a screen with (?conquest=<screen>, dev server only): played from fixed
 // seeds, not saved.
 import { CAPITAL } from '../../src/client/conquest/data';
+import { infiltrationOn } from '../../src/client/conquest/enemy';
 import { enterPalace, recordPalace } from '../../src/client/conquest/palace';
 import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
@@ -15,6 +16,7 @@ export type Sample =
   | 'uprising'
   | 'raid'
   | 'frontier'
+  | 'infiltration'
   | 'jarl'
   | 'dreadnought'
   | 'kazehime';
@@ -74,6 +76,25 @@ const offensive = (role: number, id = 'antenna-row'): Conquest => {
 };
 
 /**
+ * The night infiltration waiting (?conquest=infiltration): an assassination on a rival's lesser
+ * land, at its briefing: the Krigare's Salt Flats, for &faction=krigare the Terran's Antenna Row;
+ * &territory=<id> another land of the same rival.
+ */
+const infiltration = (role: number, id?: string): Conquest => {
+  const c = START(29, role);
+  const own = role == ROLE.HUNTER ? 'antenna-row' : 'salt-flats';
+  const enemy = c.owners[own];
+  const territory =
+    id && c.owners[id] == enemy && id != CAPITAL[enemy] && infiltrationOn(id) ? id : own;
+  return {
+    ...c,
+    phase: 'fight',
+    offered: [],
+    pending: { territory, kind: 'attack', mode: 'assassination', enemy },
+  };
+};
+
+/**
  * The Jarl's fight waiting (?conquest=jarl): the attack on Driftwood Cove, at its briefing. The
  * Krigare do not attack their own capital: &faction=krigare plays the Terran.
  */
@@ -100,8 +121,15 @@ const kazehime = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.NINJA], kind: 'attack', mode: 'boss', enemy: ROLE.NINJA },
 });
 
-/** A conquest whose capital fell. */
-const lost = (): Conquest => play(START(3), () => false, false);
+/** The first conquest, from a seed, whose capital falls with every defence lost. */
+const lost = (): Conquest => {
+  for (let seed = 3; ; seed++) {
+    const c = play(START(seed), () => false, false);
+    if (c.phase == 'over') {
+      return c;
+    }
+  }
+};
 
 /** The sample conquest of a screen, the intro's and the briefing's of `faction` (Terran by default); `target` tells the target the briefing is for. */
 export const sample = (
@@ -113,6 +141,9 @@ export const sample = (
     return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
+  if (want == 'infiltration') {
+    return { c: infiltration(role, territory) };
+  }
   if (want == 'jarl') {
     return { c: jarl(role) };
   }

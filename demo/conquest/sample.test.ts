@@ -53,6 +53,17 @@ describe('the dev samples', () => {
     }
   });
 
+  it('give each faction a night infiltration of a rival’s lesser land', () => {
+    for (const faction of ['terran', 'hyoko', 'krigare']) {
+      const c = sample('infiltration', faction).c!;
+      expect(rulesOf(c)).toMatchObject({ map: 'fort', infiltration: true });
+      expect(c.pending!.enemy).not.toBe(c.role);
+      expect(parse(JSON.parse(JSON.stringify(c)))?.pending).toEqual(c.pending);
+      // A land of the moon is not taken.
+      expect(sample('infiltration', faction, 'dust-basin').c!.pending).toEqual(c.pending);
+    }
+  });
+
   it('give the intro and the briefing the faction asked for', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);

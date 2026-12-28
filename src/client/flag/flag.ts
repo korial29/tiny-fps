@@ -2,6 +2,7 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
+import type { Pool } from '../../shared/infiltration/pools';
 import type { Point } from '../assault/objective';
 import type { LaneState } from '../../shared/assault/lanes';
 import { FLAG_REACH } from '../../shared/constants/core';
@@ -90,6 +91,8 @@ export interface CtfScene {
   holder?: number;
   /** The latest snapshot in the Dictator's fight, which his storm is drawn from (boss/storm/); none outside it. */
   duel?: Pick<Snapshot, 'tick' | 'over' | 'boss' | 'players'>;
+  /** The night fort's searchlights this frame (Predictor.lamps()); none elsewhere. */
+  pools?: readonly Pool[];
   /** Each lane's times with it (AssaultState.lanes); none: the usual waves. */
   lanes?: readonly LaneState[];
 }

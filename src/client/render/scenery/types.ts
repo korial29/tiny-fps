@@ -116,6 +116,8 @@ export interface SceneryShader {
   prints?: (def: ShaderDef) => boolean;
   /** Whether the map's clear sky shows the stars (the shader's Sn). */
   stars?: (def: ShaderDef) => boolean;
+  /** The uniforms its GLSL adds. */
+  uniforms?: readonly string[];
   /** Its GLSL at each place it adds to (FragHook). */
   glsl?: Partial<Record<FragHook, string>>;
   /** Its GLSL around the default code at each place it wraps (FragFold). */

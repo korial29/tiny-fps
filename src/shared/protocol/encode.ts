@@ -24,7 +24,7 @@ import {
   toPitch,
   toTurn,
 } from './wire';
-import { SNAP_SNEAK, writeSneak } from './infiltration';
+import { sneakBytes, writeSneak } from './infiltration';
 import { SNAP_ZONE, writeZone } from './zone';
 import { bossBytes, writeBoss } from './boss';
 import { assaultBytes, writeAssault } from './assault';
@@ -61,7 +61,7 @@ export function encodeSnapshot(
         (balls.length || gate ? 1 + SNAP_BALL * balls.length : 0) +
         gate +
         (st ? 2 : 0) +
-        (sneak ? SNAP_SNEAK : 0),
+        sneakBytes(sneak),
     ),
   );
   v.setUint8(0, MSG_SNAPSHOT);
@@ -260,7 +260,7 @@ export function encodeSnapshot(
     );
   }
   if (sneak) {
-    writeSneak(v, v.byteLength - SNAP_SNEAK, sneak);
+    writeSneak(v, v.byteLength - sneakBytes(sneak), sneak);
   }
   return v.buffer;
 }

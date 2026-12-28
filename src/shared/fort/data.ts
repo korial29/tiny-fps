@@ -93,18 +93,61 @@ export const BRIDGE = { x0: -21, x1: 9, z0: -17, z1: -15, under: 3.35, y: 3.6, s
 /** Its pillars, x. */
 export const PIERS = [-14, -6, 2];
 
-/** The two watchtowers a guard stands on: a block `top` high, stairs of `n` rises along the wall. */
+/**
+ * The three watchtowers (the user, 2026-12-28), a sentry and a big lamp on each: a round shaft `r` in
+ * radius, its platform `top` high, stairs of `n` rises along the wall that make no noise (each under
+ * STEP_H), a parapet, and a roof over it that nobody reaches (`eaves` to `crown`).
+ */
 export const TOWERS = {
+  r: 2,
+  /** The boxes a quarter of the round is cut in (round.ts). */
+  cuts: 6,
   top: 5,
   n: 12,
   tread: 0.55,
   /** The stairs' width, against the wall. */
   w: 1.6,
   rail: 1,
-  roof: 7.5,
-  south: [13, 17, 30, 34],
-  north: [-34, -30, -34, -30],
+  thick: 0.3,
+  eaves: 8.15,
+  crown: 9.4,
+  /** The lamp's pivot: its height, over a man's head, and how far it hangs out over the parapet. */
+  lamp: { y: 7.4, out: 1.8 },
+  /** Each one's middle, the way its stairs go (`a`) and the yard's (`b`); `corner`: a second wall behind `-a`. */
+  at: [
+    // By the gate.
+    { x: 15, z: 32, a: [1, 0], b: [0, -1], corner: false },
+    // Over the breach.
+    { x: 32, z: 14.5, a: [0, -1], b: [-1, 0], corner: false },
+    // Over the sewer's yard.
+    { x: -32, z: -32, a: [1, 0], b: [0, 1], corner: true },
+  ],
 } as const;
+
+/**
+ * The drums that round the curtain wall's corners and break its long faces, on its middle line: `r` in
+ * radius, as high as `top`. `half`: only outside, where a building stands against the wall.
+ */
+export const DRUMS = {
+  r: 2,
+  cuts: 6,
+  top: 6.6,
+  at: [
+    { x: -34.5, z: 34.5 },
+    { x: 34.5, z: 34.5 },
+    { x: -19, z: 34.5 },
+    { x: 28, z: 34.5 },
+    { x: -34.5, z: 24 },
+    { x: 34.5, z: -6.5 },
+    { x: -34.5, z: -12, half: true },
+  ] as { x: number; z: number; half?: true }[],
+} as const;
+
+/** The buildings' free corners: their radius, and the boxes each is cut in. */
+export const CORNER = { r: 1, cuts: 3 } as const;
+
+/** The dome on the officer's building, seen over the walls from anywhere: a drum, then the dome. */
+export const CUPOLA = { x: 19, z: -18.4, r: 4.4, cuts: 8, drum: 9.1, top: 12.4 } as const;
 
 /** What a drawn-only mesh stands for (client/fort/props/): its boxes are ghosts. */
 export type Kind =
@@ -256,9 +299,9 @@ const ROOFTOP: Prop[] = [
 export const PROPS: Prop[] = [...OUTSIDE, ...YARD, ...ROOMS, ...ROOFTOP];
 
 /** The motor pool's shed: its roof over its posts. */
-export const SHED = { x0: 20.4, x1: 34, z0: 19, z1: 28, under: 3.7, top: 3.95 } as const;
+export const SHED = { x0: 20.4, x1: 34, z0: 19, z1: 28, under: 3.7, top: 3.95, rise: 1 } as const;
 /** The guard house by the gate: shut, its window lit. */
-export const LODGE = [6.4, 11, 0, 3.1, 28.4, 33] as Box;
+export const LODGE = { x0: 6.4, x1: 11, z0: 28.4, z1: 33, ceil: 2.8, top: 3.1 } as const;
 
 /** The kill floor: under the sewer. */
 export const KILL = -6;

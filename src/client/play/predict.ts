@@ -30,6 +30,8 @@ import { bossIn } from '../../shared/boss/kinds';
 import { blow, passed } from '../../shared/boss/kaze/wind';
 import type { Wind } from '../../shared/boss/kaze/wind';
 import { ward, warded } from '../../shared/boss/ward';
+import { poolsAt } from '../../shared/infiltration/pools';
+import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -286,6 +288,14 @@ export const createPredictor = (
     return following ? seen : tide.drawn(seen, eased);
   };
 
+  const lamps = (now: number): Pool[] => {
+    if (!snaps.at(-1)?.s.sneak) {
+      return [];
+    }
+    const { a, b, u } = around(now);
+    return poolsAt(world.def.fort, a.s.sneak, b.s.sneak, u);
+  };
+
   const others = (now: number): PlayerState[] => {
     const last = snaps.at(-1);
     if (!last) {
@@ -535,6 +545,7 @@ export const createPredictor = (
 
     others,
     landing,
+    lamps,
     viewTick: view,
     piloting: () => driving() && !!car?.ship,
     rovers,

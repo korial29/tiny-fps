@@ -63,5 +63,25 @@ export default {
     north: free([-13.6, 0.9, -28], [-30, 2.6, -28]),
     // From the south tower's floor, a guard's view.
     tower: free([15, 6.6, 31.2], [-4, 0, -4]),
+    // The watchtowers: the gate's from the yard, a whole one over the breach, the corner's, and what the sentry
+    // over the breach sees from his platform.
+    towerYard: free([7, 1.6, 19.5], [15, 4.6, 31.5]),
+    towerBreach: free([19, 1.6, 12.8], [31.5, 4.2, 13.4]),
+    towerCorner: free([-15.4, 1.6, -26], [-31, 4.4, -31.5]),
+    towerTop: free([32.7, 6.6, 15.3], [22, 1, 0]),
+    // The curtain wall and its drums from outside; the lorries and the dome over the officer's building.
+    wallOut: free([-46, 1.6, 31], [-30, 3.4, 36]),
+    dome: free([-3, 5.6, -13], [19, 7.6, -22]),
+    // The searchlights, `t` seconds along their ways (demo/shots-lamps.ts): the gate's from behind the
+    // sandbags; from inside its pool, at it; its pool cut by the blast wall, the corner's by the bridge; all three
+    // from over the wall; the breach's lamp lit, then shot out; the gate's whole way from beside the crates.
+    lampYard: { ...free([-0.6, 1.5, 14.6], [3, 2, 26]), lamps: { t: 3.6 } },
+    lampSweep: { ...free([3.4, 1.4, 5.6], [1.6, 2.2, 22]), lamps: { t: 0 } },
+    lampIn: { ...free([-3.8, 1.6, 21.9], [15, 4.6, 30.2]), lamps: { t: 3.6 } },
+    lampCut: { ...free([-12.5, 1.7, 27.5], [-3, 0.8, 24]), lamps: { t: 1.7 } },
+    lampCutN: { ...free([-15.5, 1.7, -16.5], [-10, 0.2, -21.8]), lamps: { t: 3.5 } },
+    lampOver: { ...free([-14, 26, 44], [0, 0, 2], 70), lamps: { t: 5 } },
+    lampOut: { ...free([19, 1.6, 12.8], [31.5, 4.2, 13.4]), lamps: { t: 3, out: [1] } },
+    lampLit: { ...free([19, 1.6, 12.8], [31.5, 4.2, 13.4]), lamps: { t: 3 } },
   },
 };

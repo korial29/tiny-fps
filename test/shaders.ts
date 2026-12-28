@@ -2,6 +2,7 @@
 // shader without loading its whole chunk: what the map's decor() hands the renderer.
 import type { WorldDef } from '../src/shared/world';
 import { CITY_SHADER } from '../src/client/city/shader';
+import { FORT_SHADER } from '../src/client/fort/search/glsl';
 import { BEACH_SHADER } from '../src/client/landfall/shader';
 import { MOON_SHADER } from '../src/client/moonscape/shader';
 import { SERAPH_SHADER } from '../src/client/seraph-sky/shader';
@@ -17,8 +18,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   city: CITY_SHADER,
   // The palace brings no shader code of its own: the scene's default sky and fog.
   palace: undefined,
-  // Nor does the night fort: its lamps are the renderer's lights, its sky the default one.
-  fort: undefined,
+  // The night fort's searchlights.
+  fort: FORT_SHADER,
 };
 
 /** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */

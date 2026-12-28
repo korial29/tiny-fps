@@ -1,4 +1,5 @@
 import type { LaneState } from '../../shared/assault/lanes';
+import type { Pool } from '../../shared/infiltration/pools';
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { level } from './level';
@@ -148,6 +149,8 @@ export type Decor = {
    * render/lights.ts, after the frame's own and within the same MAX_LIGHTS.
    */
   lamps?: (eye: Vec3) => readonly Light[];
+  /** The map's searchlights, which its chunk brings: the night fort's (fort/search/). */
+  search?: Search;
   /**
    * GLSL of VERT at //CROWD, which its chunk brings: the palace's crowd on its stands (palace/crowd.ts),
    * marked in Decor.land by its layer and moved by the scene's Cw uniform (render.ts: the clock,
@@ -197,6 +200,24 @@ export type Decor = {
     glows: (out: Out, eye: Vec3) => void;
   };
 };
+/** A map's searchlights (Decor.search, the night fort's, fort/search/): what the renderer asks of them each frame, for the pools of CtfScene.pools. */
+export interface Search {
+  /** Adds the lamps' own pieces, turned to their pools. */
+  pieces: (pieces: Pieces, pools: readonly Pool[] | undefined) => void;
+  /**
+   * Fills `sl` for the view `vp`, and gives each beam in it a shadow map after the `maps` taken, `most` in
+   * all: its matrix in `m`, 16 floats a map. Returns how many are taken now. Those maps hold the still scenery alone.
+   */
+  aim: (
+    vp: Float32Array,
+    pools: readonly Pool[] | undefined,
+    m: Float32Array,
+    maps: number,
+    most: number,
+  ) => number;
+  /** The shader's Sl (fort/search/glsl.ts). */
+  sl: Float32Array;
+}
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {
   /** The city's vertices as they are drawn, and the fine detail apart (townOf()). */

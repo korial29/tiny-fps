@@ -55,7 +55,7 @@ Everything below is the main session's proposal, to tune by the user's play.
 
 - A closed compound of about 70 × 70 m by night: high walls, watchtowers, yard, barracks, the
   officer's building on two floors. Moonlight, warm lamps that leave wide dark ways between them.
-- Four entries, none marked: the guarded gate, a breach in the wall, a sewer, a way over the roofs
+- Four entries (closed ones: see The weak spots): the guarded gate, a breach in the wall, a sewer, a way over the roofs
   by parkour. Each class can take each one, bar none.
 - Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
 - Dark, but readable: the player always tells floor, wall and guard apart.
@@ -76,6 +76,28 @@ The user: "go over the architecture of the buildings and scenery again: round it
 - In an alarm the lamps go to the last place seen and search round it; the calm sends them back.
 - A sentry killed leaves his lamp still, lit where it was: a tower is worth climbing. A shot at the
   lamp puts it out for good, and is heard as any shot.
+
+## The weak spots (the user, 2026-12-28, after playing)
+
+"The ways in should be harder and more discreet": the open breach with its path and the easy platform
+to the roofs go. Beside the guarded gate, every way in is closed by a weak spot (`FortDef.weak`) that the
+player finds and breaks. This replaces "none marked": the user asks for a light yellow blink.
+
+| Kind | Replaces | Broken by | Heard, quietly broken |
+|---|---|---|---|
+| `wall`, cracked | the open breach | 3 melee blows | 14 m each blow |
+| `window` | the platform and the low wall | 1 melee blow, crouched | 4 m (standing: 14 m) |
+| `grate`, rusted | the open sewer | 2 melee blows | 8 m each blow |
+
+- A shot, a rocket or a bomb breaks any of them at once, with the noise it already makes (`SHOT_HEARD`).
+- Closed, a weak spot stops bodies, shots, sight and light; a window lets sight and light through.
+- Broken, it stays open to the match's end, lives lost included, for the guards too. Closed, the guards
+  never break it nor plan a way through it: they come out by the gate or by what is open.
+- Only the player's side breaks them. A noise is heard as any other (doubt, a look), never an alarm by itself.
+- The blink: a light yellow highlight on a closed weak spot, a slow soft pulse (about 2.5 s), from 18 m
+  and in plain sight only, faint enough to be missed at a run. Gone once broken.
+- No way in is walked into: each asks for a detour, a climb or a crouch, and a guard's round or a pool
+  goes by it, with a moment to break it unseen.
 
 ## The mentor
 
@@ -98,7 +120,21 @@ before leaving; samples for the user to pick from.
   that plays them (`goal.ts`). `src/shared/room/infiltration.ts`: the garrison in and out, the noises,
   and `watchSight()`, which shows the player to a guard's bot only while that guard sees him and
   knows him for a foe.
-- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone. Screen:
+- A ninja sentry has the bow whatever his rank (`SENTRY_ARMS`); the marine's and the Hunter's pistols come at rank 1.
+- The searchlights: `src/shared/infiltration/lamps.ts` (`Lamp`, the host's: sweep, hunt, out) and
+  `pools.ts`, which both sides share: `inBeam()`, the one test of the beam's cone, and `poolsAt()`,
+  each lamp's head, pool, radius and state between two snapshots. The page reads it by
+  `Predictor.lamps(now)`. The page draws a pool `INTERP_DELAY` late, so the host judges the player by the
+  pool of that long ago (`LAMP_LAG`): he is lit by the light he sees. A hunting pool stays 5 m clear of
+  the start (`LAMP_START`), where he comes back. A shot puts a lamp out by meeting the sphere of `LAMP_R`
+  round its head (`room/infiltration.ts` `douse()`), with no wall before it.
+- The searchlights drawn: `src/client/fort/search/`, in the fort's chunk, from `CtfScene.pools`. The yokes and
+  heads are pieces of the store; the shader (`glsl.ts`) cuts each pool by the rule's own cone, a pixel at a time,
+  and by a shadow map of the still scenery seen from the lamp's rim, one of `MAX_SHADOWS` a lamp in view (three of
+  the four). A body casts no shadow there, since none hides the player. They are not among the 16 `MAX_LIGHTS`: the
+  yard's 13 lamps and the shots' three keep their places. The dazzle at the lens shows while the player's feet are in the pool.
+- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone, then 7 a
+  searchlight. Screen:
   `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.
 - Choices the rules above left open: the officer and his bodyguards turn to a noise but do not leave
   their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the

@@ -1,10 +1,11 @@
 // The infiltration's places in the fort (infiltration/types.ts FortDef): the start, the four ways in,
 // the officer's posts and his shelter, the guards' rounds. Tested on the bots' mesh and with the real physics
 // (fort.test.ts).
-import type { FortDef } from '../infiltration/types';
+import type { FortDef, Searchlight } from '../infiltration/types';
 import type { Spawn } from '../world';
 import type { Vec3 } from './data';
 import { BRIDGE, HQ, RADIO, TOWERS } from './data';
+import { lampAt, towerTo } from './towers';
 
 /** Points at one height. */
 const flat = (y: number, ...at: [number, number][]): Vec3[] => at.map(([x, z]) => [x, y, z]);
@@ -13,6 +14,28 @@ const UP = HQ.floor;
 
 /** In the rocks to the south-west, facing the wall. */
 export const START: Spawn = [-43, 0, 44.5, -0.6];
+
+/** The searchlights' pools: their radius, and their ways over the floor, by tower (TOWERS.at). */
+const POOL_R = 3;
+const SWEEPS: Vec3[][] = [
+  // From behind the gate over the yard's south to the lane before the crates.
+  flat(0, [-5.6, 30], [-7.4, 23], [5, 21.6], [9, 14]),
+  // From the breach over the east yard to the way before the officer's building.
+  flat(0, [30.4, 1.6], [25.4, -1.6], [20, -3], [13.4, -8]),
+  // From the sewer's pit over the north yard to the shelter's front.
+  flat(0, [-15, -30], [-15, -22.4], [-10.4, -19.6], [2.4, -19.8]),
+];
+const searchlights = TOWERS.at.map((t, k): Searchlight => {
+  const [px, , pz] = towerTo(t)([0, TOWERS.top, 0]);
+  const sweep = SWEEPS[k];
+  const [mx, , mz] = sweep[Math.floor(sweep.length / 2)];
+  return {
+    at: lampAt(t),
+    sweep,
+    r: POOL_R,
+    post: [px, TOWERS.top, pz, Math.atan2(px - mx, pz - mz)],
+  };
+});
 
 export const PLACES: FortDef = {
   start: START,
@@ -31,6 +54,7 @@ export const PLACES: FortDef = {
     [-30.6, 0, -15.6, -Math.PI / 2],
   ],
   shelter: [-4, 0, -31.8],
+  searchlights,
   rounds: [
     // Before the gate, turned to the road's far side: the wall's foot to the west is behind him.
     { points: [[5, 0, 37.4]], yaw: Math.PI + 0.5 },
@@ -41,9 +65,9 @@ export const PLACES: FortDef = {
     // The barracks' lane and the alley between the two roofs.
     { points: flat(0, [-20.6, 24], [-19.6, -2.6], [-31, -2.6]) },
     // Round the motor pool.
-    { points: flat(0, [18.4, 29.4], [18.4, 16.4], [32, 16.4], [32, 29.8]) },
+    { points: flat(0, [18.4, 29.4], [18.4, 16.4], [28.4, 16.4], [32, 29.8]) },
     // The east yard, past the breach.
-    { points: flat(0, [31.4, 11.4], [28, 1.6], [18.4, -2], [18.4, 11.6]) },
+    { points: flat(0, [28.6, 11.4], [28, 1.6], [18.4, -2], [18.4, 11.6]) },
     // Round the officer's building.
     { points: flat(0, [7, -11.6], [30.4, -11.2], [30.4, -32.4], [7, -32.4]) },
     // The shelter's front.
@@ -59,10 +83,6 @@ export const PLACES: FortDef = {
     },
     // The officer's building, below.
     { points: flat(0, [19, -15.6], [12.8, -19.4], [11.6, -24.4], [18.4, -25], [23.3, -19.6]) },
-    // The south tower, over the yard.
-    { points: [[15, TOWERS.top, 32]], yaw: Math.PI / 4 },
-    // The north tower, over the sewer's yard.
-    { points: [[-32, TOWERS.top, -32]], yaw: (-3 * Math.PI) / 4 },
     // The yard's middle, round the emblem.
     { points: flat(0, [8, -9], [-8, -9], [-8, -1.6], [2.4, -1.6]) },
     // The barracks, through and back by the alley.

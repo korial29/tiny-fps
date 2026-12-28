@@ -72,6 +72,8 @@ export type Fly = {
   as?: { role?: string; body?: number };
   /** The landing's round tick the barges are drawn at (CtfScene.landing, assault/barge/): none when absent. */
   landing?: number;
+  /** The night fort's searchlights (CtfScene.pools, demo/shots-lamps.ts) `t` seconds along their ways at the first frame, `out` those shot out: none lit when absent. */
+  lamps?: { t: number; out?: number[] };
   /** The team that holds the landing's bunkers (CtfScene.holder, beachhead/banners.ts): no banner when absent. */
   holder?: number;
   /**

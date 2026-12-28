@@ -60,7 +60,7 @@ import type { TacticsHook, TeamView } from './room/view';
 import type { Wounds } from './room/wounds';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
-import { sense } from './room/infiltration';
+import { douse, sense } from './room/infiltration';
 export { chosen } from './room/shared';
 
 /**
@@ -426,6 +426,8 @@ export class Room {
         this.fly(b, stepOf(b));
       }
     }
+    // The infiltration's searchlights a shot met (room/infiltration.ts).
+    douse(this, players);
     this.heal(players);
     if (this.world.def.station && !this.ctf.over && this.station.tick() === 'strike') {
       this.strike(players);

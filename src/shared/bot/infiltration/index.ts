@@ -37,10 +37,12 @@ export interface GuardSight {
   near: number;
   /** He stands where he is. */
   halt?: boolean;
+  /** Once there he does not take a step, a foe in sight or not: a sentry on his tower. */
+  rooted?: boolean;
   /** Where he looks standing: absent, the way he already looks. */
   gaze?: number;
   pace: Pace;
-  /** For the bot's view: 'round', 'look', 'chase', 'search', 'post', 'shelter'. */
+  /** For the bot's view: 'round', 'look', 'chase', 'search', 'post', 'shelter', 'tower'. */
   why: string;
 }
 
@@ -67,7 +69,8 @@ const keep = (sneak: Sneak, g: Watch, p: PlayerState): GuardSight => {
   const { draw, fort, flanks, alarm, ticks } = sneak;
   const spot: Vec3 = alarm ? fort.shelter : [draw.post[0], draw.post[1], draw.post[2]];
   const to = g.role === 'officer' ? spot : ((alarm ? flanks.shelter : flanks.post)[g.n] ?? spot);
-  if (!alarm && g.place && ticks - g.since > HALT_TICKS + LOOK_TICKS) {
+  // Not while he has someone before his eyes.
+  if (!alarm && !g.sees && g.place && ticks - g.since > HALT_TICKS + LOOK_TICKS) {
     g.place = undefined;
   }
   // In the calm the officer looks out from his post, his bodyguards each to his own side of it.
@@ -79,6 +82,24 @@ const keep = (sneak: Sneak, g: Watch, p: PlayerState): GuardSight => {
     gaze: g.place ? facing(p, g.place) : sweep(draw.post[3] + out, ROUND_SWEEP, ticks, g),
     pace: alarm ? 'brisk' : 'walk',
     why: alarm ? 'shelter' : 'post',
+  };
+};
+
+/** A searchlight's sentry: at his post beside the lamp, whatever he hears or sees; in an alarm he shoots from it. */
+const tower = (sneak: Sneak, g: Watch, p: PlayerState): GuardSight => {
+  const [x, y, z, yaw] = sneak.lamps[g.n].def.post;
+  const t = sneak.ticks;
+  // Not while he has someone before his eyes.
+  if (!g.alert && !g.sees && g.place && t - g.since > HALT_TICKS + LOOK_TICKS) {
+    g.place = undefined;
+  }
+  return {
+    to: [x, y, z],
+    near: ROUND_AT,
+    rooted: true,
+    gaze: g.place ? facing(p, g.place) : sweep(yaw, ROUND_SWEEP, t, g),
+    pace: 'walk',
+    why: 'tower',
   };
 };
 
@@ -160,15 +181,17 @@ const search = (sneak: Sneak, g: Watch, p: PlayerState, place: Vec3, w: World): 
 /** The orders of `g`, who stands where `p` says: what he does moves on with them. */
 export const orderOf = (sneak: Sneak, g: Watch, p: PlayerState, w: World): GuardSight => {
   const o =
-    g.role !== 'guard'
-      ? keep(sneak, g, p)
-      : !g.place
-        ? patrol(sneak, g, p)
-        : !g.alert
-          ? inspect(sneak, g, p, g.place)
-          : g.sees
-            ? { to: g.place, near: 0, pace: 'run' as const, why: 'chase' }
-            : search(sneak, g, p, g.place, w);
+    g.role === 'sentry'
+      ? tower(sneak, g, p)
+      : g.role !== 'guard'
+        ? keep(sneak, g, p)
+        : !g.place
+          ? patrol(sneak, g, p)
+          : !g.alert
+            ? inspect(sneak, g, p, g.place)
+            : g.sees
+              ? { to: g.place, near: 0, pace: 'run' as const, why: 'chase' }
+              : search(sneak, g, p, g.place, w);
   g.pace = o.pace;
   return o;
 };
@@ -176,6 +199,10 @@ export const orderOf = (sneak: Sneak, g: Watch, p: PlayerState, w: World): Guard
 /** Where `g` starts, and comes back after a fall off the map: the first point of his round, his post. */
 export const startOf = (sneak: Sneak, g: Watch): { at: Vec3; yaw: number } => {
   const { post, rounds } = sneak.draw;
+  if (g.role === 'sentry') {
+    const [x, y, z, yaw] = sneak.lamps[g.n].def.post;
+    return { at: [x, y, z], yaw };
+  }
   if (g.role !== 'guard') {
     const spot = g.role === 'officer' ? undefined : sneak.flanks.post[g.n];
     return { at: spot ?? [post[0], post[1], post[2]], yaw: post[3] };

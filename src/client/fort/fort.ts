@@ -9,11 +9,14 @@ import type { Crests } from '../emblem/crests';
 import { bevel } from '../highline/bevel';
 import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
+import { ground } from './ground';
 import { holder } from './holder';
 import { createLamps, heads } from './lamps';
 import { land } from './land';
-import { props } from './props';
+import { props } from './props/index';
 import { rooms } from './rooms';
+import { FORT_SHADER } from './search/glsl';
+import { createSearch } from './search/index';
 import { stuffOf } from './stuff';
 import { works } from './works';
 
@@ -31,7 +34,14 @@ export default function* (def: WorldDef, crests: Crests): Generator<undefined, D
   heads(v, s);
   yield;
   land(v, s);
+  ground(v, s);
   yield;
   holder(v, crests);
-  return { land: v, sky: [], lamps: createLamps() };
+  return {
+    land: v,
+    sky: [],
+    lamps: createLamps(),
+    shader: FORT_SHADER,
+    search: createSearch(pal),
+  };
 }

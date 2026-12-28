@@ -52,9 +52,34 @@ export const FORT_WORLD: WorldDef = {
   fort: FORT,
 };
 
-/** An infiltration on FORT_WORLD with the player in: marines all, or `rules`. */
+/**
+ * FORT_WORLD with three searchlights 8 m up, no tower under them: the first sweeps the east yard, the
+ * second lights both sides of the south wall, the third the west yard. The sentries look north, away.
+ */
+export const LAMPS_WORLD: WorldDef = {
+  ...FORT_WORLD,
+  fort: {
+    ...FORT,
+    searchlights: [
+      {
+        at: [15, 9, -20],
+        sweep: [
+          [15, 1, 5],
+          [27, 1, 5],
+        ],
+        r: 3,
+        post: [46, 1, -46, 0],
+      },
+      { at: [25, 9, 0], sweep: [[25, 1, 20]], r: 3, post: [40, 1, -46, 0] },
+      { at: [-25, 9, -20], sweep: [[-25, 1, 5]], r: 3, post: [-46, 1, -46, 0] },
+    ],
+  },
+};
+
+/** An infiltration on FORT_WORLD (or `def`) with the player in: marines all, or `rules`. */
 export const infiltrate = (
   rules: Partial<Rules> = {},
+  def: WorldDef = FORT_WORLD,
 ): { room: Room; conn: Peer; man: Player; blue: Player[] } => {
   const room = new Room(
     {
@@ -64,7 +89,7 @@ export const infiltrate = (
       seed: 7,
       ...rules,
     },
-    FORT_WORLD,
+    def,
   );
   const conn = join(room);
   const all = room.players().sort((a, b) => a.since - b.since);

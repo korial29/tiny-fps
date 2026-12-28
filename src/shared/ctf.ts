@@ -25,6 +25,8 @@ import { isBoss } from './boss';
 import { bossOf } from './boss/kinds';
 import { Throne } from './boss/match';
 import { isAssault } from './assault';
+import { isInfiltration } from './infiltration';
+import { Sneak } from './infiltration/match';
 import { Assault } from './assault/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
@@ -70,7 +72,7 @@ export class Ctf {
   /** The match is over and the end screen shows. */
   public over = false;
 
-  /** Survival's end: every human down at once (lose()). */
+  /** Survival's end, every human down at once, and the infiltration's, its last life lost (lose()). */
   public lost = false;
   /** Survival's other end: the humans held out Rules.waves waves (survive()). */
   public survived = false;
@@ -105,6 +107,11 @@ export class Ctf {
    * taken. Absent in the other modes, and on a map with no landing's places (WorldDef.assault).
    */
   public assault?: Assault;
+  /**
+   * The infiltration (infiltration/): the player's lives and what the guards know, beside `hit`, the
+   * officer's downs. Absent in the other modes, and on a map with no fort (WorldDef.fort).
+   */
+  public sneak?: Sneak;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -121,6 +128,9 @@ export class Ctf {
     }
     if (isBoss(rules)) {
       this.boss = new Throne(rules.seed, bossOf(rules.boss));
+    }
+    if (isInfiltration(rules) && world.def.fort) {
+      this.sneak = new Sneak(world.def.fort, rules.seed);
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);
@@ -204,7 +214,7 @@ export class Ctf {
     return this.flags.findIndex(f => f.state === FLAG.CARRIED && f.by === id);
   }
 
-  /** Survival: every human is down at once, and the match ends at the next tick (room/waves.ts). */
+  /** Survival: every human is down at once, and the match ends at the next tick (room/waves.ts); so it does on an infiltration's last death. */
   public lose(): void {
     this.lost = true;
   }
@@ -291,6 +301,7 @@ export class Ctf {
     this.vip?.reset();
     this.boss?.reset();
     this.assault?.reset();
+    this.sneak?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
@@ -299,12 +310,17 @@ export class Ctf {
 
   /**
    * Player `id` went down, while the round runs: in assassination one down more for red when he is
-   * the officer, in escort one more for blue when he is the VIP.
+   * the officer, in escort one more for blue when he is the VIP, in an infiltration one life less when
+   * he is the player.
    */
   public downed(id: number): void {
     if (!this.over) {
       this.hit?.down(id);
       this.vip?.down(id);
+      // The infiltration's player: a life less, and the last one loses.
+      if (this.sneak && !this.sneak.guards.has(id) && this.sneak.die()) {
+        this.lose();
+      }
     }
   }
 

@@ -9,6 +9,7 @@ import type { World } from '../world';
 import type { AssaultSight } from './assault';
 import type { HitSight } from './assassination';
 import type { BossSight } from './boss';
+import type { GuardSight } from './infiltration';
 import type { Order } from './order';
 import type { ZoneSight } from './zone';
 import type { VipSight } from './vip';
@@ -75,6 +76,8 @@ export interface Sight {
   boss?: BossSight;
   /** A commander's order (bot/order.ts, the tactics page): its goal instead of the flags'. Absent, none. */
   order?: Order;
+  /** An infiltration's guard: where he goes, how, and where he looks (bot/infiltration/). Absent, none. */
+  guard?: GuardSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

@@ -26,6 +26,7 @@ import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
+import { clatter, repost } from './infiltration';
 import { spot } from './shared';
 import type { Player } from './shared';
 import { kitted } from './supply';
@@ -142,7 +143,11 @@ export const stepping = {
           reseat(this, p);
           // The landing's defenders come back at the rear, its attackers with a wave (room/assault.ts).
           reland(this, p);
+          // An infiltration's guard fell off the map: back on his round (room/infiltration.ts).
+          repost(this, p);
         }
+        // What the player does aloud, the infiltration's guards hear.
+        clatter(this, p, struck, lying);
         this.ctf.moved(p.state);
         // Capture the flag's: he fell under the kill floor, and lies his time (respawn/).
         if (!lying && p.state.down) {

@@ -58,6 +58,9 @@ import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
 import type { TacticsHook, TeamView } from './room/view';
 import type { Wounds } from './room/wounds';
+import { isInfiltration } from './infiltration';
+import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
+import { sense } from './room/infiltration';
 export { chosen } from './room/shared';
 
 /**
@@ -245,6 +248,9 @@ export class Room {
       ...(isAssassination(rules)
         ? { scoreLimit: OFFICER_DOWNS, timeLimit: ASSASSINATION_TIME }
         : {}),
+      ...(isInfiltration(rules)
+        ? { scoreLimit: INFILTRATION_DOWNS, timeLimit: INFILTRATION_TIME }
+        : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: foe.time, map: foe.map } : {}),
       ...(isAssault(rules) ? { timeLimit: rules.landOnce ? ONLY_TIME : ASSAULT_TIME } : {}),
@@ -394,6 +400,8 @@ export class Room {
       return;
     }
     this.clouds = fade(this.clouds);
+    // The infiltration's guards look and listen before they choose (room/infiltration.ts).
+    sense(this, players);
     this.think(players);
     for (const p of players) {
       if (!this.kit(p).hunter || p.state.down || !guides(p.state)) {

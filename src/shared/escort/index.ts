@@ -7,15 +7,17 @@ import { OWNER_CHARS, SUFFIX } from './data';
 
 /**
  * Whether the room's officers get an escort: in the conquest's matches alone, whatever their mode
- * (Rules.ranked; the user, 2026-12-16: not in plain survival, capture the flag or deathmatch).
+ * (Rules.ranked; the user, 2026-12-16: not in plain survival, capture the flag or deathmatch), but
+ * the infiltration, where the player is alone (the user, 2026-12-28).
  */
-export const escortsOn = (rules: Pick<Rules, 'ranked'>): boolean => !!rules.ranked;
+export const escortsOn = (rules: Pick<Rules, 'ranked' | 'infiltration'>): boolean =>
+  !!rules.ranked && !rules.infiltration;
 
 /**
  * Whether this player is owed an escort in a room with these rules: a human of ESCORT_RANK or more,
  * or of any rank with tranquility's region bonus (perks/data.ts; the user, 2026-12-18).
  */
-export const owed = (rules: Pick<Rules, 'ranked'>, info: PlayerInfo): boolean =>
+export const owed = (rules: Pick<Rules, 'ranked' | 'infiltration'>, info: PlayerInfo): boolean =>
   escortsOn(rules) &&
   !info.bot &&
   ((info.rank ?? 1) >= ESCORT_RANK || hasPerk(info.perks, 'tranquility'));

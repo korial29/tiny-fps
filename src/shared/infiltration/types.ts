@@ -43,6 +43,8 @@ export interface FortDef {
   shelter: Vec3;
   /** At least 12 rounds: the seed draws 8 of them, one a guard. */
   rounds: Round[];
+  /** The watchtowers' searchlights, a sentry each. Absent: none. */
+  searchlights?: Searchlight[];
 }
 
 /** How the garrison stands (SneakState.alert). */
@@ -61,6 +63,4 @@ export interface SneakState {
   by: number;
   /** The guards who know he is there, a bit an id (16 at most): no silent kill of those. */
   aware: number;
-  /** The watchtowers' searchlights, a sentry each. Absent: none. */
-  searchlights?: Searchlight[];
 }

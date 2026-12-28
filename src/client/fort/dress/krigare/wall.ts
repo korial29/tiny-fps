@@ -10,12 +10,10 @@ import { arc, lid, ring, roundBox, swept, tube } from '../../../shape/rounded';
 import type { Rim } from '../../../shape/rounded';
 import { frame, rod } from '../../../yard/kit';
 import { BACKS } from '../../curtain';
-import { FOOT, ROUND } from '../../data';
-import { pier } from '../../house';
-import { chance } from '../../stuff';
+import { FOOT } from '../../data';
 import type { Stuff } from '../../stuff';
 import { front, placed } from '../../towers';
-import { TURF } from './data';
+import { upright } from '../walls';
 import { band, palisade, skull } from './logs';
 
 export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
@@ -25,16 +23,11 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
   // Two rails, then stakes side by side over the wall, uneven, sharpened.
   for (const e of [-1, 1]) {
     const line = [P(a, top - 0.2, 0.52 * e), P(b, top - 0.2, 0.52 * e)];
-    tube(s.of('wood', 0.7), line, 0.14, 6);
+    tube(s.of('wood', 0.7), line, 0.14, 5);
   }
-  for (let d = a + 0.24; d < b; d += 0.48) {
-    const q = (k: number) => chance(d, c, k);
-    const k = s.of('wood', 0.55 + 0.3 * q(1));
-    const h = top + 0.55 + 0.3 * q(2);
-    const lean = 0.12 * (q(3) - 0.5);
-    rod(k, P(d, top - 0.4), P(d + lean, h, lean), 0.25, 6, 0.22);
-    rod(k, P(d + lean, h, lean), P(d + lean, h + 0.55, lean), 0.22, 6, 0);
-  }
+  const n0: Rim = x ? [a, c, 0, 1] : [c, a, 1, 0];
+  const n1: Rim = x ? [b, c, 0, 1] : [c, b, 1, 0];
+  palisade(s, [n0, n1], { y0: top - 0.3, y1: top + 0.6, r: 0.35, inset: 0, point: 0.75 });
   if (y !== 0) {
     return;
   }
@@ -53,14 +46,23 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
       if (way * c < 0 && BACKS.some(q => q[0] === along && c < 0 && u > q[1] && u < q[2])) {
         continue;
       }
-      pier(s.of('wood', 0.65), { x, f: c + way * 0.5, way }, u, 0, top - 0.1, 0.62);
+      // Half a log, set in it.
+      const e = x ? (way * Math.PI) / 2 : way > 0 ? 0 : Math.PI;
+      const [px, , pz] = P(u, 0, way * 0.42);
+      const post = s.of('wood', 0.65);
+      upright(post, () =>
+        swept(post, arc(px, pz, 0.28, e - 1.6, e + 1.6, 6), [
+          [0, 0],
+          [0, top - 0.3],
+        ]),
+      );
       for (const h of [1.5, 4.4]) {
         const o = way * 0.66;
         tube(
           s.of('iron', 0.8, TEX.METAL),
           [P(u - 0.3, h, way * 0.5), P(u - 0.2, h, o), P(u + 0.2, h, o), P(u + 0.3, h, way * 0.5)],
-          0.05,
-          5,
+          0.055,
+          3,
         );
       }
     }
@@ -77,20 +79,21 @@ const cone = (
   h: number,
 ) => {
   swept(s.of('wood', 0.6), plan, [
+    [-1.98, y + 0.3],
     [-0.4, y + 0.2],
     [o, y - 0.06],
     [o + 0.03, y + 0.1],
     [o - 0.5, y + 0.42],
   ]);
-  swept(s.own(TURF, 0.9, TEX.STONE), plan, [
+  swept(s.own(0.9, TEX.STONE), plan, [
     [o - 0.44, y + 0.36],
     [o - 0.5, y + 0.52],
     [o - 1.2, y + 0.4 + h * 0.34],
     [-1.4, y + 0.4 + h * 0.66],
     [-1.9, y + 0.4 + h],
   ]);
-  for (let i = 0; i < 5; i++) {
-    const e = (i * 2 * Math.PI) / 5 + 0.4;
+  for (let i = 0; i < 4; i++) {
+    const e = (i * Math.PI) / 2 + 0.4;
     const [p, q] = [Math.cos(e), Math.sin(e)];
     rod(
       s.of('wood', 0.7),
@@ -105,14 +108,13 @@ const cone = (
 
 export const drum = (s: Stuff, { x, z, half }: { x: number; z: number; half?: boolean }) => {
   const { r, top } = DRUMS;
-  const plan = half ? arc(x, z, r, Math.PI / 2, 1.5 * Math.PI, ROUND / 2) : ring(x, z, r, ROUND);
+  const plan = half ? arc(x, z, r, Math.PI / 2, 1.5 * Math.PI, 8) : ring(x, z, r, 16);
   swept(s.of('bunker', 0.85), plan, [
     [0.14, 0],
-    [0.1, 0.8],
-    [-0.02, 1.9],
+    [0.05, 1.8],
     [-0.3, 2],
   ]);
-  palisade(s, plan, { y0: 1.8, y1: top - 0.6, r: 0.24, inset: 0.18 });
+  palisade(s, plan, { y0: 1.8, y1: top - 0.6, r: 0.3, inset: 0.24 });
   band(s, plan, 2.6, 0.07);
   band(s, plan, 5, 0.07);
   cone(s, plan, [x, z], top - 0.7, 0.5, 2.1);
@@ -130,7 +132,7 @@ export const tower = (s: Stuff, t: Tower) => {
     [0.04, 1.5],
     [-0.3, 1.6],
   ]);
-  palisade(s, round, { y0: 1.4, y1: top - 0.35, r: 0.22, inset: 0.18 });
+  palisade(s, round, { y0: 1.4, y1: top - 0.35, r: 0.27, inset: 0.22 });
   band(s, round, 2.2, 0.05);
   band(s, round, 3.9, 0.05);
   // The floor's beams' ends under it.
@@ -151,7 +153,7 @@ export const tower = (s: Stuff, t: Tower) => {
   ]);
   lid(s.of('wood', 0.75), [...round, ...placed(t, [[-r, -r, 0, 0]])], top + 0.002);
   const wall = front(t, w - r);
-  palisade(s, wall, { y0: top, y1: top + rail - 0.06, r: 0.15, inset: thick / 2, point: 0.2 });
+  palisade(s, wall, { y0: top, y1: top + rail - 0.06, r: 0.19, inset: thick / 2, point: 0.2 });
   band(s, wall, top + 0.62, -0.01, 0.07);
   const p = r - thick / 2;
   for (const [a, b] of [
@@ -168,7 +170,7 @@ export const tower = (s: Stuff, t: Tower) => {
     );
   }
   const [x, , z] = to([0, 0, 0]);
-  cone(s, ring(x, z, r, 20), [x, z], eaves + 0.06, 0.55, 2.6);
+  cone(s, ring(x, z, r, 16), [x, z], eaves + 0.06, 0.55, 2.6);
   const f = to([0, top + 0.5, r + 0.02]);
   const face = frame(f, Math.atan2(t.b[0], t.b[1]) + Math.PI);
   skull(s, ([a, b, c]) => face([a, b, -c]), 1.15);

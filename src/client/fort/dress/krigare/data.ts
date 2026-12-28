@@ -10,29 +10,26 @@ import type { Air } from '../types';
 const TINTS: Record<Tint, Vec3> = {
   ...TINT,
   /** Great weathered planks and logs, over dark field stone. */
-  wall: [0.62, 0.52, 0.43],
-  bunker: [0.52, 0.5, 0.5],
+  wall: [0.84, 0.71, 0.59],
+  bunker: [0.72, 0.69, 0.7],
   brick: [0.56, 0.44, 0.35],
-  render: [0.6, 0.47, 0.36],
+  render: [0.8, 0.63, 0.49],
   /** Black iron. */
   iron: [0.42, 0.41, 0.42],
   /** Mud, the hunting ground's moss, its stone. */
-  yard: [0.5, 0.42, 0.36],
-  earth: [0.42, 0.4, 0.32],
+  yard: [0.62, 0.53, 0.46],
+  earth: [0.55, 0.52, 0.42],
   rock: [0.6, 0.58, 0.62],
   /** Blood-red leaves; dyed hide, then raw. */
-  olive: [0.4, 0.1, 0.08],
+  olive: [0.56, 0.13, 0.1],
   rust: [0.42, 0.12, 0.09],
   sack: [0.55, 0.42, 0.29],
-  wood: [0.62, 0.45, 0.32],
+  wood: [0.92, 0.69, 0.51],
   room: [0.55, 0.42, 0.32],
 };
-/** Its own: turf on the roofs, old bone. */
-export const TURF = 0;
-export const BONE = 1;
-
 export const AIR: Air = {
-  tints: [...Object.values(TINTS), [0.26, 0.3, 0.17], [0.95, 0.88, 0.72]],
+  // Its own, the last: turf on the roofs.
+  tints: [...Object.values(TINTS), [0.36, 0.41, 0.25]],
   sun: { dir: FORT.sun.dir, color: [0.4, 0.42, 0.56] },
   sky: [
     [0.018, 0.014, 0.036],

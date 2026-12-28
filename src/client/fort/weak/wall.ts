@@ -231,7 +231,8 @@ export const standing = (s: Stuff, weak: Weak, n: number) => {
     FOOT.map(([o, h]) => [o, h * 1.5] as const),
   );
   // Mortar smeared over old joints: someone patched it.
-  const pale = s.of('render', 1.02, TEX.CONCRETE);
+  // Of a dress's own wall, a little fresher.
+  const pale = s.dress.cloth ? s.of('wall', 1.1) : s.of('render', 1.02, TEX.CONCRETE);
   for (const [z, y, a, b] of [
     [z0 + 0.34, 1.8, 0.22, 0.13],
     [z1 - 0.26, 1.12, 0.17, 0.12],

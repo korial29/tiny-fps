@@ -6,10 +6,14 @@ const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const views = {
   // The officer's building from the yard; the watchtower over the cracked wall; that wall from outside, its
   // weak spot between two pulses; the east yard, the towers and the hall from over the barracks' roof.
-  dressHall: free([7, 1.6, 4.5], [19, 4.6, -15], 80),
-  dressTower: free([20.5, 1.6, 8], [32, 5, 15], 75),
-  dressWall: { ...free([46.5, 1.6, 9.5], [35, 3.4, -1], 78), weak: { pulse: 0 } },
-  dressWide: free([-16, 11, 27], [17, 3.5, -4], 72),
+  dressHall: free([10.5, 1.6, 0], [20, 5.2, -17], 85),
+  dressTower: free([21, 1.6, 10], [32, 5.2, 14.6], 75),
+  dressWall: { ...free([40.6, 1.6, 1.3], [34, 2.7, -2.6], 85), weak: { pulse: 0 } },
+  dressWide: free([-3, 10, 17], [22, 3.4, -8], 78),
+  // The lorry's and the crate's boxes, close.
+  dressProps: free([19.5, 1.6, 12.5], [14.2, 1.1, 6.5], 75),
+  dressCrate: free([27.5, 1.6, 4], [31.4, 0.8, 0], 75),
+  dressLamp: free([19, 1.7, -9.5], [19, 3.6, -13], 60),
 };
 const held = holder => ({
   ...fort,

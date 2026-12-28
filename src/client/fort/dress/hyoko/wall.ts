@@ -1,7 +1,7 @@
 // The Hyoko's curtain wall, its drums and its watchtowers (yagura): plaster in timber on fitted stone, under
 // tiles and snow. The lamps' heads and pivots stay the first fort's.
 import type { Stretch } from '../../../../shared/fort/curtain';
-import { DRUMS, TOWERS, WALL } from '../../../../shared/fort/data';
+import { CRACKED, DRUMS, TOWERS, WALL } from '../../../../shared/fort/data';
 import type { Tower } from '../../../../shared/fort/towers';
 import { towerTo } from '../../../../shared/fort/towers';
 import { arc, lid, ring, roundBox, swept, tube } from '../../../shape/rounded';
@@ -14,13 +14,17 @@ import { FOOT, ROUND } from '../../data';
 import type { Face } from '../../house';
 import type { Stuff } from '../../stuff';
 import { front, placed } from '../../towers';
-import { onFace, paced } from '../walls';
+import { onFace, paced, upright } from '../walls';
 import { snowInk } from './data';
 import { ridge, tiled } from './roofs';
 
 /** How far the coping hangs out, over a man's head; the west wall's less, over the climb's cornice. */
 const HANG = 0.46;
 const CLIMB = 0.17;
+
+/** The beam along a face, over a man's head. */
+const tie = (s: Stuff, at: Face, a: number, b: number) =>
+  slab({ ...s.of('wood', 0.8), to: onFace(at) }, [a, 4.55, -0.02], [b, 4.75, 0.07], 0.03);
 
 export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
   const x = along === 'x';
@@ -64,6 +68,9 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
       rod(iron, P(d, top + 0.3, 0.1 * e), P(d + 0.1 * e, top + 0.86, 0.34 * e), 0.035, 3, 0);
     }
   }
+  for (const way of [-1, 1] as const) {
+    tie(s, { x, f: c + way * 0.5, way }, a, b);
+  }
   if (y !== 0) {
     return;
   }
@@ -88,12 +95,19 @@ export const stretch = (s: Stuff, { along, c, a, b, y }: Stretch) => {
     for (let i = 0; i < n; i++) {
       const u = a + ((b - a) * (i + 0.5)) / n;
       if (!hidden(u)) {
-        slab(k, [u - 0.13, 0.9, -0.02], [u + 0.13, top - 0.35, 0.09], 0.03);
+        upright(k, () => slab(k, [u - 0.13, 0.9, -0.02], [u + 0.13, top - 0.35, 0.09], 0.03));
       }
     }
-    slab(k, [a, 4.55, -0.02], [b, 4.75, 0.07], 0.03);
   }
 };
+
+/** The drift goes on, low, before the cracked stretch. */
+export const drift = (_: number[], s: Stuff) =>
+  swept(s.own(...snowInk), roundBox(WALL.half, WALL.out, CRACKED.z0, CRACKED.z1, 0), [
+    [0.3, 0],
+    [0.23, 0.05],
+    [0.16, 0.09],
+  ]);
 
 /** The drums: stone, a plastered head, a round tiled hat. */
 export const drum = (s: Stuff, { x, z, half }: { x: number; z: number; half?: boolean }) => {
@@ -226,6 +240,7 @@ export const yagura = (s: Stuff, t: Tower) => {
       [1, r - 0.02, eaves + 2],
     ],
     step: 0.45,
+    closed: r - 0.02,
   });
   ridge(s, [x - 1, eaves + 2.05, z], [x + 1, eaves + 2.05, z], 0.13);
 };

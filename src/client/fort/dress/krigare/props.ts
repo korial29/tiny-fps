@@ -9,8 +9,8 @@ import type { Piece } from '../../props/piece';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
 import { glowing } from '../walls';
-import { BONE, COALS, FLAME } from './data';
-import { skull } from './logs';
+import { COALS, FLAME } from './data';
+import { bone, skull } from './logs';
 
 /** A cage of stakes in iron, what is in it lost in the dark. */
 export const cage = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
@@ -55,8 +55,8 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
     rod(timber, [x, R, -b + 0.05], [x, R, b - 0.05], 0.09, 7);
     for (const e of [-1, 1]) {
       const z = (o: number) => e * (b - o);
-      rod(timber, [x, R, z(0.3)], [x, R, z(0.1)], R - 0.04, 16);
-      rod(iron, [x, R, z(0.32)], [x, R, z(0.12)], R, 16);
+      rod(timber, [x, R, z(0.3)], [x, R, z(0.1)], R - 0.04, 14);
+      rod(iron, [x, R, z(0.32)], [x, R, z(0.12)], R, 14);
       rod(iron, [x, R, z(0.12)], [x, R, z(0)], 0.16, 8, 0.1);
       slab(
         { ...iron, w: iron.w - 0.2 },
@@ -84,10 +84,10 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   // The stakes and rails of its sides.
   for (const e of [-1, 1]) {
     const z = e * (b - 0.2);
-    for (let i = 0; i <= 8; i++) {
-      const x = -a + 0.15 + ((l - 0.8) * i) / 8;
+    for (let i = 0; i <= 6; i++) {
+      const x = -a + 0.15 + ((l - 0.8) * i) / 6;
       const y = 1.75 + 0.16 * chance(at[0] + i, at[1], e);
-      rod(timber, [x, 0.85, z * 0.9], [x, y, z], 0.055, 5, 0.03);
+      rod(timber, [x, 0.85, z * 0.9], [x, y, z], 0.06, 4, 0.035);
     }
     for (const y of [1.15, 1.55]) {
       tube(
@@ -107,7 +107,7 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
   const raw: Ink = { ...s.of('sack', 0.6, TEX.HIDE), to };
   block(raw, [-a + 0.12, 0.9, -b + 0.36], [0.4, h - 0.22, b - 0.36], 0.4, 0.5, 4);
   block(hide, [-0.35, 0.9, -b + 0.33], [a - 0.7, h - 0.02, b - 0.33], 0.45, 0.6, 4);
-  for (const x of [-a + 0.9, -a + 1.9, 0.5, a - 1.5]) {
+  for (const x of [-a + 1.2, 0.3, a - 1.5]) {
     const y = x < -0.2 ? h - 0.2 : h;
     tube(
       { ...s.of('wood', 0.45, TEX.FABRIC), to },
@@ -119,12 +119,12 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
         [x, y - 0.5, b - 0.32],
         [x, 1, b - 0.3],
       ],
-      0.035,
-      5,
+      0.04,
+      4,
     );
   }
   // Tusks lashed along its side, the skull at its head.
-  const bone: Ink = { ...s.own(BONE, 0.6, TEX.WALL), to };
+  const tusk = bone(s, 0.6, to);
   for (const e of [-1, 1]) {
     const z = e * (b - 0.1);
     const path: Vec3[] = [
@@ -135,7 +135,7 @@ export const cart = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
     ];
     path
       .slice(1)
-      .forEach((q, i) => rod(bone, path[i], q, 0.1 * (1 - i / 3.4), 7, 0.1 * (1 - (i + 1) / 3.4)));
+      .forEach((q, i) => rod(tusk, path[i], q, 0.1 * (1 - i / 3.4), 7, 0.1 * (1 - (i + 1) / 3.4)));
   }
   const head = frame([a - 0.62, 1.75, 0], -Math.PI / 2);
   skull(s, ([x, y, z]) => to(head([x, y, -z])), 0.95);
@@ -159,31 +159,30 @@ export const brazier = (_: number[], s: Stuff, to: (p: Vec3) => Vec3, back: numb
     [-0.24, 0.14],
     [0, 0.25],
   ]) {
-    const round = Array.from({ length: 11 }, (_v, i): Vec3 => {
-      const e = (i * 2 * Math.PI) / 10;
+    const round = Array.from({ length: 9 }, (_v, i): Vec3 => {
+      const e = (i * 2 * Math.PI) / 8;
       return [r * Math.cos(e), y, r * Math.sin(e)];
     });
-    tube(iron, round, 0.022, 5);
+    tube(iron, round, 0.022, 3);
   }
-  for (let i = 0; i < 8; i++) {
-    const e = (i * 2 * Math.PI) / 8;
+  for (let i = 0; i < 6; i++) {
+    const e = (i * 2 * Math.PI) / 6;
     const [c, q] = [Math.cos(e), Math.sin(e)];
-    rod(iron, [0.13 * c, -0.26, 0.13 * q], [0.27 * c, 0.05, 0.27 * q], 0.018, 4);
+    rod(iron, [0.13 * c, -0.26, 0.13 * q], [0.27 * c, 0.05, 0.27 * q], 0.02, 3);
   }
-  glowing(iron, COALS, k => rod(k, [0, -0.22, 0], [0, -0.02, 0], 0.13, 8, 0.2));
-  for (let i = 0; i < 5; i++) {
-    const e = i * 2.4;
+  glowing(iron, COALS, k => rod(k, [0, -0.22, 0], [0, -0.02, 0], 0.13, 6, 0.2));
+  for (let i = 0; i < 4; i++) {
+    const e = i * 2.1;
     const [c, q] = [Math.cos(e), Math.sin(e)];
     const d = i ? 0.09 : 0;
     const tall = i ? 0.16 + 0.05 * (i % 3) : 0.36;
     glowing(iron, i ? COALS.map((v, j) => (v + FLAME[j]) / 2) : FLAME, k => {
-      rod(k, [d * c, -0.05, d * q], [d * 1.2 * c, 0.05, d * 1.2 * q], 0.05, 6, 0.075);
       rod(
         k,
-        [d * 1.2 * c, 0.05, d * 1.2 * q],
+        [d * 1.2 * c, -0.02, d * 1.2 * q],
         [d * 0.7 * c, 0.05 + tall, d * 0.7 * q],
         0.075,
-        6,
+        5,
         0,
       );
     });
@@ -195,25 +194,25 @@ export const redleaf = (_: number[], s: Stuff, [x, y, z]: Vec3, h: number) => {
   const c = (k: number) => chance(x, z, k + 60);
   const bark = s.of('wood', 0.32);
   const fork: Vec3 = [x + h * 0.06 * (c(1) - 0.5), y + h * 0.42, z + h * 0.06 * (c(2) - 0.5)];
-  rod(bark, [x, y - 0.5, z], fork, h * 0.05, 5, h * 0.03);
-  for (let i = 0; i < 3; i++) {
-    const e = (i * 2 * Math.PI) / 3 + 6 * c(3);
+  rod(bark, [x, y - 0.5, z], fork, h * 0.05, 4, h * 0.03);
+  // Seen from the strip and over the wall alone: two clouds.
+  const near = y > -3;
+  for (let i = 0; i < (near ? 2 : 1); i++) {
+    const e = i * Math.PI + 6 * c(3);
     const d = h * (0.13 + 0.07 * c(4 + i));
     const o: Vec3 = [x + d * Math.cos(e), y + h * (0.6 + 0.2 * c(7 + i)), z + d * Math.sin(e)];
-    rod(bark, fork, o, h * 0.022, 4, h * 0.012);
-    const r = h * (0.17 + 0.06 * c(10 + i));
+    rod(bark, fork, o, h * 0.026, 3, h * 0.012);
+    const r = h * ((near ? 0.21 : 0.27) + 0.06 * c(10 + i));
     // A cloud of leaves, leaning its own way.
     const lean = 0.5 * (c(16 + i) - 0.5);
     const cloud: Ink = {
       ...s.of('olive', 0.75 + 0.4 * c(13 + i), TEX.STONE),
       to: ([a, b, q]) => [o[0] + a + lean * b, o[1] + b, o[2] + q],
     };
-    swept(cloud, ring(0, 0, r, 7), [
+    swept(cloud, ring(0, 0, r, 6), [
       [-r, -0.5 * r],
-      [-0.22 * r, -0.36 * r],
-      [0.05 * r, 0.02 * r],
-      [-0.3 * r, 0.5 * r],
-      [-r, 0.72 * r],
+      [0, 0],
+      [-r, 0.7 * r],
     ]);
   }
 };

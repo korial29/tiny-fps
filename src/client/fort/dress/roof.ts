@@ -75,9 +75,10 @@ export const ribs = (
   rows: readonly Row[],
   step: number,
   r: number,
-  sides: readonly number[] = [0, 1, 2, 3],
+  on: readonly number[] = [0, 1, 2, 3],
+  sides = 4,
 ) => {
-  for (const side of sides) {
+  for (const side of on) {
     const [a, b] = [at(q, side, 0, rows[0]), at(q, side, 1, rows[0])];
     const j = side % 2 ? 2 : 0;
     const l = Math.abs(b[j] - a[j]);
@@ -94,7 +95,7 @@ export const ribs = (
         path.push(at(q, side, t, row));
       }
       if (path.length > 1) {
-        tube(k, path, r, 4);
+        tube(k, path, r, sides);
       }
     }
   }

@@ -35,8 +35,8 @@ const CLOTH: Record<Tint, number> = {
 export interface Stuff {
   /** The faction's dress of the fort (dress/). */
   dress: Dress;
-  /** An ink of the dress's own tint `i`, after TINT's. */
-  own: (i: number, light: number, tex: number, to?: (p: Vec3) => Vec3) => Ink;
+  /** An ink of the dress's own tint, after TINT's: the one place the shader's sixteen leave. */
+  own: (light: number, tex: number, to?: (p: Vec3) => Vec3) => Ink;
   /** An ink of the tint at `light` (0 to 2, 1 its own). */
   of: (t: Tint, light?: number, tex?: number, to?: (p: Vec3) => Vec3) => Ink;
 }
@@ -44,10 +44,11 @@ export interface Stuff {
 /** `pal`: the map's palette, whose order a dress's keeps. */
 export const stuffOf = (out: number[], pal: Vec3[], dress: Dress = TERRAN): Stuff => ({
   dress,
-  own: (i, light, tex, to) => ({
+  own: (light, tex, to) => ({
     out,
     tex,
-    w: 2 * (Object.keys(TINT).length + i) + Math.min(light, 1.99),
+    // The palette opens with white.
+    w: 2 * (Object.keys(TINT).length + 1) + Math.min(light, 1.99),
     to,
   }),
   // lightOf() packs a light of 1.

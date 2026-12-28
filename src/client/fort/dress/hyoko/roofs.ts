@@ -21,18 +21,20 @@ export const tiled = (
     out,
     lift,
     rows,
-    step = 0.62,
-  }: { y: number; out: number; lift: number; rows: Row[]; step?: number },
+    step = 0.8,
+    closed = 0.1,
+  }: { y: number; out: number; lift: number; rows: Row[]; step?: number; closed?: number },
 ) => {
   const [tile, dark] = [s.of('iron', 1), s.of('wood', 0.7)];
   const slope: Row[] = [[-out, -out, y + 0.2, lift], ...rows];
   const under: Row[] = [
+    [closed, closed, y + 0.3],
     [0.1, 0.1, y + 0.12],
     [-out + 0.12, -out + 0.12, y, lift],
     [-out, -out, y + 0.03, lift],
     slope[0],
   ];
-  hip(q, [...under, ...slope.slice(1)], (_, r) => (r < 3 ? dark : tile), 8);
+  hip(q, [...under, ...slope.slice(1)], (_, r) => (r < 4 ? dark : tile), 8);
   // Snow from a little over the eave.
   const [a, b] = slope;
   const k = BARE / Math.max(0.6, out + b[1]);

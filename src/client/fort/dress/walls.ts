@@ -1,7 +1,7 @@
 // What the dresses' buildings share: a storey's faces with their openings, bands round them, posts.
 import type { House } from '../../../shared/fort/houses';
 import type { Vec3 } from '../../mesh';
-import { swept } from '../../shape/rounded';
+import { patch, swept } from '../../shape/rounded';
 import type { Rim } from '../../shape/rounded';
 import type { Ink } from '../../yard/kit';
 import { cornersOf, face, on, opening, planOf, sidesOf } from '../house';
@@ -57,6 +57,26 @@ export const onFace =
   (at: Face) =>
   ([s, y, o]: Vec3): Vec3 =>
     on(at, s, y, o);
+
+/** A flat strip on a face, `o` out of it. */
+export const strip = (
+  k: Ink,
+  [x0, y0]: [number, number],
+  [x1, y1]: [number, number],
+  o: number,
+) => {
+  const v = (x: number, y: number) => [[x, y, o] as Vec3, [0, 0, 1] as Vec3, x, y] as const;
+  patch(k, [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)]);
+};
+
+/** The grain of what `draw` puts out turned upright. */
+export const upright = ({ out }: Ink, draw: () => void) => {
+  const from = out.length;
+  draw();
+  for (let i = from; i < out.length; i += 10) {
+    [out[i + 6], out[i + 7]] = [out[i + 7], out[i + 6]];
+  }
+};
 
 /** An outline walked in even steps: points, their way out. */
 export const paced = (plan: readonly Rim[], step: number): Rim[] => {

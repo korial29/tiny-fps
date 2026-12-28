@@ -11,7 +11,7 @@ import type { Face } from '../../house';
 import { chance } from '../../stuff';
 import type { Stuff } from '../../stuff';
 import type { Row } from '../roof';
-import { bays, beam, glowing, onFace, plinth, shell } from '../walls';
+import { bays, beam, glowing, onFace, plinth, shell, strip, upright } from '../walls';
 import { PAPER } from './data';
 import { ridge, tiled } from './roofs';
 
@@ -25,15 +25,22 @@ const screen = (s: Stuff, at: Face, a: number, b: number, y0: number, y1: number
   glowing(
     timber,
     PAPER.map(c => c * k),
-    ink => slab(ink, [a, y0, -0.05], [b, y1, 0.03], 0.01),
+    ink => strip(ink, [a, y0], [b, y1], 0.02),
   );
   const n = Math.max(2, Math.round((b - a) / 0.45));
-  for (let i = 0; i <= n; i++) {
+  for (let i = 1; i < n; i++) {
     const x = a + ((b - a) * i) / n;
-    slab(timber, [x - 0.025, y0, 0], [x + 0.025, y1, 0.06], 0.01);
+    strip(timber, [x - 0.025, y0], [x + 0.025, y1], 0.035);
   }
-  for (const y of [y0, (2 * y0 + y1) / 3, (y0 + 2 * y1) / 3, y1]) {
-    slab(timber, [a - 0.03, y - 0.03, 0], [b + 0.03, y + 0.03, 0.06], 0.01);
+  for (const y of [(2 * y0 + y1) / 3, (y0 + 2 * y1) / 3]) {
+    strip(timber, [a, y - 0.025], [b, y + 0.025], 0.04);
+  }
+  // Its frame, that stands out.
+  for (const y of [y0, y1]) {
+    slab(timber, [a - 0.05, y - 0.05, 0], [b + 0.05, y + 0.05, 0.08], 0.02);
+  }
+  for (const x of [a, b]) {
+    slab(timber, [x - 0.05, y0, 0], [x + 0.05, y1, 0.08], 0.02);
   }
 };
 
@@ -64,7 +71,7 @@ export const palace = (s: Stuff, h: House): true => {
       [3.5, 6.6],
     ]) {
       if (!open(y0, y1, -0.1) || !open(y0, y1, 0)) {
-        slab(k, [p - 0.11, y0, -0.02], [p + 0.11, y1, 0.1], 0.03);
+        upright(k, () => slab(k, [p - 0.11, y0, -0.02], [p + 0.11, y1, 0.1], 0.03));
       }
       if (!open(y0, y1, 0.25) && chance(i, y0) < 0.62) {
         const up = y0 > 3;

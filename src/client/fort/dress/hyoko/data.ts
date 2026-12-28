@@ -11,25 +11,24 @@ const TINTS: Record<Tint, Vec3> = {
   ...TINT,
   /** Lime plaster, over a base of dark fitted stone. */
   wall: [0.6, 0.63, 0.68],
-  bunker: [0.42, 0.46, 0.54],
+  bunker: [0.66, 0.72, 0.82],
   brick: [0.62, 0.62, 0.64],
   render: [0.66, 0.67, 0.68],
   /** Glazed tiles, blue and black. */
   iron: [0.3, 0.34, 0.42],
   /** Trodden snow, then the deep one. */
-  yard: [0.48, 0.54, 0.64],
-  earth: [0.5, 0.57, 0.68],
+  yard: [0.4, 0.45, 0.54],
+  earth: [0.36, 0.41, 0.5],
   rock: [0.74, 0.84, 1],
   /** Frosted needles, red lacquer, straw, dark timber. */
   olive: [0.2, 0.3, 0.28],
   rust: [0.46, 0.09, 0.07],
   sack: [0.6, 0.5, 0.33],
-  wood: [0.36, 0.27, 0.22],
+  wood: [0.46, 0.34, 0.28],
   room: [0.6, 0.52, 0.4],
 };
 /** Its own: fresh snow on what stands. */
-export const SNOW = 0;
-export const snowInk = [SNOW, 1, TEX.WALL] as const;
+export const snowInk = [1, TEX.WALL] as const;
 
 export const AIR: Air = {
   tints: [...Object.values(TINTS), [0.7, 0.78, 0.92]],

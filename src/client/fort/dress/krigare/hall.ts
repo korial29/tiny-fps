@@ -12,9 +12,8 @@ import { cornersOf, inside } from '../../house';
 import type { Stuff } from '../../stuff';
 import { hip, ribs } from '../roof';
 import type { Row } from '../roof';
-import { beam, onFace, plinth, shell } from '../walls';
+import { beam, onFace, plinth, shell, upright } from '../walls';
 import { bays } from '../walls';
-import { TURF } from './data';
 import { prow, skull } from './logs';
 
 /** The logs laid one on the other: how thick, how far each bulges. */
@@ -27,9 +26,8 @@ const laidUp = (y0: number, y1: number): Profile => {
       const y = y0 + i * h;
       return [
         [0, y],
-        [0.09, y + h * 0.2],
-        [0.12, y + h * 0.5],
-        [0.09, y + h * 0.8],
+        [0.11, y + h * 0.28],
+        [0.11, y + h * 0.72],
       ] as const;
     }).flat(),
     [0, y1],
@@ -62,7 +60,8 @@ export const hall = (s: Stuff, h: House): true => {
   }
   for (const { at, p, open } of bays(h, 3.4)) {
     if (!open(0, 3.3, -1.55) && !open(3.6, 6.6, -1.55)) {
-      slab({ ...timber, to: onFace(at) }, [p - 0.17, 0.95, 0], [p + 0.17, 6.5, 0.2], 0.07);
+      const k = { ...timber, to: onFace(at) };
+      upright(k, () => slab(k, [p - 0.17, 0.95, 0], [p + 0.17, 6.5, 0.2], 0.07));
     }
   }
   const half = (h.z1 - h.z0) / 2;
@@ -77,13 +76,13 @@ export const hall = (s: Stuff, h: House): true => {
     [0.1, 0.1, 6.95],
     [-GABLE + 0.05, -OVER + 0.1, 5.88],
   ];
-  const [shingle, turf] = [s.of('wood', 0.62), s.own(TURF, 0.9, TEX.STONE)];
+  const [shingle, turf] = [s.of('wood', 0.62), s.own(0.9, TEX.STONE)];
   hip(
     h,
     [...under, ...slope],
     (side, r) =>
       side % 2 ? (r < 2 ? timber : undefined) : r < 2 ? timber : r === 2 ? shingle : turf,
-    10,
+    6,
   );
   // The gables, set back under the roof: upright boards, a skull each.
   const mid = (h.z0 + h.z1) / 2;
@@ -133,6 +132,7 @@ export const hall = (s: Stuff, h: House): true => {
     2.3,
     0.09,
     [0, 2],
+    3,
   );
   const { x0, x1 } = h;
   for (const w of [-1, 1]) {

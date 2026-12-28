@@ -5,7 +5,7 @@ import type { Dress } from '../types';
 import { AIR, AURORA, CLOTH } from './data';
 import { palace } from './palace';
 import { chest, lantern, sled } from './props';
-import { drum, stretch, yagura } from './wall';
+import { drift, drum, stretch, yagura } from './wall';
 import { frosted } from './snow';
 
 const HYOKO: Dress = {
@@ -20,5 +20,6 @@ const HYOKO: Dress = {
   props: { truck: sled, crate: chest },
   lamp: lantern,
   tree: frosted,
+  more: drift,
 };
 export default HYOKO;

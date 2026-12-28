@@ -133,8 +133,19 @@ before leaving; samples for the user to pick from.
   and by a shadow map of the still scenery seen from the lamp's rim, one of `MAX_SHADOWS` a lamp in view (three of
   the four). A body casts no shadow there, since none hides the player. They are not among the 16 `MAX_LIGHTS`: the
   yard's 13 lamps and the shots' three keep their places. The dazzle at the lens shows while the player's feet are in the pool.
-- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone, then 7 a
-  searchlight. Screen:
+- The weak spots: `src/shared/weak/`: the numbers (`data.ts`), each one's brush and state (`state.ts`) and what opens
+  one (`index.ts`). `build()` adds a brush a weak spot after the map's own and its state in `World.weak`;
+  open, the brush is off the grid (`setSolid()`), so bodies, rays, probes and blasts all follow. A line of sight
+  (`hidden(…, true)`: the senses, the pools) goes through a closed window; a guard's bot does not shoot through it.
+  The host's side is `src/shared/room/weak.ts`: `bash()` for a swing of any class, `burstOn()` and `pierced()` for shots and
+  blasts, and the text `{ t: 'weak', k, kind, at, open? }` at each blow and at the break. The page plays the
+  player's own blows ahead, after the snapshot's state (`predict.ts`); a shot's break waits for the host. The page reads
+  `Predictor.weak()`. The bots' map is built once with all of them open; a closed one bars its own floors (`barred()`).
+- Placing a weak spot: a box that fills its opening flush with the wall, 0.3 to 1 m thick, 1 m from the next. An
+  opening to walk through is 1.2 m wide at least and 1.9 m high (1 m crouched, for a grate). A window's sill is at most
+  1.4 m over the floor on the side he strikes from (`LOW_H` + `ARM_UP`), or a crouched blow misses it. Eight at most.
+- Wire: `src/shared/protocol/infiltration.ts`, at the end of this mode's frames alone: 7 bytes, 7 a searchlight, 1 a
+  weak spot, and a last byte that counts both. Screen:
   `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.
 - Choices the rules above left open: the officer and his bodyguards turn to a noise but do not leave
   their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the

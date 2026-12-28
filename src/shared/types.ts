@@ -218,9 +218,10 @@ export const MODE = {
 
 /**
  * Which side of the player a wall or a ledge is on (PlayerState.wall). In the air it is the side
- * of the last wall-run or hang, which does not catch the player again until he lands.
+ * of the last wall-run or hang, which does not catch the player again until he lands. CEILING, with
+ * MODE.CLING alone: the caves' brood hangs under one (physics/ceiling.ts).
  */
-export const SIDE = { NONE: 0, EAST: 1, WEST: 2, SOUTH: 3, NORTH: 4 } as const;
+export const SIDE = { NONE: 0, EAST: 1, WEST: 2, SOUTH: 3, NORTH: 4, CEILING: 5 } as const;
 
 /** Bits of PlayerState.ev: what happened in the last step. */
 export const EV = {

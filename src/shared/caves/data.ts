@@ -52,3 +52,12 @@ export const SQUAD: readonly Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>
   { role: ROLE.MARINE, tone: 3, hair: 2 },
   { role: ROLE.MARINE, body: 1, tone: 1, hair: 0 },
 ];
+
+/**
+ * The brood on the walls and the ceiling (docs/CAVES.md "Walls and ceiling"). SHARE of its xenomorphs up are
+ * there or on their way at once, one at least. WARN ticks before it comes off the ceiling the page is told;
+ * GAP ticks at least between two that come down on him, off a ceiling or a wall.
+ */
+export const ALOFT = { SHARE: 1 / 3, WARN: TICK_HZ / 2, GAP: 1.5 * TICK_HZ };
+/** Those that wait still in the lairs of ambushes yet to start: how many at once, and how near he is, metres. */
+export const LAIN = { MOST: 4, NEAR: 45 };

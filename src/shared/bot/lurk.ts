@@ -269,7 +269,9 @@ export class Lurk {
     const d = flat(p.x, p.z, q.x, q.z);
     const yaw = toward(p.x, p.z, q.x, q.z);
     const hurt = p.hp < this.hp;
-    if ((d < LEAP || (hurt && d < 2 * LEAP)) && q.y < p.y + 0.5) {
+    // The caves' brood comes down on him one at a time (Sight.brood).
+    const may = s.brood?.leaps !== false;
+    if (may && (d < LEAP || (hurt && d < 2 * LEAP)) && q.y < p.y + 0.5) {
       [this.phase, this.since] = ['leap', t];
       // Its look's heading away from the wall, the pitch up off it: out at him, and down.
       return { keys: JUMP, yaw, pitch: LEAP_PITCH };
@@ -326,6 +328,17 @@ export class Lurk {
   drops(w: World, p: PlayerState): boolean {
     this.dropping &&= !p.ground;
     return this.dropping && p.mode === MODE.AIR && floorAt(w, p.x, p.z, p.y) > w.def.floor;
+  }
+
+  /** On the wall it holds to already, waiting for `prey`: a lair's of the caves (caves/stalk.ts). */
+  watch(p: PlayerState, prey: number, t: number): void {
+    [this.phase, this.since, this.prey, this.hp] = ['wait', t, prey, p.hp];
+    [this.dashed, this.over] = [false, false];
+  }
+
+  /** Whether it leapt off its wall this tick. */
+  leaps(t: number): boolean {
+    return this.phase === 'leap' && this.since === t;
   }
 
   /** Whether it is about an ambush or a flight up a wall: the goal and the way wait. */

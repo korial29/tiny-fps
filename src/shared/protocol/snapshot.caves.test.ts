@@ -27,6 +27,8 @@ const caves: CavesWire = {
   held: true,
   scene: 2,
   t: 479,
+  diver: 12,
+  dive: 30,
 };
 const PARTS: Partial<Snapshot>[] = [
   {},

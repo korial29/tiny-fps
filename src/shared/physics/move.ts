@@ -12,7 +12,7 @@ import { MAX_PITCH } from '../constants/core';
 import { SLOW_SPEED } from '../constants/guns';
 import { DAZE_SPEED, DAZE_TICKS, GUARD_PACE } from '../constants/blade';
 import { guarding } from '../gun/guard';
-import { KEY, MODE } from '../types';
+import { KEY, MODE, SIDE } from '../types';
 import type { Input, PlayerState } from '../types';
 import { KITS } from '../kit';
 import type { Kit } from '../kit';
@@ -24,6 +24,7 @@ import { cap } from './control';
 import type { Ctl } from './control';
 import { hang, climb } from './ledge';
 import { cling } from './wall';
+import { hangUnder } from './ceiling';
 import { free, wade, swim } from './modes';
 import { tow } from './tow';
 import { vault, vaultAt } from './vault';
@@ -115,7 +116,11 @@ export const move = (
     hang(p, w, c);
   }
   if (p.mode === MODE.CLING) {
-    cling(p, w, c);
+    if (p.wall === SIDE.CEILING) {
+      hangUnder(p, w, c);
+    } else {
+      cling(p, w, c);
+    }
   }
   if (p.mode === MODE.TOW || p.mode === MODE.DANGLE) {
     tow(p, w, c);

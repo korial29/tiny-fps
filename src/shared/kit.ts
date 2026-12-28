@@ -112,6 +112,8 @@ export interface Kit {
    * walls (MODE.CLING), a dash's burst that pins an enemy it reaches, acid for blood (room.ts).
    */
   xeno: boolean;
+  /** The caves' brood (docs/CAVES.md "Walls and ceiling"): its hold on a wall goes on under the ceiling. No player's. */
+  ceiling?: true;
   /** The Hunter's class identity, used for its weapons and alternate vision modes. */
   hunter?: boolean;
   /** The ninja's: his own weapons on the racks (ninja/constants.ts), none of the marine's. */

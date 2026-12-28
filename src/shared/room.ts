@@ -50,6 +50,7 @@ import { duelling } from './room/duel';
 import { driving } from './room/vehicles';
 import { flowing } from './room/flow';
 import { thinking } from './room/bots';
+import { errant } from './room/errands';
 import type { Order } from './bot/order';
 import type { Intent, Squad } from './bot/types';
 import { stepping } from './room/step';
@@ -615,12 +616,12 @@ export class Room {
   declare join: (typeof flowing)['join'];
   declare roster: (typeof flowing)['roster'];
   declare think: (typeof thinking)['think'];
-  declare recall: (typeof thinking)['recall'];
+  declare recall: (typeof errant)['recall'];
   declare steer: (typeof thinking)['steer'];
   declare surely: (typeof thinking)['surely'];
-  declare errands: (typeof thinking)['errands'];
-  declare carOf: (typeof thinking)['carOf'];
-  declare liftOf: (typeof thinking)['liftOf'];
+  declare errands: (typeof errant)['errands'];
+  declare carOf: (typeof errant)['carOf'];
+  declare liftOf: (typeof errant)['liftOf'];
   declare guide: (typeof thinking)['guide'];
   declare wanted: (typeof thinking)['wanted'];
   declare fill: (typeof thinking)['fill'];
@@ -657,6 +658,7 @@ Object.assign(
   driving,
   flowing,
   thinking,
+  errant,
   stepping,
   waving,
   receiving,

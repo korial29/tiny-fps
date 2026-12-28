@@ -37,11 +37,12 @@ export const sqrt = Math.sqrt;
 /** The length of (x, z). */
 export const len = (x: number, z: number): number => sqrt(x * x + z * z);
 
-/** The unit vector from a player toward a wall or a ledge on each SIDE. */
+/** The unit vector from a player toward a wall or a ledge on each SIDE, on the floor plane: none toward a ceiling. */
 export const TOWARD = [
   [0, 0],
   [1, 0],
   [-1, 0],
   [0, 1],
   [0, -1],
+  [0, 0],
 ];

@@ -3,10 +3,10 @@
 // in the frame of the surface it is on (ahead along it, to its right, out of it), so a floor and a
 // wall are the same sum: the trunk along the surface, each paw planted on it until its stride lifts
 // it, the limbs by two-bone IK. stance() in soldier.ts lays it over the runner's pose. No DOM.
-import { BLOW } from '../../shared/constants/health';
+import { BLOW, CEILING } from '../../shared/constants/health';
 import { PLAYER_R } from '../../shared/constants/core';
 import { TAU, TOWARD } from '../../shared/physics';
-import { MODE } from '../../shared/types';
+import { MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
@@ -35,6 +35,8 @@ import {
   MID,
   STRAY,
   NECK_UP,
+  RIGHTING,
+  TURNING,
 } from './data/fours';
 import { FOOT_TIP } from './data/limbs';
 
@@ -97,12 +99,17 @@ export const createFours = (): Fours => {
   let last: Vec3 = [0, 0, 0];
   let at: Vec3 = [0, 0, 0];
   let [look, pitch] = [0, 0];
+  /** The side it held to last (PlayerState.wall while it clings), 0 for none. */
+  let held = 0;
+  /** Whether it is in the air off a ceiling: it turns over on the way down. */
+  let falling = false;
   /** The body: the pelvis's height off the surface, the back's bend (1 gathered, -1 stretched), its sway to the side. */
   let [high, flex, bend] = [HIGH, 0, 0];
 
   const update = (p: PlayerState, dt: number, floor?: Floor) => {
     dt = clamp(dt, 0, 0.1);
     const fresh = !known || Math.hypot(p.x - last[0], p.y - last[1], p.z - last[2]) > 5;
+    const y0 = last[1];
     [last, known, at, look, pitch] = [[p.x, p.y, p.z], true, [p.x, p.y, p.z], p.yaw, p.pitch];
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
     const air = p.mode == MODE.AIR;
@@ -132,16 +139,30 @@ export const createFours = (): Fours => {
       return Math.abs(g - p.y) < 0.6 ? g : p.y;
     };
 
+    // Under a ceiling (the caves' brood, physics/ceiling.ts) its feet are not its place: onto it, off it and
+    // at each step of the rock they jump, and the body does not.
+    const [on, was] = [cling ? p.wall : SIDE.NONE, held];
+    held = on;
+    falling = air && (falling || was === SIDE.CEILING);
+    if (!fresh && (on === SIDE.CEILING || was === SIDE.CEILING)) {
+      off = sum(off, Y, y0 + p.vy * dt - p.y);
+    }
+
     // The surface: a floor under it, or the wall it clings to, the body heading up it, along it
     // or down it as the look heads on it (the user, 2026-11-16: the wall is its floor, physics.ts).
     let [St, to]: [Quat, Vec3] = [S, off];
-    if (cling) {
+    if (on === SIDE.CEILING) {
+      // The ceiling: the body heads where it looks, its back to the floor.
+      climb = reset || on !== was ? p.yaw : climb + arc(climb, p.yaw) * (1 - Math.exp(-8 * dt));
+      St = frame([-Math.cos(climb), 0, Math.sin(climb)], Y);
+      to = [0, CEILING.H, 0];
+    } else if (cling) {
       const [nx, nz] = TOWARD[p.wall];
       const N: Vec3 = [-nx, 0, -nz];
       const side: Vec3 = [-nz, 0, nx];
       const [fx, fz] = [-Math.sin(p.yaw), -Math.cos(p.yaw)];
       const way = Math.atan2(fx * side[0] + fz * side[2], fx * nx + fz * nz);
-      climb = reset ? way : climb + arc(climb, way) * (1 - Math.exp(-8 * dt));
+      climb = reset || on !== was ? way : climb + arc(climb, way) * (1 - Math.exp(-8 * dt));
       const F = of(Y, Math.cos(climb), side, Math.sin(climb));
       St = frame(cross(F, N), neg(N));
       to = [nx * PLAYER_R, MID, nz * PLAYER_R];
@@ -153,7 +174,7 @@ export const createFours = (): Fours => {
     if (fresh || (reset && sp[0] < 0.05)) {
       [S, off] = [St, to];
     } else {
-      const k = 1 - Math.exp(-12 * dt);
+      const k = 1 - Math.exp(-(falling ? RIGHTING : TURNING) * dt);
       S = slerp(S, St, k);
       off = sum(off, sum(to, off, -1), k);
     }
@@ -240,7 +261,8 @@ export const createFours = (): Fours => {
     // pelvis rises in the two flights. On a wall the trunk sways to the side with the stride instead.
     flex = cling ? 0 : g * Math.cos(TAU * (ph - 0.93)) * (1 - fly) - 0.6 * fly;
     bend = cling ? 0.2 * g * Math.cos(TAU * ph) : 0;
-    high = cling ? FLAT : HIGH + 0.05 * g * Math.cos(2 * TAU * (ph - 0.44));
+    const tall = cling ? FLAT : HIGH + 0.05 * g * Math.cos(2 * TAU * (ph - 0.44));
+    high = falling ? high + (tall - high) * (1 - Math.exp(-RIGHTING * dt)) : tall;
   };
 
   const apply = (pose: Pose): Pose => {
@@ -313,7 +335,13 @@ export const createFours = (): Fours => {
     // and a little out, turned only a little to the look.
     const aim = mul(axis(Y, look), axis(X, clamp(pitch, -1, 1) * 0.9));
     let head: Quat;
-    if (wall) {
+    if (held === SIDE.CEILING) {
+      // On its prey under it, its crown to the floor.
+      const cp = Math.cos(pitch);
+      const d: Vec3 = [-Math.sin(look) * cp, Math.min(-0.2, Math.sin(pitch)), -Math.cos(look) * cp];
+      const x = unit(cross(unit(d), sum(N, F, -0.45)));
+      head = frame(x, neg(cross(x, unit(d))));
+    } else if (wall) {
       const [d, u] = [unit(sum(F, N, 0.45)), unit(sum(N, F, -0.45))];
       head = slerp(frame(cross(d, u), neg(u)), aim, 0.25);
     } else {

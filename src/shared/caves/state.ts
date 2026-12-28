@@ -2,6 +2,7 @@
 // own steps move it on (step.ts), on the host and in his page's prediction alike, and the snapshot has the host's.
 // Read by world.ts build(): no import of world.ts at run time here.
 import type { Body } from '../physics/collision';
+import { NOBODY } from '../types';
 import type { PlayerState } from '../types';
 import type { WorldDef } from '../world';
 import { PART } from './types';
@@ -21,6 +22,9 @@ export interface CavesWire {
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
   t: number;
+  /** The one of the brood about to drop on him off the ceiling, NOBODY for none, and the ticks before it does (data.ts ALOFT.WARN). */
+  diver: number;
+  dive: number;
 }
 
 export interface CavesState extends CavesWire {
@@ -40,14 +44,16 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
     held: false,
     scene: -1,
     t: 0,
+    diver: NOBODY,
+    dive: 0,
     returns: 0,
   };
 
 /** The caves of a world as a snapshot has them. */
 export const takeCaves = (s: CavesState | undefined, wire: CavesWire | undefined): void => {
   if (s && wire) {
-    const { part, found, taken, done, held, scene, t } = wire;
-    Object.assign(s, { part, found, taken, done, held, scene, t });
+    const { part, found, taken, done, held, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, done, held, scene, t, diver, dive });
   }
 };
 

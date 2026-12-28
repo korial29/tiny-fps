@@ -6,7 +6,7 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { onChain } from '../../shared/ninja/grapple';
 import { OPEN_TICKS } from '../../shared/constants/blade';
 import { TOWARD, floored } from '../../shared/physics';
-import { FALL, MODE } from '../../shared/types';
+import { FALL, MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { damp, sway } from './spring';
 import type { Floor, Seat } from './types';
@@ -164,7 +164,10 @@ export const update = (
   me.held = hold;
   ledgeOn(me, p, dt);
   const cling = p.mode == MODE.CLING;
-  if (cling && p.wall) {
+  if (cling && p.wall === SIDE.CEILING) {
+    // All the pose is the xeno's own there (xeno/fours.ts).
+    me.wall = p.yaw;
+  } else if (cling && p.wall) {
     [me.wall, me.cn] = [Math.atan2(-dir[0], -dir[1]), dir];
     me.cph = (me.cph + dt * 1.6 * (Math.abs(p.vy) + Math.hypot(p.vx, p.vz))) % 1;
   }

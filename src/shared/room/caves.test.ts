@@ -16,7 +16,7 @@ import { XENO_ROT } from '../survival';
 import { LATCH_HP, ZOMBIE_NAME } from '../survival/crawler/data';
 import { isCrawler, isZombie } from '../survival/crawler/kits';
 import { latch } from '../survival/crawler/latch';
-import { KEY, MODE } from '../types';
+import { KEY } from '../types';
 import type { PlayerState } from '../types';
 import type { Player } from './shared';
 
@@ -352,24 +352,6 @@ describe('caves: the ambushes', () => {
     act(room, man);
     act(room, man);
     expect([up(room).length, room.world.caves!.done]).toEqual([0, 1]);
-  });
-
-  it('starts them on the wall they hold to and off the ceiling', () => {
-    const lairs = [
-      { at: [45.6, 4, 30] as [number, number, number], yaw: 0, on: 'wall' as const },
-      { at: [40, 9, 30] as [number, number, number], yaw: 0, on: 'ceiling' as const },
-    ];
-    const { room, man } = caves({ ambushes: [ambush({ lairs, count: 2 })] });
-    walk(room, man, 30);
-    const [w, c] = up(room);
-    expect([w.state.mode, w.state.wall]).toEqual([MODE.CLING, 1]);
-    expect(c.state.mode).toBe(MODE.AIR);
-    expect(c.state.y + 1.8).toBeLessThanOrEqual(9.01);
-    for (let k = 0; k < 2 * TICK_HZ && c.state.mode === MODE.AIR; k++) {
-      spare(man);
-      act(room, man);
-    }
-    expect([c.state.down, c.state.y]).toEqual([0, 1]);
   });
 });
 

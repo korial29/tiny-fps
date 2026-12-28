@@ -157,31 +157,54 @@ export const column = (s: Spot, h: number, wide: (e: number) => number, flare = 
   );
 };
 
-/** Wax run over the rim of a block whose edge is `edge` metres from `s` by the angle, down its side to the floor `h` under it. */
+/** Down each fold of a skirt, from under the one above to its foot: a share of how much further out it is, of its height. */
+const FOLD = [
+  [0.1, 0.02],
+  [0.72, 0.05],
+  [1, 0.26],
+  [1.05, 0.72],
+  [1, 0.98],
+];
+/** Metres of a block's side to a fold. */
+const FOLDS = 1.15;
+
+/**
+ * Wax run over the rim of a block whose edge is `edge` metres from `s` by the angle, down its side to the floor `h` under
+ * it, in folds one over the next, each pleated its own way (2026-12-29: in one fall, it was a smooth tub).
+ */
 export const skirt = (s: Spot, edge: (e: number) => number, h: number) => {
   const ph = s.r(1) * TAU;
+  const n = Math.max(2, Math.round(h / FOLDS));
+  const rows = [
+    [0, -0.81, 0, 0],
+    [0, -0.4, 0, 0],
+    ...Array.from({ length: n }, (_, k) => FOLD.map(([a, b]) => [k, a, b, 1])).flat(),
+  ];
   sheet(
     s,
     (u, v) => {
+      const [k, a, b, side] = rows[Math.round(v * (rows.length - 1))];
       const e = u * TAU;
-      const m = pleat(e * 5 + 0.7 * Math.sin(2 * e + ph));
-      const wave = 1 + 0.45 * Math.sin(3 * e + ph) + 0.25 * Math.sin(7 * e);
-      const t = Math.max(0, (v - 0.2) / 0.8);
-      // Over the rim, then down, thin at first and spread at its foot, as a candle's: the other way it is a mushroom.
-      const over =
-        v < 0.2
-          ? -0.75 * (1 - v / 0.2) - 0.06
-          : -0.06 + (0.08 + 0.34 * t) * m + 0.95 * t ** 1.5 * Math.max(0.5, wave);
-      const w = edge(e) + over;
-      const y = v < 0.2 ? -0.1 : -0.1 - t * (h + 0.2);
+      const wave = 1 + 0.4 * Math.sin(3 * e + ph + 0.9 * k) + 0.25 * Math.sin(7 * e + k);
+      const m = pleat(e * (4 + (k % 3)) + 1.3 * k + 0.7 * Math.sin(2 * e + ph));
+      // Thin at first and spread at its foot, as a candle's: the other way it is a mushroom.
+      const out = (t: number) => 0.95 * t ** 1.4 * Math.max(0.45, wave);
+      const over = out(k / n) + (out((k + 1) / n) - out(k / n)) * a + 0.24 * a * (m - 0.35);
+      // Each fold ends lower on a pleat than between two.
+      const hang = 0.3 * b * (m - 0.6) * Math.min(1, h / 3);
+      const y = -0.1 - ((k + b) / n) * (h + 0.2) - (k + 1 < n ? hang : 0);
       return [
-        add(s.p, [Math.cos(e) * w, y, Math.sin(e) * w]),
-        [Math.cos(e), v < 0.21 ? 1 : 0, Math.sin(e)],
-        0.5 + 0.6 * m,
+        add(s.p, [
+          Math.cos(e) * (edge(e) + (side ? over : a)),
+          side ? y : -0.1,
+          Math.sin(e) * (edge(e) + (side ? over : a)),
+        ]),
+        [Math.cos(e), b < 0.1 ? 1 : 0, Math.sin(e)],
+        (0.55 + 0.6 * m) * (b > 0.9 ? 0.7 : 1),
       ];
     },
-    48,
-    9,
+    44,
+    rows.length - 1,
   );
 };
 

@@ -51,6 +51,38 @@ describe('the xeno in a room', () => {
     Object.assign(b, { x: 20, y: 10, z: 50, yaw: Math.PI, pitch: 0, mode: MODE.GROUND, stun: 0 });
   };
 
+  it.each([
+    ['running away', ROLE.MARINE, [0.3, -1.4], EXEC.FIST],
+    ['running across', ROLE.MARINE, [1.3, 0], EXEC.FIST],
+    ['running at him', ROLE.MARINE, [0, 1.2], EXEC.FIST],
+    ['running across', ROLE.XENO, [1.3, 0], 1],
+  ])(
+    'dashes to where a foe %s stands, not to where he drew him (class %i)',
+    (_, role, by, near) => {
+      const { inner, ps } = room(role, ROLE.MARINE);
+      const [k, m] = ps;
+      face(k.state, m.state);
+      m.state.z = 49;
+      m.state.hp = GLORY_HP;
+      k.bank = m.bank = 999;
+      // Drawn late, as a client has him: he has run on since.
+      const drew = { ...m.state };
+      Object.assign(inner, { enemies: () => [drew] });
+      m.state.x += by[0];
+      m.state.z += by[1];
+      let seq = 0;
+      const step = (p: typeof k, keys: number) =>
+        inner.apply(p, { seq: ++seq, keys, yaw: p.state.yaw, pitch: 0 });
+      step(k, KEY.USE);
+      expect(k.state.lock).toBeGreaterThan(0);
+      for (let t = 0; t < GLORY_DASH; t++) {
+        step(m, KEY.FORWARD | KEY.SPRINT);
+        step(k, KEY.FORWARD | KEY.SPRINT);
+      }
+      expect(Math.hypot(k.state.x - m.state.x, k.state.z - m.state.z)).toBeCloseTo(near, 1);
+    },
+  );
+
   it('executes on E a weak foe ahead with the katana in hand: a dash, a thrust, a cut down that takes his head', () => {
     const { inner, ps, sent } = room(ROLE.MARINE, ROLE.MARINE);
     const [k, m] = ps;

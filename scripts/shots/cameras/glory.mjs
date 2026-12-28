@@ -80,3 +80,13 @@ export const gloryCrushNinja = target('marine', 'ninja', 'crush');
 export const gloryCrushHunter = target('marine', 'hunter', 'crush');
 export const gloryCrushXeno = target('marine', 'xeno', 'crush');
 export const gloryCrushByHunter = target('hunter', 'marine', 'crush');
+
+/** The same kills on a foe caught at a run: he is still drawn on his way to where the host stopped him, 1 m across and 0.5 m ahead. */
+const running = (role, foe, move, katana = false) => {
+  const t = target(role, foe, move, false, katana);
+  return { ...t, page: { ...t.page, glory: { ...t.page.glory, run: [1, 0.5] } } };
+};
+export const gloryRun = running('marine', 'marine', 'kick');
+export const gloryRunTwist = running('marine', 'marine', 'twist');
+export const gloryRunCrush = running('marine', 'marine', 'crush');
+export const gloryRunSkewer = running('ninja', 'marine', 'skewer', true);

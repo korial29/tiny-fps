@@ -46,6 +46,8 @@ interface Fist {
   at: At;
   thumb: At;
   elbow: At;
+  /** An open hand: the way its fingers point (the palm on the side its thumb leaves). */
+  fingers?: At;
 }
 
 export interface Stage {
@@ -80,6 +82,8 @@ export interface Stage {
   tress?: number;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
+  /** How closed each hand is, left then right, 0 open: fists by default. */
+  curls?: readonly [number, number];
 }
 
 const DEG = Math.PI / 180;
@@ -139,7 +143,15 @@ export const posed = (base: Pose, g: Stage): Pose => {
     ]);
   }
   const fist = (j: number, f: Fist) =>
-    wield(pose, solve(pose), j, v(f.at), unit(v(f.thumb)), v(f.elbow));
+    wield(
+      pose,
+      solve(pose),
+      j,
+      v(f.at),
+      unit(v(f.thumb)),
+      v(f.elbow),
+      f.fingers && unit(v(f.fingers)),
+    );
   if (g.right) {
     fist(J.ARM_R, g.right);
   }
@@ -213,7 +225,8 @@ const body = (g: Stage, role: number, bare: boolean) => {
     return drawn.pose;
   };
   r.noCigar = true;
-  r.curls = [1, 1];
+  r.curls = [...(g.curls ?? [1, 1])];
+  r.pinned = g.curls && [...g.curls];
   r.mad = g.anger ? 1e3 : 0;
   let out: number[] = [];
   let s: ReturnType<typeof soldier>;

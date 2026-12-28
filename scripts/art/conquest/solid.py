@@ -58,11 +58,15 @@ def raster(xy, z, w, h):
     return near, tri, bary
 
 
-def view(ref, scale, deg, eye=1.0, at=0.95, away=9.0, pad=6):
+def view(ref, scale, deg, eye=1.0, at=0.95, away=9.0, pad=6, change=None):
     """The body `ref` (dump.mjs's, under REFS) from `deg` round him. Its place is in metres in the
-    picture's frame (right, up, towards us) from his feet's origin; `box`: that origin in the crop, pixels."""
+    picture's frame (right, up, towards us) from his feet's origin; `box`: that origin in the crop, pixels.
+    `change`: a last touch to its triangles (n, 3, STRIDE) and joints before it is seen."""
     path = os.path.join(REFS, ref)
     v = np.fromfile(path + '.f32', np.float32).reshape(-1, 3, STRIDE).astype(float)
+    joints = np.array(json.load(open(path + '.json')))
+    if change:
+        v = change(v, joints)
     a = math.radians(deg)
     cam = np.array([-math.sin(a) * away, eye, -math.cos(a) * away])
     f = unit(np.array([0, at, 0]) - cam)
@@ -87,7 +91,6 @@ def view(ref, scale, deg, eye=1.0, at=0.95, away=9.0, pad=6):
     normal = unit(mix[..., 3:6]) @ B.T
     away_ = normal[..., 2] < 0
     normal[away_] *= np.where(np.abs(normal[away_][:, 2:]) > 0.35, -1, 1)  # a sheet seen from its back
-    joints = np.array(json.load(open(path + '.json')))
     jx, jy, _ = seen(joints)
 
     def cast(p):

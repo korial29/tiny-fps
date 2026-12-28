@@ -41,7 +41,7 @@ export interface FortDef {
   posts: Spawn[];
   /** Where he shuts himself in during an alarm, with his two bodyguards. */
   shelter: Vec3;
-  /** At least 12 rounds: the seed draws 8 of them, one a guard. */
+  /** At least 12 rounds: the seed draws 8 of them, one a guard, less one a searchlight. */
   rounds: Round[];
   /** The watchtowers' searchlights, a sentry each. Absent: none. */
   searchlights?: Searchlight[];
@@ -63,4 +63,14 @@ export interface SneakState {
   by: number;
   /** The guards who know he is there, a bit an id (16 at most): no silent kill of those. */
   aware: number;
+  /** Each searchlight of FortDef.searchlights (lamps.ts). Absent: the fort has none. */
+  lamps?: LampState[];
+}
+
+/** A searchlight: the middle of its pool on the floor, metres (the wire keeps the centimetre), and whether it still shines. */
+export interface LampState {
+  x: number;
+  y: number;
+  z: number;
+  lit: boolean;
 }

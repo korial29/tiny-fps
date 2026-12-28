@@ -5,7 +5,7 @@
 import { ATTACKERS, DEFENDERS } from '../assassination/data';
 import { flanksOf, orderOf, startOf } from '../bot/infiltration';
 import type { Seen, Sight, Squad } from '../bot';
-import { NADE } from '../constants/guns';
+import { NADE, RAIL_RANGE } from '../constants/guns';
 import { STRIKE } from '../gun/strike';
 import type { Strike } from '../gun/strike';
 import {
@@ -20,10 +20,12 @@ import {
 import type { Body } from '../infiltration/match';
 import { sprints } from '../infiltration/senses';
 import { takenAt } from '../infiltration/silent';
-import { norm } from '../physics';
+import { eyeHeight, norm } from '../physics';
+import type { Flying } from '../plasma';
 import { ROCKET } from '../rocket/constants';
 import { EV } from '../types';
 import type { Conn, PlayerState } from '../types';
+import { ray } from '../world';
 import type { Room } from '../room';
 import { BOT_ROLES } from './shared';
 import type { Player } from './shared';
@@ -138,6 +140,40 @@ export const sense = (room: Room, players: readonly Player[]): void => {
   );
 };
 
+/** Where each of the player's shots was a tick ago. */
+const flown = new WeakMap<Flying, [number, number, number]>();
+const eyeOf = (p: PlayerState): [number, number, number] => [p.x, p.y + eyeHeight(p), p.z];
+
+/** After the tick's flights: the searchlights the player's shots met are out, smoke bombs aside. */
+export const douse = (room: Room, players: readonly Player[]): void => {
+  const { sneak } = room.ctf;
+  if (!sneak?.lamps.length) {
+    return;
+  }
+  const man = players.find(p => p.info.team === ATTACKERS);
+  for (const b of room.balls) {
+    if (man && b.team === ATTACKERS && !b.smoke) {
+      const to: [number, number, number] = [b.x, b.y, b.z];
+      // One just fired left from his eyes.
+      sneak.shot(flown.get(b) ?? eyeOf(man.state), to);
+      flown.set(b, to);
+    }
+  }
+};
+
+/** The rail gun's bolt and the Hunter's shoulder cannon strike down the look at once: no flight to follow. */
+const bolt = (room: Room, s: PlayerState): void => {
+  const eye = eyeOf(s);
+  const cp = Math.cos(s.pitch);
+  const d: [number, number, number] = [
+    -Math.sin(s.yaw) * cp,
+    Math.sin(s.pitch),
+    -Math.cos(s.yaw) * cp,
+  ];
+  const l = ray(room.world, eye, d, RAIL_RANGE);
+  room.ctf.sneak?.shot(eye, [eye[0] + d[0] * l, eye[1] + d[1] * l, eye[2] + d[2] * l]);
+};
+
 /** What the player's step made heard: a gun, a sprint, a hard landing. */
 export const clatter = (room: Room, p: Player, struck: Strike, lying: boolean): void => {
   const { sneak } = room.ctf;
@@ -146,6 +182,9 @@ export const clatter = (room: Room, p: Player, struck: Strike, lying: boolean): 
   }
   const s = p.state;
   const kit = room.kit(p);
+  if (struck === STRIKE.RAIL && sneak.lamps.length) {
+    bolt(room, s);
+  }
   const landed = !!(s.ev & EV.LAND) && !(s.ev & EV.ROLL) && s.fall >= LANDING_HARD;
   const reach = Math.max(
     LOUD.has(struck) && !kit.ninja ? SHOT_HEARD : 0,

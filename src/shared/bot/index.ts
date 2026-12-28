@@ -99,6 +99,7 @@ export class Bot extends BotWatch {
     if (weapon === FLAK && this.foe < 0) {
       i.keys |= KEY.RELOAD;
     }
+    i.keys = this.rooted(s, i.keys);
     this.keys = i.keys;
     return i;
   }

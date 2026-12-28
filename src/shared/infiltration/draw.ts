@@ -16,7 +16,9 @@ export const drawOf = (fort: FortDef, seed = 0): Draw => {
   const post = fort.posts[Math.floor(next() * fort.posts.length)];
   const left = [...fort.rounds];
   const rounds: Round[] = [];
-  while (rounds.length < GUARDS && left.length) {
+  // The searchlights' sentries walk none.
+  const walked = GUARDS - (fort.searchlights?.length ?? 0);
+  while (rounds.length < walked && left.length) {
     rounds.push(...left.splice(Math.floor(next() * left.length), 1));
   }
   return { post, rounds };

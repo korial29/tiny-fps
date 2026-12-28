@@ -1,6 +1,6 @@
 // The infiltration's numbers (docs/INFILTRATION.md; the main session's proposal of 2026-12-28, to
 // tune by the user's play). Metres, radians and seconds; the _TICKS are host ticks.
-import { TICK_HZ } from '../constants/core';
+import { INTERP_DELAY, TICK_HZ } from '../constants/core';
 
 /** The arena it is played on (WorldDef.fort, src/shared/fort/): the conquest's assassination. */
 export const FORT_MAP = 'fort';
@@ -99,3 +99,23 @@ export const SPOT_EVERY = 6;
 
 /** Seconds the match's first line stays on the player's screen. */
 export const LINE_TIME = 8;
+
+// The watchtowers' searchlights (the user, 2026-12-28: "big lamps, with a halo of light to avoid").
+/** m/s a pool goes along its sweep: half a run, so that a player who waited for it to pass outruns it. Ticks it rests at each end. */
+export const LAMP_PACE = 3;
+export const LAMP_PAUSE = 1.5 * TICK_HZ;
+/** m/s in an alarm: over a run (6), under a sprint (9), so that sprinting to a wall is a way out. */
+export const LAMP_HUNT = 7;
+/** Metres from the last place seen of the points a lamp searches in turn, and ticks at each: the pools (3 m) cover some 9 m round it. */
+export const LAMP_RINGS = [0, 4, 7];
+export const LAMP_REST = 1 * TICK_HZ;
+/** Metres between the edge of a hunting pool and the player's start: he never comes back to life in the light. */
+export const LAMP_START = 5;
+/** Seconds in the pool that fill its sentry's doubt, whatever the distance: time for one step back out of it. */
+export const LAMP_FILL = 0.8;
+/** How far the guards see a player in a pool: a sprinter without the night's cut, about the fort's whole yard. */
+export const LIT_REACH = 60;
+/** Radius of the lamp's head, which a shot puts out: a big lamp, to hit from the ground at 30 m. The light leaves from its rim, so its own housing within that never shades it. */
+export const LAMP_R = 0.6;
+/** Ticks the pool is judged behind: the page draws it INTERP_DELAY late, and the player is lit by the pool he sees. */
+export const LAMP_LAG = Math.round((INTERP_DELAY / 1000) * TICK_HZ);

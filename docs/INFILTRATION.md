@@ -98,7 +98,15 @@ before leaving; samples for the user to pick from.
   that plays them (`goal.ts`). `src/shared/room/infiltration.ts`: the garrison in and out, the noises,
   and `watchSight()`, which shows the player to a guard's bot only while that guard sees him and
   knows him for a foe.
-- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone. Screen:
+- The searchlights: `src/shared/infiltration/lamps.ts` (`Lamp`, the host's: sweep, hunt, out) and
+  `pools.ts`, which both sides share: `inBeam()`, the one test of the beam's cone, and `poolsAt()`,
+  each lamp's head, pool, radius and state between two snapshots. The page reads it by
+  `Predictor.lamps(now)`. The page draws a pool `INTERP_DELAY` late, so the host judges the player by the
+  pool of that long ago (`LAMP_LAG`): he is lit by the light he sees. A hunting pool stays 5 m clear of
+  the start (`LAMP_START`), where he comes back. A shot puts a lamp out by meeting the sphere of `LAMP_R`
+  round its head (`room/infiltration.ts` `douse()`), with no wall before it.
+- Wire: `src/shared/protocol/infiltration.ts`, 7 bytes at the end of this mode's frames alone, then 7 a
+  searchlight. Screen:
   `src/client/play/mission.ts`, `src/client/hud/scorebar/sneak.ts`, `src/client/hud/marks.ts`.
 - Choices the rules above left open: the officer and his bodyguards turn to a noise but do not leave
   their post for it; a guard hit from out of sight searches 12 m the way the blow came; everything the

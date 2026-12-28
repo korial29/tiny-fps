@@ -88,6 +88,8 @@ export interface Programs {
   see: (on: boolean) => void;
   /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. */
   flag: (flag: number, on: boolean) => void;
+  /** The map's SceneryShader.evenShade: the pixel mode's occlusion without its steps. */
+  even: boolean;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
    * shader's source made into the twin's for the map `def` and the twin's `flags`, and the
@@ -320,6 +322,7 @@ export const createPrograms = (
     }
   };
   const P = {
+    even: !!d.shader?.evenShade,
     link,
     prime,
     primeLater: (f: number) => {

@@ -98,10 +98,11 @@ const upscale = (
   lines: WeakMap<WebGLFramebuffer, Lines>,
   marks: ReturnType<typeof createMarks>,
   turn: Turn,
+  even: boolean,
 ): Resolve => {
   // Each pass links its program again after a restored context (T.reset()).
   const epoch = () => T.resets;
-  const edges = createEdges(gl, epoch);
+  const edges = createEdges(gl, epoch, even);
   const pass = createUpscale(gl, epoch);
   // Both linked as the mode comes on: the lines where a set can have a G-buffer (build()).
   if (gl.getExtension('EXT_color_buffer_float')) {
@@ -206,7 +207,7 @@ export const pixel = (
     // (the user, 2026-12-20: "assez laide en mode pixel").
     // In Ultra one art pixel to each of the card's own (`px` across).
     T.picture = on ? (w, h, px) => picture(w, h, native(w, h) ? w / px : grain()) : undefined;
-    T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
+    T.post(on ? upscale(gl, T, lines, marks, turn, P.even) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     // Both at once: the twins the first frame draws with are linked here, behind the loading bar.
     const { clientWidth: cw, clientHeight: ch } = gl.canvas as HTMLCanvasElement;

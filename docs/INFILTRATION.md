@@ -74,6 +74,9 @@ Everything below is the main session's proposal, to tune by the user's play.
 - **Krigare** (Jaktmark, the hunting ground): great logs and rough dark stone, iron bands and rivets,
   turf and shingle roofs with carved prows, hides, bones and beast skulls as trophies, braziers, a longhouse
   for the officer, towers of timber on stone, red-leaved trees, mud and planks, a broken moon.
+  "Keep the tribal side, but technological" (the user, 2026-12-28): hunters who cross the stars and live by
+  their trophies. Logs, hides and skulls stay, set in dark forged alloy with engraved glowing lines, machines
+  among the bones: it must never read as a plain Viking village.
 - Vehicles and stores change with it: sleds and lacquered chests, or carts, barrels and beast cages, in the
   same boxes. The weak spots stay readable: the same blink, a crack, a pane or a grate of the place's own.
 - Rounded, no raw angles, as the first. Night, calm and readability come first: no variant is brighter.

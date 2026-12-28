@@ -332,6 +332,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `burst/` a crawler bursting as it dies),
   - the marks of molten metal a ball leaves where it bursts (`melt/`: `melt()`
     and `surface()`, fading from yellow through orange to red),
+  - the lasting marks of shots on the world (`marks/`, a lazy chunk the renderer
+    loads through `render/scars.ts` when the Details option asks for them: see
+    [marks of shots](GRAPHICS.md#marks-of-shots)),
   - the two power-ups on the maps (`boons/`: `fury()` the double damage's
     crystal and `plate()` the super armour's gold cuirass),
   - the lights of each frame (`render/lights.ts`: the glow of the bases),

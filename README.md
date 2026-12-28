@@ -541,7 +541,7 @@ A miss costs time: ledges lead back up, and only a fall into the street puts you
 | Class         | What sets it apart                                                 | Where                        |
 | ------------- | ------------------------------------------------------------------ | ---------------------------- |
 | **Marine**    | The guns, the katana and the flak shotgun.                         | Every map but Tranquility    |
-| **Ninja**     | Faster, with a parry. Spawns with a katana. | Every map but Tranquility    |
+| **Ninja**     | Faster, with a parry. Spawns with a katana.                        | Every map but Tranquility    |
 | **Astronaut** | The marine's counterpart on the moon.                              | Tranquility                  |
 | **Xeno**      | Runs on all fours, walks on walls, fights with its claws and tail. | Every map (bots in survival) |
 | **Hunter**    | Spawns with wrist blades and has a thermal vision.                 | Every map                    |
@@ -575,7 +575,7 @@ In capture the flag you spawn without a gun. Weapons wait on racks in your team'
 ### Moves, looks and sound
 
 - **Moves**: sprint, dash, double jump, ledge climb, wall-run and slide, all with momentum. Yours show at once and are corrected to the host's state.
-- **Looks**: Options picks the render, the anti-aliasing (FXAA by default, MSAA or SMAA) and the size of the art pixels. Pixel art is the default, and P switches to Classic at full resolution.
+- **Looks**: Options picks the render, the anti-aliasing (FXAA by default, MSAA or SMAA), the size of the art pixels and the level of detail (the marks shots leave on the world). Pixel art is the default, and P switches to Classic at full resolution.
 - **Sound**: effects are synthesised and placed left or right, over 8-bit style music. Sound starts with the click that locks the pointer.
 - **Announcer**: a calm voice calls the match, the flags, the captures and the takedown runs. Its 16 lines load after the first click (41 KB in Opus, 74 KB in MP3).
 

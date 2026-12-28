@@ -39,7 +39,6 @@ import { crawl } from '../survival/crawler/latch';
 import { calmAll, cast, haunt } from '../survival/crawler/zombie';
 import { FALL } from '../types';
 import type { PlayerState } from '../types';
-import { prowl } from './caves';
 import { isEscort } from './escort';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -82,8 +81,8 @@ export const waving = {
       this.sear(humans, xenos);
     }
     // The caves have no wave: their ambushes (room/caves.ts).
-    if (this.ctf.caves) {
-      prowl(this, players);
+    if (this.den) {
+      this.den.prowl(this, players);
       return;
     }
     // An escort neither holds the line alone nor makes the waves bigger (room/escort.ts): the match
@@ -223,7 +222,7 @@ export const waving = {
               run: kit.run * f,
               sprint: kit.sprint * f,
               accel: kit.accel * f,
-              ...(this.world.def.caves ? { ceiling: true as const } : {}),
+              ...(this.den ? { ceiling: this.den.HANG } : {}),
             };
       paced.set(key, out);
     }

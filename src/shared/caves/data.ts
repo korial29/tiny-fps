@@ -6,7 +6,7 @@ import { ROLE } from '../kit';
 import type { PlayerInfo } from '../types';
 import type { Find, SceneDef } from './types';
 
-/** The arena it is played on (WorldDef.caves). */
+/** The arena it is played on (WorldDef.caves), its key in mapOf() (maps.ts). */
 export const CAVES_MAP = 'caves';
 
 /** The rank his health comes from, whatever his profile's. */

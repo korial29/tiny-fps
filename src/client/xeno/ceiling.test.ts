@@ -5,6 +5,7 @@ import { CEILING } from '../../shared/constants/health';
 import { headOn } from '../../shared/headshot/line';
 import { KITS, ROLE } from '../../shared/kit';
 import { move, spawn } from '../../shared/physics';
+import { HANG } from '../../shared/physics/ceiling';
 import { cylinder } from '../../shared/plasma';
 import { girthOf, tallOf } from '../../shared/survival/crawler/body';
 import { KEY, MODE, SIDE } from '../../shared/types';
@@ -78,7 +79,7 @@ describe('under a ceiling, drawn', () => {
   });
 
   it('turns smoothly from the wall to the ceiling, over its steps and off it', () => {
-    const kit = { ...KITS[ROLE.XENO], ceiling: true as const };
+    const kit = { ...KITS[ROLE.XENO], ceiling: HANG };
     const p: PlayerState = { ...spawn(1, world, 0, 0, kit), x: 0.8, y: 0, z: 0 };
     const f = createFours();
     const { FORWARD, SPRINT, JUMP } = KEY;

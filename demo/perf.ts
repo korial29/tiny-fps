@@ -41,6 +41,8 @@ import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
 import { BOSSES, BOSS_KINDS } from '../src/shared/boss/kinds';
+import { CAVES_MAP } from '../src/shared/caves/data';
+import { loadCavesHost } from '../src/shared/room/caves/load';
 import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import type { WorldDef } from '../src/shared/world';
@@ -421,6 +423,9 @@ const begin = async () => {
       throw new Error(`no generated ${map} for seed ${seed}`);
     }
   } else {
+    if (map === CAVES_MAP) {
+      await loadCavesHost();
+    }
     // The map's variant in this mode (Landfall in 'assault' is the BEACHHEAD), as the room and the client build it.
     def = mapOf(map, mode, undefined, boss);
   }

@@ -26,7 +26,6 @@ import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
 import { gatesOf } from '../caves/state';
 import { aboard, reland } from './assault';
-import { watching } from './caves';
 import { manned, mount } from './gun';
 import { bolt, clatter, repost } from './infiltration';
 import { bash } from './weak';
@@ -42,7 +41,7 @@ export const stepping = {
     if (p.bank > 0) {
       p.bank--;
       // A cinematic of the caves plays: nobody moves (room/caves.ts).
-      if (watching(this, p, input)) {
+      if (this.den?.watching(this, p, input)) {
         p.ack = input.seq;
         return;
       }

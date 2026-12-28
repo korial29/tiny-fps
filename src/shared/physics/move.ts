@@ -24,7 +24,6 @@ import { cap } from './control';
 import type { Ctl } from './control';
 import { hang, climb } from './ledge';
 import { cling } from './wall';
-import { hangUnder } from './ceiling';
 import { free, wade, swim } from './modes';
 import { tow } from './tow';
 import { vault, vaultAt } from './vault';
@@ -117,7 +116,7 @@ export const move = (
   }
   if (p.mode === MODE.CLING) {
     if (p.wall === SIDE.CEILING) {
-      hangUnder(p, w, c);
+      c.kit.ceiling?.hang(p, w, c);
     } else {
       cling(p, w, c);
     }

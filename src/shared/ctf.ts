@@ -28,7 +28,8 @@ import { isAssault } from './assault';
 import { isInfiltration } from './infiltration';
 import { Sneak } from './infiltration/match';
 import { isCaves } from './caves';
-import { Caves } from './caves/match';
+import type { Caves } from './caves/match';
+import { cavesHost } from './caves/registry';
 import { Assault } from './assault/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
@@ -137,7 +138,11 @@ export class Ctf {
       this.sneak = new Sneak(world.def.fort, rules.seed);
     }
     if (isCaves(rules) && world.caves) {
-      this.caves = new Caves(world.caves, rules.escapeStep);
+      const host = cavesHost();
+      if (!host) {
+        throw new Error('the caves are played once their host is loaded: loadCavesHost()');
+      }
+      this.caves = new host.Caves(world.caves, rules.escapeStep);
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);

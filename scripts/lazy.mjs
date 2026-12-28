@@ -133,14 +133,8 @@ const SHARED = {
   ],
   // The night fort's scenery: the same two.
   'client/fort/fort.ts': ['shared/world.ts', 'client/render/level.ts'],
-  // The caves' scenery: the same two; the rock and the places it is drawn over, which the entry's map list has.
-  'client/caves/caves.ts': [
-    'shared/world.ts',
-    'shared/types.ts',
-    'client/render/level.ts',
-    'shared/caves/layout.ts',
-    'shared/caves/map.data.ts',
-  ],
+  // The caves' scenery: the same two, and the players' types' constants.
+  'client/caves/caves.ts': ['shared/world.ts', 'shared/types.ts', 'client/render/level.ts'],
   // The marks of shots: the task slicer (drive()) their index is built with, which the entry's own
   // load runs on.
   'client/marks/index.ts': ['client/render/tasks.ts'],

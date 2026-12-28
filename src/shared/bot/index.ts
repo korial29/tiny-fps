@@ -231,12 +231,12 @@ export class Bot extends BotWatch {
 
   /** Whether it is on a wall or a ceiling for an attack, or on its way there: the caves count them (room/caves/aloft.ts). */
   get aloft(): boolean {
-    return this.stalk.busy || this.lurk.busy;
+    return !!this.stalk?.busy || this.lurk.busy;
   }
 
   /** The ticks before it comes down on its prey, off a ceiling (it warns first) or a wall: 0 the tick it does, -1 when it is not about to. */
   get dive(): number {
-    return this.lurk.leaps(this.ticks) ? 0 : this.stalk.dive(this.ticks);
+    return this.lurk.leaps(this.ticks) ? 0 : (this.stalk?.dive(this.ticks) ?? -1);
   }
 
   /** think()'s work. */
@@ -303,7 +303,7 @@ export class Bot extends BotWatch {
       this.sortie.board = undefined;
     }
     // The caves' brood goes for him over the ceiling (bot/caves/).
-    const aloft = s.brood && this.stalk.think(s, s.brood, t, this.lurk, () => this.rnd());
+    const aloft = s.brood && this.stalk?.think(s, s.brood, t, this.lurk, () => this.rnd());
     if (aloft) {
       this.why = 'stalk';
       this.goal = undefined;

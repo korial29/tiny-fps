@@ -7,14 +7,16 @@ import type { Kit } from '../../kit';
 import { step } from '../../gun';
 import { strike } from '../../blade';
 import { move, spawn } from '../../physics';
+import { HANG } from '../../physics/ceiling';
 import { hold } from '../../physics/mount';
 import { overhead } from '../../physics/state';
 import { FLAG, KEY, MODE } from '../../types';
 import type { FlagState, PlayerState } from '../../types';
 import { Bot } from '../index';
+import { Stalk } from './stalk';
 import type { BroodSight } from './types';
 
-const BROOD: Kit = { ...KITS[ROLE.XENO], ceiling: true };
+const BROOD: Kit = { ...KITS[ROLE.XENO], ceiling: HANG };
 const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
 const YES: BroodSight = { climbs: true, dives: true, leaps: true };
 const put = (id: number, x: number, z: number): PlayerState => ({
@@ -42,6 +44,7 @@ const play = (
   { keys = 0, yaw = 0, brood = YES }: { keys?: number; yaw?: number; brood?: BroodSight } = {},
 ): Run => {
   const bot = new Bot(id);
+  bot.stalk = new Stalk();
   const r: Run = { me, him, bot, keys: 0, k: 0, hit: false };
   for (; r.k < secs * 60; r.k++) {
     const i = bot.think({

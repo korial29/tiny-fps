@@ -3,12 +3,16 @@
 import type { Ambush, CavesDef, Lair, Vec3, Zone } from '../src/shared/caves/types';
 import { ROLE } from '../src/shared/kit';
 import { Room } from '../src/shared/room';
+import { readyCaves } from '../src/shared/room/caves/ready';
 import type { Player } from '../src/shared/room/shared';
 import { TEX } from '../src/shared/types';
 import type { Rules } from '../src/shared/types';
 import type { Brush, Spawn, WorldDef } from '../src/shared/world';
 import { ARENA, input, peer } from './room';
 import type { Peer } from './room';
+
+// Some of the tests make a room while their file is collected, before the setup's load (test/gen.ts).
+readyCaves();
 
 const box = (min: Vec3, max: Vec3): Brush => ({ min, max, top: TEX.TILE, side: TEX.BRICK });
 /** The slab across, 9.5 m from `z` on. */

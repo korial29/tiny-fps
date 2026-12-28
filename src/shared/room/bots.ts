@@ -16,9 +16,6 @@ import { lairsOf } from '../survival/lairs';
 import { campsOf } from '../respawn/camp';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
-import { tend } from './caves';
-import { broodSight, heed } from './caves/aloft';
-import { waiting } from './caves/lairs';
 import { vipKeys } from './vip';
 import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
@@ -135,7 +132,7 @@ export const thinking = {
       };
     for (const [index, p] of players.entries()) {
       // An infiltration's dead guard lies where he fell for good; one of the caves' brood waits in its lair.
-      if (fallen(this, p) || waiting(this, p)) {
+      if (fallen(this, p) || this.den?.waiting(this, p)) {
         continue;
       }
       // A mode's own mind for him (Room.minds: the tactics' drivers and pilots), or he is out of play.
@@ -186,9 +183,9 @@ export const thinking = {
           ...(order ? { order } : {}),
           // An infiltration's guard: his orders, and what he knows of the player in place of the above.
           ...watchSight(this, p, others),
-          ...broodSight(this, p, players),
+          ...this.den?.broodSight(this, p, players),
         });
-        heed(this, p);
+        this.den?.heed(this, p);
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.
         if (this.ticks % WATCH === 0) {
@@ -424,8 +421,8 @@ export const thinking = {
    */
   fill(this: Room, want: number = this.wanted()): void {
     // The caves' brood comes with its ambushes alone (room/caves.ts).
-    if (this.ctf.caves) {
-      tend(this);
+    if (this.den) {
+      this.den.tend(this);
       return;
     }
     if (isSurvival(this.rules)) {

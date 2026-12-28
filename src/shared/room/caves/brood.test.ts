@@ -12,6 +12,7 @@ import { CEILING, CEILING_HEAD } from '../../constants/health';
 import { headOn } from '../../headshot/line';
 import { heightOf } from '../../physics';
 import { crowd } from '../../physics/crowd';
+import { HANG } from '../../physics/ceiling';
 import { overhead } from '../../physics/state';
 import { fly, cylinder } from '../../plasma';
 import type { Flying } from '../../plasma';
@@ -272,7 +273,7 @@ describe('the ceiling', () => {
   it('is for the caves’ xenomorphs alone', () => {
     const { room, man } = caves({ ambushes: [ambush({ count: 1 })] });
     walk(room, man, 30);
-    expect(room.kit(up(room)[0]).ceiling).toBe(true);
+    expect(room.kit(up(room)[0]).ceiling).toBe(HANG);
     expect(room.kit(man).ceiling).toBeUndefined();
     const crawler = caves({ ambushes: [ambush({ count: 1, kind: 'crawler' })] });
     walk(crawler.room, crawler.man, 30);

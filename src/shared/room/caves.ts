@@ -2,6 +2,7 @@
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
 import { Bot } from '../bot';
+import { Stalk } from '../bot/caves/stalk';
 import { BROOD_UP, CAVES_SKILL, SCENE_TICKS, SKIP_AFTER, SQUAD } from '../caves/data';
 import { frozen, has, inZone, plus } from '../caves/state';
 import { PART } from '../caves/types';
@@ -158,6 +159,7 @@ const bring = (room: Room, i: number, k: number): Player | undefined => {
   // A zombie of the squad gets up from the floor, as one of the latch's does.
   p.state.rise = kind === 'zombie' ? RISE * TICK_HZ : 0;
   p.bot = new Bot(p.info.id, room.rules.botSkill ?? CAVES_SKILL);
+  p.bot.stalk = new Stalk();
   room.rots.delete(p.info.id);
   caves.owner.set(p.info.id, i);
   return p;

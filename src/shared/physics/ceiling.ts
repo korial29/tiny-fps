@@ -7,10 +7,10 @@ import { EV, KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
 import { clear } from './collision';
-import type { Ctl } from './control';
+import type { CeilingMoves, Ctl } from './control';
 import { fly } from './fly';
 import { SKIN } from './maths';
-import { underside } from './mount';
+import { mount, underside } from './mount';
 import { enter } from './state';
 import { crawlSpeed } from './wall';
 
@@ -69,3 +69,6 @@ export const hangUnder = (p: PlayerState, w: World, c: Ctl): void => {
     [p.x, p.z, p.vx, p.vz] = [x, z, 0, 0];
   }
 };
+
+/** Kit.ceiling of the caves' brood. */
+export const HANG: CeilingMoves = { mount, hang: hangUnder };

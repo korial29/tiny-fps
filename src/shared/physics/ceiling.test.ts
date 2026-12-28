@@ -8,11 +8,12 @@ import type { Kit } from '../kit';
 import { move, spawn, stumble } from '../physics';
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
+import { HANG } from './ceiling';
 import { hold } from './mount';
 import { overhead } from './state';
 
 const XENO = KITS[ROLE.XENO];
-const BROOD: Kit = { ...XENO, ceiling: true };
+const BROOD: Kit = { ...XENO, ceiling: HANG };
 const { FORWARD, SPRINT, JUMP, CROUCH, RIGHT } = KEY;
 /** Yaws: east to the wall, west along the ceiling, south to the hanging block. */
 const [EAST, WEST, SOUTH] = [-Math.PI / 2, Math.PI / 2, Math.PI];

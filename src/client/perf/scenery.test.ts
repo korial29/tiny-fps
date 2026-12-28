@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { CAVES_MAP } from '../../shared/caves/data';
+import { loadCaves } from '../../shared/caves/load';
 import { ARENAS, MAPS, mapOf } from '../../shared/maps';
 import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { decor, sceneryOf } from '../render/scenery/decor';
 import { SCENERY, VARIANT_SCENERY } from './vertices.data';
@@ -8,7 +11,8 @@ import { SCENERY, VARIANT_SCENERY } from './vertices.data';
 // A guard on what each map's scenery builder lays, with no GPU. To update a number on purpose, see
 // vertices.data.ts.
 // The maps and the arenas (the boss mode's palace).
-const ALL = { ...MAPS, ...ARENAS };
+await loadCaves();
+const ALL: Record<string, WorldDef> = { ...MAPS, ...ARENAS, [CAVES_MAP]: mapOf(CAVES_MAP) };
 
 describe('scenery vertices', () => {
   it('pins a count for every map', () => {

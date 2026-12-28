@@ -60,10 +60,11 @@ import { broadcasting } from './room/broadcast';
 import type { TacticsHook, TeamView } from './room/view';
 import type { Wounds } from './room/wounds';
 import { isCaves } from './caves';
+import { cavesHost } from './caves/registry';
+import type { CavesHost } from './caves/registry';
 import { CAVES_FIELD, CAVES_SKILL } from './caves/data';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
-import { waits } from './room/caves';
 import { douse, sense } from './room/infiltration';
 export { chosen } from './room/shared';
 
@@ -388,6 +389,11 @@ export class Room {
     return !!p && this.ctf.drop(p.state);
   }
 
+  /** What a room of the caves runs in its waves' place (room/caves/host.ts), none in every other room. */
+  get den(): CavesHost | undefined {
+    return this.ctf.caves && cavesHost();
+  }
+
   /** One host tick. Public so tests can drive the room without a timer. */
   public tick(): void {
     this.freed.clear();
@@ -400,7 +406,7 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held || awaits(this, players) || waits(this)) {
+    if (this.held || awaits(this, players) || this.den?.waits(this)) {
       this.sendSnapshot(now, players);
       return;
     }

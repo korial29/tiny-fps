@@ -30,7 +30,6 @@ import { clear } from './collision';
 import { along, wallGap, holdAt } from './probe';
 import { leap } from './control';
 import type { Ctl } from './control';
-import { mount } from './mount';
 import { enter } from './state';
 import { fly } from './fly';
 
@@ -229,6 +228,6 @@ export const cling = (p: PlayerState, w: World, c: Ctl): void => {
     p.coyote = COYOTE_TICKS;
     p.ev |= EV.LAND;
   } else if (c.kit.ceiling && up > 0) {
-    mount(p, w);
+    c.kit.ceiling.mount(p, w);
   }
 };

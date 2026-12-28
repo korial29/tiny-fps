@@ -3,9 +3,6 @@
 // it. The lower floors go north (PIT, TUNNELS, RIVER), the upper ones come back south over them (NEST, ASCENT).
 import type { Vec3 } from './types';
 
-/** The arena's key (maps.ts ARENAS). */
-export const CAVES_KEY = 'caves';
-
 /** The rock: its plan and its heights. The way out and the shaft he was thrown down are open over it. */
 export const ROCK = { x: [-34, 34], z: [-62, 64], y: [-10, 44] } as const;
 /** The plan is cut in squares of CELL, a floor in steps of RISE, a ceiling in steps of DROP. */

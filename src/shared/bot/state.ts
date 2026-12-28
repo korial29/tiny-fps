@@ -5,7 +5,7 @@ import { Valet } from '../valet';
 import { Lift } from './lift';
 import type { World } from '../world';
 import { DASH_GAP, REPLAN, SKILL } from './constants';
-import { Stalk } from './caves/stalk';
+import type { Stalk } from './caves/stalk';
 import { Lurk } from './lurk';
 import { Sure } from './sure';
 import { personaOf } from './persona';
@@ -186,8 +186,8 @@ export class BotState {
 
   /** Its ambush from a wall, the xeno's (lurk.ts). */
   protected lurk = new Lurk();
-  /** Its way over the ceiling, the caves' brood's (caves/stalk.ts). */
-  protected stalk = new Stalk();
+  /** Its way over the ceiling, the caves' brood's alone: given by their room (room/caves.ts bring()). */
+  public stalk?: Stalk;
 
   /**
    * Its place among its team's bots when it joined (the room's count of them; its id when alone):

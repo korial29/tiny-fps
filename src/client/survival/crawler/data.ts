@@ -81,6 +81,8 @@ export const [SWELL, FAR_K] = [1.15, 1.3];
  */
 export const [SWING, BEAR, LIFT] = [0.2, 0.4, 0.1];
 export const STRIDE = (2 * SWING) / BEAR;
+/** On the body it climbs (clinging()): its legs' feet drawn `in` by so much of their way out and `past` its skin, `go` how far they step. */
+export const HUG = { in: 0.5, past: 0.1, go: 0.8 };
 /** The metres over which it gets into its run, and the seconds its feet take to come to rest. */
 export const [RUN_IN, REST_S] = [0.15, 0.18];
 /** Its body's bob with the step, metres before HUSK_K. */

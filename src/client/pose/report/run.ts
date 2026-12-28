@@ -249,6 +249,9 @@ export const replay = (
     looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
+  if (m.mate) {
+    looks.set(m.mate.id, m.mate.look);
+  }
   for (let i = 0; i < n; i++) {
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
     let ev = 0;
@@ -301,7 +304,7 @@ export const replay = (
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
     animate(
       book,
-      other ? [drawn, other.me] : [drawn],
+      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? [])],
       dt,
       world,
       undefined,
@@ -319,6 +322,9 @@ export const replay = (
       if (at >= (i * TICK_HZ) / fps && at < ((i + 1) * TICK_HZ) / fps) {
         block(r.flow, true);
       }
+    }
+    if (m.pin) {
+      r.pin = m.pin(((i + 1) * TICK_HZ) / fps - 1);
     }
     const { s } = stance(r);
     if (r.fours?.hang?.on) {

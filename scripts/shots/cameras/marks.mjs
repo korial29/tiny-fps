@@ -27,8 +27,8 @@ const HITS = [
   ['TESLA', 0.82, 0.3],
 ];
 
-/** A map's cameras: `wall` close on a wall; `blast` an explosion at a wall's foot or on the ground; `far` both from down the field; `ground` the shots on the ground at the feet. */
-export const marks = ({ wall, blast, far, ground }) => {
+/** A map's cameras: `wall` close on a wall; `blast` an explosion at a wall's foot or on the ground; `far` both from down the field; `ground` the shots on the ground at the feet; `glass` on a pane, where the map has one. */
+export const marks = ({ wall, blast, far, ground, glass }) => {
   const [w, b, f, g] = [wall, blast, far, ground].map(free);
   const boom = [
     ['BOOM', 0, 0],
@@ -38,6 +38,7 @@ export const marks = ({ wall, blast, far, ground }) => {
     marks_wall: { ...w, marks: { hits: HITS } },
     marks_blast: { ...b, marks: { hits: boom } },
     marks_ground: { ...g, marks: { hits: HITS } },
+    ...(glass && { marks_glass: { ...free(glass), marks: { hits: HITS } } }),
     marks_far: {
       ...f,
       marks: { hits: [...HITS, ['BOOM', 0.1, -0.6], ['BOOM', -0.6, -0.7, 1.9]], from: w },

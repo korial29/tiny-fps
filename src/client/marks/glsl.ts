@@ -65,8 +65,8 @@ c=mix(c,vec3(.17),S(.3,e));c=mix(vec3(1),c,S(.95,r));
 float e=r+(n(p*3.+s)-.5)*.35;
 c=mix(c,vec3(.7),S(.8,e));c=mix(c,p.y>.1?vec3(.5):vec3(1.4),S(.52,e));c=mix(c,vec3(.2),S(.33,e));
 }else if(k.x<${S.STAR}){
-float a=atan(p.y,p.x)*1.11408+(n(p*3.+s)-.5)*.35,i=mod(floor(a+3.5),7.);
-float l=abs(fract(a+.5)-.5)*r/1.11408,w=.02+px*.6;
+float a=atan(p.y,p.x)*1.11408+(n(p*4.+s)-.5)*.12*r+s,i=mod(floor(a+3.5),7.);
+float l=abs(fract(a+.5)-.5+(h(vec2(i,s+5.))-.5)*.5)*r/1.11408,w=.016+px*.6;
 float t=(1.-smoothstep(w*.5,w*1.6,l))*S(.45+.5*h(vec2(i,s)),r);
 t=max(t,(1.-smoothstep(w*.5,w*1.6,abs(r-.32-.1*n(p*5.+s))))*step(.45,h(vec2(i+9.,s))));
 c=mix(c,vec3(1.75),t*.9);c=mix(c,vec3(.25),S(.11,r+(n(p*9.+s)-.5)*.08));

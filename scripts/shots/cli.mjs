@@ -76,7 +76,16 @@ const main = async () => {
   // an anti-aliasing mode (`aa`).
   const target =
     base &&
-    (o.move || o.mode || o.color || o.seed || o.palette || o.pixel || o.pin || o.aa || o.detail)
+    (o.move ||
+      o.mode ||
+      o.color ||
+      o.seed ||
+      o.palette ||
+      o.pixel ||
+      o.pin ||
+      o.aa ||
+      o.detail ||
+      o.art)
       ? {
           ...base,
           page: {
@@ -89,6 +98,7 @@ const main = async () => {
             ...(o.pixel && { pixel: true }),
             ...(o.aa && { aa: o.aa }),
             ...(o.detail && { detail: o.detail }),
+            ...(o.art && { art: Number(o.art) }),
             ...(o.pin && { pin: o.pin }),
           },
         }

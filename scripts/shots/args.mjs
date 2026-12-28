@@ -19,6 +19,7 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --aa <mode>           anti-aliasing (Renderer.aa()): fxaa, msaa2, msaa4 or smaa; without it the renderer's
                         own from before the option (MSAA 4x classic, none in pixel art); a --ref without
                         the option draws its own
+  --art <n>             with --pixel: the Quality option, CSS pixels to an art pixel (options/pixel.ts PIXEL_SIZES; 1 is High)
   --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)

@@ -55,6 +55,8 @@ describe("the conquest's story pictures", () => {
     }
     for (const name of [
       'intro-terran',
+      'intro-hyoko',
+      'intro-krigare',
       'home-terran',
       'dictator-game',
       'welcome-terran',
@@ -82,8 +84,6 @@ describe("the conquest's story pictures", () => {
       expect((await loadStory(name)).size).toEqual([960, 360]);
     }
     // The user's own pictures, at their own size: halved, they looked blurred (the user, 2026-12-24).
-    expect((await loadStory('intro-hyoko')).size).toEqual([1920, 720]);
-    expect((await loadStory('intro-krigare')).size).toEqual([1920, 720]);
     expect((await loadStory('home-hyoko')).size).toEqual([1920, 720]);
     expect((await loadStory('home-krigare')).size).toEqual([1920, 720]);
     // Its figures are 640 wide and its sky 960: the size both fall whole on.
@@ -117,18 +117,18 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('012abd744b94979c109e2f89a431027597dd27cb3cf842766cc1c8f9ea9fd8f0');
   });
 
-  it('pin the Hyoko intro the user made (the user, 2026-12-24)', async () => {
+  it('pin the Hyoko intro the user made (the user, 2026-12-24, redone 2026-12-28)', async () => {
     const [palette, pixels] = (await loadStory('intro-hyoko')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('49308897d0affa5ae1a6e8d4912cd9b792976c39dc0ecea22750a6ce5015bbcd');
+    expect(hash).toBe('aea69848ac8f07d9575689bd78cb34c9e4368ec9a6eca2131aacf6c4a5d05326');
   });
 
-  it('pin the Krigare intro the user made (the user, 2026-12-24)', async () => {
+  it('pin the Krigare intro the user made (the user, 2026-12-24, redone 2026-12-28)', async () => {
     const [palette, pixels] = (await loadStory('intro-krigare')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('2da165713263ccd29f2590466c05eddeea48f6a6105d47f36c0ddebfd209d3ca');
+    expect(hash).toBe('87572d96c32402fb6077c8c49bcc246bf06906d582a0864e47da8001b64cc816');
   });
 
   it('pin the raid the user made, on its own 960 x 360 grid (the user, 2026-12-24)', async () => {

@@ -163,4 +163,8 @@ export const GROUP =
   '222' +
   // GLORY_CLAP, GLORY_CREAK: the crush's, with the weapons; the foe's muffled scream with the voices.
   '22' +
-  '00';
+  '00' +
+  // NIGHT_WIND to NIGHT_GATE: the infiltration's night, with the world; the guards' throats with the voices.
+  '333300' +
+  // NIGHT_SIREN, NIGHT_EASE with the world; the silent kill's and a running guard's kit with the moves.
+  '331111';

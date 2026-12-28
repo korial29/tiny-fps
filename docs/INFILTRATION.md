@@ -1,0 +1,72 @@
+# The infiltration: the conquest's assassination (the user, 2026-12-28)
+
+The user: "assault his fortified base, infiltrate, find a way in and kill the officer; there are his
+guards to outwit. It happens at night, in the calm." And the mentor's words and voice change: seize
+the chance to bring down one of their officers, located by our intelligence services.
+
+## Settled by the user
+
+- The player is **alone** against the officer and his guards.
+- The alarm is **reversible**: a guard doubts for a moment, then raises it; the guards near search,
+  the officer takes shelter; hidden long enough, the calm comes back.
+- **3 lives**: a death puts the player back outside, dead guards stay dead, the third loses.
+- **Several ways in** to discover; the officer's death wins at once, no extraction.
+
+Everything below is the main session's proposal, to tune by the user's play.
+
+## Rules (`Rules.infiltration`, mode `assassination`, `src/shared/infiltration/`)
+
+- Conquest only. Multiplayer assassination keeps its rules, two downs in 4 minutes.
+- Red: the human, no bot, no escort whatever his rank or region bonus. Blue: 11 bots of the
+  territory's holder: the officer, 2 bodyguards, 8 guards. A dead guard does not come back.
+- One down of the officer wins. The third death, or the clock (480 s), loses.
+- Tranquility leaves the pool for now: the fort has an ordinary gravity. The match's seed draws the
+  officer's post and the 8 rounds walked; the walls never change, so host and client agree.
+
+## Being seen and heard
+
+- A guard sees in a cone, with a clear line (`hidden()`), at a distance cut by the night; crouching
+  shortens it, sprinting lengthens it. Behind him, nothing. Bots know the player only by this: no
+  aim, goal or gaze may read a player that nobody noticed.
+- Sight fills a doubt in about 1 s at mid distance, less close by. Half full, he stops, turns and
+  goes to look. Full, he raises the **alarm**. Out of sight it empties.
+- Noise draws a guard to its place: a shot or blast far, a sprint or a hard landing near. The katana,
+  claws and bow are quiet. A body seen, or a guard hit and left alive, raises the doubt to full.
+- **Silent kill**: the glory kill, given from behind on a guard who has not noticed, takes him down
+  at once, for every class. It makes no noise. Bodyguards too; not the officer, who takes damage as
+  usual (`OFFICER_HP`).
+- **Alarm**: guards within about 40 m fight and search the last place seen; the officer walks to his
+  shelter with his bodyguards. 20 s with nobody seeing the player, and all go back to their rounds.
+
+## The player's screen
+
+- No mark on the officer until the player has seen him once; then his gold mark stays.
+- A small sign for the guards' most filled doubt with its direction, and the state (CALM, SEARCHING,
+  ALARM). The lives left. One line at the start: "Find a way in. Kill the officer."
+
+## The fort (`src/shared/fort/`, arena key `fort`, `WorldDef.fort`)
+
+- A closed compound of about 70 × 70 m by night: high walls, watchtowers, yard, barracks, the
+  officer's building on two floors. Moonlight, warm lamps that leave wide dark ways between them.
+- Four entries, none marked: the guarded gate, a breach in the wall, a sewer, a way over the roofs
+  by parkour. Each class can take each one, bar none.
+- Three posts for the officer, one shelter, 12 rounds or more. Its faction's emblem and banners.
+- Dark, but readable: the player always tells floor, wall and guard apart.
+
+## The mentor
+
+Three tempers, first words voiced. The same three mentors, low and close, as one speaks at night
+before leaving; samples for the user to pick from.
+
+- Terran: "Intelligence has located one of their officers. This chance will not come twice. Go in by
+  night, find a way into his base, and take him down."
+- Hyōkō: "Our eyes in the dark have found one of their officers. Such a door opens only once. Enter
+  with the night, pass his guards like a shadow, and cut the thread."
+- Krigare: "Our spies have sniffed out one of their officers! He sleeps behind his walls and thinks
+  himself safe. Slip in, get past his guards, and kill him before he can howl!"
+
+## Lots
+
+1. Rules, senses, guards, screen (`builder`). 2. Voices and briefing words (`sound-designer`).
+3. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. Night music and
+   alarm sounds (`sound-designer`). Then a match watched, the monkey, the user's play, the PR.

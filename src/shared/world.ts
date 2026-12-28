@@ -2,6 +2,7 @@
 // are box tops, walls box sides; boxes may float, so platforms, overhangs and ledges are free.
 // No DOM, no Node API.
 
+import type { FortDef } from './infiltration/types';
 import type { OpenDef } from './gen/open/types';
 import { raise, trace } from './relief';
 import type { Leg } from './routes/legs';
@@ -204,6 +205,11 @@ export interface WorldDef {
    * map built for the mode 'assault' has them. Absent: a map the landing is not played on.
    */
   assault?: AssaultDef;
+  /**
+   * The night fort's places (infiltration/types.ts): its entries, rounds and officer's posts. Only the
+   * map built for the infiltration has them. Absent: every other map.
+   */
+  fort?: FortDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

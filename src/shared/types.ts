@@ -973,6 +973,12 @@ export interface Rules {
    */
   landOnce?: true;
   /**
+   * Assassination played as an infiltration (the user, 2026-12-28, docs/INFILTRATION.md): one human
+   * alone, by night, against the officer and his guards in their fort. The conquest's alone.
+   * Absent: two teams, as in multiplayer.
+   */
+  infiltration?: true;
+  /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of
    * that class (the champion keeps priority). He is flagged in the roster (PlayerInfo.nemesis).

@@ -12,6 +12,7 @@ import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
 import { look, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { aa, setAa } from '../options/aa';
+import { detail, setDetail } from '../options/detail';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -230,7 +231,7 @@ describe('createHud', () => {
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['true', 'false']);
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
       expect(parts[0].querySelectorAll('input[type=range]').length).toBe(MIXES.length);
-      expect(parts[1].querySelectorAll('select').length).toBe(3);
+      expect(parts[1].querySelectorAll('select').length).toBe(4);
       subs[1].click();
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'true']);
       expect(parts.map(p => p.hidden)).toEqual([true, false]);
@@ -261,6 +262,19 @@ describe('createHud', () => {
       expect(pixelSize()).toBe(2);
       setPixelSize(1);
       expect(list.value).toBe('1');
+    });
+
+    it('has a Details list under Display (Low, Medium, High), High by default, kept in step with setDetail()', () => {
+      show();
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Details]');
+      expect([...list.options].map(o => o.textContent)).toEqual(['Low', 'Medium', 'High']);
+      expect(list.value).toBe('high');
+      list.value = 'low';
+      list.dispatchEvent(new Event('change'));
+      expect(detail()).toBe('low');
+      expect(localStorage.getItem('tiny-fps:detail')).toBe('low');
+      setDetail('high');
+      expect(list.value).toBe('high');
     });
 
     it('has an Anti-aliasing list under Display, FXAA by default, kept in step with setAa()', () => {

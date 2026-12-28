@@ -7,6 +7,7 @@
 import { leap } from '../routes/legs';
 import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
+import { bayOf, insideOf } from './ship';
 import { PART } from './types';
 import type { CavesDef, Lair, Vec3, Zone } from './types';
 
@@ -29,6 +30,9 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
 
 /** Across the nest's way out, a throat 2 m wide: solid until its spiders and the squad are dead (Ambush.gate). */
 const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
+
+/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 34 m off. */
+const SHIP: CavesDef['ship'] = { at: [48, 35, 48], yaw: E };
 
 export const CAVES_PLACES: CavesDef = {
   parts: [
@@ -58,7 +62,7 @@ export const CAVES_PLACES: CavesDef = {
       // The nest's way out: shut there while its brood lives (Ambush.hold).
       enter: { min: [-19.4, 16, 1], max: [-17.2, 21, 8] },
       back: [-19.2, 17, 4.4, W],
-      goal: [11, 35, 52],
+      goal: bayOf(SHIP),
     },
   ],
   finds: [
@@ -239,7 +243,9 @@ export const CAVES_PLACES: CavesDef = {
       camera: { at: [7.4, 10.6, -46.4], to: [17, 20.5, -45] },
     },
   ],
-  exit: { min: [8, 34, 44], max: [17, 42, 60] },
+  ship: SHIP,
+  call: { min: [14, 34, 46.6], max: [17, 42, 56.6] },
+  exit: insideOf(SHIP),
 };
 
 /** Metres from a stone's middle to where a leap leaves it: a run-up toward the next. */

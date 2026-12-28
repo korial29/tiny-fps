@@ -36,6 +36,8 @@ export const CAVES: CavesDef = {
   ],
   ambushes: [],
   scenes: [],
+  ship: { at: [0, 1, -60], yaw: 0 },
+  call: across(-10),
   exit: { min: [-4, 0, -49], max: [4, 5, -45] },
 };
 

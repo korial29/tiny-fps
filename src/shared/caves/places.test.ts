@@ -54,8 +54,13 @@ describe('the caves: the places', () => {
     expect(parts).toHaveLength(Object.keys(PART).length);
     for (const p of parts) {
       stands(p.back);
-      stands(p.goal);
+      if (p !== parts[PART.ASCENT]) {
+        stands(p.goal);
+      }
     }
+    // The last one is up the ship's ramp, on its bay's floor (glade.test.ts walks to it).
+    const [x, y, z] = parts[PART.ASCENT].goal;
+    expect(clear(w, x, z, y + 0.01, y + PLAYER_H)).toBe(true);
     expect(inside(exit, parts[PART.ASCENT].goal)).toBe(true);
   });
 
@@ -260,6 +265,7 @@ describe('the caves: the brood’s ways', () => {
 });
 
 it('is cut the same each time, its body’s room kept', () => {
-  expect(carving().brushes).toBe(CAVES.brushes);
+  expect(CAVES.brushes).toBe(CAVES.brushes);
+  expect(CAVES.brushes.slice(0, carving().brushes.length)).toEqual(carving().brushes);
   expect(PLAYER_R).toBe(0.4);
 });

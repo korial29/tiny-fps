@@ -117,7 +117,8 @@ const hollow = (x: number, z: number): [number, number][] => {
     if (d < 1) {
       const lift = h.open ? 0 : 0.8 * noise(x, z, 2.2, 3);
       // Hollows and low mounds, one step high, off the walls.
-      const y = h.y + (noise(x, z, 4, 11) > 0.42 && d < 0.8 ? RISE : 0);
+      const mounds = h.flat ? d > h.flat : d < 0.8;
+      const y = h.y + (noise(x, z, 4, 11) > 0.42 && mounds ? RISE : 0);
       out.push([y, h.open ? SKY : step(h.y + h.eave + (h.h - h.eave) * (1 - d * d) + lift, DROP)]);
     }
   }

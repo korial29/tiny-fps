@@ -4,7 +4,7 @@
 import type { Vec3 } from './types';
 
 /** The rock: its plan and its heights. The way out and the shaft he was thrown down are open over it. */
-export const ROCK = { x: [-34, 34], z: [-62, 64], y: [-10, 44] } as const;
+export const ROCK = { x: [-34, 67], z: [-62, 71], y: [-10, 44] } as const;
 /** The plan is cut in squares of CELL, a floor in steps of RISE, a ceiling in steps of DROP. */
 export const CELL = 0.5;
 export const RISE = 0.25;
@@ -26,6 +26,8 @@ export interface Hall {
   open?: true;
   /** How uneven its outline is, a share of its radius; ROUGH if unset. */
   rough?: number;
+  /** Its floor's low mounds from this share of its radius out alone, up to its walls; none close to them if unset. */
+  flat?: number;
 }
 export const ROUGH = 0.1;
 
@@ -40,6 +42,18 @@ export const HALLS = {
   nest: { at: [-4, 2], r: [12, 11.5], y: 17, h: 7, eave: 3.5 },
   shaft: { at: [9, 30], r: [12.5, 11.5], y: 20, h: 18, eave: 16.5, rough: 0.03 },
   canyon: { at: [4, 52], r: [12, 6.5], y: 35, h: 9, eave: 9, open: true },
+  // The canyon's mouth, and past it the clearing where the ship waits, ringed by its cliffs (the user, 2026-12-29).
+  mouth: { at: [16.5, 51.6], r: [4.6, 6], y: 35, h: 9, eave: 9, open: true, rough: 0.05, flat: 1 },
+  glade: {
+    at: [41, 50],
+    r: [22.5, 17.5],
+    y: 35,
+    h: 9,
+    eave: 9,
+    open: true,
+    rough: 0.07,
+    flat: 0.74,
+  },
 } satisfies Record<string, Hall>;
 
 /** The passages: a chain of points, straight between two, the walls uneven. */

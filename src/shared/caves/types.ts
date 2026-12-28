@@ -74,6 +74,10 @@ export interface CavesDef {
   finds: Find[];
   ambushes: Ambush[];
   scenes: SceneDef[];
-  /** The surface: he wins by stepping into it in the ASCENT. */
+  /** The evacuation ship in the clearing: the middle of its soles, its yaw (0: its nose to -z), a quarter turn's. Solid as ship.ts has it. */
+  ship: { at: Vec3; yaw: number };
+  /** Where the ship's radio call reaches him, in the ASCENT, once: at the canyon's mouth, the ship before him. */
+  call: Zone;
+  /** The ship's bay, up its ramp: he wins by stepping into it in the ASCENT. */
   exit: Zone;
 }

@@ -78,14 +78,14 @@ const offensive = (role: number, id = 'antenna-row'): Conquest => {
 /**
  * The night infiltration waiting (?conquest=infiltration): an assassination on a rival's lesser
  * land, at its briefing: the Krigare's Salt Flats, for &faction=krigare the Terran's Antenna Row;
- * &territory=<id> another land of the same rival.
+ * &territory=<id> another land of any rival, whose faction's fort it then is.
  */
 const infiltration = (role: number, id?: string): Conquest => {
   const c = START(29, role);
   const own = role == ROLE.HUNTER ? 'antenna-row' : 'salt-flats';
-  const enemy = c.owners[own];
-  const territory =
-    id && c.owners[id] == enemy && id != CAPITAL[enemy] && infiltrationOn(id) ? id : own;
+  const holder = c.owners[id ?? own] ?? role;
+  const territory = id && holder != role && id != CAPITAL[holder] && infiltrationOn(id) ? id : own;
+  const enemy = c.owners[territory];
   return {
     ...c,
     phase: 'fight',

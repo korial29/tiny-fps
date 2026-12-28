@@ -64,6 +64,19 @@ describe('the dev samples', () => {
     }
   });
 
+  it('plays the night infiltration on the land asked for, whichever rival holds it', () => {
+    const { owners } = sample('infiltration', 'terran').c!;
+    const foes = new Set<number>();
+    for (const id of Object.keys(owners)) {
+      const { territory, enemy } = sample('infiltration', 'terran', id).c!.pending!;
+      expect(enemy).toBe(owners[territory]);
+      if (territory === id) {
+        foes.add(enemy!);
+      }
+    }
+    expect(foes).toEqual(new Set([ROLE.NINJA, ROLE.HUNTER]));
+  });
+
   it('give the intro and the briefing the faction asked for', () => {
     expect(sample('intro', 'krigare').c?.role).toBe(ROLE.HUNTER);
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);

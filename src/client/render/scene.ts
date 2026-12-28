@@ -1,5 +1,7 @@
 import type { LaneState } from '../../shared/assault/lanes';
 import type { Pool } from '../../shared/infiltration/pools';
+import type { WeakState } from '../../shared/weak/state';
+import type { ServerText } from '../../shared/protocol/text';
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { level } from './level';
@@ -151,6 +153,8 @@ export type Decor = {
   lamps?: (eye: Vec3) => readonly Light[];
   /** The map's searchlights, which its chunk brings: the night fort's (fort/search/). */
   search?: Search;
+  /** The map's weak spots, which its chunk brings: the night fort's (fort/weak/). */
+  weak?: WeakDraw;
   /**
    * GLSL of VERT at //CROWD, which its chunk brings: the palace's crowd on its stands (palace/crowd.ts),
    * marked in Decor.land by its layer and moved by the scene's Cw uniform (render.ts: the clock,
@@ -217,6 +221,20 @@ export interface Search {
   ) => number;
   /** The shader's Sl (fort/search/glsl.ts). */
   sl: Float32Array;
+}
+/** The host's word of a blow on a weak spot, or of its break. */
+export type WeakTold = Extract<ServerText, { t: 'weak' }>;
+/** A fort's weak spots as a match has them (CtfScene.weak): their states, and what the host told since the last frame, emptied as it is drawn. */
+export interface WeakScene {
+  spots: readonly Readonly<WeakState>[];
+  told: WeakTold[];
+}
+/** What the renderer asks each frame of what draws them. `now` in seconds. */
+export interface WeakDraw {
+  /** Adds each as it stands; whole and still without a scene. */
+  pieces: (pieces: Pieces, scene: WeakScene | undefined, eye: Vec3, now: number) => void;
+  /** Appends the blink of the closed ones and the debris that flies: no shadow. */
+  glow: (out: Out, now: number) => void;
 }
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

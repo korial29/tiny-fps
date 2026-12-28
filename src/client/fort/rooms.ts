@@ -1,7 +1,7 @@
 // The fort's rooms, drawn only: their floors over the yard's ground, their ceilings, joists and all, in the
 // lamps' glow (a lamp's cone goes down, and the night's sky light is next to none up there), and what hangs on
 // their walls: maps, boards, shelves, pipes.
-import { BARRACKS, HQ, MESS, RADIO, SHED, SHELTER } from '../../shared/fort/data';
+import { BARRACKS, HQ, LOFT, MESS, RADIO, SHED, SHELTER } from '../../shared/fort/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { frame, laid, lampBox, slab } from '../yard/kit';
@@ -27,6 +27,7 @@ const ROOMS: Room[] = [
   { ...inner(MESS, 0.4), ceil: MESS.ceil, floor: 'tile' },
   { ...inner(HQ, 0.5), ceil: HQ.ceil, floor: 'tile' },
   { ...inner(HQ, 0.5), ceil: HQ.ceil2 },
+  { ...inner(LOFT, 0.4), ceil: LOFT.ceil },
   { ...inner(SHELTER, SHELTER.thick), ceil: SHELTER.ceil, floor: 'tile' },
   // The motor pool's roof, open on its sides.
   { ...inner(SHED, 0.35), ceil: SHED.under },
@@ -108,6 +109,9 @@ const HUNG: Hung[] = [
   ['notes', [-22.4, 1.8, 17], W, 1.6],
   ['shelf', [-31, 1.9, 19.6], N, 2.2],
   ['map', [-4, 1.8, -33.2], S, 1.8],
+  // The loft.
+  ['shelf', [-32.7, 5.6, 12], N, 1.8],
+  ['shelf', [-32.5, 5.9, 8.4], S, 1.5],
 ];
 
 const hang = (s: Stuff, [kind, at, yaw, w]: Hung) => {

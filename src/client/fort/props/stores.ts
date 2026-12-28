@@ -1,13 +1,12 @@
-// The fort's stores: containers, crates, sandbags, drums, fuel tanks, and the breach's rubble.
+// The fort's stores: containers, crates, sandbags, drums, fuel tanks.
 import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { arc, block, patch, ring, roundBox, swept, tube } from '../../shape/rounded';
 import type { Rim } from '../../shape/rounded';
-import { rod, slab } from '../../yard/kit';
+import { rod } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
 import { COAT, chance } from '../stuff';
 import type { Stuff } from '../stuff';
-import { tilted } from '../tilted';
 import type { Piece } from './piece';
 
 /** Corrugated sides between round rails and corner posts, doors at one end. */
@@ -302,44 +301,4 @@ export const tank = (_: number[], s: Stuff, { l, w, h, to }: Piece) => {
     0.05,
     6,
   );
-};
-
-/** Broken slabs leant on each other, their irons bare. */
-export const rubble = (_: number[], s: Stuff, { l, w, h, to, at }: Piece) => {
-  const [a, b] = [l / 2, w / 2];
-  for (let i = 0; i < 7; i++) {
-    const c = (k: number) => chance(at[0], at[1], i * 5 + k);
-    const [hx, hy, hz] = [
-      a * (0.35 + 0.25 * c(0)),
-      h * (0.18 + 0.14 * c(1)),
-      b * (0.4 + 0.25 * c(2)),
-    ];
-    const [cx, cy, cz] = [
-      (a - hx) * (2 * c(3) - 1) * 0.9,
-      i < 4 ? hy * 0.9 : h - hy * 1.1,
-      (b - hz) * (2 * c(4) - 1) * 0.9,
-    ];
-    block(
-      tilted(
-        s.of('bunker', 0.85 + 0.3 * c(1), TEX.CONCRETE, to),
-        [cx, cy, cz],
-        (c(2) - 0.5) * 0.7,
-        (c(3) - 0.5) * 0.6,
-      ),
-      [-hx, -hy, -hz],
-      [hx, hy, hz],
-      0.14,
-      0.09,
-    );
-  }
-  slab(
-    s.of('bunker', 0.7, TEX.CONCRETE, to),
-    [-a * 0.7, 0, -b * 0.7],
-    [a * 0.7, h * 0.8, b * 0.7],
-    0.1,
-  );
-  for (const k of [0, 1, 2]) {
-    const x = (chance(at[0], at[1], k + 60) - 0.5) * l * 0.7;
-    rod(s.of('rust', 0.9, COAT, to), [x, h * 0.8, 0], [x + 0.2, h + 0.25, 0.15 * (k - 1)], 0.018);
-  }
 };

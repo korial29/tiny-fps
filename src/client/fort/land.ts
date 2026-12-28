@@ -38,6 +38,37 @@ const pine = (s: Stuff, [x, y, z]: Vec3, h: number, sides = 6) => {
   }
 };
 
+/** The scrub before the cracked wall and under the climb: what hides them, and what tells them from the bare strip. */
+const SCRUB = [
+  [36.9, -1.5, 2],
+  [36.5, -2.2, 1.6],
+  [37.2, 2.6, 1.9],
+  [36.6, 3.5, 1.5],
+  [38.1, -4.6, 1.6],
+  [36.3, 1.7, 1.3],
+  [-36.7, 19.8, 1.9],
+  [-36.4, 15.6, 1.5],
+  [-37.3, 20.9, 1.6],
+  [-36.4, 9.2, 1.4],
+] as const;
+/** Dry grass, blades out of one root. */
+const tuft = (s: Stuff, x: number, z: number, i: number, size: number) => {
+  const n = Math.round(4 + 3 * size);
+  for (let j = 0; j < n; j++) {
+    const a = (j * 2 * Math.PI) / n + chance(i, 7, 11);
+    const h = size * (0.25 + 0.3 * chance(i, j, 5));
+    const [c, d] = [Math.cos(a), Math.sin(a)];
+    rod(
+      s.of('olive', 0.9 + 0.4 * chance(i, j)),
+      [x + 0.05 * c, 0, z + 0.05 * d],
+      [x + 0.28 * size * c, h, z + 0.28 * size * d],
+      0.035,
+      3,
+      0,
+    );
+  }
+};
+
 export const land = (out: number[], s: Stuff) => {
   for (const { a, b, n } of CLIFFS) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -95,6 +126,7 @@ export const land = (out: number[], s: Stuff) => {
   texLevel(out, 52, -9, 240, 240, -1.5, tex, w);
   texLevel(out, -240, -37, -52, 240, -1.5, tex, w);
   texLevel(out, -52, 52, 52, 240, -1.5, tex, w);
+  SCRUB.forEach(([x, z, size], i) => tuft(s, x, z, 200 + i, size));
   // Stones and tufts on the strip, off its middle: along the cliffs and the wall's foot.
   for (let i = 0; i < 150; i++) {
     const c = (k: number) => chance(i, k, 11);
@@ -108,20 +140,10 @@ export const land = (out: number[], s: Stuff) => {
     }
     if (c(5) < 0.4) {
       const r = 0.12 + 0.2 * c(6);
-      boulder(out, [x, 0, z], [r * 1.3, r, r], 0.8, 2);
+      // The small ones in fewer faces, those by the cliffs seen from 10 m sooner.
+      boulder(out, [x, 0, z], [r * 1.3, r, r], 0.8, r < (c(1) < 0.5 ? 0.17 : 0.26) ? 1 : 2);
       continue;
     }
-    for (let j = 0; j < 7; j++) {
-      const a = (j * 2 * Math.PI) / 7 + c(7);
-      const h = 0.25 + 0.3 * chance(i, j, 5);
-      rod(
-        s.of('olive', 0.9 + 0.4 * chance(i, j)),
-        [x + 0.05 * Math.cos(a), 0, z + 0.05 * Math.sin(a)],
-        [x + 0.28 * Math.cos(a), h, z + 0.28 * Math.sin(a)],
-        0.035,
-        3,
-        0,
-      );
-    }
+    tuft(s, x, z, i, 1);
   }
 };

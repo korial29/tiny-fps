@@ -1,23 +1,25 @@
 // What stands on the fort's buildings and between them, drawn only: the watchtowers and their lamps, the radio's
-// mast, the guard house's window, the motor pool's vault, the pump house, the pipes and the chimneys.
+// mast, the guard house's window, the motor pool's vault, the climb up the west wall, the pipes and the chimneys.
 import {
   BARRACKS,
   BRIDGE,
+  CORBEL,
+  CORNICE,
   DEEP,
   LODGE,
+  LOFT,
   MESS,
   PIERS,
   RADIO,
-  ROOFS,
   SEWER,
   SHED,
   WALL,
 } from '../../shared/fort/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { arc, barrel, dome, lid, patch, ring, roundBox, swept, tube } from '../shape/rounded';
+import { arc, barrel, dome, patch, ring, roundBox, swept, tube } from '../shape/rounded';
 import { lamp, lampBox, rod, slab } from '../yard/kit';
-import { ARC, EAVE, FOOT } from './data';
+import { ARC, FOOT } from './data';
 import type { Ink } from '../yard/kit';
 import { curtain } from './curtain';
 import { houses } from './house';
@@ -125,37 +127,66 @@ const shed = (s: Stuff) => {
   }
 };
 
-/** The pump house by the west wall, its corners and its eave rolled; a player lands on it. */
-const pump = (s: Stuff) => {
-  const { x, z0, z1, hut } = ROOFS;
-  const plan = roundBox(x, -WALL.out, z0, z1, [0, 1, 1, 0], ARC);
-  swept(s.of('brick', 0.95), plan, [
-    ...FOOT.map(([o, y]) => [o, y * 0.7] as const),
-    [0, hut - 0.62],
-  ]);
+/** The way up to the loft on the wall's outer face: a corbel under a valve, a broken string course, the main that climbs between them. */
+const climb = (s: Stuff) => {
+  const trim = s.of('bunker', 1);
+  for (const { out, z0, z1, y, thick } of [CORBEL, CORNICE]) {
+    // Rolled at its edge, coved under, its ends round.
+    const plan = roundBox(-WALL.out - out, -WALL.out + 0.1, z0, z1, [0, 0, 0.18, 0.18], 3);
+    swept(
+      trim,
+      plan,
+      [
+        [-out * 0.75, y - thick - 0.22],
+        [-out * 0.35, y - thick - 0.1],
+        [-0.04, y - thick + 0.02],
+        [0, y - thick + 0.08],
+        [0, y - 0.07],
+        [-0.02, y - 0.02],
+        [-0.07, y],
+      ],
+      true,
+    );
+  }
+  // The wall's foot goes on under the loft (curtain.ts dresses the wall on both sides of it).
   swept(
-    s.of('bunker', 1.05),
-    plan,
-    EAVE.map(([o, y]) => [o, hut + Math.min(y, 0.06)] as const),
+    s.of('bunker', 0.9),
+    roundBox(-WALL.out, -WALL.out + 1, LOFT.z0, LOFT.z1, 0),
+    FOOT.map(([o, y]) => [o, y * 1.5] as const),
   );
-  lid(
-    s.of('bunker', 0.95),
-    plan.slice(0, -1).map(([a, b, n, m]) => [a - 0.2 * n, b - 0.2 * m]),
-    hut,
-  );
-  // Its iron door, and the main that goes into the ground.
-  rod(s.of('iron', 0.9, TEX.STEEL), [x + 0.05, 1.05, 11.9], [x - 0.12, 1.05, 11.9], 0.5, 14);
+  // The main: out of the ground, up past the corbel, along under the cornice, into the wall by the loft.
+  const x = -WALL.out - 0.16;
+  const r = 0.3;
+  const [z, under] = [16.4, CORNICE.y - CORNICE.thick - 0.42];
+  const rust = s.of('rust', 0.9);
   tube(
-    s.of('rust', 0.9),
+    rust,
     [
-      [x + 0.1, 1.7, 9],
-      [x - 0.1, 1.7, 9],
-      [x - 0.14, 1.62, 9],
-      [x - 0.14, 0, 9],
-    ].map(([a, b, c]): Vec3 => [a, b, c]),
-    0.09,
-    7,
+      [x, 0, z],
+      [x, under - r, z],
+      ...arc(z - r, under - r, r, 0, Math.PI / 2, 4).map(([d, h]): Vec3 => [x, h, d]),
+      [x, under, 8],
+      ...arc(8, x + r, r, -Math.PI / 2, -Math.PI, 4).map(([d, h]): Vec3 => [h, under, d]),
+    ],
+    0.1,
+    9,
   );
+  const steel = s.of('iron', 0.9, TEX.STEEL);
+  for (const y of [0.4, 2, 3.4]) {
+    rod(steel, [x, y - 0.06, z], [x, y + 0.06, z], 0.145, 10);
+  }
+  for (const d of [14.6, 12.2, 9.6]) {
+    rod(steel, [x, under, d - 0.06], [x, under, d + 0.06], 0.145, 10);
+  }
+  // Its valve's wheel, by the corbel.
+  tube(
+    steel,
+    ring(z, 2.7, 0.24, 14).map(([d, h]): Vec3 => [x - 0.24, h, d]),
+    0.028,
+    5,
+  );
+  rod(steel, [x, 2.7, z], [x - 0.26, 2.7, z], 0.05, 6);
+  rod(steel, [x - 0.24, 2.7, z - 0.23], [x - 0.24, 2.7, z + 0.23], 0.02, 4);
 };
 
 /** A pipe along a wall's face at the height `y`, down to the ground at both ends by round elbows. */
@@ -331,7 +362,7 @@ export const works = (out: number[], s: Stuff) => {
   lodge(out, s);
   shed(s);
   sewer(s);
-  pump(s);
+  climb(s);
   bridge(s);
   pipe(s, false, BARRACKS.x1 + 0.06, 6.6, 9.4, 2.9);
   pipe(s, false, BARRACKS.x1 + 0.06, 15.6, 18.6, 2.6, 0.07);
@@ -340,7 +371,7 @@ export const works = (out: number[], s: Stuff) => {
   pipe(s, true, -WALL.half + 0.06, -21, -11, 3.2);
   pipe(s, false, WALL.half - 0.06, -30.6, -24.4, 2.6);
   pipe(s, false, -WALL.half + 0.06, 21, 25.4, 2.4);
-  chimney(s, -32, 8, BARRACKS.top, 1.5);
+  chimney(s, -32.6, 5.4, BARRACKS.top, 1.5);
   chimney(s, -32.6, 18.4, BARRACKS.top, 1.2);
   chimney(s, -13.4, 6.4, MESS.top + 0.9, 1.7);
 };

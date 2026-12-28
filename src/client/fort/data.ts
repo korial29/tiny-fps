@@ -16,7 +16,7 @@ export interface LampAt {
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 
 /**
- * The lamps: one at each door and gate, none on the breach, the sewer nor the roofs, so that the ways
+ * The lamps: one at each door and gate, none by the cracked wall, the sewer nor the loft, so that the ways
  * between them stay dark (the user, 2026-12-28: by night, in the calm).
  */
 export const LAMPS: LampAt[] = [
@@ -168,16 +168,7 @@ export const ROADS: { at: [number, number][]; w: number }[] = [
       [19, -12.6],
     ],
   },
-  // To the breach, and along the north to the shelter and the sewer's yard.
-  {
-    w: 3.4,
-    at: [
-      [11.6, 0],
-      [14, -2.6],
-      [24, -1.6],
-      [31, 1.5],
-    ],
-  },
+  // Along the north to the shelter and the sewer's yard.
   {
     w: 3.4,
     at: [

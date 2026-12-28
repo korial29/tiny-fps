@@ -6,6 +6,7 @@ import { behind } from '../../../shared/infiltration/silent';
 import { ALERT } from '../../../shared/infiltration/types';
 import type { PlayerState, Snapshot } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
+import type { WeakTold } from '../../render/scene';
 import type { Audio } from '../audio';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
@@ -62,6 +63,8 @@ export interface Night {
   ): void;
   /** The footfall `n` of `p`, the sound `id` of what is under it, at `at` (foley.ts). */
   step(p: PlayerState, n: number, id: number, at: Vec3): void;
+  /** A blow on a weak spot (`kind`, at `at`), or its break (`open`), as the host tells it (ServerText 'weak'). */
+  weak(m: WeakTold): void;
 }
 
 /** The sounds of the own blows, heard centred: a silent kill's are left out. */
@@ -265,6 +268,8 @@ export const createNight = (
       killing(m, me, others, t);
       guards(m, others, t);
     },
+    // The sounds of the wall, the window and the grate go here (the sound-designer's): silent until then.
+    weak() {},
     step(p, n, id, at) {
       const run = Math.hypot(p.vx, p.vz) >= RUNS;
       const { heard, rate } = run ? TREAD.run : TREAD.walk;

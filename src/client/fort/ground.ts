@@ -151,7 +151,7 @@ export const ground = (out: number[], s: Stuff) => {
       [near, t],
       [-near, t],
     ][side];
-    // Not in a building, on a tower's stairs, in the gate or the breach.
+    // Not in a building, on a tower's stairs, in the gate or behind the cracked wall.
     if (
       (side === 3 && t > -19.5 && t < 20.5) ||
       (side === 1 && ((x > -9.5 && x < 1.5) || x < -23)) ||

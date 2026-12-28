@@ -1,5 +1,6 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { Pool } from '../../shared/infiltration/pools';
+import type { WeakScene } from '../render/scene';
 import type { Point } from '../assault/objective';
 import { zoneHeld } from '../survival/look';
 import { extractAt } from '../vip/state';
@@ -84,10 +85,13 @@ export const ctfOf = (
   points: readonly Point[] = [],
   /** The night fort's searchlights (Predictor.lamps()). */
   pools?: readonly Pool[],
+  /** Its weak spots (Match.weak). */
+  weak?: WeakScene,
 ) => ({
   points,
   landing,
   pools,
+  weak,
   lanes: match.assault?.lanes,
   // From the snapshot, so it is right after the swap, for who joins late and whoever landed first.
   holder: match.assault && 1 - match.assault.attack,

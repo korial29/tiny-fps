@@ -83,10 +83,11 @@ const outline = ([a, b, lo, hi]: Hole, sill: boolean): Rim[] => {
   return [...over, ...under, over[0]];
 };
 
-/** An opening through a wall `t` thick: its reveal, its corners filled round, a rolled frame outside, a slit's bars. */
-const opening = (wall: Ink, trim: Ink, at: Face, hole: Hole, t: number) => {
+/** An opening through a wall `t` thick: its reveal, its corners filled round, a rolled frame outside, a slit's bars; `kept`: a window, over a sill. */
+const opening = (wall: Ink, trim: Ink, at: Face, hole: Hole, t: number, kept = false) => {
   const [a, b, lo, hi] = hole;
-  const sill = hi - lo < 1;
+  const slit = hi - lo < 1;
+  const sill = slit || kept;
   const path = outline(hole, sill);
   let u = 0;
   path.slice(1).forEach((q, i) => {
@@ -139,7 +140,7 @@ const opening = (wall: Ink, trim: Ink, at: Face, hole: Hole, t: number) => {
       patch(trim, [vert(p, e0, o0), vert(q, e0, o0), vert(q, e1, o1), vert(p, e1, o1)]);
     });
   });
-  if (sill) {
+  if (slit) {
     // Bars: a look passes, a man does not.
     const n = Math.max(1, Math.round((b - a) / 0.5));
     for (let i = 1; i < n; i++) {
@@ -191,7 +192,8 @@ export const planOf = (h: House): Rim[] => {
 const profileOf = (h: House): Profile => {
   const lift = h.name === 'hq' ? 1 : 0.8;
   return [
-    ...FOOT.map(([o, y]) => [o, y * lift] as const),
+    // One on a roof stands on it without a foot.
+    ...(h.ys[0] ? [[0, h.ys[0]] as const] : FOOT.map(([o, y]) => [o, y * lift] as const)),
     ...(h.name === 'hq' ? PARAPET : EAVE).map(([o, y]) => [o, h.top + y] as const),
   ];
 };
@@ -211,18 +213,20 @@ const outside = (k: Ink, trim: Ink, h: House) => {
   ];
   for (const [side, at, a, b] of sides) {
     // Never seen: against the curtain wall.
-    if ((side === 'w' && x0 <= -34) || (side === 'n' && z0 <= -34)) {
+    if ((side === 'w' && x0 === -34) || (side === 'n' && z0 <= -34)) {
       continue;
     }
     const holes = h.holes[side] ?? [];
     face(k, at, a, b, low, holes);
-    holes.forEach(q => opening(k, trim, at, q, h.t));
+    holes.forEach(q =>
+      opening(k, trim, at, q, h.t, q[2] > h.ys[0] && q[3] - q[2] > 1 && !h.ys.includes(q[2])),
+    );
     // Piers between the openings of a long side.
     const n = Math.round((b - a) / (PIER.every * 0.66));
     for (let i = 0; i <= n; i++) {
       const s = a + 0.7 + ((b - a - 1.4) * i) / n;
       if (!holes.some(q => s > q[0] - 0.9 && s < q[1] + 0.9)) {
-        pier(k, at, s, 0, h.top - 0.55, 0.8);
+        pier(k, at, s, h.ys[0], h.top - 0.55, 0.8);
       }
     }
   }

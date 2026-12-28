@@ -365,6 +365,7 @@ export const play = (
     shells: undefined,
     wake: undefined,
     night: undefined,
+    weak: world.weak && { spots: predictor.weak(), told: [] },
     recast: undefined,
     lock,
     started: cast,
@@ -444,6 +445,10 @@ export const play = (
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),
     glory: parts.glory,
+    weak: m => {
+      s.weak?.told.push(m);
+      s.night?.weak(m);
+    },
     moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id)),
   });
 

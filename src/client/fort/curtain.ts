@@ -1,17 +1,16 @@
 // The curtain wall's dressing, drawn only: its rolled coping and spread foot, its shallow piers, the drums at its
-// corners and along its faces, the wire over it wherever it holds, the gate, and the torn edges of its gaps.
+// corners and along its faces, the wire over it wherever it holds, the gate.
 import { STRETCHES } from '../../shared/fort/curtain';
 import type { Stretch } from '../../shared/fort/curtain';
-import { BARRACKS, BREACH, DRUMS, GATE, RADIO, ROOFS, SHELTER, WALL } from '../../shared/fort/data';
+import { BARRACKS, DRUMS, GATE, RADIO, SHELTER, WALL } from '../../shared/fort/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { arc, block, dome, ring, roundBox, swept, tube } from '../shape/rounded';
-import { rod, slab } from '../yard/kit';
+import { arc, dome, ring, roundBox, swept, tube } from '../shape/rounded';
+import { slab } from '../yard/kit';
 import { COPING, FOOT, PIER, ROUND } from './data';
 import { pier } from './house';
-import { COAT, chance } from './stuff';
+import { COAT } from './stuff';
 import type { Stuff } from './stuff';
-import { tilted } from './tilted';
 
 /** Coils of wire between posts, thick enough not to shimmer from the yard. */
 const wire = (s: Stuff, { along, c, a, b }: Stretch) => {
@@ -146,33 +145,6 @@ const gate = (s: Stuff) => {
   leaf(GATE.x1 + 0.1, GATE.x1 + 2.5, WALL.out, WALL.out + 0.12, 1);
 };
 
-/** Torn concrete up both edges of a gap in the wall, and its bare irons. */
-const torn = (s: Stuff, x0: number, x1: number, z: number, way: 1 | -1, y0: number, y1: number) => {
-  for (let y = y0, i = 0; y < y1; i++) {
-    const c = (k: number) => chance(z + k, y, i);
-    const h = 0.5 + 0.5 * c(1);
-    const r = 0.1 + 0.3 * c(2);
-    block(
-      tilted(
-        s.of('bunker', 0.8 + 0.3 * c(3)),
-        [(x0 + x1) / 2, y, z],
-        (c(6) - 0.5) * 0.3,
-        (c(4) - 0.5) * 0.24,
-      ),
-      [-(x1 - x0) / 2 - 0.03, -0.12, way > 0 ? -0.3 : -r],
-      [(x1 - x0) / 2 + 0.03, h, way > 0 ? r : 0.3],
-      0.16,
-      0.12,
-      3,
-    );
-    if (c(5) < 0.6) {
-      const x = x0 + (x1 - x0) * c(6);
-      rod(s.of('rust', 0.8), [x, y, z], [x + 0.1, y + 0.15, z + way * (0.4 + 0.4 * c(7))], 0.02, 5);
-    }
-    y += h * 0.85;
-  }
-};
-
 /** The rolled frame round the gate, inside and out. */
 const portal = (s: Stuff) => {
   const k = s.of('bunker', 1.15);
@@ -200,8 +172,4 @@ export const curtain = (s: Stuff) => {
   drums(s);
   gate(s);
   portal(s);
-  torn(s, WALL.half, WALL.out, BREACH.z0, 1, 0, WALL.top);
-  torn(s, WALL.half, WALL.out, BREACH.z1, -1, 0, WALL.top);
-  torn(s, -WALL.out, -WALL.half, ROOFS.z0, 1, ROOFS.low - 0.1, WALL.top);
-  torn(s, -WALL.out, -WALL.half, ROOFS.z1, -1, ROOFS.low - 0.1, WALL.top);
 };

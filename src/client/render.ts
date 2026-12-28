@@ -64,6 +64,8 @@ export * from './render/shots';
 /** `d` is the map's own scenery (decor()): without it, Tranquility and Landfall draw their brushes only. */
 /** What a map without lamps of its own adds to a frame's lights (Decor.lamps). */
 const NO_LAMPS: readonly Light[] = [];
+/** The map's pieces never glow (placePieces()). */
+const UNLIT: [] = [];
 
 /** The pixel mode's chunk (render/pixel/), which Renderer.pixel() loads: fetched ahead, it is in by then. */
 export const loadPixel = () => import('./render/pixel/pixel');
@@ -116,7 +118,7 @@ export const createRenderer = (
   const { veilN, veil } = G;
   const T = createOffscreen(gl, world, d);
   const F = createFill(world, d, S, P);
-  const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
+  const { v, pieces, bodyPieces, mapPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
@@ -132,6 +134,9 @@ export const createRenderer = (
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
+  /** The map's pieces, with the program in use: the map's or the shadows'. */
+  const placeMap = (depth = false) =>
+    placePieces(gl, uni, mapPieces, UNLIT, B.main, B.kept, B.none, depth);
   const hunt = createPrey(gl, world, S, P, F, (from, to) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
   );
@@ -215,6 +220,7 @@ export const createRenderer = (
       // The frame's vertices, into the store the last frame left.
       v.length = 0;
       pieces.length = 0;
+      mapPieces.length = 0;
       const now = (view?.now ?? performance.now()) / 1000;
       // Radio and menu portraits share the renderer, but have their own animation.
       const dt = S.posing ? 0 : Math.max(0, Math.min(0.1, now - (S.clock ?? now)));
@@ -307,6 +313,9 @@ export const createRenderer = (
         copies?.draw(lm, eye, true);
         gl.drawArrays(gl.TRIANGLES, after, first - after + beamAt / STRIDE);
         place(true);
+        if (mapPieces.length) {
+          placeMap(true);
+        }
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
       use(P.land);
@@ -423,6 +432,9 @@ export const createRenderer = (
         }
         place();
         still();
+      }
+      if (mapPieces.length) {
+        placeMap();
       }
       if (seaN) {
         sea(gl, uni, first, seaN);

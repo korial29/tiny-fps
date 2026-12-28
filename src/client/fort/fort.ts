@@ -18,6 +18,7 @@ import { rooms } from './rooms';
 import { FORT_SHADER } from './search/glsl';
 import { createSearch } from './search/index';
 import { stuffOf } from './stuff';
+import { createWeak } from './weak/index';
 import { works } from './works';
 
 /** The scenery, a part at a time, a yield between two (tasks.ts drive()). */
@@ -37,11 +38,13 @@ export default function* (def: WorldDef, crests: Crests): Generator<undefined, D
   ground(v, s);
   yield;
   holder(v, crests);
+  const weak = createWeak(pal);
   return {
     land: v,
     sky: [],
-    lamps: createLamps(),
+    lamps: weak.lit(createLamps()),
     shader: FORT_SHADER,
     search: createSearch(pal),
+    weak,
   };
 }

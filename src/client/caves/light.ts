@@ -2,7 +2,7 @@
 // the rock between them, and the glows themselves as lights of the frame, for their colours and for who walks by.
 import { spanAt } from '../../shared/caves/layout';
 import { ROCK } from '../../shared/caves/map.data';
-import { hidden, ray } from '../../shared/world';
+import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Light } from '../render/lights';
@@ -59,6 +59,18 @@ const UPS: Vec3[] = [
   [0, 0.89, -0.45],
 ];
 
+/** Whether nothing but air is between two points, looked at every 0.4 m: rock is never thinner. */
+const sees = (a: Vec3, b: Vec3) => {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.4);
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    if (!spanAt(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)) {
+      return false;
+    }
+  }
+  return true;
+};
+
 /** The light, 0 to 2, of a point `p` of the rock facing `n`. */
 export const litOf = (w: World, lamps: readonly Lamp[]) => {
   // The lamps by the squares they reach, 8 m a side.
@@ -96,7 +108,7 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
       }
       const cos = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / (len || 1);
       const k = (1 - len / glow.range) ** 1.2 * (0.35 + 0.65 * Math.max(0, cos));
-      if (k > 0.02 && !hidden(w, o, at)) {
+      if (k > 0.02 && sees(o, at)) {
         l += BAKED * glow.power * k;
       }
     }

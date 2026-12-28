@@ -30,7 +30,7 @@ const tintOf = (x: number, y: number, z: number, up: number): Tint => {
     return n > -0.15 ? 'nest' : 'dark';
   }
   if (up > 0.6 && n > 0.28) {
-    return 'moss';
+    return 'film';
   }
   if (up > 0.6) {
     return n < -0.3 ? 'rock' : 'warm';
@@ -161,11 +161,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   }
   const steps = createSteps(NEAR.tile);
   yield* dress({ at, n, light, lamps, slot, tile: steps.at });
+  yield;
   const land: number[] = [];
   for (const k of [...tiles.keys()].sort()) {
     for (const f of tiles.get(k)!) {
       land.push(f);
     }
   }
+  yield;
   return { land, sky: [], dressing: laySteps(steps, NEAR), lamps: createLights(lamps) };
 }

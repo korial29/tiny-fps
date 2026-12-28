@@ -86,7 +86,7 @@ export const shelf = (s: Spot, w: number, hue?: Vec3) => {
 /** Cushions of moss run together, over `r` metres; with `hue`, lit stalks stand in them. */
 export const moss = (s: Spot, r: number, hue?: Vec3) => {
   const [a, b] = across(s.n);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const e = 6.28 * s.r(80 + i);
     const d = i ? r * (0.35 + 0.65 * s.r(86 + i)) : 0;
     const k = r * (i ? 0.2 + 0.22 * s.r(92 + i) : 0.45);
@@ -95,11 +95,10 @@ export const moss = (s: Spot, r: number, hue?: Vec3) => {
       s.out,
       [
         [add(at, s.n, -0.04), k],
-        [add(at, s.n, k * 0.22), k * 0.85],
-        [add(at, s.n, k * 0.45), k * 0.4],
+        [add(at, s.n, k * 0.32), k * 0.72],
         [add(at, s.n, k * 0.5), 0],
       ],
-      7,
+      6,
       matt(s.slot('moss'), s.l * (0.9 + 0.3 * s.r(98 + i)), TEX.STONE),
       { rough: 0.2, seed: e },
     );
@@ -107,7 +106,7 @@ export const moss = (s: Spot, r: number, hue?: Vec3) => {
   if (!hue) {
     return;
   }
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const [e, d] = [6.28 * s.r(8 + i), r * (0.2 + 0.7 * s.r(14 + i))];
     const at = add(add(s.p, a, Math.cos(e) * d), b, Math.sin(e) * d);
     const h = 0.06 + 0.09 * s.r(20 + i);

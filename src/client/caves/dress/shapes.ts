@@ -103,6 +103,22 @@ export const lump = (out: number[], at: Vec3, up: Vec3, r: number, coat: Coat, s
   );
 };
 
+/** A chip of stone: a lump of the fewest faces, `r` wide. */
+export const chip = (out: number[], at: Vec3, up: Vec3, r: number, coat: Coat, seed: number) => {
+  const tilt = unit(add(up, [Math.sin(seed * 9), 0, Math.cos(seed * 5)], 0.6));
+  turned(
+    out,
+    [
+      [add(at, tilt, -0.2 * r), r],
+      [add(at, tilt, 0.5 * r), 0.66 * r],
+      [add(at, tilt, 0.8 * r), 0],
+    ],
+    4,
+    coat,
+    { flat: true, rough: 0.2, seed },
+  );
+};
+
 /** A crystal from `at` along `dir`: a six-sided prism with a cut point, each face a tone apart, brighter to its point. */
 export const crystal = (
   out: number[],

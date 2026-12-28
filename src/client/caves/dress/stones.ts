@@ -1,7 +1,7 @@
 // The caves' small stones: dripstone up and down, columns, rubble, puddles.
 import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
-import { add, lump, matt, turned } from './shapes';
+import { add, chip, lump, matt, turned } from './shapes';
 import type { Ring } from './shapes';
 import type { Spot } from './spot';
 
@@ -18,7 +18,7 @@ export const drip = (s: Spot, way: 1 | -1, len: number, r: number) => {
     ];
   });
   const o = { rough: 0.1, seed: s.r(5) * 6 };
-  const sides = r > 0.14 ? 8 : 6;
+  const sides = r > 0.14 ? 8 : r > 0.07 ? 6 : 5;
   // A triangle has one tint (mesh.ts): the body, then its pale wet tip.
   const cut = n - 2;
   const body = matt(s.slot(s.r(4) > 0.4 ? 'rock' : 'warm'), s.l, TEX.STONE);
@@ -54,7 +54,7 @@ export const rubble = (s: Spot, r: number) => {
     const e = 6.28 * s.r(12 + i);
     const d = r * 1.1 + 0.3 * s.r(20 + i);
     const at = add(s.p, [Math.cos(e) * d, 0, Math.sin(e) * d]);
-    lump(s.out, at, s.n, 0.03 + r * 0.3 * s.r(30 + i), matt(t, s.l, TEX.STONE), s.r(40 + i));
+    chip(s.out, at, s.n, 0.03 + r * 0.3 * s.r(30 + i), matt(t, s.l, TEX.STONE), s.r(40 + i));
   }
 };
 

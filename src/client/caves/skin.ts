@@ -14,17 +14,15 @@ const NY = (ROCK.y[1] - Y0) / CELL;
 
 /** A smooth noise from -1 to 1 in space, its bumps `size` metres apart. */
 export const noise3 = (x: number, y: number, z: number, size: number, seed: number): number => {
-  const p = [x / size, y / size, z / size];
-  const i = p.map(Math.floor);
-  const f = p.map((v, k) => (v - i[k]) ** 2 * (3 - 2 * (v - i[k])));
+  const [px, py, pz] = [x / size, y / size, z / size];
+  const [i, j, k] = [Math.floor(px), Math.floor(py), Math.floor(pz)];
+  const ease = (f: number) => f * f * (3 - 2 * f);
+  const [u, v, w] = [ease(px - i), ease(py - j), ease(pz - k)];
   let sum = 0;
   for (let c = 0; c < 8; c++) {
     const [a, b, d] = [c & 1, (c >> 1) & 1, c >> 2];
     sum +=
-      hash(i[0] + a, i[1] + b, (i[2] + d) * 31 + seed) *
-      (a ? f[0] : 1 - f[0]) *
-      (b ? f[1] : 1 - f[1]) *
-      (d ? f[2] : 1 - f[2]);
+      hash(i + a, j + b, (k + d) * 31 + seed) * (a ? u : 1 - u) * (b ? v : 1 - v) * (d ? w : 1 - w);
   }
   return 2 * sum - 1;
 };
@@ -215,30 +213,30 @@ export interface Relief {
  * its facet a slope of its own; between two knots runs a crack. Flatter beds than high: rock lies in layers.
  */
 export const reliefOf = (x: number, y: number, z: number, size: number, seed: number): Relief => {
-  const p = [x / size, y / (size * 0.62), z / size];
-  const c = p.map(Math.floor);
-  let [d1, d2] = [9, 9];
-  let own: Vec3 = [0, 0, 0];
-  let off: Vec3 = [0, 0, 0];
+  const [px, py, pz] = [x / size, y / (size * 0.62), z / size];
   // The eight cubes nearest: enough, with the knots kept in their middle.
-  const s = p.map((v, k) => (v - c[k] < 0.5 ? -1 : 0));
+  const [i, j, k] = [Math.round(px) - 1, Math.round(py) - 1, Math.round(pz) - 1];
+  let [d1, d2] = [9, 9];
+  let [own, off]: Vec3[] = [
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+  let near = 0;
+  const knot = (n: number, m: number) =>
+    hash((i + (n & 1)) * 7 + m, j + ((n >> 1) & 1), (k + (n >> 2)) * 13 + seed);
   for (let n = 0; n < 8; n++) {
-    const q = [c[0] + s[0] + (n & 1), c[1] + s[1] + ((n >> 1) & 1), c[2] + s[2] + (n >> 2)];
-    const r = (k: number) => hash(q[0] * 7 + k, q[1], q[2] * 13 + seed);
-    const d: Vec3 = [
-      p[0] - q[0] - 0.2 - 0.6 * r(0),
-      p[1] - q[1] - 0.2 - 0.6 * r(1),
-      p[2] - q[2] - 0.2 - 0.6 * r(2),
-    ];
-    const l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const u = px - i - (n & 1) - 0.2 - 0.6 * knot(n, 0);
+    const v = py - j - ((n >> 1) & 1) - 0.2 - 0.6 * knot(n, 1);
+    const w = pz - k - (n >> 2) - 0.2 - 0.6 * knot(n, 2);
+    const l = u * u + v * v + w * w;
     if (l < d1) {
-      [d2, d1] = [d1, l];
-      off = d;
-      own = [2 * r(3) - 1, 2 * r(4) - 1, 2 * r(5) - 1];
+      [d2, d1, near] = [d1, l, n];
+      off = [u, v, w];
     } else if (l < d2) {
       d2 = l;
     }
   }
+  own = [2 * knot(near, 3) - 1, 2 * knot(near, 4) - 1, 2 * knot(near, 5) - 1];
   const crack = Math.max(0, 1 - (Math.sqrt(d2) - Math.sqrt(d1)) / 0.12);
   const out =
     0.6 * (own[0] + own[1]) * 0.5 - 1.1 * (own[0] * off[0] + own[1] * off[1] + own[2] * off[2]);

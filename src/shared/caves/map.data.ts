@@ -373,6 +373,8 @@ export const TINTS = {
   pale: [0.82, 0.78, 0.72],
   dark: [0.36, 0.36, 0.41],
   moss: [0.32, 0.52, 0.18],
+  /** Rock with a thin green film: no hard edge against the bare rock. */
+  film: [0.5, 0.56, 0.38],
   wet: [0.3, 0.42, 0.48],
   nest: [0.54, 0.36, 0.38],
   bone: [0.8, 0.76, 0.64],

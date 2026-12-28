@@ -7,7 +7,14 @@ import { TOWERS } from './data';
 import type { Make } from './round';
 import { quarter } from './round';
 
-export type Tower = (typeof TOWERS.at)[number];
+/** Where one stands (TOWERS.at, and the jails' own, cells/data.ts). */
+export interface Tower {
+  x: number;
+  z: number;
+  a: readonly [number, number];
+  b: readonly [number, number];
+  corner: boolean;
+}
 
 /** A point of a tower's frame in the world. */
 export const towerTo =

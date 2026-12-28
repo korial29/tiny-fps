@@ -11,6 +11,8 @@ export interface LampAt {
   yaw?: number;
   /** Under a roof: lit from a room's height, for the room alone. */
   room?: boolean;
+  /** Its light, where it is not the fort's of its kind (ROOM_LIGHT, YARD_LIGHT). */
+  light?: { cone: number; range: number; color: Vec3 };
 }
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];

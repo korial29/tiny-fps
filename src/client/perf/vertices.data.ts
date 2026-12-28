@@ -37,6 +37,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // and faces of the strip's small stones. The
   // weak spots themselves are pieces of the store (fort/weak/), not counted here.
   fort: { all: 588387, detail: 0 },
+  // The Dictator's jails, the escape's arena, a blockout: its brushes plain, its lamps, the lava and the rim
+  // (docs/ESCAPE.md, lot 2, 2026-12-28).
+  cells: { all: 18420, detail: 0 },
 };
 
 /**

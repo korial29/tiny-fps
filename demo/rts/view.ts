@@ -11,7 +11,7 @@ import type { Rts } from './camera';
 import type { createControl } from './control/control';
 import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
-import { shipWarmups } from './dropship/model';
+import { shipWarmups } from '../../src/client/dropship/model';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';

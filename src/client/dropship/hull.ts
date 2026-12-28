@@ -2,9 +2,9 @@
 // armour plates on its flat faces (the gaps between them are the panel lines), the dorsal hump,
 // the cockpit's slit windows, the team's paint (the spine, the flank stripes, the nose cheeks)
 // and the bay at the rear.
-import { PANE } from '../../../src/client/mesh';
-import type { Vec3 } from '../../../src/client/mesh';
-import { facets } from '../../../src/client/shape/sweep';
+import { PANE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { facets } from '../shape/sweep';
 import {
   BAY_H,
   DARK,
@@ -21,7 +21,7 @@ import {
   SLITS,
   SPINE,
   STEEL,
-} from '../../../src/shared/tactics/dropship/data';
+} from '../../shared/tactics/dropship/data';
 import { LEVEL, plate, slab } from './parts';
 
 /** A station's six corners (x, y), from the bottom left round by the right. */

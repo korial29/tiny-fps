@@ -1,11 +1,11 @@
 // The dropship's pieces on the kit (shape/sweep.ts facets, mesh.ts smooth and place): a slab with
 // chamfered edges in any orientation, an armour plate laid on a flat face, a lathed piece on an
 // axis. Model space as in data.ts.
-import { DETAIL, dress, place, smooth } from '../../../src/client/mesh';
-import type { Vec3 } from '../../../src/client/mesh';
-import { layer } from '../../../src/client/shape/emit';
-import { tri } from '../../../src/client/flag/flag';
-import { facets } from '../../../src/client/shape/sweep';
+import { DETAIL, dress, place, smooth } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { layer } from '../shape/emit';
+import { tri } from '../flag/flag';
+import { facets } from '../shape/sweep';
 
 export type Axes = [Vec3, Vec3, Vec3];
 /** The model's own axes: right, up, back (z), the order slab() reads them in. */

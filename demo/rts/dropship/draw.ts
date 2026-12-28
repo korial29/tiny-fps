@@ -16,8 +16,8 @@ import {
   SPIN,
 } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
-import { shipOf } from './model';
-import { podFrames } from './pods';
+import { shipOf } from '../../../src/client/dropship/model';
+import { podFrames } from '../../../src/client/dropship/pods';
 
 /** A drop as the tactics layer lists it (tactics.ts drops()): its team, spot, due tick and seconds left. */
 export interface DropView {

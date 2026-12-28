@@ -1,8 +1,8 @@
 // The dropship's landing gear (the skids with their upturned toes and the struts up to the hull),
 // its rear ramp (built round its hinge, for draw.ts to lower and raise) and its position lights.
-import type { Vec3 } from '../../../src/client/mesh';
-import { rod } from '../../../src/client/shape/lathe';
-import type { Lod } from '../../../src/client/shape/cache';
+import type { Vec3 } from '../mesh';
+import { rod } from '../shape/lathe';
+import type { Lod } from '../shape/cache';
 import {
   DARK,
   GEAR,
@@ -19,7 +19,7 @@ import {
   SKID_Z1,
   STEEL,
   STRUTS_Z,
-} from '../../../src/shared/tactics/dropship/data';
+} from '../../shared/tactics/dropship/data';
 import { podFrames } from './pods';
 import { LEVEL, slab } from './parts';
 

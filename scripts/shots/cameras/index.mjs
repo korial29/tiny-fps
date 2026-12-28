@@ -86,6 +86,8 @@ import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
 import caves, { foes as cavesFoes } from './caves.mjs';
+import cavesHang from './caves-hang.mjs';
+import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
 import palace from './palace.mjs';
@@ -242,6 +244,9 @@ export const TARGETS = {
   // The caves, the conquest's first level (docs/CAVES.md).
   caves,
   'caves-foes': cavesFoes,
+  // Its brood under the rock.
+  'caves-hang': cavesHang,
+  'xeno-hang': xenoHang,
   'fort-terran': terran,
   'fort-hyoko': hyoko,
   'fort-krigare': krigare,

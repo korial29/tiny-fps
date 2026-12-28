@@ -174,7 +174,7 @@ export const animate = (
       r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
       r.gait.deck = deck;
       r.gait.update(p, dt, floor, seat, world);
-      r.fours?.update(p, dt, floor);
+      r.fours?.update(p, dt, floor, r.fours && world && kit.xeno.rockOver(world, p));
       r.swim?.update(p, dt);
       if (r.swipe) {
         kit.xeno.swipeOn(r.swipe, p, dt);
@@ -340,6 +340,10 @@ export const animate = (
         // Its claws, and the Hunter's fingers under his blades, open and working as they stand ready.
         const k = tightness(r);
         [g[0], g[1]] = g.map((c, i) => c + (working(r, i) - c) * k);
+      }
+      if (r.fours?.hang.on) {
+        // Its claws in the rock, open as they reach for it.
+        [g[0], g[1]] = r.fours.hang.grips;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl

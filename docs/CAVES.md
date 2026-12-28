@@ -58,6 +58,10 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   (`src/shared/physics/ceiling.ts`). Steps of `STEP_H` do not stop it, an edge lets it fall. The body its hits meet is
   `CEILING` and `CEILING_HEAD` (`src/shared/constants/health.ts`), kept on the drawn one by
   `src/client/xeno/ceiling.test.ts`: a new pose moves both.
+- Drawn by `src/client/xeno/hang/` (numbers in `data.ts`): each paw holds its point of the rock while the body goes on
+  under it (`limbs.ts`), over the rock's real underside (`roof.ts`); a mark past the arm's reach drags the hand. The
+  warning lets the hind legs go (`WARN`), the fall turns it over (`DROP`), a kill leaves it limp (`ragdoll/`).
+  Moves `hang*` in `pose-report` and `motion-report`; shots `caves-hang` (in the cave) and `xeno-hang` (close).
 - About a third of the brood is on a wall or the ceiling at once (`ALOFT.SHARE`, `src/shared/caves/data.ts`).
 - A lair `wall` or `ceiling` holds its xenomorph still before he comes, at most `LAIN.MOST` at once, until its ambush
   starts or one of them is hurt (`src/shared/room/caves/lairs.ts`).

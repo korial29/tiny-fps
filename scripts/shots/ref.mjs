@@ -25,6 +25,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const HARNESS_FILES = [
   'demo/shots.html',
   'demo/shots/main.ts',
+  'demo/shots-hang.ts',
   'demo/shots/advance.ts',
   'demo/shots/config.ts',
   'demo/shots/feast.ts',

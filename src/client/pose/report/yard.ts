@@ -32,6 +32,26 @@ export const SPOTS = {
   ] as Box,
 };
 
+/** A cave's ceiling (hang.ts): the wall it is come up, x 235, then 4.6 m over the floor, 5 past x = 212, a ridge hanging 0.25 m under it. */
+const CAVE: Box[] = [
+  [
+    [235, 0, -62],
+    [237, 8, -18],
+  ],
+  [
+    [212, 4.6, -62],
+    [235, 6, -18],
+  ],
+  [
+    [198, 5, -62],
+    [212, 6, -18],
+  ],
+  [
+    [217, 4.35, -62],
+    [217.8, 4.6, -18],
+  ],
+];
+
 /** The yard, built once. */
 export const yard: World = build({
   brushes: [
@@ -40,6 +60,7 @@ export const yard: World = build({
       [300, 0, 100],
     ]),
     ...Object.values(SPOTS).map(box),
+    ...CAVE.map(box),
   ],
   teams: [
     { base: [0, 0, 40], spawns: [[0, 0, 40, 0]] },

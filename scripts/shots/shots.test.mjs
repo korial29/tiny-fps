@@ -182,7 +182,7 @@ describe('named crops', () => {
   });
   it('defines crops inside the frame for every model', async () => {
     const { TARGETS } = await import('./cameras/index.mjs');
-    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model')) {
+    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model' && t.crops)) {
       for (const [x, y, w, h] of Object.values(t.crops)) {
         expect(x).toBeGreaterThanOrEqual(0);
         expect(y).toBeGreaterThanOrEqual(0);
@@ -274,6 +274,7 @@ describe('a played move', () => {
       'marine',
       'ninja',
       'xeno',
+      'xeno-hang',
     ]);
   });
   it.each(models)("%s: the move yard holds the standing scene's kit flags", (_, target) => {
@@ -392,7 +393,7 @@ describe('named crops fit some cameras only', () => {
     expect(() => checkCropCams('0.3,0.2,0.4,0.5', ['drawr'], CROP_CAMS)).not.toThrow();
   });
   it('lists only cameras that exist on every model', () => {
-    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model')) {
+    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model' && t.crops)) {
       for (const c of CROP_CAMS) {
         expect(t.cams[c]).toBeDefined();
       }

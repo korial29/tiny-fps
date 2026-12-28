@@ -23,6 +23,7 @@ import type { Pool } from './rock/pools';
 import { streamOf } from './rock/stream';
 import { noise3, reliefOf, skinOf } from './skin';
 import { grain } from '../seraph/grain';
+import { layRoof } from '../xeno/hang/roof';
 
 /** A point of the rock as it is drawn: its place, how it faces, its light, how deep in a pool and how mossy it is (rock/glsl.ts). */
 interface Rock {
@@ -133,6 +134,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       land.push(f);
     }
   }
+  yield;
+  // What the brood's claws hold (xeno/hang/).
+  layRoof(land);
   yield;
   return {
     land,

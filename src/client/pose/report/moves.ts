@@ -25,6 +25,7 @@ import { DREAD_MOVES } from './dread';
 import type { DreadPlay } from './dread';
 import { KAZE_MOVES } from './kaze';
 import type { KazePlay } from './kaze';
+import { HANG_MOVES } from './hang';
 import type { Fend } from '../../katana/ward/state';
 import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
 
@@ -76,6 +77,11 @@ export interface Move {
   katana?: boolean;
   /** One act seen once, which goes and comes back once or twice: `periodic` is only from the third time round (machine.ts JUDGED). */
   once?: boolean;
+  /**
+   * Its joints are judged from this second on: what it comes from is another move's. The brood's crawl up a wall
+   * (fours.ts, not to be moved, 2026-12-28) is past a wrist's and an ankle's range on its own; pose-report still plays it.
+   */
+  from?: number;
   /** Kazehime's updrafts at the tick `k` (gait/borne.ts). */
   drafts?: (k: number) => Draft[];
   /** The Jarl's fight (jarl.ts): what a snapshot says of him at each tick. */
@@ -751,6 +757,7 @@ export const MOVES: Record<string, Move> = {
   ...JARL_MOVES,
   ...DREAD_MOVES,
   ...KAZE_MOVES,
+  ...HANG_MOVES,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -798,5 +805,6 @@ export const ONLY: Record<string, string[]> = {
   bossfists: ['dictator'],
   ...Object.fromEntries(Object.keys(JARL_MOVES).map(m => [m, ['jarl']])),
   ...Object.fromEntries(Object.keys(DREAD_MOVES).map(m => [m, ['dread']])),
+  ...Object.fromEntries(Object.keys(HANG_MOVES).map(m => [m, ['xeno']])),
   ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

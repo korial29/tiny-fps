@@ -135,6 +135,18 @@ export type Fly = {
     fight?: { shrines?: [free: number, broken: number][]; closes?: boolean; drafts?: number[] };
   };
   /**
+   * The caves' brood under the rock (shots-hang.ts): the page's first fighter plays these beats of
+   * src/client/pose/report/hang.ts; `follow`: `eye` and `at` are off its feet and go with it.
+   */
+  hang?: {
+    from: Vec3;
+    yaw?: number;
+    wall?: number;
+    prey: Vec3;
+    beats: object[];
+    follow?: boolean;
+  };
+  /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;
    * `follow`: `eye` and `at` go with it.

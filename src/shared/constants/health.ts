@@ -150,7 +150,7 @@ export const CLING_WALK = 0.5;
  * under the rock, as the page draws it (src/client/xeno/ceiling.test.ts).
  */
 export const CEILING = { R: 0.55, H: 0.6, EYE: 0.3 };
-export const CEILING_HEAD = { AHEAD: 0.27, UNDER: 0.3, R: 0.2 };
+export const CEILING_HEAD = { AHEAD: 0.32, UNDER: 0.45, R: 0.2 };
 /** 1.4: a step of its burst stays under PLAYER_R, so it cannot tunnel through a thin brush (physics.ts). */
 export const XENO_DASH = 1.4;
 export const [POUNCE_HP, POUNCE_STUN] = [2, 60];

@@ -49,6 +49,10 @@ import {
   gloryTwistHunter,
   gloryTwistXeno,
   gloryTwistByHunter,
+  gloryRun,
+  gloryRunCrush,
+  gloryRunSkewer,
+  gloryRunTwist,
 } from './glory.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
@@ -315,6 +319,10 @@ export const TARGETS = {
   'glory-twist-hunter': gloryTwistHunter,
   'glory-twist-xeno': gloryTwistXeno,
   'glory-twist-by-hunter': gloryTwistByHunter,
+  'glory-run': gloryRun,
+  'glory-run-crush': gloryRunCrush,
+  'glory-run-skewer': gloryRunSkewer,
+  'glory-run-twist': gloryRunTwist,
   rise,
   'rise-hunter': riseHunter,
   'rise-ninja': riseNinja,

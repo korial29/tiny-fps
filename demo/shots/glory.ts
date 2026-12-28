@@ -52,6 +52,10 @@ export const gloryScene = () => {
   st.tracer.update(st.dt);
 };
 
+/** Where the foe of cfg.glory.run stops, and the ticks he is still drawn running for past the lock: the others are drawn late. */
+let stop: [number, number] | undefined;
+const LATE = 8;
+
 /** The two at `st.elapsed`: before the lock, in it, or past the kill. */
 const staged = () => {
   if (feasting()) {
@@ -59,10 +63,16 @@ const staged = () => {
   }
   const [me, foe] = [st.me!, st.foe!];
   const e = Math.round((st.elapsed - BEFORE) * TICK_HZ);
+  stop ??= [foe.x, foe.z];
+  [foe.x, foe.z] = stop;
   const from = cfg.glory!.from ?? 2.1;
   const d = from + (near - from) * Math.min(Math.max(e / GLORY_DASH, 0), 1);
   me.x = foe.x + Math.sin(me.yaw - (cfg.glory!.aim ?? 0)) * d;
   me.z = foe.z + Math.cos(me.yaw - (cfg.glory!.aim ?? 0)) * d;
+  const left = Math.max(1 - e / LATE, 0);
+  const [across, ahead] = cfg.glory!.run ?? [0, 0];
+  foe.x -= (across * Math.cos(me.yaw) - ahead * Math.sin(me.yaw)) * left;
+  foe.z += (across * Math.sin(me.yaw) + ahead * Math.cos(me.yaw)) * left;
   const on = e >= 0 && e < EXEC.TICKS;
   Object.assign(me, { lock: on ? EXEC.TICKS - e : 0, foe: foeId, exec: on ? EXEC.KILLER : 0 });
   Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });

@@ -12,6 +12,7 @@ import { blended } from '../../../glory/figure';
 import type { View } from '../../../glory/glory';
 import type { Stage } from '../../../glory/figure';
 import { mortal, spurt } from '../../../glory/played';
+import { stageOn } from '../../../glory/stage';
 import { at as keyed } from '../../../glory/track';
 import { kit } from '../../../classes/kit';
 import { add, mix, sub, unit } from '../../../mesh';
@@ -101,10 +102,9 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
           dropped = false;
           [book, trail, foe, shed] = [new Map(), undefined, on.id, []];
           fate = fateOf(me.id, on.id, me.hits);
-          g = {
-            o: [on.x, on.y, on.z],
-            yaw: Math.atan2(-(on.x - me.x), -(on.z - me.z)),
-          };
+          g = stageOn(me, on);
+        } else {
+          g = stageOn(me, on, g);
         }
         [lock, since, out] = [me.lock!, Infinity, EYES.OUT];
       } else if (lock) {

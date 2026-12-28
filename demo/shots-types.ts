@@ -205,6 +205,8 @@ export type Config = {
   glory?: {
     move?: string;
     role?: string;
+    /** Metres across and ahead the foe runs from the lock's start to where he is stopped. */
+    run?: [number, number];
     from?: number;
     aim?: number;
     blades?: boolean;

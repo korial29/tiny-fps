@@ -21,6 +21,7 @@ import { foeLaid, larger, lets, moveOf, spurt } from './played';
 import type { Drawn } from './played';
 import { thrown } from './room';
 import type { Room } from './room';
+import { stageOn } from './stage';
 import { kinOf, longOf, ownBlades, run } from './steel';
 import type { Hold } from './steel';
 import { at, knocked, over } from './track';
@@ -214,8 +215,7 @@ export const createGlory = (
             lying.push(k);
           }
           const fate = fateOf(me.id, foe.id, me.hits);
-          const yaw = Math.atan2(-(foe.x - me.x), -(foe.z - me.z));
-          const g: Stage = { o: [foe.x, foe.y, foe.z], yaw };
+          const g = stageOn(me, foe);
           k = {
             move,
             foe: foe.id,
@@ -230,6 +230,10 @@ export const createGlory = (
         } else {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
           k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
+          const g = stageOn(me, foe, k.g);
+          if (g !== k.g) {
+            [k.g, k.room] = [g, thrown(k.move, g, room)];
+          }
         }
       } else if (
         k &&

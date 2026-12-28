@@ -1,6 +1,6 @@
 // The brood of the caves under a ceiling as the page draws it (fours.ts), against the body its hits meet
 // (survival/crawler/body.ts, headshot/line.ts).
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { CEILING } from '../../shared/constants/health';
 import { headOn } from '../../shared/headshot/line';
 import { KITS, ROLE } from '../../shared/kit';
@@ -11,9 +11,12 @@ import { girthOf, tallOf } from '../../shared/survival/crawler/body';
 import { KEY, MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { ceiling as world } from '../../../test/ceiling';
+import { loadCavesKit } from '../caves/kit';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import { createFours } from './fours';
+
+beforeAll(loadCavesKit);
 
 const DT = 1 / 60;
 /** The rock over it, at y = 4.6. */

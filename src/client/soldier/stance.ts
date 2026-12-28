@@ -258,7 +258,7 @@ export const stance = (
     // Under a ceiling its head is tipped right back, to its prey under it.
     pose = kit.xeno.nape(
       pose,
-      r.fours?.hang.share ? r.fours.hang.nape : Math.max(r.mount ?? 0, fed),
+      r.fours?.hang?.share ? r.fours.hang.nape : Math.max(r.mount ?? 0, fed),
     );
   } else if (crawler) {
     // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).

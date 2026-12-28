@@ -4,10 +4,11 @@ import { STRIDE } from '../mesh';
 import { level } from '../render/level';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
+import { loadCavesKit } from './kit';
 
 export const CAVES_SCENERY: MapScenery = {
   of: def => def.scenery === 'caves',
-  load: def => import('./caves').then(m => drive(m.default(def))),
+  load: def => loadCavesKit().then(m => drive(m.default(def))),
   scenery: (world, { land, dressing, sea = [], smoke = [] }) =>
     dressing
       ? {

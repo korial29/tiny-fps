@@ -4,8 +4,8 @@
 import { clamp, ease, rnd } from '../../gait/maths';
 import { damp, sway } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
-import { drift } from '../../ready/life';
 import { inv } from '../../body/constants';
+import { kit } from '../../classes/kit';
 import { turn } from '../../rig';
 import type { Quat } from '../../rig';
 import {
@@ -112,7 +112,7 @@ export const createLimbs = () => {
     const rate = Math.max(RATE.least, (speed * duty) / long);
     const half = Math.min((speed * duty) / rate, long) / 2;
     // Its pace comes and goes.
-    ph += moves && e.holds ? rate * dt * (1 + WEIGHT.pace * drift(t, id + 7, 0.9)) : 0;
+    ph += moves && e.holds ? rate * dt * (1 + WEIGHT.pace * kit.poses.wander(t, id + 7, 0.9)) : 0;
     const way: Vec3 = speed > 0.01 ? [V[0] / speed, 0, V[2] / speed] : F;
     /** Its mark in the frame of the body: ahead, out. */
     const mark = (i: number) => {
@@ -140,7 +140,7 @@ export const createLimbs = () => {
         return;
       }
       const [f0, r0] = mark(i);
-      const slip = RAGGED.beat * drift(ph, id + 31 * i, 0.7);
+      const slip = RAGGED.beat * kit.poses.wander(ph, id + 31 * i, 0.7);
       const u = (((ph - AT[i] - slip) % 1) + 1) % 1;
       const wrapped = u < w.u - 0.5;
       w.u = u;
@@ -210,7 +210,7 @@ export const createLimbs = () => {
       [w.free, w.off] = [0, undefined];
       if (!hind) {
         // Closed on the rock, open as it reaches, working a little on its hold.
-        const g = e.warned >= 0 ? 0.72 : 0.5 + 0.12 * drift(t, id + 47 * s, 0.8);
+        const g = e.warned >= 0 ? 0.72 : 0.5 + 0.12 * kit.poses.wander(t, id + 47 * s, 0.8);
         grips[i - 2] += (g * (1 - 0.8 * w.k) - grips[i - 2]) * (1 - Math.exp(-18 * dt));
       }
     });

@@ -19,6 +19,7 @@ import { norm } from '../../../shared/physics/maths';
 import { coldGun, man, sit } from '../../../shared/assault/gun';
 import type { AssaultDef } from '../../../shared/assault/types';
 import { mounted } from '../../assault/gun/rider';
+import { loadCavesKit } from '../../caves/kit';
 import { loadClasses } from '../../classes/kit';
 import { loadGlory } from '../../glory/kit';
 import { kindOf } from '../../gun/kinds';
@@ -127,6 +128,7 @@ export const load = async () => {
   await loadJarl();
   await loadDread();
   await loadKaze();
+  await loadCavesKit();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
@@ -319,7 +321,7 @@ export const replay = (
       }
     }
     const { s } = stance(r);
-    if (r.fours?.hang.on) {
+    if (r.fours?.hang?.on) {
       // As the renderer keeps it: put down under a rock it falls limp from where it was drawn (ragdoll/limp.ts).
       r.s = s;
     }

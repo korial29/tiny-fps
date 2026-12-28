@@ -28,8 +28,7 @@ import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
-import { createCoach } from '../hud/caves/hint';
-import { createStage } from '../caves/scene';
+import { cavesKit } from '../caves/kit';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
@@ -349,7 +348,7 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
-  const coach = world.caves && createCoach();
+  const coach = world.caves && cavesKit.createCoach?.();
   const s: Match = {
     ws,
     canvas,
@@ -373,7 +372,7 @@ export const play = (
             const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
             return at && coach(at, predictor.me(1), ctl.keys, cls);
           },
-          stage: createStage(world.caves!),
+          stage: cavesKit.createStage?.(world.caves!),
         }
       : {}),
     team,

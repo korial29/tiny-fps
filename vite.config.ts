@@ -34,7 +34,13 @@ const libBuild = {
   minify: 'terser' as const,
   terserOptions: { compress: { passes: 2 } },
   // Vite keeps whitespace in ES library output; ship it fully minified.
-  rolldownOptions: { output: { minify: true } },
+  rolldownOptions: {
+    // The caves' chunks of the local host use much of what the room does. Its entry keeps that code and
+    // exports it to them (names of the build's own beside localSocket()), rather than leave most of itself in a
+    // shared chunk whose constants are read across files: 8.9 KB gzip less (2026-12-28).
+    ...(isBuildingLocal ? { preserveEntrySignatures: 'allow-extension' as const } : {}),
+    output: { minify: true },
+  },
 };
 
 const serverBuild = {

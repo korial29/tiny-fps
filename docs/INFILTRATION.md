@@ -102,6 +102,10 @@ before leaving; samples for the user to pick from.
 
 ## Lots
 
-1. Rules, senses, guards, screen (`builder`). 2. Voices and briefing words (`sound-designer`).
-2. Fort (`level-designer`). 4. Conquest wiring and briefing's goal (`builder`). 5. The map's music off,
-   quiet night sounds, the guards' steps and the alarm (`sound-designer`). Then a match watched, the monkey, the user's play, the PR.
+- Lot 1: rules, senses, guards, screen (`builder`).
+- Lot 2: voices and briefing words (`sound-designer`).
+- Lot 3: the fort (`level-designer`).
+- Lot 4: conquest wiring and the briefing's goal (`builder`).
+- Lot 5: the map's music off, quiet night sounds, the guards' steps and the alarm (`sound-designer`).
+
+Then a match watched, the monkey, the user's play, the PR.

@@ -236,7 +236,7 @@ As built:
   that mixes classes (the plain Battle, a server's room) keeps the Terran ship. The Krigare and Hyoko meshes load only when a
   side has them, and only the two sides' are built, in idle time. The drop's timing, landing zones, solid boxes and rotors are
   one for the three. `npm run shots -- --target rts-drop --pixel --cams krigare-3q,krigare-lz,hyoko-3q,hyoko-lz`.
-- The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
+- The ships are in `src/client/caves/ship/` (`loadShips()`, `loadShip(role)`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
   what is still, `placeMoving()` the ramp (0 to 1), the legs (their `Gear`), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 - As laid out (`src/shared/caves/outside.data.ts`; the user, 2026-12-29: "an outdoor passage before arriving in the clearing"):

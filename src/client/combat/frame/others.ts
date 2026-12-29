@@ -120,7 +120,8 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   const old = s.blades.get(p.id);
   s.claws.hear(p, old, at);
   const steel = p.wield && !beast(p.id) && !hunter(p.id) && !fists(p);
-  const c = steel ? swept(old, p) : swung(old, p, beast(p.id));
+  // Nor a guard's halberd the katana's swish: its own sounds are still to come (#1225).
+  const c = p.halberd ? -1 : steel ? swept(old, p) : swung(old, p, beast(p.id));
   if (c >= 0) {
     const cue = fists(p) ? FIST_CUE + blowOf(p, beast(p.id)) : c + (p.heavy ? HEAVY_CUE : 0);
     swish(cue, at, hunter(p.id) && cue < FIST_CUE);

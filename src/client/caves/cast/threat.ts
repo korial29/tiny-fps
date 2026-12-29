@@ -17,10 +17,10 @@ import type { Act, View } from './types';
 const LOOK: Choice = { ...HOST_LOOK, role: GUARD.role };
 const RGB = [1, 1, 1];
 
-/** The guard `i` at `t`, his rifle in hand. */
+/** The guard `i` at `t`, his halberd in both hands. */
 export const guardAt = (i: number, t: number): PlayerState => ({
   ...on(GUARDS[i], WAYS[i], t),
-  ...{ rifled: true, ammo: 30, cap: 30, mag: 30, shots: 0 },
+  ...{ blade: true, wield: true, halberd: true, shots: 0 },
 });
 
 /** The camera at `t`: its shots cut from one to the next. */

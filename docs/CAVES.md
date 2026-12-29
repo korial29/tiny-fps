@@ -197,7 +197,7 @@ As built:
   threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (8 s, any
   key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): three, then two more out of
   the clefts as those fall, out of his sight (`Ambush.later`). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
-  with a rifle and no grenade, `GUARD` in `data.ts` for their health and their aim. They are never lost of sight nor dismissed
+  with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
   (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene. Tuned with
   `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
 - No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
@@ -264,7 +264,7 @@ As built:
 ## The guards' outfit (the user, 2026-12-29)
 
 The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data/`): a closed helm with a
-slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his rifle in hand. It
+slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his halberd in hand. It
 takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blockout and the exile's picture (#1225).
 
 - Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
@@ -273,13 +273,21 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Their chief (`setChief(id)`): the same builders with `LOOKS.chief` of `data/look.ts` (a tall crest, wider gold, ridges, a longer
   hemmed cape). He is the one who speaks in `threat`, and in the fight the guard who starts where that scene leaves him
   (`cast/chief.ts`), until he goes down. The page alone knows: no rule marks him.
-- Their halberd (`halberd.ts`, `hold.ts`) is a prop: `setHalberd(id, 1 | 2)`, which only the shots page calls. The grips are in
-  `data/halberd.ts`; its rules, sounds and moves are still to come.
+- Their halberd is their only weapon (the user, 2026-12-29), and theirs alone: no rack, no rank. The rules are in
+  `src/shared/halberd/`: a guard's `Kit.halberd` makes the katana's code read its two attacks (`ATTACKS`) in place of the cuts.
+  FIRE thrusts (strikes at 0.45 s, 3.8 m, 11 degrees each side, 3 hp), FIRE with LEFT or RIGHT swings (0.55 s, 3 m, 75 degrees,
+  4 hp). A thrust's aim is set 0.15 s in (`COMMIT`), so a step aside leaves its line; a step back leaves the swing. The
+  katana's guard and parry work on both; no charge, chain, special, saber lock nor glory kill.
+- The bots (`src/shared/bot/halberd/`) plant their feet to strike, rest between two attacks, and never start one within `APART` of a
+  mate's nor on a man who stumbles.
+- It is drawn by `halberd.ts` in both hands (`poled()` in `attack.ts`, `borne()` in `move.ts`); `Runner.pole` tells the attack, how far
+  through it he is and when it strikes. The attacks' moves are a placeholder (`MOVES`) and they have no sound yet.
+  `setHalberd(id, 1 | 2)` is the shots page's.
 - It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
   after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
-  of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `stock.test.ts` keeps
-  the rifle's stock off the shoulder in the aim.
+  of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `attack.test.ts` keeps
+  both hands on the halberd's shaft through its attacks.
 - `npm run shots -- --target guard` (scenes `look`, `close`, `run`), `guard-dead`, `chief`, `chief-dead`, `halberd`,
   `halberd-two`, `chief-halberd`.
 

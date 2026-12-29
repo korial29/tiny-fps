@@ -11,6 +11,7 @@ import { reach } from '../body/reach';
 import { poleWithin } from '../body/wrist';
 import { dist, inv } from '../body/constants';
 import { cavesKit } from '../caves/kit';
+import { attackOn } from '../guards/attack';
 import { hinged, rotate } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
@@ -196,7 +197,9 @@ export const animate = (
       const calm = !aiming && !p.reload && !p.swing && !p.charge && r.prog < 0 && r.parry > 0.4;
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
-      r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
+      r.pole = attackOn(r.pole, p, dt);
+      const cut = p.halberd ? -1 : progress(r.prog, p, dt);
+      r.prog = Math.max(cut, r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);
       wardOn(r.ward, p, r.prog, dt);
       r.parry += dt;

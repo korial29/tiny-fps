@@ -16,6 +16,7 @@ import { swing } from '../skin/pose';
 import type { Dress } from '../soldier/types';
 import { STRIDE } from '../mesh';
 import { arms } from '../weapons/kit';
+import { poled } from './attack';
 import { cellsAt, cloth, sewn } from './cloth';
 import { CLOTHS } from './data/cloth';
 import { PAULDRON } from './data/limbs';
@@ -36,6 +37,7 @@ import {
   tasset,
   toe,
 } from './limbs';
+import { borne } from './move';
 import type { Make } from './plate';
 import { CHIEF_MANNEQUIN, MANNEQUIN, halberdOf, isChief } from './state';
 import { belt, cuirass, scarf, waist } from './trunk';
@@ -161,7 +163,7 @@ const draw = (d: Dress, sink: number): void => {
   if (!head?.eaten) {
     put(HELMET, head ? arms.placed(head, sink) : s);
   }
-  const hands = halberdOf(r.p.id);
+  const hands = halberdOf(r.p.id) ?? (poled(r.p) ? 2 : undefined);
   if (hands) {
     const [at, q] = inHand(hands, s.pos[J.HAND_L], s.rot[J.HAND_L]);
     rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
@@ -184,6 +186,10 @@ const steps = (helmets: boolean, armor: boolean): Step[] => [
       }),
     ),
   ),
+  ...LODS.map(lod => () => {
+    const v = poleOf(lod);
+    mesh(`halberd ${lod}`, o => arms.placeHunterPart(o, v, ORIGIN, ID));
+  }),
   ...[MANNEQUIN, CHIEF_MANNEQUIN].flatMap(id =>
     arms.fitting(id, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),
   ),
@@ -202,4 +208,4 @@ export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n:
 ];
 
 /** What the renderer asks of the outfit (soldier/draw.ts). */
-export const guard = { livery, ranked: RANKED, dye, draw, steps };
+export const guard = { livery, ranked: RANKED, dye, draw, steps, borne };

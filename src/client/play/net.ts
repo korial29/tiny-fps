@@ -225,6 +225,8 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
+        // Nor is the halberd of the Dictator's guards (shared/halberd/).
+        s.players.forEach(p => (p.halberd = kindOf(p.id) === KIND.GUARD || undefined));
         // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));

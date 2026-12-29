@@ -110,8 +110,10 @@ describe('the outfit of the Dictator’s guards', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(100);
-    // Its flag alone may be: who sets it is.
-    const own = [...seen].filter(f => f.includes('/client/guards/') && !f.endsWith('/state.ts'));
+    // Its flag alone may be, and how far through his attack he is, which every runner keeps: who sets them is.
+    const own = [...seen].filter(
+      f => f.includes('/client/guards/') && !/\/(state|attack)\.ts$/.test(f),
+    );
     expect(own).toEqual([]);
   });
 });

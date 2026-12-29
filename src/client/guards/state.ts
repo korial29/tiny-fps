@@ -9,7 +9,7 @@ export const MANNEQUIN = -80;
 export const CHIEF_MANNEQUIN = -81;
 
 let guards: ReadonlySet<number> = new Set();
-/** The chiefs among them, by id, and what is in a guard's hands besides his rifle. */
+/** The chiefs among them, by id, and those the harness gives a halberd. */
 const chiefs = new Set<number>([CHIEF_MANNEQUIN]);
 const halberds = new Map<number, 1 | 2>();
 
@@ -33,7 +33,7 @@ export const setChief = (id: number, on = true): void => {
 /** Whether the guard `id` is their chief. */
 export const isChief = (id: number): boolean => chiefs.has(id);
 
-/** Puts the halberd in the hands of the guard `id`, in one or in both. The harness alone does: it is no weapon of the game yet. */
+/** Puts the halberd in the hands of the guard `id`, in one or in both. The harness alone does: in a match his state says it (attack.ts poled()). */
 export const setHalberd = (id: number, hands: 1 | 2): void => void halberds.set(id, hands);
-/** In how many hands he holds it, if he does. */
+/** In how many hands the harness has him hold it, if it does. */
 export const halberdOf = (id: number): 1 | 2 | undefined => halberds.get(id);

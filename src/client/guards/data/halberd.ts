@@ -1,5 +1,5 @@
-// The guards' halberd (halberd.ts): metres from its butt up, and out on the blade's side. A prop so far: its
-// rules, its sounds and its attack come with the weapon (#1225, lot 3).
+// The guards' halberd (halberd.ts): metres from its butt up, and out on the blade's side. Its
+// rules are shared/halberd/'s; its sounds and its animated attacks are still to come (#1225, lot 3).
 
 export const HALBERD = {
   /** The shaft: [height, radius]. */
@@ -105,6 +105,21 @@ export const HOLDS = {
     up: [-0.4, 0.22, 0.44],
     turn: 0,
     curls: [0.9, 0.9],
+  },
+} as const;
+/**
+ * The attacks, a placeholder (move.ts): where the left hand is and the shaft's way up, as HOLDS has them,
+ * wound up by the share `set` of the time to the strike, and as it strikes.
+ */
+export const MOVES = {
+  set: 0.7,
+  thrust: {
+    wound: { at: [0.02, 1.2, 0.3], up: [-0.08, 0.05, 1] },
+    struck: { at: [0.0, 1.25, 0.72], up: [-0.02, 0.02, 1] },
+  },
+  swing: {
+    wound: { at: [0.18, 1.25, 0.4], up: [0.9, 0.35, 0.3] },
+    struck: { at: [-0.12, 1.15, 0.52], up: [-0.1, 0, 1] },
   },
 } as const;
 /** The arm that does not hold it: how far out it hangs, how bent its elbow (radians). */

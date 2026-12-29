@@ -277,7 +277,8 @@ export const soldier = (
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
   });
   r.dt = 0;
-  const blade = p.wield && (!p.down || !!r.loose) && !driving(r);
+  // A guard's blade is his halberd, drawn with his outfit (guards/draw.ts).
+  const blade = p.wield && !p.halberd && (!p.down || !!r.loose) && !driving(r);
   /**
    * The skin `sk` in the pose `at` with the face `face`, the armour cut out of it and the ninja's
    * hood of the build `hood`: posed by the shader (flesh.ts), or drawn into `out`.

@@ -1,5 +1,5 @@
 // A guard's pose with the halberd in one hand or in two (data/halberd.ts HOLDS): the arms alone, laid on its
-// shaft over whatever pose he is in. Still: its moves come with the weapon (#1225, lot 3), so only the harness poses him.
+// shaft over whatever pose he is in: as the harness poses him, and as he fights (move.ts).
 import { inv } from '../body/constants';
 import { wield } from '../body/wield';
 import { basis, unit } from '../mesh';
@@ -8,11 +8,12 @@ import { JOINT as J, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 import { FREE, HOLDS } from './data/halberd';
 
-/** The pose `from` with his hands on the halberd, held as `hold` says. */
+/** The pose `from` with his hands on the halberd, held as `hold` says, or with it at `moved`. */
 export const held =
-  (hold: 1 | 2) =>
+  (hold: 1 | 2, moved?: { at: Vec3; up: Vec3 }) =>
   (from: Pose): Pose => {
-    const { left, right, at, up } = HOLDS[hold];
+    const { left, right } = HOLDS[hold];
+    const { at, up } = moved ?? HOLDS[hold];
     const q: Pose = { ...from, rot: from.rot.slice() };
     const s = solve(q);
     const [r, , f] = basis(from.yaw, 0);

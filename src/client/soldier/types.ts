@@ -1,3 +1,4 @@
+import type { Attack } from '../guards/attack';
 import type { Flow } from '../katana/flow';
 import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
@@ -94,6 +95,8 @@ export interface Runner {
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */
   prog: number;
+  /** A guard's attack with his halberd (guards/attack.ts), undefined out of one: `prog` stays at -1. */
+  pole?: Attack;
   /** How his cuts flow into each other (katana/flow.ts). */
   flow: Flow;
   /** His katana's held guard as drawn (katana/ward/). */

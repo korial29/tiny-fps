@@ -10,7 +10,7 @@ import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
-import { cavesKit } from '../caves/kit';
+import { cavesKit, loadCavesKit } from '../caves/kit';
 import { dreadKit, loadDread } from '../dread/kit';
 import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
@@ -304,7 +304,17 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           );
         };
         // Survival's crawlers and zombies too, before its first wave; the bosses of the capitals before they are seen.
-        const load = giant ? loadJarl : robot ? loadDread : goddess ? loadKaze : undefined;
+        // The caves' own code before their steps are asked for: it comes with their scenery, and a build begun ahead of it
+        // left every one of them out, unsaid (a dead marine first seen froze a frame 364 ms; monkey, seed 1, 2026-12-29).
+        const load = giant
+          ? loadJarl
+          : robot
+            ? loadDread
+            : goddess
+              ? loadKaze
+              : key === CAVES_MAP && cavesLevel()
+                ? loadCavesKit
+                : undefined;
         withGlory(() => withMode(load ? () => void load().then(build, lose) : build));
       }, lose);
     }, lose);

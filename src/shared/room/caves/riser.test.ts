@@ -57,8 +57,9 @@ describe('the marine taken in the scene', () => {
     wait(room, man, 200);
     Object.assign(man.state, { x: PLACE[0] - TAKEN.near + 0.5, z: PLACE[2] });
     act(room, man);
-    expect(room.world.caves!.scene).toBe(-1);
     expect(his(room)!.state.rise).toBeGreaterThan(RISE * TICK_HZ - 3);
+    wait(room, man, TAKEN.over + 1);
+    expect(room.world.caves!.scene).toBe(-1);
     wait(room, man, 200);
     expect(room.players().filter(p => p.bot)).toHaveLength(1);
   });

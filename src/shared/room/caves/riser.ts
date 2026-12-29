@@ -4,7 +4,9 @@
 import { TAKEN } from '../../caves/data';
 import { PART } from '../../caves/types';
 import type { SceneDef } from '../../caves/types';
+import { TICK_HZ } from '../../constants/core';
 import type { Room } from '../../room';
+import { RISE } from '../../survival/crawler/data';
 import { NOBODY } from '../../types';
 import type { PlayerState } from '../../types';
 import { alive, enter } from './body';
@@ -28,27 +30,28 @@ const bring = (room: Room, up: boolean): void => {
 
 /**
  * Each tick, before the scene's own: he starts to rise at his time, or at once when the player `man` comes near
- * him first, for whom the scene is then over (true): nobody stands there whom he could not touch.
+ * him first, for whom the scene is then over (true once the page has him): nobody stands there whom he could not touch.
  */
 export const rise = (room: Room, man: PlayerState): boolean => {
   const caves = room.ctf.caves!;
   const { riser, state } = caves;
-  if (riser !== undefined) {
-    if (riser !== NOBODY && !room.players().some(p => p.info.id === riser && alive(p))) {
-      caves.riser = NOBODY;
-    }
-    return false;
-  }
   const scene = state.def.scenes[state.scene];
   const at = scene?.kind === 'latched' && scene.path[0];
-  if (!at) {
-    return false;
+  if (riser !== undefined) {
+    const him = room.players().find(p => p.info.id === riser && alive(p));
+    if (!him) {
+      caves.riser = NOBODY;
+    }
+    // Early, by the man near him.
+    return !!at && state.t < TAKEN.rise && !((him?.state.rise ?? 0) > RISE * TICK_HZ - TAKEN.over);
   }
-  const near = Math.hypot(man.x - at[0], man.y - at[1], man.z - at[2]) < TAKEN.near;
-  if (near || state.t >= TAKEN.rise) {
+  if (
+    at &&
+    (state.t >= TAKEN.rise || Math.hypot(man.x - at[0], man.y - at[1], man.z - at[2]) < TAKEN.near)
+  ) {
     bring(room, false);
   }
-  return near;
+  return false;
 };
 
 /** The player is back from a death, the brood gone: him too, back at his place, unless he was put down or left behind (Caves.again()). */

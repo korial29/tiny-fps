@@ -41,10 +41,17 @@ export const CAVES_DOWN = 4;
 
 /**
  * The marine taken in `latched`: the ticks into the scene at which he starts to rise, from then on a real zombie of the
- * room (room/caves/riser.ts), at the first place of the scene's `path`, facing `yaw`; and how near his place a man
- * brings that end on at once, metres. `body` is the id his body goes by in the roster (PlayerInfo.of): nobody's.
+ * room (room/caves/riser.ts), at the first place of the scene's `path`, facing `yaw`; how near his place a man
+ * brings that end on at once, metres, and the ticks the scene then lasts, for the page to have him before it lets its own
+ * go. `body` is the id his body goes by in the roster (PlayerInfo.of): nobody's.
  */
-export const TAKEN = { rise: 8.1 * TICK_HZ, yaw: -1, near: 6, body: -34 } as const;
+export const TAKEN = {
+  rise: 8.1 * TICK_HZ,
+  yaw: -1,
+  near: 6,
+  over: TICK_HZ / 4,
+  body: -34,
+} as const;
 
 /**
  * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.

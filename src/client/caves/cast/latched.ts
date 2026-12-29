@@ -119,7 +119,7 @@ export const createLatched = (world: World): Act => {
       );
     },
     draw({ v, pieces, eye, t, dt, tracer, others = [] }) {
-      if (t >= T.rise && others.some(p => p.rise && victimOf(p.id) === TAKEN.body)) {
+      if (others.some(p => victimOf(p.id) === TAKEN.body)) {
         // The room's own lies there, and is drawn as every other.
         was = t;
         return;

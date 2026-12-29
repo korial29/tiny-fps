@@ -92,10 +92,15 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 
 ## Scenes (`SceneDef`)
 
-- `latched` (15 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
-  marine backs away firing, the crawler climbs him to the head, he screams, falls, rises a zombie, comes straight at him and
-  goes off the lip into the chasm, where he sinks: no rule brings a zombie to that part. 25 m off he is 25 pixels high, so the
-  lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go as he turns or runs.
+- `latched` (11.1 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
+  marine backs away firing, the crawler climbs him to the head, he screams, falls and rises a zombie. 25 m off he is 25
+  pixels high, so the lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go
+  as he turns or runs.
+- The one who rises is the room's own (`src/shared/room/caves/riser.ts`): from `TAKEN.rise` on a zombie of the lost
+  squad lies at the first place of the scene's `path`, in the pose the page's marine died in, gets up and comes round for
+  the player, 64 m on foot. The page draws its own until it has him. A player within `TAKEN.near` (6 m) of the place
+  before that ends the scene there and then, and he rises at once: no actor is ever within reach. He is of no ambush, so
+  no way on waits for him; a checkpoint puts him back at his place, up, unless he was put down or `TUNNELS` is behind.
 - `ceiling` (5 s): a cinematic with its own camera, black bars, any key skips it. The world holds still
   for him meanwhile: nothing can hurt him. It hands back the view he had. Five cross the roof, each at its own pace; one stops
   and turns its head to the camera, one goes right over it; all are out of view when the ambush drops from the flues.

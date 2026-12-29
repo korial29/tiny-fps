@@ -52,6 +52,7 @@ import {
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
+import { Halberdier } from './halberd';
 import { edgeOf } from './height';
 import { BotMove } from './movement';
 import { TROOP_BLADES, hunterTroop, unwarned } from './troop';
@@ -77,6 +78,9 @@ const RIDER_LAST = 25;
 const HEAD_AIM = (1 + HEAD_FROM) / 2;
 
 export class BotCombat extends BotMove {
+  /** A guard's halberd (bot/halberd/). */
+  private readonly pole = new Halberdier();
+
   /**
    * The weapon the bot takes in hand (the user, 2026-12-04), by how far the enemy it fights is: one
    * of those that fit, kept KEEP ticks or more while it still does. Out of a fight the last one for
@@ -402,7 +406,8 @@ export class BotCombat extends BotMove {
     const failing = hit && fails(this.id, p.shots, fail);
     const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
-    const off = hit ? this.err : aside;
+    // A halberd is aimed at him, no more no less: it is seen coming, and stepped out of (bot/halberd/).
+    const off = s.kit?.halberd ? 0 : hit ? this.err : aside;
     const want = norm(toward(p.x, p.z, tx, tz) + off);
     const rate = this.persona.turn;
     this.aim = norm(this.aim + Math.max(-rate, Math.min(rate, turn(this.aim, want))));
@@ -415,6 +420,20 @@ export class BotCombat extends BotMove {
       this.ticks - this.since > this.persona.react && Math.abs(turn(this.aim, want)) < CONE;
     if (foe.id === carrier && d < TACKLE && p.ground && !(p.held & DASH)) {
       return { keys: FORWARD | DASH };
+    }
+    if (blade && s.kit?.halberd) {
+      const way = toward(p.x, p.z, q.x, q.z);
+      const near = { d, off: turn(this.aim, way), t: this.ticks };
+      const keys = this.pole.keys(
+        me,
+        q,
+        others,
+        { ...near, ready: this.ticks - this.since > this.persona.react },
+        back =>
+          this.open(world, p, back ? norm(way + Math.PI) : way, back ? ASIDE : d - 1) === 'open',
+        () => this.rnd(),
+      );
+      return keys === undefined ? { keys: 0 } : { keys, alone: true };
     }
     if (blade) {
       const own = this.duel(s, foe, d, ready);

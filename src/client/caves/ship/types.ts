@@ -11,6 +11,8 @@ export interface Rotor {
 /** A ship built: all that never moves on it, then each moving part in its own space. */
 export interface EvacShip {
   still: number[];
+  /** What holds each rotor, in the rotors' order: about the rotor's middle, on the ship's axes. It tilts about x. */
+  pods: number[][];
   /** The ramp round its hinge, lying along +z, its walking face up. */
   ramp: number[];
   /** One rotor about its shaft (y), and where it turns: every rotor is this one. */

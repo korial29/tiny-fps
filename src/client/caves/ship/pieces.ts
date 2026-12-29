@@ -15,6 +15,7 @@ import type { EvacShip } from './types';
 export interface StoredShip {
   still: Mesh;
   ramp: Mesh;
+  pods: Mesh[];
   rotor: Mesh;
   lights: Mesh;
   rotors: EvacShip['rotors'];
@@ -22,15 +23,17 @@ export interface StoredShip {
 
 /** Puts the ship of `role` in the store. */
 export const storeShip = (role: number, ship: EvacShip): StoredShip => {
-  const put = (part: 'still' | 'ramp' | 'rotor' | 'lights') =>
-    mesh(`evac ${role} ${part}`, out => {
-      for (const v of ship[part]) {
+  const laid = (name: string, vs: readonly number[]) =>
+    mesh(`evac ${role} ${name}`, out => {
+      for (const v of vs) {
         out.push(v);
       }
     });
+  const put = (part: 'still' | 'ramp' | 'rotor' | 'lights') => laid(part, ship[part]);
   return {
     still: put('still'),
     ramp: put('ramp'),
+    pods: ship.pods.map((v, i) => laid(`pod ${i}`, v)),
     rotor: put('rotor'),
     lights: put('lights'),
     rotors: ship.rotors,
@@ -41,27 +44,28 @@ export const storeShip = (role: number, ship: EvacShip): StoredShip => {
 export const layShip = (
   pieces: Pieces,
   ship: StoredShip,
-  { at, yaw, pitch = 0, roll = 0 }: Berth,
-  { ramp, turns }: Omit<Motion, 'glow'>,
+  { at, yaw, pitch = 0, roll = 0, k = 1 }: Berth,
+  { ramp, turns, tilt = [0, 0] }: Omit<Motion, 'glow'>,
 ) => {
   const q = quatOf(basis(yaw, pitch, roll));
   const spot = (p: Vec3): Vec3 => {
     const [x, y, z] = turn(q, p);
-    return [at[0] + x, at[1] + y, at[2] + z];
+    return [at[0] + k * x, at[1] + k * y, at[2] + k * z];
   };
-  pieces.push({ m: ship.still, q, t: at, k: 1 }, { m: ship.lights, q, t: at, k: 1, s: true });
+  pieces.push({ m: ship.still, q, t: at, k }, { m: ship.lights, q, t: at, k, s: true });
   const [ry, rz] = rampAxes(ramp);
   const hinge = quatOf([[1, 0, 0], ry, [-rz[0], -rz[1], -rz[2]]]);
-  pieces.push({ m: ship.ramp, q: mul(q, hinge), t: spot([0, RAMP.y, RAMP.z]), k: 1 });
-  for (const {
-    c,
-    axes: [x, y, z],
-    way,
-  } of ship.rotors) {
+  pieces.push({ m: ship.ramp, q: mul(q, hinge), t: spot([0, RAMP.y, RAMP.z]), k });
+  for (const [i, rotor] of ship.rotors.entries()) {
+    const { c, way } = rotor;
+    const [x, y, z] = rotor.axes;
+    // Its engine tilted about its own middle, the rotor in it.
+    const held = mul(q, axis([1, 0, 0], -tilt[way > 0 ? 1 : 0]));
+    pieces.push({ m: ship.pods[i], q: held, t: spot(c), k });
     const own = mul(
       quatOf([x, y, [-z[0], -z[1], -z[2]]]),
       axis([0, 1, 0], -way * turns * 2 * Math.PI),
     );
-    pieces.push({ m: ship.rotor, q: mul(q, own), t: spot(c), k: 1 });
+    pieces.push({ m: ship.rotor, q: mul(held, own), t: spot(c), k });
   }
 };

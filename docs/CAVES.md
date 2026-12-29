@@ -88,14 +88,14 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - Only this level's bots: a human xenomorph and the other modes keep today's moves.
 - It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark. The page
   reads `CavesWire.diver` (the player's id, `NOBODY` for none) and `dive` (the ticks left, from `ALOFT.WARN`). Two never
-  come down on him within `ALOFT.GAP`; a leap off a wall counts in that gap and is not warned.
+  come down on him within `ALOFT.GAP`; dust and small stones fall from under the one that warns (`caves/grit.ts`); a leap off a wall counts in that gap and is not warned.
 
 ## Scenes (`SceneDef`)
 
 - `latched` (11.1 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
   marine backs away firing, the crawler climbs him to the head, he screams, falls and rises a zombie. 25 m off he is 25
   pixels high, so the lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go
-  as he turns or runs.
+  as he turns or runs. The torch on the marine's chest (`TORCH`) lights him, the crawler and the ledge round them.
 - The one who rises is the room's own (`src/shared/room/caves/riser.ts`): from `TAKEN.rise` on a zombie of the lost
   squad lies at the first place of the scene's `path`, in the pose the page's marine died in, gets up and comes round for
   the player, 64 m on foot. The page draws its own until it has him. A player within `TAKEN.near` (6 m) of the place
@@ -126,8 +126,12 @@ As built:
 - The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
-  shows the ship going, by `src/client/caves/ship/flight.ts` (its curves in `flight.data.ts`); then the end as wired,
-  over the empty clearing. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
+  shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
+  over the ship still flying into the sun. Only its way is drawn by keys: its hull leans by what pushes it, its engines (pieces
+  of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
+  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
+  go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
+  (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.

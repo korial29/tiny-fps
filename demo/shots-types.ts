@@ -147,7 +147,7 @@ export type Fly = {
     follow?: boolean;
   };
   /** A scene of the caves (shots-scenes.ts), `from` so many seconds into it; `own`: seen from its own camera, or with what it does to his own eyes' lens. */
-  scene?: { kind: 'latched' | 'ceiling'; from?: number; own?: boolean };
+  scene?: { kind: 'latched' | 'ceiling' | 'leave'; from?: number; own?: boolean };
   /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;

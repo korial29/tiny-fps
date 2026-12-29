@@ -28,6 +28,7 @@ const boxOf = (v: number[]) => {
 const standing = (ship: EvacShip) => {
   const out: number[] = [];
   placeShip(out, ship, BERTH);
+  placeMoving(out, { ...ship, ramp: [], rotor: [], lights: [] }, BERTH, { ramp: 1, turns: 0 });
   return out;
 };
 const rampAt = (ship: EvacShip, ramp: number) => {
@@ -41,7 +42,7 @@ describe('the evacuation ships', () => {
 
   it.each(SHIPS)('$name: the same footprint and height, within a tenth', ({ name, ship }) => {
     const { lo, hi, size } = boxOf(standing(ship));
-    const n = [ship.still, ship.ramp, ship.lights].reduce((s, v) => s + v.length, 0);
+    const n = [ship.still, ...ship.pods, ship.ramp, ship.lights].reduce((s, v) => s + v.length, 0);
     const all = (n + ship.rotor.length * ship.rotors.length) / STRIDE;
     process.stderr.write(
       `${name}: ${all} vertices, ${size.map(v => v.toFixed(2))} from ${lo.map(v => v.toFixed(2))} to ${hi.map(v => v.toFixed(2))}\n`,
@@ -78,7 +79,7 @@ describe('the evacuation ships', () => {
   });
 
   it.each(SHIPS)('$name: finite vertices with unit normals', ({ ship }) => {
-    for (const v of [ship.still, ship.ramp, ship.rotor, ship.lights]) {
+    for (const v of [ship.still, ...ship.pods, ship.ramp, ship.rotor, ship.lights]) {
       expect(v.length % (3 * STRIDE)).toBe(0);
       expect(v.every(Number.isFinite)).toBe(true);
       for (let i = 0; i < v.length; i += STRIDE) {

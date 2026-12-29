@@ -4,11 +4,14 @@
 import { SCENE_TICKS } from '../../shared/caves/data';
 import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
+import type { SceneDef } from '../../shared/caves/types';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KEY } from '../../shared/types';
 import type { World } from '../../shared/world';
+import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
+import { createGrit } from './grit';
 import { castOf } from './cast';
 import type { Act, Show } from './cast/types';
 
@@ -23,6 +26,10 @@ export interface Stage {
   keys(keys: number, look: { yaw: number; pitch: number }): number;
   /** Moves the scene the last snapshot plays on to this frame and puts the view where it has it; whether it is a cinematic's. */
   look(fr: Eye, now: CavesWire | undefined, world: World): boolean;
+  /** The scene that plays, seconds from its start as look() left it: for its sounds (sfx/caves/). */
+  now(): { kind: SceneDef['kind']; t: number } | undefined;
+  /** The lights the scene brings, as look() left it. */
+  lights(): readonly Light[];
   /** The scene's actors, as look() left it. */
   draw(show: Omit<Show, 't'>): void;
   destroy(): void;
@@ -33,9 +40,12 @@ const [FOLLOW, OFF] = [4, 0.3];
 /** How fast the lens goes to where the scene has it, a second. */
 const LENS = 3;
 
+const NONE: readonly Light[] = [];
+
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
+  const grit = createGrit();
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
@@ -81,15 +91,32 @@ export const createStage = (caves: CavesState): Stage => {
       } else {
         on.t += fr.dt;
         const gap = at - on.t;
-        on.t += Math.abs(gap) > OFF ? gap : gap * Math.min(1, fr.dt * FOLLOW);
+        // Over, it goes on by itself under the end screen: a ship does not stop in the air. Skipped, it is at its end at once.
+        const over = now.t >= SCENE_TICKS[scene.kind];
+        on.t +=
+          Math.abs(gap) > OFF
+            ? over
+              ? Math.max(0, gap)
+              : gap
+            : over
+              ? 0
+              : gap * Math.min(1, fr.dt * FOLLOW);
       }
       const { act, t } = on;
       const view = act.view?.(t);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
-        // Seen from outside, but his own body is not drawn (k): it stands under them, still.
-        Object.assign(fr, { pov: view.at, view: view.yaw, pitch: view.pitch, third: true, k: 0 });
+        // Seen from outside, but his own body, which stands under them, still, is not drawn (k) unless the scene plays him.
+        const his = fr.me && act.self?.(t, fr.me);
+        Object.assign(fr, {
+          pov: view.at,
+          view: view.yaw,
+          pitch: view.pitch,
+          third: true,
+          k: +!!his,
+        });
+        fr.me = his || fr.me;
         fr.spy = undefined;
         gaze = 0;
         fr.lens = { ...fr.lens, roll: view.roll, fov: view.fov };
@@ -103,8 +130,14 @@ export const createStage = (caves: CavesState): Stage => {
       }
       return false;
     },
+    now: () => on && { kind: caves.def.scenes[on.scene].kind, t: on.t },
+    lights() {
+      const light = on?.act.light?.(on.t);
+      return light ? [light] : NONE;
+    },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
+      grit.draw(show);
     },
     destroy() {
       ac.abort();

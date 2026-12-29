@@ -12,7 +12,7 @@ describe('an evacuation ship in the store', () => {
     role => {
       const ship = whole(buildShip(role));
       const berth = { at: [47, 35, 48] as [number, number, number], yaw: -Math.PI / 2, pitch: 0.1 };
-      const motion = { ramp: 0.7, turns: 0.31 };
+      const motion = { ramp: 0.7, turns: 0.31, tilt: [0.2, -0.3] as const };
       const pieces: Pieces = [];
       layShip(pieces, storeShip(role, ship), berth, motion);
       const [still, lights, ...rest] = pieces;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LAYERS } from './layers';
 import { LOOPED } from './render';
 import { RATE } from './synth';
+import { CAVES_SOUNDS } from './caves/render';
 import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
@@ -27,6 +28,11 @@ describe('the sounds of the game', () => {
       SOUND.DREAD_HUM,
       SOUND.KAZE_STORM,
       SOUND.NIGHT_WIND,
+      SOUND.CAVES_WIND,
+      SOUND.CAVES_STREAM,
+      SOUND.CAVES_FALL,
+      SOUND.CAVES_INSECTS,
+      SOUND.CAVES_ENGINE,
     ]);
   });
 
@@ -74,6 +80,8 @@ describe('the sounds of the game', () => {
         SOUND.NIGHT_DOG,
         SOUND.NIGHT_GATE,
         SOUND.NIGHT_SIREN,
+        // The caves' ring on in the rock (2026-12-28); the ship takes 4 s to go.
+        ...CAVES_SOUNDS,
       ].some(l => l == id);
       expect(s.length).toBeLessThan(
         (long

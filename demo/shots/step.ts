@@ -8,7 +8,7 @@ import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
-import { hangAt } from '../shots-hang';
+import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
 import { sceneAt } from '../shots-scenes';
 import { jarlSeen } from '../shots-jarl';
@@ -375,10 +375,11 @@ export const step = (cam: Cam & Fly) => {
       ...((!seized && st.fight?.others) || []),
       ...leech(),
       ...riser(),
+      ...(scene?.self ? [scene.self] : []),
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || cfg.glory || burst || scene ? st.tracer.lights() : [],
+    cfg.zap || cfg.glory || burst || scene ? [...(scene?.lights ?? []), ...st.tracer.lights()] : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
@@ -420,6 +421,7 @@ export const step = (cam: Cam & Fly) => {
         })(cam.gun)
       : (scene?.draw(eye) ??
           evacDraw(cam, st.elapsed) ??
+          gritAt(cam.hang, squad, st.dt, eye) ??
           (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),
     {
       width: w,

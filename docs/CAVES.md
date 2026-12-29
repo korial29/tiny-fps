@@ -94,14 +94,14 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - Only this level's bots: a human xenomorph and the other modes keep today's moves.
 - It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark. The page
   reads `CavesWire.diver` (the player's id, `NOBODY` for none) and `dive` (the ticks left, from `ALOFT.WARN`). Two never
-  come down on him within `ALOFT.GAP`; a leap off a wall counts in that gap and is not warned.
+  come down on him within `ALOFT.GAP`; dust and small stones fall from under the one that warns (`caves/grit.ts`); a leap off a wall counts in that gap and is not warned.
 
 ## Scenes (`SceneDef`)
 
 - `latched` (11.1 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
   marine backs away firing, the crawler climbs him to the head, he screams, falls and rises a zombie. 25 m off he is 25
   pixels high, so the lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go
-  as he turns or runs.
+  as he turns or runs. The torch on the marine's chest (`TORCH`) lights him, the crawler and the ledge round them.
 - The one who rises is the room's own (`src/shared/room/caves/riser.ts`): from `TAKEN.rise` on a zombie of the lost
   squad lies at the first place of the scene's `path`, in the pose the page's marine died in, gets up and comes round for
   the player, 64 m on foot. The page draws its own until it has him. A player within `TAKEN.near` (6 m) of the place
@@ -132,8 +132,12 @@ As built:
 - The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
-  shows the ship going, by `src/client/caves/ship/flight.ts` (its curves in `flight.data.ts`); then the end as wired,
-  over the empty clearing. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
+  shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
+  over the ship still flying into the sun. Only its way is drawn by keys: its hull leans by what pushes it, its engines (pieces
+  of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
+  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
+  go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
+  (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
@@ -148,6 +152,21 @@ As built:
 - While it waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
+
+## Sound (`src/client/sfx/caves/`)
+
+- In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
+  `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
+  samples (`cavern()` in `render.ts`), so it costs nothing as they play.
+- The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
+  higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
+- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
+  cinematic takes its sounds with it.
+- The ship (`ship.ts`): its engines from the canyon's mouth on, then the scene `leave`, a sound a phase (`LEAVE`).
+- The mentor's call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for
+  `RadioCall.voice`; made by `scripts/evac.py`.
+- The music, 8-bit (`songs.ts`): `HOLLOW`, sparse, silent a third of the time; `SWARM`, the same chords twice as fast, in step
+  with it, brought in by an ambush that moves near him (`FIGHT`) and let go 4 s after; `DAYLIGHT` in the clearing.
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 

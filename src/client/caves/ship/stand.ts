@@ -36,6 +36,7 @@ export const readyShip = (role: number): Promise<void> => {
 
 /** Whose the one that waits is: the same leaves with him. */
 let whose: number = ROLE.MARINE;
+export const whoseShip = (): number => whose;
 
 /** Draws it off its place: the scene `leave` (flight.ts), which plays in its stead. */
 export const layFlown = (pieces: Pieces, berth: Berth, motion: Motion): void => {

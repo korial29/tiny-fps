@@ -93,6 +93,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
           ? lamps(world.def.station, pov, st?.phase === PHASE.ARMED, now / 1000)
           : []),
         ...tracer.lights(),
+        ...(s.stage?.lights() ?? []),
       ],
       third || vision.scoped ? undefined : body,
       ctf,

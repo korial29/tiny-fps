@@ -5,7 +5,19 @@ import type { Vec3 } from '../../../mesh';
 import type { Axes } from '../../../dropship/parts';
 import { along } from '../../../shape/vec';
 import { KRIGARE as K } from '../data';
-import { beam, bent, lathed, paired, panel, pipe, stud, toned, worn } from '../kit';
+import {
+  about as middled,
+  beam,
+  bent,
+  lathed,
+  paired,
+  panel,
+  pipe,
+  sides,
+  stud,
+  toned,
+  worn,
+} from '../kit';
 import type { Rotor } from '../types';
 import { DRUM, DRUMS, DRUM_TILT } from './data';
 
@@ -228,11 +240,21 @@ const shoulder = (o: number[], { c, r, h }: (typeof DRUMS)[number]) => {
   pipe(o, tusk.slice(5, 7), 0.135, 8, K.steel);
 };
 
-export const drums = (out: number[]) =>
-  paired(out, o => {
-    for (const [k, d] of DRUMS.entries()) {
+/** The four drums, each about its rotor's middle, in rotors()' order. */
+export const drums = (): number[][] =>
+  DRUMS.flatMap((d, k) =>
+    sides(o => {
       drum(o, d);
-      const { c, r } = d;
+      if (!k) {
+        shoulder(o, d);
+      }
+    }),
+  ).map((v, i) => middled(v, rotors()[i].c));
+
+/** The beams that carry them. */
+export const carriers = (out: number[]) =>
+  paired(out, o => {
+    for (const { c, r } of DRUMS) {
       // Two beams from the hull into its foot.
       for (const s of [-0.5, 0.5]) {
         const z = c[2] + s * r;
@@ -254,9 +276,6 @@ export const drums = (out: number[]) =>
           [0.29, 0.31],
           K.steel,
         );
-      }
-      if (!k) {
-        shoulder(o, d);
       }
     }
   });

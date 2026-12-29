@@ -37,6 +37,8 @@ export interface Berth {
   yaw: number;
   pitch?: number;
   roll?: number;
+  /** Its size, 1 unless it is too far to be drawn where it is (flight.ts seenFrom()). */
+  k?: number;
 }
 
 /** What moves on it. */
@@ -45,6 +47,8 @@ export interface Motion {
   ramp: number;
   /** The rotors' turns since they started. */
   turns: number;
+  /** Its engines' tilt ahead of how they stand, radians: the left ones', then the right ones'. */
+  tilt?: readonly [number, number];
   /** The lights' brightness. */
   glow?: number;
 }
@@ -55,12 +59,18 @@ const FLAT: Vec3 = [0, 0, 0];
 export const placeShip = (out: Out, ship: EvacShip, { at, yaw, pitch = 0, roll = 0 }: Berth) =>
   place(out, ship.still, at, basis(yaw, pitch, roll), FLAT, 1);
 
-/** Adds its ramp, its rotors and its lights as they are now. */
+/** `v` tilted ahead by `a` about the ship's x. */
+const tilted = ([x, y, z]: Vec3, a: number): Vec3 => {
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  return [x, y * c + z * s, z * c - y * s];
+};
+
+/** Adds its ramp, its engines, its rotors and its lights as they are now. */
 export const placeMoving = (
   out: Out,
   ship: EvacShip,
   { at, yaw, pitch = 0, roll = 0 }: Berth,
-  { ramp, turns, glow = 1 }: Motion,
+  { ramp, turns, tilt = [0, 0], glow = 1 }: Motion,
 ) => {
   const axes = basis(yaw, pitch, roll);
   const [r, u, f] = axes;
@@ -76,11 +86,18 @@ export const placeMoving = (
   const back = ([x, y, z]: Vec3): Vec3 => [-x, -y, -z];
   const [ry, rz] = rampAxes(ramp).map(way);
   place(out, ship.ramp, spot([0, RAMP.y, RAMP.z]), [r, ry, back(rz)], FLAT, 1);
-  for (const {
-    c,
-    axes: [X, A, Z],
-    way: side,
-  } of ship.rotors) {
+  for (const [i, rotor] of ship.rotors.entries()) {
+    const { c, way: side } = rotor;
+    const lean = tilt[side > 0 ? 1 : 0];
+    const [X, A, Z] = rotor.axes.map(v => tilted(v, lean));
+    const [px, py, pz] = (
+      [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ] as Vec3[]
+    ).map(v => way(tilted(v, lean)));
+    place(out, ship.pods[i], spot(c), [px, py, back(pz)], FLAT, 1);
     const a = side * turns * 2 * Math.PI;
     const [k, s] = [Math.cos(a), Math.sin(a)];
     const x: Vec3 = [X[0] * k + Z[0] * s, X[1] * k + Z[1] * s, X[2] * k + Z[2] * s];

@@ -2,6 +2,7 @@
 import type { PlayerState } from '../../../shared/types';
 import type { Tracer } from '../../beams';
 import type { Vec3 } from '../../mesh';
+import type { Light } from '../../render/lights';
 import type { Pieces } from '../../render/store';
 import type { Out } from '../../verts';
 
@@ -32,6 +33,10 @@ export interface Act {
   draw(show: Show): void;
   /** A cinematic's own camera. */
   view?(t: number): View;
+  /** A light of its own at `t`, for who is far from it to find it by. */
+  light?(t: number): Light | undefined;
+  /** Himself, seen from outside by its camera, as he is but for where it has him: drawn while it gives one. */
+  self?(t: number, me: PlayerState): PlayerState | undefined;
   /** What it does to the lens of his own eyes, degrees, where he stands and looks, at `speed` (m/s): he leans in to see. */
   lens?(t: number, eye: Pick<View, 'at' | 'yaw' | 'pitch'>, speed: number): number;
 }

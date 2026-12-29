@@ -9,6 +9,7 @@ import type { World } from '../../../shared/world';
 import { basis, dot, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { CLOSE, NEAR } from '../../render/constants';
+import { LIGHT } from '../../render/lights';
 import { rackWeapon } from '../../render/props';
 import { axis, mul } from '../../rig';
 import type { Quat } from '../../rig';
@@ -18,7 +19,7 @@ import { castKin, victimOf } from '../../survival/crawler/kin';
 import { leaveBody } from '../../survival/rise/rouse';
 import { brood, landed } from '../../survival/kit';
 import { arms } from '../../weapons/kit';
-import { BOLT, CLIMB, FALLING, GAZE, LEAP, MAN, RUN, SHOTS, T } from './latched.data';
+import { BOLT, CLIMB, FALLING, GAZE, LEAP, MAN, RUN, SHOTS, T, TORCH } from './latched.data';
 import { HOST, HOST_LOOK, KIN, LEECH, RISER, hostAt, latchedOn, left, on, pinAt } from './host';
 import { onHim } from './on-him';
 import { through } from './track';
@@ -103,6 +104,26 @@ export const createLatched = (world: World): Act => {
   };
 
   return {
+    light(t) {
+      const k = through(TORCH.power, t)[0];
+      if (k <= 0) {
+        return undefined;
+      }
+      const man = hostAt(t);
+      // Down, it is on the ground with him.
+      const [ahead, up] = [TORCH.at[0], TORCH.at[1] - 0.8 * ease(span(t, T.dead, T.dead + 0.7))];
+      const [, , f] = basis(man.yaw, 0);
+      const flicker = 1 + 0.1 * Math.sin(23 * t) * Math.sin(8.7 * t + 1) + 0.06 * Math.sin(41 * t);
+      return {
+        kind: LIGHT.POINT,
+        p: [man.x + ahead * f[0], man.y + up, man.z + ahead * f[2]],
+        d: [0, -1, 0],
+        cone: 0,
+        range: TORCH.range,
+        color: TORCH.color.map(v => v * k * flicker) as Vec3,
+        shadow: false,
+      };
+    },
     lens(t, { at, yaw, pitch }, speed) {
       const man = riserAt(t) ?? hostAt(t);
       const [, , f] = basis(yaw, pitch);

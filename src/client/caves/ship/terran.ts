@@ -9,7 +9,7 @@ import { along } from '../../shape/vec';
 import type { Slices } from '../../shape/slices';
 import { cabin, mouthFrame } from './cabin';
 import { MOUTH, TERRAN as T } from './data';
-import { crest, sternWall } from './kit';
+import { about, crest, sternWall } from './kit';
 import type { EvacShip } from './types';
 
 /** The Terrans' blue: the tactics' second side. */
@@ -20,7 +20,8 @@ export function* terran(): Slices<EvacShip> {
   const paint = rgb.map(c => c * PAINT_K);
   const still: number[] = [];
   hull(still, 2, paint, true);
-  pods(still, 2, paint);
+  const each: number[][] = podFrames().map(() => []);
+  pods(still, 2, paint, each);
   gear(still, 2);
   yield;
   const { at, z } = stern();
@@ -45,15 +46,17 @@ export function* terran(): Slices<EvacShip> {
     f(out);
     return out;
   };
+  const rotors = podFrames().map(({ c, axes }) => ({
+    c: along(c, axes[1], POD_H * 0.05),
+    axes,
+    way: (c[0] > 0 ? 1 : -1) as 1 | -1,
+  }));
   return {
     still,
+    pods: each.map((v, i) => about(v, rotors[i].c)),
     ramp: build(o => ramp(o, 2)),
     rotor: blades(),
-    rotors: podFrames().map(({ c, axes }) => ({
-      c: along(c, axes[1], POD_H * 0.05),
-      axes,
-      way: c[0] > 0 ? 1 : -1,
-    })),
+    rotors,
     lights: build(o => lights(o, rgb, 2)),
   };
 }

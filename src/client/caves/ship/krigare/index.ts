@@ -19,7 +19,7 @@ import {
 } from '../kit';
 import type { EvacShip } from '../types';
 import { RUNNER } from './data';
-import { drums, rotor, rotors } from './drums';
+import { carriers, drums, rotor, rotors } from './drums';
 import { hull, sternLine } from './hull';
 import { prow, sternPosts } from './prow';
 
@@ -157,7 +157,8 @@ export function* krigare(): Slices<EvacShip> {
   prow(still);
   sternPosts(still);
   yield;
-  drums(still);
+  const pods = drums();
+  carriers(still);
   yield;
   runners(still);
   sternWall(still, sternLine(), RAMP.z, MOUTH, K.oak);
@@ -180,5 +181,5 @@ export function* krigare(): Slices<EvacShip> {
     block(o, [1.9, 4.2, 5.17], [0.06, 0.06, 0.06], K.eye, 0.02);
     block(o, [2.86, 3.45, -2.79], [0.07, 0.05, 0.07], K.eye, 0.02);
   });
-  return { still, ramp: ramp(), rotor: rotor(), rotors: rotors(), lights };
+  return { still, pods, ramp: ramp(), rotor: rotor(), rotors: rotors(), lights };
 }

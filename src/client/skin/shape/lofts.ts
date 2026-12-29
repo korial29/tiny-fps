@@ -2,7 +2,8 @@ import { LIMB } from '../../../shared/types';
 import { JOINT as J } from '../../rig';
 import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
-import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
+import { SPLIT, SWING_R, SWING_L, CUFF, finer, LOFTS } from '../lofts';
+import type { Loft } from '../lofts';
 import { TRUNK_X, LEG_X, ARM_X, PIT_X, girdled } from '../xeno';
 import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR, WRIST_X } from '../data/arm';
 import { put } from './context';
@@ -11,14 +12,15 @@ import type { Shape, Trunk } from './types';
 /**
  * The body's lofts, ring by ring: the trunk first, whose rows the arms and the legs start from
  * (the shoulders' side, the pelvis' half), then each limb, both sides of a mirrored one. The head
- * goes on from the trunk's last row, so its rows are returned.
+ * goes on from the trunk's last row, so its rows are returned. `worn`: a man's trunk, leg and arm
+ * other than his own (hunter/seat.ts).
  */
 /** The man's armpit blend, as the xeno's PIT_X. */
 const PIT = [0.19, 1.2, 1.2, 0.13];
 
-export const lofts = (s: Shape): Trunk => {
+export const lofts = (s: Shape, worn: Loft[] = LOFTS): Trunk => {
   const { lod, xeno, tier, v, t, c, l } = s;
-  const [TR, LG, AR] = xeno ? [TRUNK_X, LEG_X, ARM_X] : [TRUNK, LEG, ARM];
+  const [TR, LG, AR] = xeno ? [TRUNK_X, LEG_X, ARM_X] : worn;
   const N = TR.n[tier];
   const [cut, front, back, wide] = xeno ? PIT_X : PIT;
   /** The back vertex of a ring. */
@@ -35,7 +37,7 @@ export const lofts = (s: Shape): Trunk => {
   let S = 0;
   const crotch: number[] = [];
   const hole: number[] = [];
-  for (const L of xeno ? [TR, LG, AR] : LOFTS) {
+  for (const L of [TR, LG, AR]) {
     s.kind = KIND.BODY;
     // The eye's own arms have their rings doubled too (the user, 2026-11-09: smoother arms).
     const arm = lod == 2 && L === AR;
@@ -184,7 +186,7 @@ export const lofts = (s: Shape): Trunk => {
                   ? 2.6
                   : 1.9 + 0.1 * clamp((at - SPLIT) / 0.07)
                 : // The shoe's square; the xeno's ankle round.
-                  (L.e ?? 2) * (L === LEG && at < 0.12 ? 2 : 1);
+                  (L.e ?? 2) * (L === LG && !xeno && at < 0.12 ? 2 : 1);
             // The back widens over the 12 cm under the armpits toward the shoulders' ring, whose
             // vertices it takes at the split: no ridge across the shoulder blades. The chest does
             // not: it would stand out of the shoulders' front (the user, 2026-11-09: no shelf).

@@ -131,8 +131,8 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
   MARINE: {
     1: { 0: 4446, 1: 18366, 3: 72858 },
     2: { 0: 5226, 1: 21600, 3: 78678 },
-    5: { 0: 5538, 1: 20844, 3: 88617 },
-    9: { 0: 8466, 1: 31224, 3: 124299 },
+    5: { 0: 5538, 1: 20868, 3: 88611 },
+    9: { 0: 8466, 1: 31248, 3: 124293 },
   },
   NINJA: {
     // Dressed after the archer of the Dictator's scene, his pads smaller (2026-12-25; before:
@@ -153,10 +153,10 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
 
 /** One runner standing, in armour, as soldier() draws it, by role name (ROLE) and level of detail. */
 export const RUNNERS: Record<string, Record<number, number>> = {
-  MARINE: { 0: 8598, 1: 36831, 3: 136839 },
+  MARINE: { 0: 8598, 1: 36855, 3: 136833 },
   // The archer's outfit (2026-12-25; 9912, 47658 and 148818 before).
   NINJA: { 0: 9525, 1: 43821, 3: 127824 },
-  ASTRONAUT: { 0: 8598, 1: 36831, 3: 136839 },
+  ASTRONAUT: { 0: 8598, 1: 36855, 3: 136833 },
   // XENO: faceted, knuckled toes apart with longer nails (2026-12-11), out of the foot's one faceted
   // skin (2026-12-12; 10710, 88572 and 246288 before both).
   // The rectus as two smooth columns out of the skin instead of six tubes (2026-12-12; 88944 and
@@ -189,9 +189,9 @@ export const RUNNERS: Record<string, Record<number, number>> = {
  */
 export const CRAWLER: Record<number, number> = { 0: 2280, 1: 4842, 2: 10932 };
 export const ZOMBIES: Record<string, Record<number, number>> = {
-  MARINE: { 0: 12042, 1: 43707, 3: 151443 },
+  MARINE: { 0: 12042, 1: 43731, 3: 151437 },
   // The archer's outfit (2026-12-25; 13356, 54534 and 163422 before).
   NINJA: { 0: 12969, 1: 50697, 3: 142428 },
-  ASTRONAUT: { 0: 12042, 1: 43707, 3: 151443 },
+  ASTRONAUT: { 0: 12042, 1: 43731, 3: 151437 },
   HUNTER: { 0: 14094, 1: 103251, 3: 109599 },
 };

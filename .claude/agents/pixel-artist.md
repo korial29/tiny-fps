@@ -133,7 +133,7 @@ on the Hunter. The user is happy with them; leave them unless asked.
 |---|---|---|---|
 | Conquest intros, advisors, briefings, endings | 960 × 360 (480 × 180 until redrawn; `SIZES`) | `scripts/art/conquest/` (`python -m conquest`) | `demo/conquest/story-{art,advisors,briefings,ends}.ts` |
 | Title page modes (CTF, survival, deathmatch) | 240 × 135 | `scripts/art/modes.py`, `scene.py` | `demo/mode-art.ts` |
-| Character screen class tiles | 64 × 64 | `scripts/art/{marine,ninja,hunter,astro,xeno}.py`, `art.py`, `trace.py`, `export.py` | `src/client/hud/cast-art.ts` |
+| Character screen class tiles | 128 × 128 | the user's pictures (`given_<class>.jpeg` in the refs' `cast-art/`), `export.py` | `src/client/hud/cast-art.ts` |
 | HUD damage face (57 frames a look) | 24 × 29 man/woman, 36 × 44 Hunter/xeno | procedural TS, `src/client/face/` (pilots in `~/dev/tiny-fps-refs/hud-face/hires/`) | the main bundle |
 
 Commands, run from `scripts/art/` with the venv's python:

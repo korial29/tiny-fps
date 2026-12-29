@@ -211,7 +211,7 @@ export const createLobby = (
   const gl = $<HTMLCanvasElement>('.gl');
   const [pros, cons] = [$<HTMLElement>('.p'), $<HTMLElement>('.c')];
   const thumbs = [...tiles.querySelectorAll('canvas')];
-  // The tiles' pictures: pixel art drawn by hand (the user, 2026-11-26), in a chunk of its own.
+  // The tiles' pictures: pixel art (the user's own pictures, 2026-12-29), in a chunk of its own.
   void import('./cast-art').then(({ ART, ART_KEYS }) =>
     thumbs.forEach((t, i) => {
       const g = t.getContext('2d');

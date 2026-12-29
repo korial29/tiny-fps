@@ -310,8 +310,10 @@ const LAZY = {
   // the user agreed about 24 KB and 67 KB, 2026-12-23).
   'hunter-opus': 24_576,
   'hunter-mp3': 66_816,
-  // The character screen's tiles, hand-drawn pixel art (hud/lobby.ts; the user, 2026-11-26).
-  'cast-art': 8_192,
+  // The character screen's tiles, pixel art (hud/lobby.ts; the user, 2026-11-26), redrawn by the
+  // user at 128 px (21,282 B measured locally, room left for CI's 300 B; the user agreed about
+  // 22 KB, 2026-12-29).
+  'cast-art': 21_760,
   // The ships' predictive targeting (play/match.ts).
   targeting: 1_792,
   // The Dictator's fight's music (sfx/boss/dictator.ts: its three variations and two fills, and

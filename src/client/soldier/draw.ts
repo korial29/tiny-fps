@@ -26,9 +26,9 @@ import { pouch } from './pouch';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
-import { beast, body, capOf, skin } from '../skin/pose';
+import { body, capOf, skin } from '../skin/pose';
 import { cut, trunk } from '../skin/severed';
-import { gash, husk } from '../skin/gash';
+import { gash } from '../skin/gash';
 import type { Skin } from '../skin/lofts';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
@@ -55,7 +55,7 @@ import { aside } from './aside';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
-import { chitin, dome, lostOf } from './xeno';
+import { chitin, dome, hideOf, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH, SLATE } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
@@ -608,27 +608,30 @@ export const soldier = (
         streak(r, s, at, !!r.halt);
       }
     } else {
-      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing; raw where
+      // A xeno with a limb burst (limbs.ts; an arm of a living one, arm.ts): its skin without it, the stump glowing; raw where
       // steel took its head for a trophy.
       if (xeno && r.cut?.raw) {
         colors[REGION.CAP] = RAW;
       }
-      const bs = xeno
-        ? r.cut
-          ? r.rest
-            ? husk(lod)
-            : gash(lod, r.cut.limb)[0]
-          : beast(lod)
-        : uniform
-          ? kit.fatigues.body(lod, build)
-          : ninja
-            ? kit.ninja.garb.body(lod, build)
-            : body(lod, build);
+      const skins = xeno
+        ? hideOf(r, lod)
+        : [
+            uniform
+              ? kit.fatigues.body(lod, build)
+              : ninja
+                ? kit.ninja.garb.body(lod, build)
+                : body(lod, build),
+          ];
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
-      clad(bs, face, ninja && !helmets ? build : undefined);
+      for (const sk of skins) {
+        clad(sk, face, ninja && !helmets ? build : undefined);
+      }
+      if (xeno && r.arm) {
+        r.arm.at = capOf(gash(lod, r.arm.limb)[1], s);
+      }
       for (const c of (xeno && cuts) || []) {
-        c.at = capOf(r.rest ? gash(lod, c.limb)[1] : bs, s);
+        c.at = capOf(gash(lod, c.limb)[1], s);
         if (c.prize) {
           // Its head, a trophy in its killer's hand (glory/trophy.ts).
           const own =

@@ -1,10 +1,11 @@
 import { swingOf } from '../../shared/blade';
 import { BLOW, PUNCHES, TAILS } from '../../shared/constants/health';
+import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { axis, mul } from '../rig';
 import type { Quat } from '../rig';
 import { X, Y, Z } from './maths';
-import { TAIL_BLOW } from './data/fists';
+import { SIDE, TAIL_BLOW } from './data/fists';
 export { JAB, HOOK, LUNGE, TAIL_BLOW, SIDE } from './data/fists';
 
 /**
@@ -27,6 +28,18 @@ export const bare = (p: PlayerState): boolean =>
 export const blowOf = (p: Pick<PlayerState, 'cut'>, xeno = false): number => {
   const c = p.cut ?? 0;
   return xeno ? (c == BLOW.CLAW_L || c == BLOW.CLAW_R ? c : TAIL_BLOW) : PUNCHES[c] ? c : BLOW.JAB;
+};
+
+/**
+ * The arm that swings the claws' blow of `p`: -1 the left, 1 the right, 0 no claws' blow. The other one
+ * than the blow's when a rifle's round burst that one (PlayerState.lost): the host's blow is the same.
+ */
+export const clawSide = (p: Pick<PlayerState, 'cut' | 'lost'>): number => {
+  if (blowOf(p, true) == TAIL_BLOW) {
+    return 0;
+  }
+  const sd = SIDE[p.cut!];
+  return p.lost === (sd < 0 ? LIMB.ARM_L : LIMB.ARM_R) ? -sd : sd;
 };
 
 /** The numbers of the swing a bare-handed player is in: the blow's, or the xeno's (TAILS, a heavy one's own). */

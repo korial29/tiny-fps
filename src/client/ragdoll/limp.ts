@@ -91,6 +91,9 @@ export const limp = (r: Runner, p: PlayerState, dt: number, world?: World) => {
     for (const c of pieces) {
       detach(l.rag, ROOT[c.limb] ?? J.HEAD);
     }
+    if (r.arm) {
+      detach(l.rag, ROOT[r.arm.limb]);
+    }
   }
   if (pieces.length && l.blow && !l.thrown) {
     l.thrown = true;

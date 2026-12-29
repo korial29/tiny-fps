@@ -492,7 +492,7 @@ export interface PlayerState {
   fried?: boolean;
   /** The katana's cut is a charged one let go (see HEAVY): its swing is the heavy release's. Absent reads false. */
   heavy?: boolean;
-  /** While down after a katana's cut put him down: the LIMB it took off, for the clients to draw. NONE once up. Absent reads NONE. */
+  /** While down after a katana's cut put him down: the LIMB it took off, for the clients to draw. Up, NONE, or the arm a rifle's round burst off a living xeno (room/maim.ts). Absent reads NONE. */
   lost?: number;
   /**
    * While down: a Hunter's weapon put him down, and the head and all four limbs went (the user,

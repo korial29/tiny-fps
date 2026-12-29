@@ -144,6 +144,12 @@ const halved = (cutting: (limb: number) => Slices<Skin[]>) =>
     }
   });
 
+/** The xeno's body less the arm `limb`. */
+// oxlint-disable-next-line require-yield -- built whole before (gash())
+function* gashed(lod: number, limb: number): Slices<Skin> {
+  return gash(lod, limb)[0];
+}
+
 /** The skins `of` makes, for the shader. */
 const packed = (of: () => Slices<Skin | Skin[]>) =>
   sliced(function* () {
@@ -238,6 +244,12 @@ export const warmSteps = (
     // Its tail, straight, which the shader bends (bend.ts).
     kit.xeno.straightOf(lod);
   }),
+  // One that lives on without an arm (ragdoll/arm.ts), for the shader: 2 ms near, 4 close, in the frame of
+  // the hit; and its own view without it, 5 ms an arm.
+  ...[LIMB.ARM_L, LIMB.ARM_R].flatMap(limb => [
+    ...[0, 1, 3].map(lod => packed(() => gashed(lod, limb))),
+    ...(isSurvival() ? [] : [() => void gash(2, limb)]),
+  ]),
   ...[0, 1, 3].map(
     lod => () =>
       kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),

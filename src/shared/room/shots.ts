@@ -46,6 +46,7 @@ import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { headOn } from '../headshot/line';
 import { FALL, LIMB, MODE } from '../types';
 import { armOfBall } from './arm';
+import { maim } from './maim';
 import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
@@ -308,7 +309,9 @@ export const shooting = {
       const graze = (foe.graze ?? 0) + (head ? HEADSHOT : 1);
       foe.graze = graze % RIFLE_HITS;
       if (graze >= RIFLE_HITS || squashed(this, foe)) {
+        const { hp } = foe.state;
         gun(1);
+        maim(this, foe, b, arm, hp);
       }
     } else if (flakOf(b)) {
       // A flak shard or pellet: FLAK_HP of a gun's damage each, its own frag (FRAG.FLAK).

@@ -56,6 +56,8 @@ export interface Skin {
   u?: Float32Array;
   /** A part of a body cut up (sever()): the whole body, and per triangle its index there, -1 for a cut face's. */
   of?: { s: Skin; k: Int32Array };
+  /** Some triangles of the skin `s`, on its vertices, from its corner `at` on (gash.ts maimed()): drawn out of what the GPU has of `s`. */
+  part?: { s: Skin; at: number };
   /**
    * Per channel (CH in features.ts) the vertices it moves and, six floats each, how far at full
    * weight: the position's shift, then the normal's. skin() adds them to the rest mesh.

@@ -1,5 +1,6 @@
 import { orderOf } from '../assault/objective';
 import type { Point } from '../assault/objective';
+import { boarded } from '../../shared/caves/state';
 import { inside } from '../../shared/station';
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
@@ -98,7 +99,7 @@ export const matchHud = (
               : {}),
             ...(vip && !vip.down ? { vip: [vip.x, vip.y, vip.z] } : {}),
             ...(extract ? { extract } : {}),
-            ...(match.caves && world.def.caves && !match.over
+            ...(match.caves && world.def.caves && !match.over && !boarded(world.caves)
               ? { way: world.def.caves.parts[match.caves.part].goal }
               : {}),
           })

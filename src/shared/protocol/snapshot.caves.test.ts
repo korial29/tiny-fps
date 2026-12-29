@@ -25,6 +25,7 @@ const caves: CavesWire = {
   taken: 0x80000001,
   done: 0xffffffff,
   held: true,
+  called: true,
   scene: 2,
   t: 479,
   diver: 12,

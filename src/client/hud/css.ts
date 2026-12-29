@@ -145,6 +145,8 @@ export const HUD_CSS =
   `label{left:12px;top:40px;display:grid;justify-items:center;gap:4px;padding:5px 5px 6px;border:2px solid currentColor;border-radius:8px;background:#000c;box-shadow:0 0 14px currentColor;transform-origin:center;animation:comm .3s ease-out}` +
   `label canvas{display:block;width:96px;height:96px;border-radius:4px;background:radial-gradient(#26323e,#05080c)}` +
   `label span{max-width:96px;overflow:hidden;text-overflow:ellipsis;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
+  // What he says, beside it (the caves' call to the ship, 2026-12-29).
+  `label small{position:absolute;left:calc(100% + 10px);top:0;width:max-content;max-width:min(300px,50vw);padding:8px 11px;border-radius:6px;background:#000c;color:#fff;font:700 15px/1.35 system-ui,sans-serif}label small:empty{display:none}` +
   `label i{display:flex;gap:2px;align-items:end;height:8px}label i b{width:3px;height:100%;background:currentColor;animation:talk .28s ease-in-out infinite alternate}` +
   `label i b:nth-child(2n){animation-duration:.2s}label i b:nth-child(3n){animation-duration:.34s}` +
   `@keyframes comm{0%{opacity:0;transform:scale(1,.04)}45%{opacity:1;transform:scale(1.06,.12)}100%{transform:none}}` +

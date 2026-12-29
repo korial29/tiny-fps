@@ -1,6 +1,7 @@
 // The caves' scenes on the page (docs/CAVES.md "Scenes"): during a cinematic (caves/state.ts frozen()) his
 // look stays where it was and any key or button skips it; the scene's own clock, its actors (cast/) and what it
 // does to the view.
+import { SCENE_TICKS } from '../../shared/caves/data';
 import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -78,7 +79,8 @@ export const createStage = (caves: CavesState): Stage => {
       }
       const { act, t } = on;
       const view = act.view?.(t);
-      black.show(!!view);
+      // Shut again at its end: `leave` stays on what it left behind, under the end screen.
+      black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
         // Seen from outside, but his own body is not drawn (k): it stands under them, still.
         Object.assign(fr, { pov: view.at, view: view.yaw, pitch: view.pitch, third: true, k: 0 });

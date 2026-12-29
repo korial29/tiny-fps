@@ -5,7 +5,7 @@ import type { CavesWire } from '../../../shared/caves/state';
 import { KEY, MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { ClassKey } from '../../../shared/rank';
-import { HELD, HINTS, OBJECTIVE, WEAPON_TEXT } from './data';
+import { CALLED, HELD, HINTS, OBJECTIVE, WEAPON_TEXT } from './data';
 import type { Gesture, Hint } from './data';
 
 const CLIMBS: readonly number[] = [MODE.HANG, MODE.CLIMB, MODE.VAULT, MODE.WALLRUN, MODE.AIR];
@@ -35,12 +35,12 @@ const told = (h: Hint, cls: ClassKey): string =>
 export const createCoach = () => {
   const learnt = new Set<Gesture>();
   return (
-    { part, found, held }: CavesWire,
+    { part, found, held, called }: CavesWire,
     p: PlayerState | undefined,
     keys: number,
     cls: ClassKey,
   ): string => {
-    const line = held ? HELD : OBJECTIVE[part];
+    const line = called ? CALLED : held ? HELD : OBJECTIVE[part];
     if (!p || p.down) {
       return line;
     }

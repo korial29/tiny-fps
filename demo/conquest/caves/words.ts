@@ -18,6 +18,13 @@ export const EXILE_TEXT: Readonly<Record<number, readonly string[]>> = {
   ],
 };
 
+/** What his mentor says on the radio as he comes out into the daylight, by faction (2026-12-29). */
+export const CALL: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]: 'We have your signal. So do they. Get to the ship, now!',
+  [ROLE.HUNTER]: 'Ha! Alive! They have found you too. Run to the ship!',
+  [ROLE.NINJA]: 'We see you. So does the enemy. Board the ship. Quickly.',
+};
+
 /** The way on's words: before the caves, into them, and out of them. */
 export const GO = {
   caves: 'To the caves →',

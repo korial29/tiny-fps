@@ -324,7 +324,7 @@ export const createHud = (
       clearTimeout(shout);
       shout = setTimeout(() => (notice.hidden = true), FRAG_MS);
     },
-    comm(who, team, secs, face) {
+    comm(who, team, secs, face, words = '') {
       const box = one('label');
       box.hidden = false;
       // Each line flickers it open again.
@@ -333,6 +333,7 @@ export const createHud = (
       box.style.animation = '';
       tint(box, team);
       set(one('label span'), who);
+      set(one('label small'), words);
       clearTimeout(radio);
       radio = setTimeout(() => (box.hidden = true), (secs + COMM_TAIL) * 1000);
       cancelAnimationFrame(tuned);

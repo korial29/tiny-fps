@@ -59,7 +59,7 @@ export interface Ambush {
 /** A scene played before him in the level, once. */
 export interface SceneDef {
   /** `latched`: a crawler takes a marine's head and he rises; `ceiling`: xenomorphs cross the ceiling. */
-  kind: 'latched' | 'ceiling';
+  kind: 'latched' | 'ceiling' | 'leave';
   part: Part;
   on: Zone;
   /** Where its actors go, in order: the marine then the crawler's way, or the xenomorphs' way. */

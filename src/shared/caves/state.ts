@@ -19,6 +19,8 @@ export interface CavesWire {
   done: number;
   /** One that holds the way on (Ambush.hold) is under way. */
   held: boolean;
+  /** His own side has called him to the ship (CavesDef.call), once a match. */
+  called: boolean;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
   t: number;
@@ -42,6 +44,7 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
     taken: 0,
     done: 0,
     held: false,
+    called: false,
     scene: -1,
     t: 0,
     diver: NOBODY,
@@ -52,8 +55,8 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
 /** The caves of a world as a snapshot has them. */
 export const takeCaves = (s: CavesState | undefined, wire: CavesWire | undefined): void => {
   if (s && wire) {
-    const { part, found, taken, done, held, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, held, scene, t, diver, dive });
+    const { part, found, taken, done, held, called, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, done, held, called, scene, t, diver, dive });
   }
 };
 
@@ -72,6 +75,10 @@ export const shut = ({ def, done }: CavesState, k: number): boolean =>
 /** Whether a cinematic holds the world still: his page draws it, and no step of his counts. */
 export const frozen = (s: CavesState | undefined): boolean =>
   !!s && s.scene >= 0 && !!s.def.scenes[s.scene]?.camera;
+
+/** Whether he is aboard: the ship leaves with him, or has (`leave`). */
+export const boarded = (s: CavesState | undefined): boolean =>
+  !!s && s.def.scenes[s.scene]?.kind === 'leave';
 
 /** A gate's box as a body, along its longer side. */
 const bodyOf = ({ min, max }: Zone): Body => {

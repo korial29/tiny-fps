@@ -1,6 +1,8 @@
 // The caves' scenery (shared/caves/, docs/CAVES.md), loaded with its own chunk: the skin of rock over the brushes
 // (skin.ts), lit once at load (light.ts), and what grows and lies on it (dress/).
 import { carving } from '../../shared/caves/layout';
+import type { CavesWire } from '../../shared/caves/state';
+import type { CavesDef } from '../../shared/caves/types';
 import { TINTS } from '../../shared/caves/map.data';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -29,12 +31,16 @@ import { createHang } from '../xeno/hang/hang';
 import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
 import { warmScenes } from './cast/warm';
+import { createCall } from './call';
 import { createStage } from './scene';
 import { createStand } from './ship/stand';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
-export const part = { createCoach, createHang, createStage, rockOver, warmScenes };
+export const part = { createCall, createCoach, createHang, createStage, rockOver, warmScenes };
 export type CavesPart = typeof part;
+
+const isLeaving = (def: CavesDef, now?: CavesWire) =>
+  def.scenes[now?.scene ?? -1]?.kind === 'leave';
 
 /** A point of the rock as it is drawn: its place, how it faces, its light, how deep in a pool and how mossy it is (rock/glsl.ts). */
 interface Rock {
@@ -188,7 +194,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);
-      stand(pieces, eye, t, set);
+      stand(pieces, eye, t, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
   };

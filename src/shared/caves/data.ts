@@ -46,6 +46,7 @@ export const CAVES_DOWN = 4;
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: 15 * TICK_HZ,
   ceiling: 5 * TICK_HZ,
+  leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;
 

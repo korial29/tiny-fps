@@ -10,10 +10,11 @@ import {
   toldMode,
 } from '../survival/look';
 import { mapOf } from '../../shared/maps';
+import { boarded } from '../../shared/caves/state';
 import type { BossKind } from '../../shared/boss/kinds';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
-import type { Scene } from './types';
+import type { RadioCall, Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { songOf } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
@@ -108,6 +109,8 @@ export const play = (
   kept = ranked,
   /** Mode 'boss': who is fought (Rules.boss, the roster's word). */
   chief?: BossKind,
+  /** Who calls him to the caves' ship (TinyFpsOptions.call). */
+  call?: RadioCall,
 ): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -349,6 +352,7 @@ export const play = (
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
   const coach = world.caves && cavesKit.createCoach?.();
+  const caller = world.caves && call && cavesKit.createCall?.(call, { hud, audio });
   const s: Match = {
     ws,
     canvas,
@@ -369,8 +373,11 @@ export const play = (
       ? {
           coach: () => {
             const at = s.match?.caves;
+            caller?.(at);
             const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
-            return at && coach(at, predictor.me(1), ctl.keys, cls);
+            return at && !boarded(world.caves)
+              ? coach(at, predictor.me(1), ctl.keys, cls)
+              : undefined;
           },
           stage: cavesKit.createStage?.(world.caves!),
         }

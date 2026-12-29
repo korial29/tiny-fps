@@ -17,6 +17,7 @@ import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
 import { roused, settle, vacant, wake } from './caves/lairs';
+import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
 
 /** The keys that are a move of his own: not the weapon's choice, which his page sends from behind its menu. */
@@ -69,7 +70,14 @@ const cut = (room: Room): void => {
 const play = (room: Room): void => {
   const { state, skip } = room.ctf.caves!;
   const scene = state.def.scenes[state.scene];
-  if (scene && (skip || ++state.t >= SCENE_TICKS[scene.kind])) {
+  if (!scene || (!skip && ++state.t < SCENE_TICKS[scene.kind])) {
+    return;
+  }
+  if (scene.kind === 'leave') {
+    // The ship is gone, and his page stays on what it left behind until the end screen's time is over.
+    state.t = SCENE_TICKS.leave;
+    room.ctf.survive();
+  } else {
     cut(room);
   }
 };
@@ -87,7 +95,8 @@ export const waits = (room: Room): boolean => {
     return false;
   }
   play(room);
-  return true;
+  // The ship has left with him: the match ends in this very tick.
+  return !room.ctf.survived;
 };
 
 const broodOf = (room: Room): Player[] =>
@@ -227,6 +236,25 @@ const stage = (room: Room, man: PlayerState): void => {
   }
 };
 
+/**
+ * He is in the ship's bay: nothing can hurt him any more. The brood and its acid are gone, his page is told
+ * (the win counts from here, whatever becomes of the scene), and the ship leaves with him.
+ */
+const board = (room: Room, man: Player): void => {
+  const caves = room.ctf.caves!;
+  const { state } = caves;
+  dismiss(room, broodOf(room));
+  caves.forget();
+  [room.balls, state.held] = [[], false];
+  room.roster();
+  man.conn.send(JSON.stringify({ t: 'aboard' } satisfies ServerText));
+  cut(room);
+  state.scene = state.def.scenes.findIndex(c => c.kind === 'leave');
+  if (state.scene < 0) {
+    room.ctf.survive();
+  }
+};
+
 /** One tick of the caves in place of the waves (room/waves.ts surge()), after the players' steps. */
 export const prowl = (room: Room, players: readonly Player[]): void => {
   const caves = room.ctf.caves!;
@@ -238,7 +266,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
     }
   }
   const man = players.find(p => !p.bot);
-  if (!man) {
+  if (!man || room.ctf.survived) {
     return;
   }
   warn(room, players);
@@ -254,9 +282,10 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
     return;
   }
   if (state.part === PART.ASCENT && inZone(state.def.exit, man.state)) {
-    room.ctf.survive();
+    board(room, man);
     return;
   }
+  state.called ||= state.part === PART.ASCENT && inZone(state.def.call, man.state);
   if (state.scene < 0) {
     stage(room, man.state);
   }

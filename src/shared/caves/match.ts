@@ -57,7 +57,7 @@ export class Caves {
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
     state.done = before(state.def.ambushes);
-    state.held = false;
+    [state.held, state.called] = [false, false];
     [state.scene, state.t] = [-1, 0];
     this.played = before(state.def.scenes);
     this.runs = state.def.ambushes.map(idle);
@@ -92,7 +92,7 @@ export class Caves {
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, done, held, scene, t, diver, dive } = this.state;
-    return { part, found, taken, done, held, scene, t, diver, dive };
+    const { part, found, taken, done, held, called, scene, t, diver, dive } = this.state;
+    return { part, found, taken, done, held, called, scene, t, diver, dive };
   }
 }

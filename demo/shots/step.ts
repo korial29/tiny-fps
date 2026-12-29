@@ -398,6 +398,7 @@ export const step = (cam: Cam & Fly) => {
           landing: landingOf(cam),
           holder: cam.holder,
           rackSet: cam.racks,
+          caves: scene?.wire,
           pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
           weak: cam.weak && weakOf(cam.weak, st.elapsed),
           duel: (told ??

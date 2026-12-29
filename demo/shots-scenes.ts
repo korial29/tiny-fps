@@ -4,6 +4,7 @@ import type * as Cast from '../src/client/caves/cast';
 import type { Act, View } from '../src/client/caves/cast/types';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
+import type { CavesWire } from '../src/shared/caves/state';
 import type { World } from '../src/shared/world';
 import type { Fly, Vec3 } from './shots-types';
 import { st } from './shots/state';
@@ -25,6 +26,8 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
       ? { ...on, t }
       : { kind: scene.kind, t, act: cast.castOf(scene, world) });
   return {
+    /** The caves as a snapshot of the scene has them, for what the place draws by them (caves/ship/stand.ts). */
+    wire: { scene: world.def.caves!.scenes.indexOf(scene) } as CavesWire,
     view: act?.view?.(t) as View | undefined,
     /** What his own eyes' lens does from `at`, looking there, as he stands: degrees. */
     gaze: (at: Vec3, yaw: number, pitch: number) => act?.lens?.(t, { at, yaw, pitch }, 0) ?? 0,

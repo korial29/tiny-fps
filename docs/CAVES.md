@@ -103,6 +103,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
+- `leave`: see The way out.
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)
@@ -111,12 +112,17 @@ At the cave's mouth, a clearing in full sun, and in it a ship of his faction, Te
 comes in on the same screen as the killer camera's messages (`src/client/play/radio.ts`): his own side calls him to
 evacuate, his position has been detected. He boards, and the mission is over.
 
-The main session's proposal for the rest:
+As built:
 
-- The call comes as he steps into the daylight, the ship in view; his mentor's face and voice, one or two short lines.
-- The ship waits with its ramp down, engines turning, at the far side of the clearing, 30 to 40 m from the mouth.
-  Nothing blocks the run to it. `exit` moves from the mouth to its ramp.
-- Aboard: a cinematic of 4 to 5 s, any key skips it (the ramp shuts, the ship lifts and leaves), then the end as wired.
+- The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
+  faction's mentor on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
+  page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips). The HUD's goal
+  is then `Reach the ship`, the mark on it.
+- The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
+- His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
+  the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
+  shows the ship going, by `src/client/caves/ship/flight.ts` (its curves in `flight.data.ts`); then the end as wired,
+  over the empty clearing. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.

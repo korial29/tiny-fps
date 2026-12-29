@@ -4,7 +4,7 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { CAVES_DOWN } from '../caves/data';
+import { BROOD_HP, CAVES_DOWN } from '../caves/data';
 import { playerKit } from '../caves/kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
@@ -218,7 +218,7 @@ export const waving = {
           ? crawlerKit(kit, f)
           : {
               ...kit,
-              hp: Math.min(kit.hp, this.den?.BROOD_HP ?? SURVIVAL_XENO_HP),
+              hp: Math.min(kit.hp, this.den ? BROOD_HP : SURVIVAL_XENO_HP),
               run: kit.run * f,
               sprint: kit.sprint * f,
               accel: kit.accel * f,

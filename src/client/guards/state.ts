@@ -1,5 +1,5 @@
 // Who wears the outfit of the Dictator's guards (guards/, the caves' last level; the user, 2026-12-29).
-// Told by whoever knows it (the host's word); nobody by default. The outfit itself comes in the caves'
+// Told by the roster's kinds, KIND.GUARD (survival/crawler/kin.ts); nobody by default. The outfit itself comes in the caves'
 // chunk (caves/kit.ts): in a match without it, the ones named here are drawn as the marines they are.
 
 /** An id no player has, always a guard: the one the outfit is fitted on while the match loads (draw.ts). */

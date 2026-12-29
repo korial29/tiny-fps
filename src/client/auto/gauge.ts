@@ -59,6 +59,10 @@ export const createGauge = (
   return {
     due: () => wanted,
     turn(still, scene) {
+      if (still && !auto) {
+        // The bar stopped waiting for a stalled chunk (LOADS_MAX, play/loads.ts): so does the match.
+        wanted = false;
+      }
       if (!auto || !still || !(wanted || asked)) {
         return false;
       }

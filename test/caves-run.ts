@@ -1,0 +1,251 @@
+// Test helper: the caves played through by a machine in the player's seat (docs/CAVES.md "Played by a machine"), through
+// the room and its inputs alone: no health, no ammunition, no place given. The feet are the bots' (their routes, leaps
+// and strafes), the hands a middling newcomer's: SEAT. Used by scripts/caves-report.ts and shared/room/caves/run.test.ts.
+import type { Seen } from '../src/shared/bot';
+import { flat } from '../src/shared/bot/geometry';
+import { CAVES } from '../src/shared/caves/level';
+import { has } from '../src/shared/caves/state';
+import { PART } from '../src/shared/caves/types';
+import type { Vec3 } from '../src/shared/caves/types';
+import { TICK_HZ } from '../src/shared/constants/core';
+import { AMMO_MAX } from '../src/shared/constants/guns';
+import { KITS, ROLE } from '../src/shared/kit';
+import { navOf, path } from '../src/shared/nav';
+import { SHURIKEN_MAX } from '../src/shared/ninja/constants';
+import { encodeInput } from '../src/shared/protocol/input';
+import { Room } from '../src/shared/room';
+import { XENOS } from '../src/shared/survival';
+import { readyCaves } from '../src/shared/room/caves/ready';
+import type { Player } from '../src/shared/room/shared';
+import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
+import type { PlayerState } from '../src/shared/types';
+import { Hands } from './caves-hands';
+import { peer } from './room';
+
+/** Metres he goes out of his way for a pack: when it would do him good, and when he needs it. */
+const [ASIDE, NEED] = [14, 40];
+/** Ticks he looks round him as he comes to a part or picks something up. */
+const [LOOK] = [1.5 * TICK_HZ];
+/** Ticks without getting nearer to where he goes, nobody in sight, before it counts as a place he is stuck at. */
+const STUCK = 25 * TICK_HZ;
+
+export interface Death {
+  part: number;
+  at: Vec3;
+  /** What was up then. */
+  foes: string;
+}
+export interface Run {
+  won: boolean;
+  minutes: number;
+  deaths: Death[];
+  kills: number;
+  /** Minutes in each part. */
+  parts: number[];
+  /** The least he had left of his guns, a share of what they hold full, once he had one; and the seconds he had none. */
+  ammo: number;
+  dry: number;
+  /** Where he was at a loss, and what the gate waited for. */
+  stuck: { part: number; at: Vec3; left: string }[];
+}
+
+/** What is left of the guns he carries, a share of full. */
+const shareOf = (p: PlayerState, role: number): number | undefined => {
+  const guns: [number | undefined, number][] =
+    role === ROLE.MARINE
+      ? [
+          [p.ammo, AMMO_MAX],
+          [p.rifle, KITS[0].rifle],
+        ]
+      : role === ROLE.NINJA
+        ? [[p.side, SHURIKEN_MAX]]
+        : [[p.side, AMMO_MAX]];
+  const carried = guns.filter(([n]) => (n ?? -1) >= 0);
+  return carried.length
+    ? carried.reduce((s, [n, full]) => s + n! / full, 0) / carried.length
+    : undefined;
+};
+
+const r1 = (p: PlayerState): Vec3 => [p.x, p.y, p.z].map(v => Math.round(v * 10) / 10) as Vec3;
+
+/** The level played by class `role` from `from` on, `most` minutes at most; a run is the same each time for its `seed`. */
+export const playCaves = (
+  role: number,
+  seed: number,
+  {
+    most = 30,
+    from = 0,
+    watch,
+  }: { most?: number; from?: number; watch?: (room: Room, man: Player) => void } = {},
+): Run => {
+  readyCaves();
+  const room = new Room(
+    { mode: 'survival', escape: true, ranked: true, maxPlayers: 15, escapeStep: from },
+    CAVES,
+  );
+  const conn = peer();
+  // Nobody reads the frames.
+  conn.send = () => {};
+  room.connect(conn);
+  room.receive(conn, JSON.stringify({ t: 'join', name: 'a', role }));
+  const [man] = room.humans();
+  const caves = room.ctf.caves!;
+  const { state } = caves;
+  const { def } = state;
+  const nav = navOf(room.world);
+  const run: Run = {
+    won: false,
+    minutes: 0,
+    deaths: [],
+    kills: 0,
+    parts: def.parts.map(() => 0),
+    ammo: 1,
+    dry: 0,
+    stuck: [],
+  };
+  const hands = new Hands(seed);
+  const up = new Set<number>();
+  let [seq, yaw, pitch, look, part, wasDown] = [0, man.state.yaw, 0, 0, -1, false];
+  let [best, bestAt, taken, goal] = [Infinity, 0, 0, undefined as Vec3 | undefined];
+  const brood = () =>
+    room.players().filter(p => p.bot && p.info.team === XENOS && !p.state.down && !p.grave);
+  const kindOf = (p: Player) =>
+    isCrawler(p.info) ? 'crawler' : isZombie(p.info) ? 'zombie' : 'xeno';
+  const wayTo = (to: Vec3) => {
+    const { x, y, z } = man.state;
+    let [sum, at] = [0, [x, y, z] as Vec3];
+    for (const s of path(nav, room.world, at, to)) {
+      sum += Math.hypot(s.to[0] - at[0], s.to[2] - at[2]);
+      at = s.to;
+    }
+    return sum;
+  };
+  /** Where he goes: a pack he wants, else the way on. */
+  const aimFor = (): Vec3 => {
+    const p = man.state;
+    const full = room.kit(man).hp;
+    const share = shareOf(p, role);
+    let [pick, near] = [undefined as Vec3 | undefined, Infinity];
+    def.finds.forEach(({ kind, at }, k) => {
+      const want =
+        kind === 'health'
+          ? p.hp < full && (p.hp <= full / 2 ? NEED : ASIDE)
+          : kind === 'ammo' && share !== undefined && share < 0.8 && (share < 0.25 ? NEED : ASIDE);
+      if (!want || has(state.taken, k) || flat(p.x, p.z, at[0], at[2]) > want) {
+        return;
+      }
+      const d = wayTo(at);
+      if (d < want && d < near) {
+        [pick, near] = [at, d];
+      }
+    });
+    if (pick) {
+      return pick;
+    }
+    const find = (kind: string) => def.finds.find(f => f.kind === kind)!.at;
+    if (!(state.found & 1)) {
+      return find('first');
+    }
+    if (state.part === PART.TUNNELS && !(state.found & 2)) {
+      return find('second');
+    }
+    if (state.part === PART.ASCENT) {
+      return def.parts[PART.ASCENT].goal;
+    }
+    // The gate still shut, he keeps by it.
+    return state.held
+      ? def.parts[state.part].goal
+      : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
+  };
+  const ticks = most * 60 * TICK_HZ;
+  let t = 0;
+  for (; t < ticks && !room.ctf.over; t++) {
+    const p = man.state;
+    run.parts[state.part] += 1 / 60 / TICK_HZ;
+    if (state.part !== part) {
+      [part, look, best, bestAt] = [state.part, t + LOOK, Infinity, t];
+    }
+    if (state.taken !== taken) {
+      look = state.taken > taken ? t + LOOK : look;
+      taken = state.taken;
+    }
+    if (!goal || t % 30 === 0) {
+      goal = aimFor();
+    }
+    const foes = brood();
+    const others: Seen[] = room
+      .players()
+      .map(q => ({ id: q.info.id, team: q.info.team, state: q.state }));
+    const me = others.find(o => o.id === man.info.id)!;
+    // Those still in wait are for nobody to know of; at a shut gate he goes for the nearest he hears.
+    const awake = others.filter(o =>
+      foes.some(f => f.info.id === o.id && !caves.waiting.has(o.id)),
+    );
+    const [near] = state.held
+      ? awake
+          .map(o => ({ o, d: flat(o.state.x, o.state.z, p.x, p.z) }))
+          .sort((a, b) => a.d - b.d)
+          .map(({ o }) => o)
+      : [];
+    const i = hands.press(
+      {
+        me,
+        others,
+        flags: room.ctf.flags,
+        world: room.world,
+        balls: room.balls,
+        kit: room.kit(man),
+        order: { to: near ? r1(near.state) : goal, replan: near ? TICK_HZ : undefined },
+      },
+      yaw,
+      pitch,
+      awake,
+    );
+    const waits = state.scene >= 0 && !!def.scenes[state.scene].camera;
+    // The first tick wakes the room (Caves.awake).
+    const idle = (t < look && hands.foe < 0 && p.ground && t > 0) || waits;
+    [yaw, pitch] = idle ? [yaw, 0] : [i.yaw, i.pitch];
+    seq = (seq + 1) & 0xffff;
+    room.receive(conn, encodeInput({ seq, keys: idle ? 0 : i.keys, yaw, pitch }));
+    room.tick();
+    watch?.(room, man);
+    for (const f of foes) {
+      up.add(f.info.id);
+    }
+    for (const id of up) {
+      const f = room.players().find(q => q.info.id === id);
+      if (!f || f.state.down) {
+        up.delete(id);
+        run.kills += +!!f;
+      }
+    }
+    if (p.down && !wasDown) {
+      const all = foes.map(kindOf);
+      const count = [...new Set(all)].map(k => `${all.filter(a => a === k).length} ${k}`);
+      run.deaths.push({ part: state.part, at: r1(p), foes: count.join(', ') });
+      goal = undefined;
+    }
+    wasDown = !!p.down;
+    const share = p.down ? undefined : shareOf(p, role);
+    if (share !== undefined && state.found) {
+      run.ammo = Math.min(run.ammo, share);
+      run.dry += share <= 0 ? 1 / TICK_HZ : 0;
+    }
+    // Nearer to where he goes, in a fight, down or at a scene, he is not stuck.
+    if (t % 30 === 0) {
+      const d = goal ? wayTo(goal) : Infinity;
+      if (d < best - 1 || hands.foe >= 0 || p.down || waits) {
+        [best, bestAt] = [Math.min(d, hands.foe >= 0 || p.down ? Infinity : d), t];
+      } else if (t - bestAt > STUCK) {
+        const left = state.held
+          ? foes.map(f => `${kindOf(f)} ${r1(f.state).join(' ')}`).join('; ')
+          : 'open';
+        run.stuck.push({ part: state.part, at: r1(p), left });
+        [best, bestAt] = [d, t];
+      }
+    }
+  }
+  run.won = !!room.ctf.survived;
+  run.minutes = t / 60 / TICK_HZ;
+  return run;
+};

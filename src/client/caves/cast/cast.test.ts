@@ -18,7 +18,7 @@ import { arms, loadWeapons } from '../../weapons/kit';
 import { loadCavesKit } from '../kit';
 import { cameraAt, crosserAt, roofOf } from './ceiling';
 import { BROOD } from './ceiling.data';
-import { HOST, RISER } from './host';
+import { HOST, RISER, hostAt } from './host';
 import { MAN, T } from './latched.data';
 import { through } from './track';
 import { castOf } from './index';
@@ -106,6 +106,18 @@ describe('the marine across the chasm', () => {
     rouse(r, real, 1 / FPS, new Map());
     expect(r.corpse).toBeDefined();
     setKin([]);
+  });
+
+  it('lights him by the torch on his chest, less under the crawler, out by the end', () => {
+    const { act } = played('latched', [8.4, 4.7, 25.4]);
+    const bright = (t: number) => act.light!(t)?.color[0] ?? 0;
+    for (const t of [0, 2, 4.4, 6]) {
+      const { p } = act.light!(t)!;
+      const man = hostAt(t);
+      expect(Math.hypot(p[0] - man.x, p[2] - man.z)).toBeLessThan(0.6);
+      expect(bright(t)).toBeGreaterThan(2 * bright(3.8));
+    }
+    expect(act.light!(LONG.latched)).toBeUndefined();
   });
 
   it('draws his eyes on it while he looks that way and stands, and lets go by the end', () => {

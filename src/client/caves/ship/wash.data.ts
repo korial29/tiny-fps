@@ -34,3 +34,5 @@ export const GREENS: readonly Vec3[] = [
   [0.13, 0.27, 0.05],
   [0.62, 0.6, 0.2],
 ];
+/** Nothing of it is drawn nearer his eyes than the first, all of it from the second on: one puff over the lens hides the ship. */
+export const CLEAR = [2.5, 6.5] as const;

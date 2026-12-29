@@ -35,6 +35,7 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
     /** The caves as a snapshot of the scene has them, for what the place draws by them (caves/ship/stand.ts). */
     wire: { scene: world.def.caves!.scenes.indexOf(scene) } as CavesWire,
     view: act?.view?.(t) as View | undefined,
+    lights: [act?.light?.(t)].filter(l => !!l),
     /** Himself, as the scene has him seen from outside. */
     self: cam.scene!.own && host ? act?.self?.(t, { ...host.UP, id: HIS }) : undefined,
     /** What his own eyes' lens does from `at`, looking there, as he stands: degrees. */

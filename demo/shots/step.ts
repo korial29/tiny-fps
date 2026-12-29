@@ -379,7 +379,7 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || cfg.glory || burst || scene ? st.tracer.lights() : [],
+    cfg.zap || cfg.glory || burst || scene ? [...(scene?.lights ?? []), ...st.tracer.lights()] : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.

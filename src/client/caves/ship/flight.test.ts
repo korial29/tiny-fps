@@ -118,7 +118,7 @@ describe.each(FACTIONS)('the %s ship’s leaving', (_, role) => {
   it('blows the clearing’s dust and grass off it while it is low, the same each time', () => {
     const blown = (t: number) => {
       const v: number[] = [];
-      createWash(ship)(v, t, role);
+      createWash(ship)(v, watchAt(ship, t, role).at, t, role);
       return v;
     };
     expect(blown(0.2)).toEqual([]);

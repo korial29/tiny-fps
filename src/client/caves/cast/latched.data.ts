@@ -238,3 +238,24 @@ export const GAZE = {
   out: [10.1, 11],
   speed: [3, 6],
 };
+/**
+ * The torch on his chest, what finds him in the dark from the lookout: metres ahead of him and up, how far it carries, its
+ * colour, how bright it is by the second: the crawler over it, then its cells going as he lies there.
+ */
+export const TORCH = {
+  at: [0.42, 1.3],
+  range: 5,
+  color: [2.9, 2.25, 1.35],
+  power: [
+    [0, 1],
+    [2.7, 1],
+    [3.15, 1.15],
+    [3.55, 0.35],
+    [3.85, 0.3],
+    [4.3, 1.1],
+    [6.35, 0.95],
+    [6.7, 0.55],
+    [9.5, 0.4],
+    [11, 0],
+  ] as readonly Key[],
+};

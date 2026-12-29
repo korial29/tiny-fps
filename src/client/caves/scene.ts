@@ -7,6 +7,7 @@ import { frozen } from '../../shared/caves/state';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KEY } from '../../shared/types';
 import type { World } from '../../shared/world';
+import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
 import { createGrit } from './grit';
@@ -24,6 +25,8 @@ export interface Stage {
   keys(keys: number, look: { yaw: number; pitch: number }): number;
   /** Moves the scene the last snapshot plays on to this frame and puts the view where it has it; whether it is a cinematic's. */
   look(fr: Eye, now: CavesWire | undefined, world: World): boolean;
+  /** The lights the scene brings, as look() left it. */
+  lights(): readonly Light[];
   /** The scene's actors, as look() left it. */
   draw(show: Omit<Show, 't'>): void;
   destroy(): void;
@@ -33,6 +36,8 @@ export interface Stage {
 const [FOLLOW, OFF] = [4, 0.3];
 /** How fast the lens goes to where the scene has it, a second. */
 const LENS = 3;
+
+const NONE: readonly Light[] = [];
 
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
@@ -121,6 +126,10 @@ export const createStage = (caves: CavesState): Stage => {
         fr.lens = { ...fr.lens, fov: fr.lens.fov + gaze };
       }
       return false;
+    },
+    lights() {
+      const light = on?.act.light?.(on.t);
+      return light ? [light] : NONE;
     },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });

@@ -15,7 +15,7 @@ export const createLeave = (world: World): Act => {
     draw({ v, pieces, eye, t }) {
       const { berth, motion } = flightAt(ship, t, whoseShip());
       layFlown(pieces, seenFrom(eye, berth), motion);
-      wash(v, t, whoseShip());
+      wash(v, eye, t, whoseShip());
     },
   };
 };

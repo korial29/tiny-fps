@@ -9,7 +9,7 @@ import { ease, span } from '../../shape/ease';
 import type { Out } from '../../verts';
 import { through } from '../cast/track';
 import { mannerOf, powerAt } from './flight';
-import { BLOWN, CURL, DUST, FROM, GRASS, GREENS, SPENT, WIND } from './wash.data';
+import { BLOWN, CLEAR, CURL, DUST, FROM, GRASS, GREENS, SPENT, WIND } from './wash.data';
 
 const STILL: Vec3 = [0, 0, 0];
 const UPRIGHT: Vec3[] = [
@@ -98,7 +98,7 @@ const bitsOf = (
 export const createWash = (stand: CavesDef['ship']) => {
   const ground = stand.at[1];
   let of: { role: number; dust: Bit[]; grass: Bit[] } | undefined;
-  return (out: Out, t: number, role: number = ROLE.MARINE): void => {
+  return (out: Out, eye: Vec3, t: number, role: number = ROLE.MARINE): void => {
     if (of?.role !== role) {
       of = {
         role,
@@ -116,17 +116,15 @@ export const createWash = (stand: CavesDef['ship']) => {
       const r = DUST.r * (0.7 + 0.6 * k[0]) + DUST.swells * (0.6 + 0.8 * k[1]) * Math.sqrt(u) * u;
       const up = CURL.up * (0.4 + k[2]) * Math.max(0, s - CURL.after) ** 1.5;
       const thick = DUST.thick * ease(span(u, 0, 0.14)) * (1 - ease(span(u, 0.3, 1)));
+      const p: Vec3 = [
+        at[0] + Math.cos(way) * far,
+        ground + 0.35 * r + up,
+        at[1] + Math.sin(way) * far,
+      ];
+      const near = ease(span(Math.hypot(...p.map((v, i) => v - eye[i])), CLEAR[0] + r, CLEAR[1]));
       const [grey, blue] = DUST.tint;
       const size: Vec3 = [r * 1.25, r * (0.6 + 0.4 * u), r * 1.25];
-      place(
-        out,
-        PUFF,
-        [at[0] + Math.cos(way) * far, ground + 0.35 * r + up, at[1] + Math.sin(way) * far],
-        UPRIGHT,
-        STILL,
-        size,
-        [grey * (0.92 + 0.16 * k[3]), thick, blue],
-      );
+      place(out, PUFF, p, UPRIGHT, STILL, size, [grey * (0.92 + 0.16 * k[3]), thick * near, blue]);
     }
     for (const { t: from, lasts, at, way, fast, k } of of.grass) {
       const s = t - from;

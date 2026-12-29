@@ -8,13 +8,14 @@ import { build } from '../../shared/world';
 import { hunter } from '../hunter/model';
 import { PAINTED } from '../hunter/paint';
 import { STRIDE } from '../mesh';
+import { REGION, palette } from '../skin/head';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import { hunterPieces } from '../soldier/hunter';
 import type { Runner } from '../soldier/types';
 import type { Pieces } from '../render/store';
 import { setLook } from '../survival/look';
-import { KHAKI, clothOf, liveryOf } from './livery';
+import { KHAKI, KHAKI_JACKET, clothOf, lighten, liveryOf } from './livery';
 
 const world = build(MAPS.highline);
 const BLUE = [0.1, 0.2, 0.9];
@@ -135,5 +136,14 @@ describe("a player's colour on his armour in deathmatch (the user, 2026-12-03)",
     setLook('deathmatch');
     expect(liveryOf(white, ROLE.HUNTER, false).hunter).toBeUndefined();
     expect(liveryOf(BLUE, ROLE.HUNTER, false).hunter).toEqual(BLUE);
+  });
+
+  it('lightens the khaki jacket alone, not the trousers nor a team colour (the user, 2026-12-29)', () => {
+    const [khaki, blue] = [palette(KHAKI), palette(BLUE)];
+    lighten(khaki, KHAKI);
+    lighten(blue, BLUE);
+    expect(khaki[REGION.JACKET]).toEqual(KHAKI_JACKET);
+    expect(khaki[REGION.PANTS]).toEqual(palette(KHAKI)[REGION.PANTS]);
+    expect(blue).toEqual(palette(BLUE));
   });
 });

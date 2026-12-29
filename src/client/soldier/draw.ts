@@ -7,7 +7,7 @@ import { COVER } from '../armor/regions/types';
 import { rankedOf } from '../armor/rank/pieces';
 import { smokes } from './cigar';
 import { inv } from '../body/constants';
-import { clothOf, liveryOf } from '../deathmatch/livery';
+import { clothOf, lighten, liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../face/expression';
 import { toneFor } from '../face/features';
 import { flesh, hoodOf } from '../render/flesh';
@@ -170,6 +170,7 @@ export const soldier = (
   const uniform = !armored && !ninja && !xeno && !isHunter && !dictator && !helmets;
   if (uniform) {
     kit.fatigues.dye(colors);
+    lighten(colors, cloth);
   }
   if (dictator) {
     robe(colors);

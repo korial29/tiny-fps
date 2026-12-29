@@ -263,16 +263,25 @@ As built:
 
 ## The guards' outfit (the user, 2026-12-29)
 
-The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data.ts`): a closed helm with a
-slit and a gold crest, black plates edged in gold, a purple tabard and a cape to the calves, his rifle in hand.
+The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data/`): a closed helm with a
+slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his rifle in hand. It
+takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blockout and the exile's picture (#1225).
 
 - Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
   role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
   no skin and nothing on the wire: whoever writes the rules tells the page the ids. His own body in first person is not dressed.
+- Their chief (`setChief(id)`): the same builders with `LOOKS.chief` of `data/look.ts` (a tall crest, wider gold, ridges, a longer
+  hemmed cape). He is the one who speaks in `threat`, and in the fight the guard who starts where that scene leaves him
+  (`cast/chief.ts`), until he goes down. The page alone knows: no rule marks him.
+- Their halberd (`halberd.ts`, `hold.ts`) is a prop: `setHalberd(id, 1 | 2)`, which only the shots page calls. The grips are in
+  `data/halberd.ts`; its rules, sounds and moves are still to come.
 - It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
-  after him as he runs, sunk on him when he lies on his face. `guards.test.ts` keeps it within 2 cm of the legs.
-- `npm run shots -- --target guard` (scenes `look`, `close`, `run`), and `guard-dead`.
+  after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
+  of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `stock.test.ts` keeps
+  the rifle's stock off the shoulder in the aim.
+- `npm run shots -- --target guard` (scenes `look`, `close`, `run`), `guard-dead`, `chief`, `chief-dead`, `halberd`,
+  `halberd-two`, `chief-halberd`.
 
 ## Sound (`src/client/sfx/caves/`)
 

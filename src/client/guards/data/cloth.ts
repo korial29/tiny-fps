@@ -31,6 +31,8 @@ export interface Hung {
   /** The width of its gold hem, 0 for none. */
   hem: number;
   limbs: readonly Limb[];
+  /** How much further a knee bent square reaches: the top of its shield stands off the shin. */
+  bent: number;
 }
 
 /** His legs: how far round the plates of a thigh and a knee they are on that side. */
@@ -60,6 +62,7 @@ const CAPE: Hung = {
   hem: 0,
   cells: [13, 11],
   drag: 0.075,
+  bent: 0,
   limbs: [
     ...legs(0.17, 0.115),
     [J.THIGH_R, J.THIGH_L, 0.2, 0.2],
@@ -89,7 +92,8 @@ const TABARD: Hung = {
   hem: 0,
   cells: [5, 7],
   drag: 0.05,
-  limbs: legs(0.18, 0.175),
+  limbs: legs(0.17, 0.135),
+  bent: 0.045,
 };
 
 /** The cloths of `look`: the cape, then the tabard. */

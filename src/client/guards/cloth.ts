@@ -3,7 +3,7 @@
 // Worked out each frame from the solved skeleton alone, but for how he moved a moment before.
 import { GILT, STRIDE, WEAVE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { turn } from '../rig';
+import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Runner } from '../soldier/types';
 import { room } from '../verts';
@@ -70,6 +70,25 @@ export const away = (H: Hung, { rot }: Pick<Solved, 'rot'>): Vec3 => {
   return unit([b[0], b[1] * (1 - hanging(turn(q, [0, -1, 0]))), b[2]]);
 };
 
+/** The radii of the limbs of the cloth hung now, two each: a bent knee's more (`Hung.bent`). */
+const R = new Float64Array(32);
+const measure = ({ limbs, bent }: Hung, { pos }: Solved): void => {
+  const bend = (j: number) => {
+    const [h, k, f] = [pos[j - 1], pos[j], pos[j + 1]];
+    const [a, b] = [
+      unit([k[0] - h[0], k[1] - h[1], k[2] - h[2]]),
+      unit([f[0] - k[0], f[1] - k[1], f[2] - k[2]]),
+    ];
+    return Math.min(1, 1 - (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  };
+  const more = (j: number) =>
+    bent && (j === J.SHIN_R || j === J.SHIN_L) ? bent * Math.sqrt(bend(j)) : 0;
+  limbs.forEach(([i, j, ra, rb], k) => {
+    R[2 * k] = ra + more(i);
+    R[2 * k + 1] = rb + more(j);
+  });
+};
+
 /** The share of a limb's radius its round is followed to. */
 const ROUND = 3 / Math.sqrt(10);
 
@@ -81,7 +100,9 @@ const reach = (H: Hung, { pos }: Solved, b: Vec3, x: number, y: number, z: numbe
   let most = -Infinity;
   const on = x * b[0] + y * b[1] + z * b[2];
   const [qx, qy, qz] = [x - on * b[0], y - on * b[1], z - on * b[2]];
-  for (const [i, j, ra, rb] of H.limbs) {
+  for (let n = 0; n < H.limbs.length; n++) {
+    const [i, j] = H.limbs[n];
+    const [ra, rb] = [R[2 * n], R[2 * n + 1]];
     const [A, B] = [pos[i], pos[j]];
     const [ha, hb] = [
       A[0] * b[0] + A[1] * b[1] + A[2] * b[2],
@@ -148,6 +169,7 @@ export const hang = (
 ): Float64Array => {
   const [at, q, o] = [s.pos[H.joint], s.rot[H.joint], REST_AT[H.joint]];
   const b = away(H, s);
+  measure(H, s);
   const [down, side] = [turn(q, [0, -1, 0]), turn(q, [1, 0, 0])];
   const g = hanging(down);
   // On his face, it sinks on him and on the floor at his sides.

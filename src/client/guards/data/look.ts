@@ -1,11 +1,11 @@
 // The Dictator's guards (guards/; the user, 2026-12-29, after the two on the ramp of the exile's picture and
 // a blockout he approved the same day): a whole suit of black steel edged in gold, a closed knight's
-// helmet, a plum tabard and cape; and their chief, the same suit made richer. Worn over the marine's own body, in place of
+// helmet, a purple tabard and cape; and their chief, the same suit made richer. Worn over the marine's own body, in place of
 // his plates. Metres in the rest pose, y up, -z ahead, +x his right; the right side's pieces, the left's mirror them.
 // Each is made round its joint's rest place (draw.ts). Turns are degrees from the front, + to his right.
 import { COLOR as HIS } from '../../dictator/data';
 
-/** His master's gold (dictator/data.ts), his own black and plum (linear colours). */
+/** His master's gold (dictator/data.ts), his own black and purple (linear colours). */
 export const COLOR = {
   gold: HIS.gold,
   sole: HIS.sole,
@@ -20,9 +20,9 @@ export const COLOR = {
   dark: [0.004, 0.004, 0.005],
   /** The ground edge of the halberd's blade. */
   edge: [0.95, 0.72, 0.3],
-  /** The cloth, plum as in the picture (the user, 2026-12-29: the violet was too bright), and its lining. */
-  purple: [0.3, 0.075, 0.36],
-  lining: [0.11, 0.028, 0.135],
+  /** The cloth, by the picture's: between the first violet and the plum of the blockouts (2026-12-29), and its lining. */
+  purple: [0.28, 0.1, 0.4],
+  lining: [0.1, 0.036, 0.145],
 };
 
 /** The marine's plates under his own: none, his suit is whole (they were hidden, and near half of what he drew); no combat helmet. */

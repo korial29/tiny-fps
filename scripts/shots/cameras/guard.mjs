@@ -26,7 +26,7 @@ const cams = {
   glying: { orbit: { ...orbit(3.4, 45, 90, 2.4, 0.2).orbit, aside: 2 } },
   glyingahead: { orbit: { ...orbit(5, 24, 180, 2.4, 0.5).orbit, aside: 2.8 } },
   // Where he lies, whole, from over his head.
-  gfallen: { orbit: { ...orbit(6, 26, 180, 3.6, -0.6).orbit, aside: 0.9 } },
+  gfallen: { orbit: { ...orbit(6, 17, 180, 3.6, 0.9).orbit, aside: -0.1 } },
   // His suit from near: the trunk, the knees and the shoes, the shoulders from behind, the hands on the halberd.
   gtrunk: orbit(2, 30, 22, 1.45, 1.25),
   gfeet: orbit(1.9, 30, 32, 0.75, 0.3),

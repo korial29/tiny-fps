@@ -32,6 +32,7 @@ import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
 import { warmBodies } from './cast/bodies';
 import { warmScenes } from './cast/warm';
+import { createEggs } from './eggs';
 import { createSight, regionAt, regions } from './sight';
 import { sunlit } from './sight/sun';
 import { createCall } from './call';
@@ -200,6 +201,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // What the brood's claws hold (xeno/hang/).
   layRoof(land);
   yield;
+  // The wall of eggs across the nest's way out (eggs/).
+  const eggs = createEggs(world, slot);
+  yield;
   const [dead, stand] = [createDead(def.caves!.finds), createStand(def.caves!.ship)];
   return {
     land,
@@ -210,7 +214,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     run: RUN,
     sight: createSight,
     sunlit: sunlit(),
-    lamps: createLights(lamps),
+    lamps: eggs.lit(createLights(lamps)),
+    weak: eggs,
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);

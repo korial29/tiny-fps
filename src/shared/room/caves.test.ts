@@ -1,7 +1,7 @@
 // The caves in the room (Rules.escape, docs/CAVES.md): what he starts with, finds and keeps, the parts, the
 // ambushes, their caps and what a death does to them, the latch, the scenes and the way out.
 import { describe, expect, it } from 'vitest';
-import { CAVES, LAIRS, act, ambush, caves, die, lie, walk } from '../../../test/caves';
+import { CAVES, LAIRS, act, ambush, caves, die, eggs, lie, walk } from '../../../test/caves';
 import { ARENA, input, join, peer, roster, ticks } from '../../../test/room';
 import {
   AT_ONCE,
@@ -13,7 +13,6 @@ import {
   SCENE_TICKS,
   SKIP_AFTER,
 } from '../caves/data';
-import { gatesOf } from '../caves/state';
 import { PART } from '../caves/types';
 import type { SceneDef } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
@@ -23,6 +22,8 @@ import { decodeSnapshot } from '../protocol/decode';
 import { classOf } from '../rank';
 import { Room } from '../room';
 import { XENO_ROT } from '../survival';
+import { setWeak } from '../weak';
+import { BLOWS } from '../weak/data';
 import { LATCH_HP, ZOMBIE_NAME } from '../survival/crawler/data';
 import { isCrawler, isZombie } from '../survival/crawler/kits';
 import { latch } from '../survival/crawler/latch';
@@ -181,14 +182,11 @@ describe('caves: the room', () => {
   });
 
   it('is won at the exit in the ASCENT alone, whatever is left alive', () => {
-    const hold = ambush({ part: 4, on: CAVES.parts[4].enter!, hold: true, count: 2 });
-    const { room, conn, man } = caves({ ambushes: [hold] });
+    const { room, conn, man } = caves({ wall: eggs(PART.NEST, -10) });
     walk(room, man, -5);
     walk(room, man, -47);
     expect([room.world.caves!.part, room.ctf.over]).toEqual([PART.NEST, false]);
-    slay(room);
-    walk(room, man, -47);
-    expect(room.world.caves!.part).toBe(PART.NEST);
+    room.world.weak!.forEach((_, k) => setWeak(room.world, k, BLOWS.egg, true));
     walk(room, man, -47);
     expect([room.world.caves!.part, room.ctf.over, room.ctf.survived]).toEqual([5, true, true]);
     const end = conn.texts.find(m => m.t === 'end')!;
@@ -344,33 +342,6 @@ describe('caves: the ambushes', () => {
     act(room, man);
     expect(brood(room)).toHaveLength(0);
     expect(room.world.caves!.done).toBe(1);
-  });
-
-  it('shuts the way on with `hold` until they are all dead, its gate too', () => {
-    const gate = { min: [-50, 1, 20] as const, max: [50, 6, 21] as const };
-    const hold = ambush({ hold: true, gate: { min: [...gate.min], max: [...gate.max] } });
-    const { room, man } = caves({ ambushes: [hold] });
-    expect(gatesOf(room.world.caves)).toHaveLength(1);
-    walk(room, man, 5);
-    expect(room.world.caves!.part).toBe(PART.PIT);
-    walk(room, man, 30);
-    walk(room, man, 22.5);
-    for (let k = 0; k < 90; k++) {
-      spare(man);
-      act(room, man, KEY.FORWARD);
-    }
-    expect(man.state.z).toBeGreaterThan(21);
-    slay(room, up(room).slice(1));
-    act(room, man);
-    expect(room.world.caves).toMatchObject({ part: PART.PIT, done: 0, held: true });
-    slay(room);
-    act(room, man);
-    expect([gatesOf(room.world.caves).length, room.world.caves!.held]).toEqual([0, false]);
-    for (let k = 0; k < 90; k++) {
-      act(room, man, KEY.FORWARD);
-    }
-    expect(man.state.z).toBeLessThan(20);
-    expect(room.world.caves!.part).toBe(PART.RIVER);
   });
 
   it('counts one fallen off the map as dead', () => {

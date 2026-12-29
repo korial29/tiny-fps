@@ -54,7 +54,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // 2026-12-29: fewer mushrooms at the fainter glows of the marine's ledge (4 908 300 before).
   // Then 2 940 fewer, with the places of the scenes and the waves, which nothing grows on (4 895 358 before). What the rock
   // hides of all this is not drawn (client/caves/sight/): 0.15 to 0.75 million of them a frame.
-  caves: { all: 4892418, detail: 0 },
+  // Then 4 892 418 -> 4 896 537: the nest's pillar off the line from its entrance to the wall of eggs, a glow behind the wall
+  // (the user, 2026-12-29). The eggs themselves are in the store (client/caves/eggs/), not counted here.
+  caves: { all: 4896537, detail: 0 },
 };
 
 /**

@@ -20,6 +20,7 @@ import type { Stuff } from '../stuff';
 import { stuffOf } from '../stuff';
 import { createBurst } from './burst';
 import { BLINK, BURST, DARK, GLEAM, LEAST, LIGHT_OF, PANE } from './data';
+import type { Kind } from './data';
 import { BAR_R, barred, barsAt, downed } from './grate';
 import { fallen, ribbons, standing } from './wall';
 import { barsOf, broken, glazed } from './window';
@@ -114,7 +115,7 @@ export const createWeak = (
       k: 1,
     });
     const stages = Array.from({ length: BLOWS[w.kind] }, (_, n) => n);
-    const { off, range, color } = LIGHT_OF[w.kind];
+    const { off, range, color } = LIGHT_OF[w.kind as Kind];
     const mid = [0, 1, 2].map(i => (w.min[i] + w.max[i]) / 2) as Vec3;
     const way = outOf(w);
     const face = way > 0 ? w.max[0] : w.min[0];

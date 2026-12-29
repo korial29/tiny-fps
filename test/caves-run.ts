@@ -4,7 +4,7 @@
 import type { Seen } from '../src/shared/bot';
 import { flat } from '../src/shared/bot/geometry';
 import { CAVES } from '../src/shared/caves/level';
-import { has } from '../src/shared/caves/state';
+import { has, walled } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
 import type { Vec3 } from '../src/shared/caves/types';
 import { TICK_HZ } from '../src/shared/constants/core';
@@ -21,7 +21,7 @@ import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
 import { norm } from '../src/shared/physics';
 import { KEY } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
-import { Hands } from './caves-hands';
+import { EGG, Hands } from './caves-hands';
 import { peer } from './room';
 
 /** Metres he goes out of his way for a pack: when it would do him good, and when he needs it. */
@@ -30,6 +30,11 @@ const [ASIDE, NEED] = [14, 40];
 const [LOOK, BREATH] = [3 * TICK_HZ, 2 * TICK_HZ];
 /** Ticks without getting nearer to where he goes, nobody in sight, before it counts as a place he is stuck at. */
 const STUCK = 25 * TICK_HZ;
+
+/** Where he stands to break the wall of eggs. */
+const BEFORE: Vec3 = [-14.4, 17, 3.8];
+/** Metres from which he goes for one. */
+const NIGH = 6;
 
 export interface Death {
   part: number;
@@ -125,6 +130,8 @@ export const playCaves = (
     }
     return sum;
   };
+  /** The wall of eggs stands between him and the way on. */
+  const shutIn = () => state.part === def.wall?.part && walled(state);
   /** Where he goes: a pack he wants, else the way on. */
   const aimFor = (): Vec3 => {
     const p = man.state;
@@ -158,10 +165,8 @@ export const playCaves = (
     if (state.part === PART.ASCENT) {
       return def.parts[PART.ASCENT].goal;
     }
-    // The gate still shut, he keeps by it.
-    return state.held
-      ? def.parts[state.part].goal
-      : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
+    // The wall of eggs still up, he keeps before it.
+    return shutIn() ? BEFORE : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
   };
   let fought = -BREATH;
   // Where he last got on from, and since when he has not: then he turns round and tries another way.
@@ -189,16 +194,21 @@ export const playCaves = (
       .players()
       .map(q => ({ id: q.info.id, team: q.info.team, state: q.state }));
     const me = others.find(o => o.id === man.info.id)!;
-    // Those still in wait are for nobody to know of; at a shut gate he goes for the nearest he hears.
+    // Those still in wait are for nobody to know of; the eggs he sees as well as anyone, and goes for the nearest.
     const awake = others.filter(o =>
       foes.some(f => f.info.id === o.id && !caves.waiting.has(o.id)),
     );
-    const [near] = state.held
-      ? awake
-          .map(o => ({ o, d: flat(o.state.x, o.state.z, p.x, p.z) }))
-          .sort((a, b) => a.d - b.d)
-          .map(({ o }) => o)
-      : [];
+    if (shutIn()) {
+      state.wall.forEach(({ weak: { min, max }, open }, k) => {
+        // From afar he walks to them first.
+        if (!open && flat(p.x, p.z, max[0], (min[2] + max[2]) / 2) < NIGH) {
+          // Its near face, as a body whose chest is at its middle.
+          const [x, y, z] = [max[0] + 0.05, (min[1] + max[1]) / 2 - 1.1, (min[2] + max[2]) / 2];
+          const still = { ...man.state, x, y, z, vx: 0, vy: 0, vz: 0 };
+          awake.push({ id: EGG + k, team: XENOS, state: still });
+        }
+      });
+    }
     const i = hands.press(
       {
         me,
@@ -207,7 +217,7 @@ export const playCaves = (
         world: room.world,
         balls: room.balls,
         kit: room.kit(man),
-        order: { to: near ? r1(near.state) : goal, replan: near ? TICK_HZ : undefined },
+        order: { to: goal },
       },
       yaw,
       pitch,
@@ -258,9 +268,9 @@ export const playCaves = (
       if (d < best - 1 || hands.foe >= 0 || p.down || waits) {
         [best, bestAt] = [Math.min(d, hands.foe >= 0 || p.down ? Infinity : d), t];
       } else if (t - bestAt > STUCK) {
-        const left = state.held
-          ? foes.map(f => `${kindOf(f)} ${r1(f.state).join(' ')}`).join('; ')
-          : 'open';
+        const left = shutIn()
+          ? `eggs ${state.wall.map(e => e.blows).join(' ')}`
+          : foes.map(f => `${kindOf(f)} ${r1(f.state).join(' ')}`).join('; ') || 'open';
         run.stuck.push({ part: state.part, at: r1(p), left });
         [best, bestAt] = [d, t];
       }

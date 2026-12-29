@@ -1,7 +1,7 @@
 // The way out of the caves in the room (docs/CAVES.md "The way out"): the call once a match, the boarding that ends
 // the danger, the ship's leaving, skipped or not, and the win told at the boarding; then the real level's last part.
 import { describe, expect, it } from 'vitest';
-import { act, across, ambush, caves, die, walk } from '../../../../test/caves';
+import { act, across, ambush, caves, die, eggs, walk } from '../../../../test/caves';
 import { input, peer, roster } from '../../../../test/room';
 import { toward } from '../../../../test/pilot';
 import { SCENE_TICKS, SKIP_AFTER } from '../../caves/data';
@@ -43,8 +43,8 @@ describe('the way out of the caves', () => {
   });
 
   it('calls nobody whom the nest still holds', () => {
-    const hold = ambush({ part: PART.NEST, on: across(-10), hold: true, count: 1 });
-    const { room, man } = caves({ call, ambushes: [hold] }, 0, { escapeStep: PART.NEST });
+    const hold = eggs(PART.NEST);
+    const { room, man } = caves({ call, wall: hold }, 0, { escapeStep: PART.NEST });
     walk(room, man, -5);
     walk(room, man, -35);
     expect(room.world.caves).toMatchObject({ part: PART.NEST, called: false });

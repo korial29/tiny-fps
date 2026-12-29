@@ -36,7 +36,7 @@ const told = (room: Room, k: number, reach: number, low = false): void => {
 
 /** The swing the player `p` has just struck with: a blow on the weak spot it meets. His page plays the same one ahead (play/predict.ts). */
 export const bash = (room: Room, p: Player): void => {
-  if (!room.world.weak || p.bot || p.state.down || room.ctf.over) {
+  if (!room.world.weak || !room.ctf.sneak || p.bot || p.state.down || room.ctf.over) {
     return;
   }
   const k = swingAt(room.world, p.state, room.kit(p));

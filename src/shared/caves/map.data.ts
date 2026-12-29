@@ -133,7 +133,7 @@ export const WAYS = {
     [10, 3.4, 17, 1.4, 3.2],
     [6, 3, 17, 2, 4.5],
   ],
-  // Out of the nest by a pinch, shut while its brood lives, round the west to the great shaft.
+  // Out of the nest by a pinch, shut by a wall of eggs (wall.ts), round the west to the great shaft.
   sixth: [
     [-13, 4, 17, 1.8, 3.6],
     [-16.6, 4, 17, 1.1, 2.8],
@@ -302,7 +302,9 @@ export const PILLARS: {
   y: readonly [number, number];
 }[] = [
   { at: [15.6, -41.6], r: 1.7, y: [8, 24] },
-  { at: [-4.6, 2.4], r: 1.5, y: [16, 25] },
+  // Off the line from the nest's entrance to the wall of eggs across from it (the user, 2026-12-29: the place itself
+  // has to show the way on).
+  { at: [-5, -2], r: 1.4, y: [16, 25] },
   { at: [-23.6, 44.6], r: 1.1, y: [-1, 9] },
   { at: [-1.4, 50.2], r: 0.7, y: [0, 6] },
   { at: [11.4, 54], r: 0.8, y: [0, 7] },

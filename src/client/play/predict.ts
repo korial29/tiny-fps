@@ -37,7 +37,7 @@ import { poolsAt } from '../../shared/infiltration/pools';
 import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
 import { playerKit } from '../../shared/caves/kit';
-import { frozen, gatesOf, takeCaves } from '../../shared/caves/state';
+import { eggsOf, frozen, gatesOf, takeCaves } from '../../shared/caves/state';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
 import { onWire } from '../../shared/protocol/input';
@@ -216,7 +216,8 @@ export const createPredictor = (
     } else {
       const up = !own!.down;
       // His blow on a weak spot, as the host's bash() (room/weak.ts): what it opens, his next step goes through.
-      if (walk(own!, i) === STRIKE.CUT && world.weak && up && !own!.down && armed) {
+      // The caves' eggs are the host's alone to hurt (room/caves/eggs.ts).
+      if (walk(own!, i) === STRIKE.CUT && world.weak && !world.caves && up && !own!.down && armed) {
         const k = swingAt(world, own!, kit);
         if (k >= 0) {
           batter(world, k);
@@ -486,7 +487,7 @@ export const createPredictor = (
         snaps.shift();
       }
       // The weak spots as the host has them; the inputs replayed below strike them again.
-      takeWeak(world, s.sneak?.weak);
+      takeWeak(world, s.sneak?.weak ?? eggsOf(s.caves));
       // And how far he is in the caves, which they move on again.
       takeCaves(world.caves, s.caves);
       const me = s.players.find(p => p.id === id);

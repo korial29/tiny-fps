@@ -4,6 +4,8 @@
 import type { Body } from '../physics/collision';
 import { NOBODY } from '../types';
 import type { PlayerState } from '../types';
+import { BLOWS } from '../weak/data';
+import type { WeakState, WeakWire } from '../weak/state';
 import type { WorldDef } from '../world';
 import { PART } from './types';
 import type { CavesDef, Part, Zone } from './types';
@@ -17,8 +19,8 @@ export interface CavesWire {
   taken: number;
   /** The ambushes over: a bit for each of CavesDef.ambushes, by its place. */
   done: number;
-  /** One that holds the way on (Ambush.hold) is under way. */
-  held: boolean;
+  /** The health each egg of CavesDef.wall has lost, in its order: BLOWS.egg (weak/data.ts), it is gone. None without a wall. */
+  eggs: readonly number[];
   /** His own side has called him to the ship (CavesDef.call), once a match. */
   called: boolean;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
@@ -29,21 +31,23 @@ export interface CavesWire {
   dive: number;
 }
 
-export interface CavesState extends CavesWire {
+export interface CavesState extends Omit<CavesWire, 'eggs'> {
   readonly def: CavesDef;
+  /** The eggs of CavesDef.wall as the world has them (World.weak). */
+  readonly wall: readonly WeakState[];
   /** His spawns so far, for the host to see him come back. */
   returns: number;
 }
 
 /** A new world's, at the first part with nothing found; undefined on every other map. */
-export const cavesOf = (def: WorldDef): CavesState | undefined =>
+export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesState | undefined =>
   def.caves && {
     def: def.caves,
+    wall,
     part: PART.PIT,
     found: 0,
     taken: 0,
     done: 0,
-    held: false,
     called: false,
     scene: -1,
     t: 0,
@@ -52,13 +56,25 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
     returns: 0,
   };
 
-/** The caves of a world as a snapshot has them. */
-export const takeCaves = (s: CavesState | undefined, wire: CavesWire | undefined): void => {
+/** The caves of a world as a snapshot has them, but the eggs: they are the world's (weak/ takeWeak(), eggsOf()). */
+export const takeCaves = (
+  s: CavesState | undefined,
+  wire: Omit<CavesWire, 'eggs'> | undefined,
+): void => {
   if (s && wire) {
-    const { part, found, taken, done, held, called, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, held, called, scene, t, diver, dive });
+    const { part, found, taken, done, called, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, done, called, scene, t, diver, dive });
   }
 };
+
+/** A snapshot's eggs as the world's weak spots. */
+export const eggsOf = (wire: CavesWire | undefined): WeakWire[] | undefined =>
+  wire?.eggs.map(blows => ({ blows, open: blows >= BLOWS.egg }));
+
+/** Whether an egg of the wall still stands: the world's, or as a snapshot has them. */
+export const walled = (s: Pick<CavesState, 'wall'>): boolean => s.wall.some(e => !e.open);
+export const uncleared = ({ eggs }: Pick<CavesWire, 'eggs'>): boolean =>
+  eggs.some(n => n < BLOWS.egg);
 
 /** Bit `i` of the mask `m`, and `m` with it. */
 export const has = (m: number, i: number): boolean => ((m >>> i) & 1) === 1;
@@ -68,9 +84,9 @@ export const plus = (m: number, i: number): number => (m | (1 << i)) >>> 0;
 export const inZone = ({ min, max }: Zone, { x, y, z }: Pick<PlayerState, 'x' | 'y' | 'z'>) =>
   x >= min[0] && x <= max[0] && y >= min[1] && y <= max[1] && z >= min[2] && z <= max[2];
 
-/** Whether part `k` is shut: an ambush that holds the way is not over in a part before it. */
-export const shut = ({ def, done }: CavesState, k: number): boolean =>
-  def.ambushes.some((a, i) => !!a.hold && a.part < k && !has(done, i));
+/** Whether part `k` is shut: the wall of eggs stands in a part before it. */
+export const shut = (s: CavesState, k: number): boolean =>
+  !!s.def.wall && s.def.wall.part < k && walled(s);
 
 /** Whether a cinematic holds the world still: his page draws it, and no step of his counts. */
 export const frozen = (s: CavesState | undefined): boolean =>
@@ -94,17 +110,17 @@ const bodyOf = ({ min, max }: Zone): Body => {
   };
 };
 
-const gates = new WeakMap<CavesDef, (Body | undefined)[]>();
+const gates = new WeakMap<CavesDef, readonly Body[]>();
 const NONE: readonly Body[] = [];
 
-/** What stands across the way while its ambush is not over (Ambush.gate): a step's bodies, the host's and his page's. */
+/** What stands across the way while the wall of eggs does (EggWall.gate): a step's bodies, the host's and his page's. */
 export const gatesOf = (s: CavesState | undefined): readonly Body[] => {
-  if (!s) {
+  if (!s?.def.wall || !walled(s)) {
     return NONE;
   }
   let all = gates.get(s.def);
   if (!all) {
-    gates.set(s.def, (all = s.def.ambushes.map(a => a.gate && bodyOf(a.gate))));
+    gates.set(s.def, (all = [bodyOf(s.def.wall.gate)]));
   }
-  return all.filter((b, i): b is Body => !!b && !has(s.done, i));
+  return all;
 };

@@ -9,7 +9,8 @@ import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
 import { bayOf, insideOf } from './ship';
 import { PART } from './types';
-import type { Ambush, CavesDef, Lair, Vec3, Zone } from './types';
+import { NEST_WALL } from './wall';
+import type { Ambush, CavesDef, Lair, Vec3 } from './types';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const floor = (x: number, y: number, z: number, yaw: number): Lair => ({
@@ -27,9 +28,6 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
   yaw,
   on: 'ceiling',
 });
-
-/** Across the nest's way out, a throat 2 m wide: solid until its spiders and the squad are dead (Ambush.gate). */
-const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
 
 /** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 31 m off. */
 const SHIP: CavesDef['ship'] = { at: [47, 35, 48], yaw: E };
@@ -77,10 +75,10 @@ export const CAVES_PLACES: CavesDef = {
     {
       enter: { min: [8.4, 16, 0], max: [11, 21, 8] },
       back: [9.6, 17, 3.4, W],
-      goal: [-16.6, 17, 4],
+      goal: [-14.4, 17, 3.8],
     },
     {
-      // The nest's way out: shut there while its brood lives (Ambush.hold).
+      // The nest's way out: behind the wall of eggs (wall.ts).
       enter: { min: [-19.4, 16, 1], max: [-17.2, 21, 8] },
       back: [-19.2, 17, 4.4, W],
       goal: bayOf(SHIP),
@@ -201,7 +199,8 @@ export const CAVES_PLACES: CavesDef = {
       every: 1,
       lairs: [floor(10, 16, -15, E), floor(9, 16, -14, E)],
     }),
-    // NEST: the spiders out of their holes, then the squad they ride. The way on waits for the last of both.
+    // NEST: the spiders out of their holes, then the squad they ride. They come until the wall of
+    // eggs is down, and none is left then (the user, 2026-12-29).
     ...waves({
       part: PART.NEST,
       on: { min: [-2, 16, -10], max: [5.6, 22, 14] },
@@ -209,8 +208,6 @@ export const CAVES_PLACES: CavesDef = {
       waves: [4, 3],
       every: 1.5,
       lairs: [floor(-9, 17, -13.2, E), floor(-3.6, 17, 17, E)],
-      hold: true,
-      gate: GATE,
     }),
     ...waves({
       part: PART.NEST,
@@ -219,8 +216,6 @@ export const CAVES_PLACES: CavesDef = {
       waves: [2, 2],
       every: 1.5,
       lairs: [floor(-14.2, 17, -12.6, W), floor(-15.2, 17, -12, W)],
-      hold: true,
-      gate: GATE,
     }),
     // ASCENT: the great shaft's floor, its ledge half way, then the last bend before the light. He may run.
     ...waves({
@@ -301,6 +296,7 @@ export const CAVES_PLACES: CavesDef = {
       camera: { at: [33.5, 36.5, 41.5], to: [47, 37, 48] },
     },
   ],
+  wall: NEST_WALL,
   ship: SHIP,
   call: { min: [14, 34, 46.6], max: [17, 42, 56.6] },
   exit: insideOf(SHIP),

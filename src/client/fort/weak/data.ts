@@ -4,7 +4,7 @@
 import type { Weak } from '../../../shared/infiltration/types';
 import type { Vec3 } from '../../mesh';
 
-export type Kind = Weak['kind'];
+export type Kind = Exclude<Weak['kind'], 'egg'>;
 
 /** The blink: a slow soft pulse, `far` its reach, gone over the last `fade` metres of it. Faint enough to be missed at a run. */
 export const BLINK = { period: 2.5, far: 18, fade: 5 } as const;
@@ -24,9 +24,10 @@ export const LIGHT_OF: Readonly<Record<Kind, { off: number; range: number; color
 
 /** The debris of a break and of a blow that does not break: how many, how fast (m/s), how big, how long they fly. */
 export const BURST = { open: 26, blow: 7, speed: 3.2, size: 0.09, life: 0.9, most: 64 } as const;
-/** Their colour by kind, matt. */
-export const CHIP: Readonly<Record<Kind, Vec3>> = {
+/** Their colour by kind, matt; `egg`: what runs out of the caves' (caves/eggs/). */
+export const CHIP: Readonly<Record<Weak['kind'], Vec3>> = {
   wall: [0.27, 0.26, 0.24],
   window: [0.42, 0.52, 0.58],
   grate: [0.26, 0.13, 0.07],
+  egg: [0.62, 0.66, 0.1],
 };

@@ -46,7 +46,7 @@ and mushrooms at times. Its spirit is taken, never its assets.
 | `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes; then the second weapon, before the first xenomorphs |
 | `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                                                                                |
 | `CRYSTALS` | a tall cavern of crystals of every colour     | scene `ceiling`, then they drop: the first big fight                                                                          |
-| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall                                                     |
+| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies, until he has broken the wall of eggs across the way on                             |
 | `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, runs, boards ship                                                  |
 
 The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
@@ -69,8 +69,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   in. One hurt in its lair comes at once.
 - A long fight is several ambushes on one zone, its waves (`waves()` in `places.ts`): those he has beaten stay beaten
   after a death.
-- One of the brood he has not seen for 20 s (`LOST`) comes out of the nearest lair out of his sight when his way waits
-  for its death (`hold`), else it is gone (`src/shared/room/caves/lost.ts`).
+- One of the brood he has not seen for 20 s (`LOST`) is gone (`src/shared/room/caves/lost.ts`): no way on waits for a death.
 - A death puts him back at the part's `back` with the weapons found and their ammunition full. The ambushes of the
   current part that were not finished start afresh; the finished ones stay finished. The bodies' packs are back.
 - He wins by reaching `exit` in the `ASCENT`, whatever is left alive.
@@ -79,6 +78,24 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   the game with no menu; only a page without the pointer (a reload) says `Click to play`.
 - A xenomorph has 4 health (`BROOD_HP`, the survival's 6), a crawler its own 2 (the user, 2026-12-29).
 - The profile's gain, the save and the promotion are the jails', already wired.
+
+## The wall of eggs (the user, 2026-12-29)
+
+"Rather a wall of eggs to destroy, the way is behind it. When the eggs are destroyed, no enemy is left in the room." And no
+word nor mark tells him: the wall does.
+
+- `CavesDef.wall` (`src/shared/caves/wall.ts`): six eggs in the nest's way out, each a weak spot of the world
+  (`src/shared/weak/`, kind `egg`), and `gate`, solid to bodies until the last bursts: nobody slips between two.
+- Each has 7 health (`BLOWS.egg`), 42 in all. A weapon takes what it takes from the brood (`src/shared/room/caves/eggs.ts`);
+  a bare hand at least 1 a blow, so nobody is stuck without ammunition; a blast goes through the lot. Aimed well and left
+  alone: rifle 3 s, pistol 4 to 5 s, harpoon 7 s, bare hands 7 to 11 s, katana 9 s, wrist blades 12 s.
+- The nest's brood keeps coming until then, a new wave as today. With the last egg every one up falls, nobody's kill, and the
+  part's ambushes are over: none comes after a death either. The eggs keep their wounds over a death.
+- The host alone hurts them. The page has them from the snapshot (`CavesWire.eggs`, 4 bits each) for its own steps.
+- Seen (`src/client/caves/eggs/`): they beat like a heart, brighter than anything in the nest, and light its end; a blow makes
+  one swell, flash and spit; at 2 and 5 health lost its seams split wider; it bursts as a crawler does and leaves a cup. A
+  green glow shows behind them. The nest's pillar stands off the line from its entrance, so that he sees them as he comes in.
+- `npm run shots -- --target caves --pixel --cams wall-far,wall,wall-rest,wall-hurt,wall-gone`.
 
 ## Walls and ceiling
 

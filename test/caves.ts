@@ -1,13 +1,15 @@
 // Test helper: small caves (caves/), a straight way north over a 100 m slab at y = 1 under a ceiling at 9 m:
 // a part's zone every 10 m, the finds on the way, the exit at its end. No ambush nor scene unless given.
-import type { Ambush, CavesDef, Lair, Vec3, Zone } from '../src/shared/caves/types';
+import type { Ambush, CavesDef, EggWall, Lair, Vec3, Zone } from '../src/shared/caves/types';
 import { ROLE } from '../src/shared/kit';
 import { Room } from '../src/shared/room';
 import { readyCaves } from '../src/shared/room/caves/ready';
 import type { Player } from '../src/shared/room/shared';
 import { TEX } from '../src/shared/types';
 import type { Rules } from '../src/shared/types';
-import type { Brush, Spawn, WorldDef } from '../src/shared/world';
+import { setWeak } from '../src/shared/weak';
+import { BLOWS } from '../src/shared/weak/data';
+import type { Brush, Spawn, World, WorldDef } from '../src/shared/world';
 import { ARENA, input, peer } from './room';
 import type { Peer } from './room';
 
@@ -71,6 +73,19 @@ export const ambush = (over: Partial<Ambush> = {}): Ambush => ({
   every: 0,
   lairs: LAIRS,
   ...over,
+});
+
+/** A world of the caves whose wall of eggs is down, as he leaves it. */
+export const cleared = (w: World): World => {
+  w.weak?.forEach((_, k) => setWeak(w, k, BLOWS.egg, true));
+  return w;
+};
+
+/** A wall of two eggs across the way at z = 20 to 21, the passage's gate the whole slab wide. */
+export const eggs = (part: EggWall['part'], z = 20): EggWall => ({
+  part,
+  gate: { min: [-50, 1, z], max: [50, 6, z + 1] },
+  eggs: [-1, 0].map(x => ({ kind: 'egg', min: [x, 1, z + 0.5], max: [x + 1, 2.5, z + 1.5] })),
 });
 
 /** The caves with a person of class `role` in, joined as a colonel. */

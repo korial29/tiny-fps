@@ -524,4 +524,34 @@ export const SOUND = {
   NIGHT_SHATTER: 306,
   NIGHT_CLANK: 307,
   NIGHT_BARS: 308,
+  /**
+   * The caves' (caves/; the user, 2026-12-28): one of the brood about to drop on him, claws on the rock, the grit
+   * they loosen, a throat's rattle; drops on stone and in a pool, the shafts' wind, the stream and its fall, looped;
+   * the clearing's insects, looped, and two birds; the marine taken across the chasm, his shots, the crawler's leap,
+   * his yell, his scream, his body on the rock, what rises in it, his weapon down the chasm; the ship's engines,
+   * looped, its ramp, its rotors and its flight. Their chunk banks them (Audio.bank()).
+   */
+  CAVES_WARN: 309,
+  CAVES_CLAWS: 310,
+  CAVES_GRIT: 311,
+  CAVES_RATTLE: 312,
+  CAVES_DRIP: 313,
+  CAVES_PLINK: 314,
+  CAVES_WIND: 315,
+  CAVES_STREAM: 316,
+  CAVES_FALL: 317,
+  CAVES_INSECTS: 318,
+  CAVES_BIRD: 319,
+  CAVES_CHIRP: 320,
+  CAVES_SHOT: 321,
+  CAVES_LEAP: 322,
+  CAVES_YELL: 323,
+  CAVES_SCREAM: 324,
+  CAVES_THUD: 325,
+  CAVES_GURGLE: 326,
+  CAVES_CLATTER: 327,
+  CAVES_ENGINE: 328,
+  CAVES_RAMP: 329,
+  CAVES_SPIN: 330,
+  CAVES_LIFT: 331,
 } as const;

@@ -18,6 +18,7 @@ describe('the caves’ own code', () => {
     expect(Object.keys(cavesKit).sort()).toEqual([
       'createCall',
       'createCoach',
+      'createDen',
       'createHang',
       'createStage',
       'rockOver',

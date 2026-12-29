@@ -12,6 +12,7 @@ import { DREAD_SOUNDS, dreadSamples } from '../src/client/sfx/boss/dread/render'
 import { KAZE_SOUNDS, kazeSamples } from '../src/client/sfx/boss/kaze/render';
 import { NIGHT_SOUNDS, nightSamples } from '../src/client/sfx/night/render';
 import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
+import { CAVES_SOUNDS, cavesSamples } from '../src/client/sfx/caves/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
@@ -55,7 +56,9 @@ export const samplesOf = (id: number) =>
                   ? kazeSamples(id)
                   : NIGHT_SOUNDS.includes(id)
                     ? nightSamples(id)
-                    : render(id, LAYERS);
+                    : CAVES_SOUNDS.includes(id)
+                      ? cavesSamples(id)
+                      : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

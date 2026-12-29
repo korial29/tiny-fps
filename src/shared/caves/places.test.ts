@@ -209,7 +209,8 @@ describe('the caves: the places', () => {
     for (const { at } of seen) {
       const d = Math.hypot(at[0] - way[0][0], at[2] - way[0][2]);
       expect(d).toBeGreaterThan(15);
-      expect(d).toBeLessThan(28);
+      // 28.02 m at the most, since `path` starts where he falls and rises (TAKEN), 0.1 m from where it was.
+      expect(d).toBeLessThan(28.1);
     }
     way.forEach(stands);
   });

@@ -46,6 +46,9 @@ export class Stalk {
   private struck = false;
   /** Whether it is still on the wall of its lair: any other it holds is a climb of its way's (movement.ts). */
   private lair = true;
+  /** How high it is on a wall its way took it up, and since when it has got no further. */
+  private high = 0;
+  private highAt = 0;
 
   /** Whether it is on its way up, there or coming down: the goal and the way wait. */
   get busy(): boolean {
@@ -130,6 +133,10 @@ export class Stalk {
       this.start('climb', t);
       return this.climb(p, t);
     }
+    if (p.mode === MODE.CLING) {
+      return this.held(p, t);
+    }
+    this.highAt = t;
     if (!may || !p.ground || p.stun || t < this.next || d < WALL.NEAR || d > WALL.FAR || !s.kit) {
       return undefined;
     }
@@ -147,6 +154,14 @@ export class Stalk {
     [this.wall, this.foot] = [yaw, foot];
     this.start('climb', t);
     return this.climb(p, t);
+  }
+
+  /** Up a wall on its way to him: once it gets no further, under the rock or a lip, it lets go, or it would hang there for good. */
+  private held(p: PlayerState, t: number): Intent | undefined {
+    if (Math.abs(p.y - this.high) > CLIMB.GAIN) {
+      [this.high, this.highAt] = [p.y, t];
+    }
+    return t - this.highAt > CLIMB.HELD ? { keys: KEY.CROUCH, yaw: p.yaw, pitch: 0 } : undefined;
   }
 
   private climb(p: PlayerState, t: number): Intent | undefined {

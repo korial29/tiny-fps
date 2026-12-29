@@ -1,5 +1,5 @@
-// The ship heard (docs/CAVES.md "The way out"): a heavy helicopter's throb, far off before his side calls, that comes down out
-// of the sky at the call, touches the ground and idles; then its leaving, a sound a phase. Numbers in mix.ts.
+// The ship heard (docs/CAVES.md "The way out"): a heavy helicopter's throb, nothing of it before the last of
+// the guards is down (the user, 2026-12-29); then it comes down out of the sky, touches the ground and idles; then its leaving, a sound a phase. Numbers in mix.ts.
 import type { CavesDef } from '../../../shared/caves/types';
 import type { Vec3 } from '../../mesh';
 import { ARRIVES } from '../../caves/ship/arrival.data';
@@ -14,9 +14,10 @@ export type Whose = keyof typeof PITCH;
 
 export interface ShipSound {
   /**
-   * It comes and waits: he is at `eye`, so much under the sky (0 to 1), his side called `since` seconds ago (0 until it has).
+   * It comes and waits: he is at `eye`, so much under the sky (0 to 1), it has been on its way for `since` seconds: undefined,
+   * and silent, until it is.
    */
-  waits(eye: Vec3, sky: number, whose: Whose, since: number): void;
+  waits(eye: Vec3, sky: number, whose: Whose, since: number | undefined): void;
   /** `t` seconds into the scene `leave`, seen from `eye` that looks `yaw`. */
   leaves(t: number, eye: Vec3, yaw: number, whose: Whose): void;
   /** The scene was cut short: what it started ends. */
@@ -46,18 +47,23 @@ export const createShip = (
   const engine = audio.loop(SOUND.CAVES_ENGINE);
   const at: Vec3 = [x, y + SHIP.up, z];
   let last = -1;
-  /** The time since the call at the last frame. */
+  /** `since` at the last frame. */
   let had = 0;
   const stops: (() => void)[] = [];
   return {
     waits(eye, sky, whose, since) {
       last = -1;
+      if (since === undefined) {
+        had = 0;
+        engine.set(0, 1, at);
+        return;
+      }
       const off = (p: Vec3) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
       const [dx, dy, dz] = through(ARRIVES[whose].way, since);
       const from: Vec3 = [at[0] + dx, at[1] + dy, at[2] + dz];
       const [power, rate] = along(COMES.power, since);
       const level =
-        (SHIP.level * power * sky * SHIP.near) /
+        (SHIP.level * power * sky * SHIP.near * Math.min(1, since / COMES.rise)) /
         Math.max(SHIP.near, Math.min(COMES.far, off(from)));
       engine.set(level, rate * PITCH[whose], from);
       for (const [cue, id, speed] of [

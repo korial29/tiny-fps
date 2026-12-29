@@ -159,7 +159,7 @@ describe('createTaunts', () => {
     const hunt = (heard = true) => {
       const speak = vi.fn((..._: Parameters<Audio['speak']>) => heard);
       const play = vi.fn((..._: Parameters<Audio['play']>) => undefined);
-      const line = vi.fn((..._: Parameters<Audio['line']>) => heard);
+      const line = vi.fn((..._: Parameters<Audio['line']>) => (heard ? () => {} : undefined));
       const taunts = createTaunts(
         { speak, play, line },
         id => speakerOf(id),

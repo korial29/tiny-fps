@@ -669,10 +669,10 @@ describe('line', () => {
     const sprite = [vi.fn(() => Promise.resolve(btoa('ok')))];
     const a = createAudio(LAYERS, [], undefined, VOICED);
     a.unlock();
-    expect(a.line(sprite, CLIP)).toBe(false);
+    expect(a.line(sprite, CLIP)).toBeUndefined();
     a.load(sprite);
     a.load(sprite);
-    await vi.waitFor(() => expect(a.line(sprite, CLIP, undefined, 4)).toBe(true));
+    await vi.waitFor(() => expect(a.line(sprite, CLIP, undefined, 4)).toBeTypeOf('function'));
     expect(sprite[0]).toHaveBeenCalledTimes(1);
     const src = fake().sources.at(-1)!;
     expect(src.args!.slice(1)).toEqual([...CLIP]);
@@ -687,6 +687,6 @@ describe('line', () => {
     a.load(sprite);
     await new Promise(r => setTimeout(r, 10));
     expect(sprite[0]).not.toHaveBeenCalled();
-    expect(a.line(sprite, CLIP)).toBe(false);
+    expect(a.line(sprite, CLIP)).toBeUndefined();
   });
 });

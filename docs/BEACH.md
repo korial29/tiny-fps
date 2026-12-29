@@ -871,3 +871,8 @@ bars (`DRIFT`):
 - **The ebb.** The triangle and the beacon again, nearly no drums, then the loop.
 
 Tested in `src/client/sfx/songs/songs.test.ts`.
+
+## The breath under the water (the user, 2026-12-29)
+
+A swimmer whose head is under the sea holds his breath: 40 s of air, then 1 hp lost each 1.5 s, all of it back after 4 s at the
+surface; the xenomorph needs none. The rule, the gauge and the gasp are those of the caves' tunnel ([caves](CAVES.md), "The breath").

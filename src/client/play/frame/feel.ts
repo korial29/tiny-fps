@@ -38,6 +38,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   hud.hurtArcs(dt, eye[0], eye[2], ctl.yaw, !!me && !me.down);
   hud.fury(!!me?.fury);
   hud.glare(fx.glare);
+  s.lungs.frame(me, ctl.beast, dt);
   // A ninja's smoke greys the view of whoever is in it.
   const smoke = tracer
     .thick()

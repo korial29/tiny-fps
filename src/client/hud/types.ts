@@ -111,6 +111,8 @@ export interface Hud {
    * gauge upright on the right of the crosshair, notched at the half draw, green at the full one. Absent in a stub.
    */
   fling?(level: number, draw?: number): void;
+  /** The air left in the own lungs, 0 to 1 (water/lungs.ts): the oxygen gauge over the face, hidden at 1, red and pulsing when low. Absent in a stub. */
+  air?(left: number): void;
   /**
    * How far off the look the next shot may leave on each axis (the user, 2026-12-12), radians: four
    * ticks round the crosshair's dot, as far as it, hidden at 0. Absent in a stub.

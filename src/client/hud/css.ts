@@ -304,7 +304,7 @@ export const HUD_CSS =
   `div.v>i,.v dl,.v del,div.o>i,.o dl,.o del{display:none}` +
   `div.v .hl,div.o .hl{display:none}` +
   // A cinematic (caves/scene.ts): his face, his health and the gauges too.
-  `div.film>figure,div.film>ul,div.film>bdi,div.film>tt{display:none}` +
+  `div.film>figure,div.film>ul,div.film>bdi,div.film>tt,div.film>i.o2{display:none}` +
   // A vehicle's health: ten pips over the speed for who is in it, and a small bar over one near by.
   `tt{right:12px;bottom:62px;width:148px;height:10px;background:linear-gradient(90deg,var(--c,#5fd28a) var(--a,100%),#fff3 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);filter:drop-shadow(0 1px 1px #000)}` +
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +
@@ -315,6 +315,10 @@ export const HUD_CSS =
   `i.fg.bow{left:calc(50% + 44px);top:50%;width:5px;height:56px;transform:translateY(-50%);background:linear-gradient(0deg,var(--f,#ffb347) var(--a,0%),#fff3 0)}` +
   `i.fg.full{--f:#7dff6a}` +
   `i.fg.bow:after{content:'';position:absolute;bottom:16.7%;left:-2px;width:9px;height:2px;background:#fff;box-shadow:0 0 0 1px #0009}` +
+  // The air left under the water (the user, 2026-12-29), over the face: blue, then red and pulsing when he must go up.
+  `i.o2{left:50%;bottom:126px;top:auto;width:168px;height:8px;margin:0;transform:translateX(-50%);border-radius:4px;background:linear-gradient(90deg,var(--o,#6fd6ff) var(--a,0%),#0008 0);box-shadow:0 0 0 1px #000a,0 0 8px #6fd6ff55}` +
+  `i.o2:before{content:'O₂';position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font:800 13px/1 system-ui,sans-serif;font-style:normal;color:var(--o,#6fd6ff);text-shadow:0 1px 2px #000}` +
+  `i.o2.low{--o:#ff5a4d;animation:o2 .4s ease-in-out infinite alternate}@keyframes o2{to{opacity:.45}}` +
   // The aim open from shots fired fast (the user, 2026-12-12): four ticks as far from the dot as the next shot may stray.
   `i.sp{width:calc(2*var(--g) + 18px);height:calc(2*var(--g) + 18px);margin:0;transform:translate(-50%,-50%);border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px #000);background:linear-gradient(#fff,#fff) top/2px 6px no-repeat,linear-gradient(#fff,#fff) bottom/2px 6px no-repeat,linear-gradient(#fff,#fff) left/6px 2px no-repeat,linear-gradient(#fff,#fff) right/6px 2px no-repeat}` +
   // The ship: its missiles and its height, bottom left; the limit's warning, flashing, under the banner.

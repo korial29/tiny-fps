@@ -80,6 +80,8 @@ describe('the sounds of the game', () => {
         SOUND.NIGHT_DOG,
         SOUND.NIGHT_GATE,
         SOUND.NIGHT_SIREN,
+        // A breath in and out of it, out of the water (2026-12-29).
+        SOUND.GASP,
         // The caves' ring on in the rock (2026-12-28); the ship takes 4 s to go.
         ...CAVES_SOUNDS,
       ].some(l => l == id);

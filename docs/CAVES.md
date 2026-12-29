@@ -109,10 +109,15 @@ the only way on is down the pool at the lawn's end (`sump`), along a tunnel unde
 - Its shape is `HALLS` `sump`, `drowned` and `well`, `WAYS` `diveIn`, `diveOut` and `wellOut` (`map.data.ts`); its water, its one
   level and the middle of the way `src/shared/caves/drowned.data.ts`.
 - `WorldDef.pools` (`src/shared/water/pools.ts`) is water in a box of the plan alone, on a map with no sea: he swims in it as in
-  Landfall's. No breath is counted anywhere in the game, so he may stay as long as he likes; he holds no weapon, as in the sea.
+  Landfall's, holds no weapon, and holds his breath: 40 s for the 22 s of the way (the breath, below).
 - No foe is in it and none follows: a pool's bed is no floor of the bots' (`nav/geometry.ts`). The river's xenomorphs still up search
   round the pool, leave, and are gone after `LOST` (`caves/dive.test.ts`). Back in the river's part, a death there would put
-  him back at the river, but nothing hurts him in it.
+  him back at the river: only the want of air hurts him in it.
+- **The breath** (the user, 2026-12-29: "an oxygen gauge, for all the game, in the water", "and a sound of breathing out of the
+  water"): `src/shared/water/breath.ts`, in Landfall's sea as here. With the head under he has 40 s of air (`HOLD`), then loses
+  1 hp each 1.5 s (`HURT`), armour no help; the head out gives it all back in 4 s. The xenomorph needs none. The host counts it
+  (`room/breath.ts`), and the page counts the same for the gauge over his face (`client/water/lungs.ts`, `i.o2`), red and
+  pulsing under a quarter: nothing of it is sent. After 3 s under or more he comes up with a gasp, louder the less air he had left.
 - Where to dive and where to come up are told by light: the bright deep end between two groves, the well's shining surface.
 - Drawn by `src/client/caves/dive/`: great crystals (`DEEP`), beams through the water, motes, bubbles, weed and anemones.
 - What moves in it is the GPU's alone, no code a frame. Nets of light on the rock (`caustics.ts`, `NETS`): the caustics Landfall has

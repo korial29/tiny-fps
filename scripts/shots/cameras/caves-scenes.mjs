@@ -22,6 +22,8 @@ export default {
     aimed: { ...free([8.4, 4.7, 25.4], [-17, 5, 21.8], 25), scene: latched },
     // `ceiling` from its own camera; the eye here is where he stands.
     over: { ...free([6.6, 10.6, -46], [17, 16, -46]), scene: { kind: 'ceiling', own: true } },
+    // `threat`, the Dictator's guards, from its own cameras; the eye here is where he comes out.
+    threat: { ...free([72, 36.6, 52.5], [81, 36.5, 53]), scene: { kind: 'threat', own: true } },
     // `leave`, his faction's ship going with him, from its own camera.
     leave: { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'marine' },
     'leave-krigare': { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'hunter' },

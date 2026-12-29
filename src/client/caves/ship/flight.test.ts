@@ -124,7 +124,9 @@ describe.each(FACTIONS)('the %s ship’s leaving', (_, role) => {
     expect(blown(0.2)).toEqual([]);
     const v = blown(1.9);
     expect(v.length / 10).toBeGreaterThan(3000);
-    expect(v.length / 10).toBeLessThan(16_000);
+    for (let t = 0.4; t < 6.5; t += 0.1) {
+      expect(blown(t).length / 10, `at ${t}`).toBeLessThan(10_000);
+    }
     expect(v.every(Number.isFinite)).toBe(true);
     expect(blown(1.9)).toEqual(v);
     expect(blown(6.5)).toEqual([]);

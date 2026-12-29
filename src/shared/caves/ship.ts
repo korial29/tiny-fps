@@ -72,7 +72,7 @@ export const bayOf = (ship: Berth): Vec3 => onShip(ship, [0, BAY.y, 2.8]);
 export const insideOf = (ship: Berth): Zone =>
   boxed(ship, [-BAY.x, BAY.y - 0.2, BAY.z[0]], [BAY.x, BAY.top, BAY.z[1] - 0.5]);
 
-/** What is solid of it; the page draws the ship itself (Brush.ghost), and no chain holds on it. */
+/** What is solid of it; the page draws the ship itself (Brush.ghost), and no chain holds on it. It is there once it has touched down (land.ts settle()). */
 export const shipBrushes = (ship: Berth): Brush[] =>
   BOXES.map(([a, b]) => ({
     ...boxed(ship, a, b),
@@ -80,4 +80,5 @@ export const shipBrushes = (ship: Berth): Brush[] =>
     side: TEX.STEEL,
     ghost: true,
     slick: true,
+    lands: true,
   }));

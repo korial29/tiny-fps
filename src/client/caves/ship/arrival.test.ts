@@ -121,7 +121,9 @@ describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
     expect(blown(1.5)).toEqual([]);
     expect(blown(2.6).length).toBeLessThan(blown(4.4).length);
     expect(blown(4.4).length / 10).toBeGreaterThan(2000);
-    expect(blown(4.4).length / 10).toBeLessThan(16_000);
+    for (let s = 1.9; s < LANDS.done; s += 0.1) {
+      expect(blown(s).length / 10, `at ${s}`).toBeLessThan(10_000);
+    }
     expect(blown(4.4).every(Number.isFinite)).toBe(true);
     expect(blown(LANDS.done)).toEqual([]);
   });

@@ -3,36 +3,15 @@
 import { ROLE } from '../../../shared/kit';
 import type { CavesDef } from '../../../shared/caves/types';
 import { lcg } from '../../../shared/maths/rng';
-import { basis, dress, place, smooth } from '../../mesh';
+import { basis, place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { ease, span } from '../../shape/ease';
 import type { Out } from '../../verts';
 import { through } from '../cast/track';
 import { mannerOf, powerAt } from './flight';
-import { BLOWN, CLEAR, CURL, DUST, FROM, GRASS, GREENS, SPENT, WIND } from './wash.data';
+import { BLOWN, CURL, DUST, EARTHS, FROM, GRASS, GREENS, SPENT, WIND } from './wash.data';
 
 const STILL: Vec3 = [0, 0, 0];
-const UPRIGHT: Vec3[] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-];
-/** The rover dust's puff (vehicle/dust.ts): grey smoke, layer -3, its thickness in green. */
-const PUFF = dress(
-  smooth(
-    [
-      [0, -1],
-      [0.8, -0.55],
-      [0.8, 0.55],
-      [0, 1],
-    ],
-    7,
-  ),
-  [0.4, 0.42, 0.41],
-);
-for (let i = 8; i < PUFF.length; i += 10) {
-  PUFF[i] = -3;
-}
 /** A blade of grass a metre long, bent in its middle, seen from both sides (the painted layer, -2); `w` its half width. */
 const blade = (w: number): number[] => {
   const p: Vec3[] = [
@@ -67,8 +46,6 @@ export interface Blower {
   till: number;
   much: number;
   fast: number;
-  /** Its dust's thickness and tint, DUST's when absent. */
-  dust?: { readonly thick: number; readonly tint: readonly [number, number] };
 }
 
 /** All that `b` blows off the ground round `stand`, `a` second at most. */
@@ -104,10 +81,80 @@ const bitsOf = (
   return out;
 };
 
+/** A grain of a veil: its place in the veil's roll, as an angle and a share of its size, and across it; its own numbers. */
+type Grain = readonly [turn: number, out: number, across: number, k: number, size: number];
+
+/** The veils' grains, dense in a veil's middle and ever thinner outward: no edge to see. Each veil takes its own run of them. */
+const grainsOf = (n: number): Grain[] => {
+  const rnd = lcg(31);
+  const bell = () => rnd() + rnd() + rnd() - 1.5;
+  return Array.from({ length: n }, () => [
+    6.283 * rnd(),
+    Math.abs(bell()) * 1.1,
+    bell() * 1.5,
+    rnd(),
+    0.6 + 0.8 * rnd(),
+  ]);
+};
+const GRAINS = grainsOf(DUST.grains * 23);
+
+/** One grain: a sliver from `p` back along (x, y, z), `w` wide, its face to the eye. */
+const sliver = (out: Out, p: Vec3, back: Vec3, w: number, eye: Vec3, [r, g, b]: Vec3): void => {
+  const [ex, ey, ez] = [eye[0] - p[0], eye[1] - p[1], eye[2] - p[2]];
+  const [bx, by, bz] = back;
+  let [sx, sy, sz] = [by * ez - bz * ey, bz * ex - bx * ez, bx * ey - by * ex];
+  const k = w / 2 / Math.max(Math.hypot(sx, sy, sz), 1e-6);
+  [sx, sy, sz] = [sx * k, sy * k, sz * k];
+  out.push(p[0] + sx, p[1] + sy, p[2] + sz, 0, 1, 0, r, g, -2, b);
+  out.push(p[0] + bx, p[1] + by, p[2] + bz, 0, 1, 0, r, g, -2, b);
+  out.push(p[0] - sx, p[1] - sy, p[2] - sz, 0, 1, 0, r, g, -2, b);
+};
+
+/** One veil of dust, `s` seconds after it left the ground: its grains stream outward, and roll up and back over it. */
+const veil = (out: Out, eye: Vec3, ground: number, bit: Bit, s: number, run: number): void => {
+  const { lasts, at, way, fast, k } = bit;
+  const u = s / lasts;
+  const slows = Math.exp(-SPENT * s);
+  const far = (fast / SPENT) * (1 - slows);
+  const r = DUST.r * (0.7 + 0.6 * k[0]) + DUST.swells * (0.6 + 0.8 * k[1]) * Math.sqrt(u);
+  const up = CURL.up * (0.4 + k[2]) * Math.max(0, s - CURL.after) ** 1.5;
+  const [c, z] = [Math.cos(way), Math.sin(way)];
+  const roll = DUST.rolls * (0.7 + 0.6 * k[3]);
+  for (let i = 0; i < DUST.grains; i++) {
+    const [turn, wide, across, own, size] = GRAINS[(run * DUST.grains + i) % GRAINS.length];
+    // They come in and go out one by one: the veil thins, it does not shrink.
+    const shows =
+      ease(span(u, 0.15 * own, 0.15 * own + 0.1)) *
+      (1 - ease(span(u, 0.35 + 0.5 * own, 0.5 + 0.5 * own)));
+    if (shows < 0.05) {
+      continue;
+    }
+    const a = turn + roll * s;
+    const [ca, sa] = [Math.cos(a), Math.sin(a)];
+    const along = far - ca * wide * r;
+    const side = across * r;
+    const p: Vec3 = [
+      at[0] + c * along - z * side,
+      ground + 0.04 + up * (0.3 + 0.7 * wide) + DUST.flat * r * wide * (1 + sa),
+      at[1] + z * along + c * side,
+    ];
+    const d = Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
+    const near = ease(span(d, DUST.clear[0], DUST.clear[1]));
+    if (near < 0.05) {
+      continue;
+    }
+    // Drawn out along its way through the air.
+    const [vo, vy] = [fast * slows + sa * wide * r * roll, DUST.flat * r * wide * ca * roll];
+    const long = DUST.trail * shows * size;
+    const back: Vec3 = [-c * vo * long, -vy * long - 0.02, -z * vo * long];
+    const w = Math.max(DUST.wide * size, d * DUST.least) * shows * near;
+    sliver(out, p, back, w, eye, EARTHS[(run + i) % EARTHS.length]);
+  }
+};
+
 /** What `b` blows off the ground `stand` is on: worked out at once, then drawn at any `t`. */
 export const blownBy = (stand: CavesDef['ship'], b: Blower) => {
   const ground = stand.at[1];
-  const raised = b.dust ?? DUST;
   const of = {
     dust: bitsOf(stand, b, BLOWN.dust, DUST.lasts, 7),
     grass: bitsOf(stand, b, BLOWN.grass, GRASS.lasts, 19),
@@ -118,26 +165,12 @@ export const blownBy = (stand: CavesDef['ship'], b: Blower) => {
     if (t <= b.from - 0.1 || t >= over) {
       return;
     }
-    for (const { t: from, lasts, at, way, fast, k } of of.dust) {
-      const s = t - from;
-      if (s <= 0 || s >= lasts) {
-        continue;
+    of.dust.forEach((bit, run) => {
+      const s = t - bit.t;
+      if (s > 0 && s < bit.lasts) {
+        veil(out, eye, ground, bit, s, run);
       }
-      const u = s / lasts;
-      const far = (fast / SPENT) * (1 - Math.exp(-SPENT * s));
-      const r = DUST.r * (0.7 + 0.6 * k[0]) + DUST.swells * (0.6 + 0.8 * k[1]) * Math.sqrt(u) * u;
-      const up = CURL.up * (0.4 + k[2]) * Math.max(0, s - CURL.after) ** 1.5;
-      const thick = raised.thick * ease(span(u, 0, 0.14)) * (1 - ease(span(u, 0.3, 1)));
-      const p: Vec3 = [
-        at[0] + Math.cos(way) * far,
-        ground + 0.35 * r + up,
-        at[1] + Math.sin(way) * far,
-      ];
-      const near = ease(span(Math.hypot(...p.map((v, i) => v - eye[i])), CLEAR[0] + r, CLEAR[1]));
-      const [grey, blue] = raised.tint;
-      const size: Vec3 = [r * 1.25, r * (0.6 + 0.4 * u), r * 1.25];
-      place(out, PUFF, p, UPRIGHT, STILL, size, [grey * (0.92 + 0.16 * k[3]), thick * near, blue]);
-    }
+    });
     for (const { t: from, lasts, at, way, fast, k } of of.grass) {
       const s = t - from;
       if (s <= 0 || s >= lasts) {

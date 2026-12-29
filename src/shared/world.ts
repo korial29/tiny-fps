@@ -51,6 +51,8 @@ export interface Brush {
    * the automatic vault put the player on or past the desk instead of at its button.
    */
   fixture?: boolean;
+  /** The ship's that lands (caves/land.ts settle()): off the grid until it has. */
+  lands?: boolean;
   /** A closed window (weak/): it stops bodies and shots; sight and light go through it (hidden() of a sight line). */
   pane?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */

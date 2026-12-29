@@ -136,7 +136,7 @@ export const KRIGARE_FLIES: Manner = {
   pods: { lead: 0.14, push: 0.46, twist: 0.17 },
   hunt: { lean: 0.036, drift: 0.12, rate: 0.52, seed: 4.1 },
   rumble: 0.0055,
-  wash: { much: 1.3, fast: 12.5 },
+  wash: { much: 1.03, fast: 12.5 },
 };
 /** The Hyoko's: up like a leaf, past its height and back, round on itself and gone. */
 export const HYOKO_FLIES: Manner = {

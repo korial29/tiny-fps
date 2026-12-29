@@ -15,7 +15,6 @@ import {
   LANDS,
   LEVELS,
   POWER,
-  RAISED,
   RAMP_FALLS,
   SMOOTH,
 } from './arrival.data';
@@ -148,7 +147,7 @@ export const washOf = (stand: Stand, role: number) => {
     at: s => through(way, s),
     power: s => 1 - ease(span(s, BLOWS.falls, BLOWS.off)),
     ...BLOWS,
-    dust: RAISED,
+
     ...mannerOf(role).wash,
   });
 };

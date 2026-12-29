@@ -24,7 +24,18 @@ const ALWAYS = [
   'scripts/perf/affected.mjs',
 ];
 
-const isFile = path => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
+// A quoted run of packed data (a picture's string) can look like a relative path too long for the
+// system to stat: no file has such a name.
+const isFile = path => {
+  try {
+    return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
+  } catch (error) {
+    if (error.code === 'ENAMETOOLONG') {
+      return false;
+    }
+    throw error;
+  }
+};
 
 /** Every file under `root` that `roots` reach by a quoted relative path, themselves included. */
 export const reached = (root, roots = ROOTS) => {

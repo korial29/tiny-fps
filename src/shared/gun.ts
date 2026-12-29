@@ -32,6 +32,7 @@ import {
 import { FFA } from './deathmatch';
 import { progress } from './caves/step';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
+import { attackOf, steady } from './halberd';
 import { CUTS, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
 import { EXEC, GLORY_DASH, GLORY_TICKS, BLOW, PUNCHES, TAILS } from './constants/health';
 import { KITS } from './kit';
@@ -113,7 +114,10 @@ export const step = (
   kit: Kit = KITS[0],
 ): Strike => {
   swapped = false;
-  const s = act(p, i, w, team, armed, bodies, kit);
+  if (kit.halberd || p.halberd) {
+    p.halberd = kit.halberd;
+  }
+  const s = act(p, steady(p, i), w, team, armed, bodies, kit);
   if (swapped) {
     sideSwap(p);
   }
@@ -283,7 +287,7 @@ const act = (
               : i.keys & KEY.RIFLE
                 ? 3
                 : 0;
-  const fists = gear && !own && !!(i.keys & KEY.FISTS) && !(p.swing && p.wield);
+  const fists = gear && !own && !kit.halberd && !!(i.keys & KEY.FISTS) && !(p.swing && p.wield);
   const first = own && has[1] ? 1 : has.indexOf(true);
   const hand = p.swing && p.wield ? 1 : fists ? -1 : has[want] ? want : first;
   // A switch of weapon drops the swap under way.
@@ -383,16 +387,17 @@ const act = (
   const bare = hand < 0;
   const c = kit.xeno ? swingOf(p, TAILS) : bare ? (PUNCHES[p.cut ?? 0] ?? PUNCHES[0]) : swingOf(p);
   // A press once the katana's cut is on its way down asks for the next (chained()), which starts as
-  // this one ends: no faster than two cuts apart. Not the Hunter's blades.
+  // this one ends: no faster than two cuts apart. Not the Hunter's blades, nor a guard's halberd,
+  // which has its two attacks alone (halberd/): no chain, no guard, no special, no step in.
+  const sword = hand == 1 && !kit.hunter && !kit.halberd;
   const next = !!p.chain && !p.swing;
   p.chain =
-    hand == 1 &&
-    !kit.hunter &&
+    sword &&
     !busy &&
     !!p.swing &&
     (!!p.chain || (fresh && c.ticks - p.swing > (p.heavy ? 0 : CUTS[p.cut ?? 0].hold)));
   // The guard: the katana in hand and no cut under way or asked for (gun/guard.ts).
-  const able = hand == 1 && !kit.hunter && !busy && !p.swing && !next && !p.stun;
+  const able = sword && !busy && !p.swing && !next && !p.stun;
   guard(p, guardKey(i.keys), able);
   if (p.swing && c.ticks - p.swing === c.strike) {
     return STRIKE.CUT;
@@ -484,7 +489,7 @@ const act = (
   // With the katana in hand and no swing, G or the right button (SPECIAL alone) cuts the ARC, from
   // the left with LEFT alone held, else from the right; a double click (SPECIAL with FIRE) cuts the
   // special of the cut the keys give.
-  if (p.wield && i.keys & KEY.SPECIAL && !busy && !p.swing) {
+  if (p.wield && !kit.halberd && i.keys & KEY.SPECIAL && !busy && !p.swing) {
     p.cut =
       i.keys & KEY.FIRE
         ? cutOf(i.keys, !kit.hunter) + SPECIAL_CUT
@@ -513,9 +518,9 @@ const act = (
       }
     } else if (p.wield && !p.swing && (fresh || !guarding(p))) {
       // Out of the guard only a fresh press cuts: FIRE still held from before leaves it up.
-      p.cut = cutOf(i.keys, !kit.hunter);
-      [p.swing, p.charge, p.guard] = [CUTS[p.cut].ticks, 0, 0];
-      if (!kit.hunter) {
+      p.cut = kit.halberd ? attackOf(i.keys) : cutOf(i.keys, !kit.hunter);
+      [p.swing, p.charge, p.guard] = [swingOf(p).ticks, 0, 0];
+      if (sword) {
         stepIn(p, w, bodies, !!(i.keys & KEY.BACK));
       }
     } else if (p.rifled && kit.hunter) {

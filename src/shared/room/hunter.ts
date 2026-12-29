@@ -219,7 +219,8 @@ export const hunting = {
   feast(this: Room, p: Player, view: number | undefined): boolean {
     const me = p.state;
     const xeno = this.kit(p).xeno;
-    if (me.down || me.stun || me.lock || me.mode === MODE.RIDE) {
+    // A guard of the Dictator's has the attacks of his halberd alone (halberd/).
+    if (me.down || me.stun || me.lock || me.halberd || me.mode === MODE.RIDE) {
       return false;
     }
     // Where `p` drew them, with their health and lock as they are now.

@@ -157,7 +157,13 @@ export function encodeSnapshot(
         ((p.cool & 8) << 4),
     );
     v.setUint8(o + 54, p.slow ?? 0);
-    v.setUint8(o + 55, (p.mag ?? 0) | (((p.armor ?? 0) >> 2) << 4) | (p.fury ? 64 : 0));
+    v.setUint8(
+      o + 55,
+      (p.mag ?? 0) |
+        (((p.armor ?? 0) >> 2) << 4) |
+        (p.fury ? 64 : 0) |
+        ((p.swing ?? 0) & 64 ? 128 : 0),
+    );
     v.setUint8(o + 56, p.cap ?? 0);
     v.setUint8(o + 57, (p.reload ?? 0) | (+!!p.fists << 7));
     v.setUint8(o + 58, (p.rifle ?? -1) + 1);

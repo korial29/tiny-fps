@@ -106,6 +106,11 @@ export interface Kit {
   racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
+  /**
+   * The Dictator's guards' alone (caves/data.ts GUARD): the blade `katana` gives them is a halberd, with
+   * its own two attacks (halberd/). No class has it, no rack and no rank gives it.
+   */
+  halberd?: true;
   /** The exile's in the caves (caves/kit.ts): his spawns give what he has found, not his rank's weapons. */
   captive?: true;
   /**

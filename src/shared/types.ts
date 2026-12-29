@@ -468,6 +468,11 @@ export interface PlayerState {
    */
   kaze?: boolean;
   shrine?: boolean;
+  /**
+   * The blade in his hands is a guard's halberd (halberd/, Kit.halberd): `cut` and `swing` are its attacks'.
+   * Not on the wire: step() sets it from his kit, a client from the roster. Absent reads false.
+   */
+  halberd?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */

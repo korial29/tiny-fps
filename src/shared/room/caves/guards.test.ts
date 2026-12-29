@@ -47,7 +47,7 @@ const pass = (room: Room, man: Player): void => {
 };
 
 describe("the Dictator's guards", () => {
-  it('come after their scene alone, three at once, a rifle in hand and no grenade', () => {
+  it('come after their scene alone, three at once, a halberd in hand and nothing else', () => {
     const { room, man } = clearing();
     walk(room, man, -22);
     expect(guards(room)).toHaveLength(0);
@@ -59,8 +59,8 @@ describe("the Dictator's guards", () => {
     expect(up).toHaveLength(AT_ONCE.marine.guard);
     for (const { state } of up) {
       expect(state.hp).toBe(GUARD.hp);
-      expect(state.rifle).toBeGreaterThan(0);
-      expect(state.nades).toBe(0);
+      expect(state).toMatchObject({ blade: true, wield: true, halberd: true, ammo: -1 });
+      expect([state.rifle ?? -1, state.nades ?? 0, state.armor ?? 0]).toEqual([-1, 0, 0]);
     }
   });
 

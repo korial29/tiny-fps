@@ -224,7 +224,8 @@ export const waving = {
         : isCrawler(p.info)
           ? crawlerKit(kit, f)
           : isGuard(p.info)
-            ? { ...kit, hp: GUARD.hp }
+            ? // The halberd is all he has: no weapon of his rank's, none off a rack.
+              { ...kit, hp: GUARD.hp, rank: undefined, katana: true, halberd: true, racks: false }
             : {
                 ...kit,
                 hp: Math.min(kit.hp, this.den ? BROOD_HP : SURVIVAL_XENO_HP),

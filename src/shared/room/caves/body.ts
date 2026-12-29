@@ -4,7 +4,7 @@ import { Stalk } from '../../bot/caves/stalk';
 import { AT_ONCE, BROOD_UP, CAVES_SKILL, GUARD, SQUAD } from '../../caves/data';
 import type { Ambush, Lair } from '../../caves/types';
 import { TICK_HZ } from '../../constants/core';
-import { arm, classOf } from '../../rank';
+import { classOf } from '../../rank';
 import { respawn } from '../../physics';
 import type { Room } from '../../room';
 import { NEUTRAL_COLOR, XENOS, XENO_ROT } from '../../survival';
@@ -66,16 +66,11 @@ export const enter = (
     Object.assign(p.info, { role, name, kind: KIND.GUARD, color: NEUTRAL_COLOR });
   }
   respawn(p.state, room.world, XENOS, room.kit(p));
-  if (kind === 'guard') {
-    arm(p.state, room.kit(p), GUARD.arms);
-    p.state.nades = 0;
-  }
   settle(room.world, p.state, lair, kind);
   // A zombie of the squad gets up from the floor, as one of the latch's does.
   p.state.rise = kind === 'zombie' ? RISE * TICK_HZ : 0;
   const { id } = p.info;
-  const own = kind === 'guard' ? { fail: GUARD.fail, failNinja: GUARD.fail } : {};
-  p.bot = new Bot(id, room.rules.botSkill ?? CAVES_SKILL, id, own);
+  p.bot = new Bot(id, room.rules.botSkill ?? CAVES_SKILL);
   p.bot.stalk = kind === 'guard' ? undefined : new Stalk();
   room.rots.delete(p.info.id);
   // One of an earlier ambush, long dead, whose body it takes: no longer of it.

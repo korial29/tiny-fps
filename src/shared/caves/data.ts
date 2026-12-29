@@ -56,17 +56,11 @@ export const BROOD_HP = 4;
 
 /**
  * The Dictator's guards in the clearing (the user, 2026-12-29: "guards of the Dictator come to kill us"): men of the
- * marines' class with an assault rifle and no grenade. Their look goes by KIND.GUARD.
+ * marines' class with a halberd alone (halberd/; the rifle they had went the same day). Their look goes by KIND.GUARD.
  */
-export const GUARD: { hp: number; fail: number; arms: string[]; name: string } & Pick<
-  PlayerInfo,
-  'role'
-> = {
+export const GUARD: { hp: number; name: string } & Pick<PlayerInfo, 'role'> = {
   role: ROLE.MARINE,
   hp: 3,
-  // The share of their shots that go past him: three rifles at once on a man of the first rank.
-  fail: 0.85,
-  arms: ['rifle'],
   name: 'Guard',
 };
 

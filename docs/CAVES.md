@@ -114,9 +114,14 @@ the only way on is down the pool at the lawn's end (`sump`), along a tunnel unde
   round the pool, leave, and are gone after `LOST` (`caves/dive.test.ts`). Back in the river's part, a death there would put
   him back at the river, but nothing hurts him in it.
 - Where to dive and where to come up are told by light: the bright deep end between two groves, the well's shining surface.
-- Drawn by `src/client/caves/dive/`: great crystals (`DEEP`), beams through the water, motes, bubbles, weed and anemones, and the
-  surface seen from under it. Caustics on its rock want the caves' shader and are not done.
-- `npm run shots -- --target caves --pixel --cams dive-in,dive-shore,dive-down,dive-tunnel,dive-chamber,dive-back,dive-on,dive-up,dive-out,dive-from`.
+- Drawn by `src/client/caves/dive/`: great crystals (`DEEP`), beams through the water, motes, bubbles, weed and anemones.
+- What moves in it is the GPU's alone, no code a frame. Nets of light on the rock (`caustics.ts`, `NETS`): the caustics Landfall has
+  (`src/client/water/caustics.ts`, the creases of two noises that drift) on the caves' noise in space, so none stretches on a wall;
+  strongest under the surface and in the beams, in the hue of the crystals near by, gone before a line is thinner than a pixel. The
+  weed (`sway.ts`, `SWAY`) goes with the swell in the vertex shader, each clump at its own phase and pace. The surface from under it
+  (`surface.ts`, `UNDER`) is the underside of the sheets seen from over it: a bright window over him, a mirror of the dark past it,
+  thinned out over 0.7 m at the rock. A grid lit on the CPU before, 0.86 ms a frame near it.
+- `npm run shots -- --target caves --pixel --cams dive-in,dive-shore,dive-down,dive-under,dive-tunnel,dive-chamber,dive-back,dive-on,dive-up,dive-out,dive-from`.
 
 ## The way on, by light alone (the user, 2026-12-29)
 

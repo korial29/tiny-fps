@@ -77,6 +77,8 @@ export default {
     'dive-in': free([-15, 9.2, -56.6], [-5, 8.2, -56]),
     'dive-shore': free([-8.7, 10.3, -56], [-2.6, 4, -56.4], 85),
     'dive-down': free([-6, 6.6, -55.4], [-1.4, 2.6, -56.5], 85),
+    // The pool's surface from its deep end, at a glance.
+    'dive-under': free([-3, 4, -57.4], [-6.4, 8.4, -55.6], 95),
     'dive-tunnel': free([3, 2.2, -57.3], [10, 0.6, -56.6], 85),
     'dive-chamber': free([19.8, -1, -49], [28, -2.2, -43.6], 100),
     'dive-back': free([29, -0.4, -40], [22.6, -2.6, -47.6], 100),

@@ -9,13 +9,19 @@ import { noise3 } from '../skin';
 import { rubble } from '../dress/stones';
 import { HUE } from '../data';
 import { huesAt } from '../flow/stretch';
-import { ANEMONE, COLONY, WEED } from './data';
+import { ANEMONE, COLONY, SWAY, WEED } from './data';
+import { swayed } from './sway';
 
-/** A triangle lit through: one face does for both its sides, nothing is culled. */
-const blade = (out: number[], q: readonly Vec3[], colors: readonly Vec3[]) => {
+/** A triangle lit through, which sways (sway.ts): one face does for both its sides, nothing is culled. */
+const blade = (
+  out: number[],
+  q: readonly Vec3[],
+  colors: readonly Vec3[],
+  sway: readonly Vec3[],
+) => {
   for (const i of [0, 1, 2]) {
     const [r, g, b] = colors[i];
-    out.push(...q[i], 0, 1, 0, r, g, -2, b);
+    out.push(...q[i], ...sway[i], r, g, SWAY.layer, b);
   }
 };
 
@@ -23,6 +29,7 @@ const blade = (out: number[], q: readonly Vec3[], colors: readonly Vec3[]) => {
 const weed = (s: Spot, h: number) => {
   const n = 6 + Math.floor(5 * s.r(20));
   const hue = 0.7 + 0.6 * s.r(21);
+  const clump = 6.28 * s.r(22);
   for (let i = 0; i < n; i++) {
     const e = 6.28 * s.r(30 + i);
     const len = h * (0.55 + 0.45 * s.r(40 + i));
@@ -41,13 +48,16 @@ const weed = (s: Spot, h: number) => {
       ) as Vec3;
     const side = (t: number, k: number): Vec3 =>
       add(at(t), [-Math.sin(e + 2 * t), 0, Math.cos(e + 2 * t)], k * wide * (1 - t) ** 0.6);
+    const lag = 0.5 * s.r(90 + i);
+    const sway = (t: number) => swayed(SWAY.far * len * t ** 1.5, clump, lag + 1.5 * t);
     for (let k = 0; k < N; k++) {
       const [t, u] = [k / N, (k + 1) / N];
       const [a, b, c, d] = [side(t, 1), side(t, -1), side(u, -1), side(u, 1)];
       const [lo, hi] = [color(t), color(u)];
-      blade(s.out, [a, b, c], [lo, lo, hi]);
+      const [m, w] = [sway(t), sway(u)];
+      blade(s.out, [a, b, c], [lo, lo, hi], [m, m, w]);
       if (k + 1 < N) {
-        blade(s.out, [a, c, d], [lo, hi, hi]);
+        blade(s.out, [a, c, d], [lo, hi, hi], [m, w, w]);
       }
     }
   }

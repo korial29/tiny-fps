@@ -18,7 +18,7 @@ import { GREEN, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
 import { createBubbles } from './dive/bubbles';
 import { sheetsOf } from './dive/sheets';
-import { createUnder } from './dive/under';
+import { SWAY_GLSL } from './dive/sway';
 import { drowned } from './flow/stretch';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
@@ -213,7 +213,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // The wall of eggs across the nest's way out (eggs/).
   const eggs = createEggs(world, slot);
   yield;
-  const [bubbles, under] = [createBubbles(), createUnder()];
+  const bubbles = createBubbles();
   const [dead, stand] = [createDead(def.caves!.finds), createStand(def.caves!.ship)];
   return {
     land,
@@ -230,9 +230,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);
       bubbles(out, eye, t);
-      under(out, eye, t);
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
+    crowd: SWAY_GLSL,
   };
 }

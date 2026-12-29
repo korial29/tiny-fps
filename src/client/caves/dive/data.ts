@@ -73,7 +73,7 @@ export const WATER_BEAMS: readonly Omit<Shaft, 'lean' | 'gain'>[] = [
   },
 ];
 
-/** The sheets of still water (rock/water.ts draws them as the stream's): their boxes of the plan; the depth they are drawn as, clear to the bottom. */
+/** The sheets of still water (rock/water.ts draws them as the stream's): their boxes of the plan; the depth they are drawn as, clear to the bottom from over them. */
 export const SHEETS = {
   boxes: [
     [-10.5, -61.5, 0.5, -50.5],
@@ -123,22 +123,47 @@ export const ANEMONE: Vec3 = [0.22, 0.5, 0.62];
 export const COLONY = { over: 0.16, wall: 0.42, thick: 0.26, stones: 4 } as const;
 
 /**
- * The surface from under it (under.ts): metres between two of its points, how far under the sheet, the colours of the light on it
- * in the pool and in the well (the cavern's crystals), its dark between two ripples and how fast they go.
+ * The nets of light on the rock under the water (caustics.ts; the user, 2026-12-29: "a very beautiful passage"): how strong they
+ * are everywhere, what the surface adds within `reach` metres under it, what a beam adds and how far past its edge
+ * (`spread`, of its radius), and the `most` of it all; metres a pixel at which they start to go and are gone; cells a metre, how thin the lines
+ * are, how much the noise they are the creases of is stretched and how far it is bent; their own colour, and how much of it gives way to that of the crystals near by.
+ */
+export const NETS = {
+  ...{ deep: 1.6, top: 0.7, reach: 2.6, beam: 1.6, spread: 2.3, most: 2.7 },
+  fade: [0.05, 0.15],
+  ...{ scale: 0.95, thin: 15, gain: 2.4, warp: 1.1 },
+  tint: [0.5, 0.95, 1],
+  hue: 0.85,
+} as const;
+
+/** The weed in the swell (sway.ts): its layer until the vertex shader moves it, how fast (radians a second), and how far its tip goes, of its length. */
+export const SWAY = { layer: -2.2, pace: 0.9, far: 0.17 } as const;
+
+/**
+ * The surface from under it (surface.ts): what the sheets carry in v (over 1.5: still water, seen from both sides); metres
+ * over which it ends at the rock; the light that comes through it in the pool and in the well (the cavern's crystals),
+ * two hues each; what it mirrors of the dark past where he sees out.
  */
 export const UNDER = {
-  step: 0.3,
-  down: 0.03,
+  still: 2,
+  edge: 0.7,
   hues: [
     [
       [0.1, 0.62, 0.66],
-      [0.2, 0.36, 0.75],
+      [0.14, 0.47, 0.78],
     ],
     [
       [0.26, 0.66, 0.95],
-      [0.36, 0.34, 0.95],
+      [0.34, 0.46, 0.98],
     ],
   ],
-  dark: 0.22,
-  speed: 0.55,
+  mirror: [0.02, 0.09, 0.11],
+  /** Its ripples: how many a metre (radians), which way each runs (radians) and how steep it is. */
+  ripples: [
+    [2.3, 0.4, 0.13],
+    [3.7, 1.9, 0.13],
+    [5.9, -0.7, 0.12],
+    [8.8, 2.8, 0.1],
+    [13.7, 1.2, 0.08],
+  ],
 } as const;

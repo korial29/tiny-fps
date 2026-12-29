@@ -28,19 +28,19 @@ export const WAYS: readonly (readonly Key[])[] = [
 
 /** The camera's shots, each from its first key to the next shot's: x, y, z, yaw, pitch, fov over the page's. */
 export const SHOTS: readonly (readonly Key[])[] = [
-  // Over his shoulder: they come out of both clefts and round the open ground.
+  // From where he comes out: they come out of both clefts and round the open ground.
   [
-    [0, 68.5, 37.3, 51.2, -1.62, -0.12, 0],
-    [3.4, 70, 36.9, 51.6, -1.6, -0.08, -4],
+    [0, 71.5, 36.5, 52.4, -1.62, -0.03, -14],
+    [3.4, 74, 36.4, 52.7, -1.6, -0.02, -22],
   ],
-  // The chief's helmet, from under it.
+  // The chief's face, from under it, his rifle on whoever looks.
   [
-    [3.4, 78.7, 36.1, 53.9, -1.2, 0.18, -22],
-    [6.4, 79, 36.15, 53.8, -1.18, 0.17, -27],
+    [3.4, 78.6, 36.05, 53.35, -1.42, 0.2, -20],
+    [FACED, 78.95, 36.1, 53.3, -1.4, 0.19, -26],
   ],
   // Behind the chief: the player, alone before three rifles.
   [
-    [FACED, 83.3, 37, 54, 1.5, -0.1, -12],
-    [8, 82.9, 36.95, 53.9, 1.5, -0.1, -15],
+    [FACED, 84.4, 36.9, 54.3, 1.5, -0.08, -22],
+    [8, 83.9, 36.85, 54.2, 1.5, -0.08, -26],
   ],
 ];

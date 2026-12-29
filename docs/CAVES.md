@@ -165,8 +165,8 @@ As built:
 - The ship (`ship.ts`): its engines from the canyon's mouth on, then the scene `leave`, a sound a phase (`LEAVE`).
 - The mentor's call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for
   `RadioCall.voice`; made by `scripts/evac.py`.
-- The music, 8-bit (`songs.ts`): `HOLLOW`, sparse, silent a third of the time; `SWARM`, the same chords twice as fast, in step
-  with it, brought in by an ambush that moves near him (`FIGHT`) and let go 4 s after; `DAYLIGHT` in the clearing.
+- No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
+  (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 
@@ -218,5 +218,5 @@ p99 22.4, 4.4 %, and a freeze of 460 ms at the river. `npm run perf -- --monkey 
 4. The two scenes (`animator`), the cave's scenery (`level-designer`, `render-engineer`).
 5. The way out: the ships (`sculptor`), the clearing (`level-designer`), the call and the boarding (`builder`), the lift-off
    (`animator`).
-6. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
+6. Sounds, screams, words (`sound-designer`); the story picture, offered to the user first.
 7. Perf monkey, budgets with the user, PR (`release:minor`).

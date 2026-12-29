@@ -1,6 +1,6 @@
-// The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, the music's layers.
+// The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, no music.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { crossings, peak, rms, sound } from '../../../../test/sfx';
+import { crossings, rms, sound } from '../../../../test/sfx';
 import { SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
 import { CAVES_PLACES } from '../../../shared/caves/places';
@@ -11,8 +11,6 @@ import { SHOTS, T } from '../../caves/cast/latched.data';
 import { SECS } from '../../voice/evac/secs';
 import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
-import { perform } from '../conquest/tracker';
-import { MUSIC_RATE } from '../music';
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
 import { MUFFLE } from './data';
@@ -21,7 +19,6 @@ import type { Heed } from './index';
 import { LATCHED } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
-import { DAYLIGHT, HOLLOW, LOOP, SWARM } from './songs';
 
 const secs = (s: Float32Array) => s.length / RATE;
 
@@ -70,22 +67,6 @@ describe('the caves’ sounds', () => {
   });
 });
 
-describe('the caves’ music', () => {
-  it('has its two layers of one length, on the same chords', () => {
-    expect(perform(HOLLOW)).toHaveLength(LOOP * MUSIC_RATE);
-    expect(perform(SWARM)).toHaveLength(LOOP * MUSIC_RATE);
-    expect(SWARM.changes).toBe(HOLLOW.changes);
-  });
-
-  it('is at the maps’ level', () => {
-    for (const song of [HOLLOW, SWARM, DAYLIGHT]) {
-      const s = perform(song);
-      expect(peak(s)).toBeLessThanOrEqual(0.27);
-      expect(20 * Math.log10(rms(s))).toBeGreaterThan(-28);
-    }
-  });
-});
-
 describe('the mentors’ calls', () => {
   it('last as long as they are read', () => {
     for (const s of Object.values(SECS)) {
@@ -100,7 +81,7 @@ describe('the caves heard', () => {
   let played: Played[];
   let cut: number;
   let loops: Map<number, number>;
-  let levels: number[];
+  let took: ReturnType<typeof vi.fn<Audio['stage']>>;
   let den: ReturnType<typeof createDen>;
   let time: number;
 
@@ -137,30 +118,7 @@ describe('the caves heard', () => {
   const heard = (id: number) => played.filter(p => p[0] === id);
 
   beforeEach(() => {
-    [played, cut, loops, levels, time] = [[], 0, new Map(), [0, 0, 0], 1000];
-    class Buffer {
-      data: Float32Array;
-      constructor({ length }: { length: number }) {
-        this.data = new Float32Array(length);
-      }
-      getChannelData() {
-        return this.data;
-      }
-    }
-    vi.stubGlobal('AudioBuffer', Buffer);
-    let k = 0;
-    const node = () => ({ connect: () => {}, start: () => {} });
-    const ctx = {
-      currentTime: 0,
-      createBufferSource: node,
-      createGain: () => {
-        const n = k++;
-        return {
-          ...node(),
-          gain: { value: 0, setTargetAtTime: (v: number) => (levels[n] = v) },
-        };
-      },
-    } as unknown as AudioContext;
+    [played, cut, loops, took, time] = [[], 0, new Map(), vi.fn(), 1000];
     const audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'> = {
       bank: () => {},
       play: (id, at, db = 0) => {
@@ -169,14 +127,9 @@ describe('the caves heard', () => {
       },
       loop: id => ({ set: v => void loops.set(id, v) }),
       listen: () => {},
-      stage: take => take(ctx, {} as GainNode),
+      stage: took,
     };
     den = createDen(CAVES_PLACES, audio, () => 0.5);
-    den
-      .ahead()
-      .slice(-3)
-      .forEach(step => step());
-    return () => vi.unstubAllGlobals();
   });
 
   it('plays each of a scene’s cues once, in its time, and lets them end with it', () => {
@@ -233,19 +186,11 @@ describe('the caves heard', () => {
     expect(heard(SOUND.CAVES_CLAWS).length).toBeLessThan(11);
   });
 
-  it('brings the ambush’s layer in with it and lets it go after', () => {
-    frame();
-    const [calm] = levels;
-    expect(calm).toBeGreaterThan(0);
-    expect(levels[1]).toBe(0);
-    frame({ others: [one({ x: 6, vx: 5 })] });
-    expect(levels[1]).toBeGreaterThan(calm / 2);
-    expect(levels[0]).toBeLessThan(calm);
-    // One that lies in wait starts none.
-    for (let i = 0; i < 300; i++) {
-      frame({ others: [one({ x: 6 })] });
-    }
-    expect(levels[1]).toBe(0);
+  it('takes the music’s bus and plays nothing on it (the user, 2026-12-29)', () => {
+    expect(took).toHaveBeenCalledOnce();
+    // Anything it did with them would throw.
+    const [take] = took.mock.calls[0];
+    expect(() => take(undefined!, undefined!)).not.toThrow();
   });
 
   it('hears the ship from the canyon’s mouth on, louder near, and never under the rock', () => {
@@ -267,6 +212,5 @@ describe('the caves heard', () => {
     }
     expect(played.map(p => p[0])).toEqual([SOUND.CAVES_SPIN, SOUND.CAVES_RAMP, SOUND.CAVES_LIFT]);
     expect(loops.get(SOUND.CAVES_ENGINE)).toBeLessThan(0.02);
-    expect(levels[2]).toBe(0);
   });
 });

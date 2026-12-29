@@ -1,23 +1,13 @@
-// When and how loud the caves' sounds and music are played (index.ts, scenes.ts, ship.ts, player.ts): seconds, metres, dB.
+// When and how loud the caves' sounds are played (index.ts, scenes.ts, ship.ts): seconds, metres, dB.
 import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
 
 /** How loud a sound is heard by distance: [metres, dB under its level], as Presence.heard (presence/data.ts). */
 export type Heard = readonly (readonly [number, number])[];
 
-/** The music's layers: the calm, the ambush over it, the clearing. */
-export type Tune = 'calm' | 'fight' | 'day';
-/** Each layer's level on the music's bus, and the time constants it comes in and leaves by. */
-export const MIX: Readonly<Record<Tune, { gain: number; rise: number; fall: number }>> = {
-  calm: { gain: 0.6, rise: 1.6, fall: 1.2 },
-  fight: { gain: 1, rise: 0.12, fall: 1.4 },
-  day: { gain: 0.8, rise: 1.2, fall: 1 },
-};
-/** The calm under the ambush, and under a scene; and how it keeps silent: so long heard, then so long not, seconds. */
-export const CALM = { fight: 0.5, scene: 0.2, heard: 56, still: 34 };
 /**
  * An ambush is on while one of the brood moves at `speed` m/s or more within `near` m of him, a floor's height over or under
- * him counting `tall` times as much; it is over `hold` s after the last. Those that wait still in their lairs start none.
+ * him counting `tall` times as much; it is over `hold` s after the last: no small sound of the rock meanwhile (beds.ts). Those that wait still in their lairs start none.
  */
 export const FIGHT = { near: 26, tall: 2, speed: 0.8, hold: 4 };
 

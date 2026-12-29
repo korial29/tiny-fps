@@ -1,27 +1,11 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
-import {
-  look,
-  onLook,
-  onPixelSize,
-  PIXEL_DEFAULT,
-  pixelSize,
-  setLook,
-  setPixelSize,
-  sharper,
-} from '../options/pixel';
+import { createDisplay } from './display';
 import { ROLE } from '../../shared/kit';
 import { chiefTold, toldMode } from '../survival/look';
 import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, modeGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
-import type { Look } from '../options/pixel';
-import { aa, onAa, setAa } from '../options/aa';
-import { detail, onDetail, setDetail } from '../options/detail';
-import type { Detail } from '../details/data';
-import { onShadows, setShadows, shadows } from '../options/shadows';
-import type { ShadowLevel } from '../render/cascade/levels';
-import type { Aa } from '../render/aa/data';
 
 /** The Options sub-menu last chosen (0 Sound, 1 Display), kept while the page lives. */
 let optionPart = 0;
@@ -146,44 +130,6 @@ export const createMenu = (
     levels();
   };
   levels();
-  // The Display part: the Render list (Classic, Pixel), kept in step with the P key, the
-  // Pixel quality (options/pixel.ts), the anti-aliasing (options/aa.ts) and the
-  // details (options/detail.ts) and the sun's shadows (options/shadows.ts).
-  const [render, grain, smooth, fine, sun] = all('.mx select') as HTMLSelectElement[];
-  const shown = () => (render.value = look());
-  shown();
-  onLook(shown);
-  render.onchange = () => setLook(render.value as Look);
-  // The quality (the pixel mode's grain, Low, Medium, High or Ultra), applied from the next frame.
-  // Ultra is offered where it is sharper than High on this screen, asked again as the list opens
-  // (the window may have changed screens); elsewhere a kept Ultra shows as High, which it draws as.
-  const ultra = grain.lastElementChild!;
-  const grained = () => {
-    if (sharper(innerWidth, innerHeight, devicePixelRatio)) {
-      grain.append(ultra);
-    } else {
-      ultra.remove();
-    }
-    grain.value = `${ultra.parentNode ? pixelSize() : pixelSize() || PIXEL_DEFAULT}`;
-  };
-  grained();
-  onPixelSize(grained);
-  grain.onfocus = grained;
-  grain.onchange = () => setPixelSize(+grain.value);
-  // The anti-aliasing (FXAA by default, the user, 2026-12-19), in both renders; none shown under
-  // ?aa=base (the harness's, the renderer's default).
-  const smoothed = () => (smooth.value = aa() ?? '');
-  smoothed();
-  onAa(smoothed);
-  smooth.onchange = () => setAa(smooth.value as Aa);
-  const detailed = () => (fine.value = detail());
-  detailed();
-  onDetail(detailed);
-  fine.onchange = () => setDetail(fine.value as Detail);
-  const shaded = () => (sun.value = shadows());
-  shaded();
-  onShadows(shaded);
-  sun.onchange = () => setShadows(sun.value as ShadowLevel);
   // The Options sub-menus: Sound or Display, kept from one opening of the menu to the next.
   const subs = all('.mx [role=tab]');
   const parts = all('.mx form');
@@ -193,6 +139,7 @@ export const createMenu = (
     parts.forEach((p, k) => (p.hidden = k != i));
   });
   subs[optionPart].click();
+  const playing = createDisplay(parts[1]);
   one('.bk').onclick = () => view('pause');
   // The character's choice, in the order of its groups: body, skin, haircut, class.
   const KEYS = ['body', 'tone', 'hair', 'role'] as const;
@@ -286,6 +233,8 @@ export const createMenu = (
         view('');
       }
       started = on;
+      // Before the first play nothing is at stake: the machine may be tested.
+      playing(on && !fresh);
       set(resume, fresh ? 'Play' : PAUSE[0]);
       set(paused, fresh ? 'READY' : 'PAUSED');
     },

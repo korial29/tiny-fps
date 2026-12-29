@@ -7,7 +7,7 @@ import { COVER } from '../armor/regions/types';
 import { rankedOf } from '../armor/rank/pieces';
 import { smokes } from './cigar';
 import { inv } from '../body/constants';
-import { liveryOf } from '../deathmatch/livery';
+import { clothOf, liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../face/expression';
 import { toneFor } from '../face/features';
 import { flesh, hoodOf } from '../render/flesh';
@@ -155,9 +155,10 @@ export const soldier = (
   armored &&= !!(cover & ~COVER.HEAD) || helmets;
   const plated = armored && !xeno && !isHunter;
   armored &&= !ninja && !xeno && !isHunter;
-  const livery = dictator ? LIVERY : liveryOf(color, picked?.role, helmets);
+  const cloth = clothOf(color, picked?.role);
+  const livery = dictator ? LIVERY : liveryOf(cloth, picked?.role, helmets);
   const colors = palette(
-    ninja ? SLATE : xeno ? CLOTH : color,
+    ninja ? SLATE : xeno ? CLOTH : cloth,
     xeno ? CHITIN_X : build ? tressOf(p.id, picked) : hairOf(p.id, picked),
     eyesOf(p.id, picked),
     armored,
@@ -347,7 +348,7 @@ export const soldier = (
     gpu,
     rigid,
     k,
-    color,
+    color: cloth,
     build,
     picked,
     ninja,

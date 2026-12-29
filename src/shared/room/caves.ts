@@ -12,6 +12,7 @@ import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
 import { alive, broodOf, enter, spare } from './caves/body';
 import { roused, sting, vacant, wake } from './caves/lairs';
+import { quell } from './caves/eggs';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
 import type { ServerText } from '../protocol/text';
@@ -182,7 +183,6 @@ const spring = (room: Room, man: PlayerState): void => {
     }
   });
   sting(room, caves);
-  state.held = runs.some((r, i) => r.on && !!state.def.ambushes[i].hold && !has(state.done, i));
   if (came) {
     room.roster();
   }
@@ -211,7 +211,7 @@ const board = (room: Room, man: Player): void => {
   const { state } = caves;
   dismiss(room, broodOf(room));
   caves.forget();
-  [room.balls, state.held] = [[], false];
+  room.balls = [];
   room.roster();
   man.conn.send(JSON.stringify({ t: 'aboard' } satisfies ServerText));
   cut(room);
@@ -260,6 +260,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   }
   // A cinematic comes before what it shows.
   if (!frozen(state)) {
+    quell(room);
     const gone = stray(room, man.state);
     if (gone.length) {
       dismiss(room, gone);

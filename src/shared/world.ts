@@ -237,7 +237,7 @@ export interface World {
    */
   doors?: { open: number; wait: number }[];
   /**
-   * The state of each of WorldDef.fort's weak spots (weak/), their brushes the last of `def`'s: a
+   * The state of each of WorldDef.fort's weak spots (weak/), or of WorldDef.caves.wall's eggs, their brushes the last of `def`'s: a
    * closed one's is in the grid, an open one's is not (setSolid()). Absent: none.
    */
   weak?: WeakState[];
@@ -300,6 +300,7 @@ export const ownOf = <D extends Pick<WorldDef, 'of'>>(def: D): D | WorldDef => d
 
 export const build = (from: WorldDef, cell = CELL): World => {
   const def = withWeak(from);
+  const weak = weakOf(def);
   const grid = new Map<number, number[]>();
   def.brushes.forEach(({ min, max }, i) => {
     for (let cx = at(min[0], cell); cx <= at(max[0], cell); cx++) {
@@ -320,8 +321,8 @@ export const build = (from: WorldDef, cell = CELL): World => {
     grid,
     ...(def.relief ? { relief: raise(def.relief) } : {}),
     ...(def.doors ? { doors: def.doors.map(() => ({ open: 0, wait: 0 })) } : {}),
-    ...(def.fort?.weak?.length ? { weak: weakOf(def) } : {}),
-    ...(def.caves ? { caves: cavesOf(def) } : {}),
+    ...(weak ? { weak } : {}),
+    ...(def.caves ? { caves: cavesOf(def, weak) } : {}),
   };
 };
 

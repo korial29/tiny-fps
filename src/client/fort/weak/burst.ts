@@ -5,7 +5,7 @@ import { room } from '../../verts';
 import type { Out } from '../../verts';
 import { chance } from '../stuff';
 import { BURST, CHIP } from './data';
-import type { Kind } from './data';
+import type { Weak } from '../../../shared/infiltration/types';
 
 /** Floats of a chip: its place, its speed, when it was born, its size, its turn, its floor, its colour. */
 const CHIPS = 13;
@@ -35,7 +35,7 @@ export const createBurst = (chips?: Partial<typeof CHIP>) => {
   return {
     /** `n` chips of `kind` from about (x, y, z), `wide` round it, out along x `way` and up, to fall on `floor`. */
     add: (
-      kind: Kind,
+      kind: Weak['kind'],
       n: number,
       x: number,
       y: number,

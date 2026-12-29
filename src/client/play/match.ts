@@ -483,6 +483,13 @@ export const play = (
     glory: parts.glory,
     weak: m => {
       s.weak?.told.push(m);
+      if (m.kind === 'egg') {
+        // The caves' eggs: a wet one struck, then burst (docs/CAVES.md "The wall of eggs").
+        audio.play(SOUND.ACID, m.at, m.open ? 1 : -7, m.open ? 0.62 : 1.35);
+        if (m.open) {
+          audio.play(SOUND.TACKLE, m.at, -2, 0.7);
+        }
+      }
       s.night?.weak(m);
     },
     moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id)),

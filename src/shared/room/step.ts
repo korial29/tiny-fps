@@ -186,6 +186,7 @@ export const stepping = {
           // After it: a swing that opens a weak spot reaches nobody behind it.
           if (!lying) {
             bash(this, p);
+            this.den?.gash(this, p);
           }
         } else if (struck === STRIKE.RAIL) {
           this.rail(p, input.view);

@@ -439,6 +439,8 @@ export class Room {
     }
     // The infiltration's searchlights a shot met (room/infiltration.ts).
     douse(this, players);
+    // The eggs across the caves' nest that his shots met (room/caves/eggs.ts).
+    this.den?.pelt(this);
     this.heal(players);
     if (this.world.def.station && !this.ctf.over && this.station.tick() === 'strike') {
       this.strike(players);

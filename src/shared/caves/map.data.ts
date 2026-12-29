@@ -133,7 +133,7 @@ export const WAYS = {
     [10, 3.4, 17, 1.4, 3.2],
     [6, 3, 17, 2, 4.5],
   ],
-  // Out of the nest by a pinch, shut while its brood lives, round the west to the great shaft.
+  // Out of the nest by a pinch, shut by a wall of eggs (wall.ts), round the west to the great shaft.
   sixth: [
     [-13, 4, 17, 1.8, 3.6],
     [-16.6, 4, 17, 1.1, 2.8],

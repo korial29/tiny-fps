@@ -142,7 +142,7 @@ export class Ctf {
       if (!host) {
         throw new Error('the caves are played once their host is loaded: loadCavesHost()');
       }
-      this.caves = new host.Caves(world.caves, rules.escapeStep);
+      this.caves = new host.Caves(world, rules.escapeStep);
     }
     if (isAssault(rules) && world.def.assault) {
       this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);

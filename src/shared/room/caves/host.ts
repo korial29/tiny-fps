@@ -5,5 +5,6 @@ export { Caves } from '../../caves/match';
 export { BROOD_HP } from '../../caves/data';
 export { HANG } from '../../physics/ceiling';
 export { prowl, rouse, tend, waits, watching } from '../caves';
+export { gash, pelt } from './eggs';
 export { broodSight, heed } from './aloft';
 export { waiting } from './lairs';

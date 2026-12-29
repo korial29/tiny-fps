@@ -99,7 +99,7 @@ export const ALOFT = { SHARE: 1 / 3, WARN: TICK_HZ / 2, GAP: 1.5 * TICK_HZ };
 /** Those that wait still in the lairs of ambushes yet to start: how many at once, and how near he is, metres. */
 export const LAIN = { MOST: 4, NEAR: 45 };
 /**
- * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it comes out of a lair at least NEAR
- * metres off when his way waits for its death (Ambush.hold), and is gone when it does not. Looked at every EVERY ticks.
+ * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it is gone. Looked at every
+ * EVERY ticks. No way on waits for a death any more (the user, 2026-12-29: the wall of eggs, wall.ts).
  */
-export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15, NEAR: 7 };
+export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15 };

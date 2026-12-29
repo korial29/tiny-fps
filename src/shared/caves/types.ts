@@ -1,5 +1,6 @@
 // The places of the caves, the conquest's first level (Rules.escape, docs/CAVES.md): what the map gives
 // to its rules, the brood's bots and the page. Types, shared by the map, the room and the page.
+import type { Weak } from '../infiltration/types';
 import type { Spawn } from '../world';
 
 /** A point of the map: x, y (up), z, in metres. */
@@ -50,10 +51,18 @@ export interface Ambush {
   count: number;
   every: number;
   lairs: Lair[];
-  /** The way on stays shut until they are all dead. Absent: he may run past them. */
-  hold?: true;
-  /** With `hold`: the box across the way on, solid until they are all dead (2 m high or more, 0.6 m thick or more). Absent: only the next part waits. */
-  gate?: Zone;
+}
+
+/**
+ * A wall of eggs across a part's way on (the user, 2026-12-29: "a wall of eggs to destroy, the way behind it. Once they
+ * are destroyed, no enemy is left in the room"): the next part is shut while one stands; the brood dies with the last.
+ */
+export interface EggWall {
+  part: Part;
+  /** The box across the way, solid to bodies while an egg stands (2 m high or more, 0.6 m thick or more): nobody goes by between two. */
+  gate: Zone;
+  /** Each egg's own box, `egg` of the world's weak spots (weak/): it stops bodies, shots and sight until it bursts. */
+  eggs: Weak[];
 }
 
 /** A scene played before him in the level, once. */
@@ -74,6 +83,8 @@ export interface CavesDef {
   finds: Find[];
   ambushes: Ambush[];
   scenes: SceneDef[];
+  /** The eggs across the nest's way out. Absent in the tests' caves. */
+  wall?: EggWall;
   /** The evacuation ship in the clearing: the middle of its soles, its yaw (0: its nose to -z), a quarter turn's. Solid as ship.ts has it. */
   ship: { at: Vec3; yaw: number };
   /** Where the ship's radio call reaches him, in the ASCENT, once: at the canyon's mouth, the ship before him. */

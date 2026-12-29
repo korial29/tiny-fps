@@ -13,6 +13,7 @@ import {
   PALACE_ADVICE,
   STREAK_ADVICE,
 } from '../story';
+import { EXILE_TEXT } from '../caves/words';
 import { HOME_TEXT, WELCOME_TEXT, gameText } from '../prologue/words';
 import { CUES, REST, filesOf, sequence, shownAt, spokenBy, voiceOf } from './reading';
 import type { Reading } from './reading';
@@ -37,6 +38,7 @@ const WRITTEN = Object.fromEntries([
     [`intro-${factionKey(r)}`, FACTION_INTRO[r].join('\n')],
     [`home-${factionKey(r)}`, HOME_TEXT[r].join('\n')],
     [`game-${factionKey(r)}`, gameText(r).join('\n')],
+    [`exile-${factionKey(r)}`, EXILE_TEXT[r].join('\n')],
     [`welcome-${factionKey(r)}`, WELCOME_TEXT[r].join('\n')],
     [`offensive-${factionKey(r)}`, OFFENSIVE_ADVICE[r]],
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
@@ -76,6 +78,7 @@ describe('the text in step with the reading', () => {
       expect(voiceOf(`intro-${faction}`)).toBe('intros');
       expect(voiceOf(`home-${faction}`)).toBe('prologue');
       expect(voiceOf(`game-${faction}`)).toBe('prologue');
+      expect(voiceOf(`exile-${faction}`)).toBe('prologue');
     }
     expect(voiceOf('laugh')).toBe('briefings');
   });

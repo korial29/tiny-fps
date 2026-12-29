@@ -1,5 +1,6 @@
 // The words of the caves in the conquest (docs/CAVES.md, 2026-12-28): the page before them and the
-// promotion after them. Typed, with no voice yet.
+// promotion after them. The narrator reads the first (the user, 2026-12-29): scripts/narrator.py holds
+// the same words; change both, then record them again. The promotion is typed, with no voice yet.
 import { ROLE } from '../../../src/shared/kit';
 
 /** The page before the caves, by faction (its class). */

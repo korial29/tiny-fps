@@ -108,13 +108,18 @@ const start = (role: number) => {
   return v;
 };
 
+/** From the first prologue page to the exile's. */
+const toCaves = (v: ReturnType<typeof start>) => {
+  for (const next of ['game', 'intro', 'escape']) {
+    v.go();
+    expect(v.view()).toBe(next);
+  }
+};
+
 describe('a new conquest', () => {
   it.each(FACTIONS)('takes class %i through the caves to the mentor, then the map', role => {
     const v = start(role);
-    for (const next of ['game', 'intro', 'escape']) {
-      v.go();
-      expect(v.view()).toBe(next);
-    }
+    toCaves(v);
     v.go();
     expect(v.games).toHaveLength(1);
     const { options } = v.games[0];
@@ -138,10 +143,10 @@ describe('a new conquest', () => {
     expect(v.view()).toBe('map');
   });
 
-  it('skips the story to the caves, not to the map', () => {
+  it('offers no way round the story (the user, 2026-12-29), which ends on the exile', () => {
     const v = start(ROLE.MARINE);
-    v.click('[data-skip]');
-    expect(v.view()).toBe('escape');
+    expect(v.root.textContent).not.toMatch(/skip the story/i);
+    toCaves(v);
     expect(v.root.textContent).toMatch(/too dangerous, too powerful/);
   });
 
@@ -158,7 +163,7 @@ describe('a new conquest', () => {
 
   it('starts over from the caves’ page, for a faction picked by mistake, and they are still to do', () => {
     const v = start(ROLE.HUNTER);
-    v.click('[data-skip]');
+    toCaves(v);
     v.click('[data-again]');
     expect(v.view()).toBe('level');
     expect(load()).toBeUndefined();
@@ -171,7 +176,7 @@ describe('a new conquest', () => {
 
   it('comes back to the caves after a reload in its middle, or a quit', () => {
     const v = start(ROLE.NINJA);
-    v.click('[data-skip]');
+    toCaves(v);
     v.go();
     expect(v.games).toHaveLength(1);
     // The page is reloaded: the title page's card opens the conquest.
@@ -190,7 +195,7 @@ describe('a new conquest', () => {
 
   it('has the caves won once he is aboard the ship: a page closed or left while it leaves keeps it', () => {
     const v = start(ROLE.HUNTER);
-    v.click('[data-skip]');
+    toCaves(v);
     v.go();
     expect(v.games[0].options.call).toMatchObject({ who: 'Old chief', words: CALL[ROLE.HUNTER] });
     v.games[0].on.aboard();
@@ -204,7 +209,7 @@ describe('a new conquest', () => {
   it('gives a man of rank 2 or more a won match’s XP, and tells no weapon as new', () => {
     saveProfile({ xp: 2000 });
     const v = start(ROLE.MARINE);
-    v.click('[data-skip]');
+    toCaves(v);
     v.go();
     v.end();
     expect(loadProfile().xp).toBe(2075);

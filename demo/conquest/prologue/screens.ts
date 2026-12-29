@@ -72,14 +72,13 @@ export const pageOf = (chapter: Chapter, role: number): Page => {
   }
 };
 
-/** Shows a chapter; `skip`, when given, leaves the story for the caves (docs/CAVES.md), or the map once it is won. */
+/** Shows a chapter: one way on, no skipping the story (the user, 2026-12-29). */
 export const chapterScreen = (
   stage: Stage,
   chapter: Chapter,
   role: number,
   narrator: Narrator,
   onward: () => void,
-  skip?: () => void,
 ) => {
   const { art, label, lines, read, then, ahead, go } = pageOf(chapter, role);
   stage.own(showPicture(stage.frame, label, () => loadStory(art), art));
@@ -88,13 +87,8 @@ export const chapterScreen = (
     narrator.load(then);
   }
   prefetchStory(...ahead);
-  stage.actions.innerHTML =
-    `<button type="button" class="primary" data-go>${go}</button>` +
-    (skip ? '<button type="button" data-skip>Skip the story</button>' : '');
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${go}</button>`;
   const next = cut(onward);
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
-  if (skip) {
-    stage.actions.querySelector('[data-skip]')!.addEventListener('click', cut(skip));
-  }
 };

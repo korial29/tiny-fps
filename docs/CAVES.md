@@ -12,6 +12,8 @@ It is full of xenomorphs, and we look for the surface."
 - **Scripted scenes**: a marine taken by a spider that climbs to his head, screaming; **cinematics** of
   xenomorphs climbing over the ceiling.
 - Xenomorphs attack **on the walls and on the ceiling** too.
+- Before the level, a **pixel art page of the exile**, read by the narrator (`demo/conquest/caves/`, `scripts/narrator.py prologue`);
+  the prologue has **no "Skip the story"** button any more (the user, 2026-12-29).
 - The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
 - Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
   weapon at the end, the harpoon at rank 2.

@@ -19,7 +19,6 @@ import {
   AO_PX,
   AO_RADIUS,
   AO_SAMPLES,
-  AO_STEPS,
   CREASE_BIAS,
   CREASE_BODY,
   CREASE_FACING,
@@ -42,6 +41,10 @@ import {
   TEAM_SAT,
 } from './data';
 import { KIND, NOTHING, OCT } from './gbuffer';
+import { LIGHT_STEPS } from './light';
+import type { Occlusion } from './light';
+
+const TODAY = LIGHT_STEPS.today.ao;
 
 /**
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
@@ -111,6 +114,13 @@ const TAPS = Array.from({ length: AO_SAMPLES }, (_, i) => {
   const r = i % 2 ? 0.5 : 1;
   return `vec2(${f3(Math.cos(a) * r)},${f3(Math.sin(a) * r)})`;
 }).join(',');
+/** `n` taps for an occlusion finer than two steps, on a spiral that covers the ring from 0.4 of the radius out evenly (nearer, AO_FINE leaves little): none falls in line with another, which showed as echoes of an edge. */
+const spiral = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = i * Math.PI * (3 - Math.sqrt(5));
+    const r = Math.sqrt(0.16 + (0.84 * (i + 0.5)) / n);
+    return `vec2(${f3(Math.cos(a) * r)},${f3(Math.sin(a) * r)})`;
+  }).join(',');
 
 /**
  * The soft ambient occlusion (data.ts AO_*), the pixel's colour c darkened toward AO_DARK: its
@@ -123,12 +133,12 @@ const TAPS = Array.from({ length: AO_SAMPLES }, (_, i) => {
  */
 const ao = (
   n: number,
-  even: boolean,
+  { steps, taps, toe }: Occlusion,
 ) => `if(!lf&&d>${f3(AO_NEAR)}&&d<${f3(AO_FADE_FAR)}){vec2 Zs=vec2(textureSize(G,0));vec3 P=normalize(ry(gl_FragCoord.xy,Zs))*d;
 float rp=clamp(${f3(AO_RADIUS)}*Zs.y/(2.*length(Av[2])*d),${f3(AO_PX[0] * n)},${f3(AO_PX[1] * n)}),oc=0.;
-for(int i=0;i<${AO_SAMPLES};i++){ivec2 sq=q+ivec2(round(AK[i]*rp));vec4 b=g(sq);if(b.z<${f3(AO_NEAR)}||floor(b.w)==${KIND.REST}.)continue;
+for(int i=0;i<${taps ?? AO_SAMPLES};i++){ivec2 sq=q+ivec2(round(AK[i]*rp));vec4 b=g(sq);if(b.z<${f3(AO_NEAR)}||floor(b.w)==${KIND.REST}.)continue;
 vec3 v=normalize(ry(vec2(sq)+.5,Zs))*b.z-P;float l=length(v);oc+=max(dot(v,n)/max(l,1e-3)-${f3(AO_BIAS)},0.)*clamp(1.-l*${f3(1 / AO_RADIUS)},0.,1.)*smoothstep(${f3(AO_FINE[0])},${f3(AO_FINE[1])},l);}
-float ao=clamp(oc*${f3(AO_GAIN / AO_SAMPLES)},0.,1.)*(1.-smoothstep(${f3(AO_FADE_NEAR)},${f3(AO_FADE_FAR)},d));${even ? '' : `ao=floor(ao*${AO_STEPS}.+.5)/${AO_STEPS}.;`}
+float ao=clamp(oc*${f3(AO_GAIN / (taps ?? AO_SAMPLES))},0.,1.)*(1.-smoothstep(${f3(AO_FADE_NEAR)},${f3(AO_FADE_FAR)},d));${toe ? `ao=smoothstep(${f3(toe)},${f3(1 - toe)},ao);` : ''}${steps ? `ao=floor(ao*${steps}.+.5)/${steps}.;` : ''}
 if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(AO_LIT)}));}
 `;
 
@@ -136,16 +146,17 @@ if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(
  * `n`: the picture's fineness (size.ts), 2 in Ultra on a 2x screen, where the creases' steps, the
  * foes' line and the occlusion's bounds are twice as many pixels. `even`: the occlusion without its
  * steps (SceneryShader.evenShade). `bare`: no line on the map's own things (SceneryShader.bareRock);
- * the fighters, the arms and the foliage keep theirs.
+ * the fighters, the arms and the foliage keep theirs. `occ`: the occlusion's numbers (light.ts).
  */
 export const edgesFrag = (
   L: Lines = PIXEL_LINES,
   n = 1,
   even = false,
   bare = false,
+  occ: Occlusion = TODAY,
 ) => `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2],Av[3];uniform float Pw[${FOES}];out vec4 o;
-const vec2 AK[${AO_SAMPLES}]=vec2[${AO_SAMPLES}](${TAPS});
+const vec2 AK[${occ.taps ?? AO_SAMPLES}]=vec2[${occ.taps ?? AO_SAMPLES}](${occ.taps ? spiral(occ.taps) : TAPS});
 vec3 ry(vec2 p,vec2 z){vec2 u=p/z*2.-1.;return Av[0]+u.x*Av[1]+u.y*Av[2];}
 ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),0);}
 vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
@@ -169,7 +180,7 @@ float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d,e
 edge=max(edge,ex);
 vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan * n}:${n})*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&floor(b2.w)==k&&abs(b2.z-b.z)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
-${ao(n, even)}float w=${bare ? `k==${KIND.MAP}.?0.:` : ''}edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
+${ao(n, even ? { ...occ, steps: 0 } : occ)}float w=${bare ? `k==${KIND.MAP}.?0.:` : ''}edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
 o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
 
 /** The pixel mode's lines' program. */
@@ -181,14 +192,15 @@ export const createEdges = (
   epoch: () => number,
   even = false,
   bare = false,
+  occ: Occlusion = TODAY,
 ) => {
   const kept = (frag: string) =>
     keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Pw', 'Ax', 'Av'], epoch, u => {
       gl.uniform1i(u.G, 1);
     });
-  const uses = [kept(even || bare ? edgesFrag(PIXEL_LINES, 1, even, bare) : EDGES_FRAG)];
+  const uses = [kept(edgesFrag(PIXEL_LINES, 1, even, bare, occ))];
   /** The program for a picture of that fineness (edgesFrag()'s n), Ultra's made on its first use. */
-  const at = (n: number) => (uses[n - 1] ??= kept(edgesFrag(PIXEL_LINES, n, even, bare)));
+  const at = (n: number) => (uses[n - 1] ??= kept(edgesFrag(PIXEL_LINES, n, even, bare, occ)));
   /**
    * The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`:
    * the foes' colours, `wides`: the metres beyond which their line is two pixels wide, `axes`: the camera's right and up, `view`: its view rays (marks.ts),

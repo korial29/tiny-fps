@@ -1,0 +1,53 @@
+// The pixel mode's light by variant (options/light.ts, 2026-12-29), one target a map: `wide` out in it,
+// `corner` a room or a lamp-lit corner, `man` a marine at 3 m with his face, from his front:
+// `npm run shots -- --target light-<map> --pixel --dpr 2 --light soft`. `_turn` turns a camera slowly, for a
+// strip of frames (`--frames 12`). Never move a camera: add one under a new name.
+const free = (eye, at, fov = 70) => ({ eye, at, fov });
+/** Turning (degrees a second) and walking aside (metres a second) slowly: the art pixels cross every edge. */
+const turning = cam => ({ ...cam, drift: [0.4, 0, 0.15, 4] });
+
+const scene = (map, man, cams, more = {}) => ({
+  kind: 'map',
+  page: { map, squad: [[...man, 0, 200]], ...more },
+  cams: {
+    ...cams,
+    ...Object.fromEntries(Object.entries(cams).map(([k, c]) => [`${k}_turn`, turning(c)])),
+  },
+  defaults: Object.keys(cams),
+});
+
+export const lightHighline = scene('highline', [16, 27, 217], {
+  wide: free([32, 30, 236], [32, 25.5, 205]),
+  corner: free([33.5, 22, 203.5], [29.5, 22.6, 211.4]),
+  man: free([14.8, 27.7, 219.8], [15.95, 27.3, 217], 26),
+});
+export const lightTranquility = scene(
+  'tranquility',
+  [70, 2, 265],
+  {
+    wide: free([68.6, 1.7, 275], [68.8, 0.8, 262]),
+    corner: free([80, 1.7, 217.5], [74, 2.6, 227], 60),
+    man: free([68.6, 1.7, 268], [69.95, 1.3, 265], 26),
+  },
+  { park: true },
+);
+export const lightLandfall = scene('landfall', [60, 6, 200], {
+  wide: free([60, 6, 236], [58, 1.5, 205]),
+  corner: free([152.3, 7.4, 125], [160, 2.2, 125]),
+  man: free([59.5, 3, 203], [59.95, 2.5, 200], 26),
+});
+export const lightSeraphfall = scene('seraphfall', [40, 18, 180], {
+  wide: free([42, 17.7, 176.5], [42, 21.5, 193]),
+  corner: free([39, 13.7, 127], [38, 13, 108]),
+  man: free([39.5, 17.7, 183], [39.95, 17.3, 180], 26),
+});
+export const lightCaves = scene(
+  'caves',
+  [15.6, 21, 28.4],
+  {
+    wide: free([-6.4, 36.6, 46.6], [10, 36.6, 53], 75),
+    corner: free([4.6, 10.6, -46.2], [20, 12.4, -41], 85),
+    man: free([14.4, 21.7, 31.2], [15.55, 21.3, 28.4], 26),
+  },
+  { mode: 'survival' },
+);

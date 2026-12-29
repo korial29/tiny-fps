@@ -86,6 +86,7 @@ const main = async () => {
       ...(o.palette && { palette: Number(o.palette) }),
       ...(o.pixel && { pixel: true }),
       ...(o.art && { art: o.art }),
+      ...(o.light && { light: o.light }),
       ...(o.dpr && { screen: true }),
       ...(o.aa && { aa: o.aa }),
       ...(o.detail && { detail: o.detail }),

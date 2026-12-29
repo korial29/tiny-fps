@@ -12,7 +12,9 @@ import { createMarks } from './marks';
 import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
+import { lightName } from '../../options/light';
 import { NATIVE, pixelSize } from '../../options/pixel';
+import { LIGHT_STEPS } from './light';
 import { artSize, drawnSize, fineness, grain, native } from './size';
 import { createUpscale } from './upscale';
 import { createTurn, shown as onCanvas } from './turn';
@@ -103,7 +105,7 @@ const upscale = (
 ): Resolve => {
   // Each pass links its program again after a restored context (T.reset()).
   const epoch = () => T.resets;
-  const edges = createEdges(gl, epoch, even, bare);
+  const edges = createEdges(gl, epoch, even, bare, LIGHT_STEPS[lightName()].ao);
   const pass = createUpscale(gl, epoch);
   // Both linked as the mode comes on: the lines where a set can have a G-buffer (build()).
   if (gl.getExtension('EXT_color_buffer_float')) {
@@ -209,7 +211,10 @@ export const pixel = (
     // In Ultra one art pixel to each of the card's own (`px` across).
     T.picture = on ? (w, h, px) => picture(w, h, native(w, h) ? w / px : grain()) : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn, P.even, P.bare) : undefined);
-    P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
+    P.pix ??= [
+      (frag, def) => twin(bands(frag, def, LIGHT_STEPS[lightName()].cel)),
+      [...NAMES, ...BAND_NAMES],
+    ];
     // Both at once: the twins the first frame draws with are linked here, behind the loading bar.
     const { clientWidth: cw, clientHeight: ch } = gl.canvas as HTMLCanvasElement;
     const more = on && fineness(native(cw, ch)?.[0] ?? 0, cw) > 1;

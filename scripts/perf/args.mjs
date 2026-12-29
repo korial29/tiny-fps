@@ -58,6 +58,7 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         the base always plays, so the numbers hold without the flag
   --shadows <level>     the sun's shadows on the branch (?shadows=): fine (default, the game's own) or standard, the
                         monkey's too; the base plays the same (a build from before the option its own)
+  --light <name>        with --monkey, a trial of the pixel mode's light (?light=, options/light.ts): moderate or soft
   --game <mode>         the game mode the match plays (ctf, survival, deathmatch, zone, assassination, escort;
                         default ctf); its base numbers are cached apart
   --champion            Rules.champion = 3 as in conquest: the first foe bot is gold with his health bar
@@ -118,6 +119,8 @@ export const AA_NAMES = ['base', 'fxaa', 'msaa2', 'msaa4', 'smaa'];
 export const SHADOW_NAMES = ['standard', 'fine'];
 /** The game's own (levels.ts SHADOW_DEFAULT), what players see. */
 export const SHADOW_LEVEL = 'fine';
+/** The trial lights of the pixel mode (src/client/options/light.ts LIGHTS). */
+export const LIGHT_NAMES = ['today', 'moderate', 'soft'];
 
 /** A grain the Options tab offers (options/pixel.ts PIXEL_SIZES), else `fallback` when none is given. */
 const grain = (v, fallback) => {
@@ -288,6 +291,7 @@ export const settle = o => {
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     aa: o.aa === undefined ? 'base' : list(o.aa, AA_NAMES, 'anti-aliasing')[0],
     shadows: o.shadows === undefined ? SHADOW_LEVEL : list(o.shadows, SHADOW_NAMES, 'shadows')[0],
+    light: o.light === undefined ? undefined : list(o.light, LIGHT_NAMES, 'light')[0],
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),

@@ -1,10 +1,12 @@
 // The monkey test of `npm run perf -- --monkey` (docs/PERFORMANCE.md, "Monkey testing"): its seeded plan,
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
+import { LIGHTS } from '../../src/client/options/light.ts';
 import { SHADOW_DEFAULT, SHADOW_LEVELS } from '../../src/client/render/cascade/levels.ts';
 import {
   ARENA_MODES,
   HOLDER_NAMES,
+  LIGHT_NAMES,
   SHADOW_LEVEL,
   SHADOW_NAMES,
   parseArgs,
@@ -400,5 +402,17 @@ describe("tactics monkey (the commander's view)", () => {
     expect(settle(parseArgs(['--monkey', '--game', 'tactics', '--maps', 'landfall'])).game).toBe(
       'tactics',
     );
+  });
+});
+
+describe('--light (2026-12-29)', () => {
+  it('names a trial light to the page and to the replay, and none unless told', () => {
+    expect(LIGHT_NAMES).toEqual([...LIGHTS]);
+    expect(settle(parseArgs(['--monkey'])).light).toBeUndefined();
+    const { light } = settle(parseArgs(['--monkey', '--light', 'soft']));
+    const o = { url: '', map: 'landfall', game: 'ctf', seed: 1, t: 10, pixel: true, art: 1 };
+    expect(pageUrl(o)).not.toContain('light');
+    expect(pageUrl({ ...o, light })).toMatch(/&light=soft$/);
+    expect(replayCmd({ ...o, light })).toMatch(/--to 12 --light soft$/);
   });
 });

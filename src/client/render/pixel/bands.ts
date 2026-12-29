@@ -19,6 +19,8 @@
 import type { WorldDef } from '../../../shared/world';
 import { CAUSTIC_TINT } from '../../landfall/data';
 import { NOTHING } from './gbuffer';
+import { PIXEL_CEL } from './light';
+import type { Cel, Fine } from './light';
 import {
   DITHER,
   HAZE_K,
@@ -142,29 +144,30 @@ export const depthStep = (d: number, n = 0) =>
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
-/**
- * The cel shading's numbers: the pixel mode's (data.ts BANDS, BAND_LIFT, BAND_SHADOW).
- */
-export interface Cel {
-  bands: number;
-  lift: number;
-  shadow: number;
-}
-export const PIXEL_CEL: Cel = { bands: BANDS, lift: BAND_LIFT, shadow: BAND_SHADOW };
-
 /** The uniforms the bands add: the camera's forward along the ground and the picture's fineness (marks.ts). */
 export const BAND_NAMES = ['Fh', 'Fi'];
 
+/**
+ * A floor for the finer lights (Cel.fine): with `blend`, each step's edge smoothed over the last pixel
+ * before it (pxw()), and no step where a pixel spans more than one, rather than a shimmer of them.
+ */
+const floorOf = (cel: Cel) => (cel.fine?.blend ? 'pxw' : 'floor');
+const SMOOTH_FLOOR = `float pxw(float x){float i=floor(x);return i+clamp((x-i-1.)/clamp(fwidth(x),1e-4,1.)+1.,0.,1.);}
+`;
+
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
-const HEAD = (sky: number, { bands: n, lift }: Cel) =>
-  `uniform vec3 Fh;
+const HEAD = (sky: number, cel: Cel) => {
+  const { bands: n, lift, fine } = cel;
+  const fl = floorOf(cel);
+  const up = fine?.ambient ?? AMBIENT_STEPS;
+  return `uniform vec3 Fh;
 #ifdef FINE
 uniform float Fi;
 #endif
-${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
-float pxb(float s){return clamp(floor(s*${n - 1}.+${Number.isInteger(lift) ? `${lift}.` : lift}),0.,${n - 1}.)/${n - 1}.;}
+${DITHER}${fine?.blend ? SMOOTH_FLOOR : ''}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
+float pxb(float s){${fine ? `s*=${f(fine.gain)}*smoothstep(0.,${f(fine.toe)},s);` : ''}return clamp(${fl}(s*${n - 1}.+${Number.isInteger(lift) ? `${lift}.` : lift}),0.,${n - 1}.)/${n - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
-float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
+float pxa(float h){float q=${fl}(h*${up}.+.5)/${up}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
 vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT * HUE_WARM)}),t);}
 float pxf(float k){return floor(k*${FOG_STEPS}.+.5)/${FOG_STEPS}.;}
 ${
@@ -174,6 +177,7 @@ float pxq(vec3 d){float a=dot(Fh,Fh)>.25?dot(d,Fh):length(d.xz),h=a>1e-3?d.y*inv
 `
     : ''
 }`;
+};
 
 /**
  * The runners' fill (FLESH, the bodies' program; FILL_*): a key from the camera (V) raised and set
@@ -182,10 +186,17 @@ float pxq(vec3 d){float a=dot(Fh,Fh)>.25?dot(d,Fh):length(d.xz),h=a>1e-3?d.y*inv
  * silhouette's edge, a pixel or two at this size, which the outline takes already; a key from the
  * camera's side turns the shadow side into planes, as the demo's marine.
  */
-const FILL_LIGHT = `#ifdef FLESH
-{vec3 fd=normalize(V+vec3(0,${f(FILL_UP)},0)+${f(FILL_SIDE)}*vec3(-Fh.z,0,Fh.x));lq+=y*X*${f(FILL)}*(1.-pt)*min(floor(max(dot(n,fd),0.)*${FILL_BANDS}.),${FILL_BANDS - 1}.)/${FILL_BANDS - 1}.;}
+/* A finer light's (Cel.fine): the same slope and top as those three steps, cut into its own. */
+const FILL_LIGHT = (cel: Cel) => {
+  const m = (cel.fine?.fill ?? FILL_BANDS) - 1;
+  const steps = cel.fine
+    ? `clamp(${floorOf(cel)}(dot(n,fd)*${f(1.5 * m)}+${f(0.5 - 0.25 * m)}),0.,${m}.)`
+    : `min(floor(max(dot(n,fd),0.)*${FILL_BANDS}.),${m}.)`;
+  return `#ifdef FLESH
+{vec3 fd=normalize(V+vec3(0,${f(FILL_UP)},0)+${f(FILL_SIDE)}*vec3(-Fh.z,0,Fh.x));lq+=y*X*${f(FILL)}*(1.-pt)*${steps}/${m}.;}
 #endif
 `;
+};
 
 /** The fill's share (FILL_LIGHT) on a normal facing it by `f` (0 to 1), in the sun's band t. */
 export const fill = (f: number, t: number) =>
@@ -205,6 +216,18 @@ lq=mix(lq,(l-su)*(k>0.?1.:${f(SKIN_DIM)})+y*X*((k>1.?${f(SKIN_PLANES[2])}:k*${f(
 #endif
 `;
 
+/**
+ * They in a finer light (Cel.fine): the lit plane in two along the same cosine, so that no edge crosses
+ * another; or, with `blend`, all three run into each other.
+ */
+const SKIN_FINE = ({ skin, blend }: Fine) => `#ifdef FLESH
+float ks=max(kb,sc);if(ks>0.){float un=n.y+2.*pn+${f(SKIN_UNDER)},ku=${
+  blend ? 'smoothstep(-.15,.15,un)' : 'step(0.,un)'
+},kl=${blend ? `smoothstep(0.,${f(skin)},pn)` : `.5*(step(${f(SKIN_LIT)},pn)+step(${f(skin)},pn))`};
+lq=mix(lq,(l-su)*mix(${f(SKIN_DIM)},1.,ku)+y*X*(mix(${f(SKIN_PLANES[1])}*ku,${f(SKIN_PLANES[2])},kl)+wr)/(1.+wr),ks);if(ks>.5)pt=(ku+kl)/3.;}
+#endif
+`;
+
 /** The skin's plane (SKIN_LIGHT) at the cosine `d` to the sun, the true normal's height `h` and the shadow `sv`: 0 an underside, 1 the shadow side, 2 lit. */
 export const skinPlane = (d: number, h: number, sv = 1) => {
   const pn = Math.max(d, 0) * sv;
@@ -216,18 +239,25 @@ export const skinPlane = (d: number, h: number, sv = 1) => {
  * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
  * light, tinted, over the old. A glow (g) keeps its colour.
  */
-const LIGHT_BANDS = ({ bands: n, shadow }: Cel) =>
-  `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(shadow)}+${f(1 - shadow)}*pt)+su*min(pt/max(pn,1e-4),4.);
-${FILL_LIGHT}${SKIN_LIGHT}pxt=pt*${n - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
+/* A finer light has more bands than BAND_WRITE's two bits: the nearest of BANDS there. */
+const LIGHT_BANDS = (cel: Cel) => {
+  const { bands: n, shadow, fine } = cel;
+  const index = fine ? `floor(pt*${BANDS - 1}.+.51)` : `pt*${n - 1}.`;
+  return `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(shadow)}+${f(1 - shadow)}*pt)+su*min(pt/max(pn,1e-4),4.);
+${FILL_LIGHT(cel)}${fine ? SKIN_FINE(fine) : SKIN_LIGHT}pxt=${index};c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
+};
 
 /**
  * After LIGHT_BANDS: what glows on the map (g over a twentieth, not the glows of what moves, layer
  * -2 and under, which are flat colours already) banded, each channel rounded to GLOW_STEPS steps
  * an octave: Seraphfall's lava and its basalt's cracks.
  */
-const GLOW_BANDS = `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${GLOW_STEPS}.+.5)/${GLOW_STEPS}.);
+const GLOW_BANDS = ({ fine }: Cel) => {
+  const n = fine?.glow ?? GLOW_STEPS;
+  return `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${n}.+.5)/${n}.);
 `;
+};
 
 /**
  * At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour.
@@ -339,7 +369,7 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>, ce
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky, cel)}`)
-    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS(cel) + GLOW_BANDS + PIXEL_LIGHT)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS(cel) + GLOW_BANDS(cel) + PIXEL_LIGHT)
     .replace(
       PIXEL_OUT,
       FOG_BANDS + (def.altar ? SPIRIT_DOOR : '') + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE,

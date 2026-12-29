@@ -37,7 +37,7 @@ import { poolsAt } from '../../shared/infiltration/pools';
 import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
 import { playerKit } from '../../shared/caves/kit';
-import { buffet, comes } from '../../shared/caves/land';
+import { buffet, comes, settle } from '../../shared/caves/land';
 import { eggsOf, frozen, gatesOf, takeCaves } from '../../shared/caves/state';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -234,9 +234,7 @@ export const createPredictor = (
     if (armed) {
       tide.next();
       wind = wind && passed(wind);
-      if (world.caves) {
-        comes(world.caves);
-      }
+      comes(world);
     }
   };
   const driving = (): boolean => !!car && own?.mode === MODE.RIDE && car.driver === id;
@@ -495,6 +493,7 @@ export const createPredictor = (
       takeWeak(world, s.sneak?.weak ?? eggsOf(s.caves));
       // And how far he is in the caves, which they move on again.
       takeCaves(world.caves, s.caves);
+      settle(world);
       const me = s.players.find(p => p.id === id);
       if (!me) {
         return;

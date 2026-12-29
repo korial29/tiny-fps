@@ -237,7 +237,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (!man || room.ctf.survived) {
     return;
   }
-  comes(state);
+  comes(room.world);
   warn(room, players);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;

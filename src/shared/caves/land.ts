@@ -4,14 +4,39 @@
 import { TICK_HZ } from '../constants/core';
 import { f32, len } from '../physics/maths';
 import type { PlayerState } from '../types';
+import { setSolid } from '../world';
+import type { World } from '../world';
 import { LAND, WASH } from './data';
 import type { CavesState } from './state';
 
+/** Which of a world's brushes are the ship's (Brush.lands), and whether they are in its grid: as built, they are. */
+const ships = new WeakMap<World, { all: number[]; solid: boolean }>();
+
+/** The ship's boxes stop bodies and shots from its touch-down on: before it, its place is the clearing's air. */
+export const settle = (w: World): void => {
+  const s = w.caves;
+  if (!s) {
+    return;
+  }
+  let ship = ships.get(w);
+  if (!ship) {
+    ship = { all: w.def.brushes.flatMap((b, i) => (b.lands ? [i] : [])), solid: true };
+    ships.set(w, ship);
+  }
+  const solid = s.called && s.came >= LAND.TOUCH;
+  if (ship.solid !== solid) {
+    ship.solid = solid;
+    ship.all.forEach(i => setSolid(w, i, solid));
+  }
+};
+
 /** One tick more since the call, after his steps: the host's, and his page's after each of his. */
-export const comes = (s: CavesState): void => {
-  if (s.called && s.came < LAND.LONG) {
+export const comes = (w: World): void => {
+  const s = w.caves;
+  if (s?.called && s.came < LAND.LONG) {
     s.came++;
   }
+  settle(w);
 };
 
 /** Whether it stands with its ramp down. */

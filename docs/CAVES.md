@@ -165,7 +165,7 @@ As built:
   of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
   `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
   go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
-  (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
+  (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. The dust is fine grains on the painted layer (-2), at most 10,000 vertices with the grass, not the smoke's layer (-3), which the pixel mode draws solid from a fifth of opacity on. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
@@ -177,6 +177,8 @@ As built:
   quarter turn's; `CavesDef.call` the box from the canyon's first look at the sky to its mouth, from all of which but its north side's pillar the landing is in view;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
   `glade.test.ts` runs each class up the ramp.
+  They are in the grid from the touch-down on (`Brush.lands`, `land.ts` `settle()`, the host's and the page's): until then a
+  shot goes through the empty place.
 - As it lands and waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.

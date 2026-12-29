@@ -40,10 +40,7 @@ export interface CavesState extends Omit<CavesWire, 'eggs'> {
 }
 
 /** A new world's, at the first part with nothing found; undefined on every other map. */
-export const cavesOf = (
-  def: WorldDef,
-  wall: readonly WeakState[] = [],
-): CavesState | undefined =>
+export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesState | undefined =>
   def.caves && {
     def: def.caves,
     wall,

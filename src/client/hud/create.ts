@@ -358,6 +358,10 @@ export const createHud = (
       // At once: the screen opens on static, not on a clear face.
       tune(last);
     },
+    hush() {
+      clearTimeout(radio);
+      one('label').hidden = true;
+    },
     feed([a, at], [b, bt], how, arm) {
       const li = document.createElement('li');
       const name = (n: string, t: number) => {

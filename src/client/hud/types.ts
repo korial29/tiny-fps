@@ -198,6 +198,8 @@ export interface Hud {
    * `words`, what he says, stand beside the screen meanwhile.
    */
   comm(name: string, team: number, s: number, face?: CanvasImageSource, words?: string): void;
+  /** The radio's screen gone at once: a cinematic starts. */
+  hush(): void;
   /**
    * The rover: `act` is what E does now ('drive', 'ride', 'get out', GLORY_ACT which pulses; '' hides the prompt), and
    * `speed` the km/h shown at the wheel, where the gun and the crosshair then hide; undefined off it.

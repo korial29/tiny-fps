@@ -373,7 +373,7 @@ export const play = (
       ? {
           coach: () => {
             const at = s.match?.caves;
-            caller?.(at);
+            caller?.(at, boarded(world.caves));
             const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
             return at && !boarded(world.caves)
               ? coach(at, predictor.me(1), ctl.keys, cls)

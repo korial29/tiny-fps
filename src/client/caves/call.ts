@@ -11,11 +11,11 @@ export const CALL_SECS = 6;
 
 /** What the call goes out on. */
 export interface Line {
-  hud: Pick<Hud, 'comm'>;
+  hud: Pick<Hud, 'comm' | 'hush'>;
   audio: Pick<Audio, 'load' | 'radio'>;
 }
 
-/** Sees each frame's caves and calls when the host does; one that was made before the page joined is not said again. */
+/** Sees each frame's caves and calls when the host does; one that was made before the page joined is not said again; none goes on once he is `aboard`. */
 export const createCall = ({ who, words, face, voice }: RadioCall, { hud, audio }: Line) => {
   let his: CanvasImageSource | undefined;
   face?.then(
@@ -30,7 +30,8 @@ export const createCall = ({ who, words, face, voice }: RadioCall, { hud, audio 
     void audio.load(voice.sprite);
   }
   let had = true;
-  return (now: CavesWire | undefined) => {
+  let gone = false;
+  return (now: CavesWire | undefined, aboard = false) => {
     if (!now) {
       return;
     }
@@ -41,5 +42,9 @@ export const createCall = ({ who, words, face, voice }: RadioCall, { hud, audio 
       }
     }
     had = now.called;
+    if (aboard && !gone) {
+      gone = true;
+      hud.hush();
+    }
   };
 };

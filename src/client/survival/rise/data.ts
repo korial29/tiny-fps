@@ -8,6 +8,8 @@ import { JOINT as J } from '../../rig';
  */
 export const LAID_HIPS = 0.14;
 export const LAID_TILT = Math.PI / 2;
+/** Seconds a man taken on his feet falls in, before he lies there and rises (2026-12-29: he snapped to the floor). */
+export const FELL = 0.4;
 
 /** Seconds into the rise a finger twitches at and takes, and how far it curls. */
 export const TWITCH = { at: 0.42, over: 0.32, curl: 0.4 };

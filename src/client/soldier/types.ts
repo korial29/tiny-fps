@@ -201,11 +201,15 @@ export interface Runner {
   knelt?: Pose;
   /** Down: the pose as last drawn, lying, which a zombie rising from the body gets up from. */
   laid?: Pose;
+  /** Up: the pose as last drawn, which one taken before he was down falls from (survival/rise/rouse.ts). */
+  stood?: Pose;
   /** Drawn with no weapon in hand: a survival crawler's kill, its corpse and its zombie (disarm.ts). */
   empty?: boolean;
   /** A zombie rising from a man's body: its progress, 0 lying to 1 up (survival/rise/), and that body as last drawn. */
   rise?: number;
   corpse?: Pose;
+  /** The standing pose that body still falls from, for its first moment. */
+  felled?: Pose;
   /**
    * The fists' execution (feast.ts pummel()): its killer's ticks into the lock, smoothed between
    * snapshots and running on past it after the kill, and his victim as last drawn; its victim's

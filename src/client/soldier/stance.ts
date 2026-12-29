@@ -313,6 +313,7 @@ export const stance = (
   const feeds = steps !== CELL_STEPS;
   const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
   r.laid = p.down ? pose : undefined;
+  r.stood = p.down ? r.stood : pose;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

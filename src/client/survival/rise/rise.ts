@@ -6,9 +6,9 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { RISE_STEP } from '../../../shared/protocol/constants';
 import { RISE, RISE_PHASES } from '../../../shared/survival/crawler/data';
 import { kit } from '../../classes/kit';
-import { add, sub } from '../../mesh';
+import { add, mix, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { RESTS, axis, mul, turn } from '../../rig';
+import { RESTS, axis, mul, slerp, turn } from '../../rig';
 import type { Pose } from '../../rig';
 import { ease } from '../../shape/ease';
 import { LAID_HIPS, LAID_TILT, LEAD, PRESSED, PRESS_CURL, TWITCH } from './data';
@@ -42,6 +42,15 @@ export const laid = (p: Pose): Pose => {
   const rot = p.rot.slice();
   rot[0] = mul(axis([1, 0, 0], LAID_TILT), p.rot[0]);
   return { ...p, hips: [p.hips[0], LAID_HIPS - r0[1], p.hips[2]], rot };
+};
+
+/** The standing pose `p` on its way down to laid(), `u` from 0 to 1, faster and faster. */
+export const falling = (p: Pose, u: number): Pose => {
+  const down = laid(p);
+  const k = u * u;
+  const rot = p.rot.slice();
+  rot[0] = slerp(p.rot[0], down.rot[0], k);
+  return { ...p, hips: mix(p.hips, down.hips, k), rot };
 };
 
 /** Seconds into the rise at its share `k`. */

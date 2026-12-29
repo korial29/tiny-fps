@@ -108,6 +108,30 @@ describe('the marine across the chasm', () => {
     setKin([]);
   });
 
+  it('falls in 0.4 s when it is cut while he still stands, not in one frame', () => {
+    const act = castOf(
+      world.def.caves!.scenes.find(c => c.kind === 'latched')!,
+      world,
+    );
+    for (let t = 0; t < T.grab + 0.5; t += 1 / FPS) {
+      act.draw({ v: [], pieces: [], eye: [-5, 5.4, 22.4], t, dt: 1 / FPS });
+    }
+    setKin([{ id: 9, kind: KIND.ZOMBIE, of: TAKEN.body }]);
+    const r = {} as Runner;
+    const hips: number[] = [];
+    for (let k = 0; k < 40; k++) {
+      rouse(r, { id: 9, rise: 180 - k } as PlayerState, 1 / FPS, new Map());
+      hips.push(r.corpse!.hips[1]);
+    }
+    setKin([]);
+    const falls = hips.slice(1).map((y, i) => hips[i] - y);
+    expect(hips[0] - hips[39]).toBeGreaterThan(0.6);
+    expect(Math.max(...falls)).toBeLessThan(0.1);
+    // Down after 0.4 s, and still from there.
+    expect(hips[25]).toBeCloseTo(hips[39], 5);
+    expect(hips[18]).toBeGreaterThan(hips[39] + 0.1);
+  });
+
   it('lights him by the torch on his chest, less under the crawler, out by the end', () => {
     const { act } = played('latched', [8.4, 4.7, 25.4]);
     const bright = (t: number) => act.light!(t)?.color[0] ?? 0;

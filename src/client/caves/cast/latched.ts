@@ -64,7 +64,7 @@ const RGB = [1, 1, 1];
 
 export const createLatched = (world: World): Act => {
   castKin(KIN);
-  leaveBody(TAKEN.body, undefined);
+  leaveBody(TAKEN.body, {});
   const looks = new Map<number, Choice>([
     [HOST, HOST_LOOK],
     [RISER, HOST_LOOK],
@@ -154,7 +154,8 @@ export const createLatched = (world: World): Act => {
       arms.animate(book, crowd, dt, world, undefined, [], undefined, looks);
       const r = book.get(HOST)!;
       r.pin = pinAt(t);
-      leaveBody(TAKEN.body, r.laid);
+      // Cut while he still stands, the room's own falls from there.
+      leaveBody(TAKEN.body, r.laid ? { laid: r.laid } : { stood: r.stood });
       fire(man, t, leech, tracer);
       const climbs = t >= T.grab && t < T.latch;
       const horde = hordeOf();

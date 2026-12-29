@@ -162,8 +162,12 @@ describe.each(KINDS)('the $name ship’s legs', ({ role, kind, hull }) => {
       for (const t of steps(f.touch - 0.2, f.to, 0.02)) {
         feet(f.at(t).gear).forEach(({ at, low }, i) => {
           const off = Math.hypot(Math.abs(at[0]) - joints.ankle[0], Math.abs(at[2]) - joints.z);
-          if (low < 1e-4 && off > 1e-3) slid.push(`${i} by ${off} at ${t}`);
-          if (t > f.touch + 0.25 && low > 2e-3) slid.push(`${i} up ${low} at ${t}`);
+          if (low < 1e-4 && off > 1e-3) {
+            slid.push(`${i} by ${off} at ${t}`);
+          }
+          if (t > f.touch + 0.25 && low > 2e-3) {
+            slid.push(`${i} up ${low} at ${t}`);
+          }
         });
       }
       expect(slid).toEqual([]);

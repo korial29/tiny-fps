@@ -28,8 +28,8 @@ export const pixelsOf = (face?: CanvasImageSource): Uint8ClampedArray => {
     if (!g) {
       return pixelsOf();
     }
-    // A class's tile (cast/tile.ts) is smaller than the screen: blown up in square blocks.
-    g.imageSmoothingEnabled = false;
+    // A class's tile (cast/tile.ts, 128 px) is blown up one and a half times: smoothed, as square blocks
+    // would be of uneven sizes. A face drawn at load has the screen's size and stays as it is.
     g.drawImage(face, 0, 0, COMM, COMM);
     px = g.getImageData(0, 0, COMM, COMM).data;
     read.set(face, px);

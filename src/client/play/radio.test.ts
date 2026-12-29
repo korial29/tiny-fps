@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ART_SIZE } from '../hud/cast/tile';
 import { ROLE } from '../../shared/kit';
 import { ROOFTOPS } from '../../shared/map';
 import { spawn } from '../../shared/physics';
@@ -140,6 +141,6 @@ describe('the radio over the renderer', () => {
     radio.frame(0, [spawn(2, ROOM, 1)], roster, colors, names);
     expect(gl.calls).toEqual([]);
     expect(comm).toHaveBeenCalledExactlyOnceWith('p2', 0, 1, expect.any(HTMLCanvasElement));
-    expect((comm.mock.calls[0][3] as HTMLCanvasElement).width).toBe(64);
+    expect((comm.mock.calls[0][3] as HTMLCanvasElement).width).toBe(ART_SIZE);
   });
 });

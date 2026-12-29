@@ -291,7 +291,7 @@ describe('the character screen', () => {
     vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((kind: string) =>
       kind == '2d'
         ? {
-            createImageData: () => ({ data: new Uint8ClampedArray(64 * 64 * 4) }),
+            createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
             putImageData() {},
             fillRect() {},
           }
@@ -329,7 +329,7 @@ describe('the character screen', () => {
     vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((kind: string) =>
       kind == '2d'
         ? {
-            createImageData: () => ({ data: new Uint8ClampedArray(64 * 64 * 4) }),
+            createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
             putImageData() {},
             fillRect() {},
           }

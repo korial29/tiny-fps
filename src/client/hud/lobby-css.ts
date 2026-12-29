@@ -15,7 +15,9 @@ export const CSS =
   `.tl button{flex:1 1 0;min-height:0;max-height:150px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:clamp(10px,1.3cqw,18px);align-items:center;padding:8px 10px 8px 8px;text-align:left;` +
   `border-color:#26323e;background:#0f161e;transition:border-color .15s,background .15s}` +
   `.tl button:hover{border-color:#3a4a5a;background:#141e28}.tl [aria-checked=true],.tl [aria-checked=true]:hover{border-color:#f7782a;box-shadow:0 0 0 1px #f7782a;background:linear-gradient(90deg,#f7782a2a,#0f161e 70%)}` +
-  `.tl canvas{grid-row:span 2;height:100%;max-height:min(132px,9cqw);aspect-ratio:1;border-radius:10px;image-rendering:pixelated;background:radial-gradient(#26323e,#0d141c)}` +
+  `.tl canvas{grid-row:span 2;height:100%;max-height:min(128px,8.9cqw);aspect-ratio:1;border-radius:10px;image-rendering:pixelated;background:radial-gradient(#26323e,#0d141c)}` +
+  // A tile (cast/tile.ts, 128 px) shows at its own size; on a narrower page, shrunk, it is smoothed: pixelated would drop rows.
+  `@container (max-width:1438px){.tl canvas{image-rendering:auto}}` +
   `.tl b{align-self:end;font-size:clamp(15px,min(3.4vh,2cqw),28px);font-weight:800;color:#fff}.tl small{align-self:start;font-size:clamp(12px,min(2vh,1.25cqw),16px);color:#8d9aa7}` +
   `.look{display:grid;gap:clamp(8px,1.5vh,14px);padding:clamp(10px,1.8vh,18px) 14px;border:1px solid #26323e;border-radius:12px;background:#0b1117}.look[hidden],.look [hidden]{display:none}` +
   `.look>div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}.look h4{margin:0}.look [role=radiogroup]{display:flex;flex-wrap:wrap;gap:5px}` +

@@ -2,7 +2,7 @@
 // of a player who came once the match ran.
 
 /** The side of a tile's pixel art, in its own pixels. */
-export const ART_SIZE = 64;
+export const ART_SIZE = 128;
 
 /** Paints `picture` of cast-art.ts, its letters read in `keys`, into the ART_SIZE square canvas of `g`. */
 export const paintTile = (

@@ -37,6 +37,7 @@ import { ARM_SPAN } from './data/muscle';
 import { hideAt } from './model/hide';
 import { onSection } from './model/limb';
 import { muscledArms } from './model/muscle';
+import { seated } from './seat';
 
 export const bell = (x: number) => Math.exp(-x * x);
 /** How far ahead the front of the shoulder stands at `p` (GROOVE), and how much of it is the groove's. */
@@ -78,7 +79,7 @@ export function* marineBuild(
   /** His zombie's talons, grown and not yet, vertex for vertex: apart from his hands. */
   claws: [number[], number[]] = [[], []],
 ): Slices<number[]> {
-  const base = yield* bodied([0, 1, 3][lod]);
+  const base = seated(yield* bodied([0, 1, 3][lod]), [0, 1, 3][lod]);
   yield;
   const points: Vec3[] = [];
   const facing: Vec3[] = [];

@@ -32,10 +32,12 @@ export const MODES = ['pixel'];
 
 /** The grain counted, set in the URL (?art=1 is Fine; options/pixel.ts PIXEL_SIZES), not left to a default. */
 export const ART = 1;
+/** The sun's shadows counted (?shadows=), the game's default, set in the URL as the grain is. */
+export const SHADOWS = 'fine';
 
 /** The frozen page of `map` in render `mode` on the server at `url` (pixel art at the Fine grain). */
 export const countersUrl = (url, map, mode) =>
-  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=${ART}&counters=1&aa=base`;
+  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=${ART}&counters=1&aa=base&shadows=${SHADOWS}`;
 
 /** The table in counters.data.ts's shape, `measured` being { mode: { 'map.spot': counts } }. */
 export const tableSource = measured =>

@@ -23,6 +23,8 @@ import {
   ARC_RATE,
   ARC_SHORT,
   ARC_SKIP,
+  LINE_POINTS,
+  POMMEL,
 } from './data';
 
 /** Appends arcs of lightning flickering along the blade at the clock `t` (s): a few zigzags of thin crossed ribbons, each new every 1 / ARC_RATE s (data.ts). */
@@ -58,6 +60,12 @@ export const arcs = (out: Out, at: Vec3, [r, u, f]: Vec3[], t: number, lod: numb
   lit(out, from, 1);
 };
 
+/** The middle of the sword from the pommel to the point, as a strip of points: its shadow where the blade lies edge-on to the sun (Draw.l). */
+const LINE = Array.from({ length: LINE_POINTS }, (_, i) => {
+  const f = -POMMEL + ((TIP + POMMEL) * i) / (LINE_POINTS - 1);
+  return [0, bend(Math.max(f, BASE)), -f, 0, 1, 0, 0, 0, 0, 0];
+}).flat();
+
 /**
  * Appends the katana with its right-hand grip at `at`, axes `[right, up, forward]`, `k` times its
  * size; with the clock `t` (s) it crackles, once its glow is all on (`light`, 0 off to 1).
@@ -82,6 +90,7 @@ export const sword = (
       q,
       t: at,
       k,
+      l: mesh('katana line', o => place(o, LINE, ORIGIN, axes(ID), [0, 0, 0], 1)),
     });
   } else {
     place(out, katana(lod), at, ax, [0, 0, 0], k);

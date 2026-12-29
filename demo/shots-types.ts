@@ -50,6 +50,8 @@ export type Cam =
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
 export type Fly = {
+  /** A free camera (`eye`, `at`) going at this speed from the reset: metres a second along x, y and z, and degrees a second to the left. */
+  drift?: [number, number, number, number];
   /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
   jarl?: number;
   /** The runner is the Dreadnought in this of its looks (shots-dread.ts; dread/state.ts LOOKS). */
@@ -277,6 +279,8 @@ export type Config = {
   aa?: Aa;
   /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks): High when absent. */
   detail?: Detail;
+  /** The sun's shadows (Renderer.shadows(), render/cascade/): none keeps the standard ones; the harness asks for fine unless told. */
+  shadows?: 'standard' | 'fine';
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
   /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USAGE, outDir, parseArgs, parseKeys } from './args.mjs';
+import { USAGE, outDir, parseArgs, parseKeys, shadowsOf } from './args.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { Browser } from './chrome.mjs';
 import { isDirty, shortSha } from './git.mjs';
@@ -75,37 +75,24 @@ const main = async () => {
   // a game mode's variant of the map (`mode`); the runner's colour (`color`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
   // an anti-aliasing mode (`aa`); the pixel mode's quality (`art`); a page of 2 device pixels a CSS
   // pixel, captured as the screen shows it (`dpr`).
-  const target =
-    base &&
-    (o.move ||
-      o.mode ||
-      o.color ||
-      o.seed ||
-      o.palette ||
-      o.pixel ||
-      o.art ||
-      o.dpr ||
-      o.pin ||
-      o.aa ||
-      o.detail)
-      ? {
-          ...base,
-          page: {
-            ...base.page,
-            ...(o.move && { move: o.move }),
-            ...(o.mode && { mode: o.mode }),
-            ...(o.color && { color: o.color }),
-            ...(o.seed && { seed: Number(o.seed) }),
-            ...(o.palette && { palette: Number(o.palette) }),
-            ...(o.pixel && { pixel: true }),
-            ...(o.art && { art: o.art }),
-            ...(o.dpr && { screen: true }),
-            ...(o.aa && { aa: o.aa }),
-            ...(o.detail && { detail: o.detail }),
-            ...(o.pin && { pin: o.pin }),
-          },
-        }
-      : base;
+  const target = base && {
+    ...base,
+    page: {
+      ...base.page,
+      ...(o.move && { move: o.move }),
+      ...(o.mode && { mode: o.mode }),
+      ...(o.color && { color: o.color }),
+      ...(o.seed && { seed: Number(o.seed) }),
+      ...(o.palette && { palette: Number(o.palette) }),
+      ...(o.pixel && { pixel: true }),
+      ...(o.art && { art: o.art }),
+      ...(o.dpr && { screen: true }),
+      ...(o.aa && { aa: o.aa }),
+      ...(o.detail && { detail: o.detail }),
+      shadows: shadowsOf(o),
+      ...(o.pin && { pin: o.pin }),
+    },
+  };
   if (!target) {
     throw new Error(`unknown target ${o.target}; known: ${Object.keys(TARGETS).join(', ')}`);
   }

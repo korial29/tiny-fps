@@ -7,12 +7,15 @@ import type { Instances } from './types';
 /** Passes a frame draws copies in (the sun's and each light's map, the scene): each its own part of the copies' buffer. */
 const PASSES = 8;
 
+/** The part of each mesh a pass draws: its hard vertices, the others, or (none) all. */
+export type Part = 'hard' | 'soft';
+
 export type InstanceDraw = {
   /** Makes the vertex array and its buffers on a new context; `layout` points attributes 0 to 2 at the bound buffer. */
   setup: (layout: () => void) => void;
   /**
    * Draws the copies in the frustum of `m` (cull.ts bin()), the vertex shader's instance mode set
-   * by `mode`. Leaves its vertex array bound: the caller binds its own again.
+   * by `mode`; with `part`, of each mesh its hard vertices or the others (Instances.hard). Leaves its vertex array bound: the caller binds its own again.
    */
   draw: (
     m: Float32Array,
@@ -21,6 +24,7 @@ export type InstanceDraw = {
     far: number,
     shadow: boolean,
     mode: (sm: number) => void,
+    part?: Part,
   ) => void;
 };
 
@@ -40,7 +44,7 @@ export const instanceDraw = (gl: WebGL2RenderingContext, t: Instances): Instance
       gl.vertexAttribDivisor(i, 1);
     }
   };
-  const draw: InstanceDraw['draw'] = (m, at, near, far, shadow, mode) => {
+  const draw: InstanceDraw['draw'] = (m, at, near, far, shadow, mode, part) => {
     const n = b.bin(m, at, near, far, shadow);
     if (!n) {
       return;
@@ -59,7 +63,12 @@ export const instanceDraw = (gl: WebGL2RenderingContext, t: Instances): Instance
         for (let k = 0; k < 4; k++) {
           gl.vertexAttribPointer(3 + k, 4, gl.FLOAT, false, INST * 4, off + k * 16);
         }
-        gl.drawArraysInstanced(gl.TRIANGLES, t.ranges[mi * 2], t.ranges[mi * 2 + 1], c);
+        const [first, all] = [t.ranges[mi * 2], t.ranges[mi * 2 + 1]];
+        const hard = t.hard?.[mi] ?? all;
+        const n = part === 'hard' ? hard : part ? all - hard : all;
+        if (n) {
+          gl.drawArraysInstanced(gl.TRIANGLES, part === 'soft' ? first + hard : first, n, c);
+        }
       }
     }
     mode(0);

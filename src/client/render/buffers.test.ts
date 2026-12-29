@@ -5,8 +5,10 @@ import { createBuffers, tailOf } from './buffers';
 import { PART, data, filled, mesh, stored, texelling, texels, used } from './store';
 import { ALTAR } from '../../shared/altar/level';
 import type { CavesDef } from '../../shared/caves/types';
+import { BEACH } from '../../shared/beach';
+import { BEACHHEAD } from '../../shared/beachhead/level';
 import { DEN } from '../../shared/den/level';
-import { BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
+import { BEACH_TAIL, BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = (float = true) => {
@@ -193,5 +195,23 @@ describe('the frame’s buffer', () => {
       B.upload(v);
     }
     expect(calls.filter(c => c[0] === 'bufferData')).toEqual([]);
+  });
+
+  // 2026-12-29: a close fight on Landfall sent over 4 MB; the 82 MB level was copied into each of the
+  // three buffers made again, and a frame soon after waited for the GPU.
+  it('has room from the start for a close fight on Landfall and its landing', () => {
+    expect([tailOf(BEACH), tailOf(BEACHHEAD)]).toEqual([BEACH_TAIL, BEACH_TAIL]);
+    const { gl, calls } = fakeGl();
+    const B = createBuffers(gl, [0, 0, 0], tailOf(BEACH));
+    B.setup();
+    B.upload(new Verts());
+    calls.length = 0;
+    const v = new Verts();
+    v.length = 4e6;
+    v.room(0);
+    for (let k = 0; k < 3; k++) {
+      B.upload(v);
+    }
+    expect(calls.filter(c => c[0] === 'bufferData' || c[0] === 'copyBufferSubData')).toEqual([]);
   });
 });

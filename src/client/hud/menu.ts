@@ -19,6 +19,8 @@ import type { Look } from '../options/pixel';
 import { aa, onAa, setAa } from '../options/aa';
 import { detail, onDetail, setDetail } from '../options/detail';
 import type { Detail } from '../details/data';
+import { onShadows, setShadows, shadows } from '../options/shadows';
+import type { ShadowLevel } from '../render/cascade/levels';
 import type { Aa } from '../render/aa/data';
 
 /** The Options sub-menu last chosen (0 Sound, 1 Display), kept while the page lives. */
@@ -146,8 +148,8 @@ export const createMenu = (
   levels();
   // The Display part: the Render list (Classic, Pixel), kept in step with the P key, the
   // Pixel quality (options/pixel.ts), the anti-aliasing (options/aa.ts) and the
-  // details (options/detail.ts).
-  const [render, grain, smooth, fine] = all('.mx select') as HTMLSelectElement[];
+  // details (options/detail.ts) and the sun's shadows (options/shadows.ts).
+  const [render, grain, smooth, fine, sun] = all('.mx select') as HTMLSelectElement[];
   const shown = () => (render.value = look());
   shown();
   onLook(shown);
@@ -178,6 +180,10 @@ export const createMenu = (
   detailed();
   onDetail(detailed);
   fine.onchange = () => setDetail(fine.value as Detail);
+  const shaded = () => (sun.value = shadows());
+  shaded();
+  onShadows(shaded);
+  sun.onchange = () => setShadows(sun.value as ShadowLevel);
   // The Options sub-menus: Sound or Display, kept from one opening of the menu to the next.
   const subs = all('.mx [role=tab]');
   const parts = all('.mx form');

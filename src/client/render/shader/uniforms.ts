@@ -16,6 +16,8 @@ export const UNIFORMS = [
   'U',
   'G',
   'W',
+  // The near sun window's (render/cascade/glsl.ts), in its twins only.
+  'Wn',
   'H',
   'O',
   'X',

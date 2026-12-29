@@ -54,6 +54,10 @@ if (cfg.pixel) {
   // In place before the page says it is ready. A tree from before the mode has no such call.
   await (rd as Partial<typeof rd>).pixel?.(true);
 }
+if (cfg.shadows) {
+  // A tree from before has no such call: its shadows are the standard ones.
+  (rd as Partial<typeof rd>).shadows?.(cfg.shadows);
+}
 if (cfg.aa) {
   // A tree from before the option has no such call: it draws its own.
   await (rd as Partial<typeof rd>).aa?.(cfg.aa);

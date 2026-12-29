@@ -8,6 +8,7 @@ import { AA_NAMES, GAME_NAMES, MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } f
 import { CHROME_ARGS, pageUrl } from './run.mjs';
 import { MODES as GAME_MODES } from '../../src/shared/mode';
 import { AA_MODES } from '../../src/client/render/aa/data';
+import { SHADOW_DEFAULT } from '../../src/client/render/cascade/levels';
 import { awakeCommand, batteryMessage, linuxOnBattery } from './power.mjs';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
@@ -252,6 +253,11 @@ describe('--generated', () => {
         g,
       );
     expect(k(5)).toBe('/c/abcdef012345-m-none-landfall.over-10-v3-gen5.json');
+    // Fine shadows (2026-12-29) apart from the standard ones, whose files keep their names.
+    const lit = s =>
+      cacheFile('/c', 'abcdef0123', 'm', '', 'a.b', 9, false, 2, undefined, false, 0, undefined, s);
+    expect(lit('standard')).toBe(lit(undefined));
+    expect(lit('fine')).toMatch(/-v3-fine\.json$/);
     expect(k(0)).toContain('-gen0');
     expect(k(5)).not.toBe(k(6));
     expect(k(undefined)).not.toContain('gen');
@@ -368,6 +374,7 @@ describe('counters', () => {
     expect(url).toContain('map=seraphfall');
     expect(url).toContain('pixel=1');
     expect(url).toContain('art=1');
+    expect(url).toContain(`shadows=${SHADOW_DEFAULT}`);
     expect(COUNTER_ARGS).toContain('--mute-audio');
     expect(VIEWPORT).toEqual({ width: 800, height: 450 });
     expect(FRAMES).toBeGreaterThan(1);

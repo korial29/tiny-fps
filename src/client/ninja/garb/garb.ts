@@ -66,6 +66,8 @@ const made: Skin[] = [];
 /** The dressed ninja at a level of detail (body()'s) in his build. Built once. */
 export const garb = (lod: number, build = 0): Skin =>
   made[lod + 4 * build] ?? whole(garbed(lod, build));
+/** garb(), if it is built already. */
+export const garbMade = (lod: number, build = 0): Skin | undefined => made[lod + 4 * build];
 /** garb(), in slices. */
 export const garbed = (lod: number, build = 0): Slices<Skin> =>
   kept(made, lod + 4 * build, function* () {

@@ -207,6 +207,48 @@ something in front hides (an M2's hidden surface removal). On only for what move
 4x MSAA costs 1 to 2 ms (1x instead): a filter in its place would take part of that back for less
 clean edges, so it stays.
 
+### The sun's near shadow window (2026-12-28)
+
+Options > Display > Shadows, Fine (`options/shadows.ts`, `Renderer.shadows('fine')`) adds a second map
+of the sun over 24 m round the player (`src/client/render/cascade/`), 2.3 cm a texel against the wide
+window's 9.4 cm. It is a sixth layer of the same array (4 MB) and one more depth pass a frame. The
+scene's programs get it as twins (`SHARP`). Standard is pixel-identical to the picture
+before the option. Fine is the default since 2026-12-29 (the user): on Landfall the monkey's median was 16.7 ms, its
+p99 17.7 ms (seed 1, Pixel High), at 60 fps.
+
+- **Soft crowns.** The crowns of Landfall's palms go to a seventh layer (4 MB more, on that map
+  alone) at the wide window's texel: at 2.3 cm their triangles were saw teeth on the sand. Their trunks
+  (`Instances.hard`) are in the near map.
+- **No runner twice.** One whole inside the near window's core is left out of the wide map, which the
+  shader does not read there (`cascade/cull.ts`); so is one out of the wide window.
+- **A level under.** Close up, a marine, a ninja or an astronaut casts in the near map with the skin and
+  the armour of the level under (`Flesh.low`), if they are built: a frame builds nothing for a shadow.
+- **Thin blades.** A katana edge-on to the sun is narrower than a texel: a strip of 14 points along it
+  (`Draw.l`) is drawn at nine offsets of a texel, three texels wide, so the line has no beads.
+
+Vertices of the sun's maps, all layers together, in one frame: one fighter at 3 m, then ten round
+him (the `man3` cameras). Fine at first drew both maps whole:
+
+| Map         | Fighters | Standard  | Fine at first | Fine    |
+| ----------- | -------- | --------- | ------------- | ------- |
+| Highline    | 1        | 155,163   | 312,669       | 127,575 |
+| Highline    | 10       | 699,708   | 1,480,383     | 514,791 |
+| Tranquility | 1        | 350,394   | 591,225       | 392,115 |
+| Tranquility | 10       | 903,057   | 1,775,175     | 858,246 |
+| Landfall    | 1        | 551,253   | 751,293       | 566,199 |
+| Landfall    | 10       | 1,095,798 | 1,919,007     | 953,415 |
+| Seraphfall  | 1        | 451,725   | 733,467       | 548,133 |
+| Seraphfall  | 10       | 996,270   | 1,901,181     | 935,349 |
+
+Fine is linked with the pixel mode's programs behind the loading bar. The first switch in a match
+links the twins at once: 136 ms on Landfall (four programs, headless Chrome on Metal), with the menu open; the
+next ones 0.2 ms. Both harnesses draw it by default (`npm run shots`, with the `shadows-*` targets; `npm run perf`, its
+monkey and its counters); `--shadows standard` takes the other in either. Against a tree from before the option,
+compare pixels with `--shadows standard`.
+
+Under the rock (`Decor.sunlit`, the caves) the near pass follows the wide one's rule: none, and no
+window for the shader, while no place in the sun can be seen (`cascade/sunless.test.ts`).
+
 ### The shadow maps' own program (2026-11-25)
 
 The shadow maps drew with the colour programs, which returned at once in the depth pass (`Z<0`):

@@ -17,6 +17,7 @@ import type { Out } from '../verts';
 
 import type { Shot } from './shots';
 import type { Aa } from './aa/data';
+import type { ShadowLevel } from './cascade/levels';
 
 /** A texture and the framebuffer that draws into it. */
 /** What targets() builds, and how to delete it. */
@@ -220,6 +221,12 @@ export interface Renderer {
    * the pixel mode. The targets are built again on the next frame; the calls land in their order.
    */
   aa(mode: Aa | undefined): Promise<void>;
+  /**
+   * The sun's shadows (render/cascade/): 'standard', the wide window alone, or 'fine', a near one
+   * round the player over it, four times as sharp, drawn once more a frame. The first change links
+   * the programs' twins at once; with `later`, pixel() does, called next: both renders' code in one link.
+   */
+  shadows(level: ShadowLevel, later?: boolean): void;
   /**
    * The marks of shots on the world, as many as the Details option gives (options/detail.ts), or
    * none: their own chunk (marks/), loaded and warmed on the first call. Resolves to where the hits

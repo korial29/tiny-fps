@@ -4,7 +4,13 @@
 // smoke.ts'. No DOM.
 import { HULL, ZED } from '../../shared/beach';
 import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
-import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
+import {
+  PIXEL_DEPTH,
+  PIXEL_PLUME,
+  PIXEL_SEA,
+  PIXEL_SMOKE,
+  SEA_SHADE,
+} from '../render/shader/pieces';
 import { creases } from '../water/caustics';
 
 /** A number as a GLSL float literal, to seven significant digits. */
@@ -81,7 +87,7 @@ fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
 ${PIXEL_DEPTH}vec3 tr=exp(-SEA_TAKE*d*2.4);
 if(Z>1.5){o=vec4(tr*(1.-fr)*(1.-fo)*(1.-fz),1);return;}
 vec4 sq=W*vec4(P,1);sq.xyz=sq.xyz*.5+.5;
-float sv=mix(texture(D,vec4(sq.xy,0,sq.z-.0004)),1.,smoothstep(.8,1.,max(max(abs(sq.x-.5),abs(sq.y-.5)),abs(sq.z-.5))*2.));
+${SEA_SHADE}
 vec3 lw=e(X*max(O.y,0.)*sv+H[0]),r=reflect(-V,n);r.y=abs(r.y)+.25;r=normalize(r);
 vec3 sc=mix(SEA_NEAR,SEA_DEEP,1.-exp(-d*.18))*lw*(1.-tr.g*tr.g);
 vec3 c=(sc*(1.-fr)+(min(K1(r,0.),1.)+sv*X*.7*pow(max(dot(n,nz(O+V)),0.),600.))*fr)*(1.-fo)+fo*.9*lw;

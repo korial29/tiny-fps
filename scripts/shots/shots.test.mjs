@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outDir, parseArgs, parseKeys } from './args.mjs';
+import { outDir, parseArgs, parseKeys, shadowsOf } from './args.mjs';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,6 +25,7 @@ import { HARNESS_FILES } from './ref.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { withKit } from '../../demo/shots-kit';
 import { MAPS } from '../../src/shared/maps';
+import { SHADOW_DEFAULT } from '../../src/client/render/cascade/levels';
 import { yard } from '../../src/client/pose/report/yard';
 import { build } from '../../src/shared/world';
 
@@ -260,6 +261,14 @@ describe('--pixel', () => {
       pixel: true,
       target: 'highline',
     });
+  });
+});
+
+describe('--shadows', () => {
+  it('draws the game’s own unless told (2026-12-29), and refuses a name it does not know', () => {
+    expect(shadowsOf({})).toBe(SHADOW_DEFAULT);
+    expect(shadowsOf(parseArgs(['--shadows', 'standard']))).toBe('standard');
+    expect(() => shadowsOf({ shadows: 'soft' })).toThrow(/unknown shadows/);
   });
 });
 

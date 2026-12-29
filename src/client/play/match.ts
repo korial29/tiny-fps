@@ -23,6 +23,7 @@ import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
 import { detail, onDetail } from '../options/detail';
+import { onShadows, shadows } from '../options/shadows';
 import { DETAIL_OF } from '../details/data';
 import { createAudio } from '../sfx/audio';
 import { veiled } from '../sfx/night/veil';
@@ -268,6 +269,9 @@ export const play = (
   let unpixel = () => {};
   try {
     rd = createRenderer(canvas, world, look);
+    // The sun's shadows (options/shadows.ts), before the pixel mode: its programs are then linked once,
+    // with both, behind the loading bar.
+    rd.shadows(shadows(), pixelOn());
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
     if (pixelOn()) {
       const on = rd.pixel(true);
@@ -285,11 +289,13 @@ export const play = (
     };
     loads.wait(marked());
     const undetail = onDetail(() => void marked());
+    const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {
       unlook();
       unaa();
       undetail();
+      unshade();
     };
   } catch {
     // No WebGL2: stay connected, say so on the title screen.

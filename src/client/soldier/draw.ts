@@ -26,7 +26,7 @@ import { pouch } from './pouch';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
-import { body, capOf, skin } from '../skin/pose';
+import { body, capOf, skin, skins as built } from '../skin/pose';
 import { cut, trunk } from '../skin/severed';
 import { gash } from '../skin/gash';
 import type { Skin } from '../skin/lofts';
@@ -288,6 +288,8 @@ export const soldier = (
     hood?: number,
     at = s,
     armour = plated || ninja,
+    /** The same skin a level under, for its near shadow (flesh()). */
+    under?: Skin,
   ) => {
     const [from, n0] = [out.length, gpu?.length ?? 0];
     if (gpu) {
@@ -313,6 +315,7 @@ export const soldier = (
         p.id,
         xeno,
         ninja,
+        under,
       );
       // The armour's plates are worn, and gilt on a champion; the Dictator's and his guards' burnished, unscratched
       // (their light scratches read as noise on his near black plates).
@@ -641,8 +644,11 @@ export const soldier = (
           ];
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
+      const dressed = uniform ? kit.fatigues : ninja ? kit.ninja.garb : undefined;
+      const low =
+        lod > 2 && !xeno ? (dressed ? dressed.made(1, build) : built[1 + 4 * build]) : undefined;
       for (const sk of skins) {
-        clad(sk, face, ninja && !helmets ? build : undefined);
+        clad(sk, face, ninja && !helmets ? build : undefined, s, plated || ninja, low);
       }
       if (xeno && r.arm) {
         r.arm.at = capOf(gash(lod, r.arm.limb)[1], s);

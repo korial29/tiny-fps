@@ -66,6 +66,7 @@ export const planter = () => {
   const done = (): Instances => {
     const mesh: number[] = [];
     const ranges: number[] = [];
+    const hard: number[] = [];
     for (let lod = 0; lod < 3; lod++) {
       for (const far of [false, true]) {
         for (let v = 0; v < VARIANTS; v++) {
@@ -73,10 +74,16 @@ export const planter = () => {
           palm(mesh, 0, 0, 0, R0, seedOf(v), lod, 0, 0, far ? 0 : Math.max(lod, 1));
           ranges[meshOf(lod, far, v) * 2] = first;
           ranges[meshOf(lod, far, v) * 2 + 1] = mesh.length / STRIDE - first;
+          // palm() lays the trunk first, then the crown.
+          let n = first;
+          while (n * STRIDE < mesh.length && Math.abs(mesh[n * STRIDE + 8] - WOOD) < 0.0008) {
+            n++;
+          }
+          hard[meshOf(lod, far, v)] = n - first;
         }
       }
     }
-    return { mesh, ranges, inst, sphere, near, far, order: DRAW_ORDER };
+    return { mesh, ranges, hard, inst, sphere, near, far, order: DRAW_ORDER };
   };
   return { add, done };
 };

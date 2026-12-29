@@ -14,7 +14,7 @@ import { Verts } from '../verts';
 import { LIMB } from '../../shared/types';
 import type { Skin } from '../skin/lofts';
 import { ORIGIN, ID, texelling, texels } from './store';
-import type { Pieces } from './store';
+import type { Flesh, Pieces } from './store';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { kit } from '../classes/kit';
@@ -290,6 +290,28 @@ const runsOf = (s: Skin, [at, count, limbs]: Worn): [number, number][] => {
   return runs;
 };
 
+/** The armour's wearer: a ninja, an astronaut, without plates, and the pieces worn (Wearer). */
+type Dressed = [ninja: boolean, astro: boolean, bare: boolean, cover: number];
+/**
+ * Where the skin `s` (hooded or not) and its armour are in `data`, each with its vertices, if both
+ * are made already: asked for in a frame, which builds nothing for a shadow.
+ */
+const readyOf = (s: Skin, hood: [number, ArrayLike<number>] | undefined, of?: Dressed) => {
+  const whole = s.of?.s ?? s;
+  const vs = skins.get(hood ? s : s.v)?.get(hoodKey(hood));
+  const [cs, cw] = [corners.get(s), corners.get(whole)];
+  const a = of && worn.get(whole)?.get(wornKey([whole, false, ...of]));
+  if (vs === undefined || cs === undefined || cw === undefined || (of && !a)) {
+    return;
+  }
+  const runs = a ? runsOf(s, a) : [];
+  return {
+    skin: [[vs, cs, cs], s.t.length] as const,
+    // One run, as an intact body's armour has; else the armour close up draws as it is.
+    armour: runs.length == 1 ? ([[vs, runs[0][0], cw], runs[0][1]] as const) : undefined,
+  };
+};
+
 /**
  * Draws the skin `s` in the pose `pose` and, with `armour`, the armour cut out of it, posed by the
  * shader: into `list`, as skin(), dress() (`hood`: the ninja's build) and armor() would into the
@@ -321,13 +343,27 @@ export const flesh = (
   chitin = false,
   /** The ninja's: his suit is woven cloth. */
   woven = false,
+  /** The same skin a level under, for the sun's near shadow map (Flesh.low), if it is made. */
+  under?: Skin,
 ) => {
-  const [vs, cs] = skinOf(s, hood !== undefined && face ? [hood, face] : undefined);
+  const hooded: [number, ArrayLike<number>] | undefined =
+    hood !== undefined && face ? [hood, face] : undefined;
+  const [vs, cs] = skinOf(s, hooded);
   const d = Float32Array.from(duals(s, pose));
   const pal = Float32Array.from(mouthed(colors, face).flat());
   const w = new Float32Array(Math.ceil(CHANNELS / 4) * 4);
   w.set(face && s.m.length ? Array.from(face).slice(0, CHANNELS) : []);
-  const go = (kind: number, at: number, count: number, a?: typeof armour, corner = cs) =>
+  const { plate, ninja = false, bare = false, astro = !plate && !ninja } = armour ?? {};
+  const low =
+    under && readyOf(under, hooded, armour && [ninja, astro, bare, armour.cover ?? COVER.ALL]);
+  const go = (
+    kind: number,
+    at: number,
+    count: number,
+    a?: typeof armour,
+    corner = cs,
+    lower?: Flesh['low'],
+  ) =>
     list.push({
       m: { first: 0, count },
       q: ID,
@@ -336,6 +372,7 @@ export const flesh = (
       f: {
         kind,
         at: [vs, at, corner],
+        low: lower,
         d,
         pal,
         face: w,
@@ -348,15 +385,16 @@ export const flesh = (
         breast: a?.breast,
       },
     });
-  go(1, cs, s.t.length);
+  go(1, cs, s.t.length, undefined, cs, low?.skin);
   if (armour) {
-    const { fine, plate, ninja = false, bare = false, astro = !plate && !ninja, cover } = armour;
+    const { fine, cover } = armour;
     // A part of a body wears runs of the whole one's, already there, by the whole one's corners (the
     // two number their vertices alike). Made anew, it stalled the frame of the cut by half a second.
     const whole = s.of?.s ?? s;
     const corner = cornersOf(whole);
-    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, astro, bare, cover))) {
-      go(2, at, n, armour, corner);
+    const runs = runsOf(s, armourOf(whole, fine, ninja, astro, bare, cover));
+    for (const [at, n] of runs) {
+      go(2, at, n, armour, corner, runs.length == 1 ? low?.armour : undefined);
     }
   }
 };

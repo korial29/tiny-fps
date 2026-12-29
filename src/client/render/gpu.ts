@@ -3,6 +3,7 @@ import type { Vec3 } from '../mesh';
 import { createPrints } from './prints';
 import type { Prints } from './prints';
 import { MAX_SHADOWS } from './lights';
+import { NEAR_LAYER, SOFT_LAYER } from './cascade/data';
 import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from './textures';
 import type { Buffers } from './buffers';
 import { MAX_TINTS, SHADOW, STILL } from './constants';
@@ -19,6 +20,8 @@ export interface Gpu {
   /** The sun's depth layer and one per shadowed light, and the framebuffer that draws into them. */
   shadows: WebGLTexture;
   depth: WebGLFramebuffer;
+  /** Makes the maps again with the sun's near window's layer (cascade/), or without: kept on a restored context. */
+  near: (on: boolean) => void;
   /** Footprints in the sand or the regolith, on unit 6; none on other maps. */
   prints: Prints | undefined;
   /** Chooses the mirrors' boxes (MIRROR) again once the eye at (x, z) has gone MIRROR_STEP from where they were chosen. */
@@ -67,6 +70,32 @@ export const createGpu = (
   X.mirror = (x, z) => {
     if (mirrored && (!mirrorAt || Math.hypot(x - mirrorAt[0], z - mirrorAt[1]) > MIRROR_STEP)) {
       mirrorUpload(x, z);
+    }
+  };
+  /** Whether the shadow maps have the near window's layer. */
+  let close = false;
+  /** Unit 1: the sun's depth layer, then one per shadowed light, compared in the shader (linear: a 2x2 PCF per tap). */
+  const maps = () => {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, (X.shadows = gl.createTexture()));
+    const layers = close ? (copies ? SOFT_LAYER : NEAR_LAYER) + 1 : MAX_SHADOWS + 1;
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, layers);
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE],
+    ]) {
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, name, value);
+    }
+  };
+  X.near = on => {
+    if (on !== close) {
+      close = on;
+      gl.deleteTexture(X.shadows);
+      maps();
+      gl.activeTexture(gl.TEXTURE0);
     }
   };
   // Everything GL owns goes with a lost context: set it all up again on restore.
@@ -138,19 +167,7 @@ export const createGpu = (
     uni('uniform1f', 'Sn', +starry(world.def, d));
     uni('uniform1i', 'Sg', 4);
     B.setup(copies);
-    // Unit 1: the sun's depth layer, then one per shadowed light, compared in the shader (linear: a 2x2 PCF per tap).
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, (X.shadows = gl.createTexture()));
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, MAX_SHADOWS + 1);
-    for (const [name, value] of [
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE],
-    ]) {
-      gl.texParameteri(gl.TEXTURE_2D_ARRAY, name, value);
-    }
+    maps();
     // No colour attachment: the depth passes write nothing but depth.
     gl.bindFramebuffer(gl.FRAMEBUFFER, (X.depth = gl.createFramebuffer()));
     gl.drawBuffers([gl.NONE]);

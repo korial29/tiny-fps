@@ -269,11 +269,11 @@ export const CAVES_PLACES: CavesDef = {
       lairs: [roof(-13.75, 41.5, 32.25, N), floor(-9.6, 34.75, 42.6, N)],
     }),
     // The clearing: the Dictator's guards (the user, 2026-12-29). Three stand where their scene (`threat`) leaves them, the
-    // others come out of the clefts as those fall. From before the bridge of rock on, so
-    // that after a death they are back on their feet out of his sight.
+    // others come out of the clefts as those fall. From the gorge's last way south on, out
+    // of their sight: after a death they are back on their feet before he sees them.
     {
       part: PART.ASCENT,
-      on: { min: [62, 32, 30], max: [118, 44, 78] },
+      on: { min: [53, 32, 36], max: [118, 44, 78] },
       kind: 'guard',
       count: 5,
       every: 0,
@@ -314,8 +314,8 @@ export const CAVES_PLACES: CavesDef = {
       // The three where it leaves them: their chief first, before him.
       path: GUARDS.map(g => g.at),
       camera: { at: [71, GROUND + 1.6, 51], to: GUARDS[0].at },
-      // In the gorge's last bend, the clearing before him and out of sight.
-      back: [56, 35, 50, E],
+      // On the gorge's last way south, the clearing round the bend and out of sight.
+      back: [58.2, 34, 30.5, S],
     },
     {
       kind: 'leave',

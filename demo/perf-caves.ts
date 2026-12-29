@@ -6,8 +6,8 @@ import { roleKey } from '../src/client/catalog';
 import { escapeRules } from '../src/client/conquest/caves';
 import { FACTIONS } from '../src/client/conquest/data';
 import type { TinyFpsOptions } from '../src/client/play/types';
-import { CAVES_MAP, SCENE_TICKS } from '../src/shared/caves/data';
-import { inZone } from '../src/shared/caves/state';
+import { CAVES_MAP, LAND, SCENE_TICKS } from '../src/shared/caves/data';
+import { inZone, plus } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
 import type { CavesDef, Part, Vec3 } from '../src/shared/caves/types';
 import { TICK_HZ } from '../src/shared/constants/core';
@@ -43,17 +43,19 @@ export const escapeOf = (
   };
 };
 
-/** A stop of the course: from `t` seconds of the play he is in `part`, at its start or `at` the clearing's mouth or aboard. */
+/** A stop of the course: from `t` seconds of the play he is in `part`, at its start or `at` the clearing's mouth, there as the ship lands, or aboard. */
 export interface Stop {
   t: number;
   part: Part;
-  at?: 'clearing' | 'aboard';
+  at?: 'clearing' | 'landing' | 'aboard';
 }
 
 const PARTS = Object.values(PART);
-/** The ship leaves with him (`leave`), its last tick the play's; before it, the seconds he has in the clearing. */
+/** The ship leaves with him (`leave`), its last tick the play's; before it, the seconds it takes to land, and those
+ * he has before the Dictator's guards, their scene (`threat`) first. */
 const LEAVE = SCENE_TICKS.leave / TICK_HZ;
-const CLEARING = 10;
+const LANDING = 8;
+const GUARDS = 14;
 
 /**
  * The stops of a play of `length` seconds: a sixth of it to each part, the last one's end to the clearing and
@@ -64,7 +66,8 @@ export const courseOf = (length: number): Stop[] => {
   const late = (t: number) => Math.max(last, t);
   return [
     ...PARTS.map(part => ({ t: (length * part) / PARTS.length, part })),
-    { t: late(length - LEAVE - CLEARING), part: PART.ASCENT, at: 'clearing' },
+    { t: late(length - LEAVE - LANDING - GUARDS), part: PART.ASCENT, at: 'clearing' },
+    { t: late(length - LEAVE - LANDING), part: PART.ASCENT, at: 'landing' },
     { t: late(length - LEAVE), part: PART.ASCENT, at: 'aboard' },
   ];
 };
@@ -77,7 +80,8 @@ const placeOf = (def: CavesDef, { at }: Stop): Vec3 | undefined => {
   if (at === 'aboard') {
     return def.parts[PART.ASCENT].goal;
   }
-  const { min, max } = def.call;
+  // Where the guards' scene starts.
+  const { min, max } = def.scenes.find(s => s.kind === 'threat')!.on;
   return at && [(min[0] + max[0]) / 2, def.ship.at[1], (min[2] + max[2]) / 2];
 };
 
@@ -125,6 +129,17 @@ export const guide = (room: Room) => {
     if (at) {
       const [x, y, z] = at;
       Object.assign(man.state, { x, y, z });
+    }
+    if (stop.at) {
+      // The gorge is behind him, its call with it; then the guards, whatever the monkey made of them, and the landing.
+      const { state } = caves;
+      state.called = true;
+      if (stop.at !== 'clearing') {
+        const guards = def.ambushes.flatMap((a, i) => (a.kind === 'guard' ? [i] : []));
+        state.done = guards.reduce(plus, state.done);
+        room.den!.tend(room);
+      }
+      state.came = stop.at === 'aboard' ? Math.max(state.came, LAND.OPEN) : state.came;
     }
     now = k;
   };

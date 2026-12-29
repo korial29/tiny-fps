@@ -131,15 +131,17 @@ describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
 describe('the clock of the landing on the page', () => {
   const wire = (came: number, called = true) => ({ called, came }) as CavesWire;
 
-  it('starts with the call, runs evenly, and stays by the host’s count', () => {
+  it('starts once the ship is on its way, runs evenly, and stays by the host’s count', () => {
     const since = createSince();
     expect(since(undefined, 1)).toBeUndefined();
     expect(since(wire(0, false), 2)).toBeUndefined();
-    let was = since(wire(0), 3)!;
-    expect(was).toBe(0);
+    // Called, the guards still up.
+    expect(since(wire(0), 3)).toBeUndefined();
+    let was = since(wire(1), 3)!;
+    expect(was).toBe(1 / TICK_HZ);
     for (let i = 1; i < 700; i++) {
       // The snapshots three ticks apart.
-      const s = since(wire(Math.min(LAND.LONG, i - (i % 3))), 3 + i / TICK_HZ)!;
+      const s = since(wire(Math.min(LAND.LONG, Math.max(1, i - (i % 3)))), 3 + i / TICK_HZ)!;
       expect(s - was).toBeGreaterThan(0.01);
       expect(s - was).toBeLessThan(0.02);
       expect(Math.abs(s - i / TICK_HZ)).toBeLessThan(0.06);

@@ -47,7 +47,7 @@ describe('perf caves', () => {
     expect(escapeOf('caves', 'survival', 'xeno')!.client.role).toBe('marine');
   });
 
-  it('shares the length between the six parts, the clearing and the ship at its end', () => {
+  it('shares the length between the six parts, the clearing, the landing and the ship at its end', () => {
     expect(courseOf(LENGTH).map(s => [s.t, s.at ?? s.part])).toEqual([
       [0, 0],
       [30, 1],
@@ -55,7 +55,8 @@ describe('perf caves', () => {
       [90, 3],
       [120, 4],
       [150, 5],
-      [165, 'clearing'],
+      [153, 'clearing'],
+      [167, 'landing'],
       [175, 'aboard'],
     ]);
     // Never before the last part, nor out of order, in a play too short for them.
@@ -68,7 +69,8 @@ describe('perf caves', () => {
     to(1);
     begin();
     course.start(LENGTH);
-    const { parts, call } = room.world.def.caves!;
+    const { parts, scenes } = room.world.def.caves!;
+    const { on } = scenes.find(s => s.kind === 'threat')!;
     for (const { t, part, at } of courseOf(LENGTH)) {
       if (part === PART.NEST) {
         // Down when the next part begins: he is up for it.
@@ -79,7 +81,8 @@ describe('perf caves', () => {
       const caves = room.world.caves!;
       expect([t, caves.part, !!man.state.down]).toEqual([t, part, false]);
       const [x, , z] = at === 'aboard' ? parts[part].goal : parts[part].back;
-      const [px, pz] = at === 'clearing' ? [(call.min[0] + call.max[0]) / 2, 51.6] : [x, z];
+      const mid = (i: number) => (on.min[i] + on.max[i]) / 2;
+      const [px, pz] = at && at !== 'aboard' ? [mid(0), mid(2)] : [x, z];
       expect(Math.hypot(man.state.x - px, man.state.z - pz)).toBeLessThan(0.5);
       expect(caves.found).toBe((part > 0 ? FOUND.first : 0) | (part > 1 ? FOUND.second : 0));
       expect(caves.called).toBe(!!at);

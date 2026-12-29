@@ -169,7 +169,7 @@ As built:
   key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): three, then two more out of
   the clefts as those fall, out of his sight (`Ambush.later`). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a rifle and no grenade, `GUARD` in `data.ts` for their health and their aim. They are never lost of sight nor dismissed
-  (`lost.ts`). A death brings him back in the gorge's last bend (`SceneDef.back`) and them all back, without the scene. Tuned with
+  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene. Tuned with
   `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
 - No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,

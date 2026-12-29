@@ -243,8 +243,9 @@ As built:
   cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, for whoever comes out; and cover round it 5 to 9 m apart
   (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
 - `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
-  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
-  `glade.test.ts` runs each class up the ramp.
+  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, one
+  round each of its four legs too (in the caves only, not in the tactics), and `glade.test.ts` runs each class up the ramp and
+  against each leg.
   They are in the grid from the touch-down on (`Brush.lands`, `land.ts` `settle()`, the host's and the page's): until then a
   shot goes through the empty place.
 - As it lands and waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion

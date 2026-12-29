@@ -9,10 +9,10 @@ import type { Vec3 } from '../mesh';
 import { palette } from '../render/level';
 import { createSteps, laySteps } from '../render/detail/steps';
 import type { Decor } from '../render/scene';
-import { NEAR, SKIN, TILE } from './data';
+import { NEAR, RUN, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
-import { GREEN, dayOf } from './day/data';
+import { GREEN, SUNLIT, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
@@ -184,6 +184,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     sea,
     smoke: fliesOf(lamps),
     dressing: laySteps(steps, NEAR),
+    run: RUN,
+    sunlit: SUNLIT,
     lamps: createLights(lamps),
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {

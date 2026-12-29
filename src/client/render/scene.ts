@@ -118,6 +118,14 @@ export type Decor = {
   city?: City;
   /** What dresses the map in steps by distance (render/detail/steps.ts laySteps()), which its chunk brings: the landing's trenches (beachhead/trench/). */
   dressing?: Dressing;
+  /** Metres a run of the ground spans at most for the culling (cells.ts), CELL by default. */
+  run?: number;
+  /**
+   * Where the sun's shadow map is read, on a map under rock (the caves): by no eye under `eye`, whose passes then draw
+   * no ground, and nowhere under `low`, so that nothing whole under it casts. Heights in metres; for a map with no
+   * shadowed lamp.
+   */
+  sunlit?: { eye: number; low: number };
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
   /** The sand and the far island (landfall/shore.ts shore()), drawn before Decor.land, which its chunk brings: Landfall's. */

@@ -74,6 +74,11 @@ export const SHAFTS: readonly Shaft[] = [
     ...{ gain: 1.3, dust: 34, back: { range: 18, color: [0.8, 0.68, 0.5] } },
   },
 ];
+/**
+ * Where the shadow map has a say (rays.ts cvu()): in the great shaft and the canyon, which nobody sees from a floor under
+ * the nest's. The map's rock was drawn in it whole each frame, 600 000 vertices, for nothing on half the way (2026-12-29).
+ */
+export const SUNLIT = { eye: 15, low: 19 } as const;
 /** The lamps' sum on a thing: as it is up to `from`, then eased to `from` + `over` at most (rays.ts EXPOSED). */
 export const EXPOSURE = { from: 0.8, over: 1.15 } as const;
 /** The beams' colour, and what is left of one at its foot. */

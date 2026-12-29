@@ -5,7 +5,7 @@
 // and out by the hollow rock; and the hole over the pit, 38 m of it, let none down.
 import { CAVES } from '../../../shared/caves/level';
 import { HALLS } from '../../../shared/caves/map.data';
-import { BEAM, EXPOSURE, OPEN, SHAFTS, SUNNY } from './data';
+import { BEAM, EXPOSURE, OPEN, SHAFTS, SUNLIT, SUNNY } from './data';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
 const { dir } = CAVES.sun;
@@ -36,9 +36,10 @@ return (e-s)*dot(max(g,0.),vec3(1,4,1))*.1667*mix(${f(BEAM.foot)},1.,clamp((E.y+
 
 /**
  * At `lit`: the sun already in l, sp and sv, whole or shadowed, is brought to what the point gets; csu: its share of l.
- * In the caves sv is 0 even in a pool: the pixel mode cuts the light by sv in bands, rings round a soft edge.
+ * In the caves sv is 0 even in a pool: the pixel mode cuts the light by sv in bands, rings round a soft edge. Nor has
+ * the sun a highlight down there, on rock, hair or skin (hl, skp): under SUNLIT the shadow map may be empty.
  */
-export const SUN_LIT = `float csk=cvu(P,sv);vec3 csu=y*X*mix(vec3(sd),sw,kb)*csk;l+=csu-y*X*mix(vec3(sd),sw,kb)*sv;sp*=sv>0.?csk/sv:0.;sv=P.y<${f(OPEN.y)}?0.:min(csk,1.);
+export const SUN_LIT = `float csk=cvu(P,sv);vec3 csu=y*X*mix(vec3(sd),sw,kb)*csk;l+=csu-y*X*mix(vec3(sd),sw,kb)*sv;float csr=sv>0.&&P.y>${f(SUNLIT.low)}?csk/sv:0.;sp*=csr;hl*=csr;skp*=csr;sv=P.y<${f(OPEN.y)}?0.:min(csk,1.);
 `;
 
 /**

@@ -3,7 +3,7 @@ import { MAPS } from '../../shared/maps';
 import { build } from '../../shared/world';
 import { spawn } from '../../shared/physics';
 import type { Vec3 } from '../mesh';
-import { CELL, cells, seen } from './cells';
+import { CELL, cells, over, seen } from './cells';
 import { STRIDE } from '../mesh';
 import { sunAt, sunProj, viewProj } from '../render';
 import { decor, sceneryOf } from './scenery/decor';
@@ -146,4 +146,26 @@ describe('cells', () => {
     expect([...near, ...far].sort((a, b) => a - b)).toEqual([0, 3, 6, 9, 12, 15]);
     expect(firsts(true, 70)).toEqual([9, 12]);
   });
+});
+
+it('keeps for the shadows the runs that reach over a height, whole and in order', () => {
+  const v: number[] = [];
+  for (const [x, y] of [
+    [0, 0],
+    [100, 30],
+    [200, 5],
+    [300, 18],
+  ]) {
+    for (const [a, b] of [
+      [0, 0],
+      [1, 0],
+      [0, 2],
+    ]) {
+      v.push(x + a, y + b, 0, ...Array.from({ length: STRIDE - 3 }, () => 0));
+    }
+  }
+  const tall = over(cells(v, 12), 19);
+  expect([...tall.first]).toEqual([3, 9]);
+  expect([...tall.count]).toEqual([3, 3]);
+  expect(tall.box[4]).toBeCloseTo(32, 1);
 });

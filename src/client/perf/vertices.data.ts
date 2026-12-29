@@ -51,7 +51,8 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // cliffs and their rocks 90 000 and more, the jungle over them 220 000, the ferns, bushes, grass and flowers the rest;
   // the river's and the caverns' blocks in folds of flowstone. The ship is in the store, not counted here (15 000
   // vertices for the Terrans', 60 000 for the two others').
-  caves: { all: 4908300, detail: 0 },
+  // 2026-12-29: fewer mushrooms at the fainter glows of the marine's ledge (4 908 300 before).
+  caves: { all: 4895358, detail: 0 },
 };
 
 /**

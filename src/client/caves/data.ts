@@ -177,6 +177,8 @@ export const SKIN = {
 export const NEAR = { tile: 9, floor: 8.5, reach: 26, end: 26 } as const;
 /** Metres a side of the squares it is cut in, so that only those in view are drawn. */
 export const TILE = 14;
+/** Metres a run of them spans at most (render/cells.ts): one square, so that none beside his view is drawn with one in it. */
+export const RUN = 17;
 
 /** Metres kept clear of anything over ankle height round a find or a lair: nothing hides one. */
 export const CLEAR = 1.3;

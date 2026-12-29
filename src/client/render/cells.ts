@@ -77,6 +77,17 @@ export const cells = (v: ArrayLike<number>, end: number, limit = CELL): Cells =>
   return { n, first: first.slice(0, n), count: count.slice(0, n), box: box.slice(0, n * 6) };
 };
 
+/** The runs of `c` that reach over the height `y`. */
+export const over = (c: Cells, y: number): Cells => {
+  const keep = Array.from({ length: c.n }, (_, i) => i).filter(i => c.box[i * 6 + 4] > y);
+  return {
+    n: keep.length,
+    first: Int32Array.from(keep, i => c.first[i]),
+    count: Int32Array.from(keep, i => c.count[i]),
+    box: Float32Array.from(keep.flatMap(i => [...c.box.subarray(i * 6, i * 6 + 6)])),
+  };
+};
+
 /** The six planes of a column-major view-projection `m` (WebGL's clip volume), 4 floats each, inside positive. */
 const planes = new Float32Array(24);
 

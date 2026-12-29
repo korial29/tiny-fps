@@ -80,7 +80,8 @@ export const BUST_W = 0.05;
 export const BUST_UNDER = 0.042;
 export const BUST_OVER = 0.065;
 /** Her buttocks: how far out, their middle across and half width, their height and half height. */
-export const SEAT = 0.012;
+// Less far out (the user, 2026-12-29: a little smaller, with the man's own in lofts.ts; 0.012 before).
+export const SEAT = 0.007;
 export const SEAT_X = 0.085;
 export const SEAT_W = 0.07;
 export const SEAT_Y = 0.94;

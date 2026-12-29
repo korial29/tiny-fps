@@ -287,6 +287,10 @@ export type Config = {
   boss?: number;
   /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
   guard?: boolean;
+  /** That guard is their chief. */
+  chief?: boolean;
+  /** That guard's halberd, in one hand or in two: posed on it (guards/hold.ts), not yet a weapon of the game. */
+  halberd?: 1 | 2;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */

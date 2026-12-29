@@ -62,6 +62,8 @@ setKin?.([
   ...(cfg.rise ? [{ id: RISER, kind: KIND?.ZOMBIE, of: id }] : []),
   ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND?.ZOMBIE : KIND?.CRAWLER }] : []),
   ...(cfg.latch ? [{ id: LEECH, kind: KIND?.CRAWLER }] : []),
+  // As a room's roster tells him: whatever the last call does not name is no guard (survival/crawler/kin.ts).
+  ...(cfg.guard ? [{ id, kind: KIND?.GUARD }] : []),
 ] as never);
 
 /** The character screen's picture last drawn (`portrait` cameras), kept from frame to frame. */

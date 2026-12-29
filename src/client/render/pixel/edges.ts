@@ -41,7 +41,7 @@ import {
   TEAM_SAT,
 } from './data';
 import { KIND, NOTHING, OCT } from './gbuffer';
-import { LIGHT_STEPS } from './light';
+import { FINE_TAPS, LIGHT_STEPS } from './light';
 import type { Occlusion } from './light';
 
 const TODAY = LIGHT_STEPS.today.ao;
@@ -103,6 +103,10 @@ const NEXT_FINE = (n: number) =>
 const EACH = 'for(int i=0;i<12;i++)';
 const EACH_FINE = 'for(int i=0;i<16;i++)';
 
+/** The occlusion's taps: today's, a finer light's (light.ts). */
+const EACH_TAP = `for(int i=0;i<${AO_SAMPLES};i++)`;
+const EACH_TAP_FINE = `for(int i=0;i<${FINE_TAPS};i++)`;
+
 const f3 = (n: number) => n.toFixed(3);
 
 /**
@@ -136,7 +140,7 @@ const ao = (
   { steps, taps, toe }: Occlusion,
 ) => `if(!lf&&d>${f3(AO_NEAR)}&&d<${f3(AO_FADE_FAR)}){vec2 Zs=vec2(textureSize(G,0));vec3 P=normalize(ry(gl_FragCoord.xy,Zs))*d;
 float rp=clamp(${f3(AO_RADIUS)}*Zs.y/(2.*length(Av[2])*d),${f3(AO_PX[0] * n)},${f3(AO_PX[1] * n)}),oc=0.;
-for(int i=0;i<${taps ?? AO_SAMPLES};i++){ivec2 sq=q+ivec2(round(AK[i]*rp));vec4 b=g(sq);if(b.z<${f3(AO_NEAR)}||floor(b.w)==${KIND.REST}.)continue;
+${taps ? EACH_TAP_FINE : EACH_TAP}{ivec2 sq=q+ivec2(round(AK[i]*rp));vec4 b=g(sq);if(b.z<${f3(AO_NEAR)}||floor(b.w)==${KIND.REST}.)continue;
 vec3 v=normalize(ry(vec2(sq)+.5,Zs))*b.z-P;float l=length(v);oc+=max(dot(v,n)/max(l,1e-3)-${f3(AO_BIAS)},0.)*clamp(1.-l*${f3(1 / AO_RADIUS)},0.,1.)*smoothstep(${f3(AO_FINE[0])},${f3(AO_FINE[1])},l);}
 float ao=clamp(oc*${f3(AO_GAIN / (taps ?? AO_SAMPLES))},0.,1.)*(1.-smoothstep(${f3(AO_FADE_NEAR)},${f3(AO_FADE_FAR)},d));${toe ? `ao=smoothstep(${f3(toe)},${f3(1 - toe)},ao);` : ''}${steps ? `ao=floor(ao*${steps}.+.5)/${steps}.;` : ''}
 if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(AO_LIT)}));}

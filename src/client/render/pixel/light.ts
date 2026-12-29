@@ -32,12 +32,15 @@ export interface Cel {
 }
 export const PIXEL_CEL: Cel = { bands: BANDS, lift: BAND_LIFT, shadow: BAND_SHADOW };
 
+/** The soft light's reads for the occlusion: 8 left echoes of an edge on a flat wall, 16 drew no better. */
+export const FINE_TAPS = 12;
+
 /** The soft occlusion's numbers (edges.ts). */
 export interface Occlusion {
   /** Its flat steps; 0: none, even. */
   steps: number;
   /** Texture reads a pixel, on a spiral; AO_SAMPLES on two rings when absent. */
-  taps?: number;
+  taps?: typeof FINE_TAPS;
   /** The share under which nothing is shaded, and as much under the whole: what today's two steps round off, a faint dirt on flat walls when even. */
   toe?: number;
 }
@@ -65,6 +68,6 @@ export const LIGHT_STEPS: Record<LightName, Light> = {
       shadow: BAND_SHADOW,
       fine: { gain: 1.12, toe: 0.25, ambient: 8, fill: 9, glow: 8, skin: 0.35, blend: true },
     },
-    ao: { steps: 0, taps: 12, toe: 0.08 },
+    ao: { steps: 0, taps: FINE_TAPS, toe: 0.08 },
   },
 };

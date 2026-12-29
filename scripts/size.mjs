@@ -279,9 +279,11 @@ const LAZY = {
   fort: 40_448,
   // The caves, the conquest's first level (docs/CAVES.md), all agreed by the user, 2026-12-29 (the budgets may be passed for the caves), measured locally with room for CI's 300 B:
   // their rock, light, crystals, scenes, sounds, music and what the rock hides (80,495 B);
-  caves: 80_896,
+  // 100,352 B: the outfit of the Dictator's guards (guards/), 9,983 B of it; 90,026 B without it, already over the budget before; 100,009 B measured locally; agreed by the user, 2026-12-29 (the budgets may be passed for the caves);
+  caves: 100_352,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
-  ship: 99_840,
+  // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
+  ship: 119_040,
   // the map, in the page's bundle and in the host's (9,589 and 9,215 B);
   level: 9_984,
   // and the host's rules, scenes and minds of the brood (5,892 B).
@@ -707,7 +709,8 @@ const LAZY = {
   // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-28.
   // 219,904 B: with the night infiltration's branch merged; 219,421 B measured locally, 29 B over; raised under 3 KB without asking, 2026-12-28.
   // 220,672 B: a living xenomorph drawn without the arm burst off it (ragdoll/arm.ts, skin/gash.ts); 220,132 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-29.
-  weapons: 220_672, // Before, 219,904 B. Before, 219,392 B. Before, 218,624 B: with the fists' twist glory kill, 2026-12-27. Before, 218,112 B. Before, 209,920 B. 208,640 B: the chunks the weapons share with the classes, with the ninja's outfit (+192 B over master's 207,986 B (0ff922647), 208,178 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-25). Before, 187,392 B: the tracer's discs, ribbons, spun discs and crescents built without garbage (beams/geometry.ts; +813 B over master's 186,276 B (7559aa0d), 187,089 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-24). Before, 186,624 B: the bunkers' guns' zoom, braced gunner, recoil and bolts from the barrel (+2,114 B over master's 184,147 B (6308d577), 186,261 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23). Before: 184,576 B: the chunks the weapons share with the classes, grown by the Hunter's living idle on his bare head (+708 B over master's 183,439 B (9cacc99b), 184,147 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
+  // 220,928 B: whether a runner is a guard of the Dictator's, and the helpers his outfit is posed with (guards/); 220,511 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-29.
+  weapons: 220_928, // Before, 220,672 B. Before, 219,904 B. Before, 219,392 B. Before, 218,624 B: with the fists' twist glory kill, 2026-12-27. Before, 218,112 B. Before, 209,920 B. 208,640 B: the chunks the weapons share with the classes, with the ninja's outfit (+192 B over master's 207,986 B (0ff922647), 208,178 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-25). Before, 187,392 B: the tracer's discs, ribbons, spun discs and crescents built without garbage (beams/geometry.ts; +813 B over master's 186,276 B (7559aa0d), 187,089 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-24). Before, 186,624 B: the bunkers' guns' zoom, braced gunner, recoil and bolts from the barrel (+2,114 B over master's 184,147 B (6308d577), 186,261 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23). Before: 184,576 B: the chunks the weapons share with the classes, grown by the Hunter's living idle on his bare head (+708 B over master's 183,439 B (9cacc99b), 184,147 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

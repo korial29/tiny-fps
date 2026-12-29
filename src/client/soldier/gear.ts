@@ -44,6 +44,7 @@ export const gear = (d: Dress) => {
     ranked,
     cover,
     dictator,
+    guarded,
   } = d;
   // A ranked marine's combat helmet (armor/rank/): not under a space helmet, which wins.
   const helmed = !!top && !!ranked?.helmet && !helmets && !ninja && !isHunter;
@@ -82,7 +83,7 @@ export const gear = (d: Dress) => {
   if (
     smokes({
       ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator },
-      noCigar: r.noCigar || (!!glory.spat?.(r.glory) && !tossed),
+      noCigar: r.noCigar || guarded || (!!glory.spat?.(r.glory) && !tossed),
     })
   ) {
     const from = out.length;
@@ -94,7 +95,8 @@ export const gear = (d: Dress) => {
     }
   }
   // The ninja's pads; the marine's shoulder bells, which come with his shoulder pads.
-  if (plated && cover & COVER.ARMS) {
+  // Not on a guard, whose pauldrons are his own (guards/).
+  if (plated && cover & COVER.ARMS && !guarded) {
     const from = out.length;
     const n0 = gpu?.length ?? 0;
     kit.ninja.pads(

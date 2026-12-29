@@ -14,6 +14,7 @@ import { dreadReady } from '../shots-dread';
 import { kazeReady } from '../shots-kaze';
 import { evacReady } from '../shots-evac';
 import { jarlReady } from '../shots-jarl';
+import { guardReady } from '../shots-guard';
 import { loadCavesKit } from '../shots-hang';
 import { markable } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
@@ -71,6 +72,7 @@ if (cfg.boss !== undefined) {
 }
 await evacReady(cfg);
 await jarlReady(cfg);
+await guardReady(cfg, id);
 await dreadReady(cfg);
 await kazeReady(cfg);
 /** The `zap` foe as a capital's champion (cfg.zap.champion): in gold, his tag and bar over him. */

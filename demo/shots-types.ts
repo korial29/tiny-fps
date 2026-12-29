@@ -279,6 +279,8 @@ export type Config = {
   detail?: Detail;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
+  guard?: boolean;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */

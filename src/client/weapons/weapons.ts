@@ -45,6 +45,10 @@ import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { blob } from '../survival/acid';
 import { electrocute } from '../tesla/shock';
+import { dissolve } from '../soldier/grasp';
+import { placeHunterPart } from '../soldier/hunter';
+import { ofLimb } from '../soldier/maimed';
+import { placed } from '../ragdoll/limbs';
 import { victims } from '../tesla/victims';
 import { chasePitch, createChase } from '../vehicle/chase';
 import { createDust } from '../vehicle/dust';
@@ -138,6 +142,12 @@ export const weapons = {
   // (combat/frame/frame.ts). The numbers the entry reads (tesla/constants.ts) stay there.
   electrocute,
   victims,
+  // What dresses a runner from another chunk (guards/draw.ts, in the caves'): a piece laid at a joint,
+  // the limb a joint goes with, where a cut one lies, and a body coming apart.
+  dissolve,
+  ofLimb,
+  placeHunterPart,
+  placed,
   // A melee hit's scars, blood, sparks and sounds (play/parts.ts).
   createMelee,
   // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts).

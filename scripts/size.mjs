@@ -280,12 +280,15 @@ const LAZY = {
   // The caves, the conquest's first level (docs/CAVES.md), all agreed by the user, 2026-12-29 (the budgets may be passed for the caves), measured locally with room for CI's 300 B:
   // their rock, light, crystals, scenes, sounds, music and what the rock hides (80,495 B);
   // 100,352 B: the outfit of the Dictator's guards (guards/), 9,983 B of it; 90,026 B without it, already over the budget before; 100,009 B measured locally; agreed by the user, 2026-12-29 (the budgets may be passed for the caves);
-  caves: 100_352,
+  // 109,568 B: the drowned tunnel's crystals, weed, living water and caustics (caves/dive/), the guards' cinematic and its sounds; 109,031 B measured locally; agreed by the user, 2026-12-29 (the budgets may be passed for the caves);
+  caves: 109_568,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
   // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
-  ship: 119_040,
+  // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;
+  ship: 128_000,
   // the map, in the page's bundle and in the host's (9,589 and 9,215 B);
-  level: 9_984,
+  // 11,776 B: the gorge, the drowned tunnel and the guards' places; 11,409 B measured locally;
+  level: 11_776,
   // and the host's rules, scenes and minds of the brood (5,892 B).
   // 6,912 B: the wall of eggs and the landing on the host (room/caves/); 6,586 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-29.
   host: 6_912,

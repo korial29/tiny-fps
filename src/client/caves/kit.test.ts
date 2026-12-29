@@ -20,6 +20,7 @@ describe('the caves’ own code', () => {
       'createDen',
       'createHang',
       'createStage',
+      'guard',
       'readyShip',
       'rockOver',
       'warmBodies',

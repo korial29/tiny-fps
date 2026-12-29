@@ -37,6 +37,7 @@ import { createSight, regionAt, regions } from './sight';
 import { sunlit } from './sight/sun';
 import { createCall } from './call';
 import { createStage } from './scene';
+import { guard } from '../guards/draw';
 import { createStand, readyShip } from './ship/stand';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
@@ -45,6 +46,7 @@ export const part = {
   createDen,
   createHang,
   createStage,
+  guard,
   readyShip,
   rockOver,
   warmBodies,

@@ -317,4 +317,6 @@ export interface Dress {
   carry: ReturnType<typeof stance>['carry'];
   /** The Dictator (dictator/): his robes, beard and throne, no cigar. */
   dictator: boolean;
+  /** A guard of his (guards/): his own helmet and pauldrons, no cigar. */
+  guarded: boolean;
 }

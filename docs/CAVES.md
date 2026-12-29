@@ -198,6 +198,19 @@ As built:
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
 
+## The guards' outfit (the user, 2026-12-29)
+
+The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data.ts`): a closed helm with a
+slit and a gold crest, black plates edged in gold, a purple tabard and a cape to the calves, his rifle in hand.
+
+- Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
+  role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
+  no skin and nothing on the wire: whoever writes the rules tells the page the ids. His own body in first person is not dressed.
+- It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
+- The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
+  after him as he runs, sunk on him when he lies on his face. `guards.test.ts` keeps it within 2 cm of the legs.
+- `npm run shots -- --target guard` (scenes `look`, `close`, `run`), and `guard-dead`.
+
 ## Sound (`src/client/sfx/caves/`)
 
 - In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by

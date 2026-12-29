@@ -58,6 +58,19 @@ export default {
         { ...free(eye, [-16.4, 18.1, 3.8], fov), weak: { ...weak, pulse } },
       ]),
     ),
+    // The way on where no mark nor word says it (the user, 2026-12-29: "the level design must be enough"): each place as he
+    // comes to it, his look the way he walks; the next step is to be the first thing seen.
+    'way-shaft': free([-3, 21.9, 34.4], [8, 25, 38], 85),
+    'way-ledge': free([12.6, 25.9, 38.8], [18, 28, 30], 85),
+    'way-ledge2': free([17.9, 29.6, 26.8], [8, 31.6, 21.6], 85),
+    'way-crystals': free([4.6, 10.6, -46.2], [20, 11.4, -48], 85),
+    'way-crystals2': free([14, 10.6, -50], [24, 12, -47], 85),
+    'way-river': free([-17, 6.6, -9.6], [-18, 6.4, -34], 85),
+    'way-river2': free([-18, 7.1, -33], [-21, 6.8, -40], 85),
+    'way-lookout': free([11.3, 4.6, 27.6], [10.6, 4.4, 18], 85),
+    'way-bend': free([15.6, 2.85, 46.4], [24.4, 2.6, 42.4], 75),
+    'way-third': free([-24.6, 5.85, 19.4], [-28, 6, 9.6], 75),
+    'way-last': free([-9, 35.9, 27], [-10.5, 35.9, 38], 85),
     nest: free([7, 18.6, 3.2], [-10, 18, 1], 85),
     // The great shaft from its floor, up its ledge to the sky.
     ascent: free([1.6, 21.6, 32.4], [14, 30, 28], 90),

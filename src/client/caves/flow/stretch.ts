@@ -2,7 +2,7 @@
 import { FLOWS, NICHES } from '../../../shared/caves/flow.data';
 import { HALLS, WAYS } from '../../../shared/caves/map.data';
 import type { Glow, Hue } from '../data';
-import { BASIN, GROVES, STRETCH } from './data';
+import { BASIN, FAINT, GROVES, STRETCH } from './data';
 
 type V = readonly number[];
 /** The stretch a place is in: its hall, else the way that passes nearest, a floor over or under counted twice. */
@@ -48,12 +48,13 @@ export const wallGlows = (): Glow[] => [
     const at: Glow['at'] = [x - ox * deep * 0.4, y0, z - oz * deep * 0.4];
     const [a, b] = huesAt(at);
     const big = r > 1.2;
+    const dim = FAINT.find(f => Math.hypot(...at.map((v, k) => v - f.at[k])) < f.r)?.left ?? 1;
     return {
       at,
       kind: i % 4 === 3 ? 'cap' : 'crystal',
       hue: i % 3 === 2 ? b : a,
       range: big ? 11 : 7,
-      power: big ? 1.4 : 1.05,
+      power: (big ? 1.4 : 1.05) * dim,
     };
   }),
   ...FLOWS.flatMap((_, i): Glow[] => {

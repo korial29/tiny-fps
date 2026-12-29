@@ -216,7 +216,7 @@ export function* dress({
     } else if (glow.kind === 'cap') {
       const s = spot(foot, out, 1.4, 5000 + i);
       // A strong one is a grove (the user, 2026-12-28): domes from the knee to the waist, a dozen and more of them.
-      const grove = glow.power > 1.15;
+      const grove = glow.power > 1.15 && !glow.few;
       mushroom({ ...s, out: s.big }, (grove ? 1.15 : 0.55) + 0.2 * s.r(80), grove ? 3 : i % 3, hue);
       // Its family along the wall's foot, smaller the further.
       for (let k = 0; k < (grove ? 18 : 8); k++) {

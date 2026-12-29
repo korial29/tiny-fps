@@ -12,15 +12,11 @@ import { clamp } from '../shared/maths/clamp';
 import { altitude } from '../shared/ship/pilot';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
-import { JOINT as J } from './rig';
 import { MAX_SHADOWS, beams } from './render/lights';
 import type { Light } from './render/lights';
 import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
-import { GRIN } from './soldier/data/runner';
-import { block } from './katana/stop';
-import { fend } from './katana/ward/state';
 import { seen } from './render/cells';
 import type { Marks } from './render/pixel/marks';
 import {
@@ -49,6 +45,8 @@ import { createWardrobe } from './render/late/wardrobe';
 import { createPrograms } from './render/programs';
 import type { Cast } from './render/cascade/data';
 import { createSession } from './render/state';
+import { createTrial } from './render/trial';
+import { createWho } from './render/who';
 import { createGpu } from './render/gpu';
 import { createScars, marked } from './render/scars';
 import { createOffscreen } from './render/targets';
@@ -196,8 +194,8 @@ export const createRenderer = (
       more,
       view,
     ) {
-      // A portrait's frame (S.posing) is not the match's.
-      if (!S.posing) {
+      // A portrait's frame (S.posing) is not the match's, nor one drawn to be timed.
+      if (!S.posing && !S.trying) {
         late.frame();
       }
       const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
@@ -292,7 +290,7 @@ export const createRenderer = (
       const first = groundN;
       const sunM = aim(eye, yaw);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
-      if (X.prints && !S.posing) {
+      if (X.prints && !S.posing && !S.trying) {
         X.prints.pass(dt, eye[0], eye[2]);
         gl.bindVertexArray(B.main);
         // A stamped print leaves its own queue bound: the next frame's vertices would go into it,
@@ -517,25 +515,9 @@ export const createRenderer = (
       return true;
     },
     project: (x, y, z) => project(sight, x, y, z),
-    steps: id => S.runners.get(id)?.gait.steps,
-    muzzle: id => S.runners.get(id)?.tip,
-    head: id => S.runners.get(id)?.s?.pos[J.HEAD],
-    middle: id => {
-      const at = S.runners.get(id)?.s?.pos;
-      return (
-        at &&
-        ([0, 1, 2].map(
-          i => (at[J.HEAD][i] + at[J.PELVIS][i] + (at[J.FOOT_L][i] + at[J.FOOT_R][i]) / 2) / 3,
-        ) as Vec3)
-      );
-    },
+    ...createWho(S),
+    trial: createTrial(S),
     wear: (b, l = new Map(), colors, own) => late.wear(b, l, colors, own),
-    pin: (id, f, curls, trophy) => {
-      const r = S.runners.get(id);
-      if (r) {
-        [r.pin, r.pinned, r.trophy] = [f, curls, trophy];
-      }
-    },
     vision: on => (S.seeing = on),
     hunterVision: (mode, targets, cold = []) => {
       S.hunterMode = mode;
@@ -548,28 +530,6 @@ export const createRenderer = (
       stands.excite = excite;
       stands.ola = ola;
     },
-    parried: (id, late, met) => {
-      const r = S.runners.get(id);
-      if (r && met) {
-        fend(r.ward, met, late);
-      } else if (r) {
-        // At its block as the ball meets the blade where he is drawn, `late` s behind.
-        r.parry = arms.PARRY_IN - late;
-      }
-    },
-    blocked: id => {
-      const r = S.runners.get(id);
-      if (r) {
-        block(r.flow, true);
-      }
-    },
-    cheer: ids =>
-      ids.forEach(id => {
-        const r = S.runners.get(id);
-        if (r) {
-          r.grin = GRIN;
-        }
-      }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
     pixel: on => loadPixel().then(m => void (marks = m.pixel(gl, T, P, on))),

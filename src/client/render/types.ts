@@ -193,6 +193,11 @@ export interface Renderer {
    * called each frame, it allocates nothing. Optional: a renderer of a tree from before has none.
    */
   setCrowd?(excite: number, olaStart?: number): void;
+  /**
+   * Runs `draw`, whose frames are timed and not seen (auto/burst.ts): the match's runners, clock and
+   * visions are put back after, as if it had drawn none. Optional: a renderer of a tree from before has none.
+   */
+  trial?(draw: () => void): void;
   /** The players drawn in gold, from the roster (PlayerInfo.champion): none by default. */
   gild(ids: ReadonlySet<number>): void;
   /**

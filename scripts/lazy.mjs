@@ -54,6 +54,13 @@ const SHARED = {
     'client/mesh.ts',
     'client/foliage/layers.ts',
   ],
+  // Auto's measure: the settings it picks (the Display options), what it keeps and its numbers, which the
+  // entry reads to draw them; the kit, the physics' spawn and the map's roles it places its views with. No timing.
+  'client/auto/index.ts': [
+    'client/options/pixel.ts',
+    'client/auto/data.ts',
+    'client/auto/state.ts',
+  ],
   // The caves' evacuation ships: the kit's hub, the roles they are chosen by, and the numbers of the tactics'
   // dropship, whose place on the ground they share. No drawing.
   'client/caves/ship/index.ts': ['client/mesh.ts', 'shared/kit.ts', 'shared/twice.ts'],

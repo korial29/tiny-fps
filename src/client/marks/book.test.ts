@@ -57,6 +57,12 @@ const scene = (list = [FLOOR, WALL], over = {}, budget = DETAIL_OF.high.marks!) 
   return { faces, book: createBook(world, v, faces, budget) };
 };
 type Book = ReturnType<typeof scene>['book'];
+/** The runs drawn at the book's time: [first vertex, vertices]. */
+const runsOf = (book: Book) => {
+  const list: number[][] = [];
+  book.runs((first, n) => void list.push([first, n]));
+  return list;
+};
 /** The corners drawn at the book's time. */
 const corners = ({ v, time }: Book) => {
   const out: { p: Vec3; q: Vec3; shape: number }[] = [];
@@ -154,10 +160,42 @@ describe('the marks of shots (the user, 2026-12-28)', () => {
     expect(gone(0)).toBeCloseTo(FADE, 5);
     expect(gone(1)).toBe(20);
     expect(gone(8)).toBe(20);
-    expect(book.count()).toBe(book.v.length / FLOATS);
+    expect(runsOf(book)).toEqual([[0, 9 * SHOT_TRIS * 3]]);
     book.update(21);
     expect(corners(book)).toEqual([]);
-    expect(book.count()).toBe(0);
+    expect(runsOf(book)).toEqual([]);
+  });
+
+  it('draws the places in use alone, in the order they are kept, and none the shader would show is left out', () => {
+    const { book } = scene();
+    book.hit(STRUCK.PLASMA, [0, 2, 0.02], AHEAD);
+    // One mark drew the whole reserve, 64,704 vertices, until 2026-12-29.
+    expect(runsOf(book)).toEqual([[0, SHOT_TRIS * 3]]);
+    const cap = { shots: 8, booms: 2, shotLife: 20, boomLife: 30 };
+    const full = scene([FLOOR], {}, cap).book;
+    for (let i = 0; i < 60; i++) {
+      full.hit(STRUCK.PLASMA, [(i % 6) * 3 - 7, 0.02, (Math.floor(i / 6) % 5) * 3 - 7], [0, -1, 0]);
+      if (i % 9 === 0) {
+        full.boom([(i % 5) * 3 - 7, 0.02, 0], 2);
+      }
+      full.update(i % 7 === 6 ? 9 : 0.7);
+      const drawn = new Set<number>();
+      let end = 0;
+      for (const [first, n] of runsOf(full)) {
+        expect(first).toBeGreaterThanOrEqual(end);
+        end = first + n;
+        for (let k = first; k < end; k++) {
+          drawn.add(k);
+        }
+      }
+      for (let k = 0; k < full.v.length / FLOATS; k++) {
+        // The shader's own test (glsl.ts): gone from T.x >= c.y on.
+        if (full.v[k * FLOATS + 9] > full.time()) {
+          expect(drawn.has(k)).toBe(true);
+        }
+      }
+      expect(end).toBeLessThanOrEqual(full.v.length / FLOATS);
+    }
   });
 
   it('writes a mark once: the GPU is sent its place alone, then nothing', () => {

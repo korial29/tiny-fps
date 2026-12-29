@@ -27,6 +27,7 @@ import { arms, loadWeapons, withWeapons } from '../weapons/kit';
 import { glory, loadGlory, withGlory } from '../glory/kit';
 import { createLoader } from '../hud/loading';
 import { pixelOn } from '../options/pixel';
+import { setAuto } from '../auto/state';
 import { createLobby } from '../hud/lobby';
 import { rankOf } from '../../shared/rank/ladder';
 import { loadProfile } from '../profile/store';
@@ -58,6 +59,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     aboard: [],
     end: [],
   };
+  // Before anything reads the display settings (the character screen's picture).
+  setAuto(!!opts.auto);
   // The classes' models, in their own chunk (classes/kit.ts): on their way before the character
   // screen or the match asks for them, when the page has not asked already.
   void loadClasses();
@@ -166,6 +169,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     );
   const mount = (): void => {
     const n = ++mounts;
+    // What the last match on this page left for this one (auto/late.ts).
+    setAuto(!!opts.auto);
     // A map drawn from a seed waits for the generators' chunk (shared/gen/registry.ts), the
     // previous scene's port shut meanwhile.
     if (drawnFrom(map, seed) !== undefined && !generator() && !ungenerated) {

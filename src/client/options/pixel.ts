@@ -1,4 +1,5 @@
 import { MAX_PIXELS } from '../render/constants';
+import { createSetting } from './setting';
 
 // The render (the user, 2026-12-17): Classic or Pixel, the Options tab's Render list and the
 // P key switch it, the choice is kept for the next visit, and `?look=classic|pixel` forces one
@@ -107,45 +108,28 @@ export const PIXEL_SIZES: readonly (readonly [size: number, name: string])[] = [
  * High and the menu does not offer it, but the choice stays kept for the next screen.
  */
 export const sharper = (w: number, h: number, dpr: number) => dpr > 1 || w * h > MAX_PIXELS;
-/** The grain a new player gets: High. */
+/** The grain a new player gets before Auto's measure, or without it: High. */
 export const PIXEL_DEFAULT = 1;
 const SIZE_STORE = 'tiny-fps:pixel-size';
 /** The keys of the Auto grain, gone since 2026-12-18: dropped once on load. */
 const OLD_AUTO_STORES = ['tiny-fps:pixel-auto-maps', 'tiny-fps:pixel-auto'];
-const known = (v: string | null) => PIXEL_SIZES.find(([s]) => `${s}` === v)?.[0];
-
 try {
   OLD_AUTO_STORES.forEach(key => localStorage.removeItem(key));
 } catch {
   // Storage blocked or absent.
 }
 
-/** The grain drawn: ?art=, else the kept one, else High (a kept 'auto' or unknown value included). */
-let size: number =
-  known(new URLSearchParams(globalThis.location?.search).get('art')) ??
-  known(stored(SIZE_STORE)) ??
-  PIXEL_DEFAULT;
-const sizeWatchers = new Set<(size: number) => void>();
+/** The grain drawn: ?art=, else the kept one, else Auto's pick for this machine (auto/), else High (a kept 'auto' or unknown value included). */
+export const QUALITY = createSetting(
+  PIXEL_SIZES.map(([s]) => s),
+  SIZE_STORE,
+  'art',
+  PIXEL_DEFAULT,
+);
 
 /** CSS pixels to an art pixel in the mode, one of PIXEL_SIZES (NATIVE, 0, for Ultra). */
-export const pixelSize = () => size;
-
+export const pixelSize = QUALITY.value;
 /** Sets the grain (one of PIXEL_SIZES; another is ignored), keeps it, and draws at it from the next frame. */
-export const setPixelSize = (next: number) => {
-  if (known(`${next}`) === undefined) {
-    return;
-  }
-  size = next;
-  try {
-    localStorage.setItem(SIZE_STORE, `${next}`);
-  } catch {
-    // Not kept.
-  }
-  sizeWatchers.forEach(w => w(next));
-};
-
+export const setPixelSize = QUALITY.set;
 /** Calls `watch` on every change of the grain drawn; returns the way to stop. */
-export const onPixelSize = (watch: (size: number) => void) => {
-  sizeWatchers.add(watch);
-  return () => void sizeWatchers.delete(watch);
-};
+export const onPixelSize = QUALITY.watch;

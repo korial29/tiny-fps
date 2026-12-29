@@ -151,7 +151,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       setLanding(ctf?.landing, ctf?.lanes);
       arms.animate(runners, cast, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
-      if (prints && !S.posing) {
+      if (prints && !S.posing && !S.trying) {
         for (const [id, r] of runners) {
           if (printsFeet(id)) {
             prints.feed(r.gait.plant);

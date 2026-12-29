@@ -23,6 +23,7 @@ import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
 import { aloft } from './boss/flight';
+import { drown } from './breath';
 import { gripped } from './boss/jarl/grab';
 import { buffet } from '../caves/land';
 import { gatesOf } from '../caves/state';
@@ -225,6 +226,7 @@ export const stepping = {
       if (p.burn && !(p.burn % RAIL_DRAIN)) {
         this.fry(p);
       }
+      drown(this, p);
       this.scorch(p);
       this.duel(p);
       p.ack = input.seq;

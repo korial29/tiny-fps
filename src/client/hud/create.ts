@@ -5,6 +5,7 @@
 
 import { VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
+import { BREATH } from '../../shared/water/breath';
 import { createHurtDir } from './hurtdir/view';
 import { pixelsOf } from './comm';
 import { createScorebar } from './scorebar/view';
@@ -108,6 +109,8 @@ export const createHud = (
   const [panel, warn] = screen.querySelectorAll<HTMLElement>('dfn');
   const bars = screen.querySelectorAll<HTMLElement>('tt');
   const gauge = one('i.fg');
+  const lungs = one('i.o2');
+  let aired = 100;
   let flung = 0;
   const ticks = one('i.sp');
   let strayed = '';
@@ -225,6 +228,15 @@ export const createHud = (
         gauge.style.setProperty('--a', `${v}%`);
         gauge.classList.toggle('bow', draw !== undefined);
         gauge.classList.toggle('full', draw == 2);
+      }
+    },
+    air(left) {
+      const v = Math.ceil(left * 100);
+      if (v != aired) {
+        aired = v;
+        lungs.toggleAttribute('hidden', v >= 100);
+        lungs.style.setProperty('--a', `${v}%`);
+        lungs.classList.toggle('low', left <= BREATH.LOW);
       }
     },
     spread(by) {

@@ -57,6 +57,7 @@ import { glory as kills } from '../glory/kit';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
+import { createLungs } from '../water/lungs';
 import { createParts } from './parts';
 import { createTags } from './tags';
 import { vipId } from '../vip/state';
@@ -401,6 +402,7 @@ export const play = (
     rot,
     botcam,
     mind,
+    lungs: createLungs(world, hud, used => audio.play(SOUND.GASP, undefined, 6 * used - 3)),
     pacing,
     preview,
     hunt,

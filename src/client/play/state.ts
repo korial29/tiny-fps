@@ -24,6 +24,7 @@ import type { createHunter } from './hunter';
 import type { ctfOf } from './ctf';
 import type { createMind } from './mind';
 import type { NetState } from './net';
+import type { createLungs } from '../water/lungs';
 import type { createParts } from './parts';
 import type { createPreview } from './preview';
 import type { createTags } from './tags';
@@ -68,6 +69,8 @@ export interface Match extends NetState {
   /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */
   botcam: ReturnType<typeof createWatch>;
   mind: ReturnType<typeof createMind>;
+  /** The own breath under the water, and its gauge (water/lungs.ts). */
+  lungs: ReturnType<typeof createLungs>;
   pacing: ReturnType<typeof createPacing>;
   /** The menu's pictures (preview.ts). */
   preview: ReturnType<typeof createPreview>;

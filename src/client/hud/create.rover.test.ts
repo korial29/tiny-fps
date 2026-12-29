@@ -177,7 +177,7 @@ describe('the rover on the HUD', () => {
       hud.film(false);
       expect(screen.classList.contains('film')).toBe(false);
       expect(HUD_CSS).toContain(
-        'div.film>figure,div.film>ul,div.film>bdi,div.film>tt{display:none}',
+        'div.film>figure,div.film>ul,div.film>bdi,div.film>tt,div.film>i.o2{display:none}',
       );
       expect(screen.tagName).toBe('DIV');
       for (const tag of ['figure', 'ul', 'bdi', 'tt']) {

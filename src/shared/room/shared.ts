@@ -42,6 +42,8 @@ export interface Player {
   felled?: number;
   /** The host tick a rover last ran him over. */
   run: number;
+  /** Ticks of air left in his lungs (water/breath.ts), under 0 once he drowns; the host's alone. Absent: full. */
+  air?: number;
   /** Ticks drained by the rail gun's ring since its shock, while `slow` runs. */
   burn?: number;
   /** The Jarl's howl slows him (room/boss/jarl/claws.ts), not the ring: it drains nothing. */

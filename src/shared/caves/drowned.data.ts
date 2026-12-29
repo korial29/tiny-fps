@@ -1,7 +1,7 @@
 // The drowned tunnel between the river and the crystals (the user, 2026-12-29: "a passage under the water in a tunnel,
 // with crystals, a very beautiful passage"): the only way on is down through the pool at the lawn's end, under the
 // crystals' cavern, across a drowned chamber, and up into a well open on the cavern. map.data.ts cuts its halls and its
-// ways. Metres; no breath to hold, no enemy in it.
+// ways. Metres; 40 s of breath to swim it (water/breath.ts), no enemy in it.
 import type { PoolDef } from '../water/pools';
 
 /**

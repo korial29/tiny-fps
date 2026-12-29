@@ -37,6 +37,18 @@ describe('the gun on the HUD', () => {
     expect(seen()).toEqual([false, 'fg']);
   });
 
+  it('shows the air left under the water, red when low, and goes once the lungs are full', () => {
+    const lungs = screen.querySelector<HTMLElement>('i.o2')!;
+    const seen = () => [lungs.hidden, lungs.style.getPropertyValue('--a'), lungs.className];
+    expect(lungs.hidden).toBe(true);
+    hud.air!(0.6);
+    expect(seen()).toEqual([false, '60%', 'o2']);
+    hud.air!(0.2);
+    expect(seen()).toEqual([false, '20%', 'o2 low']);
+    hud.air!(1);
+    expect(seen()).toEqual([true, '100%', 'o2']);
+  });
+
   it('shows a kill marker longer than a hit, which a plain hit does not cut short', () => {
     const marker = screen.querySelector<HTMLElement>('s')!;
     hud.hit(true);

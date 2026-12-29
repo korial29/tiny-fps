@@ -304,6 +304,8 @@ export const HUD_CSS =
   `radial-gradient(circle at center,transparent 34vmin,#0d0c0bd0 44vmin)}` +
   `div.v>i,.v dl,.v del,div.o>i,.o dl,.o del{display:none}` +
   `div.v .hl,div.o .hl{display:none}` +
+  // A cinematic (caves/scene.ts): his face, his health and the gauges too.
+  `div.film>figure,div.film>ul,div.film>bdi,div.film>tt{display:none}` +
   // A vehicle's health: ten pips over the speed for who is in it, and a small bar over one near by.
   `tt{right:12px;bottom:62px;width:148px;height:10px;background:linear-gradient(90deg,var(--c,#5fd28a) var(--a,100%),#fff3 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);filter:drop-shadow(0 1px 1px #000)}` +
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +

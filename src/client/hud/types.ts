@@ -207,6 +207,8 @@ export interface Hud {
   rover(act: string, speed?: number): void;
   /** The camera out of the head for a glory kill (killcam.ts): the crosshair, the gun and the visor's rim go. */
   outside(on: boolean): void;
+  /** A cinematic plays (caves/scene.ts): the face, the health and the gauges go; what outside() hides is its own to say. */
+  film(on: boolean): void;
   /** The rover's reticle, where its lasers cross: `at` on screen in [0, 1] from the top left; undefined hides it. */
   aim(at?: [number, number]): void;
   /** The ship flown: its missiles and height, and how near its limits are (limits(), ship.ts); undefined hides it. */

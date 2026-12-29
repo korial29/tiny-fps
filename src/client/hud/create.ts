@@ -454,6 +454,9 @@ export const createHud = (
     outside(on) {
       screen.classList.toggle('o', on);
     },
+    film(on) {
+      screen.classList.toggle('film', on);
+    },
     end: createEnd(screen),
   };
 };

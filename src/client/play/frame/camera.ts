@@ -181,6 +181,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   overview.runners?.(fr.visible, me);
   // The caves' scene that plays (caves/scene.ts): a cinematic's camera, the hands put away.
   const film = !!s.stage?.look(fr, s.match?.caves, s.world);
+  hud.film(film);
   if (film) {
     hud.outside(true);
   }

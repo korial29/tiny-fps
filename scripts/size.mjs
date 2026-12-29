@@ -290,7 +290,10 @@ const LAZY = {
   // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;
   // Since 2026-12-29 (#1221) each faction's ship is a chunk of its own (ONE_OF below): the budget counts what a caves
   // player downloads, the common part with the caves' chunk it leans on, and his faction's ship, each faction checked.
-  ship: 128_000,
+  // 135,680 B: the three redesigned faction ships with their unfolding legs (#1221); a player downloads his own
+  // faction's ship only. CI reads Terran 129,487 B, Hyoko 134,045 B and Krigare 134,768 B; agreed by the user,
+  // 2026-12-29.
+  ship: 135_680,
   // the map, in the page's bundle and in the host's (9,589 and 9,215 B);
   // 11,776 B: the gorge, the drowned tunnel and the guards' places; 11,409 B measured locally;
   level: 11_776,

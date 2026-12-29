@@ -274,10 +274,10 @@ const LAZY = {
   // Room left for CI's 300 B; agreed by the user, 2026-12-28.
   fort: 40_448,
   // The caves, the conquest's first level (docs/CAVES.md), all agreed by the user, 2026-12-29 (the budgets may be passed for the caves), measured locally with room for CI's 300 B:
-  // their rock, light, crystals, scenes, sounds and music (77,346 B);
-  caves: 77_824,
-  // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (96,253 B);
-  ship: 96_768,
+  // their rock, light, crystals, scenes, sounds, music and what the rock hides (80,495 B);
+  caves: 80_896,
+  // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
+  ship: 99_840,
   // the map, in the page's bundle and in the host's (9,589 and 9,215 B);
   level: 9_984,
   // and the host's rules, scenes and minds of the brood (5,892 B).

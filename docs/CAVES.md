@@ -204,6 +204,12 @@ level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a
 can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps
 one run finishable.
 
+## Frame time
+
+Monkey, seed 1, 6 minutes over the six parts, 2560 x 1426, pixel mode, vsync (2026-12-29): median 16.7 ms, p99 19.7,
+0.8 % of frames over 20 ms, CPU median 5.0. Before the rock hid what is behind it and the first bodies were built at load:
+p99 22.4, 4.4 %, and a freeze of 460 ms at the river. `npm run perf -- --monkey --maps caves --seed 1 --minutes 6 --tries 0`.
+
 ## Lots
 
 1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).

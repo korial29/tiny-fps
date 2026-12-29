@@ -20,7 +20,7 @@ describe('the settings chosen from what a frame costs', () => {
     expect(choose(costs({ high: 6, ultra: ULTRA_MS + 0.1 }))).toEqual(BEST);
     // Not measured, or not offered on this screen: High is enough.
     expect(choose(costs({ high: 1 }))).toEqual(BEST);
-    const { ultra: _, ...px } = M2;
+    const px = { low: M2.low, medium: M2.medium, high: M2.high };
     expect(choose(costs({ high: 1, ultra: 1 }, px))).toEqual(BEST);
   });
 

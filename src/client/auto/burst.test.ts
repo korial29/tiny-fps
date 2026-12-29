@@ -57,7 +57,7 @@ describe('the machine timed', () => {
   it('times Low too where High is over the limit, and Ultra where High leaves room', () => {
     expect(machine(q => (q === 'high' ? 20 : 11)).costs!.ms).toEqual({ high: 20, low: 11 });
     expect(machine(q => (q === 'high' ? 4 : 7)).costs!.ms).toEqual({ high: 4, ultra: 7 });
-    const { ultra: _, ...px } = PX;
+    const px = { low: PX.low, medium: PX.medium, high: PX.high };
     expect(machine(() => 4, { px }).costs!.ms).toEqual({ high: 4 });
   });
 

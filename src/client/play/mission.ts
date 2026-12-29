@@ -1,6 +1,5 @@
 import { orderOf } from '../assault/objective';
 import type { Point } from '../assault/objective';
-import { boarded } from '../../shared/caves/state';
 import { inside } from '../../shared/station';
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
@@ -43,8 +42,8 @@ export const matchHud = (
   ended: Summary | undefined,
   /** The landing's points at stake (assault/objective/). */
   points: readonly Point[] = [],
-  /** The caves' objective and hint (hud/caves/). */
-  caves?: string,
+  /** What the caves ask for before the first play (frame/draw.ts TAKE): nothing else is told there. */
+  take?: string,
 ) => {
   const st = match?.station;
   // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed;
@@ -99,14 +98,11 @@ export const matchHud = (
               : {}),
             ...(vip && !vip.down ? { vip: [vip.x, vip.y, vip.z] } : {}),
             ...(extract ? { extract } : {}),
-            ...(match.caves && world.def.caves && !match.over && !boarded(world.caves)
-              ? { way: world.def.caves.parts[match.caves.part].goal }
-              : {}),
           })
         : [],
     );
     const order = aim ? undefined : orderOf(points, match.assault?.attack === you.team, me);
-    const line = match.over ? undefined : caves;
+    const line = match.over ? undefined : take;
     hud.mission(
       (aim ?? order)?.text ?? line ?? sneakLine(match),
       (aim ?? order)?.hot,

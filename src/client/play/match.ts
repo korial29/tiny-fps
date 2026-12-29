@@ -363,7 +363,6 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
-  const coach = world.caves && cavesKit.createCoach?.();
   const caller = world.caves && call && cavesKit.createCall?.(call, { hud, audio });
   const s: Match = {
     ws,
@@ -381,16 +380,9 @@ export const play = (
     lists,
     bases,
     drawTags,
-    ...(coach
+    ...(world.caves
       ? {
-          coach: () => {
-            const at = s.match?.caves;
-            caller?.(at, boarded(world.caves));
-            const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
-            return at && !boarded(world.caves)
-              ? coach(at, predictor.me(1), ctl.keys, cls)
-              : undefined;
-          },
+          radioed: () => caller?.(s.match?.caves, boarded(world.caves)),
           stage: cavesKit.createStage?.(world.caves!),
         }
       : {}),

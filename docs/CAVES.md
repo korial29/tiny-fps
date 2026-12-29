@@ -74,6 +74,10 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - A death puts him back at the part's `back` with the weapons found and their ammunition full. The ambushes of the
   current part that were not finished start afresh; the finished ones stay finished. The bodies' packs are back.
 - He wins by reaching `exit` in the `ASCENT`, whatever is left alive.
+- The page tells him nothing (the user, 2026-12-29: he finds his way himself, the level design is enough): no objective, no
+  hint, no marker or arrow, no name nor red line on the brood, no word of a kill, no kill or player count. The match opens in
+  the game with no menu; only a page without the pointer (a reload) says `Click to play`.
+- A xenomorph has 4 health (`BROOD_HP`, the survival's 6), a crawler its own 2 (the user, 2026-12-29).
 - The profile's gain, the save and the promotion are the jails', already wired.
 
 ## Walls and ceiling
@@ -127,8 +131,7 @@ As built:
 
 - The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
   faction's mentor on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
-  page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips). The HUD's goal
-  is then `Reach the ship`, the mark on it.
+  page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)

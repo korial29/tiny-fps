@@ -146,7 +146,7 @@ export const createScorebar = (bar: HTMLElement) => {
       }
       if (isNeutral()) {
         // Survival: no team score and no flag, only the clock to hold out against.
-        // The caves count no wave: their line says all (hud/caves/).
+        // The caves count no wave, and tell nothing.
         set(red, m.caves ? '' : waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
         set(blue, '');
         smalls.forEach(el => set(el, ''));

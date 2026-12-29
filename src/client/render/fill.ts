@@ -166,7 +166,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       arms.fall(dt);
       arms.drawDrops(v);
       // A deathmatch has no flag base either, nor the caves (the user, 2026-12-29: a white ring where he wakes).
-      (isFfa() || world.def.caves ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
+      (isFfa() || world.def.caves ? [] : (ctf?.bases ?? [])).forEach((at, team) =>
+        base(v, at, teamRgb(team), now),
+      );
       if (ctf?.zone) {
         zoneRing(v, ctf.zone.at, ctf.zone.holder, teamRgb, now);
       }

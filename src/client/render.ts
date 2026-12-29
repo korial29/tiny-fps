@@ -345,7 +345,15 @@ export const createRenderer = (
       // the caves (the user, 2026-12-29: no red line on them, for the immersion).
       marks?.(
         uni,
-        ...([S.posing || world.def.caves ? [] : crowd, colors, own, eye, right, up, S.gilded] as const),
+        ...([
+          S.posing || world.def.caves ? [] : crowd,
+          colors,
+          own,
+          eye,
+          right,
+          up,
+          S.gilded,
+        ] as const),
         ...([fwd, tan, w / h, hunt.line] as const),
       );
       uni('uniform1i', 'Q', pk.n);

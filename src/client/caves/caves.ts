@@ -26,7 +26,6 @@ import type { Pool } from './rock/pools';
 import { streamOf } from './rock/stream';
 import { noise3, reliefOf, skinOf } from './skin';
 import { grain } from '../seraph/grain';
-import { createCoach } from '../hud/caves/hint';
 import { createDen } from '../sfx/caves';
 import { createHang } from '../xeno/hang/hang';
 import { rockOver } from '../xeno/hang/rock';
@@ -42,7 +41,6 @@ import { createStand, readyShip } from './ship/stand';
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
 export const part = {
   createCall,
-  createCoach,
   createDen,
   createHang,
   createStage,

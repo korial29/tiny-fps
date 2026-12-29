@@ -167,6 +167,7 @@ export const overlay = (s: Match, fr: Frame) => {
   // not given the pointer with the click that led here (a reload), a line on the screen asks for one.
   const straight = !!world.def.caves && !s.started && !ctl.locked() && !s.msg && s.open && s.ready;
   hullHud(hud, world, me, seat, rovers, pov, rd);
+  s.radioed?.();
   matchHud(
     hud,
     world,
@@ -182,7 +183,7 @@ export const overlay = (s: Match, fr: Frame) => {
     s.names,
     s.ended,
     fr.ctf?.points,
-    straight ? (s.coach?.(), TAKE) : s.coach?.(),
+    straight ? TAKE : undefined,
   );
   // No name over the brood of the caves (the user, 2026-12-29: for the immersion).
   if (!world.def.caves) {

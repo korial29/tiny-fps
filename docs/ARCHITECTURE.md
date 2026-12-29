@@ -583,7 +583,7 @@ load stops the match: the loading screen says so and offers to reload
   predicts with stays in the entry: `caves/state.ts`, `step.ts`, `kit.ts`,
   `data.ts` and the wire. The tests' setup loads both (`test/gen.ts`).
   The page's own part of them, the brood's poses under a ceiling
-  (`xeno/hang/`), the objective and hints (`hud/caves/`) and the scenes
+  (`xeno/hang/`), the scenes
   (`caves/scene.ts`), comes in their scenery's chunk (`src/client/caves/caves.ts`
   `part`) behind `cavesKit` (`caves/kit.ts`), filled before the match's first
   frame and empty on every other map: a xenomorph has no `Fours.hang` there.

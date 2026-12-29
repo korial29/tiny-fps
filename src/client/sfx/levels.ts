@@ -177,4 +177,6 @@ export const GROUP =
   // CAVES_SHOT to CAVES_CLATTER: the marine taken across the chasm, with the weapons; the ship with the world.
   '222222233333' +
   // CAVES_STEP to CAVES_FEET_HALL: his own feet in them, with the moves.
-  '1111111111';
+  '1111111111' +
+  // GASP: the breath out of the water, with the helmet's breath.
+  '4';

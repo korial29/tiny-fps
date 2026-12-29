@@ -569,4 +569,9 @@ export const SOUND = {
   CAVES_DOUBLE_HALL: 340,
   CAVES_FEET: 341,
   CAVES_FEET_HALL: 342,
+  /**
+   * The breath taken as the head comes out of the water after a dive (breath/; the user, 2026-12-29): air gulped in by an open
+   * mouth, then let out, drops falling round it. In the own head: quicker and louder the longer the dive.
+   */
+  GASP: 343,
 } as const;

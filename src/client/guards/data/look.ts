@@ -12,17 +12,17 @@ export const COLOR = {
   /** The belt's leather, the halberd's shaft. */
   leather: [0.13, 0.045, 0.025],
   wood: [0.075, 0.032, 0.022],
-  /** The plates: black steel, a little blue. */
-  plate: [0.08, 0.083, 0.098],
+  /** The plates: dark steel, a little blue; as light as the picture's once drawn (sampled, 2026-12-29). */
+  plate: [0.175, 0.181, 0.207],
   /** The suit under them, and his gloves. */
   under: [0.026, 0.026, 0.031],
   /** The slit, the breaths, the inside of a plate, the seams of a sabaton. */
   dark: [0.004, 0.004, 0.005],
   /** The ground edge of the halberd's blade. */
   edge: [0.95, 0.72, 0.3],
-  /** The cloth, by the picture's: between the first violet and the plum of the blockouts (2026-12-29), and its lining. */
-  purple: [0.28, 0.1, 0.4],
-  lining: [0.1, 0.036, 0.145],
+  /** The cloth and its lining: the picture's violet once drawn, not this value: the light and the palette take it down (2026-12-29). */
+  purple: [0.48, 0.19, 0.62],
+  lining: [0.175, 0.068, 0.225],
 };
 
 /** The marine's plates under his own: none, his suit is whole (they were hidden, and near half of what he drew); no combat helmet. */

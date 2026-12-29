@@ -12,6 +12,7 @@ import type { Audio } from '../audio';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
 import { createBeds, skyAt } from './beds';
+import { feetOn } from './feet';
 import { CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
 import type { Heard } from './mix';
 import { CAVES_SOUNDS, cavesSamples } from './render';
@@ -39,6 +40,8 @@ export interface Heed {
 export interface Den {
   /** What is made as the match loads, a piece a step (render/tasks.ts stepwise()). */
   ahead(): (() => void)[];
+  /** `audio` for the sounds of his own moves (sfx/foley.ts): the rock answers them. */
+  feet(audio: Audio): Audio;
   /** Each frame, once its view is known. */
   frame(h: Heed): void;
 }
@@ -60,6 +63,11 @@ export const createDen = (
   const ship = createShip(audio, berth);
   let on: { kind: string; t: number; stops: (() => void)[] } | undefined;
   let diving = false;
+  /** When his side called him to the ship, seconds: from then on it comes down; -Infinity if it had before the first frame. */
+  let called: number | undefined;
+  let told = false;
+  /** Where he last was. */
+  let own: Vec3 = [0, 0, 0];
   let fought = -Infinity;
   /** The next claws overhead, seconds, and who was heard last. */
   let cross = 0;
@@ -159,20 +167,28 @@ export const createDen = (
 
   return {
     ahead: () => CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
+    feet: to => feetOn(to, () => own),
     frame(h) {
+      if (h.me) {
+        own = [h.me.x, h.me.y, h.me.z];
+      }
       const t = h.time / 1000;
       if (h.film) {
         audio.listen(h.eye, h.yaw);
       }
       const sky = skyAt(h.eye);
       const fight = fighting(h, t);
+      if (h.now) {
+        called = h.now.called ? (called ?? (told ? t : -Infinity)) : undefined;
+        told = true;
+      }
       scene(h);
       warn(h);
       if (!h.film) {
         overhead(h, t);
       }
       if (h.scene?.kind !== 'leave') {
-        ship.waits(h.eye, sky, h.whose);
+        ship.waits(h.eye, sky, h.whose, called === undefined ? 0 : t - called);
       }
       beds(t, h.eye, !fight && !h.scene);
     },

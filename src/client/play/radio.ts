@@ -22,8 +22,8 @@ export interface RadioDeps {
   /** One who speaks on the radio and is not in the match (RadioCall.look): his face is drawn at load with the others'. */
   guest?: RadioCall['look'];
 }
-/** The guest's id: no player's. */
-const GUEST = -50;
+/** The guest's id: no player's; her hair's colour comes from it (skin/head.ts hairOf()), chestnut. */
+const GUEST = -46;
 
 /**
  * The radio: an ally's taunt, and the one of the enemy who fragged the own player, with the

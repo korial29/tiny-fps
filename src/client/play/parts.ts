@@ -30,6 +30,8 @@ import type { RadioCall } from './types';
 export interface PartsDeps {
   world: ReturnType<typeof build>;
   audio: ReturnType<typeof createAudio>;
+  /** What the sounds of movement are played on, where a map answers them (sfx/caves/feet.ts); `audio` if unset. */
+  feet?: ReturnType<typeof createAudio>;
   hud: ReturnType<typeof createHud>;
   ctl: Controls;
   /** The room's roster as last told. */
@@ -48,6 +50,7 @@ export interface PartsDeps {
 export const createParts = ({
   world,
   audio,
+  feet,
   hud,
   ctl,
   roster,
@@ -69,7 +72,7 @@ export const createParts = ({
   /** Whether a player is a ninja: his own weapons throw steel and wood (the user, 2026-11-30). */
   const ninja = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.NINJA;
-  const foley = createFoley(audio, beast, world.def.water, world, tread);
+  const foley = createFoley(feet ?? audio, beast, world.def.water, world, tread);
   /** A player's voice: his body's, a ninja's in Japanese. */
   const speaker = (id: number) => {
     const p = roster().find(q => q.id == id);

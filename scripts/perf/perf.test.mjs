@@ -380,6 +380,18 @@ describe('counters', () => {
     expect(FRAMES).toBeGreaterThan(1);
   });
 
+  it("holds the frozen clock until the match's chunks are in, so that its start never moves", () => {
+    // An import added to the pixel chunk opened the match a frame earlier and moved every count (2026-12-29).
+    const page = readFileSync(join(import.meta.dirname, '../../demo/perf.ts'), 'utf8');
+    const chunks = page.slice(page.indexOf('const CHUNKS'), page.indexOf('/** Each map'));
+    for (const chunk of ['render/pixel/pixel.ts', 'marks/index.ts']) {
+      expect(chunks).toContain(chunk);
+    }
+    expect(page).toMatch(
+      /while \(frozen && !probe\.drawn\) \{[^}]*await preload\(map\);[^}]*await frame\(\);/,
+    );
+  });
+
   it('prints the table in the shape of counters.data.ts', () => {
     const c = { draws: 1, verts: 2, programs: 3, bytes: 4, textures: 5 };
     expect(Object.keys(c)).toEqual(COUNTERS);

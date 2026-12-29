@@ -27,7 +27,7 @@ import { infiltrationOf, keeper } from './perf-fort';
 import { monkey } from './perf-monkey';
 import { poseAt } from './perf-tour';
 import type { Moving } from './perf-tour';
-import { frozen, step, wait } from './perf-freeze';
+import { breathe, frozen, step, wait } from './perf-freeze';
 import { HORDE_BOTS, hordeEvents, loadHorde, muster } from './perf-horde';
 import type { Runner } from './perf-horde';
 import { newRec, probe, settled } from './perf-probe';
@@ -349,6 +349,7 @@ const CHUNKS = import.meta.glob([
   '../src/client/render/pixel/pixel.ts',
   '../src/client/vehicle/targeting.ts',
   '../src/client/profile/hud.ts',
+  '../src/client/marks/index.ts',
 ]);
 /** Each map's own scenery chunk (its scenery.ts load()). */
 const SCENERY = import.meta.glob([
@@ -504,6 +505,15 @@ const begin = async () => {
   // The lock is granted as soon as the game's canvas exists: no pause menu.
   while (!canvasOf()) {
     await pause(50);
+  }
+  // Frozen, the clock stands still until the match's own import() of its chunks have settled, before each
+  // frame up to the first drawn: they settle on real tasks even once loaded, and the loading bar waits for
+  // them. An import added elsewhere opened it a frame earlier, and every count moved (2026-12-29).
+  while (frozen && !probe.drawn) {
+    canvasOf()!.requestPointerLock();
+    await preload(map);
+    await breathe();
+    await frame();
   }
   canvasOf()!.requestPointerLock();
   // The game is on when the room has the player and a hundred frames have been drawn under the lock.

@@ -175,4 +175,6 @@ export const GROUP =
   // CAVES_DRIP to CAVES_CHIRP: the caves and the clearing, with the world.
   '33333333' +
   // CAVES_SHOT to CAVES_CLATTER: the marine taken across the chasm, with the weapons; the ship with the world.
-  '222222233333';
+  '222222233333' +
+  // CAVES_STEP to CAVES_FEET_HALL: his own feet in them, with the moves.
+  '1111111111';

@@ -19,6 +19,11 @@ export const TOLD: Heard = [
   [30, -9],
   [60, -26],
 ];
+/**
+ * His own feet over their level on any other map (the user, 2026-12-29: louder, with a reverb), dB: under the rock, and in the
+ * clearing, where nothing answers them. A hall `tall` m high or more, up to `edge` of its radius, answers as a big one.
+ */
+export const FEET = { rock: 8, open: 5, tall: 6.5, edge: 1.1 };
 /** The claws overhead, near alone; the scenes, played for him. */
 export const OVERHEAD: Heard = [
   [2, 0],

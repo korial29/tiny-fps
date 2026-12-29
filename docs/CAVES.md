@@ -162,6 +162,10 @@ As built:
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
 - The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
   cinematic takes its sounds with it.
+- His own feet (`feet.ts`; the user, 2026-12-29: louder, with a reverb): his steps, jumps and landings play on `Den.feet()`, 8 dB
+  over their level on any other map, with the rock's answer in the sample (`STEPS_NEAR`, 1 s, in a passage; `STEPS_HALL`, 1.5 s, in
+  a hall 6.5 m high or more); 5 dB over it and dry in the clearing. Still under the claws overhead within 8 m, and 13 dB under
+  the warning.
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Far off from the canyon on; from the call it comes down

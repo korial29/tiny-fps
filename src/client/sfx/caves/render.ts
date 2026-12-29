@@ -33,6 +33,8 @@ import {
   SCREAM,
   SCREAMED,
   SPIN,
+  STEPS_HALL,
+  STEPS_NEAR,
   STREAM,
   THUD,
   WARN,
@@ -276,6 +278,9 @@ const lift = (): Float32Array => {
   );
 };
 
+/** One of the moves' sounds with the rock's answer, as loud at its peak. */
+const answered = (id: number, room: Room) => () => cavern(render(id), room);
+
 const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_WARN]: () =>
     level(cavern(sum(forge(WARN.hiss, 309), render(0, [WARN.throat])), NEAR), 0.95),
@@ -302,6 +307,16 @@ const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_SPIN]: spin,
   [SOUND.CAVES_LIFT]: lift,
   [SOUND.CAVES_LAND]: () => level(render(0, [LAND]), 0.9),
+  [SOUND.CAVES_STEP]: answered(SOUND.STEP, STEPS_NEAR),
+  [SOUND.CAVES_STEP_HALL]: answered(SOUND.STEP, STEPS_HALL),
+  [SOUND.CAVES_WADE]: answered(SOUND.WADE, STEPS_NEAR),
+  [SOUND.CAVES_WADE_HALL]: answered(SOUND.WADE, STEPS_HALL),
+  [SOUND.CAVES_JUMP]: answered(SOUND.JUMP, STEPS_NEAR),
+  [SOUND.CAVES_JUMP_HALL]: answered(SOUND.JUMP, STEPS_HALL),
+  [SOUND.CAVES_DOUBLE]: answered(SOUND.DOUBLE, STEPS_NEAR),
+  [SOUND.CAVES_DOUBLE_HALL]: answered(SOUND.DOUBLE, STEPS_HALL),
+  [SOUND.CAVES_FEET]: answered(SOUND.LAND, STEPS_NEAR),
+  [SOUND.CAVES_FEET_HALL]: answered(SOUND.LAND, STEPS_HALL),
 };
 
 /** The caves' sounds. */

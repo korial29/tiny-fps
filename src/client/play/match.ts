@@ -225,9 +225,12 @@ export const play = (
     Promise.resolve(canvas.requestPointerLock()).catch(() => {});
     audio.unlock();
   }
+  /** What the caves sound like, and no music there (sfx/caves/). */
+  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
   const parts = createParts({
     world,
     audio,
+    feet: den?.feet(audio),
     hud,
     ctl,
     roster: () => s.roster,
@@ -242,8 +245,7 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The caves' own sounds and music with them, in place of the map's (sfx/caves/).
-  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
+  // The caves' own sounds with them (sfx/caves/).
   loads.wait(
     new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
   );

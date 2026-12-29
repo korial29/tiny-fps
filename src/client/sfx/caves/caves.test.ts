@@ -16,7 +16,7 @@ import { RATE } from '../synth';
 import { ENGINE, MUFFLE } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
-import { COMES, LATCHED, LEAVE, PITCH } from './mix';
+import { COMES, FEET, LATCHED, LEAVE, PITCH } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
 
@@ -211,6 +211,23 @@ describe('the caves heard', () => {
     expect(mouth).toBeGreaterThan(1.3 * far);
     expect(at([x - 6, y + 1.6, z], true)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
+  });
+
+  it('answers his own steps by where he is, louder, and leaves the others’ alone', () => {
+    const feet = den.feet({
+      play: (id: number, at?: readonly number[], db = 0) => void played.push([id, at, db]),
+    } as unknown as Audio);
+    const step = (x: number, y: number, z: number, at?: [number, number, number]) => {
+      frame({ me: one({ id: 0, x, y, z }) });
+      played = [];
+      feet.play(SOUND.STEP, at, -4);
+      return played[0];
+    };
+    // The first passage, the pit, the clearing.
+    expect(step(11, 1, 52)).toEqual([SOUND.CAVES_STEP, undefined, -4 + FEET.rock]);
+    expect(step(-18, 0, 46)).toEqual([SOUND.CAVES_STEP_HALL, undefined, -4 + FEET.rock]);
+    expect(step(41, 35, 50)).toEqual([SOUND.STEP, undefined, -4 + FEET.open]);
+    expect(step(-18, 0, 46, [1, 2, 3])).toEqual([SOUND.STEP, [1, 2, 3], -4]);
   });
 
   it('comes down at the call: swelling, its skids at 4.5 s, its ramp, each once', () => {

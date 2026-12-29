@@ -205,7 +205,17 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
-  // CAVES_WARN to CAVES_LAND: the caves' (caves/), which their chunk brings.
+  // CAVES_WARN to CAVES_FEET_HALL: the caves' (caves/), which their chunk brings.
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
   [],
   [],
   [],

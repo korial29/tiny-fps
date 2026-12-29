@@ -29,6 +29,8 @@ import { createRadio } from './radio';
 export interface PartsDeps {
   world: ReturnType<typeof build>;
   audio: ReturnType<typeof createAudio>;
+  /** What the sounds of movement are played on, where a map answers them (sfx/caves/feet.ts); `audio` if unset. */
+  feet?: ReturnType<typeof createAudio>;
   hud: ReturnType<typeof createHud>;
   ctl: Controls;
   /** The room's roster as last told. */
@@ -42,7 +44,17 @@ export interface PartsDeps {
 }
 
 /** The match's effects, bodies, sounds and radio: made once, each reading the roster when asked. */
-export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look, tread }: PartsDeps) => {
+export const createParts = ({
+  world,
+  audio,
+  feet,
+  hud,
+  ctl,
+  roster,
+  muzzle,
+  look,
+  tread,
+}: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
   /** The landing's count of the seconds down (back.ts). */
@@ -56,7 +68,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look, trea
   /** Whether a player is a ninja: his own weapons throw steel and wood (the user, 2026-11-30). */
   const ninja = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.NINJA;
-  const foley = createFoley(audio, beast, world.def.water, world, tread);
+  const foley = createFoley(feet ?? audio, beast, world.def.water, world, tread);
   /** A player's voice: his body's, a ninja's in Japanese. */
   const speaker = (id: number) => {
     const p = roster().find(q => q.id == id);

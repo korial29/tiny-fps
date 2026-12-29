@@ -17,6 +17,9 @@ export interface Room {
 export const NEAR: Room = { secs: 0.7, wet: 0.22, dull: 0.5 };
 export const HALL: Room = { secs: 1.7, wet: 0.5, dull: 0.42 };
 export const CHASM: Room = { secs: 2.1, wet: 0.75, dull: 0.36 };
+/** Behind his own feet (the user, 2026-12-29: louder, with a reverb): in a passage, and in a big hall. */
+export const STEPS_NEAR: Room = { secs: 1, wet: 0.42, dull: 0.55 };
+export const STEPS_HALL: Room = { secs: 1.5, wet: 0.6, dull: 0.48 };
 /** What 25 m of air and rock take off a sound's edge (a one-pole's share). */
 export const AFAR = 0.42;
 

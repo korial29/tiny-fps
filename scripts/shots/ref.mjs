@@ -74,6 +74,7 @@ export const PERF_FILES = [
   'demo/perf-freeze.ts',
   'demo/perf-probe.ts',
   'demo/perf-horde.ts',
+  'demo/perf-caves.ts',
   'demo/perf-fort.ts',
   'demo/perf-tour.ts',
   'demo/perf-monkey.ts',

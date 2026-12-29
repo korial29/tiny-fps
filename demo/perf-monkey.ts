@@ -35,6 +35,8 @@ export interface Host {
   room: () => Room;
   human: () => Who | undefined;
   canvas: () => HTMLCanvasElement | undefined;
+  /** Where the level leads, on a map that has a way (perf-caves.ts): the goal when no two sides fight. */
+  goal?: () => V3 | undefined;
 }
 interface Hacks {
   players(): Who[];
@@ -198,9 +200,9 @@ export const monkey = (host: Host) => {
       return r ? [r.x, r.y, r.z] : roam;
     }
     if (st.goal === 'high') {
-      return high(me) ?? fight(me) ?? roam;
+      return high(me) ?? fight(me) ?? host.goal?.() ?? roam;
     }
-    return st.goal === 'roam' ? roam : (fight(me) ?? roam);
+    return st.goal === 'roam' ? roam : (fight(me) ?? host.goal?.() ?? roam);
   };
 
   /** One tick of the step under way: the keys and buttons it holds, where it looks. */

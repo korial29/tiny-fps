@@ -1,7 +1,7 @@
 // The monkey test of `npm run perf -- --monkey` (docs/PERFORMANCE.md, "Monkey testing"): its seeded plan,
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
-import { HOLDER_NAMES, parseArgs, settle } from './args.mjs';
+import { ARENA_MODES, HOLDER_NAMES, parseArgs, settle } from './args.mjs';
 import { monkeyArgs, pageUrl } from './monkey.mjs';
 import {
   groupTries,
@@ -212,6 +212,22 @@ describe('monkey report', () => {
     expect(pageUrl(o)).not.toContain('holder');
     expect(pageUrl({ ...o, holder: 'krigare' })).toMatch(/&holder=krigare$/);
     expect(replayCmd({ ...o, holder: 'krigare' })).toContain('--holder krigare --seed 1');
+  });
+
+  it('plays the caves alone with the monkey, in survival, and replays them with their minutes', () => {
+    const o = settle(parseArgs(['--monkey', '--maps', 'caves', '--minutes', '6']));
+    expect([o.maps, o.minutes, ARENA_MODES.caves]).toEqual([['caves'], 6, 'survival']);
+    expect(settle(parseArgs(['--monkey'])).maps).not.toContain('caves');
+    expect(() => settle(parseArgs(['--maps', 'caves']))).toThrow(/--monkey/);
+    expect(() => settle(parseArgs(['--monkey', '--maps', 'caves', '--role', 'xeno']))).toThrow(
+      /xeno/,
+    );
+    const window = ['--monkey', '--maps', 'caves', '--from', '200', '--to', '205'];
+    expect(() => settle(parseArgs(window))).toThrow(/--minutes/);
+    expect(settle(parseArgs([...window, '--minutes', '6'])).minutes).toBe(6);
+    const at = { game: 'survival', seed: 1, t: 100, minutes: 6, pixel: true, art: 1 };
+    expect(replayCmd({ ...at, map: 'caves' })).toContain('--seed 1 --minutes 6 --from 97 --to 102');
+    expect(replayCmd({ ...at, map: 'highline' })).not.toContain('--minutes');
   });
 
   it('marks a drop that comes back in most replays as repeating, else once', () => {

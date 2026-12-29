@@ -36,6 +36,8 @@ import { cavesKit } from '../caves/kit';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
+import { createGauge } from '../auto/gauge';
+import type { Gauge } from '../auto/gauge';
 import { stepwise } from '../render/tasks';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
@@ -267,6 +269,8 @@ export const play = (
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
   let unpixel = () => {};
+  /** Auto's measure of this machine (auto/), where the page asks for it. */
+  let gauge: Gauge | undefined;
   try {
     rd = createRenderer(canvas, world, look);
     // The sun's shadows (options/shadows.ts), before the pixel mode: its programs are then linked once,
@@ -288,7 +292,9 @@ export const play = (
       tracer.marks = marks;
     };
     loads.wait(marked());
-    const undetail = onDetail(() => void marked());
+    // Behind the loading bar too: what Auto picks there may change them.
+    const undetail = onDetail(() => loads.wait(marked()));
+    gauge = createGauge(canvas.getContext('webgl2')!, loads, period);
     const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {
@@ -397,6 +403,8 @@ export const play = (
     lists,
     bases,
     drawTags,
+    gauge,
+    painted: false,
     ...(world.caves
       ? {
           radioed: () => caller?.(s.match?.caves, boarded(world.caves)),
@@ -518,6 +526,7 @@ export const play = (
   /** One rendered frame: the steps due, then (when the pacing draws) each stage in turn. */
   const frame = (now: number) => {
     s.raf = requestAnimationFrame(frame);
+    gauge?.frame(now - (s.last ?? now), s.step === STEPS.length && ctl.locked() && !s.msg);
     simulate(s, now);
 
     if (!pacing.draw(now, !!rd && s.step === STEPS.length && ctl.locked() && !s.msg)) {
@@ -551,6 +560,7 @@ export const play = (
       s.dead = true;
       cancelAnimationFrame(s.raf);
       preview.clear();
+      gauge?.destroy();
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
       xpHud?.destroy();

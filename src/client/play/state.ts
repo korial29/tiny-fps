@@ -14,6 +14,7 @@ import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
 import type { Stage } from '../caves/scene';
 import type { Loads } from './loads';
+import type { Gauge } from '../auto/gauge';
 import type { BargeSound } from '../assault/barge/wake';
 import type { Den } from '../sfx/caves';
 import type { Night } from '../sfx/night';
@@ -45,6 +46,10 @@ export interface Match extends NetState {
   loads: Loads;
   /** The render mode's chunk, which the pictures drawn at load wait for. */
   style: Loads;
+  /** Auto's measure of this machine (auto/gauge.ts); absent where the page does not ask for it. */
+  gauge: Gauge | undefined;
+  /** The world was drawn once with all that loads in: Auto may measure. */
+  painted: boolean;
   overture: Overture | undefined;
   world: ReturnType<typeof build>;
   rd: Renderer | undefined;

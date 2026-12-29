@@ -41,7 +41,8 @@ const match = mountTactics(document.body, {
   seed: seeded,
   // ?pacing=1 (the monkey's default, under vsync) leaves the game's pacing on, as perf.ts does.
   // mount.ts spreads `game` into tinyFps()'s options, which read `pacing`; GameExtras does not name it.
-  game: { pacing: q.get('pacing') === '1' } as GameExtras,
+  // auto off: the harness measures fixed settings (src/client/auto/).
+  game: { pacing: q.get('pacing') === '1', auto: false } as GameExtras,
 });
 
 interface Squad {

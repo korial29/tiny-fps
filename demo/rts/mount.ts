@@ -308,6 +308,8 @@ export const mountTactics = (
     }
     link.open();
     game = tinyFps(page.game, {
+      // The display settings picked for this machine, but in the harness (perf-rts.ts).
+      auto: true,
       ...opts.game,
       name: opts.name ?? 'hero',
       map,

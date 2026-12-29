@@ -199,6 +199,8 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
     map,
     mode,
     body: q.get('body') == '1' ? 1 : 0,
+    // The display settings picked for this machine (src/client/auto/).
+    auto: true,
     // The character screen first, the map loading after its Start (the user, 2026-11-24); ?cast=0 skips it.
     cast: q.get('cast') != '0',
     ...('url' in options
@@ -378,7 +380,12 @@ const conquest = createConquest({
   // The class is the conquest's to lock, and the pause menu's Quit warns of the defeat it counts as.
   launch: options => {
     playing(true);
-    game = tinyFps($('game'), { ...options, name: fields.name.value.trim(), body: 0 });
+    game = tinyFps($('game'), {
+      ...options,
+      name: fields.name.value.trim(),
+      body: 0,
+      auto: true,
+    });
     status.textContent = 'Conquest';
     const bar = $('bar');
     bar.classList.add('cast');

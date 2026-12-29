@@ -35,7 +35,7 @@ import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { COVER } from '../armor/regions/types';
 import { rankedOf } from '../armor/rank/pieces';
-import { clothOf, liveryOf } from '../deathmatch/livery';
+import { clothOf, lighten, liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
@@ -125,6 +125,7 @@ export const drawOf =
       const uniform = !armour && !helmets && !st.ninja && !st.xeno && !st.hunter;
       if (uniform) {
         kit.fatigues.dye(colors);
+        lighten(colors, color);
       }
       if (st.hunter) {
         colors[REGION.PANTS] = HUNTER_HAND;

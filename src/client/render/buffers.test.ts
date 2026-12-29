@@ -4,8 +4,9 @@ import { Verts } from '../verts';
 import { createBuffers, tailOf } from './buffers';
 import { PART, data, filled, mesh, stored, texelling, texels, used } from './store';
 import { ALTAR } from '../../shared/altar/level';
+import type { CavesDef } from '../../shared/caves/types';
 import { DEN } from '../../shared/den/level';
-import { BOSS_TAIL, TAIL, TEXELS } from './constants';
+import { BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = (float = true) => {
@@ -177,6 +178,8 @@ describe('the frame’s buffer', () => {
     const { gl, calls } = fakeGl();
     expect(tailOf({ den: undefined })).toBe(TAIL);
     expect(tailOf(ALTAR)).toBe(BOSS_TAIL);
+    // The caves' first fight copied their 266 MB level three times over (2026-12-29).
+    expect(tailOf({ caves: {} as CavesDef })).toBe(CAVES_TAIL);
     const B = createBuffers(gl, [0, 0, 0], tailOf(DEN));
     B.setup();
     const made = calls.filter(c => c[0] === 'bufferData');

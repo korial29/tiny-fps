@@ -10,6 +10,11 @@ export const TAIL = 1 << 19;
  * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25).
  */
 export const BOSS_TAIL = 1 << 23;
+/**
+ * The same in the caves, whose level is 266 MB of each of the three buffers: the first fight grew them, 800 MB copied on
+ * the GPU, and the match stood still 170 to 200 ms (monkey, seed 1, 2026-12-29).
+ */
+export const CAVES_TAIL = 1 << 24;
 /** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
 export const MAX_PIXELS = 1920 * 1080;
 

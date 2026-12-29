@@ -2,6 +2,7 @@
 // (landfall/water.ts): drawn twice, blended, first with Z at 2 what it lets through of its bed, then with Z at 1 the
 // light it adds: what it scatters, the glows mirrored on its ripples, the foam. Its ripples and its foam are carried
 // by the flow (N.xz), two copies half a period apart, one faded out while it starts again.
+import { UNDER_GLSL } from '../dive/surface';
 import { FALL } from './data';
 
 const g = (x: number) => (Number.isInteger(x) ? `${x}.` : `${x}`);
@@ -18,7 +19,7 @@ ${LIT}c=lw*(vec3(.3,.38,.42)*fo*(.45+.9*b)+.5*fo*smoothstep(.8,1.,t));
 if(Vn>0)c=hv(c);
 #endif
 o=vec4(c,1);return;}
-float d=C.x;vec2 v=N.xz,w=vec2(fract(T*.45),fract(T*.45+.5));float sp=length(v),k=abs(2.*w.x-1.),pf=length(fwidth(P.xz));
+${UNDER_GLSL}float d=C.x;vec2 v=N.xz,w=vec2(fract(T*.45),fract(T*.45+.5));float sp=length(v),k=abs(2.*w.x-1.),pf=length(fwidth(P.xz));
 vec2 p=P.xz-v*w.x*1.7,q=P.xz-v*w.y*1.7+5.3;
 vec4 a=mix(cvg(vec3(p.x*2.6,T*.5,p.y*2.6)),cvg(vec3(q.x*2.6,T*.5,q.y*2.6)),k),b=mix(cvg(vec3(p.x*8.5,T*.9,p.y*8.5)),cvg(vec3(q.x*8.5,T*.9,q.y*8.5)),k);
 float ff=1.-smoothstep(.2,.7,pf*8.5);b=mix(vec4(.5),b,ff);

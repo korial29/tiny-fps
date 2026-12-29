@@ -23,6 +23,8 @@ export interface CavesWire {
   eggs: readonly number[];
   /** His own side has called him to the ship (CavesDef.call), once a match. */
   called: boolean;
+  /** The ticks since then, data.ts LAND.LONG at most: the ship comes down by them (land.ts). */
+  came: number;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
   t: number;
@@ -49,6 +51,7 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
     taken: 0,
     done: 0,
     called: false,
+    came: 0,
     scene: -1,
     t: 0,
     diver: NOBODY,
@@ -62,8 +65,8 @@ export const takeCaves = (
   wire: Omit<CavesWire, 'eggs'> | undefined,
 ): void => {
   if (s && wire) {
-    const { part, found, taken, done, called, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, called, scene, t, diver, dive });
+    const { part, found, taken, done, called, came, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, done, called, came, scene, t, diver, dive });
   }
 };
 

@@ -1,5 +1,6 @@
 // Test helper: small caves (caves/), a straight way north over a 100 m slab at y = 1 under a ceiling at 9 m:
 // a part's zone every 10 m, the finds on the way, the exit at its end. No ambush nor scene unless given.
+import { LAND } from '../src/shared/caves/data';
 import type { Ambush, CavesDef, EggWall, Lair, Vec3, Zone } from '../src/shared/caves/types';
 import { ROLE } from '../src/shared/kit';
 import { Room } from '../src/shared/room';
@@ -131,4 +132,8 @@ export const lie = (room: Room, man: Player): void => {
 export const die = (room: Room, man: Player): void => {
   room.harm(man, Infinity);
   lie(room, man);
+};
+/** The ship called long enough ago: its ramp is down. */
+export const landed = (room: Room): void => {
+  Object.assign(room.world.caves!, { called: true, came: LAND.OPEN });
 };

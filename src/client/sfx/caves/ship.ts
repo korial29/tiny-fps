@@ -2,6 +2,8 @@
 // of the sky at the call, touches the ground and idles; then its leaving, a sound a phase. Numbers in mix.ts.
 import type { CavesDef } from '../../../shared/caves/types';
 import type { Vec3 } from '../../mesh';
+import { ARRIVES } from '../../caves/ship/arrival.data';
+import { through } from '../../caves/cast/track';
 import type { Audio } from '../audio';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
@@ -12,8 +14,7 @@ export type Whose = keyof typeof PITCH;
 
 export interface ShipSound {
   /**
-   * It comes and waits: he is at `eye`, so much under the sky (0 to 1), his side called `since` seconds ago (0 until it has;
-   * Infinity when it had before this page was there: it stands).
+   * It comes and waits: he is at `eye`, so much under the sky (0 to 1), his side called `since` seconds ago (0 until it has).
    */
   waits(eye: Vec3, sky: number, whose: Whose, since: number): void;
   /** `t` seconds into the scene `leave`, seen from `eye` that looks `yaw`. */
@@ -52,10 +53,12 @@ export const createShip = (
     waits(eye, sky, whose, since) {
       last = -1;
       const off = (p: Vec3) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
-      const [dx, dy, dz] = along(COMES.way, since);
+      const [dx, dy, dz] = through(ARRIVES[whose].way, since);
       const from: Vec3 = [at[0] + dx, at[1] + dy, at[2] + dz];
       const [power, rate] = along(COMES.power, since);
-      const level = (SHIP.level * power * sky * SHIP.near) / Math.max(SHIP.near, off(from));
+      const level =
+        (SHIP.level * power * sky * SHIP.near) /
+        Math.max(SHIP.near, Math.min(COMES.far, off(from)));
       engine.set(level, rate * PITCH[whose], from);
       for (const [cue, id, speed] of [
         [COMES.touch, SOUND.CAVES_LAND, PITCH[whose]],

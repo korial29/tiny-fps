@@ -149,7 +149,15 @@ As built:
 - The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
-- The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
+- No ship is there before the call; he sees it land just as he arrives (the user, 2026-12-29). `CavesWire.came` counts the ticks
+  since the call (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
+  swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
+  when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
+  temper a faction, the rest by the `Manner` it leaves with. A page that comes late finds it where the count has it.
+- Until its ramp is down its wind keeps everyone 8 m off its middle (`buffet()` in `src/shared/caves/land.ts`, on the host and in the
+  prediction): the nearer, the slower he comes in, so that he is never under it nor against a hull not there yet. From the call a
+  marine at a plain sprint is at its edge at 5.0 s, the fastest (a ninja who dashes and leaps) at 3.4 s.
+  `npm run shots -- --target caves --pixel --cams land-run --frames 135 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
   shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
@@ -166,10 +174,10 @@ As built:
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 - As laid out: the canyon opens east, 9 m wide, on a glade of 45 x 35 m under cliffs 9 m high, the jungle over them
   (`HALLS.glade`; `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`). `CavesDef.ship` is where it stands, its yaw a
-  quarter turn's; `CavesDef.call` the box across the canyon's mouth, 30 m from it, from all of which it is in view;
+  quarter turn's; `CavesDef.call` the box from the canyon's first look at the sky to its mouth, from all of which but its north side's pillar the landing is in view;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
   `glade.test.ts` runs each class up the ramp.
-- While it waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
+- As it lands and waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
 
@@ -189,7 +197,7 @@ As built:
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Far off from the canyon on; from the call it comes down
-  (`COMES`, seconds since `CavesWire.called`): its skids touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
+  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its skids touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who

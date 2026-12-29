@@ -1,5 +1,5 @@
-// The wind of the ship that leaves (flight.ts) on the clearing's ground: dust and torn grass driven out from under it
-// and curling up, less as it climbs. All of it a function of the scene's time. No DOM, no GL.
+// The wind of the ship that leaves (flight.ts) or lands (arrival.ts) on the clearing's ground: dust and torn grass driven
+// out from under it and curling up, less the higher it is. All of it a function of the time. No DOM, no GL.
 import { ROLE } from '../../../shared/kit';
 import type { CavesDef } from '../../../shared/caves/types';
 import { lcg } from '../../../shared/maths/rng';
@@ -59,22 +59,33 @@ interface Bit {
   k: readonly number[];
 }
 
-/** All that is blown off the ground as the ship of `role` leaves `stand`, `a` second at most. */
+/** A ship over the ground, by seconds: where it is from its berth, its rotors' power, from when till when it blows; how much and how fast. */
+export interface Blower {
+  at: (t: number) => readonly number[];
+  power: (t: number) => number;
+  from: number;
+  till: number;
+  much: number;
+  fast: number;
+  /** Its dust's thickness and tint, DUST's when absent. */
+  dust?: { readonly thick: number; readonly tint: readonly [number, number] };
+}
+
+/** All that `b` blows off the ground round `stand`, `a` second at most. */
 const bitsOf = (
   stand: CavesDef['ship'],
-  role: number,
+  b: Blower,
   a: number,
   lasts: readonly [number, number],
   seed: number,
 ): Bit[] => {
-  const m = mannerOf(role);
   const rnd = lcg(seed);
   const out: Bit[] = [];
-  const step = 1 / (a * m.wash.much);
-  for (let t: number = WIND.from; t < WIND.till; t += step) {
+  const step = 1 / (a * b.much);
+  for (let t = b.from; t < b.till; t += step) {
     const k = Array.from({ length: 8 }, rnd);
-    const [x, y, z] = through(m.way, t);
-    const wind = powerAt(m, t) ** 2 * Math.exp(-y / WIND.high);
+    const [x, y, z] = b.at(t);
+    const wind = b.power(t) ** 2 * Math.exp(-y / WIND.high);
     if (k[0] > wind) {
       continue;
     }
@@ -86,25 +97,26 @@ const bitsOf = (
       lasts: lasts[0] + lasts[1] * k[4],
       at: [stand.at[0] + x + Math.cos(way) * r, stand.at[2] + z + Math.sin(way) * r],
       way: way + 0.5 * (k[5] - 0.5),
-      fast:
-        m.wash.fast * (0.45 + 0.55 * wind) * (0.55 + 0.6 * k[6]) * (1 + 0.3 * Math.cos(2 * way)),
+      fast: b.fast * (0.45 + 0.55 * wind) * (0.55 + 0.6 * k[6]) * (1 + 0.3 * Math.cos(2 * way)),
       k: Array.from({ length: 4 }, rnd),
     });
   }
   return out;
 };
 
-/** What draws it over the ground `stand` is on. */
-export const createWash = (stand: CavesDef['ship']) => {
+/** What `b` blows off the ground `stand` is on: worked out at once, then drawn at any `t`. */
+export const blownBy = (stand: CavesDef['ship'], b: Blower) => {
   const ground = stand.at[1];
-  let of: { role: number; dust: Bit[]; grass: Bit[] } | undefined;
-  return (out: Out, eye: Vec3, t: number, role: number = ROLE.MARINE): void => {
-    if (of?.role !== role) {
-      of = {
-        role,
-        dust: bitsOf(stand, role, BLOWN.dust, DUST.lasts, 7),
-        grass: bitsOf(stand, role, BLOWN.grass, GRASS.lasts, 19),
-      };
+  const raised = b.dust ?? DUST;
+  const of = {
+    dust: bitsOf(stand, b, BLOWN.dust, DUST.lasts, 7),
+    grass: bitsOf(stand, b, BLOWN.grass, GRASS.lasts, 19),
+  };
+  // The last of it is down again.
+  const over = b.till + GRASS.lasts[0] + GRASS.lasts[1] + 0.1;
+  return (out: Out, eye: Vec3, t: number): void => {
+    if (t <= b.from - 0.1 || t >= over) {
+      return;
     }
     for (const { t: from, lasts, at, way, fast, k } of of.dust) {
       const s = t - from;
@@ -115,14 +127,14 @@ export const createWash = (stand: CavesDef['ship']) => {
       const far = (fast / SPENT) * (1 - Math.exp(-SPENT * s));
       const r = DUST.r * (0.7 + 0.6 * k[0]) + DUST.swells * (0.6 + 0.8 * k[1]) * Math.sqrt(u) * u;
       const up = CURL.up * (0.4 + k[2]) * Math.max(0, s - CURL.after) ** 1.5;
-      const thick = DUST.thick * ease(span(u, 0, 0.14)) * (1 - ease(span(u, 0.3, 1)));
+      const thick = raised.thick * ease(span(u, 0, 0.14)) * (1 - ease(span(u, 0.3, 1)));
       const p: Vec3 = [
         at[0] + Math.cos(way) * far,
         ground + 0.35 * r + up,
         at[1] + Math.sin(way) * far,
       ];
       const near = ease(span(Math.hypot(...p.map((v, i) => v - eye[i])), CLEAR[0] + r, CLEAR[1]));
-      const [grey, blue] = DUST.tint;
+      const [grey, blue] = raised.tint;
       const size: Vec3 = [r * 1.25, r * (0.6 + 0.4 * u), r * 1.25];
       place(out, PUFF, p, UPRIGHT, STILL, size, [grey * (0.92 + 0.16 * k[3]), thick * near, blue]);
     }
@@ -154,5 +166,18 @@ export const createWash = (stand: CavesDef['ship']) => {
         GREENS[Math.floor(3 * k[2]) % 3],
       );
     }
+  };
+};
+
+/** The same of the ship of `role` as it leaves `stand` (the scene `leave`). */
+export const createWash = (stand: CavesDef['ship']) => {
+  let of: { role: number; draw: ReturnType<typeof blownBy> } | undefined;
+  return (out: Out, eye: Vec3, t: number, role: number = ROLE.MARINE): void => {
+    if (of?.role !== role) {
+      const m = mannerOf(role);
+      const [at, power] = [(s: number) => through(m.way, s), (s: number) => powerAt(m, s)];
+      of = { role, draw: blownBy(stand, { at, power, ...WIND, ...m.wash }) };
+    }
+    of.draw(out, eye, t);
   };
 };

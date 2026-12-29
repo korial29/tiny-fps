@@ -34,6 +34,7 @@ import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
 import { RAW } from './common';
+import { STUMP_X } from './data/common';
 import { dissolve, driving, fried, streaks } from './grasp';
 import {
   cannonOf,
@@ -608,10 +609,10 @@ export const soldier = (
         streak(r, s, at, !!r.halt);
       }
     } else {
-      // A xeno with a limb burst (limbs.ts; an arm of a living one, arm.ts): its skin without it, the stump glowing; raw where
-      // steel took its head for a trophy.
-      if (xeno && r.cut?.raw) {
-        colors[REGION.CAP] = RAW;
+      // A xeno with a limb burst (limbs.ts): its skin without it, the stump glowing; raw where steel took
+      // its head for a trophy, dull once an arm of the living one is off (arm.ts).
+      if (xeno && (r.cut?.raw || r.arm)) {
+        colors[REGION.CAP] = r.cut?.raw ? RAW : STUMP_X;
       }
       const skins = xeno
         ? hideOf(r, lod)

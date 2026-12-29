@@ -244,6 +244,9 @@ links the twins at once: 136 ms on Landfall (four programs, headless Chrome on M
 next ones 0.2 ms. `npm run shots -- --shadows fine` draws it, with the `shadows-*` targets, and `npm run perf --
 --monkey --shadows fine` plays it.
 
+Under the rock (`Decor.sunlit`, the caves) the near pass follows the wide one's rule: none, and no
+window for the shader, while no place in the sun can be seen (`cascade/sunless.test.ts`).
+
 ### The shadow maps' own program (2026-11-25)
 
 The shadow maps drew with the colour programs, which returned at once in the depth pass (`Z<0`):

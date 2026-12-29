@@ -183,6 +183,7 @@ export const BANKED: number[] = [
   SOUND.CAVES_RAMP,
   SOUND.CAVES_SPIN,
   SOUND.CAVES_LIFT,
+  SOUND.CAVES_LAND,
 ];
 
 /**

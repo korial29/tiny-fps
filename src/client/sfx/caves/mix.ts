@@ -110,22 +110,49 @@ export const LATCHED = {
   up: { late: 2.7, db: 7, rate: 0.85 },
 };
 
-/** The ship as it waits: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; its level. */
-export const SHIP = { near: 11, level: 0.75, up: 2.5 };
-/** Its pitch by class (ROLE's racks): the Terrans' turbines, the Krigare's heavier, the Hyoko's lighter. */
-export const PITCH = { gear: 1, hunter: 0.84, ninja: 1.14 };
+/** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
+export const SHIP = { near: 11, level: 0.6, up: 2.5 };
+/** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */
+export const PITCH = { gear: 1, hunter: 0.91, ninja: 1.09 };
+/**
+ * It comes down out of the sky (the user, 2026-12-29), in seconds since the call. `way`: where it is heard from: [seconds, metres
+ * from its berth along x, up, along z]; before the call it is at the first, so its throb is there, far off, before it is seen.
+ * `power`: [seconds, times SHIP.level, speed]: a rotor carries further than the inverse law has it, bites as it holds the ship
+ * off the ground, and is a little fast while it comes at him; then it idles. Its skids touch at `touch.at`; `ramp` starts at
+ * `ramp.at` and is down 0.9 s after.
+ */
+export const COMES = {
+  way: [
+    [0, 125, 50, -35],
+    [1.4, 72, 33, -18],
+    [2.6, 28, 18, -6],
+    [3.6, 5, 7, 0],
+    [4.5, 0, 0, 0],
+  ],
+  power: [
+    [0, 3.8, 1.06],
+    [1.4, 4, 1.06],
+    [2.6, 2.7, 1.05],
+    [3.6, 2.2, 1.03],
+    [4.2, 2, 1.02],
+    [4.7, 1.3, 1],
+    [6.2, 1, 1],
+  ],
+  touch: { at: 4.5, db: 3 },
+  ramp: { at: 5.1, db: -2, rate: 0.78 },
+} as const;
 /** The scene `leave`, 5 s: when each phase's sound starts, its level. */
 export const LEAVE = {
   ramp: { at: CUES.ramp, db: 2 },
   spin: { at: 0.1, db: 0 },
-  lift: { at: CUES.light, db: 3 },
-  /** The loop's level and speed: [seconds, level, speed]. */
+  lift: { at: CUES.light, db: 2 },
+  /** The loop's level and speed: [seconds, level, speed]. The slaps stay a heavy rotor's, 14 a second at most. */
   engine: [
-    [0, 0.7, 1],
-    [1.6, 1, 1.5],
-    [2.8, 0.9, 1.6],
-    [3.8, 0.45, 1.42],
-    [5, 0, 1.25],
+    [0, 0.55, 1],
+    [1.6, 0.9, 1.12],
+    [2.8, 0.85, 1.15],
+    [3.8, 0.42, 1.08],
+    [5, 0, 1.02],
   ],
 } as const;
 /** The warning's level, over its bus. */

@@ -13,10 +13,10 @@ import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
-import { MUFFLE } from './data';
+import { ENGINE, MUFFLE } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
-import { LATCHED } from './mix';
+import { COMES, LATCHED, LEAVE, PITCH } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
 
@@ -193,17 +193,69 @@ describe('the caves heard', () => {
     expect(() => take(undefined!, undefined!)).not.toThrow();
   });
 
-  it('hears the ship from the canyon’s mouth on, louder near, and never under the rock', () => {
-    const at = (eye: [number, number, number]) => {
-      frame({ eye });
+  it('hears the ship far off from the canyon on, never under the rock, and near it once it stands', () => {
+    const at = (eye: [number, number, number], called = false) => {
+      frame({ eye, now: wire({ called }) });
       return loops.get(SOUND.CAVES_ENGINE)!;
     };
     expect(at([0, 1.6, 0])).toBe(0);
     const [x, y, z] = CAVES_PLACES.ship.at;
-    const mouth = at([15, 36, 50]);
-    expect(mouth).toBeGreaterThan(0.1);
-    expect(at([x - 6, y + 1.6, z])).toBeGreaterThan(2.5 * mouth);
+    const far = at([15, 36, 50]);
+    expect(far).toBeGreaterThan(0.1);
+    expect(far).toBeLessThan(0.2);
+    at([15, 36, 50], true);
+    for (let i = 0; i < 480; i++) {
+      at([15, 36, 50], true);
+    }
+    const mouth = at([15, 36, 50], true);
+    expect(mouth).toBeGreaterThan(1.3 * far);
+    expect(at([x - 6, y + 1.6, z], true)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
+  });
+
+  it('comes down at the call: swelling, its skids at 4.5 s, its ramp, each once', () => {
+    const eye: [number, number, number] = [16, 36, 51];
+    frame({ eye });
+    const levels: number[] = [];
+    for (let i = 0; i <= 8 * 60; i++) {
+      frame({ eye, now: wire({ called: true }) });
+      levels.push(loops.get(SOUND.CAVES_ENGINE)!);
+      if (i === 4.4 * 60) {
+        expect(played.map(p => p[0])).not.toContain(SOUND.CAVES_LAND);
+      }
+    }
+    for (let s = 1; s <= 4; s++) {
+      expect(levels[60 * s]).toBeGreaterThan(1.1 * levels[60 * (s - 1)]);
+    }
+    expect(levels.at(-1)).toBeLessThan(levels[4 * 60]);
+    expect(heard(SOUND.CAVES_LAND)).toHaveLength(1);
+    expect(heard(SOUND.CAVES_RAMP)).toHaveLength(1);
+  });
+
+  it('finds the ship standing when the call was before the page', () => {
+    for (let i = 0; i < 600; i++) {
+      frame({ eye: [16, 36, 51], now: wire({ called: true }) });
+    }
+    expect(heard(SOUND.CAVES_LAND)).toHaveLength(0);
+  });
+
+  it('has a heavy rotor for a ship: 10 to 14 slaps a second, most of it at 40 to 160 Hz', () => {
+    const rates = [...COMES.power, ...LEAVE.engine].map(k => k[2]);
+    for (const pitch of Object.values(PITCH)) {
+      expect(ENGINE.chop * pitch * Math.min(...rates)).toBeGreaterThanOrEqual(10);
+      expect(ENGINE.chop * pitch * Math.max(...rates)).toBeLessThanOrEqual(14);
+    }
+    // A whole number of turns a loop.
+    expect((ENGINE.secs * ENGINE.chop) % ENGINE.blades).toBe(0);
+    const s = sound('CAVES_ENGINE');
+    const share = (hz: number, q: number) => {
+      const [one, two] = [bandpass(RATE), bandpass(RATE)];
+      return rms(s.map(v => two(one(v, hz, q), hz, q))) / rms(s);
+    };
+    expect(share(80, 0.7)).toBeGreaterThan(0.6);
+    // What a laptop's speakers have of it, and no whine.
+    expect(share(320, 1)).toBeGreaterThan(0.12);
+    expect(share(2000, 0.7)).toBeLessThan(0.08);
   });
 
   it('leaves with the ship: its ramp, its rotors, its flight, then nothing', () => {

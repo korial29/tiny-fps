@@ -529,7 +529,7 @@ export const SOUND = {
    * they loosen, a throat's rattle; drops on stone and in a pool, the shafts' wind, the stream and its fall, looped;
    * the clearing's insects, looped, and two birds; the marine taken across the chasm, his shots, the crawler's leap,
    * his yell, his scream, his body on the rock, what rises in it, his weapon down the chasm; the ship's engines,
-   * looped, its ramp, its rotors and its flight. Their chunk banks them (Audio.bank()).
+   * looped, its ramp, its rotors, its flight and its skids on the ground. Their chunk banks them (Audio.bank()).
    */
   CAVES_WARN: 309,
   CAVES_CLAWS: 310,
@@ -554,4 +554,5 @@ export const SOUND = {
   CAVES_RAMP: 329,
   CAVES_SPIN: 330,
   CAVES_LIFT: 331,
+  CAVES_LAND: 332,
 } as const;

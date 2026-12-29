@@ -60,6 +60,9 @@ export const createDen = (
   const ship = createShip(audio, berth);
   let on: { kind: string; t: number; stops: (() => void)[] } | undefined;
   let diving = false;
+  /** When his side called him to the ship, seconds: from then on it comes down; -Infinity if it had before the first frame. */
+  let called: number | undefined;
+  let told = false;
   let fought = -Infinity;
   /** The next claws overhead, seconds, and who was heard last. */
   let cross = 0;
@@ -166,13 +169,17 @@ export const createDen = (
       }
       const sky = skyAt(h.eye);
       const fight = fighting(h, t);
+      if (h.now) {
+        called = h.now.called ? (called ?? (told ? t : -Infinity)) : undefined;
+        told = true;
+      }
       scene(h);
       warn(h);
       if (!h.film) {
         overhead(h, t);
       }
       if (h.scene?.kind !== 'leave') {
-        ship.waits(h.eye, sky, h.whose);
+        ship.waits(h.eye, sky, h.whose, called === undefined ? 0 : t - called);
       }
       beds(t, h.eye, !fight && !h.scene);
     },

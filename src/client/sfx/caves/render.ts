@@ -23,6 +23,7 @@ import {
   GRIT,
   GURGLE,
   HALL,
+  LAND,
   LIFT,
   MUFFLE,
   NEAR,
@@ -176,28 +177,84 @@ const muffled = (): Float32Array => {
   return level(cavern(afar(s), SCREAMED), 0.9);
 };
 
+/** The rotors' slaps laid round the loop, so its ends join of themselves; the wash they beat; the turbine far under. */
 const engine = (): Float32Array => {
-  const { secs, chop, whine, jet, peak } = ENGINE;
-  const roar = noise({ secs, peak: 1, bands: jet.map(([hz, q, share]) => [hz, q, share, 0]) }, 328);
+  const { secs, chop, blades, blow, edge, crack, flam, other, uneven, wash, turbine } = ENGINE;
+  const n = secs * RATE;
+  const out = noise({ secs, peak: 1, bands: wash.map(([hz, q, share]) => [hz, q, share, 0]) }, 328);
+  const long = Math.round(0.2 * RATE);
+  const rand = mulberry(332);
+  const band = bandpass(RATE);
+  // One slap: 1 ms to its top.
+  let phase = 0;
+  const slap = Float32Array.from({ length: long }, (_, i) => {
+    const t = i / RATE;
+    phase += (blow.to + (blow.from - blow.to) * Math.exp(-t / blow.drop)) / RATE;
+    const body = Math.sin(TAU * phase) * Math.exp(-t / blow.dies);
+    const bright = edge.reduce(
+      (y, [hz, dies, share]) => y + share * Math.sin(TAU * hz * t) * Math.exp(-t / dies),
+      0,
+    );
+    const torn = crack.share * band(rand(), crack.hz, crack.q) * Math.exp(-t / crack.dies);
+    return (body + bright + torn) * Math.min(1, t / 0.001);
+  });
+  // The wash comes with the blade and goes before the next.
+  for (let i = 0; i < n; i++) {
+    const u = ((i / RATE) * chop) % 1;
+    out[i] *= 0.12 + 0.38 * Math.exp(-3.5 * u) * Math.min(1, u / 0.06);
+  }
+  for (let k = 0; k < secs * chop; k++) {
+    const [share, late] = uneven[k % blades];
+    for (const [much, behind] of [
+      [share, late],
+      [other * uneven[(k + 2) % blades][0], late + flam],
+    ]) {
+      const from = Math.round((k / chop + behind) * RATE) + n;
+      for (let i = 0; i < long; i++) {
+        out[(from + i) % n] += much * slap[i];
+      }
+    }
+  }
   return level(
-    roar.map((x, i) => {
+    out.map((x, i) => {
       const w = (TAU * i) / RATE;
-      const beat = 0.5 + 0.5 * Math.cos(w * chop);
-      const hum = whine.reduce(
-        (y, [hz, share]) => y + share * Math.sin(w * hz + 0.4 * Math.sin((w * 2) / secs)),
-        0,
-      );
-      return x * (0.45 + 0.55 * beat ** 2) + 0.55 * hum * (0.75 + 0.25 * beat);
+      const hum = turbine.reduce((y, [hz, share]) => y + share * Math.sin(w * hz), 0);
+      return Math.tanh(ENGINE.drive * (x + hum));
+    }),
+    ENGINE.peak,
+  );
+};
+
+/** The turbines' growl up to full power. */
+const spin = (): Float32Array => {
+  const { secs, up, off, from, to, partials, fall, air, peak } = SPIN;
+  const rand = mulberry(330);
+  const band = bandpass(RATE);
+  let phase = 0;
+  return level(
+    Float32Array.from({ length: secs * RATE }, (_, i) => {
+      const t = i / RATE;
+      const u = Math.min(1, t / up);
+      const hz = from * (to / from) ** (u * u * (3 - 2 * u));
+      phase += hz / RATE;
+      let y = air.share * band(rand(), air.times * hz, air.q);
+      for (let k = 1; k <= partials; k++) {
+        y += Math.sin(TAU * k * phase + k * k) / k ** fall;
+      }
+      return y * u ** 1.5 * Math.min(1, (secs - t) / off) ** 2;
     }),
     peak,
   );
 };
 
+/** How much of the flight's air is let through a pole: some 450 Hz. */
+const DOWNWASH = 0.062;
 const lift = (): Float32Array => {
   const n = Math.round(LIFT.at(-1)![0] * RATE);
   const rand = mulberry(331);
   const [one, two] = [bandpass(RATE), bandpass(RATE)];
   let k = 0;
+  let [a, b] = [0, 0];
   return level(
     Float32Array.from({ length: n }, (_, i) => {
       const t = i / RATE;
@@ -209,8 +266,11 @@ const lift = (): Float32Array => {
       const e = u * u * (3 - 2 * u);
       const hz = hz0 * (hz1 / hz0) ** e;
       const x = rand();
-      const beat = 0.72 + 0.28 * Math.cos(TAU * 11 * t);
-      return (v0 + (v1 - v0) * e) * beat * (one(x, hz, 0.5) + 0.6 * two(x, hz / 4, 0.7));
+      const y = (v0 + (v1 - v0) * e) * (one(x, hz, 0.6) + 0.45 * two(x, 2.4 * hz, 0.6));
+      // Two poles of low-pass: no hiss in it.
+      a += (y - a) * DOWNWASH;
+      b += (a - b) * DOWNWASH;
+      return b;
     }),
     0.9,
   );
@@ -239,8 +299,9 @@ const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_CLATTER]: () => voiced(CLATTER, CHASM, 0.7),
   [SOUND.CAVES_ENGINE]: engine,
   [SOUND.CAVES_RAMP]: () => level(render(0, [RAMP]), 0.9),
-  [SOUND.CAVES_SPIN]: () => level(render(0, [SPIN]), 0.6),
+  [SOUND.CAVES_SPIN]: spin,
   [SOUND.CAVES_LIFT]: lift,
+  [SOUND.CAVES_LAND]: () => level(render(0, [LAND]), 0.9),
 };
 
 /** The caves' sounds. */

@@ -26,7 +26,7 @@ export const RAMP_FALLS: readonly Key[] = [
 ];
 
 /** The legs' time to unfold, each by its ship's temper (dropship/legs.ts Temper): all locked well before they touch. */
-export const LEGS_OUT = [LANDS.touch - 2.45, LANDS.touch - 0.42] as const;
+export const LEGS_OUT = [LANDS.touch - 2.1, LANDS.touch - 0.37] as const;
 /** From when to when its feet, off their stops, push down after the ground. */
 export const LEGS_BEAR = [LANDS.touch - 0.1, LANDS.touch + 0.14] as const;
 

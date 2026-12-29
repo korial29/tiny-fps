@@ -145,7 +145,7 @@ describe.each(KINDS)('the $name ship’s legs', ({ role, kind, hull }) => {
   it.each(land)(
     'are out before the ground, come to it one by one, and stay where they stand: $mode',
     f => {
-      const ready = f.at(f.touch - 0.4).gear;
+      const ready = f.at(f.touch - (f.mode === 'caves' ? 0.36 : 0.45)).gear;
       for (const i of [0, 1, 2, 3]) {
         outAt(temper, i, ready).forEach(k => expect(k).toBeCloseTo(1, 4));
       }

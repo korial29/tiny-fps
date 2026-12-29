@@ -194,7 +194,12 @@ export const STERN = {
 export const JOINTS: Joints = { hip: [2.0, 2.0], knee: [2.8, 1.55], ankle: [2.75, 0.42], z: 1.95 };
 /** Its legs' temper: heavy and slow, each stops half way as if it stuck, then falls into its lock; the front claws reach first. */
 export const TEMPER: Temper = {
-  out: { from: [0.05, 0.16, 0, 0.1], long: [0.7, 0.72, 0.74, 0.76], lag: [0.09, 0.12], hitch: 0.6 },
+  out: {
+    from: [0.08, 0.2, 0.02, 0.13],
+    long: [0.65, 0.68, 0.68, 0.7],
+    lag: [0.09, 0.12],
+    hitch: 0.6,
+  },
   fold: {
     from: [0, 0.33, 0.21, 0.1],
     long: [0.5, 0.54, 0.52, 0.5],

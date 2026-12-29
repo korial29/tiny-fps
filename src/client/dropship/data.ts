@@ -274,8 +274,8 @@ export const GROUND = { near: 0.35, push: 0.2 } as const;
  */
 export const TEMPER: Temper = {
   out: {
-    from: [0.2, 0, 0.27, 0.06],
-    long: [0.6, 0.62, 0.62, 0.65],
+    from: [0.3, 0.07, 0.37, 0.14],
+    long: [0.51, 0.54, 0.52, 0.56],
     lag: [0.09, 0.11],
     hitch: 0.15,
   },

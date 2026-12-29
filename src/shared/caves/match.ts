@@ -4,6 +4,9 @@ import { NOBODY } from '../types';
 import { ALOFT, FOUND } from './data';
 import { has, plus } from './state';
 import type { CavesState, CavesWire } from './state';
+import { BLOWS } from '../weak/data';
+import { setWeak } from '../weak';
+import type { World } from '../world';
 import { PART } from './types';
 import type { Part } from './types';
 
@@ -12,15 +15,19 @@ export interface Run {
   on: boolean;
   sent: number;
   next: number;
+  /** It starts in this very tick: those who come now were there (Ambush.later). */
+  fresh: boolean;
   /** Its lairs whose one waits there already, a bit each. */
   early: number;
 }
 
-const idle = (): Run => ({ on: false, sent: 0, next: 0, early: 0 });
+const idle = (): Run => ({ on: false, sent: 0, next: 0, fresh: false, early: 0 });
 
 export class Caves {
   /** How far he is: the world's own (World.caves). */
   public readonly state: CavesState;
+  /** The health each egg of the wall has lost, fractions kept (room/caves/eggs.ts): it survives his deaths. */
+  public hurt: number[] = [];
   /** He has played: until then the room waits for him (room/caves.ts waits()), for he joins behind a menu. */
   public awake = false;
   /** Each ambush, by its place in CavesDef.ambushes. */
@@ -44,10 +51,12 @@ export class Caves {
   public seen = 0;
   /** The part a match starts at. */
   private readonly from: Part;
+  private readonly world: World;
 
   /** `from`: the part it starts at (Rules.escapeStep). */
-  public constructor(state: CavesState, from = 0) {
-    this.state = state;
+  public constructor(world: World, from = 0) {
+    this.world = world;
+    this.state = world.caves!;
     this.from = Math.max(0, Math.min(PART.ASCENT, Math.floor(from) || 0)) as Part;
     this.reset();
   }
@@ -67,7 +76,12 @@ export class Caves {
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
     state.done = before(state.def.ambushes);
-    [state.held, state.called] = [false, false];
+    [state.called, state.came, state.back] = [false, 0, undefined];
+    const behind = !!state.def.wall && state.def.wall.part < from;
+    this.hurt = state.wall.map((_, k) => {
+      setWeak(this.world, k, behind ? BLOWS.egg : 0, behind);
+      return behind ? BLOWS.egg : 0;
+    });
     [state.scene, state.t] = [-1, 0];
     this.played = before(state.def.scenes);
     this.runs = state.def.ambushes.map(idle);
@@ -99,12 +113,12 @@ export class Caves {
         Object.assign(r, idle());
       }
     });
-    state.held = false;
     this.forget();
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, done, held, called, scene, t, diver, dive } = this.state;
-    return { part, found, taken, done, held, called, scene, t, diver, dive };
+    const { part, found, taken, done, called, came, scene, t, diver, dive } = this.state;
+    const eggs = this.state.wall.map(e => e.blows);
+    return { part, found, taken, done, eggs, called, came, scene, t, diver, dive };
   }
 }

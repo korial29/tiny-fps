@@ -19,6 +19,8 @@ export interface Cluster {
   broken?: number;
   /** How strong its light is among the frame's: 0, none. */
   power: number;
+  /** How strong in the rock's own, BAKE without it. */
+  bake?: number;
 }
 
 /** A cluster's light: how strong among the frame's, metres it carries, and how strong it is in the rock's own. */
@@ -49,14 +51,15 @@ const mid = (y: number): Vec3 => [17, y, -45];
 export const CLUSTERS: readonly Cluster[] = [
   // At the walls' feet: north, before him as he comes in, then south under the gallery's end.
   foot('ice', 'blue', [17.5, 9, -54.6], 5, 1),
-  foot('violet', 'blue', [8.4, 9, -53], 4.6, 1),
+  foot('violet', 'blue', [8.4, 9, -53], 4.6, 1, 1.8),
   foot('amber', 'red', [6, 9, -37], 4, 1),
   foot('red', 'amber', [14.6, 9, -30], 4.4, 1),
-  foot('green', 'teal', [23, 9, -44], 2.6, 1, 2),
+  // Tall by the ramp's foot (the user, 2026-12-29: the place itself has to show the way on).
+  foot('green', 'teal', [21, 9, -53], 4.8, 1),
   // The walls, all round, over a leap's reach.
   rock('blue', 'violet', mid(14), [5, 16, -53], 4, 1),
   rock('ice', 'blue', mid(15), [13, 18, -57], 3.4, 0, 0),
-  rock('teal', 'green', mid(16), [26, 18, -55], 4.6, 1),
+  rock('green', 'teal', mid(16), [26, 18, -55], 4.6, 1),
   rock('green', 'teal', mid(17), [32, 20, -46], 4.8),
   rock('teal', 'green', [17, 17, -38], [31, 20.4, -35], 3),
   rock('amber', 'pink', [17, 15, -37], [3, 18.4, -36], 3.8, 1),

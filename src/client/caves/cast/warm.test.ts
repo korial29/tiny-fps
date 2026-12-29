@@ -21,6 +21,8 @@ import { warmBrood } from '../../survival/warm';
 import { Verts } from '../../verts';
 import { arms, loadWeapons } from '../../weapons/kit';
 import { createDead } from '../dead';
+import { BODY } from '../dead/data';
+import { HOST, KIN } from './host';
 import { loadCavesKit } from '../kit';
 import { HANDS, warmBodies } from './bodies';
 import { castOf } from './index';
@@ -75,15 +77,30 @@ describe('the caves’ warm-up', () => {
     expect(late).toEqual([]);
   });
 
+  it('gives no actor the id of one of the dead, who would be dressed as him', () => {
+    const dead = world.def.caves!.finds.map((_, i) => BODY.id - i);
+    expect([...KIN.map(a => a.id), HOST].filter(id => dead.includes(id))).toEqual([]);
+  });
+
   it('leaves nothing of its scenes to build', () => {
-    const eyes: Record<string, Vec3> = { latched: [8.4, 4.7, 25.4], ceiling: [8.7, 17.1, -47.5] };
+    const eyes: Record<string, Vec3> = {
+      latched: [8.4, 4.7, 25.4],
+      ceiling: [8.7, 17.1, -47.5],
+      threat: [76, 36.6, 53],
+    };
     const late = world.def
       .caves!.scenes.filter(s => eyes[s.kind])
       .flatMap(scene => {
         const act = castOf(scene, world);
         return Array.from({ length: 600 }, (_, i) => i / 60).flatMap(t =>
           built(`${scene.kind} at ${t}`, () =>
-            act.draw({ v: new Verts(), pieces: [], eye: eyes[scene.kind], t, dt: 1 / 60 }),
+            act.draw({
+              v: new Verts(),
+              pieces: [],
+              eye: act.view?.(t).at ?? eyes[scene.kind],
+              t,
+              dt: 1 / 60,
+            }),
           ),
         );
       });

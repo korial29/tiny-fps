@@ -24,6 +24,7 @@ import { settle } from './vip';
 import { reseat } from './boss';
 import { aloft } from './boss/flight';
 import { gripped } from './boss/jarl/grab';
+import { buffet } from '../caves/land';
 import { gatesOf } from '../caves/state';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
@@ -115,6 +116,8 @@ export const stepping = {
           ],
           kitted(this, p),
         );
+        // The wind of the ship that comes for him, as his page predicts it (client/play/predict.ts).
+        buffet(p.state, this.world.caves, x, z);
         const { boss } = this.ctf;
         if (boss && boss.boss !== p.info.id && warded(boss)) {
           // The Dictator's shell of stones keeps him out.
@@ -186,6 +189,7 @@ export const stepping = {
           // After it: a swing that opens a weak spot reaches nobody behind it.
           if (!lying) {
             bash(this, p);
+            this.den?.gash(this, p);
           }
         } else if (struck === STRIKE.RAIL) {
           this.rail(p, input.view);

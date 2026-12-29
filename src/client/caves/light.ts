@@ -9,8 +9,10 @@ import type { Vec3 } from '../mesh';
 import { meet } from './crystals/build';
 import { BAKE, CLUSTERS, REACH } from './crystals/data';
 import type { Cluster } from './crystals/data';
-import { DAYBREAK, DAYLIGHTS, SHAFTS, dayOf } from './day/data';
+import { CLEARS, DAYBREAK, DAYLIGHTS, SHAFTS, dayOf, outOf } from './day/data';
 import { add } from './dress/shapes';
+import { DEEP, SUNK } from './dive/data';
+import { drowned } from './flow/stretch';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
 import { BAKED, DARK, DAY, EYES, FADE, GLOWS, HUE, LAMP, LIT, LIVE } from './data';
@@ -53,7 +55,7 @@ export const footOf = ([x, y, z]: Vec3): { foot: Vec3; out: Vec3 } => {
 
 /** A great crystals' cluster's lamp, a third of the way up them. */
 const greatOf = (c: Cluster): Lamp => {
-  const glow: Glow = { at: c.at, kind: 'crystal', hue: c.hue, range: REACH, power: BAKE };
+  const glow: Glow = { at: c.at, kind: 'crystal', hue: c.hue, range: REACH, power: c.bake ?? BAKE };
   let [foot, out] = [c.at, [0, 1, 0] as Vec3];
   if (c.on === 'foot') {
     const f = footOf(c.at);
@@ -77,6 +79,7 @@ export const lampsOf = (): Lamp[] => [
     return { glow, foot, out, at };
   }),
   ...CLUSTERS.map(greatOf),
+  ...DEEP.map(greatOf),
 ];
 
 /** The ways up to look for the sky, and round a point for the rock that shades it. */
@@ -137,7 +140,8 @@ export const litOf = (w: World, lamps: readonly Lamp[]) => {
       free += spanAt(o[0] + a, o[1] + b, o[2] + c) ? 1 : 0;
     }
     const shade = 0.55 + 0.5 * Math.min(1, free / 5);
-    let l = DARK * (1 + 0.35 * n[1]);
+    // Under the water the crystals are the light.
+    let l = DARK * (1 + 0.35 * n[1]) * (drowned(p) ? SUNK : 1);
     for (const { at, glow } of near.get(key(p[0], p[2])) ?? []) {
       const d = [0, 1, 2].map(k => at[k] - p[k]);
       const len = Math.hypot(...d);
@@ -209,7 +213,7 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     color: [...EYES.color],
     shadow: false,
   };
-  const days = DAYLIGHTS.map(({ p, range, then, color }) => ({
+  const days = DAYLIGHTS.map(({ p, range, over, then, color }) => ({
     light: {
       kind: LIGHT.POINT,
       p: [...p],
@@ -221,6 +225,7 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     } as Light,
     full: color,
     from: { p, range },
+    over,
     then,
   }));
   const out: Light[] = [];
@@ -240,12 +245,19 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     if (day) {
       const [a, b] = DAYBREAK;
       const past = Math.max(0, Math.min(1, (eye[0] - a) / (b - a)));
-      for (const { light, full, from, then } of days) {
+      const u = Math.max(
+        0,
+        Math.min(1, (outOf(eye[0], eye[2]) - CLEARS[0]) / (CLEARS[1] - CLEARS[0])),
+      );
+      const there = u * u * (3 - 2 * u);
+      for (const { light, full, from, over, then } of days) {
         for (let c = 0; c < 3; c++) {
           light.color[c] = full[c] * day;
-          light.p[c] = from.p[c] + (then.p[c] - from.p[c]) * past;
+          const high = eye[c] + over.p[c];
+          light.p[c] = from.p[c] + (high + (then.p[c] - high) * there - from.p[c]) * past;
         }
-        light.range = from.range + (then.range - from.range) * past;
+        const range = over.range + (then.range - over.range) * there;
+        light.range = from.range + (range - from.range) * past;
         out.push(light);
       }
     }

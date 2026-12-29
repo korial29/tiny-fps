@@ -428,6 +428,10 @@ describe('--scene presets', () => {
       'chargesprint',
       'chargefeel',
       'fprun',
+      'onearm',
+      'onearmrun',
+      'onearmswipe',
+      'onearmwall',
     ]);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
   });

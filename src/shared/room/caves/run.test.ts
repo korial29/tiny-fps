@@ -11,4 +11,5 @@ it('is played through by a middling marine, start to boarding', () => {
   // Every part was his to cross, and none held him by dying over and over.
   expect(run.parts.filter(minutes => minutes > 0)).toHaveLength(PART.ASCENT + 1);
   expect(run.deaths.length).toBeLessThanOrEqual(8);
-}, 30_000);
+  // About 15 s alone, more than twice that on a loaded CI runner.
+}, 90_000);

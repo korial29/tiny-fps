@@ -35,6 +35,22 @@ export default {
     chargefeel: { move: 'clawcharge', cams: 'bumpfp', frames: '140', warmup: '1' },
     // Its own eyes running (7 m/s), level: the guard's claws bobbing with the gait (1 s).
     fprun: { cams: 'fplevel', frames: '60', warmup: '30', speed: '7' },
+    // It lives on without its left arm (the user, 2026-12-29; ragdoll/arm.ts): standing, in its own eyes
+    // too; at a run; its left claws' blow, which its right arm gives; up a wall; under a ceiling (the
+    // cameras of `xeno-hang` are nearer: `--target xeno-hang --move hangcrawl --set lost:2`).
+    onearm: { cams: 'threeq,near,back,fplevel', set: 'lost:2' },
+    onearmrun: { cams: 'threeq,front', frames: '30', warmup: '20', speed: '7', set: 'lost:2' },
+    onearmswipe: {
+      ...{ cams: 'threeq,front', frames: '30', warmup: '1', speed: '0', set: 'lost:2' },
+      keys: 'FIRE:0.05-0.15',
+    },
+    onearmwall: {
+      move: 'hangturn',
+      cams: 'wallside,threeq',
+      frames: '60',
+      warmup: '1',
+      set: 'lost:2',
+    },
   },
   defaults: MODEL_DEFAULTS,
   crops: modelCrops('xeno'),

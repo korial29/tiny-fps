@@ -31,7 +31,7 @@ const info = (id: number, body = 0): PlayerInfo => ({
 });
 
 /** A radio over a fake renderer that counts its portraits, and taunts said on demand. */
-const rig = () => {
+const rig = (guest?: RadioDeps['guest']) => {
   const lines: { by: number; s: number }[] = [];
   const portrait = vi.fn((_into: HTMLCanvasElement, ..._rest: unknown[]) => true);
   const comm = vi.fn();
@@ -40,6 +40,7 @@ const rig = () => {
     world,
     hud: { comm },
     taunts: { frame: () => lines.splice(0) },
+    guest,
   } as unknown as RadioDeps);
   const roster = [info(1), info(2), info(3, 1)];
   const colors = new Map(roster.map(p => [p.id, p.color]));
@@ -49,6 +50,18 @@ const rig = () => {
 };
 
 describe('the radio', () => {
+  it('draws at load the face of a caller who is not in the match, in the player’s colour', () => {
+    const { portrait, rd, radio, roster, colors } = rig({ role: ROLE.MARINE, body: 1 });
+    expect(radio.guest()).toBeUndefined();
+    radio.warm(at(1), [], [roster[0]], colors, rd);
+    expect(portrait.mock.calls.map(c => [c[2], c[3], c[5]])).toEqual([
+      [1, colors.get(1), faceShot(ROLE.MARINE, 1)],
+    ]);
+    expect(radio.guest()).toBe(portrait.mock.calls[0][0]);
+    // The character screen's own marine (hud/lobby.ts): the same number gives the same face.
+    expect((portrait.mock.calls[0][1] as PlayerState).id).toBe(10 + ROLE.MARINE);
+  });
+
   it('draws the roster’s faces at load, those not seen yet too, then says a line with its face', () => {
     const { lines, portrait, comm, rd, radio, roster, colors, frame } = rig();
     radio.warm(at(1), [at(2)], roster, colors, rd);

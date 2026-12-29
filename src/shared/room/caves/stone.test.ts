@@ -57,10 +57,10 @@ describe('caves: a xenomorph on its way to him', () => {
   it('lets go of a wall it ran up beside him, once under the rock', () => {
     let t = 0;
     let held = 0;
-    face(PART.ASCENT, [19.77, 35, 44.31], [20.4, 35, 42.7], 5, p => {
+    face(PART.ASCENT, [17.6, 35, 48], [17.8, 35, 46.4], 5, p => {
       // On its way over the floor first: this is no lair's wall.
       if (++t === 10) {
-        Object.assign(p, { x: 19.4, y: 43.5, z: 43.4, mode: MODE.CLING, wall: SIDE.WEST });
+        Object.assign(p, { x: 18.6, y: 43.5, z: 46.4, mode: MODE.CLING, wall: SIDE.EAST });
         Object.assign(p, { vx: 0, vy: 0, vz: 0, ground: false });
       }
       held += +(t > 10 && p.mode === MODE.CLING);

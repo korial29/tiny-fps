@@ -7,9 +7,11 @@
 import { leap } from '../routes/legs';
 import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
+import { GROUND, inClearing } from './outside.data';
 import { bayOf, insideOf } from './ship';
 import { PART } from './types';
-import type { Ambush, CavesDef, Lair, Vec3, Zone } from './types';
+import { NEST_WALL } from './wall';
+import type { Ambush, CavesDef, Lair, Vec3 } from './types';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const floor = (x: number, y: number, z: number, yaw: number): Lair => ({
@@ -28,11 +30,17 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
   on: 'ceiling',
 });
 
-/** Across the nest's way out, a throat 2 m wide: solid until its spiders and the squad are dead (Ambush.gate). */
-const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
+/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the way in, 28 m off. */
+const [SHIP_X, SHIP_Z] = inClearing(6, -2);
+const SHIP: CavesDef['ship'] = { at: [SHIP_X, GROUND, SHIP_Z], yaw: E };
 
-/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 31 m off. */
-const SHIP: CavesDef['ship'] = { at: [47, 35, 48], yaw: E };
+/** One on the clearing's floor, metres east and south of its middle. */
+const ground = (east: number, south: number, yaw: number): Lair => {
+  const [x, z] = inClearing(east, south);
+  return floor(x, GROUND, z, yaw);
+};
+/** The Dictator's guards as he first has them before him, facing the way in: their chief, then one to each side. */
+const GUARDS: Lair[] = [ground(-8, 1, W), ground(-6.4, -5, W), ground(-6, 6.4, W)];
 
 /**
  * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
@@ -70,17 +78,18 @@ export const CAVES_PLACES: CavesDef = {
       goal: [-17, 5.5, -37.6],
     },
     {
-      enter: { min: [2.6, 8, -51], max: [5.6, 13, -42] },
+      // Out of the well (drowned.data.ts), whatever the height he leaps to.
+      enter: { min: [2.6, 8, -51], max: [5.6, 20, -42] },
       back: [4.2, 9, -46.3, E],
       goal: [20.4, 14.5, -30],
     },
     {
       enter: { min: [8.4, 16, 0], max: [11, 21, 8] },
       back: [9.6, 17, 3.4, W],
-      goal: [-16.6, 17, 4],
+      goal: [-14.4, 17, 3.8],
     },
     {
-      // The nest's way out: shut there while its brood lives (Ambush.hold).
+      // The nest's way out: behind the wall of eggs (wall.ts).
       enter: { min: [-19.4, 16, 1], max: [-17.2, 21, 8] },
       back: [-19.2, 17, 4.4, W],
       goal: bayOf(SHIP),
@@ -102,7 +111,7 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'health', at: [-22.4, 0, -31], yaw: 0.6 },
     { kind: 'ammo', at: [-14, 5.5, -36.4], yaw: 2 },
     { kind: 'health', at: [-12.8, 7.25, -50.6], yaw: N },
-    { kind: 'ammo', at: [1.6, 8.75, -47.4], yaw: 1 },
+    { kind: 'ammo', at: [6.4, 9, -44], yaw: 1 },
     { kind: 'ammo', at: [12.4, 9, -39], yaw: 1.2 },
     // The lost squad's camp.
     { kind: 'health', at: [-9.6, 17, -2.4], yaw: 2.2 },
@@ -201,7 +210,8 @@ export const CAVES_PLACES: CavesDef = {
       every: 1,
       lairs: [floor(10, 16, -15, E), floor(9, 16, -14, E)],
     }),
-    // NEST: the spiders out of their holes, then the squad they ride. The way on waits for the last of both.
+    // NEST: the spiders out of their holes, then the squad they ride. They come until the wall of
+    // eggs is down, and none is left then (the user, 2026-12-29).
     ...waves({
       part: PART.NEST,
       on: { min: [-2, 16, -10], max: [5.6, 22, 14] },
@@ -209,8 +219,6 @@ export const CAVES_PLACES: CavesDef = {
       waves: [4, 3],
       every: 1.5,
       lairs: [floor(-9, 17, -13.2, E), floor(-3.6, 17, 17, E)],
-      hold: true,
-      gate: GATE,
     }),
     ...waves({
       part: PART.NEST,
@@ -219,8 +227,6 @@ export const CAVES_PLACES: CavesDef = {
       waves: [2, 2],
       every: 1.5,
       lairs: [floor(-14.2, 17, -12.6, W), floor(-15.2, 17, -12, W)],
-      hold: true,
-      gate: GATE,
     }),
     // ASCENT: the great shaft's floor, its ledge half way, then the last bend before the light. He may run.
     ...waves({
@@ -253,7 +259,7 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'xeno',
       waves: [1, 1],
       every: 2,
-      lairs: [roof(13.25, 40, 42.25, S), roof(20.25, 44, 43.25, S)],
+      lairs: [roof(13.25, 40, 42.25, S), roof(17.25, 44, 46.25, S)],
     }),
     ...waves({
       part: PART.ASCENT,
@@ -263,6 +269,18 @@ export const CAVES_PLACES: CavesDef = {
       every: 2,
       lairs: [roof(-13.75, 41.5, 32.25, N), floor(-9.6, 34.75, 42.6, N)],
     }),
+    // The clearing: the Dictator's guards (the user, 2026-12-29). Three stand where their scene (`threat`) leaves them, the
+    // others come out of the clefts as those fall. From the gorge's last way south on, out
+    // of their sight: after a death they are back on their feet before he sees them.
+    {
+      part: PART.ASCENT,
+      on: { min: [53, 32, 36], max: [118, 44, 78] },
+      kind: 'guard',
+      count: 5,
+      every: 0,
+      lairs: GUARDS,
+      later: [ground(-13.4, -22.6, W), ground(-2.6, 21.6, W)],
+    },
   ],
   scenes: [
     {
@@ -290,19 +308,33 @@ export const CAVES_PLACES: CavesDef = {
       camera: { at: [8.7, 17.1, -47.5], to: [14.1, 21, -45.5] },
     },
     {
+      kind: 'threat',
+      part: PART.ASCENT,
+      // Out from under the bridge of rock, the whole width of the way in.
+      on: { min: [69.5, 33, 40], max: [80, 42, 66] },
+      // The three where it leaves them: their chief first, before him.
+      path: GUARDS.map(g => g.at),
+      camera: { at: [71, GROUND + 1.6, 51], to: GUARDS[0].at },
+      // On the gorge's last way south, the clearing round the bend and out of sight.
+      back: [58.2, 34, 30.5, S],
+    },
+    {
       kind: 'leave',
       part: PART.ASCENT,
       on: insideOf(SHIP),
       // The ship, from its place to over the trees (client/caves/ship/flight.data.ts).
-      path: [
-        [47, 35, 48],
-        [60, 62, 74],
-      ],
-      camera: { at: [33.5, 36.5, 41.5], to: [47, 37, 48] },
+      path: [SHIP.at, [SHIP_X + 13, GROUND + 27, SHIP_Z + 26]],
+      camera: {
+        at: [SHIP_X - 13.5, GROUND + 1.5, SHIP_Z - 6.5],
+        to: [SHIP_X, GROUND + 2, SHIP_Z],
+      },
     },
   ],
+  wall: NEST_WALL,
   ship: SHIP,
-  call: { min: [14, 34, 46.6], max: [17, 42, 56.6] },
+  // The gorge's first metres, out of the canyon: the pilot warns him that his place is known. The ship itself lands once the
+  // Dictator's guards in the clearing are beaten, no longer as he arrives (the user, 2026-12-29).
+  call: { min: [24, 33, 45], max: [36, 42, 57] },
   exit: insideOf(SHIP),
 };
 

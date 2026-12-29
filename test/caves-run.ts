@@ -3,8 +3,9 @@
 // and strafes), the hands a middling newcomer's: SEAT. Used by scripts/caves-report.ts and shared/room/caves/run.test.ts.
 import type { Seen } from '../src/shared/bot';
 import { flat } from '../src/shared/bot/geometry';
+import { SWUM } from '../src/shared/caves/drowned.data';
 import { CAVES } from '../src/shared/caves/level';
-import { has } from '../src/shared/caves/state';
+import { has, walled } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
 import type { Vec3 } from '../src/shared/caves/types';
 import { TICK_HZ } from '../src/shared/constants/core';
@@ -19,10 +20,11 @@ import { readyCaves } from '../src/shared/room/caves/ready';
 import type { Player } from '../src/shared/room/shared';
 import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
 import { norm } from '../src/shared/physics';
-import { KEY } from '../src/shared/types';
+import { KEY, MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
-import { Hands } from './caves-hands';
+import { EGG, Hands } from './caves-hands';
 import { peer } from './room';
+import { swimTo } from './swim';
 
 /** Metres he goes out of his way for a pack: when it would do him good, and when he needs it. */
 const [ASIDE, NEED] = [14, 40];
@@ -30,6 +32,11 @@ const [ASIDE, NEED] = [14, 40];
 const [LOOK, BREATH] = [3 * TICK_HZ, 2 * TICK_HZ];
 /** Ticks without getting nearer to where he goes, nobody in sight, before it counts as a place he is stuck at. */
 const STUCK = 25 * TICK_HZ;
+
+/** Where he stands to break the wall of eggs. */
+const BEFORE: Vec3 = [-14.4, 17, 3.8];
+/** Metres from which he goes for one. */
+const NIGH = 6;
 
 export interface Death {
   part: number;
@@ -123,8 +130,11 @@ export const playCaves = (
       sum += Math.hypot(s.to[0] - at[0], s.to[2] - at[2]);
       at = s.to;
     }
-    return sum;
+    // Across the drowned tunnel the bots have no way: it ends short of it.
+    return Math.hypot(...at.map((v, k) => v - to[k])) < 2 ? sum : Infinity;
   };
+  /** The wall of eggs stands between him and the way on. */
+  const shutIn = () => state.part === def.wall?.part && walled(state);
   /** Where he goes: a pack he wants, else the way on. */
   const aimFor = (): Vec3 => {
     const p = man.state;
@@ -158,14 +168,17 @@ export const playCaves = (
     if (state.part === PART.ASCENT) {
       return def.parts[PART.ASCENT].goal;
     }
-    // The gate still shut, he keeps by it.
-    return state.held
-      ? def.parts[state.part].goal
-      : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
+    // The wall of eggs still up, he keeps before it.
+    if (state.part === PART.RIVER) {
+      return [...SWUM[0]];
+    }
+    return shutIn() ? BEFORE : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
   };
   let fought = -BREATH;
   // Where he last got on from, and since when he has not: then he turns round and tries another way.
   let [stood, stoodAt, turns] = [[0, 0] as [number, number], 0, 0];
+  /** Which place of the drowned tunnel he swims to. */
+  let swum = 0;
   const ticks = most * 60 * TICK_HZ;
   let t = 0;
   for (; t < ticks && !room.ctf.over; t++) {
@@ -189,16 +202,21 @@ export const playCaves = (
       .players()
       .map(q => ({ id: q.info.id, team: q.info.team, state: q.state }));
     const me = others.find(o => o.id === man.info.id)!;
-    // Those still in wait are for nobody to know of; at a shut gate he goes for the nearest he hears.
+    // Those still in wait are for nobody to know of; the eggs he sees as well as anyone, and goes for the nearest.
     const awake = others.filter(o =>
       foes.some(f => f.info.id === o.id && !caves.waiting.has(o.id)),
     );
-    const [near] = state.held
-      ? awake
-          .map(o => ({ o, d: flat(o.state.x, o.state.z, p.x, p.z) }))
-          .sort((a, b) => a.d - b.d)
-          .map(({ o }) => o)
-      : [];
+    if (shutIn()) {
+      state.wall.forEach(({ weak: { min, max }, open }, k) => {
+        // From afar he walks to them first.
+        if (!open && flat(p.x, p.z, max[0], (min[2] + max[2]) / 2) < NIGH) {
+          // Its near face, as a body whose chest is at its middle.
+          const [x, y, z] = [max[0] + 0.05, (min[1] + max[1]) / 2 - 1.1, (min[2] + max[2]) / 2];
+          const still = { ...man.state, x, y, z, vx: 0, vy: 0, vz: 0 };
+          awake.push({ id: EGG + k, team: XENOS, state: still });
+        }
+      });
+    }
     const i = hands.press(
       {
         me,
@@ -207,7 +225,7 @@ export const playCaves = (
         world: room.world,
         balls: room.balls,
         kit: room.kit(man),
-        order: { to: near ? r1(near.state) : goal, replan: near ? TICK_HZ : undefined },
+        order: { to: goal },
       },
       yaw,
       pitch,
@@ -225,6 +243,18 @@ export const playCaves = (
         turns++;
       }
       [yaw, pitch, keys] = [norm(turns * BALK.turn), 0, KEY.FORWARD | (t % 30 ? 0 : KEY.JUMP)];
+    }
+    // At the drowned tunnel no way of the bots' goes on: he swims the middle of it, whoever comes after him.
+    const dives = state.part === PART.RIVER && flat(p.x, p.z, SWUM[0][0], SWUM[0][2]) < 1;
+    if (p.mode === MODE.SWIM || dives || (swum > 0 && state.part === PART.RIVER)) {
+      while (swum + 1 < SWUM.length && flat(p.x, p.z, SWUM[swum][0], SWUM[swum][2]) < 0.8) {
+        swum++;
+      }
+      ({ yaw, pitch } = swimTo(p, SWUM[swum]));
+      [keys, bestAt] = [KEY.FORWARD, t];
+    }
+    if (p.down) {
+      swum = 0;
     }
     seq = (seq + 1) & 0xffff;
     room.receive(conn, encodeInput({ seq, keys, yaw, pitch }));
@@ -258,9 +288,9 @@ export const playCaves = (
       if (d < best - 1 || hands.foe >= 0 || p.down || waits) {
         [best, bestAt] = [Math.min(d, hands.foe >= 0 || p.down ? Infinity : d), t];
       } else if (t - bestAt > STUCK) {
-        const left = state.held
-          ? foes.map(f => `${kindOf(f)} ${r1(f.state).join(' ')}`).join('; ')
-          : 'open';
+        const left = shutIn()
+          ? `eggs ${state.wall.map(e => e.blows).join(' ')}`
+          : foes.map(f => `${kindOf(f)} ${r1(f.state).join(' ')}`).join('; ') || 'open';
         run.stuck.push({ part: state.part, at: r1(p), left });
         [best, bestAt] = [d, t];
       }

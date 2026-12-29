@@ -142,7 +142,7 @@ export const ASSASSINATION_GOAL = [
 
 /** The title screen's words on the conquest's caves (docs/CAVES.md, 2026-12-28), in place of GOAL's. */
 export const ESCAPE_GOAL = [
-  'The Dictator had you thrown into the caves. Climb back to the surface: the way on is marked on the screen.',
+  'The Dictator had you thrown into the caves. Climb back to the surface: follow the light.',
   'You start with your bare hands. Your weapons lie on dead soldiers along the way, with ammunition and bandages.',
   'Xenomorphs wait in ambush, on the walls too. Spiders leap at the face: when you are weak, one takes your head and your body rises against you.',
   'No time limit and no lives: a death puts you back at the last place reached, with the weapons found.',

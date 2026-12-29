@@ -14,26 +14,35 @@ export const CROWNS: readonly Vec3[] = [
 ];
 /** The bark of the trees and of the fallen trunks. */
 export const BARK: Vec3 = [0.33, 0.22, 0.13];
-/** The trees on the cliffs round it: how many at most, metres past the edge, height, the crown's radius; each a `least` and a spread. */
-export const TREES = { n: 44, off: [2, 5], tall: [6, 4], crown: [2.2, 1.4], up: 43.4 } as const;
+/** The moss on what lies on the ground. */
+export const MOSSY: Vec3 = [0.2, 0.36, 0.08];
+/** The trees on the cliffs round it: how many at most, metres past the edge, height, the crown's radius; each a `least` and a spread; leaves a clump. */
+export const TREES = {
+  n: 44,
+  off: [2, 5],
+  tall: [6, 4],
+  crown: [2.2, 1.4],
+  up: 43.4,
+  leaves: 48,
+} as const;
 /** The palms that lean out over it. */
 export const PALMS = { n: 13, off: [0.9, 1.4], lean: 2.6, up: 43.6, r: 0.2 } as const;
-/** The trees behind the canyon's rim, seen from the clearing. */
-export const BEHIND = { n: 16, off: [4, 4] } as const;
+/** The trees round the canyon's rim; the gorge's (gorge.data.ts) hide them from the clearing. */
+export const BEHIND = { n: 5, off: [4, 4], leaves: 30 } as const;
 /**
- * The forest behind them all, one lumpy sheet round the canyon and the clearing, so that the world has no edge: its
+ * The forest behind them all, one lumpy sheet round the canyon, the gorge and the clearing, so that the world has no edge: its
  * oval, its foot and its top, the height of its lumps.
  */
 export const FOREST = {
-  at: [27, 49] as const,
-  r: [49, 34] as const,
+  at: [51, 44] as const,
+  r: [73, 41] as const,
   y: [42, 53] as const,
   lump: 3.4,
-  cols: 150,
+  cols: 230,
   rows: 7,
 };
 /** At the cliffs' foot: one every `each` metres, ferns and bushes in turn. */
-export const FOOT = { each: 1.5, fern: [0.65, 0.45], bush: [0.45, 0.4] } as const;
+export const FOOT = { each: 2.4, fern: [0.65, 0.45], bush: [0.45, 0.4] } as const;
 /** The flowers: how many clumps, how many in one, how wide it is; their colours. */
 export const FLOWERS = {
   clumps: 46,

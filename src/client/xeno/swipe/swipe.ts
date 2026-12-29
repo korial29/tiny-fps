@@ -7,7 +7,7 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { speedOf } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
 import { channel } from '../../clip/clip';
-import { SIDE, armOf, bare } from '../../gait/fists';
+import { armOf, bare, clawSide } from '../../gait/fists';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import { add, sub } from '../../mesh';
@@ -126,7 +126,7 @@ export const swipeOn = (s: Swiping, p: PlayerState, dt: number) => {
     c.loose += dt;
     return;
   }
-  const side = SIDE[p.cut ?? 0];
+  const side = clawSide(p);
   const again = c.stage === STAGE.DROPPED || (c.stage === STAGE.LOOSED && !p.heavy);
   if (side != s.side || again || at < s.t - 1.5 / TICK_HZ) {
     [s.was, s.wasSide, s.t, s.side] = [s.t, s.side, at, side];

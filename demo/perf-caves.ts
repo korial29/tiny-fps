@@ -6,8 +6,9 @@ import { roleKey } from '../src/client/catalog';
 import { escapeRules } from '../src/client/conquest/caves';
 import { FACTIONS } from '../src/client/conquest/data';
 import type { TinyFpsOptions } from '../src/client/play/types';
-import { CAVES_MAP, SCENE_TICKS } from '../src/shared/caves/data';
-import { inZone } from '../src/shared/caves/state';
+import { CAVES_MAP, LAND, SCENE_TICKS } from '../src/shared/caves/data';
+import { SWUM } from '../src/shared/caves/drowned.data';
+import { inZone, plus } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
 import type { CavesDef, Part, Vec3 } from '../src/shared/caves/types';
 import { TICK_HZ } from '../src/shared/constants/core';
@@ -15,6 +16,7 @@ import { ROLE } from '../src/shared/kit';
 import type { GameMode } from '../src/shared/mode';
 import { respawn } from '../src/shared/physics';
 import type { Room } from '../src/shared/room';
+import { MODE } from '../src/shared/types';
 import type { Rules } from '../src/shared/types';
 
 /**
@@ -43,28 +45,39 @@ export const escapeOf = (
   };
 };
 
-/** A stop of the course: from `t` seconds of the play he is in `part`, at its start or `at` the clearing's mouth or aboard. */
+/** A stop of the course: from `t` seconds of the play he is in `part`, at its start or `at` a place of it: in the drowned tunnel, in its chamber, at the clearing's mouth, there as the ship lands, or aboard. */
 export interface Stop {
   t: number;
   part: Part;
-  at?: 'clearing' | 'aboard';
+  at?: 'dive' | 'chamber' | 'clearing' | 'landing' | 'aboard';
 }
 
 const PARTS = Object.values(PART);
-/** The ship leaves with him (`leave`), its last tick the play's; before it, the seconds he has in the clearing. */
+/** The ship leaves with him (`leave`), its last tick the play's; before it, the seconds it takes to land, and those
+ * he has before the Dictator's guards, their scene (`threat`) first. */
 const LEAVE = SCENE_TICKS.leave / TICK_HZ;
-const CLEARING = 10;
+const LANDING = 8;
+const GUARDS = 14;
+/** The end of the river's share goes to the drowned tunnel, whose way no random key finds: the seconds in its first bends, then as many in its chamber. */
+const DIVE = 8;
 
 /**
- * The stops of a play of `length` seconds: a sixth of it to each part, the last one's end to the clearing and
- * the ship. A function of the length alone: a replay given the same length is at the same stop at the same second.
+ * The stops of a play of `length` seconds: a sixth of it to each part, the river's end to the drowned
+ * tunnel, the last one's to the clearing and the ship. A function of the length alone: a replay given the same length is at the same stop at the same second.
  */
 export const courseOf = (length: number): Stop[] => {
   const last = (length * PART.ASCENT) / PARTS.length;
   const late = (t: number) => Math.max(last, t);
+  const river = (length * PART.RIVER) / PARTS.length;
+  const under = (n: number) => Math.max(river, (length * PART.CRYSTALS) / PARTS.length - n * DIVE);
+  const starts = PARTS.map((part): Stop => ({ t: (length * part) / PARTS.length, part }));
   return [
-    ...PARTS.map(part => ({ t: (length * part) / PARTS.length, part })),
-    { t: late(length - LEAVE - CLEARING), part: PART.ASCENT, at: 'clearing' },
+    ...starts.slice(0, PART.CRYSTALS),
+    { t: under(2), part: PART.RIVER, at: 'dive' },
+    { t: under(1), part: PART.RIVER, at: 'chamber' },
+    ...starts.slice(PART.CRYSTALS),
+    { t: late(length - LEAVE - LANDING - GUARDS), part: PART.ASCENT, at: 'clearing' },
+    { t: late(length - LEAVE - LANDING), part: PART.ASCENT, at: 'landing' },
     { t: late(length - LEAVE), part: PART.ASCENT, at: 'aboard' },
   ];
 };
@@ -72,12 +85,20 @@ export const courseOf = (length: number): Stop[] => {
 /** How near the ship's bay he may come before its time, metres: boarding it wins, and ends the match. */
 const SHY = 1.5;
 
+/** Where a swimmer is put, on the tunnel's own way (drowned.data.ts): past its first bend, and in the middle of its chamber. */
+const DEEP = { dive: SWUM[3], chamber: SWUM[7] };
+
 /** Where a stop puts him: nowhere but his part's start when it has no `at`. */
 const placeOf = (def: CavesDef, { at }: Stop): Vec3 | undefined => {
   if (at === 'aboard') {
     return def.parts[PART.ASCENT].goal;
   }
-  const { min, max } = def.call;
+  if (at === 'dive' || at === 'chamber') {
+    const [x, y, z] = DEEP[at];
+    return [x, y, z];
+  }
+  // Where the guards' scene starts.
+  const { min, max } = def.scenes.find(s => s.kind === 'threat')!.on;
   return at && [(min[0] + max[0]) / 2, def.ship.at[1], (min[2] + max[2]) / 2];
 };
 
@@ -113,7 +134,7 @@ export const guide = (room: Room) => {
       return;
     }
     const at = placeOf(def, stop);
-    // The clearing and the ship are the last part's own: it goes on, he is only moved in it.
+    // The tunnel is the river's own, the clearing and the ship the last part's: the part goes on, he is only moved in it.
     if (k !== now && !stop.at) {
       caves.begin(stop.part);
       room.balls = [];
@@ -125,6 +146,21 @@ export const guide = (room: Room) => {
     if (at) {
       const [x, y, z] = at;
       Object.assign(man.state, { x, y, z });
+      if (stop.part === PART.RIVER) {
+        // Under the water already: a walker found there is put back at its surface, in the rock over the tunnel (modes.ts wade()).
+        man.state.mode = MODE.SWIM;
+      }
+    }
+    if (stop.at && stop.part === PART.ASCENT) {
+      // The gorge is behind him, its call with it; then the guards, whatever the monkey made of them, and the landing.
+      const { state } = caves;
+      state.called = true;
+      if (stop.at !== 'clearing') {
+        const guards = def.ambushes.flatMap((a, i) => (a.kind === 'guard' ? [i] : []));
+        state.done = guards.reduce(plus, state.done);
+        room.den!.tend(room);
+      }
+      state.came = stop.at === 'aboard' ? Math.max(state.came, LAND.OPEN) : state.came;
     }
     now = k;
   };

@@ -153,6 +153,10 @@ function* hooding(s: Skin, build: number, face: ArrayLike<number>): Slices<Hood>
  * the shader, none under the guard (hidden there, and the jaw would push the face through it).
  */
 export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, number] => {
+  if (s.part) {
+    const [v, c] = skinOf(s.part.s, hood);
+    return [v, c + s.part.at];
+  }
   const [cs, vs] = [corners.get(s), skins.get(hood ? s : s.v)?.get(hoodKey(hood))];
   if (cs !== undefined && vs !== undefined) {
     return [vs, cs];

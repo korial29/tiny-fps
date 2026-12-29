@@ -31,7 +31,7 @@ import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { chapterScreen } from './prologue/screens';
 import { callOf } from './caves/call';
-import { exileScreen, promotionScreen } from './caves/screens';
+import { exileOf, exileScreen, promotionScreen } from './caves/screens';
 import type { Rise } from './caves/screens';
 import { GO } from './caves/words';
 import { offend } from './offend';
@@ -427,6 +427,10 @@ export const createConquest = (page: Page) => {
       };
       factionScreen(screen, lock, narrator);
     } else if (v == 'intro') {
+      if (c.jailed) {
+        narrator.load(exileOf(c.role));
+        prefetchStory(exileOf(c.role));
+      }
       introScreen(
         screen,
         c.role,
@@ -435,29 +439,15 @@ export const createConquest = (page: Page) => {
         c.jailed ? GO.caves : GO.welcome,
       );
     } else if (v == 'escape') {
-      exileScreen(screen, c.role, () => breakOut(c), fresh);
+      exileScreen(screen, c.role, narrator, () => breakOut(c), fresh);
     } else if (v == 'promotion') {
       promotionScreen(screen, c.role, rise ?? { xp: loadProfile().xp }, narrator, () =>
         push('welcome'),
       );
     } else if (v == 'home') {
-      chapterScreen(
-        screen,
-        v,
-        c.role,
-        narrator,
-        () => push('game'),
-        () => push(c.jailed ? 'escape' : 'map'),
-      );
+      chapterScreen(screen, v, c.role, narrator, () => push('game'));
     } else if (v == 'game') {
-      chapterScreen(
-        screen,
-        v,
-        c.role,
-        narrator,
-        () => push('intro'),
-        () => push(c.jailed ? 'escape' : 'map'),
-      );
+      chapterScreen(screen, v, c.role, narrator, () => push('intro'));
     } else if (v == 'welcome') {
       chapterScreen(screen, v, c.role, narrator, () => push('map'));
     } else if (v == 'map') {

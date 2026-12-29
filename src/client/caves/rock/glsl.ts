@@ -11,6 +11,7 @@ import { PLATES } from '../../render/textures';
 import { GRAIN } from '../../seraph/grain';
 import { CUSHION, GRAIN_AT, HALO, LAWN, LIME, MISTS, PIECE, RIM, RIVER, STREAM } from './data';
 import { FLY_GLSL } from '../day/flies';
+import { CAUSTICS, NET_GLSL } from '../dive/caustics';
 import { EXPOSED, SUN_GLSL, SUN_LIT, beams } from '../day/rays';
 import { STREAM_GLSL } from './water';
 
@@ -42,6 +43,8 @@ vec2 g=min(r.xz-a.xz,b.xz-r.xz);return (e-s)*k*dot(u,vec3(1,4,1))*.1667*(.35+.8*
 #endif
 #if defined(CAVE)||defined(DEN)
 ${SUN_GLSL}#endif
+#ifdef CAVE
+${NET_GLSL}#endif
 `;
 
 /** The lights in the air (day/flies.ts), then the stream and its fall, shaded by their own code. */
@@ -117,7 +120,7 @@ if(cw>0.){vec4 o=cvg(vec3(P.x*7.+T*.35,T*.4,P.z*7.));m=normalize(mix(m,vec3((o.x
  * map's own (DEN: runners, weapons), a faint cold rim (RIM).
  */
 const REFLECT = `#ifdef CAVE
-if(cw+cd>.05&&abs(L-${TEX.ROCK}.)<.5&&g<.5){
+${CAUSTICS}if(cw+cd>.05&&abs(L-${TEX.ROCK}.)<.5&&g<.5){
 c+=cw*((.22+.9*fr)*e(l)*.17*(.1+1.7*smoothstep(.35,.65,cvg((P+r*2.4)*vec3(2.1,1.1,2.1)).x))+(.3+.9*fr)*cvl(P,r,1.));
 c+=(1.-cw)*cd*(1.-cm)*(.012+.16*fr)*e(l);}
 #endif

@@ -3,6 +3,7 @@
 // man whose zombie stands where he fell.
 import { KIND } from '../../../shared/survival/crawler/data';
 import type { PlayerInfo } from '../../../shared/types';
+import { setGuards } from '../../guards/state';
 
 type Kin = readonly (Pick<PlayerInfo, 'id'> & Partial<PlayerInfo>)[];
 
@@ -13,6 +14,7 @@ let kinds = new Map<number, number>();
 let risen = new Map<number, number>();
 
 const tell = (players: Kin): void => {
+  setGuards(players.filter(p => p.kind === KIND.GUARD).map(p => p.id));
   kinds = new Map(players.flatMap(p => (p.kind ? [[p.id, p.kind] as [number, number]] : [])));
   risen = new Map(
     players.flatMap(p =>

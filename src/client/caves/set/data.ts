@@ -47,8 +47,8 @@ export const EGGS: readonly (readonly [at: Vec3, n: number])[] = [
   [[-8.4, 17, -6.6], 6],
   [[-12.6, 17, 1], 5],
   [[-10, 17, 10], 6],
-  [[-4.6, 17, 4.4], 4],
-  [[-4, 17, 0.4], 3],
+  [[-5, 17, -0.2], 4],
+  [[-4.6, 17, -3.8], 3],
 ];
 export const EGG = { h: [0.42, 0.3], slit: [1.9, 0.9, 0.2], deep: [1.1, 0.24, 0.04] } as const;
 
@@ -75,3 +75,6 @@ export const COCOONS: readonly (readonly [x: number, z: number, long: number])[]
 
 /** The squad's camp: its middle and the way it looks. */
 export const CAMP = { at: [-6, 17, 10] as Vec3, yaw: 0.35 };
+
+/** The dead man's lantern, still lit, by the second weapon (CAVES_PLACES.finds): on the floor by the pinch's wall. */
+export const LANTERN = { at: [14.4, 3.25, 11.9] as Vec3, yaw: 0.6 };

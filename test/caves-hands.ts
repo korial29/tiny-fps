@@ -30,6 +30,10 @@ const THROW = 6;
 /** Ticks he strafes one way, at least. */
 const STRAFE = 40;
 
+/** From this id on, an egg of the wall (caves-run.ts), and how near he shoots at one from, metres. */
+export const EGG = 200;
+const UP_TO = 2.5;
+
 const { FORWARD, BACK, LEFT, RIGHT, SPRINT, DASH, FIRE, FISTS, RIFLE } = KEY;
 const WAYS = FORWARD | BACK | LEFT | RIGHT;
 
@@ -205,6 +209,14 @@ export class Hands {
     }
     // A pistol's trigger is let go between two shots, the others' held.
     keys |= ready && (!arm.taps || this.ticks % 12 < 6) ? FIRE : 0;
+    if (this.foe >= EGG) {
+      // It does not hit back: he walks up to it.
+      return {
+        keys: keys | (d > UP_TO ? this.step(s, look, toward(p.x, p.z, q.x, q.z)) : 0),
+        yaw: look,
+        pitch: tilt,
+      };
+    }
     const back = norm(look + Math.PI);
     if (this.ticks > this.turned) {
       [this.side, this.turned] = [-this.side, this.ticks + STRAFE * (1 + this.rnd())];

@@ -26,7 +26,6 @@ interface Seen {
   hits: number;
   hp: number;
   down: boolean;
-  lost: number;
 }
 
 /** The swing's numbers a blow of `p` is struck with, or none when `p` is not in a melee swing that hits by itself. */
@@ -70,13 +69,13 @@ export const createHits = (world: World, xeno: (id: number) => boolean) => {
             victim,
             kind: xeno(p.id) ? 'claw' : 'blade',
             kill: victim.down > 0,
-            severed: (victim.lost ?? 0) !== (seen.get(victim.id)?.lost ?? 0) && victim.down > 0,
+            severed: (victim.lost ?? 0) > 0 && victim.down > 0,
           });
         }
       }
       seen.clear();
       for (const p of players) {
-        seen.set(p.id, { hits: p.hits, hp: p.hp, down: p.down > 0, lost: p.lost ?? 0 });
+        seen.set(p.id, { hits: p.hits, hp: p.hp, down: p.down > 0 });
       }
       return out;
     },

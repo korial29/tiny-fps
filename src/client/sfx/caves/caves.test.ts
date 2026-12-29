@@ -1,6 +1,6 @@
-// The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, the music's layers.
+// The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, no music.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { crossings, peak, rms, sound } from '../../../../test/sfx';
+import { crossings, rms, sound } from '../../../../test/sfx';
 import { SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
 import { CAVES_PLACES } from '../../../shared/caves/places';
@@ -8,20 +8,19 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
+import { FACED, SHOTS as SEEN, WAYS } from '../../caves/cast/threat.data';
 import { SECS } from '../../voice/evac/secs';
+import { THREAT } from '../../voice/guard/play';
 import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
-import { perform } from '../conquest/tracker';
-import { MUSIC_RATE } from '../music';
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
-import { MUFFLE } from './data';
+import { ENGINE, MUFFLE } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
-import { LATCHED } from './mix';
+import { AIMED, COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
-import { DAYLIGHT, HOLLOW, LOOP, SWARM } from './songs';
 
 const secs = (s: Float32Array) => s.length / RATE;
 
@@ -70,22 +69,6 @@ describe('the caves’ sounds', () => {
   });
 });
 
-describe('the caves’ music', () => {
-  it('has its two layers of one length, on the same chords', () => {
-    expect(perform(HOLLOW)).toHaveLength(LOOP * MUSIC_RATE);
-    expect(perform(SWARM)).toHaveLength(LOOP * MUSIC_RATE);
-    expect(SWARM.changes).toBe(HOLLOW.changes);
-  });
-
-  it('is at the maps’ level', () => {
-    for (const song of [HOLLOW, SWARM, DAYLIGHT]) {
-      const s = perform(song);
-      expect(peak(s)).toBeLessThanOrEqual(0.27);
-      expect(20 * Math.log10(rms(s))).toBeGreaterThan(-28);
-    }
-  });
-});
-
 describe('the mentors’ calls', () => {
   it('last as long as they are read', () => {
     for (const s of Object.values(SECS)) {
@@ -99,13 +82,16 @@ describe('the caves heard', () => {
   type Played = [id: number, at: readonly number[] | undefined, db: number];
   let played: Played[];
   let cut: number;
+  let said: Parameters<Audio['line']>[];
+  let hushed: number;
+  let loaded: unknown[];
   let loops: Map<number, number>;
-  let levels: number[];
+  let took: ReturnType<typeof vi.fn<Audio['stage']>>;
   let den: ReturnType<typeof createDen>;
   let time: number;
 
   const wire = (more: Partial<CavesWire> = {}) =>
-    ({ scene: -1, dive: 0, diver: -1, ...more }) as CavesWire;
+    ({ scene: -1, dive: 0, diver: -1, came: 0, ...more }) as CavesWire;
   const one = (more: Partial<PlayerState>) =>
     ({
       id: 5,
@@ -137,31 +123,9 @@ describe('the caves heard', () => {
   const heard = (id: number) => played.filter(p => p[0] === id);
 
   beforeEach(() => {
-    [played, cut, loops, levels, time] = [[], 0, new Map(), [0, 0, 0], 1000];
-    class Buffer {
-      data: Float32Array;
-      constructor({ length }: { length: number }) {
-        this.data = new Float32Array(length);
-      }
-      getChannelData() {
-        return this.data;
-      }
-    }
-    vi.stubGlobal('AudioBuffer', Buffer);
-    let k = 0;
-    const node = () => ({ connect: () => {}, start: () => {} });
-    const ctx = {
-      currentTime: 0,
-      createBufferSource: node,
-      createGain: () => {
-        const n = k++;
-        return {
-          ...node(),
-          gain: { value: 0, setTargetAtTime: (v: number) => (levels[n] = v) },
-        };
-      },
-    } as unknown as AudioContext;
-    const audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'> = {
+    [played, cut, loops, took, time] = [[], 0, new Map(), vi.fn(), 1000];
+    [said, hushed, loaded] = [[], 0, []];
+    const audio: Parameters<typeof createDen>[1] = {
       bank: () => {},
       play: (id, at, db = 0) => {
         played.push([id, at, db]);
@@ -169,14 +133,14 @@ describe('the caves heard', () => {
       },
       loop: id => ({ set: v => void loops.set(id, v) }),
       listen: () => {},
-      stage: take => take(ctx, {} as GainNode),
+      stage: took,
+      load: sprite => void loaded.push(sprite),
+      line: (...line) => {
+        said.push(line);
+        return () => hushed++;
+      },
     };
     den = createDen(CAVES_PLACES, audio, () => 0.5);
-    den
-      .ahead()
-      .slice(-3)
-      .forEach(step => step());
-    return () => vi.unstubAllGlobals();
   });
 
   it('plays each of a scene’s cues once, in its time, and lets them end with it', () => {
@@ -201,6 +165,70 @@ describe('the caves heard', () => {
     expect(n).toBeGreaterThan(3);
     frame();
     expect(cut).toBe(n);
+  });
+
+  /** The guards' cinematic up to `end` s, its lens where the cast has it. */
+  const threatened = (end: number) => {
+    for (let t = 0; t < end; t += 1 / 60) {
+      frame({ scene: { kind: 'threat', t }, film: true, eye: [78.6, 36, 53.3] });
+    }
+  };
+
+  it('has the chief’s words ready as the level loads', () => {
+    den.ahead()[0]();
+    expect(loaded).toEqual([THREAT.sprite]);
+  });
+
+  it('has the chief speak once his face is on the screen, from his mouth, and be done before the fight', () => {
+    const [, face] = SEEN;
+    const over = THREATENS.at + THREAT.clip[1];
+    expect(THREATENS.at).toBeGreaterThan(face[0][0]);
+    expect(over).toBeGreaterThan(FACED);
+    expect(over).toBeLessThanOrEqual(7.6);
+    threatened(THREATENS.at - 0.05);
+    expect(said).toHaveLength(0);
+    threatened(SCENE_TICKS.threat / TICK_HZ);
+    expect(said).toHaveLength(1);
+    const [sprite, clip, at] = said[0];
+    expect([sprite, clip]).toEqual([THREAT.sprite, THREAT.clip]);
+    const [, x, y, z] = WAYS[0].at(-1)!;
+    expect(at).toEqual([x, y + THREATENS.tall, z]);
+  });
+
+  it('cuts the chief short as the scene is skipped, and says nothing of it after', () => {
+    threatened(5);
+    expect([said.length, hushed]).toEqual([1, 0]);
+    frame();
+    expect(hushed).toBe(1);
+    expect(cut).toBe(played.filter(p => p[0] !== SOUND.CAVES_BIRD).length);
+    for (let i = 0; i < 240; i++) {
+      frame();
+    }
+    expect([said.length, hushed]).toEqual([1, 1]);
+    // Skipped before he speaks.
+    threatened(2);
+    frame();
+    expect(said).toHaveLength(1);
+  });
+
+  it('hears the guards run in while they do, and their rifles as he is seen before them', () => {
+    const { cues } = partsOf(CAVES_PLACES).threat;
+    const steps = cues.filter(c => c[1] === SOUND.STEP);
+    WAYS.forEach((way, who) => {
+      const his = steps.filter(c => c[2] === who).map(c => c[0]);
+      expect(his.length).toBeGreaterThan(4);
+      expect(his.length).toBeLessThan(10);
+      expect(his[0]).toBeGreaterThan(way[1][0]);
+      expect(his.at(-1)).toBeLessThanOrEqual(way.at(-1)![0]);
+      his.slice(1).forEach((t, i) => expect(t - his[i]).toBeGreaterThan(0.2));
+    });
+    threatened(SCENE_TICKS.threat / TICK_HZ);
+    expect(heard(SOUND.STEP)).toHaveLength(steps.length);
+    const rifles = cues.filter(c => c[1] === SOUND.FLAK_SNAP);
+    expect(rifles).toHaveLength(AIMED.length);
+    rifles.forEach(c => expect(c[0]).toBeCloseTo(FACED, 0));
+    // Nothing covers his face but his voice.
+    expect(cues.filter(c => c[0] > 3.65 && c[0] < FACED)).toHaveLength(0);
   });
 
   it('does not play over a scene joined late', () => {
@@ -233,32 +261,102 @@ describe('the caves heard', () => {
     expect(heard(SOUND.CAVES_CLAWS).length).toBeLessThan(11);
   });
 
-  it('brings the ambush’s layer in with it and lets it go after', () => {
-    frame();
-    const [calm] = levels;
-    expect(calm).toBeGreaterThan(0);
-    expect(levels[1]).toBe(0);
-    frame({ others: [one({ x: 6, vx: 5 })] });
-    expect(levels[1]).toBeGreaterThan(calm / 2);
-    expect(levels[0]).toBeLessThan(calm);
-    // One that lies in wait starts none.
-    for (let i = 0; i < 300; i++) {
-      frame({ others: [one({ x: 6 })] });
-    }
-    expect(levels[1]).toBe(0);
+  it('takes the music’s bus and plays nothing on it (the user, 2026-12-29)', () => {
+    expect(took).toHaveBeenCalledOnce();
+    // Anything it did with them would throw.
+    const [take] = took.mock.calls[0];
+    expect(() => take(undefined!, undefined!)).not.toThrow();
   });
 
-  it('hears the ship from the canyon’s mouth on, louder near, and never under the rock', () => {
-    const at = (eye: [number, number, number]) => {
-      frame({ eye });
+  /** The call `s` seconds ago. */
+  const called = (s: number) => wire({ called: true, came: Math.min(600, Math.round(60 * s)) });
+
+  it('hears no ship before the last guard is down, then far off, and near it once it stands', () => {
+    const at = (eye: [number, number, number], s = -1) => {
+      frame({ eye, now: s < 0 ? wire() : called(s) });
       return loops.get(SOUND.CAVES_ENGINE)!;
     };
     expect(at([0, 1.6, 0])).toBe(0);
     const [x, y, z] = CAVES_PLACES.ship.at;
-    const mouth = at([15, 36, 50]);
-    expect(mouth).toBeGreaterThan(0.1);
-    expect(at([x - 6, y + 1.6, z])).toBeGreaterThan(2.5 * mouth);
+    // The guards first (the user, 2026-12-29).
+    expect(at([66, 36, 52])).toBe(0);
+    frame({ eye: [66, 36, 52], scene: { kind: 'threat', t: 2 }, film: true });
+    expect(loops.get(SOUND.CAVES_ENGINE)).toBe(0);
+    let far = 0;
+    for (let i = 1; i < 480; i++) {
+      if (i === 60) {
+        far = loops.get(SOUND.CAVES_ENGINE)!;
+        expect(far).toBeGreaterThan(0.1);
+        expect(far).toBeLessThan(0.3);
+      }
+      at([66, 36, 52], i / 60);
+    }
+    const mouth = at([66, 36, 52], 8);
+    expect(mouth).toBeGreaterThan(0.2);
+    expect(at([x - 6, y + 1.6, z], 8)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
+  });
+
+  it('answers his own steps by where he is, louder, and leaves the others’ alone', () => {
+    const feet = den.feet({
+      play: (id: number, at?: readonly number[], db = 0) => void played.push([id, at, db]),
+    } as unknown as Audio);
+    const step = (x: number, y: number, z: number, at?: [number, number, number]) => {
+      frame({ me: one({ id: 0, x, y, z }) });
+      played = [];
+      feet.play(SOUND.STEP, at, -4);
+      return played[0];
+    };
+    // The first passage, the pit, the clearing.
+    expect(step(11, 1, 52)).toEqual([SOUND.CAVES_STEP, undefined, -4 + FEET.rock]);
+    expect(step(-18, 0, 46)).toEqual([SOUND.CAVES_STEP_HALL, undefined, -4 + FEET.rock]);
+    expect(step(89, 35, 52)).toEqual([SOUND.STEP, undefined, -4 + FEET.open]);
+    expect(step(-18, 0, 46, [1, 2, 3])).toEqual([SOUND.STEP, [1, 2, 3], -4]);
+  });
+
+  it('comes down at the call: swelling, its skids at 4.5 s, its ramp, each once', () => {
+    const eye: [number, number, number] = [67, 36, 53];
+    frame({ eye });
+    const levels: number[] = [];
+    for (let i = 0; i <= 8 * 60; i++) {
+      frame({ eye, now: called(i / 60) });
+      levels.push(loops.get(SOUND.CAVES_ENGINE)!);
+      if (i === 4.4 * 60) {
+        expect(played.map(p => p[0])).not.toContain(SOUND.CAVES_LAND);
+      }
+    }
+    for (let s = 1; s <= 4; s++) {
+      expect(levels[60 * s]).toBeGreaterThan(1.1 * levels[60 * (s - 1)]);
+    }
+    expect(levels.at(-1)).toBeLessThan(levels[4 * 60]);
+    expect(heard(SOUND.CAVES_LAND)).toHaveLength(1);
+    expect(heard(SOUND.CAVES_RAMP)).toHaveLength(1);
+  });
+
+  it('finds the ship standing when the call was before the page', () => {
+    for (let i = 0; i < 600; i++) {
+      frame({ eye: [67, 36, 53], now: called(10) });
+    }
+    expect(heard(SOUND.CAVES_LAND)).toHaveLength(0);
+  });
+
+  it('has a heavy rotor for a ship: 10 to 14 slaps a second, most of it at 40 to 160 Hz', () => {
+    const rates = [...COMES.power, ...LEAVE.engine].map(k => k[2]);
+    for (const pitch of Object.values(PITCH)) {
+      expect(ENGINE.chop * pitch * Math.min(...rates)).toBeGreaterThanOrEqual(10);
+      expect(ENGINE.chop * pitch * Math.max(...rates)).toBeLessThanOrEqual(14);
+    }
+    // A whole number of turns a loop.
+    expect((ENGINE.secs * ENGINE.chop) % ENGINE.blades).toBe(0);
+    const s = sound('CAVES_ENGINE');
+    const share = (hz: number, q: number) => {
+      const [one, two] = [bandpass(RATE), bandpass(RATE)];
+      return rms(s.map(v => two(one(v, hz, q), hz, q))) / rms(s);
+    };
+    expect(share(80, 0.7)).toBeGreaterThan(0.6);
+    // What a laptop's speakers have of it, and no whine.
+    expect(share(320, 1)).toBeGreaterThan(0.12);
+    expect(share(2000, 0.7)).toBeLessThan(0.08);
   });
 
   it('leaves with the ship: its ramp, its rotors, its flight, then nothing', () => {
@@ -267,6 +365,5 @@ describe('the caves heard', () => {
     }
     expect(played.map(p => p[0])).toEqual([SOUND.CAVES_SPIN, SOUND.CAVES_RAMP, SOUND.CAVES_LIFT]);
     expect(loops.get(SOUND.CAVES_ENGINE)).toBeLessThan(0.02);
-    expect(levels[2]).toBe(0);
   });
 });

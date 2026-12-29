@@ -44,11 +44,30 @@ export const BROOD_UP = 5;
  */
 type AtOnce = Readonly<Record<Ambush['kind'], number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
-  marine: { xeno: 2, crawler: 3, zombie: 2 },
-  ninja: { xeno: 1, crawler: 2, zombie: 2 },
-  hunter: { xeno: 1, crawler: 3, zombie: 2 },
+  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 3 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 3 },
   // Nobody plays one here (FIND_ARMS).
-  xeno: { xeno: 2, crawler: 3, zombie: 2 },
+  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
+};
+
+/** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
+export const BROOD_HP = 4;
+
+/**
+ * The Dictator's guards in the clearing (the user, 2026-12-29: "guards of the Dictator come to kill us"): men of the
+ * marines' class with an assault rifle and no grenade. Their look goes by KIND.GUARD.
+ */
+export const GUARD: { hp: number; fail: number; arms: string[]; name: string } & Pick<
+  PlayerInfo,
+  'role'
+> = {
+  role: ROLE.MARINE,
+  hp: 3,
+  // The share of their shots that go past him: three rifles at once on a man of the first rank.
+  fail: 0.85,
+  arms: ['rifle'],
+  name: 'Guard',
 };
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
@@ -75,6 +94,7 @@ export const TAKEN = {
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
+  threat: 8 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;
@@ -96,7 +116,23 @@ export const ALOFT = { SHARE: 1 / 3, WARN: TICK_HZ / 2, GAP: 1.5 * TICK_HZ };
 /** Those that wait still in the lairs of ambushes yet to start: how many at once, and how near he is, metres. */
 export const LAIN = { MOST: 4, NEAR: 45 };
 /**
- * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it comes out of a lair at least NEAR
- * metres off when his way waits for its death (Ambush.hold), and is gone when it does not. Looked at every EVERY ticks.
+ * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it is gone. Looked at every
+ * EVERY ticks. No way on waits for a death any more (the user, 2026-12-29: the wall of eggs, wall.ts).
  */
-export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15, NEAR: 7 };
+export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15 };
+
+/**
+ * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives): its skids
+ * touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
+ */
+export const LAND = {
+  TOUCH: 4.5 * TICK_HZ,
+  RAMP: 5.1 * TICK_HZ,
+  OPEN: 6 * TICK_HZ,
+  LONG: 10 * TICK_HZ,
+} as const;
+/**
+ * Its rotors' wind until then: nobody gets nearer its middle than R metres (its ramp's lip is 6.9 m off, a rotor's far
+ * corner 6.6), and one at `d` metres comes in at K * (d - R) m/s at most: from 11.6 m on a marine at a sprint feels it.
+ */
+export const WASH = { R: 8, K: 2.5 } as const;

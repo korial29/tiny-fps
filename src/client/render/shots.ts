@@ -1,3 +1,4 @@
+import type { Vec3 } from '../mesh';
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -85,6 +86,12 @@ export const faceShot = (role: number, build = 0): Shot => {
   return her ? { ...shot, eye: shot.eye - HER_DROP } : shot;
 };
 
+/** The sun `dir` (a unit vector) brought down to the height `y` on the same side. */
+export const lowered = ([x, , z]: Vec3, y: number): Vec3 => {
+  const k = Math.sqrt(1 - y * y) / (Math.hypot(x, z) || 1);
+  return [x * k, y, z * k];
+};
+
 /** The canvas size in device pixels: the CSS size times the pixel ratio (2 at most), scaled down to MAX_PIXELS. */
 export const backing = (cw: number, ch: number, dpr: number): [number, number] => {
   const k = Math.min(dpr, 2, Math.sqrt(MAX_PIXELS / (cw * ch || 1)));
@@ -136,6 +143,12 @@ const halved = (cutting: (limb: number) => Slices<Skin[]>) =>
       yield;
     }
   });
+
+/** The xeno's body less the arm `limb`. */
+// oxlint-disable-next-line require-yield -- built whole before (gash())
+function* gashed(lod: number, limb: number): Slices<Skin> {
+  return gash(lod, limb)[0];
+}
 
 /** The skins `of` makes, for the shader. */
 const packed = (of: () => Slices<Skin | Skin[]>) =>
@@ -231,6 +244,12 @@ export const warmSteps = (
     // Its tail, straight, which the shader bends (bend.ts).
     kit.xeno.straightOf(lod);
   }),
+  // One that lives on without an arm (ragdoll/arm.ts), for the shader: 2 ms near, 4 close, in the frame of
+  // the hit; and its own view without it, 5 ms an arm.
+  ...[LIMB.ARM_L, LIMB.ARM_R].flatMap(limb => [
+    ...[0, 1, 3].map(lod => packed(() => gashed(lod, limb))),
+    ...(isSurvival() ? [] : [() => void gash(2, limb)]),
+  ]),
   ...[0, 1, 3].map(
     lod => () =>
       kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),

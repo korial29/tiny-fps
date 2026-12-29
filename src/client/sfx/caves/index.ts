@@ -1,6 +1,6 @@
 // The caves heard (docs/CAVES.md "Sound"; the user, 2026-12-28), in the caves' own chunk (caves/caves.ts): what they sound like
-// round him, the brood on the rock and the warning before one drops, the scenes, the ship, and the music. Everything is
-// made as the match loads (ahead()), nothing as it is first heard. Numbers in data.ts and mix.ts.
+// round him, the brood on the rock and the warning before one drops, the scenes and the ship. No music (the user, 2026-12-29).
+// Everything is made as the match loads (ahead()), nothing as it is first heard. Numbers in data.ts and mix.ts.
 import { SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
 import type { CavesDef } from '../../../shared/caves/types';
@@ -9,19 +9,17 @@ import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
-import { perform } from '../conquest/tracker';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
+import { createSince } from '../../caves/ship/arrival';
 import { createBeds, skyAt } from './beds';
-import { CALM, CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
-import type { Heard, Tune } from './mix';
-import { createPlayer, recorded } from './player';
-import type { Player } from './player';
+import { feetOn } from './feet';
+import { CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
+import type { Heard } from './mix';
 import { CAVES_SOUNDS, cavesSamples } from './render';
 import { partsOf } from './scenes';
 import { createShip } from './ship';
 import type { Whose } from './ship';
-import { DAYLIGHT, HOLLOW, SWARM } from './songs';
 
 /** What the caves' sounds are played from, a frame. */
 export interface Heed {
@@ -43,6 +41,8 @@ export interface Heed {
 export interface Den {
   /** What is made as the match loads, a piece a step (render/tasks.ts stepwise()). */
   ahead(): (() => void)[];
+  /** `audio` for the sounds of his own moves (sfx/foley.ts): the rock answers them. */
+  feet(audio: Audio): Audio;
   /** Each frame, once its view is known. */
   frame(h: Heed): void;
 }
@@ -54,18 +54,20 @@ const LATE = 0.3;
 
 export const createDen = (
   { scenes, ship: berth }: Pick<CavesDef, 'scenes' | 'ship'>,
-  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'>,
+  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage' | 'load' | 'line'>,
   random: () => number = Math.random,
 ): Den => {
-  const songs: Partial<Record<Tune, AudioBuffer>> = {};
-  let out: [ctx: AudioContext, bus: GainNode] | undefined;
-  let player: Player | undefined;
-  audio.stage((ctx, bus) => (out = [ctx, bus]));
+  // The music's bus taken and left silent: the map's own is neither made nor played.
+  audio.stage(() => {});
   const parts = partsOf({ scenes });
   const beds = createBeds(audio, random);
   const ship = createShip(audio, berth);
-  let on: { kind: string; t: number; stops: (() => void)[] } | undefined;
+  let on: { kind: string; t: number; stops: (() => void)[]; hush?: () => void } | undefined;
   let diving = false;
+  /** The seconds since his side called him to the ship: it comes down by them, as it is drawn. */
+  const since = createSince();
+  /** Where he last was. */
+  let own: Vec3 = [0, 0, 0];
   let fought = -Infinity;
   /** The next claws overhead, seconds, and who was heard last. */
   let cross = 0;
@@ -80,6 +82,8 @@ export const createDen = (
 
   const scene = ({ scene: now, eye, yaw, whose }: Heed) => {
     if (on && on.kind !== now?.kind) {
+      // Nobody speaks past his scene, cut short or not.
+      on.hush?.();
       // Cut short by a key: what it was saying ends with it.
       const whole = (SCENE_TICKS as Readonly<Record<string, number>>)[on.kind] / TICK_HZ;
       if (on.t < whole - LATE) {
@@ -104,6 +108,12 @@ export const createDen = (
             on.stops.push(stop);
           }
         }
+      }
+      const { said } = part;
+      if (said && said.at > on.t && said.at <= now.t && now.t - said.at < LATE) {
+        const [x, y, z] = part.at(said.who, now.t);
+        const at: Vec3 = [x, y + said.tall, z];
+        on.hush = audio.line(said.sprite, said.clip, at, said.db) || undefined;
       }
     }
     on.t = Math.max(on.t, now.t);
@@ -163,37 +173,17 @@ export const createDen = (
     return t - fought < FIGHT.hold;
   };
 
-  const music = (h: Heed, t: number, fight: boolean, sky: number) => {
-    const { calm, fight: swarm, day } = songs;
-    if (!player && out && calm && swarm && day) {
-      player = createPlayer(...out, { calm, fight: swarm, day });
-    }
-    const open = sky > 0.5 || h.scene?.kind === 'leave';
-    const breath = t % (CALM.heard + CALM.still) < CALM.heard ? 1 : 0;
-    player?.to({
-      calm: open ? 0 : fight ? CALM.fight : h.scene ? CALM.scene : breath,
-      fight: fight && !h.film ? 1 : 0,
-      // Let go as the ship goes off.
-      day: open && !(h.scene?.kind === 'leave' && h.scene.t > 4) ? (fight ? 0.4 : 1) : 0,
-    });
-  };
-
   return {
     ahead: () => [
+      // Fetched and decoded off this thread: minutes before it is said.
+      () => void Object.values(parts).forEach(p => p?.said && void audio.load(p.said.sprite)),
       ...CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
-      ...(
-        [
-          ['calm', HOLLOW],
-          ['fight', SWARM],
-          ['day', DAYLIGHT],
-        ] as const
-      ).map(
-        ([tune, song]) =>
-          () =>
-            void (songs[tune] ??= recorded(perform(song))),
-      ),
     ],
+    feet: to => feetOn(to, () => own),
     frame(h) {
+      if (h.me) {
+        own = [h.me.x, h.me.y, h.me.z];
+      }
       const t = h.time / 1000;
       if (h.film) {
         audio.listen(h.eye, h.yaw);
@@ -206,10 +196,9 @@ export const createDen = (
         overhead(h, t);
       }
       if (h.scene?.kind !== 'leave') {
-        ship.waits(h.eye, sky, h.whose);
+        ship.waits(h.eye, sky, h.whose, since(h.now, t));
       }
       beds(t, h.eye, !fight && !h.scene);
-      music(h, t, fight, sky);
     },
   };
 };

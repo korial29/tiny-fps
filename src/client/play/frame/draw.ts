@@ -41,6 +41,11 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   // Loading: the portraits in a frame, the world in the next, each frame a step of the bar. The
   // first ones build the armour, seconds of it; the bar goes on on the compositor meanwhile.
   if (me && rd && s.step == 1 && s.colors.has(s.you.id)) {
+    // Not before the pixel mode is on: drawn half a second ahead of its chunk, every face on the radio was in the
+    // classic render, plain beside the match (2026-12-29).
+    if (s.style.busy(now)) {
+      return true;
+    }
     // The radio's faces, never drawn in a frame of the match: one a frame, each read back once
     // the GPU has drawn it.
     if (s.parts.radio.step(me, others, s.roster, s.colors, rd)) {
@@ -156,11 +161,18 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   return false;
 };
 
+/** What the caves ask for when the pointer is not theirs yet. */
+const TAKE = 'Click to play';
+
 /** The HUD over the scene (the hull, the match, the name tags), the menus and their theme. */
 export const overlay = (s: Match, fr: Frame) => {
   const { hud, world, rd, ctl, audio, overture, drawTags, bases } = s;
   const { me, seat, rovers, pov, car, eye, view, who, others, unnamed } = fr;
+  // The caves show no menu before the first play (the user, 2026-12-29: straight into the game). When the browser has
+  // not given the pointer with the click that led here (a reload), a line on the screen asks for one.
+  const straight = !!world.def.caves && !s.started && !ctl.locked() && !s.msg && s.open && s.ready;
   hullHud(hud, world, me, seat, rovers, pov, rd);
+  s.radioed?.();
   matchHud(
     hud,
     world,
@@ -176,17 +188,20 @@ export const overlay = (s: Match, fr: Frame) => {
     s.names,
     s.ended,
     fr.ctf?.points,
-    s.coach?.(),
+    straight ? TAKE : undefined,
   );
-  drawTags(
-    me,
-    others,
-    pov,
-    rd,
-    world,
-    unnamed,
-    me && s.parts.fx.outside ? zombieOf(me.id) : undefined,
-  );
+  // No name over the brood of the caves (the user, 2026-12-29: for the immersion).
+  if (!world.def.caves) {
+    drawTags(
+      me,
+      others,
+      pov,
+      rd,
+      world,
+      unnamed,
+      me && s.parts.fx.outside ? zombieOf(me.id) : undefined,
+    );
+  }
 
   s.played ||= ctl.locked();
   // In the game for real: the pointer is the game's and the loading screen is done.
@@ -199,7 +214,7 @@ export const overlay = (s: Match, fr: Frame) => {
   audio.menu(!ctl.locked());
   hud.paused(s.started, !s.played);
   hud.title(
-    titleOf(s.msg, s.open, s.ready, ctl.locked(), s.started),
+    straight ? '' : titleOf(s.msg, s.open, s.ready, ctl.locked(), s.started),
     world.def.name ?? '',
     world.def.tag,
     world.def.lore,

@@ -63,11 +63,11 @@ describe('the colours of the caves', () => {
     expect(new Set(walls.map(g => g.hue)).size).toBeGreaterThanOrEqual(8);
   });
 
-  it('lays the lawns on the floor, far from any fight', () => {
+  it('lays the lawns on the floor, far from any fight but the guards’ in the open', () => {
     for (const { at } of LAWNS) {
       const floor = spanAt(at[0], at[1] + 1, at[2])?.[0];
       expect(Math.abs((floor ?? 99) - at[1]), `${at}`).toBeLessThanOrEqual(0.5);
-      for (const { on } of CAVES_PLACES.ambushes) {
+      for (const { on } of CAVES_PLACES.ambushes.filter(a => a.kind !== 'guard')) {
         const inside = [0, 1, 2].every(k => at[k] >= on.min[k] && at[k] <= on.max[k]);
         expect(inside, `${at as Vec3}`).toBe(false);
       }

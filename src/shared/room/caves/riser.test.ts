@@ -90,8 +90,8 @@ describe('the marine taken in the scene', () => {
     expect(his(other.room)).toBeUndefined();
   });
 
-  it('holds no way on, and is not brought by a death before his scene', () => {
-    const hold = ambush({ hold: true, count: 1 });
+  it('is not brought by a death before his scene', () => {
+    const hold = ambush({ count: 1 });
     const { room, man } = caves({ scenes: [latched], ambushes: [hold] });
     walk(room, man, 38);
     die(room, man);
@@ -106,7 +106,7 @@ describe('the marine taken in the scene', () => {
     act(room, man);
     act(room, man);
     expect(his(room)!.state.down).toBe(0);
-    expect(room.world.caves).toMatchObject({ held: false, done: 1 });
+    expect(room.world.caves).toMatchObject({ done: 1 });
   });
 });
 

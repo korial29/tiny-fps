@@ -5,6 +5,7 @@
 import { HULL, ZED } from '../../shared/beach';
 import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
 import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
+import { creases } from '../water/caustics';
 
 /** A number as a GLSL float literal, to seven significant digits. */
 export const glf = (v: number) => {
@@ -166,7 +167,7 @@ c*=mix(vec3(1),vec3(.52,.47,.4),bw);
 if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec3(.82,.76,.66)*(1.-.3*smoothstep(.25,.85,m))*(1.+.06*f2*(vn(q*2.7)-.5)),fo);}
 if(y<.42){
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=q+.7*vec2(gn(q*.7+T*.12),gn(q*.7+7.-T*.1));float k=9./(1.+30.*pw);
-lc=.22*(pow(max(1.-abs(gn(mat2(.8,.6,-.6,.8)*p*1.1+T*.14)),0.),k)+pow(max(1.-abs(gn(mat2(.4,-.92,.92,.4)*p*1.7-T*.17)),0.),k))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
+lc=.22*(${creases('gn', ['mat2(.8,.6,-.6,.8)', 'mat2(.4,-.92,.92,.4)'], 'p', 'k')})*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
 bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}
 #ifndef NOCHAR
 ${CHAR}

@@ -28,21 +28,17 @@ import { SHRED, cut } from '../skin/severed';
 import { gash } from '../skin/gash';
 import type { Skin } from '../skin/lofts';
 import { cutAt, hunterOf, limbPoints } from '../soldier/maimed';
+import { BURST_DROPS, BURST_SPRAY, SPIT, SPITS } from './data';
 import { Verts, room } from '../verts';
 import type { Out } from '../verts';
 
 /** How closed the hand of an arm cut off is (hand() in body.ts). */
 export const LIMP = 0.35;
 
-/** Seconds the stump spits sparks, and sparks a second. */
-const SPIT = 1;
 /** Within these seconds of the kusarigama's chain letting go of him, it was its sickle. */
 const STRUCK = 0.4;
 /** Seconds a piece first seen lying has fallen for. */
 const LAIN = 4;
-const SPITS = 12;
-/** The drops of a xeno's limb bursting, and how fast they fly, m/s. */
-const [BURST_DROPS, BURST_SPRAY] = [40, 3];
 /** The drops of each stump of a shred's burst (five share the sparks' pool), and how fast they fly. */
 const [SHRED_DROPS, SHRED_SPRAY] = [30, 4];
 /** How much harder than a katana's the harpoon throws the pieces of a shred. */

@@ -276,6 +276,42 @@ describe('caves: one under the ceiling, hit', () => {
   });
 });
 
+describe('their health', () => {
+  // The user, 2026-12-29: a xenomorph 4 (survival's has 6), a spider down at the first hit.
+  it.each([
+    ['crawler', 2],
+    ['xeno', 4],
+  ] as const)('of a %s is %i', (kind, hp) => {
+    const { room, man } = caves({ ambushes: [ambush({ count: 1, kind })] });
+    walk(room, man, 30);
+    const [foe] = up(room);
+    expect([room.kit(foe).hp, foe.state.hp]).toEqual([hp, hp]);
+  });
+});
+
+describe('a hit', () => {
+  const fired = (kind: 'crawler' | 'xeno', power: number) => {
+    const { room, man } = caves({ ambushes: [ambush({ count: 1, kind })] });
+    walk(room, man, 30);
+    const [foe] = up(room);
+    const { x, y, z } = foe.state;
+    const by = man.info;
+    const ball = { x: x - 1, y: y + 0.3, z, dx: 1, dy: 0, dz: 0, left: 5, bounces: 0 };
+    room.fly({ ...ball, id: 1, by: by.id, team: by.team, power } as Flying, 2);
+    return foe.state;
+  };
+  it.each([0, 1])('of the power %i puts a spider down at once, no xenomorph', power => {
+    expect(fired('crawler', power).down).toBeGreaterThan(0);
+    expect(fired('xeno', power).down).toBe(0);
+  });
+  it('of a blow of one, or a share of one, puts a spider down', () => {
+    const { room, man } = caves({ ambushes: [ambush({ count: 1, kind: 'crawler' })] });
+    walk(room, man, 30);
+    const [foe] = up(room);
+    expect(room.shot(foe, 0.25, man, 1, 0)).toBe(true);
+  });
+});
+
 describe('the ceiling', () => {
   it('is for the caves’ xenomorphs alone', () => {
     const { room, man } = caves({ ambushes: [ambush({ count: 1 })] });

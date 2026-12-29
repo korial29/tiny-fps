@@ -7,7 +7,8 @@ import { ARROW, ARROW_FULL, SMOKE } from '../../shared/ninja/constants';
 import { smoking } from '../../shared/ninja/throw';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { blowOf } from '../gait/fists';
+import { BLOW } from '../../shared/constants/health';
+import { blowOf, clawSide } from '../gait/fists';
 import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, struck, swept, swung } from './events';
@@ -114,7 +115,9 @@ const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
     s.cuts.push(fists(b) ? FIST_CUE + blowOf(b!, xeno) : c + (b?.heavy ? HEAVY_CUE : 0));
   }
   if (b && struck(a, b, xeno) && fists(b)) {
-    fx.blow(blowOf(b, xeno));
+    // The own claws' blow kicks the view to the side of the arm that gives it.
+    const claw = xeno ? clawSide(b) : 0;
+    fx.blow(claw ? (claw < 0 ? BLOW.CLAW_L : BLOW.CLAW_R) : blowOf(b, xeno));
   } else if (b && struck(a, b)) {
     fx.cut(b.cut ?? 0);
     // The ARC cut throws its arc of energy at its strike. Not a xeno's: its right claw and its spin

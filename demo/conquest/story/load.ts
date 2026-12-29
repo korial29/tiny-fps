@@ -13,6 +13,10 @@ const LOADERS = {
   'intro-terran': () => import('./intro-terran'),
   'intro-hyoko': () => import('./intro-hyoko'),
   'intro-krigare': () => import('./intro-krigare'),
+  // The exile, before the caves (the user, 2026-12-29).
+  'exile-terran': () => import('./exile-terran'),
+  'exile-hyoko': () => import('./exile-hyoko'),
+  'exile-krigare': () => import('./exile-krigare'),
   // The prologue (the user, 2026-12-28): each faction at home, the Dictator's game, the mentors.
   'home-terran': () => import('./home-terran'),
   'home-hyoko': () => import('./home-hyoko'),

@@ -1,4 +1,4 @@
-// The weak spots of a world (WorldDef.fort.weak, infiltration/types.ts): each closed one is a brush of
+// The weak spots of a world (WorldDef.fort.weak, infiltration/types.ts; the caves' eggs, WorldDef.caves.wall): each closed one is a brush of
 // the map like any other, so bodies, shots, sight and the hooks meet it as a wall; open, its brush is off the
 // world's grid and nothing meets it. The host opens them, the client copies the snapshot's and plays its own
 // blows ahead (client/play/predict.ts). Read by world.ts build(): no import of world.ts at run time here.
@@ -15,6 +15,9 @@ export interface WeakState {
 
 /** What a snapshot carries of one (SneakState.weak). */
 export type WeakWire = Pick<WeakState, 'blows' | 'open'>;
+
+/** The weak spots of a map: a fort's, or the eggs across the caves' nest. */
+const spotsOf = (def: WorldDef): Weak[] => def.fort?.weak ?? def.caves?.wall?.eggs ?? [];
 
 const brushOf = ({ kind, min, max }: Weak): Brush => ({
   min,
@@ -33,8 +36,8 @@ const closed = new WeakMap<WorldDef, WorldDef>();
 
 /** `def` with its weak spots' brushes after its own; itself with none. */
 export const withWeak = (def: WorldDef): WorldDef => {
-  const weak = def.fort?.weak;
-  if (!weak?.length) {
+  const weak = spotsOf(def);
+  if (!weak.length) {
     return def;
   }
   let out = closed.get(def);
@@ -47,5 +50,7 @@ export const withWeak = (def: WorldDef): WorldDef => {
 };
 
 /** A new world's, all closed; undefined with none. */
-export const weakOf = (def: WorldDef): WeakState[] | undefined =>
-  def.fort?.weak?.length ? def.fort.weak.map(weak => ({ weak, blows: 0, open: false })) : undefined;
+export const weakOf = (def: WorldDef): WeakState[] | undefined => {
+  const weak = spotsOf(def);
+  return weak.length ? weak.map(w => ({ weak: w, blows: 0, open: false })) : undefined;
+};

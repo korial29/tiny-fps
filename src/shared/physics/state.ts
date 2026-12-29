@@ -112,7 +112,7 @@ export const spawn = (
   // The caves' (caves/) comes back at his part's place, with what he has found.
   const caves = kit.captive && w.caves;
   const spawns = caves
-    ? [caves.def.parts[caves.part].back]
+    ? [caves.back ?? caves.def.parts[caves.part].back]
     : w.def.fort && !sideOf(team)
       ? [w.def.fort.start]
       : w.def.teams[sideOf(team)].spawns;

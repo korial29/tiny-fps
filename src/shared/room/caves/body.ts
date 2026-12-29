@@ -1,15 +1,15 @@
 // The bodies of the caves' brood (docs/CAVES.md): who of it is in the room, and one more brought in, whatever it is.
 import { Bot } from '../../bot';
 import { Stalk } from '../../bot/caves/stalk';
-import { AT_ONCE, BROOD_UP, CAVES_SKILL, SQUAD } from '../../caves/data';
+import { AT_ONCE, BROOD_UP, CAVES_SKILL, GUARD, SQUAD } from '../../caves/data';
 import type { Ambush, Lair } from '../../caves/types';
 import { TICK_HZ } from '../../constants/core';
-import { classOf } from '../../rank';
+import { arm, classOf } from '../../rank';
 import { respawn } from '../../physics';
 import type { Room } from '../../room';
 import { NEUTRAL_COLOR, XENOS, XENO_ROT } from '../../survival';
 import { KIND, RISE, ZOMBIE_NAME } from '../../survival/crawler/data';
-import { isCrawler, isZombie } from '../../survival/crawler/kits';
+import { isCrawler, isGuard, isZombie } from '../../survival/crawler/kits';
 import { unmask } from '../../survival/crawler/zombie';
 import type { Player } from '../shared';
 import { settle, waiting } from './lairs';
@@ -21,7 +21,7 @@ export const broodOf = (room: Room): Player[] =>
 export const alive = (p: Player): boolean => !p.state.down || !!p.grave;
 
 const kindOf = ({ info }: Player): Ambush['kind'] =>
-  isCrawler(info) ? 'crawler' : isZombie(info) ? 'zombie' : 'xeno';
+  isCrawler(info) ? 'crawler' : isZombie(info) ? 'zombie' : isGuard(info) ? 'guard' : 'xeno';
 
 /** Whether one more of `kind` may go after him: under BROOD_UP out of their lairs, and his class's AT_ONCE of it. */
 export const spare = (room: Room, kind: Ambush['kind']): boolean => {
@@ -61,12 +61,22 @@ export const enter = (
     Object.assign(p.info, SQUAD[k % SQUAD.length]);
     Object.assign(p.info, { name: ZOMBIE_NAME, kind: KIND.ZOMBIE, color: NEUTRAL_COLOR });
   }
+  if (kind === 'guard') {
+    const { role, name } = GUARD;
+    Object.assign(p.info, { role, name, kind: KIND.GUARD, color: NEUTRAL_COLOR });
+  }
   respawn(p.state, room.world, XENOS, room.kit(p));
+  if (kind === 'guard') {
+    arm(p.state, room.kit(p), GUARD.arms);
+    p.state.nades = 0;
+  }
   settle(room.world, p.state, lair, kind);
   // A zombie of the squad gets up from the floor, as one of the latch's does.
   p.state.rise = kind === 'zombie' ? RISE * TICK_HZ : 0;
-  p.bot = new Bot(p.info.id, room.rules.botSkill ?? CAVES_SKILL);
-  p.bot.stalk = new Stalk();
+  const { id } = p.info;
+  const own = kind === 'guard' ? { fail: GUARD.fail, failNinja: GUARD.fail } : {};
+  p.bot = new Bot(id, room.rules.botSkill ?? CAVES_SKILL, id, own);
+  p.bot.stalk = kind === 'guard' ? undefined : new Stalk();
   room.rots.delete(p.info.id);
   // One of an earlier ambush, long dead, whose body it takes: no longer of it.
   room.ctf.caves!.owner.delete(p.info.id);

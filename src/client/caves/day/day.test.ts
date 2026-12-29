@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HALLS } from '../../../shared/caves/map.data';
 import { CAVES } from '../../../shared/caves/level';
 import { spanAt } from '../../../shared/caves/layout';
+import { motes } from '../dive/motes';
 import { edgesFrag } from '../../render/pixel/edges';
 import type { Lamp } from '../light';
 import { CAVES_SHADER } from '../rock/glsl';
@@ -16,7 +17,10 @@ describe("the caves' sun", () => {
       expect(lean).toEqual([dir[0] / dir[1], dir[2] / dir[1]]);
       const x = mouth[0] + lean[0] * (foot - mouth[1]);
       const z = mouth[2] + lean[1] * (foot - mouth[1]);
-      const hall = Object.values(HALLS)[[...Object.keys(HALLS)].indexOf(['pit', 'shaft'][i])];
+      const hall =
+        Object.values(HALLS)[
+          [...Object.keys(HALLS)].indexOf(['pit', 'shaft', 'sump', 'drowned', 'well'][i])
+        ];
       expect(Math.hypot((x - hall.at[0]) / hall.r[0], (z - hall.at[1]) / hall.r[1])).toBeLessThan(
         1,
       );
@@ -56,7 +60,7 @@ describe('the lights in the air', () => {
   });
   it('stay few: a couple by a glow, a pinch of dust a beam', () => {
     const dust = SHAFTS.reduce((n, s) => n + s.dust, 0);
-    expect(fliesOf([lamp]).length / 360).toBeLessThanOrEqual(dust + FLY.each);
+    expect(fliesOf([lamp]).length / 360).toBeLessThanOrEqual(dust + FLY.each + motes().length);
   });
 });
 

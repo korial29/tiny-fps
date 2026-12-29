@@ -86,8 +86,8 @@ export type Fly = {
   landing?: number;
   /** The night fort's searchlights (CtfScene.pools, demo/shots-lamps.ts) `t` seconds along their ways at the first frame, `out` those shot out: none lit when absent. */
   lamps?: { t: number; out?: number[] };
-  /** Its weak spots (CtfScene.weak, demo/shots-weak.ts): the melee blows each took, or all broken, `after` seconds on, the clock held at the share `pulse` of the blink's period (0.5 its top); whole and without a blink when absent. */
-  weak?: { blows?: number[]; open?: boolean; after?: number; pulse?: number };
+  /** Its weak spots (CtfScene.weak, demo/shots-weak.ts): the melee blows each took, or all broken (or those listed), `after` seconds on, the clock held at the share `pulse` of the blink's period (0.5 its top); whole and without a blink when absent. */
+  weak?: { blows?: number[]; open?: boolean | number[]; after?: number; pulse?: number };
   /** The team that holds the landing's bunkers (CtfScene.holder, beachhead/banners.ts): no banner when absent. */
   holder?: number;
   /**
@@ -176,8 +176,10 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The caves' ship called `from` seconds before the reset (0 when absent): it lands (src/client/caves/ship/arrival.ts). The eye runs to `run` at 9 m/s, a marine's sprint. */
+  called?: { from?: number; run?: Vec3 };
   /** The own class's racks, as a match tells them (CtfScene.rackSet): whose ship waits in the caves' clearing. The standard ones when absent. */
-  racks?: 'hunter' | 'ninja';
+  racks?: 'gear' | 'hunter' | 'ninja';
   /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent). */
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number }[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
@@ -277,6 +279,8 @@ export type Config = {
   detail?: Detail;
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
+  guard?: boolean;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */

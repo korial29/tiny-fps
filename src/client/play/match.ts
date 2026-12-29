@@ -17,6 +17,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import type { RadioCall, Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { songOf } from '../sfx/songs/songs';
+import { SOUND } from '../sfx/sounds';
 import { build, racksOf } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
@@ -148,6 +149,8 @@ export const play = (
   world.camps = hasCamps({ mode: lookMode() }, world.def);
   /** All that comes in a chunk beside the first frames: the loading bar waits for it (the user, 2026-12-23). */
   const loads = createLoads();
+  /** The render mode alone: the radio's faces are drawn once it is on (frame/draw.ts). */
+  const style = createLoads();
   if (world.def.rovers?.length || world.def.ships?.length) {
     loads.wait(
       import('../vehicle/targeting').then(
@@ -204,7 +207,10 @@ export const play = (
   // The theme is the overture's until the player is in the game: one theme, not two out of step.
   audio.hold(!!overture?.live);
   hud.mute(audio.muted);
-  hud.frags(0);
+  // The caves count no kills (docs/CAVES.md).
+  if (!world.def.caves) {
+    hud.frags(0);
+  }
   hud.visor(!!world.def.helmets);
   const ctl = createInput(
     canvas,
@@ -225,14 +231,18 @@ export const play = (
     Promise.resolve(canvas.requestPointerLock()).catch(() => {});
     audio.unlock();
   }
+  /** What the caves sound like, and no music there (sfx/caves/). */
+  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
   const parts = createParts({
     world,
     audio,
+    feet: den?.feet(audio),
     hud,
     ctl,
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
     look,
+    guest: call?.look,
     tread: (...foot) => {
       s.night?.step(...foot);
       return !!s.night;
@@ -242,8 +252,7 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The caves' own sounds and music with them, in place of the map's (sfx/caves/).
-  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
+  // The caves' own sounds with them (sfx/caves/).
   loads.wait(
     new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
   );
@@ -260,7 +269,9 @@ export const play = (
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
     if (pixelOn()) {
-      loads.wait(rd.pixel(true));
+      const on = rd.pixel(true);
+      loads.wait(on);
+      style.wait(on);
     }
     const draw = rd;
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
@@ -360,13 +371,14 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
-  const coach = world.caves && cavesKit.createCoach?.();
-  const caller = world.caves && call && cavesKit.createCall?.(call, { hud, audio });
+  const caller =
+    world.caves && call && cavesKit.createCall?.(call, { hud, audio }, parts.radio.guest);
   const s: Match = {
     ws,
     canvas,
     progress,
     loads,
+    style,
     overture,
     world,
     rd,
@@ -378,16 +390,9 @@ export const play = (
     lists,
     bases,
     drawTags,
-    ...(coach
+    ...(world.caves
       ? {
-          coach: () => {
-            const at = s.match?.caves;
-            caller?.(at, boarded(world.caves));
-            const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
-            return at && !boarded(world.caves)
-              ? coach(at, predictor.me(1), ctl.keys, cls)
-              : undefined;
-          },
+          radioed: () => caller?.(s.match?.caves, boarded(world.caves)),
           stage: cavesKit.createStage?.(world.caves!),
         }
       : {}),
@@ -488,6 +493,13 @@ export const play = (
     glory: parts.glory,
     weak: m => {
       s.weak?.told.push(m);
+      if (m.kind === 'egg') {
+        // The caves' eggs: a wet one struck, then burst (docs/CAVES.md "The wall of eggs").
+        audio.play(SOUND.ACID, m.at, m.open ? 1 : -7, m.open ? 0.62 : 1.35);
+        if (m.open) {
+          audio.play(SOUND.TACKLE, m.at, -2, 0.7);
+        }
+      }
       s.night?.weak(m);
     },
     moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id)),

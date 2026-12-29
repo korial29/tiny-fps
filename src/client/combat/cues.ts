@@ -73,7 +73,7 @@ export const createCues = (
     // A survival crawler bleeds no acid, and bursts as it dies with a wet crunch (survival/burst/);
     // so does the one riding a zombie as the zombie goes down (the user, 2026-12-12).
     const kind = kindOf(id);
-    if (died && kind) {
+    if (died && (kind === KIND.CRAWLER || kind === KIND.ZOMBIE)) {
       audio.play(SOUND.SEVER, at, at ? -1.5 : -3.5, r);
     }
     if (kind === KIND.CRAWLER) {

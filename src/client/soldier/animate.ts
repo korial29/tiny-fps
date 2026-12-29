@@ -24,6 +24,7 @@ import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { flowing, progress } from '../katana/progress';
 import { wardOn } from '../katana/ward/state';
+import { oneArmed } from '../ragdoll/arm';
 import { ground, track } from '../ragdoll/limbs';
 import { FLAT_OPEN } from '../body/data/left-hand';
 import { add, mix, sub, unit } from '../mesh';
@@ -594,6 +595,7 @@ export const animate = (
             : undefined,
         );
     }
+    oneArmed(now, dt, !r, tracer);
     track(now, dt, ground(world, p.y), !r, tracer);
     // A crawler bleeds none.
     // A survival xeno's pool spreads from when it fell; one first seen down lies in a full one.

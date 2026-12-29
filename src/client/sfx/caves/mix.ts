@@ -1,23 +1,14 @@
-// When and how loud the caves' sounds and music are played (index.ts, scenes.ts, ship.ts, player.ts): seconds, metres, dB.
+// When and how loud the caves' sounds are played (index.ts, scenes.ts, ship.ts): seconds, metres, dB.
+import { LANDS } from '../../caves/ship/arrival.data';
 import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
 
 /** How loud a sound is heard by distance: [metres, dB under its level], as Presence.heard (presence/data.ts). */
 export type Heard = readonly (readonly [number, number])[];
 
-/** The music's layers: the calm, the ambush over it, the clearing. */
-export type Tune = 'calm' | 'fight' | 'day';
-/** Each layer's level on the music's bus, and the time constants it comes in and leaves by. */
-export const MIX: Readonly<Record<Tune, { gain: number; rise: number; fall: number }>> = {
-  calm: { gain: 0.6, rise: 1.6, fall: 1.2 },
-  fight: { gain: 1, rise: 0.12, fall: 1.4 },
-  day: { gain: 0.8, rise: 1.2, fall: 1 },
-};
-/** The calm under the ambush, and under a scene; and how it keeps silent: so long heard, then so long not, seconds. */
-export const CALM = { fight: 0.5, scene: 0.2, heard: 56, still: 34 };
 /**
  * An ambush is on while one of the brood moves at `speed` m/s or more within `near` m of him, a floor's height over or under
- * him counting `tall` times as much; it is over `hold` s after the last. Those that wait still in their lairs start none.
+ * him counting `tall` times as much; it is over `hold` s after the last: no small sound of the rock meanwhile (beds.ts). Those that wait still in their lairs start none.
  */
 export const FIGHT = { near: 26, tall: 2, speed: 0.8, hold: 4 };
 
@@ -29,6 +20,11 @@ export const TOLD: Heard = [
   [30, -9],
   [60, -26],
 ];
+/**
+ * His own feet over their level on any other map (the user, 2026-12-29: louder, with a reverb), dB: under the rock, and in the
+ * clearing, where nothing answers them. A hall `tall` m high or more, up to `edge` of its radius, answers as a big one.
+ */
+export const FEET = { rock: 8, open: 5, tall: 6.5, edge: 1.1 };
 /** The claws overhead, near alone; the scenes, played for him. */
 export const OVERHEAD: Heard = [
   [2, 0],
@@ -120,22 +116,70 @@ export const LATCHED = {
   up: { late: 2.7, db: 7, rate: 0.85 },
 };
 
-/** The ship as it waits: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; its level. */
-export const SHIP = { near: 11, level: 0.75, up: 2.5 };
-/** Its pitch by class (ROLE's racks): the Terrans' turbines, the Krigare's heavier, the Hyoko's lighter. */
-export const PITCH = { gear: 1, hunter: 0.84, ninja: 1.14 };
+/** `threat`: the guards by their place in the cast's WAYS (cast/threat.data.ts), their chief first. */
+export const CHIEF = 0;
+/**
+ * Their run in: each footfall by the ground gone over, `step` m and `more` for each m/s, a boot and the plates it shakes; no
+ * two alike (`stray`, of the pitch). The chief's are heavier. Then the rifles brought to bear, one after the other as
+ * the player is seen before them: [seconds after it, whose, dB, speed].
+ */
+export const MARCH = {
+  step: 0.6,
+  more: 0.2,
+  boot: { db: 5, rate: 0.8, chief: 2 },
+  plates: { late: 0.03, db: 0, rate: 1.3 },
+  stray: 0.07,
+};
+export const AIMED = [
+  [0, 1, -7, 0.92],
+  [0.13, 2, -8, 1.03],
+  [0.3, CHIEF, -5, 0.84],
+] as const;
+/**
+ * The chief's words (voice/guard/): once his face fills the screen, over before the scene is. `tall` m over his feet; the
+ * level leaves him some 4 dB under the pilot's call: he does not raise his voice.
+ */
+export const THREATENS = { at: 3.7, tall: 1.7, db: 12 };
+
+/** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
+export const SHIP = { near: 11, level: 0.6, up: 2.5 };
+/** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */
+export const PITCH = { gear: 1, hunter: 0.91, ninja: 1.09 };
+/**
+ * It comes down out of the sky (the user, 2026-12-29), in seconds since the last guard went down, heard from where it is seen
+ * (arrival.data.ts ARRIVES), `far` metres off at most: silent before, up over `rise` s.
+ * `power`: [seconds, times SHIP.level, speed]: a rotor carries further than the inverse law has it, bites as it holds the ship
+ * off the ground, and is a little fast while it comes at him; then it idles. Its skids touch at `touch.at`; `ramp` starts at
+ * `ramp.at` and is down 0.9 s after.
+ */
+export const COMES = {
+  far: 165,
+  rise: 1,
+  power: [
+    [0, 3.8, 1.06],
+    [1, 3.9, 1.06],
+    [2, 2.9, 1.06],
+    [3, 2.3, 1.04],
+    [4, 2.5, 1.02],
+    [4.3, 2.1, 1.02],
+    [4.7, 1.3, 1],
+    [6.2, 1, 1],
+  ],
+  touch: { at: LANDS.touch, db: 3 },
+  ramp: { at: LANDS.ramp, db: -2, rate: 0.78 },
+} as const;
 /** The scene `leave`, 5 s: when each phase's sound starts, its level. */
 export const LEAVE = {
   ramp: { at: CUES.ramp, db: 2 },
   spin: { at: 0.1, db: 0 },
-  lift: { at: CUES.light, db: 3 },
-  /** The loop's level and speed: [seconds, level, speed]. */
+  lift: { at: CUES.light, db: 2 },
+  /** The loop's level and speed: [seconds, level, speed]. The slaps stay a heavy rotor's, 14 a second at most. */
   engine: [
-    [0, 0.7, 1],
-    [1.6, 1, 1.5],
-    [2.8, 0.9, 1.6],
-    [3.8, 0.45, 1.42],
-    [5, 0, 1.25],
+    [0, 0.55, 1],
+    [1.6, 0.9, 1.12],
+    [2.8, 0.85, 1.15],
+    [3.8, 0.42, 1.08],
+    [5, 0, 1.02],
   ],
 } as const;
 /** The warning's level, over its bus. */

@@ -2,10 +2,10 @@
 // hit): a glowing gash on the victim's chest along the blade's way, white hot, then yellow and
 // orange, cooling to an ember over SCAR_LIFE seconds. Each is kept in the runner's own frame (his
 // feet, turned with his yaw), so it goes with him; gone when he is down. No DOM, no GL.
-import { BLOW } from '../../shared/constants/health';
 import { CUT } from '../../shared/types';
 import { tallOf } from '../../shared/survival/crawler/body';
 import type { PlayerState } from '../../shared/types';
+import { clawSide } from '../gait/fists';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import {
@@ -57,11 +57,7 @@ export const strokeOf = (
   const c = by.cut ?? 0;
   const side =
     kind === 'claw'
-      ? c === BLOW.CLAW_L
-        ? 1
-        : c === BLOW.CLAW_R
-          ? -1
-          : 0
+      ? -clawSide(by) || 0
       : c === CUT.LEFT || c === CUT.ARC_L
         ? 1
         : c === CUT.RIGHT || c === CUT.ARC_R

@@ -1,5 +1,5 @@
 // The xeno's rigid chitin pieces on its joints (partsOf() in xeno.ts), over its skin, but for
-// those of a limb a shot burst (PlayerState.lost, limbs.ts). No DOM.
+// those of the limbs shots burst (PlayerState.lost, limbs.ts, arm.ts). No DOM.
 import { LIMB } from '../../shared/types';
 import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -8,6 +8,9 @@ import type { Quat, solve } from '../rig';
 import type { Part } from '../xeno/parts';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
+import { gash, husk, maimed } from '../skin/gash';
+import type { Skin } from '../skin/lofts';
+import { beast } from '../skin/pose';
 import { kit } from '../classes/kit';
 
 /** Its legs and arms (partsOf()): the shin, foot, toe and upper arm joints, left then right. */
@@ -16,21 +19,41 @@ const LIMBS_X = [
   [J.SHIN_R, J.FOOT_R, J.TOE_R, J.ARM_R],
 ];
 
+/** What a runner has lost: the limb of his death (`cut`), all of them (`rest`, a shred), the arm he lived without (`arm`, ragdoll/arm.ts). */
+interface Maimed {
+  cut?: { limb: number };
+  rest?: unknown;
+  arm?: { limb: number };
+}
+
 /** What chitin() and handless() take as `lost` for a shred: the head and every limb. */
-export const ALL = -1;
+const ALL = -1;
 
-/** The LIMB a runner down lost, ALL for a shred (limbs.ts). */
-export const lostOf = (r: { cut?: { limb: number }; rest?: unknown }): number | undefined =>
-  r.rest ? ALL : r.cut?.limb;
+/** The LIMBs a runner lost, a bit each (1 << LIMB): all of them for a shred. */
+export const lostOf = (r: Maimed): number =>
+  r.rest ? ALL : (r.cut ? 1 << r.cut.limb : 0) | (r.arm ? 1 << r.arm.limb : 0);
 
-/** Whether the LIMB `limb` went with `lost` (a LIMB, or ALL). */
-const off = (lost: number, limb: number) => lost === limb || lost === ALL;
+/** The xeno's skin at level of detail `lod` less what the runner lost, whole or in parts. */
+export const hideOf = (r: Maimed, lod: number): Skin[] => {
+  const [cut, arm] = [r.cut?.limb, r.arm?.limb];
+  if (r.rest) {
+    return [husk(lod)];
+  }
+  if (cut && arm && cut !== arm) {
+    return maimed(lod, arm, cut);
+  }
+  const limb = cut || arm;
+  return [limb ? gash(lod, limb)[0] : beast(lod)];
+};
 
-/** Whether the hand on joint `j` (J.HAND_L or J.HAND_R) went with a limb `lost`. */
+/** Whether the LIMB `limb` went with `lost` (lostOf()). */
+const off = (lost: number, limb: number) => (lost & (1 << limb)) !== 0;
+
+/** Whether the hand on joint `j` (J.HAND_L or J.HAND_R) went with the limbs `lost` (lostOf()). */
 export const handless = (j: number, lost = 0): boolean =>
   off(lost, j == J.HAND_L ? LIMB.ARM_L : LIMB.ARM_R);
 
-/** Puts each piece of the xeno posed as `s` at level of detail `lod`, less those of the LIMB `lost`. */
+/** Puts each piece of the xeno posed as `s` at level of detail `lod`, less those of the limbs `lost` (lostOf()). */
 export const chitin = (
   s: ReturnType<typeof solve>,
   lod: number,

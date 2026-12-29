@@ -16,6 +16,7 @@ import { clamp } from '../../shared/maths/clamp';
 import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { clawSide } from '../gait/fists';
 import { cue, fire, sample, tick } from '../clip/clip';
 import { EYE_HARD, EYE_KICK, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
@@ -575,7 +576,7 @@ export const createEffects = (): Effects => {
       const side = me ? wall[0] * Math.cos(me.yaw) - wall[1] * Math.sin(me.yaw) : 0;
       const strafe = +!!(keys & KEY.RIGHT) - +!!(keys & KEY.LEFT);
       lean += (strafe * STRAFE + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
-      const claw = me?.cut === BLOW.CLAW_R ? 1 : me?.cut === BLOW.CLAW_L ? -1 : 0;
+      const claw = me ? clawSide(me) : 0;
       const held = me?.swing && !me.heavy && !me.blade ? (me.charge ?? 0) : 0;
       cocked +=
         (claw * smooth(clamp((held - COCKED.from) / HEAVY_MAX)) - cocked) * ease(COCKED.rate);

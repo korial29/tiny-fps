@@ -19,7 +19,7 @@ import { RESTS, axis, mul, turn } from '../../rig';
 import type { Runner } from '../../soldier/types';
 import type { Out } from '../../verts';
 import { arms } from '../../weapons/kit';
-import { ARMS, BODY, ITEM, LAIN, MEN } from './data';
+import { ARMS, BODY, ITEM, LAIN, MEN, PRIZE } from './data';
 import { POSES } from './poses';
 
 /** The place beside the body of the find `i` where what he carries stands. */
@@ -88,11 +88,12 @@ export const createDead = (finds: readonly Find[], only?: number) => {
       } else if (f.kind === 'ammo') {
         cell(out, at, t, set);
       } else {
+        const look = f.kind === 'second' ? PRIZE : { ...ITEM, size: 1 };
         const from = out.length;
-        ring(out, [at[0], at[1] + ITEM.ring, at[2]], ITEM.r - ITEM.wide, ITEM.r, RACK_RGB);
-        glow(out, from, ITEM.glow * GLOW * (0.7 + 0.3 * Math.sin(t * 2.5)));
+        ring(out, [at[0], at[1] + ITEM.ring, at[2]], look.r - ITEM.wide, look.r, RACK_RGB);
+        glow(out, from, look.glow * GLOW * (0.7 + 0.3 * Math.sin(t * 2.5)));
         const [kind, from2] = ARMS[set === 'none' ? 'gear' : set][f.kind];
-        const over: Vec3 = [at[0], at[1] + ITEM.up + 0.04 * Math.sin(t * 2), at[2]];
+        const over: Vec3 = [at[0], at[1] + look.up + 0.04 * Math.sin(t * 2), at[2]];
         if (kind === 'katana') {
           const ax = basis(t * 0.8, 0);
           arms.sword(out, over.map((v, k) => v - ax[2][k] * 0.42) as Vec3, ax, 0, t);
@@ -101,7 +102,7 @@ export const createDead = (finds: readonly Find[], only?: number) => {
             m: rackWeapon(kind, from2),
             q: [0, Math.sin(t * 0.4), 0, Math.cos(t * 0.4)],
             t: over,
-            k: from2 === 'gear' ? (kind === 3 ? 1.2 : 1.5) : 1,
+            k: look.size * (from2 === 'gear' ? (kind === 3 ? 1.2 : 1.5) : 1),
           });
         }
       }

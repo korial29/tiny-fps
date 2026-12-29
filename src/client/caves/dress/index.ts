@@ -9,11 +9,13 @@ import { CLEAR, HEAD, HUE } from '../data';
 import type { Tint } from '../data';
 import { burst, cluster } from '../crystals/build';
 import { MIRRORS } from '../crystals/data';
-import { dayOf, inGlade } from '../day/data';
+import { dayOf, outOf, outdoors } from '../day/data';
+import { trickle } from '../day/gorge';
 import { open } from '../day/open';
 import { creeper, fern, taproot, tuft } from '../day/plants';
 import { flowstone } from '../flow';
-import { huesAt } from '../flow/stretch';
+import { sunken } from '../dive/growth';
+import { drowned, huesAt } from '../flow/stretch';
 import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
@@ -138,6 +140,10 @@ const grown = (s: Spot, day: number) => {
       return true;
     }
   } else if (Math.abs(s.n[1]) < 0.45) {
+    // Out of a wall: off a bank's side, knee high, a root stands on the grass as a hook.
+    if (outdoors(s.p) && spanAt(s.p[0] - 0.4 * s.n[0], s.p[1] + 0.9, s.p[2] - 0.4 * s.n[2])) {
+      return false;
+    }
     if (dice < 0.045 * day * group) {
       creeper(s, 0.6 + 1.6 * s.r(6));
       return true;
@@ -216,7 +222,7 @@ export function* dress({
     } else if (glow.kind === 'cap') {
       const s = spot(foot, out, 1.4, 5000 + i);
       // A strong one is a grove (the user, 2026-12-28): domes from the knee to the waist, a dozen and more of them.
-      const grove = glow.power > 1.15;
+      const grove = glow.power > 1.15 && !glow.few;
       mushroom({ ...s, out: s.big }, (grove ? 1.15 : 0.55) + 0.2 * s.r(80), grove ? 3 : i % 3, hue);
       // Its family along the wall's foot, smaller the further.
       for (let k = 0; k < (grove ? 18 : 8); k++) {
@@ -237,7 +243,7 @@ export function* dress({
       }
     }
   });
-  pools.push(...MIRRORS);
+  pools.push(...MIRRORS, ...trickle());
   CAVES_PLACES.finds.forEach((f, i) => {
     const s = spot(f.at as Vec3, [0, 1, 0], 1, 7000 + i);
     if (f.kind !== 'health') {
@@ -288,10 +294,14 @@ export function* dress({
       dead: noise3(...p, 5.5, 42),
     };
     const s = spot(p, up, light[i], i);
+    if (drowned(p)) {
+      sunken(s, mood.hue ? close : 0, mood.hue);
+      continue;
+    }
     const day = dayOf(p);
-    // The clearing's grass is thinner, there is ten times as much of it; and it has nothing of a cave.
-    const clearing = day === 1 && inGlade(p);
-    if ((day && grown(s, clearing ? 0.55 : day)) || clearing) {
+    // The clearing's grass is thinner, there is ten times as much of it, the gorge's a little; and they have nothing of a cave.
+    const out = day === 1 && outdoors(p);
+    if ((day && grown(s, out ? (outOf(p[0], p[2]) < 1.1 ? 0.55 : 0.75) : day)) || out) {
       continue;
     }
     if (up[1] > 0.6) {

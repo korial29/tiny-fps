@@ -814,6 +814,14 @@ Rule / Detail
   hit, and every `RIFLE_HITS` (2) of them on him take 1 hp (`graze`, cleared
   when he goes down). Its flash is red (`flash(…, -1)`). The recoil of a shot is
   0.3 of the gun's.
+- Limbs (the user, 2026-12-29): a round that takes health from a xenomorph at an arm (`burstOf()`)
+  bursts that arm off it `ARM_BURST` (0.25) of the time, in every mode, one arm a life, while it lives
+  on (`room/maim.ts`); the head and the legs still go only at its death. Not a graze, a round its armour
+  stops, a crawler, a zombie or the Hunter's wrist laser. Looks only: same health, speed, blows, reach
+  and hitbox. It is `lost` on one who is up. Both claws' blows are then drawn with the arm it has
+  (`clawSide()`), in its own eyes too; once down it still lacks it, beside the limb the killing shot
+  took (`client/ragdoll/arm.ts`, `maimed()`). `npm run shots -- --target xeno --scene onearm`
+  (`onearmrun`, `onearmswipe`, `onearmwall`) shows it.
 - Impact: A red ball's burst hits harder than the gun's (the user, 2026-11-08):
   a red splash and red light (`burst(at, true)`; finer since 2026-11-28, see
   below), and the splash sound louder and lower (gain 1.3, rate 0.6).

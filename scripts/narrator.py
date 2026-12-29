@@ -265,6 +265,48 @@ PROLOGUE = {
         ]
     ],
 }
+# The page before the caves (caves/words.ts EXILE_TEXT; the user, 2026-12-29): the exile, by faction.
+EXILE = {
+    "exile-terran": [
+        [
+            ("The Dictator watched you fight, and he did not like it:", "ðə dɪktˈAtə wˈɒʧt juː fˈIt, and hiː dˈɪd nˌɒt lˈIk ɪt:"),
+            ("too dangerous, too powerful for his games.", "tˈuː dˈAnʤəɹəs, tˈuː pˈWəfᵊl fɔː hɪz ɡˈAmz."),
+            ("He has you thrown, unarmed,", "hiː hˈaz juː θɹˈQn, ʌnˈɑːmd,"),
+            ("into the caves at the far end of the planet.", "ˌɪntə ðə kˈAvz ət ðə fˈɑːɹ ˈɛnd ɒv ðə plˈanɪt."),
+        ],
+        [
+            ("Nobody comes back from there: the xenomorphs nest in them.", "nˈQbədi kˈʌmz bˈak fɹɒm ðˈɛː: ðə zˈɛnəmˌɔːfs nˈɛst ɪn ðˌɛm."),
+            ("A Terran squad went down before you.", "ə tˈɛɹən skwˈɒd wˌɛnt dˈWn bɪfˈɔː juː."),
+            ("Find what is left of it, and climb.", "fˈInd wˌɒt ɪz lˈɛft ɒv ɪt, and klˈIm."),
+        ],
+    ],
+    "exile-hyoko": [
+        [
+            ("The Dictator watched you fight and saw his own end:", "ðə dɪktˈAtə wˈɒʧt juː fˈIt, and sˈɔː hɪz ˈQn ˈɛnd:"),
+            ("too dangerous, too powerful for his games.", "tˈuː dˈAnʤəɹəs, tˈuː pˈWəfᵊl fɔː hɪz ɡˈAmz."),
+            ("He has you cast, without a blade,", "hiː hˈaz juː kˈɑːst, wɪðˌWt ə blˈAd,"),
+            ("into the caves at the far end of the planet.", "ˌɪntə ðə kˈAvz ət ðə fˈɑːɹ ˈɛnd ɒv ðə plˈanɪt."),
+        ],
+        [
+            ("The xenomorphs nest there in the dark.", "ðə zˈɛnəmˌɔːfs nˈɛst ðˌɛːɹ ɪn ðə dˈɑːk."),
+            ("But where water runs, there is a way,", "bˌʌt wˌɛː wˈɔːtə ɹˈʌnz, ðɛːɹ ɪz ə wˈA,"),
+            ("and a Hyōkō knows how to follow it up to the light.", "and ə hjˈoːkˌɔː nˈQz hˌW tə fˈɒlQ ɪt ˈʌp tə ðə lˈIt."),
+        ],
+    ],
+    "exile-krigare": [
+        [
+            ("The Dictator watched you fight, and he was afraid:", "ðə dɪktˈAtə wˈɒʧt juː fˈIt, and hiː wɒz əfɹˈAd:"),
+            ("too dangerous, too powerful for his games.", "tˈuː dˈAnʤəɹəs, tˈuː pˈWəfᵊl fɔː hɪz ɡˈAmz."),
+            ("He has you thrown, with bare hands,", "hiː hˈaz juː θɹˈQn, wɪð bˈɛː hˈandz,"),
+            ("into the caves at the far end of the planet.", "ˌɪntə ðə kˈAvz ət ðə fˈɑːɹ ˈɛnd ɒv ðə plˈanɪt."),
+        ],
+        [
+            ("The xenomorphs nest there, and he believes they will hunt you.", "ðə zˈɛnəmˌɔːfs nˈɛst ðˌɛː, and hiː bɪlˈiːvz ðA wɪl hˈʌnt juː."),
+            ("He knows nothing of the Krigare.", "hiː nˈQz nˈʌθɪŋ ɒv ðə kɹˈiːɡɑːɹɛ."),
+        ],
+    ],
+}
+PROLOGUE |= EXILE
 # The Hyoko advisor's own voice (the user, 2026-12-23: more involved, less neutral; picked from
 # samples, "la B est superbe"): the narrator's timbre with most of its melody from bf_lily, whose pitch
 # ranges wider, each phrase at its own pace.
@@ -529,14 +571,16 @@ def intros_written():
 
 
 def prologue_written():
-    """The paragraphs of the prologue's screens the narrator reads (prologue/words.ts), by file name."""
+    """The paragraphs of the prologue's screens the narrator reads (prologue/words.ts) and of the exile's (caves/words.ts), by file name."""
     path = os.path.join("prologue", "words.ts")
     code = open(os.path.join(DEMO, path), encoding="utf8").read()
     block = lambda name: re.search(rf"^const {name}\b[^=]*=(.*?);$", code, re.S | re.M)[1]
     game = re.findall(r"'([^']*)'", block("GAME"))
     lure = dict(re.findall(r"\[ROLE\.(\w+)\]:\s*'([^']*)'", block("LURE")))
     written = {f"home-{faction}": lines for faction, lines in paragraphs_written(path, "HOME_TEXT").items()}
-    return written | {f"game-{faction}": [*game, lure[role]] for faction, role in ROLES.items()}
+    exile = paragraphs_written(os.path.join("caves", "words.ts"), "EXILE_TEXT")
+    written |= {f"game-{faction}": [*game, lure[role]] for faction, role in ROLES.items()}
+    return written | {f"exile-{faction}": lines for faction, lines in exile.items()}
 
 
 def briefings_written(faction):

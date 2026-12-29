@@ -10,6 +10,7 @@ import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
 import { db } from '../../sfx/audio';
 import { blowOf, blowing } from '../../gait/fists';
+import { armOff } from '../../ragdoll/off';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Zap } from '../../tesla/types';
@@ -79,7 +80,12 @@ const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3;
   if (lived && life(p) < lived[0]) {
     s.cues.cry(p.id, p.down > 0 && !lived[1], at, dreadful({ life: lived[0], vy: lived[2] }, p));
   }
-  s.lives.set(p.id, [life(p), p.down > 0, p.vy]);
+  // An arm the rifle burst off a xeno that lives on (ragdoll/arm.ts).
+  const arm = beast(p.id) ? armOff(p) : 0;
+  if (lived && arm && arm !== lived[3]) {
+    audio.play(SOUND.SEVER, at, -1.5, rate());
+  }
+  s.lives.set(p.id, [life(p), p.down > 0, p.vy, arm]);
   // Another xeno: a hiss as its tail charges, a shriek as it dashes (its timer went up).
   const charged = s.charges.get(p.id);
   if (charged !== undefined && beast(p.id) && !p.down) {

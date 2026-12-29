@@ -10,7 +10,7 @@ import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
-import { cavesKit } from '../caves/kit';
+import { cavesKit, loadCavesKit } from '../caves/kit';
 import { dreadKit, loadDread } from '../dread/kit';
 import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
@@ -282,6 +282,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ...((def.caves && cavesKit.warmBodies?.(def)) || []),
             ...((def.caves && cavesKit.warmScenes?.(def)) || []),
+            ...((def.caves && cavesKit.guard?.steps(!!def.helmets, !!def.armor)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
             ...((goddess && kazeKit.steps?.()) || []),
@@ -303,7 +304,17 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           );
         };
         // Survival's crawlers and zombies too, before its first wave; the bosses of the capitals before they are seen.
-        const load = giant ? loadJarl : robot ? loadDread : goddess ? loadKaze : undefined;
+        // The caves' own code before their steps are asked for: it comes with their scenery, and a build begun ahead of it
+        // left every one of them out, unsaid (a dead marine first seen froze a frame 364 ms; monkey, seed 1, 2026-12-29).
+        const load = giant
+          ? loadJarl
+          : robot
+            ? loadDread
+            : goddess
+              ? loadKaze
+              : key === CAVES_MAP && cavesLevel()
+                ? loadCavesKit
+                : undefined;
         withGlory(() => withMode(load ? () => void load().then(build, lose) : build));
       }, lose);
     }, lose);
@@ -421,6 +432,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       emit(said);
     }
   };
+  if (opts.goal === 'escape') {
+    // The caves start in the game, with no menu (the user, 2026-12-29): the click that led here is the gesture, as Start's below.
+    Promise.resolve(container.requestPointerLock?.()).catch(() => {});
+  }
   const lobby = opts.cast
     ? createLobby(
         container,

@@ -1,5 +1,6 @@
 // The words of the caves in the conquest (docs/CAVES.md, 2026-12-28): the page before them and the
-// promotion after them. Typed, with no voice yet.
+// promotion after them. The narrator reads the first (the user, 2026-12-29): scripts/narrator.py holds
+// the same words; change both, then record them again. The promotion is typed, with no voice yet.
 import { ROLE } from '../../../src/shared/kit';
 
 /** The page before the caves, by faction (its class). */
@@ -18,9 +19,13 @@ export const EXILE_TEXT: Readonly<Record<number, readonly string[]>> = {
   ],
 };
 
-/** What his mentor says on the radio as he comes out into the daylight, by faction (2026-12-29). */
+/**
+ * What his own side says on the radio as he comes out into the daylight, by faction (2026-12-29): his mentor, or for the
+ * Terrans the pilot who comes down for him, a woman, panicked (the user, 2026-12-29). Said by scripts/evac.py.
+ */
 export const CALL: Readonly<Record<number, string>> = {
-  [ROLE.MARINE]: 'We have your signal. So do they. Get to the ship, now!',
+  [ROLE.MARINE]:
+    "Marine! They've got, they've got your position! I'm coming down, now! Run! Hurry, please! We have to get out of here!",
   [ROLE.HUNTER]: 'Ha! Alive! They have found you too. Run to the ship!',
   [ROLE.NINJA]: 'We see you. So does the enemy. Board the ship. Quickly.',
 };

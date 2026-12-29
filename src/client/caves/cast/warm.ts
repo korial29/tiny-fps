@@ -5,6 +5,7 @@ import { TEX } from '../../../shared/types';
 import { build } from '../../../shared/world';
 import type { WorldDef } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
+import { scratch } from '../../verts';
 import { T } from './latched.data';
 import { castOf } from '.';
 
@@ -16,6 +17,8 @@ const MOMENTS: Record<string, { at: readonly number[]; eye: Vec3 }> = {
   },
   // Its ship is built on its own, behind the loading bar (ship/stand.ts readyShip()).
   leave: { at: [], eye: [0, 0, 0] },
+  // From its own cameras: each man goes through his levels of detail as he comes up.
+  threat: { at: [0.1, 1, 1.75, 2.5, 3.2, 3.6, 5, 6.5, 7.9], eye: [76, 36.6, 53] },
   ceiling: { at: [0.1, 1.5, 3], eye: [8.7, 17.1, -47.5] },
 };
 
@@ -29,6 +32,11 @@ export const warmScenes = (def: WorldDef): (() => void)[] => {
   return CAVES_PLACES.scenes.flatMap(scene => {
     const { at, eye } = MOMENTS[scene.kind];
     const act = castOf(scene, world);
-    return at.map(t => () => act.draw({ v: [], pieces: [], eye, t, dt: 1 / 60 }));
+    return at.map(
+      // Into a Verts, as a frame draws: after a plain array, the browser ran the hands' copy 17 times slower for the whole
+      // match (body/glove.ts hand(), 17 ms a second of play became 282; monkey, seed 1, 2026-12-29).
+      t => () =>
+        scratch(v => act.draw({ v, pieces: [], eye: act.view?.(t).at ?? eye, t, dt: 1 / 60 })),
+    );
   });
 };

@@ -39,7 +39,7 @@ const turnsAt = ({ full, up }: Manner['spin'], t: number): number => {
 export const powerAt = ({ spin }: Manner, t: number) => Math.min(1, Math.max(0, t / spin.up));
 
 /** An unrest of three beats that never meet, within about [-1, 1]. */
-const unrest = (t: number, seed: number) =>
+export const unrest = (t: number, seed: number) =>
   0.5 * Math.sin(6.283 * t + seed) +
   0.32 * Math.sin(6.283 * 1.71 * t + 2.3 * seed) +
   0.18 * Math.sin(6.283 * 2.93 * t + 5.1 * seed);
@@ -47,7 +47,7 @@ const unrest = (t: number, seed: number) =>
 /** Half the time a push is felt over, seconds. */
 const FELT = 0.26;
 /** What pushes it at `t`: ahead and to its right (m/s2), its speed (m/s), how fast it turns (rad/s). */
-const pushAt = (m: Manner, yaw0: number, t: number) => {
+export const pushAt = (m: Pick<Manner, 'way' | 'heading'>, yaw0: number, t: number) => {
   const [a, b, c] = [t - FELT, t, t + FELT].map(s => through(m.way, s));
   const [x, z] = [0, 2].map(i => (a[i] - 2 * b[i] + c[i]) / FELT ** 2);
   const yaw = yaw0 + through(m.heading, t)[0];
@@ -61,7 +61,7 @@ const pushAt = (m: Manner, yaw0: number, t: number) => {
 };
 
 /** |v|, round at zero. */
-const off = (v: number) => Math.sqrt(v * v + 1e-5) - Math.sqrt(1e-5);
+export const off = (v: number) => Math.sqrt(v * v + 1e-5) - Math.sqrt(1e-5);
 
 export const flightAt = (
   stand: Stand,
@@ -147,7 +147,7 @@ export const watchAt = (stand: Stand, t: number, role: number = ROLE.MARINE): Vi
     Math.sin(1.9 * t + 1.7 * k) +
     0.5 * Math.sin(4.3 * t + 2.9 * k) +
     (blown / HAND.turn) * unrest(4.7 * t, 1.1 + k);
-  const eye: Vec3 = [x + HAND.at * sway(0), y + HAND.at * sway(1), z + HAND.at * sway(2)];
+  const eye = [x, y, z].map((v, i) => stand.at[i] + v + HAND.at * sway(i)) as Vec3;
   const to = [at[0] - eye[0], at[1] + over - eye[1], at[2] - eye[2]];
   return {
     at: eye,

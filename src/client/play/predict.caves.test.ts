@@ -1,12 +1,12 @@
 // The caves predicted (caves/): the player's page gives itself the weapons and the packs he walks onto on the
-// same step as the host, loses them at a death and has them back with him, stops at a gate and in a cinematic,
+// same step as the host, loses them at a death and has them back with him, stops at the wall of eggs and in a cinematic,
 // to the bit.
 import { describe, expect, it } from 'vitest';
-import { ambush, caves, cavesWorld } from '../../../test/caves';
+import { caves, cavesWorld, eggs } from '../../../test/caves';
 import { put } from '../../../test/fort';
 import { STEP as MS } from '../../../test/predict';
 import { roster } from '../../../test/room';
-import { SCENE_TICKS } from '../../shared/caves/data';
+import { LAND, SCENE_TICKS } from '../../shared/caves/data';
 import { PART } from '../../shared/caves/types';
 import type { CavesDef } from '../../shared/caves/types';
 import { ROLE } from '../../shared/kit';
@@ -14,6 +14,8 @@ import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
 import { KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { setWeak } from '../../shared/weak';
+import { BLOWS } from '../../shared/weak/data';
 import { build } from '../../shared/world';
 import { createPredictor } from './predict';
 
@@ -45,12 +47,12 @@ const pick = (p: PlayerState) =>
     ...ARMS.map(a => Math.max(0, p[a] ?? 0)),
   ]);
 
-/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at. */
+/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at, `clear`: the wall of eggs falls at. */
 const play = (
   role: number,
   n: number,
   z: number,
-  { at = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
+  { at = -1, clear = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
 ) => {
   const { room, conn, man } = caves(over, role, part ? { escapeStep: part } : {});
   put(man, [0, 1, z]);
@@ -71,6 +73,9 @@ const play = (
     if (j >= 0) {
       if (j === at) {
         room.harm(man, Infinity);
+      }
+      if (j === clear) {
+        room.world.weak!.forEach((_, e) => setWeak(room.world, e, BLOWS.egg, true));
       }
       const lay = man.state.down;
       room.receive(conn, sent[j]);
@@ -118,13 +123,20 @@ describe('the caves predicted', () => {
     expect(differ).toEqual([]);
   });
 
-  it('stops at a gate as on the host', () => {
-    const gate = { min: [-50, 1, 20], max: [50, 6, 21] } satisfies CavesDef['parts'][0]['enter'];
-    const hold = ambush({ hold: true, gate, on: { min: [49, 0, 49], max: [50, 5, 50] } });
-    const { man, differ } = play(ROLE.MARINE, 300, 27, { over: { ambushes: [hold] } });
+  it('stops at the wall of eggs as on the host', () => {
+    const { man, differ } = play(ROLE.MARINE, 300, 27, { over: { wall: eggs(PART.PIT) } });
     expect(man.state.z).toBeGreaterThan(21);
     expect(man.state.z).toBeLessThan(22);
     expect(differ).toEqual([]);
+  });
+
+  it('goes on as on the host once the wall is down', () => {
+    const clear = 200;
+    const over = { wall: eggs(PART.PIT) };
+    const { man, differ } = play(ROLE.MARINE, 420, 27, { over, clear });
+    expect(man.state.z).toBeLessThan(19);
+    // Only the steps the news of it had not reached.
+    expect(differ.filter(j => j < clear || j > clear + NEWS)).toEqual([]);
   });
 
   it('stands still through a cinematic, and goes on from there', () => {
@@ -148,4 +160,24 @@ describe('the caves predicted', () => {
       [],
     );
   });
+
+  it.each([ROLE.MARINE, ROLE.NINJA])(
+    'holds class %i off the ship that lands as the host does',
+    role => {
+      const over: Partial<CavesDef> = {
+        ship: { at: [0, 1, -34], yaw: 0 },
+        call: { min: [-50, 0, -20], max: [50, 5, -15] },
+      };
+      const { room, man, differ } = play(role, LAND.OPEN - 20, -13, { over, part: PART.ASCENT });
+      expect(room.world.caves!.called).toBe(true);
+      // He runs into its wind and no further.
+      expect(man.state.z).toBeLessThan(-25);
+      expect(man.state.z).toBeGreaterThan(-26);
+      expect(differ).toEqual([]);
+      // Its ramp down, he goes on.
+      const on = play(role, LAND.OPEN + 160, -13, { over, part: PART.ASCENT });
+      expect(on.man.state.z).toBeLessThan(-34);
+      expect(on.differ).toEqual([]);
+    },
+  );
 });

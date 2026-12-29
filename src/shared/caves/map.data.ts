@@ -1,10 +1,11 @@
 // The numbers of the caves (docs/CAVES.md): the air cut in the rock, part by part in the order of his way, and
 // what stands or hangs in it. Metres, x east, y up, z south; he is thrown down in the south-west and comes out over
 // it. The lower floors go north (PIT, TUNNELS, RIVER), the upper ones come back south over them (NEST, ASCENT).
+import { GLADE, GROUND, ROCKS } from './outside.data';
 import type { Vec3 } from './types';
 
 /** The rock: its plan and its heights. The way out and the shaft he was thrown down are open over it. */
-export const ROCK = { x: [-34, 67], z: [-62, 71], y: [-10, 44] } as const;
+export const ROCK = { x: [-34, 115], z: [-62, 77], y: [-10, 44] } as const;
 /** The plan is cut in squares of CELL, a floor in steps of RISE, a ceiling in steps of DROP. */
 export const CELL = 0.5;
 export const RISE = 0.25;
@@ -39,15 +40,21 @@ export const HALLS = {
   ledge: { at: [-18.6, 23], r: [4.6, 4.6], y: 4, h: 5.5, eave: 3 },
   river: { at: [-17, -23], r: [10, 15.5], y: 0, h: 14, eave: 10, rough: 0.06 },
   crystals: { at: [17, -42], r: [13, 13.5], y: 9, h: 14, eave: 9, rough: 0.07 },
+  // The way on under the water (drowned.data.ts; the user, 2026-12-29): the pool at the lawn's end, the chamber half way, under
+  // the crystals, and the well he comes up in, open on their cavern.
+  sump: { at: [-5.5, -56], r: [4.8, 4.2], y: 1, h: 13, eave: 11, rough: 0.07 },
+  drowned: { at: [25, -45.5], r: [8.5, 7.5], y: -5, h: 11.5, eave: 7, rough: 0.12 },
+  well: { at: [0, -46.5], r: [3.8, 3.6], y: 3, h: 12, eave: 9.5, rough: 0.07 },
   nest: { at: [-4, 2], r: [12, 11.5], y: 17, h: 7, eave: 3.5 },
   shaft: { at: [9, 30], r: [12.5, 11.5], y: 20, h: 18, eave: 16.5, rough: 0.03 },
   canyon: { at: [4, 52], r: [12, 6.5], y: 35, h: 9, eave: 9, open: true },
-  // The canyon's mouth, and past it the clearing where the ship waits, ringed by its cliffs (the user, 2026-12-29).
+  // The canyon's mouth on the gorge (outside.data.ts), and at its end the clearing where the ship waits, ringed by its
+  // cliffs (the user, 2026-12-29).
   mouth: { at: [16.5, 51.6], r: [4.6, 6], y: 35, h: 9, eave: 9, open: true, rough: 0.05, flat: 1 },
   glade: {
-    at: [41, 50],
+    at: GLADE,
     r: [22.5, 17.5],
-    y: 35,
+    y: GROUND,
     h: 9,
     eave: 9,
     open: true,
@@ -110,17 +117,37 @@ export const WAYS = {
     [-8, -8.4, 5, 1.6, 3.4],
     [-13, -9, 5, 2, 4],
   ],
-  // From the north bank to the crystals: wide and calm, a lawn from wall to wall (client/caves/dress/lawn.data.ts).
+  // From the north bank to the pool he dives in: wide and calm, a lawn from wall to wall (client/caves/dress/lawn.data.ts).
   fourth: [
     [-18, -36, 5.5, 2.2, 5],
     [-21, -41, 5.5, 1.7, 3.8],
     [-26, -46, 6, 2.6, 5],
     [-24.6, -53, 6.5, 2.6, 4.6],
     [-17, -56.4, 7, 3.9, 5.6],
-    [-9, -56, 7.5, 3, 5],
-    [-3, -52, 8, 2.8, 5],
-    [1.6, -47.4, 8.75, 1.1, 3],
-    [6, -45.6, 9, 1.8, 4.5],
+    [-11.8, -56.2, 8.25, 3, 5.6],
+    [-9, -56, 8.75, 2.6, 5.6],
+  ],
+  // Under the water: down out of the pool, on under the crystals' cavern into the chamber, and up out of it to the well.
+  diveIn: [
+    [-3.5, -56, 1, 2.3, 4.6],
+    [2.5, -57.5, 0, 2, 4],
+    [9, -57, -1.25, 2.1, 4.2],
+    [15, -53.5, -2.75, 2.2, 4.4],
+    [19, -49.8, -3.5, 2.5, 5],
+  ],
+  diveOut: [
+    [29, -39.4, -3, 2.5, 5],
+    [29, -36, -2.5, 2.2, 4.6],
+    [25, -31.8, -1.5, 2.1, 4.2],
+    [17.5, -30.8, -0.5, 2.1, 4.2],
+    [10.5, -35, 0.75, 2.1, 4.2],
+    [5, -41.5, 2.25, 2.1, 4.4],
+    [1.6, -45, 3, 2.3, 4.6],
+  ],
+  // Out of the well onto the cavern's floor, wide: the crystals' light falls in it.
+  wellOut: [
+    [2.4, -46.2, 9, 2.2, 5],
+    [6, -45.8, 9, 2.4, 6],
   ],
   // Off the crystals' gallery, up over the river to the nest.
   fifth: [
@@ -133,7 +160,7 @@ export const WAYS = {
     [10, 3.4, 17, 1.4, 3.2],
     [6, 3, 17, 2, 4.5],
   ],
-  // Out of the nest by a pinch, shut while its brood lives, round the west to the great shaft.
+  // Out of the nest by a pinch, shut by a wall of eggs (wall.ts), round the west to the great shaft.
   sixth: [
     [-13, 4, 17, 1.8, 3.6],
     [-16.6, 4, 17, 1.1, 2.8],
@@ -274,25 +301,8 @@ export const BLOCKS: Block[] = [
   { at: [12.6, 26.6], r: [1.6, 1.8], top: 21.75, slope: 0.5 },
   // The way out.
   { at: [4.4, 50], r: [1.6, 1.3], top: 36.25, slope: 0.5 },
-  // The clearing's sides, off the run to the ship and its view.
-  { at: [35.5, 36.6], r: [1.7, 1.3], top: 36.25, slope: 0.5 },
-  { at: [56, 38.8], r: [2, 1.6], top: 36.75, slope: 0.75 },
-  { at: [28.6, 60], r: [1.5, 1.2], top: 36, slope: 0.5 },
-  { at: [55.4, 60], r: [1.8, 1.4], top: 36.5, slope: 0.5 },
-  { at: [60.4, 50.6], r: [1.3, 1.8], top: 36.5, slope: 0.5 },
-];
-
-/** The trunks fallen in the clearing: their middle, on the ground at `y`, the way they lie (radians from x to z), their length and radius. */
-export interface Trunk {
-  at: readonly [x: number, z: number];
-  y: number;
-  way: number;
-  len: number;
-  r: number;
-}
-export const TRUNKS: readonly Trunk[] = [
-  { at: [29.6, 40.6], y: 35, way: -0.42, len: 7, r: 0.42 },
-  { at: [44.6, 63], y: 35, way: 0.2, len: 8, r: 0.5 },
+  // The gorge's and the clearing's.
+  ...ROCKS,
 ];
 
 /** Pillars from floor to ceiling, narrower at their waist: rooms to go round. */
@@ -302,7 +312,9 @@ export const PILLARS: {
   y: readonly [number, number];
 }[] = [
   { at: [15.6, -41.6], r: 1.7, y: [8, 24] },
-  { at: [-4.6, 2.4], r: 1.5, y: [16, 25] },
+  // Off the line from the nest's entrance to the wall of eggs across from it (the user, 2026-12-29: the place itself
+  // has to show the way on).
+  { at: [-5, -2], r: 1.4, y: [16, 25] },
   { at: [-23.6, 44.6], r: 1.1, y: [-1, 9] },
   { at: [-1.4, 50.2], r: 0.7, y: [0, 6] },
   { at: [11.4, 54], r: 0.8, y: [0, 7] },
@@ -366,6 +378,16 @@ export const LEDGES: Ledge[] = [
       [-13, -37.4, 5.5],
     ],
   },
+  // The shore of the pool he dives in, and the lip of the well he comes up in.
+  {
+    hall: 'sump',
+    from: 0,
+    near: 2,
+    at: [
+      [-9.6, -58.8, 8.75],
+      [-9.6, -53.2, 8.75],
+    ],
+  },
   // The crystals' gallery, by the east wall up to the south.
   {
     hall: 'crystals',
@@ -409,6 +431,8 @@ export const TINTS = {
   /** Rock with a thin green film: no hard edge against the bare rock. */
   film: [0.5, 0.56, 0.38],
   wet: [0.3, 0.42, 0.48],
+  /** The rock under the drowned tunnel's water: what is left of its cream down there. */
+  sunk: [0.1, 0.42, 0.56],
   nest: [0.54, 0.36, 0.38],
   bone: [0.8, 0.76, 0.64],
   root: [0.3, 0.2, 0.12],

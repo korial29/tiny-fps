@@ -44,8 +44,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   (`index.ts`: `MODES`, `GameMode`, the neutral and xenomorph colours),
   `lairs.ts` (`lairsOf()`, `lairFor()`: where a wave comes in), `acid.ts` (the
   pool under a fallen xenomorph, `inPool()`, and the splash of a close kill),
-  `limbs.ts` (`burstOf()`, `shred()`: the limb a killing shot bursts; changes no
-  rule); `crawler/` the crawlers and zombies ([SURVIVAL.md](SURVIVAL.md)):
+  `limbs.ts` (`burstOf()`, `shred()`: the limb a killing shot bursts, or the arm a
+  rifle's wound does, `room/maim.ts`; changes no rule); `crawler/` the crawlers and zombies ([SURVIVAL.md](SURVIVAL.md)):
   `data.ts` their numbers, `kits.ts` their kits and `crawlersOf()`, `leap.ts`
   the leap's arc to a face, `latch.ts` `crawl()` (leaps, hits, the latch),
   `zombie.ts` the body that rises, `body.ts` the crawler's small hitbox
@@ -583,7 +583,7 @@ load stops the match: the loading screen says so and offers to reload
   predicts with stays in the entry: `caves/state.ts`, `step.ts`, `kit.ts`,
   `data.ts` and the wire. The tests' setup loads both (`test/gen.ts`).
   The page's own part of them, the brood's poses under a ceiling
-  (`xeno/hang/`), the objective and hints (`hud/caves/`) and the scenes
+  (`xeno/hang/`), the scenes
   (`caves/scene.ts`), comes in their scenery's chunk (`src/client/caves/caves.ts`
   `part`) behind `cavesKit` (`caves/kit.ts`), filled before the match's first
   frame and empty on every other map: a xenomorph has no `Fours.hang` there.

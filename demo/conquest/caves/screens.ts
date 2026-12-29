@@ -11,6 +11,7 @@ import { rankOf } from '../../../src/shared/rank/ladder';
 import { showPicture } from '../cinema/picture';
 import type { Stage } from '../cinema/stage';
 import { esc } from '../frame';
+import { briefed } from '../narrator/briefed';
 import type { Narrator } from '../narrator/narrator';
 import { factionKey } from '../start';
 import { loadStory, prefetchStory } from '../story/load';
@@ -44,21 +45,35 @@ export const armsOf = (role: number): string[] =>
     .filter(([, at]) => at == RANK)
     .map(([id]) => id);
 
+/** The exile's picture and the narrator's reading of it, by one name. */
+export const exileOf = (role: number) => `exile-${factionKey(role)}` as const;
+
 /**
  * The exile: the caves start on its button or a press. `again` starts the conquest over, for a faction
  * picked by mistake: nothing is lost yet, so nothing is asked, and the caves stay to be won.
  */
-export const exileScreen = (stage: Stage, role: number, start: () => void, again: () => void) => {
-  // The arena's picture goes on: he is taken away from there.
-  const art = `intro-${factionKey(role)}` as const;
+export const exileScreen = (
+  stage: Stage,
+  role: number,
+  narrator: Narrator,
+  start: () => void,
+  again: () => void,
+) => {
+  const art = exileOf(role);
   stage.own(
-    showPicture(stage.frame, 'The Dictator judges the prisoners', () => loadStory(art), art),
+    showPicture(
+      stage.frame,
+      "The Dictator's guards throw the prisoner into the chasm",
+      () => loadStory(art),
+      art,
+    ),
   );
-  stage.say(EXILE_TEXT[role]);
+  const cut = briefed(stage, narrator, [exileOf(role)], EXILE_TEXT[role]);
+  const go = cut(start);
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>${GO.escape}</button><button type="button" data-again>${GO.again}</button>`;
-  stage.next = start;
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', start);
-  stage.actions.querySelector('[data-again]')!.addEventListener('click', again);
+  stage.next = go;
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', go);
+  stage.actions.querySelector('[data-again]')!.addEventListener('click', cut(again));
 };
 
 /** One of the promotion's tiles: its picture, its name and a line under it. */

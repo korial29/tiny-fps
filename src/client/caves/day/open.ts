@@ -1,5 +1,5 @@
 // The canyon he comes out in, under the open sky: rocks over its rim, creepers and roots down its walls and down the
-// great shaft's hole, clouds; and past it the clearing (glade.ts).
+// great shaft's hole, clouds; and past it the gorge (gorge.ts) and the clearing (glade.ts).
 import { hash } from '../../../shared/caves/layout';
 import { HALLS, HOLES } from '../../../shared/caves/map.data';
 import type { Vec3 } from '../../mesh';
@@ -13,6 +13,7 @@ import type { SpotAt } from '../dress/spot';
 import { noise3 } from '../skin';
 import { MOUTH, RIM_ROCKS, SKY } from './data';
 import { glade } from './glade';
+import { gorge } from './gorge';
 import { creeper, fern, taproot, tuft } from './plants';
 
 /** Round `mid`, the rock met the way `a` round it. */
@@ -107,5 +108,6 @@ export function* open(
     crag(far.big, [x, y - 0.5 * r, z], r, 1.7 * r, slot('rock'), 1.25, 0.5);
   }
   yield;
+  yield* gorge(spot, slot);
   yield* glade(spot, slot);
 }

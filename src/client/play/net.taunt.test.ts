@@ -59,3 +59,35 @@ describe('the Hunter lines\u2019 sprite', () => {
     expect(rosters([ROLE.MARINE], [ROLE.MARINE, ROLE.HUNTER])).toEqual([[HUNTER_SPRITE]]);
   });
 });
+
+describe('a kill in the caves', () => {
+  /** What the page is told and says of the own kill on the map `def`. */
+  const told = (def: object) => {
+    const [feed, fragged, frags, taunt, say] = Array.from({ length: 5 }, () => vi.fn());
+    const parts: Record<string, unknown> = {
+      world: { def },
+      hud: { feed, fragged, frags, hit: vi.fn() },
+      taunts: { frag: taunt },
+      announcer: { frag: () => 0 },
+      audio: { say, play: vi.fn() },
+      tell: vi.fn(),
+    };
+    createNet(
+      {
+        you: { id: 1, team: 0 },
+        names: new Map(),
+        roster: [],
+        teams: new Map(),
+      } as unknown as NetState,
+      new Proxy({} as NetDeps, {
+        get: (_, key) => (key in parts ? parts[key as string] : key === 'xp' ? undefined : any()),
+      }),
+    )({ data: JSON.stringify({ t: 'frag', by: 1, who: 2, how: 0, n: 1 }) } as MessageEvent);
+    return [feed, fragged, frags, taunt, say].map(f => f.mock.calls.length);
+  };
+
+  it('is told by no line, no banner and no voice (the user, 2026-12-29)', () => {
+    expect(told({ ...ROOFTOPS, caves: {} })).toEqual([0, 0, 0, 0, 0]);
+    expect(told(ROOFTOPS)).toEqual([1, 1, 1, 1, 1]);
+  });
+});

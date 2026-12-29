@@ -1,9 +1,11 @@
 // The caves' places (places.ts) against their rock (layout.ts): each on what it says, no lair seen from where he
 // wakes it, the fights apart, and the brood's ways to him over the bots' mesh.
 import { describe, expect, it } from 'vitest';
-import { PLAYER_H, PLAYER_R } from '../constants/core';
+import { cleared } from '../../../test/caves';
+import { PLAYER_H, PLAYER_R, SWIM_DEPTH } from '../constants/core';
 import { AT_ONCE, BROOD_UP, CAVES_FIELD, LAIN } from './data';
 import { CAVES } from './level';
+import { SWUM } from './drowned.data';
 import { carving, spanAt } from './layout';
 import { CAVES_PLACES } from './places';
 import { PART } from './types';
@@ -13,10 +15,12 @@ import type { Nav } from '../nav';
 import { locate } from '../nav/locate';
 import { wallGap } from '../physics/probe';
 import { clear } from '../physics/collision';
+import { waterAt } from '../water/pools';
 import { build, hidden } from '../world';
 
 const { parts, finds, ambushes, scenes, exit } = CAVES_PLACES;
-const w = build(CAVES);
+// With the wall of eggs down: how it shuts the nest is room/caves/eggs.test.ts.
+const w = cleared(build(CAVES));
 const [mesh, climbs] = [navOf(w), navOf(w, true)];
 const TOWARD_SIDE = (yaw: number) => {
   const [x, z] = [-Math.sin(yaw), -Math.cos(yaw)];
@@ -34,8 +38,17 @@ const stands = (p: readonly number[]) => {
 const WAY: { at: Vec3; run: number }[] = [];
 {
   let [a, run] = [at3(parts[0].back), 0];
-  for (const to of [...parts.slice(1).map(p => at3(p.back)), parts[PART.ASCENT].goal]) {
-    for (const s of path(mesh, w, a, to)) {
+  const swum = SWUM.map(to => ({ to: [...to] as Vec3, leg: undefined }));
+  for (const [i, to] of [
+    ...parts.slice(1).map(p => at3(p.back)),
+    parts[PART.ASCENT].goal,
+  ].entries()) {
+    // To the crystals under the water, where the bots have no way.
+    const ways =
+      i + 1 === PART.CRYSTALS
+        ? [...path(mesh, w, a, swum[0].to), ...swum, ...path(mesh, w, swum.at(-1)!.to, to)]
+        : path(mesh, w, a, to);
+    for (const s of ways) {
       const len = Math.hypot(s.to[0] - a[0], s.to[2] - a[2]);
       for (let d = 0; d < len; d += 0.25) {
         const [x, z] = [0, 2].map(k => a[k] + ((s.to[k] - a[k]) * d) / len);
@@ -129,16 +142,17 @@ describe('the caves: the places', () => {
     }
   });
 
-  it('shuts the nest: nobody goes round its fights’ zones nor their gate', () => {
-    const held = ambushes.filter(a => a.hold);
+  it('shuts the nest: nobody goes round its fights’ zones nor its wall of eggs', () => {
+    const held = ambushes.filter(a => a.part === PART.NEST);
     expect(new Set(held.map(a => a.kind))).toEqual(new Set(['crawler', 'zombie']));
-    expect(held.every(a => a.part === PART.NEST)).toBe(true);
+    const { gate, part } = CAVES_PLACES.wall!;
+    expect(part).toBe(PART.NEST);
     const door = parts[PART.ASCENT].back;
-    for (const { on, gate } of held) {
-      const { min, max } = gate!;
+    for (const { on } of held) {
+      const { min, max } = gate;
       expect(max[1] - min[1]).toBeGreaterThanOrEqual(2);
       expect(Math.min(max[0] - min[0], max[2] - min[2])).toBeGreaterThanOrEqual(0.6);
-      for (const z of [on, gate!]) {
+      for (const z of [on, gate]) {
         // The floors he gets to with the zone's own taken out.
         const [from] = locate(mesh, w, at3(parts[PART.NEST].back));
         const seen = new Set([from]);
@@ -242,21 +256,36 @@ const floorOf = (nav: Nav, i: number) => {
 };
 
 describe('the caves: the brood’s ways', () => {
-  const his = reach(mesh, at3(parts[0].back));
+  // His floors before the drowned tunnel and after it: none of the brood swims through.
+  const sides = (nav: Nav) =>
+    [parts[PART.PIT], parts[PART.CRYSTALS]].map(p => reach(nav, at3(p.back)));
+
+  it('ends at the water, on both its sides', () => {
+    const [before, after] = sides(climbs);
+    expect([...before].filter(i => after.has(i))).toEqual([]);
+    for (const { q, y } of mesh.polys) {
+      const level = waterAt(CAVES, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2) ?? -Infinity;
+      expect(y).toBeGreaterThanOrEqual(level - SWIM_DEPTH);
+    }
+  });
 
   it('lets him leave every floor he comes to, for the daylight', () => {
-    const home = reach(mesh, parts[PART.ASCENT].goal, true);
-    expect([...his].filter(i => !home.has(i)).map(i => floorOf(mesh, i))).toEqual([]);
+    const homes = [[...SWUM[0]] as Vec3, parts[PART.ASCENT].goal].map(p => reach(mesh, p, true));
+    sides(mesh).forEach((his, k) => {
+      expect([...his].filter(i => !homes[k].has(i)).map(i => floorOf(mesh, i))).toEqual([]);
+    });
   });
 
   it.each([
     ['walking', mesh],
     ['climbing', climbs],
   ])('takes every floor lair, %s, to every floor he stands on', (_, nav) => {
-    const mine = reach(nav, at3(parts[0].back));
+    const both = sides(nav);
     for (const { lairs } of ambushes) {
       for (const { at } of lairs.filter(l => l.on === 'floor')) {
         const from = reach(nav, at);
+        const mine = both.find(s => s.has(locate(nav, w, at)[0])) ?? [];
+        expect([...mine].length, `${at}`).toBeGreaterThan(100);
         expect(
           [...mine].filter(i => !from.has(i)).map(i => floorOf(nav, i)),
           `${at}`,

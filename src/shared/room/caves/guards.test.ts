@@ -1,0 +1,101 @@
+// The Dictator's guards before the ship (docs/CAVES.md "The way out"; the user, 2026-12-29: "we fight them, then the ship").
+import { describe, expect, it } from 'vitest';
+import { across, act, ambush, caves, die, walk } from '../../../../test/caves';
+import { AT_ONCE, GUARD, SCENE_TICKS } from '../../caves/data';
+import { PART } from '../../caves/types';
+import type { Lair, SceneDef } from '../../caves/types';
+import { ROLE } from '../../kit';
+import type { Room } from '../../room';
+import { isGuard } from '../../survival/crawler/kits';
+import type { Player } from '../shared';
+
+const at = (x: number, z: number): Lair => ({ at: [x, 1, z], yaw: 0, on: 'floor' });
+const threat: SceneDef = {
+  kind: 'threat',
+  part: PART.ASCENT,
+  on: across(-39),
+  path: [[0, 1, -44]],
+  camera: { at: [0, 3, -30], to: [0, 1, -44] },
+  back: [5, 1, -25, 0],
+};
+const clearing = () =>
+  caves(
+    {
+      scenes: [threat],
+      call: across(-29),
+      ambushes: [
+        ambush({
+          part: PART.ASCENT,
+          on: { min: [-50, 0, -50], max: [50, 5, -20] },
+          kind: 'guard',
+          count: 5,
+          lairs: [at(0, -44), at(8, -44), at(-8, -44)],
+          later: [at(40, -44)],
+        }),
+      ],
+    },
+    ROLE.MARINE,
+    { escapeStep: PART.ASCENT },
+  );
+const guards = (room: Room): Player[] =>
+  room.players().filter(p => isGuard(p.info) && !p.state.down);
+const pass = (room: Room, man: Player): void => {
+  // To its end, and the tick after it.
+  for (let k = 0; k <= SCENE_TICKS.threat; k++) {
+    act(room, man);
+  }
+};
+
+describe("the Dictator's guards", () => {
+  it('come after their scene alone, three at once, a rifle in hand and no grenade', () => {
+    const { room, man } = clearing();
+    walk(room, man, -22);
+    expect(guards(room)).toHaveLength(0);
+    walk(room, man, -35);
+    expect(room.world.caves!.scene).toBe(0);
+    expect(guards(room)).toHaveLength(0);
+    pass(room, man);
+    const up = guards(room);
+    expect(up).toHaveLength(AT_ONCE.marine.guard);
+    for (const { state } of up) {
+      expect(state.hp).toBe(GUARD.hp);
+      expect(state.rifle).toBeGreaterThan(0);
+      expect(state.nades).toBe(0);
+    }
+  });
+
+  it('keep the ship away until the last of them is down', () => {
+    const { room, man } = clearing();
+    walk(room, man, -22);
+    walk(room, man, -35);
+    pass(room, man);
+    expect(room.world.caves).toMatchObject({ called: true, came: 0 });
+    let fallen = 0;
+    for (let k = 0; k < 600 && room.world.caves!.came === 0; k++) {
+      man.state.hp = 8;
+      const [g] = guards(room);
+      if (g) {
+        // The next comes in from out of his sight, not where the scene had them.
+        expect(fallen < 3 || g.state.x > 20).toBe(true);
+        room.harm(g, Infinity);
+        fallen++;
+      }
+      act(room, man);
+    }
+    expect(fallen).toBe(5);
+    expect(room.world.caves!.came).toBeGreaterThan(0);
+  });
+
+  it('are all back after a death, without the scene, before he is from its place', () => {
+    const { room, man } = clearing();
+    walk(room, man, -35);
+    pass(room, man);
+    room.harm(guards(room)[0], Infinity);
+    die(room, man);
+    expect(room.world.caves!.scene).toBe(-1);
+    expect(Math.abs(man.state.x - 5) + Math.abs(man.state.z + 25)).toBeLessThan(1);
+    act(room, man);
+    expect(guards(room)).toHaveLength(3);
+    expect(room.world.caves!.came).toBe(0);
+  });
+});

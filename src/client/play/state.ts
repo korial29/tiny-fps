@@ -42,6 +42,8 @@ export interface Match extends NetState {
   progress: (step: number) => void;
   /** What the loading bar still waits for (loads.ts). */
   loads: Loads;
+  /** The render mode's chunk, which the pictures drawn at load wait for. */
+  style: Loads;
   overture: Overture | undefined;
   world: ReturnType<typeof build>;
   rd: Renderer | undefined;
@@ -54,8 +56,8 @@ export interface Match extends NetState {
   lists: Parameters<typeof ctfOf>[3];
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];
-  /** The caves' objective and hint this frame (hud/caves/), and their scenes (caves/scene.ts); absent on every other map. */
-  coach?: () => string | undefined;
+  /** The caves' call to the ship, looked at each frame (caves/call.ts), and their scenes (caves/scene.ts); absent on every other map. */
+  radioed?: () => void;
   stage?: Stage;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;

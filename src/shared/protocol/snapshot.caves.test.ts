@@ -24,8 +24,9 @@ const caves: CavesWire = {
   found: 3,
   taken: 0x80000001,
   done: 0xffffffff,
-  held: true,
+  eggs: [7, 0, 3, 6, 1, 7],
   called: true,
+  came: 599,
   scene: 2,
   t: 479,
   diver: 12,
@@ -49,7 +50,7 @@ describe('snapshot: the caves', () => {
       expect(plain).not.toHaveProperty('caves');
       for (const w of [
         caves,
-        { ...caves, part: 0 as const, found: 0, taken: 0, held: false, scene: -1, t: 0 },
+        { ...caves, part: 0 as const, found: 0, taken: 0, eggs: [], scene: -1, t: 0 },
       ]) {
         const got = decodeSnapshot(encodeSnapshot(frame({ ...part, caves: w })))!;
         expect(got).toEqual({ ...plain, caves: w });

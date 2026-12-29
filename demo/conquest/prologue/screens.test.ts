@@ -15,10 +15,9 @@ afterEach(unstub);
 
 /** A chapter shown to `role`. */
 const show = (on: ReturnType<typeof stand>, chapter: Chapter, role: number) => {
-  const [onward, skip] = [vi.fn(), vi.fn()];
-  const may = chapter == 'welcome' ? undefined : skip;
-  chapterScreen(on.stage, chapter, role, on.narrator, onward, may);
-  return { ...on, onward, skip };
+  const onward = vi.fn();
+  chapterScreen(on.stage, chapter, role, on.narrator, onward);
+  return { ...on, onward };
 };
 /** The same at once, on the fake sound. */
 const open = (chapter: Chapter) => show(stand('intro'), chapter, FACTIONS[0]);
@@ -51,14 +50,13 @@ describe('the prologue', () => {
     }
   });
 
-  it('goes on by its button or a press, and skips to the map only where it may', () => {
+  it('goes on by its button or a press, its one way: no skipping the story (the user, 2026-12-29)', () => {
     for (const chapter of CHAPTERS) {
-      const { stage, onward, skip } = open(chapter);
+      const { stage, onward } = open(chapter);
       stage.actions.querySelector<HTMLButtonElement>('[data-go]')!.click();
       stage.next!();
       expect(onward).toHaveBeenCalledTimes(2);
-      stage.actions.querySelector<HTMLButtonElement>('[data-skip]')?.click();
-      expect(skip).toHaveBeenCalledTimes(chapter == 'welcome' ? 0 : 1);
+      expect(stage.actions.querySelectorAll('button')).toHaveLength(1);
       stage.destroy();
     }
   });
@@ -90,7 +88,7 @@ describe('the prologue read aloud (the user, 2026-12-28)', () => {
     }
   });
 
-  it('is cut by every way out: on, a press, skip, and the scene gone', async () => {
+  it('is cut by every way out: on, a press, and the scene gone', async () => {
     const click = (o: ReturnType<typeof open>, way: string) =>
       o.stage.actions.querySelector<HTMLButtonElement>(`[data-${way}]`)!.click();
     const ways: ((o: ReturnType<typeof open>) => void)[] = [
@@ -99,8 +97,7 @@ describe('the prologue read aloud (the user, 2026-12-28)', () => {
       o => o.stage.destroy(),
     ];
     for (const chapter of CHAPTERS) {
-      const skips = chapter == 'welcome' ? [] : [(o: ReturnType<typeof open>) => click(o, 'skip')];
-      for (const way of [...ways, ...skips]) {
+      for (const way of ways) {
         const o = await heard(chapter, FACTIONS[0]);
         frames(1);
         expect(o.sources[0].stopped).toBe(false);

@@ -4,18 +4,12 @@ import type { BroodSight } from '../../bot/caves/types';
 import { ALOFT } from '../../caves/data';
 import type { Room } from '../../room';
 import { XENOS } from '../../survival';
-import { isCrawler, isZombie } from '../../survival/crawler/kits';
 import { NOBODY } from '../../types';
 import type { Player } from '../shared';
 
-/** A xenomorph of the brood, up: the crawlers and the zombies keep to the floor. */
+/** A xenomorph of the brood, up: the crawlers, the zombies and the guards keep to the floor. */
 const climber = (p: Player): boolean =>
-  !!p.bot &&
-  p.info.team === XENOS &&
-  !p.state.down &&
-  !p.grave &&
-  !isCrawler(p.info) &&
-  !isZombie(p.info);
+  !!p.bot && p.info.team === XENOS && !p.state.down && !p.grave && !p.info.kind;
 
 /** Sight.brood of `p`, asked as each of the bots thinks: what those before it began this tick counts. */
 export const broodSight = (

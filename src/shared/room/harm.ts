@@ -14,6 +14,7 @@ import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
+import { squashed } from './caves/squashed';
 import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
@@ -194,7 +195,10 @@ export const harming = {
     back = false,
     arm?: number,
   ): boolean {
-    const whole = this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
+    // In the caves any shot kills a crawler, whatever the weapon and its share (the user, 2026-12-29).
+    const whole = squashed(this, foe)
+      ? foe.state.hp
+      : this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
     return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 
@@ -232,6 +236,9 @@ export const harming = {
     // A crawler's latch: nothing saves the man, nothing hurts the crawler (survival/crawler/).
     if (shielded(this, foe, hp)) {
       return false;
+    }
+    if (by && hp > 0 && squashed(this, foe)) {
+      hp = Math.max(hp, foe.state.hp);
     }
     // The Dictator leaves a red time between two of his blows (room/boss.ts).
     if (!bossLands(this, by, foe, hp)) {

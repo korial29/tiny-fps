@@ -138,6 +138,12 @@ export const [PUNCH_HITS, PUNCH_STUN, PUNCH_MEMORY] = [2, 3, 180];
  * enemy whose katana or fists hit it loses ACID_HP.
  */
 export const XENO_HP = 12;
+/**
+ * The chance that an assault rifle round which wounds a xeno at an arm (burstOf()) bursts that arm off it
+ * while it lives, once a life (the user, 2026-12-29; room/maim.ts). Looks only. One rifle emptied at the
+ * chest does it to about six survival xenos in ten, and to eight of the class's in ten.
+ */
+export const ARM_BURST = 0.25;
 export const CLING_FACING = 0.6;
 export const CLING_HOLD = 0.4;
 export const CLING_LEAP = 10;

@@ -169,3 +169,18 @@ def welcome_hyoko():
 def welcome_krigare():
     """Torgrim's welcome, the user's own too (2026-12-28), smooth as Tsurara's and brought down like it."""
     return given('conquest-art/welcome-krigare-given-2026-12-28/welcome', hue=1.8, area=0.35)
+
+def exile_terran():
+    """The exile before the caves: the Dictator's guards push the prisoner into the chasm (the user's Gemini,
+    2026-12-29). Smooth as welcome_hyoko() and brought down like it; the three share one scenery."""
+    return given('conquest-art/exile-terran-given-2026-12-29/exile', hue=1.8, area=0.35)
+
+
+def exile_hyoko():
+    """The exile, a Hyoko archer falling (2026-12-29)."""
+    return given('conquest-art/exile-hyoko-given-2026-12-29/exile', hue=1.8, area=0.35)
+
+
+def exile_krigare():
+    """The exile, a Krigare hunter falling (2026-12-29)."""
+    return given('conquest-art/exile-krigare-given-2026-12-29/exile', hue=1.8, area=0.35)

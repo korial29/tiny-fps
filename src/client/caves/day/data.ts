@@ -2,7 +2,9 @@
 // rock, and the canyon he comes out in. Drawn only; metres.
 import { CAVES } from '../../../shared/caves/level';
 import { HALLS, HOLES } from '../../../shared/caves/map.data';
+import { GLADE } from '../../../shared/caves/outside.data';
 import type { Vec3 } from '../../mesh';
+import { WATER_BEAMS } from '../dive/data';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const { shaft, canyon, glade } = HALLS;
@@ -11,14 +13,17 @@ const { shaft, canyon, glade } = HALLS;
 export const outOf = (x: number, z: number): number =>
   Math.hypot((x - glade.at[0]) / glade.r[0], (z - glade.at[1]) / glade.r[1]);
 
-/** Whether a place is in the clearing, its cliffs with it: no cave any more, nothing of one drips or lies there. */
-export const inGlade = ([x, y, z]: Vec3): boolean =>
-  y > 33.4 && x > canyon.at[0] + canyon.r[0] && outOf(x, z) < SUNNY;
+/** The first metres east with no cave this high: past `x` all of the air over `y` is the gorge's or the clearing's. */
+export const OUT = { x: 26, y: 33.4 } as const;
 
-/** How near the daylight a place is, 0 to 1: up the great shaft, then along the last way, whole in the canyon and the clearing. */
+/** Whether a place is past the canyon, under the open sky, its cliffs with it: no cave any more, nothing of one drips or lies there. */
+export const outdoors = ([x, y, z]: Vec3): boolean =>
+  y > OUT.y && (x > OUT.x || (x > canyon.at[0] + canyon.r[0] && z > 44));
+
+/** How near the daylight a place is, 0 to 1: up the great shaft, then along the last way, whole in the canyon, the gorge and the clearing. */
 export const dayOf = ([x, y, z]: Vec3): number => {
   if (y > 33.4) {
-    if (inGlade([x, y, z])) {
+    if (outdoors([x, y, z])) {
       return 1;
     }
     const [dx, dz] = [
@@ -52,6 +57,8 @@ export interface Shaft {
   gain: number;
   dust: number;
   back: { range: number; color: Vec3 };
+  /** The beam's own colour, the sun's (BEAM.color) without one. */
+  color?: Vec3;
 }
 const [pit, sky] = HOLES;
 const { dir } = CAVES.sun;
@@ -73,6 +80,8 @@ export const SHAFTS: readonly Shaft[] = [
     },
     ...{ gain: 1.3, dust: 34, back: { range: 18, color: [0.8, 0.68, 0.5] } },
   },
+  // No sun's: the crystals' light through the water (dive/data.ts). rays.ts gives the sun to the first two alone.
+  ...WATER_BEAMS.map(b => ({ ...b, lean, gain: 0 })),
 ];
 /**
  * Where the shadow map has a say (rays.ts cvu(), sight/sun.ts): in the great shaft and the canyon, which nobody sees from a floor under
@@ -83,13 +92,15 @@ export const SUNLIT = { eye: 15, low: 19 } as const;
 export const EXPOSURE = { from: 0.8, over: 1.15 } as const;
 /** The beams' colour, and what is left of one at its foot. */
 export const BEAM = { color: [1, 0.87, 0.62], foot: 0.5 } as const;
-/** How far out of its middle the clearing's day goes (outOf()): past its cliffs' face, short of the great shaft's walls. */
-export const SUNNY = 1.1;
-/** Where the open sun falls, but for the shadows in it: over the canyon's floor `y` in its box, in the clearing's oval, and over the rock's rim. */
+const [WEST, EAST] = [canyon.at[0] - canyon.r[0] - 2.4, OUT.x + 1];
+/**
+ * Where the open sun falls, but for the shadows in it: over the canyon's floor `y` in its box, which goes on east to where all is
+ * outdoors (OUT), and over the rock's rim.
+ */
 export const OPEN = {
-  at: canyon.at,
-  r: [canyon.r[0] + 2.4, canyon.r[1] + 2.4],
-  y: canyon.y - 1,
+  at: [(WEST + EAST) / 2, canyon.at[1]],
+  r: [(EAST - WEST) / 2, canyon.r[1] + 2.4],
+  y: OUT.y,
   rim: 42.8,
 } as const;
 
@@ -130,8 +141,8 @@ export const RIM_ROCKS = [
  * up), its rows and columns, its colours from the rim up, its clouds' lit and shaded ones, and the way to its sun.
  */
 export const SKY = {
-  at: [28, 34, 48] as Vec3,
-  r: 112,
+  at: [80, 34, 49] as Vec3,
+  r: 130,
   low: 8,
   rows: 22,
   cols: 72,
@@ -144,22 +155,28 @@ export const SKY = {
 } as const;
 
 /**
- * The day's own lights, on as he nears it (dayOf()): the open sky's from the middle of the canyon, the sun's from over
- * its rim; on his way through the canyon's mouth (x, DAYBREAK) they go over to the clearing's, `then`.
+ * The day's own lights, on as he nears it (dayOf()): the open sky's from the middle of the canyon, the sun's from over its rim.
+ * On his way through the canyon's mouth (x, DAYBREAK) they go over to those of the gorge, which keep over him (`over`: metres
+ * from his eye), and as he comes into the clearing to its own, `then`.
  */
 export const DAYLIGHTS: readonly {
   p: Vec3;
   range: number;
+  over: { p: Vec3; range: number };
   then: { p: Vec3; range: number };
   color: Vec3;
 }[] = [
   {
-    ...{ p: [4, 41.5, 52], range: 24, then: { p: [38, 47, 50], range: 44 } },
+    ...{ p: [4, 41.5, 52], range: 24, over: { p: [2, 11, 1], range: 34 } },
+    then: { p: [GLADE[0] - 3, 47, GLADE[1]], range: 44 },
     color: [0.85, 1, 1.2],
   },
   {
-    ...{ p: [-3, 50, 55], range: 34, then: { p: [24, 62, 60], range: 66 } },
+    ...{ p: [-3, 50, 55], range: 34, over: { p: [-9, 20, 6], range: 48 } },
+    then: { p: [GLADE[0] - 17, 62, GLADE[1] + 10], range: 66 },
     color: [2.6, 2.15, 1.5],
   },
 ];
 export const DAYBREAK = [10, 24] as const;
+/** How far out of the clearing's middle (outOf()) its own lights start to take over, and have. */
+export const CLEARS = [1.45, 0.75] as const;

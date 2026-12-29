@@ -54,7 +54,16 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // 2026-12-29: fewer mushrooms at the fainter glows of the marine's ledge (4 908 300 before).
   // Then 2 940 fewer, with the places of the scenes and the waves, which nothing grows on (4 895 358 before). What the rock
   // hides of all this is not drawn (client/caves/sight/): 0.15 to 0.75 million of them a frame.
-  caves: { all: 4892418, detail: 0 },
+  // Then 4 892 418 -> 4 896 537: the nest's pillar off the line from its entrance to the wall of eggs, a glow behind the wall
+  // (the user, 2026-12-29). The eggs themselves are in the store (client/caves/eggs/), not counted here.
+  // Then 4 896 537 -> 4 918 908: the lights that show the way on, some of them groves of caps, and the tall crystals by the
+  // ramp out of the crystals (the user, 2026-12-29: no mark, no arrow).
+  // Then 4 918 908 -> 5 851 827 (the user, 2026-12-29: "an outdoor passage before arriving in the clearing"): the gorge's 118 m of
+  // cliffs, the trees, creepers and ferns over and down them, its water, the clearing's cover. At most 0.8 million are drawn from any one place.
+  // Then 5 851 827 -> 6 633 897 (the user, 2026-12-29: "a passage under the water in a tunnel, with crystals, a very beautiful
+  // passage"): the pool, the 87 m of tunnel, the drowned chamber and the well, their crystals, weed and anemones. Still at most
+  // 0.8 million drawn from any one place.
+  caves: { all: 6633897, detail: 0 },
 };
 
 /**

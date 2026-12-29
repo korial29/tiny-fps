@@ -2,8 +2,11 @@
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
 import { SCENE_TICKS, SKIP_AFTER } from '../caves/data';
+import { comes, open } from '../caves/land';
 import { frozen, has, inZone, plus } from '../caves/state';
+import type { Caves } from '../caves/match';
 import { PART } from '../caves/types';
+import type { SceneDef } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
 import { isZombie } from '../survival/crawler/kits';
@@ -12,6 +15,7 @@ import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
 import { alive, broodOf, enter, spare } from './caves/body';
 import { roused, sting, vacant, wake } from './caves/lairs';
+import { quell } from './caves/eggs';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
 import type { ServerText } from '../protocol/text';
@@ -131,13 +135,18 @@ const recall = (room: Room, man: Player): void => {
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
-  const { kind, lairs } = caves.state.def.ambushes[i];
-  const p = enter(room, kind, lairs[k % lairs.length], k);
+  const { kind, lairs, later } = caves.state.def.ambushes[i];
+  const from = later && !caves.runs[i].fresh ? later : lairs;
+  const p = enter(room, kind, from[k % from.length], k);
   if (p) {
     caves.owner.set(p.info.id, i);
   }
   return p;
 };
+
+/** Whether each scene of `kind` has been played, none there included. */
+const told = ({ state, played }: Caves, kind: SceneDef['kind']): boolean =>
+  state.def.scenes.every((s, i) => s.kind !== kind || has(played, i));
 
 /** The ambushes whose zone he steps into start, those under way send their next, and one all dead is over. */
 const spring = (room: Room, man: PlayerState): void => {
@@ -149,8 +158,10 @@ const spring = (room: Room, man: PlayerState): void => {
     if (has(state.done, i)) {
       return;
     }
-    if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
-      Object.assign(run, { on: true, sent: 0, next: room.ticks });
+    // The guards wait for their scene.
+    const due = a.kind !== 'guard' || told(caves, 'threat');
+    if (!run.on && due && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
+      Object.assign(run, { on: true, sent: 0, next: room.ticks, fresh: true });
     }
     if (!run.on) {
       const k = a.part <= state.part ? vacant(caves, i, man) : -1;
@@ -177,28 +188,30 @@ const spring = (room: Room, man: PlayerState): void => {
       run.next = room.ticks + Math.round(a.every * TICK_HZ);
       run.sent++;
     }
+    run.fresh = false;
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
     }
   });
   sting(room, caves);
-  state.held = runs.some((r, i) => r.on && !!state.def.ambushes[i].hold && !has(state.done, i));
   if (came) {
     room.roster();
   }
 };
 
-/** The next scene whose zone he steps into starts: each once a match. */
+/** The next scene whose zone he steps into starts: each once a match. `leave` is board()'s alone, which waits for the ship. */
 const stage = (room: Room, man: PlayerState): void => {
   const caves = room.ctf.caves!;
   const { state } = caves;
   const k = state.def.scenes.findIndex(
-    (c, i) => !has(caves.played, i) && c.part <= state.part && inZone(c.on, man),
+    (c, i) =>
+      c.kind !== 'leave' && !has(caves.played, i) && c.part <= state.part && inZone(c.on, man),
   );
   if (k >= 0) {
     cut(room);
     state.scene = k;
     caves.played = plus(caves.played, k);
+    state.back = state.def.scenes[k].back ?? state.back;
   }
 };
 
@@ -211,7 +224,7 @@ const board = (room: Room, man: Player): void => {
   const { state } = caves;
   dismiss(room, broodOf(room));
   caves.forget();
-  [room.balls, state.held] = [[], false];
+  room.balls = [];
   room.roster();
   man.conn.send(JSON.stringify({ t: 'aboard' } satisfies ServerText));
   cut(room);
@@ -235,6 +248,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (!man || room.ctf.survived) {
     return;
   }
+  comes(room.world);
   warn(room, players);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
@@ -250,7 +264,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (man.state.down || man.state.lock) {
     return;
   }
-  if (state.part === PART.ASCENT && inZone(state.def.exit, man.state)) {
+  if (state.part === PART.ASCENT && open(state) && inZone(state.def.exit, man.state)) {
     board(room, man);
     return;
   }
@@ -260,6 +274,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   }
   // A cinematic comes before what it shows.
   if (!frozen(state)) {
+    quell(room);
     const gone = stray(room, man.state);
     if (gone.length) {
       dismiss(room, gone);

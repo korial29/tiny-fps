@@ -421,6 +421,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       emit(said);
     }
   };
+  if (opts.goal === 'escape') {
+    // The caves start in the game, with no menu (the user, 2026-12-29): the click that led here is the gesture, as Start's below.
+    Promise.resolve(container.requestPointerLock?.()).catch(() => {});
+  }
   const lobby = opts.cast
     ? createLobby(
         container,

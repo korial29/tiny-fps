@@ -204,7 +204,10 @@ export const play = (
   // The theme is the overture's until the player is in the game: one theme, not two out of step.
   audio.hold(!!overture?.live);
   hud.mute(audio.muted);
-  hud.frags(0);
+  // The caves count no kills (docs/CAVES.md).
+  if (!world.def.caves) {
+    hud.frags(0);
+  }
   hud.visor(!!world.def.helmets);
   const ctl = createInput(
     canvas,

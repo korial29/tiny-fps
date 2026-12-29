@@ -511,7 +511,7 @@ export const createNet = (
       // The xeno breathes no air: no helmet, so no visor round its view (the user, 2026-11-16).
       hud.visor(!!world.def.helmets && !kit.xeno);
       // No map to pick in the game's menu (the user, 2026-11-13): it is the join page's choice.
-      count.textContent = `Players: ${st.roster.length}`;
+      count.textContent = world.def.caves ? '' : `Players: ${st.roster.length}`;
     } else if (m?.t == 'frag') {
       const who = (id: number): [string, number] => [
         st.names.get(id) ?? 'Someone',

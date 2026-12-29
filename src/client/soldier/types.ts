@@ -252,6 +252,8 @@ export interface Runner {
   held?: Vec3[];
   /** Where that prey is, as its eyes follow him (feast/glare.ts). */
   eyed?: Vec3;
+  /** The arm a xeno lives without, burst by the rifle, and lies without once down (ragdoll/arm.ts). */
+  arm?: Piece;
   /** Seconds since a kusarigama's chain let go of him: its sickle's cut is steel's (limbs.ts). */
   pulled?: number;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */

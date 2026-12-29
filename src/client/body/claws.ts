@@ -3,6 +3,7 @@
 // a jump of up to 32 degrees at a claw's tip on a hand that is always in sight. These are built
 // once at a few curls instead, then blended each frame, each digit at a curl of its own: smooth, and
 // no hand built in a match. Every curl gives the same vertices in the same order.
+import { LIMB } from '../../shared/types';
 import { CHITIN_X } from '../xeno/data/common';
 import { GUARD_FAN } from '../xeno/swipe/data';
 import type { Vec3 } from '../mesh';
@@ -136,7 +137,7 @@ const weigh = (curl: number, d: number) => {
 /**
  * Both own hands of the xeno on the wrists of `s`, left then right: closed `curls` and what each
  * digit adds (`digits`, index to little then the thumb), up to RAKE; the right's claws fanned out
- * `splay` of the way to GUARD_FAN, as before (the left's never were).
+ * `splay` of the way to GUARD_FAN, as before (the left's never were). `off` is the LIMB of an arm burst.
  */
 export const ownClaws = (
   out: Out,
@@ -144,12 +145,16 @@ export const ownClaws = (
   curls: readonly number[],
   digits: readonly (readonly number[])[],
   splay: number,
+  off: number = LIMB.NONE,
 ) => {
   const { n, of, look, by, share, fans } = blended();
   if (world.length < n * 6) {
     world = new Float64Array(n * 6);
   }
   for (let i = 0; i < 2; i++) {
+    if (off === (i ? LIMB.ARM_R : LIMB.ARM_L)) {
+      continue;
+    }
     const j = i ? J.HAND_R : J.HAND_L;
     const q = s.rot[j];
     const p = s.pos[j];

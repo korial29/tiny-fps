@@ -100,8 +100,8 @@ export interface CombatState {
   sparring: DuelOut;
   /** The `shots` of each other player at the last frame, and what the katana reads of him. */
   seen: Map<number, number>;
-  /** The health of each other player at the last frame, whether he was down, and his vertical speed. */
-  lives: Map<number, [number, boolean, number]>;
+  /** The health of each other player at the last frame, whether he was down, his vertical speed and the arm a rifle burst off him (armOff()). */
+  lives: Map<number, [number, boolean, number, number]>;
   blades: Map<number, Blade>;
   /** The own cuts started in the live steps since the last frame. */
   cuts: number[];
@@ -216,7 +216,7 @@ export const createState = (
       rate,
     },
     seen: new Map<number, number>(),
-    lives: new Map<number, [number, boolean, number]>(),
+    lives: new Map<number, [number, boolean, number, number]>(),
     blades: new Map<number, Blade>(),
     cuts: [],
     charges: new Map<number, number>(),

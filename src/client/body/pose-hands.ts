@@ -4,7 +4,7 @@ import { TAU, speedOf } from '../../shared/physics';
 import { strokeShare } from '../gait/moves';
 import { PUSH } from '../duel/own';
 import type { Hold } from '../duel/own';
-import { SIDE, blowOf, thrown } from '../gait/fists';
+import { SIDE, blowOf, clawSide, thrown } from '../gait/fists';
 import { frame, perp } from '../gait/maths';
 import { curlOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
@@ -235,7 +235,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // round from the side, a lunge goes further out.
   const jab = st.me ? thrown(st.me, st.xeno) : 0;
   const blow = st.me ? blowOf(st.me, st.xeno) : 0;
-  const strikes = sd == SIDE[blow];
+  const strikes = sd == ((st.xeno && st.me && clawSide(st.me)) || SIDE[blow]);
   const fist: Vec3 =
     blow == BLOW.HOOK
       ? [HOOK_X + HOOK_SWING * Math.sin(Math.PI * jab), HOOK_Y, HOOK_Z]
@@ -285,6 +285,10 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   if (raking) {
     if (!charged) {
+      if (sd == sw0.wasSide) {
+        // Its only arm: the swipe before is still coming back under this one.
+        h = kit.xeno.rakeAt(sw0.was, h, h, sd, st.clock - sw0.was);
+      }
       h = kit.xeno.rakeAt(now, h, h, sd, st.clock - sw0.t);
     }
     if (st.halt.left > 0 && sd == sw0.side) {

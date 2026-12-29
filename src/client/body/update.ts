@@ -4,6 +4,7 @@ import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { onChain } from '../../shared/ninja/grapple';
 import { speedOf, sprinting } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
+import { noted } from '../ragdoll/off';
 import { breaking, struggle } from '../duel/clinch';
 import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
@@ -62,6 +63,7 @@ export const updateOf =
     if (st.xeno) {
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
+      noted(p);
       kit.xeno.swipeOn(st.swipe, p, dt);
       const still =
         p.ground &&

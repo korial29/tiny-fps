@@ -39,6 +39,9 @@ import { clothOf, lighten, liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
+import { gash } from '../skin/gash';
+import { armOff } from '../ragdoll/off';
+import { LIMB } from '../../shared/types';
 import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND } from './fingers';
@@ -154,8 +157,12 @@ export const drawOf =
           colors[k] = CHITIN_X;
         }
       }
+      // A rifle's round burst an arm off it (ragdoll/arm.ts): its own view without it.
+      const arm = st.xeno && st.me ? armOff(st.me) : LIMB.NONE;
       const own = st.xeno
-        ? beast(2)
+        ? arm
+          ? gash(2, arm)[0]
+          : beast(2)
         : uniform
           ? kit.fatigues.body(2, st.build)
           : st.ninja
@@ -324,7 +331,7 @@ export const drawOf =
       if (st.xeno) {
         // The xeno's hands stay half open, its claws out: it rakes, it does not punch. Each digit
         // on its own, smooth (claws.ts), not in the grip's steps, which jerked them at rest.
-        ownClaws(out, s, st.curls, st.digits, st.splay);
+        ownClaws(out, s, st.curls, st.digits, st.splay, arm);
       } else {
         const g = stepped(st.steps, st.clock, [
           st.curls[0],

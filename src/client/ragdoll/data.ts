@@ -62,3 +62,8 @@ export const WAIT = 1500;
 
 /** No limit: the pelvis, the root, turns freely. */
 export const FREE: Limit = [-9, 9, -9, 9, -9, 9, -9, 9];
+
+/** Seconds a limb's stump spits sparks or blood, and drops a second. */
+export const [SPIT, SPITS] = [1, 12];
+/** The drops of a xeno's limb bursting, and how fast they fly, m/s. */
+export const [BURST_DROPS, BURST_SPRAY] = [40, 3];

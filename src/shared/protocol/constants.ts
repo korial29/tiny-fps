@@ -31,7 +31,7 @@
 //   (the stumble is a katana's shock). shots and hits are the wrapping counters of the shots fired
 //   and the hits landed (a plasma ball or a cut).
 //   swing: bits 0-5 the ticks left in the katana's swing, bits 6-7 the low two bits of its cut (CUT).
-//   lost: bits 0-2 the LIMB a katana's cut took off when it put him down (NONE once up), bit 3 the
+//   lost: bits 0-2 the LIMB a katana's cut took off when it put him down (once up NONE, or a living xeno's burst arm), bit 3 the
 //   high bit of the cut (a special), bits 6-7 the armour's low bits (its high ones are bits 4-5 of mag: SUPER_ARMOR at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`),
 //   or, with the katana in hand, which has none, bit 6 the next cut asked for (`chain`), and
 //   with no swing under way bits 0-5 the guard (`guard`);

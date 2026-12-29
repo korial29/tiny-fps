@@ -220,8 +220,11 @@ As built:
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too), a heavy
   armoured transport since 2026-12-29 (#1221): plates over a dark hull, four engines tilting in the yokes of its arms, a power
   plant on its back, a portal with rams at its stern. It has no skids: four big legs unfold from its flanks as it lands
-  (`legs.ts`, a pure function of how far out they are, 0 to 1, that both modes call; `LEGS_OUT` and `LEGS_TUCK` have their times),
-  their pieces the optional `EvacShip.legs`. `legs.test.ts` holds them clear of the hull, the engines and the ground. Krigare: an iron
+  (`legs.ts`, a pure function of the moment, `Gear`, that both modes call; `LEGS_OUT`, `LEGS_BEAR` and `LEGS_TUCK` have their times),
+  their pieces the optional `EvacShip.legs`. Each leg has its own time, its shin after its thigh, past its lock and back, by the
+  `TEMPER` in the ship's data. On the ground a foot stays where it stands, flat, while the hull rocks: each leg bends by what its own
+  corner does, and pushes down as the weight leaves it before it lets go. `legs.motion.test.ts` holds them clear of the hull, the
+  engines, the ramp and the ground over the whole of both modes' flights, and their feet from sliding. Krigare: an iron
   assault craft (`src/client/dropship/krigare/`): ram jaws, ember eyes, a reactor in a rib cage, hewn pods, four clawed legs with
   the same timing. All three are a `Kind` of `src/client/dropship/fleet.ts`: `fleetOf()` gives its builders and warm-ups for the
   tactics (only the Terrans' is wired there yet), `assemble.ts` the caves' ship with its bay (`terran.ts`, `krigare.ts`, `hyoko.ts`).
@@ -229,7 +232,7 @@ As built:
   mask of a nose, a long blade a side that carries the rotors in trunnions, four slim legs on the same timing; its test holds
   the pods clear of the blades and the hull through all their tilt. Only his faction's ship is built, in a lazy chunk, while the match loads.
 - The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
-  what is still, `placeMoving()` the ramp (0 to 1), the legs (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
+  what is still, `placeMoving()` the ramp (0 to 1), the legs (their `Gear`), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 - As laid out (`src/shared/caves/outside.data.ts`; the user, 2026-12-29: "an outdoor passage before arriving in the clearing"):
   the canyon opens east on a jungle gorge under the open sky, 118 m of it, 19 s of a marine's run and 15 of his sprint. It goes up

@@ -130,37 +130,45 @@ export const legPlaces = (j: Joints, temper: Temper, gear?: Gear): LegPlace[] =>
       const x = side * (hip[0] + thighL * Math.cos(a) + shinL * Math.cos(b));
       const y = hip[1] + thighL * Math.sin(a) + shinL * Math.sin(b);
       // Where that is over the ground: near it the foot reaches for its own place, level, and on it stays there.
-      const g = [0, 1, 2].map(k => hull.at[k] + r[k] * x + u[k] * y - f[k] * end);
-      const near = 1 - ease((g[1] - ankle[1]) / GROUND.near);
+      const from = hull.at;
+      const gy = from[1] + r[1] * x + u[1] * y - f[1] * end;
+      const near = 1 - ease((gy - ankle[1]) / GROUND.near);
       const flop = temper.trail * 4 * ks * (1 - ks);
       const [c, s] = [Math.cos(flop), Math.sin(flop)];
-      foot = [
-        [side * c, s, 0],
-        [-side * s, c, 0],
-        [0, 0, side],
-      ];
       if (near > 0) {
-        const d = [
-          mix(g[0], side * ankle[0], near) - hull.at[0],
-          Math.max(g[1], ankle[1]) - hull.at[1],
-          mix(g[2], end, near) - hull.at[2],
-        ];
-        const on = (v: Vec3) => v[0] * d[0] + v[1] * d[1] + v[2] * d[2];
-        const [tx, ty, dz] = [side * on(r), on(u), -on(f) - end];
-        const flat = Math.sqrt(shinL * shinL - dz * dz);
-        const [a1, b1] = bent(j, tx, ty, flat);
+        const gx = from[0] + r[0] * x + u[0] * y - f[0] * end;
+        const gz = from[2] + r[2] * x + u[2] * y - f[2] * end;
+        const dx = mix(gx, side * ankle[0], near) - from[0];
+        const dy = Math.max(gy, ankle[1]) - from[1];
+        const dz = mix(gz, end, near) - from[2];
+        const off = -(f[0] * dx + f[1] * dy + f[2] * dz) - end;
+        const flat = Math.sqrt(shinL * shinL - off * off);
+        const tx = side * (r[0] * dx + r[1] * dy + r[2] * dz);
+        const [a1, b1] = bent(j, tx, u[0] * dx + u[1] * dy + u[2] * dz, flat);
         a = a1;
-        // Its own angle before it leans by `dz`.
-        const down = -Math.hypot(flat * Math.sin(b1), dz);
+        // Its own angle before it leans by `off`.
+        const down = -Math.hypot(flat * Math.sin(b1), off);
         b = Math.atan2(down, flat * Math.cos(b1));
-        lean = Math.asin(dz / down);
-        const [fr, fu, ff] = basis(near * hull.yaw, near * hull.pitch, near * hull.roll);
-        // The ground's axes as the ship has them: its own turned back.
-        const seen = (k: number): Vec3 => [fr[k], fu[k], -ff[k]];
-        const [gx, gy, gz] = [seen(0), seen(1), seen(2)];
-        const turned = (p: Vec3) =>
-          [0, 1, 2].map(k => p[0] * gx[k] + p[1] * gy[k] + p[2] * gz[k]) as Vec3;
-        foot = [turned(foot[0]), turned(foot[1]), turned(foot[2])];
+        lean = Math.asin(off / down);
+        // On the ground it is turned as the ground is, whatever the hull does: the ship's axes turned back.
+        const [fr, fu, ff] =
+          near < 1 ? basis(near * hull.yaw, near * hull.pitch, near * hull.roll) : [r, u, f];
+        const turned = (p: number, q: number): Vec3 => [
+          p * fr[0] + q * fr[1],
+          p * fu[0] + q * fu[1],
+          -p * ff[0] - q * ff[1],
+        ];
+        foot = [
+          turned(side * c, s),
+          turned(-side * s, c),
+          [side * fr[2], side * fu[2], -side * ff[2]],
+        ];
+      } else {
+        foot = [
+          [side * c, s, 0],
+          [-side * s, c, 0],
+          [0, 0, side],
+        ];
       }
     }
     const kx = hip[0] + thighL * Math.cos(a);

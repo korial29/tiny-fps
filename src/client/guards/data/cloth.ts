@@ -39,8 +39,8 @@ const legs = (thigh: number, knee: number): Limb[] => [
   [J.THIGH_L, J.SHIN_L, thigh, knee],
   [J.SHIN_R, J.FOOT_R, knee, 0.115],
   [J.SHIN_L, J.FOOT_L, knee, 0.115],
-  [J.FOOT_R, J.TOE_R, 0.115, 0.08],
-  [J.FOOT_L, J.TOE_L, 0.115, 0.08],
+  [J.FOOT_R, J.TOE_R, 0.118, 0.1],
+  [J.FOOT_L, J.TOE_L, 0.118, 0.1],
 ];
 
 /** The cape, from the shoulders to the calves: from the scarf at its middle, over the collars of the pauldrons at its ends. */
@@ -65,8 +65,8 @@ const CAPE: Hung = {
     [J.THIGH_R, J.THIGH_L, 0.2, 0.2],
     [J.PELVIS, J.CHEST, 0.18, 0.182],
     [J.CHEST, J.NECK, 0.182, 0.168],
-    [J.CLAVICLE_R, J.ARM_R, 0.165, 0.165],
-    [J.CLAVICLE_L, J.ARM_L, 0.165, 0.165],
+    [J.CLAVICLE_R, J.ARM_R, 0.172, 0.172],
+    [J.CLAVICLE_L, J.ARM_L, 0.172, 0.172],
     [J.ARM_R, J.FOREARM_R, 0.16, 0.105],
     [J.ARM_L, J.FOREARM_L, 0.16, 0.105],
   ],

@@ -96,9 +96,9 @@ export const SABATON = {
 export const BRACER = {
   x: 0.221,
   shape: [
-    [1.128, 0.076, 0.084],
-    [1.09, 0.066, 0.073],
-    [1.02, 0.058, 0.063],
+    [1.128, 0.071, 0.077],
+    [1.09, 0.063, 0.068],
+    [1.02, 0.057, 0.061],
     [0.958, 0.056, 0.059],
   ],
   rim: 0.014,
@@ -115,8 +115,8 @@ export const PAULDRON = {
   turn: [-14, 194],
   ride: 0.3,
   rim: 9,
-  /** The collar: how far across, the radii of its foot and its lip, over which turn from the top, how thick, how much of it is gold. */
-  collar: { x: 0.158, r: [0.146, 0.178], turn: [-104, 100], thick: 0.012, gold: 0.45 },
+  /** The collar: how far across, the radii of its foot and its lip, over which turn from the top, how thick, how much of it is gold; how much wider for a gold edge twice the guard's. */
+  collar: { x: 0.158, r: [0.146, 0.178], turn: [-104, 100], thick: 0.012, gold: 0.45, rich: 0.04 },
   /** The spike: where (degrees over the level, round), its radius and its length. */
   spike: { tall: 50, turn: 92, lean: 14, r: 0.03, long: 0.125 },
   /** Each lame: [top, foot, across at each, ahead at each, the share of the arm's swing]. */

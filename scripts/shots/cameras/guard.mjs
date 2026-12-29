@@ -25,9 +25,8 @@ const cams = {
   // His own body from above, lying.
   glying: { orbit: { ...orbit(3.4, 45, 90, 2.4, 0.2).orbit, aside: 2 } },
   glyingahead: { orbit: { ...orbit(5, 24, 180, 2.4, 0.5).orbit, aside: 2.8 } },
-  // The two as they see where he falls, a metre and a half behind him.
-  gfallen: orbit(5.5, 30, 150, 3.2, -0.6),
-  gfallenover: orbit(6, 26, 180, 3.6, -0.6),
+  // Where he lies, whole, from over his head.
+  gfallen: { orbit: { ...orbit(6, 26, 180, 3.6, -0.6).orbit, aside: 0.9 } },
   // His suit from near: the trunk, the knees and the shoes, the shoulders from behind, the hands on the halberd.
   gtrunk: orbit(2, 30, 22, 1.45, 1.25),
   gfeet: orbit(1.9, 30, 32, 0.75, 0.3),
@@ -56,13 +55,13 @@ export const guardDead = {
   ...guard,
   page: { ...guard.page, floor: true },
   cams: Object.fromEntries(
-    ['glying', 'glyingahead', 'gfallen', 'gfallenover'].map(name => [
+    ['glying', 'glyingahead', 'gfallen'].map(name => [
       name,
       { ...cams[name], then: [0.3, { hp: 0, down: 240 }], settle: 300 },
     ]),
   ),
   scenes: {},
-  defaults: ['glying', 'glyingahead'],
+  defaults: ['gfallen'],
 };
 /** Their chief, the same cameras. */
 export const chief = { ...guard, page: { ...guard.page, chief: true } };

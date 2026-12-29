@@ -46,12 +46,12 @@ export const HELM = {
 export const SCARF = {
   rolls: [
     [1.525, 0.098, 0.024, 0.012],
-    [1.497, 0.118, 0.03, 0.034],
-    [1.468, 0.128, 0.024, 0.055],
+    [1.497, 0.116, 0.029, 0.034],
+    [1.468, 0.123, 0.023, 0.055],
   ],
   z: 0.006,
   /** How much further it goes ahead. */
-  ahead: 0.034,
+  ahead: 0.028,
 };
 
 /** The breastplate, by height: [y, half across, ahead]; how far round it goes; its ridge. The plain plate under it goes all round him, `under` further in. */

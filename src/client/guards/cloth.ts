@@ -244,10 +244,10 @@ export const hang = (
 export const sewn = (H: Hung, [nu, nv]: readonly number[]): number =>
   12 * (nu * nv + (H.hem ? nu + 2 * nv : 0));
 
-/** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. */
-export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): void => {
+/** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. Its floor goes down with a body that sinks away, by `sink`. */
+export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink = 0): void => {
   const [nu, nv] = cellsAt(H, lod);
-  hang(H, s, streamOf(r), r.t, r.p.y, [nu, nv]);
+  hang(H, s, streamOf(r), r.t, r.p.y - sink, [nu, nv]);
   const row = nu + 1;
   const b = away(H, s);
   for (let j = 0; j <= nv; j++) {

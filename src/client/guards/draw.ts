@@ -167,7 +167,7 @@ const draw = (d: Dress, sink: number): void => {
     rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
   }
   for (const H of CLOTHS[look.key]) {
-    cloth(out, H, s, r, lod);
+    cloth(out, H, s, r, lod, sink);
   }
   if (k > 0) {
     arms.dissolve(out, from, k);

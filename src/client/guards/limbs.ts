@@ -260,7 +260,7 @@ export const pauldron: Make = (lod, look) => {
     f: (deg, v) => {
       const k = v <= 1 ? v : 3 - v;
       const c = Math.cos(deg * RAD);
-      const l = r[0] + (r[1] * Math.sqrt(look.rim) - r[0]) * k * (0.45 + 0.55 * c * c);
+      const l = r[0] + (r[1] + P.collar.rich * (look.rim - 1) - r[0]) * k * (0.45 + 0.55 * c * c);
       const w = v <= 1 ? thick / 2 : -thick / 2;
       return [x - 0.012 * k + w, P.at[1] + l * c, P.at[2] + l * Math.sin(deg * RAD)];
     },

@@ -60,7 +60,7 @@ export const LIGHT_STEPS: Record<LightName, Light> = {
   },
   soft: {
     cel: {
-      bands: 20,
+      bands: 32,
       lift: 0.5,
       shadow: BAND_SHADOW,
       fine: { gain: 1.12, toe: 0.25, ambient: 8, fill: 9, glow: 8, skin: 0.35, blend: true },

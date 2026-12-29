@@ -150,7 +150,7 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `leave`: see The way out.
+- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat --frames 126 --fps 15 --warmup 1`.
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)
@@ -164,10 +164,15 @@ As built:
 - The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
-- No ship is there before the call. The user first wanted it to land just as he arrives, then (same day, 2026-12-29) only once
-  the Dictator's guards in the clearing are beaten: the call is now early in the gorge and tuned to no landing. Until that rule
-  is written the ship still comes from the call on. `CavesWire.came` counts the ticks
-  since the call (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
+- The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
+  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (8 s, any
+  key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): three, then two more out of
+  the clefts as those fall, out of his sight (`Ambush.later`). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
+  with a rifle and no grenade, `GUARD` in `data.ts` for their health and their aim. They are never lost of sight nor dismissed
+  (`lost.ts`). A death brings him back in the gorge's last bend (`SceneDef.back`) and them all back, without the scene. Tuned with
+  `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
+- No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
+  `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
   swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
   when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
   temper a faction, the rest by the `Manner` it leaves with. A page that comes late finds it where the count has it.

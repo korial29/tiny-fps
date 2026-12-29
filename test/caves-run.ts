@@ -18,14 +18,16 @@ import { XENOS } from '../src/shared/survival';
 import { readyCaves } from '../src/shared/room/caves/ready';
 import type { Player } from '../src/shared/room/shared';
 import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
+import { norm } from '../src/shared/physics';
+import { KEY } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
 import { Hands } from './caves-hands';
 import { peer } from './room';
 
 /** Metres he goes out of his way for a pack: when it would do him good, and when he needs it. */
 const [ASIDE, NEED] = [14, 40];
-/** Ticks he looks round him as he comes to a part or picks something up. */
-const [LOOK] = [1.5 * TICK_HZ];
+/** Ticks he stops to look round him, as he comes to a part or takes something; and to catch his breath after a fight. */
+const [LOOK, BREATH] = [3 * TICK_HZ, 2 * TICK_HZ];
 /** Ticks without getting nearer to where he goes, nobody in sight, before it counts as a place he is stuck at. */
 const STUCK = 25 * TICK_HZ;
 
@@ -67,6 +69,9 @@ const shareOf = (p: PlayerState, role: number): number | undefined => {
 };
 
 const r1 = (p: PlayerState): Vec3 => [p.x, p.y, p.z].map(v => Math.round(v * 10) / 10) as Vec3;
+
+/** Ticks he gets nowhere before he turns to another way, how long he tries each, and how far round the next is, radians. */
+const BALK = { after: 4 * TICK_HZ, each: TICK_HZ, turn: 2.4 };
 
 /** The level played by class `role` from `from` on, `most` minutes at most; a run is the same each time for its `seed`. */
 export const playCaves = (
@@ -131,10 +136,11 @@ export const playCaves = (
         kind === 'health'
           ? p.hp < full && (p.hp <= full / 2 ? NEED : ASIDE)
           : kind === 'ammo' && share !== undefined && share < 0.8 && (share < 0.25 ? NEED : ASIDE);
-      if (!want || has(state.taken, k) || flat(p.x, p.z, at[0], at[2]) > want) {
+      if (!want || has(state.taken, k) || flat(p.x, p.z, at[0], at[2]) > NEED) {
         return;
       }
-      const d = wayTo(at);
+      // One he has set his mind on he goes to, whatever its way.
+      const d = at === goal ? 0 : wayTo(at);
       if (d < want && d < near) {
         [pick, near] = [at, d];
       }
@@ -157,6 +163,9 @@ export const playCaves = (
       ? def.parts[state.part].goal
       : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
   };
+  let fought = -BREATH;
+  // Where he last got on from, and since when he has not: then he turns round and tries another way.
+  let [stood, stoodAt, turns] = [[0, 0] as [number, number], 0, 0];
   const ticks = most * 60 * TICK_HZ;
   let t = 0;
   for (; t < ticks && !room.ctf.over; t++) {
@@ -168,6 +177,9 @@ export const playCaves = (
     if (state.taken !== taken) {
       look = state.taken > taken ? t + LOOK : look;
       taken = state.taken;
+    }
+    if (hands.foe >= 0) {
+      fought = t;
     }
     if (!goal || t % 30 === 0) {
       goal = aimFor();
@@ -203,10 +215,19 @@ export const playCaves = (
     );
     const waits = state.scene >= 0 && !!def.scenes[state.scene].camera;
     // The first tick wakes the room (Caves.awake).
-    const idle = (t < look && hands.foe < 0 && p.ground && t > 0) || waits;
+    const idle = ((t < look || t < fought + BREATH) && hands.foe < 0 && p.ground && t > 0) || waits;
     [yaw, pitch] = idle ? [yaw, 0] : [i.yaw, i.pitch];
+    let keys = idle ? 0 : i.keys;
+    if (idle || hands.foe >= 0 || flat(p.x, p.z, ...stood) > 1) {
+      [stood, stoodAt] = [[p.x, p.z], t];
+    } else if (t - stoodAt > BALK.after) {
+      if ((t - stoodAt - BALK.after) % BALK.each === 1) {
+        turns++;
+      }
+      [yaw, pitch, keys] = [norm(turns * BALK.turn), 0, KEY.FORWARD | (t % 30 ? 0 : KEY.JUMP)];
+    }
     seq = (seq + 1) & 0xffff;
-    room.receive(conn, encodeInput({ seq, keys: idle ? 0 : i.keys, yaw, pitch }));
+    room.receive(conn, encodeInput({ seq, keys, yaw, pitch }));
     room.tick();
     watch?.(room, man);
     for (const f of foes) {

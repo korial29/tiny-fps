@@ -7,6 +7,8 @@ import { BLADE } from '../src/shared/bot/constants';
 import { flat, keysFor, toward, turn } from '../src/shared/bot/geometry';
 import type { Intent, Seen, Sight } from '../src/shared/bot/types';
 import { TICK_HZ } from '../src/shared/constants/core';
+import { CEILING } from '../src/shared/constants/health';
+import { overhead } from '../src/shared/physics/state';
 import { eyeHeight, floorAt, forward, norm } from '../src/shared/physics';
 import { aimedAt, tallOf } from '../src/shared/survival/crawler/body';
 import { KEY } from '../src/shared/types';
@@ -15,14 +17,16 @@ import { hidden } from '../src/shared/world';
 
 /** Ticks before he answers a foe he has just noticed, and radians he turns a tick at most (180 degrees a second). */
 const [REACT, TURN] = [Math.round(0.35 * TICK_HZ), Math.PI / TICK_HZ];
-/** He sees that far, that wide of his look (half the screen), and hears one that moves within HEAR all round, metres. */
-const [SEE, WIDE, HEAR] = [24, 0.8, 14];
+/** He sees that far, that wide of his look (half the screen), and hears one that moves within HEAR all round, metres: over the roof too. */
+const [SEE, WIDE, HEAR] = [24, 0.8, 20];
 /** His aim: ticks it is late on a foe, radians it is off by at first and once settled, and ticks between two wanders. */
 const AIM = { late: 7, off: 0.13, settled: 0.05, settles: 45, wander: 22 };
 /** Metres of a foe within which he backs away with a gun in hand, and a blade reaches. */
 const [PRESSED, REACH] = [6, 2.3];
-/** Metres within which he takes the blade against a foe, once it is out and else. */
-const [CUT_OUT, CUT_IN] = [6, 4];
+/** Metres within which he takes the blade against a foe though he has something to shoot or throw, once it is out and else. */
+const [CUT_OUT, CUT_IN] = [2.6, 1.5];
+/** Metres past which the Hunter takes the harpoon, slow and deadly, before the pistol. */
+const THROW = 6;
 /** Ticks he strafes one way, at least. */
 const STRAFE = 40;
 
@@ -34,6 +38,9 @@ const wayOf = (keys: number): number | undefined => {
   const [f, l] = [+!!(keys & FORWARD) - +!!(keys & BACK), +!!(keys & LEFT) - +!!(keys & RIGHT)];
   return f || l ? Math.atan2(l, f) : undefined;
 };
+
+/** The height over its feet he aims at: the middle of a body that hangs under a ceiling, else the chest. */
+const middle = (q: PlayerState): number => (overhead(q) ? CEILING.H / 2 : aimedAt(q, 1.1));
 
 /** Mulberry32: a run's own draws, the same for the same seed. */
 const rolls = (seed: number) => () => {
@@ -79,7 +86,7 @@ export class Hands {
       return (
         d < SEE &&
         (id === this.foe || ahead || Math.hypot(d, q.y - p.y) < HEAR) &&
-        !hidden(s.world, [...eye], [q.x, q.y + aimedAt(q, 1.1), q.z])
+        !hidden(s.world, [...eye], [q.x, q.y + middle(q), q.z])
       );
     });
   }
@@ -117,9 +124,12 @@ export class Hands {
     if (blade.has(p, 0) && d < (was & BLADE ? CUT_OUT : CUT_IN)) {
       return blade;
     }
-    // The best he has found: the rifle or the harpoon before the pistol.
-    const rifle = guns.find(a => a.keys === RIFLE && !s.kit?.ninja && !s.kit?.hunter);
-    const gun = rifle?.has(p, d) ? rifle : guns.find(a => a.has(p, d) && a.keys !== RIFLE);
+    // The best he has found: the rifle, or the harpoon from afar, before the pistol.
+    const { hunter, ninja } = s.kit ?? {};
+    const ammo = guns.filter(a => a.has(p, d));
+    const rifle = hunter || ninja ? undefined : ammo.find(a => a.keys === RIFLE);
+    const harpoon = hunter && d > THROW ? ammo.find(a => a.keys === 0) : undefined;
+    const gun = rifle ?? harpoon ?? ammo.find(a => a.keys !== RIFLE);
     return gun ?? (blade.has(p, 0) ? blade : calm(s.kit, p));
   }
   private keys = 0;
@@ -162,7 +172,7 @@ export class Hands {
     if (on % AIM.wander === 0) {
       this.err(on < AIM.settles ? AIM.off : AIM.settled);
     }
-    this.trail.push([q.x, q.y + aimedAt(q, 1.1), q.z]);
+    this.trail.push([q.x, q.y + middle(q), q.z]);
     if (this.trail.length > AIM.late) {
       this.trail.shift();
     }
@@ -183,7 +193,14 @@ export class Hands {
       const near = Math.hypot(d, q.y - p.y) < (arm.keys === BLADE ? REACH : arm.far);
       keys |=
         near && Math.abs(turn(look, toward(p.x, p.z, q.x, q.z))) < 0.7 && this.ticks & 1 ? FIRE : 0;
-      keys |= d > REACH * 0.7 ? this.step(s, look, toward(p.x, p.z, q.x, q.z)) : 0;
+      const at = toward(p.x, p.z, q.x, q.z);
+      // In to cut, and back out while the blade comes round.
+      keys |=
+        d > REACH * 0.7
+          ? this.step(s, look, at)
+          : p.swing
+            ? this.step(s, look, norm(at + Math.PI))
+            : 0;
       return { keys, yaw: look, pitch: tilt };
     }
     // A pistol's trigger is let go between two shots, the others' held.

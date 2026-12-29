@@ -39,22 +39,22 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'highline.base': { draws: 2308, verts: 1789800, programs: 48, bytes: 7442880, textures: 0 },
     'highline.busy': { draws: 2304, verts: 2814726, programs: 48, bytes: 8551920, textures: 0 },
     'highline.heavy': { draws: 2576, verts: 2559534, programs: 48, bytes: 8425680, textures: 0 },
-    'highline.close': { draws: 2656, verts: 7706784, programs: 48, bytes: 18006720, textures: 0 },
+    'highline.close': { draws: 2656, verts: 7706688, programs: 48, bytes: 18006720, textures: 0 },
     'tranquility.base': { draws: 1330, verts: 4565484, programs: 46, bytes: 8771568, textures: 0 },
     'tranquility.busy': { draws: 1389, verts: 4060060, programs: 45, bytes: 10230256, textures: 0 },
     'tranquility.heavy': { draws: 1286, verts: 3644660, programs: 54, bytes: 9901472, textures: 0 },
     'tranquility.close': {
       draws: 1900,
-      verts: 11685852,
+      verts: 11685756,
       programs: 44,
       bytes: 25048320,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1792, verts: 10901760, programs: 52, bytes: 25727040, textures: 0 },
+    'tranquility.hot': { draws: 1792, verts: 10901664, programs: 52, bytes: 25727040, textures: 0 },
     'landfall.base': { draws: 1245, verts: 2856628, programs: 61, bytes: 8352976, textures: 0 },
     'landfall.busy': { draws: 1281, verts: 4323844, programs: 61, bytes: 8353936, textures: 0 },
     'landfall.heavy': { draws: 1249, verts: 3138750, programs: 61, bytes: 8893080, textures: 0 },
-    'landfall.close': { draws: 1636, verts: 8709360, programs: 60, bytes: 19077600, textures: 0 },
+    'landfall.close': { draws: 1636, verts: 8709264, programs: 60, bytes: 19077600, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
@@ -67,7 +67,7 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'seraphfall.heavy': { draws: 1184, verts: 4335462, programs: 48, bytes: 9108960, textures: 0 },
     'seraphfall.close': {
       draws: 1724,
-      verts: 10552812,
+      verts: 10552716,
       programs: 48,
       bytes: 23460000,
       textures: 0,

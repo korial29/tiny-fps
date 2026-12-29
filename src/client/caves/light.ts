@@ -9,7 +9,7 @@ import type { Vec3 } from '../mesh';
 import { meet } from './crystals/build';
 import { BAKE, CLUSTERS, REACH } from './crystals/data';
 import type { Cluster } from './crystals/data';
-import { DAYBREAK, DAYLIGHTS, SHAFTS, dayOf } from './day/data';
+import { CLEARS, DAYBREAK, DAYLIGHTS, SHAFTS, dayOf, outOf } from './day/data';
 import { add } from './dress/shapes';
 import type { Light } from '../render/lights';
 import { LIGHT } from '../render/lights';
@@ -209,7 +209,7 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     color: [...EYES.color],
     shadow: false,
   };
-  const days = DAYLIGHTS.map(({ p, range, then, color }) => ({
+  const days = DAYLIGHTS.map(({ p, range, over, then, color }) => ({
     light: {
       kind: LIGHT.POINT,
       p: [...p],
@@ -221,6 +221,7 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     } as Light,
     full: color,
     from: { p, range },
+    over,
     then,
   }));
   const out: Light[] = [];
@@ -240,12 +241,19 @@ export const createLights = (lamps: readonly Lamp[]): ((eye: Vec3) => readonly L
     if (day) {
       const [a, b] = DAYBREAK;
       const past = Math.max(0, Math.min(1, (eye[0] - a) / (b - a)));
-      for (const { light, full, from, then } of days) {
+      const u = Math.max(
+        0,
+        Math.min(1, (outOf(eye[0], eye[2]) - CLEARS[0]) / (CLEARS[1] - CLEARS[0])),
+      );
+      const there = u * u * (3 - 2 * u);
+      for (const { light, full, from, over, then } of days) {
         for (let c = 0; c < 3; c++) {
           light.color[c] = full[c] * day;
-          light.p[c] = from.p[c] + (then.p[c] - from.p[c]) * past;
+          const high = eye[c] + over.p[c];
+          light.p[c] = from.p[c] + (high + (then.p[c] - high) * there - from.p[c]) * past;
         }
-        light.range = from.range + (then.range - from.range) * past;
+        const range = over.range + (then.range - over.range) * there;
+        light.range = from.range + (range - from.range) * past;
         out.push(light);
       }
     }

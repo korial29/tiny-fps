@@ -7,7 +7,7 @@ import { STRIDE, sub, unit } from '../../mesh';
 import { across, add, times, turned } from '../dress/shapes';
 import type { Ring } from '../dress/shapes';
 import { noise3 } from '../skin';
-import { BARK, CROWNS, FOREST, PALMS, SUNWARD } from './glade.data';
+import { BARK, CROWNS, FOREST, MOSSY, PALMS, SUNWARD } from './glade.data';
 
 const sun = unit(SUNWARD);
 /** How lit a leaf that faces `n` is, by the sun and the sky over it. */
@@ -25,14 +25,15 @@ export const painted = (out: number[], make: () => void) => {
   }
 };
 
-/** Wood along `rings`, its bark in ridges, painted lit: the sky's side light, dark under `mid` less `r`. */
+/** Wood along `rings`, its bark in ridges, painted lit: the sky's side light, dark under `mid` less `r` (`mid`: by the place, where it leans), as green as `moss` on top. */
 export const log = (
   out: number[],
   rings: readonly Ring[],
-  mid: number,
+  mid: number | ((p: Vec3) => number),
   r: number,
   sides: number,
   seed: number,
+  moss = 0,
 ) =>
   painted(out, () =>
     turned(
@@ -42,10 +43,16 @@ export const log = (
       (_, round, p) => {
         const k = Math.round(round * sides) % sides;
         const ridge = 0.72 + 0.5 * hash(k, seed, 74) + 0.25 * noise3(...p, 0.7, 75);
-        const up = Math.max(-1, Math.min(1, (p[1] - mid) / r));
-        return [BARK[0], BARK[1], -2, BARK[2]].map((v, i) =>
-          i === 2 ? v : v * ridge * (0.72 + 0.42 * up),
-        ) as [number, number, number, number];
+        const up = Math.max(-1, Math.min(1, (p[1] - (typeof mid === 'number' ? mid : mid(p))) / r));
+        // Moss on what is on top of it, in patches.
+        const green = moss * Math.max(0, Math.min(1, 1.6 * up + 1.8 * noise3(...p, 1.1, 76)));
+        const [a, b, c] = BARK.map((v, i) => v + (MOSSY[i] - v) * green);
+        return [a, b, -2, c].map((v, i) => (i === 2 ? v : v * ridge * (0.72 + 0.42 * up))) as [
+          number,
+          number,
+          number,
+          number,
+        ];
       },
       { rough: 0.13, seed: 1 + seed },
     ),
@@ -56,12 +63,14 @@ export const clump = (out: number[], at: Vec3, r: number, hue: Vec3, seed: numbe
   const rnd = (k: number) => hash(seed, k, 71);
   const dark = times(hue, 0.42);
   const flat = 0.78;
+  // A bush is seen from beside it: its heart well under its leaves.
+  const heart = r < 1 ? 0.78 : 1;
   painted(out, () =>
     turned(
       out,
       [-0.8, -0.35, 0.2, 0.6, 0.86].map((y, i) => [
-        add(at, [0, 1, 0], y * r * flat),
-        r * [0.35, 0.74, 0.8, 0.56, 0][i],
+        add(at, [0, 1, 0], y * r * flat * heart),
+        r * heart * [0.35, 0.74, 0.8, 0.56, 0][i],
       ]),
       7,
       t => [dark[0] * (0.6 + 0.8 * t), dark[1] * (0.6 + 0.8 * t), -2, dark[2]],
@@ -78,7 +87,11 @@ export const clump = (out: number[], at: Vec3, r: number, hue: Vec3, seed: numbe
     const foot = add(at, [n[0] * k, n[1] * k * flat, n[2] * k]);
     const [a, b] = across(n);
     const turn = 6.28 * rnd(i + 200);
-    const len = (0.3 + 0.22 * rnd(i + 300)) * Math.min(1.5, 0.2 + 0.6 * r);
+    // The fewer the larger.
+    const len =
+      (0.3 + 0.22 * rnd(i + 300)) *
+      Math.min(1.5, 0.2 + 0.6 * r) *
+      Math.min(1.4, Math.sqrt(64 / leaves));
     const along = unit(
       add(add(times(a, Math.cos(turn)), b, Math.sin(turn)), add(n, [0, -0.5, 0]), 0.55),
     );
@@ -96,8 +109,8 @@ export const clump = (out: number[], at: Vec3, r: number, hue: Vec3, seed: numbe
   }
 };
 
-/** A broad tree standing on `p`, `h` high, its crown `r` wide. */
-export const tree = (out: number[], p: Vec3, h: number, r: number, seed: number) => {
+/** A broad tree standing on `p`, `h` high, its crown `r` wide, of clumps of so many `leaves`. */
+export const tree = (out: number[], p: Vec3, h: number, r: number, seed: number, leaves = 64) => {
   const rnd = (k: number) => hash(seed, k, 72);
   const hue = CROWNS[Math.floor(rnd(1) * CROWNS.length)];
   const lean: Vec3 = [0.9 * (rnd(2) - 0.5), 0, 0.9 * (rnd(3) - 0.5)];
@@ -110,7 +123,7 @@ export const tree = (out: number[], p: Vec3, h: number, r: number, seed: number)
     const d = i ? r * (0.62 + 0.25 * rnd(30 + i)) : 0;
     const y = i ? -0.32 * r + 0.55 * r * rnd(40 + i) : 0.3 * r;
     const c = add(at(1), [d * Math.cos(e), y, d * Math.sin(e)]);
-    clump(out, c, r * (i ? 0.52 + 0.16 * rnd(50 + i) : 0.68), hue, seed * 13 + i);
+    clump(out, c, r * (i ? 0.52 + 0.16 * rnd(50 + i) : 0.68), hue, seed * 13 + i, leaves);
   }
 };
 

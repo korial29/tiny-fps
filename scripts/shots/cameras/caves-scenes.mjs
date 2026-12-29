@@ -23,9 +23,9 @@ export default {
     // `ceiling` from its own camera; the eye here is where he stands.
     over: { ...free([6.6, 10.6, -46], [17, 16, -46]), scene: { kind: 'ceiling', own: true } },
     // `leave`, his faction's ship going with him, from its own camera.
-    leave: { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'marine' },
-    'leave-krigare': { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'hunter' },
-    'leave-hyoko': { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'ninja' },
+    leave: { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'marine' },
+    'leave-krigare': { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'hunter' },
+    'leave-hyoko': { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'ninja' },
     ledge: { ...free([-5, 5.4, 22.4], [-17.2, 5.1, 22.4], 24), scene: latched },
   },
 };

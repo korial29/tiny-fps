@@ -162,14 +162,16 @@ As built:
 - The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
-- No ship is there before the call; he sees it land just as he arrives (the user, 2026-12-29). `CavesWire.came` counts the ticks
+- No ship is there before the call. The user first wanted it to land just as he arrives, then (same day, 2026-12-29) only once
+  the Dictator's guards in the clearing are beaten: the call is now early in the gorge and tuned to no landing. Until that rule
+  is written the ship still comes from the call on. `CavesWire.came` counts the ticks
   since the call (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
   swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
   when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
   temper a faction, the rest by the `Manner` it leaves with. A page that comes late finds it where the count has it.
 - Until its ramp is down its wind keeps everyone 8 m off its middle (`buffet()` in `src/shared/caves/land.ts`, on the host and in the
-  prediction): the nearer, the slower he comes in, so that he is never under it nor against a hull not there yet. From the call a
-  marine at a plain sprint is at its edge at 5.0 s, the fastest (a ninja who dashes and leaps) at 3.4 s.
+  prediction): the nearer, the slower he comes in, so that he is never under it nor against a hull not there yet. From the
+  clearing's entrance everyone is at its edge about 2 s later, and it holds them all (`leave.test.ts`).
   `npm run shots -- --target caves --pixel --cams land-run --frames 135 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
@@ -185,16 +187,26 @@ As built:
 - The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
   what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
-- As laid out: the canyon opens east, 9 m wide, on a glade of 45 x 35 m under cliffs 9 m high, the jungle over them
-  (`HALLS.glade`; `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`). `CavesDef.ship` is where it stands, its yaw a
-  quarter turn's; `CavesDef.call` the box from the canyon's first look at the sky to its mouth, from all of which but its north side's pillar the landing is in view;
+- As laid out (`src/shared/caves/outside.data.ts`; the user, 2026-12-29: "an outdoor passage before arriving in the clearing"):
+  the canyon opens east on a jungle gorge under the open sky, 118 m of it, 19 s of a marine's run and 15 of his sprint. It goes up
+  over a narrow crest (y 36.25), under or over a great leaning trunk, down to a wide hollow where water stands (33.75), up again
+  past a fallen trunk to a last bend under a bridge of rock (`ARCH`). The clearing and the ship's place are hidden until there
+  (`glade.test.ts`). Nobody waits in it, no sign shows the way; its cliffs are 7.75 m high at the least, more than anybody climbs.
+- The clearing: 45 x 35 m round `GLADE` (89, 52), under cliffs 9 m high, the jungle over them (`HALLS.glade`;
+  `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`; the gorge's look is `day/gorge.ts` and `gorge.data.ts`). The ship, its
+  scene, its light and its lawn are placed from `GLADE`: to move it all, move that and the gorge's end.
+- It is a fight's ground: `STAGE`, 14 m across and bare, inside the entrance, off the ship's wind; `CLEFTS`, two clefts in the
+  cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, for whoever comes out; and cover round it 5 to 9 m apart
+  (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
+- `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
   `glade.test.ts` runs each class up the ramp.
   They are in the grid from the touch-down on (`Brush.lands`, `land.ts` `settle()`, the host's and the page's): until then a
   shot goes through the empty place.
 - As it lands and waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
-  `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
+  `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the clearing's entrance; `gorge-in`, `-crest`, `-trunk`,
+  `-wide`, `-water`, `-climb`, `-bend`, `-end`, `-open`, `-back`, `-up`, `-over` the gorge, `stage-north`, `stage-south` the clefts.
 
 ## Sound (`src/client/sfx/caves/`)
 
@@ -211,7 +223,7 @@ As built:
   the warning.
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
-  200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Far off from the canyon on; from the call it comes down
+  200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Far off from the clearing's entrance on; from the call it comes down
   (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its skids touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
@@ -223,7 +235,7 @@ As built:
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 
-- About 60 x 120 m in plan and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a
+- About 150 x 120 m in plan, the gorge and the clearing east of the caves (60 x 120 m without them), and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a
   body to find. Every class can walk it. A fall into the stream costs a detour, never a dead end.
 - No bare box and no straight corridor in the end: rock that bulges, floors that slope by steps, arches.
 - Light tells the way: moss and mushrooms on the way on, crystals in the big rooms, daylight at the end.

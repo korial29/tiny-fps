@@ -3,6 +3,7 @@
 // nothing off is harmless: both its sides are then one region.
 import { NX, NZ, carving } from '../../../shared/caves/layout';
 import { BURROWS, CELL, DROP, ROCK, WAYS } from '../../../shared/caves/map.data';
+import { CLEFTS, GORGE } from '../../../shared/caves/outside.data';
 import type { Point } from '../../../shared/caves/map.data';
 import { DOOR } from './data';
 
@@ -44,9 +45,12 @@ export const regionsOf = (): Regions => {
   const of = new Int32Array(start[NX * NZ]).fill(-1);
   const box: number[] = [];
   let doors = 0;
-  for (const s of [...Object.values(WAYS), ...Object.values(BURROWS)].flatMap(w =>
-    stations(w as readonly Point[]),
-  )) {
+  for (const s of [
+    ...Object.values(WAYS),
+    ...Object.values(BURROWS),
+    // Under the sky too: his eye is under the cliffs' top, and what is past a bend is behind it.
+    ...[GORGE, ...Object.values(CLEFTS)],
+  ].flatMap(w => stations(w as readonly Point[]))) {
     const wide = s.w * DOOR.wide + 1;
     const r = wide + DOOR.thick;
     const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];

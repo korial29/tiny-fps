@@ -142,7 +142,7 @@ describe('the caves: one way up', () => {
         return true;
       }
       // Out by the holes to the sky is no way.
-      if (hi >= ROCK.y[1] && lo < 34) {
+      if (hi >= ROCK.y[1] && lo < 33.5) {
         continue;
       }
       for (const j of [i - 1, i + 1, i - NX, i + NX]) {

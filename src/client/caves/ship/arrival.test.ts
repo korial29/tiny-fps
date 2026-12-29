@@ -1,20 +1,25 @@
-// The ship's landing as it is drawn (arrival.ts; the user, 2026-12-29: he sees it land just as he arrives).
+// The ship's landing as it is drawn (arrival.ts; the user, 2026-12-29: it lands in his sight, once he has beaten the clearing's guards).
 import { describe, expect, it } from 'vitest';
 import { LAND } from '../../../shared/caves/data';
-import { spanAt } from '../../../shared/caves/layout';
 import { CAVES } from '../../../shared/caves/level';
+import { STAGE } from '../../../shared/caves/outside.data';
 import type { CavesWire } from '../../../shared/caves/state';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { ROLE } from '../../../shared/kit';
-import { clear } from '../../../shared/physics/collision';
 import { build, hidden } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { arriveAt, createSince, washOf } from './arrival';
 import { LANDS } from './arrival.data';
 import { SPIN, STANDS } from './flight.data';
 
-const { ship, call } = CAVES.caves!;
+const { ship } = CAVES.caves!;
 const w = build(CAVES);
+/** Eyes at the clearing's entrance. */
+const ENTRANCE: Vec3[] = [
+  [68, 36.6, 52.6],
+  [68, 36.6, 53.8],
+  [69, 36.6, 55],
+];
 const H = 1 / 60;
 const frames = Array.from({ length: 8 * 60 }, (_, i) => i * H);
 const FACTIONS = [
@@ -95,18 +100,12 @@ describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
     expect(Math.abs(last.pitch!) + Math.abs(last.roll!)).toBeLessThan(1e-3);
   });
 
-  it('is in his sight all the way down, no rock before it, as he runs to it', () => {
-    // Its rotors' height: the solid of the ship that will stand there is under it.
-    for (const z of [51, 52, 53]) {
+  it('is in sight all the way down from the clearing’s entrance and its open ground', () => {
+    for (const eye of [...ENTRANCE, [STAGE.at[0], 36.6, STAGE.at[1]] as Vec3]) {
       for (let s = 0.4; s < 4.2; s += 0.1) {
-        const eye: Vec3 = [Math.min(38.4, call.min[0] + 9 * s), 36.6, z];
-        const [x, y, zz] = at(s).berth.at;
-        expect(hidden(w, eye, [x, y + 4.6, zz]), `at ${s} from ${eye}`).toBe(false);
-        // And over the trees at the clearing's far end till it is over the clearing itself.
-        if (x > 62) {
-          const up = (y - eye[1]) / Math.hypot(x - eye[0], zz - eye[2]);
-          expect(up).toBeGreaterThan((54 - eye[1]) / (68 - eye[0]));
-        }
+        // Its rotors' height: the solid of the ship that will stand there is under it.
+        const [x, y, z] = at(s).berth.at;
+        expect(hidden(w, eye, [x, y + 4.6, z]), `at ${s} from ${eye}`).toBe(false);
       }
     }
   });
@@ -115,7 +114,7 @@ describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
     const wash = washOf(ship, role);
     const blown = (s: number) => {
       const v: number[] = [];
-      wash(v, [30, 36.6, 51], s);
+      wash(v, [78, 36.6, 53], s);
       return v;
     };
     expect(blown(1.5)).toEqual([]);
@@ -157,13 +156,4 @@ describe('the clock of the landing on the page', () => {
     // A new match: called no more.
     expect(other(wire(0, false), 8)).toBeUndefined();
   });
-});
-
-it('calls him nowhere in the canyon without the sky it comes from soon before him', () => {
-  // Along the canyon's middle, where the last passage lets him in: its north side is behind a pillar, till he is round it.
-  for (let z = 51; z <= 54; z++) {
-    if (spanAt(call.min[0], 35.5, z) && clear(w, call.min[0], z, 35.6, 36.8)) {
-      expect(hidden(w, [call.min[0], 36.6, z], arriveAt(ship, 0.8, 0).berth.at)).toBe(false);
-    }
-  }
 });

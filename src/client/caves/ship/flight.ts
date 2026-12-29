@@ -147,7 +147,7 @@ export const watchAt = (stand: Stand, t: number, role: number = ROLE.MARINE): Vi
     Math.sin(1.9 * t + 1.7 * k) +
     0.5 * Math.sin(4.3 * t + 2.9 * k) +
     (blown / HAND.turn) * unrest(4.7 * t, 1.1 + k);
-  const eye: Vec3 = [x + HAND.at * sway(0), y + HAND.at * sway(1), z + HAND.at * sway(2)];
+  const eye = [x, y, z].map((v, i) => stand.at[i] + v + HAND.at * sway(i)) as Vec3;
   const to = [at[0] - eye[0], at[1] + over - eye[1], at[2] - eye[2]];
   return {
     at: eye,

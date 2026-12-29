@@ -137,7 +137,7 @@ export const KRIGARE_FLIES: Manner = {
     [1.98, 0.035, 0.038],
     [2.5, 0, 0],
   ],
-  stands: { x: 1.5, z: 2.4 },
+  stands: { x: 3.36, z: 2.48 },
   hull: { lag: 0.28, nose: 0.24, speed: 0.02, bank: 0.34 },
   pods: { lead: 0.14, push: 0.46, twist: 0.17 },
   hunt: { lean: 0.036, drift: 0.12, rate: 0.52, seed: 4.1 },

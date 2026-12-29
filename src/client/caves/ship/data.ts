@@ -29,18 +29,15 @@ export const TERRAN = {
   dark: { rgb: [0.06, 0.06, 0.065] },
 } as const satisfies Record<string, Coat>;
 
+/** The Krigare's bay: black iron, worn where they pass, seats of cracked rubber, red harnesses. */
 export const KRIGARE = {
-  timber: { rgb: [0.33, 0.215, 0.135] },
-  oak: { rgb: [0.205, 0.13, 0.085] },
-  iron: { rgb: [0.215, 0.21, 0.21] },
-  /** The bands, the rims and the rivets, worn bright. */
-  steel: { rgb: [0.36, 0.35, 0.34] },
-  soot: { rgb: [0.055, 0.05, 0.05] },
-  red: { rgb: [0.46, 0.09, 0.06] },
-  hide: { rgb: [0.5, 0.39, 0.27] },
-  horn: { rgb: [0.72, 0.64, 0.5] },
-  ember: { rgb: [2, 0.62, 0.14], l: -2 },
-  eye: { rgb: [2.2, 0.16, 0.08], l: -2 },
+  floor: { rgb: [0.15, 0.145, 0.142] },
+  wall: { rgb: [0.21, 0.203, 0.2] },
+  rib: { rgb: [0.4, 0.385, 0.365] },
+  seat: { rgb: [0.1, 0.092, 0.088] },
+  strap: { rgb: [0.44, 0.07, 0.045] },
+  frame: { rgb: [0.42, 0.405, 0.385] },
+  door: { rgb: [0.24, 0.232, 0.228] },
 } as const satisfies Record<string, Coat>;
 
 export const HYOKO = {

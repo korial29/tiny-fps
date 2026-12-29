@@ -25,28 +25,12 @@ import type { Coat, PlateAt } from './data';
 import { bar } from './lathe';
 import { box, facing, partOf, plateOn, wedge } from './solid';
 import type { Quad } from './solid';
+import { stations } from './stations';
 
-type Flat = [x: number, y: number];
-/** The right half of station k, from the belly's edge to the roof's. */
-const half = (k: number): Flat[] => {
-  const [, ...at] = HULL[k];
-  return [0, 2, 4, 6, 8].map(i => [at[i], at[i + 1]]);
-};
-/** A station's outline, round from the belly's right edge. */
-const outline = (k: number): Flat[] => {
-  const h = half(k);
-  return [...h, ...h.map(([x, y]): Flat => [-x, y]).reverse()];
-};
+const { outline, faceOf } = stations(HULL);
 
 /** The hull's rear end: its outline (x, y) and its z. */
 export const stern = () => ({ at: outline(0), z: HULL[0][0] });
-
-/** The hull's face `i` between the stations k and k + 1: along it, then up it; 4 is the roof, right to left. */
-const faceOf = (k: number, i: number): Quad => {
-  const [a, b] = [k, k + 1].map(s => half(s).map(([x, y]): Vec3 => [x, y, HULL[s][0]]));
-  const over = (p: Vec3): Vec3 => [-p[0], p[1], p[2]];
-  return i === 4 ? [a[4], b[4], over(b[4]), over(a[4])] : [a[i], b[i], b[i + 1], a[i + 1]];
-};
 
 /** The shell and its armour in `paint`; its rear end is the stern's (stern.ts). */
 export const hull = (out: number[], lod: number, paint: number[]) => {

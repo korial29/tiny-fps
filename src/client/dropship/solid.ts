@@ -34,7 +34,7 @@ const face = (
 };
 
 /** The outline `at` drawn in by `b` from each of its edges. */
-const inset = (at: readonly Vec3[], b: number): Vec3[] =>
+export const inset = (at: readonly Vec3[], b: number): Vec3[] =>
   at.map((p, i) => {
     const e = unit(sub(at[(i + at.length - 1) % at.length], p));
     const f = unit(sub(at[(i + 1) % at.length], p));
@@ -201,6 +201,8 @@ export interface PlateLook {
   /** The point it turns its back to. */
   from: Vec3;
   t: number;
+  /** How much farther out each of its corners stands: a slab that laps another. */
+  lift?: readonly number[];
   /** 2 a plain slope to its edges; 3 its edges square then bevelled, riveted and worn. */
   lod: number;
   /** No two plates alike: their number. */
@@ -281,15 +283,17 @@ export const plateOn = (
   out: number[],
   q: Quad,
   rgb: readonly number[],
-  { from, t, lod, seed, l = -1, rivets = 0, wear = 0 }: PlateLook,
+  { from, t, lift, lod, seed, l = -1, rivets = 0, wear = 0 }: PlateLook,
 ) => {
   const n = facing(q, from);
   const tone = 1 + WORN.tone * (2 * sinHash2(seed + 1, 5) - 1);
   const own = toned(rgb, tone);
   const e = lod > 2 ? Math.min(0.03, t * 0.6) : t * 0.8;
   const foot = q.map(p => along(p, n, -0.02));
-  const top = inset(q, e).map(p => along(p, n, t)) as unknown as Quad;
-  const rings = lod > 2 && t > 0.045 ? [foot, q.map(p => along(p, n, t - e)), top] : [foot, top];
+  const off = (i: number) => t + (lift?.[i] ?? 0);
+  const top = inset(q, e).map((p, i) => along(p, n, off(i))) as unknown as Quad;
+  const rings =
+    lod > 2 && t > 0.045 ? [foot, q.map((p, i) => along(p, n, off(i) - e)), top] : [foot, top];
   const mid = along(middle(q), n, -1);
   for (let r = 1; r < rings.length; r++) {
     const bright = r === rings.length - 1 ? WORN.edge : 0.8;

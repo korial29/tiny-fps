@@ -35,6 +35,19 @@ for (const [name, role] of Object.entries(ROLES)) {
     };
   }
 }
+/** As the tactics draw them, `near` and `far`, from the views that show it whole and from the commander's height. */
+for (const [name, role] of Object.entries(ROLES)) {
+  for (const [level, lod] of [
+    ['near', 2],
+    ['far', 0],
+  ]) {
+    for (const view of ['34', 'rear', 'top']) {
+      const { eye, at, fov } = VIEWS[view];
+      const evac = [{ role, at: AT, yaw: YAW, lod, team: 0 }];
+      cams[`${name}-${level}-${view}`] = { eye: world(eye), at: world(at), fov, evac };
+    }
+  }
+}
 /** The three of them 12 m apart. */
 const row = Object.values(ROLES).map((role, i) => ({ role, at: [12 - 12 * i, 0, -60], yaw: YAW }));
 for (const [view, eye, at, fov] of [

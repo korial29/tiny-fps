@@ -221,8 +221,11 @@ As built:
   armoured transport since 2026-12-29 (#1221): plates over a dark hull, four engines tilting in the yokes of its arms, a power
   plant on its back, a portal with rams at its stern. It has no skids: four big legs unfold from its flanks as it lands
   (`legs.ts`, a pure function of how far out they are, 0 to 1, that both modes call; `LEGS_OUT` and `LEGS_TUCK` have their times),
-  their pieces the optional `EvacShip.legs`. `legs.test.ts` holds them clear of the hull, the engines and the ground. Krigare and
-  Hyoko: a ship of their own of the same size and ramp, on skids still, from their fort's shapes and colours
+  their pieces the optional `EvacShip.legs`. `legs.test.ts` holds them clear of the hull, the engines and the ground. Krigare: an iron
+  assault craft (`src/client/dropship/krigare/`): ram jaws, ember eyes, a reactor in a rib cage, hewn pods, four clawed legs with
+  the same timing. Both are a `Kind` of `src/client/dropship/fleet.ts`: `fleetOf()` gives its builders and warm-ups for the
+  tactics (the Krigare's not wired there yet), `assemble.ts` the caves' ship with its bay (`terran.ts`, `krigare.ts`).
+  Hyoko: a ship of its own of the same size and ramp, on skids still, from its fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
 - The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
   what is still, `placeMoving()` the ramp (0 to 1), the legs (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the

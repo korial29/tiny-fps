@@ -214,7 +214,11 @@ const details = (out: number[], z: number) => {
 const ram = (k: number) => PORTAL.ram.x + (k ? 0.06 : -0.06);
 
 /** The bay as the tactics show it: its walls going dark a little way in, a lamp at its end. */
-const bay = (out: number[], z: number) => {
+export const bay = (
+  out: number[],
+  z: number,
+  { wall, floor, dark } = { wall: HIDE, floor: FRAME, dark: DARK },
+) => {
   const end = z - 1.6;
   const at: [number, number][] = [
     [HALF, RAMP_Y + 0.03],
@@ -233,13 +237,13 @@ const bay = (out: number[], z: number) => {
       [u, v, end],
       [x, y, end],
     ];
-    piece(out, q, [-(v - y) / l, (u - x) / l, 0], i === 5 ? FRAME : HIDE);
+    piece(out, q, [-(v - y) / l, (u - x) / l, 0], i === 5 ? floor : wall);
   });
   piece(
     out,
     at.map(([x, y]) => [x, y, end]),
     [0, 0, 1],
-    DARK,
+    dark,
   );
   box(out, [0, 2.86, z - 0.8], [0.12, 0.03, 0.3], [1.5, 0.5, 0.36], { l: -2, foot: 1 });
 };

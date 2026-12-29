@@ -12,8 +12,10 @@ import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
+import type { Stage } from '../caves/scene';
 import type { Loads } from './loads';
 import type { BargeSound } from '../assault/barge/wake';
+import type { Den } from '../sfx/caves';
 import type { Night } from '../sfx/night';
 import type { WeakScene } from '../render/scene';
 import type { Renderer } from '../render';
@@ -52,6 +54,9 @@ export interface Match extends NetState {
   lists: Parameters<typeof ctfOf>[3];
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];
+  /** The caves' objective and hint this frame (hud/caves/), and their scenes (caves/scene.ts); absent on every other map. */
+  coach?: () => string | undefined;
+  stage?: Stage;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
   /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */
@@ -78,6 +83,8 @@ export interface Match extends NetState {
   wake: BargeSound | undefined;
   /** The night infiltration heard, once its chunk is in (a fort's assassination only). */
   night: Night | undefined;
+  /** The caves heard (caves/kit.ts): on their map only. */
+  den: Den | undefined;
   /** The fort's weak spots for the scenery (client/fort/weak/): the predictor's own list, and the host's word of their blows. None elsewhere. */
   weak: WeakScene | undefined;
   /** The character screen while it is open in the match. */

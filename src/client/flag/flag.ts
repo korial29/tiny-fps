@@ -2,6 +2,7 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
+import type { CavesWire } from '../../shared/caves/state';
 import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakScene } from '../render/scene';
 import type { Point } from '../assault/objective';
@@ -96,6 +97,8 @@ export interface CtfScene {
   pools?: readonly Pool[];
   /** The night fort's weak spots (Predictor.weak()) and the host's word of their blows; none elsewhere. */
   weak?: WeakScene;
+  /** The caves as the latest snapshot has them, which their finds are drawn from (caves/dead/); none elsewhere. */
+  caves?: CavesWire;
   /** Each lane's times with it (AssaultState.lanes); none: the usual waves. */
   lanes?: readonly LaneState[];
 }

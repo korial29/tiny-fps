@@ -10,6 +10,12 @@ import { DT, EPS, TOUCH, len } from './maths';
 import { blocks, gap } from './collision';
 import type { Body } from './collision';
 
+/** The moves under a ceiling (Kit.ceiling): up a wall onto it, and a step under it. */
+export interface CeilingMoves {
+  mount(p: PlayerState, w: World): void;
+  hang(p: PlayerState, w: World, c: Ctl): void;
+}
+
 /** What one input asks for, worked out once per step. */
 export interface Ctl {
   keys: number;

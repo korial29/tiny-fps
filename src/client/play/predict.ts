@@ -36,6 +36,8 @@ import { ward, warded } from '../../shared/boss/ward';
 import { poolsAt } from '../../shared/infiltration/pools';
 import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
+import { playerKit } from '../../shared/caves/kit';
+import { frozen, gatesOf, takeCaves } from '../../shared/caves/state';
 import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
 import { onWire } from '../../shared/protocol/input';
@@ -148,6 +150,7 @@ export const createPredictor = (
    */
   const solids = (p: PlayerState) => [
     ...solid(fleet(), p),
+    ...gatesOf(world.caves),
     ...crowd(snaps.at(-1)?.s.players ?? [], p, q => teams.has(q) && teams.get(q) !== team),
   ];
 
@@ -186,6 +189,10 @@ export const createPredictor = (
 
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
+    if (frozen(world.caves)) {
+      // A cinematic of the caves plays: the host moves nobody (room/caves.ts watching()).
+      return;
+    }
     const seat =
       post && !own!.down ? world.def.assault && gunsOf(world.def.assault)[post.k]?.gun : undefined;
     if (post && seat) {
@@ -431,7 +438,7 @@ export const createPredictor = (
     you: (n, t = 0, role, all = new Map(), rank, perks, officer = false, trait) => {
       // In a ranked room the kit at his rank and bonuses, as the host's: his health, the weapons and
       // armour of a respawn, and its time. The officer's has more health (assassination/).
-      const own = kitOf(role, world.def, ranked(rank), perks, trait);
+      const own = playerKit(role, world.def, ranked(rank), perks, trait);
       [id, team, kit, teams] = [n, t, officer ? officerKit(own) : own, all];
     },
 
@@ -480,6 +487,8 @@ export const createPredictor = (
       }
       // The weak spots as the host has them; the inputs replayed below strike them again.
       takeWeak(world, s.sneak?.weak);
+      // And how far he is in the caves, which they move on again.
+      takeCaves(world.caves, s.caves);
       const me = s.players.find(p => p.id === id);
       if (!me) {
         return;
@@ -542,11 +551,22 @@ export const createPredictor = (
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (following || own.mode === MODE.RIDE || own.down || own.lock || post) {
+      if (
+        following ||
+        own.mode === MODE.RIDE ||
+        own.down ||
+        own.lock ||
+        post ||
+        frozen(world.caves)
+      ) {
         return me(alpha);
       }
       const future = state(own);
+      const { caves } = world;
+      const far = caves && { ...caves };
       walk(future, onWire({ ...input, seq }));
+      // A preview takes nothing he walks onto: the step itself will.
+      takeCaves(caves, far);
       pass(future);
       // A respawn is a teleport, not a path for the camera to interpolate across the map.
       if (future.ev & EV.RESPAWN) {

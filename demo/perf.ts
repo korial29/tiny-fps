@@ -22,6 +22,7 @@
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
 import './perf-freeze';
 import './perf-probe';
+import { escapeOf, guide } from './perf-caves';
 import { infiltrationOf, keeper } from './perf-fort';
 import { monkey } from './perf-monkey';
 import { poseAt } from './perf-tour';
@@ -41,6 +42,8 @@ import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
 import { BOSSES, BOSS_KINDS } from '../src/shared/boss/kinds';
+import { CAVES_MAP } from '../src/shared/caves/data';
+import { loadCavesHost } from '../src/shared/room/caves/load';
 import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import type { WorldDef } from '../src/shared/world';
@@ -103,7 +106,11 @@ const fort = infiltrationOf(map, mode, {
   role: q.get('role'),
   seed: +(q.get('seed') ?? 0),
 });
-if (rank || fort) {
+// The caves, the conquest's first level (perf-caves.ts): ranked too, from rank 1.
+const escape = escapeOf(map, mode, q.get('role'));
+/** Leads the player through the caves' six parts. */
+let course: ReturnType<typeof guide> | undefined;
+if (rank || fort || escape) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify({ xp: XP_RANKS[(rank || 1) - 1] }));
 }
 // `&generated=<seed>` plays the map drawn from that seed, as conquest's lesser territories do (Rules.seed,
@@ -351,6 +358,7 @@ const SCENERY = import.meta.glob([
   '../src/client/seraph/seraphfall.ts',
   '../src/client/palace/palace.ts',
   '../src/client/fort/fort.ts',
+  '../src/client/caves/caves.ts',
 ]);
 const OWN: Record<string, string> = {
   highline: 'highline/highline',
@@ -359,6 +367,7 @@ const OWN: Record<string, string> = {
   seraphfall: 'seraph/seraphfall',
   palace: 'palace/palace',
   fort: 'fort/fort',
+  caves: 'caves/caves',
 };
 const preload = (key: string) =>
   Promise.all(
@@ -421,6 +430,9 @@ const begin = async () => {
       throw new Error(`no generated ${map} for seed ${seed}`);
     }
   } else {
+    if (map === CAVES_MAP) {
+      await loadCavesHost();
+    }
     // The map's variant in this mode (Landfall in 'assault' is the BEACHHEAD), as the room and the client build it.
     def = mapOf(map, mode, undefined, boss);
   }
@@ -434,6 +446,7 @@ const begin = async () => {
       botSkill: 4,
       ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
       ...fort?.rules,
+      ...escape?.rules,
       ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
     },
     def,
@@ -462,6 +475,7 @@ const begin = async () => {
     pin();
     return wire();
   };
+  course = escape && guide(room);
   if (!frozen) {
     room.start();
   }
@@ -475,6 +489,7 @@ const begin = async () => {
     mode,
     boss,
     ...fort?.client,
+    ...escape?.client,
     cast: false,
     voices: false,
     socket: sock,
@@ -604,12 +619,23 @@ const events = (): Promise<Rec> =>
     await settle(Math.max(0, 7000 - (performance.now() - since)));
   });
 
-const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
+const monkeyRun = monkey({
+  room: () => room,
+  human,
+  canvas: canvasOf,
+  goal: () => course?.goal(),
+});
 
 (window as unknown as { perf: unknown }).perf = {
   begin,
-  /** The monkey test (perf-monkey.ts): monkey({ seed, secs, from?, to? }), then poll(), shot() and end(). */
-  monkey: monkeyRun.monkey,
+  /**
+   * The monkey test (perf-monkey.ts): monkey({ seed, secs, from?, to? }), then poll(), shot() and end().
+   * `length`: the whole play's seconds, of which a replay plays the first `secs` (perf-caves.ts).
+   */
+  monkey: (o: Parameters<typeof monkeyRun.monkey>[0] & { length?: number }) => {
+    course?.start(o.length ?? o.secs);
+    return monkeyRun.monkey(o);
+  },
   monkeyPoll: monkeyRun.poll,
   monkeyShot: monkeyRun.shot,
   monkeyEnd: monkeyRun.end,

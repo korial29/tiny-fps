@@ -568,6 +568,27 @@ load stops the match: the loading screen says so and offers to reload
   its room plays it. Without the chunk or that map a seed plays the hand-made
   map, with one warning, host and client alike. The tests' setup loads it
   (`test/gen.ts`).
+- The caves (docs/CAVES.md), the conquest's first level alone, in two: `level`
+  (`src/shared/caves/level.ts`), their map, and `host`
+  (`src/shared/room/caves/host.ts`), what their room runs: the ambushes and
+  scenes, the brood's ways over the ceiling and its moves there.
+  `caves/registry.ts` holds both, typed from the chunks with `import type`:
+  `mapOf()` reads the map, a room of the caves calls the host's functions
+  through `Room.den` (undefined in every other room), the brood's bots get their
+  `stalk` and its kit its `ceiling` moves from there. The page awaits
+  `loadCaves()` before it mounts the match and says so when it fails; the local
+  host awaits `loadCavesHost()` before it makes the room and closes the socket
+  when it fails; a `Room` of the caves made without it throws. The server and
+  the room entry have no chunk to wait for: `readyCaves()`. What his page
+  predicts with stays in the entry: `caves/state.ts`, `step.ts`, `kit.ts`,
+  `data.ts` and the wire. The tests' setup loads both (`test/gen.ts`).
+  The page's own part of them, the brood's poses under a ceiling
+  (`xeno/hang/`), the objective and hints (`hud/caves/`) and the scenes
+  (`caves/scene.ts`), comes in their scenery's chunk (`src/client/caves/caves.ts`
+  `part`) behind `cavesKit` (`caves/kit.ts`), filled before the match's first
+  frame and empty on every other map: a xenomorph has no `Fours.hang` there.
+  What they share with the classes' chunk goes through `kit.poses`, as
+  survival's does. A test of them loads it: `beforeAll(loadCavesKit)`.
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships), `assault/gunpost.ts` (the landing's bunker guns drawn, their

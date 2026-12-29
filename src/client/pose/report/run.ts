@@ -19,6 +19,7 @@ import { norm } from '../../../shared/physics/maths';
 import { coldGun, man, sit } from '../../../shared/assault/gun';
 import type { AssaultDef } from '../../../shared/assault/types';
 import { mounted } from '../../assault/gun/rider';
+import { loadCavesKit } from '../../caves/kit';
 import { loadClasses } from '../../classes/kit';
 import { loadGlory } from '../../glory/kit';
 import { kindOf } from '../../gun/kinds';
@@ -127,6 +128,7 @@ export const load = async () => {
   await loadJarl();
   await loadDread();
   await loadKaze();
+  await loadCavesKit();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
@@ -247,6 +249,9 @@ export const replay = (
     looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
+  if (m.mate) {
+    looks.set(m.mate.id, m.mate.look);
+  }
   for (let i = 0; i < n; i++) {
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
     let ev = 0;
@@ -299,7 +304,7 @@ export const replay = (
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
     animate(
       book,
-      other ? [drawn, other.me] : [drawn],
+      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? [])],
       dt,
       world,
       undefined,
@@ -318,7 +323,14 @@ export const replay = (
         block(r.flow, true);
       }
     }
+    if (m.pin) {
+      r.pin = m.pin(((i + 1) * TICK_HZ) / fps - 1);
+    }
     const { s } = stance(r);
+    if (r.fours?.hang?.on) {
+      // As the renderer keeps it: put down under a rock it falls limp from where it was drawn (ragdoll/limp.ts).
+      r.s = s;
+    }
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
     visit({ i, p, r, s, role, table, killer });
@@ -343,19 +355,22 @@ const broken = ({ glory: k }: Runner) =>
 export const play = (o: Options): Checked[] => {
   const out: Checked[] = [];
   const soles: (Vec3[] | undefined)[] = [];
+  const { from = 0 } = MOVES[o.move];
   replay(o, ({ i, p, r, s, role, table }) =>
-    out.push({
-      i,
-      mode: p.mode,
-      out: r.machine
-        ? machined(r.machine, p, solved(r.machine, p), soles)
-        : r.goddess
-          ? divined(r.goddess, solvedKaze(r.goddess, p))
-          : [
-              ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
-              ...contacts(s, holding(p, r, role)),
-            ],
-    }),
+    i < from * (o.fps ?? 60)
+      ? 0
+      : out.push({
+          i,
+          mode: p.mode,
+          out: r.machine
+            ? machined(r.machine, p, solved(r.machine, p), soles)
+            : r.goddess
+              ? divined(r.goddess, solvedKaze(r.goddess, p))
+              : [
+                  ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
+                  ...contacts(s, holding(p, r, role)),
+                ],
+        }),
   );
   return out;
 };

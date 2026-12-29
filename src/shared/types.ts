@@ -1,3 +1,4 @@
+import type { CavesWire } from './caves/state';
 import type { SneakState } from './infiltration/types';
 import type { LaneState } from './assault/lanes';
 import type { BossKind } from './boss/kinds';
@@ -217,9 +218,10 @@ export const MODE = {
 
 /**
  * Which side of the player a wall or a ledge is on (PlayerState.wall). In the air it is the side
- * of the last wall-run or hang, which does not catch the player again until he lands.
+ * of the last wall-run or hang, which does not catch the player again until he lands. CEILING, with
+ * MODE.CLING alone: the caves' brood hangs under one (physics/ceiling.ts).
  */
-export const SIDE = { NONE: 0, EAST: 1, WEST: 2, SOUTH: 3, NORTH: 4 } as const;
+export const SIDE = { NONE: 0, EAST: 1, WEST: 2, SOUTH: 3, NORTH: 4, CEILING: 5 } as const;
 
 /** Bits of PlayerState.ev: what happened in the last step. */
 export const EV = {
@@ -680,6 +682,8 @@ export interface Snapshot {
   assault?: AssaultState;
   /** The infiltration (infiltration/): the guards' state, the player's lives, the officer seen or not. Absent: another mode. */
   sneak?: SneakState;
+  /** The caves (caves/): how far he is, what he found, the scene that plays. Absent: every other game. */
+  caves?: CavesWire;
 }
 
 /**
@@ -981,6 +985,13 @@ export interface Rules {
    * Absent: two teams, as in multiplayer.
    */
   infiltration?: true;
+  /**
+   * Survival played as the conquest's first level, the way up out of the caves (the user, 2026-12-28,
+   * docs/CAVES.md): the map's ambushes in place of the waves, one human alone, no clock. Absent: none.
+   */
+  escape?: true;
+  /** The part of the caves (caves/types.ts PART) it starts at, with what is found by then: the dev URL's alone. Absent: the first. */
+  escapeStep?: number;
   /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of

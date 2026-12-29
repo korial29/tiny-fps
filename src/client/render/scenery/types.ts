@@ -108,6 +108,13 @@ export type FragFold = 'fy' | 'clearSky';
 export interface SceneryShader {
   /** Its defines for a program of the map `def` (`land`: the map's own program), before the program's others. */
   defines?: (def: ShaderDef, land: boolean) => string;
+  /**
+   * Whether the pixel mode's ambient occlusion comes without its steps (pixel/edges.ts): on the caves' uneven rock
+   * each step was a flat grey patch with a hard edge (2026-12-28).
+   */
+  evenShade?: boolean;
+  /** Whether the pixel mode draws no ink on the map's own things (pixel/edges.ts): the caves' rock (the user, 2026-12-28); fighters, arms and foliage keep theirs. */
+  bareRock?: boolean;
   /** Its defines after the program's others. */
   late?: (def: ShaderDef, land: boolean) => string;
   /** Whether the map has a globe in its sky, drawn by its own program (ORB) at half size. */

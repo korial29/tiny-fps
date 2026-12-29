@@ -1,6 +1,7 @@
 // The classes (the user, 2026-11-12): the marine and the ninja on the city's maps, the astronaut on
 // the moon's (a map with `helmets`), the xeno on both (the user, 2026-11-15). A kit is what a class changes in move() and step(): the host and
 // the predictor take it from the player's `role` and the map, so both run the same numbers.
+import type { CeilingMoves } from './physics/control';
 import {
   AMMO_MAX,
   GUN_COOLDOWN,
@@ -105,11 +106,15 @@ export interface Kit {
   racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
+  /** The exile's in the caves (caves/kit.ts): his spawns give what he has found, not his rank's weapons. */
+  captive?: true;
   /**
    * The xeno's body: claws and a tail for weapons (PUNCHES from BLOW.CLAW_L), clinging to the
    * walls (MODE.CLING), a dash's burst that pins an enemy it reaches, acid for blood (room.ts).
    */
   xeno: boolean;
+  /** The caves' brood (docs/CAVES.md "Walls and ceiling"): its hold on a wall goes on under the ceiling by these moves, which come with the caves' chunk (physics/ceiling.ts HANG). No player's. */
+  ceiling?: CeilingMoves;
   /** The Hunter's class identity, used for its weapons and alternate vision modes. */
   hunter?: boolean;
   /** The ninja's: his own weapons on the racks (ninja/constants.ts), none of the marine's. */

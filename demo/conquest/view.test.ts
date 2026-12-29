@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { exile } from '../../src/client/conquest/caves';
 import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
@@ -62,7 +63,20 @@ describe('viewOf', () => {
     expect(viewOf('credits', c)).toBe('map');
   });
 
+  it('keeps an exile to the prologue and the caves, whatever he asks (docs/CAVES.md)', () => {
+    const jailed = exile(c);
+    expect(viewOf('home', jailed)).toBe('home');
+    expect(viewOf('game', jailed)).toBe('game');
+    expect(viewOf('intro', jailed)).toBe('intro');
+    for (const want of ['level', 'escape', 'promotion', 'welcome', 'map', 'briefing'] as View[]) {
+      expect(viewOf(want, jailed, { attack: true })).toBe('escape');
+    }
+    expect(viewOf('escape', c)).toBe('map');
+    expect(viewOf('promotion', c)).toBe('promotion');
+    expect(viewOf('promotion', { ...c, phase: 'over' })).toBe('over');
+  });
+
   it('titles every screen', () => {
-    expect(Object.keys(TITLE)).toHaveLength(14);
+    expect(Object.keys(TITLE)).toHaveLength(16);
   });
 });

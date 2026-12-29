@@ -1,0 +1,151 @@
+// The caves predicted (caves/): the player's page gives itself the weapons and the packs he walks onto on the
+// same step as the host, loses them at a death and has them back with him, stops at a gate and in a cinematic,
+// to the bit.
+import { describe, expect, it } from 'vitest';
+import { ambush, caves, cavesWorld } from '../../../test/caves';
+import { put } from '../../../test/fort';
+import { STEP as MS } from '../../../test/predict';
+import { roster } from '../../../test/room';
+import { SCENE_TICKS } from '../../shared/caves/data';
+import { PART } from '../../shared/caves/types';
+import type { CavesDef } from '../../shared/caves/types';
+import { ROLE } from '../../shared/kit';
+import { decodeSnapshot } from '../../shared/protocol/decode';
+import { encodeInput } from '../../shared/protocol/input';
+import { KEY } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { build } from '../../shared/world';
+import { createPredictor } from './predict';
+
+const ARMS = [
+  'ammo',
+  'mag',
+  'side',
+  'sideMag',
+  'rifle',
+  'clip',
+  'nades',
+  'flak',
+  'shells',
+  'rail',
+  'rockets',
+] as const;
+const LAG = 6;
+const pick = (p: PlayerState) =>
+  JSON.stringify([
+    p.x,
+    p.y,
+    p.z,
+    p.vx,
+    p.vz,
+    p.hp,
+    !!p.blade,
+    !!p.wield,
+    // -1 and absent both say he has not got it.
+    ...ARMS.map(a => Math.max(0, p[a] ?? 0)),
+  ]);
+
+/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at. */
+const play = (
+  role: number,
+  n: number,
+  z: number,
+  { at = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
+) => {
+  const { room, conn, man } = caves(over, role, part ? { escapeStep: part } : {});
+  put(man, [0, 1, z]);
+  man.state.hp = 5;
+  const pred = createPredictor(build(cavesWorld(over)));
+  pred.you(man.info.id, 0, role, new Map(roster(conn).players.map(p => [p.id, p.team])), 1);
+  room.tick();
+  const sent: ArrayBuffer[] = [];
+  const mine: (string | undefined)[] = [];
+  const differ: number[] = [];
+  const scenes: number[] = [];
+  let [seen, back] = [0, -1];
+  for (let k = 0; k < n + LAG; k++) {
+    sent.push(encodeInput(pred.step({ keys: KEY.FORWARD | KEY.BLADE, yaw: 0, pitch: 0 }, k * MS)));
+    const own = pred.me(1);
+    mine.push(own && pick(own));
+    const j = k - LAG;
+    if (j >= 0) {
+      if (j === at) {
+        room.harm(man, Infinity);
+      }
+      const lay = man.state.down;
+      room.receive(conn, sent[j]);
+      room.tick();
+      if (lay && !man.state.down) {
+        back = j;
+      }
+      if (room.world.caves!.scene >= 0) {
+        scenes.push(j);
+      }
+      if (mine[j] && pick(man.state) !== mine[j]) {
+        differ.push(j);
+      }
+    } else {
+      room.tick();
+    }
+    for (; seen < conn.bins.length; seen++) {
+      pred.snapshot(decodeSnapshot(conn.bins[seen])!, k * MS);
+    }
+  }
+  return { room, man, differ, back, scenes };
+};
+
+describe('the caves predicted', () => {
+  const NEWS = 2 * LAG + 4;
+
+  it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])(
+    'class %i carries the same as on the host through its finds, a death and a return',
+    role => {
+      const at = 420;
+      const { room, man, differ, back } = play(role, 1300, 39, { at });
+      const { found, part } = room.world.caves!;
+      expect([found, part]).toEqual([3, PART.ASCENT]);
+      expect(back).toBeGreaterThan(at);
+      expect(man.state.down).toBe(0);
+      // Only the steps the news of his death had not reached.
+      expect(differ.filter(j => j < at || j > at + NEWS)).toEqual([]);
+    },
+  );
+
+  it('takes a pack on the same step', () => {
+    const { room, man, differ } = play(ROLE.MARINE, 260, 20, { part: PART.TUNNELS });
+    expect(room.world.caves!.taken).toBeGreaterThan(0);
+    expect(man.state.hp).toBeGreaterThan(5);
+    expect(differ).toEqual([]);
+  });
+
+  it('stops at a gate as on the host', () => {
+    const gate = { min: [-50, 1, 20], max: [50, 6, 21] } satisfies CavesDef['parts'][0]['enter'];
+    const hold = ambush({ hold: true, gate, on: { min: [49, 0, 49], max: [50, 5, 50] } });
+    const { man, differ } = play(ROLE.MARINE, 300, 27, { over: { ambushes: [hold] } });
+    expect(man.state.z).toBeGreaterThan(21);
+    expect(man.state.z).toBeLessThan(22);
+    expect(differ).toEqual([]);
+  });
+
+  it('stands still through a cinematic, and goes on from there', () => {
+    const over: Partial<CavesDef> = {
+      scenes: [
+        {
+          kind: 'ceiling',
+          part: PART.PIT,
+          on: { min: [-50, 0, 25], max: [50, 5, 30] },
+          path: [],
+          camera: { at: [0, 4, 30], to: [0, 9, 20] },
+        },
+      ],
+    };
+    const { man, differ, scenes } = play(ROLE.MARINE, 700, 33, { over });
+    expect(Math.abs(scenes.length - SCENE_TICKS.ceiling)).toBeLessThan(3);
+    const [from, to] = [scenes[0], scenes.at(-1)!];
+    expect(man.state.z).toBeLessThan(20);
+    // The news of its start and of its end take their way to him.
+    expect(differ.filter(j => j < from || (j > from + NEWS && j < to) || j > to + NEWS)).toEqual(
+      [],
+    );
+  });
+});

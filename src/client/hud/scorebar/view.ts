@@ -75,8 +75,9 @@ export const createScorebar = (bar: HTMLElement) => {
   teams.forEach((el, k) => (el.style.color = teamColor(k)));
   [...teams, ...smalls].forEach((el, i) => el.style.setProperty('--c', teamColor(i % 2)));
   const clockOf = (m: Match) => {
-    set(time, m.over ? 'END' : clock(m.clock));
-    time.classList.toggle('late', !m.over && m.clock <= LATE);
+    // The caves have no clock.
+    set(time, m.over ? 'END' : m.caves ? '' : clock(m.clock));
+    time.classList.toggle('late', !m.over && !m.caves && m.clock <= LATE);
   };
   return {
     red,
@@ -145,7 +146,8 @@ export const createScorebar = (bar: HTMLElement) => {
       }
       if (isNeutral()) {
         // Survival: no team score and no flag, only the clock to hold out against.
-        set(red, waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
+        // The caves count no wave: their line says all (hud/caves/).
+        set(red, m.caves ? '' : waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
         set(blue, '');
         smalls.forEach(el => set(el, ''));
         return;

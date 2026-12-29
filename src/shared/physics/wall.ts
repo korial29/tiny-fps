@@ -149,6 +149,21 @@ export const clingTo = (
 };
 
 /**
+ * How fast it goes on a wall or a ceiling this step: it walks, CLING_WALK of its run; with the sprint
+ * key it runs as on a floor, its run at once and its sprint got to as there (the user, 2026-11-16).
+ * Its speed there last step carries on.
+ */
+export const crawlSpeed = (p: PlayerState, c: Ctl): number => {
+  const was = Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz);
+  const runs = c.keys & KEY.SPRINT;
+  const run = c.kit.run * c.pace * (runs ? 1 : CLING_WALK);
+  const top = runs ? c.kit.sprint * c.pace : run;
+  return was > top
+    ? Math.max(top, was - DECAY * DT)
+    : Math.min(top, Math.max(run, was + SPRINT_ACCEL * c.kit.accel * DT));
+};
+
+/**
  * On a wall, the wall is its floor (the user, 2026-11-16, to roam it freely): the look's heading
  * turned onto it is forward, so W climbs looking at the wall, goes along it looking along it and
  * down it looking away, S the other way, A and D across. Crouch lets go; a jump leaps where the
@@ -158,7 +173,8 @@ export const clingTo = (
 export const cling = (p: PlayerState, w: World, c: Ctl): void => {
   const [nx, nz] = TOWARD[p.wall];
   const hold = holdAt(p, w, p.wall);
-  if (c.keys & KEY.CROUCH || !hold) {
+  // One of the caves' brood killed there falls (Kit.ceiling).
+  if (c.keys & KEY.CROUCH || !hold || (c.kit.ceiling && p.down)) {
     enter(p, MODE.AIR);
     p.coyote = 0;
     return;
@@ -184,16 +200,7 @@ export const cling = (p: PlayerState, w: World, c: Ctl): void => {
   const [wu, wa] = [fw * hu - s * ha, fw * ha + s * hu];
   // Two keys go no faster than one.
   const n = Math.sqrt(wu * wu + wa * wa);
-  // It walks, CLING_WALK of its run; with the sprint key it runs as on a floor, its run at once and
-  // its sprint got to as there (the user, 2026-11-16). Its speed on the wall last step carries on.
-  const was = Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz);
-  const runs = c.keys & KEY.SPRINT;
-  const run = c.kit.run * c.pace * (runs ? 1 : CLING_WALK);
-  const top = runs ? c.kit.sprint * c.pace : run;
-  const sp =
-    was > top
-      ? Math.max(top, was - DECAY * DT)
-      : Math.min(top, Math.max(run, was + SPRINT_ACCEL * c.kit.accel * DT));
+  const sp = crawlSpeed(p, c);
   const v = n > 1 ? sp / n : sp;
   const up = wu > 0.05 ? 1 : wu < -0.05 ? -1 : 0;
   const k = wa * v;
@@ -220,5 +227,7 @@ export const cling = (p: PlayerState, w: World, c: Ctl): void => {
     p.wall = SIDE.NONE;
     p.coyote = COYOTE_TICKS;
     p.ev |= EV.LAND;
+  } else if (c.kit.ceiling && up > 0) {
+    c.kit.ceiling.mount(p, w);
   }
 };

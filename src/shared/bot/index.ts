@@ -229,6 +229,16 @@ export class Bot extends BotWatch {
     return ahead.length ? sum : flat(p.x, p.z, goal[0], goal[2]);
   }
 
+  /** Whether it is on a wall or a ceiling for an attack, or on its way there: the caves count them (room/caves/aloft.ts). */
+  get aloft(): boolean {
+    return !!this.stalk?.busy || this.lurk.busy;
+  }
+
+  /** The ticks before it comes down on its prey, off a ceiling (it warns first) or a wall: 0 the tick it does, -1 when it is not about to. */
+  get dive(): number {
+    return this.lurk.leaps(this.ticks) ? 0 : (this.stalk?.dive(this.ticks) ?? -1);
+  }
+
   /** think()'s work. */
   private decide(s: Sight): Intent {
     const t = ++this.ticks;
@@ -292,6 +302,15 @@ export class Bot extends BotWatch {
     } else {
       this.sortie.board = undefined;
     }
+    // The caves' brood goes for him over the ceiling (bot/caves/).
+    const aloft = s.brood && this.stalk?.think(s, s.brood, t, this.lurk, () => this.rnd());
+    if (aloft) {
+      this.why = 'stalk';
+      this.goal = undefined;
+      this.look = this.aim = aloft.yaw;
+      this.pitch = aloft.pitch;
+      return aloft;
+    }
     if (this.climbs && !s.guard && this.lurk.drops(s.world, p)) {
       return { keys: 0, yaw: p.yaw, pitch: 0 };
     }
@@ -303,7 +322,7 @@ export class Bot extends BotWatch {
       if (l) {
         return l;
       }
-    } else if (this.climbs && !s.guard) {
+    } else if (this.climbs && !s.guard && (s.brood?.climbs !== false || this.lurk.busy)) {
       const l = this.lurk.think(s, t, () => this.rnd());
       if (l) {
         this.why = 'lurk';

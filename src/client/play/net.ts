@@ -1,3 +1,4 @@
+import { setDive } from '../xeno/hang/dive';
 import { BOLT, GUN_BOLT, NADE } from '../../shared/constants/guns';
 import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
@@ -12,6 +13,7 @@ import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
 import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
 import { ROLE, kitOf, roleOf } from '../../shared/kit';
+import { playerKit } from '../../shared/caves/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
@@ -239,6 +241,8 @@ export const createNet = (
           !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
         );
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
+        // The one of the caves' brood about to drop on him gathers itself (xeno/hang/).
+        setDive(s.caves?.diver ?? -1, s.caves?.dive ?? 0);
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         setBursts(s.boss?.bursts ?? [], s.tick);
@@ -301,6 +305,11 @@ export const createNet = (
         // Escort's progress rises without a capture: its beats go (vip/state.ts).
         const escort = isEscortLook();
         const told = escort ? escortBeats(beats(st.match, s)) : beats(st.match, s);
+        const from = s.caves && world.def.caves?.parts[s.caves.part].back;
+        if (from && !st.match) {
+          // The caves' first view is his part's, not north.
+          ctl.yaw = from[3];
+        }
         for (const beat of told) {
           // Assassination's "capture" is the officer downed, escort's the VIP: told in the banner
           // and the kill feed.
@@ -328,10 +337,16 @@ export const createNet = (
           }
           xp?.beat(beat, st.match, s, st.you);
           if (beat.kind == 'start') {
-            hud.frags(0);
+            // The caves count no kills (docs/CAVES.md).
+            if (!world.def.caves) {
+              hud.frags(0);
+            }
             hud.hurtArcs(0, 0, 0, 0, false);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
-            [ctl.yaw, ctl.pitch] = [world.def.teams[sideOf(st.you.team)].spawns[0][3], 0];
+            const way =
+              world.def.caves?.parts[s.caves?.part ?? 0].back ??
+              world.def.teams[sideOf(st.you.team)].spawns[0];
+            [ctl.yaw, ctl.pitch] = [way[3], 0];
           }
           for (const c of cues(beat, st.you)) {
             audio.play(c.id, c.at, db(c.gain ?? 1), c.rate);
@@ -456,13 +471,23 @@ export const createNet = (
         officer,
         own?.trait,
       );
-      const base = kitOf(own?.role, world.def, grade, own?.perks, own?.trait);
+      const base = playerKit(own?.role, world.def, grade, own?.perks, own?.trait);
       const kit = officer ? officerKit(base) : base;
       st.rackSet = rackSetOf(kit);
       // The landing's marine comes in with his rifle in hand (assault/arms.ts).
       const rifleman = !!world.def.assault && !world.ranked && classOf(kit) === 'marine';
       ctl.first = rifleman ? WEAPON.RIFLE : WEAPON.GUN;
-      const weapon = kit.katana ? WEAPON.BLADE : ctl.first;
+      // The caves' second weapon, once found, is what he comes back with from a death (docs/CAVES.md).
+      ctl.best = kit.captive
+        ? kit.hunter
+          ? WEAPON.GUN
+          : kit.ninja
+            ? WEAPON.SIDE
+            : WEAPON.RIFLE
+        : undefined;
+      // The caves' Hunter and ninja too, before they have found their blades.
+      const weapon =
+        kit.katana || (kit.captive && (kit.hunter || kit.ninja)) ? WEAPON.BLADE : ctl.first;
       if (weapon !== st.defaultWeapon) {
         ctl.weapon = st.defaultWeapon = weapon;
       }
@@ -531,7 +556,9 @@ export const createNet = (
       if (m.by == st.you.id) {
         // A gun's kill: its own marker and sound, apart from a plain hit's.
         killFeedback(hud, audio, m, st.you.id, stop);
-        hud.frags(m.n);
+        if (!world.def.caves) {
+          hud.frags(m.n);
+        }
         const line = announcer.frag(m, st.you, performance.now() / 1000);
         const [name] = who(m.who);
         const banner = () =>

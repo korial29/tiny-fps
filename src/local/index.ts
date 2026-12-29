@@ -1,3 +1,7 @@
+import { isCaves } from '../shared/caves';
+import { cavesHost } from '../shared/caves/registry';
+import { RULES } from '../shared/constants/core';
+import { loadCavesHost } from '../shared/room/caves/load';
 import { parseText } from '../shared/protocol/text';
 import type { ClientText } from '../shared/protocol/text';
 import { Room } from '../shared/room';
@@ -60,7 +64,8 @@ const workerEvery: Every = (cb, ms) => {
  * `map` is the map the Room plays, when the page has it already: a map drawn from `rules.seed`,
  * which the page builds with the client's generators (loadGenerators(), mapOf()), so that this
  * library carries no generator and host and client build their world from the same object. A
- * seed without it plays the hand-made map, with mapOf()'s warning.
+ * seed without it plays the hand-made map, with mapOf()'s warning. The caves (Rules.escape) bring their
+ * map and their host's part in a chunk of this library, before the room is made; without it the socket closes.
  */
 export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef): SocketLike => {
   const key = 'tiny-fps:' + room;
@@ -92,6 +97,17 @@ export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef
   const host = (done: () => void): void => {
     if (closed) {
       return done();
+    }
+    if (isCaves({ ...RULES, ...rules }) && !cavesHost()) {
+      // The room is made once their chunk is in: what is sent meanwhile waits in the queue.
+      loadCavesHost().then(
+        () => host(done),
+        () => {
+          close();
+          done();
+        },
+      );
+      return;
     }
     release = done;
     hostId = id;

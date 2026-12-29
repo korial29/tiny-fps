@@ -62,7 +62,9 @@ import {
 } from '../hunter/animation';
 import { kneeCap } from '../hunter/knee';
 import { inv } from '../body/constants';
+import { across, arc, ik, twist } from '../body/reach';
 import { hinged } from '../body/wield';
+import { drift as wander } from '../ready/life';
 import { MARGIN, RADII } from '../ragdoll/footing';
 import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
@@ -110,6 +112,7 @@ import {
   seize,
   swaying,
 } from '../xeno/feast/xeno';
+import { FOOT_TIP } from '../xeno/data/limbs';
 import { createFours } from '../xeno/fours';
 import { partsOf } from '../xeno/parts';
 import { nape } from '../xeno/nape';
@@ -306,12 +309,17 @@ export const classes = {
     slices: { body: fatigued, cut: fatiguesCutting, trunk: fatiguesTrunking },
   },
   // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
-  // the zombie's rise: through here, or the files they come from would be counted in it too.
+  // the zombie's rise: through here, or the files they come from would be counted in it too. The caves'
+  // brood under a ceiling (xeno/hang/), in the caves' chunk, the same.
   poses: {
+    FOOT_TIP,
     MARGIN,
     RADII,
+    across,
+    arc,
     drift,
     hinged,
+    ik,
     inv,
     knelt,
     off,
@@ -320,6 +328,8 @@ export const classes = {
     spine,
     swell,
     tremble,
+    twist,
+    wander,
   },
 };
 

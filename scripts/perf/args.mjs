@@ -1,7 +1,9 @@
 // Command line of `npm run perf`.
 export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
   --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all), or the
-                        arenas palace and fort, named alone, played in --game boss and assassination
+                        arenas palace, fort and caves, named alone, played in --game boss, assassination and
+                        survival; the caves with --monkey alone: the conquest's first level, --minutes shared
+                        between its six parts, the ship's clearing and its leave at the end
   --spots all|a,b       the spots: base, busy, heavy, close, hot (the user's lag spot; not on Highline;
                         default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
@@ -102,7 +104,7 @@ export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
  * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
  * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
  */
-export const ARENA_MODES = { palace: 'boss', fort: 'assassination' };
+export const ARENA_MODES = { palace: 'boss', fort: 'assassination', caves: 'survival' };
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 /** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
 export const GENERATED_SPOTS = ['over', 'busy'];
@@ -224,6 +226,17 @@ export const settle = o => {
   }
   if (o.holder !== undefined && !(o.monkey && o.maps === 'fort')) {
     throw new Error('--holder says who holds the fort: it wants --monkey --maps fort');
+  }
+  if (o.maps?.split(',').includes('caves')) {
+    if (!o.monkey) {
+      throw new Error('the caves have no spots: they want --monkey');
+    }
+    if (o.role === 'xeno') {
+      throw new Error('no xeno plays the caves: --role marine, ninja or hunter');
+    }
+    if (o.to !== undefined && +o.to > num('minutes', 3, 0.1) * 60) {
+      throw new Error('--to is past the end of the play: give the --minutes of the run it replays');
+    }
   }
   if (o.generated !== undefined && (o.target || o.monkey || o.counters)) {
     throw new Error('--generated plays the map sweep alone: no --target, --monkey or --counters');

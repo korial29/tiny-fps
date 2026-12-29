@@ -4,10 +4,21 @@ import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { enterPalace } from '../../src/client/conquest/palace';
-import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
-import { createProfile } from '../../src/client/profile/store';
+import {
+  after,
+  afterEscape,
+  afterPalace,
+  offensiveResult,
+  offensiveXp,
+  once,
+  roomOf,
+  wonBy,
+} from './run';
+import { exile } from '../../src/client/conquest/caves';
+import { createProfile, loadProfile } from '../../src/client/profile/store';
 import { XP } from '../../src/shared/rank/data';
 import { sample } from './sample';
+import { raised } from './caves/screens';
 import { viewOf } from './view';
 
 describe('once', () => {
@@ -220,5 +231,52 @@ describe("an offensive's XP", () => {
     const p = profile();
     p.add(1000);
     expect(offensiveXp({ ...end, won: false, winner: 1 }, 0, p)).toBe(XP.MATCH + XP.LOSS);
+  });
+});
+
+describe('after the caves', () => {
+  /** A profile of `xp`, and what its storage holds. */
+  const profile = (xp: number) => {
+    let kept: string | null = JSON.stringify({ xp });
+    const storage = { getItem: () => kept, setItem: (_: string, v: string) => void (kept = v) };
+    return { live: createProfile(storage), saved: () => loadProfile(storage).xp };
+  };
+  const c = exile(begin(ROLE.MARINE, 2, 5));
+
+  it.each([
+    [0, 150, true],
+    [100, 150, true],
+    [150, 150 + XP.MATCH + XP.WIN, false],
+    [2000, 2000 + XP.MATCH + XP.WIN, false],
+  ])('takes a profile of %i XP to %i', (xp, to, up) => {
+    const p = profile(xp);
+    const next = afterEscape(c, true, p.live);
+    expect(p.saved()).toBe(to);
+    expect(next.rise).toEqual({ xp: to, gained: to - xp });
+    expect(raised(next.rise)).toBe(up);
+    expect(next.view).toBe('promotion');
+  });
+
+  it('pays once: a second win of the same conquest gives nothing more', () => {
+    const p = profile(0);
+    const first = afterEscape(c, true, p.live);
+    const again = afterEscape(first.c, true, p.live);
+    expect(again.rise.gained).toBe(0);
+    expect(p.saved()).toBe(150);
+  });
+
+  it('is no turn: the conquest is as it began, its first pick to make', () => {
+    expect(afterEscape(c, true, profile(0).live).c).toEqual(begin(ROLE.MARINE, 2, 5));
+  });
+
+  it('stays to do, and pays nothing, after a quit', () => {
+    const p = profile(100);
+    const next = afterEscape(c, false, p.live);
+    expect([next.c, next.view]).toEqual([c, 'escape']);
+    expect(p.saved()).toBe(100);
+  });
+
+  it('has a room of its own', () => {
+    expect(roomOf(c, 'b')).toBe('conquest-5-escape-b');
   });
 });

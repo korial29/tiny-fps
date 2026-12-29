@@ -93,6 +93,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
           ? lamps(world.def.station, pov, st?.phase === PHASE.ARMED, now / 1000)
           : []),
         ...tracer.lights(),
+        ...(s.stage?.lights() ?? []),
       ],
       third || vision.scoped ? undefined : body,
       ctf,
@@ -123,6 +124,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         s.guns?.draw(v, pov, own ? [own, ...others] : others, s.match?.assault, pieces);
         // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
         s.shells?.draw(v, pov, now);
+        // The caves' scenes (caves/scene.ts).
+        s.stage?.draw({ v, pieces, eye: pov, dt, tracer, others: visible });
         // A page's own pieces (the tactics demo's buildings, overview.ts).
         overview.draw?.(v);
       },
@@ -173,6 +176,7 @@ export const overlay = (s: Match, fr: Frame) => {
     s.names,
     s.ended,
     fr.ctf?.points,
+    s.coach?.(),
   );
   drawTags(
     me,

@@ -8,8 +8,19 @@ import type { Perk } from '../../shared/perks/data';
 import type { ClassKey } from '../catalog';
 import type { NemesisReport } from '../conquest/nemesis';
 import type { Clip, Sprite } from '../sfx/audio';
+import type { Told } from '../survival/look';
 
 export type { PlayerInfo, SocketLike } from '../../shared/types';
+
+/** A call on the radio's screen: who speaks, his words shown beside it. */
+export interface RadioCall {
+  who: string;
+  words: string;
+  /** His face, once it is painted: the page's own picture. Static alone without it. */
+  face?: Promise<CanvasImageSource | undefined>;
+  /** His voice: the clip of a lazy sprite, whose length the screen then keeps to. Silent without it. */
+  voice?: { sprite: Sprite; clip: Clip };
+}
 
 export interface TinyFpsOptions {
   name: string;
@@ -76,13 +87,18 @@ export interface TinyFpsOptions {
    * alone then shows any, Krigare for red and Terran for blue.
    */
   factions?: Factions;
+  /**
+   * Who calls him to the ship out of the caves, on the radio's screen (docs/CAVES.md "The way out"): his
+   * faction's mentor in the conquest. None by default: the HUD's goal alone tells him.
+   */
+  call?: RadioCall;
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**
    * The mode the HUD's Game mode panel tells, when it is not the one played (tactics, whose room
-   * plays capture the flag: demo/rts/mount.ts, 2026-12-21). The mode played by default.
+   * plays capture the flag: demo/rts/mount.ts, 2026-12-21; the conquest's caves). The mode played by default.
    */
-  goal?: GameMode;
+  goal?: Told;
   /**
    * Opens on the character screen (lobby.ts): the room is joined and the map loads only once its
    * Start is pressed, with the character picked there. Without it, the room is joined at once.
@@ -105,10 +121,19 @@ export interface TinyFpsOptions {
 /**
  * quit: the player left from the pause menu (Escape, then Quit); the page decides where he goes.
  * start: the character screen's Start (TinyFpsOptions.cast), the map loading from then on.
+ * aboard: he is in the ship that takes him out of the caves: won, though the ship's leaving still plays.
  * frag: a player put another down (TinyFps.frags() is up to date). end: a match is over
  * (TinyFps.result() tells who won).
  */
-export type TinyFpsEvent = 'roster' | 'open' | 'close' | 'quit' | 'start' | 'frag' | 'end';
+export type TinyFpsEvent =
+  | 'roster'
+  | 'open'
+  | 'close'
+  | 'quit'
+  | 'start'
+  | 'frag'
+  | 'aboard'
+  | 'end';
 
 /** How a match ended, as the host told it. */
 export interface MatchResult {

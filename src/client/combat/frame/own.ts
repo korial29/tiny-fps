@@ -8,6 +8,7 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { reaping } from '../../../shared/ninja/hook';
 import { CUT, KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
+import { CAVES_DOWN } from '../../../shared/caves/data';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../sfx/audio';
 import { DRY_CUE } from '../../hud/low';
@@ -309,14 +310,15 @@ export const ownFrame = (
     s.audio.play(SOUND.CLICK, undefined, DRY_CUE.db, DRY_CUE.rate);
   }
   s.cuts.forEach(c => s.cues.swish(c, undefined, s.hunter(me.id) && c < FIST_CUE));
-  // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN is nearly over (room/waves.ts):
+  // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN (CAVES_DOWN in the caves) is nearly over (room/waves.ts):
   // the time left is counted here from the fall.
   if (me.down && !s.fellAt) {
     s.fellAt = performance.now();
   } else if (!me.down) {
     s.fellAt = 0;
   }
-  const rest = isSurvival() && s.fellAt ? SURVIVAL_DOWN - (performance.now() - s.fellAt) / 1000 : 0;
+  const lies = s.world.def.caves ? CAVES_DOWN : SURVIVAL_DOWN;
+  const rest = isSurvival() && s.fellAt ? lies - (performance.now() - s.fellAt) / 1000 : 0;
   if (back !== undefined && !Number.isFinite(back)) {
     s.hud.down(s.fx.lie, back, Number.isNaN(back) ? HELD : OUT);
   } else {

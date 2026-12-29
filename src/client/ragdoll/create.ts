@@ -5,7 +5,7 @@
 import type { World } from '../../shared/world';
 import { MARGIN, RADII } from './footing';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, turn } from '../rig';
+import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { around, collide } from './collide';
 import { limit } from './limits';
@@ -45,6 +45,8 @@ export interface Rag {
   /** Seconds it has lain still: past SLEEP it is no longer moved. Seconds since it went limp. */
   still: number;
   age: number;
+  /** The seconds its joints take to come inside the limits, for a body let go from past them (xeno/hang/); at once if none. */
+  eased?: number;
   /** Seconds its trunk has rested on something, and whether it did at the last step: see SETTLE. */
   down: number;
   laid: boolean;
@@ -194,7 +196,11 @@ const project = (r: Rag) => {
         w = mul(arc(turn(w, rest[c]), sub(x[c], x[j])), w);
       }
     }
-    rot[j] = limit(j, mul(inv(up), w));
+    const own = mul(inv(up), w);
+    rot[j] = limit(j, own);
+    if (r.eased && r.age < r.eased) {
+      rot[j] = slerp(own, rot[j], r.age / r.eased);
+    }
     world[j] = mul(up, rot[j]);
   }
   // Laid again from the pelvis, then moved so that the body's weight stays where it was.

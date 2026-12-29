@@ -15,13 +15,14 @@ import { armLander } from '../assault/arms';
 import { WIRE_SPEED } from '../assault/data';
 import { sideOf, sidearm } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, JUMP_SPEED, PLAYER_H, RUN_SPEED } from '../constants/core';
-import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
+import { CEILING, HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
 import { SHOCK_TICKS } from '../constants/blade';
 
 import { EV, LIMB, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import { KITS } from '../kit';
 import { grant } from '../rank';
+import { rearm } from '../caves/step';
 import type { Kit } from '../kit';
 import type { World } from '../world';
 import { norm, f32, len } from './maths';
@@ -108,8 +109,13 @@ export const spawn = (
   kit: Kit = KITS[0],
 ): PlayerState => {
   // The infiltration's player starts, and comes back, outside the fort (infiltration/), here and at his page alike.
-  const spawns =
-    w.def.fort && !sideOf(team) ? [w.def.fort.start] : w.def.teams[sideOf(team)].spawns;
+  // The caves' (caves/) comes back at his part's place, with what he has found.
+  const caves = kit.captive && w.caves;
+  const spawns = caves
+    ? [caves.def.parts[caves.part].back]
+    : w.def.fort && !sideOf(team)
+      ? [w.def.fort.start]
+      : w.def.teams[sideOf(team)].spawns;
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   const p: PlayerState = {
     id,
@@ -129,7 +135,11 @@ export const spawn = (
     wield: !!kit.katana,
   };
   // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
-  grant(p, kit);
+  if (caves) {
+    rearm(p, caves, kit);
+  } else {
+    grant(p, kit);
+  }
   // The landing's (assault/): its own weapons at every spawn, in a room without ranks.
   if (w.def.assault && kit.rank === undefined) {
     armLander(p, kit);
@@ -168,12 +178,20 @@ export const onFloor = (m: number): boolean =>
 /** The low modes: the slide, the crouch and the roll. */
 const low = (m: number): boolean => m === MODE.SLIDE || m === MODE.CROUCH || m === MODE.ROLL;
 
+/** What tells how a body is held: its mode, and the side it clings to. */
+type Held = Pick<PlayerState, 'mode'> & Partial<Pick<PlayerState, 'wall'>>;
+
+/** Whether it holds to a ceiling (physics/ceiling.ts): flat under it, `y` CEILING.H below the rock. */
+export const overhead = (p: Partial<Held>): boolean =>
+  p.mode === MODE.CLING && p.wall === SIDE.CEILING;
+
 /** The height of the cylinder in this mode. */
-export const heightOf = (p: Pick<PlayerState, 'mode'>): number => (low(p.mode) ? LOW_H : PLAYER_H);
+export const heightOf = (p: Held): number =>
+  low(p.mode) ? LOW_H : overhead(p) ? CEILING.H : PLAYER_H;
 
 /** The camera height above the feet in this mode. */
-export const eyeHeight = (p: Pick<PlayerState, 'mode'>): number =>
-  p.mode === MODE.SWIM ? SWIM_EYE : low(p.mode) ? LOW_EYE : EYE;
+export const eyeHeight = (p: Held): number =>
+  p.mode === MODE.SWIM ? SWIM_EYE : low(p.mode) ? LOW_EYE : overhead(p) ? CEILING.EYE : EYE;
 
 /** Horizontal speed, m/s. */
 export const speedOf = (p: Pick<PlayerState, 'vx' | 'vz'>): number => len(p.vx, p.vz);
@@ -203,8 +221,15 @@ export const big = (hit: number, w: World, jump: number): boolean => {
 export const floored = (p: Pick<PlayerState, 'zap' | 'stun'>): boolean =>
   !!p.zap && p.stun > SHOCK_TICKS;
 
-/** Changes the mode, and starts counting the time in it. */
+/**
+ * Changes the mode, and starts counting the time in it. Off a ceiling the body is its full height
+ * again, its head where the rock was: whatever ends the hold (a drop, an edge, a stumble) passes here.
+ */
 export const enter = (p: PlayerState, mode: number): void => {
+  if (p.wall === SIDE.CEILING) {
+    p.y = f32(p.y + CEILING.H - PLAYER_H);
+    p.wall = SIDE.NONE;
+  }
   p.mode = mode;
   p.t = 0;
 };

@@ -13,6 +13,8 @@ export const SCENE: Readonly<Record<View, SceneId>> = {
   home: 'intro',
   game: 'intro',
   intro: 'intro',
+  escape: 'intro',
+  promotion: 'intro',
   welcome: 'intro',
   map: 'map',
   briefing: 'briefing',

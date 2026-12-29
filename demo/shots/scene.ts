@@ -12,7 +12,9 @@ import { pinOf } from '../shots-pins';
 import { KILLER, crown } from '../shots-boss';
 import { dreadReady } from '../shots-dread';
 import { kazeReady } from '../shots-kaze';
+import { evacReady } from '../shots-evac';
 import { jarlReady } from '../shots-jarl';
+import { loadCavesKit } from '../shots-hang';
 import { markable } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
@@ -31,9 +33,13 @@ export const played = cfg.move === undefined ? undefined : MOVES[cfg.move];
 if (cfg.move !== undefined && !played) {
   throw new Error(`unknown move ${cfg.move}`);
 }
+// The brood's moves under a ceiling, played in the yard: their code comes with the caves' scenery.
+if (cfg.move?.startsWith('hang')) {
+  await loadCavesKit?.();
+}
 // A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
 // armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
-export const world = played ? withKit(yard, shotDef) : build(shotDef);
+export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
 export const rd = createRenderer(
@@ -63,6 +69,7 @@ export const kitOf = () =>
 if (cfg.boss !== undefined) {
   crown(rd, id, cfg.boss);
 }
+await evacReady(cfg);
 await jarlReady(cfg);
 await dreadReady(cfg);
 await kazeReady(cfg);

@@ -41,6 +41,28 @@ describe('the game mode box', () => {
     expect([...box.querySelectorAll('span')].map(s => s.textContent)).toEqual(lines);
   });
 
+  it('gives the caves their own rules, and no character to pick', () => {
+    setLook('survival');
+    setTold('escape');
+    const screen = document.createElement('div');
+    const hud = createHud(
+      screen,
+      () => {},
+      () => {},
+      undefined,
+      undefined,
+      true,
+    );
+    const box = screen.querySelector('aside blockquote')!;
+    expect(box.querySelector('strong')!.textContent).toBe('The caves');
+    expect(box.textContent).not.toMatch(/wave|respawn/i);
+    expect(screen.querySelector<HTMLElement>('aside fieldset')!.style.display).toBe('none');
+    const pause = [...screen.querySelectorAll<HTMLElement>('.pm button')];
+    expect(pause.find(b => b.textContent == 'Character')!.hidden).toBe(true);
+    expect(screen.querySelector<HTMLElement>('h1')!.hidden).toBe(true);
+    expect(hud).toBeDefined();
+  });
+
   it('tells tactics while their room plays capture the flag (TinyFpsOptions.goal)', () => {
     setLook('ctf');
     setTold('tactics');

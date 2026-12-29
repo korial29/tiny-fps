@@ -3,6 +3,8 @@ import { ALTAR } from './altar/level';
 import { BEACH } from './beach';
 import { BEACHHEAD } from './beachhead/level';
 import type { BossKind } from './boss/kinds';
+import { CAVES_MAP } from './caves/data';
+import { cavesLevel } from './caves/registry';
 import { DEN } from './den/level';
 import { FORT_KEY } from './fort/data';
 import { FORT } from './fort/level';
@@ -27,7 +29,9 @@ export const MAPS: Record<string, WorldDef> = {
  * The arenas: maps a game mode plays of its own, out of the maps' rotation and the menus (MAPS):
  * the Dictator's palace, the boss mode's (boss/data.ts BOSS_MAP; the user, 2026-12-19: a new
  * throne room for his fight); the night fort, the infiltration's (docs/INFILTRATION.md, the user,
- * 2026-12-28). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not.
+ * 2026-12-28). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not. The caves, the
+ * conquest's first level (docs/CAVES.md, the user, 2026-12-28), are one too, apart: their map comes in a
+ * lazy chunk (caves/registry.ts).
  */
 export const ARENAS: Record<string, WorldDef> = {
   [PALACE_KEY]: PALACE,
@@ -66,7 +70,8 @@ let warned = false;
  * map drawn from the seed instead, the same for every caller (the conquest's lesser territories,
  * the user, 2026-12-16). In mode 'boss', `boss` is who is fought: his own variant first (DENS). The room and the client both build their world from it, each once its
  * library has loaded the generators' chunk (gen/registry.ts loadGenerators()). Before that, a
- * seed plays the hand-made map, with a warning: host and client fall back alike.
+ * seed plays the hand-made map, with a warning: host and client fall back alike. The caves too are
+ * there once their chunk is in (caves/registry.ts): neither a page nor a host starts them without it.
  */
 export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossKind): WorldDef => {
   const gen = generator();
@@ -79,6 +84,13 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossK
   const drawn = seed !== undefined && key !== undefined ? gen?.(key, seed) : undefined;
   if (drawn) {
     return drawn;
+  }
+  if (key === CAVES_MAP) {
+    const caves = cavesLevel();
+    if (caves) {
+      return caves;
+    }
+    console.warn('mapOf(): the caves without their chunk: Highline is played');
   }
   const den = mode === 'boss' && boss ? DENS[boss] : undefined;
   if (den && key !== undefined && Object.hasOwn(den, key)) {
@@ -96,4 +108,6 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossK
 
 /** The key of a known map (an arena's too), else 'highline'. */
 export const mapKey = (key?: string): string =>
-  key !== undefined && (Object.hasOwn(MAPS, key) || Object.hasOwn(ARENAS, key)) ? key : 'highline';
+  key !== undefined && (Object.hasOwn(MAPS, key) || Object.hasOwn(ARENAS, key) || key === CAVES_MAP)
+    ? key
+    : 'highline';

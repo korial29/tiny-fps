@@ -17,6 +17,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { neg } from '../shape/vec';
+import { cavesKit } from '../caves/kit';
 import { damp } from '../gait/spring';
 import {
   FOOT_UP,
@@ -34,9 +35,12 @@ import {
   STANCE,
   MID,
   STRAY,
+  STRIKES,
   NECK_UP,
+  TURNING,
 } from './data/fours';
 import { FOOT_TIP } from './data/limbs';
+import type { Hang, Rock } from './hang/hang';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
@@ -69,13 +73,15 @@ interface Paw {
 
 export interface Fours {
   /** Moves to the state `p` after dt seconds; `floor` is the height of the ground under a point. */
-  update(p: PlayerState, dt: number, floor?: Floor): void;
+  update(p: PlayerState, dt: number, floor?: Floor, rock?: Rock): void;
   /** `pose` with the body on all fours laid over it, as far as it has blended in. */
   apply(pose: Pose): Pose;
   /** How far on all fours, 0 to 1. */
   readonly weight: number;
   /** The stride's phase, in cycles. */
   readonly phase: number;
+  /** Under a ceiling and off it (hang/hang.ts), where the body is wholly its own; `rock` tells it the ceiling's height. In the caves alone (caves/kit.ts). */
+  readonly hang?: Hang;
 }
 
 export const createFours = (): Fours => {
@@ -97,12 +103,17 @@ export const createFours = (): Fours => {
   let last: Vec3 = [0, 0, 0];
   let at: Vec3 = [0, 0, 0];
   let [look, pitch] = [0, 0];
+  const hang = cavesKit.createHang?.();
+  /** The side it held to last (PlayerState.wall while it clings), 0 for none. */
+  let clung = 0;
+  let spent = false;
   /** The body: the pelvis's height off the surface, the back's bend (1 gathered, -1 stretched), its sway to the side. */
   let [high, flex, bend] = [HIGH, 0, 0];
 
-  const update = (p: PlayerState, dt: number, floor?: Floor) => {
+  const update = (p: PlayerState, dt: number, floor?: Floor, rock?: Rock) => {
     dt = clamp(dt, 0, 0.1);
     const fresh = !known || Math.hypot(p.x - last[0], p.y - last[1], p.z - last[2]) > 5;
+    const O0 = sum(last, off, 1);
     [last, known, at, look, pitch] = [[p.x, p.y, p.z], true, [p.x, p.y, p.z], p.yaw, p.pitch];
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
     const air = p.mode == MODE.AIR;
@@ -115,16 +126,41 @@ export const createFours = (): Fours => {
     fast = walks ? speed > (fast ? RISE : DROP) : air && (fast || (wall && speed > DROP));
     // Its claws strike reared up; its tail does not need it to.
     const claws = !!p.swing && (p.cut == BLOW.CLAW_L || p.cut == BLOW.CLAW_R);
-    const want = (cling || fast) && !p.down && !p.stun && !claws;
+    // Under a ceiling and on its way down off it (the caves' brood).
+    const hung = hang?.on;
+    hang?.update(
+      p,
+      dt,
+      live && !fresh ? { S, O: O0, paws: paws.map(w => w.now) } : undefined,
+      rock,
+    );
+    // On its way down off a ceiling the slash takes half of it over: its trunk and its claws stay ahead of it.
+    spent = !!hang?.on && air && (spent || claws);
+    const want =
+      (!!hang?.limp || ((cling || fast || !!hang?.on) && !p.down)) && !p.stun && !claws && !spent;
     if (fresh) {
       [sp[0], sp[1], sp[2], sp[3]] = [+want, 0, +(air || wet), 0];
     } else {
-      damp(sp, 0, +want, 9, dt);
+      damp(sp, 0, spent ? STRIKES : +want, hang?.on && want ? 20 : 9, dt);
       damp(sp, 2, +(air || wet), 10, dt);
+    }
+    if (hung && !hang.on && !want) {
+      // Up on its feet at once: what it lands with dies away over that (hang/seam.ts).
+      [sp[0], sp[1]] = [0, 0];
+    } else if (hung && !hang.on) {
+      // Its body back from there, its paws in the air.
+      const b = hang.body;
+      [S, off, live, wall] = [b.S, sum(b.O, at, -1), true, false];
+      heading = Math.atan2(turn(S, Z)[0], turn(S, Z)[2]);
+      const [f, r, n] = [neg(Z), X, Y].map(v => turn(S, v));
+      paws.forEach((w, i) => {
+        const d = sum(b.paws[i], b.O, -1);
+        [w.on, w.dl, w.now, w.from] = [false, w.u, b.paws[i], [dot(d, f), dot(d, r), dot(d, n)]];
+      });
     }
     const reset = !live || fresh || cling != wall;
     live = want || sp[0] > 0.002;
-    if (!live) {
+    if (!live || hang?.on) {
       return;
     }
     const ground = (x: number, z: number) => {
@@ -132,6 +168,8 @@ export const createFours = (): Fours => {
       return Math.abs(g - p.y) < 0.6 ? g : p.y;
     };
 
+    const [on, was] = [cling ? p.wall : 0, clung];
+    clung = on;
     // The surface: a floor under it, or the wall it clings to, the body heading up it, along it
     // or down it as the look heads on it (the user, 2026-11-16: the wall is its floor, physics.ts).
     let [St, to]: [Quat, Vec3] = [S, off];
@@ -141,7 +179,7 @@ export const createFours = (): Fours => {
       const side: Vec3 = [-nz, 0, nx];
       const [fx, fz] = [-Math.sin(p.yaw), -Math.cos(p.yaw)];
       const way = Math.atan2(fx * side[0] + fz * side[2], fx * nx + fz * nz);
-      climb = reset ? way : climb + arc(climb, way) * (1 - Math.exp(-8 * dt));
+      climb = reset || on !== was ? way : climb + arc(climb, way) * (1 - Math.exp(-8 * dt));
       const F = of(Y, Math.cos(climb), side, Math.sin(climb));
       St = frame(cross(F, N), neg(N));
       to = [nx * PLAYER_R, MID, nz * PLAYER_R];
@@ -153,7 +191,7 @@ export const createFours = (): Fours => {
     if (fresh || (reset && sp[0] < 0.05)) {
       [S, off] = [St, to];
     } else {
-      const k = 1 - Math.exp(-12 * dt);
+      const k = 1 - Math.exp(-TURNING * dt);
       S = slerp(S, St, k);
       off = sum(off, sum(to, off, -1), k);
     }
@@ -246,8 +284,24 @@ export const createFours = (): Fours => {
   const apply = (pose: Pose): Pose => {
     const w = sp[0];
     if (w < 0.002 || !live) {
-      return pose;
+      return hang?.share ? hang.join(pose) : pose;
     }
+    const own = hang?.on ? hang.apply(pose) : laid(pose);
+    // As far as it has blended in.
+    const q =
+      w > 0.998
+        ? own
+        : {
+            ...pose,
+            hips: pose.hips.map((v, i) => v + (own.hips[i] - v) * w) as Vec3,
+            rot: pose.rot.map((r, j) => slerp(r, own.rot[j], w)),
+          };
+    // What it leaves a wall or a ceiling with goes on in what it does next.
+    return hang && (wall || hang.share) ? hang.join(q) : q;
+  };
+
+  /** `pose`'s body on all fours, whole. */
+  const laid = (pose: Pose): Pose => {
     // Every joint is turned afresh below: the clavicles stay at rest, the rest is set before it is read.
     const q: Pose = { ...pose, hips: [0, 0, 0], rot: new Array<Quat>(JOINTS).fill(ID) };
     const { rot } = q;
@@ -322,15 +376,7 @@ export const createFours = (): Fours => {
     const rel = mul(inv(s0.rot[J.CHEST]), head);
     rot[J.NECK] = mul(slerp([0, 0, 0, 1], rel, 0.4), axis(X, wall ? 0 : NECK_UP));
     rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
-    // As far as it has blended in.
-    if (w > 0.998) {
-      return q;
-    }
-    return {
-      ...pose,
-      hips: pose.hips.map((v, i) => v + (q.hips[i] - v) * w) as Vec3,
-      rot: pose.rot.map((r, j) => slerp(r, rot[j], w)),
-    };
+    return q;
   };
 
   return {
@@ -342,5 +388,6 @@ export const createFours = (): Fours => {
     get phase() {
       return ph;
     },
+    hang,
   };
 };

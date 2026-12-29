@@ -8,7 +8,7 @@ import { BOSS_TIME, WAVES } from '../../shared/boss/data';
 import { BOSSES } from '../../shared/boss/kinds';
 import type { BossKind } from '../../shared/boss/kinds';
 import { HOLD, ONLY_ROUND, ROUND, TAKE, WAVE } from '../../shared/assault/data';
-import type { GameMode } from '../../shared/mode';
+import type { Told } from '../survival/look';
 import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
 import { XENO_HP } from '../../shared/constants/health';
 import {
@@ -140,6 +140,14 @@ export const ASSASSINATION_GOAL = [
   'Other kills score nothing.',
 ];
 
+/** The title screen's words on the conquest's caves (docs/CAVES.md, 2026-12-28), in place of GOAL's. */
+export const ESCAPE_GOAL = [
+  'The Dictator had you thrown into the caves. Climb back to the surface: the way on is marked on the screen.',
+  'You start with your bare hands. Your weapons lie on dead soldiers along the way, with ammunition and bandages.',
+  'Xenomorphs wait in ambush, on the walls too. Spiders leap at the face: when you are weak, one takes your head and your body rises against you.',
+  'No time limit and no lives: a death puts you back at the last place reached, with the weapons found.',
+];
+
 /** The title screen's words on escort, in place of GOAL's. */
 export const ESCORT_GOAL = [
   "Red escorts its VIP from its flag stand to blue's. He walks on only with a red player within " +
@@ -207,12 +215,12 @@ export const TACTICS_GOAL = [
 ];
 
 /**
- * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
+ * Each game mode's box on the title screen: its short name, its name and its rules in a few lines (the conquest's caves have their own);
  * `ranked` as rolesOf()'s, `boss` who is fought in mode 'boss'. A Record over GameMode, so that a new mode fails to compile until it has
  * its own.
  */
 export const modeGoal = (
-  mode: GameMode,
+  mode: Told,
   ranked = false,
   boss: BossKind = 'dictator',
 ): [abbr: string, name: string, lines: string[]] =>
@@ -227,7 +235,8 @@ export const modeGoal = (
       boss: FOES[boss],
       assault: ['LND', 'The landing', assaultGoal(ranked)],
       tactics: ['TAC', 'Tactics', TACTICS_GOAL],
-    } satisfies Record<GameMode, [string, string, string[]]>
+      escape: ['OUT', 'The caves', ESCAPE_GOAL],
+    } satisfies Record<Told, [string, string, string[]]>
   )[mode];
 
 /**

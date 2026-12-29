@@ -55,7 +55,10 @@ export interface Hud {
    * a player (`who` gives his name) or dropped with the seconds left. Over, the clock reads END.
    */
   match(
-    m: Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak'>,
+    m: Pick<
+      Snapshot,
+      'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak' | 'caves'
+    >,
     who: (id: number) => string,
   ): void;
   /** The markers of this frame (see marks.ts), in the order given; the ones before are removed. */
@@ -192,8 +195,11 @@ export interface Hud {
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)
    * as a scrambled transmission with bad reception (signal.ts), static alone without one.
+   * `words`, what he says, stand beside the screen meanwhile.
    */
-  comm(name: string, team: number, s: number, face?: CanvasImageSource): void;
+  comm(name: string, team: number, s: number, face?: CanvasImageSource, words?: string): void;
+  /** The radio's screen gone at once: a cinematic starts. */
+  hush(): void;
   /**
    * The rover: `act` is what E does now ('drive', 'ride', 'get out', GLORY_ACT which pulses; '' hides the prompt), and
    * `speed` the km/h shown at the wheel, where the gun and the crosshair then hide; undefined off it.
@@ -201,6 +207,8 @@ export interface Hud {
   rover(act: string, speed?: number): void;
   /** The camera out of the head for a glory kill (killcam.ts): the crosshair, the gun and the visor's rim go. */
   outside(on: boolean): void;
+  /** A cinematic plays (caves/scene.ts): the face, the health and the gauges go; what outside() hides is its own to say. */
+  film(on: boolean): void;
   /** The rover's reticle, where its lasers cross: `at` on screen in [0, 1] from the top left; undefined hides it. */
   aim(at?: [number, number]): void;
   /** The ship flown: its missiles and height, and how near its limits are (limits(), ship.ts); undefined hides it. */

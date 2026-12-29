@@ -2,6 +2,7 @@
 // are box tops, walls box sides; boxes may float, so platforms, overhangs and ledges are free.
 // No DOM, no Node API.
 
+import type { CavesDef } from './caves/types';
 import type { FortDef } from './infiltration/types';
 import type { OpenDef } from './gen/open/types';
 import { raise, trace } from './relief';
@@ -14,6 +15,8 @@ import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
+import { cavesOf } from './caves/state';
+import type { CavesState } from './caves/state';
 
 type Vec3 = [number, number, number];
 
@@ -133,8 +136,8 @@ export interface WorldDef {
   fog?: [r: number, g: number, b: number, density: number];
   /** The share of GRAVITY that pulls the players down. Absent: 1. */
   gravity?: number;
-  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps). Absent: the city. */
-  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort';
+  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps) or the caves (their rock and glows). Absent: the city. */
+  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'caves';
   /** Whether the runners wear space helmets, with the pack on the back, its hose and the breath. */
   helmets?: boolean;
   /** Whether the runners wear armour over a grey suit: white with space helmets, else in the team's colour. */
@@ -214,6 +217,8 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
+  /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
+  caves?: CavesDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */
@@ -236,6 +241,8 @@ export interface World {
    * closed one's is in the grid, an open one's is not (setSolid()). Absent: none.
    */
   weak?: WeakState[];
+  /** How far he is in the caves (WorldDef.caves, caves/state.ts). Absent: every other map. */
+  caves?: CavesState;
   /**
    * A ranked room's world (Rules.ranked, conquest; the user, 2026-12-16): the rank gives the
    * weapons, so no rack is drawn, taken or sought by a bot, and WorldDef.rankPlates are laid.
@@ -314,6 +321,7 @@ export const build = (from: WorldDef, cell = CELL): World => {
     ...(def.relief ? { relief: raise(def.relief) } : {}),
     ...(def.doors ? { doors: def.doors.map(() => ({ open: 0, wait: 0 })) } : {}),
     ...(def.fort?.weak?.length ? { weak: weakOf(def) } : {}),
+    ...(def.caves ? { caves: cavesOf(def) } : {}),
   };
 };
 

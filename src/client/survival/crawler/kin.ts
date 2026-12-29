@@ -4,14 +4,15 @@
 import { KIND } from '../../../shared/survival/crawler/data';
 import type { PlayerInfo } from '../../../shared/types';
 
+type Kin = readonly (Pick<PlayerInfo, 'id'> & Partial<PlayerInfo>)[];
+
+/** The last roster, and the actors of the caves' scenes (caves/cast/), with ids no room gives, beside every one. */
+let [told, cast]: [Kin, Kin] = [[], []];
 let kinds = new Map<number, number>();
 /** Each zombie's victim: his id to the zombie's. */
 let risen = new Map<number, number>();
 
-/** The roster's kinds, kept until the next one. */
-export const setKin = (
-  players: readonly (Pick<PlayerInfo, 'id'> & Partial<PlayerInfo>)[],
-): void => {
+const tell = (players: Kin): void => {
   kinds = new Map(players.flatMap(p => (p.kind ? [[p.id, p.kind] as [number, number]] : [])));
   risen = new Map(
     players.flatMap(p =>
@@ -19,6 +20,12 @@ export const setKin = (
     ),
   );
 };
+
+/** The roster's kinds, kept until the next one. */
+export const setKin = (roster: Kin): void => tell([...(told = roster), ...cast]);
+
+/** The kinds of a scene's actors, kept through every roster from now on. */
+export const castKin = (actors: Kin): void => tell([...told, ...(cast = actors)]);
 
 /** KIND of the player `id`, 0 for none. */
 export const kindOf = (id: number): number => kinds.get(id) ?? 0;

@@ -4,13 +4,34 @@
 // An arrow or a harpoon severs the limb it hit, or nothing at the torso (pieceOf()).
 import { LIMB } from '../types';
 import type { PlayerState } from '../types';
+import { CEILING_HEAD } from '../constants/health';
+import { overhead } from '../physics/state';
 import { tallOf } from './crawler/body';
 
 /** Shares of the body's height: the shoulders' (over them the head) and the hips' (under them a leg). */
 export const [SHOULDERS, HIPS] = [0.78, 0.5];
 
+/** One flat under a ceiling: by how far ahead of its middle, its left on the right of who shares its look. */
+const prone = (f: PlayerState, x: number, z: number): number => {
+  const [dx, dz] = [x - f.x, z - f.z];
+  const [s, c] = [Math.sin(f.yaw), Math.cos(f.yaw)];
+  const [ahead, left] = [-dx * s - dz * c, dx * c - dz * s >= 0];
+  return ahead > CEILING_HEAD.AHEAD / 2
+    ? LIMB.HEAD
+    : ahead > 0
+      ? left
+        ? LIMB.ARM_L
+        : LIMB.ARM_R
+      : left
+        ? LIMB.LEG_L
+        : LIMB.LEG_R;
+};
+
 /** The LIMB a shot that reached `f` at (x, y, z) bursts. Yaw zero faces -z, so his right is (cos, -sin). */
 export const burstOf = (f: PlayerState, x: number, y: number, z: number): number => {
+  if (overhead(f)) {
+    return prone(f, x, z);
+  }
   const h = (y - f.y) / tallOf(f);
   if (h >= SHOULDERS) {
     return LIMB.HEAD;

@@ -1,0 +1,222 @@
+# The caves: the conquest's first level (the user, 2026-12-28)
+
+The user, dropping the jails (docs/ESCAPE.md, kept on the branch feature/escape): "something more original:
+the Dictator has exiled us to a lost corner of the planet, a cave, being judged too dangerous, too powerful.
+It is full of xenomorphs, and we look for the surface."
+
+## Settled by the user
+
+- A **shoot'em up** against xenomorphs and spiders (the survival's crawlers), no longer a stealth level.
+- The **pistol**, then the **assault rifle**, are found on a dead marine; **ammunition** on bodies along the way.
+- **Xenomorph ambushes**, **spider invasions**, and **spider zombies** (men a crawler rides).
+- **Scripted scenes**: a marine taken by a spider that climbs to his head, screaming; **cinematics** of
+  xenomorphs climbing over the ceiling.
+- Xenomorphs attack **on the walls and on the ceiling** too.
+- The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
+- Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
+  weapon at the end, the harpoon at rank 2.
+
+Everything else is the main session's proposal, to tune by the user's play.
+
+## The look (the user, 2026-12-28, after playing)
+
+Reference: the caves of the game "Revenant" (1999), which the user loves: coloured, varied, with bright green grass
+and mushrooms at times. Its spirit is taken, never its assets.
+
+- **Full day outside**: sun, no night. The shafts at the start let real sunbeams in, and the ground under a shaft is
+  lit as by the sun: a bright pool with a soft edge, dust in the beam.
+- A **light limestone** for the rock, to try in place of the dark one; the coloured lights play on it.
+- One even texture over the walls, and **no shadow or texture artefact** on them.
+- More **recesses** in the rock, and shapes that recall a **flow**: draperies and tiers of flowstone. Today it looks
+  like "a mushroom of rock".
+- **Blocks of stone in the walls** everywhere, after the stalagmites of the reference.
+- **Crystals in the walls**, blue, yellow, purple, green, red and white, that light the way on.
+- A **lawn**: a stretch whose floor is bright green grass from wall to wall, edged with big blue and purple glowing
+  mushrooms, pale tiers of flowstone round it (the user's second reference, part 10 of the same game at 24:18).
+- **No black line on the rock** in pixel mode (`SceneryShader.bareRock`); the fighters, the arms and the foliage keep
+  theirs.
+- **Light blue fireflies** in the air.
+- The **rifle** (the second weapon) is found **before the first xenomorphs**. This moves it out of `CRYSTALS`.
+
+## The way up (about 10 minutes the first time)
+
+| Part       | Place                                         | What happens                                                                                                                  |
+| ---------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `PIT`      | the shaft he was thrown down; moss, a sunbeam | bare hands; a dead marine and the first weapon, then two crawlers                                                             |
+| `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes; then the second weapon, before the first xenomorphs |
+| `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                                                                                |
+| `CRYSTALS` | a tall cavern of crystals of every colour     | scene `ceiling`, then they drop: the first big fight                                                                          |
+| `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies; the way on opens when all fall                                                     |
+| `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, runs, boards ship                                                  |
+
+The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
+
+| Class  | First          | Second          |
+| ------ | -------------- | --------------- |
+| marine | pistol         | rifle, grenades |
+| ninja  | katana         | shuriken        |
+| hunter | blades, pistol | harpoon         |
+
+## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
+
+- The survival's brood, acid, crawlers, latch and zombies, unchanged (docs/SURVIVAL.md). No waves, no clock,
+  no other human's bot: the map's ambushes bring the brood (`WorldDef.caves`).
+- He starts bare-handed, at rank 1's health whatever his profile. A find gives its weapons full; `ammo` and
+  `health` (`HEAL`, 6) are taken once a life. Any class strikes bare-handed until its first weapon.
+- An ambush starts once, when he steps into its zone. `BROOD_UP` (5) of the brood go after him at once at most, and
+  `AT_ONCE` of a kind for his class (the marine: 2 xenomorphs, 3 crawlers, 2 zombies; the ninja and the Hunter: one
+  xenomorph; the ninja: 2 crawlers); 15 players in the room in all. The rest wait their turn, in their lairs or to come
+  in. One hurt in its lair comes at once.
+- A long fight is several ambushes on one zone, its waves (`waves()` in `places.ts`): those he has beaten stay beaten
+  after a death.
+- One of the brood he has not seen for 20 s (`LOST`) comes out of the nearest lair out of his sight when his way waits
+  for its death (`hold`), else it is gone (`src/shared/room/caves/lost.ts`).
+- A death puts him back at the part's `back` with the weapons found and their ammunition full. The ambushes of the
+  current part that were not finished start afresh; the finished ones stay finished. The bodies' packs are back.
+- He wins by reaching `exit` in the `ASCENT`, whatever is left alive.
+- The profile's gain, the save and the promotion are the jails', already wired.
+
+## Walls and ceiling
+
+- A xenomorph of the brood goes up a wall, on under the rock, crosses it toward him, waits over him and drops on him,
+  claws first (`src/shared/bot/caves/`). It can be shot there and falls when killed. Crawlers and zombies keep the floor.
+- The state: `MODE.CLING` with `SIDE.CEILING` (5), its body flat under the rock, `y` at `CEILING.H` (0.6 m) below it
+  (`src/shared/physics/ceiling.ts`). Steps of `STEP_H` do not stop it, an edge lets it fall. The body its hits meet is
+  `CEILING` and `CEILING_HEAD` (`src/shared/constants/health.ts`), kept on the drawn one by
+  `src/client/xeno/ceiling.test.ts`: a new pose moves both.
+- Drawn by `src/client/xeno/hang/` (numbers in `data.ts`): each paw holds its point of the rock while the body goes on
+  under it (`limbs.ts`), over the rock's real underside (`roof.ts`); a mark past the arm's reach drags the hand. The
+  warning lets the hind legs go (`WARN`), the fall turns it over (`DROP`), a kill leaves it limp (`ragdoll/`).
+  Moves `hang*` in `pose-report` and `motion-report`; shots `caves-hang` (in the cave) and `xeno-hang` (close).
+- About a third of the brood is on a wall or the ceiling at once (`ALOFT.SHARE`, `src/shared/caves/data.ts`).
+- A lair `wall` or `ceiling` holds its xenomorph still before he comes, at most `LAIN.MOST` at once, until its ambush
+  starts or one of them is hurt (`src/shared/room/caves/lairs.ts`).
+- Only this level's bots: a human xenomorph and the other modes keep today's moves.
+- It must be fair: a hiss and falling dust half a second before it drops, and its eyes show in the dark. The page
+  reads `CavesWire.diver` (the player's id, `NOBODY` for none) and `dive` (the ticks left, from `ALOFT.WARN`). Two never
+  come down on him within `ALOFT.GAP`; dust and small stones fall from under the one that warns (`caves/grit.ts`); a leap off a wall counts in that gap and is not warned.
+
+## Scenes (`SceneDef`)
+
+- `latched` (11.1 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
+  marine backs away firing, the crawler climbs him to the head, he screams, falls and rises a zombie. 25 m off he is 25
+  pixels high, so the lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go
+  as he turns or runs. The torch on the marine's chest (`TORCH`) lights him, the crawler and the ledge round them.
+- The one who rises is the room's own (`src/shared/room/caves/riser.ts`): from `TAKEN.rise` on a zombie of the lost
+  squad lies at the first place of the scene's `path`, in the pose the page's marine died in, gets up and comes round for
+  the player, 64 m on foot. The page draws its own until it has him. A player within `TAKEN.near` (6 m) of the place
+  before that ends the scene there and then, and he rises at once: no actor is ever within reach. He is of no ambush, so
+  no way on waits for him; a checkpoint puts him back at his place, up, unless he was put down or `TUNNELS` is behind.
+- `ceiling` (5 s): a cinematic with its own camera, black bars, any key skips it. The world holds still
+  for him meanwhile: nothing can hurt him. It hands back the view he had. Five cross the roof, each at its own pace; one stops
+  and turns its head to the camera, one goes right over it; all are out of view when the ambush drops from the flues.
+- Both are played by `src/client/caves/cast/` (the caves' chunk) with fighters no room has, through the runners' own code:
+  numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
+  Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
+  `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
+- `leave`: see The way out.
+- Each plays once a match, never again after a death.
+
+## The way out (the user, 2026-12-29)
+
+At the cave's mouth, a clearing in full sun, and in it a ship of his faction, Terran, Krigare or Hyoko. A radio call
+comes in on the same screen as the killer camera's messages (`src/client/play/radio.ts`): his own side calls him to
+evacuate, his position has been detected. He boards, and the mission is over.
+
+As built:
+
+- The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
+  faction's mentor on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
+  page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips). The HUD's goal
+  is then `Reach the ship`, the mark on it.
+- The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
+- His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
+  the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
+  shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
+  over the ship still flying into the sun. Only its way is drawn by keys: its hull leans by what pushes it, its engines (pieces
+  of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
+  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
+  go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
+  (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
+- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
+  Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
+  (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
+- The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
+  what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
+  test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
+- As laid out: the canyon opens east, 9 m wide, on a glade of 45 x 35 m under cliffs 9 m high, the jungle over them
+  (`HALLS.glade`; `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`). `CavesDef.ship` is where it stands, its yaw a
+  quarter turn's; `CavesDef.call` the box across the canyon's mouth, 30 m from it, from all of which it is in view;
+  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
+  `glade.test.ts` runs each class up the ramp.
+- While it waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
+  as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
+  `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
+
+## Sound (`src/client/sfx/caves/`)
+
+- In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
+  `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
+  samples (`cavern()` in `render.ts`), so it costs nothing as they play.
+- The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
+  higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
+- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
+  cinematic takes its sounds with it.
+- The ship (`ship.ts`): its engines from the canyon's mouth on, then the scene `leave`, a sound a phase (`LEAVE`).
+- The mentor's call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for
+  `RadioCall.voice`; made by `scripts/evac.py`.
+- The music, 8-bit (`songs.ts`): `HOLLOW`, sparse, silent a third of the time; `SWARM`, the same chords twice as fast, in step
+  with it, brought in by an ambush that moves near him (`FIGHT`) and let go 4 s after; `DAYLIGHT` in the clearing.
+
+## The map (`src/shared/caves/`, arena key `caves`)
+
+- About 60 x 120 m in plan and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a
+  body to find. Every class can walk it. A fall into the stream costs a detour, never a dead end.
+- No bare box and no straight corridor in the end: rock that bulges, floors that slope by steps, arches.
+- Light tells the way: moss and mushrooms on the way on, crystals in the big rooms, daylight at the end.
+- First a blockout: true sizes, routes, ambush places and a first rock shape; the scenery after the user's play.
+
+The rock and the water are drawn by the caves' own shader code (`src/client/caves/rock/`): the grain, strata, cracks,
+damp and moss are worked out from the point in space, so nothing stretches; the pools are part of the rock's skin; the
+stream and its fall are one sheet blended in two passes (`stream.ts`, `water.ts`); the mist lies in the boxes of
+`MISTS`. `npm run shots -- --target caves-foes --pixel` shows whether a xenomorph stands out of the dark.
+
+What stands in it is drawn only, under `src/client/caves/`: the skin's own growth (`dress/`), the great crystals
+(`crystals/`), what the daylight brings and the canyon with its sky (`day/`), the pieces set by hand round the fall, on
+the first bend and in the nest (`set/`), and the dead on the finds (`dead/`, the runners' own bodies). A leaf carries its
+own colour: under the glows' lights a white texture stays white, whatever its tint.
+
+The flowstone (the user, 2026-12-28) is solid and drawn from one list, `src/shared/caves/flow.data.ts`: `NICHES` cut
+in the walls, with a shelf at their back where crystals grow, and `FLOWS`, masses at the walls' feet (terraces, stands of
+candles, columns). `layout.ts` fills three quarters of each mass; `src/client/caves/flow/` draws it whole, with skirts
+round the blocks and pillars and curtains down the walls. Every piece is widest at its foot: the other way round it reads
+as a mushroom of rock. `STRETCH` (`flow/data.ts`) gives each hall and way its two hues; the glows of the niches take
+theirs from it, those placed by hand (`GLOWS`) keep to it (`flow.test.ts`). The lawns are `dress/lawn.data.ts`, their
+groves of mushrooms `GROVES`.
+
+## Played by a machine
+
+`npm run caves-report -- --roles marine,ninja,hunter --seeds 8 --most 20 --verbose` plays the level from the first second to the
+boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
+(`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
+180 degrees a second at most, no cheat. It knows the way, which a newcomer does not: read its minutes as the least the
+level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
+can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps
+one run finishable.
+
+## Frame time
+
+Monkey, seed 1, 6 minutes over the six parts, 2560 x 1426, pixel mode, vsync (2026-12-29): median 16.7 ms, p99 19.7,
+0.8 % of frames over 20 ms, CPU median 5.0. Before the rock hid what is behind it and the first bodies were built at load:
+p99 22.4, 4.4 %, and a freeze of 460 ms at the river. `npm run perf -- --monkey --maps caves --seed 1 --minutes 6 --tries 0`.
+
+## Lots
+
+1. Rules, finds, ambushes, checkpoints, screen; the jails' code leaves the branch (`builder`).
+2. The blockout (`level-designer`), beside lot 1.
+3. Ceiling: moves and bots (`builder`), its poses (`animator`). Then the user plays.
+4. The two scenes (`animator`), the cave's scenery (`level-designer`, `render-engineer`).
+5. The way out: the ships (`sculptor`), the clearing (`level-designer`), the call and the boarding (`builder`), the lift-off
+   (`animator`).
+6. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
+7. Perf monkey, budgets with the user, PR (`release:minor`).

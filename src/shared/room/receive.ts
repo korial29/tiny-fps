@@ -46,7 +46,7 @@ export const receiving = {
         const pick = chosen(msg);
         if (this.ctf.over) {
           // The profile's new rank gives the new loadout at the next spawn (the user, 2026-12-16).
-          if (msg.rank !== undefined) {
+          if (msg.rank !== undefined && !this.ctf.caves) {
             rank = rankFrom(msg.rank);
           }
         } else if (this.rules.ranked) {
@@ -92,6 +92,7 @@ export const receiving = {
     const input = p && decodeInput(data);
     // A hero his squad's bot plays (Player.driven false) takes no input of his page's.
     if (input && p.driven !== false) {
+      this.den?.rouse(this, input.keys);
       this.apply(p, input);
     }
   },

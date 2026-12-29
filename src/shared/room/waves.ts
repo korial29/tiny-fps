@@ -4,6 +4,8 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
+import { CAVES_DOWN } from '../caves/data';
+import { playerKit } from '../caves/kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
 import { ARM } from '../protocol/arm';
@@ -78,6 +80,11 @@ export const waving = {
     if (this.ticks % POOL_EVERY === 0) {
       this.sear(humans, xenos);
     }
+    // The caves have no wave: their ambushes (room/caves.ts).
+    if (this.den) {
+      this.den.prowl(this, players);
+      return;
+    }
     // An escort neither holds the line alone nor makes the waves bigger (room/escort.ts): the match
     // is lost when the people and their allies are all down, and the waves are sized on them.
     const side = humans.filter(p => !isEscort(p));
@@ -104,14 +111,15 @@ export const waving = {
     }
   },
 
-  /** A human down lies SURVIVAL_DOWN in all: his own count (DOWN_TICKS) waits until the rest is over. */
+  /** A human down lies SURVIVAL_DOWN in all, CAVES_DOWN in the caves: his own count (DOWN_TICKS) waits until the rest is over. */
   rest(this: Room, p: Player): void {
     const id = p.info.id;
     if (!p.state.down) {
       this.downs.delete(id);
       return;
     }
-    const left = this.downs.get(id) ?? SURVIVAL_DOWN * TICK_HZ - DOWN_TICKS;
+    const left =
+      this.downs.get(id) ?? (this.ctf.caves ? CAVES_DOWN : SURVIVAL_DOWN) * TICK_HZ - DOWN_TICKS;
     if (left > 0) {
       p.state.down = DOWN_TICKS;
     }
@@ -189,8 +197,8 @@ export const waving = {
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
    */
   fierce(this: Room, p: Player): Kit {
-    // A ranked room's (conquest) at the player's rank: its health and weapons (rank/).
-    const kit = kitOf(
+    // A ranked room's (conquest) at the player's rank: its health and weapons (rank/); the caves' own (caves/kit.ts).
+    const kit = (p.bot ? kitOf : playerKit)(
       p.info.role,
       this.world.def,
       this.rules.ranked ? (p.info.rank ?? 1) : undefined,
@@ -214,6 +222,7 @@ export const waving = {
               run: kit.run * f,
               sprint: kit.sprint * f,
               accel: kit.accel * f,
+              ...(this.den ? { ceiling: this.den.HANG } : {}),
             };
       paced.set(key, out);
     }

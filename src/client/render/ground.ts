@@ -1,4 +1,4 @@
-import { cells, seen } from './cells';
+import { GAP, cells, seen } from './cells';
 import { STRIDE } from '../mesh';
 import type { Programs } from './programs';
 import type { Decor } from './scene';
@@ -71,8 +71,11 @@ export const createGround = (
   /** Where the map's small detail starts (render/detail/), the opaque vertices' last. */
   const fine = opaque - dressed - (laid?.n ?? 0);
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
-  const runs = cells(ground, fine);
+  const runs = cells(ground, fine, d.run);
+  /** Those that cast a shadow somebody sees (Decor.sunlit): all, by default. */
+  const casting = d.sunlit?.casts(runs) ?? runs;
   const draws = new Int32Array(runs.n * 2);
+  const look = d.sight?.(ground, [runs]);
   const detail = laid && d.city!.detail(gl, ground, fine, laid, P);
   /** The dressing by distance (render/detail/steps.ts), after it. */
   const dressing = dressed ? d.dressing!.drawer(gl, opaque - dressed) : undefined;
@@ -113,7 +116,9 @@ export const createGround = (
     }
   };
   const map = (m: Float32Array, at: ArrayLike<number>, shadow = false, scale = 1) => {
-    const n = seen(runs, m, draws);
+    const n = shadow
+      ? seen(casting, m, draws)
+      : seen(runs, m, draws, GAP, undefined, 0, false, Infinity, look?.(m, at));
     for (let i = 0; i < n; i++) {
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }

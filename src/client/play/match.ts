@@ -10,10 +10,11 @@ import {
   toldMode,
 } from '../survival/look';
 import { mapOf } from '../../shared/maps';
+import { boarded } from '../../shared/caves/state';
 import type { BossKind } from '../../shared/boss/kinds';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
-import type { Scene } from './types';
+import type { RadioCall, Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { songOf } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
@@ -28,6 +29,8 @@ import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
+import { ROLE } from '../../shared/kit';
+import { cavesKit } from '../caves/kit';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
@@ -107,6 +110,8 @@ export const play = (
   kept = ranked,
   /** Mode 'boss': who is fought (Rules.boss, the roster's word). */
   chief?: BossKind,
+  /** Who calls him to the caves' ship (TinyFpsOptions.call). */
+  call?: RadioCall,
 ): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -237,7 +242,15 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  loads.wait(new Promise<void>(r => stepwise(audio.ahead(), r, () => !s.dead)));
+  // The caves' own sounds and music with them, in place of the map's (sfx/caves/).
+  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
+  loads.wait(
+    new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
+  );
+  if (world.caves) {
+    // The ship that evacuates him, his class's (caves/ship/): built in the match's first frames until 2026-12-29, 10 to 30 ms.
+    loads.wait(cavesKit.readyShip?.(lock ?? ROLE.MARINE));
+  }
   loads.wait(parts.radio.ready);
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();
@@ -282,12 +295,14 @@ export const play = (
   const bossBar = createBossBar(screen);
   // The crowd's excitement at the Dictator's fight, which its drawing will read (boss/).
   const excite = createExcitement();
+  // Nothing done in the caves earns XP (docs/CAVES.md): starting it again farms none.
   const xp =
-    profile &&
-    createXpEvents(
-      createRun(profile, g => xpHud!.gain(g), xpBonus),
-      profile,
-    );
+    profile && !world.def.caves
+      ? createXpEvents(
+          createRun(profile, g => xpHud!.gain(g), xpBonus),
+          profile,
+        )
+      : undefined;
   const bases = world.def.teams.map(t => t.base);
   // No rack in a ranked room (racksOf()).
   const racks = racksOf(world).map(t => t.rack);
@@ -345,6 +360,8 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
+  const coach = world.caves && cavesKit.createCoach?.();
+  const caller = world.caves && call && cavesKit.createCall?.(call, { hud, audio });
   const s: Match = {
     ws,
     canvas,
@@ -361,6 +378,19 @@ export const play = (
     lists,
     bases,
     drawTags,
+    ...(coach
+      ? {
+          coach: () => {
+            const at = s.match?.caves;
+            caller?.(at, boarded(world.caves));
+            const cls = ctl.hunter ? 'hunter' : ctl.own ? 'ninja' : 'marine';
+            return at && !boarded(world.caves)
+              ? coach(at, predictor.me(1), ctl.keys, cls)
+              : undefined;
+          },
+          stage: cavesKit.createStage?.(world.caves!),
+        }
+      : {}),
     team,
     crowd: crowdDriver(excite),
     rot,
@@ -375,6 +405,7 @@ export const play = (
     shells: undefined,
     wake: undefined,
     night: undefined,
+    den,
     weak: world.weak && { spots: predictor.weak(), told: [] },
     recast: undefined,
     lock,
@@ -505,6 +536,7 @@ export const play = (
       xpHud?.destroy();
       s.recast?.destroy();
       ctl.destroy();
+      s.stage?.destroy();
       audio.destroy();
       unpixel();
       rd?.destroy();

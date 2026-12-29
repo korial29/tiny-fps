@@ -135,6 +135,20 @@ export type Fly = {
     fight?: { shrines?: [free: number, broken: number][]; closes?: boolean; drafts?: number[] };
   };
   /**
+   * The caves' brood under the rock (shots-hang.ts): the page's first fighter plays these beats of
+   * src/client/pose/report/hang.ts; `follow`: `eye` and `at` are off its feet and go with it.
+   */
+  hang?: {
+    from: Vec3;
+    yaw?: number;
+    wall?: number;
+    prey: Vec3;
+    beats: object[];
+    follow?: boolean;
+  };
+  /** A scene of the caves (shots-scenes.ts), `from` so many seconds into it; `own`: seen from its own camera, or with what it does to his own eyes' lens. */
+  scene?: { kind: 'latched' | 'ceiling' | 'leave'; from?: number; own?: boolean };
+  /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;
    * `follow`: `eye` and `at` go with it.
@@ -162,10 +176,18 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The own class's racks, as a match tells them (CtfScene.rackSet): whose ship waits in the caves' clearing. The standard ones when absent. */
+  racks?: 'hunter' | 'ninja';
+  /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent). */
+  evac?: { role: number; at: Vec3; yaw: number; ramp?: number }[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
 export type Config = {
+  /** The played moves' bare yard (pose/report/yard.ts), lit as Highline, in place of the map. */
+  yard?: boolean;
+  /** The evacuation ships' chunk loaded, for the cameras that show them (Fly.evac). */
+  evac?: boolean;
   /** Who holds the bases, a ROLE: his emblems and, at the night fort, his dress of it (fort/dress/). */
   holder?: number;
   map?: string;
@@ -183,7 +205,7 @@ export type Config = {
   rts?: boolean;
   owners?: number[];
   /**
-   * With `rts`: dropships (demo/rts/dropship/) set down at `at` (their centre on the ground),
+   * With `rts`: dropships (src/client/dropship/) set down at `at` (their centre on the ground),
    * heading `yaw` (radians), `t` seconds from their landing at the first frame (dropship/flight.ts).
    */
   ships?: { at: [number, number, number]; team: number; yaw: number; t: number }[];

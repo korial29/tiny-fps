@@ -50,6 +50,7 @@ import { duelling } from './room/duel';
 import { driving } from './room/vehicles';
 import { flowing } from './room/flow';
 import { thinking } from './room/bots';
+import { errant } from './room/errands';
 import type { Order } from './bot/order';
 import type { Intent, Squad } from './bot/types';
 import { stepping } from './room/step';
@@ -58,6 +59,10 @@ import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
 import type { TacticsHook, TeamView } from './room/view';
 import type { Wounds } from './room/wounds';
+import { isCaves } from './caves';
+import { cavesHost } from './caves/registry';
+import type { CavesHost } from './caves/registry';
+import { CAVES_FIELD, CAVES_SKILL } from './caves/data';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
 import { douse, sense } from './room/infiltration';
@@ -251,6 +256,7 @@ export class Room {
       ...(isInfiltration(rules)
         ? { scoreLimit: INFILTRATION_DOWNS, timeLimit: INFILTRATION_TIME }
         : {}),
+      ...(isCaves(rules) ? { botSkill: CAVES_SKILL, maxPlayers: CAVES_FIELD } : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: foe.time, map: foe.map } : {}),
       ...(isAssault(rules) ? { timeLimit: rules.landOnce ? ONLY_TIME : ASSAULT_TIME } : {}),
@@ -383,6 +389,11 @@ export class Room {
     return !!p && this.ctf.drop(p.state);
   }
 
+  /** What a room of the caves runs in its waves' place (room/caves/host.ts), none in every other room. */
+  get den(): CavesHost | undefined {
+    return this.ctf.caves && cavesHost();
+  }
+
   /** One host tick. Public so tests can drive the room without a timer. */
   public tick(): void {
     this.freed.clear();
@@ -395,7 +406,7 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held || awaits(this, players)) {
+    if (this.held || awaits(this, players) || this.den?.waits(this)) {
       this.sendSnapshot(now, players);
       return;
     }
@@ -611,12 +622,12 @@ export class Room {
   declare join: (typeof flowing)['join'];
   declare roster: (typeof flowing)['roster'];
   declare think: (typeof thinking)['think'];
-  declare recall: (typeof thinking)['recall'];
+  declare recall: (typeof errant)['recall'];
   declare steer: (typeof thinking)['steer'];
   declare surely: (typeof thinking)['surely'];
-  declare errands: (typeof thinking)['errands'];
-  declare carOf: (typeof thinking)['carOf'];
-  declare liftOf: (typeof thinking)['liftOf'];
+  declare errands: (typeof errant)['errands'];
+  declare carOf: (typeof errant)['carOf'];
+  declare liftOf: (typeof errant)['liftOf'];
   declare guide: (typeof thinking)['guide'];
   declare wanted: (typeof thinking)['wanted'];
   declare fill: (typeof thinking)['fill'];
@@ -653,6 +664,7 @@ Object.assign(
   driving,
   flowing,
   thinking,
+  errant,
   stepping,
   waving,
   receiving,

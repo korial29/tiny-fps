@@ -2,11 +2,15 @@ import { mapKey, mapOf } from '../../shared/maps';
 import { generator } from '../../shared/gen/registry';
 import { FORT_MAP } from '../../shared/infiltration/data';
 import { loadGenerators } from '../../shared/gen/load';
+import { CAVES_MAP } from '../../shared/caves/data';
+import { loadCaves } from '../../shared/caves/load';
+import { cavesLevel } from '../../shared/caves/registry';
 import { bossOf } from '../../shared/boss/kinds';
 import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
+import { cavesKit } from '../caves/kit';
 import { dreadKit, loadDread } from '../dread/kit';
 import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
@@ -51,6 +55,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     quit: [],
     start: [],
     frag: [],
+    aboard: [],
     end: [],
   };
   // The classes' models, in their own chunk (classes/kit.ts): on their way before the character
@@ -96,6 +101,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   if (drawnFrom(map, seed) !== undefined) {
     // The generators' chunk, on its way while the character screen shows (mount() waits for it).
     loadGenerators().catch(() => {});
+  }
+  if (map === CAVES_MAP) {
+    loadCaves().catch(() => {});
   }
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
@@ -143,6 +151,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let mounts = 0;
   /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
   let ungenerated = false;
+  /** The caves' map failed to load: the loading screen says so. */
+  let sealed = false;
   /**
    * The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where
    * it is given for that key and seed (a generated variant's with the tactics' buildings, demo/rts/),
@@ -163,6 +173,16 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       void loadGenerators()
         .catch(() => {
           ungenerated = true;
+        })
+        .then(() => n === mounts && !dead && mount());
+      return;
+    }
+    // So do the caves for their map (shared/caves/registry.ts).
+    if (map === CAVES_MAP && !cavesLevel() && !sealed) {
+      port = undefined;
+      void loadCaves()
+        .catch(() => {
+          sealed = true;
         })
         .then(() => n === mounts && !dead && mount());
       return;
@@ -238,8 +258,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       );
     };
     // The bases' crests follow the mode played, the roster's word (mount() again when it differs).
-    const crests = crestsOf(opts.goal ?? played, opts.factions);
-    const came = decor(defOf(key, played, drawn), crests);
+    const crests = crestsOf(opts.goal && opts.goal != 'escape' ? opts.goal : played, opts.factions);
+    const came =
+      key === CAVES_MAP && !cavesLevel()
+        ? Promise.reject<Decor>(new Error('the caves did not load'))
+        : decor(defOf(key, played, drawn), crests);
     if (came instanceof Promise) {
       void came.then(got, lose);
     } else {
@@ -257,6 +280,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...warmSteps(buildOf(picked ?? {}, def), false, def),
             ...(glory.warmKills?.() ?? []),
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
+            ...((def.caves && cavesKit.warmBodies?.(def)) || []),
+            ...((def.caves && cavesKit.warmScenes?.(def)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
             ...((goddess && kazeKit.steps?.()) || []),
@@ -311,6 +336,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         // The conquest's page keeps the character whatever the roster says of the room.
         progress || !!opts.ranked,
         chief,
+        opts.call,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);

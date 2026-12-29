@@ -2,7 +2,7 @@
 // beachhead/trench/, 2026-12-23): fine near the eye, stand-ins past it, rough shapes further still, which
 // also cast for the others in the shadow maps. The steps are switched a tile at a time and a tile has one
 // box for all of its steps, so that where one ends the next begins: no piece twice, none missing.
-import { GAP, seen, type Cells } from '../cells';
+import { GAP, seen, type Cells, type SightOf } from '../cells';
 import { STRIDE } from '../../mesh';
 import type { Drawer } from './tiles';
 
@@ -27,25 +27,26 @@ export interface StepsAt {
 
 /** Dressing by the tile. */
 export interface Steps {
-  /** The tile round the place (x, z): what stands there goes there whole, at each of its steps. */
-  at: (x: number, z: number) => Step;
+  /** The tile round the place (x, z): what stands there goes there whole, at each of its steps. Those of another `layer` (a floor over it) are tiles of their own. */
+  at: (x: number, z: number, layer?: number) => Step;
   /** The tiles, row after row. */
   all: () => Step[];
 }
 
 export const createSteps = (tile: number): Steps => {
-  const tiles = new Map<string, { i: number; j: number; s: Step }>();
+  const tiles = new Map<string, { i: number; j: number; l: number; s: Step }>();
   return {
-    at: (x, z) => {
+    at: (x, z, l = 0) => {
       const [i, j] = [Math.floor(x / tile), Math.floor(z / tile)];
-      const k = `${i} ${j}`;
+      const k = `${i} ${j} ${l}`;
       let t = tiles.get(k);
       if (!t) {
-        tiles.set(k, (t = { i, j, s: { near: [], far: [], rough: [], cast: [], bare: [] } }));
+        tiles.set(k, (t = { i, j, l, s: { near: [], far: [], rough: [], cast: [], bare: [] } }));
       }
       return t.s;
     },
-    all: () => [...tiles.values()].sort((a, b) => a.i - b.i || a.j - b.j).map(t => t.s),
+    all: () =>
+      [...tiles.values()].sort((a, b) => a.i - b.i || a.j - b.j || a.l - b.l).map(t => t.s),
   };
 };
 
@@ -63,7 +64,8 @@ export interface Dressing {
   drawer: (gl: Drawer, from: number) => DrawSteps;
 }
 
-export const laySteps = (steps: Steps, { reach, end }: StepsAt): Dressing => {
+/** `sight`: what the map itself hides of them (Decor.sight). */
+export const laySteps = (steps: Steps, { reach, end }: StepsAt, sight?: SightOf): Dressing => {
   const tiles = steps.all();
   const n = tiles.length;
   const box = new Float32Array(n * 6);
@@ -99,6 +101,7 @@ export const laySteps = (steps: Steps, { reach, end }: StepsAt): Dressing => {
     run,
   );
   const draws = new Int32Array(n * 2);
+  const look = sight?.(v, [near, far, rough, cast, bare]);
   return {
     v,
     drawer: (gl, from) => {
@@ -117,10 +120,11 @@ export const laySteps = (steps: Steps, { reach, end }: StepsAt): Dressing => {
         }
         // No tile of another step's drawn through (gap 0).
         const [a, b] = [reach * scale, end * scale];
-        draw(seen(near, m, draws, 0, eye, a));
-        draw(seen(far, m, draws, 0, eye, a, true, b));
-        draw(seen(rough, m, draws, 0, eye, b, true));
-        draw(seen(bare, m, draws, GAP));
+        const on = look?.(m, eye);
+        draw(seen(near, m, draws, 0, eye, a, false, Infinity, on));
+        draw(seen(far, m, draws, 0, eye, a, true, b, on));
+        draw(seen(rough, m, draws, 0, eye, b, true, Infinity, on));
+        draw(seen(bare, m, draws, GAP, undefined, 0, false, Infinity, on));
       };
     },
   };

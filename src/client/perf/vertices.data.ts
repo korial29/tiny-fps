@@ -37,6 +37,24 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // and faces of the strip's small stones. The
   // weak spots themselves are pieces of the store (fort/weak/), not counted here.
   fort: { all: 588387, detail: 0 },
+  // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
+  // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
+  // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).
+  // Then 2 867 010 -> 2 583 093 (the user, 2026-12-28: "crystals of every colour"): the skin's quarter-metre faces near
+  // the ways gone, nobody saw them (-840 000); in their place the great crystals, the canyon and its sky, the ferns, the
+  // nest's eggs, webs and camp, the rocks round the fall.
+  // 2026-12-28: the fireflies (by every glow) and the dust of the sunbeams, small cubes, in place of the crossed quads of the beams.
+  // Then 2 583 093 -> 4 220 391 (the user, 2026-12-28: "shapes that recall a flow", "crystals in the walls"): the
+  // flowstone round every mass, pillar and block and the curtains down the walls (about a million, caves/flow/), the
+  // crystals, mushrooms and pools of 80 niches, the lawns' groves, and what grows round each of those glows.
+  // Then 4 227 195 -> 4 908 300 (the user, 2026-12-29: a ship waits "in a clearing"): the clearing past the canyon, its
+  // cliffs and their rocks 90 000 and more, the jungle over them 220 000, the ferns, bushes, grass and flowers the rest;
+  // the river's and the caverns' blocks in folds of flowstone. The ship is in the store, not counted here (15 000
+  // vertices for the Terrans', 60 000 for the two others').
+  // 2026-12-29: fewer mushrooms at the fainter glows of the marine's ledge (4 908 300 before).
+  // Then 2 940 fewer, with the places of the scenes and the waves, which nothing grows on (4 895 358 before). What the rock
+  // hides of all this is not drawn (client/caves/sight/): 0.15 to 0.75 million of them a frame.
+  caves: { all: 4892418, detail: 0 },
 };
 
 /**

@@ -1,0 +1,102 @@
+// The caves' numbers (Rules.escape, docs/CAVES.md; the main session's proposal of 2026-12-28, to tune by
+// the user's play). Metres and host ticks.
+import { RISE } from '../survival/crawler/data';
+import { TICK_HZ } from '../constants/core';
+import type { ClassKey } from '../rank';
+import { ROLE } from '../kit';
+import type { PlayerInfo } from '../types';
+import type { Ambush, Find, SceneDef } from './types';
+
+/** The arena it is played on (WorldDef.caves), its key in mapOf() (maps.ts). */
+export const CAVES_MAP = 'caves';
+
+/** The rank his health comes from, whatever his profile's. */
+export const CAVES_RANK = 1;
+/** The rank whose weapons an ammunition pack fills, of those he carries: the second's (rank/data.ts UNLOCKS). */
+export const FOUND_RANK = 2;
+
+/** The finds that are weapons, and the bit of CavesState.found each sets. */
+export type WeaponFind = Extract<Find['kind'], 'first' | 'second'>;
+export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second: 2 };
+
+/** What each find gives a class, ids of UNLOCKS. The rifle comes with its grenades (rank/index.ts ARMS). */
+export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]: string[] } } = {
+  marine: { first: ['pistol'], second: ['rifle'] },
+  ninja: { first: ['katana'], second: ['shuriken'] },
+  hunter: { first: ['blades', 'pistol'], second: ['harpoon'] },
+  xeno: { first: [], second: [] },
+};
+
+/** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
+export const HEAL = 6;
+/** Metres round a find where he takes it. */
+export const FIND_R = 1.2;
+
+/** The brood's level (Rules.botSkill). */
+export const CAVES_SKILL = 1;
+/** Players the room holds at most, he and the fallen counted, and of the brood after him at once. */
+export const CAVES_FIELD = 15;
+export const BROOD_UP = 5;
+/**
+ * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
+ * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
+ * death each time). The marine's rifle holds off two; a blade and a slow harpoon take them one by one.
+ */
+type AtOnce = Readonly<Record<Ambush['kind'], number>>;
+export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
+  marine: { xeno: 2, crawler: 3, zombie: 2 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2 },
+  // Nobody plays one here (FIND_ARMS).
+  xeno: { xeno: 2, crawler: 3, zombie: 2 },
+};
+
+/** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
+export const CAVES_DOWN = 4;
+
+/**
+ * The marine taken in `latched`: the ticks into the scene at which he starts to rise, from then on a real zombie of the
+ * room (room/caves/riser.ts), at the first place of the scene's `path`, facing `yaw`; how near his place a man
+ * brings that end on at once, metres, and the ticks the scene then lasts, for the page to have him before it lets its own
+ * go. `body` is the id his body goes by in the roster (PlayerInfo.of): nobody's.
+ */
+export const TAKEN = {
+  rise: 8.1 * TICK_HZ,
+  yaw: -1,
+  near: 6,
+  over: TICK_HZ / 4,
+  body: -34,
+} as const;
+
+/**
+ * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.
+ * `latched` goes on until the risen man is up.
+ */
+export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
+  latched: TAKEN.rise + RISE * TICK_HZ,
+  ceiling: 5 * TICK_HZ,
+  leave: 5 * TICK_HZ,
+};
+export const SKIP_AFTER = TICK_HZ / 2;
+
+/** The looks of the lost squad's men, the ambushes' zombies, in turn. */
+export const SQUAD: readonly Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>[] = [
+  { role: ROLE.MARINE, tone: 0, hair: 0 },
+  { role: ROLE.MARINE, body: 1, tone: 2, hair: 1 },
+  { role: ROLE.MARINE, tone: 3, hair: 2 },
+  { role: ROLE.MARINE, body: 1, tone: 1, hair: 0 },
+];
+
+/**
+ * The brood on the walls and the ceiling (docs/CAVES.md "Walls and ceiling"). SHARE of its xenomorphs up are
+ * there or on their way at once, one at least. WARN ticks before it comes off the ceiling the page is told;
+ * GAP ticks at least between two that come down on him, off a ceiling or a wall.
+ */
+export const ALOFT = { SHARE: 1 / 3, WARN: TICK_HZ / 2, GAP: 1.5 * TICK_HZ };
+/** Those that wait still in the lairs of ambushes yet to start: how many at once, and how near he is, metres. */
+export const LAIN = { MOST: 4, NEAR: 45 };
+/**
+ * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it comes out of a lair at least NEAR
+ * metres off when his way waits for its death (Ambush.hold), and is gone when it does not. Looked at every EVERY ticks.
+ */
+export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15, NEAR: 7 };

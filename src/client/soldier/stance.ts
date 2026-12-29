@@ -255,7 +255,11 @@ export const stance = (
     );
     // Its dome's rear kept off its back whatever the pose (the coordinator, 2026-12-08), more so
     // in the feast, bent over its prey.
-    pose = kit.xeno.nape(pose, Math.max(r.mount ?? 0, fed));
+    // Under a ceiling its head is tipped right back, to its prey under it.
+    pose = kit.xeno.nape(
+      pose,
+      r.fours?.hang?.share ? r.fours.hang.nape : Math.max(r.mount ?? 0, fed),
+    );
   } else if (crawler) {
     // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).
     const hold = r.look?.role === ROLE.HUNTER ? brood.HUNTER_HOLD : undefined;
@@ -309,6 +313,7 @@ export const stance = (
   const feeds = steps !== CELL_STEPS;
   const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
   r.laid = p.down ? pose : undefined;
+  r.stood = p.down ? r.stood : pose;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

@@ -1,6 +1,7 @@
 // The shader code each map's chunk brings (Decor.shader), for the tests that read a map's fragment
 // shader without loading its whole chunk: what the map's decor() hands the renderer.
 import type { WorldDef } from '../src/shared/world';
+import { CAVES_SHADER } from '../src/client/caves/rock/glsl';
 import { CITY_SHADER } from '../src/client/city/shader';
 import { FORT_SHADER } from '../src/client/fort/search/glsl';
 import { BEACH_SHADER } from '../src/client/landfall/shader';
@@ -20,6 +21,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   palace: undefined,
   // The night fort's searchlights.
   fort: FORT_SHADER,
+  // The caves' rock and water.
+  caves: CAVES_SHADER,
 };
 
 /** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */

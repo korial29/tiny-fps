@@ -111,8 +111,9 @@ export const HUD_CSS =
   `nav.dm b{position:static;transform:none;max-width:9ch;overflow:hidden;text-overflow:ellipsis;font:800 clamp(11px,2.8vw,14px)/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--c)}` +
   `nav.dm data{min-width:1ch;font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--c)}` +
   `nav.dm time::after{content:"FRAGS";display:block;margin-top:3px;font:800 9px/1 system-ui,sans-serif;letter-spacing:.24em;opacity:.7}` +
-  // The orbital station's mission under the score, in amber; urgent, red and blinking.
-  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:linear-gradient(90deg,#ffb34766 var(--p,0%),#0000 0),#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
+  // The orbital station's mission under the score, in amber; urgent, red and blinking. A line break of
+  // its text (the caves' hint, hud/caves/) is one on the screen.
+  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:linear-gradient(90deg,#ffb34766 var(--p,0%),#0000 0),#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:pre}` +
   `var.hot{color:#ff8a70;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
   `i.hv{pointer-events:none;top:auto;bottom:12px;left:auto;right:calc(50% + 176px);width:auto;height:auto;margin:0;white-space:nowrap;padding:8px 14px 8px 8px;border:1px solid #8fffc080;border-radius:6px;background:#00130dcc;color:#a4ffcf;font:800 16px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}` +
   // The Hunter's V: a key cap before the view's name; blinking while the view is the plain one, to
@@ -144,6 +145,8 @@ export const HUD_CSS =
   `label{left:12px;top:40px;display:grid;justify-items:center;gap:4px;padding:5px 5px 6px;border:2px solid currentColor;border-radius:8px;background:#000c;box-shadow:0 0 14px currentColor;transform-origin:center;animation:comm .3s ease-out}` +
   `label canvas{display:block;width:96px;height:96px;border-radius:4px;background:radial-gradient(#26323e,#05080c)}` +
   `label span{max-width:96px;overflow:hidden;text-overflow:ellipsis;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
+  // What he says, beside it, under the goal's line (the caves' call to the ship, 2026-12-29), and his name whole.
+  `label small{position:absolute;left:calc(100% + 10px);bottom:0;width:max-content;max-width:min(300px,50vw);padding:8px 11px;border-radius:6px;background:#000c;color:#fff;font:700 15px/1.35 system-ui,sans-serif}label small:empty{display:none}label:has(small:not(:empty)) span{white-space:normal;text-align:center}` +
   `label i{display:flex;gap:2px;align-items:end;height:8px}label i b{width:3px;height:100%;background:currentColor;animation:talk .28s ease-in-out infinite alternate}` +
   `label i b:nth-child(2n){animation-duration:.2s}label i b:nth-child(3n){animation-duration:.34s}` +
   `@keyframes comm{0%{opacity:0;transform:scale(1,.04)}45%{opacity:1;transform:scale(1.06,.12)}100%{transform:none}}` +
@@ -301,6 +304,8 @@ export const HUD_CSS =
   `radial-gradient(circle at center,transparent 34vmin,#0d0c0bd0 44vmin)}` +
   `div.v>i,.v dl,.v del,div.o>i,.o dl,.o del{display:none}` +
   `div.v .hl,div.o .hl{display:none}` +
+  // A cinematic (caves/scene.ts): his face, his health and the gauges too.
+  `div.film>figure,div.film>ul,div.film>bdi,div.film>tt{display:none}` +
   // A vehicle's health: ten pips over the speed for who is in it, and a small bar over one near by.
   `tt{right:12px;bottom:62px;width:148px;height:10px;background:linear-gradient(90deg,var(--c,#5fd28a) var(--a,100%),#fff3 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);filter:drop-shadow(0 1px 1px #000)}` +
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +

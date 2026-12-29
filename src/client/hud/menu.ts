@@ -59,11 +59,16 @@ export const createMenu = (
   const [tabs, panels, groups] = ['header [role=tab]', 'main>article', '[role=radiogroup]'].map(
     all,
   );
+  // The caves' exile is who his faction is, with what he finds: no character, skin or class to pick.
+  const captive = toldMode() === 'escape';
+  if (captive) {
+    one('aside fieldset').style.display = 'none';
+  }
   let activePanel = 0;
   let previewShown = false;
   let previewState: ((active: boolean) => void) | undefined;
   const previewActive = () => {
-    const active = !menu.hidden && activePanel === 0 && menu.dataset.v !== 'pause';
+    const active = !captive && !menu.hidden && activePanel === 0 && menu.dataset.v !== 'pause';
     if (active !== previewShown) {
       previewShown = active;
       previewState?.(active);

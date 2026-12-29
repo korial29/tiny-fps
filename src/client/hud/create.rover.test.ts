@@ -171,6 +171,20 @@ describe('the rover on the HUD', () => {
       expect(screen.classList.contains('o')).toBe(false);
     });
 
+    it('puts the face, the health and the gauges away for a cinematic, and back after it', () => {
+      hud.film(true);
+      expect(screen.classList.contains('film')).toBe(true);
+      hud.film(false);
+      expect(screen.classList.contains('film')).toBe(false);
+      expect(HUD_CSS).toContain(
+        'div.film>figure,div.film>ul,div.film>bdi,div.film>tt{display:none}',
+      );
+      expect(screen.tagName).toBe('DIV');
+      for (const tag of ['figure', 'ul', 'bdi', 'tt']) {
+        expect(screen.querySelector(tag)!.parentElement).toBe(screen);
+      }
+    });
+
     it('shows the health of the vehicle he sits in as ten pips over the speed, and hides it on foot', () => {
       const [own, near] = [...screen.querySelectorAll<HTMLElement>('tt')];
       expect([own.hidden, near.hidden]).toEqual([true, true]);

@@ -72,7 +72,7 @@ export const pageOf = (chapter: Chapter, role: number): Page => {
   }
 };
 
-/** Shows a chapter; `skip`, when given, leaves the story for the map. */
+/** Shows a chapter; `skip`, when given, leaves the story for the caves (docs/CAVES.md), or the map once it is won. */
 export const chapterScreen = (
   stage: Stage,
   chapter: Chapter,

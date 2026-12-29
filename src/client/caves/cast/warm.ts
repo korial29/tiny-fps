@@ -5,6 +5,7 @@ import { TEX } from '../../../shared/types';
 import { build } from '../../../shared/world';
 import type { WorldDef } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
+import { scratch } from '../../verts';
 import { T } from './latched.data';
 import { castOf } from '.';
 
@@ -32,7 +33,10 @@ export const warmScenes = (def: WorldDef): (() => void)[] => {
     const { at, eye } = MOMENTS[scene.kind];
     const act = castOf(scene, world);
     return at.map(
-      t => () => act.draw({ v: [], pieces: [], eye: act.view?.(t).at ?? eye, t, dt: 1 / 60 }),
+      // Into a Verts, as a frame draws: after a plain array, the browser ran the hands' copy 17 times slower for the whole
+      // match (body/glove.ts hand(), 17 ms a second of play became 282; monkey, seed 1, 2026-12-29).
+      t => () =>
+        scratch(v => act.draw({ v, pieces: [], eye: act.view?.(t).at ?? eye, t, dt: 1 / 60 })),
     );
   });
 };

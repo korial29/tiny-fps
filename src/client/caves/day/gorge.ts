@@ -183,12 +183,26 @@ const feet = (spot: SpotAt) => {
         hit.p[0] + 0.3 * hit.d[0] + dx * len * t - dz * bend,
         hit.p[2] + 0.3 * hit.d[2] + dz * len * t + dx * bend,
       ];
-      const y = spanAt(x, m.p[1] + 1, z)?.[0] ?? m.p[1];
+      const low = spanAt(x, m.p[1] + 1, z)?.[0];
+      // One that runs back into the rock shows a stump of it: none.
+      if (low === undefined && k > 2) {
+        return;
+      }
+      const y = low ?? m.p[1];
       const up = 0.24 * Math.max(0, 1 - 2.6 * t) + 0.03 * Math.sin(9 * t + 6 * rnd(4));
       rings.push([[x, y + up, z], r * (1.5 - 1.2 * t) * (0.8 + 0.5 * rnd(5))]);
     }
+    // The ground is drawn smoother than it is cut, in steps.
+    let eased = rings;
+    for (let n = 0; n < 4; n++) {
+      const was = eased;
+      eased = was.map(([p, w], k): Ring => {
+        const [a, b] = [was[Math.max(0, k - 1)][0][1], was[Math.min(10, k + 1)][0][1]];
+        return [[p[0], (a + p[1] + b) / 3, p[2]], w];
+      });
+    }
     const s = spot(hit.p, UP, 1.5, 0);
-    log(s.big, rings, p => (spanAt(p[0], m.p[1] + 1, p[2])?.[0] ?? p[1]) + 0.04, 0.12, 7, i, 0.7);
+    log(s.big, eased, p => (spanAt(p[0], m.p[1] + 1, p[2])?.[0] ?? p[1]) + 0.04, 0.12, 7, i, 0.7);
   });
 };
 

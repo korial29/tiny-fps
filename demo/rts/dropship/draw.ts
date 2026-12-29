@@ -15,8 +15,11 @@ import {
   SPIN,
 } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
+import type { Pose } from '../../../src/shared/tactics/dropship/flight';
 import { shipOf } from '../../../src/client/dropship/model';
-import { legPlaces, settled, unfold } from '../../../src/client/dropship/legs';
+import { legPlaces } from '../../../src/client/dropship/legs';
+import type { Gear } from '../../../src/client/dropship/legs';
+import { ease, span } from '../../../src/client/shape/ease';
 import { rampAxes } from '../../../src/client/dropship/ramp';
 import { podFrames } from '../../../src/client/dropship/pods';
 
@@ -52,18 +55,19 @@ const mul = (k: number, v: Vec3): Vec3 => [v[0] * k, v[1] * k, v[2] * k];
 const sum = (...v: Vec3[]): Vec3 =>
   v.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], [0, 0, 0]);
 
-/** The legs' own times on the drop's (FLIGHT): out as it settles over the spot, tucked as it climbs away. */
+/** The legs' own times on the drop's (FLIGHT): out over the spot, all their weight on them, folded as it climbs away. */
 const LEGS = {
-  out: [FLIGHT.SETTLE, FLIGHT.DOWN - 0.5],
-  in: [FLIGHT.LIFT + 0.7, FLIGHT.LIFT + 2],
+  out: [FLIGHT.SETTLE - 0.9, FLIGHT.DOWN - 0.5],
+  bear: [FLIGHT.DOWN - 0.15, FLIGHT.DOWN + 0.15],
+  in: [FLIGHT.LIFT + 0.45, FLIGHT.LIFT + 2.4],
 } as const;
-/** How far out its legs are, `t` seconds from the landing, the hull `up` over the ground: they give as it sinks on them. */
-export const legsAt = (t: number, up: number): number =>
-  t < FLIGHT.DOWN
-    ? unfold(t, ...LEGS.out)
-    : t < FLIGHT.LIFT
-      ? settled(-up)
-      : 1 - unfold(t, ...LEGS.in);
+/** Its legs' moment (client/dropship/legs.ts), `t` seconds from the landing, the ship as `p` has it. */
+export const legsAt = (t: number, { up, ahead, pitch, roll }: Pose): Gear => ({
+  out: span(t, ...LEGS.out),
+  fold: span(t, ...LEGS.in),
+  bears: ease(span(t, ...LEGS.bear)),
+  hull: { at: [0, up, -ahead], yaw: 0, pitch, roll },
+});
 
 /**
  * The ship placed for `t` seconds from its landing, into `out`: the near model within FAR_AT of
@@ -86,7 +90,8 @@ export const drawShip = (out: Out, f: Flight, t: number, eye: Vec3) => {
   const [ry, rz] = rampAxes(p.ramp).map(W);
   place(out, ship.ramp, sum(at, W([0, RAMP_Y, RAMP_Z])), [r, ry, mul(-1, rz)], [0, 0, 0], 1);
   // Its legs, out over the spot, tucked again once it is off it.
-  for (const { piece, at: joint, axes } of legPlaces(ship.legs.joints, legsAt(t, p.up))) {
+  const { joints, temper } = ship.legs;
+  for (const { piece, at: joint, axes } of legPlaces(joints, temper, legsAt(t, p))) {
     const [x, y, z] = axes.map(W);
     const j = sum(at, W(joint));
     place(out, ship.legs.pieces[piece], j, [x, y, mul(-1, z)], [0, 0, 0], 1);

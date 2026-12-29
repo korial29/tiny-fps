@@ -3,7 +3,7 @@
 // mask for a nose, blunt ("no spike in front"), two long blades that carry the four rotors in trunnions. A machine, not
 // a house: no roof, timber nor paper. Rotors, ramp and bay are the Terrans' (shared/tactics/dropship/data.ts). Metres;
 // x right, y up, the nose toward -z.
-import type { Joints } from '../legs';
+import type { Joints, Temper } from '../legs';
 
 /** Its coats: the shells, colder than the Terrans' grey, and a shade under; the core, the frames on it; black; steel. */
 export const SNOW = [0.58, 0.69, 0.85];
@@ -156,6 +156,24 @@ export const JOINTS: Joints = {
   knee: [2.95, 1.46],
   ankle: [2.75, 0.25],
   z: 1.95,
+};
+/** Its legs' temper: light and quick, late, one corner then the one across, each through its middle in a snap. */
+export const TEMPER: Temper = {
+  out: {
+    from: [0.45, 0.39, 0.32, 0.51],
+    long: [0.4, 0.4, 0.42, 0.42],
+    lag: [0.05, 0.07],
+    hitch: -0.3,
+  },
+  fold: {
+    from: [0.07, 0.22, 0.17, 0],
+    long: [0.3, 0.31, 0.29, 0.3],
+    lag: [0.04, 0.06],
+    hitch: -0.25,
+  },
+  over: [8, 9.5],
+  trail: 0.24,
+  hang: [0.045, 0.025, 0.06, 0.035],
 };
 /** A leg's shapes: half as high at each end and half as wide of its thigh and its shin, its pins, its foot (z, y). */
 export const LEG = {

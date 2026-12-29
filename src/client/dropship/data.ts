@@ -1,6 +1,7 @@
 // The dropship's look in numbers: the heavy armoured transport the user approved on a blockout (2026-12-29, ticket
 // #1221; ~/dev/tiny-fps-refs/evac-ships/blockout.py terran()). What the game relies on (the pods' axes, the ramp, the
 // hull's length) is in shared/tactics/dropship/data.ts. Metres; x right, y up, the nose toward -z.
+import type { Temper } from './legs';
 
 /** Its coats: the armour in two greys over a darker hull, the frames and arms, what is black, bare steel, primer. */
 export const PLATE = [0.5, 0.515, 0.525];
@@ -265,8 +266,29 @@ export const JOINTS = {
   z: 1.95,
 } as const;
 export const TUCK = { thigh: -Math.PI / 2, shin: (-152 * Math.PI) / 180 } as const;
-/** How far past stood (1) a leg folds for each metre its hull sinks on it. */
-export const GIVES = 1.1;
+/** A foot this near the ground reaches for its own place on it; a leg with weight on it, or just off it, pushes so much further down than it hangs. Metres. */
+export const GROUND = { near: 0.35, push: 0.2 } as const;
+/**
+ * The Terrans' legs, steady and by the book: the rear pair first, since it comes in nose up, each side a little after
+ * the other; they fold one by one from the rear (the user, 2026-12-29: big legs that unfold as it lands, nothing stiff).
+ */
+export const TEMPER: Temper = {
+  out: {
+    from: [0.2, 0, 0.27, 0.06],
+    long: [0.6, 0.62, 0.62, 0.65],
+    lag: [0.09, 0.11],
+    hitch: 0.15,
+  },
+  fold: {
+    from: [0.38, 0.13, 0.28, 0],
+    long: [0.44, 0.42, 0.45, 0.42],
+    lag: [0.07, 0.1],
+    hitch: 0.1,
+  },
+  over: [7, 7.5],
+  trail: 0.16,
+  hang: [0.03, 0.05, 0.02, 0.065],
+};
 /** A leg's shapes: its two thigh bars (z apart, thick), its pins, its shin [high at the knee and the foot, wide], its rod, its pad [half x, half z] and its sole's depth under the ankle. */
 export const LEG = {
   bar: { z: 0.36, w: 0.1, h: [0.21, 0.17] },

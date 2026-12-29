@@ -25,8 +25,10 @@ export const RAMP_FALLS: readonly Key[] = [
   [6.24, 1],
 ];
 
-/** The legs of a ship that has some: tucked, then stood, well before they touch. */
-export const LEGS_OUT = [LANDS.touch - 2, LANDS.touch - 0.45] as const;
+/** The legs' time to unfold, each by its ship's temper (dropship/legs.ts Temper): all locked well before they touch. */
+export const LEGS_OUT = [LANDS.touch - 2.45, LANDS.touch - 0.42] as const;
+/** From when to when its feet, off their stops, push down after the ground. */
+export const LEGS_BEAR = [LANDS.touch - 0.1, LANDS.touch + 0.14] as const;
 
 /** How one comes down: what its Manner (flight.data.ts) does not have already. */
 export interface Arrival {

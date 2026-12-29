@@ -2,7 +2,7 @@
 // claw of six toes, each about its joint as ../legs.ts turns them.
 import type { Vec3 } from '../../mesh';
 import { paired } from '../../caves/ship/kit';
-import { BLACK, GUN, IRON, JOINTS, LEG, SHELL, STEEL, WORNED } from './data';
+import { BLACK, GUN, IRON, JOINTS, LEG, SHELL, STEEL, WORNED, TEMPER } from './data';
 import { bar } from '../lathe';
 import type { Legs } from '../legs';
 import { along } from '../limb';
@@ -77,6 +77,7 @@ export const housings = (all: number[], lod: number) =>
 /** The leg's three pieces; its thigh's back in `paint`. */
 export const legsOf = (lod: number, paint: number[]): Legs => ({
   joints: JOINTS,
+  temper: TEMPER,
   pieces: [thigh(lod, paint), shin(lod), claw(lod)],
 });
 

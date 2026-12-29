@@ -25,8 +25,8 @@ export const RAMP_SHUTS: readonly Key[] = [
   [0.98, 0.52],
   [CUES.shut, 0],
 ];
-/** The legs of a ship that has some, once it is off the ground: 1 stood, 0 tucked. */
-export const LEGS_TUCK = [2.05, 3.15] as const;
+/** The legs' time to fold once it is off the ground, each by its ship's temper (dropship/legs.ts Temper). */
+export const LEGS_TUCK = [2.05, 3.9] as const;
 /** The jolt through it as the ramp slams: radians, how fast it dies, how fast it shakes. */
 export const SLAM = { by: 0.011, dies: 7, rate: 24 } as const;
 

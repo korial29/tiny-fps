@@ -2,7 +2,7 @@
 // and its rod, the broad foot, each about its joint as legs.ts turns them.
 import type { Vec3 } from '../mesh';
 import { paired } from '../caves/ship/kit';
-import { BRIGHT, DARK, FRAME, HIDE, IRON, JOINTS, LEG, PALE, PLATE, RIVETS } from './data';
+import { BRIGHT, DARK, FRAME, HIDE, IRON, JOINTS, LEG, PALE, PLATE, RIVETS, TEMPER } from './data';
 import { bar } from './lathe';
 import type { Legs } from './legs';
 import { box, plateOn, wedge } from './solid';
@@ -66,6 +66,7 @@ export const housings = (all: number[], lod: number) =>
 /** The leg's three pieces; its shin's plate in `paint`. */
 export const legsOf = (lod: number, paint: number[]): Legs => ({
   joints: JOINTS,
+  temper: TEMPER,
   pieces: [thigh(lod), shin(lod, paint), foot(lod)],
 });
 

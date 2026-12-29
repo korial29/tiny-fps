@@ -40,6 +40,7 @@ export const storeShip = (role: number, ship: EvacShip): StoredShip => {
     ...(legs && {
       legs: {
         joints: legs.joints,
+        temper: legs.temper,
         pieces: [
           laid('thigh', legs.pieces[0]),
           laid('shin', legs.pieces[1]),
@@ -59,7 +60,7 @@ export const layShip = (
   pieces: Pieces,
   ship: StoredShip,
   { at, yaw, pitch = 0, roll = 0, k = 1 }: Berth,
-  { ramp, legs = 1, turns, tilt = [0, 0] }: Omit<Motion, 'glow'>,
+  { ramp, legs, turns, tilt = [0, 0] }: Omit<Motion, 'glow'>,
 ) => {
   const q = quatOf(basis(yaw, pitch, roll));
   const spot = (p: Vec3): Vec3 => {
@@ -71,7 +72,8 @@ export const layShip = (
   const hinge = quatOf([[1, 0, 0], ry, [-rz[0], -rz[1], -rz[2]]]);
   pieces.push({ m: ship.ramp, q: mul(q, hinge), t: spot([0, RAMP.y, RAMP.z]), k });
   if (ship.legs) {
-    for (const { piece, at: joint, axes } of legPlaces(ship.legs.joints, legs)) {
+    const { joints, temper } = ship.legs;
+    for (const { piece, at: joint, axes } of legPlaces(joints, temper, legs)) {
       const [x, y, z] = axes;
       const own = quatOf([x, y, [-z[0], -z[1], -z[2]]]);
       pieces.push({ m: ship.legs.pieces[piece], q: mul(q, own), t: spot(joint), k });

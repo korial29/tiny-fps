@@ -4,7 +4,7 @@
 import type { CavesDef } from '../../../shared/caves/types';
 import { ROLE } from '../../../shared/kit';
 import type { Vec3 } from '../../mesh';
-import { unfold } from '../../dropship/legs';
+import type { Off } from '../../dropship/legs';
 import { ease, span } from '../../shape/ease';
 import { through } from '../cast/track';
 import type { View } from '../cast/types';
@@ -64,6 +64,13 @@ export const pushAt = (m: Pick<Manner, 'way' | 'heading'>, yaw0: number, t: numb
 /** |v|, round at zero. */
 export const off = (v: number) => Math.sqrt(v * v + 1e-5) - Math.sqrt(1e-5);
 
+/** Where the hull of `berth` is off where it stands, as its legs need it (dropship/legs.ts). */
+export const offStand = (stand: Stand, { at, yaw, pitch = 0, roll = 0 }: Berth): Off => {
+  const [x, y, z] = at.map((v, i) => v - stand.at[i]);
+  const [s, c] = [Math.sin(stand.yaw), Math.cos(stand.yaw)];
+  return { at: [c * x - s * z, y, s * x + c * z], yaw: yaw - stand.yaw, pitch, roll };
+};
+
 export const flightAt = (
   stand: Stand,
   t: number,
@@ -103,20 +110,21 @@ export const flightAt = (
     // They work against its unrest, a moment before it shows.
     loose * 2.6 * hunt.lean * n(0, t + 0.14);
   const twist = pods.twist * Math.tanh(next.turn / 1.6) + loose * 1.3 * hunt.lean * n(2);
+  const berth: Berth = {
+    at: [
+      stand.at[0] + x + loose * hunt.drift * n(3),
+      stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
+      stand.at[2] + z + loose * hunt.drift * n(5),
+    ],
+    yaw: stand.yaw + through(m.heading, t)[0] + 0.7 * loose * hunt.lean * n(6),
+    pitch,
+    roll,
+  };
   return {
-    berth: {
-      at: [
-        stand.at[0] + x + loose * hunt.drift * n(3),
-        stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
-        stand.at[2] + z + loose * hunt.drift * n(5),
-      ],
-      yaw: stand.yaw + through(m.heading, t)[0] + 0.7 * loose * hunt.lean * n(6),
-      pitch,
-      roll,
-    },
+    berth,
     motion: {
       ramp: through(RAMP_SHUTS, t)[0],
-      legs: 1 - unfold(t, ...LEGS_TUCK),
+      legs: { out: 1, fold: span(t, ...LEGS_TUCK), bears: 1, hull: offStand(stand, berth) },
       turns: turnsAt(m.spin, t),
       // To turn to its left the right engines push ahead, the left ones back.
       tilt: [push - twist, push + twist],

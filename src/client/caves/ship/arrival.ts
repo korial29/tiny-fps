@@ -4,7 +4,6 @@ import type { CavesWire } from '../../../shared/caves/state';
 import type { CavesDef } from '../../../shared/caves/types';
 import { ROLE } from '../../../shared/kit';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { settled, unfold } from '../../dropship/legs';
 import { ease, span } from '../../shape/ease';
 import { through } from '../cast/track';
 import {
@@ -14,6 +13,7 @@ import {
   FOLLOW,
   HOVER,
   LANDS,
+  LEGS_BEAR,
   LEGS_OUT,
   LEVELS,
   POWER,
@@ -21,7 +21,7 @@ import {
   SMOOTH,
 } from './arrival.data';
 import type { Arrival } from './arrival.data';
-import { mannerOf, off, pushAt, unrest } from './flight';
+import { mannerOf, off, offStand, pushAt, unrest } from './flight';
 import { SPIN } from './flight.data';
 import type { Berth, Motion } from './index';
 import { blownBy } from './wash';
@@ -123,20 +123,26 @@ export const arriveAt = (
   const push =
     flies * pods.push * Math.tanh(next.ahead / 16) + 2.6 * loose * hunt.lean * n(0, s + 0.14);
   const twist = flies * pods.twist * Math.tanh(next.turn / 1.6) + 1.3 * loose * hunt.lean * n(2);
+  const berth: Berth = {
+    at: [
+      stand.at[0] + x + loose * hunt.drift * n(3),
+      stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
+      stand.at[2] + z + loose * hunt.drift * n(5),
+    ],
+    yaw: stand.yaw + through(a.heading, s)[0] + 0.7 * loose * hunt.lean * n(6),
+    pitch,
+    roll,
+  };
   return {
-    berth: {
-      at: [
-        stand.at[0] + x + loose * hunt.drift * n(3),
-        stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
-        stand.at[2] + z + loose * hunt.drift * n(5),
-      ],
-      yaw: stand.yaw + through(a.heading, s)[0] + 0.7 * loose * hunt.lean * n(6),
-      pitch,
-      roll,
-    },
+    berth,
     motion: {
       ramp: through(RAMP_FALLS, s)[0],
-      legs: s < LANDS.touch ? unfold(s, ...LEGS_OUT) : settled(-y),
+      legs: {
+        out: span(s, ...LEGS_OUT),
+        fold: 0,
+        bears: ease(span(s, ...LEGS_BEAR)),
+        hull: offStand(stand, berth),
+      },
       turns,
       tilt: [push - twist, push + twist],
     },

@@ -3,7 +3,7 @@
 // heavy brow, an ember reactor in a cage of ribs along its back. "Every class needs a real technological machine": iron
 // and steel, no timber nor hides. Rotors, ramp and bay are the Terrans' (shared/tactics/dropship/data.ts), and so is
 // how it wears (WORN in ../data.ts). Metres; x right, y up, the nose toward -z.
-import type { Joints } from '../legs';
+import type { Joints, Temper } from '../legs';
 
 /** Its coats: the shell, the slabs, the edges boots wear pale, a slab burnt and gone to rust, what is black, bare steel. */
 export const SHELL = [0.17, 0.165, 0.165];
@@ -192,6 +192,19 @@ export const STERN = {
 
 /** The legs (../legs.ts): the joints of a right one stood. */
 export const JOINTS: Joints = { hip: [2.0, 2.0], knee: [2.8, 1.55], ankle: [2.75, 0.42], z: 1.95 };
+/** Its legs' temper: heavy and slow, each stops half way as if it stuck, then falls into its lock; the front claws reach first. */
+export const TEMPER: Temper = {
+  out: { from: [0.05, 0.16, 0, 0.1], long: [0.7, 0.72, 0.74, 0.76], lag: [0.09, 0.12], hitch: 0.6 },
+  fold: {
+    from: [0, 0.33, 0.21, 0.1],
+    long: [0.5, 0.54, 0.52, 0.5],
+    lag: [0.09, 0.13],
+    hitch: 0.45,
+  },
+  over: [6.6, 8.5],
+  trail: 0.2,
+  hang: [0.065, 0.03, 0.045, 0.02],
+};
 /** A leg's shapes: half as high at each end and half as wide of its thigh and its shin, its pins, its claws. */
 export const LEG = {
   thigh: { h: [0.24, 0.2], w: [0.3, 0.25] },

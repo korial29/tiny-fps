@@ -34,12 +34,13 @@ export const grain = () => pixelSize() || PIXEL_DEFAULT;
 /**
  * The art pixels of w x h CSS pixels at the Options tab's grain, never more than the canvas has
  * (backing(), under MAX_PIXELS): High on a UHD screen at 100 % shaded 3840 x 2160 and showed
- * 1920 x 1080 of them, one in four, until 2026-12-29. Then one art pixel to one of the canvas's.
+ * 1920 x 1080 of them, one in four, until 2026-12-29. Where High would pass it, High fills the
+ * canvas and the others keep their ratio to High, so that the three stay apart (the user, 2026-12-29).
  */
 const kept = (w: number, h: number): [number, number] => {
-  const art = artSize(w, h, grain());
   const canvas = backing(w, h, devicePixelRatio);
-  return art[0] > canvas[0] || art[1] > canvas[1] ? canvas : art;
+  const [x, y] = w > canvas[0] || h > canvas[1] ? canvas : [w, h];
+  return artSize(x, y, grain());
 };
 
 /**

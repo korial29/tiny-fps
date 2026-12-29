@@ -76,9 +76,10 @@ describe("the other qualities' size", () => {
       expect(at(1, w, h, dpr)).toEqual([1920, 1080]);
       expect(backing(w, h, dpr)).toEqual([1920, 1080]);
       expect(at(NATIVE, w, h, dpr)).toEqual([3840, 2160]);
+      // Medium and Low as far under High as on any other screen.
+      expect(at(1.5, w, h, dpr)).toEqual([1280, 720]);
+      expect(at(2, w, h, dpr)).toEqual([960, 540]);
     }
-    expect(at(1.5, 2560, 1440, 1.5)).toEqual([1707, 960]);
-    expect(at(2, 2560, 1440, 1.5)).toEqual([1280, 720]);
   });
 
   it('is as it was wherever the canvas has as many pixels', () => {

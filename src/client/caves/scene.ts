@@ -9,6 +9,7 @@ import { KEY } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
+import { createGrit } from './grit';
 import { castOf } from './cast';
 import type { Act, Show } from './cast/types';
 
@@ -36,6 +37,7 @@ const LENS = 3;
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
+  const grit = createGrit();
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
@@ -81,15 +83,32 @@ export const createStage = (caves: CavesState): Stage => {
       } else {
         on.t += fr.dt;
         const gap = at - on.t;
-        on.t += Math.abs(gap) > OFF ? gap : gap * Math.min(1, fr.dt * FOLLOW);
+        // Over, it goes on by itself under the end screen: a ship does not stop in the air. Skipped, it is at its end at once.
+        const over = now.t >= SCENE_TICKS[scene.kind];
+        on.t +=
+          Math.abs(gap) > OFF
+            ? over
+              ? Math.max(0, gap)
+              : gap
+            : over
+              ? 0
+              : gap * Math.min(1, fr.dt * FOLLOW);
       }
       const { act, t } = on;
       const view = act.view?.(t);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
-        // Seen from outside, but his own body is not drawn (k): it stands under them, still.
-        Object.assign(fr, { pov: view.at, view: view.yaw, pitch: view.pitch, third: true, k: 0 });
+        // Seen from outside, but his own body, which stands under them, still, is not drawn (k) unless the scene plays him.
+        const his = fr.me && act.self?.(t, fr.me);
+        Object.assign(fr, {
+          pov: view.at,
+          view: view.yaw,
+          pitch: view.pitch,
+          third: true,
+          k: +!!his,
+        });
+        fr.me = his || fr.me;
         fr.spy = undefined;
         gaze = 0;
         fr.lens = { ...fr.lens, roll: view.roll, fov: view.fov };
@@ -105,6 +124,7 @@ export const createStage = (caves: CavesState): Stage => {
     },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
+      grit.draw(show);
     },
     destroy() {
       ac.abort();

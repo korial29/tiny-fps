@@ -5,7 +5,7 @@ import { basis } from '../../../mesh';
 import type { Axes } from '../../../dropship/parts';
 import { along } from '../../../shape/vec';
 import { HYOKO as H } from '../data';
-import { beam, bent, block, lathed, paired, panel, toned } from '../kit';
+import { about, beam, bent, block, lathed, paired, panel, sides, toned } from '../kit';
 import type { Rotor } from '../types';
 import { RING, RINGS } from './data';
 
@@ -172,8 +172,12 @@ const gate = (out: number[], z: number) => {
   });
 };
 
-export const rings = (out: number[]) => {
-  paired(out, o => RINGS.forEach(c => ring(o, c)));
+/** The four rings, each about its rotor's middle, in rotors()' order. */
+export const rings = (): number[][] =>
+  RINGS.flatMap(c => sides(o => ring(o, c))).map((v, i) => about(v, rotors()[i].c));
+
+/** The two gates over them. */
+export const gates = (out: number[]) => {
   RINGS.forEach(([, , z]) => gate(out, z));
 };
 

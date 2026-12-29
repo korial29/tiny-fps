@@ -51,21 +51,22 @@ const add = (c: Vec3, [X, Y, Z]: Axes, x: number, y: number, z: number): Vec3 =>
   c[2] + X[2] * x + Y[2] * y + Z[2] * z,
 ];
 
-/** The four pods and their wings, the rims in `paint`. */
-export const pods = (out: number[], lod: number, paint: number[]) => {
+/** The four pods and their wings, the rims in `paint`; each pod less its wing goes to its own of `each`, when given. */
+export const pods = (all: number[], lod: number, paint: number[], each?: number[][]) => {
   const n = lod ? 16 : 8;
-  for (const { c, axes } of podFrames()) {
+  for (const [i, { c, axes }] of podFrames().entries()) {
     const side = Math.sign(c[0]);
     const front = c[2] < 0;
-    wing(out, lod, [side * WING_ROOT_X, WING_Y, WING_ROOT_Z[front ? 0 : 1]], c, side);
+    wing(all, lod, [side * WING_ROOT_X, WING_Y, WING_ROOT_Z[front ? 0 : 1]], c, side);
+    const out = each?.[i] ?? all;
     const base = add(c, axes, 0, -POD_H / 2, 0);
     const L = lathed(axes);
-    const [r, i, h] = [POD_R, POD_IN, POD_H];
+    const [r, q, h] = [POD_R, POD_IN, POD_H];
     // The duct: its outer wall, the lips rolled over, its inner wall, closed.
     // Far, the outer wall alone with the top lip in the team's paint (the rim seen from above).
     const duct: [number, number][] = lod
       ? [
-          [i, 0],
+          [q, 0],
           [r, 0],
           [r, h - 0.12],
           [r - 0.07, h],
@@ -81,7 +82,7 @@ export const pods = (out: number[], lod: number, paint: number[]) => {
         out,
         [
           [r - 0.07, h],
-          [i, h],
+          [q, h],
         ],
         n,
         base,
@@ -91,8 +92,8 @@ export const pods = (out: number[], lod: number, paint: number[]) => {
       turned(
         out,
         [
-          [i, h],
-          [i, 0],
+          [q, h],
+          [q, 0],
         ],
         n,
         base,
@@ -109,14 +110,14 @@ export const pods = (out: number[], lod: number, paint: number[]) => {
         ]
       : [
           [r, h],
-          [i, h],
+          [q, h],
         ];
     turned(out, band, n, base, L, paint);
     // The fan's well (dark, facing up) and the hub's dome over it.
     turned(
       out,
       [
-        [i + 0.01, h * 0.45],
+        [q + 0.01, h * 0.45],
         [0, h * 0.45],
       ],
       n,

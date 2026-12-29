@@ -327,6 +327,17 @@ export const paired = (out: number[], draw: (out: number[]) => void) => {
   }
 };
 
+/** `v` about `c`: a part that turns on its own. */
+export const about = (v: readonly number[], c: Vec3): number[] =>
+  v.map((f, i) => (i % STRIDE < 3 ? f - c[i % STRIDE] : f));
+
+/** paired(), each side on its own: the right one first. */
+export const sides = (draw: (out: number[]) => void): [number[], number[]] => {
+  const one: number[] = [];
+  draw(one);
+  return [one, mirrorX(one)];
+};
+
 type Flat = readonly [x: number, y: number];
 /** The part of a convex outline where a x + b y is under c. */
 const clipped = (at: readonly Flat[], a: number, b: number, c: number): Flat[] =>

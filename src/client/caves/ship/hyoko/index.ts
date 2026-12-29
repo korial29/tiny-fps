@@ -9,7 +9,7 @@ import { beam, bent, block, crest, lathed, paired, pipe, sternWall, toned, worn 
 import type { EvacShip } from '../types';
 import { HOOD, ROOF, SKI } from './data';
 import { hull, sternLine } from './hull';
-import { rings, rotor, rotors } from './rings';
+import { gates, rings, rotor, rotors } from './rings';
 import { roof } from './roof';
 
 /** The skis, their tips curled up in gold, on red legs. */
@@ -167,7 +167,8 @@ export function* hyoko(): Slices<EvacShip> {
   roof(still, ROOF, 12);
   yield;
   roof(still, HOOD, 6);
-  rings(still);
+  const pods = rings();
+  gates(still);
   yield;
   skis(still);
   sternWall(still, sternLine(), RAMP.z, MOUTH, H.lacquer);
@@ -231,5 +232,5 @@ export function* hyoko(): Slices<EvacShip> {
       block(o, [4.36, 3.5, z], [0.06, 0.07, 0.06], { rgb: [2, 0.5, 0.2], l: -2 }, 0.02);
     }
   });
-  return { still, ramp: ramp(), rotor: rotor(), rotors: rotors(), lights };
+  return { still, pods, ramp: ramp(), rotor: rotor(), rotors: rotors(), lights };
 }

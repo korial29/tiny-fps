@@ -5,10 +5,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cavesWorld } from '../../../test/caves';
 import { cavesOf } from '../../shared/caves/state';
 import type { CavesWire } from '../../shared/caves/state';
+import { SCENE_TICKS } from '../../shared/caves/data';
+import { TICK_HZ } from '../../shared/constants/core';
 import { PART } from '../../shared/caves/types';
 import type { SceneDef } from '../../shared/caves/types';
 import { KEY } from '../../shared/types';
 import { build } from '../../shared/world';
+import { UP } from './cast/host';
 import { createStage } from './scene';
 import type { Eye, Stage } from './scene';
 
@@ -95,5 +98,36 @@ describe('a scene of the caves', () => {
     expect(bars()).toEqual(['scaleY(0)', 'scaleY(0)']);
     stage.destroy();
     expect(bars()).toEqual([]);
+  });
+
+  it('shows him going aboard till the ramp is shut, and lets the ship fly on under the end screen', () => {
+    const def = {
+      ...cavesWorld({
+        scenes: [
+          {
+            kind: 'leave',
+            part: PART.ASCENT,
+            on: zone,
+            path: [],
+            camera: { at: [0, 2, 0], to: [0, 5, 5] },
+          },
+        ],
+      }),
+    };
+    const world = build(def);
+    stage = createStage(cavesOf(def)!);
+    const me = { ...UP, id: 3 };
+    const at = (t: number) => {
+      const fr = { dt: 1 / 60, me, lens: { fov: 0, roll: 0 }, k: 0 } as unknown as Eye;
+      expect(stage!.look(fr, { scene: 0, t } as CavesWire, world)).toBe(true);
+      return fr;
+    };
+    const early = at(0);
+    expect([early.k, early.me!.id, early.me === me]).toEqual([1, 3, false]);
+    const late = at(2 * TICK_HZ);
+    expect([late.k, late.me]).toEqual([0, me]);
+    const end = SCENE_TICKS.leave;
+    const yaws = [at(end), at(end), at(end)].map(fr => fr.view);
+    expect(new Set(yaws).size).toBe(3);
   });
 });

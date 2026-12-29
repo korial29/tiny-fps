@@ -13,7 +13,6 @@ import type { Stage } from '../cinema/stage';
 import { esc } from '../frame';
 import { briefed } from '../narrator/briefed';
 import type { Narrator } from '../narrator/narrator';
-import type { Reading } from '../narrator/reading';
 import { factionKey } from '../start';
 import { loadStory, prefetchStory } from '../story/load';
 import { EXILE_TEXT, GO, KEPT, PROMOTED, VETERAN } from './words';
@@ -46,8 +45,8 @@ export const armsOf = (role: number): string[] =>
     .filter(([, at]) => at == RANK)
     .map(([id]) => id);
 
-/** The narrator's reading of the exile. */
-export const exileOf = (role: number): Reading => `exile-${factionKey(role)}`;
+/** The exile's picture and the narrator's reading of it, by one name. */
+export const exileOf = (role: number) => `exile-${factionKey(role)}` as const;
 
 /**
  * The exile: the caves start on its button or a press. `again` starts the conquest over, for a faction
@@ -60,10 +59,14 @@ export const exileScreen = (
   start: () => void,
   again: () => void,
 ) => {
-  // The arena's picture goes on: he is taken away from there.
-  const art = `intro-${factionKey(role)}` as const;
+  const art = exileOf(role);
   stage.own(
-    showPicture(stage.frame, 'The Dictator judges the prisoners', () => loadStory(art), art),
+    showPicture(
+      stage.frame,
+      "The Dictator's guards throw the prisoner into the chasm",
+      () => loadStory(art),
+      art,
+    ),
   );
   const cut = briefed(stage, narrator, [exileOf(role)], EXILE_TEXT[role]);
   const go = cut(start);

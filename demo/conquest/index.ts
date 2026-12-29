@@ -429,6 +429,7 @@ export const createConquest = (page: Page) => {
     } else if (v == 'intro') {
       if (c.jailed) {
         narrator.load(exileOf(c.role));
+        prefetchStory(exileOf(c.role));
       }
       introScreen(
         screen,

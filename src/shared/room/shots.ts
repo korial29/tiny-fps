@@ -49,6 +49,7 @@ import { armOfBall } from './arm';
 import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
+import { squashed } from './caves/squashed';
 import type { Room } from '../room';
 
 /**
@@ -306,7 +307,7 @@ export const shooting = {
       // A head hit counts HEADSHOT of them, not more than one hp.
       const graze = (foe.graze ?? 0) + (head ? HEADSHOT : 1);
       foe.graze = graze % RIFLE_HITS;
-      if (graze >= RIFLE_HITS) {
+      if (graze >= RIFLE_HITS || squashed(this, foe)) {
         gun(1);
       }
     } else if (flakOf(b)) {

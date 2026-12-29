@@ -51,7 +51,7 @@ export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
   xeno: { xeno: 2, crawler: 3, zombie: 2 },
 };
 
-/** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler keeps its own 2. */
+/** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
 export const BROOD_HP = 4;
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */

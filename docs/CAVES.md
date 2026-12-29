@@ -76,7 +76,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - The page tells him nothing (the user, 2026-12-29: he finds his way himself, the level design is enough): no objective, no
   hint, no marker or arrow, no name nor red line on the brood, no word of a kill, no kill or player count. The match opens in
   the game with no menu; only a page without the pointer (a reload) says `Click to play`.
-- A xenomorph has 4 health (`BROOD_HP`, the survival's 6), a crawler its own 2 (the user, 2026-12-29).
+- A xenomorph has 4 health (`BROOD_HP`, the survival's 6), a crawler goes down at the first hit of anything (`room/caves/squashed.ts`; both the user, 2026-12-29).
 - The profile's gain, the save and the promotion are the jails', already wired.
 
 ## The wall of eggs (the user, 2026-12-29)

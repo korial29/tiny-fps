@@ -1,5 +1,6 @@
 // The caves heard (docs/CAVES.md, the user, 2026-12-28), in numbers: how each sound is made (render.ts reads them), then
 // when and how loud it is played (index.ts, scenes.ts, ship.ts). Synthesised, our own, no recording.
+import { CUES } from '../../caves/ship/flight.data';
 import type { LeapCry } from '../cry/data';
 import type { Blow } from '../katana/forge';
 import type { Voice } from '../synth';
@@ -348,13 +349,13 @@ export const ENGINE = {
   peak: 0.7,
 };
 
-/** Seconds from the ramp's start to its blow shut, as the scene shuts it (0.2 to 1.5 s). */
-export const SHUT = 1.28;
+/** Seconds from the ramp's start to its blow shut, as the scene shuts it. */
+export const SHUT = CUES.shut - CUES.ramp;
 /** CAVES_RAMP: the jacks' motor straining up, then the ramp home in its frame, and its locks. */
 export const RAMP: Voice[] = [
-  [1, 88, 0.35, 0.06, 1.05, 0.15, 0.02, 0.12, 0, 1, 0.5],
-  [0, 352, 0.3, 0.08, 1, 0.16, 0.01, 0.2, 0, 1, 0.12],
-  [3, 1500, 0, 0.1, 1, 0.2, 0.2, 0.2, 0, 1, 0.22],
+  [1, 88, 0.35, 0.06, 0.5, 0.15, 0.02, 0.12, 0, 1, 0.5],
+  [0, 352, 0.3, 0.08, 0.46, 0.16, 0.01, 0.2, 0, 1, 0.12],
+  [3, 1500, 0, 0.1, 0.44, 0.2, 0.2, 0.2, 0, 1, 0.22],
   [2, 74, -1.6, 0.001, 0.04, 0.35, 0, 1, 0, 1, 1, SHUT],
   [3, 3800, -2, 0.001, 0.01, 0.1, 0, 0.5, 0, 1, 0.75, SHUT],
   [1, 196, 0, 0.001, 0.01, 0.3, 0, 0.25, 0, 1, 0.25, SHUT],

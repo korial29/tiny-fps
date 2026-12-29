@@ -1,4 +1,5 @@
 // When and how loud the caves' sounds and music are played (index.ts, scenes.ts, ship.ts, player.ts): seconds, metres, dB.
+import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
 
 /** How loud a sound is heard by distance: [metres, dB under its level], as Presence.heard (presence/data.ts). */
@@ -125,9 +126,9 @@ export const SHIP = { near: 11, level: 0.75, up: 2.5 };
 export const PITCH = { gear: 1, hunter: 0.84, ninja: 1.14 };
 /** The scene `leave`, 5 s: when each phase's sound starts, its level. */
 export const LEAVE = {
-  ramp: { at: 0.2, db: 2 },
+  ramp: { at: CUES.ramp, db: 2 },
   spin: { at: 0.1, db: 0 },
-  lift: { at: 1.3, db: 3 },
+  lift: { at: CUES.light, db: 3 },
   /** The loop's level and speed: [seconds, level, speed]. */
   engine: [
     [0, 0.7, 1],

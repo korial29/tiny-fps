@@ -24,6 +24,7 @@ import { brood, landed } from '../survival/kit';
 import { createTaunts, speakerOf } from './taunt';
 import { arms } from '../weapons/kit';
 import { createRadio } from './radio';
+import type { RadioCall } from './types';
 
 /** What the match's parts are made from. */
 export interface PartsDeps {
@@ -39,10 +40,22 @@ export interface PartsDeps {
   look: Decor;
   /** The guards' footfalls in an infiltration (sfx/night/), in place of the foley's. */
   tread?: Parameters<typeof createFoley>[4];
+  /** Who calls on the radio without being in the match (RadioCall.look). */
+  guest?: RadioCall['look'];
 }
 
 /** The match's effects, bodies, sounds and radio: made once, each reading the roster when asked. */
-export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look, tread }: PartsDeps) => {
+export const createParts = ({
+  world,
+  audio,
+  hud,
+  ctl,
+  roster,
+  muzzle,
+  look,
+  tread,
+  guest,
+}: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
   /** The landing's count of the seconds down (back.ts). */
@@ -124,7 +137,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look, trea
     (by, foe) => kills.moveOf?.(by, foe, hunter(by.id)),
   );
   /** The radio's faces (radio.ts). */
-  const radio = createRadio({ world, hud, taunts });
+  const radio = createRadio({ world, hud, taunts, guest });
   const wrecks = arms.createWrecks(world, { tracer, audio, fx });
   return {
     fx,

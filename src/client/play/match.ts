@@ -236,6 +236,7 @@ export const play = (
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
     look,
+    guest: call?.look,
     tread: (...foot) => {
       s.night?.step(...foot);
       return !!s.night;
@@ -363,7 +364,8 @@ export const play = (
   const hunt = createHunter({ world, audio, hud, ctl, combat: parts.combat, team });
   /** The Hunter's visions and scope (vision.ts). */
   const vision = createVision({ audio, hud, ctl, team, beast, hunter: parts.hunter });
-  const caller = world.caves && call && cavesKit.createCall?.(call, { hud, audio });
+  const caller =
+    world.caves && call && cavesKit.createCall?.(call, { hud, audio }, parts.radio.guest);
   const s: Match = {
     ws,
     canvas,

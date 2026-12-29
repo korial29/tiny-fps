@@ -16,7 +16,11 @@ export interface Line {
 }
 
 /** Sees each frame's caves and calls when the host does; one that was made before the page joined is not said again; none goes on once he is `aboard`. */
-export const createCall = ({ who, words, face, voice }: RadioCall, { hud, audio }: Line) => {
+export const createCall = (
+  { who, words, face, voice }: RadioCall,
+  { hud, audio }: Line,
+  drawn?: () => CanvasImageSource | undefined,
+) => {
   let his: CanvasImageSource | undefined;
   face?.then(
     got => {
@@ -36,7 +40,7 @@ export const createCall = ({ who, words, face, voice }: RadioCall, { hud, audio 
       return;
     }
     if (now.called && !had) {
-      hud.comm(who, 0, voice?.clip[1] ?? CALL_SECS, his, words);
+      hud.comm(who, 0, voice?.clip[1] ?? CALL_SECS, his ?? drawn?.(), words);
       if (voice) {
         audio.radio(voice.sprite, voice.clip);
       }

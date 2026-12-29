@@ -1,6 +1,6 @@
 // The caves heard (docs/CAVES.md "Sound"; the user, 2026-12-28), in the caves' own chunk (caves/caves.ts): what they sound like
-// round him, the brood on the rock and the warning before one drops, the scenes, the ship, and the music. Everything is
-// made as the match loads (ahead()), nothing as it is first heard. Numbers in data.ts and mix.ts.
+// round him, the brood on the rock and the warning before one drops, the scenes and the ship. No music (the user, 2026-12-29).
+// Everything is made as the match loads (ahead()), nothing as it is first heard. Numbers in data.ts and mix.ts.
 import { SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
 import type { CavesDef } from '../../../shared/caves/types';
@@ -9,19 +9,15 @@ import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
-import { perform } from '../conquest/tracker';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
 import { createBeds, skyAt } from './beds';
-import { CALM, CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
-import type { Heard, Tune } from './mix';
-import { createPlayer, recorded } from './player';
-import type { Player } from './player';
+import { CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
+import type { Heard } from './mix';
 import { CAVES_SOUNDS, cavesSamples } from './render';
 import { partsOf } from './scenes';
 import { createShip } from './ship';
 import type { Whose } from './ship';
-import { DAYLIGHT, HOLLOW, SWARM } from './songs';
 
 /** What the caves' sounds are played from, a frame. */
 export interface Heed {
@@ -57,10 +53,8 @@ export const createDen = (
   audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'>,
   random: () => number = Math.random,
 ): Den => {
-  const songs: Partial<Record<Tune, AudioBuffer>> = {};
-  let out: [ctx: AudioContext, bus: GainNode] | undefined;
-  let player: Player | undefined;
-  audio.stage((ctx, bus) => (out = [ctx, bus]));
+  // The music's bus taken and left silent: the map's own is neither made nor played.
+  audio.stage(() => {});
   const parts = partsOf({ scenes });
   const beds = createBeds(audio, random);
   const ship = createShip(audio, berth);
@@ -163,36 +157,8 @@ export const createDen = (
     return t - fought < FIGHT.hold;
   };
 
-  const music = (h: Heed, t: number, fight: boolean, sky: number) => {
-    const { calm, fight: swarm, day } = songs;
-    if (!player && out && calm && swarm && day) {
-      player = createPlayer(...out, { calm, fight: swarm, day });
-    }
-    const open = sky > 0.5 || h.scene?.kind === 'leave';
-    const breath = t % (CALM.heard + CALM.still) < CALM.heard ? 1 : 0;
-    player?.to({
-      calm: open ? 0 : fight ? CALM.fight : h.scene ? CALM.scene : breath,
-      fight: fight && !h.film ? 1 : 0,
-      // Let go as the ship goes off.
-      day: open && !(h.scene?.kind === 'leave' && h.scene.t > 4) ? (fight ? 0.4 : 1) : 0,
-    });
-  };
-
   return {
-    ahead: () => [
-      ...CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
-      ...(
-        [
-          ['calm', HOLLOW],
-          ['fight', SWARM],
-          ['day', DAYLIGHT],
-        ] as const
-      ).map(
-        ([tune, song]) =>
-          () =>
-            void (songs[tune] ??= recorded(perform(song))),
-      ),
-    ],
+    ahead: () => CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
     frame(h) {
       const t = h.time / 1000;
       if (h.film) {
@@ -209,7 +175,6 @@ export const createDen = (
         ship.waits(h.eye, sky, h.whose);
       }
       beds(t, h.eye, !fight && !h.scene);
-      music(h, t, fight, sky);
     },
   };
 };

@@ -130,7 +130,7 @@ evacuate, his position has been detected. He boards, and the mission is over.
 As built:
 
 - The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
-  faction's mentor on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
+  faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
@@ -166,10 +166,12 @@ As built:
 - The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
   cinematic takes its sounds with it.
 - The ship (`ship.ts`): its engines from the canyon's mouth on, then the scene `leave`, a sound a phase (`LEAVE`).
-- The mentor's call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for
-  `RadioCall.voice`; made by `scripts/evac.py`.
-- The music, 8-bit (`songs.ts`): `HOLLOW`, sparse, silent a third of the time; `SWARM`, the same chords twice as fast, in step
-  with it, brought in by an ambush that moves near him (`FIGHT`) and let go 4 s after; `DAYLIGHT` in the clearing.
+- The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
+  made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who
+  begs him to hurry out of there (the user, 2026-12-29): Kokoro's `af_sarah`, which nobody else speaks with, quick, high,
+  her voice shaking, gasping between phrases (`panicked()`).
+- No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
+  (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 
 ## The map (`src/shared/caves/`, arena key `caves`)
 
@@ -221,5 +223,5 @@ p99 22.4, 4.4 %, and a freeze of 460 ms at the river. `npm run perf -- --monkey 
 4. The two scenes (`animator`), the cave's scenery (`level-designer`, `render-engineer`).
 5. The way out: the ships (`sculptor`), the clearing (`level-designer`), the call and the boarding (`builder`), the lift-off
    (`animator`).
-6. Sounds, 8-bit music, screams, words (`sound-designer`); the story picture, offered to the user first.
+6. Sounds, screams, words (`sound-designer`); the story picture, offered to the user first.
 7. Perf monkey, budgets with the user, PR (`release:minor`).

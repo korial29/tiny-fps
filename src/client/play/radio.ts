@@ -9,6 +9,7 @@ import { faceShot } from '../render';
 import { fenceNext, settled } from '../render/portrait';
 import type { Renderer } from '../render';
 import type { createTaunts } from './taunt';
+import type { RadioCall } from './types';
 
 /** The frames a face drawn at load waits for the GPU before its pixels are read all the same. */
 const WAIT_MAX = 30;
@@ -18,7 +19,11 @@ export interface RadioDeps {
   world: ReturnType<typeof build>;
   hud: ReturnType<typeof createHud>;
   taunts: ReturnType<typeof createTaunts>;
+  /** One who speaks on the radio and is not in the match (RadioCall.look): his face is drawn at load with the others'. */
+  guest?: RadioCall['look'];
 }
+/** The guest's id: no player's. */
+const GUEST = -50;
 
 /**
  * The radio: an ally's taunt, and the one of the enemy who fragged the own player, with the
@@ -29,7 +34,7 @@ export interface RadioDeps {
  * 2026-12-23): the roster's faces are drawn at load (warm()), and whoever comes or changes later
  * shows his class's tile, the character screen's pixel art.
  */
-export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
+export const createRadio = ({ world, hud, taunts, guest }: RadioDeps) => {
   /** Each face drawn at load, for his look and colour. */
   const faces = new Map<string, HTMLCanvasElement>();
   /** Each class's tile, by ROLE, once its chunk is in (fetched as the match loads). */
@@ -62,6 +67,7 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
 
   /** The faces still to draw at load (step()), taken from the roster on its first call. */
   let queue: (() => [HTMLCanvasElement, string] | undefined)[] | undefined;
+  let guestFace: HTMLCanvasElement | undefined;
   /** The face drawn last, its pixels read once the GPU is done with it, and the frames waited. */
   let pending: { face: HTMLCanvasElement; key: string; waited: number } | undefined;
   /** The faces of `roster` to draw, each a portrait into its own canvas when called. */
@@ -72,8 +78,11 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
     colors: Map<number, string>,
     rd: Renderer,
   ) =>
-    roster.flatMap(info => {
-      const color = colors.get(info.id);
+    (guest
+      ? [...roster, { ...guest, id: GUEST, name: '', team: 0, color: colors.get(me.id) ?? '' }]
+      : roster
+    ).flatMap(info => {
+      const color = info.id === GUEST ? info.color : colors.get(info.id);
       if (info.id == me.id || !color) {
         return [];
       }
@@ -119,6 +128,9 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
         // Its pixels for the screen read now, not in the frame its first line begins.
         pixelsOf(pending.face);
         faces.set(pending.key, pending.face);
+        if (pending.key.startsWith(`${GUEST}`)) {
+          guestFace = pending.face;
+        }
         pending = undefined;
       }
       const next = queue.shift();
@@ -135,6 +147,8 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
   return {
     /** The tiles are in, or never will be. */
     ready,
+    /** The guest's face, once drawn. */
+    guest: () => guestFace,
     /**
      * At load, before the match's first frame: the face of everyone in the roster but the own
      * player `me`, those not in `others` yet too (a portrait stands him elsewhere anyway). step()

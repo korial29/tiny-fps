@@ -18,6 +18,11 @@ export interface RadioCall {
   words: string;
   /** His face, once it is painted: the page's own picture. Static alone without it. */
   face?: Promise<CanvasImageSource | undefined>;
+  /**
+   * A caller nobody has painted, in place of `face`: his look, drawn from the game's own models at load, in the
+   * player's colour (play/radio.ts).
+   */
+  look?: Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>;
   /** His voice: the clip of a lazy sprite, whose length the screen then keeps to. Silent without it. */
   voice?: { sprite: Sprite; clip: Clip };
 }

@@ -21,9 +21,21 @@ The pixel-art mode is the game's default render since V3 (the pixel-art plan's P
 
 The mode has four qualities (the Display part's Quality list, `src/client/options/pixel.ts` `PIXEL_SIZES`): an art pixel is 2, 1.5 or 1 CSS pixels in Low, Medium and High (the default), and one device pixel in Ultra (the user, 2026-12-28: a sharper picture, not a stronger pixel-art look). Ultra's canvas leaves the 1080p bound of the others (`MAX_PIXELS`) for a 4K one (`NATIVE_PIXELS`): at 1440 x 800 CSS pixels on a 2x screen it shades 2,882 x 1,602 pixels where High shades 1,442 x 802. What is counted in art pixels (the creases' span, the foes' team line, the occlusion's bounds, the bloom, the least width of a glow) is doubled there (`render/pixel/size.ts` `fineness()`), so it stays as large on the screen; the ink is in CSS pixels already. Tranquility's regolith and stars are read at High's footprint too (`FINE` in `render/programs.ts`, a twin of the map's program that only Ultra links): at Ultra's own, the tile's relief and a finer mip level showed twice as far, and its 25 cm lumps, cut by the light's bands, made rows of black dots. Where High is native already (a 1x screen up to 1080p) the list does not offer Ultra, and a kept Ultra draws as High until the window comes to a sharper screen. Compare them with `npm run shots -- --target farfoe70 --pixel --dpr 2 --size 1440x800 --art 0` (`--art 1` for High).
 
+Low, Medium and High never shade more art pixels than the canvas has (`render/pixel/size.ts` `kept()`, 2026-12-29). On a UHD screen High shaded 3840 x 2160 art pixels at 100 % scaling, and 2560 x 1440 at 150 %, for a 1920 x 1080 canvas; it now shades 1920 x 1080 there, as it did at 200 %. At 100 % the three then draw alike; Ultra shades 3840 x 2160 at all three scalings.
+
 The world's textures are anisotropic in every render: 8 samples on the shared layers (`render/gpu.ts`), up to 16 on Highline's surfaces (`highline/surface/upload.ts`). 16 everywhere, Seraphfall's strokes included, moved no 200-pixel square of the picture by more than a quarter of a level out of 255 (2026-12-28): left as it is.
 
 The tab's Volume part also has a Master slider (`LEVELS[7]`, 0 dB as made) that scales every bus ahead of the limiter and the M mute.
+
+## Auto: settings picked by the machine's power
+
+A page that passes `auto: true` to `tinyFps()` (the demo and tactics; never the perf and shots pages, `auto/harness.test.ts`) has Quality, Details and Shadows on Auto until the player chooses by hand, setting by setting (`options/setting.ts`: the URL, then the hand, then Auto's pick, then the default). The code is in `src/client/auto/`, its numbers in `data.ts`.
+
+- **Measure** (`burst.ts`, a lazy chunk). Behind the loading screen, once all is drawn once, bursts of 12 frames of the match's map with a few fighters, in one task: `Renderer.trial()` puts the session back after, and the match's own frame is drawn over them before the browser shows anything. Each burst is timed to a one-pixel read back. The least of the bursts stands, once two in a row agree; 1.5 s at most. Low is timed when High is over the limit, Ultra when High leaves room.
+- **Choice** (`choose.ts`). The cost is weighed to the heaviest map (`HEAVIER`), then the first rung under `LIMIT_MS`: Details go first, then Shadows, then Quality. Ultra only when it was timed itself, under `ULTRA_MS`.
+- **Kept** as `tiny-fps:auto`, in this browser only. Measured again on another GPU name, screen size or pixel ratio, or when `MEASURE_VERSION` is raised by hand (when what a frame costs changes much), not at each release. Picks that gave something up are measured once more at the next match, and the lesser cost stands: another program on the GPU can make a measure read high.
+- **Late frames** (`late.ts`) lower the next match's settings, never this one's.
+- Software rendering gets the lowest settings unmeasured; a hidden tab or the Classic render is not measured.
 
 ## The sun's shadows
 

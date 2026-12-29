@@ -48,7 +48,11 @@ export const createGauge = (
   const test = () => {
     asked = true;
     if (!auto) {
-      get().catch(() => void (asked = false));
+      get().catch(() => {
+        asked = false;
+        // The menu stops waiting.
+        offer(test);
+      });
     }
   };
   offer(test);

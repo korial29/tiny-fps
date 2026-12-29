@@ -20,6 +20,9 @@ export const BODY = {
 /** What is beside: metres it shows from, a weapon's ring over the uneven floor, its radius, its width, its glow, the weapon's height. */
 export const ITEM = { far: 40, ring: 0.13, r: 0.5, wide: 0.05, glow: 1.1, up: 0.62 } as const;
 
+/** The second weapon, more in view than the rest (the user, 2026-12-29): its ring's radius and glow, its height, and its size to the others'. */
+export const PRIZE = { r: 0.62, glow: 1.9, up: 1, size: 1.7 } as const;
+
 /** The squad's men, by their build, tone, hair and rank, which brings their pieces of armour (rank/data.ts). */
 export const MEN: readonly (Choice & { build: number })[] = [
   { build: 0, role: 0, tone: 0, hair: 1, rank: 5 },
@@ -46,7 +49,8 @@ export const LAIN: readonly Lie[] = [
   { pose: 'prone', man: 2, item: [0.85, -0.2] },
   { pose: 'heap', man: 3, item: [-0.85, -0.1] },
   { pose: 'back', man: 1, item: [0.95, 0.1], under: true },
-  { pose: 'prone', man: 3, item: [0.8, 0.2] },
+  // Before him, in the middle of the way: who comes sees the weapon first.
+  { pose: 'prone', man: 3, item: [-0.15, 1] },
   { pose: 'flung', man: 0, item: [0.9, 0.1] },
   { pose: 'side', man: 2, item: [-0.8, 0.1] },
   { pose: 'sat', man: 3, item: [0, 0], sat: [-21.8, -30.1, 0.6] },

@@ -4,6 +4,7 @@ import { crag } from '../dress/crag';
 import type { Spot } from '../dress/spot';
 import { camp } from './camp';
 import { BEND_ROCKS, FALL_ROCKS } from './data';
+import { lantern } from './lantern';
 import { nest } from './nest';
 
 export const setting = (spot: (p: Vec3, up: Vec3, l: number, seed: number) => Spot) => {
@@ -15,4 +16,5 @@ export const setting = (spot: (p: Vec3, up: Vec3, l: number, seed: number) => Sp
   );
   nest(spot);
   camp(spot);
+  lantern(spot);
 };

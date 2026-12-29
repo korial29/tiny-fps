@@ -218,7 +218,7 @@ export const waving = {
           ? crawlerKit(kit, f)
           : {
               ...kit,
-              hp: Math.min(kit.hp, SURVIVAL_XENO_HP),
+              hp: Math.min(kit.hp, this.den?.BROOD_HP ?? SURVIVAL_XENO_HP),
               run: kit.run * f,
               sprint: kit.sprint * f,
               accel: kit.accel * f,

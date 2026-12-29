@@ -517,7 +517,11 @@ export const createNet = (
         st.names.get(id) ?? 'Someone',
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
-      hud.feed(who(m.by), who(m.who), m.how, m.arm);
+      // The caves tell nobody's death, in words nor voice (the user, 2026-12-29: for the immersion).
+      const quiet = !!world.def.caves;
+      if (!quiet) {
+        hud.feed(who(m.by), who(m.who), m.how, m.arm);
+      }
       xp?.frag(
         m,
         st.you,
@@ -556,9 +560,12 @@ export const createNet = (
       if (m.by == st.you.id) {
         // A gun's kill: its own marker and sound, apart from a plain hit's.
         killFeedback(hud, audio, m, st.you.id, stop);
-        if (!world.def.caves) {
-          hud.frags(m.n);
-        }
+      }
+      if (quiet) {
+        return;
+      }
+      if (m.by == st.you.id) {
+        hud.frags(m.n);
         const line = announcer.frag(m, st.you, performance.now() / 1000);
         const [name] = who(m.who);
         const banner = () =>

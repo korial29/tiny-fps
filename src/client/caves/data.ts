@@ -3,10 +3,11 @@
 // the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way).
 import type { TINTS } from '../../shared/caves/map.data';
 import type { Vec3 } from '../mesh';
+import { LANTERN } from './set/data';
 import { wallGlows } from './flow/stretch';
 
 export type Tint = keyof typeof TINTS;
-export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg' | 'pool';
+export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg' | 'pool' | 'lantern';
 
 /** The glows' colours, linear RGB. */
 export const HUE = {
@@ -76,7 +77,10 @@ export const GLOWS: Glow[] = [
   crystal('blue', -5, -5, 31.6, 13, 1.6),
   cap('teal', -19, 4, 18.4, 7),
   // Round it.
-  cap('green', 16.8, 3.25, 13, 6.5, 1.1),
+  // The lantern by the second weapon (set/lantern.ts), and the caps before it faint: its warm light alone shows the
+  // rifle in the pinch, black on green until 2026-12-29 (the user: more in view).
+  cap('green', 16.8, 3.25, 13, 5, 0.4),
+  { at: [...LANTERN.at], kind: 'lantern', hue: 'amber', range: 8, power: 1.5 },
   cap('teal', 6, 3.75, -2, 5, 0.8),
   crystal('green', 9.4, 3.5, 8.6, 6.5, 0.9),
   cap('teal', 1.4, 4, 1.8, 7, 1.1),

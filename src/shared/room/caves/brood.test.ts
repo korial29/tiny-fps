@@ -276,6 +276,19 @@ describe('caves: one under the ceiling, hit', () => {
   });
 });
 
+describe('their health', () => {
+  // The user, 2026-12-29: a spider 2, a xenomorph 4 (survival's has 6).
+  it.each([
+    ['crawler', 2],
+    ['xeno', 4],
+  ] as const)('of a %s is %i', (kind, hp) => {
+    const { room, man } = caves({ ambushes: [ambush({ count: 1, kind })] });
+    walk(room, man, 30);
+    const [foe] = up(room);
+    expect([room.kit(foe).hp, foe.state.hp]).toEqual([hp, hp]);
+  });
+});
+
 describe('the ceiling', () => {
   it('is for the caves’ xenomorphs alone', () => {
     const { room, man } = caves({ ambushes: [ambush({ count: 1 })] });

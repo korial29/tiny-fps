@@ -341,10 +341,11 @@ export const createRenderer = (
       uni('uniform1f', 'T', now);
       uni('uniform1f', 'Z', 1);
       hunt.mark(crowd, colors, own, eye);
-      // A picture (portrait()) marks no foe: only a match's enemies get their team's outline.
+      // A picture (portrait()) marks no foe: only a match's enemies get their team's outline, and none in
+      // the caves (the user, 2026-12-29: no red line on them, for the immersion).
       marks?.(
         uni,
-        ...([S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded] as const),
+        ...([S.posing || world.def.caves ? [] : crowd, colors, own, eye, right, up, S.gilded] as const),
         ...([fwd, tan, w / h, hunt.line] as const),
       );
       uni('uniform1i', 'Q', pk.n);

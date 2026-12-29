@@ -75,3 +75,6 @@ export const COCOONS: readonly (readonly [x: number, z: number, long: number])[]
 
 /** The squad's camp: its middle and the way it looks. */
 export const CAMP = { at: [-6, 17, 10] as Vec3, yaw: 0.35 };
+
+/** The dead man's lantern, still lit, by the second weapon (CAVES_PLACES.finds): on the floor by the pinch's wall. */
+export const LANTERN = { at: [14.4, 3.25, 11.9] as Vec3, yaw: 0.6 };

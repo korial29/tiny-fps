@@ -178,15 +178,18 @@ export const overlay = (s: Match, fr: Frame) => {
     fr.ctf?.points,
     s.coach?.(),
   );
-  drawTags(
-    me,
-    others,
-    pov,
-    rd,
-    world,
-    unnamed,
-    me && s.parts.fx.outside ? zombieOf(me.id) : undefined,
-  );
+  // No name over the brood of the caves (the user, 2026-12-29: for the immersion).
+  if (!world.def.caves) {
+    drawTags(
+      me,
+      others,
+      pov,
+      rd,
+      world,
+      unnamed,
+      me && s.parts.fx.outside ? zombieOf(me.id) : undefined,
+    );
+  }
 
   s.played ||= ctl.locked();
   // In the game for real: the pointer is the game's and the loading screen is done.

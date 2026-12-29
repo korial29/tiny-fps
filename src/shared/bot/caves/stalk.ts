@@ -44,6 +44,8 @@ export class Stalk {
   private bestAt = 0;
   private wait = 0;
   private struck = false;
+  /** Whether it is still on the wall of its lair: any other it holds is a climb of its way's (movement.ts). */
+  private lair = true;
 
   /** Whether it is on its way up, there or coming down: the goal and the way wait. */
   get busy(): boolean {
@@ -114,11 +116,12 @@ export class Stalk {
   private look(s: Sight, q: PlayerState, may: boolean, t: number, lurk: Lurk): Intent | undefined {
     const p = s.me.state;
     const d = flat(p.x, p.z, q.x, q.z);
+    this.lair &&= p.mode === MODE.CLING;
     if (lurk.busy) {
       this.trial = undefined;
       return undefined;
     }
-    if (p.mode === MODE.CLING) {
+    if (this.lair) {
       if (d < 2 * WALL.REACH) {
         lurk.watch(p, q.id, t);
         return undefined;

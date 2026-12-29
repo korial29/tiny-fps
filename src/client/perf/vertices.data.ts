@@ -56,7 +56,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // hides of all this is not drawn (client/caves/sight/): 0.15 to 0.75 million of them a frame.
   // Then 4 892 418 -> 4 896 537: the nest's pillar off the line from its entrance to the wall of eggs, a glow behind the wall
   // (the user, 2026-12-29). The eggs themselves are in the store (client/caves/eggs/), not counted here.
-  caves: { all: 4896537, detail: 0 },
+  // Then 4 896 537 -> 4 918 908: the lights that show the way on, some of them groves of caps, and the tall crystals by the
+  // ramp out of the crystals (the user, 2026-12-29: no mark, no arrow).
+  caves: { all: 4918908, detail: 0 },
 };
 
 /**

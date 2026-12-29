@@ -1,13 +1,16 @@
 // The numbers of the caves' look (client/caves/), drawn only: what stands is in shared/caves/map.data.ts.
 // Glowing mushrooms and moss mark his way on, pools of light with dark between them; crystals are the big rooms';
-// the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way).
+// the daylight is over the pit, down the great shaft and at the end (the user, 2026-12-28: light tells the way). Where
+// two ways or a dark one lay before him, the way on is the warm light, or the green one, and the clearest in view: way() (the
+// user, 2026-12-29: no mark, no word, no arrow, "the level design must be enough to find the way out").
 import type { TINTS } from '../../shared/caves/map.data';
 import type { Vec3 } from '../mesh';
 import { LANTERN } from './set/data';
 import { wallGlows } from './flow/stretch';
 
 export type Tint = keyof typeof TINTS;
-export type GlowKind = 'cap' | 'moss' | 'crystal' | 'egg' | 'pool' | 'lantern';
+/** `day`: daylight from round a corner, nothing stands there. */
+export type GlowKind = 'day' | 'cap' | 'moss' | 'crystal' | 'egg' | 'pool' | 'lantern';
 
 /** The glows' colours, linear RGB. */
 export const HUE = {
@@ -33,6 +36,8 @@ export interface Glow {
   hue: Hue;
   range: number;
   power: number;
+  /** Of a strong `cap`: a few mushrooms, not a grove. */
+  few?: true;
 }
 const glow =
   (kind: GlowKind) =>
@@ -44,6 +49,10 @@ const glow =
     power,
   });
 const [cap, moss, crystal] = [glow('cap'), glow('moss'), glow('crystal')];
+/** The way on: a grove of caps, stronger than anything round it. */
+const way = (hue: 'amber' | 'green', x: number, y: number, z: number, range = 9, power = 2.2) =>
+  cap(hue, x, y, z, range, power);
+const few = (g: Glow): Glow => ({ ...g, few: true });
 
 export const GLOWS: Glow[] = [
   // The pit: moss where the beam falls, the first caps by the way out.
@@ -57,11 +66,11 @@ export const GLOWS: Glow[] = [
   cap('amber', 12, 1, 54.4, 6, 0.9),
   cap('red', 16, 1.25, 45, 6.5),
   cap('amber', 27, 1.75, 50, 5, 0.8),
-  cap('red', 27, 1.5, 40, 7, 1.2),
+  way('amber', 26.6, 1.5, 39.4),
   crystal('amber', 21.6, 2, 32.4, 8, 1.7),
   cap('red', 14.4, 2.75, 28.4, 6, 1),
   moss('green', 9.6, 3, 29.6, 7),
-  cap('green', 11.4, 3, 21, 6.5, 1.1),
+  few(way('green', 11.4, 3, 21, 8)),
   // The chasm: its bottom faint, his comrade's ledge lit whole.
   crystal('violet', 2, -5, 19, 9, 1),
   crystal('blue', -10, -5, 29, 8, 0.8),
@@ -87,18 +96,20 @@ export const GLOWS: Glow[] = [
   moss('green', -8.6, 4, 10.4, 6.5),
   cap('green', -17.4, 4, 11, 7, 1.1),
   // To the stream.
-  cap('pink', -26.4, 4.25, 21, 6.5, 1.1),
-  crystal('violet', -30.4, 4.5, 10, 6.5, 0.9),
-  cap('pink', -22.6, 4.5, 4.6, 6.5),
+  cap('pink', -26.4, 4.25, 21, 6.5, 0.8),
+  crystal('violet', -30.4, 4.5, 10, 6.5, 0.5),
+  few(way('amber', -28.8, 4.5, 8.4, 10, 3.4)),
   moss('green', -17.6, 5, -3, 7, 1.1),
   cap('violet', -23, 5, -9, 11.2, 1.4),
   crystal('teal', -26.4, 0, -17, 14, 1.4),
   crystal('green', -8, 0, -28, 14, 1.54),
   moss('green', -25.6, 0, -31, 12.6, 1.4),
-  cap('blue', -11.6, 5.5, -38, 12.6, 1.82),
-  cap('teal', -3, 3.25, -14, 6),
+  cap('blue', -11.6, 5.5, -38, 9, 1),
+  way('amber', -20.6, 5.5, -34.8, 17, 2.8),
+  // Off his way, up from the bed for who fell: faint, it drew him from the bank.
+  cap('teal', -3, 3.25, -14, 5, 0.4),
   // To the crystals.
-  cap('violet', -23.6, 5.75, -43, 6.5),
+  few(cap('amber', -23.6, 5.75, -43, 7.5, 1.5)),
   crystal('blue', -28, 6, -47, 6.5, 0.9),
   cap('violet', -23, 6.5, -54.4, 6.5, 1.1),
   moss('green', -17, 7, -58.4, 7),
@@ -130,21 +141,24 @@ export const GLOWS: Glow[] = [
   moss('green', -20.6, 18.75, 33.6, 7),
   cap('green', -11, 19.75, 36, 7, 1.1),
   // The great shaft: caps up its ledge, one to the next.
-  cap('violet', 3, 20, 40, 11.2, 1.54),
-  cap('blue', 12, 24, 42, 11.2, 1.68),
-  cap('violet', 20, 26, 35, 11.2, 1.68),
-  cap('blue', 19.6, 28.5, 23, 11.2, 1.68),
-  cap('violet', 8, 30.5, 18.6, 11.2, 1.68),
-  cap('ice', -1.6, 32.75, 22, 11.2, 1.82),
+  way('amber', 3, 21.3, 39, 11.2),
+  way('amber', 12, 24, 42, 11.2),
+  way('amber', 20, 26, 35, 11.2),
+  way('amber', 19.6, 28.5, 23, 11.2),
+  few(way('amber', 8, 30.5, 18.6, 11.2)),
+  few(way('amber', -1.6, 32.75, 22, 11.2)),
   crystal('blue', 14, 20, 35, 14, 1.4),
   crystal('violet', 6, 20, 24, 12.6, 1.26),
   // The last bends.
   crystal('blue', -13.6, 34.25, 29, 7),
-  cap('ice', -13, 34.5, 39, 6.5),
+  glow('day')('day', -9.6, 34.75, 41, 10, 2.4),
   // In the walls' niches, the pools and the lawns' groves: flow/stretch.ts.
   ...wallGlows(),
   // Past the wall of eggs (eggs/): what shows between them, then the way on (the user, 2026-12-29: no mark, no word).
   cap('green', -19.4, 17, 2.9, 7, 1.15),
+  // The gallery's ramp out of the crystals' floor, behind its blocks: its foot, then its head.
+  few(way('amber', 21, 9, -51, 16, 3.6)),
+  few(way('amber', 26.6, 12, -43, 12)),
 ];
 
 /** Lights lit at once, the nearest to the eye: the rest of MAX_LIGHTS is the shots'; metres over which the last fades. */

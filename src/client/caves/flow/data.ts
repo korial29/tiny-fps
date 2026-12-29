@@ -24,6 +24,16 @@ export const STRETCH: Readonly<Record<string, readonly [Hue, Hue]>> = {
   last: ['blue', 'ice'],
 };
 
+/** Niches whose light drew him off the way (the user, 2026-12-29): what is left of it within `r` metres of each place. */
+export const FAINT: readonly { at: Vec3; r: number; left: number }[] = [
+  // Over the river's right, up from its bed, and over its left: the way on is straight across.
+  { at: [-5.4, 7, -20.8], r: 3, left: 0.3 },
+  { at: [-2.3, 1.8, -19.9], r: 3, left: 0.4 },
+  { at: [-27.4, 7, -16], r: 3, left: 0.45 },
+  // The bay left of the pillar, on the way to the river.
+  { at: [-29.4, 5, 16.3], r: 2, left: 0.3 },
+];
+
 /** Groves of big mushrooms along the lawns' edges (dress/lawn.data.ts), each at the foot of the wall by it. */
 export const GROVES: readonly Vec3[] = [
   [-28, 6, -51],

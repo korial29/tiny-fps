@@ -97,6 +97,19 @@ word nor mark tells him: the wall does.
   green glow shows behind them. The nest's pillar stands off the line from its entrance, so that he sees them as he comes in.
 - `npm run shots -- --target caves --pixel --cams wall-far,wall,wall-rest,wall-hurt,wall-gone`.
 
+## The way on, by light alone (the user, 2026-12-29)
+
+"The level design must be enough to find the way out": no mark, no arrow, no text. One language from the first passage to the
+daylight: the way on is the warm light, or the green one, and the clearest in view (`way()`, `src/client/caves/data.ts`).
+
+- Warm: the bend after the first ammunition, the squad's lantern, past the pillar on the way to the river, the river's far
+  bank, the ramp out of the crystals and its head, the wall of eggs, the great shaft's ledge from its foot to its head. Green:
+  the lookout's way round the chasm, the tall crystals by the ramp, the passage behind the eggs. The last bend: daylight.
+- What drew him elsewhere is fainter (`FAINT`, `src/client/caves/flow/data.ts`): the niches over the river, the bay beside the
+  pillar. A new glow off the way stays under those on it.
+- `npm run shots -- --target caves --pixel --cams way-bend,way-lookout,way-third,way-river,way-river2,way-crystals,way-crystals2,way-shaft,way-ledge,way-ledge2,way-last`:
+  each place as he comes to it. Judge them in grey levels too.
+
 ## Walls and ceiling
 
 - A xenomorph of the brood goes up a wall, on under the rock, crosses it toward him, waits over him and drops on him,

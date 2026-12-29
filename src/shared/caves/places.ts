@@ -75,7 +75,7 @@ export const CAVES_PLACES: CavesDef = {
     {
       enter: { min: [8.4, 16, 0], max: [11, 21, 8] },
       back: [9.6, 17, 3.4, W],
-      goal: [-16.6, 17, 4],
+      goal: [-14.4, 17, 3.8],
     },
     {
       // The nest's way out: behind the wall of eggs (wall.ts).

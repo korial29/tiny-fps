@@ -17,6 +17,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import type { RadioCall, Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { songOf } from '../sfx/songs/songs';
+import { SOUND } from '../sfx/sounds';
 import { build, racksOf } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';

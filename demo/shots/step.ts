@@ -401,7 +401,7 @@ export const step = (cam: Cam & Fly) => {
           rackSet: cam.racks,
           caves: scene?.wire,
           pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
-          weak: cam.weak && weakOf(cam.weak, st.elapsed),
+          weak: cam.weak && weakOf(cam.weak, st.elapsed, world.def),
           duel: (told ??
             shellOf(cam.shell, squad, st.now, st.elapsed) ??
             duelOf(cam.storm, squad, st.now, st.elapsed)) as never,
@@ -426,7 +426,7 @@ export const step = (cam: Cam & Fly) => {
     {
       width: w,
       height: h,
-      now: blinkAt(cam.weak, st.now),
+      now: blinkAt(cam.weak, st.now, !!world.def.caves),
       ...(first && 'glory' in cam && { amid: amid() }),
     },
   );

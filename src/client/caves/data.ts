@@ -116,14 +116,12 @@ export const GLOWS: Glow[] = [
   crystal('red', 3, 17, -8, 12.6, 1.4),
   moss('green', -6, 17, -9.6, 11.2, 1.4),
   crystal('amber', -14, 17, 9, 12.6, 1.26),
-  cap('red', -15.4, 17, 2, 7.5, 1.4),
+  cap('red', -15.4, 17, 0, 6, 1.2),
   moss('green', -4, 17, 13, 11.2, 1.4),
   // Its eggs, by the pillar and by their holes (set/nest.ts).
-  { at: [-4.6, 17, 4.4], kind: 'egg', hue: 'amber', range: 8, power: 1.1 },
+  { at: [-5, 17, -0.2], kind: 'egg', hue: 'amber', range: 8, power: 1.1 },
   { at: [-8.4, 17, -6.6], kind: 'egg', hue: 'amber', range: 9, power: 1.2 },
   { at: [5.4, 17, 7], kind: 'egg', hue: 'amber', range: 7, power: 0.8 },
-  // Past the wall of eggs (eggs/): what shows between them, then the way on (the user, 2026-12-29: no mark, no word).
-  cap('green', -19.4, 17, 2.9, 7, 1.15),
   // Round the west.
   cap('green', -22, 17, 7.4, 7),
   crystal('amber', -30.6, 17.75, 18, 7),
@@ -145,6 +143,8 @@ export const GLOWS: Glow[] = [
   cap('ice', -13, 34.5, 39, 6.5),
   // In the walls' niches, the pools and the lawns' groves: flow/stretch.ts.
   ...wallGlows(),
+  // Past the wall of eggs (eggs/): what shows between them, then the way on (the user, 2026-12-29: no mark, no word).
+  cap('green', -19.4, 17, 2.9, 7, 1.15),
 ];
 
 /** Lights lit at once, the nearest to the eye: the rest of MAX_LIGHTS is the shots'; metres over which the last fades. */

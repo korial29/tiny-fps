@@ -60,7 +60,7 @@ export const createEggs = (
         silk(out, k, true, slot);
       }),
       gleams: LOOKS.map((_, n) => new Float32Array(gleamOf(k, n))),
-      mid: at.map((v, i) => v + 0.45 * h * lean[i] / Math.hypot(...lean)) as Vec3,
+      mid: at.map((v, i) => v + (0.45 * h * lean[i]) / Math.hypot(...lean)) as Vec3,
       n: 0,
       /** Unknown at first: one already gone does not burst as he comes. */
       open: undefined as boolean | undefined,
@@ -112,7 +112,8 @@ export const createEggs = (
         up++;
         const t = now - e.struck;
         const k1 = t < FLINCH.life ? (1 - t / FLINCH.life) ** 2 : 0;
-        e.swell = 1 + FLINCH.swell * k1 * Math.cos(t * FLINCH.hz * 6.283) + 0.012 * beat(now + 0.13 * k);
+        const shake = k1 && FLINCH.swell * k1 * Math.cos(t * FLINCH.hz * 6.283);
+        e.swell = 1 + shake + 0.012 * beat(now + 0.13 * k);
         e.back = -FLINCH.back * k1;
         const look = e.looks[e.n];
         look.k = e.swell;
@@ -132,7 +133,8 @@ export const createEggs = (
         const hit = Math.max(0, 1 - (now - e.struck) / FLINCH.life);
         const b = BEAT.rest + (1 - BEAT.rest) * beat(now + 0.13 * k);
         const c = [0, 1, 2].map(
-          i => (GLEAM.low[i] + (GLEAM.high[i] - GLEAM.low[i]) * b) * (1 - hit) + GLEAM.struck[i] * hit,
+          i =>
+            (GLEAM.low[i] + (GLEAM.high[i] - GLEAM.low[i]) * b) * (1 - hit) + GLEAM.struck[i] * hit,
         );
         const to = room(out, g.length);
         let o = out.length;

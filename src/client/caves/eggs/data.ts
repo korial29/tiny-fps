@@ -7,8 +7,8 @@ import type { Vec3 } from '../../mesh';
 export const BEAT = { period: 1.5, rest: 0.42, second: 0.32 } as const;
 /** What shows through an egg's skin at rest and at the top of the beat, and as it is struck. */
 export const GLEAM: { readonly [K in 'low' | 'high' | 'struck']: Vec3 } = {
-  low: [0.5, 0.12, 0.02],
-  high: [2.4, 1.15, 0.2],
+  low: [0.9, 0.2, 0.03],
+  high: [3.4, 1.5, 0.24],
   struck: [2.6, 2.3, 0.9],
 };
 /** How long a blow shows, how much the egg swells with it and how far it is thrown back. */
@@ -20,8 +20,8 @@ export const SEAMS = { n: 9, wide: [0.02, 0.04, 0.066] } as const;
 /** The light the wall throws in the nest: where, how far, its colour with every egg up. It goes with them. */
 export const LAMP = {
   at: [-14.7, 18.5, 3.8] as Vec3,
-  range: 10,
-  color: [2.1, 0.92, 0.22] as Vec3,
+  range: 14,
+  color: [4.2, 1.7, 0.34] as Vec3,
   struck: [1.5, 1.6, 0.5] as Vec3,
 } as const;
 /** The drops of a blow that does not break it. */

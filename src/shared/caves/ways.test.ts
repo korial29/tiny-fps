@@ -1,6 +1,7 @@
 // The way up through the caves (docs/CAVES.md) with the real physics, for each class: from the pit to the daylight,
 // back up from the two falls; and no way round a part nor a weapon.
 import { describe, expect, it } from 'vitest';
+import { cleared } from '../../../test/caves';
 import { Sim, toward } from '../../../test/pilot';
 import { fly } from '../../../test/routes';
 import { PACK_R } from '../constants/guns';
@@ -16,7 +17,8 @@ import type { Vec3, Zone } from './types';
 
 const CLASSES = Object.entries({ marine: ROLE.MARINE, ninja: ROLE.NINJA, hunter: ROLE.HUNTER });
 const { parts, finds, exit } = CAVES_PLACES;
-const w = build(CAVES);
+// With the wall of eggs down: how it shuts the nest is room/caves/eggs.test.ts.
+const w = cleared(build(CAVES));
 const mesh = navOf(w);
 const inside = ({ min, max }: Zone, p: { x: number; y: number; z: number }) =>
   p.x >= min[0] &&

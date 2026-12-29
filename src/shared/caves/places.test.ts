@@ -1,6 +1,7 @@
 // The caves' places (places.ts) against their rock (layout.ts): each on what it says, no lair seen from where he
 // wakes it, the fights apart, and the brood's ways to him over the bots' mesh.
 import { describe, expect, it } from 'vitest';
+import { cleared } from '../../../test/caves';
 import { PLAYER_H, PLAYER_R } from '../constants/core';
 import { AT_ONCE, BROOD_UP, CAVES_FIELD, LAIN } from './data';
 import { CAVES } from './level';
@@ -16,7 +17,8 @@ import { clear } from '../physics/collision';
 import { build, hidden } from '../world';
 
 const { parts, finds, ambushes, scenes, exit } = CAVES_PLACES;
-const w = build(CAVES);
+// With the wall of eggs down: how it shuts the nest is room/caves/eggs.test.ts.
+const w = cleared(build(CAVES));
 const [mesh, climbs] = [navOf(w), navOf(w, true)];
 const TOWARD_SIDE = (yaw: number) => {
   const [x, z] = [-Math.sin(yaw), -Math.cos(yaw)];
@@ -129,16 +131,17 @@ describe('the caves: the places', () => {
     }
   });
 
-  it('shuts the nest: nobody goes round its fights’ zones nor their gate', () => {
-    const held = ambushes.filter(a => a.hold);
+  it('shuts the nest: nobody goes round its fights’ zones nor its wall of eggs', () => {
+    const held = ambushes.filter(a => a.part === PART.NEST);
     expect(new Set(held.map(a => a.kind))).toEqual(new Set(['crawler', 'zombie']));
-    expect(held.every(a => a.part === PART.NEST)).toBe(true);
+    const { gate, part } = CAVES_PLACES.wall!;
+    expect(part).toBe(PART.NEST);
     const door = parts[PART.ASCENT].back;
-    for (const { on, gate } of held) {
-      const { min, max } = gate!;
+    for (const { on } of held) {
+      const { min, max } = gate;
       expect(max[1] - min[1]).toBeGreaterThanOrEqual(2);
       expect(Math.min(max[0] - min[0], max[2] - min[2])).toBeGreaterThanOrEqual(0.6);
-      for (const z of [on, gate!]) {
+      for (const z of [on, gate]) {
         // The floors he gets to with the zone's own taken out.
         const [from] = locate(mesh, w, at3(parts[PART.NEST].back));
         const seen = new Set([from]);

@@ -42,6 +42,20 @@ export default {
     river: free([-17, 6.6, -9.6], [-17.4, 5.4, -34]),
     // Past the second weapon: the pillar, the gallery on the right.
     crystals: free([4.6, 10.6, -46.2], [20, 12.4, -41], 85),
+    // The wall of eggs across the nest's way out (the user, 2026-12-29): from the nest's entrance, before it at the top of
+    // its beat, some hurt, one gone, and down.
+    ...Object.fromEntries(
+      [
+        ['wall-far', 0.02, {}, [9.2, 18.6, 3.4], 80],
+        ['wall', 0.02, {}],
+        ['wall-rest', 0.95, {}],
+        ['wall-hurt', 0.02, { blows: [6, 2, 5, 7, 3, 0], open: [3] }],
+        ['wall-gone', 0.02, { open: true }],
+      ].map(([name, pulse, weak, eye = [-11.4, 18.6, 3.2], fov = 75]) => [
+        name,
+        { ...free(eye, [-16.4, 18.1, 3.8], fov), weak: { ...weak, pulse } },
+      ]),
+    ),
     nest: free([7, 18.6, 3.2], [-10, 18, 1], 85),
     // The great shaft from its floor, up its ledge to the sky.
     ascent: free([1.6, 21.6, 32.4], [14, 30, 28], 90),

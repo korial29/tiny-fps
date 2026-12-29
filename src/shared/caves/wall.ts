@@ -42,7 +42,9 @@ const FULL = 0.85;
 const boxOf = ({ at, lean, h }: Egg): Weak => {
   const l = Math.sqrt(lean[0] ** 2 + lean[1] ** 2 + lean[2] ** 2);
   const end = (k: number, way: 1 | -1) => {
-    const all = OUTLINE.slice(1).map(([up, r]) => at[k] + h * ((up * lean[k]) / l + way * r * FULL));
+    const all = OUTLINE.slice(1).map(
+      ([up, r]) => at[k] + h * ((up * lean[k]) / l + way * r * FULL),
+    );
     return Math.round(100 * (way > 0 ? Math.max(...all) : Math.min(...all))) / 100;
   };
   const min = [0, 1, 2].map(k => end(k, -1)) as Vec3;

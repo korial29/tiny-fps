@@ -131,10 +131,10 @@ export const swingAt = (w: World, p: PlayerState, kit: Pick<Kit, 'xeno'>): numbe
   return best;
 };
 
-/** Metres from `at` to the closed weak spot `k`; Infinity once it is open, or with a wall between. */
+/** Metres from `at` to the weak spot `k`; Infinity with a wall between. */
 export const gapTo = (w: World, at: Vec3, k: number): number => {
   const to = nearest(w, k, at);
-  return w.weak![k].open || hidden(w, at, to) ? Infinity : apart(to, at);
+  return hidden(w, at, to) ? Infinity : apart(to, at);
 };
 
 /** The closed weak spot a shot of radius `r` that ended at `end` stopped on, or -1. */
@@ -143,4 +143,4 @@ export const shotAt = (w: World, end: Vec3, r = 0): number =>
 
 /** Those a blast at `at` opens: near it, with no wall between. */
 export const blastAt = (w: World, at: Vec3): number[] =>
-  (w.weak ?? []).flatMap((_, k) => (gapTo(w, at, k) <= BLAST_NEAR ? [k] : []));
+  (w.weak ?? []).flatMap((s, k) => (!s.open && gapTo(w, at, k) <= BLAST_NEAR ? [k] : []));

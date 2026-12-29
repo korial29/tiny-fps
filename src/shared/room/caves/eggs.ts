@@ -25,7 +25,7 @@ import type { ServerText } from '../../protocol/text';
 import { ROCKET_BLAST, ROCKET_HP } from '../../rocket/constants';
 import { rocketOf } from '../../rocket/shells';
 import type { Room } from '../../room';
-import { gapTo, setWeak, shotAt, swingAt } from '../../weak';
+import { gapTo, setWeak, shotAt, swingAt, whileOpen } from '../../weak';
 import { BLOWS } from '../../weak/data';
 import type { Player } from '../shared';
 import { pierceHp } from '../wounds';
@@ -94,6 +94,9 @@ const worth = (room: Room, b: Flying, by: Player): number =>
               ? FLAK_HP
               : (b.hp ?? (b.power ?? 1) * PLASMA_HP * (room.kit(by).pistol || 1));
 
+/** The discs already on their way back: one turns where it hits, without a burst. */
+const turning = new WeakSet<Flying>();
+
 /** After the tick's flights: the eggs his shots ended on, and those his blasts reach, less the further. */
 export const pelt = (room: Room): void => {
   const w = room.world;
@@ -115,11 +118,15 @@ export const pelt = (room: Room): void => {
         const rocket = b.power !== NADE;
         const most = rocket ? ROCKET_HP : room.kit(by).ninja ? BOMB_HP : NADE_HP;
         const wide = rocket ? ROCKET_BLAST : NADE_R;
-        const gaps = w.weak.map((_, k) => gapTo(w, at, k));
+        // No egg shields another: the blast goes through the lot.
+        const gaps = whileOpen(w, () => w.weak!.map((_, k) => gapTo(w, at, k)));
         gaps.forEach((d, k) => crack(room, by, k, Math.ceil(most * (1 - d / wide))));
       }
-    } else if (b.burst) {
+    } else if (b.burst || (b.power === DISK_RETURN && !turning.has(b))) {
       crackAt(room, by, b, at);
+    }
+    if (b.power === DISK_RETURN) {
+      turning.add(b);
     }
   }
 };

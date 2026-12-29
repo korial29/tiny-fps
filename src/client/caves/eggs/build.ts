@@ -31,7 +31,10 @@ const ringsOf = ({ lean, h }: Egg, n: number, k: number): Ring[] => {
 
 /** How wide the skin is `up` its lean, between two rings. */
 const wideAt = (rings: readonly Ring[], h: number, up: number) => {
-  const i = Math.max(1, OUTLINE.findIndex(([u]) => u >= up));
+  const i = Math.max(
+    1,
+    OUTLINE.findIndex(([u]) => u >= up),
+  );
   const [[a], [b]] = [OUTLINE[i - 1], OUTLINE[i]];
   const t = (up - a) / (b - a);
   const mix = (f: (r: Ring) => number) => f(rings[i - 1]) * (1 - t) + f(rings[i]) * t;
@@ -65,7 +68,10 @@ export const eggSkin = (out: number[], k: number, n: number, slot: Slot): void =
   const egg = WALL_EGGS[k];
   const { h } = egg;
   const rings = ringsOf(egg, n, k);
-  turned(out, rings, 16, rocky(slot('nest'), 1.25), { rough: 0.05 + 0.03 * n, seed: 6 * rnd(k, 3) });
+  turned(out, rings, 16, rocky(slot('nest'), 1.25), {
+    rough: 0.05 + 0.03 * n,
+    seed: 6 * rnd(k, 3),
+  });
   const way = unit(egg.lean);
   const [s, t] = across(way);
   // Roots that splay from its foot over what it stands on.
@@ -188,7 +194,8 @@ export const gleamOf = (k: number, n: number): number[] => {
       const b = a + 0.16 * Math.sin(2.1 * j + 3 * i);
       const { at, r } = wideAt(rings, h, Math.min(0.94, u));
       const d = add(times(s, Math.cos(b)), t, Math.sin(b));
-      const w = SEAMS.wide[n] * h * Math.sin((Math.PI * (j + 0.35)) / 7.7) * (0.6 + 0.8 * rnd(k, 110 + i));
+      const w =
+        SEAMS.wide[n] * h * Math.sin((Math.PI * (j + 0.35)) / 7.7) * (0.6 + 0.8 * rnd(k, 110 + i));
       // Let in the skin: a low ridge.
       return [add(at, d, r - 0.4 * w), Math.max(0, w)];
     });

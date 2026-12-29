@@ -1,7 +1,7 @@
 // The guard's cape and tabard (guards/data.ts Hung): a grid of cloth hung from a joint and let down a row
 // at a time, streaming after him as he runs, put off every limb it would cross and laid on the floor.
 // Worked out each frame from the solved skeleton alone, but for how he moved a moment before.
-import { STRIDE, WEAVE, unit } from '../mesh';
+import { GILT, STRIDE, WEAVE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
@@ -9,8 +9,9 @@ import type { Runner } from '../soldier/types';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { REST_AT } from '../dictator/wear';
-import { COLOR, FOLLOW } from './data';
-import type { Hung } from './data';
+import { FOLLOW } from './data/cloth';
+import type { Hung } from './data/cloth';
+import { COLOR } from './data/look';
 
 type Solved = { pos: Vec3[]; rot: Quat[] };
 
@@ -239,6 +240,10 @@ export const hang = (
   return P;
 };
 
+/** How many vertices `H` has at `[across, down]` cells: both faces, and both of its hem. */
+export const sewn = (H: Hung, [nu, nv]: readonly number[]): number =>
+  12 * (nu * nv + (H.hem ? nu + 2 * nv : 0));
+
 /** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. */
 export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): void => {
   const [nu, nv] = cellsAt(H, lod);
@@ -257,7 +262,7 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): voi
       [N[k], N[k + 1], N[k + 2]] = [x * n, y * n, z * n];
     }
   }
-  const a = room(out, nu * nv * 12 * STRIDE);
+  const a = room(out, sewn(H, [nu, nv]) * STRIDE);
   let w = out.length;
   const put = (k: number, face: number) => {
     const c = face > 0 ? COLOR.purple : COLOR.lining;
@@ -285,6 +290,48 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): voi
       for (const c of [k, q2, f, k, g, q2]) {
         put(c, -1);
       }
+    }
+  }
+  if (H.hem) {
+    // Its gold hem: a strip on each face along its two sides and its foot, from the edge in.
+    const strip = (k: number, l: number, into: number) => {
+      const [p, q] = [k, l].map(e => {
+        const d = [0, 1, 2].map(c => P[e + into + c] - P[e + c]);
+        const m = Math.min(0.5, H.hem / (Math.hypot(d[0], d[1], d[2]) || 1));
+        return d.map((v, c) => P[e + c] + v * m);
+      });
+      const [r, t] = [k, l].map(e => [P[e], P[e + 1], P[e + 2]]);
+      const u = [0, 1, 2].map(c => t[c] - r[c]);
+      const v = [0, 1, 2].map(c => p[c] - r[c]);
+      const x =
+        (u[1] * v[2] - u[2] * v[1]) * N[k] +
+        (u[2] * v[0] - u[0] * v[2]) * N[k + 1] +
+        (u[0] * v[1] - u[1] * v[0]) * N[k + 2];
+      for (const face of [1, -1]) {
+        const lift = face > 0 ? FOLLOW.hem : -FOLLOW.thick - FOLLOW.hem;
+        const order = x * face > 0 ? [r, t, q, r, q, p] : [r, q, t, r, p, q];
+        for (const s of order) {
+          for (let e = 0; e < 3; e++) {
+            a[w + e] = s[e] + b[e] * lift;
+            a[w + 3 + e] = N[k + e] * face;
+          }
+          [a[w + 6], a[w + 7], a[w + 8], a[w + 9]] = [
+            ...COLOR.gold.slice(0, 2),
+            GILT,
+            COLOR.gold[2],
+          ];
+          w += STRIDE;
+        }
+      }
+    };
+    for (let j = 0; j < nv; j++) {
+      const k = j * row * 3;
+      strip(k, k + row * 3, 3);
+      strip(k + nu * 3, k + (row + nu) * 3, -3);
+    }
+    for (let i = 0; i < nu; i++) {
+      const k = (nv * row + i) * 3;
+      strip(k, k + 3, -row * 3);
     }
   }
   out.length = w;

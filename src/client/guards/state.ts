@@ -5,7 +5,13 @@
 /** An id no player has, always a guard: the one the outfit is fitted on while the match loads (draw.ts). */
 export const MANNEQUIN = -80;
 
+/** Another, their chief: his outfit is made for him alone. */
+export const CHIEF_MANNEQUIN = -81;
+
 let guards: ReadonlySet<number> = new Set();
+/** The chiefs among them, by id, and what is in a guard's hands besides his rifle. */
+const chiefs = new Set<number>([CHIEF_MANNEQUIN]);
+const halberds = new Map<number, 1 | 2>();
 
 /** The players `ids` alone wear the guards' outfit from now on: men of the marine's role; on any other it changes nothing. */
 export const setGuards = (ids: Iterable<number> = []): void => {
@@ -13,4 +19,21 @@ export const setGuards = (ids: Iterable<number> = []): void => {
 };
 
 /** Whether the player `id` wears it. */
-export const isGuard = (id: number): boolean => id === MANNEQUIN || guards.has(id);
+export const isGuard = (id: number): boolean =>
+  id === MANNEQUIN || id === CHIEF_MANNEQUIN || guards.has(id);
+
+/** Gives the guard `id` their chief's outfit, or takes it from him. What he wears alone: no rule knows him from the others. */
+export const setChief = (id: number, on = true): void => {
+  if (on) {
+    chiefs.add(id);
+  } else {
+    chiefs.delete(id);
+  }
+};
+/** Whether the guard `id` is their chief. */
+export const isChief = (id: number): boolean => chiefs.has(id);
+
+/** Puts the halberd in the hands of the guard `id`, in one or in both. The harness alone does: it is no weapon of the game yet. */
+export const setHalberd = (id: number, hands: 1 | 2): void => void halberds.set(id, hands);
+/** In how many hands he holds it, if he does. */
+export const halberdOf = (id: number): 1 | 2 | undefined => halberds.get(id);

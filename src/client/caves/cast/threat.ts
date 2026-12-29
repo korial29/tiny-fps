@@ -4,6 +4,7 @@ import { GUARD } from '../../../shared/caves/data';
 import type { Choice, PlayerState } from '../../../shared/types';
 import type { World } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
+import { setChief } from '../../guards/state';
 import { CLOSE, NEAR } from '../../render/constants';
 import type { Runner } from '../../soldier/types';
 import { castKin } from '../../survival/crawler/kin';
@@ -31,6 +32,7 @@ export const seenAt = (t: number): View => {
 
 export const createThreat = (world: World): Act => {
   castKin(KIN);
+  setChief(GUARDS[0]);
   const looks = new Map(GUARDS.map(id => [id, LOOK]));
   const book = new Map<number, Runner>();
   return {

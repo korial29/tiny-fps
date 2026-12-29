@@ -11,6 +11,7 @@ import { goddessAt, goddessTold } from '../shots-goddess';
 import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
 import { landingAt, sceneAt } from '../shots-scenes';
+import { guardHold } from '../shots-guard';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -334,7 +335,8 @@ export const step = (cam: Cam & Fly) => {
   rd.vision(cam.see === 'xeno');
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
-  const laid = pin ?? jarlSeen(id, cam.jarl);
+  const pole = guardHold(cfg);
+  const laid = pin ?? pole?.pose ?? jarlSeen(id, cam.jarl);
   if (!cam.machine) {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
@@ -342,7 +344,7 @@ export const step = (cam: Cam & Fly) => {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
   if (laid) {
-    (rd as Partial<typeof rd>).pin?.(id, laid);
+    (rd as Partial<typeof rd>).pin?.(id, laid, pole?.curls);
   }
   // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
   const lanes = world.def.assault?.barges;

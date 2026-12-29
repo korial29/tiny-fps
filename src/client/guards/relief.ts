@@ -55,9 +55,9 @@ export const relief = (o: number[], R: Relief): void => {
   if (dot(N[mi][mj], sub(P[mi][mj], core)) < 0) {
     N = N.map(r => r.map(n => n.map(c => -c) as Vec3));
   }
-  const C = steps(0, I - 1, I - 1).map(i =>
-    steps(0, J - 1, J - 1).map(j => cell((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2)),
-  );
+  const C = us
+    .slice(1)
+    .map((u, i) => vs.slice(1).map((v, j) => cell((us[i] + u) / 2, (vs[j] + v) / 2)));
   const at = (i: number, j: number, h: number) => along(P[i][j], N[i][j], h);
   const face = (p: Vec3[], n: Vec3[], rgb: readonly number[], layer: number) => {
     for (const t of [

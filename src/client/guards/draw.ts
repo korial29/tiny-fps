@@ -1,5 +1,5 @@
-// The guards' outfit on a marine's posed body (guards/data.ts): his suit of plates in black, then the
-// helmet, the plates in gold and the cloth over it. In the caves' chunk (caves/caves.ts), reached
+// The guards' outfit on a marine's posed body (guards/data/): the helmet, the plates and the
+// cloth over it, and their chief's, made by the same builders. In the caves' chunk (caves/caves.ts), reached
 // through `cavesKit.guard`; who wears it is state.ts's.
 import { LIVERY } from '../dictator/look';
 import type { Livery } from '../deathmatch/livery';
@@ -16,24 +16,31 @@ import { swing } from '../skin/pose';
 import type { Dress } from '../soldier/types';
 import { STRIDE } from '../mesh';
 import { arms } from '../weapons/kit';
-import { cellsAt, cloth } from './cloth';
-import { CAPE, COLOR, PAULDRON, RANKED, TABARD } from './data';
+import { cellsAt, cloth, sewn } from './cloth';
+import { CLOTHS } from './data/cloth';
+import { PAULDRON } from './data/limbs';
+import { COLOR, LOOKS, RANKED } from './data/look';
+import type { Look } from './data/look';
+import { halberd, inHand } from './halberd';
 import { helmet } from './helmet';
 import {
-  belt,
   bracer,
-  cuirass,
   elbow,
   fauld,
+  gauntlet,
   greave,
+  heel,
   knee,
+  lameOf,
   pauldron,
-  scarf,
   tasset,
-} from './plates';
-import { MANNEQUIN } from './state';
+  toe,
+} from './limbs';
+import type { Make } from './plate';
+import { CHIEF_MANNEQUIN, MANNEQUIN, halberdOf, isChief } from './state';
+import { belt, cuirass, scarf, waist } from './trunk';
 
-/** The suit of plates under it: his master's livery, the plates black. */
+/** His master's livery, the plates black: for what of the marine's kit still asks it. */
 const livery: Livery = { ...LIVERY, plate: COLOR.plate };
 
 /** His regions over the palette `c` made for the marine: black all over, no skin and no hair to be seen. */
@@ -65,14 +72,14 @@ interface Part {
   key: string;
   joint: number;
   rot: Turned;
-  make: (lod: number) => number[];
+  make: Make;
   left?: boolean;
 }
 /** The right side's piece and the left's. */
 const pair = (
   key: string,
   [r, l]: number[],
-  make: (lod: number) => number[],
+  make: Make,
   rot: (j: number) => Turned = own,
 ): Part[] => [
   { key: `${key}.R`, joint: r, rot: rot(r), make },
@@ -82,43 +89,52 @@ const pair = (
 /** Every plate but the helmet, on its joint. */
 const PARTS: Part[] = [
   { key: 'cuirass', joint: J.CHEST, rot: own(J.CHEST), make: cuirass },
+  { key: 'waist', joint: J.SPINE, rot: own(J.SPINE), make: waist },
   { key: 'scarf', joint: J.CHEST, rot: own(J.CHEST), make: scarf },
   { key: 'belt', joint: J.PELVIS, rot: own(J.PELVIS), make: belt },
   ...pair('fauld', [J.PELVIS, J.PELVIS], fauld),
   ...pair('tasset', [J.THIGH_R, J.THIGH_L], tasset),
   ...pair('knee', [J.SHIN_R, J.SHIN_L], knee, j => half(j - 1, j)),
   ...pair('greave', [J.SHIN_R, J.SHIN_L], greave),
+  ...pair('heel', [J.FOOT_R, J.FOOT_L], heel),
+  ...pair('toe', [J.TOE_R, J.TOE_L], toe),
   ...pair('elbow', [J.FOREARM_R, J.FOREARM_L], elbow, j => half(j - 1, j)),
   ...pair('bracer', [J.FOREARM_R, J.FOREARM_L], bracer),
-  ...PAULDRON.lames.flatMap(({ ride }, i) =>
-    pair(
-      `pauldron${i}`,
-      [J.ARM_R, J.ARM_L],
-      lod => pauldron(i, lod),
-      j => share(j, ride),
-    ),
+  ...pair('gauntlet', [J.HAND_R, J.HAND_L], gauntlet),
+  ...pair('pauldron', [J.ARM_R, J.ARM_L], pauldron, j => share(j, PAULDRON.ride)),
+  ...PAULDRON.lames.flatMap((l, i) =>
+    pair(`lame${i}`, [J.ARM_R, J.ARM_L], lameOf(i), j => share(j, l[6])),
   ),
 ];
 const HELMET: Part = { key: 'helmet', joint: J.HEAD, rot: own(J.HEAD), make: helmet };
 
 const made = new Map<string, number[]>();
-/** The vertices of the part `p` at `lod`, round its joint, made the first time. */
-const pieceOf = ({ key, joint, make, left }: Part, lod: number): number[] => {
-  const k = `${key} ${lod}`;
+const nameOf = (p: Part, look: Look, lod: number) => `${look.key} ${p.key} ${lod}`;
+/** The vertices of the part `p` of `look` at `lod`, round its joint, made the first time. */
+const pieceOf = (p: Part, look: Look, lod: number): number[] => {
+  const k = nameOf(p, look, lod);
   let v = made.get(k);
   if (!v) {
     // The left's is the right's in a mirror: a shared pelvis's lies on the middle line.
-    v = make(lod);
-    const o = left ? REST_AT[joint].map((c, i) => (i ? c : -c)) : REST_AT[joint];
+    v = p.make(lod, look);
+    const o = p.left ? REST_AT[p.joint].map((c, i) => (i ? c : -c)) : REST_AT[p.joint];
     for (let i = 0; i < v.length; i += STRIDE) {
       [v[i], v[i + 1], v[i + 2]] = [v[i] - o[0], v[i + 1] - o[1], v[i + 2] - o[2]];
     }
-    v = left ? mirrorX(v) : v;
+    v = p.left ? mirrorX(v) : v;
     made.set(k, v);
   }
   return v;
 };
-const nameOf = (p: Part, lod: number) => `guard ${p.key} ${lod}`;
+const poles = new Map<number, number[]>();
+/** The halberd's vertices at `lod`, made the first time one is held. */
+const poleOf = (lod: number): number[] => {
+  let v = poles.get(lod);
+  if (!v) {
+    poles.set(lod, (v = halberd(lod)));
+  }
+  return v;
+};
 
 /** The levels a runner is drawn at: far, near and close. */
 export const LODS = [0, 1, 3];
@@ -128,10 +144,11 @@ const draw = (d: Dress, sink: number): void => {
   const { out, r, s, rigid, k } = d;
   const from = out.length;
   const lod = d.lod > 2 ? 3 : Math.min(d.lod, 1);
+  const look = LOOKS[isChief(r.p.id) ? 'chief' : 'guard'];
   const cuts = r.cut ? [r.cut, ...(r.rest ?? [])] : [];
   const put = (p: Part, { pos, rot }: { pos: Vec3[]; rot: Quat[] }) =>
-    rigid(nameOf(p, lod), pos[p.joint], p.rot(rot), (o, at, q) =>
-      arms.placeHunterPart(o, pieceOf(p, lod), at, q),
+    rigid(nameOf(p, look, lod), pos[p.joint], p.rot(rot), (o, at, q) =>
+      arms.placeHunterPart(o, pieceOf(p, look, lod), at, q),
     );
   for (const p of PARTS) {
     // A plate goes with the limb a cut takes (as the Dictator's, dictator/draw.ts).
@@ -144,31 +161,44 @@ const draw = (d: Dress, sink: number): void => {
   if (!head?.eaten) {
     put(HELMET, head ? arms.placed(head, sink) : s);
   }
-  cloth(out, CAPE, s, r, lod);
-  cloth(out, TABARD, s, r, lod);
+  const hands = halberdOf(r.p.id);
+  if (hands) {
+    const [at, q] = inHand(hands, s.pos[J.HAND_L], s.rot[J.HAND_L]);
+    rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
+  }
+  for (const H of CLOTHS[look.key]) {
+    cloth(out, H, s, r, lod);
+  }
   if (k > 0) {
     arms.dissolve(out, from, k);
   }
 };
 
-/** Builds all of it, a piece a step, into the store, then a guard whole at every level: his body in black too. */
+/** Builds all of it, a piece a step, into the store, then a guard and their chief whole at every level: their bodies in black too. */
 const steps = (helmets: boolean, armor: boolean): Step[] => [
-  ...LODS.flatMap(lod =>
-    [...PARTS, HELMET].map(p => () => {
-      const v = pieceOf(p, lod);
-      mesh(nameOf(p, lod), o => arms.placeHunterPart(o, v, ORIGIN, ID));
-    }),
+  ...Object.values(LOOKS).flatMap(look =>
+    LODS.flatMap(lod =>
+      [...PARTS, HELMET].map(p => () => {
+        const v = pieceOf(p, look, lod);
+        mesh(nameOf(p, look, lod), o => arms.placeHunterPart(o, v, ORIGIN, ID));
+      }),
+    ),
   ),
-  ...arms.fitting(MANNEQUIN, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),
+  ...[MANNEQUIN, CHIEF_MANNEQUIN].flatMap(id =>
+    arms.fitting(id, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),
+  ),
 ];
 
-/** How many vertices each piece has at `lod`, the cloths last. */
-export const counted = (lod: number): [key: string, n: number][] => [
-  ...[...PARTS, HELMET].map((p): [string, number] => [p.key, pieceOf(p, lod).length / STRIDE]),
-  ...[CAPE, TABARD].map((H, i): [string, number] => {
-    const [nu, nv] = cellsAt(H, lod);
-    return [['cape', 'tabard'][i], nu * nv * 12];
-  }),
+/** How many vertices each piece of `look` has at `lod`, the cloths last. */
+export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n: number][] => [
+  ...[...PARTS, HELMET].map((p): [string, number] => [
+    p.key,
+    pieceOf(p, look, lod).length / STRIDE,
+  ]),
+  ...CLOTHS[look.key].map((H, i): [string, number] => [
+    ['cape', 'tabard'][i],
+    sewn(H, cellsAt(H, lod)),
+  ]),
 ];
 
 /** What the renderer asks of the outfit (soldier/draw.ts). */

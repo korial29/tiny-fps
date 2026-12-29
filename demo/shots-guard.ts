@@ -2,11 +2,15 @@
 // loaded and his outfit built. shots/main.ts tells his kind, as a roster does; here is what no roster says of
 // him: his chief's outfit, the halberd in his hands. A tree from before either draws him without it.
 import type * as State from '../src/client/guards/state';
+import type * as Hold from '../src/client/guards/hold';
 import type * as Kit from '../src/client/caves/kit';
 import type { Config } from './shots-types';
 
 const [state] = Object.values(
   import.meta.glob<Partial<typeof State>>('../src/client/guards/state.ts', { eager: true }),
+);
+const [hold] = Object.values(
+  import.meta.glob<typeof Hold>('../src/client/guards/hold.ts', { eager: true }),
 );
 const [kit] = Object.values(
   import.meta.glob<typeof Kit>('../src/client/caves/kit.ts', { eager: true }),
@@ -27,3 +31,7 @@ export const guardReady = async (cfg: Config, id: number) => {
     state.setHalberd?.(id, cfg.halberd);
   }
 };
+
+/** The guard's hands on his halberd: his pose, and how closed they are; none without one, or in a tree from before it. */
+export const guardHold = ({ guard, halberd }: Config) =>
+  guard && halberd && hold ? { pose: hold.held(halberd), curls: hold.curlsOf(halberd) } : undefined;

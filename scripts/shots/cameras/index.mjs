@@ -5,7 +5,7 @@ import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
-import { guard, guardDead } from './guard.mjs';
+import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
 import evac from './evac.mjs';
@@ -189,6 +189,11 @@ export const TARGETS = {
   // His guards at the caves' way out (src/client/guards/).
   guard,
   'guard-dead': guardDead,
+  chief,
+  'chief-dead': chiefDead,
+  halberd,
+  'halberd-two': halberdTwo,
+  'chief-halberd': chiefHalberd,
   // The boss of the Krigare capital (src/client/jarl/).
   jarl,
   // The boss of the Terran capital (src/client/dread/).

@@ -708,7 +708,8 @@ export const soldier = (
     } else if (!isHunter) {
       // A zombie's talons grown out of his fingers (survival/crawler/).
       const talons = kindOf(p.id) === KIND.ZOMBIE ? 'talon' : xeno;
-      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, talons);
+      // Under a guard's cuffs, no lit buttons.
+      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine && !guard, talons);
     }
     if (k > 0) {
       dissolve(out, from, k);

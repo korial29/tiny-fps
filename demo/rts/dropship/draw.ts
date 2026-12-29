@@ -1,7 +1,7 @@
 // The dropships of the frame (lot 3, 2026-12-20, in place of the drops' light columns): each drop
 // under way brings one in, sets it down by its landing spot and takes it away after the squad has
 // run out. The ships follow the drops they saw: a drop leaves the list as it lands, its ship stays
-// till its flight ends. Placed with mesh.ts place(): the body, the ramp turned about its hinge, each
+// till its flight ends. Placed with mesh.ts place(): the body, the ramp turned about its hinge, the legs unfolded, each
 // fan's blades turned about its axis, the lights pulsing.
 import { basis, place } from '../../../src/client/mesh';
 import type { Vec3 } from '../../../src/client/mesh';
@@ -16,6 +16,7 @@ import {
 } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
 import { shipOf } from '../../../src/client/dropship/model';
+import { legPlaces, settled, unfold } from '../../../src/client/dropship/legs';
 import { rampAxes } from '../../../src/client/dropship/ramp';
 import { podFrames } from '../../../src/client/dropship/pods';
 
@@ -51,6 +52,19 @@ const mul = (k: number, v: Vec3): Vec3 => [v[0] * k, v[1] * k, v[2] * k];
 const sum = (...v: Vec3[]): Vec3 =>
   v.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], [0, 0, 0]);
 
+/** The legs' own times on the drop's (FLIGHT): out as it settles over the spot, tucked as it climbs away. */
+const LEGS = {
+  out: [FLIGHT.SETTLE, FLIGHT.DOWN - 0.5],
+  in: [FLIGHT.LIFT + 0.7, FLIGHT.LIFT + 2],
+} as const;
+/** How far out its legs are, `t` seconds from the landing, the hull `up` over the ground: they give as it sinks on them. */
+export const legsAt = (t: number, up: number): number =>
+  t < FLIGHT.DOWN
+    ? unfold(t, ...LEGS.out)
+    : t < FLIGHT.LIFT
+      ? settled(-up)
+      : 1 - unfold(t, ...LEGS.in);
+
 /**
  * The ship placed for `t` seconds from its landing, into `out`: the near model within FAR_AT of
  * `eye`, else the far one.
@@ -71,6 +85,12 @@ export const drawShip = (out: Out, f: Flight, t: number, eye: Vec3) => {
   // The ramp about its hinge: shut, up the bay's mouth; down, its lip on the ground.
   const [ry, rz] = rampAxes(p.ramp).map(W);
   place(out, ship.ramp, sum(at, W([0, RAMP_Y, RAMP_Z])), [r, ry, mul(-1, rz)], [0, 0, 0], 1);
+  // Its legs, out over the spot, tucked again once it is off it.
+  for (const { piece, at: joint, axes } of legPlaces(ship.legs.joints, legsAt(t, p.up))) {
+    const [x, y, z] = axes.map(W);
+    const j = sum(at, W(joint));
+    place(out, ship.legs.pieces[piece], j, [x, y, mul(-1, z)], [0, 0, 0], 1);
+  }
   // Each fan's blades about its pod's axis.
   if (ship.blades.length) {
     const spin = turns(t - FLIGHT.IN) * 2 * Math.PI;

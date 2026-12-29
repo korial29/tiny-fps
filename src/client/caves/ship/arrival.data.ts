@@ -1,12 +1,12 @@
 // The ship's landing in numbers (docs/CAVES.md, The way out; the user, 2026-12-29: he sees it land just as he arrives), for
 // arrival.ts and for its sound (sfx/caves/ship.ts). Seconds since the call; metres from its berth, radians added to its
 // berth's heading. It comes over the jungle in the east, its nose to him, brakes over the clearing's far end, swings its stern
-// round to him as it sinks, and drops the last of it on its skids.
+// round to him as it sinks, and drops the last of it on its feet.
 import { LAND } from '../../../shared/caves/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { Key } from '../cast/track';
 
-/** What the three share, by the host's count: its skids touch, its ramp starts down, the ramp's lip is on the ground. */
+/** What the three share, by the host's count: its feet touch, its ramp starts down, the ramp's lip is on the ground. */
 export const LANDS = {
   touch: LAND.TOUCH / TICK_HZ,
   ramp: LAND.RAMP / TICK_HZ,
@@ -25,12 +25,15 @@ export const RAMP_FALLS: readonly Key[] = [
   [6.24, 1],
 ];
 
+/** The legs of a ship that has some: tucked, then stood, well before they touch. */
+export const LEGS_OUT = [LANDS.touch - 2, LANDS.touch - 0.45] as const;
+
 /** How one comes down: what its Manner (flight.data.ts) does not have already. */
 export interface Arrival {
   /** Where it is: x, y, z. It starts so far off that it is a speck. Past the touch, its legs give and push back. */
   way: readonly Key[];
   heading: readonly Key[];
-  /** How it meets the ground: roll and pitch, one skid first. */
+  /** How it meets the ground: roll and pitch, one side first. */
   lets: readonly Key[];
   /** Its rock on its legs once down: roll and pitch, how fast it dies, how many a second. */
   rock: { roll: number; pitch: number; dies: number; rate: number };

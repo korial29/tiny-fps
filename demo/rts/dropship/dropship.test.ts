@@ -6,7 +6,8 @@ import { shipOf, shipWarmups } from '../../../src/client/dropship/model';
 
 const tris = (lod: number) => {
   const s = shipOf(lod, 0);
-  const v = s.body.length + s.ramp.length + 4 * s.blades.length + s.lights.length;
+  const legs = s.legs.pieces.reduce((n, v) => n + 4 * v.length, 0);
+  const v = s.body.length + s.ramp.length + legs + 4 * s.blades.length + s.lights.length;
   return v / STRIDE / 3;
 };
 
@@ -33,7 +34,7 @@ describe('the dropship', () => {
     }
   });
 
-  it('sits on its skids with the ramp down at the landing, and flies in and out', () => {
+  it('sits on its legs with the ramp down at the landing, and flies in and out', () => {
     const at = poseAt(0)!;
     expect(at.up).toBeCloseTo(0, 1);
     expect(at.ramp).toBe(1);

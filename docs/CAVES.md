@@ -214,14 +214,18 @@ As built:
   shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
   over the ship still flying into the sun. Only its way is drawn by keys: its hull leans by what pushes it, its engines (pieces
   of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
-  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
+  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first foot lets
   go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
   (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. The dust is fine grains on the painted layer (-2), at most 10,000 vertices with the grass, not the smoke's layer (-3), which the pixel mode draws solid from a fifth of opacity on. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
-- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
-  Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
+- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too), a heavy
+  armoured transport since 2026-12-29 (#1221): plates over a dark hull, four engines tilting in the yokes of its arms, a power
+  plant on its back, a portal with rams at its stern. It has no skids: four big legs unfold from its flanks as it lands
+  (`legs.ts`, a pure function of how far out they are, 0 to 1, that both modes call; `LEGS_OUT` and `LEGS_TUCK` have their times),
+  their pieces the optional `EvacShip.legs`. `legs.test.ts` holds them clear of the hull, the engines and the ground. Krigare and
+  Hyoko: a ship of their own of the same size and ramp, on skids still, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
 - The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
-  what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
+  what is still, `placeMoving()` the ramp (0 to 1), the legs (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 - As laid out (`src/shared/caves/outside.data.ts`; the user, 2026-12-29: "an outdoor passage before arriving in the clearing"):
   the canyon opens east on a jungle gorge under the open sky, 118 m of it, 19 s of a marine's run and 15 of his sprint. It goes up

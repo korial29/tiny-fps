@@ -9,8 +9,8 @@ import type { Vec3 } from '../../mesh';
 import { SKY } from '../day/data';
 import { UP } from '../cast/host';
 import { boards } from './boarding';
-import { flightAt, seenFrom, watchAt } from './flight';
-import { CUES, FAR, STANDS } from './flight.data';
+import { flightAt, mannerOf, seenFrom, watchAt } from './flight';
+import { CUES, FAR } from './flight.data';
 import { createWash } from './wash';
 
 const { ship } = CAVES_PLACES;
@@ -34,6 +34,7 @@ const off = (role: number, t: number, p: readonly number[]) => {
 describe.each(FACTIONS)('the %s ship’s leaving', (_, role) => {
   const at = (t: number) => flightAt(ship, t, role);
   const high = (t: number) => at(t).berth.at[1] - ship.at[1];
+  const { stands } = mannerOf(role);
 
   it('starts as the ship stood, its ramp down, and lifts once it is shut', () => {
     const { berth, motion } = at(0);
@@ -63,7 +64,7 @@ describe.each(FACTIONS)('the %s ship’s leaving', (_, role) => {
   it('is never through the ground, and moves without a jerk', () => {
     for (const t of frames) {
       const [a, b] = [at(t).berth, at(t + H).berth];
-      const low = STANDS.x * Math.sin(Math.abs(a.roll!)) + STANDS.z * Math.sin(Math.abs(a.pitch!));
+      const low = stands.x * Math.sin(Math.abs(a.roll!)) + stands.z * Math.sin(Math.abs(a.pitch!));
       expect(high(t) - low).toBeGreaterThan(-0.04);
       expect(Math.hypot(...b.at.map((v, i) => v - a.at[i])) / H).toBeLessThan(60);
       for (const k of ['yaw', 'pitch', 'roll'] as const) {

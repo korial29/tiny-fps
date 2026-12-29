@@ -3,6 +3,7 @@
 // ramp and one way to fly. A ship is built once, a slice at a time (render/tasks.ts drive()), and placed by whoever
 // draws it: what is still on it (which a map may keep in its own vertices while it stands), then what moves.
 import { ROLE } from '../../../shared/kit';
+import { legPlaces } from '../../dropship/legs';
 import { rampAxes } from '../../dropship/ramp';
 import { basis, place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -45,6 +46,8 @@ export interface Berth {
 export interface Motion {
   /** 0 shut, 1 its lip on the ground. */
   ramp: number;
+  /** Its legs: 0 tucked, 1 stood, a little more as they give (dropship/legs.ts); 1 when absent. */
+  legs?: number;
   /** The rotors' turns since they started. */
   turns: number;
   /** Its engines' tilt ahead of how they stand, radians: the left ones', then the right ones'. */
@@ -65,12 +68,12 @@ const tilted = ([x, y, z]: Vec3, a: number): Vec3 => {
   return [x, y * c + z * s, z * c - y * s];
 };
 
-/** Adds its ramp, its engines, its rotors and its lights as they are now. */
+/** Adds its ramp, its legs, its engines, its rotors and its lights as they are now. */
 export const placeMoving = (
   out: Out,
   ship: EvacShip,
   { at, yaw, pitch = 0, roll = 0 }: Berth,
-  { ramp, turns, tilt = [0, 0], glow = 1 }: Motion,
+  { ramp, legs = 1, turns, tilt = [0, 0], glow = 1 }: Motion,
 ) => {
   const axes = basis(yaw, pitch, roll);
   const [r, u, f] = axes;
@@ -86,6 +89,12 @@ export const placeMoving = (
   const back = ([x, y, z]: Vec3): Vec3 => [-x, -y, -z];
   const [ry, rz] = rampAxes(ramp).map(way);
   place(out, ship.ramp, spot([0, RAMP.y, RAMP.z]), [r, ry, back(rz)], FLAT, 1);
+  if (ship.legs) {
+    for (const { piece, at: joint, axes: own } of legPlaces(ship.legs.joints, legs)) {
+      const [x, y, z] = own.map(way);
+      place(out, ship.legs.pieces[piece], spot(joint), [x, y, back(z)], FLAT, 1);
+    }
+  }
   for (const [i, rotor] of ship.rotors.entries()) {
     const { c, way: side } = rotor;
     const lean = tilt[side > 0 ? 1 : 0];

@@ -1,38 +1,32 @@
-// The Terrans' evacuation ship: the tactics' transport as the user approved it (client/dropship/), its bay open.
+// The Terrans' evacuation ship: the tactics' transport at its finest (client/dropship/), its bay open.
 import { ROLE } from '../../../shared/kit';
-import { PAINT_K, POD_H } from '../../../shared/tactics/dropship/data';
-import { gear, lights, ramp } from '../../dropship/gear';
-import { hull, stern } from '../../dropship/hull';
-import { blades, podFrames, pods } from '../../dropship/pods';
+import { BACK } from '../../dropship/data';
+import { legsOf } from '../../dropship/leg';
+import { lights } from '../../dropship/lights';
+import { body, paintOf } from '../../dropship/model';
+import { PIVOT, blades, podFrames, pods } from '../../dropship/pods';
+import { ramp } from '../../dropship/ramp';
 import { teamRgb } from '../../flag/flag';
 import { along } from '../../shape/vec';
 import type { Slices } from '../../shape/slices';
-import { cabin, mouthFrame } from './cabin';
-import { MOUTH, TERRAN as T } from './data';
-import { about, crest, sternWall } from './kit';
+import { cabin } from './cabin';
+import { TERRAN as T } from './data';
+import { about, crest } from './kit';
 import type { EvacShip } from './types';
 
 /** The Terrans' blue: the tactics' second side. */
 const BLUE = 1;
+/** The level of detail of what stands before his eyes. */
+const FINE = 3;
 
 export function* terran(): Slices<EvacShip> {
-  const rgb = teamRgb(BLUE);
-  const paint = rgb.map(c => c * PAINT_K);
+  const paint = paintOf(BLUE);
   const still: number[] = [];
-  hull(still, 2, paint, true);
-  const each: number[][] = podFrames().map(() => []);
-  pods(still, 2, paint, each);
-  gear(still, 2);
+  body(still, FINE, paint, true);
   yield;
-  const { at, z } = stern();
-  sternWall(
-    still,
-    at.map(([x, y]) => [x, y]),
-    z,
-    MOUTH,
-    T.wall,
-  );
-  mouthFrame(still, z + 0.02, T.frame, T.dark);
+  const each: number[][] = podFrames().map(() => []);
+  pods(still, FINE, paint, each);
+  yield;
   cabin(still, {
     ...T,
     door: T.frame,
@@ -40,23 +34,25 @@ export function* terran(): Slices<EvacShip> {
     bays: 5,
   });
   // The star on its back, for who looks down on it.
-  crest(still, ROLE.MARINE, [0, 3.885, 1.6], [1, 0, 0], [0, 0, -1], 0.62);
+  const { star, hump } = BACK;
+  crest(still, ROLE.MARINE, [0, hump[1][1] + 0.004, star.z], [1, 0, 0], [0, 0, -1], star.r);
   const build = (f: (out: number[]) => void) => {
     const out: number[] = [];
     f(out);
     return out;
   };
   const rotors = podFrames().map(({ c, axes }) => ({
-    c: along(c, axes[1], POD_H * 0.05),
+    c: along(c, axes[1], PIVOT),
     axes,
     way: (c[0] > 0 ? 1 : -1) as 1 | -1,
   }));
   return {
     still,
     pods: each.map((v, i) => about(v, rotors[i].c)),
-    ramp: build(o => ramp(o, 2)),
-    rotor: blades(),
+    ramp: build(o => ramp(o, FINE, paint)),
+    legs: legsOf(FINE, paint),
+    rotor: blades(FINE),
     rotors,
-    lights: build(o => lights(o, rgb, 2)),
+    lights: build(o => lights(o, teamRgb(BLUE), FINE)),
   };
 }

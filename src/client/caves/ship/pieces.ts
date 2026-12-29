@@ -1,5 +1,7 @@
 // An evacuation ship as pieces of the store (render/store.ts): its vertices go to the GPU once, and a frame only says
 // where its hull, its ramp, its rotors and its lights are. In the ships' chunk (load.ts).
+import { legPlaces } from '../../dropship/legs';
+import type { Legs } from '../../dropship/legs';
 import { rampAxes } from '../../dropship/ramp';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -15,6 +17,7 @@ import type { EvacShip } from './types';
 export interface StoredShip {
   still: Mesh;
   ramp: Mesh;
+  legs?: Legs<Mesh>;
   pods: Mesh[];
   rotor: Mesh;
   lights: Mesh;
@@ -30,9 +33,20 @@ export const storeShip = (role: number, ship: EvacShip): StoredShip => {
       }
     });
   const put = (part: 'still' | 'ramp' | 'rotor' | 'lights') => laid(part, ship[part]);
+  const { legs } = ship;
   return {
     still: put('still'),
     ramp: put('ramp'),
+    ...(legs && {
+      legs: {
+        joints: legs.joints,
+        pieces: [
+          laid('thigh', legs.pieces[0]),
+          laid('shin', legs.pieces[1]),
+          laid('foot', legs.pieces[2]),
+        ] as const,
+      },
+    }),
     pods: ship.pods.map((v, i) => laid(`pod ${i}`, v)),
     rotor: put('rotor'),
     lights: put('lights'),
@@ -45,7 +59,7 @@ export const layShip = (
   pieces: Pieces,
   ship: StoredShip,
   { at, yaw, pitch = 0, roll = 0, k = 1 }: Berth,
-  { ramp, turns, tilt = [0, 0] }: Omit<Motion, 'glow'>,
+  { ramp, legs = 1, turns, tilt = [0, 0] }: Omit<Motion, 'glow'>,
 ) => {
   const q = quatOf(basis(yaw, pitch, roll));
   const spot = (p: Vec3): Vec3 => {
@@ -56,6 +70,13 @@ export const layShip = (
   const [ry, rz] = rampAxes(ramp);
   const hinge = quatOf([[1, 0, 0], ry, [-rz[0], -rz[1], -rz[2]]]);
   pieces.push({ m: ship.ramp, q: mul(q, hinge), t: spot([0, RAMP.y, RAMP.z]), k });
+  if (ship.legs) {
+    for (const { piece, at: joint, axes } of legPlaces(ship.legs.joints, legs)) {
+      const [x, y, z] = axes;
+      const own = quatOf([x, y, [-z[0], -z[1], -z[2]]]);
+      pieces.push({ m: ship.legs.pieces[piece], q: mul(q, own), t: spot(joint), k });
+    }
+  }
   for (const [i, rotor] of ship.rotors.entries()) {
     const { c, way } = rotor;
     const [x, y, z] = rotor.axes;

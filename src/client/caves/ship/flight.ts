@@ -4,6 +4,7 @@
 import type { CavesDef } from '../../../shared/caves/types';
 import { ROLE } from '../../../shared/kit';
 import type { Vec3 } from '../../mesh';
+import { unfold } from '../../dropship/legs';
 import { ease, span } from '../../shape/ease';
 import { through } from '../cast/track';
 import type { View } from '../cast/types';
@@ -15,10 +16,10 @@ import {
   HAND,
   HYOKO_FLIES,
   KRIGARE_FLIES,
+  LEGS_TUCK,
   RAMP_SHUTS,
   SLAM,
   SPIN,
-  STANDS,
   TERRAN_FLIES,
   WATCH,
 } from './flight.data';
@@ -93,8 +94,8 @@ export const flightAt = (
     shake * unrest(7.1 * t, 2.9) +
     hull.bank * Math.tanh(was.right / 20) +
     loose * hunt.lean * 1.25 * n(1);
-  // On the ground still, it tips over the skid that has not let go.
-  const tipped = (STANDS.x * off(roll) + STANDS.z * off(pitch)) * (1 - ease(span(y, 0, 1.2)));
+  // On the ground still, it tips over the side that has not let go.
+  const tipped = (m.stands.x * off(roll) + m.stands.z * off(pitch)) * (1 - ease(span(y, 0, 1.2)));
   const push =
     through(m.check, t)[0] +
     pods.push * Math.tanh(next.ahead / 16) +
@@ -115,6 +116,7 @@ export const flightAt = (
     },
     motion: {
       ramp: through(RAMP_SHUTS, t)[0],
+      legs: 1 - unfold(t, ...LEGS_TUCK),
       turns: turnsAt(m.spin, t),
       // To turn to its left the right engines push ahead, the left ones back.
       tilt: [push - twist, push + twist],

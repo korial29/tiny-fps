@@ -14,6 +14,8 @@ export const OBJECTIVE: readonly string[] = [
   'Get through the nest',
   'Climb to the daylight',
 ];
+/** Once his own side has called him to its ship (CavesWire.called). */
+export const CALLED = 'Reach the ship';
 /** While an ambush that holds the way on is under way (CavesWire.held). */
 export const HELD = 'Kill them all: the way on is shut';
 

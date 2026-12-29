@@ -55,6 +55,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     quit: [],
     start: [],
     frag: [],
+    aboard: [],
     end: [],
   };
   // The classes' models, in their own chunk (classes/kit.ts): on their way before the character
@@ -334,6 +335,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         // The conquest's page keeps the character whatever the roster says of the room.
         progress || !!opts.ranked,
         chief,
+        opts.call,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);

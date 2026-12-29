@@ -92,10 +92,15 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 
 ## Scenes (`SceneDef`)
 
-- `latched` (15 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
-  marine backs away firing, the crawler climbs him to the head, he screams, falls, rises a zombie, comes straight at him and
-  goes off the lip into the chasm, where he sinks: no rule brings a zombie to that part. 25 m off he is 25 pixels high, so the
-  lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go as he turns or runs.
+- `latched` (11.1 s): seen from his own eyes across a chasm he cannot cross nor shoot over in time; he keeps moving. The
+  marine backs away firing, the crawler climbs him to the head, he screams, falls and rises a zombie. 25 m off he is 25
+  pixels high, so the lens of the player's own eyes closes on him while he stands and looks that way (`GAZE`), and lets go
+  as he turns or runs.
+- The one who rises is the room's own (`src/shared/room/caves/riser.ts`): from `TAKEN.rise` on a zombie of the lost
+  squad lies at the first place of the scene's `path`, in the pose the page's marine died in, gets up and comes round for
+  the player, 64 m on foot. The page draws its own until it has him. A player within `TAKEN.near` (6 m) of the place
+  before that ends the scene there and then, and he rises at once: no actor is ever within reach. He is of no ambush, so
+  no way on waits for him; a checkpoint puts him back at his place, up, unless he was put down or `TUNNELS` is behind.
 - `ceiling` (5 s): a cinematic with its own camera, black bars, any key skips it. The world holds still
   for him meanwhile: nothing can hurt him. It hands back the view he had. Five cross the roof, each at its own pace; one stops
   and turns its head to the camera, one goes right over it; all are out of view when the ambush drops from the flues.
@@ -103,6 +108,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
+- `leave`: see The way out.
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)
@@ -111,12 +117,17 @@ At the cave's mouth, a clearing in full sun, and in it a ship of his faction, Te
 comes in on the same screen as the killer camera's messages (`src/client/play/radio.ts`): his own side calls him to
 evacuate, his position has been detected. He boards, and the mission is over.
 
-The main session's proposal for the rest:
+As built:
 
-- The call comes as he steps into the daylight, the ship in view; his mentor's face and voice, one or two short lines.
-- The ship waits with its ramp down, engines turning, at the far side of the clearing, 30 to 40 m from the mouth.
-  Nothing blocks the run to it. `exit` moves from the mouth to its ramp.
-- Aboard: a cinematic of 4 to 5 s, any key skips it (the ramp shuts, the ship lifts and leaves), then the end as wired.
+- The call comes once a match, the first time he steps into `CavesDef.call` in the ASCENT (`CavesWire.called`): his
+  faction's mentor on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
+  page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips). The HUD's goal
+  is then `Reach the ship`, the mark on it.
+- The ship waits with its ramp down, its rotors turning, 30 m from the mouth, nothing on the run to it.
+- His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
+  the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
+  shows the ship going, by `src/client/caves/ship/flight.ts` (its curves in `flight.data.ts`); then the end as wired,
+  over the empty clearing. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
 - Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
   Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
   (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.

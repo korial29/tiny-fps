@@ -1,5 +1,5 @@
 // The caves' places (WorldDef.caves, docs/CAVES.md): the parts of the way up, what lies on the dead, who waits
-// where, the two scenes and the daylight. Beside map.data.ts, which cuts the rock round them; ways.test.ts and
+// where, the three scenes and the daylight. Beside map.data.ts, which cuts the rock round them; ways.test.ts and
 // places.test.ts hold each to a floor, a wall or a ceiling of it.
 //
 // A lair's `at` is where the feet are: on a wall the body touches it, facing it (`yaw`), as it clings; on a
@@ -222,12 +222,11 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'latched',
       part: PART.TUNNELS,
       on: { min: [5.6, 2.6, 21.6], max: [11.2, 9.5, 29.4] },
-      // Where it has the marine, on the ledge's lip; then where he backs up from, and where he goes off it
+      // Where it has the marine, on the ledge's lip, and where he rises (data.ts TAKEN); then where he backs up from
       // (client/caves/cast/latched.data.ts).
       path: [
-        [-16.4, 4.25, 23.1],
+        [-16.5, 4.25, 23.1],
         [-17.45, 4, 20.7],
-        [-15.3, 4.25, 23.2],
       ],
     },
     {
@@ -242,6 +241,17 @@ export const CAVES_PLACES: CavesDef = {
       ],
       // Where the camera starts, under the roof they cross, and what it is on.
       camera: { at: [8.7, 17.1, -47.5], to: [14.1, 21, -45.5] },
+    },
+    {
+      kind: 'leave',
+      part: PART.ASCENT,
+      on: insideOf(SHIP),
+      // The ship, from its place to over the trees (client/caves/ship/flight.data.ts).
+      path: [
+        [47, 35, 48],
+        [60, 62, 74],
+      ],
+      camera: { at: [33.5, 36.5, 41.5], to: [47, 37, 48] },
     },
   ],
   ship: SHIP,

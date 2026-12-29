@@ -7,13 +7,13 @@ import type { RackSet } from '../../render/props';
 import type { Pieces } from '../../render/store';
 import { drive } from '../../render/tasks';
 import { loadShips } from './load';
+import { SPIN } from './flight.data';
+import type { Berth, Motion } from './index';
 import type { StoredShip, layShip } from './pieces';
 
 /** Whose ship by the own class's racks (render/props.ts rackSetOf()); the Terrans' when nobody plays. */
 const roleOf = (set: RackSet | undefined) =>
   set === 'hunter' ? ROLE.HUNTER : set === 'ninja' ? ROLE.NINJA : ROLE.MARINE;
-/** Its rotors' turns a second as it waits. */
-const IDLE = 1.7;
 /** It is in sight from the last way's end on alone: over this height, past this x. */
 const SEEN = { x: -9, y: 33.6 } as const;
 
@@ -34,13 +34,23 @@ export const readyShip = (role: number): Promise<void> => {
   return p;
 };
 
-/** What draws it, made once a match. */
+/** Whose the one that waits is: the same leaves with him. */
+let whose: number = ROLE.MARINE;
+
+/** Draws it off its place: the scene `leave` (flight.ts), which plays in its stead. */
+export const layFlown = (pieces: Pieces, berth: Berth, motion: Motion): void => {
+  const ship = stored.get(whose);
+  ship?.lay(pieces, ship, berth, motion);
+};
+
+/** What draws it, made once a match: nothing while it is `flown`. */
 export const createStand =
-  (berth: CavesDef['ship']) => (pieces: Pieces, eye: Vec3, t: number, set?: RackSet) => {
-    const role = roleOf(set);
+  (berth: CavesDef['ship']) =>
+  (pieces: Pieces, eye: Vec3, t: number, set?: RackSet, flown = false) => {
+    const role = (whose = roleOf(set));
     void readyShip(role);
     const ship = stored.get(role);
-    if (ship && eye[1] > SEEN.y && eye[0] > SEEN.x) {
-      ship.lay(pieces, ship, berth, { ramp: 1, turns: IDLE * t });
+    if (ship && !flown && eye[1] > SEEN.y && eye[0] > SEEN.x) {
+      ship.lay(pieces, ship, berth, { ramp: 1, turns: SPIN.idle * t });
     }
   };

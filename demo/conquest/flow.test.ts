@@ -10,6 +10,7 @@ import { loadProfile, saveProfile } from '../../src/client/profile/store';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { ROLE } from '../../src/shared/kit';
 import { createConquest } from './index';
+import { CALL } from './caves/words';
 import type { Page } from './index';
 import { stub, unstub } from './narrator/fake';
 import type * as Screens from './screens';
@@ -185,6 +186,19 @@ describe('a new conquest', () => {
     again.go();
     again.end();
     expect(again.view()).toBe('promotion');
+  });
+
+  it('has the caves won once he is aboard the ship: a page closed or left while it leaves keeps it', () => {
+    const v = start(ROLE.HUNTER);
+    v.click('[data-skip]');
+    v.go();
+    expect(v.games[0].options.call).toMatchObject({ who: 'Old chief', words: CALL[ROLE.HUNTER] });
+    v.games[0].on.aboard();
+    expect(load()!.jailed).toBeUndefined();
+    expect(loadProfile().xp).toBe(150);
+    v.games[0].on.quit();
+    expect(v.view()).toBe('promotion');
+    expect(loadProfile().xp).toBe(150);
   });
 
   it('gives a man of rank 2 or more a won match’s XP, and tells no weapon as new', () => {

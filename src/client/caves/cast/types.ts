@@ -1,4 +1,5 @@
 // What a scene of the caves is played with (docs/CAVES.md "Scenes").
+import type { PlayerState } from '../../../shared/types';
 import type { Tracer } from '../../beams';
 import type { Vec3 } from '../../mesh';
 import type { Pieces } from '../../render/store';
@@ -12,6 +13,8 @@ export interface Show {
   /** Seconds into the scene, and since the last frame. */
   t: number;
   dt: number;
+  /** Who else the frame draws, the room's own. */
+  others?: readonly PlayerState[];
   tracer?: Pick<Tracer, 'flash' | 'streak' | 'burst'>;
 }
 

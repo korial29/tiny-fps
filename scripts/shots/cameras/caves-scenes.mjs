@@ -1,6 +1,7 @@
 // The caves' two scenes (docs/CAVES.md "Scenes", src/client/caves/cast/), each played from its start.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const latched = { kind: 'latched' };
+const leave = { kind: 'leave', own: true };
 
 export default {
   kind: 'map',
@@ -21,6 +22,10 @@ export default {
     aimed: { ...free([8.4, 4.7, 25.4], [-17, 5, 21.8], 25), scene: latched },
     // `ceiling` from its own camera; the eye here is where he stands.
     over: { ...free([6.6, 10.6, -46], [17, 16, -46]), scene: { kind: 'ceiling', own: true } },
+    // `leave`, his faction's ship going with him, from its own camera.
+    leave: { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'marine' },
+    'leave-krigare': { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'hunter' },
+    'leave-hyoko': { ...free([33.5, 36.5, 41.5], [47, 37, 48]), scene: leave, racks: 'ninja' },
     ledge: { ...free([-5, 5.4, 22.4], [-17.2, 5.1, 22.4], 24), scene: latched },
   },
 };

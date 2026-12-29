@@ -1,7 +1,6 @@
-// `latched` (docs/CAVES.md "Scenes"): the marine across the chasm, the crawler that climbs him and the zombie he gets up as,
+// `latched` (docs/CAVES.md "Scenes"): the marine across the chasm, the crawler that climbs him, until he is the room's own zombie,
 // played as the survival's own are: fighters no room has (ids under zero), their gait, latch, fall and rise the game's.
-import { TICK_HZ } from '../../../shared/constants/core';
-import { DOWN_TICKS } from '../../../shared/constants/guns';
+import { TAKEN } from '../../../shared/caves/data';
 import { ROLE } from '../../../shared/kit';
 import { RISE } from '../../../shared/survival/crawler/data';
 import { MODE } from '../../../shared/types';
@@ -15,10 +14,11 @@ import { axis, mul } from '../../rig';
 import type { Quat } from '../../rig';
 import type { Runner } from '../../soldier/types';
 import { ease, span } from '../../shape/ease';
-import { castKin } from '../../survival/crawler/kin';
+import { castKin, victimOf } from '../../survival/crawler/kin';
+import { leaveBody } from '../../survival/rise/rouse';
 import { brood, landed } from '../../survival/kit';
 import { arms } from '../../weapons/kit';
-import { BOLT, CLIMB, FALLING, GAZE, LEAP, RISEN, RUN, SHOTS, T } from './latched.data';
+import { BOLT, CLIMB, FALLING, GAZE, LEAP, MAN, RUN, SHOTS, T } from './latched.data';
 import { HOST, HOST_LOOK, KIN, LEECH, RISER, hostAt, latchedOn, left, on, pinAt } from './host';
 import { onHim } from './on-him';
 import { through } from './track';
@@ -48,17 +48,12 @@ const leechAt = (t: number, man: PlayerState, to: Vec3): PlayerState | undefined
   return p;
 };
 
-/** The zombie: down in the man's place, up, and at him, off the lip into the chasm. */
+/** The zombie getting up in the man's place: the page's own until it has the room's (shared/room/caves/riser.ts). */
 const riserAt = (t: number): PlayerState | undefined => {
   if (t < T.rise) {
     return undefined;
   }
-  const p = { ...on(RISER, RISEN, t), fists: true, rise: left(T.rise, RISE, t) };
-  // Nothing under him: he goes down limp as he walked, the ragdoll's from there (ragdoll/limp.ts).
-  const u = t - T.off;
-  return u > 0
-    ? { ...p, hp: 0, down: Math.max(1, DOWN_TICKS - Math.floor(u * TICK_HZ)), ground: false }
-    : p;
+  return { ...on(RISER, MAN, t), fists: true, rise: left(T.rise, RISE, t) };
 };
 
 /** Metres a second a second, a body's and a dropped weapon's. */
@@ -68,6 +63,7 @@ const RGB = [1, 1, 1];
 
 export const createLatched = (world: World): Act => {
   castKin(KIN);
+  leaveBody(TAKEN.body, undefined);
   const looks = new Map<number, Choice>([
     [HOST, HOST_LOOK],
     [RISER, HOST_LOOK],
@@ -122,7 +118,12 @@ export const createLatched = (world: World): Act => {
         (1 - ease(span(speed, GAZE.speed[0], GAZE.speed[1])))
       );
     },
-    draw({ v, pieces, eye, t, dt, tracer }) {
+    draw({ v, pieces, eye, t, dt, tracer, others = [] }) {
+      if (others.some(p => victimOf(p.id) === TAKEN.body)) {
+        // The room's own lies there, and is drawn as every other.
+        was = t;
+        return;
+      }
       const man = hostAt(t);
       const c = through(CLIMB, t)[0];
       const spot = () => bones && onHim(bones, man.yaw, c);
@@ -132,6 +133,7 @@ export const createLatched = (world: World): Act => {
       arms.animate(book, crowd, dt, world, undefined, [], undefined, looks);
       const r = book.get(HOST)!;
       r.pin = pinAt(t);
+      leaveBody(TAKEN.body, r.laid);
       fire(man, t, leech, tracer);
       const climbs = t >= T.grab && t < T.latch;
       const horde = hordeOf();

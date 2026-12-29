@@ -1,6 +1,7 @@
 // The caves' scenes on the page (docs/CAVES.md "Scenes"): during a cinematic (caves/state.ts frozen()) his
 // look stays where it was and any key or button skips it; the scene's own clock, its actors (cast/) and what it
 // does to the view.
+import { SCENE_TICKS } from '../../shared/caves/data';
 import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -37,7 +38,9 @@ export const createStage = (caves: CavesState): Stage => {
   const black = bars();
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
-  let on: { scene: number; act: Act; t: number; fov: number } | undefined;
+  let on: { scene: number; act: Act; t: number } | undefined;
+  /** What a scene does to the lens of his own eyes, degrees: it goes on after it, till it is let go. */
+  let gaze = 0;
   const press = (e: Event) => {
     pressed ||= !!held && !(e as KeyboardEvent).repeat;
   };
@@ -66,11 +69,15 @@ export const createStage = (caves: CavesState): Stage => {
           on = undefined;
           black.show(false);
         }
+        gaze *= Math.exp(-LENS * fr.dt);
+        if (Math.abs(gaze) > 0.05) {
+          fr.lens = { ...fr.lens, fov: fr.lens.fov + gaze };
+        }
         return false;
       }
       const at = now.t / TICK_HZ;
       if (on?.scene !== now.scene) {
-        on = { scene: now.scene, act: castOf(scene, world), t: at, fov: 0 };
+        on = { scene: now.scene, act: castOf(scene, world), t: at };
       } else {
         on.t += fr.dt;
         const gap = at - on.t;
@@ -78,19 +85,21 @@ export const createStage = (caves: CavesState): Stage => {
       }
       const { act, t } = on;
       const view = act.view?.(t);
-      black.show(!!view);
+      // Shut again at its end: `leave` stays on what it left behind, under the end screen.
+      black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
         // Seen from outside, but his own body is not drawn (k): it stands under them, still.
         Object.assign(fr, { pov: view.at, view: view.yaw, pitch: view.pitch, third: true, k: 0 });
         fr.spy = undefined;
+        gaze = 0;
         fr.lens = { ...fr.lens, roll: view.roll, fov: view.fov };
         return true;
       }
       if (act.lens && !fr.third && fr.me && !fr.me.down) {
         const { pov, view: yaw, pitch } = fr;
         const to = act.lens(t, { at: pov, yaw, pitch }, Math.hypot(fr.me.vx, fr.me.vz));
-        on.fov += (to - on.fov) * (1 - Math.exp(-LENS * fr.dt));
-        fr.lens = { ...fr.lens, fov: fr.lens.fov + on.fov };
+        gaze += (to - gaze) * (1 - Math.exp(-LENS * fr.dt));
+        fr.lens = { ...fr.lens, fov: fr.lens.fov + gaze };
       }
       return false;
     },

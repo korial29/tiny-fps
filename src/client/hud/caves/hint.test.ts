@@ -16,7 +16,7 @@ import { matchHud } from '../../play/mission';
 import { setLook } from '../../survival/look';
 import { createHud } from '../create';
 import type { Mark } from '../marks';
-import { HELD, HINTS, OBJECTIVE } from './data';
+import { CALLED, HELD, HINTS, OBJECTIVE } from './data';
 import { createCoach } from './hint';
 
 const world = build(cavesWorld());
@@ -31,6 +31,7 @@ const at = (part: Part, over: Partial<CavesWire> = {}): CavesWire => ({
   taken: 0,
   done: 0,
   held: false,
+  called: false,
   scene: -1,
   t: 0,
   diver: 255,
@@ -45,6 +46,7 @@ describe('the caves’ line', () => {
     for (const part of Object.values(PART) as Part[]) {
       expect(coach(at(part), undefined, 0, 'marine')).toBe(OBJECTIVE[part]);
     }
+    expect(coach(at(PART.ASCENT, { called: true }), undefined, 0, 'marine')).toBe(CALLED);
     expect(coach(at(PART.NEST, { held: true }), undefined, 0, 'marine')).toBe(HELD);
   });
 

@@ -195,8 +195,11 @@ export interface Hud {
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)
    * as a scrambled transmission with bad reception (signal.ts), static alone without one.
+   * `words`, what he says, stand beside the screen meanwhile.
    */
-  comm(name: string, team: number, s: number, face?: CanvasImageSource): void;
+  comm(name: string, team: number, s: number, face?: CanvasImageSource, words?: string): void;
+  /** The radio's screen gone at once: a cinematic starts. */
+  hush(): void;
   /**
    * The rover: `act` is what E does now ('drive', 'ride', 'get out', GLORY_ACT which pulses; '' hides the prompt), and
    * `speed` the km/h shown at the wheel, where the gun and the crosshair then hide; undefined off it.

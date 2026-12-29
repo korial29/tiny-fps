@@ -30,6 +30,7 @@ import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { chapterScreen } from './prologue/screens';
+import { callOf } from './caves/call';
 import { exileScreen, promotionScreen } from './caves/screens';
 import type { Rise } from './caves/screens';
 import { GO } from './caves/words';
@@ -318,6 +319,8 @@ export const createConquest = (page: Page) => {
       // The caves have no character screen: his arms are what he finds (docs/CAVES.md).
       cast: !rules.escape,
       goal: rules.escape ? 'escape' : undefined,
+      // His mentor calls him to the ship that takes him out of them.
+      call: rules.escape ? callOf(c.role) : undefined,
       quitNote,
       // The host's room plays the map the page drew from the seed, the very object the client
       // builds from: the local host's library carries no generator (shared/gen/registry.ts).
@@ -333,6 +336,8 @@ export const createConquest = (page: Page) => {
             ),
       ),
     });
+    // Aboard the caves' ship he has won: a page closed while it leaves keeps it.
+    game.on('aboard', () => f.settle(true));
     game.on('end', () => {
       f.settle(wonBy(game), game.stars());
       f.later();

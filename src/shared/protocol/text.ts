@@ -157,6 +157,8 @@ export type ServerText =
    * shooter alone, before a frag it makes, so his HUD and sound tell it. Presentation only.
    */
   | { t: 'head' }
+  /** The caves' prisoner is in the ship's bay: his win counts from now, before the match's end (room/caves.ts). */
+  | { t: 'aboard' }
   /** The match is over: the final captures of red and blue, and every player's result. */
   | {
       t: 'end';

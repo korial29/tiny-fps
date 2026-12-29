@@ -1,5 +1,6 @@
 // The caves' numbers (Rules.escape, docs/CAVES.md; the main session's proposal of 2026-12-28, to tune by
 // the user's play). Metres and host ticks.
+import { RISE } from '../survival/crawler/data';
 import { TICK_HZ } from '../constants/core';
 import type { ClassKey } from '../rank';
 import { ROLE } from '../kit';
@@ -39,13 +40,27 @@ export const BROOD_UP = 10;
 export const CAVES_DOWN = 4;
 
 /**
+ * The marine taken in `latched`: the ticks into the scene at which he starts to rise, from then on a real zombie of the
+ * room (room/caves/riser.ts), at the first place of the scene's `path`, facing `yaw`; how near his place a man
+ * brings that end on at once, metres, and the ticks the scene then lasts, for the page to have him before it lets its own
+ * go. `body` is the id his body goes by in the roster (PlayerInfo.of): nobody's.
+ */
+export const TAKEN = {
+  rise: 8.1 * TICK_HZ,
+  yaw: -1,
+  near: 6,
+  over: TICK_HZ / 4,
+  body: -34,
+} as const;
+
+/**
  * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.
- * `latched` goes on until the risen man has sunk down the chasm (2026-12-29); a man running by does not get to
- * his ledge before.
+ * `latched` goes on until the risen man is up.
  */
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
-  latched: 15 * TICK_HZ,
+  latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
+  leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;
 

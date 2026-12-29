@@ -1,6 +1,6 @@
 // The caves' bytes in a snapshot (caves/, Rules.escape), the frame's last ones, in a room that plays them
 // alone: every other game's frame has none and keeps its bytes. The part (3 bits) over the weapons found
-// (2 bits) and whether an ambush holds the way on, the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
+// (2 bits), whether an ambush holds the way on and whether the ship has called him (a bit each), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
 // over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), then CAVES: no other section ends a frame with it at this length (the
 // infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes).
 import type { CavesWire } from '../caves/state';
@@ -20,7 +20,7 @@ export const cavesAt = (v: DataView, n: number): number =>
 /** Writes Snapshot.caves at the frame's end. */
 export const writeCaves = (v: DataView, s: CavesWire): void => {
   const o = v.byteLength - SNAP_CAVES;
-  v.setUint8(o, s.part | (s.found << 3) | (+s.held << 5));
+  v.setUint8(o, s.part | (s.found << 3) | (+s.held << 5) | (+s.called << 6));
   v.setUint8(o + 1, s.scene + 1);
   v.setUint16(o + 2, s.t);
   v.setUint32(o + 4, s.taken);
@@ -35,13 +35,14 @@ export const readCaves = (v: DataView): CavesWire | null => {
   const o = v.byteLength - SNAP_CAVES;
   const head = v.getUint8(o);
   const part = head & 7;
-  if (part > PART.ASCENT || head > 63) {
+  if (part > PART.ASCENT || head > 127) {
     return null;
   }
   return {
     part: part as Part,
     found: (head >> 3) & 3,
-    held: head > 31,
+    held: (head & 32) > 0,
+    called: (head & 64) > 0,
     scene: v.getUint8(o + 1) - 1,
     t: v.getUint16(o + 2),
     taken: v.getUint32(o + 4),

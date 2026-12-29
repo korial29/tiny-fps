@@ -35,8 +35,8 @@ export const createTally = () => {
         slain,
       };
     },
-    /** Takes a message; returns the event it makes ('frag' or 'end'), if any. */
-    take(m: ServerText | null): 'frag' | 'end' | undefined {
+    /** Takes a message; returns the event it makes ('frag', 'aboard' or 'end'), if any. */
+    take(m: ServerText | null): 'frag' | 'aboard' | 'end' | undefined {
       if (m?.t == 'roster') {
         frags.set(m.frags);
         you = m.you;
@@ -51,6 +51,8 @@ export const createTally = () => {
         }
         slain ||= m.by === you && !!players.find(p => p.id == m.who)?.nemesis;
         return 'frag';
+      } else if (m?.t == 'aboard') {
+        return 'aboard';
       } else if (m?.t == 'end') {
         const { score, players, top, wave, lost, win } = m;
         result = {

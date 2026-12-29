@@ -3,7 +3,16 @@
 import { describe, expect, it } from 'vitest';
 import { CAVES, LAIRS, act, ambush, caves, die, lie, walk } from '../../../test/caves';
 import { ARENA, input, join, peer, roster, ticks } from '../../../test/room';
-import { BROOD_UP, CAVES_FIELD, CAVES_RANK, FOUND, SCENE_TICKS, SKIP_AFTER } from '../caves/data';
+import {
+  AT_ONCE,
+  BROOD_UP,
+  CAVES_FIELD,
+  CAVES_RANK,
+  FOUND,
+  HEAL,
+  SCENE_TICKS,
+  SKIP_AFTER,
+} from '../caves/data';
 import { gatesOf } from '../caves/state';
 import { PART } from '../caves/types';
 import type { SceneDef } from '../caves/types';
@@ -11,6 +20,7 @@ import { TICK_HZ } from '../constants/core';
 import { ROLE, kitOf } from '../kit';
 import { encodeSnapshot } from '../protocol/encode';
 import { decodeSnapshot } from '../protocol/decode';
+import { classOf } from '../rank';
 import { Room } from '../room';
 import { XENO_ROT } from '../survival';
 import { LATCH_HP, ZOMBIE_NAME } from '../survival/crawler/data';
@@ -111,7 +121,7 @@ describe('caves: what he has', () => {
       walk(room, man, 15);
       expect([life, man.state.ammo]).toEqual([life, full.ammo]);
       walk(room, man, 11);
-      expect(man.state.hp).toBe(4);
+      expect(man.state.hp).toBe(Math.min(full.hp, 2 + HEAL));
       expect(room.world.caves!.taken).toBe(0b110);
       spend();
       walk(room, man, 15);
@@ -199,7 +209,7 @@ describe('caves: the room', () => {
     const { room, man } = caves({ ambushes: [ambush()], exit: CAVES.parts[5].enter });
     walk(room, man, 34);
     walk(room, man, 30);
-    expect(up(room)).toHaveLength(3);
+    expect(up(room)).toHaveLength(AT_ONCE.marine.xeno);
     walk(room, man, -30);
     walk(room, man, -30);
     expect(room.ctf.over).toBe(true);
@@ -214,7 +224,7 @@ describe('caves: the room', () => {
 
 describe('caves: the ambushes', () => {
   it('springs each once, when he steps into its zone', () => {
-    const { room, conn, man } = caves({ ambushes: [ambush()] });
+    const { room, conn, man } = caves({ ambushes: [ambush({ kind: 'crawler' })] });
     walk(room, man, 38);
     expect(brood(room)).toHaveLength(0);
     walk(room, man, 30);
@@ -288,25 +298,42 @@ describe('caves: the ambushes', () => {
     expect([killed, room.world.caves!.done]).toEqual([20, 3]);
   });
 
+  it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])(
+    'sends class %i its AT_ONCE of a kind, the next as one falls',
+    role => {
+      const { room, man } = caves({ ambushes: [ambush({ count: 6 })] }, role);
+      const most = AT_ONCE[classOf(room.kit(man))].xeno;
+      walk(room, man, 30);
+      ticks(room, 30);
+      expect(up(room)).toHaveLength(most);
+      slay(room, [up(room)[0]]);
+      act(room, man);
+      expect([up(room).length, room.ctf.caves!.runs[0].sent]).toEqual([most, most + 1]);
+    },
+  );
+
   it('starts the unfinished one afresh after a death, and leaves the finished one so', () => {
-    const l = [ambush({ count: 2 }), ambush({ on: CAVES.parts[1].enter!, part: 1, count: 4 })];
+    const l = [
+      ambush({ count: 2 }),
+      ambush({ on: CAVES.parts[1].enter!, part: 1, kind: 'crawler' }),
+    ];
     const { room, man } = caves({ ambushes: l });
     walk(room, man, 30);
     slay(room);
     walk(room, man, 25);
     expect(room.world.caves).toMatchObject({ part: 1, done: 1 });
-    expect(up(room)).toHaveLength(4);
+    expect(up(room)).toHaveLength(3);
     slay(room, up(room).slice(1));
     room.harm(man, Infinity);
     lie(room, man);
     act(room, man);
     // Back before its zone at z = 27: in it, the whole of it comes again, all new.
-    expect(room.ctf.caves!.runs[1].sent).toBe(4);
-    expect(up(room)).toHaveLength(4);
+    expect(room.ctf.caves!.runs[1].sent).toBe(3);
+    expect(up(room)).toHaveLength(3);
     expect(room.world.caves!.done).toBe(1);
     walk(room, man, 30);
     expect(room.ctf.caves!.runs[0].sent).toBe(2);
-    expect(up(room)).toHaveLength(4);
+    expect(up(room)).toHaveLength(3);
   });
 
   it('is over for good once he left it behind and died', () => {

@@ -29,6 +29,8 @@ export class Caves {
   public owner = new Map<number, number>();
   /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), by id. */
   public waiting = new Set<number>();
+  /** Since when each of the brood is out of his sight, a tick, by id (room/caves/lost.ts). */
+  public lost = new Map<number, number>();
   /** The marine of `latched` risen (room/caves/riser.ts): his zombie's id, NOBODY once it was put down, undefined before. */
   public riser?: number;
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
@@ -72,6 +74,7 @@ export class Caves {
   public forget(): void {
     this.owner.clear();
     this.waiting.clear();
+    this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }

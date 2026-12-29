@@ -9,7 +9,7 @@ import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
 import { bayOf, insideOf } from './ship';
 import { PART } from './types';
-import type { CavesDef, Lair, Vec3, Zone } from './types';
+import type { Ambush, CavesDef, Lair, Vec3, Zone } from './types';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const floor = (x: number, y: number, z: number, yaw: number): Lair => ({
@@ -33,6 +33,27 @@ const GATE: Zone = { min: [-17.1, 17, 2.6], max: [-16.4, 19.8, 5.4] };
 
 /** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 31 m off. */
 const SHIP: CavesDef['ship'] = { at: [47, 35, 48], yaw: E };
+
+/**
+ * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
+ * has beaten stay so after a death. Each starts from the lair after the last one's.
+ */
+const waves = ({
+  waves: counts,
+  lairs,
+  ...fight
+}: Omit<Ambush, 'count'> & { waves: number[] }): Ambush[] => {
+  let from = 0;
+  return counts.map(count => {
+    const k = from % lairs.length;
+    from += count;
+    return {
+      ...fight,
+      count,
+      lairs: [...lairs.slice(k), ...lairs.slice(0, k)],
+    };
+  });
+};
 
 export const CAVES_PLACES: CavesDef = {
   parts: [
@@ -77,145 +98,171 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'second', at: [15, 3.25, 11], yaw: 0.3 },
     // His comrade's, on the ledge.
     { kind: 'ammo', at: [-19.6, 4, 24.4], yaw: -0.8 },
-    { kind: 'ammo', at: [-20.4, 5, -9.4], yaw: W },
+    { kind: 'health', at: [-20.4, 5, -9.4], yaw: W },
     { kind: 'health', at: [-22.4, 0, -31], yaw: 0.6 },
     { kind: 'ammo', at: [-14, 5.5, -36.4], yaw: 2 },
     { kind: 'health', at: [-12.8, 7.25, -50.6], yaw: N },
     { kind: 'ammo', at: [1.6, 8.75, -47.4], yaw: 1 },
     { kind: 'ammo', at: [12.4, 9, -39], yaw: 1.2 },
     // The lost squad's camp.
-    { kind: 'ammo', at: [-9.6, 17, -2.4], yaw: 2.2 },
-    { kind: 'health', at: [-3, 17, 9], yaw: 0.3 },
-    { kind: 'ammo', at: [-27.8, 19, 34.4], yaw: -0.6 },
-    { kind: 'health', at: [11.6, 20, 32.4], yaw: 1.4 },
+    { kind: 'health', at: [-9.6, 17, -2.4], yaw: 2.2 },
+    { kind: 'ammo', at: [-3, 17, 9], yaw: 0.3 },
+    { kind: 'health', at: [-27.8, 19, 34.4], yaw: -0.6 },
+    { kind: 'ammo', at: [11.6, 20, 32.4], yaw: 1.4 },
     { kind: 'ammo', at: [19.2, 27, 30], yaw: S },
-    { kind: 'ammo', at: [-11, 34.25, 31.4], yaw: 2.6 },
+    { kind: 'health', at: [-11, 34.25, 31.4], yaw: 2.6 },
   ],
   ambushes: [
     // PIT: two crawlers up the tunnel, the pistol just in hand.
-    {
+    ...waves({
       part: PART.PIT,
       on: { min: [-6.6, 0, 43], max: [-3.4, 4, 49] },
       kind: 'crawler',
-      count: 2,
+      waves: [4],
       every: 1.5,
       lairs: [floor(10, 1, 51.4, W), floor(12, 1, 52.6, W)],
-    },
+    }),
     // TUNNELS: three more past a pinch; the first two xenomorphs, off a ceiling and a wall.
-    {
+    ...waves({
       part: PART.TUNNELS,
       on: { min: [14.4, 1, 42], max: [18, 6, 50] },
       kind: 'crawler',
-      count: 3,
+      waves: [4, 4],
       every: 1,
       lairs: [floor(24.4, 1.75, 36.6, N), floor(23, 2, 34, N)],
-    },
-    {
+    }),
+    // Round the chasm, out of the pinch: the second weapon has something to do.
+    ...waves({
+      part: PART.TUNNELS,
+      on: { min: [1.4, 3.4, 1], max: [5.4, 9, 7] },
+      kind: 'crawler',
+      waves: [4, 3],
+      every: 1,
+      lairs: [floor(-14, 4, 12, E), floor(-9, 4, 10, E)],
+    }),
+    ...waves({
       part: PART.TUNNELS,
       on: { min: [-28.4, 4, 15.4], max: [-23.6, 9, 21] },
       kind: 'xeno',
-      count: 2,
-      every: 2.5,
-      lairs: [roof(-29.75, 13, 6.25, S), wall(-22.6, 9.5, 0.9, N)],
-    },
+      waves: [1, 1],
+      every: 2,
+      lairs: [wall(-22.6, 9.5, 0.9, N), roof(-29.75, 13, 6.25, S)],
+    }),
     // RIVER: off both walls while he leaps from stone to stone, then over the far bank.
-    {
+    ...waves({
       part: PART.RIVER,
       on: { min: [-29, -1, -20], max: [-5, 10, -14.6] },
       kind: 'xeno',
-      count: 4,
-      every: 2,
+      waves: [2, 2],
+      every: 1.5,
       lairs: [
         wall(-29.1, 13, -20.6, W),
         wall(-4.9, 13, -26.2, E),
         wall(-29.1, 13, -29.2, W),
         roof(-5.75, 16, -26.25, W),
       ],
-    },
-    {
+    }),
+    ...waves({
       part: PART.RIVER,
       on: { min: [-25, 4.6, -37], max: [-9, 11, -31.6] },
       kind: 'xeno',
-      count: 3,
-      every: 2.5,
+      waves: [2, 1],
+      every: 1.5,
       lairs: [floor(-24.6, 6.5, -51.6, S), wall(-5.4, 13, -32.6, E), wall(-29.1, 13, -29.2, W)],
-    },
+    }),
     // CRYSTALS: those of the scene drop all round him; then three over the gallery.
-    {
+    ...waves({
       part: PART.CRYSTALS,
       on: { min: [7.4, 8, -53], max: [13, 14, -36] },
       kind: 'xeno',
-      count: 6,
-      every: 2,
+      waves: [2, 2, 2, 2],
+      every: 1.5,
       lairs: [
         roof(23.25, 28, -49.75, W),
         roof(9.25, 28, -34.75, N),
         roof(16.25, 28, -51.75, W),
         roof(26.25, 28, -41.75, W),
       ],
-    },
-    {
+    }),
+    ...waves({
       part: PART.CRYSTALS,
       on: { min: [24.6, 11, -45], max: [31, 17, -38.6] },
       kind: 'xeno',
-      count: 3,
-      every: 2,
+      waves: [2, 2],
+      every: 1.5,
       lairs: [roof(23.25, 25, -28, N), wall(31.6, 23.5, -35.2, E), floor(12.4, 15.75, -15.4, E)],
-    },
+    }),
+    // Between the gallery and the nest.
+    ...waves({
+      part: PART.CRYSTALS,
+      on: { min: [18, 14.6, -25.4], max: [24, 20, -21.6] },
+      kind: 'crawler',
+      waves: [4],
+      every: 1,
+      lairs: [floor(10, 16, -15, E), floor(9, 16, -14, E)],
+    }),
     // NEST: the spiders out of their holes, then the squad they ride. The way on waits for the last of both.
-    {
+    ...waves({
       part: PART.NEST,
       on: { min: [-2, 16, -10], max: [5.6, 22, 14] },
       kind: 'crawler',
-      count: 7,
-      every: 0.8,
+      waves: [4, 3],
+      every: 1.5,
       lairs: [floor(-9, 17, -13.2, E), floor(-3.6, 17, 17, E)],
       hold: true,
       gate: GATE,
-    },
-    {
+    }),
+    ...waves({
       part: PART.NEST,
       on: { min: [-16, 16, -10], max: [-6, 22, 14] },
       kind: 'zombie',
-      count: 3,
+      waves: [2, 2],
       every: 1.5,
       lairs: [floor(-14.2, 17, -12.6, W), floor(-15.2, 17, -12, W)],
       hold: true,
       gate: GATE,
-    },
+    }),
     // ASCENT: the great shaft's floor, its ledge half way, then the last bend before the light. He may run.
-    {
+    ...waves({
+      part: PART.ASCENT,
+      on: { min: [-31, 17, 13.6], max: [-25, 23, 18] },
+      kind: 'crawler',
+      waves: [4, 4],
+      every: 1,
+      lairs: [floor(-26, 19, 33, N), floor(-27, 19, 32.5, N)],
+    }),
+    ...waves({
       part: PART.ASCENT,
       on: { min: [0.6, 19, 26], max: [6, 25, 40] },
       kind: 'crawler',
-      count: 4,
-      every: 1.2,
+      waves: [3],
+      every: 1,
       lairs: [floor(25, 20, 37.4, N), floor(16.4, 20, 14.8, S)],
-    },
-    {
+    }),
+    ...waves({
       part: PART.ASCENT,
       on: { min: [6, 21.6, 36.4], max: [12, 28, 43] },
       kind: 'xeno',
-      count: 3,
-      every: 3,
+      waves: [1],
+      every: 2,
       lairs: [wall(23.6, 37.5, 25.2, E), roof(4.25, 42, 22.25, S)],
-    },
-    {
+    }),
+    ...waves({
       part: PART.ASCENT,
       on: { min: [13, 27, 18], max: [21.6, 33, 26] },
       kind: 'xeno',
-      count: 3,
+      waves: [1, 1],
       every: 2,
-      lairs: [roof(4.25, 42, 22.25, S), roof(13.25, 40, 42.25, S)],
-    },
-    {
+      lairs: [roof(13.25, 40, 42.25, S), roof(20.25, 44, 43.25, S)],
+    }),
+    ...waves({
       part: PART.ASCENT,
       on: { min: [-8.4, 33, 22], max: [-3.4, 39, 28] },
       kind: 'xeno',
-      count: 2,
+      waves: [2],
       every: 2,
       lairs: [roof(-13.75, 41.5, 32.25, N), floor(-9.6, 34.75, 42.6, N)],
-    },
+    }),
   ],
   scenes: [
     {

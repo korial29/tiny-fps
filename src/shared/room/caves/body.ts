@@ -1,22 +1,35 @@
 // The bodies of the caves' brood (docs/CAVES.md): who of it is in the room, and one more brought in, whatever it is.
 import { Bot } from '../../bot';
 import { Stalk } from '../../bot/caves/stalk';
-import { CAVES_SKILL, SQUAD } from '../../caves/data';
+import { AT_ONCE, BROOD_UP, CAVES_SKILL, SQUAD } from '../../caves/data';
 import type { Ambush, Lair } from '../../caves/types';
 import { TICK_HZ } from '../../constants/core';
+import { classOf } from '../../rank';
 import { respawn } from '../../physics';
 import type { Room } from '../../room';
 import { NEUTRAL_COLOR, XENOS, XENO_ROT } from '../../survival';
 import { KIND, RISE, ZOMBIE_NAME } from '../../survival/crawler/data';
+import { isCrawler, isZombie } from '../../survival/crawler/kits';
 import { unmask } from '../../survival/crawler/zombie';
 import type { Player } from '../shared';
-import { settle } from './lairs';
+import { settle, waiting } from './lairs';
 
 export const broodOf = (room: Room): Player[] =>
   room.players().filter(p => p.bot && p.info.team === XENOS);
 
 /** Whether it still fights, or waits to rise in a body. */
 export const alive = (p: Player): boolean => !p.state.down || !!p.grave;
+
+const kindOf = ({ info }: Player): Ambush['kind'] =>
+  isCrawler(info) ? 'crawler' : isZombie(info) ? 'zombie' : 'xeno';
+
+/** Whether one more of `kind` may go after him: under BROOD_UP out of their lairs, and his class's AT_ONCE of it. */
+export const spare = (room: Room, kind: Ambush['kind']): boolean => {
+  const up = broodOf(room).filter(p => alive(p) && !waiting(room, p));
+  const [man] = room.humans();
+  const most = AT_ONCE[man ? classOf(room.kit(man)) : 'marine'][kind];
+  return up.length < BROOD_UP && up.filter(p => kindOf(p) === kind).length < most;
+};
 
 /** A body for one more of the brood: a new one, else the longest fallen whose acid is gone; none while the room is full. */
 const bodyFor = (room: Room): Player | undefined => {

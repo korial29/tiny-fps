@@ -2,6 +2,7 @@
 // wakes it, the fights apart, and the brood's ways to him over the bots' mesh.
 import { describe, expect, it } from 'vitest';
 import { PLAYER_H, PLAYER_R } from '../constants/core';
+import { AT_ONCE, BROOD_UP, CAVES_FIELD, LAIN } from './data';
 import { CAVES } from './level';
 import { carving, spanAt } from './layout';
 import { CAVES_PLACES } from './places';
@@ -130,7 +131,8 @@ describe('the caves: the places', () => {
 
   it('shuts the nest: nobody goes round its fights’ zones nor their gate', () => {
     const held = ambushes.filter(a => a.hold);
-    expect(held.map(a => a.part)).toEqual([PART.NEST, PART.NEST]);
+    expect(new Set(held.map(a => a.kind))).toEqual(new Set(['crawler', 'zombie']));
+    expect(held.every(a => a.part === PART.NEST)).toBe(true);
     const door = parts[PART.ASCENT].back;
     for (const { on, gate } of held) {
       const { min, max } = gate!;
@@ -180,12 +182,11 @@ describe('the caves: the places', () => {
     }
   });
 
-  it('brings ten at once at most, of any two fights that can overlap', () => {
-    const zones = ambushes.map(a => ({ n: a.count, run: WAY[entry(a.on)].run }));
-    for (const a of zones) {
-      const near = zones.filter(b => b.run >= a.run && b.run - a.run < 18);
-      expect(near.reduce((n, b) => n + b.n, 0)).toBeLessThanOrEqual(10);
+  it('leaves room for those that wait and for the fallen beside all that go after him', () => {
+    for (const most of Object.values(AT_ONCE)) {
+      expect(Math.max(...Object.values(most))).toBeLessThanOrEqual(BROOD_UP);
     }
+    expect(1 + BROOD_UP + LAIN.MOST).toBeLessThan(CAVES_FIELD);
   });
 
   it('leaves a calm of 25 m of his way at least before each part’s first fight', () => {

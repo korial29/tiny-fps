@@ -1,7 +1,7 @@
 // The caves' brood on the walls and the ceiling, in the room (docs/CAVES.md "Walls and ceiling"): its lairs, its
 // turns, the warning his page has before each drop, what a drop costs, and the body the hits meet up there.
 import { describe, expect, it } from 'vitest';
-import { act, ambush, caves, walk } from '../../../../test/caves';
+import { LAIRS, act, ambush, caves, walk } from '../../../../test/caves';
 import { snap } from '../../../../test/room';
 import type { Peer } from '../../../../test/room';
 import { strike } from '../../blade';
@@ -23,6 +23,7 @@ import { burstOf } from '../../survival/limbs';
 import { KEY, LIMB, MODE, NOBODY, SIDE } from '../../types';
 import type { PlayerState } from '../../types';
 import type { Player } from '../shared';
+import { enter } from './body';
 
 type Vec3 = [number, number, number];
 const WALL: Lair = { at: [45.6, 4, 34], yaw: -Math.PI / 2, on: 'wall' };
@@ -43,7 +44,7 @@ const later = (room: Room, man: Player, n: number, keys = 0): void => {
 
 describe('caves: the lairs on the wall and the ceiling', () => {
   it('hold their xenomorphs still until he steps into the zone', () => {
-    const { room, man } = caves({ ambushes: [ambush({ lairs: [ROOF, WALL], count: 3 })] });
+    const { room, man } = caves({ ambushes: [ambush({ lairs: [ROOF, WALL], count: 2 })] });
     by(room, man, 40);
     later(room, man, 10);
     const [c, w] = up(room);
@@ -63,7 +64,7 @@ describe('caves: the lairs on the wall and the ceiling', () => {
     // Within the leap of the one on the wall.
     man.state.x = 41;
     later(room, man, 3 * TICK_HZ);
-    expect(room.ctf.caves!.runs[0]).toMatchObject({ on: true, sent: 3 });
+    expect(room.ctf.caves!.runs[0]).toMatchObject({ on: true, sent: 2 });
     expect(place(c.state)).not.toEqual(at[0]);
     expect(place(w.state)).not.toEqual(at[1]);
   });
@@ -154,8 +155,14 @@ const fight = (room: Room, conn: Peer, man: Player, secs: number): Fight => {
 };
 
 describe('caves: a fight', () => {
-  const { room, conn, man } = caves({ ambushes: [ambush({ count: 9, every: 0 })] });
+  const { room, conn, man } = caves({ ambushes: [ambush({ count: 2 })] });
   by(room, man, 31);
+  act(room, man);
+  // Nine of them, whatever the ambushes let go after him at once (AT_ONCE).
+  for (let k = up(room).length; k < 9; k++) {
+    enter(room, 'xeno', LAIRS[k % LAIRS.length], 0);
+  }
+  room.roster();
   const blows: { hp: number; air: boolean }[] = [];
   const harm = room.harm.bind(room);
   room.harm = (foe, hp, who, ...rest) => {

@@ -64,22 +64,29 @@ export const settle = (
 /** Whether `p` waits in its lair: it does not think, nor move. */
 export const waiting = (room: Room, p: Player): boolean => !!room.ctf.caves?.waiting.has(p.info.id);
 
+const hurt = (room: Room, p: Player): boolean => !!p.state.down || p.state.hp < room.kit(p).hp;
+
 /** Whether one that waits for ambush `i` is hurt: the ambush starts wherever he is. */
 export const roused = (room: Room, caves: Caves, i: number): boolean =>
   room
     .players()
-    .some(
-      p =>
-        caves.waiting.has(p.info.id) &&
-        caves.owner.get(p.info.id) === i &&
-        (!!p.state.down || p.state.hp < room.kit(p).hp),
-    );
+    .some(p => caves.waiting.has(p.info.id) && caves.owner.get(p.info.id) === i && hurt(room, p));
 
-/** Ambush `i` starts: its own wait no more. */
+/** One more of ambush `i`, under way, waits no more, if any did. */
 export const wake = (caves: Caves, i: number): void => {
   for (const id of caves.waiting) {
     if (caves.owner.get(id) === i) {
       caves.waiting.delete(id);
+      return;
+    }
+  }
+};
+
+/** Those hurt in their lairs wait no more, their ambush full or not. */
+export const sting = (room: Room, caves: Caves): void => {
+  for (const p of room.players()) {
+    if (caves.waiting.has(p.info.id) && hurt(room, p)) {
+      caves.waiting.delete(p.info.id);
     }
   }
 };

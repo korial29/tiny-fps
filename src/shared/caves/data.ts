@@ -5,7 +5,7 @@ import { TICK_HZ } from '../constants/core';
 import type { ClassKey } from '../rank';
 import { ROLE } from '../kit';
 import type { PlayerInfo } from '../types';
-import type { Find, SceneDef } from './types';
+import type { Ambush, Find, SceneDef } from './types';
 
 /** The arena it is played on (WorldDef.caves), its key in mapOf() (maps.ts). */
 export const CAVES_MAP = 'caves';
@@ -27,14 +27,29 @@ export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]
   xeno: { first: [], second: [] },
 };
 
+/** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
+export const HEAL = 6;
 /** Metres round a find where he takes it. */
 export const FIND_R = 1.2;
 
 /** The brood's level (Rules.botSkill). */
 export const CAVES_SKILL = 1;
-/** Players the room holds at most, he and the fallen counted, and of the brood up at once. */
+/** Players the room holds at most, he and the fallen counted, and of the brood after him at once. */
 export const CAVES_FIELD = 15;
-export const BROOD_UP = 10;
+export const BROOD_UP = 5;
+/**
+ * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
+ * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
+ * death each time). The marine's rifle holds off two; a blade and a slow harpoon take them one by one.
+ */
+type AtOnce = Readonly<Record<Ambush['kind'], number>>;
+export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
+  marine: { xeno: 2, crawler: 3, zombie: 2 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2 },
+  // Nobody plays one here (FIND_ARMS).
+  xeno: { xeno: 2, crawler: 3, zombie: 2 },
+};
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
 export const CAVES_DOWN = 4;
@@ -80,3 +95,8 @@ export const SQUAD: readonly Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>
 export const ALOFT = { SHARE: 1 / 3, WARN: TICK_HZ / 2, GAP: 1.5 * TICK_HZ };
 /** Those that wait still in the lairs of ambushes yet to start: how many at once, and how near he is, metres. */
 export const LAIN = { MOST: 4, NEAR: 45 };
+/**
+ * One of the brood he has not had in sight for TICKS is lost (room/caves/lost.ts): it comes out of a lair at least NEAR
+ * metres off when his way waits for its death (Ambush.hold), and is gone when it does not. Looked at every EVERY ticks.
+ */
+export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15, NEAR: 7 };

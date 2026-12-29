@@ -1,11 +1,10 @@
 // The exile's own steps (docs/CAVES.md): what he walks onto and the part he comes to, one call a step of his
 // in gun.ts, the same on the host and in his page's prediction; and what he comes back with.
-import { PACK_HP } from '../constants/guns';
 import { within } from '../gun/maths';
 import type { Kit } from '../kit';
 import { arm, classOf, refill } from '../rank';
 import type { PlayerState } from '../types';
-import { FIND_ARMS, FIND_R, FOUND, FOUND_RANK } from './data';
+import { FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL } from './data';
 import type { WeaponFind } from './data';
 import { has, inZone, plus, shut } from './state';
 import type { CavesState } from './state';
@@ -22,7 +21,7 @@ const pack = (p: PlayerState, kit: Kit, kind: Find['kind']): boolean => {
   if (p.hp >= kit.hp) {
     return false;
   }
-  p.hp = Math.min(kit.hp, p.hp + PACK_HP);
+  p.hp = Math.min(kit.hp, p.hp + HEAL);
   return true;
 };
 

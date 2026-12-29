@@ -1,7 +1,7 @@
 // The caves in the room (Rules.escape, caves/, docs/CAVES.md): the ambushes that bring the brood in place of
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
-import { BROOD_UP, SCENE_TICKS, SKIP_AFTER } from '../caves/data';
+import { SCENE_TICKS, SKIP_AFTER } from '../caves/data';
 import { frozen, has, inZone, plus } from '../caves/state';
 import { PART } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
@@ -10,8 +10,9 @@ import { isZombie } from '../survival/crawler/kits';
 import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
-import { alive, broodOf, enter } from './caves/body';
-import { roused, vacant, wake } from './caves/lairs';
+import { alive, broodOf, enter, spare } from './caves/body';
+import { roused, sting, vacant, wake } from './caves/lairs';
+import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
 import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
@@ -150,7 +151,6 @@ const spring = (room: Room, man: PlayerState): void => {
     }
     if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
       Object.assign(run, { on: true, sent: 0, next: room.ticks });
-      wake(caves, i);
     }
     if (!run.on) {
       const k = a.part <= state.part ? vacant(caves, i, man) : -1;
@@ -164,22 +164,24 @@ const spring = (room: Room, man: PlayerState): void => {
       }
       return;
     }
-    while (run.sent < a.count) {
-      // One that waited there is in already.
-      if (!has(run.early, run.sent)) {
-        const free = broodOf(room).filter(alive).length < BROOD_UP;
-        if (room.ticks < run.next || !free || !bring(room, i, run.sent)) {
+    while (run.sent < a.count && room.ticks >= run.next && spare(room, a.kind)) {
+      // One that waits there is in already: it leaves its lair in its turn, if a shot has not brought it out.
+      if (has(run.early, run.sent)) {
+        wake(caves, i);
+      } else {
+        if (!bring(room, i, run.sent)) {
           break;
         }
-        run.next = room.ticks + Math.round(a.every * TICK_HZ);
         came = true;
       }
+      run.next = room.ticks + Math.round(a.every * TICK_HZ);
       run.sent++;
     }
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
     }
   });
+  sting(room, caves);
   state.held = runs.some((r, i) => r.on && !!state.def.ambushes[i].hold && !has(state.done, i));
   if (came) {
     room.roster();
@@ -258,6 +260,11 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   }
   // A cinematic comes before what it shows.
   if (!frozen(state)) {
+    const gone = stray(room, man.state);
+    if (gone.length) {
+      dismiss(room, gone);
+      room.roster();
+    }
     spring(room, man.state);
   }
 };

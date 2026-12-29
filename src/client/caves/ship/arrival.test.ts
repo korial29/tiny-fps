@@ -10,7 +10,8 @@ import { build, hidden } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { arriveAt, createSince, washOf } from './arrival';
 import { LANDS } from './arrival.data';
-import { SPIN, STANDS } from './flight.data';
+import { mannerOf } from './flight';
+import { SPIN } from './flight.data';
 
 const { ship } = CAVES.caves!;
 const w = build(CAVES);
@@ -31,8 +32,9 @@ const FACTIONS = [
 describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
   const at = (s: number) => arriveAt(ship, s, role);
   const high = (s: number) => at(s).berth.at[1] - ship.at[1];
+  const { stands } = mannerOf(role);
 
-  it('comes down all the way: high over the trees, then on its skids at the touch', () => {
+  it('comes down all the way: high over the trees, then on its feet at the touch', () => {
     expect(high(0.5)).toBeGreaterThan(45);
     expect(high(1.5)).toBeGreaterThan(20);
     expect(high(3)).toBeGreaterThan(5);
@@ -56,7 +58,7 @@ describe.each(FACTIONS)('the %s ship’s landing', (_, role) => {
       const [a, b] = [at(s).berth, at(s + H).berth];
       if (s < LANDS.touch) {
         const low =
-          STANDS.x * Math.sin(Math.abs(a.roll!)) + STANDS.z * Math.sin(Math.abs(a.pitch!));
+          stands.x * Math.sin(Math.abs(a.roll!)) + stands.z * Math.sin(Math.abs(a.pitch!));
         expect(high(s) - low).toBeGreaterThan(-0.06);
       }
       for (const [k, most] of [

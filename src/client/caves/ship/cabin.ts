@@ -2,8 +2,8 @@
 // harnesses, a door at the far end, a lamp under the ceiling that lights it all.
 import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { CABIN, MOUTH, RAMP } from './data';
-import { beam, block, lathed, lit, paired, quads, toned } from './kit';
+import { CABIN, RAMP } from './data';
+import { beam, block, lit, paired, quads, toned } from './kit';
 import type { Coat } from './kit';
 
 export interface CabinLook {
@@ -122,41 +122,5 @@ export const cabin = (out: number[], look: CabinLook) => {
     );
     const day = 0.95 - 0.55 * deep;
     return [r, g, b].map(c => day + 0.42 * near * c);
-  });
-};
-
-/** The mouth's frame, round the opening on the stern's face, the sill left to the ramp's hinge. */
-export const mouthFrame = (out: number[], z: number, frame: Coat, hinge: Coat, w = 0.16) => {
-  const [x, top] = [MOUTH[0] + 0.02, MOUTH[1]];
-  beam(
-    out,
-    [
-      [-x, RAMP.y + 0.02, z],
-      [-x, top - 0.16, z],
-      [-x + 0.18, top + 0.02, z],
-      [x - 0.18, top + 0.02, z],
-      [x, top - 0.16, z],
-      [x, RAMP.y + 0.02, z],
-    ],
-    [w, 0.12],
-    frame,
-    { up: [0, 0, 1] },
-  );
-  paired(out, o => {
-    for (const s of [0.2, 0.75]) {
-      lathed(
-        o,
-        [
-          [0, 0],
-          [0.075, 0],
-          [0.075, 0.3],
-          [0, 0.3],
-        ],
-        8,
-        [s, RAMP.y - 0.06, RAMP.z + 0.02],
-        [1, 0, 0],
-        hinge,
-      );
-    }
   });
 };

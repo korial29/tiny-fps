@@ -1,5 +1,5 @@
 // The ship coming for him, at any moment since the call (arrival.data.ts): over the jungle, braking nose up, round over the
-// clearing, down on its skids, its ramp. As in its leaving (flight.ts) its way is drawn and its hull follows its engines late.
+// clearing, down on its feet, its ramp. As in its leaving (flight.ts) its way is drawn and its hull follows its engines late.
 import type { CavesWire } from '../../../shared/caves/state';
 import type { CavesDef } from '../../../shared/caves/types';
 import { ROLE } from '../../../shared/kit';
@@ -13,14 +13,16 @@ import {
   FOLLOW,
   HOVER,
   LANDS,
+  LEGS_BEAR,
+  LEGS_OUT,
   LEVELS,
   POWER,
   RAMP_FALLS,
   SMOOTH,
 } from './arrival.data';
 import type { Arrival } from './arrival.data';
-import { mannerOf, off, pushAt, unrest } from './flight';
-import { SPIN, STANDS } from './flight.data';
+import { mannerOf, off, offStand, pushAt, unrest } from './flight';
+import { SPIN } from './flight.data';
 import type { Berth, Motion } from './index';
 import { blownBy } from './wash';
 
@@ -116,24 +118,31 @@ export const arriveAt = (
     shake * unrest(7.1 * s, 2.9) +
     leans * (hull.bank * Math.tanh(was.right / 20) - a.swing * Math.tanh(was.turn / 1.5)) +
     1.5 * loose * hunt.lean * n(1);
-  // Its low side never through the ground: it stands on the skid that is down.
-  const tipped = (STANDS.x * off(roll) + STANDS.z * off(pitch)) * (1 - ease(span(y, 0, 1.2)));
+  // Its low side never through the ground: it stands on the side that is down.
+  const tipped = (m.stands.x * off(roll) + m.stands.z * off(pitch)) * (1 - ease(span(y, 0, 1.2)));
   const push =
     flies * pods.push * Math.tanh(next.ahead / 16) + 2.6 * loose * hunt.lean * n(0, s + 0.14);
   const twist = flies * pods.twist * Math.tanh(next.turn / 1.6) + 1.3 * loose * hunt.lean * n(2);
+  const berth: Berth = {
+    at: [
+      stand.at[0] + x + loose * hunt.drift * n(3),
+      stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
+      stand.at[2] + z + loose * hunt.drift * n(5),
+    ],
+    yaw: stand.yaw + through(a.heading, s)[0] + 0.7 * loose * hunt.lean * n(6),
+    pitch,
+    roll,
+  };
   return {
-    berth: {
-      at: [
-        stand.at[0] + x + loose * hunt.drift * n(3),
-        stand.at[1] + y + tipped + 0.6 * loose * hunt.drift * n(4) * ease(span(y, 0.3, 1.5)),
-        stand.at[2] + z + loose * hunt.drift * n(5),
-      ],
-      yaw: stand.yaw + through(a.heading, s)[0] + 0.7 * loose * hunt.lean * n(6),
-      pitch,
-      roll,
-    },
+    berth,
     motion: {
       ramp: through(RAMP_FALLS, s)[0],
+      legs: {
+        out: span(s, ...LEGS_OUT),
+        fold: 0,
+        bears: ease(span(s, ...LEGS_BEAR)),
+        hull: offStand(stand, berth),
+      },
       turns,
       tilt: [push - twist, push + twist],
     },

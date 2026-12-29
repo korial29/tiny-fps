@@ -1,35 +1,22 @@
 // The dropship's tuned numbers (lot 3, 2026-12-20): an original squat armoured transport for a
 // squad, blocked out in Blender (~/dev/tiny-fps-refs/dropship/blockout.py) and approved by the user
-// the same day, then built here on the kit. Model space: x right, y up, the nose toward -z, the
-// skids' soles on y = 0. Metres.
-import type { Vec3 } from '../../nav';
+// the same day, then redrawn as a heavy transport (2026-12-29); its look is in
+// client/dropship/data.ts. Model space: x right, y up, the nose toward -z, the
+// feet's soles on y = 0. Metres.
 
 /**
- * The hull's hex section along its length, rear to nose: [z, bottom half-width, waist half-width,
- * top half-width, bottom y, waist y, top y]. The waist is its widest, the armour sloping in above
- * and below it; the last three close in on the blunt cockpit nose.
+ * The hull along its length, rear to nose, a heavy armoured transport (the user, 2026-12-29, ticket #1221; its
+ * blockout in ~/dev/tiny-fps-refs/evac-ships/blockout.py): at each z, the right half of its section from the belly's
+ * edge up to the roof's, x and y in turn. Its armour and all it carries are in client/dropship/data.ts.
  */
 export const HULL: readonly (readonly number[])[] = [
-  [4.6, 1.45, 1.85, 1.35, 1.0, 1.95, 3.3],
-  [-2.8, 1.45, 1.85, 1.35, 1.0, 1.95, 3.3],
-  [-4.6, 1.3, 1.65, 1.0, 1.1, 1.95, 2.95],
-  [-5.9, 0.95, 1.2, 0.6, 1.3, 1.9, 2.35],
-  [-6.4, 0.8, 1.0, 0.45, 1.45, 1.9, 2.1],
+  [4.5, 1.3, 1.0, 1.72, 1.3, 1.72, 2.45, 1.3, 3.25, 0.75, 3.4],
+  [-2.5, 1.3, 1.0, 1.72, 1.3, 1.72, 2.45, 1.3, 3.25, 0.75, 3.4],
+  [-3.4, 1.2, 0.95, 1.55, 1.3, 1.45, 2.4, 1.05, 3.3, 0.7, 3.45],
+  [-4.9, 1.0, 1.0, 1.3, 1.35, 1.2, 1.95, 0.85, 2.5, 0.6, 2.55],
+  [-6.0, 0.7, 1.15, 0.95, 1.4, 0.9, 1.75, 0.62, 2.0, 0.45, 2.02],
+  [-6.4, 0.5, 1.3, 0.7, 1.45, 0.68, 1.68, 0.48, 1.85, 0.35, 1.86],
 ];
-/** The hull's chamfer at each corner of its section, and how far its ends' bevel rolls in. */
-export const [HULL_BEVEL, HULL_END] = [0.16, 0.14];
-/** The dorsal armour hump: from z0 to z1, half-width, its top over the hull's. */
-export const SPINE = { z0: -1.6, z1: 3.8, w: 0.75, top: 3.85 };
-/**
- * The armour plates over the hull's flat faces, with a gap between them for the panel lines:
- * the stations they span (z pairs), the gap, their thickness.
- */
-export const PLATES_Z: readonly [number, number][] = [
-  [4.45, 2.2],
-  [2.05, -0.3],
-  [-0.45, -2.75],
-];
-export const [PLATE_GAP, PLATE_T] = [0.07, 0.06];
 
 /** The pods' centres (x mirrored), ducts' outer and inner radii (the blockout's +20 %, the user,
  * 2026-12-20), height, their axis's y and its forward tilt (radians) when hovering. */
@@ -38,32 +25,17 @@ export const PODS: readonly [number, number][] = [
   [3.1, 4.0],
 ];
 export const [POD_R, POD_IN, POD_H, POD_Y, POD_TILT] = [1.14, 0.86, 0.85, 2.75, 0.2];
-/** The stub wings: y, thickness, chord; and where each meets the hull (x, and z for the front and the rear pair). */
-export const [WING_Y, WING_T, WING_C, WING_ROOT_X] = [2.55, 0.34, 1.0, 1.6];
-export const WING_ROOT_Z = [-2.0, 2.4];
 /** The fans' blades a duct, and their turns a second at full thrust. */
 export const [BLADES, SPIN] = [5, 9];
 
 /** The rear ramp: width, length, thickness; its hinge's z and y. Its bay's height above the hinge. */
 export const [RAMP_W, RAMP_L, RAMP_T, RAMP_Z, RAMP_Y, BAY_H] = [2.5, 2.5, 0.16, 4.6, 1.0, 2.0];
-/** The skids: x, tube radius, from z to z (the front end upturned); the struts' z. */
-export const [SKID_X, SKID_R, SKID_Z0, SKID_Z1] = [1.55, 0.13, -4.3, 3.7];
-export const STRUTS_Z = [-2.6, 2.6];
+/**
+ * The ground that must be level and dry under it (land.ts): x, and from z to z. They were its skids', which four legs
+ * replaced (the user, 2026-12-29; client/dropship/legs.ts): the numbers stay, and so do the landing zones.
+ */
+export const [SKID_X, SKID_Z0, SKID_Z1] = [1.55, -4.3, 3.7];
 
-/** The cockpit's two slit windows: centre x, the station span (z) along the nose's slope. */
-export const SLITS: readonly number[] = [-0.42, 0.42];
-
-/** Position lights on top, in the team's colour: spine ends and each pod's outer lip. */
-export const LIGHTS: readonly Vec3[] = [
-  [0, 3.95, -1.35],
-  [0, 3.95, 3.55],
-];
-
-/** Colours: the armour plates' steel, the hull under them, the dark of the bay, fans and glass, the skids. */
-export const STEEL = [0.62, 0.63, 0.65];
-export const HULL_RGB = [0.36, 0.365, 0.37];
-export const DARK = [0.05, 0.05, 0.055];
-export const GEAR = [0.1, 0.1, 0.105];
 /** The team's paint: its colour scaled so it reads painted on armour, not lit. */
 export const PAINT_K = 0.85;
 

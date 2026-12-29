@@ -1,244 +1,189 @@
-// The dropship's hull: the hex-section loft with its corners chamfered and its ends rolled in, the
-// armour plates on its flat faces (the gaps between them are the panel lines), the dorsal hump,
-// the cockpit's slit windows, the team's paint (the spine, the flank stripes, the nose cheeks)
-// and the bay at the rear.
+// The dropship's hull: its dark shell from the bay to the nose, the big armour plates over it (what shows between them
+// is the panel lines), the raked canopy, the chin's eye and its twin guns.
 import { PANE } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { lathed, paired } from '../caves/ship/kit';
+import { piece } from '../emblem/emit';
 import { facets } from '../shape/sweep';
+import { lerp } from '../shape/vec';
+import { HULL } from '../../shared/tactics/dropship/data';
 import {
-  BAY_H,
+  BELLY,
+  BRIGHT,
+  CHIN,
   DARK,
-  HULL,
-  HULL_BEVEL,
-  HULL_END,
-  HULL_RGB,
-  PLATE_GAP,
-  PLATE_T,
-  PLATES_Z,
-  RAMP_W,
-  RAMP_Y,
-  RAMP_Z,
-  SLITS,
-  SPINE,
-  STEEL,
-} from '../../shared/tactics/dropship/data';
-import { LEVEL, plate, slab } from './parts';
+  FRAME,
+  HIDE,
+  IRON,
+  PALE,
+  PLATE,
+  PLATES,
+  RIVETS,
+  WORN,
+} from './data';
+import type { Coat, PlateAt } from './data';
+import { bar } from './lathe';
+import { box, facing, partOf, plateOn, wedge } from './solid';
+import type { Quad } from './solid';
+import { stations } from './stations';
 
-/** A station's six corners (x, y), from the bottom left round by the right. */
-const corners = (s: readonly number[]): number[][] => {
-  const [, bw, mw, tw, y0, ym, y1] = s;
-  return [
-    [-bw, y0],
-    [bw, y0],
-    [mw, ym],
-    [tw, y1],
-    [-tw, y1],
-    [-mw, ym],
-  ];
-};
+const { outline, faceOf } = stations(HULL);
 
-/** The station's section with each corner cut by `b` (12 points), shrunk toward its middle by `k`. */
-const section = (s: readonly number[], b: number, k = 0): Vec3[] => {
-  const c = corners(s);
-  const my = (s[4] + s[6]) / 2;
-  const pts = b
-    ? c.flatMap((p, i) => {
-        const [a, n] = [c[(i + 5) % 6], c[(i + 1) % 6]];
-        const to = (q: number[]) => {
-          const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-          return [p[0] + ((q[0] - p[0]) * b) / l, p[1] + ((q[1] - p[1]) * b) / l];
-        };
-        return [to(a), to(n)];
-      })
-    : c;
-  return pts.map(([x, y]): Vec3 => [x * (1 - k), my + (y - my) * (1 - k), s[0]]);
-};
+/** The hull's rear end: its outline (x, y) and its z. */
+export const stern = () => ({ at: outline(0), z: HULL[0][0] });
 
-/** A station at z with the section of the stations round it (linear between them). */
-const stationAt = (z: number): number[] => {
-  for (let i = 1; i < HULL.length; i++) {
-    const [a, b] = [HULL[i - 1], HULL[i]];
-    if (z <= a[0] && z >= b[0]) {
-      const t = (a[0] - z) / (a[0] - b[0]);
-      return a.map((v, k) => (k ? v + (b[k] - v) * t : z));
+/** The shell and its armour in `paint`; its rear end is the stern's (stern.ts). */
+export const hull = (out: number[], lod: number, paint: number[]) => {
+  // From afar, neither its shoulders' second edge nor the nose's last step.
+  const seen = HULL.map((_, k) => k).filter(k => lod || k !== 4);
+  const rings = seen.map(k =>
+    outline(k)
+      .filter((_, i) => lod || (i !== 3 && i !== 6))
+      .map(([x, y]): Vec3 => [x, y, HULL[k][0]]),
+  );
+  const nose = HULL[HULL.length - 1];
+  const under = rings[0].length - 1;
+  facets(out, [...rings, [[0, 1.6, nose[0] - 0.03]]], (i, k) =>
+    // The nose's cap is armour of its own.
+    (i > rings.length - 3 ? PLATE : HIDE).map(c => c * (k === under ? 0.6 : 1)),
+  );
+  const coat: Record<Coat, number[]> = { plate: PLATE, pale: PALE, paint, glass: DARK };
+  if (!lod) {
+    // From afar: the brow and the nose pale, the glass, the nose's paint.
+    const far = PLATES.filter(
+      p => (p.coat === 'glass' && p.i > 2) || p.coat === 'paint' || p.i === 4,
+    );
+    for (const p of far) {
+      const q = partOf(faceOf(p.k, p.i), p.u, p.w).map(v => [v[0], v[1] + 0.03, v[2]] as Vec3);
+      const n = facing(q as unknown as Quad, [0, 2, q[0][2]]);
+      const put = (o: number[]) => piece(o, q, n, coat[p.coat]);
+      if (p.i === 4) {
+        put(out);
+      } else {
+        paired(out, put);
+      }
     }
+    return;
   }
-  return [...HULL[z > HULL[0][0] ? 0 : HULL.length - 1]];
-};
-
-/** The hull's rear end, whose bay's mouth is cut in it when it is `open`: its outline (x, y) and its z. */
-export const stern = (): { at: Vec3[]; z: number } => ({
-  at: section(HULL[0], HULL_BEVEL, 0.06),
-  z: HULL[0][0],
-});
-
-/** With `open`, no rear end nor dark mouth: for who builds the inside (caves/ship/). */
-export const hull = (out: number[], lod: number, paint: number[], open = false) => {
-  const b = lod ? HULL_BEVEL : 0;
-  const [rear, nose] = [HULL[0], HULL[HULL.length - 1]];
-  const mid = (s: readonly number[]): Vec3 => [0, (s[4] + s[6]) / 2, s[0]];
-  const end = (s: readonly number[], dz: number) => [s[0] + dz, ...s.slice(1)];
-  const rings = [
-    ...(open ? [] : [[mid(rear)]]),
-    ...(lod ? [section(rear, b, 0.06)] : []),
-    ...HULL.map((s, i) =>
-      section(
-        i === 0 && lod ? end(s, -HULL_END) : i === HULL.length - 1 && lod ? end(s, HULL_END) : s,
-        b,
-      ),
-    ),
-    ...(lod ? [section(nose, b, 0.12)] : []),
-    [mid(nose)],
-  ];
-  facets(out, rings, () => HULL_RGB);
-  if (lod) {
-    plates(out);
-    cockpit(out);
-  }
-  spine(out, lod, paint);
-  flanks(out, lod, paint);
-  if (!open) {
-    bay(out);
-  }
-};
-
-/**
- * The armour plates: on the upper slopes and the roof (what the tactics camera sees) split along
- * the body by PLATES_Z, one long plate a side on the lower slope, one a side on the cockpit's
- * shoulders.
- */
-const plates = (out: number[]) => {
-  const gap = PLATE_GAP + HULL_BEVEL * 0.6;
-  const mid = (c: number[][]) => [0, (c[0][1] + c[3][1]) / 2];
-  for (const [z0, z1] of PLATES_Z) {
-    const s = stationAt((z0 + z1) / 2);
-    const c = corners(s);
-    for (const [i, j] of [
-      [2, 3],
-      [4, 5],
-    ]) {
-      plate(out, c[i], c[j], z0, z1, mid(c), gap, PLATE_T, STEEL);
+  PLATES.forEach((p, n) => {
+    if (p.i === 4) {
+      armour(out, p, n, lod, coat);
+    } else {
+      paired(out, o => armour(o, p, n, lod, coat));
     }
-    for (const side of [-1, 1]) {
-      const [x0, x1] = [SPINE.w + 0.08, s[3] - HULL_BEVEL];
-      plate(
-        out,
-        [side * x0, s[6]],
-        [side * x1, s[6]],
-        z0,
-        z1,
-        [0, 0],
-        PLATE_GAP,
-        PLATE_T * 0.7,
-        STEEL,
+  });
+  chin(out, lod);
+  if (lod > 2) {
+    frames(out);
+    belly(out);
+  }
+};
+
+const belly = (out: number[]) => {
+  const { y, plates, keel } = BELLY;
+  const under = (x: number, t: number, [a, b]: readonly number[], rgb: readonly number[]) =>
+    box(out, [0, y - t / 2, (a + b) / 2], [x, t / 2, (a - b) / 2], rgb, { but: [1], foot: 1 });
+  plates.z.forEach((z, k) => under(plates.x, plates.t, z, k % 2 ? FRAME : PLATE));
+  under(keel.x, keel.t, keel.z, IRON);
+};
+
+const armour = (
+  out: number[],
+  p: PlateAt,
+  n: number,
+  lod: number,
+  coat: Record<Coat, number[]>,
+) => {
+  const glass = p.coat === 'glass';
+  const parts = lod > 2 ? (p.cut ?? 1) : 1;
+  for (let c = 0; c < parts; c++) {
+    const at = (t: number) => lerp(p.u[0], p.u[1], t);
+    const gap = parts > 1 ? 0.012 : 0;
+    const u = [at(c / parts) + (c ? gap : 0), at((c + 1) / parts) - (c + 1 < parts ? gap : 0)];
+    const q = partOf(faceOf(p.k, p.i), u, p.w);
+    plateOn(out, q, coat[p.coat], {
+      from: [0, 2, (q[0][2] + q[1][2]) / 2],
+      t: p.t,
+      lod,
+      seed: 3 * n + 17 * c,
+      l: glass ? PANE : -1,
+      rivets: glass || p.k > 2 ? 0 : RIVETS,
+      wear: glass ? 0 : p.coat === 'paint' ? 1 : 0.75,
+    });
+  }
+};
+
+/** The canopy's bars, between its panes, bolted over the brow. */
+const frames = (out: number[]) => {
+  const q = faceOf(2, 4);
+  const at = partOf(q, [0.05, 0.96], [0.475, 0.525]);
+  wedge(out, at, at.map(([x, y, z]): Vec3 => [x, y + 0.09, z - 0.03]) as unknown as Quad, FRAME, {
+    bevel: 0.012,
+    foot: 1,
+  });
+  // A wiper to each pane, laid across its foot.
+  paired(out, o => {
+    const [a, b] = [
+      partOf(q, [0.88, 0.89], [0.1, 0.12])[0],
+      partOf(q, [0.45, 0.46], [0.2, 0.22])[0],
+    ];
+    const up = (p: Vec3): Vec3 => [p[0], p[1] + 0.075, p[2] - 0.03];
+    bar(o, up(a), up(b), [0.018, 0.012], 4, DARK);
+  });
+};
+
+const chin = (out: number[], lod: number) => {
+  const fine = lod > 2;
+  const sides = fine ? 14 : 6;
+  box(out, [...CHIN.at], [...CHIN.half], IRON, { bevel: fine ? 0.05 : 0, worn: 1.5 });
+  const [x, y, z] = CHIN.eye;
+  const r = CHIN.r;
+  // The eye: a ball looking ahead and a little down, its glass in a collar.
+  const look: Vec3 = [0, -0.17, -0.985];
+  const n = fine ? 5 : 2;
+  const ball = Array.from({ length: n + 1 }, (_, i): [number, number] => {
+    const a = (i / n) * 2.5;
+    return [r * Math.sin(a), -r * Math.cos(a)];
+  });
+  ball[0][0] = 0;
+  lathed(out, ball, sides, [x, y, z], look, { rgb: FRAME });
+  const rim = ball[ball.length - 1];
+  if (fine) {
+    const collar = [
+      [rim[0], rim[1] - 0.001],
+      [rim[0] * 0.95, rim[1] + 0.03],
+    ] as const;
+    lathed(out, collar, sides, [x, y, z], look, { rgb: BRIGHT });
+  }
+  lathed(
+    out,
+    [
+      [rim[0] * 0.95, rim[1] + 0.02],
+      [0, rim[1] + 0.035],
+    ],
+    sides,
+    [x, y, z],
+    look,
+    { rgb: DARK, l: PANE },
+  );
+  paired(out, o => {
+    const { gun } = CHIN;
+    const [a, b] = gun.z;
+    const at = (d: number): Vec3 => [gun.x, gun.y, d];
+    bar(o, at(a), at(b), [gun.r, gun.r], fine ? 8 : 5, DARK, fine);
+    if (fine) {
+      // The barrel's jacket and its muzzle brake.
+      bar(o, at(a), at(a - 0.42), [0.085, 0.08], 8, IRON, true);
+      bar(
+        o,
+        at(b + 0.2),
+        at(b + 0.02),
+        [0.075, 0.075],
+        8,
+        FRAME.map(c => c * WORN.edge),
+        true,
       );
+      box(o, [gun.x, gun.y + 0.02, a + 0.02], [0.11, 0.12, 0.13], FRAME, { bevel: 0.025 });
     }
-  }
-  const [zA, zB] = [PLATES_Z[0][0], PLATES_Z[PLATES_Z.length - 1][1]];
-  const c = corners(stationAt(0));
-  plate(out, c[1], c[2], zA, zB, mid(c), gap, PLATE_T, STEEL);
-  plate(out, c[5], c[0], zA, zB, mid(c), gap, PLATE_T, STEEL);
-  const k = corners(stationAt(-3.7));
-  plate(out, k[2], k[3], -3.0, -4.4, mid(k), gap, PLATE_T, STEEL);
-  plate(out, k[4], k[5], -3.0, -4.4, mid(k), gap, PLATE_T, STEEL);
-};
-
-/** The dorsal hump: a slab with chamfered edges, the team's paint along its top. */
-const spine = (out: number[], lod: number, paint: number[]) => {
-  const { z0, z1, w, top } = SPINE;
-  const roof = HULL[0][6];
-  const h = (top - roof) / 2 + 0.05;
-  slab(
-    out,
-    [0, roof + h - 0.05, (z0 + z1) / 2],
-    LEVEL,
-    [w, h, (z1 - z0) / 2],
-    lod ? 0.18 : 0,
-    STEEL,
-  );
-  slab(
-    out,
-    [0, top + 0.015, (z0 + z1) / 2 - 0.4],
-    LEVEL,
-    [w * 0.55, 0.03, (z1 - z0) * 0.32],
-    0,
-    paint,
-  );
-  // The sensor mast at its front: a raked blade.
-  if (lod) {
-    const r = 0.35;
-    slab(
-      out,
-      [0, top + 0.18, z0 + 0.35],
-      [
-        [1, 0, 0],
-        [0, Math.cos(r), Math.sin(r)],
-        [0, -Math.sin(r), Math.cos(r)],
-      ],
-      [0.08, 0.28, 0.22],
-      0.04,
-      STEEL,
-      -1,
-      true,
-    );
-  }
-};
-
-/** The team's stripes along the waist and on the nose's cheeks. */
-const flanks = (out: number[], lod: number, paint: number[]) => {
-  for (const side of [-1, 1]) {
-    const s = HULL[0];
-    // Just above the waist on the upper slope, a band 0.3 m deep.
-    const p = [side * s[2], s[5]];
-    const q = [side * (s[2] - (s[2] - s[3]) * 0.24), s[5] + (s[6] - s[5]) * 0.24];
-    plate(out, p, q, 3.3, -2.4, [0, s[5]], 0.02, PLATE_T * 1.6, paint, lod);
-    if (lod) {
-      const n = stationAt(-5.0);
-      const c = corners(n);
-      const [i, j] = side > 0 ? [1, 2] : [5, 0];
-      plate(out, c[i], c[j], -4.7, -5.7, [0, (c[0][1] + c[3][1]) / 2], 0.08, PLATE_T, paint);
-    }
-  }
-};
-
-/** The cockpit's two slit windows on the nose's top slope, in glass (PANE) inside steel frames. */
-const cockpit = (out: number[]) => {
-  const [a, b] = [HULL[2], HULL[3]];
-  const slope = Math.atan2(a[6] - b[6], a[0] - b[0]);
-  const Z: Vec3 = [0, Math.sin(slope), Math.cos(slope)];
-  const Y: Vec3 = [0, Math.cos(slope), -Math.sin(slope)];
-  const zc = (a[0] + b[0]) / 2;
-  const yc = (a[6] + b[6]) / 2;
-  const len = Math.hypot(a[0] - b[0], a[6] - b[6]);
-  for (const x of SLITS) {
-    slab(
-      out,
-      [x, yc + 0.03, zc],
-      [[1, 0, 0], Y, Z],
-      [0.36, 0.05, len * 0.36],
-      0.04,
-      STEEL,
-      -1,
-      true,
-    );
-    slab(out, [x, yc + 0.075, zc], [[1, 0, 0], Y, Z], [0.29, 0.02, len * 0.3], 0, DARK, PANE);
-  }
-  // The side windows under them, one a side on the upper slope.
-  for (const side of [-1, 1]) {
-    const c = corners(stationAt(-5.15));
-    const [p, q] = side > 0 ? [c[2], c[3]] : [c[4], c[5]];
-    const g = 0.2;
-    const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-    const l = Math.hypot(dx, dy);
-    const X: Vec3 = [dx / l, dy / l, 0];
-    const N: Vec3 = side > 0 ? [-X[1], X[0], 0] : [X[1], -X[0], 0];
-    const m: Vec3 = [(p[0] + q[0]) / 2 + N[0] * 0.03, (p[1] + q[1]) / 2 + N[1] * 0.03, -5.0];
-    slab(out, m, [X, N, [0, 0, 1]], [l / 2 - g, 0.02, 0.35], 0, DARK, PANE);
-  }
-};
-
-/** The bay's dark mouth at the rear, behind the ramp, with its frame. */
-const bay = (out: number[]) => {
-  const z = RAMP_Z + 0.01;
-  slab(out, [0, RAMP_Y + BAY_H / 2, z], LEVEL, [RAMP_W / 2, BAY_H / 2, 0.02], 0, DARK);
+  });
 };

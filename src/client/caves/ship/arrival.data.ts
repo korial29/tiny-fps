@@ -1,12 +1,12 @@
 // The ship's landing in numbers (docs/CAVES.md, The way out; the user, 2026-12-29: he sees it land just as he arrives), for
 // arrival.ts and for its sound (sfx/caves/ship.ts). Seconds since the call; metres from its berth, radians added to its
 // berth's heading. It comes over the jungle in the east, its nose to him, brakes over the clearing's far end, swings its stern
-// round to him as it sinks, and drops the last of it on its skids.
+// round to him as it sinks, and drops the last of it on its feet.
 import { LAND } from '../../../shared/caves/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { Key } from '../cast/track';
 
-/** What the three share, by the host's count: its skids touch, its ramp starts down, the ramp's lip is on the ground. */
+/** What the three share, by the host's count: its feet touch, its ramp starts down, the ramp's lip is on the ground. */
 export const LANDS = {
   touch: LAND.TOUCH / TICK_HZ,
   ramp: LAND.RAMP / TICK_HZ,
@@ -25,12 +25,17 @@ export const RAMP_FALLS: readonly Key[] = [
   [6.24, 1],
 ];
 
+/** The legs' time to unfold, each by its ship's temper (dropship/legs.ts Temper): all locked well before they touch. */
+export const LEGS_OUT = [LANDS.touch - 2.1, LANDS.touch - 0.37] as const;
+/** From when to when its feet, off their stops, push down after the ground. */
+export const LEGS_BEAR = [LANDS.touch - 0.1, LANDS.touch + 0.14] as const;
+
 /** How one comes down: what its Manner (flight.data.ts) does not have already. */
 export interface Arrival {
   /** Where it is: x, y, z. It starts so far off that it is a speck. Past the touch, its legs give and push back. */
   way: readonly Key[];
   heading: readonly Key[];
-  /** How it meets the ground: roll and pitch, one skid first. */
+  /** How it meets the ground: roll and pitch, one side first. */
   lets: readonly Key[];
   /** Its rock on its legs once down: roll and pitch, how fast it dies, how many a second. */
   rock: { roll: number; pitch: number; dies: number; rate: number };
@@ -109,7 +114,7 @@ export const ARRIVES: Readonly<Record<'gear' | 'hunter' | 'ninja', Arrival>> = {
     ],
     lets: [
       [3.85, 0, 0],
-      [4.4, -0.045, 0.04],
+      [4.4, -0.034, 0.032],
       [4.68, 0.02, 0.012],
       [5.05, 0, 0],
     ],
@@ -130,7 +135,7 @@ export const ARRIVES: Readonly<Record<'gear' | 'hunter' | 'ninja', Arrival>> = {
       [3.7, -1.2, 3.2, 0.4],
       [4.1, 0.05, 1.6, 0.35],
       [LANDS.touch, 0, 0, 0],
-      [4.6, 0, -0.1, 0],
+      [4.6, 0, -0.115, 0],
       [4.76, 0, 0.03, 0],
       [4.95, 0, 0, 0],
     ],

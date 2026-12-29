@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { STRIDE } from '../../mesh';
 import { whole } from '../../shape/slices';
-import { RAMP, buildShip, placeMoving, placeShip } from './index';
+import { RAMP, buildShip, loadShip, placeMoving, placeShip } from './index';
 import type { EvacShip } from './index';
 
 const BERTH = { at: [0, 0, 0] as [number, number, number], yaw: 0 };
+await Promise.all([ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA].map(r => loadShip(r)));
 const SHIPS = (
   [
     ['Terran', ROLE.MARINE],
@@ -33,7 +34,7 @@ const standing = (ship: EvacShip) => {
 };
 const rampAt = (ship: EvacShip, ramp: number) => {
   const out: number[] = [];
-  placeMoving(out, { ...ship, rotors: [], lights: [] }, BERTH, { ramp, turns: 0 });
+  placeMoving(out, { ...ship, legs: undefined, rotors: [], lights: [] }, BERTH, { ramp, turns: 0 });
   return boxOf(out);
 };
 
@@ -43,7 +44,8 @@ describe('the evacuation ships', () => {
   it.each(SHIPS)('$name: the same footprint and height, within a tenth', ({ name, ship }) => {
     const { lo, hi, size } = boxOf(standing(ship));
     const n = [ship.still, ...ship.pods, ship.ramp, ship.lights].reduce((s, v) => s + v.length, 0);
-    const all = (n + ship.rotor.length * ship.rotors.length) / STRIDE;
+    const legs = (ship.legs?.pieces ?? []).reduce((s, v) => s + 4 * v.length, 0);
+    const all = (n + legs + ship.rotor.length * ship.rotors.length) / STRIDE;
     process.stderr.write(
       `${name}: ${all} vertices, ${size.map(v => v.toFixed(2))} from ${lo.map(v => v.toFixed(2))} to ${hi.map(v => v.toFixed(2))}\n`,
     );
@@ -79,7 +81,8 @@ describe('the evacuation ships', () => {
   });
 
   it.each(SHIPS)('$name: finite vertices with unit normals', ({ ship }) => {
-    for (const v of [ship.still, ...ship.pods, ship.ramp, ship.rotor, ship.lights]) {
+    const { still, pods, ramp, rotor, lights, legs } = ship;
+    for (const v of [still, ...pods, ramp, rotor, lights, ...(legs?.pieces ?? [])]) {
       expect(v.length % (3 * STRIDE)).toBe(0);
       expect(v.every(Number.isFinite)).toBe(true);
       for (let i = 0; i < v.length; i += STRIDE) {

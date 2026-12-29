@@ -22,7 +22,7 @@ const setup = (paused: boolean, on = () => true) => {
     cursor: () => undefined,
   };
   const view = installView({
-    link: { world: { def: {} }, side, look: undefined } as never,
+    link: { world: { def: {} }, side, shop: { kinds: [] }, foe: [], look: undefined } as never,
     cam: {} as never,
     on,
     control: control as never,

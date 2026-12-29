@@ -1,3 +1,4 @@
+import type { Legs } from '../../dropship/legs';
 import type { Axes } from '../../dropship/parts';
 import type { Vec3 } from '../../mesh';
 
@@ -15,6 +16,8 @@ export interface EvacShip {
   pods: number[][];
   /** The ramp round its hinge, lying along +z, its walking face up. */
   ramp: number[];
+  /** Its landing legs, which unfold; without them it stands on what is still of it. */
+  legs?: Legs;
   /** One rotor about its shaft (y), and where it turns: every rotor is this one. */
   rotor: number[];
   rotors: readonly Rotor[];

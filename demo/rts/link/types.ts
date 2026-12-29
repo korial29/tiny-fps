@@ -4,7 +4,7 @@
 import type { DropView } from '../dropship/draw';
 import type { Vec3 } from '../../../src/shared/nav';
 import type { TacticsText } from '../../../src/shared/protocol/tactics';
-import type { SquadKind } from '../../../src/shared/tactics/data';
+import type { Kinds, SquadKind } from '../../../src/shared/tactics/data';
 import type { Shop } from '../../../src/shared/tactics/force';
 import type { HeroStatus } from '../../../src/shared/tactics/heroes';
 import type { Point } from '../../../src/shared/tactics/points';
@@ -72,6 +72,8 @@ export interface TacticsLink {
   site: Site | undefined;
   /** Our budget and kinds. */
   shop: Shop;
+  /** The kinds the enemy buys, whose classes say whose ship brings his squads (dropship/fleets.ts). */
+  foe: Kinds;
   side: Side;
   /** The game's socket: its inputs to the room and the room's frames back. */
   socket: SocketLike;

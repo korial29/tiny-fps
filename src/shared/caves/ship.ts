@@ -12,7 +12,10 @@ const BAY = { x: 1.23, y: 1.04, top: 2.96, z: [0.1, 4.6] } as const;
 /** The ramp: half its width, its lip on the ground, and its steps, too low to be felt. */
 const RAMP = { x: 1.25, z: 6.89, steps: 10 } as const;
 
-/** Each from its low corner to its high one. Nothing passes under the hull: under a metre, between the skids. */
+/** A leg, on the right and ahead or behind: round the stood shin and foot of the three ships (client/dropship/legs.ts), up to its thigh. */
+const LEG = { x: [2.45, 3.05], z: 1.95, half: 0.3, top: 1.9 } as const;
+
+/** Each from its low corner to its high one. Nothing passes under the hull: it hangs under a metre from the ground. */
 const BOXES: readonly (readonly [Vec3, Vec3])[] = [
   // The bay's floor and all under it, its sides, its roof; then the nose.
   [
@@ -44,6 +47,13 @@ const BOXES: readonly (readonly [Vec3, Vec3])[] = [
     [-1, 1].map((s): [Vec3, Vec3] => [
       [Math.min(s * 1.85, s * 4.2), 2.3, z - 1.1],
       [Math.max(s * 1.85, s * 4.2), 3.2, z + 1.1],
+    ]),
+  ),
+  // The four legs it stands on.
+  ...[-LEG.z, LEG.z].flatMap(z =>
+    [-1, 1].map((s): [Vec3, Vec3] => [
+      [Math.min(s * LEG.x[0], s * LEG.x[1]), 0, z - LEG.half],
+      [Math.max(s * LEG.x[0], s * LEG.x[1]), LEG.top, z + LEG.half],
     ]),
   ),
   ...Array.from({ length: RAMP.steps }, (_, i): [Vec3, Vec3] => {

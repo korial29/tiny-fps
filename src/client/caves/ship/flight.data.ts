@@ -9,7 +9,7 @@ export const CUES = {
   /** The ramp starts up behind him, and slams. */
   ramp: 0.6,
   shut: 1.3,
-  /** Its first skid lets go, then it is off the ground. */
+  /** Its first side lets go, then it is off the ground. */
   light: 1.55,
   off: 1.8,
   /** It swings round over the clearing, its engines a moment before it. */
@@ -25,6 +25,8 @@ export const RAMP_SHUTS: readonly Key[] = [
   [0.98, 0.52],
   [CUES.shut, 0],
 ];
+/** The legs' time to fold once it is off the ground, each by its ship's temper (dropship/legs.ts Temper). */
+export const LEGS_TUCK = [2.05, 3.9] as const;
 /** The jolt through it as the ramp slams: radians, how fast it dies, how fast it shakes. */
 export const SLAM = { by: 0.011, dies: 7, rate: 24 } as const;
 
@@ -38,8 +40,10 @@ export interface Manner {
   spin: { full: number; up: number };
   /** Its engines feel for the wind before it goes: forward, seconds into the scene. */
   check: readonly Key[];
-  /** Which way it comes off the ground: roll and pitch, one skid first. */
+  /** Which way it comes off the ground: roll and pitch, one side first. */
   lets: readonly Key[];
+  /** Half the width and half the length of what it stands on: as it leans, its other side is still down. */
+  stands: { x: number; z: number };
   /** Its hull after its engines: how late (s), how far it leans into a push ahead, for its speed, and into a turn (radians). */
   hull: { lag: number; nose: number; speed: number; bank: number };
   /** Its engines: how early (s), how far they tilt for a push ahead, and against each other for a turn. */
@@ -89,6 +93,7 @@ export const TERRAN_FLIES: Manner = {
     [1.86, -0.028, 0.02],
     [2.25, 0, 0],
   ],
+  stands: { x: 3.23, z: 2.57 },
   hull: { lag: 0.2, nose: 0.27, speed: 0.03, bank: 0.42 },
   pods: { lead: 0.16, push: 0.5, twist: 0.2 },
   hunt: { lean: 0.03, drift: 0.13, rate: 0.75, seed: 1.3 },
@@ -132,6 +137,7 @@ export const KRIGARE_FLIES: Manner = {
     [1.98, 0.035, 0.038],
     [2.5, 0, 0],
   ],
+  stands: { x: 3.36, z: 2.48 },
   hull: { lag: 0.28, nose: 0.24, speed: 0.02, bank: 0.34 },
   pods: { lead: 0.14, push: 0.46, twist: 0.17 },
   hunt: { lean: 0.036, drift: 0.12, rate: 0.52, seed: 4.1 },
@@ -177,15 +183,13 @@ export const HYOKO_FLIES: Manner = {
     [2.05, 0.012, 0],
     [2.3, 0, 0],
   ],
+  stands: { x: 3.05, z: 2.59 },
   hull: { lag: 0.13, nose: 0.31, speed: 0.04, bank: 0.55 },
   pods: { lead: 0.17, push: 0.55, twist: 0.25 },
   hunt: { lean: 0.042, drift: 0.17, rate: 1.05, seed: 2.6 },
   rumble: 0.0018,
   wash: { much: 0.75, fast: 10 },
 };
-
-/** Half the width and half the length of what it stands on: as it leans, its other side is still down. */
-export const STANDS = { x: 1.5, z: 2.4 } as const;
 
 /** The camera, low in the grass off the ramp: its place, what it is on (over the ship's soles). It gives way a little as the ship goes over. */
 export const WATCH: readonly Key[] = [

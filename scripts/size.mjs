@@ -281,11 +281,19 @@ const LAZY = {
   // their rock, light, crystals, scenes, sounds, music and what the rock hides (80,495 B);
   // 100,352 B: the outfit of the Dictator's guards (guards/), 9,983 B of it; 90,026 B without it, already over the budget before; 100,009 B measured locally; agreed by the user, 2026-12-29 (the budgets may be passed for the caves);
   // 109,568 B: the drowned tunnel's crystals, weed, living water and caustics (caves/dive/), the guards' cinematic and its sounds; 109,031 B measured locally; agreed by the user, 2026-12-29 (the budgets may be passed for the caves);
-  caves: 109_568,
+  // 111,104 B: the evacuation ships' four legs and heavier hulls (#1221), the part of them the caves' chunk holds; +1,580 B
+  // over 68ebe6878's 109,031 B, 110,611 B measured locally, room left for CI's 300 B; raised under 3 KB without asking,
+  // the user's rule of 2026-12-10, 2026-12-29.
+  caves: 111_104,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
   // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
   // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;
-  ship: 128_000,
+  // Since 2026-12-29 (#1221) each faction's ship is a chunk of its own (ONE_OF below): the budget counts what a caves
+  // player downloads, the common part with the caves' chunk it leans on, and his faction's ship, each faction checked.
+  // 135,680 B: the three redesigned faction ships with their unfolding legs (#1221); a player downloads his own
+  // faction's ship only. CI reads Terran 129,487 B, Hyoko 134,045 B and Krigare 134,768 B; agreed by the user,
+  // 2026-12-29.
+  ship: 135_680,
   // the map, in the page's bundle and in the host's (9,589 and 9,215 B);
   // 11,776 B: the gorge, the drowned tunnel and the guards' places; 11,409 B measured locally;
   level: 11_776,
@@ -892,6 +900,14 @@ const LAZY = {
   slots: 8_448,
 };
 
+// A chunk that loads one of several on demand, by what the player plays: its budget is held with each of them added
+// to it, what they share counted once; none of them has a budget of its own.
+const ONE_OF = {
+  ship: ['terran-ship', 'krigare-ship', 'hyoko-ship'],
+};
+const CHOICES = new Set(Object.values(ONE_OF).flat());
+const nameOf = chunk => basename(chunk).replace(/-[\w-]{8}\.js$/, '');
+
 const imports = src => [
   ...src.matchAll(/from\s*["'](\.\/[^"']+)["']|import\s*["'](\.\/[^"']+)["']/g),
 ];
@@ -929,9 +945,26 @@ for (const { file, max } of BUDGETS) {
   report(file, collect(file, seen, lazy), max);
   // A chunk loaded on demand may load others: the entry's static chunks are there already.
   for (const chunk of lazy) {
-    const name = basename(chunk).replace(/-[\w-]{8}\.js$/, '');
+    const name = nameOf(chunk);
+    if (CHOICES.has(name)) {
+      continue;
+    }
     built.add(name);
-    report(chunk, collect(chunk, new Set(seen), lazy), LAZY[name]);
+    const had = new Set(seen);
+    const raw = collect(chunk, had, lazy);
+    if (!ONE_OF[name]) {
+      report(chunk, raw, LAZY[name]);
+      continue;
+    }
+    for (const choice of ONE_OF[name]) {
+      const own = [...lazy].find(c => nameOf(c) === choice);
+      if (own) {
+        report(`${chunk} + ${choice}`, raw + collect(own, new Set(had), lazy), LAZY[name]);
+      } else {
+        failed = true;
+        console.log(`FAIL ${choice}: counted with ${name}, but it loads no such chunk`);
+      }
+    }
   }
 }
 for (const name of Object.keys(LAZY).filter(n => !built.has(n))) {

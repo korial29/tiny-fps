@@ -146,6 +146,27 @@ describe('the clearing', () => {
     },
   );
 
+  it.each(CLASSES)('stops a %s at each of its four legs', (_, role) => {
+    for (const x of [-2.75, 2.75]) {
+      for (const z of [-1.95, 1.95]) {
+        const s = Sim.at(w);
+        s.kit = KITS[role];
+        const [from, to] = [4.6, 1].map(k => onShip(ship, [Math.sign(x) * k, 0, z]));
+        s.put(from[0], from[1], from[2], 0);
+        s.until(
+          () => false,
+          KEY.FORWARD,
+          p => toward(p.x, p.z, to[0], to[2]),
+          60,
+        );
+        // He is still outside the shin.
+        const [a, , b] = onShip(ship, [Math.sign(x) * 3.05, 0, z]);
+        expect((s.p.x - a) * (from[0] - a) + (s.p.z - b) * (from[2] - b)).toBeGreaterThan(0);
+        expect(Math.hypot(s.p.x - a, s.p.z - b)).toBeLessThan(0.6);
+      }
+    }
+  });
+
   it('is open to what still chases him', () => {
     const mesh = navOf(w, true);
     const { lairs } = ambushes.filter(a => a.part === PART.ASCENT).at(-1)!;

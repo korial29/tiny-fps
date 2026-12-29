@@ -113,6 +113,8 @@ export const socketLink = ({ ws, map, open: seed, print, played }: Met): Tactics
     buildings,
     site,
     shop,
+    // A server's room arms both sides alike.
+    foe: shop.kinds,
     side: r.side,
     socket,
     send: (msg: TacticsText) => socket.send(JSON.stringify(msg)),

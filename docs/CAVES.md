@@ -214,14 +214,30 @@ As built:
   shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
   over the ship still flying into the sun. Only its way is drawn by keys: its hull leans by what pushes it, its engines (pieces
   of their own, `EvacShip.pods`) tilt before the hull does, its hover hunts. One `Manner` a ship, by its weight, on the same
-  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first skid lets
+  `CUES`: 0 he goes up the ramp (`boarding.ts`, his own figure), 0.6 the ramp starts up, 1.3 it slams, 1.55 the first foot lets
   go, 1.8 off the ground, 2.35 it swings round, 3.2 nose down and away, 4 over the trees, 5 the end. Full power at 1.2 s
   (Hyoko), 1.5 (Terran), 1.9 (Krigare). `wash.ts` blows dust and grass off the ground, from 0.35 to about 4.2 s. The dust is fine grains on the painted layer (-2), at most 10,000 vertices with the grass, not the smoke's layer (-3), which the pixel mode draws solid from a fifth of opacity on. `npm run shots -- --target caves-scenes --cams leave,leave-krigare,leave-hyoko`.
-- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too). Krigare and
-  Hyoko: a ship of their own of the same size, ramp and landing gear, from their fort's shapes and colours
-  (`src/client/fort/dress/`). Only his faction's ship is built, in a lazy chunk, while the match loads.
-- The ships are in `src/client/caves/ship/` (`loadShips()`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
-  what is still, `placeMoving()` the ramp (0 to 1), the rotors (their turns) and the lights. All three share `RAMP`; the
+- Terran: the tactics' transport the user approved (`src/client/dropship/`, which the tactics page loads too), a heavy
+  armoured transport since 2026-12-29 (#1221): plates over a dark hull, four engines tilting in the yokes of its arms, a power
+  plant on its back, a portal with rams at its stern. It has no skids: four big legs unfold from its flanks as it lands
+  (`legs.ts`, a pure function of the moment, `Gear`, that both modes call; `LEGS_OUT`, `LEGS_BEAR` and `LEGS_TUCK` have their times),
+  their pieces the optional `EvacShip.legs`. Each leg has its own time, its shin after its thigh, past its lock and back, by the
+  `TEMPER` in the ship's data. On the ground a foot stays where it stands, flat, while the hull rocks: each leg bends by what its own
+  corner does, and pushes down as the weight leaves it before it lets go. `legs.motion.test.ts` holds them clear of the hull, the
+  engines, the ramp and the ground over the whole of both modes' flights, and their feet from sliding. Krigare: an iron
+  assault craft (`src/client/dropship/krigare/`): ram jaws, ember eyes, a reactor in a rib cage, hewn pods, four clawed legs with
+  the same timing. All three are a `Kind` of `src/client/dropship/fleet.ts`: `fleetOf()` gives its builders and warm-ups for the
+  tactics, `assemble.ts` the caves' ship with its bay (`terran-ship.ts`, `krigare-ship.ts`, `hyoko-ship.ts`).
+  Hyoko: a twin-bladed craft (`src/client/dropship/hyoko/`): white shells on a dark core, cyan light in the joints, a blunt
+  mask of a nose, a long blade a side that carries the rotors in trunnions, four slim legs on the same timing; its test holds
+  the pods clear of the blades and the hull through all their tilt. Only his faction's ship is fetched, a chunk of its own (`loadShip()`), and built, while the match loads.
+  In the tactics each side's drops come in its faction's ship, the class of its army (`demo/rts/dropship/fleets.ts`: marine
+  Terran, hunter Krigare, ninja Hyoko; the user, 2026-12-29), in its team's colour. That is the conquest's offensive; an army
+  that mixes classes (the plain Battle, a server's room) keeps the Terran ship. The Krigare and Hyoko meshes load only when a
+  side has them, and only the two sides' are built, in idle time. The drop's timing, landing zones, solid boxes and rotors are
+  one for the three. `npm run shots -- --target rts-drop --pixel --cams krigare-3q,krigare-lz,hyoko-3q,hyoko-lz`.
+- The ships are in `src/client/caves/ship/` (`loadShips()`, `loadShip(role)`, then `buildShip(role)`, a slice at a time): `placeShip()` adds
+  what is still, `placeMoving()` the ramp (0 to 1), the legs (their `Gear`), the rotors (their turns) and the lights. All three share `RAMP`; the
   test holds their footprints, heights and ramps together. `npm run shots -- --target evac` shows them.
 - As laid out (`src/shared/caves/outside.data.ts`; the user, 2026-12-29: "an outdoor passage before arriving in the clearing"):
   the canyon opens east on a jungle gorge under the open sky, 118 m of it, 19 s of a marine's run and 15 of his sprint. It goes up
@@ -235,8 +251,9 @@ As built:
   cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, for whoever comes out; and cover round it 5 to 9 m apart
   (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
 - `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
-  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, and
-  `glade.test.ts` runs each class up the ramp.
+  `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, one
+  round each of its four legs too (in the caves only, not in the tactics), and `glade.test.ts` runs each class up the ramp and
+  against each leg.
   They are in the grid from the touch-down on (`Brush.lands`, `land.ts` `settle()`, the host's and the page's): until then a
   shot goes through the empty place.
 - As it lands and waits it is drawn as pieces of the store (`ship/pieces.ts` `layShip()`, which takes the same place and motion
@@ -273,7 +290,7 @@ slit and a gold crest, black plates edged in gold, a purple tabard and a cape to
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Nothing of it is heard before the last guard is down (the user, 2026-12-29: the guards first, then the ship); then it comes down
-  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its skids touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
+  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who

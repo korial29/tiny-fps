@@ -1,33 +1,61 @@
 // The ships that evacuate the player out of the caves (docs/CAVES.md, The way out), one a faction by its class
 // (ROLE.MARINE the Terrans, ROLE.HUNTER the Krigare, ROLE.NINJA the Hyoko): all three on one place on the ground, one
-// ramp and one way to fly. A ship is built once, a slice at a time (render/tasks.ts drive()), and placed by whoever
+// ramp and one way to fly. Each faction's ship comes in a chunk of its own, fetched by loadShip() (the player sees
+// one, so he downloads one), then is built once, a slice at a time (render/tasks.ts drive()), and placed by whoever
 // draws it: what is still on it (which a map may keep in its own vertices while it stands), then what moves.
 import { ROLE } from '../../../shared/kit';
+import { legPlaces } from '../../dropship/legs';
+import type { Gear } from '../../dropship/legs';
 import { rampAxes } from '../../dropship/ramp';
 import { basis, place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Slices } from '../../shape/slices';
+import { twice } from '../../../shared/twice';
 import type { Out } from '../../verts';
 import { RAMP } from './data';
-import { hyoko } from './hyoko';
-import { krigare } from './krigare';
-import { terran } from './terran';
 import type { EvacShip } from './types';
 
 export { RAMP, MOUTH } from './data';
 export { layShip, storeShip } from './pieces';
 export type { EvacShip, Rotor } from './types';
 
+/** What builds a faction's ship, a part at a time. */
+type Maker = () => Slices<EvacShip>;
+
+/** Each faction's chunk, by the role whose ship it is. */
+const CHUNKS: Readonly<Record<number, () => Promise<Maker>>> = {
+  [ROLE.MARINE]: async () => (await twice(() => import('./terran-ship'))).terran,
+  [ROLE.HUNTER]: async () => (await twice(() => import('./krigare-ship'))).krigare,
+  [ROLE.NINJA]: async () => (await twice(() => import('./hyoko-ship'))).hyoko,
+};
+
+/** The role whose ship `role` leaves in: the Terrans' for one that has none of its own. */
+const ownerOf = (role: number): number => (role in CHUNKS ? role : ROLE.MARINE);
+
+const makers = new Map<number, Maker>();
 const made = new Map<number, EvacShip>();
 
-/** Builds the ship of a faction, a part at a time; the Terrans' for a role that has none of its own. */
+/** Fetches the ship of `role`'s faction, that one alone: to be done before buildShip(). */
+export const loadShip = async (role: number, chunks = CHUNKS): Promise<void> => {
+  const own = ownerOf(role);
+  if (!makers.has(own)) {
+    makers.set(own, await chunks[own]());
+  }
+};
+
+/** Builds the ship of a faction, a part at a time, once loadShip() has fetched it. */
 export function* buildShip(role: number): Slices<EvacShip> {
-  const had = made.get(role);
+  const own = ownerOf(role);
+  const had = made.get(own);
   if (had) {
     return had;
   }
-  const ship = yield* role === ROLE.HUNTER ? krigare() : role === ROLE.NINJA ? hyoko() : terran();
-  made.set(role, ship);
+  const make = makers.get(own);
+  if (!make) {
+    throw new Error(`The ship of role ${role} is not loaded`);
+  }
+  const ship = yield* make();
+  made.set(own, ship);
   return ship;
 }
 
@@ -45,6 +73,8 @@ export interface Berth {
 export interface Motion {
   /** 0 shut, 1 its lip on the ground. */
   ramp: number;
+  /** Its legs' moment (dropship/legs.ts); they stand when absent. */
+  legs?: Gear;
   /** The rotors' turns since they started. */
   turns: number;
   /** Its engines' tilt ahead of how they stand, radians: the left ones', then the right ones'. */
@@ -65,12 +95,12 @@ const tilted = ([x, y, z]: Vec3, a: number): Vec3 => {
   return [x, y * c + z * s, z * c - y * s];
 };
 
-/** Adds its ramp, its engines, its rotors and its lights as they are now. */
+/** Adds its ramp, its legs, its engines, its rotors and its lights as they are now. */
 export const placeMoving = (
   out: Out,
   ship: EvacShip,
   { at, yaw, pitch = 0, roll = 0 }: Berth,
-  { ramp, turns, tilt = [0, 0], glow = 1 }: Motion,
+  { ramp, legs, turns, tilt = [0, 0], glow = 1 }: Motion,
 ) => {
   const axes = basis(yaw, pitch, roll);
   const [r, u, f] = axes;
@@ -86,6 +116,13 @@ export const placeMoving = (
   const back = ([x, y, z]: Vec3): Vec3 => [-x, -y, -z];
   const [ry, rz] = rampAxes(ramp).map(way);
   place(out, ship.ramp, spot([0, RAMP.y, RAMP.z]), [r, ry, back(rz)], FLAT, 1);
+  if (ship.legs) {
+    const { joints, temper } = ship.legs;
+    for (const { piece, at: joint, axes: own } of legPlaces(joints, temper, legs)) {
+      const [x, y, z] = own.map(way);
+      place(out, ship.legs.pieces[piece], spot(joint), [x, y, back(z)], FLAT, 1);
+    }
+  }
   for (const [i, rotor] of ship.rotors.entries()) {
     const { c, way: side } = rotor;
     const lean = tilt[side > 0 ? 1 : 0];

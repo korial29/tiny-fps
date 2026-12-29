@@ -75,7 +75,7 @@ export const SHAFTS: readonly Shaft[] = [
   },
 ];
 /**
- * Where the shadow map has a say (rays.ts cvu()): in the great shaft and the canyon, which nobody sees from a floor under
+ * Where the shadow map has a say (rays.ts cvu(), sight/sun.ts): in the great shaft and the canyon, which nobody sees from a floor under
  * the nest's. The map's rock was drawn in it whole each frame, 600 000 vertices, for nothing on half the way (2026-12-29).
  */
 export const SUNLIT = { eye: 15, low: 19 } as const;

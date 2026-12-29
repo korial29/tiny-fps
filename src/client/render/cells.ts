@@ -13,6 +13,11 @@ const SLACK = 1.25;
 /** Vertices of hidden runs drawn through rather than starting a new draw: a draw costs more than they do. */
 export const GAP = 3000;
 
+/** What is hidden by the map itself: for the view `m` from `eye`, which runs may show, 0 for those that cannot. */
+export type Sight = (m: Float32Array, eye: ArrayLike<number>) => Uint8Array;
+/** Makes a Sight for lists of runs that share their bounds, their vertices in `v`. */
+export type SightOf = (v: ArrayLike<number>, runs: readonly Cells[]) => Sight;
+
 /** Runs of whole triangles in buffer order: the first vertex and count of each, and its bounds (min then max). */
 export interface Cells {
   n: number;
@@ -77,14 +82,14 @@ export const cells = (v: ArrayLike<number>, end: number, limit = CELL): Cells =>
   return { n, first: first.slice(0, n), count: count.slice(0, n), box: box.slice(0, n * 6) };
 };
 
-/** The runs of `c` that reach over the height `y`. */
-export const over = (c: Cells, y: number): Cells => {
-  const keep = Array.from({ length: c.n }, (_, i) => i).filter(i => c.box[i * 6 + 4] > y);
+/** The runs of `c` whose bounds `keep` says yes to, given where they start in `c.box`. */
+export const only = (c: Cells, keep: (at: number) => boolean): Cells => {
+  const kept = Array.from({ length: c.n }, (_, i) => i).filter(i => keep(i * 6));
   return {
-    n: keep.length,
-    first: Int32Array.from(keep, i => c.first[i]),
-    count: Int32Array.from(keep, i => c.count[i]),
-    box: Float32Array.from(keep.flatMap(i => [...c.box.subarray(i * 6, i * 6 + 6)])),
+    n: kept.length,
+    first: Int32Array.from(kept, i => c.first[i]),
+    count: Int32Array.from(kept, i => c.count[i]),
+    box: Float32Array.from(kept.flatMap(i => [...c.box.subarray(i * 6, i * 6 + 6)])),
   };
 };
 
@@ -96,7 +101,7 @@ const planes = new Float32Array(24);
  * frustum of `m`, hidden runs of up to `gap` vertices between two seen ones drawn through. Returns
  * the number of draws. With `eye`, only the runs whose bounds come within `reach` metres of it
  * (Landfall's undergrowth, Decor.grass), or with `beyond` only the
- * others (its far palms), none past `limit`.
+ * others (its far palms), none past `limit`. With `shown`, none of the runs it has 0 for (Decor.sight).
  */
 export const seen = (
   c: Cells,
@@ -107,6 +112,7 @@ export const seen = (
   reach = 0,
   beyond = false,
   limit = Infinity,
+  shown?: Uint8Array,
 ): number => {
   for (let i = 0; i < 3; i++) {
     for (let s = 0; s < 2; s++) {
@@ -121,6 +127,9 @@ export const seen = (
   // The open draw's end, -1 when none.
   let end = -1;
   for (let r = 0; r < c.n; r++) {
+    if (shown && !shown[r]) {
+      continue;
+    }
     const b = r * 6;
     if (eye) {
       // The nearest point of the run's bounds to the eye, and how far.

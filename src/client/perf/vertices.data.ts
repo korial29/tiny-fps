@@ -52,7 +52,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // the river's and the caverns' blocks in folds of flowstone. The ship is in the store, not counted here (15 000
   // vertices for the Terrans', 60 000 for the two others').
   // 2026-12-29: fewer mushrooms at the fainter glows of the marine's ledge (4 908 300 before).
-  caves: { all: 4895358, detail: 0 },
+  // Then 2 940 fewer, with the places of the scenes and the waves, which nothing grows on (4 895 358 before). What the rock
+  // hides of all this is not drawn (client/caves/sight/): 0.15 to 0.75 million of them a frame.
+  caves: { all: 4892418, detail: 0 },
 };
 
 /**

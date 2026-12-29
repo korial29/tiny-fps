@@ -14,7 +14,7 @@ import type { Decor } from '../render/scene';
 import { NEAR, RUN, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
-import { GREEN, SUNLIT, dayOf } from './day/data';
+import { GREEN, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
@@ -33,6 +33,8 @@ import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
 import { warmBodies } from './cast/bodies';
 import { warmScenes } from './cast/warm';
+import { createSight, regionAt, regions } from './sight';
+import { sunlit } from './sight/sun';
 import { createCall } from './call';
 import { createStage } from './scene';
 import { createStand, readyShip } from './ship/stand';
@@ -130,11 +132,14 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   }
   smoothed(light, quads, SKIN.even);
   yield;
+  regions();
+  yield;
   const steps = createSteps(NEAR.tile);
   const pools: Pool[] = [];
-  // Two floors one over the other are two tiles, the upper one put aside: the rock hides one from the other.
-  const at3 = ([x, y, z]: Vec3) =>
-    steps.at(x, z + 40 * NEAR.tile * Math.floor((y + 10) / NEAR.floor));
+  // Two floors one over the other are two tiles, and so are two of the air's regions side by side: the rock hides one from
+  // the other (sight/).
+  const at3 = (p: Vec3) =>
+    steps.at(p[0], p[2], 1000 * Math.floor((p[1] + 10) / NEAR.floor) + regionAt(p));
   yield* dress({ at, n, light, lamps, slot, tile: at3, pools });
   yield;
   // What each point of the skin carries beside its light.
@@ -156,8 +161,10 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // By tile, so that a run of the vertices is a place (render/cells.ts).
   const tiles = new Map<string, number[]>();
   /** The list of the tile a point is in. */
-  const tile = ([x, y, z]: Vec3) => {
-    const k = `${Math.floor(y / 15)},${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+  const tile = ([x, y, z]: Vec3, out: Vec3) => {
+    // The air it faces, half a metre off.
+    const on = regionAt([x + out[0] / 2, y + out[1] / 2, z + out[2] / 2]);
+    const k = `${Math.floor(y / 15)},${on},${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
     let t = tiles.get(k);
     if (!t) {
       tiles.set(k, (t = []));
@@ -173,7 +180,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   for (let q = 0; q < quads.length; q += 4) {
     const ring = [0, 1, 2, 0, 2, 3].map(e => point(quads[q + e]));
     const [a, c] = [ring[0].p, ring[2].p];
-    const out = tile(a.map((v, k) => (v + c[k]) / 2) as Vec3);
+    const out = tile(a.map((v, k) => (v + c[k]) / 2) as Vec3, v3(n, quads[q]));
     for (const { p, n: m, l, pool: k, moss: g } of ring) {
       // A lawn goes where a pool would, under zero (rock/glsl.ts); water stays water.
       const grass = k > 0 || m[1] < 0.4 ? 0 : lawnOf(p);
@@ -201,9 +208,10 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     sky: [],
     sea,
     smoke: fliesOf(lamps),
-    dressing: laySteps(steps, NEAR),
+    dressing: laySteps(steps, NEAR, createSight),
     run: RUN,
-    sunlit: SUNLIT,
+    sight: createSight,
+    sunlit: sunlit(),
     lamps: createLights(lamps),
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {

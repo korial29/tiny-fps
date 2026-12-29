@@ -21,6 +21,7 @@ import type { SceneryShader } from './scenery/types';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 import type { Dressing } from './detail/steps';
+import type { Cells, SightOf } from './cells';
 
 /**
  * What the daylight of a world lights its surfaces with, linear RGB, as the shader's H uniform:
@@ -121,11 +122,16 @@ export type Decor = {
   /** Metres a run of the ground spans at most for the culling (cells.ts), CELL by default. */
   run?: number;
   /**
-   * Where the sun's shadow map is read, on a map under rock (the caves): by no eye under `eye`, whose passes then draw
-   * no ground, and nowhere under `low`, so that nothing whole under it casts. Heights in metres; for a map with no
-   * shadowed lamp.
+   * Where the sun's shadow map is read, on a map under rock (the caves): `casts` keeps the runs whose shadow falls there,
+   * `seen` tells whether the view `m` from `eye` may show any of it; when not, the ground is left out of the map. For a
+   * map with no shadowed lamp.
    */
-  sunlit?: { eye: number; low: number };
+  sunlit?: {
+    casts: (runs: Cells) => Cells;
+    seen: (m: Float32Array, eye: ArrayLike<number>) => boolean;
+  };
+  /** What the map's own rock or walls hide of its runs (the caves, caves/sight/), whatever the frustum: nothing, by default. */
+  sight?: SightOf;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
   /** The sand and the far island (landfall/shore.ts shore()), drawn before Decor.land, which its chunk brings: Landfall's. */

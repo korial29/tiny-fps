@@ -304,12 +304,15 @@ export const createRenderer = (
       gl.viewport(0, 0, SHADOW, SHADOW);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       use(P.shade);
+      const sunny = d.sunlit?.seen(vp, eye) ?? true;
       for (let i = 0; i <= maps; i++) {
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, X.shadows, 0, i);
         const lm = i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM;
         uni('uniformMatrix4fv', 'm', false, lm);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        map(lm, eye, true);
+        if (sunny) {
+          map(lm, eye, true);
+        }
         if (i > pk.maps) {
           continue;
         }

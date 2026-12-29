@@ -15,6 +15,13 @@ export const BOSS_TAIL = 1 << 23;
  * the GPU, and the match stood still 170 to 200 ms (monkey, seed 1, 2026-12-29).
  */
 export const CAVES_TAIL = 1 << 24;
+/**
+ * The same on Landfall and its landing, whose level is 82 MB of each of the three buffers: a close fight (over 1 M floats) grew
+ * them, copied on the GPU in three frames, and bufferSubData then waited 13 to 31 ms: a frame of 28 to 50 ms in 4
+ * replays of 4 with the fine shadows, of 30 ms in 1 of 3 with the standard ones; 4 MB still grew in 3 of 4, 16 MB in
+ * none of 4 (monkey, seed 1). The user agreed to the 47 MB of GPU memory more (2026-12-29).
+ */
+export const BEACH_TAIL = 1 << 24;
 /** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
 export const MAX_PIXELS = 1920 * 1080;
 

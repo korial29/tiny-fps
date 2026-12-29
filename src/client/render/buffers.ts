@@ -2,7 +2,7 @@ import { STRIDE } from '../mesh';
 import { data, filled, stored, used } from './store';
 import type { Verts } from '../verts';
 import type { WorldDef } from '../../shared/world';
-import { BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
+import { BEACH_TAIL, BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
 
 /**
  * The frame's buffers taken in turn. Writing the frame's vertices into the buffer the GPU still
@@ -34,8 +34,16 @@ export interface Buffers {
 }
 
 /** Bytes each of the frame's buffers starts with on the map `def`. */
-export const tailOf = (def: Pick<WorldDef, 'den' | 'yard' | 'altar' | 'caves'>): number =>
-  def.caves ? CAVES_TAIL : def.den || def.yard || def.altar ? BOSS_TAIL : TAIL;
+export const tailOf = (
+  def: Pick<WorldDef, 'den' | 'yard' | 'altar' | 'caves' | 'scenery'>,
+): number =>
+  def.caves
+    ? CAVES_TAIL
+    : def.den || def.yard || def.altar
+      ? BOSS_TAIL
+      : def.scenery === 'beach'
+        ? BEACH_TAIL
+        : TAIL;
 
 /** `start`: bytes the frame's vertices have room for from the start (tailOf()). */
 export const createBuffers = (

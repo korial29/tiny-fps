@@ -278,17 +278,17 @@ describe('createHud', () => {
       expect(list.value).toBe('high');
     });
 
-    it('has a Shadows list under Display (Standard, Fine), Standard by default, kept in step with setShadows()', () => {
+    it('has a Shadows list under Display (Standard, Fine), Fine by default, kept in step with setShadows()', () => {
       show();
       const list = q<HTMLSelectElement>('.mx select[aria-label=Shadows]');
       expect([...list.options].map(o => o.textContent)).toEqual(['Standard', 'Fine']);
-      expect(list.value).toBe('standard');
-      list.value = 'fine';
+      expect(list.value).toBe('fine');
+      list.value = 'standard';
       list.dispatchEvent(new Event('change'));
-      expect(shadows()).toBe('fine');
-      expect(localStorage.getItem('tiny-fps:shadows')).toBe('fine');
-      setShadows('standard');
-      expect(list.value).toBe('standard');
+      expect(shadows()).toBe('standard');
+      expect(localStorage.getItem('tiny-fps:shadows')).toBe('standard');
+      setShadows('fine');
+      expect(list.value).toBe('fine');
     });
 
     it('offers Ultra where the screen has more pixels than High draws, and keeps the choice', () => {

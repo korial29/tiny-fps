@@ -212,8 +212,9 @@ clean edges, so it stays.
 Options > Display > Shadows, Fine (`options/shadows.ts`, `Renderer.shadows('fine')`) adds a second map
 of the sun over 24 m round the player (`src/client/render/cascade/`), 2.3 cm a texel against the wide
 window's 9.4 cm. It is a sixth layer of the same array (4 MB) and one more depth pass a frame. The
-scene's programs get it as twins (`SHARP`). Standard, the default, is pixel-identical to the picture
-before the option. Its frame time is not measured yet.
+scene's programs get it as twins (`SHARP`). Standard is pixel-identical to the picture
+before the option. Fine is the default since 2026-12-29 (the user): on Landfall the monkey's median was 16.7 ms, its
+p99 17.7 ms (seed 1, Pixel High), at 60 fps.
 
 - **Soft crowns.** The crowns of Landfall's palms go to a seventh layer (4 MB more, on that map
   alone) at the wide window's texel: at 2.3 cm their triangles were saw teeth on the sand. Their trunks
@@ -239,10 +240,11 @@ him (the `man3` cameras). Fine at first drew both maps whole:
 | Seraphfall  | 1        | 451,725   | 733,467       | 548,133 |
 | Seraphfall  | 10       | 996,270   | 1,901,181     | 935,349 |
 
-A saved Fine is linked with the pixel mode's programs behind the loading bar. The first switch in a match
+Fine is linked with the pixel mode's programs behind the loading bar. The first switch in a match
 links the twins at once: 136 ms on Landfall (four programs, headless Chrome on Metal), with the menu open; the
-next ones 0.2 ms. `npm run shots -- --shadows fine` draws it, with the `shadows-*` targets, and `npm run perf --
---monkey --shadows fine` plays it.
+next ones 0.2 ms. Both harnesses draw it by default (`npm run shots`, with the `shadows-*` targets; `npm run perf`, its
+monkey and its counters); `--shadows standard` takes the other in either. Against a tree from before the option,
+compare pixels with `--shadows standard`.
 
 Under the rock (`Decor.sunlit`, the caves) the near pass follows the wide one's rule: none, and no
 window for the shader, while no place in the sun can be seen (`cascade/sunless.test.ts`).

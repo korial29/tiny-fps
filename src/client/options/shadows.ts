@@ -1,5 +1,5 @@
-// The sun's shadows (2026-12-28): the Options tab's Shadows list, kept for the next visit; Standard
-// by default (render/cascade/levels.ts). `?shadows=standard|fine` forces one for the visit, not kept.
+// The sun's shadows (2026-12-28): the Options tab's Shadows list, kept for the next visit; Fine
+// by default (the user, 2026-12-29; render/cascade/levels.ts). `?shadows=standard|fine` forces one for the visit, not kept.
 import { SHADOW_DEFAULT, SHADOW_LEVELS } from '../render/cascade/levels';
 import type { ShadowLevel } from '../render/cascade/levels';
 

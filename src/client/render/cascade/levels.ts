@@ -5,5 +5,5 @@ export const SHADOW_LEVELS = ['standard', 'fine'] as const;
 export type ShadowLevel = (typeof SHADOW_LEVELS)[number];
 /** The names the Options tab gives them. */
 export const SHADOW_NAMES: Record<ShadowLevel, string> = { standard: 'Standard', fine: 'Fine' };
-/** The level a new player gets: Standard until Fine's frame times are known. */
-export const SHADOW_DEFAULT: ShadowLevel = 'standard';
+/** The level of a player who chose none: Fine (the user, 2026-12-29, its frame times known: 60 fps held). */
+export const SHADOW_DEFAULT: ShadowLevel = 'fine';

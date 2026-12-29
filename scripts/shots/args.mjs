@@ -25,8 +25,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         own from before the option (MSAA 4x classic, none in pixel art); a --ref without
                         the option draws its own
   --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
-  --shadows <level>     the sun's shadows (Renderer.shadows()): standard (the default) or fine; a --ref without
-                        the call draws its own
+  --shadows <level>     the sun's shadows (Renderer.shadows()): fine (the default, the game's own) or standard;
+                        a --ref from before the option draws the standard ones: compare it with --shadows standard
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
   --threshold 8         channel difference (0-255) that counts as changed
@@ -58,6 +58,14 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --port <n>            port of the server (default 5199)`;
 
 const FLAGS = new Set(['help', 'pixel']);
+
+/** The sun's shadows a run draws: those asked for, else the game's own (render/cascade/levels.ts SHADOW_DEFAULT). */
+export const shadowsOf = ({ shadows = 'fine' }) => {
+  if (!['standard', 'fine'].includes(shadows)) {
+    throw new Error(`unknown shadows ${shadows}: fine or standard`);
+  }
+  return shadows;
+};
 
 export const parseArgs = argv => {
   const o = {};

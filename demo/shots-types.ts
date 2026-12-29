@@ -279,7 +279,7 @@ export type Config = {
   aa?: Aa;
   /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks): High when absent. */
   detail?: Detail;
-  /** The sun's shadows (Renderer.shadows(), render/cascade/): none keeps the standard ones. */
+  /** The sun's shadows (Renderer.shadows(), render/cascade/): none keeps the standard ones; the harness asks for fine unless told. */
   shadows?: 'standard' | 'fine';
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;

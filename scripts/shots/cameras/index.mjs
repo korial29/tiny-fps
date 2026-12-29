@@ -172,7 +172,7 @@ export const TARGETS = {
   'itch-tactics': itchTactics,
   farfoe40,
   farfoe70,
-  // The sun's shadows up close (shadows.mjs, --shadows fine).
+  // The sun's shadows up close (shadows.mjs).
   'shadows-eyes': shadowsEyes,
   'shadows-eyes-gun': shadowsEyesGun,
   'shadows-highline': shadowsHighline,

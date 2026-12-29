@@ -1,6 +1,6 @@
 // The sun's shadows up close (Renderer.shadows(), src/client/render/cascade/, 2026-12-28): a marine on
 // sunlit ground at 3 m and at 10 m from an eye at a runner's height, his blade out, and what is
-// thin on each map: `npm run shots -- --target shadows-<map> --pixel --dpr 2 --shadows fine`. Never move a
+// thin on each map: `npm run shots -- --target shadows-<map> --pixel --dpr 2`. Never move a
 // camera: add one under a new name.
 const free = (eye, at, fov = 70) => ({ eye, at, fov });
 /** The same camera walking slowly aside and turning (metres and degrees a second), for a strip of frames: no edge crawls. */

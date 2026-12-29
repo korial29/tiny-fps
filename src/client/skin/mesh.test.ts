@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_H, PLAYER_R } from '../../shared/constants/core';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT, JOINTS, PARENT, axis, rest, solve, turn } from '../rig';
+import { BUILD, JOINT, JOINTS, PARENT, axis, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { body } from './pose';
 import { FLESH, HAIR, draw, at, bend, dist, edges, piece } from '../../../test/skin';
@@ -259,6 +259,39 @@ describe('skin', () => {
     // the same triangles, three of them now with their middle past the 13 cm, where the fold's own
     // triangle (the sleeve's inside, facing back) is.
     expect(n).toBeGreaterThan(17);
+  });
+
+  it('stands the seat a little out behind the small of the back, not far, the front of the hips kept (the user, 2026-12-29)', () => {
+    // How far out behind it stands, his and hers: 5.5 and 6.2 cm before; flat under the least.
+    for (const [build, least, most] of [
+      [BUILD.MALE, 0.035, 0.041],
+      [BUILD.FEMALE, 0.042, 0.048],
+    ]) {
+      const [own, his] = [body(1, build), body(1)];
+      /** The ring at the height `y` on his mesh, which hers keeps the vertices of: its back and its front. */
+      const ring = (y: number) => {
+        const zs = Array.from(his.w, (_, i) => i)
+          .filter(i => Math.abs(his.v[i * 6 + 1] - y) < 1e-4 && Math.abs(his.v[i * 6]) < 0.2)
+          .map(i => own.v[i * 6 + 2]);
+        return [Math.max(...zs), -Math.min(...zs)];
+      };
+      const [small] = ring(1.03);
+      const [seat, under, thigh] = [0.93, 0.85, 0.79].map(y => ring(y)[0]);
+      expect(seat - small).toBeGreaterThan(least);
+      expect(seat - small).toBeLessThan(most);
+      // One line down into the back of the thigh.
+      expect(Math.abs(seat - under)).toBeLessThan(0.003);
+      expect(under).toBeGreaterThan(thigh + 0.01);
+      // The belly and the front of the thighs where they were, within 2 mm.
+      for (const [y, front] of [
+        [0.99, build ? 0.1222 : 0.126],
+        [0.93, 0.124],
+        [0.85, 0.114],
+        [0.79, 0.116],
+      ]) {
+        expect(Math.abs(ring(y)[1] - front)).toBeLessThan(0.002);
+      }
+    }
   });
 
   it('keeps the surface continuous when a joint bends 90 degrees, and creases the inside', () => {

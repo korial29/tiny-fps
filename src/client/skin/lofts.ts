@@ -109,8 +109,8 @@ export const TRUNK: Loft = {
   // at the waist, where it was 33 to 31, and the waist thinner front to back; the hips wider under it.
   // The belt at the waist and a stripe down each side (both only on a space suit: see palette()).
   rings: [
-    [0.93, 0, -0.013, 0.19, 0.137, 0, PANTS],
-    [0.99, 0, 0.002, 0.182, 0.124, 0.25, BELT],
+    [0.93, 0, -0.0055, 0.19, 0.1295, 0, PANTS],
+    [0.99, 0, 0.0065, 0.182, 0.1195, 0.25, BELT],
     [1.03, 0, 0.0155, 0.152, 0.111, 0.5, JACKET, ...SIDE],
     [1.075, 0, 0.016, 0.146, 0.109, 0.75, JACKET, ...SIDE],
     [1.12, 0, 0.012, 0.147, 0.113, 1, JACKET, ...SIDE],
@@ -143,6 +143,9 @@ export const TRUNK: Loft = {
 // starts; the small of the back over them drawn in, so they stand out from it.
 // Rounder (the user, 2026-11-17: round the thighs and the buttocks): the thighs as wide as they are
 // deep nearly, the hips wider over them, the back of the thigh full under the buttock.
+// A little smaller (the user, 2026-12-29: reduce the marine's behind a little, rebalance): the seat
+// stands 4 cm out behind the small of the back, not 5.5, the waist's ring and the back of the thigh
+// eased with it; each ring's centre moved forward by what its half depth lost, so the front stays.
 // A leg to the sole: the shoe is its last rings. Its first ring is the pelvis' half, and it is not
 // written here.
 export const LEG: Loft = {
@@ -152,8 +155,8 @@ export const LEG: Loft = {
   far: [0, 3, 7, 9, 13, 16, 18, 20],
   rings: [
     [0.93, 0.1, 0, 0, 0, 0, PANTS, ...SIDE_LOW],
-    [0.85, 0.1, -0.017, 0.098, 0.131, 0.6, PANTS, ...SIDE_LOW],
-    [0.79, 0.1, -0.003, 0.097, 0.119, 0.785, PANTS, ...SIDE_LOW],
+    [0.85, 0.1, -0.00975, 0.098, 0.12375, 0.6, PANTS, ...SIDE_LOW],
+    [0.79, 0.1, 0.0005, 0.097, 0.1155, 0.785, PANTS, ...SIDE_LOW],
     [0.72, 0.1, 0.004, 0.091, 0.106, 1, PANTS, ...SIDE_LOW],
     [0.6, 0.1, 0.003, 0.074, 0.087, 1.03, PANTS, ...SIDE_LOW],
     [0.55, 0.1, 0.001, 0.064, 0.075, 1.12, PANTS, ...SIDE_LOW],

@@ -78,15 +78,15 @@ export const BROKEN = 0.2;
 /** How much of a parry's stumble another stumble gives him: a shot's or a blade's shock. */
 export const SHOCKED = 0.55;
 /** How far the shaft goes up or down with his look, a share of it, and the most of it (degrees). */
-export const AIMED = [0.9, 22] as const;
+export const AIMED = [0.9, 14] as const;
 /** The way each elbow goes, off his chest: to its own side, up, ahead; and how much it does, off the line of the fist. The leading arm's, then the other's. */
 export const ELBOWS = [
   [0.75, -1, -0.25, 0.1],
-  [0.8, -0.7, -0.5, 0.1],
+  [0.76, -0.74, -0.52, 0.1],
 ] as const;
 /** How fast his neck comes to its half of the way his head goes, a second: his head, whose eyes stay on his man, makes up for it. */
 export const NECK = 11;
 /** His neck's share of it, and how far that wanders, so many times a second. */
 export const SHARE = { neck: 0.5, by: 0.16, hz: 1.4 };
-/** His collarbones, degrees: up with his breath, wandering by themselves, and forth as his hands go out past `from`. */
-export const COLLAR = { breath: 1.3, own: 2.2, hz: 0.83, forth: 9, from: 0.44, by: 0.2 };
+/** His collarbones, degrees: up with his breath, and wandering by themselves; a hand out of reach takes its own forth (wield()). */
+export const COLLAR = { breath: 1.3, own: 1.4, hz: 0.83 };

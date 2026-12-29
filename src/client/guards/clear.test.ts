@@ -9,6 +9,7 @@ import type { Vec3 } from '../mesh';
 import { GUARD_MOVES } from '../pose/report/guard';
 import { load, replay } from '../pose/report/run';
 import { yard } from '../pose/report/yard';
+import { JOINT as J } from '../rig';
 import { palette } from '../skin/head';
 import { body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
@@ -85,6 +86,8 @@ const through = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string
   return worst;
 };
 
+/** Low on a shaft, they go before the tabard as his legs never do. */
+const HANDS = [J.HAND_L, J.HAND_R];
 const MOVES = 'idle walk run sprint crouch crawl back strafe shoot runshoot'.split(' ');
 
 describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of his plates', key => {
@@ -110,7 +113,13 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
     const legs = new Map([...parts].filter(([k]) => /fauld|tasset|knee|greave|heel|toe/.test(k)));
     legs.set(
       'legs',
-      parts.get('body')!.filter(p => p[1] < s.pos[0][1] - 0.05),
+      parts
+        .get('body')!
+        .filter(
+          p =>
+            p[1] < s.pos[0][1] - 0.05 &&
+            HANDS.every(j => Math.hypot(...p.slice(0, 3).map((q, c) => q - s.pos[j][c])) > 0.25),
+        ),
     );
     for (const [name, H, of] of [
       ['cape', cape, parts],

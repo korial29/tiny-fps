@@ -92,8 +92,8 @@ describe("a guard's halberd as drawn", () => {
       most = last && i > 2 ? Math.max(most, moved(now, last)) : 0;
       last = now;
     });
-    // The hands at the height of a thrust go some 18 m a second.
-    expect(most).toBeLessThan(0.34);
+    // The hands at the height of a thrust go some 20 m a second, its butt a little more.
+    expect(most).toBeLessThan(0.4);
   });
 });
 

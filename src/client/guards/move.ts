@@ -1,6 +1,5 @@
 // A guard's whole body as he bears his halberd (bearing.ts): his hips, his trunk and his feet over the gait's, his head
 // kept on his man, and both hands on the shaft wherever it goes.
-import { clamp } from '../../shared/maths/clamp';
 import { shrug } from '../body/reach';
 import { wield } from '../body/wield';
 import { inv } from '../body/constants';
@@ -11,7 +10,7 @@ import { JOINT as J, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import type { Runner } from '../soldier/types';
 import { createBearing } from './bearing';
-import { AIMED, COLLAR, ELBOWS, NECK } from './data/moves';
+import { AIMED, ELBOWS, NECK } from './data/moves';
 import { endsOf } from './drop';
 import { inFist } from './halberd';
 import { AT } from './keys';
@@ -116,8 +115,7 @@ export const borne = (from: Pose, r: Runner): Pose => {
   for (const i of [0, 1]) {
     const [j, at, sd] = i ? ([J.ARM_L, rear, -1] as const) : ([J.ARM_R, lead, 1] as const);
     const [out, up, ahead, share] = ELBOWS[i];
-    const forth = COLLAR.forth * clamp((v[AT.at + 2] - COLLAR.from) / COLLAR.by);
-    const [rise, on] = [b.collar[2 * i], b.collar[2 * i + 1] + forth];
+    const [rise, on] = [b.collar[2 * i], b.collar[2 * i + 1]];
     q.rot[j - 1] = mul(axis(Y, sd * on * RAD), axis(Z, sd * rise * RAD));
     shrug(q, solve(q), j, at);
     s = solve(q);

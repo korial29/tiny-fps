@@ -33,6 +33,9 @@ export interface Ship {
   lights: number[];
 }
 
+/** A faction's ship at a level of detail in a team's colour (fleetOf()). */
+export type ShipOf = (lod: number, team: number) => Ship;
+
 /** The team's colour as its paint on armour. */
 export const paintOf = (team: number) => teamRgb(team).map(c => c * PAINT_K);
 

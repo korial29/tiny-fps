@@ -7,7 +7,7 @@ import { moonOf } from '../../src/shared/gen/moon';
 import { beachOf } from '../../src/shared/gen/beach';
 import { seraphOf } from '../../src/shared/gen/seraph';
 import type { Out } from '../../src/client/verts';
-import type { ShipOf } from '../rts/dropship/fleets';
+import type { ShipOf } from '../../src/client/dropship/fleet';
 import type { Vec3 } from '../shots-types';
 import { cfg, mapKey } from './config';
 import { st } from './state';

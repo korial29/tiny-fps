@@ -14,7 +14,7 @@ import { legPlaces } from '../../../src/client/dropship/legs';
 import type { Gear } from '../../../src/client/dropship/legs';
 import { ease, span } from '../../../src/client/shape/ease';
 import { rampAxes } from '../../../src/client/dropship/ramp';
-import type { ShipOf } from './fleets';
+import type { ShipOf } from '../../../src/client/dropship/fleet';
 
 /** A drop as the tactics layer lists it (tactics.ts drops()): its team, spot, due tick and seconds left. */
 export interface DropView {

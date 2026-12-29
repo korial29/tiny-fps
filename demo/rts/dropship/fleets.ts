@@ -3,14 +3,12 @@
 // the plain Battle's and a server's) has the Terran transport. The Terrans' meshes come with the
 // tactics' chunk; the others' load on demand, a faction's only when a side of the match has it.
 import { shipOf as terran } from '../../../src/client/dropship/model';
-import type { Ship } from '../../../src/client/dropship/fleet';
+import type { Ship, ShipOf } from '../../../src/client/dropship/fleet';
 import type { Kinds } from '../../../src/shared/tactics/data';
 import { twice } from '../../../src/shared/twice';
 import { FACTION_OF_ROLE, HYOKO, KRIGARE, TERRAN } from '../voice-lines';
 import type { Faction } from '../voice-lines';
 
-/** A faction's ship at a level of detail in a team's colour (fleet.ts fleetOf()). */
-export type ShipOf = (lod: number, team: number) => Ship;
 export type Loaders = Record<typeof HYOKO | typeof KRIGARE, () => Promise<{ shipOf: ShipOf }>>;
 
 const LOADERS: Loaders = {

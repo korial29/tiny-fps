@@ -22,7 +22,9 @@ import { CLOTHS } from './data/cloth';
 import { PAULDRON } from './data/limbs';
 import { COLOR, LOOKS, RANKED } from './data/look';
 import type { Look } from './data/look';
-import { halberd, inHand } from './halberd';
+import { bear } from './bearing';
+import { lies } from './drop';
+import { halberd, inFist, inHand } from './halberd';
 import { helmet } from './helmet';
 import {
   bracer,
@@ -163,9 +165,15 @@ const draw = (d: Dress, sink: number): void => {
   if (!head?.eaten) {
     put(HELMET, head ? arms.placed(head, sink) : s);
   }
-  const hands = halberdOf(r.p.id) ?? (poled(r.p) ? 2 : undefined);
-  if (hands) {
-    const [at, q] = inHand(hands, s.pos[J.HAND_L], s.rot[J.HAND_L]);
+  const told = halberdOf(r.p.id);
+  const b = r.bearing;
+  const where = told
+    ? inHand(told, s.pos[J.HAND_L], s.rot[J.HAND_L])
+    : poled(r.p) && b
+      ? inFist(1, s.pos[J.HAND_R], s.rot[J.HAND_R], b.grip, b.roll)
+      : b?.loose && lies(b.loose, Math.max(0, sink - 0.2));
+  if (where) {
+    const [at, q] = where;
     rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
   }
   for (const H of CLOTHS[look.key]) {
@@ -208,4 +216,4 @@ export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n:
 ];
 
 /** What the renderer asks of the outfit (soldier/draw.ts). */
-export const guard = { livery, ranked: RANKED, dye, draw, steps, borne };
+export const guard = { livery, ranked: RANKED, dye, draw, steps, bear, borne };

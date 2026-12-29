@@ -1,4 +1,5 @@
 import type { Attack } from '../guards/attack';
+import type { Bearing } from '../guards/bearing';
 import type { Flow } from '../katana/flow';
 import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
@@ -97,6 +98,8 @@ export interface Runner {
   prog: number;
   /** A guard's attack with his halberd (guards/attack.ts), undefined out of one: `prog` stays at -1. */
   pole?: Attack;
+  /** How he bears it: his whole body with it, and where it lies once he is down (guards/bearing.ts). */
+  bearing?: Bearing;
   /** How his cuts flow into each other (katana/flow.ts). */
   flow: Flow;
   /** His katana's held guard as drawn (katana/ward/). */

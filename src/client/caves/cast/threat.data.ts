@@ -15,7 +15,7 @@ export const WAYS: readonly (readonly Key[])[] = [
   [
     [0, 80.2, 35, 39.4, 3.1],
     [0.3, 80.2, 35, 39.4, 3.1],
-    [2.6, 82, 35, 46, 2.4],
+    [2.6, 82, 35, 46, 1.95],
     [3.1, 82.6, 35, 47, 1.571],
   ],
   [
@@ -25,6 +25,9 @@ export const WAYS: readonly (readonly Key[])[] = [
     [3.4, 83, 35, 58.4, 1.571],
   ],
 ];
+
+/** When each starts what he does with his halberd (guards/data/threat.ts): as he comes to a stop, before his last step. */
+export const STOPS = [3.55, 3.05, 3.4];
 
 /** The camera's shots, each from its first key to the next shot's: x, y, z, yaw, pitch, fov over the page's. */
 export const SHOTS: readonly (readonly Key[])[] = [

@@ -198,6 +198,7 @@ export const animate = (
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.pole = attackOn(r.pole, p, dt);
+      cavesKit.guard?.bear(r, p, dt, world);
       const cut = p.halberd ? -1 : progress(r.prog, p, dt);
       r.prog = Math.max(cut, r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);

@@ -318,7 +318,7 @@ export const stance = (
   r.stood = p.down ? r.stood : pose;
   let s = solve(pose);
   if (poled(p) && !busy) {
-    pose = cavesKit.guard?.borne(pose, r.pole) ?? pose;
+    pose = cavesKit.guard?.borne(pose, r) ?? pose;
     s = solve(pose);
   } else if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

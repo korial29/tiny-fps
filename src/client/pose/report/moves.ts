@@ -27,6 +27,7 @@ import { KAZE_MOVES } from './kaze';
 import type { KazePlay } from './kaze';
 import { HANG_MOVES } from './hang';
 import { CAST_MOVES, ROOF_MOVES } from './cast';
+import { GUARD_FALLS, GUARD_MOVES } from './guard';
 import type { Runner } from '../../soldier/types';
 import type { Fend } from '../../katana/ward/state';
 import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
@@ -766,6 +767,8 @@ export const MOVES: Record<string, Move> = {
   ...HANG_MOVES,
   ...ROOF_MOVES,
   ...CAST_MOVES,
+  ...GUARD_MOVES,
+  ...GUARD_FALLS,
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
@@ -817,5 +820,7 @@ export const ONLY: Record<string, string[]> = {
     [HANG_MOVES, ROOF_MOVES].flatMap(g => Object.keys(g).map(m => [m, ['xeno']])),
   ),
   ...Object.fromEntries(Object.keys(CAST_MOVES).map(m => [m, ['marine']])),
+  ...Object.fromEntries(Object.keys(GUARD_FALLS).map(m => [m, []])),
+  ...Object.fromEntries(Object.keys(GUARD_MOVES).map(m => [m, ['guard']])),
   ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

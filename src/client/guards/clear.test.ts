@@ -6,6 +6,7 @@ import type { PlayerState } from '../../shared/types';
 import { cavesKit, loadCavesKit } from '../caves/kit';
 import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { GUARD_MOVES } from '../pose/report/guard';
 import { load, replay } from '../pose/report/run';
 import { yard } from '../pose/report/yard';
 import { palette } from '../skin/head';
@@ -140,6 +141,22 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
       });
       // On all fours a knee comes up level with the belt, beside the tabard's top: no guard of the caves crawls.
       judge(worst, move === 'crawl' ? 0.11 : undefined);
+    },
+    60000,
+  );
+
+  it.each(Object.keys(GUARD_MOVES))(
+    'with his halberd: %s',
+    move => {
+      const worst = {};
+      replay({ role: 'guard', move }, ({ i, p, r, s }) => {
+        streamOf(r);
+        if (i % (move === 'poleidle' ? 24 : 4) === 0) {
+          setChief(1, key === 'chief');
+          measure(r, s, p.y, worst);
+        }
+      });
+      judge(worst);
     },
     60000,
   );

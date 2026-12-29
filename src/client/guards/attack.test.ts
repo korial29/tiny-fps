@@ -13,7 +13,6 @@ import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
 import { attackOn } from './attack';
 import type { Attack } from './attack';
-import { inHand } from './halberd';
 import { setGuards } from './state';
 
 const DT = 1 / 60;
@@ -72,16 +71,16 @@ describe("a guard's attack as drawn", () => {
         soldier(out, r, [1, 1, 1], 3, false, true);
         expect(out.every(Number.isFinite)).toBe(true);
         expect([r.prog, !!r.pole], `tick ${n} of ${cut}`).toEqual([-1, n > 0]);
-        // How far the right hand is from the shaft's line, which goes with the left.
-        const [at, q] = inHand(2, r.s!.pos[J.HAND_L], r.s!.rot[J.HAND_L]);
+        // How far the left hand is from the shaft's line, which goes with the right.
+        const { at, q } = r.bearing!;
         const up = turn(q, [0, 1, 0]);
-        const w = sub(r.s!.pos[J.HAND_R], at);
+        const w = sub(r.s!.pos[J.HAND_L], at);
         const along = dot(w, up);
         far.push(Math.sqrt(Math.max(dot(w, w) - along * along, 0)));
       }
     }
     // A wrist is some 9 cm off what the fist holds.
-    expect(Math.max(...far)).toBeLessThan(0.13);
+    expect(Math.max(...far)).toBeLessThan(0.1);
   }, 60000);
 
   it('is in the hands of the guards of the cinematic too', () => {

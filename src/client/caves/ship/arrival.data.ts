@@ -167,7 +167,7 @@ export const HOVER = { from: 1.3, to: 2.7, ends: 4.25 } as const;
 export const POWER = { share: 0.8, till: 4.4, idle: 7.4 } as const;
 /** Its wind on the ground: from when, till when; how long its power takes to leave it. */
 export const BLOWS = { from: 1.9, till: 6.2, falls: 4.5, off: 6.3 } as const;
-/** Its dust, thinner and browner than its leaving's (wash.data.ts DUST): he stands in it. */
-export const RAISED = { thick: 0.62, tint: [1.45, 1] } as const;
+/** Its dust, browner than its leaving's (wash.data.ts DUST): he stands in it. */
+export const RAISED = { thick: 1, tint: [1.7, 1.22] } as const;
 /** The snapshots' count is followed so fast (share of the gap a second), taken at once when further off than this (s). */
 export const FOLLOW = { fast: 4, off: 0.3 } as const;

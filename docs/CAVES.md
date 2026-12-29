@@ -132,6 +132,21 @@ The main session's proposal for the rest:
   as `placeShip()` and `placeMoving()`) by `ship/stand.ts`, his faction's by the own class's racks (`CtfScene.rackSet`).
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the call.
 
+## Sound (`src/client/sfx/caves/`)
+
+- In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
+  `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
+  samples (`cavern()` in `render.ts`), so it costs nothing as they play.
+- The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
+  higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
+- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
+  cinematic takes its sounds with it.
+- The ship (`ship.ts`): its engines from the canyon's mouth on, then the scene `leave`, a sound a phase (`LEAVE`).
+- The mentor's call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for
+  `RadioCall.voice`; made by `scripts/evac.py`.
+- The music, 8-bit (`songs.ts`): `HOLLOW`, sparse, silent a third of the time; `SWARM`, the same chords twice as fast, in step
+  with it, brought in by an ambush that moves near him (`FIGHT`) and let go 4 s after; `DAYLIGHT` in the clearing.
+
 ## The map (`src/shared/caves/`, arena key `caves`)
 
 - About 60 x 120 m in plan and 35 m from the pit to the surface, folded on itself; one way on, small side pockets with a

@@ -3,6 +3,7 @@
 // does to the view.
 import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
+import type { SceneDef } from '../../shared/caves/types';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KEY } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -22,6 +23,8 @@ export interface Stage {
   keys(keys: number, look: { yaw: number; pitch: number }): number;
   /** Moves the scene the last snapshot plays on to this frame and puts the view where it has it; whether it is a cinematic's. */
   look(fr: Eye, now: CavesWire | undefined, world: World): boolean;
+  /** The scene that plays, seconds from its start as look() left it: for its sounds (sfx/caves/). */
+  now(): { kind: SceneDef['kind']; t: number } | undefined;
   /** The scene's actors, as look() left it. */
   draw(show: Omit<Show, 't'>): void;
   destroy(): void;
@@ -94,6 +97,7 @@ export const createStage = (caves: CavesState): Stage => {
       }
       return false;
     },
+    now: () => on && { kind: caves.def.scenes[on.scene].kind, t: on.t },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
     },

@@ -17,6 +17,7 @@ describe('the caves’ own code', () => {
     await decor(mapOf(CAVES_MAP));
     expect(Object.keys(cavesKit).sort()).toEqual([
       'createCoach',
+      'createDen',
       'createHang',
       'createStage',
       'rockOver',

@@ -169,4 +169,10 @@ export const GROUP =
   // NIGHT_SIREN, NIGHT_EASE with the world; the silent kill's and a running guard's kit with the moves.
   '331111' +
   // NIGHT_BLOW to NIGHT_BARS: the weak spots broken, with the world.
-  '3333333';
+  '3333333' +
+  // CAVES_WARN: over a fight, with the weapons; CAVES_CLAWS, CAVES_GRIT with the world; CAVES_RATTLE as the warning.
+  '2332' +
+  // CAVES_DRIP to CAVES_CHIRP: the caves and the clearing, with the world.
+  '33333333' +
+  // CAVES_SHOT to CAVES_CLATTER: the marine taken across the chasm, with the weapons; the ship with the world.
+  '22222223333';

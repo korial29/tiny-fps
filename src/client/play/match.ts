@@ -238,7 +238,11 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  loads.wait(new Promise<void>(r => stepwise(audio.ahead(), r, () => !s.dead)));
+  // The caves' own sounds and music with them, in place of the map's (sfx/caves/).
+  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
+  loads.wait(
+    new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
+  );
   loads.wait(parts.radio.ready);
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();
@@ -389,6 +393,7 @@ export const play = (
     shells: undefined,
     wake: undefined,
     night: undefined,
+    den,
     weak: world.weak && { spots: predictor.weak(), told: [] },
     recast: undefined,
     lock,

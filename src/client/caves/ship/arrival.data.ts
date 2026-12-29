@@ -133,7 +133,7 @@ export const ARRIVES: Readonly<Record<'gear' | 'hunter' | 'ninja', Arrival>> = {
       [3.7, -1.2, 3.2, 0.4],
       [4.1, 0.05, 1.6, 0.35],
       [LANDS.touch, 0, 0, 0],
-      [4.6, 0, -0.1, 0],
+      [4.6, 0, -0.115, 0],
       [4.76, 0, 0.03, 0],
       [4.95, 0, 0, 0],
     ],

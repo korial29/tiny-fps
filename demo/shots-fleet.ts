@@ -2,6 +2,7 @@
 // placed as the caves place theirs.
 import { placeMoving } from '../src/client/caves/ship';
 import type { Berth, Motion } from '../src/client/caves/ship';
+import { shipOf as hyoko } from '../src/client/dropship/hyoko/model';
 import { shipOf as krigare } from '../src/client/dropship/krigare/model';
 import { shipOf as terran } from '../src/client/dropship/model';
 import { PIVOT, podFrames } from '../src/client/dropship/pods';
@@ -18,7 +19,7 @@ export const drawFleet = (
   lod: number,
   team: number,
 ) => {
-  const s = (role === ROLE.HUNTER ? krigare : terran)(lod, team);
+  const s = (role === ROLE.HUNTER ? krigare : role === ROLE.NINJA ? hyoko : terran)(lod, team);
   place(out, s.body, berth.at, basis(berth.yaw, 0), [0, 0, 0], 1);
   const rotors = podFrames().map(({ c, axes }) => ({
     c: along(c, axes[1], PIVOT),

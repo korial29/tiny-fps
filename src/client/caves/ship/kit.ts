@@ -1,7 +1,7 @@
 // The evacuation ships' shapes on the common kit: a curved panel with a thickness, a chamfered beam and a round
 // pipe along a path, a turned piece on an axis, rivets, a wall round an opening, a faction's emblem. In the
 // flat-coloured vertices of mesh.ts, so a ship is the same on any map. Metres; x right, y up, the nose toward -z.
-import { STRIDE, cross, dot, sub, unit } from '../../mesh';
+import { STRIDE, cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { turned } from '../../dropship/parts';
 import type { Axes } from '../../dropship/parts';
@@ -9,8 +9,6 @@ import { piece } from '../../emblem/emit';
 import { flats } from '../../emblem/relief';
 import { layer, mean, quad, vertex } from '../../shape/emit';
 import { mirrorX } from '../../shape/mirror';
-import { slopes } from '../../shape/normal';
-import { sinHash2 } from '../../shape/sinhash';
 import { facets, frames, tube } from '../../shape/sweep';
 import { along, neg } from '../../shape/vec';
 
@@ -22,117 +20,8 @@ export interface Coat {
 
 /** The coat `k` times as bright. */
 export const toned = ({ rgb, l }: Coat, k: number): Coat => ({ rgb: rgb.map(c => c * k), l });
-/** The coat of the piece (i, j) among like ones, no two quite of one tone: up to `by` darker or lighter. */
-export const worn = (c: Coat, i: number, j = 0, by = 0.12): Coat =>
-  toned(c, 1 + by * (2 * sinHash2(i + 1, j + 1) - 1));
-
 export const quads = (out: number[], p: Vec3[], n: Vec3[], { rgb, l = -1 }: Coat) =>
   quad(p, mean(n), i => vertex(out, p[i], n[i], rgb as number[], l));
-
-/** A curve through rows of numbers keyed by their first, falling: the row at `z`, smooth. */
-export const through =
-  (rows: readonly (readonly number[])[]) =>
-  (z: number): number[] => {
-    const last = rows.length - 1;
-    let i = rows.findIndex((r, k) => k > 0 && z >= r[0]);
-    i = i < 0 ? last : i;
-    const row = (k: number) => rows[Math.max(0, Math.min(last, k))];
-    const [p, a, b, q] = [row(i - 2), row(i - 1), row(i), row(i + 1)];
-    const w = b[0] - a[0];
-    const t = Math.max(0, Math.min(1, (z - a[0]) / w));
-    return a.map((v, k) => {
-      if (!k) {
-        return z;
-      }
-      const m0 = b[0] === p[0] ? 0 : ((b[k] - p[k]) / (b[0] - p[0])) * w;
-      const m1 = q[0] === a[0] ? 0 : ((q[k] - a[k]) / (q[0] - a[0])) * w;
-      const [t2, t3] = [t * t, t * t * t];
-      return (
-        (2 * t3 - 3 * t2 + 1) * v +
-        (t3 - 2 * t2 + t) * m0 +
-        (3 * t2 - 2 * t3) * b[k] +
-        (t3 - t2) * m1
-      );
-    });
-  };
-
-interface PanelLook {
-  /** The side its front turns away from. */
-  from: Vec3;
-  /** How far its back and its front stand off the surface. */
-  t: readonly [number, number];
-  /** Its back drawn too. */
-  back?: Coat;
-  /** Its edges; the front's coat when absent, none at all when false. */
-  edge?: Coat | false;
-  /** Which of its edges show, all when absent: at v 0, at v 1, at u 0, at u 1. */
-  rims?: readonly [boolean, boolean, boolean, boolean];
-}
-
-/** A smooth panel over the surface `f` (u and v from 0 to 1), `n` by `m` cells, `t` thick. */
-export const panel = (
-  out: number[],
-  n: number,
-  m: number,
-  f: (u: number, v: number) => Vec3,
-  coat: Coat | ((i: number, j: number) => Coat),
-  { from, t: [t0, t1], back, edge, rims = [true, true, true, true] }: PanelLook,
-) => {
-  const of = typeof coat === 'function' ? coat : () => coat;
-  const at = Array.from({ length: n + 1 }, (_, i) =>
-    Array.from({ length: m + 1 }, (_w, j) => {
-      const p = f(i / n, j / m);
-      const s = unit(slopes(f, i / n, j / m, 1e-3, [0, 0], [1, 1]));
-      return { p, n: dot(s, sub(p, from)) < 0 ? (s.map(v => -v) as Vec3) : s };
-    }),
-  );
-  type Node = (typeof at)[number][number];
-  const hi = ({ p, n: s }: Node) => along(p, s, t1);
-  const lo = ({ p, n: s }: Node) => along(p, s, t0);
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < m; j++) {
-      const c = [at[i][j], at[i + 1][j], at[i + 1][j + 1], at[i][j + 1]];
-      quads(
-        out,
-        c.map(hi),
-        c.map(q => q.n),
-        of(i, j),
-      );
-      if (back) {
-        quads(
-          out,
-          c.map(lo),
-          c.map(q => neg(q.n)),
-          back,
-        );
-      }
-    }
-  }
-  if (edge === false) {
-    return;
-  }
-  const rim = (a: Node, b: Node, inner: Node, k: Coat) => {
-    const w = unit(cross(sub(b.p, a.p), a.n));
-    const o = dot(w, sub(a.p, inner.p)) < 0 ? neg(w) : w;
-    quads(out, [hi(a), hi(b), lo(b), lo(a)], [o, o, o, o], k);
-  };
-  for (let i = 0; i < n; i++) {
-    if (rims[0]) {
-      rim(at[i][0], at[i + 1][0], at[i][1], edge ?? of(i, 0));
-    }
-    if (rims[1]) {
-      rim(at[i][m], at[i + 1][m], at[i][m - 1], edge ?? of(i, m - 1));
-    }
-  }
-  for (let j = 0; j < m; j++) {
-    if (rims[2]) {
-      rim(at[0][j], at[0][j + 1], at[1][j], edge ?? of(0, j));
-    }
-    if (rims[3]) {
-      rim(at[n][j], at[n][j + 1], at[n - 1][j], edge ?? of(n - 1, j));
-    }
-  }
-};
 
 /** A smooth path through `at`, `n` points to each stretch. */
 export const bent = (at: readonly Vec3[], n = 5): Vec3[] => {
@@ -268,20 +157,6 @@ export const lathed = (
   turned(out, profile as [number, number][], sides, c, axes, rgb as number[], l);
 };
 
-/** A rivet's head at `p`, standing along `n`. */
-export const stud = (out: number[], p: Vec3, n: Vec3, r: number, coat: Coat) =>
-  lathed(
-    out,
-    [
-      [r, -0.01],
-      [0, r * 0.7],
-    ],
-    4,
-    p,
-    n,
-    coat,
-  );
-
 /** A block of half-sizes `h` round `c`, its edges along z chamfered by `cut`, or plain where that would not show. */
 export const block = (
   out: number[],
@@ -330,13 +205,6 @@ export const paired = (out: number[], draw: (out: number[]) => void) => {
 /** `v` about `c`: a part that turns on its own. */
 export const about = (v: readonly number[], c: Vec3): number[] =>
   v.map((f, i) => (i % STRIDE < 3 ? f - c[i % STRIDE] : f));
-
-/** paired(), each side on its own: the right one first. */
-export const sides = (draw: (out: number[]) => void): [number[], number[]] => {
-  const one: number[] = [];
-  draw(one);
-  return [one, mirrorX(one)];
-};
 
 type Flat = readonly [x: number, y: number];
 /** The part of a convex outline where a x + b y is under c. */

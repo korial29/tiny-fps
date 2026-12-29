@@ -2,9 +2,7 @@
 // slung under it. All of a pod tilts about its pivot, which the arm holds (arms.ts).
 import { place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { about } from '../../caves/ship/kit';
 import { piece } from '../../emblem/emit';
-import { mirrorX } from '../../shape/mirror';
 import { sinHash2 } from '../../shape/sinhash';
 import {
   ARM,
@@ -21,7 +19,7 @@ import {
   WORNED,
 } from './data';
 import { bar, hewn } from '../lathe';
-import { PIVOT_Y, podFrames } from '../pods';
+import { PIVOT_Y, at, outward, placed, podFrames } from '../pods';
 import { POD_Y } from '../../../shared/tactics/dropship/data';
 import { box, plateOn, wedge } from '../solid';
 import type { Quad } from '../solid';
@@ -43,28 +41,8 @@ export const pods = (all: number[], lod: number, paint: number[], each?: number[
     const y = PIVOT_Y - POD_Y;
     bar(right, [-1.02, y, 0], [-ARM.pivot.x, y, 0], [0.27, 0.22], 8, IRON, true);
   }
-  const left = mirrorX(right);
-  podFrames().forEach(({ c }, i) => {
-    const out = each?.[i] ?? all;
-    for (const v of about(c[0] > 0 ? right : left, [-c[0], -c[1], -c[2]])) {
-      out.push(v);
-    }
-  });
+  placed(all, right, each);
 };
-
-/** The point `d` out from the axis at the turn `a`, `x` along the circle there, `y` up. */
-const at = (a: number, d: number, x: number, y: number): Vec3 => [
-  d * Math.cos(a) - x * Math.sin(a),
-  y,
-  d * Math.sin(a) + x * Math.cos(a),
-];
-/** A face looking out from the axis: `w` half its width, between two heights. */
-const outward = (a: number, d: number, w: number, [y0, y1]: readonly number[]): Quad => [
-  at(a, d, -w, y0),
-  at(a, d, w, y0),
-  at(a, d, w, y1),
-  at(a, d, -w, y1),
-];
 
 const drum = (o: number[], lod: number, paint: number[]) => {
   const { inner, wall, rim, tooth, hub } = POD;

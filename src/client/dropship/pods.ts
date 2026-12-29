@@ -30,6 +30,17 @@ export const podFrames = (): { c: Vec3; axes: Axes }[] =>
     })),
   );
 
+/** The right pod, about its middle, to each of the four places: into `all`, or each to its own of `each`. */
+export const placed = (all: number[], right: number[], each?: number[][]) => {
+  const left = mirrorX(right);
+  podFrames().forEach(({ c }, i) => {
+    const out = each?.[i] ?? all;
+    for (const v of about(c[0] > 0 ? right : left, [-c[0], -c[1], -c[2]])) {
+      out.push(v);
+    }
+  });
+};
+
 /** The four pods, their rims in `paint`; each goes to its own of `each`, when given: it is what tilts. */
 export const pods = (all: number[], lod: number, paint: number[], each?: number[][]) => {
   const [{ axes }] = podFrames();
@@ -46,13 +57,7 @@ export const pods = (all: number[], lod: number, paint: number[], each?: number[
     const [x, y] = [ARM.pivot.x[1], PIVOT_Y - POD_Y];
     bar(right, [-1.05, y, 0], [-x, y, 0], [0.24, 0.2], 10, FRAME, true);
   }
-  const left = mirrorX(right);
-  podFrames().forEach(({ c }, i) => {
-    const out = each?.[i] ?? all;
-    for (const v of about(c[0] > 0 ? right : left, [-c[0], -c[1], -c[2]])) {
-      out.push(v);
-    }
-  });
+  placed(all, right, each);
 };
 
 /** A small box's faces on x: too thin to be seen. */
@@ -61,13 +66,13 @@ const UP: Vec3 = [0, 1, 0];
 const O: Vec3 = [0, 0, 0];
 
 /** The point `d` out from the duct's axis at the turn `a`, `x` along the circle there, `y` up. */
-const at = (a: number, d: number, x: number, y: number): Vec3 => [
+export const at = (a: number, d: number, x: number, y: number): Vec3 => [
   d * Math.cos(a) - x * Math.sin(a),
   y,
   d * Math.sin(a) + x * Math.cos(a),
 ];
 /** A face looking out from the axis: `w` half its width, between two heights. */
-const outward = (a: number, d: number, w: number, [y0, y1]: readonly number[]): Quad => [
+export const outward = (a: number, d: number, w: number, [y0, y1]: readonly number[]): Quad => [
   at(a, d, -w, y0),
   at(a, d, w, y0),
   at(a, d, w, y1),

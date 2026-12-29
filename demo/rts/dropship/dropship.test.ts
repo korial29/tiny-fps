@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../../../src/client/mesh';
 import { FLIGHT } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
+import * as hyoko from '../../../src/client/dropship/hyoko/model';
 import * as krigare from '../../../src/client/dropship/krigare/model';
 import type { Ship } from '../../../src/client/dropship/fleet';
 import * as terran from '../../../src/client/dropship/model';
@@ -9,6 +10,7 @@ import * as terran from '../../../src/client/dropship/model';
 const FLEETS = [
   { name: 'Terran', ...terran },
   { name: 'Krigare', ...krigare },
+  { name: 'Hyoko', ...hyoko },
 ];
 const tris = (shipOf: (lod: number, team: number) => Ship, lod: number) => {
   const s = shipOf(lod, 0);

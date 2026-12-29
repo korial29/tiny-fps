@@ -13,6 +13,9 @@ import { CUES } from '../caves/ship/flight.data';
 import { STRIDE, basis, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { housings } from './leg';
+import { HULL as HYOKO_HULL, LEG as HYOKO_LEG, POD as HYOKO_POD, WING } from './hyoko/data';
+import { housings as hyokoHousings } from './hyoko/leg';
+import { HYOKO } from './hyoko/model';
 import { HULL as KRIGARE_HULL, LEG as KRIGARE_LEG } from './krigare/data';
 import { housings as krigareHousings } from './krigare/leg';
 import { KRIGARE } from './krigare/model';
@@ -43,6 +46,16 @@ const KINDS = [
     slot: { z: [0, KRIGARE_LEG.thigh.w[0] + 0.02], r: [0, 0.27] },
     yoke: (x: number, w: number) =>
       Math.max(Math.abs(x), w, (Math.abs(x) + w) / Math.SQRT2) > 1.415,
+  },
+  {
+    name: 'Hyoko',
+    role: ROLE.NINJA,
+    kind: HYOKO,
+    hull: HYOKO_HULL,
+    housings: hyokoHousings,
+    slot: { z: [0, HYOKO_LEG.thigh.w[0] + 0.02], r: [0, 0.22] },
+    /** No yoke: a blade and the hull each side of it, the beam that holds the blade past it. */
+    yoke: (x: number, w: number) => Math.abs(x) > HYOKO_POD.reach + 0.005 || w > 1.55,
   },
 ];
 
@@ -247,6 +260,30 @@ describe.each(KINDS)('the $name ship', ({ role, kind, hull, housings: still_, sl
       for (let t = 0; t < CUES.end; t += 0.02) {
         check(t, flightAt(ship, t, role));
       }
+    });
+  });
+});
+
+describe('the Hyoko ship’s rotors between its blades and its hull', () => {
+  it('sweep a space nothing else stands in, whatever they tilt to', () => {
+    const each: number[][] = podFrames().map(() => []);
+    HYOKO.pods([], 3, PAINT, each);
+    const still: number[] = [];
+    HYOKO.body(still, 3, PAINT, true);
+    const body = pointsOf(still).filter(p => p[0] > 0);
+    expect(WING.x[0] - 3.1).toBeGreaterThan(HYOKO_POD.reach);
+    podFrames().forEach(({ c }, i) => {
+      if (c[0] < 0) {
+        return;
+      }
+      const pod = pointsOf(each[i]);
+      const wide = pod.reduce((m, [x]) => Math.max(m, Math.abs(x - c[0])), 0);
+      const reach = pod.reduce((m, [, y, z]) => Math.max(m, Math.hypot(y - PIVOT_Y, z - c[2])), 0);
+      expect(wide).toBeLessThanOrEqual(HYOKO_POD.reach + 1e-6);
+      const hit = body.filter(
+        ([x, y, z]) => Math.abs(x - c[0]) < wide && Math.hypot(y - PIVOT_Y, z - c[2]) < reach,
+      );
+      expect(hit.slice(0, 3)).toEqual([]);
     });
   });
 });

@@ -183,7 +183,7 @@ export const HYOKO_FLIES: Manner = {
     [2.05, 0.012, 0],
     [2.3, 0, 0],
   ],
-  stands: { x: 1.5, z: 2.4 },
+  stands: { x: 3.05, z: 2.59 },
   hull: { lag: 0.13, nose: 0.31, speed: 0.04, bank: 0.55 },
   pods: { lead: 0.17, push: 0.55, twist: 0.25 },
   hunt: { lean: 0.042, drift: 0.17, rate: 1.05, seed: 2.6 },

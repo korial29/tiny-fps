@@ -62,9 +62,15 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 - The survival's brood, acid, crawlers, latch and zombies, unchanged (docs/SURVIVAL.md). No waves, no clock,
   no other human's bot: the map's ambushes bring the brood (`WorldDef.caves`).
 - He starts bare-handed, at rank 1's health whatever his profile. A find gives its weapons full; `ammo` and
-  `health` are taken once a life. Any class strikes bare-handed until its first weapon.
-- An ambush starts once, when he steps into its zone. 10 of the brood up at once at most, 15 players in the
-  room in all; the rest wait their turn.
+  `health` (`HEAL`, 6) are taken once a life. Any class strikes bare-handed until its first weapon.
+- An ambush starts once, when he steps into its zone. `BROOD_UP` (5) of the brood go after him at once at most, and
+  `AT_ONCE` of a kind for his class (the marine: 2 xenomorphs, 3 crawlers, 2 zombies; the ninja and the Hunter: one
+  xenomorph; the ninja: 2 crawlers); 15 players in the room in all. The rest wait their turn, in their lairs or to come
+  in. One hurt in its lair comes at once.
+- A long fight is several ambushes on one zone, its waves (`waves()` in `places.ts`): those he has beaten stay beaten
+  after a death.
+- One of the brood he has not seen for 20 s (`LOST`) comes out of the nearest lair out of his sight when his way waits
+  for its death (`hold`), else it is gone (`src/shared/room/caves/lost.ts`).
 - A death puts him back at the part's `back` with the weapons found and their ammunition full. The ambushes of the
   current part that were not finished start afresh; the finished ones stay finished. The bodies' packs are back.
 - He wins by reaching `exit` in the `ASCENT`, whatever is left alive.
@@ -168,6 +174,16 @@ round the blocks and pillars and curtains down the walls. Every piece is widest 
 as a mushroom of rock. `STRETCH` (`flow/data.ts`) gives each hall and way its two hues; the glows of the niches take
 theirs from it, those placed by hand (`GLOWS`) keep to it (`flow.test.ts`). The lawns are `dress/lawn.data.ts`, their
 groves of mushrooms `GROVES`.
+
+## Played by a machine
+
+`npm run caves-report -- --roles marine,ninja,hunter --seeds 8 --most 20 --verbose` plays the level from the first second to the
+boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
+(`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
+180 degrees a second at most, no cheat. It knows the way, which a newcomer does not: read its minutes as the least the
+level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
+can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps
+one run finishable.
 
 ## Lots
 

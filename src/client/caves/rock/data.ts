@@ -28,6 +28,8 @@ export const MOSS = { reach: 4.2 } as const;
 export const MISTS: { min: Vec3; max: Vec3; high: number; thick: number }[] = [
   { min: [-17, -5, 15], max: [8.5, 1, 33], high: 4.2, thick: 0.13 },
   { min: [-17, 17, -10.5], max: [9, 19, 14.5], high: 1, thick: 0.15 },
+  // The drowned chamber's water: its far side goes dark, a depth to it (2026-12-29).
+  { min: [15, -5, -54.5], max: [35.5, 3, -36], high: 16, thick: 0.05 },
   // The spray at the fall's foot.
   { min: [-28.5, 0.3, -28.4], max: [-21.8, 3.6, -21.8], high: 2.8, thick: 0.6 },
 ];

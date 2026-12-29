@@ -78,7 +78,8 @@ export const CAVES_PLACES: CavesDef = {
       goal: [-17, 5.5, -37.6],
     },
     {
-      enter: { min: [2.6, 8, -51], max: [5.6, 13, -42] },
+      // Out of the well (drowned.data.ts), whatever the height he leaps to.
+      enter: { min: [2.6, 8, -51], max: [5.6, 20, -42] },
       back: [4.2, 9, -46.3, E],
       goal: [20.4, 14.5, -30],
     },
@@ -110,7 +111,7 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'health', at: [-22.4, 0, -31], yaw: 0.6 },
     { kind: 'ammo', at: [-14, 5.5, -36.4], yaw: 2 },
     { kind: 'health', at: [-12.8, 7.25, -50.6], yaw: N },
-    { kind: 'ammo', at: [1.6, 8.75, -47.4], yaw: 1 },
+    { kind: 'ammo', at: [6.4, 9, -44], yaw: 1 },
     { kind: 'ammo', at: [12.4, 9, -39], yaw: 1.2 },
     // The lost squad's camp.
     { kind: 'health', at: [-9.6, 17, -2.4], yaw: 2.2 },

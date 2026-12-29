@@ -3,6 +3,7 @@
 import { hash, spanAt } from '../../../shared/caves/layout';
 import type { Vec3 } from '../../mesh';
 import type { Lamp } from '../light';
+import { motes } from '../dive/motes';
 import { FLY, SHAFTS } from './data';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${x}`);
@@ -79,5 +80,12 @@ export const fliesOf = (lamps: readonly Lamp[]): number[] => {
       }
     }
   });
+  // What drifts in the water of the drowned tunnel.
+  for (const [n, p] of motes().entries()) {
+    if (free(p)) {
+      const r = (m: number) => hash(200 + n, m, 93);
+      cube(p, r(1), n % 4 ? 0.75 : 0, 0.3 + 0.4 * r(2));
+    }
+  }
   return out;
 };

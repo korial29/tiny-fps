@@ -4,15 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { cleared } from '../../../test/caves';
 import { Sim, toward } from '../../../test/pilot';
 import { fly } from '../../../test/routes';
+import { swimTo } from '../../../test/swim';
 import { PACK_R } from '../constants/guns';
 import { KITS, ROLE } from '../kit';
 import { navOf, path } from '../nav';
 import { KEY } from '../types';
 import { build } from '../world';
+import { SWUM } from './drowned.data';
 import { carving, NX, NZ, spanAt } from './layout';
 import { CAVES } from './level';
 import { CELL, ROCK } from './map.data';
 import { CAVES_PLACES } from './places';
+import { PART } from './types';
 import type { Vec3, Zone } from './types';
 
 const CLASSES = Object.entries({ marine: ROLE.MARINE, ninja: ROLE.NINJA, hunter: ROLE.HUNTER });
@@ -48,6 +51,18 @@ const follow = (s: Sim, to: Vec3, on?: (s: Sim) => void) => {
   }
   s.settle();
 };
+/** Through the drowned tunnel, from its shore to the cavern's floor. */
+const swim = (s: Sim, on: (s: Sim) => void) => {
+  for (const to of SWUM) {
+    for (let k = 0; Math.hypot(s.p.x - to[0], s.p.z - to[2]) > 0.6; k++) {
+      expect(k, `swimming to ${to}: ${s.p.x} ${s.p.y} ${s.p.z}`).toBeLessThan(600);
+      const { yaw, pitch } = swimTo(s.p, to);
+      s.step(KEY.FORWARD, yaw, pitch);
+      on(s);
+    }
+  }
+  s.settle();
+};
 const runner = (role: number, from: readonly number[]) => {
   const s = Sim.at(w);
   s.kit = KITS[role];
@@ -62,7 +77,14 @@ describe.each(CLASSES)('the caves: the way up of a %s', (_, role) => {
       const next = parts[part + 1]?.enter;
       part += next && inside(next, r.p) ? 1 : 0;
     };
-    for (const to of [...parts.slice(1).map(p => at3(p.back)), parts.at(-1)!.goal]) {
+    const backs = parts.slice(1).map(p => at3(p.back));
+    const crystals = backs[PART.CRYSTALS - 1];
+    for (const to of [...backs, parts.at(-1)!.goal]) {
+      // The drowned tunnel lies between: no way of the bots' goes through it.
+      if (to === crystals) {
+        follow(s, [...SWUM[0]], seen);
+        swim(s, seen);
+      }
       follow(s, to, seen);
     }
     expect(part).toBe(parts.length - 1);

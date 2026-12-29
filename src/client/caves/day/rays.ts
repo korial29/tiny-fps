@@ -50,8 +50,8 @@ if(cx>${f(EXPOSURE.from)}){vec3 ck=csu+cl*(${f(EXPOSURE.from)}+${f(EXPOSURE.over
 /** At `fog`, given d the view and z the pixel's distance: the beams, in streaks along the sun (`streak`: with the noise's cube at hand). */
 export const beams = (streak: boolean) =>
   SHAFTS.map(
-    ({ mouth, r, foot, top, power }) =>
-      `{vec2 q;float b=cvb(d,z,${v(mouth)},${f(r)},${f(foot)},${f(top)},q);if(b>0.)c+=vec3(${BEAM.color.map(f).join(',')})*b*${f(power)}/(1.+1.5*dot(c,vec3(.33)))${streak ? '*(.45+1.1*cvg(vec3(q*1.7,T*.05)).x)' : ''};}`,
+    ({ mouth, r, foot, top, power, color = BEAM.color }) =>
+      `{vec2 q;float b=cvb(d,z,${v(mouth)},${f(r)},${f(foot)},${f(top)},q);if(b>0.)c+=vec3(${color.map(f).join(',')})*b*${f(power)}/(1.+1.5*dot(c,vec3(.33)))${streak ? '*(.45+1.1*cvg(vec3(q*1.7,T*.05)).x)' : ''};}`,
   ).join('\n');
 
 function v(p: readonly number[]) {

@@ -1,8 +1,9 @@
 import { wireHigh, wireSquares } from '../assault/wire';
-import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
+import { PLAYER_H, PLAYER_R, STEP_H, SWIM_DEPTH } from '../constants/core';
 import { LOW_H } from '../constants/movement';
 import { ground } from '../relief';
 import { surface } from '../physics/control';
+import { poolAt } from '../water/pools';
 import { bodyTop, near } from '../world';
 import type { World } from '../world';
 import type { Poly, Rect } from './types';
@@ -170,6 +171,11 @@ export const floors = (w: World): Poly[] => {
   };
   // `wet`: a rectangle of deep water at the swimming level (Poly.wet).
   const add = (q: Rect, y: number, r: boolean, self: number, wet = false) => {
+    // Nobody walks on a pool's bed, nor do the bots dive: its water ends their ways (the caves' drowned tunnel, 2026-12-29).
+    const pool = poolAt(w.def, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2);
+    if (pool && y < pool.level - SWIM_DEPTH) {
+      return;
+    }
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
     let rs = [q];
     // The floor under what hangs low, and what stands on the floor, to take off it.

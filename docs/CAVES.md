@@ -47,6 +47,7 @@ and mushrooms at times. Its spirit is taken, never its assets.
 | `PIT`      | the shaft he was thrown down; moss, a sunbeam | bare hands; a dead marine and the first weapon, then two crawlers                                                             |
 | `TUNNELS`  | narrow, stalactites, glowing mushrooms        | scene `latched`: a marine beyond a chasm is taken, screams, rises, comes; then the second weapon, before the first xenomorphs |
 | `RIVER`    | the stream, blocks to leap across, a fall     | xenomorphs off the walls, ammunition on bodies                                                                                |
+| (calm)     | the lawn, then the drowned tunnel             | he dives, alone with the crystals: 22 s of swimming, up a well into the cavern (below)                                        |
 | `CRYSTALS` | a tall cavern of crystals of every colour     | scene `ceiling`, then they drop: the first big fight                                                                          |
 | `NEST`     | eggs, webs, a lost squad's camp               | spider invasion, then the squad's zombies, until he has broken the wall of eggs across the way on                             |
 | `ASCENT`   | shafts and ledges up to the daylight          | everything at once on floor, walls and ceiling; he climbs, runs, boards ship                                                  |
@@ -98,6 +99,24 @@ word nor mark tells him: the wall does.
   one swell, flash and spit; at 2 and 5 health lost its seams split wider; it bursts as a crawler does and leaves a cup. A
   green glow shows behind them. The nest's pillar stands off the line from its entrance, so that he sees them as he comes in.
 - `npm run shots -- --target caves --pixel --cams wall-far,wall,wall-rest,wall-hurt,wall-gone`.
+
+## The drowned tunnel (the user, 2026-12-29)
+
+"A passage under the water in a tunnel, with crystals, a very beautiful passage". Between the river's fight and the crystals':
+the only way on is down the pool at the lawn's end (`sump`), along a tunnel under the cavern, across a drowned chamber
+17 x 15 m and 7 m high, and up a well open on the cavern. 87 m, 22.4 s of swimming for each class.
+
+- Its shape is `HALLS` `sump`, `drowned` and `well`, `WAYS` `diveIn`, `diveOut` and `wellOut` (`map.data.ts`); its water, its one
+  level and the middle of the way `src/shared/caves/drowned.data.ts`.
+- `WorldDef.pools` (`src/shared/water/pools.ts`) is water in a box of the plan alone, on a map with no sea: he swims in it as in
+  Landfall's. No breath is counted anywhere in the game, so he may stay as long as he likes; he holds no weapon, as in the sea.
+- No foe is in it and none follows: a pool's bed is no floor of the bots' (`nav/geometry.ts`). The river's xenomorphs still up search
+  round the pool, leave, and are gone after `LOST` (`caves/dive.test.ts`). Back in the river's part, a death there would put
+  him back at the river, but nothing hurts him in it.
+- Where to dive and where to come up are told by light: the bright deep end between two groves, the well's shining surface.
+- Drawn by `src/client/caves/dive/`: great crystals (`DEEP`), beams through the water, motes, bubbles, weed and anemones, and the
+  surface seen from under it. Caustics on its rock want the caves' shader and are not done.
+- `npm run shots -- --target caves --pixel --cams dive-in,dive-shore,dive-down,dive-tunnel,dive-chamber,dive-back,dive-on,dive-up,dive-out,dive-from`.
 
 ## The way on, by light alone (the user, 2026-12-29)
 
@@ -284,7 +303,8 @@ groves of mushrooms `GROVES`.
 `npm run caves-report -- --roles marine,ninja,hunter --seeds 8 --most 20 --verbose` plays the level from the first second to the
 boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
 (`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
-180 degrees a second at most, no cheat. It knows the way, which a newcomer does not: read its minutes as the least the
+180 degrees a second at most, no cheat. Through the drowned tunnel, where the bots have no way, it swims the middle
+(`SWUM`). It knows the way, which a newcomer does not: read its minutes as the least the
 level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
 can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps
 one run finishable.

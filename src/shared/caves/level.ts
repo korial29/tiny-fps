@@ -2,6 +2,7 @@
 import type { Brush, WorldDef } from '../world';
 import { carving } from './layout';
 import { KILL, TINTS } from './map.data';
+import { DROWNED } from './drowned.data';
 import { trunkBrushes } from './trunks';
 import { CAVES_PLACES, JUMPS } from './places';
 import { shipBrushes } from './ship';
@@ -29,6 +30,7 @@ export const CAVES: WorldDef = {
     { base: [-4, 17, 9.4], spawns: [[-4, 17, 9.4, 0]] },
   ],
   floor: KILL,
+  pools: DROWNED,
   // Full day (the user, 2026-12-28): a high sun, slanted beams down the shafts (client/caves/day/), all of it in the last canyon.
   sun: { dir: [-0.2, 0.95, 0.24], color: [2.5, 2.25, 1.8] },
   sky: [

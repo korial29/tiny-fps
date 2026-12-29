@@ -21,7 +21,7 @@ import { DT, SKIN, TOWARD, f32, len } from './maths';
 import { onFloor, heightOf, enter, big } from './state';
 import { span } from './collision';
 import { ledgeAt } from './probe';
-import { cap, surface } from './control';
+import { cap, levelAt } from './control';
 import type { Ctl } from './control';
 import { fly } from './fly';
 import { run, startRun, clingTo } from './wall';
@@ -34,9 +34,10 @@ import { onGround, air } from './ground';
  * for a floor, so a swimmer over a bed that rises to the level lands and does not turn back.
  */
 export const wade = (p: PlayerState, w: World): void => {
+  const level = levelAt(w, p.x, p.z);
   if (
-    w.def.water === undefined ||
-    p.y >= surface(w) - 2 * SKIN ||
+    level === undefined ||
+    p.y >= level - 2 * SKIN ||
     !(
       p.mode === MODE.GROUND ||
       p.mode === MODE.AIR ||
@@ -49,7 +50,7 @@ export const wade = (p: PlayerState, w: World): void => {
     return;
   }
   enter(p, MODE.SWIM);
-  p.y = surface(w);
+  p.y = level;
   p.vy = 0;
   p.dash = 0;
   p.wall = SIDE.NONE;
@@ -62,9 +63,14 @@ export const wade = (p: PlayerState, w: World): void => {
  * rises to the surface he is put on his feet. The class sets the pace (kit.swim, kit.stroke).
  */
 export const swim = (p: PlayerState, w: World, c: Ctl): void => {
+  const top = levelAt(w, p.x, p.z);
+  if (top === undefined) {
+    // Out of the water sideways: he falls.
+    enter(p, MODE.AIR);
+    return;
+  }
   const k = Math.min(1, c.kit.stroke * DT);
   const pace = c.kit.swim;
-  const top = surface(w);
   const f = (c.keys & KEY.FORWARD ? 1 : 0) - (c.keys & KEY.BACK ? 1 : 0);
   // Diving takes the pace sideways too; looking up at the surface does not slow him.
   const flat = f !== 0 && (p.pitch < 0 || p.y < top - SKIN) ? Math.cos(p.pitch) : 1;

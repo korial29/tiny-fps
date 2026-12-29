@@ -4,6 +4,7 @@ import { CAVES } from '../../../shared/caves/level';
 import { HALLS, HOLES } from '../../../shared/caves/map.data';
 import { GLADE } from '../../../shared/caves/outside.data';
 import type { Vec3 } from '../../mesh';
+import { WATER_BEAMS } from '../dive/data';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const { shaft, canyon, glade } = HALLS;
@@ -56,6 +57,8 @@ export interface Shaft {
   gain: number;
   dust: number;
   back: { range: number; color: Vec3 };
+  /** The beam's own colour, the sun's (BEAM.color) without one. */
+  color?: Vec3;
 }
 const [pit, sky] = HOLES;
 const { dir } = CAVES.sun;
@@ -77,6 +80,8 @@ export const SHAFTS: readonly Shaft[] = [
     },
     ...{ gain: 1.3, dust: 34, back: { range: 18, color: [0.8, 0.68, 0.5] } },
   },
+  // No sun's: the crystals' light through the water (dive/data.ts). rays.ts gives the sun to the first two alone.
+  ...WATER_BEAMS.map(b => ({ ...b, lean, gain: 0 })),
 ];
 /**
  * Where the shadow map has a say (rays.ts cvu(), sight/sun.ts): in the great shaft and the canyon, which nobody sees from a floor under

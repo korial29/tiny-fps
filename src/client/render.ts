@@ -5,6 +5,7 @@
 // spots get the layers after it). Everything is drawn in the one program, the depth passes with
 // colour writes off. The scene goes into an offscreen target, then a second, small program (POST)
 // turns it into the picture on the canvas. No DOM beyond the canvas.
+import { poolAt, waterAt } from '../shared/water/pools';
 import { placePieces } from './render/pieces';
 import { createInstanced } from './render/instanced/instanced';
 import { clamp } from '../shared/maths/clamp';
@@ -223,10 +224,13 @@ export const createRenderer = (
       // What glows a pixel mode's pixel wide at least (beams/floor.ts): half of one, a metre off.
       FLOOR.k = T.art ? (T.art.trace * tan) / h : 0;
       // How far the eye is under the sea's sheet (the map's water, drawn a LIFT over it), over a hand's breadth.
+      // A pool's own (WorldDef.pools) is clearer than the sea.
+      const pool = waterAt(world.def, eye[0], eye[2]);
       const under =
-        world.def.water === undefined
+        pool === undefined
           ? 0
-          : Math.min(Math.max((world.def.water + 0.05 - eye[1]) / 0.1, 0), 1);
+          : Math.min(Math.max((pool + 0.05 - eye[1]) / 0.1, 0), 1) *
+            (1 - (poolAt(world.def, eye[0], eye[2])?.clear ?? 0));
       // The frame's vertices, into the store the last frame left.
       v.length = 0;
       pieces.length = 0;

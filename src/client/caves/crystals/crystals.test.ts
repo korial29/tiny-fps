@@ -4,10 +4,13 @@ import { CAVES_PLACES } from '../../../shared/caves/places';
 import type { Vec3 } from '../../mesh';
 import { sub } from '../../mesh';
 import { add } from '../dress/shapes';
+import { drowned } from '../flow/stretch';
 import { lampsOf } from '../light';
 import type { Lamp } from '../light';
 
-const great = lampsOf().filter(l => l.great);
+// Those of the drowned tunnel are nobody's way on foot (dive/).
+const all = lampsOf().filter(l => l.great);
+const great = all.filter(l => !drowned(l.foot));
 /** Points up a cluster, to its tallest one's tip. */
 const spine = ({ foot, out, great: c }: Lamp): Vec3[] =>
   [0, 0.25, 0.5, 0.75, 1].map(t => add(foot, out, t * c!.h));
@@ -16,7 +19,7 @@ const name = (l: Lamp) => `${l.great!.hue} at ${l.foot.map(v => v.toFixed(1)).jo
 
 describe('the great crystals', () => {
   it('grow out of the rock, 1 to 5 m tall, five hues or more', () => {
-    for (const l of great) {
+    for (const l of all) {
       expect(spanAt(...add(l.foot, l.out, 0.5)), name(l)).toBeTruthy();
       expect(l.great!.h).toBeGreaterThanOrEqual(1);
       expect(l.great!.h).toBeLessThanOrEqual(5);

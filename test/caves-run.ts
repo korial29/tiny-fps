@@ -3,6 +3,7 @@
 // and strafes), the hands a middling newcomer's: SEAT. Used by scripts/caves-report.ts and shared/room/caves/run.test.ts.
 import type { Seen } from '../src/shared/bot';
 import { flat } from '../src/shared/bot/geometry';
+import { SWUM } from '../src/shared/caves/drowned.data';
 import { CAVES } from '../src/shared/caves/level';
 import { has, walled } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
@@ -19,10 +20,11 @@ import { readyCaves } from '../src/shared/room/caves/ready';
 import type { Player } from '../src/shared/room/shared';
 import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
 import { norm } from '../src/shared/physics';
-import { KEY } from '../src/shared/types';
+import { KEY, MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
 import { EGG, Hands } from './caves-hands';
 import { peer } from './room';
+import { swimTo } from './swim';
 
 /** Metres he goes out of his way for a pack: when it would do him good, and when he needs it. */
 const [ASIDE, NEED] = [14, 40];
@@ -128,7 +130,8 @@ export const playCaves = (
       sum += Math.hypot(s.to[0] - at[0], s.to[2] - at[2]);
       at = s.to;
     }
-    return sum;
+    // Across the drowned tunnel the bots have no way: it ends short of it.
+    return Math.hypot(...at.map((v, k) => v - to[k])) < 2 ? sum : Infinity;
   };
   /** The wall of eggs stands between him and the way on. */
   const shutIn = () => state.part === def.wall?.part && walled(state);
@@ -166,11 +169,16 @@ export const playCaves = (
       return def.parts[PART.ASCENT].goal;
     }
     // The wall of eggs still up, he keeps before it.
+    if (state.part === PART.RIVER) {
+      return [...SWUM[0]];
+    }
     return shutIn() ? BEFORE : (def.parts[state.part + 1].back.slice(0, 3) as Vec3);
   };
   let fought = -BREATH;
   // Where he last got on from, and since when he has not: then he turns round and tries another way.
   let [stood, stoodAt, turns] = [[0, 0] as [number, number], 0, 0];
+  /** Which place of the drowned tunnel he swims to. */
+  let swum = 0;
   const ticks = most * 60 * TICK_HZ;
   let t = 0;
   for (; t < ticks && !room.ctf.over; t++) {
@@ -235,6 +243,18 @@ export const playCaves = (
         turns++;
       }
       [yaw, pitch, keys] = [norm(turns * BALK.turn), 0, KEY.FORWARD | (t % 30 ? 0 : KEY.JUMP)];
+    }
+    // At the drowned tunnel no way of the bots' goes on: he swims the middle of it, whoever comes after him.
+    const dives = state.part === PART.RIVER && flat(p.x, p.z, SWUM[0][0], SWUM[0][2]) < 1;
+    if (p.mode === MODE.SWIM || dives || (swum > 0 && state.part === PART.RIVER)) {
+      while (swum + 1 < SWUM.length && flat(p.x, p.z, SWUM[swum][0], SWUM[swum][2]) < 0.8) {
+        swum++;
+      }
+      ({ yaw, pitch } = swimTo(p, SWUM[swum]));
+      [keys, bestAt] = [KEY.FORWARD, t];
+    }
+    if (p.down) {
+      swum = 0;
     }
     seq = (seq + 1) & 0xffff;
     room.receive(conn, encodeInput({ seq, keys, yaw, pitch }));

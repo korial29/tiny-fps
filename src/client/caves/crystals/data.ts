@@ -19,6 +19,8 @@ export interface Cluster {
   broken?: number;
   /** How strong its light is among the frame's: 0, none. */
   power: number;
+  /** How strong in the rock's own, BAKE without it. */
+  bake?: number;
 }
 
 /** A cluster's light: how strong among the frame's, metres it carries, and how strong it is in the rock's own. */

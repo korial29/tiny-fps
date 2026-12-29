@@ -17,8 +17,9 @@ import type { Key } from './track';
 
 /** Ids no room gives, off the dead's (dead/data.ts) and the rehearsal's (survival/warm.ts). */
 export const [HOST, LEECH, RISER] = [-31, -32, -33];
-/** The guards of `threat`: their chief, the one to the north, the one to the south. */
-export const GUARDS = [-51, -52, -53];
+/** The guards of `threat`: their chief, the one to the north, the one to the south. Past the dead's own ids (dead/data.ts BODY.id
+ * and down, one a find). */
+export const GUARDS = [-91, -92, -93];
 export const HOST_LOOK: Choice = {
   ...SQUAD[0],
   role: ROLE.MARINE,

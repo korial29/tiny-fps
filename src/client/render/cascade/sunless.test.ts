@@ -20,7 +20,7 @@ const frame = (sunny: boolean) => {
   const eye: Vec3 = [1, 2, 3];
   const shadows = createShadows(
     gl as unknown as Args[0],
-    { sunlit: { casts: r => r, seen: () => sunny } } as unknown as Args[1],
+    { sunlit: { casts: (r: unknown) => r, seen: () => sunny } } as unknown as Args[1],
     sun,
     {} as Args[3],
     { uni, use: none, flag: none } as unknown as Args[4],

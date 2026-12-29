@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { STRIDE } from '../../mesh';
 import { whole } from '../../shape/slices';
-import { RAMP, buildShip, placeMoving, placeShip } from './index';
+import { RAMP, buildShip, loadShip, placeMoving, placeShip } from './index';
 import type { EvacShip } from './index';
 
 const BERTH = { at: [0, 0, 0] as [number, number, number], yaw: 0 };
+await Promise.all([ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA].map(r => loadShip(r)));
 const SHIPS = (
   [
     ['Terran', ROLE.MARINE],

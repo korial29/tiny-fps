@@ -19,6 +19,10 @@ let fleet: (typeof Tactics)['drawFleet'] | undefined;
 export const evacReady = async (cfg: Config) => {
   ships = cfg.evac ? await load?.() : undefined;
   fleet = cfg.evac ? (await tactics?.())?.drawFleet : undefined;
+  // A camera may stand any faction's: all three fetched. A tree from before loadShip() has them in its chunk.
+  for (const role of [ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA]) {
+    await ships?.loadShip?.(role);
+  }
   const kit = cfg.map === 'caves' && (await stand?.());
   for (const role of kit ? [ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA] : []) {
     await (kit as typeof Stand).readyShip(role);

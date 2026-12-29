@@ -33,6 +33,7 @@ export const readyShip = (role: number): Promise<void> => {
   let p = ships.get(role);
   if (!p) {
     p = loadShips().then(async kit => {
+      await kit.loadShip(role);
       const ship = await drive(kit.buildShip(role));
       stored.set(role, {
         ...kit.storeShip(role, ship),

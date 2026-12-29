@@ -1,6 +1,7 @@
 // The ships that evacuate the player out of the caves (docs/CAVES.md, The way out), one a faction by its class
 // (ROLE.MARINE the Terrans, ROLE.HUNTER the Krigare, ROLE.NINJA the Hyoko): all three on one place on the ground, one
-// ramp and one way to fly. A ship is built once, a slice at a time (render/tasks.ts drive()), and placed by whoever
+// ramp and one way to fly. Each faction's ship comes in a chunk of its own, fetched by loadShip() (the player sees
+// one, so he downloads one), then is built once, a slice at a time (render/tasks.ts drive()), and placed by whoever
 // draws it: what is still on it (which a map may keep in its own vertices while it stands), then what moves.
 import { ROLE } from '../../../shared/kit';
 import { legPlaces } from '../../dropship/legs';
@@ -9,27 +10,52 @@ import { rampAxes } from '../../dropship/ramp';
 import { basis, place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Slices } from '../../shape/slices';
+import { twice } from '../../../shared/twice';
 import type { Out } from '../../verts';
 import { RAMP } from './data';
-import { hyoko } from './hyoko';
-import { krigare } from './krigare';
-import { terran } from './terran';
 import type { EvacShip } from './types';
 
 export { RAMP, MOUTH } from './data';
 export { layShip, storeShip } from './pieces';
 export type { EvacShip, Rotor } from './types';
 
+/** What builds a faction's ship, a part at a time. */
+type Maker = () => Slices<EvacShip>;
+
+/** Each faction's chunk, by the role whose ship it is. */
+const CHUNKS: Readonly<Record<number, () => Promise<Maker>>> = {
+  [ROLE.MARINE]: async () => (await twice(() => import('./terran-ship'))).terran,
+  [ROLE.HUNTER]: async () => (await twice(() => import('./krigare-ship'))).krigare,
+  [ROLE.NINJA]: async () => (await twice(() => import('./hyoko-ship'))).hyoko,
+};
+
+/** The role whose ship `role` leaves in: the Terrans' for one that has none of its own. */
+const ownerOf = (role: number): number => (role in CHUNKS ? role : ROLE.MARINE);
+
+const makers = new Map<number, Maker>();
 const made = new Map<number, EvacShip>();
 
-/** Builds the ship of a faction, a part at a time; the Terrans' for a role that has none of its own. */
+/** Fetches the ship of `role`'s faction, that one alone: to be done before buildShip(). */
+export const loadShip = async (role: number, chunks = CHUNKS): Promise<void> => {
+  const own = ownerOf(role);
+  if (!makers.has(own)) {
+    makers.set(own, await chunks[own]());
+  }
+};
+
+/** Builds the ship of a faction, a part at a time, once loadShip() has fetched it. */
 export function* buildShip(role: number): Slices<EvacShip> {
-  const had = made.get(role);
+  const own = ownerOf(role);
+  const had = made.get(own);
   if (had) {
     return had;
   }
-  const ship = yield* role === ROLE.HUNTER ? krigare() : role === ROLE.NINJA ? hyoko() : terran();
-  made.set(role, ship);
+  const make = makers.get(own);
+  if (!make) {
+    throw new Error(`The ship of role ${role} is not loaded`);
+  }
+  const ship = yield* make();
+  made.set(own, ship);
   return ship;
 }
 

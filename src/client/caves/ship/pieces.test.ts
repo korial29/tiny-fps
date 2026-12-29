@@ -4,8 +4,9 @@ import { STRIDE } from '../../mesh';
 import { expand } from '../../render/store';
 import type { Pieces } from '../../render/store';
 import { whole } from '../../shape/slices';
-import { buildShip, layShip, placeMoving, placeShip, storeShip } from './index';
+import { buildShip, loadShip, layShip, placeMoving, placeShip, storeShip } from './index';
 
+await Promise.all([ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA].map(r => loadShip(r)));
 describe('an evacuation ship in the store', () => {
   it.each([ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA])(
     'stands where its vertices would, role %i',

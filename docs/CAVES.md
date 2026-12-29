@@ -227,10 +227,10 @@ As built:
   engines, the ramp and the ground over the whole of both modes' flights, and their feet from sliding. Krigare: an iron
   assault craft (`src/client/dropship/krigare/`): ram jaws, ember eyes, a reactor in a rib cage, hewn pods, four clawed legs with
   the same timing. All three are a `Kind` of `src/client/dropship/fleet.ts`: `fleetOf()` gives its builders and warm-ups for the
-  tactics, `assemble.ts` the caves' ship with its bay (`terran.ts`, `krigare.ts`, `hyoko.ts`).
+  tactics, `assemble.ts` the caves' ship with its bay (`terran-ship.ts`, `krigare-ship.ts`, `hyoko-ship.ts`).
   Hyoko: a twin-bladed craft (`src/client/dropship/hyoko/`): white shells on a dark core, cyan light in the joints, a blunt
   mask of a nose, a long blade a side that carries the rotors in trunnions, four slim legs on the same timing; its test holds
-  the pods clear of the blades and the hull through all their tilt. Only his faction's ship is built, in a lazy chunk, while the match loads.
+  the pods clear of the blades and the hull through all their tilt. Only his faction's ship is fetched, a chunk of its own (`loadShip()`), and built, while the match loads.
   In the tactics each side's drops come in its faction's ship, the class of its army (`demo/rts/dropship/fleets.ts`: marine
   Terran, hunter Krigare, ninja Hyoko; the user, 2026-12-29), in its team's colour. That is the conquest's offensive; an army
   that mixes classes (the plain Battle, a server's room) keeps the Terran ship. The Krigare and Hyoko meshes load only when a

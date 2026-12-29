@@ -1,10 +1,12 @@
 // The perf page's caves (perf-caves.ts): the match is conquest's, its six parts share the play, and it lasts.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { FOUND } from '../src/shared/caves/data';
+import { LEVEL, SWUM } from '../src/shared/caves/drowned.data';
 import { boarded } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
 import type { Part } from '../src/shared/caves/types';
 import { TICK_HZ } from '../src/shared/constants/core';
+import { MODE } from '../src/shared/types';
 import { mapOf } from '../src/shared/maps';
 import { navOf, path } from '../src/shared/nav';
 import { Room } from '../src/shared/room';
@@ -47,11 +49,13 @@ describe('perf caves', () => {
     expect(escapeOf('caves', 'survival', 'xeno')!.client.role).toBe('marine');
   });
 
-  it('shares the length between the six parts, the clearing, the landing and the ship at its end', () => {
+  it('shares the length between the six parts, the drowned tunnel, the clearing, the landing and the ship at its end', () => {
     expect(courseOf(LENGTH).map(s => [s.t, s.at ?? s.part])).toEqual([
       [0, 0],
       [30, 1],
       [60, 2],
+      [74, 'dive'],
+      [82, 'chamber'],
       [90, 3],
       [120, 4],
       [150, 5],
@@ -80,6 +84,14 @@ describe('perf caves', () => {
       to(t + 0.1);
       const caves = room.world.caves!;
       expect([t, caves.part, !!man.state.down]).toEqual([t, part, false]);
+      if (at === 'dive' || at === 'chamber') {
+        // Swimming under the water, on the tunnel's own way.
+        const [sx, , sz] = SWUM[at === 'dive' ? 3 : 7];
+        expect(Math.hypot(man.state.x - sx, man.state.z - sz)).toBeLessThan(0.5);
+        expect([man.state.mode, man.state.y < LEVEL - 3]).toEqual([MODE.SWIM, true]);
+        expect(caves.called).toBe(false);
+        continue;
+      }
       const [x, , z] = at === 'aboard' ? parts[part].goal : parts[part].back;
       const mid = (i: number) => (on.min[i] + on.max[i]) / 2;
       const [px, pz] = at && at !== 'aboard' ? [mid(0), mid(2)] : [x, z];

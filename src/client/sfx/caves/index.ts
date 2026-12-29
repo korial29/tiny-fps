@@ -11,6 +11,7 @@ import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
+import { createSince } from '../../caves/ship/arrival';
 import { createBeds, skyAt } from './beds';
 import { feetOn } from './feet';
 import { CROSSING, FIGHT, OVERHEAD, PLAYED, TOLD, WARN_DB } from './mix';
@@ -63,9 +64,8 @@ export const createDen = (
   const ship = createShip(audio, berth);
   let on: { kind: string; t: number; stops: (() => void)[] } | undefined;
   let diving = false;
-  /** When his side called him to the ship, seconds: from then on it comes down; -Infinity if it had before the first frame. */
-  let called: number | undefined;
-  let told = false;
+  /** The seconds since his side called him to the ship: it comes down by them, as it is drawn. */
+  const since = createSince();
   /** Where he last was. */
   let own: Vec3 = [0, 0, 0];
   let fought = -Infinity;
@@ -178,17 +178,13 @@ export const createDen = (
       }
       const sky = skyAt(h.eye);
       const fight = fighting(h, t);
-      if (h.now) {
-        called = h.now.called ? (called ?? (told ? t : -Infinity)) : undefined;
-        told = true;
-      }
       scene(h);
       warn(h);
       if (!h.film) {
         overhead(h, t);
       }
       if (h.scene?.kind !== 'leave') {
-        ship.waits(h.eye, sky, h.whose, called === undefined ? 0 : t - called);
+        ship.waits(h.eye, sky, h.whose, since(h.now, t) ?? 0);
       }
       beds(t, h.eye, !fight && !h.scene);
     },

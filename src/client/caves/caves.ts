@@ -214,7 +214,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);
-      stand(pieces, eye, t, set, isLeaving(def.caves!, now));
+      stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
   };

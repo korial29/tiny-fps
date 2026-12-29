@@ -1,4 +1,5 @@
 // When and how loud the caves' sounds are played (index.ts, scenes.ts, ship.ts): seconds, metres, dB.
+import { LANDS } from '../../caves/ship/arrival.data';
 import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
 
@@ -120,31 +121,26 @@ export const SHIP = { near: 11, level: 0.6, up: 2.5 };
 /** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */
 export const PITCH = { gear: 1, hunter: 0.91, ninja: 1.09 };
 /**
- * It comes down out of the sky (the user, 2026-12-29), in seconds since the call. `way`: where it is heard from: [seconds, metres
- * from its berth along x, up, along z]; before the call it is at the first, so its throb is there, far off, before it is seen.
+ * It comes down out of the sky (the user, 2026-12-29), in seconds since the call, heard from where it is seen (arrival.data.ts
+ * ARRIVES): before the call and until it is nearer, `far` metres off, so its throb is there before it is.
  * `power`: [seconds, times SHIP.level, speed]: a rotor carries further than the inverse law has it, bites as it holds the ship
  * off the ground, and is a little fast while it comes at him; then it idles. Its skids touch at `touch.at`; `ramp` starts at
  * `ramp.at` and is down 0.9 s after.
  */
 export const COMES = {
-  way: [
-    [0, 125, 50, -35],
-    [1.4, 72, 33, -18],
-    [2.6, 28, 18, -6],
-    [3.6, 5, 7, 0],
-    [4.5, 0, 0, 0],
-  ],
+  far: 165,
   power: [
     [0, 3.8, 1.06],
-    [1.4, 4, 1.06],
-    [2.6, 2.7, 1.05],
-    [3.6, 2.2, 1.03],
-    [4.2, 2, 1.02],
+    [1, 3.9, 1.06],
+    [2, 2.9, 1.06],
+    [3, 2.3, 1.04],
+    [4, 2.5, 1.02],
+    [4.3, 2.1, 1.02],
     [4.7, 1.3, 1],
     [6.2, 1, 1],
   ],
-  touch: { at: 4.5, db: 3 },
-  ramp: { at: 5.1, db: -2, rate: 0.78 },
+  touch: { at: LANDS.touch, db: 3 },
+  ramp: { at: LANDS.ramp, db: -2, rate: 0.78 },
 } as const;
 /** The scene `leave`, 5 s: when each phase's sound starts, its level. */
 export const LEAVE = {

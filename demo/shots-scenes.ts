@@ -44,3 +44,19 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
       act?.draw({ v, pieces, eye, t, dt, tracer: st.tracer }),
   };
 };
+
+/** The ship's landing as `cam` has it at `elapsed` (Fly.called): the caves as a snapshot has them, and how far the eye has run. */
+export const landingAt = (cam: Fly, elapsed: number) => {
+  const { called } = cam;
+  if (!called || !('eye' in cam)) {
+    return undefined;
+  }
+  const from = cam.eye as Vec3;
+  const s = elapsed + (called.from ?? 0);
+  const way = (called.run ?? from).map((v, i) => v - from[i]);
+  const k = Math.min(1, (9 * s) / (Math.hypot(...way) || 1));
+  return {
+    wire: { scene: -1, called: true, came: Math.min(600, Math.round(60 * s)) } as CavesWire,
+    by: way.map(v => v * k) as Vec3,
+  };
+};

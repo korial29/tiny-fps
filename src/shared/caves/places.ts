@@ -302,7 +302,8 @@ export const CAVES_PLACES: CavesDef = {
     },
   ],
   ship: SHIP,
-  call: { min: [14, 34, 46.6], max: [17, 42, 56.6] },
+  // From the canyon's first look at the sky on: a man at a sprint is at the ship as it touches (data.ts LAND).
+  call: { min: [-1, 34, 44], max: [17, 42, 59.2] },
   exit: insideOf(SHIP),
 };
 

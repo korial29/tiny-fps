@@ -3,6 +3,8 @@
 // TUNNELS, the sample of the rock (tun-*); the chasm of the `latched` scene; and one from above. Never moved to
 // flatter a result; add a camera under a new name instead.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
+/** At the call, his look a little up, along the canyon. */
+const LANDING = free([-1, 36.6, 51], [40, 45, 50]);
 /** Three foes and the marine beyond the chasm, to judge what stands out: x, y, z, team, yaw in degrees, role. */
 const SQUAD = [
   [-16.4, 4.25, 23.4, 0, -90],
@@ -102,6 +104,15 @@ export default {
     'evac-trunk': free([32.4, 36.6, 44.6], [29, 35.3, 40.4]),
     'evac-rocks': free([51.6, 36.6, 44], [57, 35.6, 37.6]),
     'evac-over': free([14, 62, 72], [44, 36, 48], 60),
+    // The ship's landing from its call on (2026-12-29): as he sees it running from the canyon to it, for each faction; standing
+    // where the call finds him; and from close by, on the clearing's side.
+    'land-run': { ...LANDING, called: { run: [38.4, 36.6, 49] } },
+    'land-run-krigare': { ...LANDING, called: { run: [38.4, 36.6, 49] }, racks: 'hunter' },
+    'land-run-hyoko': { ...LANDING, called: { run: [38.4, 36.6, 49] }, racks: 'ninja' },
+    'land-call': { ...LANDING, called: {} },
+    'land-near': { ...free([33, 36.6, 58], [47, 40, 48], 80), called: {} },
+    'land-near-krigare': { ...free([33, 36.6, 58], [47, 40, 48], 80), called: {}, racks: 'hunter' },
+    'land-near-hyoko': { ...free([33, 36.6, 58], [47, 40, 48], 80), called: {}, racks: 'ninja' },
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },

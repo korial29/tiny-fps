@@ -6,7 +6,7 @@ import { ambush, caves, cavesWorld } from '../../../test/caves';
 import { put } from '../../../test/fort';
 import { STEP as MS } from '../../../test/predict';
 import { roster } from '../../../test/room';
-import { SCENE_TICKS } from '../../shared/caves/data';
+import { LAND, SCENE_TICKS } from '../../shared/caves/data';
 import { PART } from '../../shared/caves/types';
 import type { CavesDef } from '../../shared/caves/types';
 import { ROLE } from '../../shared/kit';
@@ -148,4 +148,24 @@ describe('the caves predicted', () => {
       [],
     );
   });
+
+  it.each([ROLE.MARINE, ROLE.NINJA])(
+    'holds class %i off the ship that lands as the host does',
+    role => {
+      const over: Partial<CavesDef> = {
+        ship: { at: [0, 1, -34], yaw: 0 },
+        call: { min: [-50, 0, -20], max: [50, 5, -15] },
+      };
+      const { room, man, differ } = play(role, LAND.OPEN - 20, -13, { over, part: PART.ASCENT });
+      expect(room.world.caves!.called).toBe(true);
+      // He runs into its wind and no further.
+      expect(man.state.z).toBeLessThan(-25);
+      expect(man.state.z).toBeGreaterThan(-26);
+      expect(differ).toEqual([]);
+      // Its ramp down, he goes on.
+      const on = play(role, LAND.OPEN + 160, -13, { over, part: PART.ASCENT });
+      expect(on.man.state.z).toBeLessThan(-34);
+      expect(on.differ).toEqual([]);
+    },
+  );
 });

@@ -10,7 +10,7 @@ import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
-import { sceneAt } from '../shots-scenes';
+import { landingAt, sceneAt } from '../shots-scenes';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -82,6 +82,7 @@ export const step = (cam: Cam & Fly) => {
       ? hangAt(cam.hang, squad, world, st.elapsed)
       : goddessAt(cam.goddess, squad, world, st.elapsed);
   const scene = sceneAt(cam, world, st.elapsed, st.dt);
+  const lands = landingAt(cam, st.elapsed);
   if (scene) {
     st.tracer.update(st.dt);
   }
@@ -283,7 +284,7 @@ export const step = (cam: Cam & Fly) => {
                   followed === 2 ? shown[0].y - cam.goddess!.at[1] - 5 : 0,
                   shown[0].z - cam.goddess!.at[2],
                 ]
-              : [0, 0, 0];
+              : (lands?.by ?? [0, 0, 0]);
     eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
     const [dx, dy, dz] = [
       cam.at[0] + by[0] - eye[0],
@@ -391,6 +392,7 @@ export const step = (cam: Cam & Fly) => {
       !cam.lamps &&
       !cam.weak &&
       !cam.racks &&
+      !lands &&
       !told
       ? undefined
       : {
@@ -399,7 +401,7 @@ export const step = (cam: Cam & Fly) => {
           landing: landingOf(cam),
           holder: cam.holder,
           rackSet: cam.racks,
-          caves: scene?.wire,
+          caves: scene?.wire ?? lands?.wire,
           pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
           weak: cam.weak && weakOf(cam.weak, st.elapsed),
           duel: (told ??

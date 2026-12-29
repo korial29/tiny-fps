@@ -20,10 +20,10 @@ const w = build(CAVES);
 const inside = ({ min, max }: Zone, p: readonly number[]) =>
   [0, 1, 2].every(k => p[k] >= min[k] && p[k] <= max[k]);
 const bay = parts[PART.ASCENT].goal;
-/** Every place in the zone a man may stand, a metre apart. */
+/** Every place at the canyon's mouth, the call's last metres, where a man may stand, a metre apart. */
 const HEARD: Vec3[] = [];
-for (let x = call.min[0]; x <= call.max[0]; x++) {
-  for (let z = Math.ceil(call.min[2]); z <= call.max[2]; z++) {
+for (let x = 14; x <= call.max[0]; x++) {
+  for (let z = 47; z <= 56; z++) {
     if (spanAt(x, 35.5, z) && clear(w, x, z, 35.6, 35 + PLAYER_H)) {
       HEARD.push([x, 35, z]);
     }
@@ -31,7 +31,7 @@ for (let x = call.min[0]; x <= call.max[0]; x++) {
 }
 
 describe('the clearing', () => {
-  it('shows him the whole ship from wherever its call reaches him, 30 to 40 m off', () => {
+  it('shows him the whole ship from anywhere at the canyon’s mouth, 30 to 40 m off', () => {
     expect(HEARD.length).toBeGreaterThan(30);
     for (const [x, y, z] of HEARD) {
       const eye: Vec3 = [x, y + 1.6, z];

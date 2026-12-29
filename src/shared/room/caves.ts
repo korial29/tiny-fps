@@ -2,6 +2,7 @@
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
 import { SCENE_TICKS, SKIP_AFTER } from '../caves/data';
+import { comes, open } from '../caves/land';
 import { frozen, has, inZone, plus } from '../caves/state';
 import { PART } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
@@ -188,12 +189,13 @@ const spring = (room: Room, man: PlayerState): void => {
   }
 };
 
-/** The next scene whose zone he steps into starts: each once a match. */
+/** The next scene whose zone he steps into starts: each once a match. `leave` is board()'s alone, which waits for the ship. */
 const stage = (room: Room, man: PlayerState): void => {
   const caves = room.ctf.caves!;
   const { state } = caves;
   const k = state.def.scenes.findIndex(
-    (c, i) => !has(caves.played, i) && c.part <= state.part && inZone(c.on, man),
+    (c, i) =>
+      c.kind !== 'leave' && !has(caves.played, i) && c.part <= state.part && inZone(c.on, man),
   );
   if (k >= 0) {
     cut(room);
@@ -235,6 +237,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (!man || room.ctf.survived) {
     return;
   }
+  comes(state);
   warn(room, players);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
@@ -250,7 +253,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (man.state.down || man.state.lock) {
     return;
   }
-  if (state.part === PART.ASCENT && inZone(state.def.exit, man.state)) {
+  if (state.part === PART.ASCENT && open(state) && inZone(state.def.exit, man.state)) {
     board(room, man);
     return;
   }

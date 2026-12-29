@@ -21,6 +21,8 @@ export interface CavesWire {
   held: boolean;
   /** His own side has called him to the ship (CavesDef.call), once a match. */
   called: boolean;
+  /** The ticks since then, data.ts LAND.LONG at most: the ship comes down by them (land.ts). */
+  came: number;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
   t: number;
@@ -45,6 +47,7 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
     done: 0,
     held: false,
     called: false,
+    came: 0,
     scene: -1,
     t: 0,
     diver: NOBODY,
@@ -55,8 +58,8 @@ export const cavesOf = (def: WorldDef): CavesState | undefined =>
 /** The caves of a world as a snapshot has them. */
 export const takeCaves = (s: CavesState | undefined, wire: CavesWire | undefined): void => {
   if (s && wire) {
-    const { part, found, taken, done, held, called, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, held, called, scene, t, diver, dive });
+    const { part, found, taken, done, held, called, came, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, done, held, called, came, scene, t, diver, dive });
   }
 };
 

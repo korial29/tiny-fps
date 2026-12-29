@@ -1,7 +1,7 @@
 // The caves in the room (Rules.escape, docs/CAVES.md): what he starts with, finds and keeps, the parts, the
 // ambushes, their caps and what a death does to them, the latch, the scenes and the way out.
 import { describe, expect, it } from 'vitest';
-import { CAVES, LAIRS, act, ambush, caves, die, lie, walk } from '../../../test/caves';
+import { CAVES, LAIRS, act, ambush, caves, die, landed, lie, walk } from '../../../test/caves';
 import { ARENA, input, join, peer, roster, ticks } from '../../../test/room';
 import {
   AT_ONCE,
@@ -189,6 +189,7 @@ describe('caves: the room', () => {
     slay(room);
     walk(room, man, -47);
     expect(room.world.caves!.part).toBe(PART.NEST);
+    landed(room);
     walk(room, man, -47);
     expect([room.world.caves!.part, room.ctf.over, room.ctf.survived]).toEqual([5, true, true]);
     const end = conn.texts.find(m => m.t === 'end')!;
@@ -199,6 +200,7 @@ describe('caves: the room', () => {
   it('is not won lying dead on the exit', () => {
     const { room, man } = caves({}, 0, { escapeStep: 5 });
     walk(room, man, -30);
+    landed(room);
     Object.assign(man.state, { z: -47 });
     room.harm(man, Infinity);
     act(room, man);
@@ -211,6 +213,7 @@ describe('caves: the room', () => {
     walk(room, man, 30);
     expect(up(room)).toHaveLength(AT_ONCE.marine.xeno);
     walk(room, man, -30);
+    landed(room);
     walk(room, man, -30);
     expect(room.ctf.over).toBe(true);
     for (let k = 0; room.ctf.over && k < 60 * TICK_HZ; k++) {

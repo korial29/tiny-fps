@@ -176,8 +176,10 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The caves' ship called `from` seconds before the reset (0 when absent): it lands (src/client/caves/ship/arrival.ts). The eye runs to `run` at 9 m/s, a marine's sprint. */
+  called?: { from?: number; run?: Vec3 };
   /** The own class's racks, as a match tells them (CtfScene.rackSet): whose ship waits in the caves' clearing. The standard ones when absent. */
-  racks?: 'hunter' | 'ninja';
+  racks?: 'gear' | 'hunter' | 'ninja';
   /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent). */
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number }[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */

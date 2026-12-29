@@ -1,13 +1,13 @@
 // The caves' bytes in a snapshot (caves/, Rules.escape), the frame's last ones, in a room that plays them
 // alone: every other game's frame has none and keeps its bytes. The part (3 bits) over the weapons found
 // (2 bits), whether an ambush holds the way on and whether the ship has called him (a bit each), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
-// over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), then CAVES: no other section ends a frame with it at this length (the
+// over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), the ticks since the ship's call (u16), then CAVES: no other section ends a frame with it at this length (the
 // infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes).
 import type { CavesWire } from '../caves/state';
 import { PART } from '../caves/types';
 import type { Part } from '../caves/types';
 
-export const SNAP_CAVES = 15;
+export const SNAP_CAVES = 17;
 const CAVES = 0xff;
 
 /** The bytes of Snapshot.caves: 0 in every other game. */
@@ -27,7 +27,8 @@ export const writeCaves = (v: DataView, s: CavesWire): void => {
   v.setUint32(o + 8, s.done);
   v.setUint8(o + 12, s.diver);
   v.setUint8(o + 13, s.dive);
-  v.setUint8(o + 14, CAVES);
+  v.setUint16(o + 14, s.came);
+  v.setUint8(o + 16, CAVES);
 };
 
 /** Snapshot.caves read from the frame's end, null when the bytes there are none. */
@@ -49,5 +50,6 @@ export const readCaves = (v: DataView): CavesWire | null => {
     done: v.getUint32(o + 8),
     diver: v.getUint8(o + 12),
     dive: v.getUint8(o + 13),
+    came: v.getUint16(o + 14),
   };
 };

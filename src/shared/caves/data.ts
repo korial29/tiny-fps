@@ -103,3 +103,19 @@ export const LAIN = { MOST: 4, NEAR: 45 };
  * metres off when his way waits for its death (Ambush.hold), and is gone when it does not. Looked at every EVERY ticks.
  */
 export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15, NEAR: 7 };
+
+/**
+ * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives): its skids
+ * touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
+ */
+export const LAND = {
+  TOUCH: 4.5 * TICK_HZ,
+  RAMP: 5.1 * TICK_HZ,
+  OPEN: 6 * TICK_HZ,
+  LONG: 10 * TICK_HZ,
+} as const;
+/**
+ * Its rotors' wind until then: nobody gets nearer its middle than R metres (its ramp's lip is 6.9 m off, a rotor's far
+ * corner 6.6), and one at `d` metres comes in at K * (d - R) m/s at most: from 11.6 m on a marine at a sprint feels it.
+ */
+export const WASH = { R: 8, K: 2.5 } as const;

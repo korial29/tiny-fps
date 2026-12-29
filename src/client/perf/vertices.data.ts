@@ -58,7 +58,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // (the user, 2026-12-29). The eggs themselves are in the store (client/caves/eggs/), not counted here.
   // Then 4 896 537 -> 4 918 908: the lights that show the way on, some of them groves of caps, and the tall crystals by the
   // ramp out of the crystals (the user, 2026-12-29: no mark, no arrow).
-  caves: { all: 4918908, detail: 0 },
+  // Then 4 918 908 -> 5 851 827 (the user, 2026-12-29: "an outdoor passage before arriving in the clearing"): the gorge's 118 m of
+  // cliffs, the trees, creepers and ferns over and down them, its water, the clearing's cover. At most 0.8 million are drawn from any one place.
+  caves: { all: 5851827, detail: 0 },
 };
 
 /**

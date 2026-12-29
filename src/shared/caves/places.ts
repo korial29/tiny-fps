@@ -7,6 +7,7 @@
 import { leap } from '../routes/legs';
 import type { WorldDef } from '../world';
 import { HALLS } from './map.data';
+import { GROUND, inClearing } from './outside.data';
 import { bayOf, insideOf } from './ship';
 import { PART } from './types';
 import { NEST_WALL } from './wall';
@@ -29,8 +30,9 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
   on: 'ceiling',
 });
 
-/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the canyon's mouth, 31 m off. */
-const SHIP: CavesDef['ship'] = { at: [47, 35, 48], yaw: E };
+/** The ship that comes for him (the user, 2026-12-29): in the clearing, its open ramp toward the way in, 28 m off. */
+const [SHIP_X, SHIP_Z] = inClearing(6, -2);
+const SHIP: CavesDef['ship'] = { at: [SHIP_X, GROUND, SHIP_Z], yaw: E };
 
 /**
  * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
@@ -248,7 +250,7 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'xeno',
       waves: [1, 1],
       every: 2,
-      lairs: [roof(13.25, 40, 42.25, S), roof(20.25, 44, 43.25, S)],
+      lairs: [roof(13.25, 40, 42.25, S), roof(17.25, 44, 46.25, S)],
     }),
     ...waves({
       part: PART.ASCENT,
@@ -289,17 +291,18 @@ export const CAVES_PLACES: CavesDef = {
       part: PART.ASCENT,
       on: insideOf(SHIP),
       // The ship, from its place to over the trees (client/caves/ship/flight.data.ts).
-      path: [
-        [47, 35, 48],
-        [60, 62, 74],
-      ],
-      camera: { at: [33.5, 36.5, 41.5], to: [47, 37, 48] },
+      path: [SHIP.at, [SHIP_X + 13, GROUND + 27, SHIP_Z + 26]],
+      camera: {
+        at: [SHIP_X - 13.5, GROUND + 1.5, SHIP_Z - 6.5],
+        to: [SHIP_X, GROUND + 2, SHIP_Z],
+      },
     },
   ],
   wall: NEST_WALL,
   ship: SHIP,
-  // From the canyon's first look at the sky on: a man at a sprint is at the ship as it touches (data.ts LAND).
-  call: { min: [-1, 34, 44], max: [17, 42, 59.2] },
+  // The gorge's first metres, out of the canyon: the pilot warns him that his place is known. The ship itself lands once the
+  // Dictator's guards in the clearing are beaten, no longer as he arrives (the user, 2026-12-29).
+  call: { min: [24, 33, 45], max: [36, 42, 57] },
   exit: insideOf(SHIP),
 };
 

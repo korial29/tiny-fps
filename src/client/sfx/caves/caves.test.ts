@@ -196,20 +196,20 @@ describe('the caves heard', () => {
   /** The call `s` seconds ago. */
   const called = (s: number) => wire({ called: true, came: Math.min(600, Math.round(60 * s)) });
 
-  it('hears the ship far off from the canyon on, never under the rock, and near it once it stands', () => {
+  it('hears the ship far off from the clearing’s entrance on, never under the rock, and near it once it stands', () => {
     const at = (eye: [number, number, number], s = -1) => {
       frame({ eye, now: s < 0 ? wire() : called(s) });
       return loops.get(SOUND.CAVES_ENGINE)!;
     };
     expect(at([0, 1.6, 0])).toBe(0);
     const [x, y, z] = CAVES_PLACES.ship.at;
-    const far = at([15, 36, 50]);
+    const far = at([66, 36, 52]);
     expect(far).toBeGreaterThan(0.1);
     expect(far).toBeLessThan(0.2);
     for (let i = 0; i < 480; i++) {
-      at([15, 36, 50], i / 60);
+      at([66, 36, 52], i / 60);
     }
-    const mouth = at([15, 36, 50], 8);
+    const mouth = at([66, 36, 52], 8);
     expect(mouth).toBeGreaterThan(1.3 * far);
     expect(at([x - 6, y + 1.6, z], 8)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
@@ -228,12 +228,12 @@ describe('the caves heard', () => {
     // The first passage, the pit, the clearing.
     expect(step(11, 1, 52)).toEqual([SOUND.CAVES_STEP, undefined, -4 + FEET.rock]);
     expect(step(-18, 0, 46)).toEqual([SOUND.CAVES_STEP_HALL, undefined, -4 + FEET.rock]);
-    expect(step(41, 35, 50)).toEqual([SOUND.STEP, undefined, -4 + FEET.open]);
+    expect(step(89, 35, 52)).toEqual([SOUND.STEP, undefined, -4 + FEET.open]);
     expect(step(-18, 0, 46, [1, 2, 3])).toEqual([SOUND.STEP, [1, 2, 3], -4]);
   });
 
   it('comes down at the call: swelling, its skids at 4.5 s, its ramp, each once', () => {
-    const eye: [number, number, number] = [16, 36, 51];
+    const eye: [number, number, number] = [67, 36, 53];
     frame({ eye });
     const levels: number[] = [];
     for (let i = 0; i <= 8 * 60; i++) {
@@ -253,7 +253,7 @@ describe('the caves heard', () => {
 
   it('finds the ship standing when the call was before the page', () => {
     for (let i = 0; i < 600; i++) {
-      frame({ eye: [16, 36, 51], now: called(10) });
+      frame({ eye: [67, 36, 53], now: called(10) });
     }
     expect(heard(SOUND.CAVES_LAND)).toHaveLength(0);
   });

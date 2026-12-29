@@ -21,6 +21,7 @@ import {
   WAYS,
 } from './map.data';
 import type { Hall, Point } from './map.data';
+import { ARCH, BANK, CLEFTS, GORGE } from './outside.data';
 import { FLOWS, NICHES, SHELF, SOLID, highOf, kindOf } from './flow.data';
 
 /** Heights of air or rock over a square, low then high, one after the other, going up. */
@@ -87,6 +88,8 @@ const chained = (ways: Record<string, readonly Point[]>) =>
   });
 const chains = chained(WAYS);
 const burrows = chained(BURROWS);
+/** The gorge and the clearing's clefts: open to the sky. */
+const ravines = chained({ GORGE, ...CLEFTS });
 
 /** The air of passages over (x, z). */
 const passages = (of: typeof chains, x: number, z: number): [number, number][] => {
@@ -109,10 +112,31 @@ const passages = (of: typeof chains, x: number, z: number): [number, number][] =
   return out;
 };
 
+/** The air of the ways under the open sky over (x, z), their banks a step up. */
+const gullies = (x: number, z: number): [number, number][] => {
+  const out: [number, number][] = [];
+  for (const { at, box } of ravines) {
+    if (x < box[0][0] || x > box[0][1] || z < box[1][0] || z > box[1][1]) {
+      continue;
+    }
+    const { d, i, t } = nearest(at, x, z);
+    const s = d / (between(at, i, t, 3) * (1 + 0.2 * noise(x, z, 3.1, 25)));
+    if (s < 1) {
+      const y = step(between(at, i, t, 2), RISE);
+      out.push([y + (s > BANK + 0.2 * noise(x, z, 2.7, 27) ? RISE : 0), SKY]);
+    }
+  }
+  return out;
+};
+
 /** The air over (x, z) before what stands and hangs in it: each room's, floors and ceilings apart. */
 const hollow = (x: number, z: number): [number, number][] => {
   const out: [number, number][] = [];
   for (const h of Object.values(halls)) {
+    // Out of its reach whatever the noise says: nothing to work out.
+    if (share(h, x, z) > 1 + (h.rough ?? ROUGH)) {
+      continue;
+    }
     const d = shareOf(h, x, z);
     if (d < 1) {
       const lift = h.open ? 0 : 0.8 * noise(x, z, 2.2, 3);
@@ -122,7 +146,7 @@ const hollow = (x: number, z: number): [number, number][] => {
       out.push([y, h.open ? SKY : step(h.y + h.eave + (h.h - h.eave) * (1 - d * d) + lift, DROP)]);
     }
   }
-  out.push(...passages(chains, x, z));
+  out.push(...passages(chains, x, z), ...gullies(x, z));
   for (const [x0, x1, z0, z1, y0, y1] of [...Object.values(FLUES), SPOUT]) {
     if (x > x0 && x < x1 && z > z0 && z < z1) {
       out.push([y0, y1]);
@@ -180,17 +204,18 @@ const airOver = (x: number, z: number): [number, number][] => {
   const room = (y: number) => air.find(([lo, hi]) => y >= lo && y <= hi);
   for (const l of LEDGES) {
     const h = halls[l.hall];
-    if (shareOf(h, x, z) < Math.max(l.from, 1e-9) && l.from) {
+    const { d, i, t } = nearest(l.at, x, z);
+    if (d > l.near + 0.6 || (l.from && shareOf(h, x, z) < l.from)) {
       continue;
     }
-    const { d, i, t } = nearest(l.at, x, z);
     const d2 = d + 0.6 * noise(x, z, 2.6, 17);
     if (d2 < l.near) {
       air = less(air, h.y - 1, step(between(l.at, i, t, 2), RISE));
     }
   }
   for (const b of BLOCKS) {
-    const s = share(b, x, z) + 0.12 * noise(x, z, 1.4, 19);
+    const off = share(b, x, z);
+    const s = off < 1.12 ? off + 0.12 * noise(x, z, 1.4, 19) : off;
     if (s < 1) {
       const top = step(b.top - (b.slope ?? 0) * s * s, RISE);
       const r = room(b.top);
@@ -201,8 +226,17 @@ const airOver = (x: number, z: number): [number, number][] => {
   }
   for (const p of PILLARS) {
     const [lo, hi] = p.y;
-    if (share({ at: p.at, r: [p.r, p.r] }, x, z) + 0.12 * noise(x, z, 1.4, 23) < 1) {
+    const off = share({ at: p.at, r: [p.r, p.r] }, x, z);
+    if (off < 1.12 && off + 0.12 * noise(x, z, 1.4, 23) < 1) {
       air = less(air, lo, hi);
+    }
+  }
+  {
+    const [dx, dz] = [x - ARCH.at[0], z - ARCH.at[1]];
+    const [c, s] = [Math.cos(ARCH.way), Math.sin(ARCH.way)];
+    const [along, off] = [dx * c + dz * s, (dz * c - dx * s) / ARCH.wide];
+    if (Math.abs(off) < 1.5 && Math.abs(along) < ARCH.half + 0.5 * noise(x, z, 1.7, 29)) {
+      air = less(air, step(ARCH.under - ARCH.drop * off * off, DROP), SKY);
     }
   }
   FLOWS.forEach(([fx, fz, y, r], i) => {

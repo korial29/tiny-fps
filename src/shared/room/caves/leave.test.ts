@@ -173,7 +173,9 @@ describe('the caves themselves', () => {
       expect(room.world.caves).toMatchObject({ part: PART.ASCENT, called: true });
       expect(brood(room).length).toBeGreaterThan(0);
       // The run to the ship on his own feet.
-      for (const q of [onShip(ship, [0, 0, 7.6]), parts[PART.ASCENT].goal]) {
+      const lip = onShip(ship, [0, 0, 7.6]);
+      const on = path(navOf(room.world), room.world, mouth, lip).map(leg => leg.to);
+      for (const q of [...on, lip, parts[PART.ASCENT].goal]) {
         const far = () => Math.hypot(man.state.x - q[0], man.state.z - q[2]);
         for (let k = 0; k < 900 && far() > 0.4 && room.world.caves!.scene < 0; k++) {
           step(KEY.FORWARD | KEY.SPRINT, toward(man.state.x, man.state.z, q[0], q[2]));
@@ -204,7 +206,15 @@ describe('the caves themselves', () => {
         room.receive(conn, JSON.stringify({ t: 'join', name: 'a', role }));
         const [man] = room.humans();
         let seq = 1;
-        Object.assign(man.state, { x: zone.min[0] - 1, y: 35, z: 51.6, vx: 9, vy: 0, vz: 0 });
+        // Called, then already in the clearing as it comes down: it lands once he has fought there.
+        const mid = (zone.min[0] + zone.max[0]) / 2;
+        for (let k = 0; k < 120 && !room.world.caves!.called; k++) {
+          Object.assign(man.state, { x: mid, y: 35.25, z: 51, vx: 0, vy: 0, vz: 0 });
+          room.receive(conn, input((seq = (seq + 1) & 0xffff), KEY.FORWARD));
+          room.tick();
+        }
+        expect(room.world.caves!.called).toBe(true);
+        Object.assign(man.state, { x: 68, y: 35, z: 53.8, vx: 9, vy: 0, vz: 0 });
         const [bx, , bz] = parts[PART.ASCENT].goal;
         const lip = onShip(ship, [0, 0, 7.6]);
         let near = 0;

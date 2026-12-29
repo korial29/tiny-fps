@@ -189,10 +189,10 @@ export const STANDS = { x: 1.5, z: 2.4 } as const;
 
 /** The camera, low in the grass off the ramp: its place, what it is on (over the ship's soles). It gives way a little as the ship goes over. */
 export const WATCH: readonly Key[] = [
-  [0, 35.2, 36, 41.7, 1.9],
-  [1.5, 35.3, 36, 41.6, 2],
-  [3.4, 34.8, 36.15, 41.1, 1.6],
-  [5, 34.4, 36.3, 40.8, 1.2],
+  [0, -11.8, 1, -6.3, 1.9],
+  [1.5, -11.7, 1, -6.4, 2],
+  [3.4, -12.2, 1.15, -6.9, 1.6],
+  [5, -12.6, 1.3, -7.2, 1.2],
 ];
 /** How late its hand is on the ship, seconds; how much of the ship's bank it takes; its unrest, radians and metres; its lens's degrees over the page's. */
 export const HAND = {

@@ -1,7 +1,8 @@
 // The clearing where the evacuation ship waits (docs/CAVES.md, The way out): its cliffs' rim of rocks, the jungle over
 // it, ferns and bushes at its foot, flowers in its grass, its fallen trunks.
 import { hash, spanAt } from '../../../shared/caves/layout';
-import { BLOCKS, HALLS, TRUNKS } from '../../../shared/caves/map.data';
+import { BLOCKS, HALLS } from '../../../shared/caves/map.data';
+import { TRUNKS } from '../../../shared/caves/outside.data';
 import { CAVES_PLACES } from '../../../shared/caves/places';
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
@@ -13,7 +14,7 @@ import { add, times, turned } from '../dress/shapes';
 import type { Ring } from '../dress/shapes';
 import { offAir } from '../dress/spot';
 import type { SpotAt } from '../dress/spot';
-import { RIM_ROCKS, inGlade, outOf } from './data';
+import { RIM_ROCKS, outdoors, outOf } from './data';
 import { BEHIND, CROWNS, FLOWERS, FOOT, PALMS, TREES } from './glade.data';
 import { creeper, fern, tuft } from './plants';
 import { clump, forest, leaning, log, painted, tree } from './trees';
@@ -66,7 +67,8 @@ function* rim(spot: SpotAt, slot: (t: Tint) => number): Generator<undefined, voi
       continue;
     }
     const crown = between(TREES.crown, rnd(i + 700));
-    tree(spot(at, UP, 1.5, 0).big, at, between(TREES.tall, rnd(i + 600)), crown, 900 + i);
+    const { leaves } = ours ? TREES : BEHIND;
+    tree(spot(at, UP, 1.5, 0).big, at, between(TREES.tall, rnd(i + 600)), crown, 900 + i, leaves);
   }
   for (let i = 0; i < PALMS.n; i++) {
     const a = (6.2832 * (i + 0.8 * rnd(i + 800))) / PALMS.n;
@@ -84,15 +86,17 @@ function* rim(spot: SpotAt, slot: (t: Tint) => number): Generator<undefined, voi
 /** Its pale rocks (map.data.ts BLOCKS): hewn stones on each and against it. */
 const rocks = (spot: SpotAt, slot: (t: Tint) => number) =>
   BLOCKS.forEach(({ at: [x, z], r, top }, i) => {
-    if (!inGlade([x, top, z])) {
+    if (!outdoors([x, top, z])) {
       return;
     }
-    const s = spot([x, 35, z], UP, 1.5, 33000 + i);
-    crag(s.big, [x, 34.8, z], 0.78 * Math.min(...r), 1.15 * (top - 34.8), slot('rock'), 1.5, 0.25);
-    for (let k = 0; k < 4; k++) {
-      const e = 1.57 * k + 1.2 * s.r(k);
+    const low = (spanAt(x + r[0] + 0.7, top, z) ?? spanAt(x - r[0] - 0.7, top, z))?.[0] ?? 35;
+    const y = Math.min(low, top - 0.8) - 0.2;
+    const s = spot([x, y + 0.2, z], UP, 1.5, 33000 + i);
+    crag(s.big, [x, y, z], 0.78 * Math.min(...r), 1.15 * (top - y), slot('rock'), 1.5, 0.25);
+    for (let k = 0; k < 3; k++) {
+      const e = 2.09 * k + 1.2 * s.r(k);
       const w = 0.3 + 0.4 * s.r(10 + k);
-      const at: Vec3 = [x + Math.cos(e) * r[0] * 0.85, 34.9, z + Math.sin(e) * r[1] * 0.85];
+      const at: Vec3 = [x + Math.cos(e) * r[0] * 0.85, y + 0.1, z + Math.sin(e) * r[1] * 0.85];
       crag(s.big, at, w, w * (1 + 0.7 * s.r(20 + k)), slot('rock'), 1.5, 0.4 * s.r(30 + k));
     }
   });
@@ -114,13 +118,13 @@ const foot = (spot: SpotAt) => {
       fern({ ...s, out: s.big }, between(FOOT.fern, s.r(2)));
     } else {
       const r = between(FOOT.bush, s.r(2));
-      clump(s.big, [x, y + 0.45 * r, z], r, CROWNS[i % CROWNS.length], 30000 + i, 80);
+      clump(s.big, [x, y + 0.45 * r, z], r, CROWNS[i % CROWNS.length], 30000 + i, 56);
     }
   }
 };
 
 /** A flower on `p`, `h` high: five petals round a heart. */
-const flower = (out: number[], p: Vec3, h: number, hue: Vec3, turn: number) => {
+export const flower = (out: number[], p: Vec3, h: number, hue: Vec3, turn: number) => {
   const top = add(p, [0.12 * h * Math.cos(turn * 3), h, 0.12 * h * Math.sin(turn * 3)]);
   const put = (q: Vec3, [r, g, b]: Vec3) => out.push(...q, 0, 1, 0, r, g, -2, b);
   const green = CROWNS[0];
@@ -177,13 +181,16 @@ const flowers = (spot: SpotAt) => {
 
 /** The fallen trunks: their bark in ridges, their broken ends, the stubs of their branches, moss, ferns under them. */
 const trunks = (spot: SpotAt) =>
-  TRUNKS.forEach(({ at: [x, z], y, way, len, r }, i) => {
-    const dir: Vec3 = [Math.cos(way), 0, Math.sin(way)];
+  TRUNKS.forEach(({ at: [x, z], y, way, len, r, up: rise = 0 }, i) => {
+    const flat: Vec3 = [Math.cos(way), 0, Math.sin(way)];
+    const dir: Vec3 = [flat[0], rise, flat[2]];
     const p = (t: number, up = 0.9): Vec3 => add([x, y + up * r, z], dir, (t - 0.5) * len);
     const s = spot([x, y, z], UP, 1.45, 31000 + i);
     const w = (t: number) => r * (1.12 - 0.22 * t + 0.35 * Math.max(0, 0.12 - t) * 8);
-    const rings = Array.from({ length: 19 }, (_, k): Ring => [p(k / 18), w(k / 18)]);
-    log(s.big, rings, y + 0.9 * r, r, 18, i);
+    const N = Math.round(2.2 * len) + 2;
+    const rings = Array.from({ length: N + 1 }, (_, k): Ring => [p(k / N), w(k / N)]);
+    const mid = (q: Vec3) => y + 0.9 * r + rise * ((q[0] - x) * flat[0] + (q[2] - z) * flat[2]);
+    log(s.big, rings, mid, r, 18, i, 0.85);
     // Splinters round a dark heart.
     for (const t of [0, 1]) {
       const out = t ? 1 : -1;
@@ -217,7 +224,7 @@ const trunks = (spot: SpotAt) =>
         add(from, out, r * 0.7 + (long - r * 0.7) * q),
         r * (0.26 - 0.08 * q),
       ]);
-      log(s.big, [...stub, [stub[2][0], 0]], y, 2 * r, 8, 5 + k);
+      log(s.big, [...stub, [stub[2][0], 0]], q => mid(q) - 0.9 * r, 2 * r, 8, 5 + k);
     }
     for (let k = 0; k < 15; k++) {
       const t = (k + s.r(k)) / 15;
@@ -229,7 +236,19 @@ const trunks = (spot: SpotAt) =>
       );
       const by = add([x, y, z], dir, (t - 0.5) * len * 1.05);
       const off = (k % 2 ? 1 : -1) * (r + 0.12);
-      const at: Vec3 = [by[0] - dir[2] * off, y, by[2] + dir[0] * off];
+      const [ax, az] = [by[0] - dir[2] * off, by[2] + dir[0] * off];
+      const low = spanAt(ax, by[1] + 0.3, az)?.[0];
+      if (low === undefined) {
+        continue;
+      }
+      // Nothing at its foot where it hangs, but creepers off it.
+      if (by[1] - low > 0.5) {
+        const from = add(p(t), [-flat[2] * off, 0.1, flat[0] * off], 0.9);
+        const n: Vec3 = [-flat[2] * Math.sign(off), 0, flat[0] * Math.sign(off)];
+        creeper({ ...s, p: from, n, r: q => hash(k, q, 61 + i) }, 0.4 + 0.7 * s.r(70 + k));
+        continue;
+      }
+      const at: Vec3 = [ax, low, az];
       const g = spot(at, UP, 1.5, 31100 + 40 * i + k);
       if (k % 4 === 1) {
         fern({ ...g, out: g.big }, 0.5);

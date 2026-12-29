@@ -1,13 +1,13 @@
-// The fallen trunks of the clearing as bodies and shots meet them: a row of boxes along each (map.data.ts TRUNKS).
+// The fallen trunks of the gorge and the clearing as bodies and shots meet them: a row of boxes along each (outside.data.ts TRUNKS).
 import { TEX } from '../types';
 import type { Brush } from '../world';
-import { TRUNKS } from './map.data';
+import { TRUNKS } from './outside.data';
 
 /** The boxes' length along a trunk, metres. */
 const PIECE = 0.7;
 
 export const trunkBrushes = (): Brush[] =>
-  TRUNKS.flatMap(({ at: [x, z], y, way, len, r }) => {
+  TRUNKS.flatMap(({ at: [x, z], y, way, len, r, up = 0 }) => {
     const n = Math.round(len / PIECE);
     const [c, s] = [Math.cos(way), Math.sin(way)];
     const half = len / n / 2;
@@ -19,8 +19,8 @@ export const trunkBrushes = (): Brush[] =>
     return Array.from({ length: n }, (_, i): Brush => {
       const t = (i + 0.5) * (len / n) - len / 2;
       return {
-        min: [x + c * t - dx, y, z + s * t - dz],
-        max: [x + c * t + dx, y + 1.9 * r, z + s * t + dz],
+        min: [x + c * t - dx, y + up * t, z + s * t - dz],
+        max: [x + c * t + dx, y + up * t + 1.9 * r, z + s * t + dz],
         top: TEX.ROCK,
         side: TEX.ROCK,
         ghost: true,

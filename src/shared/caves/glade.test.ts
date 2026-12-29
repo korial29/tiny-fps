@@ -1,5 +1,5 @@
 // The clearing at the caves' mouth and the ship that waits there (docs/CAVES.md, The way out): in view from where its
-// call reaches him, the run to it clear, its hull solid, its bay reached up the ramp, by him and by what chases him.
+// entrance is, and from nowhere before it; the run to it clear, open ground and cover for a fight; its hull solid, its bay reached up the ramp, by him and by what chases him.
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../../test/pilot';
 import { PLAYER_H } from '../constants/core';
@@ -10,31 +10,38 @@ import { KEY } from '../types';
 import { build, hidden } from '../world';
 import { spanAt } from './layout';
 import { CAVES } from './level';
+import { CLEFTS, GLADE, GORGE, ROCKS, STAGE, TRUNKS } from './outside.data';
 import { CAVES_PLACES } from './places';
+import { ROCK } from './map.data';
 import { onShip } from './ship';
 import { PART } from './types';
 import type { Vec3, Zone } from './types';
 
-const { ship, call, exit, parts, ambushes } = CAVES_PLACES;
+const { ship, exit, parts, ambushes } = CAVES_PLACES;
 const w = build(CAVES);
 const inside = ({ min, max }: Zone, p: readonly number[]) =>
   [0, 1, 2].every(k => p[k] >= min[k] && p[k] <= max[k]);
 const bay = parts[PART.ASCENT].goal;
-/** Every place at the canyon's mouth, the call's last metres, where a man may stand, a metre apart. */
-const HEARD: Vec3[] = [];
-for (let x = 14; x <= call.max[0]; x++) {
-  for (let z = 47; z <= 56; z++) {
-    if (spanAt(x, 35.5, z) && clear(w, x, z, 35.6, 35 + PLAYER_H)) {
-      HEARD.push([x, 35, z]);
+const grid = (x: [number, number], z: [number, number], by = 1): Vec3[] => {
+  const out: Vec3[] = [];
+  for (let a = x[0]; a <= x[1]; a += by) {
+    for (let b = z[0]; b <= z[1]; b += by) {
+      const y = spanAt(a, 36.6, b)?.[0];
+      if (y !== undefined && clear(w, a, b, y + 0.6, y + PLAYER_H)) {
+        out.push([a, y, b]);
+      }
     }
   }
-}
+  return out;
+};
+/** The clearing's entrance, past the bridge of rock. */
+const ENTRANCE = grid([67, 70], [52, 56]);
+const CLASSES = Object.entries({ marine: ROLE.MARINE, ninja: ROLE.NINJA, hunter: ROLE.HUNTER });
 
 describe('the clearing', () => {
-  it('shows him the whole ship from anywhere at the canyon’s mouth, 30 to 40 m off', () => {
-    expect(HEARD.length).toBeGreaterThan(30);
-    for (const [x, y, z] of HEARD) {
-      const eye: Vec3 = [x, y + 1.6, z];
+  it('shows him the whole ship from its entrance', () => {
+    expect(ENTRANCE.length).toBeGreaterThan(10);
+    for (const [x, y, z] of ENTRANCE) {
       // Its ramp's lip, its roof, its two near rotors' outer sides: a little off the solid.
       for (const p of [
         [0, 0.3, 7.1],
@@ -42,12 +49,54 @@ describe('the clearing', () => {
         [-4.3, 2.75, 5.2],
         [4.3, 2.75, 5.2],
       ] as Vec3[]) {
-        const to = onShip(ship, p);
-        expect(hidden(w, eye, to), `${p} from ${eye}`).toBe(false);
+        expect(hidden(w, [x, y + 1.6, z], onShip(ship, p)), `${p} from ${[x, y, z]}`).toBe(false);
       }
-      const off = Math.hypot(x - ship.at[0], z - ship.at[2]);
-      expect(off).toBeGreaterThan(29.9);
-      expect(off).toBeLessThan(41);
+    }
+  });
+
+  it('is hidden until the gorge’s last bend, with the place of its ship', () => {
+    const way = [...grid([18, 66], [6, 40], 2), ...grid([18, 50], [40, 57], 2)];
+    expect(way.length).toBeGreaterThan(100);
+    for (const [x, y, z] of way) {
+      for (const p of [
+        [0, 0.3, 7.1],
+        [0, 4, 4.6],
+        [0, 2, 0],
+      ] as Vec3[]) {
+        expect(hidden(w, [x, y + 1.6, z], onShip(ship, p)), `${p} from ${[x, y, z]}`).toBe(true);
+      }
+    }
+  });
+
+  it('has open flat ground inside its entrance, out of the ship’s wind, and two ways out onto it', () => {
+    const [cx, cz] = STAGE.at;
+    for (let x = -STAGE.r; x <= STAGE.r; x += 0.5) {
+      for (let z = -STAGE.r; z <= STAGE.r; z += 0.5) {
+        if (Math.hypot(x, z) <= STAGE.r) {
+          expect(spanAt(cx + x, 36, cz + z)?.[0], `${cx + x}, ${cz + z}`).toBe(35);
+          expect(clear(w, cx + x, cz + z, 35.1, 35 + PLAYER_H), `${cx + x}, ${cz + z}`).toBe(true);
+        }
+      }
+    }
+    expect(Math.hypot(cx - ship.at[0], cz - ship.at[2]) - STAGE.r).toBeGreaterThan(8);
+    const mesh = navOf(w);
+    for (const [x, z] of [CLEFTS.north.at(-1)!, CLEFTS.south.at(-1)!]) {
+      const last = path(mesh, w, [x, 35, z], [cx, 35, cz]).at(-1);
+      expect(last && Math.hypot(last.to[0] - cx, last.to[2] - cz), `${x}, ${z}`).toBeLessThan(0.7);
+    }
+  });
+
+  it('gives cover all round it, off the ship and its run', () => {
+    const cover = [...ROCKS, ...TRUNKS].filter(
+      ({ at }) => Math.hypot(at[0] - GLADE[0], at[1] - GLADE[1]) < 22,
+    );
+    expect(cover.length).toBeGreaterThan(9);
+    for (const { at } of cover) {
+      expect(Math.hypot(at[0] - ship.at[0], at[1] - ship.at[2]), `${at}`).toBeGreaterThan(9.5);
+      const near = Math.min(
+        ...cover.filter(c => c.at !== at).map(c => Math.hypot(c.at[0] - at[0], c.at[1] - at[1])),
+      );
+      expect(near, `${at}`).toBeLessThan(9);
     }
   });
 
@@ -57,7 +106,7 @@ describe('the clearing', () => {
         expect(spanAt(...onShip(ship, [x, 0.5, z]))?.[0]).toBe(ship.at[1]);
       }
     }
-    const [from, to] = [[14, 51.6], onShip(ship, [0, 0, 7.4])];
+    const [from, to] = [[68, 53.8], onShip(ship, [0, 0, 7.4])];
     for (let t = 0; t <= 1; t += 0.01) {
       for (const off of [-2, -1, 0, 1, 2]) {
         const [x, z] = [from[0] + (to[0] - from[0]) * t, from[1] + (to[2] - from[1]) * t + off];
@@ -66,12 +115,12 @@ describe('the clearing', () => {
     }
   });
 
-  it.each(Object.entries({ marine: ROLE.MARINE, ninja: ROLE.NINJA, hunter: ROLE.HUNTER }))(
-    'lets a %s run from the call straight up the ramp, by its stern alone',
+  it.each(CLASSES)(
+    'lets a %s run from its entrance straight up the ramp, by its stern alone',
     (_, role) => {
       const s = Sim.at(w);
       s.kit = KITS[role];
-      s.put(14, 35, 51.6, 0);
+      s.put(68, 35, 53.8, 0);
       const lip = onShip(ship, [0, 0, 7.6]);
       for (const q of [lip, bay]) {
         const n = s.until(
@@ -104,5 +153,43 @@ describe('the clearing', () => {
     const from: Vec3 = [x, spanAt(x, y - 0.2, z)?.[0] ?? y, z];
     const last = path(mesh, w, from, bay).at(-1);
     expect(last && Math.hypot(last.to[0] - bay[0], last.to[2] - bay[2])).toBeLessThan(0.5);
+  });
+});
+
+describe('the gorge', () => {
+  it.each(CLASSES)('is walked and run through by a %s, in 10 to 25 s', (_, role) => {
+    const way = path(navOf(w), w, [17, 35, 51.6], [70, 35, 53.6]);
+    for (const keys of [KEY.FORWARD, KEY.FORWARD | KEY.SPRINT]) {
+      const s = Sim.at(w);
+      s.kit = KITS[role];
+      s.put(17, 35, 51.6, 0);
+      let ticks = 0;
+      for (const { to } of way) {
+        const n = s.until(
+          p => {
+            ticks++;
+            return Math.hypot(p.x - to[0], p.z - to[2]) < 0.4;
+          },
+          keys,
+          p => toward(p.x, p.z, to[0], to[2]),
+          900,
+        );
+        expect(n, `to ${to}: stopped at ${s.p.x}, ${s.p.y}, ${s.p.z}`).toBeGreaterThanOrEqual(0);
+      }
+      process.stderr.write(`gorge ${_} ${keys}: ${(ticks / 60).toFixed(1)} s\n`);
+      expect(ticks / 60).toBeGreaterThan(9);
+      expect(ticks / 60).toBeLessThan(25);
+    }
+  });
+
+  it('has nobody waiting in it, and cliffs higher than anybody climbs', () => {
+    for (const { lairs } of ambushes) {
+      for (const { at } of lairs) {
+        expect(at[0] > 24 && at[1] > 33, `${at}`).toBe(false);
+      }
+    }
+    for (const [, , y] of GORGE) {
+      expect(ROCK.y[1] - y).toBeGreaterThan(7.7);
+    }
   });
 });

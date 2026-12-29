@@ -1,19 +1,18 @@
-// Where the sun's shadow map is read in the caves (day/rays.ts cvu()): down the great shaft, in the canyon and the clearing,
-// and over the rock's rim. What casts elsewhere is left out of the map, and all of the rock while none of these places can be
+// Where the sun's shadow map is read in the caves (day/rays.ts cvu()): down the great shaft, in the canyon, the gorge and
+// the clearing, and over the rock's rim. What casts elsewhere is left out of the map, and all of the rock while none of these places can be
 // seen (2026-12-29: 150 000 to 350 000 vertices a frame from the nest up, for nothing in most of its galleries).
 import { CAVES } from '../../../shared/caves/level';
-import { HALLS, ROCK } from '../../../shared/caves/map.data';
+import { ROCK } from '../../../shared/caves/map.data';
 import type { Cells } from '../../render/cells';
 import { only } from '../../render/cells';
 import type { Decor } from '../../render/scene';
-import { OPEN, SHAFTS, SUNLIT, SUNNY } from '../day/data';
+import { OPEN, OUT, SHAFTS, SUNLIT } from '../day/data';
 import { SUN } from './data';
 import { createLook, regions } from './index';
 
 /** A box, min then max. */
 type Box = readonly number[];
 const { mouth, r, foot, lean } = SHAFTS[1];
-const { glade } = HALLS;
 const { more, high } = SUN;
 /** One side of a shaft's box, x or z: the beam from its mouth to its foot, and over the mouth 7 m about it. */
 const across = (at: number, by: number): readonly [number, number] => {
@@ -22,7 +21,6 @@ const across = (at: number, by: number): readonly [number, number] => {
   return [Math.min(low, at) - wide, Math.max(low, at) + wide];
 };
 const [sx, sz] = [across(mouth[0], lean[0]), across(mouth[2], lean[1])];
-const [gx, gz] = glade.r.map(v => v * (SUNNY + 0.02) + more);
 
 /** Where a point may be in the sun and a thing over it take it away: every place of cvu() with a say for the shadow map. */
 export const PLACES: readonly Box[] = [
@@ -39,7 +37,8 @@ export const PLACES: readonly Box[] = [
     ...[OPEN.at[0] - OPEN.r[0] - more, OPEN.y - more, OPEN.at[1] - OPEN.r[1] - more],
     ...[OPEN.at[0] + OPEN.r[0] + more, high, OPEN.at[1] + OPEN.r[1] + more],
   ],
-  [glade.at[0] - gx, OPEN.y - more, glade.at[1] - gz, glade.at[0] + gx, high, glade.at[1] + gz],
+  // The gorge and the clearing.
+  [OUT.x, OPEN.y - more, 0, ROCK.x[1], high, ROCK.z[1]],
   [ROCK.x[0], OPEN.rim - more, ROCK.z[0], ROCK.x[1], high, ROCK.z[1]],
 ];
 

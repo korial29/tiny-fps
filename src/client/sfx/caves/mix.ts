@@ -116,19 +116,45 @@ export const LATCHED = {
   up: { late: 2.7, db: 7, rate: 0.85 },
 };
 
+/** `threat`: the guards by their place in the cast's WAYS (cast/threat.data.ts), their chief first. */
+export const CHIEF = 0;
+/**
+ * Their run in: each footfall by the ground gone over, `step` m and `more` for each m/s, a boot and the plates it shakes; no
+ * two alike (`stray`, of the pitch). The chief's are heavier. Then the rifles brought to bear, one after the other as
+ * the player is seen before them: [seconds after it, whose, dB, speed].
+ */
+export const MARCH = {
+  step: 0.6,
+  more: 0.2,
+  boot: { db: 5, rate: 0.8, chief: 2 },
+  plates: { late: 0.03, db: 0, rate: 1.3 },
+  stray: 0.07,
+};
+export const AIMED = [
+  [0, 1, -7, 0.92],
+  [0.13, 2, -8, 1.03],
+  [0.3, CHIEF, -5, 0.84],
+] as const;
+/**
+ * The chief's words (voice/guard/): once his face fills the screen, over before the scene is. `tall` m over his feet; the
+ * level leaves him some 4 dB under the pilot's call: he does not raise his voice.
+ */
+export const THREATENS = { at: 3.7, tall: 1.7, db: 12 };
+
 /** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
 export const SHIP = { near: 11, level: 0.6, up: 2.5 };
 /** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */
 export const PITCH = { gear: 1, hunter: 0.91, ninja: 1.09 };
 /**
- * It comes down out of the sky (the user, 2026-12-29), in seconds since the call, heard from where it is seen (arrival.data.ts
- * ARRIVES): before the call and until it is nearer, `far` metres off, so its throb is there before it is.
+ * It comes down out of the sky (the user, 2026-12-29), in seconds since the last guard went down, heard from where it is seen
+ * (arrival.data.ts ARRIVES), `far` metres off at most: silent before, up over `rise` s.
  * `power`: [seconds, times SHIP.level, speed]: a rotor carries further than the inverse law has it, bites as it holds the ship
  * off the ground, and is a little fast while it comes at him; then it idles. Its skids touch at `touch.at`; `ramp` starts at
  * `ramp.at` and is down 0.9 s after.
  */
 export const COMES = {
   far: 165,
+  rise: 1,
   power: [
     [0, 3.8, 1.06],
     [1, 3.9, 1.06],

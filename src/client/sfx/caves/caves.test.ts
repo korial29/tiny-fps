@@ -8,7 +8,9 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
+import { FACED, SHOTS as SEEN, WAYS } from '../../caves/cast/threat.data';
 import { SECS } from '../../voice/evac/secs';
+import { THREAT } from '../../voice/guard/play';
 import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
 import { SOUND } from '../sounds';
@@ -16,7 +18,7 @@ import { RATE } from '../synth';
 import { ENGINE, MUFFLE } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
-import { COMES, FEET, LATCHED, LEAVE, PITCH } from './mix';
+import { AIMED, COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
 
@@ -80,6 +82,9 @@ describe('the caves heard', () => {
   type Played = [id: number, at: readonly number[] | undefined, db: number];
   let played: Played[];
   let cut: number;
+  let said: Parameters<Audio['line']>[];
+  let hushed: number;
+  let loaded: unknown[];
   let loops: Map<number, number>;
   let took: ReturnType<typeof vi.fn<Audio['stage']>>;
   let den: ReturnType<typeof createDen>;
@@ -119,7 +124,8 @@ describe('the caves heard', () => {
 
   beforeEach(() => {
     [played, cut, loops, took, time] = [[], 0, new Map(), vi.fn(), 1000];
-    const audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'> = {
+    [said, hushed, loaded] = [[], 0, []];
+    const audio: Parameters<typeof createDen>[1] = {
       bank: () => {},
       play: (id, at, db = 0) => {
         played.push([id, at, db]);
@@ -128,6 +134,11 @@ describe('the caves heard', () => {
       loop: id => ({ set: v => void loops.set(id, v) }),
       listen: () => {},
       stage: took,
+      load: sprite => void loaded.push(sprite),
+      line: (...line) => {
+        said.push(line);
+        return () => hushed++;
+      },
     };
     den = createDen(CAVES_PLACES, audio, () => 0.5);
   });
@@ -154,6 +165,70 @@ describe('the caves heard', () => {
     expect(n).toBeGreaterThan(3);
     frame();
     expect(cut).toBe(n);
+  });
+
+  /** The guards' cinematic up to `end` s, its lens where the cast has it. */
+  const threatened = (end: number) => {
+    for (let t = 0; t < end; t += 1 / 60) {
+      frame({ scene: { kind: 'threat', t }, film: true, eye: [78.6, 36, 53.3] });
+    }
+  };
+
+  it('has the chief’s words ready as the level loads', () => {
+    den.ahead()[0]();
+    expect(loaded).toEqual([THREAT.sprite]);
+  });
+
+  it('has the chief speak once his face is on the screen, from his mouth, and be done before the fight', () => {
+    const [, face] = SEEN;
+    const over = THREATENS.at + THREAT.clip[1];
+    expect(THREATENS.at).toBeGreaterThan(face[0][0]);
+    expect(over).toBeGreaterThan(FACED);
+    expect(over).toBeLessThanOrEqual(7.6);
+    threatened(THREATENS.at - 0.05);
+    expect(said).toHaveLength(0);
+    threatened(SCENE_TICKS.threat / TICK_HZ);
+    expect(said).toHaveLength(1);
+    const [sprite, clip, at] = said[0];
+    expect([sprite, clip]).toEqual([THREAT.sprite, THREAT.clip]);
+    const [, x, y, z] = WAYS[0].at(-1)!;
+    expect(at).toEqual([x, y + THREATENS.tall, z]);
+  });
+
+  it('cuts the chief short as the scene is skipped, and says nothing of it after', () => {
+    threatened(5);
+    expect([said.length, hushed]).toEqual([1, 0]);
+    frame();
+    expect(hushed).toBe(1);
+    expect(cut).toBe(played.filter(p => p[0] !== SOUND.CAVES_BIRD).length);
+    for (let i = 0; i < 240; i++) {
+      frame();
+    }
+    expect([said.length, hushed]).toEqual([1, 1]);
+    // Skipped before he speaks.
+    threatened(2);
+    frame();
+    expect(said).toHaveLength(1);
+  });
+
+  it('hears the guards run in while they do, and their rifles as he is seen before them', () => {
+    const { cues } = partsOf(CAVES_PLACES).threat;
+    const steps = cues.filter(c => c[1] === SOUND.STEP);
+    WAYS.forEach((way, who) => {
+      const his = steps.filter(c => c[2] === who).map(c => c[0]);
+      expect(his.length).toBeGreaterThan(4);
+      expect(his.length).toBeLessThan(10);
+      expect(his[0]).toBeGreaterThan(way[1][0]);
+      expect(his.at(-1)).toBeLessThanOrEqual(way.at(-1)![0]);
+      his.slice(1).forEach((t, i) => expect(t - his[i]).toBeGreaterThan(0.2));
+    });
+    threatened(SCENE_TICKS.threat / TICK_HZ);
+    expect(heard(SOUND.STEP)).toHaveLength(steps.length);
+    const rifles = cues.filter(c => c[1] === SOUND.FLAK_SNAP);
+    expect(rifles).toHaveLength(AIMED.length);
+    rifles.forEach(c => expect(c[0]).toBeCloseTo(FACED, 0));
+    // Nothing covers his face but his voice.
+    expect(cues.filter(c => c[0] > 3.65 && c[0] < FACED)).toHaveLength(0);
   });
 
   it('does not play over a scene joined late', () => {
@@ -196,21 +271,28 @@ describe('the caves heard', () => {
   /** The call `s` seconds ago. */
   const called = (s: number) => wire({ called: true, came: Math.min(600, Math.round(60 * s)) });
 
-  it('hears the ship far off from the clearing’s entrance on, never under the rock, and near it once it stands', () => {
+  it('hears no ship before the last guard is down, then far off, and near it once it stands', () => {
     const at = (eye: [number, number, number], s = -1) => {
       frame({ eye, now: s < 0 ? wire() : called(s) });
       return loops.get(SOUND.CAVES_ENGINE)!;
     };
     expect(at([0, 1.6, 0])).toBe(0);
     const [x, y, z] = CAVES_PLACES.ship.at;
-    const far = at([66, 36, 52]);
-    expect(far).toBeGreaterThan(0.1);
-    expect(far).toBeLessThan(0.2);
-    for (let i = 0; i < 480; i++) {
+    // The guards first (the user, 2026-12-29).
+    expect(at([66, 36, 52])).toBe(0);
+    frame({ eye: [66, 36, 52], scene: { kind: 'threat', t: 2 }, film: true });
+    expect(loops.get(SOUND.CAVES_ENGINE)).toBe(0);
+    let far = 0;
+    for (let i = 1; i < 480; i++) {
+      if (i === 60) {
+        far = loops.get(SOUND.CAVES_ENGINE)!;
+        expect(far).toBeGreaterThan(0.1);
+        expect(far).toBeLessThan(0.3);
+      }
       at([66, 36, 52], i / 60);
     }
     const mouth = at([66, 36, 52], 8);
-    expect(mouth).toBeGreaterThan(1.3 * far);
+    expect(mouth).toBeGreaterThan(0.2);
     expect(at([x - 6, y + 1.6, z], 8)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
   });

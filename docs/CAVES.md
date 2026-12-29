@@ -262,13 +262,21 @@ slit and a gold crest, black plates edged in gold, a purple tabard and a cape to
   the warning.
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
-  200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Far off from the clearing's entrance on; from the call it comes down
+  200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Nothing of it is heard before the last guard is down (the user, 2026-12-29: the guards first, then the ship); then it comes down
   (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its skids touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who
   begs him to hurry out of there (the user, 2026-12-29): Kokoro's `af_sarah`, which nobody else speaks with, quick, high,
   her voice shaking, gasping between phrases (`panicked()`).
+- The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
+  wants you dead." from 3.7 s, his face on the screen, to 7.4 s, the same for every faction. Kokoro's `bm_daniel`, which nobody else
+  speaks with, deepened to about 100 Hz, his melody flattened, then a closed steel helm (`scripts/guard.py`). Its sprite
+  (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
+  head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
+- Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
+  boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
+  player is seen before them. Nothing but his voice while his face is on the screen.
 - No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
   (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 

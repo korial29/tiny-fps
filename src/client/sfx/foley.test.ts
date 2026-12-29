@@ -60,7 +60,7 @@ const fake = () => {
     radio: () => {},
     load: () => {},
     loaded: Promise.resolve(),
-    line: () => false,
+    line: () => {},
     say: () => {},
     hush: () => {},
     mute: on => {

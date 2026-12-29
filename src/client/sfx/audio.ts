@@ -92,9 +92,17 @@ export interface Audio {
   loaded: Promise<unknown>;
   /**
    * Says `clip` of the lazy `sprite` as speak() says one of the players' voices: placed with `at`,
-   * centred without, or over the `radio`. False, and silent, until load() has it decoded.
+   * centred without, or over the `radio`. Returns what cuts it short, as play() does; nothing, and
+   * silent, until load() has it decoded.
    */
-  line(sprite: Sprite, clip: Clip, at?: Vec3, db?: number, rate?: number, radio?: boolean): boolean;
+  line(
+    sprite: Sprite,
+    clip: Clip,
+    at?: Vec3,
+    db?: number,
+    rate?: number,
+    radio?: boolean,
+  ): (() => void) | undefined;
   /** The sound `id` (one of LOOPED) as a loop, silent until its first set; the own player's, centred. */
   loop(id: number): Loop;
   /** Fades the music out (true) or back in (false), the other sounds untouched: the Hunter's visions. */
@@ -522,7 +530,7 @@ export const createAudio = (
     },
     line(sprite, clip, at, db = 0, rate = 1, radio = false) {
       const b = started ? kept.get(sprite) : undefined;
-      return !!b && !!emit(b, at, db + LEVELS[0], rate, clip, radio);
+      return b && emit(b, at, db + LEVELS[0], rate, clip, radio);
     },
     loop: id =>
       looping(

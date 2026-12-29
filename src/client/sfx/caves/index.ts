@@ -54,7 +54,7 @@ const LATE = 0.3;
 
 export const createDen = (
   { scenes, ship: berth }: Pick<CavesDef, 'scenes' | 'ship'>,
-  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage'>,
+  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'listen' | 'stage' | 'load' | 'line'>,
   random: () => number = Math.random,
 ): Den => {
   // The music's bus taken and left silent: the map's own is neither made nor played.
@@ -62,7 +62,7 @@ export const createDen = (
   const parts = partsOf({ scenes });
   const beds = createBeds(audio, random);
   const ship = createShip(audio, berth);
-  let on: { kind: string; t: number; stops: (() => void)[] } | undefined;
+  let on: { kind: string; t: number; stops: (() => void)[]; hush?: () => void } | undefined;
   let diving = false;
   /** The seconds since his side called him to the ship: it comes down by them, as it is drawn. */
   const since = createSince();
@@ -82,6 +82,8 @@ export const createDen = (
 
   const scene = ({ scene: now, eye, yaw, whose }: Heed) => {
     if (on && on.kind !== now?.kind) {
+      // Nobody speaks past his scene, cut short or not.
+      on.hush?.();
       // Cut short by a key: what it was saying ends with it.
       const whole = (SCENE_TICKS as Readonly<Record<string, number>>)[on.kind] / TICK_HZ;
       if (on.t < whole - LATE) {
@@ -106,6 +108,12 @@ export const createDen = (
             on.stops.push(stop);
           }
         }
+      }
+      const { said } = part;
+      if (said && said.at > on.t && said.at <= now.t && now.t - said.at < LATE) {
+        const [x, y, z] = part.at(said.who, now.t);
+        const at: Vec3 = [x, y + said.tall, z];
+        on.hush = audio.line(said.sprite, said.clip, at, said.db) || undefined;
       }
     }
     on.t = Math.max(on.t, now.t);
@@ -166,7 +174,11 @@ export const createDen = (
   };
 
   return {
-    ahead: () => CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
+    ahead: () => [
+      // Fetched and decoded off this thread: minutes before it is said.
+      () => void Object.values(parts).forEach(p => p?.said && void audio.load(p.said.sprite)),
+      ...CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
+    ],
     feet: to => feetOn(to, () => own),
     frame(h) {
       if (h.me) {
@@ -184,7 +196,7 @@ export const createDen = (
         overhead(h, t);
       }
       if (h.scene?.kind !== 'leave') {
-        ship.waits(h.eye, sky, h.whose, since(h.now, t) ?? 0);
+        ship.waits(h.eye, sky, h.whose, since(h.now, t));
       }
       beds(t, h.eye, !fight && !h.scene);
     },

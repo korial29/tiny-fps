@@ -3,16 +3,21 @@
 import type { CavesDef } from '../../../shared/caves/types';
 import { BROOD } from '../../caves/cast/ceiling.data';
 import { MAN, RUN, SHOTS, T } from '../../caves/cast/latched.data';
+import { FACED, WAYS } from '../../caves/cast/threat.data';
 import { through } from '../../caves/cast/track';
 import type { Vec3 } from '../../mesh';
+import { THREAT } from '../../voice/guard/play';
+import type { Clip, Sprite } from '../audio';
 import { SOUND } from '../sounds';
-import { CEILING, LATCHED, LEECH_AT, MAN_AT, RIFLE } from './mix';
+import { AIMED, CEILING, CHIEF, LATCHED, LEECH_AT, MAN_AT, MARCH, RIFLE, THREATENS } from './mix';
 import type { Cue } from './mix';
 
 /** A scene's cues in order, and where the one numbered `who` is at `t`. */
 export interface Part {
   cues: readonly Cue[];
   at(who: number, t: number): Vec3;
+  /** What is spoken in it: seconds from its start, the clip of a lazy sprite, by whom, `tall` m over his place, dB. */
+  said?: { at: number; sprite: Sprite; clip: Clip; who: number; tall: number; db: number };
 }
 
 const L = LATCHED;
@@ -54,10 +59,52 @@ const ceiling = (def: Pick<CavesDef, 'scenes'>): Part => {
   };
 };
 
+/** When the guard `who` sets a foot down, as he comes. */
+const footfalls = (who: number): number[] => {
+  const DT = 1 / 120;
+  const way = WAYS[who];
+  const falls: number[] = [];
+  let gone = 0;
+  let [x, , z] = through(way, 0);
+  for (let t = DT; t <= way.at(-1)![0]; t += DT) {
+    const [x1, , z1] = through(way, t);
+    const d = Math.hypot(x1 - x, z1 - z);
+    [x, z] = [x1, z1];
+    gone += d / (MARCH.step + (MARCH.more * d) / DT);
+    if (gone >= 1) {
+      gone -= 1;
+      falls.push(t);
+    }
+  }
+  return falls;
+};
+
+const threat: Part = {
+  cues: [
+    ...WAYS.flatMap((_, who) =>
+      footfalls(who).flatMap((t, i): Cue[] => {
+        const { boot, plates, stray } = MARCH;
+        const [db, own] = [who === CHIEF ? boot.chief : 0, 1 + stray * Math.sin(2.4 * i + who)];
+        return [
+          [t, SOUND.STEP, who, boot.db + db, boot.rate * own],
+          [t + plates.late, SOUND.STEP_METAL, who, plates.db + db, plates.rate / own],
+        ];
+      }),
+    ),
+    ...AIMED.map(([late, who, db, rate]): Cue => [FACED + late, SOUND.FLAK_SNAP, who, db, rate]),
+  ].sort((a, b) => a[0] - b[0]),
+  at(who, t) {
+    const [x, y, z] = through(WAYS[who], t);
+    return [x, y, z];
+  },
+  said: { ...THREAT, who: CHIEF, ...THREATENS },
+};
+
 /** Each scene's part, by its kind: none for one heard elsewhere (`leave`, ship.ts). */
 export const partsOf = (
   def: Pick<CavesDef, 'scenes'>,
-): Partial<Record<string, Part>> & Record<'latched' | 'ceiling', Part> => ({
+): Partial<Record<string, Part>> & Record<'latched' | 'ceiling' | 'threat', Part> => ({
   latched,
   ceiling: ceiling(def),
+  threat,
 });

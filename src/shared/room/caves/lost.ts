@@ -6,6 +6,7 @@ import { PLAYER_H } from '../../constants/core';
 import { eyeHeight } from '../../physics';
 import type { Room } from '../../room';
 import type { PlayerState } from '../../types';
+import { isGuard } from '../../survival/crawler/kits';
 import { hidden } from '../../world';
 import type { Player } from '../shared';
 import { broodOf } from './body';
@@ -24,7 +25,14 @@ export const stray = (room: Room, man: PlayerState): Player[] => {
   return broodOf(room).filter(p => {
     const { id } = p.info;
     const at: Lair['at'] = [p.state.x, p.state.y, p.state.z];
-    if (!owner.has(id) || p.state.down || waiting(room, p) || !unseen(room, man, at)) {
+    // A guard bars the way to the ship: hiding from him does not beat him.
+    if (
+      !owner.has(id) ||
+      p.state.down ||
+      isGuard(p.info) ||
+      waiting(room, p) ||
+      !unseen(room, man, at)
+    ) {
       lost.delete(id);
       return false;
     }

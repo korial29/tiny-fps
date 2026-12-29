@@ -6,7 +6,7 @@ import { NOBODY } from '../types';
 import type { PlayerState } from '../types';
 import { BLOWS } from '../weak/data';
 import type { WeakState, WeakWire } from '../weak/state';
-import type { WorldDef } from '../world';
+import type { Spawn, WorldDef } from '../world';
 import { PART } from './types';
 import type { CavesDef, Part, Zone } from './types';
 
@@ -23,7 +23,7 @@ export interface CavesWire {
   eggs: readonly number[];
   /** His own side has called him to the ship (CavesDef.call), once a match. */
   called: boolean;
-  /** The ticks since then, data.ts LAND.LONG at most: the ship comes down by them (land.ts). */
+  /** The ticks since then and since the last of the guards fell (beaten()), data.ts LAND.LONG at most: the ship comes down by them (land.ts), 0 while it is not on its way. */
   came: number;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
@@ -39,6 +39,8 @@ export interface CavesState extends Omit<CavesWire, 'eggs'> {
   readonly wall: readonly WeakState[];
   /** His spawns so far, for the host to see him come back. */
   returns: number;
+  /** The host's: where a scene has him come back from now on (SceneDef.back). */
+  back?: Spawn;
 }
 
 /** A new world's, at the first part with nothing found; undefined on every other map. */
@@ -90,6 +92,10 @@ export const inZone = ({ min, max }: Zone, { x, y, z }: Pick<PlayerState, 'x' | 
 /** Whether part `k` is shut: the wall of eggs stands in a part before it. */
 export const shut = (s: CavesState, k: number): boolean =>
   !!s.def.wall && s.def.wall.part < k && walled(s);
+
+/** Whether the Dictator's guards in his way are all down: the ship comes from then on (land.ts). */
+export const beaten = (s: Pick<CavesState, 'def' | 'done'>): boolean =>
+  s.def.ambushes.every((a, i) => a.kind !== 'guard' || has(s.done, i));
 
 /** Whether a cinematic holds the world still: his page draws it, and no step of his counts. */
 export const frozen = (s: CavesState | undefined): boolean =>

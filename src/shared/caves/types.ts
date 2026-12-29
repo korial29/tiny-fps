@@ -46,11 +46,13 @@ export interface Lair {
 export interface Ambush {
   part: Part;
   on: Zone;
-  kind: 'xeno' | 'crawler' | 'zombie';
+  kind: 'xeno' | 'crawler' | 'zombie' | 'guard';
   /** How many come in all, each from the next lair, `every` seconds apart. */
   count: number;
   every: number;
   lairs: Lair[];
+  /** Where those come in who were not there at its start, out of his sight: the lairs without it. */
+  later?: Lair[];
 }
 
 /**
@@ -67,14 +69,16 @@ export interface EggWall {
 
 /** A scene played before him in the level, once. */
 export interface SceneDef {
-  /** `latched`: a crawler takes a marine's head and he rises; `ceiling`: xenomorphs cross the ceiling. */
-  kind: 'latched' | 'ceiling' | 'leave';
+  /** `latched`: a crawler takes a marine's head and he rises; `ceiling`: xenomorphs cross the ceiling; `threat`: the Dictator's guards are in his way. */
+  kind: 'latched' | 'ceiling' | 'threat' | 'leave';
   part: Part;
   on: Zone;
   /** Where its actors go, in order: the marine then the crawler's way, or the xenomorphs' way. */
   path: Vec3[];
   /** Where the camera stands and looks for a cinematic. Absent: he keeps his eyes and his hands. */
   camera?: { at: Vec3; to: Vec3 };
+  /** Where a death puts him back once it has played, in place of his part's. */
+  back?: Spawn;
 }
 
 export interface CavesDef {

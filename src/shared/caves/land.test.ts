@@ -4,6 +4,7 @@ import { CAVES } from './level';
 import { LAND } from './data';
 import { comes, settle } from './land';
 import { bayOf } from './ship';
+import { plus } from './state';
 
 describe('the place the ship lands on', () => {
   it('lets a shot through until the ship has touched down, and again in a new match', () => {
@@ -16,7 +17,11 @@ describe('the place the ship lands on', () => {
     const shot = () => ray(w, [a, y + 6, b], [0, -1, 0], 5);
     comes(w);
     expect(shot()).toBe(5);
+    // Called, it waits for the guards in the clearing to be beaten.
     s.called = true;
+    comes(w);
+    expect(s.came).toBe(0);
+    s.done = CAVES.caves!.ambushes.reduce((n, a, i) => (a.kind === 'guard' ? plus(n, i) : n), 0);
     for (let k = 1; k < LAND.TOUCH; k++) {
       comes(w);
     }

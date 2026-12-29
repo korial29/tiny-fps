@@ -52,11 +52,12 @@ export const crawlersOf = (n: number, size: number): number =>
 
 export const isCrawler = (info: Pick<PlayerInfo, 'kind'>): boolean => info.kind === KIND.CRAWLER;
 export const isZombie = (info: Pick<PlayerInfo, 'kind'>): boolean => info.kind === KIND.ZOMBIE;
+export const isGuard = (info: Pick<PlayerInfo, 'kind'>): boolean => info.kind === KIND.GUARD;
 
 /**
- * A crawler or a zombie bleeds no acid: no burn on the fist that strikes it, no pool, no splash. A
+ * A crawler, a zombie or a guard bleeds no acid: no burn on the fist that strikes it, no pool, no splash. A
  * zombie's body is a man's; a crawler hurts only by its leaps and its latch (the playtest,
  * 2026-12-12: in a crawler wave, their acid killed men at 1 HP outside the latch).
  */
 export const acidless = (info: Pick<PlayerInfo, 'kind'>): boolean =>
-  isCrawler(info) || isZombie(info);
+  isCrawler(info) || isZombie(info) || isGuard(info);

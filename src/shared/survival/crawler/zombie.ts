@@ -15,7 +15,7 @@ import type { Room } from '../../room';
 import { Bot } from '../../bot';
 import { XENOS, XENO_COLOR, XENO_ROT, isSurvival, waveSkill } from '..';
 import { KIND, RISE, ZOMBIE_NAME, ZOMBIE_RISE } from './data';
-import { crawlersOf, isCrawler, isZombie } from './kits';
+import { crawlersOf, isCrawler, isGuard, isZombie } from './kits';
 import { SKILL } from '../../bot/constants';
 
 /** The zombie of the man `id` that is up, if any. */
@@ -50,7 +50,7 @@ export const infest = (room: Room, c: Player, v: Player): void => {
 /** The bot `p` as a plain survival xeno again: no kind, no victim's look. */
 export const unmask = (room: Room, p: Player): void => {
   const info = p.info;
-  if (isZombie(info)) {
+  if (isZombie(info) || isGuard(info)) {
     const names = room
       .players()
       .filter(q => q !== p)

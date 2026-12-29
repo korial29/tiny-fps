@@ -61,7 +61,7 @@ export interface PlayerInfo {
   champion?: boolean;
   /** The conquest's nemesis (Rules.nemesis): marked in the name tag and the kill feed. */
   nemesis?: true;
-  /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */
+  /** Survival's creature (KIND, survival/crawler/data.ts): a crawler, a zombie, or the caves' guard. Absent for the rest. */
   kind?: number;
   /** A zombie's victim: the id of the player whose body it is. */
   of?: number;

@@ -31,7 +31,7 @@ export const arrivalOf = (role: number) =>
   ARRIVES[role === ROLE.HUNTER ? 'hunter' : role === ROLE.NINJA ? 'ninja' : 'gear'];
 
 /**
- * The seconds since the call on the page's own clock `t`, led by the snapshots' count: undefined until it. What is drawn and
+ * The seconds since it was on its way (CavesWire.came) on the page's own clock `t`, led by the snapshots' count: undefined until it. What is drawn and
  * what is heard have one each, told of the same frames. A page that comes late, or back, is at once where the host is.
  */
 export const createSince = () => {
@@ -40,7 +40,7 @@ export const createSince = () => {
     if (!now) {
       return since;
     }
-    if (!now.called) {
+    if (!now.came) {
       return (since = undefined);
     }
     const [at, dt] = [now.came / TICK_HZ, Math.max(0, t - last)];

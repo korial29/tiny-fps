@@ -1,4 +1,4 @@
-// The marine of `latched` at any moment of it: where he is, what he holds, whose he is (latched.data.ts).
+// The scenes' actors and the marine of `latched` at any moment of it: where he is, what he holds, whose he is (latched.data.ts).
 import { CAVES_RANK, SQUAD } from '../../../shared/caves/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { DOWN_TICKS } from '../../../shared/constants/guns';
@@ -17,6 +17,8 @@ import type { Key } from './track';
 
 /** Ids no room gives, off the dead's (dead/data.ts) and the rehearsal's (survival/warm.ts). */
 export const [HOST, LEECH, RISER] = [-31, -32, -33];
+/** The guards of `threat`: their chief, the one to the north, the one to the south. */
+export const GUARDS = [-51, -52, -53];
 export const HOST_LOOK: Choice = {
   ...SQUAD[0],
   role: ROLE.MARINE,
@@ -27,6 +29,7 @@ export const HOST_LOOK: Choice = {
 export const KIN = [
   { id: LEECH, kind: KIND.CRAWLER },
   { id: RISER, kind: KIND.ZOMBIE, of: HOST },
+  ...GUARDS.map(id => ({ id, kind: KIND.GUARD })),
 ];
 
 export const UP = {

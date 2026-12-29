@@ -4,7 +4,9 @@
 import { SCENE_TICKS, SKIP_AFTER } from '../caves/data';
 import { comes, open } from '../caves/land';
 import { frozen, has, inZone, plus } from '../caves/state';
+import type { Caves } from '../caves/match';
 import { PART } from '../caves/types';
+import type { SceneDef } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
 import { isZombie } from '../survival/crawler/kits';
@@ -133,13 +135,18 @@ const recall = (room: Room, man: Player): void => {
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
-  const { kind, lairs } = caves.state.def.ambushes[i];
-  const p = enter(room, kind, lairs[k % lairs.length], k);
+  const { kind, lairs, later } = caves.state.def.ambushes[i];
+  const from = later && !caves.runs[i].fresh ? later : lairs;
+  const p = enter(room, kind, from[k % from.length], k);
   if (p) {
     caves.owner.set(p.info.id, i);
   }
   return p;
 };
+
+/** Whether each scene of `kind` has been played, none there included. */
+const told = ({ state, played }: Caves, kind: SceneDef['kind']): boolean =>
+  state.def.scenes.every((s, i) => s.kind !== kind || has(played, i));
 
 /** The ambushes whose zone he steps into start, those under way send their next, and one all dead is over. */
 const spring = (room: Room, man: PlayerState): void => {
@@ -151,8 +158,10 @@ const spring = (room: Room, man: PlayerState): void => {
     if (has(state.done, i)) {
       return;
     }
-    if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
-      Object.assign(run, { on: true, sent: 0, next: room.ticks });
+    // The guards wait for their scene.
+    const due = a.kind !== 'guard' || told(caves, 'threat');
+    if (!run.on && due && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
+      Object.assign(run, { on: true, sent: 0, next: room.ticks, fresh: true });
     }
     if (!run.on) {
       const k = a.part <= state.part ? vacant(caves, i, man) : -1;
@@ -179,6 +188,7 @@ const spring = (room: Room, man: PlayerState): void => {
       run.next = room.ticks + Math.round(a.every * TICK_HZ);
       run.sent++;
     }
+    run.fresh = false;
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
     }
@@ -201,6 +211,7 @@ const stage = (room: Room, man: PlayerState): void => {
     cut(room);
     state.scene = k;
     caves.played = plus(caves.played, k);
+    state.back = state.def.scenes[k].back ?? state.back;
   }
 };
 

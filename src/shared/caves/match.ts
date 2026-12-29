@@ -15,11 +15,13 @@ export interface Run {
   on: boolean;
   sent: number;
   next: number;
+  /** It starts in this very tick: those who come now were there (Ambush.later). */
+  fresh: boolean;
   /** Its lairs whose one waits there already, a bit each. */
   early: number;
 }
 
-const idle = (): Run => ({ on: false, sent: 0, next: 0, early: 0 });
+const idle = (): Run => ({ on: false, sent: 0, next: 0, fresh: false, early: 0 });
 
 export class Caves {
   /** How far he is: the world's own (World.caves). */
@@ -74,7 +76,7 @@ export class Caves {
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
     state.done = before(state.def.ambushes);
-    [state.called, state.came] = [false, 0];
+    [state.called, state.came, state.back] = [false, 0, undefined];
     const behind = !!state.def.wall && state.def.wall.part < from;
     this.hurt = state.wall.map((_, k) => {
       setWeak(this.world, k, behind ? BLOWS.egg : 0, behind);

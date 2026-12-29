@@ -44,15 +44,31 @@ export const BROOD_UP = 5;
  */
 type AtOnce = Readonly<Record<Ambush['kind'], number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
-  marine: { xeno: 2, crawler: 3, zombie: 2 },
-  ninja: { xeno: 1, crawler: 2, zombie: 2 },
-  hunter: { xeno: 1, crawler: 3, zombie: 2 },
+  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 3 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 3 },
   // Nobody plays one here (FIND_ARMS).
-  xeno: { xeno: 2, crawler: 3, zombie: 2 },
+  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
 };
 
 /** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
 export const BROOD_HP = 4;
+
+/**
+ * The Dictator's guards in the clearing (the user, 2026-12-29: "guards of the Dictator come to kill us"): men of the
+ * marines' class with an assault rifle and no grenade. Their look goes by KIND.GUARD.
+ */
+export const GUARD: { hp: number; fail: number; arms: string[]; name: string } & Pick<
+  PlayerInfo,
+  'role'
+> = {
+  role: ROLE.MARINE,
+  hp: 3,
+  // The share of their shots that go past him: three rifles at once on a man of the first rank.
+  fail: 0.85,
+  arms: ['rifle'],
+  name: 'Guard',
+};
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
 export const CAVES_DOWN = 4;
@@ -78,6 +94,7 @@ export const TAKEN = {
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
+  threat: 8 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

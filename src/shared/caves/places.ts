@@ -34,6 +34,14 @@ const roof = (x: number, y: number, z: number, yaw: number): Lair => ({
 const [SHIP_X, SHIP_Z] = inClearing(6, -2);
 const SHIP: CavesDef['ship'] = { at: [SHIP_X, GROUND, SHIP_Z], yaw: E };
 
+/** One on the clearing's floor, metres east and south of its middle. */
+const ground = (east: number, south: number, yaw: number): Lair => {
+  const [x, z] = inClearing(east, south);
+  return floor(x, GROUND, z, yaw);
+};
+/** The Dictator's guards as he first has them before him, facing the way in: their chief, then one to each side. */
+const GUARDS: Lair[] = [ground(-8, 1, W), ground(-6.4, -5, W), ground(-6, 6.4, W)];
+
 /**
  * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
  * has beaten stay so after a death. Each starts from the lair after the last one's.
@@ -260,6 +268,18 @@ export const CAVES_PLACES: CavesDef = {
       every: 2,
       lairs: [roof(-13.75, 41.5, 32.25, N), floor(-9.6, 34.75, 42.6, N)],
     }),
+    // The clearing: the Dictator's guards (the user, 2026-12-29). Three stand where their scene (`threat`) leaves them, the
+    // others come out of the clefts as those fall. From before the bridge of rock on, so
+    // that after a death they are back on their feet out of his sight.
+    {
+      part: PART.ASCENT,
+      on: { min: [62, 32, 30], max: [118, 44, 78] },
+      kind: 'guard',
+      count: 5,
+      every: 0,
+      lairs: GUARDS,
+      later: [ground(-13.4, -22.6, W), ground(-2.6, 21.6, W)],
+    },
   ],
   scenes: [
     {
@@ -285,6 +305,17 @@ export const CAVES_PLACES: CavesDef = {
       ],
       // Where the camera starts, under the roof they cross, and what it is on.
       camera: { at: [8.7, 17.1, -47.5], to: [14.1, 21, -45.5] },
+    },
+    {
+      kind: 'threat',
+      part: PART.ASCENT,
+      // Out from under the bridge of rock, the whole width of the way in.
+      on: { min: [69.5, 33, 40], max: [80, 42, 66] },
+      // The three where it leaves them: their chief first, before him.
+      path: GUARDS.map(g => g.at),
+      camera: { at: [71, GROUND + 1.6, 51], to: GUARDS[0].at },
+      // In the gorge's last bend, the clearing before him and out of sight.
+      back: [56, 35, 50, E],
     },
     {
       kind: 'leave',

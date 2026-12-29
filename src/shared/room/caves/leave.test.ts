@@ -7,6 +7,7 @@ import { toward } from '../../../../test/pilot';
 import { LAND, SCENE_TICKS, SKIP_AFTER, WASH } from '../../caves/data';
 import { CAVES } from '../../caves/level';
 import { onShip } from '../../caves/ship';
+import { plus } from '../../caves/state';
 import { PART } from '../../caves/types';
 import type { CavesDef, SceneDef } from '../../caves/types';
 import { ROLE } from '../../kit';
@@ -141,6 +142,12 @@ describe('the way out of the caves', () => {
   });
 });
 
+/** The guards of the clearing beaten: the ship is on its way. */
+const beat = (room: Room): void => {
+  const s = room.world.caves!;
+  s.done = s.def.ambushes.reduce((n, a, i) => (a.kind === 'guard' ? plus(n, i) : n), s.done);
+};
+
 describe('the caves themselves', () => {
   it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])(
     'take class %i from the ASCENT’s checkpoint to the end',
@@ -172,12 +179,13 @@ describe('the caves themselves', () => {
       }
       expect(room.world.caves).toMatchObject({ part: PART.ASCENT, called: true });
       expect(brood(room).length).toBeGreaterThan(0);
+      beat(room);
       // The run to the ship on his own feet.
       const lip = onShip(ship, [0, 0, 7.6]);
       const on = path(navOf(room.world), room.world, mouth, lip).map(leg => leg.to);
       for (const q of [...on, lip, parts[PART.ASCENT].goal]) {
         const far = () => Math.hypot(man.state.x - q[0], man.state.z - q[2]);
-        for (let k = 0; k < 900 && far() > 0.4 && room.world.caves!.scene < 0; k++) {
+        for (let k = 0; k < 900 && far() > 0.4 && !told(conn, 'aboard'); k++) {
           step(KEY.FORWARD | KEY.SPRINT, toward(man.state.x, man.state.z, q[0], q[2]));
         }
       }
@@ -214,12 +222,15 @@ describe('the caves themselves', () => {
           room.tick();
         }
         expect(room.world.caves!.called).toBe(true);
+        // Their scene played too: his run in is the ship's alone.
+        room.ctf.caves!.played = CAVES.caves!.scenes.reduce((n, _, i) => plus(n, i), 0);
+        beat(room);
         Object.assign(man.state, { x: 68, y: 35, z: 53.8, vx: 9, vy: 0, vz: 0 });
         const [bx, , bz] = parts[PART.ASCENT].goal;
         const lip = onShip(ship, [0, 0, 7.6]);
         let near = 0;
         let turned = false;
-        for (let k = 0; k < 900 && room.world.caves!.scene < 0; k++) {
+        for (let k = 0; k < 900 && !told(conn, 'aboard'); k++) {
           const { x, z } = man.state;
           turned ||= Math.hypot(x - lip[0], z - lip[2]) < 0.7;
           const yaw = turned ? toward(x, z, bx, bz) : toward(x, z, lip[0], lip[2]);

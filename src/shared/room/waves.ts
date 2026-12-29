@@ -4,7 +4,7 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { BROOD_HP, CAVES_DOWN } from '../caves/data';
+import { BROOD_HP, CAVES_DOWN, GUARD } from '../caves/data';
 import { playerKit } from '../caves/kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
@@ -34,7 +34,14 @@ import {
 } from '../survival/acid';
 import { lairFor } from '../survival/lairs';
 import { ZOMBIE_BITE } from '../survival/crawler/data';
-import { acidless, crawlerKit, isCrawler, isZombie, zombieKit } from '../survival/crawler/kits';
+import {
+  acidless,
+  crawlerKit,
+  isCrawler,
+  isGuard,
+  isZombie,
+  zombieKit,
+} from '../survival/crawler/kits';
 import { crawl } from '../survival/crawler/latch';
 import { calmAll, cast, haunt } from '../survival/crawler/zombie';
 import { FALL } from '../types';
@@ -216,14 +223,16 @@ export const waving = {
         ? zombieKit(KITS[ROLE.XENO])
         : isCrawler(p.info)
           ? crawlerKit(kit, f)
-          : {
-              ...kit,
-              hp: Math.min(kit.hp, this.den ? BROOD_HP : SURVIVAL_XENO_HP),
-              run: kit.run * f,
-              sprint: kit.sprint * f,
-              accel: kit.accel * f,
-              ...(this.den ? { ceiling: this.den.HANG } : {}),
-            };
+          : isGuard(p.info)
+            ? { ...kit, hp: GUARD.hp }
+            : {
+                ...kit,
+                hp: Math.min(kit.hp, this.den ? BROOD_HP : SURVIVAL_XENO_HP),
+                run: kit.run * f,
+                sprint: kit.sprint * f,
+                accel: kit.accel * f,
+                ...(this.den ? { ceiling: this.den.HANG } : {}),
+              };
       paced.set(key, out);
     }
     return out;

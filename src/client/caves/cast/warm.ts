@@ -16,6 +16,7 @@ const MOMENTS: Record<string, { at: readonly number[]; eye: Vec3 }> = {
   },
   // Its ship is built on its own, behind the loading bar (ship/stand.ts readyShip()).
   leave: { at: [], eye: [0, 0, 0] },
+  threat: { at: [0.1, 4], eye: [76, 1.6, 53] },
   ceiling: { at: [0.1, 1.5, 3], eye: [8.7, 17.1, -47.5] },
 };
 

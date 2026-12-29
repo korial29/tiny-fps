@@ -94,6 +94,7 @@ import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
 import {
+  shadowsCaves,
   shadowsEyes,
   shadowsEyesGun,
   shadowsHighline,
@@ -178,6 +179,7 @@ export const TARGETS = {
   'shadows-tranquility': shadowsTranquility,
   'shadows-landfall': shadowsLandfall,
   'shadows-seraphfall': shadowsSeraphfall,
+  'shadows-caves': shadowsCaves,
   champion6,
   champion40,
   'champion-hunter': championHunter,

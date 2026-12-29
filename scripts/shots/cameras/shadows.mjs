@@ -61,6 +61,26 @@ export const shadowsSeraphfall = scene('seraphfall', [40, 18, 180], {
   man10: free([39.5, 17.7, 190], [39.6, 16.8, 180]),
   chain: free([31.5, 17.7, 180], [27, 16, 183]),
 });
+// The caves (2026-12-29): a man in the pool of sun under the great shaft (y 20), another on the clearing's lawn (y 35),
+// each from the side his shadow falls; and the nest, where no sun shows and the near window has no pass.
+export const shadowsCaves = {
+  kind: 'map',
+  page: {
+    map: 'caves',
+    mode: 'survival',
+    squad: [
+      [15.6, 21, 28.4, 0, 200],
+      [28, 36, 50, 0, 200],
+    ],
+  },
+  cams: {
+    shaft: free([17.6, 23, 30.4], [15.6, 20.4, 28.2]),
+    shaft_high: free([15.9, 26, 30.4], [15.6, 20, 28.2]),
+    glade: free([29.2, 38.6, 47.4], [28.3, 35.1, 49.6]),
+    nest: free([7, 18.6, 3.2], [-10, 18, 1], 85),
+  },
+  defaults: ['shaft', 'shaft_high', 'glade', 'nest'],
+};
 // His own eyes on his spawn's floor, the katana then the gun out, looking ahead and down at himself:
 // what falls on his body and weapon, and what they cast.
 const eyes = set => ({

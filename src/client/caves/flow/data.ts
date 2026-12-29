@@ -16,6 +16,13 @@ export const STRETCH: Readonly<Record<string, readonly [Hue, Hue]>> = {
   bedUp: ['teal', 'green'],
   // The lawn's: blue and purple, as in the reference.
   fourth: ['blue', 'violet'],
+  // Under the water (dive/data.ts; the user, 2026-12-29: "with crystals, a very beautiful passage"): cyan down it, violet and
+  // amber where it opens, cool again to the cavern's light.
+  sump: ['teal', 'ice'],
+  diveIn: ['teal', 'blue'],
+  drowned: ['violet', 'amber'],
+  diveOut: ['violet', 'ice'],
+  well: ['ice', 'blue'],
   crystals: ['ice', 'blue'],
   fifth: ['ice', 'pink'],
   nest: ['red', 'amber'],
@@ -41,9 +48,9 @@ export const GROVES: readonly Vec3[] = [
   [-19, 7, -59],
   [-19.4, 6.75, -52.6],
   [-13, 7.25, -59],
-  [-7, 7.75, -57],
-  [-7.6, 7.75, -51.6],
-  [-1, 8, -54],
+  // On the shore of the pool, one each side.
+  [-10.4, 8.75, -58.8],
+  [-10.4, 8.75, -53.2],
   [-13, 34.5, 41],
   [-7.6, 35, 42.4],
   [-11.6, 35, 46.4],

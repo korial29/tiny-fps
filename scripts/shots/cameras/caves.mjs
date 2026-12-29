@@ -72,6 +72,18 @@ export default {
     'way-bend': free([15.6, 2.85, 46.4], [24.4, 2.6, 42.4], 75),
     'way-third': free([-24.6, 5.85, 19.4], [-28, 6, 9.6], 75),
     'way-last': free([-9, 35.9, 27], [-10.5, 35.9, 38], 85),
+    // The drowned tunnel (the user, 2026-12-29: "a very beautiful passage"): the pool from the lawn and from its shore, under its
+    // water, down the tunnel, the chamber from both its ends, on, up the well, its surface, and back at it from the cavern.
+    'dive-in': free([-15, 9.2, -56.6], [-5, 8.2, -56]),
+    'dive-shore': free([-8.7, 10.3, -56], [-2.6, 4, -56.4], 85),
+    'dive-down': free([-6, 6.6, -55.4], [-1.4, 2.6, -56.5], 85),
+    'dive-tunnel': free([3, 2.2, -57.3], [10, 0.6, -56.6], 85),
+    'dive-chamber': free([19.8, -1, -49], [28, -2.2, -43.6], 100),
+    'dive-back': free([29, -0.4, -40], [22.6, -2.6, -47.6], 100),
+    'dive-on': free([17.4, 1.4, -30.9], [10.4, 2.8, -35], 85),
+    'dive-up': free([1.8, 4.4, -45.2], [0, 9, -46.8], 95),
+    'dive-out': free([-0.8, 9.1, -46.6], [8, 10.6, -45.4], 85),
+    'dive-from': free([9.4, 10.6, -45.2], [0, 8.2, -46.6], 85),
     nest: free([7, 18.6, 3.2], [-10, 18, 1], 85),
     // The great shaft from its floor, up its ledge to the sky.
     ascent: free([1.6, 21.6, 32.4], [14, 30, 28], 90),
@@ -87,7 +99,8 @@ export default {
     // The dead on the finds (caves/dead/): the first weapon, one past the first bend, the second weapon, the nest's camp.
     'find-first': free([-12.6, 1.6, 44], [-8.5, 0.3, 45.2]),
     'find-ammo': free([10.4, 2.6, 53], [12.4, 1.3, 50.6]),
-    'find-second': free([-1.4, 10.2, -49], [1.6, 9, -47.4]),
+    // In place of `find-second`, whose body lay where the well is since 2026-12-29.
+    'find-well': free([3.6, 10.4, -46.2], [6.4, 9.2, -44]),
     'find-under': free([4, 5.35, -1.4], [6.4, 4, -0.8]),
     'find-far': free([-16.6, 1.6, 41.6], [-8.5, 0.8, 45]),
     camp: free([-6, 18.6, 6], [-3.4, 17.3, 9.4]),

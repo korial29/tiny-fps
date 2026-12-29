@@ -1,3 +1,4 @@
+import { waterAt } from '../../shared/water/pools';
 import { SWIM_DEPTH } from '../../shared/constants/core';
 import { eyeHeight } from '../../shared/physics';
 import { smooth } from '../duel/clinch';
@@ -370,7 +371,8 @@ export const poseOf =
     // At the surface the stroke stays in the water (the user, 2026-11-27): the arms take the
     // view's heading but not its pitch, so looking at the sky leaves them swimming below. Diving,
     // they go back to the view's pitch over the first SURFACED metres under the surface.
-    const sink = st.me && st.world ? (st.world.def.water ?? 0) - SWIM_DEPTH - st.me.y : 0;
+    const sink =
+      st.me && st.world ? (waterAt(st.world.def, st.me.x, st.me.z) ?? 0) - SWIM_DEPTH - st.me.y : 0;
     const level = st.w.swim * clamp(1 - sink / SURFACED);
     const [sr, su, sf] = basis(yaw, pitch * (1 - level), roll);
     const stroke = (v: Vec3): Vec3 =>

@@ -2,6 +2,7 @@
 // events are not on the wire, so their landings are read off the motion they are drawn with. A
 // footstep sounds as a drawn foot is set down (Gait.steps), the own body's or a runner's, so the
 // sound goes with the legs. No DOM, unit-tested against a fake Audio.
+import { waterAt } from '../../shared/water/pools';
 import { clamp } from '../../shared/maths/clamp';
 import { GRAVITY } from '../../shared/constants/core';
 import { gravity, speedOf, sprinting } from '../../shared/physics';
@@ -83,7 +84,10 @@ export const createFoley = (
   const stepOf = (p: PlayerState) =>
     STEP_OF[world ? surfaceAt(world, p.x, p.y, p.z) : SURFACE.STONE];
   /** Whether p's feet are in the water. */
-  const wet = (p: PlayerState) => water !== undefined && p.y < water - 0.05;
+  const wet = (p: PlayerState) => {
+    const level = water ?? (world && waterAt(world.def, p.x, p.z));
+    return level !== undefined && p.y < level - 0.05;
+  };
   const wind = createWind(a);
   const scrape = a.loop(SOUND.SCRAPE);
   const swim = a.loop(SOUND.SWIM);

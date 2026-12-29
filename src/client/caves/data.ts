@@ -114,8 +114,9 @@ export const GLOWS: Glow[] = [
   cap('violet', -23, 6.5, -54.4, 6.5, 1.1),
   moss('green', -17, 7, -58.4, 7),
   cap('blue', -12, 7.25, -49, 5, 0.8),
-  cap('violet', -3.4, 8, -50, 7, 1.1),
-  crystal('blue', 1, 8.75, -48.6, 6, 1),
+  // Down in the pool and in the well: their water shines from below (the great ones: dive/data.ts).
+  crystal('teal', -5.5, 1, -59, 9, 1.4),
+  crystal('ice', -1.6, 3, -49, 9, 1.2),
   // Their cavern, every colour: crystals/data.ts.
   // Up to the nest.
   cap('ice', 23.4, 15, -24, 7),

@@ -4,6 +4,7 @@ import { SWIM_DEPTH, PLAYER_R, RUN_SPEED } from '../constants/core';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
 import type { Kit } from '../kit';
+import { waterAt } from '../water/pools';
 import { near } from '../world';
 import type { World } from '../world';
 import { DT, EPS, TOUCH, len } from './maths';
@@ -138,3 +139,9 @@ export const takeOff = (p: PlayerState, kit: Kit): void => {
 
 /** The feet level of a swimmer: SWIM_DEPTH under the water. */
 export const surface = (w: World): number => (w.def.water ?? 0) - SWIM_DEPTH;
+
+/** The feet level of a swimmer at (x, z): the sea's, else that of the water that lies there alone (WorldDef.pools); undefined where it is dry. */
+export const levelAt = (w: World, x: number, z: number): number | undefined => {
+  const water = waterAt(w.def, x, z);
+  return water === undefined ? undefined : water - SWIM_DEPTH;
+};

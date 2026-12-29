@@ -2,6 +2,7 @@
 // are box tops, walls box sides; boxes may float, so platforms, overhangs and ledges are free.
 // No DOM, no Node API.
 
+import type { PoolDef } from './water/pools';
 import type { CavesDef } from './caves/types';
 import type { FortDef } from './infiltration/types';
 import type { OpenDef } from './gen/open/types';
@@ -112,6 +113,8 @@ export interface WorldDef {
   routed?: boolean;
   /** Height of the water's surface, when the map has a sea (Landfall): feet that sink SWIM_DEPTH under it swim (MODE.SWIM) instead of walking the bed. Absent: no water. */
   water?: number;
+  /** Water that lies in a place alone, on a map with no sea: the caves' drowned tunnel (the user, 2026-12-29). He swims in it as in the sea. */
+  pools?: readonly PoolDef[];
   /** Health packs, points on tops (with the ammo packs and the rail cells at most PACK_BITS): walking within PACK_R gives PACK_HP, then it is gone PACK_BACK seconds. */
   packs?: Vec3[];
   /** Ammo packs, points on tops (with the health packs and the rail cells at most PACK_BITS): within PACK_R a player with the gun and fewer than AMMO_MAX shots takes AMMO_PACK, then it is gone AMMO_BACK seconds. */

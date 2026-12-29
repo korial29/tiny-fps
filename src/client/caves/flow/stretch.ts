@@ -1,10 +1,15 @@
 // Which stretch of the caves a place is in, and what glows in its walls.
+import { DROWNED } from '../../../shared/caves/drowned.data';
 import { FLOWS, NICHES } from '../../../shared/caves/flow.data';
 import { HALLS, WAYS } from '../../../shared/caves/map.data';
+import { waterAt } from '../../../shared/water/pools';
 import type { Glow, Hue } from '../data';
 import { BASIN, FAINT, GROVES, STRETCH } from './data';
 
 type V = readonly number[];
+/** Whether a place is under the water of the drowned tunnel. */
+export const drowned = ([x, y, z]: V): boolean => y < (waterAt(CAVES_WATER, x, z) ?? -Infinity);
+const CAVES_WATER = { pools: DROWNED };
 /** The stretch a place is in: its hall, else the way that passes nearest, a floor over or under counted twice. */
 const stretchOf = ([x, y, z]: V): string => {
   for (const [k, { at, r, y: foot }] of Object.entries(HALLS)) {
@@ -51,7 +56,8 @@ export const wallGlows = (): Glow[] => [
     const dim = FAINT.find(f => Math.hypot(...at.map((v, k) => v - f.at[k])) < f.r)?.left ?? 1;
     return {
       at,
-      kind: i % 4 === 3 ? 'cap' : 'crystal',
+      // No mushroom grows under the water.
+      kind: i % 4 === 3 && !drowned(at) ? 'cap' : 'crystal',
       hue: i % 3 === 2 ? b : a,
       range: big ? 11 : 7,
       power: (big ? 1.4 : 1.05) * dim,

@@ -16,6 +16,10 @@ import type { Tint } from './data';
 import { createDead } from './dead';
 import { GREEN, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
+import { createBubbles } from './dive/bubbles';
+import { sheetsOf } from './dive/sheets';
+import { createUnder } from './dive/under';
+import { drowned } from './flow/stretch';
 import { dress } from './dress';
 import { createLights, lampsOf, litOf } from './light';
 import { CAVES_SHADER } from './rock/glsl';
@@ -170,7 +174,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     }
     return t;
   };
-  const stone = 2 * slot('rock');
+  const [stone, sunk] = [2 * slot('rock'), 2 * slot('sunk')];
   // Half-metre faces everywhere: what is finer is the shader's (rock/glsl.ts; 2026-12-28, cut in four in the
   // passages before it, 840 000 vertices nobody could tell from these).
   const points: (Rock | undefined)[] = [];
@@ -180,16 +184,19 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     const ring = [0, 1, 2, 0, 2, 3].map(e => point(quads[q + e]));
     const [a, c] = [ring[0].p, ring[2].p];
     const out = tile(a.map((v, k) => (v + c[k]) / 2) as Vec3, v3(n, quads[q]));
+    // One tint a face (mesh.ts), its middle's.
+    const tint = drowned(a.map((v, k) => (v + c[k]) / 2)) ? sunk : stone;
     for (const { p, n: m, l, pool: k, moss: g } of ring) {
       // A lawn goes where a pool would, under zero (rock/glsl.ts); water stays water.
       const grass = k > 0 || m[1] < 0.4 ? 0 : lawnOf(p);
-      out.push(...p, ...m, grass ? -grass : k, g, TEX.ROCK, stone + l);
+      out.push(...p, ...m, grass ? -grass : k, g, TEX.ROCK, tint + l);
     }
     if (q % 8000 === 0) {
       yield;
     }
   }
   const sea = yield* streamOf(lit);
+  sea.push(...sheetsOf(lit));
   yield;
   const land: number[] = [];
   for (const k of [...tiles.keys()].sort()) {
@@ -204,6 +211,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // The wall of eggs across the nest's way out (eggs/).
   const eggs = createEggs(world, slot);
   yield;
+  const [bubbles, under] = [createBubbles(), createUnder()];
   const [dead, stand] = [createDead(def.caves!.finds), createStand(def.caves!.ship)];
   return {
     land,
@@ -219,6 +227,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);
+      bubbles(out, eye, t);
+      under(out, eye, t);
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,

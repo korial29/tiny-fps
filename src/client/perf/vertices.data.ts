@@ -60,7 +60,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // ramp out of the crystals (the user, 2026-12-29: no mark, no arrow).
   // Then 4 918 908 -> 5 851 827 (the user, 2026-12-29: "an outdoor passage before arriving in the clearing"): the gorge's 118 m of
   // cliffs, the trees, creepers and ferns over and down them, its water, the clearing's cover. At most 0.8 million are drawn from any one place.
-  caves: { all: 5851827, detail: 0 },
+  // Then 5 851 827 -> 6 633 897 (the user, 2026-12-29: "a passage under the water in a tunnel, with crystals, a very beautiful
+  // passage"): the pool, the 87 m of tunnel, the drowned chamber and the well, their crystals, weed and anemones. Still at most
+  // 0.8 million drawn from any one place.
+  caves: { all: 6633897, detail: 0 },
 };
 
 /**

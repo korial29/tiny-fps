@@ -15,15 +15,14 @@ const lawn = (east: number, south: number): Vec3 => {
 };
 
 export const LAWNS: readonly Lawn[] = [
-  // The calm between the stream's fight and the crystals: 30 m of it, up from y 5.75 to y 8.25.
+  // The calm between the stream's fight and the crystals: 30 m of it, up from y 5.75 to y 8.75.
   { at: [-24.6, 6, -47.6], r: 4.4 },
   { at: [-25.2, 6.5, -51.6], r: 4 },
   { at: [-21, 6.75, -55], r: 4.4 },
   { at: [-16.4, 7, -56.6], r: 4.6 },
   { at: [-12.4, 7.25, -51], r: 3 },
-  { at: [-10.6, 7.5, -56.4], r: 4.2 },
-  { at: [-5.8, 7.75, -54], r: 4 },
-  { at: [-2.8, 8, -52], r: 3.4 },
+  // To the edge of the pool he dives in.
+  { at: [-10.6, 8.5, -56.2], r: 4.2 },
   // The last bend before the daylight.
   { at: [-10.6, 34.75, 41], r: 2.4 },
   { at: [-9, 35, 44.4], r: 2.8 },

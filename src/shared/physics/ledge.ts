@@ -22,7 +22,7 @@ import { DT, f32, TOWARD } from './maths';
 import { span } from './collision';
 import { over } from './probe';
 import type { Ledge } from './probe';
-import { leap, surface } from './control';
+import { leap, levelAt } from './control';
 import type { Ctl } from './control';
 import { enter } from './state';
 
@@ -52,7 +52,7 @@ export const hang = (p: PlayerState, w: World, c: Ctl): void => {
   } else {
     // Settle at HANG_H under the ledge, but not into the floor, nor deeper in the water than a
     // swimmer's feet: a low top over the sea is hung from afloat.
-    const wet = w.def.water === undefined ? -Infinity : surface(w);
+    const wet = levelAt(w, p.x, p.z) ?? -Infinity;
     const target = Math.max(p.edge - HANG_H, span(p, w, PLAYER_H)[0], wet);
     p.y += clamp(target - p.y, -HANG_SNAP * DT, HANG_SNAP * DT);
   }

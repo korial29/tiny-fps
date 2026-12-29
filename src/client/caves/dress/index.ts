@@ -14,7 +14,8 @@ import { trickle } from '../day/gorge';
 import { open } from '../day/open';
 import { creeper, fern, taproot, tuft } from '../day/plants';
 import { flowstone } from '../flow';
-import { huesAt } from '../flow/stretch';
+import { sunken } from '../dive/growth';
+import { drowned, huesAt } from '../flow/stretch';
 import { LAIN } from '../dead/data';
 import type { Lamp } from '../light';
 import { noise3 } from '../skin';
@@ -293,6 +294,10 @@ export function* dress({
       dead: noise3(...p, 5.5, 42),
     };
     const s = spot(p, up, light[i], i);
+    if (drowned(p)) {
+      sunken(s, mood.hue ? close : 0, mood.hue);
+      continue;
+    }
     const day = dayOf(p);
     // The clearing's grass is thinner, there is ten times as much of it, the gorge's a little; and they have nothing of a cave.
     const out = day === 1 && outdoors(p);

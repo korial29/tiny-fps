@@ -1,5 +1,6 @@
 // The caves' drawn rock (skin.ts, caves.ts) against what stands (shared/caves/): near it wherever he walks or a
 // xenomorph clings, whole, and its small pieces out of his way.
+import { drowned } from './flow/stretch';
 import { beforeAll, expect, it } from 'vitest';
 import { spanAt } from '../../shared/caves/layout';
 import { CAVES } from '../../shared/caves/level';
@@ -61,7 +62,8 @@ it('keeps the small pieces out of a body’s way: nothing in the open between hi
     const [x, y, z] = [v[o], v[o + 1], v[o + 2]];
     const s = spanAt(x, y, z);
     all++;
-    if (!s || y - s[0] < 0.5 || y - s[0] > PLAYER_H) {
+    // Weed is soft, and he swims over it.
+    if (!s || drowned([x, y, z]) || y - s[0] < 0.5 || y - s[0] > PLAYER_H) {
       continue;
     }
     const on = trunks.some(

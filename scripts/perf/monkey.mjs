@@ -39,8 +39,8 @@ export const pageUrl = ({ url, map, game, defend, role, holder, pixel, art, seed
     : `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}${role ? `&role=${role}` : ''}${holder ? `&holder=${holder}` : ''}`;
 
 /**
- * One play of `seed` on `map` for `secs` game seconds, recording from `from` to `to`: resolves the
- * drops (their split, events and screenshot filled), the event log, the run's figures and the plan.
+ * One play of `seed` on `map` for `secs` game seconds (of a whole play's `length`), recording from
+ * `from` to `to`: resolves the drops (their split, events and screenshot filled), the event log, the run's figures and the plan.
  */
 const play = async ({
   url,
@@ -51,6 +51,7 @@ const play = async ({
   holder,
   seed,
   secs,
+  length,
   from,
   to,
   pixel,
@@ -74,7 +75,7 @@ const play = async ({
     mkdirSync(shots, { recursive: true });
     writeFileSync(join(shots, `${tag}-start.png`), Buffer.from(start.data, 'base64'));
     await b.eval(
-      `perf.monkey(${JSON.stringify({ seed, secs, from, to, capped: !uncapped })})`,
+      `perf.monkey(${JSON.stringify({ seed, secs, length, from, to, capped: !uncapped })})`,
       30_000,
     );
     const paths = {};
@@ -138,9 +139,11 @@ export const monkeyRun = async (o, root, out, tmp) => {
         art: o.art,
         uncapped: o.uncapped,
         aa: o.aa,
+        // The caves share it between their parts (demo/perf-caves.ts): a replay wants the whole play's.
+        minutes: o.minutes,
       };
       const shots = join(out, 'shots', map);
-      const at = { ...base, port: o.port + 10, tmp, shots };
+      const at = { ...base, port: o.port + 10, tmp, shots, length: Math.round(o.minutes * 60) };
       const window = o.from !== undefined;
       const secs = window ? o.to : Math.round(o.minutes * 60);
       const run = {

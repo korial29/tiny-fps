@@ -1,0 +1,152 @@
+// The perf page's caves (scripts/perf/ --monkey --maps caves, `&mode=survival`): the conquest's first level as
+// conquest sets it up (escapeRules(), demo/conquest/index.ts play()), and the course that takes the monkey
+// through it. Random keys never climb out of the shaft, so the play's length is shared between its six parts.
+import { callOf } from './conquest/caves/call';
+import { roleKey } from '../src/client/catalog';
+import { escapeRules } from '../src/client/conquest/caves';
+import { FACTIONS } from '../src/client/conquest/data';
+import type { TinyFpsOptions } from '../src/client/play/types';
+import { CAVES_MAP, SCENE_TICKS } from '../src/shared/caves/data';
+import { inZone } from '../src/shared/caves/state';
+import { PART } from '../src/shared/caves/types';
+import type { CavesDef, Part, Vec3 } from '../src/shared/caves/types';
+import { TICK_HZ } from '../src/shared/constants/core';
+import { ROLE } from '../src/shared/kit';
+import type { GameMode } from '../src/shared/mode';
+import { respawn } from '../src/shared/physics';
+import type { Room } from '../src/shared/room';
+import type { Rules } from '../src/shared/types';
+
+/**
+ * The caves played on `map` in `mode`, or undefined elsewhere: the room's rules and the client's options.
+ * `role` is the player's class (the xeno is no faction: the marine's caves then).
+ */
+export const escapeOf = (
+  map: string,
+  mode: GameMode,
+  role: string | null,
+): { rules: Partial<Rules>; client: Partial<TinyFpsOptions> } | undefined => {
+  if (map !== CAVES_MAP || mode !== 'survival') {
+    return undefined;
+  }
+  const player = FACTIONS.find(f => roleKey(f) === role) ?? ROLE.MARINE;
+  return {
+    rules: escapeRules(),
+    client: {
+      role: roleKey(player),
+      lockRole: true,
+      ranked: true,
+      factions: { player },
+      goal: 'escape',
+      call: callOf(player),
+    },
+  };
+};
+
+/** A stop of the course: from `t` seconds of the play he is in `part`, at its start or `at` the clearing's mouth or aboard. */
+export interface Stop {
+  t: number;
+  part: Part;
+  at?: 'clearing' | 'aboard';
+}
+
+const PARTS = Object.values(PART);
+/** The ship leaves with him (`leave`), its last tick the play's; before it, the seconds he has in the clearing. */
+const LEAVE = SCENE_TICKS.leave / TICK_HZ;
+const CLEARING = 10;
+
+/**
+ * The stops of a play of `length` seconds: a sixth of it to each part, the last one's end to the clearing and
+ * the ship. A function of the length alone: a replay given the same length is at the same stop at the same second.
+ */
+export const courseOf = (length: number): Stop[] => {
+  const last = (length * PART.ASCENT) / PARTS.length;
+  const late = (t: number) => Math.max(last, t);
+  return [
+    ...PARTS.map(part => ({ t: (length * part) / PARTS.length, part })),
+    { t: late(length - LEAVE - CLEARING), part: PART.ASCENT, at: 'clearing' },
+    { t: late(length - LEAVE), part: PART.ASCENT, at: 'aboard' },
+  ];
+};
+
+/** How near the ship's bay he may come before its time, metres: boarding it wins, and ends the match. */
+const SHY = 1.5;
+
+/** Where a stop puts him: nowhere but his part's start when it has no `at`. */
+const placeOf = (def: CavesDef, { at }: Stop): Vec3 | undefined => {
+  if (at === 'aboard') {
+    return def.parts[PART.ASCENT].goal;
+  }
+  const { min, max } = def.call;
+  return at && [(min[0] + max[0]) / 2, def.ship.at[1], (min[2] + max[2]) / 2];
+};
+
+/**
+ * Leads the player of `room` through the course, before each of its ticks. Between two stops the match goes its own
+ * way: the ambushes, the scenes, his deaths (he comes back where the part starts). `start` begins it.
+ */
+export const guide = (room: Room) => {
+  let stops: Stop[] = [];
+  let t0 = 0;
+  let now = -1;
+  const lead = (): void => {
+    const { caves } = room.ctf;
+    const man = room.humans()[0];
+    if (!stops.length || !caves || !man || room.ctf.over) {
+      return;
+    }
+    const t = (room.ticks - t0) / TICK_HZ;
+    const k = stops.filter(s => s.t <= t).length - 1;
+    const stop = stops[k];
+    const { def } = caves.state;
+    const early =
+      stop.at !== 'aboard' &&
+      caves.state.part === PART.ASCENT &&
+      inZone(
+        {
+          min: def.exit.min.map(c => c - SHY) as Vec3,
+          max: def.exit.max.map(c => c + SHY) as Vec3,
+        },
+        man.state,
+      );
+    if (k === now && !early) {
+      return;
+    }
+    const at = placeOf(def, stop);
+    // The clearing and the ship are the last part's own: it goes on, he is only moved in it.
+    if (k !== now && !stop.at) {
+      caves.begin(stop.part);
+      room.balls = [];
+      // No ambush is under way any more: the brood leaves the room (room/caves.ts tend()).
+      room.den!.tend(room);
+      room.roster();
+    }
+    respawn(man.state, room.world, man.info.team, room.kit(man));
+    if (at) {
+      const [x, y, z] = at;
+      Object.assign(man.state, { x, y, z });
+    }
+    now = k;
+  };
+  const tick = room.tick.bind(room);
+  room.tick = () => {
+    lead();
+    tick();
+  };
+  return {
+    /** Begins the course of a play of `length` seconds. */
+    start: (length: number): void => {
+      [stops, t0, now] = [courseOf(length), room.ticks, -1];
+      const caves = room.ctf.caves!;
+      caves.awake = true;
+      // The monkey presses a key all the time: every cinematic would be cut at half a second, and the play
+      // with it when the ship leaves.
+      Object.defineProperty(caves, 'skip', { get: () => false, set: () => {}, configurable: true });
+    },
+    /** Where the part he is in leads: the monkey goes there when there is no fight between two sides. */
+    goal: (): Vec3 | undefined => {
+      const s = room.ctf.caves?.state;
+      return s?.def.parts[s.part].goal;
+    },
+  };
+};

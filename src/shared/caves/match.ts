@@ -42,6 +42,7 @@ export class Caves {
   public skip = false;
   /** CavesState.returns when the room last looked. */
   public seen = 0;
+  /** The part a match starts at. */
   private readonly from: Part;
 
   /** `from`: the part it starts at (Rules.escapeStep). */
@@ -51,9 +52,14 @@ export class Caves {
     this.reset();
   }
 
-  /** A new match: the part it starts at, with the weapons found by then and what comes before it over. */
+  /** A new match. */
   public reset(): void {
-    const { state, from } = this;
+    this.begin(this.from);
+  }
+
+  /** At the start of the part `from`, with the weapons found by then and what comes before it over. */
+  public begin(from: Part): void {
+    const { state } = this;
     const before = (l: readonly { part: Part }[]) =>
       l.reduce((m, { part }, i) => (part < from ? plus(m, i) : m), 0);
     state.part = from;

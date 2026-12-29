@@ -63,11 +63,12 @@ export const replayCmd = ({
   holder,
   seed,
   t,
+  minutes,
   pixel,
   art,
   uncapped,
 }) =>
-  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}`;
+  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed}${map === 'caves' && minutes ? ` --minutes ${minutes}` : ''} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}`;
 
 /** The worst `n` drops, by their worst frame. */
 export const worst = (drops, n = WORST) => [...drops].sort((a, b) => b.ms - a.ms).slice(0, n);

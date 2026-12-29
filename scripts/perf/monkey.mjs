@@ -46,13 +46,11 @@ export const pageUrl = ({
   uncapped,
   aa,
   shadows,
-  light,
 }) =>
   (isRts(game)
     ? rtsUrl({ url, map, pixel, art, seed, uncapped })
     : `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}${role ? `&role=${role}` : ''}${holder ? `&holder=${holder}` : ''}`) +
-  (shadows ? `&shadows=${shadows}` : '') +
-  (light ? `&light=${light}` : '');
+  (shadows ? `&shadows=${shadows}` : '');
 
 /**
  * One play of `seed` on `map` for `secs` game seconds (of a whole play's `length`), recording from
@@ -75,7 +73,6 @@ const play = async ({
   uncapped,
   aa = 'base',
   shadows,
-  light,
   port,
   tmp,
   shots,
@@ -84,21 +81,7 @@ const play = async ({
   const b = new Browser(tmp, port, { headed: true, args: monkeyArgs(uncapped), restart: false });
   try {
     await b.load(
-      pageUrl({
-        url,
-        map,
-        game,
-        defend,
-        role,
-        holder,
-        pixel,
-        art,
-        seed,
-        uncapped,
-        aa,
-        shadows,
-        light,
-      }),
+      pageUrl({ url, map, game, defend, role, holder, pixel, art, seed, uncapped, aa, shadows }),
       240_000,
     );
     await b.eval('perf.begin()', 240_000);
@@ -174,7 +157,6 @@ export const monkeyRun = async (o, root, out, tmp) => {
         // The caves share it between their parts (demo/perf-caves.ts): a replay wants the whole play's.
         minutes: o.minutes,
         shadows: o.shadows,
-        light: o.light,
       };
       const shots = join(out, 'shots', map);
       const at = { ...base, port: o.port + 10, tmp, shots, length: Math.round(o.minutes * 60) };
@@ -191,7 +173,6 @@ export const monkeyRun = async (o, root, out, tmp) => {
         art: o.art,
         uncapped: o.uncapped,
         shadows: o.shadows,
-        light: o.light,
       };
       if (window) {
         // Isolate: the seed played up to `to`, `from`..`to` recorded, `tries` times.

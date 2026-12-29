@@ -187,7 +187,7 @@ export const TARGETS = {
   'shadows-landfall': shadowsLandfall,
   'shadows-seraphfall': shadowsSeraphfall,
   'shadows-caves': shadowsCaves,
-  // The pixel mode's light by variant (light.mjs).
+  // The pixel mode's light (light.mjs).
   'light-highline': lightHighline,
   'light-tranquility': lightTranquility,
   'light-landfall': lightLandfall,

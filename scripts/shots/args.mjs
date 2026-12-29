@@ -27,7 +27,6 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
   --shadows <level>     the sun's shadows (Renderer.shadows()): fine (the default, the game's own) or standard;
                         a --ref from before the option draws the standard ones: compare it with --shadows standard
-  --light <name>        a trial of the pixel mode's light (options/light.ts): today (the default), moderate or soft
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
   --threshold 8         channel difference (0-255) that counts as changed

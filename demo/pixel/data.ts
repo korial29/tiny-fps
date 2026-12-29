@@ -1,8 +1,18 @@
 // The tuned numbers of the pixel-art proof of concept (demo/pixel.html): a marine drawn at low
 // resolution with banded light, hue-shifted shadows, outlines and crease highlights, after the
 // look of t3ssel8r's 3D scenes. Each can be overridden by a URL parameter where noted. The bands'
-// numbers (BANDS, BAND_LIFT, SHADE, LIGHT, SKY_BANDS) are the game's pixel mode's too: one copy, there.
-export { BANDS, BAND_LIFT, LIGHT, SHADE, SKY_BANDS } from '../../src/client/render/pixel/data';
+// colours (SHADE, LIGHT, SKY_BANDS) are the game's pixel mode's too: one copy, there.
+export { LIGHT, SHADE, SKY_BANDS } from '../../src/client/render/pixel/data';
+
+// The lit bands, the look the user chose for the game on 2026-12-15 and replaced there by an even
+// light on 2026-12-29 (render/pixel/data.ts SUN_GAIN): the proof of concept keeps them.
+/** Lit bands of the cel shading (`bands`), the darkest one the shadow. */
+export const BANDS = 4;
+/**
+ * Added to N·L times (bands - 1) before it is floored into a band: over 0.5 the lit bands reach
+ * further round the forms, so most of him reads lit and the cool shadow band stays a rim.
+ */
+export const BAND_LIFT = 0.7;
 
 /** The scale PPM is tuned at: screen pixels per game pixel there. */
 export const SCALE = 4;

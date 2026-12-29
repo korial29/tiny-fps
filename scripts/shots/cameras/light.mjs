@@ -1,6 +1,6 @@
-// The pixel mode's light by variant (options/light.ts, 2026-12-29), one target a map: `wide` out in it,
+// The pixel mode's light (render/pixel/bands.ts, the soft one of 2026-12-29), one target a map: `wide` out in it,
 // `corner` a room or a lamp-lit corner, `man` a marine at 3 m with his face, from his front:
-// `npm run shots -- --target light-<map> --pixel --dpr 2 --light soft`. `_turn` turns a camera slowly, for a
+// `npm run shots -- --target light-<map> --pixel --dpr 2`. `_turn` turns a camera slowly, for a
 // strip of frames (`--frames 12`). Never move a camera: add one under a new name.
 const free = (eye, at, fov = 70) => ({ eye, at, fov });
 /** Turning (degrees a second) and walking aside (metres a second) slowly: the art pixels cross every edge. */

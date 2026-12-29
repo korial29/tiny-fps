@@ -91,8 +91,6 @@ export interface Programs {
   see: (on: boolean) => void;
   /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. With `later`, the others are linked by the flag() that comes next, before a frame. */
   flag: (flag: number, on: boolean, later?: boolean) => void;
-  /** The map's SceneryShader.evenShade: the pixel mode's occlusion without its steps. */
-  even: boolean;
   /** The map's SceneryShader.bareRock: no line of the pixel mode on the map's own things. */
   bare: boolean;
   /**
@@ -328,7 +326,6 @@ export const createPrograms = (
     }
   };
   const P = {
-    even: !!d.shader?.evenShade,
     bare: !!d.shader?.bareRock,
     link,
     prime,

@@ -40,7 +40,7 @@ describe('a map whose rock takes no ink (SceneryShader.bareRock)', () => {
   it('draws no line on the map and leaves every other line and map as it is', () => {
     const none = `k==${KIND.MAP}.?0.:`;
     for (const n of [1, 2]) {
-      const bare = edgesFrag(PIXEL_LINES, n, false, true);
+      const bare = edgesFrag(PIXEL_LINES, n, true);
       expect(bare).toContain(`float w=${none}edge>gap?1.:`);
       expect(bare.replace(none, '')).toBe(edgesFrag(PIXEL_LINES, n));
     }

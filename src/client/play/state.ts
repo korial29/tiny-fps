@@ -42,6 +42,8 @@ export interface Match extends NetState {
   progress: (step: number) => void;
   /** What the loading bar still waits for (loads.ts). */
   loads: Loads;
+  /** The render mode's chunk, which the pictures drawn at load wait for. */
+  style: Loads;
   overture: Overture | undefined;
   world: ReturnType<typeof build>;
   rd: Renderer | undefined;

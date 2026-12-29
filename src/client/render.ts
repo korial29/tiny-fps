@@ -37,7 +37,7 @@ import { BARE } from './render/scene';
 import { createOverheadPass } from './render/cut/pass';
 import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
-import { backing, through, warmSteps } from './render/shots';
+import { backing, lowered, through, warmSteps } from './render/shots';
 import { createBuffers, tailOf } from './render/buffers';
 import { createFill } from './render/fill';
 import { createPrey } from './render/prey/prey';
@@ -124,6 +124,11 @@ export const createRenderer = (
   const { v, pieces, bodyPieces, mapPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
+  /**
+   * The caves' sun on a picture (portrait()), from Highline's height: from straight over a head, as theirs is, it laid a
+   * shade like a beard on the pilot's jaw (the user, 2026-12-29).
+   */
+  const lowSun = world.def.caves && lowered(sunDir, 0.64);
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
@@ -337,6 +342,9 @@ export const createRenderer = (
         uni('uniform2f', 'Fc', X.prints.cx, X.prints.cz);
       }
       uni('uniform3fv', 'E', eye);
+      if (lowSun) {
+        uni('uniform3fv', 'O', S.posing ? lowSun : sunDir);
+      }
       X.mirror(eye[0], eye[2]);
       uni('uniform1f', 'T', now);
       uni('uniform1f', 'Z', 1);

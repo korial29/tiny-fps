@@ -57,6 +57,8 @@ describe('the radio', () => {
       [1, colors.get(1), faceShot(ROLE.MARINE, 1)],
     ]);
     expect(radio.guest()).toBe(portrait.mock.calls[0][0]);
+    // The character screen's own marine (hud/lobby.ts): the same number gives the same face.
+    expect((portrait.mock.calls[0][1] as PlayerState).id).toBe(10 + ROLE.MARINE);
   });
 
   it('draws the roster’s faces at load, those not seen yet too, then says a line with its face', () => {

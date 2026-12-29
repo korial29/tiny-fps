@@ -1,3 +1,4 @@
+import type { Vec3 } from '../mesh';
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -83,6 +84,12 @@ export const faceShot = (role: number, build = 0): Shot => {
   const shot = { ...FACE, ...FACES[role] };
   const her = build == 1 && role != ROLE.XENO && role != ROLE.HUNTER;
   return her ? { ...shot, eye: shot.eye - HER_DROP } : shot;
+};
+
+/** The sun `dir` (a unit vector) brought down to the height `y` on the same side. */
+export const lowered = ([x, , z]: Vec3, y: number): Vec3 => {
+  const k = Math.sqrt(1 - y * y) / (Math.hypot(x, z) || 1);
+  return [x * k, y, z * k];
 };
 
 /** The canvas size in device pixels: the CSS size times the pixel ratio (2 at most), scaled down to MAX_PIXELS. */

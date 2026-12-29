@@ -1,4 +1,4 @@
-import { roleOf } from '../../shared/kit';
+import { ROLE, roleOf } from '../../shared/kit';
 import type { PlayerInfo, PlayerState } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { ART_SIZE, paintTile } from '../hud/cast/tile';
@@ -22,8 +22,13 @@ export interface RadioDeps {
   /** One who speaks on the radio and is not in the match (RadioCall.look): his face is drawn at load with the others'. */
   guest?: RadioCall['look'];
 }
-/** The guest's id: no player's; her hair's colour comes from it (skin/head.ts hairOf()), chestnut. */
-const GUEST = -46;
+/** The guest's id: no player's. */
+const GUEST = -1;
+/**
+ * The number her face is drawn from (its traits, eyes and hair colour: skin/head.ts, face/features.ts): the character screen's
+ * marine (hud/lobby.ts idOf()), so the pilot is the woman marine the player knows (the user, 2026-12-29).
+ */
+const KNOWN = 10 + ROLE.MARINE;
 
 /**
  * The radio: an ally's taunt, and the one of the enemy who fragged the own player, with the
@@ -86,7 +91,10 @@ export const createRadio = ({ world, hud, taunts, guest }: RadioDeps) => {
       if (info.id == me.id || !color) {
         return [];
       }
-      const p = others.find(o => o.id == info.id) ?? { ...me, id: info.id };
+      const p =
+        info.id === GUEST
+          ? { ...me, id: KNOWN }
+          : (others.find(o => o.id == info.id) ?? { ...me, id: info.id });
       // Armoured, helmet or not, as the match draws him (play/net.ts).
       const look = { ...lookOf(info), ...(world.ranked && { rank: info.rank ?? 1 }) };
       return [

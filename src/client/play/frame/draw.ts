@@ -41,6 +41,11 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   // Loading: the portraits in a frame, the world in the next, each frame a step of the bar. The
   // first ones build the armour, seconds of it; the bar goes on on the compositor meanwhile.
   if (me && rd && s.step == 1 && s.colors.has(s.you.id)) {
+    // Not before the pixel mode is on: drawn half a second ahead of its chunk, every face on the radio was in the
+    // classic render, plain beside the match (2026-12-29).
+    if (s.style.busy(now)) {
+      return true;
+    }
     // The radio's faces, never drawn in a frame of the match: one a frame, each read back once
     // the GPU has drawn it.
     if (s.parts.radio.step(me, others, s.roster, s.colors, rd)) {

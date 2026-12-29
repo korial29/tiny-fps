@@ -17,7 +17,7 @@ export const CALL_VOICE: Readonly<Record<number, RadioCall['voice']>> = {
 /** The Terrans' pilot, who comes down for him (the user, 2026-12-29: a Terran woman): drawn by the match, no mentor's picture. */
 const PILOT = {
   who: 'Pilot Reyes',
-  look: { role: ROLE.MARINE, body: 1, tone: 1, hair: 1 },
+  look: { role: ROLE.MARINE, body: 1, tone: 0, hair: 0 },
 } as const;
 
 export const callOf = (role: number): RadioCall => ({

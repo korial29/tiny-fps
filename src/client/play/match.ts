@@ -149,6 +149,8 @@ export const play = (
   world.camps = hasCamps({ mode: lookMode() }, world.def);
   /** All that comes in a chunk beside the first frames: the loading bar waits for it (the user, 2026-12-23). */
   const loads = createLoads();
+  /** The render mode alone: the radio's faces are drawn once it is on (frame/draw.ts). */
+  const style = createLoads();
   if (world.def.rovers?.length || world.def.ships?.length) {
     loads.wait(
       import('../vehicle/targeting').then(
@@ -267,7 +269,9 @@ export const play = (
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
     if (pixelOn()) {
-      loads.wait(rd.pixel(true));
+      const on = rd.pixel(true);
+      loads.wait(on);
+      style.wait(on);
     }
     const draw = rd;
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
@@ -374,6 +378,7 @@ export const play = (
     canvas,
     progress,
     loads,
+    style,
     overture,
     world,
     rd,

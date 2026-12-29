@@ -19,6 +19,16 @@ const RUNGS: readonly Picks[] = [
 /** The safe choice: a machine that could not be measured, or draws on its processor. */
 export const LOWEST = RUNGS[RUNGS.length - 1];
 
+/** What a new player draws before any measure: High with all it has. */
+export const BEST = RUNGS[1];
+
+const same = (a: Picks, b: Picks) =>
+  a.quality === b.quality && a.shadows === b.shadows && a.details === b.details;
+
+/** Whether `p` gives up more than `now`. */
+export const below = (p: Picks, now: Picks) =>
+  RUNGS.findIndex(r => same(r, p)) > RUNGS.findIndex(r => same(r, now));
+
 /** The rungs this screen has: a quality that shades no fewer pixels than the one above gains nothing. */
 export const rungs = ({ px }: Costs): readonly Picks[] =>
   RUNGS.filter(
@@ -60,9 +70,6 @@ export const choose = (c: Costs): Picks => {
   );
 };
 
-/** Whether `p` gives nothing up: High with all it has, or Ultra. */
-export const topped = (p: Picks) => p.details === 'high';
-
 /** The lesser cost of each quality, of two measures of one machine. */
 export const least = (a: Costs, b: Costs): Costs => {
   const min = (x?: number, y?: number) =>
@@ -76,9 +83,6 @@ export const least = (a: Costs, b: Costs): Costs => {
     },
   };
 };
-
-const same = (a: Picks, b: Picks) =>
-  a.quality === b.quality && a.shadows === b.shadows && a.details === b.details;
 
 /**
  * The next match's settings after one that lagged at `now`, its frames `seen` ms long: as far down as

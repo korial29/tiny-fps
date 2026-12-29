@@ -7,6 +7,8 @@ import { MEASURE_VERSION } from './data';
 import type { Saved } from './types';
 
 const STORE = 'tiny-fps:auto';
+/** The test asked for during a match: '1' until a loading has done it. */
+const WISH = 'tiny-fps:auto-test';
 
 const read = (): Saved | undefined => {
   try {
@@ -19,6 +21,7 @@ const read = (): Saved | undefined => {
 
 let on = false;
 let saved: Saved | undefined;
+let wish = false;
 /** The match at hand can measure at once (gauge.ts); none while there is none. */
 let test: (() => void) | undefined;
 const watchers = new Set<() => void>();
@@ -46,6 +49,11 @@ const draw = () => {
 export const setAuto = (next: boolean) => {
   on = next;
   saved = on ? read() : undefined;
+  try {
+    wish ||= localStorage.getItem(WISH) === '1';
+  } catch {
+    // Kept for the page's life alone.
+  }
   draw();
 };
 export const autoOn = () => on;
@@ -55,14 +63,32 @@ export const autoSaved = () => saved;
 /** Whether any setting is Auto's to pick. */
 export const autoFree = () => on && !(QUALITY.byHand() && SHADOWS.byHand() && DETAIL.byHand());
 
+/** Whether the player asked, during a match, for a test while the next one loads. */
+export const wished = () => on && wish;
+/** Asks for it, or takes it back: kept across a reload. */
+export const setWish = (next: boolean) => {
+  wish = next;
+  try {
+    if (next) {
+      localStorage.setItem(WISH, '1');
+    } else {
+      localStorage.removeItem(WISH);
+    }
+  } catch {
+    // Kept for the page's life alone.
+  }
+  watchers.forEach(w => w());
+};
+
 /**
  * Whether this machine is to be measured: never yet, or on another GPU or screen. Classic is not
- * measured: it has no quality to pick.
+ * measured: it has no quality to pick. A test asked for is due whatever was chosen by hand.
  */
 export const due = (gpu: string) =>
-  autoFree() &&
   pixelOn() &&
-  (!saved?.picks || saved.unsure || saved.gpu !== gpu || saved.screen !== screenKey());
+  (wished() ||
+    (autoFree() &&
+      (!saved?.picks || !!saved.pending || saved.gpu !== gpu || saved.screen !== screenKey())));
 
 const store = (next: Saved) => {
   try {

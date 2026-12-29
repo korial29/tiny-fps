@@ -3,7 +3,7 @@
 import { createLate } from './late';
 import type { Loads } from '../play/loads';
 import type { Scene } from './scene';
-import { autoFree, autoOn, autoSaved, due, offer, release } from './state';
+import { autoFree, autoOn, due, offer, release, setWish, wished } from './state';
 
 /** The GPU's name, where the browser tells it. Kept in this browser alone. */
 export const gpuOf = (gl: WebGL2RenderingContext): string => {
@@ -62,12 +62,12 @@ export const createGauge = (
       if (!auto || !still || !(wanted || asked)) {
         return false;
       }
-      const over = asked;
+      const own = asked || wished();
       wanted = asked = false;
-      auto.measure(scene(), gpu);
-      if (over && autoSaved()?.picks) {
-        // The test is applied over the player's own choices.
+      if (auto.measure(scene(), gpu, own) && own) {
+        // The test is applied over the player's own choices. One that could not be done stays asked for.
         release();
+        setWish(false);
       }
       // Tells the menu that the test is over, even one that came to nothing.
       offer(test);

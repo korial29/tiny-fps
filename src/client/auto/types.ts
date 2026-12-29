@@ -30,8 +30,11 @@ export interface Saved {
   picks?: Picks;
   why?: Why;
   costs?: Costs;
-  /** The picks are under High's best: measured once more at the next match, in case something else held the GPU. */
-  unsure?: boolean;
+  /**
+   * A first reading that asks for less than the picks, not applied: a measure's, or a match's that lagged.
+   * The next in a row applies it (settle.ts). `checked`: a measure found nothing wrong since that lag.
+   */
+  pending?: { costs: Costs; by: 'measured' | 'late'; checked?: boolean };
   /** Measures in a row that came to nothing. */
   fails?: number;
 }

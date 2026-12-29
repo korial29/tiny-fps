@@ -10,7 +10,11 @@ import {
   LIMIT_MS,
   LONG_MS,
   MAX_MS,
+  SLOW_MS,
+  TEST_DOUBT_MS,
+  TEST_MAX_MS,
   ULTRA_LEFT_MS,
+  ULTRA_MS,
   ULTRA_TRY_MS,
   VIEWS,
   WARM_MS,
@@ -29,6 +33,8 @@ export interface Bench {
   /** How much dearer than here a frame is on the heaviest map (HEAVIER). */
   heavier: number;
   px: Costs['px'];
+  /** The player's own test, given longer: TEST_MAX_MS. */
+  test?: boolean;
 }
 
 export interface Timed {
@@ -40,13 +46,17 @@ export interface Timed {
   took: number;
   /** The context was lost. */
   lost: boolean;
+  /** Out of time on frames that were all over SLOW_MS: the machine's doing, not one stall's. */
+  slow: boolean;
 }
 
-export const timeIt = ({ draw, finish, quality, now, heavier, px }: Bench): Timed => {
+export const timeIt = ({ draw, finish, quality, now, heavier, px, test }: Bench): Timed => {
+  const [most, doubt] = test ? [TEST_MAX_MS, TEST_DOUBT_MS] : [MAX_MS, DOUBT_MS];
   const from = now();
   const spent = () => now() - from;
   const runs: Timed['runs'] = [];
   let lost = false;
+  const singles: number[] = [];
   /** `n` frames spread over the turn, ms a frame; none when they could not be drawn. */
   const burst = (n: number) => {
     const t = now();
@@ -63,15 +73,19 @@ export const timeIt = ({ draw, finish, quality, now, heavier, px }: Bench): Time
   };
   /**
    * What a frame costs at `q`: bursts for `warm` ms at the least, until two in a row agree, and for
-   * DOUBT_MS while they read over `most`. The least of them: another program on the GPU only adds.
+   * `doubt` ms while they read over `over`. The least of them: another program on the GPU only adds.
    */
-  const cost = (q: 'low' | 'high' | 'ultra', warm: number, most = Infinity) => {
+  const cost = (q: 'low' | 'high' | 'ultra', warm: number, over = Infinity) => {
     quality(q);
     const since = now();
     let guess: number | undefined;
     for (let i = 0; i < COLD; i++) {
       guess = burst(1);
-      if (guess === undefined || spent() > MAX_MS) {
+      if (guess === undefined) {
+        return undefined;
+      }
+      singles.push(guess);
+      if (spent() > most) {
         return undefined;
       }
     }
@@ -81,7 +95,7 @@ export const timeIt = ({ draw, finish, quality, now, heavier, px }: Bench): Time
     let best: number | undefined;
     for (;;) {
       // One that would end past the limit is not begun.
-      if (spent() + n * (was ?? guess!) > MAX_MS) {
+      if (spent() + n * (was ?? guess!) > most) {
         // One good burst is better than none.
         return best;
       }
@@ -92,7 +106,7 @@ export const timeIt = ({ draw, finish, quality, now, heavier, px }: Bench): Time
       runs.push([q, n, ms]);
       best = Math.min(ms, best ?? ms);
       const agree = was !== undefined && Math.abs(ms - was) <= AGREE * was;
-      if (agree && now() - since >= (best > most ? DOUBT_MS : warm)) {
+      if (agree && now() - since >= (best > over ? doubt : warm)) {
         return best;
       }
       was = ms;
@@ -105,20 +119,21 @@ export const timeIt = ({ draw, finish, quality, now, heavier, px }: Bench): Time
     }
     const ms: Costs['ms'] = { high: high * heavier };
     // Low only where there is time left for it: else the pixels' share is taken as the M2's (FIXED).
-    const time = spent() + (COLD + FEW) * high <= MAX_MS;
+    const time = spent() + (COLD + FEW) * high <= most;
     if (ms.high > LIMIT_MS && px.low < px.high && time) {
       const low = cost('low', 0);
       ms.low = low && low * heavier;
     } else if (
       px.ultra !== undefined &&
       ms.high <= ULTRA_TRY_MS &&
-      spent() + ULTRA_LEFT_MS <= MAX_MS
+      spent() + ULTRA_LEFT_MS <= most
     ) {
-      const ultra = cost('ultra', 0);
+      const ultra = cost('ultra', 0, test ? ULTRA_MS / heavier : Infinity);
       ms.ultra = ultra && ultra * heavier;
     }
     return lost ? undefined : { ms, px };
   };
   const costs = all();
-  return { ...(costs ? { costs } : {}), runs, took: spent(), lost };
+  const slow = !costs && singles.length >= COLD && Math.min(...singles) * heavier > SLOW_MS;
+  return { ...(costs ? { costs } : {}), runs, took: spent(), lost, slow };
 };

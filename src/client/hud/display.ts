@@ -3,7 +3,7 @@
 // (options/detail.ts) and the sun's shadows (options/shadows.ts). Where the page has Auto (auto/), the
 // quality, the details and the shadows each have an Auto entry that tells what it picked, and a
 // button tests the machine.
-import { autoOn, autoSaved, onAutoChange, testable, testNow } from '../auto/state';
+import { autoOn, autoSaved, onAutoChange, setWish, testable, testNow, wished } from '../auto/state';
 import { told } from '../auto/told';
 import { DETAIL_NAMES } from '../details/data';
 import type { Detail } from '../details/data';
@@ -112,20 +112,22 @@ export const createDisplay = (form: HTMLElement) => {
     v => v as ShadowLevel,
     () => SHADOW_NAMES[SHADOWS.value()],
   );
-  // The test of this machine: at once, over the choices made by hand; never while a match is played.
+  // The test of this machine, applied over the choices made by hand: at once before the first play, and
+  // during a match while the next one loads (the user, 2026-12-29).
   const [row, test] = ['.at', '.at button'].map(s => form.querySelector<HTMLButtonElement>(s)!);
   const line = row.querySelector('small')!;
   let match = false;
   let testing = false;
   const tested = () => {
     row.hidden = !autoOn();
-    test.disabled = match || testing || !testable();
+    test.disabled = testing || !testable();
+    set(test, wished() ? 'Cancel the test' : 'Test my machine');
     set(
       line,
       testing
         ? 'Testing...'
-        : match
-          ? 'Not during a match.'
+        : wished()
+          ? 'Will test while the next match loads'
           : pixelOn()
             ? told(autoSaved())
             : 'For the Pixel render.',
@@ -139,15 +141,14 @@ export const createDisplay = (form: HTMLElement) => {
   onLook(tested);
   test.onclick = e => {
     e.preventDefault();
+    if (match || wished()) {
+      setWish(!wished());
+      return;
+    }
     testing = true;
     tested();
     // Painted first: the test holds the page for a second or so.
     requestAnimationFrame(() => setTimeout(testNow));
   };
-  return (on: boolean) => {
-    if (on !== match) {
-      match = on;
-      tested();
-    }
-  };
+  return (on: boolean) => void (match = on);
 };

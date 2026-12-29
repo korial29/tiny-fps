@@ -16,6 +16,13 @@ export const FRAME_MS = 1000 / 60;
  * where its matches hold 60 fps (monkey, 2026-12-29).
  */
 export const LIMIT_MS = 15;
+/**
+ * High's cost, on the heaviest map, over which a machine is lowered at its first measure: it misses every
+ * other frame of 60 fps. Any less waits for a second measure in a row (settle.ts), as another program can do
+ * it to a fast machine: the M2, busy, read 17.6 to 18.5 ms on Landfall for 13 (2026-12-29), so this is
+ * near twice the worst of those.
+ */
+export const SLOW_MS = 2 * FRAME_MS;
 /** Ultra's, a clear margin: a third of the frame is left. The M2 takes 24 to 30 ms. */
 export const ULTRA_MS = 11;
 /**
@@ -76,6 +83,12 @@ export const AGREE = 0.06;
 export const LONG_MS = 300;
 /** The whole measure stops there. */
 export const MAX_MS = 1500;
+/**
+ * The same two for the test the player asks for, whose result applies at once: a load that passes in a second
+ * or two must not lower it. Only a machine that reads over the limit takes that long.
+ */
+export const TEST_DOUBT_MS = 2500;
+export const TEST_MAX_MS = 4000;
 /** The time that must be left to try Ultra. */
 export const ULTRA_LEFT_MS = 700;
 /** Measures that came to nothing in a row before the safe choice is kept. */

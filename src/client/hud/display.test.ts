@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { keep, offer, screenKey, setAuto } from '../auto/state';
+import { keep, offer, screenKey, setAuto, setWish } from '../auto/state';
 import { MEASURE_VERSION } from '../auto/data';
 import type { Saved } from '../auto/types';
 import { detail, DETAIL } from '../options/detail';
@@ -35,6 +35,7 @@ beforeEach(() => {
   setAuto(true);
 });
 afterEach(() => {
+  setWish(false);
   offer(undefined);
   setAuto(false);
   vi.unstubAllGlobals();
@@ -57,7 +58,9 @@ describe('Auto under Display', () => {
       'Medium quality, Standard shadows, Low details: High takes 18 ms a frame, 60 fps allows 16.',
     );
     keep(saved({ why: 'late' }));
-    expect(line()).toContain('lowered after a match that lagged');
+    expect(line()).toContain('lowered after matches that lagged');
+    keep(saved({ pending: { by: 'measured', costs: saved().costs! } }));
+    expect(line()).toContain('checked again at the next match');
   });
 
   it('leaves a setting chosen by hand, and takes it back on Auto', () => {
@@ -78,15 +81,12 @@ describe('Auto under Display', () => {
     expect(pixelSize()).toBe(1.5);
   });
 
-  it('tests the machine at once, but never during a match nor in Classic', async () => {
+  it('tests the machine at once before the first play, never in Classic', async () => {
     show();
     expect(button().disabled).toBe(true);
     let tests = 0;
     offer(() => void tests++);
     expect(button().disabled).toBe(false);
-    playing(true);
-    expect([button().disabled, line()]).toEqual([true, 'Not during a match.']);
-    playing(false);
     setLook('classic');
     expect(button().disabled).toBe(true);
     setLook('pixel');
@@ -95,6 +95,30 @@ describe('Auto under Display', () => {
     await vi.waitFor(() => expect(tests).toBe(1));
     keep(saved());
     expect([button().disabled, line()!.startsWith('Medium quality')]).toEqual([false, true]);
+  });
+
+  it('asks for the test during a match for the next loading, and a second click cancels', () => {
+    show();
+    keep(saved());
+    let tests = 0;
+    offer(() => void tests++);
+    playing(true);
+    button().click();
+    expect([line(), button().textContent]).toEqual([
+      'Will test while the next match loads',
+      'Cancel the test',
+    ]);
+    expect([localStorage.getItem('tiny-fps:auto-test'), button().disabled, tests]).toEqual([
+      '1',
+      false,
+      0,
+    ]);
+    button().click();
+    expect([localStorage.getItem('tiny-fps:auto-test'), button().textContent]).toEqual([
+      null,
+      'Test my machine',
+    ]);
+    expect(line()).toContain('Medium quality');
   });
 
   it('is not shown where the page does not ask for it', () => {

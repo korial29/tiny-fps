@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { timeIt } from './burst';
 import type { Bench } from './burst';
-import { FEW, MAX_MS, VIEWS } from './data';
+import { FEW, MAX_MS, TEST_MAX_MS, VIEWS } from './data';
 
 const PX = { low: 324_000, medium: 576_000, high: 1_296_000, ultra: 5_184_000 };
 
@@ -59,6 +59,27 @@ describe('the machine timed', () => {
     expect(machine(q => (q === 'high' ? 4 : 7)).costs!.ms).toEqual({ high: 4, ultra: 7 });
     const { ultra: _, ...px } = PX;
     expect(machine(() => 4, { px }).costs!.ms).toEqual({ high: 4 });
+  });
+
+  it("gives the player's own test long enough for a load to pass", () => {
+    // Busy for its first 1.8 s, then itself.
+    let clock = 0;
+    const busy = (_: string) => {
+      const ms = clock < 1800 ? 19 : 13;
+      clock += ms;
+      return ms;
+    };
+    expect(machine(busy, { test: true }).costs!.ms.high).toBe(13);
+    clock = 0;
+    expect(machine(busy).costs!.ms.high).toBe(19);
+    for (const ms of [5, 20, 60, 120, 400]) {
+      expect(machine(() => ms, { test: true }).took).toBeLessThanOrEqual(TEST_MAX_MS);
+    }
+  });
+
+  it('tells a slow machine from one stall', () => {
+    expect(machine(() => 700).slow).toBe(true);
+    expect(machine((_, k) => (k ? 12 : 1490)).slow).toBe(false);
   });
 
   it('counts a frame as on the heaviest map', () => {

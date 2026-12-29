@@ -76,7 +76,14 @@ describe('what Auto keeps', () => {
     m.keep(m.saved());
     expect(m.due('RTX')).toBe(true);
     // Picks in doubt: once more.
-    m.keep(m.saved({ unsure: true }));
+    m.keep(
+      m.saved({
+        pending: {
+          by: 'measured',
+          costs: { ms: { high: 18 }, px: { low: 1, medium: 2, high: 4 } },
+        },
+      }),
+    );
     expect(m.due('M2')).toBe(true);
     m.keep(m.saved());
     vi.stubGlobal('devicePixelRatio', 1.5);
@@ -102,6 +109,26 @@ describe('what Auto keeps', () => {
     expect(m.drawn()).toEqual([1, 'fine', 'high']);
     m.setAuto(true);
     expect(m.drawn()).toEqual([2, 'standard', 'low']);
+  });
+
+  it('keeps the test asked for during a match across a reload, over choices made by hand', async () => {
+    let m = await load();
+    m.setAuto(true);
+    m.keep(m.saved());
+    ['fine', 'high'].forEach(() => m.setPixelSize(2));
+    expect(m.due('M2')).toBe(false);
+    m.setWish(true);
+    m = await load();
+    m.setAuto(true);
+    expect([m.wished(), m.due('M2')]).toEqual([true, true]);
+    m.setWish(false);
+    m = await load();
+    m.setAuto(true);
+    expect([m.wished(), m.due('M2')]).toEqual([false, false]);
+    // Never in a harness, whatever is kept.
+    m.setWish(true);
+    m = await load();
+    expect([m.wished(), m.due('M2')]).toEqual([false, false]);
   });
 
   it('draws at a held quality for a measure, telling no one', async () => {

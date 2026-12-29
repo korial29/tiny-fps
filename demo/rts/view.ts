@@ -11,7 +11,7 @@ import type { Rts } from './camera';
 import type { createControl } from './control/control';
 import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
-import { shipWarmups } from '../../src/client/dropship/model';
+import { createFleets } from './dropship/fleets';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';
@@ -65,11 +65,25 @@ export const installView = (o: {
 
   // The buildings in either view, each point's lights in its holder's colour; and the dropships of
   // the drops we see: ours always, the enemy's landing under a flank's radar of ours.
-  const ships = createDropships((spot, team) => shipLanding(world, spot, team));
+  const fleets = createFleets(link.shop.kinds, link.foe);
+  const ships = createDropships(
+    (spot, team) => shipLanding(world, spot, team),
+    team => fleets.shipOf(team, tactics.team()),
+  );
   // Their meshes built ahead, one an idle time, rather than in the frame each first shows (the
   // user, 2026-12-19: preload 3D pieces): what the match can show alone.
-  warmEach([...(link.buildings ? buildingWarmups(link.site) : []), ...shipWarmups()]);
+  warmEach(link.buildings ? buildingWarmups(link.site) : []);
+  /** The team the ships are warmed for: their colours are known once our seat is. */
+  let warmed: number | undefined;
+  const warmShips = () => {
+    const team = tactics.team();
+    if (link.seated() && team !== warmed) {
+      warmed = team;
+      void fleets.warmups(team).then(warmEach);
+    }
+  };
   overview.draw = v => {
+    warmShips();
     if (link.buildings) {
       drawBuildings(
         v,

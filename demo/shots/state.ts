@@ -61,6 +61,8 @@ export const st = {
    * reset starts it again, so a still's ship does not depend on the cameras rendered before it.
    */
   shipFrom: 50_000,
+  /** The class whose faction's dropships this camera sees (Fly.fleet). */
+  shipRole: undefined as number | undefined,
 };
 performance.now = () => st.now;
 Date.now = () => st.now;

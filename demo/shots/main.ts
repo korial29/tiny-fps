@@ -76,6 +76,7 @@ const shots = {
     if (steps > 1) {
       st.shipFrom = st.now;
     }
+    st.shipRole = cam.fleet;
     // Another character for this camera (Fly.as): the page's own when absent.
     const [as, his] = [
       cam.as?.role === undefined

@@ -1,4 +1,5 @@
 // The map the page draws, and the tactics demo's buildings on it where the tree has them.
+import { ROLE } from '../../src/shared/kit';
 import { MAPS, mapOf } from '../../src/shared/maps';
 import { loadGenerators } from '../../src/shared/gen/load';
 import { highlineOf } from '../../src/shared/gen/highline';
@@ -6,6 +7,7 @@ import { moonOf } from '../../src/shared/gen/moon';
 import { beachOf } from '../../src/shared/gen/beach';
 import { seraphOf } from '../../src/shared/gen/seraph';
 import type { Out } from '../../src/client/verts';
+import type { ShipOf } from '../rts/dropship/fleets';
 import type { Vec3 } from '../shots-types';
 import { cfg, mapKey } from './config';
 import { st } from './state';
@@ -78,19 +80,29 @@ const [rtsShips] = Object.values(
   import.meta.glob<{
     drawShip: (
       v: Out,
-      f: { team: number; spot: Vec3; yaw: number; lands: number },
+      f: { team: number; spot: Vec3; yaw: number; lands: number; shipOf?: ShipOf },
       t: number,
       eye: Vec3,
     ) => void;
   }>('../rts/dropship/draw.ts', { eager: true }),
 );
+/** The other factions' ships, by class (Fly.fleet), absent from an older ref. */
+const fleetModels = import.meta.glob<{ shipOf: ShipOf }>(
+  '../../src/client/dropship/{krigare,hyoko}/model.ts',
+  { eager: true },
+);
+const fleetShip = (role: number | undefined) => {
+  const name = role === ROLE.HUNTER ? 'krigare' : role === ROLE.NINJA ? 'hyoko' : '';
+  return fleetModels[`../../src/client/dropship/${name}/model.ts`]?.shipOf;
+};
 export const rtsDraw =
   cfg.rts && rtsMesh
     ? (v: Out) => {
         rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1], shotSite);
         for (const s of rtsShips ? (cfg.ships ?? []) : []) {
           const t = s.t + (st.now - st.shipFrom) / 1000;
-          rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, st.shotEye);
+          const f = { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 };
+          rtsShips.drawShip(v, { ...f, shipOf: fleetShip(st.shipRole) }, t, st.shotEye);
         }
       }
     : undefined;

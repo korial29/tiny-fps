@@ -2,6 +2,7 @@
 // 2026-12-21): the room and its tactics layer run here, the game's inputs and our tactics messages
 // go to the room as a remote page's do, and the room's frames come back in a microtask. Our team's
 // MSG_TACTICS frame stops here (the layer itself is our side), kept for the checks.
+import { SQUAD_TYPES } from '../../../src/shared/tactics/data';
 import { createMatch } from '../../../src/shared/tactics/match';
 import type { TacticsOptions } from '../../../src/shared/tactics/match';
 import { typesOf } from '../../../src/shared/tactics/squads';
@@ -54,6 +55,7 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
     buildings: m.buildings,
     site: m.site,
     shop: m.player,
+    foe: opts.enemy?.kinds ?? SQUAD_TYPES,
     side,
     socket,
     send: (msg: TacticsText) => socket.send(JSON.stringify(msg)),

@@ -27,6 +27,15 @@ export const dropCams = {
   'ship-side': free([RED[0], RED[1] + 2.5, RED[2] - 20], [RED[0], RED[1] + 2.2, RED[2]], 40),
 };
 
+// The same two views of the other factions' ships (#1221): `fleet` is the class (ROLE) they serve.
+for (const [name, fleet] of [
+  ['krigare', 4],
+  ['hyoko', 1],
+]) {
+  dropCams[`${name}-3q`] = { ...dropCams['ship-3q'], fleet };
+  dropCams[`${name}-lz`] = { ...dropCams['rts-lz'], fleet };
+}
+
 const page = t => ({
   ...rts.page,
   ships: [

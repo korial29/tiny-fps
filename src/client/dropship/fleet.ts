@@ -1,8 +1,12 @@
 // What a faction's ship is to whoever draws one: the same parts from the same makers, so that the tactics and the
 // caves only choose whose. fleetOf() gives the tactics' meshes, built once a level of detail and a team.
 import { teamRgb } from '../flag/flag';
+import type { Vec3 } from '../mesh';
+import { along } from '../shape/vec';
 import { PAINT_K } from '../../shared/tactics/dropship/data';
 import type { Legs } from './legs';
+import type { Axes } from './parts';
+import { PIVOT, podFrames } from './pods';
 
 /** The makers of one ship's parts, at a level `lod`: 0 far, 2 near, 3 what stands before the player's eyes. */
 export interface Kind {
@@ -24,6 +28,8 @@ export interface Ship {
   ramp: number[];
   legs: Legs;
   blades: number[];
+  /** Where each fan's blades turn: its middle and its pod's axes (the duct's is the second). */
+  rotors: { c: Vec3; axes: Axes }[];
   lights: number[];
 }
 
@@ -54,6 +60,7 @@ export const fleetOf = (kind: Kind) => {
         ramp: drawnBy(out => kind.ramp(out, l, paint)),
         legs: kind.legs(l, paint),
         blades: l ? kind.blades(l) : [],
+        rotors: podFrames().map(({ c, axes }) => ({ c: along(c, axes[1], PIVOT), axes })),
         lights: drawnBy(out => kind.lights(out, teamRgb(team), l)),
       };
       made.set(key, s);

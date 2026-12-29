@@ -58,8 +58,8 @@ const manOf = (f: Find, i: number): Runner => {
 export const there = ({ kind }: Find, i: number, now: CavesWire | undefined): boolean =>
   !now || (kind === 'first' || kind === 'second' ? !(now.found & FOUND[kind]) : !has(now.taken, i));
 
-/** What draws them, made once a match. */
-export const createDead = (finds: readonly Find[]) => {
+/** What draws them, made once a match; with `only`, that one alone (cast/bodies.ts). */
+export const createDead = (finds: readonly Find[], only?: number) => {
   const men: (Runner | undefined)[] = [];
   const beside = finds.map(besideOf);
   return (
@@ -71,6 +71,9 @@ export const createDead = (finds: readonly Find[]) => {
     set: RackSet = 'gear',
   ): void => {
     finds.forEach((f, i) => {
+      if (only !== undefined && i !== only) {
+        return;
+      }
       const d = Math.hypot(...f.at.map((v, k) => v - eye[k]));
       if (d < BODY.far) {
         const lod = d < BODY.close ? 3 : +(d < BODY.near);

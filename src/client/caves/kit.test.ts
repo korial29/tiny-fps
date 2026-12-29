@@ -21,7 +21,9 @@ describe('the caves’ own code', () => {
       'createDen',
       'createHang',
       'createStage',
+      'readyShip',
       'rockOver',
+      'warmBodies',
       'warmScenes',
     ]);
     expect(createFours().hang?.on).toBe(false);

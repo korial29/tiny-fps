@@ -31,10 +31,11 @@ import { createDen } from '../sfx/caves';
 import { createHang } from '../xeno/hang/hang';
 import { rockOver } from '../xeno/hang/rock';
 import { layRoof } from '../xeno/hang/roof';
+import { warmBodies } from './cast/bodies';
 import { warmScenes } from './cast/warm';
 import { createCall } from './call';
 import { createStage } from './scene';
-import { createStand } from './ship/stand';
+import { createStand, readyShip } from './ship/stand';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
 export const part = {
@@ -43,7 +44,9 @@ export const part = {
   createDen,
   createHang,
   createStage,
+  readyShip,
   rockOver,
+  warmBodies,
   warmScenes,
 };
 export type CavesPart = typeof part;

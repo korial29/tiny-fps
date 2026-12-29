@@ -280,6 +280,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...warmSteps(buildOf(picked ?? {}, def), false, def),
             ...(glory.warmKills?.() ?? []),
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
+            ...((def.caves && cavesKit.warmBodies?.(def)) || []),
             ...((def.caves && cavesKit.warmScenes?.(def)) || []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),

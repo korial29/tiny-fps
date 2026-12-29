@@ -29,6 +29,7 @@ import { voiceOf } from '../combat';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
+import { ROLE } from '../../shared/kit';
 import { cavesKit } from '../caves/kit';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
@@ -246,6 +247,10 @@ export const play = (
   loads.wait(
     new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
   );
+  if (world.caves) {
+    // The ship that evacuates him, his class's (caves/ship/): built in the match's first frames until 2026-12-29, 10 to 30 ms.
+    loads.wait(cavesKit.readyShip?.(lock ?? ROLE.MARINE));
+  }
   loads.wait(parts.radio.ready);
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();

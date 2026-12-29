@@ -1,5 +1,5 @@
-// The ship that waits for him in the clearing (docs/CAVES.md, The way out): his faction's alone, fetched and built a
-// part at a time once the caves are drawn, long before he sees it; its ramp down, its rotors turning.
+// The ship that waits for him in the clearing (docs/CAVES.md, The way out): his faction's alone, fetched and built
+// behind the loading bar (play/match.ts readyShip()); its ramp down, its rotors turning.
 import type { CavesDef } from '../../../shared/caves/types';
 import { ROLE } from '../../../shared/kit';
 import type { Vec3 } from '../../mesh';

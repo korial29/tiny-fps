@@ -11,7 +11,7 @@ import { castOf } from '.';
 /** The moments of each scene, seconds, and where it is seen from. */
 const MOMENTS: Record<string, { at: readonly number[]; eye: Vec3 }> = {
   latched: {
-    at: [0.5, 1, 2, T.leap + 0.1, T.grab + 0.4, T.latch + 0.2, T.dead + 0.1, T.rise + 1, T.off],
+    at: [0.5, 1, 2, T.leap + 0.1, T.grab + 0.4, T.latch + 0.2, T.dead + 0.1, T.rise + 1],
     eye: [8.4, 4.7, 25.4],
   },
   // Its ship is built on its own, once the caves are drawn (ship/stand.ts).

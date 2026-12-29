@@ -1,22 +1,18 @@
 // The caves in the room (Rules.escape, caves/, docs/CAVES.md): the ambushes that bring the brood in place of
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
-import { Bot } from '../bot';
-import { Stalk } from '../bot/caves/stalk';
-import { BROOD_UP, CAVES_SKILL, SCENE_TICKS, SKIP_AFTER, SQUAD } from '../caves/data';
+import { BROOD_UP, SCENE_TICKS, SKIP_AFTER } from '../caves/data';
 import { frozen, has, inZone, plus } from '../caves/state';
 import { PART } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
-import { respawn } from '../physics';
 import type { Room } from '../room';
-import { NEUTRAL_COLOR, XENOS, XENO_ROT } from '../survival';
-import { KIND, RISE, ZOMBIE_NAME } from '../survival/crawler/data';
 import { isZombie } from '../survival/crawler/kits';
-import { unmask } from '../survival/crawler/zombie';
 import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
-import { roused, settle, vacant, wake } from './caves/lairs';
+import { alive, broodOf, enter } from './caves/body';
+import { roused, vacant, wake } from './caves/lairs';
+import { rise, risen } from './caves/riser';
 import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
 
@@ -99,12 +95,6 @@ export const waits = (room: Room): boolean => {
   return !room.ctf.survived;
 };
 
-const broodOf = (room: Room): Player[] =>
-  room.players().filter(p => p.bot && p.info.team === XENOS);
-
-/** Whether it still fights, or waits to rise in a body. */
-const alive = (p: Player): boolean => !p.state.down || !!p.grave;
-
 const dismiss = (room: Room, out: readonly Player[]): void => {
   for (const p of out) {
     room.peers.delete(p.conn);
@@ -133,44 +123,18 @@ const recall = (room: Room, man: Player): void => {
     broodOf(room).filter(p => !his(p)),
   );
   caves.again();
+  risen(room);
   room.roster();
-};
-
-/** A body for one more of the brood: a new one, else the longest fallen whose acid is gone; none while the room is full. */
-const bodyFor = (room: Room): Player | undefined => {
-  if (room.players().length < room.rules.maxPlayers) {
-    room.enlist(room.players(), XENOS);
-    return room.players().at(-1);
-  }
-  const lain = (p: Player) => room.rots.get(p.info.id) ?? 0;
-  return broodOf(room)
-    .filter(p => !alive(p) && lain(p) > XENO_ROT * TICK_HZ)
-    .sort((a, b) => lain(b) - lain(a))[0];
 };
 
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
   const { kind, lairs } = caves.state.def.ambushes[i];
-  const p = bodyFor(room);
-  if (!p) {
-    return undefined;
+  const p = enter(room, kind, lairs[k % lairs.length], k);
+  if (p) {
+    caves.owner.set(p.info.id, i);
   }
-  unmask(room, p);
-  if (kind === 'crawler') {
-    p.info.kind = KIND.CRAWLER;
-  } else if (kind === 'zombie') {
-    Object.assign(p.info, SQUAD[k % SQUAD.length]);
-    Object.assign(p.info, { name: ZOMBIE_NAME, kind: KIND.ZOMBIE, color: NEUTRAL_COLOR });
-  }
-  respawn(p.state, room.world, XENOS, room.kit(p));
-  settle(room.world, p.state, lairs[k % lairs.length], kind);
-  // A zombie of the squad gets up from the floor, as one of the latch's does.
-  p.state.rise = kind === 'zombie' ? RISE * TICK_HZ : 0;
-  p.bot = new Bot(p.info.id, room.rules.botSkill ?? CAVES_SKILL);
-  p.bot.stalk = new Stalk();
-  room.rots.delete(p.info.id);
-  caves.owner.set(p.info.id, i);
   return p;
 };
 
@@ -273,6 +237,9 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
     recall(room, man);
+  }
+  if (rise(room, man.state)) {
+    cut(room);
   }
   if (state.scene >= 0) {
     // One he plays on in: `latched`.

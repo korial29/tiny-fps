@@ -1,20 +1,26 @@
 // The caves' two scenes (docs/CAVES.md "Scenes") on the real map: who is where, with no jump, and seen in time.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CAVES_MAP, SCENE_TICKS } from '../../../shared/caves/data';
+import { CAVES_MAP, SCENE_TICKS, TAKEN } from '../../../shared/caves/data';
 import { loadCaves } from '../../../shared/caves/load';
 import { CEILING } from '../../../shared/constants/health';
 import { mapOf } from '../../../shared/maps';
 import { underside } from '../../../shared/physics/mount';
 import { build } from '../../../shared/world';
 import type { World } from '../../../shared/world';
+import type { PlayerState } from '../../../shared/types';
+import { KIND } from '../../../shared/survival/crawler/data';
 import type { Vec3 } from '../../mesh';
+import type { Runner } from '../../soldier/types';
+import { setKin } from '../../survival/crawler/kin';
+import { rouse } from '../../survival/rise/rouse';
 import { JOINT as J } from '../../rig';
 import { arms, loadWeapons } from '../../weapons/kit';
 import { loadCavesKit } from '../kit';
 import { cameraAt, crosserAt, roofOf } from './ceiling';
 import { BROOD } from './ceiling.data';
 import { HOST, RISER } from './host';
-import { T } from './latched.data';
+import { MAN, T } from './latched.data';
+import { through } from './track';
 import { castOf } from './index';
 
 const FPS = 60;
@@ -72,11 +78,34 @@ describe('the marine across the chasm', () => {
     expect(most, `at ${at.toFixed(2)} s`).toBeLessThan(0.16);
     const lying = frames.find(f => f.t > T.rise - 0.4)!.on.get(HOST)!;
     expect(lying[J.HEAD][1]).toBeLessThan(5);
-    const risen = frames.filter(f => f.t > T.off - 0.5 && f.on.has(RISER));
-    expect(risen.length).toBeGreaterThan(20);
-    // Sunk at the foot of the chasm by the end: nothing goes out in plain sight.
-    const last = frames.at(-1)!.on.get(RISER);
-    expect(Math.max(...last!.map(p => p[1]))).toBeLessThan(-4.9);
+    // Up by the end, at the very place where the room has its own zombie.
+    const risen = frames.filter(f => f.on.has(RISER));
+    expect(risen.length).toBeGreaterThan(170);
+    const [x, y, z] = world.def.caves!.scenes.find(c => c.kind === 'latched')!.path[0];
+    const up = frames.at(-1)!.on.get(RISER)!;
+    expect(Math.hypot(up[J.PELVIS][0] - x, up[J.PELVIS][2] - z)).toBeLessThan(0.3);
+    expect(up[J.HEAD][1]).toBeGreaterThan(y + 1.2);
+    expect(through(MAN, T.rise)).toEqual([x, y, z, TAKEN.yaw, 0]);
+  });
+
+  it('leaves him to the room’s own zombie as soon as the page has it, on the body as it lay', () => {
+    const act = castOf(
+      world.def.caves!.scenes.find(c => c.kind === 'latched')!,
+      world,
+    );
+    const eye: Vec3 = [-5, 5.4, 22.4];
+    for (let t = T.latch; t < T.rise + 0.2; t += 1 / FPS) {
+      act.draw({ v: [], pieces: [], eye, t, dt: 1 / FPS });
+    }
+    setKin([{ id: 9, kind: KIND.ZOMBIE, of: TAKEN.body }]);
+    const real = { id: 9, rise: 170 } as PlayerState;
+    const [v, pieces]: [number[], never[]] = [[], []];
+    act.draw({ v, pieces, eye, t: T.rise + 0.2, dt: 1 / FPS, others: [real] });
+    expect([v.length, pieces.length]).toEqual([0, 0]);
+    const r = {} as Runner;
+    rouse(r, real, 1 / FPS, new Map());
+    expect(r.corpse).toBeDefined();
+    setKin([]);
   });
 
   it('draws his eyes on it while he looks that way and stands, and lets go by the end', () => {

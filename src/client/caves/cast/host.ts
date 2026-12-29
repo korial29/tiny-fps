@@ -1,5 +1,5 @@
 // The marine of `latched` at any moment of it: where he is, what he holds, whose he is (latched.data.ts).
-import { SQUAD } from '../../../shared/caves/data';
+import { CAVES_RANK, SQUAD } from '../../../shared/caves/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { DOWN_TICKS } from '../../../shared/constants/guns';
 import { GLORY_TICKS } from '../../../shared/constants/health';
@@ -21,6 +21,8 @@ export const HOST_LOOK: Choice = {
   ...SQUAD[0],
   role: ROLE.MARINE,
   body: SQUAD[0].body ?? 0,
+  // As the room's zombies are: his uniform alone, or he would lose his plates as he rises.
+  rank: CAVES_RANK,
 } as Choice;
 export const KIN = [
   { id: LEECH, kind: KIND.CRAWLER },

@@ -222,12 +222,11 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'latched',
       part: PART.TUNNELS,
       on: { min: [5.6, 2.6, 21.6], max: [11.2, 9.5, 29.4] },
-      // Where it has the marine, on the ledge's lip; then where he backs up from, and where he goes off it
+      // Where it has the marine, on the ledge's lip, and where he rises (data.ts TAKEN); then where he backs up from
       // (client/caves/cast/latched.data.ts).
       path: [
-        [-16.4, 4.25, 23.1],
+        [-16.5, 4.25, 23.1],
         [-17.45, 4, 20.7],
-        [-15.3, 4.25, 23.2],
       ],
     },
     {

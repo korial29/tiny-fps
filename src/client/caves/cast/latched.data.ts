@@ -1,6 +1,8 @@
 // `latched` (docs/CAVES.md "Scenes") as numbers: on the ledge over the chasm, 25 m from him, a marine backs away firing at a
-// crawler, which leaps, climbs him leg, back and head; he fights it, dies, lies there, rises a zombie. Side on to him,
+// crawler, which leaps, climbs him leg, back and head; he fights it, dies, lies there, and starts to rise a zombie. Side on to him,
 // and big, for that distance. Seconds from the scene's start, metres and radians; yaw 0 faces -z, he is off to +x.
+import { TAKEN } from '../../../shared/caves/data';
+import { TICK_HZ } from '../../../shared/constants/core';
 import { JOINT as J } from '../../rig';
 import type { Key } from './track';
 
@@ -13,9 +15,8 @@ export const T = {
   /** His weapon goes out of his hands. */
   drop: 2.82,
   dead: 6.35,
-  rise: 8.1,
-  /** He walks off the lip; the scene ends once he has sunk where he fell (SCENE_TICKS). */
-  off: 12.15,
+  /** From then on he is the room's own zombie (shared/caves/data.ts TAKEN), drawn here until the page has it. */
+  rise: TAKEN.rise / TICK_HZ,
 };
 
 /** The man: x, y, z, yaw, pitch. He gives ground, a step up the ledge's lip, then staggers under it, turned round to the chasm. */
@@ -234,17 +235,6 @@ export const GAZE = {
   fov: -40,
   within: [0.24, 0.5],
   in: [0.3, 1.5],
-  out: [12.5, 13.3],
+  out: [10.1, 11],
   speed: [3, 6],
 };
-
-/** The zombie: x, y, z, yaw. Up, his head finds him over the chasm, and he comes, straight off the lip (T.off). */
-export const RISEN: readonly Key[] = [
-  [11.1, -16.5, 4.25, 23.1, -1],
-  [11.35, -16.45, 4.25, 23.08, -1.35],
-  [11.6, -16.2, 4.25, 23.1, -1.62],
-  [11.8, -15.95, 4.25, 23.12, -1.55],
-  [12.1, -15.3, 4.25, 23.16, -1.68],
-  [12.4, -14.6, 4.25, 23.2, -1.62],
-  [13.6, -12.4, 4.25, 23.35, -1.4],
-];

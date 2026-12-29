@@ -124,7 +124,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
         s.shells?.draw(v, pov, now);
         // The caves' scenes (caves/scene.ts).
-        s.stage?.draw({ v, pieces, eye: pov, dt, tracer });
+        s.stage?.draw({ v, pieces, eye: pov, dt, tracer, others: visible });
         // A page's own pieces (the tactics demo's buildings, overview.ts).
         overview.draw?.(v);
       },

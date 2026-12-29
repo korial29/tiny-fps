@@ -29,6 +29,8 @@ export class Caves {
   public owner = new Map<number, number>();
   /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), by id. */
   public waiting = new Set<number>();
+  /** The marine of `latched` risen (room/caves/riser.ts): his zombie's id, NOBODY once it was put down, undefined before. */
+  public riser?: number;
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
   public came = -ALOFT.GAP;
   /** The scenes played this match, a bit each. */
@@ -61,6 +63,7 @@ export class Caves {
     [state.scene, state.t] = [-1, 0];
     this.played = before(state.def.scenes);
     this.runs = state.def.ambushes.map(idle);
+    this.riser = undefined;
     this.forget();
     this.came = -ALOFT.GAP;
   }

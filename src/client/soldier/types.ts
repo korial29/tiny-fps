@@ -1,4 +1,5 @@
 import type { Attack } from '../guards/attack';
+import type { Acted } from '../face/expression';
 import type { Bearing } from '../guards/bearing';
 import type { Flow } from '../katana/flow';
 import type { Ward } from '../katana/ward/state';
@@ -150,6 +151,8 @@ export interface Runner {
   zapHeld?: number;
   /** His face (expression.ts), and the seconds it has yet to live through: soldier() moves it once drawn, where the head's turn is known. */
   face: Face;
+  /** The face and the turns of his head a scene has him play (caves/cast/speech.ts). */
+  acted?: Acted;
   dt: number;
   /** The seat he rides in, when he does and his rover is known. */
   seat?: Seat;

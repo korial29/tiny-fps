@@ -253,6 +253,14 @@ export const soldier = (
     }
     s.rot[J.HEAD] = to(r.gaze);
   }
+  if (r.acted) {
+    // Before his eyes are turned: they stay on what he looks at.
+    const [up, right, tip] = r.acted.nod;
+    s.rot[J.HEAD] = mul(
+      s.rot[J.HEAD],
+      mul(axis([0, 1, 0], -right), mul(axis([1, 0, 0], up), axis([0, 0, 1], tip))),
+    );
+  }
   const look = turn(
     inv(s.rot[J.HEAD]),
     seen ? [seen[0] - hx, seen[1] - hy, seen[2] - hz] : basis(p.yaw, p.pitch)[2],
@@ -275,6 +283,7 @@ export const soldier = (
     anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
     gx: Math.atan2(look[0], -look[2]),
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
+    acted: r.acted,
   });
   r.dt = 0;
   // A guard's blade is his halberd, drawn with his outfit (guards/draw.ts).

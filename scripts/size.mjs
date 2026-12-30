@@ -311,10 +311,9 @@ const LAZY = {
   // The threat of the chief of the Dictator's guards in the caves, the same two ways (voice/guard/play.ts), loaded with
   // the level: 5,997 B and 14,820 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-29 (the
   // budgets may be passed for the caves).
-  // Before, 6,400 B: the same; 6,394 B measured locally, +280 B.
-  'threat-opus': 6_912,
-  // Before, 15,360 B: his voice made anew, slower, 0.63 s longer (the user, 2026-12-30); 17,493 B measured locally, +2,493 B, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10.
-  'threat-mp3': 17_920,
+  'threat-opus': 6_400,
+  // Before, 15,360 B: his voice made anew, 0.18 s longer (the user, 2026-12-30); 15,732 B measured locally, +732 B, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10.
+  'threat-mp3': 16_128,
   // The Hunter's own taunts, the same two ways (voice/hunter-play.ts), loaded once a Hunter is in the
   // roster (24,201 B and 66,451 B measured locally, room left for CI's 300 B;
   // the user agreed about 24 KB and 67 KB, 2026-12-23).

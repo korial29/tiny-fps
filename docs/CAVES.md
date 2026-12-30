@@ -333,11 +333,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   (`src/client/voice/pilot/`), fetched as the level loads. By the ramp they are 11 dB over the engines past 300 Hz, so the
   engines are not lowered.
 - The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
-  wants you dead." from 3.5 s, his face on the screen, to 7.8 s, the same for every faction. A bareheaded man of 55 to 60, cold
-  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd", then of am_adam
-  "even more menacing"): Kokoro's `am_adam`, darkened by a quarter of `am_onyx`, whose melody he has, 81 Hz by itself, no pitch
-  processing, no helm; "convict" and "dead" stand alone after a silence (`scripts/guard.py`; a harsher reading there, `TAKE`,
-  until the user has chosen). At the player's ear he is 5 dB over the mentor in the briefings, 7 dB at 1 to 4 kHz, 15 dB over the
+  wants you dead." from 3.7 s, his face on the screen, to 7.6 s, the same for every faction. A bareheaded man of 55 to 60, cold
+  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd"; final, his choice
+  among five): Kokoro's `am_adam` for the timbre, `bm_lewis` for the melody, 96 Hz by itself, no pitch processing, no helm
+  (`scripts/guard.py`). At the player's ear he is 4 dB over the mentor in the briefings, 6 dB at 1 to 4 kHz, 14 dB over the
   clearing's wind and insects. Its sprite
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.

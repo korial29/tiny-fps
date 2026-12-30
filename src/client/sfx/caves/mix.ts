@@ -137,11 +137,11 @@ export const AIMED = [
   [0.3, CHIEF, -5, 0.84],
 ] as const;
 /**
- * The chief's words (voice/guard/): as his face fills the screen, over 0.2 s before the scene is. `tall` m over his feet; the
- * level (the user, 2026-12-30: "not loud enough") has him 5 dB over the Terran mentor in the briefings, 7 dB at 1 to 4 kHz, where
+ * The chief's words (voice/guard/): once his face fills the screen, over 0.4 s before the scene is. `tall` m over his feet; the
+ * level (the user, 2026-12-30: "not loud enough") has him 4 dB over the Terran mentor in the briefings, 6 dB at 1 to 4 kHz, where
  * words are told apart: the first take was as loud as this in the chest alone, and 1 dB under the mentor there.
  */
-export const THREATENS = { at: 3.5, tall: 1.7, db: 15.5 };
+export const THREATENS = { at: 3.7, tall: 1.7, db: 15 };
 
 /** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
 export const SHIP = { near: 11, level: 0.6, up: 2.5 };

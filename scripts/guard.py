@@ -2,13 +2,12 @@
 "a guard threatens us"): one line, the same for every faction, in the scene `threat`. A bareheaded man of 55 to 60, grave,
 cold and slow, sure of himself; as clear as the Terrans' mentor (scripts/advisors.py), a villain's voice (the user, 2026-12-30:
 "not loud enough and odd"). It was bm_daniel slowed to 0.78, his melody flattened, through a closed steel helm's walls: all three
-gone. Kokoro gives a deep voice by itself: a man's timbre with a graver man's melody, no pitch processing. Then slower, lower, its
-silences heavier (the user, 2026-12-30, of the first am_adam: "even more menacing"). No growl: the
+gone. Kokoro gives a deep voice by itself: a man's timbre with a graver man's melody, no pitch processing. No growl: the
 growls are the Krigare's.
 
-Writes src/client/voice/guard/threat-opus.ts and -mp3.ts, and secs.ts, how long it lasts: the take TAKE.
+Writes src/client/voice/guard/threat-opus.ts and -mp3.ts, and secs.ts, how long it lasts.
 
-    ~/.venvs/kokoro/bin/python scripts/guard.py ~/models/kokoro [directory for .wav copies, every take's]
+    ~/.venvs/kokoro/bin/python scripts/guard.py ~/models/kokoro [directory for a .wav copy]
 
 Its MP3 unchanged, both files are kept (opusenc numbers each stream at random).
 """
@@ -19,46 +18,30 @@ import narrator
 from throat import RATE, compress, eq
 
 SAID = ["End of the road, convict.", "The Dictator wants you dead."]
-# The reading the game plays; the other waits for the user's choice, to be deleted with this constant once it is made.
-TAKE = "B1"
-# The voice is am_adam's (the user, 2026-12-30, of three: "B, even more menacing"), whom nobody else speaks with. Each reading: whose
-# timbre and whose melody, in shares (Kokoro's styles: 128 numbers of each), how far the melody goes from the mean of the men
-# MEN; each phrase: phonemes, pace, silence after it in seconds; then dB over the voice as made, at (Hz) points: a mouth close to
-# the ear, and his consonants, as far over his chest as the Terran mentor's are once placed (the panner takes some 5 dB off
-# 1 to 4 kHz there). "Convict" and "dead" stand alone, after a silence. No clip is over 4.3 s: he is done before the scene is.
-MEN = ("am_adam", "bm_lewis", "am_onyx", "bm_daniel", "am_michael", "am_fenrir")
-ROAD, CONVICT, WANTS, DEAD = "ˈɛnd əv ðə ɹˈQd,", "kˈɒnvɪkt.", "ðə dɪktˈAtə wˈɒnts juː,", "dˈɛd."
-TAKES = {
-    # Menace by restraint: darker, low, every phrase let fall, nothing raised.
-    "B1": (
-        {"am_adam": 0.75, "am_onyx": 0.25}, {"am_onyx": 1}, 1.3,
-        [(ROAD, 1.13, 0.34), (CONVICT, 0.95, 0.45), (WANTS, 1.16, 0.28), (DEAD, 0.9, 0)],
-        [(60, -10), (110, -0.5), (250, -2), (500, 0), (1500, 6), (3500, 7.5), (7000, 3), (11000, 0)],
-    ),
-    # Harsher: the words bitten off, "convict" drawn out with contempt.
-    "B2": (
-        {"am_adam": 1}, {"am_onyx": 0.5, "bm_lewis": 0.5}, 1.4,
-        [(ROAD, 1.38, 0.42), (CONVICT, 1.0, 0.46), (WANTS, 1.42, 0.38), (DEAD, 1.15, 0)],
-        [(60, -12), (110, -2.5), (250, -2.5), (500, 0), (1500, 4.5), (3500, 6), (7000, 3), (11000, 0)],
-    ),
-}  # fmt: skip
+ROAD, DEAD = "ˈɛnd əv ðə ɹˈQd, kˈɒnvɪkt.", "ðə dɪktˈAtə wˈɒnts juː dˈɛd."
+# The voice (the user's choice, 2026-12-30, of three, then over two more menacing readings): am_adam's timbre, whom nobody else
+# speaks with, bm_lewis's melody (Kokoro's styles: 128 numbers of each).
+TIMBRE, MELODY = "am_adam", "bm_lewis"
+# Each phrase: phonemes, pace, silence after it in seconds. The clip is 3.86 s: he is done before the scene is.
+PHRASES = [(ROAD, 1, 0.38), (DEAD, 0.97, 0)]
+# dB over the voice as made, at (Hz) points: his consonants, as far over his chest as the Terran mentor's are once placed at
+# his mouth (the panner takes some 5 dB off 1 to 4 kHz there).
+TONE = [(60, -12), (110, -3), (250, -2), (500, 0), (1500, 3), (3500, 4), (7000, 2), (11000, 0)]
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "guard")
 # The level once decoded, LUFS, and the peak.
 PEAK, HEARD = 0.72, -19
 
 
-def read(kokoro, take=TAKE):
-    timbre, melody, far, phrases, tone = TAKES[take]
-    mix = lambda shares: sum(kokoro.get_voice_style(name) * share for name, share in shares.items())
-    men = np.mean([kokoro.get_voice_style(name) for name in MEN], 0)
-    style = np.concatenate([mix(timbre)[..., :128], (men + (mix(melody) - men) * far)[..., 128:]], -1).astype(np.float32)
+def read(kokoro):
+    style = [kokoro.get_voice_style(name) for name in (TIMBRE, MELODY)]
+    style = np.concatenate([style[0][..., :128], style[1][..., 128:]], -1).astype(np.float32)
     parts = []
-    for phonemes, pace, rest in phrases:
+    for phonemes, pace, rest in PHRASES:
         a = compress(narrator.say(kokoro, phonemes, style, pace, 0.02).astype(float))
-        a = a[: np.where(np.abs(a) > 0.02 * np.abs(a).max())[0][-1] + RATE // 100]
+        a = a[: np.where(np.abs(a) > 0.01 * np.abs(a).max())[0][-1] + RATE // 50]
         a *= np.minimum(1, (len(a) - np.arange(len(a))) / (RATE // 100))
         parts += [a * 0.1 / np.sqrt((a**2).mean()), np.zeros(int(rest * RATE))]
-    a = eq(np.concatenate(parts), tone)
+    a = eq(np.concatenate(parts), TONE)
     a = a * 10 ** ((HEARD - narrator.loudness(a)) / 20)
     if np.abs(a).max() > PEAK:
         over = np.maximum(np.abs(a) - (PEAK - 0.3), 0)
@@ -69,8 +52,6 @@ def read(kokoro, take=TAKE):
 if __name__ == "__main__":
     models, copies = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None
     kokoro = narrator.load(models)
-    for take in TAKES if copies else ():
-        sf.write(os.path.join(copies, f"threat-{take}.wav"), narrator.decode(narrator.encode(read(kokoro, take))["opus"], "opus"), RATE)
     a = read(kokoro)
     head = "// Generated by scripts/guard.py: do not edit.\n"
     os.makedirs(OUT, exist_ok=True)
@@ -84,6 +65,8 @@ if __name__ == "__main__":
                 f.write(f"export default '{base64.b64encode(data).decode()}';\n")
         b = narrator.decode(data, ext)
         print(ext, len(data), "B", f"{len(a) / RATE:.2f} s {narrator.loudness(b):.1f} LUFS peak {np.abs(b).max():.2f}")
+        if ext == "opus" and copies:
+            sf.write(os.path.join(copies, "threat.wav"), b, RATE)
     with open(os.path.join(OUT, "secs.ts"), "w") as f:
         f.write(head + f"/** {' '.join(SAID)} How long it lasts, seconds. */\n")
         f.write(f"export const SECS = {round(len(a) / RATE, 2)};\n")

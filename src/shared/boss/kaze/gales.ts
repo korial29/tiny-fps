@@ -83,6 +83,15 @@ export const stops = (w: World, g: Gale, floor: number, x: number, z: number): b
   return d > 1e-3 && ray(w, [g.x, up, g.z], [dx / d, 0, dz / d], d) < d - 1e-3;
 };
 
+/** Whether a blade `half` its half width, `r` metres out from (x, z) along `yaw`, meets on the plan a body so far off (`dx`, `dz`) from there. */
+export const crosses = (yaw: number, r: number, half: number, dx: number, dz: number): boolean => {
+  const [fx, fz] = forward(yaw);
+  const body = PLAYER_R - GRACE;
+  return (
+    Math.abs(dx * fx + dz * fz - r) <= THICK + body && Math.abs(dx * fz - dz * fx) <= half + body
+  );
+};
+
 /** Whether throw `g`, at the age `t`, meets the body `tall` metres high whose feet are at (x, y, z); no wall here (stops()). */
 export const galeMeets = (
   g: Gale,
@@ -108,11 +117,5 @@ export const galeMeets = (
       Math.abs(d - r) <= THICK + body && Math.abs(doorOff(g, Math.atan2(-dx, -dz))) > WHEEL.open / 2
     );
   }
-  return waysOf(g).some(a => {
-    const [fx, fz] = forward(a);
-    return (
-      Math.abs(dx * fx + dz * fz - r) <= THICK + body &&
-      Math.abs(dx * fz - dz * fx) <= cut.half + body
-    );
-  });
+  return waysOf(g).some(a => crosses(a, r, cut.half, dx, dz));
 };

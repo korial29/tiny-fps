@@ -2,6 +2,8 @@
 // scenes played. How far he is is the world's (state.ts); who comes in and when, the room's (room/caves.ts).
 import { NOBODY } from '../types';
 import { ALOFT, FOUND } from './data';
+import { noPlan } from './chief/state';
+import type { Duel } from './chief/state';
 import { has, plus } from './state';
 import type { CavesState, CavesWire } from './state';
 import { BLOWS } from '../weak/data';
@@ -47,6 +49,9 @@ export class Caves {
    * has one; the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
    */
   public chief = { post: -1, firm: 0, open: 0, told: 0 };
+  /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
+  public duel?: Duel;
+  public plan = noPlan();
   /** The scenes played this match, a bit each. */
   public played = 0;
   /** The keys of his last input in the cinematic, undefined before its first; and whether a new press skips it. */
@@ -102,6 +107,7 @@ export class Caves {
     this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
     this.chief = { post: -1, firm: 0, open: 0, told: 0 };
+    this.duel = undefined;
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }
 
@@ -125,6 +131,19 @@ export class Caves {
   public wire(): CavesWire {
     const { part, found, taken, done, called, came, scene, t, diver, dive } = this.state;
     const eggs = this.state.wall.map(e => e.blows);
-    return { part, found, taken, done, eggs, called, came, scene, t, diver, dive };
+    return {
+      part,
+      found,
+      taken,
+      done,
+      eggs,
+      called,
+      came,
+      scene,
+      t,
+      diver,
+      dive,
+      ...(this.duel && { chief: this.duel }),
+    };
   }
 }

@@ -7,6 +7,7 @@ import type { PlayerState } from '../types';
 import { BLOWS } from '../weak/data';
 import type { WeakState, WeakWire } from '../weak/state';
 import type { Spawn, WorldDef } from '../world';
+import type { Duel } from './chief/state';
 import { PART } from './types';
 import type { CavesDef, Part, Zone } from './types';
 
@@ -31,9 +32,11 @@ export interface CavesWire {
   /** The one of the brood about to drop on him off the ceiling, NOBODY for none, and the ticks before it does (data.ts ALOFT.WARN). */
   diver: number;
   dive: number;
+  /** The chief of the guards, his men down, while he comes at him: his bar and his special attacks (chief/). Absent, he does not. */
+  chief?: Duel;
 }
 
-export interface CavesState extends Omit<CavesWire, 'eggs'> {
+export interface CavesState extends Omit<CavesWire, 'eggs' | 'chief'> {
   readonly def: CavesDef;
   /** The eggs of CavesDef.wall as the world has them (World.weak). */
   readonly wall: readonly WeakState[];
@@ -64,7 +67,7 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
 /** The caves of a world as a snapshot has them, but the eggs: they are the world's (weak/ takeWeak(), eggsOf()). */
 export const takeCaves = (
   s: CavesState | undefined,
-  wire: Omit<CavesWire, 'eggs'> | undefined,
+  wire: Omit<CavesWire, 'eggs' | 'chief'> | undefined,
 ): void => {
   if (s && wire) {
     const { part, found, taken, done, called, came, scene, t, diver, dive } = wire;

@@ -124,6 +124,8 @@ import { FOLD_ELBOW } from '../xeno/swipe/charge/data';
 import { chargeHand, loaded, spent } from '../xeno/swipe/charge/view';
 import { rakeAt, rakeHands } from '../xeno/swipe/view';
 import { guardAt, guardHand } from '../xeno/swipe/guard';
+import { LOPE_CURL } from '../xeno/swipe/data';
+import { flap, lope } from '../xeno/swipe/lope';
 import { createSwim } from '../xeno/swim/swim';
 import { lashOf, tail } from '../xeno/tail';
 
@@ -253,6 +255,9 @@ export const classes = {
     rakeHands,
     guardAt,
     guardHand,
+    lope,
+    flap,
+    LOPE_CURL,
     throes,
     topple,
     trailing,

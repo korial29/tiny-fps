@@ -20,6 +20,7 @@ import { WIDE } from './data/motion';
 import { kit } from '../classes/kit';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
+import type { Lope } from '../xeno/swipe/lope';
 import type { Swiping } from '../xeno/swipe/swipe';
 import type { Laid } from './types';
 import { stepsOf } from './grip-steps';
@@ -123,6 +124,8 @@ export interface BodyState {
   readonly ward: Ward;
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
   splay: number;
+  /** The xeno's run as its own hands follow it (xeno/swipe/lope.ts): the pace, then how far the left's and the right's guard has yielded to the swing. */
+  readonly lope: Lope;
   /** What each digit of the xeno's own hands adds to its curl, left then right (index to little, the thumb). */
   readonly digits: readonly [number[], number[]];
   /** How still the xeno stands, 0 to 1: its guard's gestures show by it (xeno/swipe/guard.ts). */
@@ -245,6 +248,7 @@ export const createState = (world?: World): BodyState => {
     flow: createFlow(),
     ward: createWard(0, false, true),
     splay: 0,
+    lope: { to: 0, pace: 0, w: [0, 0] },
     digits: [
       [0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0],

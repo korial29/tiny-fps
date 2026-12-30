@@ -72,6 +72,7 @@ export const updateOf =
         p.vx * p.vx + p.vz * p.vz < GESTURE_STILL * GESTURE_STILL &&
         kit.xeno.spent(st.swipe);
       st.calm = clamp(st.calm + (still ? dt / GESTURE_BACK : -dt / GESTURE_YIELD));
+      kit.xeno.lope(st.lope, p, dt, st.swipe);
       st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > ON);
     }
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.

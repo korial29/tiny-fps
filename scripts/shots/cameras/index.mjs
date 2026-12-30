@@ -63,6 +63,7 @@ import landfallGen from './landfall-gen.mjs';
 import seraphGen from './seraph-gen.mjs';
 import hunter from './hunter.mjs';
 import laserHunter from './laser-hunter.mjs';
+import xenoLope from './xeno-lope.mjs';
 import {
   itchOg,
   itchTactics,
@@ -218,6 +219,7 @@ export const TARGETS = {
   marine,
   hunter,
   'laser-hunter': laserHunter,
+  'xeno-lope': xenoLope,
   xeno,
   // The radio's speakers, each class's face as its screen shows it (src/client/play/radio.ts).
   radio,

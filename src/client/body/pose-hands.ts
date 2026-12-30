@@ -221,9 +221,12 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // The xeno holds both clawed hands up in guard instead, on the floor and in the air, one in each
   // lower corner of the view, open, ready to strike (the user, 2026-12-22; xeno/swipe/guard.ts),
   // bobbing with the stride; a dash, a wall, a slide, the water, a ledge, a feast or a reel take them.
+  // Running, it yields to the bare hands' swing under it (the user, 2026-12-30; xeno/swipe/lope.ts),
+  // through a jump from the run too.
+  const loped = st.xeno ? st.lope.w[(sd + 1) / 2] : 0;
   const guarded = st.xeno ? kit.xeno.guardAt(st.clock, sd, g, k, GUARDED) : undefined;
   if (guarded) {
-    h = mix(h, guarded, 1 - st.w.dash);
+    h = mix(h, guarded, (1 - st.w.dash) * (1 - loped));
   }
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
@@ -237,10 +240,10 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
   // Its wrist and claws keep the guard but where the hand dashes, clings, slides, swims, feasts or reels.
-  const held = guarded
+  const open = guarded
     ? clamp(1 - st.w.dash - toWall - st.w.slide - st.w.swim - st.w.plant - st.w.feast - st.w.stun)
     : 0;
-  st.splay = held;
+  const held = open * (1 - loped);
   // The xeno swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
     ? kit.xeno.swimHand(st.swim, sd)
@@ -290,11 +293,16 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     : raking
       ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_LET), 1))
       : 0;
+  // The strike has its whole set and spread from a run too, where no guard is left.
+  const struck = held + (open - held) * clutch;
+  st.splay = struck;
   // The guard's wrist and claws: the striking hand drops any gesture as fast as it winds up.
   const guardian = guarded
     ? kit.xeno.guardHand(st.clock, sd, ease(st.calm) * (1 - clutch), GUARD_HAND)
     : NO_GUARD;
-  const cock = guardian[0] * held;
+  const cock =
+    guardian[0] * held +
+    (loped ? kit.xeno.flap(st.gait.phase, sd) * open * loped * g * (1 - clutch) : 0);
   const digits = st.digits[(sd + 1) / 2];
   for (let d = 0; d < 5; d++) {
     // Nothing of a digit's own once the claws are spread or strike.
@@ -420,6 +428,11 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ]) {
     curl += (open - curl) * t;
   }
+  if (loped) {
+    // Its swinging claws hang half open, no fist.
+    const rest = clamp(1 - st.w.air - st.w.rise - lp[4] - ld[4]) * open * loped;
+    curl += (kit.xeno.LOPE_CURL[sd > 0 ? 0 : 1] - curl) * rest;
+  }
   // The guard's claws, open, flexing now and then.
   curl += (guardian[2] - curl) * held;
   // Swiping, the claws spread wide up to the strike, then the striking hand's hook in as it tears
@@ -526,7 +539,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // Striking, the hand keeps a set of its own: from the guard's to the strike's (RAKE_TIPS,
   // RAKE_FACE: the claws leading, the palm the way of the strike) and back.
   const aimed = raking ? aim * clutch : 0;
-  const poised = raking ? held : held * (1 - clutch);
+  const poised = raking ? struck : held * (1 - clutch);
   if (poised > ON) {
     // The guard's hand set in the view, whatever the arm's line: the claws ahead and in toward the
     // centre, the palm to the floor (the local x the back's normal,

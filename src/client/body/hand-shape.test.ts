@@ -94,10 +94,11 @@ describe('the hands built', () => {
         return fnv(out.a.subarray(0, out.length));
       },
     );
-    // Taken from master's build before the speed-up (3eaf232b).
+    // Taken from master's build before the speed-up (3eaf232b); the xeno's two (claws `true`) anew on
+    // 2026-12-30, its colours, its horn claws and its thicker sinews.
     expect(hashes).toEqual([
-      1391343654, 3330275267, 1135787296, 3243872913, 3402163568, 2618309903, 68978170, 1320177162,
-      821642946, 4221703005, 1702015569, 2558605267,
+      1391343654, 3330275267, 1135787296, 3243872913, 3402163568, 3152903107, 3711465150,
+      1320177162, 821642946, 4221703005, 1702015569, 2558605267,
     ]);
   });
 

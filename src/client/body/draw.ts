@@ -88,7 +88,7 @@ import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
 import { behind } from './halt';
 import { DISC_DRAW, DISC_HOLD, DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
-import { CHITIN_X } from '../xeno/data/common';
+import { wet } from '../xeno/data/common';
 import { kit } from '../classes/kit';
 
 export const drawOf =
@@ -153,23 +153,38 @@ export const drawOf =
       const from = out.length;
       if (st.xeno) {
         const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT } = REGION;
+        const chitin = wet();
         for (const k of [PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT]) {
-          colors[k] = CHITIN_X;
+          colors[k] = chitin;
         }
+        kit.xeno.bandTones(colors);
       }
       // A rifle's round burst an arm off it (ragdoll/arm.ts): its own view without it.
       const arm = st.xeno && st.me ? armOff(st.me) : LIMB.NONE;
       const own = st.xeno
-        ? arm
-          ? gash(2, arm)[0]
-          : beast(2)
+        ? kit.xeno.banded(arm ? gash(2, arm)[0] : beast(2))
         : uniform
           ? kit.fatigues.body(2, st.build)
           : st.ninja
             ? kit.ninja.garb.body(2, st.build)
             : body(2, st.build);
-      skin(out, own, s, colors);
+      skin(out, own, s, colors, undefined, st.xeno ? colors[REGION.JACKET] : undefined);
       if (st.xeno) {
+        // The shells of its forearms (xeno/forearm.ts), one draw each.
+        for (const [j, limb] of [
+          [J.FOREARM_L, LIMB.ARM_L],
+          [J.FOREARM_R, LIMB.ARM_R],
+        ] as const) {
+          if (limb !== arm) {
+            const shell = kit.xeno.forearmOf(j === J.FOREARM_L);
+            const piece = { m: shell, q: s.rot[j], t: s.pos[j], k: 1 };
+            if (pieces) {
+              pieces.push(piece);
+            } else {
+              expand(out, piece);
+            }
+          }
+        }
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.
         const close = kit.xeno.partsOf(3);

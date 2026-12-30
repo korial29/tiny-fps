@@ -259,7 +259,15 @@ export const warmSteps = (
   ...[true, false].map(lite => () => arms.warmXenoHands(lite)),
   // Its own hands in its own view, some 60 ms: in every room a player can be it (all but
   // survival's), so that one who joins late or changes class in the match builds none.
-  ...(isSurvival() ? [] : [() => arms.warmClaws()]),
+  // Its forearms' shells there too (xeno/forearm.ts).
+  ...(isSurvival()
+    ? []
+    : [
+        () => arms.warmClaws(),
+        () => void kit.xeno.banded(beast(2)),
+        () => void kit.xeno.forearmOf(false),
+        () => void kit.xeno.forearmOf(true),
+      ]),
   ...(def?.helmets ? arms.suits(!!def.armor) : []),
   () => {
     // The flak shotgun's and the rocket launcher's too: built on the first rack in view before

@@ -1,6 +1,6 @@
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
-import { add, cross, mix, unit } from '../mesh';
+import { MOTTLED, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
@@ -45,6 +45,7 @@ import { webs } from './webs';
 import { weld } from './weld';
 import type { Root } from './weld';
 import {
+  BACK_TONE,
   CLAW_DROP,
   CLAW_FROM,
   CLAW_FROM_X,
@@ -53,7 +54,9 @@ import {
   CLAW_TURN,
   CLAW_UP,
   CLAW_UP_SHORT,
+  FINGER_TONE,
   FLESH_X,
+  HORN,
   KNUCKLES,
   NAIL,
   NAIL_AT,
@@ -82,6 +85,8 @@ import {
   TENDON_IN,
   TENDON_SUNK,
   TENDON_WRIST,
+  TONE_IN,
+  TONE_SIDE,
   THUMB_CLAW,
   THUMB_L,
   THUMB_MAN,
@@ -92,7 +97,8 @@ import {
   WIDE_SPREAD,
   WIDE_THICK,
 } from './data/glove';
-import { CLAW, CLAW_DARK, CLAW_TIP } from '../xeno/data/body';
+import { CLAW_DARK } from '../xeno/data/body';
+import { TUBE_BLUE, wet } from '../xeno/data/common';
 
 /**
  * A hand built in its own space: ten numbers a vertex, and its claws in their order, the numbers from
@@ -154,6 +160,9 @@ export const shape = (
       ? phalanges(curl + (0.95 - curl) * little, i, spread, hook * (1 - little))
       : phalanges(each ? each[i] : i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
+  if (claws) {
+    tint = wet();
+  }
   const shortClaws = clawStyle === 'short';
   const talons = clawStyle === 'talon' || clawStyle === 'hide-talon';
   // The Hunter's bare hand, his hide on it (his nails, or his zombie's talons).
@@ -170,7 +179,8 @@ export const shape = (
   const grown: { from: number; to: number; at: Vec3 }[] = [];
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
-  let layer = -1;
+  // The xeno's in its wet chitin (wet()).
+  let layer = claws ? TUBE_BLUE : -1;
   const hide = hunter && !lite;
   /** A point and a direction in hand space, in `paint` of its ring. */
   /** hideAt()'s two numbers for each vertex of the Hunter's skin: worked out once a vertex, not once a corner of each triangle round it (its sines were half of the hand's build). */
@@ -296,11 +306,22 @@ export const shape = (
         ) -
         TENDON[0] * TENDON_SUNK
     : undefined;
+  /** The xeno's palm: its back dark under its light sinews, plain at the cuff, the weld and inside. */
+  const toned = (p: Vec3, d: Vec3) => {
+    const on =
+      clamp(d[1] * 2) *
+      clamp((p[2] - PALM[0][0]) / TONE_IN) *
+      clamp((PALM_END - p[2]) / TONE_IN) *
+      clamp((TONE_SIDE - Math.abs(p[0])) / TONE_IN);
+    const k = 1 + (BACK_TONE - 1) * on;
+    const c = wet(k);
+    write(p[0], p[1], p[2], d[0], d[1], d[2], c[0], c[1], c[2], layer);
+  };
   // In the glove's colour, no layer (paint and layer as set above): only its kind and colour change it.
   const skin = lite
     ? []
     : still(`palm ${claws} ${hunter} ${tint}`, () =>
-        palmSkin(PALM, CS, put, PALM_LEAN, FLESH_K, tendons),
+        palmSkin(PALM, CS, claws ? toned : put, PALM_LEAN, FLESH_K, tendons),
       );
   if (lite) {
     tube(
@@ -312,6 +333,8 @@ export const shape = (
   }
   // A whole glove (`bare` the glove's own colour, a space suit's) has no nails showing.
   const nail = bare === tint ? tint : mix(bare as Vec3, NAIL_PINK, NAIL_MIX);
+  /** The xeno's fingers' colour ring by ring (FINGER_TONE). */
+  const segments = claws ? FINGER_TONE.map(wet) : [];
   /** The rings of the last finger digit() drew (finger()). */
   let made: Ring[] = [];
   /** A finger's tube, its glove to ring BARE and bare beyond, and the nail on its tip. */
@@ -325,7 +348,8 @@ export const shape = (
     /** Its claw's length against CLAW_L, how hard it hooks down and its root's width (the thumb's: short, curled, fine). */
     [reach, hook, slim] = [1, 1, 1],
   ) => {
-    paint = k => (k < BARE ? tint : bare);
+    // The thumb's as its mound up to where that ends.
+    paint = claws ? k => segments[k <= from + 1 ? 0 : k] : k => (k < BARE ? tint : bare);
     // From where it leaves the palm, ring `from`: a weld skins its root.
     // The thumb's joints are not a fist's: no crease pressed in them.
     const all = finger(p, ...ds, l, r, t, +claws, knee, from == 1 ? fold : 0);
@@ -381,8 +405,8 @@ export const shape = (
       // A zombie's talon out of the split nail, long and a little hooked (TALON).
       const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
       hook *= talons ? TALON.hook : 1;
-      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
-      // Darkening to its point (CLAW_TIP), ring by ring.
+      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : HORN;
+      // From its root's colour to its point's, ring by ring.
       paint = k =>
         shortClaws
           ? HUNTER_CLAW
@@ -409,11 +433,15 @@ export const shape = (
         return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
       };
       const from = o;
+      // The xeno's polished: a sharp highlight and a clear coat its skin has not.
+      const under = layer;
+      layer = claws ? MOTTLED : layer;
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
         (q, n, k) => put(q, n, k),
       );
+      layer = under;
       grown.push({ from, to: o, at: ring(CLAW_RINGS[0][0], 1)[0] });
       return;
     }
@@ -539,7 +567,7 @@ export const shape = (
   // The xeno's tendons over the back of its hand: each from the wrist straight to its
   // finger's root and on along the finger's first bone (the user, 2026-11-17: in line with it).
   if (claws && !lite) {
-    paint = () => tint.map(c => c * SINEW_LIGHT);
+    paint = () => wet(SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
   // No glove's shell, plate or strap on a near hand, nor on the xeno's bare one; a zombie keeps

@@ -8,7 +8,9 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
-import { FACED, SHOTS as SEEN, WAYS } from '../../caves/cast/threat.data';
+import { CLOSE_UP, FACED } from '../../caves/cast/threat.data';
+import { PLACES } from '../../caves/cast/threat';
+import { MEN, STAMP } from '../../guards/data/threat';
 import { LANDS } from '../../caves/ship/arrival.data';
 import { SECS } from '../../voice/evac/secs';
 import { THREAT } from '../../voice/guard/play';
@@ -19,7 +21,7 @@ import { RATE } from '../synth';
 import { ENGINE, MUFFLE, SHUT } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
-import { AIMED, COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
+import { COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
 import { partsOf } from './scenes';
 
@@ -181,9 +183,8 @@ describe('the caves heard', () => {
   });
 
   it('has the chief speak once his face is on the screen, from his mouth, and be done before the fight', () => {
-    const [, face] = SEEN;
     const over = THREATENS.at + THREAT.clip[1];
-    expect(THREATENS.at).toBeGreaterThan(face[0][0]);
+    expect(THREATENS.at).toBeGreaterThan(CLOSE_UP);
     // His face stays till his last word is out (the user, 2026-12-30).
     expect(over).toBeLessThan(FACED);
     expect(over).toBeGreaterThan(FACED - 0.4);
@@ -193,7 +194,7 @@ describe('the caves heard', () => {
     expect(said).toHaveLength(1);
     const [sprite, clip, at] = said[0];
     expect([sprite, clip]).toEqual([THREAT.sprite, THREAT.clip]);
-    const [, x, y, z] = WAYS[0].at(-1)!;
+    const [x, y, z] = PLACES[0].at;
     expect(at).toEqual([x, y + THREATENS.tall, z]);
   });
 
@@ -213,24 +214,20 @@ describe('the caves heard', () => {
     expect(said).toHaveLength(1);
   });
 
-  it('hears the guards run in while they do, and their rifles as he is seen before them', () => {
+  it('hears the chief strike the ground and each man come on guard, then nothing but the chief', () => {
     const { cues } = partsOf(CAVES_PLACES).threat;
-    const steps = cues.filter(c => c[1] === SOUND.STEP);
-    WAYS.forEach((way, who) => {
-      const his = steps.filter(c => c[2] === who).map(c => c[0]);
-      expect(his.length).toBeGreaterThan(4);
-      expect(his.length).toBeLessThan(10);
-      expect(his[0]).toBeGreaterThan(way[1][0]);
-      expect(his.at(-1)).toBeLessThanOrEqual(way.at(-1)![0]);
-      his.slice(1).forEach((t, i) => expect(t - his[i]).toBeGreaterThan(0.2));
-    });
     threatened(SCENE_TICKS.threat / TICK_HZ);
-    expect(heard(SOUND.STEP)).toHaveLength(steps.length);
-    const rifles = cues.filter(c => c[1] === SOUND.FLAK_SNAP);
-    expect(rifles).toHaveLength(AIMED.length);
-    rifles.forEach(c => expect(c[0]).toBeCloseTo(FACED, 0));
-    // Nothing covers his face but his voice.
-    expect(cues.filter(c => c[0] > 3.65 && c[0] < FACED)).toHaveLength(0);
+    expect(heard(SOUND.HALBERD_BUTT)).toHaveLength(1);
+    expect(cues.find(c => c[1] === SOUND.HALBERD_BUTT)![0]).toBe(STAMP);
+    // One foot each, and nobody's run (the user, 2026-12-30: they are there from the first).
+    expect(heard(SOUND.STEP)).toHaveLength(MEN.length);
+    expect(heard(SOUND.FLAK_SNAP)).toHaveLength(0);
+    MEN.forEach(({ from, lift, fall }, i) => {
+      const his = cues.filter(c => c[2] === i + 1).map(c => c[0]);
+      expect(his[0]).toBeGreaterThan(from);
+      expect(his.at(-1)!).toBeLessThan(from + lift + fall + 0.1);
+    });
+    expect(Math.max(...cues.map(c => c[0]))).toBeLessThan(CLOSE_UP);
   });
 
   it('does not play over a scene joined late', () => {

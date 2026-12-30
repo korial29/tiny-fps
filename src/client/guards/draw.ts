@@ -33,6 +33,7 @@ import { light, powerAt } from './laser/lit';
 import { chargeAt, lightAt } from './specials/blade';
 import { special } from './specials/clock';
 import { seeHim } from './specials/him';
+import { partOf } from './stage';
 import {
   bracer,
   elbow,
@@ -194,10 +195,14 @@ const draw = (d: Dress, sink: number): void => {
       : b?.loose && lies(b.loose, Math.max(0, sink - 0.2));
   if (where) {
     const [at, q] = where;
-    // Let go of, it fails; in his hands again, it is lit.
+    // Let go of, it fails; in his hands again, it is lit, unless a scene has him put it out.
     const { act, t, low } = special();
     const his = act && !told && isChief(r.p.id) && poled(r.p);
-    const power = his ? lightAt(act, t) : told || poled(r.p) || !b?.loose ? 1 : powerAt(b.loose.t);
+    const power = his
+      ? lightAt(act, t)
+      : told || poled(r.p) || !b?.loose
+        ? (partOf(r.p.id)?.power ?? 1)
+        : powerAt(b.loose.t);
     const key = POLES[+(power < LASER.seams)];
     rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.

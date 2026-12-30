@@ -181,7 +181,8 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat --frames 137 --fps 15 --warmup 1`.
+- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 137 --fps 15 --warmup 1`
+  (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)
@@ -197,8 +198,12 @@ As built:
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
   threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (9.1 s, any
-  key skips it; `cast/threat.ts`): the camera stays on their chief's face to the end of his line (`FACED`, 7.8 s; the user,
-  2026-12-30), then sees the player from behind him, framed from where he was stopped (`BEHIND`), then the room's own stand where it left them (`GUARDS` in `places.ts`): their chief and two
+  key skips it; `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
+  when we arrive, they appear all at once in the cinematic"; "the boss must stay at the same place in the middle"). The room's own bodies
+  play it, nobody else is drawn: `guards/stage.ts` gives each the part he plays (`Act.direct`), at rest till the scene
+  (`createRest`: halberds on the shoulder or the ground, blades out), then coming on guard one after the other
+  (`guards/data/threat.ts`), as the fight has them. Three shots: from behind the player (`BESIDE`, all six in it wherever he was stopped in the opening);
+  their chief's face to the end of his line (`CLOSE_UP`, 3.4 s, to `FACED`, 7.8 s); the player from behind the chief (`BEHIND`). They are their chief and two
   men, then three more he sends out of the clefts, out of his sight, once those two are down (`Ambush.lots`, `Ambush.later`), then the chief
   himself ("The chief" below). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
@@ -358,7 +363,8 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   samples (`cavern()` in `render.ts`), so it costs nothing as they play.
 - The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
-- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
+- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`, and `guards/data/threat.ts`: the chief's butt on the ground, each man's
+  plates and foot): moving a beat moves its sound. A skipped
   cinematic takes its sounds with it.
 - His own feet (`feet.ts`; the user, 2026-12-29: louder, with a reverb): his steps, jumps and landings play on `Den.feet()`, 8 dB
   over their level on any other map, with the rock's answer in the sample (`STEPS_NEAR`, 1 s, in a passage; `STEPS_HALL`, 1.5 s, in

@@ -4,7 +4,7 @@ import { ATTACKS } from '../../shared/halberd/data';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { loadCavesKit } from '../caves/kit';
-import { guardAt } from '../caves/cast/threat';
+import { standIns } from '../caves/cast/threat';
 import { dot, sub } from '../mesh';
 import { load } from '../pose/report/run';
 import { JOINT as J, turn } from '../rig';
@@ -84,6 +84,8 @@ describe("a guard's attack as drawn", () => {
   }, 60000);
 
   it('is in the hands of the guards of the cinematic too', () => {
-    expect(guardAt(0, 1)).toMatchObject({ wield: true, halberd: true, rifled: false, ammo: -1 });
+    for (const p of standIns()) {
+      expect(p).toMatchObject({ wield: true, halberd: true, rifled: false, ammo: -1 });
+    }
   });
 });

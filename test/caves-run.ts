@@ -17,8 +17,9 @@ import { encodeInput } from '../src/shared/protocol/input';
 import { Room } from '../src/shared/room';
 import { XENOS } from '../src/shared/survival';
 import { readyCaves } from '../src/shared/room/caves/ready';
+import { hangsBack } from '../src/shared/room/caves/ward';
 import type { Player } from '../src/shared/room/shared';
-import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
+import { isCrawler, isGuard, isZombie } from '../src/shared/survival/crawler/kits';
 import { norm } from '../src/shared/physics';
 import { KEY, MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
@@ -54,6 +55,10 @@ export interface Run {
   /** The least he had left of his guns, a share of what they hold full, once he had one; and the seconds he had none. */
   ammo: number;
   dry: number;
+  /** The guards' fight he won: seconds before the last of the chief's men fell, and from then until the chief did; and his deaths to each. */
+  men: number;
+  chief: number;
+  lost: [men: number, chief: number];
   /** Where he was at a loss, and what the gate waited for. */
   stuck: { part: number; at: Vec3; left: string }[];
 }
@@ -116,6 +121,7 @@ export const playCaves = (
     parts: def.parts.map(() => 0),
     ammo: 1,
     dry: 0,
+    ...{ men: 0, chief: 0, lost: [0, 0] },
     stuck: [],
   };
   const hands = new Hands(seed);
@@ -125,7 +131,15 @@ export const playCaves = (
   const brood = () =>
     room.players().filter(p => p.bot && p.info.team === XENOS && !p.state.down && !p.grave);
   const kindOf = (p: Player) =>
-    isCrawler(p.info) ? 'crawler' : isZombie(p.info) ? 'zombie' : 'xeno';
+    isCrawler(p.info)
+      ? 'crawler'
+      : isZombie(p.info)
+        ? 'zombie'
+        : isGuard(p.info)
+          ? p.info.chief
+            ? 'chief'
+            : 'guard'
+          : 'xeno';
   const wayTo = (to: Vec3) => {
     const { x, y, z } = man.state;
     let [sum, at] = [0, [x, y, z] as Vec3];
@@ -198,7 +212,13 @@ export const playCaves = (
       fought = t;
     }
     if (!goal || t % 30 === 0) {
-      goal = aimFor();
+      const to = aimFor();
+      if (goal && Math.hypot(...to.map((v, k) => v - goal![k])) > 1) {
+        // Another place to go to: how near he had come to the last one says nothing of it. Kept, it made 25 s of any
+        // way on from a pack a place he is stuck at (2026-12-30).
+        [best, bestAt] = [Infinity, t];
+      }
+      goal = to;
     }
     const foes = brood();
     const others: Seen[] = room
@@ -263,6 +283,14 @@ export const playCaves = (
     room.receive(conn, encodeInput({ seq, keys, yaw, pitch }));
     room.tick();
     watch?.(room, man);
+    const lead = foes.find(f => f.info.chief);
+    if (lead && !p.down && !waits) {
+      run[hangsBack(room, lead) ? 'men' : 'chief'] += 1 / TICK_HZ;
+    }
+    if (lead && p.down && !wasDown) {
+      run.lost[+!hangsBack(room, lead)]++;
+      [run.men, run.chief] = [0, 0];
+    }
     for (const f of foes) {
       up.add(f.info.id);
     }

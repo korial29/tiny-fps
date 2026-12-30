@@ -3,11 +3,13 @@
 import { Bot } from '../src/shared/bot';
 import { armsOf, calm } from '../src/shared/bot/arsenal';
 import type { Arm } from '../src/shared/bot/arsenal';
-import { BLADE } from '../src/shared/bot/constants';
+import { BLADE, GUARD } from '../src/shared/bot/constants';
 import { flat, keysFor, toward, turn } from '../src/shared/bot/geometry';
 import type { Intent, Seen, Sight } from '../src/shared/bot/types';
-import { TICK_HZ } from '../src/shared/constants/core';
+import { PLAYER_R, TICK_HZ } from '../src/shared/constants/core';
 import { CEILING } from '../src/shared/constants/health';
+import { since } from '../src/shared/halberd';
+import { ATTACKS } from '../src/shared/halberd/data';
 import { overhead } from '../src/shared/physics/state';
 import { eyeHeight, floorAt, forward, norm } from '../src/shared/physics';
 import { aimedAt, tallOf } from '../src/shared/survival/crawler/body';
@@ -25,6 +27,12 @@ const AIM = { late: 7, off: 0.13, settled: 0.05, settles: 45, wander: 22 };
 const [PRESSED, REACH] = [6, 2.3];
 /** Metres within which he takes the blade against a foe though he has something to shoot or throw, once it is out and else. */
 const [CUT_OUT, CUT_IN] = [2.6, 1.5];
+/**
+ * A halberd's blow at him (2026-12-30; before, he took each where he stood, and a guard was beaten by cutting him first): the share
+ * of them he sees coming, the ticks he takes to, and metres past its reach he makes for, with a dash. With a katana, the share of
+ * those he waits for with his guard instead, up so many ticks before it strikes.
+ */
+const DUCK = { share: 0.7, react: 15, clear: 0.7, parry: 0.4, early: 5 };
 /** Ticks he strafes one way, at least. */
 const STRAFE = 40;
 
@@ -72,6 +80,12 @@ export class Hands {
   private off: [number, number] = [0, 0];
   private side = 1;
   private turned = 0;
+  /** The tick he starts out of the blow that comes at him, Infinity when he does not see it, and who struck when. */
+  private ducks = Infinity;
+  private struck = -1;
+  private guards = false;
+  /** Which way round a man with a halberd he goes. */
+  private circle = 1;
 
   public constructor(seed: number) {
     this.feet = new Feet(1000 + seed, 3);
@@ -191,6 +205,10 @@ export class Hands {
       Math.abs(turn(look, toward(p.x, p.z, tx, tz))) < half + 0.06 &&
       Math.abs(tilt - up) < Math.atan2(tallOf(q) / 2, flatTo) + 0.06;
     let keys = arm.keys;
+    const out = this.duck(s, q, d, look);
+    if (out) {
+      return { keys: keys | out, yaw: look, pitch: tilt };
+    }
     if (blade) {
       const near = Math.hypot(d, q.y - p.y) < (arm.keys === BLADE ? REACH : arm.far);
       keys |=
@@ -221,11 +239,73 @@ export class Hands {
     }
     const aside = norm(look + (this.side * Math.PI) / 2);
     const away = norm(back - (this.side * Math.PI) / 4);
-    keys |=
-      d < PRESSED
+    keys |= q.halberd
+      ? d < PRESSED + 1
+        ? this.round(s, look, d)
+        : this.step(s, look, aside)
+      : d < PRESSED
         ? this.step(s, look, back) || this.step(s, look, away) || this.step(s, look, aside)
         : this.step(s, look, aside);
     return { keys, yaw: look, pitch: tilt };
+  }
+
+  /**
+   * The keys that keep him off a man with a halberd, `d` metres off (2026-12-30): round him rather than back and back, into the
+   * dead end that is behind him sooner or later; the way with the most ground before him, the one he is on when they are alike.
+   */
+  private round(s: Sight, look: number, d: number): number {
+    const { x, z, y } = s.me.state;
+    const free = (dir: number) => {
+      const [dx, dz] = forward(dir);
+      let r = 1;
+      while (r <= 6 && Math.abs(floorAt(s.world, x + dx * r, z + dz * r, y + 0.6) - y) < 0.7) {
+        r++;
+      }
+      return r;
+    };
+    const turns = d < 4 ? [2.2, 2.7, 3.14] : [1.4, 1.9, 2.4];
+    let [best, most] = [0, -Infinity];
+    for (const way of [1, -1]) {
+      for (const a of turns) {
+        const dir = norm(look + way * a);
+        const worth = free(dir) + (way === this.circle ? 1.5 : 0);
+        if (worth > most) {
+          [best, most] = [dir, worth];
+        }
+      }
+    }
+    this.circle = turn(look, best) > 0 ? 1 : -1;
+    return this.step(s, look, best);
+  }
+
+  /** The keys out of the reach of a halberd that comes down at him, 0 for none. */
+  private duck(s: Sight, q: PlayerState, d: number, look: number): number {
+    const past = q.halberd ? since(q) : -1;
+    if (past < 0) {
+      this.struck = -1;
+      return 0;
+    }
+    // A new blow: he sees it coming or not.
+    if (this.struck < 0 || past < this.struck) {
+      this.ducks = this.rnd() < DUCK.share ? this.ticks + DUCK.react : Infinity;
+      this.guards = !!s.kit?.ninja && !!s.me.state.wield && this.rnd() < DUCK.parry;
+    }
+    this.struck = past;
+    const { strike, reach } = ATTACKS[q.cut ?? 0];
+    if (this.ticks < this.ducks || past > strike || d > reach + PLAYER_R + DUCK.clear) {
+      return 0;
+    }
+    const { state: p } = s.me;
+    // His own cut must be over by then, and no other asked for.
+    const up = strike - DUCK.early;
+    this.guards &&= !p.chain && (p.swing ?? 0) <= Math.max(0, up - past);
+    if (this.guards && d < reach + PLAYER_R) {
+      return past >= up ? GUARD : BLADE;
+    }
+    const away = toward(q.x, q.z, p.x, p.z);
+    const side = norm(away + (this.side * Math.PI) / 3);
+    const way = this.step(s, look, away) || this.step(s, look, side);
+    return way && way | (this.ticks - this.ducks < 2 ? DASH : 0);
   }
 
   /** The keys of a step along `dir`, none where the floor ends. */

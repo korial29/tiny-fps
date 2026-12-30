@@ -23,7 +23,19 @@ const line = (name: string, cells: (string | number)[]) =>
   console.log(name.padEnd(10), cells.map(c => String(c).padStart(9)).join(' '));
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 
-line('', ['won', 'minutes', 'deaths', ...PARTS, 'kills', 'ammo min', 'dry s', 'stuck']);
+line('', [
+  'won',
+  'minutes',
+  'deaths',
+  ...PARTS,
+  'kills',
+  'ammo min',
+  'dry s',
+  'men s',
+  'chief s',
+  'lost',
+  'stuck',
+]);
 for (const role of o.roles.split(',')) {
   const runs: Run[] = [];
   for (let k = 0; k < +o.seeds; k++) {
@@ -41,6 +53,9 @@ for (const role of o.roles.split(',')) {
       r.kills,
       `${Math.round(r.ammo * 100)}%`,
       r.dry.toFixed(0),
+      r.men.toFixed(0),
+      r.chief.toFixed(0),
+      r.lost.join('+'),
       r.stuck.length,
     ]);
     if (o.verbose) {
@@ -58,6 +73,9 @@ for (const role of o.roles.split(',')) {
     mean(runs.map(r => r.kills)).toFixed(0),
     `${Math.round(mean(runs.map(r => r.ammo)) * 100)}%`,
     mean(runs.map(r => r.dry)).toFixed(0),
+    mean(runs.map(r => r.men)).toFixed(0),
+    mean(runs.map(r => r.chief)).toFixed(0),
+    [0, 1].map(k => mean(runs.map(r => r.lost[k])).toFixed(1)).join('+'),
     mean(runs.map(r => r.stuck.length)).toFixed(1),
   ]);
 }

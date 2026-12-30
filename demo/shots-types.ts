@@ -1,5 +1,6 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
 import type { GameMode } from '../src/shared/mode';
+import type { Duel } from '../src/shared/caves/chief/state';
 import type { KEY } from '../src/shared/types';
 import type { Detail } from '../src/client/details/data';
 import type { STRUCK } from '../src/client/marks/types';
@@ -186,6 +187,8 @@ export type Fly = {
   fleet?: number;
   /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent); `lod`, as the tactics draw it: 2 near, 0 far, in `team`'s paint. */
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number; lod?: 0 | 2; team?: number }[];
+  /** What the guards' chief's special attacks leave (shots-special.ts; Duel's, shared/caves/chief/state.ts), `t` ticks old at the reset. */
+  special?: Partial<Pick<Duel, 'rings' | 'blades'>>;
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };

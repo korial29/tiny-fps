@@ -10,6 +10,7 @@ import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
+import { specialDraw } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
 import { guardHold } from '../shots-guard';
 import { jarlSeen } from '../shots-jarl';
@@ -430,6 +431,7 @@ export const step = (cam: Cam & Fly) => {
         })(cam.gun)
       : (scene?.draw(eye) ??
           evacDraw(cam, st.elapsed) ??
+          specialDraw(cam, st.elapsed) ??
           gritAt(cam.hang, squad, st.dt, eye) ??
           (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),
     {

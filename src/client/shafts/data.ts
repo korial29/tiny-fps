@@ -3,9 +3,6 @@
 // (WorldDef.sun, a generated variant's palette with it).
 import type { World } from '../../shared/world';
 
-type Scenery = NonNullable<World['def']['scenery']>;
-type Vec3 = readonly [number, number, number];
-
 /** The air of a map. Metres. */
 export interface Air {
   /** The share of the sun's colour a metre of lit air sends to the eye. */
@@ -19,29 +16,22 @@ export interface Air {
   ring: number;
   /** How far from the eye beams are seen, fading out over the last FADE of it: inside the shadow map's window. */
   reach: number;
-  /** The only place whose air shows them, its lower and higher corners; everywhere without one. */
-  box?: readonly [Vec3, Vec3];
+  /**
+   * Only light with shade on two opposite sides within the ring shows, not all light next to shade: for a map whose shadows are far
+   * wider than the ring. The light along their edges, seen from the side over tens of metres, piles up into a smear and a halo.
+   */
+  between?: boolean;
 }
 
-/** By WorldDef.scenery (none: the city). A map left out has no beam: the fort's sun is a moon's. */
-export const AIRS: Partial<Record<Scenery, Air>> = {
-  // Strong: the nave, the ribs, the lancets, whose sun is dim (1.25).
-  seraph: { power: 0.09, most: 0.3, ring: 4, reach: 44 },
-  palace: { power: 0.07, most: 0.3, ring: 6, reach: 44 },
-  beach: { power: 0.035, most: 0.2, ring: 4, reach: 40 },
-  city: { power: 0.03, most: 0.18, ring: 5, reach: 44 },
-  // The canyon, the gorge and the clearing. Under them the map's own shader draws its two shafts (caves/day/rays.ts),
-  // where its shadow map cannot be trusted: the rock is one sheet, hollow behind.
-  caves: {
-    ...{ power: 0.07, most: 0.28, ring: 4, reach: 40 },
-    box: [
-      [-9, 33.4, 38],
-      [115, 90, 77],
-    ],
-  },
-  // No air on the regolith: index.ts keeps it to the station's command room, and a moon without one has none.
-  moon: { power: 0.014, most: 0.15, ring: 5, reach: 40 },
-};
+const BEACH: Air = { power: 0.035, most: 0.2, ring: 4, reach: 40 };
+/** The hand-made Seraphfall, under the angel's wings and ribs. */
+const ANGEL: Air = { power: 0.17, most: 0.3, ring: 3, reach: 44, between: true };
+/** The generated ones, slabs in the open: no wide shadow. */
+const NAVE: Air = { power: 0.09, most: 0.3, ring: 4, reach: 44 };
+
+/** The air of a map that has beams (hasShafts(), render/air.ts). */
+export const airOf = ({ scenery, remains }: World['def']): Air =>
+  scenery === 'beach' ? BEACH : remains ? NAVE : ANGEL;
 
 /**
  * How much the shade next to light takes back from a ray, as a share of what the light next to shade gives it: a ray that goes

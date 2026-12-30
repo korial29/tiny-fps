@@ -16,6 +16,9 @@ export interface AirFrame {
   share: number;
 }
 
+/** The maps whose air shows it, Landfall and Seraphfall with their generated ones (the user, 2026-12-30): no other fetches the chunk. */
+export const hasShafts = ({ scenery }: World['def']) => scenery === 'beach' || scenery === 'seraph';
+
 export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
   let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;
   let last = Promise.resolve();
@@ -23,7 +26,8 @@ export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T:
     /** Renderer.shafts(): the calls land in their order; a chunk that failed to load leaves the picture without. */
     set: (on: boolean): Promise<void> =>
       (last = last.then(async () => {
-        const m = on ? await import('../shafts').catch(() => undefined) : undefined;
+        const m =
+          on && hasShafts(world.def) ? await import('../shafts').catch(() => undefined) : undefined;
         drawn?.free();
         drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T);
       })),

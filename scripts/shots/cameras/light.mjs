@@ -1,7 +1,7 @@
 // The pixel mode's light (render/pixel/bands.ts, the soft one of 2026-12-29), one target a map: `wide` out in it,
 // `corner` a room or a lamp-lit corner, `man` a marine at 3 m with his face, from his front:
 // `npm run shots -- --target light-<map> --pixel --dpr 2`. `_turn` turns a camera slowly, for a
-// strip of frames (`--frames 12`). `shafts` and `shafts_across` are where the sun's light shows in the air (src/client/shafts/,
+// strip of frames (`--frames 12`). `shafts` and `shafts_across` of Landfall and Seraphfall are where the sun's light shows in the air (src/client/shafts/,
 // `--detail ultra`, 2026-12-30): toward the sun, and across its beams with it off the screen. Never move a camera: add one
 // under a new name.
 const free = (eye, at, fov = 70) => ({ eye, at, fov });
@@ -22,9 +22,6 @@ export const lightHighline = scene('highline', [16, 27, 217], {
   wide: free([32, 30, 236], [32, 25.5, 205]),
   corner: free([33.5, 22, 203.5], [29.5, 22.6, 211.4]),
   man: free([14.8, 27.7, 219.8], [15.95, 27.3, 217], 26),
-  // Beside the Spine's canopy over the plaza, and before it.
-  shafts: free([44, 17, 130], [70, 21, 118]),
-  shafts_across: free([44, 17, 136], [49, 18, 110]),
 });
 export const lightTranquility = scene(
   'tranquility',
@@ -32,9 +29,6 @@ export const lightTranquility = scene(
   {
     wide: free([68.6, 1.7, 275], [68.8, 0.8, 262]),
     corner: free([80, 1.7, 217.5], [74, 2.6, 227], 60),
-    // The station's command room, the sun through its round window: toward it, and from the foot of the stair.
-    shafts: free([106, 602, 131], [120, 604, 142]),
-    shafts_across: free([112, 602, 148], [114, 603, 130]),
     man: free([68.6, 1.7, 268], [69.95, 1.3, 265], 26),
   },
   { park: true },
@@ -54,6 +48,9 @@ export const lightSeraphfall = scene('seraphfall', [40, 18, 180], {
   // On Hell's crust under the wing, and on the sternum: the sun is overhead, never on the screen.
   shafts: free([72, -12.3, 190], [50, -4, 170]),
   shafts_across: free([40.5, 13.7, 102], [47, 14, 125]),
+  // Beside a wing's great shadow, and under the skull down the body.
+  shafts_wing: free([20, -12.3, 170], [45, 0, 190]),
+  shafts_skull: free([40, -12.3, 215], [40, 2, 185]),
 });
 export const lightCaves = scene(
   'caves',
@@ -61,9 +58,6 @@ export const lightCaves = scene(
   {
     wide: free([-6.4, 36.6, 46.6], [10, 36.6, 53], 75),
     corner: free([4.6, 10.6, -46.2], [20, 12.4, -41], 85),
-    // In the gorge between the canyon and the clearing: down it, and back at its arch of rock.
-    shafts: free([22, 36.6, 53], [50, 41, 54], 85),
-    shafts_across: free([68, 36.6, 54], [48, 42, 54], 85),
     man: free([14.4, 21.7, 31.2], [15.55, 21.3, 28.4], 26),
   },
   { mode: 'survival' },

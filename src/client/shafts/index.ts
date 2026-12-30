@@ -1,25 +1,14 @@
 // The sun's light seen in the air, cut by the scenery (docs/GRAPHICS.md "Light shafts"): Details' Ultra alone, its own chunk, loaded
 // by render/air.ts. Marched through the sun's shadow map, which the frame has already: the beams stand in the world, hold still as the
 // camera turns and stay when the sun is off the screen, which a blur of the picture from the sun would not.
-import { rooms } from '../../shared/station';
 import type { World } from '../../shared/world';
 import type { AirFrame } from '../render/air';
 import { keptProgram } from '../render/program';
 import { POST_VERT } from '../render/shader';
 import type { Offscreen } from '../render/targets';
 import type { Target } from '../render/types';
-import { AIRS, COARSE } from './data';
-import type { Air } from './data';
-import { BLUR, LAY, MARCH } from './glsl';
-
-/** The air of the map `def`; none where its sun shows in none (AIRS), on a moon outside its station's command room. */
-export const airOf = (def: World['def']): Air | undefined => {
-  const air = AIRS[def.scenery ?? 'city'];
-  if (def.scenery !== 'moon') {
-    return air;
-  }
-  return air && def.station && { ...air, box: rooms(def.station)[1] };
-};
+import { COARSE, airOf } from './data';
+import { BLUR, LAY, marchOf } from './glsl';
 
 /** What the frame's targets lend the pass: the G-buffer, the picture to add to, and two small targets of its own. */
 interface Set {
@@ -28,7 +17,7 @@ interface Set {
   small: [Target, Target];
 }
 
-/** The pass, linked now; undefined for a map with no beam. `sun`: its colour and the way to it. */
+/** The pass, linked now; undefined where the GPU has no float target. `sun`: its colour and the way to it. */
 export const createShafts = (
   gl: WebGL2RenderingContext,
   world: World,
@@ -36,25 +25,19 @@ export const createShafts = (
   T: Offscreen,
 ) => {
   const air = airOf(world.def);
-  if (!air || !gl.getExtension('EXT_color_buffer_float')) {
+  if (!gl.getExtension('EXT_color_buffer_float')) {
     return undefined;
   }
-  const [lo, hi] = air.box ?? [
-    [-1e4, -1e4, -1e4],
-    [1e4, 1e4, 1e4],
-  ];
   const l = Math.hypot(...sun.dir);
   const epoch = () => T.resets;
   const march = keptProgram(
     gl,
     POST_VERT,
-    MARCH,
-    ['G', 'D', 'W', 'E', 'O', 'Av', 'Lo', 'Hi', 'Ar', 'Sz'],
+    marchOf(air.between),
+    ['G', 'D', 'W', 'E', 'O', 'Av', 'Ar', 'Sz'],
     epoch,
     u => {
       gl.uniform1i(u.D, 1);
-      gl.uniform3f(u.Lo, lo[0], lo[1], lo[2]);
-      gl.uniform3f(u.Hi, hi[0], hi[1], hi[2]);
       gl.uniform3f(u.O, sun.dir[0] / l, sun.dir[1] / l, sun.dir[2] / l);
       gl.uniform2f(u.Ar, air.ring, air.reach);
     },

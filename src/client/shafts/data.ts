@@ -1,7 +1,10 @@
 // The sun's light seen in the air (Details' Ultra, 2026-12-30):
 // how much of it each map's air shows, and how finely it is marched. The sun's colour and direction are the map's own
 // (WorldDef.sun, a generated variant's palette with it).
+import { rooms } from '../../shared/station';
 import type { World } from '../../shared/world';
+
+type Vec3 = readonly [number, number, number];
 
 /** The air of a map. Metres. */
 export interface Air {
@@ -21,6 +24,8 @@ export interface Air {
    * wider than the ring. The light along their edges, seen from the side over tens of metres, piles up into a smear and a halo.
    */
   between?: boolean;
+  /** The only place whose air shows them, its lower and higher corners; everywhere without one. */
+  box?: readonly [Vec3, Vec3];
 }
 
 const BEACH: Air = { power: 0.035, most: 0.2, ring: 4, reach: 40 };
@@ -29,9 +34,22 @@ const ANGEL: Air = { power: 0.17, most: 0.3, ring: 3, reach: 44, between: true }
 /** The generated ones, slabs in the open: no wide shadow. */
 const NAVE: Air = { power: 0.09, most: 0.3, ring: 4, reach: 44 };
 
-/** The air of a map that has beams (hasShafts(), render/air.ts). */
-export const airOf = ({ scenery, remains }: World['def']): Air =>
-  scenery === 'beach' ? BEACH : remains ? NAVE : ANGEL;
+/** In the command room of Tranquility's station (the user, 2026-12-30: good there); no air out on the regolith. */
+const STATION: Air = { power: 0.014, most: 0.15, ring: 5, reach: 40 };
+
+/** The air of a map; none where its sun shows in none: the city, the fort's moonlight, a moon without a station. */
+export const airOf = ({ scenery, remains, station }: World['def']): Air | undefined => {
+  switch (scenery) {
+    case 'beach':
+      return BEACH;
+    case 'seraph':
+      return remains ? NAVE : ANGEL;
+    case 'moon':
+      return station && { ...STATION, box: rooms(station)[1] };
+    default:
+      return undefined;
+  }
+};
 
 /**
  * How much the shade next to light takes back from a ray, as a share of what the light next to shade gives it: a ray that goes

@@ -14,25 +14,27 @@ const BETWEEN = `y=2.*w-y;v*=(1.-r1)*(1.-texture(D,vec4(y.xy*.5+.5,0,y.z*.5+.499
 
 /**
  * The march. G: the pixel mode's G-buffer (pixel/gbuffer.ts), its distance in z; D: the shadow maps, the sun's wide one on layer 0, seen
- * by W; Av: the view rays, right, up, forward; Ar: the ring, the reach; Sz: the target's size.
+ * by W; Av: the view rays, right, up, forward; Lo, Hi: the air's box; Ar: the ring, the reach; Sz: the target's size.
  * Each point of the ray is set against another near it, or two (`between`), at its own height, where open ground does not shade itself. That place comes from the point's rank among the
  * square's 16 rays (the additive recurrence of the plastic number), so that the square covers the disc evenly.
  * x: metres of such air, toward the sun more; y: the distance, no further than the reach.
  */
 export const marchOf = (between = false) => `#version 300 es
 precision highp float;precision highp sampler2DArrayShadow;uniform sampler2D G;uniform sampler2DArrayShadow D;uniform mat4 W;
-uniform vec3 E,O,Av[3];uniform vec2 Ar,Sz;out vec4 o;
+uniform vec3 E,O,Av[3],Lo,Hi;uniform vec2 Ar,Sz;out vec4 o;
 void main(){
 vec2 u=gl_FragCoord.xy/Sz;vec4 g=abs(texelFetch(G,ivec2(u*vec2(textureSize(G,0))),0));float far=g.w<${f(NOTHING)}?Ar.y:min(g.z,Ar.y);
-vec3 d=normalize(Av[2]+(u.x*2.-1.)*Av[0]+(u.y*2.-1.)*Av[1]);
+vec3 d=normalize(Av[2]+(u.x*2.-1.)*Av[0]+(u.y*2.-1.)*Av[1])+1e-6;
+vec3 a=(Lo-E)/d,b=(Hi-E)/d,lo=min(a,b),hi=max(a,b);float s=max(max(lo.x,lo.y),max(lo.z,0.)),e=min(min(hi.x,hi.y),min(hi.z,far));
+o=vec4(0,far,0,0);if(e<=s)return;
 ivec2 p=ivec2(gl_FragCoord.xy)&3;int r=((p.x^p.y)&1)*8+(p.y&1)*4+(((p.x^p.y)>>1)&1)*2+((p.y>>1)&1);
-vec3 c=(W*vec4(E,1)).xyz,k=(W*vec4(d,0)).xyz;float l=far/${f(STEPS)},sum=0.;
-for(int i=0;i<${STEPS};i++){float t=l*(float(i)+(float(r)+.5)/16.);vec3 w=c+k*t;
+vec3 c=(W*vec4(E,1)).xyz,k=(W*vec4(d,0)).xyz;float l=(e-s)/${f(STEPS)},sum=0.;
+for(int i=0;i<${STEPS};i++){float t=s+l*(float(i)+(float(r)+.5)/16.);vec3 w=c+k*t;
 float v=texture(D,vec4(w.xy*.5+.5,0,w.z*.5+.4996));
 vec2 h=fract(float(i*16+r)*vec2(.7548777,.5698403)+.5);h=vec2(cos(h.x*6.28319),sin(h.x*6.28319))*sqrt(.04+.96*h.y)*Ar.x;vec3 y=w+W[0].xyz*h.x+W[2].xyz*h.y;
 float r1=texture(D,vec4(y.xy*.5+.5,0,y.z*.5+.4996));${between ? BETWEEN : BESIDE}
 vec2 m=abs(w.xy);sum+=v*(1.-smoothstep(${f(1 - FADE)},1.,t/Ar.y))*(1.-smoothstep(.8,1.,max(m.x,m.y)));}
-o=vec4(max(sum,0.)*l*(1.+${f(FORWARD.more)}*pow(max(dot(d,O),0.),${f(FORWARD.exp)})),far,0,0);}`;
+o.x=max(sum,0.)*l*(1.+${f(FORWARD.more)}*pow(max(dot(d,O),0.),${f(FORWARD.exp)}));}`;
 
 /** One box blur of 4 x 4 pixels from Of, pixels unlike in distance left out: from -2, then -1, the two are centred. */
 export const BLUR = `#version 300 es

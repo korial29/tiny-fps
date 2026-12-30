@@ -1,7 +1,7 @@
 // The pixel mode's light (render/pixel/bands.ts, the soft one of 2026-12-29), one target a map: `wide` out in it,
 // `corner` a room or a lamp-lit corner, `man` a marine at 3 m with his face, from his front:
 // `npm run shots -- --target light-<map> --pixel --dpr 2`. `_turn` turns a camera slowly, for a
-// strip of frames (`--frames 12`). `shafts` and `shafts_across` of Landfall and Seraphfall are where the sun's light shows in the air (src/client/shafts/,
+// strip of frames (`--frames 12`). `shafts` and `shafts_across` of a map are where the sun's light shows in the air (src/client/shafts/,
 // `--detail ultra`, 2026-12-30): toward the sun, and across its beams with it off the screen. Never move a camera: add one
 // under a new name.
 const free = (eye, at, fov = 70) => ({ eye, at, fov });
@@ -29,6 +29,9 @@ export const lightTranquility = scene(
   {
     wide: free([68.6, 1.7, 275], [68.8, 0.8, 262]),
     corner: free([80, 1.7, 217.5], [74, 2.6, 227], 60),
+    // The station's command room, the sun through its round window: toward it, and from the foot of the stair.
+    shafts: free([106, 602, 131], [120, 604, 142]),
+    shafts_across: free([112, 602, 148], [114, 603, 130]),
     man: free([68.6, 1.7, 268], [69.95, 1.3, 265], 26),
   },
   { park: true },

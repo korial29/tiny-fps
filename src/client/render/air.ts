@@ -16,8 +16,12 @@ export interface AirFrame {
   share: number;
 }
 
-/** The maps whose air shows it, Landfall and Seraphfall with their generated ones (the user, 2026-12-30): no other fetches the chunk. */
-export const hasShafts = ({ scenery }: World['def']) => scenery === 'beach' || scenery === 'seraph';
+/**
+ * The maps whose air shows it (the user, 2026-12-30: not Highline), their generated ones with them: Landfall, Seraphfall and
+ * Tranquility in its station. No other fetches the chunk.
+ */
+export const hasShafts = ({ scenery, station }: World['def']) =>
+  scenery === 'beach' || scenery === 'seraph' || (scenery === 'moon' && !!station);
 
 export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
   let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;

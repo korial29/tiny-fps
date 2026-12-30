@@ -52,8 +52,8 @@ is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow
 
 ## Light shafts
 
-Details' Ultra shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them (the user, 2026-12-30):
-`shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
+Details' Ultra shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
+and in the command room of Tranquility's station, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
 Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
 
 - **March.** At half the resolution of High's picture (a quarter of Quality's Ultra), 28 points a ray through the sun's wide shadow

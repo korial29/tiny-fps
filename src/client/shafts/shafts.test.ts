@@ -11,11 +11,15 @@ vi.mock('./index', () => ({ createShafts: fetched }));
 const def = (d: object) => d as World['def'];
 
 describe('light shafts (2026-12-30)', () => {
-  it('are Landfall’s and Seraphfall’s alone', () => {
+  it('are Landfall’s, Seraphfall’s and the station’s, not Highline’s', () => {
     const on = [undefined, 'city', 'moon', 'beach', 'seraph', 'palace', 'fort', 'caves'].filter(
       scenery => hasShafts(def({ scenery })),
     );
     expect(on).toEqual(['beach', 'seraph']);
+    const moon = def({ scenery: 'moon', station: { hull: [80, 560, 140], deck: 600 } });
+    expect(hasShafts(moon)).toBe(true);
+    // In its command room, not out on the regolith.
+    expect(airOf(moon)?.box?.[0][1]).toBe(600);
   });
 
   it('make nothing on another map', async () => {
@@ -29,9 +33,9 @@ describe('light shafts (2026-12-30)', () => {
   });
 
   it('want shade on both sides under the angel alone, whose shadows are wide', () => {
-    expect(airOf(def({ scenery: 'seraph' })).between).toBe(true);
-    expect(airOf(def({ scenery: 'seraph', remains: {} })).between).toBeUndefined();
-    expect(airOf(def({ scenery: 'beach' })).between).toBeUndefined();
+    expect(airOf(def({ scenery: 'seraph' }))?.between).toBe(true);
+    expect(airOf(def({ scenery: 'seraph', remains: {} }))?.between).toBeUndefined();
+    expect(airOf(def({ scenery: 'beach' }))?.between).toBeUndefined();
   });
 
   it('loops a constant number of times', () => {

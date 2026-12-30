@@ -17,7 +17,7 @@ interface Set {
   small: [Target, Target];
 }
 
-/** The pass, linked now; undefined where the GPU has no float target. `sun`: its colour and the way to it. */
+/** The pass, linked now; undefined for a map with no beam or a GPU with no float target. `sun`: its colour and the way to it. */
 export const createShafts = (
   gl: WebGL2RenderingContext,
   world: World,
@@ -25,19 +25,25 @@ export const createShafts = (
   T: Offscreen,
 ) => {
   const air = airOf(world.def);
-  if (!gl.getExtension('EXT_color_buffer_float')) {
+  if (!air || !gl.getExtension('EXT_color_buffer_float')) {
     return undefined;
   }
+  const [lo, hi] = air.box ?? [
+    [-1e4, -1e4, -1e4],
+    [1e4, 1e4, 1e4],
+  ];
   const l = Math.hypot(...sun.dir);
   const epoch = () => T.resets;
   const march = keptProgram(
     gl,
     POST_VERT,
     marchOf(air.between),
-    ['G', 'D', 'W', 'E', 'O', 'Av', 'Ar', 'Sz'],
+    ['G', 'D', 'W', 'E', 'O', 'Av', 'Lo', 'Hi', 'Ar', 'Sz'],
     epoch,
     u => {
       gl.uniform1i(u.D, 1);
+      gl.uniform3f(u.Lo, lo[0], lo[1], lo[2]);
+      gl.uniform3f(u.Hi, hi[0], hi[1], hi[2]);
       gl.uniform3f(u.O, sun.dir[0] / l, sun.dir[1] / l, sun.dir[2] / l);
       gl.uniform2f(u.Ar, air.ring, air.reach);
     },

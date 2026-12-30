@@ -122,10 +122,10 @@ describe('a guard with his halberd', () => {
     }
   });
 
-  it(`goes down with his ${GUARD.hp} hp, the halberd out of his hands`, () => {
+  it(`goes down with his ${GUARD.hp.marine} hp, the halberd out of his hands`, () => {
     const { room } = caves({}, ROLE.MARINE);
     const g = enter(room, 'guard', { at: [0, 1, -8], yaw: 0, on: 'floor' }, 0)!;
-    room.harm(g, GUARD.hp);
+    room.harm(g, GUARD.hp.marine);
     expect(g.state.down).toBeGreaterThan(0);
     expect(g.state).toMatchObject({ blade: false, wield: false });
   });

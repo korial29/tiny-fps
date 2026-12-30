@@ -3,9 +3,11 @@
 // (2 bits) and whether the ship has called him (a bit), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
 // over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), the ticks since the ship's call (u16), what the eggs of the nest's wall have lost
 // (4 bits each, NO_EGG for none), then CAVES: no other section ends a frame with it at this length (the
-// infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes).
+// infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes). While their chief
+// comes at him alone (caves/chief/), a bit beside the part says so and his bytes are before these (chief.ts).
 import type { CavesWire } from '../caves/state';
 import { PART } from '../caves/types';
+import { duelAt, duelBytes, readDuel, writeDuel } from './chief';
 import type { Part } from '../caves/types';
 
 /** The eggs the bytes have room for, and the 4 bits of one there is not. */
@@ -13,18 +15,29 @@ export const EGGS_MOST = 6;
 const NO_EGG = 15;
 export const SNAP_CAVES = 17 + EGGS_MOST / 2;
 const CAVES = 0xff;
+/** In the first byte: the chief's come before. */
+const DUEL = 64;
 
 /** The bytes of Snapshot.caves: 0 in every other game. */
-export const cavesBytes = (s: CavesWire | undefined): number => (s ? SNAP_CAVES : 0);
+export const cavesBytes = (s: CavesWire | undefined): number =>
+  s ? SNAP_CAVES + duelBytes(s.chief) : 0;
 
 /** The bytes of the caves that end the frame `v`, of the `n` left there; 0 when they are none. */
-export const cavesAt = (v: DataView, n: number): number =>
-  n >= SNAP_CAVES && v.getUint8(v.byteLength - 1) === CAVES ? SNAP_CAVES : 0;
+export const cavesAt = (v: DataView, n: number): number => {
+  if (n < SNAP_CAVES || v.getUint8(v.byteLength - 1) !== CAVES) {
+    return 0;
+  }
+  const o = v.byteLength - SNAP_CAVES;
+  return SNAP_CAVES + (v.getUint8(o) & DUEL ? duelAt(v, o, n - SNAP_CAVES) : 0);
+};
 
 /** Writes Snapshot.caves at the frame's end. */
 export const writeCaves = (v: DataView, s: CavesWire): void => {
   const o = v.byteLength - SNAP_CAVES;
-  v.setUint8(o, s.part | (s.found << 3) | (+s.called << 5));
+  v.setUint8(o, s.part | (s.found << 3) | (+s.called << 5) | (s.chief ? DUEL : 0));
+  if (s.chief) {
+    writeDuel(v, o, s.chief);
+  }
   v.setUint8(o + 1, s.scene + 1);
   v.setUint16(o + 2, s.t);
   v.setUint32(o + 4, s.taken);
@@ -43,7 +56,11 @@ export const readCaves = (v: DataView): CavesWire | null => {
   const o = v.byteLength - SNAP_CAVES;
   const head = v.getUint8(o);
   const part = head & 7;
-  if (part > PART.ASCENT || head > 63) {
+  if (part > PART.ASCENT || head > 127) {
+    return null;
+  }
+  const chief = head & DUEL ? readDuel(v, o) : undefined;
+  if (chief === null) {
     return null;
   }
   return {
@@ -61,5 +78,6 @@ export const readCaves = (v: DataView): CavesWire | null => {
       { length: EGGS_MOST },
       (_, k) => (v.getUint8(o + 16 + (k >> 1)) >> (k & 1 ? 4 : 0)) & 15,
     ).filter(n => n !== NO_EGG),
+    ...(chief && { chief }),
   };
 };

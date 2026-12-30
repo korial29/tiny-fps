@@ -26,9 +26,9 @@ import { bossLine } from './logic';
 const CSS =
   `div.bb{pointer-events:none;position:absolute;left:50%;top:${BAR_TOP}px;transform:translateX(-50%);width:min(${BAR_W}px,70vw);height:auto;overflow:visible;background:none;display:grid;gap:4px;text-align:center;color:#fff;text-shadow:0 1px 2px #000c}` +
   `div.bb[hidden]{display:none}` +
-  `div.bb b{position:static;transform:none;font:900 clamp(12px,3vw,15px)/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:${GOLD}}` +
+  `div.bb b{position:static;transform:none;font:900 clamp(12px,3vw,15px)/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--bb,${GOLD})}` +
   `div.bb span{display:flex;gap:5px}` +
-  `div.bb i{position:relative;left:auto;top:auto;display:block;flex:1;width:auto;height:10px;margin:0;border-radius:2px;background:linear-gradient(90deg,${GOLD} calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
+  `div.bb i{position:relative;left:auto;top:auto;display:block;flex:1;width:auto;height:10px;margin:0;border-radius:2px;background:linear-gradient(90deg,var(--bb,${GOLD}) calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
   `div.bb.sh i{background:linear-gradient(90deg,#9fd8ff calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #bfe6ff,0 0 12px #6cc4ff}` +
   `div.bb i[hidden]{display:none}` +
   // The Jarl's claws feed his bar: it flashes red as it goes up.
@@ -72,7 +72,7 @@ export const createBossBar = (screen: HTMLElement) => {
   dull.className = 'bh sl';
   box.append(style, name, row, line);
   screen.append(dull, edge, box);
-  let shown = '';
+  let [shown, plain] = ['', ''];
   /** The points his claws had given back, and the flash of the bar for the next (two names of one animation, in turn). */
   let [fed, flash] = [0, 0];
   return {
@@ -80,6 +80,25 @@ export const createBossBar = (screen: HTMLElement) => {
     edge,
     /** The edges of a player his howl slowed. */
     dull,
+    /** One who is no boss of a capital, with a name and one bar in his own colour alone (the guards' chief: GUARD_BAR), `hp` left `of` his health; undefined hides it. */
+    alone(b: { name: string; color: string; hp: number; of: number } | undefined) {
+      const key = b ? `${b.name},${b.color},${b.hp},${b.of}` : '';
+      if (key === plain) {
+        return;
+      }
+      plain = key;
+      box.hidden = !b;
+      screen.classList.toggle('duel', !!b);
+      if (!b) {
+        box.style.removeProperty('--bb');
+        return;
+      }
+      box.style.setProperty('--bb', b.color);
+      bars.forEach((bar, k) => (bar.hidden = k > 0));
+      bars[0].style.setProperty('--f', `${Math.max(0, Math.min(1, b.hp / b.of))}`);
+      set(name, b.name);
+      set(line, '');
+    },
     /** The fight as the last snapshot told it, read by the player `you`, `slow` when the Jarl's howl has him; undefined hides the bar. */
     show(b: BossState | undefined, you?: number, nameOf?: (id: number) => string, slow = false) {
       const [held, points] = [b?.jarl?.held?.id ?? -1, b?.jarl?.fed ?? 0];

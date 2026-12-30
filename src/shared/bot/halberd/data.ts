@@ -30,16 +30,17 @@ export const APART = 40;
  * Their chief once his men are down (bot/halberd/chief.ts; the user, 2026-12-30: "the boss to beat last"). At `full` health and
  * from half of it on, `low`: the share of his attacks he follows with a swing (`chain`), a second one after it for `third`
  * of those when low, and the share he first steps back from (`feint`), for `steps` ticks. `rest`: ticks he rests after them, at
- * least and the spread, `held` while he hangs back, when a man under `shies` metres off then has him dash away;
+ * least and the spread, times `blade` before a man with one in hand, `held` while he hangs back, when a man under `shies` metres off then has him dash away;
  * `reels`: after a stumble. `follows`: metres past which he lets a man go rather
  * than follow. `closes`: as CLOSES.
  */
 export const BOSS = {
-  full: { chain: 0.35, feint: 0.2 },
-  low: { chain: 0.7, feint: 0.3 },
-  third: 0.3,
+  full: { chain: 0.25, feint: 0.2 },
+  low: { chain: 0.45, feint: 0.3 },
+  third: 0.2,
   steps: 16,
-  rest: { held: [150, 60], full: [64, 30], low: [44, 24] },
+  rest: { held: [150, 60], full: [170, 70], low: [140, 60] },
+  blade: 1.7,
   shies: 5,
   reels: 14,
   follows: 5,

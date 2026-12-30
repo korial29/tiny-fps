@@ -12,6 +12,7 @@ import type { Vec3 } from '../../mesh';
 import type { Audio, Loop } from '../audio';
 import { SOUND } from '../sounds';
 import { BLAMED, DB, DROPPED, LATE, LEAD, NEAR, SPAN, STRAY, TALL } from './data';
+import { createSpecialSounds } from './specials';
 import { HALBERD_SOUNDS, halberdSamples } from './render';
 
 /** What is remembered of a guard's attack: its ticks left, which, whether its air was heard, what cuts its sounds short. */
@@ -42,6 +43,7 @@ export const createHalberds = (
   /** The own player's id and life at the last frame. */
   let own: [id: number, life: number] | undefined;
   let takes = 0;
+  const specials = createSpecialSounds(audio);
   /** The guards whose halberd was alight at the last frame, and the hum they share. */
   const lit = new Set<number>();
   let hum: Loop | undefined;
@@ -171,6 +173,7 @@ export const createHalberds = (
       hums(quiet ? [] : armed, eye);
       if (!quiet) {
         armed.forEach(hear);
+        specials(armed);
       }
       if (me) {
         const now = life(me);

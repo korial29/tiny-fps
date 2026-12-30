@@ -43,7 +43,9 @@ export class Captain {
     }
     if (this.swung) {
       const [least, spread] = held ? BOSS.rest.held : low ? BOSS.rest.low : BOSS.rest.full;
-      this.rests = t + least + Math.floor(rnd() * spread);
+      // Longer before a man with a blade in hand, who can only hurt him from within his reach.
+      const more = foe.wield && !held ? BOSS.blade : 1;
+      this.rests = t + Math.floor(more * (least + rnd() * spread));
       [this.swung, this.left, this.feinted, this.closes] = [false, 0, false, rnd() < BOSS.closes];
     }
     if (Math.abs(foe.y - p.y) > HUNT_Y) {

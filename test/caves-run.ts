@@ -240,6 +240,7 @@ export const playCaves = (
         }
       });
     }
+    hands.duel = caves.duel;
     const i = hands.press(
       {
         me,

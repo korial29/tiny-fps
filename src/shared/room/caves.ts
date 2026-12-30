@@ -18,6 +18,7 @@ import { roused, sting, vacant, wake } from './caves/lairs';
 import { quell } from './caves/eggs';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
+import { fightOn } from './caves/specials';
 import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
 
@@ -275,6 +276,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
     // One he plays on in: `latched`.
     play(room);
   }
+  fightOn(room, players, man);
   if (man.state.down || man.state.lock) {
     return;
   }

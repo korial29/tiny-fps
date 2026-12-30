@@ -266,8 +266,8 @@ As built:
 
 ## The chief (the user, 2026-12-30)
 
-He was "too easy to beat; he should hang back and send his troops, then be the boss to beat last". No text, arrow, health bar nor
-menu tells any of it. His numbers: `CHIEF` and `WATCH` in `src/shared/caves/data.ts`, `BOSS` in `src/shared/bot/halberd/data.ts`.
+He was "too easy to beat; he should hang back and send his troops, then be the boss to beat last". No text, arrow nor
+menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `WATCH` in `src/shared/caves/data.ts`, `BOSS` in `src/shared/bot/halberd/data.ts`.
 
 - He is the first of the guards' ambush (`Ambush.chief`), marked in the roster (`PlayerInfo.chief`): the same man for the host, the page and
   whoever comes later.
@@ -276,15 +276,39 @@ menu tells any of it. His numbers: `CHIEF` and `WATCH` in `src/shared/caves/data
   there under an order (`bot/order.ts`). Who comes within his reach takes a blow, then he dashes back and goes on to the next post.
 - Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
   parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
-- His last man down, he comes: `bot/halberd/chief.ts`. 30 hp (31 is the most the wire holds), a fifth faster. He follows an
-  attack with one swing or two, or steps out of reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
+- His last man down, he comes: `bot/halberd/chief.ts`, a fifth faster. He follows an attack with a swing or two, or steps out of
+  reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
   he chains by cutting short what follows a strike (`Kit.flow`, `gun/swing.ts`). He follows nobody who stumbles.
-- His blade still turns 85 % of the shots from in front aside while he does not strike: he is hit in his attacks. He takes 0.4 of a gun's
-  harm, 0.9 of a cut's, 4 hp a hit at most. A cut makes him stumble, then not again for `firm` ticks; a parry always does, and cuts take
-  double while it lasts. A glory kill takes 3 hp or less, as on anyone.
+- A cut makes him stumble, then not again for `firm` ticks, nor in a special; a parry always does. No hit takes more than
+  4 hp (`CHIEF.most`). A glory kill takes 3 hp or less, as on anyone.
 - He has no pose of his own yet for a shot turned aside, for sending his men, nor for walking backwards on his guard.
-- `caves-report` gives the seconds with his men up and with him alone, and the deaths to each (8 seeds a class, `--from 5`): 23 s for the marine, 18 for the
-  ninja, 17 for the Hunter, 1.5, 3.0 and 0.6 deaths a run in all; before, 0.8, 0.9 and 0.5. Tougher, he costs the ninja over 4 deaths a run.
+
+### As a boss (the user, 2026-12-30: "do it like a boss with a visible health bar in yellow and special attacks")
+
+- **Health**, by the class he is met with (`CHIEF.hp`): 190 for the marine, 52 for the ninja, 200 for the Hunter. Shots hurt him as anyone, his specials included; his men's is
+  `GUARD.hp`: 6 for a gun, 5 for the ninja: six rifle balls, two wrist lasers or three cuts, against three, one and two (3 before).
+- **Bar**: the bosses' own (`hud/boss/view.ts` `alone()`), in yellow, "Captain of the Guard": from the moment he comes alone until
+  he, or the player, is down. The one exception to the level's rule of no text and no HUD.
+- **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`
+  (told below half his health), `rings` `{x, y, z, t}` and `blades` `{x, y, z, yaw, t, back}`. It is in each snapshot whole, so a page that
+  comes back has all of it (`protocol/chief.ts`: 5 bytes, 7 a ring, 10 a crescent). A player's health on the wire is still 31 at most: the chief's is here.
+- **Specials** (`chief/data.ts` for every number, `room/caves/specials.ts` for the rules), told, then an opening in which cuts and shots
+  count double. Never the same twice running, and between two of them one of his two blows, or 6 s. Ticks from the start:
+
+| Special  | Warning                                | Blow                                                                          | Below half           | Open after | Got out of by                         |
+| -------- | -------------------------------------- | ----------------------------------------------------------------------------- | -------------------- | ---------- | ------------------------------------- |
+| SLAM     | 48, crouched, then a leap of 45        | 93: a ring at 8 m/s to 16 m, 0.5 m high, 2 hp                                 | a second at 144      | 60         | a jump, a wall                        |
+| CRESCENT | 48, the aim set from 36                | 48: a flat blade at 12 m/s, 1.3 m each side, 0.55 m high, 2 hp                | a second at 96       | 48         | a step aside, a jump, a rock, a guard |
+| WHIRL    | 54, turning faster and faster in place | 54 to 204: at 4.5 m/s, 2.5 m round him, 2 hp and thrown off, once in 45 ticks | sooner after another | 90         | running off                           |
+
+- A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
+- The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
+- On the page, plain for now: `src/client/guards/specials/` (`clock.ts` runs the ticks on between two snapshots, `draw.ts` the ring and
+  the crescents), his two blows' moves (`specialOn()`, `guards/attack.ts`) and sounds (`sfx/halberd/specials.ts`) in place of ones of
+  his own. `npm run shots -- --target caves --pixel --cams evac-ring,evac-blade,evac-blade-side`.
+- `caves-report --from 5`, 8 seeds a class: all 24 runs won; the chief alone lasts 36 s for the marine, 45 for the ninja, 27 for the Hunter, his men 12; 2.0, 2.9 and
+  3.1 deaths in the clearing, 2.8, 3.3 and 3.8 with the way up to it. **Ammunition is the limit**: one life's is all he has there, and at 240 hp the
+  Hunter, at 210 the marine, runs dry and loses half his runs. More health for the chief asks for ammunition in the clearing first.
 
 ## The guards' outfit (the user, 2026-12-29)
 
@@ -414,7 +438,8 @@ groves of mushrooms `GROVES`.
 boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
 (`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
 180 degrees a second at most, no cheat. He gets out of 7 in 10 of a halberd's blows, goes round
-a guard, and with a katana parries now and then; he shoots and cuts without a pause, never runs for cover, and learns nothing from a death. Through the drowned tunnel, where the bots have no way, it swims the middle
+a guard, and with a katana parries now and then; he shoots and cuts without a pause, never runs for cover, and learns nothing from a death. Of the
+chief's specials he answers 3 in 4 (`test/caves-dodge.ts`): jumps the ring, steps out of the crescent or parries it, runs from the whirl; with a blade in hand he keeps off him until he has struck or is open. Through the drowned tunnel, where the bots have no way, it swims the middle
 (`SWUM`). It knows the way, which a newcomer does not: read its minutes as the least the
 level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
 can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps

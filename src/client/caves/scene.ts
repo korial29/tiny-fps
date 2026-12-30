@@ -10,6 +10,8 @@ import { floorAt } from '../../shared/physics/collision';
 import { KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
+import { tellDuel } from '../guards/specials/clock';
+import { drawSpecials } from '../guards/specials/draw';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
@@ -85,6 +87,7 @@ export const createStage = (caves: CavesState): Stage => {
       return out;
     },
     look(fr, now, world) {
+      tellDuel(now?.chief, fr.dt);
       const scene = now && caves.def.scenes[now.scene];
       if (!scene) {
         if (on) {
@@ -151,10 +154,12 @@ export const createStage = (caves: CavesState): Stage => {
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
       grit.draw(show);
+      drawSpecials(show.v);
     },
     destroy() {
       ac.abort();
       black.remove();
+      tellDuel(undefined, 0);
     },
   };
 };

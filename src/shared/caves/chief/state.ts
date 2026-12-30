@@ -1,0 +1,86 @@
+// The chief of the guards as he fights alone (docs/CAVES.md "The chief"): his health for the bar, the special attack he is in and
+// what it has left on the ground, as the snapshots carry them: whoever comes in the middle of it has all of it. Pure: the
+// room hits with it (room/caves/specials.ts), the page draws and sounds with it.
+import { ringLife } from '../../boss/dread/ring';
+import { cm, crosses } from '../../boss/kaze/gales';
+import { yawOff, yawOn } from '../../boss/orbs';
+import { TICK_HZ } from '../../constants/core';
+import type { Ring } from '../../types';
+import { CRESCENT, RING, SLAM, SPECIAL, WHIRL } from './data';
+
+/** A blade of light in flight, thrown from (x, y, z), a place on the ground, along `yaw`, `t` ticks ago; `back`, a parry's: it goes for him. */
+export interface Crescent extends Ring {
+  yaw: number;
+  back: boolean;
+}
+
+export interface Duel {
+  /** His health, and what he had. */
+  hp: number;
+  of: number;
+  /** SPECIAL, and the ticks since it started (data.ts has its moments); 0 out of one. */
+  act: number;
+  t: number;
+  /** Below half his health: a second ring, a second crescent. */
+  low: boolean;
+  rings: Ring[];
+  blades: Crescent[];
+}
+
+/** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since; his aim, his way, his turn, and until when his whirl spares him. */
+export const noPlan = () => ({
+  ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false },
+  ...{ aim: 0, way: 0, turned: 0, spared: 0 },
+});
+
+/** Ticks each lasts in all. */
+export const lengthOf = (act: number, low: boolean): number =>
+  act === SPECIAL.SLAM
+    ? SLAM.strike + (low ? SLAM.gap : 0) + SLAM.after
+    : act === SPECIAL.CRESCENT
+      ? CRESCENT.warn + (low ? CRESCENT.gap : 0) + CRESCENT.after
+      : act === SPECIAL.WHIRL
+        ? WHIRL.warn + WHIRL.ticks + WHIRL.after
+        : 0;
+
+/** The tick from which he is open, in each: nothing more comes. */
+export const opensAt = (act: number, low: boolean): number =>
+  lengthOf(act, low) - ([0, SLAM.after, CRESCENT.after, WHIRL.after][act] ?? 0);
+
+/** Whether he is in one and not yet open after it. */
+export const busy = (d: Pick<Duel, 'act' | 't' | 'low'> | undefined): boolean =>
+  !!d?.act && d.t < opensAt(d.act, d.low);
+
+/** The blows of the special `act`, ticks from its start: a ring or a crescent leaves at each. */
+export const blowsOf = (act: number, low: boolean): number[] => {
+  const [at, gap] =
+    act === SPECIAL.SLAM
+      ? [SLAM.strike, SLAM.gap]
+      : act === SPECIAL.CRESCENT
+        ? [CRESCENT.warn, CRESCENT.gap]
+        : [];
+  return at === undefined ? [] : low ? [at, at + gap!] : [at];
+};
+
+export const RING_TICKS = ringLife(RING);
+
+/** A place as the snapshots have it: the room plays by it too. */
+const placed = ({ x, y, z }: Omit<Ring, 't'>) => ({ x: cm(x), y: cm(y), z: cm(z), t: 0 });
+export const ringAt = (from: Omit<Ring, 't'>): Ring => placed(from);
+export const crescentAt = (from: Omit<Ring, 't'>, yaw: number, back = false): Crescent => ({
+  ...placed(from),
+  yaw: yawOff(yawOn(yaw)),
+  back,
+});
+
+/** How far a crescent is from where it was thrown, `t` ticks after (any fraction); how long it flies. */
+export const flown = (t: number, back: boolean): number =>
+  (CRESCENT.v * (back ? CRESCENT.back : 1) * t) / TICK_HZ;
+export const flightOf = (back: boolean): number =>
+  Math.ceil((CRESCENT.range * TICK_HZ) / (CRESCENT.v * (back ? CRESCENT.back : 1)));
+
+/** Whether the crescent `c` meets a body whose feet are at (x, y, z): not over it, nor aside. No wall here. */
+export const cuts = (c: Crescent, { x, y, z }: { x: number; y: number; z: number }): boolean =>
+  y < c.y + CRESCENT.h &&
+  y > c.y - RING.level &&
+  crosses(c.yaw, flown(c.t, c.back), CRESCENT.half, x - c.x, z - c.z);

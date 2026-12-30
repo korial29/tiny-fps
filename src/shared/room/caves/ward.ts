@@ -2,6 +2,8 @@
 // while he hangs back his halberd's blade turns everything aside, and once he fights nothing keeps him stumbling. Its own file
 // beside chief.ts: the room's hits read it in every match, whose bundle has no caves (host.ts).
 import { CHIEF } from '../../caves/data';
+import { busy } from '../../caves/chief/state';
+import { SPECIAL, WHIRL } from '../../caves/chief/data';
 import type { ServerText } from '../../protocol/text';
 import type { Room } from '../../room';
 import type { Player } from '../shared';
@@ -24,6 +26,17 @@ export const hangsBack = (room: Room, { info, state }: Player): boolean => {
   );
 };
 
+/** Told to all: the blow of `by` ends on the blade of `who`, or is beaten back with a `parry`. */
+export const tellFend = (room: Room, by: Player, who: Player, parry = false): void => {
+  const text = JSON.stringify({
+    t: 'fend',
+    by: by.info.id,
+    who: who.info.id,
+    ...(parry && { parry }),
+  } satisfies ServerText);
+  room.players().forEach(q => q.conn.send(text));
+};
+
 /** Whether `foe` turns a hit of `by` aside so: all are told, to see and hear it, as of a katana's block (melee.ts fend()). */
 export const turned = (room: Room, foe: Player, by: Player | undefined): boolean => {
   if (!by || !hangsBack(room, foe)) {
@@ -32,12 +45,7 @@ export const turned = (room: Room, foe: Player, by: Player | undefined): boolean
   const { chief } = room.ctf.caves!;
   if (room.ticks >= chief.told + CHIEF.tell) {
     chief.told = room.ticks;
-    const text = JSON.stringify({
-      t: 'fend',
-      by: by.info.id,
-      who: foe.info.id,
-    } satisfies ServerText);
-    room.players().forEach(q => q.conn.send(text));
+    tellFend(room, by, foe);
   }
   return true;
 };
@@ -57,9 +65,18 @@ export const opens = (room: Room, p: Player, ticks: number): void => {
   }
 };
 
-/** What a cut takes from `foe`, times itself: less from the chief, but more while he is open. */
-export const bared = (room: Room, foe: Player): number =>
-  !foe.info.chief ? 1 : room.ticks < (room.ctf.caves?.chief.open ?? 0) ? CHIEF.open : CHIEF.cuts;
+/** What a cut or a shot takes from `foe`, times itself: more from the chief while a parry has him open, or as he gets over a special of his. */
+export const bared = (room: Room, foe: Player): number => {
+  const caves = foe.info.chief ? room.ctf.caves : undefined;
+  const { duel } = caves ?? {};
+  return caves && (room.ticks < caves.chief.open || (duel?.act && !busy(duel))) ? CHIEF.open : 1;
+};
+
+/** Whether `p` is the chief in his whirl, past its warning: he goes at its pace (room/waves.ts fierce()). */
+export const whirling = (room: Room, { info }: Player): boolean => {
+  const d = info.chief ? room.ctf.caves?.duel : undefined;
+  return d?.act === SPECIAL.WHIRL && d.t >= WHIRL.warn;
+};
 
 /** Whether a cut or a shove that throws a man for `ticks` makes `foe` stumble: any but the chief, and him now and then. */
 export const sways = (room: Room, foe: Player, ticks: number): boolean => {
@@ -67,7 +84,8 @@ export const sways = (room: Room, foe: Player, ticks: number): boolean => {
   if (!foe.info.chief || !caves) {
     return true;
   }
-  if (hangsBack(room, foe) || room.ticks < caves.chief.firm) {
+  // Nor does anything stop a special of his once it is told.
+  if (hangsBack(room, foe) || busy(caves.duel) || room.ticks < caves.chief.firm) {
     return false;
   }
   steadies(room, foe, ticks);

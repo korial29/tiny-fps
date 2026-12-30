@@ -7,7 +7,6 @@ import { FLAK_LOAD } from '../flak/constants';
 import { KITS } from '../kit';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
-import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { PlayerState } from '../types';
 import { SQUAD_UNLOCKS, UNLOCKS, XP_RANKS } from './data';
 import { armorOf, hpBonus, rankOf } from './ladder';
@@ -58,7 +57,7 @@ const ARMS: Arms = {
     harpoon: (p, k) => ([p.ammo, p.mag] = [k.ammo, k.mag]),
     // One disc, in his hand: it reads 0 while carried.
     disc: p => ([p.rifle, p.clip] = [0, 0]),
-    laser: (p, k) => ([p.flak, p.shells] = [k.flak ?? -1, REPEATER_ROCKETS]),
+    laser: (p, k) => ([p.flak, p.shells] = [k.flak ?? -1, k.laserRockets ?? 0]),
     // The cannon with a full battery, its countdown stopped.
     cannon: (p, k) => ([p.rail, p.cap] = [0, k.cap]),
   },
@@ -96,7 +95,7 @@ const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = 
     harpoon: k => [['ammo', k.ammo]],
     laser: k => [
       ['flak', k.flak ?? -1],
-      ['shells', REPEATER_ROCKETS],
+      ['shells', k.laserRockets ?? 0],
     ],
   },
   xeno: {},

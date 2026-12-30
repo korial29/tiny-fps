@@ -18,7 +18,7 @@ It is full of xenomorphs, and we look for the surface."
 - Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
   weapon at the end.
 - The Hunter's second weapon is his wrist laser, in the harpoon's place, in the caves and at rank 2 (the user, 2026-12-30;
-  the harpoon comes at rank 6).
+  the harpoon comes at rank 6). It carries no rockets there: they come at rank 7.
 
 Everything else is the main session's proposal, to tune by the user's play.
 

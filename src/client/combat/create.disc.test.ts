@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { KEY } from '../../shared/types';
 import { render } from '../sfx/render';
 import { LAYERS } from '../sfx/layers';
 import { SOUND } from '../sfx/sounds';
@@ -82,4 +83,17 @@ it('times the sound on the blades: the hiss as they slide out, the ring once the
   // The lock rings on after them, and it is all over in well under a second.
   expect(rms(end + 0.05, end + 0.15)).toBeGreaterThan(0.01);
   expect(s.length / RATE).toBeLessThan(1);
+});
+
+it('clicks dry on G with the wrist laser whose rockets his rank locks (the user, 2026-12-30)', () => {
+  const { combat, ctl, ids } = setup(() => true);
+  const laser = player({ flak: 80, flaked: true, shells: 0 });
+  combat.step(laser, laser, KEY.SPECIAL);
+  expect(ids()).toEqual([]);
+  Object.assign(ctl, { rocketless: true });
+  combat.step(laser, laser, KEY.FIRE);
+  combat.step(harpoon(), harpoon(), KEY.SPECIAL);
+  expect(ids()).toEqual([]);
+  combat.step(laser, laser, KEY.SPECIAL);
+  expect(ids()).toEqual([SOUND.DRY]);
 });

@@ -14,8 +14,8 @@ export interface View {
 }
 
 export interface Combat {
-  /** One live step of the own player, its state before and after: the recoil and the kick of each shot it fired, the swish and the punch of a cut. */
-  step(a?: PlayerState, b?: PlayerState): void;
+  /** One live step of the own player, its state before and after: the recoil and the kick of each shot it fired, the swish and the punch of a cut. `keys`: the step's, for the click of an empty trigger. */
+  step(a?: PlayerState, b?: PlayerState, keys?: number): void;
   /** One frame at `now` (ms): the balls, the flashes and the sounds of what changed since the last one, and the HUD. `back`: the seconds left down by the landing's rules (play/back.ts); undefined elsewhere. */
   frame(
     v: View | undefined,

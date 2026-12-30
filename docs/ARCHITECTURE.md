@@ -61,7 +61,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   cut the keys give), `strike()` (the enemies a cut hits: reach, arc with the
   body's angular radius, heights, no brush between the chests) `knock()` (the
   way the shock throws) and `limbOf()` (the limb a finishing cut takes off)
-- `src/shared/gun.ts`: The gun: `step()` is `move()` plus the triggers, run per
+- `src/shared/gun.ts`: The gun: `step()` is `move()` plus the weapons (in `gun/`: `racks.ts`, `hands.ts`, `trigger.ts`), run per
   input by the room and the predictor (`down` moves with no keys and ends in a
   respawn, the team's rack fills the gun, `cool` and `shots`, the katana rack,
   `wield` and the `swing`; it returns what struck, `STRIKE`: none, a shot or a

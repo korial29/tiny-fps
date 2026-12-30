@@ -497,7 +497,8 @@ export const createNet = (
         st.frags.set(m.frags);
         hud.ranking(rank(ranked(st), st.frags.map), st.you.id);
       }
-      hud.magazines([kit.mag, kit.cap, kit.clip]);
+      hud.magazines([kit.mag, kit.cap, kit.clip, kit.laserRockets ?? 0]);
+      ctl.rocketless = !!kit.hunter && !kit.laserRockets;
       hud.life(kit.hp);
       [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
       // In tactics nobody comes back: no count.

@@ -219,13 +219,13 @@ describe('the vitals on the HUD', () => {
       hud.wear(BODY.MALE, { role: ROLE.HUNTER });
       vitals();
       // Five slots, his pistol on 2, the disc on 5, and no fists (the user, 2026-11-26).
-      expect(shown()).toEqual(['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc']);
-      // The harpoon in hand lights slot 3, the blades slot 1, the pistol slot 2.
-      expect(lit()).toEqual(['3 harpoon']);
+      expect(shown()).toEqual(['1 blades', '2 pistol', '4 cannon', '5 disc', '6 harpoon']);
+      // The harpoon in hand lights slot 6, the blades slot 1, the pistol slot 2.
+      expect(lit()).toEqual(['6 harpoon']);
       hud.vitals(5, 30, true, true, 7, false, 6, false, 30);
       expect(lit()).toEqual(['1 blades']);
       hud.vitals(5, 44, true, false, 7, false, 9, false, 30, false, 0, 0, false, true, 30);
-      expect(shown()).toEqual(['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc']);
+      expect(shown()).toEqual(['1 blades', '2 pistol', '4 cannon', '5 disc', '6 harpoon']);
       expect(lit()).toEqual(['2 pistol']);
       // His pistol counts as the marine's gun: its shots, and the gun's glyph, not his own.
       expect(count().textContent).toBe('9');
@@ -249,7 +249,7 @@ describe('the vitals on the HUD', () => {
       expect(shown()).toEqual(['1 blades', '2 pistol']);
       // The harpoon alone.
       hud.vitals(5, 4, true, false);
-      expect(shown()).toEqual(['1 blades', '3 harpoon']);
+      expect(shown()).toEqual(['1 blades', '6 harpoon']);
     });
 
     it('shows the Hunter’s own glyph of the weapon in hand, and none of his on a marine', () => {
@@ -270,7 +270,7 @@ describe('the vitals on the HUD', () => {
       expect(ammo().querySelectorAll('svg.h path')).toHaveLength(5);
     });
 
-    it('counts the Hunter’s wrist laser in rounds and rockets, not in shells, under his key 6', () => {
+    it('counts the Hunter’s wrist laser in rounds and rockets, not in shells, under his key 3', () => {
       hud.wear(BODY.MALE, { role: ROLE.HUNTER });
       const laser = (left: number) =>
         hud.vitals(
@@ -281,9 +281,14 @@ describe('the vitals on the HUD', () => {
       expect(ammo().querySelector('data')!.textContent).toBe('87');
       expect(ammo().querySelector('span')!.textContent).toBe('●●○\nrockets');
       expect(['h4', 's', 'e'].map(c => ammo().classList.contains(c))).toEqual([true, false, false]);
-      expect(ammo().querySelector('kbd.a')!.textContent).toBe('6 laser');
+      expect(ammo().querySelector('kbd.a')!.textContent).toBe('3 laser');
       laser(0);
       expect(ammo().classList.contains('e')).toBe(true);
+      // Under the rank of its rockets it shows none (the user, 2026-12-30).
+      hud.magazines([1, 15, 20, 0]);
+      laser(86);
+      expect(ammo().querySelector('data')!.textContent).toBe('86');
+      expect(ammo().querySelector('span')!.textContent).toBe('');
     });
 
     it('counts nothing for the Hunter’s shoulder cannon, which spends nothing and is never empty', () => {

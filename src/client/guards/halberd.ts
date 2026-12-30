@@ -21,6 +21,8 @@ const [X, Y, Z]: Vec3[] = [
 const paint = ([r, g, b]: readonly number[], layer: number) => [r, g, layer, b];
 const gold: Paint = () => paint(COLOR.gold, GILT);
 const steel: Paint = () => paint(STUFF.steel, SHINE);
+/** The axe's body, red by its lip with the light of its edge. */
+const lit: Paint = p => paint(p[0] > 0.06 ? STUFF.lit : STUFF.steel, SHINE);
 
 /** A round turned on the shaft's line by `rows` of [height, radius]. */
 const turned = (o: number[], rows: readonly number[][], n: number, of = gold) =>
@@ -82,6 +84,11 @@ const flame = (
 };
 
 const THIN = 0.0008;
+/** The middle of a blade: near, a white-hot line in the red, as a beam's; from further one glow over all of it. */
+const hot = (lod: number) => (lod > 1 ? STUFF.core : STUFF.soft);
+/** From the place `a` to `b`, `k` of the way. */
+const between = <P extends readonly number[]>(a: P, b: P, k: number) =>
+  a.map((v, d) => v + (b[d] - v) * k) as unknown as P;
 
 /** The staff: its bare lengths and its grips, all as wide; its lit rings, its butt. */
 const staff = (o: number[], lod: number, n: number) => {
@@ -111,21 +118,6 @@ const staff = (o: number[], lod: number, n: number) => {
       [STUFF.seam, STUFF.seam],
       p => [p[0], 0, p[2]],
     );
-    if (lod > 1 && y > grips[1][1]) {
-      for (const s of [-1, 1]) {
-        const c = y + s * (h + 0.004);
-        const [low, high] = [c - 0.004, c + 0.004];
-        turned(
-          o,
-          [
-            [low, r - 0.001],
-            [c, r + 0.003],
-            [high, r - 0.001],
-          ],
-          n,
-        );
-      }
-    }
   }
   turned(
     o,
@@ -163,11 +155,13 @@ const generator = (o: number[], lod: number, n: number) => {
   // Four sides, white down the middle of each broad face: the lines run up it.
   const rows = point.slice(H.cup).filter((_, i) => lod || i !== 1);
   for (let k = 0; k < 4; k++) {
-    const colors = k % 2 ? [STUFF.core, STUFF.rim] : [STUFF.rim, STUFF.core];
+    const sides = [k, (k + 1) % 4].map(c => rows.map(r => r[c]));
+    const [thin, thick] = k % 2 ? [sides[1], sides[0]] : sides;
+    const mid = thick.map((p, i) => between(p, thin[i], STUFF.wide));
     energy(
       o,
-      [k, (k + 1) % 4].map(c => rows.map(r => r[c])),
-      colors,
+      lod > 1 ? [thick, mid, thin] : [thick, thin],
+      lod > 1 ? [hot(lod), STUFF.near, STUFF.rim] : [hot(lod), STUFF.rim],
       p => [p[0], 0, p[2] * 3],
     );
   }
@@ -193,7 +187,7 @@ const blades = (o: number[], lod: number) => {
     return lines[i].map((p, j) => p.map((v, d) => v + (lines[i + 1][j][d] - v) * (row - i)));
   };
   const [from, to] = H.lip.rows;
-  sheet(o, [0, from].map(at), [H.thick, H.thick], steel);
+  sheet(o, [0, from].map(at), [H.thick, H.thick], lit);
   // Proud of the steel, shut before and behind.
   const { thick } = H.lip;
   sheet(o, [from, (from + to) / 2, to].map(at), [H.thick, thick, 0.004], gold);
@@ -201,11 +195,21 @@ const blades = (o: number[], lod: number) => {
     const seam = H.seam.map(row => at(row).slice(1, -1));
     flame(o, seam, [H.thick + 0.0006, H.thick + 0.0006], [STUFF.seam, STUFF.seam]);
   }
+  const { root, near, rim: last } = STUFF;
+  const [c, w] = H.core;
+  const beam: [Line, number, readonly number[]][] = [
+    [at(to - 0.1), 0.0045, root],
+    [at(c - w), 0.0058, near],
+    [at(c), 0.006, hot(lod)],
+    [at(c + w), 0.0058, near],
+    [rim, THIN, last],
+  ];
+  const drawn = beam.filter((_, i) => lod > 1 || i % 2 === 0);
   flame(
     o,
-    [at(to - 0.1), at(H.core), rim],
-    [0.0045, 0.006, THIN],
-    [STUFF.root, STUFF.core, STUFF.rim],
+    drawn.map(r => r[0]),
+    drawn.map(r => r[1]),
+    drawn.map(r => r[2]),
   );
   const [high, low] = H.hook;
   const middle = high.map(([x, y], i) => [(x + low[i][0]) / 2, (y + low[i][1]) / 2]);
@@ -216,11 +220,15 @@ const blades = (o: number[], lod: number) => {
     [0.004, H.thick, 0.004],
     steel,
   );
+  const claw = beak.map(l => l.slice(H.horn));
+  const flanks = [claw[0], claw[2]].map(l =>
+    claw[1].map((p, i) => between<readonly number[]>(p, l[i], STUFF.wide)),
+  );
   flame(
     o,
-    beak.map(l => l.slice(H.horn)),
-    [THIN, 0.006, THIN],
-    [STUFF.rim, STUFF.core, STUFF.rim],
+    lod > 1 ? [claw[0], flanks[0], claw[1], flanks[1], claw[2]] : claw,
+    lod > 1 ? [THIN, 0.005, 0.006, 0.005, THIN] : [THIN, 0.006, THIN],
+    lod > 1 ? [last, near, hot(lod), near, last] : [last, hot(lod), last],
   );
   // Its own lip, down its root.
   const [a, b] = [high[H.horn], low[H.horn]];

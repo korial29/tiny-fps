@@ -10,12 +10,19 @@ export const STUFF = {
   steel: [0.15, 0.155, 0.185],
   /** The staff between its grips, and the grips' own bands. */
   staff: [0.16, 0.165, 0.2],
+  /** The steel by its edge, in its light. */
+  lit: [0.27, 0.05, 0.06],
   grip: [0.05, 0.05, 0.062],
   /** The energy: at its root, at its core, at its rim; the seams and the rings lit by it. */
   root: [0.62, 0.003, 0.01],
-  core: [2.1, 0.27, 0.22],
+  /** Beside its core, and the core: white hot, for the bloom to carry (the user: "a glowing effect to strengthen the laser side"). */
+  near: [1.5, 0.05, 0.05],
+  core: [4.2, 2.1, 1.8],
+  /** From further, in the core's place; and how far the glow beside it reaches to the rim, on the point and the beak. */
+  soft: [2.1, 0.27, 0.22],
+  wide: 0.4,
   rim: [0.5, 0.001, 0.008],
-  seam: [1.1, 0.012, 0.02],
+  seam: [2, 0.12, 0.1],
 };
 
 export const HALBERD = {
@@ -26,7 +33,7 @@ export const HALBERD = {
     [0.36, 0.8],
     [0.92, 1.26],
   ],
-  /** Its lit rings, clear of the hands, between two of gold; [height, half as tall]. */
+  /** Its lit rings, clear of the hands: [height, half as tall]. */
   rings: [
     [0.2, 0.005],
     [0.86, 0.005],
@@ -101,9 +108,9 @@ export const HALBERD = {
   ],
   thick: 0.0085,
   ground: 0.018,
-  /** Its steel ends in a gold lip between these two rows, this thick, and the energy comes out of it; its core lies at this row. A lit seam in the steel, between those rows. */
+  /** Its steel ends in a gold lip between these two rows, this thick, and the energy comes out of it; its core lies at this row, its glow this far each side. A lit seam in the steel, between those rows. */
   lip: { rows: [2.35, 2.95], thick: 0.013 },
-  core: 4.1,
+  core: [3.95, 0.42],
   seam: [1.35, 1.62],
   /** The beak behind: its upper line and its lower, from the socket to its tip; steel, then energy from its place `horn` on. */
   hook: [

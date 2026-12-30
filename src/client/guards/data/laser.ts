@@ -23,6 +23,21 @@ export const LASER = {
     [11.7, -0.23],
   ],
   moves: 0.13,
+  /**
+   * Out of a dead guard's hands it fails: how much of its light is left, seconds after, [when, how much]: it catches twice
+   * and is gone as the sound of it is (OFF in sfx/halberd/data.ts). Its lit seams and rings are dark under `seams`.
+   */
+  fails: [
+    [0, 1],
+    [0.2, 0.85],
+    [0.26, 0.12],
+    [0.3, 0.8],
+    [0.48, 0.55],
+    [0.53, 0.08],
+    [0.57, 0.5],
+    [0.95, 0],
+  ],
+  seams: 0.25,
   /** The rows of the axe (axeRows() in halberd.ts, 6 its edge) its body has, how thick on each (half) and where each lies from root to edge. */
   rows: [
     [2.85, 0.0045, 0],

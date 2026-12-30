@@ -15,6 +15,8 @@ export const STUFF = {
   grip: [0.05, 0.05, 0.062],
   /** The seams and the rings lit by the energy; its blades' own colours: data/laser.ts. */
   seam: [2, 0.12, 0.1],
+  /** The same gone out. */
+  spent: [0.035, 0.012, 0.014],
 };
 
 export const HALBERD = {

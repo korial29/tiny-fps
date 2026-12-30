@@ -19,14 +19,15 @@ import { arms } from '../weapons/kit';
 import { poled } from './attack';
 import { cellsAt, cloth, sewn } from './cloth';
 import { CLOTHS } from './data/cloth';
+import { LASER } from './data/laser';
 import { PAULDRON } from './data/limbs';
 import { COLOR, LOOKS, RANKED } from './data/look';
 import type { Look } from './data/look';
 import { bear } from './bearing';
 import { lies } from './drop';
-import { halberd, inFist, inHand } from './halberd';
+import { halberd, inFist, inHand, spent } from './halberd';
 import { helmet } from './helmet';
-import { light } from './laser/lit';
+import { light, powerAt } from './laser/lit';
 import {
   bracer,
   elbow,
@@ -131,12 +132,14 @@ const pieceOf = (p: Part, look: Look, lod: number): number[] => {
   }
   return v;
 };
-const poles = new Map<number, number[]>();
-/** The halberd's vertices at `lod`, made the first time one is held. */
-const poleOf = (lod: number): number[] => {
-  let v = poles.get(lod);
+const poles = new Map<string, number[]>();
+const POLES = ['halberd', 'halberd out'] as const;
+/** The halberd's vertices at `lod`, lit or gone out, made the first time one is held. */
+const poleOf = (key: (typeof POLES)[number], lod: number): number[] => {
+  let v = poles.get(`${key} ${lod}`);
   if (!v) {
-    poles.set(lod, (v = halberd(lod)));
+    v = key === 'halberd' ? halberd(lod) : spent(poleOf('halberd', lod));
+    poles.set(`${key} ${lod}`, v);
   }
   return v;
 };
@@ -175,9 +178,12 @@ const draw = (d: Dress, sink: number): void => {
       : b?.loose && lies(b.loose, Math.max(0, sink - 0.2));
   if (where) {
     const [at, q] = where;
-    rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
+    // Let go of, it fails; in his hands again, it is lit.
+    const power = told || poled(r.p) || !b?.loose ? 1 : powerAt(b.loose.t);
+    const key = POLES[+(power < LASER.seams)];
+    rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.
-    light(at, q, 1 - k);
+    light(at, q, power * (1 - k));
   }
   for (const H of CLOTHS[look.key]) {
     cloth(out, H, s, r, lod, sink);
@@ -198,8 +204,10 @@ const steps = (helmets: boolean, armor: boolean): Step[] => [
     ),
   ),
   ...LODS.map(lod => () => {
-    const v = poleOf(lod);
-    mesh(`halberd ${lod}`, o => arms.placeHunterPart(o, v, ORIGIN, ID));
+    for (const key of POLES) {
+      const v = poleOf(key, lod);
+      mesh(`${key} ${lod}`, o => arms.placeHunterPart(o, v, ORIGIN, ID));
+    }
   }),
   ...[MANNEQUIN, CHIEF_MANNEQUIN].flatMap(id =>
     arms.fitting(id, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),

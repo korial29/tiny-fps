@@ -1,7 +1,7 @@
 // The guards' halberd (data/halberd.ts): its mesh round its own line, from the butt up, its blade out along +x, steel and lit seams, its blades of energy apart (laser/); and
 // where it is in the hand that holds it. Drawn for those state.ts gives one: nobody in a match yet (#1225, lot 3).
 import { C0, FIST, S0 } from '../body/reach';
-import { GILT, SHINE, unit } from '../mesh';
+import { GILT, SHINE, STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -214,6 +214,19 @@ export const halberd = (lod: number): number[] => {
   staff(o, lod, n);
   generator(o, lod, n);
   blades(o, lod);
+  return o;
+};
+
+/** The halberd `v` gone out: its seams and rings dark, no light on the steel by its edge. */
+export const spent = (v: readonly number[]): number[] => {
+  const o = [...v];
+  for (let i = 0; i < o.length; i += STRIDE) {
+    const seam = o[i + 8] === -2;
+    if (seam || (o[i + 6] === STUFF.lit[0] && o[i + 7] === STUFF.lit[1])) {
+      const [r, g, b] = seam ? STUFF.spent : STUFF.steel;
+      [o[i + 6], o[i + 7], o[i + 8], o[i + 9]] = [r, g, seam ? -1 : SHINE, b];
+    }
+  }
   return o;
 };
 

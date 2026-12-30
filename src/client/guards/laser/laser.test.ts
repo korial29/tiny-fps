@@ -4,7 +4,9 @@ import { ROOFTOPS } from '../../../shared/map';
 import { build } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { HALBERD } from '../data/halberd';
-import { light, lit } from './lit';
+import { OFF } from '../../sfx/halberd/data';
+import { halberd, spent } from '../halberd';
+import { light, lit, powerAt } from './lit';
 import { createLasers } from './pass';
 import { FLOATS, bodies, cores } from './shape';
 
@@ -88,5 +90,32 @@ describe('their pass', () => {
       light([i, 0, 0], IDLE, 1);
     }
     expect(lit.n).toBe(lit.all.length);
+  });
+});
+
+describe('a halberd let go of', () => {
+  it('catches and goes out with its sound, for good', () => {
+    const { vol } = OFF.buzz![0];
+    const [end] = vol.at(-1)!;
+    expect(powerAt(0)).toBe(1);
+    expect(powerAt(end - 0.02)).toBeGreaterThan(0);
+    for (const t of [end, end + 0.01, 60]) {
+      expect(powerAt(t)).toBe(0);
+    }
+    // Where the sound drops out, between two louder places, so does the light.
+    const dips = vol.filter(([, v], i) => v < vol[i - 1]?.[1] && v < vol[i + 1]?.[1]);
+    expect(dips).toHaveLength(2);
+    for (const [t] of dips) {
+      expect(powerAt(t)).toBeLessThan(0.2);
+      expect(powerAt(t + 0.04)).toBeGreaterThan(0.45);
+    }
+  });
+
+  it('has nothing left that glows, and the same shape', () => {
+    const on = halberd(3);
+    const out = spent(on);
+    expect(on.some((v, i) => i % 10 === 8 && v === -2)).toBe(true);
+    expect(out.some((v, i) => i % 10 === 8 && v === -2)).toBe(false);
+    expect(out.filter((_, i) => i % 10 < 6)).toEqual(on.filter((_, i) => i % 10 < 6));
   });
 });

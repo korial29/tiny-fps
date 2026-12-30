@@ -31,6 +31,8 @@ export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]
 
 /** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
 export const HEAL = 6;
+/** And one of those that come back in the guards' arena: under half his health, not a fight's worth. */
+export const SUPPLY_HEAL = 3;
 /**
  * Ticks after which a pack of the guards' arena is back (the user, 2026-12-30: "put ammunition and health in this arena"): nobody
  * runs dry for good there, nor stands by one to live on it.
@@ -50,16 +52,15 @@ export const BROOD_UP = 5;
 /**
  * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
  * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
- * death each time). The marine's rifle holds off two; the Hunter, then with a blade and a slow harpoon, takes them one by one.
- * Of the guards, three and their chief behind them (2026-12-30).
+ * death each time). The marine's rifle holds off two; the Hunter, who had a blade and a slow harpoon at the time, took them one by one.
  */
-type AtOnce = Readonly<Record<Ambush['kind'], number>>;
+type AtOnce = Readonly<Record<Exclude<Ambush['kind'], 'guard'>, number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
-  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 4 },
-  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 4 },
-  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 4 },
+  marine: { xeno: 2, crawler: 3, zombie: 2 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2 },
   // Nobody plays one here (FIND_ARMS).
-  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 4 },
+  xeno: { xeno: 2, crawler: 3, zombie: 2 },
 };
 
 /** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
@@ -86,13 +87,13 @@ export const GUARD: { hp: Readonly<Record<ClassKey, number>>; name: string } & P
  */
 export const CHIEF = {
   /** His health, by the class he is met with, so that he lasts as long for each: 255 at most on the wire (protocol/chief.ts). */
-  hp: { marine: 190, ninja: 52, hunter: 200, xeno: 52 } as Readonly<Record<ClassKey, number>>,
+  hp: { marine: 240, ninja: 130, hunter: 255, xeno: 130 } as Readonly<Record<ClassKey, number>>,
   /** What a cut or a shot takes from him, times itself, while a parry has him stumble or he gets over a special attack. */
   open: 2,
   /** The most one hit takes from him: no charged shot nor cut ends him in one go. */
   most: 4,
   /** How much faster than his men he goes. */
-  pace: 1.2,
+  pace: 1.35,
   /** Ticks after a strike from which he may start the next attack (Kit.flow): his men finish theirs, 27 or 33 ticks. */
   flow: 12,
   /** Ticks after a stumble during which no cut nor shove makes him stumble again: only a parry does. */
@@ -102,11 +103,22 @@ export const CHIEF = {
 };
 
 /**
- * How he and his men keep to their arena (room/caves/chief.ts), as shares of the way from its centre to its edge: he and they
- * go no further than `edge`; when the player is outside, his men wait for him on `line`, `apart` radians from each other; a
- * special attack starts within `home` of the centre, or when it is long overdue (chief/data.ts EVERY.most).
+ * How he and his men keep to their arena (room/caves/), as shares of the way from its centre to its edge: they go no further than
+ * `edge`, and nothing takes them past `hard`; they turn to a player nearer than `heed`; when he is outside, those who fight wait for
+ * him on `line`, `apart` radians from each other; the chief starts a special attack within `home` of the centre, or
+ * anywhere when it is long overdue (chief/data.ts EVERY.most). `back`: metres from the centre at which he is
+ * back there between two attacks. `near`: metres within which one who stands by joins the fight.
  */
-export const KEEPS = { edge: 0.92, line: 0.72, apart: 0.3, home: 0.4 };
+export const KEEPS = {
+  edge: 0.92,
+  hard: 0.95,
+  heed: 1.4,
+  line: 0.72,
+  apart: 0.3,
+  home: 0.4,
+  back: 1.5,
+  near: 4,
+};
 
 /** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
 export const chiefKit = (

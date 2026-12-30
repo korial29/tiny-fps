@@ -4,7 +4,7 @@ import { within } from '../gun/maths';
 import type { Kit } from '../kit';
 import { arm, classOf, refill } from '../rank';
 import type { PlayerState } from '../types';
-import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL } from './data';
+import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL, SUPPLY_HEAL } from './data';
 import type { WeaponFind } from './data';
 import { has, inZone, plus, shut } from './state';
 import type { CavesState } from './state';
@@ -14,14 +14,14 @@ const give = (p: PlayerState, kit: Kit, kind: WeaponFind): void =>
   arm(p, kit, FIND_ARMS[classOf(kit)][kind]);
 
 /** A pack's worth, when he lacks it: whether it was taken. */
-const pack = (p: PlayerState, kit: Kit, kind: Find['kind']): boolean => {
+const pack = (p: PlayerState, kit: Kit, kind: Find['kind'], heal = HEAL): boolean => {
   if (kind === 'ammo') {
     return refill(p, { ...kit, rank: FOUND_RANK });
   }
   if (p.hp >= kit.hp) {
     return false;
   }
-  p.hp = Math.min(kit.hp, p.hp + HEAL);
+  p.hp = Math.min(kit.hp, p.hp + heal);
   return true;
 };
 
@@ -30,7 +30,7 @@ const restock = (p: PlayerState, s: CavesState, kit: Kit): void => {
   s.def.supplies?.forEach(({ kind, at }, i) => {
     if (s.gone[i] > 0) {
       s.gone[i]--;
-    } else if (within(p, at, FIND_R) && pack(p, kit, kind)) {
+    } else if (within(p, at, FIND_R) && pack(p, kit, kind, SUPPLY_HEAL)) {
       s.gone[i] = BACK_IN[kind];
     }
   });

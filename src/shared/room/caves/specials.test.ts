@@ -298,7 +298,7 @@ describe('the whirl', () => {
   it('leaves him out of breath, on the spot, and open to twice a cut', () => {
     const f = starts(SPIN, { role: ROLE.NINJA }, [0, 0], [0, 12]);
     const { room, man, chief, duel } = f;
-    while (duel.t < WHIRL.warn + WHIRL.ticks + 15) {
+    for (let k = 0; k < 400 && duel.t < WHIRL.warn + WHIRL.ticks + 15; k++) {
       act(room, man, runs(duel.t));
     }
     const { x, z } = chief.state;
@@ -314,7 +314,7 @@ describe('the whirl', () => {
     expect(cut()).toBe(CUTS[CUT.LEFT].hp * CHIEF.open);
     chief.state.stun = 0;
     place(man, x, z + 14);
-    while (duel.act) {
+    for (let k = 0; k < 400 && duel.act; k++) {
       act(room, man);
     }
     expect(Math.hypot(chief.state.x - x, chief.state.z - z)).toBeLessThan(3);
@@ -322,7 +322,7 @@ describe('the whirl', () => {
 
   it('is stopped by nothing meanwhile, while a shot takes from him what it takes from anyone', () => {
     const f = starts(SPIN, {}, [0, 0], [0, 12]);
-    while (f.duel.t < WHIRL.warn + 30) {
+    for (let k = 0; k < 400 && f.duel.t < WHIRL.warn + 30; k++) {
       act(f.room, f.man);
     }
     const { hp } = f.chief.state;
@@ -337,12 +337,12 @@ describe('the whirl', () => {
 const shot = (room: Room, man: Player, chief: Player) => room.shot(chief, 1, man, 0, -1);
 
 describe('the men and he, by the class met', () => {
-  it('take one hit more than they did, and he no less than 13 of the hardest', () => {
-    // Hits of the weapon each class has in hand there: the rifle's ball, a cut across, the wrist laser. 3 hp before (2026-12-30).
+  it('take three times the hits or more they first did, and he no less than 13 of the hardest', () => {
+    // Hits of the weapon each class has in hand there: the rifle's ball, a cut across, the wrist laser. 3 hp at first, then 6 and 5 (2026-12-30).
     for (const [cls, hp, before, now] of [
-      ['marine', 1, 3, 6],
-      ['ninja', CUTS[CUT.LEFT].hp, 2, 3],
-      ['hunter', HUNTER_LASER_HP, 1, 2],
+      ['marine', 1, 3, 12],
+      ['ninja', CUTS[CUT.LEFT].hp, 2, 6],
+      ['hunter', HUNTER_LASER_HP, 1, 5],
     ] as const) {
       expect(Math.ceil(3 / hp)).toBe(before);
       expect(Math.ceil(GUARD.hp[cls] / hp)).toBe(now);

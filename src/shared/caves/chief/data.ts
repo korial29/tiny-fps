@@ -15,7 +15,7 @@ export const SPECIAL = { NONE: 0, SLAM: 1, CRESCENT: 2, WHIRL: 3 } as const;
  * `strike`: a ring runs out from him, to be jumped. Below half his health he strikes again `gap` later. Then `after` open.
  */
 export const SLAM = {
-  ...{ warn: secs(0.8), strike: secs(1.55), gap: secs(0.85), after: secs(1), far: 13, hit: 2 },
+  ...{ warn: secs(0.8), strike: secs(1.55), gap: secs(0.85), after: secs(1), far: 13, hit: 3 },
 };
 /** Its ring: a jump is over it for half a second, and it passes in a tenth. */
 export const RING: Wave = { from: 0.4, range: 16, pace: 8, h: 0.5, half: 0.4, level: 1.5 };
@@ -27,7 +27,7 @@ export const RING: Wave = { from: 0.4, range: 16, pace: 8, h: 0.5, half: 0.4, le
  */
 export const CRESCENT = {
   ...{ warn: secs(0.8), set: secs(0.6), gap: secs(0.8), after: secs(0.8), near: 6, far: 24 },
-  ...{ v: 12, range: 28, half: 1.3, h: 0.55, hit: 2 },
+  ...{ v: 12, range: 28, half: 1.3, h: 0.55, hit: 3 },
   ...{ back: 1.6, returned: 4 },
 };
 
@@ -42,4 +42,4 @@ export const WHIRL = {
 };
 
 /** Ticks between two of them, at least and the spread, at full health and from half of it on; one of the two blows comes between, or `most` have gone by. */
-export const EVERY = { full: [220, 70], low: [170, 60], most: secs(6), first: secs(1.2) } as const;
+export const EVERY = { full: [100, 50], low: [70, 40], most: secs(6), first: secs(1.2) } as const;

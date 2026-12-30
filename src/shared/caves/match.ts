@@ -10,20 +10,18 @@ import { BLOWS } from '../weak/data';
 import { setWeak } from '../weak';
 import type { World } from '../world';
 import { PART } from './types';
-import type { Part } from './types';
+import type { Part, Vec3 } from './types';
 
 /** An ambush under way: how many it has sent, and the tick the next may come. */
 export interface Run {
   on: boolean;
   sent: number;
   next: number;
-  /** It starts in this very tick: those who come now were there (Ambush.later). */
-  fresh: boolean;
   /** Its lairs whose one waits there already, a bit each. */
   early: number;
 }
 
-const idle = (): Run => ({ on: false, sent: 0, next: 0, fresh: false, early: 0 });
+const idle = (): Run => ({ on: false, sent: 0, next: 0, early: 0 });
 
 export class Caves {
   /** How far he is: the world's own (World.caves). */
@@ -36,7 +34,10 @@ export class Caves {
   public runs: Run[] = [];
   /** The ambush each of the brood came with, by id. */
   public owner = new Map<number, number>();
-  /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), by id. */
+  /** The place each of the guards has on their ground, and those who have joined the fight on it, by id: undefined before it starts (room/caves/guards.ts). */
+  public posts = new Map<number, Vec3>();
+  public joined?: Set<number>;
+  /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), or in the plain, by id. */
   public waiting = new Set<number>();
   /** Since when each of the brood is out of his sight, a tick, by id (room/caves/lost.ts). */
   public lost = new Map<number, number>();
@@ -104,6 +105,8 @@ export class Caves {
   public forget(): void {
     this.owner.clear();
     this.waiting.clear();
+    this.posts.clear();
+    this.joined = undefined;
     this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
     this.chief = { firm: 0, open: 0, told: 0 };

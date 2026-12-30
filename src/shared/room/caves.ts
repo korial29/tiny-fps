@@ -13,7 +13,8 @@ import { isZombie } from '../survival/crawler/kits';
 import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
-import { alive, broodOf, enter, spare } from './caves/body';
+import { alive, broodOf, dismiss, enter, spare } from './caves/body';
+import { muster, pen } from './caves/guards';
 import { roused, sting, vacant, wake } from './caves/lairs';
 import { quell } from './caves/eggs';
 import { stray } from './caves/lost';
@@ -101,14 +102,6 @@ export const waits = (room: Room): boolean => {
   return !room.ctf.survived;
 };
 
-const dismiss = (room: Room, out: readonly Player[]): void => {
-  for (const p of out) {
-    room.peers.delete(p.conn);
-    room.ctf.leave(p.info.id);
-    room.freed.add(p.info.id);
-  }
-};
-
 /** The room's bots when someone joins or leaves, or a match starts (Room.fill()): none but an ambush's. */
 export const tend = (room: Room): void => {
   const caves = room.ctf.caves!;
@@ -136,9 +129,8 @@ const recall = (room: Room, man: Player): void => {
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
-  const { kind, lairs, later, chief } = caves.state.def.ambushes[i];
-  const from = later && !caves.runs[i].fresh ? later : lairs;
-  const p = enter(room, kind, from[k % from.length], k, chief && k === 0);
+  const { kind, lairs } = caves.state.def.ambushes[i];
+  const p = enter(room, kind, lairs[k % lairs.length], k);
   if (p) {
     caves.owner.set(p.info.id, i);
   }
@@ -148,20 +140,6 @@ const bring = (room: Room, i: number, k: number): Player | undefined => {
 /** Whether each scene of `kind` has been played, none there included. */
 const told = ({ state, played }: Caves, kind: SceneDef['kind']): boolean =>
   state.def.scenes.every((s, i) => s.kind !== kind || has(played, i));
-
-/** Whether the next of ambush `i` may come: any, or the first of a lot once those of the last are down, but for their chief. */
-const calls = (room: Room, i: number): boolean => {
-  const { state, runs, owner } = room.ctf.caves!;
-  const { sent } = runs[i];
-  let first = 0;
-  for (const n of state.def.ambushes[i].lots ?? []) {
-    if (first && sent === first) {
-      return !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p) && !p.info.chief);
-    }
-    first += n;
-  }
-  return true;
-};
 
 /** The ambushes whose zone he steps into start, those under way send their next, and one all dead is over. */
 const spring = (room: Room, man: PlayerState): void => {
@@ -173,10 +151,12 @@ const spring = (room: Room, man: PlayerState): void => {
     if (has(state.done, i)) {
       return;
     }
-    // The guards wait for their scene.
-    const due = a.kind !== 'guard' || told(caves, 'threat');
-    if (!run.on && due && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
-      Object.assign(run, { on: true, sent: 0, next: room.ticks, fresh: true });
+    if (a.kind === 'guard') {
+      came = muster(room, i, man, told(caves, 'threat')) || came;
+      return;
+    }
+    if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
+      Object.assign(run, { on: true, sent: 0, next: room.ticks });
     }
     if (!run.on) {
       const k = a.part <= state.part ? vacant(caves, i, man) : -1;
@@ -190,7 +170,7 @@ const spring = (room: Room, man: PlayerState): void => {
       }
       return;
     }
-    while (run.sent < a.count && room.ticks >= run.next && calls(room, i) && spare(room, a.kind)) {
+    while (run.sent < a.count && room.ticks >= run.next && spare(room, a.kind)) {
       // One that waits there is in already: it leaves its lair in its turn, if a shot has not brought it out.
       if (has(run.early, run.sent)) {
         wake(caves, i);
@@ -203,7 +183,6 @@ const spring = (room: Room, man: PlayerState): void => {
       run.next = room.ticks + Math.round(a.every * TICK_HZ);
       run.sent++;
     }
-    run.fresh = false;
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
     }
@@ -265,6 +244,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   }
   comes(room.world);
   warn(room, players);
+  pen(room);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
     recall(room, man);

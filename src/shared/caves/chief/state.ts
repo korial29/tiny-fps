@@ -27,11 +27,19 @@ export interface Duel {
   blades: Crescent[];
 }
 
-/** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since; his aim, his way, his turn, and until when his whirl spares him. */
+/** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since and is on his way back to his place; his aim, his way, his turn, and until when his whirl spares him. */
 export const noPlan = () => ({
-  ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false },
+  ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false, away: false },
   ...{ aim: 0, way: 0, turned: 0, spared: 0 },
 });
+
+/** The specials that reach a man `far` metres off, never the `last` one again: none at times. */
+export const choices = (last: number, far: number): number[] =>
+  [
+    far <= SLAM.far && SPECIAL.SLAM,
+    far >= CRESCENT.near && far <= CRESCENT.far && SPECIAL.CRESCENT,
+    far <= WHIRL.far && SPECIAL.WHIRL,
+  ].filter((k): k is 1 | 2 | 3 => !!k && k !== last);
 
 /** Ticks each lasts in all. */
 export const lengthOf = (act: number, low: boolean): number =>

@@ -91,7 +91,7 @@ import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
-import caves, { foes as cavesFoes } from './caves.mjs';
+import caves, { foes as cavesFoes, plain as cavesPlain } from './caves.mjs';
 import cavesHang from './caves-hang.mjs';
 import cavesScenes from './caves-scenes.mjs';
 import xenoHang from './xeno-hang.mjs';
@@ -302,6 +302,7 @@ export const TARGETS = {
   // The caves, the conquest's first level (docs/CAVES.md).
   caves,
   'caves-foes': cavesFoes,
+  'caves-plain': cavesPlain,
   // Its brood under the rock.
   'caves-hang': cavesHang,
   // Its two scenes (src/client/caves/cast/).

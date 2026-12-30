@@ -10,6 +10,7 @@ import { CRESCENT, EVERY, RING, SLAM, SPECIAL, WHIRL } from '../../caves/chief/d
 import {
   RING_TICKS,
   blowsOf,
+  choices,
   crescentAt,
   cuts,
   flightOf,
@@ -32,7 +33,7 @@ import type { PlayerState, Ring } from '../../types';
 import { hidden, ray } from '../../world';
 import { apart, sees, throwOff } from '../boss/body';
 import type { Player } from '../shared';
-import { due } from './chief';
+import { due, open } from './chief';
 import { hangsBack, opens, outside, tellFend } from './ward';
 
 /** Metres over the ground a ring and a crescent are stopped at: a rock as high shelters. */
@@ -175,13 +176,9 @@ const goes = (room: Room, d: Duel, p: Player, man: Player): void => {
   }
 };
 
-/** The special he starts at a man `far` metres off: never the last one again. */
+/** The special he starts at a man `far` metres off. */
 const pick = (room: Room, last: number, far: number): number => {
-  const may = [
-    far <= SLAM.far && SPECIAL.SLAM,
-    far >= CRESCENT.near && far <= CRESCENT.far && SPECIAL.CRESCENT,
-    far <= WHIRL.far && SPECIAL.WHIRL,
-  ].filter((k): k is 1 | 2 | 3 => !!k && k !== last);
+  const may = choices(last, far);
   return may[Math.floor(hash(room.ticks, last, 72) * may.length)] ?? SPECIAL.NONE;
 };
 
@@ -247,17 +244,14 @@ export const fightOn = (room: Room, players: readonly Player[], man: Player): vo
     const late = room.ticks >= plan.next && room.ticks >= plan.ended + EVERY.most;
     // From his place, and at one who is on his ground.
     const placed = !arena || outward(arena, p.state) < KEEPS.home;
-    // Not from a rock over him, whence no jump would clear the ring.
-    const level = p.state.y < man.state.y + RING.h;
     if (
       (late || (due(room) && placed)) &&
       !outside(room, p, man) &&
-      level &&
       !swing &&
       !stun &&
       ground &&
       mode === MODE.GROUND &&
-      sees(room, p.state, man.state)
+      open(room, p, man)
     ) {
       d.act = pick(room, plan.last, apart(p.state, man.state));
       if (d.act) {

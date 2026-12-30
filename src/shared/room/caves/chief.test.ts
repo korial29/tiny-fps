@@ -2,22 +2,26 @@
 // troops, then be the boss to beat last").
 import { describe, expect, it } from 'vitest';
 import { act, die } from '../../../../test/caves';
-import { alone, chiefOf, clearing, gap, guards, men, place } from '../../../../test/caves-chief';
-import { input, peer, roster } from '../../../../test/room';
+import {
+  alone,
+  arena,
+  chiefOf,
+  clearing,
+  gap,
+  guards,
+  men,
+  place,
+} from '../../../../test/caves-chief';
+import { roster } from '../../../../test/room';
+import type { peer } from '../../../../test/room';
 import { CHIEF, GUARD } from '../../caves/data';
-import { CAVES } from '../../caves/level';
-import { GLADE } from '../../caves/outside.data';
-import { PART } from '../../caves/types';
 import { CUTS, GUARD_PARRY } from '../../constants/blade';
 import { NADE_HP } from '../../constants/guns';
 import { ATTACK, since } from '../../halberd';
 import { ATTACKS } from '../../halberd/data';
 import { ROLE } from '../../kit';
 import { launch } from '../../plasma';
-import { Room } from '../../room';
-import { CUT, KEY, NOBODY } from '../../types';
-import { postFor } from './chief';
-import { readyCaves } from './ready';
+import { CUT, NOBODY } from '../../types';
 import { hangsBack } from './ward';
 
 const fends = (conn: ReturnType<typeof peer>, from = 0) =>
@@ -34,7 +38,6 @@ describe('their chief is known to the room', () => {
     expect(told()).toEqual([id]);
     men(room).forEach(g => room.harm(g, Infinity));
     act(room, man);
-    expect(men(room)).toHaveLength(3);
     // Whoever comes later is told of the same one.
     expect(told()).toEqual([id]);
     die(room, man);
@@ -46,105 +49,76 @@ describe('their chief is known to the room', () => {
 });
 
 describe('his men first', () => {
-  it('sends the next three once the first two are down, not before', () => {
+  it('two attack, the other three stand round him till those are down', () => {
     const { room, man } = clearing();
-    const [a, b] = men(room);
-    expect(men(room)).toHaveLength(2);
+    const [a, b, ...rest] = men(room);
+    expect(rest).toHaveLength(3);
+    const was = rest.map(g => [g.state.x, g.state.z]);
+    place(man, 0, 12);
+    for (let k = 0; k < 200; k++) {
+      act(room, man);
+      man.state.hp = 8;
+    }
+    // They are at him, the others where they were, their faces to him.
+    expect(Math.max(gap(a.state, man.state), gap(b.state, man.state))).toBeLessThan(8);
+    rest.forEach((g, i) => {
+      expect(Math.hypot(g.state.x - was[i][0], g.state.z - was[i][1])).toBeLessThan(0.3);
+      const to = Math.atan2(g.state.x - man.state.x, g.state.z - man.state.z);
+      expect(Math.cos(to - g.state.yaw)).toBeGreaterThan(0.95);
+    });
     room.harm(a, Infinity);
     act(room, man);
     act(room, man);
-    expect(men(room)).toHaveLength(1);
-    expect(hangsBack(room, chiefOf(room))).toBe(true);
+    expect(room.ctf.caves!.joined!.has(rest[0].info.id)).toBe(false);
     room.harm(b, Infinity);
     act(room, man);
-    expect(men(room)).toHaveLength(3);
-    expect(men(room).every(g => g.state.x > 30)).toBe(true);
-    men(room).forEach(g => room.harm(g, Infinity));
+    rest.forEach(g => expect(room.ctf.caves!.joined!.has(g.info.id)).toBe(true));
+    expect(hangsBack(room, chiefOf(room))).toBe(true);
+    rest.forEach(g => room.harm(g, Infinity));
     act(room, man);
-    expect(men(room)).toHaveLength(0);
     expect(hangsBack(room, chiefOf(room))).toBe(false);
+  });
+
+  it('one of them hurt, or whom he comes to, joins at once', () => {
+    const { room, man } = clearing();
+    const [, , c, d, e] = men(room);
+    room.harm(c, 1, man);
+    act(room, man);
+    const { joined } = room.ctf.caves!;
+    expect([c, d, e].map(g => joined!.has(g.info.id))).toEqual([true, false, false]);
+    place(man, d.state.x, d.state.z + 3);
+    act(room, man);
+    expect(joined!.has(d.info.id)).toBe(true);
   });
 });
 
-describe('he hangs back while one of them stands', () => {
-  const POSTS = [
-    [0, 1, -20],
-    [20, 1, 0],
-    [-20, 1, 0],
-  ] as [number, number, number][];
-
-  it('at the furthest back of his posts, but not past the player, and leaves one he comes near', () => {
-    expect(postFor(POSTS, { x: 0, z: 0 }, { x: 0, z: 18 }, -1)).toBe(0);
-    expect(postFor(POSTS, { x: 0, z: -20 }, { x: 2, z: -14 }, 0)).toBe(2);
-    expect(postFor(POSTS, { x: 0, z: 0 }, { x: 0, z: -9 }, -1)).not.toBe(0);
-  });
-
-  it('in the real clearing keeps off a player who goes after him, faces him, and gets stuck nowhere', () => {
-    readyCaves();
-    const room = new Room(
-      { mode: 'survival', escape: true, ranked: true, maxPlayers: 15, escapeStep: PART.ASCENT },
-      CAVES,
-    );
-    const conn = peer();
-    room.connect(conn);
-    room.receive(conn, JSON.stringify({ t: 'join', name: 'a', role: ROLE.MARINE }));
-    const [man] = room.humans();
-    const put = (x: number, z: number) => Object.assign(man.state, { x, y: 35, z, vx: 0, vz: 0 });
-    const c = room.ctf.caves!;
-    c.awake = true;
-    c.played = 0xff;
-    put(GLADE[0] - 18, GLADE[1]);
-    let [seq, near, faced, still, most, n] = [1, 0, 0, 0, 0, 0];
-    let [x, z] = [0, 0];
-    let [was, balked] = [[0, 0], 0];
-    for (let k = 0; k < 60 * 60; k++) {
-      const chief = chiefOf(room);
-      // His two men are out of it: held where they come in.
-      if (chief) {
-        men(room).forEach(g =>
-          Object.assign(g.state, {
-            x: GLADE[0] - 13.4,
-            z: GLADE[1] - 22.6,
-            vx: 0,
-            vz: 0,
-            swing: 0,
-          }),
-        );
-      }
+describe('he holds the centre while one of them stands', () => {
+  it('to the millimetre, whatever is done to him, his face to the player', () => {
+    const { room, man } = clearing(ROLE.HUNTER);
+    const chief = chiefOf(room);
+    const [x, , z] = arena.at;
+    for (let k = 0; k < 1200; k++) {
       man.state.hp = 8;
-      const q = chief?.state;
-      const yaw = q ? Math.atan2(man.state.x - q.x, man.state.z - q.z) : 0;
-      seq = (seq + 1) & 0xffff;
-      // He goes round what stops him.
-      const { x: mx, z: mz } = man.state;
-      balked = Math.hypot(mx - was[0], mz - was[1]) < 0.02 ? 60 : balked - 1;
-      was = [mx, mz];
-      room.receive(conn, input(seq, k < 180 ? 0 : balked > 0 ? KEY.RIGHT : KEY.FORWARD, yaw));
-      room.tick();
-      if (!q || k < 240) {
-        continue;
+      place(man, x + 12 * Math.sin(k / 90), z + 12 * Math.cos(k / 90));
+      if (k % 50 === 0) {
+        room.boom([x + 0.5, 1.5, z], man.info.id, man.info.team);
+        Object.assign(chief.state, { vx: 9, vz: 4 });
       }
-      n++;
-      const d = gap(q, man.state);
-      near += +(d < 4);
-      const to = Math.atan2(q.x - man.state.x, q.z - man.state.z);
-      faced += +(Math.abs(Math.atan2(Math.sin(to - q.yaw), Math.cos(to - q.yaw))) < 0.5);
-      // At a standstill with the player on him, not striking nor thrown.
-      still = d < 5 && !q.swing && !q.stun && Math.hypot(q.x - x, q.z - z) < 0.02 ? still + 1 : 0;
-      most = Math.max(most, still);
-      [x, z] = [q.x, q.z];
+      act(room, man);
+      expect([chief.state.x, chief.state.z]).toEqual([x, z]);
+      if (k > 90 && !chief.state.swing) {
+        const to = Math.atan2(x - man.state.x, z - man.state.z);
+        expect(Math.cos(to - chief.state.yaw)).toBeGreaterThan(0.8);
+      }
     }
-    expect(n).toBeGreaterThan(3000);
-    expect(near / n).toBeLessThan(0.15);
-    expect(faced / n).toBeGreaterThan(0.8);
-    expect(most).toBeLessThan(90);
+    expect(chief.state.hp).toBe(room.kit(chief).hp);
   });
 
-  it('strikes one who stands within his reach, once, then draws back', () => {
+  it('strikes one who stands within his reach, once, and stays there', () => {
     const { room, man } = clearing();
     const chief = chiefOf(room);
     const swings: number[] = [];
-    let [was, far] = [0, 0];
+    let was = 0;
     for (let k = 0; k < 400; k++) {
       men(room).forEach((g, i) => place(g, 40 + 3 * i, -45));
       man.state.hp = 8;
@@ -157,11 +131,10 @@ describe('he hangs back while one of them stands', () => {
         swings.push(k);
       }
       was = swing;
-      far = gap(chief.state, man.state);
     }
     expect(swings.length).toBeGreaterThan(0);
     expect(swings.length).toBeLessThan(4);
-    expect(far).toBeGreaterThan(8);
+    expect([chief.state.x, chief.state.z]).toEqual([arena.at[0], arena.at[2]]);
   });
 });
 
@@ -172,9 +145,10 @@ describe('his blade turns everything aside meanwhile', () => {
     for (let k = 0; k < 60; k++) {
       men(room).forEach((g, i) => place(g, 40 + 3 * i, -45));
       // From near and from far, his men away.
-      place(chief, 0, 0, Math.PI);
+      const [x, , z] = arena.at;
+      place(chief, x, z, Math.PI);
       chief.state.swing = 0;
-      place(man, 0, [1.2, 3, 14][k % 3]);
+      place(man, x, z + [1.2, 3, 14][k % 3]);
       man.state.hp = 8;
       room.shoot(man, room.ticks, { ...launch(man.state, man.info.team), id: k, power: 5 });
       for (let t = 0; t < 12; t++) {
@@ -202,11 +176,13 @@ describe('his blade turns everything aside meanwhile', () => {
       },
     ];
     for (const hit of tries) {
-      place(chief, 0, 0, Math.PI);
-      place(man, 0, 1.6);
+      // At his place, whence nothing moves him.
+      const [x, , z] = arena.at;
+      place(chief, x, z, Math.PI);
+      place(man, x, z + 1.6);
       Object.assign(chief.state, { swing: 0 });
       act(room, man);
-      place(man, 0, 1.6);
+      place(man, x, z + 1.6);
       room.ticks += CHIEF.tell;
       const from = conn.texts.length;
       const { hits } = man.state;
@@ -219,7 +195,7 @@ describe('his blade turns everything aside meanwhile', () => {
 });
 
 describe('then he is the boss', () => {
-  it('comes at the player, faster than his men, from the back of the clearing', () => {
+  it('comes at the player, faster than his men, from his place', () => {
     const { room, man, chief } = alone();
     expect(hangsBack(room, chief)).toBe(false);
     expect(room.kit(chief).run).toBeCloseTo(room.kit(man).run * CHIEF.pace);
@@ -229,6 +205,9 @@ describe('then he is the boss', () => {
       expect(CHIEF.hp[cls]).toBeLessThan(256);
     }
     place(chief, 0, 0);
+    // No special attack first, for which he keeps his place.
+    act(room, man);
+    room.ctf.caves!.plan.next = Infinity;
     for (let k = 0; k < 330 && gap(chief.state, man.state) > 4; k++) {
       act(room, man);
     }
@@ -291,6 +270,9 @@ describe('then he is the boss', () => {
       place(chief, 0, 0, Math.PI);
       place(man, 0, 1.8);
     };
+    // Where each is seen by the other, this tick and the last.
+    face();
+    act(room, man);
     face();
     act(room, man);
     const cut = () => {

@@ -26,7 +26,7 @@ export class Captain {
 
   /**
    * His keys at tick `t`, as Halberdier's: pressed alone, undefined to go on by his path: to his place while he rests. `held`: he
-   * hangs back there, and only strikes who comes within his reach. `low`: he has lost half his health. `flow`: Kit.flow.
+   * hangs back there, and only strikes who comes within his reach. `home`: he is on his way back to it, and does no more. `low`: he has lost half his health. `flow`: Kit.flow.
    */
   public keys(
     me: Seen,
@@ -35,7 +35,7 @@ export class Captain {
     { d, off, t, ready }: { d: number; off: number; t: number; ready: boolean },
     clear: (back: boolean) => boolean,
     rnd: () => number,
-    { held, low, flow }: { held: boolean; low: boolean; flow: number },
+    { held, home, low, flow }: { held: boolean; home: boolean; low: boolean; flow: number },
   ): number | undefined {
     const p = me.state;
     if (p.stun) {
@@ -72,7 +72,7 @@ export class Captain {
       this.left = held || rnd() >= share.chain ? 0 : low && rnd() < BOSS.third ? 2 : 1;
       return attack === ATTACK.SWING ? FIRE | RIGHT : FIRE;
     }
-    if (held || resting) {
+    if (held || home || resting) {
       return undefined;
     }
     const stop = this.closes ? THRUSTS.near - HALT.swing : THRUSTS.far - HALT.thrust;

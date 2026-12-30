@@ -309,7 +309,7 @@ export const CAVES_PLACES: CavesDef = {
       count: 6,
       every: 0,
       chief: true,
-      lots: [3, 3],
+      first: 2,
       lairs: GUARDS,
       arena: ARENA,
     },

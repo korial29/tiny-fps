@@ -35,13 +35,17 @@ export const outside = (room: Room, foe: Player, by: Player): boolean => {
   return !!arena && outward(arena, by.state) > 1;
 };
 
+/** Whether `foe` is one of the guards and their fight has yet to start (room/caves/guards.ts). */
+const stands = ({ ctf: { caves } }: Room, { info }: Player): boolean =>
+  !!caves?.posts.has(info.id) && !caves.joined;
+
 /**
- * Whether nothing `by` does hurts `foe`: the chief while he hangs back, and each of the guards from outside their ground (the user,
+ * Whether nothing `by` does hurts `foe`: the chief while he hangs back, and each of the guards before the fight or from outside their ground (the user,
  * 2026-12-30: the fight takes place in the plain), so that nobody picks them off from the gorge or a cleft. A glory kill under way
  * goes on, wherever it takes them.
  */
 export const shrugs = (room: Room, foe: Player, by: Player | undefined): boolean =>
-  hangsBack(room, foe) || (!!by && !by.state.lock && outside(room, foe, by));
+  hangsBack(room, foe) || (!!by && !by.state.lock && (stands(room, foe) || outside(room, foe, by)));
 
 /** Told to all: the blow of `by` ends on the blade of `who`, or is beaten back with a `parry`. */
 export const tellFend = (room: Room, by: Player, who: Player, parry = false): void => {

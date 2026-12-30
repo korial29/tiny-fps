@@ -84,6 +84,8 @@ export interface Sight {
   chief?: { held: boolean };
   /** The ground a guard does not leave as he fights (Ambush.arena). Absent, none. */
   arena?: Arena;
+  /** A guard who has not joined the fight: he keeps his place, his face to his foe (room/caves/guards.ts). */
+  stands?: boolean;
   /** An infiltration's guard: where he goes, how, and where he looks (bot/infiltration/). Absent, none. */
   guard?: GuardSight;
 }

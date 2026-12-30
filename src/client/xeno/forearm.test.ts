@@ -1,78 +1,80 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { LIMB } from '../../shared/types';
 import { shape } from '../body/hand-shape';
-import { STRIDE, MOTTLED } from '../mesh';
+import { JOINT as J, SKELETON } from '../rig';
+import { MOTTLED } from '../mesh';
 import { load } from '../pose/report/run';
-import { beast } from '../skin/pose';
-import { Verts } from '../verts';
+import { gash } from '../skin/gash';
+import type { Skin } from '../skin/lofts';
+import { beast, bindOf } from '../skin/pose';
 import { CHITIN_X, TUBE_BLUE, WET_SHADE } from './data/common';
-import { PLATES, SHELL_FROM, SHELL_TO } from './data/forearm';
-import { banded, forearm, relief } from './forearm';
+import { PLATES, SPAN } from './data/forearm';
+import { forearmed, relief } from './forearm';
 
 // The user, 2026-12-30: "améliorer le rendu des bras du xeno": in its own eyes its forearms were thin
 // smooth sticks, its claws of its skin's tone.
 describe("the xeno's own forearm", () => {
   beforeAll(load);
-  const made = (left: boolean) => {
-    const v = new Verts();
-    forearm(v, left);
-    return v.a.slice(0, v.length);
-  };
-  /** The shell's width across the back of the hand's way, `down` metres under the elbow. */
-  const wide = (v: ArrayLike<number>, down: number) => {
+  /** How wide the right forearm of `s` is, the back of the hand's way, `down` metres under the elbow. */
+  const wide = (s: Skin, down: number, near = 0.008) => {
+    const [, y0] = bindOf(SKELETON.XENO)[J.FOREARM_R];
     const x: number[] = [];
-    for (let i = 0; i < v.length; i += STRIDE) {
-      if (Math.abs(v[i + 1] + down) < 0.006) {
-        x.push(v[i]);
+    for (let i = 0; i < s.w.length; i++) {
+      const fore = s.j[2 * i] === J.FOREARM_R || s.j[2 * i + 1] === J.FOREARM_R;
+      if (fore && Math.abs(y0 - s.v[i * 6 + 1] - down) < near) {
+        x.push(s.v[i * 6]);
       }
     }
     return Math.max(...x) - Math.min(...x);
   };
 
-  it('is a muscle under the elbow tapering to the wrist', () => {
-    const v = made(false);
-    const [belly, wrist] = [wide(v, 0.1), wide(v, 0.19)];
-    expect(belly).toBeGreaterThan(0.075);
-    expect(belly).toBeLessThan(0.1);
-    // Under the hand's 51 mm: the flat wrist (WRIST_X) stays the skin's.
-    expect(wrist).toBeLessThan(0.05);
-    expect(SHELL_TO).toBeLessThan(0.21);
-    expect(v.every(Number.isFinite)).toBe(true);
+  it('is a fuller muscle under the elbow, on the same flat wrist', () => {
+    const [was, now] = [beast(2), forearmed(beast(2))];
+    expect(wide(now, 0.11) - wide(was, 0.11)).toBeGreaterThan(0.006);
+    expect(wide(now, 0.11)).toBeLessThan(0.09);
+    expect(wide(now, 0.245)).toBeCloseTo(wide(was, 0.245), 3);
   });
 
-  it('has plates that stand out over 2 mm, dark in their grooves', () => {
-    const at = (f: number) => relief((4 + f) / PLATES.n, PLATES.turn);
-    const [root, edge] = [at(0.01), at(0.99 - PLATES.edge)];
-    expect(edge[0] - root[0]).toBeGreaterThan(0.002);
-    expect(edge[1] / root[1]).toBeGreaterThan(3);
-    // Its ends sunk under the skin.
-    expect(relief(0, 0)[0]).toBeLessThan(0);
-    expect(relief(1, 0)[0]).toBeLessThan(0);
-    expect(SHELL_FROM).toBeGreaterThan(0);
-  });
-
-  it('is mirrored on the left, facing out as the right does', () => {
-    const [r, l] = [made(false), made(true)];
-    expect(l.length).toBe(r.length);
-    for (const v of [r, l]) {
-      let out = 0;
-      const n = v.length / STRIDE / 3;
-      for (let i = 0; i < v.length; i += STRIDE * 3) {
-        const p = [0, 1, 2].map(k => [0, 1, 2].map(d => v[i + k * STRIDE + d]));
-        const [a, b] = [1, 2].map(k => p[k].map((x, d) => x - p[0][d]));
-        const f = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-        out += +(f[0] * v[i + 3] + f[1] * v[i + 4] + f[2] * v[i + 5] >= 0);
-      }
-      expect(out / n).toBeGreaterThan(0.97);
+  // The coordinator, 2026-12-30: a rigid shell's two ends showed as a sleeve's rims.
+  it('comes out of the skin and goes back into it with no rim', () => {
+    for (let a = -3; a < 3.2; a += 0.2) {
+      expect(relief(SPAN.from, a)[0]).toBe(0);
+      expect(relief(SPAN.to, a)[0]).toBe(0);
+      // Under a third of a millimetre over the first and last centimetre.
+      expect(relief(SPAN.from + 0.01, a)[0]).toBeLessThan(0.0003);
+      expect(relief(SPAN.to - 0.01, a)[0]).toBeLessThan(0.0003);
     }
+    // The plates of its middle stand out over 3 mm.
+    const out = Array.from({ length: 100 }, (_, i) => relief(0.09 + i * 0.0004, PLATES.turn)[0]);
+    expect(Math.max(...out) - Math.min(...out)).toBeGreaterThan(0.003);
   });
 
-  it("tones the wrist's bands on the skin's own vertices, moving none", () => {
-    const s = beast(2);
-    const b = banded(s);
-    expect(b.v).toBe(s.v);
-    expect(b.t).toBe(s.t);
-    expect(banded(s)).toBe(b);
-    expect([...b.cm].filter(Boolean).length).toBeGreaterThan(300);
+  it("goes on the skin's own vertices, closed, for few more", () => {
+    for (const was of [beast(2), gash(2, LIMB.ARM_L)[0]]) {
+      const now = forearmed(was);
+      expect(forearmed(was)).toBe(now);
+      expect(now.v.subarray(0, was.v.length)).toEqual(was.v);
+      expect(now.v.every(Number.isFinite)).toBe(true);
+      expect(Math.max(...now.t)).toBeLessThan(now.w.length);
+      expect(Math.max(...now.w)).toBeLessThanOrEqual(1);
+      expect(now.cm.length).toBe(now.t.length);
+      expect(now.l?.length).toBe(now.t.length / 3);
+      expect(now.t.length - was.t.length).toBeLessThan(2 * 4000);
+      // As many open edges as before: no crack where the new rows start and end.
+      const open = (s: Skin) => {
+        const e = new Set<string>();
+        for (let t = 0; t < s.t.length; t += 3) {
+          for (let k = 0; k < 3; k++) {
+            const [a, b] = [s.t[t + k], s.t[t + ((k + 1) % 3)]];
+            if (!e.delete(`${b} ${a}`)) {
+              e.add(`${a} ${b}`);
+            }
+          }
+        }
+        return e.size;
+      };
+      expect(open(now)).toBe(open(was));
+    }
   });
 
   it('has claws at least twice as light as its skin, polished, on wet fingers', () => {

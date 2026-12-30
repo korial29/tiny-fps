@@ -116,7 +116,7 @@ import {
 } from '../xeno/feast/xeno';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { createFours } from '../xeno/fours';
-import { bandTones, banded, forearmOf } from '../xeno/forearm';
+import { armTones, forearmed } from '../xeno/forearm';
 import { partsOf } from '../xeno/parts';
 import { nape } from '../xeno/nape';
 import { swimHand } from '../xeno/swim/hand';
@@ -208,8 +208,7 @@ export const classes = {
     absOf,
     ankleOf,
     backOf,
-    bandTones,
-    banded,
+    armTones,
     deltoidOf,
     bent,
     lashOf,
@@ -228,7 +227,7 @@ export const classes = {
     eating,
     fateOf,
     follow,
-    forearmOf,
+    forearmed,
     glare,
     glaring,
     intent,

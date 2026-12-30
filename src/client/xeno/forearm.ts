@@ -1,276 +1,285 @@
-// The xeno's forearm in its own eyes (the user, 2026-12-30: "améliorer le rendu des bras du xeno"): a
-// shell over its skin's forearm, the muscle's belly under the elbow, plates down the back, the
-// flexors' bands inside and long sinews. Its own view's alone, made once and kept as a store piece,
-// rigid on the forearm joint; numbers in data/forearm.ts.
+// The xeno's forearms in its own eyes (the user, 2026-12-30: "améliorer le rendu des bras du xeno"): its
+// skin's forearm made again finer, with a muscle's belly, overlapping plates and long sinews worked
+// into it. On the skin's own joints and weights, so the relief bends at the elbow and twists at the
+// wrist with the arm (a rigid shell over it showed a rim at both ends). Its own view's alone, made
+// once a skin; numbers in data/forearm.ts.
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
-import { CHITIN, STRIDE } from '../mesh';
+import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, SKELETON } from '../rig';
-import { mesh } from '../render/store';
-import type { Mesh } from '../render/store';
-import { skin } from '../shape/sweep';
 import { REGION } from '../skin/head';
 import type { Skin } from '../skin/lofts';
-import { beast, bindOf } from '../skin/pose';
-import { room, scratch } from '../verts';
-import type { Out } from '../verts';
-import { strand } from './body';
-import { CHITIN_X, wet } from './data/common';
-import {
-  BANDS,
-  BELLY,
-  FLUTES,
-  PLATES,
-  PLATE_ROWS,
-  RIM,
-  SHELL_EASE,
-  SHELL_FROM,
-  SHELL_OVER,
-  SHELL_SIDES,
-  SHELL_SUNK,
-  SHELL_TO,
-  SINEW,
-  SINEWS,
-  TONE,
-} from './data/forearm';
+import { bindOf } from '../skin/pose';
+import { wet } from './data/common';
+import { BANDS, BELLY, PLATES, PLATE_ROWS, SINEWS, SINEW_TONE, SPAN, TONES } from './data/forearm';
 
 const ease = (x: number) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
 };
-/** The forearm's skin in the eye's own view: a ring a height, its middle and its radius each way round. */
-interface Hide {
-  y: number;
-  x: number;
-  z: number;
-  r: Float64Array;
-}
-/** Angles a ring's radius is kept at. */
-const ROUND = 64;
-let hide: Hide[] | undefined;
-/** The right forearm's skin (beast(2)), read once off its rest mesh: the shell follows whatever it is. */
-const hideOf = (): Hide[] => {
-  if (hide) {
-    return hide;
-  }
-  const s = beast(2);
-  const o = bindOf(SKELETON.XENO)[J.FOREARM_R];
-  const rings = new Map<number, [number, number][]>();
-  for (let i = 0; i < s.w.length; i++) {
-    if (s.j[2 * i] === J.FOREARM_R || s.j[2 * i + 1] === J.FOREARM_R) {
-      const y = Math.round((s.v[i * 6 + 1] - o[1]) * 1000);
-      rings.set(y, [...(rings.get(y) ?? []), [s.v[i * 6] - o[0], s.v[i * 6 + 2] - o[2]]]);
-    }
-  }
-  return (hide = [...rings]
-    .filter(([, r]) => r.length > 8)
-    .sort((a, b) => b[0] - a[0])
-    .map(([y, r]) => {
-      const [x, z] = [0, 1].map(k => r.reduce((t, p) => t + p[k], 0) / r.length);
-      const polar = r
-        .map(([a, b]): [number, number] => [
-          (Math.atan2(z - b, a - x) + TAU) % TAU,
-          Math.hypot(a - x, b - z),
-        ])
-        .sort((a, b) => a[0] - b[0]);
-      const at = (a: number) => {
-        const k = polar.findIndex(p => p[0] > a);
-        const hi = polar[k < 0 ? 0 : k];
-        const lo = polar[(k < 0 ? polar.length : k || polar.length) - 1];
-        const span = (hi[0] - lo[0] + TAU) % TAU || 1;
-        return lo[1] + (hi[1] - lo[1]) * (((a - lo[0] + TAU) % TAU) / span);
-      };
-      return {
-        y: y / 1000,
-        x,
-        z,
-        r: Float64Array.from({ length: ROUND }, (_, i) => at((i * TAU) / ROUND)),
-      };
-    }));
-};
 
-/** The rings either side of `down` metres under the elbow, how far from the first to the second, and the step of ROUND at `a` with what is past it. */
-const between = (down: number, a: number): [Hide, Hide, number, number, number] => {
-  const rings = hideOf();
-  const i = clamp(
-    rings.findIndex(h => h.y <= -down),
-    1,
-    rings.length - 1,
-  );
-  const [p, n] = [rings[i - 1], rings[i]];
-  const f = ((((a % TAU) + TAU) % TAU) / TAU) * ROUND;
-  return [p, n, clamp((p.y + down) / (p.y - n.y)), Math.floor(f) % ROUND, f % 1];
-};
-
-/** A point `off` out of the forearm's skin, `down` metres under the elbow, `a` round from the back of the hand. */
-const onArm = (down: number, a: number, off: number): Vec3 => {
-  const [p, n, u, k, g] = between(down, a);
-  const at = (h: Hide) => h.r[k] + (h.r[(k + 1) % ROUND] - h.r[k]) * g;
-  const r = at(p) + (at(n) - at(p)) * u + off;
-  return [
-    p.x + (n.x - p.x) * u + r * Math.cos(a),
-    -down,
-    -(r * Math.sin(a)) + p.z + (n.z - p.z) * u,
-  ];
-};
-
-/** How far the shell stands out of the skin `u` of its length down and `a` round, and its tone there. */
-export const relief = (u: number, a: number): [out: number, tone: number] => {
-  const down = SHELL_FROM + (SHELL_TO - SHELL_FROM) * u;
-  const c = Math.cos(a);
-  const shown = ease(u / RIM.ease) * ease((1 - u) / SHELL_EASE);
+/**
+ * How far the relief stands out of the skin `down` metres under the elbow and `a` round, and its tone
+ * there, -1 a groove's to 1 a crest's.
+ */
+export const relief = (down: number, a: number): [out: number, tone: number] => {
+  const shown = ease((down - SPAN.from) / SPAN.rise) * ease((SPAN.to - down) / SPAN.fall);
   const belly =
     BELLY.out *
     Math.exp(-(((down - BELLY.at) / BELLY.wide) ** 2)) *
-    (BELLY.inside + (1 - BELLY.inside) * (0.5 + 0.5 * c));
+    (BELLY.inside + (1 - BELLY.inside) * (0.5 + 0.5 * Math.cos(a)));
   const m = Math.cos(a - PLATES.turn);
   const back = ease((m - PLATES.from) / (PLATES.full - PLATES.from));
-  // A plate rises to its edge, then falls onto the next one's root.
-  const f = (u * PLATES.n) % 1;
+  // A plate rises to its edge, then falls onto the next one's root; its middle runs on to the hand.
+  const u = clamp((down - PLATES.point * m - SPAN.from) / (SPAN.to - SPAN.from));
+  const f = (u ** (1 / PLATES.crowd) * PLATES.n + 1e-6) % 1;
   const lip = 1 - PLATES.edge;
   const step = f < lip ? (f / lip) ** 0.7 : 1 - ease((f - lip) / PLATES.edge);
-  const flute = 0.5 + 0.5 * Math.cos(a * FLUTES.n);
-  const out =
-    SHELL_OVER +
-    RIM.out * Math.exp(-((u / RIM.long) ** 2)) +
-    belly +
-    back * PLATES.out * step +
-    (1 - back) * FLUTES.out * (2 * flute - 1);
-  const lit = (h: number) =>
-    h < 0.5
-      ? TONE.groove + (TONE.plate - TONE.groove) * ease(h * 2)
-      : TONE.plate + (TONE.crest - TONE.plate) * ease(h * 2 - 1);
-  const seam = 1 - 0.5 * 4 * back * (1 - back);
-  return [
-    SHELL_SUNK + (out - SHELL_SUNK) * shown,
-    (lit(step) * back + lit(flute) * (1 - back)) * seam,
-  ];
+  return [shown * (belly + back * PLATES.out * step), shown * back * (2 * step - 1)];
 };
 
-/** The shell's point there: the plates' middle runs on toward the hand (PLATES.point). */
-const onShell = (u: number, a: number, off = 0): Vec3 => {
-  const point = PLATES.point * Math.cos(a - PLATES.turn) * ease(u * 5) * ease((1 - u) * 5);
-  return onArm(SHELL_FROM + (SHELL_TO - SHELL_FROM) * u + point, a, relief(u, a)[0] + off);
-};
-
-const right = (out: Out) => {
-  const us = [
-    0,
-    RIM.ease / 2,
-    RIM.ease,
-    ...Array.from({ length: PLATES.n }, (_, i) => PLATE_ROWS.map(f => (i + f) / PLATES.n))
-      .flat()
-      .filter(u => u > RIM.ease),
-    1,
-  ];
-  const tones = new Map<Vec3, number>();
-  const rings = us.map(u =>
-    Array.from({ length: SHELL_SIDES }, (_, k) => {
-      const a = (k * TAU) / SHELL_SIDES;
-      const p = onShell(u, a);
-      tones.set(p, relief(u, a)[1]);
-      return p;
-    }),
-  );
-  skin(out, rings, p => {
-    const k = tones.get(p)!;
-    return [CHITIN_X[0] * k, CHITIN_X[1] * k, CHITIN, CHITIN_X[2] * k];
-  });
-  for (const [a, r, twist] of SINEWS) {
-    const pts = Array.from({ length: SINEW.points }, (_, i) => i / (SINEW.points - 1));
-    strand(
-      out,
-      [0, 0, 0],
-      [0, 0, 0, 1],
-      pts.map(t => {
-        const u = SINEW.from + (SINEW.to - SINEW.from) * t;
-        // Over the shell's mean height: a taut line, not up and down each plate.
-        const at = a + twist * t;
-        const down = SHELL_FROM + (SHELL_TO - SHELL_FROM) * u;
-        const mean =
-          PLATE_ROWS.reduce(
-            (s, f) => s + relief(clamp(u + (f - 0.5) / PLATES.n, 0.001, 0.999), at)[0],
-            0,
-          ) / PLATE_ROWS.length;
-        return onArm(down, at, mean + r * SINEW.over);
-      }),
-      pts.map(t => r * (0.35 + 0.65 * Math.sin(Math.PI * clamp(t, 0.02, 0.98)) ** 0.4)),
-      SINEW.sides,
-      CHITIN_X.map(v => v * SINEW.tone),
-      CHITIN,
-    );
-  }
-};
-
-/** The forearm's shell on its joint, the left the right's mirror: each triangle turned over with it. */
-export const forearm = (out: Out, left: boolean): void => {
-  if (!left) {
-    return right(out);
-  }
-  scratch(v => {
-    right(v);
-    const o = out.length;
-    const [src, dst] = [room(v, 0), room(out, v.length)];
-    for (let i = 0; i < v.length; i += STRIDE) {
-      const corner = (i / STRIDE) % 3;
-      const to = o + i + (corner === 1 ? STRIDE : corner === 2 ? -STRIDE : 0);
-      for (let k = 0; k < STRIDE; k++) {
-        dst[to + k] = k === 0 || k === 3 ? -src[i + k] : src[i + k];
+/** A skin's arm round the elbow and down to the hand: its rings, the vertices of each in the same order round. */
+interface Ring {
+  down: number;
+  at: number[];
+}
+/** The joints down the arm, whose blend at a vertex is one number: 1 the forearm's alone, 1.5 half the hand's. */
+const chainOf = (right: boolean): number[] =>
+  right ? [J.ARM_R, J.FOREARM_R, J.HAND_R] : [J.ARM_L, J.FOREARM_L, J.HAND_L];
+const ringsOf = (s: Skin, right: boolean): Ring[] => {
+  const fore = chainOf(right)[1];
+  const y0 = bindOf(SKELETON.XENO)[fore][1];
+  const rings = new Map<number, number[]>();
+  for (let i = 0; i < s.w.length; i++) {
+    if (s.j[2 * i] === fore || s.j[2 * i + 1] === fore) {
+      const y = Math.round((y0 - s.v[i * 6 + 1]) * 1e4);
+      const ring = rings.get(y);
+      if (ring) {
+        ring.push(i);
+      } else {
+        rings.set(y, [i]);
       }
     }
-    out.length = o + v.length;
-  });
+  }
+  return [...rings]
+    .filter(([, at]) => at.length > 8)
+    .sort((a, b) => a[0] - b[0])
+    .map(([down, at]) => ({ down: down / 1e4, at }));
 };
 
-/** Its store piece, made once: at the renderer's warm-up (render/shots.ts warmSteps()). */
-export const forearmOf = (left: boolean): Mesh =>
-  mesh(`xeno own forearm ${left ? 'l' : 'r'}`, o => forearm(o, left));
-
-const HIDES = new WeakMap<Skin, Skin>();
-/**
- * The own skin `s` with the bands of its wrists toned (BANDS), its arrays shared but for the second
- * colour of each corner: dark in a groove (REGION.HAIR, which it has none of), light on a crest
- * (REGION.STRIPE). Made once a skin.
- */
-export const banded = (s: Skin): Skin => {
-  let made = HIDES.get(s);
+const MADE = new WeakMap<Skin, Skin>();
+/** The own skin `s` with its forearms' relief, made once a skin (at the renderer's warm-up, render/shots.ts). */
+export const forearmed = (s: Skin): Skin => {
+  let made = MADE.get(s);
   if (!made) {
-    const bind = bindOf(SKELETON.XENO);
-    const tone = new Float32Array(s.w.length);
-    for (let i = 0; i < tone.length; i++) {
-      const side = [J.FOREARM_R, J.FOREARM_L].findIndex(
-        j => s.j[2 * i] === j || s.j[2 * i + 1] === j,
-      );
-      if (side < 0) {
-        continue;
-      }
-      const o = bind[side ? J.FOREARM_L : J.FOREARM_R];
-      const x = (s.v[i * 6] - o[0]) * (side ? -1 : 1);
-      const down = o[1] - s.v[i * 6 + 1];
-      const on = ease((down - BANDS.from) / BANDS.ease) * ease((BANDS.to - down) / BANDS.ease);
-      if (on > 0) {
-        const [p, n, u] = between(down, 0);
-        const near = u < 0.5 ? p : n;
-        const a = Math.atan2(near.z - (s.v[i * 6 + 2] - o[2]), x - near.x);
-        const k = Math.round((((a + TAU) % TAU) / TAU) * ROUND);
-        const r = (d: number) => near.r[(k + d + ROUND) % ROUND];
-        const h = r(0) - (r(BANDS.side) + r(-BANDS.side)) / 2;
-        tone[i] = on * clamp(h / BANDS.high, -1, 1);
-      }
-    }
-    const [c2, cm] = [s.c2.slice(), s.cm.slice()];
-    s.t.forEach((i, h) => {
-      if (tone[i]) {
-        c2[h] = tone[i] < 0 ? REGION.HAIR : REGION.STRIPE;
-        cm[h] = Math.abs(tone[i]);
-      }
-    });
-    HIDES.set(s, (made = { ...s, c2, cm }));
+    MADE.set(s, (made = make(s)));
   }
   return made;
 };
-/** The two colours banded() takes, in the palette `colors`. */
-export const bandTones = (colors: number[][]): void => {
-  [colors[REGION.HAIR], colors[REGION.STRIPE]] = BANDS.tone.map(wet);
+
+const make = (s: Skin): Skin => {
+  const n0 = s.w.length;
+  /** The new vertices, after the skin's own: place and normal, joints, weight, light, tone. */
+  const [v, j, w, o, g]: number[][] = [[], [], [], [], []];
+  const tone: number[] = Array.from({ length: n0 }, () => 0);
+  const gone = new Set<number>();
+  const tris: number[] = [];
+  const limbs: number[] = [];
+  for (const right of [true, false]) {
+    const chain = chainOf(right);
+    const side = right ? 1 : -1;
+    const [x0, , z0] = bindOf(SKELETON.XENO)[chain[1]];
+    const rings = ringsOf(s, right);
+    const sides = rings[0].at.length;
+    const first = rings.findIndex(r => r.down > SPAN.from);
+    let last = rings.findIndex(r => r.down > SPAN.to);
+    last = (last < 0 ? rings.length : last) - 1;
+    // Its triangles between the two rings go, for finer ones. An arm shot off keeps its vertices in the
+    // skin (gash()), but no triangle: nothing to make again.
+    const inside = new Set(rings.slice(first, last + 1).flatMap(r => r.at));
+    const old: number[] = [];
+    for (let t = 0; t < s.t.length; t += 3) {
+      if (inside.has(s.t[t]) && inside.has(s.t[t + 1]) && inside.has(s.t[t + 2])) {
+        old.push(t);
+      }
+    }
+    if (!old.length) {
+      continue;
+    }
+    old.forEach(t => gone.add(t));
+    const pos = (i: number, d: number) => s.v[i * 6 + d];
+    /** Where along the chain vertex `i` hangs. */
+    const hung = (i: number) =>
+      chain.indexOf(s.j[2 * i]) < 0
+        ? s.w[i]
+        : chain.indexOf(s.j[2 * i]) * (1 - s.w[i]) +
+          Math.max(chain.indexOf(s.j[2 * i + 1]), 0) * s.w[i];
+    /** The skin at `down` on its line `k`: a smooth curve through its rings (d a coordinate, or more). */
+    const along = (down: number, k: number, of: (i: number) => number, smooth = true) => {
+      const h = clamp(
+        rings.findIndex(r => r.down >= down),
+        1,
+        rings.length - 1,
+      );
+      const [a, b] = [rings[h - 1], rings[h]];
+      const t = clamp((down - a.down) / (b.down - a.down));
+      const [p, q] = [of(a.at[k]), of(b.at[k])];
+      if (!smooth) {
+        return p + (q - p) * t;
+      }
+      const c = b.down - a.down;
+      const slope = (r: number) => {
+        const [l, m] = [rings[Math.max(r - 1, 0)], rings[Math.min(r + 1, rings.length - 1)]];
+        return ((of(m.at[k]) - of(l.at[k])) / (m.down - l.down)) * c;
+      };
+      const [t2, t3] = [t * t, t * t * t];
+      return (
+        p * (2 * t3 - 3 * t2 + 1) +
+        slope(h - 1) * (t3 - 2 * t2 + t) +
+        q * (3 * t2 - 2 * t3) +
+        slope(h) * (t3 - t2)
+      );
+    };
+    /** The angle round its ring of the skin's line `k`, from the back of the hand toward the thumb. */
+    const ref = rings[Math.floor((first + last) / 2)];
+    const mid = [0, 2].map(d => ref.at.reduce((t, i) => t + pos(i, d), 0) / sides);
+    const round = ref.at.map(i => Math.atan2(mid[1] - pos(i, 2), (pos(i, 0) - mid[0]) * side));
+    /** The line nearest to each sinew's angle. */
+    const lines = new Map(
+      SINEWS.map(([a, out]) => {
+        const off = round.map(r => Math.abs(((r - a + 5 * Math.PI) % TAU) - Math.PI));
+        return [off.indexOf(Math.min(...off)), out];
+      }),
+    );
+    /** A band's height at the line `k`, `down`: out of the line between its neighbours'. */
+    const band = (down: number, k: number) => {
+      const r = (q: number) => {
+        const at = (k + q + sides) % sides;
+        return Math.hypot(
+          along(down, at, i => pos(i, 0), false) - x0,
+          along(down, at, i => pos(i, 2), false) - z0,
+        );
+      };
+      const h = r(0) - (r(BANDS.side) + r(-BANDS.side)) / 2;
+      return (
+        clamp(h / BANDS.high, -1, 1) *
+        ease((down - BANDS.from) / BANDS.ease) *
+        ease((BANDS.to - down) / BANDS.ease)
+      );
+    };
+    const [d0, d1] = [rings[first].down, rings[last].down];
+    // A row at each of the plates' roots, backs and edges, between the skin's own first and last ring.
+    const rows = Array.from({ length: PLATES.n }, (_, i) =>
+      PLATE_ROWS.map(f => ({ f, u: (i + f) / PLATES.n })),
+    )
+      .flat()
+      .map(({ f, u }) => ({ f, d: SPAN.from + (SPAN.to - SPAN.from) * u ** PLATES.crowd }))
+      .filter(({ d }) => d > d0 + 0.003 && d < d1 - 0.003);
+    const grid: number[][] = [
+      rings[first].at,
+      ...rows.map(({ d: row }) =>
+        ref.at.map((_, k) => {
+          // Each row bent as the plates' edges are, so an edge runs along it.
+          const free = ease((row - d0) / 0.02) * ease((d1 - row) / 0.02);
+          const down = row + PLATES.point * Math.cos(round[k] - PLATES.turn) * free;
+          const [out, lit] = relief(down, round[k]);
+          const sinew =
+            (lines.get(k) ?? 0) *
+            ease((down - SPAN.from) / SPAN.rise) *
+            ease((SPAN.to - down) / SPAN.fall);
+          const p = [0, 1, 2].map(d => along(down, k, i => pos(i, d)));
+          const n = unit(
+            [0, 1, 2].map(d => along(down, k, i => s.v[i * 6 + 3 + d], false)) as Vec3,
+          );
+          v.push(...p.map((c, d) => c + n[d] * (out + sinew)), ...n);
+          const c = along(down, k, hung, false);
+          const e = Math.min(Math.floor(c), 1);
+          j.push(chain[e], chain[e + 1]);
+          w.push(c - e);
+          o.push(along(down, k, i => s.o[i], false));
+          g.push(s.g[rings[first].at[k]]);
+          const hide = Math.max(1 - out / 0.002, 0);
+          tone.push(
+            clamp(lit + band(down, k) * hide + (sinew ? SINEW_TONE * (sinew / 0.003) : 0), -1, 1),
+          );
+          return tone.length - 1;
+        }),
+      ),
+      rings[last].at,
+    ];
+    for (const { down, at } of rings) {
+      at.forEach((i, k) => (tone[i] = band(down, k)));
+    }
+    // The new rows' normals, off the grid: the skin's own rings at its two ends keep theirs.
+    const place = (i: number): Vec3 =>
+      i < n0
+        ? [pos(i, 0), pos(i, 1), pos(i, 2)]
+        : [v[(i - n0) * 6], v[(i - n0) * 6 + 1], v[(i - n0) * 6 + 2]];
+    const part = (r: number) => rows[r - 1]?.f;
+    const edged = (r: number) => part(r) === PLATE_ROWS[PLATE_ROWS.length - 1];
+    const rooted = (r: number) => part(r) === 0;
+    for (let r = 1; r < grid.length - 1; r++) {
+      for (let k = 0; k < sides; k++) {
+        const at = (grid[r][k] - n0) * 6 + 3;
+        const n = unit(
+          cross(
+            sub(place(grid[r][(k + 1) % sides]), place(grid[r][(k + sides - 1) % sides])),
+            // A plate's edge and root each lit as the plate they are of: a crisp step, not a swell.
+            sub(place(grid[edged(r) ? r : r + 1][k]), place(grid[rooted(r) ? r : r - 1][k])),
+          ),
+        );
+        const out = n[0] * v[at] + n[1] * v[at + 1] + n[2] * v[at + 2] < 0 ? -1 : 1;
+        [v[at], v[at + 1], v[at + 2]] = n.map(c => c * out);
+      }
+    }
+    // The grid's triangles, all wound the way the skin's own were along the first ring: judged one by
+    // one, those of a plate's steep edge turned over.
+    const limb = s.l?.[old[0] / 3] ?? 0;
+    const [e0, e1] = rings[first].at;
+    const same = old.some(t =>
+      [0, 1, 2].some(k => s.t[t + k] === e0 && s.t[t + ((k + 1) % 3)] === e1),
+    );
+    for (let r = 1; r < grid.length; r++) {
+      for (let k = 0; k < sides; k++) {
+        const e = (k + 1) % sides;
+        const [a, b, c, d] = [grid[r - 1][k], grid[r - 1][e], grid[r][e], grid[r][k]];
+        tris.push(...(same ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+        limbs.push(limb, limb);
+      }
+    }
+  }
+  const keep = Array.from({ length: s.t.length / 3 }, (_, i) => i * 3).filter(t => !gone.has(t));
+  const corners = keep.flatMap(t => [t, t + 1, t + 2]);
+  const t = Uint16Array.from([...corners.map(h => s.t[h]), ...tris]);
+  const more = Array.from(tris, () => 0);
+  const [c, c2, cm] = [
+    Uint8Array.from([...corners.map(h => s.c[h]), ...more.map(() => REGION.JACKET)]),
+    Uint8Array.from([...corners.map(h => s.c2[h]), ...more]),
+    Float32Array.from([...corners.map(h => s.cm[h]), ...more]),
+  ];
+  t.forEach((i, h) => {
+    if (tone[i]) {
+      // Dark in REGION.HAIR, light in REGION.STRIPE (armTones()): the xeno's skin has none of either.
+      c2[h] = tone[i] < 0 ? REGION.HAIR : REGION.STRIPE;
+      cm[h] = Math.abs(tone[i]);
+    }
+  });
+  return {
+    ...s,
+    v: Float32Array.from([...s.v, ...v]),
+    j: Uint8Array.from([...s.j, ...j]),
+    w: Float32Array.from([...s.w, ...w]),
+    o: Float32Array.from([...s.o, ...o]),
+    g: Uint8Array.from([...s.g, ...g]),
+    t,
+    c,
+    c2,
+    cm,
+    l: s.l && Uint8Array.from([...keep.map(h => s.l![h / 3]), ...limbs]),
+  };
+};
+/** The two colours forearmed() takes, in the palette `colors`. */
+export const armTones = (colors: number[][]): void => {
+  [colors[REGION.HAIR], colors[REGION.STRIPE]] = TONES.map(k => wet(k));
 };

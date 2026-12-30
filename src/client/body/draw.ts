@@ -157,12 +157,12 @@ export const drawOf =
         for (const k of [PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT]) {
           colors[k] = chitin;
         }
-        kit.xeno.bandTones(colors);
+        kit.xeno.armTones(colors);
       }
       // A rifle's round burst an arm off it (ragdoll/arm.ts): its own view without it.
       const arm = st.xeno && st.me ? armOff(st.me) : LIMB.NONE;
       const own = st.xeno
-        ? kit.xeno.banded(arm ? gash(2, arm)[0] : beast(2))
+        ? kit.xeno.forearmed(arm ? gash(2, arm)[0] : beast(2))
         : uniform
           ? kit.fatigues.body(2, st.build)
           : st.ninja
@@ -170,21 +170,6 @@ export const drawOf =
             : body(2, st.build);
       skin(out, own, s, colors, undefined, st.xeno ? colors[REGION.JACKET] : undefined);
       if (st.xeno) {
-        // The shells of its forearms (xeno/forearm.ts), one draw each.
-        for (const [j, limb] of [
-          [J.FOREARM_L, LIMB.ARM_L],
-          [J.FOREARM_R, LIMB.ARM_R],
-        ] as const) {
-          if (limb !== arm) {
-            const shell = kit.xeno.forearmOf(j === J.FOREARM_L);
-            const piece = { m: shell, q: s.rot[j], t: s.pos[j], k: 1 };
-            if (pieces) {
-              pieces.push(piece);
-            } else {
-              expand(out, piece);
-            }
-          }
-        }
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.
         const close = kit.xeno.partsOf(3);

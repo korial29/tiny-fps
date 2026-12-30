@@ -425,5 +425,5 @@ export const poseOf =
     if (by) {
       clutch(q, by, yaw, st.curls);
     }
-    return finishPose(st, q, eye, turn, view, [r, u, f], pat);
+    return finishPose(st, q, eye, turn, [r, u, f], pat);
   };

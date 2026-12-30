@@ -165,7 +165,8 @@ const support = (p: PlayerState): Context['floor'] => {
 const holding = (p: PlayerState, r: Runner, role: number): Context => {
   const long =
     (p.railed && role !== ROLE.NINJA) ||
-    p.flaked ||
+    // The Hunter's is his wrist laser, his hands empty.
+    (p.flaked && role !== ROLE.HUNTER) ||
     p.rocketed ||
     (p.rifled && role !== ROLE.HUNTER && role !== ROLE.NINJA);
   // Bumped, the left hand lets go of the grip by design (gait/stagger.ts).

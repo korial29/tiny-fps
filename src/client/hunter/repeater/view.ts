@@ -1,5 +1,5 @@
-// The right arm with the Hunter's wrist laser in use, in the own view and on a runner: up, the
-// forearm along the shot.
+// The right arm as the Hunter fires his wrist laser, in the own view and on a runner: up, the
+// forearm along the shot (when, lift.ts).
 import { frame } from '../../gait/maths';
 import { across, along, reach } from '../../body/reach';
 import { add, sub, unit } from '../../mesh';
@@ -10,18 +10,18 @@ import type { Pose } from '../../rig';
 import { inv } from '../../body/constants';
 import { WRIST, BACK, OUT, RAISE, KICKS } from './data';
 
-/** How far up the arm is, `k`, moved toward up (`out`) or down by `dt` seconds. */
+/** How far out the barrels are, `k`, moved toward out (`out`) or in by `dt` seconds. */
 export const raise = (k: number, out: boolean, dt: number): number =>
   Math.min(1, Math.max(0, k + ((out ? 1 : -1) * dt) / RAISE));
 
-/** Turns the right arm of `q` (`s` solved) `w` of the way to its wrist at `to`, the forearm along `ahead` and its back to `back`. */
+/** Turns the right arm of `q` (`s` solved), the shoulder, the elbow and the wrist each its `w` of the way, to its wrist at `to`, the forearm along `ahead` and its back to `back`. */
 const extend = (
   q: Pose,
   s: ReturnType<typeof solve>,
   to: Vec3,
   ahead: Vec3,
   back: Vec3,
-  w: number,
+  w: Readonly<Vec3>,
 ) => {
   const was = q.rot.slice();
   // The elbow a forearm's length back from the wrist along the shot, brought to the upper arm's
@@ -38,9 +38,9 @@ const extend = (
   q.rot[J.FOREARM_R] = mul(inv(solved.rot[J.ARM_R]), frame(unit(across(back, fore)), fore));
   // The wrist straight: the blades come out over the back of the fist, clear of it.
   q.rot[J.HAND_R] = ID;
-  for (const j of [J.ARM_R, J.FOREARM_R, J.HAND_R]) {
-    q.rot[j] = slerp(was[j], q.rot[j], w);
-  }
+  [J.ARM_R, J.FOREARM_R, J.HAND_R].forEach((j, i) => {
+    q.rot[j] = slerp(was[j], q.rot[j], w[i]);
+  });
 };
 
 /** What moves the own arm: the stride's phase (turns) and size, the clock, the seconds since the last shot and whether it was a rocket. */
@@ -69,7 +69,7 @@ const held = (life: Life): Vec3 => {
 };
 
 /**
- * The own right arm `w` of the way to aiming the laser at `target` (view space). `turn` takes a view
+ * The own right arm `w` of the way (its joints', Lift.w) to aiming the laser at `target` (view space). `turn` takes a view
  * space direction to the world.
  */
 export const aimArm = (
@@ -78,7 +78,7 @@ export const aimArm = (
   eye: Vec3,
   turn: (v: Vec3) => Vec3,
   target: Vec3,
-  w: number,
+  w: Readonly<Vec3>,
   life: Life,
 ) => {
   const wrist = held(life);
@@ -92,7 +92,7 @@ export const aimRunner = (
   pose: Pose,
   s: ReturnType<typeof solve>,
   target: Vec3,
-  w: number,
+  w: Readonly<Vec3>,
 ): Pose => {
   const q = { ...pose, rot: pose.rot.slice() };
   const from = s.pos[J.ARM_R];

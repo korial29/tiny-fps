@@ -115,7 +115,9 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   in use the blade and the barrels slide back into the body (`SLIDE`), clear of what the hand holds.
   The Hunter's bracers have a rolled lip into the skin (`body/hunter.ts`).
 - **Arm.** The forearm lies on the shot exactly (`extend()`), so the barrels point where the beam
-  goes. A runner keeps it nearly up between shots (`READY`): his first beam leaves from the muzzle.
+  goes. The arm is up to fire alone (the user,
+  2026-12-30; `lift.ts`): there in three frames, held through a salvo and `LINGER` after it, then
+  lowered. The first shot leaves from the raised arm's muzzle, in both views.
   In the own view the fist is turned palm-down, the back of the hand to the sky, closed fully while
   aiming, the arm a little right and forward so the knuckles show past the bracer and the wrist
   blades slide out over the fist; the runner's arm keeps its earlier pose.

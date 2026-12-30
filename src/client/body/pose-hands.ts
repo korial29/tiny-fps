@@ -174,6 +174,24 @@ export interface HandCtx {
   keyW: number;
 }
 
+/** The right arm of `q` laid `w` of the way (Lift.w) to firing the Hunter's wrist laser, as far as the hand is `free`. */
+const aimLaser = (
+  st: BodyState,
+  q: Pose,
+  s: Solved,
+  eye: Vec3,
+  turn: (v: Vec3) => Vec3,
+  free: number,
+  w: Readonly<Vec3>,
+) =>
+  kit.hunter.aimArm(q, s, eye, turn, st.target, w.map(v => v * free) as Vec3, {
+    phase: st.gait.phase,
+    amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
+    clock: st.clock,
+    since: st.loosed,
+    rocket: st.rocketed,
+  });
+
 /** One arm of the first-person pose: sd is -1 for the left, 1 for the right. */
 export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const { eye, r, q, s, pawed, wf, turn, view, stroke, sw, lock, keep, clear, kq } = c;
@@ -583,17 +601,23 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     key = add(posed.pos[J.HAND_L], spin(posed.rot[J.FOREARM_L], FIRE_KEY));
     keyW = reading;
   }
-  const aiming = sd > 0 ? ease(st.raised) * free : 0;
-  if (aiming > ON) {
-    kit.hunter.aimArm(q, s, eye, turn, st.target, aiming, {
-      phase: st.gait.phase,
-      amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
-      clock: st.clock,
-      since: st.loosed,
-      rocket: st.rocketed,
-    });
-    // A tight fist, as round the blades' grip.
-    st.curls[1] += (1 - st.curls[1]) * aiming;
+  if (sd > 0) {
+    st.wristMuzzle = undefined;
+  }
+  if (sd > 0 && st.repeating) {
+    // Where his wrist laser's muzzle is with the arm up: a first shot leaves from there, the arm
+    // on its way (its frame reads the muzzle before it is posed).
+    const up = { ...q, rot: q.rot.slice() };
+    aimLaser(st, up, s, eye, turn, free, [1, 1, 1]);
+    const posed = solve(up);
+    st.wristMuzzle = c.view(
+      sub(kit.hunter.repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye),
+    );
+  }
+  if (sd > 0 && st.hunter && st.fist.w.some(w => Math.abs(w) > ON)) {
+    aimLaser(st, q, s, eye, turn, free, st.fist.w);
+    // A tight fist, as round the blades' grip; it loosens with the wrist as the arm goes down.
+    st.curls[1] += (1 - st.curls[1]) * clamp(st.fist.w[2]) * free;
   }
   wieldSword(st, {
     sd,

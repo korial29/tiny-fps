@@ -86,7 +86,7 @@ import {
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
-import { READY } from '../hunter/repeater/data';
+import { lift } from '../hunter/repeater/lift';
 import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
 import { absOf } from '../xeno/abs';
 import { backOf } from '../xeno/back';
@@ -282,9 +282,9 @@ export const classes = {
     repeaterWhole,
     wristComputer,
     slideBlades,
-    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
-    // (and its READY, which the entry reads, so that its data file leaves the entry).
-    READY,
+    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater's
+    // barrels slid out and the arm raised to fire it.
+    lift,
     aimArm,
     aimRunner,
     blendHunter,

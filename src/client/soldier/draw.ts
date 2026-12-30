@@ -599,7 +599,14 @@ export const soldier = (
           );
         }
         if (r.repeating) {
-          const m = kit.hunter.repeaterMuzzle(hand, q, r.laser);
+          const up = r.fired;
+          const [at, by] = up
+            ? [
+                kit.hunter.hunterPose(up[0], up[1], [p.x, p.y, p.z], yaw)[J.HAND_R],
+                up[1][J.FOREARM_R],
+              ]
+            : [hand, q];
+          const m = kit.hunter.repeaterMuzzle(at, by, r.laser);
           r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
         }
       }

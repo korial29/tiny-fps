@@ -195,7 +195,8 @@ export const animate = (
       // His hands leave the ready stance to aim, fire or reload.
       const calm = !aiming && !p.reload && !p.swing && !p.charge && r.prog < 0 && r.parry > 0.4;
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
-      r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
+      // The wrist laser's arm stays on what he looks at till it is down.
+      r.focus = r.since < AIMING || r.lift?.w[0] ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);
       wardOn(r.ward, p, r.prog, dt);
@@ -204,6 +205,17 @@ export const animate = (
       r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);
       r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked && !empty;
       r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
+      if (look?.role === ROLE.HUNTER) {
+        // Bumped, he cannot fire: the arm comes down, as a gun does (above).
+        const able = r.repeating && !p.down && !(p.bump && p.stun > 0);
+        r.lift = kit.hunter.lift(
+          r.lift ?? { w: [0, 0, 0], fired: false },
+          able,
+          r.since,
+          p.shots,
+          dt,
+        );
+      }
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm

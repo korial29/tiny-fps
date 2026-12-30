@@ -46,7 +46,7 @@ export const updateOf =
     st.cannon = st.hunter ? kit.hunter.unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
     // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
     st.railed = st.hunter && !!p.railed;
-    // So does the wrist laser, its arm up.
+    // So does the wrist laser, its arm up as he fires alone (below).
     st.repeating = st.hunter && !!p.flaked;
     st.raised = kit.hunter.raise(st.raised, st.repeating && !p.down, dt);
     // The last shot was its rocket, as long as its kick is seen (a round ends it).
@@ -81,6 +81,9 @@ export const updateOf =
       st.rocketed = rocket;
     } else {
       st.loosed += dt;
+    }
+    if (st.hunter) {
+      kit.hunter.lift(st.fist, st.repeating && !p.down, st.loosed, p.shots, dt);
     }
     if (st.ninja) {
       kit.ninja.windOn(st.wind, p, dt);

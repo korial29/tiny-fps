@@ -11,6 +11,7 @@ import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../katana/trail';
 import type { BowView } from '../ninja/view';
+import type { Lift } from '../hunter/repeater/lift';
 import type { Wind } from '../ninja/clock';
 import type { Chain, Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
@@ -173,9 +174,10 @@ export interface BodyState {
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
   railed: boolean;
-  /** The same of his wrist laser, how far its arm is up (hunter/repeater/view.ts) and its muzzle (view space) as of the last pose(). */
+  /** The same of his wrist laser, how far its barrels are out, how far its arm is up (hunter/repeater/lift.ts) and its muzzle, the arm up (view space), as of the last pose(). */
   repeating: boolean;
   raised: number;
+  readonly fist: Lift;
   wristMuzzle: Vec3 | undefined;
   since: number;
   /** Whether the weapon in hand came to it for the first time (firsts()): only then is it switched on, by hand (the user, 2026-11-09). */
@@ -264,6 +266,7 @@ export const createState = (world?: World): BodyState => {
     cannon: 0,
     railed: false,
     repeating: false,
+    fist: { w: [0, 0, 0], fired: false },
     raised: 0,
     wristMuzzle: undefined,
     loosed: Infinity,

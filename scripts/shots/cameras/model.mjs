@@ -73,6 +73,10 @@ export const modelCams = (view = {}, tile = {}) => {
     // one, held up before him or on a grip (2026-12-30: the wrist's line from the forearm to the hand).
     wristl: { orbit: { away: 1.5, fov: 17, deg: 50, eye: 1.4, at: 1.05, aside: 0.5 } },
     wristr: { orbit: { away: 1.5, fov: 17, deg: -50, eye: 1.4, at: 1.05, aside: -0.5 } },
+    // The same in his own eyes, looking down: the eye turned onto the right hand's wrist (a pistol's),
+    // or onto both (a katana's two hands).
+    fpwristr: { fp: { pitch: -0.6, fov: 26, aim: [-32, -26] } },
+    fpwrists: { fp: { pitch: -0.6, fov: 36, aim: [0, -22] } },
     // The draw hand at the cheek, close, from ahead on his right and level with the head: a bow's
     // string and arrow in the fingers at full draw (the ninja's yumi, set charge to draw it).
     drawr: { orbit: { away: 1.3, fov: 34, deg: -60, eye: 1.6, at: 1.5 } },

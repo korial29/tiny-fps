@@ -35,6 +35,7 @@ import {
 import { SWING_L, SWING_R } from './lofts';
 import { soft } from './shape/relax';
 import { graft } from '../xeno/graft';
+import { TUBE_BLUE } from '../xeno/data/common';
 import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
 import type { Skin } from './lofts';
@@ -404,6 +405,8 @@ export const skin = (
   { pos, rot }: { pos: Vec3[]; rot: Quat[] },
   colors: number[][],
   face?: ArrayLike<number>,
+  /** The colour of `colors` drawn on TUBE_BLUE, the xeno's own wet chitin (wet()); the rest at -1. */
+  sheen?: number[],
 ) => {
   duals(s, { pos, rot });
   const n = s.w.length;
@@ -510,7 +513,7 @@ export const skin = (
     dst[o + 6] = r * g;
     dst[o + 7] = gr * g;
     // The cut's face and the eyes' specks glow: unlit.
-    dst[o + 8] = s.c[h] == GLINT || s.c[h] == CAP ? -2 : -1;
+    dst[o + 8] = s.c[h] == GLINT || s.c[h] == CAP ? -2 : col === sheen ? TUBE_BLUE : -1;
     dst[o + 9] = b * g;
   }
   out.length = o;

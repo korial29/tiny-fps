@@ -1,3 +1,4 @@
+import { FIT, FIT_PRESS } from './data/fitted';
 import { CUTS } from '../../shared/constants/blade';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
@@ -157,16 +158,24 @@ export const tube = (
   sides: number,
   put: (p: Vec3, n: Vec3, r: number) => void,
   lean?: number,
+  /** How square the back of ring `r` is across: the power of its cosines, 1 (none given) a round one. */
+  square?: (r: number) => number,
 ) => {
   const [sin, cos] = roundOf(sides);
-  const P = rings.map(([c, x, y]) => {
+  const P = rings.map(([c, x, y], r) => {
     if (!x.some(Boolean)) {
       return [c];
     }
     const row: Vec3[] = [];
     for (let i = 0; i < sides; i++) {
-      const s = sin[i];
-      const k = cos[i];
+      let s = sin[i];
+      let k = cos[i];
+      if (square) {
+        // The palm's side stays round: the flesh a grip presses.
+        const e = s < 0 ? 1 : square(r);
+        s = Math.sign(s) * Math.abs(s) ** e;
+        k = Math.sign(k) * Math.abs(k) ** e;
+      }
       row.push([
         c[0] + x[0] * k + y[0] * s,
         c[1] + x[1] * k + y[1] * s,
@@ -266,6 +275,8 @@ export const finger = (
   knee = KNEE,
   /** 0 to 1: a fist's finger, the flesh inside each joint pressed flat (CREASE) where a sharp bend would fold the skin through itself. */
   crease = 0,
+  /** 0 to 1, how far a fitted glove's finger is bent (the marine's in his own eyes, data/fitted.ts): bones of an even thickness, pressed at the joints on the palm's side alone. None: as ever. */
+  fit?: number,
 ): Ring[] => {
   const [l1, l2, l3] = BONES.map(k => k * l);
   const shaft = 1 - BONY_SHAFT * bony;
@@ -287,25 +298,39 @@ export const finger = (
   };
   // A man's finger (the user, 2026-11-26: a more real hand): flesh under each phalanx, and at each
   // joint a head on the back, a crease under it and more width. The xeno's bones have none.
-  const [PAD, KNOB, WIDE] = [FLESH * (1 - CREASE_FLESH * crease), JOINT_HEAD, JOINT_WIDE].map(
-    v => v * taper * (r / FINGER_R),
-  );
+  const fits = fit !== undefined;
+  const press = Math.max(CREASE * crease, fits ? FIT_PRESS[0] + FIT_PRESS[1] * fit : 0);
+  const [PAD, KNOB, WIDE] = [
+    fits ? 0 : FLESH * (1 - CREASE_FLESH * crease),
+    JOINT_HEAD,
+    fits ? 0 : JOINT_WIDE,
+  ].map(v => v * taper * (r / FINGER_R));
   /**
    * The bend from `a` to `b` round the joint `j`, a curve on it (its ends along the two bones, no
    * kink where it meets them): four rings, `k0` to `k1` thick.
    */
-  const bend = (a: Vec3, j: Vec3, b: Vec3, k0: number, k1: number, flat = 0, head = 1) => {
+  const bend = (
+    a: Vec3,
+    j: Vec3,
+    b: Vec3,
+    k0: number,
+    k1: number,
+    flat = 0,
+    head = 1,
+    pressed = press,
+  ) => {
     const c = j;
     return [1 / 5, 2 / 5, 3 / 5, 4 / 5].map(k =>
       ring(
         mix(mix(a, c, k), mix(c, b, k), k),
         add(mix(sub(c, a), [0, 0, 0], k), mix(sub(b, c), [0, 0, 0], 1 - k)),
         // A knuckle swells a little over its joint; a skeleton's, a lot.
-        (k0 + (k1 - k0) * k) * (shaft + (SWELL + SWELL_BONY * bony) * Math.sin(Math.PI * k)),
+        (k0 + (k1 - k0) * k) *
+          (shaft + (fits ? 0 : SWELL + SWELL_BONY * bony) * Math.sin(Math.PI * k)),
         // Flatter across the joint, most at its middle: the inside of the bend does not fold.
         1 - flat * Math.sin(Math.PI * k),
         KNOB * head * Math.sin(Math.PI * k),
-        -CREASE * crease * r * Math.sin(Math.PI * k),
+        -pressed * r * Math.sin(Math.PI * k),
         1 + (WIDE / r) * head * Math.sin(Math.PI * k),
       ),
     );
@@ -339,36 +364,52 @@ export const finger = (
       ),
     ),
     // It tapers from its root to its tip (the user, 2026-11-17: they were tubes), a human one.
-    ring(a1, d1, shaft * (ROOT_K - ROOT_TAPER * taper), 1, 0, PAD),
+    ring(a1, d1, fits ? FIT.root : shaft * (ROOT_K - ROOT_TAPER * taper), 1, 0, PAD),
     ...bend(
       a1,
       j1,
       mid,
-      BEND1_A - BEND1_A_TAPER * taper,
-      BEND1_B - BEND1_B_TAPER * taper,
-      BEND1_FLAT,
+      fits ? FIT.bend1[0] : BEND1_A - BEND1_A_TAPER * taper,
+      fits ? FIT.bend1[1] : BEND1_B - BEND1_B_TAPER * taper,
+      fits ? 0 : BEND1_FLAT,
     ),
     // The glove's edge, rolled, then the bare finger a hair beyond it.
-    ring(mid, d2, (EDGE_K - EDGE_TAPER * taper) * shaft, 1, 0, PAD * PAD_EDGE),
-    ring(along(mid, d2, BARE_GAP), d2, (BARE_K - BARE_TAPER * taper) * shaft, 1, 0, PAD * PAD_EDGE),
+    ring(mid, d2, fits ? FIT.edge : (EDGE_K - EDGE_TAPER * taper) * shaft, 1, 0, PAD * PAD_EDGE),
+    ring(
+      along(mid, d2, BARE_GAP),
+      d2,
+      fits ? FIT.bare : (BARE_K - BARE_TAPER * taper) * shaft,
+      1,
+      0,
+      PAD * PAD_EDGE,
+    ),
     ...bend(
       s2,
       j2,
       b2,
-      BEND2_A - BEND2_A_TAPER * taper,
-      BEND2_B - BEND2_B_TAPER * taper,
+      fits ? FIT.bend2[0] : BEND2_A - BEND2_A_TAPER * taper,
+      fits ? FIT.bend2[1] : BEND2_B - BEND2_B_TAPER * taper,
       0,
       BEND2_HEAD,
+      // A fitted one's as far as it is bent: a thumb's, straight, keeps its line.
+      fits ? Math.max(CREASE * crease, FIT_PRESS[1] * 2 * (1 - dot(d2, d3))) : press,
     ),
     // The xeno's last phalanx as wide as its claw's root, which goes on from it.
-    ring(b2, d3, (LAST_K - LAST_TAPER * taper) * (1 - BONY_LAST * bony), 1, 0, PAD),
+    ring(
+      b2,
+      d3,
+      fits ? FIT.last : (LAST_K - LAST_TAPER * taper) * (1 - BONY_LAST * bony),
+      1,
+      0,
+      PAD,
+    ),
     // Its tip thinner inside the claw, which sheathes it: none of it through the claw.
     // A round tip: the pad of the finger, not a cone.
     ...(bony
       ? [ring(along(j2, d3, l3 - BONY_TIP_IN), d3, BONY_TIP * (1 - BONY_TIP_THIN * bony))]
       : [
-          ring(along(j2, d3, l3 - TIP_IN), d3, TIP_PAD, 1, 0, PAD * PAD_EDGE),
-          ring(along(j2, d3, l3 + TIP_IN), d3, TIP_END),
+          ring(along(j2, d3, l3 - TIP_IN), d3, fits ? FIT.pad : TIP_PAD, 1, 0, PAD * PAD_EDGE),
+          ring(along(j2, d3, l3 + TIP_IN), d3, fits ? FIT.tip : TIP_END),
         ]),
     ring(along(j2, d3, l3 + TIP_POINT), d3, 0),
   ];

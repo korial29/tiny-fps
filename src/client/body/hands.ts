@@ -34,6 +34,8 @@ export interface Grip {
   talon?: number;
   /** Only the hands without their claws, or only the claws: those grow apart (a rising zombie's). */
   part?: 'hand' | 'claws';
+  /** The marine's in his own eyes: fitted gloves, panelled and seamed (fitted.ts). */
+  fit?: boolean;
 }
 
 /**
@@ -64,6 +66,7 @@ export const hands = (
     kote,
     talon = 1,
     part,
+    fit = false,
   }: Grip = {},
   lite = false,
   skip = -1,
@@ -98,6 +101,7 @@ export const hands = (
       kote,
       talon,
       part,
+      fit,
     );
   });
 

@@ -89,7 +89,7 @@ import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
 import { behind } from './halt';
 import { DISC_DRAW, DISC_HOLD, DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
-import { CHITIN_X } from '../xeno/data/common';
+import { wet } from '../xeno/data/common';
 import { kit } from '../classes/kit';
 
 export const drawOf =
@@ -154,22 +154,22 @@ export const drawOf =
       const from = out.length;
       if (st.xeno) {
         const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT } = REGION;
+        const chitin = wet();
         for (const k of [PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT]) {
-          colors[k] = CHITIN_X;
+          colors[k] = chitin;
         }
+        kit.xeno.armTones(colors);
       }
       // A rifle's round burst an arm off it (ragdoll/arm.ts): its own view without it.
       const arm = st.xeno && st.me ? armOff(st.me) : LIMB.NONE;
       const own = st.xeno
-        ? arm
-          ? gash(2, arm)[0]
-          : beast(2)
+        ? kit.xeno.forearmed(arm ? gash(2, arm)[0] : beast(2))
         : uniform
           ? kit.fatigues.body(2, st.build)
           : st.ninja
             ? kit.ninja.garb.body(2, st.build)
             : body(2, st.build);
-      skin(out, own, s, colors);
+      skin(out, own, s, colors, undefined, st.xeno ? colors[REGION.JACKET] : undefined);
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.
@@ -383,6 +383,7 @@ export const drawOf =
             hook: g[9],
             // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
             kote: st.ninja ? -1 : undefined,
+            fit: !st.ninja && !st.hunter,
           },
         );
       }

@@ -16,7 +16,9 @@ It is full of xenomorphs, and we look for the surface."
   the prologue has **no "Skip the story"** button any more (the user, 2026-12-29).
 - The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
 - Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
-  weapon at the end, the harpoon at rank 2.
+  weapon at the end.
+- The Hunter's second weapon is his wrist laser, in the harpoon's place, in the caves and at rank 2 (the user, 2026-12-30;
+  the harpoon comes at rank 6).
 
 Everything else is the main session's proposal, to tune by the user's play.
 
@@ -58,7 +60,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 | ------ | -------------- | --------------- |
 | marine | pistol         | rifle, grenades |
 | ninja  | katana         | shuriken        |
-| hunter | blades, pistol | harpoon         |
+| hunter | blades, pistol | wrist laser     |
 
 ## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
 
@@ -91,7 +93,7 @@ word nor mark tells him: the wall does.
   (`src/shared/weak/`, kind `egg`), and `gate`, solid to bodies until the last bursts: nobody slips between two.
 - Each has 7 health (`BLOWS.egg`), 42 in all. A weapon takes what it takes from the brood (`src/shared/room/caves/eggs.ts`);
   a bare hand at least 1 a blow, so nobody is stuck without ammunition; a blast goes through the lot. Aimed well and left
-  alone: rifle 3 s, pistol 4 to 5 s, harpoon 7 s, bare hands 7 to 11 s, katana 9 s, wrist blades 12 s.
+  alone: rifle 3 s, pistol 4 to 5 s, wrist laser 4 s (60 of its 120 rounds), bare hands 7 to 11 s, katana 9 s, wrist blades 12 s.
 - The nest's brood keeps coming until then, a new wave as today. With the last egg every one up falls, nobody's kill, and the
   part's ambushes are over: none comes after a death either. The eggs keep their wounds over a death.
 - The host alone hurts them. The page has them from the snapshot (`CavesWire.eggs`, 4 bits each) for its own steps.

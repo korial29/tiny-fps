@@ -9,7 +9,7 @@ import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { PlayerState } from '../types';
-import { UNLOCKS, XP_RANKS } from './data';
+import { SQUAD_UNLOCKS, UNLOCKS, XP_RANKS } from './data';
 import { armorOf, hpBonus, rankOf } from './ladder';
 import { PERK_HP } from '../perks/data';
 import { hasPerk } from '../perks';
@@ -102,9 +102,11 @@ const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = 
   xeno: {},
 };
 
-/** The weapons of a class at `rank`, by id, in the order of UNLOCKS. */
-export const weaponsOf = (cls: ClassKey, rank: number): string[] =>
-  Object.entries(UNLOCKS[cls]).flatMap(([w, at]) => (rank >= at ? [w] : []));
+/** The weapons of a class at `rank`, by id, in the order of UNLOCKS. `squad`: as a tactics squad has them. */
+export const weaponsOf = (cls: ClassKey, rank: number, squad = false): string[] =>
+  Object.entries((squad ? SQUAD_UNLOCKS : UNLOCKS)[cls]).flatMap(([w, at]) =>
+    rank >= at ? [w] : [],
+  );
 
 /** Gives `p` the `weapons` of his class (ids of UNLOCKS), each full (ARMS). */
 export const arm = (p: PlayerState, kit: Kit, weapons: readonly string[]): void => {
@@ -118,8 +120,9 @@ export const arm = (p: PlayerState, kit: Kit, weapons: readonly string[]): void 
  * Arms `p` as his kit's rank gives (Kit.rank): every weapon unlocked, full, and the rank's spawn
  * armour for a class that wears it. A kit without a rank (KITS, for tools and tests) gives nothing.
  * `only`: of those weapons, the ones given (a tactics squad's loadout, src/shared/tactics/data.ts SquadKind).
+ * `squad`: a tactics squad's fighter, by SQUAD_UNLOCKS.
  */
-export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void => {
+export const grant = (p: PlayerState, kit: Kit, only?: readonly string[], squad = false): void => {
   const rank = kit.rank;
   if (rank === undefined || !kit.gear) {
     return;
@@ -130,7 +133,7 @@ export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void 
   arm(
     p,
     kit,
-    weaponsOf(classOf(kit), rank).filter(w => !only || only.includes(w)),
+    weaponsOf(classOf(kit), rank, squad).filter(w => !only || only.includes(w)),
   );
   // Full at every spawn and respawn (the user, 2026-12-17), with highline's bonus point (kit.armor).
   p.armor = Math.min(

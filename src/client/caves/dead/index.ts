@@ -86,7 +86,8 @@ export const createDead = (finds: readonly Find[], only?: number) => {
       if (f.kind === 'health') {
         kit(out, at, t);
       } else if (f.kind === 'ammo') {
-        cell(out, at, t, set);
+        // The Hunter's second weapon here is his wrist laser: its cartridges on the pack.
+        cell(out, at, t, set, true);
       } else {
         const look = f.kind === 'second' ? PRIZE : { ...ITEM, size: 1 };
         const from = out.length;

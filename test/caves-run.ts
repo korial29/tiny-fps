@@ -68,7 +68,10 @@ const shareOf = (p: PlayerState, role: number): number | undefined => {
         ]
       : role === ROLE.NINJA
         ? [[p.side, SHURIKEN_MAX]]
-        : [[p.side, AMMO_MAX]];
+        : [
+            [p.side, AMMO_MAX],
+            [p.flak, KITS[ROLE.HUNTER].flak!],
+          ];
   const carried = guns.filter(([n]) => (n ?? -1) >= 0);
   return carried.length
     ? carried.reduce((s, [n, full]) => s + n! / full, 0) / carried.length

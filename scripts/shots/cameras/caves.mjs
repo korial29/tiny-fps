@@ -123,6 +123,9 @@ export default {
     'find-rifle': free([14.8, 4.8, 17.6], [14.9, 3.9, 11], 70),
     // The same four steps off, as he comes on it by its lantern (2026-12-29).
     'find-prize': free([14.6, 4.8, 15], [14.9, 4, 11.4], 70),
+    // The finds as the Hunter sees them: his wrist laser, his ammo packs' cartridges (2026-12-30).
+    'find-prize-hunter': { ...free([14.6, 4.8, 15], [14.9, 4, 11.4], 70), racks: 'hunter' },
+    'find-ammo-hunter': { ...free([10.4, 2.6, 53], [12.4, 1.3, 50.6]), racks: 'hunter' },
     // The fall from the stone before it; the nest's eggs and webs, and the lost squad's camp.
     fall: free([-20.4, 6.9, -21.6], [-26.6, 4.6, -25.2], 70),
     eggs: free([-2.4, 18.6, -1.4], [-8.6, 18.4, -7], 75),

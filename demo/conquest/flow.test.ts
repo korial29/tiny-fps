@@ -135,7 +135,7 @@ describe('a new conquest', () => {
         ? ['Private', 'Laser rifle + grenades', 'Helmet']
         : role == ROLE.NINJA
           ? ['Private', 'Shuriken', 'Helmet']
-          : ['Private', 'Harpoon rifle', 'Helmet'],
+          : ['Private', 'Wrist laser', 'Helmet'],
     );
     v.go();
     expect(v.view()).toBe('welcome');

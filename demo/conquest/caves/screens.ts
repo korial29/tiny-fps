@@ -26,7 +26,7 @@ const SCALE = 6;
 const GLYPHS: Readonly<Record<string, readonly number[]>> = {
   rifle: [ARM.RIFLE, ARM.GRENADE],
   shuriken: [ARM.SHURIKEN],
-  harpoon: [ARM.HARPOON],
+  laser: [ARM.WRIST],
 };
 
 /** What the promotion tells of a profile: `gained` is absent when he comes back to the page later. */

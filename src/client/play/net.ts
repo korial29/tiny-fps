@@ -482,7 +482,7 @@ export const createNet = (
       // The caves' second weapon, once found, is what he comes back with from a death (docs/CAVES.md).
       ctl.best = kit.captive
         ? kit.hunter
-          ? WEAPON.GUN
+          ? WEAPON.FLAK
           : kit.ninja
             ? WEAPON.SIDE
             : WEAPON.RIFLE

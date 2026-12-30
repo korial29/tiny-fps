@@ -73,5 +73,5 @@ export const ARMS: Record<
 > = {
   gear: { first: [0, 'gear'], second: [3, 'gear'] },
   ninja: { first: ['katana', 'gear'], second: [0, 'ninja'] },
-  hunter: { first: [0, 'hunter'], second: [1, 'hunter'] },
+  hunter: { first: [0, 'hunter'], second: [4, 'hunter'] },
 };

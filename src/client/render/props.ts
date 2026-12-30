@@ -425,15 +425,17 @@ export const kit = (out: Out, at: Vec3, t: number) =>
  * An ammo pack at `at`, as the own class (`set`, rackSetOf()) sees it, the user, 2026-12-01: a
  * violet box with a glowing cyan cartridge, the gun's colours (marine, astronaut); a black lacquer
  * box with a glowing orange arrow for the ninja (it fills his arrows, bombs and shuriken); a bronze
- * box with a glowing red harpoon for the Hunter (it fills his harpoon alone); nothing for the
- * xeno, which takes none (room/duel.ts `wants`).
+ * box with a glowing red harpoon for the Hunter (it fills his harpoon alone), or with `rounds` a
+ * red cartridge (the caves, where it fills his wrist laser and pistol); nothing for the xeno, which
+ * takes none (room/duel.ts `wants`).
  */
-export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
+export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear', rounds = false) => {
   const h = 0.15 * BIG;
   if (set == 'ninja') {
     crate(out, at, t, h, [0.1, 0.07, 0.08], ARROW, [2.0, 0.6, 0.15], BIG);
   } else if (set == 'hunter') {
-    crate(out, at, t, h, [0.42, 0.27, 0.12], HARPOON, [2.2, 0.25, 0.12], BIG);
+    const glyph = rounds ? BULLET : HARPOON;
+    crate(out, at, t, h, [0.42, 0.27, 0.12], glyph, [2.2, 0.25, 0.12], BIG);
   } else if (set == 'gear') {
     crate(out, at, t, h, [0.34, 0.14, 0.58], BULLET, [0.3, 1.4, 1.8], BIG);
   }

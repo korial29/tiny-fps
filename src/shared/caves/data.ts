@@ -23,7 +23,7 @@ export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second:
 export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]: string[] } } = {
   marine: { first: ['pistol'], second: ['rifle'] },
   ninja: { first: ['katana'], second: ['shuriken'] },
-  hunter: { first: ['blades', 'pistol'], second: ['harpoon'] },
+  hunter: { first: ['blades', 'pistol'], second: ['laser'] },
   xeno: { first: [], second: [] },
 };
 
@@ -40,7 +40,7 @@ export const BROOD_UP = 5;
 /**
  * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
  * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
- * death each time). The marine's rifle holds off two; a blade and a slow harpoon take them one by one.
+ * death each time). The marine's rifle holds off two; the Hunter, then with a blade and a slow harpoon, takes them one by one.
  */
 type AtOnce = Readonly<Record<Ambush['kind'], number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {

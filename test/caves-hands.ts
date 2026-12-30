@@ -25,8 +25,6 @@ const AIM = { late: 7, off: 0.13, settled: 0.05, settles: 45, wander: 22 };
 const [PRESSED, REACH] = [6, 2.3];
 /** Metres within which he takes the blade against a foe though he has something to shoot or throw, once it is out and else. */
 const [CUT_OUT, CUT_IN] = [2.6, 1.5];
-/** Metres past which the Hunter takes the harpoon, slow and deadly, before the pistol. */
-const THROW = 6;
 /** Ticks he strafes one way, at least. */
 const STRAFE = 40;
 
@@ -128,12 +126,12 @@ export class Hands {
     if (blade.has(p, 0) && d < (was & BLADE ? CUT_OUT : CUT_IN)) {
       return blade;
     }
-    // The best he has found: the rifle, or the harpoon from afar, before the pistol.
+    // The best he has found: the marine's rifle or the Hunter's wrist laser, before the pistol.
     const { hunter, ninja } = s.kit ?? {};
     const ammo = guns.filter(a => a.has(p, d));
     const rifle = hunter || ninja ? undefined : ammo.find(a => a.keys === RIFLE);
-    const harpoon = hunter && d > THROW ? ammo.find(a => a.keys === 0) : undefined;
-    const gun = rifle ?? harpoon ?? ammo.find(a => a.keys !== RIFLE);
+    // The laser comes first of the Hunter's guns (bot/arsenal.ts).
+    const gun = rifle ?? ammo.find(a => a.keys !== RIFLE);
     return gun ?? (blade.has(p, 0) ? blade : calm(s.kit, p));
   }
   private keys = 0;

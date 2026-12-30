@@ -18,6 +18,7 @@ import {
   LEVELS,
   POWER,
   RAMP_FALLS,
+  SHAKES,
   SMOOTH,
 } from './arrival.data';
 import type { Arrival } from './arrival.data';
@@ -104,7 +105,10 @@ export const arriveAt = (
   const down = Math.max(0, s - LANDS.touch);
   const rocks = Math.exp(-a.rock.dies * down);
   const rock = (k: number) => rocks * Math.sin(6.283 * a.rock.rate * k * down);
-  const shake = m.rumble * (1 - ease(span(s, LANDS.touch, 5.6))) * (1 + 1.5 * rocks * +(down > 0));
+  const shake =
+    m.rumble *
+    (1 - ease(span(s, LANDS.touch, LANDS.touch + SHAKES))) *
+    (1 + 1.5 * rocks * +(down > 0));
   const pitch =
     lp +
     a.rock.pitch * rock(1) +

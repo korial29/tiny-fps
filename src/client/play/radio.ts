@@ -25,10 +25,10 @@ export interface RadioDeps {
 /** The guest's id: no player's. */
 const GUEST = -1;
 /**
- * The number her face is drawn from (its traits, eyes and hair colour: skin/head.ts, face/features.ts): the character screen's
- * marine (hud/lobby.ts idOf()), so the pilot is the woman marine the player knows (the user, 2026-12-29).
+ * The number a guest's face is drawn from (its traits, eyes and hair colour: skin/head.ts, face/features.ts): the character screen's
+ * of his class (hud/lobby.ts idOf()), so the pilot is the woman marine the player knows (the user, 2026-12-29).
  */
-const KNOWN = 10 + ROLE.MARINE;
+const known = (look: NonNullable<RadioCall['look']>) => 10 + (look.role ?? ROLE.MARINE);
 
 /**
  * The radio: an ally's taunt, and the one of the enemy who fragged the own player, with the
@@ -93,7 +93,7 @@ export const createRadio = ({ world, hud, taunts, guest }: RadioDeps) => {
       }
       const p =
         info.id === GUEST
-          ? { ...me, id: KNOWN }
+          ? { ...me, id: known(info) }
           : (others.find(o => o.id == info.id) ?? { ...me, id: info.id });
       // Armoured, helmet or not, as the match draws him (play/net.ts).
       const look = { ...lookOf(info), ...(world.ranked && { rank: info.rank ?? 1 }) };

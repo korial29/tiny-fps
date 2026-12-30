@@ -13,6 +13,7 @@ import type { Runner } from '../../soldier/types';
 import { castKin } from '../../survival/crawler/kin';
 import { arms } from '../../weapons/kit';
 import { GUARDS, HOST_LOOK, KIN, on } from './host';
+import { speaking } from './speech';
 import { FACED, SHOTS, STOPS, WAYS } from './threat.data';
 import { through } from './track';
 import type { Act, View } from './types';
@@ -56,6 +57,7 @@ export const threaten = (
   for (const { id } of men) {
     book.get(id)!.watch = him;
   }
+  book.get(men[0].id)!.acted = speaking(t);
   return men;
 };
 

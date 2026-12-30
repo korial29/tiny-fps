@@ -9,6 +9,16 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { CH, CHANNELS, TRAITS, lookIn, lookOf } from './features';
 
+/** A face a scene plays (caves/cast/speech.ts), over whatever its mood is: its eyes stay on what it looks at. */
+export interface Acted {
+  /** The channels it sets (CH), and what to. */
+  w: readonly (readonly number[])[];
+  /** How shut its lids are: it has no blinks of its own. */
+  blink: number;
+  /** His head's turn over his body's, radians: up, to his right, over his left shoulder. */
+  nod: readonly number[];
+}
+
 /** What a face answers to, each 0 to 1 but the gaze. */
 export interface Mood {
   /** Down: a grimace, the eyes shut. */
@@ -32,6 +42,8 @@ export interface Mood {
   /** Where he aims from where his head points: radians to his right, and up. */
   gx: number;
   gy: number;
+  /** What a scene has it play. */
+  acted?: Acted;
 }
 
 export const CALM: Mood = {
@@ -248,7 +260,8 @@ export const createFace = (id: number): Face => {
         [sx, sy] = [nx, ny];
       }
       const dead = mood.down || !!mood.stare;
-      const still = dead ? 0 : 1 - 0.8 * k[1];
+      const { acted } = mood;
+      const still = dead || acted ? 0 : 1 - 0.8 * k[1];
       const snap = 1 - Math.exp(-dt * 28);
       lx += (clamp(mood.gx / REACH_X, -1, 1) * +!dead + sx * still - lx) * snap;
       ly += (clamp(mood.gy / REACH_Y, -1, 1) * +!dead + sy * still - ly) * snap;
@@ -259,6 +272,9 @@ export const createFace = (id: number): Face => {
       for (let ch = 0; ch < TRAITS; ch++) {
         w[ch] += (goal[ch] - w[ch]) * ease;
       }
+      for (const [ch, v] of acted?.w ?? []) {
+        w[ch] = v;
+      }
       // Within the travel's circle: in a corner the iris would leave the ball.
       const far = Math.max(Math.hypot(lx, ly), 1);
       w[CH.LOOK_X] = lx / far;
@@ -268,7 +284,7 @@ export const createFace = (id: number): Face => {
       w[CH.BITE] = +mood.bite;
       // The bite parts the lips on the clenched teeth: not pressed together over them.
       w[CH.PRESS] *= 1 - w[CH.BITE];
-      const shut = clamp(Math.max(lids, blink(age)) + 0.3 * Math.max(-ly, 0));
+      const shut = clamp(Math.max(lids, acted?.blink ?? blink(age)) + 0.3 * Math.max(-ly, 0));
       w[CH.BLINK] = shut;
       w[CH.BLINK_MID] = 4 * shut * (1 - shut);
     },

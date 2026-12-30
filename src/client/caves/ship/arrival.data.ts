@@ -1,7 +1,7 @@
-// The ship's landing in numbers (docs/CAVES.md, The way out; the user, 2026-12-29: he sees it land just as he arrives), for
-// arrival.ts and for its sound (sfx/caves/ship.ts). Seconds since the call; metres from its berth, radians added to its
-// berth's heading. It comes over the jungle in the east, its nose to him, brakes over the clearing's far end, swings its stern
-// round to him as it sinks, and drops the last of it on its feet.
+// The ship's landing in numbers (docs/CAVES.md, The way out; the user, 2026-12-29: he sees it land just as he arrives;
+// 2026-12-30: slower), for arrival.ts and for its sound (sfx/caves/ship.ts). Seconds since the call; metres from its berth, radians added to its
+// berth's heading. It comes over the jungle in the east, its nose to him, brakes nose up all the way
+// over the trees, swings its stern round to him as it hangs over its place, and sinks the last of it onto its feet.
 import { LAND } from '../../../shared/caves/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { Key } from '../cast/track';
@@ -15,18 +15,28 @@ export const LANDS = {
   done: LAND.LONG / TICK_HZ,
 } as const;
 
-/** The ramp: 0 shut, 1 its lip on the ground. Its catch lets go, it falls, it bounces once. */
+/** Keys written in seconds from its touch, before it and after, on the landing's own clock. */
+const to = (keys: readonly Key[]): readonly Key[] =>
+  keys.map(([at, ...v]): Key => [LANDS.touch + at, ...v]);
+
+/** How long the ramp takes, seconds. */
+const LOWERS = LANDS.open - LANDS.ramp;
+/** The ramp: 0 shut, 1 its lip on the ground, in shares of its time. Its catch lets go, its weight takes it, its rams hold it, it bounces once. */
 export const RAMP_FALLS: readonly Key[] = [
-  [LANDS.ramp, 0],
-  [5.32, 0.09],
-  [5.86, 0.95],
-  [LANDS.open - 0.04, 1],
-  [6.1, 0.965],
-  [6.24, 1],
-];
+  [0, 0],
+  [0.17, 0.035],
+  [0.4, 0.21],
+  [0.64, 0.55],
+  [0.84, 0.87],
+  [0.96, 1],
+  [1.04, 0.972],
+  [1.14, 1],
+  [1.2, 0.992],
+  [1.28, 1],
+].map(([at, k]): Key => [LANDS.ramp + LOWERS * at, k]);
 
 /** The legs' time to unfold, each by its ship's temper (dropship/legs.ts Temper): all locked well before they touch. */
-export const LEGS_OUT = [LANDS.touch - 2.1, LANDS.touch - 0.37] as const;
+export const LEGS_OUT = [LANDS.touch - 4, LANDS.touch - 0.8] as const;
 /** From when to when its feet, off their stops, push down after the ground. */
 export const LEGS_BEAR = [LANDS.touch - 0.1, LANDS.touch + 0.14] as const;
 
@@ -47,116 +57,153 @@ export interface Arrival {
 export const ARRIVES: Readonly<Record<'gear' | 'hunter' | 'ninja', Arrival>> = {
   /** The Terrans': by the book, one correction, down. */
   gear: {
-    way: [
-      [-0.5, 700, 262, 130],
-      [0, 330, 130, 60],
-      [0.5, 124, 58, 21.5],
-      [1, 65, 39, 9],
-      [1.6, 33, 28.5, 0.6],
-      [2.2, 14.5, 20.5, -4.8],
-      [2.8, 3.4, 12, -5],
-      [3.4, -1.1, 5.2, -2],
-      [3.8, -0.75, 2.9, 0.25],
-      [4.15, 0.1, 1.45, 0.15],
-      [LANDS.touch, 0, 0, 0],
-      [4.64, 0, -0.12, 0],
-      [4.86, 0, 0.035, 0],
-      [5.1, 0, -0.012, 0],
-      [5.35, 0, 0, 0],
-    ],
-    heading: [
-      [1.1, -3.4],
-      [1.7, -3.1],
-      [2.2, -2.5],
-      [2.7, -1.6],
-      [3.2, -0.6],
-      [3.65, 0.07],
-      [4, 0.045],
-      [4.4, 0],
-    ],
-    lets: [
-      [3.9, 0, 0],
-      [4.42, 0.036, 0.022],
-      [4.62, -0.014, 0.008],
-      [4.9, 0, 0],
-    ],
-    rock: { roll: 0.013, pitch: 0.011, dies: 3.2, rate: 1.35 },
-    swing: 0.11,
+    way: to([
+      [-9.8, 398, 185, 72.5],
+      [-9, 329, 155.5, 59.8],
+      [-8.2, 258.6, 125.6, 46.8],
+      [-7.4, 189.4, 96.5, 34.1],
+      [-6.6, 126.9, 69, 22.1],
+      [-5.9, 81.3, 49.5, 12.7],
+      [-5.3, 50.6, 36.5, 5.4],
+      [-4.7, 27.9, 26.6, -1.1],
+      [-4.2, 15.2, 20.7, -3.9],
+      [-3.7, 6.8, 15.5, -5.2],
+      [-3.2, 2.7, 11.4, -5.1],
+      [-2.7, 1.2, 8, -4.3],
+      [-2.2, -0.5, 5.8, -2.6],
+      [-1.7, -1, 4.4, -1],
+      [-1.2, -0.55, 3.2, 0],
+      [-0.75, -0.05, 2, 0.28],
+      [-0.35, 0.12, 0.85, 0.12],
+      [0, 0, 0, 0],
+      [0.16, 0, -0.13, 0],
+      [0.42, 0, 0.035, 0],
+      [0.74, 0, -0.014, 0],
+      [1.1, 0, 0, 0],
+    ]),
+    heading: to([
+      [-9.8, -3.4],
+      [-7.9, -3.47],
+      [-6.7, -3.39],
+      [-5.5, -3.43],
+      [-4.65, -3.12],
+      [-3.95, -2.5],
+      [-3.2, -1.62],
+      [-2.5, -0.74],
+      [-1.85, -0.11],
+      [-1.4, 0.085],
+      [-1, -0.03],
+      [-0.65, 0.015],
+      [-0.3, 0],
+    ]),
+    lets: to([
+      [-0.9, 0, 0],
+      [-0.1, 0.036, 0.022],
+      [0.15, -0.014, 0.008],
+      [0.55, 0, 0],
+    ]),
+    rock: { roll: 0.014, pitch: 0.012, dies: 2.3, rate: 1.2 },
+    swing: 0.13,
   },
-  /** The Krigare's: too heavy for its engines, it sinks too fast, catches itself, and falls the last metre. */
+  /** The Krigare's: too heavy for its engines, it sinks too fast, catches itself, hangs there, and falls the last metre. */
   hunter: {
-    way: [
-      [-0.5, 700, 258, 105],
-      [0, 335, 129, 48],
-      [0.5, 130, 60, 17],
-      [1, 70, 41, 6.8],
-      [1.6, 37, 30.5, -0.8],
-      [2.2, 17.5, 21.5, -6],
-      [2.8, 5, 10.8, -6.2],
-      [3.3, -0.9, 4, -3],
-      [3.7, -1.5, 3.1, -0.5],
-      [4.1, -0.35, 2.15, 0.25],
-      [LANDS.touch, 0, 0, 0],
-      [4.68, 0, -0.16, 0],
-      [4.98, 0, 0.03, 0],
-      [5.28, 0, -0.022, 0],
-      [5.6, 0, 0, 0],
-    ],
-    heading: [
-      [1.1, -3.35],
-      [1.8, -2.98],
-      [2.35, -2.25],
-      [2.85, -1.36],
-      [3.4, -0.45],
-      [3.9, 0.09],
-      [4.2, 0.05],
-      [4.48, 0],
-    ],
-    lets: [
-      [3.85, 0, 0],
-      [4.4, -0.034, 0.032],
-      [4.68, 0.02, 0.012],
-      [5.05, 0, 0],
-    ],
-    rock: { roll: 0.02, pitch: 0.017, dies: 2.5, rate: 1.05 },
-    swing: 0.09,
+    way: to([
+      [-9.8, 396, 179.9, 57.1],
+      [-9, 326.9, 151.4, 46.8],
+      [-8.2, 258, 123.2, 36.5],
+      [-7.4, 189.8, 95.6, 26.3],
+      [-6.6, 127.1, 69.1, 16.5],
+      [-5.9, 81.2, 49.8, 8.9],
+      [-5.3, 50.2, 37.1, 2.4],
+      [-4.7, 27.6, 27.2, -3.8],
+      [-4.2, 14.8, 21, -5.6],
+      [-3.7, 7, 15.2, -6.4],
+      [-3.2, 3.3, 9.8, -6.2],
+      [-2.75, 1.4, 5.9, -5.4],
+      [-2.35, -0.2, 3.8, -3.7],
+      [-1.9, -1.2, 3, -1.9],
+      [-1.4, -1.15, 2.65, -0.6],
+      [-0.9, -0.4, 2.2, 0.1],
+      [-0.5, -0.05, 1.5, 0.25],
+      [0, 0, 0, 0],
+      [0.2, 0, -0.16, 0],
+      [0.54, 0, 0.032, 0],
+      [0.92, 0, -0.024, 0],
+      [1.35, 0, 0, 0],
+    ]),
+    heading: to([
+      [-9.8, -3.42],
+      [-7.6, -3.33],
+      [-6.1, -3.41],
+      [-5.4, -3.37],
+      [-4.45, -3.04],
+      [-3.7, -2.4],
+      [-2.95, -1.5],
+      [-2.25, -0.58],
+      [-1.6, 0.03],
+      [-1.2, 0.11],
+      [-0.75, -0.02],
+      [-0.3, 0],
+    ]),
+    lets: to([
+      [-0.95, 0, 0],
+      [-0.12, -0.034, 0.032],
+      [0.22, 0.02, 0.012],
+      [0.75, 0, 0],
+    ]),
+    rock: { roll: 0.021, pitch: 0.018, dies: 1.8, rate: 0.9 },
+    swing: 0.14,
   },
   /** The Hyoko's: a leaf, round late and all at once, past its place and back. */
   ninja: {
-    way: [
-      [-0.5, 700, 266, 155],
-      [0, 325, 131, 72],
-      [0.5, 118, 57, 26],
-      [1, 59, 37.5, 11],
-      [1.6, 27, 27, 0.2],
-      [2.2, 9, 18, -6],
-      [2.75, 0.4, 10.6, -5.4],
-      [3.25, -1.9, 5.2, -2.2],
-      [3.7, -1.2, 3.2, 0.4],
-      [4.1, 0.05, 1.6, 0.35],
-      [LANDS.touch, 0, 0, 0],
-      [4.6, 0, -0.115, 0],
-      [4.76, 0, 0.03, 0],
-      [4.95, 0, 0, 0],
-    ],
-    heading: [
-      [1.3, -3.45],
-      [1.9, -3.08],
-      [2.3, -2.4],
-      [2.7, -1.42],
-      [3.1, -0.4],
-      [3.45, 0.15],
-      [3.85, -0.05],
-      [4.3, 0],
-    ],
-    lets: [
-      [4, 0, 0],
-      [4.4, 0.03, -0.022],
-      [4.6, -0.022, 0.012],
-      [4.82, 0, 0],
-    ],
-    rock: { roll: 0.009, pitch: 0.008, dies: 4, rate: 1.8 },
-    swing: 0.16,
+    way: to([
+      [-9.8, 405, 192, 89.6],
+      [-9, 331.4, 160, 73.4],
+      [-8.2, 257.8, 128, 57.3],
+      [-7.4, 186, 97.1, 41.6],
+      [-6.6, 122.1, 68.3, 27],
+      [-5.9, 76.2, 48.3, 15.7],
+      [-5.3, 45.7, 35.4, 6.8],
+      [-4.7, 24.1, 25.7, -1.1],
+      [-4.2, 12.6, 20.4, -4.9],
+      [-3.7, 4.4, 15.5, -6],
+      [-3.2, 1.1, 11.6, -5.7],
+      [-2.7, -0.9, 8.8, -4.4],
+      [-2.2, -2.1, 6.6, -2.2],
+      [-1.7, -1.4, 5, -0.3],
+      [-1.2, 0.1, 3.6, 0.7],
+      [-0.75, 0.45, 2.2, 0.5],
+      [-0.35, 0.12, 0.9, 0.12],
+      [0, 0, 0, 0],
+      [0.13, 0, -0.115, 0],
+      [0.32, 0, 0.03, 0],
+      [0.55, 0, -0.01, 0],
+      [0.8, 0, 0, 0],
+    ]),
+    heading: to([
+      [-9.8, -3.38],
+      [-8.1, -3.49],
+      [-7, -3.36],
+      [-5.8, -3.48],
+      [-4.9, -3.43],
+      [-3.75, -3.14],
+      [-3.25, -2.52],
+      [-2.8, -1.62],
+      [-2.35, -0.62],
+      [-1.95, 0.06],
+      [-1.6, 0.2],
+      [-1.15, -0.07],
+      [-0.7, 0.025],
+      [-0.3, 0],
+    ]),
+    lets: to([
+      [-0.75, 0, 0],
+      [-0.1, 0.03, -0.022],
+      [0.13, -0.022, 0.012],
+      [0.42, 0, 0],
+    ]),
+    rock: { roll: 0.01, pitch: 0.009, dies: 3, rate: 1.55 },
+    swing: 0.17,
   },
 };
 
@@ -165,12 +212,23 @@ export const LEVELS = { full: 11, low: 2, least: 0.3 } as const;
 /** Its lean comes of its way over so long round the moment, seconds. */
 export const SMOOTH = [-0.14, 0, 0.14] as const;
 /** Its nose down as it comes, radians, till it brakes: from when to when. */
-export const CRUISE = { nose: 0.09, from: 0.75, to: 1.55 } as const;
+export const CRUISE = { nose: 0.09, from: LANDS.touch - 7.6, to: LANDS.touch - 5.9 } as const;
 /** Its hover's unrest: it comes with the slowness, and the ground ends it. */
-export const HOVER = { from: 1.3, to: 2.7, ends: 4.25 } as const;
+export const HOVER = {
+  from: LANDS.touch - 4.6,
+  to: LANDS.touch - 2.4,
+  ends: LANDS.touch - 0.35,
+} as const;
+/** Its hull shakes by its engines till so long after its touch, seconds. */
+export const SHAKES = 1.9;
 /** Its rotors: the share of full power it hangs on, held until the first, idle by the second. */
-export const POWER = { share: 0.8, till: 4.4, idle: 7.4 } as const;
-/** Its wind on the ground: from when, till when; how long its power takes to leave it. */
-export const BLOWS = { from: 1.9, till: 6.2, falls: 4.5, off: 6.3 } as const;
+export const POWER = { share: 0.8, till: LANDS.touch - 0.1, idle: LANDS.touch + 4.6 } as const;
+/** Its wind on the ground: from when, till when; how long its power takes to leave it. It holds him off till the ramp is down. */
+export const BLOWS = {
+  from: LANDS.touch - 4.2,
+  till: LANDS.open + 0.4,
+  falls: LANDS.touch - 0.3,
+  off: LANDS.open + 0.6,
+} as const;
 /** The snapshots' count is followed so fast (share of the gap a second), taken at once when further off than this (s). */
 export const FOLLOW = { fast: 4, off: 0.3 } as const;

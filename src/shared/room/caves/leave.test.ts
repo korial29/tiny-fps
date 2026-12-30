@@ -241,7 +241,8 @@ describe('the caves themselves', () => {
           const s = room.world.caves!;
           const off = Math.hypot(man.state.x - ship.at[0], man.state.z - ship.at[2]);
           if (s.called && s.came < LAND.OPEN) {
-            expect(off).toBeGreaterThan(WASH.R);
+            // Held there for seconds he is at the edge itself, but for the rounding of his place.
+            expect(off).toBeGreaterThan(WASH.R - 1e-3);
           }
           if (!near && s.called && off < WASH.R + 1) {
             near = s.came;

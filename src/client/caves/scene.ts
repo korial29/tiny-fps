@@ -115,12 +115,12 @@ export const createStage = (caves: CavesState): Stage => {
               : gap * Math.min(1, fr.dt * FOLLOW);
       }
       const { act, t } = on;
-      const view = act.view?.(t);
+      const me = act.view && fr.me && stilled(fr.me, world);
+      const view = act.view?.(t, me);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
         // Seen from outside, but his own body, which stands under them, still, is not drawn (k) unless the scene plays him.
-        const me = fr.me && stilled(fr.me, world);
         const his = me && act.self?.(t, me);
         Object.assign(fr, {
           pov: view.at,

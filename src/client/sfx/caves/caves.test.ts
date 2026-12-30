@@ -184,8 +184,9 @@ describe('the caves heard', () => {
     const [, face] = SEEN;
     const over = THREATENS.at + THREAT.clip[1];
     expect(THREATENS.at).toBeGreaterThan(face[0][0]);
-    expect(over).toBeGreaterThan(FACED);
-    expect(over).toBeLessThanOrEqual(7.6);
+    // His face stays till his last word is out (the user, 2026-12-30).
+    expect(over).toBeLessThan(FACED);
+    expect(over).toBeGreaterThan(FACED - 0.4);
     threatened(THREATENS.at - 0.05);
     expect(said).toHaveLength(0);
     threatened(SCENE_TICKS.threat / TICK_HZ);

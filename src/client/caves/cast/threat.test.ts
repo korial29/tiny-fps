@@ -10,7 +10,11 @@ import { castKin } from '../../survival/crawler/kin';
 import { loadCavesKit } from '../kit';
 import { GUARDS, KIN } from './host';
 import { seenAt, threaten } from './threat';
-import { FACED, STOPS } from './threat.data';
+import { FACED, STOPS, WAYS } from './threat.data';
+import { createThreat } from './threat';
+import { SCENE_TICKS } from '../../../shared/caves/data';
+import { TICK_HZ } from '../../../shared/constants/core';
+import { UP } from './host';
 
 const DT = 1 / 60;
 
@@ -40,4 +44,25 @@ describe('the guards who bar his way', () => {
     }
     expect(off).toBeLessThan(8);
   }, 60000);
+
+  // The opening is nine metres wide: the shot follows where he was stopped in it.
+  it.each([49, 53.5, 58])('have him before them in the last shot, face to face, from z %s', z => {
+    const me = { ...UP, id: 1, x: 69.6, y: 35, z, yaw: 3 };
+    const act = createThreat(yard);
+    const [, x, , cz] = WAYS[0].at(-1)!;
+    const off = (view: { at: Vec3; yaw: number }, to: [number, number]) => {
+      const a = Math.atan2(view.at[0] - to[0], view.at[2] - to[1]) - view.yaw;
+      return Math.atan2(Math.sin(a), Math.cos(a));
+    };
+    expect(act.self!(FACED - 0.1, me)).toBeUndefined();
+    for (let t = FACED; t <= SCENE_TICKS.threat / TICK_HZ; t += 0.1) {
+      const view = act.view!(t, me);
+      // He on the left of it, the chief's back on its right, both in the frame.
+      expect(off(view, [69.6, z])).toBeCloseTo(0.1, 2);
+      expect(off(view, [x, cz])).toBeLessThan(-0.08);
+      expect(off(view, [x, cz])).toBeGreaterThan(-0.4);
+      const his = act.self!(t, me)!;
+      expect(off({ at: [his.x, 0, his.z], yaw: his.yaw }, [x, cz])).toBeCloseTo(0, 5);
+    }
+  });
 });

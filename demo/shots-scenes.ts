@@ -6,6 +6,7 @@ import type { Act, View } from '../src/client/caves/cast/types';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
 import type { CavesWire } from '../src/shared/caves/state';
+import { floorAt } from '../src/shared/physics/collision';
 import type { World } from '../src/shared/world';
 import type { Fly, Vec3 } from './shots-types';
 import { st } from './shots/state';
@@ -31,13 +32,21 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
     on?.kind === scene.kind && t >= on.t
       ? { ...on, t }
       : { kind: scene.kind, t, act: cast.castOf(scene, world) });
+  // Where the scene stops him: as he steps into its zone, abreast of the eye.
+  const [x, z] = [scene.on.min[0] + 0.3, 'eye' in cam ? (cam.eye as Vec3)[2] : 0];
+  const me = host && {
+    ...host.UP,
+    ...{ id: HIS, x, z, y: floorAt(world, x, z, scene.on.min[1] + 4) },
+    // His rifle in hand, as in a match.
+    ...{ rifled: true, ammo: 30, cap: 30, mag: 30 },
+  };
   return {
     /** The caves as a snapshot of the scene has them, for what the place draws by them (caves/ship/stand.ts). */
     wire: { scene: world.def.caves!.scenes.indexOf(scene) } as CavesWire,
-    view: act?.view?.(t) as View | undefined,
+    view: act?.view?.(t, me) as View | undefined,
     lights: [act?.light?.(t)].filter(l => !!l),
     /** Himself, as the scene has him seen from outside. */
-    self: cam.scene!.own && host ? act?.self?.(t, { ...host.UP, id: HIS }) : undefined,
+    self: cam.scene!.own && me ? act?.self?.(t, me) : undefined,
     /** What his own eyes' lens does from `at`, looking there, as he stands: degrees. */
     gaze: (at: Vec3, yaw: number, pitch: number) => act?.lens?.(t, { at, yaw, pitch }, 0) ?? 0,
     draw: (eye: Vec3) => (v: Out, pieces: Pieces) =>

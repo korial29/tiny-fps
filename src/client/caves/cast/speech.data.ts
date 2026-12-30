@@ -5,7 +5,7 @@ import { CH } from '../../face/features';
 import type { Key } from './track';
 
 /** When his face is played, seconds from the voice's first sample (sfx/caves/mix.ts THREATENS.at in the scene): from just before the cut to it to the scene's end; its own expressions, otherwise. */
-export const PLAYED = [-0.36, 4.6];
+export const PLAYED = [-0.36, 5.4];
 
 /** Each word, seconds from the voice's first sample: its start, the middle of the vowel it leans on, its end. */
 export const WORDS: readonly (readonly [word: string, from: number, vowel: number, to: number])[] =
@@ -233,7 +233,9 @@ export const SPEAKS: readonly (readonly [ch: number, keys: readonly Key[]])[] = 
       [1.96, 0.08],
       [2.44, 0.08],
       [3.34, 0.12],
-      [3.66, 0.28],
+      [3.66, 0.24],
+      [3.96, 0.04],
+      [4.14, 0.06],
       [4.6, 0.24],
     ],
   ],
@@ -251,8 +253,8 @@ export const SPEAKS: readonly (readonly [ch: number, keys: readonly Key[]])[] = 
   ],
 ];
 
-/** When he blinks: in his pause, and once it is said. */
-export const BLINKS = [1.8, 4.12];
+/** When he blinks: in his pause; then not till his face is off the screen. */
+export const BLINKS = [1.8, 4.6];
 /** His upper lids between: half let down on what is beneath him, up on "convict" and "dead". */
 export const LIDS: readonly Key[] = [
   [-0.3, 0.1],
@@ -261,7 +263,9 @@ export const LIDS: readonly Key[] = [
   [2.06, 0.05],
   [2.57, 0.13],
   [3.61, 0],
-  [4.4, 0.2],
+  // The last look, hard and wide awake.
+  [4.12, 0],
+  [4.7, 0.14],
 ];
 
 /** His head's own way over his body's, degrees: up, to his right, tipped over his left shoulder. It goes down on "convict" and "dead". */

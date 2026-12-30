@@ -161,3 +161,4 @@ shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
 | 2026-12-30 | Guards' chief bareheaded: face, scar, dead eye, long white hair; one helmet for his men | same sculptor resumed, compacted twice | Opus 5.6 / medium | not measured | not timed | 11 | pending |
 | 2026-12-30 | Guards' chief speaks his line (paused for a new voice), then the evac ship's slower landing, three ships | animator | Opus 5.6 / medium | not measured | not timed | 1 + 3 | pending |
 | 2026-12-30 | Guards' chief's lips set on his final voice, eye kept open round the blink | same animator resumed, compacted | Opus 5.6 / medium | not measured | not timed | 2 | pending |
+| 2026-12-30 | Scene `threat`: the chief's face held to his last word, the player framed before him | same animator resumed | Opus 5.6 / medium | not measured | not timed | 3 | pending |

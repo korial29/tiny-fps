@@ -5,7 +5,7 @@ import type { Keys, Moment } from './moment';
 
 const guard = (m: Partial<Moment>): Moment => ({ ...STAND, ...m });
 
-/** Their chief: he sweeps his point down at the player, holds it there, jabs it at him twice, no two alike, and settles. */
+/** Their chief: he sweeps his point down at the player, holds it there, jabs it at him twice, no two alike, leans in on "dead", and settles. */
 export const THREAT: Keys = [
   [0, STAND],
   [
@@ -123,10 +123,53 @@ export const THREAT: Keys = [
     }),
   ],
   [
-    3.3,
+    3.36,
     guard({
-      hips: [-0.03, -0.08, -0.02],
-      head: [1, 5, 3],
+      hips: [-0.02, -0.1, 0],
+      pelvis: [25, 3, -1],
+      chest: [7, 6, 1],
+      head: [2, 6, -2],
+      right: [0.05, 0.4, 0, -5, 3],
+      at: [-0.028, -0.082, 0.468],
+      way: [-23.9, 11.7],
+      grip: [1.135, 0.52],
+      fists: [42, -6],
+    }),
+  ],
+  [
+    3.8,
+    guard({
+      hips: [0.01, -0.13, 0.11],
+      pelvis: [19, 8, 1],
+      chest: [7, 9, 3],
+      head: [-1, 9, 1],
+      left: [-0.07, -0.2, 0, 32, -11],
+      right: [0.05, 0.41, 0, -5, 0],
+      at: [-0.004, -0.092, 0.506],
+      way: [-26.8, 14.6],
+      grip: [1.09, 0.5],
+      fists: [36, -10],
+    }),
+  ],
+  [
+    4.36,
+    guard({
+      hips: [0.01, -0.12, 0.08],
+      pelvis: [21, 7, 2],
+      chest: [8, 8, 2],
+      head: [1, 8, 3],
+      right: [0.05, 0.4, 0, -5, 2],
+      at: [-0.018, -0.081, 0.488],
+      way: [-25.1, 12.4],
+      grip: [1.115, 0.522],
+      fists: [40, -13],
+    }),
+  ],
+  [
+    4.92,
+    guard({
+      hips: [-0.02, -0.09, -0.01],
+      head: [2, 5, 2],
       right: [0.05, 0.28, 0.05, -4, 5],
       at: [-0.013, -0.065, 0.471],
       way: [-26.2, 15.8],
@@ -134,7 +177,7 @@ export const THREAT: Keys = [
       fists: [54.3, -13.9],
     }),
   ],
-  [3.8, STAND],
+  [5.4, STAND],
 ];
 
 /** His men: each brings his point down as he stops, and shifts his feet under it. */
@@ -177,5 +220,44 @@ export const LEVEL: Keys = [
       fists: [41.8, -5.1],
     }),
   ],
-  [2.6, STAND],
+  [
+    2.75,
+    guard({
+      hips: [0.01, -0.11, 0.04],
+      pelvis: [22, 5, 2],
+      chest: [7, 6, 1],
+      head: [-1, 7, -1],
+      at: [-0.03, -0.09, 0.485],
+      way: [-23.2, 11.9],
+      grip: [1.1, 0.515],
+      fists: [38.6, -9.4],
+    }),
+  ],
+  [
+    4.05,
+    guard({
+      hips: [-0.01, -0.1, -0.02],
+      pelvis: [25, 3, 0],
+      chest: [6, 5, 3],
+      head: [1, 5, 2],
+      at: [-0.04, -0.084, 0.498],
+      way: [-24.6, 13.3],
+      grip: [1.097, 0.521],
+      fists: [40.7, -6.8],
+    }),
+  ],
+  [
+    4.9,
+    guard({
+      hips: [0, -0.12, 0.05],
+      pelvis: [21, 6, 1],
+      chest: [8, 7, 2],
+      head: [-2, 8, -2],
+      at: [-0.026, -0.093, 0.49],
+      way: [-22.4, 10.9],
+      grip: [1.104, 0.516],
+      fists: [37.4, -10.6],
+    }),
+  ],
+  [5.6, STAND],
 ];

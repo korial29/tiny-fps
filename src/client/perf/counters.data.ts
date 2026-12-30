@@ -50,26 +50,31 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // vertices each (+11,808 vertices and +472,320 bytes over the 4 frames); and the Hunter's wrist blades
   // are their own piece (hunter/animation.ts `blades`), put away for the wrist laser: one more draw a
   // Hunter drawn and a pass (+8 to +28 draws, no further vertices).
+  // The man's flattened wrist (2026-12-30): busy and heavy send 550 to 1,100 more vertices a frame, all
+  // in the own body. The marine's forearm plate, cut out of the skin, stands farther off the wrist, so
+  // the margin of the off-screen cull (cull(), armor/wear.ts) keeps a few more triangles just past the
+  // screen's edge with a gun held; those on screen stay the same. close: the runners' armour, 24
+  // vertices less each over 5 runners and 4 frames.
   pixel: {
     'highline.base': { draws: 2904, verts: 2080716, programs: 48, bytes: 7922880, textures: 0 },
-    'highline.busy': { draws: 2444, verts: 2872914, programs: 48, bytes: 9024240, textures: 0 },
-    'highline.heavy': { draws: 2856, verts: 2516118, programs: 48, bytes: 8905680, textures: 0 },
-    'highline.close': { draws: 3604, verts: 8361612, programs: 48, bytes: 18479040, textures: 0 },
+    'highline.busy': { draws: 2444, verts: 2875338, programs: 48, bytes: 9121200, textures: 0 },
+    'highline.heavy': { draws: 2856, verts: 2520498, programs: 48, bytes: 9080880, textures: 0 },
+    'highline.close': { draws: 3604, verts: 8361132, programs: 48, bytes: 18479040, textures: 0 },
     'tranquility.base': { draws: 1361, verts: 5129380, programs: 45, bytes: 9243856, textures: 0 },
-    'tranquility.busy': { draws: 1036, verts: 4219152, programs: 44, bytes: 10702560, textures: 0 },
-    'tranquility.heavy': { draws: 858, verts: 3627860, programs: 54, bytes: 10373792, textures: 0 },
+    'tranquility.busy': { draws: 1036, verts: 4221132, programs: 44, bytes: 10781760, textures: 0 },
+    'tranquility.heavy': { draws: 858, verts: 3631166, programs: 54, bytes: 10506032, textures: 0 },
     'tranquility.close': {
       draws: 2312,
-      verts: 12994596,
+      verts: 12994116,
       programs: 44,
       bytes: 25520640,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1092, verts: 8300040, programs: 52, bytes: 26199360, textures: 0 },
+    'tranquility.hot': { draws: 1092, verts: 8303766, programs: 52, bytes: 26359920, textures: 0 },
     'landfall.base': { draws: 1109, verts: 3306700, programs: 61, bytes: 8832976, textures: 0 },
     'landfall.busy': { draws: 1009, verts: 4712656, programs: 61, bytes: 8826256, textures: 0 },
-    'landfall.heavy': { draws: 862, verts: 3551938, programs: 62, bytes: 9373096, textures: 0 },
-    'landfall.close': { draws: 1688, verts: 9149100, programs: 60, bytes: 19549920, textures: 0 },
+    'landfall.heavy': { draws: 862, verts: 3554914, programs: 62, bytes: 9492136, textures: 0 },
+    'landfall.close': { draws: 1688, verts: 9148620, programs: 60, bytes: 19549920, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
@@ -78,11 +83,11 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).
     'seraphfall.base': { draws: 1388, verts: 6806340, programs: 48, bytes: 13223040, textures: 0 },
-    'seraphfall.busy': { draws: 864, verts: 5209101, programs: 48, bytes: 10017000, textures: 0 },
-    'seraphfall.heavy': { draws: 772, verts: 4284504, programs: 48, bytes: 9588960, textures: 0 },
+    'seraphfall.busy': { draws: 864, verts: 5211678, programs: 48, bytes: 10120080, textures: 0 },
+    'seraphfall.heavy': { draws: 772, verts: 4288017, programs: 48, bytes: 9729480, textures: 0 },
     'seraphfall.close': {
       draws: 2144,
-      verts: 11703576,
+      verts: 11703096,
       programs: 48,
       bytes: 23932320,
       textures: 0,

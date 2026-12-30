@@ -38,7 +38,7 @@ import { rankedOf } from '../armor/rank/pieces';
 import { clothOf, lighten, liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { REGION, palette } from '../skin/head';
-import { beast, body, skin } from '../skin/pose';
+import { beast, body, rounded, skin } from '../skin/pose';
 import { gash } from '../skin/gash';
 import { armOff } from '../ragdoll/off';
 import { LIMB } from '../../shared/types';
@@ -168,7 +168,9 @@ export const drawOf =
           ? kit.fatigues.body(2, st.build)
           : st.ninja
             ? kit.ninja.garb.body(2, st.build)
-            : body(2, st.build);
+            : st.hunter
+              ? rounded(2, st.build)
+              : body(2, st.build);
       skin(out, own, s, colors, undefined, st.xeno ? colors[REGION.JACKET] : undefined);
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).

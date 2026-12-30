@@ -43,6 +43,10 @@ cams.yoke1 = { ...HEAD, rank: 1 };
 cams.yokeback1 = { ...NAPE, rank: 1 };
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
+// Her fists' wrists close, in the uniform and in armour, as model.mjs's wristr (2026-12-30).
+const FIST = { orbit: { away: 1.5, fov: 17, deg: -50, eye: 1.4, at: 1.05, aside: -0.5 } };
+cams.fwristr1 = { ...FIST, rank: 1, as: WOMAN };
+cams.fwristr9 = { ...FIST, rank: 9, as: WOMAN };
 cams.ffront9 = { ...FRONT, rank: 9, as: WOMAN };
 // The Hunter stands 2.2 m: the same views moved up and back to hold him whole.
 const TALL = { orbit: { ...FRONT.orbit, away: 5.6, eye: 1.6, at: 1.15 } };

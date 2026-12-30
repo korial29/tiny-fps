@@ -1,6 +1,7 @@
 import { JOINT as J, JOINTS } from '../rig';
 import type { Grafts } from '../xeno/graft';
 
+import { ARM_ROUND_ROWS, WRIST_END, WRIST_MAN, WRIST_ROUND } from './data/wrist';
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, STRIPE, STRIPE_LOW, BELT } from './head';
 
 /**
@@ -21,6 +22,10 @@ export interface Loft {
   far: number[];
   /** Superellipse exponent of the cross-section, 2 an ellipse. */
   e?: number;
+  /** The rings a sleeve with a hand of fingers ends in (near and close), its closing point last. */
+  wrist?: Ring[];
+  /** Its closing point does not bend the ring finer() adds before it. */
+  shut?: boolean;
   /** Rings run along z, not y. */
   z?: boolean;
   /** Rings run along x (out to the right), across them y then z. */
@@ -220,17 +225,22 @@ export const ARM: Loft = {
     [1.135, 0.222, 0, 0.045, 0.048, 2, JACKET, ...SIDE],
     [1.05, 0.222, 0, 0.037, 0.04, 2, JACKET, ...SIDE],
     [1.01, 0.222, 0, 0.033, 0.035, 2, JACKET, ...SIDE],
-    [0.975, 0.222, 0, 0.033, 0.035, 2.05, GLOVE],
-    [0.935, 0.222, 0, 0.03, 0.031, 2.6, GLOVE],
+    // The wrist flattened into the hand (2026-12-30, WRIST_MAN): 3.3 and 3.5, then 3 and 3.1 before.
+    [0.975, 0.222, 0, 0.0305, 0.0345, 2.05, GLOVE],
+    [0.935, 0.222, 0, 0.027, 0.0345, 2.6, GLOVE],
     [0.885, 0.222, -0.004, 0.032, 0.046, 3, GLOVE],
     [0.84, 0.222, -0.008, 0.033, 0.05, 3, GLOVE],
     [0.795, 0.222, -0.012, 0.029, 0.042, 3, GLOVE],
     [0.772, 0.222, -0.014, 0, 0, 3, GLOVE],
   ],
+  wrist: [...WRIST_MAN, WRIST_END].map(r => [...r, GLOVE]),
+  shut: true,
 };
 
-/** The ring where a sleeve ends in the glove, which body.ts starts the palm on, and its sides: the close ones (the eye's body is close), and the near ones. A thin wrist (3.2 cm until the user, 2026-11-09). */
-export const CUFF = [0.925, 0.222, 0, 0.0265, 0.0265, 3, GLOVE];
+/** The ring where a sleeve ends in the glove, which body.ts starts the palm on, and its sides: the close ones (the eye's body is close), and the near ones. */
+export const CUFF = WRIST_MAN[WRIST_MAN.length - 1];
+/** The Hunter's, the round wrist the man had. */
+export const CUFF_ROUND = WRIST_ROUND[1];
 export const CUFF_SIDES = ARM.n[2];
 export const CUFF_NEAR = ARM.n[1];
 
@@ -238,9 +248,10 @@ export const CUFF_NEAR = ARM.n[1];
  * The rings with one more between each two, on a Catmull-Rom curve through them, for the near
  * level. None across a split (two rings at one height) or out of a limb's first ring (the trunk's
  * row), nor out of its second with `cap` (the xeno's arm, a straight cone under its deltoid);
- * the new ring takes the colour and the rules of the strip it splits.
+ * the new ring takes the colour and the rules of the strip it splits. With `shut` the closing point
+ * does not bend the strip before it (it swelled the wrist of the eye's own arm).
  */
-export const finer = (rings: Ring[], limb: boolean, cap = false): Ring[] => {
+export const finer = (rings: Ring[], limb: boolean, cap = false, shut = false): Ring[] => {
   const gap = (k: number) => rings[k][0] == rings[k + 1]?.[0] || (limb && !k) || (cap && k == 1);
   return rings.flatMap((b, k) => {
     const c = rings[k + 1];
@@ -248,7 +259,7 @@ export const finer = (rings: Ring[], limb: boolean, cap = false): Ring[] => {
       return [b];
     }
     const a = k && !gap(k - 1) ? rings[k - 1] : b;
-    const d = rings[k + 2] && !gap(k + 1) ? rings[k + 2] : c;
+    const d = rings[k + 2] && !gap(k + 1) && !(shut && !rings[k + 2][3]) ? rings[k + 2] : c;
     const mid = b.map((v, i) =>
       i < 5 ? (9 * (v + c[i]) - a[i] - d[i]) / 16 : i == 5 ? (v + c[i]) / 2 : v,
     );
@@ -264,3 +275,11 @@ export const remake = (L: Loft, f: (r: Ring) => Ring, more: Partial<Loft> = {}):
   rings: L.rings.map(r => f([...r])),
   ...more,
 });
+
+/** The arm on the round wrist the man had until 2026-12-30: the Hunter keeps it (rounded() in pose.ts, hunter/seat.ts). */
+export const ARM_ROUND: Loft = remake(
+  ARM,
+  ([y, x, z, rx, rz, ...rest]) => [y, x, z, ...(ARM_ROUND_ROWS[y] ?? [rx, rz]), ...rest],
+  { wrist: WRIST_ROUND.map(r => [...r, GLOVE]), shut: false },
+);
+export const LOFTS_ROUND = [TRUNK, LEG, ARM_ROUND];

@@ -136,7 +136,7 @@ export const createRenderer = (
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
   const air = createAir(gl, world, d, T);
-  const wild = createWild(gl, world, B, P, G.opaque);
+  const wild = createWild(gl, world, B, P, G.opaque, T);
   let vp = new Float32Array(16);
   /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
   let sight = vp;

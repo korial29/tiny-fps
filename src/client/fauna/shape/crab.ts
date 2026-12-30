@@ -1,6 +1,7 @@
 // A shore crab, its shell 12 cm across and some 28 cm from foot to foot. It faces -z, the ground under it at y 0.
 import type { Vec3 } from '../../mesh';
-import { PART, limb, tube } from './tube';
+import { CRAB } from '../data';
+import { PART, limb, put, tube } from './tube';
 import type { Pt } from './tube';
 
 const SHELL: Vec3 = [0.6, 0.2, 0.09];
@@ -11,13 +12,42 @@ const PALE: Vec3 = [0.7, 0.56, 0.4];
 const DARK: Vec3 = [0.05, 0.04, 0.04];
 
 /** How high the shell's rim rides. */
-const RIDE = 0.05;
+const RIDE = CRAB.ride;
 const ROUND = 10;
 /** Its outline seen from over it: wide shoulders at the front, narrowing behind. */
 const rim = (j: number): [number, number] => {
   const t = (2 * Math.PI * (j + 0.5)) / ROUND;
   const [x, z] = [Math.sin(t), -Math.cos(t)];
   return [0.062 * x * (1 - 0.16 * z), z < 0 ? 0.036 * z : 0.044 * z];
+};
+
+/** Each side's legs, front to back: the hip's z, the foot's from it, how long. */
+const LEGS = [
+  [-0.018, -0.04, 0.96],
+  [-0.002, -0.012, 1.06],
+  [0.014, 0.022, 1.02],
+  [0.028, 0.052, 0.86],
+];
+
+/** The triangles its shade is drawn on (SHADE_VERT): the place, a corner that holds the unit circle, its radii and dark. */
+export const crabShade = (): number[] => {
+  const o: number[] = [];
+  const spot = (part: number, at: Vec3, rx: number, rz: number, dark: number) => {
+    for (const [x, y] of [
+      [-1.733, -1],
+      [1.733, -1],
+      [0, 2],
+    ]) {
+      put(o, { a: at, c: [rx, rz, dark] }, part, [x, y, 0], [0, 1, 0]);
+    }
+  };
+  spot(PART.SHELL, [0, 0.004, 0], 0.115, 0.085, CRAB.shade[0]);
+  for (let i = 0; i < 8; i++) {
+    const [z, dz, l] = LEGS[i % 4];
+    const s = i < 4 ? 1 : -1;
+    spot(PART.STEP + i, [s * (0.036 + 0.092 * l), 0.004, z + dz], 0.026, 0.02, CRAB.shade[1]);
+  }
+  return o;
 };
 
 export const crab = (): number[] => {
@@ -82,12 +112,7 @@ export const crab = (): number[] => {
     ]);
     // Four walking legs, up to the knee and down to a point; the last pair shorter, set back.
     for (let i = 0; i < 4; i++) {
-      const [z, dz, l] = [
-        [-0.018, -0.04, 0.96],
-        [-0.002, -0.012, 1.06],
-        [0.014, 0.022, 1.02],
-        [0.028, 0.052, 0.86],
-      ][i];
+      const [z, dz, l] = LEGS[i];
       limb(o, PART.STEP + i + (s > 0 ? 0 : 4), [
         { a: [s * 0.042, RIDE - 0.008, z], r: 0.008, u: 0, c: LIMB },
         { a: [s * (0.042 + 0.052 * l), RIDE + 0.024, z + dz * 0.6], r: 0.0075, u: 0.5, c: SHELL },

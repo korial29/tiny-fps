@@ -76,6 +76,31 @@ describe("Landfall's animals (2026-12-30)", () => {
     expect(jump).toBeLessThan(0.4);
   });
 
+  it('glide low within 35 m of who stands on the beach, most of the time, on either side', () => {
+    const l = alive();
+    const stands = [
+      [40, 215],
+      [38, 185],
+      [38, 65],
+      [40, 35],
+    ];
+    const seen = [0, 0, 0, 0];
+    let [frames, low] = [0, 0];
+    run(l, 300, () => {
+      frames++;
+      const air = l.gulls.filter(g => g.mode === MODE.FLY);
+      low += +(air.filter(g => g.flock < 2 && g.y > 5 && g.y < 16).length > 5);
+      stands.forEach(([x, z], i) => {
+        const d = Math.min(...air.map(g => Math.hypot(g.x - x, g.y - 2, g.z - z)));
+        seen[i] += +(d < 35);
+      });
+    });
+    expect(low / frames).toBeGreaterThan(0.6);
+    for (const n of seen) {
+      expect(n / frames).toBeGreaterThan(0.6);
+    }
+  });
+
   it('take off when the own player comes, fly round, and stand somewhere again', () => {
     const l = alive();
     const g = l.gulls.find(q => q.mode === MODE.STAND)!;

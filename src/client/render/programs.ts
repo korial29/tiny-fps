@@ -49,6 +49,7 @@ const BARE: Record<string, number> = {
   // The animals' (fauna/): scenery that the overhead view, which has none, never cuts.
   FAUNA: CUT | FINE,
   FAUNA_DEPTH: VISION | LOOK | CUT,
+  FAUNA_SHADE: VISION | LOOK | CUT,
 };
 
 /** A kind of program a lazy chunk brings (Programs.bring()): its shaders, from the simple program's pieces, with the vision's code or not. */

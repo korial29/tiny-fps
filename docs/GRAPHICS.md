@@ -91,8 +91,9 @@ fetched, linked or drawn.
   clear of the world's solids; `life.test.ts` runs four minutes of it.
 - **Shapes** (`shape/`). One mesh a kind, built at load: the gull's holds both flight and folded wings. The vertex shader (`glsl.ts`)
   bends wings, claws and legs from sixteen numbers a copy (`pose.ts`): one instanced draw a kind.
-- **Light.** The simple program's pieces, handed over by the renderer (`Programs.bring()`), so no other map's program changes. They cast in
-  the Fine shadows' near window only, from a little over themselves (`RAISE`). Past `INKED` metres pixel art draws no ink round them:
+- **Light.** The simple program's pieces, handed over by the renderer (`Programs.bring()`), so no other map's program changes. Gulls and butterflies cast in
+  the Fine shadows' near window. A crab, lower than that map's bias, has its own shade under its shell and feet instead (`SHADE_VERT`), whatever the
+  Shadows option. Past `INKED` metres pixel art draws no ink round them:
   it turned a white gull black.
 - **Another map** needs a `Habitat` (`data.ts`) and its line in `hasFauna()`.
 

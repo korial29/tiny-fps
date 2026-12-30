@@ -64,7 +64,7 @@ const normals = (rings: Vec3[][]): Vec3[][] =>
     });
   });
 
-const put = (o: number[], p: Pt, part: number, n: Vec3, m: Vec3) =>
+export const put = (o: number[], p: Pt, part: number, n: Vec3, m: Vec3) =>
   o.push(...p.a, part, ...n, p.u ?? 0, ...(p.b ?? p.a), ...m, ...p.c);
 
 /** The tube through `rings`, each of as many points; its ends are left open: draw them in to a point. */
@@ -104,6 +104,10 @@ export const fan = (o: number[], part: number, ps: Pt[]) => {
   };
   const [n, m] = [flat(p => p.a), flat(p => p.b ?? p.a)];
   for (let i = 1; i + 1 < ps.length; i++) {
+    // No area, where an edge starts from nothing: not drawn.
+    if (Math.hypot(...crossed(off(ps[0].a, ps[i].a), off(ps[0].a, ps[i + 1].a))) < 1e-9) {
+      continue;
+    }
     for (const p of [ps[0], ps[i], ps[i + 1]]) {
       put(o, p, part, n, m);
     }

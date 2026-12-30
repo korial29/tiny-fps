@@ -2,7 +2,7 @@
 // (pose.ts), and a fragment shader of the simple program's pieces (render/shader/flat.ts, rule 16 of
 // docs/PERFORMANCE.md): the vertex's colour, the light with its shadow, the haze, the visions.
 import type { FlatPieces } from '../render/shader/flat';
-import { CRAB, RAISE } from './data';
+import { CRAB } from './data';
 import { SHOULDER, WRIST } from './shape/gull';
 import { PART } from './shape/tube';
 
@@ -15,11 +15,15 @@ const f = (v: number) => v.toFixed(4);
  * the hand swept back, how much more one wing beats. The crab's Ic: where it is in a step, how much of the
  * gait shows, its left and right claw raised. The butterfly's Ic.x: its wings' angle; Id: their colour.
  */
-const vert = (raise: string) => `#version 300 es
+/** Where the leg t of a crab is in its step: s along it, l how far lifted. */
+const GAIT = `int i=t-${PART.STEP};float g=fract(Ic.x+.5*float((i+i/4)&1)+.07*float(i)),s=g<.5?.5-2.*g:2.*g-1.5,l=g<.5?0.:sin((g-.5)*6.2832);`;
+const TURN = `mat2 r2(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}`;
+
+export const FAUNA_VERT = `#version 300 es
 layout(location=0)in vec4 p;layout(location=1)in vec4 n;layout(location=2)in vec3 q;layout(location=3)in vec3 qn;layout(location=4)in vec3 k;
 layout(location=5)in vec4 Ia;layout(location=6)in vec4 Ib;layout(location=7)in vec4 Ic;layout(location=8)in vec4 Id;
 uniform mat4 m;out vec3 P,N,Rp;out vec4 C;out float Wa;
-mat2 r2(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
+${TURN}
 void main(){
 vec3 x=p.xyz,y=n.xyz,c=k*abs(Ib.w);int t=int(p.w+.5);float u=n.w,side=x.x<0.?-1.:1.;Wa=0.;
 if(t==${PART.WING}){
@@ -37,16 +41,30 @@ vec3 o=mix(vec3(0,.01,-.18),vec3(0,.1,-.14),Ic.z);x-=o;x.yz=r2(Id.y*u)*x.yz;y.yz
 }else if(t==${PART.CLAW}){float a=(side<0.?Ic.z:Ic.w)*u;vec3 o=vec3(0,.05,-.03);x-=o;x.yz=r2(a)*x.yz;y.yz=r2(a)*y.yz;x+=o;
 }else if(t>=${PART.STEP}&&t<${PART.BUG}){
 // Each foot bears it for half a step, still on the ground as the body goes by, then swings on: neighbours by turns.
-int i=t-${PART.STEP};float g=fract(Ic.x+.5*float((i+i/4)&1)+.07*float(i)),s=g<.5?.5-2.*g:2.*g-1.5,l=g<.5?0.:sin((g-.5)*6.2832);
-x.x+=u*Ic.y*s*${f(CRAB.stride)};x.y+=u*u*Ic.y*l*.022;
+${GAIT}x.x+=u*Ic.y*s*${f(CRAB.stride)};x.y+=u*u*Ic.y*l*.022;
 }else if(t==${PART.SAIL}){float a=Ic.x-(1.-u)*.16;y.x*=side;x.x*=side;x.xy=r2(a)*x.xy;y.xy=r2(a)*y.xy;y.x*=side;x.x*=side;c=k*Id.xyz*abs(Ib.w);Wa=1.;}
 if(t==${PART.SHELL}||t==${PART.CLAW})x.y+=Ic.y*.004*sin(Ic.x*12.566);
 x.xy=r2(Ib.z)*x.xy;y.xy=r2(Ib.z)*y.xy;x.yz=r2(Ib.y)*x.yz;y.yz=r2(Ib.y)*y.yz;x.xz=r2(-Ib.x)*x.xz;y.xz=r2(-Ib.x)*y.xz;
-P=Ia.xyz+x*Ia.w;${raise}N=y;Rp=x;C=vec4(c.xy,Ib.w<0.?-2.:-1.,c.z);gl_Position=m*vec4(P,1);}`;
+P=Ia.xyz+x*Ia.w;N=y;Rp=x;C=vec4(c.xy,Ib.w<0.?-2.:-1.,c.z);gl_Position=m*vec4(P,1);}`;
 
-export const FAUNA_VERT = vert('');
-/** In a shadow map each stands a little higher: a crab lies lower than the map's bias, and threw none. */
-export const FAUNA_CAST = vert(`P.y+=${f(RAISE)};`);
+/**
+ * A crab's shade on the sand, multiplied into it: under its shell, thrown the sun's way, and at each foot, fainter as
+ * the foot lifts. In place of a shadow in the map, whose bias is higher than a crab: it had none, or one off its feet.
+ */
+export const SHADE_VERT = `#version 300 es
+layout(location=0)in vec4 p;layout(location=1)in vec4 n;layout(location=4)in vec3 k;
+layout(location=5)in vec4 Ia;layout(location=6)in vec4 Ib;layout(location=7)in vec4 Ic;layout(location=8)in vec4 Id;
+uniform mat4 m;uniform vec3 O,E;out vec2 Q;out float K;
+${TURN}
+void main(){
+vec3 x=p.xyz;int t=int(p.w+.5);Q=n.xy;K=k.z*Id.x;
+if(t>=${PART.STEP}){${GAIT}x.x+=Ic.y*s*${f(CRAB.stride)};K*=1.-.8*Ic.y*l;}
+x.xz+=Q*k.xy;x.xy=r2(Ib.z)*x.xy;x.yz=r2(Ib.y)*x.yz;x.xz=r2(-Ib.x)*x.xz;
+if(t<${PART.STEP})x.xz-=O.xz/max(O.y,.4)*${f(CRAB.ride)};
+// Two centimetres nearer the eye, in front of the sand: no polygon offset, which the frame has set for the sea.
+x=Ia.xyz+x*Ia.w;gl_Position=m*vec4(x+normalize(E-x)*.02,1);}`;
+export const SHADE_FRAG = `#version 300 es
+precision mediump float;in vec2 Q;in float K;out vec4 o;void main(){o=vec4(vec3(1.-K*(1.-smoothstep(0.,1.,dot(Q,Q)))),1);}`;
 
 /** Their pixel: painted, lit, in its shadow, in the haze. Its normal may vanish as a wing folds: never divided by zero. Wa: a leaf-thin wing, lit on the side seen. */
 export const faunaFrag = (p: FlatPieces, sight: boolean) => `#version 300 es

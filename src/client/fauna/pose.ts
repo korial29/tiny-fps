@@ -27,6 +27,7 @@ export const createPoser = ({ gulls, crabs, butterflies }: Life) => {
   const out = new Float32Array((gulls.length + crabs.length + butterflies.length) * COPY);
   const count = [0, 0, 0];
   let o = 0;
+  let shaded = 0;
   /** The metres of the eye squared the last one looked at was. */
   let d2 = 0;
   const put = (
@@ -94,15 +95,22 @@ export const createPoser = ({ gulls, crabs, butterflies }: Life) => {
       }
     }
     count[0] = o / COPY;
-    for (let i = 0; i < crabs.length; i++) {
-      const c = crabs[i];
-      if (near(c.x, c.y, c.z, SEEN.crab, 0.25)) {
-        put(c.x, c.y, c.z, c.size, c.yaw, c.pitch, c.roll, inked(c.tone, INKED.crab));
-        out[o + 8] = c.phase % 1000;
-        out[o + 9] = c.gait;
-        out[o + 10] = c.claws[0];
-        out[o + 11] = c.claws[1];
-        o += COPY;
+    // Its shade lies on the sand without the shadow map: none in it. Those near enough to have one come first.
+    shaded = 0;
+    for (let k = 0; k < 2 && !shadow; k++) {
+      for (let i = 0; i < crabs.length; i++) {
+        const c = crabs[i];
+        if (near(c.x, c.y, c.z, SEEN.crab, 0.25) && d2 < CASTS * CASTS === !k) {
+          put(c.x, c.y, c.z, c.size, c.yaw, c.pitch, c.roll, inked(c.tone, INKED.crab));
+          out[o + 8] = c.phase % 1000;
+          out[o + 9] = c.gait;
+          out[o + 10] = c.claws[0];
+          out[o + 11] = c.claws[1];
+          // How much of its shade shows: gone by the last metres.
+          out[o + 12] = Math.min(1, (CASTS - Math.sqrt(d2)) / 6);
+          o += COPY;
+          shaded += 1 - k;
+        }
       }
     }
     count[1] = o / COPY - count[0];
@@ -129,5 +137,5 @@ export const createPoser = ({ gulls, crabs, butterflies }: Life) => {
     count[2] = o / COPY - count[0] - count[1];
     return o;
   };
-  return { out, count, pack };
+  return { out, count, pack, shaded: () => shaded };
 };

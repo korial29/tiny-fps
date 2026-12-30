@@ -5,7 +5,7 @@ import { DETAIL_OF } from '../details/data';
 import { FLAT_PIECES } from '../render/shader/flat';
 import { twin } from '../render/pixel/gbuffer';
 import { createWild, hasFauna } from '../render/wild';
-import { FAUNA_CAST, FAUNA_VERT, faunaFrag } from './glsl';
+import { FAUNA_VERT, SHADE_FRAG, SHADE_VERT, faunaFrag } from './glsl';
 import { butterfly } from './shape/butterfly';
 import { crab } from './shape/crab';
 import { gull } from './shape/gull';
@@ -32,7 +32,9 @@ describe('the fauna in the renderer (2026-12-30)', () => {
     const free = vi.fn();
     made.mockReturnValue({ life: { fauna: 'told' }, setup: () => {}, free });
     const wild = (scenery: string) =>
-      createWild(gl as never, { def: def({ scenery }) } as World, {} as never, {} as never, 0);
+      createWild(gl as never, { def: def({ scenery }) } as World, {} as never, {} as never, 0, {
+        layers: 1,
+      });
     expect(await wild('moon').set(DETAIL_OF.high.fauna)).toBeUndefined();
     const w = wild('beach');
     expect(await w.set(DETAIL_OF.low.fauna)).toBeUndefined();
@@ -45,13 +47,12 @@ describe('the fauna in the renderer (2026-12-30)', () => {
     expect(free).toHaveBeenCalledOnce();
   });
 
-  it("writes pixel art's G-buffer, has no loop of its own, and throws its shadow from over itself", () => {
+  it("writes pixel art's G-buffer, and has no loop of its own", () => {
     for (const sight of [false, true]) {
       expect(twin(faunaFrag(FLAT_PIECES, sight))).toContain('o1=vec4(oc(pn)');
     }
     expect(FAUNA_VERT).not.toContain('for(');
-    expect(FAUNA_CAST).toContain('P.y+=');
-    expect(FAUNA_VERT).not.toContain('P.y+=');
+    expect(SHADE_VERT + SHADE_FRAG).not.toContain('for(');
   });
 
   it('is built of few vertices, all finite, their normals one long', () => {

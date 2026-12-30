@@ -3,8 +3,10 @@
 import type { World } from '../../shared/world';
 import type { LaidFauna } from '../fauna';
 import type { Fauna, FaunaBudget } from '../fauna/types';
+import { drawBuffers } from './attachments';
 import type { Buffers } from './buffers';
 import type { Programs } from './programs';
+import type { Targets } from './types';
 
 /** The maps with animals: Landfall as made by hand alone for now (the user, 2026-12-30: the pilot map), not its generated ones, the landing's nor a boss's. */
 export const hasFauna = ({ scenery, open, cove, den, assault }: World['def']) =>
@@ -17,6 +19,7 @@ export const createWild = (
   P: Programs,
   /** The level's opaque vertices, the first ones: what a gull stands on. */
   opaque: number,
+  T: Pick<Targets, 'layers'>,
 ) => {
   let laid: LaidFauna | undefined;
   let last: Promise<unknown> = Promise.resolve();
@@ -49,7 +52,9 @@ export const createWild = (
               ? await import('../fauna').catch(() => undefined)
               : undefined;
           laid?.free();
-          laid = m?.createFauna(gl, world, P, budget!, B.level, opaque);
+          laid = m?.createFauna(gl, world, P, budget!, B.level, opaque, all =>
+            drawBuffers(gl, T.layers, all),
+          );
           setup();
         }
         return laid?.life.fauna;

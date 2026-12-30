@@ -8,7 +8,16 @@ export type Zone = readonly [number, number, number, number];
 /** Where a map's animals live. */
 export interface Habitat {
   /** The gulls' groups in the air: the middle each circles (x, z), its height over the sea and its radius, metres. */
-  flocks: readonly { at: readonly [number, number]; high: number; wide: number }[];
+  flocks: readonly {
+    at: readonly [number, number];
+    high: number;
+    wide: number;
+    /** How much longer than wide it is, along z, and how much of the gulls' own differences in height it has. */
+    long: number;
+    spread: number;
+    /** Its share of the gulls in the air. */
+    share: number;
+  }[];
   /** Where a gull may stand, each with how many places to find in it. */
   perches: readonly { zone: Zone; n: number }[];
   /** Where the crabs live, each with its share of them. */
@@ -28,9 +37,12 @@ const both = <T extends { zone: Zone }>(list: readonly T[]): T[] =>
 /** Landfall as made by hand, the pilot map (the user, 2026-12-30). */
 export const LANDFALL: Habitat = {
   flocks: [
-    { at: [8, 66], high: 9, wide: 18 },
-    { at: [22, 182], high: 13, wide: 20 },
-    { at: [34, 122], high: 26, wide: 28 },
+    // Along each half's shore line, low, by who stands on the beach (the user's feedback, 2026-12-30: specks).
+    { at: [27, 195], high: 9, wide: 14, long: 1.4, spread: 0.45, share: 5 },
+    { at: [27, 55], high: 9, wide: 14, long: 1.4, spread: 0.45, share: 5 },
+    // High over the wreck, and out at sea.
+    { at: [34, 122], high: 27, wide: 28, long: 1, spread: 1, share: 2 },
+    { at: [-14, 130], high: 21, wide: 30, long: 1.3, spread: 1, share: 2 },
   ],
   perches: [
     // The wet sand, in loose parties, then the wreck's back over the tail and the middle, and the islets.
@@ -57,10 +69,8 @@ export const LANDFALL: Habitat = {
 
 /** Metres of the eye past which each kind is not drawn: under two pixels by then. */
 export const SEEN = { gull: 260, crab: 45, butterfly: 40 } as const;
-/** Metres of the eye within which they cast a shadow in the sun's near window. */
+/** Metres of the eye within which they cast a shadow in the sun's near window, and a crab its own shade (glsl.ts). */
 export const CASTS = 24;
-/** Metres a shadow is thrown from over the animal, for the crabs, lower than the shadow map's bias. */
-export const RAISE = 0.075;
 /** Metres past which pixel art draws no ink round each kind: a line a pixel wide on a gull five across left a black bird. */
 export const INKED = { gull: 3, crab: 1.6, butterfly: 1 } as const;
 
@@ -104,6 +114,10 @@ export const CRAB = {
   dash: [0.12, 1],
   /** Metres a foot stays put in a step: the shader's gait and the phase a metre go by it. */
   stride: 0.075,
+  /** Metres its shell's rim rides over the sand. */
+  ride: 0.05,
+  /** How dark its shade is under the shell and at a foot, 0 to 1. */
+  shade: [0.62, 0.55],
   /** Metres of clear room it keeps round it. */
   room: 0.2,
 } as const;

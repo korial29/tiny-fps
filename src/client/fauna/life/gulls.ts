@@ -63,6 +63,12 @@ const born = (i: number, r: () => number) => ({
   size: 0.92 + 0.16 * r(),
   pace: 0.88 + 0.24 * r(),
   side: (i * 7) % 5 === 0 ? -1 : 1,
+  /** Seconds till it circles the other way. */
+  swap: 15 + 40 * r(),
+  /** Seconds it turns away from a solid still, and to which side. */
+  shun: 0,
+  hard: 0,
+  off: 1,
   dh: (i % 5) * 1.7 - 3 + 1.5 * r(),
   dr: 0.72 + 0.55 * r(),
   tone: 0.9 + 0.14 * r(),
@@ -110,9 +116,21 @@ export const createGulls = (
     g.vy = 0;
   };
   const count = Math.min(standing, perches.length);
+  const flown = h.flocks.map(() => 0);
   for (let i = 0; i < flying + count; i++) {
     const g = born(i, r);
-    g.flock = i % h.flocks.length;
+    if (i >= count) {
+      // The flock furthest from its share.
+      let least = Infinity;
+      for (let k = 0; k < h.flocks.length; k++) {
+        const full = (flown[k] + 0.5) / h.flocks[k].share;
+        if (full < least) {
+          least = full;
+          g.flock = k;
+        }
+      }
+      flown[g.flock]++;
+    }
     const f = h.flocks[g.flock];
     if (i < count) {
       // In turn over the parties, two or three of each: neighbours look about the same way, into the wind.
@@ -126,8 +144,8 @@ export const createGulls = (
       const a = 6.283 * ((i * 0.618) % 1);
       const R = f.wide * g.dr;
       g.x = f.at[0] + R * Math.cos(a);
-      g.z = f.at[1] + R * Math.sin(a);
-      g.y = f.high + g.dh;
+      g.z = f.at[1] + f.long * R * Math.sin(a);
+      g.y = f.high + f.spread * g.dh;
       // Along its circle, which its side runs one way or the other.
       g.yaw = Math.atan2(g.side * Math.sin(a), -g.side * Math.cos(a));
       g.wait = span(GULL.aloft) * (0.5 + 2 * r());
@@ -253,6 +271,10 @@ export const createGulls = (
     return s;
   };
 
+  /** Metres free before it, `by` radians to its left. */
+  const open = (g: Gull, by: number) =>
+    ahead(w, g.x, g.y, g.z, -Math.sin(g.yaw + by), g.vy / 9, -Math.cos(g.yaw + by), 26, 1.2);
+
   const fly = (g: Gull, i: number, dt: number, now: number) => {
     const f = h.flocks[g.flock];
     const n = g.seed;
@@ -261,18 +283,31 @@ export const createGulls = (
     const cz = f.at[1] + 13 * Math.sin(now * 0.017 + g.flock) + 5 * Math.sin(now * 0.047 + 2 * n);
     const R =
       f.wide * g.dr * (1 + 0.2 * Math.sin(now * 0.09 + n) + 0.1 * Math.sin(now * 0.23 + 3 * n));
-    const a = Math.atan2(g.z - cz, g.x - cx) + g.side * 0.65;
-    const to = Math.atan2(-(cx + R * Math.cos(a) - g.x), -(cz + R * Math.sin(a) - g.z));
+    g.swap -= dt;
+    if (g.swap < 0) {
+      g.swap = 18 + 45 * r();
+      g.side = -g.side;
+    }
+    const a = Math.atan2((g.z - cz) / f.long, g.x - cx) + (g.side * 0.65) / Math.sqrt(f.long);
+    const to = Math.atan2(-(cx + R * Math.cos(a) - g.x), -(cz + f.long * R * Math.sin(a) - g.z));
     let lean = lim(wrap(to - g.yaw) * 0.95, GULL.bank) + 0.05 * Math.sin(now * 0.8 + n);
-    let want = f.high + g.dh + 2.2 * Math.sin(now * 0.061 + n) + 1.3 * Math.sin(now * 0.17 + 2 * n);
-    // One of them a frame looks where it goes.
-    if (
-      i === turn &&
-      ahead(w, g.x, g.y, g.z, -Math.sin(g.yaw), g.vy / 9, -Math.cos(g.yaw), 26, 1.2) < 26
-    ) {
+    const wave = 2.2 * Math.sin(now * 0.061 + n) + 1.3 * Math.sin(now * 0.17 + 2 * n);
+    let want = f.high + f.spread * (g.dh + wave);
+    // One of them a frame looks where it goes, and what is in its way it turns from for a while, to the freer side, climbing.
+    const room = i === turn || g.shun > 0 ? open(g, 0) : 26;
+    if (room < 26) {
+      if (g.shun <= 0) {
+        g.off = open(g, 0.7) > open(g, -0.7) ? 1 : -1;
+      }
+      g.shun = 1.3;
       g.burst = Math.max(g.burst, 1.6);
-      want = g.y + 6;
-      lean = GULL.bank * g.side;
+    }
+    if (g.shun > 0) {
+      g.shun -= dt;
+      want = Math.max(want, g.y + 4);
+      // The nearer, the harder.
+      g.hard = Math.max(g.hard - 0.4 * dt, Math.min(1, 9 / Math.max(room, 1)));
+      lean = (1.15 + 0.6 * g.hard) * GULL.bank * g.off;
     }
     g.burst -= dt;
     if (g.burst <= 0 && (g.y < want - GULL.slack || r() < dt * 0.05)) {
@@ -282,7 +317,11 @@ export const createGulls = (
       g.burst = 0;
     }
     const beats = g.burst > 0;
-    const vy = beats ? GULL.climb : g.y > want + 4 ? -1.5 : -GULL.sink * g.pace;
+    const vy = beats
+      ? GULL.climb * (g.shun > 0 ? 2.4 : 1)
+      : g.y > want + 4
+        ? -1.5
+        : -GULL.sink * g.pace;
     g.vy += (vy - g.vy) * ease(1.4, dt);
     const pace = GULL.speed * g.pace * (1 - 0.12 * g.vy) * (1 + 0.06 * Math.sin(now * 0.31 + n));
     g.speed += (pace - g.speed) * ease(0.9, dt);

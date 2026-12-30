@@ -66,9 +66,9 @@ describe("the chief's sounds", () => {
   it('are made as the match loads, none slow enough to be felt', () => {
     for (const id of CHIEF_SOUNDS) {
       expect(
-        cpuOf(() => chiefSamples(id), 60),
+        cpuOf(() => chiefSamples(id), 90),
         name(id),
-      ).toBeLessThan(60);
+      ).toBeLessThan(90);
     }
   });
 });

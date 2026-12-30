@@ -6,6 +6,7 @@ import type { AirFrame } from '../render/air';
 import { keptProgram } from '../render/program';
 import { POST_VERT } from '../render/shader';
 import type { Offscreen } from '../render/targets';
+import type { Well } from '../render/scene';
 import type { Target } from '../render/types';
 import { COARSE, airOf } from './data';
 import { BLUR, LAY, marchOf } from './glsl';
@@ -23,6 +24,7 @@ export const createShafts = (
   world: World,
   sun: World['def']['sun'],
   T: Offscreen,
+  wells: readonly Well[] = [],
 ) => {
   const air = airOf(world.def);
   if (!air || !gl.getExtension('EXT_color_buffer_float')) {
@@ -37,7 +39,7 @@ export const createShafts = (
   const march = keptProgram(
     gl,
     POST_VERT,
-    marchOf(air.between),
+    marchOf(air.between, wells),
     ['G', 'D', 'W', 'E', 'O', 'Av', 'Lo', 'Hi', 'Ar', 'Sz'],
     epoch,
     u => {
@@ -105,11 +107,17 @@ export const createShafts = (
     gl.viewport(0, 0, w, h);
     gl.bindTexture(gl.TEXTURE_2D, from);
   };
+  /** Whether a well may be seen from the eye. */
+  const near = (eye: ArrayLike<number>, { mouth: [x, y, z], top, foot }: Well) =>
+    Math.hypot(eye[0] - x, eye[1] - y, eye[2] - z) < air.reach + top - foot;
   const paint = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   return {
     /** Adds the beams to the scene as drawn, before its bloom. Unit 1 has the shadow maps; leaves another program in use. */
-    draw: ({ eye, rays, sunM, share }: AirFrame) => {
+    draw: ({ eye, rays, sunM, share, sunny }: AirFrame) => {
+      if (!sunny && !wells.some(w => near(eye, w))) {
+        return;
+      }
       const {
         gb,
         onto,

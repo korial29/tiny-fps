@@ -68,6 +68,14 @@ export const town = (world: World, d = BARE): number[] => {
  * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its land, its
  * sky, the Earth's place, glass drawn blended after the rest (Landfall's canopy), and its GLSL.
  */
+export interface Well {
+  mouth: readonly [number, number, number];
+  r: number;
+  foot: number;
+  top: number;
+  lean: readonly [x: number, z: number];
+}
+
 export type Decor = {
   land: number[];
   sky: number[];
@@ -130,6 +138,11 @@ export type Decor = {
     casts: (runs: Cells) => Cells;
     seen: (m: Float32Array, eye: ArrayLike<number>) => boolean;
   };
+  /**
+   * Its holes in the rock that daylight falls through (the caves), each a cylinder leaning the sun's way: the middle and radius of its
+   * mouth, the heights it shows between, how far it leans a metre up (x, z). Their beams show in the air (shafts/).
+   */
+  wells?: readonly Well[];
   /** What the map's own rock or walls hide of its runs (the caves, caves/sight/), whatever the frustum: nothing, by default. */
   sight?: SightOf;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */

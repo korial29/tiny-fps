@@ -37,6 +37,25 @@ const NAVE: Air = { power: 0.09, most: 0.3, ring: 4, reach: 44 };
 /** In the command room of Tranquility's station (the user, 2026-12-30: good there); no air out on the regolith. */
 const STATION: Air = { power: 0.014, most: 0.15, ring: 5, reach: 40 };
 
+/**
+ * Outdoors in the caves (the user, 2026-12-30): the gorge and the clearing, east of every cave (caves/day/data.ts OUT). In the caves only the
+ * wells show (Decor.wells). A narrow ring and a strong light: the open sun of the canyon makes no beam, the gaps between the rock,
+ * the arch and the leaves do; a wide ring only brightened the picture.
+ */
+const GORGE: Air = {
+  ...{ power: 0.5, most: 0.26, ring: 2.4, reach: 40, between: true },
+  box: [
+    // Nothing outdoors yet: an empty box.
+    [0, 0, 0],
+    [0, 0, 0],
+  ],
+};
+/**
+ * The beam in a well: how much more a metre of it counts than one of the map's air, how far out of its middle it is whole (a share of
+ * its radius), how much its strands differ.
+ */
+export const WELL = { gain: 0.085, core: 0.3, strands: 0.35 } as const;
+
 /** The air of a map; none where its sun shows in none: the city, the fort's moonlight, a moon without a station. */
 export const airOf = ({ scenery, remains, station }: World['def']): Air | undefined => {
   switch (scenery) {
@@ -44,6 +63,8 @@ export const airOf = ({ scenery, remains, station }: World['def']): Air | undefi
       return BEACH;
     case 'seraph':
       return remains ? NAVE : ANGEL;
+    case 'caves':
+      return GORGE;
     case 'moon':
       return station && { ...STATION, box: rooms(station)[1] };
     default:
@@ -59,6 +80,8 @@ export const CLEAR = 1;
 
 /** How much brighter a beam is looking at the sun than across it, and how narrowly (the cosine's exponent). */
 export const FORWARD = { more: 0.8, exp: 6 } as const;
+/** How far from the eye a beam between two shades or in a well starts, then is whole: standing in one, he sees no veil. */
+export const EYE = [1, 4] as const;
 /** The last share of the reach over which beams fade. */
 export const FADE = 0.4;
 

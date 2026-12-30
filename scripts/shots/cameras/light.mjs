@@ -61,6 +61,14 @@ export const lightCaves = scene(
   {
     wide: free([-6.4, 36.6, 46.6], [10, 36.6, 53], 75),
     corner: free([4.6, 10.6, -46.2], [20, 12.4, -41], 85),
+    // In the gorge between the canyon and the clearing: down it, and back at its arch of rock.
+    shafts: free([22, 36.6, 53], [50, 41, 54], 85),
+    shafts_across: free([68, 36.6, 54], [48, 42, 54], 85),
+    // Out of the arch into the clearing.
+    shafts_glade: free([54.6, 36.6, 55.4], [78, 38, 52], 85),
+    // The two wells of daylight: the pit's hole from where he wakes, the great shaft's as he comes in at its foot (a man past the beam).
+    well_pit: free([-24.6, 1.6, 51], [-16, 3.8, 43], 85),
+    well_shaft: free([-3, 21.9, 34.4], [11, 26.5, 29.5], 85),
     man: free([14.4, 21.7, 31.2], [15.55, 21.3, 28.4], 26),
   },
   { mode: 'survival' },
@@ -80,3 +88,10 @@ export const lightFoe = scene('landfall', [101.7, 6, 188.4], {
   shafts: free([112, 4.9, 187.5], [90, 10, 196]),
   far: free([122, 5.5, 187.5], [90, 8, 191.5]),
 });
+/** The great shaft as `well_shaft` sees it, closer, a foe behind its beam. */
+export const lightWell = scene(
+  'caves',
+  [16.8, 22, 24.9],
+  { shaft: free([4, 21.9, 31], [16.8, 22.4, 24.9], 60) },
+  { mode: 'survival' },
+);

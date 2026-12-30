@@ -53,7 +53,7 @@ is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow
 ## Light shafts
 
 Details' Ultra shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
-and in the command room of Tranquility's station, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
+in the caves, and in the command room of Tranquility's station, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
 Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
 
 - **March.** At half the resolution of High's picture (a quarter of Quality's Ultra), 28 points a ray through the sun's wide shadow
@@ -63,13 +63,17 @@ Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
   adds, shade beside light takes back. An open field gets no veil.
 - **Between two shades.** The hand-made Seraphfall wants shade on two opposite sides (`Air.between`). Its shadows are far wider than
   the ring: the light along their edges, seen from the side, piled up into pale smears and a halo at the horizon.
+- **Near the eye.** A beam between two shades, or in a well, starts `EYE` metres from the eye: standing in one, he sees no veil.
+- **The caves.** Outdoors (the gorge and the clearing) between two shades, with a narrow ring. Inside, only the two holes daylight
+  falls through, the pit's and the great shaft's (`Decor.wells`): the shadow map lets no sun into the pit (`caves/day/rays.ts`), so
+  each beam is worked out from the same cylinder as its pool of sun on the floor.
 - **No band, no grain.** The 16 pixels of a 4 x 4 square start at 16 depths, and the blur averages exactly such a square.
 - **Data.** `shafts/data.ts` `airOf()`: strength, the most a pixel takes (a foe behind a beam stays readable), ring, reach. The
   colour is the map's sun, a generated variant's palette with it.
 - **Where not.** The Classic render and pixel art under MSAA (no distance kept), the tactics view, a vision's colours, under water.
 - **Limit.** A runner near the player cuts no beam: the wide shadow map leaves him to the near one.
 - **See it.** `npm run shots -- --target light-seraphfall --cams shafts,shafts_across,shafts_wing,shafts_skull --pixel --dpr 2
-  --detail ultra`; also `light-landfall` and `light-seraph-gen`; `_turn` turns.
+  --detail ultra`; also `light-landfall`, `light-seraph-gen`, `light-caves` (`well_pit`, `well_shaft`) and `light-tranquility`; `_turn` turns.
 
 ## Marks of shots
 

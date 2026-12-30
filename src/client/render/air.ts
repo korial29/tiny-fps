@@ -12,16 +12,21 @@ export interface AirFrame {
   rays: Float32Array | number[];
   /** The sun's wide shadow window. */
   sunM: Float32Array;
+  /** Whether the shadow map has the map in it (Decor.sunlit): without, the wells' beams alone (Decor.wells). */
+  sunny: boolean;
   /** How much of the beams, 0 to 1. */
   share: number;
 }
 
 /**
- * The maps whose air shows it (the user, 2026-12-30: not Highline), their generated ones with them: Landfall, Seraphfall and
- * Tranquility in its station. No other fetches the chunk.
+ * The maps whose air shows it (the user, 2026-12-30: not Highline), their generated ones with them: Landfall, Seraphfall,
+ * the caves, and Tranquility in its station. No other fetches the chunk.
  */
 export const hasShafts = ({ scenery, station }: World['def']) =>
-  scenery === 'beach' || scenery === 'seraph' || (scenery === 'moon' && !!station);
+  scenery === 'beach' ||
+  scenery === 'seraph' ||
+  scenery === 'caves' ||
+  (scenery === 'moon' && !!station);
 
 export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
   let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;
@@ -33,7 +38,7 @@ export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T:
         const m =
           on && hasShafts(world.def) ? await import('../shafts').catch(() => undefined) : undefined;
         drawn?.free();
-        drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T);
+        drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T, d.wells);
       })),
     /** Adds them where the scene has its G-buffer (Targets.layers): not in the classic render, nor under MSAA. */
     draw: (f: AirFrame) => {

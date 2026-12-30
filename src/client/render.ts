@@ -513,10 +513,10 @@ export const createRenderer = (
           uni('uniform1i', 'Vn', hunt.n() + 1);
         }
       }
-      // Not in a picture nor a frame drawn to be timed, from overhead (its shadow window is its own), in a vision's colours, nor
-      // where no place in the sun is seen, whose shadow map is empty; none under the water.
-      if (sunny && !S.posing && !S.trying && !overhead.at && !S.seeing && !S.hunterMode) {
-        air.draw({ eye, rays, sunM, share: 1 - under });
+      // Not in a picture nor a frame drawn to be timed, from overhead (its shadow window is its own), in a vision's colours; none
+      // under the water.
+      if (!S.posing && !S.trying && !overhead.at && !S.seeing && !S.hunterMode) {
+        air.draw({ eye, rays, sunM, sunny, share: 1 - under });
       }
       T.resolve(w, h, fx.lines, under);
       P.fresh();

@@ -38,7 +38,7 @@ The Hunter's shoulder cannon, on key 4 (the user, 2026-11-23). He finds it on th
 user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026-11-24).
 
 - **Found, then kept until death.** It comes from the rail gun rack. It never heats or swaps a capsule, and G does not
-  fire the rail gun's ring with it (`src/shared/gun.ts`).
+  fire the rail gun's ring with it (`src/shared/gun/trigger.ts`).
 - **Battery.** It holds `HUNTER_CELLS` (15) shots in `cap`. Each shot spends one, and it does not
   fire empty. Each `HUNTER_CELL_TICKS` (1.5 s) without firing brings one back, counted down in
   `rail` (both u8 on the wire). A shot starts the count over. He gets a full battery at the spawn
@@ -302,7 +302,7 @@ In conquest's ranked rooms alone (the user, 2026-12-16) there are no racks: his 
 weapons at each spawn (blades 1, pistol 1, wrist laser 2, disc 5, harpoon 6, shoulder cannon 7;
 `src/shared/rank/data.ts`). Everywhere else he finds them on the racks, as below.
 
-- **Racks.** Every rack serves both teams (`step()`, `src/shared/gun.ts`) and stands yellow
+- **Racks.** Every rack serves both teams (`restock()`, `src/shared/gun/racks.ts`) and stands yellow
   (`RACK_RGB`, `src/client/render/props.ts`). Each class sees the racks its own way (`rackSetOf()`): the
   xenomorph none, since it takes nothing from them, and the Hunter his own weapons.
 - **The Hunter's arsenal (the user, 2026-11-26).** He spawns with his wrist blades alone, and loses

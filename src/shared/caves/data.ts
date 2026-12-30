@@ -132,7 +132,7 @@ export const TAKEN = {
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
-  threat: 8 * TICK_HZ,
+  threat: 9.1 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

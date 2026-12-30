@@ -13,6 +13,13 @@ const cams = {
   g15zoom: orbit(15, 9, 25, 1.6, 1),
   ghelm: orbit(1.3, 30, 28, 1.6, 1.56),
   ghelmside: orbit(1.3, 30, 90, 1.6, 1.56),
+  // The helmet's shape alone, on the halberd's targets: from his right, the arm that hangs, over the pauldron.
+  hfront: orbit(1.3, 24, 0, 1.6, 1.6),
+  hthreeq: orbit(1.3, 24, -40, 1.62, 1.6),
+  hside: orbit(1.3, 24, -90, 1.8, 1.6),
+  hbackq: orbit(1.3, 24, -140, 1.8, 1.6),
+  hback: orbit(1.3, 24, -180, 1.8, 1.6),
+  h6: orbit(6, 7, -30, 1.65, 1.6),
   // The hands on the rifle and the butt at the shoulder: from ahead on his left, on his right, over it.
   gripsl: orbit(1.7, 36, 42, 1.5, 1.28),
   gripsr: orbit(1.7, 36, -42, 1.5, 1.28),

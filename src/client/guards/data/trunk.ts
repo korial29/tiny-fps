@@ -1,46 +1,4 @@
-// The guards' helmet and what is on the chest and the belt (data/look.ts for the axes).
-
-/**
- * The helmet, by height: [y, half across, ahead, behind]; `keel` how far the visor's middle juts out
- * at each of those heights. The slit rises by `rise` from the nose to its ends; the gold round it `frame` wide, over it `brow`.
- */
-export const HELM = {
-  shape: [
-    [1.518, 0.092, 0.108, 0.108],
-    [1.545, 0.099, 0.116, 0.112],
-    [1.585, 0.107, 0.124, 0.118],
-    [1.63, 0.113, 0.128, 0.123],
-    [1.665, 0.116, 0.128, 0.127],
-    [1.7, 0.117, 0.125, 0.129],
-    [1.74, 0.114, 0.118, 0.126],
-    [1.78, 0.103, 0.104, 0.114],
-    [1.812, 0.083, 0.083, 0.093],
-    [1.836, 0.053, 0.053, 0.06],
-    [1.848, 0.002, 0.002, 0.002],
-  ],
-  keel: [0.016, 0.024, 0.031, 0.032, 0.028, 0.018, 0.008, 0, 0, 0, 0],
-  rim: 0.015,
-  slit: [1.666, 1.685],
-  rise: 0.016,
-  frame: 0.008,
-  brow: 0.016,
-  /** Half the nose's gold strip, the slit's end, the visor's (degrees); how proud of the shell the visor stands. */
-  nose: 5,
-  end: [59, 66],
-  proud: 0.007,
-  sunk: 0.012,
-  /** The breaths under the slit: each one's edges (degrees), and their heights. */
-  breaths: [
-    [14.4, 19.6],
-    [25.4, 30.6],
-    [36.4, 41.6],
-  ],
-  breath: [1.576, 1.642],
-  /** The crest: from the brow over the top to the nape's height. */
-  crest: { from: 1.715, to: 1.6 },
-  /** The visor's pivots: height, ahead, radius, how far out. */
-  pivot: { y: 1.69, z: 0.004, r: 0.018, up: 0.122 },
-};
+// What is on the guards' chest and belt (data/look.ts for the axes).
 
 /** The scarf: three slack rolls round his neck, by [y, radius of its round, radius of its roll, how much lower ahead]. */
 export const SCARF = {

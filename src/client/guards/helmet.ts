@@ -1,125 +1,104 @@
-// The guard's closed helmet (data/trunk.ts HELM), on the head: the visor standing proud of the shell with its
-// slit and its breaths, the dome over it, and the gold crest from the brow to the nape.
+// The guard's closed helmet (data/helm.ts), on the head: one skin over its ribs, a beak ahead, the slit and the strip under
+// it sunk in and edged in gold, the cheeks hollow behind and cut with a grille each, the nape flared; and the low gold crest from the brow over to the nape.
+import { SCARRED, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { COLOR } from './data/look';
-import { HELM } from './data/trunk';
-import { BLACK, GOLD, RAD, boss, few } from './plate';
+import { HELM } from './data/helm';
+import { BLACK, GOLD, RAD, through } from './plate';
 import type { Make } from './plate';
-import { relief, rowAt, steps } from './relief';
+import { relief, steps } from './relief';
 import type { Cell } from './relief';
 
 const H = HELM;
-const TABLE = H.shape.map((row, i) => [...row, H.keel[i]]);
 const CORE: Vec3 = [0, 1.67, 0];
-const [FOOT, PEAK] = [H.shape[0][0], H.shape[H.shape.length - 1][0]];
-const [LOW, HIGH] = H.slit;
-const TOP = HIGH + H.brow;
-/** Where the slit's slant has died out over it. */
-const LEVEL = 1.79;
+const TURNS = H.ribs.map(r => r[0]);
+const RIBS = H.ribs.map(([deg, rows]) =>
+  rows.map(([r, y], i) => [
+    (r * Math.sin(deg * RAD)) / 1000,
+    y,
+    (H.back[i] - r * Math.cos(deg * RAD)) / 1000,
+  ]),
+);
+// Past the nape the rib before it, in a mirror: round there, and a keel ahead.
+RIBS.push(RIBS[RIBS.length - 2].map(([x, y, z]) => [-x, y, z]));
+const TOP = RIBS[0].length - 1;
 
-/** The helmet's skin at the turn `deg` from the front and the height `y`. */
-const shell = (deg: number, y: number): Vec3 => {
-  const [x, ahead, behind, keel] = rowAt(TABLE, y);
-  const [s, c] = [Math.sin(deg * RAD), Math.cos(deg * RAD)];
-  return [x * s, y, c > 0 ? -ahead * c - keel * Math.max(0, 1 - Math.abs(deg) / 58) : -behind * c];
-};
-/** The same, its lines slanting with the slit: up from the nose to the visor's end, level again at the nape. */
-const slanted = (deg: number, y: number): Vec3 => {
+/** The helmet's skin at the turn `deg` from the front and the row `v`: round from rib to rib, straight from row to row. */
+const shell = (deg: number, v: number): Vec3 => {
   const a = Math.abs(deg);
-  const turn = Math.min(a / H.end[1], (180 - a) / (180 - H.end[1]));
-  const tall = y < LOW ? (y - FOOT) / (LOW - FOOT) : Math.min(1, (LEVEL - y) / (LEVEL - HIGH));
-  return shell(deg, y + H.rise * turn * Math.max(0, tall));
+  const i = Math.min(TURNS.length - 2, TURNS.filter(d => d <= a).length - 1);
+  const t = i + (a - TURNS[i]) / (TURNS[i + 1] - TURNS[i]);
+  const j = Math.min(TOP - 1, Math.floor(v));
+  const [p, q] = [j, j + 1].map(n =>
+    through(
+      RIBS.map(rib => rib[n]),
+      t,
+    ),
+  );
+  const [x, y, z] = p.map((c, d) => c + (q[d] - c) * (v - j));
+  return [deg < 0 ? -x : x, y, z];
 };
 
-const on = ([, rgb, layer]: Cell, up: number): Cell => [up, rgb, layer];
-const SUNK: Cell = [H.proud - H.sunk, COLOR.dark, -1];
-const BREATH: Cell = [H.proud - 0.006, COLOR.dark, -1];
-
-/** The turns of the visor's columns, less the breaths' far off. */
-const columns = (lod: number): number[] => {
-  const half = [
-    H.nose,
-    ...(lod ? H.breaths.flat() : [25]),
-    ...H.end,
-    ...(lod > 2 ? [96, 124, 152] : lod ? [104, 142] : [120]),
-  ];
-  return [-180, ...half.map(a => -a).reverse(), ...half, 180];
-};
+const SUNK: Cell = [-H.sunk, COLOR.dark, -1];
 
 /** The helmet at level `lod`. */
 export const helmet: Make = (lod, look) => {
   const o: number[] = [];
+  const level = Math.min(lod, 2);
+  const inner = H.strip + H.edge * look.rim;
+  const [slit, frame] = H.end;
+  const [low, high] = H.frame;
   const rim = H.rim * look.rim;
+  const { slots, bright } = H.grille;
+  const bar: Cell = [0, COLOR.plate.map(c => c * bright), SCARRED];
+  const [g0, g1] = H.grille.turns;
+  const [r0, r1] = H.grille.rows;
+  const half = [H.strip, inner, slit, frame, ...H.turns[level]].sort((a, b) => a - b);
   relief(o, {
-    f: slanted,
-    us: columns(lod),
-    vs: [
-      FOOT,
-      FOOT + rim,
-      H.breath[0],
-      ...(lod ? [H.breath[1]] : []),
-      LOW - H.frame,
-      LOW,
-      HIGH,
-      TOP,
-    ],
-    cell: (deg, y) => {
+    f: shell,
+    us: [-180, ...half.map(a => -a).reverse(), ...half, 180],
+    vs: [0, rim, low, 4, 5, high, TOP, ...H.rows[level]].sort((a, b) => a - b),
+    cell: (deg, v) => {
       const a = Math.abs(deg);
-      if (a > H.end[1]) {
-        return y < FOOT + rim ? GOLD : BLACK;
+      if (level && a > g0 && a < g1 && v > r0 && v < r1) {
+        return undefined;
       }
-      if (y > LOW && y < HIGH && a > H.nose && a < H.end[0]) {
+      if (a < H.strip ? v < 5 : a < slit && v > 4 && v < 5) {
         return SUNK;
       }
-      if (y < FOOT + rim || a < H.nose || a > H.end[0] || y > LOW - H.frame) {
-        return on(GOLD, H.proud + (a < H.nose ? 0.003 : 0));
-      }
-      const breath = y > H.breath[0] && y < H.breath[1];
-      return lod && breath && H.breaths.some(([p, q]) => a > p && a < q)
-        ? BREATH
-        : on(BLACK, H.proud);
+      return v < rim || (v < high && (a < inner || (v > low && a < frame))) ? GOLD : BLACK;
     },
     core: CORE,
     closed: true,
     deep: 0.012,
   });
-  relief(o, {
-    f: slanted,
-    us: lod ? columns(1).filter(a => Math.abs(a) !== H.end[0]) : columns(0),
-    vs: [TOP, ...H.shape.map(r => r[0]).filter((y, i) => y > TOP + 0.01 && (lod || i % 2 === 0))],
-    cell: () => BLACK,
-    core: CORE,
-    closed: true,
-    deep: 0,
-  });
-  // The crest: along the middle line, over the top, thicker at its foot.
-  const { from, to } = H.crest;
-  const { high, w, swell } = look.crest;
+  for (const side of level ? [-1, 1] : []) {
+    relief(o, {
+      f: (a, v) => shell(side * a, v),
+      us: [g0, ...slots.flat(), g1],
+      vs: [r0, 2, r1],
+      cell: a => (slots.some(([p, q]) => a > p && a < q) ? SUNK : bar),
+      core: CORE,
+      deep: 0,
+    });
+  }
+  const { from, to, steps: n } = H.crest;
+  const { high: tall, w } = look.crest;
   relief(o, {
     f: (t, v) => {
-      // Up the front to the top at 0.5, down the back: even steps of turn, not of height.
+      // Up the front to the crown, down the back.
       const front = t < 0.5;
-      const y0 = front ? from : to;
-      const y = y0 + (PEAK - y0) * Math.sin((front ? t : 1 - t) * Math.PI);
-      const p = shell(front ? 0 : 180, Math.min(y, PEAK - 0.0005));
-      const d = [p[1] - 1.7, p[2]];
-      const l = Math.hypot(...d) || 1;
-      const end = Math.min(t, 1 - t);
-      const k = Math.min(1, swell ? 0.16 + 2.4 * end ** 0.9 : 0.3 + 4.2 * end);
-      const a = Math.abs(v);
-      const h = a > 0.9 ? -0.006 : high * k * (a > 0.4 ? 0.8 : 1);
-      return [w * v, p[1] + (d[0] / l) * h, p[2] + (d[1] / l) * h];
+      const row = front ? from + (TOP - from) * 2 * t : to + (TOP - to) * 2 * (1 - t);
+      const p = shell(front ? 0 : 180, row);
+      const out = unit([0, p[1] - 1.7, p[2]]);
+      const h = v ? -0.012 : tall * Math.min(1, 0.2 + 5 * Math.min(t, 1 - t));
+      return [w * v, p[1] + out[1] * h, p[2] + out[2] * h];
     },
-    us: steps(0, 1, few(16, lod, 7)),
-    vs: lod > 2 ? [-1, -0.75, 0, 0.75, 1] : [-1, -0.75, 0.75, 1],
+    us: steps(0, 1, n[level]),
+    vs: [-1, 0, 1],
     cell: () => GOLD,
     core: CORE,
     deep: 0,
   });
-  const { y, z, r, up } = H.pivot;
-  for (const side of lod ? [-1, 1] : []) {
-    const cell = look.rich ? GOLD : BLACK;
-    boss(o, [side * up, y, z], [side, 0, 0], [[r, 0, cell]], few(10, lod, 6), 0.012);
-  }
   return o;
 };

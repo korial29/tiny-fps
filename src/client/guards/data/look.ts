@@ -86,8 +86,8 @@ export interface Look {
   /** How wide his gold edges are, to the guard's; how big the emblem on his breast is. */
   rim: number;
   emblem: number;
-  /** The crest: how high, half how wide, and whether it swells from the brow to the nape as a plume does. */
-  crest: { high: number; w: number; swell: boolean };
+  /** The crest: how high, half how wide (a thin, low ridge: the user, 2026-12-30). */
+  crest: { high: number; w: number };
   /** The gold ridges down his plates, the bands on his shoulders, the gold pivots of his visor. */
   rich: boolean;
   /** The cape's length, how much wider its foot is each side, and the width of its gold hem and the tabard's. */
@@ -99,7 +99,7 @@ export const LOOKS = {
     key: 'guard',
     rim: 1,
     emblem: 1,
-    crest: { high: 0.026, w: 0.012, swell: false },
+    crest: { high: 0.009, w: 0.007 },
     rich: false,
     cape: { long: 1.2, flare: 0.225 },
     hem: 0,
@@ -108,7 +108,7 @@ export const LOOKS = {
     key: 'chief',
     rim: 1.35,
     emblem: 1.18,
-    crest: { high: 0.075, w: 0.014, swell: true },
+    crest: { high: 0.018, w: 0.009 },
     rich: true,
     cape: { long: 1.4, flare: 0.265 },
     hem: 0.018,

@@ -382,6 +382,7 @@ export const drawOf =
             hook: g[9],
             // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
             kote: st.ninja ? -1 : undefined,
+            fit: !st.ninja && !st.hunter,
           },
         );
       }

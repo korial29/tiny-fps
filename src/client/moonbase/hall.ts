@@ -6,6 +6,9 @@ import type { Out } from '../verts';
 import { C, CONCRETE, CX, CZ, FRAME, GLASS, HALL_GLASS, LAMP, R, TOP, WHITE } from './constants';
 import { block, frame, glazed, lining, panel, quad } from './kit';
 
+/** The round windows' glass: its radius, its middle over the sill's height (Wall.panes) and how far off the wall it is drawn. */
+export const HALL_PANE = { r: 0.6, up: 0.7, off: 0.04 } as const;
+
 const RECTS = [...HALL, ...HALL.map(([a, b]) => [b, a]).reverse()];
 
 /**
@@ -91,7 +94,7 @@ export const hall = (o: Out) => {
       /** A 12-gon of radius r, off the wall: four quads round its rim and one in its middle (30 vertices). */
       const disc = (r: number, off: number, rgb: number[]) => {
         const at2 = (i: number): Vec3 => {
-          const v: Vec3 = [0, y + 0.7 + r * Math.sin((i * TAU) / 12), 0];
+          const v: Vec3 = [0, y + HALL_PANE.up + r * Math.sin((i * TAU) / 12), 0];
           [v[k], v[j]] = [at - sign * off, C[j] + c + r * Math.cos((i * TAU) / 12)];
           return v;
         };
@@ -102,7 +105,7 @@ export const hall = (o: Out) => {
       };
       disc(0.74, 0.02, FRAME);
       const from = o.length;
-      disc(0.6, 0.04, GLASS);
+      disc(HALL_PANE.r, HALL_PANE.off, GLASS);
       const n = [0, 0, 0];
       n[k] = -sign;
       glazed(o, from, n, HALL_GLASS);

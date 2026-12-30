@@ -64,6 +64,8 @@ import tranquilityGen from './tranquility-gen.mjs';
 import landfallGen from './landfall-gen.mjs';
 import seraphGen from './seraph-gen.mjs';
 import hunter from './hunter.mjs';
+import laserHunter from './laser-hunter.mjs';
+import xenoLope from './xeno-lope.mjs';
 import {
   itchOg,
   itchTactics,
@@ -104,6 +106,16 @@ import {
   shadowsSeraphfall,
   shadowsTranquility,
 } from './shadows.mjs';
+import {
+  lightCaves,
+  lightFoe,
+  lightHighline,
+  lightLandfall,
+  lightSeraphfall,
+  lightSeraphGen,
+  lightTranquility,
+  lightMoonGen,
+} from './light.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -182,6 +194,15 @@ export const TARGETS = {
   'shadows-landfall': shadowsLandfall,
   'shadows-seraphfall': shadowsSeraphfall,
   'shadows-caves': shadowsCaves,
+  // The pixel mode's light (light.mjs).
+  'light-highline': lightHighline,
+  'light-tranquility': lightTranquility,
+  'light-landfall': lightLandfall,
+  'light-seraphfall': lightSeraphfall,
+  'light-caves': lightCaves,
+  'light-seraph-gen': lightSeraphGen,
+  'light-foe': lightFoe,
+  'light-moon-gen': lightMoonGen,
   champion6,
   champion40,
   'champion-hunter': championHunter,
@@ -213,6 +234,8 @@ export const TARGETS = {
   ninja,
   marine,
   hunter,
+  'laser-hunter': laserHunter,
+  'xeno-lope': xenoLope,
   xeno,
   // The radio's speakers, each class's face as its screen shows it (src/client/play/radio.ts).
   radio,

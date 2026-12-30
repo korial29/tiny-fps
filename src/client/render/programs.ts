@@ -46,7 +46,14 @@ const BARE: Record<string, number> = {
   FLESH: CUT | FINE,
   LEAVES: FINE,
   FLAT: FINE,
+  // The animals' (fauna/): scenery that the overhead view, which has none, never cuts.
+  FAUNA: CUT | FINE,
+  FAUNA_DEPTH: VISION | LOOK | CUT,
+  FAUNA_SHADE: VISION | LOOK | CUT,
 };
+
+/** A kind of program a lazy chunk brings (Programs.bring()): its shaders, from the simple program's pieces, with the vision's code or not. */
+type Brought = (p: typeof FLAT_PIECES, sight: boolean) => [vert: string, frag: string];
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
 export interface Programs {
@@ -64,6 +71,9 @@ export interface Programs {
   shade: Variant;
   /** The contour of a xeno's prey up close (prey/glsl.ts), linked with the visions' twins (prime()), else on first use. */
   outline: () => Variant;
+  /** The programs lazy chunks brought, by kind, and bring(): one more, linked now with the twins the frame draws with, or (without its code) gone. */
+  brought: Map<string, Variant>;
+  bring: (kind: string, code?: Brought) => void;
   /** Forgets the scene program in use and draws with the land's: after what left another bound. */
   fresh: () => void;
   link: (vert: string, frag: string, names: string[]) => ReturnType<typeof linkProgram>;
@@ -91,8 +101,6 @@ export interface Programs {
   see: (on: boolean) => void;
   /** Turns the frame's `flag` (VISION, PIXEL, or several at once) on or off: the program in use is swapped at once for its twin. With `later`, the others are linked by the flag() that comes next, before a frame. */
   flag: (flag: number, on: boolean, later?: boolean) => void;
-  /** The map's SceneryShader.evenShade: the pixel mode's occlusion without its steps. */
-  even: boolean;
   /** The map's SceneryShader.bareRock: no line of the pixel mode on the map's own things. */
   bare: boolean;
   /**
@@ -137,6 +145,8 @@ export const createPrograms = (
   /** The prey's contour's program (outline()) and its uniforms. */
   const LINED = [...DEPTH_UNIFORMS, ...LINE_UNIFORMS];
   let line: Variant | undefined;
+  /** The code of the kinds brought (bring()). */
+  const codes = new Map<string, Brought>();
   const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
   /** The code of a scene program of `kind` for this map, with that of the `flags` (PIXEL's from P.pix), and its uniforms. */
   const codeOf = (
@@ -154,34 +164,37 @@ export const createPrograms = (
         .replace('//INSTANCE', d.instanced ?? '')
         .replace('//CROWD', d.crowd ?? ''),
     );
-    const frag = lined
-      ? LINE_FRAG
-      : kind == 'FLAT'
-        ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))
-        : kind == 'LEAVES'
-          ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
-            d
-              .leaves!.replace('//FOREST', d.forest ?? '')
-              .replace('\n', sight ? '\n#define VISION\n' : '\n')
-          : fragOf(
-              world.def,
-              kind,
-              d.rock,
-              sight,
-              d.glaze,
-              d.forest,
-              d.fade,
-              d.matter,
-              d.city?.glsl,
-              d,
-            );
+    const own = codes.get(kind)?.(FLAT_PIECES, sight);
+    const frag = own
+      ? own[1]
+      : lined
+        ? LINE_FRAG
+        : kind == 'FLAT'
+          ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))
+          : kind == 'LEAVES'
+            ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
+              d
+                .leaves!.replace('//FOREST', d.forest ?? '')
+                .replace('\n', sight ? '\n#define VISION\n' : '\n')
+            : fragOf(
+                world.def,
+                kind,
+                d.rock,
+                sight,
+                d.glaze,
+                d.forest,
+                d.fade,
+                d.matter,
+                d.city?.glsl,
+                d,
+              );
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
     // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
     const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
     const fine = (src: string) => (flags & FINE ? src.replace('\n', '\n#define FINE\n') : src);
     const sharp = (src: string) => (flags & SHARP ? sharpened(src) : src);
     return [
-      vert,
+      own?.[0] ?? vert,
       has(code(fine(cut(sharp(frag))), world.def, flags)),
       [...names, ...(d.shader?.uniforms ?? []), ...more],
     ];
@@ -266,7 +279,16 @@ export const createPrograms = (
   /** The twins prime() links: every scene variant's, by their flags. */
   const ahead = (): [Variant, number][] => {
     const all: [Variant, number][] = [];
-    for (const v of [P.land, P.faded, P.leaves, P.flat, P.bodies, P.globed, P.shade]) {
+    for (const v of [
+      P.land,
+      P.faded,
+      P.leaves,
+      P.flat,
+      P.bodies,
+      P.globed,
+      P.shade,
+      ...P.brought.values(),
+    ]) {
       // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them:
       // every set of the wanted flags (VISION, CUT), each with the render's.
       for (let flags = 0; flags <= wanted; flags++) {
@@ -328,7 +350,6 @@ export const createPrograms = (
     }
   };
   const P = {
-    even: !!d.shader?.evenShade,
     bare: !!d.shader?.bareRock,
     link,
     prime,
@@ -341,6 +362,22 @@ export const createPrograms = (
     twinOf,
     outline,
     use,
+    brought: new Map(),
+    bring: (kind, code) => {
+      const old = P.brought.get(kind);
+      if (old) {
+        [old, ...(twins.get(old) ?? [])].forEach(v => v && gl.deleteProgram(v.p));
+        twins.delete(old);
+        P.brought.delete(kind);
+        codes.delete(kind);
+      }
+      if (code) {
+        codes.set(kind, code);
+        P.brought.set(kind, make(kind));
+        prime(0);
+        gl.useProgram(live?.p ?? null);
+      }
+    },
     flag,
     build: () => {
       twins.forEach(of => of.forEach(v => gl.deleteProgram(v.p)));
@@ -358,6 +395,7 @@ export const createPrograms = (
       P.faded = d.instances ? variant('LAND\n#define FADE') : undefined;
       P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
       P.flat = flat ? variant('FLAT') : undefined;
+      codes.forEach((_, kind) => P.brought.set(kind, variant(kind)));
       live = undefined;
       // The link under way went with the context, and the extension is asked for again.
       if (begun) {

@@ -124,6 +124,8 @@ export const PALM_RINGS_X = [
 export const PALM_TIP = [0.104, -0.004, 0, 0];
 /** How far the palm's first ring's normals lean toward the fingers. */
 export const PALM_LEAN = 0.75;
+/** The man's, on his flattened wrist (2026-12-30): what the sleeve's last ring leans, its lid deep in the palm (WRIST_END). */
+export const PALM_LEAN_MAN = 0.28;
 /** How much of a man's flesh the xeno's palm keeps (palmSkin()): a lean hand. */
 export const FLESH_X = 0.5;
 /** The thumb's root on the palm. */
@@ -147,4 +149,26 @@ export const THUMB_CLAW = [0.6, 2.2, 0.7];
 /** The xeno's tendons over the back of its hand, lighter than its skin by this. */
 // 1 on 2026-12-09 (the user: normal hands; 1.5 before, pale rods across the back of the hand):
 // relief only.
-export const SINEW_LIGHT = 1;
+// 1.5 again on 2026-12-30 (the user: its arms' render better in its own eyes): thicker, wet and on a
+// dark back (BACK_TONE), raised tendons.
+export const SINEW_LIGHT = 1.5;
+/** The tone of its hand's back under them, against its skin's: a dark hollow between two tendons. */
+export const BACK_TONE = 0.5;
+/** Over how far from the cuff, and from this far out to the side, that tone comes in, metres. */
+export const TONE_IN = 0.02;
+export const TONE_SIDE = 0.04;
+/**
+ * The tone of its fingers' rings (finger()'s), root to tip: dark in each joint's hollow, light on the
+ * knuckles' heads, so the segments read apart.
+ */
+export const FINGER_TONE = [
+  1, 1, 1.4, 1.3, 0.6, 0.8, 1.7, 1.7, 0.9, 0.5, 0.6, 0.8, 1.7, 1.6, 0.8, 0.5, 0.5, 0.5,
+];
+/**
+ * Its claws' colour in the hand, root to point: a pale polished horn out of the black fingers (2026-12-30:
+ * they had its skin's tone, CLAW and CLAW_TIP, its toes' still).
+ */
+export const HORN = [
+  [0.3, 0.3, 0.3],
+  [0.62, 0.62, 0.6],
+];

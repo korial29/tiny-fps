@@ -43,43 +43,60 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // or whole in the near one (cascade/cull.ts: down to -2,056,968 vertices and -712 draws, more than
   // the pass adds at some spots). landfall.hot: the palms' copies sent again for the near passes
   // (+73,216 bytes).
+  // Automatic display settings (2026-12-29): the harness's clock now waits for the match's own chunks
+  // (demo/perf.ts), so its start moved and other frames are counted (tranquility.hot: +412,966 vertices,
+  // not a cost). The one real change is the marks drawn by the places in use (tranquility.close: -258,240).
+  // The first-person arms (2026-12-30), every spot: the marine's two own-view gloves are fitted, +1,476
+  // vertices each (+11,808 vertices and +472,320 bytes over the 4 frames); and the Hunter's wrist blades
+  // are their own piece (hunter/animation.ts `blades`), put away for the wrist laser: one more draw a
+  // Hunter drawn and a pass (+8 to +28 draws, no further vertices).
+  // The man's flattened wrist (2026-12-30): busy and heavy send 550 to 1,100 more vertices a frame, all
+  // in the own body. The marine's forearm plate, cut out of the skin, stands farther off the wrist, so
+  // the margin of the off-screen cull (cull(), armor/wear.ts) keeps a few more triangles just past the
+  // screen's edge with a gun held; those on screen stay the same. close: the runners' armour, 24
+  // vertices less each over 5 runners and 4 frames.
+  // The sun's light shafts (2026-12-30), in Details High, the default: at Landfall, Seraphfall and
+  // tranquility.base and .close, each frame has 4 more draws (+12 vertices) and 3 more program
+  // changes, the shafts' own passes; no more bytes. Highline and the other spots do not move.
   pixel: {
-    'highline.base': { draws: 2900, verts: 2069952, programs: 48, bytes: 7458240, textures: 0 },
-    'highline.busy': { draws: 2436, verts: 2862312, programs: 48, bytes: 8567280, textures: 0 },
-    'highline.heavy': { draws: 2848, verts: 2503734, programs: 48, bytes: 8425680, textures: 0 },
-    'highline.close': { draws: 3576, verts: 8349228, programs: 48, bytes: 17999040, textures: 0 },
-    'tranquility.base': { draws: 1346, verts: 5118180, programs: 46, bytes: 8779248, textures: 0 },
-    'tranquility.busy': { draws: 1029, verts: 4208512, programs: 45, bytes: 10245616, textures: 0 },
-    'tranquility.heavy': { draws: 851, verts: 3615492, programs: 55, bytes: 9893808, textures: 0 },
+    'highline.base': { draws: 2904, verts: 2080716, programs: 48, bytes: 7922880, textures: 0 },
+    'highline.busy': { draws: 2444, verts: 2875338, programs: 48, bytes: 9121200, textures: 0 },
+    'highline.heavy': { draws: 2856, verts: 2520498, programs: 48, bytes: 9080880, textures: 0 },
+    'highline.close': { draws: 3604, verts: 8361132, programs: 48, bytes: 18479040, textures: 0 },
+    'tranquility.base': { draws: 1377, verts: 5129428, programs: 57, bytes: 9243856, textures: 0 },
+    'tranquility.busy': { draws: 1036, verts: 4221132, programs: 44, bytes: 10781760, textures: 0 },
+    'tranquility.heavy': { draws: 858, verts: 3631166, programs: 54, bytes: 10506032, textures: 0 },
     'tranquility.close': {
-      draws: 2288,
-      verts: 13241028,
-      programs: 52,
-      bytes: 25040640,
+      draws: 2328,
+      verts: 12994164,
+      programs: 56,
+      bytes: 25520640,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1086, verts: 7875266, programs: 62, bytes: 25632752, textures: 0 },
-    'landfall.base': { draws: 1101, verts: 3306220, programs: 61, bytes: 8364496, textures: 0 },
-    'landfall.busy': { draws: 1001, verts: 4701532, programs: 61, bytes: 8363056, textures: 0 },
-    'landfall.heavy': { draws: 853, verts: 3539418, programs: 61, bytes: 8889720, textures: 0 },
-    'landfall.close': { draws: 1669, verts: 9139360, programs: 61, bytes: 19082896, textures: 0 },
+    'tranquility.hot': { draws: 1092, verts: 8303766, programs: 52, bytes: 26359920, textures: 0 },
+    // landfall.base, .busy and .hot: the living fauna in view (src/client/fauna/, 2026-12-30): per frame, up to
+    // 4 draws, 16,050 vertices and 5 program changes more.
+    'landfall.base': { draws: 1141, verts: 3340108, programs: 93, bytes: 8834768, textures: 0 },
+    'landfall.busy': { draws: 1037, verts: 4776904, programs: 89, bytes: 8829840, textures: 0 },
+    'landfall.heavy': { draws: 878, verts: 3554962, programs: 74, bytes: 9492136, textures: 0 },
+    'landfall.close': { draws: 1704, verts: 9148668, programs: 72, bytes: 19549920, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
-    'landfall.hot': { draws: 1130, verts: 6617576, programs: 62, bytes: 8802848, textures: 0 },
+    'landfall.hot': { draws: 1179, verts: 6642690, programs: 99, bytes: 9382144, textures: 0 },
     // landfall.hot, seraphfall.close and .hot: the bots play otherwise since the katana's guard and the
     // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).
-    'seraphfall.base': { draws: 1376, verts: 6795108, programs: 48, bytes: 12758400, textures: 0 },
-    'seraphfall.busy': { draws: 856, verts: 5198265, programs: 48, bytes: 9557640, textures: 0 },
-    'seraphfall.heavy': { draws: 764, verts: 4272588, programs: 48, bytes: 9115200, textures: 0 },
+    'seraphfall.base': { draws: 1404, verts: 6806388, programs: 60, bytes: 13223040, textures: 0 },
+    'seraphfall.busy': { draws: 880, verts: 5211726, programs: 60, bytes: 10120080, textures: 0 },
+    'seraphfall.heavy': { draws: 788, verts: 4288065, programs: 60, bytes: 9729480, textures: 0 },
     'seraphfall.close': {
-      draws: 2116,
-      verts: 11688852,
-      programs: 48,
-      bytes: 23421120,
+      draws: 2160,
+      verts: 11703144,
+      programs: 60,
+      bytes: 23932320,
       textures: 0,
     },
-    'seraphfall.hot': { draws: 1596, verts: 7584456, programs: 48, bytes: 8706240, textures: 0 },
+    'seraphfall.hot': { draws: 1606, verts: 7579788, programs: 60, bytes: 9220800, textures: 0 },
   },
 };

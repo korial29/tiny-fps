@@ -9,7 +9,7 @@ import {
   CANNON_POST as POST_BASE,
 } from '../hunter/constants';
 
-import { body } from '../skin/pose';
+import { rounded } from '../skin/pose';
 import type { Out } from '../verts';
 import type { Pieces } from '../render/store';
 import { placeRigid } from './reach';
@@ -55,7 +55,7 @@ function* fitBracer(
   right: boolean,
 ): Slices<number[]> {
   const [hand, fore] = right ? [J.HAND_R, J.FOREARM_R] : [J.HAND_L, J.FOREARM_L];
-  const skinOf = body(2, build);
+  const skinOf = rounded(2, build);
   const [wrist, elbow] = [joints.pos[hand], joints.pos[fore]];
   const length = elbow[1] - wrist[1];
   const arm: Vec3[] = [];

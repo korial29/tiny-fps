@@ -220,8 +220,8 @@ export const KNEE_FIST = 0.5;
 
 /** The knuckles' shell and the strap's buckle: near-black hard plastic. */
 export const SHELL = [0.09, 0.09, 0.1];
-/** The strap round the wrist (the user, 2026-11-14: finer): its width, and how far it stands out of the palm's ring. */
-export const STRAP = { w: 0.009, k: 1.045 };
+/** The strap round the wrist (the user, 2026-11-14: finer): its width, and how far it stands out of the glove (0.8 mm: 4.5 % of the ring until 2026-12-30, a bead). */
+export const STRAP = { w: 0.009, out: 0.0008 };
 /** The marine's lit buttons on it, in place of the buckle (the user, 2026-11-14: no black box): across (toward the thumb), and colour. */
 export const WRIST_LIGHTS: [number, number[]][] = [
   [0.0048, [0.25, 1, 0.4]],

@@ -32,8 +32,10 @@ import {
   HEAVY_AIR,
   CRAWLER_PITCH,
   OWN_CRY_DB,
+  RAIL_BOOT,
 } from './constants';
 import { voiceOf } from './events';
+import { createGunfire } from './gunfire';
 import type { Blade } from './types';
 import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
@@ -58,7 +60,10 @@ export const createCues = (
   beast: (id: number) => boolean,
   hunter: (id: number) => boolean,
   team: (id: number) => number | undefined,
+  /** Whether a player's pistol and rifle are the marine's: their own sounds (gunfire.ts). */
+  marine: (id: number) => boolean = () => false,
 ) => {
+  const gunfire = createGunfire(audio);
   let seq = 0;
   /** A little off the pitch each time, so that a burst does not drone: the next of the same sequence as rate(). */
   const jitter = () => (seq++ * 0.618) % 1;
@@ -108,17 +113,21 @@ export const createCues = (
     audio.play(SOUND.PAIN, at, at ? -0.9 : OWN_CRY_DB, voice(id) * r);
   };
   /** A shot; a charged one (`power` over 1) deeper and louder, with the long blast under it; `pitch` its place in a series. */
-  const laser = (at?: Vec3, power = 1, harpoon = false, pitch = 1) => {
+  const laser = (id: number, at?: Vec3, power = 1, harpoon = false, pitch = 1) => {
     if (harpoon) {
       audio.play(SOUND.HARPOON, at, at ? -2.5 : -5.2, rate());
       return;
     }
-    audio.play(
-      SOUND.LASER,
-      at,
-      db((at ? 0.7 : 0.5) * (1 + 0.15 * (power - 1))),
-      pitch * rate() * (1 - 0.1 * (power - 1)),
-    );
+    if (marine(id)) {
+      gunfire.shot(id, 'pistol', at, power);
+    } else {
+      audio.play(
+        SOUND.LASER,
+        at,
+        db((at ? 0.7 : 0.5) * (1 + 0.15 * (power - 1))),
+        pitch * rate() * (1 - 0.1 * (power - 1)),
+      );
+    }
     if (power > 1) {
       audio.play(SOUND.BLAST, at, db((at ? 0.5 : 0.35) * (0.4 + 0.15 * power)), 1.2 - 0.06 * power);
     }
@@ -135,7 +144,11 @@ export const createCues = (
       balls.fire(p, now);
     }
     tracer.flash(from, !at, -1);
-    audio.play(SOUND.LASE, at, at ? -6 : -8, rate());
+    if (marine(p.id)) {
+      gunfire.shot(p.id, 'rifle', at);
+    } else {
+      audio.play(SOUND.LASE, at, at ? -6 : -8, rate());
+    }
   };
   /** A shot of the Hunter's shoulder cannon `p` from its muzzle `from`, heard at `at` (the own when not given): a red beam down his look. */
   const cannon = (p: PlayerState, from: Vec3, at?: Vec3, to = end(p)) => {
@@ -298,7 +311,7 @@ export const createCues = (
     first < 0
       ? audio.play(id, at, db(g), r)
       : later.push([clock + 1000 * arms.pressAt(first), id, at, g, r]);
-  /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. `ninja`: his nocking goes by the rifle's cues, as the gun's once were. */
+  /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. `ninja`: his nocking goes by the rifle's cues, as the gun's once were. `marines`: his pistol's and rifle's own (gunfire.ts). */
   const reloads = (
     was: Blade,
     now: Blade,
@@ -306,13 +319,17 @@ export const createCues = (
     first = -1,
     harpoon = false,
     ninja = false,
+    marines = false,
   ) => {
     const [a, b, r] = [
       arms.swapOf(was, harpoon || ninja),
       arms.swapOf(now, harpoon || ninja),
       +!!now.railed,
     ];
-    if (harpoon) {
+    const own = marines && !r && !now.flaked ? (now.rifled ? 'rifle' : 'pistol') : undefined;
+    if (own) {
+      gunfire.reload(own, a, b, at);
+    } else if (harpoon) {
       // The Hunter's harpoon racks its next bolt in from behind (harpoonFeed(), from HARPOON_RACK);
       // his shoulder cannon reloads in silence (the user, 2026-11-24).
       if (!r && a < HARPOON_RACK && b >= HARPOON_RACK) {
@@ -350,13 +367,18 @@ export const createCues = (
       if (arms.handOf(was) != h) {
         audio.play(SOUND.FLAK_SNAP, at, -7);
       }
+    } else if (own && h >= 0 && h != 1 && arms.handOf(was) == h) {
+      // No whine: the gun is no energy weapon to the ear. Its catch, once the reload is over.
+      if (a >= 0 && b < 0) {
+        gunfire.ready(own, at);
+      }
     } else if (
       h != 1 &&
       h >= 0 &&
       // The shoulder cannon's reload ends in silence too: it boots only as it comes to hand.
       (arms.handOf(was) != h || (a >= 0 && b < 0 && !(harpoon && r)))
     ) {
-      boot(SOUND.BOOT, at, 0.5, r ? 1.4 : 1, first);
+      boot(SOUND.BOOT, at, 0.5, r ? RAIL_BOOT : 1, first);
     }
     // The rail gun overheating hisses.
     if (now.hot && !was.hot) {

@@ -6,7 +6,7 @@
  * first bone their two last points are and how high on it (of its half thickness); where along the
  * hand their points back to the wrist are; and how much they are drawn in toward its middle there.
  */
-export const SINEW_OVER = 0.0006;
+export const SINEW_OVER = 0.001;
 export const SINEW_ON = [0.004, 0.02];
 export const SINEW_RISE = [0.86, 0.45];
 export const SINEW_BACK = [0.012, 0.036, 0.06, 0.082];
@@ -16,7 +16,7 @@ export const SINEW_ROOT = 0.092;
 export const SINEW_RUN = 0.08;
 /** A sinew's half thickness at the wrist (a hair) and along it, and its sides. */
 export const SINEW_HAIR = 0.0008;
-export const SINEW_R = 0.0026;
+export const SINEW_R = 0.0031;
 export const SINEW_SIDES = 5;
 
 /**
@@ -67,10 +67,11 @@ export const STITCH_SQUARE = 0.4;
 export const STITCHES = 28;
 export const STITCH_DASH = 0.55;
 export const STITCH_HALF = 0.0005;
-/** The strap's shade of the glove's, how far past the cuff it starts, its edges' size against its middle's and their rounding. */
+/** The strap's shade of the glove's, how far past the cuff it starts, how far its edges sink in the glove, their rounding and how far they turn along the hand. */
 export const STRAP_SHADE = 0.5;
 export const STRAP_FROM = 0.004;
-export const STRAP_EDGE = 0.97;
+export const STRAP_SINK = 0.0004;
+export const STRAP_TIP = 0.8;
 export const STRAP_ROUND = 0.001;
 /** A block on the strap's back: its ends' bevel (of its half width) and its sides; the buckle's half width, how much shorter than the strap and its height; a light's half sizes and height. */
 export const BLOCK_BEVEL = 0.85;

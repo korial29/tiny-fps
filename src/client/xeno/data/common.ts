@@ -47,6 +47,15 @@ export const TUBE_TINT = CHITIN_X;
  * sky's reflection and lie in the dome's shade, so at 1 they read darker than the rest of it.
  */
 export const TUBE_SHADE = 2;
+/**
+ * The chitin on what the frame draws in the world's place (its own hands and skin, 2026-12-30), where
+ * CHITIN's grain, laid by place, would swim: TUBE_BLUE held in the middle of a groove, so a smooth
+ * tube's cold wet black, the same highlight as CHITIN's, no rings. Its red is that place, its green
+ * how bright, WET_SHADE for the chitin's own tone; `tone` over 1 lighter.
+ */
+export const WET_AT = 0.0025;
+export const WET_SHADE = 2.4;
+export const wet = (tone = 1): number[] => [WET_AT, WET_SHADE * tone, 0];
 /** The silvery light added on their crests (2026-12-08: bright edges). */
 // Half as bright on the darker body (2026-12-13; [0.24, 0.26, 0.3] before).
 export const TUBE_CREST = [0.12, 0.12, 0.124];

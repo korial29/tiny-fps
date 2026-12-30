@@ -16,7 +16,7 @@ import { evacReady } from '../shots-evac';
 import { jarlReady } from '../shots-jarl';
 import { guardReady } from '../shots-guard';
 import { loadCavesKit } from '../shots-hang';
-import { markable } from '../shots-marks';
+import { airy, markable, peopled } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
@@ -68,6 +68,8 @@ if (cfg.aa) {
 }
 /** Where the cameras' own marks of shots are laid (Fly.marks). */
 export const marks = await markable(rd, cfg);
+await airy(rd, cfg);
+export const fauna = await peopled(rd, cfg);
 if (st.role === ROLE.HUNTER) {
   warmHunter();
 }

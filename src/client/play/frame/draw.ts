@@ -83,7 +83,20 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     // The xeno's prey, at its lens (xeno/feast/eyes/).
     eyes?.bleed((at, n, speed, dir, near) => tracer.gore(at, n, speed, dir, false, near));
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
-    const loading = s.step < STEPS.length && s.loads.busy(now);
+    const busy = s.step < STEPS.length && s.loads.busy(now);
+    // This machine measured (auto/), its frames under the match's own drawn next: none is seen.
+    const measured = s.gauge?.turn(s.painted && !busy, () => ({
+      ...{ rd, world, ctf, now: melee.clock(now) },
+      gl: canvas.getContext('webgl2')!,
+      colors: [...new Set(s.colors.values())],
+    }));
+    const loading = busy || (s.step < STEPS.length && !!(measured || s.gauge?.due()));
+    // The animals fear the own player, on his feet, and no one else (fauna/).
+    if (me.down || spy) {
+      s.fauna?.nobody();
+    } else {
+      s.fauna?.near(me.x, me.y, me.z);
+    }
     const painted = rd.frame(
       pov,
       view,
@@ -137,6 +150,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       { width, height, now: melee.clock(now), fury: !!me?.fury, amid: glory?.amid },
     );
     if (painted) {
+      s.painted ||= !busy;
       s.displayed = predictor.viewTick(now);
     }
     if (s.step < STEPS.length && !(loading && s.step === STEPS.length - 1)) {

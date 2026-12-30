@@ -1,5 +1,6 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
+import { powerUp } from './boot/render';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
 import { GASPING } from './breath/data';
@@ -200,6 +201,22 @@ export const BANKED: number[] = [
   SOUND.CAVES_DOUBLE_HALL,
   SOUND.CAVES_FEET,
   SOUND.CAVES_FEET_HALL,
+  SOUND.PISTOL_SHOT,
+  SOUND.PISTOL_SHOT_B,
+  SOUND.PISTOL_SHOT_C,
+  SOUND.PISTOL_SHOT_D,
+  SOUND.RIFLE_SHOT,
+  SOUND.RIFLE_SHOT_B,
+  SOUND.RIFLE_SHOT_C,
+  SOUND.RIFLE_SHOT_D,
+  SOUND.PISTOL_OUT,
+  SOUND.PISTOL_IN,
+  SOUND.PISTOL_HOME,
+  SOUND.PISTOL_READY,
+  SOUND.RIFLE_OUT,
+  SOUND.RIFLE_IN,
+  SOUND.RIFLE_HOME,
+  SOUND.RIFLE_READY,
   SOUND.HALBERD_WIND_THRUST_A,
   SOUND.HALBERD_WIND_THRUST_B,
   SOUND.HALBERD_WIND_SWING_A,
@@ -238,6 +255,9 @@ export const render = (id: number, layers: Voice[][] = LAYERS): Float32Array => 
     return radio();
   }
   const seed = (id < REMOVED ? id : id + 1) * 9;
+  if (layers == LAYERS && id == SOUND.BOOT) {
+    return powerUp(layers[id][0], seed);
+  }
   const steel = id == SOUND.GASP ? GASPING : (STEEL[id] ?? GORE[id]);
   if (layers == LAYERS && steel) {
     return forge(steel, seed);

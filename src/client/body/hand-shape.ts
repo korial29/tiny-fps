@@ -1,9 +1,9 @@
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
-import { add, cross, mix, unit } from '../mesh';
+import { MOTTLED, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
+import { CUFF, CUFF_NEAR, CUFF_ROUND, CUFF_SIDES } from '../skin/lofts';
 import { WRIST_X } from '../skin/data/arm';
 
 /** The xeno's cuff, the last ring of its wrist. */
@@ -36,8 +36,20 @@ import {
 } from './fingers';
 import type { Claws, Ring } from './fingers';
 import { PALM_END, palmAt, palmNormal, palmSkin } from './palm';
+import type { Row } from './palm';
+import { fitted } from './fitted';
+import { GRIP_CURL } from './data/fingers';
+import {
+  CUP_PLAIN,
+  FIT_FROM,
+  FIT_SQUARE,
+  FIT_SQUARE_BARE,
+  FIT_THUMB,
+  THUMB_TURN,
+} from './data/fitted';
 import { gear, sinews } from './gear';
 import { HAND_SKIN, HIDE_TO, hideAt } from './hide';
+import { clawRings, nailRings, ovalNail } from './nails';
 import { THENAR, mound } from './mound';
 import { along } from './reach';
 import { HAND_SPOT, handSpots } from './spots';
@@ -45,28 +57,21 @@ import { webs } from './webs';
 import { weld } from './weld';
 import type { Root } from './weld';
 import {
-  CLAW_DROP,
+  BACK_TONE,
   CLAW_FROM,
   CLAW_FROM_X,
   CLAW_RINGS,
-  CLAW_STRAIGHT,
-  CLAW_TURN,
   CLAW_UP,
   CLAW_UP_SHORT,
+  FINGER_TONE,
   FLESH_X,
+  HORN,
   KNUCKLES,
   NAIL,
-  NAIL_AT,
-  NAIL_HAIR,
-  NAIL_LONG,
   NAIL_MIX,
   NAIL_PINK,
-  NAIL_RINGS,
-  NAIL_RISE,
-  NAIL_SIDES,
-  NAIL_TAPER,
-  NAIL_WIDE,
   PALM_LEAN,
+  PALM_LEAN_MAN,
   PALM_RINGS,
   PALM_RINGS_X,
   PALM_TIP,
@@ -82,6 +87,8 @@ import {
   TENDON_IN,
   TENDON_SUNK,
   TENDON_WRIST,
+  TONE_IN,
+  TONE_SIDE,
   THUMB_CLAW,
   THUMB_L,
   THUMB_MAN,
@@ -92,7 +99,8 @@ import {
   WIDE_SPREAD,
   WIDE_THICK,
 } from './data/glove';
-import { CLAW, CLAW_DARK, CLAW_TIP } from '../xeno/data/body';
+import { CLAW_DARK } from '../xeno/data/body';
+import { TUBE_BLUE, wet } from '../xeno/data/common';
 
 /**
  * A hand built in its own space: ten numbers a vertex, and its claws in their order, the numbers from
@@ -129,6 +137,17 @@ const STILL_PARTS = new Map<string, { v: Float64Array; skin: [Vec3, Vec3][] }>()
 /** Kinds of still parts kept: a key per glove colour, more than any room shows. */
 const STILL_KEPT = 64;
 
+/** The palm's rows, from the cuff of the wrist it is on: the xeno's flat one, the Hunter's round one, a man's. */
+export const palmRows = (claws = false, hunter = false): Row[] => {
+  const cuff = claws ? CUFF_X : hunter ? CUFF_ROUND : CUFF;
+  return [
+    // Its width across the thumb's way, its depth the back's.
+    [WRIST[1] - cuff[0], cuff[1] - WRIST[0], cuff[4], cuff[3]],
+    ...(claws ? PALM_RINGS_X : PALM_RINGS),
+    PALM_TIP,
+  ];
+};
+
 /** hand()'s vertices in the hand's own space: position, normal, colour and layer, ten numbers each. */
 export const shape = (
   curl: number,
@@ -147,6 +166,8 @@ export const shape = (
   kote?: number,
   /** Each digit's own curl, index to little then the thumb, for `curl` (the xeno's own hands, claws.ts). */
   each?: readonly number[],
+  /** The marine's in his own eyes: a fitted glove (fitted.ts, finger()'s `fit`). */
+  fit = false,
 ): Built => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
@@ -154,6 +175,9 @@ export const shape = (
       ? phalanges(curl + (0.95 - curl) * little, i, spread, hook * (1 - little))
       : phalanges(each ? each[i] : i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
+  if (claws) {
+    tint = wet();
+  }
   const shortClaws = clawStyle === 'short';
   const talons = clawStyle === 'talon' || clawStyle === 'hide-talon';
   // The Hunter's bare hand, his hide on it (his nails, or his zombie's talons).
@@ -170,7 +194,8 @@ export const shape = (
   const grown: { from: number; to: number; at: Vec3 }[] = [];
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
-  let layer = -1;
+  // The xeno's in its wet chitin (wet()).
+  let layer = claws ? TUBE_BLUE : -1;
   const hide = hunter && !lite;
   /** A point and a direction in hand space, in `paint` of its ring. */
   /** hideAt()'s two numbers for each vertex of the Hunter's skin: worked out once a vertex, not once a corner of each triangle round it (its sines were half of the hand's build). */
@@ -268,14 +293,8 @@ export const shape = (
     return skin;
   };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
-  const PALM = [
-    // The xeno's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
-    claws
-      ? [WRIST[1] - CUFF_X[0], CUFF_X[1] - WRIST[0], CUFF_X[4], CUFF_X[3]]
-      : [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
-    ...(claws ? PALM_RINGS_X : PALM_RINGS),
-    PALM_TIP,
-  ];
+  const PALM = palmRows(claws, hunter);
+  const lean = claws || hunter ? PALM_LEAN : PALM_LEAN_MAN;
   const palm = ([z, y, a, b]: number[], k = 1): Ring => [
     [0, y, z],
     [a * k, 0, 0],
@@ -296,24 +315,41 @@ export const shape = (
         ) -
         TENDON[0] * TENDON_SUNK
     : undefined;
+  /** The xeno's palm: its back dark under its light sinews, plain at the cuff, the weld and inside. */
+  const toned = (p: Vec3, d: Vec3) => {
+    const on =
+      clamp(d[1] * 2) *
+      clamp((p[2] - PALM[0][0]) / TONE_IN) *
+      clamp((PALM_END - p[2]) / TONE_IN) *
+      clamp((TONE_SIDE - Math.abs(p[0])) / TONE_IN);
+    const k = 1 + (BACK_TONE - 1) * on;
+    const c = wet(k);
+    write(p[0], p[1], p[2], d[0], d[1], d[2], c[0], c[1], c[2], layer);
+  };
   // In the glove's colour, no layer (paint and layer as set above): only its kind and colour change it.
   const skin = lite
     ? []
     : still(`palm ${claws} ${hunter} ${tint}`, () =>
-        palmSkin(PALM, CS, put, PALM_LEAN, FLESH_K, tendons),
+        palmSkin(PALM, CS, claws ? toned : put, lean, FLESH_K, tendons),
       );
   if (lite) {
     tube(
       [PALM[0], PALM[2]].map(r => palm(r)),
       CS,
       put,
-      PALM_LEAN,
+      lean,
     );
   }
   // A whole glove (`bare` the glove's own colour, a space suit's) has no nails showing.
   const nail = bare === tint ? tint : mix(bare as Vec3, NAIL_PINK, NAIL_MIX);
+  /** The xeno's fingers' colour ring by ring (FINGER_TONE). */
+  const segments = claws ? FINGER_TONE.map(wet) : [];
+  /** How far the fingers are bent, of a grip's curl. */
+  const bent = Math.min(curl / GRIP_CURL, 1);
   /** The rings of the last finger digit() drew (finger()). */
   let made: Ring[] = [];
+  /** Each fitted finger's rings, for its panels and seams, drawn last: from which ring, and how square each is. */
+  const fittings: [Ring[], number, (r: number) => number][] = [];
   /** A finger's tube, its glove to ring BARE and bare beyond, and the nail on its tip. */
   const digit = (
     p: Vec3,
@@ -325,11 +361,31 @@ export const shape = (
     /** Its claw's length against CLAW_L, how hard it hooks down and its root's width (the thumb's: short, curled, fine). */
     [reach, hook, slim] = [1, 1, 1],
   ) => {
-    paint = k => (k < BARE ? tint : bare);
+    // The thumb's as its mound up to where that ends.
+    paint = claws ? k => segments[k <= from + 1 ? 0 : k] : k => (k < BARE ? tint : bare);
     // From where it leaves the palm, ring `from`: a weld skins its root.
     // The thumb's joints are not a fist's: no crease pressed in them.
-    const all = finger(p, ...ds, l, r, t, +claws, knee, from == 1 ? fold : 0);
+    const all = finger(
+      p,
+      ...ds,
+      l,
+      r,
+      t,
+      +claws,
+      knee,
+      from == 1 ? fold : 0,
+      fit ? bent : undefined,
+    );
     made = all;
+    // Round where it meets the palm or the thumb's mound, square on past it.
+    const square = fit
+      ? (k: number) =>
+          k < Math.max(FIT_FROM, from + 1)
+            ? 1
+            : k < BARE || bare === tint
+              ? FIT_SQUARE
+              : FIT_SQUARE_BARE
+      : undefined;
     const ks = lite
       ? [from, ...LITE.filter(k => k > from), all.length - 1]
       : all.map((_, k) => k).slice(from);
@@ -337,7 +393,12 @@ export const shape = (
       ks.map(k => all[k]),
       FS,
       (q, n, k) => put(q, n, ks[k]),
+      undefined,
+      square && (k => square(ks[k])),
     );
+    if (square) {
+      fittings.push([all, from, square]);
+    }
     const d = ds[2];
     const j2 = along(along(p, ds[0], BONES[0] * l), ds[1], BONES[1] * l);
     const y = unit(cross(d, X));
@@ -349,26 +410,8 @@ export const shape = (
       paint = () => HUNTER_CLAW;
       const l3 = BONES[2] * l;
       const [bed, free] = [NAIL.bed * l3, NAIL.free * reach];
-      const ring = (k: number, wide: number, thick: number): Ring => {
-        // `k` runs 0 to 1 over the nail's bed, the finger's own taper under it, then 1 to 2 past the tip.
-        const out = Math.max(k - 1, 0);
-        const c = add(
-          along(j2, d, l3 - bed + bed * Math.min(k, 1) + free * out),
-          y.map(
-            v =>
-              v * (r * (0.5 - NAIL_TAPER * Math.min(k, 1)) - free * NAIL.curve * hook * out * out),
-          ) as Vec3,
-        );
-        const t = unit(add(d, y.map(v => -v * 2 * NAIL.curve * hook * out) as Vec3));
-        const b = unit(cross(t, x));
-        return [
-          c,
-          x.map(v => v * r * wide * slim) as Vec3,
-          b.map(v => v * r * thick * slim) as Vec3,
-        ];
-      };
       tube(
-        NAIL_RINGS.map(([k, w, t]) => ring(k, w, t)),
+        nailRings({ j2, d, x, y, r }, l3, bed, free, hook, slim),
         // A thin plate: six sides are enough round it.
         lite ? 4 : NAIL.sides,
         (q, n) => put(q, n),
@@ -381,64 +424,35 @@ export const shape = (
       // A zombie's talon out of the split nail, long and a little hooked (TALON).
       const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
       hook *= talons ? TALON.hook : 1;
-      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
-      // Darkening to its point (CLAW_TIP), ring by ring.
+      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : HORN;
+      // From its root's colour to its point's, ring by ring.
       paint = k =>
         shortClaws
           ? HUNTER_CLAW
           : mix(root as Vec3, tip as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
-      const ring = (k: number, w: number): Ring => {
-        const c = add(
-          // On the finger's own axis, from just before its tip: one line from the finger into the claw.
-          along(
-            j2,
-            d,
-            BONES[2] * l * (talons ? TALON.from : shortClaws ? CLAW_FROM : CLAW_FROM_X) +
-              length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
-          ),
-          y.map(
-            v =>
-              v *
-              (r * (talons ? TALON.up : shortClaws ? CLAW_UP_SHORT : CLAW_UP) -
-                length * CLAW_DROP * hook * k * k),
-          ) as Vec3,
-        );
-        const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
-        const b = unit(cross(t, x));
-        const wide = r * w * slim;
-        return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
-      };
-      const from = o;
-      tube(
-        CLAW_RINGS.map(([k, w]) => ring(k, w)),
-        lite ? 4 : FS,
-        (q, n, k) => put(q, n, k),
+      const rings = clawRings(
+        { j2, d, x, y, r },
+        BONES[2] * l * (talons ? TALON.from : shortClaws ? CLAW_FROM : CLAW_FROM_X),
+        talons ? TALON.up : shortClaws ? CLAW_UP_SHORT : CLAW_UP,
+        length,
+        hook,
+        slim,
       );
-      grown.push({ from, to: o, at: ring(CLAW_RINGS[0][0], 1)[0] });
+      const from = o;
+      // The xeno's polished: a sharp highlight and a clear coat its skin has not.
+      const under = layer;
+      layer = claws ? MOTTLED : layer;
+      tube(rings, lite ? 4 : FS, (q, n, k) => put(q, n, k));
+      layer = under;
+      grown.push({ from, to: o, at: rings[0][0] });
       return;
     }
-    if (lite) {
+    // No nail on a fitted glove that covers it.
+    if (lite || (fit && bare === tint)) {
       return;
     }
     paint = () => nail;
-    // The nail: an oval on the back of the last phalanx, toward its tip, a hair out of it.
-    const c = add(
-      along(j2, d, BONES[2] * l * NAIL_AT),
-      y.map(v => v * (r * NAIL_RISE + NAIL_HAIR)) as Vec3,
-    );
-    const rim = (k: number): Vec3 =>
-      add(
-        c,
-        add(
-          x.map(v => v * r * NAIL_WIDE * Math.cos((k * TAU) / NAIL_SIDES)) as Vec3,
-          d.map(v => v * NAIL_LONG * Math.sin((k * TAU) / NAIL_SIDES)) as Vec3,
-        ),
-      );
-    for (let k = 0; k < NAIL_SIDES; k++) {
-      for (const q of [c, rim(k), rim(k + 1)]) {
-        put(q, y);
-      }
-    }
+    ovalNail({ j2, d, x, y, r }, BONES[2] * l, put);
   };
   /** Each finger's ring where it leaves the palm: its middle and its vertices, as finger() places them. */
   const roots: Root[] = [];
@@ -513,7 +527,7 @@ export const shape = (
   const [tr, SPREAD, ball] = claws ? THUMB_X : THUMB_MAN;
   const [TL, TR, MOUND] = [
     THUMB_L * (1 - WIDE_SHORT * wide),
-    tr * (1 + WIDE_THICK * wide),
+    tr * (fit ? FIT_THUMB : 1) * (1 + WIDE_THICK * wide),
     ball * (1 + WIDE_MOUND * wide),
   ];
   digit(tp, [d1, d2, d2], TL, TR, d1, THENAR, THUMB_CLAW as Vec3);
@@ -539,7 +553,7 @@ export const shape = (
   // The xeno's tendons over the back of its hand: each from the wrist straight to its
   // finger's root and on along the finger's first bone (the user, 2026-11-17: in line with it).
   if (claws && !lite) {
-    paint = () => tint.map(c => c * SINEW_LIGHT);
+    paint = () => wet(SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
   // No glove's shell, plate or strap on a near hand, nor on the xeno's bare one; a zombie keeps
@@ -552,7 +566,6 @@ export const shape = (
     gear(
       put,
       PALM,
-      palm,
       tint,
       lights,
       CS,
@@ -562,5 +575,21 @@ export const shape = (
     );
     return [];
   });
+  for (const [rings, from, square] of fittings) {
+    if (from === THENAR && cup > CUP_PLAIN) {
+      continue;
+    }
+    fitted(
+      put,
+      rings,
+      square,
+      from,
+      bare === tint ? rings.length : BARE - 1,
+      tint,
+      c => (paint = () => c),
+      // The thumb's rings start in its mound.
+      from === THENAR ? THUMB_TURN : 0,
+    );
+  }
   return { v: into.slice(0, o), claws: grown };
 };

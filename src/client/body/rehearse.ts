@@ -5,7 +5,7 @@ import type { Choice } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { asked } from '../render/late/asked';
 import { sliced } from '../shape/slices';
-import { bodied } from '../skin/pose';
+import { rounding } from '../skin/pose';
 import { scratch } from '../verts';
 import { createBody } from './create';
 import { cannonVertices, hunterViewing, postVertices } from './hunter';
@@ -32,7 +32,7 @@ export const ownFitting = (
   return [
     ...(role === ROLE.HUNTER
       ? [
-          sliced(() => bodied(2, build)),
+          sliced(() => rounding(2, build)),
           sliced(() => hunterViewing(build)),
           () => void cannonVertices(),
           () => void postVertices(),

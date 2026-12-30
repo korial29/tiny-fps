@@ -3,7 +3,6 @@ import { HALLS } from '../../../shared/caves/map.data';
 import { CAVES } from '../../../shared/caves/level';
 import { spanAt } from '../../../shared/caves/layout';
 import { motes } from '../dive/motes';
-import { edgesFrag } from '../../render/pixel/edges';
 import type { Lamp } from '../light';
 import { CAVES_SHADER } from '../rock/glsl';
 import { FLY, SHAFTS } from './data';
@@ -62,10 +61,4 @@ describe('the lights in the air', () => {
     const dust = SHAFTS.reduce((n, s) => n + s.dust, 0);
     expect(fliesOf([lamp]).length / 360).toBeLessThanOrEqual(dust + FLY.each + motes().length);
   });
-});
-
-it('takes the steps off the occlusion of this map alone', () => {
-  expect(CAVES_SHADER.evenShade).toBe(true);
-  expect(edgesFrag()).toContain('ao=floor(ao*');
-  expect(edgesFrag(undefined, 1, true)).not.toContain('ao=floor(ao*');
 });

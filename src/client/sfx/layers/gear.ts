@@ -25,14 +25,9 @@ export const GEAR: Voice[][] = [
     [3, 9000, 0, 0.001, 0, 0.012, 0, 0.8, 0, 1, 0.5, 0.1],
     [3, 2500, 0, 0.02, 0.08, 0.05, 0, 0.3, 0, 1, 0.25],
   ],
-  // BOOT: the click of the gun's button (combat.ts plays it at the press, PRESS, the first time),
-  // then a whine that rises two octaves, a sine over it, and a soft beep once it is up.
-  [
-    [3, 5000, 0, 0.001, 0.004, 0.025, 0, 0.6, 0, 1, 0.4],
-    [1, 180, 2.2, 0.05, 0.25, 0.2, 0.02, 0.25, 0, 1, 0.3],
-    [2, 360, 2.2, 0.05, 0.25, 0.2, 0, 1, 0, 1, 0.22],
-    [2, 1760, 0, 0.003, 0.04, 0.05, 0, 1, 0, 1, 0.35, 0.45],
-  ],
+  // BOOT: the click of the gun's button (combat.ts plays it at the press, PRESS, the first time), a
+  // little duller than it was; the rise after it is boot/'s (the user, 2026-12-30).
+  [[3, 5000, 0, 0.001, 0.004, 0.025, 0, 0.24, 0, 1, 0.4]],
   // LASE: deep in the bass (the user, 2026-11-08): a sub sine thump falling from 75 Hz, a muffled
   // square punch from 160 Hz, a saw an octave under it, and a dull thud of low-passed noise; 75 ms,
   // for 20 a second.

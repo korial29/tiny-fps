@@ -14,6 +14,7 @@ import { flowing, progress, rateOf } from '../katana/progress';
 import { wardOn } from '../katana/ward/state';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { clamp } from './constants';
+import { SHEATHE } from './data/draw';
 import { ON } from './data/left-hand';
 import { FRESH_KICK, RISING, WIDE } from './data/motion';
 import { TOWARD } from './fingers';
@@ -46,7 +47,7 @@ export const updateOf =
     st.cannon = st.hunter ? kit.hunter.unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
     // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
     st.railed = st.hunter && !!p.railed;
-    // So does the wrist laser, its arm up.
+    // So does the wrist laser, its arm up as he fires alone (below).
     st.repeating = st.hunter && !!p.flaked;
     st.raised = kit.hunter.raise(st.raised, st.repeating && !p.down, dt);
     // The last shot was its rocket, as long as its kick is seen (a round ends it).
@@ -71,6 +72,7 @@ export const updateOf =
         p.vx * p.vx + p.vz * p.vz < GESTURE_STILL * GESTURE_STILL &&
         kit.xeno.spent(st.swipe);
       st.calm = clamp(st.calm + (still ? dt / GESTURE_BACK : -dt / GESTURE_YIELD));
+      kit.xeno.lope(st.lope, p, dt, st.swipe);
       st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > ON);
     }
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.
@@ -81,6 +83,9 @@ export const updateOf =
       st.rocketed = rocket;
     } else {
       st.loosed += dt;
+    }
+    if (st.hunter) {
+      kit.hunter.lift(st.fist, st.repeating && !p.down, st.loosed, p.shots, dt);
     }
     if (st.ninja) {
       kit.ninja.windOn(st.wind, p, dt);
@@ -148,8 +153,12 @@ export const updateOf =
       feast: +(st.xeno && !!p.lock && !p.down),
       swim: +(p.mode == MODE.SWIM),
     };
+    // The blades put away for the wrist laser: the arm waits for them to slide in (draw.ts).
+    const sheathing = st.repeating && !st.fist.fired && !p.down;
+    to.blade = sheathing && st.since < SHEATHE.stay ? st.w.blade : to.blade;
     for (const n of Object.keys(RATES) as (keyof typeof RATES)[]) {
-      st.w[n] += (to[n] - st.w[n]) * (1 - Math.exp(-dt * RATES[n]));
+      const rate = sheathing && n === 'blade' ? SHEATHE.down : RATES[n];
+      st.w[n] += (to[n] - st.w[n]) * (1 - Math.exp(-dt * rate));
     }
     const [tx, tz] = TOWARD[p.wall];
     // Right of a body that faces `yaw` is (cos, -sin): the wall's side is its dot with it.

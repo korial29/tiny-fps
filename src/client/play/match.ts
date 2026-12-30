@@ -36,6 +36,8 @@ import { cavesKit } from '../caves/kit';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
+import { createGauge } from '../auto/gauge';
+import type { Gauge } from '../auto/gauge';
 import { stepwise } from '../render/tasks';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
@@ -73,6 +75,7 @@ import { camera } from './frame/camera';
 import { fight } from './frame/fight';
 import { draw, overlay } from './frame/draw';
 import { createFrags } from '../deathmatch/ranking';
+import { arms } from '../weapons/kit';
 
 /**
  * The game on one map, talking through `ws`: the scene, the HUD, the input, the sound. `progress`
@@ -254,9 +257,15 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The caves' own sounds with them (sfx/caves/).
+  // The marine's guns' (sfx/guns/) and the caves' own sounds (sfx/caves/) with them.
   loads.wait(
-    new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
+    new Promise<void>(r =>
+      stepwise(
+        [...arms.bankGuns(audio), ...audio.ahead(), ...(den?.ahead() ?? [])],
+        r,
+        () => !s.dead,
+      ),
+    ),
   );
   if (world.caves) {
     // The ship that evacuates him, his class's (caves/ship/): built in the match's first frames until 2026-12-29, 10 to 30 ms.
@@ -267,6 +276,8 @@ export const play = (
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
   let unpixel = () => {};
+  /** Auto's measure of this machine (auto/), where the page asks for it. */
+  let gauge: Gauge | undefined;
   try {
     rd = createRenderer(canvas, world, look);
     // The sun's shadows (options/shadows.ts), before the pixel mode: its programs are then linked once,
@@ -282,13 +293,25 @@ export const play = (
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
-    // The marks shots leave on the world, as many as the Details option gives (options/detail.ts).
+    // The marks shots leave on the world, as many as the Details option gives (options/detail.ts), and
+    // the sun's light in the air, and the map's animals.
     const marked = async () => {
-      const marks = await draw.marks(DETAIL_OF[detail()].marks);
+      const { marks: budget, shafts, fauna: animals } = DETAIL_OF[detail()];
+      const [marks, , fauna] = await Promise.all([
+        draw.marks(budget),
+        draw.shafts(shafts),
+        draw.fauna(animals),
+      ]);
       tracer.marks = marks;
+      tracer.stir = fauna?.stir;
+      s.fauna = fauna;
     };
     loads.wait(marked());
-    const undetail = onDetail(() => void marked());
+    // Behind the loading bar too: what Auto picks there may change them.
+    const undetail = onDetail(() => loads.wait(marked()));
+    gauge = createGauge(canvas.getContext('webgl2')!, loads, period, on =>
+      draw.shafts(on || DETAIL_OF[detail()].shafts),
+    );
     const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {
@@ -397,6 +420,8 @@ export const play = (
     lists,
     bases,
     drawTags,
+    gauge,
+    painted: false,
     ...(world.caves
       ? {
           radioed: (t, down) => caller?.(s.match?.caves, { t, down, aboard: boarded(world.caves) }),
@@ -518,6 +543,7 @@ export const play = (
   /** One rendered frame: the steps due, then (when the pacing draws) each stage in turn. */
   const frame = (now: number) => {
     s.raf = requestAnimationFrame(frame);
+    gauge?.frame(now - (s.last ?? now), s.step === STEPS.length && ctl.locked() && !s.msg);
     simulate(s, now);
 
     if (!pacing.draw(now, !!rd && s.step === STEPS.length && ctl.locked() && !s.msg)) {
@@ -551,6 +577,7 @@ export const play = (
       s.dead = true;
       cancelAnimationFrame(s.raf);
       preview.clear();
+      gauge?.destroy();
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
       xpHud?.destroy();

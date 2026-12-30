@@ -30,6 +30,7 @@ const frame = (sunny: boolean) => {
     undefined,
     none,
     none,
+    { draw: none } as unknown as Args[11],
   );
   shadows.fine(true);
   const m = new Float32Array(16);

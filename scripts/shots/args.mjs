@@ -24,7 +24,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --aa <mode>           anti-aliasing (Renderer.aa()): fxaa, msaa2, msaa4 or smaa; without it the renderer's
                         own from before the option (MSAA 4x classic, none in pixel art); a --ref without
                         the option draws its own
-  --detail <level>      the Details option: low, medium or high (the default), for the cameras that lay marks of shots
+  --detail <level>      the Details option: low, medium or high (the default): the cameras' marks of shots, and the sun's
+                        light in the air (high, with --pixel); a --ref from before a level draws its high
   --shadows <level>     the sun's shadows (Renderer.shadows()): fine (the default, the game's own) or standard;
                         a --ref from before the option draws the standard ones: compare it with --shadows standard
   --sheet-width 800     contact sheet width

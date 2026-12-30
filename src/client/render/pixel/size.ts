@@ -1,4 +1,5 @@
 import { NATIVE, PIXEL_DEFAULT, pixelSize, sharper } from '../../options/pixel';
+import { backing } from '../shots';
 import { ART, MARGIN, NATIVE_PIXELS } from './data';
 
 /** The most device pixels to a CSS pixel, as the canvas's in the other qualities (render/shots.ts backing()). */
@@ -31,12 +32,24 @@ export const native = (w: number, h: number): [number, number] | undefined => {
 export const grain = () => pixelSize() || PIXEL_DEFAULT;
 
 /**
+ * The art pixels of w x h CSS pixels at the Options tab's grain, never more than the canvas has
+ * (backing(), under MAX_PIXELS): High on a UHD screen at 100 % shaded 3840 x 2160 and showed
+ * 1920 x 1080 of them, one in four, until 2026-12-29. Where High would pass it, High fills the
+ * canvas and the others keep their ratio to High, so that the three stay apart (the user, 2026-12-29).
+ */
+const kept = (w: number, h: number): [number, number] => {
+  const canvas = backing(w, h, devicePixelRatio);
+  const [x, y] = w > canvas[0] || h > canvas[1] ? canvas : [w, h];
+  return artSize(x, y, grain());
+};
+
+/**
  * The scene's target for that canvas (Targets.low): its art pixels at the Options tab's grain
  * (read each frame: a change rebuilds the targets), or the canvas's own in Ultra, and MARGIN more
  * past each side, which the resolve's shift brings into view (turn.ts). An empty canvas draws nothing.
  */
 export const drawnSize = (w: number, h: number, art?: number): [number, number] => {
-  const [x, y] = (art ? undefined : native(w, h)) ?? artSize(w, h, art ?? grain());
+  const [x, y] = art ? artSize(w, h, art) : (native(w, h) ?? kept(w, h));
   return x && y ? [x + 2 * MARGIN, y + 2 * MARGIN] : [0, 0];
 };
 

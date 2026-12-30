@@ -17,6 +17,7 @@ import { SHARP } from './programs';
 import type { Programs } from './programs';
 import type { Decor } from './scene';
 import type { createSession } from './state';
+import type { Wild } from './wild';
 
 export const createShadows = (
   gl: WebGL2RenderingContext,
@@ -32,6 +33,8 @@ export const createShadows = (
   place: (depth: Cast, from?: number, to?: number) => void,
   /** Draws the map's own pieces (Fill.mapPieces). */
   placeMap: (depth: Cast) => void,
+  /** The map's animals: in the near window alone, too thin for the others' texels. */
+  wild: Wild,
 ) => {
   const { uni, use } = P;
   /** Whether the sun has its near window (Renderer.shadows()). */
@@ -79,6 +82,9 @@ export const createShadows = (
     if (F.mapPieces.length) {
       placeMap(thin ? 'thin' : true);
     }
+    if (thin) {
+      wild.draw(lm, eye, true);
+    }
   };
   return {
     /** Renderer.shadows(): with the near window or not. */
@@ -91,6 +97,7 @@ export const createShadows = (
      * The maps for the view `vp` from an eye looking along `yaw`, the sun's of `sunM`, those of the lights `pk`
      * and the searchlights' after them, `maps` in all; the frame's vertices from `first` on.
      * Leaves the maps' framebuffer bound, and the land's program in use.
+     * Returns whether the sun's have the map in them (Decor.sunlit).
      */
     draw: (
       vp: Float32Array,
@@ -100,7 +107,7 @@ export const createShadows = (
       pk: ReturnType<typeof pack>,
       maps: number,
       first: number,
-    ) => {
+    ): boolean => {
       // Layer 0: the sun, once; then one layer per mapped light.
       uni('uniform1f', 'Z', -1);
       // Unit 1 is unbound meanwhile: sampling a map the framebuffer writes is a feedback loop.
@@ -140,6 +147,7 @@ export const createShadows = (
       use(P.land);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, X.shadows);
       gl.activeTexture(gl.TEXTURE0);
+      return sunny;
     },
   };
 };

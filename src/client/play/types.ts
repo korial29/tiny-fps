@@ -132,6 +132,12 @@ export interface TinyFpsOptions {
    * fall-back to 60 fps read as a second regime of ~24 ms frames in Fine (2026-12-18). On by default.
    */
   pacing?: boolean;
+  /**
+   * true: the display settings the player has not chosen are picked for his machine, measured behind
+   * the loading screen of his first match (auto/; the user, 2026-12-29). Off by default: the game's
+   * own pages ask for it, the perf and shots harnesses never do, so their settings stay fixed.
+   */
+  auto?: boolean;
 }
 
 /**

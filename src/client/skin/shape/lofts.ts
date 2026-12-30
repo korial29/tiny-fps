@@ -2,7 +2,7 @@ import { LIMB } from '../../../shared/types';
 import { JOINT as J } from '../../rig';
 import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
-import { SPLIT, SWING_R, SWING_L, CUFF, finer, LOFTS } from '../lofts';
+import { SPLIT, SWING_R, SWING_L, finer, LOFTS } from '../lofts';
 import type { Loft } from '../lofts';
 import { TRUNK_X, LEG_X, ARM_X, PIT_X, girdled } from '../xeno';
 import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR, WRIST_X } from '../data/arm';
@@ -56,9 +56,8 @@ export const lofts = (s: Shape, worn: Loft[] = LOFTS): Trunk => {
               ...L.rings.filter(r => r[0] > 0.96 && (holed || r[0] != ARM_CAP[0])),
               // The xeno's wrist flat and tapered into its hand (WRIST_X), not a ball.
               ...(xeno
-                ? WRIST_X.map(r => [...r, GLOVE])
-                : [[0.95, 0.222, 0, 0.035, 0.036, 2.6, GLOVE], CUFF]),
-              [0.91, 0.222, 0, 0, 0, 3, GLOVE],
+                ? [...WRIST_X.map(r => [...r, GLOVE]), [0.91, 0.222, 0, 0, 0, 3, GLOVE]]
+                : (L.wrist ?? [])),
             ]
           : lod
             ? L.rings
@@ -68,7 +67,7 @@ export const lofts = (s: Shape, worn: Loft[] = LOFTS): Trunk => {
     // The xeno's legs and arms, their rings doubled near and close: a smooth outline.
     const rings =
       (lod == 3 && L === TR) || arm || (xeno && lod && (L === LG || L === AR))
-        ? finer(base, arm || L === LG || L === AR, holed && L === AR)
+        ? finer(base, arm || L === LG || L === AR, holed && L === AR, L.shut)
         : base;
     const up = rings[rings.length - 1][0] > rings[0][0];
     if (L === TR) {

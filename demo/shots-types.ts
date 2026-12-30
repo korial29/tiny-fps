@@ -2,6 +2,7 @@
 import type { GameMode } from '../src/shared/mode';
 import type { Duel } from '../src/shared/caves/chief/state';
 import type { KEY } from '../src/shared/types';
+import type { Kind } from '../src/client/fauna/types';
 import type { Detail } from '../src/client/details/data';
 import type { STRUCK } from '../src/client/marks/types';
 import type { Aa } from '../src/client/render/aa/data';
@@ -51,6 +52,11 @@ export type Cam =
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
 export type Fly = {
+  /**
+   * The map's animals (src/client/fauna/): `see`, the camera `off` metres from the i-th of a kind, looking at it
+   * wherever it goes (`eye` and `at` are not read); `me`, the own player comes to this place so many seconds after the reset.
+   */
+  fauna?: { see?: [Kind, number]; off?: Vec3; me?: [number, Vec3] };
   /** A free camera (`eye`, `at`) going at this speed from the reset: metres a second along x, y and z, and degrees a second to the left. */
   drift?: [number, number, number, number];
   /** The runner is the Jarl in this of his looks (shots-jarl.ts; jarl/state.ts LOOKS), standing as his model is judged. */
@@ -284,7 +290,7 @@ export type Config = {
   pixel?: boolean;
   /** The anti-aliasing mode (Renderer.aa(), render/aa/): none keeps the renderer's own default. */
   aa?: Aa;
-  /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks): High when absent. */
+  /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks) and the sun's light in the air: High when absent. */
   detail?: Detail;
   /** The sun's shadows (Renderer.shadows(), render/cascade/): none keeps the standard ones; the harness asks for fine unless told. */
   shadows?: 'standard' | 'fine';

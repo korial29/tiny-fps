@@ -2,6 +2,7 @@
 // the water level y 0, the bed falling 0.1 m a metre out to sea; the wreck along z 125, y up):
 // never moved to flatter a result; add a camera under a new name instead. Eyes stand 1.6 m over
 // the feet, as a runner's: on the wet sand or wading knee-deep.
+import { FAUNA } from './fauna.mjs';
 import { marks } from './marks.mjs';
 
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
@@ -30,6 +31,7 @@ export default {
   kind: 'map',
   page: { map: 'landfall' },
   cams: {
+    ...FAUNA,
     // The marks of shots (marks.mjs): on a wall, an explosion's, and from down the field.
     ...marks({
       wall: { eye: [66.2, 2.4, 181], at: [67.6, 2.2, 178] },

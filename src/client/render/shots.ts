@@ -248,7 +248,7 @@ export const warmSteps = (
   // the hit; and its own view without it, 5 ms an arm.
   ...[LIMB.ARM_L, LIMB.ARM_R].flatMap(limb => [
     ...[0, 1, 3].map(lod => packed(() => gashed(lod, limb))),
-    ...(isSurvival() ? [] : [() => void gash(2, limb)]),
+    ...(isSurvival() ? [] : [() => void kit.xeno.forearmed(gash(2, limb)[0])]),
   ]),
   ...[0, 1, 3].map(
     lod => () =>
@@ -259,7 +259,8 @@ export const warmSteps = (
   ...[true, false].map(lite => () => arms.warmXenoHands(lite)),
   // Its own hands in its own view, some 60 ms: in every room a player can be it (all but
   // survival's), so that one who joins late or changes class in the match builds none.
-  ...(isSurvival() ? [] : [() => arms.warmClaws()]),
+  // Its forearms' relief there too (xeno/forearm.ts).
+  ...(isSurvival() ? [] : [() => arms.warmClaws(), () => void kit.xeno.forearmed(beast(2))]),
   ...(def?.helmets ? arms.suits(!!def.armor) : []),
   () => {
     // The flak shotgun's and the rocket launcher's too: built on the first rack in view before

@@ -14,6 +14,7 @@ import type * as effects from './effects';
 import { tinyFps } from '..';
 import type { TinyFps } from '..';
 import { SOUND } from '../sfx/sounds';
+import { MARINE_SOUNDS } from '../sfx/guns/bank';
 import { decor } from '../render';
 import type * as Render from '../render';
 
@@ -27,6 +28,7 @@ vi.mock('../render', async importOriginal => ({
 const spies = vi.hoisted(() => ({
   play: vi.fn(),
   ahead: vi.fn(),
+  bank: vi.fn(),
   jolt: vi.fn(),
   punch: vi.fn(),
 }));
@@ -35,6 +37,7 @@ vi.mock('../sfx/audio', () => ({
   createAudio: () => ({
     unlock: () => {},
     ahead: () => [spies.ahead],
+    bank: spies.bank,
     listen: () => {},
     play: spies.play,
     loop: () => ({ set: () => {} }),
@@ -155,8 +158,13 @@ describe('the tackle through the socket, from each side', () => {
 
   it('renders the sounds as the match loads, not at the first gesture (2026-12-24)', () => {
     spies.ahead.mockClear();
+    spies.bank.mockClear();
     join(0);
     expect(spies.ahead).toHaveBeenCalledTimes(1);
+    // The marine's guns' with them (2026-12-30): not in the frame of his first shot.
+    expect(spies.bank.mock.calls.map(([id]) => id)).toEqual(
+      expect.arrayContaining([...MARINE_SOUNDS]),
+    );
   });
 
   it('the tackled player, once: a jolt, the vignette, an impact and a grunt, no banner of his own', () => {

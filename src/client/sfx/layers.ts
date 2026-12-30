@@ -242,6 +242,23 @@ export const LAYERS: Voice[][] = [
   [],
   // GASP: forged (breath/data.ts).
   [],
+  // PISTOL_SHOT to RIFLE_READY: the marine's guns' (guns/), which the weapons' chunk brings (Audio.bank()).
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
   // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd (halberd/), which the caves' chunk brings.
   [],
   [],

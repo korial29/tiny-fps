@@ -86,8 +86,15 @@ import {
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
-import { READY } from '../hunter/repeater/data';
-import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
+import { FOLD } from '../hunter/repeater/data';
+import { createLift, foldOf, lift } from '../hunter/repeater/lift';
+import {
+  aimArm,
+  aimRunner,
+  foldArm,
+  foldRunner,
+  raise as raiseLaser,
+} from '../hunter/repeater/view';
 import { absOf } from '../xeno/abs';
 import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
@@ -116,6 +123,7 @@ import {
 } from '../xeno/feast/xeno';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { createFours } from '../xeno/fours';
+import { armTones, forearmed } from '../xeno/forearm';
 import { partsOf } from '../xeno/parts';
 import { nape } from '../xeno/nape';
 import { swimHand } from '../xeno/swim/hand';
@@ -124,6 +132,8 @@ import { FOLD_ELBOW } from '../xeno/swipe/charge/data';
 import { chargeHand, loaded, spent } from '../xeno/swipe/charge/view';
 import { rakeAt, rakeHands } from '../xeno/swipe/view';
 import { guardAt, guardHand } from '../xeno/swipe/guard';
+import { LOPE_CURL } from '../xeno/swipe/data';
+import { flap, lope } from '../xeno/swipe/lope';
 import { createSwim } from '../xeno/swim/swim';
 import { lashOf, tail } from '../xeno/tail';
 
@@ -207,6 +217,7 @@ export const classes = {
     absOf,
     ankleOf,
     backOf,
+    armTones,
     deltoidOf,
     bent,
     lashOf,
@@ -225,6 +236,7 @@ export const classes = {
     eating,
     fateOf,
     follow,
+    forearmed,
     glare,
     glaring,
     intent,
@@ -253,6 +265,9 @@ export const classes = {
     rakeHands,
     guardAt,
     guardHand,
+    lope,
+    flap,
+    LOPE_CURL,
     throes,
     topple,
     trailing,
@@ -282,11 +297,16 @@ export const classes = {
     repeaterWhole,
     wristComputer,
     slideBlades,
-    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
-    // (and its READY, which the entry reads, so that its data file leaves the entry).
-    READY,
+    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater's
+    // barrels slid out and the arm raised to fire it.
+    lift,
     aimArm,
     aimRunner,
+    foldArm,
+    foldRunner,
+    foldOf,
+    createLift,
+    FOLD_CURL: FOLD.curl,
     blendHunter,
     folded,
     handsFree,

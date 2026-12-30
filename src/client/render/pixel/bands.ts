@@ -1,11 +1,11 @@
-// The pixel mode's light, haze and sky cut into bands, after demo/pixel (the look the user chose,
-// 2026-12-15), in the PIXEL twins of the scene's shaders at their seams (shader/pieces.ts):
-// - PIXEL_LIGHT: the sun's light on the true normal times its shadow, floored into BANDS with
-//   BAND_LIFT (band()), takes the sun's place in the light l (the bump's relief kept as a ratio),
-//   the ambient in planes by the true normal's height (ambient()), stepped too from
-//   BAND_SHADOW in the shadow band to whole in the top one, and the light
-//   tinted from the sky ambient's hue (H[0]) in the shadow band to the sun's (X) in the top one
-//   (hue()). The colour c, lit already, is scaled by the new light over the old: specular and
+// The pixel mode's light, soft (the user, 2026-12-29), its haze and its sky, cut into bands after
+// demo/pixel (the look the user chose, 2026-12-15), in the PIXEL twins of the scene's shaders at
+// their seams (shader/pieces.ts):
+// - PIXEL_LIGHT: the sun's light on the true normal times its shadow, a share from 0 to 1 (band()),
+//   takes the sun's place in the light l (the bump's relief kept as a ratio), the ambient goes by
+//   the true normal's height and from BAND_SHADOW in the shadow to whole in full sun (ambient()),
+//   and the light is tinted from the sky ambient's hue (H[0]) in the shadow to the sun's (X) in the
+//   sun (hue()). The colour c, lit already, is scaled by the new light over the old: specular and
 //   reflections follow.
 // - PIXEL_OUT: the haze's share rounded to FOG_STEPS (fogStep()), added onto o as a difference, so
 //   what the map lays over o after the haze stays.
@@ -18,7 +18,7 @@
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
 import { CAUSTIC_TINT } from '../../landfall/data';
-import { NOTHING } from './gbuffer';
+import { NOTHING } from '../constants';
 import {
   DITHER,
   HAZE_K,
@@ -36,17 +36,14 @@ import {
 } from '../shader/pieces';
 import {
   AMBIENT_DEPTH,
-  AMBIENT_STEPS,
   AMBIENT_UP,
   BANDS,
-  BAND_LIFT,
   BAND_SHADOW,
   CAUSTIC_STEP,
   DEPTH_STEPS,
   DEPTH_WOBBLE,
-  GLOW_STEPS,
   FILL,
-  FILL_BANDS,
+  FILL_RISE,
   FILL_SIDE,
   FILL_UP,
   FOES,
@@ -61,19 +58,27 @@ import {
   SKIN_DIM,
   SKIN_LIT,
   SKIN_PLANES,
+  SKIN_SOFT,
   SKIN_UNDER,
   SKY_STEPS,
   SMOKE_BODY,
   SPIRIT,
+  SUN_GAIN,
+  SUN_TOE,
 } from './data';
 
 /** Luminance weights, as the scene's shaders take them. */
 const LUM = [0.3, 0.59, 0.11];
 const f = (x: number) => x.toFixed(4);
 
-/** The band of the sun's light s (0 to 1), as a share of the brightest: 0, 1 / (BANDS - 1), ... 1. */
-export const band = (s: number) =>
-  Math.min(Math.max(Math.floor(s * (BANDS - 1) + BAND_LIFT), 0), BANDS - 1) / (BANDS - 1);
+/** GLSL's smoothstep(). */
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** The share of the sun's light s (its cosine times the shadow, 0 to 1), as pxb(): SUN_GAIN of it from SUN_TOE on, 1 at most. */
+export const band = (s: number) => Math.min(s * SUN_GAIN * smooth(0, SUN_TOE, s), 1);
 
 /** A colour's hue at a luminance of 1, `k` of the way from white. */
 const unit = (v: number[], k: number) => {
@@ -84,17 +89,15 @@ const unit = (v: number[], k: number) => {
   return v.map(x => 1 + (x / l - 1) * k);
 };
 
-/** The tint of the band t (band()): from the hue of the sky's ambient `sky` (H[0]) to the sun's `sun` (X). */
+/** The tint of the sun's share t (band()): from the hue of the sky's ambient `sky` (H[0]) to the sun's `sun` (X). */
 export const hue = (t: number, sky: number[], sun: number[]) => {
   const [a, b] = [unit(sky, HUE_SHIFT * HUE_COOL), unit(sun, HUE_SHIFT * HUE_WARM)];
   return a.map((x, i) => x + (b[i] - x) * t);
 };
 
-/** The ambient's share in the band t (BAND_SHADOW in the shadow band to 1 in the top one) at the true normal's height h (its planes, AMBIENT_*). */
-export const ambient = (t: number, h: number) => {
-  const q = Math.floor(h * AMBIENT_STEPS + 0.5) / AMBIENT_STEPS;
-  return (BAND_SHADOW + (1 - BAND_SHADOW) * t) * (1 + AMBIENT_DEPTH * q * (q < 0 ? 1 : AMBIENT_UP));
-};
+/** The ambient's share at the sun's t (BAND_SHADOW in the shadow to 1 in full light) and the true normal's height h (AMBIENT_*). */
+export const ambient = (t: number, h: number) =>
+  (BAND_SHADOW + (1 - BAND_SHADOW) * t) * (1 + AMBIENT_DEPTH * h * (h < 0 ? 1 : AMBIENT_UP));
 
 /** The haze's share k (0 to 1) in FOG_STEPS steps. */
 export const fogStep = (k: number) => Math.round(k * FOG_STEPS) / FOG_STEPS;
@@ -131,10 +134,6 @@ export const smokeShows = (a: number, k: number, fw: number, x: number, y: numbe
 export const smokeGrey = (l: number) =>
   2 ** (Math.floor(Math.log2(Math.max(l, 1e-4)) * 2 + 0.5) / 2);
 
-/** A glowing channel x on the map in GLOW_STEPS steps an octave, as GLOW_BANDS. */
-export const glowStep = (x: number) =>
-  2 ** (Math.floor(Math.log2(Math.max(x, 1e-4)) * GLOW_STEPS + 0.5) / GLOW_STEPS);
-
 /** The sea's depth d (metres) in DEPTH_STEPS steps of its root, as DEPTH_BANDS, the bed's noise less its mean `n` (-0.75 to 0.75). */
 export const depthStep = (d: number, n = 0) =>
   (Math.max(Math.ceil(Math.sqrt(d) * DEPTH_STEPS + DEPTH_WOBBLE * n), 1) / DEPTH_STEPS) ** 2;
@@ -142,29 +141,18 @@ export const depthStep = (d: number, n = 0) =>
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
-/**
- * The cel shading's numbers: the pixel mode's (data.ts BANDS, BAND_LIFT, BAND_SHADOW).
- */
-export interface Cel {
-  bands: number;
-  lift: number;
-  shadow: number;
-}
-export const PIXEL_CEL: Cel = { bands: BANDS, lift: BAND_LIFT, shadow: BAND_SHADOW };
-
 /** The uniforms the bands add: the camera's forward along the ground and the picture's fineness (marks.ts). */
 export const BAND_NAMES = ['Fh', 'Fi'];
 
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
-const HEAD = (sky: number, { bands: n, lift }: Cel) =>
-  `uniform vec3 Fh;
+const HEAD = (sky: number) => `uniform vec3 Fh;
 #ifdef FINE
 uniform float Fi;
 #endif
 ${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
-float pxb(float s){return clamp(floor(s*${n - 1}.+${Number.isInteger(lift) ? `${lift}.` : lift}),0.,${n - 1}.)/${n - 1}.;}
+float pxb(float s){return min(s*${f(SUN_GAIN)}*smoothstep(0.,${f(SUN_TOE)},s),1.);}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
-float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
+float pxa(float h){return 1.+${f(AMBIENT_DEPTH)}*h*(h<0.?1.:${f(AMBIENT_UP)});}
 vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT * HUE_WARM)}),t);}
 float pxf(float k){return floor(k*${FOG_STEPS}.+.5)/${FOG_STEPS}.;}
 ${
@@ -177,56 +165,48 @@ float pxq(vec3 d){float a=dot(Fh,Fh)>.25?dot(d,Fh):length(d.xz),h=a>1e-3?d.y*inv
 
 /**
  * The runners' fill (FLESH, the bodies' program; FILL_*): a key from the camera (V) raised and set
- * to its right (Fh turned), on the true normal, in FILL_BANDS steps, FILL of the sun's colour,
- * fading out as the sun's band rises. A light from the eye rather than a rim: a rim lights only the
- * silhouette's edge, a pixel or two at this size, which the outline takes already; a key from the
- * camera's side turns the shadow side into planes, as the demo's marine.
+ * to its right (Fh turned), on the true normal, FILL of the sun's colour, fading out as the sun's
+ * share rises. A light from the eye rather than a rim: a rim lights only the silhouette's edge, a
+ * pixel or two at this size, which the outline takes already; a key from the camera's side models
+ * the shadow side, as the demo's marine.
  */
 const FILL_LIGHT = `#ifdef FLESH
-{vec3 fd=normalize(V+vec3(0,${f(FILL_UP)},0)+${f(FILL_SIDE)}*vec3(-Fh.z,0,Fh.x));lq+=y*X*${f(FILL)}*(1.-pt)*min(floor(max(dot(n,fd),0.)*${FILL_BANDS}.),${FILL_BANDS - 1}.)/${FILL_BANDS - 1}.;}
+{vec3 fd=normalize(V+vec3(0,${f(FILL_UP)},0)+${f(FILL_SIDE)}*vec3(-Fh.z,0,Fh.x));lq+=y*X*${f(FILL)}*(1.-pt)*clamp(dot(n,fd)*${f(FILL_RISE[0])}-${f(FILL_RISE[1])},0.,1.);}
 #endif
 `;
 
-/** The fill's share (FILL_LIGHT) on a normal facing it by `f` (0 to 1), in the sun's band t. */
+/** The fill's share (FILL_LIGHT) on a normal facing it by `f` (0 to 1), at the sun's share t. */
 export const fill = (f: number, t: number) =>
-  (FILL * (1 - t) * Math.min(Math.floor(Math.max(f, 0) * FILL_BANDS), FILL_BANDS - 1)) /
-  (FILL_BANDS - 1);
+  FILL * (1 - t) * Math.min(Math.max(f * FILL_RISE[0] - FILL_RISE[1], 0), 1);
 
 /**
  * The skin's planes (FLESH, skin by kb and the shaved scalp sc, frag.ts; SKIN_*): in place of the
- * bands, the fill and the ambient's steps above, one plane k of three (skinPlane()) for the sun's
- * share and the wrap wr the classic skin has past the terminator, on the ambient unstepped. The
- * band pt goes with it, for the tint, the occlusion and the lines' clean-up. A cast shadow (sv)
- * gives the shadow side's plane: sv is only known where the sun's cosine is over 0.
+ * sun's share, the fill and the ambient above, three planes run into each other (skin()) for the
+ * sun's share and the wrap wr the classic skin has past the terminator, on the plain ambient: ku
+ * out of the underside, kl into the lit side. The share pt goes with them, for the tint, the
+ * occlusion and the lines' clean-up. A cast shadow (sv) gives the shadow side's plane: sv is only
+ * known where the sun's cosine is over 0.
  */
 const SKIN_LIGHT = `#ifdef FLESH
-float ks=max(kb,sc);if(ks>0.){float k=pn>${f(SKIN_LIT)}?2.:step(-${f(SKIN_UNDER)},n.y+2.*pn);
-lq=mix(lq,(l-su)*(k>0.?1.:${f(SKIN_DIM)})+y*X*((k>1.?${f(SKIN_PLANES[2])}:k*${f(SKIN_PLANES[1])})+wr)/(1.+wr),ks);if(ks>.5)pt=k/3.;}
+float ks=max(kb,sc);if(ks>0.){float ku=smoothstep(-${f(SKIN_SOFT)},${f(SKIN_SOFT)},n.y+2.*pn+${f(SKIN_UNDER)}),kl=smoothstep(0.,${f(SKIN_LIT)},pn);
+lq=mix(lq,(l-su)*mix(${f(SKIN_DIM)},1.,ku)+y*X*(mix(${f(SKIN_PLANES[1])}*ku,${f(SKIN_PLANES[2])},kl)+wr)/(1.+wr),ks);if(ks>.5)pt=(ku+kl)/3.;}
 #endif
 `;
 
-/** The skin's plane (SKIN_LIGHT) at the cosine `d` to the sun, the true normal's height `h` and the shadow `sv`: 0 an underside, 1 the shadow side, 2 lit. */
-export const skinPlane = (d: number, h: number, sv = 1) => {
+/** The skin's sun (SKIN_LIGHT, less its wrap) at the cosine `d` to the sun, the true normal's height `h` and the shadow `sv`: SKIN_PLANES, from an underside to the lit side. */
+export const skin = (d: number, h: number, sv = 1) => {
   const pn = Math.max(d, 0) * sv;
-  return pn > SKIN_LIT ? 2 : h + 2 * pn >= -SKIN_UNDER ? 1 : 0;
+  const under = SKIN_PLANES[1] * smooth(-SKIN_SOFT, SKIN_SOFT, h + 2 * pn + SKIN_UNDER);
+  return under + (SKIN_PLANES[2] - under) * smooth(0, SKIN_LIT, pn);
 };
 
 /**
- * At PIXEL_LIGHT: the sun's band pt from the true normal n and the shadow sv; the sun's term su of
- * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
- * light, tinted, over the old. A glow (g) keeps its colour.
+ * At PIXEL_LIGHT: the sun's share pt from the true normal n and the shadow sv; the sun's term su of
+ * l (y, X, sd, sw on skin by kb) scaled to it; and the rest by ambient(); c scaled by the eased new
+ * light, tinted, over the old. A glow (g) keeps its colour. pxt: the nearest of BANDS, for BAND_WRITE.
  */
-const LIGHT_BANDS = ({ bands: n, shadow }: Cel) =>
-  `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(shadow)}+${f(1 - shadow)}*pt)+su*min(pt/max(pn,1e-4),4.);
-${FILL_LIGHT}${SKIN_LIGHT}pxt=pt*${n - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
-`;
-
-/**
- * After LIGHT_BANDS: what glows on the map (g over a twentieth, not the glows of what moves, layer
- * -2 and under, which are flat colours already) banded, each channel rounded to GLOW_STEPS steps
- * an octave: Seraphfall's lava and its basalt's cracks.
- */
-const GLOW_BANDS = `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${GLOW_STEPS}.+.5)/${GLOW_STEPS}.);
+const LIGHT = `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
+${FILL_LIGHT}${SKIN_LIGHT}pxt=floor(pt*${BANDS - 1}.+.51);c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
 /**
@@ -248,7 +228,7 @@ const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd))-pxs(kd.y);
 /**
  * At PIXEL_TILE and PIXEL_RELIEF: the regolith (ks) read as High reads it, a pixel of Ultra taken
  * for Fi of them (size.ts fineness()). Its tile holds eight lumps of 25 cm a side: at Ultra's own footprint their relief and a finer mip
- * level showed twice as far, and the light's bands cut each lump to a black dot, the tile's repeat
+ * level showed twice as far, and the light's bands (4 until 2026-12-29) cut each lump to a black dot, the tile's repeat
  * in rows of them (2026-12-28). Under FINE (programs.ts), Ultra's own twin: High's is compiled
  * without it.
  */
@@ -268,7 +248,7 @@ kp*=Fi;
 `;
 
 /**
- * After PIXEL_OUT, once the G-buffer's twin has written o1 there (gbuffer.ts WRITE): the band's
+ * After PIXEL_OUT, once the G-buffer's twin has written o1 there (gbuffer.ts WRITE): the light's
  * index pxt in the signs of o1's distance (its low bit) and kind (its high bit), both positive
  * otherwise; the lines' pass reads them back (edges.ts) to clean up a lone band's pixel. Two bits:
  * BANDS is 4 at most (bands.test.ts).
@@ -328,18 +308,18 @@ const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(
 
 /**
  * A scene fragment shader (FRAG, the simple program's, the palms') with the bands of the map `def`
- * at its seams, its cel shading `cel`'s; the sky's only in FRAG, which has PIXEL_SKY. The seams stay
+ * at its seams; the sky's only in FRAG, which has PIXEL_SKY. The seams stay
  * for the G-buffer's twin (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write
  * (BAND_WRITE).
  */
-export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>, cel = PIXEL_CEL) => {
+export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_LIGHT) || !frag.includes(PIXEL_OUT)) {
     throw new Error('pixel: a scene shader without its seams');
   }
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
-    .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky, cel)}`)
-    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS(cel) + GLOW_BANDS + PIXEL_LIGHT)
+    .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT + PIXEL_LIGHT)
     .replace(
       PIXEL_OUT,
       FOG_BANDS + (def.altar ? SPIRIT_DOOR : '') + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE,

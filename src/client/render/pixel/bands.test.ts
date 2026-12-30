@@ -29,13 +29,14 @@ import {
   CAUSTIC_STEP,
   DEPTH_STEPS,
   FILL,
-  FILL_BANDS,
   FOG_STEPS,
   PUFF_STEPS,
+  SKIN_LIT,
   SKIN_PLANES,
   SKY_STEPS,
   SMOKE_BODY,
   SPIRIT,
+  SUN_TOE,
 } from './data';
 import {
   ambient,
@@ -45,10 +46,9 @@ import {
   fill,
   fogStep,
   depthStep,
-  glowStep,
   hue,
   puffStep,
-  skinPlane,
+  skin,
   smokeGrey,
   smokeShows,
   skyOf,
@@ -58,17 +58,35 @@ import {
 import { KIND, twin } from './gbuffer';
 
 describe('the bands', () => {
-  it('floors the sun into BANDS, lifted round the forms', () => {
+  // The steps of a curve over [a, b]: the largest jump over a thousandth of the way.
+  const jump = (f: (x: number) => number, a: number, b: number) =>
+    Math.max(
+      ...Array.from({ length: 1000 }, (_, i) => {
+        const [x, d] = [a + ((b - a) * i) / 1000, (b - a) / 1000];
+        return Math.abs(f(x + d) - f(x));
+      }),
+    );
+
+  it('lights evenly, without a step (the user, 2026-12-29: the soft light over the 4 bands)', () => {
     expect(band(0)).toBe(0);
     expect(band(1)).toBe(1);
-    // The lift: a tenth of the sun is lit already, and most of a sphere reads in the top bands.
-    expect(band(0.1)).toBeGreaterThan(0);
-    expect(band(0.09)).toBe(0);
-    const seen = new Set([0, 0.2, 0.4, 0.6, 0.8, 1].map(band));
-    expect(seen.size).toBe(BANDS);
     for (let s = 0; s < 1; s += 0.01) {
       expect(band(s + 0.01)).toBeGreaterThanOrEqual(band(s));
     }
+    expect(jump(band, 0, 1)).toBeLessThan(0.003);
+    expect(jump(h => ambient(1, h), -1, 1)).toBeLessThan(0.003);
+    expect(jump(d => fill(d, 0), -1, 1)).toBeLessThan(0.003);
+    expect(jump(d => skin(d, -0.6), -1, 1)).toBeLessThan(0.01);
+  });
+
+  it("keeps the 4 bands' exposure, a face the sun grazes left in shadow", () => {
+    const mean = (f: (s: number) => number) =>
+      Array.from({ length: 1000 }, (_, i) => f((i + 0.5) / 1000)).reduce((a, b) => a + b) / 1000;
+    const four = (s: number) => Math.min(Math.floor(s * 3 + 0.7), 3) / 3;
+    expect(Math.abs(mean(band) - mean(four))).toBeLessThan(0.03);
+    // Well under the sun it takes further on, which lights as much as it is.
+    expect(band(0.05)).toBeLessThan(0.01);
+    expect(band(SUN_TOE)).toBeGreaterThan(SUN_TOE);
   });
 
   it('tints the shadow band away from the sky ambient, the top one toward the sun, at a luminance of 1', () => {
@@ -89,49 +107,43 @@ describe('the bands', () => {
     hue(0, [0.5, 0.5, 0.5], sun).forEach(x => expect(x).toBeCloseTo(1, 6));
   });
 
-  it('steps the ambient by band and by the plane, walls as they were in the top band', () => {
+  it("takes the ambient by the sun's share and the normal's height, whole on a sunlit wall", () => {
     expect(ambient(1, 0)).toBeCloseTo(1, 6);
     expect(ambient(0, 0)).toBeLessThan(ambient(1, 0));
     expect(ambient(1, -1)).toBeLessThan(ambient(1, -0.5));
     expect(ambient(1, 1)).toBeGreaterThan(1);
-    // A wall's normal tilted a little stays in its plane: no stripe.
-    expect(ambient(1, 0.2)).toBe(ambient(1, -0.2));
   });
 
-  it('fills the shadow side of a runner in planes, weaker than the sun, none in the top band', () => {
-    const seen = new Set<number>();
-    for (let f = -0.5; f <= 1; f += 0.01) {
-      seen.add(fill(f, 0));
-    }
-    expect(seen.size).toBe(FILL_BANDS);
-    expect(Math.max(...seen)).toBe(FILL);
-    expect(FILL).toBeLessThan(band(0.1));
+  it('fills the shadow side of a runner, weaker than the sun, none in full light', () => {
+    expect(fill(-0.5, 0)).toBe(0);
+    expect(fill(1, 0)).toBe(FILL);
+    expect(fill(0.4, 0)).toBeGreaterThan(fill(0.3, 0));
+    expect(FILL).toBeLessThan(band(0.5));
     expect(fill(1, 1)).toBe(0);
     expect(fill(1, band(0.5))).toBeLessThan(fill(1, 0));
   });
 
-  it('cuts a face into a lit side, a shadow side and undersides, each in one piece', () => {
+  it('lights a face from its lit side to its undersides, one way down its outline', () => {
     // The user, 2026-12-24: the marine's face had shadow artefacts, the crossings of four sets of steps.
-    // A high sun; the planes met going down a head's outline, from the crown to under the chin.
+    // A high sun; the light met going down a head's outline, from the crown to under the chin.
     const O = [0.6, 0.8];
-    const down = (side: number, sv = 1) => {
-      const met: number[] = [];
-      for (let a = 90; a >= -90; a--) {
-        const [x, y] = [side * Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
-        const k = skinPlane(x * O[0] + y * O[1], y, sv);
-        if (k !== met.at(-1)) {
-          met.push(k);
-        }
-      }
-      return met;
-    };
-    // On the sun's side the terminator is the underside's edge already.
-    expect(down(1)).toEqual([2, 0]);
-    expect(down(-1)).toEqual([2, 1, 0]);
-    expect(down(1, 0)).toEqual([1, 0]);
+    const down = (side: number, sv = 1) =>
+      Array.from({ length: 181 }, (_, i) => {
+        const a = ((90 - i) * Math.PI) / 180;
+        const [x, y] = [side * Math.cos(a), Math.sin(a)];
+        return skin(x * O[0] + y * O[1], y, sv);
+      });
+    // No patch of light under a darker one, on either side of the head nor in a cast shadow.
+    for (const met of [down(-1), down(1, 0)]) {
+      met.forEach((v, i) => expect(v).toBeLessThanOrEqual(met[Math.max(i - 1, 0)] + 1e-9));
+    }
+    expect(down(-1)[0]).toBeCloseTo(SKIN_PLANES[2], 6);
+    expect(down(1, 0)[0]).toBeCloseTo(SKIN_PLANES[1], 6);
+    expect(down(1).at(-1)).toBe(SKIN_PLANES[0]);
+    expect(skin(SKIN_LIT, 0)).toBeCloseTo(SKIN_PLANES[2], 6);
     // A cheek's hollow leaning a little down stays with its side, the jaw's underside does not.
-    expect(skinPlane(-0.3, -0.3)).toBe(1);
-    expect(skinPlane(-0.8, -0.8)).toBe(0);
+    expect(skin(-0.3, -0.3)).toBeCloseTo(SKIN_PLANES[1], 6);
+    expect(skin(-0.8, -0.8)).toBe(SKIN_PLANES[0]);
     expect(SKIN_PLANES).toEqual([...SKIN_PLANES].sort((a, b) => a - b));
   });
 
@@ -194,10 +206,10 @@ describe('the bands in the twins', () => {
     expect(bands(LEAVES, MAPS.highline)).toContain('#ifdef FLESH\n{vec3 fd');
   });
 
-  it("puts the skin's planes on skin alone, in the bodies' program, in place of the other steps", () => {
+  it("puts the skin's planes on skin alone, in the bodies' program, in place of the other light", () => {
     const b = bands(sources[0], MAPS.highline);
     const at = b.search(/#ifdef FLESH\nfloat ks=max\(kb,sc\);if\(ks>0\.\)/);
-    // After the bands, the ambient's steps and the fill, which it replaces, before the light is applied.
+    // After the sun's share, the ambient and the fill, which it replaces, before the light is applied.
     expect(at).toBeGreaterThan(b.indexOf('vec3 fd=normalize(V'));
     expect(at).toBeLessThan(b.indexOf('c*=mix((e(lq)'));
     const code = b.slice(at, b.indexOf('#endif', at));
@@ -282,9 +294,10 @@ describe('the bands in the twins', () => {
     );
   });
 
-  it('writes the band in o1 after the G-buffer, two bits, which the lines read back', () => {
+  it("writes the light's nearest band in o1 after the G-buffer, two bits, which the lines read back", () => {
     expect(BANDS).toBeLessThanOrEqual(4);
     const t = twin(bands(sources[0], MAPS.highline));
+    expect(t).toContain(`pxt=floor(pt*${BANDS - 1}.+.51);`);
     expect(t.indexOf('o1=vec4(oc(pn)')).toBeLessThan(t.indexOf('o1.zw*=vec2('));
     expect(EDGES_FRAG).toContain('v.zw=abs(v.zw)');
     expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
@@ -374,16 +387,6 @@ describe('the bands in the twins', () => {
     const g = [0.9, 0.75, 0.6, 0.5].map(smokeGrey);
     expect(new Set(g).size).toBe(3);
     expect(g.every((v, i) => !i || v <= g[i - 1])).toBe(true);
-  });
-
-  it('bands what glows on the map after the light, in flat steps an octave apart by half', () => {
-    const b = bands(sources[0], MAPS.seraphfall);
-    const at = b.indexOf('if(g>.05&&C.z>-1.5)c=exp2(');
-    expect(at).toBeGreaterThan(b.indexOf('pxt=pt*'));
-    expect(at).toBeLessThan(b.indexOf(PIXEL_LIGHT));
-    expect([0.3, 1, 1.3, 1.5, 4.2].map(glowStep)).toEqual(
-      [Math.SQRT1_2 / 2, 1, Math.SQRT2, Math.SQRT2, 4].map(x => expect.closeTo(x, 9)),
-    );
   });
 
   it('refuses a shader without its seams', () => {

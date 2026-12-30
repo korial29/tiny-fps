@@ -577,6 +577,27 @@ export const SOUND = {
    * mouth, then let out, drops falling round it. In the own head: quicker and louder the longer the dive.
    */
   GASP: 343,
+  /**
+   * The marine's pistol and rifle (guns/; the user, 2026-12-30: serious and realistic): four takes of each one's
+   * shot, from this id on; then of each one's reload the magazine out, the new one in, slapped home, and the
+   * small click of the gun ready. The weapons' chunk banks them (Audio.bank()).
+   */
+  PISTOL_SHOT: 344,
+  PISTOL_SHOT_B: 345,
+  PISTOL_SHOT_C: 346,
+  PISTOL_SHOT_D: 347,
+  RIFLE_SHOT: 348,
+  RIFLE_SHOT_B: 349,
+  RIFLE_SHOT_C: 350,
+  RIFLE_SHOT_D: 351,
+  PISTOL_OUT: 352,
+  PISTOL_IN: 353,
+  PISTOL_HOME: 354,
+  PISTOL_READY: 355,
+  RIFLE_OUT: 356,
+  RIFLE_IN: 357,
+  RIFLE_HOME: 358,
+  RIFLE_READY: 359,
   ...HALBERD_IDS,
   ...CHIEF_IDS,
 } as const;

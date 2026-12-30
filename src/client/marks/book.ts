@@ -63,8 +63,8 @@ const ALONG = SQUARE.map(a => [-1, 1].map(s => unit(a.map(c => c * s + 1e-4) as 
 export interface Book extends Marks {
   /** The vertices, FLOATS each; those of a mark that is gone stay, the shader drops them. */
   readonly v: Float32Array;
-  /** Vertices to draw: none once every mark is gone. */
-  count(): number;
+  /** Calls `draw` with each run of vertices that has marks standing: [first, count]; none once every mark is gone. In the array's order, as they blend. */
+  runs(draw: (first: number, n: number) => void): void;
   /** The marks' clock, s. */
   time(): number;
   /** Calls `send` with each run of floats written since the last call: [first, count]. */
@@ -112,8 +112,6 @@ export const createBook = (
   /** How this map's walls take a mark. */
   const walls = WALLS[world.def.scenery ?? 'city'] ?? STYLE.PLAIN;
   let clock = 0;
-  /** When the last mark standing is gone. */
-  let last = 0;
   const m: Vec3 = [0, 0, 0];
 
   /** The strength left to a mark at `p`, `r` wide, among those standing in its pool: 0 for none. */
@@ -175,7 +173,6 @@ export const createBook = (
     }
     to.who.set([p[0], p[1], p[2], r, gone], place * 5);
     to.dirty[place] = 1;
-    last = Math.max(last, gone);
     // Over the cap: the oldest standing fades now.
     const old = (place - to.cap + to.n) % to.n;
     if (to.who[old * 5 + 4] > clock + FADE) {
@@ -194,7 +191,22 @@ export const createBook = (
 
   return {
     v,
-    count: () => (last > clock ? v.length / FLOATS : 0),
+    runs(draw) {
+      for (const { at, size, n, who } of pools) {
+        /** The first place of the run being walked, -1 between two. */
+        let from = -1;
+        for (let i = 0; i <= n; i++) {
+          // The place past the last one ends the run. A mark that is gone is what the shader drops too.
+          const on = i < n && who[i * 5 + 4] > clock;
+          if (on && from < 0) {
+            from = i;
+          } else if (!on && from >= 0) {
+            draw((at + from * size) / FLOATS, ((i - from) * size) / FLOATS);
+            from = -1;
+          }
+        }
+      }
+    },
     time: () => clock,
     update: dt => void (clock += dt),
     hit(by, at, way, size = 1) {

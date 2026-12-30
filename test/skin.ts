@@ -51,3 +51,11 @@ export const corners = (s: ReturnType<typeof body>, ...col: number[]) =>
 export const [FLESH_, WHITE_, IRIS_, LIP_, BROW_, STUBBLE_, CAP_, PUPIL_, LASH_] = [
   3, 8, 9, 10, 12, 13, 20, 21, 22,
 ];
+/** Each vertex of the skin `s` posed by `pose`, by its index in the rest mesh. */
+export const posed = (s: ReturnType<typeof body>, pose: Pose) => {
+  const out: number[] = [];
+  skin(out, s, solve(pose), palette(JACKET));
+  const first = new Map<number, number>();
+  s.t.forEach((k, i) => first.has(k) || first.set(k, i));
+  return (k: number) => at(out, first.get(k)!);
+};

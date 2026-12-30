@@ -67,7 +67,7 @@ const shots = (s: CombatState, p: PlayerState, at: Vec3, zaps: Zap[], dt: number
     const c = s.charges.get(p.id) ?? 0;
     const power = c >= CHARGE_TAP ? Math.min(powerOf(c), CHARGE_MAX) : 1;
     tracer.flash(gun(p), false, heat(power), hunter(p.id) && !!p.sided);
-    laser(at, power, hunter(p.id) && !p.sided);
+    laser(p.id, at, power, hunter(p.id) && !p.sided);
   }
   s.seen.set(p.id, p.shots);
 };
@@ -144,7 +144,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     shing(old, p, at, f, hunter(p.id));
     // A ninja's bombs have no battery to swap nor boot.
     if (!(s.ninja(p.id) && bombIn(p))) {
-      reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id));
+      reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id), s.marine(p.id));
     }
   }
   s.blades.set(p.id, {

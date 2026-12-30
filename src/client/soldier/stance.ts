@@ -53,6 +53,7 @@ import { checking, inspected, raising } from './check';
 import { braceElbow, braced, braces, leanIn, loosen, support, supportOf } from './brace';
 import { BRACE_POLE_SHARE } from './data/brace';
 import { driving } from './grasp';
+import { far } from './common';
 import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
@@ -460,11 +461,31 @@ export const stance = (
       s = solve(pose);
     }
   }
-  if (r.laser > 0.01 && !busy) {
-    // The Hunter's wrist laser: his arm out at what he fires at, and nearly so between two shots, so
-    // that the first beam leaves from the muzzle too. On a wall or swimming it is out to fire only.
-    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : kit.hunter.READY);
-    pose = kit.hunter.aimRunner(pose, s, r.focus, out);
+  r.fired = undefined;
+  // The pose the arm stretches out from is the fold, the frame it does it in the body's own.
+  const bare = s;
+  if (r.lift?.ready && !busy) {
+    // The Hunter's wrist laser in hand: his forearm folded before his ribs until he fires.
+    const own = 1 - r.stow;
+    const w = kit.hunter.foldOf(r.lift).map(v => v * own) as Vec3;
+    pose = kit.hunter.foldRunner(pose, s, p.yaw, w, {
+      phase: r.gait.phase,
+      amp: Math.min(1, Math.hypot(p.vx, p.vz) / 7),
+      clock: r.t,
+      seed: p.id,
+    });
+    s = solve(pose);
+  }
+  if (r.repeating && !busy && r.lift?.w.some(w => w < 1)) {
+    // The Hunter's wrist laser: his arm out at what he fires at as he does, else at rest. His first shot
+    // leaves from the raised arm's muzzle, the arm on its way there (its frame reads the last one's).
+    const up = solve(kit.hunter.aimRunner(pose, bare, r.lift.w[0] ? r.focus : far(p), [1, 1, 1]));
+    r.fired = [up.pos, up.rot];
+  }
+  if (r.lift?.w.some(w => Math.abs(w) > 0.002) && !busy) {
+    // On a wall or swimming, where he cannot fire, the arm is the move's.
+    const own = 1 - r.stow;
+    pose = kit.hunter.aimRunner(pose, bare, r.focus, r.lift.w.map(w => w * own) as Vec3);
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.

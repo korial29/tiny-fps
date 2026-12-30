@@ -24,6 +24,8 @@ export interface Session {
   keen: boolean;
   /** True while portrait() draws: its runner stands high over the map, never in orbit. */
   posing: boolean;
+  /** True while trial() draws frames to time (trial.ts): no footprint, no slice of a late build. */
+  trying: boolean;
   /** Seconds a posing frame moves its runner on: 0 but for a picture drawn again (see `posed`). */
   poseDt: number;
   /** Where portrait() draws: its size in pixels, which posing frames take instead of the screen's. */
@@ -52,6 +54,7 @@ export const createSession = (): Session => ({
   hunterCold: [],
   keen: false,
   posing: false,
+  trying: false,
   poseDt: 0,
   poseAt: undefined,
   lost: false,

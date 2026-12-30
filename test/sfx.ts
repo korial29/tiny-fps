@@ -15,6 +15,7 @@ import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
 import { CAVES_SOUNDS, cavesSamples } from '../src/client/sfx/caves/render';
 import { CHIEF_SOUNDS, chiefSamples } from '../src/client/sfx/halberd/chief/render';
 import { HALBERD_SOUNDS, halberdSamples } from '../src/client/sfx/halberd/render';
+import { MARINE_SOUNDS, marineSamples } from '../src/client/sfx/guns/bank';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
@@ -60,11 +61,13 @@ export const samplesOf = (id: number) =>
                     ? nightSamples(id)
                     : CAVES_SOUNDS.includes(id)
                       ? cavesSamples(id)
-                      : HALBERD_SOUNDS.includes(id)
-                        ? halberdSamples(id)
-                        : CHIEF_SOUNDS.includes(id)
-                          ? chiefSamples(id)
-                          : render(id, LAYERS);
+                      : MARINE_SOUNDS.includes(id)
+                        ? marineSamples(id)
+                        : HALBERD_SOUNDS.includes(id)
+                          ? halberdSamples(id)
+                          : CHIEF_SOUNDS.includes(id)
+                            ? chiefSamples(id)
+                            : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

@@ -80,6 +80,9 @@ export const LEG_0: Loft = {
 };
 export const ARM_0: Loft = {
   ...ARM,
+  // Its own wrist (WRIST_X), its closing point as it was.
+  wrist: undefined,
+  shut: false,
   far: [0, 2, 4, 7, 9, 10, 12, 14],
   rings: [
     [SPLIT, 0.195, 0, 0, 0, 0, JACKET],

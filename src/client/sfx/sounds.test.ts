@@ -4,6 +4,7 @@ import { LOOPED } from './render';
 import { RATE } from './synth';
 import { CAVES_SOUNDS } from './caves/render';
 import { SOUND } from './sounds';
+import { MARINE_SOUNDS } from './guns/bank';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
@@ -50,7 +51,10 @@ describe('the sounds of the game', () => {
     });
 
     it('starts and ends silent, and is short', () => {
-      expect(Math.abs(s[0])).toBeLessThan(0.01);
+      // The marine's shots are at their top at once: a crack has no fade in (guns/guns.test.ts).
+      if (!MARINE_SOUNDS.includes(id) || id > SOUND.RIFLE_SHOT_D) {
+        expect(Math.abs(s[0])).toBeLessThan(0.01);
+      }
       expect(Math.abs(s[s.length - 1])).toBeLessThan(0.01);
       expect(s.length).toBeGreaterThan(0.03 * RATE);
       // The flag sounds are phrases, up to a second; the harpoon's unfolding lasts as long as it

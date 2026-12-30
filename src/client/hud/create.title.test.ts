@@ -253,7 +253,7 @@ describe('createHud', () => {
       expect(list.value).toBe('pixel');
     });
 
-    it('has a Quality list under Display (Low, Medium, High), High by default, kept in step with setPixelSize()', () => {
+    it('has a Quality list under Display (Low, Medium, High, Ultra), High by default, kept in step with setPixelSize()', () => {
       show();
       const list = q<HTMLSelectElement>('.mx select[aria-label=Quality]');
       expect([...list.options].map(o => o.textContent)).toEqual(['Low', 'Medium', 'High']);

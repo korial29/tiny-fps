@@ -7,7 +7,8 @@ import { PIXEL_OUT } from '../shader/pieces';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
-import { KIND, NAMES, NOTHING, oct, twin, unoct } from './gbuffer';
+import { NOTHING } from '../constants';
+import { KIND, NAMES, oct, twin, unoct } from './gbuffer';
 import { FOES } from './data';
 
 /** o1's numbers as RGBA16F keeps them. */

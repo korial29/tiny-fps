@@ -167,7 +167,7 @@ describe('the others shots', () => {
     frame(player(), [other(11)]);
     expect(flashes).toHaveLength(1);
     expect(audio.play).toHaveBeenCalledWith(
-      SOUND.LASER,
+      SOUND.PISTOL_SHOT_B,
       [5, 1.6, -3],
       expect.any(Number),
       expect.any(Number),

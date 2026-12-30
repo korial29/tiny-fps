@@ -1,4 +1,5 @@
 import type { MarkBudget } from '../details/data';
+import type { Fauna, FaunaBudget } from '../fauna/types';
 import type { Marks } from '../marks/types';
 import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
@@ -193,6 +194,11 @@ export interface Renderer {
    * called each frame, it allocates nothing. Optional: a renderer of a tree from before has none.
    */
   setCrowd?(excite: number, olaStart?: number): void;
+  /**
+   * Runs `draw`, whose frames are timed and not seen (auto/burst.ts): the match's runners, clock and
+   * visions are put back after, as if it had drawn none. Optional: a renderer of a tree from before has none.
+   */
+  trial?(draw: () => void): void;
   /** The players drawn in gold, from the roster (PlayerInfo.champion): none by default. */
   gild(ids: ReadonlySet<number>): void;
   /**
@@ -233,5 +239,15 @@ export interface Renderer {
    * are told (Tracer.marks); those already laid go when the number changes.
    */
   marks(budget: MarkBudget | undefined): Promise<Marks | undefined>;
+  /**
+   * The sun's light seen in the air (Details' High), or not: its own chunk (shafts/), loaded and linked on the first call.
+   * In the pixel mode alone, which keeps the distance of each pixel.
+   */
+  shafts(on: boolean): Promise<void>;
+  /**
+   * The map's animals, as many as the Details option gives (render/wild.ts hasFauna()), or none: their own chunk
+   * (fauna/), loaded and built on the first call. Resolves to where the match tells what startles them.
+   */
+  fauna(budget: FaunaBudget | undefined): Promise<Fauna | undefined>;
   destroy(): void;
 }

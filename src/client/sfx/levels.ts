@@ -207,6 +207,8 @@ export const GROUP =
   '1111111111' +
   // GASP: the breath out of the water, with the helmet's breath.
   '4' +
+  // PISTOL_SHOT to RIFLE_READY: the marine's guns', with the weapons.
+  '2222222222222222' +
   // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd, with the weapons.
   '22222222222222222' +
   // CHIEF_SLAM_WIND to CHIEF_COMES: their chief's.

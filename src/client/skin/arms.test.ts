@@ -1,3 +1,4 @@
+import { WRIST_END } from './data/wrist';
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -229,8 +230,8 @@ describe('skin', () => {
       };
       expect(Math.min(...ys(LIMB.HEAD))).toBeGreaterThan(1.54);
       expect(Math.max(...ys(LIMB.HEAD))).toBeCloseTo(1.8, 2);
-      // To the cuff's point at the wrist: hands() draws the hand.
-      expect(Math.min(...ys(LIMB.ARM_R))).toBeCloseTo(0.91, 2);
+      // To the point that closes the cuff, inside the palm (WRIST_END): hands() draws the hand.
+      expect(Math.min(...ys(LIMB.ARM_R))).toBeCloseTo(WRIST_END[0], 2);
       expect(Math.max(...ys(LIMB.ARM_R))).toBeLessThan(1.45);
       expect(Math.min(...xs(LIMB.ARM_R))).toBeGreaterThan(0.1);
       expect(Math.max(...xs(LIMB.ARM_L))).toBeLessThan(-0.1);

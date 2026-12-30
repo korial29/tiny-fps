@@ -117,7 +117,7 @@ export const CRAB = {
   /** Metres its shell's rim rides over the sand. */
   ride: 0.05,
   /** How dark its shade is under the shell and at a foot, 0 to 1. */
-  shade: [0.62, 0.55],
+  shade: [0.62, 0.4],
   /** Metres of clear room it keeps round it. */
   room: 0.2,
 } as const;

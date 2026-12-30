@@ -68,8 +68,9 @@ export const replayCmd = ({
   art,
   uncapped,
   shadows,
+  detail,
 }) =>
-  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed}${map === 'caves' && minutes ? ` --minutes ${minutes}` : ''} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}${shadows === 'standard' ? ' --shadows standard' : ''}`;
+  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed}${map === 'caves' && minutes ? ` --minutes ${minutes}` : ''} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}${shadows === 'standard' ? ' --shadows standard' : ''}${detail ? ` --detail ${detail}` : ''}`;
 
 /** The worst `n` drops, by their worst frame. */
 export const worst = (drops, n = WORST) => [...drops].sort((a, b) => b.ms - a.ms).slice(0, n);
@@ -121,7 +122,7 @@ const where = w =>
 export const monkeyText = run => {
   const s = run.stats;
   const head = [
-    `monkey ${run.map}  ${run.game ?? 'ctf'}${run.role ? `  ${run.role}` : ''}${run.holder ? `  held by ${run.holder}` : ''}  seed ${run.seed}  ${run.window ? `window ${run.window[0]}-${run.window[1]} s` : `${(run.secs / 60).toFixed(1)} min`}  ${run.pixel ? `pixel art ${run.art}` : 'classic'}${run.shadows ? `  ${run.shadows} shadows` : ''}  ${run.uncapped ? 'uncapped' : 'vsync'}  ${run.plays} play(s)`,
+    `monkey ${run.map}  ${run.game ?? 'ctf'}${run.role ? `  ${run.role}` : ''}${run.holder ? `  held by ${run.holder}` : ''}  seed ${run.seed}  ${run.window ? `window ${run.window[0]}-${run.window[1]} s` : `${(run.secs / 60).toFixed(1)} min`}  ${run.pixel ? `pixel art ${run.art}` : 'classic'}${run.shadows ? `  ${run.shadows} shadows` : ''}${run.detail ? `  ${run.detail} details` : ''}  ${run.uncapped ? 'uncapped' : 'vsync'}  ${run.plays} play(s)`,
     `frames ${s.frames}  frame median ${f1(s.median)} ms  p99 ${f1(s.p99)}  long (>${LONG_MS} ms) ${s.long}  over ${BUDGET_MS} ms ${s.over}  CPU median ${f1(s.cpu)} p99 ${f1(s.cpu99)}  GPU median ${f1(s.gpu)}`,
   ];
   // The tactics' switches of view (demo/perf-rts.ts), each with the longest frame of the second after it.

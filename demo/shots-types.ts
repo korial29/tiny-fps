@@ -279,7 +279,7 @@ export type Config = {
   pixel?: boolean;
   /** The anti-aliasing mode (Renderer.aa(), render/aa/): none keeps the renderer's own default. */
   aa?: Aa;
-  /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks): High when absent. */
+  /** The level of detail (src/client/details/data.ts), for the marks of shots (Fly.marks) and the sun's light in the air: High when absent. */
   detail?: Detail;
   /** The sun's shadows (Renderer.shadows(), render/cascade/): none keeps the standard ones; the harness asks for fine unless told. */
   shadows?: 'standard' | 'fine';

@@ -5,6 +5,7 @@ import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
 import { furnishing } from '../moonbase';
 import { GLAZE } from '../moonbase/mirror';
+import { sunbeams } from '../moonbase/sunbeams';
 import { HEAVENS, heavens, moonscaping } from '.';
 import { hangar, satellite } from '../station/satellite';
 import { STATION } from '../station/draw';
@@ -34,6 +35,7 @@ export default function* (def: WorldDef, crests?: Crests): Generator<undefined, 
     heavens: HEAVENS,
     glaze: GLAZE,
     station: STATION,
+    beams: sunbeams,
     shader: MOON_SHADER,
   };
 }

@@ -41,7 +41,8 @@ import {
   OUTLINE_STEP,
   TEAM_SAT,
 } from './data';
-import { KIND, NOTHING, OCT } from './gbuffer';
+import { NOTHING } from '../constants';
+import { KIND, OCT } from './gbuffer';
 
 /**
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next

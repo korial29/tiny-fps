@@ -93,3 +93,6 @@ export const SUIT = [REGION.PANTS, REGION.UPPER, REGION.GLOVE, REGION.STRIPE, RE
 
 /** Samples of the scene target: the canvas' own antialiasing no longer reaches it. */
 export const SAMPLES = 4;
+
+/** Under this `w` of the pixel mode's G-buffer (pixel/gbuffer.ts), nothing was drawn. */
+export const NOTHING = 1.5;

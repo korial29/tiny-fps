@@ -50,6 +50,33 @@ of 2.3 cm over the 24 m round the player, blended into the first over its last 2
 cast a clean shadow. Palm crowns keep the soft one. The own body casts none in either. How it
 is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow-window-2026-12-28).
 
+## Light shafts
+
+Details' High shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
+in the caves, in the command room of Tranquility's station and through its bases' portholes, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
+High nothing is fetched, drawn or allocated, but while Auto times the machine: what it times is High (`auto/gauge.ts`).
+
+- **March.** At half the resolution of High's picture (a quarter of Quality's Ultra), 28 points a ray through the sun's wide shadow
+  map, which the frame has already. So a beam stands in the world, does not move as the camera turns and stays when the sun is
+  off the screen.
+- **Only light next to shade shows.** Each point is set against another at its own height within `ring` metres: lit beside shade
+  adds, shade beside light takes back. An open field gets no veil.
+- **Between two shades.** The hand-made Seraphfall wants shade on two opposite sides (`Air.between`). Its shadows are far wider than
+  the ring: the light along their edges, seen from the side, piled up into pale smears and a halo at the horizon.
+- **Near the eye.** A beam between two shades, or in a well, starts `EYE` metres from the eye: standing in one, he sees no veil.
+- **The caves.** Outdoors (the gorge and the clearing) between two shades, with a narrow ring. Inside, only the two holes daylight
+  falls through, the pit's and the great shaft's (`Decor.wells`): the shadow map lets no sun into the pit (`caves/day/rays.ts`), so
+  each beam is worked out from the same cylinder as its pool of sun on the floor.
+- **The moon bases' portholes** (the user, 2026-12-30: only those the sun falls on). They are panes drawn on solid walls, so each beam is
+  worked out: `moonbase/sunbeams.ts` finds, once, the panes the map's own sun reaches (27 to 36 of a hall's round windows, 2 to 4 of the
+  modules' portholes a base) and the box each beam stays in; `shafts/beams.ts` draws the `BEAM.most` nearest to the eye, each fading as another takes its place.
+- **No band, no grain.** The 16 pixels of a 4 x 4 square start at 16 depths, and the blur averages exactly such a square.
+- **Data.** `shafts/data.ts` `airOf()`: strength, the most a pixel takes (a foe behind a beam stays readable), ring, reach. The
+  colour is the map's sun, a generated variant's palette with it.
+- **Where not.** The Classic render and pixel art under MSAA (no distance kept), the tactics view, a vision's colours, under water.
+- **Limit.** A runner near the player cuts no beam: the wide shadow map leaves him to the near one.
+- **See it.** `npm run shots -- --target light-seraphfall --cams shafts,shafts_across,shafts_wing,shafts_skull --pixel --dpr 2`; also `light-landfall`, `light-seraph-gen`, `light-caves` (`well_pit`, `well_shaft`) and `light-tranquility` (`beams_*`); `_turn` turns.
+
 ## Marks of shots
 
 Shots leave lasting marks on the world (the user, 2026-12-28): `marks/`, a lazy
@@ -58,7 +85,8 @@ chunk behind the loading bar (`Renderer.marks()`, `render/scars.ts`).
 - **Option.** Options > Display > Details (`options/detail.ts`, `?detail=`), High
   by default. `details/data.ts` has one row a level: Low none (the chunk is never
   fetched, the picture is the one from before), Medium 96 marks for 15 s and 10
-  explosions for 20 s, High 320 for 45 s and 32 for 75 s. A new level is a row,
+  explosions for 20 s, High 320 for 45 s and 32 for 75 s, Ultra the same and the
+  [light shafts](#light-shafts). A new level is a row,
   a new effect a column.
 - **Shapes.** `marks/data.ts` `LEFT`: what each kind of shot (`STRUCK`) leaves on
   each material (`SURFACE`). Burns for plasma, lasers and the Tesla gun; chipped

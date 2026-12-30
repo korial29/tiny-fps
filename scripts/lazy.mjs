@@ -152,6 +152,9 @@ const SHARED = {
   // The marks of shots: the task slicer (drive()) their index is built with, which the entry's own
   // load runs on.
   'client/marks/index.ts': ['client/render/tasks.ts'],
+  // The sun's light in the air: the program linker and the full-screen triangle's vertex shader, which
+  // the renderer's own passes in the entry use (the pixel and anti-aliasing chunks' passes too).
+  'client/shafts/index.ts': ['client/render/program.ts', 'client/render/shader.ts'],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

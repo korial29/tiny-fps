@@ -28,15 +28,15 @@ describe('the Details choice (the user, 2026-12-28)', () => {
   });
 
   it('ignores a name it does not offer, and takes ?detail= for the visit without keeping it', async () => {
-    localStorage.setItem('tiny-fps:detail', 'ultra');
+    localStorage.setItem('tiny-fps:detail', 'most');
     let m = await load();
     expect(m.detail()).toBe('high');
-    m.setDetail('ultra' as never);
+    m.setDetail('most' as never);
     expect(m.detail()).toBe('high');
     vi.stubGlobal('location', { search: '?detail=low' });
     m = await load();
     expect(m.detail()).toBe('low');
-    expect(localStorage.getItem('tiny-fps:detail')).toBe('ultra');
+    expect(localStorage.getItem('tiny-fps:detail')).toBe('most');
   });
 
   it('draws nothing new at Low, and more for longer at each level above', () => {
@@ -45,5 +45,9 @@ describe('the Details choice (the user, 2026-12-28)', () => {
     for (const k of ['shots', 'booms', 'shotLife', 'boomLife'] as const) {
       expect(b[k]).toBeGreaterThan(a[k]);
     }
+  });
+
+  it('shows the sun in the air at High alone (2026-12-30)', () => {
+    expect(DETAILS.filter(d => DETAIL_OF[d].shafts)).toEqual(['high']);
   });
 });

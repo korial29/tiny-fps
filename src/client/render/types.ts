@@ -238,5 +238,10 @@ export interface Renderer {
    * are told (Tracer.marks); those already laid go when the number changes.
    */
   marks(budget: MarkBudget | undefined): Promise<Marks | undefined>;
+  /**
+   * The sun's light seen in the air (Details' High), or not: its own chunk (shafts/), loaded and linked on the first call.
+   * In the pixel mode alone, which keeps the distance of each pixel.
+   */
+  shafts(on: boolean): Promise<void>;
   destroy(): void;
 }

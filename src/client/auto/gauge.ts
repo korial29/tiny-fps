@@ -26,18 +26,27 @@ export interface Gauge {
 
 const load = () => import('./index');
 
-/** None when the page did not ask for Auto. `period`: the display's, ms (play/entry.ts). */
+/** None when the page did not ask for Auto. `period`: the display's, ms (play/entry.ts). `whole`: draws
+ * all that High draws, whatever the level set (what is timed is High), or the level's own again. */
 export const createGauge = (
   gl: WebGL2RenderingContext,
   loads: Loads,
   period?: number,
+  whole: (on: boolean) => Promise<unknown> = async () => {},
 ): Gauge | undefined => {
   if (!autoOn()) {
     return undefined;
   }
   const gpu = gpuOf(gl);
   let auto: Awaited<ReturnType<typeof load>> | undefined;
-  const get = () => load().then(m => void (auto = m));
+  const get = () =>
+    Promise.all([load(), whole(true)]).then(
+      ([m]) => void (auto = m),
+      (e: unknown) => {
+        void whole(false);
+        throw e;
+      },
+    );
   let wanted = due(gpu);
   let asked = false;
   if (wanted) {
@@ -73,6 +82,9 @@ export const createGauge = (
         release();
         setWish(false);
       }
+      // Asked for again at the next test, with all of High.
+      auto = undefined;
+      void whole(false);
       // Tells the menu that the test is over, even one that came to nothing.
       offer(test);
       return true;

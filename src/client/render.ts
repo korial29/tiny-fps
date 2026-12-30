@@ -49,6 +49,8 @@ import { createTrial } from './render/trial';
 import { createWho } from './render/who';
 import { createGpu } from './render/gpu';
 import { createScars, marked } from './render/scars';
+import { createAir } from './render/air';
+import { overhead } from './render/overhead';
 import { createOffscreen } from './render/targets';
 import { classesReady } from './classes/kit';
 import { arms, weaponsReady } from './weapons/kit';
@@ -132,6 +134,7 @@ export const createRenderer = (
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
+  const air = createAir(gl, world, d, T);
   let vp = new Float32Array(16);
   /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
   let sight = vp;
@@ -304,7 +307,7 @@ export const createRenderer = (
         stands.t0 ??= now;
         uni('uniform4f', 'Cw', now - stands.t0, stands.excite, stands.ola - stands.t0, 0);
       }
-      shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
+      const sunny = shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
       gl.viewport(0, 0, w, h);
       uni('uniformMatrix4fv', 'm', false, vp);
@@ -510,6 +513,11 @@ export const createRenderer = (
           uni('uniform1i', 'Vn', hunt.n() + 1);
         }
       }
+      // Not in a picture nor a frame drawn to be timed, from overhead (its shadow window is its own), in a vision's colours; none
+      // under the water.
+      if (!S.posing && !S.trying && !overhead.at && !S.seeing && !S.hunterMode) {
+        air.draw({ eye, rays, sunM, sunny, share: 1 - under });
+      }
       T.resolve(w, h, fx.lines, under);
       P.fresh();
       return true;
@@ -548,6 +556,7 @@ export const createRenderer = (
         .then(s => T.antialias(mode, s))),
     shadows: (level, later) => shadows.fine(level === 'fine', later),
     marks: scars.set,
+    shafts: air.set,
     destroy() {
       late.stop();
       canvas.removeEventListener('webglcontextlost', onLost);

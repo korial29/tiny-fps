@@ -6,7 +6,7 @@
  * Raised by hand when a frame's cost changes enough to choose again (a new pass, a lighter shader):
  * every machine then measures once more. Not the game's version, which moves several times a day.
  */
-export const MEASURE_VERSION = 1;
+export const MEASURE_VERSION = 2;
 
 /** A frame at 60 fps. */
 export const FRAME_MS = 1000 / 60;
@@ -50,6 +50,8 @@ export const HEAVIER: Record<string, number> = {
 /**
  * What a lower Details or Shadows takes off a frame, as a share of it. Little, on the M2: 320 marks in
  * view cost 0 to 4 %, the fine shadows 0 to 3 %. The quality's pixels are what costs.
+ * With the light in the air (shafts/) in High, Medium still saves about 2 % on Landfall, within the
+ * noise of the runs (M2, 2026-12-30): `details` stays as it was. Not measured on a slower GPU.
  */
 export const SAVES = {
   details: { high: 0, medium: 0.02, low: 0.04 },

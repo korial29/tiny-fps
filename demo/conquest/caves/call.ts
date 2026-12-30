@@ -1,11 +1,12 @@
 // The radio call that takes him out of the caves (docs/CAVES.md "The way out"; the user, 2026-12-29): his faction's
 // mentor, who has found his signal as the enemy has, or the Terrans' pilot.
-import type { RadioCall } from '../../../src/client/play/types';
+import type { Pilot, RadioCall } from '../../../src/client/play/types';
 import { evacVoice } from '../../../src/client/voice/evac/play';
+import { pilotVoice } from '../../../src/client/voice/pilot/play';
 import { ROLE } from '../../../src/shared/kit';
 import { ADVISORS } from '../advisor/data';
 import { radioFace } from '../advisor/portrait';
-import { CALL } from './words';
+import { CALL, PRESS } from './words';
 
 /** The mentors' voices for the call, by the faction's class: a lazy sprite and the clip in it, whose length the screen keeps to. */
 export const CALL_VOICE: Readonly<Record<number, RadioCall['voice']>> = {
@@ -20,8 +21,31 @@ const PILOT = {
   look: { role: ROLE.MARINE, body: 1, tone: 0, hair: 0 },
 } as const;
 
+/** Who flies the ship that comes for him: Reyes, and for the Krigare and the Hyoko one of theirs, whom no picture shows. */
+const FLIES: Readonly<Record<number, Pick<Pilot, 'who' | 'look'> & ReturnType<typeof pilotVoice>>> =
+  {
+    [ROLE.MARINE]: { ...PILOT, ...pilotVoice('terran') },
+    [ROLE.HUNTER]: {
+      who: 'Pilot Skarde',
+      look: { role: ROLE.HUNTER, body: 0, tone: 0, hair: 0 },
+      ...pilotVoice('krigare'),
+    },
+    [ROLE.NINJA]: {
+      who: 'Pilot Shiori',
+      look: { role: ROLE.NINJA, body: 1, tone: 0, hair: 0 },
+      ...pilotVoice('hyoko'),
+    },
+  };
+
+/** The pilot of his faction's ship, by its class, and what is said at the ramp. */
+export const pilotOf = (role: number): Pilot => {
+  const { clips, ...pilot } = FLIES[role];
+  return { ...pilot, lines: PRESS[role].map((words, i) => ({ words, clip: clips[i] })) };
+};
+
 export const callOf = (role: number): RadioCall => ({
   ...(role === ROLE.MARINE ? PILOT : { who: ADVISORS[role].name, face: radioFace(role) }),
   words: CALL[role],
   voice: CALL_VOICE[role],
+  pilot: pilotOf(role),
 });

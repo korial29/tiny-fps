@@ -25,6 +25,16 @@ export interface RadioCall {
   look?: Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>;
   /** His voice: the clip of a lazy sprite, whose length the screen then keeps to. Silent without it. */
   voice?: { sprite: Sprite; clip: Clip };
+  /** The pilot of the ship he is called to, who presses him at its ramp (caves/pilot.ts). */
+  pilot?: Pilot;
+}
+
+/** Who flies the ship: a drawn face, and the lines, one after the other while he is not aboard, all in one lazy sprite. */
+export interface Pilot {
+  who: string;
+  look: NonNullable<RadioCall['look']>;
+  sprite: Sprite;
+  lines: readonly { words: string; clip: Clip }[];
 }
 
 export interface TinyFpsOptions {

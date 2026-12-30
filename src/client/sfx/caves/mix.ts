@@ -2,6 +2,7 @@
 import { LANDS } from '../../caves/ship/arrival.data';
 import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
+import { SHUT } from './data';
 
 /** How loud a sound is heard by distance: [metres, dB under its level], as Presence.heard (presence/data.ts). */
 export type Heard = readonly (readonly [number, number])[];
@@ -146,28 +147,35 @@ export const THREATENS = { at: 3.7, tall: 1.7, db: 15 };
 export const SHIP = { near: 11, level: 0.6, up: 2.5 };
 /** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */
 export const PITCH = { gear: 1, hunter: 0.91, ninja: 1.09 };
+/** The ramp's speed as it is heard to fall, under its leaving's; how long before LANDS.open it is home. */
+const [LOWERED, HOME] = [0.78, 0.06];
 /**
  * It comes down out of the sky (the user, 2026-12-29), in seconds since the last guard went down, heard from where it is seen
- * (arrival.data.ts ARRIVES), `far` metres off at most: silent before, up over `rise` s.
+ * (arrival.data.ts ARRIVES), `far` metres off at most: silent before, up over `rise` s. Every time here is the landing's own
+ * (LANDS), whatever it takes: the user, 2026-12-30, had it slowed.
  * `power`: [seconds, times SHIP.level, speed]: a rotor carries further than the inverse law has it, bites as it holds the ship
- * off the ground, and is a little fast while it comes at him; then it idles. Its skids touch at `touch.at`; `ramp` starts at
- * `ramp.at` and is down 0.9 s after.
+ * off the ground, and is a little fast while it comes at him; then it idles. `gusts` is the share its load wanders by, on two
+ * periods (s) that share no beat with its loop's 4 s: a long descent never sounds the same twice. Its feet touch at
+ * `touch.at`. The ramp's catch lets go as it starts down, and `ramp`, its strain and its weight home, is timed by that last:
+ * however long it takes to fall, it is heard to land as it is seen to (HOME s before it may be walked).
  */
 export const COMES = {
   far: 165,
   rise: 1,
   power: [
     [0, 3.8, 1.06],
-    [1, 3.9, 1.06],
-    [2, 2.9, 1.06],
-    [3, 2.3, 1.04],
-    [4, 2.5, 1.02],
-    [4.3, 2.1, 1.02],
-    [4.7, 1.3, 1],
-    [6.2, 1, 1],
+    [0.22 * LANDS.touch, 3.9, 1.06],
+    [0.44 * LANDS.touch, 2.9, 1.06],
+    [0.67 * LANDS.touch, 2.3, 1.04],
+    [LANDS.touch - 0.5, 2.5, 1.02],
+    [LANDS.touch - 0.2, 2.1, 1.02],
+    [LANDS.touch + 0.2, 1.3, 1],
+    [LANDS.open + 0.2, 1, 1],
   ],
+  gusts: { share: 0.1, over: [2.7, 1.13] },
   touch: { at: LANDS.touch, db: 3 },
-  ramp: { at: LANDS.ramp, db: -2, rate: 0.78 },
+  catch: { at: LANDS.ramp, db: 14, rate: 0.55 },
+  ramp: { at: LANDS.open - HOME - SHUT / LOWERED, db: -2, rate: LOWERED },
 } as const;
 /** The scene `leave`, 5 s: when each phase's sound starts, its level. */
 export const LEAVE = {

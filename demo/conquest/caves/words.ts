@@ -30,6 +30,28 @@ export const CALL: Readonly<Record<number, string>> = {
   [ROLE.NINJA]: 'We see you. So does the enemy. Board the ship. Quickly.',
 };
 
+/**
+ * What the ship's pilot says at its ramp while he is not aboard, by faction, in turn (the user, 2026-12-30: "the voice of the
+ * pilot who presses you to get in, panicked"). Said by scripts/pilot.py.
+ */
+export const PRESS: Readonly<Record<number, readonly string[]>> = {
+  [ROLE.MARINE]: [
+    "Get in, get in! We can't stay here! Come on!",
+    'Marine, please! Get aboard!',
+    "I can't hold her! Now! Now!",
+  ],
+  [ROLE.HUNTER]: [
+    'In! Get in! They are coming! We cannot stay!',
+    'Run, hunter! I will not die here!',
+    'Now! Now! Or I leave you!',
+  ],
+  [ROLE.NINJA]: [
+    'Board now, please. We cannot stay. We cannot!',
+    'Why do you wait? Come aboard!',
+    'Come! Now! I beg you!',
+  ],
+};
+
 /** The way on's words: before the caves, into them, and out of them. */
 export const GO = {
   caves: 'To the caves →',

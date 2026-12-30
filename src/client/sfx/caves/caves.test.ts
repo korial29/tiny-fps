@@ -1,7 +1,7 @@
 // The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, no music.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { crossings, rms, sound } from '../../../../test/sfx';
-import { SCENE_TICKS } from '../../../shared/caves/data';
+import { LAND, SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
 import { CAVES_PLACES } from '../../../shared/caves/places';
 import { TICK_HZ } from '../../../shared/constants/core';
@@ -9,13 +9,14 @@ import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
 import { FACED, SHOTS as SEEN, WAYS } from '../../caves/cast/threat.data';
+import { LANDS } from '../../caves/ship/arrival.data';
 import { SECS } from '../../voice/evac/secs';
 import { THREAT } from '../../voice/guard/play';
 import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
-import { ENGINE, MUFFLE } from './data';
+import { ENGINE, MUFFLE, SHUT } from './data';
 import { createDen } from './index';
 import type { Heed } from './index';
 import { AIMED, COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
@@ -269,7 +270,8 @@ describe('the caves heard', () => {
   });
 
   /** The call `s` seconds ago. */
-  const called = (s: number) => wire({ called: true, came: Math.min(600, Math.round(60 * s)) });
+  const called = (s: number) =>
+    wire({ called: true, came: Math.min(LAND.LONG, Math.round(60 * s)) });
 
   it('hears no ship before the last guard is down, then far off, and near it once it stands', () => {
     const at = (eye: [number, number, number], s = -1) => {
@@ -283,7 +285,7 @@ describe('the caves heard', () => {
     frame({ eye: [66, 36, 52], scene: { kind: 'threat', t: 2 }, film: true });
     expect(loops.get(SOUND.CAVES_ENGINE)).toBe(0);
     let far = 0;
-    for (let i = 1; i < 480; i++) {
+    for (let i = 1; i < 60 * LANDS.done; i++) {
       if (i === 60) {
         far = loops.get(SOUND.CAVES_ENGINE)!;
         expect(far).toBeGreaterThan(0.1);
@@ -291,9 +293,9 @@ describe('the caves heard', () => {
       }
       at([66, 36, 52], i / 60);
     }
-    const mouth = at([66, 36, 52], 8);
+    const mouth = at([66, 36, 52], LANDS.done);
     expect(mouth).toBeGreaterThan(0.2);
-    expect(at([x - 6, y + 1.6, z], 8)).toBeGreaterThan(2 * mouth);
+    expect(at([x - 6, y + 1.6, z], LANDS.done)).toBeGreaterThan(2 * mouth);
     expect(loops.get(SOUND.CAVES_STREAM)).toBe(0);
   });
 
@@ -314,28 +316,35 @@ describe('the caves heard', () => {
     expect(step(-18, 0, 46, [1, 2, 3])).toEqual([SOUND.STEP, [1, 2, 3], -4]);
   });
 
-  it('comes down at the call: swelling, its skids at 4.5 s, its ramp, each once', () => {
+  it('comes down at the call: swelling till it touches, its feet, its ramp heard home as it is down, each once', () => {
     const eye: [number, number, number] = [67, 36, 53];
     frame({ eye });
     const levels: number[] = [];
-    for (let i = 0; i <= 8 * 60; i++) {
+    const { touch, open } = LANDS;
+    for (let i = 0; i <= (open + 2) * 60; i++) {
       frame({ eye, now: called(i / 60) });
       levels.push(loops.get(SOUND.CAVES_ENGINE)!);
-      if (i === 4.4 * 60) {
+      if (i === Math.round((touch - 0.1) * 60)) {
         expect(played.map(p => p[0])).not.toContain(SOUND.CAVES_LAND);
       }
     }
-    for (let s = 1; s <= 4; s++) {
-      expect(levels[60 * s]).toBeGreaterThan(1.1 * levels[60 * (s - 1)]);
+    const level = (s: number) => levels[Math.round(60 * s)];
+    // Each quarter of its way louder than the last, and no hole in it.
+    for (let k = 1; k <= 3; k++) {
+      expect(level((k * touch) / 4)).toBeGreaterThan(1.1 * level(((k - 1) * touch) / 4));
     }
-    expect(levels.at(-1)).toBeLessThan(levels[4 * 60]);
+    for (let s = 1; s < open; s += 0.25) {
+      expect(level(s + 0.25)).toBeGreaterThan(0.6 * level(s));
+    }
+    expect(level(open + 2)).toBeLessThan(level(touch - 0.5));
     expect(heard(SOUND.CAVES_LAND)).toHaveLength(1);
     expect(heard(SOUND.CAVES_RAMP)).toHaveLength(1);
+    expect(Math.abs(COMES.ramp.at + SHUT / COMES.ramp.rate - open)).toBeLessThan(0.1);
   });
 
   it('finds the ship standing when the call was before the page', () => {
     for (let i = 0; i < 600; i++) {
-      frame({ eye: [67, 36, 53], now: called(10) });
+      frame({ eye: [67, 36, 53], now: called(LANDS.done) });
     }
     expect(heard(SOUND.CAVES_LAND)).toHaveLength(0);
   });

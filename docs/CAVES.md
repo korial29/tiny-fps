@@ -318,12 +318,20 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Nothing of it is heard before the last guard is down (the user, 2026-12-29: the guards first, then the ship); then it comes down
-  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
+  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet, its ramp's catch and the ramp heard home follow `LANDS`, however long the landing takes, its load gusting on the way (`COMES.gusts`), then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who
   begs him to hurry out of there (the user, 2026-12-29): Kokoro's `af_sarah`, which nobody else speaks with, quick, high,
   her voice shaking, gasping between phrases (`panicked()`).
+- The pilot at the ramp (the user, 2026-12-30: "the voice of the pilot who presses you to get in, panicked"):
+  `src/client/caves/pilot.ts`, called from `createCall()`; `RadioCall.pilot` has who, a drawn face (`look`) and the lines. The
+  first as the ramp starts down (`LANDS.ramp`), two shorter, more frantic, 6.5 s apart (`PRESS` in `pilot.data.ts`), then
+  nothing; each once a match, held back while he is down, none for a page that joins late, cut as he boards. Reyes for the
+  Terrans; Skarde, a Krigare who roars out of fear, and Shiori, a Hyoko whose composure cracks, for the others, voices nobody
+  else has (`scripts/pilot.py`; the words are `PRESS` in `demo/conquest/caves/words.ts`). One sprite a faction
+  (`src/client/voice/pilot/`), fetched as the level loads. By the ramp they are 11 dB over the engines past 300 Hz, so the
+  engines are not lowered.
 - The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
   wants you dead." from 3.7 s, his face on the screen, to 7.6 s, the same for every faction. A bareheaded man of 55 to 60, cold
   and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd"): Kokoro's

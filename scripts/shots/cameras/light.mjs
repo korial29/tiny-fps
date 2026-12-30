@@ -89,13 +89,13 @@ export const lightSeraphGen = scene(
   },
   { seed: 1 },
 );
-/** A generated Tranquility (seed 1), its own sun through the portholes of red's hall, a foe 6 m ahead among the beams. */
+/** A generated Tranquility (seed 1), whose sun stands in the west: red's hall, a foe among the beams, and its second module. */
 export const lightMoonGen = scene(
   'tranquility',
-  [90, 0, 243],
+  [66.5, 0, 247.5],
   {
-    beams_across: free([87, 1.7, 248.5], [90, 2.6, 240], 85),
-    beams_module: free([112.2, 1.7, 228.8], [124, 1.6, 224.5], 85),
+    beams_west: free([73, 1.7, 251], [64, 2.4, 244.5], 85),
+    beams_lab: free([108.6, 1.7, 203], [97, 1.6, 198.5], 85),
   },
   { seed: 1, park: true },
 );

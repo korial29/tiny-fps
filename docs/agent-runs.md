@@ -159,3 +159,4 @@ shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
 | 2026-12-30 | Guards' helmet: three shapes proposed, the pick finished (beak, cheekbones, grilles, low crown), the user's remarks taken during the run | same sculptor resumed | Opus 5.6 / medium | not measured | not timed | 10 | pending |
 | 2026-12-30 | Guards' laser halberd: gunmetal staff, gold emitter, blood red energy (violet at first) | same sculptor resumed | Opus 5.6 / medium | not measured | not timed | 6 | pending |
 | 2026-12-30 | Guards' chief bareheaded: face, scar, dead eye, long white hair; one helmet for his men | same sculptor resumed, compacted twice | Opus 5.6 / medium | not measured | not timed | 11 | pending |
+| 2026-12-30 | Guards' chief speaks his line (paused for a new voice), then the evac ship's slower landing, three ships | animator | Opus 5.6 / medium | not measured | not timed | 1 + 3 | pending |

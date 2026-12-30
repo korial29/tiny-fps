@@ -133,7 +133,8 @@ export const spawn = (
     // The Hunter too starts with his blades alone: he finds the rest on the racks (gun.ts step()).
     blade: !!kit.katana,
     wield: !!kit.katana,
-    halberd: kit.halberd,
+    // Left out of everyone else's, as a snapshot leaves it.
+    ...(kit.halberd && { halberd: true }),
   };
   // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
   if (caves) {

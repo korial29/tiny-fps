@@ -422,7 +422,8 @@ const LAZY = {
   // over master's 38,762 B, 40,913 B measured locally, room left for CI's 300 B; raised under 3 KB
   // without asking, the user's rule of 2026-12-10, 2026-12-23). Before 39,168 B.
   // 41,728 B: what the chunk shares with Kazehime's nave; 41,216 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
-  tranquility: 41_728,
+  // 43,008 B: the sun through the bases' portholes (moonbase/sunbeams.ts); +1,159 B over ecd827035's 41,465 B, 42,624 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-30.
+  tranquility: 43_008,
   // 39,424 B: Tranquility's open tactics maps (client/moonscape/open/), loaded on them alone (38,925 B
   // measured locally; the user, 2026-12-22).
   // 40,704 B: its regolith's own shader at eye height (moonscape/open/shader.ts), 1.4 KB: 40,306 B

@@ -89,6 +89,16 @@ export const lightSeraphGen = scene(
   },
   { seed: 1 },
 );
+/** A generated Tranquility (seed 1), its own sun through the portholes of red's hall, a foe 6 m ahead among the beams. */
+export const lightMoonGen = scene(
+  'tranquility',
+  [90, 0, 243],
+  {
+    beams_across: free([87, 1.7, 248.5], [90, 2.6, 240], 85),
+    beams_module: free([112.2, 1.7, 228.8], [124, 1.6, 224.5], 85),
+  },
+  { seed: 1, park: true },
+);
 /** Landfall's path as `shafts` sees it, a foe 10 m ahead in the beams: he must read as well as without them. */
 export const lightFoe = scene('landfall', [101.7, 6, 188.4], {
   shafts: free([112, 4.9, 187.5], [90, 10, 196]),

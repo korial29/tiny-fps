@@ -24,6 +24,15 @@ export default {
     over: { ...free([6.6, 10.6, -46], [17, 16, -46]), scene: { kind: 'ceiling', own: true } },
     // `threat`, the Dictator's guards, from its own cameras; the eye here is where he comes out.
     threat: { ...free([72, 36.6, 52.5], [81, 36.5, 53]), scene: { kind: 'threat', own: true } },
+    // Him stopped at either end of the opening (2026-12-30).
+    'threat-north': {
+      ...free([72, 36.6, 49], [81, 36.5, 53]),
+      scene: { kind: 'threat', own: true },
+    },
+    'threat-south': {
+      ...free([72, 36.6, 58], [81, 36.5, 53]),
+      scene: { kind: 'threat', own: true },
+    },
     // The same guards seen from 15 m ahead of their chief, two of his men by him: as a player does, and through a scope.
     chief15: { ...free([66, 36.6, 52.6], [81, 36, 53], 75), scene: { kind: 'threat' } },
     chief15zoom: { ...free([66, 36.6, 52.6], [81, 36, 53], 26), scene: { kind: 'threat' } },

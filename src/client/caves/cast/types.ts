@@ -33,6 +33,8 @@ export interface Act {
   draw(show: Show): void;
   /** A cinematic's own camera, `me` standing where it stopped him. */
   view?(t: number, me?: PlayerState): View;
+  /** Has the room's own bodies play it, `others` as the frame draws them, before they are posed: seen by `me`. */
+  direct?(t: number, others: readonly PlayerState[], me?: PlayerState): void;
   /** A light of its own at `t`, for who is far from it to find it by. */
   light?(t: number): Light | undefined;
   /** Himself, seen from outside by its camera, as he is but for where it has him: drawn while it gives one. */

@@ -17,13 +17,16 @@ import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
 import { createGrit } from './grit';
 import { castOf } from './cast';
+import { createRest } from './cast/threat';
+import { setParts } from '../guards/stage';
 import type { Act, Show } from './cast/types';
 
 /** What a scene changes of the frame before it is drawn. */
 export type Eye = Pick<
   Frame,
   'dt' | 'me' | 'pov' | 'view' | 'pitch' | 'lens' | 'k' | 'third' | 'spy'
->;
+> &
+  Partial<Pick<Frame, 'visible'>>;
 
 export interface Stage {
   /** The keys the next step sends: `keys`, or in a cinematic nothing but a press of any key, as USE's. The look is held meanwhile. */
@@ -60,6 +63,7 @@ export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
   const grit = createGrit();
+  const rest = createRest(caves.def.scenes.find(s => s.kind === 'threat'));
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
@@ -89,6 +93,7 @@ export const createStage = (caves: CavesState): Stage => {
     look(fr, now, world) {
       tellDuel(now?.chief, fr.dt);
       const scene = now && caves.def.scenes[now.scene];
+      rest(now, scene?.kind === 'threat', fr.visible ?? []);
       if (!scene) {
         if (on) {
           on = undefined;
@@ -120,6 +125,7 @@ export const createStage = (caves: CavesState): Stage => {
       const { act, t } = on;
       const me = act.view && fr.me && stilled(fr.me, world);
       const view = act.view?.(t, me);
+      act.direct?.(t, fr.visible ?? [], me);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
@@ -159,6 +165,7 @@ export const createStage = (caves: CavesState): Stage => {
     destroy() {
       ac.abort();
       black.remove();
+      setParts();
       tellDuel(undefined, 0);
     },
   };

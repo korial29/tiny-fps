@@ -30,6 +30,7 @@ import { lies } from './drop';
 import { halberd, inFist, inHand, spent } from './halberd';
 import { helmet } from './helmet';
 import { light, powerAt } from './laser/lit';
+import { partOf } from './stage';
 import {
   bracer,
   elbow,
@@ -191,8 +192,9 @@ const draw = (d: Dress, sink: number): void => {
       : b?.loose && lies(b.loose, Math.max(0, sink - 0.2));
   if (where) {
     const [at, q] = where;
-    // Let go of, it fails; in his hands again, it is lit.
-    const power = told || poled(r.p) || !b?.loose ? 1 : powerAt(b.loose.t);
+    // Let go of, it fails; in his hands again, it is lit, unless a scene has him put it out.
+    const power =
+      told || poled(r.p) || !b?.loose ? (partOf(r.p.id)?.power ?? 1) : powerAt(b.loose.t);
     const key = POLES[+(power < LASER.seams)];
     rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.

@@ -117,25 +117,19 @@ export const LATCHED = {
   up: { late: 2.7, db: 7, rate: 0.85 },
 };
 
-/** `threat`: the guards by their place in the cast's WAYS (cast/threat.data.ts), their chief first. */
+/** `threat`: the guards by their place in the room's order (cast/threat.ts PLACES), their chief first. */
 export const CHIEF = 0;
 /**
- * Their run in: each footfall by the ground gone over, `step` m and `more` for each m/s, a boot and the plates it shakes; no
- * two alike (`stray`, of the pitch). The chief's are heavier. Then the rifles brought to bear, one after the other as
- * the player is seen before them: [seconds after it, whose, dB, speed].
+ * The chief's halberd as its butt strikes the ground; then each man coming on guard, by the lift and the fall of his point: his
+ * plates as he lifts it, a foot set and the plates it shakes as it stops. No two alike (`stray`, of the pitch).
  */
-export const MARCH = {
-  step: 0.6,
-  more: 0.2,
-  boot: { db: 5, rate: 0.8, chief: 2 },
-  plates: { late: 0.03, db: 0, rate: 1.3 },
-  stray: 0.07,
+export const STAMPED = { butt: { db: 9, rate: 0.92 }, plates: { late: 0.04, db: 3, rate: 1.1 } };
+export const GUARDED = {
+  lift: { late: 0.06, db: 1, rate: 1.2 },
+  foot: { early: 0.09, db: 5, rate: 0.85 },
+  stop: { late: 0.02, db: 4, rate: 1.05 },
+  stray: 0.09,
 };
-export const AIMED = [
-  [0, 1, -7, 0.92],
-  [0.13, 2, -8, 1.03],
-  [0.3, CHIEF, -5, 0.84],
-] as const;
 /**
  * The chief's words (voice/guard/): once his face fills the screen, over 0.4 s before the scene is. `tall` m over his feet; the
  * level (the user, 2026-12-30: "not loud enough") has him 4 dB over the Terran mentor in the briefings, 6 dB at 1 to 4 kHz, where

@@ -1,13 +1,38 @@
-// What the guards do with their halberds as they bar the way (caves/cast/threat.ts), by the seconds since each stops: over
-// their guard, which they are back in before the fight takes them on.
+// What the guards do with their halberds as they bar the way (caves/cast/threat.ts), over their guard: at rest
+// until he is before them, then on it, which they are back in before the fight takes them on.
 import { STAND } from './carry';
 import type { Keys, Moment } from './moment';
 
 const guard = (m: Partial<Moment>): Moment => ({ ...STAND, ...m });
 
-/** Their chief: he sweeps his point down at the player, holds it there, jabs it at him twice, no two alike, leans in on "dead", and settles. */
-export const THREAT: Keys = [
-  [0, STAND],
+/** At rest, before he comes and as the scene starts: the halberd over the right shoulder; upright, its butt by the right foot. */
+export const SHOULDERED = guard({
+  hips: [0.01, -0.03, -0.01],
+  pelvis: [10, 1, 1],
+  spine: [5, 5, 1],
+  chest: [7, 3, 1],
+  head: [2, 1, -2],
+  at: [0.167, 0.09, 0.44],
+  way: [-66, 34],
+  grip: [1.039, 0.628],
+  edge: [-20],
+  fists: [74.5, -4.8],
+});
+export const GROUNDED = guard({
+  hips: [0.02, -0.02, -0.01],
+  pelvis: [-1.6, 9, 2.5],
+  spine: [4, 2, 1],
+  chest: [-25.6, -2, -1.4],
+  head: [-1, 2, 2],
+  at: [0.229, 0.111, 0.263],
+  way: [-70.4, 80.3],
+  grip: [1.353, 1.148],
+  edge: [95.7],
+  fists: [17.7, 4.1],
+});
+
+/** Their chief as he speaks, seconds from SPEAKS_AT: he sweeps his point down at the player, holds it there, jabs it at him twice, no two alike, leans in on "dead", and settles. */
+const SPEECH: Keys = [
   [
     0.32,
     guard({
@@ -180,84 +205,158 @@ export const THREAT: Keys = [
   [5.4, STAND],
 ];
 
-/** His men: each brings his point down as he stops, and shifts his feet under it. */
-export const LEVEL: Keys = [
-  [0, STAND],
+/** At rest, but by so much. */
+const ground = (by: Partial<Moment>): Moment => ({
+  ...GROUNDED,
+  ...Object.fromEntries(
+    Object.entries(by).map(([part, v]) => [
+      part,
+      GROUNDED[part as keyof Moment].map((n, i) => n + v[i]),
+    ]),
+  ),
+});
+/** When his point starts down at the player, as his face comes on the screen. */
+const SPEAKS_AT = 3.55;
+/** When he strikes the ground with his halberd's butt: his men come on guard at it. */
+export const STAMP = 0.52;
+/** The whole of him, seconds from the scene's start: he strikes the ground, takes the player's measure, and speaks. */
+export const THREAT: Keys = [
+  [0, GROUNDED],
   [
-    0.35,
-    guard({
-      hips: [-0.03, -0.1, -0.05],
-      pelvis: [20, -1, 1],
-      chest: [5, -1, 2],
-      left: [-0.07, -0.2, 0, 33, -4],
-      at: [0.047, 0.024, 0.473],
-      way: [-36.2, 26.9],
-      grip: [1.107, 0.559],
-      fists: [54.2, -15.1],
+    0.3,
+    ground({
+      hips: [-0.01, 0.015, -0.01],
+      chest: [-1, -3, 1],
+      head: [-1, 2, -1],
+      at: [0, 0.075, 0.01],
     }),
   ],
   [
-    0.85,
-    guard({
-      hips: [0, -0.12, 0.03],
-      pelvis: [24, 7, 0],
-      chest: [8, 8, 3],
-      head: [-2, 8, -3],
-      at: [-0.036, -0.096, 0.489],
-      way: [-21.3, 10.7],
-      grip: [1.108, 0.517],
-      fists: [36.5, -12.1],
-    }),
+    STAMP,
+    ground({ hips: [0.01, -0.035, 0.02], chest: [1, 3, 1], head: [2, 2, 0], at: [0, 0.015, 0] }),
   ],
+  [0.86, ground({ hips: [0, -0.01, 0.01], chest: [0, 1, 0], head: [1, -1, 2] })],
   [
-    1.7,
-    guard({
-      hips: [-0.02, -0.09, 0],
-      head: [2, 4, 4],
-      at: [-0.043, -0.08, 0.504],
-      way: [-25.5, 14.1],
-      grip: [1.092, 0.524],
-      fists: [41.8, -5.1],
+    1.75,
+    ground({
+      hips: [-0.035, -0.015, 0.02],
+      pelvis: [4, 0, -3],
+      chest: [2, 1, 2],
+      head: [3, 3, -7],
     }),
   ],
   [
     2.75,
-    guard({
-      hips: [0.01, -0.11, 0.04],
-      pelvis: [22, 5, 2],
-      chest: [7, 6, 1],
-      head: [-1, 7, -1],
-      at: [-0.03, -0.09, 0.485],
-      way: [-23.2, 11.9],
-      grip: [1.1, 0.515],
-      fists: [38.6, -9.4],
-    }),
+    ground({ hips: [-0.02, -0.03, 0.035], pelvis: [6, 1, -2], chest: [4, 3, 1], head: [0, 6, -4] }),
   ],
-  [
-    4.05,
-    guard({
-      hips: [-0.01, -0.1, -0.02],
-      pelvis: [25, 3, 0],
-      chest: [6, 5, 3],
-      head: [1, 5, 2],
-      at: [-0.04, -0.084, 0.498],
-      way: [-24.6, 13.3],
-      grip: [1.097, 0.521],
-      fists: [40.7, -6.8],
-    }),
-  ],
-  [
-    4.9,
-    guard({
-      hips: [0, -0.12, 0.05],
-      pelvis: [21, 6, 1],
-      chest: [8, 7, 2],
-      head: [-2, 8, -2],
-      at: [-0.026, -0.093, 0.49],
-      way: [-22.4, 10.9],
-      grip: [1.104, 0.516],
-      fists: [37.4, -10.6],
-    }),
-  ],
-  [5.6, STAND],
+  ...SPEECH.map(([t, m]) => [SPEAKS_AT + t, m] as const),
 ];
+
+/** His men on guard, in the order they go through them: the point past where it stops, then held, the weight never twice the same. */
+const HELD: readonly Moment[] = [
+  guard({
+    hips: [0, -0.12, 0.03],
+    pelvis: [24, 7, 0],
+    chest: [8, 8, 3],
+    head: [-2, 8, -3],
+    at: [-0.036, -0.096, 0.489],
+    way: [-21.3, 10.7],
+    grip: [1.108, 0.517],
+    fists: [36.5, -12.1],
+  }),
+  guard({
+    hips: [-0.02, -0.09, 0],
+    head: [2, 4, 4],
+    at: [-0.043, -0.08, 0.504],
+    way: [-25.5, 14.1],
+    grip: [1.092, 0.524],
+    fists: [41.8, -5.1],
+  }),
+  guard({
+    hips: [0.01, -0.11, 0.04],
+    pelvis: [22, 5, 2],
+    chest: [7, 6, 1],
+    head: [-1, 7, -1],
+    at: [-0.03, -0.09, 0.485],
+    way: [-23.2, 11.9],
+    grip: [1.1, 0.515],
+    fists: [38.6, -9.4],
+  }),
+  guard({
+    hips: [-0.01, -0.1, -0.02],
+    pelvis: [25, 3, 0],
+    chest: [6, 5, 3],
+    head: [1, 5, 2],
+    at: [-0.04, -0.084, 0.498],
+    way: [-24.6, 13.3],
+    grip: [1.097, 0.521],
+    fists: [40.7, -6.8],
+  }),
+  guard({
+    hips: [0, -0.12, 0.05],
+    pelvis: [21, 6, 1],
+    chest: [8, 7, 2],
+    head: [-2, 8, -2],
+    at: [-0.026, -0.093, 0.49],
+    way: [-22.4, 10.9],
+    grip: [1.104, 0.516],
+    fists: [37.4, -10.6],
+  }),
+];
+/** As the halberd is lifted off the shoulder, or off the ground, before it comes down. */
+const LIFTED = guard({
+  hips: [-0.04, -0.03, -0.07],
+  pelvis: [15, -2, 1],
+  chest: [4, -3, 2],
+  head: [2, -2, 2],
+  left: [-0.07, -0.2, 0, 33, -4],
+  at: [0.11, 0.08, 0.42],
+  way: [-54, 38],
+  grip: [1.08, 0.7],
+  edge: [-8],
+  fists: [62, 15],
+});
+
+/**
+ * His men, in the room's order: how each stands at rest, when he comes on guard (seconds into the scene), how long the lift and
+ * the fall of his point take, the pose of HELD he goes on from, and the seconds he keeps each.
+ */
+export const MEN: readonly {
+  rest: Moment;
+  from: number;
+  lift: number;
+  fall: number;
+  held: number;
+  keep: readonly number[];
+}[] = [
+  { rest: SHOULDERED, from: 0.7, lift: 0.3, fall: 0.42, held: 0, keep: [0.8, 1.3, 1.7, 1.1, 1.45] },
+  { rest: GROUNDED, from: 0.92, lift: 0.36, fall: 0.5, held: 2, keep: [1, 1.6, 1.2, 1.5] },
+  { rest: GROUNDED, from: 1.62, lift: 0.4, fall: 0.46, held: 1, keep: [1.4, 1.1, 1.8, 0.9] },
+  { rest: SHOULDERED, from: 1.2, lift: 0.26, fall: 0.55, held: 3, keep: [0.9, 1.7, 1.3, 1.6] },
+  { rest: SHOULDERED, from: 1.95, lift: 0.34, fall: 0.38, held: 4, keep: [1.2, 1.5, 1, 1.4] },
+];
+/** When each is back in his guard as the fight has it, seconds into the scene. */
+const DONE = 8.75;
+/** The whole of each, seconds from the scene's start. */
+export const COMES_ON: readonly Keys[] = MEN.map(({ rest, from, lift, fall, held, keep }) => {
+  const keys: [number, Moment][] = [
+    [0, rest],
+    [from, rest],
+    [from + lift, LIFTED],
+  ];
+  let t = from + lift + fall;
+  keep.forEach((secs, i) => {
+    keys.push([t, HELD[(held + i) % HELD.length]]);
+    t += secs;
+  });
+  return [...keys.filter(([at]) => at < DONE - 0.4), [DONE, STAND]];
+});
+/** A blade as it lights, seconds from the lift: how much of its light it has. */
+export const LIGHTS = [
+  [0, 0],
+  [0.05, 0.55],
+  [0.1, 0.12],
+  [0.19, 0.8],
+  [0.25, 0.5],
+  [0.46, 1],
+] as const;

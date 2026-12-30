@@ -100,7 +100,7 @@ describe("a guard's halberd as drawn", () => {
 describe('the guards bar his way', () => {
   afterAll(() => castKin([]));
 
-  it('with their halberds, within what a man can do, and end on guard as the fight takes them on', () => {
+  it('from rest, within what a man can do, and end on guard as the fight takes them on', () => {
     castKin(KIN);
     const book = new Map<number, Runner>();
     const last = new Map<number, Vec3[]>();
@@ -118,7 +118,7 @@ describe('the guards bar his way', () => {
         for (const v of anatomy(s, HUMAN)) {
           bad.add(`${v.joint} ${v.dof}`);
         }
-        low = Math.max(low, i > 240 ? 1.6 - reached(r).point[1] : 0);
+        low = Math.max(low, i > 200 ? 1.6 - reached(r).point[1] : 0);
       }
     }
     expect(most).toBeLessThan(0.3);

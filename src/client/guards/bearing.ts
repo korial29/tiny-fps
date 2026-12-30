@@ -31,6 +31,7 @@ import { fallOn, letGo } from './drop';
 import type { Dropped } from './drop';
 import { AT, N, PART_OF, along, flat, trackOf } from './keys';
 import type { Track } from './keys';
+import { partOf } from './stage';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 
@@ -50,7 +51,7 @@ export interface Bearing {
   /** How much he carries it as on the move, and how much his feet are the gait's; each stride's phase is the gait's. */
   run: number;
   feet: number;
-  /** What a scene has him do (caves/cast/threat.ts), over his guard: its way, and when in it. */
+  /** What a scene has him do (stage.ts), over his guard: its way, and when in it. */
   act?: { track: Track; at: number };
   /** Where the halberd is, from its butt, as last posed, and the frame before. */
   at: Vec3;
@@ -176,9 +177,15 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
   b.feet += (clamp(speed / PACED.feet) - b.feet) * (1 - Math.exp(-4 * SETTLES * dt));
   const was = b.blow;
   const thrown = p.stun > b.stun;
+  const part = partOf(p.id);
   b.stun = p.stun;
   [b.since, b.open] = [b.since + dt, b.open + dt];
-  if ((was && !r.pole && phaseOf(was) < 0.9) || thrown || (r.pole && was?.kind !== r.pole.kind)) {
+  if (
+    (b.act && !part) ||
+    (was && !r.pole && phaseOf(was) < 0.9) ||
+    thrown ||
+    (r.pole && was?.kind !== r.pole.kind)
+  ) {
     // Broken off, he goes on from where he was.
     const last = over(b, p.id);
     b.left = b.left.map((v, j) => last[j] + v * (1 - ease((b.since - dt) / BROKEN)));
@@ -187,6 +194,10 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
     b.hard = thrown ? (was ? 1 : SHOCKED) : b.hard;
   }
   b.blow = r.pole;
+  if (part || b.act) {
+    b.act = part && { track: part.track, at: part.at };
+    [r.watch, r.acted] = [part?.watch, part?.acted];
+  }
   b.n += +(!!r.pole && !was);
   carry(b, 40 + 17 * p.id, r.t, r.gait.phase);
   const lays = over(b, p.id);

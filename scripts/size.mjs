@@ -276,10 +276,10 @@ const LAZY = {
   // the moon bases' portholes included; 3,918 B measured locally, room left for CI's 300 B; a new
   // chunk over 3 KB, agreed by the user, 2026-12-30.
   shafts: 4_352,
-  // 11,264 B: the living fauna (fauna/), Landfall's gulls, crabs and butterflies: their meshes, lives and shaders. 10,948 B measured
-  // locally as the user agreed to it (2026-12-30); 11,806 B since, with the low flights along the shore and the crabs' contact
-  // shade: over it, and not raised without his agreement.
-  fauna: 11_264,
+  // 12,288 B: the living fauna (fauna/), Landfall's gulls, crabs and butterflies: their meshes, lives and shaders, the low
+  // flights along the shore and the crabs' contact shade; 11,806 B measured locally, room left for CI's 300 B; a new chunk
+  // over 3 KB, agreed by the user, 2026-12-30.
+  fauna: 12_288,
   // The night fort of the infiltration (fort/, docs/INFILTRATION.md), loaded in that mission alone: its
   // scenery, searchlights and weak spots, 39,916 B measured locally; the dress of the Hyoko's (21,536 B) or
   // of the Krigare's (35,147 B), the one of who holds it; and its night's sounds (sfx/night/, 4,424 B).

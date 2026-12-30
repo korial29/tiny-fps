@@ -43,7 +43,7 @@ const CARRIED: Record<ClassKey, Record<string, (p: PlayerState) => boolean>> = {
     pistol: p => p.side! > 0 && p.sideMag! > 0,
     harpoon: p => p.ammo > 0,
     disc: p => p.rifle === 0,
-    laser: p => p.flak! > 0 && p.shells! > 0,
+    laser: p => p.flak! > 0,
     cannon: p => p.rail === 0 && p.cap! > 0,
   },
   xeno: {},
@@ -59,7 +59,7 @@ const ROLES: [number, ClassKey][] = [
 describe('the ranks', () => {
   it('gives the Hunter his wrist laser at rank 2 in the harpoon’s place, its squads as before (2026-12-30)', () => {
     const p = at(ROLE.HUNTER, 2);
-    expect([p.flak, p.shells, p.ammo]).toEqual([120, 3, -1]);
+    expect([p.flak, p.shells, p.ammo]).toEqual([120, 0, -1]);
     const kit = kitOf(ROLE.HUNTER, CITY, 2);
     expect(fitting(kit, p, 20, 0, false).map(a => a.keys)).toEqual([FLAK]);
     expect(weaponsOf('hunter', 5)).not.toContain('harpoon');

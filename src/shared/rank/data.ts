@@ -72,6 +72,13 @@ export const UNLOCKS = {
 } as const;
 
 /**
+ * The rank the rockets of the Hunter's wrist laser come at in a ranked room, his cannon's (the user,
+ * 2026-12-30: locked until then, in the caves too). His kit says it (Kit.laserRockets, kit.ts); a
+ * room without ranks and the tactics have them with the laser.
+ */
+export const LASER_ROCKETS_RANK = 7;
+
+/**
  * The ranks a tactics squad's weapons come by (src/shared/tactics/, conquest/offensive/): UNLOCKS but
  * for the Hunter's, which keep theirs from before the swap of 2026-12-30, so that the squads, tuned
  * on their duels, carry what they carried.

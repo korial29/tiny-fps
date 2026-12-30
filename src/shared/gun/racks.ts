@@ -3,7 +3,6 @@
 // of gun.ts as it was (a pure move). No DOM, no Node API.
 import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE, NADE_MAX, RACK_R } from '../constants/guns';
 import { FLAK_LOAD } from '../flak/constants';
-import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { rearm } from '../ninja/hook';
@@ -114,7 +113,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   }
   // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
   if (armed && kit.hunter && inRocket && !p.inRocket) {
-    [p.flak, p.shells] = [kit.flak, REPEATER_ROCKETS];
+    [p.flak, p.shells] = [kit.flak, kit.laserRockets];
   }
   p.inRocket = inRocket;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
@@ -128,7 +127,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
   p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
   p.shells = kit.hunter
-    ? Math.min(p.shells ?? 0, p.flak < 0 ? 0 : REPEATER_ROCKETS)
+    ? Math.min(p.shells ?? 0, p.flak < 0 ? 0 : (kit.laserRockets ?? 0))
     : Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
   p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
   p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ROCKET_TUBES);

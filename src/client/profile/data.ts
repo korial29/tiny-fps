@@ -124,6 +124,8 @@ export const WEAPON_NAMES: Record<string, Record<string, string>> = {
     harpoon: 'Harpoon rifle',
     disc: 'Disc',
     laser: 'Wrist laser',
+    // No weapon of its own: LASER_ROCKETS_RANK's row (panel.ts).
+    rockets: 'Laser rockets',
     cannon: 'Shoulder cannon',
   },
 };

@@ -3,7 +3,7 @@ import type { Vec3 } from '../mesh';
 import { voiceOf } from './events';
 import { frameCombat } from './frame/frame';
 import { createState } from './state';
-import type { CombatAudio, CombatBalls, CombatFx, CombatHud, CombatTracer } from './state';
+import type { Aim, CombatAudio, CombatBalls, CombatFx, CombatHud, CombatTracer } from './state';
 import { stepCombat } from './step';
 import type { Combat } from './types';
 
@@ -13,7 +13,7 @@ export const createCombat = (
   hud: CombatHud,
   fx: CombatFx,
   tracer: CombatTracer,
-  ctl: { pitch: number },
+  ctl: Aim,
   balls: CombatBalls,
   /** The muzzle of a runner's long gun as last drawn, from his feet (Renderer.muzzle()). */
   drawn?: (id: number) => Vec3 | undefined,
@@ -54,8 +54,8 @@ export const createCombat = (
     lock(at) {
       s.locked = at;
     },
-    step(a, b) {
-      stepCombat(s, a, b);
+    step(a, b, keys) {
+      stepCombat(s, a, b, keys);
     },
     frame(v, me, others, keys, dt, now = 0, back) {
       frameCombat(s, v, me, others, keys, dt, now, back);

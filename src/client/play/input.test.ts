@@ -124,17 +124,30 @@ describe('the weapon choice', () => {
     expect(chosen(GUN, player({ flak: -1 }), player({ flak: 24 }))).toBe(WEAPON.FLAK);
     // The ninja's sixth key is empty: it keeps his choice.
     expect(picked(BLADE, 'Digit6', true)).toBe(BLADE);
-    // The Hunter's is his wrist laser's, in the shotgun's place.
+    // The Hunter's wrist laser, in the shotgun's place, is on 3.
     const found = owned(player({ blade: true, ammo: -1, flak: 120 }), true, true);
     expect(found[WEAPON.FLAK]).toBe(true);
-    expect(picked(BLADE, 'Digit6', true, true)).toBe(WEAPON.FLAK);
+    expect(picked(BLADE, 'Digit3', true, true)).toBe(WEAPON.FLAK);
     expect(turned(BLADE, 1, found, true, true)).toBe(WEAPON.FLAK);
     expect(turned(BLADE, -1, found, true, true)).toBe(WEAPON.FLAK);
     const [was, now] = [-1, 120].map(flak => player({ blade: true, flak }));
     expect(chosen(BLADE, was, now, true, true)).toBe(WEAPON.FLAK);
   });
 
-  it('gives the Hunter his blades on 1, pistol on 2, harpoon on 3, cannon on 4 and disc on 5, the wheel in that order (the user, 2026-11-26)', () => {
+  it('gives the Hunter his wrist laser on 3 and his harpoon on 6, the wheel in that order (the user, 2026-12-30)', () => {
+    const order = [BLADE, WEAPON.SIDE, WEAPON.FLAK, RAIL, WEAPON.RIFLE, GUN];
+    for (const pad of ['Digit', 'Numpad']) {
+      expect([1, 2, 3, 4, 5, 6].map(n => picked(BLADE, `${pad}${n}`, true, true))).toEqual(order);
+    }
+    expect(picked(RAIL, 'Digit7', true, true)).toBe(RAIL);
+    // The wire's keys have not moved.
+    expect([WEAPON.FLAK, GUN].map(w => withWeapon(0, w))).toEqual([KEY.RAIL | KEY.RIFLE, 0]);
+    const all = owned(undefined, true, true);
+    expect(order.map(w => turned(w, 1, all, true, true))).toEqual([...order.slice(1), BLADE]);
+    expect(order.map(w => turned(w, -1, all, true, true))).toEqual([GUN, ...order.slice(0, 5)]);
+  });
+
+  it('gives a class with its own arsenal its five slots, the wheel in that order (the user, 2026-11-26)', () => {
     const SIDE = WEAPON.SIDE;
     const order = [BLADE, SIDE, GUN, RAIL, WEAPON.RIFLE];
     expect([0, 1, 2, 3, 4].map(i => slotted(i, true))).toEqual(order);

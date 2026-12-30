@@ -55,6 +55,12 @@ export type CombatTracer = Pick<
 export type CombatBalls = Pick<Balls, 'fire' | 'frame'> &
   Partial<Pick<Balls, 'flak' | 'volley' | 'bounced' | 'free'>>;
 
+/** What the combat reads and moves of the controls (Controls, play/input.ts). */
+export interface Aim {
+  pitch: number;
+  rocketless?: boolean;
+}
+
 /** The combat's dependencies (createCombat's arguments) and its state, made once per combat. */
 export interface CombatState {
   world: World;
@@ -62,7 +68,7 @@ export interface CombatState {
   hud: CombatHud;
   fx: CombatFx;
   tracer: CombatTracer;
-  ctl: { pitch: number };
+  ctl: Aim;
   balls: CombatBalls;
   /** Whether a player is a xeno. */
   beast: (id: number) => boolean;
@@ -137,7 +143,7 @@ export const createState = (
   hud: CombatHud,
   fx: CombatFx,
   tracer: CombatTracer,
-  ctl: { pitch: number },
+  ctl: Aim,
   balls: CombatBalls,
   drawn: ((id: number) => Vec3 | undefined) | undefined,
   voice: (id: number) => number,

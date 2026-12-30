@@ -36,7 +36,7 @@ export const simulate = (s: Match, now: number) => {
     if (follow && next) {
       [ctl.yaw, ctl.pitch] = [next.yaw, next.pitch];
     }
-    combat.step(was, next);
+    combat.step(was, next, keys);
     ctl.track(was, next);
     if (s.open && !follow) {
       ws.send(encodeInput(input));

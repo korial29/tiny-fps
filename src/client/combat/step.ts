@@ -5,9 +5,11 @@ import { lobbed } from '../../shared/plasma';
 import { rocketed } from '../../shared/repeater/rounds';
 import { ARROW, ARROW_FULL, SMOKE } from '../../shared/ninja/constants';
 import { smoking } from '../../shared/ninja/throw';
-import { CUT } from '../../shared/types';
+import { holstered } from '../../shared/gun/stow';
+import { CUT, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { BLOW } from '../../shared/constants/health';
+import { SOUND } from '../sfx/sounds';
 import { blowOf, clawSide } from '../gait/fists';
 import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
@@ -129,7 +131,11 @@ const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
 };
 
 /** One live step of the own player, its state before and after (Combat.step()). */
-export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
+export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState, keys = 0) => {
+  // G with the wrist laser whose rockets his rank locks (the user, 2026-12-30): the dry click.
+  if (b && keys & KEY.SPECIAL && s.ctl.rocketless && b.flaked && !b.down && !holstered(b)) {
+    s.audio.play(SOUND.DRY);
+  }
   const n = fired(a, b);
   if (b && s.ninja(b.id) && bombIn(b) && b.charge) {
     s.fx.heave(effortOf(b));

@@ -1,5 +1,5 @@
 // Test helper: the guards' chief in the small caves (caves.ts), his men with him or he alone.
-import type { Lair } from '../src/shared/caves/types';
+import type { Arena, Lair } from '../src/shared/caves/types';
 import { ROLE } from '../src/shared/kit';
 import type { Room } from '../src/shared/room';
 import type { Player } from '../src/shared/room/shared';
@@ -8,6 +8,8 @@ import type { PlayerState } from '../src/shared/types';
 import { ambush, caves, walk } from './caves';
 
 const at = (x: number, z: number): Lair => ({ at: [x, 1, z], yaw: 0, on: 'floor' });
+/** The ground they keep to in the small caves, its centre their chief's. */
+export const arena: Arena = { at: [0, 1, -8], r: [44, 41] };
 /** The three of the first lot north of him, their chief in the middle; `men` come with him, the rest later. */
 export const clearing = (role: number = ROLE.MARINE, lots = [3, 3]) => {
   const count = lots.reduce((a, b) => a + b, 0);
@@ -22,11 +24,7 @@ export const clearing = (role: number = ROLE.MARINE, lots = [3, 3]) => {
           lots,
           lairs: [at(0, 0), at(8, 0), at(-8, 0)],
           later: [at(40, 0), at(40, 4), at(40, 8)],
-          posts: [
-            [0, 1, -20],
-            [20, 1, 0],
-            [-20, 1, 0],
-          ],
+          arena,
         }),
       ],
     },

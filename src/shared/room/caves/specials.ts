@@ -4,6 +4,8 @@
 import { ringMeets } from '../../boss/dread/ring';
 import { keysFor, toward, turn } from '../../bot/geometry';
 import type { Intent } from '../../bot/types';
+import { outward, staysIn } from '../../caves/arena';
+import { KEEPS } from '../../caves/data';
 import { CRESCENT, EVERY, RING, SLAM, SPECIAL, WHIRL } from '../../caves/chief/data';
 import {
   RING_TICKS,
@@ -30,7 +32,8 @@ import type { PlayerState, Ring } from '../../types';
 import { hidden, ray } from '../../world';
 import { apart, sees, throwOff } from '../boss/body';
 import type { Player } from '../shared';
-import { hangsBack, opens, tellFend } from './ward';
+import { due } from './chief';
+import { hangsBack, opens, outside, tellFend } from './ward';
 
 /** Metres over the ground a ring and a crescent are stopped at: a rock as high shelters. */
 const LOW = 0.3;
@@ -191,7 +194,13 @@ const mind = (room: Room, p: Player): Intent | undefined => {
   const t = d.t + 1;
   if (d.act === SPECIAL.WHIRL) {
     const yaw = norm(plan.aim + plan.turned);
-    const on = t > WHIRL.warn && t <= WHIRL.warn + WHIRL.ticks;
+    // On the spot at the edge of his ground.
+    const { state, owner } = room.ctf.caves!;
+    const { arena } = state.def.ambushes[owner.get(p.info.id)!];
+    const on =
+      t > WHIRL.warn &&
+      t <= WHIRL.warn + WHIRL.ticks &&
+      (!arena || staysIn(arena, p.state, plan.way, 1, KEEPS.edge));
     return { keys: on ? keysFor(yaw, plan.way) : 0, yaw, pitch: 0 };
   }
   const leap = d.act === SPECIAL.SLAM ? t - SLAM.warn : Infinity;
@@ -234,11 +243,15 @@ export const fightOn = (room: Room, players: readonly Player[], man: Player): vo
     goes(room, d, p, man);
   } else {
     plan.struck ||= !!swing;
-    const due = room.ticks >= plan.next && (plan.struck || room.ticks >= plan.ended + EVERY.most);
+    const { arena } = caves.state.def.ambushes[caves.owner.get(p.info.id)!];
+    const late = room.ticks >= plan.next && room.ticks >= plan.ended + EVERY.most;
+    // From his place, and at one who is on his ground.
+    const placed = !arena || outward(arena, p.state) < KEEPS.home;
     // Not from a rock over him, whence no jump would clear the ring.
     const level = p.state.y < man.state.y + RING.h;
     if (
-      due &&
+      (late || (due(room) && placed)) &&
+      !outside(room, p, man) &&
       level &&
       !swing &&
       !stun &&

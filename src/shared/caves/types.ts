@@ -57,8 +57,20 @@ export interface Ambush {
   chief?: true;
   /** How many come at once, of `count`, each lot once those of the last are down, but for the chief. Absent: as many as the room has a place for. */
   lots?: number[];
-  /** Where the chief may stand while he hangs back (bot/halberd/chief/). */
-  posts?: Vec3[];
+  /** The ground they fight on and do not leave, their chief at its centre: what is done to them from outside does nothing (room/caves/ward.ts). */
+  arena?: Arena;
+}
+
+/** An open ground: its centre, and metres from there to its edge, east and west then north and south. */
+export interface Arena {
+  at: Vec3;
+  r: readonly [x: number, z: number];
+}
+
+/** A pack that lies on open ground, no body by it, and is back a while after it was taken (data.ts BACK_IN). */
+export interface Supply {
+  kind: 'ammo' | 'health';
+  at: Vec3;
 }
 
 /**
@@ -91,6 +103,8 @@ export interface CavesDef {
   /** One for each PART, in its order. */
   parts: PartDef[];
   finds: Find[];
+  /** Those of a fight, which come back; SUPPLIES_MOST at most (protocol/caves.ts). */
+  supplies?: Supply[];
   ambushes: Ambush[];
   scenes: SceneDef[];
   /** The eggs across the nest's way out. Absent in the tests' caves. */

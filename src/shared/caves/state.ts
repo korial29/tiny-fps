@@ -18,6 +18,8 @@ export interface CavesWire {
   found: number;
   /** The packs taken this life: a bit for each of CavesDef.finds, by its place. */
   taken: number;
+  /** The ticks before each of CavesDef.supplies is there again, in its order: 0, it is. */
+  gone: readonly number[];
   /** The ambushes over: a bit for each of CavesDef.ambushes, by its place. */
   done: number;
   /** The health each egg of CavesDef.wall has lost, in its order: BLOWS.egg (weak/data.ts), it is gone. None without a wall. */
@@ -36,7 +38,9 @@ export interface CavesWire {
   chief?: Duel;
 }
 
-export interface CavesState extends Omit<CavesWire, 'eggs' | 'chief'> {
+export interface CavesState extends Omit<CavesWire, 'eggs' | 'chief' | 'gone'> {
+  /** Its own: his steps count it down (step.ts). */
+  gone: number[];
   readonly def: CavesDef;
   /** The eggs of CavesDef.wall as the world has them (World.weak). */
   readonly wall: readonly WeakState[];
@@ -54,6 +58,7 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
     part: PART.PIT,
     found: 0,
     taken: 0,
+    gone: (def.caves.supplies ?? []).map(() => 0),
     done: 0,
     called: false,
     came: 0,
@@ -70,8 +75,10 @@ export const takeCaves = (
   wire: Omit<CavesWire, 'eggs' | 'chief'> | undefined,
 ): void => {
   if (s && wire) {
+    // A copy: his page's steps over again count it down.
+    const gone = [...wire.gone];
     const { part, found, taken, done, called, came, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, called, came, scene, t, diver, dive });
+    Object.assign(s, { part, found, taken, gone, done, called, came, scene, t, diver, dive });
   }
 };
 

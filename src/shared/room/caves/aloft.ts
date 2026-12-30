@@ -4,23 +4,24 @@ import type { Sight } from '../../bot/types';
 import { ALOFT } from '../../caves/data';
 import type { Room } from '../../room';
 import { XENOS } from '../../survival';
+import { isGuard } from '../../survival/crawler/kits';
 import { NOBODY } from '../../types';
 import type { Player } from '../shared';
-import { chiefSight } from './chief';
+import { guardSight } from './chief';
 
 /** A xenomorph of the brood, up: the crawlers, the zombies and the guards keep to the floor. */
 const climber = (p: Player): boolean =>
   !!p.bot && p.info.team === XENOS && !p.state.down && !p.grave && !p.info.kind;
 
-/** Sight.brood of `p`, or what the guards' chief is told, asked as each of the bots thinks: what those before it began this tick counts. */
+/** Sight.brood of `p`, or what a guard is told, asked as each of the bots thinks: what those before it began this tick counts. */
 export const broodSight = (
   room: Room,
   p: Player,
   players: readonly Player[],
-): Pick<Sight, 'brood' | 'chief' | 'order'> => {
+): Pick<Sight, 'brood' | 'chief' | 'order' | 'arena'> => {
   const { caves } = room.ctf;
-  if (caves && p.info.chief) {
-    return chiefSight(room, p, players);
+  if (caves && isGuard(p.info)) {
+    return guardSight(room, p, players);
   }
   if (!caves || !climber(p)) {
     return {};

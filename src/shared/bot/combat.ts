@@ -49,6 +49,8 @@ import {
   GUARD_EVERY,
   GUARD_HOLD,
 } from './constants';
+import { staysIn } from '../caves/arena';
+import { KEEPS } from '../caves/data';
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
@@ -83,6 +85,11 @@ export class BotCombat extends BotMove {
   /** A guard's halberd (bot/halberd/). */
   private readonly pole = new Halberdier();
   private readonly captain = new Captain();
+
+  /** Whether the guards' chief rests between two attacks: he goes back to his place (room/caves/chief.ts). */
+  public get spent(): boolean {
+    return this.captain.rested(this.ticks);
+  }
 
   /**
    * The weapon the bot takes in hand (the user, 2026-12-04), by how far the enemy it fights is: one
@@ -429,8 +436,11 @@ export class BotCombat extends BotMove {
       const way = toward(p.x, p.z, q.x, q.z);
       const seen = this.ticks - this.since > this.persona.react;
       const near = { d, off: turn(this.aim, way), t: this.ticks, ready: seen };
-      const clear = (back: boolean) =>
-        this.open(world, p, back ? norm(way + Math.PI) : way, back ? ASIDE : d - 1) === 'open';
+      // Nor off the ground he fights on (Ambush.arena).
+      const goes = (yaw: number, far: number) =>
+        this.open(world, p, yaw, far) === 'open' &&
+        (!s.arena || staysIn(s.arena, p, yaw, ASIDE, KEEPS.edge));
+      const clear = (back: boolean) => goes(back ? norm(way + Math.PI) : way, back ? ASIDE : d - 1);
       const rnd = () => this.rnd();
       const { held } = s.chief ?? {};
       const { hp, flow = Infinity } = s.kit;

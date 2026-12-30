@@ -2,7 +2,7 @@
 // alone: every other game's frame has none and keeps its bytes. The part (3 bits) over the weapons found
 // (2 bits) and whether the ship has called him (a bit), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
 // over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), the ticks since the ship's call (u16), what the eggs of the nest's wall have lost
-// (4 bits each, NO_EGG for none), then CAVES: no other section ends a frame with it at this length (the
+// (4 bits each, NO_EGG for none), the ticks before each supply is back (u16 each, NO_SUPPLY for none), then CAVES: no other section ends a frame with it at this length (the
 // infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes). While their chief
 // comes at him alone (caves/chief/), a bit beside the part says so and his bytes are before these (chief.ts).
 import type { CavesWire } from '../caves/state';
@@ -13,7 +13,12 @@ import type { Part } from '../caves/types';
 /** The eggs the bytes have room for, and the 4 bits of one there is not. */
 export const EGGS_MOST = 6;
 const NO_EGG = 15;
-export const SNAP_CAVES = 17 + EGGS_MOST / 2;
+/** The supplies they have room for (CavesDef.supplies), and what stands for one there is not. */
+export const SUPPLIES_MOST = 8;
+const NO_SUPPLY = 0xffff;
+/** Where the eggs' bytes and the supplies' are, from the section's start. */
+const [EGGS, SUPPLIES] = [16, 16 + EGGS_MOST / 2];
+export const SNAP_CAVES = SUPPLIES + 2 * SUPPLIES_MOST + 1;
 const CAVES = 0xff;
 /** In the first byte: the chief's come before. */
 const DUEL = 64;
@@ -46,7 +51,10 @@ export const writeCaves = (v: DataView, s: CavesWire): void => {
   v.setUint8(o + 13, s.dive);
   v.setUint16(o + 14, s.came);
   for (let k = 0; k < EGGS_MOST; k += 2) {
-    v.setUint8(o + 16 + k / 2, (s.eggs[k] ?? NO_EGG) | ((s.eggs[k + 1] ?? NO_EGG) << 4));
+    v.setUint8(o + EGGS + k / 2, (s.eggs[k] ?? NO_EGG) | ((s.eggs[k + 1] ?? NO_EGG) << 4));
+  }
+  for (let k = 0; k < SUPPLIES_MOST; k++) {
+    v.setUint16(o + SUPPLIES + 2 * k, s.gone[k] ?? NO_SUPPLY);
   }
   v.setUint8(o + SNAP_CAVES - 1, CAVES);
 };
@@ -76,8 +84,11 @@ export const readCaves = (v: DataView): CavesWire | null => {
     came: v.getUint16(o + 14),
     eggs: Array.from(
       { length: EGGS_MOST },
-      (_, k) => (v.getUint8(o + 16 + (k >> 1)) >> (k & 1 ? 4 : 0)) & 15,
+      (_, k) => (v.getUint8(o + EGGS + (k >> 1)) >> (k & 1 ? 4 : 0)) & 15,
     ).filter(n => n !== NO_EGG),
+    gone: Array.from({ length: SUPPLIES_MOST }, (_, k) => v.getUint16(o + SUPPLIES + 2 * k)).filter(
+      n => n !== NO_SUPPLY,
+    ),
     ...(chief && { chief }),
   };
 };

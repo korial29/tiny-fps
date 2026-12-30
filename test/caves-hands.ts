@@ -93,6 +93,8 @@ export class Hands {
   /** The guards' chief's special attacks, as they are on the screen: caves-run.ts tells. */
   public duel?: Duel;
   private readonly dodges: Dodges;
+  /** Whether he goes on by his way in a fight, shooting as he goes: for a pack he needs, or onto the ground of the fight. */
+  public errand = false;
 
   public constructor(seed: number) {
     this.feet = new Feet(1000 + seed, 3);
@@ -181,7 +183,16 @@ export class Hands {
         : (walk & ~(WAYS | SPRINT)) | (dir === undefined ? 0 : keysFor(yawed, norm(way.yaw + dir)));
       return { keys: keys | arm.keys, yaw: yawed, pitch: 0 };
     }
-    return this.fight(s, q, d, arm, yaw, pitch);
+    const dir = this.errand ? wayOf(walk) : undefined;
+    return this.fight(
+      s,
+      q,
+      d,
+      arm,
+      yaw,
+      pitch,
+      dir === undefined ? undefined : norm(way.yaw + dir),
+    );
   }
 
   private toward(yaw: number, to: number, free = false): number {
@@ -189,12 +200,20 @@ export class Hands {
     return free || Math.abs(off) <= TURN ? to : norm(yaw + Math.sign(off) * TURN);
   }
 
-  private fight(s: Sight, q: PlayerState, d: number, arm: Arm, yaw: number, pitch: number): Intent {
+  private fight(
+    s: Sight,
+    q: PlayerState,
+    d: number,
+    arm: Arm,
+    yaw: number,
+    pitch: number,
+    on?: number,
+  ): Intent {
     const p = s.me.state;
     const blade = arm.keys === BLADE || arm.far < REACH;
-    const on = this.ticks - this.since - REACT;
-    if (on % AIM.wander === 0) {
-      this.err(on < AIM.settles ? AIM.off : AIM.settled);
+    const since = this.ticks - this.since - REACT;
+    if (since % AIM.wander === 0) {
+      this.err(since < AIM.settles ? AIM.off : AIM.settled);
     }
     this.trail.push([q.x, q.y + middle(q), q.z]);
     if (this.trail.length > AIM.late) {
@@ -222,6 +241,11 @@ export class Hands {
       this.duck(s, q, d, look);
     if (out) {
       return { keys: keys | out, yaw: look, pitch: tilt };
+    }
+    if (on !== undefined) {
+      const near = !blade || d < REACH;
+      const pulls = near && ready && (arm.taps ? this.ticks % 12 < 6 : !blade || this.ticks & 1);
+      return { keys: keys | this.step(s, look, on) | (pulls ? FIRE : 0), yaw: look, pitch: tilt };
     }
     if (blade) {
       const wait = chief && this.dodges.waits(chief, q) && d < BIDE + 1;

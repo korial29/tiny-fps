@@ -44,6 +44,7 @@ import { createStage } from './scene';
 import { guard } from '../guards/draw';
 import { createLasers } from '../guards/laser/pass';
 import { createStand, readyShip } from './ship/stand';
+import { drawSupplies } from './supplies';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
 export const part = {
@@ -230,6 +231,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);
+      drawSupplies(out, def.caves!.supplies, eye, t, now, set);
       bubbles(out, eye, t);
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },

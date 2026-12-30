@@ -245,7 +245,7 @@ export const harming = {
     if (by && hp > 0 && squashed(this, foe)) {
       hp = Math.max(hp, foe.state.hp);
     }
-    // The guards' chief hangs back behind his men: his halberd turns it aside (room/caves/ward.ts).
+    // The guards' chief hangs back behind his men, or it comes from outside their ground: the halberd turns it aside (room/caves/ward.ts).
     if (turned(this, foe, by)) {
       return false;
     }

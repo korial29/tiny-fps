@@ -1,10 +1,10 @@
-// The chief of the guards with his halberd (docs/CAVES.md "The chief"; the user, 2026-12-30: he hangs back and sends his men,
-// then is the boss to beat last). His two attacks are his men's, their warnings as long: he chains them by cutting
+// The chief of the guards with his halberd (docs/CAVES.md "The chief"; the user, 2026-12-30: he sends his men, then is the
+// boss to beat last, at the centre of the plain). His two attacks are his men's, their warnings as long: he chains them by cutting
 // short what comes after the strike (Kit.flow). Pure but for his own plan. No DOM, no Node API.
 import { ATTACK, since } from '../../halberd';
 import { ATTACKS } from '../../halberd/data';
 import type { PlayerState } from '../../types';
-import { BACK, DASH, FIRE, FORWARD, HUNT_Y, RIGHT } from '../constants';
+import { BACK, FIRE, FORWARD, HUNT_Y, RIGHT } from '../constants';
 import type { Seen } from '../types';
 import { pick, taken } from '.';
 import { BOSS, HALT, ROOM, THRUSTS } from './data';
@@ -19,9 +19,14 @@ export class Captain {
   private feinted = false;
   private closes = false;
 
+  /** Whether he rests at tick `t`. */
+  public rested(t: number): boolean {
+    return t < this.rests;
+  }
+
   /**
-   * His keys at tick `t`, as Halberdier's: pressed alone, undefined to go on by his path. `held`: he hangs back, and only
-   * strikes who comes within his reach. `low`: he has lost half his health. `flow`: Kit.flow.
+   * His keys at tick `t`, as Halberdier's: pressed alone, undefined to go on by his path: to his place while he rests. `held`: he
+   * hangs back there, and only strikes who comes within his reach. `low`: he has lost half his health. `flow`: Kit.flow.
    */
   public keys(
     me: Seen,
@@ -67,13 +72,12 @@ export class Captain {
       this.left = held || rnd() >= share.chain ? 0 : low && rnd() < BOSS.third ? 2 : 1;
       return attack === ATTACK.SWING ? FIRE | RIGHT : FIRE;
     }
-    if (held) {
-      // His blow given, he leaps back out of it, then goes on by his way.
-      return resting && d < BOSS.shies && !p.dash && clear(true) ? BACK | DASH : undefined;
+    if (held || resting) {
+      return undefined;
     }
-    const stop = this.closes && !resting ? THRUSTS.near - HALT.swing : THRUSTS.far - HALT.thrust;
+    const stop = this.closes ? THRUSTS.near - HALT.swing : THRUSTS.far - HALT.thrust;
     if (d < stop) {
-      return resting && d < ROOM && clear(true) ? BACK : 0;
+      return 0;
     }
     return clear(false) ? FORWARD : undefined;
   }

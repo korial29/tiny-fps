@@ -26,6 +26,7 @@ const caves: CavesWire = {
   part: 5,
   found: 3,
   taken: 0x80000001,
+  gone: [0, 1319, 0, 2100, 0, 7],
   done: 0xffffffff,
   eggs: [7, 0, 3, 6, 1, 7],
   called: true,

@@ -45,10 +45,9 @@ export class Caves {
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
   public came = -ALOFT.GAP;
   /**
-   * The chief of the guards (room/caves/chief.ts, ward.ts): the post he hangs back at, its place in Ambush.posts, -1 before he
-   * has one; the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
+   * The chief of the guards (room/caves/chief.ts, ward.ts): the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
    */
-  public chief = { post: -1, firm: 0, open: 0, told: 0 };
+  public chief = { firm: 0, open: 0, told: 0 };
   /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
   public duel?: Duel;
   public plan = noPlan();
@@ -85,6 +84,7 @@ export class Caves {
     // The first lies in the PIT, the second in the TUNNELS.
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
+    state.gone.fill(0);
     state.done = before(state.def.ambushes);
     [state.called, state.came, state.back] = [false, 0, undefined];
     const behind = !!state.def.wall && state.def.wall.part < from;
@@ -106,7 +106,7 @@ export class Caves {
     this.waiting.clear();
     this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
-    this.chief = { post: -1, firm: 0, open: 0, told: 0 };
+    this.chief = { firm: 0, open: 0, told: 0 };
     this.duel = undefined;
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }
@@ -129,12 +129,13 @@ export class Caves {
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, done, called, came, scene, t, diver, dive } = this.state;
+    const { part, found, taken, gone, done, called, came, scene, t, diver, dive } = this.state;
     const eggs = this.state.wall.map(e => e.blows);
     return {
       part,
       found,
       taken,
+      gone,
       done,
       eggs,
       called,

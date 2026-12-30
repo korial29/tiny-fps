@@ -1,53 +1,60 @@
-// Where the chief of the caves' guards hangs back while his men fight (docs/CAVES.md "The chief"; the user, 2026-12-30): the
-// place he goes to, chosen again as the player comes on. How he goes and fights is the bot's (bot/halberd/chief.ts).
-import { WATCH } from '../../caves/data';
-import type { Vec3 } from '../../caves/types';
+// Where the caves' guards fight (docs/CAVES.md "The chief"; the user, 2026-12-30: "the fight must take place in the plain; the
+// boss stays there, at the centre"): the ground they keep to, the centre their chief holds, and what they do while the
+// player is outside it. How they go and fight is the bots' (bot/halberd/).
+import { placeToward } from '../../caves/arena';
+import { KEEPS } from '../../caves/data';
+import type { Arena } from '../../caves/types';
 import type { Sight } from '../../bot/types';
 import type { Room } from '../../room';
 import type { PlayerState } from '../../types';
 import type { Player } from '../shared';
-import { hangsBack } from './ward';
+import { hangsBack, outside } from './ward';
 
-type Spot = Pick<PlayerState, 'x' | 'z'>;
+type Told = Pick<Sight, 'chief' | 'order' | 'arena'>;
 
-/** How near `man` is to the straight way from `p` to the place (x, z), metres. */
-const passes = (p: Spot, x: number, z: number, man: Spot): number => {
-  const [dx, dz] = [x - p.x, z - p.z];
-  const along = ((man.x - p.x) * dx + (man.z - p.z) * dz) / (dx * dx + dz * dz || 1);
-  const u = Math.max(0, Math.min(1, along));
-  return Math.hypot(p.x + dx * u - man.x, p.z + dz * u - man.z);
-};
+/** Whether a special attack of his is due: he takes his place for it (specials.ts). */
+export const due = ({ ticks, ctf: { caves } }: Room): boolean =>
+  !!caves?.duel && ticks >= caves.plan.next && caves.plan.struck;
 
-/**
- * Which of `posts`, the furthest back first, is the best for the chief at `p` with the player at `man`: far from him, by a way
- * that does not pass near him, not a long one; `on` the one he is at or on his way to, kept unless another is clearly better.
- */
-export const postFor = (posts: readonly Vec3[], p: Spot, man: Spot, on: number): number => {
-  const worth = posts.map(([x, , z], k) => {
-    const away = Math.min(Math.hypot(x - man.x, z - man.z), WATCH.far);
-    const past = Math.min(passes(p, x, z, man), WATCH.wide);
-    const way = Math.hypot(x - p.x, z - p.z);
-    return away + past - WATCH.way * way - WATCH.back * k + (k === on ? WATCH.keep : 0);
-  });
-  return worth.indexOf(Math.max(...worth));
-};
-
-/** What the chief `p` is told as he thinks: whether he hangs back, and where. */
-export const chiefSight = (
+/** Their chief's: his place at the centre while his men fight, with the player outside, and between two attacks. */
+const leads = (
   room: Room,
   p: Player,
-  players: readonly Player[],
-): Pick<Sight, 'chief' | 'order'> => {
-  if (!hangsBack(room, p)) {
-    return { chief: { held: false } };
+  arena: Arena,
+  man: Player | undefined,
+  out: boolean,
+): Told => {
+  const held = hangsBack(room, p);
+  const home = held || out || !man || p.bot!.spent || due(room);
+  return {
+    ...{ arena, chief: { held } },
+    order: { to: arena.at, ...(!home && { foe: man.info.id }) },
+  };
+};
+
+/** With the player outside his men wait for him, a line across his way in. */
+const waits = (room: Room, p: Player, arena: Arena, man: PlayerState): Told => {
+  const { owner } = room.ctf.caves!;
+  const i = owner.get(p.info.id);
+  const line = room
+    .players()
+    .filter(q => owner.get(q.info.id) === i && !q.info.chief && !q.state.down);
+  const round = (line.indexOf(p) - (line.length - 1) / 2) * KEEPS.apart;
+  return { arena, order: { to: placeToward(arena, man, KEEPS.line, round) } };
+};
+
+/** What one of the guards, `p`, is told as he thinks; nothing when he is none, or keeps to no ground. */
+export const guardSight = (room: Room, p: Player, players: readonly Player[]): Told => {
+  const { owner, state } = room.ctf.caves!;
+  const i = owner.get(p.info.id);
+  const arena = i === undefined ? undefined : state.def.ambushes[i].arena;
+  if (!arena) {
+    return p.info.chief ? { chief: { held: hangsBack(room, p) } } : {};
   }
-  const caves = room.ctf.caves!;
-  const { chief } = caves;
-  const posts = caves.state.def.ambushes[caves.owner.get(p.info.id)!].posts;
-  const man = players.find(q => !q.bot && !q.state.down)?.state;
-  if (posts && man && (chief.post < 0 || room.ticks % WATCH.every === 0)) {
-    chief.post = postFor(posts, p.state, man, chief.post);
+  const man = players.find(q => !q.bot && !q.state.down);
+  const out = !!man && outside(room, p, man);
+  if (p.info.chief) {
+    return leads(room, p, arena, man, out);
   }
-  const { x, y, z } = p.state;
-  return { chief: { held: true }, order: { to: posts?.[chief.post] ?? [x, y, z] } };
+  return out ? waits(room, p, arena, man.state) : { arena };
 };

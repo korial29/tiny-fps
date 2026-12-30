@@ -51,7 +51,7 @@ import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import { squashed } from './caves/squashed';
-import { hangsBack, sways, turned } from './caves/ward';
+import { shrugs, sways, turned } from './caves/ward';
 import type { Room } from '../room';
 
 /**
@@ -239,9 +239,9 @@ export const shooting = {
       turnDiskBack();
       return;
     }
-    // The guards' chief behind his men: what his blade cannot send aside ends on it (room/caves/ward.ts).
+    // The guards' chief behind his men, any of them shot at from outside their ground: what the blade cannot send aside ends on it (room/caves/ward.ts).
     const solid = b.arc || b.power === HOOK || b.power === DISK;
-    if (solid ? turned(this, foe, by) : hangsBack(this, foe)) {
+    if (solid ? turned(this, foe, by) : shrugs(this, foe, by)) {
       if (!solid) {
         this.deflect(foe, b, true);
       }

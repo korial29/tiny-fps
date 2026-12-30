@@ -14,6 +14,7 @@ const NOW: CavesWire = {
   part: 0,
   found: 0,
   taken: 0,
+  gone: [],
   done: 0,
   eggs: [],
   called: false,

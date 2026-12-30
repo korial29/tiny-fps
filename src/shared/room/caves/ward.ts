@@ -1,6 +1,7 @@
-// The chief of the caves' guards as a hit finds him (docs/CAVES.md "The chief"; the user, 2026-12-30: "the boss to beat last"):
+// The caves' guards and their chief as a hit finds them (docs/CAVES.md "The chief"; the user, 2026-12-30: "the boss to beat last"):
 // while he hangs back his halberd's blade turns everything aside, and once he fights nothing keeps him stumbling. Its own file
 // beside chief.ts: the room's hits read it in every match, whose bundle has no caves (host.ts).
+import { outward } from '../../caves/arena';
 import { CHIEF } from '../../caves/data';
 import { busy } from '../../caves/chief/state';
 import { SPECIAL, WHIRL } from '../../caves/chief/data';
@@ -26,6 +27,22 @@ export const hangsBack = (room: Room, { info, state }: Player): boolean => {
   );
 };
 
+/** Whether `by` is outside the ground that `foe`, one of the guards, fights on (Ambush.arena). */
+export const outside = (room: Room, foe: Player, by: Player): boolean => {
+  const { caves } = room.ctf;
+  const i = caves?.owner.get(foe.info.id);
+  const arena = i === undefined ? undefined : caves!.state.def.ambushes[i].arena;
+  return !!arena && outward(arena, by.state) > 1;
+};
+
+/**
+ * Whether nothing `by` does hurts `foe`: the chief while he hangs back, and each of the guards from outside their ground (the user,
+ * 2026-12-30: the fight takes place in the plain), so that nobody picks them off from the gorge or a cleft. A glory kill under way
+ * goes on, wherever it takes them.
+ */
+export const shrugs = (room: Room, foe: Player, by: Player | undefined): boolean =>
+  hangsBack(room, foe) || (!!by && !by.state.lock && outside(room, foe, by));
+
 /** Told to all: the blow of `by` ends on the blade of `who`, or is beaten back with a `parry`. */
 export const tellFend = (room: Room, by: Player, who: Player, parry = false): void => {
   const text = JSON.stringify({
@@ -39,7 +56,7 @@ export const tellFend = (room: Room, by: Player, who: Player, parry = false): vo
 
 /** Whether `foe` turns a hit of `by` aside so: all are told, to see and hear it, as of a katana's block (melee.ts fend()). */
 export const turned = (room: Room, foe: Player, by: Player | undefined): boolean => {
-  if (!by || !hangsBack(room, foe)) {
+  if (!by || !shrugs(room, foe, by)) {
     return false;
   }
   const { chief } = room.ctf.caves!;

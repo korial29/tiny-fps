@@ -4,6 +4,7 @@
 import type { Seen } from '../src/shared/bot';
 import { flat } from '../src/shared/bot/geometry';
 import { SWUM } from '../src/shared/caves/drowned.data';
+import { outward } from '../src/shared/caves/arena';
 import { CAVES } from '../src/shared/caves/level';
 import { has, walled } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
@@ -172,6 +173,22 @@ export const playCaves = (
         [pick, near] = [at, d];
       }
     });
+    // In the guards' arena, what he is short of, as it is there again.
+    hands.errand = false;
+    const [arena] = def.ambushes.flatMap((a, i) =>
+      a.arena && !has(state.done, i) ? [a.arena] : [],
+    );
+    if (arena && state.part === PART.ASCENT && !p.down && brood().length) {
+      const short = { health: p.hp <= full / 2, ammo: share !== undefined && share < 0.25 };
+      def.supplies?.forEach(({ kind, at }, k) => {
+        const d = flat(p.x, p.z, at[0], at[2]);
+        if (short[kind] && !state.gone[k] && d < near) {
+          [pick, near] = [at, d];
+        }
+      });
+      // Nor does he fight from outside it: nothing of his does them any harm from there.
+      hands.errand = !!pick || outward(arena, p) > 0.95;
+    }
     if (pick) {
       return pick;
     }

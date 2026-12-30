@@ -59,6 +59,7 @@ const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[
 /** Places nothing may hide: the finds, the lairs. */
 const KEEP: Vec3[] = [
   ...CAVES_PLACES.finds.map(f => f.at as Vec3),
+  ...(CAVES_PLACES.supplies ?? []).map(f => f.at as Vec3),
   ...CAVES_PLACES.ambushes.flatMap(a => a.lairs.map(l => l.at as Vec3)),
 ];
 

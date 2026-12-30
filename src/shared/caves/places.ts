@@ -11,7 +11,7 @@ import { GROUND, inClearing } from './outside.data';
 import { bayOf, insideOf } from './ship';
 import { PART } from './types';
 import { NEST_WALL } from './wall';
-import type { Ambush, CavesDef, Lair, Vec3 } from './types';
+import type { Ambush, Arena, CavesDef, Lair, Supply, Vec3 } from './types';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 const floor = (x: number, y: number, z: number, yaw: number): Lair => ({
@@ -39,19 +39,36 @@ const ground = (east: number, south: number, yaw: number): Lair => {
   const [x, z] = inClearing(east, south);
   return floor(x, GROUND, z, yaw);
 };
-/** The Dictator's guards as he first has them before him, facing the way in: their chief, then one to each side. */
-const GUARDS: Lair[] = [ground(-8, 1, W), ground(-6.4, -5, W), ground(-6, 6.4, W)];
-/** Where their chief hangs back, open ground 3 m or more round each: the back of the clearing, its two corners, its sides, and by its clefts. */
-const POSTS: Vec3[] = [
-  ground(14, 3, W),
-  ground(14, -6.5, W),
-  ground(13, -16.5, W),
-  ground(16, 14, W),
-  ground(2, -16.5, W),
-  ground(4, 6, W),
-  ground(-6.5, 15, W),
-  ground(-10, -16.5, W),
-].map(({ at }) => at);
+/**
+ * The Dictator's guards as he first has them before him, from the gorge's last bend on (the user, 2026-12-30: "they are not there when you arrive in
+ * the plain, they appear all at once in the cinematic"): their chief at the centre of the plain, which he does not leave, then
+ * his five men in a loose ring round him, all facing the way in. The first two of them attack first.
+ */
+const GUARDS: Lair[] = [
+  ground(0, 0, 1.64),
+  ground(-3.6, -3, 1.84),
+  ground(-3.3, 3.4, 1.46),
+  ground(0.5, -4.8, 1.8),
+  ground(0.8, 4.7, 1.42),
+  ground(3.7, 0.7, 1.6),
+];
+/**
+ * The ground they fight on, the clearing's open middle (the user, 2026-12-30: "the fight must take place in the plain, the boss
+ * stays there, at the centre"): from where he comes out of the gorge to the rocks at the back, short of the two clefts and the cliffs.
+ */
+const ARENA: Arena = { at: GUARDS[0].at, r: [20, 16] };
+/**
+ * What lies round its edge (the user, the same day: "put ammunition and health in this arena"), each in view of its centre, off
+ * the rocks, the ship's place and the way to its ramp.
+ */
+const SUPPLIES: Supply[] = [
+  { kind: 'ammo', at: ground(-14.5, -6, W).at },
+  { kind: 'health', at: ground(-3, -11, W).at },
+  { kind: 'ammo', at: ground(11, -9, W).at },
+  { kind: 'ammo', at: ground(10.5, 8.5, W).at },
+  { kind: 'health', at: ground(-5.8, 11.4, W).at },
+  { kind: 'ammo', at: ground(-10.5, 6.5, W).at },
+];
 
 /**
  * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
@@ -132,6 +149,7 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'ammo', at: [19.2, 27, 30], yaw: S },
     { kind: 'health', at: [-11, 34.25, 31.4], yaw: 2.6 },
   ],
+  supplies: SUPPLIES,
   ambushes: [
     // PIT: two crawlers up the tunnel, the pistol just in hand.
     ...waves({
@@ -280,22 +298,20 @@ export const CAVES_PLACES: CavesDef = {
       every: 2,
       lairs: [roof(-13.75, 41.5, 32.25, N), floor(-9.6, 34.75, 42.6, N)],
     }),
-    // The clearing: the Dictator's guards (the user, 2026-12-29). Three stand where their scene (`threat`) leaves them, the
-    // others come out of the clefts as those fall. From the gorge's last way south on, out
-    // of their sight: after a death they are back on their feet before he sees them.
+    // The clearing: the Dictator's guards (the user, 2026-12-29), all six on their feet in it before he can see it: from the
+    // gorge's last way south on, after a death too. They fight once their scene (`threat`) is over and he is on their ground.
     {
       part: PART.ASCENT,
-      on: { min: [53, 32, 36], max: [118, 44, 78] },
+      on: { min: [53, 32, 26], max: [118, 44, 78] },
       kind: 'guard',
-      // Their chief and the two at his sides, then three he sends once those are down (the user, 2026-12-30: "he should hang
-      // back and send his troops, then be the boss to beat last"; five in all before, the last two one by one).
+      // Their chief and the two who attack first, then the three who stay round him till those are down (the user,
+      // 2026-12-30: "he should send his troops, then be the boss to beat last").
       count: 6,
       every: 0,
       chief: true,
       lots: [3, 3],
       lairs: GUARDS,
-      later: [ground(-13.4, -22.6, W), ground(-2.6, 21.6, W), ground(-11.8, -21, W)],
-      posts: POSTS,
+      arena: ARENA,
     },
   ],
   scenes: [
@@ -328,7 +344,7 @@ export const CAVES_PLACES: CavesDef = {
       part: PART.ASCENT,
       // Out from under the bridge of rock, the whole width of the way in.
       on: { min: [69.5, 33, 40], max: [80, 42, 66] },
-      // The three where it leaves them: their chief first, before him.
+      // All six where they stand: their chief first, before him.
       path: GUARDS.map(g => g.at),
       camera: { at: [71, GROUND + 1.6, 51], to: GUARDS[0].at },
       // On the gorge's last way south, the clearing round the bend and out of sight.

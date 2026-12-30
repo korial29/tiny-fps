@@ -42,7 +42,10 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
   };
   return {
     /** The caves as a snapshot of the scene has them, for what the place draws by them (caves/ship/stand.ts). */
-    wire: { scene: world.def.caves!.scenes.indexOf(scene) } as CavesWire,
+    wire: {
+      scene: world.def.caves!.scenes.indexOf(scene),
+      gone: [] as readonly number[],
+    } as CavesWire,
     view: act?.view?.(t, me) as View | undefined,
     lights: [act?.light?.(t)].filter(l => !!l),
     /** Himself, as the scene has him seen from outside. */
@@ -65,7 +68,12 @@ export const landingAt = (cam: Fly, elapsed: number) => {
   const way = (called.run ?? from).map((v, i) => v - from[i]);
   const k = Math.min(1, (9 * s) / (Math.hypot(...way) || 1));
   return {
-    wire: { scene: -1, called: true, came: Math.round(60 * s) } as CavesWire,
+    wire: {
+      scene: -1,
+      called: true,
+      gone: [] as readonly number[],
+      came: Math.round(60 * s),
+    } as CavesWire,
     by: way.map(v => v * k) as Vec3,
   };
 };

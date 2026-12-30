@@ -7,7 +7,7 @@ import { ROLE } from '../kit';
 import type { Kit } from '../kit';
 import { WHIRL } from './chief/data';
 import type { PlayerInfo } from '../types';
-import type { Ambush, Find, SceneDef } from './types';
+import type { Ambush, Find, SceneDef, Supply } from './types';
 
 /** The arena it is played on (WorldDef.caves), its key in mapOf() (maps.ts). */
 export const CAVES_MAP = 'caves';
@@ -31,6 +31,14 @@ export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]
 
 /** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
 export const HEAL = 6;
+/**
+ * Ticks after which a pack of the guards' arena is back (the user, 2026-12-30: "put ammunition and health in this arena"): nobody
+ * runs dry for good there, nor stands by one to live on it.
+ */
+export const BACK_IN: { readonly [K in Supply['kind']]: number } = {
+  ammo: 22 * TICK_HZ,
+  health: 35 * TICK_HZ,
+};
 /** Metres round a find where he takes it. */
 export const FIND_R = 1.2;
 
@@ -94,11 +102,11 @@ export const CHIEF = {
 };
 
 /**
- * Where he stands while he hangs back (room/caves/chief.ts): the posts of his ambush are weighed again `every` so many ticks, by
- * how far each is from the player, `far` metres at most, and how wide of him the way there passes, `wide` at most; less `way`
- * a metre to go and `back` a place down their list, the furthest back first; `keep` for the one he has.
+ * How he and his men keep to their arena (room/caves/chief.ts), as shares of the way from its centre to its edge: he and they
+ * go no further than `edge`; when the player is outside, his men wait for him on `line`, `apart` radians from each other; a
+ * special attack starts within `home` of the centre, or when it is long overdue (chief/data.ts EVERY.most).
  */
-export const WATCH = { every: 15, far: 20, wide: 9, way: 0.15, back: 0.5, keep: 5 };
+export const KEEPS = { edge: 0.92, line: 0.72, apart: 0.3, home: 0.4 };
 
 /** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
 export const chiefKit = (

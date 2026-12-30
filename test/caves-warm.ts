@@ -1,5 +1,5 @@
 // What the caves' warm-up tests share (src/client/caves/cast/warm*.test.ts). Three files, each with the warm steps its own checks
-// stand on: in one file, the whole warm-up and the four checks took 25 s, and the hook passed its 60 s on a shared CI runner
+// stand on: in one file, the whole warm-up and the four checks took 19.3 s on an idle Mac, and the hook passed its 60 s on a shared CI runner
 // (#1226, 2026-12-30).
 import { CAVES_MAP } from '../src/shared/caves/data';
 import { loadCaves } from '../src/shared/caves/load';

@@ -50,8 +50,8 @@ export const HEAVIER: Record<string, number> = {
 /**
  * What a lower Details or Shadows takes off a frame, as a share of it. Little, on the M2: 320 marks in
  * view cost 0 to 4 %, the fine shadows 0 to 3 %. The quality's pixels are what costs.
- * TODO: `details` is from before the light in the air (shafts/) joined High, 2026-12-30: Medium and Low save it too, unmeasured yet.
- * Until then Medium is thought dearer than it is, and Auto may go down a rung too many. HEAVIER is from before it too.
+ * With the light in the air (shafts/) in High, Medium still saves about 2 % on Landfall, within the
+ * noise of the runs (M2, 2026-12-30): `details` stays as it was. Not measured on a slower GPU.
  */
 export const SAVES = {
   details: { high: 0, medium: 0.02, low: 0.04 },

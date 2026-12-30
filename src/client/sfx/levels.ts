@@ -107,6 +107,23 @@ export const LOUD: Record<number, number> = {
   [SOUND.HALBERD_HIT_B]: 3,
   [SOUND.HALBERD_PARRIED]: 1,
   [SOUND.HALBERD_HUM]: 2,
+  // Their chief's specials (2026-12-30): his warnings as loud as his men's or louder at 6 m (A-weighted), his slam over all.
+  [SOUND.CHIEF_SLAM_WIND]: 5,
+  [SOUND.CHIEF_SLAM_LEAP]: -3,
+  [SOUND.CHIEF_SLAM]: 5,
+  [SOUND.CHIEF_RING]: 11,
+  [SOUND.CHIEF_CUT_WIND]: 6,
+  [SOUND.CHIEF_CUT]: 2,
+  [SOUND.CHIEF_BLADE]: 6,
+  [SOUND.CHIEF_RETURN]: 0,
+  [SOUND.CHIEF_BURST]: 5,
+  [SOUND.CHIEF_WHIRL_WIND]: 3,
+  [SOUND.CHIEF_WHIRL]: 5,
+  [SOUND.CHIEF_WHIRL_PASS]: 4,
+  [SOUND.CHIEF_WHIRL_HIT]: 5,
+  [SOUND.CHIEF_WHIRL_OFF]: 2,
+  [SOUND.CHIEF_WINDED]: 4,
+  [SOUND.CHIEF_COMES]: 4,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -191,4 +208,6 @@ export const GROUP =
   // GASP: the breath out of the water, with the helmet's breath.
   '4' +
   // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd, with the weapons.
-  '22222222222222222';
+  '22222222222222222' +
+  // CHIEF_SLAM_WIND to CHIEF_COMES: their chief's.
+  '2222222222222222';

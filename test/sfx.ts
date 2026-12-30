@@ -13,6 +13,7 @@ import { KAZE_SOUNDS, kazeSamples } from '../src/client/sfx/boss/kaze/render';
 import { NIGHT_SOUNDS, nightSamples } from '../src/client/sfx/night/render';
 import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
 import { CAVES_SOUNDS, cavesSamples } from '../src/client/sfx/caves/render';
+import { CHIEF_SOUNDS, chiefSamples } from '../src/client/sfx/halberd/chief/render';
 import { HALBERD_SOUNDS, halberdSamples } from '../src/client/sfx/halberd/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
@@ -61,7 +62,9 @@ export const samplesOf = (id: number) =>
                       ? cavesSamples(id)
                       : HALBERD_SOUNDS.includes(id)
                         ? halberdSamples(id)
-                        : render(id, LAYERS);
+                        : CHIEF_SOUNDS.includes(id)
+                          ? chiefSamples(id)
+                          : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

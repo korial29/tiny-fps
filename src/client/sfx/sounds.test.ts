@@ -33,6 +33,7 @@ describe('the sounds of the game', () => {
       SOUND.CAVES_FALL,
       SOUND.CAVES_INSECTS,
       SOUND.CAVES_ENGINE,
+      SOUND.HALBERD_HUM,
     ]);
   });
 

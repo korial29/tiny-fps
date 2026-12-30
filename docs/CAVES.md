@@ -331,13 +331,18 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.
-- The guards' halberds (`src/client/sfx/halberd/`, 2026-12-30), dry and heavier than the katana, forged as its sounds are. Each
-  attack is told as it starts by a cue of its own, heard from behind: the thrust's short and rising to one knock, the swing's
-  long and low, the plates knocking after each other; it carries as far as he can come from (`NEARBY`, `presence/data.ts`). The
-  air peaks at the strike, both told by the attack's own ticks (`LEAD`): retuning `ATTACKS` moves them. A blow broken off cuts its
-  sounds. The own wound is heard with the snapshot that brings it, a guard being drawn 0.1 s behind (`BLAMED`); one on another in
-  `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the katana's steel. The fallen halberd knocks when
-  each end meets the floor as drawn (`hearDrops()`, `guards/drop.ts`).
+- The guards' halberds (`src/client/sfx/halberd/`), a laser weapon's since 2026-12-30 (the user): a rough arc and its sparks
+  (`current.ts`), no pure hum. Each attack is told as it starts by a cue of its own, heard from behind: the thrust's a charge, high
+  and rising, let go at the strike in one dry discharge; the swing's a low, wide breath, then a sweep handed over from the guard's
+  right to his left (its two takes are its two sides). They carry as far as he can come from (`NEARBY`, `presence/data.ts`). The
+  strike is at the attack's own tick (`LEAD`): retuning `ATTACKS` moves them. A blow broken off cuts its sounds.
+- One hum for all the guards on their guard, a loop placed between those within 5.5 m (`NEAR`), silent with none alight and while
+  a scene plays, as all their halberds are: nothing under the chief's words. As one dies his blade runs down (`HALBERD_OFF`), and
+  the shaft and the head, steel still, knock when each end meets the floor as drawn (`hearDrops()`, `guards/drop.ts`).
+- The own wound comes with the newest snapshot, a guard being drawn 0.1 s behind (`INTERP_DELAY`): the blow is laid to him who
+  can have struck it (`BLAMED`) and heard as his blade is seen to strike. The game's own thud and cry (`combat/frame/own.ts`)
+  stay with the wound. One on another is in `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the
+  katana's steel.
 - No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
   (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 

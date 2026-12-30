@@ -242,7 +242,9 @@ export const LAYERS: Voice[][] = [
   [],
   // GASP: forged (breath/data.ts).
   [],
-  // HALBERD_WIND_THRUST_A to HALBERD_FALL: the guards' halberd (halberd/), which the caves' chunk brings.
+  // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd (halberd/), which the caves' chunk brings.
+  [],
+  [],
   [],
   [],
   [],

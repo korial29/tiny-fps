@@ -36,6 +36,7 @@ export const LOOPED: number[] = [
   SOUND.CAVES_FALL,
   SOUND.CAVES_INSECTS,
   SOUND.CAVES_ENGINE,
+  SOUND.HALBERD_HUM,
 ];
 
 /** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
@@ -210,6 +211,8 @@ export const BANKED: number[] = [
   SOUND.HALBERD_PARRIED,
   SOUND.HALBERD_BUTT,
   SOUND.HALBERD_FALL,
+  SOUND.HALBERD_HUM,
+  SOUND.HALBERD_OFF,
 ];
 
 /**

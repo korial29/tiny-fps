@@ -1,7 +1,8 @@
-// The halberd of the Dictator's guards heard (issue #1225, the user, 2026-12-29): dry and real, as the katana's steel
-// (katana/data.ts), but a heavy head on two metres of shaft: lower, wider, longer. Each sound's air and partials
-// (katana/forge.ts), then when and how loud they play. No voice, no growl.
+// The halberd of the Dictator's guards heard (issue #1225): a laser weapon since 2026-12-30 (the user), its blades an arc of
+// energy, rough and electric, never the pure hum of a film's sword (current.ts). Its shaft and its head are steel still, heard as
+// they fall (katana/forge.ts). Then when and how loud they play. No voice, no growl.
 import type { Blow } from '../katana/forge';
+import type { Current, Curve } from './current';
 
 /** The halberd's head struck: its inharmonic modes [hz, how long, how loud], under the katana's (1730 up). */
 const HEAD = [
@@ -15,110 +16,400 @@ const HEAD = [
 /** The head's ring: pitched `k` times, `late`, `vol` as loud and `long` as long. */
 const head = (k: number, late: number, vol: number, long: number): Blow['steel'] =>
   HEAD.map(([hz, fall, v], i) => [hz * k, 0, late, 0.001, fall * long, v * vol, 5 + 4 * i]);
-/** A plate of his armour knocking on the next, small and choked. */
-const plate = (hz: number, late: number, vol: number): Blow['steel'] => [
-  [hz, -0.4, late, 0.001, 0.05, vol, 21],
-  [hz * 1.83, -0.4, late, 0.001, 0.035, 0.6 * vol, 33],
+/** Up as it arcs in `on` s, `v` strong, then down to nothing at `end`. */
+const burst = (v: number, end: number, on = 0.0008): Curve => [
+  [0, 0],
+  [on, v],
+  [end * 0.3, v * 0.45],
+  [end * 0.6, v * 0.14],
+  [end, 0],
 ];
+const held = (v: number): Curve => [[0, v]];
+
+/** The peak every sound of the arc is brought to: how loud each plays is levels.ts's. */
+export const PEAK = 0.95;
+
+/**
+ * On guard: the emitter idles, a low rough current that stumbles, a spark now and then. `secs` long and as much as `seam` more,
+ * its end joined to its start (render.ts).
+ */
+export const IDLE = { secs: 3, seam: 0.4, peak: 0.42 };
+const idle = (v: number): Curve => [
+  [0, v],
+  [IDLE.secs + IDLE.seam, v],
+];
+export const HUM: Current = {
+  buzz: [
+    { hz: held(58), band: held(330), q: 0.9, vol: idle(0.7), rough: 0.16, body: 0.7 },
+    { hz: held(83), band: held(1150), q: 1.6, vol: idle(0.16), rough: 0.45 },
+  ],
+  sparks: [{ rate: held(7), band: held(2900), q: 2.2, vol: idle(0.45) }],
+  drive: 1.1,
+};
 
 /**
  * The wind-ups, told from behind: which attack comes is heard in the first tenth of a second.
- * The thrust's: short and rising, the shaft drawn back through the gauntlet, then one hard knock as it is home.
+ * The thrust's: a hard spark at once, then the current drawn up the blade, higher and tighter up to the strike.
  */
-export const WIND_THRUST: Blow = {
-  stray: 0.05,
-  air: [
-    [520, 1500, 1750, 2, 0, 0.15, 0.04, 2.9, 0.55],
-    [2400, 4300, 4700, 1.8, 0.01, 0.14, 0.04, 0.9, 0.7],
-    [1500, 1400, 900, 1, 0.175, 0.001, 0.03, 2.2],
+export const WIND_THRUST: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 210],
+        [0.1, 290],
+        [0.48, 1250],
+      ],
+      band: [
+        [0, 1500],
+        [0.1, 1900],
+        [0.48, 5200],
+      ],
+      q: 1.7,
+      vol: [
+        [0, 0],
+        [0.004, 0.85],
+        [0.09, 0.6],
+        [0.42, 1],
+        [0.465, 0.9],
+        [0.48, 0],
+      ],
+      rough: 0.14,
+      body: 0.12,
+    },
   ],
-  steel: [[196, -1, 0.175, 0.002, 0.08, 0.75], ...plate(1240, 0.175, 0.24)],
+  sparks: [
+    { rate: held(2600), band: held(4200), q: 1.2, vol: burst(1, 0.06) },
+    {
+      rate: [
+        [0, 40],
+        [0.48, 700],
+      ],
+      band: [
+        [0, 2600],
+        [0.48, 7000],
+      ],
+      q: 2,
+      vol: [
+        [0, 0.2],
+        [0.46, 0.55],
+        [0.48, 0],
+      ],
+    },
+  ],
+  drive: 1.5,
 };
-/** The swing's: long and falling, the weight of him turning under the shaft, his plates knocking one after another. */
-export const WIND_SWING: Blow = {
-  stray: 0.05,
-  air: [
-    [720, 520, 260, 1.3, 0, 0.07, 0.29, 2.6, 0.3],
-    [1900, 1400, 700, 1.6, 0.01, 0.06, 0.28, 2.1, 0.75],
-    [2900, 2700, 1900, 1, 0, 0.001, 0.03, 2.4],
-    [2500, 2300, 1600, 1, 0.105, 0.001, 0.03, 2.2],
-    [2100, 1900, 1300, 1, 0.225, 0.001, 0.035, 2.2],
+/** The swing's: wide and low, the blade fed in three heaves, lower and lower, as a transformer under load. */
+export const WIND_SWING: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 86],
+        [0.38, 49],
+      ],
+      band: [
+        [0, 760],
+        [0.38, 420],
+      ],
+      q: 0.8,
+      vol: [
+        [0, 0],
+        [0.004, 1],
+        [0.08, 0.5],
+        [0.11, 0.95],
+        [0.19, 0.45],
+        [0.23, 0.9],
+        [0.31, 0.4],
+        [0.38, 0],
+      ],
+      rough: 0.3,
+      body: 0.45,
+    },
   ],
-  steel: [
-    [118, -0.6, 0, 0.03, 0.3, 0.3],
-    ...plate(910, 0, 0.34),
-    ...plate(760, 0.105, 0.32),
-    ...plate(640, 0.225, 0.32),
-  ],
+  sparks: [{ rate: held(500), band: held(900), q: 1, vol: burst(0.35, 0.09) }],
+  blow: {
+    stray: 0.03,
+    air: [
+      [620, 480, 250, 1.1, 0, 0.012, 0.36, 2.4, 0.9],
+      [1500, 1100, 600, 1.4, 0, 0.05, 0.3, 0.9, 1],
+    ],
+    steel: [[62, -0.5, 0, 0.004, 0.34, 0.5]],
+  },
+  drive: 2.8,
 };
 
-/** The thrust through the air: tight and quick, two octaves under the katana's. */
-export const THRUST: Blow = {
-  stray: 0.05,
-  air: [
-    [420, 900, 480, 1.4, 0, 0.055, 0.12, 1.7],
-    [900, 2300, 1150, 2.2, 0.006, 0.055, 0.11, 2.5],
-    [3200, 5200, 3600, 2, 0.03, 0.034, 0.05, 0.55],
+/** The thrust: let go at the strike in one dry crack, its pitch falling through the floor. */
+export const THRUST: Current = {
+  buzz: [
+    {
+      hz: [
+        [0.05, 1300],
+        [0.066, 1400],
+        [0.15, 90],
+      ],
+      band: [
+        [0.05, 5000],
+        [0.066, 4200],
+        [0.16, 600],
+      ],
+      q: 1.1,
+      vol: [
+        [0, 0],
+        [0.05, 0.25],
+        [0.064, 0.3],
+        [0.066, 1],
+        [0.09, 0.6],
+        [0.17, 0],
+      ],
+      rough: 0.3,
+      body: 0.3,
+    },
   ],
-  steel: [[1180, -0.5, 0.05, 0.015, 0.12, 0.04, 11]],
+  sparks: [
+    {
+      rate: held(3200),
+      band: [
+        [0.066, 5200],
+        [0.2, 3000],
+      ],
+      q: 0.9,
+      vol: [
+        [0, 0],
+        [0.064, 0.1],
+        [0.066, 1],
+        [0.085, 0.4],
+        [0.2, 0],
+      ],
+    },
+  ],
+  blow: { air: [], steel: [[190, -9, 0.066, 0.001, 0.1, 0.9]] },
+  drive: 2.6,
 };
-/** The swing: a wide whoosh, the axe's flat dragging the air round, its top as it crosses. */
-export const SWING: Blow = {
-  stray: 0.06,
-  air: [
-    [130, 340, 150, 1.1, 0, 0.115, 0.3, 2.5],
-    [340, 1050, 380, 1.5, 0.004, 0.11, 0.25, 2.3],
-    [1100, 2900, 1200, 1.8, 0.05, 0.065, 0.13, 0.75],
+/** The swing: the arc torn wide open by the air, at its top as it crosses. */
+export const SWING: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 92],
+        [0.117, 148],
+        [0.4, 61],
+      ],
+      band: [
+        [0, 420],
+        [0.117, 1900],
+        [0.4, 380],
+      ],
+      q: 0.9,
+      vol: [
+        [0, 0],
+        [0.06, 0.4],
+        [0.117, 1],
+        [0.2, 0.5],
+        [0.4, 0],
+      ],
+      rough: 0.4,
+      body: 0.3,
+    },
   ],
-  steel: [[731, -0.5, 0.1, 0.03, 0.2, 0.05, 7]],
+  sparks: [
+    {
+      rate: held(420),
+      band: held(2600),
+      q: 1.5,
+      vol: [
+        [0, 0],
+        [0.117, 0.5],
+        [0.4, 0],
+      ],
+    },
+  ],
+  blow: { stray: 0.04, air: [[240, 1000, 300, 1, 0, 0.115, 0.28, 2.4, 0.8]], steel: [] },
+  drive: 2.4,
+};
+/** The swing's sound goes over from one side to the other between these seconds of it: half of it is played on each (index.ts). */
+export const CROSSES = [0.05, 0.19] as const;
+
+/** On the player: the snap of the arc as it finds him, the thump of it in his body, then what it burns, sizzling. */
+export const HIT: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 340],
+        [0.05, 120],
+        [0.2, 74],
+      ],
+      band: [
+        [0, 3000],
+        [0.08, 800],
+      ],
+      q: 0.9,
+      vol: burst(0.9, 0.2),
+      rough: 0.4,
+      body: 0.35,
+    },
+  ],
+  sparks: [
+    { rate: held(4000), band: held(4800), q: 0.7, vol: burst(1, 0.05, 0.0004) },
+    {
+      rate: [
+        [0, 2600],
+        [0.4, 160],
+      ],
+      band: [
+        [0, 5200],
+        [0.4, 3600],
+      ],
+      q: 1.3,
+      vol: [
+        [0, 0],
+        [0.03, 0.3],
+        [0.08, 0.6],
+        [0.2, 0.3],
+        [0.42, 0],
+      ],
+    },
+  ],
+  blow: { air: [], steel: [[118, -3, 0, 0.002, 0.16, 0.9]] },
+  drive: 4,
 };
 
-/** On the player: the blade's knock on the plate, the plate choked by the body, and the weight behind it. */
-export const HIT: Blow = {
-  stray: 0.06,
-  air: [
-    [3600, 3200, 1600, 0.7, 0, 0.0008, 0.045, 3],
-    [1100, 850, 350, 1, 0.004, 0.003, 0.12, 2.8, 0.45],
-    [2500, 2100, 900, 1.2, 0.014, 0.005, 0.12, 2.2, 0.6],
+/** Stopped on the katana's guard: the arc grinds on the steel, choked; its two bites `gap` s apart, the blade's ring `k` high. */
+const blocked = (gap: number, k: number): Current => ({
+  buzz: [
+    {
+      hz: held(132 * k),
+      band: [
+        [0, 2400],
+        [0.2, 1300],
+      ],
+      q: 1.1,
+      vol: [
+        [0, 0],
+        [0.0008, 1],
+        [gap, 0.4],
+        [gap + 0.002, 0.9],
+        [0.12, 0.3],
+        [0.2, 0],
+      ],
+      rough: 0.45,
+      body: 0.25,
+    },
   ],
-  steel: [...head(1.12, 0, 1.15, 0.4), [104, -2, 0.002, 0.003, 0.2, 0.8]],
-};
-
-/** Stopped on the katana's guard: the heavy head on the thin blade, both choked by the hands, its two knocks `gap` s apart. */
-const blocked = (gap: number, k: number): Blow => ({
-  stray: 0.04,
-  air: [
-    [5200, 4800, 2400, 0.7, 0, 0.0006, 0.035, 2.4],
-    [1500, 1300, 700, 1, 0, 0.001, 0.07, 2],
-    [3800, 3400, 2000, 1, gap, 0.0008, 0.04, 1.3],
-  ],
-  steel: [
-    ...head(1.25, 0, 1.25, 0.6),
-    ...head(1.25 * k, gap, 0.8, 0.5),
-    [138, -2, 0, 0.002, 0.11, 0.75],
-  ],
+  sparks: [{ rate: held(1500), band: held(4600), q: 1.2, vol: burst(0.8, 0.19) }],
+  blow: {
+    stray: 0.04,
+    air: [],
+    steel: [[138, -2, 0, 0.002, 0.11, 0.6], ...head(1.5 * k, 0, 0.8, 0.4)],
+  },
+  drive: 3,
 });
-export const BLOCK_A = blocked(0.014, 1.31);
-export const BLOCK_B = blocked(0.024, 1.19);
+export const BLOCK_A = blocked(0.026, 1.06);
+export const BLOCK_B = blocked(0.041, 0.94);
 /**
- * Beaten aside: the same weight struck, then thrown off up the katana, which rings clean and long over it: the high
- * partials of the katana's own parry (katana/data.ts PARRIED), so that it is known for one.
+ * Beaten aside: a discharge, a shower of sparks thrown up and falling, and the katana ringing clean and long over it: the
+ * high partials of its own parry (katana/data.ts PARRIED), so that it is known for one.
  */
-export const PARRIED: Blow = {
-  air: [
-    [9000, 9000, 6500, 0.8, 0, 0.0005, 0.025, 2.6],
-    [1700, 1500, 800, 1, 0, 0.001, 0.05, 1.5],
-    [2600, 6800, 9000, 3.5, 0.008, 0.06, 0.12, 1.3, 0.35],
+export const PARRIED: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 900],
+        [0.09, 110],
+        [0.3, 46],
+      ],
+      band: [
+        [0, 4200],
+        [0.12, 900],
+        [0.3, 300],
+      ],
+      q: 1,
+      vol: burst(1, 0.3, 0.0005),
+      rough: 0.35,
+      body: 0.3,
+    },
   ],
-  steel: [
-    ...head(1.33, 0, 0.8, 0.45),
-    [150, -2, 0, 0.002, 0.09, 0.6],
-    [2460, 0, 0, 0.0006, 0.6, 0.12, 4],
-    [3280, 0, 0, 0.0006, 0.75, 0.13, 5],
-    [4920, 0, 0.002, 0.0006, 0.94, 0.22, 4],
-    [7430, 0, 0.004, 0.0008, 0.8, 0.13, 7],
-    [10260, 0, 0.004, 0.0008, 0.5, 0.06, 11],
+  sparks: [
+    { rate: held(5000), band: held(6200), q: 0.7, vol: burst(1, 0.07, 0.0004) },
+    {
+      rate: [
+        [0, 1500],
+        [0.2, 700],
+        [0.75, 40],
+      ],
+      band: [
+        [0, 4200],
+        [0.12, 7600],
+        [0.75, 5000],
+      ],
+      q: 2.6,
+      vol: [
+        [0, 0],
+        [0.04, 0.5],
+        [0.15, 0.55],
+        [0.75, 0],
+      ],
+    },
   ],
+  blow: {
+    air: [],
+    steel: [
+      [150, -3, 0, 0.002, 0.14, 0.8],
+      [2460, 0, 0, 0.0006, 0.6, 0.12, 4],
+      [3280, 0, 0, 0.0006, 0.75, 0.14, 5],
+      [4920, 0, 0.002, 0.0006, 0.94, 0.26, 4],
+      [7430, 0, 0.004, 0.0008, 0.8, 0.15, 7],
+      [10260, 0, 0.004, 0.0008, 0.5, 0.06, 11],
+    ],
+  },
+  drive: 2,
+};
+/** Let go of by a dead guard: the current runs down, catches twice on its way, and goes out in a last spark. */
+export const OFF: Current = {
+  buzz: [
+    {
+      hz: [
+        [0, 230],
+        [0.25, 120],
+        [0.6, 58],
+        [0.95, 21],
+      ],
+      band: [
+        [0, 2300],
+        [0.3, 900],
+        [0.95, 160],
+      ],
+      q: 1,
+      vol: [
+        [0, 0],
+        [0.004, 1],
+        [0.2, 0.8],
+        [0.26, 0.2],
+        [0.3, 0.75],
+        [0.48, 0.55],
+        [0.53, 0.12],
+        [0.57, 0.5],
+        [0.95, 0],
+      ],
+      rough: 0.35,
+      body: 0.4,
+    },
+  ],
+  sparks: [
+    {
+      rate: [
+        [0, 500],
+        [0.95, 14],
+      ],
+      band: held(3400),
+      q: 1.8,
+      vol: [
+        [0, 0],
+        [0.004, 0.5],
+        [0.95, 0.12],
+        [0.98, 0],
+      ],
+    },
+  ],
+  drive: 3,
 };
 
 /** Fallen from a dead guard's hands: the shaft's foot on the ground, wood under an iron cap; then the head, flat. */
@@ -150,13 +441,20 @@ export const LEAD = { thrust: 4, swing: 7 };
 export const LATE = 0.4;
 /** How far each play strays in pitch, so that guards who strike together never sound as one (a share). */
 export const STRAY = 0.05;
-/** Metres up him that his halberd is heard from. */
+/** Metres up him that his halberd is heard from; how far to each side of him its blade starts and ends a swing. */
 export const TALL = 1.3;
+export const SPAN = 2.2;
+/**
+ * The hum of the guards on their guard, one for them all: whole within `near` m of one, nothing past `far`; it is where they are,
+ * the nearest counting most. `level` the most of it (Loop.set()).
+ */
+export const NEAR = { near: 1.2, far: 5.5, level: 1 };
 /** dB of a blow on him who plays, over its level (levels.ts LOUD). */
 export const DB = { own: 0 };
 /**
- * A blow on him comes with the newest snapshot, his guard is drawn some 0.1 s behind: the ticks round the strike
- * as drawn between which a wound of his is that blow's, and how much further than its reach (metres).
+ * A blow on him comes with the newest snapshot, his guard is drawn some 0.1 s behind (INTERP_DELAY): the ticks round the strike
+ * as drawn between which a wound of his is that blow's, and how much further than its reach (metres). It is heard at the
+ * strike as drawn.
  */
 export const BLAMED = { before: 16, after: 6, slack: 1 };
 /** The fall: the speed (m/s) an end comes down at that is heard whole, the least heard, and the knocks of each end. */

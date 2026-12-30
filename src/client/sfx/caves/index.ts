@@ -195,7 +195,8 @@ export const createDen = (
       const fight = fighting(h, t);
       scene(h);
       warn(h);
-      halberds.frame(h.me, h.others);
+      // Not under the chief's words, nor any scene.
+      halberds.frame(h.me, h.others, h.eye, h.film || !!h.scene);
       if (!h.film) {
         overhead(h, t);
       }

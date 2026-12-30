@@ -97,17 +97,16 @@ export const LOUD: Record<number, number> = {
   [SOUND.KAZE_DRAFT]: 2,
   [SOUND.KAZE_HIT]: -4,
   [SOUND.KAZE_HIT_AIR]: -1,
-  // The guards' halberd (2026-12-30): what tells an attack over all else of theirs, their steel and their air (A-weighted), for
-  // it is heard from behind; the blow on him as loud as the katana's in flesh.
-  [SOUND.HALBERD_WIND_THRUST_A]: 4,
-  [SOUND.HALBERD_WIND_THRUST_B]: 4,
+  // The guards' laser halberd (2026-12-30): what tells an attack over all else of theirs (A-weighted), for it is heard from
+  // behind; the blow on him about as loud as the katana's in flesh; their hum under it all.
+  [SOUND.HALBERD_WIND_THRUST_A]: 2,
+  [SOUND.HALBERD_WIND_THRUST_B]: 2,
   [SOUND.HALBERD_WIND_SWING_A]: 5,
   [SOUND.HALBERD_WIND_SWING_B]: 5,
-  [SOUND.HALBERD_SWING_A]: 2,
-  [SOUND.HALBERD_SWING_B]: 2,
   [SOUND.HALBERD_HIT_A]: 3,
   [SOUND.HALBERD_HIT_B]: 3,
   [SOUND.HALBERD_PARRIED]: 1,
+  [SOUND.HALBERD_HUM]: 2,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -191,5 +190,5 @@ export const GROUP =
   '1111111111' +
   // GASP: the breath out of the water, with the helmet's breath.
   '4' +
-  // HALBERD_WIND_THRUST_A to HALBERD_FALL: the guards' halberd, with the weapons.
-  '222222222222222';
+  // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd, with the weapons.
+  '22222222222222222';

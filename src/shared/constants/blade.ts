@@ -1,5 +1,5 @@
 // The electric katana's numbers (blade.ts).
-// The electric katana (blade.ts). Ticks of 1 / TICK_HZ s; on the wire a swing's ticks take 6 bits.
+// The electric katana (blade.ts). Ticks of 1 / TICK_HZ s; on the wire a swing's ticks take 7 bits.
 
 /**
  * The cuts, by CUT. A swing lasts `ticks`, during which no other starts, and strikes once, `strike`

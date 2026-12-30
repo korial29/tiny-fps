@@ -124,7 +124,7 @@ export const createVitals = (
       // The rocket launcher's barrels are empty between two volleys: it is out with no rocket left.
       ammo.classList.toggle('e', !k && !(rocketed ? n : m) && !cannon);
       ammo.classList.toggle('w', swapping);
-      // The Hunter's glyph, by his slot: the blades, the harpoon, the cannon, the disc, the wrist laser.
+      // The Hunter's glyph, by its place in the markup (HUNTER_GLYPHS): the blades, the harpoon, the cannon, the disc, the wrist laser.
       const glyph = k ? 0 : pulses ? 4 : railed ? 2 : rifled ? 3 : 1;
       // His pistol counts as the marine's gun, with the gun's glyph.
       ammo.classList.toggle('h', hunter && !sided);
@@ -139,6 +139,7 @@ export const createVitals = (
         cannon ? '∞' : barrels ? `${'●'.repeat(m)}${'○'.repeat(Math.max(barrels - m, 0))}` : `${m}`,
       );
       // The rest as the magazines it makes, full ones and an open one for a part, over its count.
+      const most = mags[3] ?? REPEATER_ROCKETS;
       const rest = cannon ? 0 : Math.max(n - m, 0);
       const size = barrels
         ? barrels
@@ -165,13 +166,16 @@ export const createVitals = (
         cannon
           ? ''
           : pulses
-            ? `${'●'.repeat(nades)}${'○'.repeat(Math.max(REPEATER_ROCKETS - nades, 0))}\nrockets`
+            ? // No rocket shown while his rank locks them (the user, 2026-12-30).
+              most
+              ? `${'●'.repeat(nades)}${'○'.repeat(Math.max(most - nades, 0))}\nrockets`
+              : ''
             : barrels
               ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
               : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );
       const names = hunter
-        ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '6 laser', '']
+        ? ['1 blades', '2 pistol', '3 laser', '4 cannon', '5 disc', '6 harpoon', '']
         : ninja
           ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '', '']
           : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];

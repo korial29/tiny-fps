@@ -4,7 +4,7 @@ import { within } from '../gun/maths';
 import type { Kit } from '../kit';
 import { arm, classOf, refill } from '../rank';
 import type { PlayerState } from '../types';
-import { FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL } from './data';
+import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL, SUPPLY_HEAL } from './data';
 import type { WeaponFind } from './data';
 import { has, inZone, plus, shut } from './state';
 import type { CavesState } from './state';
@@ -14,15 +14,26 @@ const give = (p: PlayerState, kit: Kit, kind: WeaponFind): void =>
   arm(p, kit, FIND_ARMS[classOf(kit)][kind]);
 
 /** A pack's worth, when he lacks it: whether it was taken. */
-const pack = (p: PlayerState, kit: Kit, kind: Find['kind']): boolean => {
+const pack = (p: PlayerState, kit: Kit, kind: Find['kind'], heal = HEAL): boolean => {
   if (kind === 'ammo') {
     return refill(p, { ...kit, rank: FOUND_RANK });
   }
   if (p.hp >= kit.hp) {
     return false;
   }
-  p.hp = Math.min(kit.hp, p.hp + HEAL);
+  p.hp = Math.min(kit.hp, p.hp + heal);
   return true;
+};
+
+/** The supplies within his reach are his when he lacks them, and each taken is a step nearer to being back. */
+const restock = (p: PlayerState, s: CavesState, kit: Kit): void => {
+  s.def.supplies?.forEach(({ kind, at }, i) => {
+    if (s.gone[i] > 0) {
+      s.gone[i]--;
+    } else if (within(p, at, FIND_R) && pack(p, kit, kind, SUPPLY_HEAL)) {
+      s.gone[i] = BACK_IN[kind];
+    }
+  });
 };
 
 /**
@@ -43,6 +54,7 @@ export const progress = (p: PlayerState, s: CavesState, kit: Kit): void => {
       s.taken = plus(s.taken, i);
     }
   });
+  restock(p, s, kit);
   for (let k = s.def.parts.length - 1; k > s.part; k--) {
     const { enter } = s.def.parts[k];
     if (enter && inZone(enter, p) && !shut(s, k)) {
@@ -56,6 +68,7 @@ export const rearm = (p: PlayerState, s: CavesState, kit: Kit): void => {
   // As grant() (rank/index.ts): no charge held at the death fires on the first release.
   p.charge = 0;
   s.taken = 0;
+  s.gone.fill(0);
   s.returns++;
   for (const kind of ['first', 'second'] as const) {
     if (s.found & FOUND[kind]) {

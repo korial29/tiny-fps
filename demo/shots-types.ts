@@ -1,5 +1,6 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
 import type { GameMode } from '../src/shared/mode';
+import type { Duel } from '../src/shared/caves/chief/state';
 import type { KEY } from '../src/shared/types';
 import type { Kind } from '../src/client/fauna/types';
 import type { Detail } from '../src/client/details/data';
@@ -155,7 +156,7 @@ export type Fly = {
     follow?: boolean;
   };
   /** A scene of the caves (shots-scenes.ts), `from` so many seconds into it; `own`: seen from its own camera, or with what it does to his own eyes' lens. */
-  scene?: { kind: 'latched' | 'ceiling' | 'leave'; from?: number; own?: boolean };
+  scene?: { kind: 'latched' | 'ceiling' | 'threat' | 'leave'; from?: number; own?: boolean };
   /**
    * The Dreadnought's acts (shots-machine.ts): the page's first fighter is it, at `at`, turned `yaw` degrees,
    * playing this move of the report's (src/client/pose/report/dread.ts); the second its killer, if it has one;
@@ -192,6 +193,10 @@ export type Fly = {
   fleet?: number;
   /** The evacuation ships (shots-evac.ts) this camera sees: a faction's ROLE, where it stands, its yaw in radians, its ramp down (0 to 1; down when absent); `lod`, as the tactics draw it: 2 near, 0 far, in `team`'s paint. */
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number; lod?: 0 | 2; team?: number }[];
+  /** What the guards' chief's special attacks leave (shots-special.ts; Duel's, shared/caves/chief/state.ts), `t` ticks old at the reset. */
+  special?: Partial<Pick<Duel, 'rings' | 'blades'>>;
+  /** One of them (SPECIAL) played by the page's first fighter, their chief (Config.lead), at a man standing at `foe` (x, z), `from` ticks into it at the reset; `low`: under half his health; `parry`: that man sends his crescents back. */
+  duel?: { act: number; foe: [number, number]; from?: number; low?: boolean; parry?: boolean };
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
@@ -293,6 +298,12 @@ export type Config = {
   boss?: number;
   /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
   guard?: boolean;
+  /** That guard is their chief. */
+  chief?: boolean;
+  /** The first of the `squad` is their chief, his halberd in his hands. */
+  lead?: boolean;
+  /** That guard's halberd, in one hand or in two: posed on it (guards/hold.ts), not yet a weapon of the game. */
+  halberd?: 1 | 2;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */
   jarl?: boolean;
   /** The Dreadnought's chunk loaded and built, for the cameras that show it (Fly.dread). */

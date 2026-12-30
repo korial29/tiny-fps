@@ -48,6 +48,7 @@ import { ROLE } from '../../src/shared/kit';
 import { DOM_SHOT } from '../shots-champion';
 import type { Cam, Fly } from '../shots-types';
 import { lay } from '../shots-marks';
+import { SQUAD } from '../shots-squad';
 import { KIND, setKin } from '../shots-survival';
 import { cfg, ROLES, color, w, h } from './config';
 import { st, id, RISER, LEECH } from './state';
@@ -62,6 +63,9 @@ setKin?.([
   ...(cfg.rise ? [{ id: RISER, kind: KIND?.ZOMBIE, of: id }] : []),
   ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND?.ZOMBIE : KIND?.CRAWLER }] : []),
   ...(cfg.latch ? [{ id: LEECH, kind: KIND?.CRAWLER }] : []),
+  // As a room's roster tells him: whatever the last call does not name is no guard (survival/crawler/kin.ts).
+  ...(cfg.guard ? [{ id, kind: KIND?.GUARD }] : []),
+  ...(cfg.lead ? [{ id: SQUAD, kind: KIND?.GUARD, chief: true }] : []),
 ] as never);
 
 /** The character screen's picture last drawn (`portrait` cameras), kept from frame to frame. */

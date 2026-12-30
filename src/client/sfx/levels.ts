@@ -97,6 +97,33 @@ export const LOUD: Record<number, number> = {
   [SOUND.KAZE_DRAFT]: 2,
   [SOUND.KAZE_HIT]: -4,
   [SOUND.KAZE_HIT_AIR]: -1,
+  // The guards' laser halberd (2026-12-30): what tells an attack over all else of theirs (A-weighted), for it is heard from
+  // behind; the blow on him about as loud as the katana's in flesh; their hum under it all.
+  [SOUND.HALBERD_WIND_THRUST_A]: 2,
+  [SOUND.HALBERD_WIND_THRUST_B]: 2,
+  [SOUND.HALBERD_WIND_SWING_A]: 5,
+  [SOUND.HALBERD_WIND_SWING_B]: 5,
+  [SOUND.HALBERD_HIT_A]: 3,
+  [SOUND.HALBERD_HIT_B]: 3,
+  [SOUND.HALBERD_PARRIED]: 1,
+  [SOUND.HALBERD_HUM]: 2,
+  // Their chief's specials (2026-12-30): his warnings as loud as his men's or louder at 6 m (A-weighted), his slam over all.
+  [SOUND.CHIEF_SLAM_WIND]: 5,
+  [SOUND.CHIEF_SLAM_LEAP]: -3,
+  [SOUND.CHIEF_SLAM]: 5,
+  [SOUND.CHIEF_RING]: 11,
+  [SOUND.CHIEF_CUT_WIND]: 6,
+  [SOUND.CHIEF_CUT]: 2,
+  [SOUND.CHIEF_BLADE]: 6,
+  [SOUND.CHIEF_RETURN]: 0,
+  [SOUND.CHIEF_BURST]: 5,
+  [SOUND.CHIEF_WHIRL_WIND]: 3,
+  [SOUND.CHIEF_WHIRL]: 5,
+  [SOUND.CHIEF_WHIRL_PASS]: 4,
+  [SOUND.CHIEF_WHIRL_HIT]: 5,
+  [SOUND.CHIEF_WHIRL_OFF]: 2,
+  [SOUND.CHIEF_WINDED]: 4,
+  [SOUND.CHIEF_COMES]: 4,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -181,4 +208,8 @@ export const GROUP =
   // GASP: the breath out of the water, with the helmet's breath.
   '4' +
   // PISTOL_SHOT to RIFLE_READY: the marine's guns', with the weapons.
+  '2222222222222222' +
+  // HALBERD_WIND_THRUST_A to HALBERD_OFF: the guards' halberd, with the weapons.
+  '22222222222222222' +
+  // CHIEF_SLAM_WIND to CHIEF_COMES: their chief's.
   '2222222222222222';

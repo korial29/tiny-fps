@@ -34,4 +34,6 @@ export const KNOWN: Record<string, string> = {
   'marine idle rail': 'wrist.L ulnar 6',
   'marine run rail': 'trunk twist 6',
   'marine jump rail': 'trunk twist 6; wrist.L ulnar 6',
+  // The guard's thrust stopped on a parry, since the slower, shorter thrust (2026-12-30): 2 frames of 120.
+  'guard polestopped kit': 'clavicle.R protract 8',
 };

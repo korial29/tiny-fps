@@ -3,7 +3,7 @@
 // reached, grey with "rank N" before), the health steps and the escort soldier. The armour pieces
 // are the paper doll's round the picture (hud/inventory/slots.ts, the user, 2026-12-19), not listed
 // here a second time.
-import { ESCORT_RANK, HP_STEPS, RANKS, UNLOCKS } from '../../shared/rank/data';
+import { ESCORT_RANK, HP_STEPS, LASER_ROCKETS_RANK, RANKS, UNLOCKS } from '../../shared/rank/data';
 import { classKey } from './class';
 import { PANEL, WEAPON_NAMES, WORDS } from './data';
 import { insigniaImg } from './insignia';
@@ -62,6 +62,9 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
   el.append(head);
   const key = classKey(role);
   const list = Object.entries(UNLOCKS[key]) as [string, number][];
+  if (key === 'hunter') {
+    list.push(['rockets', LASER_ROCKETS_RANK]);
+  }
   const grid = (...rows: HTMLElement[]) => {
     const g = document.createElement('div');
     g.className = 'ws';

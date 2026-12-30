@@ -1,3 +1,6 @@
+import { CHIEF_IDS } from './halberd/chief/ids';
+import { HALBERD_IDS } from './halberd/ids';
+
 /** The ids of the sounds: an index into LAYERS. LOOPED lists the loops. */
 export const SOUND = {
   STEP: 0,
@@ -595,4 +598,6 @@ export const SOUND = {
   RIFLE_IN: 357,
   RIFLE_HOME: 358,
   RIFLE_READY: 359,
+  ...HALBERD_IDS,
+  ...CHIEF_IDS,
 } as const;

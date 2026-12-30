@@ -241,8 +241,8 @@ export const HUD_CSS =
   `color:#ff5a46;text-shadow:0 0 8px #f20c,0 1px 2px #000;animation:fy .5s ease-in-out infinite alternate}@keyframes fy{to{opacity:.6}}` +
   `dl{right:12px;bottom:10px;display:flex;align-items:center;gap:10px}dl svg{width:38px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}` +
   `dl.k svg:first-child,dl:not(.k) svg+svg,dl.k data,dl.k span,dl.b>:not(small){display:none}dl.w data{opacity:.35}dl.k svg{width:64px;fill:#8ef}dl.r svg{fill:#c9f}dl.r data{color:#dcf}dl.f svg{fill:#f86}dl.f data{color:#fdb}dl span::first-line{font-size:22px}` +
-  // The Hunter's own glyphs (the user, 2026-11-24): the one of the weapon in hand (h0 to h4, in his
-  // slots' order) in its colour: the blades' steel, the harpoon's bronze, the cannon's plasma red,
+  // The Hunter's own glyphs (the user, 2026-11-24): the one of the weapon in hand (h0 to h4:
+  // HUNTER_GLYPHS, markup.ts) in its colour: the blades' steel, the harpoon's bronze, the cannon's plasma red,
   // the disc's silver, the wrist laser's red. svg.h is the last svg, which `dl:not(.k) svg+svg` would hide.
   `dl svg.h,dl.h svg{display:none}dl.h svg.h{display:block;width:52px;fill-rule:evenodd}dl.h svg.h path{display:none}` +
   // The flak shotgun's (the user, 2026-12-01): its own glyph in brass, its two barrels' shells as

@@ -189,7 +189,7 @@ export const soldier = (
   if (dictator) {
     robe(colors);
   }
-  guard?.dye(colors);
+  guard?.dye(colors, r);
   if (xeno) {
     const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, FLESH, CAP, STRIPE, BELT } = REGION;
     // BELT: its spine up the back, the tail's smooth black (backOf() in xeno.ts).
@@ -254,6 +254,14 @@ export const soldier = (
     }
     s.rot[J.HEAD] = to(r.gaze);
   }
+  if (r.acted) {
+    // Before his eyes are turned: they stay on what he looks at.
+    const [up, right, tip] = r.acted.nod;
+    s.rot[J.HEAD] = mul(
+      s.rot[J.HEAD],
+      mul(axis([0, 1, 0], -right), mul(axis([1, 0, 0], up), axis([0, 0, 1], tip))),
+    );
+  }
   const look = turn(
     inv(s.rot[J.HEAD]),
     seen ? [seen[0] - hx, seen[1] - hy, seen[2] - hz] : basis(p.yaw, p.pitch)[2],
@@ -276,9 +284,11 @@ export const soldier = (
     anger: Math.max(Math.min((2 * r.mad) / MAD, 1), roar),
     gx: Math.atan2(look[0], -look[2]),
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
+    acted: r.acted,
   });
   r.dt = 0;
-  const blade = p.wield && (!p.down || !!r.loose) && !driving(r);
+  // A guard's blade is his halberd, drawn with his outfit (guards/draw.ts).
+  const blade = p.wield && !p.halberd && (!p.down || !!r.loose) && !driving(r);
   /**
    * The skin `sk` in the pose `at` with the face `face`, the armour cut out of it and the ninja's
    * hood of the build `hood`: posed by the shader (flesh.ts), or drawn into `out`.
@@ -723,7 +733,8 @@ export const soldier = (
     } else if (!isHunter) {
       // A zombie's talons grown out of his fingers (survival/crawler/).
       const talons = kindOf(p.id) === KIND.ZOMBIE ? 'talon' : xeno;
-      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, talons);
+      // Under a guard's cuffs, no lit buttons.
+      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine && !guard, talons);
     }
     if (k > 0) {
       dissolve(out, from, k);

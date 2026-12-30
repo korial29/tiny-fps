@@ -1,0 +1,64 @@
+// The Dictator's guards with their halberd (guards/): the carry on every way, the two attacks, a parry's stumble, the fall.
+import { DOWN_TICKS } from '../../../shared/constants/guns';
+import { OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
+import { ATTACK } from '../../../shared/halberd';
+import { ATTACKS } from '../../../shared/halberd/data';
+import { stumble } from '../../../shared/physics';
+import { KEY } from '../../../shared/types';
+import type { PlayerState } from '../../../shared/types';
+import type { Move } from './moves';
+
+const ARMED: Partial<PlayerState> = {
+  ...{ halberd: true, blade: true, wield: true, ammo: -1, rifled: false, fists: false },
+};
+/** Ticks on guard before a blow. */
+export const FROM = 30;
+
+/** On guard, then the attack `cut` from FROM, again every `every` ticks when told; parried `parry` ticks into it, or put down at `falls`. */
+const striking =
+  (
+    cut?: number,
+    { parry, falls, every }: { parry?: number; falls?: number; every?: number } = {},
+  ) =>
+  (k: number, p: PlayerState): void => {
+    Object.assign(p, ARMED);
+    if (cut !== undefined) {
+      const { ticks } = ATTACKS[cut];
+      const since = every && k >= FROM ? (k - FROM) % every : k - FROM;
+      const on =
+        since >= 0 && since < ticks && since < (parry ?? Infinity) && k < (falls ?? Infinity);
+      [p.cut, p.swing] = [cut, on ? ticks - since : 0];
+      if (since === parry) {
+        stumble(p, Math.sin(p.yaw), Math.cos(p.yaw), OPEN_TICKS, OPEN_KNOCK);
+        p.zap = true;
+      }
+    }
+    if (falls !== undefined && k >= falls) {
+      [p.down, p.hp, p.wield, p.vx, p.vz] = [Math.max(1, DOWN_TICKS - (k - falls)), 0, false, 0, 0];
+    }
+  };
+
+const EAST = (3 * Math.PI) / 2;
+const stands: Move = { secs: 4, at: [0, 0, 40], yaw: 0, speed: 0, keys: () => 0 };
+const goes = (keys: number, speed = 0, secs = 2): Move => ({
+  ...{ secs, at: [-20, 0, 40], yaw: EAST, speed, keys: () => keys, host: striking() },
+});
+const blow = (cut: number, secs: number, o?: Parameters<typeof striking>[1]): Move => ({
+  ...{ ...stands, secs, host: striking(cut, o), once: true },
+});
+
+export const GUARD_MOVES: Record<string, Move> = {
+  poleidle: { ...stands, secs: 12, host: striking() },
+  polerun: goes(KEY.FORWARD, 7),
+  poleset: goes(KEY.FORWARD),
+  poleback: goes(KEY.BACK),
+  poleside: goes(KEY.RIGHT),
+  polethrust: blow(ATTACK.THRUST, 1.9),
+  poleswing: blow(ATTACK.SWING, 2.1),
+  poleparry: blow(ATTACK.SWING, 2, { parry: ATTACKS[ATTACK.SWING].strike }),
+  polestopped: blow(ATTACK.THRUST, 2, { parry: ATTACKS[ATTACK.THRUST].strike }),
+};
+/** Put down on guard: the ragdoll has him, so only the harness plays it. */
+export const GUARD_FALLS: Record<string, Move> = {
+  polefall: { ...stands, secs: 2.5, host: striking(undefined, { falls: FROM }) },
+};

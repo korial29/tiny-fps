@@ -11,6 +11,7 @@ import { reach } from '../body/reach';
 import { poleWithin } from '../body/wrist';
 import { dist, inv } from '../body/constants';
 import { cavesKit } from '../caves/kit';
+import { attackOn, poled } from '../guards/attack';
 import { hinged, rotate } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
@@ -159,7 +160,8 @@ export const animate = (
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
       const played = seen.deed?.on || (seen.giant && seen.giant.scene !== ACT.FIGHT);
-      seen.watch = struck ? head : eating || played ? undefined : w?.at;
+      // A guard's stay on the one he aims at, never on his own men (guards/move.ts).
+      seen.watch = struck ? head : eating || played || poled(p) ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -199,7 +201,10 @@ export const animate = (
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
       // The wrist laser's arm stays on what he looks at till it is down.
       r.focus = r.since < AIMING || r.lift?.w[0] ? (world ? focus(p, world)[0] : far(p)) : r.focus;
-      r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
+      r.pole = attackOn(r.pole, p, dt);
+      cavesKit.guard?.bear(r, p, dt, world);
+      const cut = p.halberd ? -1 : progress(r.prog, p, dt);
+      r.prog = Math.max(cut, r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);
       wardOn(r.ward, p, r.prog, dt);
       r.parry += dt;

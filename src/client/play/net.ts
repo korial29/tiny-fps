@@ -78,6 +78,7 @@ import {
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
 import { bossOf } from '../../shared/boss/kinds';
+import { GUARD_BAR } from '../hud/boss/data';
 import type { createBossBar } from '../hud/boss/view';
 import type { createBossMusic } from '../sfx/boss/cue';
 import { seenOf } from '../boss/excite';
@@ -225,6 +226,8 @@ export const createNet = (
       if (s) {
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
+        // Nor is the halberd of the Dictator's guards (shared/halberd/).
+        s.players.forEach(p => (p.halberd = kindOf(p.id) === KIND.GUARD || undefined));
         // Nor are the Jarl's and the Dreadnought's.
         s.players.forEach(p => (p.giant = p.id === jarlId() || undefined));
         s.players.forEach(p => (p.dread = p.id === dreadId() || undefined));
@@ -240,6 +243,8 @@ export const createNet = (
           id => st.names.get(id) ?? 'a mate',
           !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
         );
+        const captain = s.caves?.chief;
+        bossBar?.alone(captain && { ...GUARD_BAR, hp: captain.hp, of: captain.of });
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         // The one of the caves' brood about to drop on him gathers itself (xeno/hang/).
         setDive(s.caves?.diver ?? -1, s.caves?.dive ?? 0);
@@ -480,7 +485,7 @@ export const createNet = (
       // The caves' second weapon, once found, is what he comes back with from a death (docs/CAVES.md).
       ctl.best = kit.captive
         ? kit.hunter
-          ? WEAPON.GUN
+          ? WEAPON.FLAK
           : kit.ninja
             ? WEAPON.SIDE
             : WEAPON.RIFLE
@@ -495,7 +500,8 @@ export const createNet = (
         st.frags.set(m.frags);
         hud.ranking(rank(ranked(st), st.frags.map), st.you.id);
       }
-      hud.magazines([kit.mag, kit.cap, kit.clip]);
+      hud.magazines([kit.mag, kit.cap, kit.clip, kit.laserRockets ?? 0]);
+      ctl.rocketless = !!kit.hunter && !kit.laserRockets;
       hud.life(kit.hp);
       [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
       // In tactics nobody comes back: no count.

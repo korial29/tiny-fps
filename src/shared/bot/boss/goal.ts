@@ -408,7 +408,7 @@ export class BotBoss extends BotLand {
    * they know where he is (bots both: no person is seen from behind).
    */
   protected allRound(s: Sight): boolean {
-    return !!s.boss && s.boss.phase !== PHASE.THRONE;
+    return super.allRound(s) || (!!s.boss && s.boss.phase !== PHASE.THRONE);
   }
 
   /** His katana in the duel: light cuts and arcs (duelKeys()). */

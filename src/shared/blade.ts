@@ -28,6 +28,7 @@ import {
   TAILS,
   XENO_CLAW_FULL,
 } from './constants/health';
+import { ATTACKS } from './halberd/data';
 import { forward, heightOf, speedOf } from './physics';
 import { girthOf, tallOf, headOf } from './survival/crawler/body';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT } from './types';
@@ -104,13 +105,17 @@ export const clawing = (p: Pick<PlayerState, 'cut'>): boolean =>
   p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R;
 
 /**
- * The swing `p` is in, its numbers as CUTS has them (`table`; the xeno's is TAILS): the cut's
+ * The swing `p` is in, its numbers as CUTS has them (`table`; the xeno's is TAILS, a guard's halberd's
+ * ATTACKS): the cut's
  * own, or, for a heavy release (`heavy`), the rest of it from the top of its wind-up, HEAVY times as
  * slow, with its own timer from there, and harder and wider. The tail's (TAILS) is fast and long
  * instead: TAIL_FAST times its time, TAIL_FAR metres further; the claws' has numbers of its own
  * (CLAW_HEAVY).
  */
-export const swingOf = (p: Pick<PlayerState, 'cut' | 'heavy'>, table: typeof CUTS = CUTS) => {
+export const swingOf = (
+  p: Pick<PlayerState, 'cut' | 'heavy' | 'halberd'>,
+  table: typeof CUTS = p.halberd ? ATTACKS : CUTS,
+) => {
   const c = table[p.cut ?? 0];
   const tail = table === TAILS;
   if (p.heavy && tail && clawing(p)) {
@@ -173,10 +178,10 @@ export const strike = (
  * Whether the cut of `p`, striking now, meets the cut of the foe `f` (where `p` drew him) and the
  * two lock blades: `f` swings the katana and strikes within LOCK_WINDOW ticks of now, before or
  * after; each is within the other's reach and faces him within LOCK_FACING of his look; neither is
- * locked already.
+ * locked already. A halberd locks with nothing (halberd/).
  */
 export const crossing = (p: PlayerState, f: PlayerState): boolean => {
-  if (!f.wield || !f.swing || p.lock || f.lock) {
+  if (!f.wield || !f.swing || p.lock || f.lock || p.halberd || f.halberd) {
     return false;
   }
   const c = swingOf(f);

@@ -14,7 +14,11 @@ let kinds = new Map<number, number>();
 let risen = new Map<number, number>();
 
 const tell = (players: Kin): void => {
-  setGuards(players.filter(p => p.kind === KIND.GUARD).map(p => p.id));
+  const guards = players.filter(p => p.kind === KIND.GUARD);
+  setGuards(
+    guards.map(p => p.id),
+    guards.filter(p => p.chief).map(p => p.id),
+  );
   kinds = new Map(players.flatMap(p => (p.kind ? [[p.id, p.kind] as [number, number]] : [])));
   risen = new Map(
     players.flatMap(p =>

@@ -13,11 +13,13 @@ import { isZombie } from '../survival/crawler/kits';
 import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
-import { alive, broodOf, enter, spare } from './caves/body';
+import { alive, broodOf, dismiss, enter, spare } from './caves/body';
+import { muster, pen } from './caves/guards';
 import { roused, sting, vacant, wake } from './caves/lairs';
 import { quell } from './caves/eggs';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
+import { fightOn } from './caves/specials';
 import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
 
@@ -100,14 +102,6 @@ export const waits = (room: Room): boolean => {
   return !room.ctf.survived;
 };
 
-const dismiss = (room: Room, out: readonly Player[]): void => {
-  for (const p of out) {
-    room.peers.delete(p.conn);
-    room.ctf.leave(p.info.id);
-    room.freed.add(p.info.id);
-  }
-};
-
 /** The room's bots when someone joins or leaves, or a match starts (Room.fill()): none but an ambush's. */
 export const tend = (room: Room): void => {
   const caves = room.ctf.caves!;
@@ -135,9 +129,8 @@ const recall = (room: Room, man: Player): void => {
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
-  const { kind, lairs, later } = caves.state.def.ambushes[i];
-  const from = later && !caves.runs[i].fresh ? later : lairs;
-  const p = enter(room, kind, from[k % from.length], k);
+  const { kind, lairs } = caves.state.def.ambushes[i];
+  const p = enter(room, kind, lairs[k % lairs.length], k);
   if (p) {
     caves.owner.set(p.info.id, i);
   }
@@ -158,10 +151,12 @@ const spring = (room: Room, man: PlayerState): void => {
     if (has(state.done, i)) {
       return;
     }
-    // The guards wait for their scene.
-    const due = a.kind !== 'guard' || told(caves, 'threat');
-    if (!run.on && due && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
-      Object.assign(run, { on: true, sent: 0, next: room.ticks, fresh: true });
+    if (a.kind === 'guard') {
+      came = muster(room, i, man, told(caves, 'threat')) || came;
+      return;
+    }
+    if (!run.on && a.part <= state.part && (inZone(a.on, man) || roused(room, caves, i))) {
+      Object.assign(run, { on: true, sent: 0, next: room.ticks });
     }
     if (!run.on) {
       const k = a.part <= state.part ? vacant(caves, i, man) : -1;
@@ -188,7 +183,6 @@ const spring = (room: Room, man: PlayerState): void => {
       run.next = room.ticks + Math.round(a.every * TICK_HZ);
       run.sent++;
     }
-    run.fresh = false;
     if (run.sent >= a.count && !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p))) {
       state.done = plus(state.done, i);
     }
@@ -250,6 +244,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
   }
   comes(room.world);
   warn(room, players);
+  pen(room);
   if (state.returns !== caves.seen) {
     caves.seen = state.returns;
     recall(room, man);
@@ -261,6 +256,7 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
     // One he plays on in: `latched`.
     play(room);
   }
+  fightOn(room, players, man);
   if (man.state.down || man.state.lock) {
     return;
   }

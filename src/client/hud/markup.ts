@@ -22,8 +22,8 @@ import {
   swatch,
 } from './text';
 
-/** The Hunter's weapons in his slots' order, as the counter's classes h0 to h4 show them. */
-const HUNTER_SLOTS = [ARM.BLADES, ARM.HARPOON, ARM.CANNON, ARM.DISC, ARM.WRIST];
+/** The Hunter's weapons' glyphs, as the counter's classes h0 to h4 show them. */
+const HUNTER_GLYPHS = [ARM.BLADES, ARM.HARPOON, ARM.CANNON, ARM.DISC, ARM.WRIST];
 
 /** The HUD's elements, as createHud() appends them to the screen; `ranked` tells the classes as rolesOf(). */
 export const markupOf = (ranked: boolean): string =>
@@ -70,9 +70,9 @@ export const markupOf = (ranked: boolean): string =>
   `<del hidden></del><u></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
   `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${SIZES[LOOK.MAN][0]}" height="${SIZES[LOOK.MAN][1]}"></canvas></figure>` +
   // The weapon counter's glyphs: the gun's (tinted for the rail gun and the rifle), the katana's,
-  // the Hunter's five in one (h0 to h4, in his slots' order), the flak shotgun's, the rocket launcher's.
+  // the Hunter's five in one (h0 to h4: HUNTER_GLYPHS), the flak shotgun's, the rocket launcher's.
   `<dl hidden>${glyph(ARM.PISTOL)}${glyph(ARM.KATANA)}` +
-  `<svg class=h viewBox="0 0 ${GRID[0]} ${GRID[1]}">${HUNTER_SLOTS.map(glyphPath).join('')}</svg>${glyph(ARM.FLAK, 's')}${glyph(ARM.ROCKET, 'l')}` +
+  `<svg class=h viewBox="0 0 ${GRID[0]} ${GRID[1]}">${HUNTER_GLYPHS.map(glyphPath).join('')}</svg>${glyph(ARM.FLAK, 's')}${glyph(ARM.ROCKET, 'l')}` +
   `<data></data><span></span><small><kbd>1 gun</kbd><kbd>2 katana</kbd><kbd>3 rail</kbd><kbd>4 rifle</kbd><kbd>5 fists</kbd><kbd>6 flak</kbd><kbd>7 rocket</kbd></small></dl>` +
   `<s hidden></s><mark hidden></mark><sup></sup><ins hidden><i></i><kbd></kbd></ins>` +
   `<nav hidden><span></span><time></time><span></span><small></small><small></small></nav><var hidden></var><i class="hv" hidden><kbd>V</kbd><span></span></i>` +

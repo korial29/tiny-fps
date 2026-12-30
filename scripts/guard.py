@@ -1,11 +1,13 @@
 """The chief of the Dictator's guards at the way out of the caves (docs/CAVES.md "The way out"; the user, 2026-12-29:
-"a guard threatens us"): one line, the same for every faction, in the scene `threat`. A man's voice, grave, cold and
-unhurried, from inside a closed steel helm: bm_daniel, whom nobody else speaks with, in a bigger throat, his melody
-flattened. Never raised, no growl: the growls are the Krigare's.
+"a guard threatens us"): one line, the same for every faction, in the scene `threat`. A bareheaded man of 55 to 60, grave,
+cold and slow, sure of himself; as clear as the Terrans' mentor (scripts/advisors.py), a villain's voice (the user, 2026-12-30:
+"not loud enough and odd"). It was bm_daniel slowed to 0.78, his melody flattened, through a closed steel helm's walls: all three
+gone. Kokoro gives a deep voice by itself: a man's timbre with a graver man's melody, no pitch processing. No growl: the
+growls are the Krigare's.
 
 Writes src/client/voice/guard/threat-opus.ts and -mp3.ts, and secs.ts, how long it lasts.
 
-    ~/.venvs/kokoro/bin/python scripts/guard.py ~/models/kokoro [directory for .wav copies]
+    ~/.venvs/kokoro/bin/python scripts/guard.py ~/models/kokoro [directory for a .wav copy]
 
 Its MP3 unchanged, both files are kept (opusenc numbers each stream at random).
 """
@@ -13,55 +15,33 @@ import base64, os, sys
 import numpy as np
 import soundfile as sf
 import narrator
-from throat import RATE, compress, deepen, eq, pitch
+from throat import RATE, compress, eq
 
-# (written, phonemes, pace, silence after it in seconds). In British, stops made to be heard through steel.
-WORDS = [
-    ("End of the road, convict.", "ˈɛnd əv ðə ɹˈQd, kˈɒnvɪkt.", 1.05, 0.38),
-    ("The Dictator wants you dead.", "ðə dɪktˈAtə wˈɒnts juː dˈɛd.", 0.99, 0),
-]
+SAID = ["End of the road, convict.", "The Dictator wants you dead."]
+ROAD, DEAD = "ˈɛnd əv ðə ɹˈQd, kˈɒnvɪkt.", "ðə dɪktˈAtə wˈɒnts juː dˈɛd."
+# The voice (the user's choice, 2026-12-30, of three, then over two more menacing readings): am_adam's timbre, whom nobody else
+# speaks with, bm_lewis's melody (Kokoro's styles: 128 numbers of each).
+TIMBRE, MELODY = "am_adam", "bm_lewis"
+# Each phrase: phonemes, pace, silence after it in seconds. The clip is 3.86 s: he is done before the scene is.
+PHRASES = [(ROAD, 1, 0.38), (DEAD, 0.97, 0)]
+# dB over the voice as made, at (Hz) points: his consonants, as far over his chest as the Terran mentor's are once placed at
+# his mouth (the panner takes some 5 dB off 1 to 4 kHz there).
+TONE = [(60, -12), (110, -3), (250, -2), (500, 0), (1500, 3), (3500, 4), (7000, 2), (11000, 0)]
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "guard")
-# His pitch and throat, times this: 129 Hz read plainly, about 100 here.
-VOICE, DEEP = "bm_daniel", 0.78
-# How far his melody goes, of what is read: he does not need to persuade.
-FLAT = 0.75
-# The level once decoded, LUFS, and the peak, as the calls' (scripts/evac.py).
-PEAK, HEARD = 0.85, -17
-# The helm: its walls throw his voice back at his mouth, [seconds, share]; a steel shell's hollows; its slit lets little treble out.
-WALLS = [(0.0007, 0.34), (0.0013, -0.26), (0.0022, 0.2), (0.0037, 0.13), (0.0059, -0.08)]
-SHELL = [(60, -14), (95, 0), (180, 1), (330, 3), (520, -1), (800, 3.5), (1250, 1), (1900, 2), (2800, 1), (4000, -4), (6000, -12), (11000, -26)]
-
-
-def flat(a):
-    """`a` with its pitch drawn towards its middle: read faster where he is low, slower where he is high, a little."""
-    f = pitch(a)
-    v = f > 0
-    mid = np.median(f[v])
-    v &= (f > 0.6 * mid) & (f < 1.6 * mid)
-    i = np.arange(len(f))
-    f = np.convolve(np.pad(np.interp(i, i[v], f[v]), 6, "edge"), np.ones(13) / 13, "valid")
-    speed = np.interp(np.arange(len(a)), i * 240, (mid / f) ** (1 - FLAT))
-    return np.interp(np.cumsum(speed), np.arange(len(a)), a, right=0)
-
-
-def helm(a):
-    """`a` heard from outside a closed steel helm."""
-    n = np.arange(len(a))
-    out = a.copy()
-    for late, share in WALLS:
-        out += share * np.interp(n - late * RATE, n, a, left=0)
-    return eq(out, SHELL)
+# The level once decoded, LUFS, and the peak.
+PEAK, HEARD = 0.72, -19
 
 
 def read(kokoro):
+    style = [kokoro.get_voice_style(name) for name in (TIMBRE, MELODY)]
+    style = np.concatenate([style[0][..., :128], style[1][..., 128:]], -1).astype(np.float32)
     parts = []
-    for _, phonemes, pace, rest in WORDS:
-        a = flat(deepen(narrator.say(kokoro, phonemes, VOICE, pace / DEEP, 0.02).astype(float), DEEP))
-        a = compress(a)
+    for phonemes, pace, rest in PHRASES:
+        a = compress(narrator.say(kokoro, phonemes, style, pace, 0.02).astype(float))
         a = a[: np.where(np.abs(a) > 0.01 * np.abs(a).max())[0][-1] + RATE // 50]
         a *= np.minimum(1, (len(a) - np.arange(len(a))) / (RATE // 100))
         parts += [a * 0.1 / np.sqrt((a**2).mean()), np.zeros(int(rest * RATE))]
-    a = helm(np.concatenate(parts))
+    a = eq(np.concatenate(parts), TONE)
     a = a * 10 ** ((HEARD - narrator.loudness(a)) / 20)
     if np.abs(a).max() > PEAK:
         over = np.maximum(np.abs(a) - (PEAK - 0.3), 0)
@@ -71,7 +51,8 @@ def read(kokoro):
 
 if __name__ == "__main__":
     models, copies = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None
-    a = read(narrator.load(models))
+    kokoro = narrator.load(models)
+    a = read(kokoro)
     head = "// Generated by scripts/guard.py: do not edit.\n"
     os.makedirs(OUT, exist_ok=True)
     files = narrator.encode(a)
@@ -87,5 +68,5 @@ if __name__ == "__main__":
         if ext == "opus" and copies:
             sf.write(os.path.join(copies, "threat.wav"), b, RATE)
     with open(os.path.join(OUT, "secs.ts"), "w") as f:
-        f.write(head + f"/** {' '.join(w[0] for w in WORDS)} How long it lasts, seconds. */\n")
+        f.write(head + f"/** {' '.join(SAID)} How long it lasts, seconds. */\n")
         f.write(f"export const SECS = {round(len(a) / RATE, 2)};\n")

@@ -95,7 +95,7 @@ describe('caves: what he has', () => {
   it.each([
     [ROLE.MARINE, ['ammo'], ['ammo', 'rifle', 'nades']],
     [ROLE.NINJA, ['blade'], ['side', 'blade']],
-    [ROLE.HUNTER, ['side', 'blade'], ['ammo', 'side', 'blade']],
+    [ROLE.HUNTER, ['side', 'blade'], ['side', 'flak', 'blade']],
   ])('class %i finds its first weapon, then its second, and comes back with them', (...c) => {
     const [role, first, second] = c;
     const { room, man } = caves({}, role);
@@ -108,6 +108,7 @@ describe('caves: what he has', () => {
     expect(room.world.caves!.found).toBe(FOUND.first | FOUND.second);
     const full = { ...man.state };
     Object.assign(man.state, { ammo: Math.min(1, full.ammo), side: Math.min(1, full.side ?? -1) });
+    Object.assign(man.state, { flak: Math.min(1, full.flak ?? -1), shells: 0 });
     die(room, man);
     expect(arms(man.state)).toEqual(second);
     expect([man.state.ammo, man.state.side, man.state.rifle]).toEqual([
@@ -115,6 +116,7 @@ describe('caves: what he has', () => {
       full.side,
       full.rifle,
     ]);
+    expect([man.state.flak, man.state.shells]).toEqual([full.flak, full.shells]);
     expect([man.state.x, man.state.z]).toEqual([0, 7]);
     expect([room.ctf.over, room.ctf.lost]).toEqual([false, false]);
   });

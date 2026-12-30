@@ -33,6 +33,13 @@ describe("the preview's rank panel", () => {
     ]);
   });
 
+  it('tells the Hunter the rank of his laser’s rockets (the user, 2026-12-30)', () => {
+    const at = (rank: number) => rows(rankPanel(ROLE.HUNTER, XP_RANKS[rank - 1]));
+    expect(at(6)).toContainEqual(['Laser rockets', 'rank 7', false]);
+    expect(at(7)).toContainEqual(['Laser rockets', 'rank 7', true]);
+    expect(rankPanel(ROLE.MARINE, 0).textContent).not.toContain('Laser rockets');
+  });
+
   it('has the xeno nothing to unlock but health and the escort', () => {
     const el = rankPanel(ROLE.XENO, 0);
     expect(rows(el)).toHaveLength(3);

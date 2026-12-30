@@ -53,7 +53,7 @@ export const createMuster = (o: {
     }
     const sq = squads.find(q => q.ids.includes(p.info.id));
     const kind = sq && kindOf(sq);
-    grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);
+    grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons, true);
   };
 
   return {

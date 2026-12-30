@@ -30,7 +30,7 @@ const NUMBERS = ['', 'One', 'Two', 'Three', 'Four'];
  */
 export const armyOf = (role: number, rank: number): ArmyKind[] => {
   const r = Math.max(SQUAD_RANK, Math.min(RANK_MAX, Math.floor(rank)));
-  const unlocked = weaponsOf(classOf(KITS[role]), r);
+  const unlocked = weaponsOf(classOf(KITS[role]), r, true);
   return KINDS.map((k, i) => {
     const carried = LOADOUTS[role][i].filter(w => unlocked.includes(w));
     const weapons = carried.length ? carried : unlocked;

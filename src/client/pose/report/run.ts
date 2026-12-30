@@ -45,6 +45,8 @@ import { gloried } from './glory';
 import { force } from '../../glory/moves';
 import { MOVES } from './moves';
 import { yard } from './yard';
+import { KIND } from '../../../shared/survival/crawler/data';
+import { castKin } from '../../survival/crawler/kin';
 import { setBoss } from '../../survival/look';
 import { setAct, setBursts, setPhase } from '../../dictator/state';
 import { ACT, PHASE } from '../../../shared/boss/data';
@@ -71,6 +73,8 @@ export const ROLES: Record<string, number> = {
   hunter: ROLE.HUNTER,
   // The conquest's boss: the marine's body in his robes (dictator/), his moves the marine's.
   dictator: ROLE.MARINE,
+  // One of his guards (guards/), with his halberd, on his own moves alone.
+  guard: ROLE.MARINE,
   // The Krigare capital's: his own body and bones (jarl/), on his own moves alone.
   jarl: ROLE.MARINE,
   // The Terran capital's: a machine on joints of its own (dread/, machine.ts), on its own moves alone.
@@ -234,6 +238,7 @@ export const replay = (
   const dt = 1 / fps;
   let tick = 0;
   // The Dictator: the runner made the boss, in the move's phase of his fight (the saber's by default).
+  castKin(name === 'guard' ? [{ id: 1, kind: KIND.GUARD }] : []);
   const boss = name === 'dictator';
   setBoss(boss ? 1 : undefined);
   setPhase(boss ? (m.boss ?? PHASE.SABER) : 0);
@@ -336,6 +341,7 @@ export const replay = (
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
     visit({ i, p, r, s, role, table, killer });
   }
+  castKin([]);
   setBoss(undefined);
   setPhase(0);
   setAct(ACT.FIGHT, 0);

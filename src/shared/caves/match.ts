@@ -2,26 +2,26 @@
 // scenes played. How far he is is the world's (state.ts); who comes in and when, the room's (room/caves.ts).
 import { NOBODY } from '../types';
 import { ALOFT, FOUND } from './data';
+import { noPlan } from './chief/state';
+import type { Duel } from './chief/state';
 import { has, plus } from './state';
 import type { CavesState, CavesWire } from './state';
 import { BLOWS } from '../weak/data';
 import { setWeak } from '../weak';
 import type { World } from '../world';
 import { PART } from './types';
-import type { Part } from './types';
+import type { Part, Vec3 } from './types';
 
 /** An ambush under way: how many it has sent, and the tick the next may come. */
 export interface Run {
   on: boolean;
   sent: number;
   next: number;
-  /** It starts in this very tick: those who come now were there (Ambush.later). */
-  fresh: boolean;
   /** Its lairs whose one waits there already, a bit each. */
   early: number;
 }
 
-const idle = (): Run => ({ on: false, sent: 0, next: 0, fresh: false, early: 0 });
+const idle = (): Run => ({ on: false, sent: 0, next: 0, early: 0 });
 
 export class Caves {
   /** How far he is: the world's own (World.caves). */
@@ -34,7 +34,10 @@ export class Caves {
   public runs: Run[] = [];
   /** The ambush each of the brood came with, by id. */
   public owner = new Map<number, number>();
-  /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), by id. */
+  /** The place each of the guards has on their ground, and those who have joined the fight on it, by id: undefined before it starts (room/caves/guards.ts). */
+  public posts = new Map<number, Vec3>();
+  public joined?: Set<number>;
+  /** Those that wait still on their wall or ceiling, their ambush yet to start (room/caves/lairs.ts), or in the plain, by id. */
   public waiting = new Set<number>();
   /** Since when each of the brood is out of his sight, a tick, by id (room/caves/lost.ts). */
   public lost = new Map<number, number>();
@@ -42,6 +45,13 @@ export class Caves {
   public riser?: number;
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
   public came = -ALOFT.GAP;
+  /**
+   * The chief of the guards (room/caves/chief.ts, ward.ts): the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
+   */
+  public chief = { firm: 0, open: 0, told: 0 };
+  /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
+  public duel?: Duel;
+  public plan = noPlan();
   /** The scenes played this match, a bit each. */
   public played = 0;
   /** The keys of his last input in the cinematic, undefined before its first; and whether a new press skips it. */
@@ -75,6 +85,7 @@ export class Caves {
     // The first lies in the PIT, the second in the TUNNELS.
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
+    state.gone.fill(0);
     state.done = before(state.def.ambushes);
     [state.called, state.came, state.back] = [false, 0, undefined];
     const behind = !!state.def.wall && state.def.wall.part < from;
@@ -94,8 +105,12 @@ export class Caves {
   public forget(): void {
     this.owner.clear();
     this.waiting.clear();
+    this.posts.clear();
+    this.joined = undefined;
     this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
+    this.chief = { firm: 0, open: 0, told: 0 };
+    this.duel = undefined;
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }
 
@@ -117,8 +132,22 @@ export class Caves {
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, done, called, came, scene, t, diver, dive } = this.state;
+    const { part, found, taken, gone, done, called, came, scene, t, diver, dive } = this.state;
     const eggs = this.state.wall.map(e => e.blows);
-    return { part, found, taken, done, eggs, called, came, scene, t, diver, dive };
+    return {
+      part,
+      found,
+      taken,
+      gone,
+      done,
+      eggs,
+      called,
+      came,
+      scene,
+      t,
+      diver,
+      dive,
+      ...(this.duel && { chief: this.duel }),
+    };
   }
 }

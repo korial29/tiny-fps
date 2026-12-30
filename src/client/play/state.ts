@@ -64,7 +64,7 @@ export interface Match extends NetState {
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];
   /** The caves' call to the ship, looked at each frame (caves/call.ts), and their scenes (caves/scene.ts); absent on every other map. */
-  radioed?: () => void;
+  radioed?: (t: number, down: boolean) => void;
   stage?: Stage;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;

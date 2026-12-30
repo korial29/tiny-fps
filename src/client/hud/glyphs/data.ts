@@ -123,6 +123,11 @@ const byArm: Record<number, Glyph> = {
     'vehicle laser',
     'M3 16a8 8 0 0 1 16 0zM1 16h20v4H1zM14 9.4l13-3.6.6 2-13 3.6zM15 12.6l13-3.6.6 2-13 3.6zM30 5.6l7-2 .5 1.8-7 2z',
   ],
+  // A halberd laid flat: the shaft, the point, the axe's blade under it and the beak over it.
+  [ARM.HALBERD]: [
+    'halberd',
+    'M1 9.4h27v2.2H1zM28 8.6l9.5 1.9-9.5 1.9zM22 11.6h4.5c0 3 1.5 5.4 4 7.4-5 1.8-10.5.8-13.5-2.6 2.8-.4 4.6-2 5-4.8zM23 9.4h4l-.6-2.6L20.5 3z',
+  ],
   // A missile, its fins and its flame.
   [ARM.MISSILE]: [
     'ship missile',

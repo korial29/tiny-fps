@@ -16,7 +16,9 @@ It is full of xenomorphs, and we look for the surface."
   the prologue has **no "Skip the story"** button any more (the user, 2026-12-29).
 - The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
 - Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
-  weapon at the end, the harpoon at rank 2.
+  weapon at the end.
+- The Hunter's second weapon is his wrist laser, in the harpoon's place, in the caves and at rank 2 (the user, 2026-12-30;
+  the harpoon comes at rank 6). It carries no rockets there: they come at rank 7.
 
 Everything else is the main session's proposal, to tune by the user's play.
 
@@ -58,7 +60,7 @@ The calm between two fights is part of the pace: 10 to 20 s with nothing but the
 | ------ | -------------- | --------------- |
 | marine | pistol         | rifle, grenades |
 | ninja  | katana         | shuriken        |
-| hunter | blades, pistol | harpoon         |
+| hunter | blades, pistol | wrist laser     |
 
 ## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
 
@@ -91,7 +93,7 @@ word nor mark tells him: the wall does.
   (`src/shared/weak/`, kind `egg`), and `gate`, solid to bodies until the last bursts: nobody slips between two.
 - Each has 7 health (`BLOWS.egg`), 42 in all. A weapon takes what it takes from the brood (`src/shared/room/caves/eggs.ts`);
   a bare hand at least 1 a blow, so nobody is stuck without ammunition; a blast goes through the lot. Aimed well and left
-  alone: rifle 3 s, pistol 4 to 5 s, harpoon 7 s, bare hands 7 to 11 s, katana 9 s, wrist blades 12 s.
+  alone: rifle 3 s, pistol 4 to 5 s, wrist laser 4 s (60 of its 120 rounds), bare hands 7 to 11 s, katana 9 s, wrist blades 12 s.
 - The nest's brood keeps coming until then, a new wave as today. With the last egg every one up falls, nobody's kill, and the
   part's ambushes are over: none comes after a death either. The eggs keep their wounds over a death.
 - The host alone hurts them. The page has them from the snapshot (`CavesWire.eggs`, 4 bits each) for its own steps.
@@ -179,7 +181,8 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat --frames 126 --fps 15 --warmup 1`.
+- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 137 --fps 15 --warmup 1`
+  (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
 
 ## The way out (the user, 2026-12-29)
@@ -194,21 +197,25 @@ As built:
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
-  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (8 s, any
-  key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): three, then two more out of
-  the clefts as those fall, out of his sight (`Ambush.later`). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
-  with a rifle and no grenade, `GUARD` in `data.ts` for their health and their aim. They are never lost of sight nor dismissed
-  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene. Tuned with
-  `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
-- No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
-  `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
-  swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
-  when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
+  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (9.1 s, any
+  key skips it; `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
+  when we arrive, they appear all at once in the cinematic"; "the boss must stay at the same place in the middle"). The room's own bodies
+  play it, nobody else is drawn: `guards/stage.ts` gives each the part he plays (`Act.direct`), at rest till the scene
+  (`createRest`: halberds on the shoulder or the ground, blades out), then coming on guard one after the other
+  (`guards/data/threat.ts`), as the fight has them. Three shots: from behind the player (`BESIDE`, all six in it wherever he was stopped in the opening);
+  their chief's face to the end of his line (`CLOSE_UP`, 3.4 s, to `FACED`, 7.8 s); the player from behind the chief (`BEHIND`). They are their chief and his
+  five men ("The chief" below), an ambush of kind `guard` (`KIND.GUARD`): the marine's class
+  with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
+  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene.
+- No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
+  `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
+  for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down
+  at 8.8 (`RAMP`) and is down at 10.5 (`OPEN`), from when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
   temper a faction, the rest by the `Manner` it leaves with. A page that comes late finds it where the count has it.
 - Until its ramp is down its wind keeps everyone 8 m off its middle (`buffet()` in `src/shared/caves/land.ts`, on the host and in the
   prediction): the nearer, the slower he comes in, so that he is never under it nor against a hull not there yet. From the
   clearing's entrance everyone is at its edge about 2 s later, and it holds them all (`leave.test.ts`).
-  `npm run shots -- --target caves --pixel --cams land-run --frames 135 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
+  `npm run shots -- --target caves --pixel --cams land-run --frames 250 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
   shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
@@ -248,7 +255,7 @@ As built:
   `client/caves/day/glade.ts`, `trees.ts`, `glade.data.ts`; the gorge's look is `day/gorge.ts` and `gorge.data.ts`). The ship, its
   scene, its light and its lawn are placed from `GLADE`: to move it all, move that and the gorge's end.
 - It is a fight's ground: `STAGE`, 14 m across and bare, inside the entrance, off the ship's wind; `CLEFTS`, two clefts in the
-  cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, for whoever comes out; and cover round it 5 to 9 m apart
+  cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, which nobody comes out of since 2026-12-30; and cover round it 5 to 9 m apart
   (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
 - `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, one
@@ -261,18 +268,109 @@ As built:
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the clearing's entrance; `gorge-in`, `-crest`, `-trunk`,
   `-wide`, `-water`, `-climb`, `-bend`, `-end`, `-open`, `-back`, `-up`, `-over` the gorge, `stage-north`, `stage-south` the clefts.
 
+## The chief (the user, 2026-12-30)
+
+He was "too easy to beat; he should hang back and send his troops, then be the boss to beat last". No text, arrow nor
+menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` in `src/shared/caves/data.ts`, `BOSS` in `src/shared/bot/halberd/data.ts`.
+
+- He is the first of the guards' ambush (`Ambush.chief`), marked in the roster (`PlayerInfo.chief`): the same man for the host, the page and
+  whoever comes later.
+- **The plain** (the user, the same day: "the fight must take place in the plain; the boss must stay at the same place in the middle"):
+  `Ambush.arena`, an ellipse of 20 x 16 m half axes round (89, 52), clear of the gorge's mouth, the clefts and the cliffs.
+  `caves/arena.ts` has its maths, `room/caves/guards.ts` who stands and who fights, `room/caves/chief.ts` where each goes.
+- All six are there, real bodies, from his entry in the last stretch of the gorge (`Ambush.on`), before any can be seen, in
+  the places of `GUARDS` (`places.ts`), facing his way in; so too after a death, without the scene. The brood behind him leaves if the
+  room lacks bodies. Till he comes within `KEEPS.heed` after the scene they stand (`Sight.stands`), and nothing hurts them.
+- Two men attack first (`Ambush.first`), the other three once those are down; one who is hurt, or has him within `KEEPS.near`, at once.
+- While one of his men is up (`hangsBack()`, `room/caves/ward.ts`) he does not move from the centre: `pen()` holds him there, whatever strikes
+  him. He turns to the player, and strikes who comes within his reach.
+- Alone he goes at the player in the plain only, and all the way back to the centre after each attack and special (`plan.away`). `pen()` stops him and his men at
+  `KEEPS.hard` of the way to its edge, leaps, whirl and blows taken included.
+- Nothing is won from outside: what is shot from beyond the edge is turned aside (`shrugs()`), and those who fight wait for him in
+  a line across his way in.
+- **Supplies** (`CavesDef.supplies`, "put ammunition and health in this arena"): four of ammunition and two of health round its edge, in sight of the centre,
+  off the ship and the run to its ramp. An ammunition pack fills all he carries and is back after 22 s, a health pack
+  gives `SUPPLY_HEAL` (3) and is back after 35 s (`BACK_IN`). Taken in the player's own step, on the host and in the
+  prediction alike; `CavesState.gone` counts each one's ticks, on the wire. A death puts them all back.
+  `npm run shots -- --target caves-plain --pixel` shows the places and the supplies, marines standing in for the guards.
+- Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
+  parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
+- His last man down, he comes: `bot/halberd/chief.ts`, a third faster. He follows an attack with a swing or two, or steps out of
+  reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
+  he chains by cutting short what follows a strike (`Kit.flow`, `gun/swing.ts`). He follows nobody who stumbles.
+- A cut makes him stumble, then not again for `firm` ticks, nor in a special; a parry always does. No hit takes more than
+  4 hp (`CHIEF.most`). A glory kill takes 3 hp or less, as on anyone.
+- He has no pose of his own yet for a shot turned aside, for sending his men, nor for standing on his guard at the centre.
+
+### As a boss (the user, 2026-12-30: "do it like a boss with a visible health bar in yellow and special attacks")
+
+- **Health**, by the class he is met with (`CHIEF.hp`): 240 for the marine, 130 for the ninja, 255 for the Hunter, the most the wire holds. Shots hurt him as
+  anyone, his specials included; his men's is `GUARD.hp`: 6 for the marine and the Hunter, 5 for the ninja (3 before).
+- **Bar**: the bosses' own (`hud/boss/view.ts` `alone()`), in yellow, "Captain of the Guard": from the moment he comes alone until
+  he, or the player, is down. The one exception to the level's rule of no text and no HUD.
+- **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`
+  (told below half his health), `rings` `{x, y, z, t}` and `blades` `{x, y, z, yaw, t, back}`. It is in each snapshot whole, so a page that
+  comes back has all of it (`protocol/chief.ts`: 5 bytes, 7 a ring, 10 a crescent). A player's health on the wire is still 31 at most: the chief's is here.
+- **Specials** (`chief/data.ts` for every number, `room/caves/specials.ts` for the rules), told, then an opening in which cuts and shots
+  count double. Never the same twice running, and between two of them one of his two blows, or 6 s. Ticks from the start:
+
+| Special  | Warning                                | Blow                                                                          | Below half           | Open after | Got out of by                         |
+| -------- | -------------------------------------- | ----------------------------------------------------------------------------- | -------------------- | ---------- | ------------------------------------- |
+| SLAM     | 48, crouched, then a leap of 45        | 93: a ring at 8 m/s to 16 m, 0.5 m high, 3 hp                                 | a second at 144      | 60         | a jump, a wall                        |
+| CRESCENT | 48, the aim set from 36                | 48: a flat blade at 12 m/s, 1.3 m each side, 0.55 m high, 3 hp                | a second at 96       | 48         | a step aside, a jump, a rock, a guard |
+| WHIRL    | 54, turning faster and faster in place | 54 to 204: at 4.5 m/s, 2.5 m round him, 2 hp and thrown off, once in 45 ticks | sooner after another | 90         | running off                           |
+
+- A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
+- The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
+- On the page: `src/client/guards/specials/`. `clock.ts` runs the ticks on between two snapshots; `pass.ts` blends the ring and its crack, the
+  crescents, the whirl and a crescent's burst over the finished scene, with the halberds' blades (`guards/energy.ts`, `Decor.lasers`), at the rule's own
+  radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
+  the grass, two lights at most. His moves (`specialOn()`, `guards/attack.ts`) are still those of his two blows; his sounds are his own ("Sound" below).
+  `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`).
+- `caves-report --from 5`, 8 seeds a class (2026-12-30): all 24 runs won, his men then at 12 hp (14 for the Hunter), since put back to the 6 the user played; the chief alone lasts 51 s for the marine, 52 for the ninja, 41 for the
+  Hunter, his men 22 to 23; 1.8, 2.6 and 2.9 deaths. Two runs of one class can be 0 and 8 deaths. The slam and the crescent take 3 hp, the whirl 2: none
+  of them kills from full health by itself. The marine is never out of ammunition, the Hunter 10 s at most in a run; the ninja is out of
+  shurikens 28 s a run, his katana in hand.
+- He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
+
 ## The guards' outfit (the user, 2026-12-29)
 
-The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data.ts`): a closed helm with a
-slit and a gold crest, black plates edged in gold, a purple tabard and a cape to the calves, his rifle in hand.
+The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data/`): a closed helm with a
+slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his halberd in hand. It
+takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blockout and the exile's picture (#1225).
 
-- Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
+- Who wears it: `setGuards(ids, leads)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
   role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
-  no skin and nothing on the wire: whoever writes the rules tells the page the ids. His own body in first person is not dressed.
+  no skin and nothing on the wire: the roster's kinds tell the page (`survival/crawler/kin.ts`). His own body in first person is not dressed.
+- Their chief: the same builders with `LOOKS.chief` of `data/look.ts` (wider gold, ridges, a longer
+  hemmed cape), and no helmet (the user, 2026-12-30: "we will see his face"): his face, scar, dead eye and long white hair are in
+  `chief/`, numbers in `data/chief.ts`. He is the one who speaks in `threat`, and in the fight the one the room calls so (`PlayerInfo.chief`), up or
+  lying dead. `setChief(id)` is the shots page's.
+- Their halberd is their only weapon (the user, 2026-12-29), and theirs alone: no rack, no rank. The rules are in
+  `src/shared/halberd/`: a guard's `Kit.halberd` makes the katana's code read its two attacks (`ATTACKS`) in place of the cuts.
+  FIRE thrusts (strikes at 0.6 s, 3.2 m, 11 degrees each side, 3 hp), FIRE with LEFT or RIGHT swings (0.55 s, 3 m, 75 degrees,
+  4 hp). A thrust's aim is set 0.15 s in (`COMMIT`), so a step aside leaves its line; a step back leaves the swing. The
+  katana's guard and parry work on both; no charge, chain, special, saber lock nor glory kill.
+- The bots (`src/shared/bot/halberd/`) plant their feet to strike, rest between two attacks, and never start one within `APART` of a
+  mate's nor on a man who stumbles.
+- Its look (the user, 2026-12-30): a gunmetal staff with a gold emitter, its edge, point and beak of blood red energy, painted (layer -2).
+- It is drawn by `halberd.ts` in both hands (`poled()` in `attack.ts`); `Runner.pole` tells the attack, how far through it he is
+  and when it strikes. How he moves with it (`Runner.bearing`): `bear()` in `bearing.ts` works out once a frame a row of numbers
+  (`data/moment.ts`: hips, trunk, head, feet, the leading hand, the shaft's way, the grips, the blade's turn), the living carry
+  (`data/carry.ts`) under a blow or a parry's stumble (`data/blows.ts`) or what a scene asks; `borne()` in `move.ts` lays it on the
+  gait's pose. The blows are keyed by the share of the way to the strike (-1 to 0) and back (0 to 1), so `ATTACKS` may be
+  retuned alone. As drawn the point is 2.9 m ahead of his centre as the thrust strikes, the swing's 2.4 m, and 2.8 m as it goes round.
+- As he goes down it falls from his hands (`drop.ts`), lies flat by him and sinks with him; nobody picks it up.
+  `setHalberd(id, 1 | 2)` is the shots page's.
 - It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
-  after him as he runs, sunk on him when he lies on his face. `guards.test.ts` keeps it within 2 cm of the legs.
-- `npm run shots -- --target guard` (scenes `look`, `close`, `run`), and `guard-dead`.
+  after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
+  of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `attack.test.ts` keeps
+  both hands on the halberd's shaft through its attacks, `move.test.ts` its reach, its smoothness and its fall.
+- Its moves are in `src/client/pose/report/guard.ts`, for `npm run pose-report` and `npm run motion-report`
+  (`-- --role guard --move poleswing`) and for `npm run shots -- --target guard-fight --pixel --move poleswing --warmup 1`.
+- `npm run shots -- --target guard` (scenes `look`, `close`, `run`), `guard-dead`, `chief`, `chief-dead`, `halberd`,
+  `halberd-two`, `chief-halberd`, `guard-fight`, `chief-fight`.
 
 ## Sound (`src/client/sfx/caves/`)
 
@@ -281,7 +379,8 @@ slit and a gold crest, black plates edged in gold, a purple tabard and a cape to
   samples (`cavern()` in `render.ts`), so it costs nothing as they play.
 - The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
-- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`): moving a beat moves its sound. A skipped
+- The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`, and `guards/data/threat.ts`: the chief's butt on the ground, each man's
+  plates and foot): moving a beat moves its sound. A skipped
   cinematic takes its sounds with it.
 - His own feet (`feet.ts`; the user, 2026-12-29: louder, with a reverb): his steps, jumps and landings play on `Den.feet()`, 8 dB
   over their level on any other map, with the rock's answer in the sample (`STEPS_NEAR`, 1 s, in a passage; `STEPS_HALL`, 1.5 s, in
@@ -290,20 +389,57 @@ slit and a gold crest, black plates edged in gold, a purple tabard and a cape to
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Nothing of it is heard before the last guard is down (the user, 2026-12-29: the guards first, then the ship); then it comes down
-  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
+  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet, its ramp's catch and the ramp heard home follow `LANDS`, however long the landing takes, its load gusting on the way (`COMES.gusts`), then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who
   begs him to hurry out of there (the user, 2026-12-29): Kokoro's `af_sarah`, which nobody else speaks with, quick, high,
   her voice shaking, gasping between phrases (`panicked()`).
+- The pilot at the ramp (the user, 2026-12-30: "the voice of the pilot who presses you to get in, panicked"):
+  `src/client/caves/pilot.ts`, called from `createCall()`; `RadioCall.pilot` has who, a drawn face (`look`) and the lines. The
+  first as the ramp starts down (`LANDS.ramp`), two shorter, more frantic, 6.5 s apart (`PRESS` in `pilot.data.ts`), then
+  nothing; each once a match, held back while he is down, none for a page that joins late, cut as he boards. Reyes for the
+  Terrans; Shiori, a Hyoko whose composure cracks, a voice nobody else has; for the Krigare their mentor himself, his name, picture and
+  voice as in his call (the user, 2026-12-30) (`scripts/pilot.py`; the words are `PRESS` in `demo/conquest/caves/words.ts`). One sprite a faction
+  (`src/client/voice/pilot/`), fetched as the level loads. By the ramp they are 11 dB over the engines past 300 Hz, so the
+  engines are not lowered.
 - The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
-  wants you dead." from 3.7 s, his face on the screen, to 7.4 s, the same for every faction. Kokoro's `bm_daniel`, which nobody else
-  speaks with, deepened to about 100 Hz, his melody flattened, then a closed steel helm (`scripts/guard.py`). Its sprite
+  wants you dead." from 3.7 s, his face on the screen, to 7.6 s, the same for every faction. A bareheaded man of 55 to 60, cold
+  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd"; final, his choice
+  among five): Kokoro's `am_adam` for the timbre, `bm_lewis` for the melody, 96 Hz by itself, no pitch processing, no helm
+  (`scripts/guard.py`). At the player's ear he is 4 dB over the mentor in the briefings, 6 dB at 1 to 4 kHz, 14 dB over the
+  clearing's wind and insects. Its sprite
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
+  His face speaks it to its last word (`caves/cast/speech.ts`, keys in `speech.data.ts`): set on this recording, a new one needs them set again.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.
+- The guards' halberds (`src/client/sfx/halberd/`), a laser weapon's since 2026-12-30 (the user): a rough arc and its sparks
+  (`current.ts`), no pure hum. Each attack is told as it starts by a cue of its own, heard from behind: the thrust's a charge, high
+  and rising, let go at the strike in one dry discharge; the swing's a low, wide breath, then a sweep handed over from the guard's
+  right to his left (its two takes are its two sides). They carry as far as he can come from (`NEARBY`, `presence/data.ts`). The
+  strike is at the attack's own tick (`LEAD`): retuning `ATTACKS` moves them. A blow broken off cuts its sounds.
+- One hum for all the guards on their guard, a loop placed between those within 5.5 m (`NEAR`), silent with none alight and while
+  a scene plays, as all their halberds are: nothing under the chief's words. As one dies his blade runs down (`HALBERD_OFF`), and
+  the shaft and the head, steel still, knock when each end meets the floor as drawn (`hearDrops()`, `guards/drop.ts`).
+- Their chief's specials (`src/client/sfx/halberd/chief/`, the user, 2026-12-30), the same laser weapon, bigger: `slam.ts`, `crescent.ts` and `whirl.ts` what they
+  sound like, `mix.ts` when and how loud. Everything goes by the ticks and lengths of `shared/caves/chief/data.ts`: retuned there, they follow.
+  - Each warning is known in its first 0.2 s, from behind: the slam's two iron knocks and a charge that climbs (250 Hz to 1 kHz), the
+    crescent's dry, broken crackle (2 to 8 kHz) that holds still once his aim is set, the whirl's even flutter (500 Hz to 2 kHz)
+    that whirs up. They carry 24 m (`TOLD`, `presence/data.ts`). For a second blow below half his health it is told again at once.
+  - The slam: next to nothing during the leap, then the blow, the loudest of the fight. Its ring, the crescents and the whirl are
+    loops that go where they are drawn, the ring heard from its nearest point to the player; their pitch falls as they go by, far more than
+    the air would have it (`bend`). The blade in the whirl sweeps by once a turn (`PASSES`), louder as he nears.
+  - A crescent sent back rings over the parry's own steel, and bursts as it is gone within 3.2 m of him (`HOME`). The whirl over, it runs
+    down and he pants as long as he is open: the signal to strike.
+  - His grunts (`scripts/grunts.py`, `src/client/voice/guard/grunts.ts`): his voice of the threat, no word, pressed; two
+    a special at most, never the same twice running, and one of pain as he passes half his health. The only recording.
+  - His bar comes with one low knock of his halberd and its arc catching (`CHIEF_COMES`), placed at him: no note, so no music.
+- The own wound comes with the newest snapshot, a guard being drawn 0.1 s behind (`INTERP_DELAY`): the blow is laid to him who
+  can have struck it (`BLAMED`) and heard as his blade is seen to strike. The game's own thud and cry (`combat/frame/own.ts`)
+  stay with the wound. One on another is in `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the
+  katana's steel.
 - No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
   (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 
@@ -338,7 +474,9 @@ groves of mushrooms `GROVES`.
 `npm run caves-report -- --roles marine,ninja,hunter --seeds 8 --most 20 --verbose` plays the level from the first second to the
 boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
 (`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
-180 degrees a second at most, no cheat. Through the drowned tunnel, where the bots have no way, it swims the middle
+180 degrees a second at most, no cheat. He gets out of 7 in 10 of a halberd's blows, goes round
+a guard, and with a katana parries now and then; he shoots and cuts without a pause, never runs for cover, and learns nothing from a death. Of the
+chief's specials he answers 3 in 4 (`test/caves-dodge.ts`): jumps the ring, steps out of the crescent or parries it, runs from the whirl; with a blade in hand he keeps off him until he has struck or is open. Through the drowned tunnel, where the bots have no way, it swims the middle
 (`SWUM`). It knows the way, which a newcomer does not: read its minutes as the least the
 level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
 can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps

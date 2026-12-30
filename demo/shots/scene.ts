@@ -22,6 +22,7 @@ import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
 import { createDeathCam, createSuffering, zombieKit } from '../shots-survival';
 import { cfg, color, w, h } from './config';
+import { scarred } from '../shots-guard';
 import { st, id, foeId, RISER, LEECH } from './state';
 import { shotDef } from './map';
 
@@ -43,11 +44,14 @@ if (cfg.move?.startsWith('hang')) {
 export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
-export const rd = createRenderer(
-  canvas,
-  world,
-  await decor(world.def, ...(cfg.holder === undefined ? [] : [[[], [cfg.holder]] as const])),
+if (cfg.lead) {
+  Object.assign(squad[0], { halberd: true, blade: true });
+}
+const drawn = await decor(
+  world.def,
+  ...(cfg.holder === undefined ? [] : [[[], [cfg.holder]] as const]),
 );
+export const rd = createRenderer(canvas, world, cfg.guard ? scarred(drawn) : drawn);
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 export const guns = world.def.assault && createGunShots(world);
 if (cfg.pixel) {

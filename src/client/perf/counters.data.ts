@@ -58,22 +58,27 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // The sun's light shafts (2026-12-30), in Details High, the default: at Landfall, Seraphfall and
   // tranquility.base and .close, each frame has 4 more draws (+12 vertices) and 3 more program
   // changes, the shafts' own passes; no more bytes. Highline and the other spots do not move.
+  // The guards and their chief (2026-12-31), Tranquility alone, every other map equal: a room of 9 bots
+  // at the same seed gives the same players' states over 3,600 ticks as on master (ad3db5d22), there and
+  // on Highline, so the bots play the same. Vertices move by under 0.02 %, and hot has 1 more draw and
+  // program change over its 4 frames. Likely cause, not proven: the frozen page's start moved with the
+  // branch's changed chunks, as in dba40e747.
   pixel: {
     'highline.base': { draws: 2904, verts: 2080716, programs: 48, bytes: 7922880, textures: 0 },
     'highline.busy': { draws: 2444, verts: 2875338, programs: 48, bytes: 9121200, textures: 0 },
     'highline.heavy': { draws: 2856, verts: 2520498, programs: 48, bytes: 9080880, textures: 0 },
     'highline.close': { draws: 3604, verts: 8361132, programs: 48, bytes: 18479040, textures: 0 },
-    'tranquility.base': { draws: 1377, verts: 5129428, programs: 57, bytes: 9243856, textures: 0 },
-    'tranquility.busy': { draws: 1036, verts: 4221132, programs: 44, bytes: 10781760, textures: 0 },
-    'tranquility.heavy': { draws: 858, verts: 3631166, programs: 54, bytes: 10506032, textures: 0 },
+    'tranquility.base': { draws: 1377, verts: 5129732, programs: 57, bytes: 9247712, textures: 0 },
+    'tranquility.busy': { draws: 1036, verts: 4221720, programs: 44, bytes: 10789920, textures: 0 },
+    'tranquility.heavy': { draws: 858, verts: 3630902, programs: 54, bytes: 10503152, textures: 0 },
     'tranquility.close': {
       draws: 2328,
-      verts: 12994164,
+      verts: 12993396,
       programs: 56,
-      bytes: 25520640,
+      bytes: 25497600,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1092, verts: 8303766, programs: 52, bytes: 26359920, textures: 0 },
+    'tranquility.hot': { draws: 1093, verts: 8303596, programs: 53, bytes: 26367856, textures: 0 },
     // landfall.base, .busy and .hot: the living fauna in view (src/client/fauna/, 2026-12-30): per frame, up to
     // 4 draws, 16,050 vertices and 5 program changes more.
     'landfall.base': { draws: 1141, verts: 3340108, programs: 93, bytes: 8834768, textures: 0 },

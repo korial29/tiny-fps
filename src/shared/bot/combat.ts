@@ -49,9 +49,14 @@ import {
   GUARD_EVERY,
   GUARD_HOLD,
 } from './constants';
+import { staysIn } from '../caves/arena';
+import { KEEPS } from '../caves/data';
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
+import { Halberdier } from './halberd';
+import { Captain } from './halberd/chief';
+import { CHIEF_SEES } from './halberd/data';
 import { edgeOf } from './height';
 import { BotMove } from './movement';
 import { TROOP_BLADES, hunterTroop, unwarned } from './troop';
@@ -77,6 +82,15 @@ const RIDER_LAST = 25;
 const HEAD_AIM = (1 + HEAD_FROM) / 2;
 
 export class BotCombat extends BotMove {
+  /** A guard's halberd (bot/halberd/). */
+  private readonly pole = new Halberdier();
+  private readonly captain = new Captain();
+
+  /** Whether the guards' chief rests between two attacks: he goes back to his place (room/caves/chief.ts). */
+  public get spent(): boolean {
+    return this.captain.rested(this.ticks);
+  }
+
   /**
    * The weapon the bot takes in hand (the user, 2026-12-04), by how far the enemy it fights is: one
    * of those that fit, kept KEEP ticks or more while it still does. Out of a fight the last one for
@@ -216,8 +230,8 @@ export class BotCombat extends BotMove {
   }
 
   /** Whether it sees all round, not only ahead of its look: the Dictator does (bot/boss/). */
-  protected allRound(_s: Sight): boolean {
-    return false;
+  protected allRound(s: Sight): boolean {
+    return !!s.chief || !!s.stands;
   }
 
   /**
@@ -261,7 +275,7 @@ export class BotCombat extends BotMove {
     s: Sight,
     free: boolean,
     seated = false,
-  ): { keys: number; alone?: boolean } | undefined {
+  ): { keys: number; alone?: boolean; paces?: boolean } | undefined {
     this.flinch = 0;
     const { me, others, flags, world } = s;
     const p = me.state;
@@ -282,7 +296,7 @@ export class BotCombat extends BotMove {
     }
     const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
     const { arm = calm(s.kit, p) } = this;
-    const range = sightOf(s.kit, p);
+    const range = s.chief || s.stands ? CHIEF_SEES : sightOf(s.kit, p);
     const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
     // Escort's VIP, ours or theirs, while he is up.
     const vip = s.vip && others.find(o => o.id === s.vip!.id && !o.state.down);
@@ -335,7 +349,11 @@ export class BotCombat extends BotMove {
                 : d) +
         // Under orders a foe on foot first, then who rides a vehicle (tactics/vehicles/, 2026-12-22).
         (s.order && q.mode === MODE.RIDE && o.id !== s.order.foe ? RIDER_LAST : 0);
-      if (score < best && !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z])) {
+      // The guards' chief who hangs back, and his men by him, keep their face to him from behind a rock too.
+      if (
+        score < best &&
+        (s.chief?.held || s.stands || !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z]))
+      ) {
         [foe, best] = [o, score];
       }
     }
@@ -402,7 +420,8 @@ export class BotCombat extends BotMove {
     const failing = hit && fails(this.id, p.shots, fail);
     const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
-    const off = hit ? this.err : aside;
+    // A halberd is aimed at him, no more no less: it is seen coming, and stepped out of (bot/halberd/).
+    const off = s.kit?.halberd ? 0 : hit ? this.err : aside;
     const want = norm(toward(p.x, p.z, tx, tz) + off);
     const rate = this.persona.turn;
     this.aim = norm(this.aim + Math.max(-rate, Math.min(rate, turn(this.aim, want))));
@@ -415,6 +434,35 @@ export class BotCombat extends BotMove {
       this.ticks - this.since > this.persona.react && Math.abs(turn(this.aim, want)) < CONE;
     if (foe.id === carrier && d < TACKLE && p.ground && !(p.held & DASH)) {
       return { keys: FORWARD | DASH };
+    }
+    if (s.stands) {
+      return { keys: 0, alone: true };
+    }
+    if (blade && s.kit?.halberd) {
+      const way = toward(p.x, p.z, q.x, q.z);
+      const seen = this.ticks - this.since > this.persona.react;
+      const near = { d, off: turn(this.aim, way), t: this.ticks, ready: seen };
+      // Nor off the ground he fights on (Ambush.arena).
+      const goes = (yaw: number, far: number) =>
+        this.open(world, p, yaw, far) === 'open' &&
+        (!s.arena || staysIn(s.arena, p, yaw, ASIDE, KEEPS.edge));
+      const clear = (back: boolean) => goes(back ? norm(way + Math.PI) : way, back ? ASIDE : d - 1);
+      const rnd = () => this.rnd();
+      const { held } = s.chief ?? {};
+      // Sent to his place, not after a man (room/caves/chief.ts).
+      const home = !!s.order && s.order.foe === undefined;
+      const { hp, flow = Infinity } = s.kit;
+      const keys =
+        held === undefined
+          ? this.pole.keys(me, q, others, near, clear, rnd)
+          : this.captain.keys(me, q, others, near, clear, rnd, {
+              held,
+              home,
+              low: p.hp <= hp / 2,
+              flow,
+            });
+      // The chief goes by his path as he walks, without a fighter's leaps and steps aside.
+      return keys === undefined ? { keys: 0, paces: !!s.chief } : { keys, alone: true };
     }
     if (blade) {
       const own = this.duel(s, foe, d, ready);

@@ -1,3 +1,6 @@
+import type { Attack } from '../guards/attack';
+import type { Acted } from '../face/expression';
+import type { Bearing } from '../guards/bearing';
 import type { Flow } from '../katana/flow';
 import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
@@ -95,6 +98,10 @@ export interface Runner {
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */
   prog: number;
+  /** A guard's attack with his halberd (guards/attack.ts), undefined out of one: `prog` stays at -1. */
+  pole?: Attack;
+  /** How he bears it: his whole body with it, and where it lies once he is down (guards/bearing.ts). */
+  bearing?: Bearing;
   /** How his cuts flow into each other (katana/flow.ts). */
   flow: Flow;
   /** His katana's held guard as drawn (katana/ward/). */
@@ -151,6 +158,8 @@ export interface Runner {
   zapHeld?: number;
   /** His face (expression.ts), and the seconds it has yet to live through: soldier() moves it once drawn, where the head's turn is known. */
   face: Face;
+  /** The face and the turns of his head a scene has him play (caves/cast/speech.ts). */
+  acted?: Acted;
   dt: number;
   /** The seat he rides in, when he does and his rover is known. */
   seat?: Seat;

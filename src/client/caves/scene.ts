@@ -6,20 +6,27 @@ import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
 import type { SceneDef } from '../../shared/caves/types';
 import { TICK_HZ } from '../../shared/constants/core';
-import { KEY } from '../../shared/types';
+import { floorAt } from '../../shared/physics/collision';
+import { KEY, MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
+import { tellDuel } from '../guards/specials/clock';
+import { specialLights } from '../guards/specials/lights';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
 import { createGrit } from './grit';
 import { castOf } from './cast';
+import { createRest } from './cast/threat';
+import { setParts } from '../guards/stage';
 import type { Act, Show } from './cast/types';
 
 /** What a scene changes of the frame before it is drawn. */
 export type Eye = Pick<
   Frame,
   'dt' | 'me' | 'pov' | 'view' | 'pitch' | 'lens' | 'k' | 'third' | 'spy'
->;
+> &
+  Partial<Pick<Frame, 'visible'>>;
 
 export interface Stage {
   /** The keys the next step sends: `keys`, or in a cinematic nothing but a press of any key, as USE's. The look is held meanwhile. */
@@ -40,12 +47,21 @@ const [FOLLOW, OFF] = [4, 0.3];
 /** How fast the lens goes to where the scene has it, a second. */
 const LENS = 3;
 
-const NONE: readonly Light[] = [];
+/**
+ * Him in a cinematic, which stops him in the middle of a stride, a leap or a dash: standing on the floor under him, his
+ * weapon in hand (the user, 2026-12-30: no running on the spot while the guards threaten him).
+ */
+const stilled = (me: PlayerState, world: World): PlayerState => ({
+  ...me,
+  ...{ vx: 0, vy: 0, vz: 0, mode: MODE.GROUND, t: 0, dash: 0, tuck: 0, stun: 0, ground: true },
+  y: me.ground ? me.y : floorAt(world, me.x, me.z, me.y),
+});
 
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
   const grit = createGrit();
+  const rest = createRest(caves.def.scenes.find(s => s.kind === 'threat'));
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
@@ -73,7 +89,9 @@ export const createStage = (caves: CavesState): Stage => {
       return out;
     },
     look(fr, now, world) {
+      tellDuel(now?.chief, fr.dt);
       const scene = now && caves.def.scenes[now.scene];
+      rest(now, scene?.kind === 'threat', fr.visible ?? []);
       if (!scene) {
         if (on) {
           on = undefined;
@@ -103,12 +121,14 @@ export const createStage = (caves: CavesState): Stage => {
               : gap * Math.min(1, fr.dt * FOLLOW);
       }
       const { act, t } = on;
-      const view = act.view?.(t);
+      const me = act.view && fr.me && stilled(fr.me, world);
+      const view = act.view?.(t, me);
+      act.direct?.(t, fr.visible ?? [], me);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
         // Seen from outside, but his own body, which stands under them, still, is not drawn (k) unless the scene plays him.
-        const his = fr.me && act.self?.(t, fr.me);
+        const his = me && act.self?.(t, me);
         Object.assign(fr, {
           pov: view.at,
           view: view.yaw,
@@ -116,7 +136,7 @@ export const createStage = (caves: CavesState): Stage => {
           third: true,
           k: +!!his,
         });
-        fr.me = his || fr.me;
+        fr.me = his || me;
         fr.spy = undefined;
         gaze = 0;
         fr.lens = { ...fr.lens, roll: view.roll, fov: view.fov };
@@ -133,7 +153,7 @@ export const createStage = (caves: CavesState): Stage => {
     now: () => on && { kind: caves.def.scenes[on.scene].kind, t: on.t },
     lights() {
       const light = on?.act.light?.(on.t);
-      return light ? [light] : NONE;
+      return light ? [light] : specialLights();
     },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
@@ -142,6 +162,8 @@ export const createStage = (caves: CavesState): Stage => {
     destroy() {
       ac.abort();
       black.remove();
+      setParts();
+      tellDuel(undefined, 0);
     },
   };
 };

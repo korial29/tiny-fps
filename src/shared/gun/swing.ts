@@ -4,6 +4,7 @@ import { wireAt } from '../assault/wire';
 import { clawing, swingOf } from '../blade';
 import { CUTS, HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
 import { PUNCHES, STING, TAILS, TAIL_LEAP } from '../constants/health';
+import { ATTACKS } from '../halberd/data';
 import type { Kit } from '../kit';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState } from '../types';
@@ -22,7 +23,14 @@ export const wind = (w: World, p: PlayerState, i: Input, kit: Kit, free: boolean
   // button (KEY.BLADE) where the katana does on FIRE. Its claws charge on FIRE (the user,
   // 2026-12-22): only a swipe whose press is still held from its start (`charge` 1 through the
   // wind-up, beast()) waits at the top; let go sooner it strikes on its tick, as before the charge.
-  const table = kit.xeno ? TAILS : CUTS;
+  // The guards' chief starts his next attack before this one is over (Kit.flow, bot/halberd/chief.ts).
+  if (kit.flow !== undefined && p.halberd && p.swing && free && i.keys & KEY.FIRE) {
+    const { ticks, strike } = ATTACKS[p.cut ?? 0];
+    if (ticks - p.swing >= strike + kit.flow) {
+      p.swing = 0;
+    }
+  }
+  const table = kit.xeno ? TAILS : p.halberd ? ATTACKS : CUTS;
   const { ticks, hold } = table[p.cut ?? 0];
   const top = !!p.swing && !p.heavy && ticks - p.swing === hold;
   const claw = kit.xeno && clawing(p);

@@ -247,7 +247,7 @@ export const play = (
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
     look,
-    guest: call?.look,
+    guest: call?.look ?? call?.pilot?.look,
     tread: (...foot) => {
       s.night?.step(...foot);
       return !!s.night;
@@ -424,7 +424,7 @@ export const play = (
     painted: false,
     ...(world.caves
       ? {
-          radioed: () => caller?.(s.match?.caves, boarded(world.caves)),
+          radioed: (t, down) => caller?.(s.match?.caves, { t, down, aboard: boarded(world.caves) }),
           stage: cavesKit.createStage?.(world.caves!),
         }
       : {}),
@@ -558,7 +558,7 @@ export const play = (
     if (draw(s, fr, now)) {
       return;
     }
-    overlay(s, fr);
+    overlay(s, fr, now);
   };
   s.raf = requestAnimationFrame(frame);
 

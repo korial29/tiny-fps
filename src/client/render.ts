@@ -134,6 +134,7 @@ export const createRenderer = (
   const lowSun = world.def.caves && lowered(sunDir, 0.64);
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
+  const lasers = d.lasers?.(gl, world, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
   const air = createAir(gl, world, d, T);
   const wild = createWild(gl, world, B, P, G.opaque, T);
@@ -159,6 +160,7 @@ export const createRenderer = (
   const setup = () => {
     X.setup();
     puffs.setup();
+    lasers?.setup();
     P.fresh();
     scars.setup();
     wild.setup();
@@ -471,6 +473,11 @@ export const createRenderer = (
       }
       if (glassN && seen(panes, vp, paned)) {
         glass(gl, uni, first - seaN - smokeN - glassN, glassN, T.layers);
+      }
+      if (lasers?.draw(vp, eye, rays, now, S.seeing || !!S.hunterMode)) {
+        gl.bindVertexArray(B.main);
+        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
+        P.fresh();
       }
       if (smokeN) {
         smoke(gl, first - seaN - smokeN, smokeN, T.layers);

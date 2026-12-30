@@ -404,7 +404,9 @@ export class Bot extends BotWatch {
     const keys = move.keys & ~(FORWARD | BACK | LEFT | RIGHT | SPRINT);
     const dirs = move.keys & FORWARD ? keysFor(this.aim, move.yaw) : 0;
     // The bow is drawn with both feet on the ground: in the air it would be put away.
-    const side = this.dodge(s.world, p) & (drawing(p, this.arm) ? ~(JUMP | DASH) : ~0);
+    const side = fight.paces
+      ? 0
+      : this.dodge(s.world, p) & (drawing(p, this.arm) ? ~(JUMP | DASH) : ~0);
     const out = {
       keys: (side ? dirs & ~(LEFT | RIGHT) : dirs) | side | keys | fight.keys,
       yaw: norm(this.aim + this.flinch),

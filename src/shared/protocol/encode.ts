@@ -99,8 +99,10 @@ export function encodeSnapshot(
         (p.held & KEY.DASH ? 128 : 0),
     );
     v.setUint8(o + 39, p.stun | ((by & 3) << 6));
+    // Five bits of health: who has more, the caves' chief alone, has the rest of it in his own bytes (chief.ts).
+    const hp = Math.min(31, p.hp);
     const gun =
-      (p.hp & 7) |
+      (hp & 7) |
       ((p.cool & 7) << 3) |
       ((p.ammo < 0 ? NO_GUN : p.ammo) << 6) |
       (p.down << 13) |
@@ -133,7 +135,7 @@ export function encodeSnapshot(
       o + 49,
       ((p.foe ?? 0) & 15) |
         ((p.dashes & 2) << 3) |
-        ((p.hp & 8) << 2) |
+        ((hp & 8) << 2) |
         ((p.mode & 8) << 3) |
         (p.pressed ? 128 : 0),
     );
@@ -157,7 +159,13 @@ export function encodeSnapshot(
         ((p.cool & 8) << 4),
     );
     v.setUint8(o + 54, p.slow ?? 0);
-    v.setUint8(o + 55, (p.mag ?? 0) | (((p.armor ?? 0) >> 2) << 4) | (p.fury ? 64 : 0));
+    v.setUint8(
+      o + 55,
+      (p.mag ?? 0) |
+        (((p.armor ?? 0) >> 2) << 4) |
+        (p.fury ? 64 : 0) |
+        ((p.swing ?? 0) & 64 ? 128 : 0),
+    );
     v.setUint8(o + 56, p.cap ?? 0);
     v.setUint8(o + 57, (p.reload ?? 0) | (+!!p.fists << 7));
     v.setUint8(o + 58, (p.rifle ?? -1) + 1);
@@ -186,7 +194,7 @@ export function encodeSnapshot(
     v.setUint8(o + 75, (p.loading ?? 0) | ((p.volley ?? 0) << 6));
     v.setUint8(o + 76, p.tuck ?? 0);
     v.setUint8(o + 77, p.draw ?? 0);
-    v.setUint8(o + 78, ((p.ram ?? 0) & 63) | (p.bump ? 64 : 0) | ((p.hp & 16) << 3));
+    v.setUint8(o + 78, ((p.ram ?? 0) & 63) | (p.bump ? 64 : 0) | ((hp & 16) << 3));
     v.setUint8(o + 79, p.bloom ?? 0);
     v.setUint8(o + 80, p.rest ?? 0);
   });

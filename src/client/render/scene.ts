@@ -22,6 +22,7 @@ import type { SceneryShader } from './scenery/types';
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 import type { Dressing } from './detail/steps';
 import type { Cells, SightOf } from './cells';
+import type { Targets } from './types';
 
 /**
  * What the daylight of a world lights its surfaces with, linear RGB, as the shader's H uniform:
@@ -63,6 +64,17 @@ export const town = (world: World, d = BARE): number[] => {
       ]
     : base;
 };
+
+/** A pass of its own programs over the finished scene (Decor.lasers). */
+export interface LaserPass {
+  /** Makes what GL owns, on creation and on a restored context. */
+  setup(): void;
+  /**
+   * Blends what there is over the frame: its view `vp` from `eye`, its `rays` (the camera's right and up to the frame's
+   * borders, and ahead) at `now` (s), greyed in a `vision`. False when there is none: the program in use is still the caller's.
+   */
+  draw(vp: Float32Array, eye: Vec3, rays: number[], now: number, vision: boolean): boolean;
+}
 
 /** A hole in the rock that daylight falls through (Decor.wells). */
 export interface Well {
@@ -257,6 +269,12 @@ export type Decor = {
    * time `now` (s) and hands the stones, which cast shadows, as pieces of the store; then `glows`
    * appends what glows.
    */
+  /** The pass of what glows and is seen through over the finished scene (guards/laser/), which the caves' chunk brings, made with the renderer. */
+  lasers?: (
+    gl: WebGL2RenderingContext,
+    world: World,
+    target: Pick<Targets, 'layers' | 'art'>,
+  ) => LaserPass;
   shell?: (world: World) => {
     solids: (pieces: Pieces, now: number, duel: CtfScene['duel']) => void;
     glows: (out: Out, eye: Vec3) => void;

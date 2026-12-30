@@ -68,13 +68,14 @@ def shaken(a, rng):
     return np.interp(np.cumsum(speed) - 1, np.arange(len(a)), a, right=0)
 
 
-def panicked(kokoro, words):
-    """The pilot's reading: each phrase thrown at its own pace and pitch, breath caught between them."""
+def panicked(kokoro, words, timbre=PILOT, melody=PILOT, wild=WILD, among=("af_sarah", "af_river", "af_kore", "af_sky")):
+    """A pilot's reading: each phrase thrown at its own pace and pitch, breath caught between them. `melody` goes `wild` times
+    as far as the mean of the voices `among`."""
     rng = np.random.default_rng(SEED)
-    # Kokoro's style: 128 numbers of timbre, then 128 of prosody, taken away from the mean of its women's.
-    calm = np.mean([kokoro.get_voice_style(v) for v in ("af_sarah", "af_river", "af_kore", "af_sky")], 0)
-    style = kokoro.get_voice_style(PILOT)
-    style = np.concatenate([style[..., :128], (calm + (style - calm) * WILD)[..., 128:]], -1).astype(np.float32)
+    # Kokoro's style: 128 numbers of timbre, then 128 of prosody, taken away from the mean of its kind's.
+    calm = np.mean([kokoro.get_voice_style(v) for v in among], 0)
+    sung = calm + (kokoro.get_voice_style(melody) - calm) * wild
+    style = np.concatenate([kokoro.get_voice_style(timbre)[..., :128], sung[..., 128:]], -1).astype(np.float32)
     parts = []
     for _, phonemes, pace, high, rest, air in words:
         a = narrator.say(kokoro, phonemes, style, pace / high, 0.03).astype(float)

@@ -4,8 +4,10 @@ import { RISE } from '../survival/crawler/data';
 import { TICK_HZ } from '../constants/core';
 import type { ClassKey } from '../rank';
 import { ROLE } from '../kit';
+import type { Kit } from '../kit';
+import { WHIRL } from './chief/data';
 import type { PlayerInfo } from '../types';
-import type { Ambush, Find, SceneDef } from './types';
+import type { Ambush, Find, SceneDef, Supply } from './types';
 
 /** The arena it is played on (WorldDef.caves), its key in mapOf() (maps.ts). */
 export const CAVES_MAP = 'caves';
@@ -23,12 +25,22 @@ export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second:
 export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]: string[] } } = {
   marine: { first: ['pistol'], second: ['rifle'] },
   ninja: { first: ['katana'], second: ['shuriken'] },
-  hunter: { first: ['blades', 'pistol'], second: ['harpoon'] },
+  hunter: { first: ['blades', 'pistol'], second: ['laser'] },
   xeno: { first: [], second: [] },
 };
 
 /** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
 export const HEAL = 6;
+/** And one of those that come back in the guards' arena: under half his health, not a fight's worth. */
+export const SUPPLY_HEAL = 3;
+/**
+ * Ticks after which a pack of the guards' arena is back (the user, 2026-12-30: "put ammunition and health in this arena"): nobody
+ * runs dry for good there, nor stands by one to live on it.
+ */
+export const BACK_IN: { readonly [K in Supply['kind']]: number } = {
+  ammo: 22 * TICK_HZ,
+  health: 35 * TICK_HZ,
+};
 /** Metres round a find where he takes it. */
 export const FIND_R = 1.2;
 
@@ -40,15 +52,15 @@ export const BROOD_UP = 5;
 /**
  * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
  * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
- * death each time). The marine's rifle holds off two; a blade and a slow harpoon take them one by one.
+ * death each time). The marine's rifle holds off two; the Hunter, who had a blade and a slow harpoon at the time, took them one by one.
  */
-type AtOnce = Readonly<Record<Ambush['kind'], number>>;
+type AtOnce = Readonly<Record<Exclude<Ambush['kind'], 'guard'>, number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
-  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
-  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 3 },
-  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 3 },
+  marine: { xeno: 2, crawler: 3, zombie: 2 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2 },
   // Nobody plays one here (FIND_ARMS).
-  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
+  xeno: { xeno: 2, crawler: 3, zombie: 2 },
 };
 
 /** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
@@ -56,19 +68,70 @@ export const BROOD_HP = 4;
 
 /**
  * The Dictator's guards in the clearing (the user, 2026-12-29: "guards of the Dictator come to kill us"): men of the
- * marines' class with an assault rifle and no grenade. Their look goes by KIND.GUARD.
+ * marines' class with a halberd alone (halberd/; the rifle they had went the same day). Their look goes by KIND.GUARD.
  */
-export const GUARD: { hp: number; fail: number; arms: string[]; name: string } & Pick<
+export const GUARD: { hp: Readonly<Record<ClassKey, number>>; name: string } & Pick<
   PlayerInfo,
   'role'
 > = {
   role: ROLE.MARINE,
-  hp: 3,
-  // The share of their shots that go past him: three rifles at once on a man of the first rank.
-  fail: 0.85,
-  arms: ['rifle'],
+  // By the class they are met with (the user, 2026-12-30: "too easy to beat, add hp to them"; 3 before).
+  hp: { marine: 6, ninja: 5, hunter: 6, xeno: 5 },
   name: 'Guard',
 };
+
+/**
+ * Their chief (the user, 2026-12-30: he was "too easy to beat; he should hang back and send his troops, then be the boss
+ * to beat last"; then "like a boss with a visible health bar in yellow and special attacks": chief/data.ts). Tuned by
+ * scripts/caves-report.ts, the same day: docs/CAVES.md "The chief".
+ */
+export const CHIEF = {
+  /** His health, by the class he is met with, so that he lasts as long for each: 255 at most on the wire (protocol/chief.ts). */
+  hp: { marine: 240, ninja: 130, hunter: 255, xeno: 130 } as Readonly<Record<ClassKey, number>>,
+  /** What a cut or a shot takes from him, times itself, while a parry has him stumble or he gets over a special attack. */
+  open: 2,
+  /** The most one hit takes from him: no charged shot nor cut ends him in one go. */
+  most: 4,
+  /** How much faster than his men he goes. */
+  pace: 1.35,
+  /** Ticks after a strike from which he may start the next attack (Kit.flow): his men finish theirs, 27 or 33 ticks. */
+  flow: 12,
+  /** Ticks after a stumble during which no cut nor shove makes him stumble again: only a parry does. */
+  firm: 45,
+  /** Ticks at least between two blocks told of. */
+  tell: 8,
+};
+
+/**
+ * How he and his men keep to their arena (room/caves/), as shares of the way from its centre to its edge: they go no further than
+ * `edge`, and nothing takes them past `hard`; they turn to a player nearer than `heed`; when he is outside, those who fight wait for
+ * him on `line`, `apart` radians from each other; the chief starts a special attack within `home` of the centre, or
+ * anywhere when it is long overdue (chief/data.ts EVERY.most). `back`: metres from the centre at which he is
+ * back there between two attacks. `near`: metres within which one who stands by joins the fight.
+ */
+export const KEEPS = {
+  edge: 0.92,
+  hard: 0.95,
+  heed: 1.4,
+  line: 0.72,
+  apart: 0.3,
+  home: 0.4,
+  back: 1.5,
+  near: 4,
+};
+
+/** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
+export const chiefKit = (
+  { run, sprint }: Pick<Kit, 'run' | 'sprint'>,
+  his: ClassKey,
+  whirling = false,
+): Partial<Kit> => ({
+  hp: CHIEF.hp[his],
+  parry: 0,
+  run: whirling ? WHIRL.pace : run * CHIEF.pace,
+  sprint: whirling ? WHIRL.pace : sprint * CHIEF.pace,
+  flow: CHIEF.flow,
+});
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
 export const CAVES_DOWN = 4;
@@ -94,7 +157,7 @@ export const TAKEN = {
 export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
-  threat: 8 * TICK_HZ,
+  threat: 9.1 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;
@@ -122,14 +185,14 @@ export const LAIN = { MOST: 4, NEAR: 45 };
 export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15 };
 
 /**
- * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives): its skids
- * touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
+ * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives;
+ * 2026-12-30: slower, a heavy machine): its feet touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
  */
 export const LAND = {
-  TOUCH: 4.5 * TICK_HZ,
-  RAMP: 5.1 * TICK_HZ,
-  OPEN: 6 * TICK_HZ,
-  LONG: 10 * TICK_HZ,
+  TOUCH: 8 * TICK_HZ,
+  RAMP: 8.8 * TICK_HZ,
+  OPEN: 10.5 * TICK_HZ,
+  LONG: 15 * TICK_HZ,
 } as const;
 /**
  * Its rotors' wind until then: nobody gets nearer its middle than R metres (its ramp's lip is 6.9 m off, a rotor's far

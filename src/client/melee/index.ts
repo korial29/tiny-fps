@@ -80,16 +80,22 @@ export const createMelee = (
           tracer.shock(at);
         }
         const where = own ? undefined : at;
-        const katana = kind === 'blade' && !hunter(by.id);
-        const cut = !katana
-          ? kind === 'claw'
-            ? SOUND.REND
-            : SOUND.SLICE
-          : kill || by.heavy
-            ? SOUND.KATANA_DEEP
-            : SOUND.KATANA_HIT_A + (takes++ % 2);
-        audio.play(cut, where, mine ? 0 : -2, rate());
-        if (kill) {
+        const pole = !!by.halberd;
+        const katana = kind === 'blade' && !pole && !hunter(by.id);
+        const cut = pole
+          ? SOUND.HALBERD_HIT_A + (takes++ % 2)
+          : !katana
+            ? kind === 'claw'
+              ? SOUND.REND
+              : SOUND.SLICE
+            : kill || by.heavy
+              ? SOUND.KATANA_DEEP
+              : SOUND.KATANA_HIT_A + (takes++ % 2);
+        // On him who plays it is heard with his wound (sfx/halberd/): the guard is drawn a moment behind.
+        if (!pole || !own) {
+          audio.play(cut, where, mine ? 0 : -2, rate());
+        }
+        if (kill && !pole) {
           audio.play(katana ? SOUND.KATANA_KILL : SOUND.KILL, where, mine ? 0 : -4, rate());
         }
         if (severed) {

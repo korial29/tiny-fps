@@ -51,8 +51,24 @@ export interface Ambush {
   count: number;
   every: number;
   lairs: Lair[];
-  /** Where those come in who were not there at its start, out of his sight: the lairs without it. */
-  later?: Lair[];
+  /** The first of them is their chief, who holds his place while one of the others stands and fights last (PlayerInfo.chief, room/caves/chief.ts). */
+  chief?: true;
+  /** The guards alone, who are all there from the start (room/caves/guards.ts): how many of the chief's men attack first. Absent: all. */
+  first?: number;
+  /** The ground they fight on and do not leave, their chief at its centre: what is done to them from outside does nothing (room/caves/ward.ts). */
+  arena?: Arena;
+}
+
+/** An open ground: its centre, and metres from there to its edge, east and west then north and south. */
+export interface Arena {
+  at: Vec3;
+  r: readonly [x: number, z: number];
+}
+
+/** A pack that lies on open ground, no body by it, and is back a while after it was taken (data.ts BACK_IN). */
+export interface Supply {
+  kind: 'ammo' | 'health';
+  at: Vec3;
 }
 
 /**
@@ -85,6 +101,8 @@ export interface CavesDef {
   /** One for each PART, in its order. */
   parts: PartDef[];
   finds: Find[];
+  /** Those of a fight, which come back; SUPPLIES_MOST at most (protocol/caves.ts). */
+  supplies?: Supply[];
   ambushes: Ambush[];
   scenes: SceneDef[];
   /** The eggs across the nest's way out. Absent in the tests' caves. */

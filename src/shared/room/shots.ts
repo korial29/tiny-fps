@@ -51,6 +51,7 @@ import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import { squashed } from './caves/squashed';
+import { shrugs, sways, turned } from './caves/ward';
 import type { Room } from '../room';
 
 /**
@@ -238,6 +239,15 @@ export const shooting = {
       turnDiskBack();
       return;
     }
+    // The guards' chief behind his men, any of them shot at from outside their ground: what the blade cannot send aside ends on it (room/caves/ward.ts).
+    const solid = b.arc || b.power === HOOK || b.power === DISK;
+    if (solid ? turned(this, foe, by) : shrugs(this, foe, by)) {
+      if (!solid) {
+        this.deflect(foe, b, true);
+      }
+      turnDiskBack();
+      return;
+    }
     if (fends(foe.state, b) && roll(this.ticks, b.by, b.id, foe.info.id) < this.kit(foe).parry) {
       // A katana knocks the kusarigama's chain away: none flies back.
       if (b.power !== HOOK) {
@@ -342,7 +352,7 @@ export const shooting = {
             foe.state,
           )
         : LIMB.NONE;
-    } else {
+    } else if (sways(this, foe, FLOOR_TICKS)) {
       const n = Math.hypot(b.dx, b.dz) || 1;
       stumble(foe.state, b.dx / n, b.dz / n, FLOOR_TICKS, ARC_KNOCK);
       foe.state.zap = true;
@@ -356,13 +366,13 @@ export const shooting = {
    * The katana of `p` met the ball `b`: it ends on the blade (its burst, no hit), and one as strong
    * leaves his eye along his look, or PARRY_WIDE of the time PARRY_SIDE off it to one side, his own
    * and his team's, its range full again. Its id runs on from his `shots` by 64 plus his parries: the
-   * sum only grows, so it names no ball of his still in flight.
+   * sum only grows, so it names no ball of his still in flight. `aside`: to one side whatever comes, never back.
    */
-  deflect(this: Room, p: Player, b: Flying): void {
+  deflect(this: Room, p: Player, b: Flying, aside = false): void {
     p.parries = ((p.parries ?? 0) + 1) & 255;
     const r = roll(this.ticks, b.by, b.id, p.info.id, p.parries);
-    const yaw =
-      p.state.yaw + (r < PARRY_WIDE ? (r < PARRY_WIDE / 2 ? -PARRY_SIDE : PARRY_SIDE) : 0);
+    const wide = aside ? 1 : PARRY_WIDE;
+    const yaw = p.state.yaw + (r < wide ? (r < wide / 2 ? -PARRY_SIDE : PARRY_SIDE) : 0);
     this.shoot(p, this.ticks, {
       ...launch({ ...p.state, yaw, rifled: false }, p.info.team),
       id: (p.state.shots + 64 + p.parries) & 255,

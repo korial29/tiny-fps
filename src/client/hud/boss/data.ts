@@ -12,6 +12,9 @@ export const NAMES: Readonly<Record<BossKind, string>> = {
   kazehime: 'Kazehime',
 };
 
+/** The bar of the chief of the Dictator's guards (docs/CAVES.md "The chief"; the user, 2026-12-30: "a visible health bar in yellow"). */
+export const GUARD_BAR = { name: 'Captain of the Guard', color: '#ffe11f' } as const;
+
 /** In its place while he hunts this player, and the rest of the warning. */
 export const HUNTED = 'Hunting you';
 

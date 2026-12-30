@@ -60,14 +60,32 @@ export const XP = {
  * name the weapon; rank/index.ts says which PlayerState fields carry it.
  * The marine's katana, which took a rack of its own before, comes at rank 3 (the user,
  * 2026-12-16). The Hunter's pistol comes at rank 1 since 2026-12-23 (the user: the Krigare start the
- * conquest with it; 2 before), his harpoon at rank 2 since 2026-12-28 (the user: he keeps what the caves
- * gave him, docs/CAVES.md; 3 before).
+ * conquest with it; 2 before). His wrist laser comes at rank 2 since 2026-12-30 (the user: it takes the
+ * harpoon's place, in the caves and at the promotion after them; 6 before) and his harpoon at rank 6
+ * (2 before).
  */
 export const UNLOCKS = {
   marine: { pistol: 1, rifle: 2, katana: 3, flak: 5, rail: 6, rocket: 7 },
   ninja: { katana: 1, shuriken: 2, yumi: 3, bombs: 5, kusarigama: 6 },
-  hunter: { blades: 1, pistol: 1, harpoon: 2, disc: 5, laser: 6, cannon: 7 },
+  hunter: { blades: 1, pistol: 1, laser: 2, disc: 5, harpoon: 6, cannon: 7 },
   xeno: {},
+} as const;
+
+/**
+ * The rank the rockets of the Hunter's wrist laser come at in a ranked room, his cannon's (the user,
+ * 2026-12-30: locked until then, in the caves too). His kit says it (Kit.laserRockets, kit.ts); a
+ * room without ranks and the tactics have them with the laser.
+ */
+export const LASER_ROCKETS_RANK = 7;
+
+/**
+ * The ranks a tactics squad's weapons come by (src/shared/tactics/, conquest/offensive/): UNLOCKS but
+ * for the Hunter's, which keep theirs from before the swap of 2026-12-30, so that the squads, tuned
+ * on their duels, carry what they carried.
+ */
+export const SQUAD_UNLOCKS = {
+  ...UNLOCKS,
+  hunter: { ...UNLOCKS.hunter, harpoon: 2, laser: 6 },
 } as const;
 
 /** The health added at a rank, on top of the class's (HP_MAX, XENO_HP): +2 at 4, +2 more at 8 (the user, 2026-12-16). */

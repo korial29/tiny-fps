@@ -46,7 +46,7 @@ export interface Hud {
   previewLoading(loading: boolean): void;
   /** The pictures of the haircuts on offer, in their order (HEAD_PX square): the own head with each. */
   heads(): HTMLCanvasElement[];
-  /** The own player's magazines, as his class holds them (Kit's mag, cap, clip): the spare ones counted by them. */
+  /** The own player's magazines, as his class holds them (Kit's mag, cap, clip): the spare ones counted by them; and the most rockets of the Hunter's wrist laser, 0 while his rank locks them (REPEATER_ROCKETS when absent). */
   magazines(sizes: number[]): void;
   /** Shows or hides the muted mark. */
   mute(on: boolean): void;
@@ -141,7 +141,7 @@ export interface Hud {
     other?: number,
     /** The flak shotgun's shells carried, those in its barrels included (-1 none); `loaded` is what its barrels hold when `flaked`. */
     flak?: number,
-    /** The flak shotgun is in hand (slot 6). */
+    /** The flak shotgun is in hand (slot 6), or the Hunter's wrist laser (slot 3). */
     flaked?: boolean,
     /** The rocket launcher's rockets carried, those in its barrels included (-1 none); `loaded` is the barrels loaded when `rocketed`. */
     rockets?: number,

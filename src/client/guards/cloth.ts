@@ -1,16 +1,18 @@
 // The guard's cape and tabard (guards/data.ts Hung): a grid of cloth hung from a joint and let down a row
 // at a time, streaming after him as he runs, put off every limb it would cross and laid on the floor.
 // Worked out each frame from the solved skeleton alone, but for how he moved a moment before.
-import { STRIDE, WEAVE, unit } from '../mesh';
+import { GILT, STRIDE, WOOL, WOOL_LINING, WOOL_SHADE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { turn } from '../rig';
+import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Runner } from '../soldier/types';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { REST_AT } from '../dictator/wear';
-import { COLOR, FOLLOW } from './data';
-import type { Hung } from './data';
+import { FOLLOW } from './data/cloth';
+import type { Hung } from './data/cloth';
+import { COLOR } from './data/look';
+import { LAID } from './wool';
 
 type Solved = { pos: Vec3[]; rot: Quat[] };
 
@@ -46,6 +48,8 @@ const [P, N] = [new Float64Array(1200), new Float64Array(1200)];
 
 /** How light the cloth is at each point: darker in a fold's hollow. */
 const S = new Float64Array(400).fill(1);
+/** How far down the cloth each of its rows is, 0 to 1. */
+const V = new Float64Array(32);
 /** How far each point was put off along the cloth's back, less what lies on the floor. */
 const E = new Float64Array(400);
 
@@ -69,6 +73,25 @@ export const away = (H: Hung, { rot }: Pick<Solved, 'rot'>): Vec3 => {
   return unit([b[0], b[1] * (1 - hanging(turn(q, [0, -1, 0]))), b[2]]);
 };
 
+/** The radii of the limbs of the cloth hung now, two each: a bent knee's more (`Hung.bent`). */
+const R = new Float64Array(32);
+const measure = ({ limbs, bent }: Hung, { pos }: Solved): void => {
+  const bend = (j: number) => {
+    const [h, k, f] = [pos[j - 1], pos[j], pos[j + 1]];
+    const [a, b] = [
+      unit([k[0] - h[0], k[1] - h[1], k[2] - h[2]]),
+      unit([f[0] - k[0], f[1] - k[1], f[2] - k[2]]),
+    ];
+    return Math.min(1, 1 - (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  };
+  const more = (j: number) =>
+    bent && (j === J.SHIN_R || j === J.SHIN_L) ? bent * Math.sqrt(bend(j)) : 0;
+  limbs.forEach(([i, j, ra, rb], k) => {
+    R[2 * k] = ra + more(i);
+    R[2 * k + 1] = rb + more(j);
+  });
+};
+
 /** The share of a limb's radius its round is followed to. */
 const ROUND = 3 / Math.sqrt(10);
 
@@ -80,7 +103,9 @@ const reach = (H: Hung, { pos }: Solved, b: Vec3, x: number, y: number, z: numbe
   let most = -Infinity;
   const on = x * b[0] + y * b[1] + z * b[2];
   const [qx, qy, qz] = [x - on * b[0], y - on * b[1], z - on * b[2]];
-  for (const [i, j, ra, rb] of H.limbs) {
+  for (let n = 0; n < H.limbs.length; n++) {
+    const [i, j] = H.limbs[n];
+    const [ra, rb] = [R[2 * n], R[2 * n + 1]];
     const [A, B] = [pos[i], pos[j]];
     const [ha, hb] = [
       A[0] * b[0] + A[1] * b[1] + A[2] * b[2],
@@ -105,22 +130,23 @@ const reach = (H: Hung, { pos }: Solved, b: Vec3, x: number, y: number, z: numbe
 
 /**
  * The cloth drawn tight from its top edge to where a limb holds it off, not laid on it as on a shelf:
- * each point goes out along `b` to the line from the top to every one under it, and to its neighbours'.
+ * each point goes out along `b` to the line from the row `from`, its top, to every one under it, and to its neighbours'.
  */
-const taut = (nu: number, nv: number, b: Vec3): void => {
+const taut = (nu: number, nv: number, b: Vec3, from: number): void => {
   const row = nu + 1;
   for (let i = 0; i <= nu; i++) {
-    for (let j = nv - 1, slope = E[nv * row + i] / nv; j > 0; j--) {
+    for (let j = nv, slope = -Infinity; j > from; j--) {
       const k = j * row + i;
-      slope = Math.max(slope, E[k] / j);
-      const more = slope * j - E[k];
+      const down = V[j] - V[from];
+      slope = Math.max(slope, E[k] / down);
+      const more = slope * down - E[k];
       E[k] += more;
       for (let c = 0; c < 3; c++) {
         P[k * 3 + c] += b[c] * more;
       }
     }
   }
-  for (let j = 1; j <= nv; j++) {
+  for (let j = from + 1; j <= nv; j++) {
     for (const way of [1, -1]) {
       for (let i = 1; i < nu; i++) {
         const k = j * row + (way > 0 ? i : nu - i);
@@ -136,6 +162,25 @@ const taut = (nu: number, nv: number, b: Vec3): void => {
   }
 };
 
+/** The rows of the yoke of `H` drawn at `nv` cells down: all of them, or its first and its last far off. */
+const yokeOf = ({ yoke }: Hung, nv: number) =>
+  yoke && nv < 7 ? [yoke[0], yoke[yoke.length - 1]] : yoke;
+
+/** How far down each row of `H` is, into V: its yoke's by their own lengths, the rest in even steps. The yoke's last row. */
+const rows = (H: Hung, nv: number): number => {
+  const yoke = yokeOf(H, nv);
+  const last = yoke ? yoke.length - 1 : 0;
+  V[0] = 0;
+  for (let j = 1; j <= last; j++) {
+    const [a, b] = [yoke![j - 1], yoke![j]];
+    V[j] = V[j - 1] + Math.hypot(b[0] - a[0], b[2] - a[2]) / H.long;
+  }
+  for (let j = last + 1; j <= nv; j++) {
+    V[j] = V[last] + ((1 - V[last]) * (j - last)) / (nv - last);
+  }
+  return last;
+};
+
 /** The places of the cloth `H` at `[across, down]` cells into `P`, on the skeleton `s`, its feet's floor at `floor`. */
 export const hang = (
   H: Hung,
@@ -147,29 +192,54 @@ export const hang = (
 ): Float64Array => {
   const [at, q, o] = [s.pos[H.joint], s.rot[H.joint], REST_AT[H.joint]];
   const b = away(H, s);
+  measure(H, s);
   const [down, side] = [turn(q, [0, -1, 0]), turn(q, [1, 0, 0])];
   const g = hanging(down);
   // On his face, it sinks on him and on the floor at his sides.
   const lies = (1 - g) * Math.max(0, b[1]);
-  const step = H.long / nv;
+  const last = rows(H, nv);
+  const step = (H.long * (1 - V[last])) / (nv - last);
+  const yoke = yokeOf(H, nv);
+  // How far each shoulder is from its place at rest on the chest: the yoke's ends go with it.
+  const back = turn(q, [0, 0, H.way]);
+  const moved =
+    yoke &&
+    [J.ARM_L, J.ARM_R].map(j => {
+      const c = REST_AT[j];
+      const a = turn(q, [c[0] - o[0], c[1] - o[1], c[2] - o[2]]);
+      const m = a.map((v, k) => s.pos[j][k] - at[k] - v);
+      // A little ahead alone: his back stays behind it. Past that, inwards, beside the plate that has left it.
+      const ahead = Math.min(0, m[0] * back[0] + m[1] * back[1] + m[2] * back[2] + FOLLOW.ahead);
+      const inner = Math.sign(c[0]) * ahead * FOLLOW.inwards;
+      return m.map((v, k) => v - back[k] * ahead + side[k] * inner);
+    });
   const pace = Math.min(1, Math.hypot(foot[0], foot[2]) / 6);
   const low = floor + FOLLOW.floor;
   const row = nu + 1;
   for (let i = 0; i <= nu; i++) {
     const u = (2 * i) / nu - 1;
-    const a = turn(q, [
-      H.half * u - o[0],
-      H.y + H.rise * u * u - o[1],
-      H.way * (H.z - H.curl * u * u) - o[2],
-    ]);
-    let [x, y, z] = [at[0] + a[0], at[1] + a[1], at[2] + a[2]];
-    let k = i * 3;
-    [P[k], P[k + 1], P[k + 2]] = [x, y, z];
-    E[i] = 0;
+    // Flat over his back, then in to his shoulders.
+    const bow = H.yoke ? Math.abs(u) ** 2.6 : u * u;
+    let [x, y, z] = [0, 0, 0];
+    let k = 0;
+    for (let j = 0; j <= last; j++) {
+      const [up, half, middle, end] = yoke ? yoke[j] : [H.y, H.half, H.z, H.z - H.curl];
+      const a = turn(q, [
+        half * u - o[0],
+        up - o[1],
+        H.way * (middle + (end - middle) * bow) - o[2],
+      ]);
+      const m = moved?.[u > 0 ? 1 : 0];
+      const w = u * u;
+      [x, y, z] = [0, 1, 2].map(c => at[c] + a[c] + (m ? m[c] * w : 0));
+      k = (j * row + i) * 3;
+      [P[k], P[k + 1], P[k + 2]] = [x, y, z];
+      E[j * row + i] = 0;
+    }
     // Where it would be with nobody under it, along `b`.
     let free = x * b[0] + y * b[1] + z * b[2];
-    for (let j = 1; j <= nv; j++) {
-      const v = j / nv;
+    for (let j = last + 1; j <= nv; j++) {
+      const v = V[j];
       // The way down from here: his own as he lies, the ground's as he stands, and after him.
       let [dx, dy, dz] = [0, 0, 0];
       const wind = [0, 1, 2].map(c => -H.drag * (top[c] + (foot[c] - top[c]) * v));
@@ -218,17 +288,17 @@ export const hang = (
       [P[k], P[k + 1], P[k + 2]] = [x, y, z];
     }
   }
-  taut(nu, nv, b);
+  taut(nu, nv, b, last);
   for (let i = 0; i <= nu; i++) {
     const u = (2 * i) / nu - 1;
     for (let j = 1; j <= nv; j++) {
-      const v = j / nv;
-      // The folds, always outwards; in a run they travel down it.
+      const v = V[j];
+      // The folds, always outwards, none at the ends of a yoke, which are under the plates; in a run they travel down it.
       const wave =
         0.5 + 0.5 * Math.sin(H.folds * Math.PI * u * 0.5 + 1.1 + 0.6 * Math.sin(3 * v + u));
       const flap =
         pace * H.flutter * (1 + Math.sin(11.3 * t - 7 * v + 2.1 * u) * Math.sin(4.7 * t + 1.7 * u));
-      const out = v ** 0.7 * (H.deep * wave + flap);
+      const out = v ** 0.7 * (H.deep * wave + flap) * (j > last ? 1 : 1 - u * u);
       const k = (j * row + i) * 3;
       P[k] += b[0] * out;
       P[k + 1] = Math.max(low, P[k + 1] + b[1] * out);
@@ -239,10 +309,14 @@ export const hang = (
   return P;
 };
 
-/** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. */
-export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): void => {
+/** How many vertices `H` has at `[across, down]` cells: both faces, and both of its hem. */
+export const sewn = (H: Hung, [nu, nv]: readonly number[]): number =>
+  12 * (nu * nv + (H.hem ? nu + 2 * nv : 0));
+
+/** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. Its floor goes down with a body that sinks away, by `sink`. */
+export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink = 0): void => {
   const [nu, nv] = cellsAt(H, lod);
-  hang(H, s, streamOf(r), r.t, r.p.y, [nu, nv]);
+  hang(H, s, streamOf(r), r.t, r.p.y - sink, [nu, nv]);
   const row = nu + 1;
   const b = away(H, s);
   for (let j = 0; j <= nv; j++) {
@@ -257,7 +331,7 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): voi
       [N[k], N[k + 1], N[k + 2]] = [x * n, y * n, z * n];
     }
   }
-  const a = room(out, nu * nv * 12 * STRIDE);
+  const a = room(out, sewn(H, [nu, nv]) * STRIDE);
   let w = out.length;
   const put = (k: number, face: number) => {
     const c = face > 0 ? COLOR.purple : COLOR.lining;
@@ -266,11 +340,15 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): voi
       a[w + e] = P[k + e] - b[e] * under;
       a[w + 3 + e] = N[k + e] * face;
     }
-    const m = S[k / 3];
-    a[w + 6] = c[0] * m;
-    a[w + 7] = c[1] * m;
-    a[w + 8] = WEAVE;
-    a[w + 9] = c[2] * m;
+    // Where it is on the cloth, for the shader's weave (laid() in wool.ts, written out): the layer has its shade.
+    const i = (k / 3) % row;
+    const v = V[(k / 3 - i) / row];
+    const u = (2 * i) / nu - 1;
+    const half = H.half + H.flare * v;
+    a[w + 6] = c[0] * (1 + LAID * half * u);
+    a[w + 7] = c[1] * (1 + LAID * H.long * (1 - v));
+    a[w + 8] = (face > 0 ? WOOL : WOOL_LINING) + WOOL_SHADE * S[k / 3];
+    a[w + 9] = c[2] * (1 + LAID * half * (1 - Math.abs(u)));
     w += STRIDE;
   };
   for (let j = 0; j < nv; j++) {
@@ -285,6 +363,48 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number): voi
       for (const c of [k, q2, f, k, g, q2]) {
         put(c, -1);
       }
+    }
+  }
+  if (H.hem) {
+    // Its gold hem: a strip on each face along its two sides and its foot, from the edge in.
+    const strip = (k: number, l: number, into: number) => {
+      const [p, q] = [k, l].map(e => {
+        const d = [0, 1, 2].map(c => P[e + into + c] - P[e + c]);
+        const m = Math.min(0.5, H.hem / (Math.hypot(d[0], d[1], d[2]) || 1));
+        return d.map((v, c) => P[e + c] + v * m);
+      });
+      const [r, t] = [k, l].map(e => [P[e], P[e + 1], P[e + 2]]);
+      const u = [0, 1, 2].map(c => t[c] - r[c]);
+      const v = [0, 1, 2].map(c => p[c] - r[c]);
+      const x =
+        (u[1] * v[2] - u[2] * v[1]) * N[k] +
+        (u[2] * v[0] - u[0] * v[2]) * N[k + 1] +
+        (u[0] * v[1] - u[1] * v[0]) * N[k + 2];
+      for (const face of [1, -1]) {
+        const lift = face > 0 ? FOLLOW.hem : -FOLLOW.thick - FOLLOW.hem;
+        const order = x * face > 0 ? [r, t, q, r, q, p] : [r, q, t, r, p, q];
+        for (const s of order) {
+          for (let e = 0; e < 3; e++) {
+            a[w + e] = s[e] + b[e] * lift;
+            a[w + 3 + e] = N[k + e] * face;
+          }
+          [a[w + 6], a[w + 7], a[w + 8], a[w + 9]] = [
+            ...COLOR.gold.slice(0, 2),
+            GILT,
+            COLOR.gold[2],
+          ];
+          w += STRIDE;
+        }
+      }
+    };
+    for (let j = 0; j < nv; j++) {
+      const k = j * row * 3;
+      strip(k, k + row * 3, 3);
+      strip(k + nu * 3, k + (row + nu) * 3, -3);
+    }
+    for (let i = 0; i < nu; i++) {
+      const k = (nv * row + i) * 3;
+      strip(k, k + 3, -row * 3);
     }
   }
   out.length = w;

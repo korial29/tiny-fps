@@ -28,6 +28,8 @@ import {
   stepsOf,
   swapOf,
 } from '../gun/reload';
+import { cavesKit } from '../caves/kit';
+import { poled } from '../guards/attack';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
@@ -316,7 +318,10 @@ export const stance = (
   r.laid = p.down ? pose : undefined;
   r.stood = p.down ? r.stood : pose;
   let s = solve(pose);
-  if (p.wield && !busy) {
+  if (poled(p) && !busy) {
+    pose = cavesKit.guard?.borne(pose, r) ?? pose;
+    s = solve(pose);
+  } else if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).
     const guarded = pose;
     // The execution's last cut: the blade raised back over the head, held, then down on his neck.

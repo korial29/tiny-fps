@@ -63,6 +63,8 @@ export interface PlayerInfo {
   nemesis?: true;
   /** Survival's creature (KIND, survival/crawler/data.ts): a crawler, a zombie, or the caves' guard. Absent for the rest. */
   kind?: number;
+  /** The chief of the caves' guards (the user, 2026-12-30: "the boss to beat last"; caves/data.ts CHIEF): the same man from his scene to his death. */
+  chief?: true;
   /** A zombie's victim: the id of the player whose body it is. */
   of?: number;
 }
@@ -468,6 +470,11 @@ export interface PlayerState {
    */
   kaze?: boolean;
   shrine?: boolean;
+  /**
+   * The blade in his hands is a guard's halberd (halberd/, Kit.halberd): `cut` and `swing` are its attacks'.
+   * Not on the wire: step() sets it from his kit, a client from the roster. Absent reads false.
+   */
+  halberd?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */

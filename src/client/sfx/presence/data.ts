@@ -17,6 +17,14 @@ const TOLD = [
   [60, -24],
 ] as const;
 
+/** A guard's attack told: hardly fainter as far as he can strike from (his run in and 4 m of reach), gone by 24 m. */
+const NEARBY = [
+  [2, 0],
+  [6, -2],
+  [12, -9],
+  [24, -28],
+] as const;
+
 /** The sounds with a fade of their own, in place of the inverse law, and a cap on their number. */
 export const PRESENCE: Record<number, Presence> = {
   // A crawler's leap cry (the user, 2026-12-13: "attack close by", recognisable and fairly loud):
@@ -157,4 +165,37 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.KAZE_HIT_AIR,
     ].map(id => [id, { voices: 2, heard: TOLD }]),
   ),
+  // The guards' halberds (halberd/, 2026-12-30): each attack told, whoever is behind him.
+  ...Object.fromEntries(
+    [
+      SOUND.HALBERD_WIND_THRUST_A,
+      SOUND.HALBERD_WIND_THRUST_B,
+      SOUND.HALBERD_WIND_SWING_A,
+      SOUND.HALBERD_WIND_SWING_B,
+    ].map(id => [id, { voices: 2, heard: NEARBY }]),
+  ),
+  // Their chief's specials (halberd/chief/, 2026-12-30): each told as far as it is started from (24 m), its blow a boss's; his
+  // blade goes by in the whirl ever louder as he comes.
+  ...Object.fromEntries(
+    [
+      SOUND.CHIEF_SLAM_WIND,
+      SOUND.CHIEF_CUT_WIND,
+      SOUND.CHIEF_WHIRL_WIND,
+      SOUND.CHIEF_SLAM,
+      SOUND.CHIEF_CUT,
+      SOUND.CHIEF_BURST,
+      SOUND.CHIEF_WINDED,
+      SOUND.CHIEF_COMES,
+    ].map(id => [id, { voices: 2, heard: TOLD }]),
+  ),
+  [SOUND.CHIEF_WHIRL_PASS]: {
+    voices: 2,
+    heard: [
+      [2, 0],
+      [4, -4],
+      [7, -10],
+      [12, -16],
+      [24, -30],
+    ],
+  },
 };

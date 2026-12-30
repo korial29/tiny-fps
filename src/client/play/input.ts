@@ -83,10 +83,10 @@ export const WEAPON = {
 /**
  * The weapon on each key, 1 to 7. The marine and the astronaut: fists, katana, pistol, assault
  * (laser) rifle, Tesla (rail) gun (the user, 2026-11-24), and the flak shotgun on 6 (the user,
- * 2026-12-01), the rocket launcher on 7. A class with its own arsenal (OWN_SLOTS): the Hunter's wrist blades, pistol, harpoon,
- * shoulder cannon, disc (the user, 2026-11-26: the pistol on 2, the rest one key on), and the ninja's
+ * 2026-12-01), the rocket launcher on 7. A class with its own arsenal (OWN_SLOTS): the Hunter's wrist blades, pistol, wrist laser,
+ * shoulder cannon, disc, harpoon (HUNTER_SLOTS), and the ninja's
  * katana, shuriken, yumi, kusarigama, bombs (the user, 2026-11-30), each in the same field. The
- * Hunter's 6 is his wrist laser; the ninja's 6 and both their 7 are empty.
+ * ninja's 6 and both their 7 are empty.
  */
 export const SLOTS: readonly number[] = [
   WEAPON.FISTS,
@@ -104,8 +104,19 @@ const OWN_SLOTS: readonly number[] = [
   WEAPON.RAIL,
   WEAPON.RIFLE,
 ];
-/** The Hunter's: his wrist laser on 6 too, in the flak shotgun's field. */
-const HUNTER_SLOTS: readonly number[] = [...OWN_SLOTS, WEAPON.FLAK];
+/**
+ * The Hunter's (the user, 2026-11-26: the pistol on 2): his wrist laser, in the flak shotgun's field, on 3 and
+ * his harpoon on 6 in every mode (the user, 2026-12-30: the other way round before), so that he
+ * learns one mapping. The client's alone: each weapon keeps its keys on the wire (withWeapon()).
+ */
+const HUNTER_SLOTS: readonly number[] = [
+  WEAPON.BLADE,
+  WEAPON.SIDE,
+  WEAPON.FLAK,
+  WEAPON.RAIL,
+  WEAPON.RIFLE,
+  WEAPON.GUN,
+];
 /**
  * `own`: the player's class has its own arsenal (the Hunter's, the ninja's): OWN_SLOTS, no fists;
  * `hunter`: it is the Hunter's, with a sixth weapon.
@@ -244,6 +255,8 @@ export interface Controls {
   first: number;
   /** What he comes back with in hand once he has it: the caves' second weapon (play/net.ts). None elsewhere. */
   best?: number;
+  /** The Hunter whose rank locks his wrist laser's rockets (Kit.laserRockets 0; play/net.ts): G with it in hand clicks empty. */
+  rocketless?: boolean;
   canScope: boolean;
   /** On a bunker's gun (the client sets it): the right button or G held zooms, whatever the weapon he came with. */
   mounted: boolean;

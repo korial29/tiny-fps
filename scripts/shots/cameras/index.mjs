@@ -5,7 +5,9 @@ import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
-import { guard, guardDead } from './guard.mjs';
+import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
+import { chiefFight, guardFight } from './guard-fight.mjs';
+import chiefSpecials from './chief-specials.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
 import evac from './evac.mjs';
@@ -89,7 +91,7 @@ import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
-import caves, { foes as cavesFoes } from './caves.mjs';
+import caves, { foes as cavesFoes, plain as cavesPlain } from './caves.mjs';
 import cavesHang from './caves-hang.mjs';
 import cavesScenes from './caves-scenes.mjs';
 import xenoHang from './xeno-hang.mjs';
@@ -210,6 +212,14 @@ export const TARGETS = {
   // His guards at the caves' way out (src/client/guards/).
   guard,
   'guard-dead': guardDead,
+  'guard-fight': guardFight,
+  'chief-specials': chiefSpecials,
+  'chief-fight': chiefFight,
+  chief,
+  'chief-dead': chiefDead,
+  halberd,
+  'halberd-two': halberdTwo,
+  'chief-halberd': chiefHalberd,
   // The boss of the Krigare capital (src/client/jarl/).
   jarl,
   // The boss of the Terran capital (src/client/dread/).
@@ -292,6 +302,7 @@ export const TARGETS = {
   // The caves, the conquest's first level (docs/CAVES.md).
   caves,
   'caves-foes': cavesFoes,
+  'caves-plain': cavesPlain,
   // Its brood under the rock.
   'caves-hang': cavesHang,
   // Its two scenes (src/client/caves/cast/).

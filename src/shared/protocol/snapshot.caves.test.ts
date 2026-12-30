@@ -2,6 +2,9 @@
 // any other game's frame.
 import { describe, expect, it } from 'vitest';
 import type { CavesWire } from '../caves/state';
+import { SPECIAL } from '../caves/chief/data';
+import { crescentAt, ringAt } from '../caves/chief/state';
+import type { Duel } from '../caves/chief/state';
 import { FLAG, NOBODY } from '../types';
 import type { Snapshot } from '../types';
 import { SNAP_CAVES } from './caves';
@@ -23,6 +26,7 @@ const caves: CavesWire = {
   part: 5,
   found: 3,
   taken: 0x80000001,
+  gone: [0, 1319, 0, 2100, 0, 7],
   done: 0xffffffff,
   eggs: [7, 0, 3, 6, 1, 7],
   called: true,
@@ -31,6 +35,12 @@ const caves: CavesWire = {
   t: 479,
   diver: 12,
   dive: 30,
+};
+const place = { x: 89.123, y: 35, z: -52.456 };
+const chief: Duel = {
+  ...{ hp: 90, of: 120, act: SPECIAL.WHIRL, t: 200, low: true },
+  rings: [{ ...ringAt(place), t: 100 }, ringAt({ x: 0, y: 0, z: 0 })],
+  blades: [{ ...crescentAt(place, 2.4), t: 9 }, crescentAt(place, 6.2, true)],
 };
 const PARTS: Partial<Snapshot>[] = [
   {},
@@ -50,6 +60,8 @@ describe('snapshot: the caves', () => {
       expect(plain).not.toHaveProperty('caves');
       for (const w of [
         caves,
+        { ...caves, chief },
+        { ...caves, chief: { ...chief, rings: [], act: 0, t: 0, low: false } },
         { ...caves, part: 0 as const, found: 0, taken: 0, eggs: [], scene: -1, t: 0 },
       ]) {
         const got = decodeSnapshot(encodeSnapshot(frame({ ...part, caves: w })))!;
@@ -69,6 +81,9 @@ describe('snapshot: the caves', () => {
   it('refuses a part that does not exist', () => {
     const b = encodeSnapshot(frame({ caves }));
     new Uint8Array(b)[b.byteLength - SNAP_CAVES] = 6;
+    expect(decodeSnapshot(b)).toBeNull();
+    // Nor a chief whose bytes are not there.
+    new Uint8Array(b)[b.byteLength - SNAP_CAVES] = 5 | 64;
     expect(decodeSnapshot(b)).toBeNull();
   });
 });

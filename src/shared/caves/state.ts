@@ -7,6 +7,7 @@ import type { PlayerState } from '../types';
 import { BLOWS } from '../weak/data';
 import type { WeakState, WeakWire } from '../weak/state';
 import type { Spawn, WorldDef } from '../world';
+import type { Duel } from './chief/state';
 import { PART } from './types';
 import type { CavesDef, Part, Zone } from './types';
 
@@ -17,6 +18,8 @@ export interface CavesWire {
   found: number;
   /** The packs taken this life: a bit for each of CavesDef.finds, by its place. */
   taken: number;
+  /** The ticks before each of CavesDef.supplies is there again, in its order: 0, it is. */
+  gone: readonly number[];
   /** The ambushes over: a bit for each of CavesDef.ambushes, by its place. */
   done: number;
   /** The health each egg of CavesDef.wall has lost, in its order: BLOWS.egg (weak/data.ts), it is gone. None without a wall. */
@@ -31,9 +34,13 @@ export interface CavesWire {
   /** The one of the brood about to drop on him off the ceiling, NOBODY for none, and the ticks before it does (data.ts ALOFT.WARN). */
   diver: number;
   dive: number;
+  /** The chief of the guards, his men down, while he comes at him: his bar and his special attacks (chief/). Absent, he does not. */
+  chief?: Duel;
 }
 
-export interface CavesState extends Omit<CavesWire, 'eggs'> {
+export interface CavesState extends Omit<CavesWire, 'eggs' | 'chief' | 'gone'> {
+  /** Its own: his steps count it down (step.ts). */
+  gone: number[];
   readonly def: CavesDef;
   /** The eggs of CavesDef.wall as the world has them (World.weak). */
   readonly wall: readonly WeakState[];
@@ -51,6 +58,7 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
     part: PART.PIT,
     found: 0,
     taken: 0,
+    gone: (def.caves.supplies ?? []).map(() => 0),
     done: 0,
     called: false,
     came: 0,
@@ -64,11 +72,13 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
 /** The caves of a world as a snapshot has them, but the eggs: they are the world's (weak/ takeWeak(), eggsOf()). */
 export const takeCaves = (
   s: CavesState | undefined,
-  wire: Omit<CavesWire, 'eggs'> | undefined,
+  wire: Omit<CavesWire, 'eggs' | 'chief'> | undefined,
 ): void => {
   if (s && wire) {
+    // A copy: his page's steps over again count it down.
+    const gone = [...wire.gone];
     const { part, found, taken, done, called, came, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, done, called, came, scene, t, diver, dive });
+    Object.assign(s, { part, found, taken, gone, done, called, came, scene, t, diver, dive });
   }
 };
 

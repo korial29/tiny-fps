@@ -123,6 +123,17 @@ describe('the caves predicted', () => {
     expect(differ).toEqual([]);
   });
 
+  it('takes those of the guards’ arena on the same step', () => {
+    const supplies: CavesDef['supplies'] = [
+      { kind: 'health', at: [0, 1, 36] },
+      { kind: 'ammo', at: [0, 1, 25] },
+    ];
+    const { room, man, differ } = play(ROLE.MARINE, 260, 39, { over: { supplies } });
+    expect(room.world.caves!.gone[0]).toBeGreaterThan(0);
+    expect(man.state.hp).toBe(8);
+    expect(differ).toEqual([]);
+  });
+
   it('stops at the wall of eggs as on the host', () => {
     const { man, differ } = play(ROLE.MARINE, 300, 27, { over: { wall: eggs(PART.PIT) } });
     expect(man.state.z).toBeGreaterThan(21);

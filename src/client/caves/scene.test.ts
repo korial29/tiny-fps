@@ -9,7 +9,8 @@ import { SCENE_TICKS } from '../../shared/caves/data';
 import { TICK_HZ } from '../../shared/constants/core';
 import { PART } from '../../shared/caves/types';
 import type { SceneDef } from '../../shared/caves/types';
-import { KEY } from '../../shared/types';
+import { floorAt } from '../../shared/physics/collision';
+import { KEY, MODE } from '../../shared/types';
 import { build } from '../../shared/world';
 import { UP } from './cast/host';
 import { createStage } from './scene';
@@ -98,6 +99,23 @@ describe('a scene of the caves', () => {
     expect(bars()).toEqual(['scaleY(0)', 'scaleY(0)']);
     stage.destroy();
     expect(bars()).toEqual([]);
+  });
+
+  it('stands him still in a cinematic that stopped him at a run or in the air', () => {
+    const def = cavesWorld({ scenes });
+    const world = build(def);
+    stage = createStage(cavesOf(def)!);
+    const running = { ...UP, id: 3, x: 0, y: 0, z: 0, vx: 5, vz: -4, dash: 6, rifled: true };
+    const seen = (me: object) => {
+      const fr = { dt: 1 / 60, me, lens: { fov: 0, roll: 0 }, k: 0 } as unknown as Eye;
+      expect(stage!.look(fr, { scene: 1, t: 0 } as CavesWire, world)).toBe(true);
+      return fr.me!;
+    };
+    expect(seen(running)).toMatchObject({ vx: 0, vz: 0, dash: 0, ground: true, rifled: true });
+    const leapt = { ...running, y: 40, vy: 3, ground: false, mode: MODE.AIR };
+    const me = seen(leapt);
+    expect(me).toMatchObject({ vy: 0, ground: true, mode: MODE.GROUND });
+    expect(me.y).toBe(floorAt(world, 0, 0, 40));
   });
 
   it('shows him going aboard till the ramp is shut, and lets the ship fly on under the end screen', () => {

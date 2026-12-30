@@ -88,7 +88,7 @@ export const rolesOf = (
   ],
   [
     'Hunter',
-    `Slot 1 has twin wrist blades, which slash and never thrust. Slot 2 is his pistol, as the marine's gun. Slot 3 unfolds the harpoon rifle: hold right click or G to zoom through its scope, left click fires. Each bolt puts any foe down, severs the head or limb it hits, and reloads in 1.3 seconds. Slot 4 unfolds the shoulder cannon: each click fires a beam for 3 HP; keep a foe in its sight for 3 seconds to lock on and its shots home in. Slot 5 is his disc: left click throws it (3 HP) and it comes back like a boomerang. ${ranked ? 'He spawns with the blades, and the rest as his rank grows.' : 'He spawns with the blades alone and finds the rest on the racks.'} No fists.`,
+    `Slot 1 has twin wrist blades, which slash and never thrust. Slot 2 is his pistol, as the marine's gun. Slot 3 is his wrist laser: hold left click to fire salvos; G or right click launches a rocket${ranked ? ', from rank 7' : ''}. Slot 4 unfolds the shoulder cannon: each click fires a beam for 3 HP; keep a foe in its sight for 3 seconds to lock on and its shots home in. Slot 5 is his disc: left click throws it (3 HP) and it comes back like a boomerang. Slot 6 unfolds the harpoon rifle: hold right click or G to zoom through its scope, left click fires. Each bolt puts any foe down, severs the head or limb it hits, and reloads in 1.3 seconds. ${ranked ? 'He spawns with the blades, and the rest as his rank grows.' : 'He spawns with the blades alone and finds the rest on the racks.'} No fists.`,
     'Press V to cycle thermal vision and alien detection.',
     'Every map',
   ],
@@ -304,10 +304,13 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     [
       ['1', 'wrist blades, no thrust'],
       ['2', "pistol, as the marine's gun"],
-      ['3', 'harpoon; hold G or right click to zoom through its scope, left click fires'],
+      [
+        '3',
+        'wrist laser: hold to fire a stream; it locks on as the cannon does; G launches a rocket (conquest: from rank 7)',
+      ],
       ['4', 'shoulder cannon: click fires (3 HP); 3 seconds on a target locks its aim'],
       ['5', 'disc: click throws it (3 HP), it comes back like a boomerang'],
-      ['6', 'wrist laser: hold to fire a stream; it locks on as the cannon does'],
+      ['6', 'harpoon; hold G or right click to zoom through its scope, left click fires'],
       ['V', 'cycle normal, thermal and alien scan', 'KeyV'],
     ],
   ],

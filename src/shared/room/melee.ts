@@ -28,7 +28,6 @@ import { parries, wards } from '../gun/guard';
 import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
-import type { ServerText } from '../protocol/text';
 import { beam } from '../rail';
 import { LINK_HULL, drain, hold } from '../tesla/link';
 import { slashed, struck } from '../rover/hits';
@@ -36,6 +35,7 @@ import { CUT, FALL } from '../types';
 import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
+import { bared, opens, sways, tellFend, turned } from './caves/ward';
 import { headOn } from '../headshot/line';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -75,6 +75,9 @@ const close = (room: Room, a: Player, b: Player): void => {
  * see and hear it.
  */
 const fend = (room: Room, p: Player, foe: Player): boolean => {
+  if (turned(room, foe, p)) {
+    return true;
+  }
   if (p.state.heavy || !wards(foe.state, p.state)) {
     return false;
   }
@@ -84,18 +87,13 @@ const fend = (room: Room, p: Player, foe: Player): boolean => {
   if (parry && room.ctf.boss?.boss !== p.info.id) {
     [p.state.swing, p.state.charge, p.state.chain] = [0, 0, false];
     stumble(p.state, -dx / d, -dz / d, OPEN_TICKS, OPEN_KNOCK);
+    opens(room, p, OPEN_TICKS);
     [p.state.zap, p.by] = [true, foe.info.id];
   } else if (!parry) {
     foe.state.vx = Math.fround((dx / d) * GUARD_PUSH);
     foe.state.vz = Math.fround((dz / d) * GUARD_PUSH);
   }
-  const text = JSON.stringify({
-    t: 'fend',
-    by: p.info.id,
-    who: foe.info.id,
-    ...(parry && { parry }),
-  } satisfies ServerText);
-  room.players().forEach(q => q.conn.send(text));
+  tellFend(room, p, foe, parry);
   return true;
 };
 
@@ -167,10 +165,10 @@ export const striking = {
     for (const foe of foes) {
       this.acid(foe, p);
       const drawn = seen.find(s => s.id === foe.info.id)!;
-      const hp = this.tally(foe, swingOf(p.state).hp * this.kit(p).blade);
+      const hp = this.tally(foe, swingOf(p.state).hp * this.kit(p).blade * bared(this, foe));
       if (this.harm(foe, hp, p, FRAG.BLADE, felled(FALL.STRUCK, ...knock(p.state)))) {
         foe.state.lost = limbOf(p.state, drawn);
-      } else {
+      } else if (sways(this, foe, SHOCK_TICKS)) {
         const [dx, dz] = knock(p.state);
         stumble(foe.state, dx, dz, SHOCK_TICKS, SHOCK_KNOCK * (p.state.heavy ? HEAVY : 1));
         foe.state.daze = Math.max(foe.state.daze ?? 0, DAZE_TICKS);
@@ -204,7 +202,9 @@ export const striking = {
       const reach = blow.reach + SHELL_R - PLAYER_R;
       seen.push(...strike(this.world, p.state, him, { reach, arc: blow.arc }));
     }
-    const foes = this.players().filter(q => seen.some(s => s.id === q.info.id));
+    const foes = this.players().filter(
+      q => seen.some(s => s.id === q.info.id) && !turned(this, q, p),
+    );
     if (!foes.length) {
       return;
     }
@@ -224,8 +224,12 @@ export const striking = {
       ) {
         continue;
       }
+      const throws = !xeno && (blow.knock || foe.blows >= PUNCH_STUN);
+      if (throws && !sways(this, foe, STUMBLE_TICKS)) {
+        continue;
+      }
       foe.state.daze = Math.max(foe.state.daze ?? 0, DAZE_TICKS);
-      if (!xeno && (blow.knock || foe.blows >= PUNCH_STUN)) {
+      if (throws) {
         foe.blows = 0;
         this.drop(foe.info.id);
         const [dx, dz] = forward(p.state.yaw);
@@ -267,7 +271,7 @@ export const striking = {
       return;
     }
     const foe = this.players().find(q => q.info.id === hit?.id);
-    if (foe && hit) {
+    if (foe && hit && !turned(this, foe, p)) {
       p.link = hold(p.link, foe.info.id, this.ticks);
       // Held on his head (as `p` drew him), it drains HEADSHOT times as fast (the user, 2026-12-09).
       const head = headOn(hit, o, d, PLAYER_R);

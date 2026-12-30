@@ -1,0 +1,296 @@
+// The face of the guards' chief as he says "End of the road, convict. The Dictator wants you dead." (speech.ts; the user,
+// 2026-12-30: his mouth must move). Set by hand on the sound's own waveform: seconds from its first sample, a few hundredths
+// ahead of each sound as lips are. A new recording (scripts/guard.py) needs them set again.
+import { CH } from '../../face/features';
+import type { Key } from './track';
+
+/** When his face is played, seconds from the voice's first sample (sfx/caves/mix.ts THREATENS.at in the scene): from just before the cut to it to the scene's end; its own expressions, otherwise. */
+export const PLAYED = [-0.36, 5.4];
+
+/** Each word, seconds from the voice's first sample: its start, the middle of the vowel it leans on, its end. */
+export const WORDS: readonly (readonly [word: string, from: number, vowel: number, to: number])[] =
+  [
+    ['End', 0.01, 0.09, 0.21],
+    ['of', 0.21, 0.25, 0.32],
+    ['the', 0.32, 0.38, 0.45],
+    ['road,', 0.45, 0.61, 0.9],
+    ['convict.', 1.1, 1.23, 1.68],
+    ['The', 2.09, 2.13, 2.18],
+    ['Dictator', 2.18, 2.53, 2.8],
+    ['wants', 2.91, 3.04, 3.29],
+    ['you', 3.3, 3.41, 3.5],
+    ['dead.', 3.53, 3.64, 3.84],
+  ];
+
+/** The channels he speaks with (face/features.ts CH), each by its own keys: none goes with another. */
+export const SPEAKS: readonly (readonly [ch: number, keys: readonly Key[]])[] = [
+  // Contained: he hardly opens but on the vowels he leans on, "road", "con-", "-ta-", "wants", "dead".
+  [
+    CH.JAW,
+    [
+      [-0.14, 0],
+      [-0.04, 0.1],
+      [0.07, 0.42],
+      [0.17, 0.13],
+      [0.24, 0.2],
+      [0.29, 0.04],
+      [0.36, 0.18],
+      [0.48, 0.12],
+      [0.59, 0.52],
+      [0.68, 0.42],
+      [0.79, 0.12],
+      [0.89, 0.05],
+      [0.97, 0],
+      [1.05, 0],
+      [1.12, 0.15],
+      [1.22, 0.6],
+      [1.3, 0.2],
+      [1.39, 0.03],
+      [1.45, 0.22],
+      [1.52, 0.12],
+      [1.59, 0.07],
+      [1.68, 0.03],
+      [1.78, 0],
+      [2.02, 0],
+      [2.09, 0.08],
+      [2.13, 0.17],
+      [2.19, 0.08],
+      [2.24, 0.27],
+      [2.34, 0.13],
+      [2.42, 0.07],
+      [2.52, 0.47],
+      [2.6, 0.17],
+      [2.65, 0.08],
+      [2.71, 0.25],
+      [2.84, 0.07],
+      [2.94, 0.05],
+      [3.03, 0.55],
+      [3.13, 0.2],
+      [3.22, 0.06],
+      [3.37, 0.13],
+      [3.54, 0.09],
+      [3.63, 0.5],
+      [3.71, 0.41],
+      [3.79, 0.14],
+      [3.86, 0.05],
+      [3.95, 0],
+    ],
+  ],
+  // The lips off the teeth: on the hard sounds, the teeth nearly shut behind them.
+  [
+    CH.GRIT,
+    [
+      [-0.12, 0],
+      [0.09, 0.25],
+      [0.19, 0.42],
+      [0.29, 0.12],
+      [0.48, 0.08],
+      [0.62, 0.05],
+      [0.81, 0.36],
+      [0.92, 0.12],
+      [0.99, 0],
+      [1.05, 0],
+      [1.12, 0.5],
+      [1.23, 0.2],
+      [1.31, 0.42],
+      [1.39, 0.14],
+      [1.46, 0.52],
+      [1.59, 0.66],
+      [1.67, 0.3],
+      [1.78, 0],
+      [2.03, 0],
+      [2.19, 0.34],
+      [2.25, 0.28],
+      [2.42, 0.55],
+      [2.54, 0.4],
+      [2.65, 0.36],
+      [2.94, 0],
+      [3.04, 0.1],
+      [3.22, 0.6],
+      [3.37, 0.05],
+      [3.54, 0.36],
+      [3.64, 0.5],
+      [3.76, 0.62],
+      [3.83, 0.25],
+      [3.96, 0],
+    ],
+  ],
+  // Round on "r", the end of "road", "w" and "you".
+  [
+    CH.PUCKER,
+    [
+      [0.32, 0],
+      [0.49, 0.45],
+      [0.6, 0.2],
+      [0.74, 0.8],
+      [0.83, 0.1],
+      [1.21, 0.25],
+      [1.33, 0],
+      [2.67, 0],
+      [2.95, 0.95],
+      [3.05, 0.3],
+      [3.17, 0],
+      [3.24, 0.25],
+      [3.41, 0.85],
+      [3.57, 0.1],
+      [3.64, 0],
+    ],
+  ],
+  // Shut hard before he speaks, on each "v", in the pause and once he is done.
+  [
+    CH.PRESS,
+    [
+      [-0.22, 0.45],
+      [-0.08, 0],
+      [0.22, 0],
+      [0.29, 0.4],
+      [0.36, 0],
+      [0.88, 0],
+      [0.98, 0.5],
+      [1.05, 0.4],
+      [1.11, 0],
+      [1.31, 0],
+      [1.39, 0.45],
+      [1.45, 0],
+      [1.72, 0],
+      [1.88, 0.7],
+      [2, 0.5],
+      [2.08, 0],
+      [3.88, 0],
+      [4.16, 0.85],
+      [4.7, 0.6],
+    ],
+  ],
+  [
+    CH.FROWN,
+    [
+      [-0.22, 0.45],
+      [0.13, 0.2],
+      [0.66, 0.12],
+      [1.44, 0.35],
+      [1.84, 0.62],
+      [2.18, 0.3],
+      [2.56, 0.15],
+      [3.59, 0.3],
+      [4.1, 0.7],
+      [4.7, 0.5],
+    ],
+  ],
+  [
+    CH.SNEER,
+    [
+      [-0.02, 0.08],
+      [0.88, 0.1],
+      [1.25, 0.36],
+      [1.52, 0.55],
+      [1.82, 0.28],
+      [2.11, 0.1],
+      [2.55, 0.24],
+      [3.08, 0.16],
+      [3.62, 0.5],
+      [3.79, 0.62],
+      [4.4, 0.22],
+    ],
+  ],
+  // His brow comes down on "convict", eases, and again on "dead".
+  [
+    CH.BROW_DOWN,
+    [
+      [-0.32, 0.9],
+      [0.15, 0.66],
+      [0.83, 0.5],
+      [1.2, 1.3],
+      [1.5, 1.45],
+      [1.9, 1.2],
+      [2.29, 0.72],
+      [2.58, 0.85],
+      [3.24, 1.05],
+      [3.6, 1.42],
+      [4, 1.25],
+      [4.7, 1.05],
+    ],
+  ],
+  // Lifted a little for what he announces: the road's end, whose will it is.
+  [
+    CH.BROW_UP,
+    [
+      [0.05, 0],
+      [0.63, 0.42],
+      [0.81, 0.34],
+      [1.17, 0],
+      [2.13, 0],
+      [2.51, 0.5],
+      [2.94, 0.16],
+      [3.47, 0],
+    ],
+  ],
+  [
+    CH.SQUINT,
+    [
+      [-0.02, 0.12],
+      [0.87, 0.1],
+      [1.32, 0.24],
+      [1.96, 0.08],
+      [2.44, 0.08],
+      [3.34, 0.12],
+      [3.66, 0.24],
+      [3.96, 0.04],
+      [4.14, 0.06],
+      [4.6, 0.24],
+    ],
+  ],
+  [
+    CH.TENSE,
+    [
+      [0.25, 0.35],
+      [1.12, 0.3],
+      [1.4, 0.78],
+      [2.06, 0.55],
+      [2.5, 0.3],
+      [3.68, 0.8],
+      [4.5, 0.5],
+    ],
+  ],
+];
+
+/** When he blinks: in his pause; then not till his face is off the screen. */
+export const BLINKS = [1.8, 4.6];
+/** His upper lids between: half let down on what is beneath him, up on "convict" and "dead". */
+export const LIDS: readonly Key[] = [
+  [-0.3, 0.1],
+  [0.6, 0.12],
+  [1.22, 0],
+  [2.06, 0.05],
+  [2.57, 0.13],
+  [3.61, 0],
+  // The last look, hard and wide awake.
+  [4.12, 0],
+  [4.7, 0.14],
+];
+
+/** His head's own way over his body's, degrees: up, to his right, tipped over his left shoulder. It goes down on "convict" and "dead". */
+export const NODS: readonly Key[] = [
+  [-0.32, 0, 0, 0],
+  [0.13, 0.5, 0.3, 0.2],
+  [0.62, 1.4, -0.3, -0.5],
+  [0.87, 2, -0.5, -0.8],
+  [1.26, -2.6, 0.5, 1.7],
+  [1.46, -1.8, 0.8, 2.9],
+  [1.86, -1, 0.7, 3.3],
+  [2.23, 0.4, 0.1, 2.2],
+  [2.54, 1.7, -0.8, 0.3],
+  [3.02, -0.7, -0.2, -0.9],
+  [3.34, 0.2, 0.1, -1.1],
+  [3.64, -3, 0.5, 0.1],
+  [3.76, -2.2, 0.7, 1],
+  [4.6, -0.4, 0.2, 0.4],
+];
+
+/** What never holds still under it: [the channel, how far, times a second]; his head, degrees and times a second. */
+export const STRAYS: readonly (readonly [ch: number, by: number, hz: number])[] = [
+  [CH.BROW_DOWN, 0.06, 1.3],
+  [CH.SQUINT, 0.04, 0.9],
+  [CH.TENSE, 0.06, 1.7],
+  [CH.SNEER, 0.04, 1.1],
+];
+export const SWAYS = { by: 0.45, hz: 0.8 };

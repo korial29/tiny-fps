@@ -123,6 +123,9 @@ export default {
     'find-rifle': free([14.8, 4.8, 17.6], [14.9, 3.9, 11], 70),
     // The same four steps off, as he comes on it by its lantern (2026-12-29).
     'find-prize': free([14.6, 4.8, 15], [14.9, 4, 11.4], 70),
+    // The finds as the Hunter sees them: his wrist laser, his ammo packs' cartridges (2026-12-30).
+    'find-prize-hunter': { ...free([14.6, 4.8, 15], [14.9, 4, 11.4], 70), racks: 'hunter' },
+    'find-ammo-hunter': { ...free([10.4, 2.6, 53], [12.4, 1.3, 50.6]), racks: 'hunter' },
     // The fall from the stone before it; the nest's eggs and webs, and the lost squad's camp.
     fall: free([-20.4, 6.9, -21.6], [-26.6, 4.6, -25.2], 70),
     eggs: free([-2.4, 18.6, -1.4], [-8.6, 18.4, -7], 75),
@@ -173,6 +176,20 @@ export default {
     'land-near': { ...free([81, 36.6, 60], [95, 40, 50], 80), called: {} },
     'land-near-krigare': { ...free([81, 36.6, 60], [95, 40, 50], 80), called: {}, racks: 'hunter' },
     'land-near-hyoko': { ...free([81, 36.6, 60], [95, 40, 50], 80), called: {}, racks: 'ninja' },
+    // The special attacks of the guards' chief in the clearing (2026-12-30), as he sees them come: the slam's ring 5 m off him, a crescent
+    // 4 m off, one from the side.
+    'evac-ring': {
+      ...free([84, 36.6, 53], [94, 35.4, 52]),
+      special: { rings: [{ x: 95, y: 35, z: 52, t: 24 }] },
+    },
+    'evac-blade': {
+      ...free([84, 36.6, 53], [94, 35.4, 52]),
+      special: { blades: [{ x: 95, y: 35, z: 52, yaw: 1.66, t: 8, back: false }] },
+    },
+    'evac-blade-side': {
+      ...free([88, 36.6, 58], [88, 35.4, 52]),
+      special: { blades: [{ x: 95, y: 35, z: 52, yaw: 1.57, t: 12, back: false }] },
+    },
     // The whole, cut open from over the south-east.
     over: free([46, 92, 78], [0, 6, 0], 55),
   },
@@ -200,5 +217,34 @@ export const foes = {
     near: free([11.8, 5.1, 5.6], [3.4, 5.1, 4]),
     far: free([11.2, 5.1, 6.7], [-3.8, 5, 7.1], 60),
     bed: free([-13.6, 5.6, -11], [-12.4, 1, -25.6], 60),
+  },
+};
+
+/**
+ * The plain of the Dictator's guards (2026-12-30), a target of its own for its bodies: marines stand in the six places of GUARDS
+ * (src/shared/caves/places.ts). `first`, his first sight of all six from the gorge; `entry`, where their scene stops him;
+ * `east` and `west`, the supplies as seen from over the chief's head; `over`, the whole from above. `called`: the ship is not down yet.
+ */
+export const plain = {
+  kind: 'map',
+  page: {
+    map: 'caves',
+    mode: 'survival',
+    squad: [
+      [89, 35, 52, 1, 94, 0],
+      [85.4, 35, 49, 1, 105, 0],
+      [85.7, 35, 55.4, 1, 84, 0],
+      [89.5, 35, 47.2, 1, 103, 0],
+      [89.8, 35, 56.7, 1, 81, 0],
+      [92.7, 35, 52.7, 1, 92, 0],
+    ],
+  },
+  defaults: ['first', 'entry', 'east', 'west', 'over'],
+  cams: {
+    first: { ...free([56, 36.6, 52], [89, 36, 52], 60), called: {} },
+    entry: { ...free([69.6, 36.6, 53], [89, 36, 52]), called: {} },
+    east: { ...free([89, 37.8, 52], [103, 35, 52], 95), called: {} },
+    west: { ...free([89, 37.8, 52], [77, 35, 52.5], 95), called: {} },
+    over: { ...free([89, 66, 53], [88.9, 35, 52], 70), called: {} },
   },
 };

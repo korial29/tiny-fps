@@ -4,7 +4,9 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { BROOD_HP, CAVES_DOWN, GUARD } from '../caves/data';
+import { BROOD_HP, CAVES_DOWN, GUARD, chiefKit } from '../caves/data';
+import { classOf } from '../rank';
+import { whirling } from './caves/ward';
 import { playerKit } from '../caves/kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
@@ -215,7 +217,9 @@ export const waving = {
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }
-    const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}`;
+    // The guards' health is by the class they are met with (caves/data.ts).
+    const his = isGuard(p.info) ? classOf(this.kit(this.humans()[0] ?? p)) : '';
+    const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}:${p.info.chief}:${whirling(this, p)}:${his}`;
     let out = paced.get(key);
     if (!out) {
       const f = wavePace(this.wave);
@@ -224,7 +228,18 @@ export const waving = {
         : isCrawler(p.info)
           ? crawlerKit(kit, f)
           : isGuard(p.info)
-            ? { ...kit, hp: GUARD.hp }
+            ? // The halberd is all he has: no weapon of his rank's, none off a rack.
+              {
+                ...kit,
+                ...{
+                  hp: GUARD.hp[his || 'marine'],
+                  rank: undefined,
+                  katana: true,
+                  halberd: true,
+                  racks: false,
+                },
+                ...(p.info.chief ? chiefKit(kit, his || 'marine', whirling(this, p)) : {}),
+              }
             : {
                 ...kit,
                 hp: Math.min(kit.hp, this.den ? BROOD_HP : SURVIVAL_XENO_HP),

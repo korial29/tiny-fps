@@ -1,4 +1,5 @@
 import type { BroodSight } from './caves/types';
+import type { Arena } from '../caves/types';
 import type { Kit } from '../kit';
 import type { Vec3 } from '../nav';
 import type { Cloud } from '../ninja/clouds';
@@ -79,6 +80,12 @@ export interface Sight {
   order?: Order;
   /** One of the caves' brood: whether it may go up a wall now, and come down on him off a ceiling or a wall (bot/caves/). Absent, none. */
   brood?: BroodSight;
+  /** The chief of the caves' guards (bot/halberd/chief.ts): whether he hangs back, where his `order` has him, or fights. Absent, none. */
+  chief?: { held: boolean };
+  /** The ground a guard does not leave as he fights (Ambush.arena). Absent, none. */
+  arena?: Arena;
+  /** A guard who has not joined the fight: he keeps his place, his face to his foe (room/caves/guards.ts). */
+  stands?: boolean;
   /** An infiltration's guard: where he goes, how, and where he looks (bot/infiltration/). Absent, none. */
   guard?: GuardSight;
 }

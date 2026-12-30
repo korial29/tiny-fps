@@ -4,6 +4,7 @@
 import type { Seen } from '../src/shared/bot';
 import { flat } from '../src/shared/bot/geometry';
 import { SWUM } from '../src/shared/caves/drowned.data';
+import { outward } from '../src/shared/caves/arena';
 import { CAVES } from '../src/shared/caves/level';
 import { has, walled } from '../src/shared/caves/state';
 import { PART } from '../src/shared/caves/types';
@@ -17,8 +18,9 @@ import { encodeInput } from '../src/shared/protocol/input';
 import { Room } from '../src/shared/room';
 import { XENOS } from '../src/shared/survival';
 import { readyCaves } from '../src/shared/room/caves/ready';
+import { hangsBack } from '../src/shared/room/caves/ward';
 import type { Player } from '../src/shared/room/shared';
-import { isCrawler, isZombie } from '../src/shared/survival/crawler/kits';
+import { isCrawler, isGuard, isZombie } from '../src/shared/survival/crawler/kits';
 import { norm } from '../src/shared/physics';
 import { KEY, MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
@@ -54,6 +56,10 @@ export interface Run {
   /** The least he had left of his guns, a share of what they hold full, once he had one; and the seconds he had none. */
   ammo: number;
   dry: number;
+  /** The guards' fight he won: seconds before the last of the chief's men fell, and from then until the chief did; and his deaths to each. */
+  men: number;
+  chief: number;
+  lost: [men: number, chief: number];
   /** Where he was at a loss, and what the gate waited for. */
   stuck: { part: number; at: Vec3; left: string }[];
 }
@@ -68,7 +74,10 @@ const shareOf = (p: PlayerState, role: number): number | undefined => {
         ]
       : role === ROLE.NINJA
         ? [[p.side, SHURIKEN_MAX]]
-        : [[p.side, AMMO_MAX]];
+        : [
+            [p.side, AMMO_MAX],
+            [p.flak, KITS[ROLE.HUNTER].flak!],
+          ];
   const carried = guns.filter(([n]) => (n ?? -1) >= 0);
   return carried.length
     ? carried.reduce((s, [n, full]) => s + n! / full, 0) / carried.length
@@ -113,6 +122,7 @@ export const playCaves = (
     parts: def.parts.map(() => 0),
     ammo: 1,
     dry: 0,
+    ...{ men: 0, chief: 0, lost: [0, 0] },
     stuck: [],
   };
   const hands = new Hands(seed);
@@ -122,7 +132,15 @@ export const playCaves = (
   const brood = () =>
     room.players().filter(p => p.bot && p.info.team === XENOS && !p.state.down && !p.grave);
   const kindOf = (p: Player) =>
-    isCrawler(p.info) ? 'crawler' : isZombie(p.info) ? 'zombie' : 'xeno';
+    isCrawler(p.info)
+      ? 'crawler'
+      : isZombie(p.info)
+        ? 'zombie'
+        : isGuard(p.info)
+          ? p.info.chief
+            ? 'chief'
+            : 'guard'
+          : 'xeno';
   const wayTo = (to: Vec3) => {
     const { x, y, z } = man.state;
     let [sum, at] = [0, [x, y, z] as Vec3];
@@ -155,6 +173,22 @@ export const playCaves = (
         [pick, near] = [at, d];
       }
     });
+    // In the guards' arena, what he is short of, as it is there again.
+    hands.errand = false;
+    const [arena] = def.ambushes.flatMap((a, i) =>
+      a.arena && !has(state.done, i) ? [a.arena] : [],
+    );
+    if (arena && state.part === PART.ASCENT && !p.down && brood().length) {
+      const short = { health: p.hp <= full / 2, ammo: share !== undefined && share < 0.25 };
+      def.supplies?.forEach(({ kind, at }, k) => {
+        const d = flat(p.x, p.z, at[0], at[2]);
+        if (short[kind] && !state.gone[k] && d < near) {
+          [pick, near] = [at, d];
+        }
+      });
+      // Nor does he fight from outside it: nothing of his does them any harm from there.
+      hands.errand = !!pick || outward(arena, p) > 0.95;
+    }
     if (pick) {
       return pick;
     }
@@ -195,7 +229,13 @@ export const playCaves = (
       fought = t;
     }
     if (!goal || t % 30 === 0) {
-      goal = aimFor();
+      const to = aimFor();
+      if (goal && Math.hypot(...to.map((v, k) => v - goal![k])) > 1) {
+        // Another place to go to: how near he had come to the last one says nothing of it. Kept, it made 25 s of any
+        // way on from a pack a place he is stuck at (2026-12-30).
+        [best, bestAt] = [Infinity, t];
+      }
+      goal = to;
     }
     const foes = brood();
     const others: Seen[] = room
@@ -217,6 +257,7 @@ export const playCaves = (
         }
       });
     }
+    hands.duel = caves.duel;
     const i = hands.press(
       {
         me,
@@ -236,7 +277,8 @@ export const playCaves = (
     const idle = ((t < look || t < fought + BREATH) && hands.foe < 0 && p.ground && t > 0) || waits;
     [yaw, pitch] = idle ? [yaw, 0] : [i.yaw, i.pitch];
     let keys = idle ? 0 : i.keys;
-    if (idle || hands.foe >= 0 || flat(p.x, p.z, ...stood) > 1) {
+    // A foe in sight does not excuse one who stays where he is on his way to a pack: one Hunter pushed at a rock for 8 min (2026-12-30).
+    if (idle || (hands.foe >= 0 && !hands.errand) || flat(p.x, p.z, ...stood) > 1) {
       [stood, stoodAt] = [[p.x, p.z], t];
     } else if (t - stoodAt > BALK.after) {
       if ((t - stoodAt - BALK.after) % BALK.each === 1) {
@@ -260,6 +302,14 @@ export const playCaves = (
     room.receive(conn, encodeInput({ seq, keys, yaw, pitch }));
     room.tick();
     watch?.(room, man);
+    const lead = foes.find(f => f.info.chief);
+    if (lead && !p.down && !waits) {
+      run[hangsBack(room, lead) ? 'men' : 'chief'] += 1 / TICK_HZ;
+    }
+    if (lead && p.down && !wasDown) {
+      run.lost[+!hangsBack(room, lead)]++;
+      [run.men, run.chief] = [0, 0];
+    }
     for (const f of foes) {
       up.add(f.info.id);
     }

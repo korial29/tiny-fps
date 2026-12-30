@@ -179,14 +179,14 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
 const TAKE = 'Click to play';
 
 /** The HUD over the scene (the hull, the match, the name tags), the menus and their theme. */
-export const overlay = (s: Match, fr: Frame) => {
+export const overlay = (s: Match, fr: Frame, now: number) => {
   const { hud, world, rd, ctl, audio, overture, drawTags, bases } = s;
   const { me, seat, rovers, pov, car, eye, view, who, others, unnamed } = fr;
   // The caves show no menu before the first play (the user, 2026-12-29: straight into the game). When the browser has
   // not given the pointer with the click that led here (a reload), a line on the screen asks for one.
   const straight = !!world.def.caves && !s.started && !ctl.locked() && !s.msg && s.open && s.ready;
   hullHud(hud, world, me, seat, rovers, pov, rd);
-  s.radioed?.();
+  s.radioed?.(now / 1000, !!me?.down);
   matchHud(
     hud,
     world,

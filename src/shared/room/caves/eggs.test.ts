@@ -68,7 +68,7 @@ const breaks = (
 const { BLADE, RIFLE, FISTS } = KEY;
 type How = Parameters<typeof breaks>[2];
 /** With nothing found, his ammunition gone. */
-const BARE = { blade: false, wield: false, ammo: -1, side: -1, rifle: -1, nades: 0 };
+const BARE = { blade: false, wield: false, ammo: -1, side: -1, rifle: -1, nades: 0, flak: -1 };
 const hands: How = { keys: FISTS, off: 0.6 };
 /** Each weapon of each class, and the seconds it takes at most. */
 const WEAPONS: [name: string, role: number, how: How, most: number, over?: Partial<PlayerState>][] =
@@ -80,7 +80,7 @@ const WEAPONS: [name: string, role: number, how: How, most: number, over?: Parti
     ['ninja’s bare hands', ROLE.NINJA, hands, 25, BARE],
     ['Hunter’s blades', ROLE.HUNTER, { keys: BLADE, off: 0.8 }, 12],
     ['Hunter’s pistol', ROLE.HUNTER, { keys: FISTS, off: 3 }, 8],
-    ['Hunter’s harpoon', ROLE.HUNTER, { keys: 0, off: 3 }, 12],
+    ['Hunter’s wrist laser', ROLE.HUNTER, { keys: KEY.RAIL | KEY.RIFLE, off: 3, held: true }, 12],
     ['Hunter’s bare hands', ROLE.HUNTER, hands, 25, BARE],
   ];
 

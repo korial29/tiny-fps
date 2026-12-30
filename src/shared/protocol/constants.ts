@@ -30,7 +30,7 @@
 //   the team's rack), bit 21 blade (has the katana), bit 22 wield (the katana is in hand), bit 23 zap
 //   (the stumble is a katana's shock). shots and hits are the wrapping counters of the shots fired
 //   and the hits landed (a plasma ball or a cut).
-//   swing: bits 0-5 the ticks left in the katana's swing, bits 6-7 the low two bits of its cut (CUT).
+//   swing: bits 0-5 the ticks left in the katana's swing (the seventh is bit 7 of mag: a halberd's is longer), bits 6-7 the low two bits of its cut (CUT).
 //   lost: bits 0-2 the LIMB a katana's cut took off when it put him down (once up NONE, or a living xeno's burst arm), bit 3 the
 //   high bit of the cut (a special), bits 6-7 the armour's low bits (its high ones are bits 4-5 of mag: SUPER_ARMOR at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`),
 //   or, with the katana in hand, which has none, bit 6 the next cut asked for (`chain`), and
@@ -50,7 +50,7 @@
 //   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 inRifle, bit 5 hot (overheated),
 //   bit 6 USE held (the third bit of `held`: the timers byte is full); slow: the ticks left drained by the bolt. Bit 4 of lost: fried; bit
 //   5: heavy (the katana's charged cut let go). charge is the katana's too, held at a cut's top.
-//   mag: bits 0-3 the shots in the gun's battery (GUN_MAG), bits 4-5 the armour's high bits, bit 6 a double damage runs (`fury`, 1); cap: the ticks in the rail gun's capsule; reload: the ticks
+//   mag: bits 0-3 the shots in the gun's battery (GUN_MAG), bits 4-5 the armour's high bits, bit 6 a double damage runs (`fury`, 1), bit 7 the seventh bit of swing; cap: the ticks in the rail gun's capsule; reload: the ticks
 //   left swapping the one in hand (bits 0-6), bit 7: fists selected; rifle: the laser rifle's rounds plus one (0: none); clip: its cell;
 //   heat: the rail gun's heat (HEAT_MAX at most). nade: bits 0-5 the ticks before the rifle's
 //   launcher fires again (`lob`), bits 6-7 its grenades left (`nades`). side: bits 0-6 the Hunter's

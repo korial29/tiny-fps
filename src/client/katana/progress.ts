@@ -1,5 +1,6 @@
 import { chained, swingOf } from '../../shared/blade';
 import { CUTS } from '../../shared/constants/blade';
+import { ATTACKS } from '../../shared/halberd/data';
 import { TICK_HZ } from '../../shared/constants/core';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -25,14 +26,14 @@ export const SWAY = 0.2;
  */
 export const progress = (
   was: number,
-  p: Pick<PlayerState, 'swing' | 'cut' | 'heavy' | 'charge'>,
+  p: Pick<PlayerState, 'swing' | 'cut' | 'heavy' | 'charge' | 'halberd'>,
   dt: number,
 ) => {
   const n = p.swing ?? 0;
   if (!n) {
     return -1;
   }
-  const { ticks: t, hold } = CUTS[p.cut ?? 0];
+  const { ticks: t, hold } = (p.halberd ? ATTACKS : CUTS)[p.cut ?? 0];
   // A heavy release runs the rest of the cut from the top of its wind-up on its own, longer timer.
   const h = swingOf(p).ticks;
   const [at, rate] = p.heavy

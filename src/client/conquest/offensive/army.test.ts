@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { KITS, ROLE, kitOf } from '../../../shared/kit';
 import { openOf } from '../../../shared/gen/open';
 import { ARMOR_MAX, SUPER_ARMOR } from '../../../shared/constants/health';
-import { RANK_MAX, UNLOCKS } from '../../../shared/rank/data';
+import { RANK_MAX, SQUAD_UNLOCKS, UNLOCKS } from '../../../shared/rank/data';
 import { armorOf } from '../../../shared/rank/ladder';
 import { DROP_RANK, FOG_R, SIGHT_R, SQUAD_TYPES, WOUNDS } from '../../../shared/tactics/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
@@ -115,7 +115,7 @@ describe('conquest offensive', () => {
       for (let rank = 1; rank <= 10; rank++) {
         const army = armyOf(role, rank);
         expect(army.map(k => k.name)).toEqual(['Assault', 'Scouts', 'Heavy']);
-        const unlocks = UNLOCKS[key[role]] as Record<string, number>;
+        const unlocks = SQUAD_UNLOCKS[key[role]] as Record<string, number>;
         for (const k of army) {
           expect(k.role).toBe(role);
           expect(k.rank).toBe(Math.max(rank, SQUAD_RANK));

@@ -34,11 +34,11 @@ enregistré.
 
 ## Shoulder cannon
 
-The Hunter's third weapon, on key 3 (the user, 2026-11-23). He finds it on the rail gun rack (the
+The Hunter's shoulder cannon, on key 4 (the user, 2026-11-23). He finds it on the rail gun rack (the
 user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026-11-24).
 
 - **Found, then kept until death.** It comes from the rail gun rack. It never heats or swaps a capsule, and G does not
-  fire the rail gun's ring with it (`src/shared/gun.ts`).
+  fire the rail gun's ring with it (`src/shared/gun/trigger.ts`).
 - **Battery.** It holds `HUNTER_CELLS` (15) shots in `cap`. Each shot spends one, and it does not
   fire empty. Each `HUNTER_CELL_TICKS` (1.5 s) without firing brings one back, counted down in
   `rail` (both u8 on the wire). A shot starts the count over. He gets a full battery at the spawn
@@ -89,7 +89,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
 
 ## Wrist laser
 
-A rapid-fire laser on his right forearm, on key 6 (the user, 2026-12-04). It takes the flak
+A rapid-fire laser on his right forearm (the user, 2026-12-04), on key 3 since 2026-12-30 (6 before). It takes the flak
 shotgun's fields, so the wire is unchanged: `flak` its rounds, `flaked` in hand, `shells` its
 rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/repeater/constants.ts`.
 
@@ -100,6 +100,11 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   (`pulse()`). What is left of a salvo is `burst`, as the pistol's. Each is the laser rifle's ball
   (`round()`), with its damage, flight, flash and marks on the map.
 - **Rocket.** G launches one of the rocket launcher's, one each `REPEATER_RELOAD` ticks (`loading`).
+  In the conquest's ranked rooms and in the caves the rockets come at rank 7 alone
+  (`LASER_ROCKETS_RANK`, `src/shared/rank/data.ts`; the user, 2026-12-30). Under it his kit's
+  `laserRockets` is 0: no spawn, find or ammunition pack gives one, `restock()` keeps none, G clicks
+  dry (`Controls.rocketless`) and the HUD shows the rounds alone. Rooms without ranks and the
+  tactics, whose fighters take the class's own kit, carry the three as before.
 - **Recoil.** Each shot kicks the look and the view (`combat/step.ts`) and throws the arm back
   (`KICKS`, `view.ts`), the rocket much harder.
 - **Lock.** The shoulder cannon's own (`guides()`, `Room.lockedFoe()`, `src/client/play/hunter.ts`),
@@ -127,9 +132,10 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
 
 ## Blades, harpoon and slots (the user, 2026-11-23)
 
-- **Slots.** The wrist blades are on 1, his pistol on 2, the harpoon on 3, the cannon on 4 and the
-  disc on 5 (the user, 2026-11-26). He spawns with the blades alone, in hand, and finds the other
-  four on the racks; a slot he has not filled leaves the blades in hand, and the HUD shows only the slots he has filled.
+- **Slots.** The wrist blades are on 1, his pistol on 2, the wrist laser on 3, the cannon on 4, the
+  disc on 5 (the user, 2026-11-26) and the harpoon on 6. The laser and the harpoon changed places on
+  2026-12-30 (the user), in every mode, on the client alone. He spawns with the blades alone, in hand, and finds the other
+  five on the racks; a slot he has not filled leaves the blades in hand, and the HUD shows only the slots he has filled.
   The client's key and wheel order is `HUNTER_SLOTS` (`slotted()`, `src/client/play/input.ts`). On the
   wire the harpoon is the gun (no weapon key), the cannon `KEY.RAIL`, the disc `KEY.RIFLE`, and the
   pistol `KEY.FISTS`: he has no fists, so the bit is free for it (`WEAPON.SIDE` on the client).
@@ -298,10 +304,10 @@ All in `src/client/hunter/`; nothing here is on the wire.
 ## Radio, racks and HUD (the user, 2026-11-24)
 
 In conquest's ranked rooms alone (the user, 2026-12-16) there are no racks: his rank gives his
-weapons at each spawn (blades 1, pistol 1, harpoon 3, disc 5, wrist laser 6, shoulder cannon 7;
+weapons at each spawn (blades 1, pistol 1, wrist laser 2, disc 5, harpoon 6, shoulder cannon 7;
 `src/shared/rank/data.ts`). Everywhere else he finds them on the racks, as below.
 
-- **Racks.** Every rack serves both teams (`step()`, `src/shared/gun.ts`) and stands yellow
+- **Racks.** Every rack serves both teams (`restock()`, `src/shared/gun/racks.ts`) and stands yellow
   (`RACK_RGB`, `src/client/render/props.ts`). Each class sees the racks its own way (`rackSetOf()`): the
   xenomorph none, since it takes nothing from them, and the Hunter his own weapons.
 - **The Hunter's arsenal (the user, 2026-11-26).** He spawns with his wrist blades alone, and loses

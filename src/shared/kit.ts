@@ -16,12 +16,13 @@ import {
 } from './constants/guns';
 import { DOUBLE_JUMP_SPEED, SPRINT_SPEED, WALLRUN_TICKS, DASH_SPEED } from './constants/movement';
 import { FLAK_MAX } from './flak/constants';
-import { REPEATER_ROUNDS } from './repeater/constants';
+import { REPEATER_ROCKETS, REPEATER_ROUNDS } from './repeater/constants';
 import { ROCKET_MAX } from './rocket/constants';
 import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE, XENO_STROKE, XENO_SWIM } from './constants/health';
 import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core';
 import { PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
+import { LASER_ROCKETS_RANK } from './rank/data';
 import { hpBonus } from './rank/ladder';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from './perks/data';
 import { hasPerk } from './perks';
@@ -66,6 +67,8 @@ export interface Kit {
    * wrist laser's rounds (REPEATER_ROUNDS).
    */
   flak?: number;
+  /** The rockets his wrist laser carries (`shells`): REPEATER_ROCKETS, none under LASER_ROCKETS_RANK. The Hunter's alone. */
+  laserRockets?: number;
   /** The rockets the rocket rack gives him (ROCKET_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
   rocket?: number;
   /** His running speeds with a gun in hand, of his own. */
@@ -106,6 +109,13 @@ export interface Kit {
   racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
+  /**
+   * The Dictator's guards' alone (caves/data.ts GUARD): the blade `katana` gives them is a halberd, with
+   * its own two attacks (halberd/). No class has it, no rack and no rank gives it.
+   */
+  halberd?: true;
+  /** Ticks after a halberd's strike from which FIRE starts the next attack, what is left of this one dropped (halberd/ flows()): their chief's. Unset, none starts before the end. */
+  flow?: number;
   /** The exile's in the caves (caves/kit.ts): his spawns give what he has found, not his rank's weapons. */
   captive?: true;
   /**
@@ -246,6 +256,7 @@ const HUNTER: Kit = {
   katana: true,
   hunter: true,
   flak: REPEATER_ROUNDS,
+  laserRockets: REPEATER_ROCKETS,
   rocket: 0,
   ammo: 12,
   mag: 1,
@@ -305,6 +316,7 @@ const rankedKit = (r: number, rank?: number, perks?: readonly string[]): Kit => 
     kit = {
       ...KITS[r],
       rank,
+      ...(KITS[r].hunter && rank < LASER_ROCKETS_RANK ? { laserRockets: 0 } : {}),
       hp: KITS[r].hp + hpBonus(rank) + (hasPerk(perks, 'landfall') ? PERK_HP : 0),
       ...(hasPerk(perks, 'highline') ? { armor: PERK_ARMOR } : {}),
       ...(hasPerk(perks, 'seraphfall') ? { early: PERK_EARLY } : {}),

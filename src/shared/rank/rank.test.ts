@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { yard } from '../../../test/yard';
 import { HP_MAX, XENO_HP } from '../constants/health';
+import { fitting } from '../bot/arsenal';
+import { FLAK } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import { respawn, spawn } from '../physics';
 import type { PlayerState } from '../types';
@@ -41,7 +43,7 @@ const CARRIED: Record<ClassKey, Record<string, (p: PlayerState) => boolean>> = {
     pistol: p => p.side! > 0 && p.sideMag! > 0,
     harpoon: p => p.ammo > 0,
     disc: p => p.rifle === 0,
-    laser: p => p.flak! > 0 && p.shells! > 0,
+    laser: p => p.flak! > 0,
     cannon: p => p.rail === 0 && p.cap! > 0,
   },
   xeno: {},
@@ -55,6 +57,18 @@ const ROLES: [number, ClassKey][] = [
 ];
 
 describe('the ranks', () => {
+  it('gives the Hunter his wrist laser at rank 2 in the harpoon’s place, its squads as before (2026-12-30)', () => {
+    const p = at(ROLE.HUNTER, 2);
+    expect([p.flak, p.shells, p.ammo]).toEqual([120, 0, -1]);
+    const kit = kitOf(ROLE.HUNTER, CITY, 2);
+    expect(fitting(kit, p, 20, 0, false).map(a => a.keys)).toEqual([FLAK]);
+    expect(weaponsOf('hunter', 5)).not.toContain('harpoon');
+    expect(weaponsOf('hunter', 5, true).sort()).toEqual(['blades', 'disc', 'harpoon', 'pistol']);
+    const q = spawn(0, yard, 0, 0, KITS[ROLE.HUNTER]);
+    grant(q, kitOf(ROLE.HUNTER, CITY, 5), ['harpoon', 'laser'], true);
+    expect([q.ammo > 0, q.flak]).toEqual([true, -1]);
+  });
+
   it('climb ten ranks at the XP the user set', () => {
     expect(RANKS).toHaveLength(10);
     expect(RANKS.map(r => r.id)).toEqual([

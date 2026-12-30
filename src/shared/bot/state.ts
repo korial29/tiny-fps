@@ -197,10 +197,10 @@ export class BotState {
   protected readonly mate: number;
 
   /** `own`: what sets it apart from the character its id and its skill give it. */
-  public constructor(id: number, skill = SKILL, mate = id, own: Partial<Persona> = {}) {
+  public constructor(id: number, skill = SKILL, mate = id) {
     this.id = id;
     this.mate = mate;
-    this.persona = { ...personaOf(id, skill), ...own };
+    this.persona = personaOf(id, skill);
     this.seed = id * 2654435761 + 1;
   }
 

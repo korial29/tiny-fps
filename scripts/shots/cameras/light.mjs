@@ -88,10 +88,3 @@ export const lightFoe = scene('landfall', [101.7, 6, 188.4], {
   shafts: free([112, 4.9, 187.5], [90, 10, 196]),
   far: free([122, 5.5, 187.5], [90, 8, 191.5]),
 });
-/** The great shaft as `well_shaft` sees it, closer, a foe behind its beam. */
-export const lightWell = scene(
-  'caves',
-  [16.8, 22, 24.9],
-  { shaft: free([4, 21.9, 31], [16.8, 22.4, 24.9], 60) },
-  { mode: 'survival' },
-);

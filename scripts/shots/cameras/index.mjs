@@ -112,7 +112,6 @@ import {
   lightSeraphfall,
   lightSeraphGen,
   lightTranquility,
-  lightWell,
 } from './light.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
@@ -200,7 +199,6 @@ export const TARGETS = {
   'light-caves': lightCaves,
   'light-seraph-gen': lightSeraphGen,
   'light-foe': lightFoe,
-  'light-well': lightWell,
   champion6,
   champion40,
   'champion-hunter': championHunter,

@@ -42,6 +42,11 @@ export class Caves {
   public riser?: number;
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
   public came = -ALOFT.GAP;
+  /**
+   * The chief of the guards (room/caves/chief.ts, ward.ts): the post he hangs back at, its place in Ambush.posts, -1 before he
+   * has one; the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
+   */
+  public chief = { post: -1, firm: 0, open: 0, told: 0 };
   /** The scenes played this match, a bit each. */
   public played = 0;
   /** The keys of his last input in the cinematic, undefined before its first; and whether a new press skips it. */
@@ -96,6 +101,7 @@ export class Caves {
     this.waiting.clear();
     this.lost.clear();
     this.runs.forEach(r => (r.early = 0));
+    this.chief = { post: -1, firm: 0, open: 0, told: 0 };
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }
 

@@ -43,12 +43,13 @@ const bodyFor = (room: Room): Player | undefined => {
     .sort((a, b) => lain(b) - lain(a))[0];
 };
 
-/** One of `kind` in at `lair`, a zombie as the `k`th of the lost squad: undefined when the room has no body for it. */
+/** One of `kind` in at `lair`, a zombie as the `k`th of the lost squad, a guard as their `chief` or one of his men: undefined when the room has no body for it. */
 export const enter = (
   room: Room,
   kind: Ambush['kind'],
   lair: Lair,
   k: number,
+  chief = false,
 ): Player | undefined => {
   const p = bodyFor(room);
   if (!p) {
@@ -64,6 +65,9 @@ export const enter = (
   if (kind === 'guard') {
     const { role, name } = GUARD;
     Object.assign(p.info, { role, name, kind: KIND.GUARD, color: NEUTRAL_COLOR });
+    if (chief) {
+      p.info.chief = true;
+    }
   }
   respawn(p.state, room.world, XENOS, room.kit(p));
   settle(room.world, p.state, lair, kind);

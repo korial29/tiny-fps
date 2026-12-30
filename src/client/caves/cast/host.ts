@@ -30,7 +30,7 @@ export const HOST_LOOK: Choice = {
 export const KIN = [
   { id: LEECH, kind: KIND.CRAWLER },
   { id: RISER, kind: KIND.ZOMBIE, of: HOST },
-  ...GUARDS.map(id => ({ id, kind: KIND.GUARD })),
+  ...GUARDS.map((id, i) => ({ id, kind: KIND.GUARD, ...(i ? {} : { chief: true as const }) })),
 ];
 
 export const UP = {

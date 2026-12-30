@@ -57,7 +57,7 @@ export const unmask = (room: Room, p: Player): void => {
       .map(q => q.info.name);
     info.name = unique('Xeno', names);
   }
-  for (const k of ['kind', 'of', 'body', 'tone', 'hair'] as const) {
+  for (const k of ['kind', 'chief', 'of', 'body', 'tone', 'hair'] as const) {
     delete info[k];
   }
   Object.assign(info, { role: ROLE.XENO, color: XENO_COLOR });

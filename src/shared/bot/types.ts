@@ -79,6 +79,8 @@ export interface Sight {
   order?: Order;
   /** One of the caves' brood: whether it may go up a wall now, and come down on him off a ceiling or a wall (bot/caves/). Absent, none. */
   brood?: BroodSight;
+  /** The chief of the caves' guards (bot/halberd/chief.ts): whether he hangs back, where his `order` has him, or fights. Absent, none. */
+  chief?: { held: boolean };
   /** An infiltration's guard: where he goes, how, and where he looks (bot/infiltration/). Absent, none. */
   guard?: GuardSight;
 }

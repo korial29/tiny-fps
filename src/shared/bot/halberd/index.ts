@@ -16,7 +16,7 @@ export const pick = (d: number, off: number, closes = false): number | undefined
 };
 
 /** Whether a mate of `me` has only just started an attack. */
-const taken = (me: Seen, others: readonly Seen[]): boolean =>
+export const taken = (me: Seen, others: readonly Seen[]): boolean =>
   others.some(
     ({ id, team, state: q }) =>
       id !== me.id && team === me.team && !!q.halberd && !!q.swing && since(q) < APART,

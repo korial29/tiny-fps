@@ -13,7 +13,6 @@ import type { World } from '../../shared/world';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
-import { followChief } from './cast/chief';
 import { createGrit } from './grit';
 import { castOf } from './cast';
 import type { Act, Show } from './cast/types';
@@ -28,7 +27,7 @@ export interface Stage {
   /** The keys the next step sends: `keys`, or in a cinematic nothing but a press of any key, as USE's. The look is held meanwhile. */
   keys(keys: number, look: { yaw: number; pitch: number }): number;
   /** Moves the scene the last snapshot plays on to this frame and puts the view where it has it; whether it is a cinematic's. */
-  look(fr: Eye & Partial<Pick<Frame, 'others'>>, now: CavesWire | undefined, world: World): boolean;
+  look(fr: Eye, now: CavesWire | undefined, world: World): boolean;
   /** The scene that plays, seconds from its start as look() left it: for its sounds (sfx/caves/). */
   now(): { kind: SceneDef['kind']; t: number } | undefined;
   /** The lights the scene brings, as look() left it. */
@@ -59,7 +58,6 @@ export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
   const grit = createGrit();
-  const chief = followChief(caves.def);
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
@@ -87,7 +85,6 @@ export const createStage = (caves: CavesState): Stage => {
       return out;
     },
     look(fr, now, world) {
-      chief.see(fr.others);
       const scene = now && caves.def.scenes[now.scene];
       if (!scene) {
         if (on) {
@@ -156,7 +153,6 @@ export const createStage = (caves: CavesState): Stage => {
       grit.draw(show);
     },
     destroy() {
-      chief.lose();
       ac.abort();
       black.remove();
     },

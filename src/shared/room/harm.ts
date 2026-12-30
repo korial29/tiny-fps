@@ -1,5 +1,6 @@
 import { ACID_HP, POUNCE_HP, POUNCE_STUN } from '../constants/health';
-import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
+import { CHIEF } from '../caves/data';
+import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS, STUMBLE_TICKS } from '../constants/movement';
 import { felled } from '../gun';
 import { LYING } from '../gun/lying';
 import { forward, speedOf, stumble } from '../physics';
@@ -15,6 +16,7 @@ import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
 import { squashed } from './caves/squashed';
+import { sways, turned } from './caves/ward';
 import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
@@ -86,7 +88,7 @@ export const harming = {
         foes.some(q => q.info.id === s.id && this.ctf.carrying(q.info.id) < 0 && bumpable(q.state)),
     );
     const foe = foes.find(q => q.info.id === hit?.id);
-    if (!foe) {
+    if (!foe || !sways(this, foe, STUMBLE_TICKS)) {
       return;
     }
     const [dx, dz] = wayOf(me);
@@ -198,7 +200,12 @@ export const harming = {
     // In the caves any shot kills a crawler, whatever the weapon and its share (the user, 2026-12-29).
     const whole = squashed(this, foe)
       ? foe.state.hp
-      : this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
+      : this.tally(
+          foe,
+          brunt(this, foe, hp) *
+            (by && !back ? this.kit(by).damage : 1) *
+            (foe.info.chief ? CHIEF.shots : 1),
+        );
     return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 
@@ -240,6 +247,10 @@ export const harming = {
     if (by && hp > 0 && squashed(this, foe)) {
       hp = Math.max(hp, foe.state.hp);
     }
+    // The guards' chief hangs back behind his men: his halberd turns it aside (room/caves/ward.ts).
+    if (turned(this, foe, by)) {
+      return false;
+    }
     // The Dictator leaves a red time between two of his blows (room/boss.ts).
     if (!bossLands(this, by, foe, hp)) {
       return false;
@@ -257,6 +268,9 @@ export const harming = {
     }
     if (this.wounds) {
       hp = Math.min(hp, mostOf(this.wounds, foe, by, how));
+    }
+    if (foe.info.chief && by && hp !== Infinity) {
+      hp = Math.min(hp, CHIEF.most);
     }
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);

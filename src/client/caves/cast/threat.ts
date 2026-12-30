@@ -8,7 +8,6 @@ import type { Vec3 } from '../../mesh';
 import { LEVEL, THREAT } from '../../guards/data/threat';
 import { STAND } from '../../guards/data/carry';
 import { trackOf } from '../../guards/keys';
-import { setChief } from '../../guards/state';
 import { CLOSE, NEAR } from '../../render/constants';
 import type { Runner } from '../../soldier/types';
 import { castKin } from '../../survival/crawler/kin';
@@ -62,7 +61,6 @@ export const threaten = (
 
 export const createThreat = (world: World): Act => {
   castKin(KIN);
-  setChief(GUARDS[0]);
   const book = new Map<number, Runner>();
   let his: Vec3 | undefined;
   return {

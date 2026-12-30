@@ -20,6 +20,7 @@ import { SHIP } from '../ship/constants';
 import { FALL, KEY, MODE, NOBODY } from '../types';
 import type { Input, Rover } from '../types';
 import { hidden, ray } from '../world';
+import { turned } from './caves/ward';
 import { SPLAT_COOLDOWN, SEATS, NEW } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -347,7 +348,14 @@ export const driving = {
         !q.state.down && q.state.mode !== MODE.RIDE && (own || q.info.team !== team)
           ? blast(this.world, c, q.state, w, most)
           : 0;
-      if (hp) {
+      if (
+        hp &&
+        !turned(
+          this,
+          q,
+          this.players().find(o => o.info.id === by),
+        )
+      ) {
         this.shot(
           q,
           hp,

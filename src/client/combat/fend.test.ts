@@ -37,9 +37,12 @@ it("rings with the halberd's steel alone when it is a guard's blow", () => {
   fended({ t: 'fend', by: 2, who: 1 }, 1, undefined, to);
   fended({ t: 'fend', by: 2, who: 1 }, 1, undefined, to);
   fended({ t: 'fend', by: 2, who: 1, parry: true }, 1, undefined, to);
+  // Their chief's blade turns a hit aside: his steel, whoever struck.
+  fended({ t: 'fend', by: 1, who: 2 }, 1, [1, 2, 3], to);
   setGuards();
+  expect([SOUND.HALBERD_BLOCK_A, SOUND.HALBERD_BLOCK_B]).toContain(to.audio.play.mock.lastCall![0]);
   const [a, b, parry] = to.audio.play.mock.calls.map(c => c[0]);
   expect([a, b].sort()).toEqual([SOUND.HALBERD_BLOCK_A, SOUND.HALBERD_BLOCK_B]);
   expect(parry).toBe(SOUND.HALBERD_PARRIED);
-  expect(to.audio.play).toHaveBeenCalledTimes(3);
+  expect(to.audio.play).toHaveBeenCalledTimes(4);
 });

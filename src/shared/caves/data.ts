@@ -4,6 +4,7 @@ import { RISE } from '../survival/crawler/data';
 import { TICK_HZ } from '../constants/core';
 import type { ClassKey } from '../rank';
 import { ROLE } from '../kit';
+import type { Kit } from '../kit';
 import type { PlayerInfo } from '../types';
 import type { Ambush, Find, SceneDef } from './types';
 
@@ -41,14 +42,15 @@ export const BROOD_UP = 5;
  * Of those, how many of a kind at once for each class, over all the ambushes under way: the rest wait in their lairs or
  * yet to come in (2026-12-29, the caves played by a machine, scripts/caves-report.ts: four xenomorphs at once were his
  * death each time). The marine's rifle holds off two; the Hunter, then with a blade and a slow harpoon, takes them one by one.
+ * Of the guards, three and their chief behind them (2026-12-30).
  */
 type AtOnce = Readonly<Record<Ambush['kind'], number>>;
 export const AT_ONCE: Readonly<Record<ClassKey, AtOnce>> = {
-  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
-  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 3 },
-  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 3 },
+  marine: { xeno: 2, crawler: 3, zombie: 2, guard: 4 },
+  ninja: { xeno: 1, crawler: 2, zombie: 2, guard: 4 },
+  hunter: { xeno: 1, crawler: 3, zombie: 2, guard: 4 },
   // Nobody plays one here (FIND_ARMS).
-  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 3 },
+  xeno: { xeno: 2, crawler: 3, zombie: 2, guard: 4 },
 };
 
 /** Health of a xenomorph of the brood, in place of survival's 6 (the user, 2026-12-29). A crawler goes down at the first hit (room/harm.ts). */
@@ -63,6 +65,48 @@ export const GUARD: { hp: number; name: string } & Pick<PlayerInfo, 'role'> = {
   hp: 3,
   name: 'Guard',
 };
+
+/**
+ * Their chief (the user, 2026-12-30: he was "too easy to beat; he should hang back and send his troops, then be the boss
+ * to beat last"). Tuned by scripts/caves-report.ts, the same day: docs/CAVES.md "The chief".
+ */
+export const CHIEF = {
+  /** His health: 31 at most on the wire (protocol/encode.ts). */
+  hp: 30,
+  /** The share of the shots from in front that his blade turns aside once he fights too, while he does not strike (Kit.parry): he is hit in his attacks. */
+  parry: 0.85,
+  /** What he takes of a gun's or a blast's harm, and of a cut's. */
+  shots: 0.4,
+  cuts: 0.9,
+  /** What a cut takes from him, times itself, while a parry has him stumble. */
+  open: 2,
+  /** The most one hit takes from him: no charged shot nor cut ends him in one go. */
+  most: 4,
+  /** How much faster than his men he goes. */
+  pace: 1.2,
+  /** Ticks after a strike from which he may start the next attack (Kit.flow): his men finish theirs, 27 or 33 ticks. */
+  flow: 12,
+  /** Ticks after a stumble during which no cut nor shove makes him stumble again: only a parry does. */
+  firm: 45,
+  /** Ticks at least between two blocks told of. */
+  tell: 8,
+};
+
+/**
+ * Where he stands while he hangs back (room/caves/chief.ts): the posts of his ambush are weighed again `every` so many ticks, by
+ * how far each is from the player, `far` metres at most, and how wide of him the way there passes, `wide` at most; less `way`
+ * a metre to go and `back` a place down their list, the furthest back first; `keep` for the one he has.
+ */
+export const WATCH = { every: 15, far: 20, wide: 9, way: 0.15, back: 0.5, keep: 5 };
+
+/** The kit of the guards' chief over his men's, whose class's kit is `kit`. */
+export const chiefKit = ({ run, sprint }: Pick<Kit, 'run' | 'sprint'>): Partial<Kit> => ({
+  hp: CHIEF.hp,
+  parry: CHIEF.parry,
+  run: run * CHIEF.pace,
+  sprint: sprint * CHIEF.pace,
+  flow: CHIEF.flow,
+});
 
 /** Seconds he lies before he is back: half the survival's, alone with nobody to hold the line (survival/ SURVIVAL_DOWN). */
 export const CAVES_DOWN = 4;

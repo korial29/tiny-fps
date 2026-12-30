@@ -63,6 +63,8 @@ export interface PlayerInfo {
   nemesis?: true;
   /** Survival's creature (KIND, survival/crawler/data.ts): a crawler, a zombie, or the caves' guard. Absent for the rest. */
   kind?: number;
+  /** The chief of the caves' guards (the user, 2026-12-30: "the boss to beat last"; caves/data.ts CHIEF): the same man from his scene to his death. */
+  chief?: true;
   /** A zombie's victim: the id of the player whose body it is. */
   of?: number;
 }

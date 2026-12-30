@@ -135,9 +135,9 @@ const recall = (room: Room, man: Player): void => {
 /** The `k`th of ambush `i` in, from its lair: undefined when the room has no body for it. */
 const bring = (room: Room, i: number, k: number): Player | undefined => {
   const caves = room.ctf.caves!;
-  const { kind, lairs, later } = caves.state.def.ambushes[i];
+  const { kind, lairs, later, chief } = caves.state.def.ambushes[i];
   const from = later && !caves.runs[i].fresh ? later : lairs;
-  const p = enter(room, kind, from[k % from.length], k);
+  const p = enter(room, kind, from[k % from.length], k, chief && k === 0);
   if (p) {
     caves.owner.set(p.info.id, i);
   }
@@ -147,6 +147,20 @@ const bring = (room: Room, i: number, k: number): Player | undefined => {
 /** Whether each scene of `kind` has been played, none there included. */
 const told = ({ state, played }: Caves, kind: SceneDef['kind']): boolean =>
   state.def.scenes.every((s, i) => s.kind !== kind || has(played, i));
+
+/** Whether the next of ambush `i` may come: any, or the first of a lot once those of the last are down, but for their chief. */
+const calls = (room: Room, i: number): boolean => {
+  const { state, runs, owner } = room.ctf.caves!;
+  const { sent } = runs[i];
+  let first = 0;
+  for (const n of state.def.ambushes[i].lots ?? []) {
+    if (first && sent === first) {
+      return !broodOf(room).some(p => owner.get(p.info.id) === i && alive(p) && !p.info.chief);
+    }
+    first += n;
+  }
+  return true;
+};
 
 /** The ambushes whose zone he steps into start, those under way send their next, and one all dead is over. */
 const spring = (room: Room, man: PlayerState): void => {
@@ -175,7 +189,7 @@ const spring = (room: Room, man: PlayerState): void => {
       }
       return;
     }
-    while (run.sent < a.count && room.ticks >= run.next && spare(room, a.kind)) {
+    while (run.sent < a.count && room.ticks >= run.next && calls(room, i) && spare(room, a.kind)) {
       // One that waits there is in already: it leaves its lair in its turn, if a shot has not brought it out.
       if (has(run.early, run.sent)) {
         wake(caves, i);

@@ -41,6 +41,17 @@ const ground = (east: number, south: number, yaw: number): Lair => {
 };
 /** The Dictator's guards as he first has them before him, facing the way in: their chief, then one to each side. */
 const GUARDS: Lair[] = [ground(-8, 1, W), ground(-6.4, -5, W), ground(-6, 6.4, W)];
+/** Where their chief hangs back, open ground 3 m or more round each: the back of the clearing, its two corners, its sides, and by its clefts. */
+const POSTS: Vec3[] = [
+  ground(14, 3, W),
+  ground(14, -6.5, W),
+  ground(13, -16.5, W),
+  ground(16, 14, W),
+  ground(2, -16.5, W),
+  ground(4, 6, W),
+  ground(-6.5, 15, W),
+  ground(-10, -16.5, W),
+].map(({ at }) => at);
 
 /**
  * A fight as its waves, an ambush each on the one zone: they come one after the other (data.ts AT_ONCE), and those he
@@ -276,10 +287,15 @@ export const CAVES_PLACES: CavesDef = {
       part: PART.ASCENT,
       on: { min: [53, 32, 36], max: [118, 44, 78] },
       kind: 'guard',
-      count: 5,
+      // Their chief and the two at his sides, then three he sends once those are down (the user, 2026-12-30: "he should hang
+      // back and send his troops, then be the boss to beat last"; five in all before, the last two one by one).
+      count: 6,
       every: 0,
+      chief: true,
+      lots: [3, 3],
       lairs: GUARDS,
-      later: [ground(-13.4, -22.6, W), ground(-2.6, 21.6, W)],
+      later: [ground(-13.4, -22.6, W), ground(-2.6, 21.6, W), ground(-11.8, -21, W)],
+      posts: POSTS,
     },
   ],
   scenes: [

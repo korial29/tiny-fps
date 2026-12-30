@@ -1,23 +1,27 @@
 // How the caves' brood shares its ways over the walls and the ceiling (caves/data.ts ALOFT, bot/caves/): how
 // many are at it at once, and never two down on him too close; and the page told of the next (CavesWire.diver).
-import type { BroodSight } from '../../bot/caves/types';
+import type { Sight } from '../../bot/types';
 import { ALOFT } from '../../caves/data';
 import type { Room } from '../../room';
 import { XENOS } from '../../survival';
 import { NOBODY } from '../../types';
 import type { Player } from '../shared';
+import { chiefSight } from './chief';
 
 /** A xenomorph of the brood, up: the crawlers, the zombies and the guards keep to the floor. */
 const climber = (p: Player): boolean =>
   !!p.bot && p.info.team === XENOS && !p.state.down && !p.grave && !p.info.kind;
 
-/** Sight.brood of `p`, asked as each of the bots thinks: what those before it began this tick counts. */
+/** Sight.brood of `p`, or what the guards' chief is told, asked as each of the bots thinks: what those before it began this tick counts. */
 export const broodSight = (
   room: Room,
   p: Player,
   players: readonly Player[],
-): { brood?: BroodSight } => {
+): Pick<Sight, 'brood' | 'chief' | 'order'> => {
   const { caves } = room.ctf;
+  if (caves && p.info.chief) {
+    return chiefSight(room, p, players);
+  }
   if (!caves || !climber(p)) {
     return {};
   }

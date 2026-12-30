@@ -53,6 +53,12 @@ export interface Ambush {
   lairs: Lair[];
   /** Where those come in who were not there at its start, out of his sight: the lairs without it. */
   later?: Lair[];
+  /** The first of them is their chief, who hangs back behind the others and fights last (PlayerInfo.chief, room/caves/chief.ts). */
+  chief?: true;
+  /** How many come at once, of `count`, each lot once those of the last are down, but for the chief. Absent: as many as the room has a place for. */
+  lots?: number[];
+  /** Where the chief may stand while he hangs back (bot/halberd/chief/). */
+  posts?: Vec3[];
 }
 
 /**

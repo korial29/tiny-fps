@@ -25,8 +25,8 @@ export const fended = (
 ): void => {
   const own = m.who === you;
   const met = m.parry ? 'parry' : 'block';
-  // A guard's halberd has its own steel on it, heavier, in place of the katana's (sfx/halberd/).
-  const [parried, stopped] = isGuard(m.by)
+  // A guard's halberd has its own steel on it, whoever strikes, heavier, in place of the katana's (sfx/halberd/).
+  const [parried, stopped] = [m.by, m.who].some(isGuard)
     ? [SOUND.HALBERD_PARRIED, SOUND.HALBERD_BLOCK_A]
     : [SOUND.KATANA_PARRIED, SOUND.KATANA_BLOCK_A];
   to.audio.play(

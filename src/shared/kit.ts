@@ -111,6 +111,8 @@ export interface Kit {
    * its own two attacks (halberd/). No class has it, no rack and no rank gives it.
    */
   halberd?: true;
+  /** Ticks after a halberd's strike from which FIRE starts the next attack, what is left of this one dropped (halberd/ flows()): their chief's. Unset, none starts before the end. */
+  flow?: number;
   /** The exile's in the caves (caves/kit.ts): his spawns give what he has found, not his rank's weapons. */
   captive?: true;
   /**

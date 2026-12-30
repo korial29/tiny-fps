@@ -65,7 +65,7 @@ export const opens = (room: Room, p: Player, ticks: number): void => {
   }
 };
 
-/** What a cut takes from `foe`, times itself: more from the chief while a parry has him open, or as he gets over a special of his. */
+/** What a cut or a shot takes from `foe`, times itself: more from the chief while a parry has him open, or as he gets over a special of his. */
 export const bared = (room: Room, foe: Player): number => {
   const caves = foe.info.chief ? room.ctf.caves : undefined;
   const { duel } = caves ?? {};

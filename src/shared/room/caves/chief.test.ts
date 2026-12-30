@@ -240,7 +240,7 @@ describe('then he is the boss', () => {
       const { room, man, chief } = alone();
       place(chief, 0, 12);
       let [n, chains, was] = [0, 0, -1];
-      for (let k = 0; k < 60 * 90; k++) {
+      for (let k = 0; k < 60 * 400; k++) {
         [man.state.hp, chief.state.hp] = [8, hp];
         // Off to one side as each blow falls: none strikes him down to a stumble.
         const t = since(chief.state);

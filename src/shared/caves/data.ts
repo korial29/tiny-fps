@@ -78,8 +78,8 @@ export const GUARD: { hp: Readonly<Record<ClassKey, number>>; name: string } & P
  */
 export const CHIEF = {
   /** His health, by the class he is met with, so that he lasts as long for each: 255 at most on the wire (protocol/chief.ts). */
-  hp: { marine: 210, ninja: 75, hunter: 230, xeno: 75 } as Readonly<Record<ClassKey, number>>,
-  /** What a cut takes from him, times itself, while a parry has him stumble or he gets over a special attack. */
+  hp: { marine: 190, ninja: 52, hunter: 200, xeno: 52 } as Readonly<Record<ClassKey, number>>,
+  /** What a cut or a shot takes from him, times itself, while a parry has him stumble or he gets over a special attack. */
   open: 2,
   /** The most one hit takes from him: no charged shot nor cut ends him in one go. */
   most: 4,

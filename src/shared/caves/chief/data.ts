@@ -26,7 +26,7 @@ export const RING: Wave = { from: 0.4, range: 16, pace: 8, h: 0.5, half: 0.4, le
  * health a second, `gap` later. Then `after` open. A katana's parry sends it back, `back` times as fast, for `returned` hp and a stumble.
  */
 export const CRESCENT = {
-  ...{ warn: secs(0.8), set: secs(0.6), gap: secs(0.8), after: secs(0.8), near: 4, far: 24 },
+  ...{ warn: secs(0.8), set: secs(0.6), gap: secs(0.8), after: secs(0.8), near: 6, far: 24 },
   ...{ v: 12, range: 28, half: 1.3, h: 0.55, hit: 2 },
   ...{ back: 1.6, returned: 4 },
 };
@@ -42,4 +42,4 @@ export const WHIRL = {
 };
 
 /** Ticks between two of them, at least and the spread, at full health and from half of it on; one of the two blows comes between, or `most` have gone by. */
-export const EVERY = { full: [190, 60], low: [130, 50], most: secs(6), first: secs(1.2) } as const;
+export const EVERY = { full: [220, 70], low: [170, 60], most: secs(6), first: secs(1.2) } as const;

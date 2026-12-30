@@ -16,7 +16,7 @@ import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
 import { squashed } from './caves/squashed';
-import { sways, turned } from './caves/ward';
+import { bared, sways, turned } from './caves/ward';
 import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
@@ -200,7 +200,10 @@ export const harming = {
     // In the caves any shot kills a crawler, whatever the weapon and its share (the user, 2026-12-29).
     const whole = squashed(this, foe)
       ? foe.state.hp
-      : this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
+      : this.tally(
+          foe,
+          brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1) * bared(this, foe),
+        );
     return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 

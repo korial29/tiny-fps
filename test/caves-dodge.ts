@@ -5,7 +5,7 @@ import { BLADE, GUARD } from '../src/shared/bot/constants';
 import { flat, toward } from '../src/shared/bot/geometry';
 import type { Sight } from '../src/shared/bot/types';
 import { CRESCENT, RING, SPECIAL, WHIRL } from '../src/shared/caves/chief/data';
-import { busy, flown } from '../src/shared/caves/chief/state';
+import { busy, flown, lengthOf } from '../src/shared/caves/chief/state';
 import type { Crescent, Duel } from '../src/shared/caves/chief/state';
 import { since } from '../src/shared/halberd';
 import { ATTACKS } from '../src/shared/halberd/data';
@@ -22,6 +22,8 @@ const JUMP = { least: 6, most: 30 };
 const CLEAR = 6;
 /** Ticks after a blow of the chief's in which he goes in to cut. */
 const IN = 45;
+/** Ticks before the end of an opening at which he starts no other cut. */
+const OUT = 15;
 
 export class Dodges {
   /** What he has made of each: the ticks before a ring he jumps, whether he steps out of a crescent (1) or parries it (2); 0, he does not see it. */
@@ -42,8 +44,11 @@ export class Dodges {
   /** Whether he keeps off the chief `q` with a blade in hand: until that one has struck, stumbles, or gets over a special. */
   public waits(d: Duel, q: PlayerState): boolean {
     this.ticks++;
-    if (since(q) >= ATTACKS[q.cut ?? 0].strike || q.stun || (d.act && !busy(d))) {
+    if (since(q) >= ATTACKS[q.cut ?? 0].strike || q.stun) {
       this.struck = this.ticks;
+    } else if (d.act && !busy(d)) {
+      // He is out again as that one gets his breath back.
+      this.struck = d.t < lengthOf(d.act, d.low) - OUT ? this.ticks : -Infinity;
     }
     return this.ticks - this.struck > IN;
   }

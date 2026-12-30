@@ -5,12 +5,13 @@ import { act } from '../../../../test/caves';
 import { alone, chiefOf, clearing, men, place } from '../../../../test/caves-chief';
 import { snap } from '../../../../test/room';
 import { ringR } from '../../boss/dread/ring';
-import { GUARD } from '../../bot/constants';
+import { GUARD as PARRY } from '../../bot/constants';
 import { toward } from '../../bot/geometry';
 import { CRESCENT, EVERY, RING, SLAM, SPECIAL, WHIRL } from '../../caves/chief/data';
 import { blowsOf, flown, lengthOf, opensAt } from '../../caves/chief/state';
-import { CHIEF } from '../../caves/data';
+import { CHIEF, GUARD } from '../../caves/data';
 import { CUTS, GUARD_FULL, GUARD_PARRY } from '../../constants/blade';
+import { HUNTER_LASER_HP } from '../../constants/guns';
 import { ROLE } from '../../kit';
 import type { Room } from '../../room';
 import { CUT, KEY } from '../../types';
@@ -112,6 +113,11 @@ describe('he does them once alone', () => {
     let [was, struck] = [0, false];
     for (let k = 0; k < 60 * 100; k++) {
       [man.state.hp, chief.state.hp] = [FULL, CHIEF.hp.marine];
+      if (k % 400 === 0) {
+        // Off again: no crescent comes from beside him, and thrown off for so long he would end over the edge.
+        place(chief, 0, 0);
+        place(man, 0, 14);
+      }
       act(room, man);
       const { act: special } = room.ctf.caves!.duel!;
       struck ||= !!chief.state.swing;
@@ -251,7 +257,7 @@ describe('the crescent', () => {
           ...{ blade: true, wield: true, swing: 0, guard: fresh ? GUARD_PARRY - 2 : GUARD_FULL },
           yaw: 0,
         });
-        act(room, man, GUARD);
+        act(room, man, PARRY);
         back ||= f.duel.blades.some(b => b.back);
         stun = Math.max(stun, chief.state.stun);
         open = Math.max(open, room.ctf.caves!.chief.open - room.ticks);
@@ -331,6 +337,19 @@ describe('the whirl', () => {
 const shot = (room: Room, man: Player, chief: Player) => room.shot(chief, 1, man, 0, -1);
 
 describe('the men and he, by the class met', () => {
+  it('take one hit more than they did, and he no less than 13 of the hardest', () => {
+    // Hits of the weapon each class has in hand there: the rifle's ball, a cut across, the wrist laser. 3 hp before (2026-12-30).
+    for (const [cls, hp, before, now] of [
+      ['marine', 1, 3, 6],
+      ['ninja', CUTS[CUT.LEFT].hp, 2, 3],
+      ['hunter', HUNTER_LASER_HP, 1, 2],
+    ] as const) {
+      expect(Math.ceil(3 / hp)).toBe(before);
+      expect(Math.ceil(GUARD.hp[cls] / hp)).toBe(now);
+      expect(CHIEF.hp[cls] / CHIEF.most).toBeGreaterThanOrEqual(13);
+    }
+  });
+
   it('have the health of it', () => {
     for (const [role, cls] of [
       [ROLE.MARINE, 'marine'],

@@ -440,7 +440,9 @@ const LAZY = {
   // 42,240 B: room for CI, which reads about 300 B above (+23 B; 41,879 B measured locally, 2026-12-23).
   // 42,496 B: +252 B, what Landfall's chunks share for the camps' emblems (42,132 B measured locally, room left
   // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23); before 42,240 B.
-  clearing: 42_496,
+  // 43,008 B: 42,513 B measured locally on the living fauna's branch, 17 B over (master's not measured beside it), room
+  // left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-30; before 42,496 B.
+  clearing: 43_008,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).

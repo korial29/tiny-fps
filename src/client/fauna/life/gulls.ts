@@ -20,9 +20,14 @@ const curve = {
   p: new Float64Array(3),
   v: new Float64Array(3),
   at(g: Gull, s: number) {
-    const [s2, s3, T] = [s * s, s * s * s, g.T];
+    const s2 = s * s;
+    const s3 = s * s * s;
+    const T = g.T;
     for (let i = 0; i < 3; i++) {
-      const [a, b, m, n] = [g.a[i], g.b[i], g.va[i] * T, g.vb[i] * T];
+      const a = g.a[i];
+      const b = g.b[i];
+      const m = g.va[i] * T;
+      const n = g.vb[i] * T;
       this.p[i] =
         (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * b + (s3 - s2) * n;
       this.v[i] =
@@ -97,7 +102,9 @@ export const createGulls = (
     g.mode = MODE.STAND;
     g.perch = k;
     const p = perches[k];
-    [g.x, g.y, g.z] = [p.x, p.y + GULL.foot * g.size, p.z];
+    g.x = p.x;
+    g.y = p.y + GULL.foot * g.size;
+    g.z = p.z;
     g.wait = span(GULL.stands);
     g.alarm = -1;
     g.vy = 0;
@@ -118,7 +125,8 @@ export const createGulls = (
     } else {
       const a = 6.283 * ((i * 0.618) % 1);
       const R = f.wide * g.dr;
-      [g.x, g.z] = [f.at[0] + R * Math.cos(a), f.at[1] + R * Math.sin(a)];
+      g.x = f.at[0] + R * Math.cos(a);
+      g.z = f.at[1] + R * Math.sin(a);
       g.y = f.high + g.dh;
       // Along its circle, which its side runs one way or the other.
       g.yaw = Math.atan2(g.side * Math.sin(a), -g.side * Math.cos(a));
@@ -139,22 +147,33 @@ export const createGulls = (
           return false;
         }
       }
-      [px, py, pz] = [x, y, z];
+      px = x;
+      py = y;
+      pz = z;
     }
     return true;
   };
   /** Off its perch, away from (x, z). */
   const rise = (g: Gull, x: number, z: number) => {
     const away = Math.atan2(-(g.x - x), -(g.z - z)) + 0.7 * (r() - 0.5);
-    [g.a[0], g.a[1], g.a[2]] = [g.x, g.y, g.z];
+    g.a[0] = g.x;
+    g.a[1] = g.y;
+    g.a[2] = g.z;
     for (let k = 0; k < TURNS.length; k++) {
       const yaw = away + TURNS[k];
-      const [dx, dz] = [-Math.sin(yaw), -Math.cos(yaw)];
+      const dx = -Math.sin(yaw);
+      const dz = -Math.cos(yaw);
       const far = 13 + 5 * r();
       const up = k < TURNS.length - 1 ? 4.5 + 2.5 * r() : 14;
-      [g.va[0], g.va[1], g.va[2]] = [dx * 1.6, 2.4, dz * 1.6];
-      [g.b[0], g.b[1], g.b[2]] = [g.x + dx * far, g.y + up, g.z + dz * far];
-      [g.vb[0], g.vb[1], g.vb[2]] = [dx * 8, 1.4, dz * 8];
+      g.va[0] = dx * 1.6;
+      g.va[1] = 2.4;
+      g.va[2] = dz * 1.6;
+      g.b[0] = g.x + dx * far;
+      g.b[1] = g.y + up;
+      g.b[2] = g.z + dz * far;
+      g.vb[0] = dx * 8;
+      g.vb[1] = 1.4;
+      g.vb[2] = dz * 8;
       g.T = far / 5.4;
       if (clear(g, 0.06, 1)) {
         break;
@@ -180,15 +199,24 @@ export const createGulls = (
   /** Tries to land at the perch k from where it flies. */
   const land = (g: Gull, k: number) => {
     const p = perches[k];
-    const [dx, dz] = [p.x - g.x, p.z - g.z];
+    const dx = p.x - g.x;
+    const dz = p.z - g.z;
     const d = Math.hypot(dx, dz);
     if (d < 18 || d > 60 || Math.abs(wrap(Math.atan2(-dx, -dz) - g.yaw)) > 0.9) {
       return;
     }
-    [g.a[0], g.a[1], g.a[2]] = [g.x, g.y, g.z];
-    [g.va[0], g.va[1], g.va[2]] = [-Math.sin(g.yaw) * g.speed, g.vy, -Math.cos(g.yaw) * g.speed];
-    [g.b[0], g.b[1], g.b[2]] = [p.x, p.y + GULL.foot * g.size, p.z];
-    [g.vb[0], g.vb[1], g.vb[2]] = [(dx / d) * 1.1, -0.7, (dz / d) * 1.1];
+    g.a[0] = g.x;
+    g.a[1] = g.y;
+    g.a[2] = g.z;
+    g.va[0] = -Math.sin(g.yaw) * g.speed;
+    g.va[1] = g.vy;
+    g.va[2] = -Math.cos(g.yaw) * g.speed;
+    g.b[0] = p.x;
+    g.b[1] = p.y + GULL.foot * g.size;
+    g.b[2] = p.z;
+    g.vb[0] = (dx / d) * 1.1;
+    g.vb[1] = -0.7;
+    g.vb[2] = (dz / d) * 1.1;
     g.T = Math.hypot(d, g.y - p.y) / 5.6;
     if (clear(g, 0, 0.93)) {
       g.mode = MODE.LAND;
@@ -333,7 +361,8 @@ export const createGulls = (
           h.flocks.forEach(({ at }, k) => {
             const d = Math.hypot(at[0] - g.x, at[1] - g.z);
             if (d < best) {
-              [best, g.flock] = [d, k];
+              best = d;
+              g.flock = k;
             }
           });
         }

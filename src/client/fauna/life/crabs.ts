@@ -53,12 +53,15 @@ export const createCrabs = (w: World, h: Habitat, n: number, fear: Fear) => {
   const lay = (c: Crab) => {
     c.y = ground(w, c.x, c.z);
     // The slope under it, along its nose and its right.
-    const [s, k, e] = [Math.sin(c.yaw), Math.cos(c.yaw), 0.08];
+    const s = Math.sin(c.yaw);
+    const k = Math.cos(c.yaw);
+    const e = 0.08;
     const nose =
       (ground(w, c.x - s * e, c.z - k * e) - ground(w, c.x + s * e, c.z + k * e)) / (2 * e);
     const right =
       (ground(w, c.x + k * e, c.z - s * e) - ground(w, c.x - k * e, c.z + s * e)) / (2 * e);
-    [c.pitch, c.roll] = [Math.atan(nose), Math.atan(right)];
+    c.pitch = Math.atan(nose);
+    c.roll = Math.atan(right);
   };
   for (const c of list) {
     c.to = c.yaw;
@@ -97,7 +100,8 @@ export const createCrabs = (w: World, h: Habitat, n: number, fear: Fear) => {
         if (c.wait < 0) {
           c.wait = CRAB.rest[0] + (CRAB.rest[1] - CRAB.rest[0]) * r() * r();
           c.left = span(CRAB.dash);
-          const [ox, oz] = [c.hx - c.x, c.hz - c.z];
+          const ox = c.hx - c.x;
+          const oz = c.hz - c.z;
           if (ox * ox + oz * oz > CRAB.home ** 2) {
             face(c, ox, oz);
             c.left = 0.5 + r();
@@ -116,7 +120,8 @@ export const createCrabs = (w: World, h: Habitat, n: number, fear: Fear) => {
         nx = c.x + Math.cos(c.yaw) * go;
         nz = c.z - Math.sin(c.yaw) * go;
         if (dry(nx, nz)) {
-          [c.x, c.z] = [nx, nz];
+          c.x = nx;
+          c.z = nz;
           c.left -= Math.abs(go);
           // The feet that bear it stay where they are: half a cycle a stride.
           c.phase += (0.5 * go) / (CRAB.stride * c.size);

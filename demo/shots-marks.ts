@@ -36,7 +36,7 @@ export const airy = async (rd: Renderer, cfg: Config) => {
 };
 
 /** The map's animals at the level's numbers (src/client/fauna/); a tree from before them has none. */
-export const peopled = async (rd: Renderer, cfg: Config) =>
+export const peopled = (rd: Renderer, cfg: Config) =>
   (rd as Partial<Renderer>).fauna?.(levelOf(cfg)?.fauna);
 
 /** Lays the camera's own marks: each hit where a shot from its eye (or `from`'s) through that point of the frame lands. */

@@ -7,7 +7,9 @@ export const createFear = () => {
     x: 0,
     z: 0,
     near(x: number, y: number, z: number) {
-      [px, py, pz] = [x, y, z];
+      px = x;
+      py = y;
+      pz = z;
       known = true;
     },
     nobody() {
@@ -20,7 +22,8 @@ export const createFear = () => {
       }
       const d = Math.sqrt((x - px) ** 2 + (z - pz) ** 2) + 2 * Math.max(Math.abs(y - py) - 3, 0);
       if (d < 12) {
-        [f.x, f.z] = [px, pz];
+        f.x = px;
+        f.z = pz;
       }
       return d;
     },

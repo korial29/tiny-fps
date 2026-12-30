@@ -61,7 +61,8 @@ export const createButterflies = (w: World, h: Habitat, n: number, fear: Fear) =
         b.lift = 0.25 + 0.9 * r();
         b.high = span(BUTTERFLY.high);
       }
-      const [ox, oz] = [b.hx - b.x, b.hz - b.z];
+      const ox = b.hx - b.x;
+      const oz = b.hz - b.z;
       let spin = b.spin;
       if (ox * ox + oz * oz > BUTTERFLY.home ** 2) {
         spin += lim(wrap(Math.atan2(-ox, -oz) - b.yaw), 1) * 7;
@@ -78,13 +79,13 @@ export const createButterflies = (w: World, h: Habitat, n: number, fear: Fear) =
       const over = b.y - ground(w, b.x, b.z);
       const vy = b.glide > 0 ? -0.55 : lim((b.high - over) * 2.4, scared ? 1.8 : 1);
       b.vy += (vy - b.vy) * ease(7, dt);
-      const [x, y, z] = [
-        b.x - Math.sin(b.yaw) * b.speed * dt,
-        b.y + b.vy * dt,
-        b.z - Math.cos(b.yaw) * b.speed * dt,
-      ];
+      const x = b.x - Math.sin(b.yaw) * b.speed * dt;
+      const y = b.y + b.vy * dt;
+      const z = b.z - Math.cos(b.yaw) * b.speed * dt;
       if (open(x, y, z)) {
-        [b.x, b.y, b.z] = [x, y, z];
+        b.x = x;
+        b.y = y;
+        b.z = z;
       } else {
         // Off what it met, toward its home.
         b.yaw += wrap(Math.atan2(-ox, -oz) - b.yaw) * ease(12, dt);

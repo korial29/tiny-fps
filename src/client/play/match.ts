@@ -75,6 +75,7 @@ import { camera } from './frame/camera';
 import { fight } from './frame/fight';
 import { draw, overlay } from './frame/draw';
 import { createFrags } from '../deathmatch/ranking';
+import { arms } from '../weapons/kit';
 
 /**
  * The game on one map, talking through `ws`: the scene, the HUD, the input, the sound. `progress`
@@ -256,9 +257,15 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The caves' own sounds with them (sfx/caves/).
+  // The marine's guns' (sfx/guns/) and the caves' own sounds (sfx/caves/) with them.
   loads.wait(
-    new Promise<void>(r => stepwise([...audio.ahead(), ...(den?.ahead() ?? [])], r, () => !s.dead)),
+    new Promise<void>(r =>
+      stepwise(
+        [...arms.bankGuns(audio), ...audio.ahead(), ...(den?.ahead() ?? [])],
+        r,
+        () => !s.dead,
+      ),
+    ),
   );
   if (world.caves) {
     // The ship that evacuates him, his class's (caves/ship/): built in the match's first frames until 2026-12-29, 10 to 30 ms.

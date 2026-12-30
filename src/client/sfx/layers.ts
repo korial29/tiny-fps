@@ -242,4 +242,21 @@ export const LAYERS: Voice[][] = [
   [],
   // GASP: forged (breath/data.ts).
   [],
+  // PISTOL_SHOT to RIFLE_READY: the marine's guns' (guns/), which the weapons' chunk brings (Audio.bank()).
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
 ];

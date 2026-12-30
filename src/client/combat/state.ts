@@ -121,6 +121,8 @@ export interface CombatState {
   /** The pistol's: the own look's climb, and the run of the own shots and of the own hits (pistol.ts). */
   climb: Climb;
   volley: Series;
+  /** Whether a player's pistol and rifle are the marine's (combat/gunfire.ts). */
+  marine: (id: number) => boolean;
   /** The last shot of the series whose tail was played (pistol.ts cooled()). */
   cooled: { at: number };
   combo: Series;
@@ -148,7 +150,8 @@ export const createState = (
   team: (id: number) => number | undefined,
   mark: (show: () => void) => void,
 ): CombatState => {
-  const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter, team);
+  const marine = (id: number) => !hunter(id) && !ninja(id) && !beast(id);
+  const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter, team, marine);
   const { rate } = cues;
   /**
    * A ninja's throw or shot, heard from `at` (his own when undefined): by the weapon in his hand
@@ -180,6 +183,7 @@ export const createState = (
         );
   };
   return {
+    marine,
     world,
     audio,
     hud,

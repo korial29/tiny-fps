@@ -224,7 +224,12 @@ describe('drawing and sheathing the katana', () => {
     for (let r = GUN_RELOAD; r >= 0; r--) {
       frame(player({ ammo: 40, mag: r ? 0 : 15, reload: r }));
     }
-    expect(ids()).toEqual([SOUND.EJECT, SOUND.CLICK, SOUND.BOOT]);
+    expect(ids()).toEqual([
+      SOUND.PISTOL_OUT,
+      SOUND.PISTOL_IN,
+      SOUND.PISTOL_HOME,
+      SOUND.PISTOL_READY,
+    ]);
     const rail = setup();
     rail.frame(player({ ammo: -1, rail: 160, railed: true, cap: 0 }));
     for (let r = RAIL_RELOAD; r >= 0; r--) {

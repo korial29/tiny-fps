@@ -14,13 +14,14 @@ import { FLAK_MUZZLES } from '../gun/flak/constants';
 import { aimed, focus, tip } from '../gun/held';
 import { hunterGun, kindOf } from '../gun/kinds';
 import { railgun } from '../gun/railgun';
-import { CUES, charge, firsts, handOf, pressAt, swapOf } from '../gun/reload';
+import { CUES, GUN_CUES, charge, firsts, handOf, pressAt, swapOf } from '../gun/reload';
 import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
 import { LOAD_STEPS } from '../gun/rocket/cycle';
 import { launcherWhole } from '../gun/rocket/launcher';
 import { gun } from '../gun/sidearm';
 import { PARRY_IN } from '../katana/poses';
 import { sword } from '../katana/sword';
+import { bankGuns } from '../sfx/guns/bank';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
@@ -115,6 +116,7 @@ export const weapons = {
   flakShut,
   focus,
   gun,
+  GUN_CUES,
   handOf,
   hunterGun,
   kindOf,
@@ -148,6 +150,9 @@ export const weapons = {
   ofLimb,
   placeHunterPart,
   placed,
+  // The marine's guns' sounds rendered as the match loads (play/match.ts); how they are played stays
+  // in the entry (combat/gunfire.ts).
+  bankGuns,
   // A melee hit's scars, blood, sparks and sounds (play/parts.ts).
   createMelee,
   // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts).

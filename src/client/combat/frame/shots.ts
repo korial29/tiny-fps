@@ -90,7 +90,9 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
       audio.play(SOUND.HUNTER_DISC_THROW, undefined, -2.3, rate());
     } else {
       tracer.flash(from, true, heat(p.power), hunter(p.id) && !!p.sided);
-      laser(undefined, p.power, harpoon, shotPitch(s.volley, now));
+      // The marine's keep their pitch, and have no plasma to cool after a series (the user, 2026-12-30).
+      const pitch = s.marine(p.id) ? 1 : shotPitch(s.volley, now);
+      laser(p.id, undefined, p.power, harpoon, pitch);
     }
   }
   if (cooled(s.volley, now, s.cooled)) {

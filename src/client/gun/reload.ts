@@ -52,6 +52,7 @@ export {
   BROUGHT,
   CELL_STEPS,
   CUES,
+  GUN_CUES,
   GUN_ON,
   PISTOL_DROP,
   PISTOL_SLAP,

@@ -129,6 +129,11 @@ export const RIFLE_SLAP: Slap = {
 export const PISTOL_OUT = [0.11, 0.1];
 /** The pistol's old battery let go: its speed down the grip's line (metres a second) and its spin. */
 export const PISTOL_DROP = [1.4, 2];
+/** The marine's reloads heard (combat/gunfire.ts): the magazine leaves, the new one is at the mouth, the palm slaps it home. */
+export const GUN_CUES = {
+  pistol: [PISTOL_STEPS.slide, PISTOL_STEPS.brought, PISTOL_STEPS.home],
+  rifle: [RIFLE_STEPS.slide, RIFLE_STEPS.brought, RIFLE_STEPS.home],
+};
 /** The sixth of a turn of each of the three turns of the wrist that screw the capsule in. */
 export const STROKE = Math.PI / 3;
 /** The moments of a swap that sound, as shares of it: the battery let go and clicked home; the capsule jumping off and each turn of the screw; the pistol's battery; the rifle's cell. The first are the ninja's. */

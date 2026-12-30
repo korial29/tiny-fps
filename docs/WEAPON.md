@@ -780,6 +780,14 @@ Change / Detail
   (combat/cues.ts) plays them as a swap passes its `CUES` (gun.ts), for the
   own player and the others, and `BOOT` when a gun or the rail gun comes to hand
   or a swap ends.
+- The marine's pistol and rifle have their own since 2026-12-30 (the user:
+  serious and realistic): `sfx/guns/` renders them as the match loads
+  (`bankGuns()`), `combat/gunfire.ts` plays them. Four takes a shot, never the
+  same twice running, each cutting its shooter's last tail; the magazine out,
+  in and slapped home on `GUN_CUES`, then a small click (`PISTOL_READY`,
+  `RIFLE_READY`) in place of `BOOT`, which stays for a gun drawn. The reloads
+  are summed clean, without saturation, 3 dB or more under the shot. The
+  Hunter's guns keep `LASER`, `LASE`, `EJECT`, `CLICK` and `PLASMA_TAIL`.
 - The gun's boot: `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising
   with the whine of `BOOT` and full at its beep (`Lit.screen`; the user,
   2026-11-09: just a screen that lights up, then faster to follow the sound),

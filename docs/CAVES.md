@@ -305,7 +305,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 ### As a boss (the user, 2026-12-30: "do it like a boss with a visible health bar in yellow and special attacks")
 
 - **Health**, by the class he is met with (`CHIEF.hp`): 240 for the marine, 130 for the ninja, 255 for the Hunter, the most the wire holds. Shots hurt him as
-  anyone, his specials included; his men's is `GUARD.hp`: 12 for the marine and the ninja, 14 for the Hunter (3, then 5 and 6 before).
+  anyone, his specials included; his men's is `GUARD.hp`: 6 for the marine and the Hunter, 5 for the ninja (3 before).
 - **Bar**: the bosses' own (`hud/boss/view.ts` `alone()`), in yellow, "Captain of the Guard": from the moment he comes alone until
   he, or the player, is down. The one exception to the level's rule of no text and no HUD.
 - **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`

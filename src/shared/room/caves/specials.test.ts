@@ -337,12 +337,12 @@ describe('the whirl', () => {
 const shot = (room: Room, man: Player, chief: Player) => room.shot(chief, 1, man, 0, -1);
 
 describe('the men and he, by the class met', () => {
-  it('take three times the hits or more they first did, and he no less than 13 of the hardest', () => {
-    // Hits of the weapon each class has in hand there: the rifle's ball, a cut across, the wrist laser. 3 hp at first, then 6 and 5 (2026-12-30).
+  it('take more hits than they first did, and he no less than 13 of the hardest', () => {
+    // Hits of the weapon each class has in hand there: the rifle's ball, a cut across, the wrist laser. 3 hp at first, 6 and 5 since 2026-12-30.
     for (const [cls, hp, before, now] of [
-      ['marine', 1, 3, 12],
-      ['ninja', CUTS[CUT.LEFT].hp, 2, 6],
-      ['hunter', HUNTER_LASER_HP, 1, 5],
+      ['marine', 1, 3, 6],
+      ['ninja', CUTS[CUT.LEFT].hp, 2, 3],
+      ['hunter', HUNTER_LASER_HP, 1, 2],
     ] as const) {
       expect(Math.ceil(3 / hp)).toBe(before);
       expect(Math.ceil(GUARD.hp[cls] / hp)).toBe(now);

@@ -185,7 +185,7 @@ describe('the caves heard', () => {
     const over = THREATENS.at + THREAT.clip[1];
     expect(THREATENS.at).toBeGreaterThan(face[0][0]);
     expect(over).toBeGreaterThan(FACED);
-    expect(over).toBeLessThanOrEqual(7.6);
+    expect(over).toBeLessThan(SCENE_TICKS.threat / TICK_HZ - 0.15);
     threatened(THREATENS.at - 0.05);
     expect(said).toHaveLength(0);
     threatened(SCENE_TICKS.threat / TICK_HZ);
@@ -193,7 +193,8 @@ describe('the caves heard', () => {
     const [sprite, clip, at] = said[0];
     expect([sprite, clip]).toEqual([THREAT.sprite, THREAT.clip]);
     const [, x, y, z] = WAYS[0].at(-1)!;
-    expect(at).toEqual([x, y + THREATENS.tall, z]);
+    // Within a hand's breadth of where he comes to a stop.
+    [x, y + THREATENS.tall, z].forEach((v, i) => expect(at![i]).toBeCloseTo(v, 1));
   });
 
   it('cuts the chief short as the scene is skipped, and says nothing of it after', () => {

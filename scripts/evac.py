@@ -68,9 +68,9 @@ def shaken(a, rng):
     return np.interp(np.cumsum(speed) - 1, np.arange(len(a)), a, right=0)
 
 
-def panicked(kokoro, words, timbre=PILOT, melody=PILOT, wild=WILD, among=("af_sarah", "af_river", "af_kore", "af_sky"), throat=None):
+def panicked(kokoro, words, timbre=PILOT, melody=PILOT, wild=WILD, among=("af_sarah", "af_river", "af_kore", "af_sky")):
     """A pilot's reading: each phrase thrown at its own pace and pitch, breath caught between them. `melody` goes `wild` times
-    as far as the mean of the voices `among`; `throat` works on each phrase last."""
+    as far as the mean of the voices `among`."""
     rng = np.random.default_rng(SEED)
     # Kokoro's style: 128 numbers of timbre, then 128 of prosody, taken away from the mean of its kind's.
     calm = np.mean([kokoro.get_voice_style(v) for v in among], 0)
@@ -80,7 +80,6 @@ def panicked(kokoro, words, timbre=PILOT, melody=PILOT, wild=WILD, among=("af_sa
     for _, phonemes, pace, high, rest, air in words:
         a = narrator.say(kokoro, phonemes, style, pace / high, 0.03).astype(float)
         a = compress(shaken(deepen(a, high), rng))
-        a = throat(a, rng) if throat else a
         a = a[: np.where(np.abs(a) > 0.02 * np.abs(a).max())[0][-1] + RATE // 50]
         a *= np.minimum(1, (len(a) - np.arange(len(a))) / (RATE // 100))
         pause = np.zeros(int(rest * RATE))

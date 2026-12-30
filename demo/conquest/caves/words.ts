@@ -32,7 +32,7 @@ export const CALL: Readonly<Record<number, string>> = {
 
 /**
  * What the ship's pilot says at its ramp while he is not aboard, by faction, in turn (the user, 2026-12-30: "the voice of the
- * pilot who presses you to get in, panicked"). Said by scripts/pilot.py.
+ * pilot who presses you to get in, panicked"), or the Krigare's mentor himself. Said by scripts/pilot.py.
  */
 export const PRESS: Readonly<Record<number, readonly string[]>> = {
   [ROLE.MARINE]: [
@@ -41,9 +41,9 @@ export const PRESS: Readonly<Record<number, readonly string[]>> = {
     "I can't hold her! Now! Now!",
   ],
   [ROLE.HUNTER]: [
-    'In! Get in! They are coming! We cannot stay!',
-    'Run, hunter! I will not die here!',
-    'Now! Now! Or I leave you!',
+    'Get in, chief! They are on us! We cannot stay!',
+    'Move, chief! Get aboard!',
+    'Now! Now! Or we all burn!',
   ],
   [ROLE.NINJA]: [
     'Board now, please. We cannot stay. We cannot!',

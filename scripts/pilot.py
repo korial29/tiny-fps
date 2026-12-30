@@ -1,9 +1,9 @@
 """The pilots at the ramp (docs/CAVES.md "The way out"; the user, 2026-12-30: "the voice of the pilot who presses you to get
 in, panicked"): once the ship is down and its ramp falls, one line, then two shorter and more frantic while he is not aboard.
-The Terrans' is Reyes, who called him down (scripts/evac.py, her voice and panicked()). The Krigare's and the Hyoko's ships have
-a pilot of their own, whom nobody else speaks with: a Krigare who roars out of fear, em_santa's timbre with am_santa's melody
-in a bigger throat, a growl under it; a Hyoko woman whose composure cracks, jf_tebukuro's timbre with af_sarah's melody, wilder
-line by line. The game's radio bands and clips them as they play (Audio.line()): kept clean here.
+The Terrans' is Reyes, who called him down (scripts/evac.py, her voice and panicked()). The Hyoko's is a woman of theirs, whom
+nobody else speaks with, whose composure cracks: jf_tebukuro's timbre with af_sarah's melody, wilder line by line. The Krigare hear
+their mentor himself, as in his call (the user, 2026-12-30: "he does not have the mentor's voice"): scripts/advisors.py's
+voice, throat and growl, pressed. The game's radio bands and clips them as they play (Audio.line()): kept clean here.
 
 Writes src/client/voice/pilot/<faction>-opus.ts and -mp3.ts, a sprite of the three, and clips.ts, where each lies in it. The
 words are the screen's (demo/conquest/caves/words.ts PRESS): change both together.
@@ -15,11 +15,13 @@ An MP3 unchanged, both files are kept (opusenc numbers each stream at random).
 import base64, os, sys
 import numpy as np
 import soundfile as sf
+import advisors
 import evac
 import narrator
-from throat import RATE, compress, growl, phase
+from throat import RATE, compress
 
-# As evac.py's pilot's: (written, phonemes, pace, pitch, silence after it, the gasp in it).
+# As evac.py's pilot's: (written, phonemes, pace, pitch, silence after it, the gasp in it); the Krigare's as its mentors':
+# (written, phonemes, pace, silence after it, whisper).
 LINES = {
     "terran": [
         [
@@ -38,17 +40,17 @@ LINES = {
     ],
     "krigare": [
         [
-            ("In! Get in!", "ˈɪn! ɡˌɛt ˈɪn!", 1.02, 0.88, 0.14, 0),
-            ("They are coming!", "ðA ɑː kˈʌmɪŋ!", 1.1, 0.88, 0.24, 0.8),
-            ("We cannot stay!", "wiː kˈanɒt stˈA!", 1.1, 0.9, 0, 0),
+            ("Get in, chief!", "ɡˌɛt ˈɪn, ʧˈiːf!", 1.2, 0.2, 0.3),
+            ("They are on us!", "ðA ɑːɹ ˈɒn ˌʌs!", 1.28, 0.2, 0.3),
+            ("We cannot stay!", "wiː kˈanɒt stˈA!", 1.3, 0, 0.3),
         ],
         [
-            ("Run, hunter!", "ɹˈʌn, hˈʌntə!", 1.08, 0.92, 0.2, 1),
-            ("I will not die here!", "ˈI wɪl nˈɒt dˈI hˈɪə!", 1.12, 0.92, 0, 0),
+            ("Move, chief!", "mˈuːv, ʧˈiːf!", 1.26, 0.18, 0.3),
+            ("Get aboard!", "ɡˌɛt əbˈɔːd!", 1.32, 0, 0.3),
         ],
         [
-            ("Now! Now!", "nˈW! nˈW!", 1.05, 0.95, 0.18, 1),
-            ("Or I leave you!", "ɔːɹ ˈI lˈiːv juː!", 1.14, 0.96, 0, 0),
+            ("Now! Now!", "nˈW! nˈW!", 1.3, 0.16, 0.3),
+            ("Or we all burn!", "ɔː wiː ˈɔːl bˈɜːn!", 1.36, 0, 0.3),
         ],
     ],
     "hyoko": [
@@ -69,17 +71,10 @@ LINES = {
 }
 
 
-def roar(a, rng):
-    """A growl under the voice, as the Krigare's chief has (scripts/advisors.py), less of it: his words first."""
-    return growl(a, phase(a, rng, 0.03), 0.32)
-
-
 # Each pilot: evac.panicked()'s own settings, and how much wilder the melody goes, line by line.
-MEN = ("am_adam", "bm_george", "am_echo", "im_nicola", "pm_santa")
 WOMEN = ("jf_nezumi", "jf_gongitsune", "jf_tebukuro", "bf_alice")
 PILOTS = {
     "terran": ({}, [1.25, 1.35, 1.45]),
-    "krigare": ({"timbre": "em_santa", "melody": "am_santa", "among": MEN, "throat": roar}, [1, 1.05, 1.1]),
     "hyoko": ({"timbre": "jf_tebukuro", "melody": "af_sarah", "among": WOMEN}, [0.9, 1.15, 1.3]),
 }
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "pilot")
@@ -90,8 +85,12 @@ GAP, TICK = 0.2, RATE // 100
 
 
 def lines(kokoro, faction):
-    own, wild = PILOTS[faction]
-    clips = [evac.panicked(kokoro, words, wild=w, **own) for words, w in zip(LINES[faction], wild)]
+    if faction in PILOTS:
+        own, wild = PILOTS[faction]
+        clips = [evac.panicked(kokoro, words, wild=w, **own) for words, w in zip(LINES[faction], wild)]
+    else:
+        v = advisors.VOICES[faction] | {"room": 0}
+        clips = [advisors.read(kokoro, v, [words])[0].astype(float) for words in LINES[faction]]
     clips = [narrator.level(compress(a), PEAK) for a in clips]
     return [np.concatenate([a, np.zeros(-len(a) % TICK)]) for a in clips]
 

@@ -328,16 +328,17 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   `src/client/caves/pilot.ts`, called from `createCall()`; `RadioCall.pilot` has who, a drawn face (`look`) and the lines. The
   first as the ramp starts down (`LANDS.ramp`), two shorter, more frantic, 6.5 s apart (`PRESS` in `pilot.data.ts`), then
   nothing; each once a match, held back while he is down, none for a page that joins late, cut as he boards. Reyes for the
-  Terrans; Skarde, a Krigare who roars out of fear, and Shiori, a Hyoko whose composure cracks, for the others, voices nobody
-  else has (`scripts/pilot.py`; the words are `PRESS` in `demo/conquest/caves/words.ts`). One sprite a faction
+  Terrans; Shiori, a Hyoko whose composure cracks, a voice nobody else has; for the Krigare their mentor himself, his name, picture and
+  voice as in his call (the user, 2026-12-30) (`scripts/pilot.py`; the words are `PRESS` in `demo/conquest/caves/words.ts`). One sprite a faction
   (`src/client/voice/pilot/`), fetched as the level loads. By the ramp they are 11 dB over the engines past 300 Hz, so the
   engines are not lowered.
 - The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
-  wants you dead." from 3.7 s, his face on the screen, to 7.6 s, the same for every faction. A bareheaded man of 55 to 60, cold
-  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd"): Kokoro's
-  `bm_george` for the timbre, `am_onyx` for the melody, 93 Hz by itself, no pitch processing, no helm (`scripts/guard.py`; two
-  more takes there, `TAKE`, until the user has chosen). At the player's ear he is 4 dB over the mentor in the briefings, 5 dB at
-  1 to 4 kHz, 14 dB over the clearing's wind and insects. Its sprite
+  wants you dead." from 3.5 s, his face on the screen, to 7.8 s, the same for every faction. A bareheaded man of 55 to 60, cold
+  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd", then of am_adam
+  "even more menacing"): Kokoro's `am_adam`, darkened by a quarter of `am_onyx`, whose melody he has, 81 Hz by itself, no pitch
+  processing, no helm; "convict" and "dead" stand alone after a silence (`scripts/guard.py`; a harsher reading there, `TAKE`,
+  until the user has chosen). At the player's ear he is 5 dB over the mentor in the briefings, 7 dB at 1 to 4 kHz, 15 dB over the
+  clearing's wind and insects. Its sprite
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a

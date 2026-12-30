@@ -2,7 +2,8 @@
 "a guard threatens us"): one line, the same for every faction, in the scene `threat`. A bareheaded man of 55 to 60, grave,
 cold and slow, sure of himself; as clear as the Terrans' mentor (scripts/advisors.py), a villain's voice (the user, 2026-12-30:
 "not loud enough and odd"). It was bm_daniel slowed to 0.78, his melody flattened, through a closed steel helm's walls: all three
-gone. Kokoro gives a deep voice by itself: a man's timbre with a graver man's melody, no pitch processing. No growl: the
+gone. Kokoro gives a deep voice by itself: a man's timbre with a graver man's melody, no pitch processing. Then slower, lower, its
+silences heavier (the user, 2026-12-30, of the first am_adam: "even more menacing"). No growl: the
 growls are the Krigare's.
 
 Writes src/client/voice/guard/threat-opus.ts and -mp3.ts, and secs.ts, how long it lasts: the take TAKE.
@@ -18,19 +19,28 @@ import narrator
 from throat import RATE, compress, eq
 
 SAID = ["End of the road, convict.", "The Dictator wants you dead."]
-ROAD, DEAD = "ˈɛnd əv ðə ɹˈQd, kˈɒnvɪkt.", "ðə dɪktˈAtə wˈɒnts juː dˈɛd."
-# The take the game plays; the others wait for the user's choice, to be deleted with this constant once it is made.
-TAKE = "A"
-# Whose timbre, whose melody (Kokoro's styles: 128 numbers of each), and each phrase: phonemes, pace, silence after it in
-# seconds; then dB over the voice as made, at (Hz) points: his consonants, as far over his chest as the Terran mentor's are
-# once placed at his mouth (the panner takes some 5 dB off 1 to 4 kHz there). No clip is over 3.9 s: he is done before the scene is.
+# The reading the game plays; the other waits for the user's choice, to be deleted with this constant once it is made.
+TAKE = "B1"
+# The voice is am_adam's (the user, 2026-12-30, of three: "B, even more menacing"), whom nobody else speaks with. Each reading: whose
+# timbre and whose melody, in shares (Kokoro's styles: 128 numbers of each), how far the melody goes from the mean of the men
+# MEN; each phrase: phonemes, pace, silence after it in seconds; then dB over the voice as made, at (Hz) points: a mouth close to
+# the ear, and his consonants, as far over his chest as the Terran mentor's are once placed (the panner takes some 5 dB off
+# 1 to 4 kHz there). "Convict" and "dead" stand alone, after a silence. No clip is over 4.3 s: he is done before the scene is.
+MEN = ("am_adam", "bm_lewis", "am_onyx", "bm_daniel", "am_michael", "am_fenrir")
+ROAD, CONVICT, WANTS, DEAD = "ˈɛnd əv ðə ɹˈQd,", "kˈɒnvɪkt.", "ðə dɪktˈAtə wˈɒnts juː,", "dˈɛd."
 TAKES = {
-    # An old officer, English, dry: bm_george, whom nobody else speaks with.
-    "A": ("bm_george", "am_onyx", [(ROAD, 0.98, 0.38), (DEAD, 0.95, 0)], [(60, -14), (110, -6), (250, -5.5), (420, -1), (700, 1.5), (1500, 5), (3500, 6.5), (7000, 4), (11000, 0)]),
-    # A rough one, a gravel in his throat: am_adam, nobody else's either.
-    "B": ("am_adam", "bm_lewis", [(ROAD, 1, 0.38), (DEAD, 0.97, 0)], [(60, -12), (110, -3), (250, -2), (500, 0), (1500, 3), (3500, 4), (7000, 2), (11000, 0)]),
-    # The man of before, bm_daniel, as he is.
-    "C": ("bm_daniel", "am_onyx", [(ROAD, 1.08, 0.36), (DEAD, 1.03, 0)], [(60, -12), (110, -2.5), (250, -1), (500, 0), (1500, 3.5), (3500, 6), (7000, 3), (11000, 0)]),
+    # Menace by restraint: darker, low, every phrase let fall, nothing raised.
+    "B1": (
+        {"am_adam": 0.75, "am_onyx": 0.25}, {"am_onyx": 1}, 1.3,
+        [(ROAD, 1.13, 0.34), (CONVICT, 0.95, 0.45), (WANTS, 1.16, 0.28), (DEAD, 0.9, 0)],
+        [(60, -10), (110, -0.5), (250, -2), (500, 0), (1500, 6), (3500, 7.5), (7000, 3), (11000, 0)],
+    ),
+    # Harsher: the words bitten off, "convict" drawn out with contempt.
+    "B2": (
+        {"am_adam": 1}, {"am_onyx": 0.5, "bm_lewis": 0.5}, 1.4,
+        [(ROAD, 1.38, 0.42), (CONVICT, 1.0, 0.46), (WANTS, 1.42, 0.38), (DEAD, 1.15, 0)],
+        [(60, -12), (110, -2.5), (250, -2.5), (500, 0), (1500, 4.5), (3500, 6), (7000, 3), (11000, 0)],
+    ),
 }  # fmt: skip
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "guard")
 # The level once decoded, LUFS, and the peak.
@@ -38,13 +48,14 @@ PEAK, HEARD = 0.72, -19
 
 
 def read(kokoro, take=TAKE):
-    timbre, melody, phrases, tone = TAKES[take]
-    style = [kokoro.get_voice_style(name) for name in (timbre, melody)]
-    style = np.concatenate([style[0][..., :128], style[1][..., 128:]], -1).astype(np.float32)
+    timbre, melody, far, phrases, tone = TAKES[take]
+    mix = lambda shares: sum(kokoro.get_voice_style(name) * share for name, share in shares.items())
+    men = np.mean([kokoro.get_voice_style(name) for name in MEN], 0)
+    style = np.concatenate([mix(timbre)[..., :128], (men + (mix(melody) - men) * far)[..., 128:]], -1).astype(np.float32)
     parts = []
     for phonemes, pace, rest in phrases:
         a = compress(narrator.say(kokoro, phonemes, style, pace, 0.02).astype(float))
-        a = a[: np.where(np.abs(a) > 0.01 * np.abs(a).max())[0][-1] + RATE // 50]
+        a = a[: np.where(np.abs(a) > 0.02 * np.abs(a).max())[0][-1] + RATE // 100]
         a *= np.minimum(1, (len(a) - np.arange(len(a))) / (RATE // 100))
         parts += [a * 0.1 / np.sqrt((a**2).mean()), np.zeros(int(rest * RATE))]
     a = eq(np.concatenate(parts), tone)

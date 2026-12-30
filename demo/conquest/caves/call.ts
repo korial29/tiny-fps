@@ -21,31 +21,35 @@ const PILOT = {
   look: { role: ROLE.MARINE, body: 1, tone: 0, hair: 0 },
 } as const;
 
-/** Who flies the ship that comes for him: Reyes, and for the Krigare and the Hyoko one of theirs, whom no picture shows. */
-const FLIES: Readonly<Record<number, Pick<Pilot, 'who' | 'look'> & ReturnType<typeof pilotVoice>>> =
-  {
-    [ROLE.MARINE]: { ...PILOT, ...pilotVoice('terran') },
-    [ROLE.HUNTER]: {
-      who: 'Pilot Skarde',
-      look: { role: ROLE.HUNTER, body: 0, tone: 0, hair: 0 },
-      ...pilotVoice('krigare'),
-    },
-    [ROLE.NINJA]: {
-      who: 'Pilot Shiori',
-      look: { role: ROLE.NINJA, body: 1, tone: 0, hair: 0 },
-      ...pilotVoice('hyoko'),
-    },
-  };
-
-/** The pilot of his faction's ship, by its class, and what is said at the ramp. */
-export const pilotOf = (role: number): Pilot => {
-  const { clips, ...pilot } = FLIES[role];
-  return { ...pilot, lines: PRESS[role].map((words, i) => ({ words, clip: clips[i] })) };
+/** Who presses him at the ramp, by his class: the ship's pilot, Reyes or the Hyoko's, or the Krigare's mentor again (the user, 2026-12-30). */
+const PRESSES: Readonly<
+  Record<number, Pick<Pilot, 'who' | 'look'> & ReturnType<typeof pilotVoice>>
+> = {
+  [ROLE.MARINE]: { ...PILOT, ...pilotVoice('terran') },
+  [ROLE.HUNTER]: { who: ADVISORS[ROLE.HUNTER].name, ...pilotVoice('krigare') },
+  [ROLE.NINJA]: {
+    who: 'Pilot Shiori',
+    look: { role: ROLE.NINJA, body: 1, tone: 0, hair: 0 },
+    ...pilotVoice('hyoko'),
+  },
 };
 
-export const callOf = (role: number): RadioCall => ({
-  ...(role === ROLE.MARINE ? PILOT : { who: ADVISORS[role].name, face: radioFace(role) }),
-  words: CALL[role],
-  voice: CALL_VOICE[role],
-  pilot: pilotOf(role),
-});
+/** What is said at the ramp to one of the class `role`, and by whom; `face` is his mentor's picture, for one with no drawn face. */
+export const pilotOf = (role: number, face?: RadioCall['face']): Pilot => {
+  const { clips, ...pilot } = PRESSES[role];
+  return {
+    ...pilot,
+    ...(!pilot.look && { face }),
+    lines: PRESS[role].map((words, i) => ({ words, clip: clips[i] })),
+  };
+};
+
+export const callOf = (role: number): RadioCall => {
+  const face = role === ROLE.MARINE ? undefined : radioFace(role);
+  return {
+    ...(face ? { who: ADVISORS[role].name, face } : PILOT),
+    words: CALL[role],
+    voice: CALL_VOICE[role],
+    pilot: pilotOf(role, face),
+  };
+};

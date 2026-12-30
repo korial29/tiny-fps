@@ -29,10 +29,11 @@ export interface RadioCall {
   pilot?: Pilot;
 }
 
-/** Who flies the ship: a drawn face, and the lines, one after the other while he is not aboard, all in one lazy sprite. */
-export interface Pilot {
-  who: string;
-  look: NonNullable<RadioCall['look']>;
+/**
+ * Who presses him from the ship: his picture or a drawn face, as the call's, and the lines, one after the other while he is
+ * not aboard, all in one lazy sprite.
+ */
+export interface Pilot extends Pick<RadioCall, 'who' | 'face' | 'look'> {
   sprite: Sprite;
   lines: readonly { words: string; clip: Clip }[];
 }

@@ -78,7 +78,7 @@ describe('the pilot at the ramp', () => {
   });
 
   it('is each faction’s own, every line over well before the next', () => {
-    const all = [ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA].map(pilotOf);
+    const all = [ROLE.MARINE, ROLE.HUNTER, ROLE.NINJA].map(role => pilotOf(role));
     expect(new Set(all.map(p => p.who)).size).toBe(3);
     for (const { lines } of all) {
       expect(lines).toHaveLength(3);

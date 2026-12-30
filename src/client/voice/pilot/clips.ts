@@ -10,12 +10,12 @@ export const CLIPS = {
     [5.17, 1.61],
   ],
   krigare: [
-    // In! Get in! They are coming! We cannot stay!
-    [0.2, 3.49],
-    // Run, hunter! I will not die here!
-    [3.89, 2.5],
-    // Now! Now! Or I leave you!
-    [6.59, 2.27],
+    // Get in, chief! They are on us! We cannot stay!
+    [0.2, 3.74],
+    // Move, chief! Get aboard!
+    [4.14, 1.94],
+    // Now! Now! Or we all burn!
+    [6.28, 1.98],
   ],
   hyoko: [
     // Board now, please. We cannot stay. We cannot!

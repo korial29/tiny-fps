@@ -62,12 +62,15 @@ export const createShip = (
       const [dx, dy, dz] = through(ARRIVES[whose].way, since);
       const from: Vec3 = [at[0] + dx, at[1] + dy, at[2] + dz];
       const [power, rate] = along(COMES.power, since);
+      const [slow, quick] = COMES.gusts.over.map(over => Math.sin((2 * Math.PI * since) / over));
+      const gust = 1 + COMES.gusts.share * 0.5 * (slow + quick);
       const level =
-        (SHIP.level * power * sky * SHIP.near * Math.min(1, since / COMES.rise)) /
+        (gust * SHIP.level * power * sky * SHIP.near * Math.min(1, since / COMES.rise)) /
         Math.max(SHIP.near, Math.min(COMES.far, off(from)));
       engine.set(level, rate * PITCH[whose], from);
       for (const [cue, id, speed] of [
         [COMES.touch, SOUND.CAVES_LAND, PITCH[whose]],
+        [COMES.catch, SOUND.STEP_METAL, COMES.catch.rate],
         [COMES.ramp, SOUND.CAVES_RAMP, COMES.ramp.rate],
       ] as const) {
         if (cue.at > had && cue.at <= since && since - cue.at < LATE) {

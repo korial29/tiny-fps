@@ -280,16 +280,23 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   katana's guard and parry work on both; no charge, chain, special, saber lock nor glory kill.
 - The bots (`src/shared/bot/halberd/`) plant their feet to strike, rest between two attacks, and never start one within `APART` of a
   mate's nor on a man who stumbles.
-- It is drawn by `halberd.ts` in both hands (`poled()` in `attack.ts`, `borne()` in `move.ts`); `Runner.pole` tells the attack, how far
-  through it he is and when it strikes. The attacks' moves are a placeholder (`MOVES`) and they have no sound yet.
+- It is drawn by `halberd.ts` in both hands (`poled()` in `attack.ts`); `Runner.pole` tells the attack, how far through it he is
+  and when it strikes. How he moves with it (`Runner.bearing`): `bear()` in `bearing.ts` works out once a frame a row of numbers
+  (`data/moment.ts`: hips, trunk, head, feet, the leading hand, the shaft's way, the grips, the blade's turn), the living carry
+  (`data/carry.ts`) under a blow or a parry's stumble (`data/blows.ts`) or what a scene asks; `borne()` in `move.ts` lays it on the
+  gait's pose. The blows are keyed by the share of the way to the strike (-1 to 0) and back (0 to 1), so `ATTACKS` may be
+  retuned alone. As drawn the point is 2.9 m ahead of his centre as the thrust strikes, the swing's 2.4 m, and 2.8 m as it goes round.
+- As he goes down it falls from his hands (`drop.ts`), lies flat by him and sinks with him; nobody picks it up.
   `setHalberd(id, 1 | 2)` is the shots page's.
 - It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
   after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
   of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `attack.test.ts` keeps
-  both hands on the halberd's shaft through its attacks.
+  both hands on the halberd's shaft through its attacks, `move.test.ts` its reach, its smoothness and its fall.
+- Its moves are in `src/client/pose/report/guard.ts`, for `npm run pose-report` and `npm run motion-report`
+  (`-- --role guard --move poleswing`) and for `npm run shots -- --target guard-fight --pixel --move poleswing --warmup 1`.
 - `npm run shots -- --target guard` (scenes `look`, `close`, `run`), `guard-dead`, `chief`, `chief-dead`, `halberd`,
-  `halberd-two`, `chief-halberd`.
+  `halberd-two`, `chief-halberd`, `guard-fight`, `chief-fight`.
 
 ## Sound (`src/client/sfx/caves/`)
 

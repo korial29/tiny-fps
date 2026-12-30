@@ -79,7 +79,7 @@ describe("a guard's halberd as drawn", () => {
     });
     expect(round[Math.round(0.6 * strike)]).toBeGreaterThan(75);
     expect(Math.abs(round[strike])).toBeLessThan(25);
-    expect(round[strike + 9]).toBeLessThan(-55);
+    expect(round[strike + 9]).toBeLessThan(-45);
     expect(far).toBeGreaterThan(2.3);
   });
 

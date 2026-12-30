@@ -21,7 +21,17 @@ export interface Dropped {
   owed: number;
   t: number;
   still: boolean;
+  /** How many times each end has come down on the floor. */
+  knocks: [number, number];
 }
+
+/** An end (0 its butt, 1 its blade) coming down on the floor at `at`, at `speed` m/s, for the `nth` time from 0. */
+type Knock = (at: Vec3, end: number, speed: number, nth: number) => void;
+let heard: Knock | undefined;
+/** Tells `f`, and it alone from now on, of every knock on the floor (sfx/halberd/). */
+export const hearDrops = (f: Knock): void => void (heard = f);
+/** A fall slower than this lies on the floor rather than knocks on it, m/s: a step's pull is 0.04. */
+const KNOCK = 0.5;
 
 /** The ends of a halberd whose butt is at `at`, turned `q`. */
 export const endsOf = (at: Vec3, q: Quat): Vec3[] =>
@@ -42,7 +52,7 @@ export const letGo = (b: Bearing, r: Runner, p: PlayerState): Dropped => {
     const own = [v[0] + x * c - z * s, v[1] + DROP.up[i], v[2] - x * s - z * c];
     return e.map((q, k) => q - own[k] * DROP.step) as Vec3;
   });
-  return { ends, was, q: b.q, owed: 0, t: 0, still: false };
+  return { ends, was, q: b.q, owed: 0, t: 0, still: false, knocks: [0, 0] };
 };
 
 /** The bones it is pushed off: each from one joint to another, and how thick he is there. */
@@ -132,6 +142,9 @@ const step = (d: Dropped, floors: number[], s?: Solved): void => {
       if (e[1] < f) {
         const v0 = e[1] - d.was[i][1];
         e[1] = f;
+        if (-v0 / h > KNOCK) {
+          heard?.([...e], i, -v0 / h, d.knocks[i]++);
+        }
         // It rings off the floor once or twice.
         d.was[i][1] = f + Math.min(v0, 0) * DROP.bounce;
       }

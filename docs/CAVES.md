@@ -328,6 +328,13 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.
+- The guards' halberds (`src/client/sfx/halberd/`, 2026-12-30), dry and heavier than the katana, forged as its sounds are. Each
+  attack is told as it starts by a cue of its own, heard from behind: the thrust's short and rising to one knock, the swing's
+  long and low, the plates knocking after each other; it carries as far as he can come from (`NEARBY`, `presence/data.ts`). The
+  air peaks at the strike, both told by the attack's own ticks (`LEAD`): retuning `ATTACKS` moves them. A blow broken off cuts its
+  sounds. The own wound is heard with the snapshot that brings it, a guard being drawn 0.1 s behind (`BLAMED`); one on another in
+  `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the katana's steel. The fallen halberd knocks when
+  each end meets the floor as drawn (`hearDrops()`, `guards/drop.ts`).
 - No music at all in this level (the user, 2026-12-29), nor the map's in its place: `createDen()` takes the music's bus
   (`Audio.stage()`) and leaves it silent. The menus' theme has a bus of its own and is as in every match.
 

@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { setGuards } from '../guards/state';
 import { SOUND } from '../sfx/sounds';
 import { fended } from './fend';
 
@@ -25,4 +26,20 @@ it('snaps the blade of who guards to its block and rings where he stands, the ow
   expect(to.audio.play.mock.lastCall!.slice(0, 2)).toEqual([SOUND.KATANA_PARRIED, undefined]);
   fended({ t: 'fend', by: 2, who: 1 }, 1, undefined, to);
   expect(to.rd.blocked).toHaveBeenCalledWith(2);
+});
+
+it("rings with the halberd's steel alone when it is a guard's blow", () => {
+  const to = {
+    audio: { play: vi.fn() },
+    body: { parried: vi.fn(), blocked: vi.fn() },
+  };
+  setGuards([2]);
+  fended({ t: 'fend', by: 2, who: 1 }, 1, undefined, to);
+  fended({ t: 'fend', by: 2, who: 1 }, 1, undefined, to);
+  fended({ t: 'fend', by: 2, who: 1, parry: true }, 1, undefined, to);
+  setGuards();
+  const [a, b, parry] = to.audio.play.mock.calls.map(c => c[0]);
+  expect([a, b].sort()).toEqual([SOUND.HALBERD_BLOCK_A, SOUND.HALBERD_BLOCK_B]);
+  expect(parry).toBe(SOUND.HALBERD_PARRIED);
+  expect(to.audio.play).toHaveBeenCalledTimes(3);
 });

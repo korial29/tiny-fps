@@ -3,6 +3,7 @@ import type { ServerText } from '../../shared/protocol/text';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import type { Vec3 } from '../mesh';
 import type { Body } from '../body/types';
+import { isGuard } from '../guards/state';
 import type { Renderer } from '../render/types';
 import { SOUND } from '../sfx/sounds';
 import type { createAudio } from '../sfx/audio';
@@ -24,8 +25,12 @@ export const fended = (
 ): void => {
   const own = m.who === you;
   const met = m.parry ? 'parry' : 'block';
+  // A guard's halberd has its own steel on it, heavier, in place of the katana's (sfx/halberd/).
+  const [parried, stopped] = isGuard(m.by)
+    ? [SOUND.HALBERD_PARRIED, SOUND.HALBERD_BLOCK_A]
+    : [SOUND.KATANA_PARRIED, SOUND.KATANA_BLOCK_A];
   to.audio.play(
-    m.parry ? SOUND.KATANA_PARRIED : SOUND.KATANA_BLOCK_A + (takes++ % 2),
+    m.parry ? parried : stopped + (takes++ % 2),
     own ? undefined : at,
     m.parry ? FEND_DB.parry : FEND_DB.block,
   );

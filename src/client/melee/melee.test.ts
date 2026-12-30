@@ -181,6 +181,26 @@ describe('the feedback of a landed blow', () => {
     expect(played).toEqual([SOUND.SLICE, SOUND.KILL]);
   });
 
+  it("lands a guard's halberd with its own weight, on another alone: the own wound is heard apart", () => {
+    const { played, melee } = setup();
+    const { by, foe } = pair();
+    const guard = { ...by, halberd: true };
+    melee.frame(undefined, [guard, foe], 1 / 60);
+    melee.frame(
+      undefined,
+      [
+        { ...guard, hits: by.hits + 1 },
+        { ...foe, hp: 0, down: 100 },
+      ],
+      1 / 60,
+    );
+    expect(played).toEqual([SOUND.HALBERD_HIT_A]);
+    const own = setup();
+    own.melee.frame(foe, [guard], 1 / 60);
+    own.melee.frame({ ...foe, hp: foe.hp - 2 }, [{ ...guard, hits: by.hits + 1 }], 1 / 60);
+    expect(own.played).toEqual([]);
+  });
+
   it('holds the own striking hand and the victim as drawn for HOLD, the sim untouched (the user, 2026-12-22)', () => {
     const { melee, halts, smote } = setup();
     const { by, foe } = pair();

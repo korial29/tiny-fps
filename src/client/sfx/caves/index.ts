@@ -9,6 +9,7 @@ import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
+import { createHalberds } from '../halberd';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
 import { createSince } from '../../caves/ship/arrival';
@@ -62,6 +63,7 @@ export const createDen = (
   const parts = partsOf({ scenes });
   const beds = createBeds(audio, random);
   const ship = createShip(audio, berth);
+  const halberds = createHalberds(audio, random);
   let on: { kind: string; t: number; stops: (() => void)[]; hush?: () => void } | undefined;
   let diving = false;
   /** The seconds since his side called him to the ship: it comes down by them, as it is drawn. */
@@ -178,6 +180,7 @@ export const createDen = (
       // Fetched and decoded off this thread: minutes before it is said.
       () => void Object.values(parts).forEach(p => p?.said && void audio.load(p.said.sprite)),
       ...CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
+      ...halberds.ahead(),
     ],
     feet: to => feetOn(to, () => own),
     frame(h) {
@@ -192,6 +195,7 @@ export const createDen = (
       const fight = fighting(h, t);
       scene(h);
       warn(h);
+      halberds.frame(h.me, h.others);
       if (!h.film) {
         overhead(h, t);
       }

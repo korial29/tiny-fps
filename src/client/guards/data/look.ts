@@ -9,9 +9,8 @@ import { COLOR as HIS } from '../../dictator/data';
 export const COLOR = {
   gold: HIS.gold,
   sole: HIS.sole,
-  /** The belt's leather, the halberd's shaft. */
+  /** The belt's leather. */
   leather: [0.13, 0.045, 0.025],
-  wood: [0.075, 0.032, 0.022],
   /**
    * The plates: blackened steel, a little blue, "almost black" (the user, 2026-12-30). It was [0.175, 0.181, 0.207],
    * as light as the picture's once drawn; [0.095, 0.098, 0.115] is the step between. Twice `under` at least, or the
@@ -22,8 +21,6 @@ export const COLOR = {
   under: [0.026, 0.026, 0.031],
   /** The slit, the breaths, the inside of a plate, the seams of a sabaton. */
   dark: [0.004, 0.004, 0.005],
-  /** The ground edge of the halberd's blade. */
-  edge: [0.95, 0.72, 0.3],
   /** The cloth and its lining: the picture's violet once drawn, not this value: the light and the palette take it down (2026-12-29). */
   purple: [0.48, 0.19, 0.62],
   lining: [0.175, 0.068, 0.225],

@@ -282,6 +282,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   katana's guard and parry work on both; no charge, chain, special, saber lock nor glory kill.
 - The bots (`src/shared/bot/halberd/`) plant their feet to strike, rest between two attacks, and never start one within `APART` of a
   mate's nor on a man who stumbles.
+- Its look (the user, 2026-12-30): a gunmetal staff with a gold emitter, its edge, point and beak of blood red energy, painted (layer -2).
 - It is drawn by `halberd.ts` in both hands (`poled()` in `attack.ts`); `Runner.pole` tells the attack, how far through it he is
   and when it strikes. How he moves with it (`Runner.bearing`): `bear()` in `bearing.ts` works out once a frame a row of numbers
   (`data/moment.ts`: hips, trunk, head, feet, the leading hand, the shaft's way, the grips, the blade's turn), the living carry

@@ -44,6 +44,10 @@ const cams = {
   // Far enough for the halberd's point.
   gwhole: orbit(7, 24, 25, 1.4, 1.15),
   gwholefront: orbit(7, 24, 0, 1.4, 1.15),
+  // The halberd's head, stood in his left hand: from ahead, from outside, from behind.
+  lhead: { orbit: { ...orbit(2.4, 26, 15, 1.9, 1.85).orbit, aside: -0.45 } },
+  lheadside: { orbit: { ...orbit(2.4, 26, 65, 1.9, 1.85).orbit, aside: -0.2 } },
+  lheadback: { orbit: { ...orbit(2.4, 26, 165, 1.9, 1.85).orbit, aside: 0.45 } },
 };
 const RIFLE = { ammo: -1, rifle: 60, clip: 30, rifled: true };
 export const guard = {

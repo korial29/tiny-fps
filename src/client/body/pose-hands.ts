@@ -174,6 +174,24 @@ export interface HandCtx {
   keyW: number;
 }
 
+/** The right arm of `q` laid `w` of the way (Lift.w) to firing the Hunter's wrist laser, as far as the hand is `free`. */
+const aimLaser = (
+  st: BodyState,
+  q: Pose,
+  s: Solved,
+  eye: Vec3,
+  turn: (v: Vec3) => Vec3,
+  free: number,
+  w: Readonly<Vec3>,
+) =>
+  kit.hunter.aimArm(q, s, eye, turn, st.target, w.map(v => v * free) as Vec3, {
+    phase: st.gait.phase,
+    amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
+    clock: st.clock,
+    since: st.loosed,
+    rocket: st.rocketed,
+  });
+
 /** One arm of the first-person pose: sd is -1 for the left, 1 for the right. */
 export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const { eye, r, q, s, pawed, wf, turn, view, stroke, sw, lock, keep, clear, kq } = c;
@@ -203,9 +221,12 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // The xeno holds both clawed hands up in guard instead, on the floor and in the air, one in each
   // lower corner of the view, open, ready to strike (the user, 2026-12-22; xeno/swipe/guard.ts),
   // bobbing with the stride; a dash, a wall, a slide, the water, a ledge, a feast or a reel take them.
+  // Running, it yields to the bare hands' swing under it (the user, 2026-12-30; xeno/swipe/lope.ts),
+  // through a jump from the run too.
+  const loped = st.xeno ? st.lope.w[(sd + 1) / 2] : 0;
   const guarded = st.xeno ? kit.xeno.guardAt(st.clock, sd, g, k, GUARDED) : undefined;
   if (guarded) {
-    h = mix(h, guarded, 1 - st.w.dash);
+    h = mix(h, guarded, (1 - st.w.dash) * (1 - loped));
   }
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
@@ -219,10 +240,10 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
   // Its wrist and claws keep the guard but where the hand dashes, clings, slides, swims, feasts or reels.
-  const held = guarded
+  const open = guarded
     ? clamp(1 - st.w.dash - toWall - st.w.slide - st.w.swim - st.w.plant - st.w.feast - st.w.stun)
     : 0;
-  st.splay = held;
+  const held = open * (1 - loped);
   // The xeno swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
     ? kit.xeno.swimHand(st.swim, sd)
@@ -272,11 +293,16 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     : raking
       ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_LET), 1))
       : 0;
+  // The strike has its whole set and spread from a run too, where no guard is left.
+  const struck = held + (open - held) * clutch;
+  st.splay = struck;
   // The guard's wrist and claws: the striking hand drops any gesture as fast as it winds up.
   const guardian = guarded
     ? kit.xeno.guardHand(st.clock, sd, ease(st.calm) * (1 - clutch), GUARD_HAND)
     : NO_GUARD;
-  const cock = guardian[0] * held;
+  const cock =
+    guardian[0] * held +
+    (loped ? kit.xeno.flap(st.gait.phase, sd) * open * loped * g * (1 - clutch) : 0);
   const digits = st.digits[(sd + 1) / 2];
   for (let d = 0; d < 5; d++) {
     // Nothing of a digit's own once the claws are spread or strike.
@@ -402,6 +428,11 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ]) {
     curl += (open - curl) * t;
   }
+  if (loped) {
+    // Its swinging claws hang half open, no fist.
+    const rest = clamp(1 - st.w.air - st.w.rise - lp[4] - ld[4]) * open * loped;
+    curl += (kit.xeno.LOPE_CURL[sd > 0 ? 0 : 1] - curl) * rest;
+  }
   // The guard's claws, open, flexing now and then.
   curl += (guardian[2] - curl) * held;
   // Swiping, the claws spread wide up to the strike, then the striking hand's hook in as it tears
@@ -508,7 +539,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // Striking, the hand keeps a set of its own: from the guard's to the strike's (RAKE_TIPS,
   // RAKE_FACE: the claws leading, the palm the way of the strike) and back.
   const aimed = raking ? aim * clutch : 0;
-  const poised = raking ? held : held * (1 - clutch);
+  const poised = raking ? struck : held * (1 - clutch);
   if (poised > ON) {
     // The guard's hand set in the view, whatever the arm's line: the claws ahead and in toward the
     // centre, the palm to the floor (the local x the back's normal,
@@ -583,17 +614,34 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     key = add(posed.pos[J.HAND_L], spin(posed.rot[J.FOREARM_L], FIRE_KEY));
     keyW = reading;
   }
-  const aiming = sd > 0 ? ease(st.raised) * free : 0;
-  if (aiming > ON) {
-    kit.hunter.aimArm(q, s, eye, turn, st.target, aiming, {
+  if (sd > 0) {
+    st.wristMuzzle = undefined;
+  }
+  if (sd > 0 && st.hunter && st.fist.ready > 0) {
+    // His wrist laser in hand: the arm folded, the laser in view (the user, 2026-12-30), a loose fist.
+    const w = kit.hunter.foldOf(st.fist).map(v => v * free) as Vec3;
+    kit.hunter.foldArm(q, s, eye, turn, w, {
       phase: st.gait.phase,
       amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
       clock: st.clock,
-      since: st.loosed,
-      rocket: st.rocketed,
+      seed: st.me?.id ?? 0,
     });
-    // A tight fist, as round the blades' grip.
-    st.curls[1] += (1 - st.curls[1]) * aiming;
+    st.curls[1] += (kit.hunter.FOLD_CURL - st.curls[1]) * clamp(w[2]);
+  }
+  if (sd > 0 && st.repeating) {
+    // Where his wrist laser's muzzle is with the arm up: a first shot leaves from there, the arm
+    // on its way (its frame reads the muzzle before it is posed).
+    const up = { ...q, rot: q.rot.slice() };
+    aimLaser(st, up, s, eye, turn, free, [1, 1, 1]);
+    const posed = solve(up);
+    st.wristMuzzle = c.view(
+      sub(kit.hunter.repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye),
+    );
+  }
+  if (sd > 0 && st.hunter && st.fist.w.some(w => Math.abs(w) > ON)) {
+    aimLaser(st, q, s, eye, turn, free, st.fist.w);
+    // A tight fist, as round the blades' grip; it loosens with the wrist as the arm goes down.
+    st.curls[1] += (1 - st.curls[1]) * clamp(st.fist.w[2]) * free;
   }
   wieldSword(st, {
     sd,

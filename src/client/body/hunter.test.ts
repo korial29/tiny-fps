@@ -47,7 +47,7 @@ it('draws the Hunter model equipment on the first-person rig', () => {
   const plainHands: number[] = [],
     clawedHands: number[] = [];
   const pose = solve(rest());
-  hands(plainHands, pose, 0, [0, 0], [0, 0, 0], HUNTER_HAND);
+  hands(plainHands, pose, 0, [0, 0], [0, 0, 0], HUNTER_HAND, { fit: true });
   hands(clawedHands, pose, 0, [0, 0], HUNTER_HAND, HUNTER_HAND, { claws: 'short' });
   const clawed = clawedHands.length - plainHands.length;
   // Its eight visible parts (the cannon's arm has a knuckle of its own), the wrist blades' housing, the blades sheathed, and the wrist

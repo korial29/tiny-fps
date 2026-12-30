@@ -50,6 +50,8 @@ export const hand = (
   talon = 1,
   /** Only the hand without its claws, or only its claws (Grip's `part`). */
   part?: 'hand' | 'claws',
+  /** The marine's in his own eyes: a fitted glove, its fingers of an even thickness (Grip's `fit`). */
+  fit = false,
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
@@ -59,9 +61,26 @@ export const hand = (
   to &&= to.map(tidy) as Vec3;
   // One of another size is a copy of the one of a man's size grown: the build is nearly all of the cost
   // (4 ms, 2026-12-13), so hers costs next to nothing once his is built.
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${spread} ${hook} ${little} ${kote}`;
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${spread} ${hook} ${little} ${kote} ${+fit}`;
   const make = () =>
-    shape(curl, tint, point, push, to, bare, cup, lite, lights, claws, spread, hook, little, kote);
+    shape(
+      curl,
+      tint,
+      point,
+      push,
+      to,
+      bare,
+      cup,
+      lite,
+      lights,
+      claws,
+      spread,
+      hook,
+      little,
+      kote,
+      undefined,
+      fit,
+    );
   const { v: m, claws: nails } =
     grow === 1
       ? built(key, make)

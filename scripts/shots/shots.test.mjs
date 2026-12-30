@@ -280,10 +280,12 @@ describe('a played move', () => {
     expect(models.map(([name]) => name).sort()).toEqual([
       'astro',
       'hunter',
+      'laser-hunter',
       'marine',
       'ninja',
       'xeno',
       'xeno-hang',
+      'xeno-lope',
     ]);
   });
   it.each(models)("%s: the move yard holds the standing scene's kit flags", (_, target) => {

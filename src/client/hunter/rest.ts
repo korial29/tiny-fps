@@ -46,8 +46,8 @@ export const hunterWristEnds = () =>
   );
 
 /**
- * His blades slid `long` times as far out as in a fight (a glory kill's, glory/steel.ts), over those
- * his arm is sculpted with (model/arms.ts bladeMount()): on his own joints `pos` (hunterPose()).
+ * His blades slid `long` times as far out as in a fight: farther for a glory kill (glory/steel.ts), over
+ * those his arm is sculpted with (model/arms.ts bladeMount()); in, in their place, for the wrist laser: on his own joints `pos` (hunterPose()).
  */
 export const slideBlades = (out: Out, pos: Vec3[], rot: Quat[], lod: number, long: number) => {
   const [q, [x, y, z]] = [rot[J.FOREARM_R], HUNTER_REST[J.FOREARM_R]];

@@ -35,6 +35,8 @@ import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve, turn } fr
 import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
+import { clamp } from '../../shared/maths/clamp';
+import { BLADE_EXTEND } from '../katana/wrist';
 import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched } from './runner';
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
@@ -195,7 +197,8 @@ export const animate = (
       // His hands leave the ready stance to aim, fire or reload.
       const calm = !aiming && !p.reload && !p.swing && !p.charge && r.prog < 0 && r.parry > 0.4;
       r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
-      r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
+      // The wrist laser's arm stays on what he looks at till it is down.
+      r.focus = r.since < AIMING || r.lift?.w[0] ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);
       wardOn(r.ward, p, r.prog, dt);
@@ -204,6 +207,15 @@ export const animate = (
       r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);
       r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked && !empty;
       r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
+      if (look?.role === ROLE.HUNTER) {
+        // The wrist blades slide into the bracer as the laser is chosen and out as it is not (the
+        // user, 2026-12-30), and stay as they are on a dead man.
+        const [was, step] = [r.sheath ?? 0, p.down ? 0 : dt / BLADE_EXTEND];
+        r.sheath = was + clamp(+!!shown.flaked - was, -step, step);
+        // Bumped, he cannot fire: the arm comes down, as a gun does (above).
+        const able = r.repeating && !p.down && !(p.bump && p.stun > 0);
+        r.lift = kit.hunter.lift(r.lift ?? kit.hunter.createLift(), able, r.since, p.shots, dt);
+      }
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm
@@ -576,6 +588,9 @@ export const animate = (
       r.p = { ...p };
     } else {
       const made = createRunner(p, seat, build, look, false, false, deck);
+      made.sheath = +(look?.role === ROLE.HUNTER && !!shown.flaked);
+      // First seen with the laser in hand, his arm is folded already.
+      made.lift = made.sheath ? { ...kit.hunter.createLift(), ready: 1 } : undefined;
       brood.rouse?.(made, p, dt, book);
       giant(made, p, dt);
       machine(made, p, dt);

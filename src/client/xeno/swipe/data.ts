@@ -281,6 +281,18 @@ export const GESTURE_STILL = 0.6;
 export const GESTURE_YIELD = 0.2;
 export const GESTURE_BACK = 0.8;
 /**
+ * Running, the guard yields to the bare hands' swing, the marine's (the user, 2026-12-30: "ne pas garder
+ * les mains à l'écran quand il court, faire comme pour le marine"; lope.ts): from the first pace
+ * (m/s over the floor) to the second. `follow` smooths the pace (1/s), then each hand gives its guard
+ * up, and takes it back, at its own rate (1/s: the right's, the left's), so that they never go as one;
+ * `wound`: back to the guard for a charge, 1/s.
+ */
+export const LOPE = { from: 1.5, to: 5, follow: 14, yield: [9, 7.4], back: [6.2, 5], wound: 14 };
+/** The swinging claws' curl: half open, hanging (the marine's fists 0.75 to 1); the left's a little more. */
+export const LOPE_CURL = [0.42, 0.47];
+/** How much of its stride's lag the wrist flaps, radians, and how far behind the arm it is, turns. */
+export const LOPE_FLAP = [0.2, 0.13];
+/**
  * Moving, the guard bobs with the stride as the hang swung (k: the stride's cosine, + this side's
  * foot ahead), metres at full pace (`g`): up and ahead (y, z) with it, and the hands a little
  * lower and in at speed (GUARD_RUN).

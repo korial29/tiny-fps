@@ -36,6 +36,7 @@ import type { Out } from '../verts';
 import { RAW } from './common';
 import { STUMP_X } from './data/common';
 import { dissolve, driving, fried, streaks } from './grasp';
+import { ease } from '../shape/ease';
 import {
   cannonOf,
   hunterAt,
@@ -545,6 +546,13 @@ export const soldier = (
             }
             continue;
           }
+          if (piece.blades && r.sheath) {
+            // On their way into the bracer or out of it; in it, there is nothing to see.
+            if (r.sheath < 1) {
+              kit.hunter.slideBlades(out, at.pos, at.rot, detail, 1 - 0.92 * ease(r.sheath));
+            }
+            continue;
+          }
           // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripTurns());
           // a knee cap rides on the bent knee.
           const [on, q] =
@@ -599,7 +607,14 @@ export const soldier = (
           );
         }
         if (r.repeating) {
-          const m = kit.hunter.repeaterMuzzle(hand, q, r.laser);
+          const up = r.fired;
+          const [at, by] = up
+            ? [
+                kit.hunter.hunterPose(up[0], up[1], [p.x, p.y, p.z], yaw)[J.HAND_R],
+                up[1][J.FOREARM_R],
+              ]
+            : [hand, q];
+          const m = kit.hunter.repeaterMuzzle(at, by, r.laser);
           r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
         }
       }

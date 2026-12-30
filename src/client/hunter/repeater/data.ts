@@ -68,10 +68,60 @@ export const WRIST: Vec3 = [0.27, -0.2, 0.52];
 export const BACK: Vec3 = [0, 1, 0];
 /** A runner's right wrist then: metres out from the shoulder along the shot, and under it. */
 export const OUT = [0.41, 0.15];
-/** How far a runner's arm is up between two shots: it still swings a little with his stride. */
-export const READY = 0.93;
-/** Seconds the arm takes to come up, or go down. */
+/** Seconds the barrels take to slide out as the laser is chosen, or back in; the arm does not move for it. */
 export const RAISE = 0.2;
+/**
+ * The arm comes up to fire alone (the user, 2026-12-30: "ne pas mettre le poing tendu sans arrêt";
+ * it was up as long as the laser was in hand). Seconds of the rise's exponential (five sixths of the
+ * way on the shot's own frame, there on the third), and of the drop as the laser is put away.
+ */
+export const RISE = { up: 0.009, away: 0.07 };
+/** Seconds after a shot within which it raises the arm: older, it was another weapon's. */
+export const FRESH = 0.1;
+/** Seconds it stays up after the last shot: longer than from one shot to the next with FIRE held (0.12, a rocket's 0.2). */
+export const LINGER = 0.52;
+/** Seconds the shoulder, the elbow and the wrist then take to go down, and how late each starts. */
+export const LOWER = [0.84, 0.77, 0.7];
+export const LOWER_LATE = [0, 0.055, 0.12];
+/** `at` of its time each is down; it swings past its rest, `from` there, `by` of the way up at most, then settles. */
+export const OVER = { at: 0.74, from: 0.5, by: 0.06 };
+/** How much a burst's linger and its lowering go off those times, of them, either way. */
+export const WANDER = 0.12;
+
+/**
+ * Not firing, the arm is held folded, so that he sees he has the laser (the user, 2026-12-30: "voir
+ * son bras droit replié avant de tirer"): the elbow bent, the forearm up across the lower right of
+ * the view, the laser's flank to the eye. `wrist` in the view (right, up, forward), `ahead` the
+ * forearm's way, `back` the back of the hand's, `curl` a loose fist's.
+ */
+export const FOLD = {
+  wrist: [0.31, -0.36, 0.52] as Vec3,
+  ahead: [-0.5, 0.47, 0.66] as Vec3,
+  back: [0, 0.98, -0.16] as Vec3,
+  curl: 0.86,
+};
+/** A runner's, before his ribs: the wrist from the shoulder and the forearm's way (right, up, forward). */
+export const FOLD_SEEN = {
+  wrist: [-0.15, -0.23, 0.27] as Vec3,
+  ahead: [-0.74, 0.24, 0.55] as Vec3,
+};
+/** Seconds the arm takes to fold as the laser is chosen and to leave, and how late in it the elbow and the wrist start. */
+export const FOLDS = { in: 0.42, out: 0.2, late: [0, 0.12, 0.24], over: 4 };
+/** The fold alive: its slow and quick drift (Hz, share), metres it wanders, the forearm's way and the hand's bend (radians). */
+export const FOLD_LIFE = {
+  hz: [0.61, 1.73],
+  mix: 0.45,
+  wrist: [0.012, 0.014, 0.01] as Vec3,
+  ahead: 0.09,
+  hand: [0.16, 0.12],
+};
+/** On the run (a whole stride's size): lower and nearer (metres), and how far the stride sways and bobs it. */
+export const FOLD_RUN = {
+  drop: [0.012, -0.022, -0.01] as Vec3,
+  sway: 0.022,
+  bob: 0.017,
+  turn: 0.1,
+};
 
 /**
  * How a shot throws the own arm: seconds it lasts, metres the wrist goes back and up, and how far the

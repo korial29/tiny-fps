@@ -11,6 +11,7 @@ import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../katana/trail';
 import type { BowView } from '../ninja/view';
+import type { Lift } from '../hunter/repeater/lift';
 import type { Wind } from '../ninja/clock';
 import type { Chain, Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
@@ -19,6 +20,7 @@ import { WIDE } from './data/motion';
 import { kit } from '../classes/kit';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
+import type { Lope } from '../xeno/swipe/lope';
 import type { Swiping } from '../xeno/swipe/swipe';
 import type { Laid } from './types';
 import { stepsOf } from './grip-steps';
@@ -122,6 +124,8 @@ export interface BodyState {
   readonly ward: Ward;
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
   splay: number;
+  /** The xeno's run as its own hands follow it (xeno/swipe/lope.ts): the pace, then how far the left's and the right's guard has yielded to the swing. */
+  readonly lope: Lope;
   /** What each digit of the xeno's own hands adds to its curl, left then right (index to little, the thumb). */
   readonly digits: readonly [number[], number[]];
   /** How still the xeno stands, 0 to 1: its guard's gestures show by it (xeno/swipe/guard.ts). */
@@ -173,9 +177,10 @@ export interface BodyState {
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
   railed: boolean;
-  /** The same of his wrist laser, how far its arm is up (hunter/repeater/view.ts) and its muzzle (view space) as of the last pose(). */
+  /** The same of his wrist laser, how far its barrels are out, how far its arm is up (hunter/repeater/lift.ts) and its muzzle, the arm up (view space), as of the last pose(). */
   repeating: boolean;
   raised: number;
+  readonly fist: Lift;
   wristMuzzle: Vec3 | undefined;
   since: number;
   /** Whether the weapon in hand came to it for the first time (firsts()): only then is it switched on, by hand (the user, 2026-11-09). */
@@ -243,6 +248,7 @@ export const createState = (world?: World): BodyState => {
     flow: createFlow(),
     ward: createWard(0, false, true),
     splay: 0,
+    lope: { to: 0, pace: 0, w: [0, 0] },
     digits: [
       [0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0],
@@ -264,6 +270,7 @@ export const createState = (world?: World): BodyState => {
     cannon: 0,
     railed: false,
     repeating: false,
+    fist: { w: [0, 0, 0], fired: false, ready: 0 },
     raised: 0,
     wristMuzzle: undefined,
     loosed: Infinity,

@@ -24,6 +24,7 @@ import type { Swim } from '../xeno/swim/swim';
 import type { Swiping } from '../xeno/swipe/swipe';
 import type { Gait, Seat } from '../gait/types';
 import type { Ease } from '../hunter/motion';
+import type { Lift } from '../hunter/repeater/lift';
 import type { Piece } from '../ragdoll/limbs';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
@@ -108,8 +109,14 @@ export interface Runner {
   cannon: number;
   /** How far his wrist laser's barrels are slid out, 0 to 1. */
   laser: number;
-  /** The Hunter's wrist laser is in use: his right arm comes up to fire it, the hand empty. */
+  /** The Hunter's wrist laser is in use, the hand empty. */
   repeating?: boolean;
+  /** How far his right arm is up to fire it (hunter/repeater/lift.ts). */
+  lift?: Lift;
+  /** His joints and their turns with that arm wholly up, while it is not: his shots leave from its muzzle. */
+  fired?: [Vec3[], Quat[]];
+  /** How far the Hunter's wrist blades are slid into the bracer, 0 out to 1: in while his wrist laser is chosen. */
+  sheath?: number;
   /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */
   disc: number;
   /** The Hunter's arms: how much he stands at ease and how much they are his own (settle()). */

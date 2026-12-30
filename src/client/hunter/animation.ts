@@ -10,6 +10,7 @@ import { CANNON_HINGE, CANNON_SWING, STRIP, stature } from './constants';
 import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
+import { bladesAt } from '../katana/wrist';
 import { hairOf } from './hair';
 import type { Hair } from './hair';
 import { hingeOf, thighsOf } from './strip';
@@ -131,6 +132,8 @@ export interface HunterPiece {
   cannon: boolean;
   /** The disc on his hip, left out while it is in his hand. */
   disc: boolean;
+  /** The two wrist blades out of their housing, drawn slid in while the wrist laser is chosen (slideBlades()). */
+  blades?: boolean;
   /** A strip under the belt, from its hinge rather than the joint (stripSwing()). */
   strip?: HunterStrip;
   /** A knee cap, on the shin's joint but turned between it and the thigh (kneeCap()). */
@@ -334,6 +337,7 @@ function* rigged(
     const thin = name.startsWith('Temple') || name === 'Rangefinder';
     const gilt = GILT.test(name);
     const bendy = lod > 0 && BENDY.test(name);
+    const steel = name === 'Wrist blade' ? bladesAt(lod) : Infinity;
     // Far, the strips are one with the belt, rigid on the pelvis.
     const strip =
       lod > 0 && name.startsWith(STRIP) ? hingeOf(+name.slice(STRIP.length), v) : undefined;
@@ -414,6 +418,7 @@ function* rigged(
       const cannon = name === 'Shoulder laser';
       const disc = name === 'Flying disc';
       const knee = name.startsWith('Patella');
+      const blades = i >= steel;
       const key =
         joint * 16 +
         +thin +
@@ -423,7 +428,8 @@ function* rigged(
         (strip ? 1000 * (strip.i + 1) : 0) +
         (stub ? 1e5 : 0) +
         (gilt ? 1e6 : 0) +
-        (knee ? 2e6 : 0);
+        (knee ? 2e6 : 0) +
+        (blades ? 4e6 : 0);
       let piece = pieces.get(key);
       if (!piece) {
         pieces.set(
@@ -437,6 +443,7 @@ function* rigged(
             strip,
             ...(gilt && { gilt }),
             ...(knee && { knee }),
+            ...(blades && { blades }),
             vertices: [],
             ...(stub && { stub: [] }),
           }),

@@ -1,7 +1,6 @@
 import { solve, JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
-import { sub } from '../mesh';
 import { cradled, slapped } from './weapons';
 import { swapHand } from './swap-hand';
 import type { Pat } from './left-hand';
@@ -21,7 +20,6 @@ export const finishPose = (
   q: Pose,
   eye: Vec3,
   turn: (v: Vec3) => Vec3,
-  view: (v: Vec3) => Vec3,
   [r, u, f]: [Vec3, Vec3, Vec3],
   pat: Pat,
 ) => {
@@ -112,11 +110,5 @@ export const finishPose = (
     Object.assign(q, st.laid.pose(q));
     st.curls.forEach((c, i) => (st.curls[i] = c + (st.laid!.curls[i] - c) * st.laid!.w));
   }
-  const posed = solve(q);
-  st.wristMuzzle = st.repeating
-    ? view(
-        sub(kit.hunter.repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye),
-      )
-    : undefined;
-  return posed;
+  return solve(q);
 };

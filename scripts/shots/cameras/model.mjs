@@ -69,6 +69,10 @@ export const modelCams = (view = {}, tile = {}) => {
     // The same from straight on his left, level with the hips (a grip at the hip, side on).
     gripside: { orbit: { away: 1.5, fov: 40, deg: 90, eye: 1.1, at: 1.0 } },
     gripr: { orbit: { away: 1.5, fov: 40, deg: -50, eye: 1.5, at: 1.1 } },
+    // The fists' wrists close, from ahead on his left on the left one and on his right on the right
+    // one, held up before him or on a grip (2026-12-30: the wrist's line from the forearm to the hand).
+    wristl: { orbit: { away: 1.5, fov: 17, deg: 50, eye: 1.4, at: 1.05, aside: 0.5 } },
+    wristr: { orbit: { away: 1.5, fov: 17, deg: -50, eye: 1.4, at: 1.05, aside: -0.5 } },
     // The draw hand at the cheek, close, from ahead on his right and level with the head: a bow's
     // string and arrow in the fingers at full draw (the ninja's yumi, set charge to draw it).
     drawr: { orbit: { away: 1.3, fov: 34, deg: -60, eye: 1.6, at: 1.5 } },

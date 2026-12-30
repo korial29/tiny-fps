@@ -6,6 +6,7 @@ import type { Vec3 } from '../mesh';
 import { X } from './constants';
 import { FINGER_R, SHELL, STRAP, THICK, WRIST_LIGHTS, tube } from './fingers';
 import type { Ring } from './fingers';
+import { palmAt, palmNormal } from './palm';
 import type { Row } from './palm';
 import { along } from './reach';
 import type { Root } from './weld';
@@ -56,12 +57,14 @@ import {
   STITCH_SQUARE,
   STITCH_W,
   STITCH_Z,
-  STRAP_EDGE,
   STRAP_FROM,
   STRAP_ROUND,
   STRAP_SHADE,
+  STRAP_SINK,
+  STRAP_TIP,
 } from './data/gear';
 import { kit } from '../classes/kit';
+import { cells, mean, quad } from '../shape/emit';
 
 /**
  * The xeno's tendons over the back of its hand, through `put`: each from the wrist straight
@@ -117,13 +120,12 @@ export const sinews = (
 /**
  * A tactical glove's gear, through `put` (the user, 2026-11-09: more detail): a hard shell over the
  * knuckles, a padded plate on the back with its stitching, a strap round the wrist with its buckle,
- * or the marine's lit buttons (`lights`). `PALM` is the palm's rows and `palm` a ring of it; `ink`
+ * or the marine's lit buttons (`lights`). `PALM` is the palm's rows; `ink`
  * sets the colour `put` writes and `lay` its layer.
  */
 export const gear = (
   put: (p: Vec3, n: Vec3) => void,
   PALM: Row[],
-  palm: (row: Row, k?: number) => Ring,
   tint: number[],
   lights: boolean,
   CS: number,
@@ -208,27 +210,31 @@ export const gear = (
     kit.ninja.tekko(put, back, tint, kote, ink, lay);
   }
   ink(() => tint.map(v => v * STRAP_SHADE));
-  const strap = (z: number, k: number) => {
-    const [a, b] = PALM;
-    const t = (z - a[0]) / (b[0] - a[0]);
-    return palm(
-      a.map((v, i) => v + (b[i] - v) * t),
-      k,
+  // On the palm's own skin, the heel of the hand's pad with it, the same way off it all round
+  // (2026-12-30): an ellipse of its own, the pad came out through it and the rest stood in a bead.
+  const [z0, z1] = [PALM[0][0] + STRAP_FROM, PALM[0][0] + STRAP_FROM + STRAP.w];
+  const worn = (z: number, out: number, tip: number) =>
+    Array.from({ length: CS + 1 }, (_, i): [Vec3, Vec3] => {
+      const a = ((i % CS) * TAU) / CS;
+      const n = palmNormal(PALM, a, z);
+      return [along(palmAt(PALM, a, z), n, out), unit([n[0], n[1], n[2] + tip])];
+    });
+  const rows = [
+    worn(z0, -STRAP_SINK, -STRAP_TIP),
+    worn(z0 + STRAP_ROUND, STRAP.out, 0),
+    worn(z1 - STRAP_ROUND, STRAP.out, 0),
+    worn(z1, -STRAP_SINK, STRAP_TIP),
+  ];
+  cells(rows.length - 1, CS, q => {
+    const at = q.map(([r, i]) => rows[r][i]);
+    quad(
+      at.map(v => v[0]),
+      mean(at.map(v => v[1])),
+      k => put(...at[k]),
     );
-  };
-  const [z0, z1, k] = [PALM[0][0] + STRAP_FROM, PALM[0][0] + STRAP_FROM + STRAP.w, STRAP.k];
-  tube(
-    [
-      strap(z0, STRAP_EDGE),
-      strap(z0 + STRAP_ROUND, k),
-      strap(z1 - STRAP_ROUND, k),
-      strap(z1, STRAP_EDGE),
-    ],
-    CS,
-    put,
-  );
+  });
   const zb = (z0 + z1) / 2;
-  const yb = strap(zb, k)[0][1] + strap(zb, k)[2][1];
+  const yb = palmAt(PALM, TAU / 4, zb)[1] + STRAP.out;
   /** A small block on the strap's back, `x` across, `w` and `d` its half sizes, `h` high. */
   const block = (x: number, w: number, d: number, h: number) =>
     tube(

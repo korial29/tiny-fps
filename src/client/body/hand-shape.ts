@@ -3,7 +3,7 @@ import { clamp } from '../../shared/maths/clamp';
 import { MOTTLED, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
+import { CUFF, CUFF_NEAR, CUFF_ROUND, CUFF_SIDES } from '../skin/lofts';
 import { WRIST_X } from '../skin/data/arm';
 
 /** The xeno's cuff, the last ring of its wrist. */
@@ -36,6 +36,7 @@ import {
 } from './fingers';
 import type { Claws, Ring } from './fingers';
 import { PALM_END, palmAt, palmNormal, palmSkin } from './palm';
+import type { Row } from './palm';
 import { fitted } from './fitted';
 import { GRIP_CURL } from './data/fingers';
 import {
@@ -70,6 +71,7 @@ import {
   NAIL_MIX,
   NAIL_PINK,
   PALM_LEAN,
+  PALM_LEAN_MAN,
   PALM_RINGS,
   PALM_RINGS_X,
   PALM_TIP,
@@ -134,6 +136,17 @@ let into = new Float64Array(1 << 17);
 const STILL_PARTS = new Map<string, { v: Float64Array; skin: [Vec3, Vec3][] }>();
 /** Kinds of still parts kept: a key per glove colour, more than any room shows. */
 const STILL_KEPT = 64;
+
+/** The palm's rows, from the cuff of the wrist it is on: the xeno's flat one, the Hunter's round one, a man's. */
+export const palmRows = (claws = false, hunter = false): Row[] => {
+  const cuff = claws ? CUFF_X : hunter ? CUFF_ROUND : CUFF;
+  return [
+    // Its width across the thumb's way, its depth the back's.
+    [WRIST[1] - cuff[0], cuff[1] - WRIST[0], cuff[4], cuff[3]],
+    ...(claws ? PALM_RINGS_X : PALM_RINGS),
+    PALM_TIP,
+  ];
+};
 
 /** hand()'s vertices in the hand's own space: position, normal, colour and layer, ten numbers each. */
 export const shape = (
@@ -280,14 +293,8 @@ export const shape = (
     return skin;
   };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
-  const PALM = [
-    // The xeno's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
-    claws
-      ? [WRIST[1] - CUFF_X[0], CUFF_X[1] - WRIST[0], CUFF_X[4], CUFF_X[3]]
-      : [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
-    ...(claws ? PALM_RINGS_X : PALM_RINGS),
-    PALM_TIP,
-  ];
+  const PALM = palmRows(claws, hunter);
+  const lean = claws || hunter ? PALM_LEAN : PALM_LEAN_MAN;
   const palm = ([z, y, a, b]: number[], k = 1): Ring => [
     [0, y, z],
     [a * k, 0, 0],
@@ -323,14 +330,14 @@ export const shape = (
   const skin = lite
     ? []
     : still(`palm ${claws} ${hunter} ${tint}`, () =>
-        palmSkin(PALM, CS, claws ? toned : put, PALM_LEAN, FLESH_K, tendons),
+        palmSkin(PALM, CS, claws ? toned : put, lean, FLESH_K, tendons),
       );
   if (lite) {
     tube(
       [PALM[0], PALM[2]].map(r => palm(r)),
       CS,
       put,
-      PALM_LEAN,
+      lean,
     );
   }
   // A whole glove (`bare` the glove's own colour, a space suit's) has no nails showing.
@@ -559,7 +566,6 @@ export const shape = (
     gear(
       put,
       PALM,
-      palm,
       tint,
       lights,
       CS,

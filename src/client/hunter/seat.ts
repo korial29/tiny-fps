@@ -1,5 +1,6 @@
-// The Hunter's own hips: he is sculpted on the marine's rest skin, all but the seat.
-import { ARM, LEG, TRUNK, remake } from '../skin/lofts';
+// The Hunter's own hips and wrists: he is sculpted on the marine's rest skin, all but the seat and
+// the round wrists (ARM_ROUND), which hang at the seat's height and come with it.
+import { ARM_ROUND, LEG, TRUNK, remake } from '../skin/lofts';
 import type { Loft, Skin } from '../skin/lofts';
 import { context } from '../skin/shape/context';
 import { lofts } from '../skin/shape/lofts';
@@ -10,7 +11,7 @@ const seat = (L: Loft, by: Record<number, [number, number]>) =>
     const [ahead, deep] = by[y] ?? [z, rz];
     return [y, x, ahead, rx, deep, ...rest];
   });
-const WORN = [seat(TRUNK, TRUNK_SEAT), seat(LEG, LEG_SEAT), ARM];
+const WORN = [seat(TRUNK, TRUNK_SEAT), seat(LEG, LEG_SEAT), ARM_ROUND];
 
 /**
  * The man's skin `s` of the level `lod` on the Hunter's hips (data/seat.ts): the same vertices, those of the

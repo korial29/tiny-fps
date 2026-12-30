@@ -124,6 +124,8 @@ export const PALM_RINGS_X = [
 export const PALM_TIP = [0.104, -0.004, 0, 0];
 /** How far the palm's first ring's normals lean toward the fingers. */
 export const PALM_LEAN = 0.75;
+/** The man's, on his flattened wrist (2026-12-30): what the sleeve's last ring leans, its lid deep in the palm (WRIST_END). */
+export const PALM_LEAN_MAN = 0.28;
 /** How much of a man's flesh the xeno's palm keeps (palmSkin()): a lean hand. */
 export const FLESH_X = 0.5;
 /** The thumb's root on the palm. */

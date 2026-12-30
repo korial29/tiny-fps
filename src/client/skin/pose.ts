@@ -32,13 +32,13 @@ import {
   bell,
   clamp,
 } from './head';
-import { SWING_L, SWING_R } from './lofts';
+import { LOFTS_ROUND, SWING_L, SWING_R } from './lofts';
 import { soft } from './shape/relax';
 import { graft } from '../xeno/graft';
 import { TUBE_BLUE } from '../xeno/data/common';
 import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
-import type { Skin } from './lofts';
+import type { Loft, Skin } from './lofts';
 import { shape } from './shape';
 import { kept, whole } from '../shape/slices';
 import type { Slices } from '../shape/slices';
@@ -210,8 +210,14 @@ const slice = (g: Slices<Skin>, build: number) => {
   }
 };
 
-function* generate(lod: number, build: number, xeno = false, pit = false): Slices<Skin> {
-  const g = shape(lod, xeno, pit);
+function* generate(
+  lod: number,
+  build: number,
+  xeno = false,
+  pit = false,
+  worn?: Loft[],
+): Slices<Skin> {
+  const g = shape(lod, xeno, pit, worn);
   let n = slice(g, build);
   while (!n.done) {
     yield;
@@ -241,6 +247,15 @@ export const bodied = (lod: number, build = 0, pit = false): Slices<Skin> =>
     const { j, w } = yield* generate(lod, build, false, true);
     return { ...(yield* bodied(lod, build)), j, w };
   });
+/**
+ * The man's skin on the round wrist he had until 2026-12-30 (ARM_ROUND): the Hunter's in his own eyes,
+ * whose bracers are fitted on it.
+ */
+export const rounded = (lod: number, build = 0): Skin =>
+  skins[lod + 4 * build + 24] ?? whole(rounding(lod, build));
+/** rounded(), in slices. */
+export const rounding = (lod: number, build = 0): Slices<Skin> =>
+  kept(skins, lod + 4 * build + 24, () => generate(lod, build, false, false, LOFTS_ROUND));
 /**
  * The xeno's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
  * its own skeleton (SKELETON.XENO, retarget()), no face.

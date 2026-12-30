@@ -1,6 +1,6 @@
 import { LIMB } from '../../../shared/types';
 import { KIND } from '../../face/features';
-import type { Skin } from '../lofts';
+import type { Loft, Skin } from '../lofts';
 import { channels } from './channels';
 import { context } from './context';
 import { head } from './head';
@@ -16,10 +16,16 @@ import type { Slices } from '../../shape/slices';
  * one context made here, in this order; the stages that read what an earlier one left take it
  * as an argument (the trunk's rows, the vertices' neighbours). In slices, for one built in a match.
  */
-export function* shape(lod: number, xeno = false, pit = false): Slices<Skin> {
+export function* shape(
+  lod: number,
+  xeno = false,
+  pit = false,
+  /** The man's lofts, other than LOFTS. */
+  worn?: Loft[],
+): Slices<Skin> {
   const s = context(lod, xeno, pit);
   const { v, j, w, t, c, l, g, c2, cm } = s;
-  const trunk = lofts(s);
+  const trunk = lofts(s, worn);
   if (lod != 2 && !xeno) {
     yield;
     yield* head(s, trunk);

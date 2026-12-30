@@ -223,7 +223,7 @@ export const foes = {
 /**
  * The plain of the Dictator's guards (2026-12-30), a target of its own for its bodies: marines stand in the six places of GUARDS
  * (src/shared/caves/places.ts). `first`, his first sight of all six from the gorge; `entry`, where their scene stops him;
- * `east` and `west`, the supplies as seen from the centre; `over`, the whole from above.
+ * `east` and `west`, the supplies as seen from over the chief's head; `over`, the whole from above. `called`: the ship is not down yet.
  */
 export const plain = {
   kind: 'map',
@@ -241,10 +241,10 @@ export const plain = {
   },
   defaults: ['first', 'entry', 'east', 'west', 'over'],
   cams: {
-    first: free([56, 36.6, 52], [89, 36, 52], 60),
-    entry: free([69.6, 36.6, 53], [89, 36, 52]),
-    east: free([89, 36.6, 52], [103, 35, 52], 95),
-    west: free([89, 36.6, 52], [77, 35, 52.5], 95),
-    over: free([89, 70, 80], [89, 35, 54], 60),
+    first: { ...free([56, 36.6, 52], [89, 36, 52], 60), called: {} },
+    entry: { ...free([69.6, 36.6, 53], [89, 36, 52]), called: {} },
+    east: { ...free([89, 37.8, 52], [103, 35, 52], 95), called: {} },
+    west: { ...free([89, 37.8, 52], [77, 35, 52.5], 95), called: {} },
+    over: { ...free([89, 66, 53], [88.9, 35, 52], 70), called: {} },
   },
 };

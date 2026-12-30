@@ -287,6 +287,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
   off the ship and the run to its ramp. An ammunition pack fills all he carries and is back after 22 s, a health pack
   gives `SUPPLY_HEAL` (3) and is back after 35 s (`BACK_IN`). Taken in the player's own step, on the host and in the
   prediction alike; `CavesState.gone` counts each one's ticks, on the wire. A death puts them all back.
+  `npm run shots -- --target caves-plain --pixel` shows the places and the supplies, marines standing in for the guards.
 - Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
   parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
 - His last man down, he comes: `bot/halberd/chief.ts`, a third faster. He follows an attack with a swing or two, or steps out of

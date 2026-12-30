@@ -12,8 +12,12 @@ export const COLOR = {
   /** The belt's leather, the halberd's shaft. */
   leather: [0.13, 0.045, 0.025],
   wood: [0.075, 0.032, 0.022],
-  /** The plates: dark steel, a little blue; as light as the picture's once drawn (sampled, 2026-12-29). */
-  plate: [0.175, 0.181, 0.207],
+  /**
+   * The plates: blackened steel, a little blue, "almost black" (the user, 2026-12-30). It was [0.175, 0.181, 0.207],
+   * as light as the picture's once drawn; [0.095, 0.098, 0.115] is the step between. Twice `under` at least, or the
+   * plates sink into the suit.
+   */
+  plate: [0.056, 0.059, 0.072],
   /** The suit under them, and his gloves. */
   under: [0.026, 0.026, 0.031],
   /** The slit, the breaths, the inside of a plate, the seams of a sabaton. */
@@ -27,20 +31,20 @@ export const COLOR = {
 
 /**
  * How worn his plates are (the user, 2026-12-30: "scratches or something, to be more realistic"), in two strengths
- * to choose from: `scars`, how pale the scratches; `many`, the share of cells (SCARS) that hold one; `wide`, how wide
- * they are to SCARS; `brush` and
- * `cloud`, how far the brushing and the slow stain move the tone; `grime`, how dark the dirt along a trim;
- * `rub`, how pale the patches rubbed beside it; `gilt`, the share of all this the gold takes. The plates' mean
- * stays what it was without (0.3 % on A, 1.5 % on B, on the screen, 2026-12-30).
+ * to choose from: `scars`, how pale the scratches; `pale`, the light a scratch adds to the steel (linear); `many`,
+ * the share of cells (SCARS) that hold one; `wide`, how wide they are to SCARS; `brush` and `cloud`, how far the
+ * brushing and the slow stain move the tone; `grime`, how dark the dirt along a trim;
+ * `rub`, how pale the patches rubbed beside it; `gilt`, the share of all this the gold takes. `pale` and `rub`
+ * were set again for the blackened steel (2026-12-30), for scratches as plain as on the lighter one.
  */
 export const WEARS = {
   discreet: {
-    ...{ scars: 0.75, many: [0.8, 0.5, 0.3], wide: 1, brush: 0.2, cloud: 0.26 },
+    ...{ scars: 0.75, pale: 0.05, many: [0.8, 0.5, 0.3], wide: 1, brush: 0.2, cloud: 0.26 },
     ...{ grime: 0.6, rub: 0.4, gilt: 0.45 },
   },
   marked: {
-    ...{ scars: 1, many: [1, 0.85, 0.5], wide: 1.45, brush: 0.32, cloud: 0.46 },
-    ...{ grime: 0.9, rub: 0.7, gilt: 0.5 },
+    ...{ scars: 1, pale: 0.05, many: [1, 0.85, 0.5], wide: 1.45, brush: 0.32, cloud: 0.46 },
+    ...{ grime: 0.9, rub: 1.3, gilt: 0.5 },
   },
 };
 /** The one he wears: the marked one (the user, 2026-12-30). */

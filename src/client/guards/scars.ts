@@ -41,6 +41,6 @@ float gm=0.,rb=0.;if(kz==1.){float di=(C.w*${f(1 / COLOR.plate[2])}-1.)*${f(1 / 
 gm=(1.-smoothstep(0.,.006+.012*ru,di))*(.45+.55*smoothstep(.3,.6,ru))*min(1.,.008/pz);
 rb=smoothstep(.004,.01,di)*(1.-smoothstep(.014,.034,di))*smoothstep(.45,.65,n3(Rp*vec3(38.,52.,38.)+4.))*min(1.,.012/pz);}
 c*=(1.+kz*(${f(WEAR.brush)}*br+${f(WEAR.cloud)}*cl)+${f(WEAR.rub)}*rb);
-c=mix(c,c*vec3(.42,.36,.3),${f(WEAR.grime)}*gm);c=mix(c,c*2.6+.08,${f(WEAR.scars)}*kz*sk);}
+c=mix(c,c*vec3(.42,.36,.3),${f(WEAR.grime)}*gm);c=mix(c,c*2.6+(kz==1.?${f(WEAR.pale)}:.08),${f(WEAR.scars)}*kz*sk);}
 #endif
 `;

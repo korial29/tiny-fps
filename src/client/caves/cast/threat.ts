@@ -3,6 +3,7 @@
 import { GUARD } from '../../../shared/caves/data';
 import type { Choice, PlayerState } from '../../../shared/types';
 import type { World } from '../../../shared/world';
+import { eyeHeight } from '../../../shared/physics';
 import type { Vec3 } from '../../mesh';
 import { LEVEL, THREAT } from '../../guards/data/threat';
 import { STAND } from '../../guards/data/carry';
@@ -37,12 +38,13 @@ export const seenAt = (t: number): View => {
 
 const LOOKS = new Map(GUARDS.map(id => [id, LOOK]));
 
-/** The guards of `book` at `t`, `dt` seconds on: their ways, and what each does with his halberd as he stops. */
+/** The guards of `book` at `t`, `dt` seconds on: their ways, what each does with his halberd as he stops, and their eyes on `him`. */
 export const threaten = (
   book: Map<number, Runner>,
   t: number,
   dt: number,
   world?: World,
+  him?: Vec3,
 ): PlayerState[] => {
   const men = GUARDS.map((_, i) => guardAt(i, t));
   men.forEach(({ id }, i) => {
@@ -52,6 +54,9 @@ export const threaten = (
     }
   });
   arms.animate(book, men, dt, world, undefined, [], undefined, LOOKS);
+  for (const { id } of men) {
+    book.get(id)!.watch = him;
+  }
   return men;
 };
 
@@ -59,12 +64,17 @@ export const createThreat = (world: World): Act => {
   castKin(KIN);
   setChief(GUARDS[0]);
   const book = new Map<number, Runner>();
+  let his: Vec3 | undefined;
   return {
     view: seenAt,
     // He stands where he came in, seen from behind the chief.
-    self: (t, me) => (t >= FACED ? me : undefined),
+    self(t, me) {
+      his = [me.x, me.y + eyeHeight(me), me.z];
+      return t >= FACED ? me : undefined;
+    },
     draw({ v, pieces, eye, t, dt }) {
-      const men = threaten(book, t, dt, world);
+      // They look into the camera, which is in his place until he is seen himself (the user, 2026-12-30: "he must look at us").
+      const men = threaten(book, t, dt, world, t < FACED ? seenAt(t).at : his);
       for (const p of men) {
         const d = Math.hypot(...([p.x - eye[0], p.y - eye[1], p.z - eye[2]] as Vec3));
         arms.soldier(v, book.get(p.id)!, RGB, d < CLOSE ? 3 : +(d < NEAR), false, false, pieces);

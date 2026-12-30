@@ -11,7 +11,7 @@ import { reach } from '../body/reach';
 import { poleWithin } from '../body/wrist';
 import { dist, inv } from '../body/constants';
 import { cavesKit } from '../caves/kit';
-import { attackOn } from '../guards/attack';
+import { attackOn, poled } from '../guards/attack';
 import { hinged, rotate } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
@@ -158,7 +158,8 @@ export const animate = (
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
       const played = seen.deed?.on || (seen.giant && seen.giant.scene !== ACT.FIGHT);
-      seen.watch = struck ? head : eating || played ? undefined : w?.at;
+      // A guard's stay on the one he aims at, never on his own men (guards/move.ts).
+      seen.watch = struck ? head : eating || played || poled(p) ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;

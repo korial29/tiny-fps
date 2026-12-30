@@ -6,7 +6,9 @@ import type { CavesState, CavesWire } from '../../shared/caves/state';
 import { frozen } from '../../shared/caves/state';
 import type { SceneDef } from '../../shared/caves/types';
 import { TICK_HZ } from '../../shared/constants/core';
-import { KEY } from '../../shared/types';
+import { floorAt } from '../../shared/physics/collision';
+import { KEY, MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
@@ -42,6 +44,16 @@ const [FOLLOW, OFF] = [4, 0.3];
 const LENS = 3;
 
 const NONE: readonly Light[] = [];
+
+/**
+ * Him in a cinematic, which stops him in the middle of a stride, a leap or a dash: standing on the floor under him, his
+ * weapon in hand (the user, 2026-12-30: no running on the spot while the guards threaten him).
+ */
+const stilled = (me: PlayerState, world: World): PlayerState => ({
+  ...me,
+  ...{ vx: 0, vy: 0, vz: 0, mode: MODE.GROUND, t: 0, dash: 0, tuck: 0, stun: 0, ground: true },
+  y: me.ground ? me.y : floorAt(world, me.x, me.z, me.y),
+});
 
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
@@ -111,7 +123,8 @@ export const createStage = (caves: CavesState): Stage => {
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {
         // Seen from outside, but his own body, which stands under them, still, is not drawn (k) unless the scene plays him.
-        const his = fr.me && act.self?.(t, fr.me);
+        const me = fr.me && stilled(fr.me, world);
+        const his = me && act.self?.(t, me);
         Object.assign(fr, {
           pov: view.at,
           view: view.yaw,
@@ -119,7 +132,7 @@ export const createStage = (caves: CavesState): Stage => {
           third: true,
           k: +!!his,
         });
-        fr.me = his || fr.me;
+        fr.me = his || me;
         fr.spy = undefined;
         gaze = 0;
         fr.lens = { ...fr.lens, roll: view.roll, fov: view.fov };

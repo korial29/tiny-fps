@@ -78,6 +78,7 @@ import {
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
 import { bossOf } from '../../shared/boss/kinds';
+import { GUARD_BAR } from '../hud/boss/data';
 import type { createBossBar } from '../hud/boss/view';
 import type { createBossMusic } from '../sfx/boss/cue';
 import { seenOf } from '../boss/excite';
@@ -242,6 +243,8 @@ export const createNet = (
           id => st.names.get(id) ?? 'a mate',
           !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
         );
+        const captain = s.caves?.chief;
+        bossBar?.alone(captain && { ...GUARD_BAR, hp: captain.hp, of: captain.of });
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         // The one of the caves' brood about to drop on him gathers itself (xeno/hang/).
         setDive(s.caves?.diver ?? -1, s.caves?.dive ?? 0);

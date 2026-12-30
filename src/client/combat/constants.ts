@@ -8,6 +8,9 @@ export const RELOADS = [
   [SOUND.EJECT, SOUND.CLICK],
 ];
 
+/** How fast the rail gun's boot plays: at the 1.4 its press comes sooner by (pressAt()), its last tone would be over 1.2 kHz (the user, 2026-12-30: not far into the highs). */
+export const RAIL_BOOT = 1.25;
+
 /**
  * Seconds the drawn clock stands still at the own gun kill (2026-12-09): the melee's hit-stop
  * (melee/constants.ts STOP), a little over a plain cut's, under a heavy one's.

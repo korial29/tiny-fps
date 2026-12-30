@@ -8,13 +8,13 @@ export const UP_GRIP = [0.447, 0.894];
 /** The rifle's cell: its foot under the body behind the grip, and the way it goes up into it. */
 export const WELL = [-0.13, -0.075];
 export const UP_WELL = [-0.1, 0.995];
-/** The gun's boot `t` seconds after its button is pressed (PRESS): its light up by `lit`, its counter fading in from `from` to `up`, with the BOOT sound's whine, full at its beep (the user, 2026-11-09); the rifle's digits show at `digits`. */
+/** The gun's boot `t` seconds after its button is pressed (PRESS): its light up by `lit`, its counter fading in from `from` to `up`, with the BOOT sound's whine, full at its last tone (the user, 2026-11-09); the rifle's digits show at `digits`. */
 export const GUN_ON = { lit: 0.95, from: 0.05, up: 0.45, digits: 1.05 };
 /**
  * Seconds after a weapon comes to hand, or a swap puts its new battery in, that its button is
  * pressed, by the left index on a gun's left flank, by the right thumb on the katana's grip: it
- * powers on then, light and sound (the user, 2026-11-09). The rail gun's boot plays 1.4 times as
- * fast (combat.ts), so its press comes sooner.
+ * powers on then, light and sound (the user, 2026-11-09). The rail gun's press comes 1.4 times as
+ * soon (pressAt()), its boot's sound a little less faster (RAIL_BOOT, combat/constants.ts).
  */
 export const PRESS = 0.45;
 /** The right thumb's middle joint in a weapon's model space, the hand round its grip. */

@@ -325,8 +325,11 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   begs him to hurry out of there (the user, 2026-12-29): Kokoro's `af_sarah`, which nobody else speaks with, quick, high,
   her voice shaking, gasping between phrases (`panicked()`).
 - The guards' scene, `threat` (the user, 2026-12-29: "a guard threatens us"): their chief says "End of the road, convict. The Dictator
-  wants you dead." from 3.7 s, his face on the screen, to 7.4 s, the same for every faction. Kokoro's `bm_daniel`, which nobody else
-  speaks with, deepened to about 100 Hz, his melody flattened, then a closed steel helm (`scripts/guard.py`). Its sprite
+  wants you dead." from 3.7 s, his face on the screen, to 7.6 s, the same for every faction. A bareheaded man of 55 to 60, cold
+  and slow, as clear as the Terrans' mentor, a villain's voice (the user, 2026-12-30: "not loud enough and odd"): Kokoro's
+  `bm_george` for the timbre, `am_onyx` for the melody, 93 Hz by itself, no pitch processing, no helm (`scripts/guard.py`; two
+  more takes there, `TAKE`, until the user has chosen). At the player's ear he is 4 dB over the mentor in the briefings, 5 dB at
+  1 to 4 kHz, 14 dB over the clearing's wind and insects. Its sprite
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a

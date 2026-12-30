@@ -312,7 +312,8 @@ const LAZY = {
   // the level: 5,997 B and 14,820 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-29 (the
   // budgets may be passed for the caves).
   'threat-opus': 6_400,
-  'threat-mp3': 15_360,
+  // Before, 15,360 B: his voice made anew, 0.18 s longer (the user, 2026-12-30); 15,697 B measured locally, +697 B, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10.
+  'threat-mp3': 16_128,
   // The Hunter's own taunts, the same two ways (voice/hunter-play.ts), loaded once a Hunter is in the
   // roster (24,201 B and 66,451 B measured locally, room left for CI's 300 B;
   // the user agreed about 24 KB and 67 KB, 2026-12-23).

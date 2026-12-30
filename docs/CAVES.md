@@ -197,12 +197,12 @@ As built:
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
   threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (8 s, any
-  key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): three, then two more out of
-  the clefts as those fall, out of his sight (`Ambush.later`). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
+  key skips it; `cast/threat.ts`), then the room's own stand where it left them (`GUARDS` in `places.ts`): their chief and two
+  men, then three more he sends out of the clefts, out of his sight, once those two are down (`Ambush.lots`, `Ambush.later`), then the chief
+  himself ("The chief" below). They are an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
-  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene. Tuned with
-  `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
-- No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
+  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene.
+- No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
   swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
   when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
@@ -263,19 +263,41 @@ As built:
   `npm run shots -- --target caves --pixel --cams evac-terran,evac-krigare,evac-hyoko` shows each from the clearing's entrance; `gorge-in`, `-crest`, `-trunk`,
   `-wide`, `-water`, `-climb`, `-bend`, `-end`, `-open`, `-back`, `-up`, `-over` the gorge, `stage-north`, `stage-south` the clefts.
 
+## The chief (the user, 2026-12-30)
+
+He was "too easy to beat; he should hang back and send his troops, then be the boss to beat last". No text, arrow, health bar nor
+menu tells any of it. His numbers: `CHIEF` and `WATCH` in `src/shared/caves/data.ts`, `BOSS` in `src/shared/bot/halberd/data.ts`.
+
+- He is the first of the guards' ambush (`Ambush.chief`), marked in the roster (`PlayerInfo.chief`): the same man for the host, the page and
+  whoever comes later.
+- While one of his men is up or yet to come (`hangsBack()`, `room/caves/ward.ts`) he keeps to the back of the clearing, facing the player, at
+  the best of the ambush's `posts` (`postFor()`, `room/caves/chief.ts`): far from the player, by a way that does not pass near him. He goes
+  there under an order (`bot/order.ts`). Who comes within his reach takes a blow, then he dashes back and goes on to the next post.
+- Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
+  parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
+- His last man down, he comes: `bot/halberd/chief.ts`. 30 hp (31 is the most the wire holds), a fifth faster. He follows an
+  attack with one swing or two, or steps out of reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
+  he chains by cutting short what follows a strike (`Kit.flow`, `gun/swing.ts`). He follows nobody who stumbles.
+- His blade still turns 85 % of the shots from in front aside while he does not strike: he is hit in his attacks. He takes 0.4 of a gun's
+  harm, 0.9 of a cut's, 4 hp a hit at most. A cut makes him stumble, then not again for `firm` ticks; a parry always does, and cuts take
+  double while it lasts. A glory kill takes 3 hp or less, as on anyone.
+- He has no pose of his own yet for a shot turned aside, for sending his men, nor for walking backwards on his guard.
+- `caves-report` gives the seconds with his men up and with him alone, and the deaths to each (8 seeds a class, `--from 5`): 23 s for the marine, 18 for the
+  ninja, 17 for the Hunter, 1.5, 3.0 and 0.6 deaths a run in all; before, 0.8, 0.9 and 0.5. Tougher, he costs the ninja over 4 deaths a run.
+
 ## The guards' outfit (the user, 2026-12-29)
 
 The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, numbers in `data/`): a closed helm with a
 slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his halberd in hand. It
 takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blockout and the exile's picture (#1225).
 
-- Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
+- Who wears it: `setGuards(ids, leads)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
   role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
-  no skin and nothing on the wire: whoever writes the rules tells the page the ids. His own body in first person is not dressed.
-- Their chief (`setChief(id)`): the same builders with `LOOKS.chief` of `data/look.ts` (wider gold, ridges, a longer
+  no skin and nothing on the wire: the roster's kinds tell the page (`survival/crawler/kin.ts`). His own body in first person is not dressed.
+- Their chief: the same builders with `LOOKS.chief` of `data/look.ts` (wider gold, ridges, a longer
   hemmed cape), and no helmet (the user, 2026-12-30: "we will see his face"): his face, scar, dead eye and long white hair are in
-  `chief/`, numbers in `data/chief.ts`. He is the one who speaks in `threat`, and in the fight the guard who starts where that scene leaves him
-  (`cast/chief.ts`), until he goes down. The page alone knows: no rule marks him.
+  `chief/`, numbers in `data/chief.ts`. He is the one who speaks in `threat`, and in the fight the one the room calls so (`PlayerInfo.chief`), up or
+  lying dead. `setChief(id)` is the shots page's.
 - Their halberd is their only weapon (the user, 2026-12-29), and theirs alone: no rack, no rank. The rules are in
   `src/shared/halberd/`: a guard's `Kit.halberd` makes the katana's code read its two attacks (`ATTACKS`) in place of the cuts.
   FIRE thrusts (strikes at 0.6 s, 3.2 m, 11 degrees each side, 3 hp), FIRE with LEFT or RIGHT swings (0.55 s, 3 m, 75 degrees,
@@ -378,7 +400,8 @@ groves of mushrooms `GROVES`.
 `npm run caves-report -- --roles marine,ninja,hunter --seeds 8 --most 20 --verbose` plays the level from the first second to the
 boarding, on the real room and map: minutes, deaths by part, kills, ammunition, where he got stuck. The seat
 (`test/caves-run.ts`, `test/caves-hands.ts`) sees and strikes as a middling player: 0.35 s to react, an aim that strays,
-180 degrees a second at most, no cheat. Through the drowned tunnel, where the bots have no way, it swims the middle
+180 degrees a second at most, no cheat. He gets out of 7 in 10 of a halberd's blows, goes round
+a guard, and with a katana parries now and then; he shoots and cuts without a pause, never runs for cover, and learns nothing from a death. Through the drowned tunnel, where the bots have no way, it swims the middle
 (`SWUM`). It knows the way, which a newcomer does not: read its minutes as the least the
 level takes. Run it after any change to `places.ts` or to the caps, on 8 seeds a class at least: two seeds of one class
 can be 3 and 12 deaths. The aim (2026-12-29): 1 to 4 deaths, no part above 2. `src/shared/room/caves/run.test.ts` keeps

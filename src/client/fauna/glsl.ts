@@ -48,13 +48,13 @@ export const FAUNA_VERT = vert('');
 /** In a shadow map each stands a little higher: a crab lies lower than the map's bias, and threw none. */
 export const FAUNA_CAST = vert(`P.y+=${f(RAISE)};`);
 
-/** Their pixel: painted, lit, in its shadow, in the haze. Wa: a leaf-thin wing, lit on the side seen. */
+/** Their pixel: painted, lit, in its shadow, in the haze. Its normal may vanish as a wing folds: never divided by zero. Wa: a leaf-thin wing, lit on the side seen. */
 export const faunaFrag = (p: FlatPieces, sight: boolean) => `#version 300 es
 ${sight ? '#define VISION\n' : ''}${p.HEAD}${p.EASE}${p.FY_LAND}
 ${p.SPECS}#ifdef VISION
 ${p.VISION_HEAD}#endif
 void main(){
-float L=-1.,s=0.,g=0.,kb=0.;vec3 c=C.xyw,n=normalize(N),y=vec3(1),V=normalize(E-P);if(Wa>.5&&dot(n,V)<0.)n=-n;vec3 m=n,w=n,sw=y;
+float L=-1.,s=0.,g=0.,kb=0.;vec3 c=C.xyw,n=N/max(length(N),1e-4),y=vec3(1),V=normalize(E-P);if(Wa>.5&&dot(n,V)<0.)n=-n;vec3 m=n,w=n,sw=y;
 ${p.SUN}
 ${p.SHADE}
 ${p.SPEC_OF}

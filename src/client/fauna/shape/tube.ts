@@ -52,8 +52,13 @@ const normals = (rings: Vec3[][]): Vec3[][] =>
         off(before[j], after[j]),
         off(ring[(j + ring.length - 1) % ring.length], ring[(j + 1) % ring.length]),
       );
-      const l = Math.hypot(...n) || 1;
+      const l = Math.hypot(...n);
       const out = off(mid, p);
+      // Where the tube folds flat on itself: straight out of its ring, or up from its very middle.
+      if (l < 1e-9) {
+        const r = Math.hypot(...out);
+        return r ? [out[0] / r, out[1] / r, out[2] / r] : [0, 1, 0];
+      }
       const s = (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? -1 : 1) / l;
       return [n[0] * s, n[1] * s, n[2] * s];
     });
@@ -87,9 +92,15 @@ export const tube = (o: number[], part: number, rings: Pt[][]) => {
 /** A flat face through `ps` round its first point, lit on the side it is seen from. */
 export const fan = (o: number[], part: number, ps: Pt[]) => {
   const flat = (f: (p: Pt) => Vec3): Vec3 => {
-    const n = crossed(off(f(ps[0]), f(ps[1])), off(f(ps[0]), f(ps[2])));
-    const l = Math.hypot(...n) || 1;
-    return [n[0] / l, n[1] / l, n[2] / l];
+    // Of its first real triangle: two of its points may be one, where an edge starts from nothing.
+    for (let i = 1; i + 1 < ps.length; i++) {
+      const n = crossed(off(f(ps[0]), f(ps[i])), off(f(ps[0]), f(ps[i + 1])));
+      const l = Math.hypot(...n);
+      if (l > 1e-9) {
+        return [n[0] / l, n[1] / l, n[2] / l];
+      }
+    }
+    return [0, 1, 0];
   };
   const [n, m] = [flat(p => p.a), flat(p => p.b ?? p.a)];
   for (let i = 1; i + 1 < ps.length; i++) {

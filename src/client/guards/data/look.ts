@@ -90,8 +90,8 @@ export interface Look {
   crest: { high: number; w: number; swell: boolean };
   /** The gold ridges down his plates, the bands on his shoulders, the gold pivots of his visor. */
   rich: boolean;
-  /** The cape's length, how much wider its foot is each side, how far behind him it hangs from, and the width of its gold hem and the tabard's. */
-  cape: { long: number; flare: number; z: number };
+  /** The cape's length, how much wider its foot is each side, and the width of its gold hem and the tabard's. */
+  cape: { long: number; flare: number };
   hem: number;
 }
 export const LOOKS = {
@@ -101,7 +101,7 @@ export const LOOKS = {
     emblem: 1,
     crest: { high: 0.026, w: 0.012, swell: false },
     rich: false,
-    cape: { long: 1.2, flare: 0.22, z: 0.17 },
+    cape: { long: 1.2, flare: 0.225 },
     hem: 0,
   },
   chief: {
@@ -110,7 +110,7 @@ export const LOOKS = {
     emblem: 1.18,
     crest: { high: 0.075, w: 0.014, swell: true },
     rich: true,
-    cape: { long: 1.4, flare: 0.26, z: 0.182 },
+    cape: { long: 1.4, flare: 0.265 },
     hem: 0.018,
   },
 } satisfies Record<string, Look> as Record<Look['key'], Look>;

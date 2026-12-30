@@ -13,6 +13,9 @@ const cams = {
   hother: orbit(8, 34, -90, 1.3, 1),
   hthreeq: orbit(7, 34, -40, 1.5, 1.05),
   hback: orbit(6.5, 34, 160, 1.7, 1.05),
+  // His cape under his shoulders' plates, from behind on each side.
+  hcape: orbit(3, 36, 150, 1.9, 1.2),
+  hcaper: orbit(3, 36, -150, 1.9, 1.2),
   // From over him: how far it goes round.
   hover: orbit(3, 50, 0, 7, 0.6),
   // His hands on the shaft, from ahead on each side.

@@ -9,7 +9,7 @@ export type Limb = readonly [a: number, b: number, ra: number, rb: number];
 /**
  * A cloth hung on a joint (cloth.ts), by its side away from the body: `way` 1 behind him, -1 ahead.
  * Its top edge at rest: height, half across, how far behind (or ahead) at its middle, and how much
- * nearer at its ends; its length; how much wider its foot is each side; its folds (how many, how
+ * nearer at its ends, or a yoke; its length; how much wider its foot is each side; its folds (how many, how
  * deep, a flutter in a run); its cells close up; how far it streams for a metre a second.
  */
 export interface Hung {
@@ -19,8 +19,8 @@ export interface Hung {
   half: number;
   z: number;
   curl: number;
-  /** How much its ends rise over its middle. */
-  rise: number;
+  /** What of it is laid on the plates, not hung: its rows down from its top edge, each its height, half across, how far behind at its middle and at its ends. */
+  yoke?: readonly (readonly [y: number, half: number, middle: number, end: number])[];
   long: number;
   flare: number;
   folds: number;
@@ -45,22 +45,30 @@ const legs = (thigh: number, knee: number): Limb[] => [
   [J.FOOT_L, J.TOE_L, 0.118, 0.1],
 ];
 
-/** The cape, from the shoulders to the calves: from the scarf at its middle, over the collars of the pauldrons at its ends. */
+/**
+ * The cape, from the shoulders to the calves. Its yoke (the user, 2026-12-30: the cape tucked under the pauldrons) comes from inside
+ * the scarf at its middle and from under the pauldrons at its ends: over the back, and within 0.138 m of the shoulder,
+ * a dome's inside, as low as a dome comes when the arm it rides on is raised ahead. From its last row on it hangs.
+ */
 const CAPE: Hung = {
   joint: J.CHEST,
   way: 1,
   y: 1.5,
-  half: 0.19,
-  z: 0.17,
-  curl: -0.028,
-  rise: 0.012,
+  half: 0.185,
+  z: 0.125,
+  curl: 0.033,
+  yoke: [
+    [1.5, 0.17, 0.125, 0.092],
+    [1.455, 0.178, 0.152, 0.112],
+    [1.385, 0.185, 0.17, 0.1],
+  ],
   long: 1.2,
-  flare: 0.22,
+  flare: 0.225,
   folds: 6,
   deep: 0.04,
   flutter: 0.03,
   hem: 0,
-  cells: [13, 11],
+  cells: [13, 12],
   drag: 0.075,
   bent: 0,
   limbs: [
@@ -83,7 +91,6 @@ const TABARD: Hung = {
   half: 0.075,
   z: 0.18,
   curl: 0.012,
-  rise: 0,
   long: 0.7,
   flare: 0.035,
   folds: 3,
@@ -115,4 +122,7 @@ export const FOLLOW = {
   shade: 0.55,
   floor: 0.012,
   gap: 0.006,
+  /** The most a yoke's end goes ahead with a shoulder, and how far inwards for each metre more. */
+  ahead: 0.02,
+  inwards: 0.56,
 };

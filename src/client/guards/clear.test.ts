@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { cavesKit, loadCavesKit } from '../caves/kit';
-import { STRIDE, cross, unit } from '../mesh';
+import { STRIDE, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { GUARD_MOVES } from '../pose/report/guard';
 import { load, replay } from '../pose/report/run';
@@ -46,8 +46,15 @@ const solids = (r: Runner, s: Solved): Map<string, number[][]> => {
   return all;
 };
 
-/** How far a vertex of `parts` comes through the cloth `H`, metres, and whose. */
-const through = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, number[][]>) => {
+/** How far a vertex of `parts` comes through the cloth `H`, metres, and whose; or, `over` it as they should be, the cloth through them. */
+const through = (
+  H: Hung,
+  r: Runner,
+  s: Solved,
+  floor: number,
+  parts: Map<string, number[][]>,
+  over = false,
+) => {
   const n = cellsAt(H, 3);
   const P = Float64Array.from(hang(H, s, streamOf(r), r.t, floor, n));
   const b = away(H, s);
@@ -74,11 +81,69 @@ const through = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string
             }
             const l = ((u - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (w - A[1])) / e;
             const m = ((B[0] - A[0]) * (w - A[1]) - (u - A[0]) * (B[1] - A[1])) / e;
-            const deep = d - (A[2] + l * (B[2] - A[2]) + m * (C[2] - A[2]));
+            const deep = (d - (A[2] + l * (B[2] - A[2]) + m * (C[2] - A[2]))) * (over ? -1 : 1);
             if (l >= 0 && m >= 0 && l + m <= 1 && deep > worst[0]) {
               worst = [deep, key];
             }
           }
+        }
+      }
+    }
+  }
+  return worst;
+};
+
+/** How deep an edge from `p` to `q` goes through the triangle `t`, by the end of it nearer to that: 0 for none. */
+const pierced = (p: Vec3, q: Vec3, [a, b, c]: Vec3[]): number => {
+  const [e, f] = [sub(b, a), sub(c, a)];
+  const n = cross(e, f);
+  const l = Math.hypot(...n);
+  const [s, t] = [dot(n, sub(p, a)), dot(n, sub(q, a))];
+  if (l < 1e-9 || s * t >= 0) {
+    return 0;
+  }
+  const h = sub(mix(p, q, s / (s - t)), a);
+  const [u, v] = [dot(cross(h, f), n) / (l * l), dot(cross(e, h), n) / (l * l)];
+  return u >= 0 && v >= 0 && u + v <= 1 ? Math.min(Math.abs(s), Math.abs(t)) / l : 0;
+};
+
+/** What the cape comes out from under: the scarf, and the pauldrons; it lies on or in their lames, and cuts none. */
+const OVER = /pauldron|lame|scarf/;
+/** How deep the cloth `H` cuts one of those `parts`, metres, and which. */
+const cuts = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, number[][]>) => {
+  const n = cellsAt(H, 3);
+  const P = hang(H, s, streamOf(r), r.t, floor, n);
+  const g = Array.from({ length: P.length / 3 }, (_, k) => [...P.slice(k * 3, k * 3 + 3)] as Vec3);
+  const row = n[0] + 1;
+  const sheet: Vec3[][] = [];
+  // Its upper half alone: no plate of a shoulder comes lower.
+  for (let j = 0; j < n[1] / 2; j++) {
+    for (let i = 0; i < n[0]; i++) {
+      const k = j * row + i;
+      sheet.push([g[k], g[k + row], g[k + row + 1]], [g[k], g[k + row + 1], g[k + 1]]);
+    }
+  }
+  const sides = (t: Vec3[]) => t.map((p, k) => [p, t[(k + 1) % 3]] as const);
+  let worst: [depth: number, key: string] = [0, ''];
+  for (const [key, points] of parts) {
+    for (let k = 0; /lame/.test(key) && k < points.length; k += 3) {
+      const plate = points.slice(k, k + 3) as Vec3[];
+      for (const c of sheet) {
+        if (
+          [0, 1, 2].some(
+            d =>
+              Math.min(...plate.map(p => p[d])) > Math.max(...c.map(p => p[d])) ||
+              Math.max(...plate.map(p => p[d])) < Math.min(...c.map(p => p[d])),
+          )
+        ) {
+          continue;
+        }
+        const deep = Math.max(
+          ...sides(c).map(([p, q]) => pierced(p, q, plate)),
+          ...sides(plate).map(([p, q]) => pierced(p, q, c)),
+        );
+        if (deep > worst[0]) {
+          worst = [deep, key];
         }
       }
     }
@@ -122,10 +187,26 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
         ),
     );
     for (const [name, H, of] of [
-      ['cape', cape, parts],
+      ['cape', cape, new Map([...parts].filter(([k]) => !OVER.test(k)))],
       ['tabard', tabard, legs],
     ] as const) {
       const got = through(H, r, s, floor, of);
+      worst[name] = !worst[name] || got[0] > worst[name][0] ? got : worst[name];
+    }
+    const b = away(cape, s);
+    // The back of each pauldron, which the cape must not come over: well behind its shoulder.
+    const backs = new Map(
+      [...parts]
+        .filter(([k]) => /pauldron/.test(k))
+        .map(([k, v]) => {
+          const o = s.pos[/R /.test(k) ? J.ARM_R : J.ARM_L];
+          return [k, v.filter(q => dot(sub(q as Vec3, o), b) > 0.09)];
+        }),
+    );
+    for (const [name, got] of [
+      ['tucked', through(cape, r, s, floor, backs, true)],
+      ['lames', cuts(cape, r, s, floor, parts)],
+    ] as const) {
       worst[name] = !worst[name] || got[0] > worst[name][0] ? got : worst[name];
     }
   };
@@ -134,7 +215,8 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
       console.log(expect.getState().currentTestName, JSON.stringify(worst));
     }
     for (const [name, [deep, by]] of Object.entries(worst)) {
-      expect(deep, `${name}: ${by}`).toBeLessThan(most);
+      // Under a pauldron's rim in a crouch, by its collar's lip: 16 mm.
+      expect(deep, `${name}: ${by}`).toBeLessThan(name === 'tucked' ? Math.max(most, 0.02) : most);
     }
   };
 

@@ -45,9 +45,8 @@ const STATION: Air = { power: 0.014, most: 0.15, ring: 5, reach: 40 };
 const GORGE: Air = {
   ...{ power: 0.5, most: 0.26, ring: 2.4, reach: 40, between: true },
   box: [
-    // Nothing outdoors yet: an empty box.
-    [0, 0, 0],
-    [0, 0, 0],
+    [26, 33.4, 30],
+    [115, 90, 77],
   ],
 };
 /**

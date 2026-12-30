@@ -270,7 +270,7 @@ export const createState = (world?: World): BodyState => {
     cannon: 0,
     railed: false,
     repeating: false,
-    fist: { w: [0, 0, 0], fired: false },
+    fist: { w: [0, 0, 0], fired: false, ready: 0 },
     raised: 0,
     wristMuzzle: undefined,
     loosed: Infinity,

@@ -3,7 +3,7 @@
 // and FIRE goes on top of them. The hunter target's own cameras: never move one, add one.
 import hunter from './hunter.mjs';
 
-const { fplevel, side, threeq, wallside, runr, gripr } = hunter.cams;
+const { fplevel, front, side, threeq, wallside, runr, gripr } = hunter.cams;
 const HELD = [
   ['RAIL', 0, 99],
   ['RIFLE', 0, 99],
@@ -19,7 +19,7 @@ export default {
     keys: HELD,
   },
   cams: {
-    ...{ fplevel, side, threeq, wallside, runr, gripr },
+    ...{ fplevel, front, side, threeq, wallside, runr, gripr },
     // The same eyes and side with one shot at 0.7 s, on a plain run (scenes runshot, runshot3p).
     shotfp: { ...fplevel, then: [0.7, { shots: 1 }] },
     shotside: { ...wallside, then: [0.7, { shots: 1 }] },
@@ -30,6 +30,12 @@ export default {
     burst: {
       ...{ cams: 'fplevel', frames: '170', warmup: '30' },
       keys: 'RAIL:0-99,RIFLE:0-99,FIRE:1-1.6',
+    },
+    // The blades in hand, the laser from 0.3 s in, held folded; FIRE for 0.6 s from 2 s, back to the fold.
+    select: {
+      ...{ cams: 'fplevel', frames: '250', warmup: '30' },
+      set: 'blade:true,wield:true,flaked:false',
+      keys: 'BLADE:0-0.8,RAIL:0.8-99,RIFLE:0.8-99,FIRE:2.5-3.1',
     },
     burst3p: {
       ...{ cams: 'threeq,runr', frames: '170', warmup: '30' },

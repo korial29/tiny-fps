@@ -617,6 +617,17 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   if (sd > 0) {
     st.wristMuzzle = undefined;
   }
+  if (sd > 0 && st.hunter && st.fist.ready > 0) {
+    // His wrist laser in hand: the arm folded, the laser in view (the user, 2026-12-30), a loose fist.
+    const w = kit.hunter.foldOf(st.fist).map(v => v * free) as Vec3;
+    kit.hunter.foldArm(q, s, eye, turn, w, {
+      phase: st.gait.phase,
+      amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
+      clock: st.clock,
+      seed: st.me?.id ?? 0,
+    });
+    st.curls[1] += (kit.hunter.FOLD_CURL - st.curls[1]) * clamp(w[2]);
+  }
   if (sd > 0 && st.repeating) {
     // Where his wrist laser's muzzle is with the arm up: a first shot leaves from there, the arm
     // on its way (its frame reads the muzzle before it is posed).

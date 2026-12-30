@@ -214,13 +214,7 @@ export const animate = (
         r.sheath = was + clamp(+!!shown.flaked - was, -step, step);
         // Bumped, he cannot fire: the arm comes down, as a gun does (above).
         const able = r.repeating && !p.down && !(p.bump && p.stun > 0);
-        r.lift = kit.hunter.lift(
-          r.lift ?? { w: [0, 0, 0], fired: false },
-          able,
-          r.since,
-          p.shots,
-          dt,
-        );
+        r.lift = kit.hunter.lift(r.lift ?? kit.hunter.createLift(), able, r.since, p.shots, dt);
       }
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
@@ -595,6 +589,8 @@ export const animate = (
     } else {
       const made = createRunner(p, seat, build, look, false, false, deck);
       made.sheath = +(look?.role === ROLE.HUNTER && !!shown.flaked);
+      // First seen with the laser in hand, his arm is folded already.
+      made.lift = made.sheath ? { ...kit.hunter.createLift(), ready: 1 } : undefined;
       brood.rouse?.(made, p, dt, book);
       giant(made, p, dt);
       machine(made, p, dt);

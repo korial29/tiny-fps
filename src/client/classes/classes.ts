@@ -86,8 +86,15 @@ import {
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
-import { lift } from '../hunter/repeater/lift';
-import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
+import { FOLD } from '../hunter/repeater/data';
+import { createLift, foldOf, lift } from '../hunter/repeater/lift';
+import {
+  aimArm,
+  aimRunner,
+  foldArm,
+  foldRunner,
+  raise as raiseLaser,
+} from '../hunter/repeater/view';
 import { absOf } from '../xeno/abs';
 import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
@@ -292,6 +299,11 @@ export const classes = {
     lift,
     aimArm,
     aimRunner,
+    foldArm,
+    foldRunner,
+    foldOf,
+    createLift,
+    FOLD_CURL: FOLD.curl,
     blendHunter,
     folded,
     handsFree,

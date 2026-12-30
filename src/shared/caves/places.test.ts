@@ -101,10 +101,13 @@ describe('the caves: the places', () => {
   });
 
   it('puts each lair on what it says', () => {
-    for (const { lairs } of ambushes) {
+    for (const { lairs, kind } of ambushes) {
       for (const { at, on, yaw } of lairs) {
         const [x, y, z] = at;
-        if (on === 'floor') {
+        if (on === 'floor' && kind === 'guard') {
+          // Before the ship is there, whose nose comes down over one's place.
+          expect(spanAt(x, y, z)?.[0], `${at}`).toBe(y);
+        } else if (on === 'floor') {
           stands(at);
         } else if (on === 'ceiling') {
           expect(spanAt(x, y - 1, z)?.[1], `${at}`).toBe(y);
@@ -116,6 +119,22 @@ describe('the caves: the places', () => {
         }
       }
     }
+  });
+
+  it('has the six guards on their feet before he sees any, all in his sight from the gorge’s last bend on', () => {
+    const { on, lairs } = ambushes.at(-1)!;
+    const sees = ({ at: [x, y, z] }: { at: Vec3 }, to: readonly number[]) =>
+      [0.3, 1, 1.7].some(h => !hidden(w, [x, y + 1.6, z], [to[0], to[1] + h, to[2]]));
+    const seen = WAY.map(p => lairs.filter(l => sees(p, l.at)).length);
+    const [first, all] = [seen.findIndex(n => n > 0), seen.findIndex(n => n === 6)];
+    // Two seconds of his sprint at least before the first is in view.
+    expect(entry(on)).toBeGreaterThan(0);
+    expect(WAY[first].run - WAY[entry(on)].run).toBeGreaterThan(17);
+    // And from the respawn of their scene too.
+    const { back } = CAVES_PLACES.scenes.find(s => s.kind === 'threat')!;
+    expect(inside(on, back!)).toBe(true);
+    expect(lairs.some(l => sees({ at: at3(back!) }, l.at))).toBe(false);
+    expect(Math.hypot(...lairs[0].at.map((v, k) => v - WAY[all].at[k]))).toBeGreaterThan(24);
   });
 
   it('shows no lair from where he steps into its zone, nor puts one behind him', () => {

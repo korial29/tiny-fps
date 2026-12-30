@@ -231,7 +231,7 @@ export class BotCombat extends BotMove {
 
   /** Whether it sees all round, not only ahead of its look: the Dictator does (bot/boss/). */
   protected allRound(s: Sight): boolean {
-    return !!s.chief;
+    return !!s.chief || !!s.stands;
   }
 
   /**
@@ -296,7 +296,7 @@ export class BotCombat extends BotMove {
     }
     const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
     const { arm = calm(s.kit, p) } = this;
-    const range = s.chief ? CHIEF_SEES : sightOf(s.kit, p);
+    const range = s.chief || s.stands ? CHIEF_SEES : sightOf(s.kit, p);
     const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
     // Escort's VIP, ours or theirs, while he is up.
     const vip = s.vip && others.find(o => o.id === s.vip!.id && !o.state.down);
@@ -349,8 +349,11 @@ export class BotCombat extends BotMove {
                 : d) +
         // Under orders a foe on foot first, then who rides a vehicle (tactics/vehicles/, 2026-12-22).
         (s.order && q.mode === MODE.RIDE && o.id !== s.order.foe ? RIDER_LAST : 0);
-      // The guards' chief who hangs back keeps his face to him from behind a rock too.
-      if (score < best && (s.chief?.held || !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z]))) {
+      // The guards' chief who hangs back, and his men by him, keep their face to him from behind a rock too.
+      if (
+        score < best &&
+        (s.chief?.held || s.stands || !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z]))
+      ) {
         [foe, best] = [o, score];
       }
     }
@@ -432,6 +435,9 @@ export class BotCombat extends BotMove {
     if (foe.id === carrier && d < TACKLE && p.ground && !(p.held & DASH)) {
       return { keys: FORWARD | DASH };
     }
+    if (s.stands) {
+      return { keys: 0, alone: true };
+    }
     if (blade && s.kit?.halberd) {
       const way = toward(p.x, p.z, q.x, q.z);
       const seen = this.ticks - this.since > this.persona.react;
@@ -443,11 +449,18 @@ export class BotCombat extends BotMove {
       const clear = (back: boolean) => goes(back ? norm(way + Math.PI) : way, back ? ASIDE : d - 1);
       const rnd = () => this.rnd();
       const { held } = s.chief ?? {};
+      // Sent to his place, not after a man (room/caves/chief.ts).
+      const home = !!s.order && s.order.foe === undefined;
       const { hp, flow = Infinity } = s.kit;
       const keys =
         held === undefined
           ? this.pole.keys(me, q, others, near, clear, rnd)
-          : this.captain.keys(me, q, others, near, clear, rnd, { held, low: p.hp <= hp / 2, flow });
+          : this.captain.keys(me, q, others, near, clear, rnd, {
+              held,
+              home,
+              low: p.hp <= hp / 2,
+              flow,
+            });
       // The chief goes by his path as he walks, without a fighter's leaps and steps aside.
       return keys === undefined ? { keys: 0, paces: !!s.chief } : { keys, alone: true };
     }

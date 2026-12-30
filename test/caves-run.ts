@@ -277,7 +277,8 @@ export const playCaves = (
     const idle = ((t < look || t < fought + BREATH) && hands.foe < 0 && p.ground && t > 0) || waits;
     [yaw, pitch] = idle ? [yaw, 0] : [i.yaw, i.pitch];
     let keys = idle ? 0 : i.keys;
-    if (idle || hands.foe >= 0 || flat(p.x, p.z, ...stood) > 1) {
+    // A foe in sight does not excuse one who stays where he is on his way to a pack: one Hunter pushed at a rock for 8 min (2026-12-30).
+    if (idle || (hands.foe >= 0 && !hands.errand) || flat(p.x, p.z, ...stood) > 1) {
       [stood, stoodAt] = [[p.x, p.z], t];
     } else if (t - stoodAt > BALK.after) {
       if ((t - stoodAt - BALK.after) % BALK.each === 1) {

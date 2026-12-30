@@ -14,6 +14,15 @@ import { unmask } from '../../survival/crawler/zombie';
 import type { Player } from '../shared';
 import { settle, waiting } from './lairs';
 
+/** Out of the room with them. */
+export const dismiss = (room: Room, out: readonly Player[]): void => {
+  for (const p of out) {
+    room.peers.delete(p.conn);
+    room.ctf.leave(p.info.id);
+    room.freed.add(p.info.id);
+  }
+};
+
 export const broodOf = (room: Room): Player[] =>
   room.players().filter(p => p.bot && p.info.team === XENOS);
 
@@ -24,7 +33,7 @@ const kindOf = ({ info }: Player): Ambush['kind'] =>
   isCrawler(info) ? 'crawler' : isZombie(info) ? 'zombie' : isGuard(info) ? 'guard' : 'xeno';
 
 /** Whether one more of `kind` may go after him: under BROOD_UP out of their lairs, and his class's AT_ONCE of it. */
-export const spare = (room: Room, kind: Ambush['kind']): boolean => {
+export const spare = (room: Room, kind: Exclude<Ambush['kind'], 'guard'>): boolean => {
   const up = broodOf(room).filter(p => alive(p) && !waiting(room, p));
   const [man] = room.humans();
   const most = AT_ONCE[man ? classOf(room.kit(man)) : 'marine'][kind];

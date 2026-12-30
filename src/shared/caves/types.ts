@@ -51,12 +51,10 @@ export interface Ambush {
   count: number;
   every: number;
   lairs: Lair[];
-  /** Where those come in who were not there at its start, out of his sight: the lairs without it. */
-  later?: Lair[];
-  /** The first of them is their chief, who hangs back behind the others and fights last (PlayerInfo.chief, room/caves/chief.ts). */
+  /** The first of them is their chief, who holds his place while one of the others stands and fights last (PlayerInfo.chief, room/caves/chief.ts). */
   chief?: true;
-  /** How many come at once, of `count`, each lot once those of the last are down, but for the chief. Absent: as many as the room has a place for. */
-  lots?: number[];
+  /** The guards alone, who are all there from the start (room/caves/guards.ts): how many of the chief's men attack first. Absent: all. */
+  first?: number;
   /** The ground they fight on and do not leave, their chief at its centre: what is done to them from outside does nothing (room/caves/ward.ts). */
   arena?: Arena;
 }

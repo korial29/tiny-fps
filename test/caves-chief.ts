@@ -5,25 +5,23 @@ import type { Room } from '../src/shared/room';
 import type { Player } from '../src/shared/room/shared';
 import { isGuard } from '../src/shared/survival/crawler/kits';
 import type { PlayerState } from '../src/shared/types';
-import { ambush, caves, walk } from './caves';
+import { act, ambush, caves, walk } from './caves';
 
 const at = (x: number, z: number): Lair => ({ at: [x, 1, z], yaw: 0, on: 'floor' });
 /** The ground they keep to in the small caves, its centre their chief's. */
 export const arena: Arena = { at: [0, 1, -8], r: [44, 41] };
-/** The three of the first lot north of him, their chief in the middle; `men` come with him, the rest later. */
-export const clearing = (role: number = ROLE.MARINE, lots = [3, 3]) => {
-  const count = lots.reduce((a, b) => a + b, 0);
+/** Their chief at its centre, `men` round him, the first two of whom attack first. */
+export const clearing = (role: number = ROLE.MARINE, men = 5) => {
   const all = caves(
     {
       ambushes: [
         ambush({
           on: { min: [-50, 0, -50], max: [50, 5, 50] },
           kind: 'guard',
-          count,
+          count: men + 1,
           chief: true,
-          lots,
-          lairs: [at(0, 0), at(8, 0), at(-8, 0)],
-          later: [at(40, 0), at(40, 4), at(40, 8)],
+          first: 2,
+          lairs: [at(0, -8), at(8, -8), at(-8, -8), at(8, -16), at(-8, -16), at(0, -18)],
           arena,
         }),
       ],
@@ -32,6 +30,8 @@ export const clearing = (role: number = ROLE.MARINE, lots = [3, 3]) => {
   );
   // In the first part still: a death there starts it afresh.
   walk(all.room, all.man, 31);
+  // They are in their places, and he on their ground: the fight starts.
+  act(all.room, all.man);
   return all;
 };
 export const guards = (room: Room): Player[] =>
@@ -40,7 +40,7 @@ export const chiefOf = (room: Room): Player => guards(room).find(p => p.info.chi
 export const men = (room: Room): Player[] => guards(room).filter(p => !p.info.chief);
 /** He alone is left. */
 export const alone = (role?: number) => {
-  const all = clearing(role, [1]);
+  const all = clearing(role, 0);
   return { ...all, chief: chiefOf(all.room) };
 };
 export const place = (p: Player, x: number, z: number, yaw = 0) =>

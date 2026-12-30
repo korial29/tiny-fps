@@ -35,14 +35,14 @@ export const APART = 40;
  * than follow. `closes`: as CLOSES.
  */
 export const BOSS = {
-  full: { chain: 0.25, feint: 0.2 },
-  low: { chain: 0.45, feint: 0.3 },
-  third: 0.2,
+  full: { chain: 0.65, feint: 0.2 },
+  low: { chain: 0.85, feint: 0.3 },
+  third: 0.4,
   steps: 16,
-  rest: { held: [150, 60], full: [170, 70], low: [140, 60] },
-  blade: 1.7,
+  rest: { held: [150, 60], full: [60, 40], low: [40, 30] },
+  blade: 1.4,
   reels: 14,
-  follows: 5,
+  follows: 7,
   closes: 0.4,
 } as const;
 /** How far he sees a man, metres, all round him: the whole clearing. */

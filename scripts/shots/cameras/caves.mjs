@@ -219,3 +219,32 @@ export const foes = {
     bed: free([-13.6, 5.6, -11], [-12.4, 1, -25.6], 60),
   },
 };
+
+/**
+ * The plain of the Dictator's guards (2026-12-30), a target of its own for its bodies: marines stand in the six places of GUARDS
+ * (src/shared/caves/places.ts). `first`, his first sight of all six from the gorge; `entry`, where their scene stops him;
+ * `east` and `west`, the supplies as seen from the centre; `over`, the whole from above.
+ */
+export const plain = {
+  kind: 'map',
+  page: {
+    map: 'caves',
+    mode: 'survival',
+    squad: [
+      [89, 35, 52, 1, 94, 0],
+      [85.4, 35, 49, 1, 105, 0],
+      [85.7, 35, 55.4, 1, 84, 0],
+      [89.5, 35, 47.2, 1, 103, 0],
+      [89.8, 35, 56.7, 1, 81, 0],
+      [92.7, 35, 52.7, 1, 92, 0],
+    ],
+  },
+  defaults: ['first', 'entry', 'east', 'west', 'over'],
+  cams: {
+    first: free([56, 36.6, 52], [89, 36, 52], 60),
+    entry: free([69.6, 36.6, 53], [89, 36, 52]),
+    east: free([89, 36.6, 52], [103, 35, 52], 95),
+    west: free([89, 36.6, 52], [77, 35, 52.5], 95),
+    over: free([89, 70, 80], [89, 35, 54], 60),
+  },
+};

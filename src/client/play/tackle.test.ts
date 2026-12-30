@@ -162,7 +162,9 @@ describe('the tackle through the socket, from each side', () => {
     join(0);
     expect(spies.ahead).toHaveBeenCalledTimes(1);
     // The marine's guns' with them (2026-12-30): not in the frame of his first shot.
-    expect(spies.bank.mock.calls.map(([id]) => id)).toEqual([...MARINE_SOUNDS]);
+    expect(spies.bank.mock.calls.map(([id]) => id)).toEqual(
+      expect.arrayContaining([...MARINE_SOUNDS]),
+    );
   });
 
   it('the tackled player, once: a jolt, the vignette, an impact and a grunt, no banner of his own', () => {

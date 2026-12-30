@@ -28,7 +28,6 @@ import { parries, wards } from '../gun/guard';
 import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
-import type { ServerText } from '../protocol/text';
 import { beam } from '../rail';
 import { LINK_HULL, drain, hold } from '../tesla/link';
 import { slashed, struck } from '../rover/hits';
@@ -36,7 +35,7 @@ import { CUT, FALL } from '../types';
 import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
-import { bared, opens, sways, turned } from './caves/ward';
+import { bared, opens, sways, tellFend, turned } from './caves/ward';
 import { headOn } from '../headshot/line';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -94,13 +93,7 @@ const fend = (room: Room, p: Player, foe: Player): boolean => {
     foe.state.vx = Math.fround((dx / d) * GUARD_PUSH);
     foe.state.vz = Math.fround((dz / d) * GUARD_PUSH);
   }
-  const text = JSON.stringify({
-    t: 'fend',
-    by: p.info.id,
-    who: foe.info.id,
-    ...(parry && { parry }),
-  } satisfies ServerText);
-  room.players().forEach(q => q.conn.send(text));
+  tellFend(room, p, foe, parry);
   return true;
 };
 

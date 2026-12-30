@@ -5,6 +5,7 @@ import { TICK_HZ } from '../constants/core';
 import type { ClassKey } from '../rank';
 import { ROLE } from '../kit';
 import type { Kit } from '../kit';
+import { WHIRL } from './chief/data';
 import type { PlayerInfo } from '../types';
 import type { Ambush, Find, SceneDef } from './types';
 
@@ -60,25 +61,25 @@ export const BROOD_HP = 4;
  * The Dictator's guards in the clearing (the user, 2026-12-29: "guards of the Dictator come to kill us"): men of the
  * marines' class with a halberd alone (halberd/; the rifle they had went the same day). Their look goes by KIND.GUARD.
  */
-export const GUARD: { hp: number; name: string } & Pick<PlayerInfo, 'role'> = {
+export const GUARD: { hp: Readonly<Record<ClassKey, number>>; name: string } & Pick<
+  PlayerInfo,
+  'role'
+> = {
   role: ROLE.MARINE,
-  hp: 3,
+  // By the class they are met with (the user, 2026-12-30: "too easy to beat, add hp to them"; 3 before).
+  hp: { marine: 6, ninja: 5, hunter: 6, xeno: 5 },
   name: 'Guard',
 };
 
 /**
  * Their chief (the user, 2026-12-30: he was "too easy to beat; he should hang back and send his troops, then be the boss
- * to beat last"). Tuned by scripts/caves-report.ts, the same day: docs/CAVES.md "The chief".
+ * to beat last"; then "like a boss with a visible health bar in yellow and special attacks": chief/data.ts). Tuned by
+ * scripts/caves-report.ts, the same day: docs/CAVES.md "The chief".
  */
 export const CHIEF = {
-  /** His health: 31 at most on the wire (protocol/encode.ts). */
-  hp: 30,
-  /** The share of the shots from in front that his blade turns aside once he fights too, while he does not strike (Kit.parry): he is hit in his attacks. */
-  parry: 0.85,
-  /** What he takes of a gun's or a blast's harm, and of a cut's. */
-  shots: 0.4,
-  cuts: 0.9,
-  /** What a cut takes from him, times itself, while a parry has him stumble. */
+  /** His health, by the class he is met with, so that he lasts as long for each: 255 at most on the wire (protocol/chief.ts). */
+  hp: { marine: 210, ninja: 75, hunter: 230, xeno: 75 } as Readonly<Record<ClassKey, number>>,
+  /** What a cut takes from him, times itself, while a parry has him stumble or he gets over a special attack. */
   open: 2,
   /** The most one hit takes from him: no charged shot nor cut ends him in one go. */
   most: 4,
@@ -99,12 +100,16 @@ export const CHIEF = {
  */
 export const WATCH = { every: 15, far: 20, wide: 9, way: 0.15, back: 0.5, keep: 5 };
 
-/** The kit of the guards' chief over his men's, whose class's kit is `kit`. */
-export const chiefKit = ({ run, sprint }: Pick<Kit, 'run' | 'sprint'>): Partial<Kit> => ({
-  hp: CHIEF.hp,
-  parry: CHIEF.parry,
-  run: run * CHIEF.pace,
-  sprint: sprint * CHIEF.pace,
+/** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
+export const chiefKit = (
+  { run, sprint }: Pick<Kit, 'run' | 'sprint'>,
+  his: ClassKey,
+  whirling = false,
+): Partial<Kit> => ({
+  hp: CHIEF.hp[his],
+  parry: 0,
+  run: whirling ? WHIRL.pace : run * CHIEF.pace,
+  sprint: whirling ? WHIRL.pace : sprint * CHIEF.pace,
   flow: CHIEF.flow,
 });
 

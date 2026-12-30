@@ -27,9 +27,9 @@ export interface Duel {
   blades: Crescent[];
 }
 
-/** The host's own: the special before, the tick of the next, the last one's end, whether he has struck a plain blow since; his aim, his way, his turn, and until when his whirl spares him. */
+/** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since; his aim, his way, his turn, and until when his whirl spares him. */
 export const noPlan = () => ({
-  ...{ last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false },
+  ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false },
   ...{ aim: 0, way: 0, turned: 0, spared: 0 },
 });
 

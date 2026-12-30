@@ -35,11 +35,11 @@ export const APART = 40;
  * than follow. `closes`: as CLOSES.
  */
 export const BOSS = {
-  full: { chain: 0.35, feint: 0.2 },
-  low: { chain: 0.7, feint: 0.3 },
-  third: 0.3,
+  full: { chain: 0.25, feint: 0.2 },
+  low: { chain: 0.45, feint: 0.3 },
+  third: 0.2,
   steps: 16,
-  rest: { held: [150, 60], full: [64, 30], low: [44, 24] },
+  rest: { held: [150, 60], full: [116, 60], low: [92, 50] },
   shies: 5,
   reels: 14,
   follows: 5,

@@ -1,13 +1,13 @@
 // The chief of the Dictator's guards (docs/CAVES.md "The chief"; the user, 2026-12-30: "he should hang back and send his
 // troops, then be the boss to beat last").
 import { describe, expect, it } from 'vitest';
-import { act, ambush, caves, die, walk } from '../../../../test/caves';
+import { act, die } from '../../../../test/caves';
+import { alone, chiefOf, clearing, gap, guards, men, place } from '../../../../test/caves-chief';
 import { input, peer, roster } from '../../../../test/room';
 import { CHIEF, GUARD } from '../../caves/data';
 import { CAVES } from '../../caves/level';
 import { GLADE } from '../../caves/outside.data';
 import { PART } from '../../caves/types';
-import type { Lair } from '../../caves/types';
 import { CUTS, GUARD_PARRY } from '../../constants/blade';
 import { NADE_HP } from '../../constants/guns';
 import { ATTACK, since } from '../../halberd';
@@ -15,55 +15,11 @@ import { ATTACKS } from '../../halberd/data';
 import { ROLE } from '../../kit';
 import { launch } from '../../plasma';
 import { Room } from '../../room';
-import { isGuard } from '../../survival/crawler/kits';
 import { CUT, KEY, NOBODY } from '../../types';
-import type { PlayerState } from '../../types';
 import { postFor } from './chief';
 import { readyCaves } from './ready';
-import type { Player } from '../shared';
 import { hangsBack } from './ward';
 
-const at = (x: number, z: number): Lair => ({ at: [x, 1, z], yaw: 0, on: 'floor' });
-/** The three of the first lot north of him, their chief in the middle; `men` come with him, the rest later. */
-const clearing = (role: number = ROLE.MARINE, lots = [3, 3]) => {
-  const count = lots.reduce((a, b) => a + b, 0);
-  const all = caves(
-    {
-      ambushes: [
-        ambush({
-          on: { min: [-50, 0, -50], max: [50, 5, 50] },
-          kind: 'guard',
-          count,
-          chief: true,
-          lots,
-          lairs: [at(0, 0), at(8, 0), at(-8, 0)],
-          later: [at(40, 0), at(40, 4), at(40, 8)],
-          posts: [
-            [0, 1, -20],
-            [20, 1, 0],
-            [-20, 1, 0],
-          ],
-        }),
-      ],
-    },
-    role,
-  );
-  // In the first part still: a death there starts it afresh.
-  walk(all.room, all.man, 31);
-  return all;
-};
-const guards = (room: Room): Player[] =>
-  room.players().filter(p => isGuard(p.info) && !p.state.down);
-const chiefOf = (room: Room): Player => guards(room).find(p => p.info.chief)!;
-const men = (room: Room): Player[] => guards(room).filter(p => !p.info.chief);
-/** He alone is left. */
-const alone = (role?: number) => {
-  const all = clearing(role, [1]);
-  return { ...all, chief: chiefOf(all.room) };
-};
-const place = (p: Player, x: number, z: number, yaw = 0) =>
-  Object.assign(p.state, { x, y: 1, z, vx: 0, vy: 0, vz: 0, yaw });
-const gap = (a: PlayerState, b: PlayerState) => Math.hypot(a.x - b.x, a.z - b.z);
 const fends = (conn: ReturnType<typeof peer>, from = 0) =>
   conn.texts.slice(from).filter(m => m.t === 'fend');
 
@@ -85,7 +41,7 @@ describe('their chief is known to the room', () => {
     act(room, man);
     expect(guards(room).filter(p => p.info.chief)).toHaveLength(1);
     expect(told()).toHaveLength(1);
-    expect(chiefOf(room).state.hp).toBe(CHIEF.hp);
+    expect(chiefOf(room).state.hp).toBe(CHIEF.hp.marine);
   });
 });
 
@@ -224,7 +180,7 @@ describe('his blade turns everything aside meanwhile', () => {
       for (let t = 0; t < 12; t++) {
         act(room, man);
       }
-      expect(chief.state.hp).toBe(CHIEF.hp);
+      expect(chief.state.hp).toBe(CHIEF.hp.marine);
       expect(man.state.hp).toBe(8);
     }
     expect(chief.parries).toBeGreaterThan(30);
@@ -256,7 +212,7 @@ describe('his blade turns everything aside meanwhile', () => {
       const { hits } = man.state;
       hit();
       expect(fends(conn, from)).toEqual([{ t: 'fend', by: man.info.id, who: chief.info.id }]);
-      expect(chief.state).toMatchObject({ hp: CHIEF.hp, stun: 0 });
+      expect(chief.state).toMatchObject({ hp: CHIEF.hp.ninja, stun: 0 });
       expect(man.state.hits).toBe(hits);
     }
   });
@@ -267,9 +223,11 @@ describe('then he is the boss', () => {
     const { room, man, chief } = alone();
     expect(hangsBack(room, chief)).toBe(false);
     expect(room.kit(chief).run).toBeCloseTo(room.kit(man).run * CHIEF.pace);
-    expect(CHIEF.hp).toBeGreaterThan(3 * GUARD.hp);
-    // On the wire (protocol/encode.ts).
-    expect(CHIEF.hp).toBeLessThan(32);
+    for (const cls of ['marine', 'ninja', 'hunter', 'xeno'] as const) {
+      expect(CHIEF.hp[cls]).toBeGreaterThan(3 * GUARD.hp[cls]);
+      // On the wire (protocol/chief.ts).
+      expect(CHIEF.hp[cls]).toBeLessThan(256);
+    }
     place(chief, 0, 0);
     for (let k = 0; k < 330 && gap(chief.state, man.state) > 4; k++) {
       act(room, man);
@@ -294,6 +252,8 @@ describe('then he is the boss', () => {
             chief.state.z + 3.4 * Math.cos(chief.state.yaw + 1.6),
           );
         }
+        // His blows alone: no special (specials.test.ts).
+        room.ctf.caves!.plan.next = Infinity;
         act(room, man);
         const now = since(chief.state);
         if (now === 0 || (now >= 0 && now < was)) {
@@ -310,17 +270,17 @@ describe('then he is the boss', () => {
       expect(n).toBeGreaterThan(20);
       return chains / n;
     };
-    const [full, low] = [chained(CHIEF.hp), chained(CHIEF.hp / 2)];
-    expect(full).toBeGreaterThan(0.05);
+    const [full, low] = [chained(CHIEF.hp.marine), chained(CHIEF.hp.marine / 2)];
+    expect(full).toBeGreaterThan(0.02);
     expect(low).toBeGreaterThan(full);
   });
 
   it('no single hit ends him, whatever its strength, but the glory kill of one near his end', () => {
     const { room, man, chief } = alone();
     for (const hp of [2 * NADE_HP, 20, 1000]) {
-      chief.state.hp = CHIEF.hp;
+      chief.state.hp = CHIEF.hp.marine;
       expect(room.harm(chief, hp, man)).toBe(false);
-      expect(chief.state.hp).toBe(CHIEF.hp - CHIEF.most);
+      expect(chief.state.hp).toBe(CHIEF.hp.marine - CHIEF.most);
     }
     expect(room.harm(chief, Infinity, man)).toBe(true);
   });

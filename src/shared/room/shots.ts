@@ -251,7 +251,7 @@ export const shooting = {
     if (fends(foe.state, b) && roll(this.ticks, b.by, b.id, foe.info.id) < this.kit(foe).parry) {
       // A katana knocks the kusarigama's chain away: none flies back.
       if (b.power !== HOOK) {
-        this.deflect(foe, b, foe.info.chief);
+        this.deflect(foe, b);
       }
       turnDiskBack();
       return;

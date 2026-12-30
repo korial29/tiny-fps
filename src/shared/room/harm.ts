@@ -200,12 +200,7 @@ export const harming = {
     // In the caves any shot kills a crawler, whatever the weapon and its share (the user, 2026-12-29).
     const whole = squashed(this, foe)
       ? foe.state.hp
-      : this.tally(
-          foe,
-          brunt(this, foe, hp) *
-            (by && !back ? this.kit(by).damage : 1) *
-            (foe.info.chief ? CHIEF.shots : 1),
-        );
+      : this.tally(foe, brunt(this, foe, hp) * (by && !back ? this.kit(by).damage : 1));
     return whole > 0 && this.harm(foe, whole, by, how, felled(FALL.SHOT, dx, dz), arm);
   },
 

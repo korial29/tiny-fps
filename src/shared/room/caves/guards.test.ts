@@ -60,7 +60,7 @@ describe("the Dictator's guards", () => {
     const up = guards(room);
     expect(up).toHaveLength(3);
     for (const { state, info } of up) {
-      expect(state.hp).toBe(info.chief ? CHIEF.hp : GUARD.hp);
+      expect(state.hp).toBe(info.chief ? CHIEF.hp.marine : GUARD.hp.marine);
       expect(state).toMatchObject({ blade: true, wield: true, halberd: true, ammo: -1 });
       expect([state.rifle ?? -1, state.nades ?? 0, state.armor ?? 0]).toEqual([-1, 0, 0]);
     }

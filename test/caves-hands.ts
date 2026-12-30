@@ -9,6 +9,7 @@ import type { Intent, Seen, Sight } from '../src/shared/bot/types';
 import { PLAYER_R, TICK_HZ } from '../src/shared/constants/core';
 import { CEILING } from '../src/shared/constants/health';
 import { since } from '../src/shared/halberd';
+import type { Duel } from '../src/shared/caves/chief/state';
 import { ATTACKS } from '../src/shared/halberd/data';
 import { overhead } from '../src/shared/physics/state';
 import { eyeHeight, floorAt, forward, norm } from '../src/shared/physics';
@@ -16,6 +17,7 @@ import { aimedAt, tallOf } from '../src/shared/survival/crawler/body';
 import { KEY } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
 import { hidden } from '../src/shared/world';
+import { Dodges } from './caves-dodge';
 
 /** Ticks before he answers a foe he has just noticed, and radians he turns a tick at most (180 degrees a second). */
 const [REACT, TURN] = [Math.round(0.35 * TICK_HZ), Math.PI / TICK_HZ];
@@ -33,6 +35,8 @@ const [CUT_OUT, CUT_IN] = [2.6, 1.5];
  * those he waits for with his guard instead, up so many ticks before it strikes.
  */
 const DUCK = { share: 0.7, react: 15, clear: 0.7, parry: 0.4, early: 5 };
+/** Metres off the guards' chief at which he bides his time with a blade in hand, until that one has struck or is open. */
+const BIDE = 4;
 /** Ticks he strafes one way, at least. */
 const STRAFE = 40;
 
@@ -86,10 +90,14 @@ export class Hands {
   private guards = false;
   /** Which way round a man with a halberd he goes. */
   private circle = 1;
+  /** The guards' chief's special attacks, as they are on the screen: caves-run.ts tells. */
+  public duel?: Duel;
+  private readonly dodges: Dodges;
 
   public constructor(seed: number) {
     this.feet = new Feet(1000 + seed, 3);
     this.rnd = rolls(seed * 7919);
+    this.dodges = new Dodges(this.rnd);
   }
 
   /** The foes he makes out from where he stands, looking along `yaw`. */
@@ -205,11 +213,25 @@ export class Hands {
       Math.abs(turn(look, toward(p.x, p.z, tx, tz))) < half + 0.06 &&
       Math.abs(tilt - up) < Math.atan2(tallOf(q) / 2, flatTo) + 0.06;
     let keys = arm.keys;
-    const out = this.duck(s, q, d, look);
+    const chief = q.halberd && this.duel;
+    const out =
+      (chief &&
+        this.dodges.keys(s, chief, q, look, dir =>
+          dir === undefined ? this.round(s, look, 0) : this.step(s, look, dir),
+        )) ||
+      this.duck(s, q, d, look);
     if (out) {
       return { keys: keys | out, yaw: look, pitch: tilt };
     }
     if (blade) {
+      const wait = chief && this.dodges.waits(chief, q) && d < BIDE + 1;
+      if (wait) {
+        return {
+          keys: keys | (d < BIDE ? this.round(s, look, 0) : 0),
+          yaw: look,
+          pitch: tilt,
+        };
+      }
       const near = Math.hypot(d, q.y - p.y) < (arm.keys === BLADE ? REACH : arm.far);
       keys |=
         near && Math.abs(turn(look, toward(p.x, p.z, q.x, q.z))) < 0.7 && this.ticks & 1 ? FIRE : 0;

@@ -15,7 +15,7 @@ export const SPECIAL = { NONE: 0, SLAM: 1, CRESCENT: 2, WHIRL: 3 } as const;
  * `strike`: a ring runs out from him, to be jumped. Below half his health he strikes again `gap` later. Then `after` open.
  */
 export const SLAM = {
-  ...{ warn: secs(0.8), strike: secs(1.5), gap: secs(0.85), after: secs(1), far: 13, hit: 2 },
+  ...{ warn: secs(0.8), strike: secs(1.55), gap: secs(0.85), after: secs(1), far: 13, hit: 2 },
 };
 /** Its ring: a jump is over it for half a second, and it passes in a tenth. */
 export const RING: Wave = { from: 0.4, range: 16, pace: 8, h: 0.5, half: 0.4, level: 1.5 };
@@ -27,19 +27,19 @@ export const RING: Wave = { from: 0.4, range: 16, pace: 8, h: 0.5, half: 0.4, le
  */
 export const CRESCENT = {
   ...{ warn: secs(0.8), set: secs(0.6), gap: secs(0.8), after: secs(0.8), near: 4, far: 24 },
-  ...{ v: 12, range: 28, half: 1.3, h: 0.55, hit: 3 },
+  ...{ v: 12, range: 28, half: 1.3, h: 0.55, hit: 2 },
   ...{ back: 1.6, returned: 4 },
 };
 
 /**
- * The whirl at a man `near` to `far` off: he gathers speed on the spot for `warn`, then comes at him at `pace` m/s, under a run (6),
+ * The whirl at a man within `far`: he gathers speed on the spot for `warn`, then comes at him at `pace` m/s, under a run (6),
  * turning his way by `turn` radians a second at most, for `ticks`: who is within `r` takes `hit`, once in `spare`, thrown off at `push` m/s for
  * `stun`. Then he is out of breath for `after`: the opening. `spin`: radians a second he turns.
  */
 export const WHIRL = {
-  ...{ warn: secs(0.9), ticks: secs(2.5), after: secs(1.5), near: 4.5, far: 13 },
-  ...{ pace: 5, turn: 1, spin: 14, r: 2.5, hit: 3, spare: secs(0.75), push: 6, stun: 12 },
+  ...{ warn: secs(0.9), ticks: secs(2.5), after: secs(1.5), far: 13 },
+  ...{ pace: 4.5, turn: 1, spin: 14, r: 2.5, hit: 2, spare: secs(0.75), push: 6, stun: 12 },
 };
 
 /** Ticks between two of them, at least and the spread, at full health and from half of it on; one of the two blows comes between, or `most` have gone by. */
-export const EVERY = { full: [130, 60], low: [80, 40], most: secs(6), first: secs(1.2) } as const;
+export const EVERY = { full: [190, 60], low: [130, 50], most: secs(6), first: secs(1.2) } as const;

@@ -20,6 +20,13 @@ const cams = {
   hbackq: orbit(1.3, 24, -140, 1.8, 1.6),
   hback: orbit(1.3, 24, -180, 1.8, 1.6),
   h6: orbit(6, 7, -30, 1.65, 1.6),
+  // Their chief's bare head: the scar is on his left.
+  cfront: orbit(1.2, 18, 0, 1.56, 1.565),
+  cscar: orbit(1.2, 18, 38, 1.58, 1.565),
+  cside: orbit(1.2, 18, 90, 1.72, 1.565),
+  cbackq: orbit(1.2, 18, 145, 1.72, 1.565),
+  cback: orbit(1.2, 18, 180, 1.72, 1.565),
+  ceye: { orbit: { ...orbit(0.8, 11, 28, 1.56, 1.55).orbit, aside: 0.085 } },
   // The hands on the rifle and the butt at the shoulder: from ahead on his left, on his right, over it.
   gripsl: orbit(1.7, 36, 42, 1.5, 1.28),
   gripsr: orbit(1.7, 36, -42, 1.5, 1.28),
@@ -65,12 +72,41 @@ export const guard = {
 export const guardDead = {
   ...guard,
   page: { ...guard.page, floor: true },
-  cams: Object.fromEntries(
-    ['glying', 'glyingahead', 'gfallen'].map(name => [
-      name,
-      { ...cams[name], then: [0.3, { hp: 0, down: 240 }], settle: 300 },
-    ]),
-  ),
+  cams: {
+    ...Object.fromEntries(
+      ['glying', 'glyingahead', 'gfallen'].map(name => [
+        name,
+        { ...cams[name], then: [0.3, { hp: 0, down: 240 }], settle: 300 },
+      ]),
+    ),
+    // His head cut off (LIMB.HEAD), as it flies and as it lies, and burst (LIMB.BURST).
+    glost: {
+      ...orbit(4, 40, 30, 1.6, 0.9),
+      then: [0.3, { hp: 0, down: 240, lost: 1 }],
+      settle: 25,
+    },
+    glostlies: {
+      ...orbit(5, 14, 30, 2.6, 0.75),
+      then: [0.3, { hp: 0, down: 240, lost: 1 }],
+      settle: 150,
+    },
+    // The same, low by the floor; and his body from over where it lies.
+    glostlow: {
+      ...orbit(5, 14, 30, 0.5, 0.2),
+      then: [0.3, { hp: 0, down: 240, lost: 1 }],
+      settle: 200,
+    },
+    glieshead: {
+      ...orbit(3.4, 50, 30, 2.4, 0.2),
+      then: [0.3, { hp: 0, down: 240 }],
+      settle: 150,
+    },
+    gburst: {
+      ...orbit(4, 40, 30, 1.6, 0.9),
+      then: [0.3, { hp: 0, down: 240, lost: 7 }],
+      settle: 25,
+    },
+  },
   scenes: {},
   defaults: ['gfallen'],
 };

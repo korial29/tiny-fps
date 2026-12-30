@@ -188,7 +188,7 @@ export const soldier = (
   if (dictator) {
     robe(colors);
   }
-  guard?.dye(colors);
+  guard?.dye(colors, r);
   if (xeno) {
     const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, FLESH, CAP, STRIPE, BELT } = REGION;
     // BELT: its spine up the back, the tail's smooth black (backOf() in xeno.ts).

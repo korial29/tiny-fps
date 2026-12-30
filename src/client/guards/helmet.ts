@@ -42,13 +42,13 @@ const shell = (deg: number, v: number): Vec3 => {
 const SUNK: Cell = [-H.sunk, COLOR.dark, -1];
 
 /** The helmet at level `lod`. */
-export const helmet: Make = (lod, look) => {
+export const helmet: Make = lod => {
   const o: number[] = [];
   const level = Math.min(lod, 2);
-  const inner = H.strip + H.edge * look.rim;
+  const inner = H.strip + H.edge;
   const [slit, frame] = H.end;
   const [low, high] = H.frame;
-  const rim = H.rim * look.rim;
+  const { rim } = H;
   const { slots, bright } = H.grille;
   const bar: Cell = [0, COLOR.plate.map(c => c * bright), SCARRED];
   const [g0, g1] = H.grille.turns;
@@ -82,8 +82,7 @@ export const helmet: Make = (lod, look) => {
       deep: 0,
     });
   }
-  const { from, to, steps: n } = H.crest;
-  const { high: tall, w } = look.crest;
+  const { from, to, steps: n, high: tall, w } = H.crest;
   relief(o, {
     f: (t, v) => {
       // Up the front to the crown, down the back.

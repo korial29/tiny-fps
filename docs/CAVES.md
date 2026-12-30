@@ -272,8 +272,9 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Who wears it: `setGuards(ids)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
   role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
   no skin and nothing on the wire: whoever writes the rules tells the page the ids. His own body in first person is not dressed.
-- Their chief (`setChief(id)`): the same builders with `LOOKS.chief` of `data/look.ts` (a tall crest, wider gold, ridges, a longer
-  hemmed cape). He is the one who speaks in `threat`, and in the fight the guard who starts where that scene leaves him
+- Their chief (`setChief(id)`): the same builders with `LOOKS.chief` of `data/look.ts` (wider gold, ridges, a longer
+  hemmed cape), and no helmet (the user, 2026-12-30: "we will see his face"): his face, scar, dead eye and long white hair are in
+  `chief/`, numbers in `data/chief.ts`. He is the one who speaks in `threat`, and in the fight the guard who starts where that scene leaves him
   (`cast/chief.ts`), until he goes down. The page alone knows: no rule marks him.
 - Their halberd is their only weapon (the user, 2026-12-29), and theirs alone: no rack, no rank. The rules are in
   `src/shared/halberd/`: a guard's `Kit.halberd` makes the katana's code read its two attacks (`ATTACKS`) in place of the cuts.

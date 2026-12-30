@@ -190,6 +190,6 @@ export const HELM = {
     ],
     bright: 4.5,
   },
-  /** The crest: from which row ahead, over the crown, to which behind; in how many steps. */
-  crest: { from: 5.5, to: 2.6, steps: [4, 10, 16] },
+  /** The crest, a thin, low ridge (the user, 2026-12-30): from which row ahead, over the crown, to which behind; in how many steps; how high, half how wide. */
+  crest: { high: 0.009, w: 0.007, from: 5.5, to: 2.6, steps: [4, 10, 16] },
 };

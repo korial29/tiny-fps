@@ -5,6 +5,8 @@ import { LIVERY } from '../dictator/look';
 import type { Livery } from '../deathmatch/livery';
 import { LIMB } from '../../shared/types';
 import type { Vec3 } from '../mesh';
+import { face, own as bare, spotsOf, stepsOf } from './chief/face';
+import { hair, hairOf } from './chief/hair';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Step } from '../render/shots';
 import { JOINT as J, slerp } from '../rig';
@@ -13,7 +15,7 @@ import { REST_AT } from '../dictator/wear';
 import { mirrorX } from '../shape/mirror';
 import { REGION } from '../skin/head';
 import { swing } from '../skin/pose';
-import type { Dress } from '../soldier/types';
+import type { Dress, Runner } from '../soldier/types';
 import { STRIDE } from '../mesh';
 import { arms } from '../weapons/kit';
 import { poled } from './attack';
@@ -49,13 +51,16 @@ import { belt, cuirass, scarf, waist } from './trunk';
 /** His master's livery, the plates black: for what of the marine's kit still asks it. */
 const livery: Livery = { ...LIVERY, plate: COLOR.plate };
 
-/** His regions over the palette `c` made for the marine: black all over, no skin and no hair to be seen. */
-const dye = (c: number[][]): void => {
+/** His regions over the palette `c` made for the marine: black all over; of their chief `r` alone the head is seen, his own. */
+const dye = (c: number[][], r: Runner): void => {
   const R = REGION;
   for (const k of [R.JACKET, R.TRIM, R.PANTS, R.GLOVE, R.UPPER, R.STRIPE, R.STRIPE_LOW, R.BELT]) {
     c[k] = COLOR.under;
   }
   c[R.SOLE] = COLOR.sole;
+  if (isChief(r.p.id)) {
+    bare(c, r.face.w);
+  }
 };
 
 type Turned = (rot: Quat[]) => Quat;
@@ -113,6 +118,8 @@ const PARTS: Part[] = [
   ),
 ];
 const HELMET: Part = { key: 'helmet', joint: J.HEAD, rot: own(J.HEAD), make: helmet };
+/** Their chief wears none (the user, 2026-12-30): his hair and face are drawn in the frame (chief/). */
+const partsOf = (look: Look): Part[] => (look.key === 'chief' ? PARTS : [...PARTS, HELMET]);
 
 const made = new Map<string, number[]>();
 const nameOf = (p: Part, look: Look, lod: number) => `${look.key} ${p.key} ${lod}`;
@@ -164,10 +171,16 @@ const draw = (d: Dress, sink: number): void => {
       put(p, s);
     }
   }
-  // No face under it: it stays on the head, wherever that lies.
+  // On the head, wherever that lies.
   const head = cuts.find(c => c.limb === LIMB.HEAD);
   if (!head?.eaten) {
-    put(HELMET, head ? arms.placed(head, sink) : s);
+    const on = head ? arms.placed(head, sink) : s;
+    if (look.key === 'chief') {
+      hair(out, lod, on, !!head);
+      face(out, lod, on.pos[J.HEAD], on.rot[J.HEAD], r.face.w);
+    } else {
+      put(HELMET, on);
+    }
   }
   const told = halberdOf(r.p.id);
   const b = r.bearing;
@@ -197,12 +210,13 @@ const draw = (d: Dress, sink: number): void => {
 const steps = (helmets: boolean, armor: boolean): Step[] => [
   ...Object.values(LOOKS).flatMap(look =>
     LODS.flatMap(lod =>
-      [...PARTS, HELMET].map(p => () => {
+      partsOf(look).map(p => () => {
         const v = pieceOf(p, look, lod);
         mesh(nameOf(p, look, lod), o => arms.placeHunterPart(o, v, ORIGIN, ID));
       }),
     ),
   ),
+  ...LODS.flatMap(lod => [() => void hairOf(lod), ...stepsOf(lod)]),
   ...LODS.map(lod => () => {
     for (const key of POLES) {
       const v = poleOf(key, lod);
@@ -214,16 +228,19 @@ const steps = (helmets: boolean, armor: boolean): Step[] => [
   ),
 ];
 
-/** How many vertices each piece of `look` has at `lod`, the cloths last. */
+/** How many vertices each piece of `look` has at `lod`, those of the frame last: the cloths, and the chief's face. */
 export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n: number][] => [
-  ...[...PARTS, HELMET].map((p): [string, number] => [
-    p.key,
-    pieceOf(p, look, lod).length / STRIDE,
-  ]),
+  ...partsOf(look).map((p): [string, number] => [p.key, pieceOf(p, look, lod).length / STRIDE]),
   ...CLOTHS[look.key].map((H, i): [string, number] => [
     ['cape', 'tabard'][i],
     sewn(H, cellsAt(H, lod)),
   ]),
+  ...(look.key === 'chief'
+    ? ([
+        ['hair', hairOf(lod).length / STRIDE],
+        ['face', spotsOf(lod).length],
+      ] as [string, number][])
+    : []),
 ];
 
 /** What the renderer asks of the outfit (soldier/draw.ts). */

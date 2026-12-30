@@ -9,13 +9,14 @@ import type { Vec3 } from '../mesh';
 import { GUARD_MOVES } from '../pose/report/guard';
 import { load, replay } from '../pose/report/run';
 import { yard } from '../pose/report/yard';
-import { JOINT as J } from '../rig';
+import { JOINT as J, axis, mul } from '../rig';
 import { palette } from '../skin/head';
 import { body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Dress, Runner } from '../soldier/types';
 import { scratch } from '../verts';
+import { hair } from './chief/hair';
 import { away, cellsAt, hang, streamOf } from './cloth';
 import { CLOTHS } from './data/cloth';
 import type { Hung } from './data/cloth';
@@ -151,6 +152,64 @@ const cuts = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, n
   return worst;
 };
 
+/** How deep his hair goes through a piece round his neck or his cape, metres, and which: the edges of either through the other. */
+const combed = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, number[][]>) => {
+  const n = cellsAt(H, 3);
+  const P = hang(H, s, streamOf(r), r.t, floor, n);
+  const at = (j: number, i: number) => {
+    const k = (j * (n[0] + 1) + i) * 3;
+    return [P[k], P[k + 1], P[k + 2]];
+  };
+  const sheet: number[][] = [];
+  for (let j = 0; j < n[1] / 3; j++) {
+    for (let i = 0; i < n[0]; i++) {
+      sheet.push(
+        at(j, i),
+        at(j + 1, i),
+        at(j + 1, i + 1),
+        at(j, i),
+        at(j + 1, i + 1),
+        at(j, i + 1),
+      );
+    }
+  }
+  const lies = [...parts].filter(([k]) => /scarf|cuirass/.test(k));
+  const drawn: number[] = [];
+  hair(drawn, 3, s);
+  const locks = Array.from({ length: drawn.length / STRIDE }, (_, k) =>
+    drawn.slice(k * STRIDE, k * STRIDE + 3),
+  );
+  const low = [0, 1, 2].map(d => Math.min(...locks.map(p => p[d])));
+  const high = [0, 1, 2].map(d => Math.max(...locks.map(p => p[d])));
+  const apart = (a: number[][], b: number[][]) =>
+    [0, 1, 2].some(
+      d =>
+        Math.min(...a.map(p => p[d])) > Math.max(...b.map(p => p[d])) ||
+        Math.max(...a.map(p => p[d])) < Math.min(...b.map(p => p[d])),
+    );
+  const sides = (t: Vec3[]) => t.map((p, k) => [p, t[(k + 1) % 3]] as const);
+  let worst: [depth: number, key: string] = [0, ''];
+  for (const [key, points] of [...lies, ['cape', sheet] as const]) {
+    for (let k = 0; k < points.length; k += 3) {
+      const t = points.slice(k, k + 3) as Vec3[];
+      if (apart(t, [low, high])) {
+        continue;
+      }
+      for (let h = 0; h < locks.length; h += 3) {
+        const c = locks.slice(h, h + 3) as Vec3[];
+        if (!apart(t, c)) {
+          const deep = Math.max(
+            ...sides(c).map(([p, q]) => pierced(p, q, t)),
+            ...sides(t).map(([p, q]) => pierced(p, q, c)),
+          );
+          worst = deep > worst[0] ? [deep, key] : worst;
+        }
+      }
+    }
+  }
+  return worst;
+};
+
 /** Low on a shaft, they go before the tabard as his legs never do. */
 const HANDS = [J.HAND_L, J.HAND_R];
 const MOVES = 'idle walk run sprint crouch crawl back strafe shoot runshoot'.split(' ');
@@ -248,6 +307,39 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
         }
       });
       judge(worst);
+    },
+    60000,
+  );
+
+  it.runIf(key === 'chief').each(Object.keys(GUARD_MOVES))(
+    'his hair clear of his scarf, his gorget and his cape: %s',
+    move => {
+      let worst: [number, string] = [0, ''];
+      replay({ role: 'guard', move }, ({ i, p, r, s }) => {
+        streamOf(r);
+        if (i % (move === 'poleidle' ? 60 : 12) !== 0) {
+          return;
+        }
+        setChief(1);
+        const parts = solids(r, s);
+        // As the blow has it, then looking round, up and down as far as a head goes (soldier/draw.ts WATCH).
+        for (const [yaw, pitch] of [
+          [0, 0],
+          [1.4, 0],
+          [-1.4, 0],
+          [0, -0.5],
+          [0, 0.5],
+        ]) {
+          const rot = [...s.rot];
+          rot[J.HEAD] = mul(rot[J.HEAD], mul(axis([0, 1, 0], yaw), axis([1, 0, 0], pitch)));
+          const got = combed(cape, r, { ...s, rot }, p.y, parts);
+          worst = got[0] > worst[0] ? got : worst;
+        }
+      });
+      if (process.env.CLEAR) {
+        console.log(expect.getState().currentTestName, JSON.stringify({ hair: worst }));
+      }
+      expect(worst[0], worst[1]).toBeLessThan(0.006);
     },
     60000,
   );

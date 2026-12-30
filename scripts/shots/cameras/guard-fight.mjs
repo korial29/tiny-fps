@@ -21,6 +21,13 @@ const cams = {
   // His hands on the shaft, from ahead on each side.
   hhands: orbit(2.2, 34, 25, 1.45, 1.1),
   hhandsr: orbit(2.2, 34, -50, 1.45, 1.1),
+  // Their chief's hair against his scarf and his shoulders' plates, from behind on each side and from his left.
+  chair: orbit(2.2, 24, 180, 1.95, 1.55),
+  chairl: orbit(2.2, 24, 130, 1.95, 1.55),
+  chairr: orbit(2.2, 24, -130, 1.95, 1.55),
+  chface: orbit(2.2, 24, 25, 1.6, 1.55),
+  chover: orbit(1.1, 32, 60, 2.7, 1.5),
+  choverb: orbit(1.1, 32, 150, 2.7, 1.5),
 };
 export const guardFight = {
   kind: 'scene',

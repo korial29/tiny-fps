@@ -93,7 +93,8 @@ describe('the outfit of the Dictator’s guards', () => {
     const had = filled;
     for (const look of Object.values(LOOKS)) {
       for (const lod of LODS) {
-        for (const [key] of counted(lod, look).slice(0, -2)) {
+        const drawnLive = /^(cape|tabard|hair|face)$/;
+        for (const [key] of counted(lod, look).filter(([k]) => !drawnLive.test(k))) {
           mesh(`${look.key} ${key} ${lod}`, () => expect.unreachable(key));
         }
       }

@@ -20,13 +20,13 @@ export interface AirFrame {
 
 /**
  * The maps whose air shows it (the user, 2026-12-30: not Highline), their generated ones with them: Landfall, Seraphfall,
- * the caves, and Tranquility in its station. No other fetches the chunk.
+ * the caves, and Tranquility in its station and through its bases' windows, which the tactics' open site has not. No other fetches the chunk.
  */
-export const hasShafts = ({ scenery, station }: World['def']) =>
+export const hasShafts = ({ scenery, open }: World['def']) =>
   scenery === 'beach' ||
   scenery === 'seraph' ||
   scenery === 'caves' ||
-  (scenery === 'moon' && !!station);
+  (scenery === 'moon' && !open);
 
 export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
   let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;
@@ -38,7 +38,7 @@ export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T:
         const m =
           on && hasShafts(world.def) ? await import('../shafts').catch(() => undefined) : undefined;
         drawn?.free();
-        drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T, d.wells);
+        drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T, d.wells, d.beams?.(world));
       })),
     /** Adds them where the scene has its G-buffer (Targets.layers): not in the classic render, nor under MSAA. */
     draw: (f: AirFrame) => {

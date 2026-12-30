@@ -32,6 +32,12 @@ export const lightTranquility = scene(
     // The station's command room, the sun through its round window: toward it, and from the foot of the stair.
     shafts: free([106, 602, 131], [120, 604, 142]),
     shafts_across: free([112, 602, 148], [114, 603, 130]),
+    // Red's base, the sun through its windows (moonbase/sunbeams.ts): across the hall from its floor and from the mezzanine, and the
+    // first module from its door.
+    beams_hall: free([80, 1.7, 226.5], [97, 3, 239], 85),
+    beams_across: free([87, 1.7, 248.5], [90, 2.6, 240], 85),
+    beams_deck: free([82, 5.2, 252.5], [97, 3.6, 236], 85),
+    beams_module: free([112.2, 1.7, 228.8], [124, 1.6, 224.5], 85),
     man: free([68.6, 1.7, 268], [69.95, 1.3, 265], 26),
   },
   { park: true },

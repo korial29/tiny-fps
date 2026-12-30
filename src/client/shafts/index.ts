@@ -6,8 +6,9 @@ import type { AirFrame } from '../render/air';
 import { keptProgram } from '../render/program';
 import { POST_VERT } from '../render/shader';
 import type { Offscreen } from '../render/targets';
-import type { Well } from '../render/scene';
+import type { Beam, Well } from '../render/scene';
 import type { Target } from '../render/types';
+import { createBeams } from './beams';
 import { COARSE, airOf } from './data';
 import { BLUR, LAY, marchOf } from './glsl';
 
@@ -18,6 +19,9 @@ interface Set {
   small: [Target, Target];
 }
 
+/** The windows' beams, as the march names them (beams.ts). */
+const LIT = ['Ba', 'Bx', 'Bl', 'Bh'];
+
 /** The pass, linked now; undefined for a map with no beam or a GPU with no float target. `sun`: its colour and the way to it. */
 export const createShafts = (
   gl: WebGL2RenderingContext,
@@ -25,6 +29,7 @@ export const createShafts = (
   sun: World['def']['sun'],
   T: Offscreen,
   wells: readonly Well[] = [],
+  beams: readonly Beam[] = [],
 ) => {
   const air = airOf(world.def);
   if (!air || !gl.getExtension('EXT_color_buffer_float')) {
@@ -34,13 +39,22 @@ export const createShafts = (
     [-1e4, -1e4, -1e4],
     [1e4, 1e4, 1e4],
   ];
+  const windows = createBeams(beams);
+  /** Whether the air's box is within reach of the eye: past it no ray has any of it. */
+  const close = (eye: ArrayLike<number>) => {
+    let s = 0;
+    for (let a = 0; a < 3; a++) {
+      s += Math.max(lo[a] - eye[a], 0, eye[a] - hi[a]) ** 2;
+    }
+    return s < air.reach ** 2;
+  };
   const l = Math.hypot(...sun.dir);
   const epoch = () => T.resets;
   const march = keptProgram(
     gl,
     POST_VERT,
-    marchOf(air.between, wells),
-    ['G', 'D', 'W', 'E', 'O', 'Av', 'Lo', 'Hi', 'Ar', 'Sz'],
+    marchOf(air.between, wells, beams.length > 0),
+    ['G', 'D', 'W', 'E', 'O', 'Av', 'Lo', 'Hi', 'Ar', 'Sz', ...(beams.length ? LIT : [])],
     epoch,
     u => {
       gl.uniform1i(u.D, 1);
@@ -115,7 +129,8 @@ export const createShafts = (
   return {
     /** Adds the beams to the scene as drawn, before its bloom. Unit 1 has the shadow maps; leaves another program in use. */
     draw: ({ eye, rays, sunM, share, sunny }: AirFrame) => {
-      if (!sunny && !wells.some(w => near(eye, w))) {
+      const lit = windows.pick(eye, rays);
+      if (!lit && !(sunny && close(eye)) && !wells.some(w => near(eye, w))) {
         return;
       }
       const {
@@ -129,6 +144,12 @@ export const createShafts = (
       gl.uniformMatrix4fv(m.W, false, sunM);
       gl.uniform3f(m.E, eye[0], eye[1], eye[2]);
       gl.uniform3fv(m.Av, rays);
+      if (beams.length) {
+        gl.uniform4fv(m.Ba, windows.at);
+        gl.uniform4fv(m.Bx, windows.axis);
+        gl.uniform3fv(m.Bl, windows.low);
+        gl.uniform3fv(m.Bh, windows.high);
+      }
       gl.uniform2f(m.Sz, a.w, a.h);
       into(a.f, a.w, a.h, gb);
       paint();

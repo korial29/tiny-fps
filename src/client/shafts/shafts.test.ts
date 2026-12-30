@@ -12,11 +12,13 @@ vi.mock('./index', () => ({ createShafts: fetched }));
 const def = (d: object) => d as World['def'];
 
 describe('light shafts (2026-12-30)', () => {
-  it('are Landfall’s, Seraphfall’s, the caves’ and the station’s, not Highline’s', () => {
+  it('are Landfall’s, Seraphfall’s, the caves’ and Tranquility’s, not Highline’s', () => {
     const on = [undefined, 'city', 'moon', 'beach', 'seraph', 'palace', 'fort', 'caves'].filter(
       scenery => hasShafts(def({ scenery })),
     );
-    expect(on).toEqual(['beach', 'seraph', 'caves']);
+    expect(on).toEqual(['moon', 'beach', 'seraph', 'caves']);
+    // The tactics' open site has no base.
+    expect(hasShafts(def({ scenery: 'moon', open: {} }))).toBe(false);
     const moon = def({ scenery: 'moon', station: { hull: [80, 560, 140], deck: 600 } });
     expect(hasShafts(moon)).toBe(true);
     // In its command room, not out on the regolith.
@@ -41,8 +43,10 @@ describe('light shafts (2026-12-30)', () => {
 
   it('loops a constant number of times', () => {
     expect(marchOf()).toContain(`i<${STEPS};`);
-    for (const m of (marchOf(true, SHAFTS.slice(0, 2)) + BLUR + LAY).matchAll(/for\(([^)]*)\)/g)) {
-      expect(m[1]).toMatch(/^int i=0;i<\d+;i\+\+$/);
+    for (const m of (marchOf(true, SHAFTS.slice(0, 2), true) + BLUR + LAY).matchAll(
+      /for\(([^)]*)\)/g,
+    )) {
+      expect(m[1]).toMatch(/^int ([ij])=0;\1<\d+;\1\+\+$/);
     }
   });
 });

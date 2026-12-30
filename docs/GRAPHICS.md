@@ -67,6 +67,9 @@ Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
 - **The caves.** Outdoors (the gorge and the clearing) between two shades, with a narrow ring. Inside, only the two holes daylight
   falls through, the pit's and the great shaft's (`Decor.wells`): the shadow map lets no sun into the pit (`caves/day/rays.ts`), so
   each beam is worked out from the same cylinder as its pool of sun on the floor.
+- **The moon bases' portholes** (the user, 2026-12-30: only those the sun falls on). They are panes drawn on solid walls, so each beam is
+  worked out: `moonbase/sunbeams.ts` finds, once, the panes the map's own sun reaches (27 to 36 of a hall's round windows, 2 to 4 of the
+  modules' portholes a base) and the box each beam stays in; `shafts/beams.ts` draws the `BEAM.most` nearest to the eye, each fading as another takes its place.
 - **No band, no grain.** The 16 pixels of a 4 x 4 square start at 16 depths, and the blur averages exactly such a square.
 - **Data.** `shafts/data.ts` `airOf()`: strength, the most a pixel takes (a foe behind a beam stays readable), ring, reach. The
   colour is the map's sun, a generated variant's palette with it.

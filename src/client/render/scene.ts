@@ -64,10 +64,7 @@ export const town = (world: World, d = BARE): number[] => {
     : base;
 };
 
-/**
- * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its land, its
- * sky, the Earth's place, glass drawn blended after the rest (Landfall's canopy), and its GLSL.
- */
+/** A hole in the rock that daylight falls through (Decor.wells). */
 export interface Well {
   mouth: readonly [number, number, number];
   r: number;
@@ -76,6 +73,23 @@ export interface Well {
   lean: readonly [x: number, z: number];
 }
 
+/**
+ * A beam of sun through a round window drawn on a solid wall: the window's middle, the axis of its way out (0 x, 2 z) and its radius,
+ * the box its light stays in, where its middle lands, and how much of the window the sun reaches, 0 to 1.
+ */
+export interface Beam {
+  at: Vec3;
+  axis: 0 | 2;
+  r: number;
+  box: readonly [Vec3, Vec3];
+  end: Vec3;
+  share: number;
+}
+
+/**
+ * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its land, its
+ * sky, the Earth's place, glass drawn blended after the rest (Landfall's canopy), and its GLSL.
+ */
 export type Decor = {
   land: number[];
   sky: number[];
@@ -143,6 +157,8 @@ export type Decor = {
    * mouth, the heights it shows between, how far it leans a metre up (x, z). Their beams show in the air (shafts/).
    */
   wells?: readonly Well[];
+  /** Its beams of sun through windows (moonbase/sunbeams.ts), worked out when the light in the air is drawn. */
+  beams?: (world: World) => readonly Beam[];
   /** What the map's own rock or walls hide of its runs (the caves, caves/sight/), whatever the frustum: nothing, by default. */
   sight?: SightOf;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */

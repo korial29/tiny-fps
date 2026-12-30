@@ -34,6 +34,11 @@ const ANGEL: Air = { power: 0.085, most: 0.15, ring: 3, reach: 44, between: true
 /** The generated ones, slabs in the open: no wide shadow. */
 const NAVE: Air = { power: 0.045, most: 0.15, ring: 4, reach: 44 };
 
+/** An empty box: a moon without its station has the beams of its bases alone. */
+const NOWHERE: readonly [Vec3, Vec3] = [
+  [0, 0, 0],
+  [0, 0, 0],
+];
 /** In the command room of Tranquility's station (the user, 2026-12-30: good there); no air out on the regolith. */
 const STATION: Air = { power: 0.014, most: 0.15, ring: 5, reach: 40 };
 
@@ -55,6 +60,17 @@ const GORGE: Air = {
  */
 export const WELL = { gain: 0.085, core: 0.3, strands: 0.35 } as const;
 
+/**
+ * A beam through a window of the moon's bases (the user, 2026-12-30: only those the sun falls on): how many are drawn at once, the
+ * nearest to the eye; how far off they are seen and over how many metres one fades as another takes its place, a metre behind him counting for `behind` more; the points along each;
+ * how much more a metre of it counts than one of the map's air, how far out of its middle it is whole, and how many metres of it the
+ * light where it lands is worth.
+ */
+export const BEAM = {
+  ...{ most: 12, reach: 34, fade: 3, behind: 1.5 },
+  ...{ steps: 8, gain: 14, core: 0.35, pool: 0.8 },
+} as const;
+
 /** The air of a map; none where its sun shows in none: the city, the fort's moonlight, a moon without a station. */
 export const airOf = ({ scenery, remains, station }: World['def']): Air | undefined => {
   switch (scenery) {
@@ -65,7 +81,7 @@ export const airOf = ({ scenery, remains, station }: World['def']): Air | undefi
     case 'caves':
       return GORGE;
     case 'moon':
-      return station && { ...STATION, box: rooms(station)[1] };
+      return { ...STATION, box: station ? rooms(station)[1] : NOWHERE };
     default:
       return undefined;
   }

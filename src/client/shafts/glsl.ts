@@ -1,9 +1,9 @@
 // The programs of the light in the air (index.ts): the march, its blur, and its laying over the picture.
 import { NOTHING } from '../render/constants';
 import type { Well } from '../render/scene';
+import { BEAMS, BEAMS_HEAD } from './beams';
+import { f } from './number';
 import { APART, CLEAR, EYE, FADE, FORWARD, STEPS, WELL } from './data';
-
-const f = (n: number) => (Number.isInteger(n) ? `${n}.` : `${+n.toFixed(5)}`);
 
 /** How much a pixel at distance b counts for one at a. */
 const NEAR = `float nr(float a,float b){float k=(a-b)/(${f(APART[0])}*min(a,b)+${f(APART[1])});return 1./(1.+k*k*k*k);}`;
@@ -32,9 +32,13 @@ o.x+=m*l*${f(WELL.gain)};}}}`;
  * square's 16 rays (the additive recurrence of the plastic number), so that the square covers the disc evenly.
  * x: metres of such air, toward the sun more; y: the distance, no further than the reach.
  */
-export const marchOf = (between = false, wells: readonly Well[] = []) => `#version 300 es
+export const marchOf = (
+  between = false,
+  wells: readonly Well[] = [],
+  beams = false,
+) => `#version 300 es
 precision highp float;precision highp sampler2DArrayShadow;uniform sampler2D G;uniform sampler2DArrayShadow D;uniform mat4 W;
-uniform vec3 E,O,Av[3],Lo,Hi;uniform vec2 Ar,Sz;out vec4 o;
+uniform vec3 E,O,Av[3],Lo,Hi;uniform vec2 Ar,Sz;out vec4 o;${beams ? BEAMS_HEAD : ''}
 void main(){
 vec2 u=gl_FragCoord.xy/Sz;vec4 g=abs(texelFetch(G,ivec2(u*vec2(textureSize(G,0))),0));float far=g.w<${f(NOTHING)}?Ar.y:min(g.z,Ar.y);
 vec3 d=normalize(Av[2]+(u.x*2.-1.)*Av[0]+(u.y*2.-1.)*Av[1])+1e-6;
@@ -47,7 +51,7 @@ float v=texture(D,vec4(w.xy*.5+.5,0,w.z*.5+.4996));
 vec2 h=fract(float(i*16+r)*vec2(.7548777,.5698403)+.5);h=vec2(cos(h.x*6.28319),sin(h.x*6.28319))*sqrt(.04+.96*h.y)*Ar.x;vec3 y=w+W[0].xyz*h.x+W[2].xyz*h.y;
 float r1=texture(D,vec4(y.xy*.5+.5,0,y.z*.5+.4996));${between ? BETWEEN : BESIDE}
 vec2 m=abs(w.xy);sum+=v*(1.-smoothstep(${f(1 - FADE)},1.,t/Ar.y))*(1.-smoothstep(.8,1.,max(m.x,m.y)));}
-o.x=max(sum,0.)*l*(1.+${f(FORWARD.more)}*pow(max(dot(d,O),0.),${f(FORWARD.exp)}));}${wells.map(wellOf).join('')}}`;
+o.x=max(sum,0.)*l*(1.+${f(FORWARD.more)}*pow(max(dot(d,O),0.),${f(FORWARD.exp)}));}${wells.map(wellOf).join('')}${beams ? BEAMS : ''}}`;
 
 /** One box blur of 4 x 4 pixels from Of, pixels unlike in distance left out: from -2, then -1, the two are centred. */
 export const BLUR = `#version 300 es

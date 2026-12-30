@@ -362,7 +362,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   clearing's wind and insects. Its sprite
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
-  His face speaks it (`caves/cast/speech.ts`, keys in `speech.data.ts`): a new recording moves `WORDS`' `heard` times alone.
+  His face speaks it (`caves/cast/speech.ts`, keys in `speech.data.ts`): set on this recording, a new one needs them set again.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.

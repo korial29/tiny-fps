@@ -30,9 +30,9 @@ export interface Air {
 
 const BEACH: Air = { power: 0.035, most: 0.2, ring: 4, reach: 40 };
 /** The hand-made Seraphfall, under the angel's wings and ribs. */
-const ANGEL: Air = { power: 0.17, most: 0.3, ring: 3, reach: 44, between: true };
+const ANGEL: Air = { power: 0.085, most: 0.15, ring: 3, reach: 44, between: true };
 /** The generated ones, slabs in the open: no wide shadow. */
-const NAVE: Air = { power: 0.09, most: 0.3, ring: 4, reach: 44 };
+const NAVE: Air = { power: 0.045, most: 0.15, ring: 4, reach: 44 };
 
 /** In the command room of Tranquility's station (the user, 2026-12-30: good there); no air out on the regolith. */
 const STATION: Air = { power: 0.014, most: 0.15, ring: 5, reach: 40 };

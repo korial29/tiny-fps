@@ -14,6 +14,7 @@ import { FLY_GLSL } from '../day/flies';
 import { CAUSTICS, NET_GLSL } from '../dive/caustics';
 import { EXPOSED, SUN_GLSL, SUN_LIT, beams } from '../day/rays';
 import { STREAM_GLSL } from './water';
+import { SCARS_GLSL } from '../../guards/scars';
 
 /** A GLSL float literal, and a vec3's. */
 export const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
@@ -157,7 +158,7 @@ export const CAVES_SHADER: SceneryShader = {
   evenShade: true,
   bareRock: true,
   glsl: {
-    ...{ noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC },
+    ...{ noise: NOISES, own: OWN, height: SCARS_GLSL, surface: SURFACE, spec: SPEC },
     ...{ lit: LIT, reflect: EXPOSE + REFLECT, fog: FOG },
   },
 };

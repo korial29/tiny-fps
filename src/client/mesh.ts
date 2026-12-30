@@ -70,6 +70,12 @@ export const MOTTLED = -1.106;
  */
 export const GILT = -1.42;
 /**
+ * The Dictator's guards' plates and their gold trims (the user, 2026-12-30: scratches on the armours, more
+ * realistic): MOTTLED and GILT, each within its band of the shader, which the caves' chunk scars, brushes and
+ * soils (guards/scars.ts); where that code is not compiled in, plain MOTTLED and GILT.
+ */
+export const [SCARRED, SCARRED_GILT] = [-1.104, -1.415];
+/**
  * The layer of a lit pane of glass (Tranquility's portholes, the user, 2026-11-27: reflections on
  * them): a glow like -2, with the sky, the horizon and the ground mirrored in it over the glow, more
  * at a grazing angle, and the sun's highlight. Its normals bulge to the rim so the mirror moves

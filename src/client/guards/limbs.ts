@@ -1,5 +1,5 @@
 // The guards' plates on the legs, the arms and the shoulders (data/limbs.ts): the right side's (draw.ts mirrors them).
-import { GILT, cross, unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { along } from '../shape/vec';
 import {
@@ -15,7 +15,7 @@ import {
   SABATON,
   TASSET,
 } from './data/limbs';
-import { COLOR, EDGE } from './data/look';
+import { EDGE } from './data/look';
 import type { Look } from './data/look';
 import { BLACK, DARK, GOLD, RAD, few, lame, ridge, round, within } from './plate';
 import type { Make } from './plate';
@@ -297,7 +297,7 @@ export const pauldron: Make = (lod, look) => {
     },
     us: steps(0, 360, few(8, lod, 4)),
     vs: long,
-    cell: () => [0, COLOR.gold, GILT],
+    cell: () => GOLD,
     core: foot,
     closed: true,
     deep: 0,

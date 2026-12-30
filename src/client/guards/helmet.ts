@@ -1,6 +1,5 @@
 // The guard's closed helmet (data/trunk.ts HELM), on the head: the visor standing proud of the shell with its
 // slit and its breaths, the dome over it, and the gold crest from the brow to the nape.
-import { GILT } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { COLOR } from './data/look';
 import { HELM } from './data/trunk';
@@ -113,7 +112,7 @@ export const helmet: Make = (lod, look) => {
     },
     us: steps(0, 1, few(16, lod, 7)),
     vs: lod > 2 ? [-1, -0.75, 0, 0.75, 1] : [-1, -0.75, 0.75, 1],
-    cell: () => [0, COLOR.gold, GILT],
+    cell: () => GOLD,
     core: CORE,
     deep: 0,
   });

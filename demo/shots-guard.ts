@@ -4,6 +4,8 @@
 import type * as State from '../src/client/guards/state';
 import type * as Hold from '../src/client/guards/hold';
 import type * as Kit from '../src/client/caves/kit';
+import type { Decor } from '../src/client/render/scene';
+import type * as Scars from '../src/client/guards/scars';
 import type { Config } from './shots-types';
 
 const [state] = Object.values(
@@ -15,6 +17,21 @@ const [hold] = Object.values(
 const [kit] = Object.values(
   import.meta.glob<typeof Kit>('../src/client/caves/kit.ts', { eager: true }),
 );
+
+const [scars] = Object.values(
+  import.meta.glob<typeof Scars>('../src/client/guards/scars.ts', { eager: true }),
+);
+
+/** The Decor `d` of a map other than the caves with their code for the guards' worn plates, which only theirs brings. */
+export const scarred = (d: Decor): Decor => {
+  const had = d.shader?.glsl?.height ?? '';
+  return !scars || had.includes(scars.SCARS_GLSL)
+    ? d
+    : {
+        ...d,
+        shader: { ...d.shader, glsl: { ...d.shader?.glsl, height: had + scars.SCARS_GLSL } },
+      };
+};
 
 export const guardReady = async (cfg: Config, id: number) => {
   if (!cfg.guard || !state) {

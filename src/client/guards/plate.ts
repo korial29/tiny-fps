@@ -1,6 +1,6 @@
 // What the guards' plates are made of: a plate with its gold edges, a gold wire or ridge laid on one, a
 // boss (guards/data/). Each piece is made once per level of detail, in the rest pose.
-import { GILT, MOTTLED, cross, sub, unit } from '../mesh';
+import { SCARRED, SCARRED_GILT, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { along } from '../shape/vec';
 import { COLOR, EDGE } from './data/look';
@@ -12,8 +12,8 @@ import type { Cell, Surface } from './relief';
 export type Make = (lod: number, look: Look) => number[];
 
 export const RAD = Math.PI / 180;
-export const GOLD: Cell = [0, COLOR.gold, GILT];
-export const BLACK: Cell = [0, COLOR.plate, MOTTLED];
+export const GOLD: Cell = [0, COLOR.gold, SCARRED_GILT];
+export const BLACK: Cell = [0, COLOR.plate, SCARRED];
 export const DARK: Cell = [0, COLOR.dark, -1];
 /** `n` cells close up, fewer farther off. */
 export const few = (n: number, lod: number, least = 1): number =>

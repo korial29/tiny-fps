@@ -1,11 +1,12 @@
 // A plate as a surface cut in cells, each at its own height over it: gold edges that stand proud, a
 // slit sunk in, holes, with a wall between two cells of different heights and round the border
 // (guards/data.ts). The surface is given by a function of (u, v), its lines wherever they are asked.
-import { cross, dot, sub, unit } from '../mesh';
+import { SCARRED, cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { gridNormals } from '../shape/normal';
 import { against, vertex } from '../shape/emit';
 import { along } from '../shape/vec';
+import { BARE, INWARD } from './scars';
 
 export type Surface = (u: number, v: number) => Vec3;
 
@@ -42,6 +43,39 @@ export const rowAt = (t: readonly (readonly number[])[], y: number): number[] =>
   return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
 };
 
+/** From `p` to the segment `a` `b`. */
+const toSegment = (p: Vec3, a: Vec3, b: Vec3): number => {
+  const [x, y, z] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const [u, v, w] = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const t = Math.max(0, Math.min(1, (u * x + v * y + w * z) / (x * x + y * y + z * z || 1)));
+  return Math.hypot(u - x * t, v - y * t, w - z * t);
+};
+
+/** How far each place of the grid `P` is from the edge of the steel among the cells `C`: a trim, a hole, the border. */
+const inward = (P: Vec3[][], C: (Cell | undefined)[][], closed?: boolean): number[][] => {
+  const [I, J] = [C.length, C[0].length];
+  /** The steel's height in a cell, none in another. */
+  const steel = (i: number, j: number) => {
+    const c = C[closed ? (i + I) % I : i]?.[j];
+    return c?.[2] === SCARRED ? c[0] : undefined;
+  };
+  const ends: [Vec3, Vec3][] = [];
+  for (let i = 0; i <= I; i++) {
+    for (let j = 0; j <= J; j++) {
+      if (i < I && steel(i, j - 1) !== steel(i, j)) {
+        ends.push([P[i][j], P[i + 1][j]]);
+      }
+      if (j < J && steel(i - 1, j) !== steel(i, j)) {
+        ends.push([P[i][j], P[i][j + 1]]);
+      }
+    }
+  }
+  return P.map(row => row.map(p => ends.reduce((d, [a, b]) => Math.min(d, toSegment(p, a, b)), 1)));
+};
+
+/** A cell's corners' `d`: one with every corner on the edge says nothing of its middle, and would be soiled whole: past the wear, it gets none. */
+const depths = (d: number[]) => (Math.max(...d) < 0.002 ? d.map(() => BARE) : d);
+
 /** The cells of `R` into `o`. */
 export const relief = (o: number[], R: Relief): void => {
   const { f, us, vs, cell, core, closed, deep } = R;
@@ -58,8 +92,9 @@ export const relief = (o: number[], R: Relief): void => {
   const C = us
     .slice(1)
     .map((u, i) => vs.slice(1).map((v, j) => cell((us[i] + u) / 2, (vs[j] + v) / 2)));
+  const D = C.some(r => r.some(c => c?.[2] === SCARRED)) ? inward(P, C, closed) : [];
   const at = (i: number, j: number, h: number) => along(P[i][j], N[i][j], h);
-  const face = (p: Vec3[], n: Vec3[], rgb: readonly number[], layer: number) => {
+  const face = (p: Vec3[], n: Vec3[], rgb: readonly number[], layer: number, d?: number[]) => {
     for (const t of [
       [0, 1, 2],
       [0, 2, 3],
@@ -71,7 +106,8 @@ export const relief = (o: number[], R: Relief): void => {
       }
       const m = unit([0, 1, 2].map(k => n[t[0]][k] + n[t[1]][k] + n[t[2]][k]) as Vec3);
       for (const k of against(a, b, c, m) ? [t[0], t[2], t[1]] : t) {
-        vertex(o, p[k], n[k], rgb as number[], layer);
+        const l = d ? 1 + INWARD * d[k] : 1;
+        vertex(o, p[k], n[k], [rgb[0] * l, rgb[1] * l, rgb[2] * l], layer);
       }
     }
   };
@@ -93,6 +129,7 @@ export const relief = (o: number[], R: Relief): void => {
         q.map(([a, b]) => N[a][b]),
         rgb,
         layer,
+        layer === SCARRED ? depths(q.map(([a, b]) => D[a][b])) : undefined,
       );
       // Its walls, down to a lower neighbour or, at the border, to `deep` under the surface.
       const mid = at(i, j, h).map((v, k) => (v + at(i + 1, j + 1, h)[k]) / 2) as Vec3;

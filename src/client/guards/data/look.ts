@@ -25,6 +25,38 @@ export const COLOR = {
   lining: [0.175, 0.068, 0.225],
 };
 
+/**
+ * How worn his plates are (the user, 2026-12-30: "scratches or something, to be more realistic"), in two strengths
+ * to choose from: `scars`, how pale the scratches; `many`, the share of cells (SCARS) that hold one; `wide`, how wide
+ * they are to SCARS; `brush` and
+ * `cloud`, how far the brushing and the slow stain move the tone; `grime`, how dark the dirt along a trim;
+ * `rub`, how pale the patches rubbed beside it; `gilt`, the share of all this the gold takes. The plates' mean
+ * stays what it was without (0.3 % on A, 1.5 % on B, on the screen, 2026-12-30).
+ */
+export const WEARS = {
+  discreet: {
+    ...{ scars: 0.75, many: [0.8, 0.5, 0.3], wide: 1, brush: 0.2, cloud: 0.26 },
+    ...{ grime: 0.6, rub: 0.4, gilt: 0.45 },
+  },
+  marked: {
+    ...{ scars: 1, many: [1, 0.85, 0.5], wide: 1.45, brush: 0.32, cloud: 0.46 },
+    ...{ grime: 0.9, rub: 0.7, gilt: 0.5 },
+  },
+};
+/** The one he wears. */
+export const WEAR = WEARS.discreet;
+/**
+ * The scratches by size, one at most in each cube of a grid: the grid's cells a metre, half the scratch's length
+ * in cells, its half-width (m), its strength.
+ */
+export const SCARS = [
+  { cells: 8, half: 0.47, wide: 0.0018, k: 1 },
+  { cells: 13, half: 0.44, wide: 0.0012, k: 0.8 },
+  { cells: 31, half: 0.42, wide: 0.0006, k: 0.6 },
+];
+/** They fade out over these sizes of a pixel (m), before they are specks: about 6 to 14 m off. */
+export const SCAR_FADE = [0.006, 0.013];
+
 /** The marine's plates under his own: none, his suit is whole (they were hidden, and near half of what he drew); no combat helmet. */
 export const RANKED = { cover: 0, helmet: false };
 

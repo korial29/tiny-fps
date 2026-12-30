@@ -1,17 +1,8 @@
-// The pistol's and the rifle's reloads, two candidates of each (2026-12-30), on the animation's
-// times (gun/data/reload.ts): `out` starts at Steps.slide, `into` at `brought`, `home` at `home`.
+// The pistol's and the rifle's reloads, a precise mechanism (the user, 2026-12-30: chosen by
+// ear, full and solid, over a hollow tube's), on the animation's times (gun/data/reload.ts): `out` starts at Steps.slide, `into` at `brought`, `home` at `home`.
 import { mechanism } from '../contact';
 import type { Contact } from '../contact';
-import type { Noise, Reload } from '../types';
-
-/**
- * What a reload is played at for the own gun, dB over the weapons' bus. The slaps home are kept down
- * (`home`'s last number) so that a reload stays under the shots it stands between.
- */
-export const RELOAD_DB = {
-  heavy: { pistol: 3.2, rifle: 0 },
-  precise: { pistol: 3.4, rifle: 0 },
-};
+import type { Noise, Recipe, Reload } from '../types';
 
 /** When the magazine is out of the grip or the well, and when it stops short of its seat, seconds into their part. */
 const PISTOL_OUT = 0.13;
@@ -27,8 +18,8 @@ const rub = (late: number, secs: number, hz: number, vol: number): Noise[] => [
 
 /** The heel of the hand on the magazine's foot: flesh, dull, no knock. */
 const palm = (vol: number): Noise[] => [
-  { hz: [900, 260], keep: 'low', q: 0.6, tau: 0.0075, vol },
-  { hz: 1300, q: 0.4, tau: 0.0025, vol: 0.35 * vol },
+  { hz: [900, 260], keep: 'low', q: 0.6, rise: 0.0015, tau: 0.0075, vol },
+  { hz: 1300, q: 0.4, rise: 0.0008, tau: 0.0025, vol: 0.35 * vol },
 ];
 
 /** The pistol's pieces: small, tight, hard. */
@@ -82,7 +73,7 @@ const PISTOL = {
   },
   seat: {
     seed: 15,
-    late: 0.003,
+    late: 0.005,
     vol: 0.85,
     hits: [
       [0, 1],
@@ -147,7 +138,7 @@ const RIFLE = {
   },
   seat: {
     seed: 25,
-    late: 0.004,
+    late: 0.006,
     vol: 0.95,
     hits: [
       [0, 1],
@@ -176,82 +167,58 @@ const latch = (seed: number, late: number, vol: number, hz: number): Contact => 
 /** `c` at `k` of its strength. */
 const at = (c: Contact, k: number): Contact => ({ ...c, vol: k * c.vol });
 
-/** R1, heavy steel: the weight first, muted. */
-export const HEAVY: { pistol: Reload; rifle: Reload } = {
+/**
+ * The pistol's and the rifle's: a solid body under crisp latches and a lock that snaps shut. Each part's
+ * last number brings its peak to a half at most: summed clean, its hits staggered so that no two tops meet.
+ */
+export const RELOAD: { pistol: Reload; rifle: Reload } = {
   pistol: {
     out: mechanism(
       0.24,
-      1.3,
-      [PISTOL.release, PISTOL.leave],
-      rub(0.015, PISTOL_OUT - 0.015, 3000, 0.07),
+      [latch(31, 0, 0.5, 4600), at(PISTOL.release, 0.6), at(PISTOL.leave, 0.8)],
+      rub(0.015, PISTOL_OUT - 0.015, 4200, 0.07),
+      1.1,
     ),
     into: mechanism(
       0.2,
+      [at(PISTOL.mouth, 0.8), at(PISTOL.stop, 0.8), latch(32, PISTOL_STOP + 0.004, 0.25, 4200)],
+      rub(0.012, PISTOL_STOP - 0.012, 4200, 0.08),
       1.3,
-      [PISTOL.mouth, PISTOL.stop],
-      rub(0.012, PISTOL_STOP - 0.012, 3000, 0.08),
     ),
-    home: mechanism(0.18, 1.6, [PISTOL.seat], palm(0.9), 0.47),
+    home: mechanism(0.18, [at(PISTOL.seat, 0.75), latch(33, 0.017, 0.6, 4400)], palm(0.65), 0.7),
   },
   rifle: {
     out: mechanism(
       0.25,
-      1.4,
-      [RIFLE.release, RIFLE.leave],
-      rub(0.015, RIFLE_OUT - 0.015, 2300, 0.1),
+      [latch(41, 0, 0.5, 3600), at(RIFLE.release, 0.6), at(RIFLE.leave, 0.8)],
+      rub(0.015, RIFLE_OUT - 0.015, 3300, 0.09),
+      0.8,
     ),
     into: mechanism(
       0.22,
-      1.4,
-      [RIFLE.mouth, RIFLE.stop],
-      rub(0.014, RIFLE_STOP - 0.014, 2300, 0.11),
+      [at(RIFLE.mouth, 0.8), at(RIFLE.stop, 0.8), latch(42, RIFLE_STOP + 0.005, 0.28, 3300)],
+      rub(0.014, RIFLE_STOP - 0.014, 3300, 0.1),
+      0.6,
     ),
-    home: mechanism(0.21, 1.8, [RIFLE.seat], palm(1.1), 0.53),
+    home: mechanism(0.21, [at(RIFLE.seat, 0.75), latch(43, 0.022, 0.6, 3500)], palm(0.8), 0.52),
   },
 };
 
-/** R2, a precise mechanism: the same body, lighter, under crisp latches and a lock that snaps shut. */
-export const PRECISE: { pistol: Reload; rifle: Reload } = {
-  pistol: {
-    out: mechanism(
-      0.24,
-      1.3,
-      [latch(31, 0, 0.5, 4600), at(PISTOL.release, 0.6), at(PISTOL.leave, 0.8)],
-      rub(0.015, PISTOL_OUT - 0.015, 4200, 0.07),
-    ),
-    into: mechanism(
-      0.2,
-      1.3,
-      [at(PISTOL.mouth, 0.8), at(PISTOL.stop, 0.8), latch(32, PISTOL_STOP, 0.25, 4200)],
-      rub(0.012, PISTOL_STOP - 0.012, 4200, 0.08),
-    ),
-    home: mechanism(
-      0.18,
-      1.6,
-      [at(PISTOL.seat, 0.75), latch(33, 0.014, 0.75, 4400)],
-      palm(0.65),
-      0.52,
-    ),
-  },
-  rifle: {
-    out: mechanism(
-      0.25,
-      1.4,
-      [latch(41, 0, 0.5, 3600), at(RIFLE.release, 0.6), at(RIFLE.leave, 0.8)],
-      rub(0.015, RIFLE_OUT - 0.015, 3300, 0.09),
-    ),
-    into: mechanism(
-      0.22,
-      1.4,
-      [at(RIFLE.mouth, 0.8), at(RIFLE.stop, 0.8), latch(42, RIFLE_STOP, 0.28, 3300)],
-      rub(0.014, RIFLE_STOP - 0.014, 3300, 0.1),
-    ),
-    home: mechanism(
-      0.21,
-      1.8,
-      [at(RIFLE.seat, 0.75), latch(43, 0.018, 0.8, 3500)],
-      palm(0.8),
-      0.61,
-    ),
-  },
+/**
+ * The gun ready again, in place of the BOOT whine of an energy gun: the same latch let go once, small
+ * and dry (the user, 2026-12-30).
+ */
+export const READY: { pistol: Recipe; rifle: Recipe } = {
+  pistol: mechanism(
+    0.09,
+    [latch(51, 0, 0.5, 3900), at({ ...PISTOL.release, seed: 52 }, 0.4)],
+    [],
+    0.7,
+  ),
+  rifle: mechanism(
+    0.1,
+    [latch(61, 0, 0.5, 3000), at({ ...RIFLE.release, seed: 62 }, 0.4)],
+    [],
+    0.85,
+  ),
 };

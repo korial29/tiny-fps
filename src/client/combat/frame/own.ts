@@ -88,7 +88,7 @@ const hitsAndHands = (
     }
     // A ninja's bombs have no battery to swap nor boot.
     if (!(s.ninja(me.id) && bombIn(me))) {
-      reloads(was, me, undefined, f, hunter(me.id) && !me.sided, s.ninja(me.id));
+      reloads(was, me, undefined, f, hunter(me.id) && !me.sided, s.ninja(me.id), s.marine(me.id));
     }
   } else if (me.wield) {
     // The first frame: a blade he spawns with (the Hunter's, the ninja's) is drawn by the own

@@ -32,9 +32,12 @@ export interface Struck {
 export type Echo = readonly [late: number, vol: number, hz: number];
 
 export interface Recipe {
-  /** How hard it is driven into the soft saturation: a microphone, an ear, near a gun. */
-  drive: number;
-  /** Its level once saturated, at most 1. */
+  /**
+   * How hard it is driven into the soft saturation: a microphone, an ear, near a gun. The shots' alone:
+   * without it the sound comes out as summed, clean (the user, 2026-12-30: the reloads saturated).
+   */
+  drive?: number;
+  /** Its level: at most 1 once saturated, what the sum is multiplied by when it is clean. */
   vol: number;
   secs: number;
   blasts?: readonly Blast[];

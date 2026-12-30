@@ -1,5 +1,5 @@
 // The marine's guns rendered into samples from their recipes (data/): blast waves, filtered white
-// noise, struck metal, their echoes, all through one soft saturation. No DOM, no Web Audio.
+// noise, struck metal, their echoes; the shots through one soft saturation, the reloads clean. No DOM, no Web Audio.
 import { RATE, mulberry } from '../synth';
 import { filter } from './filter';
 import type { Noise, Recipe, Struck } from './types';
@@ -14,6 +14,8 @@ const CATCHES = 260;
 const FLOOR = 38;
 /** Seconds the end is faded over. */
 const FADE = 0.04;
+/** Seconds a clean sound takes to its level: no step at its first sample. A shot's crack has none. */
+const ONSET = 0.0005;
 /** How far a variant strays from its recipe, as a share: pitches, lengths, volumes; and moments, in seconds. */
 const STRAY = { hz: 0.025, tau: 0.1, vol: 0.12, late: 0.0015 };
 
@@ -113,13 +115,12 @@ export const renderGun = (r: Recipe, seed: number): Float32Array => {
   for (let i = 0; i < n; i++) {
     deep += (wet[i] - deep) * k;
     const end = Math.min(1, (n - 1 - i) / fade);
-    out[i] = r.vol * Math.tanh(r.drive * (wet[i] - deep)) * end * end;
+    const x = wet[i] - deep;
+    out[i] =
+      r.vol * (r.drive ? Math.tanh(r.drive * x) : x * Math.min(1, i / (ONSET * RATE))) * end * end;
   }
   return out;
 };
 
-/** How many takes of a shot there are: the caller never plays the same twice in a row. */
-export const TAKES = 4;
-/** The takes of the shot `r`, the noise of each its own. */
-export const takes = (r: Recipe, seed: number): Float32Array[] =>
-  Array.from({ length: TAKES }, (_, i) => renderGun(r, seed + 101 * i));
+/** The seed of the take `i` of a shot whose first is `seed`. */
+export const takeSeed = (seed: number, i: number) => seed + 101 * i;

@@ -63,14 +63,12 @@ const parts = ({ seed, late = 0, vol, hits, snap, metal, mass }: Contact): Parts
 /** The recipe of `contacts` and the `rubs` between them, at `vol`: dry, no echo. */
 export const mechanism = (
   secs: number,
-  drive: number,
   contacts: readonly Contact[],
-  rubs: readonly Noise[] = [],
-  vol = 0.9,
+  rubs: readonly Noise[],
+  vol: number,
 ): Recipe => {
   const all = contacts.map(parts);
   return {
-    drive,
     vol,
     secs,
     blasts: all.flatMap(p => p.blasts),

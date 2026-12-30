@@ -26,7 +26,7 @@ describe('the recoil', () => {
     expect(ctl.pitch).toBeCloseTo(RECOIL * 3.4, 9);
     expect(fx.fire).toHaveBeenLastCalledWith(5);
     frame(player({ shots: 1 }));
-    expect(ids()).toEqual([SOUND.LASER, SOUND.BLAST]);
+    expect(ids()).toEqual([SOUND.PISTOL_SHOT_B, SOUND.BLAST]);
     // A plain shot has no blast.
     combat.step(player({ shots: 1 }), player({ shots: 2, power: 1 }));
     frame(player({ shots: 2 }));
@@ -48,7 +48,7 @@ describe('the recoil', () => {
     const { combat, frame, ids } = setup();
     combat.step(player({ shots: 0 }), player({ shots: 1, fury: 1 }));
     frame(player({ shots: 1, fury: 1 }));
-    expect(ids()).toEqual([SOUND.FURY, SOUND.LASER]);
+    expect(ids()).toEqual([SOUND.FURY, SOUND.PISTOL_SHOT_B]);
     const him = (shots: number, fury: number) =>
       player({ id: 2, x: 5, z: -3, ammo: 30, shots, fury });
     frame(player({ shots: 1 }), [him(0, 1)]);
@@ -56,7 +56,7 @@ describe('the recoil', () => {
     // At PLASMA_SPEED his ball can burst on the wall in the frame it is fired: its splash and impact
     // may follow the shot's sound.
     const shotSounds = () => ids().filter(i => i !== SOUND.SPLASH && i !== SOUND.IMPACT_STONE);
-    expect(shotSounds().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
+    expect(shotSounds().slice(-2)).toEqual([SOUND.FURY, SOUND.PISTOL_SHOT_B]);
     // Without it, the shot alone.
     // (His ball now bursts within three frames, so its splash and impact may follow the shot's sound.)
     const n = ids().length;
@@ -65,7 +65,7 @@ describe('the recoil', () => {
       ids()
         .slice(n)
         .filter(i => i !== SOUND.SPLASH && i !== SOUND.IMPACT_STONE),
-    ).toEqual([SOUND.LASER]);
+    ).toEqual([SOUND.PISTOL_SHOT_D]);
     expect(ids().filter(i => i === SOUND.FURY)).toHaveLength(2);
   });
 
@@ -110,7 +110,7 @@ describe('the own shots', () => {
     frame(player({ shots: 1 }));
     expect(flashes).toHaveLength(1);
     expect(flashes[0][1]).toBe(true);
-    expect(ids()).toEqual([SOUND.LASER]);
+    expect(ids()).toEqual([SOUND.PISTOL_SHOT_B]);
     // Drawn from the muzzle at first.
     expect(orbs()).toHaveLength(1);
     expect(orbs()[0].p).toEqual([
@@ -122,7 +122,7 @@ describe('the own shots', () => {
     // Once only.
     frame(player({ shots: 1 }));
     expect(flashes).toHaveLength(1);
-    expect(ids()).toEqual([SOUND.LASER]);
+    expect(ids()).toEqual([SOUND.PISTOL_SHOT_B]);
   });
 
   it('hiss once when the rail gun overheats, the own one and another one where he is', () => {
@@ -144,7 +144,7 @@ describe('the own shots', () => {
     frame(player(rifled));
     combat.step(player({ ...rifled, shots: 0 }), player({ ...rifled, shots: 1 }));
     frame(player({ ...rifled, shots: 1 }));
-    expect(ids()).toEqual([SOUND.LASE]);
+    expect(ids()).toEqual([SOUND.RIFLE_SHOT_B]);
     expect(flashes).toHaveLength(1);
     expect(orbs()).toHaveLength(1);
     expect(orbs()[0].power).toBe(0);
@@ -202,7 +202,7 @@ describe('the own shots', () => {
     expect(ids()).toEqual([SOUND.TACKLE, SOUND.DASH]);
     expect(flashes).toHaveLength(1);
     frame(player(), [player({ ...foe, shots: 6, lob: NADE_COOL - 9 })]);
-    expect(ids().at(-1)).toBe(SOUND.LASE);
+    expect(ids().at(-1)).toBe(SOUND.RIFLE_SHOT_B);
   });
 
   it('of another player’s long gun leave from its muzzle as his runner was drawn, from where he is now', () => {
@@ -267,7 +267,7 @@ describe('the own shots', () => {
     expect(bursts).toHaveLength(1);
     expect(bursts[0][2]).toBeCloseTo(-20 + PLASMA_R, 6);
     expect(orbs()).toEqual([]);
-    expect(ids()).toEqual([SOUND.LASER, SOUND.SPLASH, SOUND.IMPACT_STONE]);
+    expect(ids()).toEqual([SOUND.PISTOL_SHOT_B, SOUND.SPLASH, SOUND.IMPACT_STONE]);
     expect(audio.play).toHaveBeenCalledWith(SOUND.SPLASH, bursts[0], IMPACT.SPLASH_ON_FACE, 1);
   });
 

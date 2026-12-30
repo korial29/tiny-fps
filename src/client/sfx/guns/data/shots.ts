@@ -1,9 +1,6 @@
 // The marine's two shots, chosen by ear by the user (2026-12-30) over an energy weapon's.
 import type { Recipe, Struck } from '../types';
 
-/** What each is played at for the own gun, dB over the weapons' bus (LEVELS in ../../audio.ts). */
-export const SHOT_DB = { pistol: -4, rifle: -5.5 };
-
 /** The slide of a pistol at its stop, and shut. */
 const SLIDE: Struck['modes'] = [
   [1430, 0.006, 0.8],

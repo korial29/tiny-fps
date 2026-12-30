@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { SOUND } from '../sounds';
 import { RATE } from '../synth';
-import { HEAVY, PRECISE } from './data/reloads';
+import { MARINE_SOUNDS, marineSamples } from './bank';
+import { RELOAD_DB, READY_DB, SHOT_DB } from './data/levels';
+import { READY, RELOAD } from './data/reloads';
 import { PISTOL, RIFLE } from './data/shots';
-import { renderGun, takes } from './render';
+import { renderGun, takeSeed } from './render';
 import type { Recipe } from './types';
 
 const rms = (s: Float32Array, from: number, secs = 0.004) => {
@@ -40,12 +43,26 @@ const standout = (r: Recipe) => {
   return Math.max(...p.map((_, i) => 10 * Math.log10(mean(i, 1) / mean(i, 0.75 * PER_OCTAVE))));
 };
 
-const PARTS: (readonly [string, Recipe])[] = Object.entries({ HEAVY, PRECISE }).flatMap(
-  ([name, set]) =>
-    Object.entries(set).flatMap(([gun, reload]) =>
-      Object.entries(reload).map(([part, r]) => [`${name} ${gun} ${part}`, r] as const),
-    ),
+const PARTS: (readonly [string, Recipe])[] = (['pistol', 'rifle'] as const).flatMap(gun =>
+  Object.entries({ ...RELOAD[gun], ready: READY[gun] }).map(
+    ([part, r]) => [`${gun} ${part}`, r] as const,
+  ),
 );
+const topOf = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+
+/** `r` with all that goes into its sum `k` times as strong. */
+const softer = (r: Recipe, k: number): Recipe => ({
+  ...r,
+  blasts: r.blasts?.map(([late, len, vol]) => [late, len, k * vol] as const),
+  noise: r.noise?.map(n => ({ ...n, vol: k * n.vol })),
+  struck: r.struck?.map(x => ({ ...x, vol: k * x.vol })),
+});
+/** The share of `r` that its level bends: what is left of it once a twentieth as strong, scaled back, is taken off. */
+const distortion = (r: Recipe) => {
+  const [s, soft] = [renderGun(r, 900), renderGun(softer(r, 1 / 20), 900)];
+  const [off, all] = s.reduce(([o, e], x, i) => [o + (x - 20 * soft[i]) ** 2, e + x * x], [0, 0]);
+  return Math.sqrt(off / all);
+};
 
 describe("the reloads' contacts (the user, 2026-12-30: solid, no hollow tube)", () => {
   it.each(PARTS)('%s has no pitch', (_, r) => {
@@ -74,18 +91,67 @@ describe("the reloads' contacts (the user, 2026-12-30: solid, no hollow tube)", 
   });
 });
 
+describe('the reloads as played (the user, 2026-12-30: they saturated)', () => {
+  it.each(PARTS)('%s is clean', (_, r) => {
+    expect(distortion(r)).toBeLessThan(0.001);
+  });
+
+  it('would hear the saturation they had', () => {
+    expect(
+      distortion({ ...RELOAD.rifle.home, drive: 1.8 / RELOAD.rifle.home.vol }),
+    ).toBeGreaterThan(0.1);
+  });
+
+  it.each([
+    ['pistol', SOUND.PISTOL_SHOT, SOUND.PISTOL_OUT],
+    ['rifle', SOUND.RIFLE_SHOT, SOUND.RIFLE_OUT],
+  ] as const)(
+    'the %s’s keep 6 dB of headroom, and stay clearly under its shot',
+    (gun, shot, out) => {
+      const gain = (db: number) => 10 ** (db / 20);
+      /** The loudest eighth of a second, about what the ear sums up. */
+      const loudest = (s: Float32Array) => {
+        let most = 0;
+        for (let t = 0; t < s.length / RATE; t += 0.01) {
+          const part = s.subarray(Math.round(t * RATE), Math.round((t + 0.125) * RATE));
+          most = Math.max(most, Math.sqrt(part.reduce((e, x) => e + x * x, 0) / (0.125 * RATE)));
+        }
+        return most;
+      };
+      const fired = marineSamples(shot);
+      const [own] = SHOT_DB[gun];
+      for (const [i, db] of [
+        RELOAD_DB[gun],
+        RELOAD_DB[gun],
+        RELOAD_DB[gun],
+        READY_DB[gun],
+      ].entries()) {
+        const s = marineSamples(out + i);
+        expect(topOf(s)).toBeLessThanOrEqual(0.5);
+        expect(topOf(s) * gain(db)).toBeLessThan(gain(own - 3) * topOf(fired));
+        expect(loudest(s) * gain(db)).toBeLessThan(gain(own - 3) * loudest(fired));
+      }
+    },
+  );
+});
+
 describe('the shots', () => {
   it.each([
     ['pistol', PISTOL],
     ['rifle', RIFLE],
   ])('%s: four takes, each its own, at its top at once and within full scale', (_, r) => {
-    const all = takes(r, 500);
+    const all = [0, 1, 2, 3].map(i => renderGun(r, takeSeed(500, i)));
     expect(new Set(all.map(s => s[100])).size).toBe(all.length);
     for (const s of all) {
-      const top = s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      const top = topOf(s);
       expect(top).toBeLessThanOrEqual(1);
       expect(s.subarray(0, 0.003 * RATE).some(x => Math.abs(x) > 0.7 * top)).toBe(true);
       expect(Math.abs(s.at(-1)!)).toBe(0);
     }
+  });
+
+  it('are sixteen sounds with the reloads, each rendered once', () => {
+    expect(MARINE_SOUNDS).toHaveLength(16);
+    expect(marineSamples(SOUND.PISTOL_SHOT)).toBe(marineSamples(SOUND.PISTOL_SHOT));
   });
 });

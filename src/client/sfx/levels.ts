@@ -179,4 +179,6 @@ export const GROUP =
   // CAVES_STEP to CAVES_FEET_HALL: his own feet in them, with the moves.
   '1111111111' +
   // GASP: the breath out of the water, with the helmet's breath.
-  '4';
+  '4' +
+  // PISTOL_SHOT to RIFLE_READY: the marine's guns', with the weapons.
+  '2222222222222222';

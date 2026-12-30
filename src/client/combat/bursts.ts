@@ -36,7 +36,10 @@ const [HARPOON_MARK, DISK_MARK, BOLT_MARK, CHARGED_MARK] = [1.3, 1.6, 1.5, 0.3];
 export const burstAll = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'jolt' | 'smoke' | 'rockets' | 'marks'>,
+  tracer: Pick<
+    Tracer,
+    'blast' | 'impact' | 'burst' | 'jolt' | 'smoke' | 'rockets' | 'marks' | 'stir'
+  >,
   fx: Pick<Effects, 'quake'>,
   me: PlayerState | undefined,
   bursts: Burst[],

@@ -1,4 +1,5 @@
 import type { MarkBudget } from '../details/data';
+import type { Fauna, FaunaBudget } from '../fauna/types';
 import type { Marks } from '../marks/types';
 import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
@@ -243,5 +244,10 @@ export interface Renderer {
    * In the pixel mode alone, which keeps the distance of each pixel.
    */
   shafts(on: boolean): Promise<void>;
+  /**
+   * The map's animals, as many as the Details option gives (render/wild.ts hasFauna()), or none: their own chunk
+   * (fauna/), loaded and built on the first call. Resolves to where the match tells what startles them.
+   */
+  fauna(budget: FaunaBudget | undefined): Promise<Fauna | undefined>;
   destroy(): void;
 }

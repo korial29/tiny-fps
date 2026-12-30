@@ -49,6 +49,7 @@ import { createTrial } from './render/trial';
 import { createWho } from './render/who';
 import { createGpu } from './render/gpu';
 import { createScars, marked } from './render/scars';
+import { createWild } from './render/wild';
 import { createAir } from './render/air';
 import { overhead } from './render/overhead';
 import { createOffscreen } from './render/targets';
@@ -135,6 +136,7 @@ export const createRenderer = (
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
   const air = createAir(gl, world, d, T);
+  const wild = createWild(gl, world, B, P, G.opaque);
   let vp = new Float32Array(16);
   /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
   let sight = vp;
@@ -149,7 +151,7 @@ export const createRenderer = (
   /** The map's pieces, with the program in use: the map's or the shadows'. */
   const placeMap = (depth: Cast = false) =>
     placePieces(gl, uni, mapPieces, UNLIT, B.main, B.kept, B.none, depth);
-  const shadows = createShadows(gl, d, sunDir, S, P, X, F, G, copies, place, placeMap);
+  const shadows = createShadows(gl, d, sunDir, S, P, X, F, G, copies, place, placeMap, wild);
   const hunt = createPrey(gl, world, S, P, F, (from, to) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
   );
@@ -159,6 +161,7 @@ export const createRenderer = (
     puffs.setup();
     P.fresh();
     scars.setup();
+    wild.setup();
   };
   setup();
 
@@ -307,6 +310,10 @@ export const createRenderer = (
         stands.t0 ??= now;
         uni('uniform4f', 'Cw', now - stands.t0, stands.excite, stands.ola - stands.t0, 0);
       }
+      // Before the shadow maps they cast in; a picture's frame is not theirs, nor one drawn to be timed.
+      if (!S.posing && !S.trying) {
+        wild.live(dt);
+      }
       const sunny = shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
       gl.viewport(0, 0, w, h);
@@ -410,6 +417,7 @@ export const createRenderer = (
       // The marks of shots, before what moves: a body or a door in front covers them.
       if (!S.posing) {
         scars.draw(vp, eye);
+        wild.draw(vp, eye);
       }
       // What moves, with the code of its own materials and none of the map's (fragOf()).
       if (bodyAt || pieces.length) {
@@ -557,6 +565,7 @@ export const createRenderer = (
     shadows: (level, later) => shadows.fine(level === 'fine', later),
     marks: scars.set,
     shafts: air.set,
+    fauna: wild.set,
     destroy() {
       late.stop();
       canvas.removeEventListener('webglcontextlost', onLost);

@@ -9,6 +9,7 @@ import type { createPredictor } from './predict';
 import type { createPacing } from './pacing';
 import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
+import type { Fauna } from '../fauna/types';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
@@ -85,6 +86,8 @@ export interface Match extends NetState {
   vision: ReturnType<typeof createVision>;
   /** The rovers' and ships' aim, once its chunk is in (maps with vehicles only). */
   targeting: ReturnType<typeof createTargeting> | undefined;
+  /** The map's animals (fauna/), once their chunk is in: absent with Details at Low, or on a map with none. */
+  fauna?: Fauna;
   /** The landing's bunker guns, once their chunk is in (maps with the landing's places only). */
   guns: GunPost | undefined;
   /** The landing's shell fire, once its chunk is in (maps with the landing's places only). */

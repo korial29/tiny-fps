@@ -56,6 +56,7 @@ import {
   CANNON_MARK,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
+import { HEARD } from '../fauna/types';
 import { STRUCK } from '../marks/types';
 import { sub } from '../mesh';
 import { spun } from './geometry';
@@ -131,6 +132,10 @@ export const createTracer = (): Tracer => {
     flak,
     guns: new Map(),
     flash(a, own, k = 0, gold = false, green = false) {
+      // The own shots alone: another's muzzle would say where he is.
+      if (own) {
+        tracer.stir?.(...a, HEARD.shot);
+      }
       glows = [...glows, { p: a, age: 0, own, hot: k, gold, green }].slice(-MAX);
     },
     charging(list) {
@@ -177,6 +182,7 @@ export const createTracer = (): Tracer => {
     },
     shocked: id => shocks.find(v => v.id === id)?.k ?? 0,
     burst(at, red, big, face, gold = false) {
+      tracer.stir?.(...at, HEARD.burst);
       glows = [
         ...glows,
         { p: at, age: 0, splash: true, fine: !big, hot: red ? -0.6 : 0, gold },
@@ -208,6 +214,7 @@ export const createTracer = (): Tracer => {
     },
     blast(at, size = 1) {
       tracer.marks?.boom(at, SOOT_R * size);
+      tracer.stir?.(...at, HEARD.boom);
       const puffs = Array.from({ length: PUFFS }, (): Vec3 => [
         rnd() * 0.7,
         rnd() * 0.5 + 0.2,

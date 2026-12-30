@@ -97,6 +97,8 @@ export interface Tracer {
   flak: FlakFx;
   /** The marks shots leave on the world (marks/), told of each hit: absent with Details at Low, or no WebGL2. */
   marks?: Marks;
+  /** Told of each burst, explosion and own shot drawn, felt within `r` metres: the map's animals (fauna/). Absent with none. */
+  stir?: (x: number, y: number, z: number, r: number) => void;
   /**
    * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
    * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow; `green` a bunker gun's, bigger.

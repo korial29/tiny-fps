@@ -42,6 +42,7 @@ import {
   suffering,
   deathcam,
   colors,
+  fauna,
 } from './scene';
 import { landingOf } from './reset';
 import { leech, riser } from './survival';
@@ -285,12 +286,18 @@ export const step = (cam: Cam & Fly) => {
                   shown[0].z - cam.goddess!.at[2],
                 ]
               : (lands?.by ?? [0, 0, 0]);
-    eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
-    const [dx, dy, dz] = [
-      cam.at[0] + by[0] - eye[0],
-      cam.at[1] + by[1] - eye[1],
-      cam.at[2] + by[2] - eye[2],
-    ];
+    const near = cam.fauna?.me;
+    if (near && st.elapsed >= near[0]) {
+      fauna?.near(...near[1]);
+    } else {
+      fauna?.nobody();
+    }
+    const beast = cam.fauna?.see && fauna?.at(...cam.fauna.see);
+    const [from, to] = beast
+      ? [beast.map((v, i) => v + (cam.fauna!.off?.[i] ?? 1)), beast]
+      : [cam.eye, cam.at];
+    eye = [from[0] + by[0], from[1] + by[1], from[2] + by[2]];
+    const [dx, dy, dz] = [to[0] + by[0] - eye[0], to[1] + by[1] - eye[1], to[2] + by[2] - eye[2]];
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;

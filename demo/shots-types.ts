@@ -189,6 +189,8 @@ export type Fly = {
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number; lod?: 0 | 2; team?: number }[];
   /** What the guards' chief's special attacks leave (shots-special.ts; Duel's, shared/caves/chief/state.ts), `t` ticks old at the reset. */
   special?: Partial<Pick<Duel, 'rings' | 'blades'>>;
+  /** One of them (SPECIAL) played by the page's first fighter, their chief (Config.lead), at a man standing at `foe` (x, z), `from` ticks into it at the reset; `low`: under half his health; `parry`: that man sends his crescents back. */
+  duel?: { act: number; foe: [number, number]; from?: number; low?: boolean; parry?: boolean };
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
@@ -292,6 +294,8 @@ export type Config = {
   guard?: boolean;
   /** That guard is their chief. */
   chief?: boolean;
+  /** The first of the `squad` is their chief, his halberd in his hands. */
+  lead?: boolean;
   /** That guard's halberd, in one hand or in two: posed on it (guards/hold.ts), not yet a weapon of the game. */
   halberd?: 1 | 2;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */

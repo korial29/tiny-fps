@@ -1,7 +1,8 @@
 // The special attack the guards' chief is in (shared/caves/chief/), its ticks run on between two snapshots: what his moves
-// (guards/attack.ts), what flies (draw.ts) and its sounds (sfx/halberd/specials.ts) go by. Told each frame by the caves' stage (caves/scene.ts).
+// (guards/attack.ts), what flies (pass.ts) and its sounds (sfx/halberd/specials.ts) go by. Told each frame by the caves' stage (caves/scene.ts).
 import type { Duel } from '../../../shared/caves/chief/state';
 import { TICK_HZ } from '../../../shared/constants/core';
+import { tellBlades } from './bursts';
 
 /** How fast it goes to the snapshot's own ticks, a second, and ticks off from which it is there at once. */
 const [FOLLOW, OFF] = [5, 12];
@@ -38,6 +39,7 @@ export const tellDuel = (d: Duel | undefined, dt: number): void => {
   now = d;
   if (!d) {
     main.act = 0;
+    tellBlades(undefined, flownTicks, dt);
     return;
   }
   run(main, d.t, dt, main.act !== d.act || d.t < main.wire);
@@ -52,6 +54,7 @@ export const tellDuel = (d: Duel | undefined, dt: number): void => {
       }
     }
   }
+  tellBlades(d.blades, bladeTicks, dt);
 };
 
 /** What he fights with, as last told. */
@@ -60,3 +63,4 @@ export const duelNow = (): Duel | undefined => now;
 export const special = (): Readonly<typeof main> => main;
 /** The ticks of the `k`th of the rings, then of the crescents. */
 export const flownTicks = (k: number): number => flying[k]?.t ?? 0;
+const bladeTicks = (k: number): number => flownTicks((now?.rings.length ?? 0) + k);

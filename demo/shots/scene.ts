@@ -44,6 +44,9 @@ if (cfg.move?.startsWith('hang')) {
 export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
+if (cfg.lead) {
+  Object.assign(squad[0], { halberd: true, blade: true });
+}
 const drawn = await decor(
   world.def,
   ...(cfg.holder === undefined ? [] : [[[], [cfg.holder]] as const]),

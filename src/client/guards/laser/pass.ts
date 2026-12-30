@@ -13,7 +13,7 @@ import { BODY_FRAG, BODY_VERT, GLOW_FRAG, GLOW_VERT } from './glsl';
 import { lit } from './lit';
 import { FLOATS, bodies } from './shape';
 
-const NAMES = ['m', 'Q', 'H', 'E', 'W', 'F', 'V', 'J', 'M', 'L'];
+const NAMES = ['m', 'Q', 'H', 'E', 'W', 'F', 'V', 'J', 'M', 'L', 'C'];
 type At = Record<string, WebGLUniformLocation>;
 /** How high on it its middle is: what they are sorted by. */
 const HEAD = HALBERD.blade[0][1];
@@ -41,6 +41,7 @@ export const createLasers = (
     gl.useProgram(prog);
     gl.uniform4fv(at.Q, l.q);
     gl.uniform4f(at.H, l.at[0], l.at[1], l.at[2], l.k);
+    gl.uniform1f(at.C, l.c);
   };
   return {
     setup() {
@@ -59,7 +60,7 @@ export const createLasers = (
     draw(vp, eye: Vec3, rays, now, vision) {
       const { all } = lit;
       if (cold && !lit.n) {
-        all[0].k = 0;
+        [all[0].k, all[0].c] = [0, 0];
         lit.n = 1;
       }
       cold = false;

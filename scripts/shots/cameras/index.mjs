@@ -7,6 +7,7 @@ import crawler from './crawler.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
 import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
 import { chiefFight, guardFight } from './guard-fight.mjs';
+import chiefSpecials from './chief-specials.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
 import evac from './evac.mjs';
@@ -191,6 +192,7 @@ export const TARGETS = {
   guard,
   'guard-dead': guardDead,
   'guard-fight': guardFight,
+  'chief-specials': chiefSpecials,
   'chief-fight': chiefFight,
   chief,
   'chief-dead': chiefDead,

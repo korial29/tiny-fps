@@ -8,6 +8,8 @@ export interface Lit {
   q: Quat;
   /** How much of its light is left, 0 to 1. */
   k: number;
+  /** How charged they are, 0 as ever to 1: whiter, their halo wider (specials/blade.ts). */
+  c: number;
   /** How far from the eye, squared: the pass's own. */
   d: number;
 }
@@ -16,11 +18,17 @@ const MOST = 12;
 /** Kept from frame to frame: `n` of them are this frame's. */
 export const lit = {
   n: 0,
-  all: Array.from({ length: MOST }, (): Lit => ({ at: [0, 0, 0], q: [0, 0, 0, 1], k: 0, d: 0 })),
+  all: Array.from({ length: MOST }, (): Lit => ({
+    at: [0, 0, 0],
+    q: [0, 0, 0, 1],
+    k: 0,
+    c: 0,
+    d: 0,
+  })),
 };
 
-/** A halberd whose butt is at `at`, turned `q`, its light at `k`. */
-export const light = (at: Vec3, q: Quat, k: number): void => {
+/** A halberd whose butt is at `at`, turned `q`, its light at `k`, charged by `c`. */
+export const light = (at: Vec3, q: Quat, k: number, c = 0): void => {
   if (lit.n === MOST || k <= 0) {
     return;
   }
@@ -32,6 +40,7 @@ export const light = (at: Vec3, q: Quat, k: number): void => {
     l.q[i] = q[i];
   }
   l.k = k;
+  l.c = c;
 };
 
 /** How much of its light a halberd has `t` seconds after it was let go of, 0 to 1. */

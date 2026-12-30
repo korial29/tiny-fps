@@ -1,5 +1,6 @@
 // The halberd's blades of energy: where they are, and that their pass costs nothing when no halberd is drawn.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeGl } from '../../../../test/fake-gl';
 import { ROOFTOPS } from '../../../shared/map';
 import { build } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
@@ -15,23 +16,6 @@ const reach = (v: number[], step: number, axis: number) => {
   return [Math.min(...at), Math.max(...at)];
 };
 
-/** A context that counts its draws and tells what is on. */
-const fake = () => {
-  const seen = { draws: 0, uses: 0, on: new Set<string>(), buffers: [] as number[][] };
-  const own: Record<string, unknown> = {
-    BLEND: 'blend',
-    CULL_FACE: 'cull',
-    enable: (k: string) => seen.on.add(k),
-    disable: (k: string) => seen.on.delete(k),
-    drawArrays: () => seen.draws++,
-    useProgram: () => seen.uses++,
-    drawBuffers: (b: number[]) => seen.buffers.push(b),
-  };
-  const gl = new Proxy(own, {
-    get: (o, k: string) => o[k] ?? (/^[A-Z]/.test(k) ? 1 : () => ({})),
-  });
-  return { gl: gl as unknown as WebGL2RenderingContext, seen };
-};
 const EYE: Vec3 = [0, 1.6, 5];
 const IDLE = [0, 0, 0, 1] as [number, number, number, number];
 
@@ -54,7 +38,7 @@ describe('the blades of energy', () => {
 describe('their pass', () => {
   beforeEach(() => void (lit.n = 0));
   const made = (layers: number) => {
-    const { gl, seen } = fake();
+    const { gl, seen } = fakeGl();
     const pass = createLasers(gl, build(ROOFTOPS), { layers, art: undefined });
     pass.setup();
     const draw = () => {

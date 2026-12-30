@@ -1,29 +1,117 @@
-// What the special attacks of the guards' chief leave (Fly.special, src/client/guards/specials/), standing where a camera has
-// it, by the page's clock. A tree from before them draws nothing.
+// The special attacks of the guards' chief (src/client/guards/specials/), told by the page's clock before each frame: what is left of them
+// standing where a camera has it (Fly.special), or one played whole by the chief himself (Fly.duel) at the rule's own moments, places and
+// speeds (shared/caves/chief/). A tree from before them draws nothing.
+import type * as Bursts from '../src/client/guards/specials/bursts';
 import type * as Clock from '../src/client/guards/specials/clock';
-import type * as Draw from '../src/client/guards/specials/draw';
-import type { Out } from '../src/client/verts';
+import type * as Lights from '../src/client/guards/specials/lights';
+import type { Light } from '../src/client/render/lights';
+import { CRESCENT, SLAM, SPECIAL, WHIRL } from '../src/shared/caves/chief/data';
+import {
+  RING_TICKS,
+  blowsOf,
+  crescentAt,
+  flightOf,
+  lengthOf,
+  ringAt,
+} from '../src/shared/caves/chief/state';
+import type { Duel } from '../src/shared/caves/chief/state';
+import type { CavesWire } from '../src/shared/caves/state';
+import type { PlayerState } from '../src/shared/types';
 import type { Fly } from './shots-types';
 
 const [clock] = Object.values(
   import.meta.glob<typeof Clock>('../src/client/guards/specials/clock.ts', { eager: true }),
 );
-const [draw] = Object.values(
-  import.meta.glob<typeof Draw>('../src/client/guards/specials/draw.ts', { eager: true }),
+const [bursts] = Object.values(
+  import.meta.glob<typeof Bursts>('../src/client/guards/specials/bursts.ts', { eager: true }),
 );
+const [lights] = Object.values(
+  import.meta.glob<typeof Lights>('../src/client/guards/specials/lights.ts', { eager: true }),
+);
+const NONE: Duel = { hp: 1, of: 1, act: 0, t: 0, low: false, rings: [], blades: [] };
 
-/** Draws the camera's rings and crescents, `t` seconds after the reset; nothing to draw without any. */
-export const specialDraw = ({ special }: Fly, t: number): ((v: Out) => void) | undefined => {
-  if (!special || !clock || !draw) {
-    return undefined;
+/** The caves as a snapshot of the fight has them: no ship before he is down. */
+export const fought = { scene: -1, gone: [] as readonly number[], came: 0 } as CavesWire;
+
+/** The duel `t` ticks into the special; moves the chief `p` as it has him. */
+const played = (
+  { act, low = false, foe: [fx, fz], parry }: NonNullable<Fly['duel']>,
+  p: PlayerState,
+  home: PlayerState,
+  t: number,
+): Duel => {
+  const on = t >= 0 && t < lengthOf(act, low);
+  const d: Duel = { ...NONE, rings: [], blades: [], act: on ? act : 0, t: on ? t : 0, low };
+  const { x, y, z } = home;
+  const yaw = Math.atan2(-(fx - x), -(fz - z));
+  Object.assign(p, { x, y, z, yaw, vx: 0, vy: 0, vz: 0, ground: true });
+  if (act === SPECIAL.WHIRL) {
+    const gone = Math.max(0, Math.min(WHIRL.ticks, t - WHIRL.warn)) / 60;
+    // He gathers speed, then turns at full speed.
+    const w = Math.max(0, Math.min(t, WHIRL.warn));
+    const turned = (WHIRL.spin * (w * w)) / (2 * WHIRL.warn * 60) + WHIRL.spin * gone;
+    const [vx, vz] = [-Math.sin(yaw) * WHIRL.pace, -Math.cos(yaw) * WHIRL.pace];
+    const goes = gone > 0 && gone < WHIRL.ticks / 60;
+    Object.assign(p, { x: x + vx * gone, z: z + vz * gone, yaw: yaw + turned });
+    Object.assign(p, goes ? { vx, vz } : {});
+    return d;
   }
-  const on = <T extends { t: number }>(all: readonly T[] = []) =>
-    all.map(r => ({ ...r, t: r.t + Math.round(60 * t) }));
-  return v => {
-    const { rings, blades } = special;
-    const none = { hp: 1, of: 1, act: 0, t: 0, low: false };
-    clock.tellDuel({ ...none, rings: on(rings), blades: on(blades) }, 0);
-    draw.drawSpecials(v);
-    clock.tellDuel(undefined, 0);
-  };
+  if (act === SPECIAL.SLAM) {
+    // His leap: up at 7 m/s, down at the blow.
+    const s = (t - SLAM.warn) / 60;
+    const h = 7 * s - 10 * s * s;
+    if (s > 0 && h > 0) {
+      Object.assign(p, { y: y + h, vy: 7 - 20 * s, ground: false });
+    }
+    d.rings = blowsOf(act, low)
+      .filter(b => t >= b && t - b < RING_TICKS)
+      .map(b => ({ ...ringAt({ x, y, z }), t: t - b }));
+    return d;
+  }
+  const far = Math.hypot(fx - x, fz - z);
+  const met = Math.ceil((far * 60) / CRESCENT.v);
+  const home2 = Math.ceil(((far - 0.4) * 60) / (CRESCENT.v * CRESCENT.back));
+  for (const b of blowsOf(act, low)) {
+    const n = t - b;
+    if (n >= 0 && n < (parry ? met : flightOf(false))) {
+      d.blades.push({ ...crescentAt({ x, y, z }, yaw), t: n });
+    } else if (parry && n >= met && n - met < home2) {
+      d.blades.push({ ...crescentAt({ x: fx, y, z: fz }, yaw + Math.PI, true), t: n - met });
+    }
+  }
+  return d;
 };
+
+const homes = new WeakMap<PlayerState, PlayerState>();
+let was = Infinity;
+
+/** Tells this frame's, `s` seconds after the reset and `dt` after the last. */
+export const specialTold = (
+  { special, duel }: Fly,
+  chief: PlayerState | undefined,
+  s: number,
+  dt: number,
+): void => {
+  if (!clock) {
+    return;
+  }
+  // From the reset, afresh.
+  if (s < was) {
+    clock.tellDuel(undefined, 0);
+    bursts?.bursts.forEach(b => (b.t = Infinity));
+  }
+  was = s;
+  const t = Math.round(60 * s);
+  if (special) {
+    const on = <T extends { t: number }>(all: readonly T[] = []) =>
+      all.map(r => ({ ...r, t: r.t + t }));
+    clock.tellDuel({ ...NONE, rings: on(special.rings), blades: on(special.blades) }, dt);
+  } else if (duel && chief) {
+    const home = homes.get(chief) ?? { ...chief };
+    homes.set(chief, home);
+    clock.tellDuel(played(duel, chief, home, t + (duel.from ?? 0)), dt);
+  }
+};
+/** The lights of what was told. */
+export const specialLit = ({ special, duel }: Fly): readonly Light[] =>
+  (special || duel) && lights ? lights.specialLights() : [];

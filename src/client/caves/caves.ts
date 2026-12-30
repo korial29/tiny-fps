@@ -42,7 +42,7 @@ import { sunlit } from './sight/sun';
 import { createCall } from './call';
 import { createStage } from './scene';
 import { guard } from '../guards/draw';
-import { createLasers } from '../guards/laser/pass';
+import { createEnergy } from '../guards/energy';
 import { createStand, readyShip } from './ship/stand';
 import { drawSupplies } from './supplies';
 
@@ -236,7 +236,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
-    lasers: createLasers,
+    lasers: createEnergy,
     crowd: SWAY_GLSL,
   };
 }

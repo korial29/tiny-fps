@@ -1,15 +1,20 @@
 // The special attacks of the guards' chief on the page: his moves and what flies, by the clock run between two snapshots.
 import { afterEach, describe, expect, it } from 'vitest';
-import { CRESCENT, RING, SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
-import { crescentAt, flown, lengthOf, ringAt } from '../../../shared/caves/chief/state';
+import { CRESCENT, SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
+import { crescentAt, flightOf, flown, lengthOf, ringAt } from '../../../shared/caves/chief/state';
 import type { Duel } from '../../../shared/caves/chief/state';
-import { ringR } from '../../../shared/boss/dread/ring';
+import { ROOFTOPS } from '../../../shared/map';
+import { build } from '../../../shared/world';
+import { fakeGl } from '../../../../test/fake-gl';
 import { STILL } from '../../../shared/physics';
-import { STRIDE } from '../../mesh';
 import { attackOn, specialOn } from '../attack';
 import { setGuards } from '../state';
 import { special, tellDuel } from './clock';
-import { drawSpecials } from './draw';
+import { chargeAt, lightAt } from './blade';
+import { bursts } from './bursts';
+import { him } from './him';
+import { specialLights } from './lights';
+import { createSpecials } from './pass';
 
 const duel = (over: Partial<Duel> = {}): Duel => ({
   ...{ hp: 50, of: 100, act: 0, t: 0, low: false, rings: [], blades: [] },
@@ -76,28 +81,90 @@ describe('his moves', () => {
   });
 });
 
-describe('what flies', () => {
-  const drawn = (d: Duel) => {
-    tellDuel(d, 0);
-    const out: number[] = [];
-    drawSpecials(out as never);
-    const at = (o: number) =>
-      Array.from({ length: out.length / STRIDE }, (_, i) => out[i * STRIDE + o]);
-    return { n: out.length / STRIDE, x: at(0), y: at(1), z: at(2) };
-  };
+describe('his blade', () => {
+  it('charges through a warning, lets go at the blow, and is nearly out while he is out of breath', () => {
+    for (const [act, at] of [
+      [SPECIAL.SLAM, SLAM.strike],
+      [SPECIAL.CRESCENT, CRESCENT.warn],
+    ]) {
+      expect(chargeAt(act, 0, false)).toBe(0);
+      expect(chargeAt(act, at - 1, false)).toBe(1);
+      expect(chargeAt(act, at + 30, false)).toBe(0);
+    }
+    expect(chargeAt(SPECIAL.SLAM, SLAM.strike + SLAM.gap - 1, true)).toBe(1);
+    expect(chargeAt(SPECIAL.NONE, 10, false)).toBe(0);
+    const over = WHIRL.warn + WHIRL.ticks;
+    expect(lightAt(SPECIAL.WHIRL, over - 1)).toBe(1);
+    for (let t = over + 10; t < over + WHIRL.after - 16; t++) {
+      expect(lightAt(SPECIAL.WHIRL, t)).toBeLessThan(0.5);
+    }
+    expect(lightAt(SPECIAL.WHIRL, over + WHIRL.after)).toBe(1);
+  });
+});
 
-  it('is where and as big as it hurts', () => {
-    const ring = drawn(duel({ rings: [{ ...ringAt({ x: 5, y: 1, z: 5 }), t: 40 }] }));
-    const far = Math.max(...ring.x.map((x, i) => Math.hypot(x - 5, ring.z[i] - 5)));
-    expect(far).toBeCloseTo(ringR(40, RING) + RING.half, 2);
-    expect(Math.max(...ring.y)).toBeLessThanOrEqual(1 + RING.h + 0.04);
-    const blade = drawn(duel({ blades: [{ ...crescentAt({ x: 0, y: 1, z: 0 }, 0), t: 30 }] }));
-    expect(Math.min(...blade.z)).toBeCloseTo(-flown(30, false), 1);
-    expect(Math.max(...blade.x)).toBeCloseTo(CRESCENT.half, 2);
-    expect(Math.max(...blade.y)).toBeLessThanOrEqual(1 + CRESCENT.h + 0.01);
+describe('what flies', () => {
+  const made = (layers = 2) => {
+    const { gl, seen } = fakeGl();
+    const pass = createSpecials(gl, build(ROOFTOPS), { layers, art: undefined });
+    pass.setup();
+    const draw = () => {
+      [seen.draws, seen.vertices, seen.uses] = [0, 0, 0];
+      return pass.draw(new Float32Array(16), [0, 1.6, 9], [], 0, false);
+    };
+    // The first makes the driver's pipelines.
+    draw();
+    return { seen, draw };
+  };
+  const ring = (t: number) => ({ ...ringAt({ x: 5, y: 1, z: 5 }), t });
+  const blade = (t: number, back = false) => ({
+    ...crescentAt({ x: 0, y: 1, z: 0 }, 0, back),
+    t,
   });
 
-  it('is nothing without a fight, nor with neither', () => {
-    expect(drawn(duel()).n).toBe(0);
+  it('asks nothing of GL without any', () => {
+    const { seen, draw } = made();
+    for (const d of [undefined, duel(), duel({ act: SPECIAL.SLAM, t: 20 })]) {
+      tellDuel(d, 0);
+      expect(draw()).toBe(false);
+      expect(seen.uses).toBe(0);
+    }
+    expect(specialLights()).toHaveLength(0);
+  });
+
+  it('is there at once for a page that comes in the middle, and costs little at the most', () => {
+    const { seen, draw } = made();
+    tellDuel(duel({ rings: [ring(60), ring(9)], blades: [blade(60), blade(12)] }), 0);
+    him.seen = true;
+    expect(draw()).toBe(true);
+    expect(specialLights().length).toBeLessThanOrEqual(2);
+    tellDuel(
+      duel({
+        act: SPECIAL.WHIRL,
+        t: 90,
+        rings: [ring(60), ring(9)],
+        blades: [blade(60), blade(12)],
+      }),
+      0,
+    );
+    him.seen = true;
+    draw();
+    expect(seen.draws).toBeLessThanOrEqual(30);
+    expect(seen.vertices).toBeLessThan(60000);
+  });
+
+  it('bursts where a crescent sent back meets him, not one that has flown its way or turned', () => {
+    bursts.forEach(b => (b.t = Infinity));
+    tellDuel(duel({ blades: [blade(20)] }), 0);
+    tellDuel(duel({ blades: [blade(1, true)] }), 0.016);
+    expect(bursts.some(b => b.t < 1)).toBe(false);
+    tellDuel(duel({ blades: [blade(20, true)] }), 0.016);
+    tellDuel(duel(), 0.016);
+    const [b] = bursts.filter(o => o.t < 1);
+    expect(b.gold).toBe(true);
+    expect(b.z).toBeCloseTo(-flown(20, true), 0);
+    bursts.forEach(o => (o.t = Infinity));
+    tellDuel(duel({ blades: [blade(flightOf(false) - 1)] }), 0);
+    tellDuel(duel(), 0.016);
+    expect(bursts.some(o => o.t < 1)).toBe(false);
   });
 });

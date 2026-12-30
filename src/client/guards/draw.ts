@@ -30,6 +30,9 @@ import { lies } from './drop';
 import { halberd, inFist, inHand, spent } from './halberd';
 import { helmet } from './helmet';
 import { light, powerAt } from './laser/lit';
+import { chargeAt, lightAt } from './specials/blade';
+import { special } from './specials/clock';
+import { seeHim } from './specials/him';
 import {
   bracer,
   elbow,
@@ -192,11 +195,16 @@ const draw = (d: Dress, sink: number): void => {
   if (where) {
     const [at, q] = where;
     // Let go of, it fails; in his hands again, it is lit.
-    const power = told || poled(r.p) || !b?.loose ? 1 : powerAt(b.loose.t);
+    const { act, t, low } = special();
+    const his = act && !told && isChief(r.p.id) && poled(r.p);
+    const power = his ? lightAt(act, t) : told || poled(r.p) || !b?.loose ? 1 : powerAt(b.loose.t);
     const key = POLES[+(power < LASER.seams)];
     rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.
-    light(at, q, power * (1 - k));
+    light(at, q, power * (1 - k), his ? chargeAt(act, t, low) : 0);
+    if (his) {
+      seeHim(r.p, at, q);
+    }
   }
   for (const H of CLOTHS[look.key]) {
     cloth(out, H, s, r, lod, sink);

@@ -11,7 +11,7 @@ import { KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { tellDuel } from '../guards/specials/clock';
-import { drawSpecials } from '../guards/specials/draw';
+import { specialLights } from '../guards/specials/lights';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
@@ -43,8 +43,6 @@ export interface Stage {
 const [FOLLOW, OFF] = [4, 0.3];
 /** How fast the lens goes to where the scene has it, a second. */
 const LENS = 3;
-
-const NONE: readonly Light[] = [];
 
 /**
  * Him in a cinematic, which stops him in the middle of a stride, a leap or a dash: standing on the floor under him, his
@@ -149,12 +147,11 @@ export const createStage = (caves: CavesState): Stage => {
     now: () => on && { kind: caves.def.scenes[on.scene].kind, t: on.t },
     lights() {
       const light = on?.act.light?.(on.t);
-      return light ? [light] : NONE;
+      return light ? [light] : specialLights();
     },
     draw(show) {
       on?.act.draw({ ...show, t: on.t });
       grit.draw(show);
-      drawSpecials(show.v);
     },
     destroy() {
       ac.abort();

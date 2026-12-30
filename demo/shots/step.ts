@@ -10,7 +10,7 @@ import { kazeSeen } from '../shots-kaze';
 import { goddessAt, goddessTold } from '../shots-goddess';
 import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
-import { specialDraw } from '../shots-special';
+import { fought, specialLit, specialTold } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
 import { guardHold } from '../shots-guard';
 import { jarlSeen } from '../shots-jarl';
@@ -84,6 +84,7 @@ export const step = (cam: Cam & Fly) => {
       ? hangAt(cam.hang, squad, world, st.elapsed)
       : goddessAt(cam.goddess, squad, world, st.elapsed);
   const scene = sceneAt(cam, world, st.elapsed, st.dt);
+  specialTold(cam, squad[0], st.elapsed, st.dt);
   const lands = landingAt(cam, st.elapsed);
   if (scene) {
     st.tracer.update(st.dt);
@@ -388,7 +389,9 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || cfg.glory || burst || scene ? [...(scene?.lights ?? []), ...st.tracer.lights()] : [],
+    cfg.zap || cfg.glory || burst || scene
+      ? [...(scene?.lights ?? []), ...st.tracer.lights()]
+      : [...specialLit(cam)],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
@@ -400,6 +403,7 @@ export const step = (cam: Cam & Fly) => {
       !cam.lamps &&
       !cam.weak &&
       !cam.racks &&
+      !cam.duel &&
       !lands &&
       !told
       ? undefined
@@ -409,7 +413,7 @@ export const step = (cam: Cam & Fly) => {
           landing: landingOf(cam),
           holder: cam.holder,
           rackSet: cam.racks,
-          caves: scene?.wire ?? lands?.wire,
+          caves: scene?.wire ?? lands?.wire ?? (cam.duel && fought),
           pools: poolsOf(cam.lamps, world.def.fort?.start ?? [0, 0, 0], st.elapsed),
           weak: cam.weak && weakOf(cam.weak, st.elapsed, world.def),
           duel: (told ??
@@ -431,7 +435,6 @@ export const step = (cam: Cam & Fly) => {
         })(cam.gun)
       : (scene?.draw(eye) ??
           evacDraw(cam, st.elapsed) ??
-          specialDraw(cam, st.elapsed) ??
           gritAt(cam.hang, squad, st.dt, eye) ??
           (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),
     {

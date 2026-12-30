@@ -15,6 +15,8 @@ export const LASER = {
   /** The light round the core: close, how wide and its colour; far, where it ends and its colour; how much each hides, or red over grass were yellow. */
   close: { wide: 0.013, rgb: [2, 0.05, 0.05], hides: 0.65 },
   far: { reach: 0.13, rgb: [1.3, 0.01, 0.022], hides: 0.45 },
+  /** Charged to the full (specials/blade.ts): how much wider its core and its halo are, how much more its halo hides, how white it goes. */
+  charged: { half: 1.1, reach: 1.7, close: 1.2, hides: 0.35, white: 0.75 },
   /** How bright all of it is in the classic render, whose bloom is wider: at 1 the red went pink over a sky. */
   classic: 0.5,
   /** The shimmer: two slow waves along the blade, each [waves a metre, turns a second], and how much of the light they move. */

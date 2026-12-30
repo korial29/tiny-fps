@@ -303,9 +303,11 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `WATCH` 
 
 - A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
-- On the page, plain for now: `src/client/guards/specials/` (`clock.ts` runs the ticks on between two snapshots, `draw.ts` the ring and
-  the crescents), his two blows' moves (`specialOn()`, `guards/attack.ts`) and sounds (`sfx/halberd/specials.ts`) in place of ones of
-  his own. `npm run shots -- --target caves --pixel --cams evac-ring,evac-blade,evac-blade-side`.
+- On the page: `src/client/guards/specials/`. `clock.ts` runs the ticks on between two snapshots; `pass.ts` blends the ring and its crack, the
+  crescents, the whirl and a crescent's burst over the finished scene, with the halberds' blades (`guards/energy.ts`, `Decor.lasers`), at the rule's own
+  radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
+  the grass, two lights at most. His moves (`specialOn()`, `guards/attack.ts`) and sounds (`sfx/halberd/specials.ts`) are still those of his two blows.
+  `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`).
 - `caves-report --from 5`, 8 seeds a class: all 24 runs won; the chief alone lasts 36 s for the marine, 45 for the ninja, 27 for the Hunter, his men 12; 2.0, 2.9 and
   3.1 deaths in the clearing, 2.8, 3.3 and 3.8 with the way up to it. **Ammunition is the limit**: one life's is all he has there, and at 240 hp the
   Hunter, at 210 the marine, runs dry and loses half his runs. More health for the chief asks for ammunition in the clearing first.

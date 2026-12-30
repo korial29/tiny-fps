@@ -118,6 +118,8 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   goes. The arm is up to fire alone (the user,
   2026-12-30; `lift.ts`): there in three frames, held through a salvo and `LINGER` after it, then
   lowered. The first shot leaves from the raised arm's muzzle, in both views.
+- **Blades.** While it is chosen the wrist blades are slid into the bracer, in both views (the user,
+  2026-12-30): `Runner.sheath` and `slideBlades()` as others see him, `SHEATHE` in his own.
   In the own view the fist is turned palm-down, the back of the hand to the sky, closed fully while
   aiming, the arm a little right and forward so the knuckles show past the bracer and the wrist
   blades slide out over the fist; the runner's arm keeps its earlier pose.

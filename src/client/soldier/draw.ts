@@ -36,6 +36,7 @@ import type { Out } from '../verts';
 import { RAW } from './common';
 import { STUMP_X } from './data/common';
 import { dissolve, driving, fried, streaks } from './grasp';
+import { ease } from '../shape/ease';
 import {
   cannonOf,
   hunterAt,
@@ -542,6 +543,13 @@ export const soldier = (
             if (r.cannon > 0) {
               const m = add(hinge, turn(q, CANNON_MUZZLE));
               r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
+            }
+            continue;
+          }
+          if (piece.blades && r.sheath) {
+            // On their way into the bracer or out of it; in it, there is nothing to see.
+            if (r.sheath < 1) {
+              kit.hunter.slideBlades(out, at.pos, at.rot, detail, 1 - 0.92 * ease(r.sheath));
             }
             continue;
           }

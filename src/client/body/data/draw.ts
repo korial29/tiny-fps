@@ -26,6 +26,12 @@ export const DARK_TO = 0.2;
 export const PRESSED = 0.8;
 /** The wrist blades are drawn past this much out. */
 export const BLADES_OUT = 0.01;
+/**
+ * The Hunter choosing his wrist laser with the blades out (the user, 2026-12-30: "ranger la griffe"):
+ * seconds they take to slide into the bracer, those his arm stays up for it, and how fast it then
+ * goes down (1/s); a shot takes the arm at once.
+ */
+export const SHEATHE = { slide: 0.22, stay: 0.15, down: 7 };
 /** Seconds the katana's blade takes to light up, the thumb on its button. */
 export const BLADE_LIGHT = 0.3;
 /** A grasp past which the katana's blade leaves a streak. */

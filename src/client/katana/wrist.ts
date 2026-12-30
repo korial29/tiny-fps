@@ -43,6 +43,11 @@ import {
 const wristBuilt: number[][] = [];
 /** Where the blades start in wristBlade(lod): the housing comes first. */
 const wristSplit: number[] = [];
+/** The float of wristBlade(lod) its two blades start at, after the housing. */
+export const bladesAt = (lod: number): number => {
+  wristBlade(lod);
+  return wristSplit[lod];
+};
 const wristTip: Vec3 = [0.05 - BLADE_DROP, -0.343 * BLADE_LENGTH, 0];
 
 /** Right wrist space: +x over the knuckles, -y along the fingers, z across the hand. */

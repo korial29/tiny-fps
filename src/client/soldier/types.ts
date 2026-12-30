@@ -115,6 +115,8 @@ export interface Runner {
   lift?: Lift;
   /** His joints and their turns with that arm wholly up, while it is not: his shots leave from its muzzle. */
   fired?: [Vec3[], Quat[]];
+  /** How far the Hunter's wrist blades are slid into the bracer, 0 out to 1: in while his wrist laser is chosen. */
+  sheath?: number;
   /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */
   disc: number;
   /** The Hunter's arms: how much he stands at ease and how much they are his own (settle()). */

@@ -79,6 +79,7 @@ import {
   LEVER,
   PRESSED,
   STREAK,
+  SHEATHE,
 } from './data/draw';
 import { BOOT } from '../soldier/data/draw';
 import { CLOTH, SLATE } from '../ninja/data/mask';
@@ -536,7 +537,10 @@ export const drawOf =
         }
         const extended = st.me?.wield
           ? ease(clamp((st.since - pressAt(1)) / BLADE_EXTEND))
-          : clamp(st.grasp * GROW - GROW_LATE);
+          : Math.min(
+              clamp(st.grasp * GROW - GROW_LATE),
+              st.repeating ? 1 - ease(st.since / SHEATHE.slide) : 1,
+            );
         if (extended > BLADES_OUT) {
           // A glory kill slides them out farther (glory/steel.ts).
           const slid = extended * (1 + ((st.laid?.long ?? 1) - 1) / 0.92);

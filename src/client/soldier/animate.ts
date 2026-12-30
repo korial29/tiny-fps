@@ -35,6 +35,8 @@ import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve, turn } fr
 import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
+import { clamp } from '../../shared/maths/clamp';
+import { BLADE_EXTEND } from '../katana/wrist';
 import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched } from './runner';
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
@@ -206,6 +208,10 @@ export const animate = (
       r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked && !empty;
       r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
       if (look?.role === ROLE.HUNTER) {
+        // The wrist blades slide into the bracer as the laser is chosen and out as it is not (the
+        // user, 2026-12-30), and stay as they are on a dead man.
+        const [was, step] = [r.sheath ?? 0, p.down ? 0 : dt / BLADE_EXTEND];
+        r.sheath = was + clamp(+!!shown.flaked - was, -step, step);
         // Bumped, he cannot fire: the arm comes down, as a gun does (above).
         const able = r.repeating && !p.down && !(p.bump && p.stun > 0);
         r.lift = kit.hunter.lift(
@@ -588,6 +594,7 @@ export const animate = (
       r.p = { ...p };
     } else {
       const made = createRunner(p, seat, build, look, false, false, deck);
+      made.sheath = +(look?.role === ROLE.HUNTER && !!shown.flaked);
       brood.rouse?.(made, p, dt, book);
       giant(made, p, dt);
       machine(made, p, dt);

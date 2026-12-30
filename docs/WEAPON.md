@@ -727,7 +727,7 @@ Rule / Detail
   apart from each other, leaning forward (the user, 2026-11-09), in the middle
   of a round glowing frame 2.4 mm wide, 2 mm inside the outline (the user,
   2026-11-09: wider); as the gun boots the counter fades in from 0.05 to 0.6 s
-  with the `BOOT` sound's whine, full at its beep (`GUN_ON`; the user,
+  with the `BOOT` sound's whine, full at its last tone (`GUN_ON`; the user,
   2026-11-09: faster, to follow the sound), without the gun's flicker; inside
   the frame, printed circuit tracks run from the digits to pads near it, dim in
   the digits' colour (`TRACKS`, mirrored left and right; the user, 2026-11-09),
@@ -776,7 +776,9 @@ Change / Detail
 
 - Sounds: `EJECT` (the battery let go), `CLICK` (the new one home), `POP` (the
   capsule jumping off), `SCREW` (a turn of the wrist, three ratchet ticks),
-  `BOOT` (a gun powering up: a rising whine and a beep). `reloads()`
+  `BOOT` (a gun powering up: a click, then an airy whine that eases from 165 up
+  to 290 Hz and ends on a soft tone at 870, `sfx/boot/`; the user, 2026-12-30:
+  not far into the highs; 1.25 times as fast for the rail gun). `reloads()`
   (combat/cues.ts) plays them as a swap passes its `CUES` (gun.ts), for the
   own player and the others, and `BOOT` when a gun or the rail gun comes to hand
   or a swap ends.
@@ -789,7 +791,7 @@ Change / Detail
   are summed clean, without saturation, 3 dB or more under the shot. The
   Hunter's guns keep `LASER`, `LASE`, `EJECT`, `CLICK` and `PLASMA_TAIL`.
 - The gun's boot: `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising
-  with the whine of `BOOT` and full at its beep (`Lit.screen`; the user,
+  with the whine of `BOOT` and full at its last tone (`Lit.screen`; the user,
   2026-11-09: just a screen that lights up, then faster to follow the sound),
   apart from the gun's flicker; the light reaches full at 1.4 s
   (`power(t, 1.4)`); the rifle's digits show from 1.05 s. In a swap the counter

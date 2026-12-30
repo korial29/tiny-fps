@@ -236,6 +236,13 @@ describe('drawing and sheathing the katana', () => {
       rail.frame(player({ ammo: -1, rail: 160, railed: true, cap: r ? 0 : 80, reload: r }));
     }
     expect(rail.ids()).toEqual([SOUND.POP, SOUND.SCREW, SOUND.SCREW, SOUND.SCREW, SOUND.BOOT]);
+    // Slower than its press comes sooner, or its last tone would be shrill (2026-12-30).
+    expect(rail.audio.play).toHaveBeenLastCalledWith(
+      SOUND.BOOT,
+      undefined,
+      expect.any(Number),
+      1.25,
+    );
   });
 
   it('play nothing for the Hunter’s shoulder cannon but its shots: no hum, whine, pickup or boot as its shots come back (the user, 2026-11-24)', () => {

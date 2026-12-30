@@ -32,6 +32,7 @@ import {
   HEAVY_AIR,
   CRAWLER_PITCH,
   OWN_CRY_DB,
+  RAIL_BOOT,
 } from './constants';
 import { voiceOf } from './events';
 import { createGunfire } from './gunfire';
@@ -377,7 +378,7 @@ export const createCues = (
       // The shoulder cannon's reload ends in silence too: it boots only as it comes to hand.
       (arms.handOf(was) != h || (a >= 0 && b < 0 && !(harpoon && r)))
     ) {
-      boot(SOUND.BOOT, at, 0.5, r ? 1.4 : 1, first);
+      boot(SOUND.BOOT, at, 0.5, r ? RAIL_BOOT : 1, first);
     }
     // The rail gun overheating hisses.
     if (now.hot && !was.hot) {

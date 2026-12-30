@@ -1,4 +1,6 @@
-// The marine's two shots, chosen by ear by the user (2026-12-30) over an energy weapon's.
+// The marine's two shots, chosen by ear by the user (2026-12-30): a real gun's, with a laser's discreet trace
+// behind the crack (`beam`), as they are meant to be lasers. The beams are airy and soft, their pitches
+// modest, some 10 dB under the gun.
 import type { Recipe, Struck } from '../types';
 
 /** The slide of a pistol at its stop, and shut. */
@@ -54,6 +56,22 @@ export const PISTOL: Recipe = {
     [0.083, 0.045, 1100],
     [0.137, 0.028, 800],
   ],
+  beam: {
+    late: 0.008,
+    hz: [1150, 380],
+    fall: 0.05,
+    tones: [
+      [1, 0.6],
+      [1.011, 0.35],
+      [2.02, 0.12],
+    ],
+    env: [0.006, 0.055],
+    air: { hz: [2200, 700], q: 1, env: [0.01, 0.07], vol: 0.5 },
+    top: 2600,
+    // Both 0.15 dB down, within full scale, and played as much louder (levels.ts).
+    vol: 0.230977,
+    gun: 0.948478,
+  },
 };
 
 /**
@@ -84,4 +102,20 @@ export const RIFLE: Recipe = {
     { late: 0.026, vol: 0.13, modes: BOLT },
   ],
   echoes: [[0.0052, 0.14, 1800]],
+  // Gone before the next shot, 50 ms later: a burst stays shot by shot.
+  beam: {
+    late: 0.004,
+    hz: [1050, 460],
+    fall: 0.014,
+    tones: [
+      [1, 0.6],
+      [1.013, 0.35],
+      [2.02, 0.12],
+    ],
+    env: [0.003, 0.011],
+    air: { hz: [2200, 900], q: 1, env: [0.003, 0.011], vol: 0.5 },
+    top: 2800,
+    vol: 0.433,
+    gun: 0.934,
+  },
 };

@@ -128,7 +128,8 @@ describe('the reloads as played (the user, 2026-12-30: they saturated)', () => {
       ].entries()) {
         const s = marineSamples(out + i);
         expect(topOf(s)).toBeLessThanOrEqual(0.5);
-        expect(topOf(s) * gain(db)).toBeLessThan(gain(own - 3) * topOf(fired));
+        // The gun gave some 0.5 dB of its top up to its laser (beam.ts).
+        expect(topOf(s) * gain(db)).toBeLessThan(gain(own - 2.7) * topOf(fired));
         expect(loudest(s) * gain(db)).toBeLessThan(gain(own - 3) * loudest(fired));
       }
     },

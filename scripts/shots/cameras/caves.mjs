@@ -178,15 +178,15 @@ export default {
     'land-near-hyoko': { ...free([81, 36.6, 60], [95, 40, 50], 80), called: {}, racks: 'ninja' },
     // The special attacks of the guards' chief in the clearing (2026-12-30), as he sees them come: the slam's ring 5 m off him, a crescent
     // 4 m off, one from the side.
-    'chief-ring': {
+    'evac-ring': {
       ...free([84, 36.6, 53], [94, 35.4, 52]),
       special: { rings: [{ x: 95, y: 35, z: 52, t: 24 }] },
     },
-    'chief-blade': {
+    'evac-blade': {
       ...free([84, 36.6, 53], [94, 35.4, 52]),
       special: { blades: [{ x: 95, y: 35, z: 52, yaw: 1.66, t: 8, back: false }] },
     },
-    'chief-blade-side': {
+    'evac-blade-side': {
       ...free([88, 36.6, 58], [88, 35.4, 52]),
       special: { blades: [{ x: 95, y: 35, z: 52, yaw: 1.57, t: 12, back: false }] },
     },

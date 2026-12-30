@@ -304,7 +304,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `WATCH` 
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
 - On the page, plain for now: `src/client/guards/specials/` (`clock.ts` runs the ticks on between two snapshots, `draw.ts` the ring and
   the crescents), his two blows' moves (`specialOn()`, `guards/attack.ts`) and sounds (`sfx/halberd/specials.ts`) in place of ones of
-  his own. `npm run shots -- --target caves --pixel --cams chief-ring,chief-blade,chief-blade-side`.
+  his own. `npm run shots -- --target caves --pixel --cams evac-ring,evac-blade,evac-blade-side`.
 - `caves-report --from 5`, 8 seeds a class: all 24 runs won; the chief alone lasts 36 s for the marine, 45 for the ninja, 27 for the Hunter, his men 12; 2.0, 2.9 and
   3.1 deaths in the clearing, 2.8, 3.3 and 3.8 with the way up to it. **Ammunition is the limit**: one life's is all he has there, and at 240 hp the
   Hunter, at 210 the marine, runs dry and loses half his runs. More health for the chief asks for ammunition in the clearing first.

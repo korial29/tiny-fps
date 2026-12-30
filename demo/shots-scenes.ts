@@ -56,7 +56,7 @@ export const landingAt = (cam: Fly, elapsed: number) => {
   const way = (called.run ?? from).map((v, i) => v - from[i]);
   const k = Math.min(1, (9 * s) / (Math.hypot(...way) || 1));
   return {
-    wire: { scene: -1, called: true, came: Math.min(600, Math.round(60 * s)) } as CavesWire,
+    wire: { scene: -1, called: true, came: Math.round(60 * s) } as CavesWire,
     by: way.map(v => v * k) as Vec3,
   };
 };

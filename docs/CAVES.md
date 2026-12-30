@@ -203,14 +203,14 @@ As built:
   (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene. Tuned with
   `scripts/caves-report.ts --from 5`: 1 to 2 deaths a run for each class.
 - No ship is there before the last of them is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
-  `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees,
-  swings its stern round to him, touches at 4.5 s (`TOUCH`), its ramp starts down at 5.1 (`RAMP`) and is down at 6 (`OPEN`), from
-  when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
+  `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
+  for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down
+  at 8.8 (`RAMP`) and is down at 10.5 (`OPEN`), from when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
   temper a faction, the rest by the `Manner` it leaves with. A page that comes late finds it where the count has it.
 - Until its ramp is down its wind keeps everyone 8 m off its middle (`buffet()` in `src/shared/caves/land.ts`, on the host and in the
   prediction): the nearer, the slower he comes in, so that he is never under it nor against a hull not there yet. From the
   clearing's entrance everyone is at its edge about 2 s later, and it holds them all (`leave.test.ts`).
-  `npm run shots -- --target caves --pixel --cams land-run --frames 135 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
+  `npm run shots -- --target caves --pixel --cams land-run --frames 250 --fps 20 --warmup 1` (also `-krigare`, `-hyoko`, `land-near`).
 - His feet in the bay (`CavesDef.exit`) end the danger: the brood and its acid are gone, the page is told (`{t: 'aboard'}`,
   the event `aboard`) and saves the win at once, whatever becomes of the rest. The scene `leave` (5 s, any key skips it)
   shows the ship going, by `src/client/caves/ship/flight.ts` (its numbers in `flight.data.ts`); then the end as wired,
@@ -318,7 +318,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - The ship (`ship.ts`) is a heavy military helicopter, low and grave (the user, 2026-12-29: "like a helicopter's throb"): 10
   (Krigare), 11 (Terran) or 12 (Hyoko) slaps a second, 14 at most at full power, its energy at 40 to 160 Hz, the slaps' edge at
   200 to 500 Hz for small speakers, nothing that whines (`ENGINE`). Nothing of it is heard before the last guard is down (the user, 2026-12-29: the guards first, then the ship); then it comes down
-  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet touch at 4.5 s, its ramp is down at 6 s, then it idles. The scene `leave`
+  (`COMES`, heard where `ARRIVES` in `arrival.data.ts` has it, on the clock it is drawn by): its feet touch at 8 s, its ramp is down at 10.5 s, then it idles. The scene `leave`
   has a sound a phase (`LEAVE`): the turbines take the load, the ramp home, the air it pushes down.
 - The call: `evacVoice(faction)` (`src/client/voice/evac/play.ts`) gives the sprite and the clip for `RadioCall.voice`;
   made by `scripts/evac.py`. The Krigare and the Hyoko hear their mentors; the Terrans' is a woman, a pilot, panicked, who

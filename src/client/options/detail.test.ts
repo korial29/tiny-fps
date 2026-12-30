@@ -47,6 +47,14 @@ describe('the Details choice (the user, 2026-12-28)', () => {
     }
   });
 
+  it('has no animal at Low, and more in High than in Medium (2026-12-30)', () => {
+    expect(DETAIL_OF.low.fauna).toBeUndefined();
+    const [a, b] = DETAILS.slice(1).map(d => DETAIL_OF[d].fauna!);
+    for (const k of ['flying', 'standing', 'crabs', 'butterflies'] as const) {
+      expect(b[k]).toBeGreaterThan(a[k]);
+    }
+  });
+
   it('shows the sun in the air at High alone (2026-12-30)', () => {
     expect(DETAILS.filter(d => DETAIL_OF[d].shafts)).toEqual(['high']);
   });

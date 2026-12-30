@@ -4,13 +4,16 @@ import type { Vec3 } from '../../mesh';
 import { FLOATS, PART, fan, limb, tube } from './tube';
 import type { Pt } from './tube';
 
-const WHITE: Vec3 = [0.93, 0.93, 0.9];
+/** Under 0.8, or the classic picture's bloom made it glow. */
+const WHITE: Vec3 = [0.76, 0.77, 0.76];
 const GREY: Vec3 = [0.5, 0.55, 0.62];
 const DARK: Vec3 = [0.06, 0.06, 0.07];
-const UNDER: Vec3 = [0.84, 0.85, 0.86];
-const BEAK: Vec3 = [0.95, 0.68, 0.12];
+/** Over white: a thin wing lets the sky through, and its underside is always in its own shade. */
+const UNDER: Vec3 = [1.2, 1.22, 1.25];
+const BELLY: Vec3 = [1, 1, 1];
+const BEAK: Vec3 = [0.78, 0.53, 0.09];
 /** The inner wing's hind edge, over the back when folded. */
-const HEM: Vec3 = [0.7, 0.73, 0.77];
+const HEM: Vec3 = [0.62, 0.65, 0.69];
 const PINK: Vec3 = [0.82, 0.55, 0.45];
 
 /** The trunk's rings from the tail to the beak's root: z, y, half its width, half its height; standing, the same; the head's share. */
@@ -56,6 +59,9 @@ const flank = (z: number): [number, number, number] => {
   return [0.062, 0.06, 0.034];
 };
 
+/** tube()'s six corners of a face: this point of the ring, or the next. */
+const CORNER = [0, 0, 1, 0, 1, 1];
+
 const wing = (o: number[], s: number) => {
   const from = o.length;
   tube(
@@ -95,8 +101,16 @@ const wing = (o: number[], s: number) => {
       ];
     }),
   );
-  // Folded, both sides are lit as the back they lie on: a thin wing's own edges drew a dark slit down it.
+  // Spread, its two edges are lit as its top, and folded, both sides as the back they lie on: a thin wing's own
+  // edges, turned from the sun, drew a dark line along it.
   for (let i = from; i < o.length; i += FLOATS) {
+    // Which of its cut's six points it is (tube()'s order): the first four are the top and the edges.
+    const v = (i - from) / FLOATS;
+    const j = (Math.floor(v / 6) + CORNER[v % 6]) % 6;
+    const n = j < 4 ? 1 : -1;
+    const [nx, ny, nz] = [0.3 * o[i + 4], 0.3 * o[i + 5] + n, 0.3 * o[i + 6]];
+    const k = Math.hypot(nx, ny, nz);
+    [o[i + 4], o[i + 5], o[i + 6]] = [nx / k, ny / k, nz / k];
     const [, ry, mid] = flank(o[i + 10]);
     const [x, y] = [o[i + 8], (o[i + 9] - mid) / (1 + ry)];
     const l = Math.hypot(x, y) || 1;
@@ -119,7 +133,7 @@ export const gull = (): number[] => {
         // The raised neck's rings lie level: across the way it goes.
         b: ring(z2, y2, rx2, ry2, j, i > 3 && i < 8 ? [0.45, 0.95, 0.75, 0.2][i - 4] : 0),
         u,
-        c: i > 1 && i < 5 && (j === 0 || j === SIDES - 1) ? GREY : WHITE,
+        c: i > 1 && i < 5 && (j === 0 || j === SIDES - 1) ? GREY : j > 2 && j < 5 ? BELLY : WHITE,
       })),
     ),
   );

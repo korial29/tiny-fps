@@ -62,7 +62,7 @@ export const CASTS = 24;
 /** Metres a shadow is thrown from over the animal, for the crabs, lower than the shadow map's bias. */
 export const RAISE = 0.075;
 /** Metres past which pixel art draws no ink round each kind: a line a pixel wide on a gull five across left a black bird. */
-export const INKED = { gull: 6, crab: 3, butterfly: 2.5 } as const;
+export const INKED = { gull: 3, crab: 1.6, butterfly: 1 } as const;
 
 /** The gulls' flight, SI units: a herring gull's figures, 1.35 m from tip to tip. */
 export const GULL = {
@@ -103,7 +103,7 @@ export const CRAB = {
   rest: [1.2, 9],
   dash: [0.12, 1],
   /** Metres a foot stays put in a step: the shader's gait and the phase a metre go by it. */
-  stride: 0.055,
+  stride: 0.075,
   /** Metres of clear room it keeps round it. */
   room: 0.2,
 } as const;
@@ -122,7 +122,7 @@ export const BUTTERFLY = {
 /** The wings' colours: a morpho's blue, a brimstone's yellow, an orange tip's, a white's. */
 export const WINGS: readonly Vec3[] = [
   [0.22, 0.55, 1],
-  [1, 0.88, 0.22],
+  [0.95, 0.8, 0.16],
   [1, 0.5, 0.1],
-  [1, 1, 0.92],
+  [0.85, 0.85, 0.78],
 ];

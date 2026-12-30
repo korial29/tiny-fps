@@ -7,7 +7,7 @@ const SHELL: Vec3 = [0.6, 0.2, 0.09];
 const RIDGE: Vec3 = [0.72, 0.32, 0.15];
 const BELLY: Vec3 = [0.85, 0.66, 0.45];
 const LIMB: Vec3 = [0.66, 0.29, 0.14];
-const PALE: Vec3 = [0.93, 0.8, 0.62];
+const PALE: Vec3 = [0.7, 0.56, 0.4];
 const DARK: Vec3 = [0.05, 0.04, 0.04];
 
 /** How high the shell's rim rides. */

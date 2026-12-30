@@ -16,8 +16,6 @@ export interface Noise {
   vol: number;
   /** How much it catches and lets go, 0 (smooth) to 1: two things rubbing. */
   grit?: number;
-  /** Sparks a second, at random, in place of the even noise: a discharge. */
-  sparks?: number;
 }
 
 /** A blast wave (Friedlander's): at its top at once, under the air's pressure after `len`, then back. */
@@ -50,17 +48,4 @@ export interface Reload {
   out: Recipe;
   into: Recipe;
   home: Recipe;
-}
-
-/** A direction for the marine's two guns. */
-export interface GunSet {
-  pistol: Recipe;
-  rifle: Recipe;
-  pistolReload: Reload;
-  rifleReload: Reload;
-  /**
-   * What each is played at, dB over the weapons' bus (LEVELS in ../audio.ts), for the own guns: as loud
-   * as the sounds they are proposed for were in the mix of 2026-12-30 (K-weighted).
-   */
-  db: { pistol: number; rifle: number; pistolReload: number; rifleReload: number };
 }

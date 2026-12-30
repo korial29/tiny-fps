@@ -26,7 +26,7 @@ const makeup = (hz: number, keep: Noise['keep'], q: number) =>
 type Off = (share: number) => number;
 
 const air = (out: Float64Array, n: Noise, rand: () => number, off: Off) => {
-  const { hz, keep = 'band', q = 0.7, rise = 0, hold = 0, grit = 0, sparks = 0 } = n;
+  const { hz, keep = 'band', q = 0.7, rise = 0, hold = 0, grit = 0 } = n;
   const [from, to] = typeof hz === 'number' ? [hz, hz] : hz;
   const [pitch, tau, vol] = [1 + off(STRAY.hz), n.tau * (1 + off(STRAY.tau)), 1 + off(STRAY.vol)];
   const start = Math.round((n.late ?? 0) * RATE);
@@ -35,9 +35,7 @@ const air = (out: Float64Array, n: Noise, rand: () => number, off: Off) => {
   f.tune(from * pitch, q);
   let back = makeup(from, keep, q);
   const pass = f[keep];
-  // A spark is as strong as the even noise it stands for.
-  const [odds, spark] = [sparks / RATE, sparks ? Math.sqrt(RATE / sparks) : 0];
-  const every = Math.round(RATE / CATCHES);
+  let next = 0;
   let [rub, wanted] = [1, 1];
   for (let i = 0; i < length; i++) {
     const t = i / RATE;
@@ -47,16 +45,14 @@ const air = (out: Float64Array, n: Noise, rand: () => number, off: Off) => {
       f.tune(pitch * at, q);
       back = makeup(at, keep, q);
     }
-    if (grit && i % every === 0) {
+    if (grit && i >= next) {
+      // At no steady rate, which would be a note.
+      next = i + (RATE / CATCHES) * (1 + 0.8 * rand());
       wanted = 1 - grit * Math.abs(rand());
     }
     rub += (wanted - rub) * 0.06;
-    let x = rand();
-    if (sparks) {
-      x = Math.abs(x) < odds ? spark * rand() : 0;
-    }
     const env = t < rise ? (t / rise) ** 2 : dying > 0 ? Math.exp(-dying / tau) : 1;
-    out[start + i] += n.vol * vol * env * rub * back * pass(x);
+    out[start + i] += n.vol * vol * env * rub * back * pass(rand());
   }
 };
 

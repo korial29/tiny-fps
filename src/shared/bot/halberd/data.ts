@@ -3,11 +3,13 @@
 // Metres are between the two centres, a body's edge being PLAYER_R nearer; ticks of 1 / TICK_HZ s.
 
 /**
- * He thrusts from `far` to `near`, within which he swings. From 3.5 m a man who stands still is out
- * of the thrust when he runs aside within 0.18 s of its start, or dashes within 0.33 s; from the
- * 4.2 m it reaches, he had to start sooner.
+ * He thrusts from `far` to `near`, within which he swings. The thrust reaches a centre 3.6 m
+ * off. From where he starts it a man who stands still is out of it when he runs aside within 0.35 s of its start, or
+ * dashes within 0.5 s.
  */
-export const THRUSTS = { near: 2.7, far: 3.5 };
+export const THRUSTS = { near: 2.7, far: 3.2 };
+/** How far within the distance of his next attack he stops walking, metres: his run carries him on some 0.3 m, and past `near` he would only swing. */
+export const HALT = { thrust: 0.05, swing: 0.3 };
 /** A man more than this off his look is beside him: he swings, from so far. Radians, metres. */
 export const BESIDE = { off: 0.35, far: 2.9 };
 /** How near his look must be to a man he thrusts at, radians, and to one he swings at. */
@@ -19,7 +21,7 @@ export const PAUSE = [40, 40] as const;
 /** While he rests he lets a man come no nearer than this, metres: he steps back. */
 export const ROOM = 2.2;
 /**
- * Ticks from the start of a mate's attack before he starts his own: past its strike (27 or 33), so
+ * Ticks from the start of a mate's attack before he starts his own: past its strike (36 or 33), so
  * that no two strike together and there is always one blow to read. Nor does he start on a man who
  * stumbles: that one would be struck again before he can move.
  */

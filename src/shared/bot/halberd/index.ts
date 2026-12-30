@@ -4,7 +4,7 @@ import { ATTACK, since } from '../../halberd';
 import type { PlayerState } from '../../types';
 import { BACK, FIRE, FORWARD, HUNT_Y, RIGHT } from '../constants';
 import type { Seen } from '../types';
-import { APART, BESIDE, CLOSES, FACED, PAUSE, ROOM, THRUSTS } from './data';
+import { APART, BESIDE, CLOSES, FACED, HALT, PAUSE, ROOM, THRUSTS } from './data';
 
 /** The attack for a man `d` metres off, `off` radians aside of the look, if there is one: no thrust when he `closes` in to swing. */
 export const pick = (d: number, off: number, closes = false): number | undefined => {
@@ -57,8 +57,8 @@ export class Halberdier {
     if (attack !== undefined) {
       return attack === ATTACK.SWING ? FIRE | RIGHT : FIRE;
     }
-    const stop = this.closes && !resting ? THRUSTS.near : THRUSTS.far;
-    if (d < stop - 0.3) {
+    const stop = this.closes && !resting ? THRUSTS.near - HALT.swing : THRUSTS.far - HALT.thrust;
+    if (d < stop) {
       return resting && d < ROOM && clear(true) ? BACK : 0;
     }
     return clear(false) ? FORWARD : undefined;

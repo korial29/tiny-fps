@@ -54,13 +54,13 @@ const attack = (
 const hp = (m: Match, c: Peer = m.bob) => m.state(c).hp;
 
 describe("the guards' halberd (the user, 2026-12-29)", () => {
-  it('thrusts for 3 hp 0.45 s after its start, and is over at 0.9 s', () => {
+  it('thrusts for 3 hp 0.6 s after its start, and is over at 1.05 s', () => {
     const m = duel(3);
     let over = 0;
     const hurt = attack(m, 0, k => {
       over = !over && k > 1 && !m.state(m.cy).swing ? k : over;
     });
-    expect([hurt, over]).toEqual([27, 54]);
+    expect([hurt, over]).toEqual([36, 63]);
     expect(hp(m)).toBe(HP_MAX - 3);
   });
 
@@ -74,7 +74,7 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
     expect(hp(m)).toBe(HP_MAX - 4);
   });
 
-  it('reaches 3.8 m of a body with the thrust and 3 m with the swing', () => {
+  it('reaches 3.2 m of a body with the thrust and 3 m with the swing', () => {
     for (const [keys, { reach }] of [
       [0, THRUST],
       [LEFT, SWING],
@@ -101,7 +101,7 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
 
   it('has no charge, chain, special, guard, step in nor bare hands', () => {
     const m = duel(3.9);
-    for (let k = 0; k < 54; k++) {
+    for (let k = 0; k < THRUST.ticks; k++) {
       m.send(m.cy, BLADE | FIRE | SPECIAL);
       m.ticks(1);
       expect(m.state(m.cy)).toMatchObject({ cut: ATTACK.THRUST, x: 0 });
@@ -128,8 +128,8 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
       return seen;
     };
     const thrust = turned(0, COMMIT + 1);
-    expect(thrust.slice(0, 28).every(y => Math.abs(y - EAST) < 1e-3)).toBe(true);
-    expect(thrust[28] - EAST).toBeCloseTo(0.5, 2);
+    expect(thrust.slice(0, THRUST.strike + 1).every(y => Math.abs(y - EAST) < 1e-3)).toBe(true);
+    expect(thrust[THRUST.strike + 1] - EAST).toBeCloseTo(0.5, 2);
     expect(turned(0, COMMIT)[COMMIT] - EAST).toBeCloseTo(0.5, 2);
     expect(turned(RIGHT, COMMIT + 1)[COMMIT + 1] - EAST).toBeCloseTo(0.5, 2);
   });
@@ -148,12 +148,12 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
     );
   };
 
-  it('misses with the thrust who steps aside in its wind-up, not who starts too late', () => {
+  it('misses with the thrust who runs aside within 0.3 s of its start, not who starts too late', () => {
     for (const side of [LEFT, RIGHT]) {
-      for (const x of [2, 3, 3.8]) {
-        expect(flees(x, side, 0, COMMIT), `${x} m`).toBe(-1);
+      for (const x of [2, 3, 3.55]) {
+        expect(flees(x, side, 0, 18), `${x} m`).toBe(-1);
       }
-      expect(flees(3.8, side, 0, 22)).toBeGreaterThan(0);
+      expect(flees(3.55, side, 0, 28)).toBeGreaterThan(0);
     }
   });
 
@@ -165,7 +165,7 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
   });
 
   it.each([
-    ['thrust', 0, 27],
+    ['thrust', 0, 36],
     ['swing', RIGHT, 33],
   ] as const)('is guarded and parried with the katana: the %s', (_, keys, strike) => {
     const met = (up: number) => {
@@ -189,7 +189,7 @@ describe("the guards' halberd (the user, 2026-12-29)", () => {
     const m = duel(2);
     Object.assign(m.state(m.bob), SWORD);
     // A slash strikes 14 ticks in: with the thrust.
-    attack(m, 0, k => m.send(m.bob, BLADE | (k === 13 ? FIRE : 0), { yaw: WEST }));
+    attack(m, 0, k => m.send(m.bob, BLADE | (k === THRUST.strike - 14 ? FIRE : 0), { yaw: WEST }));
     expect([m.state(m.bob).lock ?? 0, m.state(m.cy).lock ?? 0]).toEqual([0, 0]);
     expect(hp(m)).toBeLessThan(HP_MAX);
     expect(hp(m, m.cy)).toBeLessThan(HP_MAX);

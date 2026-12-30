@@ -275,7 +275,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   (`cast/chief.ts`), until he goes down. The page alone knows: no rule marks him.
 - Their halberd is their only weapon (the user, 2026-12-29), and theirs alone: no rack, no rank. The rules are in
   `src/shared/halberd/`: a guard's `Kit.halberd` makes the katana's code read its two attacks (`ATTACKS`) in place of the cuts.
-  FIRE thrusts (strikes at 0.45 s, 3.8 m, 11 degrees each side, 3 hp), FIRE with LEFT or RIGHT swings (0.55 s, 3 m, 75 degrees,
+  FIRE thrusts (strikes at 0.6 s, 3.2 m, 11 degrees each side, 3 hp), FIRE with LEFT or RIGHT swings (0.55 s, 3 m, 75 degrees,
   4 hp). A thrust's aim is set 0.15 s in (`COMMIT`), so a step aside leaves its line; a step back leaves the swing. The
   katana's guard and parry work on both; no charge, chain, special, saber lock nor glory kill.
 - The bots (`src/shared/bot/halberd/`) plant their feet to strike, rest between two attacks, and never start one within `APART` of a

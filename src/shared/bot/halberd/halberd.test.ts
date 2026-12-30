@@ -73,16 +73,16 @@ const dodger =
     if (!on) {
       return 0;
     }
-    const way = on.cut === ATTACK.SWING ? BACK : k % 480 < 240 ? LEFT : RIGHT;
+    const way = on.cut === ATTACK.SWING ? BACK : (k - since(on)) % 480 < 240 ? LEFT : RIGHT;
     return since(on) === late ? way | more : way;
   };
 
 describe('a guard with his halberd', () => {
   it('thrusts at the end of his reach, swings at who is near or beside him', () => {
-    expect(pick(3.4, 0)).toBe(ATTACK.THRUST);
+    expect(pick(3.1, 0)).toBe(ATTACK.THRUST);
     expect(pick(2, 0)).toBe(ATTACK.SWING);
     expect(pick(2.8, 0.6)).toBe(ATTACK.SWING);
-    expect(pick(3.4, 0.6)).toBeUndefined();
+    expect(pick(3.1, 0.6)).toBeUndefined();
     expect(pick(THRUSTS.far + 0.1, 0)).toBeUndefined();
   });
 
@@ -93,25 +93,24 @@ describe('a guard with his halberd', () => {
     expect(strikes[0].cut).toBe(ATTACK.THRUST);
     for (let i = 1; i < strikes.length; i++) {
       // From one strike to the next: the end of the first, 40 ticks of rest at least, a wind-up.
-      expect(strikes[i].k - strikes[i - 1].k).toBeGreaterThanOrEqual(27 + 40 + 27);
+      expect(strikes[i].k - strikes[i - 1].k).toBeGreaterThanOrEqual(27 + 40 + 33);
     }
   });
 
   it.each([
-    ['at a run 0.18 s', 11, 0],
-    ['with a dash 0.3 s', 18, DASH],
-  ] as const)(
-    'misses a man who steps aside of a thrust or back from a swing %s after its start',
-    (_, late, more) => {
-      const { strikes, blows } = fight(1, 60, dodger(late, more));
-      expect(strikes.length).toBeGreaterThan(12);
-      expect(new Set(strikes.map(s => s.cut)).size).toBe(2);
-      expect(blows).toEqual([]);
-    },
-  );
+    ['at a run 0.25 s', 15, 0, false],
+    ['with a dash 0.4 s', 25, DASH, false],
+    ['aside of the thrust at a run 0.3 s', 18, 0, true],
+  ] as const)('misses a man who gets out, %s after its start', (_, late, more, thrusts) => {
+    const { strikes, blows: all } = fight(1, 60, dodger(late, more));
+    const blows = all.filter(b => !thrusts || b.cut === ATTACK.THRUST);
+    expect(strikes.length).toBeGreaterThan(12);
+    expect(new Set(strikes.map(s => s.cut)).size).toBe(2);
+    expect(blows).toEqual([]);
+  });
 
   it('hits one who moves too late', () => {
-    expect(fight(1, 30, dodger(26)).blows.length).toBeGreaterThan(5);
+    expect(fight(1, 30, dodger(31)).blows.length).toBeGreaterThan(5);
   });
 
   it('never strikes together with his mates', () => {

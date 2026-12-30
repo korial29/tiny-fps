@@ -31,6 +31,29 @@ export interface Struck {
 /** The whole sound thrown back by something: how late, how loud, and the highs that are left of it. */
 export type Echo = readonly [late: number, vol: number, hz: number];
 
+/** A shot's laser side: a soft tone falling behind the crack, and air falling with it. */
+export interface Beam {
+  late: number;
+  /** Where the tone starts and settles, Hz, and how fast. */
+  hz: readonly [from: number, to: number];
+  fall: number;
+  /** Its tones, multiples of it, and how loud: a quieter one beside the first, for its width. */
+  tones: readonly (readonly [ratio: number, vol: number])[];
+  env: readonly [rise: number, tau: number];
+  /** The air: its band's middle from and to, Hz, and its sharpness. */
+  air: {
+    hz: readonly [from: number, to: number];
+    q: number;
+    env: readonly [rise: number, tau: number];
+    vol: number;
+  };
+  /** Over this it is shut in, Hz. */
+  top: number;
+  /** The beam's level, and what the gun gives up for it: the two are as loud as the gun was alone. */
+  vol: number;
+  gun: number;
+}
+
 export interface Recipe {
   /**
    * How hard it is driven into the soft saturation: a microphone, an ear, near a gun. The shots' alone:
@@ -44,6 +67,8 @@ export interface Recipe {
   noise?: readonly Noise[];
   struck?: readonly Struck[];
   echoes?: readonly Echo[];
+  /** The laser side of a shot (beam.ts). */
+  beam?: Beam;
 }
 
 /** A reload in the three moments the animation gives it (gun/data/reload.ts Steps): `slide`, `brought`, `home`. */

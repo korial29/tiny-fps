@@ -788,7 +788,10 @@ Change / Detail
   same twice running, each cutting its shooter's last tail; the magazine out,
   in and slapped home on `GUN_CUES`, then a small click (`PISTOL_READY`,
   `RIFLE_READY`) in place of `BOOT`, which stays for a gun drawn. The reloads
-  are summed clean, without saturation, 3 dB or more under the shot. The
+  are summed clean, without saturation, 3 dB or more under the shot. Behind
+  each shot's crack a discreet laser (`beam` in `data/shots.ts`, `beam.ts`): a
+  soft tone and air falling, some 10 dB under the gun, gone before the rifle's
+  next shot; the two together are as loud as the gun alone was. The
   Hunter's guns keep `LASER`, `LASE`, `EJECT`, `CLICK` and `PLASMA_TAIL`.
 - The gun's boot: `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising
   with the whine of `BOOT` and full at its last tone (`Lit.screen`; the user,

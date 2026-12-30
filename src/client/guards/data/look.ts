@@ -43,8 +43,8 @@ export const WEARS = {
     ...{ grime: 0.9, rub: 0.7, gilt: 0.5 },
   },
 };
-/** The one he wears. */
-export const WEAR = WEARS.discreet;
+/** The one he wears: the marked one (the user, 2026-12-30). */
+export const WEAR = WEARS.marked;
 /**
  * The scratches by size, one at most in each cube of a grid: the grid's cells a metre, half the scratch's length
  * in cells, its half-width (m), its strength.
@@ -56,6 +56,19 @@ export const SCARS = [
 ];
 /** They fade out over these sizes of a pixel (m), before they are specks: about 6 to 14 m off. */
 export const SCAR_FADE = [0.006, 0.013];
+
+/**
+ * The wool of his cape, tabard and scarf (the user, 2026-12-30: "a fabric texture on the textile parts"): `threads` a
+ * metre; how far the weave, one thread beside the next, the slubs along the threads and the slow clouds move the tone;
+ * `dust`, how much of it at the foot and how high it goes (m); `worn`, how pale the rubbed border;
+ * `seam`, the stitched line: how far in from the border, a stitch's half-width and its length with its gap (m),
+ * how pale. In past the chief's gold hem (cape 18 mm).
+ */
+export const WOVEN = {
+  ...{ threads: 180, weave: 0.6, thread: 0.3, slub: 0.3, cloud: 0.6 },
+  ...{ dust: 0.45, high: 0.3, worn: 0.35 },
+  seam: { at: 0.027, half: 0.0016, long: 0.016, k: 0.6 },
+};
 
 /** The marine's plates under his own: none, his suit is whole (they were hidden, and near half of what he drew); no combat helmet. */
 export const RANKED = { cover: 0, helmet: false };

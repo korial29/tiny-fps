@@ -1,7 +1,7 @@
 // The guard's cape and tabard (guards/data.ts Hung): a grid of cloth hung from a joint and let down a row
 // at a time, streaming after him as he runs, put off every limb it would cross and laid on the floor.
 // Worked out each frame from the solved skeleton alone, but for how he moved a moment before.
-import { GILT, STRIDE, WEAVE, unit } from '../mesh';
+import { GILT, STRIDE, WOOL, WOOL_LINING, WOOL_SHADE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -12,6 +12,7 @@ import { REST_AT } from '../dictator/wear';
 import { FOLLOW } from './data/cloth';
 import type { Hung } from './data/cloth';
 import { COLOR } from './data/look';
+import { LAID } from './wool';
 
 type Solved = { pos: Vec3[]; rot: Quat[] };
 
@@ -293,11 +294,15 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink
       a[w + e] = P[k + e] - b[e] * under;
       a[w + 3 + e] = N[k + e] * face;
     }
-    const m = S[k / 3];
-    a[w + 6] = c[0] * m;
-    a[w + 7] = c[1] * m;
-    a[w + 8] = WEAVE;
-    a[w + 9] = c[2] * m;
+    // Where it is on the cloth, for the shader's weave (laid() in wool.ts, written out): the layer has its shade.
+    const i = (k / 3) % row;
+    const v = (k / 3 - i) / row / nv;
+    const u = (2 * i) / nu - 1;
+    const half = H.half + H.flare * v;
+    a[w + 6] = c[0] * (1 + LAID * half * u);
+    a[w + 7] = c[1] * (1 + LAID * H.long * (1 - v));
+    a[w + 8] = (face > 0 ? WOOL : WOOL_LINING) + WOOL_SHADE * S[k / 3];
+    a[w + 9] = c[2] * (1 + LAID * half * (1 - Math.abs(u)));
     w += STRIDE;
   };
   for (let j = 0; j < nv; j++) {

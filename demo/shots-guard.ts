@@ -6,6 +6,7 @@ import type * as Hold from '../src/client/guards/hold';
 import type * as Kit from '../src/client/caves/kit';
 import type { Decor } from '../src/client/render/scene';
 import type * as Scars from '../src/client/guards/scars';
+import type * as Wool from '../src/client/guards/wool';
 import type { Config } from './shots-types';
 
 const [state] = Object.values(
@@ -22,14 +23,25 @@ const [scars] = Object.values(
   import.meta.glob<typeof Scars>('../src/client/guards/scars.ts', { eager: true }),
 );
 
-/** The Decor `d` of a map other than the caves with their code for the guards' worn plates, which only theirs brings. */
+const [wool] = Object.values(
+  import.meta.glob<typeof Wool>('../src/client/guards/wool.ts', { eager: true }),
+);
+
+/** The Decor `d` of a map other than the caves with their code for the guards' worn plates and wool, which only theirs brings. */
 export const scarred = (d: Decor): Decor => {
-  const had = d.shader?.glsl?.height ?? '';
-  return !scars || had.includes(scars.SCARS_GLSL)
+  const had = d.shader?.glsl;
+  return !scars || had?.height?.includes(scars.SCARS_GLSL)
     ? d
     : {
         ...d,
-        shader: { ...d.shader, glsl: { ...d.shader?.glsl, height: had + scars.SCARS_GLSL } },
+        shader: {
+          ...d.shader,
+          glsl: {
+            ...had,
+            height: (had?.height ?? '') + scars.SCARS_GLSL,
+            surface: (wool?.WOOL_GLSL ?? '') + (had?.surface ?? ''),
+          },
+        },
       };
 };
 

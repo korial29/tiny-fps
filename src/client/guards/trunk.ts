@@ -1,5 +1,5 @@
 // The guards' plates on the chest and the pelvis (data/trunk.ts).
-import { WEAVE } from '../mesh';
+import { WOOL, WOOL_LINING, WOOL_SHADE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { pow } from '../shape/vec';
 import { COLOR } from './data/look';
@@ -7,6 +7,8 @@ import { BELT, CLASP, CUIRASS, EMBLEM, RIB, SCARF } from './data/trunk';
 import { BLACK, GOLD, RAD, boss, few, lame, ridge, through } from './plate';
 import type { Make } from './plate';
 import { relief, rowAt, steps } from './relief';
+import type { Cell } from './relief';
+import { laid } from './wool';
 
 const C = CUIRASS;
 const HEART: Vec3 = [0, 1.3, 0];
@@ -121,6 +123,10 @@ export const waist: Make = (lod, look) => {
   return o;
 };
 
+/** Its wool outside and inside, unshaded. */
+const CLOTH: Cell = [0, COLOR.purple, WOOL + WOOL_SHADE];
+const LINING: Cell = [0, COLOR.lining, WOOL_LINING + WOOL_SHADE];
+
 /** The purple scarf in slack rolls round his neck, on the chest: it closes the way under the helmet. */
 export const scarf: Make = lod => {
   const o: number[] = [];
@@ -142,10 +148,12 @@ export const scarf: Make = lod => {
         const out = r * Math.cos(t);
         return [x + out * s, y + r * Math.sin(t), z - out * c];
       },
-      us: steps(0, 360, few(16, lod, 8)),
+      us: steps(-180, 180, few(16, lod, 8)),
       // Its outer half, and what is seen from over it.
       vs: steps(-1.5, 2.2, few(4, lod, 2)),
-      cell: (_u, t) => [0, t < -0.6 ? COLOR.lining : COLOR.purple, WEAVE],
+      cell: (_u, t) => (t < -0.6 ? LINING : CLOTH),
+      // Round his neck and round the roll; no border, no foot.
+      coat: (deg, t, rgb) => laid(rgb, R * deg * RAD, 1 + r * t, 1),
       core: [0, y0 - 0.02, 0],
       closed: true,
       deep: 0,

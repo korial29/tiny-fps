@@ -147,6 +147,12 @@ export const FORGED = -1.145;
  * bump and a tone, and a slow mottle. Lit like -1, whose band of the shader's SPEC row it is in.
  */
 export const WEAVE = -0.94;
+/**
+ * The Dictator's guards' wool (the user, 2026-12-30: a fabric texture on the textile parts): the cloth's face and its
+ * lining, each a band of layers WOOL_SHADE wide, how lit the fold is. The frame's cloth has no rest place, so its
+ * colour carries where the point is on it (guards/wool.ts); lit like -1. Between WEAVE's band and WALNUT.
+ */
+export const [WOOL, WOOL_LINING, WOOL_SHADE] = [-0.8, -0.64, 0.1];
 
 /**
  * Camera axes [right, up, forward]: forward is (-sin yaw cos pitch, sin pitch, -cos yaw cos pitch),

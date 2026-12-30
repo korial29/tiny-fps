@@ -77,6 +77,26 @@ High nothing is fetched, drawn or allocated, but while Auto times the machine: w
 - **Limit.** A runner near the player cuts no beam: the wide shadow map leaves him to the near one.
 - **See it.** `npm run shots -- --target light-seraphfall --cams shafts,shafts_across,shafts_wing,shafts_skull --pixel --dpr 2`; also `light-landfall`, `light-seraph-gen`, `light-caves` (`well_pit`, `well_shaft`) and `light-tranquility` (`beams_*`); `_turn` turns.
 
+## Living fauna
+
+Details' Medium and High put animals in Landfall's scenery (the user, 2026-12-30; the pilot map: `hasFauna()` in
+`render/wild.ts`, the hand-made map alone, not its generated variants, the landing or a boss's den): gulls, crabs and butterflies,
+58 in High and 28 in Medium. `fauna/` is a lazy chunk behind the loading bar (`Renderer.fauna()`); at Low or on another map nothing is
+fetched, linked or drawn.
+
+- **Decoration alone.** The client's own: no host, no protocol, no hit, no sound. They tell nothing of a foe: they fear
+  the own player (`Fauna.near()`), the own shots, and the bursts and explosions this client draws anyway (`Fauna.stir()`, off the tracer).
+- **Lives** (`life/`). A small state an animal, stepped each frame: gulls glide, bank and beat by bursts, stand on perches and leave
+  them when scared; crabs dash sideways; butterflies flutter round a home. Each has its own size, pace, phase and pauses. They keep
+  clear of the world's solids; `life.test.ts` runs four minutes of it.
+- **Shapes** (`shape/`). One mesh a kind, built at load: the gull's holds both flight and folded wings. The vertex shader (`glsl.ts`)
+  bends wings, claws and legs from sixteen numbers a copy (`pose.ts`): one instanced draw a kind.
+- **Light.** The simple program's pieces, handed over by the renderer (`Programs.bring()`), so no other map's program changes. Gulls and butterflies cast in
+  the Fine shadows' near window. A crab, lower than that map's bias, has its own shade under its shell and feet instead (`SHADE_VERT`), whatever the
+  Shadows option. Past `INKED` metres pixel art draws no ink round them:
+  it turned a white gull black.
+- **Another map** needs a `Habitat` (`data.ts`) and its line in `hasFauna()`.
+
 ## Marks of shots
 
 Shots leave lasting marks on the world (the user, 2026-12-28): `marks/`, a lazy

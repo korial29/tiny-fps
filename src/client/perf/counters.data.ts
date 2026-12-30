@@ -74,14 +74,16 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
       textures: 0,
     },
     'tranquility.hot': { draws: 1092, verts: 8303766, programs: 52, bytes: 26359920, textures: 0 },
-    'landfall.base': { draws: 1125, verts: 3306748, programs: 73, bytes: 8832976, textures: 0 },
-    'landfall.busy': { draws: 1025, verts: 4712704, programs: 73, bytes: 8826256, textures: 0 },
+    // landfall.base, .busy and .hot: the living fauna in view (src/client/fauna/, 2026-12-30): per frame, up to
+    // 4 draws, 16,050 vertices and 5 program changes more.
+    'landfall.base': { draws: 1141, verts: 3340108, programs: 93, bytes: 8834768, textures: 0 },
+    'landfall.busy': { draws: 1037, verts: 4776904, programs: 89, bytes: 8829840, textures: 0 },
     'landfall.heavy': { draws: 878, verts: 3554962, programs: 74, bytes: 9492136, textures: 0 },
     'landfall.close': { draws: 1704, verts: 9148668, programs: 72, bytes: 19549920, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
-    'landfall.hot': { draws: 1171, verts: 6633090, programs: 83, bytes: 9379584, textures: 0 },
+    'landfall.hot': { draws: 1179, verts: 6642690, programs: 99, bytes: 9382144, textures: 0 },
     // landfall.hot, seraphfall.close and .hot: the bots play otherwise since the katana's guard and the
     // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).

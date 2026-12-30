@@ -2,6 +2,8 @@
 // the menu for the GPU's sake): what each level draws, one row a level. A new level is a row here and
 // its name in DETAILS; a new effect a column.
 
+import type { FaunaBudget } from '../fauna/types';
+
 export const DETAILS = ['low', 'medium', 'high'] as const;
 export type Detail = (typeof DETAILS)[number];
 /** The names the Options tab gives them. */
@@ -25,11 +27,23 @@ export interface MarkBudget {
 
 /**
  * What each level draws: `marks`, those of shots; `shafts`, the sun's light seen in the air (shafts/),
- * High's since it holds 60 fps on the M2 (the user, 2026-12-30).
+ * High's since it holds 60 fps on the M2 (the user, 2026-12-30);
+ * `fauna`, the animals in the scenery (fauna/), fewer in Medium.
  * Low is the picture from before the option: no mark at all.
  */
-export const DETAIL_OF: Record<Detail, { marks: MarkBudget | undefined; shafts: boolean }> = {
-  low: { marks: undefined, shafts: false },
-  medium: { marks: { shots: 96, booms: 10, shotLife: 15, boomLife: 20 }, shafts: false },
-  high: { marks: { shots: 320, booms: 32, shotLife: 45, boomLife: 75 }, shafts: true },
+export const DETAIL_OF: Record<
+  Detail,
+  { marks: MarkBudget | undefined; shafts: boolean; fauna: FaunaBudget | undefined }
+> = {
+  low: { marks: undefined, shafts: false, fauna: undefined },
+  medium: {
+    marks: { shots: 96, booms: 10, shotLife: 15, boomLife: 20 },
+    shafts: false,
+    fauna: { flying: 7, standing: 4, crabs: 9, butterflies: 8 },
+  },
+  high: {
+    marks: { shots: 320, booms: 32, shotLife: 45, boomLife: 75 },
+    shafts: true,
+    fauna: { flying: 14, standing: 8, crabs: 18, butterflies: 18 },
+  },
 };

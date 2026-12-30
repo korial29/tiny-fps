@@ -294,11 +294,17 @@ export const play = (
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
     // The marks shots leave on the world, as many as the Details option gives (options/detail.ts), and
-    // the sun's light in the air.
+    // the sun's light in the air, and the map's animals.
     const marked = async () => {
-      const { marks: budget, shafts } = DETAIL_OF[detail()];
-      const [marks] = await Promise.all([draw.marks(budget), draw.shafts(shafts)]);
+      const { marks: budget, shafts, fauna: animals } = DETAIL_OF[detail()];
+      const [marks, , fauna] = await Promise.all([
+        draw.marks(budget),
+        draw.shafts(shafts),
+        draw.fauna(animals),
+      ]);
       tracer.marks = marks;
+      tracer.stir = fauna?.stir;
+      s.fauna = fauna;
     };
     loads.wait(marked());
     // Behind the loading bar too: what Auto picks there may change them.

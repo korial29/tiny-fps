@@ -91,6 +91,12 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       colors: [...new Set(s.colors.values())],
     }));
     const loading = busy || (s.step < STEPS.length && !!(measured || s.gauge?.due()));
+    // The animals fear the own player, on his feet, and no one else (fauna/).
+    if (me.down || spy) {
+      s.fauna?.nobody();
+    } else {
+      s.fauna?.near(me.x, me.y, me.z);
+    }
     const painted = rd.frame(
       pov,
       view,

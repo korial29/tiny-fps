@@ -12,6 +12,7 @@ import type { World } from '../../shared/world';
 import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
+import { HEARD } from '../fauna/types';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { arms } from '../weapons/kit';
@@ -122,7 +123,7 @@ export const clear = (world: World, at: Vec3): Vec3 => {
  */
 export const exploded = (
   world: World,
-  tracer: Pick<Tracer, 'rockets' | 'marks'>,
+  tracer: Pick<Tracer, 'rockets' | 'marks' | 'stir'>,
   audio: Pick<Audio, 'play'>,
   fx: Pick<Effects, 'quake'>,
   at: Vec3,
@@ -132,6 +133,7 @@ export const exploded = (
 ) => {
   tracer.rockets.explode(clear(world, at));
   tracer.marks?.boom(at, ROCKET_SOOT);
+  tracer.stir?.(...at, HEARD.boom);
   audio.play(SOUND.ROCKET_BLAST, at, -5 * nth, rate);
   const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
   fx.quake(Math.max(0, 1 - d / (3 * ROCKET_BLAST)));

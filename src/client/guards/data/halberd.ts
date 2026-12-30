@@ -4,7 +4,7 @@
 /**
  * What it is made of (the user, 2026-12-30: "I prefer to make it 'laser', to keep a technological and futuristic side"): a
  * gunmetal staff, lighter than the plates or it was lost before them, and blades of energy, "blood red rather than violet"
- * (the user, the same day), hot at the core. The energy is painted (layer -2): it blooms, no light on the scene.
+ * (the user, the same day), hot at the core. What is lit is painted (layer -2): it blooms, no light on the scene. The blades are blended over the frame (laser/).
  */
 export const STUFF = {
   steel: [0.15, 0.155, 0.185],
@@ -13,15 +13,7 @@ export const STUFF = {
   /** The steel by its edge, in its light. */
   lit: [0.27, 0.05, 0.06],
   grip: [0.05, 0.05, 0.062],
-  /** The energy: at its root, at its core, at its rim; the seams and the rings lit by it. */
-  root: [0.62, 0.003, 0.01],
-  /** Beside its core, and the core: white hot, for the bloom to carry (the user: "a glowing effect to strengthen the laser side"). */
-  near: [1.5, 0.05, 0.05],
-  core: [4.2, 2.1, 1.8],
-  /** From further, in the core's place; and how far the glow beside it reaches to the rim, on the point and the beak. */
-  soft: [2.1, 0.27, 0.22],
-  wide: 0.4,
-  rim: [0.5, 0.001, 0.008],
+  /** The seams and the rings lit by the energy; its blades' own colours: data/laser.ts. */
   seam: [2, 0.12, 0.1],
 };
 
@@ -108,9 +100,8 @@ export const HALBERD = {
   ],
   thick: 0.0085,
   ground: 0.018,
-  /** Its steel ends in a gold lip between these two rows, this thick, and the energy comes out of it; its core lies at this row, its glow this far each side. A lit seam in the steel, between those rows. */
+  /** Its steel ends in a gold lip between these two rows, this thick, and the energy comes out of it. A lit seam in the steel, between those rows. */
   lip: { rows: [2.35, 2.95], thick: 0.013 },
-  core: [3.95, 0.42],
   seam: [1.35, 1.62],
   /** The beak behind: its upper line and its lower, from the socket to its tip; steel, then energy from its place `horn` on. */
   hook: [

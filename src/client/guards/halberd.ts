@@ -1,4 +1,4 @@
-// The guards' halberd (data/halberd.ts): its mesh round its own line, from the butt up, its blade out along +x, steel and blades of energy; and
+// The guards' halberd (data/halberd.ts): its mesh round its own line, from the butt up, its blade out along +x, steel and lit seams, its blades of energy apart (laser/); and
 // where it is in the hand that holds it. Drawn for those state.ts gives one: nobody in a match yet (#1225, lot 3).
 import { C0, FIST, S0 } from '../body/reach';
 import { GILT, SHINE, unit } from '../mesh';
@@ -34,7 +34,7 @@ const turned = (o: number[], rows: readonly number[][], n: number, of = gold) =>
     true,
   );
 
-type Line = readonly (readonly number[])[];
+export type Line = readonly (readonly number[])[];
 
 /** A flat piece between lines of places [out, up] (as many on each), `thick` each way on each line, both its sides painted `of`. */
 const sheet = (o: number[], lines: readonly Line[], thick: readonly number[], of: Paint) => {
@@ -83,13 +83,6 @@ const flame = (
   }
 };
 
-const THIN = 0.0008;
-/** The middle of a blade: near, a white-hot line in the red, as a beam's; from further one glow over all of it. */
-const hot = (lod: number) => (lod > 1 ? STUFF.core : STUFF.soft);
-/** From the place `a` to `b`, `k` of the way. */
-const between = <P extends readonly number[]>(a: P, b: P, k: number) =>
-  a.map((v, d) => v + (b[d] - v) * k) as unknown as P;
-
 /** The staff: its bare lengths and its grips, all as wide; its lit rings, its butt. */
 const staff = (o: number[], lod: number, n: number) => {
   const { shaft, grips, rings, butt } = HALBERD;
@@ -126,7 +119,16 @@ const staff = (o: number[], lod: number, n: number) => {
   );
 };
 
-/** The head's middle: the generator in its steel, the collars, the lit slots; and the point over it, energy out of a cup. */
+/** The point's rows, four places each, its cup's first. */
+export const pointRows = () =>
+  HALBERD.point.map(([y, a, b]): Vec3[] => [
+    [a, y, 0],
+    [0, y, b],
+    [-a, y, 0],
+    [0, y, -b],
+  ]);
+
+/** The head's middle: the generator in its steel, the collars, the lit slots; and the cup the point comes out of (laser/). */
 const generator = (o: number[], lod: number, n: number) => {
   const H = HALBERD;
   turned(o, lod ? H.housing : [H.housing[0], H.housing[2], H.housing[3]], n, steel);
@@ -145,33 +147,13 @@ const generator = (o: number[], lod: number, n: number) => {
       [STUFF.seam, STUFF.seam],
     );
   }
-  const point = H.point.map(([y, a, b]): Vec3[] => [
-    [a, y, 0],
-    [0, y, b],
-    [-a, y, 0],
-    [0, y, -b],
-  ]);
-  facets(o, point.slice(lod ? 0 : 1, H.cup + 1), () => paint(COLOR.gold, GILT));
-  // Four sides, white down the middle of each broad face: the lines run up it.
-  const rows = point.slice(H.cup).filter((_, i) => lod || i !== 1);
-  for (let k = 0; k < 4; k++) {
-    const sides = [k, (k + 1) % 4].map(c => rows.map(r => r[c]));
-    const [thin, thick] = k % 2 ? [sides[1], sides[0]] : sides;
-    const mid = thick.map((p, i) => between(p, thin[i], STUFF.wide));
-    energy(
-      o,
-      lod > 1 ? [thick, mid, thin] : [thick, thin],
-      lod > 1 ? [hot(lod), STUFF.near, STUFF.rim] : [hot(lod), STUFF.rim],
-      p => [p[0], 0, p[2] * 3],
-    );
-  }
+  facets(o, pointRows().slice(lod ? 0 : 1, H.cup + 1), () => paint(COLOR.gold, GILT));
 };
 
-/** The axe: a body of steel with a lit seam, a gold lip along it, and the edge, all energy; and the beak behind. */
-const blades = (o: number[], lod: number) => {
+/** The axe's lines at any row of its blade (HALBERD.blade), `m` pieces long. */
+export const axeRows = (m: number) => {
   const H = HALBERD;
   // From its neck out to the edge, as many places on each line.
-  const m = few(8, lod, 4);
   const rim = steps(0, H.edge.length - 1 - 1e-6, m).map(t => through(H.edge, t));
   /** A line from the blade's foot to its top, by its row's two ends, bowed out as the edge is. */
   const lines = H.blade.map(([x0, y0, x1, y1], i) =>
@@ -182,10 +164,23 @@ const blades = (o: number[], lod: number) => {
       return j === 0 || j === m ? [a, b] : [a + (x - H.ground - a) * w, b + (y - b) * w];
     }),
   );
-  const at = (row: number): Line => {
+  // The edge itself after them.
+  lines.push(rim.map(p => [...p]));
+  return (row: number): Line => {
     const i = Math.min(lines.length - 2, Math.floor(row));
     return lines[i].map((p, j) => p.map((v, d) => v + (lines[i + 1][j][d] - v) * (row - i)));
   };
+};
+/** The beak's lines from its socket to its tip: the lower, the middle and the upper. */
+export const beakLines = (): Line[] => {
+  const [high, low] = HALBERD.hook;
+  return [low, high.map(([x, y], i) => [(x + low[i][0]) / 2, (y + low[i][1]) / 2]), high];
+};
+
+/** The axe: a body of steel with a lit seam, and a gold lip along it, which the edge comes out of, all energy (laser/); and the beak behind. */
+const blades = (o: number[], lod: number) => {
+  const H = HALBERD;
+  const at = axeRows(few(8, lod, 4));
   const [from, to] = H.lip.rows;
   sheet(o, [0, from].map(at), [H.thick, H.thick], lit);
   // Proud of the steel, shut before and behind.
@@ -195,43 +190,15 @@ const blades = (o: number[], lod: number) => {
     const seam = H.seam.map(row => at(row).slice(1, -1));
     flame(o, seam, [H.thick + 0.0006, H.thick + 0.0006], [STUFF.seam, STUFF.seam]);
   }
-  const { root, near, rim: last } = STUFF;
-  const [c, w] = H.core;
-  const beam: [Line, number, readonly number[]][] = [
-    [at(to - 0.1), 0.0045, root],
-    [at(c - w), 0.0058, near],
-    [at(c), 0.006, hot(lod)],
-    [at(c + w), 0.0058, near],
-    [rim, THIN, last],
-  ];
-  const drawn = beam.filter((_, i) => lod > 1 || i % 2 === 0);
-  flame(
-    o,
-    drawn.map(r => r[0]),
-    drawn.map(r => r[1]),
-    drawn.map(r => r[2]),
-  );
-  const [high, low] = H.hook;
-  const middle = high.map(([x, y], i) => [(x + low[i][0]) / 2, (y + low[i][1]) / 2]);
-  const beak = [low, middle, high];
+  const beak = beakLines();
   sheet(
     o,
     beak.map(l => l.slice(0, H.horn + 1)),
     [0.004, H.thick, 0.004],
     steel,
   );
-  const claw = beak.map(l => l.slice(H.horn));
-  const flanks = [claw[0], claw[2]].map(l =>
-    claw[1].map((p, i) => between<readonly number[]>(p, l[i], STUFF.wide)),
-  );
-  flame(
-    o,
-    lod > 1 ? [claw[0], flanks[0], claw[1], flanks[1], claw[2]] : claw,
-    lod > 1 ? [THIN, 0.005, 0.006, 0.005, THIN] : [THIN, 0.006, THIN],
-    lod > 1 ? [last, near, hot(lod), near, last] : [last, hot(lod), last],
-  );
   // Its own lip, down its root.
-  const [a, b] = [high[H.horn], low[H.horn]];
+  const [b, , a] = beak.map(l => l[H.horn]);
   if (lod) {
     const lip = [-0.005, 0.007].map(d =>
       [b, a].map(([x, y], i) => [x + d, y + (i ? -0.003 : 0.003)]),

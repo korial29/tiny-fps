@@ -26,6 +26,7 @@ import { bear } from './bearing';
 import { lies } from './drop';
 import { halberd, inFist, inHand } from './halberd';
 import { helmet } from './helmet';
+import { light } from './laser/lit';
 import {
   bracer,
   elbow,
@@ -175,6 +176,8 @@ const draw = (d: Dress, sink: number): void => {
   if (where) {
     const [at, q] = where;
     rigid(`halberd ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(lod), a, b));
+    // Its blades of energy, over the finished frame.
+    light(at, q, 1 - k);
   }
   for (const H of CLOTHS[look.key]) {
     cloth(out, H, s, r, lod, sink);

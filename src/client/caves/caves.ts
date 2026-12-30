@@ -42,6 +42,7 @@ import { sunlit } from './sight/sun';
 import { createCall } from './call';
 import { createStage } from './scene';
 import { guard } from '../guards/draw';
+import { createLasers } from '../guards/laser/pass';
 import { createStand, readyShip } from './ship/stand';
 
 /** What the rest of the page plays of the caves, reached through `cavesKit` (kit.ts). */
@@ -233,6 +234,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
+    lasers: createLasers,
     crowd: SWAY_GLSL,
   };
 }

@@ -6,6 +6,7 @@ import type * as Hold from '../src/client/guards/hold';
 import type * as Kit from '../src/client/caves/kit';
 import type { Decor } from '../src/client/render/scene';
 import type * as Scars from '../src/client/guards/scars';
+import type * as Lasers from '../src/client/guards/laser/pass';
 import type * as Wool from '../src/client/guards/wool';
 import type { Config } from './shots-types';
 
@@ -23,17 +24,22 @@ const [scars] = Object.values(
   import.meta.glob<typeof Scars>('../src/client/guards/scars.ts', { eager: true }),
 );
 
+const [lasers] = Object.values(
+  import.meta.glob<typeof Lasers>('../src/client/guards/laser/pass.ts', { eager: true }),
+);
+
 const [wool] = Object.values(
   import.meta.glob<typeof Wool>('../src/client/guards/wool.ts', { eager: true }),
 );
 
-/** The Decor `d` of a map other than the caves with their code for the guards' worn plates and wool, which only theirs brings. */
+/** The Decor `d` of a map other than the caves with their code for the guards' worn plates and wool and for their halberds' blades, which only theirs brings. */
 export const scarred = (d: Decor): Decor => {
   const had = d.shader?.glsl;
   return !scars || had?.height?.includes(scars.SCARS_GLSL)
     ? d
     : {
         ...d,
+        lasers: lasers?.createLasers,
         shader: {
           ...d.shader,
           glsl: {

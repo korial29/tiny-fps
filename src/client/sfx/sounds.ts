@@ -1,3 +1,6 @@
+import { CHIEF_IDS } from './halberd/chief/ids';
+import { HALBERD_IDS } from './halberd/ids';
+
 /** The ids of the sounds: an index into LAYERS. LOOPED lists the loops. */
 export const SOUND = {
   STEP: 0,
@@ -574,27 +577,6 @@ export const SOUND = {
    * mouth, then let out, drops falling round it. In the own head: quicker and louder the longer the dive.
    */
   GASP: 343,
-  /**
-   * The halberd of the Dictator's guards (halberd/; issue #1225, 2026-12-30), two takes of most: each attack's wind-up,
-   * its discharge as it strikes (the swing's two are its two sides), the blow on a man, one stopped on the katana, one beaten
-   * aside; the shaft's foot then the head on the ground as he falls; the hum of those on guard, a loop, and the blade going
-   * out as he dies. The caves' chunk banks them (Audio.bank()).
-   */
-  HALBERD_WIND_THRUST_A: 344,
-  HALBERD_WIND_THRUST_B: 345,
-  HALBERD_WIND_SWING_A: 346,
-  HALBERD_WIND_SWING_B: 347,
-  HALBERD_THRUST_A: 348,
-  HALBERD_THRUST_B: 349,
-  HALBERD_SWING_A: 350,
-  HALBERD_SWING_B: 351,
-  HALBERD_HIT_A: 352,
-  HALBERD_HIT_B: 353,
-  HALBERD_BLOCK_A: 354,
-  HALBERD_BLOCK_B: 355,
-  HALBERD_PARRIED: 356,
-  HALBERD_BUTT: 357,
-  HALBERD_FALL: 358,
-  HALBERD_HUM: 359,
-  HALBERD_OFF: 360,
+  ...HALBERD_IDS,
+  ...CHIEF_IDS,
 } as const;

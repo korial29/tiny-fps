@@ -3,6 +3,7 @@ import { LAYERS } from './layers';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
 import { GASPING } from './breath/data';
+import { CHIEF_IDS } from './halberd/chief/ids';
 import { GORE } from './gore/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
@@ -37,6 +38,9 @@ export const LOOPED: number[] = [
   SOUND.CAVES_INSECTS,
   SOUND.CAVES_ENGINE,
   SOUND.HALBERD_HUM,
+  SOUND.CHIEF_RING,
+  SOUND.CHIEF_BLADE,
+  SOUND.CHIEF_WHIRL,
 ];
 
 /** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
@@ -213,6 +217,7 @@ export const BANKED: number[] = [
   SOUND.HALBERD_FALL,
   SOUND.HALBERD_HUM,
   SOUND.HALBERD_OFF,
+  ...Object.values(CHIEF_IDS),
 ];
 
 /**

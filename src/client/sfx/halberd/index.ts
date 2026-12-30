@@ -9,10 +9,12 @@ import { life } from '../../combat/events';
 import { poled } from '../../guards/attack';
 import { hearDrops } from '../../guards/drop';
 import type { Vec3 } from '../../mesh';
+import { GRUNTS_SPRITE } from '../../voice/guard/grunts';
 import type { Audio, Loop } from '../audio';
 import { SOUND } from '../sounds';
+import { createChief } from './chief';
+import { CHIEF_SOUNDS, chiefSamples } from './chief/render';
 import { BLAMED, DB, DROPPED, LATE, LEAD, NEAR, SPAN, STRAY, TALL } from './data';
-import { createSpecialSounds } from './specials';
 import { HALBERD_SOUNDS, halberdSamples } from './render';
 
 /** What is remembered of a guard's attack: its ticks left, which, whether its air was heard, what cuts its sounds short. */
@@ -36,14 +38,14 @@ export interface Halberds {
 }
 
 export const createHalberds = (
-  audio: Pick<Audio, 'bank' | 'play' | 'loop'>,
+  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'line' | 'load'>,
   random: () => number = Math.random,
 ): Halberds => {
   const guards = new Map<number, Heard>();
   /** The own player's id and life at the last frame. */
   let own: [id: number, life: number] | undefined;
   let takes = 0;
-  const specials = createSpecialSounds(audio);
+  const chief = createChief(audio, random);
   /** The guards whose halberd was alight at the last frame, and the hum they share. */
   const lit = new Set<number>();
   let hum: Loop | undefined;
@@ -166,15 +168,19 @@ export const createHalberds = (
   };
 
   return {
-    ahead: () => HALBERD_SOUNDS.map(id => () => audio.bank(id, halberdSamples(id))),
+    ahead: () => [
+      () => void audio.load(GRUNTS_SPRITE),
+      ...HALBERD_SOUNDS.map(id => () => audio.bank(id, halberdSamples(id))),
+      ...CHIEF_SOUNDS.map(id => () => audio.bank(id, chiefSamples(id))),
+    ],
     frame(me, others, eye, quiet = false) {
       const armed = others.filter(p => p.halberd);
       armed.forEach(p => goesOut(p, quiet));
       hums(quiet ? [] : armed, eye);
       if (!quiet) {
         armed.forEach(hear);
-        specials(armed);
       }
+      chief({ me, others: armed, eye, quiet });
       if (me) {
         const now = life(me);
         if (own?.[0] === me.id && now < own[1]) {

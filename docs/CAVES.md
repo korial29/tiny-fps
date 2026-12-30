@@ -304,8 +304,8 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `WATCH` 
 - A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
 - On the page, plain for now: `src/client/guards/specials/` (`clock.ts` runs the ticks on between two snapshots, `draw.ts` the ring and
-  the crescents), his two blows' moves (`specialOn()`, `guards/attack.ts`) and sounds (`sfx/halberd/specials.ts`) in place of ones of
-  his own. `npm run shots -- --target caves --pixel --cams evac-ring,evac-blade,evac-blade-side`.
+  the crescents), his two blows' moves (`specialOn()`, `guards/attack.ts`) in place of ones of
+  his own. Their sounds are his own ("Sound" below). `npm run shots -- --target caves --pixel --cams evac-ring,evac-blade,evac-blade-side`.
 - `caves-report --from 5`, 8 seeds a class: all 24 runs won; the chief alone lasts 36 s for the marine, 45 for the ninja, 27 for the Hunter, his men 12; 2.0, 2.9 and
   3.1 deaths in the clearing, 2.8, 3.3 and 3.8 with the way up to it. **Ammunition is the limit**: one life's is all he has there, and at 240 hp the
   Hunter, at 210 the marine, runs dry and loses half his runs. More health for the chief asks for ammunition in the clearing first.
@@ -399,6 +399,19 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - One hum for all the guards on their guard, a loop placed between those within 5.5 m (`NEAR`), silent with none alight and while
   a scene plays, as all their halberds are: nothing under the chief's words. As one dies his blade runs down (`HALBERD_OFF`), and
   the shaft and the head, steel still, knock when each end meets the floor as drawn (`hearDrops()`, `guards/drop.ts`).
+- Their chief's specials (`src/client/sfx/halberd/chief/`, the user, 2026-12-30), the same laser weapon, bigger: `slam.ts`, `crescent.ts` and `whirl.ts` what they
+  sound like, `mix.ts` when and how loud. Everything goes by the ticks and lengths of `shared/caves/chief/data.ts`: retuned there, they follow.
+  - Each warning is known in its first 0.2 s, from behind: the slam's two iron knocks and a charge that climbs (250 Hz to 1 kHz), the
+    crescent's dry, broken crackle (2 to 8 kHz) that holds still once his aim is set, the whirl's even flutter (500 Hz to 2 kHz)
+    that whirs up. They carry 24 m (`TOLD`, `presence/data.ts`). For a second blow below half his health it is told again at once.
+  - The slam: next to nothing during the leap, then the blow, the loudest of the fight. Its ring, the crescents and the whirl are
+    loops that go where they are drawn, the ring heard from its nearest point to the player; their pitch falls as they go by, far more than
+    the air would have it (`bend`). The blade in the whirl sweeps by once a turn (`PASSES`), louder as he nears.
+  - A crescent sent back rings over the parry's own steel, and bursts as it is gone within 3.2 m of him (`HOME`). The whirl over, it runs
+    down and he pants as long as he is open: the signal to strike.
+  - His grunts (`scripts/grunts.py`, `src/client/voice/guard/grunts.ts`): his voice of the threat, no word, pressed; two
+    a special at most, never the same twice running, and one of pain as he passes half his health. The only recording.
+  - His bar comes with one low knock of his halberd and its arc catching (`CHIEF_COMES`), placed at him: no note, so no music.
 - The own wound comes with the newest snapshot, a guard being drawn 0.1 s behind (`INTERP_DELAY`): the blow is laid to him who
   can have struck it (`BLAMED`) and heard as his blade is seen to strike. The game's own thud and cry (`combat/frame/own.ts`)
   stay with the wound. One on another is in `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the

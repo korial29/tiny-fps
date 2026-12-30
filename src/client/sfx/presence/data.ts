@@ -174,4 +174,28 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.HALBERD_WIND_SWING_B,
     ].map(id => [id, { voices: 2, heard: NEARBY }]),
   ),
+  // Their chief's specials (halberd/chief/, 2026-12-30): each told as far as it is started from (24 m), its blow a boss's; his
+  // blade goes by in the whirl ever louder as he comes.
+  ...Object.fromEntries(
+    [
+      SOUND.CHIEF_SLAM_WIND,
+      SOUND.CHIEF_CUT_WIND,
+      SOUND.CHIEF_WHIRL_WIND,
+      SOUND.CHIEF_SLAM,
+      SOUND.CHIEF_CUT,
+      SOUND.CHIEF_BURST,
+      SOUND.CHIEF_WINDED,
+      SOUND.CHIEF_COMES,
+    ].map(id => [id, { voices: 2, heard: TOLD }]),
+  ),
+  [SOUND.CHIEF_WHIRL_PASS]: {
+    voices: 2,
+    heard: [
+      [2, 0],
+      [4, -4],
+      [7, -10],
+      [12, -16],
+      [24, -30],
+    ],
+  },
 };

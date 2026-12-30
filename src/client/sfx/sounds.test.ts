@@ -34,6 +34,9 @@ describe('the sounds of the game', () => {
       SOUND.CAVES_INSECTS,
       SOUND.CAVES_ENGINE,
       SOUND.HALBERD_HUM,
+      SOUND.CHIEF_RING,
+      SOUND.CHIEF_BLADE,
+      SOUND.CHIEF_WHIRL,
     ]);
   });
 
@@ -62,6 +65,8 @@ describe('the sounds of the game', () => {
       const shell =
         (id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP) ||
         (id >= SOUND.BOSS_WARN && id <= SOUND.KAZE_DEATH) ||
+        // The chief's last as long as his specials' own moments (2026-12-30).
+        (id >= SOUND.CHIEF_SLAM_WIND && id <= SOUND.CHIEF_COMES) ||
         id == SOUND.NIGHT_EASE;
       // The Dreadnought's burst lasts its 3 s, its steam and its end nearly as long; Kazehime takes 2.5 s to come
       // and 3 to go, her gust as long as it is told and blows.

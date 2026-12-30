@@ -330,12 +330,12 @@ describe('--detail (2026-12-30)', () => {
   it('asks the page for a level of the Details option, its own without', () => {
     expect(DETAIL_NAMES).toEqual([...DETAILS]);
     expect(settle(parseArgs(['--monkey'])).detail).toBeUndefined();
-    expect(settle(parseArgs(['--monkey', '--detail', 'ultra'])).detail).toBe('ultra');
+    expect(settle(parseArgs(['--monkey', '--detail', 'medium'])).detail).toBe('medium');
     expect(() => settle(parseArgs(['--detail', 'most']))).toThrow(/unknown detail/);
     const o = { url: '', map: 'landfall', game: 'ctf', seed: 1, t: 10, pixel: true, art: 1 };
     expect(pageUrl(o)).not.toContain('detail');
-    expect(pageUrl({ ...o, detail: 'ultra' })).toMatch(/&detail=ultra$/);
-    expect(replayCmd({ ...o, detail: 'ultra' })).toMatch(/ --detail ultra$/);
+    expect(pageUrl({ ...o, detail: 'medium' })).toMatch(/&detail=medium$/);
+    expect(replayCmd({ ...o, detail: 'medium' })).toMatch(/ --detail medium$/);
   });
 });
 

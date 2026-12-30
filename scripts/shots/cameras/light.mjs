@@ -2,7 +2,7 @@
 // `corner` a room or a lamp-lit corner, `man` a marine at 3 m with his face, from his front:
 // `npm run shots -- --target light-<map> --pixel --dpr 2`. `_turn` turns a camera slowly, for a
 // strip of frames (`--frames 12`). `shafts` and `shafts_across` of a map are where the sun's light shows in the air (src/client/shafts/,
-// `--detail ultra`, 2026-12-30): toward the sun, and across its beams with it off the screen. Never move a camera: add one
+// Details' High, 2026-12-30): toward the sun, and across its beams with it off the screen. Never move a camera: add one
 // under a new name.
 const free = (eye, at, fov = 70) => ({ eye, at, fov });
 /** Turning (degrees a second) and walking aside (metres a second) slowly: the art pixels cross every edge. */

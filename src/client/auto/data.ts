@@ -6,7 +6,7 @@
  * Raised by hand when a frame's cost changes enough to choose again (a new pass, a lighter shader):
  * every machine then measures once more. Not the game's version, which moves several times a day.
  */
-export const MEASURE_VERSION = 1;
+export const MEASURE_VERSION = 2;
 
 /** A frame at 60 fps. */
 export const FRAME_MS = 1000 / 60;
@@ -50,6 +50,8 @@ export const HEAVIER: Record<string, number> = {
 /**
  * What a lower Details or Shadows takes off a frame, as a share of it. Little, on the M2: 320 marks in
  * view cost 0 to 4 %, the fine shadows 0 to 3 %. The quality's pixels are what costs.
+ * TODO: `details` is from before the light in the air (shafts/) joined High, 2026-12-30: Medium and Low save it too, unmeasured yet.
+ * Until then Medium is thought dearer than it is, and Auto may go down a rung too many. HEAVIER is from before it too.
  */
 export const SAVES = {
   details: { high: 0, medium: 0.02, low: 0.04 },

@@ -1,4 +1,4 @@
-// The sun's light seen in the air, cut by the scenery (docs/GRAPHICS.md "Light shafts"): Details' Ultra alone, its own chunk, loaded
+// The sun's light seen in the air, cut by the scenery (docs/GRAPHICS.md "Light shafts"): Details' High alone, its own chunk, loaded
 // by render/air.ts. Marched through the sun's shadow map, which the frame has already: the beams stand in the world, hold still as the
 // camera turns and stay when the sun is off the screen, which a blur of the picture from the sun would not.
 import type { World } from '../../shared/world';

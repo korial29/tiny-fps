@@ -6,8 +6,7 @@ export interface Picks {
   /** One of PIXEL_SIZES (options/pixel.ts). */
   quality: number;
   shadows: ShadowLevel;
-  /** Never Ultra, a choice by hand. */
-  details: Exclude<Detail, 'ultra'>;
+  details: Detail;
 }
 
 /** What was measured: ms a frame with every detail, on the heaviest map (HEAVIER), by quality; and the pixels each quality shades. */

@@ -47,8 +47,7 @@ describe('the Details choice (the user, 2026-12-28)', () => {
     }
   });
 
-  it('shows the sun in the air at Ultra alone, with the marks of High (2026-12-30)', () => {
-    expect(DETAILS.filter(d => DETAIL_OF[d].shafts)).toEqual(['ultra']);
-    expect(DETAIL_OF.ultra.marks).toEqual(DETAIL_OF.high.marks);
+  it('shows the sun in the air at High alone (2026-12-30)', () => {
+    expect(DETAILS.filter(d => DETAIL_OF[d].shafts)).toEqual(['high']);
   });
 });

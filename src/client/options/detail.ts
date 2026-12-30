@@ -1,5 +1,5 @@
 // The level of detail (the user, 2026-12-28): the Options tab's Details list, kept for the next visit;
-// High by default (details/data.ts, which says what each level draws). `?detail=low|medium|high|ultra`
+// High by default (details/data.ts, which says what each level draws). `?detail=low|medium|high`
 // forces one for the visit, not kept.
 import { DETAILS, DETAIL_DEFAULT } from '../details/data';
 import type { Detail } from '../details/data';

@@ -239,7 +239,7 @@ export interface Renderer {
    */
   marks(budget: MarkBudget | undefined): Promise<Marks | undefined>;
   /**
-   * The sun's light seen in the air (Details' Ultra), or not: its own chunk (shafts/), loaded and linked on the first call.
+   * The sun's light seen in the air (Details' High), or not: its own chunk (shafts/), loaded and linked on the first call.
    * In the pixel mode alone, which keeps the distance of each pixel.
    */
   shafts(on: boolean): Promise<void>;

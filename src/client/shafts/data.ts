@@ -1,4 +1,4 @@
-// The sun's light seen in the air (Details' Ultra, 2026-12-30):
+// The sun's light seen in the air (Details' High, 2026-12-30):
 // how much of it each map's air shows, and how finely it is marched. The sun's colour and direction are the map's own
 // (WorldDef.sun, a generated variant's palette with it).
 import { rooms } from '../../shared/station';

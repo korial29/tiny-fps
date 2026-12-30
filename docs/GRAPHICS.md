@@ -52,9 +52,9 @@ is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow
 
 ## Light shafts
 
-Details' Ultra shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
-in the caves, and in the command room of Tranquility's station, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
-Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
+Details' High shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
+in the caves, in the command room of Tranquility's station and through its bases' portholes, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
+High nothing is fetched, drawn or allocated, but while Auto times the machine: what it times is High (`auto/gauge.ts`).
 
 - **March.** At half the resolution of High's picture (a quarter of Quality's Ultra), 28 points a ray through the sun's wide shadow
   map, which the frame has already. So a beam stands in the world, does not move as the camera turns and stays when the sun is
@@ -75,8 +75,7 @@ Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
   colour is the map's sun, a generated variant's palette with it.
 - **Where not.** The Classic render and pixel art under MSAA (no distance kept), the tactics view, a vision's colours, under water.
 - **Limit.** A runner near the player cuts no beam: the wide shadow map leaves him to the near one.
-- **See it.** `npm run shots -- --target light-seraphfall --cams shafts,shafts_across,shafts_wing,shafts_skull --pixel --dpr 2
-  --detail ultra`; also `light-landfall`, `light-seraph-gen`, `light-caves` (`well_pit`, `well_shaft`) and `light-tranquility`; `_turn` turns.
+- **See it.** `npm run shots -- --target light-seraphfall --cams shafts,shafts_across,shafts_wing,shafts_skull --pixel --dpr 2`; also `light-landfall`, `light-seraph-gen`, `light-caves` (`well_pit`, `well_shaft`) and `light-tranquility` (`beams_*`); `_turn` turns.
 
 ## Marks of shots
 

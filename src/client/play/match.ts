@@ -303,7 +303,9 @@ export const play = (
     loads.wait(marked());
     // Behind the loading bar too: what Auto picks there may change them.
     const undetail = onDetail(() => loads.wait(marked()));
-    gauge = createGauge(canvas.getContext('webgl2')!, loads, period);
+    gauge = createGauge(canvas.getContext('webgl2')!, loads, period, on =>
+      draw.shafts(on || DETAIL_OF[detail()].shafts),
+    );
     const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {

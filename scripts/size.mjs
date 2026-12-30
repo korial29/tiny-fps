@@ -272,7 +272,7 @@ const LAZY = {
   // index, the cutting, the shapes' shader, pale stone on Seraphfall's walls); agreed by the user,
   // 2026-12-28; 5,536 B measured locally.
   marks: 5_888,
-  // The sun's light in the air (shafts/, docs/GRAPHICS.md "Light shafts"), Details' Ultra alone;
+  // The sun's light in the air (shafts/, docs/GRAPHICS.md "Light shafts"), Details' High alone;
   // 2,933 B measured locally, room left for CI's 300 B; a new chunk under 3 KB, without asking, the user's rule of 2026-12-10, 2026-12-30.
   shafts: 3_328,
   // The night fort of the infiltration (fort/, docs/INFILTRATION.md), loaded in that mission alone: its

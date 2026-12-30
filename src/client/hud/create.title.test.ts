@@ -268,7 +268,7 @@ describe('createHud', () => {
     it('has a Details list under Display (Low, Medium, High), High by default, kept in step with setDetail()', () => {
       show();
       const list = q<HTMLSelectElement>('.mx select[aria-label=Details]');
-      expect([...list.options].map(o => o.textContent)).toEqual(['Low', 'Medium', 'High', 'Ultra']);
+      expect([...list.options].map(o => o.textContent)).toEqual(['Low', 'Medium', 'High']);
       expect(list.value).toBe('high');
       list.value = 'low';
       list.dispatchEvent(new Event('change'));

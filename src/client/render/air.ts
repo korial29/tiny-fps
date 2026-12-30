@@ -1,5 +1,5 @@
 // The sun's light seen in the air (shafts/, its own chunk) in the renderer: loaded and linked when Renderer.shafts() asks for it
-// (Details' Ultra), added to the pixel mode's scene before its bloom. Not asked for, no chunk, no pass, no target.
+// (Details' High), added to the pixel mode's scene before its bloom. Not asked for, no chunk, no pass, no target.
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Decor } from './scene';
@@ -31,10 +31,16 @@ export const hasShafts = ({ scenery, open }: World['def']) =>
 export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
   let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;
   let last = Promise.resolve();
+  let is = false;
   return {
     /** Renderer.shafts(): the calls land in their order; a chunk that failed to load leaves the picture without. */
     set: (on: boolean): Promise<void> =>
       (last = last.then(async () => {
+        // Asked for again as it is (auto/gauge.ts): nothing to link twice.
+        if (on === is) {
+          return;
+        }
+        is = on;
         const m =
           on && hasShafts(world.def) ? await import('../shafts').catch(() => undefined) : undefined;
         drawn?.free();

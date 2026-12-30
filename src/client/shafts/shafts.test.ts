@@ -33,6 +33,11 @@ describe('light shafts (2026-12-30)', () => {
     expect(fetched).not.toHaveBeenCalled();
     await make('beach').set(true);
     expect(fetched).toHaveBeenCalledOnce();
+    // Asked for twice, linked once.
+    const air = make('beach');
+    void air.set(true);
+    await air.set(true);
+    expect(fetched).toHaveBeenCalledTimes(2);
   });
 
   it('want shade on both sides under the angel alone, whose shadows are wide', () => {

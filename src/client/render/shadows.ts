@@ -91,6 +91,7 @@ export const createShadows = (
      * The maps for the view `vp` from an eye looking along `yaw`, the sun's of `sunM`, those of the lights `pk`
      * and the searchlights' after them, `maps` in all; the frame's vertices from `first` on.
      * Leaves the maps' framebuffer bound, and the land's program in use.
+     * Returns whether the sun's have the map in them (Decor.sunlit).
      */
     draw: (
       vp: Float32Array,
@@ -100,7 +101,7 @@ export const createShadows = (
       pk: ReturnType<typeof pack>,
       maps: number,
       first: number,
-    ) => {
+    ): boolean => {
       // Layer 0: the sun, once; then one layer per mapped light.
       uni('uniform1f', 'Z', -1);
       // Unit 1 is unbound meanwhile: sampling a map the framebuffer writes is a feedback loop.
@@ -140,6 +141,7 @@ export const createShadows = (
       use(P.land);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, X.shadows);
       gl.activeTexture(gl.TEXTURE0);
+      return sunny;
     },
   };
 };

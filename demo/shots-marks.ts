@@ -23,7 +23,17 @@ const GONE = 200;
 
 /** The renderer's marks at Config.detail's level, High by default. */
 export const markable = async (rd: Renderer, cfg: Config): Promise<Marks | undefined> =>
-  DETAIL_OF && (await (rd as Partial<Renderer>).marks?.(DETAIL_OF[cfg.detail ?? 'high'].marks));
+  DETAIL_OF && (await (rd as Partial<Renderer>).marks?.(levelOf(cfg)?.marks));
+
+/** Config.detail's level; High's where the tree has none of that name (a --ref from before Ultra). */
+const levelOf = (cfg: Config) => DETAIL_OF?.[cfg.detail ?? 'high'] ?? DETAIL_OF?.high;
+
+/** The sun's light in the air, if the level has it: a tree from before has no such call. */
+export const airy = async (rd: Renderer, cfg: Config) => {
+  if (levelOf(cfg)?.shafts) {
+    await (rd as Partial<Renderer>).shafts?.(true);
+  }
+};
 
 /** Lays the camera's own marks: each hit where a shot from its eye (or `from`'s) through that point of the frame lands. */
 export const lay = (marks: Marks | undefined, world: World, cam: Cam & Fly, aspect: number) => {

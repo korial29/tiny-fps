@@ -293,9 +293,11 @@ export const play = (
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
-    // The marks shots leave on the world, as many as the Details option gives (options/detail.ts).
+    // The marks shots leave on the world, as many as the Details option gives (options/detail.ts), and
+    // the sun's light in the air.
     const marked = async () => {
-      const marks = await draw.marks(DETAIL_OF[detail()].marks);
+      const { marks: budget, shafts } = DETAIL_OF[detail()];
+      const [marks] = await Promise.all([draw.marks(budget), draw.shafts(shafts)]);
       tracer.marks = marks;
     };
     loads.wait(marked());

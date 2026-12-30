@@ -272,6 +272,9 @@ const LAZY = {
   // index, the cutting, the shapes' shader, pale stone on Seraphfall's walls); agreed by the user,
   // 2026-12-28; 5,536 B measured locally.
   marks: 5_888,
+  // The sun's light in the air (shafts/, docs/GRAPHICS.md "Light shafts"), Details' Ultra alone;
+  // 2,459 B measured locally, room left for CI's 300 B; a new chunk under 3 KB, without asking, the user's rule of 2026-12-10, 2026-12-30.
+  shafts: 2_816,
   // The night fort of the infiltration (fort/, docs/INFILTRATION.md), loaded in that mission alone: its
   // scenery, searchlights and weak spots, 39,916 B measured locally; the dress of the Hyoko's (21,536 B) or
   // of the Krigare's (35,147 B), the one of who holds it; and its night's sounds (sfx/night/, 4,424 B).

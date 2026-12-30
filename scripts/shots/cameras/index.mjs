@@ -106,9 +106,11 @@ import {
 } from './shadows.mjs';
 import {
   lightCaves,
+  lightFoe,
   lightHighline,
   lightLandfall,
   lightSeraphfall,
+  lightSeraphGen,
   lightTranquility,
 } from './light.mjs';
 import palace from './palace.mjs';
@@ -195,6 +197,8 @@ export const TARGETS = {
   'light-landfall': lightLandfall,
   'light-seraphfall': lightSeraphfall,
   'light-caves': lightCaves,
+  'light-seraph-gen': lightSeraphGen,
+  'light-foe': lightFoe,
   champion6,
   champion40,
   'champion-hunter': championHunter,

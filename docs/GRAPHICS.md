@@ -50,6 +50,24 @@ of 2.3 cm over the 24 m round the player, blended into the first over its last 2
 cast a clean shadow. Palm crowns keep the soft one. The own body casts none in either. How it
 is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow-window-2026-12-28).
 
+## Light shafts
+
+Details' Ultra shows the sun's light in the air, cut by the scenery (2026-12-30): `shafts/`, a lazy chunk behind the loading bar
+(`Renderer.shafts()`, `render/air.ts`). Below Ultra nothing is fetched, drawn or allocated. Auto never picks Ultra.
+
+- **March.** At half the resolution of High's picture (a quarter of Quality's Ultra), 28 points a ray through the sun's wide shadow
+  map, which the frame has already. So a beam stands in the world, does not move as the camera turns and stays when the sun is
+  off the screen.
+- **Only light next to shade shows.** Each point is set against another at its own height within `ring` metres: lit beside shade
+  adds, shade beside light takes back. An open field gets no veil.
+- **No band, no grain.** The 16 pixels of a 4 x 4 square start at 16 depths, and the blur averages exactly such a square.
+- **Data.** `shafts/data.ts` `AIRS`, one row a scenery: strength, the most a pixel takes (a foe behind a beam stays readable),
+  reach. The colour is the map's sun, a generated variant's palette with it. The fort has none (a moon's light); Tranquility only
+  in its station's command room; the caves only out in the canyon and the gorge.
+- **Where not.** The Classic render and pixel art under MSAA (no distance kept), the tactics view, a vision's colours, under water.
+- **Limit.** A runner near the player cuts no beam: the wide shadow map leaves him to the near one.
+- **See it.** `npm run shots -- --target light-<map> --cams shafts,shafts_across --pixel --dpr 2 --detail ultra`; `_turn` turns.
+
 ## Marks of shots
 
 Shots leave lasting marks on the world (the user, 2026-12-28): `marks/`, a lazy
@@ -58,7 +76,8 @@ chunk behind the loading bar (`Renderer.marks()`, `render/scars.ts`).
 - **Option.** Options > Display > Details (`options/detail.ts`, `?detail=`), High
   by default. `details/data.ts` has one row a level: Low none (the chunk is never
   fetched, the picture is the one from before), Medium 96 marks for 15 s and 10
-  explosions for 20 s, High 320 for 45 s and 32 for 75 s. A new level is a row,
+  explosions for 20 s, High 320 for 45 s and 32 for 75 s, Ultra the same and the
+  [light shafts](#light-shafts). A new level is a row,
   a new effect a column.
 - **Shapes.** `marks/data.ts` `LEFT`: what each kind of shot (`STRUCK`) leaves on
   each material (`SURFACE`). Burns for plasma, lasers and the Tesla gun; chipped

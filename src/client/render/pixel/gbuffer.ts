@@ -17,8 +17,6 @@ import { FOES, FOE_REACH } from './data';
  * flashes, smoke) is REST too: a dark outline round light read as a cut-out, not a glow.
  */
 export const KIND = { REST: 2, MAP: 3, LEAF: 4, BODY: 5, FOE: 6 };
-/** Under this `w`, nothing was drawn. */
-export const NOTHING = 1.5;
 
 /** The normal n (unit) folded onto the octahedron and flattened: two numbers in -1..1. */
 export const oct = ([x, y, z]: number[]): [number, number] => {

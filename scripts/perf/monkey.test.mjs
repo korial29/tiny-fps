@@ -2,8 +2,10 @@
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
 import { SHADOW_DEFAULT, SHADOW_LEVELS } from '../../src/client/render/cascade/levels.ts';
+import { DETAILS } from '../../src/client/details/data.ts';
 import {
   ARENA_MODES,
+  DETAIL_NAMES,
   HOLDER_NAMES,
   SHADOW_LEVEL,
   SHADOW_NAMES,
@@ -321,6 +323,19 @@ describe('--shadows (2026-12-28)', () => {
     expect(spotUrl({ url: '', group, shadows })).toContain('&shadows=fine');
     expect(replayCmd({ ...o, shadows })).not.toContain('shadows');
     expect(replayCmd({ ...o, shadows: 'standard' })).toMatch(/--to 12 --shadows standard$/);
+  });
+});
+
+describe('--detail (2026-12-30)', () => {
+  it('asks the page for a level of the Details option, its own without', () => {
+    expect(DETAIL_NAMES).toEqual([...DETAILS]);
+    expect(settle(parseArgs(['--monkey'])).detail).toBeUndefined();
+    expect(settle(parseArgs(['--monkey', '--detail', 'ultra'])).detail).toBe('ultra');
+    expect(() => settle(parseArgs(['--detail', 'most']))).toThrow(/unknown detail/);
+    const o = { url: '', map: 'landfall', game: 'ctf', seed: 1, t: 10, pixel: true, art: 1 };
+    expect(pageUrl(o)).not.toContain('detail');
+    expect(pageUrl({ ...o, detail: 'ultra' })).toMatch(/&detail=ultra$/);
+    expect(replayCmd({ ...o, detail: 'ultra' })).toMatch(/ --detail ultra$/);
   });
 });
 

@@ -1,0 +1,37 @@
+// The sun's light seen in the air (shafts/, its own chunk) in the renderer: loaded and linked when Renderer.shafts() asks for it
+// (Details' Ultra), added to the pixel mode's scene before its bloom. Not asked for, no chunk, no pass, no target.
+import type { World } from '../../shared/world';
+import type { Vec3 } from '../mesh';
+import type { Decor } from './scene';
+import type { Offscreen } from './targets';
+
+/** What the pass takes from a frame. */
+export interface AirFrame {
+  eye: Vec3;
+  /** The view rays as drawn: right and up times the half field's tangents, then forward. */
+  rays: Float32Array | number[];
+  /** The sun's wide shadow window. */
+  sunM: Float32Array;
+  /** How much of the beams, 0 to 1. */
+  share: number;
+}
+
+export const createAir = (gl: WebGL2RenderingContext, world: World, d: Decor, T: Offscreen) => {
+  let drawn: { draw: (f: AirFrame) => void; free: () => void } | undefined;
+  let last = Promise.resolve();
+  return {
+    /** Renderer.shafts(): the calls land in their order; a chunk that failed to load leaves the picture without. */
+    set: (on: boolean): Promise<void> =>
+      (last = last.then(async () => {
+        const m = on ? await import('../shafts').catch(() => undefined) : undefined;
+        drawn?.free();
+        drawn = m?.createShafts(gl, world, (d.air ?? world.def).sun, T);
+      })),
+    /** Adds them where the scene has its G-buffer (Targets.layers): not in the classic render, nor under MSAA. */
+    draw: (f: AirFrame) => {
+      if (drawn && T.layers > 1 && f.share > 0) {
+        drawn.draw(f);
+      }
+    },
+  };
+};

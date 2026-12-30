@@ -116,14 +116,14 @@ export const LAIN = { MOST: 4, NEAR: 45 };
 export const LOST = { TICKS: 20 * TICK_HZ, EVERY: 15 };
 
 /**
- * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives): its skids
- * touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
+ * The evacuation ship's landing, in ticks since the call (the user, 2026-12-29: he sees it land just as he arrives;
+ * 2026-12-30: slower, a heavy machine): its feet touch, its ramp starts down, he may board. LONG: it has stood there long enough, the count stops.
  */
 export const LAND = {
-  TOUCH: 4.5 * TICK_HZ,
-  RAMP: 5.1 * TICK_HZ,
-  OPEN: 6 * TICK_HZ,
-  LONG: 10 * TICK_HZ,
+  TOUCH: 8 * TICK_HZ,
+  RAMP: 8.8 * TICK_HZ,
+  OPEN: 10.5 * TICK_HZ,
+  LONG: 15 * TICK_HZ,
 } as const;
 /**
  * Its rotors' wind until then: nobody gets nearer its middle than R metres (its ramp's lip is 6.9 m off, a rotor's far

@@ -20,8 +20,9 @@ describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
     // The lines' pass changed on purpose (the user, 2026-12-18): it adds the soft ambient occlusion.
     // And 2026-12-27: how far a foe's line is two pixels wide comes in by foe (Pw), for a xeno's prey.
+    // And 2026-12-29 (the user's soft light): the occlusion even, from 12 taps.
     expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
-      'f999ba169b0b66ff',
+      '4ad40bc6c4ebe54a',
       '30569ba21210f0eb',
     ]);
   });
@@ -38,19 +39,20 @@ describe('the pixel mode, unchanged', () => {
   // Re-hashed 2026-12-27 for the xeno's prey up close (`Vk`, in the `#ifdef VISION` block alone).
   // Re-hashed 2026-12-28 for Ultra's soft regolith and stars (`#ifdef FINE`), in its own twins alone: Low,
   // Medium and High checked pixel for pixel on the four maps.
+  // Re-hashed 2026-12-29 for the soft light the user chose over the 4 bands (data.ts SUN_GAIN).
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '273adc3ea35f7e5b',
-      '273adc3ea35f7e5b',
-      '309e3bf36185b9de',
-      'af4cda888a0b6050',
-      'af4cda888a0b6050',
-      'af4cda888a0b6050',
-      '064e09eac6e89245',
-      '064e09eac6e89245',
-      '064e09eac6e89245',
+      'f8a9255256e51f30',
+      'f8a9255256e51f30',
+      '7085f1c8c276ee9c',
+      'e7e5d39352cf9b21',
+      'e7e5d39352cf9b21',
+      'e7e5d39352cf9b21',
+      'b2008139991f71bf',
+      'b2008139991f71bf',
+      'b2008139991f71bf',
     ]);
   });
 });

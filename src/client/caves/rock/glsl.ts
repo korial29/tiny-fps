@@ -154,7 +154,6 @@ ${EXPOSED}#endif
 export const CAVES_SHADER: SceneryShader = {
   defines: (def, land) =>
     def.scenery === 'caves' ? (land ? '#define CAVE\n' : '#define DEN\n') : '',
-  evenShade: true,
   bareRock: true,
   glsl: {
     ...{ noise: NOISES, own: OWN, surface: SURFACE, spec: SPEC },

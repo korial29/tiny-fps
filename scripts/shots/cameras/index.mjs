@@ -102,6 +102,13 @@ import {
   shadowsSeraphfall,
   shadowsTranquility,
 } from './shadows.mjs';
+import {
+  lightCaves,
+  lightHighline,
+  lightLandfall,
+  lightSeraphfall,
+  lightTranquility,
+} from './light.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -180,6 +187,12 @@ export const TARGETS = {
   'shadows-landfall': shadowsLandfall,
   'shadows-seraphfall': shadowsSeraphfall,
   'shadows-caves': shadowsCaves,
+  // The pixel mode's light (light.mjs).
+  'light-highline': lightHighline,
+  'light-tranquility': lightTranquility,
+  'light-landfall': lightLandfall,
+  'light-seraphfall': lightSeraphfall,
+  'light-caves': lightCaves,
   champion6,
   champion40,
   'champion-hunter': championHunter,

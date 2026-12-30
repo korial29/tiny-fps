@@ -134,16 +134,26 @@ export const FOE_HAZE = 0.4;
  */
 export const CHAMPION_LINE = '#ffc23a';
 
-// The light, the haze and the sky cut into bands (bands.ts), the numbers tuned on demo/pixel, the
-// look the user chose (2026-12-15); the demo reads them from here (demo/pixel/data.ts).
+// The light (bands.ts), soft since 2026-12-29: the user picked it over the 4 lit bands he chose on
+// demo/pixel (2026-12-15) and over a trial of 7. The sun, the ambient, the fill, the glows and the
+// occlusion run on without steps; the hue shift, the haze's and the sky's bands stay. The numbers
+// the demo still shares are read from here (demo/pixel/data.ts); its 4 bands are its own.
 
-/** Lit bands of the cel shading (the demo's `bands`), the darkest one the shadow. */
-export const BANDS = 4;
 /**
- * Added to N·L times (bands - 1) before it is floored into a band: over 0.5 the lit bands reach
- * further round the forms, so most of him reads lit and the cool shadow band stays a rim.
+ * The sun's share is its cosine times the shadow, times SUN_GAIN: the exposure of the 4 bands, which
+ * lifted the light round the forms so that most of him reads lit (their BAND_LIFT, 2026-12-15).
  */
-export const BAND_LIFT = 0.7;
+export const SUN_GAIN = 1.12;
+/**
+ * It rises from nothing up to this cosine: a face the sun only grazes stays in shadow, as in the 4
+ * bands. Without it Seraphfall's carved pillars showed their triangles as wedges (2026-12-29).
+ */
+export const SUN_TOE = 0.25;
+/**
+ * The light's index the scene writes for the lines' pass (bands.ts BAND_WRITE, two bits): its share
+ * in this many bands, 0 the shadow, for the occlusion there and the clean-up of a lone pixel.
+ */
+export const BANDS = 4;
 /**
  * The hue shift: the shadow band is the albedo times SHADE (cooler, a touch more saturated), the
  * brightest band the albedo times LIGHT (warmer); the bands between blend the two. The game keeps
@@ -191,25 +201,16 @@ export const DEPTH_WOBBLE = 0.9;
  */
 export const CAUSTIC_STEP = 0.12;
 /**
- * What glows on the map (the glow g of Seraphfall's lava and of its basalt's cracks, frag.ts) in
- * flat bands: each channel rounded to GLOW_STEPS steps an octave (a step a half of the brightness
- * apart), so the lava's ramp from dark red to white-yellow reads as a few flat colours.
- */
-export const GLOW_STEPS = 2;
-/**
- * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
- * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
- * stepping up to the top band's full light.
+ * The ambient's share where no sun falls, rising with the sun's to the whole in full light (the
+ * user, 2026-12-15: the light must read on the volumes, as the demo's marine).
  */
 /* The user, 2026-12-18 (the painted-comic reference: light shadows, high value): 0.92. */
 export const BAND_SHADOW = 0.92;
 /**
- * The ambient in planes too (bands.ts; the user, 2026-12-15: a runner seen against the sun read as
- * one flat tone): the true normal's height rounded to 1 / AMBIENT_STEPS, the ambient there times
- * 1 + AMBIENT_DEPTH of it, facing down (darker), and AMBIENT_UP of that facing up (a little
- * lighter, the lit roofs pale already); walls keep theirs.
+ * The ambient by the true normal's height (bands.ts; the user, 2026-12-15: a runner seen against
+ * the sun read as one flat tone): times 1 + AMBIENT_DEPTH of it, facing down (darker), and
+ * AMBIENT_UP of that facing up (a little lighter, the lit roofs pale already); walls keep theirs.
  */
-export const AMBIENT_STEPS = 2;
 /* The user, 2026-12-18 (the painted-comic reference's light shadows): 0.3, the undersides less dark. */
 export const AMBIENT_DEPTH = 0.3;
 export const AMBIENT_UP = 0.35;
@@ -239,27 +240,30 @@ export const SKY_STEPS: Record<string, number> = {
  * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen
  * against the sun read as one flat tone): a soft key from the camera's side, raised by FILL_UP and
  * set off to its right by FILL_SIDE, so its terminator crosses the body seen from the camera and
- * the shadow side reads in FILL_BANDS planes. FILL of the sun's light at most, and only where the
- * sun's band leaves room (none in the top band): the sunlit side stays the lit one.
+ * models the shadow side. FILL of the sun's light at most, and only where the sun leaves room (none
+ * in full light): the sunlit side stays the lit one. FILL_RISE: its share is the cosine to it times
+ * the first number less the second, the slope of the 3 steps it had until 2026-12-29.
  */
 export const FILL = 0.3;
 export const FILL_UP = 0.7;
 export const FILL_SIDE = 0.5;
-export const FILL_BANDS = 3;
+export const FILL_RISE = [1.5, 0.25];
 /**
- * The skin's light (bands.ts SKIN_LIGHT) in three planes, the undersides, the shadow side and the
+ * The skin's light (bands.ts SKIN_LIGHT) from three planes, the undersides, the shadow side and the
  * lit side, each with the sun's share SKIN_PLANES of it plus the light that bleeds through skin
  * (the classic picture's wrap, a soft red-brown; the user, 2026-12-21: the marine's face had black
  * shadows under the jaw, the brows and the nose). The user, 2026-12-24 ("his face has shadow
  * artefacts"): the sun's bands, the fill's, the ambient's and the wrap's steps each cut a face
  * along their own edges, whose crossings read as dirt; one set of planes takes the place of all
- * four. Lit where the sun's cosine passes SKIN_LIT, low, so a cheek's hollow stays with its side;
- * an underside where the true normal's height, plus twice the sun's cosine, is under -SKIN_UNDER:
- * the jaw, the brows and the nose, not a cheek that leans a little; its ambient times SKIN_DIM.
+ * four. Since 2026-12-29 (the soft light) they run into each other: wholly lit from the sun's cosine
+ * SKIN_LIT; an underside where the true normal's height, plus twice the sun's cosine, passes under
+ * -SKIN_UNDER, over SKIN_SOFT each way: the jaw, the brows and the nose, not a cheek that leans a
+ * little; its ambient times SKIN_DIM.
  */
 export const SKIN_PLANES = [0, 0.25, 0.8];
-export const SKIN_LIT = 0.02;
+export const SKIN_LIT = 0.35;
 export const SKIN_UNDER = 0.5;
+export const SKIN_SOFT = 0.15;
 export const SKIN_DIM = 0.7;
 
 // The effects in the pixel mode (the user, 2026-12-15: crisp pixel art, hard edges, few flat levels).
@@ -320,19 +324,21 @@ export const NATIVE_PIXELS = 3840 * 2160;
  * shade it, less the farther (none at the radius), weighted by AO_GAIN; a tap nearer than AO_FINE metres
  * (from its first to its second number) shades less, so a louvre's slats or a panel's relief do not
  * stripe themselves. What lies past the radius (the sky, a wall far behind a runner)
- * shades nothing, so a silhouette gets no dark rim. The share is cut into AO_STEPS flat steps, so
- * it reads as one more band, and fades out from AO_FADE_NEAR to AO_FADE_FAR metres. Nothing nearer
+ * shades nothing, so a silhouette gets no dark rim. The share is even since 2026-12-29 (the soft
+ * light; two flat steps before), less AO_TOE at its foot, a faint dirt on flat walls, and as much
+ * at its top; it fades out from AO_FADE_NEAR to AO_FADE_FAR metres. Nothing nearer
  * than AO_NEAR metres (the own weapon and hands) shades or is shaded. At full share the colour is
  * multiplied by AO_DARK, a warm brown, on the shadow band, and by AO_LIT of that darkening on the
- * lit ones.
+ * lit ones. AO_SAMPLES: 8, enough for two steps, left echoes of an edge on a flat wall when even;
+ * 16 drew no better than 12.
  */
-export const AO_SAMPLES = 8;
+export const AO_SAMPLES = 12;
 export const AO_RADIUS = 1.4;
 export const AO_PX = [2, 20];
 export const AO_BIAS = 0.15;
 export const AO_GAIN = 6;
 export const AO_FINE = [0.2, 0.45];
-export const AO_STEPS = 2;
+export const AO_TOE = 0.08;
 export const AO_FADE_NEAR = 30;
 export const AO_FADE_FAR = 70;
 export const AO_NEAR = 1.0;

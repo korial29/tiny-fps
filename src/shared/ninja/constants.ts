@@ -9,7 +9,8 @@
 //   rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and smoke bombs in its grenades (`nades`, `lob`)
 //   on G. Both fly as grenades (Ball.power NADE), the smoke bomb with Ball.smoke.
 // - the rocket launcher rack: the repeating crossbow (the user, 2026-12-31; crossbow/), in the rocket
-//   launcher's (`rockets`, `tubes`, `rocketed`, KEY.BLADE with KEY.RAIL).
+//   launcher's (`rockets` its magazine, `rocketed`, KEY.BLADE with KEY.RAIL) and the flak shotgun's
+//   `flak`, the bolts carried.
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a
 // grenade's flag on the wire). No DOM, no Node API.
 import {

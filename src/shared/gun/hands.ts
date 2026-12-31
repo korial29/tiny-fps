@@ -22,7 +22,8 @@ export const inHand = (p: PlayerState, i: Input, kit: Kit): number => {
     (p.rifle ?? -1) >= 0,
     // restock() has set both.
     p.side! >= 0,
-    p.flak! >= 0,
+    // The ninja's `flak` is his crossbow's bolts (crossbow/constants.ts), never a gun of its own.
+    !ninja && p.flak! >= 0,
     p.rockets! >= 0,
   ];
   // The Hunter has no fists (the user, 2026-11-23; bare he strikes with them, in the caves alone, `hand` -1): KEY.FISTS picks his pistol instead

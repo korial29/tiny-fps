@@ -111,10 +111,11 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // The rocket launcher's, its barrels empty: they load as it fires (rocket/trigger.ts).
   const inRocket = near('rocket');
   if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
-    p.rockets = kit.rocket;
     if (ninja) {
-      // His crossbow comes with its magazine full.
-      p.tubes = CROSSBOW_MAG;
+      // His crossbow comes with its magazine full, of the bolts he carries (`flak`).
+      [p.rockets, p.flak] = [CROSSBOW_MAG, kit.rocket];
+    } else {
+      p.rockets = kit.rocket;
     }
   }
   // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
@@ -131,12 +132,20 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   p.nades = ninja ? Math.min(p.nades ?? 0, SMOKES) : p.nades;
   p.rail = p.rail === undefined ? p.rail : Math.min(p.rail, kit.rail);
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
-  p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
-  p.shells = kit.hunter
-    ? Math.min(p.shells ?? 0, p.flak < 0 ? 0 : (kit.laserRockets ?? 0))
-    : Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
-  p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
-  p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ninja ? CROSSBOW_MAG : ROCKET_TUBES);
+  if (ninja) {
+    // His crossbow: `rockets` its magazine, which says he has it, `flak` the bolts carried.
+    const has = (p.rockets ?? -1) >= 0;
+    p.flak = has ? Math.min(Math.max(p.flak ?? 0, 0), kit.rocket ?? 0) : -1;
+    p.rockets = has ? Math.min(p.rockets!, CROSSBOW_MAG, p.flak) : -1;
+    [p.shells, p.tubes] = [0, 0];
+  } else {
+    p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
+    p.shells = kit.hunter
+      ? Math.min(p.shells ?? 0, p.flak < 0 ? 0 : (kit.laserRockets ?? 0))
+      : Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
+    p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
+    p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ROCKET_TUBES);
+  }
   [p.mag, p.cap, p.clip] = [
     Math.min(p.mag ?? 0, kit.mag),
     Math.min(p.cap ?? 0, kit.cap),

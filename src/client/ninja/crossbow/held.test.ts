@@ -39,7 +39,7 @@ beforeAll(async () => {
 });
 
 const HAND: Vec3 = [0, 1, 0];
-const ready = { tubes: 6, cool: 0, reload: 0 };
+const ready = { rockets: 6, cool: 0, reload: 0 };
 const drawn = (p: typeof ready, more?: Drawn) =>
   scratch(v => {
     heldCrossbow(v, HAND, ID, 1, p, 1, more);
@@ -63,16 +63,16 @@ describe('the crossbow in the ninja’s hands', () => {
   });
 
   it('has a bolt on its rail only loaded and at the end of the wait', () => {
-    const box = drawn({ ...ready, tubes: 0 }) / 3;
+    const box = drawn({ ...ready, rockets: 0 }) / 3;
     expect(box).toBeGreaterThan(0);
     // The body, the string, the magazine and the bolt; all but the bolt.
     expect(drawn(ready)).toBe(4 * box);
-    expect(drawn({ ...ready, tubes: 5, cool: CROSSBOW_COOL })).toBe(3 * box);
-    expect(drawn({ ...ready, tubes: 5, cool: 1 })).toBe(4 * box);
+    expect(drawn({ ...ready, rockets: 5, cool: CROSSBOW_COOL })).toBe(3 * box);
+    expect(drawn({ ...ready, rockets: 5, cool: 1 })).toBe(4 * box);
   });
 
   it('has no magazine through the middle of a reload but in the hand that brings it', () => {
-    const p = { ...ready, tubes: 0, reload: 45 };
+    const p = { ...ready, rockets: 0, reload: 45 };
     const box = drawn(p) / 3;
     const { pulled, brought } = STEPS;
     const swap = (pulled + brought) / 2;
@@ -89,7 +89,7 @@ describe('the crossbow in the ninja’s hands', () => {
   });
 
   it('shows the old magazine in the hand still the frame it is let go, thrown down once (the user, 2026-12-31)', () => {
-    const p = { ...ready, tubes: 0, reload: 45 };
+    const p = { ...ready, rockets: 0, reload: 45 };
     const from = { id: 9, vel: [0, 0, 0] as Vec3, floor: 0 };
     const carry: [Vec3, Vec3[]] = [
       [0, 0.5, 0],
@@ -112,7 +112,7 @@ describe('the crossbow in the ninja’s hands', () => {
 
   it('keeps its body and its magazine on the GPU where there is a store', () => {
     const list: Pieces = [];
-    heldCrossbow([] as never, HAND, ID, 1, { ...ready, tubes: 0 }, 1, { list });
+    heldCrossbow([] as never, HAND, ID, 1, { ...ready, rockets: 0 }, 1, { list });
     expect(list).toHaveLength(2);
   });
 

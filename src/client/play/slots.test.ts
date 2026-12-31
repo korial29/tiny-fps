@@ -153,29 +153,29 @@ describe('the weapon keys', () => {
     ctl.own = true;
     hud.wear(0, { role: ROLE.NINJA });
     const { p } = at(0, 0);
-    Object.assign(p, loaded({ ammo: 12, mag: 1, blade: true }), { rockets: 24, tubes: 6 });
+    Object.assign(p, loaded({ ammo: 12, mag: 1, blade: true }), { rockets: 30, flak: 90 });
     key('Digit6');
     expect(ctl.weapon).toBe(ROCKET);
     step(p, { seq: 0, keys: ctl.take(), yaw: 0, pitch: 0 }, yard, 0, true, [], KITS[ROLE.NINJA]);
     expect(p.rocketed).toBe(true);
-    const shown = (rockets: number, tubes: number, swapping = false) =>
+    const shown = (carried: number, loaded: number, swapping = false) =>
       hud.vitals(
-        ...([p.hp, rockets, true, false, -1, false, tubes, swapping, -1, false, 0, 0] as const),
-        ...([false, false, -1, -1, false, rockets, true] as const),
+        ...([p.hp, carried, true, false, -1, false, loaded, swapping, -1, false, 0, 0] as const),
+        ...([false, false, -1, -1, false, carried, true] as const),
       );
-    shown(24, 6);
+    shown(90, 30);
     expect(lit()).toEqual(['6 crossbow']);
-    // The magazine's six marks, then the three to spare.
+    // The magazine in figures, then the two to spare over their bolts: 30, 60.
     const ammo = screen.querySelector('dl')!;
     expect(ammo.classList.contains('q')).toBe(true);
     expect(ammo.classList.contains('l')).toBe(false);
-    expect(ammo.textContent).toContain('●●●●●●');
-    expect(ammo.textContent).toContain('▮▮▮');
+    expect(screen.querySelector('data')!.textContent).toBe('30');
+    expect(screen.querySelector('dl span')!.textContent).toBe('▮▮\n60');
     // The last bolts of the magazine pulse, an empty one is red.
-    shown(19, 1);
-    expect(ammo.textContent).toContain('●○○○○○');
+    shown(62, 2);
+    expect(screen.querySelector('data')!.textContent).toBe('2');
     expect(ammo.classList.contains('z')).toBe(true);
-    shown(18, 0);
+    shown(60, 0);
     expect(ammo.classList.contains('e')).toBe(true);
   });
 

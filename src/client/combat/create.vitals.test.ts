@@ -183,6 +183,30 @@ describe('the sounds and the screen of what happens to the own player', () => {
     expect(ids()).toEqual([SOUND.AMMO]);
   });
 
+  it('counts the ninja’s crossbow from its magazine and his bolts carried, never as a shotgun', () => {
+    const { frame, ids, hud } = setup(undefined, () => true);
+    const bow = (rockets: number, flak: number, o: Partial<PlayerState> = {}) =>
+      player({ ammo: -1, rocketed: true, rockets, flak, ...o });
+    const shown = () => {
+      const v = hud.vitals.mock.lastCall!;
+      return { loaded: v[6], flak: v[15], carried: v[17] };
+    };
+    frame(bow(0, 60));
+    expect(shown()).toEqual({ loaded: 0, flak: -1, carried: 60 });
+    // The magazine swapped is no ammo found; bolts from a pack are.
+    frame(bow(30, 60));
+    expect(shown()).toEqual({ loaded: 30, flak: -1, carried: 60 });
+    expect(ids()).not.toContain(SOUND.AMMO);
+    frame(bow(30, 90));
+    expect(ids().filter(i => i === SOUND.AMMO)).toHaveLength(1);
+    // Between two magazines the trigger does not click dry; with no bolt left it does.
+    frame(bow(0, 30), [], KEY.FIRE);
+    expect(ids()).not.toContain(SOUND.DRY);
+    frame(bow(0, 0));
+    frame(bow(0, 0), [], KEY.FIRE);
+    expect(ids()).toContain(SOUND.DRY);
+  });
+
   it('clicks once when the trigger is pulled on an empty gun', () => {
     const { frame, ids } = setup();
     frame(player({ ammo: 0 }), [], 0);

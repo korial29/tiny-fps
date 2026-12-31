@@ -124,7 +124,9 @@ describe('the weapon choice', () => {
     expect(chosen(GUN, player({ flak: -1 }), player({ flak: 24 }))).toBe(WEAPON.FLAK);
     // The ninja's sixth key is his crossbow (the user, 2026-12-31), which the Hunter never has.
     expect(picked(BLADE, 'Digit6', true)).toBe(WEAPON.ROCKET);
-    const bolts = player({ blade: true, rockets: 24 });
+    const bolts = player({ blade: true, rockets: 30, flak: 90 });
+    // His bolts carried are in `flak`: never a shotgun.
+    expect(owned(bolts, true)[WEAPON.FLAK]).toBe(false);
     expect(owned(bolts, true)[WEAPON.ROCKET]).toBe(true);
     expect(owned(player({ blade: true, rockets: -1 }), true)[WEAPON.ROCKET]).toBe(false);
     expect(owned(bolts, true, true)[WEAPON.ROCKET]).toBe(false);
@@ -856,7 +858,10 @@ describe('createInput', () => {
       const right = (type: 'mousedown' | 'mouseup') => button(type, 2);
       const g = (type: 'keydown' | 'keyup') => key(type, 'KeyG');
       const special = () => [0, 1, 2].map(() => !!(ctl.take() & KEY.SPECIAL));
-      ctl.track(player({ rockets: 24, ammo: 9 }), player({ rockets: 24, ammo: 9 }));
+      ctl.track(
+        player({ rockets: 30, flak: 90, ammo: 9 }),
+        player({ rockets: 30, flak: 90, ammo: 9 }),
+      );
       for (const [down, up] of [
         [() => right('mousedown'), () => right('mouseup')],
         [() => g('keydown'), () => g('keyup')],

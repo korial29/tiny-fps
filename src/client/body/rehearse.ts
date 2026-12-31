@@ -12,7 +12,7 @@ import { createBody } from './create';
 import { cannonVertices, hunterViewing, postVertices } from './hunter';
 
 /** The crossbow in hand, ready to shoot and just shot. */
-const CROSSBOWS = [0, CROSSBOW_COOL].map(cool => ({ rocketed: true, rockets: 6, tubes: 6, cool }));
+const CROSSBOWS = [0, CROSSBOW_COOL].map(cool => ({ rocketed: true, rockets: 6, flak: 6, cool }));
 
 /**
  * The own body of a player in `build` with the look `look`, in `color`, seen out of his eyes for

@@ -41,7 +41,7 @@ import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/bl
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
 /** The ninja's crossbow in hand (shared/crossbow/constants.ts). */
-const BOLTS = { rocketed: true, rockets: CROSSBOW_MAX, wield: false };
+const BOLTS = { rocketed: true, flak: CROSSBOW_MAX, wield: false };
 
 /** Yaws: 0 faces -z (north), EAST faces +x. */
 const NORTH = 0;
@@ -775,12 +775,12 @@ export const MOVES: Record<string, Move> = {
   ...KAZE_MOVES,
   // The ninja's crossbow (the user, 2026-12-31): its magazine swapped once, a breath before and after;
   // and its trigger held as the game runs it (shared/crossbow/trigger.ts): a magazine
-  // emptied and swapped, twice.
+  // emptied and swapped (30 bolts, 7.5 s), then most of the next.
   boltswap: {
     ...{ secs: 2, at: [0, 0, 40], yaw: NORTH, speed: 0, once: true, keys: hold(0) },
     host: (k, p) => {
       const left = k < 12 || k >= 12 + CROSSBOW_RELOAD ? 0 : CROSSBOW_RELOAD - (k - 12);
-      Object.assign(p, BOLTS, { reload: left, tubes: k < 12 ? 1 : left ? 0 : CROSSBOW_MAG });
+      Object.assign(p, BOLTS, { reload: left, rockets: k < 12 ? 1 : left ? 0 : CROSSBOW_MAG });
     },
   },
   boltburst: {
@@ -795,7 +795,7 @@ export const MOVES: Record<string, Move> = {
       Object.assign(p, BOLTS, {
         shots: round * CROSSBOW_MAG + bolt,
         cool: t < firing ? CROSSBOW_COOL - (t % CROSSBOW_COOL) : 0,
-        tubes: CROSSBOW_MAG - bolt,
+        rockets: CROSSBOW_MAG - bolt,
         reload: t < firing ? 0 : CROSSBOW_RELOAD - (t - firing),
       });
     },

@@ -127,7 +127,7 @@ export const heldCrossbow = (
   pos: Vec3,
   q: Quat,
   lod: Lod,
-  p: Pick<PlayerState, 'tubes' | 'cool' | 'reload'>,
+  p: Pick<PlayerState, 'rockets' | 'cool' | 'reload'>,
   k = 1,
   { swap = -1, carry, list, from }: Drawn = {},
 ) => {

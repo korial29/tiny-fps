@@ -31,6 +31,7 @@ import { BLOW, PUNCHES, TAILS } from '../constants/health';
 import type { Kit } from '../kit';
 import { ARROW, BOMB_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from '../ninja/constants';
 import { HAND, throwing } from '../ninja/throw';
+import { ROCKET_TUBES } from '../rocket/constants';
 import { tackling } from '../tackle';
 import type { Body } from '../physics';
 import { CUT, KEY, MODE, SPECIAL_CUT } from '../types';
@@ -89,7 +90,9 @@ export const trigger = (
   // then full.
   const [key, size, carried, ticks2] =
     hand == 6
-      ? (['tubes', CROSSBOW_MAG, p.rockets!, CROSSBOW_RELOAD] as const)
+      ? ninja
+        ? (['rockets', CROSSBOW_MAG, p.flak!, CROSSBOW_RELOAD] as const)
+        : (['tubes', ROCKET_TUBES, p.rockets!, 0] as const)
       : hand == 5
         ? (['shells', FLAK_LOAD, p.flak!, FLAK_RELOAD] as const)
         : hand == 3
@@ -116,8 +119,8 @@ export const trigger = (
   } else if (
     hand >= 0 &&
     hand != 1 &&
-    // The rocket launcher's barrels load as it fires (rocket/trigger.ts); the ninja's crossbow, in
-    // its fields, swaps its magazine.
+    // The rocket launcher's barrels load as it fires (rocket/trigger.ts); the ninja's crossbow
+    // swaps its magazine (`rockets`, of the bolts carried in `flak`).
     !(hand == 6 && !ninja) &&
     !(own && hand == 2) &&
     !(kit.hunter && hand == 5) &&

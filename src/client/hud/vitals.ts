@@ -118,7 +118,8 @@ export const createVitals = (
       // The Hunter's wrist laser is in the shotgun's fields: rounds alone, no barrels.
       const pulses = hunter && flaked;
       ammo.classList.toggle('s', flaked && !pulses);
-      // The ninja's crossbow is in the launcher's fields: a magazine, no barrels (2026-12-31).
+      // The ninja's crossbow is in the launcher's fields: a magazine counted in
+      // figures as the rifle's, no barrels (2026-12-31).
       const bolts = ninja && rocketed;
       ammo.classList.toggle('l', rocketed && !bolts);
       ammo.classList.toggle('q', bolts);
@@ -136,14 +137,8 @@ export const createVitals = (
         ammo.classList.toggle(`h${i}`, hunter && glyph == i);
       }
       // The flak shotgun's two barrels as two shells, a hollow one for a spent barrel; the rocket
-      // launcher's six, a full one for a barrel loaded; the crossbow's magazine likewise.
-      const barrels = bolts
-        ? CROSSBOW_MAG
-        : rocketed
-          ? ROCKET_TUBES
-          : flaked && !pulses
-            ? FLAK_LOAD
-            : 0;
+      // launcher's six, a full one for a barrel loaded.
+      const barrels = bolts ? 0 : rocketed ? ROCKET_TUBES : flaked && !pulses ? FLAK_LOAD : 0;
       set(
         count,
         cannon ? '∞' : barrels ? `${'●'.repeat(m)}${'○'.repeat(Math.max(barrels - m, 0))}` : `${m}`,
@@ -153,17 +148,19 @@ export const createVitals = (
       const rest = cannon ? 0 : Math.max(n - m, 0);
       const size = barrels
         ? barrels
-        : rifled
-          ? mags[2]
-          : railed
-            ? (mags[1] * 99) / RAIL_MAX
-            : sided
-              ? ninja
-                ? SHURIKEN_HAND
-                : GUN_MAG
-              : mags[0];
+        : bolts
+          ? CROSSBOW_MAG
+          : rifled
+            ? mags[2]
+            : railed
+              ? (mags[1] * 99) / RAIL_MAX
+              : sided
+                ? ninja
+                  ? SHURIKEN_HAND
+                  : GUN_MAG
+                : mags[0];
       // A magazine down to a quarter pulses the count; each shot that leaves it so is dry() once.
-      const counted = bolts || (!barrels && !cannon && !k && !fists && !railed && !flaked);
+      const counted = !barrels && !cannon && !k && !fists && !railed && !flaked;
       const gun = `${+rifled}${+sided}${+bolts}`;
       ammo.classList.toggle('z', counted && isLow(m, size));
       dried ||= counted && gun === seen[0] && m < seen[1] && m <= lowAt(size);
@@ -180,7 +177,7 @@ export const createVitals = (
               most
               ? `${'●'.repeat(nades)}${'○'.repeat(Math.max(most - nades, 0))}\nrockets`
               : ''
-            : barrels && !bolts
+            : barrels
               ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
               : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );

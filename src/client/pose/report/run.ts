@@ -98,8 +98,8 @@ export const WEAPONS: Record<string, Partial<PlayerState>> = {
   rifle: { rifled: true, rifle: RIFLE_MAX, clip: RIFLE_CLIP, wield: false },
   flak: { flaked: true, flak: FLAK_MAX, shells: 2, wield: false },
   rocket: { rocketed: true, rockets: ROCKET_MAX, tubes: ROCKET_TUBES, wield: false },
-  // The ninja's repeating crossbow, in the launcher's fields: held as the laser rifle.
-  crossbow: { rocketed: true, rockets: CROSSBOW_MAX, tubes: CROSSBOW_MAG, wield: false },
+  // The ninja's repeating crossbow, its magazine in `rockets`, its bolts in `flak`: held as the laser rifle.
+  crossbow: { rocketed: true, rockets: CROSSBOW_MAG, flak: CROSSBOW_MAX, wield: false },
   // The ninja's yumi, an arrow on the string: held low, and drawn full (the physics keeps the charge).
   bow: { ammo: 12, mag: 1, charge: 0, blade: false, wield: false, fists: false },
   drawn: { ammo: 12, mag: 1, charge: CHARGE_TICKS, blade: false, wield: false, fists: false },

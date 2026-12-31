@@ -11,11 +11,12 @@ import type { Input, PlayerState } from '../types';
  * CROSSBOW_COOL ticks. SPECIAL is the scope's, the client's alone (play/input.ts).
  */
 export const shootBolt = (p: PlayerState, i: Input, busy: boolean): Strike => {
-  if (busy || p.reload || p.cool || !p.tubes || !(i.keys & KEY.FIRE)) {
+  if (busy || p.reload || p.cool || !((p.rockets ?? 0) > 0) || !(i.keys & KEY.FIRE)) {
     return STRIKE.NONE;
   }
-  p.tubes--;
+  // One out of the magazine, so one fewer carried.
   p.rockets!--;
+  p.flak!--;
   p.power = QUARREL;
   p.cool = CROSSBOW_COOL;
   p.shots = (p.shots + 1) & 255;

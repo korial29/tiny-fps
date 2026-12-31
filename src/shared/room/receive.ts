@@ -70,6 +70,12 @@ export const receiving = {
           info.role = p.bot ? ROLE.XENO : humanRole(info.role);
         }
         if (JSON.stringify(info) !== JSON.stringify(p.info)) {
+          // Nothing goes over between the ninja's crossbow and the shotgun and the launcher whose
+          // fields it has (crossbow/constants.ts): his bolts would read as a flak shotgun.
+          const [from, to] = [p.info.role, info.role];
+          if (from !== to && (from === ROLE.NINJA || to === ROLE.NINJA)) {
+            Object.assign(p.state, { flak: -1, shells: 0, rockets: -1, tubes: 0, reload: 0 });
+          }
           // The marine's pistol does not go over to another class as its own gun.
           if (isDeathmatch(this.rules) && info.role !== p.info.role && !p.state.down) {
             Object.assign(p.state, sidearm(info.team, kitOf(info.role, this.world.def)));

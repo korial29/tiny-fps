@@ -210,7 +210,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       continue;
     }
     if (power === QUARREL) {
-      // The crossbow's bolt: energy, not steel. Its glow round the solid model, a short trail behind.
+      // The crossbow's bolt: energy, not steel. Its glow round the solid model, its streak behind.
       const back = p.map((v, i) => v - d[i] * Math.min(tail, QUARREL_TRAIL)) as Vec3;
       QUARREL_GLOW.forEach(([r, rgb], i) => {
         disc(out, p, r, rgb, eye, 0.02 * i, 8);

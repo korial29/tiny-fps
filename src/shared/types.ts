@@ -352,7 +352,8 @@ export interface PlayerState {
   /**
    * Shells carried for the flak shotgun, those in its barrels included; absent or -1 without it
    * (taken at a flak rack, lost on going down). FLAK_MAX at most. The Hunter's wrist laser's rounds,
-   * REPEATER_ROUNDS at most.
+   * REPEATER_ROUNDS at most. The ninja's crossbow's bolts carried, those in its magazine included,
+   * CROSSBOW_MAX at most (crossbow/constants.ts): no shotgun.
    */
   flak?: number;
   /** Shells in the flak shotgun's barrels, of `flak`: 0 to FLAK_LOAD; the Hunter's wrist laser's rockets. Absent reads 0. */
@@ -361,9 +362,9 @@ export interface PlayerState {
   flaked?: boolean;
   /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
   inFlak?: boolean;
-  /** Rockets carried for the rocket launcher, those loaded for the next volley included; absent or -1 without it (rocket/constants.ts). */
+  /** Rockets carried for the rocket launcher, those loaded for the next volley included; absent or -1 without it (rocket/constants.ts). The bolts in the magazine of the ninja's crossbow, of `flak`. */
   rockets?: number;
-  /** Barrels loaded for the volley under way, of `rockets`: 0 to ROCKET_TUBES. Absent reads 0. */
+  /** Barrels loaded for the volley under way, of `rockets`: 0 to ROCKET_TUBES; the ninja's stays 0. Absent reads 0. */
   tubes?: number;
   /** What the volley is of: VOLLEY. Absent reads NONE. */
   volley?: number;
@@ -374,7 +375,7 @@ export interface PlayerState {
   /** The rocket launcher is in hand. Absent reads false. */
   rocketed?: boolean;
   /**
-   * The fields of the launcher above are the ninja's crossbow's (crossbow/constants.ts). The
+   * The fields of the launcher above, and `flak`, are the ninja's crossbow's (crossbow/constants.ts). The
    * client's drawing sets it from the class (client/ninja/crossbow/marked.ts); the simulation reads
    * the kit. Not on the wire. Absent reads false.
    */

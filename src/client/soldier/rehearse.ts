@@ -123,7 +123,7 @@ export const fitting = (
       [CROSSBOW_COOL, 0].map(cool =>
         fit(() => {
           const p = r.p;
-          r.p = { ...p, rocketed: true, crossbow: true, tubes: 1, cool };
+          r.p = { ...p, rocketed: true, crossbow: true, rockets: 1, cool };
           draw(lod);
           r.p = p;
         }),

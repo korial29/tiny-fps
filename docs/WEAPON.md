@@ -1602,21 +1602,24 @@ its rules in `src/shared/rocket/`.
 The ninja's sixth weapon: a crossbow fired fast from a magazine, whose bolts of energy hurt a lot. Its
 numbers live in `src/shared/crossbow/constants.ts`, its trigger in `src/shared/crossbow/trigger.ts`.
 
-- Fields: the rocket launcher's, so that the wire is unchanged: `rockets` the `CROSSBOW_MAX` (24) bolts
-  carried, `tubes` the magazine (`CROSSBOW_MAG`, 6), `rocketed` in hand; `volley` stays 0. Code that reads
-  them asks for the ninja first. The client's drawing marks the state (`PlayerState.crossbow`,
+- Fields: the rocket launcher's and the flak shotgun's, so that the wire is unchanged: `rockets` the bolts in
+  the magazine (`CROSSBOW_MAG`, 30, as an AK-47's; -1 without the crossbow), `flak` the bolts carried, those
+  in the magazine included (`CROSSBOW_MAX`, 90), `rocketed` in hand; `tubes`, `shells` and `volley` stay 0.
+  Code that reads them asks for the ninja first: his `flak` is never a shotgun (`gun/hands.ts`,
+  `play/input.ts`), and a change of class to or from the ninja empties them (`room/receive.ts`). The client's drawing marks the state (`PlayerState.crossbow`,
   `ninja/crossbow/marked.ts`): `kindOf()` then gives 3, the laser rifle's hold and reload.
 - Taking it: rank 7, or the rocket launcher's rack. Lost on going down. An unranked ammo pack holds no
   bolts, as it holds no rockets.
 - Choosing it: key 6, or the wheel: `KEY.BLADE` with `KEY.RAIL`, as the launcher.
 - Firing: FIRE held shoots a bolt each `CROSSBOW_COOL` ticks (5 a second), straight, at
-  `CROSSBOW_SPEED`: `CROSSBOW_HP` (4), twice on the head. `Ball.power` is `QUARREL` (25). The magazine is
-  swapped at its last bolt or on R (`CROSSBOW_RELOAD`, 1.5 s).
+  `CROSSBOW_SPEED` (1000 m/s, up to 200 m: the pistol's plasma's, by a test): `CROSSBOW_HP` (4), twice on the head. `Ball.power` is `QUARREL` (25). The magazine is
+  swapped at its last bolt or on R (`CROSSBOW_RELOAD`, 1.5 s). The HUD counts it in figures, 30 then 60 to
+  spare. A pack or a refill fills the bolts carried; the magazine fills as it is swapped.
 - G or the right button zooms, as the yumi, with the harpoon's crosshair (`play/vision.ts`).
 - Model: `src/client/ninja/crossbow/`: `model.ts`, `held.ts` (in hand: the string back and a bolt on it
   past half the wait), `hold.ts` (the left hand under the fore stock between the battery and the
   cables; the battery's well). Cameras: `npm run shots -- --target crossbow`, `--target crossbow-reload`.
-- Looks and sounds: the bolt glows (`beams/paint.ts`), its shot and burst are `combat/crossbow.ts`. Its sounds
+- Looks and sounds: the bolt glows, a streak `QUARREL_TRAIL` (6 m) behind it (`beams/paint.ts`), its shot and burst are `combat/crossbow.ts`. Its sounds
   are its own (`src/client/sfx/crossbow/`, rendered by the marine's guns' renderer and banked with them as the
   match loads); their levels and the reload's moments are in `ninja/crossbow/sounds.ts`.
 

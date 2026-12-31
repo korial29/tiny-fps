@@ -470,7 +470,7 @@ export class BotGoal extends BotPlan {
               [
                 home.rocket,
                 ninja
-                  ? (p.rockets ?? -1) <= 0 && !p.inRocket && way(home.rocket)
+                  ? (p.flak ?? -1) <= 0 && !p.inRocket && way(home.rocket)
                   : (p.flak ?? -1) < 0 || (p.flak === 0 && !p.inRocket && way(home.rocket)),
                 ninja ? 'crossbow rack' : 'wrist laser rack',
               ],

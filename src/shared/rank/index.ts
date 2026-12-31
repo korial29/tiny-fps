@@ -50,7 +50,7 @@ const ARMS: Arms = {
     bombs: (p, k) => ([p.rifle, p.clip, p.nades] = [k.rifle, k.clip, SMOKES]),
     // The kusarigama ready: its wait (`rail`) at 0.
     kusarigama: (p, k) => ([p.rail, p.cap] = [0, k.cap]),
-    crossbow: (p, k) => ([p.rockets, p.tubes] = [k.rocket || -1, k.rocket ? CROSSBOW_MAG : 0]),
+    crossbow: (p, k) => ([p.rockets, p.flak] = k.rocket ? [CROSSBOW_MAG, k.rocket] : [-1, -1]),
   },
   hunter: {
     blades: p => (p.blade = true),
@@ -91,7 +91,8 @@ const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = 
       ['rifle', k.rifle],
       ['nades', SMOKES],
     ],
-    crossbow: k => [['rockets', k.rocket || -1]],
+    // The bolts carried; its magazine (`rockets`) refills from them as he swaps it.
+    crossbow: k => [['flak', k.rocket || -1]],
   },
   hunter: {
     pistol: () => [['side', AMMO_MAX]],

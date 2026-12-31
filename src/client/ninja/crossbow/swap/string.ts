@@ -6,11 +6,12 @@ import { rnd } from '../../../gait/maths';
 import { ease, span } from '../../../shape/ease';
 import { DOWN, HAUL, KICK, KICK_KEYS, LIT, OUT, RELIT, STRING_KEYS } from './data';
 
-type Shot = Pick<PlayerState, 'tubes' | 'cool' | 'reload'>;
+/** What a shot or a reload shows of: `rockets` is the magazine (shared/crossbow/constants.ts). */
+type Shot = Pick<PlayerState, 'rockets' | 'cool' | 'reload'>;
 
 /** Ticks since its last bolt left; Infinity when that is past, or it has loosed none of this magazine. */
 const sinceOf = (p: Shot): number =>
-  p.cool && (p.tubes ?? 0) < CROSSBOW_MAG && p.cool <= CROSSBOW_COOL
+  p.cool && (p.rockets ?? 0) < CROSSBOW_MAG && p.cool <= CROSSBOW_COOL
     ? CROSSBOW_COOL - p.cool
     : Infinity;
 
@@ -21,14 +22,14 @@ export const strungOf = (p: Shot, swap = -1): [string: number, bolt: number] => 
   const loosed = t < 4 ? keyed(STRING_KEYS, t)[0] : 0;
   if (swap >= 0) {
     const [haul, lit] = [ease(span(swap, HAUL[0], HAUL[1])), ease(span(swap, RELIT[0], RELIT[1]))];
-    return p.tubes
+    return p.rockets
       ? [
           Math.max(haul, 1 - ease(span(swap, DOWN[0], DOWN[1]))),
           Math.max(lit, 1 - ease(span(swap, OUT[0], OUT[1]))),
         ]
       : [haul || loosed, lit];
   }
-  if (!p.tubes) {
+  if (!p.rockets) {
     return [loosed, 0];
   }
   return t < STRING_KEYS.at(-1)![0]

@@ -167,12 +167,12 @@ const NINJA: readonly Arm[] = [
       !a.ready || a.d <= NADE_R ? 0 : a.p.hp <= LOW && a.p.nades && !a.p.lob ? SPECIAL : FIRE,
   },
   {
-    // The crossbow, in the rocket launcher's fields: held down, its magazine swapped as it empties.
+    // The crossbow: held down, its magazine (`rockets`) swapped as it empties, of the bolts in `flak`.
     keys: BLADE | KEY.RAIL,
     near: MELEE,
     far: 35,
     speed: CROSSBOW_SPEED,
-    has: p => (p.rockets ?? -1) > 0,
+    has: p => (p.flak ?? -1) > 0,
     pull: hold,
   },
   BOW,

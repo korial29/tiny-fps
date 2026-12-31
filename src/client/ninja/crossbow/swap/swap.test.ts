@@ -75,7 +75,7 @@ describe('his own left hand through it', () => {
     const me = {
       ...{ id: 1, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ...STILL },
       ...{ role: ROLE.NINJA, ammo: 12, mag: 1, blade: true, wield: false },
-      ...{ rocketed: true, rockets: 18, tubes: 0, cool: 0, shots: 6 },
+      ...{ rocketed: true, flak: 60, rockets: 0, cool: 0, shots: 6 },
     } as PlayerState;
     for (let i = 0; i < 90; i++) {
       body.update(marked(me, true), 1 / 60);
@@ -83,7 +83,7 @@ describe('his own left hand through it', () => {
     let was: Quat | undefined;
     const steps: number[] = [];
     for (let t = CROSSBOW_RELOAD; t >= 0; t--) {
-      body.update(marked({ ...me, reload: t, tubes: t ? 0 : 6 }, true), 1 / 60);
+      body.update(marked({ ...me, reload: t, rockets: t ? 0 : CROSSBOW_MAG }, true), 1 / 60);
       const q = (body.pose([0, 1.6, 0], 0, 0) as never as { rot: Quat[] }).rot[J.HAND_L];
       const cos = was ? Math.abs(q.reduce((n, v, i) => n + v * was![i], 0)) : 1;
       steps.push((2 * Math.acos(Math.min(cos, 1)) * 180) / Math.PI);
@@ -116,7 +116,7 @@ describe('his body through it, seen by others', () => {
 });
 
 describe("the crossbow's string", () => {
-  const p = { tubes: 5, cool: 0, reload: 0 };
+  const p = { rockets: 5, cool: 0, reload: 0 };
 
   it('snaps past its rest at a shot and is back with a bolt lit before the next', () => {
     const seen = Array.from({ length: CROSSBOW_COOL }, (_, t) =>
@@ -126,17 +126,17 @@ describe("the crossbow's string", () => {
     expect(seen[0][1]).toBe(0);
     expect(seen.at(-1)).toEqual([1, 1]);
     expect(strungOf(p)).toEqual([1, 1]);
-    expect(strungOf({ ...p, tubes: 0 })).toEqual([0, 0]);
+    expect(strungOf({ ...p, rockets: 0 })).toEqual([0, 0]);
   });
 
   it('is hauled back at the end of a reload, let down at its start with bolts left', () => {
-    const empty = { tubes: 0, cool: 0, reload: 45 };
+    const empty = { rockets: 0, cool: 0, reload: 45 };
     expect(strungOf(empty, 0.69)).toEqual([0, 0]);
     expect(strungOf(empty, 0.806)).toEqual([1, 1]);
     expect(strungOf(p, 0)).toEqual([1, 1]);
     expect(strungOf(p, 0.5)).toEqual([0, 0]);
     // A fresh magazine has loosed nothing, whatever weapon the wait is from.
-    expect(strungOf({ tubes: CROSSBOW_MAG, cool: 9, reload: 0 })).toEqual([1, 1]);
+    expect(strungOf({ rockets: CROSSBOW_MAG, cool: 9, reload: 0 })).toEqual([1, 1]);
   });
 
   it('kicks each bolt its own way, spent before the next', () => {

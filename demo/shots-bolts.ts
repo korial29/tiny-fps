@@ -7,7 +7,7 @@ import type { PlayerState } from '../src/shared/types';
 import type { Vec3 } from './shots-types';
 
 /** shared/crossbow/constants.ts CROSSBOW_SPEED and QUARREL, combat/crossbow.ts CROSSBOW_SHAKE and CROSSBOW_KICK: a ref before the crossbow has none. */
-const [SPEED, QUARREL, SHAKE, KICK] = [200, 25, 1, 0.006];
+const [SPEED, QUARREL, SHAKE, KICK] = [1000, 25, 1, 0.006];
 /** Seconds a bolt is drawn for. */
 const FLIGHT = 0.7;
 

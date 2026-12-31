@@ -2,7 +2,7 @@
 // back and a bolt of energy on it. Never move a camera: add one.
 import reload from './reload.mjs';
 
-const HELD = { rockets: 24, tubes: 6, rocketed: true, wield: false, blade: true, ammo: 12, mag: 1 };
+const HELD = { rockets: 30, flak: 90, rocketed: true, wield: false, blade: true, ammo: 12, mag: 1 };
 export const crossbow = {
   kind: 'scene',
   page: { role: 'ninja', body: 0, move: 'idle', set: HELD },
@@ -61,6 +61,6 @@ export const crossbowReload = {
     ...reload.page,
     role: 'ninja',
     keys: [['BLADE', 0, 9], ['RAIL', 0, 9], ...reload.page.keys],
-    set: { ...reload.page.set, ...HELD, tubes: 1, rockets: 19 },
+    set: { ...reload.page.set, ...HELD, rockets: 1, flak: 61 },
   },
 };

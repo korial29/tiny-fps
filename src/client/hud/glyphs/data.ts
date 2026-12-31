@@ -35,10 +35,13 @@ const byArm: Record<number, Glyph> = {
     'katana',
     'M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6zM7.6 12.4l3.2-1.4 2 4.6-3.2 1.4z',
   ],
-  // The katana's outline, its hilt without the point: no picture of its own yet.
+  // The marine's sabre of light and his round shield (the user, 2026-12-31: the katana is the ninja's alone), after
+  // client/gladius/data.ts, the hilt larger than life: slanted pommel, grip, the guard and its bow open at the foot, a gap, the
+  // straight blade cut on a slant to its back; the shield's circle and the bracelet in it. Its hole is wound the other way, not
+  // evenodd: the counter swaps this path into the katana's (vitals.ts).
   [ARM.SABRE]: [
     'laser sabre',
-    'M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6z',
+    'M.8 16.2L3.7 15.4L5 18L4.2 19.3L1.4 18.4zM2.9 16.1L10.2 12.7L11.1 14.7L3.9 18.1zM8.7 10.8L11 10.6L12.2 11.4L13.7 14.5L13.5 16.3L12 19.9L6.6 21.5L4.9 20.7L10.7 18.4L11.2 16.3zM13 11.1Q22.6 6.6 33.7 .1L31 5.3Q23.7 9 14.1 13.5zM31.4 11a5.2 5.2 0 1 1-.01 0zM31.4 12.6a3.6 3.6 0 1 0 .01 0zM31.4 14.5a1.7 1.7 0 1 1-.01 0z',
   ],
   // A fist, knuckles first, its thumb across, swung (the strokes behind it).
   [ARM.FISTS]: [

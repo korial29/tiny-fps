@@ -43,7 +43,7 @@ export const createBody = (world?: World): Body => {
       return st.me?.id ?? -1;
     },
     get me() {
-      return st.me;
+      return st.told;
     },
     update: updateOf(st),
     pose,
@@ -99,7 +99,7 @@ export const createBody = (world?: World): Body => {
     spun: () =>
       st.me && st.prog >= 0 ? SWAY * bentOwn(st.me, st.prog, st.flow)[0] * st.w.blade : 0,
     tilt: () => {
-      if (st.bout && !st.bout.lent) {
+      if (st.bout && !st.laid) {
         return rollOf(st.bout);
       }
       const met = st.hunter || st.prog >= 0 ? 0 : wardRoll(st.ward);

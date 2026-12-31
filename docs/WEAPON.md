@@ -1079,7 +1079,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
   not at once; drawn so on a boss alone since 2026-12-27, a man gets
-  `skewer` or `trophy` below, over the same lock): with the katana in hand the same enemies flash, and E on one
+  `skewer` or `trophy` below, over the same lock; a marine's sabre has its own hold of both): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
   KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
   `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
@@ -1386,9 +1386,12 @@ racks, its rank, its cuts, reach, damage and durations, the arc of energy, the c
   specials keep their own rules (`CAVES.md`). Cuts meet the guard as they meet a katana's ("Kenjutsu cuts that flow" on).
 - The outcome is the host's alone and moves nothing the page predicts (`predict.melee.test.ts`, under every lag). Bots hold it up as they do a katana.
 - **Drawing** (`gladius/`): `motion/` poses him, each frame from his state (`createBout()`, `boutOn()`); `bearer.ts` keeps the bout of a drawn player,
-  `worn.ts` lays the pieces on him. The bracelet shows whenever he has the sabre, in hand or not. His gait reads `bare()`. An
-  execution, a glory kill or a saber lock is still set on the katana's hold: his body is lent to it (`Bout.lent`), the blade on the
-  katana's slant. Its meshes are built as the match loads (`gun/warm.ts`). All of it comes with the `weapons` chunk, its sounds too.
+  `worn.ts` lays the pieces on him. The bracelet shows whenever he has the sabre, in hand or not. His gait reads `bare()`.
+  In a lock (`motion/lock.ts`) the sabre bites the other blade one-handed and the shield springs open, his left forearm pushing behind it.
+  His executions (`glory/sabre/`, in the `kills` chunk) are the katana's `skewer` and `trophy` beat for beat, over the same foe, in the right
+  hand alone (arm `'sabre'` of `armOf()`, `Hilt.lean` the blade's slant in the fist): in the first the left hand grips his arm and flies out as the boot
+  shoves him off; in the second it has his head, as with any blade. A boss's execution, which has no glory move, plays the slash.
+  Its meshes are built as the match loads (`gun/warm.ts`). All of it comes with the `weapons` chunk, its sounds too.
 - **Sound** (`sfx/sabre/`, played by `gladius/heard.ts`): out and away, the cuts, flesh, the shield open and folded, a cut blocked or parried, a shot
   stopped or struck back, in place of every sound of the katana; another's is heard where he stands. The hum is for him who holds it: one call
   (`SabreHeard.hum()`, `combat/frame/own.ts`). Rendered a sound a step as the match loads (`sabreAhead()`). `Sabre.wall()` is not played: a cut on a wall gives the client no event.

@@ -3,6 +3,7 @@
 // seeded by his id, the same for every client.
 import { chained } from '../../../shared/blade';
 import { CUTS } from '../../../shared/constants/blade';
+import { sabering } from '../../../shared/gun';
 import { guarding } from '../../../shared/gun/guard';
 import { clamp } from '../../../shared/maths/clamp';
 import { TAU } from '../../../shared/physics';
@@ -68,8 +69,6 @@ export interface Bout {
   feet: number;
   /** How much his pose is this one, not what is under it. */
   w: number;
-  /** How far his body is lent to a move set on the katana's hold (bearer.ts), 0 to 1: that much less this pose. */
-  lent: number;
   /** What to draw: the hilt in his hand or not, the blade and the shield out, 0 to 1, how closed his hands are, the left first. */
   hilt: boolean;
   blade: number;
@@ -112,7 +111,7 @@ export const createBout = (id = 0, own = false, ready = false): Bout => ({
   ...{ taken: ready, since: Infinity, up: L.RISE.flatMap(() => [0, 0]) },
   ...{ met: Infinity, how: 'block', open: Infinity, hard: 0, stun: 0 },
   pivots: [0, 0, 0, 0],
-  ...{ run: 0, feet: 0, w: +ready, lent: 0, hilt: ready, blade: +ready, shield: 0 },
+  ...{ run: 0, feet: 0, w: +ready, hilt: ready, blade: +ready, shield: 0 },
   curls: [L.FISTED[0], SEAT.curl],
 });
 
@@ -268,7 +267,11 @@ export const boutOn = (b: Bout, p: PlayerState, dt: number, play?: Play): void =
   const now = acting(b, p, dt, play);
   const cutting = b.act === 'cut';
   const up =
-    b.taken && (guarding(p) || (b.met >= -L.SEES && b.met < L.KEPT && !cutting && !p.stun));
+    b.taken &&
+    (guarding(p) ||
+      (b.met >= -L.SEES && b.met < L.KEPT && !cutting && !p.stun) ||
+      // Blade to blade, he puts it behind his (lock.ts).
+      (sabering(p) && !cutting));
   (up ? L.RISE : L.FALL).forEach(([rate, z], i) => sway(b.up, 2 * i, +up, rate, dt, z));
 
   const was = b.v;

@@ -5,14 +5,14 @@ import { inv } from '../../body/constants';
 import { arc, ik, shrug } from '../../body/reach';
 import { seat } from '../../body/wield';
 import { frame, kneePole, limb, roll } from '../../gait/maths';
-import { add, basis, cross, dot, mix, sub, unit } from '../../mesh';
+import { add, basis, cross, dot, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { IDENTITY, JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
-import { ease } from '../../shape/ease';
 import { SEAT } from '../data';
 import { drift } from '../../ready/life';
 import * as L from './data/life';
+import type { Braced } from './lock';
 import { AT } from './rows';
 import type { Part } from './rows';
 import type { Bout } from './state';
@@ -159,14 +159,6 @@ const blended = (from: Pose, q: Pose, w: number): Pose =>
         rot: q.rot.map((r, j) => slerp(from.rot[j], r, w ** (SOONER[j] ?? 1))),
       };
 
-/** Every joint of `to` `w` of the way from `from`: a move taking his body over or giving it back. */
-export const mixed = (from: Pose, to: Pose, w: number): Pose => ({
-  ...to,
-  at: mix(from.at, to.at, w),
-  hips: mix(from.hips, to.hips, w),
-  rot: to.rot.map((r, j) => slerp(from.rot[j], r, w)),
-});
-
 /** The hips, the trunk and the feet of the row over `from`, `k` of the trunk's way. */
 const body = (from: Pose, was: Solved, b: Bout, k: number): Pose => {
   const { v } = b;
@@ -189,7 +181,7 @@ const body = (from: Pose, was: Solved, b: Bout, k: number): Pose => {
 
 /** As the others see him: `from`, his gait with his hands empty (bare()), bearing both. He looks `pitch` up. */
 export const borne = (from: Pose, b: Bout, yaw: number, pitch: number): Pose => {
-  const w = b.w * (1 - ease(b.lent));
+  const w = b.w;
   if (w <= 0) {
     return from;
   }
@@ -219,8 +211,29 @@ export const borne = (from: Pose, b: Bout, yaw: number, pitch: number): Pose => 
   return blended(from, q, w);
 };
 
-/** Where his blade is by the axes from the eye, out of where he would hold it: a saber lock's crossing (duel/own.ts). */
-export type Crossed = (axes: Vec3[], from: { at: Vec3; g: Vec3 }) => { at: Vec3; g: Vec3 };
+/** Where his blade is by the axes from the eye, out of where he would hold it: a saber lock's crossing (duel/own.ts), and his arms in it (lock.ts). */
+export type Crossed = (
+  axes: Vec3[],
+  from: { at: Vec3; g: Vec3 },
+) => { at: Vec3; g: Vec3; braced?: Braced };
+
+/** The parts of a lock laid over the row `v`. */
+const laced = (v: number[], { w, parts }: Braced): void => {
+  for (const [part, to] of Object.entries(parts)) {
+    to.forEach((x, i) => (v[AT[part as Part] + i] += (x - v[AT[part as Part] + i]) * w));
+  }
+};
+
+/** Both arms of `q` in a saber lock: the sabre at `grip` from `o` by the axes `B`, pointing along `dir`, the shield as `by` has it. */
+export const locked = (q: Pose, b: Bout, grip: Vec3, dir: Vec3, o: Vec3, B: Vec3[], by: Braced) => {
+  const v = [...b.v];
+  laced(v, { ...by, w: 1 });
+  const blade = B.map(a => dot(a, dir));
+  for (let i = 0; i < 3; i++) {
+    [v[AT.grip + i], v[AT.blade + i]] = [grip[i], blade[i]];
+  }
+  arms(q, b, v, o, B);
+};
 
 /** In his own eyes: `from`, his own body with his hands empty, seen from `eye`; his blade as `lock` has it, if told. */
 export const borneOwn = (
@@ -231,7 +244,7 @@ export const borneOwn = (
   pitch: number,
   lock?: Crossed,
 ): Pose => {
-  const w = b.w * (1 - ease(b.lent));
+  const w = b.w;
   if (w <= 0) {
     return from;
   }
@@ -244,7 +257,10 @@ export const borneOwn = (
   const B = basis(yaw, Math.max(pitch, -L.PITCHED.own));
   const v = swung(b, was, eye, B);
   if (lock) {
-    const { at, g } = lock(B, { at: vec(v, 'grip'), g: vec(v, 'blade') });
+    const { at, g, braced } = lock(B, { at: vec(v, 'grip'), g: vec(v, 'blade') });
+    if (braced) {
+      laced(v, braced);
+    }
     for (let i = 0; i < 3; i++) {
       [v[AT.grip + i], v[AT.blade + i]] = [at[i], g[i]];
     }

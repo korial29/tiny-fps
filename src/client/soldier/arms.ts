@@ -5,7 +5,7 @@ import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { COVER } from '../armor/regions/types';
-import { smooth } from '../duel/clinch';
+import { glory } from '../glory/kit';
 import { sabred } from '../gladius/bearer';
 import { wornBracelet } from '../gladius/bracelet';
 import { dying, lodAt, sabre, shieldOut } from '../gladius/worn';
@@ -57,8 +57,7 @@ const sabreman = (
   if (blade && loose) {
     sabre(out, s, dying(loose.t), away);
   } else if (bout?.hilt && !p.down && !driving(r)) {
-    // Through a move set on the katana's hold the blade lies where that has it.
-    sabre(out, s, bout.blade, away, Math.max(bout.lent, smooth(r.clinch?.w ?? 0)));
+    sabre(out, s, bout.blade, away, glory.leaning?.(r.glory));
   }
 };
 

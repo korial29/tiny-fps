@@ -41,7 +41,7 @@ const flesh = (s: Skin, at: Posed, of: (joint: number) => boolean): Tri[] => {
 };
 const trunk = (joint: number) => joint <= J.CHEST;
 /** The foe's trunk as drawn. */
-const trunkOf = ({ his }: Shot, role: FoeRole): Tri[] => {
+export const trunkOf = ({ his }: Shot, role: FoeRole): Tri[] => {
   if (role !== 'hunter') {
     return flesh(role === 'xeno' ? beast(1) : body(1), his, trunk);
   }

@@ -116,8 +116,8 @@ export interface Spurt {
 /** Whose head the steel goes through: a man's, a Hunter's on his own bones, a xenomorph's. */
 export type Kin = 'man' | 'hunter' | 'xeno';
 
-/** What a killer has in hand: a Hunter's wrist blades, anyone else's katana, or neither. */
-export type Arm = 'fists' | 'katana' | 'claws';
+/** What a killer has in hand: a Hunter's wrist blades, the marine's sabre, anyone else's katana, or nothing. */
+export type Arm = 'fists' | 'katana' | 'sabre' | 'claws';
 
 /**
  * The blades in the killer's hand run through a joint of the foe's as drawn (steel.ts), by the share
@@ -147,6 +147,8 @@ export interface Hilt {
   at: Track;
   aim: Track;
   left: Track;
+  /** It is the marine's sabre, in the right hand alone (sabre/grip.ts): by how much it lies on the slant of the palm, as for a thrust, 0 straight across the fingers to 1 a katana's. */
+  lean?: Track;
 }
 
 /**

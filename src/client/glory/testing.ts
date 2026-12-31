@@ -12,7 +12,9 @@ import type { View } from './glory';
 import { played, seen, trophyAt } from './played';
 import type { Drawn, Played } from './played';
 import { armed, force } from './moves';
+import { sabreEnds } from './sabre/grip';
 import { longOf, ownBlades, seenBlades } from './steel';
+import { at } from './track';
 import type { Held } from './trophy';
 import type { Kin, Move } from './types';
 
@@ -20,8 +22,11 @@ export const FOES = ['marine', 'hunter', 'xeno'] as const;
 export type FoeRole = (typeof FOES)[number];
 type Solved = ReturnType<typeof solve>;
 
-/** The katana in the right hand of a solved body, from its root to its point. */
-const sword = ({ pos, rot }: Solved) => ends(pos[J.HAND_R], rot[J.HAND_R]) as [Vec3, Vec3];
+/** The blade in the right hand of a solved body, from its root to its point. */
+const sword = (move: Move, e: number, s: Solved) =>
+  move.hilt?.lean
+    ? sabreEnds(s, at(move.hilt.lean, e)[0])
+    : (ends(s.pos[J.HAND_R], s.rot[J.HAND_R]) as [Vec3, Vec3]);
 
 export const KIN: Record<FoeRole, Kin> = { marine: 'man', hunter: 'hunter', xeno: 'xeno' };
 
@@ -46,6 +51,8 @@ export interface Bout {
   move: Move;
   near: number;
   hunter: boolean;
+  /** His body: 0 a man's unless told, 1 a woman's. */
+  build?: number;
 }
 
 const two = (e: number, hits: number, near: number, wield: boolean) => {
@@ -71,12 +78,16 @@ const boned = (role: FoeRole): Drawn | undefined =>
   role === 'hunter' ? (s, q) => hunterPose(s.pos, s.rot, q.at, q.yaw) : undefined;
 
 const inEyes = (
-  { move, near, hunter }: Bout,
+  { move, near, hunter, build = 0 }: Bout,
   role: FoeRole,
   hits: number,
   until: number,
 ): Shot[] => {
-  const g = createGlory(id => hunter && id === 1);
+  const g = createGlory(
+    id => hunter && id === 1,
+    undefined,
+    () => !!move.with?.includes('sabre'),
+  );
   const out: Shot[] = [];
   const drawn = boned(role);
   for (let e = 0; e <= until; e++) {
@@ -85,14 +96,14 @@ const inEyes = (
     const [, laid, , head] = g.pins()[0];
     const pose = laid!(bodyOf(role), drawn);
     const s = solve(pose);
-    const own = rest([me.x, me.y, me.z]);
+    const own = { ...rest([me.x, me.y, me.z]), rest: RESTS[build] };
     const mine = solve(g.laid()?.pose(own) ?? own);
     out.push({
       e,
       mine,
       shown: mine.pos,
       his: { pos: drawn?.(s, pose) ?? s.pos, rot: s.rot },
-      blades: hunter ? ownBlades(mine, longOf(move, e, KIN[role])) : sword(mine),
+      blades: hunter ? ownBlades(mine, longOf(move, e, KIN[role])) : sword(move, e, mine),
       view: g.view({ at: [me.x, 1.6, me.z], yaw: 0, pitch: 0, roll: 0, fov: 0 }),
       head,
     });
@@ -101,7 +112,7 @@ const inEyes = (
 };
 
 const fromOutside = (
-  { move, near, hunter }: Bout,
+  { move, near, hunter, build = 0 }: Bout,
   role: FoeRole,
   hits: number,
   until: number,
@@ -110,6 +121,7 @@ const fromOutside = (
   const out: Shot[] = [];
   let k: Played | undefined;
   let his: Played | undefined;
+  const sabre = () => !!move.with?.includes('sabre');
   for (let e = 0; e <= until; e++) {
     const { me, foe } = two(e, hits, near, armed(move));
     const find = (id: number) => (id === 1 ? me : foe);
@@ -123,9 +135,24 @@ const fromOutside = (
       undefined,
       () => drawn,
       id => hunter && id === 1,
+      undefined,
+      undefined,
+      sabre,
     );
-    his = played(his, foe, find, 1 / 60, undefined, undefined, undefined, id => hunter && id === 1);
-    const own = rest([me.x, me.y, me.z]);
+    his = played(
+      his,
+      foe,
+      find,
+      1 / 60,
+      undefined,
+      undefined,
+      undefined,
+      id => hunter && id === 1,
+      undefined,
+      undefined,
+      sabre,
+    );
+    const own = { ...rest([me.x, me.y, me.z]), rest: RESTS[build] };
     const kin: Drawn = (s, q) => hunterPose(s.pos, s.rot, [me.x, me.y, me.z], q.yaw);
     const pose = k ? seen(own, k, hunter ? kin : undefined) : own;
     const mine = solve(pose);
@@ -139,7 +166,7 @@ const fromOutside = (
       his: { pos: drawn?.(s, fell) ?? s.pos, rot: s.rot },
       blades: hunter
         ? seenBlades({ pos: shown, rot: mine.rot }, longOf(move, e, KIN[role]))
-        : sword(mine),
+        : sword(move, e, mine),
       head: trophyAt(his, bodyOf(role), drawn),
     });
   }

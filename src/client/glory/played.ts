@@ -70,9 +70,14 @@ export interface Played {
 }
 
 /** The move of the execution of `foe` by `by`, a `hunter` or not, if it is one of these for what he has in hand. */
-export const moveOf = (by: PlayerState, foe: PlayerState, hunter = false): Move | undefined =>
+export const moveOf = (
+  by: PlayerState,
+  foe: PlayerState,
+  hunter = false,
+  sabre = false,
+): Move | undefined =>
   by.exec === EXEC.KILLER && by.lock && mortal(foe)
-    ? pick(fateOf(by.id, foe.id, by.hits), undefined, armOf(by, hunter))
+    ? pick(fateOf(by.id, foe.id, by.hits), undefined, armOf(by, hunter, sabre))
     : undefined;
 
 /**
@@ -91,6 +96,8 @@ export const played = (
   hunter: (id: number) => boolean = () => false,
   room: Room = () => 1,
   helm: (id: number) => number = () => 0,
+  /** Whose blade is the marine's sabre. */
+  sabre: (p: PlayerState) => boolean = () => false,
 ): Played | undefined => {
   // The lock let go of, the other one is no longer named.
   const foe = find((p.lock ? p.foe : k?.other) ?? -1);
@@ -107,7 +114,7 @@ export const played = (
       }
       return k;
     }
-    const move = moveOf(by, on, hunter(by.id));
+    const move = moveOf(by, on, hunter(by.id), sabre(by));
     const g = stageOn(by, on);
     return (
       move && {
@@ -250,6 +257,10 @@ export const foeLaid = (
 
 /** Where a pose's joints are drawn, when they are not the runner's: the Hunter's longer bones under his turns. */
 export type Drawn = (s: ReturnType<typeof solve>, q: Pose) => Vec3[];
+
+/** By how much the sabre lies on the slant of the hand of the killer of `k` (types.ts Hilt.lean). */
+export const leaning = (k: Played | undefined): number =>
+  k?.killer && k.move.hilt?.lean ? at(k.move.hilt.lean, k.e)[0] * share(k) : 0;
 
 /** How long the blades of a killer's move are, to what they are in a fight. */
 export const slid = (k: Played): number => longOf(k.move, k.e, kinOf(k.bones, !!k.drawn));

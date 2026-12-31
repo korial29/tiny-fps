@@ -4,6 +4,7 @@ import { TOP, scalp } from '../skin/head';
 import { SHELLS, looseAt, ridgeAt } from './shells';
 import { clamp } from './maths';
 import { STYLE, LOWEST } from './constants';
+import { grown } from '../verts';
 import { sheet } from './sheet';
 import type { V } from './sheet';
 import {
@@ -337,7 +338,14 @@ const makeCards = (style: number) => {
     seed = Math.imul(seed ^ (seed >>> 12), 0x297a2d39);
     return ((seed ^= seed >>> 15) >>> 0) / 4294967296;
   };
-  const out: number[] = [];
+  // Written in place: a list grown to 600 000 numbers a style left 100 MB to collect after the load
+  // (2026-12-31).
+  let out = new Float32Array(0);
+  let end = 0;
+  /** Makes room for `cards` more ribbons of `segs` segments: two triangles of ten floats a vertex each. */
+  const more = (cards: number, segs: number) => {
+    out = grown(out, out.length + cards * segs * 60);
+  };
   /** A ribbon through points [x, y, z, nx, ny, nz, half width, light, free]. */
   const ribbon = (pts: number[][], id: number) => {
     const rows = pts.map((p, k) => {
@@ -363,7 +371,8 @@ const makeCards = (style: number) => {
     for (let k = 0; k + 1 < rows.length; k++) {
       const [a, b, c, d] = [rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]];
       for (const v of [a, b, c, a, c, d]) {
-        out.push(...v);
+        out.set(v, end);
+        end += v.length;
       }
     }
   };
@@ -380,6 +389,7 @@ const makeCards = (style: number) => {
     [120, 1.05, 0.004, 0.002, 0.9, 200, 1, 0.14],
   ];
   for (const [count, depth, lift, half, light, base, moving, fray] of LAYERS) {
+    more(count, SEG);
     for (let c = 0; c < count; c++) {
       const a0 = -Math.PI + 2 * Math.PI * rnd();
       const t0 = base ? 0.3 * rnd() ** 2 : 0.08 * rnd();
@@ -452,6 +462,7 @@ const makeCards = (style: number) => {
       [30, 0.8, 0.9, 0.85, 100],
       [44, 1, 0.75, 1, 100],
     ]) {
+      more(count, steps);
       for (let c = 0; c < count; c++) {
         const th0 = (2 * Math.PI * (c + rnd() * 0.6)) / count;
         const lit = light * light2 * (0.85 + 0.3 * rnd());
@@ -487,7 +498,8 @@ const makeCards = (style: number) => {
       }
     }
   }
-  return new Float32Array(out);
+  // Some flyaways are left out: their room is cut off.
+  return grown(out, end);
 };
 const carded = new Map<number, Float32Array>();
 /** The cards of `style`, or the man's solid locks (men/locks.ts), made once. */

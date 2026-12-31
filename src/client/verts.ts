@@ -50,6 +50,22 @@ export class Verts {
  */
 export const room = (out: Out, n: number): Floats => (Array.isArray(out) ? out : out.room(n));
 
+/**
+ * `a` with room for `n` floats, what it held kept, its old memory given back at once: transfer() frees
+ * it where a copy leaves a dead buffer to the browser's collection, which pays for all of them in one
+ * frame some 100 s after the load (100 MB from the store's two arrays, 2026-12-31, docs/PERFORMANCE.md).
+ * `a` is empty afterwards. A browser without transfer() (before 2024) copies.
+ */
+export const grown = (a: Float32Array<ArrayBuffer>, n: number): Float32Array<ArrayBuffer> => {
+  const old = a.buffer as ArrayBuffer & { transfer?: (bytes: number) => ArrayBuffer };
+  if (old.transfer) {
+    return new Float32Array(old.transfer(n * 4));
+  }
+  const b = new Float32Array(n);
+  b.set(a);
+  return b;
+};
+
 /** The scratch() buffers no one is using. */
 const idle: Verts[] = [];
 

@@ -47,37 +47,34 @@ export const closeOf = (style: number) => {
       return free * clamp((top - y) / Math.max(top - low(a) + tip, HEM_LEAST));
     };
     const o = bindOf(0)[J.HEAD];
-    const out: number[] = [];
-    for (let i = 0; i < m.length; i += 8) {
-      out.push(
-        (m[i] * CLOSE_IN - o[0]) * scale,
-        (MIDDLE[1] + (m[i + 1] - MIDDLE[1]) * CLOSE_IN - o[1]) * scale,
-        (MIDDLE[2] + (m[i + 2] - MIDDLE[2]) * CLOSE_IN - o[2]) * scale,
-        m[i + 3],
-        m[i + 4],
-        m[i + 5],
-        m[i + 6] * under,
-        m[i + 7] ** SWING_ROOT / SWING,
-        layerAt(style, m[i + 1]),
-        // Below -1: the underlayer, and how far down to its hem (the shader dissolves its edge).
-        -1 - hem(m[i], m[i + 1], m[i + 2], i),
-      );
+    const out = new Float32Array((m.length / 8 + c.length / 10) * 10);
+    let at = 0;
+    for (let i = 0; i < m.length; i += 8, at += 10) {
+      out[at] = (m[i] * CLOSE_IN - o[0]) * scale;
+      out[at + 1] = (MIDDLE[1] + (m[i + 1] - MIDDLE[1]) * CLOSE_IN - o[1]) * scale;
+      out[at + 2] = (MIDDLE[2] + (m[i + 2] - MIDDLE[2]) * CLOSE_IN - o[2]) * scale;
+      out[at + 3] = m[i + 3];
+      out[at + 4] = m[i + 4];
+      out[at + 5] = m[i + 5];
+      out[at + 6] = m[i + 6] * under;
+      out[at + 7] = m[i + 7] ** SWING_ROOT / SWING;
+      out[at + 8] = layerAt(style, m[i + 1]);
+      // Below -1: the underlayer, and how far down to its hem (the shader dissolves its edge).
+      out[at + 9] = -1 - hem(m[i], m[i + 1], m[i + 2], i);
     }
-    for (let i = 0; i < c.length; i += 10) {
-      out.push(
-        (c[i] - o[0]) * scale,
-        (c[i + 1] - o[1]) * scale,
-        (c[i + 2] - o[2]) * scale,
-        c[i + 3],
-        c[i + 4],
-        c[i + 5],
-        c[i + 6],
-        c[i + 7],
-        c[i + 8],
-        c[i + 9],
-      );
+    for (let i = 0; i < c.length; i += 10, at += 10) {
+      out[at] = (c[i] - o[0]) * scale;
+      out[at + 1] = (c[i + 1] - o[1]) * scale;
+      out[at + 2] = (c[i + 2] - o[2]) * scale;
+      out[at + 3] = c[i + 3];
+      out[at + 4] = c[i + 4];
+      out[at + 5] = c[i + 5];
+      out[at + 6] = c[i + 6];
+      out[at + 7] = c[i + 7];
+      out[at + 8] = c[i + 8];
+      out[at + 9] = c[i + 9];
     }
-    close.set(style, (v = new Float32Array(out)));
+    close.set(style, (v = out));
   }
   return v;
 };

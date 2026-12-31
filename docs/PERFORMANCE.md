@@ -1070,7 +1070,15 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
   What is left to gain is the DOM heap, which grows by 0.8 MB/s while name tags and markers move: with them
   hidden the collection takes 18.3 ms. Moving them by `translate` instead of `left` and `top` cut the
   layouts from 117 to 11 a second but not that growth, and `will-change` gave no clear gain. Drawing them
-  on a canvas is the lead not tried.
+  on a canvas slowed that growth and the frame still skipped (#1204, dropped).
+  Traced again on 2026-12-31 (Highline, xeno, seed 7, two plays each): moving live objects costs only
+  1.4 ms, so a smaller live heap would not help. The garbage is made in the second after the load's last
+  collection. `grown()` (`verts.ts`) gives back the store's old arrays at once and the hair is written in
+  arrays of its size: pause 24.7 and 19.1 -> 14.3 and 16.8 ms, frame 36 and 47 -> 27 and 30 ms. It still
+  skips. A collection forced over DevTools right after the load left no drop (one play): V8 then collected
+  by itself every 50 s or so, 5 to 7 ms each. A page cannot do the same within reason: throwaway
+  buffers are freed by the minor collections, and 1 GB of them held for 2.5 s started no full one (it took
+  about 1.2 GB; dropped).
 - **Report.** A block a map: the frame median, p99, long frames (over 20 ms) and frames over 16.7 ms of
   the whole run, the CPU and GPU medians, then the ten worst drops (frame ms and times the median, CPU,
   GPU, time, goal and action, runners near, what happened, place, repeats or once, screenshot, replay).

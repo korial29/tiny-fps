@@ -7,7 +7,7 @@ import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { bend } from '../armor/bell/bend';
 import type { Bend } from '../armor/bell/bend';
-import { room, scratch } from '../verts';
+import { grown, room, scratch } from '../verts';
 import { aside } from './late/asked';
 import type { Out } from '../verts';
 
@@ -97,9 +97,7 @@ export let used = 0;
 export const texels = (v: ArrayLike<number>) => {
   const n = Math.ceil(v.length / 4) * 4;
   if (used + n > data.length) {
-    const d = new Float32Array(Math.max(used + n, data.length * 2));
-    d.set(data);
-    data = d;
+    data = grown(data, Math.max(used + n, data.length * 2));
   }
   data.set(v, used);
   used += n;
@@ -151,9 +149,7 @@ export const mesh = (key: string, make: (out: Out) => void): Mesh => {
     m = scratch(v => {
       make(v);
       if (filled + v.length > stored.length) {
-        const s = new Float32Array(Math.max(filled + v.length, stored.length * 2));
-        s.set(stored);
-        stored = s;
+        stored = grown(stored, Math.max(filled + v.length, stored.length * 2));
       }
       stored.set(v.a.subarray(0, v.length), filled);
       filled += v.length;

@@ -169,9 +169,10 @@ export const step = (cam: Cam & Fly) => {
     }
     if (cam.fp.bolts) {
       pitch += climb;
-      const [m, ax] = [st.own.muzzle(), basis(look, pitch)];
+      // Through the scope no weapon is drawn: from under the look (combat/events.ts UNDER).
+      const [m, ax] = [cam.fp.bare ? [0, -0.12, 2] : st.own.muzzle(), basis(look, pitch)];
       const from = eye.map((v, i) => v + ax[0][i] * m[0] + ax[1][i] * m[1] + ax[2][i] * m[2]);
-      boltFrame(st.tracer, st.feel, st.me, from as Vec3, pitch, st.dt);
+      boltFrame(st.tracer, st.feel, st.me, from as Vec3, pitch, st.dt, !cam.fp.bare);
     }
     if (cam.fp.cuts) {
       // The view goes with the own katana's cut as a match has it (play/frame/camera.ts). A ref from

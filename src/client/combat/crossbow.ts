@@ -33,8 +33,12 @@ export const loosed = (
   from: Vec3,
   rate: number,
   at?: Vec3,
+  /** False through its own scope: no weapon is drawn for the flash to sit on. */
+  lit = true,
 ) => {
-  tracer.flash(from, !at, 0, true);
+  if (lit) {
+    tracer.flash(from, !at, 0, true);
+  }
   cue(audio, nextShot(), at, 1 + SHOT_STRAY * (rate - 1));
 };
 

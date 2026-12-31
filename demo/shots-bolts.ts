@@ -27,6 +27,7 @@ export const boltFrame = (
   muzzle: Vec3,
   pitch: number,
   dt: number,
+  lit = true,
 ) => {
   for (const b of flying) {
     b.age += dt;
@@ -35,7 +36,9 @@ export const boltFrame = (
   flying = flying.filter(b => b.age < FLIGHT);
   if (shots >= 0 && me.shots !== shots) {
     flying.push({ p: muzzle, d: basis(me.yaw, pitch)[2], age: 0 });
-    tracer.flash(muzzle, true, 0, true);
+    if (lit) {
+      tracer.flash(muzzle, true, 0, true);
+    }
     feel.fire(SHAKE);
     climb += KICK;
   }

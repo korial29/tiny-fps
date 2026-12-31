@@ -47,7 +47,7 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
     }
     if (p.rocketed && ninja(p.id)) {
       balls.fire(p, now);
-      loosed(tracer, audio, from, rate());
+      loosed(tracer, audio, from, rate(), undefined, !v.scoped);
       continue;
     }
     if (p.rocketed) {

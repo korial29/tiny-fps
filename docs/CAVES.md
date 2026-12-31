@@ -341,7 +341,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 - **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`
   (told below half his health), `rings` `{x, y, z, t}` and `blades` `{x, y, z, yaw, t, back}`. It is in each snapshot whole, so a page that
   comes back has all of it (`protocol/chief.ts`: 5 bytes, 7 a ring, 10 a crescent). A player's health on the wire is still 31 at most: the chief's is here.
-- **Specials** (`chief/data.ts` for every number, `room/caves/specials.ts` for the rules), told, then an opening in which cuts and shots
+- **Specials** (`chief/data.ts` for every number, `room/chief/specials.ts` for the rules), told, then an opening in which cuts and shots
   count double. Never the same twice running, and between two of them one of his two blows, or 6 s. Ticks from the start:
 
 | Special  | Warning                                | Blow                                                                          | Below half           | Open after | Got out of by                         |
@@ -404,6 +404,8 @@ The Dictator's elite guard on an ordinary marine's body (`src/client/guards/`, n
 slit and a gold crest, a whole suit of black plates edged in gold, a purple tabard and a cape to the calves, his halberd in hand. It
 takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blockout and the exile's picture (#1225).
 
+- He is met again in the Dictator's palace, at the head of his last wave, and dies there (the user, 2026-12-31; [BOSS.md](BOSS.md), "Their chief").
+  His fight is the same code there, his health and his places its own.
 - Who wears it: `setGuards(ids, leads)` in `guards/state.ts`, a set of player ids on the page, empty by default. It needs the marine's
   role, the man's body, a map without space helmets and the caves' chunk loaded; anyone else is drawn as he was. It is no class,
   no skin and nothing on the wire: the roster's kinds tell the page (`survival/crawler/kin.ts`). His own body in first person is not dressed.
@@ -429,7 +431,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   `setHalberd(id, 1 | 2)` is the shots page's.
 - It is in a chunk of the guards' own (`guards/index.ts`, `guardsKit.guard`; 2026-12-31), which the caves and the Dictator's palace
   load (`guards/kit.ts` `guarded()`), built into the store while the match loads (`guard.steps`). Their chief's head and specials are
-  in the caves' chunk, which gives them to it (`guards/led.ts`).
+  in it too (`guards/led.ts`): the palace has him as well (the user, 2026-12-31).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
   after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
   of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `attack.test.ts` keeps

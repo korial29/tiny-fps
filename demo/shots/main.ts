@@ -49,6 +49,7 @@ import { DOM_SHOT } from '../shots-champion';
 import type { Cam, Fly } from '../shots-types';
 import { lay } from '../shots-marks';
 import { SQUAD } from '../shots-squad';
+import { ledAt } from '../shots-wave';
 import { KIND, setKin } from '../shots-survival';
 import { cfg, ROLES, color, w, h } from './config';
 import { st, id, RISER, LEECH } from './state';
@@ -66,7 +67,7 @@ setKin?.([
   // As a room's roster tells him: whatever the last call does not name is no guard (survival/crawler/kin.ts).
   ...(cfg.guard ? [{ id, kind: KIND?.GUARD }] : []),
   ...(cfg.wave ? (cfg.squad ?? []).map((_, i) => ({ id: SQUAD + i, kind: KIND?.GUARD })) : []),
-  ...(cfg.lead ? [{ id: SQUAD, kind: KIND?.GUARD, chief: true }] : []),
+  ...(cfg.lead ? [{ id: SQUAD + ledAt(cfg), kind: KIND?.GUARD, chief: true }] : []),
 ] as never);
 
 /** The character screen's picture last drawn (`portrait` cameras), kept from frame to frame. */

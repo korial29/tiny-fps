@@ -1,6 +1,6 @@
 // The chief of the guards as he fights alone (docs/CAVES.md "The chief"): his health for the bar, the special attack he is in and
 // what it has left on the ground, as the snapshots carry them: whoever comes in the middle of it has all of it. Pure: the
-// room hits with it (room/caves/specials.ts), the page draws and sounds with it.
+// room hits with it (room/chief/specials.ts), the page draws and sounds with it.
 import { ringLife } from '../../boss/dread/ring';
 import { cm, crosses } from '../../boss/kaze/gales';
 import { yawOff, yawOn } from '../../boss/orbs';

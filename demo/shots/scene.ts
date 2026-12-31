@@ -23,6 +23,7 @@ import { createKillCam } from '../../src/client/play/killcam';
 import { createDeathCam, createSuffering, zombieKit } from '../shots-survival';
 import { cfg, color, w, h } from './config';
 import { scarred } from '../shots-guard';
+import { ledAt } from '../shots-wave';
 import { st, id, foeId, RISER, LEECH } from './state';
 import { shotDef } from './map';
 
@@ -45,7 +46,7 @@ export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);
 if (cfg.lead) {
-  Object.assign(squad[0], { halberd: true, blade: true });
+  Object.assign(squad[ledAt(cfg)], { halberd: true, blade: true });
 }
 const drawn = await decor(
   world.def,

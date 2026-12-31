@@ -3,8 +3,7 @@
 // space is empty, a letter the palette's colour at its place in the alphabet; trailing spaces are cut, rows end in |.
 import type { ArmorPiece } from '../../../shared/rank/data';
 import type { Wearer } from './data';
-
-export type Art = readonly [palette: string, rows: string];
+import type { Art } from './pixels';
 
 export const ART: Record<Wearer, Record<ArmorPiece, Art>> = {
   marine: {

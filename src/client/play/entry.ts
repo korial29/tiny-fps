@@ -11,6 +11,7 @@ import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setBoss, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
 import { cavesKit, loadCavesKit } from '../caves/kit';
+import { guarded, guardsKit, loadGuardsKit } from '../guards/kit';
 import { dreadKit, loadDread } from '../dread/kit';
 import { kazeKit, loadKaze } from '../kaze/kit';
 import { jarlKit, loadJarl } from '../jarl/kit';
@@ -288,7 +289,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ...((def.caves && cavesKit.warmBodies?.(def)) || []),
             ...((def.caves && cavesKit.warmScenes?.(def)) || []),
-            ...((def.caves && cavesKit.guard?.steps(!!def.helmets, !!def.armor)) || []),
+            ...((guarded(def) && guardsKit.guard?.steps(!!def.helmets, !!def.armor, !!def.caves)) ||
+              []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),
             ...((goddess && kazeKit.steps?.()) || []),
@@ -320,7 +322,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
               ? loadKaze
               : key === CAVES_MAP && cavesLevel()
                 ? loadCavesKit
-                : undefined;
+                : guarded(defOf(key, played, drawn))
+                  ? loadGuardsKit
+                  : undefined;
         withGlory(() => withMode(load ? () => void load().then(build, lose) : build));
       }, lose);
     }, lose);

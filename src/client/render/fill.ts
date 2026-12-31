@@ -22,6 +22,7 @@ import type { Pieces } from './store';
 import { FULL } from '../tesla/constants';
 import { Verts } from '../verts';
 import type { Out } from '../verts';
+import { fought } from './buffers';
 import { BOSS_TAIL, CLOSE, NEAR, ROVER_MID, ROVER_NEAR, SHIP_MID, SHIP_NEAR } from './constants';
 import type { Decor } from './scene';
 import type { Session } from './state';
@@ -103,8 +104,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   // Survival's crawlers and zombies (survival/horde.ts), once their chunk is in: none elsewhere.
   const hordeOf = landed(() => brood.createHorde?.(world));
   const v = new Verts();
-  if (world.def.den || world.def.yard || world.def.altar) {
-    // As much as the GPU's (BOSS_TAIL): no frame of a capital boss's fight copies the last ones' vertices over.
+  if (fought(world.def)) {
+    // As much as the GPU's (BOSS_TAIL): no frame of a boss's fight copies the last ones' vertices over.
     v.room(BOSS_TAIL / 4);
   }
   const F: Fill = {

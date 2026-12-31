@@ -4,7 +4,7 @@
 // room's waves (room/waves.ts, latch.ts, zombie.ts). Health is in the game's points: a man has
 // HP_MAX (8), so the user's "15 damage" and "30 HP or less" (of a hundred) are read as shares of it.
 
-/** PlayerInfo.kind: what a survival bot of the xenos' side is, beyond its class. GUARD: a man of the Dictator's, in the caves alone (caves/). */
+/** PlayerInfo.kind: what a survival bot of the xenos' side is, beyond its class. GUARD: a man of the Dictator's, in the caves (caves/) and in his palace (room/boss.ts), whatever the mode. */
 export const KIND = { CRAWLER: 1, ZOMBIE: 2, GUARD: 3 } as const;
 
 /** The first wave that brings crawlers (the user, 2026-12-12: from wave 2). */

@@ -4,7 +4,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { PlayerState } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
-import { cavesKit, loadCavesKit } from '../caves/kit';
+import { loadCavesKit } from '../caves/kit';
+import { guardsKit } from './kit';
 import { STRIDE } from '../mesh';
 import { load } from '../pose/report/run';
 import { filled, mesh } from '../render/store';
@@ -48,7 +49,7 @@ describe('the outfit of the Dictator’s guards', () => {
   let bare: number[];
   beforeAll(async () => {
     // Before its chunk is in: the marine as every other map draws him.
-    expect(cavesKit.guard).toBeUndefined();
+    expect(guardsKit.guard).toBeUndefined();
     bare = drawn(MARINE);
     setGuards([1]);
     expect(drawn(MARINE)).toEqual(bare);
@@ -87,7 +88,7 @@ describe('the outfit of the Dictator’s guards', () => {
   });
 
   it('is in the store before a frame shows it', () => {
-    cavesKit.guard!.steps(false, true).forEach(step => {
+    guardsKit.guard!.steps(false, true).forEach(step => {
       while (step()) {}
     });
     const had = filled;
@@ -111,9 +112,9 @@ describe('the outfit of the Dictator’s guards', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(100);
-    // Its flag alone may be, and how far through his attack he is, which every runner keeps: who sets them is.
+    // Its flag and what loads it alone may be, and how far through his attack he is, which every runner keeps: who sets them is.
     const own = [...seen].filter(
-      f => f.includes('/client/guards/') && !/\/(state|attack)\.ts$/.test(f),
+      f => f.includes('/client/guards/') && !/\/(state|attack|kit)\.ts$/.test(f),
     );
     expect(own).toEqual([]);
   });

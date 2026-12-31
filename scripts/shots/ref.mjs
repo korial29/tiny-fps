@@ -68,6 +68,7 @@ export const HARNESS_FILES = [
   'demo/shots-kaze.ts',
   'demo/shots-guard.ts',
   'demo/shots-shelled.ts',
+  'demo/shots-wave.ts',
   'demo/had.ts',
 ];
 

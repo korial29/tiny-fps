@@ -3,7 +3,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
-import { cavesKit, loadCavesKit } from '../caves/kit';
+import { loadCavesKit } from '../caves/kit';
+import { guardsKit } from './kit';
 import { STRIDE, add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { GUARD_MOVES } from '../pose/report/guard';
@@ -40,7 +41,7 @@ const solids = (r: Runner, s: Solved): Map<string, number[][]> => {
     make(v, at, q);
     put(key, v, v.length);
   };
-  cavesKit.guard!.draw({ out: [], r, s, lod: 1, k: 0, rigid } as unknown as Dress, 0);
+  guardsKit.guard!.draw({ out: [], r, s, lod: 1, k: 0, rigid } as unknown as Dress, 0);
   scratch(v => {
     skin(v, body(0, 0), s, palette([1, 1, 1], undefined, undefined, true));
     put('body', v.a, v.length);

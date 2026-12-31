@@ -280,7 +280,7 @@ export type Decor = {
    * time `now` (s) and hands the stones, which cast shadows, as pieces of the store; then `glows`
    * appends what glows.
    */
-  /** The pass of what glows and is seen through over the finished scene (guards/laser/), which the caves' chunk brings, made with the renderer. */
+  /** The pass of what glows and is seen through over the finished scene (guards/laser/), which the guards' chunk brings, and with their chief's the caves' (guards/energy.ts), made with the renderer. */
   lasers?: (
     gl: WebGL2RenderingContext,
     world: World,

@@ -9,7 +9,7 @@ import { hunterPose } from './animation';
 import { JOINT as J, solve } from '../rig';
 import type { Pose } from '../rig';
 import { animate } from '../soldier/animate';
-import { brandish } from '../soldier/carry';
+import { brandish } from '../soldier/brandish';
 import { createRunner } from '../soldier/runner';
 import { soldier } from '../soldier/draw';
 import { stance } from '../soldier/stance';

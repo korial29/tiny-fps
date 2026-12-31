@@ -33,17 +33,15 @@ export interface Buffers {
   upload: (v: Verts) => void;
 }
 
+/** Whether a boss is fought on the map `def`: his fight's frames are the heaviest (BOSS_TAIL). */
+export const fought = (def: Pick<WorldDef, 'den' | 'yard' | 'altar' | 'scenery'>): boolean =>
+  !!(def.den || def.yard || def.altar) || def.scenery === 'palace';
+
 /** Bytes each of the frame's buffers starts with on the map `def`. */
 export const tailOf = (
   def: Pick<WorldDef, 'den' | 'yard' | 'altar' | 'caves' | 'scenery'>,
 ): number =>
-  def.caves
-    ? CAVES_TAIL
-    : def.den || def.yard || def.altar
-      ? BOSS_TAIL
-      : def.scenery === 'beach'
-        ? BEACH_TAIL
-        : TAIL;
+  def.caves ? CAVES_TAIL : fought(def) ? BOSS_TAIL : def.scenery === 'beach' ? BEACH_TAIL : TAIL;
 
 /** `start`: bytes the frame's vertices have room for from the start (tailOf()). */
 export const createBuffers = (

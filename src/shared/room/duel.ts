@@ -41,7 +41,7 @@ import { platesOf, vestsOf } from '../world';
 import { thrownDown } from './boss/execute';
 import { FREE } from './shared';
 import type { Player } from './shared';
-import { served } from './supply';
+import { served, spares } from './supply';
 import type { Room } from '../room';
 
 /** Saber locks, health packs and the use key. */
@@ -134,7 +134,8 @@ export const duelling = {
    * ARMOR_BACK s. A health pack goes to a hurt player standing at it, an ammo pack to one
    * with the gun short of AMMO_MAX or the laser rifle short of RIFLE_MAX (RIFLE_CLIP more rounds), a rail cell to one with the rail gun and less than
    * RAIL_MAX of lightning, an armour to one short of ARMOR_MAX. In a tactics match to a hero played by
-   * hand alone (served()). All change the state between two inputs, like a hit: the snapshot
+   * hand alone (served()). The Dictator's guards leave the health packs, the vests and the
+   * double damages where they are (spares()). All change the state between two inputs, like a hit: the snapshot
    * carries the result and the predictor replays its unacked inputs on it.
    */
   heal(this: Room, players: Player[]): void {
@@ -185,6 +186,7 @@ export const duelling = {
           served(this, o) &&
           // Nothing gives the Dictator health nor armour.
           o.info.id !== this.ctf.boss?.boss &&
+          !((kind == 0 || kind == 3 || kind == 4) && spares(this, o)) &&
           within(o.state, at, PACK_R) &&
           wants(o),
       );

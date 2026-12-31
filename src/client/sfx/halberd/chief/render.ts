@@ -7,6 +7,7 @@ import type { Current } from '../current';
 import { BLADE_FLIES, BURST, CUT, CUT_WIND, RETURN } from './crescent';
 import { LOOP, LOOPS, PEAK } from './curves';
 import { COMES, RING_RUNS, SLAM_BLOW, SLAM_LEAP, SLAM_WIND } from './slam';
+import { fold } from './fold';
 import { VANISH } from './vanish';
 import { PASS, WHIRL_HIT, WHIRL_OFF, WHIRL_RUNS, WHIRL_WIND, WINDED } from './whirl';
 
@@ -24,7 +25,6 @@ const ONCE: Record<number, Current> = {
   [SOUND.CHIEF_WHIRL_OFF]: WHIRL_OFF,
   [SOUND.CHIEF_WINDED]: WINDED,
   [SOUND.CHIEF_COMES]: COMES,
-  [SOUND.CHIEF_VANISH]: VANISH,
 };
 const HELD: Record<number, Current> = {
   [SOUND.CHIEF_RING]: RING_RUNS,
@@ -32,8 +32,13 @@ const HELD: Record<number, Current> = {
   [SOUND.CHIEF_WHIRL]: WHIRL_RUNS,
 };
 
-export const CHIEF_SOUNDS = [ONCE, HELD].flatMap(o => Object.keys(o).map(Number));
+export const CHIEF_SOUNDS = [
+  ...[ONCE, HELD].flatMap(o => Object.keys(o).map(Number)),
+  SOUND.CHIEF_VANISH,
+];
 export const chiefSamples = (id: number): Float32Array =>
-  HELD[id]
-    ? seam(current(HELD[id], id * 9, LOOP), Math.round(LOOPS.seam * RATE))
-    : current(ONCE[id], id * 9, PEAK);
+  id === SOUND.CHIEF_VANISH
+    ? fold(VANISH, id * 9, PEAK)
+    : HELD[id]
+      ? seam(current(HELD[id], id * 9, LOOP), Math.round(LOOPS.seam * RATE))
+      : current(ONCE[id], id * 9, PEAK);

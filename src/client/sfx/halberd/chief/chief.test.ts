@@ -15,12 +15,12 @@ import type { Audio, Clip } from '../../audio';
 import { bandpass } from '../../bandpass';
 import { SOUND } from '../../sounds';
 import { RATE } from '../../synth';
-import { current } from '../current';
 import { CHIEF_IDS } from './ids';
 import { createChief, PASSES } from './index';
 import { LATE, LEAD } from './mix';
 import { CHIEF_SOUNDS, chiefSamples } from './render';
-import { DRAWN_IN, GATHERS, TORN_AWAY } from './vanish';
+import { fold } from './fold';
+import { BEAM, GATHERS, IMPLOSION, PARTICLES } from './vanish';
 
 /** What he swings and thrusts with, his men's own. */
 const HIS = [SOUND.HALBERD_WIND_SWING_A, SOUND.HALBERD_THRUST_A, SOUND.HALBERD_HIT_A];
@@ -84,25 +84,51 @@ describe("the chief's sounds", () => {
     }
   });
 
-  it('take him away in one low, dry blow, a second gathered before it, in either reading', () => {
-    for (const v of [DRAWN_IN, TORN_AWAY]) {
-      const s = current(v, 1, 0.95);
+  it('fold him away: a field that climbs, one deep fall, next to nothing, a glitter, all of it clean', () => {
+    for (const f of [IMPLOSION, BEAM, PARTICLES]) {
+      const s = fold(f, 1, 0.95);
       const over = (a: number, b: number) =>
         rms(s.subarray((GATHERS + a) * RATE, (GATHERS + b) * RATE));
-      // It climbs, holds its breath, falls, and is all but over 1.2 s later.
-      expect(over(-0.3, -0.05)).toBeGreaterThan(1.5 * over(-0.9, -0.5));
-      expect(over(-0.02, -0.002)).toBeLessThan(0.15 * over(0, 0.15));
-      expect(over(0, 0.15)).toBeGreaterThan(2 * over(-0.3, -0.05));
-      expect(over(0.8, 1.2)).toBeLessThan(0.3 * over(0, 0.15));
+      expect(over(-0.25, 0)).toBeGreaterThan(2 * over(-0.9, -0.5));
+      expect(over(0, 0.3)).toBeGreaterThan(3 * over(-0.25, 0));
+      // The hush, the glitter over it, and it is gone.
+      const hush = Math.min(...[0.4, 0.45, 0.5, 0.55, 0.6, 0.65].map(t => over(t, t + 0.05)));
+      expect(hush).toBeLessThan(0.08 * over(0, 0.3));
+      expect(Math.max(over(0.6, 0.7), over(0.75, 0.85))).toBeGreaterThan(1.5 * hush);
       expect(s.length / RATE).toBeLessThan(GATHERS + 2);
-      // Heavy, and nothing that whines.
+      // The weight in the lows, nothing that whines (the user, 2026-12-31).
       const at = (hz: number) => {
         const pass = bandpass(RATE);
-        return rms(s.map(x => pass(x, hz, 1.4)));
+        return rms(s.map(v => pass(v, hz, 1.4)));
       };
-      expect(at(120)).toBeGreaterThan(2 * at(1000));
-      expect(at(6000)).toBeLessThan(0.2 * at(120));
+      expect(at(120)).toBeGreaterThan(2 * at(2000));
+      expect(at(7000)).toBeLessThan(0.15 * at(120));
     }
+    // No harmonic of its own making but the glue's, 0.3 % (7 to 9 % by the shaper of the takes he turned down).
+    const pure = fold(
+      {
+        tones: [
+          {
+            hz: [[0, 441]],
+            parts: [1],
+            vol: [
+              [0, 1],
+              [0.5, 1],
+            ],
+          },
+        ],
+        glue: 0.2,
+      },
+      1,
+      0.95,
+    ).subarray(4410, 17640);
+    const holds = (hz: number) => {
+      const [c, d] = [Math.cos, Math.sin].map(w =>
+        pure.reduce((m, v, i) => m + v * w((2 * Math.PI * hz * i) / RATE), 0),
+      );
+      return Math.hypot(c, d);
+    };
+    expect(holds(882) + holds(1323)).toBeLessThan(0.005 * holds(441));
   });
 
   it('are made as the match loads, none slow enough to be felt', () => {

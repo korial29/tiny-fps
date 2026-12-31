@@ -4,7 +4,8 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { BROOD_HP, CAVES_DOWN, GUARD, chiefKit } from '../caves/data';
+import { BROOD_HP, CAVES_DOWN, chiefKit } from '../caves/data';
+import { guardKit } from '../halberd/guard';
 import { classOf } from '../rank';
 import { whirling } from './caves/ward';
 import { playerKit } from '../caves/kit';
@@ -204,6 +205,7 @@ export const waving = {
   /**
    * A survival xeno's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave; a
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
+   * One of the Dictator's guards has his own in the caves and in the palace (halberd/guard.ts).
    */
   fierce(this: Room, p: Player): Kit {
     // A ranked room's (conquest) at the player's rank: its health and weapons (rank/); the caves' own (caves/kit.ts).
@@ -214,11 +216,13 @@ export const waving = {
       p.info.perks,
       p.info.trait,
     );
-    if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
+    const guard = isGuard(p.info);
+    if (!p.bot || (!guard && (p.info.team !== XENOS || !isSurvival(this.rules)))) {
       return kit;
     }
-    // The guards' health is by the class they are met with (caves/data.ts).
-    const his = isGuard(p.info) ? classOf(this.kit(this.humans()[0] ?? p)) : '';
+    // The guards' health is by the class they are met with (caves/data.ts): the first person's.
+    const [man] = guard ? this.humans() : [];
+    const his = man ? classOf(this.kit(man)) : 'marine';
     const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}:${p.info.chief}:${whirling(this, p)}:${his}`;
     let out = paced.get(key);
     if (!out) {
@@ -227,18 +231,10 @@ export const waving = {
         ? zombieKit(KITS[ROLE.XENO])
         : isCrawler(p.info)
           ? crawlerKit(kit, f)
-          : isGuard(p.info)
-            ? // The halberd is all he has: no weapon of his rank's, none off a rack.
-              {
-                ...kit,
-                ...{
-                  hp: GUARD.hp[his || 'marine'],
-                  rank: undefined,
-                  katana: true,
-                  halberd: true,
-                  racks: false,
-                },
-                ...(p.info.chief ? chiefKit(kit, his || 'marine', whirling(this, p)) : {}),
+          : guard
+            ? {
+                ...guardKit(kit, his),
+                ...(p.info.chief ? chiefKit(kit, his, whirling(this, p)) : {}),
               }
             : {
                 ...kit,

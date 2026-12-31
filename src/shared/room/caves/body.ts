@@ -4,6 +4,7 @@ import { Stalk } from '../../bot/caves/stalk';
 import { AT_ONCE, BROOD_UP, CAVES_SKILL, GUARD, SQUAD } from '../../caves/data';
 import type { Ambush, Lair } from '../../caves/types';
 import { TICK_HZ } from '../../constants/core';
+import { GUARD_INFO } from '../../halberd/guard';
 import { classOf } from '../../rank';
 import { respawn } from '../../physics';
 import type { Room } from '../../room';
@@ -72,8 +73,7 @@ export const enter = (
     Object.assign(p.info, { name: ZOMBIE_NAME, kind: KIND.ZOMBIE, color: NEUTRAL_COLOR });
   }
   if (kind === 'guard') {
-    const { role, name } = GUARD;
-    Object.assign(p.info, { role, name, kind: KIND.GUARD, color: NEUTRAL_COLOR });
+    Object.assign(p.info, { ...GUARD_INFO, name: GUARD.name, color: NEUTRAL_COLOR });
     if (chief) {
       p.info.chief = true;
     }

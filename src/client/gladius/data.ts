@@ -136,20 +136,29 @@ export const EMITTER = {
  * the ties between the two outer ones, and the least share of what is behind that its fill hides.
  */
 export const SHIELD = {
-  r: 0.425,
+  // A buckler, small and dense, raised to parry (the user, 2026-12-31: "plus opaque et moins grand", "un mini bouclier").
+  r: 0.21,
   off: 0.006,
-  dish: 0.03,
+  dish: 0.022,
   from: 0.02,
   cord: 0.0042,
-  band: 0.013,
-  circles: [
-    [0.7, 0.0032, 0.18],
-    [0.3, 0.0026, 0.4],
-  ],
-  ties: { n: 12, half: 0.0016, from: 0.7, to: 0.965 },
-  fill: { rgb: [0.03, 1.1], hides: 0.12 },
+  band: 0.012,
+  circles: [[0.64, 0.0028, 0.18]],
+  ties: { n: 8, half: 0.0018, from: 0.64, to: 0.94 },
+  /**
+   * The fill, a panel between each two ties, `gap` metres apart: its red and blue at the middle and at the rim, how much it hides.
+   * Over 0.2 the pixel mode draws it whole (SMOKE_BODY, render/pixel/data.ts), so a window is left round the bracelet, `from` this
+   * share of the radius; to the wearer's own eyes the panels start at the circle, and he sees the foe through the middle.
+   */
+  fill: {
+    middle: [0.09, 0.8],
+    rim: [0.5, 1.9],
+    hides: 0.6,
+    gap: 0.005,
+    from: 0.38,
+  },
   /** What a line's half width is at least, a metre of distance, or it broke into dots far off; and never over this. */
-  least: [0.0009, 0.013],
+  least: [0.0009, 0.009],
   /** Sides round, far, near and close; and round the cord. */
   sides: [24, 48, 72],
   round: [3, 4, 6],

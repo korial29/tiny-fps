@@ -7,6 +7,7 @@ import type { Quat } from '../rig';
 import type { Lod } from '../shape/cache';
 import { grid } from '../shape/grid';
 import type { Out } from '../verts';
+import { lerp } from '../shape/vec';
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
 import { lensAt } from './bracelet';
@@ -21,7 +22,9 @@ export const circleAt = (i: number, open: number) => {
   return S.from + (share * S.r - S.from) * clamp((open - wait) / (1 - wait));
 };
 
-/** The shield `open` of the way, 0 to 1, its lines wide enough to hold together `away` metres off; nothing at 0. */
+/**
+ * The shield `open` of the way, 0 to 1, its lines wide enough to hold together `away` metres off; `away` 0 is
+ * the wearer's own eyes, who sees through its middle. Nothing at `open` 0. */
 export const shield = (lod: Lod, open: number, away = 0): number[] => {
   const out: number[] = [];
   if (open <= 0) {
@@ -87,15 +90,27 @@ export const shield = (lod: Lod, open: number, away = 0): number[] => {
       );
     }
   }
-  // The fill, in the smoke's see-through material (layer -3: its red and its blue, how much it hides between them).
-  const [red, blue] = S.fill.rgb;
-  grid(
-    out,
-    2,
-    n,
-    (i, j) => [at(((R - wide) * i) / 2, turnOf(j)), [0, 0, -1], [red, S.fill.hides, blue]],
-    -3,
-  );
+  // The panels, in the smoke's see-through material (layer -3: its red and its blue, how much it hides between them).
+  const { middle, rim, hides, gap, from: window } = S.fill;
+  const inner = away > 0 ? R * window : circleAt(0, open);
+  const outer = R - wide;
+  const across = n / ties;
+  for (let k = 0; k < ties && outer > inner; k++) {
+    grid(
+      out,
+      2,
+      across,
+      (i, j) => {
+        const r = lerp(inner, outer, i / 2);
+        const t = r / R;
+        const spare = gap / 2 / Math.max(r, gap);
+        const a = ((k + 0.5) * TAU) / ties + lerp(spare, TAU / ties - spare, j / across);
+        const [red, blue] = [0, 1].map(c => lerp(middle[c], rim[c], t * t));
+        return [at(r, a), [0, 0, -1], [red, hides, blue]];
+      },
+      -3,
+    );
+  }
   return out;
 };
 
@@ -106,7 +121,7 @@ export const shieldAxes = (q: Quat): Vec3[] => [
   turn(q, [-1, 0, 0]),
 ];
 
-/** Appends the shield of the bracelet worn `over` a plate or a sleeve on the left wrist at `pos`, the forearm turned `q`, seen from `away` metres. */
+/** Appends the shield of the bracelet worn `over` a plate or a sleeve on the left wrist at `pos`, the forearm turned `q`, seen from `away` metres (0: his own eyes). */
 export const raisedShield = (
   out: Out,
   pos: Vec3,

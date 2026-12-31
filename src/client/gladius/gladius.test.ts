@@ -39,9 +39,9 @@ describe.each(LODS)('at the level of detail %i', lod => {
     expect(back - front).toBeLessThan(0.2);
   });
 
-  it('has a shield of 0.85 m across', () => {
+  it('has a buckler of 0.42 m across', () => {
     const [lo, hi] = axis(shield(lod, 1), 0);
-    expect(Math.abs(hi - lo - 0.85)).toBeLessThan(0.025);
+    expect(Math.abs(hi - lo - 0.42)).toBeLessThan(0.02);
   });
 
   it('leaves no light once they are in, but the ring of the bracelet', () => {
@@ -88,11 +88,10 @@ describe('deploying', () => {
       const r = rimAt(o);
       expect(r).toBeGreaterThan(last);
       expect(circleAt(0, o)).toBeLessThan(r);
-      expect(circleAt(1, o)).toBeLessThanOrEqual(circleAt(0, o));
       last = r;
     }
     expect(rimAt(0)).toBe(SHIELD.from);
-    expect(rimAt(1)).toBeCloseTo(0.425, 9);
+    expect(rimAt(1)).toBeCloseTo(0.21, 9);
   });
 });
 

@@ -125,22 +125,24 @@ export const LOUD: Record<number, number> = {
   [SOUND.CHIEF_WINDED]: 4,
   [SOUND.CHIEF_COMES]: 4,
   [SOUND.CAVES_ROCKFALL]: 10,
-  // The marine's sabre and shield (2026-12-31), each about what the katana's of the same use is heard at (A-weighted), its cuts
-  // as they are. The shield opens and folds with each guard: under them all. The hum: far under everything.
-  [SOUND.SABRE_OUT]: -4,
+  // The marine's sabre and shield (2026-12-31), low and heavy, each about what the katana's of the same use is heard at (A-weighted),
+  // its cuts as they are. The shield opens and folds with each guard: under them all. The hum: far under everything.
+  [SOUND.SABRE_OUT]: -3,
   [SOUND.SABRE_AWAY]: -4,
-  [SOUND.SABRE_FLESH_A]: 4,
-  [SOUND.SABRE_FLESH_B]: 4,
-  [SOUND.SABRE_WALL_A]: 2,
-  [SOUND.SABRE_WALL_B]: 2,
+  [SOUND.SABRE_FLESH_A]: 3,
+  [SOUND.SABRE_FLESH_B]: 3,
+  [SOUND.SABRE_WALL_A]: -1,
+  [SOUND.SABRE_WALL_B]: -1,
   [SOUND.SABRE_SHIELD_OPEN]: -7,
   [SOUND.SABRE_SHIELD_FOLD]: -8,
-  [SOUND.SABRE_BLOCK_A]: 2,
-  [SOUND.SABRE_BLOCK_B]: 2,
-  [SOUND.SABRE_PARRY]: -2,
-  [SOUND.SABRE_STOP_A]: 2,
-  [SOUND.SABRE_STOP_B]: 2,
-  [SOUND.SABRE_HUM]: -14,
+  [SOUND.SABRE_BLOCK_A]: 1,
+  [SOUND.SABRE_BLOCK_B]: 1,
+  [SOUND.SABRE_PARRY]: -1,
+  [SOUND.SABRE_STOP_A]: -2,
+  [SOUND.SABRE_STOP_B]: -2,
+  [SOUND.SABRE_BACK_A]: -2,
+  [SOUND.SABRE_BACK_B]: -2,
+  [SOUND.SABRE_HUM]: -18,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +

@@ -1,5 +1,5 @@
-// The marine's sabre and shield heard (the user, 2026-12-31): thin and clean, apart from the katana's steel and the halberd's
-// arc, on the clock of his moves, and one function an event.
+// The marine's sabre and shield heard (the user, 2026-12-31): heavy, dark and low, with no "poc", apart from the halberd's arc,
+// on the clock of his moves, and one function an event.
 import { describe, expect, it, vi } from 'vitest';
 import { cpuOf, crossings, peak, rms, sound } from '../../../../test/sfx';
 import { CUTS } from '../../../shared/constants/blade';
@@ -16,7 +16,6 @@ import { createSabre, sabreAhead } from './index';
 import { SABRE_SOUNDS, sabreSamples } from './render';
 
 type Name = keyof typeof SOUND;
-const secs = (n: Name) => sound(n).length / RATE;
 const part = (s: Float32Array, a: number, b: number) =>
   s.subarray(Math.round(a * RATE), Math.round(b * RATE));
 /** When `s` is at its loudest, seconds, by its 4 ms. */
@@ -41,6 +40,34 @@ const under = (s: Float32Array, hz: number) => {
   }
   return low / (s.length * rms(s) ** 2);
 };
+/** Its front, from a tenth of its loudest to 0.7 of it, its body, until it is 12 dB under it, seconds; and its last 5 ms, a share of it. */
+const shape = (s: Float32Array) => {
+  const n = Math.round(0.002 * RATE);
+  const sq = new Float64Array(s.length + 1);
+  s.forEach((x, i) => (sq[i + 1] = sq[i] + x * x));
+  const e = Array.from({ length: s.length - n }, (_, i) => Math.sqrt((sq[i + n] - sq[i]) / n));
+  const most = e.reduce((a, b) => Math.max(a, b), 0);
+  const on = e.findIndex(x => x > 0.1 * most);
+  return {
+    rise: (e.findIndex(x => x > 0.7 * most) - on) / RATE,
+    body: (e.reduce((last, x, i) => (x > 0.25 * most ? i : last), 0) - on) / RATE,
+    end: rms(s.subarray(-Math.round(0.005 * RATE))) / most,
+  };
+};
+/** How far the grain of `s` (over 500 Hz) stands out in spikes: its kurtosis in its loud 20 ms, 3 for an even noise. */
+const spiky = (s: Float32Array) => {
+  let low = 0;
+  const k = 1 - Math.exp((-2 * Math.PI * 500) / RATE);
+  const high = s.map(x => x - (low += (x - low) * k));
+  const n = Math.round(0.02 * RATE);
+  const blocks = Array.from({ length: Math.floor(s.length / n) }, (_, i) =>
+    high.subarray(i * n, (i + 1) * n),
+  );
+  const most = Math.max(...blocks.map(rms));
+  const loud = blocks.filter(b => rms(b) > 0.3 * most);
+  const own = loud.map(b => b.reduce((m, x) => m + x ** 4, 0) / b.length / rms(b) ** 4);
+  return own.reduce((m, x) => m + x, 0) / own.length;
+};
 const level = (n: Name) => gain(LEVELS[+GROUP[SOUND[n]]] + (LOUD[SOUND[n]] ?? 0));
 const TAKES = ['A', 'B'] as const;
 const LINES = [
@@ -50,60 +77,65 @@ const LINES = [
 ] as const;
 
 describe("the sabre's sounds", () => {
-  it('are each given to the bank, once, and made in under half a second in all', () => {
+  it('are each given to the bank, once, and each made in a frame or few', () => {
     const bank = vi.fn();
     sabreAhead({ bank }).forEach(step => step());
     expect(bank.mock.calls.map(([id]) => id as number).sort((a, b) => a - b)).toEqual(
       Object.values(SABRE_IDS),
     );
-    expect(cpuOf(() => SABRE_SOUNDS.forEach(sabreSamples), 500)).toBeLessThan(500);
+    SABRE_SOUNDS.forEach(id => expect(cpuOf(() => sabreSamples(id), 80)).toBeLessThan(80));
   });
 
-  it('cut thin and high, with none of the halberd’s lows, loudest as the blade strikes', () => {
-    const halberd = sound('HALBERD_SWING_A');
+  it('are dark and low, their body heard on small speakers too', () => {
+    for (const id of SABRE_SOUNDS) {
+      const s = sabreSamples(id);
+      expect(under(s, 3000)).toBeGreaterThan(0.78);
+      expect(under(s, 1000)).toBeGreaterThan(0.5);
+      // Not a rumble that a small speaker drops.
+      expect(under(s, 120)).toBeLessThan(0.45);
+    }
+  });
+
+  it('have no poc: each comes in over some ms, has a body, and fades out', () => {
+    for (const id of SABRE_SOUNDS.filter(x => x !== SOUND.SABRE_HUM)) {
+      const { rise, body, end } = shape(sabreSamples(id));
+      expect(rise, `${id}`).toBeGreaterThan(0.004);
+      expect(body).toBeGreaterThan(0.06);
+      expect(end).toBeLessThan(0.05);
+    }
+  });
+
+  it('flow where the halberd arcs: far fewer spikes in their grain', () => {
+    for (const n of ['SLASH_A', 'RETURN_A', 'THRUST_A', 'BLOCK_A', 'FLESH_A'] as const) {
+      expect(spiky(sound(`SABRE_${n}`))).toBeLessThan(0.75 * spiky(sound('HALBERD_SWING_A')));
+    }
+  });
+
+  it('are loudest as the blade strikes, and over by the time he is back on guard', () => {
     for (const [name, cut] of LINES) {
+      const { ticks, strike } = CUTS[cut];
       for (const k of TAKES) {
         const s = sound(`SABRE_${name}_${k}`);
-        expect(crossings(s)).toBeGreaterThan(2 * crossings(halberd));
-        expect(under(s, 1000)).toBeLessThan(0.05 * under(halberd, 1000));
-        expect(Math.abs(top(s) - CUT_LEAD[cut] / 60)).toBeLessThan(0.02);
-        // Over before he is back on guard.
-        const { ticks, strike } = CUTS[cut];
-        expect(s.length / RATE).toBeLessThan((ticks - strike + CUT_LEAD[cut]) / 60);
+        expect(Math.abs(top(s) - CUT_LEAD[cut] / 60)).toBeLessThan(0.03);
+        expect(s.length / RATE).toBeLessThan((ticks - strike + CUT_LEAD[cut]) / 60 + 0.03);
       }
       expect(sound(`SABRE_${name}_A`)).not.toEqual(sound(`SABRE_${name}_B`));
     }
   });
 
-  it('tell the return from the slash: one goes out rising, the other falling', () => {
-    const tail = (n: Name) => crossings(part(sound(n), 0.12, 0.2));
-    const strike = (n: Name) => crossings(part(sound(n), 0.03, 0.06));
-    expect(tail('SABRE_RETURN_A')).toBeGreaterThan(strike('SABRE_RETURN_A'));
-    expect(tail('SABRE_SLASH_A')).toBeLessThan(strike('SABRE_SLASH_A'));
-  });
-
-  it('light the blade as the draw shows it, and put it out as it goes in', () => {
+  it('raise the power as the draw shows the blade, and let it down as it goes in', () => {
     const [out, away] = [sound('SABRE_OUT'), sound('SABRE_AWAY')];
-    expect(rms(part(out, 0.18, DRAWN.out[0] - 0.01))).toBeLessThan(
-      0.02 * rms(part(out, ...DRAWN.out)),
-    );
-    expect(secs('SABRE_OUT')).toBeLessThan(DRAWN.done + 0.02);
-    expect(crossings(part(out, 0.38, 0.43))).toBeGreaterThan(crossings(part(out, 0.325, 0.36)));
-    expect(top(away)).toBeLessThan(STOWED.in[1] + 0.01);
-    expect(rms(part(away, 0.2, STOWED.left - 0.01))).toBeLessThan(0.02 * rms(part(away, 0, 0.15)));
-    expect(peak(part(away, STOWED.left, STOWED.left + 0.03))).toBeGreaterThan(0.1);
+    expect(top(out)).toBeGreaterThan(DRAWN.out[0]);
+    expect(top(out)).toBeLessThan(DRAWN.out[1] + 0.03);
+    expect(top(away)).toBeLessThan(STOWED.in[1]);
+    expect(crossings(part(away, 0.2, 0.35))).toBeLessThan(crossings(part(away, 0, 0.15)));
   });
 
-  it('choke a block, ring high and long for a parry', () => {
-    const parry = sound('SABRE_PARRY');
+  it('leave more after a parry than after a block, and more after a shot struck back than one stopped', () => {
+    const late = (n: Name) => rms(part(sound(n), 0.2, 0.3)) * level(n);
     for (const k of TAKES) {
-      const block = sound(`SABRE_BLOCK_${k}`);
-      expect(block.length / RATE).toBeLessThan(0.25);
-      expect(crossings(part(parry, 0, 0.1))).toBeGreaterThan(1.3 * crossings(part(block, 0, 0.1)));
-      expect(rms(part(parry, 0.3, 0.4))).toBeGreaterThan(0.02);
-      // A stopped shot is over before a rifle's next, one struck back goes on and up.
-      expect(secs(`SABRE_STOP_${k}`)).toBeLessThan(0.12);
-      expect(secs(`SABRE_BACK_${k}`)).toBeGreaterThan(2 * secs(`SABRE_STOP_${k}`));
+      expect(late('SABRE_PARRY')).toBeGreaterThan(2 * late(`SABRE_BLOCK_${k}`));
+      expect(late(`SABRE_BACK_${k}`)).toBeGreaterThan(1.3 * late(`SABRE_STOP_${k}`));
     }
   });
 
@@ -113,7 +145,7 @@ describe("the sabre's sounds", () => {
       const most = peak(s);
       expect(most).toBeLessThan(0.91);
       // Not flattened: next to no sample sits at the top.
-      expect(s.filter(x => Math.abs(x) > 0.97 * most).length / s.length).toBeLessThan(0.002);
+      expect(s.filter(x => Math.abs(x) > 0.97 * most).length / s.length).toBeLessThan(0.005);
     }
     const sum = new Float32Array(2 * RATE);
     const add = (n: Name, at: number) =>

@@ -8,7 +8,7 @@ import { DEEP, HEAVY, OTHERS, STRAY, SWINGS } from './data';
 import { SABRE_SOUNDS, sabreSamples } from './render';
 
 export interface Sabre {
-  /** The sabre taken in hand, as its draw starts: the blade's light comes 0.3 s in, with the draw's own. What cuts it short. */
+  /** The sabre taken in hand, as its draw starts: its power is at its top 0.4 s in, with the draw's own blade. What cuts it short. */
   drawn(at?: Vec3): (() => void) | undefined;
   /** Put away, as that starts. */
   stowed(at?: Vec3): (() => void) | undefined;

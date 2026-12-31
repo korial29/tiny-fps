@@ -81,13 +81,14 @@ export const SEEN = { close: 7, near: 24, far: 90 };
 /**
  * He shouts over the storm and the engine (the user, 2026-12-31): a breath before each phrase, seconds, that lifts his chest and his
  * shoulders, then the chest thrown forward, the chin up, spent toward the phrase's end. Degrees but `on`, metres ahead; `beat` is
- * his head's on each syllable he leans on. `by`: how much of it each temper shows.
+ * his head's on each syllable he leans on. The chin gives little: he speaks to his troops, not to the sky (the user, 2026-12-31).
+ * `by`: how much of it each temper shows.
  */
 export const SHOUT = {
   ...{ breath: 0.46, spent: 0.4 },
-  in: { chest: -7, spine: -3.5, shoulders: 7, chin: 6, on: -0.015 },
-  out: { hips: 4, spine: 5, chest: 2.5, shoulders: 3, chin: 11, on: 0.045 },
-  beat: { chin: 4.5, chest: 2.2 },
+  in: { chest: -7, spine: -3.5, shoulders: 7, chin: 2, on: -0.015 },
+  out: { hips: 4, spine: 5, chest: 2.5, shoulders: 3, chin: 3, on: 0.045 },
+  beat: { chin: 3, chest: 2.2 },
   by: { terran: 1, krigare: 1.3, hyoko: 0.65 },
 };
 /** His face: the jaw between the syllables and on them, in the breath, how far ahead of the sound, seconds, and between two blinks. */

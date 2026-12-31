@@ -171,3 +171,11 @@ it('replays the same, and no two players alike', () => {
   });
   expect(v[0]).not.toEqual(v[1]);
 });
+
+it('springs his shield open for a laser parried with his guard down, and shuts it', () => {
+  const lit: number[] = [];
+  own('gladdeflect', 0, ({ b }) => lit.push(b.shield));
+  expect(lit[29]).toBe(0);
+  expect(Math.max(...lit.slice(30, 42))).toBeGreaterThan(0.9);
+  expect(lit.at(-1)).toBe(0);
+});

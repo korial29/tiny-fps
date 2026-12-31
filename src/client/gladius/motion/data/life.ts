@@ -35,7 +35,9 @@ export const SPRING: Record<Part, number> = {
 /** The shield grows over this span of its arm's way up, and is gone by its start on the way down. */
 export const GROWS = [0.42, 0.97] as const;
 /** Seconds he keeps the guard up after a cut met. */
-export const KEPT = 0.34;
+export const KEPT = 0.26;
+/** Seconds ahead he sees a shot he is to turn aside with his guard down (the user, 2026-12-31: lasers too), where its coming is known. */
+export const SEES = 0.1;
 
 /** How far each part strays, still, and how often it changes its mind (Hz). */
 export const STRAY: Record<Part, readonly [number, number]> = {

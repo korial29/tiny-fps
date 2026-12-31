@@ -108,7 +108,7 @@ export const createBout = (id = 0, own = false, ready = false): Bout => ({
   curls: [L.FISTED[0], SEAT.curl],
 });
 
-/** A cut met by his shield, seen `late` seconds before it is drawn. */
+/** A cut or a laser met by his shield, up or not (it springs open), seen `late` seconds before it is drawn. */
 export const shielded = (b: Bout, how: Fend, late = 0): void => {
   [b.met, b.how] = [-late, how];
 };
@@ -259,7 +259,8 @@ export const boutOn = (b: Bout, p: PlayerState, dt: number): void => {
   b.feet += (Math.max(clamp(speed / L.PACED.feet), +!p.ground) - b.feet) * k;
   const now = acting(b, p, dt);
   const cutting = b.act === 'cut';
-  const up = b.taken && (guarding(p) || (b.met >= 0 && b.met < L.KEPT && !cutting && !p.stun));
+  const up =
+    b.taken && (guarding(p) || (b.met >= -L.SEES && b.met < L.KEPT && !cutting && !p.stun));
   (up ? L.RISE : L.FALL).forEach(([rate, z], i) => sway(b.up, 2 * i, +up, rate, dt, z));
 
   const was = b.v;

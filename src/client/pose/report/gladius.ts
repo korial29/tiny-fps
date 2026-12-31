@@ -92,6 +92,8 @@ export const GLADIUS_MOVES: Record<string, Move> = {
   gladguardside: goes(RIGHT, 0, 3, true),
   gladblock: stands(1.8, [[0, 1e4, GUARD]], undefined, [[40, 'block']]),
   gladparry: stands(1.6, [[20, 1e4, GUARD]], undefined, [[27, 'parry']]),
+  // A laser parried out of the ready stance, his guard down: the shield springs open and shut.
+  gladdeflect: stands(1.6, [], undefined, [[30, 'parry']]),
   gladslash: stands(1.4, [on(20, RIGHT)]),
   gladreturn: stands(1.4, [on(20, LEFT)]),
   gladthrust: stands(1.3, [on(20, FORWARD)]),

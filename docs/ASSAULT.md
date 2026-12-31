@@ -261,6 +261,17 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   within 10 m of the own player. The sounds
   (`sfx/shell/`) are synthesised as the other layers and banked by the chunk (`Audio.bank()`).
 
+## The storm heard (the user, 2026-12-31)
+
+`src/client/sfx/storm/`, a chunk loaded on this map alone (`play/match.ts`) in place of Landfall's calm surf, insects and gulls;
+numbers in `data.ts`.
+
+- Four loops of noise, 9, 7, 19 and 13 s: heavy rain (its hiss over 2 kHz, clear of the footsteps and the shells' whistle), its
+  drumming on a roof, the swell, a gusting wind. Five rays straight up, one a frame, say how much of a roof is over the eye: the
+  rain gives way to the drumming there, and under the water.
+- The thunder of each strike the sky shows (`src/client/weather/strikes.ts`), at its `heard` time and from its side: near ones
+  crack over their roll, far ones roll low. None before the player is in the game, none of those missed by a hidden tab.
+
 ## The bunkers and the laser machine guns
 
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.

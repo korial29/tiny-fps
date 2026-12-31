@@ -182,6 +182,13 @@ export const play = (
         ({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)),
       ),
     );
+    // Its storm heard: rain, wind, swell and thunder (sfx/storm/), rendered a piece at a time.
+    loads.wait(
+      import('../sfx/storm').then(({ createStorm }) => {
+        s.storm = createStorm(world, s.audio);
+        return new Promise<void>(r => stepwise(s.storm!.ahead(), r, () => !s.dead));
+      }),
+    );
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
   const predictor = createPredictor(world, { fog: toldMode() === 'tactics', map: key });
@@ -191,7 +198,8 @@ export const play = (
     songOf(key, lookMode()),
     voices ? undefined : [],
     undefined,
-    AIRS[key],
+    // No gulls nor calm surf over the landing: its storm (sfx/storm/).
+    world.def.assault ? undefined : AIRS[key],
   );
   // The night infiltration (the user, 2026-12-28): no music nor announcer over it, and its own sounds.
   const veil = world.def.fort && isAssassinationLook() ? veiled(sound) : undefined;
@@ -442,6 +450,7 @@ export const play = (
     guns: undefined,
     shells: undefined,
     wake: undefined,
+    storm: undefined,
     night: undefined,
     den,
     weak: world.weak && { spots: predictor.weak(), told: [] },

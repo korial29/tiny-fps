@@ -215,4 +215,6 @@ export const GROUP =
   // CHIEF_SLAM_WIND to CHIEF_COMES: their chief's.
   '2222222222222222' +
   // CAVES_ROCKFALL: with the world.
-  '3';
+  '3' +
+  // STORM_RAIN to STORM_FAR_C: the landing's storm, with the world.
+  '333333333333';

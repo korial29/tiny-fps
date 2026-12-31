@@ -8,7 +8,7 @@ import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { lifted } from './animate';
+import { lifted } from './lifted';
 import { ease } from './carry';
 import type { Runner } from './types';
 import {

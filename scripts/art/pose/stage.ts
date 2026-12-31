@@ -17,7 +17,7 @@ import type { Vec3 } from '../../../src/client/mesh';
 import { SKIRT } from '../../../src/client/hunter/data/animation';
 import { JOINT as J, PARENT, axis, mul, solve } from '../../../src/client/rig';
 import type { Pose, Quat } from '../../../src/client/rig';
-import { lifted } from '../../../src/client/soldier/animate';
+import { lifted } from '../../../src/client/soldier/lifted';
 import { soldier } from '../../../src/client/soldier/draw';
 import { createRunner } from '../../../src/client/soldier/runner';
 import { setBoss } from '../../../src/client/survival/look';

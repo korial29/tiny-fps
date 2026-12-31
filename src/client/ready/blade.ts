@@ -1,4 +1,4 @@
-// A blade's guard of one standing ready (soldier/carry.ts brandish()): alive, turned over now and
+// A blade's guard of one standing ready (soldier/brandish.ts brandish()): alive, turned over now and
 // then, dropped as he settles into his legs.
 import type { Runner } from '../soldier/types';
 import { CLAWS_FLEX, KATANA_READY, LAG, LIVE, NINJA } from './data';

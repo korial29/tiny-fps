@@ -308,12 +308,13 @@ export interface Dress {
     scale?: number,
     w?: boolean,
     thin?: boolean,
+    g?: boolean,
   ) => unknown;
   /** How far a bolt has burnt the body away (fried()). */
   k: number;
   color: number[];
   build: number;
-  picked?: Choice;
+  picked?: Look;
   ninja: boolean;
   xeno: boolean;
   isHunter: boolean;

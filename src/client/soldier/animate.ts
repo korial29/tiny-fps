@@ -7,33 +7,27 @@ import { KITS, ROLE } from '../../shared/kit';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
-import { reach } from '../body/reach';
-import { poleWithin } from '../body/wrist';
-import { dist, inv } from '../body/constants';
 import { cavesKit } from '../caves/kit';
 import { attackOn, poled } from '../guards/attack';
-import { hinged, rotate } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
 import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
-import { frame } from '../gait/maths';
 import { deckOf, onDeck, underfoot } from '../gait/deck';
 import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
-import { holdOf, kindOf, tiltOf } from '../gun/kinds';
+import { kindOf } from '../gun/kinds';
 import { flowing, progress } from '../katana/progress';
 import { wardOn } from '../katana/ward/state';
 import { oneArmed } from '../ragdoll/arm';
 import { ground, track } from '../ragdoll/limbs';
 import { FLAT_OPEN } from '../body/data/left-hand';
-import { add, mix, sub, unit } from '../mesh';
+import { mix } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
 import { locking } from '../duel/near';
-import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve, turn } from '../rig';
-import type { Pose } from '../rig';
+import { JOINT as J, RESTS, rest, skeletonOf } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
 import { clamp } from '../../shared/maths/clamp';
@@ -45,16 +39,9 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
+import { giant, goddess, hanging, machine } from './bosses';
 import { letFall } from './loose';
-import {
-  FLINCH,
-  FLINCH_UP,
-  HUNG,
-  JOLT_TURN,
-  HIP_POLE,
-  WRIST_BACK,
-  thrownBack,
-} from './data/animate';
+import { FLINCH, FLINCH_UP, JOLT_TURN, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
@@ -70,52 +57,8 @@ import { guarding, lowering, tightness } from '../ready/gun';
 import { stanceOf } from '../ready/stance';
 import { curlsOf } from '../dictator/laugh';
 import { ACT } from '../../shared/boss/data';
-import { jarlKit } from '../jarl/kit';
-import { holderOf, jarlOf, toldOf } from '../jarl/state';
-import { dreadKit } from '../dread/kit';
-import { dreadOf, toldOf as machineTold } from '../dread/state';
-import { kazeKit } from '../kaze/kit';
-import { kazeOf, toldOf as goddessTold } from '../kaze/state';
 import { haltOn, smite } from './halt';
 export { FLINCH } from './data/animate';
-
-/** The Jarl's fight on his runner `r`, `dt` seconds on (jarl/acts/): nothing for anyone else. */
-const giant = (r: Runner, p: PlayerState, dt: number): void => {
-  if (r.giant || jarlOf(p.id)) {
-    r.giant =
-      jarlOf(p.id) && toldOf()
-        ? jarlKit.on?.(r.giant, p, dt, { doom: r.doom, fist: r.fist, killer: r.with }, r.s)
-        : undefined;
-  }
-};
-
-/** The Dreadnought's fight on its runner `r`, `dt` seconds on (dread/acts/): nothing for anyone else. */
-const machine = (r: Runner, p: PlayerState, dt: number): void => {
-  if (r.machine || dreadOf(p.id)) {
-    r.machine =
-      dreadOf(p.id) && machineTold()
-        ? dreadKit.on?.(r.machine, p, dt, { doom: r.doom, killer: r.with })
-        : undefined;
-  }
-};
-
-/** Kazehime's fight on her runner `r`, `dt` seconds on (kaze/acts/): nothing for anyone else. */
-const goddess = (r: Runner, p: PlayerState, dt: number): void => {
-  if (r.goddess || kazeOf(p.id)) {
-    r.goddess = kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom) : undefined;
-  }
-};
-
-/** How much the Jarl's fist has of `r`, `dt` seconds on. */
-const hanging = (r: Runner, p: PlayerState, dt: number): void => {
-  const by = p.down ? undefined : holderOf(p.id);
-  if (by) {
-    r.hung = { by, w: Math.min(1, (r.hung?.w ?? 0) + dt / HUNG[0]) };
-  } else if (r.hung) {
-    const w = r.hung.w - dt / HUNG[1];
-    r.hung = w > 0 && !p.down ? { by: r.hung.by, w } : undefined;
-  }
-};
 
 export const animate = (
   book: Map<number, Runner>,
@@ -632,77 +575,4 @@ export const animate = (
       tracer?.gore?.([p.x, p.y + SPLASH_AT, p.z], SPLASH_DROPS, SPLASH_SPEED, undefined, true);
     }
   }
-};
-
-/** The pose with the right arm `k` of the way to holding the gun's grip at `grip`, its axes `ax` (aimed(), shouldered()). */
-export const lifted = (
-  pose: Pose,
-  s: ReturnType<typeof solve>,
-  [grip, ax]: [Vec3, Vec3[]],
-  k: number,
-  kind = 0,
-  /** The elbow keeps the side it hangs on as the arm starts up, and goes to the hold's with `k`. */
-  hung = false,
-  /** Where the elbow goes instead, as a way from the arm's line, and how much of the way to it. */
-  elbow?: [Vec3, number],
-): Pose => {
-  const rot = pose.rot.slice();
-  const q = { ...pose, rot };
-  // The grip's tilt and place in the hand, as the weapon's kind has them (tiltOf(), holdOf()).
-  const [tilt, [far, palm]] = [tiltOf(kind), holdOf(kind)];
-  const [uh, fh] = [ax[0], ax[2].map((v, i) => v * tilt[1] - ax[1][i] * tilt[0]) as Vec3];
-  const wrist = grip.map((v, i) => v - far * fh[i] + palm * uh[i]) as Vec3;
-  // The elbow out and down; at the hip (HIP_POLE) up and out over the flak shotgun's stock, and
-  // back behind the rocket launcher's grip, so the wrist stays within a man's bend.
-  const [back, down] = HIP_POLE[kind] ?? [0, 1];
-  const to = wrist.map((v, i) => s.pos[J.HAND_R][i] + (v - s.pos[J.HAND_R][i]) * k) as Vec3;
-  let pole: Vec3 = [uh[0] * 0.7 - back * fh[0], -down, uh[2] * 0.7 - back * fh[2]];
-  if (hung) {
-    const [a, b] = [s.pos[J.ARM_R], s.pos[J.HAND_R]];
-    const off = unit(sub(s.pos[J.FOREARM_R], mix(a, b, 0.5)));
-    pole = mix(off, pole, k);
-  }
-  if (elbow) {
-    pole = mix(unit(pole), elbow[0], elbow[1]);
-  }
-  let arm = s;
-  if (HIP_POLE[kind]) {
-    // At the hip the shoulder moves with a jump's or a stride's swing while the gun keeps its
-    // line: the elbow turns about the arm's reach so that the wrist stays within its side bend,
-    // and where no turn of it is enough the shoulder draws back or forward, whichever brings the
-    // wrist nearer its limit (neither when both fall further short).
-    const sh = s.pos[J.ARM_R];
-    const [l1, l2] = [dist(sh, s.pos[J.FOREARM_R]), dist(s.pos[J.FOREARM_R], s.pos[J.HAND_R])];
-    const [p0, short] = poleWithin(sh, to, uh, fh, pole, l1, l2);
-    pole = p0;
-    if (short > 0) {
-      // The shoulder turns on the collarbone about its upright: both ways tried where it goes.
-      const c = J.CLAVICLE_R;
-      const up = turn(s.rot[c], [0, 1, 0]);
-      const draw = Math.min(WRIST_BACK[0] * short, WRIST_BACK[1]);
-      let [best, way] = [short, 0];
-      for (const sd of [-1, 1]) {
-        const at = add(s.pos[c], rotate(sub(sh, s.pos[c]), mix([0, 0, 0], up, sd * draw)));
-        const [p1, s1] = poleWithin(at, to, uh, fh, p0, l1, l2);
-        if (s1 < best) {
-          [best, way, pole] = [s1, sd, p1];
-        }
-      }
-      if (way) {
-        // The arm carried round with it, as solve() would have it, for reach().
-        const w = axis(up, way * draw);
-        rot[c] = mul(rot[c], axis([0, 1, 0], way * draw));
-        arm = { pos: s.pos.slice(), rot: s.rot.slice() };
-        for (const j of [c, J.ARM_R, J.FOREARM_R, J.HAND_R]) {
-          arm.rot[j] = mul(w, s.rot[j]);
-          arm.pos[j] = add(s.pos[c], turn(w, sub(s.pos[j], s.pos[c])));
-        }
-      }
-    }
-  }
-  reach(q, arm, J.ARM_R, to, pole);
-  // Laid on its bend: from an arm swung the other way (a jump's), reach() leaves it wrung.
-  hinged(q, J.ARM_R, pole);
-  rot[J.HAND_R] = slerp(rot[J.HAND_R], mul(inv(solve(q).rot[J.FOREARM_R]), frame(uh, fh)), k);
-  return q;
 };

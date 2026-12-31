@@ -467,7 +467,7 @@ export const createNet = (
       };
       // The landing: his own side's leader, his words decoded before the round's first barge.
       if (world.def.assault) {
-        st.loads.wait(leads(st, audio, st.worn.role!));
+        st.loads.wait(leads(st, audio, st.worn.role!, own?.team ?? 0));
       }
       hud.wear(build, st.worn, offered(world.def, st.lock));
       // In a ranked room (conquest) his rank, as the host has it (the roster's): his health at most

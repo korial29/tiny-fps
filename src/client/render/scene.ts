@@ -1,4 +1,5 @@
 import type { LaneState } from '../../shared/assault/lanes';
+import type { LeaderScene } from '../assault/leader/draw';
 import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakState } from '../../shared/weak/state';
 import type { ServerText } from '../../shared/protocol/text';
@@ -242,6 +243,7 @@ export type Decor = {
     now: number,
     pieces?: Pieces,
     lanes?: readonly LaneState[],
+    leader?: LeaderScene,
   ) => void;
   /**
    * What tells who holds the map's works (the landing's bunkers' banners, beachhead/banners.ts),

@@ -1,5 +1,6 @@
 import { bruise, eyeHeight } from '../../../shared/physics';
 import { pointsOf } from '../../assault/objective';
+import { teamRgb } from '../../flag/flag';
 import { setLanding } from '../../gait/deck';
 import { PHASE, inside } from '../../../shared/station';
 import { XENOS } from '../../../shared/survival';
@@ -97,9 +98,18 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   const landing = predictor.landing(now);
   // The landing's clock, which tells the bodies riding a barge before they are posed (gait/deck.ts).
   setLanding(landing, s.match?.assault?.lanes);
-  const ctf =
-    s.match &&
-    ctfOf(
+  // The leader on the first barge, for who crosses with him, and his words (assault/leader/crew.ts).
+  const leader = s.crew?.frame(
+    landing,
+    s.match?.assault?.lanes,
+    me,
+    s.leader,
+    teamRgb(s.you.team),
+    eye,
+  );
+  const ctf = s.match && {
+    leader,
+    ...ctfOf(
       world,
       s.match,
       who,
@@ -111,7 +121,8 @@ export const ride = (s: Match, fr: Frame, now: number) => {
       predictor.lamps(now),
       s.weak,
       s.team,
-    );
+    ),
+  };
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();
   s.thud = hit.ev & EV.LAND && bruise(hit.fall) ? now : s.thud;

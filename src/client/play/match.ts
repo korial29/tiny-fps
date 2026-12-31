@@ -182,6 +182,12 @@ export const play = (
         ({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)),
       ),
     );
+    // Its first barge's leader, who sees and hears him (assault/leader/).
+    loads.wait(
+      import('../assault/leader/crew').then(
+        ({ createCrew }) => (s.crew = createCrew(world.def.assault!)),
+      ),
+    );
     // Its storm heard: rain, wind, swell and thunder (sfx/storm/), rendered a piece at a time.
     loads.wait(
       import('../sfx/storm').then(({ createStorm }) => {
@@ -454,6 +460,7 @@ export const play = (
     guns: undefined,
     shells: undefined,
     wake: undefined,
+    crew: undefined,
     storm: undefined,
     night: undefined,
     den,
@@ -588,6 +595,7 @@ export const play = (
         return;
       }
       s.dead = true;
+      s.crew?.stop();
       cancelAnimationFrame(s.raf);
       preview.clear();
       gauge?.destroy();

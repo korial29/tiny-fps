@@ -483,6 +483,17 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
   His face speaks it to its last word (`caves/cast/speech.ts`, keys in `speech.data.ts`): set on this recording, a new one needs them set again.
+- The scene `escape` (the user, 2026-12-31: beaten, he teleports away with a last word of defiance): "This is not over, convict. We will meet
+  again... soon.", the voice of his threat to the last number and as loud, said quicker, 3.79 s. `scripts/guard.py` has three readings
+  (`READINGS`; `READING` is the one written): C, the user's choice (2026-12-31), runs on, "not" and "will" stressed; A holds "soon" back,
+  B is short of breath. The sprite is `src/client/voice/guard/parting.ts`, loaded with the level.
+  - He vanishes to `CHIEF_VANISH` (`halberd/chief/vanish.ts`, rendered by `fold.ts`), no longer the halberds' torn current (the user,
+    2026-12-31: "less saturated, more science fiction"): a clean machine that folds space. A field gathers for a second (`GATHERS`), its
+    pitch and its pulse climbing, he falls in on himself in one deep drop of pitch, next to nothing, then a glitter that dies away. No shaper at
+    all: tones, air through a sweeping comb and grains, summed; the weight is the lows' and `glue`'s. No pitch stands still, so no hum, no
+    note, no tune. This smooth implosion is the user's choice of three (2026-12-31). Under "soon" it stays 10 dB below him from 300 Hz to 4 kHz.
+  - `escapePart({ line, vanish, at })` (`caves/escape.ts`) makes the scene's part of its moments: the sound starts `GATHERS` before
+    `vanish`, so that its blow is on the frame he is gone. Skipped, the scene takes both with it, as any other. Levels: `ESCAPES` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.

@@ -171,6 +171,32 @@ describe('the Dictator: phase 1, the throne', () => {
   );
 });
 
+describe('the Dictator: his guards and the pick-ups', () => {
+  it.each([
+    ['health pack', PALACE.packs![0], { hp: 2 }, 0],
+    ['double damage', PALACE.furies![0], { fury: 0 }, 4],
+  ] as const)('leave the %s to the players, even standing on it', (_, [x, y, z], hurt, kind) => {
+    const room = new Room({ mode: 'boss', map: PALACE_KEY, ranked: true }, PALACE);
+    join(room, 'h');
+    room.tick();
+    const { packs = [], ammo = [] } = PALACE;
+    // A ranked room's pick-ups: the packs, the ammo, then the double damage.
+    const k = kind ? packs.length + ammo.length : 0;
+    const guard = room.players().find(p => room.ctf.boss!.guards.includes(p.info.id))!;
+    const player = room.players().find(p => !p.bot)!;
+    const stand = (p: Player) => {
+      Object.assign(p.state, { x, y, z, vx: 0, vy: 0, vz: 0, ...hurt });
+      room.heal([p]);
+    };
+    stand(guard);
+    expect(guard.state).toMatchObject(hurt);
+    expect(room.gone[k]).toBe(0);
+    stand(player);
+    expect(room.gone[k]).toBeGreaterThan(0);
+    expect(kind ? player.state.fury : player.state.hp).toBeGreaterThan(2);
+  });
+});
+
 describe('the Dictator: his bars', () => {
   /** The fight at his duel, his rise over; red alone in the room but for one peer. */
   const saber = (rules: Partial<Rules> = {}) => {

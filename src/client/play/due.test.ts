@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { WAVE_TICKS } from '../../shared/assault';
 import { IDLE, freshLane } from '../../shared/assault/lanes';
-import type { AssaultState, PlayerState } from '../../shared/types';
+import type { AssaultState, SnapPlayer } from '../../shared/types';
 import { dueOf } from './due';
 
 const lane = (start: number, off: number) => ({ start, off, was: 0 });
 /** A snapshot at tick `t` with `down` attackers and one defender down. */
 const snap = (t: number, lanes: AssaultState['lanes'], down: number, owed = false) => ({
   assault: { t, lanes, owed, attack: 0 } as unknown as AssaultState,
-  players: Array.from({ length: down + 1 }, (_, id) => ({ id, down: 5 }) as unknown as PlayerState),
+  players: Array.from({ length: down + 1 }, (_, id) => ({ id, down: 5 }) as unknown as SnapPlayer),
 });
 const next = (s: ReturnType<typeof snap>, down: number) =>
   dueOf(s, id => (id < down ? 0 : 1)).map(l => l.next);

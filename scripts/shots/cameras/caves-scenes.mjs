@@ -51,6 +51,8 @@ export default {
     'escape-far': { ...free([76, 36.6, 55], [101, 36.5, 58]), scene: flees([101, 58]) },
     // His going itself: from half a second before it.
     'escape-gone': { ...free([86, 36.6, 52.6], [89, 36.5, 52]), scene: flees([89, 52], 4.8) },
+    // His teleport whole, with the end of his line before it (4.5 s to the scene's end: --frames 78 --fps 25).
+    'escape-teleport': { ...free([86, 36.6, 52.6], [89, 36.5, 52]), scene: flees([89, 52], 4.5) },
     // `leave`, his faction's ship going with him, from its own camera.
     leave: { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'marine' },
     'leave-krigare': { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'hunter' },

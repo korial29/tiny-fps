@@ -49,6 +49,7 @@ import {
   GUARD_EVERY,
   GUARD_HOLD,
 } from './constants';
+import { DEFEND_HITS, DEFEND_SHAKE } from './assault/data';
 import { staysIn } from '../caves/arena';
 import { KEEPS, PERCH } from '../caves/data';
 import type { Arm } from './arsenal';
@@ -403,7 +404,10 @@ export class BotCombat extends BotMove {
     const across = Math.abs((q.vx - p.vx) * uz - (q.vz - p.vz) * ux);
     // Steadier from the high ground under orders (bot/height/: a factor of 1 else).
     const edge = edgeOf(s.order, p.y, q.y);
-    const shake = this.persona.shake * (1 + across / CROSS) * edge.spread;
+    // The landing's defenders aim worse (the user, 2026-12-31).
+    const defends = !!s.assault && me.team !== s.assault.attack;
+    const shake =
+      this.persona.shake * (1 + across / CROSS) * edge.spread * (defends ? DEFEND_SHAKE : 1);
     this.err = this.err * 0.94 + (this.rnd() * 2 - 1) * shake * 0.35;
     this.errUp = this.errUp * 0.94 + (this.rnd() * 2 - 1) * shake * 0.2;
     // Shots past him first, and past him too when TOKENS of its team already shoot to hit him.
@@ -415,8 +419,9 @@ export class BotCombat extends BotMove {
     // Persona.fail of the shots meant to hit go past him all the same (the user, 2026-12-01): a hash
     // of its id and the shot, not a draw, so its other draws stay as they were. The aim stays on
     // him and only the shot flinches aside (`flinch`), or turning off and back would hold its fire.
-    const fail =
+    const misses =
       (foe.ninja ? this.persona.failNinja : this.persona.fail) + (s.kit?.ninja ? NINJA_FAIL : 0);
+    const fail = defends ? 1 - (1 - misses) * DEFEND_HITS : misses;
     const failing = hit && fails(this.id, p.shots, fail);
     const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.

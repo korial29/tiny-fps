@@ -4,6 +4,15 @@
 // cover, one defender a standing bunker's gun, an attacker on a fallen bunker's gun within 6 m. The
 // other figures are this lot's own (issue #965), on the same delegation.
 
+/**
+ * The defenders' aim, on foot, at any skill (the user, 2026-12-31: the landing is too hard, "reduce
+ * the accuracy of the bots that defend"; the figures are the main session's). DEFEND_HITS: the share they
+ * keep of the shots that would hit (Persona.fail): 0.31 for 0.52 at the default skill. DEFEND_SHAKE:
+ * times their aim's wander. At a mounted gun, GUN_SHAKE.
+ */
+export const DEFEND_HITS = 0.6;
+export const DEFEND_SHAKE = 1.5;
+
 /** Metres from a marked shell's spot (Snapshot.assault.shells) a bot keeps off during its warning. */
 export const SHELL_SHY = 7;
 
@@ -121,7 +130,7 @@ export const GUN_LEAD = 0.4;
  * one man to the next; with no one in sight it starts again. GUN_COLD 45 and GUN_HOME 4 until the
  * barriers grew to 1.4 m (2026-12-22): a man who keeps truly hidden still crosses one time in two.
  */
-export const GUN_SHAKE = 0.03;
+export const GUN_SHAKE = 0.045;
 export const GUN_COLD = 37;
 export const GUN_HOME = 3.5;
 export const GUN_CARRY = 1;

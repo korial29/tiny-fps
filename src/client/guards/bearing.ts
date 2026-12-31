@@ -25,6 +25,7 @@ import {
   SHARE,
   SHIFT,
   SHOCKED,
+  TAKEN,
   STEPS,
   TREAD,
   VARIED,
@@ -198,12 +199,13 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
     (b.act && !part) ||
     (was && !r.pole && phaseOf(was) < 0.9) ||
     thrown ||
-    (r.pole && was?.kind !== r.pole.kind)
+    (r.pole && was?.kind !== r.pole.kind) ||
+    (part?.lays && !b.act)
   ) {
     // Broken off, he goes on from where he was.
     const last = over(b, p.id);
     b.left = b.left.map((v, j) => last[j] + v * (1 - ease((b.since - dt) / b.fades)));
-    b.fades = thrown && isSpecial(was) ? KNOCKED : BROKEN;
+    b.fades = part?.lays ? TAKEN : thrown && isSpecial(was) ? KNOCKED : BROKEN;
     b.since = 0;
     b.open = thrown ? 0 : b.open;
     b.hard = thrown ? (was ? 1 : SHOCKED) : b.hard;
@@ -221,5 +223,10 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
     b.v[j] += lays[j] + b.left[j] * rest;
   }
   // Nothing for all but him.
-  chief.ownOn?.(b.own, b.v, b.collar, b.blow, p, r.t, dt);
+  chief.ownOn?.(b.own, b.v, b.collar, b.blow, p, r.t, dt, !!part?.lays);
+  if (part?.lays) {
+    part.lays(b.own, b.v, b.collar, r.t);
+  } else {
+    b.own.square = b.own.stick = b.own.kneel = 0;
+  }
 };

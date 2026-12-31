@@ -51,7 +51,7 @@ const sum = (n: number) => {
 };
 
 describe('the caves in view', () => {
-  it('are under 800 000 vertices from anywhere, and under 415 000 in the tunnels', () => {
+  it('are under 850 000 vertices from anywhere, and under 415 000 in the tunnels', () => {
     const look = d.sight!(v, [land]);
     let dressed = 0;
     const gl = { TRIANGLES: 4, drawArrays: (_: number, __: number, n: number) => (dressed += n) };
@@ -62,7 +62,8 @@ describe('the caves in view', () => {
       const rock = sum(seen(land, m, draws, GAP, undefined, 0, false, Infinity, look(m, eye)));
       return { name, n: rock + dressed };
     });
-    expect(got.filter(g => g.n > 800_000)).toEqual([]);
+    // 800 000 until the clearing's rocks were made higher (the user, 2026-12-31): 842 000 from `evac-back`, 789 000 before.
+    expect(got.filter(g => g.n > 850_000)).toEqual([]);
     // What grows is thrown by the skin's own count: a change of the rock anywhere throws it again, 397 000 -> 409 000 here with
     // the gorge (2026-12-29), which none of it is of.
     expect(got.filter(g => g.name.startsWith('tun-') && g.n > 415_000)).toEqual([]);

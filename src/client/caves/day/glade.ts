@@ -2,7 +2,7 @@
 // it, ferns and bushes at its foot, flowers in its grass, its fallen trunks.
 import { hash, spanAt } from '../../../shared/caves/layout';
 import { BLOCKS, HALLS } from '../../../shared/caves/map.data';
-import { TRUNKS } from '../../../shared/caves/outside.data';
+import { CRAGS, GROUND, TRUNKS } from '../../../shared/caves/outside.data';
 import { CAVES_PLACES } from '../../../shared/caves/places';
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
@@ -14,6 +14,7 @@ import { add, times, turned } from '../dress/shapes';
 import type { Ring } from '../dress/shapes';
 import { offAir } from '../dress/spot';
 import type { SpotAt } from '../dress/spot';
+import { BUSHES } from './bushes';
 import { RIM_ROCKS, outdoors, outOf } from './data';
 import { BEHIND, CROWNS, FLOWERS, FOOT, PALMS, TREES } from './glade.data';
 import { creeper, fern, tuft } from './plants';
@@ -83,7 +84,20 @@ function* rim(spot: SpotAt, slot: (t: Tint) => number): Generator<undefined, voi
   forest(p => spot(p, UP, 1.5, 0).big);
 }
 
-/** Its pale rocks (map.data.ts BLOCKS): hewn stones on each and against it. */
+/** The hewn stones fallen off the clearing's tall rocks, at their foot (the rocks themselves are the skin's, 2026-12-31). */
+const fallen = (spot: SpotAt, slot: (t: Tint) => number) =>
+  CRAGS.forEach(({ at: [x, z], r }, i) => {
+    const s = spot([x, GROUND, z], UP, 1.5, 33500 + i);
+    for (let k = 0; k < 3; k++) {
+      const e = 2.09 * k + 1.4 * s.r(k);
+      const w = [0.65, 0.5, 0.35][k] + 0.2 * s.r(10 + k);
+      const [c, d] = [Math.cos(e) * (r[0] - 0.4 * w), Math.sin(e) * (r[1] - 0.4 * w)];
+      const at: Vec3 = [x + c, GROUND - 0.1, z + d];
+      crag(s.big, at, w, w * (0.9 + 0.5 * s.r(20 + k)), slot('rock'), 1.5, 0.4 * s.r(30 + k));
+    }
+  });
+
+/** The gorge's pale rocks (map.data.ts BLOCKS): hewn stones on each and against it. */
 const rocks = (spot: SpotAt, slot: (t: Tint) => number) =>
   BLOCKS.forEach(({ at: [x, z], r, top }, i) => {
     if (!outdoors([x, top, z])) {
@@ -104,6 +118,7 @@ const rocks = (spot: SpotAt, slot: (t: Tint) => number) =>
 /** Ferns and bushes along the cliffs' foot. */
 const foot = (spot: SpotAt) => {
   const n = Math.round((3.1416 * (hall.r[0] + hall.r[1])) / FOOT.each);
+  BUSHES.length = 0;
   for (let i = 0; i < n; i++) {
     const s0 = spot([0, 0, 0], UP, 1.5, 30000 + i);
     const a = (6.2832 * (i + 0.7 * s0.r(1))) / n;
@@ -118,6 +133,7 @@ const foot = (spot: SpotAt) => {
       fern({ ...s, out: s.big }, between(FOOT.fern, s.r(2)));
     } else {
       const r = between(FOOT.bush, s.r(2));
+      BUSHES.push({ x, z, r });
       clump(s.big, [x, y + 0.45 * r, z], r, CROWNS[i % CROWNS.length], 30000 + i, 56);
     }
   }
@@ -265,6 +281,7 @@ export function* glade(
   yield* rim(spot, slot);
   yield;
   rocks(spot, slot);
+  fallen(spot, slot);
   foot(spot);
   yield;
   flowers(spot);

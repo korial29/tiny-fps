@@ -10,6 +10,7 @@ import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { palette } from '../render/level';
 import { createSteps, laySteps } from '../render/detail/steps';
+import { FOLD_GLSL } from '../guards/going/fold';
 import type { Decor } from '../render/scene';
 import { NEAR, RUN, SKIN, TILE } from './data';
 import type { Tint } from './data';
@@ -251,6 +252,6 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     },
     shader: CAVES_SHADER,
     lasers: energy(createShaft, createSpecials, createLasers),
-    crowd: SWAY_GLSL,
+    crowd: SWAY_GLSL + FOLD_GLSL,
   };
 }

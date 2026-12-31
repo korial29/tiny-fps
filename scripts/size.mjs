@@ -441,7 +441,9 @@ const LAZY = {
   'krigare-leader-opus': 14_336,
   'hyoko-leader-opus': 12_800,
   'terran-leader-mp3': 30_720,
-  'krigare-leader-mp3': 30_720,
+  // 35,072 B: his words in his mentor's clean voice, 8.69 s; 34,547 B measured locally, room left for CI's 300 B; the user agreed,
+  // 2026-12-31.
+  'krigare-leader-mp3': 35_072,
   'hyoko-leader-mp3': 31_744,
   // The landing's storm seen (weather/downpour.ts: rain, lightning, swell, sunbeam), a new chunk, 12,310 B measured
   // locally; the user agreed to 12.5 KB, 2026-12-31. 16,384 B: the columns of water round the first barges

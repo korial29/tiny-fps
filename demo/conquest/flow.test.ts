@@ -12,7 +12,7 @@ import { ROLE } from '../../src/shared/kit';
 import { createConquest } from './index';
 import { CALL } from './caves/words';
 import type { Page } from './index';
-import { stub, unstub } from './narrator/fake';
+import { frames, stub, unstub } from './narrator/fake';
 import type * as Screens from './screens';
 import type * as Load from './story/load';
 
@@ -148,6 +148,19 @@ describe('a new conquest', () => {
     expect(v.root.textContent).not.toMatch(/skip the story/i);
     toCaves(v);
     expect(v.root.textContent).toMatch(/too dangerous, too powerful/);
+  });
+
+  it('runs through its pictures by itself up to the exile’s, whose button starts the caves (the user, 2026-12-31)', () => {
+    const v = start(ROLE.MARINE);
+    for (const next of ['game', 'intro', 'escape']) {
+      for (let s = 0; s < 120 && v.view() != next; s++) {
+        frames(1);
+      }
+      expect(v.view()).toBe(next);
+    }
+    frames(120);
+    expect(v.view()).toBe('escape');
+    expect(v.games).toHaveLength(0);
   });
 
   it('goes on in the caves with a conquest saved in the jails, the level’s first design', () => {

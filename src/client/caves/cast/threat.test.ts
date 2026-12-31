@@ -85,6 +85,10 @@ describe('the guards who bar his way', () => {
           PLACES.forEach(({ at }) => {
             expect(Math.abs(off(view, at))).toBeLessThan(0.31);
             expect(Math.abs(off(view, at) - his)).toBeGreaterThan(0.09);
+            // Nor does a rock (they are tall since 2026-12-31).
+            const way = at.map((v, i) => v + (i === 1 ? 1.4 : 0) - view.at[i]) as Vec3;
+            const d = Math.hypot(...way);
+            expect(ray(world, view.at, way.map(v => v / d) as Vec3, d)).toBeGreaterThan(d - 0.6);
           });
           const back = [view.at[0] - me.x, view.at[1] - 36.6, view.at[2] - z] as Vec3;
           const gap = Math.hypot(...back);

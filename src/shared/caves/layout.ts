@@ -21,7 +21,8 @@ import {
   WAYS,
 } from './map.data';
 import type { Hall, Point } from './map.data';
-import { ARCH, BANK, CLEFTS, GORGE } from './outside.data';
+import { ARCH, BANK, CLEFTS, CRAGS, GORGE, GROUND } from './outside.data';
+import type { Crag } from './outside.data';
 import { FLOWS, NICHES, SHELF, SOLID, highOf, kindOf } from './flow.data';
 
 /** Heights of air or rock over a square, low then high, one after the other, going up. */
@@ -197,6 +198,18 @@ const less = (spans: [number, number][], lo: number, hi: number) =>
         ],
   );
 
+/** The top over (x, z) of a tall rock of the clearing; undefined off it. */
+const cragTop = (c: Crag, x: number, z: number): number | undefined => {
+  const off = share(c, x, z);
+  if (off > 1.12 || off + 0.12 * noise(x, z, 1.4, 19) >= 1) {
+    return undefined;
+  }
+  // Its summit off its middle, and uneven; nowhere under its rim.
+  const d = share({ at: [c.at[0] + c.peak[0], c.at[1] + c.peak[1]], r: c.r }, x, z);
+  const low = c.slope * Math.min(1, d * d) + 0.25 * (1 - noise(x, z, 1.1, 31)) * Math.min(1, 2 * d);
+  return step(c.top - Math.min(c.slope, low), RISE);
+};
+
 /** The air over (x, z). */
 const airOver = (x: number, z: number): [number, number][] => {
   let air = joined(hollow(x, z));
@@ -222,6 +235,13 @@ const airOver = (x: number, z: number): [number, number][] => {
       if (r) {
         air = less(air, r[0], top);
       }
+    }
+  }
+  for (const c of CRAGS) {
+    const top = cragTop(c, x, z);
+    const r = top !== undefined && room(GROUND + 1);
+    if (r) {
+      air = less(air, r[0], top!);
     }
   }
   for (const p of PILLARS) {

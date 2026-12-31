@@ -1,7 +1,7 @@
 // The numbers of the caves (docs/CAVES.md): the air cut in the rock, part by part in the order of his way, and
 // what stands or hangs in it. Metres, x east, y up, z south; he is thrown down in the south-west and comes out over
 // it. The lower floors go north (PIT, TUNNELS, RIVER), the upper ones come back south over them (NEST, ASCENT).
-import { GLADE, GROUND, ROCKS } from './outside.data';
+import { GLADE, GROUND, GORGE_ROCKS } from './outside.data';
 import type { Vec3 } from './types';
 
 /** The rock: its plan and its heights. The way out and the shaft he was thrown down are open over it. */
@@ -301,8 +301,8 @@ export const BLOCKS: Block[] = [
   { at: [12.6, 26.6], r: [1.6, 1.8], top: 21.75, slope: 0.5 },
   // The way out.
   { at: [4.4, 50], r: [1.6, 1.3], top: 36.25, slope: 0.5 },
-  // The gorge's and the clearing's.
-  ...ROCKS,
+  // The gorge's; the clearing's are taller, of a shape of their own (CRAGS).
+  ...GORGE_ROCKS,
 ];
 
 /** Pillars from floor to ceiling, narrower at their waist: rooms to go round. */

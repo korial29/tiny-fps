@@ -31,17 +31,18 @@ const byArm: Record<number, Glyph> = {
     'rail gun',
     'M1 8h4v6H1zM5 7h13v8H5zM6 15h4l-1 5H5zM7 4.5h2.2v13H7zM11 4.5h2.2v13H11zM15 4.5h2.2v13H15zM29 1l-8 10h5.5l-5 10 15-13h-7l5.5-7z',
   ],
+  // One even curve from the end of the two-hand grip to the point, the small guard square across it (the user, 2026-12-31: the grip
+  // left the guard at another angle than the blade).
   [ARM.KATANA]: [
     'katana',
-    'M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6zM7.6 12.4l3.2-1.4 2 4.6-3.2 1.4z',
+    'M1 19.1Q7 17.4 12.7 15.1L13.7 17.5Q7.9 19.9 1.7 21.6zM11 14L12.5 13.4L14.8 18.7L13.1 19.4zM12.7 15.2Q25.9 9.7 37 .4Q36.9 3 33.5 6.1Q24.3 12.9 13.7 17.4z',
   ],
-  // The marine's sabre of light and his round shield (the user, 2026-12-31: the katana is the ninja's alone), after
-  // client/gladius/data.ts, the hilt larger than life: slanted pommel, grip, the guard and its bow open at the foot, a gap, the
-  // straight blade cut on a slant to its back; the shield's circle and the bracelet in it. Its hole is wound the other way, not
-  // evenodd: the counter swaps this path into the katana's (vitals.ts).
+  // The marine's sabre of light (the user, 2026-12-31: the katana is the ninja's alone; then without his round shield, the sabre
+  // larger), after client/gladius/data.ts, the hilt larger than life: slanted pommel, grip, the guard and its bow open at the foot,
+  // a gap, the straight blade cut on a slant to its back. No evenodd: the counter swaps this path into the katana's (vitals.ts).
   [ARM.SABRE]: [
     'laser sabre',
-    'M.8 16.2L3.7 15.4L5 18L4.2 19.3L1.4 18.4zM2.9 16.1L10.2 12.7L11.1 14.7L3.9 18.1zM8.7 10.8L11 10.6L12.2 11.4L13.7 14.5L13.5 16.3L12 19.9L6.6 21.5L4.9 20.7L10.7 18.4L11.2 16.3zM13 11.1Q22.6 6.6 33.7 .1L31 5.3Q23.7 9 14.1 13.5zM31.4 11a5.2 5.2 0 1 1-.01 0zM31.4 12.6a3.6 3.6 0 1 0 .01 0zM31.4 14.5a1.7 1.7 0 1 1-.01 0z',
+    'M.7 14.6L4.2 13.9L5.4 17.1L4.4 18.6L1.2 17.3zM3.2 14.7L12.1 11.4L13 13.9L4.1 17.1zM10.5 9.1L13.3 9.1L14.6 10.1L16 13.9L15.6 16.1L13.5 20.1L7 21.5L5 20.3L12.1 18.2L12.9 15.8zM15.7 9.9Q25.2 6.3 37.3 .5L34 6.1Q25.5 9.5 16.7 12.7z',
   ],
   // A fist, knuckles first, its thumb across, swung (the strokes behind it).
   [ARM.FISTS]: [
@@ -62,10 +63,11 @@ const byArm: Record<number, Glyph> = {
     'M2 8l7-3h18l10 4-10 4H15l-2 2-1.5 6H6l1.5-6.5L2 12zM20 7h4.5v3H20zM27 13l5 6-1.5 1-6-6z',
     true,
   ],
+  // The housing on the bracer and its two blades, alike and parallel, a point each (the user, 2026-12-31: they splayed, their tips
+  // forked), after wristBlade() (client/katana/wrist.ts).
   [ARM.BLADES]: [
     'wrist blades',
-    'M1 8h9v7H1zM10 9.4 36 2l-4.6 4.3 2.6-.2L12 12zM10 13.6 36 17l-4.8 1.6 2.4.9L12 15.4z',
-    true,
+    'M.1 11.1L2.7 9.2L5 18.5L1.8 18zM3.9 8.5L11.3 6.6L12.5 7.3L14.6 15.5L13.8 16.7L6.4 18.5zM11.5 7.5Q26 3.5 36.6 4.5Q25.7 6.4 12.2 10.3zM12.9 12.9Q27.4 8.9 37.9 10Q27.1 11.8 13.6 15.7z',
   ],
   [ARM.HARPOON]: [
     'harpoon',

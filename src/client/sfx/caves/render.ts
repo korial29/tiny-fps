@@ -42,6 +42,8 @@ import {
   YELL,
 } from './data';
 import type { Bed, Room, Whistle } from './data';
+import { LASTS, OUTSIDE } from './rockfall/data';
+import { rockfall } from './rockfall/render';
 
 const TAU = 2 * Math.PI;
 
@@ -281,6 +283,16 @@ const lift = (): Float32Array => {
 /** One of the moves' sounds with the rock's answer, as loud at its peak. */
 const answered = (id: number, room: Room) => () => cavern(render(id), room);
 
+/** The way out blown, the cliffs' answer let go to nothing. */
+const blownDown = (): Float32Array => {
+  const end = LASTS.secs * RATE;
+  const s = cavern(rockfall(), OUTSIDE).subarray(0, end);
+  return level(
+    s.map((x, i) => x * Math.min(1, (end - i) / (LASTS.fades * RATE)) ** 2),
+    0.95,
+  );
+};
+
 const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_WARN]: () =>
     level(cavern(sum(forge(WARN.hiss, 309), render(0, [WARN.throat])), NEAR), 0.95),
@@ -307,6 +319,7 @@ const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_SPIN]: spin,
   [SOUND.CAVES_LIFT]: lift,
   [SOUND.CAVES_LAND]: () => level(render(0, [LAND]), 0.9),
+  [SOUND.CAVES_ROCKFALL]: blownDown,
   [SOUND.CAVES_STEP]: answered(SOUND.STEP, STEPS_NEAR),
   [SOUND.CAVES_STEP_HALL]: answered(SOUND.STEP, STEPS_HALL),
   [SOUND.CAVES_WADE]: answered(SOUND.WADE, STEPS_NEAR),

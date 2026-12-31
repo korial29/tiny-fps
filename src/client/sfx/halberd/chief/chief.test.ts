@@ -20,6 +20,8 @@ import { createChief, PASSES } from './index';
 import { LATE, LEAD } from './mix';
 import { CHIEF_SOUNDS, chiefSamples } from './render';
 
+/** What he swings and thrusts with, his men's own. */
+const HIS = [SOUND.HALBERD_WIND_SWING_A, SOUND.HALBERD_THRUST_A, SOUND.HALBERD_HIT_A];
 const name = (id: number) => Object.entries(SOUND).find(([, k]) => k === id)![0];
 type Name = keyof typeof SOUND;
 
@@ -61,6 +63,23 @@ describe("the chief's sounds", () => {
     expect(secs('CHIEF_CUT_WIND')).toBeCloseTo(CRESCENT.warn / 60, 2);
     expect(secs('CHIEF_WHIRL_WIND')).toBeCloseTo(WHIRL.warn / 60, 2);
     expect(secs('CHIEF_WINDED')).toBeLessThan(WHIRL.after / 60 + 0.02);
+  });
+
+  it('are none of them torn by the shaper, nor flat against their peak (the user, 2026-12-31: "very saturated")', () => {
+    const loops: Name[] = ['CHIEF_RING', 'CHIEF_BLADE', 'CHIEF_WHIRL'];
+    for (const id of [...CHIEF_SOUNDS, ...HIS]) {
+      const s = sound(name(id) as Name);
+      const top = s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      const heard = s.filter(x => Math.abs(x) > 0.02 * top);
+      // 6 dB of its peak over its body, and next to nothing within a tenth of that peak: 5.7 dB and 14 % in the slam before.
+      expect(top / rms(heard), name(id)).toBeGreaterThan(
+        loops.includes(name(id) as Name) ? 2.3 : 2.4,
+      );
+      expect(
+        heard.filter(x => Math.abs(x) > 0.9 * top).length / heard.length,
+        name(id),
+      ).toBeLessThan(0.025);
+    }
   });
 
   it('are made as the match loads, none slow enough to be felt', () => {

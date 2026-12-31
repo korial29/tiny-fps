@@ -23,6 +23,7 @@ import { createDen } from './index';
 import type { Heed } from './index';
 import { COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
+import { BURIED, LASTS, ROCKS } from './rockfall/data';
 import { partsOf } from './scenes';
 
 const secs = (s: Float32Array) => s.length / RATE;
@@ -31,6 +32,19 @@ describe('the caves’ sounds', () => {
   it('are each given to the bank, once', () => {
     const own = Object.entries(SOUND).filter(([name]) => name.startsWith('CAVES_'));
     expect([...CAVES_SOUNDS].sort((a, b) => a - b)).toEqual(own.map(([, id]) => id));
+  });
+
+  it('bring the rock down in the way out: the blast, the rocks, the pile, the last stones, then nothing', () => {
+    const s = sound('CAVES_ROCKFALL');
+    const over = (a: number, b: number) => rms(s.subarray(a * RATE, b * RATE));
+    expect(s.length / RATE).toBeCloseTo(LASTS.secs, 2);
+    // The blast the loudest, a breath before the first rocks, the pile that shuts it over what follows.
+    expect(over(0, 0.2)).toBeGreaterThan(1.8 * over(BURIED, BURIED + 0.2));
+    expect(over(BURIED, BURIED + 0.1)).toBeGreaterThan(1.4 * over(BURIED - 0.12, BURIED - 0.02));
+    expect(over(ROCKS, ROCKS + 0.05)).toBeGreaterThan(over(ROCKS - 0.05, ROCKS));
+    // The last stone, alone.
+    expect(over(2.74, 2.8)).toBeGreaterThan(2 * over(2.65, 2.72));
+    expect(over(3.3, 3.5)).toBeLessThan(0.005);
   });
 
   it('warn of a drop at once, and higher than a gun', () => {

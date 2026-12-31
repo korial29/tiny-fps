@@ -50,7 +50,7 @@ export const CUT_WIND: Current = {
       rough: 0.08,
     },
   ],
-  drive: 1.5,
+  drive: 1.2,
 };
 /** Let go: a tear as wide as the clearing, the arc open over it, his weight behind it. */
 export const CUT: Current = {
@@ -74,7 +74,7 @@ export const CUT: Current = {
         [0.22, 0.5],
         [0.6, 0],
       ],
-      rough: 0.42,
+      rough: 0.24,
       body: 0.3,
     },
   ],
@@ -103,7 +103,8 @@ export const CUT: Current = {
     ],
     steel: [[122, -1.6, 0.08, 0.004, 0.32, 0.9]],
   },
-  drive: 2.8,
+  drive: 1.2,
+  glue: 0.55,
 };
 /** In flight: a taut hum with an edge on it, pitched enough to be heard to fall as it goes by. */
 export const BLADE_FLIES: Current = {
@@ -112,7 +113,7 @@ export const BLADE_FLIES: Current = {
     { hz: held(296), band: held(2300), q: 2, vol: steady(0.6), rough: 0.12 },
   ],
   sparks: [{ rate: held(420), band: held(4600), q: 1.6, vol: steady(0.3) }],
-  drive: 1.6,
+  drive: 1,
 };
 /** Sent back by the katana, over the parry's own ring (../data.ts PARRIED): its steel climbs three steps as the charge turns round. */
 export const RETURN: Current = {
@@ -152,7 +153,7 @@ export const RETURN: Current = {
       [6560, 0, 0.145, 0.0008, 0.7, 0.12, 9],
     ],
   },
-  drive: 1.6,
+  drive: 1.2,
 };
 /** It bursts on him: his own charge through his plates. */
 export const BURST: Current = {
@@ -178,12 +179,12 @@ export const BURST: Current = {
         [0.31, 0.55],
         [0.7, 0],
       ],
-      rough: 0.42,
+      rough: 0.24,
       body: 0.3,
     },
   ],
   sparks: [
-    { rate: held(5200), band: held(5200), q: 0.7, vol: burst(1, 0.09, 0.0004) },
+    { rate: held(5200), band: held(5200), q: 0.7, vol: burst(0.6, 0.09, 0.0004) },
     {
       rate: [
         [0, 1900],
@@ -205,11 +206,12 @@ export const BURST: Current = {
   blow: {
     air: [],
     steel: [
-      [140, -2.4, 0, 0.002, 0.4, 1.3],
+      [140, -2.4, 0, 0.002, 0.4, 0.8],
       [560, -0.3, 0, 0.001, 0.4, 0.3, 6],
       [930, 0, 0, 0.001, 0.5, 0.22, 7],
       [1480, 0, 0, 0.001, 0.4, 0.14, 9],
     ],
   },
-  drive: 3,
+  drive: 1.2,
+  glue: 0.6,
 };

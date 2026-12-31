@@ -377,6 +377,9 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
   `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
   samples (`cavern()` in `render.ts`), so it costs nothing as they play.
+- The way out of the gorge blown behind him, `CAVES_ROCKFALL` (`rockfall/`, the user, 2026-12-31): one sound of 3.5 s, blast, rocks,
+  pile, last stones, dust. Played once, on the blast's frame, at the foot of the fall: `audio.play(SOUND.CAVES_ROCKFALL, at)`.
+  The first rocks land `ROCKS` (0.32 s) after it, the pile shuts the way at `BURIED` (1.5 s): what is drawn follows them.
 - The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
 - The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`, and `guards/data/threat.ts`: the chief's butt on the ground, each man's
@@ -436,6 +439,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   - His grunts (`scripts/grunts.py`, `src/client/voice/guard/grunts.ts`): his voice of the threat, no word, pressed; two
     a special at most, never the same twice running, and one of pain as he passes half his health. The only recording.
   - His bar comes with one low knock of his halberd and its arc catching (`CHIEF_COMES`), placed at him: no note, so no music.
+  - None of it saturates (the user, 2026-12-31: "very saturated"). `drive` in `current.ts` is on a sound brought to its peak
+    first: 1 is next to clean, 2 already torn. Weight comes from `glue`, a slow gain that adds no harmonic, never from more
+    drive; what `forge()` is given stays next to 1 in all. The worst of the fight (two slams at 2 m, his ring, hits, the own
+    rifle) sums to -3 dB, where the master's limiter starts (`limiter.ts`): a sound made louder is weighed against that.
 - The own wound comes with the newest snapshot, a guard being drawn 0.1 s behind (`INTERP_DELAY`): the blow is laid to him who
   can have struck it (`BLAMED`) and heard as his blade is seen to strike. The game's own thud and cry (`combat/frame/own.ts`)
   stay with the wound. One on another is in `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the

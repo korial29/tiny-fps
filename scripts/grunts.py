@@ -37,7 +37,8 @@ def press(a, hard, secs, rng):
     # The air forced out with it, most at its start.
     t = np.arange(len(a)) / RATE
     a = a + 0.5 * hard * whisper(a, rng) * np.exp(-t / 0.12)
-    a = np.tanh((1 + 1.6 * hard) * a)
+    # Harder by its strain, hardly by this: past 1.5 or so it is heard as a torn loudspeaker (the user, 2026-12-31).
+    a = np.tanh((0.8 + 0.4 * hard) * a / np.abs(a).max())
     a = a[: int(secs * RATE)]
     # Shut off by the throat, not faded.
     return a * np.minimum(1, (len(a) - np.arange(len(a))) / (0.05 * RATE)) ** 1.5

@@ -11,6 +11,7 @@ import {
 } from '../../shared/constants/guns';
 import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
+import { QUARREL } from '../../shared/crossbow/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
 import { FLOOR, SPARK_RING, hued } from './floor';
@@ -58,6 +59,8 @@ import {
   SPREAD,
   BORE,
   FLAK_GLOW,
+  QUARREL_GLOW,
+  QUARREL_TRAIL,
   STREAK,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt } from './types';
@@ -204,6 +207,15 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       const back = p.map((v, i) => v - d[i] * Math.max(tail, 0.28)) as Vec3;
       ribbon(out, p, back, 0.018, [0.62, 0.38, 0.18], eye, 0.015, 0.004, 0.1);
       disc(out, p, 0.025, [2.4, 1.55, 0.7], eye, 0.025, 8);
+      continue;
+    }
+    if (power === QUARREL) {
+      // The crossbow's bolt: energy, not steel. Its glow round the solid model, a short trail behind.
+      const back = p.map((v, i) => v - d[i] * Math.min(tail, QUARREL_TRAIL)) as Vec3;
+      QUARREL_GLOW.forEach(([r, rgb], i) => {
+        disc(out, p, r, rgb, eye, 0.02 * i, 8);
+        ribbon(out, p, back, r * 0.6, rgb, eye, 0.02 * i, 0, 0.1);
+      });
       continue;
     }
     if (ninjaKind(power)) {

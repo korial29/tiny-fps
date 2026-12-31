@@ -29,6 +29,12 @@ export const FLAK_GLOW: [number, number[]][] = [
   [0.05, [1.5, 0.45, 0.08]],
   [0.018, [3.4, 2.6, 1.5]],
 ];
+/** The bolt of energy of the ninja's crossbow (the user, 2026-12-31), over its solid model: the halo and the core of its glow (radius in metres, colour), and the most metres of its trail. */
+export const QUARREL_GLOW: [number, number[]][] = [
+  [0.055, [1.7, 0.62, 0.1]],
+  [0.02, [3.2, 2, 0.6]],
+];
+export const QUARREL_TRAIL = 1.6;
 /** Seconds a pellet's streak stays after it burst, fading (the user, 2026-12-01: the double blast's cone seen). */
 export const STREAK = 0.18;
 /** A flak shard's sparks off a brush it bounces on, and off one it bursts on (the user, 2026-12-01). */

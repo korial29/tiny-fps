@@ -20,6 +20,7 @@ import { CUT_HIT, FEND_DB, FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../c
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { hitPitch, pistolIn } from '../pistol';
+import { handled } from '../crossbow';
 import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
@@ -79,15 +80,20 @@ const hitsAndHands = (
   }
   const f = s.fresh(me) ? arms.handOf(me) : -1;
   if (was) {
-    loads(audio, was, me);
+    const crossbow = !!me.rocketed && s.ninja(me.id);
+    if (crossbow) {
+      handled(audio, was, me);
+    } else {
+      loads(audio, was, me);
+    }
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
     shing(was, me, undefined, f, hunter(me.id));
     // The katana's guard going up, for him alone: once as it does, nothing while it is held.
     if (guarding(me) && !guarding(was)) {
       audio.play(SOUND.KATANA_GUARD, undefined, FEND_DB.raise, rate());
     }
-    // A ninja's bombs have no battery to swap nor boot.
-    if (!(s.ninja(me.id) && bombIn(me))) {
+    // A ninja's bombs have no battery to swap nor boot; his crossbow has its own sounds (handled()).
+    if (!crossbow && !(s.ninja(me.id) && bombIn(me))) {
       reloads(was, me, undefined, f, hunter(me.id) && !me.sided, s.ninja(me.id), s.marine(me.id));
     }
   } else if (me.wield) {
@@ -145,7 +151,7 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     (((was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) ||
       ((was.rockets ?? -1) < 0 && (me.rockets ?? -1) >= 0))
   ) {
-    // The flak shotgun or the rocket launcher taken at its rack.
+    // The flak shotgun, the rocket launcher or the crossbow taken at its rack.
     audio.play(SOUND.GUN);
   }
 };
@@ -232,6 +238,7 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     !me.sided &&
     !me.railed &&
     !me.rifled &&
+    !me.rocketed &&
     (me.charge ?? 0) > 0 &&
     !(s.before?.charge ?? 0)
   ) {

@@ -1,4 +1,5 @@
 // The animation of the hands on the gun: reload, swap, button presses, the grip and the fingers.
+import { CROSSBOW_RELOAD } from '../../shared/crossbow/constants';
 import { FLAK_RELOAD } from '../../shared/flak/constants';
 import {
   GUN_RELOAD,
@@ -79,14 +80,18 @@ export const stepsOf = (kind: boolean | number): Steps =>
  * Hunter's harpoon or a ninja's weapon, in the gun's place but timed against HARPOON_RELOAD.
  */
 export const swapOf = (
-  p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed'>,
+  p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed' | 'crossbow'>,
   kin = false,
 ): number =>
   // The rocket launcher has no reload: its drum loads as it fires (rocket/cycle.ts).
-  p.reload && !p.rocketed
+  p.reload && (!p.rocketed || p.crossbow)
     ? 1 -
       p.reload /
-        [kin ? HARPOON_RELOAD : GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)]
+        (p.crossbow
+          ? CROSSBOW_RELOAD
+          : [kin ? HARPOON_RELOAD : GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][
+              kindOf(p)
+            ])
     : -1;
 
 /**

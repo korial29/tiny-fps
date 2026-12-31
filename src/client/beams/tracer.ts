@@ -60,6 +60,7 @@ import { HEARD } from '../fauna/types';
 import { STRUCK } from '../marks/types';
 import { sub } from '../mesh';
 import { spun } from './geometry';
+import { QUARREL } from '../../shared/crossbow/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { tumbling } from '../ninja/bomb/fuse';
 import { flying, reeling } from '../ninja/flight';
@@ -430,9 +431,10 @@ export const createTracer = (): Tracer => {
                           g.green ? GUN_LIGHT : g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
                         ),
           ),
-        // The ninja's projectiles are steel and wood, his smoke bomb has no fire: they cast no light.
+        // The ninja's projectiles are steel and wood, his smoke bomb has no fire: they cast no light;
+        // but for his crossbow's bolt, energy.
         ...[...balls]
-          .filter(o => !ninjaKind(o.power) && !o.smoke && !rocketOf(o))
+          .filter(o => (!ninjaKind(o.power) || o.power === QUARREL) && !o.smoke && !rocketOf(o))
           .sort((a, b) => dist(a) - dist(b))
           .slice(0, LIT)
           .map(o =>
@@ -440,23 +442,30 @@ export const createTracer = (): Tracer => {
               ? point(o.p, 4, 1.2, [1.4, 0.55, 0.18])
               : o.power === DISK || o.power === DISK_RETURN
                 ? point(o.p, 5, 1.4, [1.4, 0.7, 0.25])
-                : o.power === FLAK_SHARD || o.power === FLAK_PELLET
-                  ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
-                  : boltKind(o.power)
-                    ? // A vehicle's or a bunker gun's bolt: green as its streak, not a charged ball's orange.
-                      point(o.p, 5, 0.25, GUN_LIGHT)
-                    : (o.power ?? 1) > 1
-                      ? point(o.p, o.power === NADE ? 3 : 6, o.bomb ? 0.5 : 1.5, [1.4, 0.55, 0.15])
-                      : point(
-                          o.p,
-                          4,
-                          1,
-                          o.power === 0
-                            ? [1.4, 0.15, 0.1]
-                            : o.gold
-                              ? [1.4, 1.05, 0.15]
-                              : [0.25, 0.5, 1.4],
-                        ),
+                : o.power === QUARREL
+                  ? point(o.p, 4, 1, [1.5, 0.8, 0.15])
+                  : o.power === FLAK_SHARD || o.power === FLAK_PELLET
+                    ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
+                    : boltKind(o.power)
+                      ? // A vehicle's or a bunker gun's bolt: green as its streak, not a charged ball's orange.
+                        point(o.p, 5, 0.25, GUN_LIGHT)
+                      : (o.power ?? 1) > 1
+                        ? point(
+                            o.p,
+                            o.power === NADE ? 3 : 6,
+                            o.bomb ? 0.5 : 1.5,
+                            [1.4, 0.55, 0.15],
+                          )
+                        : point(
+                            o.p,
+                            4,
+                            1,
+                            o.power === 0
+                              ? [1.4, 0.15, 0.1]
+                              : o.gold
+                                ? [1.4, 1.05, 0.15]
+                                : [0.25, 0.5, 1.4],
+                          ),
           ),
         ...hot.slice(0, 2).map(({ p, k }) => point(p, 2 + 3 * k, 0.4 + 1.2 * k, [1.4, 0.55, 0.15])),
         ...rays

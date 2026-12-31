@@ -13,16 +13,19 @@ export const hunterGun = (lod: number): number[] => hunterPistol(Math.min(lod, 1
 /**
  * The weapon a gun model is, from a player or a flag: 0 the gun, 2 the rail gun (or true), 3 the
  * laser rifle, 4 the flak shotgun (the user, 2026-12-01), 5 the rocket launcher (the user, 2026-12-04).
+ * The ninja's crossbow (the user, 2026-12-31), in the launcher's fields, is held as the laser rifle: 3.
  */
 export const kindOf = (
-  p: Pick<PlayerState, 'railed' | 'rifled' | 'flaked' | 'rocketed'> | boolean | number,
+  p: Pick<PlayerState, 'railed' | 'rifled' | 'flaked' | 'rocketed' | 'crossbow'> | boolean | number,
 ): number =>
   typeof p == 'number'
     ? p
     : typeof p == 'boolean'
       ? +p * 2
       : p.rocketed
-        ? 5
+        ? p.crossbow
+          ? 3
+          : 5
         : p.flaked
           ? 4
           : p.rifled

@@ -130,6 +130,15 @@ own (`src/shared/assault/lanes.ts`: set out, backing off, the last one's backing
 in the snapshot; where a barge is, its drawing and its sounds follow from them and the clock, for
 a late joiner too.
 
+**It comes only for someone** (the user, 2026-12-31: "the boat arrives and leaves only when characters
+respawn, otherwise nothing"). At the round's start and at each wave, as many barges set out as the
+attackers to bring ashore fill, four a barge (`sentOn()`, `src/shared/assault/lanes.ts`); none for
+nobody, and a lane no barge has sailed yet has no barge (`IDLE`). The lane free the longest goes first.
+When the dead come back does not change. Drawn, a barge sails off to sea until it is gone some 310 m
+out, and one that is due is seen coming from 9 s before its wave: the client works it out by the
+host's own rule from who is down (`src/client/play/due.ts`). Someone shot less than 9 s before a wave that no
+barge was coming for yet has his appear part of the way in.
+
 **The count of who is down** (the user, 2026-12-22: "the attackers' respawn timer is stuck at 2 s").
 The host holds an attacker's `down` at 2 s until he boards, and a defender's until his rest is over,
 so the veil counts by the room's own rules instead (`src/shared/assault/back.ts`, read by

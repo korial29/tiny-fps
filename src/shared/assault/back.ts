@@ -6,8 +6,7 @@ import type { AssaultState, PlayerState } from '../types';
 import { RUN_TICKS, WAVE_TICKS, roundTicks, roundsOf } from '.';
 import { aboardAt } from './barge';
 import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from './data';
-import { offAfter, runOf } from './lanes';
-import type { LaneState } from './lanes';
+import { IDLE, offAfter, runOf } from './lanes';
 import type { AssaultDef } from './types';
 
 /** The count of one the landing cannot tell yet: a barge someone still holds decides it. */
@@ -19,9 +18,6 @@ export const restTicks = (locked: boolean): number =>
 
 /** Whether barges set out at the round's tick `t` if a lane is free: a wave's tick, or one still owed (Assault.owed). */
 export const sailsAt = (t: number, owed: boolean): boolean => owed || t % WAVE_TICKS === 0;
-
-/** Whether the lane's last barge has backed off at `t`: the next may set out. */
-export const freeAt = (l: LaneState, t: number): boolean => l.off > 0 && t >= l.off;
 
 /**
  * When lane `k`'s barge backs off, or Infinity while no one can tell: a living attacker rides it in,
@@ -35,6 +31,9 @@ const offOf = (
   attacks: (id: number) => boolean,
 ): number => {
   const l = a.lanes[k];
+  if (l.start === IDLE) {
+    return 0;
+  }
   if (l.off) {
     return l.off;
   }

@@ -10,6 +10,7 @@ import type { Frame, Match } from '../state';
 import { arms } from '../../weapons/kit';
 import { crawled } from '../../survival/crawler/kin';
 import { gaugeOf } from './gauge';
+import { dueOf } from '../due';
 import { holderOf } from '../../jarl/state';
 import { disarmed, stilled } from '../../soldier/disarm';
 
@@ -71,7 +72,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
   s.shells?.frame(s.match?.assault, me, now);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
-  s.wake?.frame(s.predictor.landing(now), eye, s.match?.assault?.lanes);
+  s.wake?.frame(s.predictor.landing(now), eye, s.match && dueOf(s.match, team));
   // The infiltration's night, its guards and the silent kill, before the kills' own sounds (sfx/night/).
   s.night?.frame(s.match, me, others, eye, now);
   rideHud(

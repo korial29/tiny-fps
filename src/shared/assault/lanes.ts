@@ -5,7 +5,7 @@
 // barge is, what it carries and how it is drawn and heard, follows from them and the clock.
 import { TICK_HZ } from '../constants/core';
 import { RUN_TICKS, WAVE_TICKS } from '.';
-import { LINGER } from './data';
+import { LINGER, SLOTS } from './data';
 import { OFF } from './hull';
 
 export const LINGER_TICKS = LINGER * TICK_HZ;
@@ -22,10 +22,34 @@ export interface LaneState {
   off: number;
   /** The tick the barge before it backed off, on its way out to sea still; 0 for none. */
   was: number;
+  /** The client's own, not on the wire: the tick its next barge is due to set out, someone being down for it (play/due.ts). */
+  next?: number;
 }
 
-/** A lane at a round's start: its first barge sets out. */
-export const freshLane = (): LaneState => ({ start: 0, off: 0, was: 0 });
+/** The `start` of a lane no barge has sailed yet: later than any round's tick, as the wire holds it. */
+export const IDLE = 0xffff;
+
+/** A lane at a round's start: empty, until someone needs a barge (sentOn()). */
+export const freshLane = (): LaneState => ({ start: IDLE, off: 0, was: 0 });
+
+/** Whether the lane's last barge has backed off at `t`, or it had none: the next may set out. */
+export const freeAt = (l: LaneState, t: number): boolean =>
+  l.start === IDLE || (l.off > 0 && t >= l.off);
+
+/** The barges `riders` attackers need. */
+export const bargesFor = (riders: number): number => Math.ceil(riders / SLOTS.length);
+
+/**
+ * The lanes whose barge sets out at tick `t` for `riders` attackers to bring ashore: as many of the
+ * free ones as they fill, none for nobody (the user, 2026-12-31: a barge comes and goes only when
+ * someone respawns). The lane free the longest goes first: the client, which draws a barge coming before
+ * it is sent, does not change its mind as another lane is freed, and the waves change lanes.
+ */
+export const sentOn = (lanes: readonly LaneState[], t: number, riders: number): number[] =>
+  lanes
+    .flatMap((l, k) => (freeAt(l, t) ? [k] : []))
+    .sort((j, k) => lanes[j].off - lanes[k].off || j - k)
+    .slice(0, bargesFor(riders));
 
 /** Ticks since the lane's barge set out at the round's tick `t` (RUN_TICKS and on: aground); undefined before, and once it has backed off. */
 export const runOf = (l: LaneState | undefined, t: number): number | undefined =>

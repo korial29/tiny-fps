@@ -99,8 +99,8 @@ describe('the landing: the barges', () => {
     step(rc);
     expect(a.t).toBe(WAVE_TICKS);
     expect(red.state.down).toBe(0);
-    expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
-    const spot = bargeSpot(LANDING.barges[0], 0, 0);
+    expect(a.aboard.get(red.info.id)).toEqual([1, 0]);
+    const spot = bargeSpot(LANDING.barges[1], 0, 0);
     expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
   });
 
@@ -113,7 +113,7 @@ describe('the landing: the barges', () => {
       step(rc);
     }
     expect(red.state.down).toBe(0);
-    expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
+    expect(a.aboard.get(red.info.id)).toEqual([1, 0]);
   });
 
   it('fills the barges four a barge, lane by lane, in join order', () => {

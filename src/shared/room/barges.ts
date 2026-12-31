@@ -2,9 +2,9 @@
 // living riders until the last has got off (the user, 2026-12-22), and the next ones setting out on
 // the lanes that are free.
 import { RUN_TICKS } from '../assault';
-import { freeAt, sailsAt } from '../assault/back';
+import { sailsAt } from '../assault/back';
 import { aboardAt, groundedAt } from '../assault/barge';
-import { offAfter, runOf } from '../assault/lanes';
+import { bargesFor, offAfter, runOf, sentOn } from '../assault/lanes';
 import type { Assault } from '../assault/match';
 import type { Player } from './shared';
 
@@ -27,23 +27,25 @@ const hold = (a: Assault, players: readonly Player[]): void => {
 };
 
 /**
- * One tick of the lanes, after the bodies' (carry()): at each wave the lanes whose barge has backed
- * off send the next one; a wave with no lane free, or that left someone without a slot
- * (Assault.owed), sends it on the first freed. True when a barge set out this tick.
+ * One tick of the lanes, after the bodies' (carry()): at the round's start and at each wave, the
+ * barges those to bring ashore fill set out on the lanes that are free, and none for nobody (the
+ * user, 2026-12-31); a wave short of a lane (Assault.owed) sends the rest on the first freed. True
+ * when a barge set out this tick.
  */
 export const sailOn = (a: Assault, players: readonly Player[]): boolean => {
   hold(a, players);
-  if (a.t === 0) {
-    return true;
-  }
   if (!sailsAt(a.t, a.owed)) {
     return false;
   }
-  const free = a.lanes.flatMap((l, k) => (freeAt(l, a.t) ? [k] : []));
-  for (const k of free) {
+  // The dead, and those the round has not placed yet: all of them at its start.
+  const riders = players.filter(
+    p => p.info.team === a.attack && (p.state.down > 0 || !a.seen.has(p.info.id)),
+  ).length;
+  const sent = sentOn(a.lanes, a.t, riders);
+  for (const k of sent) {
     a.lanes[k] = { start: a.t, off: 0, was: a.lanes[k].off };
     a.crews[k] = new Set();
   }
-  a.owed = !free.length;
-  return free.length > 0;
+  a.owed = sent.length < bargesFor(riders);
+  return sent.length > 0;
 };

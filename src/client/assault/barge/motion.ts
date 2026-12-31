@@ -2,10 +2,9 @@
 // and each lane's times (shared/assault/lanes.ts), as the shared carry (shared/assault/barge.ts) is, so
 // that the drawn deck runs under the bodies it carries on every screen. A wave's barge runs in on its lane, rolling a little on the
 // swell (drawn only: within DECK_SLACK of the carried feet), grounds, drops its ramp, waits for
-// its last rider to get off, raises it and backs off, turns out to sea and comes round to be the
-// next wave but one: with no lane held, the barge of a lane is never seen to appear or vanish after
-// the round's first wave; one held long sails off and is gone out there. No DOM, no state.
-import { RUN, WAVE } from '../../../shared/assault/data';
+// its last rider to get off, raises it and backs off, turns out to sea and is gone out there. One
+// that someone waits for (LaneState.next) is seen coming before it sets out. No DOM, no state.
+import { RUN } from '../../../shared/assault/data';
 import { OFF } from '../../../shared/assault/hull';
 import { usualLanes } from '../../../shared/assault/lanes';
 import type { LaneState } from '../../../shared/assault/lanes';
@@ -17,6 +16,7 @@ import {
   AWAY,
   BANK,
   BANK_MOST,
+  COMING,
   DROP,
   JOLT,
   PITCH,
@@ -35,7 +35,8 @@ import {
  * its heading, pitch (bow up) and roll (to the right) as mesh.ts basis() takes them, the ramp's
  * turn forward from upright, whether it is running in (the wave's riders aboard), the seconds since
  * it grounded (negative: before; unknown but long past for the barge before) and since it backed
- * off (negative: before; -Infinity while no one knows when), and the round's tick it set out.
+ * off (negative: before; -Infinity while no one knows when), the round's tick it set out, and its
+ * place on its lane: 0 the last to set out, 1 the one before it, 2 the one to come.
  */
 export interface BargePose {
   lane: number;
@@ -48,6 +49,7 @@ export interface BargePose {
   since: number;
   out: number;
   start: number;
+  nth: 0 | 1 | 2;
 }
 
 /** A keyframe of the way off (data.ts AWAY): seconds, along, across, heading, speed along and across. */
@@ -74,11 +76,9 @@ const hermite = (a: number, ra: number, b: number, rb: number, d: number, u: num
   );
 };
 
-/** The way off's keys on a lane `run` m long: AWAY, then the pose of the next wave but one setting out. */
-const keysOf = (run: number): Key[] => [
-  ...(AWAY as Key[]),
-  [2 * WAVE - RUN, -run - PIVOT, 0, TAU, run / RUN, 0],
-];
+const KEYS = AWAY as Key[];
+/** Seconds after its grounding, had it backed off at once, from which a barge is out of sight. */
+const GONE = KEYS[KEYS.length - 1][0];
 
 /** The heading's rate at key `i`: from its neighbours, none at the ends nor where it holds a heading. */
 const rate = (keys: Key[], i: number) =>
@@ -93,7 +93,7 @@ export const away = (keys: Key[], tau: number): [number, number, number] => {
   }
   const end = keys[keys.length - 1];
   if (tau >= end[0]) {
-    // On past the last key at its speed: the next wave's run.
+    // On past the last key at its speed.
     return [end[1] + end[4] * (tau - end[0]), end[2] + end[5] * (tau - end[0]), end[3]];
   }
   let i = 0;
@@ -121,13 +121,12 @@ const rampAt = (since: number, tau: number) =>
 const landed = (
   lane: BargeLane,
   k: number,
-  keys: Key[],
   since: number,
   out: number,
   s: number,
   run: number,
-): Omit<BargePose, 'start'> => {
-  const tau = OFF + out;
+): Omit<BargePose, 'start' | 'nth'> => {
+  const [tau, keys] = [OFF + out, KEYS];
   const [a, c, psi] = away(keys, tau);
   // Its speed and turn, from a step either side: the trim and the lean into the turn.
   const [a0, c0, p0] = away(keys, tau - 0.05);
@@ -169,13 +168,10 @@ const place = (lane: BargeLane, a: number, c: number, psi: number, k: number) =>
   };
 };
 
-/** Seconds after it backed off from which a barge, back at sea, is in the way of one setting out. */
-const BACK = 8;
-
 /**
  * The barges drawn at the round's tick `t` (fractional) with each lane's `times` (the usual waves by
- * default): on each lane the last to set out, running in, aground or on its way off, then the one
- * before it on its way off, until it is back at sea. None before the round.
+ * default): on each lane the last to set out, running in, aground or on its way off, the one before
+ * it on its way off, until it is gone, and the one to come. None before the round.
  */
 export const barges = (
   lanes: readonly BargeLane[],
@@ -187,14 +183,13 @@ export const barges = (
   }
   const round = t / TICK_HZ;
   return lanes.flatMap((lane, k) => {
-    const { start, off, was } = times[k] ?? { start: Infinity, off: 0, was: 0 };
+    const { start, off, was, next } = times[k] ?? { start: Infinity, off: 0, was: 0 };
     const run = Math.hypot(lane.to[0] - lane.from[0], lane.to[2] - lane.from[2]);
-    const keys = keysOf(run);
     const out: BargePose[] = [];
     const s = (t - start) / TICK_HZ;
-    // Past its last key a barge is out at sea, where the next wave but one sets out.
-    const away = (gone: number) => OFF + gone < 2 * WAVE - RUN;
-    if (s >= 0 && s < RUN) {
+    const seen = (gone: number) => OFF + gone < GONE;
+    /** The barge `s` s after it set out (negative: before), on its way in. */
+    const inward = (s: number, start: number, nth: 0 | 2) => {
       const [roll, pitch] = swell(round, k);
       out.push({
         ...place(lane, -run * (1 - s / RUN) - PIVOT, 0, 0, k),
@@ -205,22 +200,29 @@ export const barges = (
         since: s - RUN,
         out: -Infinity,
         start,
+        nth,
       });
+    };
+    if (s >= 0 && s < RUN) {
+      inward(s, start, 0);
     } else if (s >= RUN) {
       const gone = off ? (t - off) / TICK_HZ : -Infinity;
-      if (away(gone)) {
-        out.push({ ...landed(lane, k, keys, s - RUN, gone, round, run), start });
+      if (seen(gone)) {
+        out.push({ ...landed(lane, k, s - RUN, gone, round, run), start, nth: 0 });
       }
     }
-    // One nearly back at sea as the next sets out is that one.
-    if (was && start - was < BACK * TICK_HZ) {
+    if (was) {
       const gone = (t - was) / TICK_HZ;
-      if (away(gone)) {
+      if (seen(gone)) {
         out.push({
-          ...landed(lane, k, keys, Math.max(OFF, OFF + gone), gone, round, run),
+          ...landed(lane, k, Math.max(OFF, OFF + gone), gone, round, run),
           start: -1,
+          nth: 1,
         });
       }
+    }
+    if (next !== undefined && t < next && t >= next - COMING * TICK_HZ) {
+      inward((t - next) / TICK_HZ, next, 2);
     }
     return out;
   });

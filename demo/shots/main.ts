@@ -94,13 +94,15 @@ const shots = {
         : ROLES[cam.as.role],
       cam.as?.body ?? cfg.body ?? 0,
     ];
+    const cut = st.hair !== cam.hair;
+    st.hair = cam.hair;
     if (as !== st.role || his !== st.body) {
       [st.role, st.body, st.rank, st.bare] = [as, his, cam.rank, cam.bare];
       if (st.role === ROLE.HUNTER) {
         warmHunter();
       }
       reset(...st.last);
-    } else if (cam.rank !== st.rank || cam.bare !== st.bare) {
+    } else if (cam.rank !== st.rank || cam.bare !== st.bare || cut) {
       [st.rank, st.bare] = [cam.rank, cam.bare];
       dress();
     }
@@ -120,6 +122,7 @@ const shots = {
         role: st.role,
         body: st.body,
         ...(st.rank !== undefined && { rank: st.rank }),
+        ...(st.hair !== undefined && { hair: st.hair }),
         ...(st.bare && { bare: true }),
       };
       for (let i = 0; i < steps * 4 && st.me; i++) {

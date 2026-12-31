@@ -115,6 +115,7 @@ export const dress = () => {
           ...(cfg.boss !== undefined
             ? { rank: RANK_MAX }
             : st.rank !== undefined && { rank: st.rank }),
+          ...(st.hair !== undefined && { hair: st.hair }),
           ...(st.bare && { bare: true }),
         },
       ],

@@ -128,8 +128,10 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         const p = [nx + (x + n[0] * k - nx) * w, y, nz + (cz + z + n[1] * k - nz) * w];
         const ax = Math.abs(p[0]);
         const col = tint(p[0], y, aq, fine);
-        // The socket's floor, behind the eye's ball: the lids (pieces of their own) are over it.
-        const sk = fine ? socket(ax, y) : 0;
+        // The socket's floor, behind the eye's ball: the lids (pieces of their own) are over it. On
+        // the man's face alone: told by width and height only, it showed as two dark spots through
+        // the hair painted on the back of his skull. The woman's keeps them, under her hair.
+        const sk = fine && (fem || cs > 0) ? socket(ax, y) : 0;
         p[2] += (Math.max(p[2], ball(ax, y) + 0.004) - p[2]) * sk;
         const h = hang(p);
         // Blended into the skin round its edge: a hard switch drew the rows' steps round the eye.

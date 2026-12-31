@@ -1,7 +1,7 @@
 import { CARD_BASE, CARD_STEP } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { TOP, scalp } from '../skin/head';
-import { LOCKS, SHELLS } from './shells';
+import { SHELLS, looseAt, ridgeAt } from './shells';
 import { clamp } from './maths';
 import { STYLE, LOWEST } from './constants';
 import { sheet } from './sheet';
@@ -52,9 +52,7 @@ import {
   RELIEF_GROW,
   RELIEF_ROOT,
   RIDGE_MEAN,
-  RIDGE_RUN,
   RIDGE_SHARP,
-  RIDGE_WAVE,
   SHEEN,
   SHEEN_AT,
   SHEEN_FALL,
@@ -87,7 +85,6 @@ import {
   TUCK_DROP,
   TUCK_LIGHT,
   TUCK_OFF,
-  UNDERCUT_SIDE,
 } from './data';
 
 /**
@@ -194,10 +191,9 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
       ? [FINE_COLS, FINE_ROWS]
       : [FAR_COLS, FAR_ROWS];
   // Loose ends are cut in tips, lock by lock: the bob's all round, the swept top's on its long side.
-  const loose = (a: number) =>
-    style == STYLE.BOB ? 1 : style == STYLE.UNDERCUT ? +(a > UNDERCUT_SIDE) : 0;
-  const { low, off } = SHELLS[style];
-  const top = TOP - TOP_IN;
+  const loose = (a: number) => looseAt(style, a);
+  const { low, off, tip: cut = 1, light: bright = 1, crown = TOP_IN, relief = 1 } = SHELLS[style];
+  const top = TOP - crown;
   const grid: V[][] = [];
   for (let r = 0; r <= rows + 1; r++) {
     // The last row tucks the shell's edge in to the scalp, a little lower: it has a thickness.
@@ -208,10 +204,8 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
         const a = -Math.PI + (2 * Math.PI * (i + 0.5)) / cols;
         // The locks (the user, 2026-11-12): ridges that run down the shell, wavering, a groove
         // between two of them; fuller to the ends.
-        const ridge = fine
-          ? Math.abs(Math.sin(a * LOCKS + RIDGE_WAVE * Math.sin(t * RIDGE_RUN + style)))
-          : RIDGE_MEAN;
-        const tip = fine ? TIP_CUT * ridge ** 2 * loose(a) : 0;
+        const ridge = fine ? ridgeAt(style, a, t) : RIDGE_MEAN;
+        const tip = fine ? cut * TIP_CUT * ridge ** 2 * loose(a) : 0;
         const y = Math.max(
           top + (low(a) - tip - top) * t ** FALL - (tuck ? TUCK_DROP : 0),
           LOWEST + LOWEST_CLEAR,
@@ -220,14 +214,18 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
           a,
           y,
           tuck
-            ? TUCK_OFF
+            ? Math.min(TUCK_OFF, off(a, 1))
             : off(a, t) +
-                RELIEF * (ridge ** RIDGE_SHARP - RIDGE_MEAN) * (RELIEF_ROOT + RELIEF_GROW * t),
+                relief *
+                  RELIEF *
+                  (ridge ** RIDGE_SHARP - RIDGE_MEAN) *
+                  (RELIEF_ROOT + RELIEF_GROW * t),
         );
         // Lighter where the light catches the top's turn, darker to the ends; strands round it.
         const light =
           (SHEEN + SHEEN_TOP * Math.exp(-(((t - SHEEN_AT) / SHEEN_W) ** 2)) - SHEEN_FALL * t) *
-          (SHEEN_RIDGE + SHEEN_RIDGE_K * ridge);
+          (SHEEN_RIDGE + SHEEN_RIDGE_K * ridge) *
+          bright;
         // A loose style's lower part swings with the run, as its cards do.
         const free = loose(a) * clamp((t - SWING_FROM) / SWING_OVER) ** SWING_SHARP * SWING;
         return [...p, 0, 0, 0, tuck ? TUCK_LIGHT : light, free ** (1 / SWING_ROOT)];
@@ -312,7 +310,7 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
       STRAND_LIGHT,
     );
   };
-  for (const [side, a0, len, r] of STRANDS[style]) {
+  for (const [side, a0, len, r] of STRANDS[style] ?? []) {
     strand(side, a0, len, r);
   }
   return new Float32Array(out.flat());
@@ -369,12 +367,7 @@ const makeCards = (style: number) => {
       }
     }
   };
-  const loose =
-    style == STYLE.BOB
-      ? () => 1
-      : style == STYLE.UNDERCUT
-        ? (a: number) => +(a > UNDERCUT_SIDE)
-        : () => 0;
+  const loose = (a: number) => looseAt(style, a);
   const SEG = 8;
   // [cards, depth in the shell's offset, lift (m), half width (m), how light, id base, moving share, fray]
   // Thin bands in successive layers, the deepest dark and still, each one out lighter and freer.
@@ -406,7 +399,7 @@ const makeCards = (style: number) => {
         const t = t0 + (1 + past - t0) * u;
         const tt = Math.min(t, 1);
         const a = a0 + drift * u + 0.02 * Math.sin(u * 5 + c);
-        const ridge = Math.abs(Math.sin(a * LOCKS + RIDGE_WAVE * Math.sin(tt * RIDGE_RUN + style)));
+        const ridge = ridgeAt(style, a, tt);
         // The loose ends' tips, as the shell cuts them: a lock's ridge reaches lower.
         const tip = TIP_CUT * ridge ** 2 * loose(a);
         const y = Math.max(top + (low(a) - tip - top) * tt ** FALL, LOWEST + LOWEST_CLEAR);
@@ -497,11 +490,11 @@ const makeCards = (style: number) => {
   return new Float32Array(out);
 };
 const carded = new Map<number, Float32Array>();
-/** The cards of `style`, made once. */
+/** The cards of `style`, or the man's solid locks (men/locks.ts), made once. */
 export const cardsOf = (style: number) => {
   let m = carded.get(style);
   if (!m) {
-    carded.set(style, (m = makeCards(style)));
+    carded.set(style, (m = SHELLS[style].locks?.() ?? makeCards(style)));
   }
   return m;
 };

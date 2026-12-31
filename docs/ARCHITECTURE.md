@@ -234,7 +234,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the female runner's hair (`hair/`: `constants.ts` the styles and head
     scale, `maths.ts` clamp, ease and curve, `shells.ts` the hairline and the
     shells, `sheet.ts`, `strands.ts` the locks and cards, `close.ts` the close
-    mesh, `assemble.ts` `tress()`, `sway()` and `hair()`),
+    mesh, `assemble.ts` `tress()`, `sway()` and `hair()`; `men/` the man's
+    short crop and full cut, made the same way over his painted scalp),
   - the HUD's pixel-art faces (`face/`: `constants.ts` the colours and sizes,
     `hunter.ts` the runner's head, `beast.ts` the xeno's, `sprite.ts` the
     frames, `light.ts` the key light, rim light and colour ramps that shade

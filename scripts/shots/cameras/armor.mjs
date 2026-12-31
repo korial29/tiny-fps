@@ -41,6 +41,17 @@ cams.fplow1 = { fp: { pitch: -1.35, fov: 70 }, rank: 1 };
 // The collar and the yoke close.
 cams.yoke1 = { ...HEAD, rank: 1 };
 cams.yokeback1 = { ...NAPE, rank: 1 };
+// The man's four haircuts (HAIR_NAMES[0], 2026-12-31): close from ahead and behind, on the character
+// screen, and under the helmet.
+for (const hair of [0, 1, 2, 3]) {
+  cams[`cut${hair}`] = { ...HEAD, rank: 1, hair };
+  cams[`cutback${hair}`] = { ...NAPE, rank: 1, hair };
+  cams[`cutmenu${hair}`] = { portrait: true, rank: 1, hair };
+  // The levels under the close one: near at 7 m, far at 14 m, the head alone.
+  cams[`cutnear${hair}`] = { orbit: { ...HEAD.orbit, away: 7, fov: 7 }, rank: 1, hair };
+  cams[`cutfar${hair}`] = { orbit: { ...HEAD.orbit, away: 14, fov: 3.5 }, rank: 1, hair };
+  cams[`cuthead${hair}`] = { ...HEAD, rank: 2, hair };
+}
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 // Her fists' wrists close, in the uniform and in armour, as model.mjs's wristr (2026-12-30).

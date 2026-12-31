@@ -19,7 +19,7 @@ P=A.xyz+vec3(n.y*U.x*S.x,U.y*S.y,-n.x*U.x*S.x);gl_Position=m*vec4(P,1);}`;
 /** Soft at its sides, gone at its top, a paler line up its middle, a slow shimmer along it. */
 const FRAG = `${HEAD}in vec3 P;in vec2 U;layout(location=0) out vec4 o;
 void main(){float x=1.-U.x*U.x,y=1.-U.y,w=.8+.2*sin(U.y*9.-T*2.2+U.x*2.),q=exp(-U.x*U.x*22.)*y*y;
-float a=(x*x*y*y*.5*w+q*.6)*smoothstep(0.,.04,U.y);vec3 c=mix(H,vec3(1),q*.7);
+float a=min(x*x*y*(.35+.65*y)*.8*w+q*.7,1.)*smoothstep(0.,.03,U.y);vec3 c=mix(H*1.5,vec3(1.8),q*.75);
 c=mix(c,F.rgb,1.-exp(-F.a*length(E-P)));c=mix(c,vec3(dot(c,vec3(.5,.3,.2))),V*.8);o=vec4(c*a,a)*A.w;}`;
 
 export const createShaft = (

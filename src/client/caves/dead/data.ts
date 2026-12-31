@@ -34,11 +34,11 @@ export const THIRD = {
   ...{ up: 1.15, bob: 0.05, turns: 0.8, beats: 2.5, comes: 1.2, mid: 0.32, away: 12 },
   gear: { kind: undefined, size: 1, rgb: [0.25, 0.55, 1] },
   ninja: { kind: 1, size: 1.5, rgb: [1, 0.62, 0.2] },
-  hunter: { kind: 3, size: 2.2, rgb: [1, 0.25, 0.1] },
+  hunter: { kind: 3, size: 2.2, rgb: [1.3, 0.28, 0.12] },
 } as const;
 
 /** The light that rises off it (shaft.ts): its half width and height, metres, and the least half width a metre it is seen from. */
-export const SHAFT = { r: 0.42, h: 3.6, least: 0.014 } as const;
+export const SHAFT = { r: 0.5, h: 5, least: 0.02 } as const;
 
 /** The squad's men, by their build, tone, hair and rank, which brings their pieces of armour (rank/data.ts). */
 export const MEN: readonly (Choice & { build: number })[] = [

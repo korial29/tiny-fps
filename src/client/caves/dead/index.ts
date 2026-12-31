@@ -40,7 +40,16 @@ const manOf = (f: Find, i: number): Runner => {
   const yaw = sat?.[2] ?? f.yaw;
   const p: PlayerState = {
     ...STILL,
-    ...{ id: man === GUARD ? FALLEN : BODY.id - i, x: at[0], y: at[1], z: at[2], vy: 0, yaw, pitch: 0, ground: true },
+    ...{
+      id: man === GUARD ? FALLEN : BODY.id - i,
+      x: at[0],
+      y: at[1],
+      z: at[2],
+      vy: 0,
+      yaw,
+      pitch: 0,
+      ground: true,
+    },
     fists: true,
     down: DOWN_TICKS,
   };

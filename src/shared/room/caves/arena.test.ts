@@ -6,7 +6,7 @@ import { chiefOf, guards, men } from '../../../../test/caves-chief';
 import { peer } from '../../../../test/room';
 import { outward } from '../../caves/arena';
 import { SPECIAL, WHIRL } from '../../caves/chief/data';
-import { BACK_IN, CHIEF, KEEPS } from '../../caves/data';
+import { BACK_IN, CHIEF, FOUND, KEEPS } from '../../caves/data';
 import { CAVES } from '../../caves/level';
 import { CLEFTS, inClearing } from '../../caves/outside.data';
 import { CAVES_PLACES } from '../../caves/places';
@@ -48,9 +48,10 @@ const there = (role: number, x: number, z: number) => {
   act(room, man);
   return { room, man };
 };
-/** His men are down. */
+/** His men are down, the third weapon found: he waits for nothing (LULL). */
 const chiefAlone = (role: number) => {
   const all = there(role, CX - 12, CZ);
+  all.room.world.caves!.found |= FOUND.third;
   men(all.room).forEach(g => all.room.harm(g, Infinity));
   act(all.room, all.man);
   return { ...all, chief: chiefOf(all.room), caves: all.room.ctf.caves! };

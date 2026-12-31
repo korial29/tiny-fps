@@ -60,7 +60,7 @@ vec3 cl=mix(${vec(CLOUDS.dark)},${vec(CLOUDS.pale)},smoothstep(.28,.74,t));
 if(d.y>.05){vec2 g=E.xz+d.xz/d.y*(${glf(BEAM.high)}-E.y)-vec2(${pair(GAP)});float r=length(g)/${glf(BEAM.gap)};
 if(r<2.2){r+=(fb(g*.028+vec2(T*.012,5.))-.47)*3.4+(vn(g*.11)-.5)*.35;cl+=${vec(BEAM.rim)}*smoothstep(1.9,.8,r)*(.4+t);cl=mix(cl,${vec(BEAM.sky)},smoothstep(.95,-.3,r)*.9*${BREATH});}}
 float az=atan(d.z,-d.x),sh=smoothstep(.45,.8,vn(vec2(az*3.5+T*.006,1.)))*smoothstep(.34,.02,y);
-cl=mix(cl,H[4]*(1.-.3*sh),max(exp(-y*11.),.55*sh));
+cl=mix(cl,H[4]*(1.-.12*sh),max(exp(-y*6.5),.4*sh));
 if(Lg.z>0.){float al=max(dot(normalize(d.xz+1e-5),Lg.xy),0.);cl+=${vec(CLOUDS.glow)}*Lg.z*(.14+.85*pow(al,5.)*smoothstep(.95,.05,y))*(.35+1.1*t);}
 s=mix(s,cl,smoothstep(-.06,0.,d.y));
 ${STRIKE_GLSL}}
@@ -83,7 +83,7 @@ ${PIXEL_SEA}float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07)),op=smooth
 vec2 wq=vec2(dot(q,vec2(${pair(WAY)})),dot(q,vec2(${glf(-WAY[1])},${glf(WAY[0])})));
 float wf=vn(wq*vec2(.4,1.)-vec2(T*.5,0.))*.6+.4*vn(wq*vec2(1.3,3.1)-vec2(T*.8,3.)),wb=vn(wq*vec2(2.6,6.3)-vec2(T*.9,0.))*.6+.4*vn(wq*vec2(6.,14.));
 fo=smoothstep(.03+.06*fn,0.,d)+.7*smoothstep(.3,.6,fn-.45*wb+.17+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.55,d));
-fo+=op*(smoothstep(.0,.3,wf*(.45+.95*sH)-.29-.42*wb)*.62+.3*smoothstep(.6,.8,vn(wq*vec2(.09,.9)+vec2(-T*.05,2.*wf)))*(1.-wb));
+fo+=op*(smoothstep(.0,.3,wf*(.45+.95*sH)-.29-.42*wb)*.42+.2*smoothstep(.6,.8,vn(wq*vec2(.09,.9)+vec2(-T*.05,2.*wf)))*(1.-wb));
 fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
 ${PIXEL_DEPTH}vec3 tr=exp(-SEA_TAKE*d*2.4);
 if(Z>1.5){o=vec4(tr*(1.-fr)*(1.-fo)*(1.-fz),1);return;}
@@ -113,7 +113,7 @@ float up=smoothstep(.3,.8,n.y);c*=mix(1.,mix(${glf(WET.side)},${glf(WET.up)},up)
 wt=ot*up*(1.-smoothstep(${pair(WET.shine)},wd));
 if(wt>0.){pd=smoothstep(.56,.72,vn(P.xz*.45+4.)*.75+.25*vn(P.xz*1.9))*smoothstep(.93,.99,n.y);h*=1.-.75*pd*wt;if(bs)bw=max(bw,wt*(.22+.6*pd));}
 float bl=smoothstep(${pair(BEAM.above)},P.y)*(1.-smoothstep(${pair(BEAM.wide)},length(cross(P-${vec(BEAM.foot)},${vec(UP)}))));
-if(bl>0.)c*=1.+bl*step(rf(P.xz+n.xz*.3)-.6,P.y)*(.65+.35*max(dot(n,${vec(UP)}),0.))*${BREATH}*${vec(BEAM.pool)};}
+if(bl>0.)c*=1.+bl*step(rf(P.xz+n.xz*.3)-.6,P.y)*mix(1.,${glf(BEAM.floor)},max(n.y,0.))*${BREATH}*${vec(BEAM.pool)};}
 #endif
 #endif
 `;

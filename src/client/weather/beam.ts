@@ -26,8 +26,8 @@ vec3 u=${vec(UP)},f=${vec(foot)}+vec3(r.x,0,r.y),q=E-f,x=cross(q,u);float l=leng
 a=r.w*${BREATH}*smoothstep(${glf(near[0])},${glf(near[1])},l/r.z);
 gl_Position=a<.004?vec4(2,2,2,1):m*vec4(f+u*mix(${glf(-UNDER)},${glf(LONG)},U.y)+x/max(l,1e-3)*U.x*r.z,1);}`;
 
-/** Soft across, streaked along by the clouds' torn edge, strongest up high, thin where it reaches the ground. */
+/** Soft across, streaked along by the clouds' torn edge, whole down to the hill's top, fading only under it. */
 export const BEAM_FRAG = `#version 300 es
 precision highp float;in vec2 U;in float a;layout(location=0)out vec4 o;
-void main(){float x=1.-U.x*U.x,k=a*x*x*(.82+.18*sin(U.x*9.+1.)*sin(U.x*4.3))*smoothstep(0.,.3,U.y)*smoothstep(1.,.78,U.y)*mix(.72,1.,U.y);
+void main(){float x=1.-U.x*U.x,k=a*x*x*(.82+.18*sin(U.x*9.+1.)*sin(U.x*4.3))*smoothstep(0.,.14,U.y)*smoothstep(1.,.78,U.y)*mix(.8,1.,U.y);
 o=vec4(${vec(rgb)}*k,k);}`;

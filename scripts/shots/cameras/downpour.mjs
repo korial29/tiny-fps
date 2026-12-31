@@ -13,6 +13,11 @@ export default {
       [66, 0, 56, 1, 90],
       [68, 0, 61, 1, 90, 2],
       [67, 0, 66, 0, 90, 3],
+      // On the crest's lip and behind it, dark under the sunbeam.
+      [98, 0, 58, 1, 90],
+      [101, 0, 61, 1, 90, 2],
+      [104, 0, 64, 0, 90],
+      [107, 0, 55, 1, 90],
     ],
   },
   cams: {
@@ -41,6 +46,19 @@ export default {
       ride: [1, 0],
       clock: 222.5,
     },
+    inboundahead: {
+      ...free([-74, 1.95, 59.2], [100, 34, 60], 75),
+      landing: 150,
+      sail: true,
+      ride: [1, 0],
+      clock: 133,
+    },
+    // The same rider's eyes down on the deck, on its side, then aft to the helm: no rain through the hull.
+    deckdown: { ...free([-74, 1.95, 59.2], [-71.5, 0.3, 60.4], 75), landing: 150, ride: [1, 0] },
+    deckside: { ...free([-74, 1.95, 59.2], [-73.5, 1.2, 62], 75), landing: 150, ride: [1, 0] },
+    deckaft: { ...free([-74, 1.95, 59.2], [-82, 1.4, 60], 75), landing: 150, ride: [1, 0] },
+    // A man on the crest between the bunkers, from the sand, with the beam behind him.
+    foecrest: free([12, 5, 60], [104, 34, 60], 16),
     inbound: {
       ...free([-74, 1.95, 59.2], [100, 22, 60], 75),
       landing: 150,

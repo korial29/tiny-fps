@@ -42,7 +42,7 @@ export const AIR = {
     [0.36, 0.41, 0.47],
     [0.49, 0.54, 0.59],
   ] as [Rgb, Rgb],
-  fog: [0.49, 0.54, 0.59, 0.0026] as [number, number, number, number],
+  fog: [0.49, 0.54, 0.59, 0.0018] as [number, number, number, number],
 };
 
 /**
@@ -167,16 +167,20 @@ export const BEAM = {
   high: 125,
   /** Each ray: metres aside of the foot (x, z), its radius, the most it covers of a pixel. */
   rays: [
-    [0, 0, 17, 0.46],
-    [-6, 27, 6, 0.26],
-    [10, -31, 9, 0.3],
+    [0, 0, 17, 0.5],
+    [-6, 27, 6, 0.4],
+    [10, -31, 9, 0.42],
   ],
   rgb: [1, 0.8, 0.47] as Rgb,
-  /** How much lighter the ground it falls on is, by channel, and the metres round its axis over which that fades out. */
-  pool: [0.8, 0.56, 0.22] as Rgb,
-  wide: [15, 40],
-  /** It lies on the hill's top, over these heights, not on the sand under it. */
-  above: [12, 26],
+  /**
+   * How much lighter what it falls on is, by channel: the cliffs' faces whole, the one warm place of the picture from a
+   * barge, the ground the share `floor`, for the crest's men to stand out; and the metres round its axis over which that fades out.
+   */
+  pool: [1.45, 0.92, 0.26] as Rgb,
+  floor: 0.5,
+  wide: [28, 60],
+  /** It lies on the hill's top third, over these heights, not on the sand under it. */
+  above: [13, 25],
   /** The gap: its radius (m), the sky seen in it and its clouds' lit rim. */
   gap: 44,
   sky: [1.1, 0.98, 0.76] as Rgb,

@@ -31,6 +31,7 @@ import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl
 import { LEAVES } from '../palms/leaves';
 import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
+import type * as Storm from '../weather/storm';
 import { drawnLayers } from '../landfall/drawn';
 import { GRANITE } from '../landfall/granite';
 import { BEACH_SHADER } from '../landfall/shader';
@@ -163,6 +164,7 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(
   def: WorldDef,
   crests: Crests = [[], []],
+  storm?: typeof Storm,
 ): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
@@ -196,10 +198,12 @@ export function* beachhead(
     forest: FOREST_GLSL + BARK_PIXEL + FERN_VEINS,
     blazes: [],
     sand: shore(def),
-    sea: lagoon(def),
+    sea: storm ? [] : lagoon(def),
     smoke: [],
     shader: BEACH_SHADER,
     barges: bargeDrawer,
     held,
+    // Its storm (the user, 2026-12-31): the light, the sky, the sea and the rain, over Landfall's.
+    ...storm?.storm(def),
   };
 }

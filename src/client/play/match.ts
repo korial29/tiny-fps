@@ -294,13 +294,14 @@ export const play = (
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
     // The marks shots leave on the world, as many as the Details option gives (options/detail.ts), and
-    // the sun's light in the air, and the map's animals.
+    // the sun's light in the air, and the map's animals and rain.
     const marked = async () => {
-      const { marks: budget, shafts, fauna: animals } = DETAIL_OF[detail()];
+      const { marks: budget, shafts, fauna: animals, rain } = DETAIL_OF[detail()];
       const [marks, , fauna] = await Promise.all([
         draw.marks(budget),
         draw.shafts(shafts),
         draw.fauna(animals),
+        draw.rain(rain),
       ]);
       tracer.marks = marks;
       tracer.stir = fauna?.stir;
@@ -310,7 +311,10 @@ export const play = (
     // Behind the loading bar too: what Auto picks there may change them.
     const undetail = onDetail(() => loads.wait(marked()));
     gauge = createGauge(canvas.getContext('webgl2')!, loads, period, on =>
-      draw.shafts(on || DETAIL_OF[detail()].shafts),
+      Promise.all([
+        draw.shafts(on || DETAIL_OF[detail()].shafts),
+        draw.rain(DETAIL_OF[on ? 'high' : detail()].rain),
+      ]),
     );
     const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));

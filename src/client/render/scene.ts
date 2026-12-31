@@ -21,6 +21,7 @@ import type { SceneryShader } from './scenery/types';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 import type { Dressing } from './detail/steps';
+import type { WeatherMaker } from '../weather/types';
 import type { Cells, SightOf } from './cells';
 import type { Targets } from './types';
 
@@ -218,6 +219,13 @@ export type Decor = {
    * Renderer.setCrowd()'s excitement and wave).
    */
   crowd?: string;
+  /**
+   * GLSL of VERT at //CROWD on a map without a crowd, which its chunk brings: the landing's sea raised by the storm's
+   * swell (weather/swell.ts), which defines CROWD and crowd() as the crowd's does.
+   */
+  swell?: string;
+  /** The map's weather, which its chunk brings: the landing's storm (weather/pass.ts), driven by render/weather.ts. */
+  weather?: WeatherMaker;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
   /**
    * The drawer of the landing's barges (assault/barge/draw.ts), which the landing's map's chunk

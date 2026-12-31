@@ -99,6 +99,19 @@ export default {
     // The defenders' banners on the bunkers (the user, 2026-12-23), each view in round one (blue holds)
     // and, under its name and '2', in round two (red does).
     ...banners(''),
+    // The storm (the user, 2026-12-31): low over the sea for the drops' rings, from a standing eye at the
+    // water's edge, from a swimmer's eye at the water's level, from inside a bunker through its slit, and the wet
+    // sand at one's feet.
+    rings: free([-30, 1.5, 60], [-36, 0, 62], 75),
+    surf: free([-14, 1.7, 60], [-60, 1, 72], 80),
+    swim: free([-40, 0.3, 60], [-20, 0.6, 60], 80),
+    shelter: free([105.5, 31.7, 36], [90, 30, 38], 85),
+    wetsand: free([10, 1.6, 60], [16, -0.6, 63], 75),
+    // Out to sea from the beach as a near strike lights it, at its first stroke (weather/strikes.ts, slot 20:
+    // 800 m off at 223.52 s), just before it, and a motion's start for the whole of it.
+    strike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.54 },
+    prestrike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.4 },
+    strikerun: { ...free([-6, 2.4, 60], [-60, 10, 65], 85), clock: 222.4 },
     ...banners(2),
   },
 };

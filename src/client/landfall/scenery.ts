@@ -30,7 +30,9 @@ export const BEACH_SCENERY: MapScenery = {
           // The Jarl's den (WorldDef.den): in his fight alone.
           def.den ? import('../den') : undefined,
           loadWeapons(),
-        ]).then(([m, den]) => drive(m.default(def, crests, den))),
+          // The landing's storm (WorldDef.assault): on its map alone.
+          def.assault ? import('../weather/storm') : undefined,
+        ]).then(([m, den, , storm]) => drive(m.default(def, crests, den, storm))),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({

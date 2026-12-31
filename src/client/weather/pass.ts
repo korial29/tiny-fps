@@ -1,0 +1,121 @@
+// The storm as the renderer drives it (Decor.weather, render/weather.ts): the strikes' light (light.ts), the map of the
+// roofs, drawn once from over the landing, and the rain and its splashes, blended over the finished scene.
+import type { WorldDef } from '../../shared/world';
+import { drawBuffers } from '../render/attachments';
+import { linkProgram } from '../render/program';
+import type { Decor } from '../render/scene';
+import { DROPS, DROP_RGB, RAIN, ROOFS, SPLASH } from './data';
+import { createLight, lit } from './light';
+import { RAIN_FRAG, RAIN_VERT, SPLASH_FRAG, SPLASH_VERT } from './rain';
+import { strikeAt } from './strikes';
+import type { RainBudget, WeatherMaker } from './types';
+
+/** The roofs' map's texture unit, for good (the scene's go up to 10, render/gpu.ts, rocket/pass.ts). */
+const UNIT = 11;
+
+/** The view straight down on the landing: x and z across, the height in the depth, as rf() reads it back (glsl.ts). */
+export const overView = () => {
+  const { at, side, low, high } = ROOFS;
+  const k = 2 / side;
+  const d = -2 / (high - low);
+  // prettier-ignore
+  return new Float32Array([k, 0, 0, 0, 0, 0, d, 0, 0, k, 0, 0, -at[0] * k, -at[1] * k, 1 - low * d, 1]);
+};
+
+/** The pass of a map whose colours are `air`'s. */
+export const weatherOf =
+  (def: WorldDef, air: NonNullable<Decor['air']>): WeatherMaker =>
+  (gl, uni, target) => {
+    const light = createLight({ ...def, ...air }, uni);
+    const lc = air.sky[1].map((v, i) => v * DROP_RGB[i]);
+    let budget: RainBudget | undefined;
+    /** Whether the shader has yet to hear of the budget (Rd). */
+    let told = false;
+    let drops: ReturnType<typeof linkProgram>;
+    let splash: ReturnType<typeof linkProgram>;
+    let vao: WebGLVertexArrayObject;
+    return {
+      setup(map) {
+        const seen = overView();
+        gl.activeTexture(gl.TEXTURE0 + UNIT);
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        const n = ROOFS.texels;
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, n, n);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.activeTexture(gl.TEXTURE0);
+        const f = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
+        gl.drawBuffers([gl.NONE]);
+        gl.viewport(0, 0, n, n);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        map(seen);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(f);
+        drops = linkProgram(gl, RAIN_VERT, RAIN_FRAG, [
+          ...['m', 'E', 'Of', 'Bx', 'Px', 'Al', 'Hm', 'Lc'],
+        ]);
+        gl.uniform1i(drops[1].Hm, UNIT);
+        splash = linkProgram(gl, SPLASH_VERT, SPLASH_FRAG, ['m', 'E', 'T', 'Px', 'Hm', 'Lc']);
+        gl.uniform1i(splash[1].Hm, UNIT);
+        vao = gl.createVertexArray();
+        light.reset();
+        told = false;
+      },
+      rain: b => {
+        budget = b;
+        told = false;
+      },
+      light(now, still) {
+        if (!told) {
+          uni('uniform1i', 'Hm', UNIT);
+          uni('uniform1f', 'Rd', budget ? 1 : 0);
+          told = true;
+        }
+        light.set(now, still);
+      },
+      draw(vp, eye, px, now) {
+        if (!budget) {
+          return false;
+        }
+        const k = 1 + 0.9 * lit(strikeAt(now), now);
+        drawBuffers(gl, target.layers, false);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.bindVertexArray(vao);
+        const [s, su] = splash;
+        gl.useProgram(s);
+        gl.uniformMatrix4fv(su.m, false, vp);
+        gl.uniform3f(su.E, eye[0], eye[1], eye[2]);
+        gl.uniform1f(su.T, now);
+        gl.uniform1f(su.Px, px);
+        gl.uniform3f(su.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(SPLASH.n * budget.splashes));
+        const [d, u] = drops;
+        gl.useProgram(d);
+        gl.uniformMatrix4fv(u.m, false, vp);
+        gl.uniform3f(u.E, eye[0], eye[1], eye[2]);
+        gl.uniform1f(u.Px, px);
+        gl.uniform3f(u.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
+        for (const { side, high, long, wide, alpha, n } of DROPS) {
+          // In doubles, within a box: the clock is hours long, a float32 of the way fallen would jitter.
+          gl.uniform3f(
+            u.Of,
+            (RAIN[0] * now) % side,
+            high + ((RAIN[1] * now) % high),
+            (RAIN[2] * now) % side,
+          );
+          gl.uniform4f(u.Bx, side, high, long, wide);
+          gl.uniform1f(u.Al, alpha);
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(n * budget.drops));
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        drawBuffers(gl, target.layers, true);
+        return true;
+      },
+    };
+  };

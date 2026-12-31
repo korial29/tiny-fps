@@ -163,6 +163,8 @@ export type Fly = {
    * `follow`: `eye` and `at` go with it.
    */
   machine?: { move: string; at: Vec3; yaw: number; follow?: boolean };
+  /** The page's clock (s) at the picture, or at a motion's first frame: a moment of the storm (src/client/weather/strikes.ts). */
+  clock?: number;
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */

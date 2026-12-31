@@ -25,7 +25,7 @@ const fight = (mine: number, theirs = mine) => {
   const loop = { set: vi.fn() };
   const audio = {
     play: vi.fn((..._: unknown[]) => () => {}),
-    loop: vi.fn(() => loop),
+    loop: vi.fn((id: number) => (id === SOUND.SABRE_HUM ? loop : { set: vi.fn() })),
   };
   const role = (id: number) => (id === 1 ? mine : theirs);
   const sabre = createSabreHeard(audio as never, role);

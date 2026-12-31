@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BODY } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
+import { ARM } from '../../shared/protocol/arm';
+import { GLYPHS as SHAPES } from './glyphs/data';
 import { GUN_MAG, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
@@ -170,6 +172,15 @@ describe('the vitals on the HUD', () => {
       hud.vitals(5, 30, true, false);
       expect(ammo().classList.contains('k')).toBe(false);
       expect(count().textContent).toBe('30');
+    });
+
+    it('draws the katana for the ninja alone (the user, 2026-12-31)', () => {
+      const shape = () => ammo().querySelector('svg+svg path')!.getAttribute('d');
+      hud.vitals(5, 30, true, true);
+      expect(shape()).toBe(SHAPES[ARM.SABRE][1]);
+      screen.querySelectorAll<HTMLElement>('[aria-label="Class"] [role=radio]')[ROLE.NINJA].click();
+      hud.vitals(5, 30, true, true);
+      expect(shape()).toBe(SHAPES[ARM.KATANA][1]);
     });
 
     it('shows the sabre alone whatever `wield` says: it is all there is', () => {

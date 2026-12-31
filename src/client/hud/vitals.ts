@@ -8,6 +8,8 @@ import { FLAK_LOAD } from '../../shared/flak/constants';
 import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
+import { ARM } from '../../shared/protocol/arm';
+import { GLYPHS as SHAPES } from './glyphs/data';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
 import { isLow, lowAt } from './low';
 import { set } from './dom';
@@ -112,6 +114,11 @@ export const createVitals = (
       ammo.hidden = !have.some(Boolean) && !fists && flak < 0 && rockets < 0;
       ammo.classList.toggle('b', fists);
       ammo.classList.toggle('k', k);
+      if (k) {
+        // The katana is the ninja's alone (the user, 2026-12-31).
+        const edge = ninja ? ARM.KATANA : ARM.SABRE;
+        one('dl svg+svg path').setAttribute('d', SHAPES[edge][1]);
+      }
       ammo.classList.toggle('r', railed);
       ammo.classList.toggle('f', rifled && !own);
       // The Hunter's wrist laser is in the shotgun's fields: rounds alone, no barrels.

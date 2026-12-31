@@ -32,7 +32,7 @@ palace's only boss. A guard has the halberd alone, no armour, whatever the rank,
 ratio), the caves' 6 and 5 falling before they had crossed the floor. His kit and what the roster says of him are shared with the caves
 (`halberd/guard.ts`), his attacks too (`halberd/data.ts`, `bot/halberd/`). All of a wave attack at once (the user's choice, 2026-12-31: the
 caves' come two at a time), though no two start an attack together (`APART`). Hurt, he keeps fighting: he goes for no health pack (the
-user, 2026-12-31). Even walking over them he takes neither the health packs nor the double damage: both stay there for the players (the
+user, 2026-12-31). Even walking over them he takes neither the health packs, nor the vests, nor the double damage: all stay there for the players (the
 user, 2026-12-31; `spares()` in `room/supply.ts`; the caves' guards do take them). The next wave comes in at
 blue's spawns once the last is all down, and the fallen never come back. The other capitals' bosses have no such guards: the Jarl and the
 Dreadnought fight alone, Kazehime keeps her priests.

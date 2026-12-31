@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CROSSBOW_MAG } from '../crossbow/constants';
 import { AMMO_MAX } from '../constants/guns';
 import { KITS, ROLE } from '../kit';
 import { STRIKE, step } from '../gun';
@@ -43,7 +44,7 @@ describe('the rocket launcher in hand', () => {
     expect(hands(BLADE | RAIL | RIFLE)).toEqual([true, false, false, false, false]);
   });
 
-  it('is taken at its rack on every map, by the marine and the astronaut alone', () => {
+  it('is taken at its rack on every map, by the marine and the astronaut, the ninja’s crossbow too', () => {
     for (const def of [ROOFTOPS, HIGHLINE, MOON, BEACH, SERAPH]) {
       const w = build(def);
       for (const [x, y, z] of def.teams.map(t => t.rocket!)) {
@@ -51,9 +52,13 @@ describe('the rocket launcher in hand', () => {
           const p = Object.assign(spawn(1, w, 0, 0), STILL, { x, y, z });
           step(p, onWire({ seq: 0, keys: ROCKET, yaw: 0, pitch: 0 }), w, 0, true, [], KITS[role]);
           const takes = role === ROLE.MARINE || role === ROLE.ASTRONAUT;
-          expect([p.rockets, p.rocketed, p.inRocket], `${def.name} ${role}`).toEqual(
-            takes ? [ROCKET_MAX, true, true] : [-1, false, true],
-          );
+          // The ninja takes his crossbow there, its magazine full (the user, 2026-12-31).
+          const rounds = takes ? ROCKET_MAX : role === ROLE.NINJA ? CROSSBOW_MAG : -1;
+          expect([p.rockets, p.rocketed, p.inRocket], `${def.name} ${role}`).toEqual([
+            rounds,
+            rounds >= 0,
+            true,
+          ]);
         }
       }
     }

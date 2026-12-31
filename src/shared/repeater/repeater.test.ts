@@ -1,5 +1,6 @@
 // The Hunter's wrist laser: its triggers, its rack, its rounds, its rockets and its lock through the room.
 import { describe, expect, it } from 'vitest';
+import { CROSSBOW_MAG, CROSSBOW_MAX } from '../crossbow/constants';
 import { duo } from '../../../test/teams';
 import { ROCKET_MAX } from '../rocket/constants';
 import { HUNTER_LASER_LOCK, RIFLE_HITS } from '../constants/guns';
@@ -103,13 +104,13 @@ describe('the Hunter’s wrist laser', () => {
     expect(new Set(pistol)).toEqual(new Set([STRIKE.NONE]));
   });
 
-  it('leaves the marine his rocket launcher and the ninja nothing at that rack', () => {
+  it('gives the marine his rocket launcher and the ninja his crossbow at that rack', () => {
     const m = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.MARINE]), { x: -20, z: 52 });
     go(m, LASER, 1, ROLE.MARINE);
     expect(m).toMatchObject({ rockets: ROCKET_MAX, flak: -1, flaked: false });
     const n = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.NINJA]), { x: -20, z: 52 });
     go(n, LASER, 1, ROLE.NINJA);
-    expect(n).toMatchObject({ flak: -1, flaked: false });
+    expect(n).toMatchObject({ rockets: CROSSBOW_MAG, flak: CROSSBOW_MAX, flaked: false });
   });
 });
 

@@ -10,6 +10,7 @@ import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
+import { boutOf, bouting, handsOf } from '../gladius/bearer';
 import { flowing, progress, rateOf } from '../katana/progress';
 import { wardOn } from '../katana/ward/state';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
@@ -60,7 +61,14 @@ export const updateOf =
     p = onDeck(p, deck);
     st.gait.deck = deck;
     const floor = st.world && floorOf(underfoot(st.world), p.y);
-    st.gait.update(p, dt, floor, undefined, st.world);
+    st.bout =
+      st.ninja || st.xeno || st.hunter || (!p.wield && st.me && p.shots !== st.me.shots)
+        ? undefined
+        : boutOf(st.bout, p, undefined, true);
+    st.sabre = !!p.blade && !st.ninja && !st.xeno && !st.hunter;
+    // With the sabre his gait and his own body have his hands empty: it is laid over them (pose-finish.ts).
+    const hands = handsOf(st.bout, p);
+    st.gait.update(hands, dt, floor, undefined, st.world);
     if (st.xeno) {
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
@@ -106,7 +114,7 @@ export const updateOf =
     if (now === 0 || now >= 2) {
       [st.gunKind, st.gunSided] = [kindOf(p), !!p.sided];
     }
-    st.me = { ...p };
+    st.me = { ...hands };
     st.clock += dt;
     st.swimPh = p.mode == MODE.SWIM ? (st.swimPh + dt * strokeRate(speedOf(p))) % 1 : st.swimPh;
     st.parry += dt;
@@ -126,6 +134,9 @@ export const updateOf =
     st.flow.own = !st.hunter && through < 0;
     flowing(st.flow, st.me, st.prog);
     wardOn(st.ward, p, st.prog, dt);
+    if (st.bout) {
+      bouting(st.bout, p, dt, { prog: st.prog, cut: st.me.cut ?? 0 });
+    }
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;
@@ -148,7 +159,7 @@ export const updateOf =
       // By the weapon in hand (handOf()), not the one carried: none with the fists chosen, though
       // the pistol is still in the bag.
       gun: +(!stowed(p) && (now === 0 || now >= 2)),
-      blade: +(!!p.wield && !p.down && p.mode != MODE.SWIM),
+      blade: +(!!hands.wield && !p.down && p.mode != MODE.SWIM),
       // A glory kill's hold (room.ts feast()): the xeno's, with no blade in it.
       feast: +(st.xeno && !!p.lock && !p.down),
       swim: +(p.mode == MODE.SWIM),

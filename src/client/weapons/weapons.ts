@@ -19,6 +19,8 @@ import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
 import { LOAD_STEPS } from '../gun/rocket/cycle';
 import { launcherWhole } from '../gun/rocket/launcher';
 import { gun } from '../gun/sidearm';
+import { rebuffed, shielded } from '../gladius/motion/state';
+import { sabreAt } from '../gladius/sword';
 import { PARRY_IN } from '../katana/poses';
 import { sword } from '../katana/sword';
 import { bankGuns } from '../sfx/guns/bank';
@@ -130,6 +132,10 @@ export const weapons = {
   sizeOf,
   swapOf,
   sword,
+  // The marine's sabre over its rack (render/props.ts), and what his shield and his blade meet (render/who.ts).
+  sabreAt,
+  shielded,
+  rebuffed,
   tip,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in

@@ -253,9 +253,11 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const flash =
           !S.posing && S.keen && !p.down && !p.lock && p.hp <= GLORY_HP && colors.get(p.id) !== own;
         const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
+        const r = runners.get(p.id)!;
+        r.away = d;
         const s = arms.soldier(
           v,
-          runners.get(p.id)!,
+          r,
           rgb(colors.get(p.id) ?? '#888'),
           d < CLOSE * S.reach ? 3 : +(d < NEAR * S.reach),
           world.def.helmets,

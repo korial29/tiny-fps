@@ -98,3 +98,7 @@ export const plate = (
     }
   }
 };
+
+/** The distance `away` to the half metre, up to where the light's lines are at their widest (BLADE, SHIELD `least`): what a kept mesh is built for. */
+export const farAs = (away: number): number =>
+  away > 0 ? Math.min(Math.max(1, Math.round(away * 2)), 24) / 2 : 0;

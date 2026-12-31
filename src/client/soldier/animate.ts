@@ -4,6 +4,7 @@ import { strike } from '../../shared/blade';
 import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KITS, ROLE } from '../../shared/kit';
+import { CUT } from '../../shared/types';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
@@ -24,6 +25,8 @@ import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { flowing, progress } from '../katana/progress';
+import { boutOf, bouting, gripped, handsOf } from '../gladius/bearer';
+import { smooth } from '../duel/clinch';
 import { wardOn } from '../katana/ward/state';
 import { oneArmed } from '../ragdoll/arm';
 import { ground, track } from '../ragdoll/limbs';
@@ -179,7 +182,11 @@ export const animate = (
       const floor = world && floorOf(underfoot(world), p.y);
       r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
       r.gait.deck = deck;
-      r.gait.update(p, dt, floor, seat, world);
+      // Not kept through a shot of the weapon that takes its place.
+      r.bout = !p.wield && p.shots !== r.p.shots ? undefined : boutOf(r.bout, p, look?.role);
+      // With the sabre his gait and his ready stance have his hands empty: it is laid over them (stance.ts).
+      const hands = handsOf(r.bout, p);
+      r.gait.update(hands, dt, floor, seat, world);
       r.fours?.update(p, dt, floor, r.fours?.hang && world && cavesKit.rockOver?.(world, p));
       r.swim?.update(p, dt);
       if (r.swipe) {
@@ -197,8 +204,9 @@ export const animate = (
       const aiming = r.since < AIMING && !(p.bump && p.stun > 0);
       r.aim = r.since == 0 ? 1 : r.aim + (+aiming - r.aim) * (1 - Math.exp(-dt * 12));
       // His hands leave the ready stance to aim, fire or reload.
-      const calm = !aiming && !p.reload && !p.swing && !p.charge && r.prog < 0 && r.parry > 0.4;
-      r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
+      const idle = !hands.swing && !hands.charge && (r.prog < 0 || hands !== p);
+      const calm = !aiming && !p.reload && idle && r.parry > 0.4;
+      r.guard = guarding(r.guard, calm ? lowering(hands) : 0, dt);
       // The wrist laser's arm stays on what he looks at till it is down.
       r.focus = r.since < AIMING || r.lift?.w[0] ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.pole = attackOn(r.pole, p, dt);
@@ -260,7 +268,7 @@ export const animate = (
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
       const role = r.look?.role;
       // Parried, he keeps the katana in his right fist, his left hand open (katana/ward/).
-      const g =
+      let g =
         role !== ROLE.HUNTER && r.ward.open < Infinity
           ? [0.45, 0.9]
           : grasp(p, r.seat, role === ROLE.HUNTER);
@@ -327,6 +335,13 @@ export const animate = (
         r.prog = -1;
       }
       r.whole = glory.keeps?.(r.glory);
+      if (r.bout) {
+        const through = r.clinch ? breaking(r.clinch) : -1;
+        bouting(r.bout, p, dt, { prog: r.prog, cut: through < 0 ? (p.cut ?? 0) : CUT.SLASH });
+        if (p.wield) {
+          g = gripped(r.bout, g, Math.max(r.bout.lent, smooth(r.clinch?.w ?? 0)));
+        }
+      }
       const held =
         r.glory &&
         glory.trackAt?.(r.glory.killer ? r.glory.move.curls : r.glory.move.foeCurls, r.glory.e);

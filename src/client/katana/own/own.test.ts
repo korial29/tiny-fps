@@ -4,7 +4,7 @@ import { CUTS } from '../../../shared/constants/blade';
 import { STILL } from '../../../shared/physics';
 import { CUT } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import { createBody } from '../../body/create';
+import { swordBody } from '../../../../test/swordsman';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J } from '../../rig';
 import { ends } from '../sword';
@@ -22,8 +22,8 @@ const gap = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]
 
 /** A cut in his own view, tick by tick from the guard: the tip and the elbows before the eye (right, up, ahead), the view's roll. */
 const swung = (cut: number, hunter = false) => {
-  const body = createBody();
-  body.wear(0, undefined, false, false, hunter);
+  const body = swordBody();
+  body.wear(0, undefined, !hunter, false, hunter);
   const at = (swing: number) => {
     body.update(man({ cut, swing }), DT);
     const s = body.pose([0, 1.6, 0], body.spun(), 0)!;

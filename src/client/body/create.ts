@@ -7,6 +7,7 @@
 // model. No DOM, pure but for the state it keeps.
 
 import { SWAY, bentOwn, rolled } from '../katana/progress';
+import { rebuffed, rollOf, shielded } from '../gladius/motion/state';
 import { block } from '../katana/stop';
 import { wardRoll } from '../katana/ward/pose';
 import { fend } from '../katana/ward/state';
@@ -98,17 +99,22 @@ export const createBody = (world?: World): Body => {
     spun: () =>
       st.me && st.prog >= 0 ? SWAY * bentOwn(st.me, st.prog, st.flow)[0] * st.w.blade : 0,
     tilt: () => {
+      if (st.bout && !st.bout.lent) {
+        return rollOf(st.bout);
+      }
       const met = st.hunter || st.prog >= 0 ? 0 : wardRoll(st.ward);
       return st.me ? (rolled(st.me, st.prog, st.flow) + met) * st.w.blade : 0;
     },
     parried: met => {
-      if (met) {
+      if (st.bout) {
+        shielded(st.bout, met ?? 'parry');
+      } else if (met) {
         fend(st.ward, met);
       } else {
         st.parry = 0;
       }
     },
-    blocked: () => block(st.flow),
+    blocked: () => (st.bout ? rebuffed(st.bout) : block(st.flow)),
     grip: k => (st.held = k),
     lay: laid => (st.laid = laid),
     chain: out => (st.chained = out),

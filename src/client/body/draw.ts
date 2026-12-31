@@ -24,6 +24,8 @@ import { held, cellsOf, tip } from '../gun/held';
 import { BLAZE, blaze } from '../gun/flak/blaze';
 import { FLAK_FIST, FLAK_MUZZLES } from '../gun/flak/constants';
 import { PLASMA_FIST } from '../gun/plasma/constants';
+import { wornBracelet } from '../gladius/bracelet';
+import { sabre, shieldOut } from '../gladius/worn';
 import { stroking } from '../katana/progress';
 import type { Blade } from '../katana/trail';
 import { ends, held as sword } from '../katana/sword';
@@ -389,7 +391,8 @@ export const drawOf =
           },
         );
       }
-      if (st.hold > IN_HAND) {
+      // Not before the sabre has left the hand for his belt.
+      if (st.hold > IN_HAND && !st.bout?.hilt) {
         // The gauge lights once a press is more than a tap: the strength the shot would have.
         // The Hunter's pistol keeps its battery apart from his harpoon's (`sideMag`).
         // Put away, the hand still holds the last gun in it, not the harpoon (gunKind).
@@ -550,8 +553,18 @@ export const drawOf =
           wristBlades(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, slid, pieces);
         }
       }
+      const mine = !st.ninja && !st.xeno && !st.hunter;
+      if (mine && st.sabre) {
+        // The marine's sabre, its bracelet on his arm whether it is in hand or not, and the shield (gladius/).
+        const over = suit && cover & COVER.ARMS ? 'plate' : 'sleeve';
+        wornBracelet(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], 2, over);
+        shieldOut(out, s, st.bout, 0, over);
+        if (st.bout?.hilt) {
+          sabre(out, s, st.bout.blade, 0, st.bout.lent);
+        }
+      }
       if (st.grasp > IN_HAND) {
-        if (!st.hunter) {
+        if (!st.hunter && !mine) {
           sword(
             out,
             s.pos[J.HAND_R],

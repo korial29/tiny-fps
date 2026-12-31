@@ -1,3 +1,4 @@
+import { swordBody } from '../../../test/swordsman';
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../../shared/types';
 import { BITE, devour } from './motion';
@@ -57,7 +58,7 @@ describe('looking down with a weapon in hand', () => {
 
   it('keeps the katana upright in the guard however far down the look goes, the hands at their height', () => {
     const p = blade0();
-    const body = watch(p, 90);
+    const body = watch(p, 90, swordBody());
     const at = (pitch: number) => {
       const s = pose(body, p, pitch);
       return { hand: s.pos[J.HAND_R], ends: ends(s.pos[J.HAND_R], s.rot[J.HAND_R]) };

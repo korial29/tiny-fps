@@ -11,7 +11,7 @@ import { grid } from '../shape/grid';
 import { lerp } from '../shape/vec';
 import type { Out } from '../verts';
 import { BLADE, GRIP, LIGHT, METAL, PLATE, PLATES, RUBBER, SEAT, STRIPS, WORN } from './data';
-import { plate, turned } from './parts';
+import { farAs, plate, turned } from './parts';
 import type { Row } from './parts';
 
 const SIDES = [8, 12, 20];
@@ -119,9 +119,21 @@ export const seatAxes = (q: Quat): Vec3[] => [
 ];
 
 /** Appends the sword in the right hand, its wrist at `pos` turned by `q`, its blade `open`, seen from `away` metres. */
-export const heldGladius = (out: Out, pos: Vec3, q: Quat, lod: Lod, open: number, away = 0) => {
-  const [at, ax] = [seatOf(pos, q), seatAxes(q)];
-  for (const v of [hilt(lod), lit(lod, open), blade(lod, open, away)]) {
+export const heldGladius = (out: Out, pos: Vec3, q: Quat, lod: Lod, open: number, away = 0) =>
+  sabreAt(out, seatOf(pos, q), seatAxes(q), lod, open, away);
+
+/** The same with the hilt's middle at `at` by the axes `ax` [across, toward its edge, its point]. */
+export const sabreAt = (out: Out, at: Vec3, ax: Vec3[], lod: Lod, open: number, away = 0) => {
+  for (const v of [hilt(lod), lights(lod, open), whole(lod, open, away)]) {
     place(out, v, at, ax, [0, 0, 0], 1);
   }
 };
+/** The light all out is kept, by the half metre it is seen from: it lasts, and a frame draws many. */
+const whole = (lod: Lod, open: number, away: number): number[] => {
+  const from = farAs(away);
+  return open < 1
+    ? blade(lod, open, away)
+    : once(`gladius blade ${lod} ${from}`, () => blade(lod, 1, from));
+};
+const lights = (lod: Lod, open: number): number[] =>
+  open > 0 ? once(`gladius lit ${lod}`, () => lit(lod, 1)) : [];

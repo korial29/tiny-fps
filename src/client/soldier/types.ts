@@ -2,6 +2,7 @@ import type { Attack } from '../guards/attack';
 import type { Acted } from '../face/expression';
 import type { Bearing } from '../guards/bearing';
 import type { Flow } from '../katana/flow';
+import type { Bout } from '../gladius/motion/state';
 import type { Ward } from '../katana/ward/state';
 import type { Swing } from '../hunter/hair';
 import type { Hung } from '../hunter/strip';
@@ -104,6 +105,9 @@ export interface Runner {
   bearing?: Bearing;
   /** How his cuts flow into each other (katana/flow.ts). */
   flow: Flow;
+  /** The marine's bout with his sabre and shield, in hand or being put away (gladius/bearer.ts), and how far from the eye he is drawn, metres. */
+  bout?: Bout;
+  away?: number;
   /** His katana's held guard as drawn (katana/ward/). */
   ward: Ward;
   /** Seconds since his katana struck a ball back (DEFLECT, katana.ts), from below 0 when it is yet to be drawn. */

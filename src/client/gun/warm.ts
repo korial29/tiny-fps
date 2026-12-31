@@ -3,6 +3,7 @@
 import { FLAK_LOAD } from '../../shared/flak/constants';
 import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { sword } from '../katana/sword';
+import { warmed } from '../gladius/worn';
 import { wristBlades, wristHousing } from '../katana/wrist';
 import { ID, ORIGIN } from '../render/store';
 import type { Pieces } from '../render/store';
@@ -97,4 +98,6 @@ export const armsSteps = (): (() => void)[] => [
       wristBlades(out, ORIGIN, ID, lod, 1, list);
     }
   },
+  // The marine's sabre, his bracelet and its shield (gladius/).
+  warmed,
 ];

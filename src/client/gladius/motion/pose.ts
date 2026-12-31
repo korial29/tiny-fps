@@ -5,10 +5,11 @@ import { inv } from '../../body/constants';
 import { arc, ik, shrug } from '../../body/reach';
 import { seat } from '../../body/wield';
 import { frame, kneePole, limb, roll } from '../../gait/maths';
-import { add, basis, cross, dot, sub, unit } from '../../mesh';
+import { add, basis, cross, dot, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { IDENTITY, JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
+import { ease } from '../../shape/ease';
 import { SEAT } from '../data';
 import { drift } from '../../ready/life';
 import * as L from './data/life';
@@ -157,6 +158,14 @@ const blended = (from: Pose, q: Pose, w: number): Pose =>
         rot: q.rot.map((r, j) => slerp(from.rot[j], r, w ** (SOONER[j] ?? 1))),
       };
 
+/** Every joint of `to` `w` of the way from `from`: a move taking his body over or giving it back. */
+export const mixed = (from: Pose, to: Pose, w: number): Pose => ({
+  ...to,
+  at: mix(from.at, to.at, w),
+  hips: mix(from.hips, to.hips, w),
+  rot: to.rot.map((r, j) => slerp(from.rot[j], r, w)),
+});
+
 /** The hips, the trunk and the feet of the row over `from`, `k` of the trunk's way. */
 const body = (from: Pose, was: Solved, b: Bout, k: number): Pose => {
   const { v } = b;
@@ -179,7 +188,8 @@ const body = (from: Pose, was: Solved, b: Bout, k: number): Pose => {
 
 /** As the others see him: `from`, his gait with his hands empty (bare()), bearing both. He looks `pitch` up. */
 export const borne = (from: Pose, b: Bout, yaw: number, pitch: number): Pose => {
-  if (b.w <= 0) {
+  const w = b.w * (1 - ease(b.lent));
+  if (w <= 0) {
     return from;
   }
   const was = solve(from);
@@ -205,12 +215,23 @@ export const borne = (from: Pose, b: Bout, yaw: number, pitch: number): Pose => 
   s = solve(q);
   const B = basis(yaw, L.PITCHED.seen * pitch);
   arms(q, b, swung(b, was, was.pos[J.CHEST], B), s.pos[J.CHEST], B);
-  return blended(from, q, b.w);
+  return blended(from, q, w);
 };
 
-/** In his own eyes: `from`, his own body with his hands empty, seen from `eye`. */
-export const borneOwn = (from: Pose, b: Bout, eye: Vec3, yaw: number, pitch: number): Pose => {
-  if (b.w <= 0) {
+/** Where his blade is by the axes from the eye, out of where he would hold it: a saber lock's crossing (duel/own.ts). */
+export type Crossed = (axes: Vec3[], from: { at: Vec3; g: Vec3 }) => { at: Vec3; g: Vec3 };
+
+/** In his own eyes: `from`, his own body with his hands empty, seen from `eye`; his blade as `lock` has it, if told. */
+export const borneOwn = (
+  from: Pose,
+  b: Bout,
+  eye: Vec3,
+  yaw: number,
+  pitch: number,
+  lock?: Crossed,
+): Pose => {
+  const w = b.w * (1 - ease(b.lent));
+  if (w <= 0) {
     return from;
   }
   const was = solve(from);
@@ -220,6 +241,13 @@ export const borneOwn = (from: Pose, b: Bout, eye: Vec3, yaw: number, pitch: num
   q.at = add(q.at, off);
   stand(q, was, b, 1 - b.feet);
   const B = basis(yaw, Math.max(pitch, -L.PITCHED.own));
-  arms(q, b, swung(b, was, eye, B), eye, B);
-  return blended(from, q, b.w);
+  const v = swung(b, was, eye, B);
+  if (lock) {
+    const { at, g } = lock(B, { at: vec(v, 'grip'), g: vec(v, 'blade') });
+    for (let i = 0; i < 3; i++) {
+      [v[AT.grip + i], v[AT.blade + i]] = [at[i], g[i]];
+    }
+  }
+  arms(q, b, v, eye, B);
+  return blended(from, q, w);
 };

@@ -4,6 +4,11 @@ import { clamp } from '../../shared/maths/clamp';
 import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
+import { COVER } from '../armor/regions/types';
+import { smooth } from '../duel/clinch';
+import { sabred } from '../gladius/bearer';
+import { wornBracelet } from '../gladius/bracelet';
+import { dying, lodAt, sabre, shieldOut } from '../gladius/worn';
 import { cycleOf } from '../gun/rocket/cycle';
 import type { Blade } from '../katana/trail';
 import { streak } from './streak';
@@ -29,13 +34,47 @@ const grown = (stow: number) => clamp((1 - stow) * GROW - GROW_LATE);
 export const strewn = ({ p, whole, loose }: Dress['r']) =>
   !!whole && !!loose && handOf({ ...p, down: 0 }) === 0;
 
-/** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
+/** Metres off a runner is taken to be by his level of detail (soldier()'s 0, 1, 3), told no distance. */
+const OFF = [15, 7, 7, 2];
+
+/** The marine's sabre in the hand of `s`, the shield's bracelet on his arm and the shield (gladius/): for as long as he has them. */
+const sabreman = (
+  { out, r, s: own, lod, k, plated, cover, blade, rigid }: Dress,
+  s: Dress['s'],
+) => {
+  const { p, bout, loose } = r;
+  const away = r.away ?? OFF[lod];
+  if (p.blade && !k) {
+    const over = plated && cover & COVER.ARMS ? 'plate' : 'sleeve';
+    const near = lodAt(away);
+    rigid(`gladius bracelet ${near} ${over}`, own.pos[J.HAND_L], own.rot[J.FOREARM_L], (o, at, q) =>
+      wornBracelet(o, at, q, near, over),
+    );
+    if (!p.down) {
+      shieldOut(out, own, bout, away, over);
+    }
+  }
+  if (blade && loose) {
+    sabre(out, s, dying(loose.t), away);
+  } else if (bout?.hilt && !p.down && !driving(r)) {
+    // Through a move set on the katana's hold the blade lies where that has it.
+    sabre(out, s, bout.blade, away, Math.max(bout.lent, smooth(r.clinch?.w ?? 0)));
+  }
+};
+
+/** The blade or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
   const { out, r, lod, gpu, isHunter, ninja, blade, carry } = d;
   const { p, loose } = r;
   // Fallen out of the hand (loose.ts): drawn whole where it is, even past his death.
   const s = loose ? fallen(d.s, loose, p.y) : d.s;
   const size = loose ? 1 : grown(r.stow);
+  if (sabred(p, d.picked?.role) && !d.xeno) {
+    sabreman(d, s);
+    if (blade || r.bout?.hilt) {
+      return;
+    }
+  }
   if (blade) {
     if (!isHunter) {
       sword(out, s.pos[J.HAND_R], s.rot[J.HAND_R], Math.min(lod, 1), r.t, 1, 1, 0, gpu);

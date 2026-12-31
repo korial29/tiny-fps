@@ -5,6 +5,7 @@ import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Lod } from '../shape/cache';
+import { once } from '../shape/cache';
 import { grid } from '../shape/grid';
 import type { Out } from '../verts';
 import { lerp } from '../shape/vec';
@@ -13,6 +14,7 @@ import { clamp } from '../../shared/maths/clamp';
 import { lensAt } from './bracelet';
 import type { Over } from './bracelet';
 import { LIGHT, SHIELD as S } from './data';
+import { farAs } from './parts';
 
 /** The rim's radius, `open` of the way. */
 export const rimAt = (open: number) => S.from + (S.r - S.from) * clamp(open);
@@ -133,5 +135,10 @@ export const raisedShield = (
 ) => {
   const [x, y, z] = lensAt(over);
   const at = add(pos, turn(q, [x - S.off, y, z]));
-  place(out, shield(lod, open, away), at, shieldAxes(q), [0, 0, 0], 1);
+  const from = farAs(away);
+  const disc =
+    open < 1
+      ? shield(lod, open, away)
+      : once(`gladius shield ${lod} ${from}`, () => shield(lod, 1, from));
+  place(out, disc, at, shieldAxes(q), [0, 0, 0], 1);
 };

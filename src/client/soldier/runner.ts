@@ -4,6 +4,7 @@
 // player's (x, y, z) is the bottom of the feet. No DOM.
 
 import { createFlow } from '../katana/flow';
+import { boutOf, bouting, handsOf } from '../gladius/bearer';
 import { guarding } from '../../shared/gun/guard';
 import { createWard } from '../katana/ward/state';
 import { stowed } from '../body/motion';
@@ -89,7 +90,13 @@ export const createRunner = (
     femme(face.w);
   }
   gait.deck = deck;
-  gait.update(p, 0, undefined, seat);
+  const bout = boutOf(undefined, p, look?.role);
+  if (bout) {
+    // First seen with it in hand: he does not draw it.
+    Object.assign(bout, { taken: true, w: 1, hilt: true, blade: 1 });
+    bouting(bout, p, 0, { prog: -1, cut: 0 });
+  }
+  gait.update(handsOf(bout, p), 0, undefined, seat);
   const fours = look?.role === ROLE.XENO ? kit.xeno.createFours() : undefined;
   fours?.update(p, 0);
   const swim = look?.role === ROLE.XENO ? kit.xeno.createSwim() : undefined;
@@ -109,6 +116,7 @@ export const createRunner = (
     stow: +stowed(p),
     focus: far(p),
     prog: -1,
+    bout,
     flow: createFlow(p.id),
     ward: createWard(p.id, guarding(p)),
     parry: Infinity,

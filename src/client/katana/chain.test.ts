@@ -4,11 +4,10 @@ import { CUTS } from '../../shared/constants/blade';
 import { STILL } from '../../shared/physics';
 import { CUT, SPECIAL_CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createBody } from '../body/create';
+import { swordBody, swordsmen } from '../../../test/swordsman';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
 import { JOINT as J, turn } from '../rig';
-import { animate } from '../soldier/animate';
 import type { Runner } from '../soldier/types';
 import { stance } from '../soldier/stance';
 import { ends } from './sword';
@@ -24,7 +23,7 @@ const man = (o: Partial<PlayerState>) =>
 /** Draws one frame of him and gives his skeleton. */
 const VIEWS: Record<string, () => (p: PlayerState) => Solved> = {
   'his own view': () => {
-    const b = createBody();
+    const b = swordBody();
     return p => {
       b.update(p, DT);
       return b.pose([0, 1.6, 0], b.spun(), 0)!;
@@ -33,7 +32,7 @@ const VIEWS: Record<string, () => (p: PlayerState) => Solved> = {
   'a runner': () => {
     const book = new Map<number, Runner>();
     return p => {
-      animate(book, [p], DT);
+      swordsmen(book, [p], DT);
       return stance(book.get(1)!).s;
     };
   },
@@ -122,7 +121,7 @@ describe('a chained cut', () => {
   it.each([1, 2])(
     'keeps a part of the blade in his view through the strike from the right, his left sleeve low all along, by %i ticks a frame',
     haste => {
-      const body = createBody();
+      const body = swordBody();
       const step = (p: PlayerState) => {
         body.update(p, DT);
         return body.pose([0, 1.6, 0], body.spun(), 0)!;

@@ -27,6 +27,12 @@ import type { Track } from './rows';
 /** What he is at: his hold, a cut, the draw, the putting away. */
 type Act = 'hold' | 'cut' | 'draw' | 'stow';
 
+/** The cut's play head as his view draws it (held at an own hit, a saber lock's slash): progress(), and its CUT. */
+export interface Play {
+  prog: number;
+  cut: number;
+}
+
 export interface Bout {
   /** In his own eyes, not as the others see him. */
   readonly own: boolean;
@@ -62,6 +68,8 @@ export interface Bout {
   feet: number;
   /** How much his pose is this one, not what is under it. */
   w: number;
+  /** How far his body is lent to a move set on the katana's hold (bearer.ts), 0 to 1: that much less this pose. */
+  lent: number;
   /** What to draw: the hilt in his hand or not, the blade and the shield out, 0 to 1, how closed his hands are, the left first. */
   hilt: boolean;
   blade: number;
@@ -104,7 +112,7 @@ export const createBout = (id = 0, own = false, ready = false): Bout => ({
   ...{ taken: ready, since: Infinity, up: L.RISE.flatMap(() => [0, 0]) },
   ...{ met: Infinity, how: 'block', open: Infinity, hard: 0, stun: 0 },
   pivots: [0, 0, 0, 0],
-  ...{ run: 0, feet: 0, w: +ready, hilt: ready, blade: +ready, shield: 0 },
+  ...{ run: 0, feet: 0, w: +ready, lent: 0, hilt: ready, blade: +ready, shield: 0 },
   curls: [L.FISTED[0], SEAT.curl],
 });
 
@@ -218,7 +226,7 @@ const jolted = (b: Bout, v: number[]): void => {
 };
 
 /** What he is at this frame, told from his state; whether he has just come to it. */
-const acting = (b: Bout, p: PlayerState, dt: number): boolean => {
+const acting = (b: Bout, p: PlayerState, dt: number, play?: Play): boolean => {
   // Not on a ledge, on a wall nor in the water: his hands are the move's.
   const has = !!p.wield && !p.down && !stowed(p);
   b.since += dt;
@@ -226,10 +234,10 @@ const acting = (b: Bout, p: PlayerState, dt: number): boolean => {
     [b.taken, b.since] = [has, 0];
   }
   const was = b.prog;
-  b.prog = has ? progress(was, p, dt) : -1;
+  b.prog = has ? (play ? play.prog : progress(was, p, dt)) : -1;
   const fresh = b.prog >= 0 && (was < 0 || b.prog < was - 0.5);
   if (fresh) {
-    [b.cut, b.stopped] = [p.cut ?? 0, false];
+    [b.cut, b.stopped] = [play?.cut ?? p.cut ?? 0, false];
   }
   b.heavy = !!p.heavy;
   const cutting = b.prog >= 0 && !b.stopped;
@@ -246,8 +254,8 @@ const acting = (b: Bout, p: PlayerState, dt: number): boolean => {
   return now;
 };
 
-/** Both on `dt` seconds with him, now `p`: once a frame, before he is posed. */
-export const boutOn = (b: Bout, p: PlayerState, dt: number): void => {
+/** Both on `dt` seconds with him, now `p`, his cut as `play` has it when told: once a frame, before he is posed. */
+export const boutOn = (b: Bout, p: PlayerState, dt: number, play?: Play): void => {
   [b.t, b.met, b.open] = [b.t + dt, b.met + dt, b.open + dt];
   if (p.stun > b.stun && b.prog >= 0) {
     [b.open, b.hard] = [0, 1];
@@ -257,7 +265,7 @@ export const boutOn = (b: Bout, p: PlayerState, dt: number): void => {
   const k = 1 - Math.exp(-L.PACED.rate * dt);
   b.run += (ease(clamp((speed - L.PACED.from) / (L.PACED.run - L.PACED.from))) - b.run) * k;
   b.feet += (Math.max(clamp(speed / L.PACED.feet), +!p.ground) - b.feet) * k;
-  const now = acting(b, p, dt);
+  const now = acting(b, p, dt, play);
   const cutting = b.act === 'cut';
   const up =
     b.taken && (guarding(p) || (b.met >= -L.SEES && b.met < L.KEPT && !cutting && !p.stun));

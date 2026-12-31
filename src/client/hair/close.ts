@@ -1,18 +1,16 @@
 import { JOINT as J } from '../rig';
-import { HAIR_ROOT, HAIR_SPAN } from '../mesh';
 import { TOP } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import { mesh } from '../render/store';
 import { clamp } from './maths';
 import { scaleOf } from './constants';
-import { SHELLS, looseAt, ridgeAt } from './shells';
+import { SHELLS, layerAt, looseAt, ridgeAt } from './shells';
 import { SHELL, cardsOf, make } from './strands';
 import {
   CLOSE_IN,
   HEM_LEAST,
   MIDDLE,
-  STRAND_SPAN,
   SWING,
   SWING_ROOT,
   TIP_CUT,
@@ -60,7 +58,7 @@ export const closeOf = (style: number) => {
         m[i + 5],
         m[i + 6] * under,
         m[i + 7] ** SWING_ROOT / SWING,
-        HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN),
+        layerAt(style, m[i + 1]),
         // Below -1: the underlayer, and how far down to its hem (the shader dissolves its edge).
         -1 - hem(m[i], m[i + 1], m[i + 2], i),
       );

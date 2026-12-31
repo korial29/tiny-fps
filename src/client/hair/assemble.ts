@@ -7,9 +7,7 @@
 // The man's short crop and full cut (the user, 2026-12-31; men/) are made the same way.
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { HAIR_ROOT, HAIR_SPAN } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { TOP } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -18,9 +16,9 @@ import type { Pieces } from '../render/store';
 import { clamp } from './maths';
 import { scaleOf } from './constants';
 import { closeMesh, closeOf } from './close';
+import { layerAt } from './shells';
 import { make } from './strands';
 import {
-  STRAND_SPAN,
   SWAY_BACK,
   SWAY_BREATH,
   SWAY_BREATH_HZ,
@@ -121,7 +119,7 @@ export const hair = (
     dst[w + 6] = rgb[0] * k;
     dst[w + 7] = rgb[1] * k;
     // Where along its strand: the shader takes the strand's way from it (HAIR_ROOT).
-    dst[w + 8] = HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN);
+    dst[w + 8] = layerAt(style, m[i + 1]);
     dst[w + 9] = rgb[2] * k;
   }
   out.length = w;

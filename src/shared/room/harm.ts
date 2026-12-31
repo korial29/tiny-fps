@@ -280,13 +280,9 @@ export const harming = {
     // An arrow at full draw too, which ends anyone else (2026-12-31).
     if (foe.info.chief && by) {
       hp = Math.min(hp, CHIEF.most);
-      if (this.ctf.boss) {
-        // An arrow at full draw is Infinity, of which tally() keeps no fraction but NaN: he would drop dead at the next hit.
-        foe.halves ||= 0;
-        // His fight in the palace is the person's (CAPTAIN.mate), but a glory kill is a glory kill.
-        if (!byHand(by) && how !== FRAG.GLORY) {
-          hp = this.tally(foe, hp * CAPTAIN.mate);
-        }
+      // His fight in the palace is the person's (CAPTAIN.mate), but a glory kill is a glory kill.
+      if (this.ctf.boss && !byHand(by) && how !== FRAG.GLORY) {
+        hp = this.tally(foe, hp * CAPTAIN.mate);
       }
     }
     const armor = foe.state.armor ?? 0;

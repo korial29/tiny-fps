@@ -52,7 +52,7 @@ export const WHIRL_WIND: Current = {
       ),
     },
   ],
-  drive: 1.8,
+  drive: 1.2,
 };
 /** At full speed: the same, held, under its sweeps. */
 export const WHIRL_RUNS: Current = {
@@ -61,7 +61,7 @@ export const WHIRL_RUNS: Current = {
     { hz: held(94), band: held(420), q: 0.9, vol: steady(0.8), rough: 0.2, body: 0.5 },
   ],
   sparks: [{ rate: held(9000), band: held(1100), q: 0.8, vol: steady(0.5) }],
-  drive: 1.6,
+  drive: 1,
 };
 /** The blade goes by, once a turn. */
 export const PASS: Current = {
@@ -85,7 +85,7 @@ export const PASS: Current = {
         [0.18, 0.45],
         [0.36, 0],
       ],
-      rough: 0.35,
+      rough: 0.2,
       body: 0.35,
     },
   ],
@@ -94,7 +94,8 @@ export const PASS: Current = {
     air: [[260, 1500, 320, 0.9, 0, 0.1, 0.28, 3, 0.6]],
     steel: [[104, -1, 0.05, 0.05, 0.2, 0.7]],
   },
-  drive: 2.4,
+  drive: 1.2,
+  glue: 0.45,
 };
 /** In it: the arc through him, and all the turn's weight that throws him off. */
 export const WHIRL_HIT: Current = {
@@ -111,13 +112,13 @@ export const WHIRL_HIT: Current = {
         [0.34, 400],
       ],
       q: 0.9,
-      vol: burst(1, 0.34),
-      rough: 0.42,
+      vol: burst(0.7, 0.34),
+      rough: 0.22,
       body: 0.4,
     },
   ],
   sparks: [
-    { rate: held(4600), band: held(4400), q: 0.7, vol: burst(1, 0.06, 0.0004) },
+    { rate: held(4600), band: held(4400), q: 0.7, vol: burst(0.6, 0.06, 0.0004) },
     {
       rate: [
         [0, 2200],
@@ -134,13 +135,14 @@ export const WHIRL_HIT: Current = {
     },
   ],
   blow: {
-    air: [[700, 1300, 300, 1, 0.04, 0.06, 0.34, 1.6, 0.5]],
+    air: [[700, 1300, 300, 1, 0.04, 0.06, 0.34, 1, 0.5]],
     steel: [
-      [98, -2, 0, 0.002, 0.3, 1.4],
-      [205, -3, 0, 0.001, 0.14, 0.8],
+      [98, -2, 0, 0.002, 0.3, 0.85],
+      [205, -3, 0, 0.001, 0.14, 0.35],
     ],
   },
-  drive: 3.6,
+  drive: 1.2,
+  glue: 0.55,
 };
 /** It runs down: slower and slower, choking, to a stop. */
 const DOWN = Math.min(0.95, SPENT * 0.6);
@@ -185,7 +187,7 @@ export const WHIRL_OFF: Current = {
       ]),
     },
   ],
-  drive: 2.2,
+  drive: 1.1,
 };
 
 /** One breath of a big man, `late`, `k` as strong: out through an open mouth, then drawn in, hoarse. */
@@ -207,5 +209,5 @@ export const WINDED: Current = {
     ].flatMap(([at, k]) => pant(at * SPENT, k)),
     steel: [],
   },
-  drive: 1.5,
+  drive: 1,
 };

@@ -28,6 +28,8 @@ export interface CavesWire {
   called: boolean;
   /** The ticks since then and since the last of the guards fell (beaten()), data.ts LAND.LONG at most: the ship comes down by them (land.ts), 0 while it is not on its way. */
   came: number;
+  /** The rock has come down behind him (rockfall.ts), once a match. */
+  fell: boolean;
   /** The scene that plays, its place in CavesDef.scenes, and the ticks it has; -1 for none. */
   scene: number;
   t: number;
@@ -62,6 +64,7 @@ export const cavesOf = (def: WorldDef, wall: readonly WeakState[] = []): CavesSt
     done: 0,
     called: false,
     came: 0,
+    fell: false,
     scene: -1,
     t: 0,
     diver: NOBODY,
@@ -77,8 +80,8 @@ export const takeCaves = (
   if (s && wire) {
     // A copy: his page's steps over again count it down.
     const gone = [...wire.gone];
-    const { part, found, taken, done, called, came, scene, t, diver, dive } = wire;
-    Object.assign(s, { part, found, taken, gone, done, called, came, scene, t, diver, dive });
+    const { part, found, taken, done, called, came, fell, scene, t, diver, dive } = wire;
+    Object.assign(s, { part, found, taken, gone, done, called, came, fell, scene, t, diver, dive });
   }
 };
 

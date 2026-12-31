@@ -411,6 +411,7 @@ export const step = (cam: Cam & Fly) => {
       !cam.weak &&
       !cam.racks &&
       !cam.duel &&
+      cam.scene?.kind !== 'threat' &&
       !lands &&
       !told
       ? undefined

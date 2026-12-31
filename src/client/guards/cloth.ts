@@ -10,6 +10,7 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import { REST_AT } from '../dictator/wear';
 import { FOLLOW } from './data/cloth';
+import { FLUNG } from './data/specials';
 import type { Hung } from './data/cloth';
 import { COLOR } from './data/look';
 import { LAID } from './wool';
@@ -41,6 +42,31 @@ export const streamOf = (r: Runner): Stream => {
   }
   s.t = r.t;
   return s;
+};
+
+const FLIES: Pick<Stream, 'top' | 'foot'> = { top: [0, 0, 0], foot: [0, 0, 0] };
+/** The stream of `H` on him: in his specials his cape stands off his back a little, and
+ * as he turns round in his whirl both cloths do, trailing his turn (data/specials.ts FLUNG). */
+export const flying = (H: Hung, r: Runner): Pick<Stream, 'top' | 'foot'> => {
+  const s = streamOf(r);
+  const { w: own = 0, whirl = 0 } = r.bearing?.own ?? {};
+  const w = Math.min(1, Math.max(whirl, H.way > 0 ? FLUNG.blow * own : 0));
+  if (w < 0.01) {
+    return s;
+  }
+  const { yaw } = r.p;
+  const [c, n] = [Math.cos(yaw), Math.sin(yaw)];
+  for (const [k, most] of [
+    ['top', FLUNG.top],
+    ['foot', FLUNG.foot],
+  ] as const) {
+    const [out, after] = [w * most * H.way, w * FLUNG.after * H.way * +(k === 'foot')];
+    // It goes the way opposite to a speed: ahead of him for his cape; his turn takes his back to his right.
+    FLIES[k][0] = s[k][0] - n * out + c * after;
+    FLIES[k][1] = s[k][1] * (1 - w);
+    FLIES[k][2] = s[k][2] - c * out - n * after;
+  }
+  return FLIES;
 };
 
 /** The grid's points and normals, from frame to frame. */
@@ -316,7 +342,7 @@ export const sewn = (H: Hung, [nu, nv]: readonly number[]): number =>
 /** The cloth `H` on the runner `r` posed as `s`, into `out`: its face, and its lining under it. Its floor goes down with a body that sinks away, by `sink`. */
 export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink = 0): void => {
   const [nu, nv] = cellsAt(H, lod);
-  hang(H, s, streamOf(r), r.t, r.p.y - sink, [nu, nv]);
+  hang(H, s, flying(H, r), r.t, r.p.y - sink, [nu, nv]);
   const row = nu + 1;
   const b = away(H, s);
   for (let j = 0; j <= nv; j++) {

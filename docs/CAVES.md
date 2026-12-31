@@ -181,9 +181,30 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 137 --fps 15 --warmup 1`
+- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
   (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
+
+## The rockfall (the user, 2026-12-31)
+
+"An explosion that causes a rockfall at the way out of the plain, behind the player, so that it is more coherent to stay in the
+arena and fight the boss." As he comes out of the gorge and `threat` starts, the rock falls under the bridge and shuts the way he came by.
+
+- What stops him: `src/shared/caves/rockfall.ts`, four boxes from cliff to cliff, a step each (`TIERS`), `Brush.falls`: off
+  the grid as built, so the light, the brood's mesh and the gorge are as before. `settle()` in `land.ts` puts them in from `CavesWire.fell` on, on the host and in the
+  prediction alike. They are `sheer`: no class climbs them, holds to them, runs along them or hooks on.
+- `SceneDef.seals` on `threat` sets `fell` on the scene's first tick (`bury()` in `room/caves.ts`), so a skipped scene needs nothing
+  more; it stays over his deaths, till a new match. The scene stops him past x 69.5, over 4 m clear of it, however fast he comes, and its zone goes to the
+  sky for who swings over. What of the brood was after him is gone with it. `fell` is the top bit of the wire's first byte.
+- A death puts him at (66.6, 53), before it, facing the plain, the nearest guard 19 m off, out of the arena: they stay on their places until he comes in or hits one.
+- As it is seen: `src/client/caves/rockfall/`. `heap.ts` lays some 380 hewn stones (`block.ts`), slabs of 3 m to chips, on a
+  front of earth (`FRONT`), the same on every page; one mesh in the map's own rock, made as the level loads. `fall.ts` has each thrown out of the bridge,
+  land, hop and roll to that very place; still, all is one draw. `dust.ts` has the charges' fire and dark smoke, by the rocket's puffs, and
+  the dust, in fine grains as the ship's wind has it (`ship/wash.ts`): gone about 4 s into the scene.
+  Nothing is drawn before the blast. `clock.ts` is told the moment by the stage.
+- Timed by its sound (`sfx/caves/rockfall/data.ts`): the first slab lands at `ROCKS`, the others on its big stones (`SLABS`), all is down at `BURIED`.
+- Its shot (`cast/blast.data.ts`): from the clearing, he turns to the blast and ducks before the bridge.
+  `npm run shots -- --target caves-scenes --pixel --cams threat,rockfall --frames 130 --fps 30 --warmup 1`; what it leaves: `--cams shut,shut-back,shut-near`.
 
 ## The way out (the user, 2026-12-29)
 
@@ -197,8 +218,8 @@ As built:
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
-  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (9.1 s, any
-  key skips it; `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
+  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (11.3 s, any
+  key skips it; `cast/blast.ts`): the rock falls behind him ("The rockfall" below, 2.2 s), then the guards' part (9.1 s, `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
   when we arrive, they appear all at once in the cinematic"; "the boss must stay at the same place in the middle"). The room's own bodies
   play it, nobody else is drawn: `guards/stage.ts` gives each the part he plays (`Act.direct`), at rest till the scene
   (`createRest`: halberds on the shoulder or the ground, blades out), then coming on guard one after the other
@@ -206,7 +227,7 @@ As built:
   their chief's face to the end of his line (`CLOSE_UP`, 3.4 s, to `FACED`, 7.8 s); the player from behind the chief (`BEHIND`). They are their chief and his
   five men ("The chief" below), an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
-  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene.
+  (`lost.ts`). A death brings him back in the clearing, before the fallen rock (`SceneDef.back`; until 2026-12-31 on the gorge's last way south), and them all back, without the scene.
 - No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
   for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down
@@ -320,13 +341,21 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 | CRESCENT | 48, the aim set from 36                | 48: a flat blade at 12 m/s, 1.3 m each side, 0.55 m high, 3 hp                | a second at 96       | 48         | a step aside, a jump, a rock, a guard |
 | WHIRL    | 54, turning faster and faster in place | 54 to 204: at 4.5 m/s, 2.5 m round him, 2 hp and thrown off, once in 45 ticks | sooner after another | 90         | running off                           |
 
+Its blade dead, the whirl turns him on `WHIRL.lands` more, slowing down, and stops him facing where the man then was (`leftTo()`, `landed()`; the user, 2026-12-31): his
+winded face is seen. He does not turn after him from there: walking round him pays.
+
 - A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
+- His moves (`guards/data/specials.ts`, keyed in seconds; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
+  arched and drives the blade in ahead of him at the tick, then pulls it free; the crescent winds up on his back foot, hips first, and its
+  second comes on from the first, off the other side; the whirl turns him with the blade under 0.95 m, his feet stepping round,
+  then leaves him bent on the shaft, a fist on his thigh. Broken off, each fades from where it was. `npm run pose-report -- --role guard
+  --move chiefslam` (`chiefslams`, `chiefcrescent`, `chiefcrescents`, `chiefwhirl`, `chiefstopped`), and `motion-report` the same.
 - On the page: `src/client/guards/specials/`. `clock.ts` runs the ticks on between two snapshots; `pass.ts` blends the ring and its crack, the
   crescents, the whirl and a crescent's burst over the finished scene, with the halberds' blades (`guards/energy.ts`, `Decor.lasers`), at the rule's own
   radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
-  the grass, two lights at most. His moves (`specialOn()`, `guards/attack.ts`) are still those of his two blows; his sounds are his own ("Sound" below).
-  `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`).
+  the grass, two lights at most. His sounds are his own ("Sound" below).
+  `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`; `whirl-met` from the man's place; `slam-dies`, `crescent-dies`, `whirl-dies`: put down in the middle).
 - `caves-report --from 5`, 8 seeds a class (2026-12-30): all 24 runs won, his men then at 12 hp (14 for the Hunter), since put back to the 6 the user played; the chief alone lasts 51 s for the marine, 52 for the ninja, 41 for the
   Hunter, his men 22 to 23; 1.8, 2.6 and 2.9 deaths. Two runs of one class can be 0 and 8 deaths. The slam and the crescent take 3 hp, the whirl 2: none
   of them kills from full health by itself. The marine is never out of ammunition, the Hunter 10 s at most in a run; the ninja is out of
@@ -377,6 +406,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
   `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
   samples (`cavern()` in `render.ts`), so it costs nothing as they play.
+- The way out of the gorge blown behind him, `CAVES_ROCKFALL` (`rockfall/`, the user, 2026-12-31): one sound of 3.8 s, noise alone, with
+  no tone, ring or echo: a muffled thump, heavy blocks on the ground, dull and dead in a tenth of a second, that grind on each other,
+  then dust and gravel that thin out. Played once, on the blast's frame, at the foot of the fall: `audio.play(SOUND.CAVES_ROCKFALL, at)`.
+  The first rocks land `ROCKS` (0.32 s) after it, the pile shuts the way at `BURIED` (1.5 s), a slab at each of `BIG`: what is drawn follows them.
 - The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
 - The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`, and `guards/data/threat.ts`: the chief's butt on the ground, each man's
@@ -436,6 +469,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   - His grunts (`scripts/grunts.py`, `src/client/voice/guard/grunts.ts`): his voice of the threat, no word, pressed; two
     a special at most, never the same twice running, and one of pain as he passes half his health. The only recording.
   - His bar comes with one low knock of his halberd and its arc catching (`CHIEF_COMES`), placed at him: no note, so no music.
+  - None of it saturates (the user, 2026-12-31: "very saturated"). `drive` in `current.ts` is on a sound brought to its peak
+    first: 1 is next to clean, 2 already torn. Weight comes from `glue`, a slow gain that adds no harmonic, never from more
+    drive; what `forge()` is given stays next to 1 in all. The worst of the fight (two slams at 2 m, his ring, hits, the own
+    rifle) sums to -3 dB, where the master's limiter starts (`limiter.ts`): a sound made louder is weighed against that.
 - The own wound comes with the newest snapshot, a guard being drawn 0.1 s behind (`INTERP_DELAY`): the blow is laid to him who
   can have struck it (`BLAMED`) and heard as his blade is seen to strike. The game's own thud and cry (`combat/frame/own.ts`)
   stay with the wound. One on another is in `melee/index.ts`; one blocked or parried in `combat/fend.ts`, in place of the

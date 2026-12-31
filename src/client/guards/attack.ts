@@ -1,7 +1,8 @@
 // Where a guard is in an attack of his halberd (shared/halberd/), eased between two snapshots: what
-// his moves are drawn from (Runner.pole). The special attacks of their chief (specials/clock.ts) play the same two for now.
-import { CRESCENT, SLAM, SPECIAL, WHIRL } from '../../shared/caves/chief/data';
-import { blowsOf, lengthOf } from '../../shared/caves/chief/state';
+// his moves are drawn from (Runner.pole). The special attacks of their chief go by their own clock (specials/clock.ts).
+import { SPECIAL } from '../../shared/caves/chief/data';
+import { lengthOf, opensAt } from '../../shared/caves/chief/state';
+import { TICK_HZ } from '../../shared/constants/core';
 import { ATTACK } from '../../shared/halberd';
 import { ATTACKS } from '../../shared/halberd/data';
 import type { PlayerState } from '../../shared/types';
@@ -10,51 +11,34 @@ import { special } from './specials/clock';
 import { isChief } from './state';
 
 export interface Attack {
-  kind: 'thrust' | 'swing';
+  kind: 'thrust' | 'swing' | 'slam' | 'crescent' | 'whirl';
   /** How far through it he is, 0 to 1. */
   at: number;
   /** The share of it at which it strikes. */
   strike: number;
+  /** A special's: seconds since it started, and whether it has its second blow. */
+  t?: number;
+  low?: boolean;
 }
 
 /** Whether `p` has his halberd in his hands: not down, nor in another's glory kill. */
 export const poled = (p: Pick<PlayerState, 'halberd' | 'wield' | 'down'>): boolean =>
   !!p.halberd && !!p.wield && !p.down;
 
-/** How far his blow is loaded, a share of its warning, while he holds it; and between a first blow and a second. */
-const [HELD, AGAIN] = [0.72, 0.45];
-const mix = (a: number, b: number, k: number) => a + (b - a) * Math.min(1, Math.max(0, k));
+const KINDS = {
+  [SPECIAL.SLAM]: 'slam',
+  [SPECIAL.CRESCENT]: 'crescent',
+  [SPECIAL.WHIRL]: 'whirl',
+} as const;
 
-/**
- * The chief's special at the tick `t` as one of the two blows, until each has moves of its own: the slam a thrust, loaded as he
- * crouches and leaps; the crescent a swing long held back; the whirl a swing held at its strike while he turns.
- */
+/** The chief's special at the tick `t`: he is open, and nothing of it is left to break off, from its last blow on. */
 export const specialOn = (act: number, t: number, low: boolean): Attack | undefined => {
-  if (!act) {
+  const kind = KINDS[act as keyof typeof KINDS];
+  if (!kind) {
     return undefined;
   }
-  const kind = act === SPECIAL.SLAM ? 'thrust' : 'swing';
-  const { ticks, strike } = ATTACKS[kind === 'thrust' ? ATTACK.THRUST : ATTACK.SWING];
-  const s = strike / ticks;
   const end = lengthOf(act, low);
-  if (act === SPECIAL.WHIRL) {
-    const over = WHIRL.warn + WHIRL.ticks;
-    const at = t < over ? mix(0, s, t / WHIRL.warn) : mix(s, 1, (t - over) / (end - over));
-    return { kind, at, strike: s };
-  }
-  const quick = 8;
-  let from = 0;
-  const warn = act === SPECIAL.SLAM ? SLAM.warn : CRESCENT.warn;
-  for (const [n, blow] of blowsOf(act, low).entries()) {
-    // Loaded, held, then let go in its last moment.
-    if (t < blow) {
-      const held = mix(n ? s : 0, HELD * s, (t - from) / (n ? AGAIN * (blow - from) : 0.6 * warn));
-      const at = t < blow - quick ? held : mix(HELD * s, s, (t - blow + quick) / quick);
-      return { kind, at, strike: s };
-    }
-    from = blow;
-  }
-  return { kind, at: mix(s, 1, (t - from) / (end - from)), strike: s };
+  return { kind, at: Math.min(1, t / end), strike: opensAt(act, low) / end, t: t / TICK_HZ, low };
 };
 
 /** The attack of `p`, `dt` seconds after `was`; undefined out of one, as when it is parried. */

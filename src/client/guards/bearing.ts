@@ -15,8 +15,10 @@ import { RUN, STAND } from './data/carry';
 import {
   BREATH,
   BROKEN,
+  KNOCKED,
   COLLAR,
   LATE,
+  LEADS,
   LIFE,
   PACED,
   SETTLES,
@@ -32,6 +34,8 @@ import type { Dropped } from './drop';
 import { AT, N, PART_OF, along, flat, trackOf } from './keys';
 import type { Track } from './keys';
 import { partOf } from './stage';
+import { createOwn, isSpecial, layOn, ownOn } from './specials/moves';
+import type { Own } from './specials/moves';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 
@@ -66,6 +70,10 @@ export interface Bearing {
   owed: number;
   /** His neck's share of the way his head goes. */
   share: number;
+  /** Seconds what is left of the last one broken off lasts. */
+  fades: number;
+  /** What a special attack has him do besides (specials/moves.ts). */
+  own: Own;
   /** Fallen out of his hands. */
   loose?: Dropped;
 }
@@ -78,6 +86,7 @@ const ZERO = () => Array.from({ length: N }, () => 0);
 export const createBearing = (): Bearing => ({
   ...{ v: [...STOOD], left: ZERO(), since: Infinity, open: Infinity, hard: 0, stun: 0 },
   ...{ n: 0, run: 0, feet: 0, at: [0, 0, 0], q: [0, 0, 0, 1], grip: 0, roll: 0 },
+  ...{ own: createOwn(), fades: BROKEN },
   ...{ collar: [0, 0, 0, 0], neck: [0, 0, 0, 1] as Quat, owed: Infinity, share: SHARE.neck },
 });
 
@@ -125,7 +134,7 @@ const carry = (b: Bearing, seed: number, t: number, phase: number): void => {
 /** The blow `a`, his `n`th, over the carry. */
 const strike = (v: number[], a: Attack, seed: number): void => {
   const u = phaseOf(a);
-  const track = BLOWS[a.kind];
+  const track = BLOWS[a.kind as keyof typeof BLOWS];
   // Nothing is late at either end, nor another at the strike.
   const free = Math.min(1, 4 * (1 - Math.abs(u)));
   const vary = Math.sin(Math.PI * u) ** 2;
@@ -140,13 +149,17 @@ const strike = (v: number[], a: Attack, seed: number): void => {
 /** What `b` lays over the carry this frame. */
 const over = (b: Bearing, seed: number): number[] => {
   const v = ZERO();
-  if (b.blow) {
+  if (b.blow && isSpecial(b.blow)) {
+    layOn(v, b.blow);
+  } else if (b.blow) {
     strike(v, b.blow, seed + 131 * b.n);
   } else if (b.act) {
     v.forEach((_, j) => (v[j] = along(b.act!.track, j, b.act!.at - 0.8 * LATE[PART_OF[j]])));
   }
   if (b.open < 1) {
-    v.forEach((_, j) => (v[j] += b.hard * along(OPENED, j, b.open - 0.8 * LATE[PART_OF[j]])));
+    // From where he is: his hips go first, and would be 9 degrees round at once.
+    const late = 0.8 * clamp(b.open / LEADS);
+    v.forEach((_, j) => (v[j] += b.hard * along(OPENED, j, b.open - late * LATE[PART_OF[j]])));
   }
   return v;
 };
@@ -172,7 +185,7 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
   const speed = Math.hypot(p.vx, p.vz);
   const k = 1 - Math.exp(-SETTLES * dt);
   // Thrown back, he is not on a run: only his feet are the gait's.
-  const running = p.stun || p.swing ? 0 : ease(speed / PACED.run);
+  const running = p.stun || p.swing || isSpecial(r.pole) ? 0 : ease(speed / PACED.run);
   b.run += (running - b.run) * k;
   b.feet += (clamp(speed / PACED.feet) - b.feet) * (1 - Math.exp(-4 * SETTLES * dt));
   const was = b.blow;
@@ -188,7 +201,8 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
   ) {
     // Broken off, he goes on from where he was.
     const last = over(b, p.id);
-    b.left = b.left.map((v, j) => last[j] + v * (1 - ease((b.since - dt) / BROKEN)));
+    b.left = b.left.map((v, j) => last[j] + v * (1 - ease((b.since - dt) / b.fades)));
+    b.fades = thrown && isSpecial(was) ? KNOCKED : BROKEN;
     b.since = 0;
     b.open = thrown ? 0 : b.open;
     b.hard = thrown ? (was ? 1 : SHOCKED) : b.hard;
@@ -201,8 +215,9 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
   b.n += +(!!r.pole && !was);
   carry(b, 40 + 17 * p.id, r.t, r.gait.phase);
   const lays = over(b, p.id);
-  const rest = 1 - ease(b.since / BROKEN);
+  const rest = 1 - ease(b.since / b.fades);
   for (let j = 0; j < N; j++) {
     b.v[j] += lays[j] + b.left[j] * rest;
   }
+  ownOn(b.own, b.v, b.collar, b.blow, p, r.t, dt);
 };

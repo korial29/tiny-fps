@@ -42,6 +42,7 @@ import {
   YELL,
 } from './data';
 import type { Bed, Room, Whistle } from './data';
+import { rockfall } from './rockfall/render';
 
 const TAU = 2 * Math.PI;
 
@@ -307,6 +308,7 @@ const MAKE: Record<number, () => Float32Array> = {
   [SOUND.CAVES_SPIN]: spin,
   [SOUND.CAVES_LIFT]: lift,
   [SOUND.CAVES_LAND]: () => level(render(0, [LAND]), 0.9),
+  [SOUND.CAVES_ROCKFALL]: () => rockfall(),
   [SOUND.CAVES_STEP]: answered(SOUND.STEP, STEPS_NEAR),
   [SOUND.CAVES_STEP_HALL]: answered(SOUND.STEP, STEPS_HALL),
   [SOUND.CAVES_WADE]: answered(SOUND.WADE, STEPS_NEAR),

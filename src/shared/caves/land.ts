@@ -10,25 +10,38 @@ import { LAND, WASH } from './data';
 import { beaten } from './state';
 import type { CavesState } from './state';
 
-/** Which of a world's brushes are the ship's (Brush.lands), and whether they are in its grid: as built, they are. */
-const ships = new WeakMap<World, { all: number[]; solid: boolean }>();
+/** Some of a world's brushes, and whether they are in its grid. */
+interface Part {
+  all: number[];
+  solid: boolean;
+}
+/** Which are the ship's (Brush.lands) and the rockfall's (Brush.falls): as built, the first are in the grid, the others not. */
+const parts = new WeakMap<World, Record<'ship' | 'rock', Part>>();
 
-/** The ship's boxes stop bodies and shots from its touch-down on: before it, its place is the clearing's air. */
+const turn = (w: World, part: Part, solid: boolean): void => {
+  if (part.solid !== solid) {
+    part.solid = solid;
+    part.all.forEach(i => setSolid(w, i, solid));
+  }
+};
+
+/**
+ * The ship's boxes stop bodies and shots from its touch-down on: before it, its place is the clearing's air. The rock behind him
+ * does once it has come down (rockfall.ts).
+ */
 export const settle = (w: World): void => {
   const s = w.caves;
   if (!s) {
     return;
   }
-  let ship = ships.get(w);
-  if (!ship) {
-    ship = { all: w.def.brushes.flatMap((b, i) => (b.lands ? [i] : [])), solid: true };
-    ships.set(w, ship);
+  let own = parts.get(w);
+  if (!own) {
+    const of = (k: 'lands' | 'falls') => w.def.brushes.flatMap((b, i) => (b[k] ? [i] : []));
+    own = { ship: { all: of('lands'), solid: true }, rock: { all: of('falls'), solid: false } };
+    parts.set(w, own);
   }
-  const solid = s.came >= LAND.TOUCH;
-  if (ship.solid !== solid) {
-    ship.solid = solid;
-    ship.all.forEach(i => setSolid(w, i, solid));
-  }
+  turn(w, own.ship, s.came >= LAND.TOUCH);
+  turn(w, own.rock, s.fell);
 };
 
 /** One tick more since the call and the last guard's fall, after his steps: the host's, and his page's after each of his. */

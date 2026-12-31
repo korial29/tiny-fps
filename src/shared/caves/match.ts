@@ -87,7 +87,7 @@ export class Caves {
     state.taken = 0;
     state.gone.fill(0);
     state.done = before(state.def.ambushes);
-    [state.called, state.came, state.back] = [false, 0, undefined];
+    [state.called, state.came, state.fell, state.back] = [false, 0, false, undefined];
     const behind = !!state.def.wall && state.def.wall.part < from;
     this.hurt = state.wall.map((_, k) => {
       setWeak(this.world, k, behind ? BLOWS.egg : 0, behind);
@@ -132,7 +132,8 @@ export class Caves {
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, gone, done, called, came, scene, t, diver, dive } = this.state;
+    const { part, found, taken, gone, done, called, came, fell, scene, t, diver, dive } =
+      this.state;
     const eggs = this.state.wall.map(e => e.blows);
     return {
       part,
@@ -143,6 +144,7 @@ export class Caves {
       eggs,
       called,
       came,
+      fell,
       scene,
       t,
       diver,

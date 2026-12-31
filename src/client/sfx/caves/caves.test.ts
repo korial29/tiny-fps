@@ -8,6 +8,8 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
+import { LEAD } from '../../caves/cast/blast.data';
+import { FALLS, ROCK_AT } from '../../caves/rockfall/data';
 import { CLOSE_UP, FACED } from '../../caves/cast/threat.data';
 import { PLACES } from '../../caves/cast/threat';
 import { MEN, STAMP } from '../../guards/data/threat';
@@ -23,6 +25,7 @@ import { createDen } from './index';
 import type { Heed } from './index';
 import { COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
+import { BIG, BURIED, LASTS, ROCKS } from './rockfall/data';
 import { partsOf } from './scenes';
 
 const secs = (s: Float32Array) => s.length / RATE;
@@ -31,6 +34,32 @@ describe('the caves’ sounds', () => {
   it('are each given to the bank, once', () => {
     const own = Object.entries(SOUND).filter(([name]) => name.startsWith('CAVES_'));
     expect([...CAVES_SOUNDS].sort((a, b) => a - b)).toEqual(own.map(([, id]) => id));
+  });
+
+  it('bring the rock down in the way out: dull heavy blocks that do not ring, then the dust that thins out', () => {
+    const s = sound('CAVES_ROCKFALL');
+    const over = (a: number, b: number, x = s) => rms(x.subarray(a * RATE, b * RATE));
+    expect(s.length / RATE).toBeCloseTo(LASTS.secs, 2);
+    // Each slab is heard as it is seen to land.
+    for (const [late] of BIG) {
+      expect(over(late, late + 0.05)).toBeGreaterThan(1.3 * over(late - 0.03, late));
+    }
+    // No note in it: over any half second it is never like itself one period later (a resonance is, past 0.6).
+    for (let t = ROCKS; t < BURIED; t += 0.2) {
+      const x = s.subarray(t * RATE, (t + 0.5) * RATE);
+      const e = x.reduce((m, v) => m + v * v, 0);
+      for (const hz of [60, 80, 100, 130, 170, 220, 300, 400]) {
+        // Eight periods on, 20 ms or more: what still beats then rings.
+        const lag = Math.round((8 * RATE) / hz);
+        expect(x.reduce((m, v, i) => m + v * (x[i + lag] ?? 0), 0) / e, `${hz} Hz`).toBeLessThan(
+          0.3,
+        );
+      }
+    }
+    // The dust under the blocks, thinner and thinner, then nothing.
+    expect(over(1.8, 2.2)).toBeLessThan(0.6 * over(ROCKS, BURIED));
+    expect(over(2.8, 3.2)).toBeLessThan(0.6 * over(1.8, 2.2));
+    expect(over(3.6, 3.8)).toBeLessThan(0.003);
   });
 
   it('warn of a drop at once, and higher than a gun', () => {
@@ -188,7 +217,7 @@ describe('the caves heard', () => {
     // His face stays till his last word is out (the user, 2026-12-30).
     expect(over).toBeLessThan(FACED);
     expect(over).toBeGreaterThan(FACED - 0.4);
-    threatened(THREATENS.at - 0.05);
+    threatened(LEAD + THREATENS.at - 0.05);
     expect(said).toHaveLength(0);
     threatened(SCENE_TICKS.threat / TICK_HZ);
     expect(said).toHaveLength(1);
@@ -199,7 +228,7 @@ describe('the caves heard', () => {
   });
 
   it('cuts the chief short as the scene is skipped, and says nothing of it after', () => {
-    threatened(5);
+    threatened(LEAD + 5);
     expect([said.length, hushed]).toEqual([1, 0]);
     frame();
     expect(hushed).toBe(1);
@@ -209,7 +238,7 @@ describe('the caves heard', () => {
     }
     expect([said.length, hushed]).toEqual([1, 1]);
     // Skipped before he speaks.
-    threatened(2);
+    threatened(LEAD + 2);
     frame();
     expect(said).toHaveLength(1);
   });
@@ -218,16 +247,28 @@ describe('the caves heard', () => {
     const { cues } = partsOf(CAVES_PLACES).threat;
     threatened(SCENE_TICKS.threat / TICK_HZ);
     expect(heard(SOUND.HALBERD_BUTT)).toHaveLength(1);
-    expect(cues.find(c => c[1] === SOUND.HALBERD_BUTT)![0]).toBe(STAMP);
+    expect(cues.find(c => c[1] === SOUND.HALBERD_BUTT)![0]).toBe(LEAD + STAMP);
     // One foot each, and nobody's run (the user, 2026-12-30: they are there from the first).
     expect(heard(SOUND.STEP)).toHaveLength(MEN.length);
     expect(heard(SOUND.FLAK_SNAP)).toHaveLength(0);
     MEN.forEach(({ from, lift, fall }, i) => {
       const his = cues.filter(c => c[2] === i + 1).map(c => c[0]);
-      expect(his[0]).toBeGreaterThan(from);
-      expect(his.at(-1)!).toBeLessThan(from + lift + fall + 0.1);
+      expect(his[0]).toBeGreaterThan(LEAD + from);
+      expect(his.at(-1)!).toBeLessThan(LEAD + from + lift + fall + 0.1);
     });
-    expect(Math.max(...cues.map(c => c[0]))).toBeLessThan(CLOSE_UP);
+    expect(Math.max(...cues.map(c => c[0]))).toBeLessThan(LEAD + CLOSE_UP);
+  });
+
+  // The user, 2026-12-31: a blast brings the rock down behind him.
+  it('hears the rock come down once, on the blast’s frame, where it falls, and never when it is over', () => {
+    threatened(FALLS.blast - 0.02);
+    expect(heard(SOUND.CAVES_ROCKFALL)).toHaveLength(0);
+    threatened(SCENE_TICKS.threat / TICK_HZ);
+    expect(heard(SOUND.CAVES_ROCKFALL)).toEqual([[SOUND.CAVES_ROCKFALL, ROCK_AT, 0]]);
+    for (let i = 0; i < 60; i++) {
+      frame({ now: wire({ fell: true }) });
+    }
+    expect(heard(SOUND.CAVES_ROCKFALL)).toHaveLength(1);
   });
 
   it('does not play over a scene joined late', () => {

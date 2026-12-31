@@ -3,9 +3,11 @@
 import type { CavesDef } from '../../../shared/caves/types';
 import { BROOD } from '../../caves/cast/ceiling.data';
 import { MAN, RUN, SHOTS, T } from '../../caves/cast/latched.data';
+import { LEAD } from '../../caves/cast/blast.data';
 import { PLACES } from '../../caves/cast/threat';
 import { MEN, STAMP } from '../../guards/data/threat';
 import { through } from '../../caves/cast/track';
+import { FALLS, ROCK_AT } from '../../caves/rockfall/data';
 import type { Vec3 } from '../../mesh';
 import { THREAT } from '../../voice/guard/play';
 import type { Clip, Sprite } from '../audio';
@@ -27,6 +29,8 @@ import type { Cue } from './mix';
 export interface Part {
   cues: readonly Cue[];
   at(who: number, t: number): Vec3;
+  /** One with a fade of its own (presence/data.ts), played as it is: when, and from where. */
+  far?: { at: number; id: number; from: Vec3 };
   /** What is spoken in it: seconds from its start, the clip of a lazy sprite, by whom, `tall` m over his place, dB. */
   said?: { at: number; sprite: Sprite; clip: Clip; who: number; tall: number; db: number };
 }
@@ -70,35 +74,36 @@ const ceiling = (def: Pick<CavesDef, 'scenes'>): Part => {
   };
 };
 
+/** The guards' own part comes after it (cast/blast.ts). */
+const later = ([at, ...cue]: Cue): Cue => [at + LEAD, ...cue];
+
+const guarded: readonly Cue[] = [
+  [STAMP, SOUND.HALBERD_BUTT, CHIEF, STAMPED.butt.db, STAMPED.butt.rate] as Cue,
+  [
+    STAMP + STAMPED.plates.late,
+    SOUND.STEP_METAL,
+    CHIEF,
+    STAMPED.plates.db,
+    STAMPED.plates.rate,
+  ] as Cue,
+  ...MEN.flatMap(({ from, lift, fall }, i): Cue[] => {
+    const { foot, stop, stray } = GUARDED;
+    const own = 1 + stray * Math.sin(2.4 * i + 1);
+    const down = from + lift + fall;
+    return [
+      [from + GUARDED.lift.late, SOUND.STEP_METAL, i + 1, GUARDED.lift.db, GUARDED.lift.rate / own],
+      [down - foot.early, SOUND.STEP, i + 1, foot.db, foot.rate * own],
+      [down + stop.late, SOUND.STEP_METAL, i + 1, stop.db, stop.rate * own],
+    ];
+  }),
+];
+
 const threat: Part = {
-  cues: [
-    [STAMP, SOUND.HALBERD_BUTT, CHIEF, STAMPED.butt.db, STAMPED.butt.rate] as Cue,
-    [
-      STAMP + STAMPED.plates.late,
-      SOUND.STEP_METAL,
-      CHIEF,
-      STAMPED.plates.db,
-      STAMPED.plates.rate,
-    ] as Cue,
-    ...MEN.flatMap(({ from, lift, fall }, i): Cue[] => {
-      const { foot, stop, stray } = GUARDED;
-      const own = 1 + stray * Math.sin(2.4 * i + 1);
-      const down = from + lift + fall;
-      return [
-        [
-          from + GUARDED.lift.late,
-          SOUND.STEP_METAL,
-          i + 1,
-          GUARDED.lift.db,
-          GUARDED.lift.rate / own,
-        ],
-        [down - foot.early, SOUND.STEP, i + 1, foot.db, foot.rate * own],
-        [down + stop.late, SOUND.STEP_METAL, i + 1, stop.db, stop.rate * own],
-      ];
-    }),
-  ].sort((a, b) => a[0] - b[0]),
+  cues: guarded.map(later).sort((a, b) => a[0] - b[0]),
   at: who => [...PLACES[who].at],
-  said: { ...THREAT, who: CHIEF, ...THREATENS },
+  // The rock that shuts the gorge, on the blast's own frame (the user, 2026-12-31).
+  far: { at: FALLS.blast, id: SOUND.CAVES_ROCKFALL, from: ROCK_AT },
+  said: { ...THREAT, who: CHIEF, ...THREATENS, at: THREATENS.at + LEAD },
 };
 
 /** Each scene's part, by its kind: none for one heard elsewhere (`leave`, ship.ts). */

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleared } from '../../../test/caves';
 import { PLAYER_H, PLAYER_R, SWIM_DEPTH } from '../constants/core';
+import { outward } from './arena';
 import { AT_ONCE, BROOD_UP, CAVES_FIELD, LAIN } from './data';
 import { CAVES } from './level';
 import { SWUM } from './drowned.data';
@@ -130,10 +131,10 @@ describe('the caves: the places', () => {
     // Two seconds of his sprint at least before the first is in view.
     expect(entry(on)).toBeGreaterThan(0);
     expect(WAY[first].run - WAY[entry(on)].run).toBeGreaterThan(17);
-    // And from the respawn of their scene too.
+    // And from the respawn of their scene, in the clearing since the rock shuts the gorge (the user, 2026-12-31): off their ground.
     const { back } = CAVES_PLACES.scenes.find(s => s.kind === 'threat')!;
     expect(inside(on, back!)).toBe(true);
-    expect(lairs.some(l => sees({ at: at3(back!) }, l.at))).toBe(false);
+    expect(outward(ambushes.at(-1)!.arena!, { x: back![0], z: back![2] })).toBeGreaterThan(1.05);
     expect(Math.hypot(...lairs[0].at.map((v, k) => v - WAY[all].at[k]))).toBeGreaterThan(24);
   });
 

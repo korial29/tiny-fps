@@ -294,4 +294,6 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
+  // CAVES_ROCKFALL (caves/rockfall/).
+  [],
 ];

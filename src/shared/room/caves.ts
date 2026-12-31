@@ -2,14 +2,14 @@
 // the survival's waves, his return from a death, the scenes and the way out that wins. The brood itself, its
 // acid, its leaps and its zombies are the survival's (room/waves.ts, survival/crawler/).
 import { SCENE_TICKS, SKIP_AFTER } from '../caves/data';
-import { comes, open } from '../caves/land';
+import { comes, open, settle } from '../caves/land';
 import { frozen, has, inZone, plus } from '../caves/state';
 import type { Caves } from '../caves/match';
 import { PART } from '../caves/types';
 import type { SceneDef } from '../caves/types';
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
-import { isZombie } from '../survival/crawler/kits';
+import { isGuard, isZombie } from '../survival/crawler/kits';
 import { EV, KEY } from '../types';
 import type { Input, PlayerState } from '../types';
 import { warn } from './caves/aloft';
@@ -193,6 +193,17 @@ const spring = (room: Room, man: PlayerState): void => {
   }
 };
 
+/** The rock comes down behind him: solid from this very tick, he stands well clear of it. What came after him through the gorge is under it. */
+const bury = (room: Room): void => {
+  room.world.caves!.fell = true;
+  settle(room.world);
+  const under = broodOf(room).filter(p => !isGuard(p.info));
+  if (under.length) {
+    dismiss(room, under);
+    room.roster();
+  }
+};
+
 /** The next scene whose zone he steps into starts: each once a match. `leave` is board()'s alone, which waits for the ship. */
 const stage = (room: Room, man: PlayerState): void => {
   const caves = room.ctf.caves!;
@@ -205,7 +216,11 @@ const stage = (room: Room, man: PlayerState): void => {
     cut(room);
     state.scene = k;
     caves.played = plus(caves.played, k);
-    state.back = state.def.scenes[k].back ?? state.back;
+    const { back, seals } = state.def.scenes[k];
+    state.back = back ?? state.back;
+    if (seals) {
+      bury(room);
+    }
   }
 };
 

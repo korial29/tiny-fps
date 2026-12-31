@@ -39,6 +39,7 @@ import { warmScenes } from './cast/warm';
 import { createEggs } from './eggs';
 import { createSight, regionAt, regions } from './sight';
 import { sunlit } from './sight/sun';
+import { createRockfall } from './rockfall';
 import { createCall } from './call';
 import { createStage } from './scene';
 import { guard } from '../guards/draw';
@@ -215,6 +216,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // The wall of eggs across the nest's way out (eggs/).
   const eggs = createEggs(world, slot);
   yield;
+  // The rock that shuts the gorge behind him (rockfall/).
+  const rock = yield* createRockfall(slot, lit);
+  yield;
   const bubbles = createBubbles();
   const [dead, stand] = [createDead(def.caves!.finds), createStand(def.caves!.ship)];
   return {
@@ -229,7 +233,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     // The sun's two, not the crystals' in the water.
     wells: SHAFTS.slice(0, 2),
     lamps: eggs.lit(createLights(lamps)),
-    weak: eggs,
+    weak: {
+      ...eggs,
+      pieces(...now) {
+        eggs.pieces(...now);
+        rock(...now);
+      },
+    },
     grain: grain(),
     laid: (out, pieces, eye, t, now, set) => {
       dead(out, pieces, eye, t, now, set);

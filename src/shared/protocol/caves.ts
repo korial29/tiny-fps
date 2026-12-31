@@ -1,6 +1,6 @@
 // The caves' bytes in a snapshot (caves/, Rules.escape), the frame's last ones, in a room that plays them
 // alone: every other game's frame has none and keeps its bytes. The part (3 bits) over the weapons found
-// (2 bits) and whether the ship has called him (a bit), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
+// (2 bits) and whether the ship has called him (a bit) and the rock has shut the way behind him (the top bit), the scene that plays plus one (0 for none) and its ticks (u16), the packs taken and the ambushes
 // over (u32 each, a bit apiece), who is about to drop on him and in how many ticks (u8 each), the ticks since the ship's call (u16), what the eggs of the nest's wall have lost
 // (4 bits each, NO_EGG for none), the ticks before each supply is back (u16 each, NO_SUPPLY for none), then CAVES: no other section ends a frame with it at this length (the
 // infiltration's count stays under it, protocol/infiltration.ts, and the station's are two bytes). While their chief
@@ -22,6 +22,8 @@ export const SNAP_CAVES = SUPPLIES + 2 * SUPPLIES_MOST + 1;
 const CAVES = 0xff;
 /** In the first byte: the chief's come before. */
 const DUEL = 64;
+/** And: the rock has come down behind him. */
+const FELL = 128;
 
 /** The bytes of Snapshot.caves: 0 in every other game. */
 export const cavesBytes = (s: CavesWire | undefined): number =>
@@ -39,7 +41,10 @@ export const cavesAt = (v: DataView, n: number): number => {
 /** Writes Snapshot.caves at the frame's end. */
 export const writeCaves = (v: DataView, s: CavesWire): void => {
   const o = v.byteLength - SNAP_CAVES;
-  v.setUint8(o, s.part | (s.found << 3) | (+s.called << 5) | (s.chief ? DUEL : 0));
+  v.setUint8(
+    o,
+    s.part | (s.found << 3) | (+s.called << 5) | (s.chief ? DUEL : 0) | (s.fell ? FELL : 0),
+  );
   if (s.chief) {
     writeDuel(v, o, s.chief);
   }
@@ -64,7 +69,7 @@ export const readCaves = (v: DataView): CavesWire | null => {
   const o = v.byteLength - SNAP_CAVES;
   const head = v.getUint8(o);
   const part = head & 7;
-  if (part > PART.ASCENT || head > 127) {
+  if (part > PART.ASCENT) {
     return null;
   }
   const chief = head & DUEL ? readDuel(v, o) : undefined;
@@ -75,6 +80,7 @@ export const readCaves = (v: DataView): CavesWire | null => {
     part: part as Part,
     found: (head >> 3) & 3,
     called: (head & 32) > 0,
+    fell: (head & FELL) > 0,
     scene: v.getUint8(o + 1) - 1,
     t: v.getUint16(o + 2),
     taken: v.getUint32(o + 4),

@@ -2,6 +2,7 @@
 // and sparks thrown one by one. No pure tone nor beating pair in it: torn, not sung. No DOM, no Web Audio.
 import { level } from '../air';
 import { bandpass } from '../bandpass';
+import { glued } from '../glue';
 import { forge } from '../katana/forge';
 import type { Blow } from '../katana/forge';
 import { RATE, mulberry } from '../synth';
@@ -33,8 +34,13 @@ export interface Current {
   sparks?: readonly Sparks[];
   /** Its air and what rings in it. */
   blow?: Blow;
-  /** How hard it all runs into its limit: the grit. */
+  /**
+   * How hard its loudest runs into the shaper: the grit. 1, next to clean; past 2 it is heard as a loudspeaker torn, and the
+   * user turned it down ("very saturated", 2026-12-31).
+   */
   drive: number;
+  /** How far its quieter parts are brought up to its loudest, 0 to 1: its weight, with no harmonic of its own. */
+  glue?: number;
 }
 
 /** `c` read as time goes on, along a straight line, or by even steps of pitch (`geo`). */
@@ -100,7 +106,7 @@ const sparked = ({ rate, band, q, vol }: Sparks, seed: number): Float32Array => 
 
 /** Renders `c` as mono samples, its loudest at `peak`; `seed` its noise and its strays. */
 export const current = (
-  { buzz = [], sparks = [], blow, drive }: Current,
+  { buzz = [], sparks = [], blow, drive, glue = 0 }: Current,
   seed: number,
   peak: number,
 ): Float32Array => {
@@ -115,8 +121,10 @@ export const current = (
       out[i] += p[i];
     }
   }
+  // At its peak first: `drive` is then the same grit for one part as for five.
+  const whole = level(out, 1);
   return level(
-    out.map(x => Math.tanh(drive * x)),
+    (glue ? glued(whole, glue) : whole).map(x => Math.tanh(drive * x)),
     peak,
   );
 };

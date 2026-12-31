@@ -198,4 +198,14 @@ export const PRESENCE: Record<number, Presence> = {
       [24, -30],
     ],
   },
+  // The way out buried behind him (caves/rockfall/, 2026-12-31): heard whole from anywhere in the plain it closes.
+  [SOUND.CAVES_ROCKFALL]: {
+    voices: 1,
+    heard: [
+      [6, 0],
+      [20, -3],
+      [45, -8],
+      [90, -26],
+    ],
+  },
 };

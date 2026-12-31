@@ -343,12 +343,14 @@ export const CAVES_PLACES: CavesDef = {
       kind: 'threat',
       part: PART.ASCENT,
       // Out from under the bridge of rock, the whole width of the way in.
-      on: { min: [69.5, 33, 40], max: [80, 42, 66] },
+      // To the sky, for who swings or leaps out over it.
+      on: { min: [69.5, 33, 40], max: [80, 46, 66] },
+      seals: true,
       // All six where they stand: their chief first, before him.
       path: GUARDS.map(g => g.at),
       camera: { at: [71, GROUND + 1.6, 51], to: GUARDS[0].at },
-      // On the gorge's last way south, the clearing round the bend and out of sight.
-      back: [58.2, 34, 30.5, S],
+      // In the clearing, before the rock that shut the gorge, the six standing 19 m off (the user, 2026-12-31).
+      back: [66.6, GROUND, 53, E],
     },
     {
       kind: 'leave',

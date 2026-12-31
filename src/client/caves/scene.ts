@@ -18,6 +18,7 @@ import { bars } from './cast/bars';
 import { createGrit } from './grit';
 import { castOf } from './cast';
 import { createRest } from './cast/threat';
+import { tellRock } from './rockfall/clock';
 import { setParts } from '../guards/stage';
 import type { Act, Show } from './cast/types';
 
@@ -91,6 +92,8 @@ export const createStage = (caves: CavesState): Stage => {
     look(fr, now, world) {
       tellDuel(now?.chief, fr.dt);
       const scene = now && caves.def.scenes[now.scene];
+      // Skipped or over, it lies there at once (the user, 2026-12-31).
+      tellRock(now?.fell ? Infinity : undefined);
       rest(now, scene?.kind === 'threat', fr.visible ?? []);
       if (!scene) {
         if (on) {
@@ -121,6 +124,9 @@ export const createStage = (caves: CavesState): Stage => {
               : gap * Math.min(1, fr.dt * FOLLOW);
       }
       const { act, t } = on;
+      if (scene.seals) {
+        tellRock(t);
+      }
       const me = act.view && fr.me && stilled(fr.me, world);
       const view = act.view?.(t, me);
       act.direct?.(t, fr.visible ?? [], me);
@@ -164,6 +170,7 @@ export const createStage = (caves: CavesState): Stage => {
       black.remove();
       setParts();
       tellDuel(undefined, 0);
+      tellRock(undefined);
     },
   };
 };

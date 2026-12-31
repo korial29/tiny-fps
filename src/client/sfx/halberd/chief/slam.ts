@@ -66,7 +66,8 @@ export const SLAM_WIND: Current = {
       [1470, 0, late, 0.001, 0.08, 0.16, 13],
     ]),
   },
-  drive: 2.4,
+  drive: 1.1,
+  glue: 0.2,
 };
 /** In the air: the ground left behind in one rush, then next to nothing, a thread of current held like a breath to the blow. */
 export const SLAM_LEAP: Current = {
@@ -94,7 +95,7 @@ export const SLAM_LEAP: Current = {
     ],
     steel: [[84, 1, 0, 0.004, 0.1, 0.6]],
   },
-  drive: 1.4,
+  drive: 1,
 };
 /** The blow on the ground: a crack, all his weight under it, the charge let out through the rock, and what it threw up falling. */
 export const SLAM_BLOW: Current = {
@@ -111,13 +112,13 @@ export const SLAM_BLOW: Current = {
         [0.6, 260],
       ],
       q: 0.8,
-      vol: burst(1, 0.62),
-      rough: 0.4,
+      vol: burst(0.6, 0.62),
+      rough: 0.2,
       body: 0.45,
     },
   ],
   sparks: [
-    { rate: held(5200), band: held(3600), q: 0.6, vol: burst(1, 0.07, 0.0004) },
+    { rate: held(5200), band: held(3600), q: 0.6, vol: burst(0.55, 0.07, 0.0004) },
     // The stones it threw up.
     {
       rate: [
@@ -140,26 +141,28 @@ export const SLAM_BLOW: Current = {
   ],
   blow: {
     air: [
-      [620, 420, 130, 0.6, 0, 0.004, 0.65, 4, 0.5],
-      [1500, 1100, 500, 0.8, 0, 0.003, 0.45, 2.2, 0.7],
+      // Under 1 in all, his weight first: over it, forge()'s own limit tears it (2026-12-31).
+      [620, 420, 130, 0.6, 0, 0.004, 0.65, 1.5, 0.3],
+      [1500, 1100, 500, 0.8, 0, 0.003, 0.45, 0.8, 0.4],
     ],
     steel: [
-      [92, -1.6, 0, 0.002, 0.75, 1.5],
-      [186, -2, 0, 0.001, 0.4, 1.2],
-      [392, -1.6, 0, 0.001, 0.26, 1],
-      [840, -1.2, 0, 0.001, 0.14, 0.6],
+      [92, -1.6, 0, 0.002, 0.75, 0.72],
+      [186, -2, 0, 0.001, 0.4, 0.36],
+      [392, -1.6, 0, 0.001, 0.26, 0.24],
+      [840, -1.2, 0, 0.001, 0.14, 0.14],
     ],
   },
-  drive: 3.2,
+  drive: 1.2,
+  glue: 0.6,
 };
 /** Its ring as it runs over the ground: a low tearing rumble under its sparks. */
 export const RING_RUNS: Current = {
-  buzz: [{ hz: held(71), band: held(480), q: 0.8, vol: steady(0.8), rough: 0.35, body: 0.45 }],
+  buzz: [{ hz: held(71), band: held(480), q: 0.8, vol: steady(0.8), rough: 0.18, body: 0.55 }],
   sparks: [
     { rate: held(5000), band: held(420), q: 0.9, vol: steady(0.6) },
     { rate: held(520), band: held(3100), q: 1.6, vol: steady(0.5) },
   ],
-  drive: 1.8,
+  drive: 0.9,
 };
 
 /** He comes: his halberd's foot on the ground, low and long, and the arc that catches on it. No note, no chord: this level has no music. */
@@ -196,5 +199,6 @@ export const COMES: Current = {
       [478, 0, 0, 0.001, 0.6, 0.2, 5],
     ],
   },
-  drive: 2,
+  drive: 1,
+  glue: 0.2,
 };

@@ -22,7 +22,8 @@ import { arms } from '../../weapons/kit';
 import { BLADES, PLACE, SEEN, WHO } from './data';
 import { GESTURES } from './gestures';
 import { leading, placed } from './pose';
-import type { Burst, Own } from './pose';
+import type { Own } from './hands';
+import type { Burst } from './pose';
 import { sayAt, strongAt } from './score';
 import { facing } from './speech';
 

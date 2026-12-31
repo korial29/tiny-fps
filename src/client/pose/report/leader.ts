@@ -2,7 +2,7 @@
 import { TICK_HZ } from '../../../shared/constants/core';
 import { WHO } from '../../assault/leader/data';
 import { leading, placed } from '../../assault/leader/pose';
-import type { Own } from '../../assault/leader/pose';
+import type { Own } from '../../assault/leader/hands';
 import { hunterPose } from '../../hunter/animation';
 import type { Vec3 } from '../../mesh';
 import type { Leader } from '../../voice/leader/chief';

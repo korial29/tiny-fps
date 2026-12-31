@@ -2,6 +2,7 @@
 // and sparks thrown one by one. No pure tone nor beating pair in it: torn, not sung. No DOM, no Web Audio.
 import { level } from '../air';
 import { bandpass } from '../bandpass';
+import { glued } from '../glue';
 import { forge } from '../katana/forge';
 import type { Blow } from '../katana/forge';
 import { RATE, mulberry } from '../synth';
@@ -101,22 +102,6 @@ const sparked = ({ rate, band, q, vol }: Sparks, seed: number): Float32Array => 
     out[i] = loud(t) * pass(x, Math.min(16000, place(t) * own), q);
   }
   return level(out, most(vol));
-};
-
-/** Seconds the glue takes to come and to go, slower than a period of the lowest body; and the level under which it lifts no more. */
-const [COMES, GOES, FLOOR] = [0.012, 0.09, 0.12];
-/** `s`, its peaks at 1, its quieter parts brought up by `glue`: the gain rides its envelope, never its wave. */
-const glued = (s: Float32Array, glue: number): Float32Array => {
-  const e = new Float32Array(s.length);
-  const [up, down] = [Math.exp(-1 / (COMES * RATE)), Math.exp(-1 / (GOES * RATE))];
-  let k = FLOOR;
-  for (let i = 0; i < s.length; i++) {
-    e[i] = k = Math.max(FLOOR, Math.abs(s[i]), k * down);
-  }
-  for (let i = s.length - 1; i >= 0; i--) {
-    e[i] = k = Math.max(e[i], k * up);
-  }
-  return s.map((x, i) => x * e[i] ** -glue);
 };
 
 /** Renders `c` as mono samples, its loudest at `peak`; `seed` its noise and its strays. */

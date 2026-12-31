@@ -66,6 +66,8 @@ export type Fly = {
   /** The runner is Kazehime in this of her looks (shots-kaze.ts; kaze/state.ts LOOKS), or one of her shrines in this of its own. */
   kaze?: number;
   shrine?: number;
+  /** The marine's gladius and his shield (Config.gladius), each this far deployed, 0 to 1: whole when absent. */
+  gladius?: [number, number];
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -305,6 +307,8 @@ export type Config = {
   shadows?: 'standard' | 'fine';
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The marine's gladius and shield of light in his hands, posed on him (shots-gladius.ts), not yet a weapon of the game. */
+  gladius?: boolean;
   /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
   guard?: boolean;
   /** That guard is their chief. */

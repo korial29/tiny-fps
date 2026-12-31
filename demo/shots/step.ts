@@ -12,6 +12,7 @@ import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
 import { fought, specialLit, specialTold } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
+import { gladiusOwn, gladiusSeen } from '../shots-gladius';
 import { guardHold } from '../shots-guard';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
@@ -345,7 +346,8 @@ export const step = (cam: Cam & Fly) => {
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   const pole = guardHold(cfg);
-  const laid = pin ?? pole?.pose ?? jarlSeen(id, cam.jarl);
+  const sword = gladiusSeen(cfg, cam, !!world.def.armor, 'orbit' in cam ? cam.orbit.away : 3);
+  const laid = pin ?? sword?.pose ?? pole?.pose ?? jarlSeen(id, cam.jarl);
   if (!cam.machine) {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
@@ -353,7 +355,7 @@ export const step = (cam: Cam & Fly) => {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
   if (laid) {
-    (rd as Partial<typeof rd>).pin?.(id, laid, pole?.curls);
+    (rd as Partial<typeof rd>).pin?.(id, laid, sword?.curls ?? pole?.curls);
   }
   // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
   const lanes = world.def.assault?.barges;
@@ -399,7 +401,9 @@ export const step = (cam: Cam & Fly) => {
     cfg.zap || cfg.glory || burst || scene
       ? [...(scene?.lights ?? []), ...st.tracer.lights()]
       : [...specialLit(cam)],
-    first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
+    first && !('fp' in cam && cam.fp.bare)
+      ? st.own && gladiusOwn(cfg, st.own, cam, !!world.def.armor, eye, ...posed)
+      : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
     // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
@@ -441,7 +445,8 @@ export const step = (cam: Cam & Fly) => {
           st.shotEye = eye;
           rtsDraw?.(v);
         })(cam.gun)
-      : (scene?.draw(eye) ??
+      : ((first ? undefined : sword?.draw) ??
+          scene?.draw(eye) ??
           evacDraw(cam, st.elapsed) ??
           gritAt(cam.hang, squad, st.dt, eye) ??
           (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),

@@ -12,6 +12,7 @@ import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
 import evac from './evac.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
+import { gladius, gladiusCave } from './gladius.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import { feastEyes, feastEyesHunter, feastEyesNinja } from './feast-eyes.mjs';
@@ -218,6 +219,9 @@ export const TARGETS = {
   chief,
   'chief-dead': chiefDead,
   halberd,
+  // The marine's gladius and shield of light (src/client/gladius/), not yet in the game.
+  gladius,
+  'gladius-cave': gladiusCave,
   'halberd-two': halberdTwo,
   'chief-halberd': chiefHalberd,
   // The boss of the Krigare capital (src/client/jarl/).

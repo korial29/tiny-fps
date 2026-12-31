@@ -415,7 +415,7 @@ describe('createHud', () => {
       const tables = [...panels()[1].querySelectorAll('table')];
       expect(tables.map(t => t.caption!.textContent)).toEqual(CONTROLS.map(g => g[0]));
       expect(tables.map(t => t.caption!.textContent)).toEqual(
-        expect.arrayContaining(['Movement', 'Combat', 'Katana', 'Rover']),
+        expect.arrayContaining(['Movement', 'Combat', 'Katana, laser sabre', 'Rover']),
       );
       tables.forEach((t, g) => {
         const rows = [...t.rows].map(r => [...r.cells].map(c => c.textContent));
@@ -443,10 +443,10 @@ describe('createHud', () => {
         'Q or W A S D twicedash, three in a row and further than a man: it pins whoever it reaches',
       );
       expect(rows).toContain(
-        '1 2 3 4 5 6 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        '1 2 3 4 5 6 7fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain(
-        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain('Right click or G twiceenergy arc');
       expect(rows).toContain('Double clickspecial: lunge, energy arc, leap');

@@ -178,7 +178,7 @@ export const createVitals = (
         ? ['1 blades', '2 pistol', '3 laser', '4 cannon', '5 disc', '6 harpoon', '']
         : ninja
           ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '', '']
-          : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];
+          : ['1 fists', '2 sabre', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists
         ? 4

@@ -36,7 +36,7 @@ const ARMS: Arms = {
     pistol: (p, k) => ([p.ammo, p.mag] = [k.ammo, k.mag]),
     // The rifle comes with its grenades.
     rifle: (p, k) => ([p.rifle, p.clip, p.nades] = [k.rifle, k.clip, NADE_MAX]),
-    katana: p => (p.blade = true),
+    sabre: p => (p.blade = true),
     flak: (p, k) => ([p.flak, p.shells] = [k.flak ?? -1, k.flak ? FLAK_LOAD : 0]),
     rail: (p, k) => ([p.rail, p.cap] = [k.rail, k.cap]),
     rocket: (p, k) => (p.rockets = k.rocket || -1),

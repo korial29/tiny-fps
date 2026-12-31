@@ -270,12 +270,12 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['R', 'swap the battery', 'KeyR'],
       [
         '1|2|3|4|5|6|7',
-        'fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        'fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
         'Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7',
       ],
       [
         'Numpad 1|Numpad 2|Numpad 3|Numpad 4|Numpad 5|Numpad 6|Numpad 7',
-        'fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        'fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
         'Numpad1 Numpad2 Numpad3 Numpad4 Numpad5 Numpad6 Numpad7',
       ],
       ['Wheel', 'next weapon'],
@@ -332,7 +332,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     ],
   ],
   [
-    'Katana',
+    'Katana, laser sabre',
     [
       ['Left click', 'slash'],
       ['W|+|Left click', 'thrust'],
@@ -340,6 +340,10 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       [
         'Hold right click|or|G',
         'guard: stops cuts from ahead, not charged ones; raised just in time, it parries',
+      ],
+      [
+        'Hold right click|or|G',
+        'sabre: its arm shield also stops shots from ahead; raised just in time, it sends them back',
       ],
       ['Right click|or|G|twice', 'energy arc'],
       ['Double click', 'special: lunge, energy arc, leap'],

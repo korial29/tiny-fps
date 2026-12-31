@@ -93,9 +93,9 @@ export interface Hud {
   haze(smoke: number): void;
   /**
    * The health as pips out of HP_MAX, and the weapon in hand: the ammo counter with the gun glyph,
-   * the katana glyph when `wield` (or when it is all there is), or the rail gun's lightning left
+   * the blade's glyph (the marine's sabre) when `wield` (or when it is all there is), or the rail gun's lightning left
    * (charge(), 99 full) with the gun glyph in violet when `railed`. -1 ammo is no gun, `blade` is a
-   * katana carried, `rail` the rail gun's lightning (-1 none); two or more carried show their slots (1 gun, 2 katana, 3 rail gun)
+   * blade carried, `rail` the rail gun's lightning (-1 none); two or more carried show their slots (1 gun, 2 sabre, 3 rail gun)
    * over the glyph, none hides it. `loaded` is what the battery or the capsule of the gun in hand
    * holds, in the same count: big, with the rest after it as the magazines it makes (an open one for
    * a part) over its count; faded while `swapping` it. `rifle` is the

@@ -409,7 +409,7 @@ describe('Room: frags', () => {
     kill(b, c, FRAG.FIST);
     kill(a, b, FRAG.NADE);
     const told = [
-      { t: 'frag', by: 0, who: 1, how: FRAG.BLADE, arm: ARM.KATANA, n: 1, first: true },
+      { t: 'frag', by: 0, who: 1, how: FRAG.BLADE, arm: ARM.SABRE, n: 1, first: true },
       { t: 'frag', by: 0, who: 1, how: FRAG.GUN, arm: ARM.PISTOL, n: 2 },
       { t: 'frag', by: 2, who: 1, how: FRAG.FIST, arm: ARM.FISTS, n: 1 },
       { t: 'frag', by: 1, who: 0, how: FRAG.NADE, arm: ARM.GRENADE, n: 1 },

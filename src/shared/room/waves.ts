@@ -236,6 +236,8 @@ export const waving = {
                   rank: undefined,
                   katana: true,
                   halberd: true,
+                  sabre: false,
+                  parry: 0,
                   racks: false,
                 },
                 ...(p.info.chief ? chiefKit(kit, his || 'marine', whirling(this, p)) : {}),

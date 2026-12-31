@@ -9,7 +9,7 @@ import { ROCKET } from '../rocket/constants';
 import { armOfBall } from './arm';
 
 const ball = (over: Partial<Flying>): Flying => ({ power: 1, ...over }) as Flying;
-const [MARINE, HUNTER, NINJA] = [{}, { hunter: true }, { ninja: true }];
+const [MARINE, HUNTER, NINJA] = [{ sabre: true }, { hunter: true }, { ninja: true }];
 
 describe('the weapon credited on a frag (the user, 2026-12-16)', () => {
   it('names each projectile by its kind and its owner’s class, never by what he holds now', () => {
@@ -32,7 +32,9 @@ describe('the weapon credited on a frag (the user, 2026-12-16)', () => {
       [{ power: ARROW }, NINJA, ARM.BOW],
       [{ power: ARROW_FULL }, NINJA, ARM.BOW],
       [{ power: HOOK }, NINJA, ARM.KUSARIGAMA],
-      [{ arc: 1 }, MARINE, ARM.KATANA],
+      [{ arc: 1 }, MARINE, ARM.SABRE],
+      [{ power: 1, back: true }, MARINE, ARM.SABRE],
+      [{ arc: 1 }, NINJA, ARM.KATANA],
       [{ power: 1, back: true }, NINJA, ARM.KATANA],
       [{ power: 1, back: true }, HUNTER, ARM.BLADES],
     ];

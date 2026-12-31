@@ -21,7 +21,7 @@ describe("the preview's rank panel", () => {
     expect(r.slice(0, 6)).toEqual([
       ['Pistol', 'rank 1', true],
       ['Laser rifle + grenades', 'rank 2', true],
-      ['Katana', 'rank 3', true],
+      ['Laser sabre', 'rank 3', true],
       ['Flak shotgun', 'rank 5', false],
       ['Rail gun', 'rank 6', false],
       ['Rocket launcher', 'rank 7', false],

@@ -26,7 +26,7 @@ const CARRIED: Record<ClassKey, Record<string, (p: PlayerState) => boolean>> = {
   marine: {
     pistol: p => p.ammo > 0 && p.mag! > 0,
     rifle: p => p.rifle! > 0 && p.nades! > 0,
-    katana: p => !!p.blade,
+    sabre: p => !!p.blade,
     flak: p => p.flak! > 0 && p.shells! > 0,
     rail: p => p.rail! > 0 && p.cap! > 0,
     rocket: p => p.rockets! > 0,
@@ -167,12 +167,12 @@ describe('the ranks', () => {
     }
   });
 
-  it('arms a rank-1 marine with the pistol alone and a rank-10 one with all five guns and the katana', () => {
+  it('arms a rank-1 marine with the pistol alone and a rank-10 one with all five guns and the laser sabre', () => {
     expect(weaponsOf('marine', 1)).toEqual(['pistol']);
     expect(weaponsOf('marine', RANK_MAX)).toEqual([
       'pistol',
       'rifle',
-      'katana',
+      'sabre',
       'flak',
       'rail',
       'rocket',
@@ -214,7 +214,7 @@ describe('the ranks', () => {
     expect(p.armor).toBe(2);
   });
 
-  it('gives nothing past the katana to a kit without a rank', () => {
+  it('gives nothing to a marine’s kit without a rank', () => {
     const p = spawn(0, yard, 0, 0, KITS[ROLE.MARINE]);
     expect([p.ammo, p.rifle, p.rail, p.blade]).toEqual([-1, -1, -1, false]);
     const q = { ...p };

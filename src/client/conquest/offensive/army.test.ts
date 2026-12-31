@@ -146,8 +146,8 @@ describe('conquest offensive', () => {
       ]);
     }
     expect(armyOf(ROLE.MARINE, 7).map(k => k.about)).toEqual([
-      'Four marines, quick to take a point: rifle, pistol, katana.',
-      'Three marines, fast and far-sighted, but frail: pistol, katana, rail.',
+      'Four marines, quick to take a point: rifle, pistol, laser sabre.',
+      'Three marines, fast and far-sighted, but frail: pistol, laser sabre, rail.',
       'Four marines, slow and well armoured: flak, rocket, rifle.',
     ]);
     // The default kinds, the demo's and the multiplayer's, are their classes as they are.

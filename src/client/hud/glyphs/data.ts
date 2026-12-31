@@ -35,6 +35,11 @@ const byArm: Record<number, Glyph> = {
     'katana',
     'M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6zM7.6 12.4l3.2-1.4 2 4.6-3.2 1.4z',
   ],
+  // The katana's outline, its hilt without the point: no picture of its own yet.
+  [ARM.SABRE]: [
+    'laser sabre',
+    'M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6z',
+  ],
   // A fist, knuckles first, its thumb across, swung (the strokes behind it).
   [ARM.FISTS]: [
     'fists',

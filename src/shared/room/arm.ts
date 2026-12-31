@@ -6,15 +6,15 @@ import { flakOf } from '../flak/shells';
 import type { Kit } from '../kit';
 import { SHURIKEN, arrowKind, chainKind } from '../ninja/constants';
 import type { Flying } from '../plasma';
-import { ARM } from '../protocol/arm';
+import { ARM, bladeOf } from '../protocol/arm';
 import { rocketOf } from '../rocket/shells';
 
 /** The ARM of the ball `b` of a player of `kit` (undefined: a ball of nobody's, the pistol's then). */
-export const armOfBall = (b: Flying, kit?: Pick<Kit, 'hunter' | 'ninja'>): number => {
+export const armOfBall = (b: Flying, kit?: Pick<Kit, 'hunter' | 'ninja' | 'sabre'>): number => {
   const hunter = !!kit?.hunter;
-  // A ball a katana sent back is the parrier's: his blade made the frag.
+  // A ball a katana or a sabre's shield sent back is the parrier's: his blade made the frag.
   if (b.back || b.arc) {
-    return hunter ? ARM.BLADES : ARM.KATANA;
+    return bladeOf(kit);
   }
   if (b.power === NADE) {
     return b.missile ? ARM.MISSILE : kit?.ninja ? ARM.BOMB : ARM.GRENADE;

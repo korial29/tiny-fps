@@ -4,8 +4,8 @@
 export const LATE = 0.2;
 /** Seconds before a blow that its sound starts, its loudest then the blow itself; the whirl's sweep before the blade is by. */
 export const LEAD = { cut: 0.09, pass: 0.1 };
-/** Of the warning again, for a second blow below half his health: dB, over the tail of the first. */
-export const AGAIN = 1;
+/** Of the warning again, for a second blow below half his health: dB, under the first blow it starts on, not to pile up on it (2026-12-31). */
+export const AGAIN = -4;
 
 /** A sound that goes with a thing in flight, or with him: its level over levels.ts's, dB, and the metres within which it is whole. */
 export interface Gone {
@@ -31,7 +31,7 @@ export const TOUCHED = { ring: 1.2, blade: 2, whirl: 1.2 };
 export const HOME = 3.2;
 
 /** His grunts: dB over the voices' level and how they fade with distance, metres up him, seconds one starts before its blow. */
-export const GRUNT = { db: 9, pain: 12, tall: 1.7, lead: 0.11 };
+export const GRUNT = { db: 12, pain: 15, tall: 1.7, lead: 0.11 };
 export const CARRIES = [
   [2, 0],
   [8, -3],

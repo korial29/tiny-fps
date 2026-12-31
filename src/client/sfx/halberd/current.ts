@@ -33,8 +33,13 @@ export interface Current {
   sparks?: readonly Sparks[];
   /** Its air and what rings in it. */
   blow?: Blow;
-  /** How hard it all runs into its limit: the grit. */
+  /**
+   * How hard its loudest runs into the shaper: the grit. 1, next to clean; past 2 it is heard as a loudspeaker torn, and the
+   * user turned it down ("very saturated", 2026-12-31).
+   */
   drive: number;
+  /** How far its quieter parts are brought up to its loudest, 0 to 1: its weight, with no harmonic of its own. */
+  glue?: number;
 }
 
 /** `c` read as time goes on, along a straight line, or by even steps of pitch (`geo`). */
@@ -98,9 +103,25 @@ const sparked = ({ rate, band, q, vol }: Sparks, seed: number): Float32Array => 
   return level(out, most(vol));
 };
 
+/** Seconds the glue takes to come and to go, slower than a period of the lowest body; and the level under which it lifts no more. */
+const [COMES, GOES, FLOOR] = [0.012, 0.09, 0.12];
+/** `s`, its peaks at 1, its quieter parts brought up by `glue`: the gain rides its envelope, never its wave. */
+const glued = (s: Float32Array, glue: number): Float32Array => {
+  const e = new Float32Array(s.length);
+  const [up, down] = [Math.exp(-1 / (COMES * RATE)), Math.exp(-1 / (GOES * RATE))];
+  let k = FLOOR;
+  for (let i = 0; i < s.length; i++) {
+    e[i] = k = Math.max(FLOOR, Math.abs(s[i]), k * down);
+  }
+  for (let i = s.length - 1; i >= 0; i--) {
+    e[i] = k = Math.max(e[i], k * up);
+  }
+  return s.map((x, i) => x * e[i] ** -glue);
+};
+
 /** Renders `c` as mono samples, its loudest at `peak`; `seed` its noise and its strays. */
 export const current = (
-  { buzz = [], sparks = [], blow, drive }: Current,
+  { buzz = [], sparks = [], blow, drive, glue = 0 }: Current,
   seed: number,
   peak: number,
 ): Float32Array => {
@@ -115,8 +136,10 @@ export const current = (
       out[i] += p[i];
     }
   }
+  // At its peak first: `drive` is then the same grit for one part as for five.
+  const whole = level(out, 1);
   return level(
-    out.map(x => Math.tanh(drive * x)),
+    (glue ? glued(whole, glue) : whole).map(x => Math.tanh(drive * x)),
     peak,
   );
 };

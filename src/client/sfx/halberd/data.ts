@@ -44,7 +44,7 @@ export const HUM: Current = {
     { hz: held(83), band: held(1150), q: 1.6, vol: idle(0.16), rough: 0.45 },
   ],
   sparks: [{ rate: held(7), band: held(2900), q: 2.2, vol: idle(0.45) }],
-  drive: 1.1,
+  drive: 0.8,
 };
 
 /**
@@ -96,7 +96,7 @@ export const WIND_THRUST: Current = {
       ],
     },
   ],
-  drive: 1.5,
+  drive: 1.4,
 };
 /** The swing's: wide and low, the blade fed in three heaves, lower and lower, as a transformer under load. */
 export const WIND_SWING: Current = {
@@ -134,7 +134,8 @@ export const WIND_SWING: Current = {
     ],
     steel: [[62, -0.5, 0, 0.004, 0.34, 0.5]],
   },
-  drive: 2.8,
+  drive: 1.3,
+  glue: 0.25,
 };
 
 /** The thrust: let go at the strike in one dry crack, its pitch falling through the floor. */
@@ -182,7 +183,8 @@ export const THRUST: Current = {
     },
   ],
   blow: { air: [], steel: [[190, -9, 0.066, 0.001, 0.1, 0.9]] },
-  drive: 2.6,
+  drive: 1.4,
+  glue: 0.6,
 };
 /** The swing: the arc torn wide open by the air, at its top as it crosses. */
 export const SWING: Current = {
@@ -223,7 +225,7 @@ export const SWING: Current = {
     },
   ],
   blow: { stray: 0.04, air: [[240, 1000, 300, 1, 0, 0.115, 0.28, 2.4, 0.8]], steel: [] },
-  drive: 2.4,
+  drive: 1.4,
 };
 /** The swing's sound goes over from one side to the other between these seconds of it: half of it is played on each (index.ts). */
 export const CROSSES = [0.05, 0.19] as const;
@@ -269,7 +271,8 @@ export const HIT: Current = {
     },
   ],
   blow: { air: [], steel: [[118, -3, 0, 0.002, 0.16, 0.9]] },
-  drive: 4,
+  drive: 1.4,
+  glue: 0.5,
 };
 
 /** Stopped on the katana's guard: the arc grinds on the steel, choked; its two bites `gap` s apart, the blade's ring `k` high. */
@@ -300,7 +303,7 @@ const blocked = (gap: number, k: number): Current => ({
     air: [],
     steel: [[138, -2, 0, 0.002, 0.11, 0.6], ...head(1.5 * k, 0, 0.8, 0.4)],
   },
-  drive: 3,
+  drive: 2.2,
 });
 export const BLOCK_A = blocked(0.026, 1.06);
 export const BLOCK_B = blocked(0.041, 0.94);
@@ -360,7 +363,7 @@ export const PARRIED: Current = {
       [10260, 0, 0.004, 0.0008, 0.5, 0.06, 11],
     ],
   },
-  drive: 2,
+  drive: 3.4,
 };
 /** Let go of by a dead guard: the current runs down, catches twice on its way, and goes out in a last spark. */
 export const OFF: Current = {

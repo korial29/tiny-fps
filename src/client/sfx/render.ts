@@ -235,6 +235,7 @@ export const BANKED: number[] = [
   SOUND.HALBERD_HUM,
   SOUND.HALBERD_OFF,
   ...Object.values(CHIEF_IDS),
+  SOUND.CAVES_ROCKFALL,
 ];
 
 /**

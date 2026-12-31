@@ -295,7 +295,9 @@ const LAZY = {
   // over 68ebe6878's 109,031 B, 110,611 B measured locally, room left for CI's 300 B; raised under 3 KB without asking,
   // the user's rule of 2026-12-10, 2026-12-29.
   // 161,536 B: the Dictator's guards (#1225): their model and their chief's face, the laser halberd, its moves, effects and sounds, his special attacks; 161,005 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-30.
-  caves: 161_536,
+  // 162,304 B: the rockfall that shuts the gorge behind him (sfx/caves/rockfall/) and the chief's sounds cleaned; +900 B by esbuild
+  // over bd2d34fa6's 161,005 B, 161,905 B, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-31.
+  caves: 162_304,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
   // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
   // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;

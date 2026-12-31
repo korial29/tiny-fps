@@ -4,28 +4,15 @@
 // its pixels box-averaged once, for a screen too short for the full one.
 import type { ArmorPiece } from '../../../shared/rank/data';
 import { ART } from './art';
-import type { Art } from './art';
 import { ICON_SIDE, LOCKED, OUTLINE, PADLOCK, PADLOCK_SCALE } from './data';
 import type { Wearer } from './data';
+import { painted, pixelsOf, rgb } from './pixels';
+import type { Pixels } from './pixels';
 
 /** The halved icon's canvas side. */
 export const HALF_SIDE = ICON_SIDE / 2;
 
-type Rgb = number[];
-
-const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const DARK = rgb(OUTLINE);
-
-/** An icon's pixels, row by row: a colour, or undefined where empty. */
-type Pixels = (Rgb | undefined)[][];
-
-/** An icon's art as pixels, ICON_SIDE square. */
-export const pixelsOf = ([palette, rows]: Art): Pixels => {
-  const colours = palette.match(/.{6}/g)!.map(c => rgb(`#${c}`));
-  return rows
-    .split('|')
-    .map(row => Array.from({ length: ICON_SIDE }, (_, x) => colours[row.charCodeAt(x) - 97]));
-};
 
 /**
  * The pixels halved: each 2 × 2 block averaged into one, kept where two or more of its pixels are
@@ -96,28 +83,16 @@ export const iconCanvas = (
 ): HTMLCanvasElement | undefined => {
   const key = `${who}.${piece}.${owned}.${half}`;
   if (!canvases.has(key)) {
-    const c = document.createElement('canvas');
-    const g = c.getContext('2d');
-    if (!g) {
-      return undefined;
-    }
-    const full = pixelsOf(ART[who][piece]);
+    const full = pixelsOf(ART[who][piece], ICON_SIDE);
     let framed = half ? halve(full) : full;
     if (!owned) {
       framed = silhouette(framed);
       padlock(framed, half ? PADLOCK_SCALE.HALF : PADLOCK_SCALE.FULL);
     }
-    const side = framed.length;
-    c.width = c.height = side;
-    const image = g.createImageData(side, side);
-    framed.forEach((row, y) =>
-      row.forEach((colour, x) => {
-        if (colour) {
-          image.data.set([...colour.map(Math.round), 255], (y * side + x) * 4);
-        }
-      }),
-    );
-    g.putImageData(image, 0, 0);
+    const c = painted(framed);
+    if (!c) {
+      return undefined;
+    }
     canvases.set(key, c);
   }
   return canvases.get(key);

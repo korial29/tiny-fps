@@ -1,6 +1,6 @@
 // The rank panel of the character screen (the user, 2026-12-16): the profile's insignia and rank,
-// its XP bar, and for the class picked every weapon with the rank that unlocks it (lit once
-// reached, grey with "rank N" before), the health steps and the escort soldier. The armour pieces
+// its XP bar, and for the class picked every weapon as a pixel art icon (weapons/icons.ts: greyed with
+// "rank N" until reached, the user, 2026-12-31), the health steps and the escort soldier. The armour pieces
 // are the paper doll's round the picture (hud/inventory/slots.ts, the user, 2026-12-19), not listed
 // here a second time.
 import { ESCORT_RANK, HP_STEPS, LASER_ROCKETS_RANK, RANKS, UNLOCKS } from '../../shared/rank/data';
@@ -8,6 +8,7 @@ import { classKey } from './class';
 import { PANEL, WEAPON_NAMES, WORDS } from './data';
 import { insigniaImg } from './insignia';
 import { standing } from './store';
+import { TILE_CSS, weaponTile } from './weapons/icons';
 
 /** The panel's styles, for the screen that holds it. */
 const PANEL_CSS =
@@ -19,7 +20,8 @@ const PANEL_CSS =
   `.rk .ws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}` +
   `.rk .w{display:flex;justify-content:space-between;gap:8px;font-size:clamp(12px,1.8vh,15px);color:${PANEL.LIT}}.rk .w.off{color:${PANEL.LOCKED}}.rk .w span{font-size:.85em;white-space:nowrap}` +
   `.rk .w::before{content:"";flex:none;width:8px;height:8px;margin:auto 6px auto 0;background:#5ad17a}.rk .w.off::before{background:#2c3743}` +
-  `.rk .w b{flex:1;font-weight:600}.rk .wide{grid-column:1/-1}`;
+  `.rk .w b{flex:1;font-weight:600}.rk .wide{grid-column:1/-1}` +
+  TILE_CSS;
 
 const row = (name: string, note: string, on: boolean) => {
   const el = document.createElement('div');
@@ -62,9 +64,6 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
   el.append(head);
   const key = classKey(role);
   const list = Object.entries(UNLOCKS[key]) as [string, number][];
-  if (key === 'hunter') {
-    list.push(['rockets', LASER_ROCKETS_RANK]);
-  }
   const grid = (...rows: HTMLElement[]) => {
     const g = document.createElement('div');
     g.className = 'ws';
@@ -72,24 +71,31 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
     return g;
   };
   if (list.length) {
-    // Two columns read downwards: the weapons in the order of their ranks.
-    const ws = grid(
-      ...list.map(([w, at]) => row(WEAPON_NAMES[key][w], `rank ${at}`, s.rank >= at)),
+    const tiles = document.createElement('ul');
+    tiles.className = 'wt';
+    tiles.append(
+      ...list
+        .sort((a, b) => a[1] - b[1])
+        .map(([w, at]) => weaponTile(key, w, WEAPON_NAMES[key][w], at, s.rank >= at)),
     );
-    ws.style.gridTemplateRows = `repeat(${Math.ceil(list.length / 2)},auto)`;
-    ws.style.gridAutoFlow = 'column';
-    el.append(ws);
+    el.append(tiles);
   } else {
     const note = document.createElement('div');
     note.className = 'xp';
     note.textContent = WORDS.CLAWS;
     el.append(note);
   }
+  // His laser's rockets, a power more of a weapon he has: a row, no tile of their own.
+  const rockets = key === 'hunter' && [
+    row(WEAPON_NAMES.hunter.rockets, `rank ${LASER_ROCKETS_RANK}`, s.rank >= LASER_ROCKETS_RANK),
+  ];
   const more = grid(
     ...HP_STEPS.map(([at, hp]) => row(`+${hp} HP`, `rank ${at}`, s.rank >= at)),
+    ...(rockets || []),
     row(WORDS.ESCORT, `rank ${ESCORT_RANK}`, s.rank >= ESCORT_RANK),
   );
-  more.lastElementChild!.classList.add('wide');
+  // Alone on its line without them.
+  more.lastElementChild!.classList.toggle('wide', !rockets);
   el.append(more);
   return el;
 };

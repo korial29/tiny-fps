@@ -4,8 +4,8 @@
 // each on their own clock.
 import { describe, expect, it } from 'vitest';
 import { join } from '../../../test/room';
-import { RUN_TICKS, bargeOff } from '../../shared/assault';
-import { RUN } from '../../shared/assault/data';
+import { LEAD_TICKS, RUN_TICKS, bargeOff } from '../../shared/assault';
+import { LEAD, RUN } from '../../shared/assault/data';
 import { BEACHHEAD } from '../../shared/beachhead/level';
 import { TICK_HZ } from '../../shared/constants/core';
 import { decodeSnapshot } from '../../shared/protocol/decode';
@@ -17,8 +17,8 @@ import { createPredictor } from './predict';
 const S = 1000 / TICK_HZ;
 const lane = BEACHHEAD.assault!.barges[0];
 const SPEED = (lane.to[0] - lane.from[0]) / RUN;
-/** Seconds of the run looked at: from the clocks settled to past the grounding. */
-const [FROM, TO] = [0.7, 7];
+/** Seconds of the run looked at: from the clocks settled to past the grounding, the longer first crossing. */
+const [FROM, TO] = [0.7, LEAD + RUN + 1];
 
 /** Frames at `fps` with a one-way delay of `base` plus up to `jitter` ms, `keys` held: the worst steps, in metres. */
 const ride = (fps: number, base: number, jitter: number, keys = 0) => {
@@ -60,7 +60,8 @@ const ride = (fps: number, base: number, jitter: number, keys = 0) => {
     if (!eye) {
       continue;
     }
-    const t = pred.landing(now)!;
+    // Ticks into the run: negative while the first barges are still further out.
+    const t = pred.landing(now)! - LEAD_TICKS;
     const hull = lane.to[0] + bargeOff(lane, t)[0];
     if (was && f > FROM * fps) {
       const step = t < RUN_TICKS ? SPEED / fps : 0;

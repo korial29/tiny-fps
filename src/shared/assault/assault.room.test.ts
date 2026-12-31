@@ -13,11 +13,12 @@ import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { encodeInput } from '../protocol/input';
-import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '.';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS, bargeSpot, roundTicks } from '.';
 import {
   ASSAULT_TIME,
   DEFEND_DOWN,
   DEFEND_LATE,
+  FIRST_WAIT,
   HOLD,
   NONE,
   ONLY_ROUND,
@@ -46,6 +47,9 @@ const setup = (rules: Partial<Rules> = {}) => {
   return { room, rc, bc, red: of(rc), blue: of(bc), a, step };
 };
 
+/** The round's tick the first barges ground at: LEAD further out than a wave's run. */
+const GROUNDED = LEAD_TICKS + RUN_TICKS;
+
 const feet = (p: Player) => ({ x: p.state.x, y: p.state.y, z: p.state.z });
 
 /** Puts `p` at the foot of zone `z`, still. */
@@ -71,13 +75,13 @@ describe('the landing: the barges', () => {
   it('boards the attackers at the round start and carries them to the shore', () => {
     const { rc, red, blue, a, step } = setup();
     expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
-    const start = bargeSpot(LANDING.barges[0], 0, 0);
+    const start = bargeSpot(LANDING.barges[0], 0, -LEAD_TICKS);
     expect(feet(red)).toEqual({ x: start.x, y: start.y, z: start.z });
     expect(REAR).toContainEqual(feet(blue));
     // Standing still, he keeps his slot to the float32; no weapon works aboard.
-    for (let k = 1; k <= RUN_TICKS; k++) {
+    for (let k = 1; k <= GROUNDED; k++) {
       step(rc, KEY.FIRE, 1);
-      const spot = bargeSpot(LANDING.barges[0], 0, k);
+      const spot = bargeSpot(LANDING.barges[0], 0, k - LEAD_TICKS);
       expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
       expect(red.state.vx).toBe(spot.vx);
     }
@@ -89,31 +93,31 @@ describe('the landing: the barges', () => {
 
   it('keeps a dead attacker down until the next wave sets out, then boards him', () => {
     const { room, rc, red, a, step } = setup();
-    ticks(room, RUN_TICKS + 10);
+    ticks(room, GROUNDED + 10);
     room.harm(red, 100);
     expect(red.state.down).toBeGreaterThan(0);
-    while (a.t < WAVE_TICKS - 1) {
+    while (a.t < 2 * WAVE_TICKS - 1) {
       step(rc);
       expect(red.state.down).toBe(DOWN_TICKS);
     }
     step(rc);
-    expect(a.t).toBe(WAVE_TICKS);
+    expect(a.t).toBe(2 * WAVE_TICKS);
     expect(red.state.down).toBe(0);
-    expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
-    const spot = bargeSpot(LANDING.barges[0], 0, 0);
+    expect(a.aboard.get(red.info.id)).toEqual([1, 0]);
+    const spot = bargeSpot(LANDING.barges[1], 0, 0);
     expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
   });
 
   it('brings the dead back by barge once a bunker fell too, so that every wave crosses the beach', () => {
     const { room, rc, red, a, step } = setup();
-    ticks(room, RUN_TICKS + 10);
+    ticks(room, GROUNDED + 10);
     a.fallen[1] = true;
     room.harm(red, 100);
-    while (a.t < WAVE_TICKS) {
+    while (a.t < 2 * WAVE_TICKS) {
       step(rc);
     }
     expect(red.state.down).toBe(0);
-    expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
+    expect(a.aboard.get(red.info.id)).toEqual([1, 0]);
   });
 
   it('fills the barges four a barge, lane by lane, in join order', () => {
@@ -245,7 +249,7 @@ describe('the landing of one round (Rules.landOnce)', () => {
       a.tick([]);
       // Both bunkers taken, not the summit: lost all the same.
       a.fallen.fill(true);
-      for (let k = 1; k < ONLY_ROUND * TICK_HZ; k++) {
+      for (let k = 1; k < roundTicks(true); k++) {
         expect(a.tick([])).toBeUndefined();
       }
       expect(a.tick([])).toBe('done');
@@ -256,7 +260,7 @@ describe('the landing of one round (Rules.landOnce)', () => {
   it('ends the room at 5 minutes, its clock told from there', () => {
     const { a, room, rc } = setup({ landOnce: true });
     expect(room.ctf.wire()).toMatchObject({ clock: ONLY_ROUND, assault: { round: 1, only: true } });
-    a.t = ONLY_ROUND * TICK_HZ - 2;
+    a.t = roundTicks(true) - 2;
     ticks(room, 1);
     expect(room.ctf.over).toBe(false);
     ticks(room, 1);
@@ -268,15 +272,25 @@ describe('the landing of one round (Rules.landOnce)', () => {
 describe('the landing: the rounds and the winner', () => {
   it('ends each round at ROUND s, the sides swapped, and the match after the second: a draw', () => {
     const { room, rc, a } = setup();
-    ticks(room, ROUND * TICK_HZ - 1);
+    ticks(room, roundTicks() - 1);
     expect(a.round).toBe(1);
     ticks(room, 1);
     expect([a.round, a.attack, a.took[0]]).toEqual([2, 1, NONE]);
     expect(room.ctf.wire().clock).toBe(ROUND);
-    ticks(room, ROUND * TICK_HZ);
+    ticks(room, roundTicks());
     expect(room.ctf.over).toBe(true);
     const end = rc.texts.find(m => m.t === 'end');
     expect(end).toMatchObject({ win: -1 });
+  });
+
+  it('stands its clock while the first barges run in from further out', () => {
+    const { room, a } = setup();
+    for (const t of [0, 1, LEAD_TICKS - 1, LEAD_TICKS, LEAD_TICKS + TICK_HZ - 1]) {
+      ticks(room, t - a.t);
+      expect([a.t, room.ctf.wire().clock]).toEqual([t, ROUND]);
+    }
+    ticks(room, 1);
+    expect(room.ctf.wire().clock).toBe(ROUND - 1);
   });
 
   it('gives the match to the faster summit, else to the only one, else to more bunkers', () => {
@@ -293,5 +307,37 @@ describe('the landing: the rounds and the winner', () => {
     expect(win([NONE, NONE], [1, 2])).toBe(1);
     expect(win([NONE, NONE], [2, 0])).toBe(0);
     expect(win([NONE, NONE], [1, 1])).toBe(-1);
+  });
+});
+
+describe("the match's first barges", () => {
+  /** A room under its timer, which the test ticks. */
+  const hosted = () => {
+    const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+    room.start(() => () => {});
+    const c = join(room, 'red');
+    const a = room.ctf.assault!;
+    return { room, c, a, me: room['peers'].get(c)! };
+  };
+
+  it('wait at sea, their riders aboard, until a first person plays (the user, 2026-12-31)', () => {
+    const { room, c, a, me } = hosted();
+    ticks(room, 600);
+    expect(a.t).toBe(0);
+    expect(a.aboard.has(me.info.id)).toBe(true);
+    room.receive(c, encodeInput({ seq: 0, keys: 0, yaw: 0, pitch: 0 }));
+    ticks(room, 60);
+    expect(a.t).toBeGreaterThanOrEqual(59);
+    expect(a.aboard.has(me.info.id)).toBe(true);
+    room.stop();
+  });
+
+  it('wait for nobody longer than FIRST_WAIT', () => {
+    const { room, a } = hosted();
+    ticks(room, FIRST_WAIT * TICK_HZ + 1);
+    expect(a.t).toBe(0);
+    ticks(room, 10);
+    expect(a.t).toBe(10);
+    room.stop();
   });
 });

@@ -41,7 +41,7 @@ const wave = ({ k, dx, dz, speed, phase }: (typeof CHOP)[number], m: string) =>
  * when `ds` is null), and the chop calmed where the water is shallowest. WATER's normal and the bed's refraction (GRAIN)
  * read the same waves, so the wobble follows the surface drawn over it.
  */
-const SLOPE = (
+export const SLOPE = (
   s: string,
   ds: string | null,
   d: string,
@@ -59,7 +59,7 @@ ${
 }gd*=.35+.65*smoothstep(0.,.6,${d});`;
 
 /** How far under its sheet the waterline is at a point `q` of the plan, in GLSL: it comes and goes between 0 and 2 LIFT. */
-const SWASH = `${LIFT}+${LIFT}*sin(T*.55+q.y*.13+4.*vn(q*.05))`;
+export const SWASH = `${LIFT}+${LIFT}*sin(T*.55+q.y*.13+4.*vn(q*.05))`;
 
 /**
  * The sky's low clouds, in K0(): `s` the sky's colour in the direction `d`. A layer seen from

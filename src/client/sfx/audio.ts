@@ -43,8 +43,8 @@ export interface Audio {
   unlock(): void;
   /** What unlock() would render, a piece a step: the match runs them behind its loading bar. */
   ahead(): (() => void)[];
-  /** Adds the sound `id` whose code comes after the layers', rendered as `samples` (survival's chunk). */
-  bank(id: number, samples: Float32Array): void;
+  /** Adds the sound `id` whose code comes after the layers', rendered as `samples` at `rate`, RATE without (survival's chunk). */
+  bank(id: number, samples: Float32Array, rate?: number): void;
   /** Where the listener is and looks, each frame (yaw as a player's: 0 looks toward -z). */
   listen(eye: Vec3, yaw: number): void;
   /**
@@ -442,8 +442,8 @@ export const createAudio = (
   };
 
   return {
-    bank(id, samples) {
-      bufs[id] = buffer(samples);
+    bank(id, samples, rate) {
+      bufs[id] = buffer(samples, rate);
     },
     unlock() {
       ctx.resume().catch(() => {});

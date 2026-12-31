@@ -19,6 +19,7 @@ import {
   NADE,
   NADE_R,
 } from '../../shared/constants/guns';
+import { QUARREL } from '../../shared/crossbow/constants';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { ROCKET, VOLLEY } from '../../shared/rocket/constants';
@@ -55,6 +56,7 @@ import {
   chainKind,
 } from '../../shared/ninja/constants';
 import type { Orb } from '../beams';
+import { QUARREL_TRAIL } from '../beams/constants';
 import { arrived, far } from '../ninja/hooked';
 import { along, extend } from './rocket';
 import { dot, sub, unit } from '../mesh';
@@ -587,7 +589,7 @@ export const createBalls = (world: World): Balls => {
           p: q,
           d,
           tail: Math.min(
-            f.power === FLAK_PELLET ? PELLET_TRAIL : TRAIL,
+            f.power === FLAK_PELLET ? PELLET_TRAIL : f.power === QUARREL ? QUARREL_TRAIL : TRAIL,
             Math.hypot(...q.map((v, i) => v - from[i])),
           ),
           power: f.power,

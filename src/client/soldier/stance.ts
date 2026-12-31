@@ -60,6 +60,9 @@ import { far } from './common';
 import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { bowed, reaching, shaken } from '../ninja/crossbow/swap/body';
+import { handled, swapping } from '../ninja/crossbow/swap/hand';
+import { kickOf } from '../ninja/crossbow/swap/string';
 import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 import { crawled } from '../survival/crawler/kin';
@@ -279,6 +282,7 @@ export const stance = (
     !p.sided &&
     !p.railed &&
     !p.rifled &&
+    !p.rocketed &&
     p.ammo >= 0
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
@@ -315,6 +319,14 @@ export const stance = (
       return { s, sink, yaw: pose.yaw };
     }
     if (r.stow <= STOWED) {
+      // Swapping the crossbow's magazine his hips and his head go with it, under the hold.
+      if (p.crossbow && sp >= 0) {
+        pose = bowed(pose, sp);
+        s = solve(pose);
+      } else if (p.crossbow && p.cool) {
+        pose = shaken(pose, kickOf(p));
+        s = solve(pose);
+      }
       const held = carried(pose, s, r);
       const from = pose;
       pose =
@@ -452,20 +464,22 @@ export const stance = (
   // the left, the hand flat on them pushing them home, then round the barrels to the fore-end.
   const fl = !!p.flaked;
   const w =
-    busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
+    busy || p.wield || p.railed || sp < 0 || (r.look?.role === ROLE.NINJA && !p.crossbow)
       ? 0
-      : HANDLED[kindOf(p)] && feeds
-        ? ease(span(sp, HANDLED[kindOf(p)][0][0], HANDLED[kindOf(p)][0][1])) *
-          (1 - ease(span(sp, HANDLED[kindOf(p)][1][0], HANDLED[kindOf(p)][1][1])))
-        : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
-          (fl
-            ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
-            : 1 -
-              ease(
-                feeds
-                  ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
-                  : span(sp, BROUGHT - 0.03, BROUGHT),
-              ));
+      : p.crossbow
+        ? handled(sp)
+        : HANDLED[kindOf(p)] && feeds
+          ? ease(span(sp, HANDLED[kindOf(p)][0][0], HANDLED[kindOf(p)][0][1])) *
+            (1 - ease(span(sp, HANDLED[kindOf(p)][1][0], HANDLED[kindOf(p)][1][1])))
+          : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
+            (fl
+              ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
+              : 1 -
+                ease(
+                  feeds
+                    ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
+                    : span(sp, BROUGHT - 0.03, BROUGHT),
+                ));
   let carry: [Vec3, Vec3[]] | undefined;
   if (w > 0.002 && fl) {
     const q = s.rot[J.HAND_R];
@@ -513,6 +527,17 @@ export const stance = (
       pose.rot[k] = slerp(pose.rot[k], arm.rot[k], w);
     }
     s = solve(pose);
+  } else if (p.crossbow && sp >= 0) {
+    // The crossbow's magazine, held as its fore stock is (ninja/crossbow/swap/hand.ts).
+    const q = s.rot[J.HAND_R];
+    const hip = pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]);
+    const h = swapping(sp, grip(s.pos[J.HAND_R], q, 3), axes(q, 3), hip);
+    carry = h.carry;
+    if (w > 0.002) {
+      pose = { ...pose, rot: pose.rot.slice() };
+      reaching(pose, s, h, basis(p.yaw, 0), w);
+      s = solve(pose);
+    }
   } else if (w > 0.002) {
     const q = s.rot[J.HAND_R];
     // The Hunter's pistol is in his own hand, his pouch on his own hip: his longer bones under the

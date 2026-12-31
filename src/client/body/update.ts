@@ -8,6 +8,7 @@ import { noted } from '../ragdoll/off';
 import { breaking, struggle } from '../duel/clinch';
 import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
+import { marked } from '../ninja/crossbow/marked';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
 import { boutOf, handsOf } from '../gladius/bearer';
@@ -18,6 +19,7 @@ import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { clamp } from './constants';
 import { SHEATHE } from './data/draw';
 import { ON } from './data/left-hand';
+import { CROSSBOW_KIND } from './reload-view';
 import { FRESH_KICK, RISING, WIDE } from './data/motion';
 import { TOWARD } from './fingers';
 import { RATES, floorOf, stowed } from './motion';
@@ -46,6 +48,8 @@ export const updateOf =
       st.me = st.told = undefined;
       return;
     }
+    // The ninja's crossbow takes the launcher's fields: held as a rifle, not as a launcher.
+    p = marked(p, st.ninja);
     st.cannon = st.hunter ? kit.hunter.unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
     // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
     st.railed = st.hunter && !!p.railed;
@@ -113,7 +117,7 @@ export const updateOf =
     st.since = now !== st.drawn || (st.me?.reload && !p.reload) ? 0 : st.since + dt;
     st.drawn = now;
     if (now === 0 || now >= 2) {
-      [st.gunKind, st.gunSided] = [kindOf(p), !!p.sided];
+      [st.gunKind, st.gunSided] = [p.crossbow ? CROSSBOW_KIND : kindOf(p), !!p.sided];
     }
     st.me = { ...hands };
     st.clock += dt;

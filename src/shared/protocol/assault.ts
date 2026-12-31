@@ -60,8 +60,9 @@ const grains = (ticks: number): number =>
 const writeLane = (v: DataView, o: number, l: LaneState): void => {
   v.setUint16(o, u16(l.start));
   v.setUint8(o + 2, l.off ? grains(l.off - l.start - RUN_TICKS) : 0);
-  // The last one may back off as this one sets out: a grain more.
-  v.setUint8(o + 3, l.was ? grains(l.start - l.was + LANE_GRAIN) : 0);
+  // The last one may back off as this one sets out: a grain more. One gone longer than a byte tells is out of sight: none.
+  const gone = l.start - l.was + LANE_GRAIN;
+  v.setUint8(o + 3, l.was && gone <= 255 * LANE_GRAIN ? grains(gone) : 0);
 };
 
 const readLane = (v: DataView, o: number): LaneState => {

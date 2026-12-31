@@ -51,6 +51,7 @@ import { createGpu } from './render/gpu';
 import { createScars, marked } from './render/scars';
 import { createWild } from './render/wild';
 import { createAir } from './render/air';
+import { aired, createWeather } from './render/weather';
 import { overhead } from './render/overhead';
 import { createOffscreen } from './render/targets';
 import { classesReady } from './classes/kit';
@@ -133,12 +134,19 @@ export const createRenderer = (
    */
   const lowSun = world.def.caves && lowered(sunDir, 0.64);
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
-  const puffs = arms.createPuffPass(gl, world, sunDir, T);
+  const puffs = arms.createPuffPass(gl, aired(world, d), sunDir, T);
   const lasers = d.lasers?.(gl, world, T);
   const scars = createScars(gl, world, marked(G.opaque, drawn), B, P, T);
   const air = createAir(gl, world, d, T);
   const wild = createWild(gl, world, B, P, G.opaque, T);
+  const weather = createWeather(gl, d, P, G, B, T);
   let vp = new Float32Array(16);
+  /** Adds a lamp to the frame's lights if it reaches into the view. */
+  const light = (l: Light) => {
+    if (inView(vp, l.p, l.range)) {
+      lit.push(l);
+    }
+  };
   /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
   let sight = vp;
   /** The pixel mode's take on each frame while it is on: the foes, the camera (render/pixel/marks.ts). */
@@ -157,11 +165,19 @@ export const createRenderer = (
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, true, from, to),
   );
 
+  /** The frame's array and buffer and the land's program again, after a pass of its own. */
+  const back = () => {
+    gl.bindVertexArray(B.main);
+    gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
+    P.fresh();
+  };
   const setup = () => {
     X.setup();
     puffs.setup();
     lasers?.setup();
     P.fresh();
+    weather.setup();
+    back();
     scars.setup();
     wild.setup();
   };
@@ -276,21 +292,9 @@ export const createRenderer = (
       // Only the lights that reach into the view: the GPU pays for each on every fragment, and a
       // spot's cone lies inside the sphere of its range as a point's light does.
       lit.length = 0;
-      for (const l of lights) {
-        if (inView(vp, l.p, l.range)) {
-          lit.push(l);
-        }
-      }
-      for (const l of beams(rovers.filter(r => !r.ship))) {
-        if (inView(vp, l.p, l.range)) {
-          lit.push(l);
-        }
-      }
-      for (const l of d.lamps?.(eye) ?? NO_LAMPS) {
-        if (inView(vp, l.p, l.range)) {
-          lit.push(l);
-        }
-      }
+      lights.forEach(light);
+      beams(rovers.filter(r => !r.ship)).forEach(light);
+      (d.lamps?.(eye) ?? NO_LAMPS).forEach(light);
       const pk = pack(lit);
       // Then the map's searchlights' maps, of its still scenery alone.
       const maps =
@@ -300,11 +304,9 @@ export const createRenderer = (
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
       if (X.prints && !S.posing && !S.trying) {
         X.prints.pass(dt, eye[0], eye[2]);
-        gl.bindVertexArray(B.main);
         // A stamped print leaves its own queue bound: the next frame's vertices would go into it,
         // be refused for its size, and the bodies be drawn from the frame before the first step.
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
-        P.fresh();
+        back();
       }
       // The crowd's clock, excitement and wave (Decor.crowd), before the shadow maps it moves in
       // too: seconds since the first frame, for float32 to keep the sines smooth all match long.
@@ -316,6 +318,7 @@ export const createRenderer = (
       if (!S.posing && !S.trying) {
         wild.live(dt);
       }
+      weather.light(now, S.posing || S.trying, yaw);
       const sunny = shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
       gl.viewport(0, 0, w, h);
@@ -450,7 +453,7 @@ export const createRenderer = (
         placeMap();
       }
       if (seaN) {
-        sea(gl, uni, first, seaN);
+        sea(gl, uni, first, seaN, !!d.swell);
       }
       // The sky after the world, at depth 1: shaded only where nothing stands in front of it.
       uni('uniform3fv', 'J', rays);
@@ -475,9 +478,7 @@ export const createRenderer = (
         glass(gl, uni, first - seaN - smokeN - glassN, glassN, T.layers);
       }
       if (lasers?.draw(vp, eye, rays, now, S.seeing || !!S.hunterMode)) {
-        gl.bindVertexArray(B.main);
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
-        P.fresh();
+        back();
       }
       if (smokeN) {
         smoke(gl, first - seaN - smokeN, smokeN, T.layers);
@@ -487,9 +488,10 @@ export const createRenderer = (
         !S.posing &&
         puffs.draw(tracer.rockets, vp, eye, [right, up, fwd], S.seeing || !!S.hunterMode)
       ) {
-        gl.bindVertexArray(B.main);
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
-        P.fresh();
+        back();
+      }
+      if (!S.posing && under < 1 && weather.draw(vp, eye, (2 * tan) / h, now, ctf)) {
+        back();
       }
       if (v.length > bodyAt || bodyPieces.length) {
         // Last, over a cleared depth: the body never sinks into a wall.
@@ -573,6 +575,7 @@ export const createRenderer = (
     marks: scars.set,
     shafts: air.set,
     fauna: wild.set,
+    rain: weather.rain,
     destroy() {
       late.stop();
       canvas.removeEventListener('webglcontextlost', onLost);

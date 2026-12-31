@@ -1,6 +1,7 @@
 // The classes (the user, 2026-11-12): the marine and the ninja on the city's maps, the astronaut on
 // the moon's (a map with `helmets`), the xeno on both (the user, 2026-11-15). A kit is what a class changes in move() and step(): the host and
 // the predictor take it from the player's `role` and the map, so both run the same numbers.
+import { CROSSBOW_MAX } from './crossbow/constants';
 import type { CeilingMoves } from './physics/control';
 import {
   AMMO_MAX,
@@ -69,7 +70,7 @@ export interface Kit {
   flak?: number;
   /** The rockets his wrist laser carries (`shells`): REPEATER_ROCKETS, none under LASER_ROCKETS_RANK. The Hunter's alone. */
   laserRockets?: number;
-  /** The rockets the rocket rack gives him (ROCKET_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
+  /** The rockets the rocket rack gives him (ROCKET_MAX), the ninja's crossbow's bolts (CROSSBOW_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
   rocket?: number;
   /** His running speeds with a gun in hand, of his own. */
   slow: number;
@@ -187,7 +188,8 @@ const MARINE: Kit = {
  * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
  * him his own (the user, 2026-11-30; ninja/constants.ts), in their fields: the yumi's arrows in the
  * gun's (`ammo`, one nocked in `mag`), the kusarigama in the rail gun's (`cap` 1 when ready, `rail` the wait),
- * the bombs in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's. Only drawing the
+ * the bombs in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's, the crossbow in
+ * the rocket launcher's (`rockets`, its magazine) and the shotgun's (`flak`, the bolts carried). Only drawing the
  * bow slows him (`slow`).
  */
 const NINJA: Kit = {
@@ -202,6 +204,8 @@ const NINJA: Kit = {
   ammo: ARROWS,
   rail: HOOK_COOL,
   rifle: BOMBS,
+  // His crossbow's bolts carried, in `flak` (crossbow/): `flak` here stays unset, no shotgun for him.
+  rocket: CROSSBOW_MAX,
   cool: GUN_COOLDOWN,
   rifleCool: RIFLE_COOL,
   mag: 1,

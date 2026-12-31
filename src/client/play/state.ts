@@ -17,8 +17,10 @@ import type { Stage } from '../caves/scene';
 import type { Loads } from './loads';
 import type { Gauge } from '../auto/gauge';
 import type { BargeSound } from '../assault/barge/wake';
+import type { Crew } from '../assault/leader/crew';
 import type { Den } from '../sfx/caves';
 import type { Night } from '../sfx/night';
+import type { Storm } from '../sfx/storm';
 import type { WeakScene } from '../render/scene';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
@@ -94,6 +96,10 @@ export interface Match extends NetState {
   shells: Shells | undefined;
   /** The landing barges' engines and ramps heard, once their chunk is in (the landing's maps only). */
   wake: BargeSound | undefined;
+  /** Who sees and hears the leader on the round's first barge (assault/leader/), once his chunk is in (the landing's maps only). */
+  crew: Crew | undefined;
+  /** The storm over the landing heard, once its chunk is in (the landing's maps only). */
+  storm: Storm | undefined;
   /** The night infiltration heard, once its chunk is in (a fort's assassination only). */
   night: Night | undefined;
   /** The caves heard (caves/kit.ts): on their map only. */

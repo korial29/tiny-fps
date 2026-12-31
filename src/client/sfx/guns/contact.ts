@@ -76,3 +76,31 @@ export const mechanism = (
     struck: all.flatMap(p => p.struck),
   };
 };
+
+/** Steel along steel, over `secs` from `late`: broad and fine, its band never moving, or it whistles. */
+export const rub = (late: number, secs: number, hz: number, vol: number): Noise[] => [
+  { late, hz, q: 0.4, rise: 0.6 * secs, hold: 0.25 * secs, tau: 0.006, vol, grit: 0.7 },
+  { late, hz: hz / 5, q: 0.4, rise: 0.7 * secs, tau: 0.006, vol: 0.5 * vol, grit: 0.5 },
+];
+
+/** The heel of the hand on the magazine's foot: flesh, dull, no knock. */
+export const palm = (vol: number): Noise[] => [
+  { hz: [900, 260], keep: 'low', q: 0.6, rise: 0.0015, tau: 0.0075, vol },
+  { hz: 1300, q: 0.4, rise: 0.0008, tau: 0.0025, vol: 0.35 * vol },
+];
+
+/** A latch of the precise mechanism: two small hard clicks, high, with no mass of their own. */
+export const latch = (seed: number, late: number, vol: number, hz: number): Contact => ({
+  seed,
+  late,
+  vol,
+  hits: [
+    [0, 0.8],
+    [0.0045, 1],
+  ],
+  snap: [hz, 0.0009, 1.2],
+  metal: [0.35 * hz, 2.2 * hz, 14, 6, 0.9],
+});
+
+/** `c` at `k` of its strength. */
+export const at = (c: Contact, k: number): Contact => ({ ...c, vol: k * c.vol });

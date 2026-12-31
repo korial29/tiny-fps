@@ -10,10 +10,16 @@ import { CUT_LEAD, HEAVY_LEAD } from './constants';
 import type { Vec3 } from '../mesh';
 import type { View, Blade } from './types';
 
+/**
+ * Where a bolt appears through the crossbow's scope, in the camera's space (right, up, forward, m):
+ * the weapon is not drawn, and from its muzzle the bolt would cross the zoomed view from a corner.
+ */
+export const UNDER: Vec3 = [0, -0.12, 2];
+
 /** The own muzzle in the world: the view's muzzle (camera space) from the camera. */
 export const muzzleOf = (v: View): Vec3 => {
   const [r, u, f] = basis(v.yaw, v.drawn);
-  const m = v.muzzle;
+  const m = v.scoped ? UNDER : v.muzzle;
   return [0, 1, 2].map(i => v.cam[i] + r[i] * m[0] + u[i] * m[1] + f[i] * m[2]) as Vec3;
 };
 

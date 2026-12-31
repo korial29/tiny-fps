@@ -9,9 +9,9 @@ import { HUNTER_FRAME } from '../../render/shots';
 import type { Shot } from '../../render/shots';
 import { classKey } from '../../profile/class';
 import { WORDS } from '../../profile/data';
-import { DOLL, SLOT } from './data';
+import { DOLL, ICON_SIDE, SLOT } from './data';
 import type { Wearer } from './data';
-import { HALF_SIDE, ICON_SIDE, iconUrl } from './draw';
+import { HALF_SIDE, iconUrl } from './draw';
 
 /**
  * Where a point of the body shows in the picture shot with `shot` (portrait(): the camera level,
@@ -53,7 +53,8 @@ const CSS =
   `.n{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);padding:0 4px;border-radius:4px;background:#0b1117d9;white-space:nowrap;font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#8d9aa7}` +
   // A short picture (a narrow screen's, over the panel): the rank beside the slot, on its line, as
   // the slots stand too close for it under them.
-  `@container (max-height:${SHORT}px){.n{top:50%;left:calc(100% + 4px);transform:translateY(-50%)}.sl.r .n{left:auto;right:calc(100% + 4px)}}` +
+  // The slots closer round their icon too, or the helmet's lies over the chest plate's.
+  `@container (max-height:${SHORT}px){.sl,.ln{--s:calc(var(--i) + ${SIZE.TIGHT}px)}.n{top:50%;left:calc(100% + 4px);transform:translateY(-50%)}.sl.r .n{left:auto;right:calc(100% + 4px)}}` +
   `.tp{position:absolute;z-index:2;top:50%;left:calc(100% + 8px);transform:translateY(-50%);display:none;gap:1px;padding:6px 10px;white-space:nowrap;` +
   `border:1px solid ${EDGE};border-radius:8px;background:#0b1117f2;font:600 12px/1.3 system-ui,sans-serif;color:#8d9aa7}.sl.r .tp{left:auto;right:calc(100% + 8px)}` +
   `.sl:hover .tp,.sl:focus .tp{display:grid}.tp b{font-size:13px;color:#fff}.on .tp b{color:${GOLD}}.on .tp i{color:${LIT}}.tp i{font-style:normal}`;

@@ -4,11 +4,12 @@ import { LOOPED } from './render';
 import { RATE } from './synth';
 import { CAVES_SOUNDS } from './caves/render';
 import { SOUND } from './sounds';
+import { STORM_IDS } from './storm/ids';
 import { MARINE_SOUNDS } from './guns/bank';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
-  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl, a landing barge’s engine, the Jarl’s axe in flight, the Dreadnought’s laser, Kazehime’s storm and the infiltration’s wind', () => {
+  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl, a landing barge’s engine, the Jarl’s axe in flight, the Dreadnought’s laser, Kazehime’s storm, the infiltration’s wind and the landing’s rain, swell and wind', () => {
     expect(LAYERS).toHaveLength(Object.keys(SOUND).length);
     expect(Object.values(SOUND).sort((a, b) => a - b)).toEqual(LAYERS.map((_, i) => i));
     expect(LOOPED).toEqual([
@@ -38,6 +39,10 @@ describe('the sounds of the game', () => {
       SOUND.CHIEF_RING,
       SOUND.CHIEF_BLADE,
       SOUND.CHIEF_WHIRL,
+      SOUND.STORM_RAIN,
+      SOUND.STORM_ROOF,
+      SOUND.STORM_SEA,
+      SOUND.STORM_WIND,
       SOUND.SABRE_HUM,
     ]);
   });
@@ -95,6 +100,8 @@ describe('the sounds of the game', () => {
         SOUND.GASP,
         // The caves' ring on in the rock (2026-12-28); the ship takes 4 s to go.
         ...CAVES_SOUNDS,
+        // A thunder rolls on for 9 s, at half the rate (2026-12-31).
+        ...Object.values(STORM_IDS),
       ].some(l => l == id);
       expect(s.length).toBeLessThan(
         (long

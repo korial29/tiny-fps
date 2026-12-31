@@ -18,7 +18,9 @@ describe('the weapons’ glyphs', () => {
     box.innerHTML = MARKUP;
     const paths = [...box.querySelectorAll('dl svg path')].map(p => p.getAttribute('d'));
     const counter = [ARM.PISTOL, ARM.KATANA, ARM.BLADES, ARM.HARPOON, ARM.CANNON, ARM.DISC];
-    expect(paths).toEqual([...counter, ARM.WRIST, ARM.FLAK, ARM.ROCKET].map(a => GLYPHS[a][1]));
+    expect(paths).toEqual(
+      [...counter, ARM.WRIST, ARM.FLAK, ARM.ROCKET, ARM.CROSSBOW].map(a => GLYPHS[a][1]),
+    );
     expect(box.querySelector('dl svg.s')).not.toBeNull();
     expect(box.querySelector('dl svg.l')).not.toBeNull();
   });

@@ -68,6 +68,8 @@ import { DREAD_GIRTH } from '../../../shared/boss/dread/data';
 import { divined, solvedKaze } from './goddess';
 import { machined, solved } from './machine';
 import { victim } from './jarl';
+import { CROSSBOW_MAG, CROSSBOW_MAX } from '../../../shared/crossbow/constants';
+import { marked } from '../../ninja/crossbow/marked';
 
 /** The classes by the names the command line takes. */
 export const ROLES: Record<string, number> = {
@@ -101,6 +103,8 @@ export const WEAPONS: Record<string, Partial<PlayerState>> = {
   rifle: { rifled: true, rifle: RIFLE_MAX, clip: RIFLE_CLIP, wield: false },
   flak: { flaked: true, flak: FLAK_MAX, shells: 2, wield: false },
   rocket: { rocketed: true, rockets: ROCKET_MAX, tubes: ROCKET_TUBES, wield: false },
+  // The ninja's repeating crossbow, its magazine in `rockets`, its bolts in `flak`: held as the laser rifle.
+  crossbow: { rocketed: true, rockets: CROSSBOW_MAG, flak: CROSSBOW_MAX, wield: false },
   // The ninja's yumi, an arrow on the string: held low, and drawn full (the physics keeps the charge).
   bow: { ammo: 12, mag: 1, charge: 0, blade: false, wield: false, fists: false },
   drawn: { ammo: 12, mag: 1, charge: CHARGE_TICKS, blade: false, wield: false, fists: false },
@@ -171,7 +175,8 @@ const support = (p: PlayerState): Context['floor'] => {
 };
 
 /** What the runner holds that the contacts check: the long gun on its fore-end (stance.ts's carried()). */
-const holding = (p: PlayerState, r: Runner, role: number): Context => {
+const holding = (as: PlayerState, r: Runner, role: number): Context => {
+  const p = marked(as, role === ROLE.NINJA);
   const long =
     (p.railed && role !== ROLE.NINJA) ||
     // The Hunter's is his wrist laser, his hands empty.
@@ -183,7 +188,7 @@ const holding = (p: PlayerState, r: Runner, role: number): Context => {
     !!p.down || floored(p) || p.mode == MODE.RIDE || !!p.wield || (!!p.bump && p.stun > 0);
   const held = long && !busy && r.stow < 0.01 && swapOf(p) < 0;
   const floor = support(p);
-  return held ? { floor, fore: kindOf(p), gun: kindOf(p) } : { floor };
+  return held ? { floor, fore: kindOf(p), gun: kindOf(p), crossbow: !!p.crossbow } : { floor };
 };
 
 /** What a frame of a played move gives its visitor: the player, his runner and the solved pose. */

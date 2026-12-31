@@ -54,6 +54,9 @@ export const XP = {
   DICTATOR: 300,
 } as const;
 
+/** The ninja's weapons but for his crossbow: his tactics squads' (SQUAD_UNLOCKS) too. */
+const NINJA_ARMS = { katana: 1, shuriken: 2, yumi: 3, bombs: 5, kusarigama: 6 } as const;
+
 /**
  * The rank at which each weapon of a class is given (the user, 2026-12-16). The astronaut is the
  * marine's class on the moon; the xeno has his claws alone and nothing to unlock. The keys
@@ -62,11 +65,11 @@ export const XP = {
  * 2026-12-16): a katana then, his laser sabre since 2026-12-31 (the user: the katana is the ninja's alone). The Hunter's pistol comes at rank 1 since 2026-12-23 (the user: the Krigare start the
  * conquest with it; 2 before). His wrist laser comes at rank 2 since 2026-12-30 (the user: it takes the
  * harpoon's place, in the caves and at the promotion after them; 6 before) and his harpoon at rank 6
- * (2 before).
+ * (2 before). The ninja's crossbow comes at rank 7, as the others' heaviest (2026-12-31).
  */
 export const UNLOCKS = {
   marine: { pistol: 1, rifle: 2, sabre: 3, flak: 5, rail: 6, rocket: 7 },
-  ninja: { katana: 1, shuriken: 2, yumi: 3, bombs: 5, kusarigama: 6 },
+  ninja: { ...NINJA_ARMS, crossbow: 7 },
   hunter: { blades: 1, pistol: 1, laser: 2, disc: 5, harpoon: 6, cannon: 7 },
   xeno: {},
 } as const;
@@ -80,11 +83,12 @@ export const LASER_ROCKETS_RANK = 7;
 
 /**
  * The ranks a tactics squad's weapons come by (src/shared/tactics/, conquest/offensive/): UNLOCKS but
- * for the Hunter's, which keep theirs from before the swap of 2026-12-30, so that the squads, tuned
- * on their duels, carry what they carried.
+ * for the Hunter's, which keep theirs from before the swap of 2026-12-30, and the ninja's crossbow
+ * (2026-12-31), which no squad has, so that the squads, tuned on their duels, carry what they carried.
  */
 export const SQUAD_UNLOCKS = {
   ...UNLOCKS,
+  ninja: NINJA_ARMS,
   hunter: { ...UNLOCKS.hunter, harpoon: 2, laser: 6 },
 } as const;
 

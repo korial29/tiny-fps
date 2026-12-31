@@ -1,4 +1,5 @@
 import { encodeInput } from '../../../shared/protocol/input';
+import { STEPS } from '../../hud/loading';
 import { MAX_STEPS, STEP } from '../constants';
 import type { Match } from '../state';
 import { overview } from './overview';
@@ -7,6 +8,7 @@ import { overview } from './overview';
 export const simulate = (s: Match, now: number) => {
   const {
     predictor,
+    world,
     ctl,
     ws,
     parts: { combat },
@@ -21,6 +23,15 @@ export const simulate = (s: Match, now: number) => {
       [ctl.yaw, ctl.pitch, s.ready] = [me.yaw, me.pitch, true];
     }
     s.acc = 0;
+  }
+  // The landing's first barges wait for his first input (room/assault.ts waits()): none under the loading bar, nor behind the menu
+  // over the match he has yet to enter.
+  if (
+    world.def.assault &&
+    (s.step < STEPS.length || (!s.played && (predictor.landing(now) ?? 0) <= 0))
+  ) {
+    s.acc = 0;
+    return;
   }
   for (; s.ready && s.acc >= STEP; s.acc -= STEP) {
     const was = predictor.me(1);

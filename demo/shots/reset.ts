@@ -1,9 +1,11 @@
 // Putting the runner back at his start, and dressing the roster.
+import { resetBolts } from '../shots-bolts';
 import { spawn, STILL } from '../../src/shared/physics';
 import { KITS, ROLE } from '../../src/shared/kit';
 import type { PlayerState } from '../../src/shared/types';
 import { arms } from '../../src/client/weapons/kit';
 import { RANK_MAX } from '../../src/shared/rank/data';
+import { phaseOf } from '../../src/shared/assault';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { createSway } from '../../src/client/play/sway/sway';
 import { createEffects } from '../../src/client/play/effects';
@@ -19,6 +21,11 @@ import { played, world, squad, rd, kitOf, champ, champion } from './scene';
 /** The landing's round tick a camera draws the barges at: its own, run on by the clock with `sail`. */
 export const landingOf = (cam: Fly) =>
   cam.landing === undefined ? undefined : cam.landing + (cam.sail ? st.elapsed * TICK_HZ : 0);
+
+/** The first barges' run as the round's tick it starts at (shared/assault LEAD_TICKS, which an older tree has not). */
+export const LEAD = 540;
+/** The ticks into its run of the barge a camera shows at the round's tick `t`. */
+export const ticksOf = (cam: Fly, t: number) => (cam.first ? t - LEAD : phaseOf(t));
 
 export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   st.shipFrom = st.now;
@@ -69,6 +76,7 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     [st.tick, st.frames] = [0, 0];
   }
   [st.tracer, st.zapped] = [createTracer(), 0];
+  resetBolts();
   resetGlory();
   const apart = cfg.duel?.apart ?? cfg.zap?.foe ?? (cfg.glory && (cfg.glory.from ?? 2.1));
   st.foe =

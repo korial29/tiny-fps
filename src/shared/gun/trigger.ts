@@ -22,6 +22,8 @@ import {
   BURST_GAP,
   RING_COST,
 } from '../constants/guns';
+import { CROSSBOW_MAG, CROSSBOW_RELOAD } from '../crossbow/constants';
+import { shootBolt } from '../crossbow/trigger';
 import { FLAK_LOAD, FLAK_RELOAD } from '../flak/constants';
 import { attackOf } from '../halberd';
 import { CUTS } from '../constants/blade';
@@ -29,6 +31,7 @@ import { BLOW, PUNCHES, TAILS } from '../constants/health';
 import type { Kit } from '../kit';
 import { ARROW, BOMB_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from '../ninja/constants';
 import { HAND, throwing } from '../ninja/throw';
+import { ROCKET_TUBES } from '../rocket/constants';
 import { tackling } from '../tackle';
 import type { Body } from '../physics';
 import { CUT, KEY, MODE, SPECIAL_CUT } from '../types';
@@ -86,18 +89,28 @@ export const trigger = (
   // The battery, the capsule or the cell of the gun in hand: swapped when empty or on KEY.RELOAD,
   // then full.
   const [key, size, carried, ticks2] =
-    hand == 5
-      ? (['shells', FLAK_LOAD, p.flak!, FLAK_RELOAD] as const)
-      : hand == 3
-        ? (['clip', kit.clip, p.rifle!, ninja ? BOMB_RELOAD : RIFLE_RELOAD] as const)
-        : hand == 2
-          ? (['cap', kit.cap, p.rail!, RAIL_RELOAD] as const)
-          : ([
-              'mag',
-              hand == 4 ? sideMag : kit.mag,
-              p.ammo,
-              shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : harpoon ? HARPOON_RELOAD : GUN_RELOAD,
-            ] as const);
+    hand == 6
+      ? ninja
+        ? (['rockets', CROSSBOW_MAG, p.flak!, CROSSBOW_RELOAD] as const)
+        : (['tubes', ROCKET_TUBES, p.rockets!, 0] as const)
+      : hand == 5
+        ? (['shells', FLAK_LOAD, p.flak!, FLAK_RELOAD] as const)
+        : hand == 3
+          ? (['clip', kit.clip, p.rifle!, ninja ? BOMB_RELOAD : RIFLE_RELOAD] as const)
+          : hand == 2
+            ? (['cap', kit.cap, p.rail!, RAIL_RELOAD] as const)
+            : ([
+                'mag',
+                hand == 4 ? sideMag : kit.mag,
+                p.ammo,
+                shuriken
+                  ? SHURIKEN_RELOAD
+                  : bow
+                    ? NOCK_TICKS
+                    : harpoon
+                      ? HARPOON_RELOAD
+                      : GUN_RELOAD,
+              ] as const);
   const [load, full] = [p[key] ?? 0, Math.min(size, carried)];
   if (p.reload) {
     if (!--p.reload) {
@@ -106,8 +119,9 @@ export const trigger = (
   } else if (
     hand >= 0 &&
     hand != 1 &&
-    // The rocket launcher's barrels load as it fires (rocket/trigger.ts).
-    hand != 6 &&
+    // The rocket launcher's barrels load as it fires (rocket/trigger.ts); the ninja's crossbow
+    // swaps its magazine (`rockets`, of the bolts carried in `flak`).
+    !(hand == 6 && !ninja) &&
     !(own && hand == 2) &&
     !(kit.hunter && hand == 5) &&
     !away &&
@@ -187,6 +201,9 @@ export const trigger = (
       : fired === FIRED.PELLETS
         ? STRIKE.BUCK
         : STRIKE.NONE;
+  }
+  if (p.rocketed && ninja) {
+    return shootBolt(p, i, away);
   }
   if (p.rocketed) {
     return away ? STRIKE.NONE : feed(p, i.keys);

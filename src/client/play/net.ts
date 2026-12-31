@@ -46,6 +46,8 @@ import type { Renderer } from '../render';
 import type { createAnnouncer } from './announce';
 import type { createAudio } from '../sfx/audio';
 import { HUNTER_SPRITE } from '../voice/hunter-play';
+import type { Chief } from '../voice/leader/chief';
+import { leads } from './leader';
 import type { createBalls } from '../combat/balls';
 import type { createBody } from '../body/create';
 import type { createDoors } from '../doors/doors';
@@ -119,6 +121,8 @@ export interface NetState {
   picked: Choice & { body: number };
   /** What he wears, the parts he never picked as his id gives them. */
   worn: Choice & { body: number };
+  /** The landing: who sends the own player's side off on the round's first barge (voice/leader/), once his chunk is in. */
+  leader?: Chief;
   /** Which weapons the own class sees on the racks. */
   rackSet: RackSet;
   /** The own class's health at most (Kit.hp), for the face. */
@@ -463,6 +467,10 @@ export const createNet = (
         hair: own?.hair ?? (build ? styleOf(m.you) : shaved(m.you) ? 0 : undefined),
         role: roleOf(own?.role, world.def),
       };
+      // The landing: his own side's leader, his words decoded before the round's first barge.
+      if (world.def.assault) {
+        st.loads.wait(leads(st, audio, st.worn.role!, own?.team ?? 0));
+      }
       hud.wear(build, st.worn, offered(world.def, st.lock));
       // In a ranked room (conquest) his rank, as the host has it (the roster's): his health at most
       // and his weapons (rank/). Elsewhere the class's own kit, as the host's.

@@ -349,3 +349,9 @@ export const DEEP = { db: 1.5, rate: 0.86 };
 export const STRAY = 0.03;
 /** dB of another's shield opening and folding: many may stand on guard at once. */
 export const OTHERS = -3;
+
+/**
+ * The id the first of them had as they were tuned (2026-12-31), which their noise is seeded by: the crossbow's and the
+ * storm's took those ids in the merge, and the sounds stay what they were.
+ */
+export const SEED_FROM = 394;

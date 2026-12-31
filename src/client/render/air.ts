@@ -20,10 +20,10 @@ export interface AirFrame {
 
 /**
  * The maps whose air shows it (the user, 2026-12-30: not Highline), their generated ones with them: Landfall, Seraphfall,
- * the caves, and Tranquility in its station and through its bases' windows, which the tactics' open site has not. No other fetches the chunk.
+ * the caves, and Tranquility in its station and through its bases' windows, which the tactics' open site has not; nor the landing, under its storm (the user, 2026-12-31). No other fetches the chunk.
  */
-export const hasShafts = ({ scenery, open }: World['def']) =>
-  scenery === 'beach' ||
+export const hasShafts = ({ scenery, open, assault }: World['def']) =>
+  (scenery === 'beach' && !assault) ||
   scenery === 'seraph' ||
   scenery === 'caves' ||
   (scenery === 'moon' && !open);

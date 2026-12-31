@@ -93,6 +93,9 @@ export const createBody = (world?: World): Body => {
         // A bomb leaves from the hand that lets go of it.
         return kit.ninja.releaseOf(kit.ninja.OWN[st.wind.kind] ?? kit.ninja.OWN[THROWN.BOMB]);
       }
+      if (st.me?.crossbow) {
+        return kit.ninja.crossbowMouth(...holster(st));
+      }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
     head: () => headOf(st),

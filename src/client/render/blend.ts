@@ -9,11 +9,19 @@ type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
  * `n` before `first`. It writes every colour attachment, unlike the other blended draws here: in
  * the pixel mode's G-buffer (render/pixel/gbuffer.ts) the first pass multiplies what is under the
  * water by 0 and the second adds the surface's own, so no line is drawn under it.
+ * Where it `swells` (Decor.swell) the first writes its depth too: the second then adds the nearest wave
+ * alone, where each one behind it, drawn before it, added its light and burnt out the horizon.
  */
-export const sea = (gl: WebGL2RenderingContext, uni: Uni, first: number, n: number) => {
+export const sea = (
+  gl: WebGL2RenderingContext,
+  uni: Uni,
+  first: number,
+  n: number,
+  swells = false,
+) => {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
-  gl.depthMask(false);
+  gl.depthMask(swells);
   uni('uniform1f', 'Z', 2);
   gl.drawArrays(gl.TRIANGLES, first - n, n);
   gl.blendFunc(gl.ONE, gl.ONE);

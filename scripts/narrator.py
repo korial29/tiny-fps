@@ -386,6 +386,22 @@ ADVICE = {
             ("and time will be yours.", "and tˈIm wɪl bi jˈɔːz.", 0.82, 0),
         ]
     ],
+    # The mentor on the frigate's deck, the first boats under way (the user, 2026-12-31): slow, her silences long.
+    "landing": [
+        [
+            ("Watch the rain on the sea.", "wˈɒʧ ðə ɹˈAn ɒn ðə sˈiː.", 0.82, 0.9),
+            ("Each drop vanishes,", "ˈiːʧ dɹˈɒp vˈanɪʃɪz,", 0.84, 0.4),
+            ("and still the tide rises.", "and stˈɪl ðə tˈId ɹˈIzɪz.", 0.82, 0.9),
+            ("Our first boats are that rain.", "ˌWə fˈɜːst bˈQts ɑː ðˈat ɹˈAn.", 0.84, 1.0),
+            ("The enemy trusts his walls of stone,", "ði ˈɛnəmi tɹˈʌsts hɪz wˈɔːlz ɒv stˈQn,", 0.88, 0.4),
+            ("but no tide ever asked a wall for its leave.", "bˌʌt nˈQ tˈId ˈɛvəɹ ˈɑːskt ə wˈɔːl fɔːɹ ɪts lˈiːv.", 0.85, 1.0),
+            ("Cross the sand without stopping,", "kɹˈɒs ðə sˈand wɪðˌWt stˈɒpɪŋ,", 0.92, 0.35),
+            ("open the bunkers,", "ˈQpᵊn ðə bˈʌŋkəz,", 0.9, 0.35),
+            ("then climb to the light.", "ðˈɛn klˈIm tə ðə lˈIt.", 0.84, 1.0),
+            ("I will watch from here.", "ˈI wɪl wˈɒʧ fɹɒm hˈɪə.", 0.84, 0.8),
+            ("Do not make me watch for long.", "dˈuː nˌɒt mˈAk mˌiː wˈɒʧ fɔː lˈɒŋ.", 0.84, 0),
+        ]
+    ],
     "offensive-hyoko": [
         [
             ("The clan wins this one together,", "ðə klˈan wˈɪnz ðɪs wˌʌn təɡˈɛðə,", 0.88, 0.35),

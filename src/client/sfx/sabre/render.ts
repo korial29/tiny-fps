@@ -18,6 +18,7 @@ import {
   PARRY,
   PEAK,
   RETURN,
+  SEED_FROM,
   SLASH,
   STOP,
   THRUST,
@@ -50,7 +51,9 @@ const LIGHT: Record<number, Current> = {
 
 export const SABRE_SOUNDS: readonly number[] = [...Object.keys(LIGHT).map(Number), SOUND.SABRE_HUM];
 /** The sound `id`: its noise and its strays its own, so that two takes differ. */
-export const sabreSamples = (id: number): Float32Array =>
-  id === SOUND.SABRE_HUM
-    ? seam(current(HUM, id * 9, IDLE.peak), Math.round(IDLE.seam * RATE))
-    : current(LIGHT[id], id * 9, PEAK);
+export const sabreSamples = (id: number): Float32Array => {
+  const seed = (SEED_FROM + id - SOUND.SABRE_OUT) * 9;
+  return id === SOUND.SABRE_HUM
+    ? seam(current(HUM, seed, IDLE.peak), Math.round(IDLE.seam * RATE))
+    : current(LIGHT[id], seed, PEAK);
+};

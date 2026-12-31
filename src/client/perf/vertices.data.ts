@@ -102,6 +102,7 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * "larger round zones holding military equipment (scenery)"); 1,523,487 (+168,744) with that dressing in steps by distance
  * (render/detail/steps.ts, 2026-12-23): its stand-ins are stored beside the fine pieces, but a frame draws one step
  * of a tile, about 0.25M vertices in a round where it drew 1.2M. No vertex cap on a map's look (the user).
+ * 1,527,966 (+4,479) with the frigate far out at sea (beachhead/frigate/, the user, 2026-12-31).
  * `landfall:boss:jarl`, the Jarl's den (client/den/, 2026-12-25): 2,003,643, 45,942 under the plain map, whose
  * north camp, its tents and its emblems it takes the place of.
  * `highline:boss:dreadnought`, the Dreadnought's yard (client/yard/, 2026-12-25), over the plain map's: the
@@ -110,7 +111,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * floor, gates, ropes of charms and maples, and the pieces that drift round it, less three of the plain map's chains.
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 1523487, detail: 0 },
+  // +67,824 (2026-12-31): the storm's sea has its own lines out to 440 m, close enough to carry its swell (weather/sheet.ts).
+  // +4,479 the same day: the frigate far out at sea (beachhead/frigate/).
+  'landfall:assault': { all: 1595790, detail: 0 },
   'landfall:boss:jarl': { all: 2003643, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

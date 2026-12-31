@@ -15,8 +15,11 @@ import { barges } from './motion';
 import type { BargePose } from './motion';
 
 export interface BargeSound {
-  /** The round's tick the barges are drawn at (Predictor.landing(); undefined: none), the eye, and the lanes' times. */
-  frame(t: number | undefined, eye: Vec3, times?: readonly LaneState[]): void;
+  /**
+   * The round's tick the barges are drawn at (Predictor.landing(); undefined: none), the eye, the lanes' times, and what the engines'
+   * volume is times: under 1 while the leader speaks (assault/leader/crew.ts duck()).
+   */
+  frame(t: number | undefined, eye: Vec3, times?: readonly LaneState[], under?: number): void;
 }
 
 /**
@@ -62,33 +65,32 @@ export const createBargeSound = (
     audio.bank(id, bargeSamples(id));
   }
   const lanes = def.assault?.barges ?? [];
-  /** Two engines a lane: the wave's barge and the last wave's on its way off (motion.ts barges()). */
-  const engines: Loop[][] = lanes.map(() => [0, 1].map(() => audio.loop(SOUND.BARGE_ENGINE)));
+  /** Three engines a lane: the last barge to set out, the one before it on its way off, the one to come (BargePose.nth). */
+  const engines: Loop[][] = lanes.map(() => [0, 1, 2].map(() => audio.loop(SOUND.BARGE_ENGINE)));
   /** When each lane's barge whose ramp was heard set out, and whether its barge was running in last frame. */
   const slammed: number[] = lanes.map(() => -1);
   const ran: boolean[] = lanes.map(() => false);
   /** Where each engine was last heard: a placed loop is placed from its first set on (Loop.set()). */
-  const spots: Vec3[][] = lanes.map(l => [0, 1].map(() => [...l.from] as Vec3));
+  const spots: Vec3[][] = lanes.map(l => [0, 1, 2].map(() => [...l.from] as Vec3));
   const quiet = (k: number, i: number) => engines[k][i].set(0, THROTTLE.low, spots[k][i]);
-  const hush = () => lanes.forEach((_, k) => [0, 1].forEach(i => quiet(k, i)));
+  const hush = () => lanes.forEach((_, k) => [0, 1, 2].forEach(i => quiet(k, i)));
 
   return {
-    frame(t, eye, times) {
+    frame(t, eye, times, under = 1) {
       if (t === undefined || !(t >= 0)) {
         ran.fill(false);
         hush();
         return;
       }
-      const heard = lanes.map(() => [false, false]);
+      const heard = lanes.map(() => [false, false, false]);
       for (const p of barges(lanes, t, times)) {
-        // The last barge to set out, then the one before it.
-        const i = p.start < 0 ? 1 : 0;
+        const i = p.nth;
         heard[p.lane][i] = true;
         const stack = along(p, -STACK_AT.aft, STACK_AT.up);
         const [v, r] = throttle(p.since, p.out);
         const d = Math.hypot(stack[0] - eye[0], stack[1] - eye[1], stack[2] - eye[2]);
         spots[p.lane][i] = stack;
-        engines[p.lane][i].set(v * heardAt(d), r, stack);
+        engines[p.lane][i].set(v * heardAt(d) * under, r, stack);
         if (i) {
           continue;
         }

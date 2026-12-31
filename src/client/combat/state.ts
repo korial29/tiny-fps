@@ -18,6 +18,7 @@ import { createCues } from './cues';
 import { struck } from './impact';
 import type { Struck } from './impact';
 import type { Blade } from './types';
+import { marked } from '../ninja/crossbow/marked';
 import type { firsts } from '../gun/reload';
 import { arms } from '../weapons/kit';
 import { brood, landed } from '../survival/kit';
@@ -180,7 +181,8 @@ export const createState = (
     audio.play(sound, at, db, lobbed(p) ? 0.8 * rate() : rate());
   };
   /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
-  const gun = (p: PlayerState): Vec3 => {
+  const gun = (q: PlayerState): Vec3 => {
+    const p = marked(q, ninja(q.id));
     // A long gun is shouldered, which only the drawn runner knows (soldier.ts).
     const d = p.railed || p.rifled || p.flaked || p.rocketed ? drawn?.(p.id) : undefined;
     return d

@@ -16,6 +16,7 @@ import { norm } from '../physics/maths';
 import { MODE } from '../types';
 import type { Input } from '../types';
 import type { Room } from '../room';
+import { NO_ACK } from './shared';
 import type { Player } from './shared';
 import { sailOn } from './barges';
 import { tend } from './gun';
@@ -83,6 +84,26 @@ const board = (room: Room, a: Assault, p: Player, first: boolean): boolean => {
   stand(p.state, a.def.barges[lane], slot, a.t - a.lanes[lane].start);
   a.aboard.set(p.info.id, free);
   room.ctf.place(p.info.id, p.state);
+  return true;
+};
+
+/**
+ * Whether the match's first barges, everyone aboard, wait at sea for a first person in play: the room stands still meanwhile
+ * (Room.held). A page joins before it loads its scene, and on this map sends its first input once its loading bar is over
+ * (client/play/frame/simulate.ts): half the crossing went by under it, and the leader was silent (the user, 2026-12-31). Assault.wait
+ * ticks at most; not without a person in the room, nor in a room ticked by hand (the tests).
+ */
+export const waits = (room: Room, players: readonly Player[]): boolean => {
+  const a = room.ctf.assault;
+  if (!a?.wait || a.t !== 0 || a.round > 1 || !room.halt) {
+    return false;
+  }
+  const people = players.filter(p => !p.bot);
+  if (!people.length || people.some(p => p.ack !== NO_ACK)) {
+    a.wait = 0;
+    return false;
+  }
+  a.wait--;
   return true;
 };
 

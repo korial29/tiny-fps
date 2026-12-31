@@ -79,6 +79,9 @@ const shots = {
   },
   render: (cam: Cam & Fly, steps = 30) => {
     if (steps > 1) {
+      if (cam.clock !== undefined) {
+        st.now = 1000 * (cam.clock - steps * st.dt);
+      }
       st.shipFrom = st.now;
     }
     st.shipRole = cam.fleet;

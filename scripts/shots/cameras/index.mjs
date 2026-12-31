@@ -4,6 +4,7 @@ import astro from './astro.mjs';
 import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
+import { crossbow, crossbowBurst, crossbowReload } from './crossbow.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
 import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
 import { chiefFight, guardFight } from './guard-fight.mjs';
@@ -90,7 +91,9 @@ import kazeFight from './kaze-fight.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
+import downpour from './downpour.mjs';
 import riders from './riders.mjs';
+import leader from './leader.mjs';
 import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
@@ -304,8 +307,12 @@ export const TARGETS = {
   },
   // The landing barge on that map at fixed round ticks (src/client/assault/barge/).
   barge,
+  // Men in its storm, and its barges in the swell (src/client/weather/).
+  downpour,
   // Its riders braced on the deck as it runs in (src/client/gait/deck.ts).
   riders,
+  // The leader at the bow of the first barge (src/client/assault/leader/).
+  leader,
   // The landing's bunker laser gun, manned and not (src/client/assault/gun/).
   gun,
   tranquility,
@@ -358,6 +365,9 @@ export const TARGETS = {
   'katana-slash': katanaSlash,
   rifle,
   rocket,
+  crossbow,
+  'crossbow-burst': crossbowBurst,
+  'crossbow-reload': crossbowReload,
   reload,
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,

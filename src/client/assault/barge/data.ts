@@ -150,9 +150,9 @@ export const RAISE = [2.4, 3.2];
  * The way off: keyframes of the barge's turning point (its slots' middle, PIVOT m behind the bow)
  * in the lane's frame, [seconds since grounding, along the lane from its end, across it (to the
  * right), heading from the lane's (to the right), speed along, speed across]. It backs off with
- * its stern swinging left, turns out to sea on the right, runs out, and turns again to come in as
- * the next wave but one, which sets out WAVE + RUN... seconds later from the lane's start: the
- * last key is that wave's first pose, so no barge pops in or out after the round's first.
+ * its stern swinging left, turns out to sea on the right and runs straight out until it is gone in
+ * the haze, some 310 m off (the user, 2026-12-31: a barge comes and goes only when someone
+ * respawns; until then it came round to be the next wave but one).
  */
 export const PIVOT = 3.3;
 export const AWAY: [number, number, number, number, number, number][] = [
@@ -161,9 +161,10 @@ export const AWAY: [number, number, number, number, number, number][] = [
   [7.3, -14, 3, 2.35, -3.2, 3.4],
   [8.3, -19.5, 7.6, Math.PI, -9.5, 1.2],
   [12.55, -86.5, 8.5, Math.PI, -14.5, 0],
-  [13.07, -90.75, 4.25, 1.5 * Math.PI, 0, -13],
-  [13.6, -86.5, 0, 2 * Math.PI, 13, 0],
+  [OFF + 25, -86.5 - 14.5 * (OFF + 25 - 12.55), 8.5, Math.PI, -14.5, 0],
 ];
+/** Seconds before it sets out from which a barge someone waits for is drawn coming in from the sea, at its run's speed. */
+export const COMING = 9;
 
 /** The swell: roll and pitch, their periods, and the trim at speed (bow up). */
 export const ROLL = 0.031;

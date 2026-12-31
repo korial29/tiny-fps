@@ -125,6 +125,12 @@ export const LOUD: Record<number, number> = {
   [SOUND.CHIEF_WINDED]: 4,
   [SOUND.CHIEF_COMES]: 4,
   [SOUND.CAVES_ROCKFALL]: 10,
+  // A shell in the water beside the first barge, some 8 m off: over the engine; its knock through the deck (2026-12-31).
+  [SOUND.STORM_BURST_A]: 13,
+  [SOUND.STORM_BURST_B]: 13,
+  [SOUND.STORM_BURST_C]: 13,
+  [SOUND.STORM_KNOCK_A]: 0,
+  [SOUND.STORM_KNOCK_B]: 0,
   // The marine's sabre and shield (2026-12-31), low and heavy, each about what the katana's of the same use is heard at (A-weighted),
   // its cuts as they are. The shield opens and folds with each guard: under them all. The hum: far under everything.
   [SOUND.SABRE_OUT]: -3,
@@ -234,5 +240,9 @@ export const GROUP =
   '2222222222222222' +
   // CAVES_ROCKFALL: with the world.
   '3' +
+  // CROSSBOW_SHOT to CROSSBOW_DRAWN: the ninja's crossbow's, with the weapons.
+  '2222222222' +
+  // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge, with the world.
+  '33333333333333333' +
   // SABRE_OUT to SABRE_HUM: the marine's sabre and shield, with the weapons.
   '2222222222222222222222';

@@ -99,6 +99,21 @@ export const armed = (d: Dress) => {
     const sp = swapOf(p, (isHunter && !p.sided) || !!ninja);
     if (r.hook) {
       kit.ninja.drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
+    } else if (ninja && p.rocketed) {
+      kit.ninja.heldCrossbow(
+        out,
+        s.pos[J.HAND_R],
+        s.rot[J.HAND_R],
+        Math.min(lod, 1) as 0 | 1,
+        p,
+        size,
+        {
+          swap: sp,
+          carry,
+          list: gpu,
+          from: { id: p.id, vel: [p.vx, p.vy, p.vz], floor: p.ground ? p.y : p.y - 1 },
+        },
+      );
     } else if (ninja && !p.railed) {
       // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
       const q = s.rot[J.HAND_R];
@@ -175,7 +190,8 @@ export const armed = (d: Dress) => {
     }
     if (p.railed || p.rifled || p.flaked || p.rocketed) {
       const q = s.rot[J.HAND_R];
-      const m = tip(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p));
+      const [at, ax] = [grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p))];
+      const m = ninja && p.rocketed ? kit.ninja.crossbowMouth(at, ax) : tip(at, ax, kindOf(p));
       // The kusarigama's chain leaves from his left fist, a bomb from where his hand will let it go.
       const from =
         r.hook?.fist ?? (ninja && p.rifled ? kit.ninja.letGo(p, s.pos[J.HEAD], r.wind.kind) : m);

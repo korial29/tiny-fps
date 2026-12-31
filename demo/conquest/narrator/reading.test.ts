@@ -87,7 +87,7 @@ describe('the text in step with the reading', () => {
     for (const id of IDS) {
       for (const [to, start, end] of CUES[id]) {
         expect(end).toBeGreaterThan(start);
-        expect(WRITTEN[id].slice(0, to), id).toMatch(/[.,:!]”?$/);
+        expect(WRITTEN[id].slice(0, to), id).toMatch(/[.,:!?]”?$/);
         expect(shownAt(CUES[id], end)).toBe(to);
       }
       expect(shownAt(CUES[id], Infinity), id).toBe(WRITTEN[id].length);

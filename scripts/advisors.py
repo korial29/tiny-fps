@@ -119,6 +119,26 @@ WORDS = {
                 ),
             ]
         ],
+        # On the frigate's deck, the first boats under way (the user, 2026-12-31): weary and sincere, time between his words.
+        "landing-terran": [
+            [
+                ("There they go, commander:", "ðˈɛɹ ðA ɡˈO, kəmˈændəɹ:", 0.94, 0.45, 0),
+                ("the first wave is on the water.", "ðə fˈɜɹst wˈAv ɪz ˌɔn ðə wˈɔTəɹ.", 0.96, 0.95, 0),
+                ("I have watched this from a deck four times,", "ˌI hæv wˈɑʧt ðɪs fɹʌm ə dˈɛk fˈɔɹ tˈImz,", 0.93, 0.45, 0),
+                ("and I never found the right words.", "ænd ˌI nˈɛvəɹ fˈWnd ðə ɹˈIt wˈɜɹdz.", 0.91, 1.0, 0),
+                ("So here is the job.", "sˌO hˈɪɹ ɪz ðə ʤˈɑb.", 0.95, 0.65, 0),
+                ("Cross the sand, take the bunkers,", "kɹˈɔs ðə sˈænd, tˈAk ðə bˈʌŋkəɹz,", 1, 0.3, 0),
+                ("reach the command post on that hill.", "ɹˈiʧ ðə kəmˈænd pˌOst ˌɔn ðæt hˈɪl.", 0.97, 0.95, 0),
+                (
+                    "Every marine in those boats is looking for someone to follow.",
+                    "ˈɛvɹi məɹˈin ɪn ðOz bˈOts ɪz lˈʊkɪŋ fɔɹ sˈʌmwˌʌn tə fˈɑlO.",
+                    0.94,
+                    0.9,
+                    0,
+                ),
+                ("Go and be that someone.", "ɡˈO ænd bˈi ðˈæt sˈʌmwˌʌn.", 0.9, 0, 0),
+            ]
+        ],
         "offensive-terran": [
             [
                 (
@@ -301,6 +321,33 @@ WORDS = {
             [
                 ("One patch of ground, and two packs want it.", "wˈʌn pˈaʧ ɒv ɡɹˈWnd, and tˈuː pˈaks wˈɒnt ɪt."),
                 ("Sink your claws in, and throw them all out!", "sˈɪŋk jɔː klˈɔːz ˈɪn, and θɹˈQ ðˌɛm ˈɔːl ˈWt!"),
+            ]
+        ],
+        # On the frigate's deck, the first boats under way (the user, 2026-12-31): fierce, but he speaks.
+        "landing-krigare": [
+            [
+                ("Smell that, chief?", "smˈɛl ðˈat, ʧˈiːf?", 1, 0.7, 0.4),
+                ("Salt, powder and fear!", "sˈɔːlt, pˈWdə, and fˈɪə!", 0.95, 1.0, 0.4),
+                ("Our first boats are on the water,", "ˈWə fˈɜːst bˈQts, ɑːɹ ˈɒn ðə wˈɔːtə,", 1, 0.45, 0.4),
+                ("and the band is singing.", "and ðə bˈand ɪz sˈɪŋɪŋ.", 0.97, 1.0, 0.4),
+                (
+                    "The prey hides up there in its holes of stone.",
+                    "ðə pɹˈA, hˈIdz ˈʌp ðˈɛː, ɪn ɪts hˈQlz ɒv stˈQn.",
+                    1,
+                    0.95,
+                    0.4,
+                ),
+                ("Run over the sand,", "ɹˈʌn ˈQvə ðə sˈand,", 1.03, 0.4, 0.4),
+                ("rip open their bunkers,", "ɹˈɪp ˈQpᵊn ðɛː bˈʌŋkəz,", 1.03, 0.4, 0.4),
+                (
+                    "and plant your foot on top of that hill!",
+                    "and plˈɑːnt jɔː fˈʊt ɒn tˈɒp ɒv ðˈat hˈɪl!",
+                    0.98,
+                    1.05,
+                    0.4,
+                ),
+                ("The sea is at our backs.", "ðə sˈiː, ɪz at ˈWə bˈaks.", 0.95, 0.8, 0.4),
+                ("The only way home is through them!", "ði ˈQnli wˈA hˈQm, ɪz θɹˈuː ðˈɛm!", 0.95, 0, 0.4),
             ]
         ],
         "offensive-krigare": [

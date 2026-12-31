@@ -32,6 +32,7 @@ export const HARNESS_FILES = [
   'demo/shots/config.ts',
   'demo/shots/feast.ts',
   'demo/shots/glory.ts',
+  'demo/shots/leader.ts',
   'demo/shots/map.ts',
   'demo/shots/menu.ts',
   'demo/shots/radio.ts',
@@ -49,6 +50,7 @@ export const HARNESS_FILES = [
   'demo/shots-pins.ts',
   'demo/shots-champion.ts',
   'demo/shots-gun.ts',
+  'demo/shots-bolts.ts',
   'demo/shots-marks.ts',
   'demo/shots-boss.ts',
   'demo/shots-squad.ts',
@@ -70,6 +72,7 @@ export const HARNESS_FILES = [
   'demo/shots-gladius-pose.ts',
   'demo/shots-gladius-motion.ts',
   'demo/shots-guard.ts',
+  'demo/shots-shelled.ts',
   'demo/shots-wave.ts',
   'demo/had.ts',
 ];

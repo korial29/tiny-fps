@@ -56,11 +56,11 @@
 //   launcher fires again (`lob`), bits 6-7 its grenades left (`nades`). side: bits 0-6 the Hunter's
 //   pistol's shots plus one (0: none), bit 7 `sided` (it is in hand); sideMag: its battery; daze:
 //   the ticks left dazed by a melee hit (DAZE_TICKS). flak: the flak shotgun's shells carried plus
-//   one (0: none; those in its barrels included); shotgun: bits 0-1 the shells in its barrels
+//   one (0: none; those in its barrels included), the ninja's crossbow's bolts carried; shotgun: bits 0-1 the shells in its barrels
 //   (`shells`), bit 2 `flaked` (it is in hand), bit 3 `inFlak` (inside the circle of a flak rack),
 //   bit 4 `laden` (carries a flag), bit 5 `rocketed`, bit 6 `inRocket`, bit 7 `tight` (the rocket
 //   launcher's). tow and the bite, in 1/32 m: the ninja's grapple (ninja/grapple.ts). rockets: bits
-//   0-4 the rockets carried plus one (0: no launcher), bits 5-7 the barrels loaded (`tubes`); volley:
+//   0-4 the rockets carried plus one (0: no launcher), the ninja's crossbow's magazine, bits 5-7 the barrels loaded (`tubes`); volley:
 //   bits 0-5 `loading`, bits 6-7 what they are loaded with (VOLLEY). tuck: the ticks left in which a landing from a big
 //   drop rolls (ROLL_WINDOW; MODE.ROLL and MODE.HARD go in the mode's four bits, their time in t).
 //   draw: the ticks before the weapon put away for a parkour move fires again (gun/stow.ts).

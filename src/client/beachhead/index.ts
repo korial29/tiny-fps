@@ -31,6 +31,7 @@ import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl
 import { LEAVES } from '../palms/leaves';
 import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
+import type * as Storm from '../weather/downpour';
 import { drawnLayers } from '../landfall/drawn';
 import { GRANITE } from '../landfall/granite';
 import { BEACH_SHADER } from '../landfall/shader';
@@ -41,6 +42,7 @@ import { bannersOf } from './banners';
 import { casemates } from './casemate';
 import { cliffs } from './cliff';
 import { boulder, scree } from './scree';
+import { frigate } from './frigate/index';
 import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
@@ -163,6 +165,7 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(
   def: WorldDef,
   crests: Crests = [[], []],
+  storm?: typeof Storm,
 ): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
@@ -180,7 +183,7 @@ export function* beachhead(
   const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
   return {
-    land: land.concat(works, rocks),
+    land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
     layers: drawnLayers(),
@@ -196,10 +199,12 @@ export function* beachhead(
     forest: FOREST_GLSL + BARK_PIXEL + FERN_VEINS,
     blazes: [],
     sand: shore(def),
-    sea: lagoon(def),
+    sea: storm ? [] : lagoon(def),
     smoke: [],
     shader: BEACH_SHADER,
     barges: bargeDrawer,
     held,
+    // Its storm (the user, 2026-12-31): the light, the sky, the sea and the rain, over Landfall's.
+    ...storm?.storm(def),
   };
 }

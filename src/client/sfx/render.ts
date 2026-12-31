@@ -1,5 +1,6 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
+import { CROSSBOW_IDS } from './crossbow/ids';
 import { powerUp } from './boot/render';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
@@ -10,6 +11,7 @@ import { GORE } from './gore/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
 import { SOUND } from './sounds';
+import { STORM_IDS } from './storm/ids';
 
 /** The seconds sound `id` lasts: its longest voice, from its start late to the end of its decay. */
 export const secondsOf = (id: number, layers: Voice[][] = LAYERS): number =>
@@ -43,6 +45,10 @@ export const LOOPED: number[] = [
   SOUND.CHIEF_RING,
   SOUND.CHIEF_BLADE,
   SOUND.CHIEF_WHIRL,
+  SOUND.STORM_RAIN,
+  SOUND.STORM_ROOF,
+  SOUND.STORM_SEA,
+  SOUND.STORM_WIND,
   SOUND.SABRE_HUM,
 ];
 
@@ -238,6 +244,8 @@ export const BANKED: number[] = [
   SOUND.HALBERD_OFF,
   ...Object.values(CHIEF_IDS),
   SOUND.CAVES_ROCKFALL,
+  ...Object.values(CROSSBOW_IDS),
+  ...Object.values(STORM_IDS),
   ...Object.values(SABRE_IDS),
 ];
 

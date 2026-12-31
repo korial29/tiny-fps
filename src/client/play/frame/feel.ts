@@ -10,6 +10,7 @@ import type { Frame, Match } from '../state';
 import { arms } from '../../weapons/kit';
 import { crawled } from '../../survival/crawler/kin';
 import { gaugeOf } from './gauge';
+import { dueOf } from '../due';
 import { holderOf } from '../../jarl/state';
 import { disarmed, stilled } from '../../soldier/disarm';
 
@@ -70,8 +71,15 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   s.guns?.heat(held, s.vision.scope);
   // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
   s.shells?.frame(s.match?.assault, me, now);
+  // Those that fall in the sea round the round's first barges, at the clock these are drawn at (assault/approach/).
+  const wave = s.match?.assault;
+  s.shells?.crossing(s.predictor.landing(now), wave?.lanes, wave && 1 - wave.attack, me, eye);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
-  s.wake?.frame(s.predictor.landing(now), eye, s.match?.assault?.lanes);
+  // Both make way for the leader's words (assault/leader/crew.ts).
+  const under = s.crew?.duck(now) ?? 1;
+  s.wake?.frame(s.predictor.landing(now), eye, s.match && dueOf(s.match, team), under);
+  // The storm over the landing, its thunder by the clock its lightning is drawn at (sfx/storm/).
+  s.storm?.frame(eye, now, s.played, under);
   // The infiltration's night, its guards and the silent kill, before the kills' own sounds (sfx/night/).
   s.night?.frame(s.match, me, others, eye, now);
   rideHud(

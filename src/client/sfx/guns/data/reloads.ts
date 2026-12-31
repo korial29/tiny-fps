@@ -1,26 +1,14 @@
 // The pistol's and the rifle's reloads, a precise mechanism (the user, 2026-12-30: chosen by
 // ear, full and solid, over a hollow tube's), on the animation's times (gun/data/reload.ts): `out` starts at Steps.slide, `into` at `brought`, `home` at `home`.
-import { mechanism } from '../contact';
+import { at, latch, mechanism, palm, rub } from '../contact';
 import type { Contact } from '../contact';
-import type { Noise, Recipe, Reload } from '../types';
+import type { Recipe, Reload } from '../types';
 
 /** When the magazine is out of the grip or the well, and when it stops short of its seat, seconds into their part. */
 const PISTOL_OUT = 0.13;
 const PISTOL_STOP = 0.086;
 const RIFLE_OUT = 0.104;
 const RIFLE_STOP = 0.08;
-
-/** Steel along steel, over `secs` from `late`: broad and fine, its band never moving, or it whistles. */
-const rub = (late: number, secs: number, hz: number, vol: number): Noise[] => [
-  { late, hz, q: 0.4, rise: 0.6 * secs, hold: 0.25 * secs, tau: 0.006, vol, grit: 0.7 },
-  { late, hz: hz / 5, q: 0.4, rise: 0.7 * secs, tau: 0.006, vol: 0.5 * vol, grit: 0.5 },
-];
-
-/** The heel of the hand on the magazine's foot: flesh, dull, no knock. */
-const palm = (vol: number): Noise[] => [
-  { hz: [900, 260], keep: 'low', q: 0.6, rise: 0.0015, tau: 0.0075, vol },
-  { hz: 1300, q: 0.4, rise: 0.0008, tau: 0.0025, vol: 0.35 * vol },
-];
 
 /** The pistol's pieces: small, tight, hard. */
 const PISTOL = {
@@ -150,22 +138,6 @@ const RIFLE = {
     mass: [0.0026, 210, 0.01, 1.3],
   },
 } as const satisfies Record<string, Contact>;
-
-/** A latch of the precise mechanism: two small hard clicks, high, with no mass of their own. */
-const latch = (seed: number, late: number, vol: number, hz: number): Contact => ({
-  seed,
-  late,
-  vol,
-  hits: [
-    [0, 0.8],
-    [0.0045, 1],
-  ],
-  snap: [hz, 0.0009, 1.2],
-  metal: [0.35 * hz, 2.2 * hz, 14, 6, 0.9],
-});
-
-/** `c` at `k` of its strength. */
-const at = (c: Contact, k: number): Contact => ({ ...c, vol: k * c.vol });
 
 /**
  * The pistol's and the rifle's: a solid body under crisp latches and a lock that snaps shut. Each part's

@@ -1,8 +1,8 @@
 // The troops' ammunition (the user, 2026-12-24): no pack nor rack serves a fighter nobody plays by
 // hand (room/supply.ts), so his reserve never runs out. The reserve alone: his magazines, reloads,
 // batteries, charge times and rates of fire are as they are. Not endless: the grenades, the smoke
-// bombs, the ninja's bombs and the rockets (the launcher's, the wrist laser's), left at what the
-// drop gave. A hero played by hand goes on from what he has. No DOM (supply.test.ts).
+// bombs, the ninja's bombs and the rockets (the launcher's, the wrist laser's) and the ninja's
+// crossbow's bolts (his `flak`), left at what the drop gave. A hero played by hand goes on from what he has. No DOM (supply.test.ts).
 import { AMMO_MAX } from '../constants/guns';
 import type { Kit } from '../kit';
 import { SHURIKEN_MAX } from '../ninja/constants';

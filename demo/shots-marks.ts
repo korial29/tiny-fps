@@ -35,6 +35,10 @@ export const airy = async (rd: Renderer, cfg: Config) => {
   }
 };
 
+/** The map's rain at the level's numbers (src/client/weather/); a tree from before it has none. */
+export const rainy = (rd: Renderer, cfg: Config) =>
+  (rd as Partial<Renderer>).rain?.(levelOf(cfg)?.rain);
+
 /** The map's animals at the level's numbers (src/client/fauna/); a tree from before them has none. */
 export const peopled = (rd: Renderer, cfg: Config) =>
   (rd as Partial<Renderer>).fauna?.(levelOf(cfg)?.fauna);

@@ -52,12 +52,14 @@ export const ARM = {
   MISSILE: 23,
   /** The halberd of the Dictator's guards. */
   HALBERD: 24,
+  /** The ninja's repeating crossbow. */
+  CROSSBOW: 25,
   /** The marine's laser sabre: what the katana's names for him. */
-  SABRE: 25,
+  SABRE: 26,
 } as const;
 
 /** How many ARM values there are (0 to ARMS - 1). */
-export const ARMS = 26;
+export const ARMS = 27;
 
 /** The blade of a player of `kit`: the Hunter's wrist blades, the marine's sabre, else the katana. */
 export const bladeOf = (kit?: Pick<Kit, 'hunter' | 'sabre'>): number =>

@@ -71,6 +71,21 @@ for (const role of ['ninja', 'hunter']) {
   cams[`${n}menu9`] = { portrait: true, rank: 9, as };
 }
 
+// Each class's pieces close, one by one, in full armour (2026-12-31): what the character screen's
+// icons (hud/inventory/) are drawn from.
+for (const [n, role, helmet, chest, shoulder] of [
+  ['m', 'marine', 1.53, 1.12, 1.27],
+  ['n', 'ninja', 1.48, 1.12, 1.24],
+  ['h', 'hunter', 1.86, 1.48, 1.62],
+]) {
+  const as = { role, body: 0 };
+  const at = (y, deg, fov) => ({ orbit: { away: 1.9, fov, deg, eye: y + 0.1, at: y } });
+  cams[`${n}iconhelmet`] = { ...at(helmet, 35, 15), rank: 9, as };
+  cams[`${n}iconchest`] = { ...at(chest, 0, 22), rank: 9, as };
+  cams[`${n}iconchestl`] = { ...at(chest, -40, 22), rank: 9, as };
+  cams[`${n}iconshoulder`] = { ...at(shoulder, 60, 17), rank: 9, as };
+}
+
 export default {
   kind: 'scene',
   page: { role: 'marine', body: 0 },

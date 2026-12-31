@@ -57,9 +57,10 @@ describe('the weapon keys', () => {
 
   it('has fists, laser sabre, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, the rocket launcher on 7, each weapon in one slot', () => {
     expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET]);
-    // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's his harpoon (2026-12-30), the ninja's empty.
+    // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's his harpoon (2026-12-30), the ninja's his crossbow (2026-12-31).
     expect(slotted(5)).toBe(FLAK);
-    expect(slotted(5, true)).toBeUndefined();
+    expect(slotted(5, true)).toBe(ROCKET);
+    expect(slotted(6, true)).toBeUndefined();
     expect([0, 1, 2, 3, 4, 5].map(i => slotted(i, true, true))).toEqual([
       BLADE,
       WEAPON.SIDE,
@@ -146,6 +147,36 @@ describe('the weapon keys', () => {
       );
       expect(lit(), `Digit${n} on the HUD`).toEqual([LABELS[n - 1]]);
     }
+  });
+
+  it("puts the ninja's crossbow in his hand on 6 and lights its slot (the user, 2026-12-31)", () => {
+    ctl.own = true;
+    hud.wear(0, { role: ROLE.NINJA });
+    const { p } = at(0, 0);
+    Object.assign(p, loaded({ ammo: 12, mag: 1, blade: true }), { rockets: 30, flak: 90 });
+    key('Digit6');
+    expect(ctl.weapon).toBe(ROCKET);
+    step(p, { seq: 0, keys: ctl.take(), yaw: 0, pitch: 0 }, yard, 0, true, [], KITS[ROLE.NINJA]);
+    expect(p.rocketed).toBe(true);
+    const shown = (carried: number, loaded: number, swapping = false) =>
+      hud.vitals(
+        ...([p.hp, carried, true, false, -1, false, loaded, swapping, -1, false, 0, 0] as const),
+        ...([false, false, -1, -1, false, carried, true] as const),
+      );
+    shown(90, 30);
+    expect(lit()).toEqual(['6 crossbow']);
+    // The magazine in figures, then the two to spare over their bolts: 30, 60.
+    const ammo = screen.querySelector('dl')!;
+    expect(ammo.classList.contains('q')).toBe(true);
+    expect(ammo.classList.contains('l')).toBe(false);
+    expect(screen.querySelector('data')!.textContent).toBe('30');
+    expect(screen.querySelector('dl span')!.textContent).toBe('▮▮\n60');
+    // The last bolts of the magazine pulse, an empty one is red.
+    shown(62, 2);
+    expect(screen.querySelector('data')!.textContent).toBe('2');
+    expect(ammo.classList.contains('z')).toBe(true);
+    shown(60, 0);
+    expect(ammo.classList.contains('e')).toBe(true);
   });
 
   it("puts the marine's flak shotgun in his hand on 6 and lights its slot (the user, 2026-12-01)", () => {

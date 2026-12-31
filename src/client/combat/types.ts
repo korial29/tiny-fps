@@ -11,6 +11,8 @@ export interface View {
   drawn: number;
   /** The own muzzle (the emitter) in the camera's space. */
   muzzle: Vec3;
+  /** The crossbow's scope is up: the body is not drawn, so its bolts leave from under the look (events.ts UNDER). */
+  scoped?: boolean;
 }
 
 export interface Combat {

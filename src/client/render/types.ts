@@ -1,6 +1,7 @@
 import type { MarkBudget } from '../details/data';
 import type { Fauna, FaunaBudget } from '../fauna/types';
 import type { Marks } from '../marks/types';
+import type { RainBudget } from '../weather/types';
 import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
 import type { Pieces } from './store';
@@ -249,5 +250,7 @@ export interface Renderer {
    * (fauna/), loaded and built on the first call. Resolves to where the match tells what startles them.
    */
   fauna(budget: FaunaBudget | undefined): Promise<Fauna | undefined>;
+  /** How much of the map's rain is drawn, by the Details option (render/weather.ts), or none: nothing on a map without a storm. */
+  rain(budget: RainBudget | undefined): void;
   destroy(): void;
 }

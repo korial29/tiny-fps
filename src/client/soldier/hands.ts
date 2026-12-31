@@ -202,7 +202,12 @@ export const ninjaHands = (d: Dress) => {
   // the hands), so the shader's textures lie on them: the glove woven as his suit, and the
   // plate on the back of the hand and the knuckles' shell in the guard's brushed metal.
   const glove = colors[REGION.GLOVE];
-  const cup = +((!!p.rifled || !!p.flaked) && !p.down && !floored(p) && !driving(r));
+  const cup = +(
+    (!!p.rifled || !!p.flaked || !!p.crossbow) &&
+    !p.down &&
+    !floored(p) &&
+    !driving(r)
+  );
   // On the yumi's string with an arrow nocked (ninja/pose.ts), the right hand in the draw's hook as
   // the own one (ninja/view.ts DRAW): the last joints round the string, the little finger in, the
   // thumb relaxed toward the palm.

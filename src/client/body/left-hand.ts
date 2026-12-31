@@ -144,11 +144,13 @@ const unwrung = (q: Pose, j: number) => {
 export const leftHand = (st: BodyState, c: HandCtx) => {
   const { sd, free, q, s, arm, eye, turn, fu, fd, gp, ga, pk, pat, hung } = c;
   const fc = hung ? flakHung(c.fc, hung) : c.fc;
+  // The ninja's weapons have their own hands, but for his crossbow, held as the rifle.
+  const thrown = st.ninja && !st.me?.crossbow;
   // The rail gun takes the left hand too, on its front grip, the elbow down and out; the
   // rifle's handguard lies in its palm, a cup (RIFLE_HOLD).
   const two =
     sd < 0 &&
-    !st.ninja &&
+    !thrown &&
     ((st.me?.railed && !st.hunter) ||
       (st.me?.rifled && !st.hunter) ||
       st.me?.flaked ||
@@ -212,7 +214,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // The flak shotgun's shells pushed home, the hand goes back to the fore-end to shut it.
   const fl = !!st.me?.flaked;
   const onLoad =
-    sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0
+    sd < 0 && !thrown && !st.harpoonDraw && sp >= 0
       ? st.w.gun *
         free *
         (rail
@@ -233,7 +235,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // The flak shotgun's hand keeps the shells until it has them at the breech (+(sp < BROUGHT)),
   // as onLoad takes it over: half off both, it went back toward the fore-end through the barrels.
   const fetch =
-    sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0 && !rail
+    sd < 0 && !thrown && !st.harpoonDraw && sp >= 0 && !rail
       ? st.w.gun *
         free *
         ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, FETCH[0], FETCH[1])) *
@@ -341,9 +343,11 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // Each weapon comes on its own way (the user, 2026-11-09): the left index presses the laser
   // rifle's button, the hand off its front grip, flat, the index out, and back; the right thumb
   // presses the plasma gun's and the katana's (draw()); the left hand turns the rail gun's
-  // capsule (below).
+  // capsule (below). The crossbow has no button.
   const pw =
-    sd < 0 && st.me && sp < 0 && pk == 3 ? poke(st.since, st.pressOf(pk)) * st.w.gun * free : 0;
+    sd < 0 && st.me && !st.me.crossbow && sp < 0 && pk == 3
+      ? poke(st.since, st.pressOf(pk)) * st.w.gun * free
+      : 0;
   // The rail gun's capsule: the left hand off the front grip onto its side, turning it a
   // quarter of a turn with the wrist, as it screws a new one in, and back.
   const tw =

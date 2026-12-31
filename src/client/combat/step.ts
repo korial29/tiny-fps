@@ -15,6 +15,7 @@ import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, struck, swept, swung } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';
+import { CROSSBOW_KICK, CROSSBOW_SHAKE } from './crossbow';
 import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
 import { PUNCH, climbed, pistolIn, settle } from './pistol';
 import { fists } from './state';
@@ -44,6 +45,14 @@ const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => 
   if (n && b?.flaked) {
     ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + kickOf(bucked(n)));
     fx.fire(FLAK_SHAKE[+bucked(n)], true);
+  }
+  // The ninja's crossbow, in the launcher's fields: each bolt a small kick.
+  if (b?.rocketed && ninja(b.id)) {
+    if (n) {
+      ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + CROSSBOW_KICK * n);
+      fx.fire(CROSSBOW_SHAKE);
+    }
+    return;
   }
   // So does a volley of the rocket launcher.
   if (n && b?.rocketed) {

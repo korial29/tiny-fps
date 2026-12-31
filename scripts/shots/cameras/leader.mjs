@@ -1,6 +1,6 @@
 // The leader at the bow of the landing's first barge (src/client/assault/leader/; the user, 2026-12-31), carried by the hull: `eye` and
 // `at` are across, up and back of the bow, metres. `seat-` a rider's own eyes from his slot, on the hill; `close-` on the figure at two
-// metres; `port-` the lane whose leader stands on the other side; `deck-` (from its first second at --fps 20 --warmup 20) the round from its first second, a rider looking at him, `film-` the same up close.
+// metres; `hand-` his hand on the rail; `port-` the lane whose leader stands on the other side; `deck-` (from its first second at --fps 20 --warmup 20) the round from its first second, a rider looking at him, `film-` the same up close.
 // Never moved to flatter a result; add a camera under a new name instead.
 const FACTIONS = ['terran', 'krigare', 'hyoko'];
 const RIFLE = 1.62;
@@ -19,6 +19,8 @@ export default {
     [`near-${f}`]: cam(f, 1, 130, [0.8, RIFLE, 4.1], [0.8, 1.9, -10], 70, 3),
     [`front-${f}`]: cam(f, 1, 130, [-0.8, RIFLE, 2.5], [0.6, 1.5, 0], 70, 0),
     [`close-${f}`]: cam(f, 1, 130, [-0.35, 1.6, 2.7], [1.35, 1.2, 1.0], 55, 1),
+    [`hand-${f}`]: cam(f, 1, 130, [1.45, 1.35, 0.28], [1.72, 0.98, 1.0], 60, 1),
+    [`grip-${f}`]: cam(f, 1, 130, [1.5, 1.45, 2.0], [1.7, 0.98, 1.0], 50, 1),
     [`turn-${f}`]: cam(f, 1, 665, [-0.35, 1.6, 2.7], [1.35, 1.1, 1.0], 58, 1),
     [`ground-${f}`]: cam(f, 1, 805, [-0.35, 1.6, 2.7], [1.35, 1.1, 1.0], 58, 1),
     [`film-${f}`]: cam(f, 1, 1, [-0.35, 1.6, 2.7], [1.35, 1.2, 1.0], 62, 1),

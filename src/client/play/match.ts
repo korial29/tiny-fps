@@ -173,7 +173,15 @@ export const play = (
     // Its shell fire: the marks, the whistles, the bursts and the craters (assault/shells/).
     loads.wait(
       import('../assault/shells').then(
-        ({ createShells }) => (s.shells = createShells(world, s.audio, s.parts.tracer, s.parts.fx)),
+        ({ createShells }) =>
+          (s.shells = createShells(
+            world,
+            s.audio,
+            s.parts.tracer,
+            s.parts.fx,
+            undefined,
+            (spot, aboard) => s.crew?.burst(spot, aboard) ?? 0,
+          )),
       ),
     );
     // Its barges' engines and ramps heard (assault/barge/wake.ts).

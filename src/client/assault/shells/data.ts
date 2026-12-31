@@ -49,3 +49,5 @@ export const SHAKE_R = 24;
 
 /** The ringing's level at the burst, and its loss at SHELL_R, dB: not heard past SHELL_R. */
 export const RING_DB: readonly [near: number, far: number] = [0, -14];
+/** The hull knocked by a shell in the sea: at its level within `near` metres, down to `far` dB over the next `over`. */
+export const KNOCK = { near: 5, over: 9, far: -9 } as const;

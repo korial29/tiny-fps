@@ -105,4 +105,32 @@ describe('who sees and hears the leader', () => {
     crew.stop();
     expect(hush).toHaveBeenCalled();
   });
+
+  it('ducks from the side a shell falls on, and has it played down while he speaks alone', () => {
+    const { crew, at } = setup();
+    const k = 1;
+    const { from, to } = DEF.barges[k];
+    at(1, on(k, 1));
+    const me = on(k, 10);
+    // Starboard of a hull that runs along z, then along x.
+    const [hx, hz] = [Math.sign(to[0] - from[0]), Math.sign(to[2] - from[2])];
+    const beside = (side: number): [number, number, number] => [
+      me.x - hz * side * 9,
+      0,
+      me.z + hx * side * 9,
+    ];
+    expect(crew.burst(beside(1), true)).toBe(0);
+    for (let t = 2; t <= SPEAKS.from + 10; t++) {
+      at(t, on(k, t));
+    }
+    expect(crew.burst(beside(-1), true)).toBe(-8);
+    // Another barge's: heard down too, but not ducked from.
+    expect(crew.burst(beside(1), false)).toBe(-8);
+    const after = SPEAKS.from + Math.ceil(WORDS.terran.secs * 60) + 5;
+    for (let t = SPEAKS.from + 11; t <= after; t++) {
+      at(t, on(k, t));
+    }
+    expect(at(after + 1, on(k, after + 1))?.bursts?.map(b => b.side)).toEqual([1, -1]);
+    expect(crew.burst(beside(1), true)).toBe(0);
+  });
 });

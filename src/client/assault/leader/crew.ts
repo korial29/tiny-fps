@@ -27,8 +27,11 @@ export interface Crew {
     color: number[],
     eye: Vec3,
   ): LeaderScene | undefined;
-  /** A shell in the water by the hull, which he ducks from: for the approach's bursts (assault/approach/), not told yet. */
-  burst(b: Burst): void;
+  /**
+   * A shell in the water at `spot` (assault/approach/), by the own player's barge when `aboard`: he ducks from it. Returns what its
+   * sounds are played down by, dB: they leave him his words while he speaks.
+   */
+  burst(spot: Vec3, aboard: boolean): number;
   /** The match left: no word more. */
   stop(): void;
 }
@@ -52,6 +55,9 @@ export const createCrew = (def: AssaultDef): Crew => {
   /** Aboard from the start: he is spoken to. */
   let heard = false;
   let bursts: Burst[] = [];
+  /** Until when he speaks, the round's ticks, and what a burst loses meanwhile. */
+  let spoken = -Infinity;
+  let under = 0;
   const quiet = (t: number) => {
     if (from !== undefined && cut === undefined) {
       cut = t;
@@ -107,6 +113,7 @@ export const createCrew = (def: AssaultDef): Crew => {
           // Not decoded in time, he shouts all the same: the storm has it.
           if (hush || t >= late) {
             from = t;
+            [spoken, under] = [t + chief.secs * TICK_HZ, chief.under];
           }
         }
       } else if ((!on || on.k !== lane) && t < LEAD_TICKS + RUN_TICKS) {
@@ -115,8 +122,14 @@ export const createCrew = (def: AssaultDef): Crew => {
       }
       return { faction: chief.faction, lane, color, from, cut, bursts };
     },
-    burst(b) {
-      bursts = [...bursts.slice(-3), b];
+    burst(spot, aboard) {
+      if (aboard && lane !== undefined) {
+        const { from: a, to } = def.barges[lane];
+        const [hx, hz] = [Math.sign(to[0] - a[0]), Math.sign(to[2] - a[2])];
+        const out = (spot[2] - to[2]) * hx - (spot[0] - to[0]) * hz;
+        bursts = [...bursts.slice(-3), { tick: last, side: out < 0 ? -1 : 1 }];
+      }
+      return from !== undefined && cut === undefined && last < spoken ? under : 0;
     },
     stop: reset,
   };

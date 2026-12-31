@@ -16,10 +16,12 @@ import type { Effects } from '../../play/effects';
 import { KIND } from '../../rocket/constants';
 import type { Audio } from '../../sfx/audio';
 import { SOUND } from '../../sfx/sounds';
+import { BURSTS, KNOCKS } from '../../sfx/storm/takes';
 import { SHELL_SOUNDS, shellSamples } from '../../sfx/shell/render';
 import type { Out } from '../../verts';
 import {
   FAR,
+  KNOCK,
   LIFT,
   MARK_GLOW,
   MARK_PULSE,
@@ -64,6 +66,8 @@ export const createShells = (
   tracer: Pick<Tracer, 'rockets'>,
   fx: Pick<Effects, 'quake'>,
   random = Math.random,
+  /** A burst in the sea told to who else minds it (assault/leader/crew.ts): what its sounds are played down by, dB. */
+  told: (spot: Vec3, aboard: boolean) => number = () => 0,
 ): Shells => {
   for (const id of SHELL_SOUNDS) {
     audio.bank(id, shellSamples(id));
@@ -124,8 +128,16 @@ export const createShells = (
 
   const far = (s: Spot, eye: Vec3) => Math.hypot(s.x - eye[0], s.y - eye[1], s.z - eye[2]) >= FAR;
   const still: Vec3 = [0, 0, 0];
-  // The sounds of a burst in the sea and of the hull knocked are played from here.
-  const { frame: crossing } = createApproach(world, fx, () => {});
+  // A burst in the sea (sfx/storm/burst.ts) where it falls, and the hull knocked for who stands on its deck.
+  const { frame: crossing } = createApproach(world, fx, (spot, distance, aboard) => {
+    const db = told(spot, aboard);
+    const rate = 0.94 + 0.12 * random();
+    audio.play(BURSTS[Math.floor(random() * BURSTS.length)], spot, db, rate);
+    if (aboard) {
+      const off = KNOCK.far * Math.min(1, Math.max(0, distance - KNOCK.near) / KNOCK.over);
+      audio.play(KNOCKS[Math.floor(random() * KNOCKS.length)], undefined, db + off, rate);
+    }
+  });
 
   return {
     crossing,

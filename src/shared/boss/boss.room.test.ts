@@ -14,7 +14,6 @@ import { ROLE } from '../kit';
 import { KEY } from '../types';
 import type { Rules } from '../types';
 import { build } from '../world';
-import { GUARD } from '../caves/data';
 import { KIND } from '../survival/crawler/data';
 import { PALACE_KEY } from '../palace/data';
 import { PALACE } from '../palace/level';
@@ -22,7 +21,18 @@ import { input, join, peer, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { lairOf } from '.';
 import { BROKEN, BROKEN_LAST, EXECUTED, RISE } from './acts';
-import { ACT, ATTACKERS, BARS, BOSS_DOWNS, BOSS_TIME, DICTATOR, LAIRS, PHASE, WAVES } from './data';
+import {
+  ACT,
+  ATTACKERS,
+  BARS,
+  BOSS_DOWNS,
+  BOSS_TIME,
+  DICTATOR,
+  GUARD_HP,
+  LAIRS,
+  PHASE,
+  WAVES,
+} from './data';
 import { aloof } from '../room/boss';
 import { bossKeys } from '../room/boss/keys';
 
@@ -138,7 +148,7 @@ describe('the Dictator: phase 1, the throne', () => {
             // The Dictator is the palace's only boss (the user, 2026-12-31).
             expect(info.chief).toBeUndefined();
             expect(state).toMatchObject({ halberd: true, blade: true, wield: true });
-            expect(state).toMatchObject({ hp: GUARD.hp[cls], ammo: -1, rail: -1, rifle: -1 });
+            expect(state).toMatchObject({ hp: GUARD_HP[cls], ammo: -1, rail: -1, rifle: -1 });
             expect([state.nades, state.armor, state.flak ?? -1, state.rockets ?? -1]).toEqual([
               ...[0, 0, -1, -1],
             ]);

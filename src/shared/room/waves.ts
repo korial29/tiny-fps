@@ -4,7 +4,8 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { BROOD_HP, CAVES_DOWN, chiefKit } from '../caves/data';
+import { GUARD_HP } from '../boss/data';
+import { BROOD_HP, CAVES_DOWN, GUARD, chiefKit } from '../caves/data';
 import { guardKit } from '../halberd/guard';
 import { classOf } from '../rank';
 import { whirling } from './caves/ward';
@@ -220,10 +221,11 @@ export const waving = {
     if (!p.bot || (!guard && (p.info.team !== XENOS || !isSurvival(this.rules)))) {
       return kit;
     }
-    // The guards' health is by the class they are met with (caves/data.ts): the first person's.
+    // The guards' health is by the class they are met with, the first person's, and by the place: the palace's its own.
     const [man] = guard ? this.humans() : [];
     const his = man ? classOf(this.kit(man)) : 'marine';
-    const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}:${p.info.chief}:${whirling(this, p)}:${his}`;
+    const hp = (this.ctf.boss ? GUARD_HP : GUARD.hp)[his];
+    const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}:${p.info.chief}:${whirling(this, p)}:${his}:${hp}`;
     let out = paced.get(key);
     if (!out) {
       const f = wavePace(this.wave);
@@ -233,7 +235,7 @@ export const waving = {
           ? crawlerKit(kit, f)
           : guard
             ? {
-                ...guardKit(kit, his),
+                ...guardKit(kit, hp),
                 ...(p.info.chief ? chiefKit(kit, his, whirling(this, p)) : {}),
               }
             : {

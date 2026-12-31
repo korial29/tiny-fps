@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { XP_RANKS } from '../../../shared/rank/data';
 import { MENU_SHOT } from '../lobby';
-import { ICON, ICONS, MATERIALS, PADLOCK } from './data';
-import { halve, outlined, rampOf, toneOf } from './draw';
+import { ART } from './art';
+import { ICON_SIDE, PADLOCK } from './data';
+import { halve, pixelsOf, silhouette } from './draw';
 import { anchorOf, dollSlots } from './slots';
 
 describe("the character screen's paper doll", () => {
@@ -73,61 +74,28 @@ describe("the character screen's paper doll", () => {
     expect(anchorOf(MENU_SHOT, 1, 0.2).across).toBeCloseTo(-anchorOf(MENU_SHOT, 1, -0.2).across);
   });
 
-  it('draws every icon on its grid with a colour for each pixel, the padlock inside the canvas', () => {
-    for (const [who, pieces] of Object.entries(ICONS)) {
-      for (const grid of Object.values(pieces)) {
-        expect(grid.length).toBeLessThanOrEqual(ICON);
-        expect([grid[0], grid.at(-1)]).not.toContain('.'.repeat(ICON));
-        for (const row of grid) {
-          expect(row).toHaveLength(ICON);
-          for (const ch of row.replaceAll('.', '').replaceAll('*', '')) {
-            expect(MATERIALS[who as keyof typeof MATERIALS][ch.toLowerCase()]).toBeDefined();
-          }
-        }
+  it('has every icon on its square with a colour for each letter, an empty pixel all round', () => {
+    for (const pieces of Object.values(ART)) {
+      for (const art of Object.values(pieces)) {
+        const rows = art[1].split('|');
+        expect(rows).toHaveLength(ICON_SIDE);
+        expect([rows[0], rows.at(-1)]).toEqual(['', '']);
+        expect(rows.every(r => r.length < ICON_SIDE && (r == '' || r[0] == ' '))).toBe(true);
+        const last = String.fromCharCode(96 + art[0].length / 6);
+        expect([...art[1]].every(c => c == ' ' || c == '|' || (c >= 'a' && c <= last))).toBe(true);
+        expect(pixelsOf(art).flat().filter(Boolean).length).toBeGreaterThan(2000);
       }
     }
     expect(PADLOCK.every(r => r.length == PADLOCK[0].length)).toBe(true);
   });
 
-  it('shades a patch from the top left: the bright rim of a metal, base inside, shadow at the bottom right', () => {
-    const ramps = {
-      s: [['0', '1', '2', '3', '4', '5'], true] as const,
-      c: [['0', '1', '2', '3', '4', '5'], false] as const,
-    };
-    const metal = ['sssss', 'sssss', 'sssss', 'sssss', 'sSsss'];
-    const tones = (art: string[], r: typeof ramps) =>
-      art.map((row, y) => [...row].map((_, x) => toneOf(art, x, y, r as never)).join(''));
-    // The seam ('S') is an edge: the pixel above it falls in shadow, the one after it catches the light.
-    expect(tones(metal, ramps)).toEqual(['33331', '32220', '32110', '10110', '10100']);
-    // A metal lame under a seam row: its top row at the highlight, a bevel.
-    expect(tones(['sss', 'SSS', 'sss', 'sss'], ramps).slice(2)).toEqual(['331', '100']);
-    expect(tones(['ccc', 'ccc', 'ccc'], ramps)).toEqual(['221', '210', '100']);
-    // A metal's base is grained: a lighter (4) and a darker (5) speck here and there, cloth never.
-    const wide = Array.from({ length: 12 }, () => 's'.repeat(12));
-    const grain = tones(wide, ramps).join('');
-    expect(grain).toContain('4');
-    expect(grain).toContain('5');
-    expect(
-      tones(
-        Array.from({ length: 12 }, () => 'c'.repeat(12)),
-        ramps,
-      ).join(''),
-    ).not.toMatch(/[45]/);
-    expect(toneOf(['s*'], 1, 0, ramps as never)).toEqual([255, 255, 255]);
-    // The tones from a base: toward the outline in shadow, toward white in the light and the grain.
-    const [ramp, isMetal] = rampOf(['#808080', true]);
-    expect(isMetal).toBe(true);
-    expect(ramp.map(c => c.map(Math.round).join())).toEqual([
-      '70,72,74',
-      '128,128,128',
-      '166,166,166',
-      '217,217,217',
-      '143,143,143',
-      '114,114,115',
-    ]);
+  it('reads a pixel by its letter in the palette, a space or a cut row as empty', () => {
+    const [row] = pixelsOf(['000000ff8000', ' ab']);
+    expect(row).toHaveLength(ICON_SIDE);
+    expect(row.slice(0, 4)).toEqual([undefined, [0, 0, 0], [255, 128, 0], undefined]);
   });
 
-  it('halves an icon by averaging each 2 x 2 block, and smooths the outline in a curve step', () => {
+  it('halves an icon by averaging each 2 x 2 block', () => {
     const [a, b] = [
       [0, 0, 0],
       [100, 200, 40],
@@ -142,14 +110,24 @@ describe("the character screen's paper doll", () => {
       [[50, 100, 20], undefined],
       [undefined, b],
     ]);
-    // A step: the outline pixel touching the art on two sides takes some of its colour.
-    const framed = outlined([
-      [b, undefined],
-      [b, b],
+  });
+
+  it('fills a locked icon flat inside a dark rim', () => {
+    const c = [9, 9, 9];
+    const [dark, fill] = [
+      [12, 15, 19],
+      [61, 74, 88],
+    ];
+    expect(
+      silhouette([
+        [c, c, c, undefined],
+        [c, c, c],
+        [c, c, c],
+      ]),
+    ).toEqual([
+      [dark, dark, dark, undefined],
+      [dark, fill, dark],
+      [dark, dark, dark],
     ]);
-    expect(framed).toHaveLength(4);
-    expect(framed[0][0]).toEqual([12, 15, 19]);
-    expect(framed[1][2]!.map(Math.round)).toEqual([52, 98, 28]);
-    expect(framed[3][3]).toEqual([12, 15, 19]);
   });
 });

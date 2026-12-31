@@ -344,7 +344,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 Its blade dead, the whirl turns him on `WHIRL.lands` more, slowing down, and stops him facing where the man then was (`leftTo()`, `landed()`; the user, 2026-12-31): his
 winded face is seen. He does not turn after him from there: walking round him pays.
 
-- A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
+- A katana's or a sabre's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
 - His moves (`guards/data/specials.ts`, keyed in seconds; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
   arched and drives the blade in ahead of him at the tick, then pulls it free; the crescent winds up on his back foot, hips first, and its

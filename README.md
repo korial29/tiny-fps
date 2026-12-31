@@ -402,8 +402,8 @@ A value you set wins over the mode's. `{ ...RULES, mode: 'deathmatch' }` therefo
 | Jump    | Space. Press it again in the air for a second jump                                                                                                                                                                                                                                                     |
 | Dash    | A move key pressed twice quickly, or Q (A on AZERTY): a short burst, once a second                                                                                                                                                                                                                     |
 | Crouch  | C. At sprint speed it is a slide, low enough to go under a 1.2 m slot                                                                                                                                                                                                                                  |
-| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the katana                                                                                                                                                                                                                    |
-| Weapon  | Marine, astronaut: 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, 7 the rocket launcher, or the wheel                                                                                                                                                    |
+| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the sword                                                                                                                                                                                                                     |
+| Weapon  | Marine, astronaut: 1 the fists, 2 the laser sabre, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, 7 the rocket launcher, or the wheel                                                                                                                                               |
 | Class   | Ninja: 1 katana, 2 shuriken, 3 yumi, 4 kusarigama, 5 bombs. Hunter: 1 wrist blades, 2 pistol, 3 wrist laser, 4 cannon, 5 disc, 6 harpoon                                                                                                                                                               |
 | Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun, two shells in the flak shotgun (also dry)                                                                                                                                                                                     |
 | Use     | E: get in and out of a rover or a ship, man or leave a bunker's gun                                                                                                                                                                                                                                    |
@@ -418,7 +418,7 @@ A value you set wins over the mode's. `{ ...RULES, mode: 'deathmatch' }` therefo
 
 **Wall-runs**: jump while running along a wall, within half a metre and about 50 degrees of it. Hold forward to keep going for about a second; Space kicks off.
 
-**Katana**: the move key held picks the cut.
+**Katana and laser sabre**: the move key held picks the cut. Hold G or the right button for the guard: the sabre's opens a shield of light that also stops the shots from the front.
 
 | Move key      | Cut                            | Double click                                                                 |
 | ------------- | ------------------------------ | ---------------------------------------------------------------------------- |
@@ -540,7 +540,7 @@ A miss costs time: ledges lead back up, and only a fall into the street puts you
 
 | Class         | What sets it apart                                                 | Where                        |
 | ------------- | ------------------------------------------------------------------ | ---------------------------- |
-| **Marine**    | The guns, the katana and the flak shotgun.                         | Every map but Tranquility    |
+| **Marine**    | The guns, the laser sabre with its shield, and the flak shotgun.   | Every map but Tranquility    |
 | **Ninja**     | Faster, with a parry. Spawns with a katana.                        | Every map but Tranquility    |
 | **Astronaut** | The marine's counterpart on the moon.                              | Tranquility                  |
 | **Xeno**      | Runs on all fours, walks on walls, fights with its claws and tail. | Every map (bots in survival) |
@@ -555,7 +555,7 @@ In capture the flag you spawn without a gun. Weapons wait on racks in your team'
 | Marine and astronaut | How it fires                                                                                                                            | Ammo                            |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | **Plasma gun**       | Click for a ball (1 health), or hold for one second to charge a shot that puts any enemy down.                                          | 60 shots, 15 a battery          |
-| **Electric katana**  | Cuts for 2 to 4 health and makes the foe stumble.                                                                                       | None                            |
+| **Laser sabre**      | Cuts for 2 to 4 health and makes the foe stumble. Its shield sends back a shot now and then, and stops them held up.                    | None                            |
 | **Rail gun**         | A bolt of lightning up to 30 m, from 3 to 10 health a second the longer it holds. Its shock ring slows and hurts. Overheats after 2 s.  | 8 s of lightning in three cells |
 | **Laser rifle**      | 20 balls a second up to 60 m, 1 health every two hits.                                                                                  | 240 rounds, 60 a cell           |
 | **Flak shotgun**     | Eight shards that bounce off walls, or both barrels at once: 14 pellets that put a full-health player down at close range. Marine only. | 24 shells, 2 at a time          |

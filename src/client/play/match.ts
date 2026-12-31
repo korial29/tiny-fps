@@ -257,11 +257,16 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The marine's guns' (sfx/guns/) and the caves' own sounds (sfx/caves/) with them.
+  // The marine's guns' (sfx/guns/), his sabre's (sfx/sabre/) and the caves' own sounds (sfx/caves/) with them.
   loads.wait(
     new Promise<void>(r =>
       stepwise(
-        [...arms.bankGuns(audio), ...audio.ahead(), ...(den?.ahead() ?? [])],
+        [
+          ...arms.bankGuns(audio),
+          ...arms.sabreAhead(audio),
+          ...audio.ahead(),
+          ...(den?.ahead() ?? []),
+        ],
         r,
         () => !s.dead,
       ),
@@ -515,6 +520,7 @@ export const play = (
     label,
     count,
     beast,
+    sabre: parts.sabre,
     xp,
     bossBar,
     // The Dictator's fight's music and his acts' sounds, silent in every other mode (sfx/boss/).

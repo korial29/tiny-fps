@@ -24,6 +24,8 @@ import { sabreAt } from '../gladius/sword';
 import { PARRY_IN } from '../katana/poses';
 import { sword } from '../katana/sword';
 import { bankGuns } from '../sfx/guns/bank';
+import { sabreAhead } from '../sfx/sabre/index';
+import { createSabreHeard } from '../gladius/heard';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
@@ -159,6 +161,9 @@ export const weapons = {
   // The marine's guns' sounds rendered as the match loads (play/match.ts); how they are played stays
   // in the entry (combat/gunfire.ts).
   bankGuns,
+  // The marine's sabre: its sounds rendered with them, and what plays them (play/parts.ts).
+  sabreAhead,
+  createSabreHeard,
   // A melee hit's scars, blood, sparks and sounds (play/parts.ts).
   createMelee,
   // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts).

@@ -3,6 +3,7 @@
 import type { PlayerState } from '../../shared/types';
 import { sabering } from '../../shared/gun';
 import type { Vec3 } from '../mesh';
+import type { Sabre } from '../sfx/sabre/index';
 import { SOUND } from '../sfx/sounds';
 import { crawled } from '../survival/crawler/kin';
 import { CLOSE_IN, HEIGHT, ahead } from './clinch';
@@ -24,6 +25,8 @@ export interface Duel {
 export interface DuelOut {
   play: (id: number, at: Vec3 | undefined, db: number, rate: number) => void;
   crackle: (at: Vec3) => void;
+  /** The sounds of the marine's sabre, if that is the blade of `p` (gladius/heard.ts). */
+  sabre?: (p: PlayerState) => Sabre | undefined;
   /** Shakes the own view. */
   quake: (k: number) => void;
   /** A pitch a little off 1, another each time. */
@@ -70,7 +73,12 @@ export const cues = (
     if (!d) {
       d = { a: p.id, b: f.id, pushes: now, at, grind: GRIND, heaved: 0, live: true };
       duels.push(d);
-      out.play(SOUND.DUEL_CLASH, heard, DB.clash + db, out.rate());
+      // Two sabres meet with no steel in it.
+      if (out.sabre?.(p) && out.sabre(f)) {
+        out.sabre(p)!.met('parry', heard);
+      } else {
+        out.play(SOUND.DUEL_CLASH, heard, DB.clash + db, out.rate());
+      }
       out.quake(own ? 0.5 : 0);
     }
     [d.live, d.at] = [true, at];

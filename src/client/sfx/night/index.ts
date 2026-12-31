@@ -88,7 +88,9 @@ const BLOWS = new Set<number>([
   SOUND.HUNTER_BLADE_SWISH,
 ]);
 const isBlow = (id: number) =>
-  BLOWS.has(id) || (id >= SOUND.KATANA_THRUST_A && id <= SOUND.KATANA_GUARD);
+  BLOWS.has(id) ||
+  (id >= SOUND.KATANA_THRUST_A && id <= SOUND.KATANA_GUARD) ||
+  (id >= SOUND.SABRE_OUT && id <= SOUND.SABRE_BACK_B);
 
 const mouth = (p: PlayerState): Vec3 => [p.x, p.y + 1.6, p.z];
 /** Metres a placed sound is at its level within (audio.ts NEAR). */

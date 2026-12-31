@@ -98,6 +98,10 @@ export const createParts = ({
   const button = world.def.station && look.station?.button(world.def.station);
   /** The station's lamps, lit each frame (station/lamps.ts). */
   const lamps = look.station?.lamps;
+  // The marine's sabre, in place of the katana's sounds (gladius/heard.ts).
+  const sabre = arms.createSabreHeard(audio, id =>
+    roleOf(roster().find(p => p.id == id)?.role, world.def),
+  );
   const combat = createCombat(
     world,
     audio,
@@ -122,9 +126,19 @@ export const createParts = ({
         mark();
       }
     },
+    sabre,
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
-  const melee = arms.createMelee(world, audio, tracer, fx, beast, t => body.halt(t), hunter);
+  const melee = arms.createMelee(
+    world,
+    audio,
+    tracer,
+    fx,
+    beast,
+    t => body.halt(t),
+    hunter,
+    sabre.of,
+  );
   const taunts = createTaunts(
     audio,
     speaker,
@@ -138,6 +152,7 @@ export const createParts = ({
     beast,
     undefined,
     (by, foe) => kills.moveOf?.(by, foe, hunter(by.id)),
+    sabre.of,
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts, guest });
@@ -167,6 +182,7 @@ export const createParts = ({
     button,
     lamps,
     combat,
+    sabre,
     melee,
     taunts,
     gloryfx,

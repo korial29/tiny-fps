@@ -57,7 +57,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   next bump `BUMP_COOLDOWN` away in `ram`); the one bumped staggers with `bump`
   set, his hands stopped (`gun.ts`). The charger's client predicts its brake on
   the enemies as drawn at the input's view tick (`play/predict.ts`)
-- `src/shared/blade.ts`: The electric katana, the host's rule: `cutOf()` (the
+- `src/shared/blade.ts`: The electric katana, and the marine's sabre (`Kit.sabre`), the host's rule: `cutOf()` (the
   cut the keys give), `strike()` (the enemies a cut hits: reach, arc with the
   body's angular radius, heights, no brush between the chests) `knock()` (the
   way the shock throws) and `limbOf()` (the limb a finishing cut takes off)
@@ -286,6 +286,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     legs solved onto the planted feet, hands on goals placed in the view:
     hanging along the body out of view at rest, swinging with the stride on a
     run, on the katana's grip when it is in hand, drawn over a cleared depth),
+  - the marine's laser sabre and shield (`gladius/`: `bearer.ts` who has it, `worn.ts` its
+    pieces on him, `heard.ts` its sounds, `motion/` his poses; `WEAPON.md`);
   - the katana (`katana/`: `blade.ts` the model with its
     glowing edge and crackle, `wrist.ts` the wrist blade and its housing,
     `sword.ts`, `poses.ts` and `held()` and `ends()` for a hand, `keys.ts` the

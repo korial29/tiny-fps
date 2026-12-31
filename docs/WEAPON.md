@@ -23,7 +23,7 @@ spawn and respawn gives the rank's weapons full, its health and its armour (one 
 (`kitOf(role, def, rank)` and `grant()` in `src/shared/rank/index.ts`; the numbers in
 `src/shared/rank/data.ts`):
 
-- Marine and astronaut: pistol 1, laser rifle 2, katana 3 (the user's choice), flak shotgun 5,
+- Marine and astronaut: pistol 1, laser rifle 2, laser sabre 3 (the user's choice; a katana before 2026-12-31), flak shotgun 5,
   rail gun 6, rocket launcher 7.
 - Ninja: katana 1, shuriken 2, yumi 3, bombs and smoke bombs 5, kusarigama 6.
 - Hunter: wrist blades and pistol 1 (the user, 2026-12-23), wrist laser 2 (2026-12-30), disc 5, harpoon 6, shoulder cannon 7 and with it the wrist laser's rockets (2026-12-30).
@@ -121,6 +121,8 @@ Steps 1 and 2 are done.
   a pair in the plaza. Their bits follow the health packs' in `Snapshot.packs`.
 
 ## The electric katana (the user, 2026-11-06)
+
+The ninja's alone since 2026-12-31: a marine's is [the laser sabre](#the-marines-laser-sabre-and-shield-the-user-2026-12-31), by the same rules.
 
 A second weapon: a katana with a cyan electric glow along the blade. Its cut
 depends on the direction key held: a thrust, a cut across or a slash from above.
@@ -1365,6 +1367,34 @@ With the katana in hand the ninja meets the shots that come at him and strikes t
 - Feedback: a client hears hard steel (`KATANA_PARRY`, a faint `ZAP` under it) where a new ball
   of a player with the katana in hand appears: he fires none, so it can only be
   a parry. The class menu says it in the ninja's strengths.
+
+## The marine's laser sabre and shield (the user, 2026-12-31)
+
+"The katana is now exclusively a ninja weapon": wherever a marine (man, woman or astronaut) had the katana he has the laser
+sabre, with the shield of light his left bracelet throws. What this file says of the marine's katana holds for the sabre: its
+racks, its rank, its cuts, reach, damage and durations, the arc of energy, the charged cut, the executions and the saber locks.
+
+- **Whose** (`shared/kit.ts` `Kit.sabre`): the class decides, over the same `blade` and `wield`; nothing more on the binary wire. The
+  drawing asks `sabred()` (`gladius/bearer.ts`). The caves' guards and their chief are of the marine's class and keep their
+  halberd; the Dictator, of it too, keeps his katana (`bossKit()` takes `sabre` and `parry` off him). `ARM.SABRE` names it in the kill feed and the counters.
+- **Guard down** (the user, the same day): exactly the ninja's passive parry above (`fends()`, `PARRY`, `Room.deflect()`), with the sabre in hand
+  alone: the shield springs open and the shot goes back; else he is hit.
+- **Guard held** (`shields()`, `shared/gun/shield.ts`): a shot of the kinds `fends()` covers, from the front (`frontal()`), is stopped: no
+  damage, not sent back. It tells (`fend` with `shot`) at most every `SHIELD_TELL` ticks a man.
+- **Guard just raised** (`GUARD_PARRY`, the window that parries a cut): the shot is always struck back.
+- Grenades, missiles, rockets, and shots from the side or the back pass. The ninja's katana held up still stops no shot. The chief's
+  specials keep their own rules (`CAVES.md`). Cuts meet the guard as they meet a katana's ("Kenjutsu cuts that flow" on).
+- The outcome is the host's alone and moves nothing the page predicts (`predict.melee.test.ts`, under every lag). Bots hold it up as they do a katana.
+- **Drawing** (`gladius/`): `motion/` poses him, each frame from his state (`createBout()`, `boutOn()`); `bearer.ts` keeps the bout of a drawn player,
+  `worn.ts` lays the pieces on him. The bracelet shows whenever he has the sabre, in hand or not. His gait reads `bare()`. An
+  execution, a glory kill or a saber lock is still set on the katana's hold: his body is lent to it (`Bout.lent`), the blade on the
+  katana's slant. Its meshes are built as the match loads (`gun/warm.ts`). All of it comes with the `weapons` chunk, its sounds too.
+- **Sound** (`sfx/sabre/`, played by `gladius/heard.ts`): out and away, the cuts, flesh, the shield open and folded, a cut blocked or parried, a shot
+  stopped or struck back, in place of every sound of the katana; another's is heard where he stands. The hum is for him who holds it: one call
+  (`SabreHeard.hum()`, `combat/frame/own.ts`). Rendered a sound a step as the match loads (`sabreAhead()`). `Sabre.wall()` is not played: a cut on a wall gives the client no event.
+- Tests: `shared/weapon/shield.test.ts`, `shared/kit.sabre.test.ts`, `gladius/bearer.test.ts`, `gladius/heard.test.ts`. Pictures:
+  `npm run shots -- --target katana-ward --cams guardfront --frames 120 --warmup 40` (`katana-duel`, `katana-own-cuts`, `glory-skewer-marine`:
+  a marine is now drawn with the sabre there); the pieces and moves alone are targets `gladius` and `gladius-fight`.
 
 ## Secondary fire of the pistol and the Tesla gun (the user, 2026-11-23)
 

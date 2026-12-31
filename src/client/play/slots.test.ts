@@ -18,10 +18,10 @@ const { FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET } = WEAPON;
 const inHand = (p: PlayerState): number =>
   p.fists ? FISTS : p.flaked ? FLAK : p.rifled ? RIFLE : p.railed ? RAIL : p.wield ? BLADE : GUN;
 
-/** What 1 to 5 put in hand (the user, 2026-11-24): fists, katana, pistol, assault rifle, Tesla gun. */
+/** What 1 to 5 put in hand (the user, 2026-11-24): fists, laser sabre, pistol, assault rifle, Tesla gun. */
 const ORDER = [
   [FISTS, '1 fists'],
-  [BLADE, '2 katana'],
+  [BLADE, '2 sabre'],
   [GUN, '3 gun'],
   [RIFLE, '4 rifle'],
   [RAIL, '5 rail'],
@@ -55,7 +55,7 @@ describe('the weapon keys', () => {
     Object.defineProperty(document, 'pointerLockElement', { value: null, configurable: true });
   });
 
-  it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, the rocket launcher on 7, each weapon in one slot', () => {
+  it('has fists, laser sabre, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, the rocket launcher on 7, each weapon in one slot', () => {
     expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET]);
     // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's his harpoon (2026-12-30), the ninja's empty.
     expect(slotted(5)).toBe(FLAK);

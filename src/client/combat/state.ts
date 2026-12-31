@@ -1,5 +1,6 @@
 // What the combat's stages share: its dependencies and the state it keeps from frame to frame.
 import { climb, series } from './pistol';
+import type { SabreHeard } from '../gladius/heard';
 import type { Climb, Series } from './pistol';
 import { lobbed } from '../../shared/plasma';
 import type { PlayerState } from '../../shared/types';
@@ -78,6 +79,8 @@ export interface CombatState {
   ninja: (id: number) => boolean;
   /** Puts a hit's mark on the crosshair, or holds it back (glory/). */
   mark: (show: () => void) => void;
+  /** The marine's sabre heard, in place of the katana (gladius/heard.ts). */
+  sabre: SabreHeard | undefined;
   /** The sounds and beams of the shots, cuts and cries (createCues()). */
   cues: ReturnType<typeof createCues>;
   /** The xenos' claws raised and let go charged (claws.ts). */
@@ -155,6 +158,7 @@ export const createState = (
   ninja: (id: number) => boolean,
   team: (id: number) => number | undefined,
   mark: (show: () => void) => void,
+  sabre: SabreHeard | undefined,
 ): CombatState => {
   const marine = (id: number) => !hunter(id) && !ninja(id) && !beast(id);
   const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter, team, marine);
@@ -201,6 +205,7 @@ export const createState = (
     hunter,
     ninja,
     mark,
+    sabre,
     cues,
     claws: createClaws(audio, beast, rate),
     throwCue,
@@ -220,6 +225,7 @@ export const createState = (
     held: false,
     duels: [],
     sparring: {
+      sabre: p => sabre?.of(p),
       play: (id, at, db, rate) => audio.play(id, at, db, rate),
       crackle: at => tracer.crackle(at),
       quake: k => k && fx.quake(k),

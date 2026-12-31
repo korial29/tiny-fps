@@ -35,6 +35,7 @@ export type Blade = Pick<
   PlayerState,
   | 'swing'
   | 'cut'
+  | 'guard'
   | 'wield'
   | 'blade'
   | 'fists'

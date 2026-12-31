@@ -30,9 +30,9 @@ import { db } from '../sfx/audio';
 import { onBody } from '../combat/balls';
 import { tell } from '../ragdoll/blows';
 import { killFeedback } from '../combat/kill';
-import { PARRY_DB } from '../combat/constants';
 import { headFeedback } from '../combat/head';
-import { fended } from '../combat/fend';
+import type { SabreHeard } from '../gladius/heard';
+import { fended, struckBack } from '../combat/fend';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
@@ -163,6 +163,8 @@ export interface NetDeps {
   label: (id: number, el: HTMLElement) => void;
   count: HTMLElement;
   beast: (id: number) => boolean;
+  /** The marine's sabre heard, in place of the katana (gladius/heard.ts). */
+  sabre: Pick<SabreHeard, 'of'>;
   /** The own deeds' XP (profile/events.ts): a ranked room's alone (conquest), absent elsewhere. */
   xp?: XpEvents;
   /** The Dictator's bar (hud/boss/): his fight's state from each snapshot. */
@@ -212,6 +214,7 @@ export const createNet = (
     xp,
     bossBar,
     bossMusic,
+    sabre,
     excite,
     send,
     stop,
@@ -278,8 +281,7 @@ export const createNet = (
             continue;
           }
           if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE && !rocketOf(b)) {
-            audio.play(SOUND.KATANA_PARRY, at, PARRY_DB.ring, 0.95 + 0.1 * ((b.id * 0.618) % 1));
-            audio.play(SOUND.ZAP, at, PARRY_DB.zap, 1.3);
+            struckBack(b.id, at, audio, sabre.of(p));
             rd?.parried(b.by, at ? INTERP_DELAY / 1000 : 0);
             if (!at) {
               body.parried();
@@ -551,8 +553,13 @@ export const createNet = (
           audio.play(SOUND.TACKLE, at, 0, 0.6);
           audio.play(SOUND.XENO_PAIN, at, -3.1, 0.5);
         } else if (!fisted.get(m.by)) {
-          audio.play(SOUND.SHING, at, 0, 0.6);
-          audio.play(SOUND.ZAP, at, -3.1, 0.5);
+          const light = sabre.of(st.match?.players.find(q => q.id == m.by));
+          if (light) {
+            light.flesh(true, at);
+          } else {
+            audio.play(SOUND.SHING, at, 0, 0.6);
+            audio.play(SOUND.ZAP, at, -3.1, 0.5);
+          }
         }
         if (m.by == st.you.id) {
           fx.punch();
@@ -634,7 +641,10 @@ export const createNet = (
       hud.hurtFrom(m.x, m.z);
     } else if (m?.t == 'fend') {
       const at = predictor.others(performance.now()).find(p => p.id === m.who);
-      fended(m, st.you.id, at && [at.x, at.y + 1.2, at.z], { audio, body, rd });
+      fended(m, st.you.id, at && [at.x, at.y + 1.2, at.z], {
+        ...{ audio, body, rd },
+        sabre: sabre.of(st.match?.players.find(p => p.id === m.who)),
+      });
     } else if (m?.t == 'head') {
       headFeedback(hud, audio);
     } else if (m?.t == 'weak') {

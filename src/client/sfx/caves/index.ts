@@ -7,6 +7,8 @@ import type { CavesDef } from '../../../shared/caves/types';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
+import { PLACES } from '../../caves/cast/threat';
+import { isChief } from '../../guards/state';
 import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
 import { createHalberds } from '../halberd';
@@ -61,7 +63,9 @@ export const createDen = (
 ): Den => {
   // The music's bus taken and left silent: the map's own is neither made nor played.
   audio.stage(() => {});
-  const parts = partsOf({ scenes });
+  /** Where the guards' chief is: he gets away from wherever the last blow found him. */
+  let chief: Vec3 = [...PLACES[0].at];
+  const parts = partsOf({ scenes }, () => chief);
   const beds = createBeds(audio, random);
   const ship = createShip(audio, berth);
   const halberds = createHalberds(audio, random, createChief(audio, random));
@@ -194,6 +198,10 @@ export const createDen = (
     frame(h) {
       if (h.me) {
         own = [h.me.x, h.me.y, h.me.z];
+      }
+      const him = h.others.find(p => isChief(p.id) && !p.down);
+      if (him) {
+        chief = [him.x, him.y, him.z];
       }
       const t = h.time / 1000;
       if (h.film) {

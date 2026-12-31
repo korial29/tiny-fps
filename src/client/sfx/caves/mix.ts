@@ -1,4 +1,5 @@
 // When and how loud the caves' sounds are played (index.ts, scenes.ts, ship.ts): seconds, metres, dB.
+import { CAMERA } from '../../caves/cast/escape.data';
 import { LANDS } from '../../caves/ship/arrival.data';
 import { CUES } from '../../caves/ship/flight.data';
 import { SOUND } from '../sounds';
@@ -138,10 +139,10 @@ export const GUARDED = {
 export const THREATENS = { at: 3.7, tall: 1.7, db: 15 };
 
 /**
- * `escape` (escape.ts): his last words, as loud as his threat, `tall` m over his feet, one knee on the ground; and his
+ * `escape` (escape.ts): his last words, as loud as his threat, `tall` m over his feet: his face as he kneels, where the camera has it; and his
  * vanishing, dB over its level (levels.ts).
  */
-export const ESCAPES = { line: { tall: 1.2, db: THREATENS.db }, vanish: 0 };
+export const ESCAPES = { line: { tall: CAMERA.face.up, db: THREATENS.db }, vanish: 0 };
 
 /** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
 export const SHIP = { near: 11, level: 0.6, up: 2.5 };

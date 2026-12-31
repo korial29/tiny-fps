@@ -508,8 +508,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
     pitch and its pulse climbing, he falls in on himself in one deep drop of pitch, next to nothing, then a glitter that dies away. No shaper at
     all: tones, air through a sweeping comb and grains, summed; the weight is the lows' and `glue`'s. No pitch stands still, so no hum, no
     note, no tune. This smooth implosion is the user's choice of three (2026-12-31). Under "soon" it stays 10 dB below him from 300 Hz to 4 kHz.
-  - `escapePart({ line, vanish, at })` (`caves/escape.ts`) makes the scene's part of its moments: the sound starts `GATHERS` before
-    `vanish`, so that its blow is on the frame he is gone. Skipped, the scene takes both with it, as any other. Levels: `ESCAPES` in `mix.ts`.
+  - `escapePart({ line, vanish, at })` (`caves/escape.ts`) makes the scene's part of the cast's own moments (`SAYS`, `VANISH` in
+    `cast/escape.data.ts`), at the chief's place in the room, his voice at his face as he kneels (`CAMERA.face`): the sound starts `GATHERS` before
+    `vanish`, so that its blow is on the frame he is gone. Its last glitter, 0.25 s, dies away past the scene's end;
+    skipped, the scene takes both with it, as any other. Levels: `ESCAPES` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.

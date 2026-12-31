@@ -1,5 +1,5 @@
 // The caves heard: levels and lengths against the game's own, the scenes' cues, the warning, no music.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crossings, rms, sound } from '../../../../test/sfx';
 import { LAND, SCENE_TICKS } from '../../../shared/caves/data';
 import type { CavesWire } from '../../../shared/caves/state';
@@ -9,15 +9,19 @@ import { MODE, SIDE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SHOTS, T } from '../../caves/cast/latched.data';
 import { LEAD } from '../../caves/cast/blast.data';
+import { CAMERA, CHARGE, SAYS, VANISH } from '../../caves/cast/escape.data';
 import { FALLS, ROCK_AT } from '../../caves/rockfall/data';
 import { CLOSE_UP, FACED } from '../../caves/cast/threat.data';
 import { PLACES } from '../../caves/cast/threat';
 import { MEN, STAMP } from '../../guards/data/threat';
+import { setGuards } from '../../guards/state';
 import { LANDS } from '../../caves/ship/arrival.data';
 import { SECS } from '../../voice/evac/secs';
+import { PARTING } from '../../voice/guard/parting';
 import { THREAT } from '../../voice/guard/play';
 import type { Audio } from '../audio';
 import { bandpass } from '../bandpass';
+import { GATHERS } from '../halberd/chief/vanish';
 import { SOUND } from '../sounds';
 import { RATE } from '../synth';
 import { ENGINE, MUFFLE, SHUT } from './data';
@@ -206,9 +210,9 @@ describe('the caves heard', () => {
     }
   };
 
-  it('has the chief’s words ready as the level loads', () => {
+  it('has the chief’s words ready, his threat and his last as the level loads', () => {
     den.ahead()[0]();
-    expect(loaded).toEqual([THREAT.sprite]);
+    expect(loaded).toEqual([THREAT.sprite, PARTING.sprite]);
   });
 
   it('has the chief speak once his face is on the screen, from his mouth, and be done before the fight', () => {
@@ -257,6 +261,42 @@ describe('the caves heard', () => {
       expect(his.at(-1)!).toBeLessThan(LEAD + from + lift + fall + 0.1);
     });
     expect(Math.max(...cues.map(c => c[0]))).toBeLessThan(LEAD + CLOSE_UP);
+  });
+
+  // The user, 2026-12-31: beaten, he defies him one last time and teleports away.
+  describe('as the chief gets away', () => {
+    const him = one({ id: 4, x: 70, y: 34, z: 50 });
+    const flees = (from: number, end: number) => {
+      for (let t = from; t < end; t += 1 / 60) {
+        frame({ scene: { kind: 'escape', t }, film: true, eye: [71, 35, 50], others: [him] });
+      }
+    };
+    beforeEach(() => setGuards([4], [4]));
+    afterEach(() => setGuards());
+
+    it('speaks from his mouth, then folds away from where the last blow found him, the field with his charge', () => {
+      flees(0, SAYS - 0.02);
+      expect(said).toHaveLength(0);
+      flees(SAYS - 0.02, CHARGE - 0.02);
+      expect(said.map(s => s.slice(0, 3))).toEqual([
+        [PARTING.sprite, PARTING.clip, [70, 34 + CAMERA.face.up, 50]],
+      ]);
+      expect(heard(SOUND.CHIEF_VANISH)).toHaveLength(0);
+      flees(CHARGE - 0.02, SCENE_TICKS.escape / TICK_HZ);
+      expect(heard(SOUND.CHIEF_VANISH).map(p => p[1])).toEqual([[70, 34, 50]]);
+      expect(VANISH - GATHERS).toBeCloseTo(CHARGE, 5);
+      // Over by itself, its last glitter is left to die away.
+      frame();
+      expect(cut).toBe(0);
+    });
+
+    it('is cut short, word and field, as the scene is skipped', () => {
+      flees(0, CHARGE + 0.5);
+      frame();
+      expect([hushed, cut]).toEqual([1, 1]);
+      frame({}, 1);
+      expect([said.length, heard(SOUND.CHIEF_VANISH).length]).toEqual([1, 1]);
+    });
   });
 
   // The user, 2026-12-31: a blast brings the rock down behind him.

@@ -65,7 +65,7 @@ describe('the barges heard', () => {
       expect(near).toBeLessThan(5);
     }
     // Every engine placed from its first set on: none starts centred.
-    expect(sets).toHaveLength(2 * lanes.length);
+    expect(sets).toHaveLength(3 * lanes.length);
     expect(sets.every(l => l.every(([, , at]) => at))).toBe(true);
   });
 

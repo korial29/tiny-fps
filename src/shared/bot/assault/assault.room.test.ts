@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
 import { FRAME } from '../../beachhead/frame';
+import { LEAD } from '../../assault/data';
 import { gunsOf } from '../../assault/gun';
 import type { Assault } from '../../assault/match';
 import { Room } from '../../room';
@@ -22,7 +23,8 @@ const manned = (a: Assault): number =>
   a.guns.reduce((m, g, k) => (g.by === NOBODY ? m : m | (1 << k)), 0);
 
 /**
- * The attackers of `rooms` rooms, one up at a time, over the beach for `secs` seconds each: how many
+ * The attackers of `rooms` rooms, one up at a time, over the beach for `secs` seconds each, after the
+ * first barges' longer run (LEAD): how many
  * crossed and how many went down there. `cover` false: straight up the gully, by no cover. True: from
  * cover to cover as a careful man goes, off a spot the moment a gun sees him there. The bots of a
  * match wait on in its sight (WAIT_MAX) and seldom cross alone since GUN_HP is 3 (docs/ASSAULT.md).
@@ -36,7 +38,7 @@ const lone = (rooms: number, secs: number, cover: boolean): [crossed: number, do
     const a = room.ctf.assault!;
     const wall = a.def.gullies[0][0] - 1;
     let on = false;
-    for (let k = 0; k < secs * TICK_HZ; k++) {
+    for (let k = 0; k < (LEAD + secs) * TICK_HZ; k++) {
       const [me] = all().filter(p => !p.bot);
       const reds = all().filter(p => p.bot && p.info.team === a.attack);
       [me, ...reds.slice(1)].forEach(p => (p.state.down = 999));

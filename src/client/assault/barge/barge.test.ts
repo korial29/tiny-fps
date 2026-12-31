@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '../../../shared/assault';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS, bargeSpot } from '../../../shared/assault';
 import { SLOTS } from '../../../shared/assault/data';
 import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { STRIDE } from '../../mesh';
-import { DECK_SLACK, HULL, PIVOT } from './data';
+import { IDLE } from '../../../shared/assault/lanes';
+import type { LaneState } from '../../../shared/assault/lanes';
+import { COMING, DECK_SLACK, HULL, PIVOT } from './data';
 import { frameOf, kitOf } from './draw';
 import { barges } from './motion';
 import type { BargePose } from './motion';
@@ -55,6 +57,32 @@ describe('the landing barges', () => {
     expect(most).toBeLessThanOrEqual(DECK_SLACK);
   });
 
+  it('draws the round’s first from its tick 0 under its riders, with no jump as the run starts', () => {
+    const idle = { start: IDLE, off: 0, was: 0 };
+    const times = [{ start: LEAD_TICKS, off: 0, was: 0 }, idle, idle];
+    const steps: number[] = [];
+    let most = 0;
+    let last: number | undefined;
+    for (let t = 0; t <= LEAD_TICKS + RUN_TICKS; t++) {
+      const all = barges(LANES, t, times);
+      expect(all).toHaveLength(1);
+      const { world } = frameOf(all[0]);
+      SLOTS.forEach(([across, back], s) => {
+        const feet = bargeSpot(LANES[0], s, t - LEAD_TICKS);
+        const deck = world([across, 0, back]);
+        most = Math.max(most, Math.hypot(deck[0] - feet.x, deck[2] - feet.z));
+      });
+      if (last !== undefined) {
+        steps.push(all[0].at[0] - last);
+      }
+      last = all[0].at[0];
+    }
+    expect(most).toBeLessThanOrEqual(DECK_SLACK);
+    // The same way each tick, but for the last before the sand.
+    const pace = (LANES[0].to[0] - LANES[0].from[0]) / RUN_TICKS;
+    steps.slice(0, -1).forEach(d => expect(d).toBeCloseTo(pace, 2));
+  });
+
   it('puts the deck at the carry floor and the bow at the lane point at the grounding', () => {
     const p = barges(LANES, RUN_TICKS).find(q => q.lane === 1)!;
     const bow = frameOf({ ...p, pitch: 0, roll: 0 }).world([0, 0, 0]);
@@ -63,19 +91,35 @@ describe('the landing barges', () => {
     expect(PIVOT).toBeGreaterThan(SLOTS[0][1]);
   });
 
-  it('hands the barge backing off over to the next wave but one with no jump', () => {
-    const t = 2 * WAVE_TICKS;
-    // The one far out: the other lies at its grounding.
-    const before = barges(LANES, t - 1e-3).filter(
-      p => !p.running && p.at[0] < LANES[p.lane].to[0] - 20,
-    );
-    const after = barges(LANES, t).filter(p => p.running);
-    LANES.forEach((_, k) => {
-      const [a, b] = [before.find(p => p.lane === k)!, after.find(p => p.lane === k)!];
-      expect(Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2])).toBeLessThan(0.05);
-      expect(Math.abs(Math.sin((a.yaw - b.yaw) / 2))).toBeLessThan(1e-3);
-      expect(Math.abs(a.roll - b.roll) + Math.abs(a.pitch - b.pitch)).toBeLessThan(2e-3);
-    });
+  it('sails off to sea and is gone out there, turning back for no one', () => {
+    let last = Infinity;
+    let gone = 0;
+    for (let t = 1000; t < 1000 + 40 * 60; t += 5) {
+      const all = barges(LANES, t, [{ start: 0, off: 1000, was: 0 }]);
+      expect(all.length).toBeLessThanOrEqual(1);
+      if (!all.length) {
+        gone ||= t;
+        continue;
+      }
+      expect(gone).toBe(0);
+      if (t > 1600) {
+        expect(all[0].at[0]).toBeLessThan(last);
+      }
+      last = all[0].at[0];
+    }
+    expect(last).toBeLessThan(LANES[0].to[0] - 300);
+  });
+
+  it('is seen coming before it sets out, then runs in with no jump', () => {
+    const waiting = { start: IDLE, off: 0, was: 0, next: WAVE_TICKS };
+    const at = (t: number, l: LaneState) => barges(LANES, t, [l]);
+    expect(at(WAVE_TICKS - COMING * 60 - 1, waiting)).toEqual([]);
+    const [a] = at(WAVE_TICKS - 1e-3, waiting);
+    const [b] = at(WAVE_TICKS, { start: WAVE_TICKS, off: 0, was: 0 });
+    expect(Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2])).toBeLessThan(0.05);
+    expect(Math.abs(a.roll - b.roll) + Math.abs(a.pitch - b.pitch)).toBeLessThan(2e-3);
+    const [far] = at(WAVE_TICKS - COMING * 60, waiting);
+    expect(far.at[0]).toBeLessThan(LANES[0].from[0] - 100);
   });
 
   it('keeps the barge backing off clear of the one running in, and of the other lanes', () => {
@@ -118,7 +162,7 @@ describe('the landing barges', () => {
     expect(held.ramp).toBeCloseTo(at(RUN_TICKS + 120, 0)!.ramp, 5);
     expect(at(1488, 1500)!.ramp).not.toBeCloseTo(held.ramp, 1);
     expect(at(1500 + 300, 1500)!.at[0]).toBeLessThan(held.at[0] - 5);
-    expect(at(1500 + 700, 1500)).toBeUndefined();
+    expect(at(1500 + 1600, 1500)).toBeUndefined();
   });
 
   it('builds fewer vertices far than near', () => {

@@ -459,7 +459,9 @@ for it: `favour()` (a pull off a foe's score), `allRound()` (sight all round
 past the throne) and
 `duel()` (his own katana keys, pressed with no strafe).
 
-- **Guards** (phase 1): health and their racks first, then their lane's posts
+- **Guards** (phase 1): the Dictator's have a halberd alone (2026-12-31), so they
+  go for health when low, else straight for the nearest red (`bot/halberd/`).
+  One with a gun would take its racks first, then its lane's posts
   north to south (`postOf()`: up the rostrum and along the gallery east and
   west, or behind the cover before the bunker then across the floor), each
   held `HOLD_MIN` to `HOLD_MAX` ticks, then the nearest red. A guard with no

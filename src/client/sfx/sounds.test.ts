@@ -38,6 +38,7 @@ describe('the sounds of the game', () => {
       SOUND.CHIEF_RING,
       SOUND.CHIEF_BLADE,
       SOUND.CHIEF_WHIRL,
+      SOUND.SABRE_HUM,
     ]);
   });
 

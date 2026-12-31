@@ -331,8 +331,8 @@ stays under the limiter's threshold, so nothing colours him but the placing.
 He stands at a front corner of the deck (starboard on the middle and right lanes, port on the left), off the slots and the
 way to the ramp: decoration on the client alone (`src/client/assault/leader/`), with no collision, no name and nothing on
 the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and has him speak from 1.5 s to those aboard in
-time for all of it. The match's first barges wait at sea, everyone aboard, until a first person's loading bar is over (`waits()`
-in `room/assault.ts`, `FIRST_WAIT`: 25 s at most); dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
+time for all of it. The match's first barges wait at sea, everyone aboard, until a first person has loaded and entered the game (`waits()`
+in `room/assault.ts`, `FIRST_WAIT`: 60 s at most); dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
 phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
 At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
 body while the match loads. `Crew.burst(spot, aboard)` makes him duck from a shell in the water.

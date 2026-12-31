@@ -24,8 +24,12 @@ export const simulate = (s: Match, now: number) => {
     }
     s.acc = 0;
   }
-  // The landing's first barges wait for his first input (room/assault.ts waits()): none under the loading bar.
-  if (world.def.assault && s.step < STEPS.length) {
+  // The landing's first barges wait for his first input (room/assault.ts waits()): none under the loading bar, nor behind the menu
+  // over the match he has yet to enter.
+  if (
+    world.def.assault &&
+    (s.step < STEPS.length || (!s.played && (predictor.landing(now) ?? 0) <= 0))
+  ) {
     s.acc = 0;
     return;
   }

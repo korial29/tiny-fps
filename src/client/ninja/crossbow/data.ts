@@ -27,7 +27,7 @@ export const LEATHER = [0.23, 0.115, 0.06];
 export const YELLOW = [0.86, 0.72, 0.16];
 export const BLUE = [0.05, 0.27, 0.95];
 /** The cooling fins. */
-export const FIN_INK = [0.2, 0.2, 0.21];
+export const FIN_INK = [0.36, 0.36, 0.37];
 export const DARK = [0.05, 0.052, 0.058];
 export const RED = [0.55, 0.05, 0.03];
 export const LED = [0.2, 1.5, 0.35];
@@ -54,7 +54,7 @@ export const GRAIN = [
 ];
 /** The dark rail along its top, under the bolt. */
 export const RAIL: Slab = [[-0.007, 0.06, 0.14], [0.007, 0.0645, 0.452], 0];
-export const RECEIVER: Slab = [[-0.021, 0.052, -0.036], [0.021, 0.099, 0.148], 0.005];
+export const RECEIVER: Slab = [[-0.021, 0.052, -0.014], [0.021, 0.099, 0.148], 0.005];
 /** The two clamps that hold the stock's tubes, over and under the cooling fins. */
 export const CLAMPS: Slab[] = [
   [[-0.0225, 0.077, -0.062], [0.0225, 0.0965, 0.006], 0.003],

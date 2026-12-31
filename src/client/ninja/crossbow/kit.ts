@@ -38,8 +38,7 @@ export const solidOf = (out: number[], rings: Vec3[][], paint: Paint, ends = tru
   const from = out.length;
   /** The middle of an end, a hair out of it so that facets() knows which way it looks. */
   const shut = (r: Vec3[], next: Vec3[]): Vec3[] => {
-    const mid = (q: Vec3[]) =>
-      q.reduce((m, p) => along(m, p, 1 / q.length), [0, 0, 0] as Vec3);
+    const mid = (q: Vec3[]) => q.reduce((m, p) => along(m, p, 1 / q.length), [0, 0, 0] as Vec3);
     const [a, b] = [mid(r), mid(next)];
     return [along(a, unit([a[0] - b[0], a[1] - b[1], a[2] - b[2]]), 1e-4)];
   };
@@ -201,7 +200,17 @@ export const drum = (
     [r, from, r, to],
     [r, to, 0, to],
   ]) {
-    turned(out, [[r0, l0], [r1, l1]], n, paint, c, axes);
+    turned(
+      out,
+      [
+        [r0, l0],
+        [r1, l1],
+      ],
+      n,
+      paint,
+      c,
+      axes,
+    );
   }
 };
 
@@ -239,5 +248,11 @@ export const upright = (
   );
   const mid = ([y, f]: readonly number[]): Vec3[] => [at(0, y, f)];
   // Wound for skin(): up, each ring from ahead toward the right.
-  skin(out, [mid(rows[0]), ...rings, mid(rows[rows.length - 1])], paint, true, rows[0][0] < rows[1][0]);
+  skin(
+    out,
+    [mid(rows[0]), ...rings, mid(rows[rows.length - 1])],
+    paint,
+    true,
+    rows[0][0] < rows[1][0],
+  );
 };

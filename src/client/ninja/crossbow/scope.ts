@@ -33,8 +33,26 @@ export const scope = (out: number[], lod: Lod) => {
   // Far, without the rims' inner faces.
   turned(out, lod > 1 ? SCOPE : lod ? SCOPE.slice(1, 9) : SCOPE.slice(2, 8), n, black, axis);
   const [back, front] = LENSES;
-  turned(out, [[0, back - (lod ? 0 : 0.002)], [LENS_R, back - (lod ? 0 : 0.002)]], n, glass, axis);
-  turned(out, [[LENS_R, front + (lod ? 0 : 0.003)], [0, front + (lod ? 0 : 0.003)]], n, glass, axis);
+  turned(
+    out,
+    [
+      [0, back - (lod ? 0 : 0.002)],
+      [LENS_R, back - (lod ? 0 : 0.002)],
+    ],
+    n,
+    glass,
+    axis,
+  );
+  turned(
+    out,
+    [
+      [LENS_R, front + (lod ? 0 : 0.003)],
+      [0, front + (lod ? 0 : 0.003)],
+    ],
+    n,
+    glass,
+    axis,
+  );
   for (const [a, b] of MOUNTS) {
     const [foot, jaw] = MOUNT;
     block(out, 0, [[-foot[0], foot[1], a], [foot[0], foot[2], b], 0], forged(WORN), 0);
@@ -45,7 +63,14 @@ export const scope = (out: number[], lod: Lod) => {
   if (lod) {
     for (const axes of [UPWARD, ASIDE]) {
       const rows = lod > 1 ? TURRET.slice(1) : TURRET.slice(2);
-      turned(out, [...rows, [0, TURRET[3][1]]], FINE.small[lod], black, at(0, SCOPE_Y, TURRET_F), axes);
+      turned(
+        out,
+        [...rows, [0, TURRET[3][1]]],
+        FINE.small[lod],
+        black,
+        at(0, SCOPE_Y, TURRET_F),
+        axes,
+      );
     }
   }
 };

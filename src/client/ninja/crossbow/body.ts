@@ -68,12 +68,7 @@ import {
 const SIDE: Vec3 = [1, 0, 0];
 
 /** A strip of steel bent in the middle plane through `path` [height, ahead]. */
-const strip = (
-  out: number[],
-  path: number[][],
-  size: number[],
-  paint: ReturnType<typeof matt>,
-) =>
+const strip = (out: number[], path: number[][], size: number[], paint: ReturnType<typeof matt>) =>
   strap(
     out,
     path.map(([y, f]) => at(0, y, f)),
@@ -116,7 +111,12 @@ const receiver = (out: number[], lod: Lod) => {
         return at(r * Math.cos(a), y, FINS.f + r * Math.sin(a));
       }),
     ),
-    polished(FIN_INK),
+    // Light on the ribs' edges, black between them.
+    (p, n) =>
+      polished(Math.hypot(p[0], p[2] + FINS.f) > (FINS.r[0] + FINS.r[1]) / 2 ? FIN_INK : DARK)(
+        p,
+        n,
+      ),
     false,
   );
   if (!lod) {
@@ -148,20 +148,15 @@ const skeleton = (out: number[], lod: Lod) => {
   for (const y of TUBES) {
     // Far, one plain tube; nearer, a nut at the clamp and a thicker sleeve behind.
     const rows = lod ? TUBE_STEPS : [TUBE_STEPS[2], TUBE_STEPS[5]];
-    turned(
-      out,
-      rows.map(([f, r]) => [r, f]).reverse(),
-      n,
-      polished(BRIGHT),
-      [0, y, 0],
-    );
+    turned(out, rows.map(([f, r]) => [r, f]).reverse(), n, polished(BRIGHT), [0, y, 0]);
   }
   for (const f of lod ? RUNGS : []) {
     cord(out, [at(0, TUBES[1], f), at(0, TUBES[0], f)], RUNG_R, 4, BRIGHT, SHINE);
   }
   const sides = FINE.round[lod];
   // Fewer rows from further: its rounded ends, then its two ends alone.
-  const rows = (v: number[][]) => (lod > 1 ? v : lod ? [v[0], v[1], v[v.length - 1]] : [v[1], v[v.length - 1]]);
+  const rows = (v: number[][]) =>
+    lod > 1 ? v : lod ? [v[0], v[1], v[v.length - 1]] : [v[1], v[v.length - 1]];
   upright(out, rows(BUTT), sides, 0.55, polished(BRIGHT));
   upright(out, rows(PAD), sides, 0.55, matt(LEATHER));
   if (lod) {

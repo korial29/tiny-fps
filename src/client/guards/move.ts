@@ -90,10 +90,9 @@ export const borne = (gait: Pose, r: Runner): Pose => {
   const b = (r.bearing ??= createBearing());
   const { v } = b;
   const { p } = r;
-  const { w, spun, prop } = b.own;
-  // Round with what he cannot stop.
-  const yaw = p.yaw + spun;
-  const from = w > 1e-3 ? rested(gait, p, gait.yaw + spun, w) : gait;
+  const { w, prop } = b.own;
+  const { yaw } = p;
+  const from = w > 1e-3 ? rested(gait, p, gait.yaw, w) : gait;
   const was = solve(from);
   const q: Pose = { ...from, rot: from.rot.slice(), hips: [...from.hips] };
   // The gait's own turn of the body off his look stays under it.

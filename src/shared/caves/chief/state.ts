@@ -30,7 +30,7 @@ export interface Duel {
 /** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since and is on his way back to his place; his aim, his way, his turn, and until when his whirl spares him. */
 export const noPlan = () => ({
   ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false, away: false },
-  ...{ aim: 0, way: 0, turned: 0, spared: 0 },
+  ...{ aim: 0, way: 0, turned: 0, spared: 0, from: 0, left: 0 },
 });
 
 /** The specials that reach a man `far` metres off, never the `last` one again: none at times. */
@@ -40,6 +40,19 @@ export const choices = (last: number, far: number): number[] =>
     far >= CRESCENT.near && far <= CRESCENT.far && SPECIAL.CRESCENT,
     far <= WHIRL.far && SPECIAL.WHIRL,
   ].filter((k): k is 1 | 2 | 3 => !!k && k !== last);
+
+/** What is left to turn, on the same way round, for a chief looking along `yaw` as his whirl is over to face `to`; radians. */
+export const leftTo = (yaw: number, to: number): number => {
+  const round = 2 * Math.PI;
+  const off = (to - yaw + WHIRL.short) % round;
+  return (off < 0 ? off + round : off) - WHIRL.short;
+};
+/** How much of `left` he has turned `n` ticks after his whirl: on from its own speed, never faster, then still. */
+export const landed = (n: number, left: number): number => {
+  const u = Math.min(1, Math.max(0, n / WHIRL.lands));
+  const run = (WHIRL.spin * WHIRL.lands) / TICK_HZ;
+  return run * u * (1 - u) * (1 - u) + left * u * u * (3 - 2 * u);
+};
 
 /** Ticks each lasts in all. */
 export const lengthOf = (act: number, low: boolean): number =>

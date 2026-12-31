@@ -880,14 +880,14 @@ export const WHIRL_KEYS: Keys = [
     STOPS + 0.14,
     {
       hips: [-0.138, -0.2, 0.039],
-      pelvis: [26.1, 18.4, -9.5],
-      spine: [13, 13.6, 0.8],
+      pelvis: [4, 18.4, -9.5],
+      spine: [4, 13.6, 0.8],
       chest: [9.6, 0.9, -5.9],
       head: [-6.7, 19.9, 8.3],
       left: [-0.145, 0.108, -0.016, 25.4, 1.4],
       right: [0.123, -0.088, 0.055, -5.1, -20.3],
-      at: [-0.307, -0.325, 0.544],
-      way: [34.5, 5.4],
+      at: [-0.05, -0.325, 0.544],
+      way: [0, 5.4],
       grip: [0.366, 0.252],
       edge: [80.3],
       fists: [-5.3, -39.8],
@@ -1030,10 +1030,6 @@ export const PROPS: readonly (readonly [at: number, on: number])[] = [
 export const THIGH = { at: 0.8, off: 0.105 };
 /** Out of breath: so many a second at first and at the end; how far each opens the chest and the spine (degrees), lifts his hips (metres) and his collarbones (degrees). */
 export const HEAVE = { hz: [1.75, 1.15], chest: 6, spine: 3.5, head: 4, hips: 0.014, collar: 7 };
-/** His feet stopped, he goes on round: the seconds to the furthest of it. */
-export const REELS = 0.13;
-/** How much of that turn his feet do not take. */
-export const STAYS = 0.75;
 /**
  * His feet as he turns: each stands for half a turn under the hip that is over it, the other coming round; how far from the line he
  * goes along, how far ahead of him and behind at the most, how high it comes; the turn it keeps to the ground (degrees), its heel up as it leaves; how

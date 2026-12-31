@@ -24,7 +24,8 @@ export const createBursts = () => {
       const seen = new Set<number>();
       for (const p of crowd) {
         const kind = kindOf(p.id);
-        if (!kind) {
+        // Nor a guard of the caves: no crawler on him.
+        if (!kind || kind === KIND.GUARD) {
           continue;
         }
         seen.add(p.id);

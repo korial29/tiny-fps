@@ -15,6 +15,8 @@ import {
   cuts,
   flightOf,
   flown,
+  landed,
+  leftTo,
   lengthOf,
   noPlan,
   ringAt,
@@ -126,6 +128,11 @@ const whirls = (room: Room, d: Duel, p: Player, man: Player): void => {
   const { plan } = room.ctf.caves!;
   const [q, on] = [man.state, d.t - WHIRL.warn];
   if (on >= WHIRL.ticks) {
+    if (on === WHIRL.ticks) {
+      const to = toward(p.state.x, p.state.z, q.x, q.z);
+      [plan.from, plan.left] = [plan.turned, leftTo(plan.aim + plan.turned, to)];
+    }
+    plan.turned = plan.from + landed(on - WHIRL.ticks + 1, plan.left);
     return;
   }
   // Round once on the spot as he gathers speed, then at full speed.

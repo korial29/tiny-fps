@@ -8,7 +8,7 @@ import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
-import { lengthOf } from '../../../shared/caves/chief/state';
+import { landed, leftTo, lengthOf } from '../../../shared/caves/chief/state';
 import { tellDuel } from '../../guards/specials/clock';
 import { setChief } from '../../guards/state';
 import type { Move } from './moves';
@@ -59,7 +59,8 @@ const special =
     const { warn, ticks, spin, pace } = WHIRL;
     if (act === SPECIAL.WHIRL) {
       const [up, gone] = [Math.min(warn, Math.max(0, t)), Math.min(ticks, Math.max(0, t - warn))];
-      p.yaw = ((up * up) / (2 * warn) + gone) * (spin / TICK_HZ);
+      const turned = ((up * up) / (2 * warn) + gone) * (spin / TICK_HZ);
+      p.yaw = turned + landed(t - warn - ticks, leftTo(turned, 0));
       const goes = gone > 0 && gone < ticks;
       [p.vx, p.vz] = goes ? [0, -pace] : [0, 0];
       p.z = 40 - (pace * gone) / TICK_HZ;

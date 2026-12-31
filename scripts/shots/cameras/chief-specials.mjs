@@ -39,6 +39,15 @@ export default {
       ...free([FOE[0] - 0.4, Y + 1.7, FOE[1] + 1.2], [X, Y + 0.9, Z]),
       ...duel(2, { parry: true }),
     },
+    // The whirl as the man who backs off before it has it, on his line: where he stops, he faces him.
+    'whirl-met': {
+      ...free([X - 15.2, Y + 1.6, Z + 0.4], [X - 9, Y + 0.95, Z], 70),
+      ...duel(3),
+    },
+    // Put down in the middle of each: at the top of his leap, in his cut, as he turns.
+    'slam-dies': { ...side, ...duel(1, { dies: 72 }) },
+    'crescent-dies': { ...side, ...duel(2, { dies: 50 }) },
+    'whirl-dies': { ...side, ...duel(3, { dies: 90 }) },
     'parry-side': { ...side, ...duel(2, { parry: true }) },
   },
 };

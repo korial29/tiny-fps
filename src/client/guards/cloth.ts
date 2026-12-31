@@ -49,12 +49,12 @@ const FLIES: Pick<Stream, 'top' | 'foot'> = { top: [0, 0, 0], foot: [0, 0, 0] };
  * as he turns round in his whirl both cloths do, trailing his turn (data/specials.ts FLUNG). */
 export const flying = (H: Hung, r: Runner): Pick<Stream, 'top' | 'foot'> => {
   const s = streamOf(r);
-  const { w: own = 0, whirl = 0, spun = 0 } = r.bearing?.own ?? {};
-  const w = Math.min(1, Math.max(whirl + 0.6 * Math.abs(spun), H.way > 0 ? FLUNG.blow * own : 0));
+  const { w: own = 0, whirl = 0 } = r.bearing?.own ?? {};
+  const w = Math.min(1, Math.max(whirl, H.way > 0 ? FLUNG.blow * own : 0));
   if (w < 0.01) {
     return s;
   }
-  const yaw = r.p.yaw + spun;
+  const { yaw } = r.p;
   const [c, n] = [Math.cos(yaw), Math.sin(yaw)];
   for (const [k, most] of [
     ['top', FLUNG.top],

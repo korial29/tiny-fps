@@ -6,12 +6,13 @@ import { alone, chiefOf, clearing, men, place } from '../../../../test/caves-chi
 import { snap } from '../../../../test/room';
 import { ringR } from '../../boss/dread/ring';
 import { GUARD as PARRY } from '../../bot/constants';
-import { toward } from '../../bot/geometry';
+import { toward, turn } from '../../bot/geometry';
 import { CRESCENT, EVERY, RING, SLAM, SPECIAL, WHIRL } from '../../caves/chief/data';
 import { blowsOf, flown, lengthOf, opensAt } from '../../caves/chief/state';
 import { CHIEF, GUARD } from '../../caves/data';
 import { CUTS, GUARD_FULL, GUARD_PARRY } from '../../constants/blade';
 import { HUNTER_LASER_HP } from '../../constants/guns';
+import { TICK_HZ } from '../../constants/core';
 import { ROLE } from '../../kit';
 import type { Room } from '../../room';
 import { CUT, KEY } from '../../types';
@@ -357,6 +358,49 @@ describe('the men and he, by the class met', () => {
       [ROLE.HUNTER, 'hunter'],
     ] as const) {
       expect(chiefOf(clearing(role).room).state.hp).toBe(CHIEF.hp[cls]);
+    }
+  });
+});
+
+describe('the end of the whirl', () => {
+  it('turns him on, slowing down, to where the man is as his blade dies, and no further', () => {
+    const over = WHIRL.warn + WHIRL.ticks;
+    for (const [px, pz] of [
+      [0, 7],
+      [7, 0],
+      [-5, -6],
+      [3, -8],
+    ]) {
+      const f = starts(SPIN, {}, [0, 0], [px, pz]);
+      const { room, man, chief, duel } = f;
+      const step = () => {
+        const was = chief.state.yaw;
+        man.state.hp = FULL;
+        act(room, man);
+        return turn(was, chief.state.yaw);
+      };
+      // Off to another side of him as he comes.
+      for (let k = 0; k < 400 && duel.t < over; k++) {
+        step();
+        place(man, chief.state.x + px / 2, chief.state.z - pz / 2);
+      }
+      expect(duel.t).toBe(over);
+      const to = toward(chief.state.x, chief.state.z, man.state.x, man.state.z);
+      let was = WHIRL.spin / TICK_HZ;
+      for (let k = 0; k <= WHIRL.lands; k++) {
+        const by = step();
+        expect(Math.abs(by)).toBeLessThan((1.1 * WHIRL.spin) / TICK_HZ);
+        expect(Math.abs(by - was)).toBeLessThan(0.08);
+        was = by;
+      }
+      expect(Math.abs(turn(to, chief.state.yaw))).toBeLessThan(0.02);
+      // Out of breath, he does not turn after one who walks round him.
+      const { yaw } = chief.state;
+      for (let k = 0; duel.t < lengthOf(SPIN, false) - 2; k++) {
+        place(man, chief.state.x + 4 * Math.sin(k / 9), chief.state.z + 4 * Math.cos(k / 9));
+        step();
+        expect(chief.state.yaw).toBe(yaw);
+      }
     }
   });
 });

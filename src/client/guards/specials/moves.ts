@@ -19,9 +19,7 @@ import {
   OWN,
   PIVOT,
   PROPS,
-  REELS,
   SLAM_KEYS,
-  STAYS,
   WHIRL_KEYS,
 } from '../data/specials';
 import { AT, PART_OF, along, trackOf } from '../keys';
@@ -34,12 +32,10 @@ export interface Own {
   /** How much he is turning round; the way he goes as he does. */
   whirl: number;
   way: number;
-  /** Radians he is still going round by. */
-  spun: number;
   /** How much his left fist is on his thigh. */
   prop: number;
 }
-export const createOwn = (): Own => ({ w: 0, whirl: 0, way: 0, spun: 0, prop: 0 });
+export const createOwn = (): Own => ({ w: 0, whirl: 0, way: 0, prop: 0 });
 
 const tracks = ({ once, low }: typeof SLAM_KEYS) => [trackOf(once, STAND), trackOf(low, STAND)];
 const whirl = trackOf(WHIRL_KEYS, STAND);
@@ -138,9 +134,13 @@ export const ownOn = (
   if (since < 0 && Math.hypot(p.vx, p.vz) > 1) {
     o.way = Math.atan2(-p.vx, -p.vz);
   }
-  const turning = round === undefined || since >= 0.02 ? 0 : ease((round - 0.12) / 0.3);
+  // His feet step round to the end of his turn, then take his stance.
+  const over = (since * TICK_HZ) / WHIRL.lands;
+  const turning =
+    round === undefined || over > 1.1
+      ? 0
+      : ease((round - 0.12) / 0.3) * (1 - ease((over - 0.65) / 0.45));
   o.whirl = turning || o.whirl * (1 - k);
-  o.spun = since > 0 ? WHIRL.spin * since * Math.exp(-since / REELS) : o.spun * (1 - k);
   o.prop = since > 0 ? between(PROPS, since) : o.prop * (1 - k);
   if (o.whirl > 0.01) {
     const pace = round! > TURNS ? WHIRL.pace : 0;
@@ -149,16 +149,6 @@ export const ownOn = (
     pivot(v, 1, p.yaw - o.way, half, o.whirl);
     // Down as each foot takes him.
     v[AT.hips + 1] += 0.018 * o.whirl * Math.cos(2 * (p.yaw - o.way) + 0.6);
-  }
-  if (Math.abs(o.spun) > 1e-3) {
-    for (const at of [AT.left, AT.right]) {
-      const by = STAYS * o.spun;
-      const [r, f, c, n] = [v[at], v[at + 1], Math.cos(by), Math.sin(by)];
-      const side = r + (at === AT.left ? -0.1 : 0.1);
-      v[at] += side * c + f * n - side;
-      v[at + 1] = f * c - side * n;
-      v[at + 3] -= (by * 180) / Math.PI;
-    }
   }
   if (since > 0) {
     const left = clamp(since / (WHIRL.after / TICK_HZ));

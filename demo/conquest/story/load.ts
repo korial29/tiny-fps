@@ -46,6 +46,10 @@ const LOADERS = {
   'briefing-infiltration': infiltration('terran'),
   'briefing-infiltration-krigare': infiltration('krigare'),
   'briefing-infiltration-hyoko': infiltration('hyoko'),
+  // The landing (the user, 2026-12-31): the faction's mentor on the frigate, the first barges under way.
+  'briefing-landing': () => import('./briefing-landing'),
+  'briefing-landing-krigare': () => import('./briefing-landing-krigare'),
+  'briefing-landing-hyoko': () => import('./briefing-landing-hyoko'),
   'conquest-lost': () => import('./conquest-lost'),
   'the-palace': () => import('./the-palace'),
   // The Dictator beaten in his palace, one a faction (2026-12-20).
@@ -83,7 +87,7 @@ export type StoryName = keyof typeof LOADERS;
 export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
 
 /** The briefings' scenes, each with a picture every faction can show. */
-type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid' | 'infiltration';
+type Scene = 'assault' | 'frontier' | 'defence' | 'uprising' | 'raid' | 'infiltration' | 'landing';
 
 /** The picture of a briefing's `scene`: with the faction's own fighters where it has one, else the shared one. */
 export const briefingArt = (scene: Scene, faction: string): StoryName => {

@@ -2,6 +2,7 @@
 // dictator rules a planet and pits three factions against each other for it, for the amusement of
 // his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
 // final boss, and each faction's victory over him (VICTORY_TEXT, 2026-12-20).
+import { HOLD, ONLY_ROUND, TAKE } from '../../src/shared/assault/data';
 import { INFILTRATION_TIME, LIVES } from '../../src/shared/infiltration/data';
 import { ROLE } from '../../src/shared/kit';
 import { TICK_HZ } from '../../src/shared/constants/core';
@@ -41,12 +42,14 @@ export type AdviceKey =
   | 'uprising'
   | 'assassination'
   | 'escort'
-  | 'zone';
+  | 'zone'
+  | 'landing';
 
 /**
  * The advisor’s words in the briefing, by faction and by what the match is (the user, 2026-12-23:
  * each in his own temper): the Terran plain, the Hyōkō subtle and a philosopher, the Krigare fierce.
  * Read aloud: a change here goes to scripts/narrator.py too, and the line is read again.
+ * The landing's are said on the frigate's deck, the first barges under way (the user, 2026-12-31).
  * The assassination's are a night infiltration's (the user, 2026-12-28): its takes are in scripts/night.py.
  */
 export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, string>>>> = {
@@ -61,6 +64,8 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     escort:
       'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
     zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
+    landing:
+      'There they go, commander: the first wave is on the water. I have watched this from a deck four times, and I never found the right words. So here is the job. Cross the sand, take the bunkers, reach the command post on that hill. Every marine in those boats is looking for someone to follow. Go and be that someone.',
   },
   hyoko: {
     attack:
@@ -75,6 +80,8 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     escort:
       'A lone lantern goes out in the wind. Walk beside our man, for he moves only in company.',
     zone: 'An empty circle, and everyone wants to fill it. Stand in it alone, and time will be yours.',
+    landing:
+      'Watch the rain on the sea. Each drop vanishes, and still the tide rises. Our first boats are that rain. The enemy trusts his walls of stone, but no tide ever asked a wall for its leave. Cross the sand without stopping, open the bunkers, then climb to the light. I will watch from here. Do not make me watch for long.',
   },
   krigare: {
     attack: 'Their walls are thin and their guards are soft. Tear them open and take this ground!',
@@ -87,6 +94,8 @@ export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, stri
     escort:
       'Rebels hold the road to their base. Stay close to our man, he stops without you, and kill all that moves.',
     zone: 'One patch of ground, and two packs want it. Sink your claws in, and throw them all out!',
+    landing:
+      'Smell that, chief? Salt, powder and fear! Our first boats are on the water, and the band is singing. The prey hides up there in its holes of stone. Run over the sand, rip open their bunkers, and plant your foot on top of that hill! The sea is at our backs. The only way home is through them!',
   },
 };
 
@@ -173,6 +182,10 @@ export const KAZEHIME_ADVICE: Readonly<Record<number, string>> = {
 export const FORT_NAME = 'Night fort';
 export const INFILTRATION_GOAL = `Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have ${LIVES} lives and ${INFILTRATION_TIME / 60} minutes.`;
 
+/** The landing (docs/ASSAULT.md), one round in the conquest: the side that lands, then the one that holds. */
+export const LANDING_GOAL = `Land from the barges and take a bunker: hold its zone alone for ${TAKE} s. Then hold the summit for ${HOLD} s. You have ${ONLY_ROUND / 60} minutes.`;
+export const LANDED_GOAL = `They land from the sea. Hold the bunkers and the summit for ${ONLY_ROUND / 60} minutes: ${HOLD} s of theirs on the summit and the territory falls.`;
+
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
   'Hold most of the control points for 4 minutes in all, or wipe out the enemy. Your hero fights among your squads: Tab switches between them.';
@@ -234,6 +247,8 @@ export const SCENE_LABELS = {
   raid: 'Xenos pour out of a burning rift towards our outpost',
   infiltration:
     'Our lone fighter hides behind a rock by moonlight, a searchlight sweeping the slope before the rival fort, its officer in the one lit window',
+  landing:
+    'Our mentor on the deck of a frigate in the storm, watching the first barges full of soldiers head for a hill lit by one sunbeam',
 } as const;
 
 export const OVER_TEXT: readonly string[] = [

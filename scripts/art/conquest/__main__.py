@@ -27,7 +27,8 @@ from .frontier_fighters import HYOKO as FRONTIER_HYOKO, KRIGARE as FRONTIER_KRIG
 from .frontier_fighters import briefing_frontier_hyoko, briefing_frontier_krigare
 from .frontier_moves import ACTORS as FRONTIER_ACTORS, briefing_frontier
 from .given import (exile_hyoko, exile_krigare, exile_terran, advisor_hyoko, advisor_krigare, advisor_terran, conquest_lost, dictator_game, home_hyoko,
-                    home_krigare, home_terran, intro_hyoko, intro_krigare, intro_terran, the_palace, welcome_hyoko,
+                    home_krigare, home_terran, intro_hyoko, intro_krigare, intro_terran, landing_hyoko, landing_krigare,
+                    landing_terran, the_palace, welcome_hyoko,
                     welcome_krigare, welcome_terran)
 from .night_moves import briefing_infiltration, briefing_infiltration_hyoko, briefing_infiltration_krigare, night
 from .raid_fighters import HYOKO as RAID_HYOKO, KRIGARE as RAID_KRIGARE
@@ -52,6 +53,7 @@ PICTURES = (('dictator', dictator), ('home-terran', home_terran), ('home-hyoko',
             ('briefing-defence-krigare', briefing_defence_krigare), ('briefing-defence-hyoko', briefing_defence_hyoko),
             ('briefing-frontier-krigare', briefing_frontier_krigare), ('briefing-frontier-hyoko', briefing_frontier_hyoko),
             ('briefing-raid-krigare', briefing_raid_krigare), ('briefing-raid-hyoko', briefing_raid_hyoko),
+            ('briefing-landing', landing_terran), ('briefing-landing-krigare', landing_krigare), ('briefing-landing-hyoko', landing_hyoko),
             ('conquest-lost', conquest_lost), ('the-palace', the_palace),
             ('victory-terran', victory_terran), ('victory-hyoko', victory_hyoko), ('victory-krigare', victory_krigare))
 
@@ -63,6 +65,7 @@ ZOOM = {'dictator': 3, 'home-terran': 1, 'home-hyoko': 1, 'home-krigare': 1, 'in
         'briefing-defence-krigare': 1, 'briefing-defence-hyoko': 1,
         'briefing-frontier-krigare': 1, 'briefing-frontier-hyoko': 1,
         'briefing-raid-krigare': 1, 'briefing-raid-hyoko': 1,
+        'briefing-landing': 1, 'briefing-landing-krigare': 1, 'briefing-landing-hyoko': 1,
         'conquest-lost': 1, 'the-palace': 1,
         'victory-terran': 1, 'victory-hyoko': 1, 'victory-krigare': 1}
 
@@ -84,7 +87,7 @@ SHIPPED = ('home-terran', 'home-hyoko', 'home-krigare', 'intro-terran', 'intro-h
            'briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid',
            'briefing-assault-krigare', 'briefing-assault-hyoko', 'briefing-defence-krigare', 'briefing-defence-hyoko',
            'briefing-frontier-krigare', 'briefing-frontier-hyoko', 'briefing-raid-krigare', 'briefing-raid-hyoko',
-           'conquest-lost', 'the-palace', 'victory-terran', 'victory-hyoko', 'victory-krigare')
+           'briefing-landing', 'briefing-landing-krigare', 'briefing-landing-hyoko', 'conquest-lost', 'the-palace', 'victory-terran', 'victory-hyoko', 'victory-krigare')
 # The pictures whose figures move (the user, 2026-12-21; actors.py), each with its figures: exported beside
 # the picture as <name>-actors.ts.
 ACTING = {'briefing-assault': ASSAULT_ACTORS, 'briefing-assault-krigare': ASSAULT_KRIGARE,

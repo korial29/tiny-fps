@@ -31,6 +31,8 @@ import {
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
   KAZEHIME_ADVICE,
+  LANDED_GOAL,
+  LANDING_GOAL,
   NO_PERK,
   OFFENSIVE_ADVICE,
   OFFENSIVE_GOAL,
@@ -65,29 +67,37 @@ export interface Briefing {
 /** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
 export type BriefingScene = keyof typeof SCENE_LABELS;
 
+/** Whether the player's side lands: on a counter-attack the rival does (state.ts, Rules.landFirst). */
+const lands = (p: Pending): boolean => p.mode == 'assault' && p.kind != 'counter';
+
 /**
  * The scene of a pending match: an attack on a rival or on neutral land, a defence, an uprising, a raid.
  * The night infiltration alone has its own (the user, 2026-12-28), not an officer's mission on a land
- * with no fort (enemy.ts infiltrationOn(): Tranquility), which keeps the assault's.
+ * with no fort (enemy.ts infiltrationOn(): Tranquility), which keeps the assault's. So has the landing
+ * when the player's side lands (the user, 2026-12-31): the mentor on the frigate, in the picture himself.
  */
 export const sceneOf = (p: Pending): BriefingScene =>
   infiltrated(p) && infiltrationOn(p.territory)
     ? 'infiltration'
-    : p.kind == 'attack'
-      ? p.enemy === undefined
-        ? 'frontier'
-        : 'assault'
-      : p.kind == 'counter'
-        ? 'defence'
-        : p.kind;
+    : lands(p)
+      ? 'landing'
+      : p.kind == 'attack'
+        ? p.enemy === undefined
+          ? 'frontier'
+          : 'assault'
+        : p.kind == 'counter'
+          ? 'defence'
+          : p.kind;
 
 /** The advisor's line for a pending match: a key of ADVICE, or the faction's own before an offensive. */
 const adviceKeyOf = (p: Pending): AdviceKey | 'offensive' =>
   p.mode == 'offensive' || p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
     ? p.mode
-    : p.kind == 'attack' && p.enemy === undefined
-      ? 'neutral'
-      : p.kind;
+    : lands(p)
+      ? 'landing'
+      : p.kind == 'attack' && p.enemy === undefined
+        ? 'neutral'
+        : p.kind;
 
 /** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
 const streakKeyOf = (c: Pick<Conquest, 'streak' | 'broke'>): StreakKey | undefined =>
@@ -152,22 +162,30 @@ const foeOf = (p: Pending): string =>
           : FOE.neutral;
 
 /** What a match is won by, by its mode. */
-export const objectiveOf = (mode: Pending['mode'], boss: CapitalBoss = 'jarl'): string =>
+export const objectiveOf = (
+  mode: Pending['mode'],
+  boss: CapitalBoss = 'jarl',
+  landing = false,
+): string =>
   mode == 'offensive'
     ? OFFENSIVE_GOAL
-    : mode == 'boss'
-      ? BOSS_BRIEFS[boss].goal(BOSSES[boss].time / 60)
-      : mode == 'deathmatch'
-        ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
-        : mode == 'survival'
-          ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-          : mode == 'zone'
-            ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
-            : mode == 'assassination'
-              ? INFILTRATION_GOAL
-              : mode == 'escort'
-                ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
-                : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+    : mode == 'assault'
+      ? landing
+        ? LANDING_GOAL
+        : LANDED_GOAL
+      : mode == 'boss'
+        ? BOSS_BRIEFS[boss].goal(BOSSES[boss].time / 60)
+        : mode == 'deathmatch'
+          ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
+          : mode == 'survival'
+            ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
+            : mode == 'zone'
+              ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
+              : mode == 'assassination'
+                ? INFILTRATION_GOAL
+                : mode == 'escort'
+                  ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
+                  : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 'jarl'): string =>
@@ -219,7 +237,7 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     region: rules.infiltration ? FORT_NAME : MAPS[rules.map!].name!,
     // The title page's 'boss' is the Dictator's: the conquest's is named.
     mode: p.mode == 'offensive' ? OFFENSIVE_NAME : boss ? BOSS_NAMES[boss] : modeName(p.mode),
-    objective: objectiveOf(p.mode, boss),
+    objective: objectiveOf(p.mode, boss, lands(p)),
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
     bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!, boss),

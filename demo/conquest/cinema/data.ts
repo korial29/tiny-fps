@@ -48,6 +48,13 @@ const KRIGARE_STANDS: readonly Region[] = [
 /** The Dictator's beams down to the three fighters, the halo of his throne and the rings. */
 const BEAMS: Region = { kind: 'glow', x: 0, y: 0, w: 480, h: 180 };
 
+/** The landing's storm, the same behind the three mentors: the lightning over the coast, the sunbeam on the bunkers, the rain. */
+const LANDING: readonly Region[] = [
+  { kind: 'flash', x: -28, y: 0, w: 128, h: 92 },
+  { kind: 'pulse', x: 112, y: 24, w: 104, h: 66 },
+  { kind: 'rain', x: 0, y: 0, w: 480, h: 180 },
+];
+
 export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   'intro-terran': [...TERRAN_STANDS, BEAMS],
   'intro-hyoko': [...HYOKO_STANDS, BEAMS],
@@ -107,6 +114,9 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
       [454, 115, 11, 12],
     ] as const
   ).map(([x, y, w, h]) => ({ kind: 'flicker', x, y, w, h, ember: true })),
+  'briefing-landing': LANDING,
+  'briefing-landing-krigare': LANDING,
+  'briefing-landing-hyoko': LANDING,
   // The rift on the user's picture (2026-12-24), in patches clear of the two xenos inside it and of the
   // one running below.
   'briefing-raid': [
@@ -381,6 +391,20 @@ export const CROWD = { block: 4, row: 11, odds: 7, rate: 1.6 } as const;
  * (pixels a second), its sway to a side in pixels, its grey and how much of it shows.
  */
 export const ASH = { apart: 18, slow: 7, spread: 9, sway: 2, grey: 165, light: 0.7 } as const;
+/**
+ * Rain: a streak for so many pixels of the picture, its length and speed (pixels, a second; twice
+ * both for the near ones), how far left it leans a row, its colour and how much of it shows.
+ */
+export const RAIN = {
+  each: 3600,
+  long: 9,
+  speed: 330,
+  slant: 0.42,
+  colour: [178, 194, 210],
+  light: 0.17,
+} as const;
+/** Lightning far off: a flash every so many seconds, up to 100 `late` after, its stroke, its fade and its gain. */
+export const FLASH = { every: 6.5, late: 0.03, stroke: 0.09, fade: 0.6, gain: 0.9 } as const;
 /** The scan line's speed across the globe (pixels a second) and its half thickness. */
 export const SCAN = { speed: 18, half: 2.5 } as const;
 /** The motion's frame rate: an old console's few changes a second, cheap to draw. */

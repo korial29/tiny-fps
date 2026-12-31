@@ -41,6 +41,9 @@ describe("the conquest's story pictures", () => {
       'briefing-infiltration',
       'briefing-infiltration-krigare',
       'briefing-infiltration-hyoko',
+      'briefing-landing',
+      'briefing-landing-krigare',
+      'briefing-landing-hyoko',
       'conquest-lost',
       'the-palace',
       'victory-terran',
@@ -89,6 +92,9 @@ describe("the conquest's story pictures", () => {
       'briefing-infiltration',
       'briefing-infiltration-krigare',
       'briefing-infiltration-hyoko',
+      'briefing-landing',
+      'briefing-landing-krigare',
+      'briefing-landing-hyoko',
       'victory-terran',
       'victory-hyoko',
       'victory-krigare',
@@ -235,7 +241,14 @@ describe("the conquest's story pictures", () => {
   });
 
   it('show a faction its own fighters where the scene has them, else the shared picture (the user, 2026-12-25)', () => {
-    for (const scene of ['assault', 'defence', 'frontier', 'raid', 'infiltration'] as const) {
+    for (const scene of [
+      'assault',
+      'defence',
+      'frontier',
+      'raid',
+      'infiltration',
+      'landing',
+    ] as const) {
       expect(briefingArt(scene, 'krigare')).toBe(`briefing-${scene}-krigare`);
       expect(briefingArt(scene, 'hyoko')).toBe(`briefing-${scene}-hyoko`);
       expect(briefingArt(scene, 'terran')).toBe(`briefing-${scene}`);

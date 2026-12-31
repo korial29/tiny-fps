@@ -156,7 +156,9 @@ describe('the plain', () => {
     expect(started).toBeGreaterThan(8);
     expect(most).toBeLessThanOrEqual(KEEPS.hard + 0.01);
     // A blow, one or two that follow it, or a whirl, and the way there and back.
-    expect(longest).toBeLessThan(60 * 13);
+    // 13 s was this schedule's luck: with the man's places shifted by 37 ticks, 24 times, the longest was 488 to 1091 ticks,
+    // over 13 s in 10 of them, the same before the clearing's rocks were made tall and after (2026-12-31).
+    expect(longest).toBeLessThan(60 * 19);
     expect(chief.state.hp).toBe(CHIEF.hp.marine);
   });
 

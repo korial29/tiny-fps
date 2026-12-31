@@ -279,7 +279,13 @@ As built:
   scene, its light and its lawn are placed from `GLADE`: to move it all, move that and the gorge's end.
 - It is a fight's ground: `STAGE`, 14 m across and bare, inside the entrance, off the ship's wind; `CLEFTS`, two clefts in the
   cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, which nobody comes out of since 2026-12-30; and cover round it 5 to 9 m apart
-  (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
+  (`CRAGS`, `TRUNKS`), off the ship, its ramp and its way in.
+- Its rocks (`CRAGS`), thirteen and two smaller blocks against two of them, are 4.5 to 6 m high, 1 to 2.25 until 2026-12-31 (the
+  user: "you can climb on a rock of the scenery and kill everyone without doing anything", the guards having halberds alone;
+  "make them higher"). No height stops who runs from wall to wall, so they are bounds to a body (`Brush.sheer`, `slick`,
+  marked by `boxesOf()`): no way over, no hold, no wall-run, no chain. Shots and sight have their drawn shape.
+  `rocks.test.ts` tries them by the real physics, thousands of moves a rock and a class, and with a kusarigama. A man on a
+  trunk, 1.16 m up, is within a halberd's reach.
 - `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, one
   round each of its four legs too (in the caves only, not in the tactics), and `glade.test.ts` runs each class up the ramp and

@@ -24,8 +24,16 @@ const solid = (air: Spans): [number, number][] => {
   return out;
 };
 
-/** The boxes round `air`, a square of the plan each, NX a row and NZ rows. */
-export const boxesOf = (air: readonly Spans[], NX: number, NZ: number): Brush[] => {
+/**
+ * The boxes round `air`, a square of the plan each, NX a row and NZ rows. What stands under the sky on a square that is `shut`
+ * is a bound to a body: no way over it, no hold on it (Brush.sheer, slick).
+ */
+export const boxesOf = (
+  air: readonly Spans[],
+  NX: number,
+  NZ: number,
+  shut: (i: number, k: number) => boolean,
+): Brush[] => {
   const rock = air.map(solid);
   const full = (i: number, k: number, lo: number, hi: number) =>
     i >= 0 && k >= 0 && i < NX && k < NZ && rock[k * NX + i].some(([a, b]) => a <= lo && b >= hi);
@@ -57,13 +65,11 @@ export const boxesOf = (air: readonly Spans[], NX: number, NZ: number): Brush[] 
           let fresh = false;
           for (let b = b0; b <= b1; b++) {
             for (let a = a0; a <= a1; a++) {
-              if (!full(a, b, lo, hi)) {
+              const same = rock[b * NX + a].some(s => s[0] === lo && s[1] === hi);
+              if (!full(a, b, lo, hi) || (same && shut(a, b) !== shut(i, k))) {
                 return false;
               }
-              fresh ||=
-                !done.has(id(a, b)) &&
-                rock[b * NX + a].some(s => s[0] === lo && s[1] === hi) &&
-                seen(a, b, lo, hi);
+              fresh ||= !done.has(id(a, b)) && same && seen(a, b, lo, hi);
             }
           }
           return fresh;
@@ -103,6 +109,7 @@ export const boxesOf = (air: readonly Spans[], NX: number, NZ: number): Brush[] 
           max: [X0 + (a1 + 1) * CELL, hi, Z0 + (b1 + 1) * CELL],
           top: TEX.ROCK,
           side: TEX.ROCK,
+          ...(hi < SKY && shut(i, k) && { sheer: true, slick: true }),
         });
       }
     }

@@ -64,31 +64,48 @@ export const ARCH = {
   wide: 4,
 } as const;
 
-/** The rocks in the gorge, off his line; then the clearing's, off the run to the ship and its view. */
-export const ROCKS: readonly Block[] = [
+/** The rocks in the gorge, off his line. */
+export const GORGE_ROCKS: readonly Block[] = [
   { at: [28.4, 53.6], r: [1.2, 0.9], top: 36, slope: 0.5 },
   { at: [40.2, 43.4], r: [1.4, 1.7], top: 36.75, slope: 0.75 },
   { at: [35, 19.4], r: [1.3, 1.5], top: 36.75, slope: 0.5 },
   { at: [50.6, 8.4], r: [2, 1.4], top: 36, slope: 0.75 },
   { at: [57, 19], r: [1.2, 0.9], top: 34.75, slope: 0.5 },
   { at: [51.8, 41.6], r: [1.3, 1.6], top: 36, slope: 0.75 },
-  // The clearing is a fight against four to six guards (the user, 2026-12-29): cover round its open ground, 5 to 9 m apart, off
-  // the ship's place, its ramp and its way in. A man's chest high (1 to 1.25 m):
-  { at: inClearing(-5.5, -13.4), r: [1.7, 1.3], top: 36.25, slope: 0.25 },
-  { at: inClearing(-12.4, 10), r: [1.6, 1.2], top: 36.25, slope: 0.25 },
-  { at: inClearing(-18, 6.6), r: [1.1, 1.4], top: 36.25, slope: 0.25 },
-  { at: inClearing(9.4, 13), r: [1.2, 1], top: 36.25, slope: 0.25 },
-  { at: inClearing(14.4, 10), r: [1.8, 1.4], top: 36.5, slope: 0.5 },
-  { at: inClearing(7.6, -12.4), r: [1.4, 1.1], top: 36.25, slope: 0.25 },
-  { at: inClearing(18.4, -5.4), r: [1.1, 1.4], top: 36.25, slope: 0.25 },
-  { at: inClearing(18.4, 6), r: [1.1, 1.3], top: 36.25, slope: 0.25 },
-  { at: inClearing(19.4, 0.6), r: [1.3, 1.8], top: 36.5, slope: 0.5 },
-  // Over his head (2 to 2.25 m):
-  { at: inClearing(-17.6, -4.6), r: [1.4, 1.2], top: 37.25, slope: 0.25 },
-  { at: inClearing(2.6, -11.4), r: [1.6, 1.2], top: 37.25, slope: 0.25 },
-  { at: inClearing(-2.4, 9.2), r: [1.6, 1.2], top: 37.25, slope: 0.25 },
-  { at: inClearing(15, -11.2), r: [2, 1.6], top: 37, slope: 0.5 },
 ];
+
+/** A rock of the clearing: its summit `top`, `peak` m off its middle, its sides down to a rim `foot` m high. */
+export interface Crag extends Block {
+  foot: number;
+  peak: readonly [east: number, south: number];
+}
+/**
+ * The clearing's rocks, off the run to the ship and its view. The clearing is a fight against four to six guards (the user,
+ * 2026-12-29): cover round its open ground, 5 to 9 m apart, off the ship's place, its ramp and its way in.
+ * Nobody gets on one (the user, 2026-12-31: "you can climb on a rock of the scenery and kill everyone without doing anything";
+ * "make them higher"; 1 to 2.25 m before). No height under the cliffs' 9 m stops who goes from wall to wall, so they are bounds to a
+ * body (Brush.sheer and slick, layout.ts): no hold, no wall-run, no way over. Shots and sight have their real shape. At
+ * 4.5 to 6 m a leap seldom meets the bound over their tops.
+ */
+export const CRAGS: readonly Crag[] = [
+  { at: inClearing(-5.5, -13.6), r: [2.2, 1.7], top: GROUND + 5.75, foot: 1.5, peak: [0.7, -0.4] },
+  { at: inClearing(-12.2, 9.7), r: [1.8, 1.4], top: GROUND + 4.75, foot: 1.25, peak: [-0.6, 0.3] },
+  { at: inClearing(-18, 7.5), r: [1.4, 1.5], top: GROUND + 5.25, foot: 2, peak: [-0.3, 0.6] },
+  { at: inClearing(9.3, 13.4), r: [1.9, 1.5], top: GROUND + 5, foot: 1.5, peak: [0.7, 0.4] },
+  { at: inClearing(14.8, 10.3), r: [2.3, 1.8], top: GROUND + 6, foot: 1.5, peak: [0.5, 0.7] },
+  { at: inClearing(7.6, -12.8), r: [1.4, 1.3], top: GROUND + 4.5, foot: 1.25, peak: [-0.4, -0.3] },
+  { at: inClearing(18.6, -5.6), r: [1.3, 1.5], top: GROUND + 4.75, foot: 1.75, peak: [0.4, -0.4] },
+  { at: inClearing(18.8, 6.2), r: [1.4, 1.4], top: GROUND + 5.5, foot: 1.5, peak: [0.5, 0.2] },
+  { at: inClearing(18.9, 0.6), r: [1.5, 2], top: GROUND + 4.5, foot: 1.25, peak: [0.1, 0.9] },
+  { at: inClearing(-17.9, -4.8), r: [1.8, 1.6], top: GROUND + 5.5, foot: 1.5, peak: [-0.7, -0.2] },
+  { at: inClearing(2.6, -11.8), r: [2, 1.6], top: GROUND + 5.25, foot: 1.25, peak: [0.7, -0.4] },
+  { at: inClearing(-2.4, 9.2), r: [1.8, 1.3], top: GROUND + 4.5, foot: 1.25, peak: [-0.6, 0.1] },
+  { at: inClearing(15.2, -11.5), r: [2.4, 2], top: GROUND + 5.75, foot: 1.5, peak: [0.6, -0.8] },
+  // Smaller blocks against two of them.
+  { at: inClearing(12.7, -12.7), r: [1.2, 1.1], top: GROUND + 2.75, foot: 1.25, peak: [0.2, -0.3] },
+  { at: inClearing(10.9, 14.6), r: [1.1, 1], top: GROUND + 2.5, foot: 1.25, peak: [0.2, 0.2] },
+];
+export const ROCKS: readonly Block[] = [...GORGE_ROCKS, ...CRAGS];
 
 /**
  * The fallen trunks: their middle, their underside's height there, the way they lie (radians from x to z), their length and

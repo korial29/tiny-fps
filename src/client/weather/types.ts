@@ -13,8 +13,8 @@ export interface WeatherPass {
   setup(map: (m: Float32Array) => void): void;
   /** The rain drawn from the next frame on, or none. */
   rain(budget: RainBudget | undefined): void;
-  /** Sets the scene's light and sky for the time `now` (s): a strike's flash, none when `still` (a picture). */
-  light(now: number, still: boolean): void;
+  /** Sets the scene's light and sky for the time `now` (s): a strike's flash, none when `still` (a picture); one ahead stands where `yaw` looks. */
+  light(now: number, still: boolean, yaw: number): void;
   /**
    * Blends the sunbeam and the rain over the frame, its view `vp` from `eye`, a pixel `px` radians wide; the array, the
    * program and the blending are its own after.

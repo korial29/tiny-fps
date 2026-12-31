@@ -112,8 +112,13 @@ export default {
     hope: free([-70, 1.9, 60], [110, 40, 60], 70),
     crest: free([112, 32.6, 60], [143, 38, 60], 80),
     slitnorth: free([105.5, 31.7, 36], [92, 29, 62], 85),
+    // A strike ahead of a player who looks at the hill (slot 12: 870 m off at 134.07 s): from the sand, from the
+    // sea with the barges running in, and a motion's start for the whole of that one.
+    ahead: { ...free([-8, 2.2, 60], [100, 24, 60], 75), clock: 134.09 },
+    aheadsea: { ...free([-86, 2.8, 51], [100, 34, 60], 70), landing: 200, clock: 134.09 },
+    aheadrun: { ...free([-86, 2.8, 51], [100, 34, 60], 70), landing: 120, sail: true, clock: 133 },
     // Out to sea from the beach as a near strike lights it, at its first stroke (weather/strikes.ts, slot 20:
-    // 800 m off at 223.52 s), just before it, and a motion's start for the whole of it.
+    // 520 m off at 223.52 s), just before it, and a motion's start for the whole of it.
     strike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.54 },
     prestrike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.4 },
     strikerun: { ...free([-6, 2.4, 60], [-60, 10, 65], 85), clock: 222.4 },

@@ -9,11 +9,17 @@ export const STRIKE = {
   spread: 7,
   /** The share of slots with a strike. */
   chance: 0.75,
-  /** Metres from the eye, nearest and farthest: most are far (the draw is squared from the far end). */
+  /** Metres from the eye, nearest and farthest, of one not ahead: most are far (the draw is squared from the far end). */
   near: 350,
   far: 3200,
-  /** Radians either side of straight out to sea (-x) it may stand at. */
-  arc: 1.9,
+  /**
+   * The share of them that stand ahead of the player (the user, 2026-12-31: "will we have thunder with the visible
+   * lightning? put some in front of the player's view"): their distances, near enough for the thunder to follow in 1.3
+   * to 3.8 s, and the radians either side of his look. The others stand anywhere round him.
+   */
+  ahead: 0.6,
+  close: [450, 1300],
+  aside: 0.45,
   /** Seconds from the first stroke to the second, and of the light's decay after each: two pulses at most, no strobe. */
   again: 0.38,
   decay: 0.13,

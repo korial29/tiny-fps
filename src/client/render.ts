@@ -318,7 +318,7 @@ export const createRenderer = (
       if (!S.posing && !S.trying) {
         wild.live(dt);
       }
-      weather.light(now, S.posing);
+      weather.light(now, S.posing || S.trying, yaw);
       const sunny = shadows.draw(vp, eye, yaw, sunM, pk, maps, first);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
       gl.viewport(0, 0, w, h);

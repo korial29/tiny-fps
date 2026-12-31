@@ -251,6 +251,6 @@ export interface Renderer {
    */
   fauna(budget: FaunaBudget | undefined): Promise<Fauna | undefined>;
   /** How much of the map's rain is drawn, by the Details option (render/weather.ts), or none: nothing on a map without a storm. */
-  rain(budget: RainBudget | undefined): Promise<void>;
+  rain(budget: RainBudget | undefined): void;
   destroy(): void;
 }

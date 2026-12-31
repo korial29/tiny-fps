@@ -100,7 +100,7 @@ describe('its lightning', () => {
     const sent = new Map<string, number[]>();
     const uni = ((_: string, name: string, v: Float32Array) => sent.set(name, [...v])) as never;
     const light = createLight(LANDING, uni);
-    light.set(0, true);
+    light.set(0, true, 0);
     const calm = sent.get('H')!;
     for (let id = 0; id < 300; id++) {
       const s = strikeOf(id);
@@ -110,12 +110,12 @@ describe('its lightning', () => {
       expect(lit(s, s.at - 0.01)).toBe(0);
       expect(lit(s, s.at + 4)).toBeLessThan(0.003);
       for (let t = 0; t < 1.5; t += 0.05) {
-        light.set(s.at + t, false);
+        light.set(s.at + t, false, 0);
         sent
           .get('H')!
           .forEach((v, i) => expect(v).toBeLessThanOrEqual(calm[i] * (1 + FLASH.ambient) + 1e-5));
       }
-      light.set(s.at + 0.05, true);
+      light.set(s.at + 0.05, true, 0);
       expect(sent.get('H')).toEqual(calm);
     }
   });

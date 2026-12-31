@@ -400,6 +400,26 @@ on the ground. A line under the score says what to do and fills with the hold.
 The score bar (`src/client/hud/scorebar/landing.ts`) gives each team its part, ATTACK or DEFEND,
 round the clock, and under them the way to the hill: a chip per bunker, then the summit's.
 
+## The storm (the user, 2026-12-31)
+
+"Rain and thunder, a storm, and undulation of the sea with raindrop impacts", then "a ray of sun through the clouds on the
+bunkers' side, to give a note of hope and point at the objective". Drawn only: the water, its height and every rule stay as they were.
+`src/client/weather/` is a lazy chunk that `landfall/scenery.ts` asks for on this map alone; `storm.ts` says what the map's
+Decor takes from it, `data.ts` holds every number.
+
+- **Light and sky** (`AIR`, `glsl.ts`). A grey sun, sky and haze in place of the map's (`Decor.air`), a moving overcast. No light shafts here (`hasShafts()`).
+- **The sunbeam** (`BEAM`, `beam.ts`). A gap 125 m over the hill inland, still in the world, three slanting rays to the crest between
+  the bunkers and the command post, and a warm wash on the hill's top. The rays go out as the eye comes near them. Every level of Details has it.
+- **The swell** (`SWELL`, `swell.ts`). Four crossing waves, in the sheet's vertices (`Decor.swell`, VERT's `//CROWD`) and its pixels. In the
+  lanes -0.5 to +0.16 m, under a barge's deck (0.3 m); -0.95 to +1.05 m out past them; none at the waterline, nor round an eye at the
+  water's level. The sheet has lines of its own offshore (`sheet.ts`). Its first pass writes the depth (`render/blend.ts`), or the waves behind add up at the horizon.
+- **The rain** (`DROPS`, `SPLASH`, `pass.ts`). Streaks in three boxes that repeat through the world, and splashes round the eye, two programs
+  without a stored vertex. A map of the roofs, drawn once from above, keeps both out of the bunkers and says what is wet. Details: none at Low, half at Medium.
+- **The lightning** (`strikes.ts`, `light.ts`). The clock alone tells each strike, so the thunder (`sfx/`) agrees with the picture. For the
+  photosensitive the scene gains half its ambient at most, in two soft pulses, and the screen never goes white.
+
+Shots: `npm run shots -- --target beachhead --cams sea,card,hope,rings,surf,swim,shelter,strike --pixel`, and `--target downpour` for men and barges in it.
+
 ## Bots
 
 Attackers move from cover to cover, wait out the gun's bursts, avoid marked shell spots, push the

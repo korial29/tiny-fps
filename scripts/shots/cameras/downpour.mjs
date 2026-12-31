@@ -26,8 +26,26 @@ export default {
     offing: { ...free([-150, 9, 30], [-60, 0, 62], 60), landing: 150 },
     hull: { ...free([-60, 2.2, 50], [-53, 0.6, 60], 65), landing: 250 },
     // Motion (--frames): over the stern of the middle lane's barge, down on its deck, and its first rider's own
-    // eyes on the hill, both carried with it as it runs in from 150 ticks, the bow at x -71.5 then.
-    aboard: { ...free([-80.5, 4.2, 62], [-73, 0.4, 60], 70), landing: 150, sail: true, ride: [1, 0] },
-    inbound: { ...free([-74, 1.95, 59.2], [100, 22, 60], 75), landing: 150, sail: true, ride: [1, 0] },
+    // eyes on the hill, both carried with it as it runs in from 150 ticks, the bow at x -71.5 then;
+    // `inboundlit` as a strike lights it (weather/strikes.ts, slot 20: 223.52 s).
+    aboard: {
+      ...free([-80.5, 4.2, 62], [-73, 0.4, 60], 70),
+      landing: 150,
+      sail: true,
+      ride: [1, 0],
+    },
+    inboundlit: {
+      ...free([-74, 1.95, 59.2], [100, 22, 60], 75),
+      landing: 150,
+      sail: true,
+      ride: [1, 0],
+      clock: 222.5,
+    },
+    inbound: {
+      ...free([-74, 1.95, 59.2], [100, 22, 60], 75),
+      landing: 150,
+      sail: true,
+      ride: [1, 0],
+    },
   },
 };

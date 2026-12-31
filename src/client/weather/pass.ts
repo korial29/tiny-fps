@@ -102,13 +102,13 @@ export const weatherOf =
         budget = b;
         told = false;
       },
-      light(now, still) {
+      light(now, still, yaw) {
         if (!told) {
           uni('uniform1i', 'Hm', UNIT);
           uni('uniform1f', 'Rd', budget ? 1 : 0);
           told = true;
         }
-        light.set(now, still);
+        light.set(now, still, yaw);
       },
       draw(vp, eye, px, now) {
         drawBuffers(gl, target.layers, false);

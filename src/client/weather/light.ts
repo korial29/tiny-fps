@@ -4,7 +4,7 @@ import type { WorldDef } from '../../shared/world';
 import type { Programs } from '../render/programs';
 import { daylight, fogOf } from '../render/scene';
 import { FLASH, STRIKE } from './data';
-import { flashOf, strikeOf } from './strikes';
+import { flashOf, placed, strikeOf, unplace } from './strikes';
 import type { Strike } from './strikes';
 
 /** How much the strike `s` lights the scene at `now` (s), 0 to 1: a near one whole, a far one a share. */
@@ -19,14 +19,27 @@ export const createLight = (def: WorldDef, uni: Programs['uni']) => {
   let slot = NaN;
   let strike: Strike | undefined;
   let last = NaN;
+  /** The clock last time, and whether the slot's strike has its place yet. */
+  let then = -Infinity;
+  let stands = false;
   return {
     /** On a restored context, or the first frame: everything is sent again. */
     reset: () => void (last = NaN),
-    set: (now: number, still: boolean) => {
+    /** The light at `now` (s), the player looking along `yaw`; `still`: a picture's frame, no strike's. */
+    set: (now: number, still: boolean, yaw: number) => {
       const id = Math.floor(now / STRIKE.slot);
-      if (id !== slot) {
+      if (now < then) {
+        unplace();
+      }
+      if (id !== slot || now < then) {
         slot = id;
         strike = strikeOf(id);
+        stands = false;
+      }
+      then = now;
+      if (strike && !stands && !still && now >= strike.at) {
+        strike = placed(strike, [-Math.sin(yaw), -Math.cos(yaw)]);
+        stands = true;
       }
       const a = still ? 0 : lit(strike, now);
       // Its tail, too faint to see, ends the sending.

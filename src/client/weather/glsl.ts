@@ -58,7 +58,7 @@ const OVERCAST = `#ifdef BEACH
 float a=fb(q*.6+v),b=fb(q*vec2(1.5,1.9)+a*2.2+v*1.7),t=.45*a+.55*b;
 vec3 cl=mix(${vec(CLOUDS.dark)},${vec(CLOUDS.pale)},smoothstep(.28,.74,t));
 if(d.y>.05){vec2 g=E.xz+d.xz/d.y*(${glf(BEAM.high)}-E.y)-vec2(${pair(GAP)});float r=length(g)/${glf(BEAM.gap)};
-if(r<2.2){r+=(fb(g*.028+vec2(T*.012,5.))-.47)*3.4+(vn(g*.11)-.5)*.35;cl+=${vec(BEAM.rim)}*smoothstep(1.9,.8,r)*(.4+t);cl=mix(cl,${vec(BEAM.sky)},smoothstep(.75,-.1,r)*.9*${BREATH});}}
+if(r<2.2){r+=(fb(g*.028+vec2(T*.012,5.))-.47)*3.4+(vn(g*.11)-.5)*.35;cl+=${vec(BEAM.rim)}*smoothstep(1.9,.8,r)*(.4+t);cl=mix(cl,${vec(BEAM.sky)},smoothstep(.95,-.3,r)*.9*${BREATH});}}
 float az=atan(d.z,-d.x),sh=smoothstep(.45,.8,vn(vec2(az*3.5+T*.006,1.)))*smoothstep(.34,.02,y);
 cl=mix(cl,H[4]*(1.-.3*sh),max(exp(-y*11.),.55*sh));
 if(Lg.z>0.){float al=max(dot(normalize(d.xz+1e-5),Lg.xy),0.);cl+=${vec(CLOUDS.glow)}*Lg.z*(.14+.85*pow(al,5.)*smoothstep(.95,.05,y))*(.35+1.1*t);}

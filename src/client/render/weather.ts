@@ -33,8 +33,8 @@ export const createWeather = (
         P.uni('uniformMatrix4fv', 'm', false, m);
         G.map(m, over, true);
       }),
-    rain: async (budget: RainBudget | undefined) => pass?.rain(budget),
-    light: (now: number, still: boolean) => pass?.light(now, still),
+    rain: (budget: RainBudget | undefined) => pass?.rain(budget),
+    light: (now: number, still: boolean, yaw: number) => pass?.light(now, still, yaw),
     /** Draws what is in its air; true when it left its own array and program bound. */
     draw: (vp: Float32Array, eye: Vec3, px: number, now: number) => {
       pass?.draw(vp, eye, px, now);

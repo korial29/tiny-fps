@@ -14,7 +14,7 @@ export const inHand = (p: PlayerState, i: Input, kit: Kit): number => {
   const own = kit.hunter || ninja;
   // The hands: 0 the gun (the Hunter's harpoon), 1 the katana (his blades), 2 the rail gun (his
   // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun (his wrist laser),
-  // 6 the rocket launcher, -1 the fists.
+  // 6 the rocket launcher (the ninja's crossbow), -1 the fists.
   const has = [
     p.ammo >= 0,
     !!p.blade,

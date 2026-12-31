@@ -1,6 +1,7 @@
 // What a rank gives a class (data.ts): its weapons, loaded as a rack gave them, its health and its
 // armour at a spawn. spawn() (physics/state.ts) arms every spawn with grant(), with the kit of the
 // player's class at his rank (kitOf(), kit.ts), so the host and the predictor arm alike.
+import { CROSSBOW_MAG } from '../crossbow/constants';
 import { AMMO_MAX, GUN_MAG, NADE_MAX } from '../constants/guns';
 import { ARMOR_MAX, SUPER_ARMOR } from '../constants/health';
 import { FLAK_LOAD } from '../flak/constants';
@@ -49,6 +50,7 @@ const ARMS: Arms = {
     bombs: (p, k) => ([p.rifle, p.clip, p.nades] = [k.rifle, k.clip, SMOKES]),
     // The kusarigama ready: its wait (`rail`) at 0.
     kusarigama: (p, k) => ([p.rail, p.cap] = [0, k.cap]),
+    crossbow: (p, k) => ([p.rockets, p.tubes] = [k.rocket || -1, k.rocket ? CROSSBOW_MAG : 0]),
   },
   hunter: {
     blades: p => (p.blade = true),
@@ -89,6 +91,7 @@ const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = 
       ['rifle', k.rifle],
       ['nades', SMOKES],
     ],
+    crossbow: k => [['rockets', k.rocket || -1]],
   },
   hunter: {
     pistol: () => [['side', AMMO_MAX]],

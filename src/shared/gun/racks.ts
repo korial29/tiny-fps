@@ -2,6 +2,7 @@
 // racks fill the weapons on arrival, and nothing is ever carried past the class's kit. Moved out
 // of gun.ts as it was (a pure move). No DOM, no Node API.
 import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE, NADE_MAX, RACK_R } from '../constants/guns';
+import { CROSSBOW_MAG } from '../crossbow/constants';
 import { FLAK_LOAD } from '../flak/constants';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
@@ -32,7 +33,8 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
   // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
   // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his kusarigama and the laser rifle rack his bombs and smoke bombs (ninja/constants.ts).
+  // gun rack his kusarigama, the laser rifle rack his bombs and smoke bombs (ninja/constants.ts) and
+  // the rocket launcher rack his crossbow (the user, 2026-12-31; crossbow/).
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
   // A projectile kind of the ninja's (a bomb's NADE the lowest: a shot's strength stays under it) is
@@ -110,6 +112,10 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   const inRocket = near('rocket');
   if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
     p.rockets = kit.rocket;
+    if (ninja) {
+      // His crossbow comes with its magazine full.
+      p.tubes = CROSSBOW_MAG;
+    }
   }
   // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
   if (armed && kit.hunter && inRocket && !p.inRocket) {
@@ -130,7 +136,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
     ? Math.min(p.shells ?? 0, p.flak < 0 ? 0 : (kit.laserRockets ?? 0))
     : Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
   p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
-  p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ROCKET_TUBES);
+  p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ninja ? CROSSBOW_MAG : ROCKET_TUBES);
   [p.mag, p.cap, p.clip] = [
     Math.min(p.mag ?? 0, kit.mag),
     Math.min(p.cap ?? 0, kit.cap),

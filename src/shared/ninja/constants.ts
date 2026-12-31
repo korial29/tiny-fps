@@ -8,8 +8,17 @@
 // - the laser rifle rack: explosive bombs (the user, 2026-12-04, in place of the kunai), in the
 //   rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and smoke bombs in its grenades (`nades`, `lob`)
 //   on G. Both fly as grenades (Ball.power NADE), the smoke bomb with Ball.smoke.
+// - the rocket launcher rack: the repeating crossbow (the user, 2026-12-31; crossbow/), in the rocket
+//   launcher's (`rockets`, `tubes`, `rocketed`, KEY.BLADE with KEY.RAIL).
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a
 // grenade's flag on the wire). No DOM, no Node API.
+import {
+  CROSSBOW_HP,
+  CROSSBOW_R,
+  CROSSBOW_RANGE,
+  CROSSBOW_SPEED,
+  QUARREL,
+} from '../crossbow/constants';
 
 /** Ball.power of a shuriken. */
 export const SHURIKEN = 11;
@@ -35,7 +44,8 @@ export const chainKind = (power: number | undefined): boolean =>
 
 /** Whether the flight's power names one of the ninja's projectiles. */
 export const ninjaKind = (power: number | undefined): boolean =>
-  power !== undefined && ((power >= SHURIKEN && power <= ARROW_FULL) || chainKind(power));
+  power !== undefined &&
+  ((power >= SHURIKEN && power <= ARROW_FULL) || chainKind(power) || power === QUARREL);
 
 /**
  * The shuriken: SHURIKEN_MAX carried, SHURIKEN_HAND in the hand at a time (a reload takes the next
@@ -205,6 +215,7 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
   [HOOKED]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [HOOK_BACK]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [HOOK_FAST]: [HOOK_OUT, 0.15, HOOK_RANGE],
+  [QUARREL]: [CROSSBOW_SPEED, CROSSBOW_R, CROSSBOW_RANGE],
 };
 
 /**
@@ -213,4 +224,10 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
  * 2026-12-24, but for the arrows: the ninjas were too strong.
  */
 export const hpOf = (power: number): number =>
-  power === SHURIKEN ? SHURIKEN_HP : power === HOOK ? HOOK_HP : ARROW_HP[power - ARROW];
+  power === SHURIKEN
+    ? SHURIKEN_HP
+    : power === HOOK
+      ? HOOK_HP
+      : power === QUARREL
+        ? CROSSBOW_HP
+        : ARROW_HP[power - ARROW];

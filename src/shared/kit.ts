@@ -1,6 +1,7 @@
 // The classes (the user, 2026-11-12): the marine and the ninja on the city's maps, the astronaut on
 // the moon's (a map with `helmets`), the xeno on both (the user, 2026-11-15). A kit is what a class changes in move() and step(): the host and
 // the predictor take it from the player's `role` and the map, so both run the same numbers.
+import { CROSSBOW_MAX } from './crossbow/constants';
 import type { CeilingMoves } from './physics/control';
 import {
   AMMO_MAX,
@@ -179,7 +180,8 @@ const MARINE: Kit = {
  * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
  * him his own (the user, 2026-11-30; ninja/constants.ts), in their fields: the yumi's arrows in the
  * gun's (`ammo`, one nocked in `mag`), the kusarigama in the rail gun's (`cap` 1 when ready, `rail` the wait),
- * the bombs in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's. Only drawing the
+ * the bombs in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's, the crossbow in
+ * the rocket launcher's (`rockets`, `tubes`). Only drawing the
  * bow slows him (`slow`).
  */
 const NINJA: Kit = {
@@ -194,6 +196,8 @@ const NINJA: Kit = {
   ammo: ARROWS,
   rail: HOOK_COOL,
   rifle: BOMBS,
+  // His crossbow's bolts, in the rocket launcher's fields (crossbow/).
+  rocket: CROSSBOW_MAX,
   cool: GUN_COOLDOWN,
   rifleCool: RIFLE_COOL,
   mag: 1,

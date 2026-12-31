@@ -2,7 +2,7 @@
 // whatever breaks it off, joints a man has, and the halberd by him once he is down.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
-import { SCENE_TICKS } from '../../shared/caves/data';
+import { BLAST, SCENE_TICKS } from '../../shared/caves/data';
 import { ATTACK } from '../../shared/halberd';
 import { ATTACKS } from '../../shared/halberd/data';
 import { STILL } from '../../shared/physics';
@@ -105,7 +105,7 @@ describe('the guards bar his way', () => {
     const book = new Map<number, Runner>();
     const last = new Map<number, Vec3[]>();
     const bad = new Set<string>();
-    const n = Math.round((SCENE_TICKS.threat / TICK_HZ) * 60);
+    const n = Math.round(((SCENE_TICKS.threat - BLAST) / TICK_HZ) * 60);
     let most = 0;
     let low = 0;
     for (let i = 0; i <= n; i++) {

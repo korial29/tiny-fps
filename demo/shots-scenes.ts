@@ -2,6 +2,7 @@
 // have it (src/client/caves/cast/). A tree from before them shows the place alone.
 import type * as Cast from '../src/client/caves/cast';
 import type * as Host from '../src/client/caves/cast/host';
+import type * as Rock from '../src/client/caves/rockfall/clock';
 import type { Act, View } from '../src/client/caves/cast/types';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
@@ -17,6 +18,9 @@ const [cast] = Object.values(
 const [host] = Object.values(
   import.meta.glob<typeof Host>('../src/client/caves/cast/host.ts', { eager: true }),
 );
+const [rock] = Object.values(
+  import.meta.glob<typeof Rock>('../src/client/caves/rockfall/clock.ts', { eager: true }),
+);
 /** Who boards in his place: no fighter of the page's. */
 const HIS = -41;
 let on: { kind: string; t: number; act: Act | undefined } | undefined;
@@ -24,10 +28,14 @@ let on: { kind: string; t: number; act: Act | undefined } | undefined;
 /** The scene of `cam` at `elapsed` seconds after the reset: what draws its actors, and its own view. */
 export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => {
   const scene = cam.scene && world.def.caves?.scenes.find(s => s.kind === cam.scene!.kind);
+  rock?.tellRock(cam.fell && Infinity);
   if (!scene || !cast) {
     return undefined;
   }
   const t = elapsed + (cam.scene!.from ?? 0);
+  if (scene.seals) {
+    rock?.tellRock(t);
+  }
   const { act } = (on =
     on?.kind === scene.kind && t >= on.t
       ? { ...on, t }

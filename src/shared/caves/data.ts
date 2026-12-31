@@ -151,7 +151,7 @@ export const TAKEN = {
 } as const;
 
 /** Ticks at the start of `threat` in which the rock comes down behind him (rockfall.ts; the user, 2026-12-31), before the guards' part. */
-export const BLAST = 1.8 * TICK_HZ;
+export const BLAST = 2.2 * TICK_HZ;
 /**
  * Ticks each scene lasts, and those at the start of a cinematic when a key does not skip it yet: he was fighting.
  * `latched` goes on until the risen man is up.

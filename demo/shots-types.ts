@@ -185,6 +185,8 @@ export type Fly = {
     man?: boolean;
     play?: { aim: [number, number, number][]; burst: [number, number] };
   };
+  /** The rock that shuts the caves' gorge lies there already (src/client/caves/rockfall/); in the scene `threat` it falls. */
+  fell?: true;
   /** The caves' ship called `from` seconds before the reset (0 when absent): it lands (src/client/caves/ship/arrival.ts). The eye runs to `run` at 9 m/s, a marine's sprint. */
   called?: { from?: number; run?: Vec3 };
   /** The own class's racks, as a match tells them (CtfScene.rackSet): whose ship waits in the caves' clearing. The standard ones when absent. */

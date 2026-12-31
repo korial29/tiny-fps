@@ -2,7 +2,7 @@
 // The guards of `threat` as drawn (docs/CAVES.md "Scenes"): the room's own bodies, on their places from before it to after it,
 // whom they look at, and what its shots have in them.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GUARD, SCENE_TICKS } from '../../../shared/caves/data';
+import { BLAST, GUARD, SCENE_TICKS } from '../../../shared/caves/data';
 import { CAVES } from '../../../shared/caves/level';
 import type { CavesWire } from '../../../shared/caves/state';
 import { TICK_HZ } from '../../../shared/constants/core';
@@ -30,7 +30,8 @@ import { PLACES, createThreat, seenAt, standIns, threaten } from './threat';
 import { CLOSE_UP, FACED } from './threat.data';
 
 const DT = 1 / 60;
-const END = SCENE_TICKS.threat / TICK_HZ;
+/** The guards' own part, without the blast before it (blast.test.ts). */
+const END = (SCENE_TICKS.threat - BLAST) / TICK_HZ;
 
 describe('the guards who bar his way', () => {
   beforeAll(async () => {
@@ -132,8 +133,8 @@ describe('the scene on the page', () => {
       expect(fr.visible).toBe(men);
       const v: number[] = [];
       stage.draw({ v, pieces: [], eye: fr.pov, dt: DT, others: men } as never);
-      // No doubles.
-      expect(v).toHaveLength(0);
+      // No doubles: nothing but the rockfall's dust, on the painted layer.
+      expect(v.filter((c, i) => i % 10 === 8 && c !== -2)).toHaveLength(0);
       arms.animate(book, men, DT, world, undefined, [], undefined, looks);
       return ids.map(id => {
         const r = book.get(id)!;

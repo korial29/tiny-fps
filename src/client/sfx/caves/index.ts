@@ -111,7 +111,13 @@ export const createDen = (
           }
         }
       }
-      const { said } = part;
+      const { far, said } = part;
+      if (far && far.at > on.t && far.at <= now.t && now.t - far.at < LATE) {
+        const stop = audio.play(far.id, far.from);
+        if (stop) {
+          on.stops.push(stop);
+        }
+      }
       if (said && said.at > on.t && said.at <= now.t && now.t - said.at < LATE) {
         const [x, y, z] = part.at(said.who, now.t);
         const at: Vec3 = [x, y + said.tall, z];

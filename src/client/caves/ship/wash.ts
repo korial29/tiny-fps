@@ -99,7 +99,14 @@ const grainsOf = (n: number): Grain[] => {
 const GRAINS = grainsOf(DUST.grains * 23);
 
 /** One grain: a sliver from `p` back along (x, y, z), `w` wide, its face to the eye. */
-const sliver = (out: Out, p: Vec3, back: Vec3, w: number, eye: Vec3, [r, g, b]: Vec3): void => {
+export const sliver = (
+  out: Out,
+  p: Vec3,
+  back: Vec3,
+  w: number,
+  eye: Vec3,
+  [r, g, b]: Vec3,
+): void => {
   const [ex, ey, ez] = [eye[0] - p[0], eye[1] - p[1], eye[2] - p[2]];
   const [bx, by, bz] = back;
   let [sx, sy, sz] = [by * ez - bz * ey, bz * ex - bx * ez, bx * ey - by * ex];

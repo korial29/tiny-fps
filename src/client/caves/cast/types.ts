@@ -16,7 +16,7 @@ export interface Show {
   dt: number;
   /** Who else the frame draws, the room's own. */
   others?: readonly PlayerState[];
-  tracer?: Pick<Tracer, 'flash' | 'streak' | 'burst'>;
+  tracer?: Pick<Tracer, 'flash' | 'streak' | 'burst' | 'rockets'>;
 }
 
 /** Where a cinematic is seen from: the look in radians, `fov` in degrees over the page's. */

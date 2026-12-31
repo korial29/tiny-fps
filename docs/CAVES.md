@@ -181,9 +181,29 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 137 --fps 15 --warmup 1`
+- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
   (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
+
+## The rockfall (the user, 2026-12-31)
+
+"An explosion that causes a rockfall at the way out of the plain, behind the player, so that it is more coherent to stay in the
+arena and fight the boss." As he comes out of the gorge and `threat` starts, the rock falls under the bridge and shuts the way he came by.
+
+- What stops him: `src/shared/caves/rockfall.ts`, four boxes from cliff to cliff, a step each (`TIERS`), `Brush.falls`: off
+  the grid as built, so the light, the brood's mesh and the gorge are as before. `settle()` in `land.ts` puts them in from `CavesWire.fell` on, on the host and in the
+  prediction alike. They are `sheer`: no class climbs them, holds to them, runs along them or hooks on.
+- `SceneDef.seals` on `threat` sets `fell` on the scene's first tick (`bury()` in `room/caves.ts`), so a skipped scene needs nothing
+  more; it stays over his deaths, till a new match. The scene stops him past x 69.5, over 4 m clear of it, however fast he comes, and its zone goes to the
+  sky for who swings over. What of the brood was after him is gone with it. `fell` is the top bit of the wire's first byte.
+- A death puts him at (66.6, 53), before it, facing the plain, the nearest guard 19 m off, out of the arena: they stay on their places until he comes in or hits one.
+- As it is seen: `src/client/caves/rockfall/`. `heap.ts` lays some 380 hewn stones (`block.ts`), slabs of 3 m to chips, on a
+  front of earth (`FRONT`), the same on every page; one mesh in the map's own rock, made as the level loads. `fall.ts` has each thrown out of the bridge,
+  land, hop and roll to that very place; still, all is one draw. `dust.ts` has the charges' fire and the dust, by the rocket's puffs.
+  Nothing is drawn before the blast. `clock.ts` is told the moment by the stage.
+- Timed by its sound (`sfx/caves/rockfall/data.ts`): the first slab lands at `ROCKS`, the others on its big stones (`SLABS`), all is down at `BURIED`.
+- Its shot (`cast/blast.data.ts`): from the clearing, he turns to the blast and ducks before the bridge.
+  `npm run shots -- --target caves-scenes --pixel --cams threat,rockfall --frames 130 --fps 30 --warmup 1`; what it leaves: `--cams shut,shut-back,shut-near`.
 
 ## The way out (the user, 2026-12-29)
 
@@ -197,8 +217,8 @@ As built:
   faction's mentor, or for the Terrans the pilot of the ship that comes for him, on the radio's screen, his words beside it (`src/client/caves/call.ts`; words, face and voice are the
   page's, `TinyFpsOptions.call`, from `demo/conquest/caves/call.ts`, whose `CALL_VOICE` waits for the clips).
 - The Dictator's guards bar his way (the user, 2026-12-29: "guards of the Dictator come to kill us, a cinematic, and a guard
-  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (9.1 s, any
-  key skips it; `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
+  threatens us"; then "we fight them, then the ship"). As he comes out from under the bridge of rock the scene `threat` plays (11.3 s, any
+  key skips it; `cast/blast.ts`): the rock falls behind him ("The rockfall" below, 2.2 s), then the guards' part (9.1 s, `cast/threat.ts`). All six stand in the plain before he sees them, and stay there (the user, 2026-12-30: "they are not there
   when we arrive, they appear all at once in the cinematic"; "the boss must stay at the same place in the middle"). The room's own bodies
   play it, nobody else is drawn: `guards/stage.ts` gives each the part he plays (`Act.direct`), at rest till the scene
   (`createRest`: halberds on the shoulder or the ground, blades out), then coming on guard one after the other
@@ -206,7 +226,7 @@ As built:
   their chief's face to the end of his line (`CLOSE_UP`, 3.4 s, to `FACED`, 7.8 s); the player from behind the chief (`BEHIND`). They are their chief and his
   five men ("The chief" below), an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
-  (`lost.ts`). A death brings him back on the gorge's last way south, out of their sight (`SceneDef.back`) and them all back, without the scene.
+  (`lost.ts`). A death brings him back in the clearing, before the fallen rock (`SceneDef.back`; until 2026-12-31 on the gorge's last way south), and them all back, without the scene.
 - No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
   for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down

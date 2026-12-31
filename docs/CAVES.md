@@ -199,7 +199,8 @@ arena and fight the boss." As he comes out of the gorge and `threat` starts, the
 - A death puts him at (66.6, 53), before it, facing the plain, the nearest guard 19 m off, out of the arena: they stay on their places until he comes in or hits one.
 - As it is seen: `src/client/caves/rockfall/`. `heap.ts` lays some 380 hewn stones (`block.ts`), slabs of 3 m to chips, on a
   front of earth (`FRONT`), the same on every page; one mesh in the map's own rock, made as the level loads. `fall.ts` has each thrown out of the bridge,
-  land, hop and roll to that very place; still, all is one draw. `dust.ts` has the charges' fire and the dust, by the rocket's puffs.
+  land, hop and roll to that very place; still, all is one draw. `dust.ts` has the charges' fire and dark smoke, by the rocket's puffs, and
+  the dust, in fine grains as the ship's wind has it (`ship/wash.ts`): gone about 4 s into the scene.
   Nothing is drawn before the blast. `clock.ts` is told the moment by the stage.
 - Timed by its sound (`sfx/caves/rockfall/data.ts`): the first slab lands at `ROCKS`, the others on its big stones (`SLABS`), all is down at `BURIED`.
 - Its shot (`cast/blast.data.ts`): from the clearing, he turns to the blast and ducks before the bridge.

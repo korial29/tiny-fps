@@ -15,7 +15,7 @@ export const SEEN = {
   grip: [0.34, -0.36, 0.3],
   blade: [-0.1, 0.9, 0.4],
   pole: [0.6, -1, -0.5],
-  held: [-0.95, 0.15, 0.35],
+  held: [-0.6, 0.1, 0.8],
   /** The left wrist, the elbow's side, the way the shield faces. */
   wrist: [-0.06, -0.24, 0.36],
   elbow: [-1, -0.5, 0.1],
@@ -44,6 +44,9 @@ const laid = (from: Pose, o: Vec3, [r, u, f]: Vec3[], P: typeof SEEN | typeof OW
     unit(way(P.blade)),
     unit(way(P.pole)),
     unit(way(P.held)),
+    // The hilt straight across the fingers, as gladius/sword.ts seats it (its SEAT).
+    [0.077, 0.027],
+    [0, 1],
   );
   const s = solve(q);
   const pole = unit(way(P.elbow));

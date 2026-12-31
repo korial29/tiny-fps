@@ -4,6 +4,7 @@ import { gladiusPose, ownGladiusPose } from './shots-gladius-pose';
 import type * as Bracelet from '../src/client/gladius/bracelet';
 import type * as Shield from '../src/client/gladius/shield';
 import type * as Sword from '../src/client/gladius/sword';
+import type * as Data from '../src/client/gladius/data';
 import { COVER } from '../src/client/armor/regions/types';
 import { rankedOf } from '../src/client/armor/rank/pieces';
 import { JOINT as J, solve } from '../src/client/rig';
@@ -23,9 +24,13 @@ const { raisedShield } = had(
   import.meta.glob<typeof Shield>('../src/client/gladius/shield.ts', { eager: true }),
 );
 
+const { SEAT = { curl: 0.72 } } = had(
+  import.meta.glob<typeof Data>('../src/client/gladius/data.ts', { eager: true }),
+);
+
 type Lod = 0 | 1 | 2;
 /** How closed his hands are: the left a loose fist, the right round the grip. */
-const CURLS: [number, number] = [0.8, 1];
+const CURLS: [number, number] = [0.8, SEAT.curl];
 
 /** What the camera shows, `away` metres off (0: his own eyes): [the blade, the shield], and whether the forearm wears a plate. */
 const arms = (
@@ -38,7 +43,7 @@ const arms = (
   const lod: Lod = away < 5 ? 2 : away < 10 ? 1 : 0;
   const cover = rankedOf(rank)?.cover ?? COVER.ALL;
   const over = armour && cover & COVER.ARMS ? 'plate' : 'sleeve';
-  heldGladius?.(out, s.pos[J.HAND_R], s.rot[J.HAND_R], lod, blade);
+  heldGladius?.(out, s.pos[J.HAND_R], s.rot[J.HAND_R], lod, blade, away);
   wornBracelet?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over);
   raisedShield?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over, shield, away);
 };

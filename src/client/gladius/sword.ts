@@ -1,148 +1,127 @@
-// The marine's gladius: a hilt of dark metal for one hand and, out of its guard, a blade of blue light. Model space as the
-// katana's (katana/blade.ts): the middle of the fist at the origin, x across the blade's faces, y toward an edge, the point
-// toward -z. Pure functions of how far it is deployed. No DOM.
-import { axes } from '../katana/sword';
-import { grip } from '../gun/reload';
-import { SHINE, place, unit } from '../mesh';
+// The marine's sword of light: a hilt of dark metal for one hand and, out of its guard, a sabre's blade of blue light. Model space:
+// the middle of the fist at the origin, x across the blade's faces, y toward its edge, the point toward -z. Pure functions of how
+// far it is deployed. No DOM.
+import { SHINE, add, place } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { turn } from '../rig';
 import type { Quat } from '../rig';
 import { once } from '../shape/cache';
 import type { Lod } from '../shape/cache';
 import { grid } from '../shape/grid';
+import { lerp } from '../shape/vec';
 import type { Out } from '../verts';
-import { BLADE, HILT, LENS, METAL, PLATE, RUBBER, WORN } from './data';
-import { bevelled, turned } from './parts';
+import { BLADE, GRIP, LIGHT, METAL, PLATE, PLATES, RUBBER, SEAT, STRIPS, WORN } from './data';
+import { plate, turned } from './parts';
 import type { Row } from './parts';
 
-const SIDES = [8, 16, 24];
+const SIDES = [8, 12, 20];
 
 /** The hilt at a level of detail: it carries no light. */
 export const hilt = (lod: Lod): number[] =>
   once(`gladius hilt ${lod}`, () => {
     const out: number[] = [];
-    const n = SIDES[lod];
-    const G = HILT.grip;
-    const steps = lod ? G.ribs * (lod > 1 ? 6 : 4) : 4;
+    const G = GRIP;
+    const steps = lod ? G.grooves * 4 : 1;
     turned(
       out,
       Array.from({ length: steps + 1 }, (_, i): Row => {
         const t = i / steps;
-        // Ribs with flat crowns: the groove is narrow.
-        const groove = lod ? G.groove * Math.cos(Math.PI * G.ribs * t) ** 6 : 0;
-        const k = 1 + G.full * Math.sin(Math.PI * t);
-        return [G.from + (G.to - G.from) * t, G.a * k - groove, G.b * k - groove];
+        // Flat between the grooves: each is narrow.
+        const cut = lod ? G.deep * Math.cos(Math.PI * G.grooves * t) ** 4 : 0;
+        return [lerp(G.from, G.to, t), G.a - cut, G.b - cut];
       }),
-      n,
+      SIDES[lod],
       RUBBER,
       -1,
+      G.square,
     );
-    const shut = ([f]: Row): Row => [f, 0, 0];
-    const closed = (rows: readonly Row[]): Row[] => [shut(rows[0]), ...rows, shut(rows.at(-1)!)];
-    const e = HILT.square;
-    // The bevels catch the light: paler than the faces.
-    const steel = (i: number) => (i === 1 || i === 3 ? WORN : PLATE);
-    bevelled(out, closed(HILT.guard), n, steel, SHINE, e);
-    if (lod) {
-      const [f0, f1, up] = HILT.band;
-      const [, , [, a, b]] = HILT.guard;
-      const band: Row[] = [
-        [f0, a, b],
-        [f0, a + up, b + up],
-        [f1, a + up, b + up],
-        [f1, a, b],
-      ];
-      bevelled(out, band, n, () => METAL, SHINE, e);
-    }
-    bevelled(out, closed(HILT.collar), n, i => (i === 2 ? WORN : METAL), SHINE, e);
-    const [f, a, b] = HILT.mouth;
-    turned(out, [[f, a, b], shut(HILT.mouth)], n, LENS, -1, e);
-    bevelled(out, closed(HILT.pommel), n, steel, SHINE);
-    const B = HILT.ball;
-    const half = lod ? 4 + 2 * lod : 3;
-    turned(
-      out,
-      Array.from({ length: half + 1 }, (_, i): Row => {
-        const t = (Math.PI * i) / half;
-        const r = i % half ? Math.sin(t) : 0;
-        return [B.at - B.l * Math.cos(t), B.a * r, B.b * r];
-      }),
-      n,
-      METAL,
-      SHINE,
-    );
-    if (lod) {
-      bevelled(out, closed([...HILT.button].reverse()), n, steel, SHINE);
+    for (const { at, half, bevel, x = 0, plate: pale, near } of PLATES) {
+      if (near && lod < 2) {
+        continue;
+      }
+      for (const side of x ? [-x, x] : [0]) {
+        plate(out, at, side, half, lod ? bevel : 0, pale ? PLATE : METAL, WORN, SHINE);
+      }
     }
     return out;
   });
 
-/** Half the blade's width the share `t` along it, whole. */
-export const halfAt = (t: number): number => {
+/** The strips lit in the hilt while the blade is out; nothing at `open` 0. */
+export const lit = (lod: Lod, open: number): number[] => {
+  const out: number[] = [];
+  if (open > 0 && lod) {
+    for (const { at, half } of STRIPS) {
+      plate(out, at, 0, half, 0, LIGHT.ring, LIGHT.ring, -2);
+    }
+  }
+  return out;
+};
+
+/** The blade's back and its edge the share `t` along it, whole, before its sweep. */
+export const bordersAt = (t: number): [back: number, edge: number] => {
   const { line, wide } = BLADE;
   const i = Math.max(
     1,
     line.findIndex(([at]) => at >= t),
   );
-  const [[t0, a], [t1, b]] = [line[i - 1], line[i]];
-  return wide * (a + ((b - a) * (t - t0)) / (t1 - t0));
+  const [[t0, a0, b0], [t1, a1, b1]] = [line[i - 1], line[i]];
+  const u = (t - t0) / (t1 - t0);
+  return [wide * lerp(a0, a1, u), wide * lerp(b0, b1, u)];
 };
 
 /**
- * The blade `open` of the way out of the guard, 0 to 1: it slides out whole, so its point is formed as soon as it shows.
- * Nothing at 0. A flat diamond: each of its four faces goes from the ridge, white, to an edge.
+ * The blade `open` of the way out of the guard, 0 to 1: it slides out whole along its own curve, so its point is formed as soon
+ * as it shows and its root stays in the rails. Nothing at 0. Flat at the back, it thins to its one edge; `away` metres off it is
+ * thick enough to hold together edge on.
  */
-export const blade = (lod: Lod, open: number): number[] => {
+export const blade = (lod: Lod, open: number, away = 0): number[] => {
   const out: number[] = [];
   if (open <= 0) {
     return out;
   }
-  const { base, long, wide, thick, line } = BLADE;
-  const across = lod ? BLADE.across : BLADE.across.filter((_, i) => i !== 3);
+  const { base, long, wide, line, across, sweep, least } = BLADE;
+  const thick = Math.max(BLADE.thick, Math.min(least[0] * away, least[1]));
   const from = 1 - Math.min(open, 1);
-  const rows = [from, ...line.map(([t]) => t).filter(t => t > from)];
+  const n = BLADE.rows[lod];
+  const all = [...line.map(([t]) => t), ...Array.from({ length: n }, (_, i) => i / n)];
+  const rows = [from, ...[...new Set(all)].filter(t => t > from).sort((a, b) => a - b)];
+  const at = (t: number, k: number, x: number): Vec3 => {
+    const [back, edge] = bordersAt(t);
+    // As thin toward the point as it is narrow.
+    const thin = (thick * (edge - back)) / (2 * wide);
+    return [x * thin, lerp(back, edge, k) - sweep * (t - from) ** 2, -(base + long * (t - from))];
+  };
   for (const s of [-1, 1]) {
-    for (const u of [-1, 1]) {
-      const n = unit([s * wide, u * thick, 0]);
-      grid(
-        out,
-        rows.length - 1,
-        across.length - 1,
-        (i, j) => {
-          const w = halfAt(rows[i]);
-          const [k, rgb] = across[j];
-          // As thin toward the point as it is narrow.
-          const x = s * thick * (w / wide) * (1 - k);
-          // The grid faces the way its rows cross its columns: turned over on two of the faces.
-          return [[x, u * w * k, -(base + long * (rows[i] - from))], n, [...rgb]];
-        },
-        -2,
-      );
-    }
+    grid(
+      out,
+      rows.length - 1,
+      across.length - 1,
+      (i, j) => {
+        const [k, x, rgb] = across[j];
+        return [at(rows[i], k, s * x), [s, 0, 0], [...rgb]];
+      },
+      -2,
+    );
   }
-  return faced(out);
+  // Its back, flat.
+  const [[, x, rgb]] = across;
+  grid(out, rows.length - 1, 1, (i, j) => [at(rows[i], 0, j ? x : -x), [0, -1, 0], [...rgb]], -2);
+  return out;
 };
 
-/** The triangles of `v` wound to face their own normals. */
-export const faced = (v: number[]): number[] => {
-  for (let i = 0; i < v.length; i += 30) {
-    const [a, b, c] = [i, i + 10, i + 20].map((k): Vec3 => [v[k], v[k + 1], v[k + 2]]);
-    const [p, q] = [b.map((x, d) => x - a[d]), c.map((x, d) => x - a[d])];
-    const f =
-      (p[1] * q[2] - p[2] * q[1]) * v[i + 3] +
-      (p[2] * q[0] - p[0] * q[2]) * v[i + 4] +
-      (p[0] * q[1] - p[1] * q[0]) * v[i + 5];
-    if (f < 0) {
-      const spare = v.slice(i + 10, i + 20);
-      v.copyWithin(i + 10, i + 20, i + 30);
-      spare.forEach((x, k) => (v[i + 20 + k] = x));
-    }
-  }
-  return v;
-};
+/** The hilt's middle in the world for the right wrist at `pos` turned by `q`: the middle of what the fingers close round. */
+export const seatOf = (pos: Vec3, q: Quat): Vec3 => add(pos, turn(q, [-SEAT.palm, -SEAT.reach, 0]));
+/** The sword's axes there [across, toward its edge, its point]: the hilt straight across the fingers, the edge ahead of the knuckles. */
+export const seatAxes = (q: Quat): Vec3[] => [
+  turn(q, [-1, 0, 0]),
+  turn(q, [0, -1, 0]),
+  turn(q, [0, 0, -1]),
+];
 
-/** Appends the gladius in the right hand at `pos` turned by `q`, its blade `open`. */
-export const heldGladius = (out: Out, pos: Vec3, q: Quat, lod: Lod, open: number) => {
-  const [at, ax] = [grip(pos, q), axes(q)];
-  place(out, hilt(lod), at, ax, [0, 0, 0], 1);
-  place(out, blade(lod, open), at, ax, [0, 0, 0], 1);
+/** Appends the sword in the right hand, its wrist at `pos` turned by `q`, its blade `open`, seen from `away` metres. */
+export const heldGladius = (out: Out, pos: Vec3, q: Quat, lod: Lod, open: number, away = 0) => {
+  const [at, ax] = [seatOf(pos, q), seatAxes(q)];
+  for (const v of [hilt(lod), lit(lod, open), blade(lod, open, away)]) {
+    place(out, v, at, ax, [0, 0, 0], 1);
+  }
 };

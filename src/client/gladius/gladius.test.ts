@@ -1,16 +1,19 @@
 // The marine's gladius and shield of light: their sizes, how they deploy, and that nothing of the light is left once they are in.
 import { describe, expect, it } from 'vitest';
-import { STRIDE } from '../mesh';
+import { STRIDE, dot, sub } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { hands } from '../body/hands';
 import { fatigues } from '../fatigues/fatigues';
-import { JOINT as J, PARENT, REST } from '../rig';
+import { IDENTITY, JOINT as J, PARENT, REST, solve } from '../rig';
+import type { Pose } from '../rig';
 import { CAST } from '../armor/regions/arm';
 import { FLARE, RIDGE_RISE } from '../armor/data/regions';
 import { CUFF, vambrace } from '../armor/regions/arm';
 import type { Lod } from '../shape/cache';
 import { bracelet } from './bracelet';
-import { BLADE, BRACELET, SHIELD } from './data';
+import { BLADE, BRACELET, GRIP, LIGHT, SEAT, SHIELD } from './data';
 import { circleAt, rimAt, shield } from './shield';
-import { blade, halfAt, hilt } from './sword';
+import { blade, bordersAt, hilt, lit, seatAxes, seatOf } from './sword';
 
 const LODS: Lod[] = [0, 1, 2];
 const OPEN = [0.02, 0.25, 0.5, 0.75, 1];
@@ -26,17 +29,23 @@ const axis = (v: number[], d: number, layer?: number) => {
 const glows = (v: number[]) => v.filter((x, i) => i % STRIDE === 8 && x <= -2).length;
 
 describe.each(LODS)('at the level of detail %i', lod => {
-  it('has a blade of 0.55 m by 0.07, flat, on a hilt for one hand', () => {
+  it('has a fine blade of 0.64 m with one edge, on a hilt for one hand', () => {
     const v = blade(lod, 1);
     const [tip, root] = axis(v, 2);
-    expect(root - tip).toBeCloseTo(0.55, 5);
-    const [lo, hi] = axis(v, 1);
-    expect(hi - lo).toBeCloseTo(0.07, 3);
+    expect(root - tip).toBeCloseTo(0.64, 5);
     const [x0, x1] = axis(v, 0);
-    expect(x1 - x0).toBeLessThan(0.016);
-    const [front, back] = axis(hilt(lod), 2);
-    expect(back - front).toBeGreaterThan(0.15);
-    expect(back - front).toBeLessThan(0.2);
+    expect(x1 - x0).toBeLessThan(0.01);
+    const [back, edge] = bordersAt(0);
+    expect(edge - back).toBeCloseTo(0.037, 5);
+    // White along the edge's side alone.
+    for (let i = 0; i < v.length; i += STRIDE) {
+      if (v[i + 6] === LIGHT.core[0] && v[i + 2] > root - 0.01) {
+        expect(v[i + 1]).toBeGreaterThan(0);
+      }
+    }
+    const [front, end] = axis(hilt(lod), 2);
+    expect(end - front).toBeGreaterThan(0.17);
+    expect(end - front).toBeLessThan(0.21);
   });
 
   it('has a buckler of 0.42 m across', () => {
@@ -46,6 +55,7 @@ describe.each(LODS)('at the level of detail %i', lod => {
 
   it('leaves no light once they are in, but the ring of the bracelet', () => {
     expect(blade(lod, 0)).toEqual([]);
+    expect(lit(lod, 0)).toEqual([]);
     expect(shield(lod, 0)).toEqual([]);
     expect(glows(hilt(lod))).toBe(0);
     expect(glows(bracelet(lod, 'plate'))).toBeGreaterThan(0);
@@ -66,20 +76,24 @@ describe('deploying', () => {
       const v = blade(2, o);
       const [tip, root] = axis(v, 2);
       expect(root).toBeCloseTo(-BLADE.base, 6);
-      expect(tip).toBeCloseTo(-BLADE.base - 0.55 * o, 6);
+      expect(tip).toBeCloseTo(-BLADE.base - 0.64 * o, 6);
+      const point: number[] = [];
       for (let i = 0; i < v.length; i += STRIDE) {
         if (v[i + 2] < tip + 1e-6) {
-          expect(Math.hypot(v[i], v[i + 1])).toBeLessThan(1e-9);
+          expect(Math.abs(v[i])).toBeLessThan(1e-9);
+          point.push(v[i + 1]);
         }
       }
+      expect(Math.max(...point) - Math.min(...point)).toBeLessThan(1e-9);
     }
   });
 
-  it('has a faint waist under the widest of the blade, then the point', () => {
-    expect(halfAt(0.3)).toBeLessThan(halfAt(0));
-    expect(halfAt(0.3)).toBeLessThan(halfAt(0.68));
-    expect(halfAt(0.68)).toBe(BLADE.wide);
-    expect(halfAt(1)).toBe(0);
+  it('cuts its point on a slant to its back', () => {
+    const [back, edge] = bordersAt(0.86);
+    expect(edge).toBeGreaterThan(0.8 * BLADE.wide);
+    const [b1, e1] = bordersAt(1);
+    expect(e1).toBeCloseTo(b1, 12);
+    expect(b1 - back).toBeLessThan(0.1 * BLADE.wide);
   });
 
   it('grows the circle from the arm, its rim ahead of the inner ones', () => {
@@ -138,5 +152,43 @@ describe('the bracelet', () => {
       expect(seen).toBeGreaterThan(0);
       expect(worst, `${worst}`).toBeLessThan(1.02);
     }
+  });
+});
+
+describe('the hilt in the hand', () => {
+  const POSE: Pose = { at: [0, 0, 0], yaw: 0, hips: [0, 0, 0], rot: REST.map(() => IDENTITY) };
+  /** The right hand's vertices closed `curl`, in the hilt's own space. */
+  const closed = (curl: number) => {
+    const s = solve(POSE);
+    const v: number[] = [];
+    hands(v, s, 0, [curl, curl], [0.1, 0.1, 0.1], [0.1, 0.1, 0.1], {}, false, J.HAND_L);
+    const [at, ax] = [seatOf(s.pos[J.HAND_R], s.rot[J.HAND_R]), seatAxes(s.rot[J.HAND_R])];
+    const all: Vec3[] = [];
+    for (let i = 0; i < v.length; i += STRIDE) {
+      const p = sub([v[i], v[i + 1], v[i + 2]], at);
+      all.push([dot(p, ax[0]), dot(p, ax[1]), -dot(p, ax[2])]);
+    }
+    return all;
+  };
+
+  it('runs down the middle of what the four fingers close round', () => {
+    const hand = closed(SEAT.curl);
+    for (const from of [-0.03, -0.015, 0, 0.015]) {
+      const finger = hand.filter(p => p[2] > from && p[2] < from + 0.015);
+      expect(finger.length).toBeGreaterThan(50);
+      const near = Math.min(...finger.map(p => Math.hypot(p[0], p[1])));
+      // Closed on the grip, and no deeper in it than a glove's padding gives.
+      expect(near).toBeGreaterThan(GRIP.b - 0.005);
+      expect(near).toBeLessThan(GRIP.b + 0.003);
+    }
+  });
+
+  it("lies across the fingers, its edge on the knuckles' side", () => {
+    const [x, y, z] = seatAxes([0, 0, 0, 1]);
+    expect([x, y, z].map(v => v.map(c => c + 0))).toEqual([
+      [-1, 0, 0],
+      [0, -1, 0],
+      [0, 0, -1],
+    ]);
   });
 });

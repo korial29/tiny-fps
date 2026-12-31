@@ -21,69 +21,182 @@ export const LIGHT = {
 };
 
 /**
- * The sword, ahead of the middle of the fist: where the blade leaves the guard, how long it is and half as wide and as thick;
- * half its width along it, as shares [how far along, of WIDE]: a faint waist, then a long point.
+ * The blade, ahead of the middle of the fist: a sabre's, one edge, fine (the user, 2026-12-31: "a more modern sword with a single
+ * cutting edge like a sabre, the blade finer and slightly longer; the hilt and guard more futuristic"; a gladius before, 0.55 m by
+ * 0.07). Where it leaves the guard, how long it is, half as wide and as thick, how far its point is swept back.
  */
 export const BLADE = {
-  base: 0.076,
-  long: 0.55,
-  wide: 0.035,
-  thick: 0.0075,
+  base: 0.07,
+  long: 0.64,
+  wide: 0.0185,
+  thick: 0.0046,
+  /** Half as thick as this at least, a metre of distance, or edge on it broke into dots; and never over the second. */
+  least: [0.0011, 0.012],
+  sweep: 0.034,
+  /** Its back and its edge along it, as shares [how far along, of WIDE, of WIDE]: nearly even, then cut on a slant to the back. */
   line: [
-    [0, 0.95],
-    [0.12, 0.92],
-    [0.3, 0.87],
-    [0.45, 0.89],
-    [0.6, 0.97],
-    [0.68, 1],
-    [0.74, 0.93],
-    [0.87, 0.5],
-    [1, 0],
+    [0, -1, 1],
+    [0.5, -0.97, 0.95],
+    [0.86, -0.92, 0.86],
+    [0.93, -0.9, 0.2],
+    [1, -0.88, -0.88],
   ],
-  /** Across a face from its ridge to its edge: how far, and its colour. */
+  /** Rows along it, far, near and close: the sweep's curve. */
+  rows: [4, 8, 14],
+  /** Across a face from its back to its edge: how far, how thick, its colour. White along the edge alone. */
   across: [
-    [0, LIGHT.core],
-    [0.13, LIGHT.core],
-    [0.32, LIGHT.body],
-    [0.8, LIGHT.edge],
-    [1, LIGHT.body],
+    [0, 0.55, LIGHT.edge],
+    [0.2, 1, LIGHT.edge],
+    [0.26, 1, LIGHT.body],
+    [0.56, 0.8, LIGHT.body],
+    [0.74, 0.5, LIGHT.core],
+    [1, 0, LIGHT.core],
   ],
 } as const;
 
-/** The hilt's turned parts, each a run of rings [ahead, half as thick, half as wide, how square (1 round)], smooth along itself. */
-export const HILT = {
-  /** The grip for one hand: its ribs, from its foot to the guard, how deep the grooves between them. */
-  grip: { from: -0.054, to: 0.048, ribs: 7, a: 0.0122, b: 0.0148, full: 0.1, groove: 0.0024 },
-  /** The guard: a short, wide block of bevelled steel, the collar the blade leaves by, the mouth in it. */
-  guard: [
-    [0.045, 0.014, 0.039],
-    [0.049, 0.02, 0.0475],
-    [0.063, 0.021, 0.0485],
-    [0.068, 0.0165, 0.043],
-  ],
-  collar: [
-    [0.066, 0.0125, 0.04],
-    [0.075, 0.0115, 0.0385],
-    [0.0765, 0.0095, 0.0365],
-  ],
-  square: 0.5,
-  mouth: [0.0775, 0.006, 0.034],
-  /** The band round the guard's middle, and the plates on its two faces. */
-  band: [0.0535, 0.0595, 0.0012],
-  /** The pommel, a flattened ball as a gladius has, between two rings. */
-  pommel: [
-    [-0.053, 0.0135, 0.0155],
-    [-0.057, 0.0165, 0.0185],
-    [-0.0605, 0.0165, 0.0185],
-    [-0.0625, 0.0135, 0.0155],
-  ],
-  ball: { at: -0.079, a: 0.019, b: 0.0245, l: 0.0185 },
-  button: [
-    [-0.095, 0.009, 0.009],
-    [-0.1, 0.009, 0.009],
-    [-0.1015, 0.007, 0.007],
-  ],
+/**
+ * Where the hilt lies in the right hand, from the wrist: along the fingers and toward the palm, the middle of what they close
+ * round at `curl`, measured on the hand's own mesh; straight across them, not on the katana's slant (the user, 2026-12-31: "mind the alignment of the hand
+ * with the grip"). Its grip is as thick as they leave room for.
+ */
+export const SEAT = { reach: 0.077, palm: 0.027, curl: 0.72 } as const;
+
+/** The grip: rings from the pommel to the guard [ahead, half as thick, half as wide], fine grooves round it. */
+export const GRIP = {
+  from: -0.05,
+  to: 0.047,
+  a: 0.0106,
+  b: 0.0122,
+  grooves: 9,
+  deep: 0.0011,
+  square: 0.62,
 } as const;
+
+/**
+ * The hilt's plates, each a convex outline [ahead, toward the edge] half as thick as `half` about `x` to each side, its borders
+ * bevelled; in gunmetal, or the paler `plate`. Past the grip's end they are what is seen of it round the fist.
+ */
+export const PLATES: readonly {
+  at: readonly (readonly [number, number])[];
+  half: number;
+  bevel: number;
+  /** One on each side, this far out. */
+  x?: number;
+  plate?: boolean;
+  /** Not drawn far off. */
+  near?: boolean;
+}[] = [
+  // The guard: an emitter's block, raked forward to the edge.
+  {
+    at: [
+      [0.045, -0.022],
+      [0.045, 0.026],
+      [0.058, 0.038],
+      [0.07, 0.027],
+      [0.073, -0.014],
+      [0.064, -0.027],
+    ],
+    half: 0.0135,
+    bevel: 0.003,
+  },
+  // A bow before the fingers, open at its foot: a sabre's, in two straight runs.
+  {
+    at: [
+      [0.047, 0.026],
+      [0.06, 0.034],
+      [0.047, 0.064],
+      [0.035, 0.054],
+    ],
+    half: 0.0055,
+    bevel: 0.0018,
+    plate: true,
+  },
+  {
+    at: [
+      [0.047, 0.064],
+      [0.035, 0.0535],
+      [-0.024, 0.057],
+      [-0.034, 0.0635],
+      [-0.018, 0.0665],
+    ],
+    half: 0.0055,
+    bevel: 0.0018,
+    plate: true,
+  },
+  // A short spur behind the thumb.
+  {
+    at: [
+      [0.053, -0.022],
+      [0.069, -0.02],
+      [0.082, -0.039],
+      [0.075, -0.042],
+    ],
+    half: 0.006,
+    bevel: 0.0018,
+    plate: true,
+  },
+  // The two rails that hold the blade's back as it leaves.
+  {
+    at: [
+      [0.066, -0.021],
+      [0.066, 0.012],
+      [0.082, 0.007],
+      [0.12, -0.012],
+      [0.12, -0.0205],
+    ],
+    half: 0.002,
+    bevel: 0.0008,
+    x: 0.0072,
+    plate: true,
+  },
+  // The pommel: a slanted cap.
+  {
+    at: [
+      [-0.048, -0.0145],
+      [-0.048, 0.0155],
+      [-0.06, 0.0195],
+      [-0.076, 0.004],
+      [-0.07, -0.0175],
+      [-0.058, -0.0195],
+    ],
+    half: 0.0122,
+    bevel: 0.003,
+  },
+  {
+    at: [
+      [-0.055, -0.006],
+      [-0.055, 0.0085],
+      [-0.066, 0.004],
+      [-0.066, -0.006],
+    ],
+    half: 0.0132,
+    bevel: 0.0008,
+    plate: true,
+    near: true,
+  },
+];
+
+/** The strips of light let into the guard's faces and the bow, lit once the blade is out: outlines as PLATES', and half as thick. */
+export const STRIPS: readonly { at: readonly (readonly [number, number])[]; half: number }[] = [
+  {
+    at: [
+      [0.0525, -0.014],
+      [0.0525, 0.018],
+      [0.0565, 0.022],
+      [0.0565, -0.014],
+    ],
+    half: 0.0138,
+  },
+  {
+    at: [
+      [0.028, 0.0582],
+      [0.028, 0.0604],
+      [-0.012, 0.0622],
+      [-0.012, 0.06],
+    ],
+    half: 0.0058,
+  },
+];
 
 /**
  * The bracelet, on the left forearm's line, metres up it from the wrist: where it lies, and its inside's half sizes, over the

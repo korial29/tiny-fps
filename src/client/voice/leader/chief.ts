@@ -39,7 +39,7 @@ export const leaderOf = (role: number): Leader | undefined =>
  * His level, dB over the voices' bus: over the engine and the rain on the deck, and still told apart under a burst taken down by
  * BURST_UNDER.
  */
-export const LEADER_DB = 13;
+export const LEADER_DB = 15;
 /** Metres a placed sound is at its level within (audio.ts NEAR). */
 const NEAR = 2;
 /** What a burst in the water (SOUND.STORM_BURST_A on) or a knock of the hull loses while he speaks, dB. */

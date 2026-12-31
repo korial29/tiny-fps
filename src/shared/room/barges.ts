@@ -1,7 +1,7 @@
 // The landing's lanes in the room, a tick at a time (assault/lanes.ts): the barge aground held by its
 // living riders until the last has got off (the user, 2026-12-22), and the next ones setting out on
 // the lanes that are free.
-import { RUN_TICKS } from '../assault';
+import { LEAD_TICKS, RUN_TICKS } from '../assault';
 import { sailsAt } from '../assault/back';
 import { aboardAt, groundedAt } from '../assault/barge';
 import { bargesFor, offAfter, runOf, sentOn } from '../assault/lanes';
@@ -43,7 +43,8 @@ export const sailOn = (a: Assault, players: readonly Player[]): boolean => {
   ).length;
   const sent = sentOn(a.lanes, a.t, riders);
   for (const k of sent) {
-    a.lanes[k] = { start: a.t, off: 0, was: a.lanes[k].off };
+    // The round's first come from further out (LEAD).
+    a.lanes[k] = { start: a.t || LEAD_TICKS, off: 0, was: a.lanes[k].off };
     a.crews[k] = new Set();
   }
   a.owed = sent.length < bargesFor(riders);

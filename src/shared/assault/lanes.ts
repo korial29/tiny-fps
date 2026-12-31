@@ -4,7 +4,7 @@
 // host alone decides that (room/barges.ts), so each lane's times go on the wire. Everything else, where a
 // barge is, what it carries and how it is drawn and heard, follows from them and the clock.
 import { TICK_HZ } from '../constants/core';
-import { RUN_TICKS, WAVE_TICKS } from '.';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS } from '.';
 import { LINGER, SLOTS } from './data';
 import { OFF } from './hull';
 
@@ -51,9 +51,13 @@ export const sentOn = (lanes: readonly LaneState[], t: number, riders: number): 
     .sort((j, k) => lanes[j].off - lanes[k].off || j - k)
     .slice(0, bargesFor(riders));
 
-/** Ticks since the lane's barge set out at the round's tick `t` (RUN_TICKS and on: aground); undefined before, and once it has backed off. */
+/**
+ * Ticks since the lane's barge set out at the round's tick `t` (RUN_TICKS and on: aground); undefined before,
+ * and once it has backed off. The round's first barges, whose `start` is LEAD_TICKS, are at sea before it:
+ * negative ticks, as no other barge is known before it sets out.
+ */
 export const runOf = (l: LaneState | undefined, t: number): number | undefined =>
-  !l || t < l.start || (l.off && t >= l.off) ? undefined : t - l.start;
+  !l || (t < l.start && l.start !== LEAD_TICKS) || (l.off && t >= l.off) ? undefined : t - l.start;
 
 /** When a barge set out at `start` and left by its last rider at `t` backs off. */
 export const offAfter = (start: number, t: number): number =>

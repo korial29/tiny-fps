@@ -4,7 +4,8 @@
 // swell (drawn only: within DECK_SLACK of the carried feet), grounds, drops its ramp, waits for
 // its last rider to get off, raises it and backs off, turns out to sea and is gone out there. One
 // that someone waits for (LaneState.next) is seen coming before it sets out. No DOM, no state.
-import { RUN } from '../../../shared/assault/data';
+import { LEAD_TICKS } from '../../../shared/assault';
+import { LEAD, RUN } from '../../../shared/assault/data';
 import { OFF } from '../../../shared/assault/hull';
 import { usualLanes } from '../../../shared/assault/lanes';
 import type { LaneState } from '../../../shared/assault/lanes';
@@ -203,7 +204,8 @@ export const barges = (
         nth,
       });
     };
-    if (s >= 0 && s < RUN) {
+    // The round's first are at sea since its start.
+    if (s >= (start === LEAD_TICKS ? -LEAD : 0) && s < RUN) {
       inward(s, start, 0);
     } else if (s >= RUN) {
       const gone = off ? (t - off) / TICK_HZ : -Infinity;

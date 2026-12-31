@@ -158,11 +158,12 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.EYE]: 320,
 };
 
-/** The guards of each wave of phase 1, in order: the next comes once the last is all down. */
+/**
+ * The guards of each wave of phase 1, in order: the next comes once the last is all down. The Dictator's
+ * halberd guards, as in the caves (halberd/guard.ts; the user, 2026-12-31), without their chief: he is the palace's
+ * only boss. Marines, ninjas and Hunters drawn from the seed before.
+ */
 export const WAVES = [3, 4, 5] as const;
-
-/** The classes a guard is drawn from (the match's seed): the factions' three fighters. */
-export const GUARD_ROLES = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER] as const;
 
 /** The Dictator's class: the marine's kit carries the katana. */
 export const BOSS_ROLE = ROLE.MARINE;

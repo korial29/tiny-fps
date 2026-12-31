@@ -346,6 +346,9 @@ const LAZY = {
   'threat-opus': 6_400,
   // Before, 15,360 B: his voice made anew, 0.18 s longer (the user, 2026-12-30); 15,732 B measured locally, +732 B, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10.
   'threat-mp3': 16_128,
+  // His last words as he gets away, the same two ways (voice/guard/parting.ts), loaded with the level; 5,965 B and 15,395 B measured on the sources, room left for CI's 300 B; agreed by the user, 2026-12-31.
+  'parting-opus': 6_400,
+  'parting-mp3': 15_872,
   // His grunts in the fight, the same two ways, loaded with the level; 4,385 B and 10,976 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-30.
   'grunts-opus': 4_864,
   'grunts-mp3': 11_520,

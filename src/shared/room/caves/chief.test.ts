@@ -269,6 +269,15 @@ describe('then he is the boss', () => {
     }
   });
 
+  it('is hurt by a gunshot still after an arrow at full draw', () => {
+    const { room, man, chief } = alone();
+    room.shot(chief, Infinity, man, 1, 0);
+    const { hp } = chief.state;
+    expect(hp).toBe(CHIEF.hp.marine - CHIEF.most);
+    room.shot(chief, 1, man, 1, 0);
+    expect(chief.state.hp).toBe(hp - 1);
+  });
+
   it('is thrown back and open to a parry, yet nothing but another makes him stumble before long', () => {
     const { room, man, chief } = alone(ROLE.NINJA);
     const face = () => {

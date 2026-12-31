@@ -4,6 +4,7 @@ import type { CavesDef } from '../../../shared/caves/types';
 import { BROOD } from '../../caves/cast/ceiling.data';
 import { MAN, RUN, SHOTS, T } from '../../caves/cast/latched.data';
 import { LEAD } from '../../caves/cast/blast.data';
+import { SAYS, VANISH } from '../../caves/cast/escape.data';
 import { PLACES } from '../../caves/cast/threat';
 import { MEN, STAMP } from '../../guards/data/threat';
 import { through } from '../../caves/cast/track';
@@ -12,6 +13,7 @@ import type { Vec3 } from '../../mesh';
 import { THREAT } from '../../voice/guard/play';
 import type { Clip, Sprite } from '../audio';
 import { SOUND } from '../sounds';
+import { escapePart } from './escape';
 import {
   CEILING,
   CHIEF,
@@ -106,11 +108,13 @@ const threat: Part = {
   said: { ...THREAT, who: CHIEF, ...THREATENS, at: THREATENS.at + LEAD },
 };
 
-/** Each scene's part, by its kind: none for one heard elsewhere (`leave`, ship.ts). */
+/** Each scene's part, by its kind: none for one heard elsewhere (`leave`, ship.ts). `chief`: where the guards' chief is, his feet. */
 export const partsOf = (
   def: Pick<CavesDef, 'scenes'>,
-): Partial<Record<string, Part>> & Record<'latched' | 'ceiling' | 'threat', Part> => ({
+  chief: () => Vec3 = () => [...PLACES[CHIEF].at],
+): Partial<Record<string, Part>> & Record<'latched' | 'ceiling' | 'threat' | 'escape', Part> => ({
   latched,
   ceiling: ceiling(def),
   threat,
+  escape: escapePart({ line: SAYS, vanish: VANISH, at: chief }),
 });

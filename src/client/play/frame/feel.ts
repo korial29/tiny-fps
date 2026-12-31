@@ -72,6 +72,8 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   s.shells?.frame(s.match?.assault, me, now);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
   s.wake?.frame(s.predictor.landing(now), eye, s.match?.assault?.lanes);
+  // The storm over the landing, its thunder by the clock its lightning is drawn at (sfx/storm/).
+  s.storm?.frame(eye, now, s.played);
   // The infiltration's night, its guards and the silent kill, before the kills' own sounds (sfx/night/).
   s.night?.frame(s.match, me, others, eye, now);
   rideHud(

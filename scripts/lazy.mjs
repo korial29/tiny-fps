@@ -137,6 +137,16 @@ const SHARED = {
     'client/sfx/presence/index.ts',
     'client/sfx/sounds.ts',
   ],
+  // The storm over the landing heard (the user, 2026-12-31): the beach's frame, which the map in the entry is laid by, and the
+  // ray up to a roof (world.ts), which the predictor shoots with; the kit's clamp; the noise, the loops' seam, the rate and the
+  // level that the entry's own sounds are made with, and the sound ids.
+  'client/sfx/storm/index.ts': [
+    'shared/beachhead/frame.ts',
+    'shared/world.ts',
+    'shared/maths/clamp.ts',
+    'client/sfx/music.ts',
+    'client/sfx/sounds.ts',
+  ],
   // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every
   // map's drawing runs in the entry, and the palace's tints (shared/palace/layout.ts), which its
   // brushes in the entry's map list are painted with.

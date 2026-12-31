@@ -56,11 +56,13 @@ and mushrooms at times. Its spirit is taken, never its assets.
 
 The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
 
-| Class  | First          | Second          |
-| ------ | -------------- | --------------- |
-| marine | pistol         | rifle, grenades |
-| ninja  | katana         | shuriken        |
-| hunter | blades, pistol | wrist laser     |
+| Class  | First          | Second          | Third (the plain) |
+| ------ | -------------- | --------------- | ----------------- |
+| marine | pistol         | rifle, grenades | sabre and shield  |
+| ninja  | katana         | shuriken        | yumi              |
+| hunter | blades, pistol | wrist laser     | disc              |
+
+None of them leaves the caves with him: after them he has what his rank gives (rank 2 at their end).
 
 ## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
 
@@ -314,6 +316,13 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
   gives `SUPPLY_HEAL` (3) and is back after 35 s (`BACK_IN`). Taken in the player's own step, on the host and in the
   prediction alike; `CavesState.gone` counts each one's ticks, on the wire. A death puts them all back.
   `npm run shots -- --target caves-plain --pixel` shows the places and the supplies, marines standing in for the guards.
+- **The third weapon** (the user, 2026-12-31; `Find.kind` `third`): by a guard who lies dead from the start at the plain's west edge, 2.6 m off
+  the player's way in. It is there once the chief's last man is down (`CavesWire.offered`, a bit on the wire), and nothing tells of it but its own light: a ring, a
+  shaft 5 m high and what it throws on the grass (`src/client/caves/dead/prize.ts`, `shaft.ts`, numbers in `THIRD` and `SHAFT`). Found once, it is his
+  after each death; not found, it goes with his death and is back when the men are down again. Taken in the player's own step, as every find.
+- Until it is found the chief stays at the centre and strikes only who comes within his reach, 12 s at most or till he has lost 8 health
+  (`LULL`, `lulls()` in `room/caves/chief.ts`): a stray shot does not start the duel. His bar and his specials come with the duel; the weapon stays there during it.
+  `npm run shots -- --target caves-plain --pixel --cams prize,prize-mid,prize-in,prize-ninja,prize-hunter`.
 - Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
   parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
 - His last man down, he comes: `bot/halberd/chief.ts`, a third faster. He follows an attack with a swing or two, or steps out of

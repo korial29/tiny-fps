@@ -16,7 +16,7 @@ import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
 import { squashed } from './caves/squashed';
-import { bared, sways, turned } from './caves/ward';
+import { bared, spent, sways, turned, yields } from './caves/ward';
 import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
@@ -245,6 +245,10 @@ export const harming = {
     if (by && hp > 0 && squashed(this, foe)) {
       hp = Math.max(hp, foe.state.hp);
     }
+    // He is beaten, and about to get away (room/caves/escape.ts).
+    if (spent(this, foe)) {
+      return false;
+    }
     // The guards' chief hangs back behind his men, or it comes from outside their ground: the halberd turns it aside (room/caves/ward.ts).
     if (turned(this, foe, by)) {
       return false;
@@ -267,8 +271,8 @@ export const harming = {
     if (this.wounds) {
       hp = Math.min(hp, mostOf(this.wounds, foe, by, how));
     }
-    // An arrow at full draw too, which ends anyone else: only a glory kill has no measure (2026-12-31).
-    if (foe.info.chief && by && how !== FRAG.GLORY) {
+    // An arrow at full draw too, which ends anyone else (2026-12-31).
+    if (foe.info.chief && by) {
       hp = Math.min(hp, CHIEF.most);
     }
     const armor = foe.state.armor ?? 0;
@@ -286,7 +290,11 @@ export const harming = {
     }
     const standing = !foe.state.down;
     // The Dictator's health is his own bars (room/boss.ts): his body's goes only with the last.
-    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor), by, fell)) > 0) {
+    const lost = bossBlow(this, foe, Math.max(0, hp - armor), by, fell);
+    if (yields(this, foe, lost)) {
+      return false;
+    }
+    if ((foe.state.hp -= lost) > 0) {
       // An infiltration's guard hit and left alive raises the alarm (room/infiltration.ts).
       wince(this, foe, by);
       return false;

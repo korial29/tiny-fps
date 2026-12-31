@@ -10,6 +10,8 @@ import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import type { Mark } from '../hud/marks';
 import { GLORY_ACT } from '../hud/text';
+import { KIND } from '../../shared/survival/crawler/data';
+import { setKin } from '../survival/crawler/kin';
 import { setLook, setOfficer } from '../survival/look';
 import { rideHud } from './hudwire';
 import { matchHud } from './mission';
@@ -99,5 +101,22 @@ describe('the infiltration’s signs', () => {
     expect(prompt(GUARD, { ...SNEAK, aware: 1 << GUARD })).not.toBe(GLORY_ACT);
     expect(prompt(OFFICER, SNEAK)).not.toBe(GLORY_ACT);
     expect(prompt(GUARD)).not.toBe(GLORY_ACT);
+  });
+
+  it('never offers the glory kill on the caves’ chief of the guards (the user, 2026-12-31)', () => {
+    for (const beast of [false, true]) {
+      const prompt = () => {
+        const hud = { rover: vi.fn(), ship: vi.fn() };
+        const weak = { ...foe(GUARD), hp: 1 };
+        const args = [hud, { beast }, world, me, [weak], undefined, [], undefined, false];
+        rideHud(...([...args, 0, 0, 0, () => 1] as unknown as Parameters<typeof rideHud>));
+        return hud.rover.mock.lastCall![0] as string;
+      };
+      setKin([{ id: GUARD, kind: KIND.GUARD }]);
+      expect(prompt()).toBe(GLORY_ACT);
+      setKin([{ id: GUARD, kind: KIND.GUARD, chief: true }]);
+      expect(prompt()).not.toBe(GLORY_ACT);
+      setKin([]);
+    }
   });
 });

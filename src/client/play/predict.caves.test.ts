@@ -47,12 +47,12 @@ const pick = (p: PlayerState) =>
     ...ARMS.map(a => Math.max(0, p[a] ?? 0)),
   ]);
 
-/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at, `clear`: the wall of eggs falls at, `offer`: the third weapon is there from. */
+/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at, `clear`: the wall of eggs falls at, `offer`: the third weapon is there from, `beat`: the last blow falls on the guards' chief at. */
 const play = (
   role: number,
   n: number,
   z: number,
-  { at = -1, clear = -1, offer = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
+  { at = -1, clear = -1, offer = -1, beat = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
 ) => {
   const { room, conn, man } = caves(over, role, part ? { escapeStep: part } : {});
   put(man, [0, 1, z]);
@@ -79,6 +79,12 @@ const play = (
       }
       if (j === offer) {
         room.world.caves!.offered = true;
+      }
+      if (j === beat) {
+        const chief = room.players().find(p => p.info.chief)!;
+        chief.state.hp = 1;
+        // From nobody: what the player does from off his ground is turned aside.
+        room.harm(chief, 1);
       }
       const lay = man.state.down;
       room.receive(conn, sent[j]);
@@ -186,6 +192,42 @@ describe('the caves predicted', () => {
     const [from, to] = [scenes[0], scenes.at(-1)!];
     expect(man.state.z).toBeLessThan(20);
     // The news of its start and of its end take their way to him.
+    expect(differ.filter(j => j < from || (j > from + NEWS && j < to) || j > to + NEWS)).toEqual(
+      [],
+    );
+  });
+
+  it('stands still as the guards’ chief gets away, then runs into the wind of the ship that comes, as on the host', () => {
+    const beat = 60;
+    const over: Partial<CavesDef> = {
+      ship: { at: [0, 1, -34], yaw: 0 },
+      call: { min: [-50, 0, -20], max: [50, 5, -15] },
+      ambushes: [
+        {
+          part: PART.ASCENT,
+          on: { min: [-50, 0, -50], max: [50, 5, -10] },
+          ...{ kind: 'guard', count: 1, every: 0, chief: true },
+          lairs: [{ at: [40, 1, 20], yaw: 0, on: 'floor' }],
+          arena: { at: [40, 1, 20], r: [9, 9] },
+        },
+      ],
+      scenes: [
+        {
+          kind: 'escape',
+          part: PART.ASCENT,
+          on: { min: [-50, 0, -50], max: [50, 5, 50] },
+          path: [[40, 1, 20]],
+          camera: { at: [36, 3, 20], to: [40, 1, 20] },
+        },
+      ],
+    };
+    const { room, man, differ, scenes } = play(ROLE.MARINE, 1000, -12, { over, beat, part: 5 });
+    expect([scenes[0], scenes.length]).toEqual([beat, SCENE_TICKS.escape]);
+    expect(room.world.caves!.came).toBeGreaterThan(300);
+    // Held at the wind's edge.
+    expect(man.state.z).toBeGreaterThan(-26.01);
+    expect(man.state.z).toBeLessThan(-24);
+    const [from, to] = [scenes[0], scenes.at(-1)!];
     expect(differ.filter(j => j < from || (j > from + NEWS && j < to) || j > to + NEWS)).toEqual(
       [],
     );

@@ -183,7 +183,7 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
+- `threat` and `leave`: see The way out. `escape`: see He gets away; no zone starts it, nor `leave`. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
   (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
 
@@ -230,7 +230,7 @@ As built:
   five men ("The chief" below), an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
   (`lost.ts`). A death brings him back in the clearing, before the fallen rock (`SceneDef.back`; until 2026-12-31 on the gorge's last way south), and them all back, without the scene.
-- No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
+- No ship is there before the last of them, their chief, has got away ("He gets away" below; `beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
   for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down
   at 8.8 (`RAMP`) and is down at 10.5 (`OPEN`), from when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
@@ -329,7 +329,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
   reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
   he chains by cutting short what follows a strike (`Kit.flow`, `gun/swing.ts`). He follows nobody who stumbles.
 - A cut makes him stumble, then not again for `firm` ticks, nor in a special; a parry always does. No hit takes more than
-  4 hp (`CHIEF.most`). A glory kill takes 3 hp or less, as on anyone.
+  4 hp (`CHIEF.most`). A glory kill takes his men at 3 hp or less, as anyone, and never him (`mayTake()`; no prompt, no glow).
 - He has no pose of his own yet for a shot turned aside, for sending his men, nor for standing on his guard at the centre.
 
 ### As a boss (the user, 2026-12-30: "do it like a boss with a visible health bar in yellow and special attacks")
@@ -337,7 +337,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 - **Health**, by the class he is met with (`CHIEF.hp`): 240 for the marine, 130 for the ninja, 255 for the Hunter, the most the wire holds. Shots hurt him as
   anyone, his specials included; his men's is `GUARD.hp`: 6 for the marine and the Hunter, 5 for the ninja (3 before).
 - **Bar**: the bosses' own (`hud/boss/view.ts` `alone()`), in yellow, "Captain of the Guard": from the moment he comes alone until
-  he, or the player, is down. The one exception to the level's rule of no text and no HUD.
+  he is beaten, or the player is down. The one exception to the level's rule of no text and no HUD.
 - **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`
   (told below half his health), `rings` `{x, y, z, t}` and `blades` `{x, y, z, yaw, t, back}`. It is in each snapshot whole, so a page that
   comes back has all of it (`protocol/chief.ts`: 5 bytes, 7 a ring, 10 a crescent). A player's health on the wire is still 31 at most: the chief's is here.
@@ -375,9 +375,22 @@ winded face is seen. He does not turn after him from there: walking round him pa
   | Hunter | 0.8, 42 s                | 0.0, 50 s            | 0.1, 50 s                       |
 
   The slam and the crescent take 3 hp, the whirl 2: none of them kills from full health by itself. An arrow at full draw takes
-  `CHIEF.most` like any other hit; only a glory kill ends him at once.
+  `CHIEF.most` like any other hit: nothing ends him at once.
 
 - He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
+
+### He gets away (the user, 2026-12-31: "beaten, he teleports away in a cinematic, with a last line of defiance", to be met again in the palace)
+
+- He does not die in the caves. The blow that would take his last health leaves him up with 1 (`yields()`, `room/caves/ward.ts`), untouchable
+  (`spent()`), his special, rings, crescents and swing over: no frag, no death, no body. The palace's guards and his own men die as before.
+- As that tick ends (`flees()`, `room/caves/escape.ts`) he is put on the ground under him, his face to the player, all shots in the air are gone, and the
+  scene `escape` starts: a cinematic of 7 s (`SCENE_TICKS`), which any key skips, once a match. His bar goes with it.
+- At its end, or skipped, he leaves the room (`vanish()`), his ambush is over and the ship starts to come. A level without the scene (the tests') has him gone at once.
+- The player down in the same tick: no scene, and the fight starts afresh as after any death.
+- On the page (`client/caves/cast/escape.ts`): the room's own chief plays it, found by `PlayerInfo.chief`. One fixed camera, placed from him and from the player
+  (`seenAt()`): the first place of `CAMERA` with nothing between it and him, clear of the ground, the rocks and the player. His line starts at `SAYS`; from `VANISH`
+  (5.3 s) on he is not drawn (`Act.hides`), nor in the frames that lag behind the scene's end.
+  `npm run shots -- --target caves-scenes --pixel --cams escape,escape-rock,escape-edge,escape-far,escape-gone`.
 
 ## The guards' outfit (the user, 2026-12-29)
 

@@ -45,6 +45,8 @@ export interface Stage {
 
 /** The snapshots' clock is followed so fast (share of the gap a second), and taken at once when further off than this (s). */
 const [FOLLOW, OFF] = [4, 0.3];
+/** The frame draws the others a little behind the last snapshot: whom a scene had gone stays so for so long after it, seconds. */
+const AFTER = 1;
 /** How fast the lens goes to where the scene has it, a second. */
 const LENS = 3;
 
@@ -58,6 +60,13 @@ const stilled = (me: PlayerState, world: World): PlayerState => ({
   y: me.ground ? me.y : floorAt(world, me.x, me.z, me.y),
 });
 
+/** Leaves out of the frame whom the scene has gone at `t`. */
+const hide = (fr: Eye, { hides }: Act, t: number): void => {
+  if (hides && fr.visible) {
+    fr.visible = fr.visible.filter(p => !hides(t, p));
+  }
+};
+
 export const createStage = (caves: CavesState): Stage => {
   const ac = new AbortController();
   const black = bars();
@@ -66,6 +75,8 @@ export const createStage = (caves: CavesState): Stage => {
   let pressed = false;
   let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
+  /** The scene just over, and since when. */
+  let past: { act: Act; t: number } | undefined;
   /** What a scene does to the lens of his own eyes, degrees: it goes on after it, till it is let go. */
   let gaze = 0;
   const press = (e: Event) => {
@@ -97,8 +108,13 @@ export const createStage = (caves: CavesState): Stage => {
       rest(now, scene?.kind === 'threat', fr.visible ?? []);
       if (!scene) {
         if (on) {
+          past = { act: on.act, t: 0 };
           on = undefined;
           black.show(false);
+        }
+        if (past) {
+          hide(fr, past.act, Infinity);
+          past = (past.t += fr.dt) < AFTER ? past : undefined;
         }
         gaze *= Math.exp(-LENS * fr.dt);
         if (Math.abs(gaze) > 0.05) {
@@ -128,8 +144,9 @@ export const createStage = (caves: CavesState): Stage => {
         tellRock(t);
       }
       const me = act.view && fr.me && stilled(fr.me, world);
-      const view = act.view?.(t, me);
+      const view = act.view?.(t, me, fr.visible ?? []);
       act.direct?.(t, fr.visible ?? [], me);
+      hide(fr, act, t);
       // Shut again at its end: `leave` stays on what it left behind, under the end screen.
       black.show(!!view && now.t < SCENE_TICKS[scene.kind]);
       if (view) {

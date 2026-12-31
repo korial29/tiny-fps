@@ -1,6 +1,7 @@
 // The caves' two scenes (docs/CAVES.md "Scenes", src/client/caves/cast/), each played from its start.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const latched = { kind: 'latched' };
+const flees = (foe, from = 0) => ({ kind: 'escape', own: true, foe, from });
 const leave = { kind: 'leave', own: true };
 
 export default {
@@ -42,6 +43,14 @@ export default {
     // The same guards seen from 15 m ahead of their chief, two of his men by him: as a player does, and through a scope.
     chief15: { ...free([66, 36.6, 52.6], [81, 36, 53], 75), scene: { kind: 'threat' } },
     chief15zoom: { ...free([66, 36.6, 52.6], [81, 36, 53], 26), scene: { kind: 'threat' } },
+    // `escape`, the chief beaten, from its own camera, which is placed from him (`foe`) and from the player (the eye): at the
+    // plain's centre; by a tall rock with the player against it; at the plain's north edge under the cliffs; the player behind him.
+    escape: { ...free([86, 36.6, 52.6], [89, 36.5, 52]), scene: flees([89, 52]) },
+    'escape-rock': { ...free([84.6, 36.6, 59], [87, 36.5, 58.6]), scene: flees([87, 58.6]) },
+    'escape-edge': { ...free([91, 36.6, 43.4], [94, 36.5, 41.6]), scene: flees([94, 41.6]) },
+    'escape-far': { ...free([76, 36.6, 55], [101, 36.5, 58]), scene: flees([101, 58]) },
+    // His going itself: from half a second before it.
+    'escape-gone': { ...free([86, 36.6, 52.6], [89, 36.5, 52]), scene: flees([89, 52], 4.8) },
     // `leave`, his faction's ship going with him, from its own camera.
     leave: { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'marine' },
     'leave-krigare': { ...free([81.5, 36.5, 43.5], [95, 37, 50]), scene: leave, racks: 'hunter' },

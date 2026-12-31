@@ -9,8 +9,14 @@ import type { Room } from '../../room';
 import { byHand } from '../shared';
 import type { Player } from '../shared';
 
-/** Whether a glory kill of `p` may take player `id`: anyone but the Dictator, him only when takeable(). */
+/**
+ * Whether a glory kill of `p` may take player `id`: anyone but the Dictator, him only when takeable(), and the caves' chief of the
+ * guards, never: it would run him through just before he gets away (the user, 2026-12-31).
+ */
 export const mayTake = (room: Room, p: Player, id: number): boolean => {
+  if (room.ctf.caves && room.players().some(q => q.info.id === id && q.info.chief)) {
+    return false;
+  }
   const throne = room.ctf.boss;
   if (throne?.kaze.shrines.some(s => s.id === id)) {
     // A shrine is no prey.

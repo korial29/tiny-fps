@@ -100,6 +100,25 @@ export const bared = (room: Room, foe: Player): number => {
   return caves && (room.ticks < caves.chief.open || (duel?.act && !busy(duel))) ? CHIEF.open : 1;
 };
 
+/** Whether `foe` is the chief and the last blow has fallen on him: nothing touches him any more. */
+export const spent = ({ ctf: { caves } }: Room, { info }: Player): boolean =>
+  !!info.chief && !!caves?.yielded;
+
+/**
+ * Whether `hp` more would be the last of the chief's, alone: he does not die in the caves (the user, 2026-12-31), but stands with
+ * one health left, his attacks over, till the tick's end, when he gets away (escape.ts).
+ */
+export const yields = (room: Room, foe: Player, hp: number): boolean => {
+  const { caves } = room.ctf;
+  const { info, state } = foe;
+  if (!info.chief || !caves || state.down || state.hp > hp || hangsBack(room, foe)) {
+    return false;
+  }
+  [caves.yielded, caves.duel] = [true, undefined];
+  Object.assign(state, { hp: 1, swing: 0, charge: 0 });
+  return true;
+};
+
 /** Whether `p` is the chief in his whirl, past its warning: he goes at its pace (room/waves.ts fierce()). */
 export const whirling = (room: Room, { info }: Player): boolean => {
   const d = info.chief ? room.ctf.caves?.duel : undefined;
@@ -113,7 +132,7 @@ export const sways = (room: Room, foe: Player, ticks: number): boolean => {
     return true;
   }
   // Nor does anything stop a special of his once it is told.
-  if (hangsBack(room, foe) || busy(caves.duel) || room.ticks < caves.chief.firm) {
+  if (hangsBack(room, foe) || caves.yielded || busy(caves.duel) || room.ticks < caves.chief.firm) {
     return false;
   }
   steadies(room, foe, ticks);

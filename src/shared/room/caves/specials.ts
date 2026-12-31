@@ -36,7 +36,7 @@ import { hidden, ray } from '../../world';
 import { apart, sees, throwOff } from '../boss/body';
 import type { Player } from '../shared';
 import { due, lulls, open } from './chief';
-import { hangsBack, opens, outside, tellFend } from './ward';
+import { hangsBack, opens, outside, spent, tellFend } from './ward';
 
 /** Metres over the ground a ring and a crescent are stopped at: a rock as high shelters. */
 const LOW = 0.3;
@@ -80,7 +80,10 @@ const meets = (room: Room, d: Duel, c: Crescent, p: Player, man: Player): boolea
     }
     man.state.hits = (man.state.hits + 1) & 255;
     const [dx, dz] = forward(c.yaw);
-    if (!room.harm(p, CRESCENT.returned, man, FRAG.BLADE, felled(FALL.STRUCK, dx, dz))) {
+    if (
+      !room.harm(p, CRESCENT.returned, man, FRAG.BLADE, felled(FALL.STRUCK, dx, dz)) &&
+      !spent(room, p)
+    ) {
       stumble(p.state, dx, dz, OPEN_TICKS, OPEN_KNOCK);
       [p.state.zap, p.by] = [true, man.info.id];
       opens(room, p, OPEN_TICKS);
@@ -112,6 +115,9 @@ const meets = (room: Room, d: Duel, c: Crescent, p: Player, man: Player): boolea
 
 const blades = (room: Room, d: Duel, p: Player, man: Player): void => {
   for (const c of [...d.blades]) {
+    if (spent(room, p)) {
+      return;
+    }
     c.t++;
     const [fx, fz] = forward(c.yaw);
     const r = flown(c.t, c.back);
@@ -191,7 +197,10 @@ const pick = (room: Room, last: number, far: number): number => {
 
 /** What his body does this tick in a special (Room.minds): undefined out of one, his own mind's again. */
 const mind = (room: Room, p: Player): Intent | undefined => {
-  const { duel: d, plan } = room.ctf.caves ?? {};
+  const { duel: d, plan, yielded } = room.ctf.caves ?? {};
+  if (yielded && plan?.who === p.info.id) {
+    return { keys: 0, yaw: p.state.yaw, pitch: 0 };
+  }
   if (!d?.act || plan?.who !== p.info.id) {
     return undefined;
   }
@@ -211,11 +220,11 @@ const mind = (room: Room, p: Player): Intent | undefined => {
   return { keys: leap < 0 ? KEY.CROUCH : leap < 3 ? KEY.JUMP : 0, yaw: plan.aim, pitch: 0 };
 };
 
-/** One tick of his fight alone (room/caves.ts prowl()): there while he is up, his men down and the player on his feet. */
+/** One tick of his fight alone (room/caves.ts prowl()): there while he is up, his men down and the player on his feet, till the last blow has fallen on him. */
 export const fightOn = (room: Room, players: readonly Player[], man: Player): void => {
   const caves = room.ctf.caves!;
   const p = players.find(o => o.info.chief && !o.state.down && caves.owner.has(o.info.id));
-  if (!p || man.state.down || hangsBack(room, p)) {
+  if (!p || man.state.down || caves.yielded || hangsBack(room, p)) {
     caves.duel = undefined;
     return;
   }
@@ -249,6 +258,9 @@ export const fightOn = (room: Room, players: readonly Player[], man: Player): vo
   }
   rings(room, d, p, man);
   blades(room, d, p, man);
+  if (spent(room, p)) {
+    return;
+  }
   if (d.act) {
     goes(room, d, p, man);
   } else {

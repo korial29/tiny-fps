@@ -110,7 +110,7 @@ export const inZone = ({ min, max }: Zone, { x, y, z }: Pick<PlayerState, 'x' | 
 export const shut = (s: CavesState, k: number): boolean =>
   !!s.def.wall && s.def.wall.part < k && walled(s);
 
-/** Whether the Dictator's guards in his way are all down: the ship comes from then on (land.ts). */
+/** Whether the Dictator's guards in his way are all beaten, their chief gone: the ship comes from then on (land.ts). */
 export const beaten = (s: Pick<CavesState, 'def' | 'done'>): boolean =>
   s.def.ambushes.every((a, i) => a.kind !== 'guard' || has(s.done, i));
 

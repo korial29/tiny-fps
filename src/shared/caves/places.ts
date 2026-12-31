@@ -356,6 +356,18 @@ export const CAVES_PLACES: CavesDef = {
       back: [66.6, GROUND, 53, E],
     },
     {
+      // Their chief beaten (the user, 2026-12-31), wherever he then stands: no zone starts it (room/caves/escape.ts), and its
+      // camera is placed from him and from the player (client/caves/cast/escape.ts). Here, the ground they fight on.
+      kind: 'escape',
+      part: PART.ASCENT,
+      on: {
+        min: [ARENA.at[0] - ARENA.r[0], GROUND, ARENA.at[2] - ARENA.r[1]],
+        max: [ARENA.at[0] + ARENA.r[0], GROUND + 9, ARENA.at[2] + ARENA.r[1]],
+      },
+      path: [ARENA.at],
+      camera: { at: [ARENA.at[0] - 3.5, GROUND + 1.5, ARENA.at[2]], to: ARENA.at },
+    },
+    {
       kind: 'leave',
       part: PART.ASCENT,
       on: insideOf(SHIP),

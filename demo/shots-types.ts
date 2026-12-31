@@ -92,6 +92,8 @@ export type Fly = {
   };
   /** The runner wears the armour of this rank, as a ranked room's (armor/rank/); absent, the map's. */
   rank?: number;
+  /** The haircut the runner picked (HAIR_NAMES); absent, his id's. */
+  hair?: number;
   /** The Hunter without his helmet, his own head shown, as in the conquest's character picture (Look.bare, soldier/types.ts). */
   bare?: boolean;
   /** The runner dressed as another character than the page's (Config's role and body), for this camera. */

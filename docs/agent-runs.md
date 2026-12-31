@@ -179,3 +179,4 @@ shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
 | 2026-12-31 | The factions' leaders speaking at the bow of the landing's first barge (src/client/assault/leader/) | animator, compacted once | Opus 5.6 / medium | not measured | not timed | 24 of 24 gate runs clean, then 3 render passes | pending |
 | 2026-12-31 | The ninja's repeating crossbow: its own reload and shot in both views (src/client/ninja/crossbow/swap/) | animator, compacted once | Opus 5.6 / medium | not measured | not timed | 2 | pending |
 | 2026-12-31 | The crossbow's long magazine taken by its left side, rocked out and home (src/client/ninja/crossbow/swap/) | same animator resumed, compacted twice | Opus 5.6 / medium | not measured | not timed | 3 | pending |
+| 2026-12-31 | The male marine's four haircuts told apart: short crop and full cut as shapes (src/client/hair/men/) | sculptor | Opus 5.6 / medium | not measured | not timed | 12 | pending |

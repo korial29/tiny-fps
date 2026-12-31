@@ -7,7 +7,7 @@ import { WHITE } from '../armor/regions/table';
 import { helmetOn } from '../armor/rank/helmet';
 import { hachiganeOn } from '../armor/rank/hachigane';
 import { cigar, smokes } from './cigar';
-import { HEAD_SCALE, styleOf } from '../hair/constants';
+import { HEAD_SCALE, cutOf, styleOf } from '../hair/constants';
 import { hair, sway } from '../hair/assemble';
 import { helm } from '../helmet/helm';
 import { helmet } from '../helmet/assembly';
@@ -19,7 +19,7 @@ import type { Dress } from './types';
 import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 
-/** What is worn on the body: her hair, the cigar, the pads, the mask, the helmet, the pack and the crotch plate. */
+/** What is worn on the body: the hair, the cigar, the pads, the mask, the helmet, the pack and the crotch plate. */
 export const gear = (d: Dress) => {
   const {
     out,
@@ -57,14 +57,16 @@ export const gear = (d: Dress) => {
       gpu[gpu.length - 1].g = true;
     }
   };
-  // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
-  if (top && build && !helmets && !helmed && !ninja && !xeno && !isHunter) {
+  // The hair, hers or the cut a man picked, on the head while it is on them; tucked in under a
+  // helmet or the ninja's hood. Not the Dictator's nor his guards', who share the man's body.
+  const style = build ? styleOf(p.id, picked) : dictator || guarded ? undefined : cutOf(picked);
+  if (top && style !== undefined && !helmets && !helmed && !ninja && !xeno && !isHunter) {
     const from = out.length;
     hair(
       out,
       top.pos[J.HEAD],
       top.rot[J.HEAD],
-      styleOf(p.id, picked),
+      style,
       tressOf(p.id, picked),
       lod,
       sway(r.gait.phase, Math.hypot(p.vx, p.vz), r.t),

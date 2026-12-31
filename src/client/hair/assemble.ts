@@ -4,22 +4,21 @@
 // (never over the face or the ears' front) and, for three of them, a piece behind the head that
 // hangs no lower than the chin, so nothing reaches the collar or the shoulder plates. A tail and a
 // braid sway a little with the run. Under the moon's helmet no hair is drawn: it is tucked in.
+// The man's short crop and full cut (the user, 2026-12-31; men/) are made the same way.
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { HAIR_ROOT, HAIR_SPAN } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { TOP } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { swayOf } from '../render/store';
 import type { Pieces } from '../render/store';
 import { clamp } from './maths';
-import { HEAD_SCALE } from './constants';
+import { scaleOf } from './constants';
 import { closeMesh, closeOf } from './close';
+import { layerAt } from './shells';
 import { make } from './strands';
 import {
-  STRAND_SPAN,
   SWAY_BACK,
   SWAY_BREATH,
   SWAY_BREATH_HZ,
@@ -55,7 +54,7 @@ export const sway = (phase: number, speed: number, t: number): Vec3 => {
 };
 
 /**
- * Appends the hair `style` in `rgb` on the woman's head joint at `at` turned by `q` (see solve()),
+ * Appends the hair `style` in `rgb` on the head joint at `at` turned by `q` (see solve()),
  * at level of detail `lod` (0 far), its loose end moved by `swing` (sway()). Close (`lod` 3) it is
  * strands (closeOf()): into `gpu`, the frame's pieces, when given, the shader swaying them at the
  * time `time`; else into `out`, swayed here the same way.
@@ -99,14 +98,15 @@ export const hair = (
   }
   const m = tress(style, lod > 0);
   const o = bindOf(0)[J.HEAD];
+  const scale = scaleOf(style);
   let w = out.length;
   const dst = room(out, (m.length / 8) * 10);
   for (let i = 0; i < m.length; i += 8, w += 10) {
     const s = m[i + 7] ** SWING_ROOT;
     const p = turn(q, [
-      (m[i] - o[0]) * HEAD_SCALE + swing[0] * s,
-      (m[i + 1] - o[1]) * HEAD_SCALE + swing[1] * s,
-      (m[i + 2] - o[2]) * HEAD_SCALE + swing[2] * s,
+      (m[i] - o[0]) * scale + swing[0] * s,
+      (m[i + 1] - o[1]) * scale + swing[1] * s,
+      (m[i + 2] - o[2]) * scale + swing[2] * s,
     ]);
     const n = turn(q, [m[i + 3], m[i + 4], m[i + 5]]);
     const k = m[i + 6];
@@ -119,7 +119,7 @@ export const hair = (
     dst[w + 6] = rgb[0] * k;
     dst[w + 7] = rgb[1] * k;
     // Where along its strand: the shader takes the strand's way from it (HAIR_ROOT).
-    dst[w + 8] = HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN);
+    dst[w + 8] = layerAt(style, m[i + 1]);
     dst[w + 9] = rgb[2] * k;
   }
   out.length = w;

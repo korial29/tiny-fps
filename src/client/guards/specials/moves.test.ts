@@ -154,7 +154,6 @@ describe("the chief's specials as drawn", () => {
         expect(f.off[1], `left, ${f.t}`).toBeLessThan(0.1);
       }
     }
-    // Knocked out of one, a wrist may go a little past for a frame or two.
-    expect([...bad].filter(([, n]) => n > (move === 'chiefstopped' ? 3 : 0))).toEqual([]);
+    expect([...bad]).toEqual([]);
   });
 });

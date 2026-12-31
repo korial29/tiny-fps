@@ -18,6 +18,7 @@ import {
   KNOCKED,
   COLLAR,
   LATE,
+  LEADS,
   LIFE,
   PACED,
   SETTLES,
@@ -156,7 +157,9 @@ const over = (b: Bearing, seed: number): number[] => {
     v.forEach((_, j) => (v[j] = along(b.act!.track, j, b.act!.at - 0.8 * LATE[PART_OF[j]])));
   }
   if (b.open < 1) {
-    v.forEach((_, j) => (v[j] += b.hard * along(OPENED, j, b.open - 0.8 * LATE[PART_OF[j]])));
+    // From where he is: his hips go first, and would be 9 degrees round at once.
+    const late = 0.8 * clamp(b.open / LEADS);
+    v.forEach((_, j) => (v[j] += b.hard * along(OPENED, j, b.open - late * LATE[PART_OF[j]])));
   }
   return v;
 };

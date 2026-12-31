@@ -247,7 +247,7 @@ export const DRAW: Blow = {
   },
 };
 /** The hand at the hip and the hilt in it, the blade out between, whole at the end. */
-export const DRAWN = { taken: 0.13, out: [0.3, 0.38], done: 0.68 } as const;
+export const DRAWN = { taken: 0.13, out: [0.3, 0.43], done: 0.68 } as const;
 /** The blade goes in, the wrist turns over, the hilt goes back to the hip and the hand leaves it. */
 export const STOW: Blow = {
   seen: {

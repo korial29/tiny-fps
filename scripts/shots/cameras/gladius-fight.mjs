@@ -18,6 +18,12 @@ export const gladiusFight = {
     // The right hand and the left forearm, near.
     fighthilt: { orbit: { away: 1.5, fov: 34, deg: -25, eye: 1.3, at: 1.12, aside: 0.15 } },
     fightshield: { orbit: { away: 1.6, fov: 36, deg: 25, eye: 1.4, at: 1.2, aside: -0.05 } },
+    // The woman: her thinner forearm in the bracelet, her own eyes.
+    fightshe: { ...orbit(18), as: { role: 'marine', body: 1 } },
+    fightshearm: {
+      orbit: { away: 1.6, fov: 36, deg: 25, eye: 1.4, at: 1.2, aside: -0.05 },
+      as: { role: 'marine', body: 1 },
+    },
   },
   defaults: ['fightfp', 'fightfoe'],
 };

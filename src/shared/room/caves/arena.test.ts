@@ -209,7 +209,13 @@ describe('the plain', () => {
       Object.assign(chief.state, { x: CX, z: CZ, swing: 0, stun: 0 });
       put(man, CX - 3.5 * Math.sin(way), CZ - 3.5 * Math.cos(way), way);
       Object.assign(caves.duel!, { act: SPECIAL.WHIRL, t: 0 });
-      Object.assign(caves.plan, { last: SPECIAL.WHIRL, way, aim: way, turned: 0, spared: 0 });
+      Object.assign(caves.plan, {
+        last: SPECIAL.WHIRL,
+        way,
+        aim: way,
+        turned: 0,
+        spared: new Map(),
+      });
       for (let k = 0; k < WHIRL.warn + WHIRL.ticks; k++) {
         caves.plan.next = Infinity;
         // Off, then round the edge as he comes to it.

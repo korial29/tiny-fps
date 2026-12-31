@@ -1,3 +1,4 @@
+import type { Duel } from './caves/chief/state';
 import type { CavesWire } from './caves/state';
 import type { SneakState } from './infiltration/types';
 import type { LaneState } from './assault/lanes';
@@ -785,6 +786,8 @@ export interface BossState {
   stones: number;
   /** The balls of energy he has thrown, by bursts, the oldest first (BURSTS_MAX at most). */
   bursts: Burst[];
+  /** The guards' chief, his men of the last wave down, while he fights alone (caves/chief/; the user, 2026-12-31), as CavesWire.chief. */
+  chief?: Duel;
   /** The Jarl's own (boss/jarl/), in his phases (HUNT, RAGE) alone. */
   jarl?: JarlState;
   /** The Dreadnought's own (boss/dread/), in its phases (FORTRESS, CORE) alone. */

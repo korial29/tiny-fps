@@ -23,6 +23,8 @@ import {
   WAIT_MOST,
   STONE_BURST,
 } from './acts';
+import { captaincy } from '../caves/chief/state';
+import type { Captaincy } from '../caves/chief/state';
 import { ROLE } from '../kit';
 import { ACT, ATTACKERS, DICTATOR, PHASE, WAVES } from './data';
 import { WAKE } from './dread/data';
@@ -70,6 +72,8 @@ export class Throne {
   public guards: number[] = [];
   /** This wave's guards still to come in (room/boss.ts levy()). */
   public owed = 0;
+  /** The guards' chief, who leads the last wave (room/boss/captain.ts; the user, 2026-12-31). */
+  public captain: Captaincy = captaincy();
   /** This wave's guards standing, counted by the room each tick (room/boss.ts reign()). */
   public left = 0;
   /** ACT, its ticks left (0: no end), and the id of the red he hunts, -1 for none. */
@@ -179,8 +183,18 @@ export class Throne {
       this.rise(1);
     } else {
       this.owed = WAVES[this.wave++];
+      if (this.wave === WAVES.length) {
+        // Their chief with the last (the user, 2026-12-31).
+        this.owed++;
+        this.captain = captaincy();
+      }
     }
     return out;
+  }
+
+  /** Whether the next guard in is their chief: the last of the last wave, so that a full room, whose men come in as others fall, has him at the end. */
+  public leads(): boolean {
+    return this.kind === 'dictator' && this.wave === WAVES.length && this.owed === 1;
   }
 
   /** Kazehime's: this round's priests and shrines out when it is over, the next one's called when she raises them. */
@@ -205,6 +219,11 @@ export class Throne {
       const [priests, bodies] = [this.guards.slice(0, SHRINE.n), this.guards.slice(SHRINE.n)];
       this.kaze.shrines = bodies.map((b, k) => ({ id: b, priest: priests[k], hp: SHRINE.hp }));
     }
+  }
+
+  /** The body of a fallen guard was taken out for one still owed. */
+  public buriedGuard(id: number): void {
+    this.guards = this.guards.filter(g => g !== id);
   }
 
   /** Kazehime behind her shrines, half there: nothing touches her till the last is broken. Past her last ones she stays touchable. */
@@ -458,6 +477,7 @@ export class Throne {
       strikes: this.strikes.map(s => ({ ...s })),
       stones: this.kind === 'dictator' ? this.shell.stones : 0,
       bursts: bursts(this.shell),
+      ...(this.captain.duel ? { chief: this.captain.duel } : {}),
       ...(this.kind === 'jarl' ? { jarl: jarlWire(this.jarl) } : {}),
       ...(this.kind === 'dreadnought' ? { dread: dreadWire(this.dread) } : {}),
       ...(this.kind === 'kazehime' ? { kaze: kazeWire(this.kaze) } : {}),
@@ -471,6 +491,7 @@ export class Throne {
   public reset(): void {
     [this.phase] = BOSSES[this.kind].phases;
     [this.wave, this.owed, this.left] = [0, 0, 0];
+    this.captain = captaincy();
     this.hp = barOf(this.phase);
     [this.jarl, this.dread, this.kaze] = [raid(), dread(), kaze()];
     [this.foe, this.strikes, this.fallen, this.air] = [-1, [], false, false];

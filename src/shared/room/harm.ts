@@ -1,4 +1,5 @@
 import { ACID_HP, POUNCE_HP, POUNCE_STUN } from '../constants/health';
+import { CAPTAIN } from '../boss/data';
 import { CHIEF } from '../caves/data';
 import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS, STUMBLE_TICKS } from '../constants/movement';
 import { felled } from '../gun';
@@ -20,6 +21,7 @@ import { bared, spent, sways, turned, yields } from './caves/ward';
 import { wince } from './infiltration';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
+import { byHand } from './shared';
 import type { Player } from './shared';
 import { mostOf } from './wounds';
 import type { Room } from '../room';
@@ -274,6 +276,14 @@ export const harming = {
     // An arrow at full draw too, which ends anyone else (2026-12-31).
     if (foe.info.chief && by) {
       hp = Math.min(hp, CHIEF.most);
+      if (this.ctf.boss) {
+        // An arrow at full draw is Infinity, of which tally() keeps no fraction but NaN: he would drop dead at the next hit.
+        foe.halves ||= 0;
+        // His fight in the palace is the person's (CAPTAIN.mate), but a glory kill is a glory kill.
+        if (!byHand(by) && how !== FRAG.GLORY) {
+          hp = this.tally(foe, hp * CAPTAIN.mate);
+        }
+      }
     }
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);

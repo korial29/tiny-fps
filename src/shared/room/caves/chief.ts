@@ -1,34 +1,17 @@
 // Where the caves' guards fight (docs/CAVES.md "The chief"; the user, 2026-12-30: "the fight must take place in the plain; the
 // boss stays there, at the centre"): the ground they keep to, the centre their chief holds, and what they do while the
 // player is outside it. How they go and fight is the bots' (bot/halberd/).
-import { placeToward } from '../../caves/arena';
-import { RING } from '../../caves/chief/data';
-import { choices } from '../../caves/chief/state';
+import { outward, placeToward } from '../../caves/arena';
 import { FOUND, KEEPS, LULL } from '../../caves/data';
 import type { Arena } from '../../caves/types';
 import type { Sight } from '../../bot/types';
 import type { Room } from '../../room';
 import type { PlayerState } from '../../types';
 import type { Player } from '../shared';
-import { apart, sees } from '../boss/body';
-import { aloft } from './perch';
-import { hangsBack, outside } from './ward';
+import { due, fights, open } from '../chief/specials';
+import { arenaOf, hangsBack, outside } from './ward';
 
 type Told = Pick<Sight, 'chief' | 'order' | 'arena' | 'stands'>;
-
-/** Whether a special attack of his is due: he takes his place for it (specials.ts). */
-export const due = ({ ticks, ctf: { caves } }: Room): boolean =>
-  !!caves?.duel && ticks >= caves.plan.next && caves.plan.struck;
-
-/** Whether a special attack has a way to `man`: one that reaches so far, in his sight, and not from a rock over him, whence no jump would clear the ring. */
-export const open = (room: Room, p: Player, man: Player): boolean =>
-  choices(
-    room.ctf.caves!.plan.last,
-    apart(p.state, man.state),
-    aloft(room.world, p.state, man.state),
-  ).length > 0 &&
-  p.state.y < man.state.y + RING.h &&
-  sees(room, p.state, man.state);
 
 /** Whether he leaves the player the time to take the third weapon, his last man down (LULL): he stays at his place, and strikes who comes within his reach. */
 export const lulls = (room: Room, p: Player): boolean => {
@@ -96,4 +79,24 @@ export const guardSight = (room: Room, p: Player, players: readonly Player[]): T
     return { arena, stands: true, order: { to: posts.get(p.info.id) ?? arena.at } };
   }
   return out ? waits(room, p, arena, man.state) : { arena };
+};
+
+/** One tick of his fight alone (room/caves.ts prowl()): there while he is up, his men down and the player on his feet, till the last blow has fallen on him. */
+export const fightOn = (room: Room, players: readonly Player[], man: Player): void => {
+  const caves = room.ctf.caves!;
+  const p = players.find(o => o.info.chief && !o.state.down && caves.owner.has(o.info.id));
+  if (!p || man.state.down || caves.yielded || hangsBack(room, p)) {
+    caves.duel = undefined;
+    return;
+  }
+  if (!caves.state.offered) {
+    [caves.state.offered, caves.alone] = [true, room.ticks];
+  }
+  if (lulls(room, p)) {
+    return;
+  }
+  const arena = arenaOf(room, p);
+  // From his place, and at one who is on his ground.
+  const placed = !arena || outward(arena, p.state) < KEEPS.home;
+  fights(room, p, [man], man, late => (late || (due(room) && placed)) && !outside(room, p, man));
 };

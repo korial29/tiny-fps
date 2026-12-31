@@ -4,7 +4,7 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { GUARD_HP } from '../boss/data';
+import { CAPTAIN, GUARD_HP } from '../boss/data';
 import { BROOD_HP, CAVES_DOWN, GUARD, chiefKit } from '../caves/data';
 import { guardKit } from '../halberd/guard';
 import { classOf } from '../rank';
@@ -236,7 +236,9 @@ export const waving = {
           : guard
             ? {
                 ...guardKit(kit, hp),
-                ...(p.info.chief ? chiefKit(kit, his, whirling(this, p)) : {}),
+                ...(p.info.chief
+                  ? chiefKit(kit, his, whirling(this, p), this.ctf.boss && CAPTAIN.hp)
+                  : {}),
               }
             : {
                 ...kit,

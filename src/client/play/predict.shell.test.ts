@@ -32,7 +32,7 @@ const run = (keys: (k: number) => number, x: number, lag = 5, n = 200) => {
     throne.guards.forEach(id =>
       room.harm(
         room.players().find(p => p.info.id === id)!,
-        100,
+        Infinity,
       ),
     );
     room.tick();

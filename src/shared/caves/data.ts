@@ -141,13 +141,14 @@ export const KEEPS = {
  */
 export const LULL = { ticks: 12 * TICK_HZ, hurt: 8 };
 
-/** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
+/** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`; `hp` the place's own. */
 export const chiefKit = (
   { run, sprint }: Pick<Kit, 'run' | 'sprint'>,
   his: ClassKey,
   whirling = false,
+  hp = CHIEF.hp,
 ): Partial<Kit> => ({
-  hp: CHIEF.hp[his],
+  hp: hp[his],
   parry: 0,
   run: whirling ? WHIRL.pace : run * CHIEF.pace,
   sprint: whirling ? WHIRL.pace : sprint * CHIEF.pace,

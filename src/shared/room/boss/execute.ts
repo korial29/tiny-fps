@@ -1,11 +1,13 @@
 // The Dictator's execution (docs/BOSS.md; the user, 2026-12-24: as in DOOM, stunned before each next
 // phase and brutally struck): the game's glory kill (room/hunter.ts feast(), room/duel.ts duel())
 // takes him only while he is BROKEN; before his last bar it throws him into his next phase.
+import { GLORY_HP } from '../../constants/health';
 import { SHURIKEN_MAX } from '../../ninja/constants';
 import { refill } from '../../rank';
 import type { Kit } from '../../kit';
 import type { PlayerState } from '../../types';
 import type { Room } from '../../room';
+import { hangsBack } from '../caves/ward';
 import { byHand } from '../shared';
 import type { Player } from '../shared';
 
@@ -18,6 +20,11 @@ export const mayTake = (room: Room, p: Player, id: number): boolean => {
     return false;
   }
   const throne = room.ctf.boss;
+  // In the palace he dies as anyone (the user, 2026-12-31): at the usual threshold, for the xeno's bite too.
+  const him = throne && room.players().find(q => q.info.id === id && q.info.chief);
+  if (him) {
+    return him.state.hp <= GLORY_HP && !hangsBack(room, him);
+  }
   if (throne?.kaze.shrines.some(s => s.id === id)) {
     // A shrine is no prey.
     return false;

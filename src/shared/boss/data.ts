@@ -161,8 +161,8 @@ export const BARS: Readonly<Record<number, number>> = {
 
 /**
  * The guards of each wave of phase 1, in order: the next comes once the last is all down. The Dictator's
- * halberd guards, as in the caves (halberd/guard.ts; the user, 2026-12-31), without their chief: he is the palace's
- * only boss. Marines, ninjas and Hunters drawn from the seed before. All of a wave attack at once, where the caves' come
+ * halberd guards, as in the caves (halberd/guard.ts; the user, 2026-12-31). Their chief, who got away there, leads the last
+ * wave beside its five (CAPTAIN; the user, 2026-12-31, in place of "never their chief: he is the palace's only boss"). Marines, ninjas and Hunters drawn from the seed before. All of a wave attack at once, where the caves' come
  * two at a time (the user, 2026-12-31).
  */
 export const WAVES = [3, 4, 5] as const;
@@ -177,6 +177,18 @@ export const GUARD_HP: Readonly<Record<ClassKey, number>> = {
   ninja: 16,
   hunter: 20,
   xeno: 16,
+};
+
+/**
+ * The guards' chief in the palace (room/boss/captain.ts; the user, 2026-12-31: he is met again there and dies for good). `hp`: his health by the class
+ * he is met with, less than the caves' (caves/data.ts CHIEF.hp), 255 at most on the wire (protocol/chief.ts); no more for several people, as the guards' and
+ * the Dictator's own. `mate`: what a bot's hit takes of itself, as his posture counts a bot's less (acts.ts POSTURE_BOT): four guns
+ * together had him down in 20 s, for the 40 to 70 aimed at (scripts/palace-chief.ts). `keep`: metres nearer another must be for him to leave whom he goes for; `person`: metres nearer a person counts than a bot.
+ */
+export const CAPTAIN = {
+  hp: { marine: 120, ninja: 65, hunter: 128, xeno: 65 } as Readonly<Record<ClassKey, number>>,
+  mate: 0.4,
+  ...{ keep: 3, person: 4 },
 };
 
 /** The Dictator's class: the marine's kit carries the katana. */
@@ -201,6 +213,8 @@ export interface Lair {
   throne: Seat;
   /** Phase 2: the floor of the arena, where he comes down to fight; the storm hangs over it, the shell stands on it. */
   arena: Seat;
+  /** Where the guards' chief stands while his men fight (CAPTAIN); absent: at `arena`. */
+  captain?: Seat;
   /** The floor he may stand on, x and z in metres: no step nor leap takes him past it. Absent: the whole map. */
   bounds?: readonly [x0: number, z0: number, x1: number, z1: number];
   /** Kazehime's three shrines, on the floor. */
@@ -223,6 +237,7 @@ export const LAIRS: Record<string, Lair> = {
   [PALACE_KEY]: {
     throne: [...SPOTS.throne, Math.PI],
     arena: [...SPOTS.arena, Math.PI],
+    captain: [...SPOTS.captain, Math.PI],
   },
   highline: {
     throne: [32, 26, 12, Math.PI],

@@ -2,6 +2,7 @@
 // level of detail in the model's frame (data.ts) and placed where motion.ts has the barge at the
 // round's clock, its ramp turned about the hinge, its turrets sweeping, its ramp cables stretched.
 // Brought by the landing's map's chunk (beachhead/index.ts, Decor.barges), never the main entry.
+import { LEAD_TICKS } from '../../../shared/assault';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { WorldDef } from '../../../shared/world';
 import { basis, place, segment, solid } from '../../mesh';
@@ -14,6 +15,8 @@ import type { Out } from '../../verts';
 import { LOD_MID, LOD_NEAR, NUMBERS, PAINT, PIVOT, RAMP, TURRET, WINCH } from './data';
 import { hull, numbers, sheave } from './hull';
 import type { LaneState } from '../../../shared/assault/lanes';
+import { drawLeader } from '../leader/draw';
+import type { LeaderScene } from '../leader/draw';
 import { barges } from './motion';
 import type { BargePose } from './motion';
 import { corner, ramp } from './ramp';
@@ -176,6 +179,8 @@ const CATCH = 0.85;
 export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
   const lanes = def.assault?.barges ?? [];
   let [last, then] = [-Infinity, 0];
+  /** The tick the leader's barge backed off at, which tells it once another has set out on its lane. */
+  let gone: number | undefined;
   return (
     out: Out,
     eye: Vec3,
@@ -185,6 +190,7 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
     pieces?: Pieces,
     times?: readonly LaneState[],
     holder?: number,
+    leader?: LeaderScene,
   ) => {
     if (t === undefined || !lanes.length) {
       return;
@@ -193,6 +199,8 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
     then = now;
     const drawn = t >= last || last - t > LEAD ? t : Math.max(t, last + step * CATCH);
     last = drawn;
+    const led = leader && times?.[leader.lane];
+    gone = led?.start === LEAD_TICKS ? led.off : gone;
     for (const p of barges(lanes, drawn, times, holder)) {
       const v = [p.at[0] - eye[0], p.at[1] - eye[1], p.at[2] - eye[2]];
       // Behind the eye by more than a barge's length: not seen.
@@ -200,6 +208,12 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
         continue;
       }
       const d = Math.hypot(v[0], v[1], v[2]);
+      if (
+        leader?.lane === p.lane &&
+        (p.start === LEAD_TICKS || (p.nth === 1 && led && led.was === gone))
+      ) {
+        drawLeader(out, leader, frameOf(p), drawn, eye, pieces);
+      }
       one(out, p, d < LOD_NEAR ? 2 : d < LOD_MID ? 1 : 0, drawn / TICK_HZ, pieces);
     }
   };

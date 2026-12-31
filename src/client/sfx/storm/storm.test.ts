@@ -10,7 +10,8 @@ import type { Strike } from '../../weather/strikes';
 import type { Vec3 } from '../../mesh';
 import { MUSIC_RATE } from '../music';
 import { rain, roof, sea, wind } from './beds';
-import { CRACK, FAR, LATE, LOOP, MIX, NEAR, THUNDER } from './data';
+import { burst, knock } from './burst';
+import { BURST, CRACK, FAR, KNOCK, LATE, LOOP, MIX, NEAR, THUNDER } from './data';
 import { createStorm, createThunders, gustAt, mixAt } from './index';
 import { CRACKS, FARS, ROLLS, STORM } from './render';
 import { crack, roll } from './thunder';
@@ -62,6 +63,14 @@ describe('its thunders', () => {
   it('ring no note and answer at no steady beat', () => {
     for (const s of [...cracks, ...nears, ...fars]) {
       expect(returns(s)).toBeLessThan(0.45);
+    }
+  });
+
+  it('nor do the bursts round the first barge and the knocks of its hull, dull and struck at once', () => {
+    for (const s of [...BURST.seeds.map(burst), ...KNOCK.seeds.map(knock)]) {
+      expect(returns(s)).toBeLessThan(0.3);
+      const struck = rms(s.subarray(0, 0.15 * MUSIC_RATE));
+      expect(struck).toBeGreaterThan(1.5 * rms(s));
     }
   });
 

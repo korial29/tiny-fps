@@ -125,6 +125,12 @@ export const LOUD: Record<number, number> = {
   [SOUND.CHIEF_WINDED]: 4,
   [SOUND.CHIEF_COMES]: 4,
   [SOUND.CAVES_ROCKFALL]: 10,
+  // A shell in the water beside the first barge, some 8 m off: over the engine; its knock through the deck (2026-12-31).
+  [SOUND.STORM_BURST_A]: 13,
+  [SOUND.STORM_BURST_B]: 13,
+  [SOUND.STORM_BURST_C]: 13,
+  [SOUND.STORM_KNOCK_A]: 0,
+  [SOUND.STORM_KNOCK_B]: 0,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -216,5 +222,5 @@ export const GROUP =
   '2222222222222222' +
   // CAVES_ROCKFALL: with the world.
   '3' +
-  // STORM_RAIN to STORM_FAR_C: the landing's storm, with the world.
-  '333333333333';
+  // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge, with the world.
+  '33333333333333333';

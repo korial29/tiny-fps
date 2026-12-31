@@ -48,6 +48,7 @@ import {
   fauna,
 } from './scene';
 import { LEAD, landingOf, ticksOf } from './reset';
+import { aboardShip, firstLanes as ledLanes, ledBy, seated } from './leader';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
 import { amid, gloryFrame, gloryScene } from './glory';
@@ -306,7 +307,9 @@ export const step = (cam: Cam & Fly) => {
     const beast = cam.fauna?.see && fauna?.at(...cam.fauna.see);
     const [from, to] = beast
       ? [beast.map((v, i) => v + (cam.fauna!.off?.[i] ?? 1)), beast]
-      : [cam.eye, cam.at];
+      : cam.leader && cam.landing !== undefined
+        ? aboardShip(cam.leader, landingOf(cam)!, cam.eye, cam.at)
+        : [cam.eye, cam.at];
     eye = [from[0] + by[0], from[1] + by[1], from[2] + by[2]];
     const [dx, dy, dz] = [to[0] + by[0] - eye[0], to[1] + by[1] - eye[1], to[2] + by[2] - eye[2]];
     look = Math.atan2(-dx, -dz);
@@ -378,6 +381,9 @@ export const step = (cam: Cam & Fly) => {
       }
     });
   }
+  if (cam.leader && cam.landing !== undefined) {
+    seated(cam.leader, landingOf(cam)!, squad);
+  }
   // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
   cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);
   // A bunker gun's burst (Fly.gun.play): its flashes and bolts.
@@ -434,6 +440,7 @@ export const step = (cam: Cam & Fly) => {
           ...(cam.first && {
             lanes: firstLanes(),
           }),
+          ...(cam.leader && { leader: ledBy(cam.leader), lanes: ledLanes(landingOf(cam)!) }),
           holder: cam.holder,
           rackSet: cam.racks,
           caves: scene?.wire ?? lands?.wire ?? (cam.duel && fought),

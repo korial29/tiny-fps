@@ -62,7 +62,7 @@ const UP = RAMP.lean;
 const DOWN = Math.PI / 2 - RAMP.down;
 
 /** The swell's roll and pitch at `s` seconds into the round on lane `k`. */
-const swell = (s: number, k: number): [number, number] => [
+export const swell = (s: number, k: number): [number, number] => [
   ROLL * Math.sin((TAU * s) / ROLL_T + 1.9 * k),
   PITCH * Math.sin((TAU * s) / PITCH_T + 0.7 * k),
 ];

@@ -91,6 +91,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     () => import('../assault/gunpost'),
     () => import('../assault/shells'),
     () => import('../assault/barge/wake'),
+    () => import('../assault/leader/crew'),
   ].forEach(later);
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());

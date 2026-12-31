@@ -7,6 +7,7 @@ import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakScene } from '../render/scene';
 import type { Point } from '../assault/objective';
 import type { LaneState } from '../../shared/assault/lanes';
+import type { LeaderScene } from '../assault/leader/draw';
 import { FLAG_REACH } from '../../shared/constants/core';
 import { teamColor } from '../survival/look';
 import { FLAG } from '../../shared/types';
@@ -89,6 +90,8 @@ export interface CtfScene {
   plates?: readonly Vec3[];
   /** The landing's round tick the barges are drawn at (Predictor.landing()), fractional; none outside it. */
   landing?: number;
+  /** The leader on the own side's first barge, for who crosses with him (assault/leader/crew.ts); none otherwise. */
+  leader?: LeaderScene;
   /** The team that holds the landing's ground this round (AssaultState.attack's other); none outside it. */
   holder?: number;
   /** The latest snapshot in the Dictator's fight, which his storm is drawn from (boss/storm/); none outside it. */

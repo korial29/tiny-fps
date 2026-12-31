@@ -309,6 +309,26 @@ numbers in `data.ts`.
 - The thunder of each strike the sky shows (`src/client/weather/strikes.ts`), at its `heard` time and from its side: near ones
   crack over their roll, far ones roll low. None before the player is in the game, none of those missed by a hidden tab.
 
+**Bursts round the first barge** (`burst.ts`): `BURSTS`, three takes of a shell in the water (boom, column, water falling back),
+and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's effects play them.
+
+## The leader's words (the user, 2026-12-31)
+
+On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' voices, shouted (higher, wider melody, energy
+moved to 1-4 kHz), and writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`; while he speaks,
+bursts and knocks play `under` dB lower (-8).
+
+He stands at a front corner of the deck (starboard on the middle and right lanes, port on the left), off the slots and the
+way to the ramp: decoration on the client alone (`src/client/assault/leader/`), with no collision, no name and nothing on
+the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and has him speak from 1.5 s to those aboard within
+the first 3 s; dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
+phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
+At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
+body while the match loads. `Crew.burst({ tick, side })` makes him duck from a shell in the water: not wired yet.
+Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leader.mjs`).
+
 ## The bunkers and the laser machine guns
 
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.

@@ -88,6 +88,7 @@ import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
 import downpour from './downpour.mjs';
 import riders from './riders.mjs';
+import leader from './leader.mjs';
 import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
@@ -296,6 +297,8 @@ export const TARGETS = {
   downpour,
   // Its riders braced on the deck as it runs in (src/client/gait/deck.ts).
   riders,
+  // The leader at the bow of the first barge (src/client/assault/leader/).
+  leader,
   // The landing's bunker laser gun, manned and not (src/client/assault/gun/).
   gun,
   tranquility,

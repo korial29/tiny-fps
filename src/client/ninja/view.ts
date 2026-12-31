@@ -140,7 +140,14 @@ const kick = (loosed: number) =>
 
 /** Whether `p` holds the yumi: the ninja's gun slot, not his shuriken (`sided`). */
 export const bowIn = (p: PlayerState) =>
-  !p.down && !p.fists && !p.wield && !p.rifled && !p.railed && !p.sided && p.ammo >= 0;
+  !p.down &&
+  !p.fists &&
+  !p.wield &&
+  !p.rifled &&
+  !p.railed &&
+  !p.rocketed &&
+  !p.sided &&
+  p.ammo >= 0;
 
 const at = (o: Vec3, v: Vec3, k: number): Vec3 => [
   o[0] + v[0] * k,

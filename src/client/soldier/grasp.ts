@@ -91,7 +91,7 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
     // A long gun's grips in an opener hand (LONG_CURL); not the Hunter's, whose disc and cannon
     // only borrow these flags.
     const round = hunter ? 0.9 : curlOf(kindOf(p));
-    return [bumped ? free : p.rifled || p.flaked ? RIFLE_CURL : round, round];
+    return [bumped ? free : p.rifled || p.flaked || p.crossbow ? RIFLE_CURL : round, round];
   }
   // In a swap the left hand brings the new battery up from the pouch.
   return [

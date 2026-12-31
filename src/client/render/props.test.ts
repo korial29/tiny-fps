@@ -334,10 +334,11 @@ describe('the racks each class sees', () => {
     expect(flak('hunter')).toEqual([]);
   });
 
-  it('shows the Hunter his wrist laser on the rocket rack, and the ninja nothing', () => {
+  it('shows the Hunter his wrist laser on the rocket rack, and the ninja his crossbow (2026-12-31)', () => {
     const rocket = (set: RackSet) =>
       drawn(out => racks(out, [], [], 0, [], [], undefined, set, [], [at]));
-    expect(rocket('ninja')).toEqual([]);
+    expect(rocket('ninja').length).toBeGreaterThan(0);
+    expect(rocket('ninja')).not.toEqual(rocket('gear'));
     expect(rocket('hunter').length).toBeGreaterThan(0);
     expect(rocket('hunter')).not.toEqual(rocket('gear'));
   });

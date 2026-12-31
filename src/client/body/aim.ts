@@ -134,10 +134,11 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // The rail gun is held in both hands like a rifle: nearer the middle and the chest, so that
   // the left hand reaches its front grip.
   // The Hunter's disc (`rifled`) is held in one hand, not shouldered as the rifle.
-  const rifle = !!st.me?.rifled && !st.hunter;
+  // The ninja's crossbow is held as the rifle.
+  const rifle = (!!st.me?.rifled && !st.hunter) || !!st.me?.crossbow;
   // The flak shotgun in both hands too, its fore-end where the rifle's handguard is.
   const fl = !!st.me?.flaked;
-  const rk = !!st.me?.rocketed;
+  const rk = !!st.me?.rocketed && !st.me.crossbow;
   const load = rk ? cycleOf(st.me!) : undefined;
   const r = st.me?.railed || rifle || fl || rk || st.harpoonDraw ? 1 : 0;
   // A swap tips the gun over to show the battery under it, or the capsule on its top, and back.

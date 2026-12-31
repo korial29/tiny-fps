@@ -277,6 +277,7 @@ export const stance = (
     !p.sided &&
     !p.railed &&
     !p.rifled &&
+    !p.rocketed &&
     p.ammo >= 0
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
@@ -445,7 +446,7 @@ export const stance = (
   // the left, the hand flat on them pushing them home, then round the barrels to the fore-end.
   const fl = !!p.flaked;
   const w =
-    busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
+    busy || p.wield || p.railed || sp < 0 || (r.look?.role === ROLE.NINJA && !p.crossbow)
       ? 0
       : HANDLED[kindOf(p)] && feeds
         ? ease(span(sp, HANDLED[kindOf(p)][0][0], HANDLED[kindOf(p)][0][1])) *

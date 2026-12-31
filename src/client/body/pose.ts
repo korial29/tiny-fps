@@ -107,7 +107,7 @@ export const poseOf =
       st.w.gun *
       +(
         !st.hunter &&
-        !st.ninja &&
+        (!st.ninja || !!st.me?.crossbow) &&
         !!(st.me?.flaked || st.me?.rifled || st.me?.railed || st.me?.rocketed)
       );
     if (square > ON) {

@@ -117,7 +117,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const pole = [0, 1, 2].map(i => -out * x[i] - pu * u[i] - aft * f[i]) as Vec3;
   // The rifle reloaded is cradled up before the shoulder (CRADLE), its beats in the trunk too.
   const swap =
-    kind == 3 && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA ? swapOf(p) : -1;
+    kind == 3 && r.look?.role !== ROLE.HUNTER && (r.look?.role !== ROLE.NINJA || p.crossbow)
+      ? swapOf(p)
+      : -1;
   const beats = swap < 0 ? undefined : keyed(CRADLE_KEYS, swap);
   const pocket = kind == 3 ? RIFLE_POCKET : POCKET;
   const elb = ROCKET_SHOULDER.elbow;

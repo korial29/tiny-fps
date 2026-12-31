@@ -13,15 +13,19 @@ import { RIFLE_KEYS } from './data/rifle';
 const WAYS: Record<number, number[][]> = { 0: PISTOL_KEYS, 3: RIFLE_KEYS, 4: KEYS };
 
 /** Whether what is in the gun's place is not the gun: the Hunter's harpoon, the ninja's own (swapOf()). */
-export const kin = (st: BodyState): boolean => st.ninja || (st.hunter && !st.me?.sided);
+export const kin = (st: BodyState): boolean =>
+  (st.ninja && !st.me?.crossbow) || (st.hunter && !st.me?.sided);
 
 /** Whether the weapon in hand reloads as the pistol: the gun, the Hunter's pistol too; not his harpoon nor the ninja's. */
 export const pistolSwaps = (st: BodyState): boolean =>
   !!st.me && !kindOf(st.me) && !st.ninja && !st.xeno && (!st.hunter || !!st.me.sided);
 
-/** Whether the weapon in hand is the laser rifle, whose cell the left hand swaps: not the Hunter's disc nor the ninja's bombs, which borrow its flag. */
+/** The last gun in hand (BodyState.gunKind) when it was the ninja's crossbow: held as the rifle's 3, which is his bombs'. */
+export const CROSSBOW_KIND = 5;
+
+/** Whether the weapon in hand is the laser rifle, whose cell the left hand swaps, or the ninja's crossbow, held as it is: not the Hunter's disc nor the ninja's bombs, which borrow its flag. */
 export const rifleSwaps = (st: BodyState): boolean =>
-  !!st.me?.rifled && !st.ninja && !st.xeno && !st.hunter;
+  !!st.me?.crossbow || (!!st.me?.rifled && !st.ninja && !st.xeno && !st.hunter);
 
 /** Where the gun of `kind` is at `s` of a reload: its keys' six channels, smoothly through them; none for a kind without keys. */
 export const reloadMove = (kind: number, s: number): number[] | undefined =>

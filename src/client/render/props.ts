@@ -22,7 +22,8 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
 /**
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
- * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30), or none
+ * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30, his
+ * crossbow on the rocket launcher's), or none
  * for a class that takes nothing from them (the xeno). The flak shotgun's rack is shown to
  * the standard set ('gear': the marine's kit, the astronaut's too), and to the Hunter with his wrist
  * laser on it.
@@ -75,7 +76,8 @@ const hunterBuilt: number[][] = [];
 
 /**
  * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
- * laid level, the kusarigama's sickle standing and the bomb, each at a size that reads from the roof.
+ * laid level, the kusarigama's sickle standing, the bomb and the crossbow (4, on the rocket
+ * launcher's rack, the user, 2026-12-31), each at a size that reads from the roof.
  */
 const ninjaWeapon = (kind: number): number[] =>
   (ninjaBuilt[kind] ??=
@@ -85,7 +87,9 @@ const ninjaWeapon = (kind: number): number[] =>
         ? fit(level(models.ninja.yumi(1)), 1.1)
         : kind == 2
           ? fit(hung(), 0.6)
-          : fit(models.ninja.bomb(2), 0.36));
+          : kind == 3
+            ? fit(models.ninja.bomb(2), 0.36)
+            : fit(models.ninja.crossbowWhole(1), 0.9));
 const ninjaBuilt: number[][] = [];
 
 /**
@@ -227,7 +231,8 @@ export const RACK_RGB = [1, 0.78, 0.12];
  * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
  * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
  * takes nothing from them, the last two only for a class that takes them (`set` 'gear'), and the
- * rocket launcher's for the Hunter too, whose wrist laser (his kind 4) is on it.
+ * rocket launcher's for the Hunter and the ninja too, whose wrist laser and crossbow (their kind 4)
+ * are on it.
  */
 export const racks = (
   out: Out,
@@ -242,14 +247,8 @@ export const racks = (
   rockets: readonly (Vec3 | undefined)[] = [],
 ) =>
   set != 'none' &&
-  [
-    guns,
-    blades,
-    rails,
-    rifles,
-    ...(set == 'gear' ? [flaks, rockets] : set == 'hunter' ? [rockets] : []),
-  ].forEach((list, kind) =>
-    list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
+  [guns, blades, rails, rifles, ...(set == 'gear' ? [flaks, rockets] : [rockets])].forEach(
+    (list, kind) => list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
   );
 
 /** The faces of a cube: the normal and the two edges. */

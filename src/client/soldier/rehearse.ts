@@ -1,3 +1,4 @@
+import { CROSSBOW_COOL } from '../../shared/crossbow/constants';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
@@ -114,6 +115,17 @@ export const fitting = (
           [r.p, r.curls] = [{ ...p, rifled: cup }, [c, c]];
           draw(lod);
           [r.p, r.curls] = [p, curls];
+        }),
+      ),
+    ),
+    // His crossbow, its string back and at rest (ninja/crossbow/held.ts), as the others see it.
+    ...(look.role === ROLE.NINJA ? [0, 1] : []).flatMap(lod =>
+      [CROSSBOW_COOL, 0].map(cool =>
+        fit(() => {
+          const p = r.p;
+          r.p = { ...p, rocketed: true, crossbow: true, tubes: 1, cool };
+          draw(lod);
+          r.p = p;
         }),
       ),
     ),

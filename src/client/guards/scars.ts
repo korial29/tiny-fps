@@ -2,7 +2,7 @@
 // armours, more realistic), worked per pixel on the piece's rest place, so it is fixed to the plate: a fine brushing,
 // a slow stain, long and short pale scratches each way, dirt along the trims and rubbed patches beside it. FORGED
 // (ninja/steel.ts) was not to be had: compiled for the ninja's maps alone, with a blue sheen in place of the plates'
-// approved light, its scratches 0.2 mm wide in cells of 14 mm at most, gone two metres off. In the caves' chunk.
+// approved light, its scratches 0.2 mm wide in cells of 14 mm at most, gone two metres off. In the guards' chunk.
 import { SCARRED, SCARRED_GILT } from '../mesh';
 import { COLOR, SCARS, SCAR_FADE, WEAR } from './data/look';
 

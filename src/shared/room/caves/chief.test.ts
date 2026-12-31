@@ -315,7 +315,7 @@ describe('then he is the boss', () => {
   it('is the last the ship waits for', () => {
     const { room, man, chief } = alone();
     expect(room.world.caves!.done).toBe(0);
-    room.harm(chief, Infinity, man);
+    room.harm(chief, Infinity, man, FRAG.GLORY);
     act(room, man);
     expect(room.world.caves!.done).toBe(1);
     expect(room.world.caves!.diver).toBe(NOBODY);

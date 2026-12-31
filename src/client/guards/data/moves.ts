@@ -94,3 +94,6 @@ export const NECK = 11;
 export const SHARE = { neck: 0.5, by: 0.16, hz: 1.4 };
 /** His collarbones, degrees: up with his breath, and wandering by themselves; a hand out of reach takes its own forth (wield()). */
 export const COLLAR = { breath: 1.3, own: 1.4, hz: 0.83 };
+
+/** Where on his thigh their chief's left fist leans once he is winded: the share of the way from his hip to his knee; off its line, up (metres). */
+export const THIGH = { at: 0.8, off: 0.105 };

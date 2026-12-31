@@ -10,7 +10,7 @@ is the main session's proposal, tuned by bot matches then by the user's play. Th
 
 ## The shape
 
-`PHASE` THRONE (three guard waves, as before) > SABER > STORM > SHELL. The last three have a bar each
+`PHASE` THRONE (three guard waves, below) > SABER > STORM > SHELL. The last three have a bar each
 (`BARS`, 360 / 250 / 155 health, against 1,760 for one bar before): the fight aims at 4
 to 6 minutes, waves included.
 
@@ -24,6 +24,22 @@ to his next phase. From THRONE to SABER he comes down with that RISE. He starts 
 RISE with its weapon in hand: the katana (his still, though a marine's is a sabre since 2026-12-31), then none in STORM and SHELL. The last bar's execution is
 his death and the win, with the head taken as on anyone. There the
 person alone may take him, for 12 s, then he dies by himself.
+
+**The waves** (`WAVES`: 3, 4, then 5; the user, 2026-12-31). They are his halberd guards, the caves' (`KIND.GUARD`,
+[CAVES.md](CAVES.md)), where marines, ninjas and Hunters were drawn from the seed before; never their chief: he is the
+palace's only boss. A guard has the halberd alone, no armour, whatever the rank, and `GUARD_HP` (`boss/data.ts`; the user,
+2026-12-31) by the class of the first person in the room: 20 for the marine and the Hunter, 16 for the ninja (and the xeno, by the caves'
+ratio), the caves' 6 and 5 falling before they had crossed the floor. His kit and what the roster says of him are shared with the caves
+(`halberd/guard.ts`), his attacks too (`halberd/data.ts`, `bot/halberd/`). All of a wave attack at once (the user's choice, 2026-12-31: the
+caves' come two at a time), though no two start an attack together (`APART`). Hurt, he keeps fighting: he goes for no health pack (the
+user, 2026-12-31). Even walking over them he takes neither the health packs, nor the vests, nor the double damage: all stay there for the players (the
+user, 2026-12-31; `spares()` in `room/supply.ts`; the caves' guards do take them). The next wave comes in at
+blue's spawns once the last is all down, and the fallen never come back. The other capitals' bosses have no such guards: the Jarl and the
+Dreadnought fight alone, Kazehime keeps her priests.
+
+On the page they look, move, glow and sound as in the caves: their chunk (`src/client/guards/`, `guardsKit`) loads behind the
+loading screen with the palace's, without the caves' nor their chief's, and all of it is built there: their suit at each level, the
+halberd, the sounds, a dead one's hands (`guards/limp.ts`). Cameras: `npm run shots -- --target palace-guards`.
 
 **His knee.** Hits in a row fill his posture: each point of damage counts 1 from a person, 0.4 from a
 bot; it drains after 1.5 s without a hit. Full (30), he KNEELs 2.5 s: he does nothing, takes 1.5

@@ -2,7 +2,6 @@
 // bars, and what he does (ACT): his posture and his knee, the stun of an empty bar, the execution and the
 // rise into the next phase. No room here: room/boss.ts moves the bots and the bodies as this state
 // says, room/boss/ plays each phase's own acts.
-import { hash } from '../maths/hash';
 import type { BossState, Strike } from '../types';
 import { barOf } from '.';
 import {
@@ -25,7 +24,7 @@ import {
   STONE_BURST,
 } from './acts';
 import { ROLE } from '../kit';
-import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
+import { ACT, ATTACKERS, DICTATOR, PHASE, WAVES } from './data';
 import { WAKE } from './dread/data';
 import { dread, dreadWire, halt } from './dread/state';
 import type { Dread } from './dread/state';
@@ -55,7 +54,7 @@ export interface Candidate {
 
 /** A boss's fight, one match long: the Dictator's, the Jarl's, the Dreadnought's or Kazehime's (`kind`). */
 export class Throne {
-  /** The match's seed, which draws the guards' classes and his patterns (Rules.seed, 0 without one). */
+  /** The match's seed, which draws his patterns (Rules.seed, 0 without one). */
   public readonly seed: number;
   /** Who is fought (Rules.boss). */
   public readonly kind: BossKind;
@@ -157,13 +156,9 @@ export class Throne {
     return this.boss !== was;
   }
 
-  /** The class of the `k`-th guard of this wave (ROLE), drawn from the match's seed. */
+  /** The class of the `k`-th of this wave (ROLE): the Dictator's guards the marine's, Kazehime's priests the ninja's; a shrine's body wears none, the plain one's. */
   public guardRole(k: number): number {
-    if (this.kind === 'kazehime') {
-      // Her priests; a shrine's body wears no class: the plain one's.
-      return k < SHRINE.n ? ROLE.NINJA : ROLE.MARINE;
-    }
-    return GUARD_ROLES[Math.floor(hash(this.seed, this.wave, k) * GUARD_ROLES.length)];
+    return this.kind === 'kazehime' && k < SHRINE.n ? ROLE.NINJA : ROLE.MARINE;
   }
 
   /**

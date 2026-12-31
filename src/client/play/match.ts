@@ -33,6 +33,7 @@ import { createHud } from '../hud/create';
 import { createWatch } from './watch';
 import { ROLE } from '../../shared/kit';
 import { cavesKit } from '../caves/kit';
+import { denOf } from './den';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
@@ -236,8 +237,7 @@ export const play = (
     Promise.resolve(canvas.requestPointerLock()).catch(() => {});
     audio.unlock();
   }
-  /** What the caves sound like, and no music there (sfx/caves/). */
-  const den = world.caves && cavesKit.createDen?.(world.caves.def, audio);
+  const den = denOf(world, audio);
   const parts = createParts({
     world,
     audio,
@@ -257,7 +257,7 @@ export const play = (
   loads.wait(audio.loaded);
   // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
   // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
-  // The marine's guns' (sfx/guns/), his sabre's (sfx/sabre/) and the caves' own sounds (sfx/caves/) with them.
+  // The marine's guns' (sfx/guns/), his sabre's (sfx/sabre/) and the map's own sounds (den.ts) with them.
   loads.wait(
     new Promise<void>(r =>
       stepwise(

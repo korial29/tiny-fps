@@ -51,7 +51,7 @@ export const ARMS_FLUTTER = [0.12, 11];
 export const STAGGER_CADENCE = 0.6;
 /**
  * The rate (1/s) at which the stride's phase goes back to where the bump found it once he stands:
- * a guard bobs with that phase (soldier/carry.ts brandish), and the phase the catching steps left
+ * a guard bobs with that phase (soldier/brandish.ts brandish), and the phase the catching steps left
  * held the katana's and the Hunter's arms 3 to 4 degrees off their guard.
  */
 export const STAGGER_PHASE = 10;

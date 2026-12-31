@@ -4,16 +4,7 @@ import { within } from '../gun/maths';
 import type { Kit } from '../kit';
 import { arm, classOf, refill } from '../rank';
 import type { PlayerState } from '../types';
-import {
-  BACK_IN,
-  FIND_ARMS,
-  FIND_R,
-  FOUND,
-  FOUND_RANK,
-  HEAL,
-  SUPPLY_HEAL,
-  isWeapon,
-} from './data';
+import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL, SUPPLY_HEAL, isWeapon } from './data';
 import type { WeaponFind } from './data';
 import { has, inZone, plus, shut } from './state';
 import type { CavesState } from './state';

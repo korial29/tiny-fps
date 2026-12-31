@@ -4,6 +4,7 @@
 // storm, 2026-12-24; then a shell of stones and balls of energy, 2026-12-25). Those of what he does in
 // each (his acts, his hunt, his lightning, his balls) are in acts.ts.
 import { ROLE } from '../kit';
+import type { ClassKey } from '../rank';
 import { PALACE_KEY, SPOTS } from '../palace/data';
 
 /** The players' team (red): the player and his bots. */
@@ -158,11 +159,25 @@ export const BARS: Readonly<Record<number, number>> = {
   [PHASE.EYE]: 320,
 };
 
-/** The guards of each wave of phase 1, in order: the next comes once the last is all down. */
+/**
+ * The guards of each wave of phase 1, in order: the next comes once the last is all down. The Dictator's
+ * halberd guards, as in the caves (halberd/guard.ts; the user, 2026-12-31), without their chief: he is the palace's
+ * only boss. Marines, ninjas and Hunters drawn from the seed before. All of a wave attack at once, where the caves' come
+ * two at a time (the user, 2026-12-31).
+ */
 export const WAVES = [3, 4, 5] as const;
 
-/** The classes a guard is drawn from (the match's seed): the factions' three fighters. */
-export const GUARD_ROLES = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER] as const;
+/**
+ * A palace guard's health, by the class he is met with (the user, 2026-12-31), in place of the caves' 6 and 5 (caves/data.ts
+ * GUARD.hp): four guns together shot those down as they crossed the floor, a wave in 6 s and not a wound taken.
+ * The xeno's by the caves' ratio, the ninja's. 31 at most on the wire (protocol/, 5 bits).
+ */
+export const GUARD_HP: Readonly<Record<ClassKey, number>> = {
+  marine: 20,
+  ninja: 16,
+  hunter: 20,
+  xeno: 16,
+};
 
 /** The Dictator's class: the marine's kit carries the katana. */
 export const BOSS_ROLE = ROLE.MARINE;

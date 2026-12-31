@@ -136,7 +136,8 @@ export class BotBoss extends BotLand {
     }
     // Health when low, then a gun from its own side's racks, as a bot of its class does.
     const home = s.world.def.teams[me.team];
-    const pack = this.mend(s);
+    // A guard of the Dictator's goes for none: hurt, he keeps fighting (the user, 2026-12-31).
+    const pack = s.kit?.halberd ? undefined : this.mend(s);
     if (pack) {
       return pack;
     }

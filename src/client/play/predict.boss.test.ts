@@ -1,15 +1,19 @@
 // The own player predicted in the Dictator's fight (boss/): the mode changes nothing of a red
 // player's own steps (his class's kit, no pool of health of his own), so the client's prediction
 // must agree with the host's exactly while the Dictator sits his throne and his first wave comes
-// in. HIGHLINE, his lair's map, passed explicitly.
+// of halberd guards comes in. HIGHLINE, his lair's map, and his PALACE passed explicitly.
 import { describe, expect, it } from 'vitest';
 import { ATTACKERS, PHASE, WAVES } from '../../shared/boss/data';
 import { HIGHLINE } from '../../shared/map';
+import { PALACE_KEY } from '../../shared/palace/data';
+import { PALACE } from '../../shared/palace/level';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
 import { Room } from '../../shared/room';
+import { KIND } from '../../shared/survival/crawler/data';
 import { KEY } from '../../shared/types';
 import type { PlayerState, Snapshot } from '../../shared/types';
+import type { WorldDef } from '../../shared/world';
 import { peer, roster } from '../../../test/room';
 import { STEP } from '../../../test/predict';
 import { createPredictor } from './predict';
@@ -17,9 +21,9 @@ import { createPredictor } from './predict';
 const FIELDS = ['hp', 'armor', 'down', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw'] as const;
 const pick = (p: PlayerState) => Object.fromEntries(FIELDS.map(f => [f, p[f]]));
 
-/** The own player walks and jumps on red's roof, his inputs `lag` ticks late, for `n` ticks. */
-const run = (lag = 4, n = 150) => {
-  const room = new Room({ mode: 'boss', map: 'highline', bots: 4 }, HIGHLINE);
+/** The own player walks and jumps where red comes in, his inputs `lag` ticks late, for `n` ticks. */
+const run = (map: string, def: WorldDef, lag = 4, n = 150) => {
+  const room = new Room({ mode: 'boss', map, bots: 4 }, def);
   const conn = peer();
   room.connect(conn);
   room.receive(conn, JSON.stringify({ t: 'join', name: 'me' }));
@@ -61,10 +65,14 @@ const run = (lag = 4, n = 150) => {
 };
 
 describe('the own player predicted against the Dictator', () => {
-  it('agrees with the host exactly, the fight on the wire', () => {
-    const { differ, team, last, told } = run();
+  it.each([
+    ['highline', HIGHLINE],
+    [PALACE_KEY, PALACE],
+  ])('agrees with the host exactly on %s, the fight on the wire', (map, def) => {
+    const { differ, team, last, told } = run(map, def);
     expect(team).toBe(ATTACKERS);
     expect(told.boss).toBeGreaterThanOrEqual(0);
+    expect(told.players.filter(p => p.kind === KIND.GUARD)).toHaveLength(WAVES[0]);
     expect(differ).toEqual([]);
     expect(last?.boss).toMatchObject({ phase: PHASE.THRONE, wave: 1, left: WAVES[0] });
   });

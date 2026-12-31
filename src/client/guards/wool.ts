@@ -1,5 +1,5 @@
 // The guards' wool (WOOL in mesh.ts; the user, 2026-12-30: a fabric texture on the textile parts), worked per pixel in
-// the caves' chunk. WEAVE could not do it: it weaves on the rest place, and the cape, worked out each frame, has none,
+// the guards' chunk. WEAVE could not do it: it weaves on the rest place, and the cape, worked out each frame, has none,
 // so its threads stood still in the world as the cape went by; and at 620 threads a metre none was ever a pixel wide.
 import { WOOL, WOOL_LINING, WOOL_SHADE } from '../mesh';
 import { COLOR, WOVEN } from './data/look';

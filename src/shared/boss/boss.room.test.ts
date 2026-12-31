@@ -1,6 +1,6 @@
 // The Dictator's fight through the room (boss/, room/boss.ts): its limits and roster, the throne and
 // its three waves of guards, his bars, his stun and his execution, the win and the clock, the
-// guards' classes drawn from the seed alone, and the fight on the wire. HIGHLINE, his lair's map,
+// guards' halberds and health, and the fight on the wire. HIGHLINE, his lair's map,
 // passed explicitly.
 import { describe, expect, it } from 'vitest';
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
@@ -14,7 +14,10 @@ import { ROLE } from '../kit';
 import { KEY } from '../types';
 import type { Rules } from '../types';
 import { build } from '../world';
-import { input, join, roster, snap, ticks } from '../../../test/room';
+import { KIND } from '../survival/crawler/data';
+import { PALACE_KEY } from '../palace/data';
+import { PALACE } from '../palace/level';
+import { input, join, peer, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { lairOf } from '.';
 import { BROKEN, BROKEN_LAST, EXECUTED, RISE } from './acts';
@@ -25,7 +28,7 @@ import {
   BOSS_DOWNS,
   BOSS_TIME,
   DICTATOR,
-  GUARD_ROLES,
+  GUARD_HP,
   LAIRS,
   PHASE,
   WAVES,
@@ -77,9 +80,7 @@ describe('the Dictator: the room', () => {
       const reds = room.players().filter(p => p.info.team === ATTACKERS && p.bot);
       expect(reds).toHaveLength(3);
       expect(reds.every(p => p.info.role === mates)).toBe(true);
-      expect(guards().every(g => (GUARD_ROLES as readonly number[]).includes(g.info.role!))).toBe(
-        true,
-      );
+      expect(guards().every(g => g.info.kind === KIND.GUARD)).toBe(true);
     }
   });
 });
@@ -103,9 +104,6 @@ describe('the Dictator: phase 1, the throne', () => {
       expect(throne.wave).toBe(k + 1);
       expect(guards()).toHaveLength(size);
       expect(guards().every(g => g.info.team === DICTATOR && g.bot)).toBe(true);
-      expect(guards().every(g => (GUARD_ROLES as readonly number[]).includes(g.info.role!))).toBe(
-        true,
-      );
       ticks(room, SNAP_EVERY);
       expect(snap(c).boss).toMatchObject({
         phase: PHASE.THRONE,
@@ -127,24 +125,84 @@ describe('the Dictator: phase 1, the throne', () => {
     expect(room.players().filter(p => p.info.team === DICTATOR)).toHaveLength(1);
   });
 
-  it('draws the guards’ classes from the match’s seed alone', () => {
-    const roles = (seed: number) => {
-      const { guards, beat } = setup({ seed });
-      const out: number[] = [];
-      for (let k = 0; k < WAVES.length; k++) {
-        out.push(...guards().map(g => g.info.role!));
-        beat();
+  it.each([
+    ['marine', ROLE.MARINE],
+    ['ninja', ROLE.NINJA],
+    ['hunter', ROLE.HUNTER],
+  ] as const)(
+    'has halberd guards alone in every wave, their health by the %s who meets them, whatever his rank',
+    (cls, role) => {
+      for (const rules of [{}, { ranked: true }, { map: PALACE_KEY, ranked: true }]) {
+        const def = rules.map ? PALACE : HIGHLINE;
+        const room = new Room({ mode: 'boss', map: 'highline', bots: 8, ...rules }, def);
+        const c = peer();
+        room.connect(c);
+        room.receive(c, JSON.stringify({ t: 'join', name: 'h', role, rank: 10 }));
+        room.tick();
+        const throne = room.ctf.boss!;
+        for (const size of WAVES) {
+          const guards = room.players().filter(p => throne.guards.includes(p.info.id));
+          expect(guards).toHaveLength(size);
+          for (const { info, state } of guards) {
+            expect(info).toMatchObject({ kind: KIND.GUARD, role: ROLE.MARINE, team: DICTATOR });
+            // The Dictator is the palace's only boss (the user, 2026-12-31).
+            expect(info.chief).toBeUndefined();
+            expect(state).toMatchObject({ halberd: true, blade: true, wield: true });
+            expect(state).toMatchObject({ hp: GUARD_HP[cls], ammo: -1, rail: -1, rifle: -1 });
+            expect([state.nades, state.armor, state.flak ?? -1, state.rockets ?? -1]).toEqual([
+              ...[0, 0, -1, -1],
+            ]);
+          }
+          // The roster tells the page so.
+          const told = roster(c).players.filter(p => throne.guards.includes(p.id));
+          expect(told.map(p => p.kind)).toEqual(guards.map(() => KIND.GUARD));
+          // Nor does he pick anything up on his way.
+          ticks(room, 2);
+          guards.forEach(({ state }) => expect(state).toMatchObject({ halberd: true, ammo: -1 }));
+          guards.forEach(g => room.harm(g, Infinity));
+          room.tick();
+        }
+        expect(throne.phase).toBe(PHASE.SABER);
+        // He himself has no halberd.
+        const him = room.players().find(p => p.info.id === throne.boss)!;
+        expect([him.info.kind, him.state.halberd]).toEqual([undefined, undefined]);
       }
-      return out;
-    };
-    const a = roles(7);
-    expect(roles(7)).toEqual(a);
-    expect(a).toHaveLength(WAVES.reduce((n, w) => n + w, 0));
-    // Over a few seeds, every class comes, and the draws differ.
-    const many = [1, 2, 3, 4].map(roles);
-    expect(new Set(many.flat())).toEqual(new Set(GUARD_ROLES));
-    expect(new Set(many.map(r => r.join())).size).toBeGreaterThan(1);
-  });
+    },
+  );
+});
+
+describe('the Dictator: his guards and the pick-ups', () => {
+  it.each([
+    ['health pack', PALACE.packs![0], { hp: 2 }, 'hp', 0],
+    ['vest', PALACE.vests![0], { armor: 0 }, 'armor', PALACE.packs!.length + PALACE.ammo!.length],
+    [
+      'double damage',
+      PALACE.furies![0],
+      { fury: 0 },
+      'fury',
+      PALACE.packs!.length + PALACE.ammo!.length + PALACE.vests!.length,
+    ],
+  ] as const)(
+    'leave the %s to the players, even standing on it',
+    (_, [x, y, z], hurt, field, k) => {
+      // Unranked, for the vests: `k` counts the packs, the ammo, the vests, then the double damage.
+      const room = new Room({ mode: 'boss', map: PALACE_KEY }, PALACE);
+      join(room, 'h');
+      room.tick();
+      const guard = room.players().find(p => room.ctf.boss!.guards.includes(p.info.id))!;
+      const player = room.players().find(p => !p.bot)!;
+      const stand = (p: Player) => {
+        Object.assign(p.state, { x, y, z, vx: 0, vy: 0, vz: 0, ...hurt });
+        room.heal([p]);
+      };
+      stand(guard);
+      expect(guard.state).toMatchObject(hurt);
+      expect(room.gone[k]).toBe(0);
+      stand(player);
+      expect(room.gone[k]).toBeGreaterThan(0);
+      expect(player.state[field]).toBeGreaterThan(2);
+    },
+  );
 });
 
 describe('the Dictator: his bars', () => {

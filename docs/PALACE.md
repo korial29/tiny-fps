@@ -63,7 +63,7 @@ on the tower; red banners down the tower's face; the great stair; the rostrums' 
 gate and the guards' doors; stands of six tiers east and west with a static crowd of about
 eight hundred figures; four corner towers under gold spires and red beacons; the volcano's ground, its
 caldera's lava lake north and a ring of far ranges with lava in their gullies. No shader code of its
-own: the scene's default sky and fog over the map's colours.
+own but the crowd's and the Dictator's guards' worn plates and wool (`src/client/guards/`): the scene's default sky and fog over the map's colours.
 
 The great stair (`stair.ts`, `masonry.ts`, 2026-12-25): old warm stone in three tones, laid in
 staggered courses of bevelled stones, each on its own patch of the texture; a gold lip and a red band

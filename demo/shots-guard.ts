@@ -4,6 +4,8 @@
 import type * as State from '../src/client/guards/state';
 import type * as Hold from '../src/client/guards/hold';
 import type * as Kit from '../src/client/caves/kit';
+import type * as Guards from '../src/client/guards/kit';
+import type { GuardsPart } from '../src/client/guards';
 import type { Decor } from '../src/client/render/scene';
 import type * as Scars from '../src/client/guards/scars';
 import type * as Lasers from '../src/client/guards/laser/pass';
@@ -19,6 +21,10 @@ const [hold] = Object.values(
 const [kit] = Object.values(
   import.meta.glob<typeof Kit>('../src/client/caves/kit.ts', { eager: true }),
 );
+/** The guards' own chunk since 2026-12-31; before, their outfit came with the caves' kit. */
+const [guards] = Object.values(
+  import.meta.glob<typeof Guards>('../src/client/guards/kit.ts', { eager: true }),
+);
 
 const [scars] = Object.values(
   import.meta.glob<typeof Scars>('../src/client/guards/scars.ts', { eager: true }),
@@ -32,7 +38,7 @@ const [wool] = Object.values(
   import.meta.glob<typeof Wool>('../src/client/guards/wool.ts', { eager: true }),
 );
 
-/** The Decor `d` of a map other than the caves with their code for the guards' worn plates and wool and for their halberds' blades, which only theirs brings. */
+/** The Decor `d` of a map other than the caves with their code for the guards' worn plates and wool and for their halberds' blades, which only theirs and the palace's bring. */
 export const scarred = (d: Decor): Decor => {
   const had = d.shader?.glsl;
   return !scars || had?.height?.includes(scars.SCARS_GLSL)
@@ -56,7 +62,8 @@ export const guardReady = async (cfg: Config, id: number) => {
     return;
   }
   await kit.loadCavesKit();
-  kit.cavesKit.guard?.steps(false, true).forEach(step => {
+  const { guard } = guards?.guardsKit ?? (kit.cavesKit as Partial<GuardsPart>);
+  guard?.steps(false, true).forEach(step => {
     while (step()) {}
   });
   if (cfg.chief) {

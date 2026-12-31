@@ -43,8 +43,9 @@ import { sunlit } from './sight/sun';
 import { createRockfall } from './rockfall';
 import { createCall } from './call';
 import { createStage } from './scene';
-import { guard } from '../guards/draw';
+import { part as chief } from '../guards/chief';
 import { createEnergy } from '../guards/energy';
+import { led } from '../guards/led';
 import { createStand, readyShip } from './ship/stand';
 import { drawSupplies } from './supplies';
 
@@ -54,13 +55,15 @@ export const part = {
   createDen,
   createHang,
   createStage,
-  guard,
   readyShip,
   rockOver,
   warmBodies,
   warmScenes,
 };
 export type CavesPart = typeof part;
+
+/** Gives the guards their chief, met here alone (guards/led.ts). */
+export const lead = (): void => led(chief);
 
 const isLeaving = (def: CavesDef, now?: CavesWire) =>
   def.scenes[now?.scene ?? -1]?.kind === 'leave';

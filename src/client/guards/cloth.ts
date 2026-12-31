@@ -9,8 +9,7 @@ import type { Runner } from '../soldier/types';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { REST_AT } from '../dictator/wear';
-import { FOLLOW } from './data/cloth';
-import { FLUNG } from './data/specials';
+import { FLUNG, FOLLOW } from './data/cloth';
 import type { Hung } from './data/cloth';
 import { COLOR } from './data/look';
 import { LAID } from './wool';
@@ -46,7 +45,7 @@ export const streamOf = (r: Runner): Stream => {
 
 const FLIES: Pick<Stream, 'top' | 'foot'> = { top: [0, 0, 0], foot: [0, 0, 0] };
 /** The stream of `H` on him: in his specials his cape stands off his back a little, and
- * as he turns round in his whirl both cloths do, trailing his turn (data/specials.ts FLUNG). */
+ * as he turns round in his whirl both cloths do, trailing his turn (data/cloth.ts FLUNG). */
 export const flying = (H: Hung, r: Runner): Pick<Stream, 'top' | 'foot'> => {
   const s = streamOf(r);
   const { w: own = 0, whirl = 0 } = r.bearing?.own ?? {};

@@ -17,7 +17,9 @@ import { AIR, HEIGHT, KAZE_BRUNT, SHRINE } from '../boss/kaze/data';
 import { BOSSES } from '../boss/kinds';
 import type { Throne } from '../boss/match';
 import { toward, turn } from '../bot/geometry';
+import { GUARD_INFO } from '../halberd/guard';
 import { norm } from '../physics/maths';
+import { spawn } from '../physics/state';
 import { rankFrom } from '../rank/ladder';
 import { FALL } from '../types';
 import type { Conn, PlayerState } from '../types';
@@ -96,6 +98,16 @@ const recruit = (
 const nameOf = (throne: Throne, k: number): string =>
   throne.kind !== 'kazehime' ? 'Guard' : k < SHRINE.n ? 'Priest' : 'Shrine';
 
+/**
+ * The bot `p`, just in, as one of the Dictator's guards (the user, 2026-12-31): where it stands, with the halberd alone and his
+ * health in place of what its class and its rank gave it.
+ */
+const enrol = (room: Room, p: Player): void => {
+  Object.assign(p.info, GUARD_INFO);
+  const { id, x, y, z, yaw } = p.state;
+  p.state = { ...spawn(id, room.world, id, DICTATOR, room.kit(p)), x, y, z, yaw };
+};
+
 /** Player `p` out of the room, as a bot that leaves. */
 const out = (room: Room, p: Player): void => {
   room.peers.delete(p.conn);
@@ -149,6 +161,9 @@ export const levy = (room: Room): void => {
       const p = recruit(room, nameOf(throne, k), { role, rank }, DICTATOR);
       if (!p) {
         return;
+      }
+      if (throne.kind === 'dictator') {
+        enrol(room, p);
       }
       throne.enlisted(p.info.id);
       if (throne.kind === 'kazehime' && k >= SHRINE.n) {

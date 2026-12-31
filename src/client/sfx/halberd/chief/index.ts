@@ -32,6 +32,7 @@ import {
   WHIRL_HEARD,
 } from './mix';
 import type { Gone } from './mix';
+import { CHIEF_SOUNDS, chiefSamples } from './render';
 
 /** Metres a placed sound is at its level within (audio.ts NEAR). */
 const NEAR = 2;
@@ -79,6 +80,11 @@ export interface Seen {
   quiet: boolean;
 }
 
+/** What is made of it as the match loads, a piece a step. */
+export const chiefAhead = (audio: Pick<Audio, 'bank' | 'load'>): (() => void)[] => [
+  () => void audio.load(GRUNTS_SPRITE),
+  ...CHIEF_SOUNDS.map(id => () => audio.bank(id, chiefSamples(id))),
+];
 export const createChief = (
   audio: Pick<Audio, 'play' | 'loop' | 'line'>,
   random: () => number = Math.random,

@@ -1,4 +1,4 @@
-// The halberd's sounds rendered into samples (data.ts), for the caves' chunk to bank (Audio.bank()). No DOM, no Web Audio.
+// The halberd's sounds rendered into samples (data.ts), for the guards' chunk to bank (Audio.bank()). No DOM, no Web Audio.
 import { forge } from '../katana/forge';
 import type { Blow } from '../katana/forge';
 import { SOUND } from '../sounds';

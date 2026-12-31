@@ -1,12 +1,10 @@
 // The guards' outfit on a marine's posed body (guards/data/): the helmet, the plates and the
-// cloth over it, and their chief's, made by the same builders. In the caves' chunk (caves/caves.ts), reached
-// through `cavesKit.guard`; who wears it is state.ts's.
+// cloth over it, and their chief's, made by the same builders. In the guards' chunk (index.ts), reached
+// through `guardsKit.guard`; who wears it is state.ts's, what is their chief's alone led.ts's.
 import { LIVERY } from '../dictator/look';
 import type { Livery } from '../deathmatch/livery';
 import { LIMB } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { face, own as bare, spotsOf, stepsOf } from './chief/face';
-import { hair, hairOf } from './chief/hair';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Step } from '../render/shots';
 import { JOINT as J, slerp } from '../rig';
@@ -30,9 +28,9 @@ import { lies } from './drop';
 import { halberd, inFist, inHand, spent } from './halberd';
 import { helmet } from './helmet';
 import { light, powerAt } from './laser/lit';
-import { chargeAt, lightAt } from './specials/blade';
+import { chief } from './led';
+import { limp } from './limp';
 import { special } from './specials/clock';
-import { seeHim } from './specials/him';
 import { partOf } from './stage';
 import {
   bracer,
@@ -63,7 +61,7 @@ const dye = (c: number[][], r: Runner): void => {
   }
   c[R.SOLE] = COLOR.sole;
   if (isChief(r.p.id)) {
-    bare(c, r.face.w);
+    chief.bare?.(c, r.face.w);
   }
 };
 
@@ -180,8 +178,8 @@ const draw = (d: Dress, sink: number): void => {
   if (!head?.eaten) {
     const on = head ? arms.placed(head, sink) : s;
     if (look.key === 'chief') {
-      hair(out, lod, on, !!head);
-      face(out, lod, on.pos[J.HEAD], on.rot[J.HEAD], r.face.w);
+      chief.hair?.(out, lod, on, !!head);
+      chief.face?.(out, lod, on.pos[J.HEAD], on.rot[J.HEAD], r.face.w);
     } else {
       put(HELMET, on);
     }
@@ -199,16 +197,16 @@ const draw = (d: Dress, sink: number): void => {
     const { act, t, low } = special();
     const his = act && !told && isChief(r.p.id) && poled(r.p);
     const power = his
-      ? lightAt(act, t)
+      ? chief.lightAt!(act, t)
       : told || poled(r.p) || !b?.loose
         ? (partOf(r.p.id)?.power ?? 1)
         : powerAt(b.loose.t);
     const key = POLES[+(power < LASER.seams)];
     rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.
-    light(at, q, power * (1 - k), his ? chargeAt(act, t, low) : 0);
+    light(at, q, power * (1 - k), his ? chief.chargeAt!(act, t, low) : 0);
     if (his) {
-      seeHim(r.p, at, q);
+      chief.seeHim!(r.p, at, q);
     }
   }
   for (const H of CLOTHS[look.key]) {
@@ -219,9 +217,9 @@ const draw = (d: Dress, sink: number): void => {
   }
 };
 
-/** Builds all of it, a piece a step, into the store, then a guard and their chief whole at every level: their bodies in black too. */
-const steps = (helmets: boolean, armor: boolean): Step[] => [
-  ...Object.values(LOOKS).flatMap(look =>
+/** Builds all of it, a piece a step, into the store, then a guard whole at every level, his body in black too; and their chief where he comes (`his`). */
+const steps = (helmets: boolean, armor: boolean, his = !!chief.face): Step[] => [
+  ...(his ? Object.values(LOOKS) : [LOOKS.guard]).flatMap(look =>
     LODS.flatMap(lod =>
       partsOf(look).map(p => () => {
         const v = pieceOf(p, look, lod);
@@ -229,16 +227,18 @@ const steps = (helmets: boolean, armor: boolean): Step[] => [
       }),
     ),
   ),
-  ...LODS.flatMap(lod => [() => void hairOf(lod), ...stepsOf(lod)]),
+  ...(his ? LODS : []).flatMap(lod => [() => void chief.hairOf!(lod), ...chief.stepsOf!(lod)]),
   ...LODS.map(lod => () => {
     for (const key of POLES) {
       const v = poleOf(key, lod);
       mesh(`${key} ${lod}`, o => arms.placeHunterPart(o, v, ORIGIN, ID));
     }
   }),
-  ...[MANNEQUIN, CHIEF_MANNEQUIN].flatMap(id =>
+  ...(his ? [MANNEQUIN, CHIEF_MANNEQUIN] : [MANNEQUIN]).flatMap(id =>
     arms.fitting(id, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),
   ),
+  // The caves keep their own dead's hands (caves/cast/bodies.ts).
+  ...(his ? [] : limp(helmets, armor)),
 ];
 
 /** How many vertices each piece of `look` has at `lod`, those of the frame last: the cloths, and the chief's face. */
@@ -250,8 +250,8 @@ export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n:
   ]),
   ...(look.key === 'chief'
     ? ([
-        ['hair', hairOf(lod).length / STRIDE],
-        ['face', spotsOf(lod).length],
+        ['hair', chief.hairOf!(lod).length / STRIDE],
+        ['face', chief.spotsOf!(lod).length],
       ] as [string, number][])
     : []),
 ];

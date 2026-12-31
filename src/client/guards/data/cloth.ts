@@ -126,3 +126,9 @@ export const FOLLOW = {
   ahead: 0.02,
   inwards: 0.56,
 };
+
+/**
+ * Their chief’s cloths, by how fast he turns in his whirl: metres a second they stream away from him, at their top and their foot, and after him.
+ * `blow`: how much of it his cape has all through a special, clear of his hips' plates as they wind up and drop.
+ */
+export const FLUNG = { top: 1.6, foot: 5.2, after: 2.6, blow: 0.4 };

@@ -2,7 +2,7 @@
  * The halberd of the Dictator's guards (halberd/; issue #1225, 2026-12-30), two takes of most: each attack's wind-up,
  * its discharge as it strikes (the swing's two are its two sides), the blow on a man, one stopped on the katana, one beaten
  * aside; the shaft's foot then the head on the ground as he falls; the hum of those on guard, a loop, and the blade going
- * out as he dies. The caves' chunk banks them (Audio.bank()).
+ * out as he dies. The guards' chunk banks them (Audio.bank()).
  */
 export const HALBERD_IDS = {
   HALBERD_WIND_THRUST_A: 360,

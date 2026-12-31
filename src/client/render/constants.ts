@@ -7,7 +7,8 @@ export const TAIL = 1 << 19;
 /**
  * The same in the Jarl's den: every frame of his fight fits. In his fist, his close body, the own arms
  * and the reds round them are 1.4 M floats, twice what the first frame made room for: the three
- * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25).
+ * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25). In the Dictator's palace too, whose
+ * waves are of five guards (2026-12-31).
  */
 export const BOSS_TAIL = 1 << 23;
 /**

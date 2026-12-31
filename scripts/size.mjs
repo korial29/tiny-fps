@@ -407,6 +407,9 @@ const LAZY = {
   // 3,840 B: the engines by each lane's own times (3,294 B measured locally over 3,145 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
   wake: 3_840,
+  // The landing's storm heard (sfx/storm/: rain, wind, swell, thunder), a new chunk, 3,535 B measured
+  // locally; the user agreed to 3,840 B, 2026-12-31.
+  storm: 3_840,
   // Tranquility's and Landfall's scenery (render/scenery/decor.ts decor()), the rounded stones that both draw
   // counted in each (the user, 2026-11-25: watch the chunks' budgets too).
   // 20,096 B: the base's bevelled kit and round lit buttons (moonbase/round.ts; the user, 2026-11-27).

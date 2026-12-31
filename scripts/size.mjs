@@ -970,7 +970,9 @@ const LAZY = {
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.
-  panel: 1_792,
+  // 13,568 B: the class's weapons as pixel art icons on the rank panel (profile/weapons/art.ts), +11.6 KB; 13,241 B
+  // measured locally, room left for CI's 300 B: the user agreed 2026-12-31.
+  panel: 13_568,
   summary: 1_536,
   hud: 2_048,
   // The character screen's armour paper doll (hud/inventory/; the user, 2026-12-19): the nine

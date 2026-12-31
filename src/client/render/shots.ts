@@ -15,7 +15,8 @@ import { isSurvival } from '../survival/look';
 import { dressing, preparing } from '../armor/wear';
 import { plate } from '../boons';
 import { skinOf, skinning } from './flesh';
-import { STYLES } from '../hair/constants';
+import { HEADS, STYLES } from '../hair/constants';
+import { tress } from '../hair/assemble';
 import { MAX_PIXELS } from './constants';
 import { closeMesh } from '../hair/close';
 import { ID, ORIGIN, mesh } from './store';
@@ -106,7 +107,7 @@ export const backing = (cw: number, ch: number, dpr: number): [number, number] =
  * tenth of a second) they would stall a frame of the match. So would their armour's recipes (a
  * quarter of a second close up; the own body's, close and of the own `build`, a third of a second
  * on the first frame), the halves a katana's cut makes of each (cut(), some 40 ms for every level
- * and limb), her close hair, every style (half a second for the five: a style can come with a
+ * and limb), the close hair, every style, hers and the man's (half a second for her five: a style can come with a
  * player who joins or change in the menu mid-match), the xeno's skins and rigid pieces (its
  * close skull alone took a frame of 70 ms), the racks' weapons and the textures. An armour's
  * recipe is a step of many (preparing()), a slice of its skin at a time. createRenderer()
@@ -232,7 +233,13 @@ export const warmSteps = (
     scratch(v => kit.ninja.buckle(v, ORIGIN, ID, 1, fine));
   }),
   ...(own === undefined ? [] : ownSteps(own, def)),
-  ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
+  ...Array.from({ length: HEADS }, (_, s) => () => void closeMesh(s)),
+  // The man's cuts near and far too: a man who changes his in the menu is in the match already.
+  ...[true, false].map(fine => () => {
+    for (let s = STYLES; s < HEADS; s++) {
+      tress(s, fine);
+    }
+  }),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),
   // Its skins down without a limb (gash()) or all of them (husk()): built on its first kill, they
   // stalled that frame by 20 to 100 ms in survival.

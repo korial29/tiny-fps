@@ -1,7 +1,11 @@
 // A runner's face and body as numbers (runner.ts reads them).
 
-/** A man's haircuts (look.ts's HAIR_NAMES[0]): how long the hair stands off the scalp, the first one shaved. */
-export const LENGTHS = [0, 0.18, 0.55, 1];
+/**
+ * A man's haircuts (HAIR_NAMES[0]): how long the hair painted on his scalp stands off it, the first
+ * one shaved. The short and full cuts are shapes over it (hair/men/, the user, 2026-12-31), so it
+ * lies as flat under them as buzzed, and under a helmet.
+ */
+export const LENGTHS = [0, 0.18, 0.18, 0.18];
 
 /** How far under a standing eye a seated one is: his gun is held out from there. */
 export const SEATED = 0.62;

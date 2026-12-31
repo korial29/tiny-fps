@@ -48,7 +48,7 @@ export const SHOT = [480, 640];
 /** The size of a haircut's picture, pixels. */
 export const HEAD_PX = 112;
 
-/** The haircuts of each body, in HAIRS_N's order: the man's by length (LENGTHS, soldier.ts), the woman's STYLE (hair.ts). */
+/** The haircuts of each body, in HAIRS_N's order: the man's painted (LENGTHS, soldier/data/runner.ts) or shaped (CUT, hair/constants.ts), the woman's STYLE (hair.ts). */
 export const HAIR_NAMES = [
   ['Shaved', 'Buzz', 'Short', 'Full'],
   ['Ponytail', 'Bob', 'Bun', 'Braid', 'Undercut'],

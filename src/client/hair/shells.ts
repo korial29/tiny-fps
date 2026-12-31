@@ -1,6 +1,7 @@
 import { HAIRLINE_F } from '../skin/head';
 import { curve, ease } from './maths';
 import { bell } from '../shape/bell';
+import { MEN } from './men/shells';
 import {
   BOB_FROM,
   BOB_FULL,
@@ -14,6 +15,8 @@ import {
   PONYTAIL_FULL,
   PULLED_OFF,
   PULLED_SHARP,
+  RIDGE_RUN,
+  RIDGE_WAVE,
   SWEEP,
   SWEEP_AT,
   SWEEP_W,
@@ -27,6 +30,7 @@ import {
   UNDERCUT_OFF,
   UNDERCUT_RIGHT,
   UNDERCUT_ROOT,
+  UNDERCUT_SIDE,
   UNDERCUT_TO,
 } from './data';
 
@@ -34,9 +38,27 @@ import {
 const LINE = HAIRLINE_F.map(([a, y]) => [a, y + LINE_SHORT]);
 
 /** A style's shell: where it ends at the signed angle `a` (+ toward her right), and how far off the skull it stands `t` of the way down (0 the crown). */
-interface Shell {
+export interface Shell {
   low: (a: number) => number;
   off: (a: number, t: number) => number;
+  /** How loose its ends are at the angle a, 0 pulled to 1: cut in tips lock by lock, they fray and move. */
+  loose?: (a: number) => number;
+  /** How far round its strands are combed from root to tip at the angle a, radians. */
+  comb?: (a: number) => number;
+  /** The length of its clumps, a share of the way down: absent, from the crown to the edge. */
+  clump?: number;
+  /** Over the woman's own: how far its tips are cut, how many cards, how wide, how far they stray, how much they move. */
+  tip?: number;
+  cards?: number;
+  broad?: number;
+  fray?: number;
+  give?: number;
+  /** How deep its locks are cut, over the woman's. */
+  relief?: number;
+  /** How far under the crown its first row lies (TOP_IN): less, a rounder top. */
+  crown?: number;
+  /** How much lighter, to match the scalp painted under it. */
+  light?: number;
 }
 /** Hair drawn back: full over the top, down to almost nothing at the hairline, where it leaves the skin. */
 /** `fringe` gives how far under the hairline a lock comes down over the forehead at the angle a. */
@@ -52,6 +74,7 @@ export const SHELLS: Shell[] = [
   // The bob: a fringe over the forehead, the sides and the back down to the jaw, fuller toward its ends.
   {
     low: a => curve(BOB_HEM, Math.abs(a)),
+    loose: () => 1,
     off: (a, t) => BOB_OFF + BOB_FULL * t * ease(BOB_FROM, BOB_TO, Math.abs(a)),
   },
   pulled(BUN_FULL),
@@ -60,8 +83,21 @@ export const SHELLS: Shell[] = [
   // A shaved left side (the scalp's short hair alone) under a top swept to her right, where it falls to the cheekbone.
   {
     low: a => (a < 0 ? curve(UNDERCUT_LEFT, -a) : curve(UNDERCUT_RIGHT, a)),
+    loose: a => +(a > UNDERCUT_SIDE),
     off: (a, t) =>
       UNDERCUT_OFF +
       UNDERCUT_FULL * ease(UNDERCUT_FROM, UNDERCUT_TO, a) * (UNDERCUT_ROOT + UNDERCUT_GROW * t),
   },
+  // The man's, after hers (CUT).
+  ...MEN,
 ];
+/** The lock's ridge at the angle `a`, `t` of the way down `style`: 1 on its crest, 0 in the groove, along the way it is combed. */
+export const ridgeAt = (style: number, a: number, t: number) =>
+  Math.abs(
+    Math.sin(
+      (a - (SHELLS[style].comb?.(a) ?? 0) * t) * LOCKS +
+        RIDGE_WAVE * Math.sin(t * RIDGE_RUN + style),
+    ),
+  );
+/** How loose the ends of `style` are at the angle `a` (Shell.loose). */
+export const looseAt = (style: number, a: number) => SHELLS[style].loose?.(a) ?? 0;

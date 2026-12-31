@@ -7,6 +7,8 @@ import { DENSE } from '../xeno/data/bend';
 
 /** A piece's power-up, fury and gold when it has none. */
 const NO_GLOW = [0, 0, 0] as const;
+/** A piece's fold when it has none (Draw.o). */
+const UNFOLDED = new Float32Array(4);
 /** Where a blade's line is drawn in the near shadow window, in texels aside: round it, so three texels wide or more at any slope. */
 const WIDE = [-1, 0, 1].flatMap(x => [-1, 0, 1].map(y => [x, y] as const));
 
@@ -25,7 +27,7 @@ export const placePieces = (
 ) => {
   let [gp, fu, au] = [0, 0, 0];
   for (let i = from; i < to; i++) {
-    const { m, q, t, k, f, w, h, s, z, b, c, e, l } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, b, c, e, l, o } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
       [gp, fu, au] = [g, r, a];
@@ -38,6 +40,9 @@ export const placePieces = (
     }
     uni('uniform1f', 'Ak', +(w ?? 0));
     uni('uniform1f', 'Fz', z ?? 0);
+    if (o) {
+      uni('uniform4fv', 'Fd', o);
+    }
     if (f) {
       // Posed by the shader from its texels: no vertex array.
       gl.bindVertexArray(none);
@@ -105,6 +110,9 @@ export const placePieces = (
       if (h || b || e) {
         uni('uniform1i', 'Sm', 0);
       }
+    }
+    if (o) {
+      uni('uniform4fv', 'Fd', UNFOLDED);
     }
   }
   if (gp || fu || au) {

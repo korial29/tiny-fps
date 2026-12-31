@@ -411,6 +411,17 @@ winded face is seen. He does not turn after him from there: walking round him pa
 - The camera goes on one rail (`railOf()`, `seenAt()`, keys in `RAIL`): all of him, within 1.4 m of his face for the line, then all of him, 1.5 m of ground round him
   and the air over his blade from before `VANISH` on. The first way round him in `CAMERA` that is clear from its start to its end (`STOPS`) is taken, and kept
   while it stays so; no ray meets a bush, so `day/bushes.ts` keeps where they stand, and of the clear ways the one with the fewest leaves before him wins. The player's own body is not drawn.
+- His teleport (`client/guards/going/`, its numbers in `guards/data/going.ts`; the user, 2026-12-31: "it needs a light effect") keeps the rhythm of its
+  sound, all of it worked out from the seconds since `VANISH`. A white core of light grows at his chest over the second from `CHARGE`, in a red halo with soft
+  shafts; it lights him, the grass and the rocks (`Act.light`, one point light), beats ever quicker (under three times a second, 14 % at the most: no
+  strobe), and he drinks up to 48 % of the daylight meanwhile, or no light would read in full sun. A ring closes round him on the grass, eight thin arcs and
+  72 grains are drawn in to him. His face stays clear of it: the core is at 0.84 m, his head over it.
+- In the last 0.13 s he falls in on himself, his halberd with him, to that point: `Part.folds` (`guards/stage.ts`), `going/fold.ts` for the frame's own vertices,
+  `Draw.o` and `FOLD` in VERT for the store's, a code the caves alone compile. One burst as he is gone, white-hot, red at its edge, shut to a point in 0.16 s; then a ring
+  that runs out over the grass, a few sparks, a red glow and a scorched ring, all gone 1.3 s after him.
+- It is a few more kinds in the three programs of his specials (`specials/glsl.ts`), on their meshes: no program nor buffer of its own, at most 6 draws (8 in the pixel mode)
+  and none outside the scene. What is red hides the grass behind it: added over green it were yellow.
+  `npm run shots -- --target caves-scenes --pixel --cams escape-teleport --frames 78 --fps 25 --warmup 1`.
 - Gates: `npm run pose-report -- --role guard --move chiefbeaten` (from his guard) and `chiefbeatenwhirl` (out of his whirl), the same with `motion-report`.
   `npm run shots -- --target caves-scenes --pixel --cams escape,escape-rock,escape-edge,escape-far,escape-gone`.
 

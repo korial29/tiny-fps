@@ -5,7 +5,10 @@ import { eyeHeight } from '../../../shared/physics';
 import { floorAt } from '../../../shared/physics/collision';
 import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
+import { GOING } from '../../guards/data/going';
+import { folded, goingLight, tellGoing } from '../../guards/going/state';
 import { setParts } from '../../guards/stage';
+import type { Part } from '../../guards/stage';
 import { isChief } from '../../guards/state';
 import { mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -135,6 +138,13 @@ export const seenAt = (rail: Rail, t: number): View => {
   };
 };
 
+/** His part at `t`, he being at `p`: at the end he falls in on himself. */
+const goes = (t: number, { x, y, z }: Spot, watch?: Vec3): Part => ({
+  ...beaten(t, watch),
+  folds: folded(t - VANISH),
+  heart: [x, y + GOING.heart, z],
+});
+
 export const createEscape = (world: World): Act => {
   const book = new Map<number, Runner>();
   const { at, yaw } = PLACES[0];
@@ -159,6 +169,8 @@ export const createEscape = (world: World): Act => {
     const his = me && ([me.x, me.y + eyeHeight(me), me.z] as Vec3);
     return his && Math.abs(CAMERA.round[on.round]) < 1 ? mix(his, lens, through(RAIL, t)[3]) : his;
   };
+  /** Where he is, before any camera has been asked for. */
+  const standing = () => ({ x: chief.x, z: chief.z, feet: chief.y, side: chief.yaw + Math.PI });
   return {
     view(t, me, others) {
       chief = others?.find(p => isChief(p.id) && !p.down) ?? chief;
@@ -176,12 +188,18 @@ export const createEscape = (world: World): Act => {
       p.yaw = me ? comesRound(found.yaw, side + Math.PI, since) : found.yaw;
       p.y = Math.max(feet, found.y + found.vy * since - (FALLS / 2) * since * since);
       [p.swing, p.charge, p.pitch, p.ground] = [0, 0, 0, true];
-      setParts(new Map([[p.id, beaten(t, watch(t, me))]]));
+      setParts(new Map([[p.id, goes(t, p, watch(t, me))]]));
     },
     // His own body would stand in the camera's way, or his gun at the edge of the frame.
     self: () => undefined,
     hides: (t, p) => t >= VANISH && isChief(p.id),
+    light(t) {
+      const { x, z, feet, side } = rail ?? standing();
+      return goingLight(t - VANISH, x, feet, z, side);
+    },
     draw({ v, pieces, t, dt, others }) {
+      const { x: at, z: by, feet: on } = rail ?? standing();
+      tellGoing(t - VANISH, at, on, by);
       if (others || t >= VANISH) {
         return;
       }
@@ -191,9 +209,9 @@ export const createEscape = (world: World): Act => {
       const { x, y, z, yaw } = chief;
       const id = GUARDS[0];
       const p = { ...UP, id, x, y, z, yaw, blade: true, wield: true, halberd: true, shots: 0 };
-      const { feet, side } = rail ?? { feet: y, side: yaw + Math.PI };
+      const { feet, side } = rail ?? standing();
       const eyes: Vec3 = [x + 3 * Math.sin(side), feet + 1.6, z + 3 * Math.cos(side)];
-      setParts(new Map([[id, beaten(t, stood ? watch(t, stood) : eyes)]]));
+      setParts(new Map([[id, goes(t, p, stood ? watch(t, stood) : eyes)]]));
       arms.animate(book, [p], dt, world, undefined, [], undefined, new Map([[id, HOST_LOOK]]));
       arms.soldier(v, book.get(id)!, [1, 1, 1], 3, false, false, pieces);
     },

@@ -6,6 +6,8 @@ import type { Livery } from '../deathmatch/livery';
 import { LIMB } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { ID, ORIGIN, mesh } from '../render/store';
+import type { Pieces } from '../render/store';
+import type { Out } from '../verts';
 import type { Step } from '../render/shots';
 import { JOINT as J, slerp } from '../rig';
 import type { Quat } from '../rig';
@@ -31,6 +33,7 @@ import { light, powerAt } from './laser/lit';
 import { chief } from './led';
 import { limp } from './limp';
 import { special } from './specials/clock';
+import { foldIn } from './going/fold';
 import { partOf } from './stage';
 import {
   bracer,
@@ -204,7 +207,9 @@ const draw = (d: Dress, sink: number): void => {
     const key = POLES[+(power < LASER.seams)];
     rigid(`${key} ${lod}`, at, q, (o, a, b) => arms.placeHunterPart(o, poleOf(key, lod), a, b));
     // Its blades of energy, over the finished frame.
-    light(at, q, power * (1 - k), his ? chief.chargeAt!(act, t, low) : 0);
+    // It is drawn in first: it goes out as he starts to fold.
+    const lit = power * Math.max(0, 1 - 2.5 * (partOf(r.p.id)?.folds ?? 0));
+    light(at, q, lit * (1 - k), his ? chief.chargeAt!(act, t, low) : 0);
     if (his) {
       chief.seeHim!(r.p, at, q);
     }
@@ -214,6 +219,14 @@ const draw = (d: Dress, sink: number): void => {
   }
   if (k > 0) {
     arms.dissolve(out, from, k);
+  }
+};
+
+/** What was drawn of him, `out` from `from` on and `pieces` from `first` on, folded as a scene has it (going/fold.ts). */
+const fold = (id: number, out: Out, from: number, pieces: Pieces | undefined, first: number) => {
+  const part = partOf(id);
+  if (part?.folds && part.heart) {
+    foldIn(out, from, pieces, first, part.heart, part.folds);
   }
 };
 
@@ -257,4 +270,4 @@ export const counted = (lod: number, look: Look = LOOKS.guard): [key: string, n:
 ];
 
 /** What the renderer asks of the outfit (soldier/draw.ts). */
-export const guard = { livery, ranked: RANKED, dye, draw, steps, bear, borne };
+export const guard = { livery, ranked: RANKED, dye, draw, fold, steps, bear, borne };

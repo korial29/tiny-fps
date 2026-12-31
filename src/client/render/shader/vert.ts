@@ -52,6 +52,7 @@ import { LINE_HEAD, LINE_PUSH } from '../prey/glsl';
 // frame's own vertices it marks (their layer) moved and given their layer back, each frame.
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
+// FOLD, which a map's //CROWD may define, folds a piece toward a point (guards/going/fold.ts; Draw.o).
 // place() is all of it; main() then pushes the prey's contour out (OUTLINE, prey/glsl.ts).
 export const VERT = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;
@@ -113,6 +114,9 @@ crowd();
 if(Sm==6)C.xyw=Sc[0]*(c.x+c.y+c.w)*${SHADE.toFixed(4)};fz();gl_Position=m*vec4(P,1);
 ${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}
 void main(){place();
+#ifdef FOLD
+fold();
+#endif
 ${LINE_PUSH}}`;
 
 // A fullscreen triangle from gl_VertexID, no buffer.

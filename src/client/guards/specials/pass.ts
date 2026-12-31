@@ -9,6 +9,9 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { World } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { drawBuffers } from '../../render/attachments';
+import { drawGoing } from '../going/draw';
+import type { Lent } from '../going/draw';
+import { going } from '../going/state';
 import { linkProgram } from '../../render/program';
 import { fogOf } from '../../render/scene';
 import type { LaserPass } from '../../render/scene';
@@ -170,8 +173,19 @@ export const createSpecials = (
     }
   };
 
+  const lent: Lent = {
+    lay,
+    b: (x, y, z, w) => gl.uniform4f(u.B, x, y, z, w),
+    c: (x, y, z, w) => gl.uniform4f(u.C, x, y, z, w),
+    square,
+    ribbons: () => gl.drawArrays(gl.TRIANGLES, waves.ring, waves.blade),
+    sparks,
+  };
   /** What is drawn of the fight; whether anything was. */
   const all = (eye: Vec3, mask: boolean): void => {
+    if (going.on) {
+      drawGoing(lent, mask);
+    }
     const d = duelNow();
     if (d) {
       for (let i = 0; i < d.rings.length; i++) {
@@ -205,7 +219,9 @@ export const createSpecials = (
   const any = (): boolean => {
     const d = duelNow();
     const whirls = special().act === SPECIAL.WHIRL && him.seen;
-    return !!(d && (d.rings.length || d.blades.length || whirls)) || bursts.some(alight);
+    return (
+      !!(d && (d.rings.length || d.blades.length || whirls)) || going.on || bursts.some(alight)
+    );
   };
   /** One of each, unseen. */
   const warm = () => {
@@ -251,6 +267,7 @@ export const createSpecials = (
       const some = any();
       if (!some && !cold) {
         him.seen = false;
+        going.on = false;
         return false;
       }
       for (const [prog, at] of Object.values(progs)) {
@@ -287,6 +304,7 @@ export const createSpecials = (
       gl.depthMask(true);
       drawBuffers(gl, target.layers, true);
       him.seen = false;
+      going.on = false;
       return true;
     },
   };

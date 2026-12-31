@@ -77,11 +77,12 @@ const stand = (q: Pose, was: Solved, b: Bout, own: number): void => {
 };
 
 /** The right hand's turn `hand` kept to what its wrist can do off a forearm going `along`: turned the least way back to it. */
-const eased = (hand: Quat, along: Vec3): Quat => {
+const eased = (hand: Quat, along: Vec3, own: boolean): Quat => {
+  const can = own ? L.WRIST_OWN : L.WRIST;
   // The forearm from the hand: toward its back, up the wrist and toward the little finger (pose/report/angles.ts).
   const c = turn(inv(hand), [-along[0], -along[1], -along[2]]);
   const [bent, slant] = [Math.atan2(c[0], c[1]), Math.atan2(c[2], c[1])];
-  const [b, l] = [clamp(bent, ...L.WRIST.bent), clamp(slant, ...L.WRIST.slant)];
+  const [b, l] = [clamp(bent, ...can.bent), clamp(slant, ...can.slant)];
   if (b === bent && l === slant) {
     return hand;
   }
@@ -108,7 +109,7 @@ const arms = (q: Pose, b: Bout, v: number[], o: Vec3, B: Vec3[]): void => {
   const fist = frame(back, edge);
   const grip = add(o, way(B, vec(v, 'grip')));
   const at = [0, 1, 2].map(i => grip[i] - edge[i] * SEAT.reach + back[i] * SEAT.palm) as Vec3;
-  arm(q, J.ARM_R, at, unit(way(B, vec(v, 'elbowR'))), along => eased(fist, along));
+  arm(q, J.ARM_R, at, unit(way(B, vec(v, 'elbowR'))), along => eased(fist, along, b.own));
 
   const faces = way(B, vec(v, 'faces'));
   let fore: Quat = IDENTITY;

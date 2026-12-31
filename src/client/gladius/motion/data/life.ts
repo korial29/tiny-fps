@@ -101,3 +101,5 @@ export const FISTED = [0.62, 0.92] as const;
 export const ROLL = { cuts: [0, -0.04, 0.045, 0.01], block: -0.03, parry: 0.035 } as const;
 /** What his right wrist gives, radians: toward the back of the hand and toward the little finger, short of a man's range. */
 export const WRIST = { bent: [-1.25, 1.1], slant: [-0.31, 0.56] } as const;
+/** And in his own eyes, where it is near: in line with the forearm, never wrung (the user, 2026-12-31). */
+export const WRIST_OWN = { bent: [-0.6, 0.6], slant: [-0.26, 0.49] } as const;

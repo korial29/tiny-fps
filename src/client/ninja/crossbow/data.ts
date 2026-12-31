@@ -2,6 +2,8 @@
 // in the crossbow's own space, metres: x right, y up, f AHEAD of the grip (the model's -z). Its grip stands
 // where the laser rifle's does (gun/rifle.ts), so the same right hand closes on it.
 
+import type { Vec3 } from '../../mesh';
+
 /** A box's two corners and its edges' bevel: [x, y, f] low, [x, y, f] high, bevel. */
 export type Slab = readonly [readonly number[], readonly number[], number];
 
@@ -23,7 +25,7 @@ export const SCOPE_INK = [0.055, 0.058, 0.064];
 export const POLYMER = [0.075, 0.075, 0.08];
 export const STRING = [0.045, 0.045, 0.05];
 export const LEATHER = [0.23, 0.115, 0.06];
-/** The battery: its yellow case, its blue straps, its dark ends. */
+/** The magazine: its yellow box, its blue bands, its dark floor. */
 export const YELLOW = [0.86, 0.72, 0.16];
 export const BLUE = [0.05, 0.27, 0.95];
 /** The cooling fins. */
@@ -61,7 +63,7 @@ export const CLAMPS: Slab[] = [
   [[-0.0215, 0.0265, -0.062], [0.0215, 0.0445, 0.02], 0.003],
 ];
 /** The fins between them: the drum's middle, its foot and its top, its ribs' outer and inner radius. */
-export const FINS = { f: -0.039, y: [0.043, 0.079], r: [0.0205, 0.0165], ribs: [0, 6, 7] };
+export const FINS = { f: -0.039, y: [0.043, 0.079], r: [0.0205, 0.0165], ribs: [0, 6, 6] };
 /** The domed cap on the upper clamp: ahead, height, radius, rise. */
 export const DOME = [-0.045, 0.096, 0.0145, 0.007];
 /** The sight rail on the receiver, and its teeth: the first's place, their spacing, how many. */
@@ -119,7 +121,6 @@ export const RUNG_R = 0.0036;
 export const BUTT = [
   [-0.047, -0.258, 0.013, 0.012],
   [-0.043, -0.256, 0.018, 0.0175],
-  [0.03, -0.249, 0.019, 0.0165],
   [0.1, -0.252, 0.0185, 0.0165],
   [0.114, -0.261, 0.0135, 0.0125],
 ];
@@ -207,32 +208,61 @@ export const CABLE_Y = 0.046;
 export const CABLES = [0.293, 0.303];
 export const CABLE_R = 0.0013;
 
-// The battery, hung under the fore stock ahead of the trigger guard.
-/** Its half width, its foot and its top, its bevel. */
-export const CASE = [0.0215, -0.021, 0.0285, 0.004];
-/** Its bands along it, ink by ink from its back: [ahead from, to, ink: 0 dark, 1 blue, 2 yellow]. */
-export const CELLS = [
-  [0.087, 0.095, 0],
-  [0.095, 0.102, 1],
-  [0.102, 0.194, 2],
-  [0.194, 0.201, 1],
-  [0.201, 0.209, 0],
+// The magazine (the user, 2026-12-31: far bigger, like an AK-47's): thirty bolts in a curved box, in a well
+// ahead of the trigger guard, in the reference's battery's colours.
+/** Its middle line, an arc that sweeps ahead as it goes down: where its top is (ahead, up), the arc's radius. */
+export const MAG = [0.119, 0.034, 0.28];
+/** One flank, from the back edge to the front: [out of the middle, ahead of the line], two flutes for the palm. */
+export const FLANK = [
+  [0.01, -0.036],
+  [0.015, -0.031],
+  [0.0126, -0.02],
+  [0.015, -0.009],
+  [0.0126, 0.002],
+  [0.015, 0.031],
+  [0.01, 0.036],
 ];
-/** The black marks on its case: [ahead from, to, height from, to]. */
-export const MARKS = [
-  [0.111, 0.1135, -0.01, 0.022],
-  [0.165, 0.187, -0.012, -0.002],
+/** Its bands down the arc: [from, to, pieces far, near and in hand, ink: 0 dark, 1 blue, 2 yellow]. */
+export const BANDS_DOWN = [
+  [0, 0.046, 1, 1, 1, 1],
+  [0.046, 0.208, 2, 3, 4, 2],
+  [0.208, 0.226, 1, 1, 1, 1],
 ];
-/** The steel ears on the stock that hold it. */
+/** The floor plate: from, to, and how proud of the box it stands. */
+export const FLOOR = [0.226, 0.234, 0.0022];
+/** The slit that shows the bolts, a bar each: the first's place down the arc, their step, height, how many; ahead from, to; their amber. */
+export const SLIT = [0.058, 0.011, 0.0068, 7, 0.01, 0.024];
+export const AMBER = [1.35, 0.62, 0.05];
+/**
+ * Where the left hand takes it to reload, in the crossbow's space: the point of its left flank the palm
+ * closes on; the way out of that flank (the palm faces it), the way the fingers run, round the front
+ * edge, and the way up the box, along which the thumb lies on the near side.
+ */
+export const MAG_HOLD: Record<'at' | 'out' | 'fingers' | 'up', Vec3> = {
+  at: [-0.015, -0.1002, -0.1533],
+  out: [-1, 0, 0],
+  fingers: [0, 0.4794, -0.8776],
+  up: [0, 0.8776, 0.4794],
+};
+/**
+ * How it goes in, its front edge first, as an AK's: hooked at `hinge` (the top of its front edge), its
+ * foot swung ahead by `open` radians about `axis` (right-handed), then rocked back to 0.
+ */
+export const MAG_ROCK = { hinge: [0, 0.034, -0.155] as Vec3, axis: [1, 0, 0] as Vec3, open: 0.4 };
+/** The well's four walls: behind it, ahead, and its two sides. */
 export const EARS: Slab[] = [
-  [[-0.0195, 0.022, 0.0785], [0.0195, 0.052, 0.0865], 0.0015],
-  [[-0.0195, 0.022, 0.2095], [0.0195, 0.052, 0.2175], 0.0015],
+  [[-0.0205, 0.012, 0.0785], [0.0205, 0.05, 0.0825], 0],
+  [[-0.0205, 0.012, 0.156], [0.0205, 0.05, 0.1605], 0],
+  [[-0.0205, 0.012, 0.0825], [-0.0162, 0.05, 0.156], 0],
+  [[0.0162, 0.012, 0.0825], [0.0205, 0.05, 0.156], 0],
 ];
+/** The battery this magazine took the place of: hold.ts still has the hand under it, until the reload takes MAG_HOLD. */
+export const CASE = [0.0215, -0.021];
+export const CELLS = [[0.087, 0.209]];
 
-/** The wires on the stock's flanks: [height, ahead] on the left (blue, from the battery) and on the right (red). */
+/** The wires on the stock's flanks: [height, ahead] on the left (blue, from the well) and on the right (red). */
 export const BLUE_WIRE = [
-  [0.012, 0.081],
-  [0.022, 0.074],
+  [0.022, 0.0785],
   [0.042, 0.07],
   [0.049, 0.036],
   [0.046, 0.016],
@@ -274,9 +304,9 @@ export const WOUND = [2, 0.4];
 export const FINE = {
   scope: [4, 8, 11],
   limb: [3, 5, 6],
-  wheel: [4, 6, 10],
-  small: [4, 5, 6],
+  wheel: [4, 6, 8],
+  small: [4, 5, 5],
   round: [4, 6, 8],
   bolt: [4, 6, 8],
-  boltRows: [1, 3, 7],
+  boltRows: [1, 3, 5],
 } as const;

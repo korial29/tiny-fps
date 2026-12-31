@@ -3,6 +3,8 @@ import { STRIDE, cross, dot, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
 import { verts } from '../../gun/testing';
+import { EARS, FLANK, FLOOR, GUARD, MAG_HOLD, MAG_ROCK } from './data';
+import { inMag } from './mag';
 import { MUZZLE, NOCK, crossbow, crossbowMag, quarrel } from './model';
 
 const LODS: Lod[] = [0, 1, 2];
@@ -72,5 +74,31 @@ describe('the repeating crossbow', () => {
       expect(yellow(crossbowMag(lod))).toBeGreaterThan(0);
       expect(yellow(crossbow(lod, true))).toBe(0);
     }
+  });
+
+  it('has a long curved magazine in its well, clear of the trigger guard, and the hand’s marks on it', () => {
+    const vs = verts(crossbowMag(2)).map(v => v.p);
+    const ys = vs.map(p => p[1]);
+    const long = EARS[0][0][1] - Math.min(...ys);
+    expect(long).toBeGreaterThan(0.18);
+    expect(long).toBeLessThan(0.24);
+    // Its foot sweeps ahead of its top.
+    const ahead = (y: number) => {
+      const row = vs.filter(p => Math.abs(p[1] - y) < 0.02).map(p => -p[2]);
+      return row.reduce((a, b) => a + b, 0) / row.length;
+    };
+    expect(ahead(Math.min(...ys))).toBeGreaterThan(ahead(Math.max(...ys)) + 0.06);
+    expect(Math.min(...vs.map(p => -p[2]))).toBeGreaterThan(GUARD[0][1] + 0.003);
+    // The palm's point is on the left flank, its axes square and the box's own there.
+    const { at, out, fingers, up } = MAG_HOLD;
+    const on = inMag(-FLANK[1][0], 0.14, 0);
+    at.forEach((v, k) => expect(v).toBeCloseTo(on[k], 3));
+    const front = sub(inMag(0, 0.14, 0.03), inMag(0, 0.14, 0)).map(v => v / 0.03) as Vec3;
+    expect(dot(front, fingers)).toBeCloseTo(1, 4);
+    expect(dot(fingers, up)).toBeCloseTo(0, 4);
+    expect(dot(out, fingers)).toBeCloseTo(0, 6);
+    const hinge = inMag(0, 0, FLANK[6][1]);
+    MAG_ROCK.hinge.forEach((v, k) => expect(v).toBeCloseTo(hinge[k], 3));
+    expect(FLOOR[1]).toBeGreaterThan(0.2);
   });
 });

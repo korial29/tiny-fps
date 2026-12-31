@@ -1,40 +1,65 @@
-// The crossbow's magazine: a yellow battery strapped in blue, hung under the fore stock.
+// The crossbow's magazine: a long box curved as an AK-47's, yellow between two blue bands, its bolts
+// glowing through a slit in each flank.
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
 import { quad, vertex } from '../../shape/emit';
-import { BLUE, CASE, CELLS, DARK, MARKS, YELLOW } from './data';
-import { at, forged, matt, outline, solidOf } from './kit';
+import { AMBER, BANDS_DOWN, BLUE, DARK, FLANK, FLOOR, MAG, SLIT, YELLOW } from './data';
+import { at, forged, matt, solidOf } from './kit';
 
 const INKS = [forged(DARK), matt(BLUE), matt(YELLOW)];
 
-export const battery = (out: number[], lod: Lod) => {
-  const [a, lo, hi, c] = CASE;
-  const ring = (f: number, less = 0) =>
-    outline(a - less, (hi - lo) / 2 - less, lod ? c : 0).map(([x, y]) =>
-      at(x, (lo + hi) / 2 + y, f),
+/** The point `down` the arc, `ahead` of its middle line and `x` to the right. */
+export const inMag = (x: number, down: number, ahead: number): Vec3 => {
+  const [f, y, r] = MAG;
+  const [s, c] = [Math.sin(down / r), Math.cos(down / r)];
+  return at(x, y - (r - ahead) * s, f + r - (r - ahead) * c);
+};
+
+/** How far out the flank is, `ahead` of the middle line. */
+const outAt = (ahead: number) => {
+  const i = FLANK.findIndex(p => p[1] >= ahead);
+  const [[a, d], [b, e]] = [FLANK[i - 1], FLANK[i]];
+  return a + ((b - a) * (ahead - d)) / (e - d);
+};
+
+export const magazine = (out: number[], lod: Lod) => {
+  // Fluted in hand, its edges cut near, a plain box far.
+  const side = [[FLANK[1], FLANK[5]], [FLANK[0], FLANK[1], FLANK[5], FLANK[6]], FLANK][lod].map(
+    ([x, d]) => [x, lod ? d : Math.sign(d) * FLANK[6][1]],
+  );
+  const section = [...side, ...side.map(([x, d]) => [-x, d]).reverse()];
+  const ring = (down: number, more = 0) =>
+    section.map(([x, d]) => inMag(x + Math.sign(x) * more, down, d + Math.sign(d) * more));
+  for (const [from, to, ...rest] of BANDS_DOWN) {
+    const n = rest[lod];
+    solidOf(
+      out,
+      Array.from({ length: n + 1 }, (_, i) => ring(from + ((to - from) * i) / n)),
+      INKS[rest[3]],
+      // Far, there is no floor plate: the last band is shut.
+      !lod && to == FLOOR[0],
     );
-  const z = CELLS.length - 1;
-  CELLS.forEach(([from, to, ink], i) => {
-    // Far, its dark ends are left to the blue straps; nearer, they are bevelled.
-    if (!lod && (!i || i == z)) {
-      return;
-    }
-    const rings = !i
-      ? [ring(from, c / 2), ring(from + c / 2), ring(to)]
-      : i == z
-        ? [ring(from), ring(to - c / 2), ring(to, c / 2)]
-        : [ring(from), ring(to)];
-    solidOf(out, rings, INKS[ink], lod ? !i || i == z : ink == 1);
-  });
-  for (const s of lod > 1 ? [-1, 1] : []) {
-    for (const [f0, f1, y0, y1] of MARKS) {
-      const x = s * (a + 0.0003);
-      const n: Vec3 = [s, 0, 0];
-      const q = [at(x, y0, f0), at(x, y0, f1), at(x, y1, f1), at(x, y1, f0)];
+  }
+  if (!lod) {
+    return;
+  }
+  const [from, to, proud] = FLOOR;
+  solidOf(out, [ring(from, proud), ring(to, proud)], INKS[0]);
+  const [first, step, high, count, back, front] = SLIT;
+  for (const s of [-1, 1]) {
+    const n: Vec3 = [s, 0, 0];
+    for (let i = 0; i < count; i++) {
+      const top = first + i * step;
+      const q = [
+        [top, back],
+        [top, front],
+        [top + high, front],
+        [top + high, back],
+      ].map(([down, d]) => inMag(s * ((lod > 1 ? outAt(d) : FLANK[1][0]) + 0.0004), down, d));
       quad(
         q,
         () => n,
-        i => vertex(out, q[i], n, DARK, -1),
+        j => vertex(out, q[j], n, AMBER, -2),
       );
     }
   }

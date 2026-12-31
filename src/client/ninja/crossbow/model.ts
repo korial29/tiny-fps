@@ -7,7 +7,7 @@ import { bolt } from './bolt';
 import { body } from './body';
 import { bow, string } from './bow';
 import { BOLT_Y, MUZZLE_F, NOCK_F } from './data';
-import { battery } from './mag';
+import { magazine } from './mag';
 import { scope } from './scope';
 import { PLACES } from './swap/data';
 
@@ -38,9 +38,9 @@ export const crossbow = (lod: Lod, cocked: boolean): number[] => [
   ...unstrung(lod),
   ...strung(+cocked),
 ];
-/** The magazine, the reference's yellow battery, in the same frame: apart, so that a reload takes it out. */
+/** The magazine, long and curved, in the reference's battery's yellow and blue, in the same frame: apart, so that a reload takes it out. */
 export const crossbowMag = (lod: Lod): number[] =>
-  built(`crossbow mag ${lod}`, o => battery(o, lod));
+  built(`crossbow mag ${lod}`, o => magazine(o, lod));
 /** The bolt of energy, lying along -z, its tail at the origin: on the rail, and in flight. */
 export const quarrel = (lod: Lod): number[] => built(`quarrel ${lod}`, o => bolt(o, lod));
 /** Where the bolt's tail lies on the cocked string, and where it leaves the bow, in the crossbow's frame. */

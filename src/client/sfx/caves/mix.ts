@@ -137,6 +137,12 @@ export const GUARDED = {
  */
 export const THREATENS = { at: 3.7, tall: 1.7, db: 15 };
 
+/**
+ * `escape` (escape.ts): his last words, as loud as his threat, `tall` m over his feet, one knee on the ground; and his
+ * vanishing, dB over its level (levels.ts).
+ */
+export const ESCAPES = { line: { tall: 1.2, db: THREATENS.db }, vanish: 0 };
+
 /** The ship's rotors: full within `near` m, 6 dB less each time the distance doubles, nothing under the rock; their level. */
 export const SHIP = { near: 11, level: 0.6, up: 2.5 };
 /** Its throb's pace and pitch by class (ROLE's racks): 11 slaps a second the Terrans', 10 the Krigare's, heavier, 12 the Hyoko's. */

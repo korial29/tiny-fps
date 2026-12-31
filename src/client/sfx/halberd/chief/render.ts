@@ -7,6 +7,7 @@ import type { Current } from '../current';
 import { BLADE_FLIES, BURST, CUT, CUT_WIND, RETURN } from './crescent';
 import { LOOP, LOOPS, PEAK } from './curves';
 import { COMES, RING_RUNS, SLAM_BLOW, SLAM_LEAP, SLAM_WIND } from './slam';
+import { VANISH } from './vanish';
 import { PASS, WHIRL_HIT, WHIRL_OFF, WHIRL_RUNS, WHIRL_WIND, WINDED } from './whirl';
 
 const ONCE: Record<number, Current> = {
@@ -23,6 +24,7 @@ const ONCE: Record<number, Current> = {
   [SOUND.CHIEF_WHIRL_OFF]: WHIRL_OFF,
   [SOUND.CHIEF_WINDED]: WINDED,
   [SOUND.CHIEF_COMES]: COMES,
+  [SOUND.CHIEF_VANISH]: VANISH,
 };
 const HELD: Record<number, Current> = {
   [SOUND.CHIEF_RING]: RING_RUNS,

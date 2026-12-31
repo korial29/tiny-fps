@@ -186,6 +186,7 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.CHIEF_BURST,
       SOUND.CHIEF_WINDED,
       SOUND.CHIEF_COMES,
+      SOUND.CHIEF_VANISH,
     ].map(id => [id, { voices: 2, heard: TOLD }]),
   ),
   [SOUND.CHIEF_WHIRL_PASS]: {

@@ -124,6 +124,7 @@ export const LOUD: Record<number, number> = {
   [SOUND.CHIEF_WHIRL_OFF]: 2,
   [SOUND.CHIEF_WINDED]: 4,
   [SOUND.CHIEF_COMES]: 4,
+  [SOUND.CHIEF_VANISH]: 5,
   [SOUND.CAVES_ROCKFALL]: 10,
   // A shell in the water beside the first barge, some 8 m off: over the engine; its knock through the deck (2026-12-31).
   [SOUND.STORM_BURST_A]: 13,
@@ -245,4 +246,6 @@ export const GROUP =
   // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge, with the world.
   '33333333333333333' +
   // SABRE_OUT to SABRE_HUM: the marine's sabre and shield, with the weapons.
-  '2222222222222222222222';
+  '2222222222222222222222' +
+  // CHIEF_VANISH: the guards' chief gone, with the weapons.
+  '2';

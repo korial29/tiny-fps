@@ -15,10 +15,12 @@ import type { Audio, Clip } from '../../audio';
 import { bandpass } from '../../bandpass';
 import { SOUND } from '../../sounds';
 import { RATE } from '../../synth';
+import { current } from '../current';
 import { CHIEF_IDS } from './ids';
 import { createChief, PASSES } from './index';
 import { LATE, LEAD } from './mix';
 import { CHIEF_SOUNDS, chiefSamples } from './render';
+import { DRAWN_IN, GATHERS, TORN_AWAY } from './vanish';
 
 /** What he swings and thrusts with, his men's own. */
 const HIS = [SOUND.HALBERD_WIND_SWING_A, SOUND.HALBERD_THRUST_A, SOUND.HALBERD_HIT_A];
@@ -79,6 +81,27 @@ describe("the chief's sounds", () => {
         heard.filter(x => Math.abs(x) > 0.9 * top).length / heard.length,
         name(id),
       ).toBeLessThan(0.025);
+    }
+  });
+
+  it('take him away in one low, dry blow, a second gathered before it, in either reading', () => {
+    for (const v of [DRAWN_IN, TORN_AWAY]) {
+      const s = current(v, 1, 0.95);
+      const over = (a: number, b: number) =>
+        rms(s.subarray((GATHERS + a) * RATE, (GATHERS + b) * RATE));
+      // It climbs, holds its breath, falls, and is all but over 1.2 s later.
+      expect(over(-0.3, -0.05)).toBeGreaterThan(1.5 * over(-0.9, -0.5));
+      expect(over(-0.02, -0.002)).toBeLessThan(0.15 * over(0, 0.15));
+      expect(over(0, 0.15)).toBeGreaterThan(2 * over(-0.3, -0.05));
+      expect(over(0.8, 1.2)).toBeLessThan(0.3 * over(0, 0.15));
+      expect(s.length / RATE).toBeLessThan(GATHERS + 2);
+      // Heavy, and nothing that whines.
+      const at = (hz: number) => {
+        const pass = bandpass(RATE);
+        return rms(s.map(x => pass(x, hz, 1.4)));
+      };
+      expect(at(120)).toBeGreaterThan(2 * at(1000));
+      expect(at(6000)).toBeLessThan(0.2 * at(120));
     }
   });
 

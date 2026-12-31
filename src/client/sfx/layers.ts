@@ -348,4 +348,6 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
+  // CHIEF_VANISH: its chunk banks it (halberd/chief/).
+  [],
 ];

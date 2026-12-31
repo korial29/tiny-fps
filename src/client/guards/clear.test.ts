@@ -4,12 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { cavesKit, loadCavesKit } from '../caves/kit';
-import { STRIDE, cross, dot, mix, sub, unit } from '../mesh';
+import { STRIDE, add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { GUARD_MOVES } from '../pose/report/guard';
 import { load, replay } from '../pose/report/run';
 import { yard } from '../pose/report/yard';
-import { JOINT as J, axis, mul } from '../rig';
+import { JOINT as J, axis, mul, turn } from '../rig';
 import { palette } from '../skin/head';
 import { body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
@@ -17,9 +17,10 @@ import { soldier } from '../soldier/draw';
 import type { Dress, Runner } from '../soldier/types';
 import { scratch } from '../verts';
 import { hair } from './chief/hair';
-import { away, cellsAt, hang, streamOf } from './cloth';
+import { away, cellsAt, flying, hang, streamOf } from './cloth';
 import { CLOTHS } from './data/cloth';
 import type { Hung } from './data/cloth';
+import { HALBERD } from './data/halberd';
 import { setChief, setGuards } from './state';
 
 type Solved = Dress['s'];
@@ -57,7 +58,7 @@ const through = (
   over = false,
 ) => {
   const n = cellsAt(H, 3);
-  const P = Float64Array.from(hang(H, s, streamOf(r), r.t, floor, n));
+  const P = Float64Array.from(hang(H, s, flying(H, r), r.t, floor, n));
   const b = away(H, s);
   const x = unit(cross(Math.abs(b[1]) > 0.7 ? [0, 0, 1] : [0, 1, 0], b));
   const axes = [x, cross(b, x), b];
@@ -108,12 +109,38 @@ const pierced = (p: Vec3, q: Vec3, [a, b, c]: Vec3[]): number => {
   return u >= 0 && v >= 0 && u + v <= 1 ? Math.min(Math.abs(s), Math.abs(t)) / l : 0;
 };
 
+/** How deep the shaft of his halberd is through the cloth `H`, metres: 0 on either side of it, as a weapon swung behind a cape is. */
+const run = (H: Hung, r: Runner, s: Solved, floor: number): [number, string] => {
+  const { at, q, loose } = r.bearing!;
+  if (loose) {
+    return [0, 'shaft'];
+  }
+  const n = cellsAt(H, 3);
+  const P = hang(H, s, flying(H, r), r.t, floor, n);
+  const g = Array.from({ length: P.length / 3 }, (_, k) => [...P.slice(k * 3, k * 3 + 3)] as Vec3);
+  const tip = add(at, turn(q, [0, HALBERD.point.at(-1)![0], 0]));
+  const row = n[0] + 1;
+  let worst = 0;
+  for (let j = 0; j < n[1]; j++) {
+    for (let i = 0; i < n[0]; i++) {
+      const k = j * row + i;
+      for (const t of [
+        [g[k], g[k + row], g[k + row + 1]],
+        [g[k], g[k + row + 1], g[k + 1]],
+      ]) {
+        worst = Math.max(worst, pierced(at, tip, t));
+      }
+    }
+  }
+  return [worst, 'shaft'];
+};
+
 /** What the cape comes out from under: the scarf, and the pauldrons; it lies on or in their lames, and cuts none. */
 const OVER = /pauldron|lame|scarf/;
 /** How deep the cloth `H` cuts one of those `parts`, metres, and which. */
 const cuts = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, number[][]>) => {
   const n = cellsAt(H, 3);
-  const P = hang(H, s, streamOf(r), r.t, floor, n);
+  const P = hang(H, s, flying(H, r), r.t, floor, n);
   const g = Array.from({ length: P.length / 3 }, (_, k) => [...P.slice(k * 3, k * 3 + 3)] as Vec3);
   const row = n[0] + 1;
   const sheet: Vec3[][] = [];
@@ -155,7 +182,7 @@ const cuts = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, n
 /** How deep his hair goes through a piece round his neck or his cape, metres, and which: the edges of either through the other. */
 const combed = (H: Hung, r: Runner, s: Solved, floor: number, parts: Map<string, number[][]>) => {
   const n = cellsAt(H, 3);
-  const P = hang(H, s, streamOf(r), r.t, floor, n);
+  const P = hang(H, s, flying(H, r), r.t, floor, n);
   const at = (j: number, i: number) => {
     const k = (j * (n[0] + 1) + i) * 3;
     return [P[k], P[k + 1], P[k + 2]];
@@ -246,11 +273,24 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
         ),
     );
     for (const [name, H, of] of [
-      ['cape', cape, new Map([...parts].filter(([k]) => !OVER.test(k)))],
+      [
+        'cape',
+        cape,
+        new Map([...parts].filter(([k]) => !OVER.test(k) && !(r.bearing && /halberd/.test(k)))),
+      ],
       ['tabard', tabard, legs],
     ] as const) {
       const got = through(H, r, s, floor, of);
       worst[name] = !worst[name] || got[0] > worst[name][0] ? got : worst[name];
+    }
+    if (r.bearing) {
+      for (const [name, H] of [
+        ['cape and shaft', cape],
+        ['tabard and shaft', tabard],
+      ] as const) {
+        const got = run(H, r, s, floor);
+        worst[name] = !worst[name] || got[0] > worst[name][0] ? got : worst[name];
+      }
     }
     const b = away(cape, s);
     // The back of each pauldron, which the cape must not come over: well behind its shoulder.
@@ -295,15 +335,20 @@ describe.each(['guard', 'chief'] as const)('the cloths of the %s hang clear of h
     60000,
   );
 
-  it.each(Object.keys(GUARD_MOVES))(
+  // The specials are the chief's alone.
+  it.each(Object.keys(GUARD_MOVES).filter(m => key === 'chief' || !m.startsWith('chief')))(
     'with his halberd: %s',
     move => {
-      const worst = {};
+      const worst: Record<string, [number, string]> = {};
       replay({ role: 'guard', move }, ({ i, p, r, s }) => {
         streamOf(r);
         if (i % (move === 'poleidle' ? 24 : 4) === 0) {
           setChief(1, key === 'chief');
-          measure(r, s, p.y, worst);
+          const now: Record<string, [number, string]> = {};
+          measure(r, s, p.y, now);
+          for (const [k, v] of Object.entries(now)) {
+            worst[k] = !worst[k] || v[0] > worst[k][0] ? v : worst[k];
+          }
         }
       });
       judge(worst);

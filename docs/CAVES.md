@@ -322,10 +322,15 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 
 - A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
+- His moves (`guards/data/specials.ts`, keyed in seconds; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
+  arched and drives the blade in ahead of him at the tick, then pulls it free; the crescent winds up on his back foot, hips first, and its
+  second comes on from the first, off the other side; the whirl turns him (`own.spun`) with the blade under 0.95 m, his feet stepping round,
+  then leaves him bent on the shaft, a fist on his thigh. Broken off, each fades from where it was. `npm run pose-report -- --role guard
+  --move chiefslam` (`chiefslams`, `chiefcrescent`, `chiefcrescents`, `chiefwhirl`, `chiefstopped`), and `motion-report` the same.
 - On the page: `src/client/guards/specials/`. `clock.ts` runs the ticks on between two snapshots; `pass.ts` blends the ring and its crack, the
   crescents, the whirl and a crescent's burst over the finished scene, with the halberds' blades (`guards/energy.ts`, `Decor.lasers`), at the rule's own
   radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
-  the grass, two lights at most. His moves (`specialOn()`, `guards/attack.ts`) are still those of his two blows; his sounds are his own ("Sound" below).
+  the grass, two lights at most. His sounds are his own ("Sound" below).
   `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`).
 - `caves-report --from 5`, 8 seeds a class (2026-12-30): all 24 runs won, his men then at 12 hp (14 for the Hunter), since put back to the 6 the user played; the chief alone lasts 51 s for the marine, 52 for the ninja, 41 for the
   Hunter, his men 22 to 23; 1.8, 2.6 and 2.9 deaths. Two runs of one class can be 0 and 8 deaths. The slam and the crescent take 3 hp, the whirl 2: none

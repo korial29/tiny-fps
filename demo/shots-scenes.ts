@@ -45,6 +45,8 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
     wire: {
       scene: world.def.caves!.scenes.indexOf(scene),
       gone: [] as readonly number[],
+      // No ship before the guards are down (shared/caves/land.ts).
+      came: 0,
     } as CavesWire,
     view: act?.view?.(t, me) as View | undefined,
     lights: [act?.light?.(t)].filter(l => !!l),

@@ -13,6 +13,7 @@ import { evacDraw } from '../shots-evac';
 import { fought, specialLit, specialTold } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
 import { guardHold } from '../shots-guard';
+import { waveAt } from '../shots-wave';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
@@ -85,6 +86,7 @@ export const step = (cam: Cam & Fly) => {
       ? hangAt(cam.hang, squad, world, st.elapsed)
       : goddessAt(cam.goddess, squad, world, st.elapsed);
   const scene = sceneAt(cam, world, st.elapsed, st.dt);
+  waveAt(cam.wave, squad, st.elapsed);
   specialTold(cam, squad[0], st.elapsed, st.dt);
   const lands = landingAt(cam, st.elapsed);
   if (scene) {

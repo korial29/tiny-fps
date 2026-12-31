@@ -346,7 +346,7 @@ winded face is seen. He does not turn after him from there: walking round him pa
 
 - A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
-- His moves (`guards/data/specials.ts`, keyed in seconds; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
+- His moves (`guards/data/{slam,crescent,whirl}.ts`, keyed in seconds, their other numbers in `specials.ts`; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
   arched and drives the blade in ahead of him at the tick, then pulls it free; the crescent winds up on his back foot, hips first, and its
   second comes on from the first, off the other side; the whirl turns him with the blade under 0.95 m, his feet stepping round,
   then leaves him bent on the shaft, a fist on his thigh. Broken off, each fades from where it was. `npm run pose-report -- --role guard
@@ -391,7 +391,9 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   retuned alone. As drawn the point is 2.9 m ahead of his centre as the thrust strikes, the swing's 2.4 m, and 2.8 m as it goes round.
 - As he goes down it falls from his hands (`drop.ts`), lies flat by him and sinks with him; nobody picks it up.
   `setHalberd(id, 1 | 2)` is the shots page's.
-- It is in the caves' chunk (`cavesKit.guard`), built into the store while the level loads (`guard.steps`).
+- It is in a chunk of the guards' own (`guards/index.ts`, `guardsKit.guard`; 2026-12-31), which the caves and the Dictator's palace
+  load (`guards/kit.ts` `guarded()`), built into the store while the match loads (`guard.steps`). Their chief's head and specials are
+  in the caves' chunk, which gives them to it (`guards/led.ts`).
 - The cloth (`cloth.ts`) is worked out each frame from the solved skeleton: hung from the chest, put off each limb, streaming
   after him as he runs, sunk on him when he lies on his face. `clear.test.ts` keeps it within 1.5 cm of the body and
   of every plate, standing, on the move and lying dead (`CLEAR=1` prints the figures of a move that fails). `attack.test.ts` keeps
@@ -399,7 +401,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Its moves are in `src/client/pose/report/guard.ts`, for `npm run pose-report` and `npm run motion-report`
   (`-- --role guard --move poleswing`) and for `npm run shots -- --target guard-fight --pixel --move poleswing --warmup 1`.
 - `npm run shots -- --target guard` (scenes `look`, `close`, `run`), `guard-dead`, `chief`, `chief-dead`, `halberd`,
-  `halberd-two`, `chief-halberd`, `guard-fight`, `chief-fight`.
+  `halberd-two`, `chief-halberd`, `guard-fight`, `chief-fight`; a wave of them in the palace, `palace-guards`.
 
 ## Sound (`src/client/sfx/caves/`)
 
@@ -448,7 +450,7 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.
-- The guards' halberds (`src/client/sfx/halberd/`), a laser weapon's since 2026-12-30 (the user): a rough arc and its sparks
+- The guards' halberds (`src/client/sfx/halberd/`, in the guards' chunk: the palace hears them too, `play/den.ts`), a laser weapon's since 2026-12-30 (the user): a rough arc and its sparks
   (`current.ts`), no pure hum. Each attack is told as it starts by a cue of its own, heard from behind: the thrust's a charge, high
   and rising, let go at the strike in one dry discharge; the swing's a low, wide breath, then a sweep handed over from the guard's
   right to his left (its two takes are its two sides). They carry as far as he can come from (`NEARBY`, `presence/data.ts`). The

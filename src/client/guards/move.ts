@@ -10,11 +10,10 @@ import { JOINT as J, axis, mul, rest as stood, slerp, solve, turn } from '../rig
 import type { Pose, Quat } from '../rig';
 import type { Runner } from '../soldier/types';
 import { createBearing } from './bearing';
-import { AIMED, ELBOWS, NECK } from './data/moves';
+import { AIMED, ELBOWS, NECK, THIGH } from './data/moves';
 import { endsOf } from './drop';
 import { inFist } from './halberd';
 import { AT } from './keys';
-import { THIGH } from './data/specials';
 import { RAD } from './plate';
 
 const [X, Y, Z]: Vec3[] = [

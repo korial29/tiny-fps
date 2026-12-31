@@ -64,7 +64,7 @@ import { dreadOf } from '../dread/state';
 import { dreadKit } from '../dread/kit';
 import { kazeOf, shrineOf } from '../kaze/state';
 import { kazeKit } from '../kaze/kit';
-import { cavesKit } from '../caves/kit';
+import { guardsKit } from '../guards/kit';
 import { isGuard } from '../guards/state';
 
 /**
@@ -140,7 +140,7 @@ export const soldier = (
   const dictator = isDictator(p.id) && !ninja && !xeno && !isHunter;
   // A guard of the Dictator's (guards/): the marine's body in black plates, his outfit over them.
   const guard =
-    isGuard(p.id) && !picked?.role && !build && !helmets && !dictator ? cavesKit.guard : undefined;
+    isGuard(p.id) && !picked?.role && !build && !helmets && !dictator ? guardsKit.guard : undefined;
   // In a ranked room the marine wears his rank's pieces alone (the user, 2026-12-17): the plates
   // they bring (COVER), the bells with the shoulder pads; without a plate, the jacket of a map with
   // no armour. The astronaut keeps his space suit and helmet.

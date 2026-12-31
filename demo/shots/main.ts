@@ -65,6 +65,7 @@ setKin?.([
   ...(cfg.latch ? [{ id: LEECH, kind: KIND?.CRAWLER }] : []),
   // As a room's roster tells him: whatever the last call does not name is no guard (survival/crawler/kin.ts).
   ...(cfg.guard ? [{ id, kind: KIND?.GUARD }] : []),
+  ...(cfg.wave ? (cfg.squad ?? []).map((_, i) => ({ id: SQUAD + i, kind: KIND?.GUARD })) : []),
   ...(cfg.lead ? [{ id: SQUAD, kind: KIND?.GUARD, chief: true }] : []),
 ] as never);
 

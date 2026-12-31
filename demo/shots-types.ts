@@ -206,6 +206,8 @@ export type Fly = {
     parry?: boolean;
     dies?: number;
   };
+  /** What each of a wave of guards (Config.wave) does, in the fighters' order, again from the first (shots-wave.ts). */
+  wave?: readonly ('stand' | 'run' | 'thrust' | 'swing' | 'dead')[];
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
@@ -309,6 +311,8 @@ export type Config = {
   guard?: boolean;
   /** That guard is their chief. */
   chief?: boolean;
+  /** The `squad` is a wave of the Dictator's guards, their halberds in their hands (shots-wave.ts). */
+  wave?: boolean;
   /** The first of the `squad` is their chief, his halberd in his hands. */
   lead?: boolean;
   /** That guard's halberd, in one hand or in two: posed on it (guards/hold.ts), not yet a weapon of the game. */

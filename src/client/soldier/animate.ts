@@ -8,6 +8,7 @@ import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
 import { cavesKit } from '../caves/kit';
+import { guardsKit } from '../guards/kit';
 import { attackOn, poled } from '../guards/attack';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
@@ -145,7 +146,7 @@ export const animate = (
       // The wrist laser's arm stays on what he looks at till it is down.
       r.focus = r.since < AIMING || r.lift?.w[0] ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.pole = attackOn(r.pole, p, dt);
-      cavesKit.guard?.bear(r, p, dt, world);
+      guardsKit.guard?.bear(r, p, dt, world);
       const cut = p.halberd ? -1 : progress(r.prog, p, dt);
       r.prog = Math.max(cut, r.clinch ? breaking(r.clinch) : -1);
       flowing(r.flow, p, r.prog);

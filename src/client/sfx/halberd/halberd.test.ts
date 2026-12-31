@@ -144,8 +144,6 @@ describe('the halberds heard', () => {
     heard = createHalberds(
       {
         bank: () => {},
-        load: () => {},
-        line: () => undefined,
         play: (id, at, db) => {
           played.push({ name: name(id), at, db });
           return () => cut++;
@@ -210,8 +208,6 @@ describe('the halberds heard', () => {
     expect(told).toHaveLength(2);
     const two = createHalberds({
       bank: () => {},
-      load: () => {},
-      line: () => undefined,
       play: id => void played.push({ name: name(id) }),
       loop: () => ({ set: () => {} }),
     });

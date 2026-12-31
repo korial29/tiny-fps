@@ -65,7 +65,7 @@ export const updateOf =
       st.ninja || st.xeno || st.hunter || (!p.wield && st.me && p.shots !== st.me.shots)
         ? undefined
         : boutOf(st.bout, p, undefined, true);
-    st.sabre = !!p.blade && !st.ninja && !st.xeno && !st.hunter;
+    st.sabre = !!(p.blade || p.wield) && !st.ninja && !st.xeno && !st.hunter;
     // With the sabre his gait and his own body have his hands empty: it is laid over them (pose-finish.ts).
     const hands = handsOf(st.bout, p);
     st.gait.update(hands, dt, floor, undefined, st.world);

@@ -267,7 +267,8 @@ export const harming = {
     if (this.wounds) {
       hp = Math.min(hp, mostOf(this.wounds, foe, by, how));
     }
-    if (foe.info.chief && by && hp !== Infinity) {
+    // An arrow at full draw too, which ends anyone else: only a glory kill has no measure (2026-12-31).
+    if (foe.info.chief && by && how !== FRAG.GLORY) {
       hp = Math.min(hp, CHIEF.most);
     }
     const armor = foe.state.armor ?? 0;

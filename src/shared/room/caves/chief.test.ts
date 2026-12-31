@@ -21,6 +21,7 @@ import { ATTACK, since } from '../../halberd';
 import { ATTACKS } from '../../halberd/data';
 import { ROLE } from '../../kit';
 import { launch } from '../../plasma';
+import { FRAG } from '../../protocol/text';
 import { CUT, NOBODY } from '../../types';
 import { hangsBack } from './ward';
 
@@ -256,12 +257,12 @@ describe('then he is the boss', () => {
 
   it('no single hit ends him, whatever its strength, but the glory kill of one near his end', () => {
     const { room, man, chief } = alone();
-    for (const hp of [2 * NADE_HP, 20, 1000]) {
+    for (const hp of [2 * NADE_HP, 20, 1000, Infinity]) {
       chief.state.hp = CHIEF.hp.marine;
       expect(room.harm(chief, hp, man)).toBe(false);
       expect(chief.state.hp).toBe(CHIEF.hp.marine - CHIEF.most);
     }
-    expect(room.harm(chief, Infinity, man)).toBe(true);
+    expect(room.harm(chief, Infinity, man, FRAG.GLORY)).toBe(true);
   });
 
   it('is thrown back and open to a parry, yet nothing but another makes him stumble before long', () => {

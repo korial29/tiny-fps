@@ -45,7 +45,7 @@ export const SHOT: Recipe = {
     { late: 0.007, hz: 1250, q: 0.6, tau: 0.007, vol: 0.5 },
     { late: 0.007, hz: 420, q: 0.6, tau: 0.018, vol: 0.55 },
     { late: 0.007, hz: 170, q: 0.7, tau: 0.028, vol: 0.65 },
-    hiss(0.012, [3600, 1300], 0.034, 0.34),
+    hiss(0.012, [3600, 1500], 0.036, 0.62),
   ],
   struck: [
     // The string: steel, held by its cams, five modes with no root.

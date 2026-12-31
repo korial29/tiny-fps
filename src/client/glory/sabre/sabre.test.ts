@@ -78,15 +78,8 @@ it('is picked for the marine’s blade as the katana’s are, beat for beat, ove
     [SKEWER_SABRE, SKEWER],
     [TROPHY_SABRE, TROPHY],
   ]) {
-    const { lean: _, ...view } = a.view!;
-    const { lean: __, ...his } = b.view!;
-    expect([a.foe, a.cues, view, a.killer.footL, a.fly]).toEqual([
-      b.foe,
-      b.cues,
-      his,
-      b.killer.footL,
-      b.fly,
-    ]);
+    const kept = (m: Move) => [m.foe, m.cues, { ...m.view, lean: 0 }, m.killer.footL, m.fly];
+    expect(kept(a)).toEqual(kept(b));
   }
 });
 
@@ -99,7 +92,9 @@ describe.each(FOES)('the run-through with the sabre, a %s', role => {
         expect(off, `${who} in at ${s.e}`).toBeLessThan(who === '1 own' ? 0.07 : 0.05);
         expect(out, `${who} out of his back at ${s.e}`).toBeGreaterThan(0.12);
         expect(clear, `${who} before him at ${s.e}`).toBeGreaterThan(0.06);
-        if (s.e < STAB + 6) continue;
+        if (s.e < STAB + 6) {
+          continue;
+        }
         const [hand, { pos }] = [s.shown[J.HAND_L], s.his];
         const held = Math.min(
           between(hand, hand, pos[J.ARM_R], pos[J.FOREARM_R]),

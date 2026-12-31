@@ -57,6 +57,12 @@ import {
   CRADLE_KEYS,
 } from './data/carry';
 import { keyed } from '../body/keyed';
+import {
+  CRADLE as BOLT_CRADLE,
+  CRADLE_KEYS as BOLT_KEYS,
+  SHOVE,
+} from '../ninja/crossbow/swap/data';
+import { kickOf } from '../ninja/crossbow/swap/string';
 import { alive, kicked, rested, sighted, wander } from './shoulder';
 export { POCKET, HIP_OPEN } from './data/carry';
 
@@ -120,11 +126,12 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     kind == 3 && r.look?.role !== ROLE.HUNTER && (r.look?.role !== ROLE.NINJA || p.crossbow)
       ? swapOf(p)
       : -1;
-  const beats = swap < 0 ? undefined : keyed(CRADLE_KEYS, swap);
+  const beats = swap < 0 ? undefined : keyed(p.crossbow ? BOLT_KEYS : CRADLE_KEYS, swap);
   const pocket = kind == 3 ? RIFLE_POCKET : POCKET;
   const elb = ROCKET_SHOULDER.elbow;
   // Under the rocket launcher the body lives on (alive()).
   const life = kind == 5 ? alive(r) : undefined;
+  const shove = p.crossbow ? kickOf(p) : undefined;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
   const hold = (turned: number, beat?: number[]) => {
     const pose = { ...from, rot: from.rot.slice() };
@@ -230,6 +237,15 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       const up = FIGHT[3] + BRACE.kick * pulse * strain;
       [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * up)));
     }
+    if (shove) {
+      // Each bolt drives the butt into the shoulder and the nose up.
+      const [k, aside] = shove;
+      const far = Math.hypot(...sub(to, butt));
+      [0, 1, 2].forEach(i => {
+        butt[i] -= SHOVE.back * k * look[i];
+        to[i] += far * SHOVE.nose * (k * top[i] + 0.4 * aside * side[i]);
+      });
+    }
     let [right, above] = [side, top];
     if (kind == 5) {
       // A volley rocks the launcher back on the shoulder, its nose up; held up, the aim wanders.
@@ -260,7 +276,21 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     // The rifle's elbow, as a way from the arm's line: beside the stock in the aim, under it in the cradle.
     let tuck = tight ? mix(RIFLE_ELBOW, elbowed(r), tight) : RIFLE_ELBOW;
-    if (beat) {
+    if (beat && p.crossbow) {
+      // The crossbow stays in the shoulder: its nose up and across, its top leant out (swap/data.ts).
+      const [up, nod, , rise, lean, out] = beat;
+      const { nose, roll } = BOLT_CRADLE;
+      const was = unit(sub(to, butt));
+      const at = unit([0, 1, 2].map(i => x[i] * nose[0] + u[i] * nose[1] + f[i] * nose[2]) as Vec3);
+      const line = unit([0, 1, 2].map(i => was[i] + (at[i] - was[i]) * up + nod * u[i]) as Vec3);
+      [0, 1, 2].forEach(i => {
+        butt[i] += rise * u[i] + out * f[i];
+        to[i] = butt[i] + 30 * line[i];
+      });
+      const [c, n] = [Math.cos(roll * lean), Math.sin(roll * lean)];
+      right = [0, 1, 2].map(i => side[i] * c - top[i] * n) as Vec3;
+      above = [0, 1, 2].map(i => top[i] * c + side[i] * n) as Vec3;
+    } else if (beat) {
       const { at: off, nose, roll, sky, low } = CRADLE;
       // The way past the shoulder is another looking up, and with the chest leant over (crouched).
       const [a, b] = [Math.max(look[1], 0), Math.max(dot(spine, f), 0)].map(v => v * beat[3]);
@@ -385,10 +415,16 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // Staggering from a bump the left hand lets go of the grip (stance.ts): the trunk does not turn for it.
   const free = Math.min(1, balanceOf(r.gait.stagger));
   const posed = beats
-    ? hold((t * (1 - CRADLE.square * beats[0]) + beats[2]) * (1 - free), beats).q
+    ? hold(
+        (t * (1 - (p.crossbow ? BOLT_CRADLE : CRADLE).square * beats[0]) + beats[2]) * (1 - free),
+        beats,
+      ).q
     : free > 0
       ? hold(t * (1 - free)).q
-      : h.q;
+      : shove?.[0]
+        ? // The shoulder goes back with the bolt.
+          hold(t + SHOVE.turn * shove[0]).q
+        : h.q;
   // The head laid into the rocket launcher's sight.
   if (kind == 5) {
     sighted(posed, r);

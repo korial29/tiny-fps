@@ -8,9 +8,18 @@ import type { BodyState } from './state';
 import { KEYS } from './data/flak';
 import { PISTOL_KEYS } from './data/pistol';
 import { RIFLE_KEYS } from './data/rifle';
+import { VIEW_KEYS } from '../ninja/crossbow/swap/data';
 
-/** The keys of the weapons that have their own way through a reload, by kind (kindOf()). */
-const WAYS: Record<number, number[][]> = { 0: PISTOL_KEYS, 3: RIFLE_KEYS, 4: KEYS };
+/** The last gun in hand (BodyState.gunKind) when it was the ninja's crossbow: held as the rifle's 3, which is his bombs'. */
+export const CROSSBOW_KIND = 5;
+
+/** The keys of the weapons that have their own way through a reload, by kind (kindOf(), CROSSBOW_KIND). */
+const WAYS: Record<number, number[][]> = {
+  0: PISTOL_KEYS,
+  3: RIFLE_KEYS,
+  4: KEYS,
+  [CROSSBOW_KIND]: VIEW_KEYS,
+};
 
 /** Whether what is in the gun's place is not the gun: the Hunter's harpoon, the ninja's own (swapOf()). */
 export const kin = (st: BodyState): boolean =>
@@ -19,9 +28,6 @@ export const kin = (st: BodyState): boolean =>
 /** Whether the weapon in hand reloads as the pistol: the gun, the Hunter's pistol too; not his harpoon nor the ninja's. */
 export const pistolSwaps = (st: BodyState): boolean =>
   !!st.me && !kindOf(st.me) && !st.ninja && !st.xeno && (!st.hunter || !!st.me.sided);
-
-/** The last gun in hand (BodyState.gunKind) when it was the ninja's crossbow: held as the rifle's 3, which is his bombs'. */
-export const CROSSBOW_KIND = 5;
 
 /** Whether the weapon in hand is the laser rifle, whose cell the left hand swaps, or the ninja's crossbow, held as it is: not the Hunter's disc nor the ninja's bombs, which borrow its flag. */
 export const rifleSwaps = (st: BodyState): boolean =>

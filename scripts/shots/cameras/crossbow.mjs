@@ -27,6 +27,33 @@ export const crossbow = {
   ],
 };
 
+/**
+ * The trigger held, a magazine emptied from a second after the reset, its bolts in flight (demo/shots-bolts.ts).
+ * Motion: --frames 100 --warmup 57.
+ */
+export const crossbowBurst = {
+  ...reload,
+  page: {
+    ...reload.page,
+    role: 'ninja',
+    keys: [
+      ['BLADE', 0, 9],
+      ['RAIL', 0, 9],
+      ['FIRE', 1, 2.15],
+    ],
+    set: { ...reload.page.set, ...HELD },
+  },
+  cams: {
+    // His own eyes, the camera's feel on, as a match has them; then drawing the scope and through it (play/input.ts: 70 to 18).
+    burstfp: { fp: { pitch: -0.05, fov: 70, feel: true, bolts: true }, settle: 100 },
+    burstzoomin: { fp: { pitch: -0.05, fov: 46, feel: true, bolts: true }, settle: 100 },
+    burstzoom: { fp: { pitch: -0.05, fov: 18, feel: true, bolts: true, bare: true }, settle: 100 },
+    // Another player's view, from ahead on his left.
+    burstside: { orbit: { away: 2.2, fov: 45, deg: 35, eye: 1.5, at: 1.2 }, settle: 100 },
+  },
+  defaults: ['burstfp', 'burstzoom', 'burstside'],
+};
+
 /** Its magazine swapped: the pistol's scene and cameras (reload.mjs). Motion: --frames 100 --warmup 57. */
 export const crossbowReload = {
   ...reload,

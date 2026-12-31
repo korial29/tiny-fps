@@ -3,6 +3,12 @@
 import { RUN_SPEED, TICK_HZ } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
+import {
+  CROSSBOW_COOL,
+  CROSSBOW_MAG,
+  CROSSBOW_MAX,
+  CROSSBOW_RELOAD,
+} from '../../../shared/crossbow/constants';
 import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
@@ -33,6 +39,9 @@ import type { Fend } from '../../katana/ward/state';
 import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
+
+/** The ninja's crossbow in hand (shared/crossbow/constants.ts). */
+const BOLTS = { rocketed: true, rockets: CROSSBOW_MAX, wield: false };
 
 /** Yaws: 0 faces -z (north), EAST faces +x. */
 const NORTH = 0;
@@ -764,6 +773,33 @@ export const MOVES: Record<string, Move> = {
   ...JARL_MOVES,
   ...DREAD_MOVES,
   ...KAZE_MOVES,
+  // The ninja's crossbow (the user, 2026-12-31): its magazine swapped once, a breath before and after;
+  // and its trigger held as the game runs it (shared/crossbow/trigger.ts): a magazine
+  // emptied and swapped, twice.
+  boltswap: {
+    ...{ secs: 2, at: [0, 0, 40], yaw: NORTH, speed: 0, once: true, keys: hold(0) },
+    host: (k, p) => {
+      const left = k < 12 || k >= 12 + CROSSBOW_RELOAD ? 0 : CROSSBOW_RELOAD - (k - 12);
+      Object.assign(p, BOLTS, { reload: left, tubes: k < 12 ? 1 : left ? 0 : CROSSBOW_MAG });
+    },
+  },
+  boltburst: {
+    ...{ secs: 12, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    host: (k, p) => {
+      const firing = CROSSBOW_MAG * CROSSBOW_COOL;
+      const [round, t] = [
+        Math.floor(k / (firing + CROSSBOW_RELOAD)),
+        k % (firing + CROSSBOW_RELOAD),
+      ];
+      const bolt = Math.min(Math.floor(t / CROSSBOW_COOL) + 1, CROSSBOW_MAG);
+      Object.assign(p, BOLTS, {
+        shots: round * CROSSBOW_MAG + bolt,
+        cool: t < firing ? CROSSBOW_COOL - (t % CROSSBOW_COOL) : 0,
+        tubes: CROSSBOW_MAG - bolt,
+        reload: t < firing ? 0 : CROSSBOW_RELOAD - (t - firing),
+      });
+    },
+  },
   ...HANG_MOVES,
   ...ROOF_MOVES,
   ...CAST_MOVES,
@@ -775,6 +811,8 @@ export const MOVES: Record<string, Move> = {
 export const ONLY: Record<string, string[]> = {
   // A xeno mans no gun (the user, 2026-12-22).
   gunner: ['marine', 'ninja', 'astronaut', 'hunter'],
+  boltswap: ['ninja'],
+  boltburst: ['ninja'],
   clawcharge: ['xeno'],
   clawhalf: ['xeno'],
   clawrun: ['xeno'],

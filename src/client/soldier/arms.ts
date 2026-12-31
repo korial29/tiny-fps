@@ -69,7 +69,12 @@ export const armed = (d: Dress) => {
         Math.min(lod, 1) as 0 | 1,
         p,
         size,
-        { swap: sp, carry, list: gpu },
+        {
+          swap: sp,
+          carry,
+          list: gpu,
+          from: { id: p.id, vel: [p.vx, p.vy, p.vz], floor: p.ground ? p.y : p.y - 1 },
+        },
       );
     } else if (ninja && !p.railed) {
       // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.

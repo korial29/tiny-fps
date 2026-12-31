@@ -5,10 +5,11 @@ import { once } from '../../shape/cache';
 import type { Lod } from '../../shape/cache';
 import { bolt } from './bolt';
 import { body } from './body';
-import { bow } from './bow';
+import { bow, string } from './bow';
 import { BOLT_Y, MUZZLE_F, NOCK_F } from './data';
 import { battery } from './mag';
 import { scope } from './scope';
+import { PLACES } from './swap/data';
 
 /** What `parts` append, built once under `key`. */
 const built = (key: string, ...parts: ((out: number[]) => void)[]) =>
@@ -18,14 +19,25 @@ const built = (key: string, ...parts: ((out: number[]) => void)[]) =>
     return out;
   });
 
-/** The stock, the bow, the scope and the string, back at the lock when `cocked`, else at rest. */
-export const crossbow = (lod: Lod, cocked: boolean): number[] =>
+/** The stock, the bow and the scope, without the string. */
+export const unstrung = (lod: Lod): number[] =>
   built(
-    `crossbow ${lod} ${+cocked}`,
+    `crossbow ${lod}`,
     o => body(o, lod),
     o => scope(o, lod),
-    o => bow(o, lod, cocked),
+    o => bow(o, lod),
   );
+/** The string alone, `back` of the way to the lock (0 at rest, a little under past it), at the nearest place it is built for. */
+export const strung = (back: number): number[] => {
+  const [n, past] = PLACES;
+  const k = Math.min(Math.max(Math.round(back * n), -past), n + 1);
+  return built(`crossbow string ${k}`, o => string(o, k / n));
+};
+/** Both, the string back at the lock when `cocked`, else at rest. */
+export const crossbow = (lod: Lod, cocked: boolean): number[] => [
+  ...unstrung(lod),
+  ...strung(+cocked),
+];
 /** The magazine, the reference's yellow battery, in the same frame: apart, so that a reload takes it out. */
 export const crossbowMag = (lod: Lod): number[] =>
   built(`crossbow mag ${lod}`, o => battery(o, lod));

@@ -412,7 +412,16 @@ export const drawOf =
             2,
             st.me,
             clamp(st.hold * GROW - GROW_LATE),
-            { swap: sp, carry: st.carried, list: pieces },
+            {
+              swap: sp,
+              carry: st.carried,
+              list: pieces,
+              from: {
+                id: st.me.id,
+                vel: [st.me.vx, st.me.vy, st.me.vz],
+                floor: st.me.ground ? st.me.y : st.me.y - 1,
+              },
+            },
           );
         } else if (st.ninja) {
           // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.

@@ -31,6 +31,7 @@ import { bared, heldEye } from '../shots-held';
 import { killerOf, victimShot } from '../shots-survival';
 import { cfg, w, h } from './config';
 import { st, id, LEECH, turning } from './state';
+import { boltFrame, climb } from '../shots-bolts';
 import { rtsDraw } from './map';
 import {
   played,
@@ -165,6 +166,12 @@ export const step = (cam: Cam & Fly) => {
       eye[1] += st.feel.dy;
       [look, pitch, roll] = [look + st.feel.yaw, pitch + st.feel.pitch, st.feel.roll];
       fov += st.feel.fov;
+    }
+    if (cam.fp.bolts) {
+      pitch += climb;
+      const [m, ax] = [st.own.muzzle(), basis(look, pitch)];
+      const from = eye.map((v, i) => v + ax[0][i] * m[0] + ax[1][i] * m[1] + ax[2][i] * m[2]);
+      boltFrame(st.tracer, st.feel, st.me, from as Vec3, pitch, st.dt);
     }
     if (cam.fp.cuts) {
       // The view goes with the own katana's cut as a match has it (play/frame/camera.ts). A ref from
@@ -376,6 +383,7 @@ export const step = (cam: Cam & Fly) => {
     guns!.kick(burst, st.me!.id);
     guns!.fire(st.tracer, burst, st.me!);
   }
+  const bolts = 'fp' in cam && !!cam.fp.bolts;
   // The Jarl's fight (Fly.raid), told before he is drawn.
   const told =
     raidOf(cam.raid, squad, st.now, st.elapsed) ??
@@ -398,7 +406,7 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap || cfg.glory || burst || scene
+    cfg.zap || cfg.glory || burst || scene || bolts
       ? [...(scene?.lights ?? []), ...st.tracer.lights()]
       : [...specialLit(cam)],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
@@ -432,7 +440,7 @@ export const step = (cam: Cam & Fly) => {
         },
     cam.fly && st.me
       ? (flying(cam.fly) as never)
-      : cfg.zap || cfg.glory || burst || scene
+      : cfg.zap || cfg.glory || burst || scene || bolts
         ? st.tracer
         : sparks,
     cfg.park ? park(world) : undefined,

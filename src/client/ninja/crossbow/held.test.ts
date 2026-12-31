@@ -3,12 +3,13 @@ import { CROSSBOW_COOL, CROSSBOW_RELOAD } from '../../../shared/crossbow/constan
 import { ID } from '../../render/store';
 import type { Pieces } from '../../render/store';
 import { kindOf } from '../../gun/kinds';
-import { handOf, stepsOf, swapOf } from '../../gun/reload';
+import { handOf, swapOf } from '../../gun/reload';
 import { scratch } from '../../verts';
 import type { Vec3 } from '../../mesh';
 import type * as Held from './held';
 import type { Drawn } from './held';
 import { marked } from './marked';
+import { STEPS } from './swap/data';
 
 /** Whether the crossbow's model has anything in it: each piece the yumi's here, whatever the sculptor makes of them. */
 const shape = vi.hoisted(() => ({ on: true }));
@@ -18,6 +19,8 @@ vi.mock('./model', async original => {
   return {
     ...(await original<object>()),
     crossbow: box,
+    unstrung: box,
+    strung: box,
     crossbowMag: box,
     quarrel: box,
     NOCK: [0, 0.05, -0.1],
@@ -25,11 +28,11 @@ vi.mock('./model', async original => {
   };
 });
 
-let { cockedOf, crossbowMouth, heldCrossbow } = {} as typeof Held;
+let { crossbowMouth, heldCrossbow } = {} as typeof Held;
 // The classes are loaded before every file (test/classes.ts), with the model itself: read again, on this one.
 beforeAll(async () => {
   vi.resetModules();
-  ({ cockedOf, crossbowMouth, heldCrossbow } = await import('./held'));
+  ({ crossbowMouth, heldCrossbow } = await import('./held'));
 });
 
 const HAND: Vec3 = [0, 1, 0];
@@ -56,25 +59,21 @@ describe('the crossbow in the ninja’s hands', () => {
     expect(marked({ rocketed: false }, true)).toEqual({ rocketed: false });
   });
 
-  it('has its string back, a bolt on it, only loaded and past half the wait', () => {
-    expect(cockedOf(ready)).toBe(true);
-    expect(cockedOf({ ...ready, cool: CROSSBOW_COOL })).toBe(false);
-    expect(cockedOf({ ...ready, cool: CROSSBOW_COOL / 2 })).toBe(true);
-    expect(cockedOf({ ...ready, tubes: 0 })).toBe(false);
-    expect(cockedOf({ ...ready, reload: 5 })).toBe(false);
-    const box = drawn({ ...ready, tubes: 0 }) / 2;
+  it('has a bolt on its rail only loaded and at the end of the wait', () => {
+    const box = drawn({ ...ready, tubes: 0 }) / 3;
     expect(box).toBeGreaterThan(0);
-    // The body, the magazine and the bolt; the body and the magazine.
-    expect(drawn(ready)).toBe(3 * box);
-    expect(drawn({ ...ready, cool: CROSSBOW_COOL })).toBe(2 * box);
+    // The body, the string, the magazine and the bolt; all but the bolt.
+    expect(drawn(ready)).toBe(4 * box);
+    expect(drawn({ ...ready, tubes: 5, cool: CROSSBOW_COOL })).toBe(3 * box);
+    expect(drawn({ ...ready, tubes: 5, cool: 1 })).toBe(4 * box);
   });
 
   it('has no magazine through the middle of a reload but in the hand that brings it', () => {
     const p = { ...ready, tubes: 0, reload: 45 };
-    const box = drawn(p) / 2;
-    const { pulled = 0, brought } = stepsOf(3);
+    const box = drawn(p) / 3;
+    const { pulled, brought } = STEPS;
     const swap = (pulled + brought) / 2;
-    expect(drawn(p, { swap })).toBe(box);
+    expect(drawn(p, { swap })).toBe(2 * box);
     const carry: [Vec3, Vec3[]] = [
       [0, 0.5, 0],
       [
@@ -83,7 +82,7 @@ describe('the crossbow in the ninja’s hands', () => {
         [0, 0, 1],
       ],
     ];
-    expect(drawn(p, { swap, carry })).toBe(2 * box);
+    expect(drawn(p, { swap, carry })).toBe(3 * box);
   });
 
   it('keeps its body and its magazine on the GPU where there is a store', () => {

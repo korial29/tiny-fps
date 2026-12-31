@@ -10,8 +10,9 @@ import { add, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
-import { CROSSBOW_WELL } from '../ninja/crossbow/hold';
-import { across } from './reach';
+import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { curled, handled, swapping } from '../ninja/crossbow/swap/hand';
+import { across, shrug } from './reach';
 import { palmed, rolled } from './slap';
 import { wield } from './wield';
 import { keyed } from './keyed';
@@ -23,6 +24,40 @@ import { PISTOL_HAND } from './data/pistol';
 import { RIFLE_HAND, TURN_ROUND } from './data/rifle';
 
 const ARM = [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L];
+
+/** The left arm of `q` swapping the ninja's crossbow's magazine at `sp`, as much as it is `free` (ninja/crossbow/swap/hand.ts). */
+const boltHand = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3, free: number, sp: number) => {
+  const s = solve(q);
+  const [at, ax] = [grip(s.pos[J.HAND_R], s.rot[J.HAND_R], 3), axes(s.rot[J.HAND_R], 3)];
+  const h = swapping(sp, at, ax, pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]));
+  st.carried = h.carry;
+  st.curls[0] += (curled(sp) - st.curls[0]) * free;
+  const w = free * handled(sp);
+  if (w < ON) {
+    return;
+  }
+  // The fore stock held the shoulder forward: it goes with the hand's own reach.
+  const arm = { ...q, rot: q.rot.slice() };
+  arm.rot[J.ARM_L - 1] = [0, 0, 0, 1];
+  const sr = solve(arm);
+  shrug(arm, sr, J.ARM_L, h.at);
+  wield(
+    arm,
+    sr,
+    J.ARM_L,
+    h.at,
+    h.thumb,
+    turn(LEFT_POLE),
+    h.fingers,
+    RIFLE_HOLD,
+    RIFLE_TILT,
+    false,
+    true,
+  );
+  for (const j of ARM) {
+    q.rot[j] = slerp(q.rot[j], arm.rot[j], w);
+  }
+};
 
 /** Poses the left arm of `q` at the moment of the swap, as much as it is `free`. */
 export const swapHand = (
@@ -37,6 +72,10 @@ export const swapHand = (
   if (sp < 0 || free < ON) {
     return;
   }
+  if (st.me!.crossbow) {
+    boltHand(st, q, turn, free, sp);
+    return;
+  }
   const [kind, own] = rifle ? [3, RIFLE_HAND] : [0, PISTOL_HAND];
   const { off, gone, elbow, slant, strikes, square } = own;
   const steps = stepsOf(kind);
@@ -46,8 +85,7 @@ export const swapHand = (
   }
   const s = solve(q);
   const [gp, ga] = [grip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind), axes(s.rot[J.HAND_R], kind)];
-  const well = st.me!.crossbow ? CROSSBOW_WELL : undefined;
-  const seat = loadFrame(gp, ga, kind, seatAt(sp, steps), 1, 0, 0, undefined, well);
+  const seat = loadFrame(gp, ga, kind, seatAt(sp, steps));
   const pole = turn(LEFT_POLE);
   // The rifle's handguard held the shoulder forward: let go of, it comes back.
   const rest = rifle ? { ...q, rot: q.rot.slice() } : q;

@@ -283,7 +283,7 @@ export const poseOf =
     };
     let [gp, ga, fh, wrist] = grip();
     // The gun arm's elbow, tucked under the rifle while it is reloaded.
-    const tuck = st.me && rifleSwaps(st) ? tucked(swapOf(st.me)) : 0;
+    const tuck = st.me && rifleSwaps(st) && !st.me.crossbow ? tucked(swapOf(st.me)) : 0;
     const pole = tuck > 0 ? mix(unit(POLE), RIFLE_TUCK, tuck) : POLE;
     // Aiming low the gun goes where the arm can take it with the wrist within a man's bend
     // (keepWrist()): down and out ahead of the chest, the elbow opening, rather than the hand

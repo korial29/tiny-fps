@@ -13,7 +13,14 @@ import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
-import { kin, pistolSwaps, rifleSwaps, reloadMove, reloadTurned } from './reload-view';
+import {
+  CROSSBOW_KIND,
+  kin,
+  pistolSwaps,
+  rifleSwaps,
+  reloadMove,
+  reloadTurned,
+} from './reload-view';
 import { PISTOL_SWAY } from './data/pistol';
 import { RIFLE_SWAY } from './data/rifle';
 import { idle } from './idle';
@@ -93,6 +100,8 @@ import {
   ZAP_SHAKE,
   ZAP_SHAKE_HOT,
 } from './data/aim';
+import { KICK } from '../ninja/crossbow/swap/data';
+import { kickOf } from '../ninja/crossbow/swap/string';
 import { DISC_HIP, DISC_RAISE, DISC_TILT } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 import { strainOf, tremor } from '../tesla/tremor';
@@ -118,8 +127,10 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     (st.me.charge ?? 0) >= CHARGE_TAP
       ? Math.min(1, (st.me.charge! - CHARGE_TAP) / (CHARGE_TICKS - CHARGE_TAP))
       : -1;
+  // The crossbow's kick is its own, by its bolts' clock (swap/string.ts): over before the next.
+  const bolt = st.me?.crossbow ? kickOf(st.me) : undefined;
   const kicked =
-    st.kick +
+    (bolt ? 0 : st.kick) +
     ZAP_KICK * zap * Math.max(0, Math.sin(st.clock * TAU * ZAP_HZ)) ** PULSE_SHARP +
     CHARGE_KICK *
       Math.max(held, 0) *
@@ -148,7 +159,10 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // The flak shotgun, the pistol and the rifle have their own way through a reload (reloadMove()).
   const own = rifleSwaps(st);
   const keyed = fl || own || pistolSwaps(st);
-  const move = keyed && sp >= 0 ? reloadMove(fl ? 4 : own ? 3 : 0, sp) : undefined;
+  const move =
+    keyed && sp >= 0
+      ? reloadMove(fl ? 4 : st.me!.crossbow ? CROSSBOW_KIND : own ? 3 : 0, sp)
+      : undefined;
   const swap = sp < 0 ? 0 : ease(span(sp, 0, TIP_IN)) * (1 - ease(span(sp, TIP_OUT, 1)));
   const tipped = keyed ? 0 : swap;
   const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
@@ -306,11 +320,18 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     to[0] += FLAK_NOSE[0] * l;
     to[1] += FLAK_NOSE[1] * l;
   }
+  if (bolt) {
+    const [k, side] = bolt;
+    at[1] += KICK.up * k;
+    at[2] -= KICK.back * k;
+    to[0] += KICK.side * side * l;
+    to[1] += KICK.nose * k * l;
+  }
   if (rk) {
     to[0] += ROCKET_NOSE[0] * l;
     to[1] += ROCKET_NOSE[1] * l;
   }
-  const turned = roll - LOOK_ROLL * look;
+  const turned = roll - LOOK_ROLL * look + (bolt ? KICK.lean * bolt[2] : 0);
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
   // The rocket launcher lies along the look, its axis not dipped as a pistol's.
   const ax = pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk || fl ? 0 : undefined);

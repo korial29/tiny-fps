@@ -48,6 +48,7 @@ import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
 import { marked } from '../ninja/crossbow/marked';
+import { curled } from '../ninja/crossbow/swap/hand';
 import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 import { isDictator, throned } from '../dictator/state';
@@ -215,8 +216,10 @@ export const animate = (
           : grasp(p, r.seat, role === ROLE.HUNTER);
       const sp = swapOf(p);
       const feeds = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA || p.crossbow;
-      const long = p.rifled || p.crossbow;
-      if (sp >= 0 && feeds && (!kindOf(p) || long)) {
+      const long = p.rifled;
+      if (sp >= 0 && p.crossbow) {
+        g[0] = curled(sp);
+      } else if (sp >= 0 && feeds && (!kindOf(p) || long)) {
         // Open flat to slap the pistol's battery or the rifle's cell home (palming()); closed round
         // the cell until then, and back to the handguard's cup after.
         const [, flat] = palming(sp, kindOf(p));

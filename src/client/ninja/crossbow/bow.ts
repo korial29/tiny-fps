@@ -1,5 +1,5 @@
 // The crossbow's bow: the riser at the nose, its two swept leaves a side, the cams between their tips,
-// the cables and the string.
+// the cables; and the string, apart, which moves (swap/string.ts).
 import { bezier } from '../../gun/flak/shape';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
@@ -78,7 +78,10 @@ const wing = (lod: Lod) => {
   return out;
 };
 
-export const bow = (out: number[], lod: Lod, cocked: boolean) => {
+const line = (out: number[], a: Vec3, b: Vec3, r: number) => cord(out, [a, b], r, 3, STRING);
+
+/** The bow but its string, which moves. */
+export const bow = (out: number[], lod: Lod) => {
   block(out, lod, RISER, forged(RISER_INK));
   const right = wing(lod);
   for (const v of [right, mirrorX(right)]) {
@@ -87,17 +90,30 @@ export const bow = (out: number[], lod: Lod, cocked: boolean) => {
     }
   }
   const [x, f] = CAM_AT;
-  const line = (a: Vec3, b: Vec3, r: number) => cord(out, [a, b], r, 3, STRING);
-  // The string leaves each small wheel at its rim, back to the bolt's tail or straight across.
-  const [nock, off] = cocked ? [NOCK_F, 0] : [REST_F, WHEELS[1][2]];
   for (const s of [-1, 1]) {
-    line(at(s * (x + (cocked ? 0.004 : 0)), STRING_Y, f + off), at(0, BOLT_Y, nock), STRING_R);
     for (const y of lod > 1 ? AXLE : []) {
       // The yokes: from the axle's ends to where they meet on the cables.
-      line(at(s * x, y, f), at(s * (x - 0.075), CABLE_Y, CABLES[0]), CABLE_R);
+      line(out, at(s * x, y, f), at(s * (x - 0.075), CABLE_Y, CABLES[0]), CABLE_R);
     }
   }
   for (const c of lod ? CABLES : CABLES.slice(0, 1)) {
-    line(at(-x, CABLE_Y, c), at(x, CABLE_Y, c), CABLE_R);
+    line(out, at(-x, CABLE_Y, c), at(x, CABLE_Y, c), CABLE_R);
+  }
+};
+
+/**
+ * The string drawn `back` of the way: 1 at the lock, off the back of each small wheel to the bolt's
+ * tail; 0 at rest, off their front, straight across; a little less past it.
+ */
+export const string = (out: number[], back: number) => {
+  const [x, f] = CAM_AT;
+  const nock = REST_F + (NOCK_F - REST_F) * back;
+  for (const s of [-1, 1]) {
+    line(
+      out,
+      at(s * (x + 0.004 * back), STRING_Y, f + WHEELS[1][2] * (1 - back)),
+      at(0, BOLT_Y, nock),
+      STRING_R,
+    );
   }
 };

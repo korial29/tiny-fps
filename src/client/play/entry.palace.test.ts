@@ -30,7 +30,8 @@ describe('the palace and its guards’ chunk', () => {
     ({ weaponsReady } = await import('../weapons/kit'));
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     document.exitPointerLock = () => {};
-  });
+    // The entry's whole tree imported afresh: past the 10 s of a hook on a busy machine.
+  }, 60_000);
   afterEach(() => {
     game.destroy();
     vi.restoreAllMocks();

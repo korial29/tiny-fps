@@ -108,13 +108,13 @@ const jarl = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.HUNTER], kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER },
 });
 
-/** The landing waiting (?conquest=landing): the player's side lands on Driftwood Cove, held by a rival, at its briefing. */
+/** The landing waiting (?conquest=landing): the player's side lands on Salt Flats, held by a rival, at its briefing. */
 const landing = (role: number): Conquest => ({
   ...START(29, role),
   phase: 'fight',
   offered: [],
   pending: {
-    territory: CAPITAL[ROLE.HUNTER],
+    territory: 'salt-flats',
     kind: 'attack',
     mode: 'assault',
     enemy: role == ROLE.HUNTER ? ROLE.MARINE : ROLE.HUNTER,

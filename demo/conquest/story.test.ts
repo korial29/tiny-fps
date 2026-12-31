@@ -264,7 +264,7 @@ describe('the briefing', () => {
   });
 
   it('shows the frigate when the player’s side lands, the defence when the rival does (the user, 2026-12-31)', () => {
-    const p = { territory: 'driftwood-cove', mode: 'assault', enemy: ROLE.HUNTER } as const;
+    const p = { territory: 'salt-flats', mode: 'assault', enemy: ROLE.HUNTER } as const;
     expect(sceneOf({ ...p, kind: 'attack' })).toBe('landing');
     expect(sceneOf({ ...p, kind: 'counter' })).toBe('defence');
     // Each side is told its own goal, never captures.

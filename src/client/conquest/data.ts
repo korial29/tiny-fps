@@ -332,6 +332,8 @@ export const LOOK_TRIES = 16;
  * The offensive (the user, 2026-12-20): a rival's attack and a counter-attack may draw the tactics
  * layer (demo/rts/), on the territories of OFFENSIVE_REGIONS alone for now (offensive/data.ts);
  * elsewhere it is left out of the pool before the draw, so their draws stay as they were.
+ * The landing (the user, 2026-12-31): a rival's attack on Landfall's lesser lands may draw it (enemy.ts landingOn()), the player's
+ * side landing on the hand-made beach, one round; elsewhere it is left out the same way.
  */
 /**
  * The regions whose lands never draw assassination, played as the night infiltration (the user,
@@ -343,6 +345,6 @@ export const NO_INFILTRATION: ReadonlySet<string> = new Set(['tranquility']);
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone', 'offensive'],
-  rival: ['ctf', 'assassination', 'offensive'],
+  rival: ['ctf', 'assassination', 'offensive', 'assault'],
   uprising: ['deathmatch', 'escort'],
 } as const satisfies Record<string, readonly Mission[]>;

@@ -39,7 +39,7 @@ describe('the target tip', () => {
     expect(offensiveOn(land!)).toBe(true);
     const who = FACTION_NAMES[c.owners[land!]];
     expect(targetLines(c, land!, 4)[0]).toBe(
-      `${who} capture the flag or assassination or offensive`,
+      `${who} capture the flag or assassination or offensive or the landing`,
     );
     expect(targetLines({ ...c, lastMode: 'ctf' }, land!, 4)[0]).toBe(
       `${who} assassination or offensive`,

@@ -25,7 +25,9 @@ look and weapons: nothing copied from any game's level, characters or art.
 - A round lasts 6 minutes at most.
 - In the conquest, one round of 5 minutes (`Rules.landOnce`, `ONLY_ROUND`; the user, 2026-12-24: two
   were too long): the attackers win with the summit taken, else the defenders do, with no draw. The
-  player attacks a rival's capital and defends his own against a counter-attack. Battle and
+  player lands when his attack on a rival's lesser Landfall land draws it (`landingOn()`; the user, 2026-12-31), and defends
+  Landfall's capital against a counter-attack. Before he lands, his mentor speaks from the frigate's deck, in place of the
+  usual briefing (scene `landing`, `?conquest=landing`). Battle and
   multiplayer keep the two rounds.
 - Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest, 10 s
   after a down (`DEFEND_DOWN`; the user, 2026-12-22, 5 before), 14 s once the summit is unlocked.

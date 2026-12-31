@@ -56,7 +56,8 @@ describe('conquest offensive', () => {
         on.add(modeFrom({ ...begin(ROLE.NINJA, 0, 1), rng }, pool, lesser[0]));
         off.add(modeFrom({ ...begin(ROLE.NINJA, 0, 1), rng }, pool, elsewhere[0]));
       }
-      expect([...on].sort()).toEqual([...pool].sort());
+      // The landing is Landfall's alone (enemy.ts landingOn()).
+      expect([...on].sort()).toEqual([...pool].filter(m => m != 'assault').sort());
       expect(off.has('offensive')).toBe(false);
     }
   });
@@ -71,7 +72,7 @@ describe('conquest offensive', () => {
       const again = attack({ ...offering(c, id), lastMode: 'offensive' }, id);
       expect(again.pending!.mode).not.toBe('offensive');
     }
-    expect([...seen].sort()).toEqual([...POOLS.rival].sort());
+    expect([...seen].sort()).toEqual([...POOLS.rival].filter(m => m != 'assault').sort());
   });
 
   it('keeps a saved offensive and its last mode, and refuses one off Highline', () => {

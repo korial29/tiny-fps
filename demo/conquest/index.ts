@@ -365,9 +365,9 @@ export const createConquest = (page: Page) => {
     if (defending) {
       prefetchStory(briefingArt(sceneOf(c.pending!), factionKey(c.role)));
     } else {
+      // Each target's own scene: its attack is drawn already (state.ts attack()).
       prefetchStory(
-        briefingArt('frontier', factionKey(c.role)),
-        briefingArt('assault', factionKey(c.role)),
+        ...targets(c).map(id => briefingArt(sceneOf(attack(c, id).pending!), factionKey(c.role))),
       );
     }
     prefetchStory(ADVISORS[c.role].art);

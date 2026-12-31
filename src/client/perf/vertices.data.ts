@@ -110,7 +110,8 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * floor, gates, ropes of charms and maples, and the pieces that drift round it, less three of the plain map's chains.
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 1523487, detail: 0 },
+  // +67,824 (2026-12-31): the storm's sea has its own lines out to 440 m, close enough to carry its swell (weather/sheet.ts).
+  'landfall:assault': { all: 1591311, detail: 0 },
   'landfall:boss:jarl': { all: 2003643, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

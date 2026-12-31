@@ -415,7 +415,8 @@ Decor takes from it, `data.ts` holds every number.
   water's level. The sheet has lines of its own offshore (`sheet.ts`). Its first pass writes the depth (`render/blend.ts`), or the waves behind add up at the horizon.
 - **The rain** (`DROPS`, `SPLASH`, `pass.ts`). Streaks in three boxes that repeat through the world, and splashes round the eye, two programs
   without a stored vertex. A map of the roofs, drawn once from above, keeps both out of the bunkers and says what is wet. Details: none at Low, half at Medium.
-- **The lightning** (`strikes.ts`, `light.ts`). The clock alone tells each strike, so the thunder (`sfx/`) agrees with the picture. For the
+- **The lightning** (`strikes.ts`, `light.ts`). The clock alone tells each strike's time and distance; 60 % stand ahead of the player, 450 to
+  1,300 m off, where he looked as they fired (`placed()`, kept by id), so the thunder (`sfx/`) agrees with the picture. For the
   photosensitive the scene gains half its ambient at most, in two soft pulses, and the screen never goes white.
 
 Shots: `npm run shots -- --target beachhead --cams sea,card,hope,rings,surf,swim,shelter,strike --pixel`, and `--target downpour` for men and barges in it.

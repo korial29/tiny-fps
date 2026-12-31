@@ -13,7 +13,7 @@ import { FLASH, SWELL, WAVES } from './data';
 import { createLight, lit } from './light';
 import { overView } from './pass';
 import { past, sheet } from './sheet';
-import { STORM_SHADER } from './storm';
+import { STORM_SHADER } from './downpour';
 import { strikeOf } from './strikes';
 import { swell } from './swell';
 

@@ -2,7 +2,7 @@
 // no image of its own. Each region picks its pixels by colour once, then each frame rewrites
 // only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, a
 // crowd whose heads bob a pixel, and ash that falls. Pure: picture.ts puts the frames on the canvas.
-import { ASH, CROWD, EMBER, PALE, PERIOD, SCAN, SWING } from './data';
+import { ASH, CROWD, EMBER, FLASH, PALE, PERIOD, RAIN, SCAN, SWING } from './data';
 
 export interface Rect {
   x: number;
@@ -11,7 +11,15 @@ export interface Rect {
   h: number;
 }
 
-export type MotionKind = 'glow' | 'pulse' | 'flicker' | 'scan' | 'crowd' | 'fall';
+export type MotionKind =
+  | 'glow'
+  | 'pulse'
+  | 'flicker'
+  | 'scan'
+  | 'crowd'
+  | 'fall'
+  | 'flash'
+  | 'rain';
 
 export interface Region extends Rect {
   kind: MotionKind;
@@ -91,7 +99,9 @@ export const createMotion = (
             crowd.has(rgb(base, i)) && i >= w * grain && crowd.has(rgb(base, i - w * grain))
         : region.kind == 'scan'
           ? (i: number) => holo(base, i)
-          : (i: number) => warm(base, i);
+          : region.kind == 'flash'
+            ? () => true
+            : (i: number) => warm(base, i);
     const at: number[] = [];
     // Falling ash: each fleck keeps to a path of its own, swaying a little as it comes down.
     for (let k = 0; region.kind == 'fall' && k < Math.round(region.w / ASH.apart); k++) {
@@ -100,7 +110,7 @@ export const createMotion = (
         at.push((region.y + y) * w + x + Math.round(ASH.sway * Math.sin(y / 23 + k)));
       }
     }
-    if (region.kind == 'fall') {
+    if (region.kind == 'fall' || region.kind == 'rain') {
       return { region, at: Int32Array.from(at) };
     }
     for (let y = Math.max(0, region.y); y < Math.min(h, region.y + region.h); y++) {
@@ -117,9 +127,15 @@ export const createMotion = (
     out[i * 4 + 1] = base[i * 4 + 1] * f;
     out[i * 4 + 2] = base[i * 4 + 2] * f;
   };
+  /** The pixels the last frame's rain wet, dried before the next. */
+  let wet: number[] = [];
   return {
     count: new Set(layers.flatMap(l => [...l.at])).size,
     step(t, out) {
+      for (const i of wet) {
+        shade(out, i, 1);
+      }
+      wet = [];
       for (const { region: r, at } of layers) {
         if (r.kind == 'crowd') {
           const tick = Math.floor(t * CROWD.rate);
@@ -152,6 +168,40 @@ export const createMotion = (
             for (let j = 0; j < 3; j++) {
               out[i + j] += (ASH.grey - out[i + j]) * ASH.light;
             }
+          }
+        } else if (r.kind == 'rain') {
+          // Streaks that slant as the painted ones, one in two longer and nearer.
+          for (let k = 0; k < Math.round((r.w * r.h) / (RAIN.each * grain * grain)); k++) {
+            const near = 1 + (k & 1);
+            const long = RAIN.long * near * grain;
+            const fallen = (hash(k, 17) % 9973) + t * RAIN.speed * near * grain;
+            const top = Math.floor(fallen % (r.h + long)) - long;
+            // Another column each time it comes back to the top.
+            const x0 = hash(k, Math.floor(fallen / (r.h + long))) % r.w;
+            for (let y = Math.max(0, top); y < Math.min(r.h, top + long); y++) {
+              const x = (x0 + r.w - (Math.floor(y * RAIN.slant) % r.w)) % r.w;
+              const i = (r.y + y) * w + r.x + x;
+              wet.push(i);
+              for (let c = 0; c < 3; c++) {
+                out[i * 4 + c] += (RAIN.colour[c] - out[i * 4 + c]) * RAIN.light * near;
+              }
+            }
+          }
+        } else if (r.kind == 'flash') {
+          const beat = Math.floor(t / FLASH.every);
+          const since = t - beat * FLASH.every - (hash(beat, 5) % 100) * FLASH.late;
+          // Two strokes, the second weaker and fading, as lightning flutters.
+          const again = since - 2 * FLASH.stroke;
+          const lit =
+            since < 0
+              ? 0
+              : since < FLASH.stroke
+                ? 1
+                : again < 0
+                  ? 0.2
+                  : Math.max(0, 0.7 - again / FLASH.fade);
+          for (const i of at) {
+            shade(out, i, 1 + FLASH.gain * lit * roundness(r, i % w, Math.floor(i / w)));
           }
         } else if (r.kind == 'glow' || r.kind == 'pulse') {
           const k = (2 * Math.PI) / PERIOD[r.kind];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASH } from './data';
+import { ASH, RAIN } from './data';
 import { createMotion } from './motion';
 
 /** A 20 x 10 picture: dark blue, a warm light at (5, 5), a blue light at (15, 5). */
@@ -170,5 +170,40 @@ describe('the pictures’ motion', () => {
       expect(lit).toBeGreaterThan(0);
       expect(lit).toBeLessThanOrEqual(flecks);
     }
+  });
+
+  it('rains in streaks and leaves the picture dry behind them (the landing, 2026-12-31)', () => {
+    const w = 96;
+    const d = new Uint8ClampedArray(w * w * 4).fill(20);
+    const m = createMotion(d, w, [{ kind: 'rain', x: 0, y: 0, w, h: w }]);
+    const out = d.slice();
+    const most = Math.round((w * w) / RAIN.each) * RAIN.long * 2;
+    let wet = 0;
+    for (let n = 0; n < 120; n++) {
+      m.step(n / 12, out);
+      let lit = 0;
+      for (let i = 0; i < w * w; i++) {
+        lit += out[i * 4] != 20 ? 1 : 0;
+      }
+      expect(lit).toBeLessThanOrEqual(most);
+      wet += lit;
+    }
+    expect(wet).toBeGreaterThan(0);
+  });
+
+  it('flashes once in a while, only brighter, and comes back as painted', () => {
+    const w = 40;
+    const d = new Uint8ClampedArray(w * w * 4).fill(60);
+    const m = createMotion(d, w, [{ kind: 'flash', x: 0, y: 0, w, h: w }]);
+    const middle = (20 * w + 20) * 4;
+    const seen = Array.from({ length: 12 * 26 }, (_, n) => {
+      const out = d.slice();
+      m.step(n / 12, out);
+      expect(out[middle]).toBeGreaterThanOrEqual(60);
+      return out[middle];
+    });
+    const lit = seen.filter(v => v > 60).length;
+    expect(lit).toBeGreaterThan(8);
+    expect(lit).toBeLessThan(seen.length / 4);
   });
 });

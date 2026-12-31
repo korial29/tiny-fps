@@ -39,6 +39,8 @@ describe('what is read in a briefing', () => {
     ['zone', { kind: 'counter', mode: 'zone', enemy }],
     ['assassination', { kind: 'attack', mode: 'assassination', enemy }],
     ['escort', { kind: 'uprising', mode: 'escort' }],
+    ['landing', { kind: 'attack', mode: 'assault', enemy }],
+    ['counter', { kind: 'counter', mode: 'assault', enemy }],
   ])('%s for %o', (line, p) => {
     expect(FACTIONS.map(role => readingsOf(fightOf(p, role)))).toEqual(
       FACTIONS.map(role => [spokenBy(factionKey(role), line)]),

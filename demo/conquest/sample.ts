@@ -19,6 +19,7 @@ export type Sample =
   | 'raid'
   | 'frontier'
   | 'infiltration'
+  | 'landing'
   | 'jarl'
   | 'dreadnought'
   | 'kazehime';
@@ -107,6 +108,19 @@ const jarl = (role: number): Conquest => ({
   pending: { territory: CAPITAL[ROLE.HUNTER], kind: 'attack', mode: 'boss', enemy: ROLE.HUNTER },
 });
 
+/** The landing waiting (?conquest=landing): the player's side lands on Driftwood Cove, held by a rival, at its briefing. */
+const landing = (role: number): Conquest => ({
+  ...START(29, role),
+  phase: 'fight',
+  offered: [],
+  pending: {
+    territory: CAPITAL[ROLE.HUNTER],
+    kind: 'attack',
+    mode: 'assault',
+    enemy: role == ROLE.HUNTER ? ROLE.MARINE : ROLE.HUNTER,
+  },
+});
+
 /** The Dreadnought's waiting (?conquest=dreadnought): the attack on the Terran's capital; &faction=terran plays the Hyōkō. */
 const dreadnought = (role: number): Conquest => ({
   ...START(29, role == ROLE.MARINE ? ROLE.NINJA : role),
@@ -152,6 +166,9 @@ export const sample = (
   }
   if (want == 'infiltration') {
     return { c: infiltration(role, territory) };
+  }
+  if (want == 'landing') {
+    return { c: landing(role) };
   }
   if (want == 'jarl') {
     return { c: jarl(role) };

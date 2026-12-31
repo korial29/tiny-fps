@@ -184,3 +184,21 @@ def exile_hyoko():
 def exile_krigare():
     """The exile, a Krigare hunter falling (2026-12-29)."""
     return given('conquest-art/exile-krigare-given-2026-12-29/exile', hue=1.8, area=0.35)
+
+
+def landing(faction):
+    """The mentor of `faction` on the frigate's deck, watching the first barges go (the user's Gemini,
+    2026-12-31): one scenery for the three, its blocks on SIZE."""
+    return given('conquest-art/landing-%s-given-2026-12-31/landing' % faction, hue=1.8, area=0.35)
+
+
+def landing_terran():
+    return landing('terran')
+
+
+def landing_hyoko():
+    return landing('hyoko')
+
+
+def landing_krigare():
+    return landing('krigare')

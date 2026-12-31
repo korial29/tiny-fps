@@ -103,7 +103,8 @@ export const briefingScreen = (
   moment = false,
 ) => {
   const b = briefingOf(c, standing(loadProfile().xp).rank);
-  if (moment) {
+  // On the frigate the mentor is in the picture: he speaks there, never full screen first.
+  if (moment && sceneOf(c.pending!) != 'landing') {
     advisorFirst(stage, narrator, c.role, b.read, [b.advice], speaking =>
       briefing(stage, c, b, on, narrator, speaking ? 'speaking' : 'heard'),
     );
@@ -130,7 +131,9 @@ const briefing = (
     () => loadStory(art).then(a => ({ ...a, pick: recolour(a.pick, c.role, p.enemy) })),
     art,
   );
-  showPortrait(stage, c.role);
+  if (scene != 'landing') {
+    showPortrait(stage, c.role);
+  }
   stage.head.innerHTML =
     `<div class="stage-head"><span class="badge">${esc(b.headline)}</span><h3>${esc(b.territory)}</h3>` +
     `<span class="mode">${esc(b.mode)}</span></div>` +

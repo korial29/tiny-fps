@@ -2,31 +2,31 @@
 /** How long each leader's words last, and when each phrase starts and ends, seconds. */
 export const WORDS = {
   terran: {
-    secs: 6.33,
+    secs: 5.84,
     phrases: [
-      [0.05, 1.2], // See that light on the hill?
-      [1.52, 2.49], // That's where we're going.
-      [2.93, 4.79], // Ramp drops, you run, and you don't stop.
-      [5.24, 6.28], // Good luck, marines!
+      [0.05, 1.12], // See that light on the hill?
+      [1.5, 2.42], // That's where we're going.
+      [2.78, 4.49], // Ramp drops, you run, and you don't stop.
+      [4.87, 5.79], // Good luck, marines!
     ],
   },
   krigare: {
-    secs: 8.32,
+    secs: 7.68,
     phrases: [
-      [0.05, 0.93], // You smell it?
-      [1.28, 1.75], // Fear!
-      [2.15, 3.7], // It rolls down from that hill!
-      [4.11, 6.0], // When the jaws open, run and howl!
-      [6.4, 8.27], // Tonight we feast in their bunkers!
+      [0.05, 0.74], // You smell it?
+      [1.01, 1.58], // Fear!
+      [1.88, 3.27], // It rolls down from that hill!
+      [3.54, 5.57], // When the jaws open, run and howl!
+      [5.84, 7.63], // Tonight we feast in their bunkers!
     ],
   },
   hyoko: {
-    secs: 8.05,
+    secs: 7.49,
     phrases: [
-      [0.05, 2.15], // The storm does not choose whom it strikes.
-      [2.49, 3.46], // We do.
-      [3.94, 5.84], // When the door falls, be the wind.
-      [6.25, 8.0], // Follow the light upon the hill.
+      [0.05, 1.96], // The storm does not choose whom it strikes.
+      [2.36, 3.21], // We do.
+      [3.67, 5.43], // When the door falls, be the wind.
+      [5.85, 7.44], // Follow the light upon the hill.
     ],
   },
 } as const;

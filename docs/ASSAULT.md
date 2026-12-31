@@ -315,8 +315,9 @@ and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's ef
 ## The leader's words (the user, 2026-12-31)
 
 On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
-for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' voices, shouted (higher, wider melody, energy
-moved to 1-4 kHz), and writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' voices, shouted: `scripts/drive.py` gives
+Kokoro's own decoder the pitch, the lengths and the energy of a shout (the throat's size stays), then the script moves the weight to
+1-4 kHz and roughens the shouted vowels alone. It writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
 the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`; while he speaks,
 bursts and knocks play `under` dB lower (-8).
 

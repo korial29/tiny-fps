@@ -29,7 +29,7 @@ import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
 import { beachhead } from '../beachhead';
 import type * as Den from '../den';
-import type * as Storm from '../weather/storm';
+import type * as Storm from '../weather/downpour';
 
 /**
  * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'

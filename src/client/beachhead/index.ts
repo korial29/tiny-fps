@@ -31,7 +31,7 @@ import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl
 import { LEAVES } from '../palms/leaves';
 import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
-import type * as Storm from '../weather/storm';
+import type * as Storm from '../weather/downpour';
 import { drawnLayers } from '../landfall/drawn';
 import { GRANITE } from '../landfall/granite';
 import { BEACH_SHADER } from '../landfall/shader';

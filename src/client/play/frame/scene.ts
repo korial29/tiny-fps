@@ -41,7 +41,8 @@ export const observe = (s: Match, fr: Frame, now: number) => {
   }
   const rotten = (id: number) => horde && rot.gone(id, now);
   const gone = (id: number) => (struck && flashed(id)) || rotten(id);
-  const unnamed = (id: number) => gone(id) || (horde && xeno(id));
+  // Nor a name over a body that burns away (soldier/ember/).
+  const unnamed = (id: number) => gone(id) || (horde && xeno(id)) || !!s.rd?.burnt?.(id);
   const visible = struck || horde ? others.filter(p => !(p.down && gone(p.id))) : others;
   const eye: [number, number, number] = me ? [me.x, me.y + eyeHeight(me), me.z] : [0, 0, 0];
   const { station } = world.def;

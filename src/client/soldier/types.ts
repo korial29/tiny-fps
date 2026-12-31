@@ -278,6 +278,8 @@ export interface Runner {
   pulled?: number;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */
   s?: ReturnType<typeof solve>;
+  /** Down: how far he has burnt away in red, above 0 to 1, gone (ember/burns.ts); none while he is whole. */
+  ember?: number;
   /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */
   prev?: ReturnType<typeof solve>;
   /** Down: the seconds since, the ragdoll once he has gone limp (ragdoll/limp.ts), and whether the frag's weapon has thrown it. */
@@ -316,6 +318,8 @@ export interface Dress {
   ) => unknown;
   /** How far a bolt has burnt the body away (fried()). */
   k: number;
+  /** The same, or how far the dead man's embers have (Runner.ember). */
+  burnt: number;
   color: number[];
   build: number;
   picked?: Look;

@@ -2,6 +2,7 @@ import type { Cast } from './cascade/data';
 import { SHADOW, STILL } from './constants';
 import type { Setter } from './shader';
 import type { Pieces } from './store';
+import { ARC } from '../gun/data/paint';
 import { packed } from '../armor/bell/bend';
 import { DENSE } from '../xeno/data/bend';
 
@@ -27,7 +28,7 @@ export const placePieces = (
 ) => {
   let [gp, fu, au] = [0, 0, 0];
   for (let i = from; i < to; i++) {
-    const { m, q, t, k, f, w, h, s, z, b, c, e, l, o } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, v, b, c, e, l, o } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
       [gp, fu, au] = [g, r, a];
@@ -42,6 +43,9 @@ export const placePieces = (
     uni('uniform1f', 'Fz', z ?? 0);
     if (o) {
       uni('uniform4fv', 'Fd', o);
+    }
+    if (z && !depth) {
+      uni('uniform3fv', 'Zc', v ?? ARC);
     }
     if (f) {
       // Posed by the shader from its texels: no vertex array.

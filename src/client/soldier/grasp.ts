@@ -107,9 +107,9 @@ export const fried = (p: PlayerState): number =>
 /**
  * The triangles of `out` from `from` coming apart `k` of the way (0 to 1): they glow violet white
  * at once, each drifts up and out on its own, and goes when `k` passes its own share, so the body
- * thins to nothing.
+ * thins to nothing. In `hue` in place of the violet: a dead body's embers (ember/).
  */
-export const dissolve = (out: Out, from: number, k: number) => {
+export const dissolve = (out: Out, from: number, k: number, hue: readonly number[] = ARC) => {
   const T = 3 * STRIDE;
   let w = from;
   const a = room(out, 0);
@@ -124,7 +124,7 @@ export const dissolve = (out: Out, from: number, k: number) => {
       for (let j = 0; j < STRIDE; j++) {
         a[w + v + j] = a[o + v + j] + (j < 3 ? lift[j] : 0);
       }
-      [6, 7, 9].forEach((j, c) => (a[w + v + j] += (ARC[c] * (1 - k) - a[w + v + j]) * glow));
+      [6, 7, 9].forEach((j, c) => (a[w + v + j] += (hue[c] * (1 - k) - a[w + v + j]) * glow));
       a[w + v + 8] = glow > 0.5 ? -2 : a[w + v + 8];
     }
     w += T;

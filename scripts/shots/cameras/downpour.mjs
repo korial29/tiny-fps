@@ -75,14 +75,14 @@ export default {
       ride: [1, 0],
     },
     // The round's first crossing under the shells that fall in the sea (src/client/assault/approach/): the middle
-    // barge's first rider's eyes on the hill, his view shaken as in the game, from just before the fourth bursts (tick
-    // 504, 10 m ahead on the left); then the whole 15 s of it (--frames 300 --fps 20). The same burst from the south
+    // barge's first rider's eyes on the hill, his view shaken as in the game, from just before the third bursts (tick
+    // 613, 8.5 m ahead on the left); then the whole 15 s of it (--frames 300 --fps 20). The same burst from the south
     // barge's deck, from a bunker's slit, from the water by it and from over it.
-    shelled: firstRide(498),
+    shelled: firstRide(607),
     crossing: firstRide(0),
     shelledby: {
-      ...free([RIDE(498), 1.95, 30.8], [-104, 4, 52], 75),
-      landing: 498,
+      ...free([RIDE(607), 1.95, 30.8], [-82, 4, 52], 75),
+      landing: 607,
       sail: true,
       first: true,
       ride: [0, 1],
@@ -93,7 +93,7 @@ export default {
       sail: true,
       first: true,
     },
-    burst: { ...free([-104, 3, 76], [-104, 4.5, 52], 60), landing: 500, sail: true, first: true },
-    foamover: { ...free([-112, 13, 62], [-102, 0, 52], 60), landing: 500, sail: true, first: true },
+    burst: { ...free([-82, 3, 76], [-82, 4.5, 52], 60), landing: 609, sail: true, first: true },
+    foamover: { ...free([-90, 13, 62], [-80, 0, 52], 60), landing: 609, sail: true, first: true },
   },
 };

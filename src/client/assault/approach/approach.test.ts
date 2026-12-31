@@ -9,7 +9,7 @@ import { DECK_SLACK } from '../barge/data';
 import { frameOf } from '../barge/draw';
 import { barges } from '../barge/motion';
 import { createApproach } from '.';
-import { SHAKE, WHERE } from './data';
+import { SHAKE, SPEECH, WHERE } from './data';
 import { burstsOf, rock } from './schedule';
 
 const LANES = BEACHHEAD.assault!.barges;
@@ -54,6 +54,21 @@ describe('the shells round the first barges', () => {
           for (let t = b.at; t <= END; t += 5) {
             expect(fromHull(other, t, b.x, b.z)).toBeGreaterThan(3.5);
           }
+        }
+      }
+    }
+  });
+
+  it('leaves the leader his words: 2 or 3 while he speaks, 12 m off or more, the close ones after', () => {
+    for (const { list } of all) {
+      const during = list.filter(b => b.at < SPEECH[1] * 60);
+      expect([2, 3]).toContain(during.length);
+      expect(Math.min(...during.map(b => b.off))).toBeGreaterThanOrEqual(12);
+      expect(Math.max(...list.slice(during.length).map(b => b.off))).toBeLessThan(11);
+      // Another barge's are no closer to him.
+      for (const b of during) {
+        for (const other of LANES) {
+          expect(fromHull(other, b.at, b.x, b.z)).toBeGreaterThanOrEqual(11.5);
         }
       }
     }

@@ -6,7 +6,7 @@ import type { LaneState } from '../../../shared/assault/lanes';
 import type { BargeLane } from '../../../shared/assault/types';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { rng } from '../../../shared/maths/rng';
-import { ROCK, WHEN, WHERE } from './data';
+import { ROCK, SPEECH, WHEN, WHERE } from './data';
 
 export interface SeaBurst {
   /** The round's tick it bursts at. */
@@ -24,22 +24,23 @@ export interface SeaBurst {
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
+type Span = (typeof WHEN)['far'];
+
 const make = (lane: BargeLane, k: number, holder: number): SeaBurst[] => {
   const random = rng(7919 * (k + 1) + 104729 * holder);
-  const n = WHEN.many[0] + Math.floor(random() * (WHEN.many[1] - WHEN.many[0] + 1));
   const [dx, dz] = [lane.to[0] - lane.from[0], lane.to[2] - lane.from[2]];
   const d = Math.hypot(dx, dz) || 1;
   const [hx, hz] = [dx / d, dz / d];
   let side: 1 | -1 = random() < 0.5 ? 1 : -1;
-  return Array.from({ length: n }, (_, i) => {
-    const u = i / (n - 1);
-    // The first and the last keep within the span.
-    const v = Math.min(1, Math.max(0, u + ((random() - 0.5) * 2 * WHEN.stray) / (n - 1)));
-    const at = Math.round(mix(WHEN.from, WHEN.to, v ** WHEN.crowd) * TICK_HZ);
+  const one = ({ from, to }: Span, u: number, n: number): SeaBurst => {
+    // The first and the last stray within the span.
+    const w = Math.abs(u + ((random() - 0.5) * 2 * WHEN.stray) / (n - 1));
+    const v = Math.min(w, 2 - w);
+    const at = Math.round(mix(from, to, v ** WHEN.crowd) * TICK_HZ);
     // The other side three times in four.
     side = random() < 0.75 ? (-side as 1 | -1) : side;
     const ahead = random() < WHERE.ahead;
-    const [far, near] = ahead ? WHERE.on : WHERE.off;
+    const [far, near] = from < SPEECH[1] ? WHERE.far : ahead ? WHERE.on : WHERE.off;
     const wish = mix(far, near, u) + (random() * 2 - 1) * WHERE.loose;
     const off = Math.min(WHERE.most, Math.max(WHERE.least, wish));
     const [ox, oz] = bargeOff(lane, at - LEAD_TICKS);
@@ -64,6 +65,11 @@ const make = (lane: BargeLane, k: number, holder: number): SeaBurst[] => {
       size: mix(0.85, 1.12, random()),
       seed: random(),
     };
+  };
+  return [WHEN.far, WHEN.close].flatMap(span => {
+    const [least, most] = span.many;
+    const n = least + Math.floor(random() * (most - least + 1));
+    return Array.from({ length: n }, (_, i) => one(span, i / (n - 1), n));
   });
 };
 

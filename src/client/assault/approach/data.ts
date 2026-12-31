@@ -3,25 +3,33 @@
 // (splash.ts, pass.ts) and what is felt aboard (index.ts, schedule.ts rock()). Shown alone: they hurt no one.
 // The figures are the main session's and the render engineer's, the same day.
 
-/** When: how many a barge, the round's seconds from the first to the last, 1 s at least before its grounding at 15 s. */
+/**
+ * The round's seconds the leader speaks aboard, from his first word to a little after his last (7.7 s at the longest): a
+ * close burst hides several of his words, so only a few fall meanwhile, the farthest, seen more than heard.
+ */
+export const SPEECH = [1.5, 9.5];
+/**
+ * When: how many a barge while he speaks and after, and the round's seconds the first and the last of each fall
+ * between: the last 1 s at least before the grounding at 15 s.
+ */
 export const WHEN = {
-  many: [6, 8],
-  from: 2,
-  to: 13.8,
-  /** Under 1, they come closer together toward the shore; then the share of its slot each may stray by. */
-  crowd: 0.72,
-  stray: 0.32,
+  far: { many: [2, 3], from: 2, to: SPEECH[1] - 0.8 },
+  close: { many: [4, 5], from: SPEECH[1] + 0.2, to: 13.9 },
+  /** Under 1, they come closer together toward the end; then the share of its slot each may stray by. */
+  crowd: 0.85,
+  stray: 0.3,
 };
 
 /** Where, metres. */
 export const WHERE = {
   /**
-   * From the hull as it bursts: the first and the last of a crossing, each give or take `loose`; then those ahead of the
-   * bow, further, for its riders to see the water fly before they sail past it.
+   * From the hull as it bursts: while the leader speaks; then the first and the last of the close ones; and those of them
+   * ahead of the bow, further, for its riders to see the water fly before they sail past it. Each give or take `loose`.
    */
-  off: [11, 6],
-  on: [13.5, 9],
-  loose: 1.5,
+  far: [13.5, 13.5],
+  off: [8.5, 5.2],
+  on: [10, 6.8],
+  loose: 0.5,
   /** Never nearer than, nor further than. */
   least: 5,
   most: 14,

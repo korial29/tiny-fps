@@ -127,8 +127,9 @@ round lasts `LEAD` longer (`roundTicks()`) and its clock stands meanwhile (`Assa
 wave's barge runs in 6 s, and the waves stay every 10 s from the round's tick 0.
 
 **Shells fall in the sea round them** (the user, 2026-12-31: "explosions close to the boat and shakes";
-the figures are the main session's): 6 to 8 a barge from 2 s in to 1.2 s before the sand, 5 to 14 m off
-the hull, on both sides and mostly ahead, closer in time and place toward the shore. Shown alone: they
+the figures are the main session's): 6 to 8 a barge from 2 s in to 1.1 s before the sand, 5 to 14 m off
+the hull, on both sides and mostly ahead: 2 or 3 at 13 m or more while the leader speaks (`SPEECH`, to
+9.5 s), which a close one would cover, then the close ones, nearer and nearer. Shown alone: they
 hurt no one, and nothing is on the wire. `src/client/assault/approach/schedule.ts` works them out from
 the lane, the round's side and the tick, so every screen has the same and a late joiner gets those left;
 a later wave's barge has none. The water (`splash.ts`: a column, a flash, mist on the wind, a ring of

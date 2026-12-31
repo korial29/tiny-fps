@@ -26,7 +26,7 @@ export type View =
 export const OPENING: readonly View[] = ['home', 'game', 'intro', 'welcome'];
 
 /** What shows before he is out of the caves (docs/CAVES.md, 2026-12-28): the prologue up to the arena. */
-const EXILED: readonly View[] = ['home', 'game', 'intro'];
+export const EXILED: readonly View[] = ['home', 'game', 'intro'];
 
 export interface Drafts {
   /** The bot level is picked: the faction screen may show. */

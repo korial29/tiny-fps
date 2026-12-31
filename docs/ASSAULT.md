@@ -349,8 +349,8 @@ Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leade
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
   body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
   weapon. FIRE streams laser bolts (`GUN_BOLT`, 400 m/s as the rifle's rounds since the user, 2026-12-24: "as fast as bullets"; a
-  vehicle's 120 before; 130 m) at 12 a second, `GUN_HP` 2 of the 8 health each (3 until that day, "reduce the damage a
-  little"): four hits down a bare runner. The heat is
+  vehicle's 120 before; 130 m) at 12 a second, `GUN_HP` 1 of the 8 health each (3, then 2 from that day, "reduce the damage a
+  little"; 1 since the user, 2026-12-31: the landing was too hard): eight hits down a bare runner. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
   inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
@@ -570,6 +570,10 @@ the roles once a tick (`landSquad()`):
   A man alone who never waits in a gun's sight crosses 18 times in 34, one who runs straight up 0 in 39. The bots do wait there up to `WAIT_MAX` when they stop a step off their spot, so alone they
   seldom cross now; mended, 71 to 77 % of them cross and the beach's share of the deaths falls to
   about 30 %.
+
+  **Easier to attack** (the user, 2026-12-31: "the landing is too hard"): `GUN_HP` 1 for 2, a gunner's aim
+  half as unsteady again (`GUN_SHAKE` 0.045 for 0.03), and the defenders on foot keep 60 % of the shots
+  that would hit (`DEFEND_HITS`), their aim wandering half as much again (`DEFEND_SHAKE`).
 
 ## Pull requests, in order
 

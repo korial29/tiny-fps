@@ -429,11 +429,17 @@ describe('a runner with the katana', () => {
           const { out } = frames(cut, o, lod);
           for (const v of [out[3], out[10], out[20]]) {
             expect(v.length % (3 * STRIDE)).toBe(0);
+            // One verdict a model: an expect() a vertex took the test past its time limit on CI.
+            let [wild, off] = [0, 0];
             for (let i = 0; i < v.length; i += STRIDE) {
-              expect(v.slice(i, i + STRIDE).every(Number.isFinite)).toBe(true);
-              // The ninja's cloth folds a little under it.
-              expect(Math.abs(Math.hypot(v[i + 3], v[i + 4], v[i + 5]) - 1)).toBeLessThan(0.02);
+              for (let k = i; k < i + STRIDE; k++) {
+                wild += Number.isFinite(v[k]) ? 0 : 1;
+              }
+              off = Math.max(off, Math.abs(Math.hypot(v[i + 3], v[i + 4], v[i + 5]) - 1));
             }
+            expect(wild).toBe(0);
+            // The ninja's cloth folds a little under it.
+            expect(off).toBeLessThan(0.02);
           }
         }
       }

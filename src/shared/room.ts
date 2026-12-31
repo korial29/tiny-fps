@@ -15,7 +15,7 @@ import { BOSSES, bossOf } from './boss/kinds';
 import { awaits, reign } from './room/boss';
 import { isAssault } from './assault';
 import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
-import { land } from './room/assault';
+import { land, waits } from './room/assault';
 import { swing } from './doors';
 import { mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -406,7 +406,7 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held || awaits(this, players) || this.den?.waits(this)) {
+    if (this.held || awaits(this, players) || waits(this, players) || this.den?.waits(this)) {
       this.sendSnapshot(now, players);
       return;
     }

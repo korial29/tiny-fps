@@ -18,6 +18,7 @@ import {
   ASSAULT_TIME,
   DEFEND_DOWN,
   DEFEND_LATE,
+  FIRST_WAIT,
   HOLD,
   NONE,
   ONLY_ROUND,
@@ -306,5 +307,37 @@ describe('the landing: the rounds and the winner', () => {
     expect(win([NONE, NONE], [1, 2])).toBe(1);
     expect(win([NONE, NONE], [2, 0])).toBe(0);
     expect(win([NONE, NONE], [1, 1])).toBe(-1);
+  });
+});
+
+describe("the match's first barges", () => {
+  /** A room under its timer, which the test ticks. */
+  const hosted = () => {
+    const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+    room.start(() => () => {});
+    const c = join(room, 'red');
+    const a = room.ctf.assault!;
+    return { room, c, a, me: room['peers'].get(c)! };
+  };
+
+  it('wait at sea, their riders aboard, until a first person plays (the user, 2026-12-31)', () => {
+    const { room, c, a, me } = hosted();
+    ticks(room, 600);
+    expect(a.t).toBe(0);
+    expect(a.aboard.has(me.info.id)).toBe(true);
+    room.receive(c, encodeInput({ seq: 0, keys: 0, yaw: 0, pitch: 0 }));
+    ticks(room, 60);
+    expect(a.t).toBeGreaterThanOrEqual(59);
+    expect(a.aboard.has(me.info.id)).toBe(true);
+    room.stop();
+  });
+
+  it('wait for nobody longer than FIRST_WAIT', () => {
+    const { room, a } = hosted();
+    ticks(room, FIRST_WAIT * TICK_HZ + 1);
+    expect(a.t).toBe(0);
+    ticks(room, 10);
+    expect(a.t).toBe(10);
+    room.stop();
   });
 });

@@ -9,7 +9,7 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Chief } from '../../voice/leader/chief';
-import { JOINED, MOUTH, PLACE, SPEAKS, sideOf } from './data';
+import { MOUTH, PLACE, SPEAKS, sideOf } from './data';
 import type { LeaderScene } from './figure';
 import type { Burst } from './pose';
 
@@ -51,7 +51,7 @@ export const createCrew = (def: AssaultDef): Crew => {
   let from: number | undefined;
   let cut: number | undefined;
   let hush: (() => void) | undefined;
-  /** Aboard from the start: he is spoken to. */
+  /** Aboard in time for all his words: he is spoken to. */
   let heard = false;
   let bursts: Burst[] = [];
   /** Until when he speaks, the round's ticks, and what a burst loses meanwhile. */
@@ -89,7 +89,8 @@ export const createCrew = (def: AssaultDef): Crew => {
       const first = on && times[on.k].start === LEAD_TICKS;
       if (first && chief && lane === undefined) {
         lane = on.k;
-        heard = t <= JOINED;
+        // Whoever is there in time for all of it.
+        heard = t <= SPEAKS.by - chief.secs * TICK_HZ;
       }
       if (lane === undefined || !chief) {
         quiet(t);

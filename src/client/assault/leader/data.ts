@@ -95,8 +95,6 @@ export const FACE = { jaw: [0.38, 1], gasp: 0.42, ahead: 0.04, blinks: 3.7 };
 
 /** The first tick he may speak at; and he has said it all by this one, before he turns to the ramp: someone aboard too late for it finds him silent. */
 export const SPEAKS = { from: 90, by: 738 };
-/** Someone not aboard by this tick came in under way. */
-export const JOINED = 180;
 /** His mouth over the deck, metres. */
 export const MOUTH = 1.62;
 /** Seconds he takes to drop a gesture when he is cut short. */

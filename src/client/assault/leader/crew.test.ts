@@ -8,7 +8,7 @@ import type { PlayerState } from '../../../shared/types';
 import { BEACHHEAD } from '../../../../test/assault';
 import { WORDS } from '../../voice/leader/words';
 import { createCrew } from './crew';
-import { JOINED, MOUTH, SPEAKS } from './data';
+import { MOUTH, SPEAKS } from './data';
 
 const DEF = BEACHHEAD.assault!;
 const FIRST: LaneState[] = DEF.barges.map(() => ({ start: LEAD_TICKS, off: 0, was: 0 }));
@@ -64,9 +64,17 @@ describe('who sees and hears the leader', () => {
     expect(at(100, on(1, 100), FIRST, null)).toBeUndefined();
   });
 
-  it('says nothing to one who joins in the middle of the crossing', () => {
+  it('speaks to one who comes in under way, when there is time for all of it', () => {
     const { say, at } = setup();
-    for (let t = JOINED + 1; t < 800; t++) {
+    for (let t = 300; t < 800; t++) {
+      expect(at(t, on(1, t))?.from).toBe(300);
+    }
+    expect(say).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing to one who joins too late for it', () => {
+    const { say, at } = setup();
+    for (let t = SPEAKS.by - Math.floor(WORDS.terran.secs * 60) + 1; t < 800; t++) {
       expect(at(t, on(1, t))?.from).toBeUndefined();
     }
     expect(say).not.toHaveBeenCalled();

@@ -4,7 +4,7 @@
 import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
 import { LEAD_TICKS, inHold, roundTicks, roundsOf } from '.';
-import { FIRST_ATTACK, HOLD, NONE, ROUNDS, TAKE } from './data';
+import { FIRST_ATTACK, FIRST_WAIT, HOLD, NONE, ROUNDS, TAKE } from './data';
 import { coldGun, gunsOf } from './gun';
 import { freshLane } from './lanes';
 import type { LaneState } from './lanes';
@@ -36,6 +36,8 @@ export class Assault {
   private readonly first: number;
   /** Ticks into the round: 0 at its first tick, -1 before the match's first. */
   public t = -1;
+  /** Ticks left at most the match's first barges wait at sea for a first person in play (room/assault.ts waits()): 0 once somebody was. */
+  public wait = FIRST_WAIT * TICK_HZ;
   /** Each bunker's ticks held by the attackers alone this round: kept while contested or empty. */
   public held: number[];
   /** Each bunker fell this round: it stays fallen to the round's end. */

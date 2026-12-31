@@ -241,3 +241,6 @@ export const WIRE_BELOW = 1;
 
 /** Metres past the wire's edge a bot caught in it makes for (bot/assault/): 1 until 2026-12-22, when it stopped short of it, at the mesh's edge. */
 export const WIRE_PAST = 2;
+
+/** Seconds at most the match's first barges wait for a first person to be done loading, so that nobody holds a room (2026-12-31). */
+export const FIRST_WAIT = 25;

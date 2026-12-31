@@ -13,9 +13,9 @@ import type { Pose } from '../src/client/rig';
 export const SEEN = {
   /** The grip, the blade's way, where the elbow goes, the fingers' way. */
   grip: [0.34, -0.36, 0.3],
-  blade: [-0.12, 0.88, 0.42],
+  blade: [-0.1, 0.9, 0.4],
   pole: [0.6, -1, -0.5],
-  held: [-0.55, 0.1, 0.8],
+  held: [-0.95, 0.15, 0.35],
   /** The left wrist, the elbow's side, the way the shield faces. */
   wrist: [-0.06, -0.24, 0.36],
   elbow: [-1, -0.5, 0.1],
@@ -36,7 +36,15 @@ const laid = (from: Pose, o: Vec3, [r, u, f]: Vec3[], P: typeof SEEN | typeof OW
     [0, 1, 2].map(i => r[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
   const place = (v: readonly number[]) => way(v).map((x, i) => x + o[i]) as Vec3;
   const q: Pose = { ...from, rot: from.rot.slice() };
-  wield(q, solve(q), J.ARM_R, place(P.grip), unit(way(P.blade)), unit(way(P.pole)), unit(way(P.held)));
+  wield(
+    q,
+    solve(q),
+    J.ARM_R,
+    place(P.grip),
+    unit(way(P.blade)),
+    unit(way(P.pole)),
+    unit(way(P.held)),
+  );
   const s = solve(q);
   const pole = unit(way(P.elbow));
   const [l1, l2] = [J.FOREARM_L, J.HAND_L].map(j => Math.hypot(...REST[j]));

@@ -20,8 +20,13 @@ const cams = {
   gladfpsword: { fp: { pitch: 0, fov: 70 }, gladius: [1, 0] },
   // Close: the hilt in the hand, from ahead on his right and from outside; the bracelet, the shield put away, over the plate and,
   // at the first rank, over the sleeve.
-  gladhilt: orbit(1.1, 26, -35, 1.25, 1.16, 0.32),
-  gladhiltside: orbit(1.1, 26, -90, 1.25, 1.16, 0.05),
+  gladhilt: orbit(1.3, 32, -25, 1.3, 1.12, 0.2),
+  gladhiltside: orbit(1.5, 42, -65, 1.3, 1.1, 0.2),
+  gladhiltnear: orbit(0.75, 26, -20, 1.2, 1.06, 0.27),
+  gladhiltunder: orbit(0.75, 26, -15, 0.75, 1.0, 0.3),
+  // The same in his own eyes, the eye turned onto each wrist.
+  gladfphilt: { fp: { pitch: 0, fov: 26, aim: [-28, -24] } },
+  gladfpbrace: { fp: { pitch: 0, fov: 26, aim: [20, -28] }, gladius: [1, 0] },
   gladbrace: { ...orbit(1.2, 26, 15, 1.4, 1.2, -0.12), gladius: [1, 0] },
   gladbracetop: { ...orbit(1.2, 26, 55, 1.75, 1.2, -0.05), gladius: [1, 0] },
   gladbracesleeve: { ...orbit(1.2, 26, 15, 1.4, 1.2, -0.12), gladius: [1, 0], rank: 1 },
@@ -52,8 +57,9 @@ export const gladius = {
   },
   defaults,
 };
-/** In the caves, on the floor where he wakes. */
+/** In the caves, on the floor where he wakes: the rock leaves room for the near cameras alone. */
 export const gladiusCave = {
   ...gladius,
   page: { ...gladius.page, map: 'caves', mode: 'survival', floor: true },
+  defaults: ['gladopen100', 'gladfp', 'gladfoe', 'gladbracelit'],
 };

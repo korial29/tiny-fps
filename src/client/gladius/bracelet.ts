@@ -7,6 +7,7 @@ import { turn } from '../rig';
 import type { Quat } from '../rig';
 import { once } from '../shape/cache';
 import type { Lod } from '../shape/cache';
+import { layer } from '../shape/emit';
 import { box } from '../shape/solid';
 import { section, skin } from '../shape/sweep';
 import type { Out } from '../verts';
@@ -53,15 +54,37 @@ export const bracelet = (lod: Lod, over: Over): number[] =>
       skin(out, [ring(run[i - 1]), ring(run[i])], () => [r, g, SHINE, bl]);
     }
     if (lod) {
-      // A clamp before and behind, let into the band.
-      const { half, wide, out: up } = B.clamp;
-      for (const s of [-1, 1]) {
-        const [z0, z1] = [b + t - 0.004, b + t + up].map(z => z * s).sort((p, q) => p - q);
-        const from = out.length;
-        box(out, [-a * wide, MIDDLE - half, z0], [a * wide, MIDDLE + half, z1], PLATE as number[]);
-        for (let i = from + 8; i < out.length; i += 10) {
-          out[i] = SHINE;
+      // A clamp before and behind, let into the band, three lit marks on it.
+      const { half, wide, out: up, bevel, square } = B.clamp;
+      const w = a * wide;
+      for (const side of [-1, 1]) {
+        const clamp: number[] = [];
+        const rows: Row[] = [
+          [-0.004, w, half],
+          [up - bevel, w, half],
+          [up, w - bevel, half - bevel],
+          [up, 0, 0],
+        ];
+        bevelled(clamp, rows, n, i => (i === 1 ? WORN : PLATE), SHINE, square);
+        const { half: size, apart } = B.mark;
+        for (const k of [-1, 0, 1]) {
+          const from = clamp.length;
+          const [x, y] = size;
+          box(clamp, [-x, k * apart - y, -up - 0.0008], [x, k * apart + y, -up], LIGHT.ring);
+          layer(clamp, from, -2);
         }
+        place(
+          out,
+          clamp,
+          [0, MIDDLE, side * (b + t)],
+          [
+            [-side, 0, 0],
+            [0, 1, 0],
+            [0, 0, side],
+          ],
+          [0, 0, 0],
+          1,
+        );
       }
     }
     const dial: number[] = [];
@@ -80,9 +103,7 @@ export const bracelet = (lod: Lod, over: Over): number[] =>
       ]) {
         const claw: number[] = [];
         box(claw, [-wide, from, -high], [wide, to, 0], PLATE as number[]);
-        for (let i = 8; i < claw.length; i += 10) {
-          claw[i] = SHINE;
-        }
+        layer(claw, 0, SHINE);
         const h = Math.SQRT1_2;
         // Its length along the diagonal.
         place(

@@ -27,19 +27,20 @@ type Lod = 0 | 1 | 2;
 /** How closed his hands are: the left a loose fist, the right round the grip. */
 const CURLS: [number, number] = [0.8, 1];
 
-/** What the camera shows: [the blade, the shield], and whether the forearm wears a plate. */
+/** What the camera shows, `away` metres off (0: his own eyes): [the blade, the shield], and whether the forearm wears a plate. */
 const arms = (
   out: Out,
   s: ReturnType<typeof solve>,
-  lod: Lod,
+  away: number,
   { gladius: [blade, shield] = [1, 1], rank }: Fly,
   armour: boolean,
 ) => {
+  const lod: Lod = away < 5 ? 2 : away < 10 ? 1 : 0;
   const cover = rankedOf(rank)?.cover ?? COVER.ALL;
   const over = armour && cover & COVER.ARMS ? 'plate' : 'sleeve';
   heldGladius?.(out, s.pos[J.HAND_R], s.rot[J.HAND_R], lod, blade);
   wornBracelet?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over);
-  raisedShield?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over, shield);
+  raisedShield?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over, shield, away);
 };
 
 /** His pose as last drawn: the frame's own pieces are appended before he is posed, so what he holds follows a frame behind. */
@@ -54,7 +55,7 @@ export const gladiusSeen = (cfg: Config, cam: Fly, armour: boolean, away: number
     curls: CURLS,
     draw: (out: Out) => {
       if (laid) {
-        arms(out, solve(laid), away < 5 ? 2 : away < 10 ? 1 : 0, cam, armour);
+        arms(out, solve(laid), away, cam, armour);
       }
     },
   };
@@ -79,7 +80,7 @@ export const gladiusOwn = <B extends Body>(
       own.draw(out, at, y, p, r, ...rest);
       const s = own.pose(at, y, p, r);
       if (s) {
-        arms(out, s, 2, cam, armour);
+        arms(out, s, 0, cam, armour);
       }
     },
   });

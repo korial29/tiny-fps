@@ -21,14 +21,15 @@ export const circleAt = (i: number, open: number) => {
   return S.from + (share * S.r - S.from) * clamp((open - wait) / (1 - wait));
 };
 
-/** The shield `open` of the way, 0 to 1; nothing at 0. */
-export const shield = (lod: Lod, open: number): number[] => {
+/** The shield `open` of the way, 0 to 1, its lines wide enough to hold together `away` metres off; nothing at 0. */
+export const shield = (lod: Lod, open: number, away = 0): number[] => {
   const out: number[] = [];
   if (open <= 0) {
     return out;
   }
   const R = rimAt(open);
   const n = S.sides[lod];
+  const least = Math.min(S.least[0] * away, S.least[1]);
   /** Its face at the radius `r` and the turn `a`: a shallow dish, its rim back toward the arm. */
   const at = (r: number, a: number, up = 0): Vec3 => [
     r * Math.cos(a),
@@ -38,16 +39,10 @@ export const shield = (lod: Lod, open: number): number[] => {
   const turnOf = (j: number) => ((j % n) * TAU) / n;
   /** A flat band between two radii, its colours at its two borders: one sheet, nothing is culled. */
   const band = (r0: number, r1: number, c0: readonly number[], c1: readonly number[]) =>
-    grid(
-      out,
-      1,
-      n,
-      (i, j) => [at(i ? r1 : r0, turnOf(j)), [0, 0, -1], [...(i ? c1 : c0)]],
-      -2,
-    );
+    grid(out, 1, n, (i, j) => [at(i ? r1 : r0, turnOf(j)), [0, 0, -1], [...(i ? c1 : c0)]], -2);
   // The cord, round; a band each side of it falls to the edge's blue.
   const m = S.round[lod];
-  const cord = Math.min(S.cord, R / 4);
+  const cord = Math.min(Math.max(S.cord, least), R / 4);
   grid(
     out,
     n,
@@ -66,16 +61,19 @@ export const shield = (lod: Lod, open: number): number[] => {
   const wide = Math.min(S.band, R / 3);
   band(R - wide, R, LIGHT.edge, LIGHT.body);
   band(R, R + wide * 0.6, LIGHT.body, LIGHT.edge);
-  S.circles.forEach(([, half], i) => {
+  S.circles.forEach(([, thin], i) => {
+    const half = Math.max(thin, least);
     const r = circleAt(i, open);
-    if (r > S.from + 2 * half) {
+    // From further off the inner one made a target of it.
+    if (r > S.from + 2 * half && (lod > 1 || !i)) {
       band(r - half, r + half, LIGHT.dim, LIGHT.body);
     }
   });
-  // The ties run from the outer circle toward the rim, as far as the rim has got.
-  const { n: ties, half, from, to } = S.ties;
+  // Close, the ties run from the outer circle toward the rim, as far as the rim has got.
+  const { n: ties, from, to } = S.ties;
+  const half = Math.max(S.ties.half, least);
   const [r0, r1] = [circleAt(0, open), R * to];
-  if (lod && r0 > from * S.r * 0.4) {
+  if (lod > 1 && r0 > from * S.r * 0.4) {
     for (let k = 0; k < ties; k++) {
       const a = ((k + 0.5) * TAU) / ties;
       const side: Vec3 = [-Math.sin(a) * half, Math.cos(a) * half, 0];
@@ -95,11 +93,7 @@ export const shield = (lod: Lod, open: number): number[] => {
     out,
     2,
     n,
-    (i, j) => [
-      at(((R - wide) * i) / 2, turnOf(j)),
-      [0, 0, -1],
-      [red, S.fill.hides, blue],
-    ],
+    (i, j) => [at(((R - wide) * i) / 2, turnOf(j)), [0, 0, -1], [red, S.fill.hides, blue]],
     -3,
   );
   return out;
@@ -112,7 +106,7 @@ export const shieldAxes = (q: Quat): Vec3[] => [
   turn(q, [-1, 0, 0]),
 ];
 
-/** Appends the shield of the bracelet worn `over` a plate or a sleeve on the left wrist at `pos`, the forearm turned `q`. */
+/** Appends the shield of the bracelet worn `over` a plate or a sleeve on the left wrist at `pos`, the forearm turned `q`, seen from `away` metres. */
 export const raisedShield = (
   out: Out,
   pos: Vec3,
@@ -120,8 +114,9 @@ export const raisedShield = (
   lod: Lod,
   over: Over,
   open: number,
+  away = 0,
 ) => {
   const [x, y, z] = lensAt(over);
   const at = add(pos, turn(q, [x - S.off, y, z]));
-  place(out, shield(lod, open), at, shieldAxes(q), [0, 0, 0], 1);
+  place(out, shield(lod, open, away), at, shieldAxes(q), [0, 0, 0], 1);
 };

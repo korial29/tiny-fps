@@ -12,12 +12,12 @@ export const LENS = [0.012, 0.03, 0.07];
 
 /** The light: nearly white at its core, then blue, saturated at its edges. */
 export const LIGHT = {
-  core: [1.7, 2.5, 3.2],
-  body: [0.1, 0.72, 2.9],
-  edge: [0.015, 0.26, 2.3],
+  core: [2, 2.6, 3.2],
+  body: [0.05, 0.45, 2.9],
+  edge: [0.01, 0.15, 2.2],
   /** The inner circles and what joins them; the bracelet's ring, lit even without the shield. */
-  dim: [0.02, 0.3, 1.7],
-  ring: [0.1, 0.8, 2.4],
+  dim: [0.015, 0.2, 1.7],
+  ring: [0.08, 0.62, 2.6],
 };
 
 /**
@@ -43,8 +43,8 @@ export const BLADE = {
   /** Across a face from its ridge to its edge: how far, and its colour. */
   across: [
     [0, LIGHT.core],
-    [0.15, LIGHT.core],
-    [0.36, LIGHT.body],
+    [0.13, LIGHT.core],
+    [0.32, LIGHT.body],
     [0.8, LIGHT.edge],
     [1, LIGHT.body],
   ],
@@ -92,12 +92,14 @@ export const HILT = {
 export const BRACELET = {
   y: [0.066, 0.122],
   plate: [0.0525, 0.0555],
-  sleeve: [0.0435, 0.0455],
+  sleeve: [0.0472, 0.0494],
   square: 0.72,
   thick: 0.0065,
   bevel: 0.003,
   /** The clamps before and behind, half as high and how far they stand out. */
-  clamp: { half: 0.02, wide: 0.42, out: 0.0045 },
+  clamp: { half: 0.02, wide: 0.45, out: 0.005, bevel: 0.0025, square: 0.35 },
+  /** The three lit marks on each clamp, which he sees himself: half their sizes, how far apart. */
+  mark: { half: [0.0065, 0.0013], apart: 0.0075 },
 };
 /** The emitter on its outside, from the band's face out: a turned dial [radius, out], its ring of light, its lens. */
 export const EMITTER = {
@@ -130,7 +132,7 @@ export const EMITTER = {
 
 /**
  * The shield: a disc of this radius, `off` the emitter's lens, leaning back a little to its rim (`dish`). Its rim is a bright cord
- * between two bands of blue; the inner circles, each [share of the radius, half its width, how much of the deploying it waits for];
+ * between two bands of blue; the inner circles, each [share of the radius, half its width, how much of the deploying it waits for], the last seen close alone;
  * the ties between the two outer ones, and the least share of what is behind that its fill hides.
  */
 export const SHIELD = {
@@ -145,7 +147,9 @@ export const SHIELD = {
     [0.3, 0.0026, 0.4],
   ],
   ties: { n: 12, half: 0.0016, from: 0.7, to: 0.965 },
-  fill: { rgb: [0.03, 1.1], hides: 0.16 },
+  fill: { rgb: [0.03, 1.1], hides: 0.12 },
+  /** What a line's half width is at least, a metre of distance, or it broke into dots far off; and never over this. */
+  least: [0.0009, 0.013],
   /** Sides round, far, near and close; and round the cord. */
   sides: [24, 48, 72],
   round: [3, 4, 6],

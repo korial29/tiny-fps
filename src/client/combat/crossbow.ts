@@ -9,10 +9,9 @@ import type { Tracer } from '../beams';
 import { STRUCK } from '../marks/types';
 import { surface } from '../melt';
 import type { Vec3 } from '../mesh';
-import { DRAWN, HIT, RELOAD, SHOT, THUD } from '../ninja/crossbow/sounds';
+import { DRAWN, HIT, RELOAD, SHOT_STRAY, THUD, nextShot } from '../ninja/crossbow/sounds';
 import type { Cue } from '../ninja/crossbow/sounds';
 import type { Audio } from '../sfx/audio';
-import { arms } from '../weapons/kit';
 import { impact } from './impact';
 import type { Struck } from './impact';
 import { bodyAt, joltOf } from './pistol';
@@ -36,7 +35,7 @@ export const loosed = (
   at?: Vec3,
 ) => {
   tracer.flash(from, !at, 0, true);
-  SHOT.forEach(c => cue(audio, c, at, rate));
+  cue(audio, nextShot(), at, 1 + SHOT_STRAY * (rate - 1));
 };
 
 /** A bolt burst at `at`, flying along `d`: a small amber burst, on one of `others` a jolt, on a face its mark. */
@@ -74,6 +73,5 @@ export const handled = (audio: Heard, was: Reload, now: Reload, at?: Vec3) => {
     cue(audio, DRAWN, at);
   }
   const [a, b] = [swapOf(was), swapOf(now)];
-  // On the rifle's moments, as it is drawn (ninja/crossbow/held.ts).
-  arms.CUES[3].forEach((c, i) => a < c && b >= c && cue(audio, RELOAD[i], at));
+  RELOAD.forEach(([when, part]) => a < when && b >= when && cue(audio, part, at));
 };

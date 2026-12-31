@@ -1617,7 +1617,8 @@ numbers live in `src/shared/crossbow/constants.ts`, its trigger in `src/shared/c
   past half the wait), `hold.ts` (the left hand under the fore stock between the battery and the
   cables; the battery's well). Cameras: `npm run shots -- --target crossbow`, `--target crossbow-reload`.
 - Looks and sounds: the bolt glows (`beams/paint.ts`), its shot and burst are `combat/crossbow.ts`. Its sounds
-  are the other weapons', all chosen in `ninja/crossbow/sounds.ts`.
+  are its own (`src/client/sfx/crossbow/`, rendered by the marine's guns' renderer and banked with them as the
+  match loads); their levels and the reload's moments are in `ninja/crossbow/sounds.ts`.
 
 ## The flak shotgun (the user, 2026-12-01)
 

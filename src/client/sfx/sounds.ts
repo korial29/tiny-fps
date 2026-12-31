@@ -1,4 +1,5 @@
 import { CAVES_IDS, ROCKFALL_IDS } from './caves/ids';
+import { CROSSBOW_IDS } from './crossbow/ids';
 import { CHIEF_IDS } from './halberd/chief/ids';
 import { HALBERD_IDS } from './halberd/ids';
 
@@ -558,4 +559,5 @@ export const SOUND = {
   ...HALBERD_IDS,
   ...CHIEF_IDS,
   ...ROCKFALL_IDS,
+  ...CROSSBOW_IDS,
 } as const;

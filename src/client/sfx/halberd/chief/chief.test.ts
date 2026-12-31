@@ -20,7 +20,7 @@ import { createChief, PASSES } from './index';
 import { LATE, LEAD } from './mix';
 import { CHIEF_SOUNDS, chiefSamples } from './render';
 import { fold } from './fold';
-import { BEAM, GATHERS, IMPLOSION, PARTICLES } from './vanish';
+import { GATHERS, VANISH } from './vanish';
 
 /** What he swings and thrusts with, his men's own. */
 const HIS = [SOUND.HALBERD_WIND_SWING_A, SOUND.HALBERD_THRUST_A, SOUND.HALBERD_HIT_A];
@@ -85,25 +85,23 @@ describe("the chief's sounds", () => {
   });
 
   it('fold him away: a field that climbs, one deep fall, next to nothing, a glitter, all of it clean', () => {
-    for (const f of [IMPLOSION, BEAM, PARTICLES]) {
-      const s = fold(f, 1, 0.95);
-      const over = (a: number, b: number) =>
-        rms(s.subarray((GATHERS + a) * RATE, (GATHERS + b) * RATE));
-      expect(over(-0.25, 0)).toBeGreaterThan(2 * over(-0.9, -0.5));
-      expect(over(0, 0.3)).toBeGreaterThan(3 * over(-0.25, 0));
-      // The hush, the glitter over it, and it is gone.
-      const hush = Math.min(...[0.4, 0.45, 0.5, 0.55, 0.6, 0.65].map(t => over(t, t + 0.05)));
-      expect(hush).toBeLessThan(0.08 * over(0, 0.3));
-      expect(Math.max(over(0.6, 0.7), over(0.75, 0.85))).toBeGreaterThan(1.5 * hush);
-      expect(s.length / RATE).toBeLessThan(GATHERS + 2);
-      // The weight in the lows, nothing that whines (the user, 2026-12-31).
-      const at = (hz: number) => {
-        const pass = bandpass(RATE);
-        return rms(s.map(v => pass(v, hz, 1.4)));
-      };
-      expect(at(120)).toBeGreaterThan(2 * at(2000));
-      expect(at(7000)).toBeLessThan(0.15 * at(120));
-    }
+    const s = fold(VANISH, 1, 0.95);
+    const over = (a: number, b: number) =>
+      rms(s.subarray((GATHERS + a) * RATE, (GATHERS + b) * RATE));
+    expect(over(-0.25, 0)).toBeGreaterThan(2 * over(-0.9, -0.5));
+    expect(over(0, 0.3)).toBeGreaterThan(3 * over(-0.25, 0));
+    // The hush, the glitter over it, and it is gone.
+    const hush = Math.min(...[0.4, 0.45, 0.5, 0.55, 0.6, 0.65].map(t => over(t, t + 0.05)));
+    expect(hush).toBeLessThan(0.08 * over(0, 0.3));
+    expect(Math.max(over(0.6, 0.7), over(0.75, 0.85))).toBeGreaterThan(1.5 * hush);
+    expect(s.length / RATE).toBeLessThan(GATHERS + 2);
+    // The weight in the lows, nothing that whines (the user, 2026-12-31).
+    const at = (hz: number) => {
+      const pass = bandpass(RATE);
+      return rms(s.map(v => pass(v, hz, 1.4)));
+    };
+    expect(at(120)).toBeGreaterThan(2 * at(2000));
+    expect(at(7000)).toBeLessThan(0.15 * at(120));
     // No harmonic of its own making but the glue's, 0.3 % (7 to 9 % by the shaper of the takes he turned down).
     const pure = fold(
       {

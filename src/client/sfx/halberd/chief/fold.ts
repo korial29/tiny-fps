@@ -27,9 +27,8 @@ export interface Wash {
   q: number;
   vol: Curve;
   comb: Curve;
-  pulse?: Pulse;
 }
-/** Grains: `rate` a second, each a soft blip of `secs` round `hz`, `spread` octaves off it at most, gliding `glide` octaves; `back`, it swells and stops as one played backwards. */
+/** Grains: `rate` a second, each a soft blip of `secs` round `hz`, `spread` octaves off it at most, gliding `glide` octaves. */
 export interface Grains {
   rate: Curve;
   hz: Curve;
@@ -37,7 +36,6 @@ export interface Grains {
   secs: number;
   glide: number;
   vol: Curve;
-  back?: boolean;
 }
 export interface Fold {
   tones?: readonly Tone[];
@@ -82,10 +80,10 @@ const toned = ({ hz, vol, parts, apart = 0, pulse }: Tone): Float32Array => {
   return out;
 };
 
-const washed = ({ band, q, vol, comb, pulse }: Wash, seed: number): Float32Array => {
+const washed = ({ band, q, vol, comb }: Wash, seed: number): Float32Array => {
   const rand = mulberry(seed);
   const out = samples(vol);
-  const [place, loud, late, beat] = [reader(band, true), reader(vol), reader(comb), beating(pulse)];
+  const [place, loud, late] = [reader(band, true), reader(vol), reader(comb)];
   const [one, two] = [bandpass(RATE), bandpass(RATE)];
   const air = out.map((_, i) => {
     const hz = place(i / RATE);
@@ -97,12 +95,12 @@ const washed = ({ band, q, vol, comb, pulse }: Wash, seed: number): Float32Array
     const at = i - (late(t) * RATE) / 1000;
     const k = Math.floor(at);
     const then = k < 0 ? 0 : air[k] + (at - k) * (air[k + 1] - air[k]);
-    out[i] = loud(t) * beat(t) * (air[i] + 0.8 * then);
+    out[i] = loud(t) * (air[i] + 0.8 * then);
   }
   return level(out, most(vol));
 };
 
-const strewn = ({ rate, hz, spread, secs, glide, vol, back }: Grains, seed: number) => {
+const strewn = ({ rate, hz, spread, secs, glide, vol }: Grains, seed: number) => {
   const rand = mulberry(seed);
   const out = samples(vol);
   const [often, place, loud] = [reader(rate), reader(hz, true), reader(vol)];
@@ -118,9 +116,8 @@ const strewn = ({ rate, hz, spread, secs, glide, vol, back }: Grains, seed: numb
     for (let k = 0; k < long && i + k < out.length; k++) {
       const u = k / long;
       turn += (from * 2 ** (glide * u)) / RATE;
-      // Slow on one side, quick on the other, nothing at both ends.
-      const v = back ? 1 - u : u;
-      out[i + k] += own * Math.min(1, v / 0.12) * (1 - v) ** 2 * Math.sin(TAU * turn);
+      // Struck, then dying away, nothing at both ends.
+      out[i + k] += own * Math.min(1, u / 0.12) * (1 - u) ** 2 * Math.sin(TAU * turn);
     }
   }
   return level(out, most(vol));

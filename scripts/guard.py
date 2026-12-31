@@ -40,6 +40,7 @@ READINGS = {
     ],
     "C": [("ðɪs ɪz nˈɒt ˌQvə kˈɒnvɪkt.", 1.03, 0.36), ("wiː wˈɪl mˌiːt əɡˈɛn, sˈuːn.", 1.05, 0)],
 }
+# The user's choice, 2026-12-31.
 READING = "C"
 # dB over the voice as made, at (Hz) points: his consonants, as far over his chest as the Terran mentor's are once placed at
 # his mouth (the panner takes some 5 dB off 1 to 4 kHz there).

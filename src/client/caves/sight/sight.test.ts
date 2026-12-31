@@ -51,7 +51,7 @@ const sum = (n: number) => {
 };
 
 describe('the caves in view', () => {
-  it('are under 875 000 vertices from anywhere, and under 415 000 in the tunnels', () => {
+  it('are under 850 000 vertices from anywhere, and under 415 000 in the tunnels', () => {
     const look = d.sight!(v, [land]);
     let dressed = 0;
     const gl = { TRIANGLES: 4, drawArrays: (_: number, __: number, n: number) => (dressed += n) };
@@ -62,8 +62,8 @@ describe('the caves in view', () => {
       const rock = sum(seen(land, m, draws, GAP, undefined, 0, false, Infinity, look(m, eye)));
       return { name, n: rock + dressed };
     });
-    // 800 000 until the clearing's rocks were made tall (the user, 2026-12-31): 873 000 from `evac-back`, 789 000 before.
-    expect(got.filter(g => g.n > 875_000)).toEqual([]);
+    // 800 000 until the clearing's rocks were made higher (the user, 2026-12-31): 842 000 from `evac-back`, 789 000 before.
+    expect(got.filter(g => g.n > 850_000)).toEqual([]);
     // What grows is thrown by the skin's own count: a change of the rock anywhere throws it again, 397 000 -> 409 000 here with
     // the gorge (2026-12-29), which none of it is of.
     expect(got.filter(g => g.name.startsWith('tun-') && g.n > 415_000)).toEqual([]);
@@ -78,13 +78,11 @@ describe('the caves in view', () => {
         d.sunlit!.seen(m, eye) ? sum(seen(casts, sunProj(sun, sunAt(eye, yaw)), draws)) : 0,
       ]),
     );
-    // 303 000 with the clearing's tall rocks (2026-12-31), 279 000 before.
     // Under the open sky the map has the gorge's cliffs too, on both sides of him; in the caves it is as it was (2026-12-29).
-    expect(Math.max(...Object.values(got))).toBeLessThan(310_000);
+    expect(Math.max(...Object.values(got))).toBeLessThan(290_000);
     for (const [name, n] of Object.entries(got)) {
       if (!/^(day|evac|land|gorge|stage|way-shaft|way-ledge|ascent|shaft-up)/.test(name)) {
-        // 180 000 before those rocks, 181 000 from `lawn-last`.
-        expect(n, name).toBeLessThan(182_000);
+        expect(n, name).toBeLessThan(180_000);
       }
     }
     for (const name of ['pit', 'river', 'nest', 'fifth', 'sixth', 'webs']) {

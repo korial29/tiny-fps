@@ -198,16 +198,32 @@ const less = (spans: [number, number][], lo: number, hi: number) =>
         ],
   );
 
-/** The top over (x, z) of a tall rock of the clearing; undefined off it. */
+/** An eased step, t from 0 to 1. */
+const fade = (t: number): number => t * t * (3 - 2 * t);
+/** The top over (x, z) of a rock of the clearing; undefined off it. */
 const cragTop = (c: Crag, x: number, z: number): number | undefined => {
   const off = share(c, x, z);
   if (off > 1.12 || off + 0.12 * noise(x, z, 1.4, 19) >= 1) {
     return undefined;
   }
-  // Its summit off its middle, and uneven; nowhere under its rim.
-  const d = share({ at: [c.at[0] + c.peak[0], c.at[1] + c.peak[1]], r: c.r }, x, z);
-  const low = c.slope * Math.min(1, d * d) + 0.25 * (1 - noise(x, z, 1.1, 31)) * Math.min(1, 2 * d);
-  return step(c.top - Math.min(c.slope, low), RISE);
+  // A blunt summit off its middle, then two broken drops and the shoulder between them, steep where the summit is near its
+  // side and long where it is far.
+  const d =
+    share({ at: [c.at[0] + c.peak[0], c.at[1] + c.peak[1]], r: c.r }, x, z) +
+    0.15 * noise(x, z, 1.6, 37);
+  const drop = (from: number) => fade(Math.min(1, Math.max(0, (d - from) / 0.25)));
+  const [low, high] = [GROUND + c.foot, c.top];
+  const y =
+    high -
+    0.5 * d -
+    (high - low - 0.5) * (0.45 * drop(0.35) + 0.55 * drop(0.75)) +
+    0.7 * noise(x, z, 1.1, 31) * Math.min(1, 2 * Math.max(0, d));
+  return step(Math.min(high, Math.max(low - RISE, y)), RISE);
+};
+/** Whether a rock of the clearing stands on the square (i, k): a bound to a body (CRAGS). */
+const onCrag = (i: number, k: number): boolean => {
+  const [x, z] = [X0 + (i + 0.5) * CELL, Z0 + (k + 0.5) * CELL];
+  return CRAGS.some(c => cragTop(c, x, z) !== undefined);
 };
 
 /** The air over (x, z). */
@@ -300,7 +316,7 @@ const carve = (): Carving => {
       air.push(edge ? [] : airOver(X0 + (i + 0.5) * CELL, Z0 + (k + 0.5) * CELL));
     }
   }
-  return { air, brushes: boxesOf(air, NX, NZ) };
+  return { air, brushes: boxesOf(air, NX, NZ, onCrag) };
 };
 
 let made: Carving | undefined;

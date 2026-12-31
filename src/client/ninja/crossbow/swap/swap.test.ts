@@ -14,7 +14,7 @@ import { HUMAN } from '../../../pose/report/data';
 import { anatomy } from '../../../pose/report/limits';
 import { replay } from '../../../pose/report/run';
 import { marked } from '../marked';
-import { cross, dot, sub } from '../../../mesh';
+import { cross, dot, sub, unit } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
 import { magazineIn, curled, handled, swapping } from './hand';
 import { HAND, STEPS } from './data';
@@ -83,16 +83,24 @@ describe('his own left hand through it', () => {
       body.update(marked(me, true), 1 / 60);
     }
     let was: Quat | undefined;
+    let along: Vec3 | undefined;
+    const elbow: number[] = [];
     const steps: number[] = [];
     for (let t = CROSSBOW_RELOAD; t >= 0; t--) {
       body.update(marked({ ...me, reload: t, rockets: t ? 0 : CROSSBOW_MAG }, true), 1 / 60);
-      const q = (body.pose([0, 1.6, 0], 0, 0) as never as { rot: Quat[] }).rot[J.HAND_L];
+      const { pos, rot } = body.pose([0, 1.6, 0], 0, 0)!;
+      const q = rot[J.HAND_L];
+      const fore = unit(sub(pos[J.HAND_L], pos[J.FOREARM_L]));
+      elbow.push(along ? (Math.acos(Math.min(dot(fore, along), 1)) * 180) / Math.PI : 0);
+      along = fore;
       const cos = was ? Math.abs(q.reduce((n, v, i) => n + v * was![i], 0)) : 1;
       steps.push((2 * Math.acos(Math.min(cos, 1)) * 180) / Math.PI);
       was = q;
     }
     const swing = Math.max(...steps);
     expect(swing, `${steps.map(v => v.toFixed(0)).join(' ')}`).toBeLessThan(26);
+    // The elbow went from one side to the other in a frame, the forearm 60 degrees round.
+    expect(Math.max(...elbow), `${elbow.map(v => v.toFixed(0)).join(' ')}`).toBeLessThan(28);
   });
 });
 

@@ -149,10 +149,14 @@ export const swapping = (
   const comes = (u: number): Swapping => {
     const h = palm(seat, 0, false);
     const stock = add(at, out(ax, CROSSBOW_FORE));
-    const way = ease(span(u, HAND.turns[0], HAND.turns[1]));
-    const q = loose(slerp(lying(ax[1], ax[0]), well, way), s);
+    // `u` is eased already: turned evenly along it, or the forearm swings round in two frames.
+    const way = span(u, HAND.turns[0], HAND.turns[1]);
     const bow = Math.sin(Math.PI * u);
     const [aside, sink] = HAND.round;
+    // The fingers swept round on the way: straight through, the elbow's side flips in one frame.
+    const [about, over] = HAND.sweep;
+    const swept = mul(axis(PALM, about * bow), axis(THUMB, over * bow));
+    const q = loose(mul(slerp(lying(ax[1], ax[0]), well, way), swept), s);
     return {
       at: along(along(mix(stock, h.at, u), ax[0], -aside * bow), ax[1], -sink * bow),
       thumb: turn(q, THUMB),

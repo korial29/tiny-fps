@@ -122,11 +122,13 @@ export const BODY_KEYS = [
  * fingers run down and `reach` ahead. The hand is back on the fore stock over `gone`.
  */
 export const HAND = {
-  off: [0.02, 0.2],
-  gone: [0.655, 0.81],
+  off: [0.015, 0.215],
+  gone: [0.65, 0.84],
+  /** Its fingers swept round about its palm and its thumb at the middle of that way (radians). */
+  sweep: [0.15, -0.4],
   /** The hold's own arm and the reload's change over in this share of the reload, at the fore stock. */
-  over: 0.05,
-  turns: [0.01, 1],
+  over: 0.08,
+  turns: [0, 1],
   round: [0.05, 0.035],
   hold: 0.017,
   low: 0.01,
@@ -164,7 +166,7 @@ export const WRIST_KEYS = [
   [0.688, 8, -6],
   [0.735, -7, 3],
   [0.775, 2, -1],
-  [0.81, 0, 0],
+  [0.84, 0, 0],
   [1, 0, 0],
 ];
 /** How closed the hand is: [share, curl]: opening on its way, round the flank, open to let it go, round the new one, off it, on the fore stock. */
@@ -248,7 +250,7 @@ export const ABSORB = {
 };
 
 /** And how far his forearm's turn is ahead of his wrist's, `most` degrees, along the reload (two rates that never meet, radians a reload). */
-export const LEAD = { most: 9, rate: [17.3, 29.1], at: 0.8 };
+export const LEAD = { most: 12, rate: [17.3, 29.1], at: 0.8 };
 
 /** Seen by others, where his left elbow goes (his right, up, ahead) under the fore stock, on the magazine's flank and at the belt. */
 export const ARM = {

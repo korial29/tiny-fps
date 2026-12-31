@@ -138,8 +138,8 @@ export type ServerText =
    * an own blast or a hit with no attacker. Presentation only.
    */
   | { t: 'hurt'; x: number; z: number }
-  /** The katana's guard of `who` stopped the cut of `by`, or parried it (`parry`): to all, presentation only. */
-  | { t: 'fend'; by: number; who: number; parry?: true }
+  /** The katana's guard of `who` stopped the cut of `by`, or parried it (`parry`); or his sabre's shield, held up, a `shot` of his (gun/shield.ts): to all, presentation only. */
+  | { t: 'fend'; by: number; who: number; parry?: true; shot?: true }
   /**
    * The infiltration's weak spot `k` (FortDef.weak), of `kind`, took a blow at `at`, metres, or is broken for good
    * (`open`): to all, for the sound and the debris. Its state is the snapshot's (SneakState.weak).

@@ -80,7 +80,7 @@ export interface Kit {
   stroke: number;
   /** What his katana's cuts and arcs take, of their hp (the host's: room/melee.ts, room/shots.ts). */
   blade: number;
-  /** The chance his katana in hand strikes back a ball that comes at him from in front (room.ts). */
+  /** The chance his katana, or his sabre's shield, strikes back a ball that comes at him from in front, no guard held (gun/shield.ts). */
   parry: number;
   /** What an enemy's hit takes from him, of its damage (the host's: harm(), room/harm.ts). */
   frail: number;
@@ -109,6 +109,12 @@ export interface Kit {
   racks?: false;
   /** Carries a katana from spawn. */
   katana?: boolean;
+  /**
+   * The marine's and the astronaut's: the blade they find (PlayerState.blade) is the laser sabre with its arm shield, never a
+   * katana (the user, 2026-12-31), and the shield meets shots (gun/shield.ts). Not the Dictator's guards' (room/waves.ts) nor a
+   * boss's (room/boss/keys.ts), of the same class.
+   */
+  sabre?: boolean;
   /**
    * The Dictator's guards' alone (caves/data.ts GUARD): the blade `katana` gives them is a halberd, with
    * its own two attacks (halberd/). No class has it, no rack and no rank gives it.
@@ -167,7 +173,9 @@ const MARINE: Kit = {
   swim: SWIM_SPEED,
   stroke: SWIM_ACCEL,
   blade: 1,
-  parry: 0,
+  // The ninja's, with the sabre in hand (the user, 2026-12-31).
+  parry: PARRY,
+  sabre: true,
   frail: 1,
   hp: HP_MAX,
   gear: true,
@@ -245,6 +253,8 @@ const XENO: Kit = {
   rocket: 0,
   hp: XENO_HP,
   gear: false,
+  parry: 0,
+  sabre: false,
   xeno: true,
   // Its head, hunched forward, comes out ahead of its feet.
   girth: 0.1,
@@ -254,6 +264,8 @@ const XENO: Kit = {
 const HUNTER: Kit = {
   ...MARINE,
   katana: true,
+  parry: 0,
+  sabre: false,
   hunter: true,
   flak: REPEATER_ROUNDS,
   laserRockets: REPEATER_ROCKETS,

@@ -47,13 +47,20 @@ const stands = ({ ctf: { caves } }: Room, { info }: Player): boolean =>
 export const shrugs = (room: Room, foe: Player, by: Player | undefined): boolean =>
   hangsBack(room, foe) || (!!by && !by.state.lock && (stands(room, foe) || outside(room, foe, by)));
 
-/** Told to all: the blow of `by` ends on the blade of `who`, or is beaten back with a `parry`. */
-export const tellFend = (room: Room, by: Player, who: Player, parry = false): void => {
+/** Told to all: the blow of `by`, or his `shot`, ends on the blade of `who`, or is beaten back with a `parry`. */
+export const tellFend = (
+  room: Room,
+  by: Player,
+  who: Player,
+  parry = false,
+  shot = false,
+): void => {
   const text = JSON.stringify({
     t: 'fend',
     by: by.info.id,
     who: who.info.id,
     ...(parry && { parry }),
+    ...(shot && { shot }),
   } satisfies ServerText);
   room.players().forEach(q => q.conn.send(text));
 };

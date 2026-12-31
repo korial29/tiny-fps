@@ -1,4 +1,4 @@
-// The katana's guard met by a cut, seen and heard (the user, 2026-12-26; shared/gun/guard.ts).
+// The katana's guard met by a cut, or the sabre's shield by a shot, seen and heard (the user, 2026-12-26; shared/gun/guard.ts).
 import type { ServerText } from '../../shared/protocol/text';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import type { Vec3 } from '../mesh';
@@ -26,9 +26,10 @@ export const fended = (
   const own = m.who === you;
   const met = m.parry ? 'parry' : 'block';
   // A guard's halberd has its own steel on it, whoever strikes, heavier, in place of the katana's (sfx/halberd/).
-  const [parried, stopped] = [m.by, m.who].some(isGuard)
-    ? [SOUND.HALBERD_PARRIED, SOUND.HALBERD_BLOCK_A]
-    : [SOUND.KATANA_PARRIED, SOUND.KATANA_BLOCK_A];
+  const [parried, stopped] =
+    !m.shot && [m.by, m.who].some(isGuard)
+      ? [SOUND.HALBERD_PARRIED, SOUND.HALBERD_BLOCK_A]
+      : [SOUND.KATANA_PARRIED, SOUND.KATANA_BLOCK_A];
   to.audio.play(
     m.parry ? parried : stopped + (takes++ % 2),
     own ? undefined : at,
@@ -39,8 +40,8 @@ export const fended = (
   } else {
     to.rd?.parried(m.who, INTERP_DELAY / 1000, met);
   }
-  // Blocked, the blade of `m.by` stops on it; parried, his stumble tells it (katana/ward/state.ts).
-  if (m.parry) {
+  // Blocked, unless it was his shot, the blade of `m.by` stops on it; parried, his stumble tells it (katana/ward/state.ts).
+  if (m.parry || m.shot) {
     return;
   }
   if (m.by === you) {

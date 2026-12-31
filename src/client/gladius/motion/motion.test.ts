@@ -1,6 +1,7 @@
 // The marine's sabre and shield of light in motion: a body's range and nothing through anything, for the man and the woman, as
 // others see him and in his own eyes; the edge ahead of every cut; his view kept clear.
 import { beforeAll, describe, expect, it } from 'vitest';
+
 import { eyeHeight } from '../../../shared/physics';
 import { createBody } from '../../body/create';
 import { basis, cross, dot, sub, unit } from '../../mesh';
@@ -13,6 +14,7 @@ import { load, play, replay } from '../../pose/report/run';
 import { JOINT as J } from '../../rig';
 import { SHIELD } from '../data';
 import { seatAxes } from '../sword';
+import { CUT } from '../../../shared/types';
 import { bare } from './bare';
 import { borneOwn } from './pose';
 import { boutOn, createBout, phaseOf, shielded } from './state';
@@ -108,6 +110,51 @@ describe.each([
       }
     }
   });
+});
+
+/** How steeply the point falls from his right to his left through the strike, degrees, and how far it goes across. */
+const fall = (at: number[][]) => {
+  const [a, b] = [at[0], at.at(-1)!];
+  return [(Math.atan2(a[1] - b[1], a[0] - b[0]) * 180) / Math.PI, a[0] - b[0]];
+};
+// The user, 2026-12-31: the slash was "not tilted enough toward the horizontal" (the plain click's, the steep one, fell by 46 degrees).
+describe.each([
+  ['man', 0],
+  ['woman', 1],
+] as const)('the slashes of the %s', (_, build) => {
+  it.each(['gladslash', 'gladcleave', 'gladchain', 'gladchainback'])(
+    '%s: wide, falling little',
+    move => {
+      for (const view of ['seen', 'own']) {
+        const paths = new Map<number, number[][]>();
+        const visit = (b: Bout, x: number, y: number) => {
+          const u = b.prog < 0 ? -1 : phaseOf(b.cut, b.prog);
+          if ((b.cut === CUT.RIGHT || b.cut === CUT.SLASH) && u > -0.1 && u < 0.23) {
+            paths.set(b.cut, [...(paths.get(b.cut) ?? []), [x, y]]);
+          }
+        };
+        if (view === 'own') {
+          own(move, build, o => {
+            const [x] = seen(o, bladeAt(o.s, 1)[1]);
+            const d = sub(bladeAt(o.s, 1)[1], o.eye);
+            visit(o.b, x, (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI);
+          });
+        } else {
+          replay({ role: 'marine', move, build, weapon: 'none' }, ({ p, s, bout }) => {
+            const d = sub(bladeAt(s, 1)[1], [p.x, p.y, p.z]);
+            visit(bout!, dot(d, basis(p.yaw, 0)[0]), d[1]);
+          });
+        }
+        expect(paths.size).toBeGreaterThan(0);
+        for (const [cut, path] of paths) {
+          const [deg, wide] = fall(path);
+          expect(deg, `${view} ${cut}`).toBeGreaterThan(12);
+          expect(deg, `${view} ${cut}`).toBeLessThan(26);
+          expect(wide, `${view} ${cut}`).toBeGreaterThan(view === 'own' ? 60 : 0.9);
+        }
+      }
+    },
+  );
 });
 
 describe('his own view', () => {

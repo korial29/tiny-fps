@@ -107,7 +107,7 @@ export const poseOf =
       st.w.gun *
       +(
         !st.hunter &&
-        !st.ninja &&
+        (!st.ninja || !!st.me?.crossbow) &&
         !!(st.me?.flaked || st.me?.rifled || st.me?.railed || st.me?.rocketed)
       );
     if (square > ON) {
@@ -261,7 +261,7 @@ export const poseOf =
     const long = !st.hunter && !!st.me && kindOf(st.me) >= 2;
     // Out of a slide the body stands up in four frames: the weapon comes down at LYING_FALL.
     st.overChest = Math.max(
-      over(long ? fore(g0, gx, kindOf(st.me!))[0] : g0, turn, push),
+      over(long ? fore(g0, gx, kindOf(st.me!), -1, st.me!.crossbow)[0] : g0, turn, push),
       was - LYING_FALL * since,
     );
     st.lift = add(view(push), along([0, 0, 0], LYING_RISE, st.overChest));
@@ -283,7 +283,7 @@ export const poseOf =
     };
     let [gp, ga, fh, wrist] = grip();
     // The gun arm's elbow, tucked under the rifle while it is reloaded.
-    const tuck = st.me && rifleSwaps(st) ? tucked(swapOf(st.me)) : 0;
+    const tuck = st.me && rifleSwaps(st) && !st.me.crossbow ? tucked(swapOf(st.me)) : 0;
     const pole = tuck > 0 ? mix(unit(POLE), RIFLE_TUCK, tuck) : POLE;
     // Aiming low the gun goes where the arm can take it with the wrist within a man's bend
     // (keepWrist()): down and out ahead of the chest, the elbow opening, rather than the hand
@@ -325,7 +325,7 @@ export const poseOf =
       ? [along(along(gp, ga[2], DRAW_FORE), ga[1], DRAW_UP), ga[2], ga[0]]
       : st.me?.flaked && !st.hunter
         ? flakCradle(gp, ga, swapOf(st.me))
-        : fore(gp, ga, st.me ? kindOf(st.me) : 2, st.me ? swapOf(st.me) : -1);
+        : fore(gp, ga, st.me ? kindOf(st.me) : 2, st.me ? swapOf(st.me) : -1, st.me?.crossbow);
     // Off it through a reload, the hand hangs out of the view between its trips (FLAK_HIP).
     const hung = st.me?.flaked && fu ? handOff(swapOf(st.me)) : 0;
     // The katana and both fists as one piece, the wrists straight, the shoulders gone with the

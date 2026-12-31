@@ -91,6 +91,11 @@ const byArm: Record<number, Glyph> = {
     'kusarigama',
     'M2.5 21 1 19.5l9-10.5 1.6 1.4zM9 9.5C9 3.5 15 .5 22 1.5 16 2.6 12.5 5.8 11.6 10.6zM13 15.5h3.2v2.2H13zM17.6 15.5h3.2v2.2h-3.2zM22.2 15.5h3.2v2.2h-3.2zM26.8 15.5H30v2.2h-3.2zM34 13.6a3 3 0 1 0 .01 0z',
   ],
+  // The crossbow side on: the bow's limb swept back, its bolt, the scope, the magazine, the stock.
+  [ARM.CROSSBOW]: [
+    'crossbow',
+    'M1 8.5h9l2-1h16v4H16l-1.5 5.5h-3l1.2-5.5H9L5 14H1zM17 12.2h4.5v6.3H17zM15 2.5h10v3H15zM17 5.5h1.5v2H17zM21.5 5.5H23v2h-1.5zM27.5 1c4 2 6 5 6 8.5s-2 6.5-6 8.5l-.8-1.5c3-1.8 4.3-4 4.3-7s-1.3-5.2-4.3-7zM33.5 8.5l4.5 1-4.5 1z',
+  ],
   // A round bomb, its fuse and the spark on it.
   [ARM.BOMB]: [
     'bomb',

@@ -222,5 +222,7 @@ export const GROUP =
   '2222222222222222' +
   // CAVES_ROCKFALL: with the world.
   '3' +
+  // CROSSBOW_SHOT to CROSSBOW_DRAWN: the ninja's crossbow's, with the weapons.
+  '2222222222' +
   // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge, with the world.
   '33333333333333333';

@@ -27,6 +27,8 @@ export interface Context {
   swap?: number;
   /** The kind of the gun in the right hand, held out of its holster: its barrel must clear the body. */
   gun?: number;
+  /** It is the ninja's crossbow, held as the rifle but by its own fore stock. */
+  crossbow?: boolean;
 }
 
 /** The point at `k` (0 to 1) from `a` to `b`. */
@@ -83,7 +85,7 @@ export const contacts = (s: Solved, c: Context = {}): Violation[] => {
 
   // The support hand round the fore-end: its palm where carry.ts puts it (fore() in gun/reload.ts).
   if (c.fore !== undefined) {
-    const [fore, , up] = foregrip(P[J.HAND_R], s.rot[J.HAND_R], c.fore, c.swap ?? -1);
+    const [fore, , up] = foregrip(P[J.HAND_R], s.rot[J.HAND_R], c.fore, c.swap ?? -1, c.crossbow);
     const [len, palm] = c.fore == 4 ? FLAK_HOLD : up ? RIFLE_HOLD : LONG_HOLD;
     const q = s.rot[J.HAND_L];
     const [fing, back] = [turn(q, [0, -1, 0]), turn(q, [1, 0, 0])];

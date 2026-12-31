@@ -37,6 +37,7 @@ const CARRIED: Record<ClassKey, Record<string, (p: PlayerState) => boolean>> = {
     yumi: p => p.ammo > 0 && p.mag! > 0,
     bombs: p => p.rifle! > 0 && p.nades! > 0,
     kusarigama: p => p.rail === 0 && p.cap! > 0,
+    crossbow: p => p.rockets! > 0 && p.flak! > p.rockets!,
   },
   hunter: {
     blades: p => !!p.blade,

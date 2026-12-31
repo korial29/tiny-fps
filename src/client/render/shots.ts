@@ -267,7 +267,7 @@ export const warmSteps = (
     // (2026-12-24, the tactics' Tab).
     [0, 2, 3, 4, 5].forEach(kind => rackWeapon(kind));
     [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));
-    [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
+    [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();
     // The super armour's gold shell (boons/: plateMesh()), built on the first one in view before.
     scratch(v => plate(v, ORIGIN, 0, []));

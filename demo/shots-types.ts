@@ -40,6 +40,8 @@ export type Cam =
         /** The view turns and rolls with the own katana's cut, and takes its strike's kick, as in a match. */
         cuts?: boolean;
         bare?: boolean;
+        /** The crossbow's bolts, loosed by the key script, fly with their flash, the view's shake and its climb (shots-bolts.ts); `feel` with it. */
+        bolts?: boolean;
       };
     }
   | { portrait: true }

@@ -165,7 +165,10 @@ describe('ranks through the room', () => {
       Object.assign(q, STILL, { ...pick(q, fields), ...at });
       room.receive(c, input(0));
       room.tick();
-      expect(pick(state(c), fields)).toEqual(pick(full[n], fields));
+      // The ninja's crossbow: the pack fills the bolts carried (`flak`), not the magazine (`rockets`),
+      // which fills as he swaps it (the user, 2026-12-31).
+      const most = n ? { ...full[n], rockets: 1 } : full[n];
+      expect(pick(state(c), fields)).toEqual(pick(most, fields));
     });
     expect(room['gone'].slice(2)).toEqual([AMMO_BACK * TICK_HZ - 1, AMMO_BACK * TICK_HZ]);
   });

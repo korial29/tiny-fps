@@ -47,6 +47,8 @@ import { DISC_DRAW } from '../hunter/data/disc';
 import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
+import { marked } from '../ninja/crossbow/marked';
+import { curled } from '../ninja/crossbow/swap/hand';
 import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 import { isDictator, throned } from '../dictator/state';
@@ -93,7 +95,11 @@ export const animate = (
         ? kit.hunter.handsFree(aboard)
         : aboard;
     // In a saber lock he is drawn closed in on his foe.
-    const p = seen ? locking(seen, free, others, own, dt, looks) : free;
+    // The ninja's crossbow is held as a rifle, not as the launcher whose fields it takes.
+    const p = marked(
+      seen ? locking(seen, free, others, own, dt, looks) : free,
+      looks?.get(shown.id)?.role === ROLE.NINJA,
+    );
     if (seen) {
       const w = watched(p, others, seen.watching);
       // Once the blow of an execution is in, its killer looks at his victim's head as drawn, bowed,
@@ -209,15 +215,18 @@ export const animate = (
           ? [0.45, 0.9]
           : grasp(p, r.seat, role === ROLE.HUNTER);
       const sp = swapOf(p);
-      const feeds = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
-      if (sp >= 0 && feeds && (!kindOf(p) || p.rifled)) {
+      const feeds = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA || p.crossbow;
+      const long = p.rifled;
+      if (sp >= 0 && p.crossbow) {
+        g[0] = curled(sp);
+      } else if (sp >= 0 && feeds && (!kindOf(p) || long)) {
         // Open flat to slap the pistol's battery or the rifle's cell home (palming()); closed round
         // the cell until then, and back to the handguard's cup after.
         const [, flat] = palming(sp, kindOf(p));
-        if (p.rifled) {
+        if (long) {
           g[0] += (0.9 - g[0]) * ease(span(sp, 0.1, 0.145)) * (1 - ease(span(sp, 0.7, 0.78)));
         }
-        g[0] *= 1 - FLAT_OPEN * flat * (p.rifled ? 1 - ease(span(sp, 0.7, 0.78)) : 1);
+        g[0] *= 1 - FLAT_OPEN * flat * (long ? 1 - ease(span(sp, 0.7, 0.78)) : 1);
       }
       if (r.hook) {
         g[0] = kit.ninja.CHAIN_CURL;

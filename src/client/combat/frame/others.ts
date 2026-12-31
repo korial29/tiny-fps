@@ -19,6 +19,7 @@ import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
 import { begun, filled, heat } from '../cues';
 import { swept, swung, life, dreadful } from '../events';
 import { blast, bucked } from '../flak';
+import { handled, loosed } from '../crossbow';
 import { launched, loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
@@ -48,6 +49,8 @@ const shots = (s: CombatState, p: PlayerState, at: Vec3, zaps: Zap[], dt: number
     // His flak shotgun's shot: its balls come with the snapshots.
     const buck = bucked((p.shots - was) & 255);
     blast(tracer, audio, gun(p), basis(p.yaw, p.pitch), buck, p.shells ?? 0, false, at);
+  } else if (was !== undefined && p.shots != was && p.rocketed && ninja(p.id)) {
+    loosed(tracer, audio, gun(p), rate(), at);
   } else if (was !== undefined && p.shots != was && p.rocketed) {
     launched(tracer, audio, gun(p), basis(p.yaw, p.pitch)[2], rate(), at);
   } else if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
@@ -140,10 +143,15 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   }
   const f = s.fresh(p) ? arms.handOf(p) : -1;
   if (old) {
-    loads(s.audio, old, p, at);
+    const crossbow = !!p.rocketed && s.ninja(p.id);
+    if (crossbow) {
+      handled(s.audio, old, p, at);
+    } else {
+      loads(s.audio, old, p, at);
+    }
     shing(old, p, at, f, hunter(p.id));
-    // A ninja's bombs have no battery to swap nor boot.
-    if (!(s.ninja(p.id) && bombIn(p))) {
+    // A ninja's bombs have no battery to swap nor boot; his crossbow has its own sounds (handled()).
+    if (!crossbow && !(s.ninja(p.id) && bombIn(p))) {
       reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id), s.marine(p.id));
     }
   }

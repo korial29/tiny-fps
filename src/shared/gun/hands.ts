@@ -14,7 +14,7 @@ export const inHand = (p: PlayerState, i: Input, kit: Kit): number => {
   const own = kit.hunter || ninja;
   // The hands: 0 the gun (the Hunter's harpoon), 1 the katana (his blades), 2 the rail gun (his
   // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun (his wrist laser),
-  // 6 the rocket launcher, -1 the fists.
+  // 6 the rocket launcher (the ninja's crossbow), -1 the fists.
   const has = [
     p.ammo >= 0,
     !!p.blade,
@@ -22,7 +22,8 @@ export const inHand = (p: PlayerState, i: Input, kit: Kit): number => {
     (p.rifle ?? -1) >= 0,
     // restock() has set both.
     p.side! >= 0,
-    p.flak! >= 0,
+    // The ninja's `flak` is his crossbow's bolts (crossbow/constants.ts), never a gun of its own.
+    !ninja && p.flak! >= 0,
     p.rockets! >= 0,
   ];
   // The Hunter has no fists (the user, 2026-11-23; bare he strikes with them, in the caves alone, `hand` -1): KEY.FISTS picks his pistol instead

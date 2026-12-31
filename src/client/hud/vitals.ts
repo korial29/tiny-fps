@@ -4,6 +4,7 @@
 import { REPEATER_ROCKETS } from '../../shared/repeater/constants';
 import { GUN_MAG, RAIL_CAP, RAIL_MAX, NADE_MAX, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX } from '../../shared/constants/health';
+import { CROSSBOW_MAG } from '../../shared/crossbow/constants';
 import { FLAK_LOAD } from '../../shared/flak/constants';
 import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { slotted, WEAPON } from '../play/input';
@@ -117,12 +118,16 @@ export const createVitals = (
       // The Hunter's wrist laser is in the shotgun's fields: rounds alone, no barrels.
       const pulses = hunter && flaked;
       ammo.classList.toggle('s', flaked && !pulses);
-      ammo.classList.toggle('l', rocketed);
+      // The ninja's crossbow is in the launcher's fields: a magazine counted in
+      // figures as the rifle's, no barrels (2026-12-31).
+      const bolts = ninja && rocketed;
+      ammo.classList.toggle('l', rocketed && !bolts);
+      ammo.classList.toggle('q', bolts);
       const m = Math.max(loaded ?? n, 0);
       // The Hunter's shoulder cannon and disc and the ninja's kusarigama spend nothing: no count, never empty.
       const cannon = (hunter && (railed || rifled)) || (ninja && railed);
       // The rocket launcher's barrels are empty between two volleys: it is out with no rocket left.
-      ammo.classList.toggle('e', !k && !(rocketed ? n : m) && !cannon);
+      ammo.classList.toggle('e', !k && !(rocketed && !bolts ? n : m) && !cannon);
       ammo.classList.toggle('w', swapping);
       // The Hunter's glyph, by its place in the markup (HUNTER_GLYPHS): the blades, the harpoon, the cannon, the disc, the wrist laser.
       const glyph = k ? 0 : pulses ? 4 : railed ? 2 : rifled ? 3 : 1;
@@ -133,7 +138,7 @@ export const createVitals = (
       }
       // The flak shotgun's two barrels as two shells, a hollow one for a spent barrel; the rocket
       // launcher's six, a full one for a barrel loaded.
-      const barrels = rocketed ? ROCKET_TUBES : flaked && !pulses ? FLAK_LOAD : 0;
+      const barrels = bolts ? 0 : rocketed ? ROCKET_TUBES : flaked && !pulses ? FLAK_LOAD : 0;
       set(
         count,
         cannon ? '∞' : barrels ? `${'●'.repeat(m)}${'○'.repeat(Math.max(barrels - m, 0))}` : `${m}`,
@@ -143,18 +148,20 @@ export const createVitals = (
       const rest = cannon ? 0 : Math.max(n - m, 0);
       const size = barrels
         ? barrels
-        : rifled
-          ? mags[2]
-          : railed
-            ? (mags[1] * 99) / RAIL_MAX
-            : sided
-              ? ninja
-                ? SHURIKEN_HAND
-                : GUN_MAG
-              : mags[0];
+        : bolts
+          ? CROSSBOW_MAG
+          : rifled
+            ? mags[2]
+            : railed
+              ? (mags[1] * 99) / RAIL_MAX
+              : sided
+                ? ninja
+                  ? SHURIKEN_HAND
+                  : GUN_MAG
+                : mags[0];
       // A magazine down to a quarter pulses the count; each shot that leaves it so is dry() once.
       const counted = !barrels && !cannon && !k && !fists && !railed && !flaked;
-      const gun = `${+rifled}${+sided}`;
+      const gun = `${+rifled}${+sided}${+bolts}`;
       ammo.classList.toggle('z', counted && isLow(m, size));
       dried ||= counted && gun === seen[0] && m < seen[1] && m <= lowAt(size);
       seen = [gun, m];
@@ -177,7 +184,7 @@ export const createVitals = (
       const names = hunter
         ? ['1 blades', '2 pistol', '3 laser', '4 cannon', '5 disc', '6 harpoon', '']
         : ninja
-          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '', '']
+          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '6 crossbow', '']
           : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists
@@ -208,7 +215,9 @@ export const createVitals = (
               ? (sided ? other : rounds) >= 0
               : w == WEAPON.FLAK
                 ? flak >= 0
-                : !!have[w]
+                : w == WEAPON.ROCKET
+                  ? rockets >= 0
+                  : !!have[w]
           : w == WEAPON.FLAK
             ? flak >= 0
             : w == WEAPON.ROCKET

@@ -5,25 +5,25 @@ export const STORM_IDS = {
    * on a roof, the swell and the wind, looped; three cracks of a near thunder, two rolls behind them, three of a far one.
    * Their chunk banks them (Audio.bank()).
    */
-  STORM_RAIN: 394,
-  STORM_ROOF: 395,
-  STORM_SEA: 396,
-  STORM_WIND: 397,
-  STORM_CRACK_A: 398,
-  STORM_CRACK_B: 399,
-  STORM_CRACK_C: 400,
-  STORM_ROLL_A: 401,
-  STORM_ROLL_B: 402,
-  STORM_FAR_A: 403,
-  STORM_FAR_B: 404,
-  STORM_FAR_C: 405,
+  STORM_RAIN: 404,
+  STORM_ROOF: 405,
+  STORM_SEA: 406,
+  STORM_WIND: 407,
+  STORM_CRACK_A: 408,
+  STORM_CRACK_B: 409,
+  STORM_CRACK_C: 410,
+  STORM_ROLL_A: 411,
+  STORM_ROLL_B: 412,
+  STORM_FAR_A: 413,
+  STORM_FAR_B: 414,
+  STORM_FAR_C: 415,
   /**
    * Round the first barge (burst.ts; the user, 2026-12-31): a shell in the water beside the hull, three takes, played where it
    * bursts; the hull knocked, two takes, played centred for who stands on its deck.
    */
-  STORM_BURST_A: 406,
-  STORM_BURST_B: 407,
-  STORM_BURST_C: 408,
-  STORM_KNOCK_A: 409,
-  STORM_KNOCK_B: 410,
+  STORM_BURST_A: 416,
+  STORM_BURST_B: 417,
+  STORM_BURST_C: 418,
+  STORM_KNOCK_A: 419,
+  STORM_KNOCK_B: 420,
 } as const;

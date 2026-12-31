@@ -36,6 +36,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
         pitch: ctl.pitch,
         drawn: pitch,
         muzzle: body.muzzle(),
+        scoped: !!me.rocketed && s.vision.scoped,
         ...look,
       },
     me,

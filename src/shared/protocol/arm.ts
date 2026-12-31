@@ -52,10 +52,12 @@ export const ARM = {
   MISSILE: 23,
   /** The halberd of the Dictator's guards. */
   HALBERD: 24,
+  /** The ninja's repeating crossbow. */
+  CROSSBOW: 25,
 } as const;
 
 /** How many ARM values there are (0 to ARMS - 1). */
-export const ARMS = 25;
+export const ARMS = 26;
 
 /**
  * The weapon a frag of `how` (FRAG) by a player of `kit` was most likely made with, when the hit

@@ -9,6 +9,7 @@ import {
   NADE_R,
   boltKind,
 } from '../../shared/constants/guns';
+import { QUARREL } from '../../shared/crossbow/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
@@ -17,6 +18,7 @@ import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
+import { quarrelled } from './crossbow';
 import { exploded } from './rocket';
 import { surface } from '../melt';
 import { STRUCK } from '../marks/types';
@@ -60,6 +62,10 @@ export const burstAll = (
       // A ninja's smoke bomb: no fire, a cloud.
       tracer.smoke(at);
       audio.play(SOUND.NINJA_SMOKE, at, 1.5, rate());
+      continue;
+    }
+    if (k === QUARREL) {
+      quarrelled(world, tracer, audio, at, d, others, rate(), now, struck);
       continue;
     }
     if (ninjaKind(k)) {

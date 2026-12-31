@@ -1,4 +1,5 @@
 // Putting the runner back at his start, and dressing the roster.
+import { resetBolts } from '../shots-bolts';
 import { spawn, STILL } from '../../src/shared/physics';
 import { KITS, ROLE } from '../../src/shared/kit';
 import type { PlayerState } from '../../src/shared/types';
@@ -73,6 +74,7 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     [st.tick, st.frames] = [0, 0];
   }
   [st.tracer, st.zapped] = [createTracer(), 0];
+  resetBolts();
   resetGlory();
   const apart = cfg.duel?.apart ?? cfg.zap?.foe ?? (cfg.glory && (cfg.glory.from ?? 2.1));
   st.foe =

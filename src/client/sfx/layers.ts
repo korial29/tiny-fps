@@ -296,6 +296,17 @@ export const LAYERS: Voice[][] = [
   [],
   // CAVES_ROCKFALL (caves/rockfall/).
   [],
+  // CROSSBOW_SHOT to CROSSBOW_DRAWN: the ninja's crossbow's (crossbow/), which the weapons' chunk brings.
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
   // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge (storm/), which its chunk brings.
   [],
   [],

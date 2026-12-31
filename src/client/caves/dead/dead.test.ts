@@ -20,6 +20,7 @@ const NOW: CavesWire = {
   called: false,
   came: 0,
   fell: false,
+  offered: false,
   scene: -1,
   t: 0,
   diver: 0,

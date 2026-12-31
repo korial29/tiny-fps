@@ -27,8 +27,8 @@ export interface PartDef {
 
 /** What lies on a dead marine, taken by walking onto it. */
 export interface Find {
-  /** `first`, `second`: the class's weapons; `ammo`, `health`: a pack's worth, once. */
-  kind: 'first' | 'second' | 'ammo' | 'health';
+  /** `first`, `second`: the class's weapons; `third`: one more, there from when the guards' chief is alone (CavesWire.offered); `ammo`, `health`: a pack's worth, once. */
+  kind: 'first' | 'second' | 'third' | 'ammo' | 'health';
   at: Vec3;
   /** The way his body lies. */
   yaw: number;

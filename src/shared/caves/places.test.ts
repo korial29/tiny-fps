@@ -92,7 +92,7 @@ describe('the caves: the places', () => {
 
   it('lays each body on a floor, most a few steps off his way', () => {
     finds.forEach(f => stands(f.at));
-    for (const kind of ['first', 'second']) {
+    for (const kind of ['first', 'second', 'third']) {
       expect(finds.filter(f => f.kind === kind)).toHaveLength(1);
     }
     const off = finds.map(f =>

@@ -24,7 +24,7 @@ const frame = (over: Partial<Snapshot> = {}): Snapshot => ({
 });
 const caves: CavesWire = {
   part: 5,
-  found: 3,
+  found: 7,
   taken: 0x80000001,
   gone: [0, 1319, 0, 2100, 0, 7],
   done: 0xffffffff,
@@ -32,6 +32,7 @@ const caves: CavesWire = {
   called: true,
   came: 599,
   fell: true,
+  offered: true,
   scene: 2,
   t: 479,
   diver: 12,

@@ -246,5 +246,14 @@ export const plain = {
     east: { ...free([89, 37.8, 52], [103, 35, 52], 95), called: {} },
     west: { ...free([89, 37.8, 52], [77, 35, 52.5], 95), called: {} },
     over: { ...free([89, 66, 53], [88.9, 35, 52], 70), called: {} },
+    // The third weapon by the dead guard (2026-12-31): from two steps, from the plain's middle, from its far edge, as he comes in.
+    prize: { ...free([77, 36.6, 53], [73.6, 35.7, 50.5], 70) },
+    'prize-mid': { ...free([88, 36.6, 54], [74, 36, 50.6], 75) },
+    'prize-ninja': { ...free([77, 36.6, 53], [73.6, 35.7, 50.5], 70), racks: 'ninja' },
+    'prize-mid-ninja': { ...free([88, 36.6, 54], [74, 36, 50.6], 75), racks: 'ninja' },
+    'prize-hunter': { ...free([77, 36.6, 53], [73.6, 35.7, 50.5], 70), racks: 'hunter' },
+    'prize-mid-hunter': { ...free([88, 36.6, 54], [74, 36, 50.6], 75), racks: 'hunter' },
+    'prize-far': free([104, 36.6, 56], [74, 36, 50.6], 75),
+    'prize-in': free([67.5, 36.6, 53.8], [76, 35.8, 51], 75),
   },
 };

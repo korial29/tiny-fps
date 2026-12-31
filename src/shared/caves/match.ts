@@ -52,6 +52,8 @@ export class Caves {
   /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
   public duel?: Duel;
   public plan = noPlan();
+  /** The tick his last man fell. */
+  public alone = 0;
   /** The scenes played this match, a bit each. */
   public played = 0;
   /** The keys of his last input in the cinematic, undefined before its first; and whether a new press skips it. */
@@ -82,7 +84,7 @@ export class Caves {
     const before = (l: readonly { part: Part }[]) =>
       l.reduce((m, { part }, i) => (part < from ? plus(m, i) : m), 0);
     state.part = from;
-    // The first lies in the PIT, the second in the TUNNELS.
+    // The first lies in the PIT, the second in the TUNNELS; the third comes in the last part's own fight.
     state.found = (from > PART.PIT ? FOUND.first : 0) | (from > PART.TUNNELS ? FOUND.second : 0);
     state.taken = 0;
     state.gone.fill(0);
@@ -111,6 +113,7 @@ export class Caves {
     this.runs.forEach(r => (r.early = 0));
     this.chief = { firm: 0, open: 0, told: 0 };
     this.duel = undefined;
+    this.state.offered = false;
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }
 
@@ -132,7 +135,7 @@ export class Caves {
   }
 
   public wire(): CavesWire {
-    const { part, found, taken, gone, done, called, came, fell, scene, t, diver, dive } =
+    const { part, found, taken, gone, done, called, came, fell, offered, scene, t, diver, dive } =
       this.state;
     const eggs = this.state.wall.map(e => e.blows);
     return {
@@ -145,6 +148,7 @@ export class Caves {
       called,
       came,
       fell,
+      offered,
       scene,
       t,
       diver,

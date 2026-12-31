@@ -14,19 +14,23 @@ export const CAVES_MAP = 'caves';
 
 /** The rank his health comes from, whatever his profile's. */
 export const CAVES_RANK = 1;
-/** The rank whose weapons an ammunition pack fills, of those he carries: the second's (rank/data.ts UNLOCKS). */
-export const FOUND_RANK = 2;
+/** The rank whose weapons an ammunition pack fills, of those he carries: the third's, for the ninja's bow (rank/data.ts UNLOCKS). */
+export const FOUND_RANK = 3;
 
 /** The finds that are weapons, and the bit of CavesState.found each sets. */
-export type WeaponFind = Extract<Find['kind'], 'first' | 'second'>;
-export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second: 2 };
+export type WeaponFind = Extract<Find['kind'], 'first' | 'second' | 'third'>;
+export const FOUND: { readonly [K in WeaponFind]: number } = { first: 1, second: 2, third: 4 };
+export const isWeapon = (kind: Find['kind']): kind is WeaponFind => kind in FOUND;
 
-/** What each find gives a class, ids of UNLOCKS. The rifle comes with its grenades (rank/index.ts ARMS). */
+/**
+ * What each find gives a class, ids of UNLOCKS. The rifle comes with its grenades (rank/index.ts ARMS). The third (the user,
+ * 2026-12-31) is for the duel with the guards' chief: the marine's sabre with its shield, the ninja's bow, the Hunter's disc.
+ */
 export const FIND_ARMS: { readonly [C in ClassKey]: { readonly [K in WeaponFind]: string[] } } = {
-  marine: { first: ['pistol'], second: ['rifle'] },
-  ninja: { first: ['katana'], second: ['shuriken'] },
-  hunter: { first: ['blades', 'pistol'], second: ['laser'] },
-  xeno: { first: [], second: [] },
+  marine: { first: ['pistol'], second: ['rifle'], third: ['sabre'] },
+  ninja: { first: ['katana'], second: ['shuriken'], third: ['yumi'] },
+  hunter: { first: ['blades', 'pistol'], second: ['laser'], third: ['disc'] },
+  xeno: { first: [], second: [], third: [] },
 };
 
 /** Health a pack of his gives, three times survival's (constants/guns.ts PACK_HP): he is alone, at the first rank's. */
@@ -119,6 +123,12 @@ export const KEEPS = {
   back: 1.5,
   near: 4,
 };
+
+/**
+ * His last man down, the third weapon lies there to be taken (the user, 2026-12-31): he stays at the centre so many ticks at
+ * most, till it is found or he has lost `hurt` health, more than the end of a burst meant for his man takes.
+ */
+export const LULL = { ticks: 12 * TICK_HZ, hurt: 8 };
 
 /** The kit of the guards' chief over his men's, whose class's kit is `kit`, met by the class `his`; at his whirl's own pace while he is `whirling`. */
 export const chiefKit = (

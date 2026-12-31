@@ -98,6 +98,8 @@ describe('the sounds of the game', () => {
         SOUND.NIGHT_SIREN,
         // A breath in and out of it, out of the water (2026-12-29).
         SOUND.GASP,
+        // The guards' chief gone: a second gathered, the blow, its dust (2026-12-31).
+        SOUND.CHIEF_VANISH,
         // The caves' ring on in the rock (2026-12-28); the ship takes 4 s to go.
         ...CAVES_SOUNDS,
         // A thunder rolls on for 9 s, at half the rate (2026-12-31).

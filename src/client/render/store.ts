@@ -56,6 +56,8 @@ export interface Draw {
    * other vertebra's end; `k` how much longer than at rest the tail is, its fins' chords with it.
    */
   b?: { d: Float32Array; z: number; n: number; s: number; k: number };
+  /** Folded toward the point (x, y, z), the last number how far, 0 to 1 (guards/going/fold.ts): on a map whose shader has FOLD. */
+  o?: Float32Array;
   /** The marine's shoulder bell, bent toward the arm by the shader (Sm 7, armor/bell/bend.ts) before it is turned. */
   e?: Bend;
 }

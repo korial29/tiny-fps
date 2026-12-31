@@ -11,6 +11,7 @@ import { floorAt } from '../src/shared/physics/collision';
 import type { World } from '../src/shared/world';
 import type { Fly, Vec3 } from './shots-types';
 import { st } from './shots/state';
+import type * as Kin from '../src/client/survival/crawler/kin';
 
 const [cast] = Object.values(
   import.meta.glob<typeof Cast>('../src/client/caves/cast/index.ts', { eager: true }),
@@ -20,6 +21,9 @@ const [host] = Object.values(
 );
 const [rock] = Object.values(
   import.meta.glob<typeof Rock>('../src/client/caves/rockfall/clock.ts', { eager: true }),
+);
+const [kin] = Object.values(
+  import.meta.glob<typeof Kin>('../src/client/survival/crawler/kin.ts', { eager: true }),
 );
 /** Who boards in his place: no fighter of the page's. */
 const HIS = -41;
@@ -41,7 +45,21 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
       ? { ...on, t }
       : { kind: scene.kind, t, act: cast.castOf(scene, world) });
   // Where the scene stops him: as he steps into its zone, abreast of the eye.
-  const [x, z] = [scene.on.min[0] + 0.3, 'eye' in cam ? (cam.eye as Vec3)[2] : 0];
+  const { foe } = cam.scene!;
+  const eye = 'eye' in cam ? (cam.eye as Vec3) : [0, 0, 0];
+  const [x, z] = [foe ? eye[0] : scene.on.min[0] + 0.3, eye[2]];
+  const others = foe &&
+    host && [
+      {
+        ...host.UP,
+        ...{ id: host.GUARDS[0], x: foe[0], z: foe[1] },
+        y: floorAt(world, ...foe, eye[1]),
+        yaw: Math.atan2(foe[0] - x, foe[1] - z),
+      },
+    ];
+  if (foe && host) {
+    kin?.castKin(host.KIN);
+  }
   const me = host && {
     ...host.UP,
     ...{ id: HIS, x, z, y: floorAt(world, x, z, scene.on.min[1] + 4) },
@@ -56,7 +74,7 @@ export const sceneAt = (cam: Fly, world: World, elapsed: number, dt: number) => 
       // No ship before the guards are down (shared/caves/land.ts).
       came: 0,
     } as CavesWire,
-    view: act?.view?.(t, me) as View | undefined,
+    view: act?.view?.(t, me, others) as View | undefined,
     lights: [act?.light?.(t)].filter(l => !!l),
     /** Himself, as the scene has him seen from outside. */
     self: cam.scene!.own && me ? act?.self?.(t, me) : undefined,

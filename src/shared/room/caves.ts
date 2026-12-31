@@ -17,6 +17,7 @@ import { alive, broodOf, dismiss, enter, spare } from './caves/body';
 import { muster, pen } from './caves/guards';
 import { roused, sting, vacant, wake } from './caves/lairs';
 import { quell } from './caves/eggs';
+import { flees, vanish } from './caves/escape';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
 import { fightOn } from './caves/specials';
@@ -82,6 +83,9 @@ const play = (room: Room): void => {
     room.ctf.survive();
   } else {
     cut(room);
+    if (scene.kind === 'escape') {
+      vanish(room);
+    }
   }
 };
 
@@ -204,13 +208,17 @@ const bury = (room: Room): void => {
   }
 };
 
-/** The next scene whose zone he steps into starts: each once a match. `leave` is board()'s alone, which waits for the ship. */
+/** The next scene whose zone he steps into starts: each once a match. `leave` is board()'s alone, which waits for the ship, `escape` the last blow's (caves/escape.ts). */
 const stage = (room: Room, man: PlayerState): void => {
   const caves = room.ctf.caves!;
   const { state } = caves;
   const k = state.def.scenes.findIndex(
     (c, i) =>
-      c.kind !== 'leave' && !has(caves.played, i) && c.part <= state.part && inZone(c.on, man),
+      c.kind !== 'leave' &&
+      c.kind !== 'escape' &&
+      !has(caves.played, i) &&
+      c.part <= state.part &&
+      inZone(c.on, man),
   );
   if (k >= 0) {
     cut(room);
@@ -272,6 +280,9 @@ export const prowl = (room: Room, players: readonly Player[]): void => {
     play(room);
   }
   fightOn(room, players, man);
+  if (flees(room, man)) {
+    return;
+  }
   if (man.state.down || man.state.lock) {
     return;
   }

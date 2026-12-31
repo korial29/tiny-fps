@@ -186,7 +186,7 @@ daylight: the way on is the warm light, or the green one, and the clearest in vi
   numbers in `latched.data.ts` and `ceiling.data.ts`, lengths in `SCENE_TICKS`. `warm.ts` rehearses them while the match loads.
   Moves for the reports: `scenefire`, `sceneclimb`, `scenereel` (marine), `scenerun`, `sceneclose`, `scenelook`, `scenefits`,
   `scenefar` (xeno). `npm run shots -- --target caves-scenes --cams his,over`.
-- `threat` and `leave`: see The way out. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
+- `threat` and `leave`: see The way out. `escape`: see He gets away; no zone starts it, nor `leave`. `npm run shots -- --target caves-scenes --pixel --cams threat,threat-north,threat-south --frames 170 --fps 15 --warmup 1`
   (the last two: him stopped at either end of the opening).
 - Each plays once a match, never again after a death.
 
@@ -233,7 +233,7 @@ As built:
   five men ("The chief" below), an ambush of kind `guard` (`KIND.GUARD`): the marine's class
   with a halberd and nothing else (below), `GUARD` in `data.ts` for their health. They are never lost of sight nor dismissed
   (`lost.ts`). A death brings him back in the clearing, before the fallen rock (`SceneDef.back`; until 2026-12-31 on the gorge's last way south), and them all back, without the scene.
-- No ship is there before the last of them, their chief, is down (`beaten()` in `state.ts`, on the host and in the prediction alike).
+- No ship is there before the last of them, their chief, has got away ("He gets away" below; `beaten()` in `state.ts`, on the host and in the prediction alike).
   `CavesWire.came` counts the ticks since then (`LAND` in `src/shared/caves/data.ts`): a speck over the jungle at first, it brakes nose up over the trees
   for 5 s, swings its stern round to him as it hangs over its place, touches at 8 s (`TOUCH`; the user, 2026-12-30: slower), its ramp starts down
   at 8.8 (`RAMP`) and is down at 10.5 (`OPEN`), from when he may board; then it stands, its rotors turning. Drawn by `ship/arrival.ts`, its numbers in `arrival.data.ts`: a way and a
@@ -282,7 +282,13 @@ As built:
   scene, its light and its lawn are placed from `GLADE`: to move it all, move that and the gorge's end.
 - It is a fight's ground: `STAGE`, 14 m across and bare, inside the entrance, off the ship's wind; `CLEFTS`, two clefts in the
   cliffs, at (80, 39) and (81.6, 66), each round a corner of its own, which nobody comes out of since 2026-12-30; and cover round it 5 to 9 m apart
-  (`ROCKS`, `TRUNKS`), chest high or over his head, off the ship, its ramp and its way in.
+  (`CRAGS`, `TRUNKS`), off the ship, its ramp and its way in.
+- Its rocks (`CRAGS`), thirteen and two smaller blocks against two of them, are 4.5 to 6 m high, 1 to 2.25 until 2026-12-31 (the
+  user: "you can climb on a rock of the scenery and kill everyone without doing anything", the guards having halberds alone;
+  "make them higher"). No height stops who runs from wall to wall, so they are bounds to a body (`Brush.sheer`, `slick`,
+  marked by `boxesOf()`): no way over, no hold, no wall-run, no chain. Shots and sight have their drawn shape.
+  `rocks.test.ts` tries them by the real physics, thousands of moves a rock and a class, and with a kusarigama. A man on a
+  trunk, 1.16 m up, is within a halberd's reach.
 - `CavesDef.ship` is where it stands, its yaw a quarter turn's; `CavesDef.call` the gorge's first metres;
   `CavesDef.exit` its bay, up the ramp. Its solid boxes, the same for the three, are `src/shared/caves/ship.ts`'s, one
   round each of its four legs too (in the caves only, not in the tactics), and `glade.test.ts` runs each class up the ramp and
@@ -332,7 +338,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
   reach and in again, more often from half his health down. The warnings (36 and 33 ticks) are whole:
   he chains by cutting short what follows a strike (`Kit.flow`, `gun/swing.ts`). He follows nobody who stumbles.
 - A cut makes him stumble, then not again for `firm` ticks, nor in a special; a parry always does. No hit takes more than
-  4 hp (`CHIEF.most`). A glory kill takes 3 hp or less, as on anyone.
+  4 hp (`CHIEF.most`). A glory kill takes his men at 3 hp or less, as anyone, and never him (`mayTake()`; no prompt, no glow).
 - He has no pose of his own yet for a shot turned aside, for sending his men, nor for standing on his guard at the centre.
 
 ### As a boss (the user, 2026-12-30: "do it like a boss with a visible health bar in yellow and special attacks")
@@ -340,7 +346,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 - **Health**, by the class he is met with (`CHIEF.hp`): 240 for the marine, 130 for the ninja, 255 for the Hunter, the most the wire holds. Shots hurt him as
   anyone, his specials included; his men's is `GUARD.hp`: 6 for the marine and the Hunter, 5 for the ninja (3 before).
 - **Bar**: the bosses' own (`hud/boss/view.ts` `alone()`), in yellow, "Captain of the Guard": from the moment he comes alone until
-  he, or the player, is down. The one exception to the level's rule of no text and no HUD.
+  he is beaten, or the player is down. The one exception to the level's rule of no text and no HUD.
 - **State**: `CavesWire.chief`, a `Duel` (`src/shared/caves/chief/state.ts`): `hp`, `of`, `act` (`SPECIAL`), `t` (ticks since it started), `low`
   (told below half his health), `rings` `{x, y, z, t}` and `blades` `{x, y, z, yaw, t, back}`. It is in each snapshot whole, so a page that
   comes back has all of it (`protocol/chief.ts`: 5 bytes, 7 a ring, 10 a crescent). A player's health on the wire is still 31 at most: the chief's is here.
@@ -378,9 +384,49 @@ winded face is seen. He does not turn after him from there: walking round him pa
   | Hunter | 0.8, 42 s                | 0.0, 50 s            | 0.1, 50 s                       |
 
   The slam and the crescent take 3 hp, the whirl 2: none of them kills from full health by itself. An arrow at full draw takes
-  `CHIEF.most` like any other hit; only a glory kill ends him at once.
+  `CHIEF.most` like any other hit: nothing ends him at once.
 
+- **No safe place on a trunk** (the user, 2026-12-31: "you can climb on a rock of the scenery and kill everyone without doing anything"): the men and
+  the chief strike at one up on something as on the ground, 2 m over their feet at most (`HUNT_Y`), and the blade meets feet up to 1.8 m. On a fallen trunk
+  (1.1 m) the first blow lands within 4 s from the men, 8 s from the chief alone; measured on every raised place of the plain, all up to 1.5 m are
+  struck within 10 s, and those of 2 m or more are not always. Their aim goes up at him (`Bot`'s `up`, the caves alone), and a blow that lands, a halberd's or the whirl's, throws him down on the
+  lowest side at 8 m/s (`PERCH`, `room/caves/perch.ts`); against one up there the chief keeps to his halberd and his whirl, as his ring and his crescent pass
+  under him. The palace's guards are as before. `perch.test.ts` stands a man on each trunk.
 - He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
+
+### He gets away (the user, 2026-12-31: "beaten, he teleports away in a cinematic, with a last line of defiance", to be met again in the palace)
+
+- He does not die in the caves. The blow that would take his last health leaves him up with 1 (`yields()`, `room/caves/ward.ts`), untouchable
+  (`spent()`), his special, rings, crescents and swing over: no frag, no death, no body. The palace's guards and his own men die as before.
+- As that tick ends (`flees()`, `room/caves/escape.ts`) he is put on the ground under him, his face to the player, all shots in the air are gone, and the
+  scene `escape` starts: a cinematic of 7.6 s (`SCENE_TICKS`), which any key skips, once a match. His bar goes with it.
+- At its end, or skipped, he leaves the room (`vanish()`), his ambush is over and the ship starts to come. A level without the scene (the tests') has him gone at once.
+- The player down in the same tick: no scene, and the fight starts afresh as after any death.
+- On the page (`client/caves/cast/escape.ts`): the room's own chief plays it, found by `PlayerInfo.chief`. Its moments (`escape.data.ts`): his line at `SAYS`
+  (1.6 s, "soon" ends at 5.35 s), the energy gathers from `CHARGE` (5.15 s), he is gone at `VANISH` (6.15 s: not drawn from then on, `Act.hides`, nor in the
+  frames that lag behind the scene's end), the empty place till 7.6 s.
+- His acting (`beaten.ts`, moments and breath in `guards/data/beaten.ts`): thrown back by the blow, he drops on his left knee and catches himself on his
+  halberd, gets his breath with his head hanging, raises it for his line, then plants himself and pushes up on the shaft till he is gone; his blade fails with
+  the blow and lights again from `CHARGE`. It is laid on his guard as any `Part` (`guards/stage.ts`); its `lays` pins what the ground holds, his knee, his feet
+  and the butt of his halberd (`Own.kneel`, `Own.stick`; `guards/move.ts` puts his hips and his hands by them), so none slides. He goes on from whatever the
+  last blow found him in: the pose and its blow fade over `TAKEN`, he comes round to the player over `TURNS`, and falls if he was in the air.
+- His face and his lips: `defies.data.ts`, keyed on the recording as those of `threat` (`speech.ts` plays both). A new recording needs them set again.
+- The camera goes on one rail (`railOf()`, `seenAt()`, keys in `RAIL`): all of him, within 1.4 m of his face for the line, then all of him, 1.5 m of ground round him
+  and the air over his blade from before `VANISH` on. The first way round him in `CAMERA` that is clear from its start to its end (`STOPS`) is taken, and kept
+  while it stays so; no ray meets a bush, so `day/bushes.ts` keeps where they stand, and of the clear ways the one with the fewest leaves before him wins. The player's own body is not drawn.
+- His teleport (`client/guards/going/`, its numbers in `guards/data/going.ts`; the user, 2026-12-31: "it needs a light effect") keeps the rhythm of its
+  sound, all of it worked out from the seconds since `VANISH`. A white core of light grows at his chest over the second from `CHARGE`, in a red halo with soft
+  shafts; it lights him, the grass and the rocks (`Act.light`, one point light), beats ever quicker (under three times a second, 14 % at the most: no
+  strobe), and he drinks up to 48 % of the daylight meanwhile, or no light would read in full sun. A ring closes round him on the grass, eight thin arcs and
+  72 grains are drawn in to him. His face stays clear of it: the core is at 0.84 m, his head over it.
+- In the last 0.13 s he falls in on himself, his halberd with him, to that point: `Part.folds` (`guards/stage.ts`), `going/fold.ts` for the frame's own vertices,
+  `Draw.o` and `FOLD` in VERT for the store's, a code the caves alone compile. One burst as he is gone, white-hot, red at its edge, shut to a point in 0.16 s; then a ring
+  that runs out over the grass, a few sparks, a red glow and a scorched ring, all gone 1.3 s after him.
+- It is a few more kinds in the three programs of his specials (`specials/glsl.ts`), on their meshes: no program nor buffer of its own, at most 6 draws (8 in the pixel mode)
+  and none outside the scene. What is red hides the grass behind it: added over green it were yellow.
+  `npm run shots -- --target caves-scenes --pixel --cams escape-teleport --frames 78 --fps 25 --warmup 1`.
+- Gates: `npm run pose-report -- --role guard --move chiefbeaten` (from his guard) and `chiefbeatenwhirl` (out of his whirl), the same with `motion-report`.
+  `npm run shots -- --target caves-scenes --pixel --cams escape,escape-rock,escape-edge,escape-far,escape-gone`.
 
 ## The guards' outfit (the user, 2026-12-29)
 
@@ -467,6 +513,19 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
   His face speaks it to its last word (`caves/cast/speech.ts`, keys in `speech.data.ts`): set on this recording, a new one needs them set again.
+- The scene `escape` (the user, 2026-12-31: beaten, he teleports away with a last word of defiance): "This is not over, convict. We will meet
+  again... soon.", the voice of his threat to the last number and as loud, said quicker, 3.79 s. `scripts/guard.py` has three readings
+  (`READINGS`; `READING` is the one written): C, the user's choice (2026-12-31), runs on, "not" and "will" stressed; A holds "soon" back,
+  B is short of breath. The sprite is `src/client/voice/guard/parting.ts`, loaded with the level.
+  - He vanishes to `CHIEF_VANISH` (`halberd/chief/vanish.ts`, rendered by `fold.ts`), no longer the halberds' torn current (the user,
+    2026-12-31: "less saturated, more science fiction"): a clean machine that folds space. A field gathers for a second (`GATHERS`), its
+    pitch and its pulse climbing, he falls in on himself in one deep drop of pitch, next to nothing, then a glitter that dies away. No shaper at
+    all: tones, air through a sweeping comb and grains, summed; the weight is the lows' and `glue`'s. No pitch stands still, so no hum, no
+    note, no tune. This smooth implosion is the user's choice of three (2026-12-31). Under "soon" it stays 10 dB below him from 300 Hz to 4 kHz.
+  - `escapePart({ line, vanish, at })` (`caves/escape.ts`) makes the scene's part of the cast's own moments (`SAYS`, `VANISH` in
+    `cast/escape.data.ts`), at the chief's place in the room, his voice at his face as he kneels (`CAMERA.face`): the sound starts `GATHERS` before
+    `vanish`, so that its blow is on the frame he is gone. Its last glitter, 0.25 s, dies away past the scene's end;
+    skipped, the scene takes both with it, as any other. Levels: `ESCAPES` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.

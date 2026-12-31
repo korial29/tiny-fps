@@ -12,6 +12,7 @@ import { VEHICLE } from '../../shared/constants/core';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { actOf } from '../dictator/state';
+import { isChief } from '../guards/state';
 import { foughtId, officerId } from '../survival/look';
 import { GLORY_ACT, OUT_HINT } from '../hud/text';
 import { boarding, kmh } from '../hud/format';
@@ -53,7 +54,8 @@ export const rideHud = (
           me,
           // A boss only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
           others.flatMap(p => {
-            if (team(p.id) === youTeam || (p.id === foughtId() && !broken())) {
+            // Nor ever the caves' chief of the guards, who gets away (the user, 2026-12-31).
+            if (team(p.id) === youTeam || (p.id === foughtId() && !broken()) || isChief(p.id)) {
               return [];
             }
             const hp = sneak

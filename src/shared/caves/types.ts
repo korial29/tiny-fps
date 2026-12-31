@@ -85,8 +85,8 @@ export interface EggWall {
 
 /** A scene played before him in the level, once. */
 export interface SceneDef {
-  /** `latched`: a crawler takes a marine's head and he rises; `ceiling`: xenomorphs cross the ceiling; `threat`: the Dictator's guards are in his way. */
-  kind: 'latched' | 'ceiling' | 'threat' | 'leave';
+  /** `latched`: a crawler takes a marine's head and he rises; `ceiling`: xenomorphs cross the ceiling; `threat`: the Dictator's guards are in his way; `escape`: their chief, beaten, gets away; `leave`: the ship takes him. No zone starts the last two. */
+  kind: 'latched' | 'ceiling' | 'threat' | 'escape' | 'leave';
   part: Part;
   on: Zone;
   /** Where its actors go, in order: the marine then the crawler's way, or the xenomorphs' way. */

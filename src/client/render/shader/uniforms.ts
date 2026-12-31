@@ -56,6 +56,8 @@ export const UNIFORMS = [
   'Gf',
   'Gn',
   'Cw',
+  // A fold (guards/going/fold.ts), on the caves alone.
+  'Fd',
   // The overhead view's cut-away (render/cut/glsl.ts), in its twins only.
   'Cu',
 ];
@@ -78,6 +80,7 @@ export const DEPTH_UNIFORMS = [
   'Fz',
   'Hs',
   'Cw',
+  'Fd',
 ];
 
 /** A scene program (fragOf()): its uniforms' places and the arguments last sent to each. */

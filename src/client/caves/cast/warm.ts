@@ -20,6 +20,8 @@ const MOMENTS: Record<string, { at: readonly number[]; eye: Vec3 }> = {
   leave: { at: [], eye: [0, 0, 0] },
   // From its own cameras, near and far.
   threat: { at: [-LEAD, 0.1, 1, 2.2, 3.2, 3.6, 5, 7.9].map(t => t + LEAD), eye: [76, 36.6, 53] },
+  // The chief alone, whose body `threat` has built.
+  escape: { at: [], eye: [0, 0, 0] },
   ceiling: { at: [0.1, 1.5, 3], eye: [8.7, 17.1, -47.5] },
 };
 

@@ -30,6 +30,7 @@ import type { Programs } from './programs';
 import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
+import { isChief } from '../guards/state';
 import { printsFeet } from '../survival/crawler/kin';
 import { brood, landed } from '../survival/kit';
 
@@ -252,7 +253,14 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           continue;
         }
         const flash =
-          !S.posing && S.keen && !p.down && !p.lock && p.hp <= GLORY_HP && colors.get(p.id) !== own;
+          !S.posing &&
+          S.keen &&
+          !p.down &&
+          !p.lock &&
+          p.hp <= GLORY_HP &&
+          colors.get(p.id) !== own &&
+          // No glory kill takes him (the user, 2026-12-31).
+          !isChief(p.id);
         const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
         const r = runners.get(p.id)!;
         r.away = d;

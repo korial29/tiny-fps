@@ -77,6 +77,8 @@ export const SETTLES = 7;
 export const BROKEN = 0.2;
 /** The same of a special attack a parry knocks him out of: his arms are thrown the other way at once. */
 export const KNOCKED = 0.12;
+/** The same as a scene takes him in the middle of anything. */
+export const TAKEN = 0.32;
 /** How much of a parry's stumble another stumble gives him: a shot's or a blade's shock. */
 export const SHOCKED = 0.55;
 /** Seconds before each part of him is as late, or as early, as LATE has it once he is thrown back. */

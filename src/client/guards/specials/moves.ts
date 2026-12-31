@@ -100,9 +100,11 @@ export const ownOn = (
   p: PlayerState,
   t: number,
   dt: number,
+  /** A scene has him stand so too (stage.ts). */
+  scene = false,
 ): void => {
   const k = 1 - Math.exp(-OWN * dt);
-  const on = isSpecial(a);
+  const on = scene || isSpecial(a);
   o.w += (+on - o.w) * k;
   // Between the gait's legs and his own neither foot is under the ground.
   for (const at of [AT.left, AT.right]) {
@@ -126,7 +128,11 @@ export const ownOn = (
   o.prop = since > 0 ? between(PROPS, since) : o.prop * (1 - k);
   if (o.whirl > 0.01) {
     const pace = round! > TURNS ? WHIRL.pace : 0;
-    const half = Math.min(PIVOT.most, (pace * Math.PI) / WHIRL.spin / 2);
+    const half =
+      scene && round === undefined
+        ? o.half
+        : Math.min(PIVOT.most, (pace * Math.PI) / WHIRL.spin / 2);
+    o.half = half;
     pivot(v, -1, p.yaw - o.way, half, o.whirl);
     pivot(v, 1, p.yaw - o.way, half, o.whirl);
     // Down as each foot takes him.

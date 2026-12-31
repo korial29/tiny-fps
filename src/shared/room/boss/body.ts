@@ -63,14 +63,20 @@ export const knock = (
   foe.by = boss.info.id;
 };
 
-/** `foe` stumbles for `ticks`, thrown away from `boss` at `push` m/s; not one in a lock nor lying. */
-export const throwOff = (boss: Player, foe: Player, ticks: number, push: number): void => {
+/** `foe` stumbles for `ticks`, thrown away from `boss`, or along `way`, at `push` m/s; not one in a lock nor lying. */
+export const throwOff = (
+  boss: Player,
+  foe: Player,
+  ticks: number,
+  push: number,
+  way?: readonly [number, number],
+): void => {
   const [p, q] = [boss.state, foe.state];
   if (q.down || q.lock) {
     return;
   }
   const d = apart(p, q);
-  const [dx, dz] = d > 1e-3 ? [(q.x - p.x) / d, (q.z - p.z) / d] : [0, 1];
+  const [dx, dz] = way ?? (d > 1e-3 ? [(q.x - p.x) / d, (q.z - p.z) / d] : [0, 1]);
   knock(boss, foe, dx, dz, ticks, push);
   q.zap = false;
 };

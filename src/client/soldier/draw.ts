@@ -89,7 +89,7 @@ export const soldier = (
   }
   // A body coming apart stays posed by the shader, which burns it away (Fz, dissolve()): skinned
   // on the CPU, it cost 5 to 75 ms a frame for the bolt's 0.9 s.
-  const [gpu, n0] = [list, list?.length ?? 0];
+  const [gpu, n0, v0] = [list, list?.length ?? 0, out.length];
   /** A rigid piece on a joint: into `out`, or made once at the origin into the store and placed there, `scale` its size. */
   const rigid = (
     key: string,
@@ -559,6 +559,7 @@ export const soldier = (
     const { x, y, z } = r.p;
     streaks(out, r, color, ([a, u, f]) => [x + a * c - f * s, y + u, z - a * s - f * c]);
   }
+  guard?.fold(p.id, out, v0, gpu, n0);
   for (let i = n0; k > 0 && gpu && i < gpu.length; i++) {
     gpu[i].z = k;
   }

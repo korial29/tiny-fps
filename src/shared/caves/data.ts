@@ -107,6 +107,17 @@ export const CHIEF = {
 };
 
 /**
+ * A man up on a fallen trunk (1.1 m) or a step of the guards' plain (room/caves/perch.ts; the user, 2026-12-31: "you can climb on
+ * a rock and kill everyone without doing anything"). `step`: metres over the guard's feet from which he is up on something, no less than the height
+ * of the chief's ring (chief/data.ts RING.h). A blow that lands throws him down at `push` m/s, by the first of `asides` (radians off straight
+ * away from the guard) whose floor `far` metres off is `step` lower and has nothing up to `over` metres over his feet in the way.
+ */
+export const PERCH = {
+  ...{ step: 0.5, push: 8, far: 1.2, over: 1.8 },
+  asides: [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6],
+};
+
+/**
  * How he and his men keep to their arena (room/caves/), as shares of the way from its centre to its edge: they go no further than
  * `edge`, and nothing takes them past `hard`; they turn to a player nearer than `heed`; when he is outside, those who fight wait for
  * him on `line`, `apart` radians from each other; the chief starts a special attack within `home` of the centre, or
@@ -170,6 +181,8 @@ export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
   threat: BLAST + 9.1 * TICK_HZ,
+  // He says his last line, is gone at 6.15 s, and the empty place is seen (client/caves/cast/escape.data.ts; the user, 2026-12-31).
+  escape: 7.6 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

@@ -3,7 +3,7 @@
 import { shrug } from '../body/reach';
 import { wield } from '../body/wield';
 import { inv } from '../body/constants';
-import { kneePole, limb, perp, roll } from '../gait/maths';
+import { SHIN as SHANK, THIGH as FEMUR, kneePole, limb, perp, roll } from '../gait/maths';
 import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, rest as stood, slerp, solve, turn } from '../rig';
@@ -15,6 +15,7 @@ import { endsOf } from './drop';
 import { inFist } from './halberd';
 import { AT } from './keys';
 import { RAD } from './plate';
+import type { Own } from './specials/own';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
@@ -31,8 +32,19 @@ const facing = (yaw: number, [r, u, f]: readonly number[]): Vec3 => {
   return [r * c - f * s, u, -r * s - f * c];
 };
 
-/** His legs under the hips as they are now, each foot where the gait had it (`was`) and its own way on. */
-const stand = (q: Pose, was: ReturnType<typeof solve>, v: number[], own: number): void => {
+/** Where his left knee is on the ground, in the world. */
+const kneeOf = (q: Pose, { knee }: Own): Vec3 => add(q.at, facing(q.yaw, knee));
+
+/** On his knee, his hips stay a thigh's length off it, whatever way he leans: it does not slide. */
+const kneels = (q: Pose, own: Own): void => {
+  const knee = kneeOf(q, own);
+  const off = sub(solve(q).pos[J.THIGH_L], knee);
+  const by = off.map(c => own.kneel * c * (FEMUR / Math.hypot(...off) - 1)) as Vec3;
+  turn(axis(Y, -q.yaw), by).forEach((c, i) => (q.hips[i] += c));
+};
+
+/** His legs under the hips as they are now, each foot where the gait had it (`was`) and its own way on; the left one down on its knee as `k` has it. */
+const stand = (q: Pose, was: ReturnType<typeof solve>, v: number[], own: number, k: Own): void => {
   const s = solve(q);
   const across = turn(s.rot[J.PELVIS], X);
   for (const [n, thigh, at] of [
@@ -48,13 +60,21 @@ const stand = (q: Pose, was: ReturnType<typeof solve>, v: number[], own: number)
     // It comes up on its ball or its heel, which stays where it is.
     const [on, up] = roll(t);
     const by = facing(q.yaw, [r, u + up, f]);
-    const to: Vec3 = [
+    let to: Vec3 = [
       was.pos[foot][0] + by[0] - Math.sin(fy) * on,
       was.pos[foot][1] + by[1],
       was.pos[foot][2] + by[2] - Math.cos(fy) * on,
     ];
     const hip = s.pos[thigh];
-    const pole = kneePole(across, q.yaw, fy, n ? 1 : -1, hip, to);
+    const down = n ? 0 : k.kneel;
+    const knee = down ? kneeOf(q, k) : hip;
+    if (down) {
+      to = mix(to, add(knee, facing(q.yaw, k.shin).map(c => c * SHANK) as Vec3), down);
+    }
+    let pole = kneePole(across, q.yaw, fy, n ? 1 : -1, hip, to);
+    if (down) {
+      pole = mix(unit(pole), unit(sub(knee, hip)), down);
+    }
     const [a, b] = limb(hip, to, pole);
     q.rot[thigh] = mul(inv(s.rot[J.PELVIS]), a);
     q.rot[thigh + 1] = mul(inv(a), b);
@@ -91,7 +111,9 @@ export const borne = (gait: Pose, r: Runner): Pose => {
   const { p } = r;
   const { w, prop } = b.own;
   const { yaw } = p;
-  const from = w > 1e-3 ? rested(gait, p, gait.yaw, w) : gait;
+  // His hips lag behind his look as he turns; not in a scene that holds him to the ground.
+  const lags = Math.atan2(Math.sin(gait.yaw - yaw), Math.cos(gait.yaw - yaw));
+  const from = w > 1e-3 ? rested(gait, p, gait.yaw - b.own.square * lags, w) : gait;
   const was = solve(from);
   const q: Pose = { ...from, rot: from.rot.slice(), hips: [...from.hips] };
   // The gait's own turn of the body off his look stays under it.
@@ -101,7 +123,10 @@ export const borne = (gait: Pose, r: Runner): Pose => {
   q.rot[J.PELVIS] = mul(turned(v, AT.pelvis), q.rot[J.PELVIS]);
   q.rot[J.SPINE] = mul(turned(v, AT.spine), q.rot[J.SPINE]);
   q.rot[J.CHEST] = mul(turned(v, AT.chest), q.rot[J.CHEST]);
-  stand(q, was, v, 1 - b.feet * (1 - w));
+  if (b.own.kneel) {
+    kneels(q, b.own);
+  }
+  stand(q, was, v, 1 - b.feet * (1 - w), b.own);
   let s = solve(q);
   // His eyes stay on his man, whatever his trunk does: half of it in the neck.
   const look = mul(mul(axis(Y, yaw), axis(X, 0.7 * p.pitch)), turned(v, AT.head));
@@ -114,7 +139,7 @@ export const borne = (gait: Pose, r: Runner): Pose => {
 
   const chest = s.pos[J.CHEST];
   const off = facing(yaw, v.slice(AT.at, AT.at + 3));
-  const lead: Vec3 = [chest[0] + off[0], chest[1] + off[1], chest[2] + off[2]];
+  let lead: Vec3 = [chest[0] + off[0], chest[1] + off[1], chest[2] + off[2]];
   // The shaft's way, as high as he looks when he strikes; the way a swing takes it; under it.
   const pitch = (AIMED[0] * p.pitch) / RAD;
   const high = Math.min(Math.max(pitch, -AIMED[1]), AIMED[1]) * (r.pole ? 1 : 0.5);
@@ -122,6 +147,11 @@ export const borne = (gait: Pose, r: Runner): Pose => {
   const g = facing(yaw, [-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]);
   const round = facing(yaw, [-Math.cos(az), 0, -Math.sin(az)]);
   const [right, left] = [v[AT.grip], v[AT.grip + 1]];
+  if (b.own.stick) {
+    // Its butt on the ground, his hands are where it has them.
+    const foot = add(q.at, facing(yaw, b.own.butt));
+    lead = mix(lead, add(foot, g.map(c => c * right) as Vec3), b.own.stick);
+  }
   const rear = lead.map((c, i) => c + g[i] * (left - right)) as Vec3;
   // Winded, his left fist leaves it for his thigh.
   const [thigh, along] = prop ? leant(s, yaw) : [rear, g];

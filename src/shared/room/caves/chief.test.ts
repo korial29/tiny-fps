@@ -255,14 +255,27 @@ describe('then he is the boss', () => {
     expect(low).toBeGreaterThan(full);
   });
 
-  it('no single hit ends him, whatever its strength, but the glory kill of one near his end', () => {
+  it('no single hit ends him, whatever its strength', () => {
     const { room, man, chief } = alone();
-    for (const hp of [2 * NADE_HP, 20, 1000, Infinity]) {
+    for (const [hp, how] of [
+      [2 * NADE_HP, FRAG.GUN],
+      [20, FRAG.GUN],
+      [1000, FRAG.GUN],
+      [Infinity, FRAG.GLORY],
+    ]) {
       chief.state.hp = CHIEF.hp.marine;
-      expect(room.harm(chief, hp, man)).toBe(false);
+      expect(room.harm(chief, hp, man, how)).toBe(false);
       expect(chief.state.hp).toBe(CHIEF.hp.marine - CHIEF.most);
     }
-    expect(room.harm(chief, Infinity, man, FRAG.GLORY)).toBe(true);
+  });
+
+  it('is hurt by a gunshot still after an arrow at full draw', () => {
+    const { room, man, chief } = alone();
+    room.shot(chief, Infinity, man, 1, 0);
+    const { hp } = chief.state;
+    expect(hp).toBe(CHIEF.hp.marine - CHIEF.most);
+    room.shot(chief, 1, man, 1, 0);
+    expect(chief.state.hp).toBe(hp - 1);
   });
 
   it('is thrown back and open to a parry, yet nothing but another makes him stumble before long', () => {
@@ -315,7 +328,8 @@ describe('then he is the boss', () => {
   it('is the last the ship waits for', () => {
     const { room, man, chief } = alone();
     expect(room.world.caves!.done).toBe(0);
-    room.harm(chief, Infinity, man, FRAG.GLORY);
+    chief.state.hp = 1;
+    room.harm(chief, 1, man);
     act(room, man);
     expect(room.world.caves!.done).toBe(1);
     expect(room.world.caves!.diver).toBe(NOBODY);

@@ -52,6 +52,8 @@ export class Caves {
   /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
   public duel?: Duel;
   public plan = noPlan();
+  /** The last blow has fallen on him: untouchable, he gets away as this tick ends (room/caves/escape.ts). */
+  public yielded = false;
   /** The tick his last man fell. */
   public alone = 0;
   /** The scenes played this match, a bit each. */
@@ -113,6 +115,7 @@ export class Caves {
     this.runs.forEach(r => (r.early = 0));
     this.chief = { firm: 0, open: 0, told: 0 };
     this.duel = undefined;
+    this.yielded = false;
     this.state.offered = false;
     [this.state.diver, this.state.dive] = [NOBODY, 0];
   }

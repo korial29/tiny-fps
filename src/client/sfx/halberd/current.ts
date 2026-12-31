@@ -44,7 +44,7 @@ export interface Current {
 }
 
 /** `c` read as time goes on, along a straight line, or by even steps of pitch (`geo`). */
-const reader = (c: Curve, geo = false) => {
+export const reader = (c: Curve, geo = false) => {
   let k = 0;
   return (t: number): number => {
     while (k < c.length - 1 && t >= c[k + 1][0]) {
@@ -56,9 +56,10 @@ const reader = (c: Curve, geo = false) => {
     return geo ? a * (b / a) ** u : a + (b - a) * u;
   };
 };
-const samples = (c: Curve) => new Float32Array(Math.ceil(c.at(-1)![0] * RATE) + 1);
+/** As long as `c` goes on, empty. */
+export const samples = (c: Curve) => new Float32Array(Math.ceil(c.at(-1)![0] * RATE) + 1);
 /** The loudest the curve `c` asks for: what each part is brought to. */
-const most = (c: Curve) => Math.max(...c.map(([, v]) => v));
+export const most = (c: Curve) => Math.max(...c.map(([, v]) => v));
 /** How dull the body is: its one-pole low-pass's share. */
 const DULL = 0.06;
 

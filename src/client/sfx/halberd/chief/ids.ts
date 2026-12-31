@@ -21,4 +21,6 @@ export const CHIEF_IDS = {
   CHIEF_WINDED: 391,
   /** He comes alone, as his bar appears. */
   CHIEF_COMES: 392,
+  /** Beaten, he vanishes: a field gathers round him for a second, he falls in, a glitter dies away. */
+  CHIEF_VANISH: 443,
 } as const;

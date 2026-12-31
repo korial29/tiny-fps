@@ -21,6 +21,7 @@ import type { AssaultDef } from '../../../shared/assault/types';
 import { mounted } from '../../assault/gun/rider';
 import { loadCavesKit } from '../../caves/kit';
 import { loadClasses } from '../../classes/kit';
+import { setParts } from '../../guards/stage';
 import { loadGlory } from '../../glory/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
@@ -364,6 +365,7 @@ export const replay = (
     visit({ i, p, r, s, role, table, bout, killer });
   }
   castKin([]);
+  setParts();
   setBoss(undefined);
   setPhase(0);
   setAct(ACT.FIGHT, 0);

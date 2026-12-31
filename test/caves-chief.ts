@@ -1,5 +1,5 @@
 // Test helper: the guards' chief in the small caves (caves.ts), his men with him or he alone.
-import type { Arena, Lair } from '../src/shared/caves/types';
+import type { Arena, CavesDef, Lair } from '../src/shared/caves/types';
 import { ROLE } from '../src/shared/kit';
 import type { Room } from '../src/shared/room';
 import type { Player } from '../src/shared/room/shared';
@@ -11,7 +11,7 @@ const at = (x: number, z: number): Lair => ({ at: [x, 1, z], yaw: 0, on: 'floor'
 /** The ground they keep to in the small caves, its centre their chief's. */
 export const arena: Arena = { at: [0, 1, -8], r: [44, 41] };
 /** Their chief at its centre, `men` round him, the first two of whom attack first. */
-export const clearing = (role: number = ROLE.MARINE, men = 5) => {
+export const clearing = (role: number = ROLE.MARINE, men = 5, over: Partial<CavesDef> = {}) => {
   const all = caves(
     {
       ambushes: [
@@ -25,6 +25,7 @@ export const clearing = (role: number = ROLE.MARINE, men = 5) => {
           arena,
         }),
       ],
+      ...over,
     },
     role,
   );
@@ -39,8 +40,8 @@ export const guards = (room: Room): Player[] =>
 export const chiefOf = (room: Room): Player => guards(room).find(p => p.info.chief)!;
 export const men = (room: Room): Player[] => guards(room).filter(p => !p.info.chief);
 /** He alone is left. */
-export const alone = (role?: number) => {
-  const all = clearing(role, 0);
+export const alone = (role?: number, over?: Partial<CavesDef>) => {
+  const all = clearing(role, 0, over);
   return { ...all, chief: chiefOf(all.room) };
 };
 export const place = (p: Player, x: number, z: number, yaw = 0) =>

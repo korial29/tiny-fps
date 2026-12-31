@@ -36,6 +36,7 @@ import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
 import { bared, opens, sways, tellFend, turned } from './caves/ward';
+import { thrown } from './caves/perch';
 import { headOn } from '../headshot/line';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -169,8 +170,9 @@ export const striking = {
       if (this.harm(foe, hp, p, FRAG.BLADE, felled(FALL.STRUCK, ...knock(p.state)))) {
         foe.state.lost = limbOf(p.state, drawn);
       } else if (sways(this, foe, SHOCK_TICKS)) {
-        const [dx, dz] = knock(p.state);
-        stumble(foe.state, dx, dz, SHOCK_TICKS, SHOCK_KNOCK * (p.state.heavy ? HEAVY : 1));
+        const push = SHOCK_KNOCK * (p.state.heavy ? HEAVY : 1);
+        const [dx, dz, v] = thrown(this, p, foe, knock(p.state), push);
+        stumble(foe.state, dx, dz, SHOCK_TICKS, v);
         foe.state.daze = Math.max(foe.state.daze ?? 0, DAZE_TICKS);
         foe.state.zap = true;
         foe.by = p.info.id;

@@ -2,7 +2,7 @@
 // gestures on his phrases whatever their lengths.
 import { describe, expect, it } from 'vitest';
 import { LEAD_TICKS, RUN_TICKS } from '../../../shared/assault';
-import { PLAYER_R } from '../../../shared/constants/core';
+import { PLAYER_R, TICK_HZ } from '../../../shared/constants/core';
 import { SLOTS } from '../../../shared/assault/data';
 import { JOINT, solve, turn } from '../../rig';
 import { WORDS } from '../../voice/leader/words';
@@ -36,6 +36,21 @@ describe('the leader at the bow', () => {
       const nose = (t: number) => turn(at(f, 1, t).rot[JOINT.CHEST], [0, 0, -1])[2];
       expect(nose(200)).toBeGreaterThan(0.3);
       expect(nose(LEAD_TICKS + RUN_TICKS)).toBeLessThan(0);
+    }
+  });
+
+  it('speaks to his troops, his head near level, not thrown back (the user, 2026-12-31)', () => {
+    for (const f of ALL) {
+      for (const lane of [0, 1]) {
+        const up: number[] = [];
+        for (let t = 60; t < 90 + WORDS[f].secs * TICK_HZ + 20; t += 2) {
+          const nose = turn(at(f, lane, t).rot[JOINT.HEAD], [0, 0, -1]);
+          up.push((Math.asin(nose[1]) * 180) / Math.PI);
+        }
+        expect(Math.max(...up), `${f} ${lane}`).toBeLessThan(15);
+        const mean = up.reduce((a, b) => a + b) / up.length;
+        expect(Math.abs(mean), `${f} ${lane}`).toBeLessThan(3.5);
+      }
     }
   });
 

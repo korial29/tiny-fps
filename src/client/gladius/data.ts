@@ -151,8 +151,8 @@ export const SHIELD = {
    * share of the radius; to the wearer's own eyes the panels start at the circle, and he sees the foe through the middle.
    */
   fill: {
-    middle: [0.09, 0.8],
-    rim: [0.5, 1.9],
+    middle: [0.015, 0.7],
+    rim: [0.16, 2],
     hides: 0.6,
     gap: 0.005,
     from: 0.38,

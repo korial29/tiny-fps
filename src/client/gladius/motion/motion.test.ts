@@ -126,14 +126,18 @@ describe('his own view', () => {
       expect(Math.hypot(w[0], w[2])).toBeLessThan(0.45);
     });
   });
-  it('has the whole disc of the guard before him, his man over it', () => {
-    own('gladguard', 0, (o, i) => {
+  it.each([0, 1])('has the whole disc of the guard before him, his man over it (%i)', build => {
+    own('gladguard', build, (o, i) => {
       if (i < 60) {
         return;
       }
       const [c, n, [r]] = shieldAt(o.s);
       expect(dot(n, o.B[2])).toBeGreaterThan(0.75);
       const up = cross(n, r);
+      // The crosshair's own line passes the disc's plane outside its rim, with room to spare.
+      const far = dot(sub(c, o.eye), n) / dot(o.B[2], n);
+      const at = o.eye.map((v, j) => v + o.B[2][j] * far) as Vec3;
+      expect(Math.hypot(...sub(at, c)), `frame ${i}`).toBeGreaterThan(SHIELD.r * 1.12);
       for (let k = 0; k < 16; k++) {
         const a = (k * Math.PI) / 8;
         const rim = c.map(

@@ -309,6 +309,15 @@ moved to 1-4 kHz), and writes one sprite a faction and `voice/leader/words.ts` (
 the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`; while he speaks,
 bursts and knocks play `under` dB lower (-8).
 
+He stands at a front corner of the deck (starboard on the middle and right lanes, port on the left), off the slots and the
+way to the ramp: decoration on the client alone (`src/client/assault/leader/`), with no collision, no name and nothing on
+the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and has him speak from 1.5 s to those aboard within
+the first 3 s; dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
+phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
+At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
+body while the match loads. `Crew.burst({ tick, side })` makes him duck from a shell in the water: not wired yet.
+Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leader.mjs`).
+
 ## The bunkers and the laser machine guns
 
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.

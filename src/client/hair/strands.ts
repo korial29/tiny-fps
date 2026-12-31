@@ -192,7 +192,15 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
       : [FAR_COLS, FAR_ROWS];
   // Loose ends are cut in tips, lock by lock: the bob's all round, the swept top's on its long side.
   const loose = (a: number) => looseAt(style, a);
-  const { low, off, tip: cut = 1, give: moves = 1, light: lift = 1, crown = TOP_IN, relief = 1 } = SHELLS[style];
+  const {
+    low,
+    off,
+    tip: cut = 1,
+    give: moves = 1,
+    light: lift = 1,
+    crown = TOP_IN,
+    relief = 1,
+  } = SHELLS[style];
   const top = TOP - crown;
   const grid: V[][] = [];
   for (let r = 0; r <= rows + 1; r++) {
@@ -204,9 +212,7 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
         const a = -Math.PI + (2 * Math.PI * (i + 0.5)) / cols;
         // The locks (the user, 2026-11-12): ridges that run down the shell, wavering, a groove
         // between two of them; fuller to the ends.
-        const ridge = fine
-          ? ridgeAt(style, a, t)
-          : RIDGE_MEAN;
+        const ridge = fine ? ridgeAt(style, a, t) : RIDGE_MEAN;
         const tip = fine ? cut * TIP_CUT * ridge ** 2 * loose(a) : 0;
         const y = Math.max(
           top + (low(a) - tip - top) * t ** FALL - (tuck ? TUCK_DROP : 0),
@@ -218,7 +224,10 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
           tuck
             ? TUCK_OFF
             : off(a, t) +
-                relief * RELIEF * (ridge ** RIDGE_SHARP - RIDGE_MEAN) * (RELIEF_ROOT + RELIEF_GROW * t),
+                relief *
+                  RELIEF *
+                  (ridge ** RIDGE_SHARP - RIDGE_MEAN) *
+                  (RELIEF_ROOT + RELIEF_GROW * t),
         );
         // Lighter where the light catches the top's turn, darker to the ends; strands round it.
         const light =
@@ -395,11 +404,7 @@ const makeCards = (style: number) => {
     for (let c = 0; c < count * cards; c++) {
       const a0 = -Math.PI + 2 * Math.PI * rnd();
       // Short clumps start anywhere over the head, the last ones ending on the edge.
-      const t0 = base
-        ? clump
-          ? (1 - clump) * rnd() ** 0.7
-          : 0.3 * rnd() ** 2
-        : 0.08 * rnd();
+      const t0 = base ? (clump ? (1 - clump) * rnd() ** 0.7 : 0.3 * rnd() ** 2) : 0.08 * rnd();
       const end = base && clump ? t0 + clump : 1;
       const up = lift * (0.6 + 0.8 * rnd());
       const drift = (rnd() - 0.5) * (base == 200 ? 0.2 : 0.3);
@@ -424,7 +429,10 @@ const makeCards = (style: number) => {
         // A clump's root starts under the base and rises out of it: no row of cut ends on the crown.
         const o =
           (off(a, tt) +
-            relief * RELIEF * (ridge ** RIDGE_SHARP - RIDGE_MEAN) * (RELIEF_ROOT + RELIEF_GROW * tt)) *
+            relief *
+              RELIEF *
+              (ridge ** RIDGE_SHARP - RIDGE_MEAN) *
+              (RELIEF_ROOT + RELIEF_GROW * tt)) *
             depth +
           up * (base ? Math.min(1, u * 5) : 1) +
           // A flyaway arches off the head toward its tip.

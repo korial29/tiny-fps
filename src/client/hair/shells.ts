@@ -53,6 +53,8 @@ export interface Shell {
   broad?: number;
   fray?: number;
   give?: number;
+  /** How dark the close hair's underlayer is (UNDER_DARK): lighter, no black line under a short front edge. */
+  under?: number;
   /** How deep its locks are cut, over the woman's. */
   relief?: number;
   /** How far under the crown its first row lies (TOP_IN): less, a rounder top. */

@@ -59,11 +59,7 @@ export const gear = (d: Dress) => {
   };
   // The hair, hers or the cut a man picked, on the head while it is on them; tucked in under a
   // helmet or the ninja's hood. Not the Dictator's nor his guards', who share the man's body.
-  const style = build
-    ? styleOf(p.id, picked)
-    : dictator || guarded
-      ? undefined
-      : cutOf(picked);
+  const style = build ? styleOf(p.id, picked) : dictator || guarded ? undefined : cutOf(picked);
   if (top && style !== undefined && !helmets && !helmed && !ninja && !xeno && !isHunter) {
     const from = out.length;
     hair(

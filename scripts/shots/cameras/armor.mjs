@@ -47,6 +47,9 @@ for (const hair of [0, 1, 2, 3]) {
   cams[`cut${hair}`] = { ...HEAD, rank: 1, hair };
   cams[`cutback${hair}`] = { ...NAPE, rank: 1, hair };
   cams[`cutmenu${hair}`] = { portrait: true, rank: 1, hair };
+  // The levels under the close one: near at 7 m, far at 14 m, the head alone.
+  cams[`cutnear${hair}`] = { orbit: { ...HEAD.orbit, away: 7, fov: 7 }, rank: 1, hair };
+  cams[`cutfar${hair}`] = { orbit: { ...HEAD.orbit, away: 14, fov: 3.5 }, rank: 1, hair };
   cams[`cuthead${hair}`] = { ...HEAD, rank: 2, hair };
 }
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };

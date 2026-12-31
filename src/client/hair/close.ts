@@ -33,7 +33,7 @@ export const closeOf = (style: number) => {
   let v = close.get(style);
   if (!v) {
     const [m, c] = [make(style, true, true), cardsOf(style)];
-    const { low, tip: cut = 1, crown = TOP_IN } = SHELLS[style];
+    const { low, tip: cut = 1, crown = TOP_IN, under = UNDER_DARK } = SHELLS[style];
     const scale = scaleOf(style);
     const top = TOP - crown;
     // How far down to the hem; only a loose style's frays, a pulled one ends on the hairline.
@@ -58,7 +58,7 @@ export const closeOf = (style: number) => {
         m[i + 3],
         m[i + 4],
         m[i + 5],
-        m[i + 6] * UNDER_DARK,
+        m[i + 6] * under,
         m[i + 7] ** SWING_ROOT / SWING,
         HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN),
         // Below -1: the underlayer, and how far down to its hem (the shader dissolves its edge).

@@ -219,6 +219,16 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   side of each line to a runner's chest on the sand at x 50 every 10 m and in each seawall gap,
   0.6 m under it).
 
+## The frigate (the user, 2026-12-31)
+
+"Make a frigate as scenery far off in the sea": `src/client/beachhead/frigate/`, scenery alone, still, with
+no collision, light or fire. 126 m long and 41 m to its masthead, it lies at (-350, -125), its bow to the
+lanes and a little to the beach: about 380 m from the shore and 480 from the bunkers, 80 m clear of the
+southern lane's way out, off the far island's side. A pixel there is about half a metre, so nothing
+on it is thinner than 0.7 m, and its hull goes 2.6 m under the water, past a swell's trough. Its sizes,
+place and tones are in `data.ts`; the cameras are `shipsand`, `shipslit`, `shipslitnorth`, `shipdeck`,
+`shipzoom` and `shipzoomslit` of `npm run shots -- --target beachhead`.
+
 ## Shell fire
 
 - The host draws each shell's spot from the match's seed: every player sees the same shells.

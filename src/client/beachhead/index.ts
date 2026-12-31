@@ -42,6 +42,7 @@ import { bannersOf } from './banners';
 import { casemates } from './casemate';
 import { cliffs } from './cliff';
 import { boulder, scree } from './scree';
+import { frigate } from './frigate/index';
 import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
@@ -182,7 +183,7 @@ export function* beachhead(
   const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
   return {
-    land: land.concat(works, rocks),
+    land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
     layers: drawnLayers(),

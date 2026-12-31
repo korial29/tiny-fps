@@ -5,7 +5,7 @@ import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { BUNKERS, FLOOR, FRAME } from '../../../shared/beachhead/frame';
 import { build } from '../../../shared/world';
 import { STRIKE } from '../../weather/data';
-import { strikeOf } from '../../weather/strikes';
+import { placed, strikeOf, unplace } from '../../weather/strikes';
 import type { Strike } from '../../weather/strikes';
 import type { Vec3 } from '../../mesh';
 import { MUSIC_RATE } from '../music';
@@ -162,6 +162,7 @@ describe('the storm played', () => {
   });
 
   it('has each thunder from its strike’s side, a crack with the near ones alone, never the same take twice running', () => {
+    unplace();
     const { plays, go } = run();
     go(open, 100, 1500);
     const all = heardIn(100, 1599.9);
@@ -170,14 +171,29 @@ describe('the storm played', () => {
     all.forEach((s, i) => {
       const { id, at } = rolls[i];
       expect((s.power >= THUNDER.near ? ROLLS : FARS).includes(id)).toBe(true);
-      expect(at[0] - open[0]).toBeCloseTo(s.dx);
-      expect(at[2] - open[2]).toBeCloseTo(s.dz);
+      // No frame drew them: one ahead of him is heard from inland.
+      const { dx, dz } = placed(s, [1, 0]);
+      expect(at[0] - open[0]).toBeCloseTo(dx);
+      expect(at[2] - open[2]).toBeCloseTo(dz);
     });
     expect(plays.length - rolls.length).toBe(all.filter(s => s.power > THUNDER.crack.from).length);
     for (const of of [ROLLS, FARS, CRACKS]) {
       const ids = plays.map(p => p.id).filter(id => of.includes(id));
       ids.forEach((id, i) => expect(id).not.toBe(ids[i - 1]));
     }
+  });
+
+  it('has the thunder of a strike ahead come from where its bolt was drawn', () => {
+    unplace();
+    const s = heardIn(100, 400).find(x => x.ahead)!;
+    // The renderer's call, as he looks along z.
+    const { dx, dz } = placed(s, [0, 1]);
+    expect(dz).toBeGreaterThan(0.85);
+    const { plays, go } = run();
+    go(open, s.heard - 0.2, 0.4);
+    expect(plays[0].at[0] - open[0]).toBeCloseTo(dx);
+    expect(plays[0].at[2] - open[2]).toBeCloseTo(dz);
+    unplace();
   });
 
   it('plays none before the player is in the game', () => {

@@ -96,6 +96,15 @@ export default {
     // The five from above: the south two and the north three.
     roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
     roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
+    // The frigate far out at sea (the user, 2026-12-31): from the sand at a runner's eye, from the south
+    // and the north bunkers' guns, from a barge's deck in the middle lane, and close by a long lens from
+    // the sand and from the south bunker.
+    shipsand: free([-4, 2.2, 58], [-350, 12, -70], 70),
+    shipslit: free([101.6, 31.6, 36], [-350, 8, -90], 70),
+    shipslitnorth: free([101.6, 31.6, 84], [-350, 8, -90], 70),
+    shipdeck: free([-90, 2.6, 60], [-350, 12, -90], 70),
+    shipzoom: free([-4, 2.2, 58], [-350, 16, -125], 14),
+    shipzoomslit: free([101.6, 31.6, 36], [-350, 14, -125], 12),
     // The defenders' banners on the bunkers (the user, 2026-12-23), each view in round one (blue holds)
     // and, under its name and '2', in round two (red does).
     ...banners(''),

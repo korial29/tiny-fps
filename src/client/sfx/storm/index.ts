@@ -7,7 +7,7 @@ import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { STRIKE } from '../../weather/data';
-import { strikeOf } from '../../weather/strikes';
+import { placed, strikeOf } from '../../weather/strikes';
 import type { Strike } from '../../weather/strikes';
 import type { Audio, Loop } from '../audio';
 import { MUSIC_RATE } from '../music';
@@ -108,7 +108,10 @@ export const createStorm = (world: World, audio: Pick<Audio, 'bank' | 'loop' | '
     roof += (to - roof) * (1 - Math.exp(-dt / COVER.ease));
   };
 
-  const thunder = (s: Strike, eye: Vec3, wet: boolean) => {
+  /** Inland: where a strike ahead of him is heard when no frame drew it, so placed it, before. */
+  const INLAND = [1, 0] as const;
+  const thunder = (due: Strike, eye: Vec3, wet: boolean) => {
+    const s = placed(due, INLAND);
     const near = s.power >= THUNDER.near;
     const dull = wet ? UNDER.thunder : INDOORS.thunder * roof;
     // A second number out of its seed, which picks the take.

@@ -7,7 +7,7 @@ import { createBody } from './body/create';
 import { animate } from './soldier/animate';
 import { soldier } from './soldier/draw';
 import type { Runner } from './soldier/types';
-import { Verts, room, scratch } from './verts';
+import { Verts, grown, room, scratch } from './verts';
 
 describe('Verts, the frame vertices (docs/PERFORMANCE.md)', () => {
   it('grows as it is written, keeps what it holds, and starts again from a lower length', () => {
@@ -86,5 +86,23 @@ describe('Verts, the frame vertices (docs/PERFORMANCE.md)', () => {
     draw(v);
     expect(v.length).toBe(plain.length + 3);
     expect(v.slice(3, v.length)).toEqual(plain);
+  });
+});
+
+describe('grown()', () => {
+  it('keeps what the array held and frees its old memory at once, for the browser to collect nothing', () => {
+    const a = new Float32Array([1, 2, 3]);
+    const b = grown(a, 6);
+    expect([...b]).toEqual([1, 2, 3, 0, 0, 0]);
+    // Detached: no dead buffer waits for the collection some 100 s after the load.
+    expect(a.length).toBe(0);
+    expect([...grown(b, 2)]).toEqual([1, 2]);
+  });
+
+  it('copies where the browser has no transfer()', () => {
+    const a = new Float32Array([1, 2, 3]);
+    Object.defineProperty(a.buffer, 'transfer', { value: undefined });
+    expect([...grown(a, 4)]).toEqual([1, 2, 3, 0]);
+    expect([...a]).toEqual([1, 2, 3]);
   });
 });

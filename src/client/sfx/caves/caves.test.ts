@@ -25,7 +25,7 @@ import { createDen } from './index';
 import type { Heed } from './index';
 import { COMES, FEET, LATCHED, LEAVE, PITCH, THREATENS } from './mix';
 import { CAVES_SOUNDS } from './render';
-import { BURIED, LASTS, ROCKS } from './rockfall/data';
+import { BIG, BURIED, LASTS, ROCKS } from './rockfall/data';
 import { partsOf } from './scenes';
 
 const secs = (s: Float32Array) => s.length / RATE;
@@ -36,17 +36,30 @@ describe('the caves’ sounds', () => {
     expect([...CAVES_SOUNDS].sort((a, b) => a - b)).toEqual(own.map(([, id]) => id));
   });
 
-  it('bring the rock down in the way out: the blast, the rocks, the pile, the last stones, then nothing', () => {
+  it('bring the rock down in the way out: dull heavy blocks that do not ring, then the dust that thins out', () => {
     const s = sound('CAVES_ROCKFALL');
-    const over = (a: number, b: number) => rms(s.subarray(a * RATE, b * RATE));
+    const over = (a: number, b: number, x = s) => rms(x.subarray(a * RATE, b * RATE));
     expect(s.length / RATE).toBeCloseTo(LASTS.secs, 2);
-    // The blast the loudest, a breath before the first rocks, the pile that shuts it over what follows.
-    expect(over(0, 0.2)).toBeGreaterThan(1.8 * over(BURIED, BURIED + 0.2));
-    expect(over(BURIED, BURIED + 0.1)).toBeGreaterThan(1.4 * over(BURIED - 0.12, BURIED - 0.02));
-    expect(over(ROCKS, ROCKS + 0.05)).toBeGreaterThan(over(ROCKS - 0.05, ROCKS));
-    // The last stone, alone.
-    expect(over(2.74, 2.8)).toBeGreaterThan(2 * over(2.65, 2.72));
-    expect(over(3.3, 3.5)).toBeLessThan(0.005);
+    // Each slab is heard as it is seen to land.
+    for (const [late] of BIG) {
+      expect(over(late, late + 0.05)).toBeGreaterThan(1.3 * over(late - 0.03, late));
+    }
+    // No note in it: over any half second it is never like itself one period later (a resonance is, past 0.6).
+    for (let t = ROCKS; t < BURIED; t += 0.2) {
+      const x = s.subarray(t * RATE, (t + 0.5) * RATE);
+      const e = x.reduce((m, v) => m + v * v, 0);
+      for (const hz of [60, 80, 100, 130, 170, 220, 300, 400]) {
+        // Eight periods on, 20 ms or more: what still beats then rings.
+        const lag = Math.round((8 * RATE) / hz);
+        expect(x.reduce((m, v, i) => m + v * (x[i + lag] ?? 0), 0) / e, `${hz} Hz`).toBeLessThan(
+          0.3,
+        );
+      }
+    }
+    // The dust under the blocks, thinner and thinner, then nothing.
+    expect(over(1.8, 2.2)).toBeLessThan(0.6 * over(ROCKS, BURIED));
+    expect(over(2.8, 3.2)).toBeLessThan(0.6 * over(1.8, 2.2));
+    expect(over(3.6, 3.8)).toBeLessThan(0.003);
   });
 
   it('warn of a drop at once, and higher than a gun', () => {

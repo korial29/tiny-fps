@@ -406,9 +406,10 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
 - In the caves' chunk (`cavesKit.createDen`), made while the match loads (`Den.ahead()`), told of each frame by
   `play/frame/camera.ts`. How the sounds are made: `data.ts`; when, where and how loud: `mix.ts`. The rock's echo is laid in the
   samples (`cavern()` in `render.ts`), so it costs nothing as they play.
-- The way out of the gorge blown behind him, `CAVES_ROCKFALL` (`rockfall/`, the user, 2026-12-31): one sound of 3.5 s, blast, rocks,
-  pile, last stones, dust. Played once, on the blast's frame, at the foot of the fall: `audio.play(SOUND.CAVES_ROCKFALL, at)`.
-  The first rocks land `ROCKS` (0.32 s) after it, the pile shuts the way at `BURIED` (1.5 s): what is drawn follows them.
+- The way out of the gorge blown behind him, `CAVES_ROCKFALL` (`rockfall/`, the user, 2026-12-31): one sound of 3.8 s, noise alone, with
+  no tone, ring or echo: a muffled thump, heavy blocks on the ground, dull and dead in a tenth of a second, that grind on each other,
+  then dust and gravel that thin out. Played once, on the blast's frame, at the foot of the fall: `audio.play(SOUND.CAVES_ROCKFALL, at)`.
+  The first rocks land `ROCKS` (0.32 s) after it, the pile shuts the way at `BURIED` (1.5 s), a slab at each of `BIG`: what is drawn follows them.
 - The warning, `CAVES_WARN`, is for a drop on him and nothing else: placed at the diver, 3 to 6 dB over his own pistol,
   higher than any gun. The claws overhead are heard of one at a time, and only of those that move.
 - The scenes' cues follow the cast's own beats (`scenes.ts` reads `latched.data.ts`, and `guards/data/threat.ts`: the chief's butt on the ground, each man's

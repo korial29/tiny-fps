@@ -40,7 +40,7 @@ const looped = (secs: number, make: (i: number) => number) => {
 };
 
 /** Each drop a scrap of noise dulled over its own Hz, most of them weak; round the loop. */
-const patter = (out: Float32Array, { many, dies, hz, share }: Drops, seed: number) => {
+export const patter = (out: Float32Array, { many, dies, hz, share }: Drops, seed: number) => {
   const rand = mulberry(seed);
   const some = () => (rand() + 1) / 2;
   for (let d = Math.round((many * out.length) / MUSIC_RATE); d > 0; d--) {

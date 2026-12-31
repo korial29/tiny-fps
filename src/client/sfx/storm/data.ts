@@ -174,3 +174,45 @@ export const THUNDER = {
 export const LATE = 0.5;
 /** A loop's volume is set again once it has moved by so much of itself. */
 export const MOVED = 0.02;
+
+/**
+ * A shell in the water: the boom, smothered (`shove` the water's one give, `give` s); the column that rushes up; its mass back
+ * down; the spray that rains on the deck after. Each comes `from` a time, up over `rise`, and dies in `dies` s.
+ */
+export const BURST = {
+  secs: 3,
+  boom: { from: 0, rise: 0.006, dies: 0.32, hz: [48, 340], share: 2, shove: 0.35, give: 0.011 },
+  column: { from: 0.03, rise: 0.16, dies: 0.34, hz: [280, 1500], share: 0.75 },
+  falls: { from: 0.85, rise: 0.2, dies: 0.28, hz: [160, 1100], share: 0.5 },
+  spray: {
+    from: 0.8,
+    rise: 0.45,
+    dies: 0.7,
+    drops: { many: 700, dies: [0.0015, 0.006], hz: [700, 3000], share: 0.35 } as Drops,
+  },
+  glue: 0.35,
+  peak: 0.85,
+  seeds: [406, 407, 408],
+};
+/** The hull knocked: its thud, then its plates' groan over `groan.over`, `slips` a second, each dying in `dies` s. */
+export const KNOCK = {
+  secs: 1.3,
+  thud: {
+    from: 0,
+    rise: 0.003,
+    dies: 0.13,
+    hz: [55, 260] as const,
+    shove: 0.3,
+    give: 0.009,
+  },
+  groan: {
+    from: 0.14,
+    slips: 34,
+    dies: 0.013,
+    hz: [110, 480] as const,
+    share: 2.2,
+    over: { from: 0.14, rise: 0.15, dies: 0.22 },
+  },
+  peak: 0.8,
+  seeds: [409, 410],
+};

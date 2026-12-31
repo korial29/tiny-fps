@@ -17,4 +17,13 @@ export const STORM_IDS = {
   STORM_FAR_A: 403,
   STORM_FAR_B: 404,
   STORM_FAR_C: 405,
+  /**
+   * Round the first barge (burst.ts; the user, 2026-12-31): a shell in the water beside the hull, three takes, played where it
+   * bursts; the hull knocked, two takes, played centred for who stands on its deck.
+   */
+  STORM_BURST_A: 406,
+  STORM_BURST_B: 407,
+  STORM_BURST_C: 408,
+  STORM_KNOCK_A: 409,
+  STORM_KNOCK_B: 410,
 } as const;

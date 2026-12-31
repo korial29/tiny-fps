@@ -137,6 +137,8 @@ const SHARED = {
     'client/sfx/presence/index.ts',
     'client/sfx/sounds.ts',
   ],
+  // The landing's leader (the user, 2026-12-31): the classes' numbers, by which his faction is told.
+  'client/voice/leader/chief.ts': ['shared/kit.ts'],
   // The storm over the landing heard (the user, 2026-12-31): the beach's frame, which the map in the entry is laid by, and the
   // ray up to a roof (world.ts), which the predictor shoots with; the kit's clamp; the noise, the loops' seam, the rate and the
   // level that the entry's own sounds are made with, and the sound ids.

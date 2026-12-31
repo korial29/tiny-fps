@@ -296,7 +296,12 @@ export const LAYERS: Voice[][] = [
   [],
   // CAVES_ROCKFALL (caves/rockfall/).
   [],
-  // STORM_RAIN to STORM_FAR_C: the landing's storm (storm/), which its chunk brings.
+  // STORM_RAIN to STORM_KNOCK_B: the landing's storm and what bursts round its first barge (storm/), which its chunk brings.
+  [],
+  [],
+  [],
+  [],
+  [],
   [],
   [],
   [],

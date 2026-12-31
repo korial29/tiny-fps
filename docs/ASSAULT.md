@@ -282,6 +282,17 @@ numbers in `data.ts`.
 - The thunder of each strike the sky shows (`src/client/weather/strikes.ts`), at its `heard` time and from its side: near ones
   crack over their roll, far ones roll low. None before the player is in the game, none of those missed by a hidden tab.
 
+**Bursts round the first barge** (`burst.ts`): `BURSTS`, three takes of a shell in the water (boom, column, water falling back),
+and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's effects play them.
+
+## The leader's words (the user, 2026-12-31)
+
+On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' voices, shouted (higher, wider melody, energy
+moved to 1-4 kHz), and writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`; while he speaks,
+bursts and knocks play `under` dB lower (-8).
+
 ## The bunkers and the laser machine guns
 
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.

@@ -89,10 +89,10 @@ const fallen = (spot: SpotAt, slot: (t: Tint) => number) =>
     const s = spot([x, GROUND, z], UP, 1.5, 33500 + i);
     for (let k = 0; k < 3; k++) {
       const e = 2.09 * k + 1.4 * s.r(k);
-      const w = [0.62, 0.42, 0.3][k] + 0.2 * s.r(10 + k);
-      const [c, d] = [Math.cos(e) * r[0] * 0.92, Math.sin(e) * r[1] * 0.92];
+      const w = [0.65, 0.5, 0.35][k] + 0.2 * s.r(10 + k);
+      const [c, d] = [Math.cos(e) * (r[0] - 0.4 * w), Math.sin(e) * (r[1] - 0.4 * w)];
       const at: Vec3 = [x + c, GROUND - 0.1, z + d];
-      crag(s.big, at, w, w * (1 + 0.6 * s.r(20 + k)), slot('rock'), 1.5, 0.4 * s.r(30 + k));
+      crag(s.big, at, w, w * (0.9 + 0.5 * s.r(20 + k)), slot('rock'), 1.5, 0.4 * s.r(30 + k));
     }
   });
 

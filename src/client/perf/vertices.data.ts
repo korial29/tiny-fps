@@ -63,10 +63,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // Then 5 851 827 -> 6 633 897 (the user, 2026-12-29: "a passage under the water in a tunnel, with crystals, a very beautiful
   // passage"): the pool, the 87 m of tunnel, the drowned chamber and the well, their crystals, weed and anemones. Still at most
   // 0.8 million drawn from any one place.
-  // Then 6 633 897 -> 6 727 866 (the user, 2026-12-31: "you can climb on a rock of the scenery", "make them higher"): the
+  // Then 6 633 897 -> 6 725 640 (the user, 2026-12-31: "you can climb on a rock of the scenery", "make them higher"): the
   // clearing's thirteen rocks 8 to 8.75 m high in place of 1 to 2.25, what grows on their sides, the stones at their feet.
   // 0.87 million drawn at most, from behind them at the clearing's far end (0.79 before).
-  caves: { all: 6727866, detail: 0 },
+  caves: { all: 6725640, detail: 0 },
 };
 
 /**

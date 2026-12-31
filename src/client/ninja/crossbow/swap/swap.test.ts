@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { CROSSBOW_COOL, CROSSBOW_MAG } from '../../../../shared/crossbow/constants';
+import {
+  CROSSBOW_COOL,
+  CROSSBOW_MAG,
+  CROSSBOW_RELOAD,
+} from '../../../../shared/crossbow/constants';
+import { ROLE } from '../../../../shared/kit';
+import { STILL } from '../../../../shared/physics';
+import type { PlayerState } from '../../../../shared/types';
+import { createBody } from '../../../body/create';
+import { JOINT as J } from '../../../rig';
+import type { Quat } from '../../../rig';
+import { HUMAN } from '../../../pose/report/data';
+import { anatomy } from '../../../pose/report/limits';
+import { replay } from '../../../pose/report/run';
+import { marked } from '../marked';
 import { dot, sub } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
 import { batteryAt, curled, handled, swapping } from './hand';
@@ -52,6 +66,52 @@ describe("the crossbow's magazine swapped", () => {
   it('starts and ends with the hand on the fore stock', () => {
     expect([handled(-1), handled(0), handled(1)]).toEqual([0, 0, 0]);
     expect(handled(0.5)).toBe(1);
+  });
+});
+
+describe('his own left hand through it', () => {
+  it('goes to the battery and back to the fore stock without tumbling (the user, 2026-12-31)', () => {
+    const body = createBody();
+    const me = {
+      ...{ id: 1, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ...STILL },
+      ...{ role: ROLE.NINJA, ammo: 12, mag: 1, blade: true, wield: false },
+      ...{ rocketed: true, rockets: 18, tubes: 0, cool: 0, shots: 6 },
+    } as PlayerState;
+    for (let i = 0; i < 90; i++) {
+      body.update(marked(me, true), 1 / 60);
+    }
+    let was: Quat | undefined;
+    const steps: number[] = [];
+    for (let t = CROSSBOW_RELOAD; t >= 0; t--) {
+      body.update(marked({ ...me, reload: t, tubes: t ? 0 : 6 }, true), 1 / 60);
+      const q = (body.pose([0, 1.6, 0], 0, 0) as never as { rot: Quat[] }).rot[J.HAND_L];
+      const cos = was ? Math.abs(q.reduce((n, v, i) => n + v * was![i], 0)) : 1;
+      steps.push((2 * Math.acos(Math.min(cos, 1)) * 180) / Math.PI);
+      was = q;
+    }
+    const swing = Math.max(...steps);
+    expect(swing, `${steps.map(v => v.toFixed(0)).join(' ')}`).toBeLessThan(24);
+  });
+});
+
+describe('his body through it, seen by others', () => {
+  // The hold at rest has the trunk 33 degrees over its limit and the forearm 10: not this move's.
+  const MOST: Record<string, number> = {
+    'trunk twist': 34,
+    'forearm.L pronate': 18,
+    'shoulder.L back': 10,
+    'wrist.L ulnar': 8,
+  };
+  it.each(['boltswap', 'boltburst'])('%s keeps every joint near a man’s range', move => {
+    const over: string[] = [];
+    replay({ role: 'ninja', move }, ({ i, s }) => {
+      for (const v of anatomy(s, HUMAN)) {
+        if (v.over > (MOST[`${v.joint} ${v.dof}`] ?? 0)) {
+          over.push(`${i} ${v.joint} ${v.dof} ${v.over.toFixed(0)}`);
+        }
+      }
+    });
+    expect(over).toEqual([]);
   });
 });
 

@@ -122,7 +122,10 @@ export const BODY_KEYS = [
  */
 export const HAND = {
   off: [0.02, 0.165],
-  gone: [0.663, 0.79],
+  gone: [0.663, 0.8],
+  /** The hold's own arm and the reload's change over in this share of the reload, at the fore stock; between it and the battery the hand sinks by `sink`. */
+  over: 0.05,
+  sink: 0.03,
   hold: 0.022,
   on: 0.1,
   away: [0.16, 0.16, 0.2],

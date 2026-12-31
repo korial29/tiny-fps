@@ -9,7 +9,7 @@ import { keyed } from '../../../body/keyed';
 import { loadFrame } from '../../../gun/reload';
 import { ease, span } from '../../../shape/ease';
 import { along } from '../../../shape/vec';
-import { CROSSBOW_WELL } from '../hold';
+import { CROSSBOW_FORE, CROSSBOW_WELL } from '../hold';
 import { CURLS, HAND, SLIDE, STEPS } from './data';
 
 /** A frame: a point, then its axes [right, up, ahead] (of the battery: as it lies in the crossbow). */
@@ -63,7 +63,8 @@ export interface Swapping {
 export const handled = (s: number): number =>
   s < 0
     ? 0
-    : ease(span(s, HAND.off[0], HAND.off[1])) * (1 - ease(span(s, HAND.gone[0], HAND.gone[1])));
+    : ease(span(s, HAND.off[0], HAND.off[0] + HAND.over)) *
+      (1 - ease(span(s, HAND.gone[1] - HAND.over, HAND.gone[1])));
 
 /** How closed it is at `s`. */
 export const curled = (s: number): number => Math.min(Math.max(keyed(CURLS, s)[0], 0), 1);
@@ -94,8 +95,21 @@ export const swapping = (
       carry: held ? [foot, [lies[0], lies[2].map(v => -v) as Vec3, lies[1]]] : undefined,
     };
   };
+  /** The hand on the fore stock, as it holds it (hold.ts). */
+  const stock = [0, 1, 2].map(
+    i =>
+      at[i] +
+      ax[0][i] * CROSSBOW_FORE[0] +
+      ax[1][i] * CROSSBOW_FORE[1] -
+      ax[2][i] * CROSSBOW_FORE[2],
+  ) as Vec3;
+  /** `u` of the way between it and the battery, dipping under the crossbow on the way, turned as on both. */
+  const slides = (h: Swapping, u: number): Swapping => {
+    const dip = Math.sin(Math.PI * u) * HAND.sink;
+    return { ...h, at: along(along(mix(stock, h.at, u), on[1], -dip), left, 0.5 * dip) };
+  };
   if (s < pulled) {
-    return fist(seat, 0, false);
+    return slides(fist(seat, 0, false), ease(span(s, HAND.off[0], HAND.off[1])));
   }
   const thrown = along(
     along(along(mouth, left, HAND.away[0]), over, HAND.away[1]),
@@ -152,5 +166,5 @@ export const swapping = (
   const { draw, strike, tap } = HAND;
   const off =
     tap * ease(span(s, draw[0], draw[1])) * (1 - span(s, home - strike, home) ** HAND.sharp);
-  return fist(seat, 0, false, off);
+  return slides(fist(seat, 0, false, off), 1 - ease(span(s, HAND.gone[0], HAND.gone[1])));
 };

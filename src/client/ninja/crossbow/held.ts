@@ -93,16 +93,19 @@ const spent = () =>
 /** What each player's hand last carried of his old magazine, until he lets it go. */
 const old = new Map<number, [Vec3, Vec3[]]>();
 
-/** Throws down the old magazine of `from` as the swap passes its release, from where the hand had it. */
+/**
+ * Throws down the old magazine of `from` as the swap passes its release, from where the hand had it:
+ * given back that frame, to be drawn there still, as the drops of a frame are drawn before the arms.
+ */
 const toss = (
   { id, vel, floor }: NonNullable<Drawn['from']>,
   swap: number,
   carry: Drawn['carry'],
-) => {
+): Drawn['carry'] => {
   const { pulled, release } = STEPS;
   if (swap >= pulled && swap < release && carry) {
     old.set(id, carry);
-    return;
+    return undefined;
   }
   const was = old.get(id);
   if (was) {
@@ -112,8 +115,10 @@ const toss = (
       const [down, out, spin] = TOSS;
       const v = vel.map((s, i) => s - (i == 1 ? down : 0) - out * ax[2][i]) as Vec3;
       drop(spent(), foot, ax, v, ax[0].map(a => a * spin) as Vec3, floor);
+      return was;
     }
   }
+  return undefined;
 };
 
 /** Appends the crossbow of `p` for the right hand at `pos` turned by `q`, `k` times its size. */
@@ -128,9 +133,7 @@ export const heldCrossbow = (
 ) => {
   const [at, ax] = [grip(pos, q, KIND), axes(q, KIND)];
   const [string, bolt] = strungOf(p, swap);
-  if (from) {
-    toss(from, swap, carry);
-  }
+  const loose = from && toss(from, swap, carry);
   /** A piece in the crossbow's frame: in the store, or where there is none, among the frame's vertices. */
   const put = (key: string, model: number[]) => {
     if (list && model.length) {
@@ -145,7 +148,7 @@ export const heldCrossbow = (
   if (swap < 0) {
     put(`crossbow magazine ${lod}`, crossbowMag(lod));
   } else {
-    const moved = magazineAt(at, ax, swap, k, carry);
+    const moved = magazineAt(at, ax, swap, k, carry ?? loose);
     if (moved) {
       place(out, crossbowMag(lod), ...moved, [0, 0, 0], k);
     }

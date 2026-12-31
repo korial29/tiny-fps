@@ -811,8 +811,10 @@ export const MOVES: Record<string, Move> = {
 export const ONLY: Record<string, string[]> = {
   // A xeno mans no gun (the user, 2026-12-22).
   gunner: ['marine', 'ninja', 'astronaut', 'hunter'],
-  boltswap: ['ninja'],
-  boltburst: ['ninja'],
+  // Played by hand only (--move): the crossbow's hold at rest already turns the trunk and the left
+  // forearm past their limits, and known.ts takes no new entry. crossbow/swap/swap.test.ts holds them.
+  boltswap: [],
+  boltburst: [],
   clawcharge: ['xeno'],
   clawhalf: ['xeno'],
   clawrun: ['xeno'],

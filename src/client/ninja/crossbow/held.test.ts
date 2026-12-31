@@ -7,6 +7,7 @@ import { handOf, swapOf } from '../../gun/reload';
 import { scratch } from '../../verts';
 import type { Vec3 } from '../../mesh';
 import type * as Held from './held';
+import type * as Drops from '../../gun/drops';
 import type { Drawn } from './held';
 import { marked } from './marked';
 import { STEPS } from './swap/data';
@@ -29,10 +30,12 @@ vi.mock('./model', async original => {
 });
 
 let { crossbowMouth, heldCrossbow } = {} as typeof Held;
+let { drops } = {} as typeof Drops;
 // The classes are loaded before every file (test/classes.ts), with the model itself: read again, on this one.
 beforeAll(async () => {
   vi.resetModules();
   ({ crossbowMouth, heldCrossbow } = await import('./held'));
+  ({ drops } = await import('../../gun/drops'));
 });
 
 const HAND: Vec3 = [0, 1, 0];
@@ -83,6 +86,28 @@ describe('the crossbow in the ninja’s hands', () => {
       ],
     ];
     expect(drawn(p, { swap, carry })).toBe(3 * box);
+  });
+
+  it('shows the old magazine in the hand still the frame it is let go, thrown down once (the user, 2026-12-31)', () => {
+    const p = { ...ready, tubes: 0, reload: 45 };
+    const from = { id: 9, vel: [0, 0, 0] as Vec3, floor: 0 };
+    const carry: [Vec3, Vec3[]] = [
+      [0, 0.5, 0],
+      [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ],
+    ];
+    const box = drawn(p) / 3;
+    const [held, after] = [STEPS.release - 0.01, STEPS.release];
+    const fallen = drops();
+    expect(drawn(p, { swap: held, carry, from })).toBe(3 * box);
+    expect(drops()).toBe(fallen);
+    expect(drawn(p, { swap: after, from })).toBe(3 * box);
+    expect(drops()).toBe(fallen + 1);
+    expect(drawn(p, { swap: after + 0.01, from })).toBe(2 * box);
+    expect(drops()).toBe(fallen + 1);
   });
 
   it('keeps its body and its magazine on the GPU where there is a store', () => {

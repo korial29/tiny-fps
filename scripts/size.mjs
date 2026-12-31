@@ -937,7 +937,9 @@ const LAZY = {
   // 3,584 B for the first icons (3,232 B, 2026-12-19). The 64 px icons the user asked for the same
   // day (one art pixel a CSS pixel, with a halved copy for short screens) measure 7,918 B locally
   // (4,696 B at 32 px), room left for CI's 300 B: the user agreed 2026-12-19.
-  slots: 8_448,
+  // 19,200 B: the icons from the user's own pictures, up to 98 px and 24 colours each (inventory/art.ts), +10 KB; 18,757 B
+  // measured locally, room left for CI's 300 B: the user agreed 2026-12-31.
+  slots: 19_200,
   // 3,584 B: the automatic display settings (auto/): the loading screen's measure and the levels it picks;
   // a new chunk, 3,037 B measured locally, room left for CI's 300 B; under 3 KB, the user's rule of
   // 2026-12-10, 2026-12-29.

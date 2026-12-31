@@ -9,6 +9,7 @@ import { PALACE } from '../../palace/level';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
 import { join, ticks } from '../../../../test/room';
+import { MEND } from '../constants';
 import { flat } from '../geometry';
 
 const setup = () => {
@@ -53,6 +54,27 @@ describe('the bots against the Dictator: the room', () => {
     expect(up.every(r => /^(duel|health|execute)$| rack$/.test(r.bot!.view().why))).toBe(true);
     // He has come off his arena spot to duel.
     expect(off(boss(), LAIRS[PALACE_KEY].arena)).toBeGreaterThan(1);
+  });
+
+  it('hurt, his guards fight on: they go for no health pack', () => {
+    const { room, throne } = setup();
+    const { packs = [] } = PALACE;
+    const guards = () => room.players().filter(p => throne.guards.includes(p.info.id));
+    const whys = new Set<string>();
+    let near = 0;
+    for (let k = 0; k < 300; k++) {
+      for (const g of guards().filter(p => !p.state.down)) {
+        // As low as he goes, whatever hits him.
+        g.state.hp = 1;
+        near += +packs.some(q => off(g, q) < MEND);
+      }
+      room.tick();
+      guards()
+        .filter(g => !g.state.down)
+        .forEach(g => whys.add(g.bot!.view().why));
+    }
+    expect(near).toBeGreaterThan(0);
+    expect([...whys]).toEqual(['hunt']);
   });
 
   it('hold their distance round his shell, close in as he gathers, and break it', () => {

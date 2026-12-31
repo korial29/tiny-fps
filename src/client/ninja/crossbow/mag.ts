@@ -46,21 +46,37 @@ export const magazine = (out: number[], lod: Lod) => {
   const [from, to, proud] = FLOOR;
   solidOf(out, [ring(from, proud), ring(to, proud)], INKS[0]);
   const [first, step, high, count, back, front] = SLIT;
+  const long = count * step;
   for (const s of [-1, 1]) {
     const n: Vec3 = [s, 0, 0];
-    for (let i = 0; i < count; i++) {
-      const top = first + i * step;
+    /** A patch of the flank from `top` to `foot` down the arc, `more` past the slit's edges and `lift` out of it. */
+    const patch = (
+      top: number,
+      foot: number,
+      more: number,
+      lift: number,
+      ink: number[],
+      l: number,
+    ) => {
       const q = [
-        [top, back],
-        [top, front],
-        [top + high, front],
-        [top + high, back],
-      ].map(([down, d]) => inMag(s * ((lod > 1 ? outAt(d) : FLANK[1][0]) + 0.0004), down, d));
+        [top, back - more],
+        [top, front + more],
+        [foot, front + more],
+        [foot, back - more],
+      ].map(([down, d]) => inMag(s * ((lod > 1 ? outAt(d) : FLANK[1][0]) + lift), down, d));
       quad(
         q,
         () => n,
-        j => vertex(out, q[j], n, AMBER, -2),
+        j => vertex(out, q[j], n, ink, l),
       );
+    };
+    // The bed in two halves, to follow the arc.
+    for (const half of [0, 1]) {
+      const from = first - (step - high) + (long * half) / 2;
+      patch(from, from + (long + step - high) / 2 + 0.0005, 0.003, 0.0003, DARK, -1);
+    }
+    for (let i = 0; i < count; i++) {
+      patch(first + i * step, first + i * step + high, 0, 0.0007, AMBER, -2);
     }
   }
 };

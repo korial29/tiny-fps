@@ -230,9 +230,9 @@ export const BANDS_DOWN = [
 ];
 /** The floor plate: from, to, and how proud of the box it stands. */
 export const FLOOR = [0.226, 0.234, 0.0022];
-/** The slit that shows the bolts, a bar each: the first's place down the arc, their step, height, how many; ahead from, to; their amber. */
-export const SLIT = [0.058, 0.011, 0.0068, 7, 0.01, 0.024];
-export const AMBER = [1.35, 0.62, 0.05];
+/** The slit that shows the bolts, five bars on a dark bed: the first's place down the arc, their step, height, how many; ahead from, to; their amber. */
+export const SLIT = [0.06, 0.0155, 0.0088, 5, 0.01, 0.024];
+export const AMBER = [1.25, 0.36, 0.02];
 /**
  * Where the left hand takes it to reload, in the crossbow's space: the point of its left flank the palm
  * closes on; the way out of that flank (the palm faces it), the way the fingers run, round the front

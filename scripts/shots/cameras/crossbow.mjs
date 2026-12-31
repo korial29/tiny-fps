@@ -28,13 +28,12 @@ export const crossbow = {
 };
 
 /** Its magazine swapped: the pistol's scene and cameras (reload.mjs). Motion: --frames 100 --warmup 57. */
-const { ammo, mag, ...place } = reload.page.set;
 export const crossbowReload = {
   ...reload,
   page: {
     ...reload.page,
     role: 'ninja',
     keys: [['BLADE', 0, 9], ['RAIL', 0, 9], ...reload.page.keys],
-    set: { ...place, ...HELD, tubes: 1, rockets: 19 },
+    set: { ...reload.page.set, ...HELD, tubes: 1, rockets: 19 },
   },
 };

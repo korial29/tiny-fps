@@ -33,11 +33,12 @@ export const noPlan = () => ({
   ...{ aim: 0, way: 0, turned: 0, spared: 0, from: 0, left: 0 },
 });
 
-/** The specials that reach a man `far` metres off, never the `last` one again: none at times. */
-export const choices = (last: number, far: number): number[] =>
+/** The specials that reach a man `far` metres off, `aloft` on a trunk or not, never the `last` one again: none at times. */
+export const choices = (last: number, far: number, aloft = false): number[] =>
   [
-    far <= SLAM.far && SPECIAL.SLAM,
-    far >= CRESCENT.near && far <= CRESCENT.far && SPECIAL.CRESCENT,
+    // The ring and the crescent go by under one who is up on something.
+    !aloft && far <= SLAM.far && SPECIAL.SLAM,
+    !aloft && far >= CRESCENT.near && far <= CRESCENT.far && SPECIAL.CRESCENT,
     far <= WHIRL.far && SPECIAL.WHIRL,
   ].filter((k): k is 1 | 2 | 3 => !!k && k !== last);
 

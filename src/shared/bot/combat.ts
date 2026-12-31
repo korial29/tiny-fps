@@ -50,7 +50,7 @@ import {
   GUARD_HOLD,
 } from './constants';
 import { staysIn } from '../caves/arena';
-import { KEEPS } from '../caves/data';
+import { KEEPS, PERCH } from '../caves/data';
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
@@ -275,7 +275,7 @@ export class BotCombat extends BotMove {
     s: Sight,
     free: boolean,
     seated = false,
-  ): { keys: number; alone?: boolean; paces?: boolean } | undefined {
+  ): { keys: number; alone?: boolean; paces?: boolean; up?: number } | undefined {
     this.flinch = 0;
     const { me, others, flags, world } = s;
     const p = me.state;
@@ -442,6 +442,9 @@ export class BotCombat extends BotMove {
       const way = toward(p.x, p.z, q.x, q.z);
       const seen = this.ticks - this.since > this.persona.react;
       const near = { d, off: turn(this.aim, way), t: this.ticks, ready: seen };
+      // The caves' guards aim up at one over them: a blow goes where the halberd is seen to (room/caves/perch.ts).
+      const over = q.y - p.y;
+      const up = s.arena && over > PERCH.step ? Math.atan2(over, d) : undefined;
       // Nor off the ground he fights on (Ambush.arena).
       const goes = (yaw: number, far: number) =>
         this.open(world, p, yaw, far) === 'open' &&
@@ -462,7 +465,7 @@ export class BotCombat extends BotMove {
               flow,
             });
       // The chief goes by his path as he walks, without a fighter's leaps and steps aside.
-      return keys === undefined ? { keys: 0, paces: !!s.chief } : { keys, alone: true };
+      return keys === undefined ? { keys: 0, paces: !!s.chief } : { keys, alone: true, up };
     }
     if (blade) {
       const own = this.duel(s, foe, d, ready);

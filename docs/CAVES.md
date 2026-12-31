@@ -377,6 +377,12 @@ winded face is seen. He does not turn after him from there: walking round him pa
   The slam and the crescent take 3 hp, the whirl 2: none of them kills from full health by itself. An arrow at full draw takes
   `CHIEF.most` like any other hit: nothing ends him at once.
 
+- **No safe place on a trunk** (the user, 2026-12-31: "you can climb on a rock of the scenery and kill everyone without doing anything"): the men and
+  the chief strike at one up on something as on the ground, 2 m over their feet at most (`HUNT_Y`), and the blade meets feet up to 1.8 m. On a fallen trunk
+  (1.1 m) the first blow lands within 4 s from the men, 8 s from the chief alone; measured on every raised place of the plain, all up to 1.5 m are
+  struck within 10 s, and those of 2 m or more are not always. Their aim goes up at him (`Bot`'s `up`, the caves alone), and a blow that lands, a halberd's or the whirl's, throws him down on the
+  lowest side at 8 m/s (`PERCH`, `room/caves/perch.ts`); against one up there the chief keeps to his halberd and his whirl, as his ring and his crescent pass
+  under him. The palace's guards are as before. `perch.test.ts` stands a man on each trunk.
 - He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
 
 ### He gets away (the user, 2026-12-31: "beaten, he teleports away in a cinematic, with a last line of defiance", to be met again in the palace)

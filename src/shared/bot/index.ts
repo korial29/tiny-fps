@@ -396,7 +396,7 @@ export class Bot extends BotWatch {
     this.look = this.aim;
     // A dash, or a fighter's own cut (the Dictator's, bot/boss/), is pressed as it is.
     if (fight.keys & DASH || fight.alone) {
-      return { keys: fight.keys, yaw: this.aim, pitch: 0 };
+      return { keys: fight.keys, yaw: this.aim, pitch: fight.up ?? 0 };
     }
     // Aiming elsewhere: the move keys turn with the look, and the sprint goes (it wants forward).
     // The strafe is the dodge's; where it has no side to strafe to (a drop each side, on a box),

@@ -36,6 +36,7 @@ import { hidden, ray } from '../../world';
 import { apart, sees, throwOff } from '../boss/body';
 import type { Player } from '../shared';
 import { due, lulls, open } from './chief';
+import { aloft, thrown } from './perch';
 import { hangsBack, opens, outside, spent, tellFend } from './ward';
 
 /** Metres over the ground a ring and a crescent are stopped at: a rock as high shelters. */
@@ -158,7 +159,10 @@ const whirls = (room: Room, d: Duel, p: Player, man: Player): void => {
   ) {
     plan.spared = room.ticks + WHIRL.spare;
     wound(room, p, man, WHIRL.hit, q.x - p.state.x, q.z - p.state.z);
-    throwOff(p, man, WHIRL.stun, WHIRL.push);
+    const d = apart(p.state, q) || 1;
+    const away = [(q.x - p.state.x) / d, (q.z - p.state.z) / d] as const;
+    const [dx, dz, push] = thrown(room, p, man, away, WHIRL.push);
+    throwOff(p, man, WHIRL.stun, push, [dx, dz]);
   }
 };
 
@@ -189,9 +193,9 @@ const goes = (room: Room, d: Duel, p: Player, man: Player): void => {
   }
 };
 
-/** The special he starts at a man `far` metres off. */
-const pick = (room: Room, last: number, far: number): number => {
-  const may = choices(last, far);
+/** The special he starts at a man `far` metres off, `up` on a trunk or not. */
+const pick = (room: Room, last: number, far: number, up: boolean): number => {
+  const may = choices(last, far, up);
   return may[Math.floor(hash(room.ticks, last, 72) * may.length)] ?? SPECIAL.NONE;
 };
 
@@ -278,7 +282,12 @@ export const fightOn = (room: Room, players: readonly Player[], man: Player): vo
       mode === MODE.GROUND &&
       open(room, p, man)
     ) {
-      d.act = pick(room, plan.last, apart(p.state, man.state));
+      d.act = pick(
+        room,
+        plan.last,
+        apart(p.state, man.state),
+        aloft(room.world, p.state, man.state),
+      );
       if (d.act) {
         [d.t, d.low, plan.last] = [0, hp <= d.of / 2, d.act];
         plan.aim = toward(p.state.x, p.state.z, man.state.x, man.state.z);

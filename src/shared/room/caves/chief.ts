@@ -11,6 +11,7 @@ import type { Room } from '../../room';
 import type { PlayerState } from '../../types';
 import type { Player } from '../shared';
 import { apart, sees } from '../boss/body';
+import { aloft } from './perch';
 import { hangsBack, outside } from './ward';
 
 type Told = Pick<Sight, 'chief' | 'order' | 'arena' | 'stands'>;
@@ -21,7 +22,11 @@ export const due = ({ ticks, ctf: { caves } }: Room): boolean =>
 
 /** Whether a special attack has a way to `man`: one that reaches so far, in his sight, and not from a rock over him, whence no jump would clear the ring. */
 export const open = (room: Room, p: Player, man: Player): boolean =>
-  choices(room.ctf.caves!.plan.last, apart(p.state, man.state)).length > 0 &&
+  choices(
+    room.ctf.caves!.plan.last,
+    apart(p.state, man.state),
+    aloft(room.world, p.state, man.state),
+  ).length > 0 &&
   p.state.y < man.state.y + RING.h &&
   sees(room, p.state, man.state);
 

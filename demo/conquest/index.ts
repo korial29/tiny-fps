@@ -29,6 +29,7 @@ import { createProfile, loadProfile } from '../../src/client/profile/store';
 import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
+import { flowOn } from './prologue/flow';
 import { chapterScreen } from './prologue/screens';
 import { callOf } from './caves/call';
 import { exileOf, exileScreen, promotionScreen } from './caves/screens';
@@ -47,7 +48,7 @@ import { SCENE, createScenes } from './cinema/scene';
 import { createStage } from './cinema/stage';
 import type { Stage } from './cinema/stage';
 import { briefingArt, prefetchStory } from './story/load';
-import { TITLE, viewOf } from './view';
+import { EXILED, TITLE, viewOf } from './view';
 import type { View } from './view';
 
 export interface Page {
@@ -484,6 +485,9 @@ export const createConquest = (page: Page) => {
       prefetchStory('the-palace', ADVISORS[c.role].art);
       narrator.load(...palaceReadingsOf(c));
       doneScreen(screen, () => push('palace'), fresh);
+    }
+    if (c?.jailed && EXILED.includes(v)) {
+      flowOn(screen, narrator);
     }
     return TITLE[v];
   };

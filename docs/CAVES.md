@@ -14,6 +14,9 @@ It is full of xenomorphs, and we look for the surface."
 - Xenomorphs attack **on the walls and on the ceiling** too.
 - Before the level, a **pixel art page of the exile**, read by the narrator (`demo/conquest/caves/`, `scripts/narrator.py prologue`);
   the prologue has **no "Skip the story"** button any more (the user, 2026-12-29).
+- The prologue's pictures **follow one another by themselves** once each is read, up to this page (the user, 2026-12-31;
+  `demo/conquest/prologue/flow.ts`); a press goes on sooner. This page keeps its button: the browser gives the mouse to
+  the game on a press alone. With reduced motion each picture waits for its press.
 - The cave: stalactites, crystals of every colour, mushrooms, moss, an underground stream, blocks of stone.
 - Kept from the jails: mandatory, all three factions, checkpoints without a limit of lives, rank 2 and the second
   weapon at the end.

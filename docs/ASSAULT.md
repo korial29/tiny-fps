@@ -329,7 +329,7 @@ the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and
 the first 3 s; dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
 phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
 At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
-body while the match loads. `Crew.burst({ tick, side })` makes him duck from a shell in the water: not wired yet.
+body while the match loads. `Crew.burst(spot, aboard)` makes him duck from a shell in the water.
 Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leader.mjs`).
 
 ## The bunkers and the laser machine guns

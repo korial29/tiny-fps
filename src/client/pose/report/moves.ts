@@ -28,6 +28,7 @@ import type { KazePlay } from './kaze';
 import { HANG_MOVES } from './hang';
 import { CAST_MOVES, ROOF_MOVES } from './cast';
 import { GUARD_FALLS, GUARD_MOVES } from './guard';
+import { GLADIUS_MOVES } from './gladius';
 import type { Runner } from '../../soldier/types';
 import type { Fend } from '../../katana/ward/state';
 import { GUARD_FULL, OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
@@ -69,6 +70,10 @@ export interface Move {
   killer?: { blade: boolean; from: number };
   /** The cuts his katana's guard meets: [tick, how]. */
   fends?: [number, Fend][];
+  /** The marine's sabre and shield of light in his hands (gladius/motion/): the cuts his shield meets, [tick, how]. */
+  sabre?: [number, Fend][];
+  /** He comes without them in hand, and draws. */
+  draws?: boolean;
   /** The ticks his own cut is blocked at (katana/stop.ts). */
   blocks?: number[];
   /** One of the two of a fists' glory kill (glory.ts), on a marine or by one. */
@@ -768,6 +773,7 @@ export const MOVES: Record<string, Move> = {
   ...ROOF_MOVES,
   ...CAST_MOVES,
   ...GUARD_MOVES,
+  ...GLADIUS_MOVES,
   ...GUARD_FALLS,
 };
 
@@ -822,5 +828,7 @@ export const ONLY: Record<string, string[]> = {
   ...Object.fromEntries(Object.keys(CAST_MOVES).map(m => [m, ['marine']])),
   ...Object.fromEntries(Object.keys(GUARD_FALLS).map(m => [m, []])),
   ...Object.fromEntries(Object.keys(GUARD_MOVES).map(m => [m, ['guard']])),
+  // The sabre's are held by gladius/motion/motion.test.ts instead.
+  ...Object.fromEntries(Object.keys(GLADIUS_MOVES).map(m => [m, []])),
   ...Object.fromEntries(Object.keys(KAZE_MOVES).map(m => [m, ['kaze']])),
 };

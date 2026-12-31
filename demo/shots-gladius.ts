@@ -1,6 +1,8 @@
 // The marine's gladius and shield of light (src/client/gladius/), not yet a weapon of the game: laid on the page's runner in a
 // still display pose (Config.gladius), in others' eyes and in his own, each deployed as far as the camera says (Fly.gladius).
+import { fightOwn, fightSeen } from './shots-gladius-motion';
 import { gladiusPose, ownGladiusPose } from './shots-gladius-pose';
+import type { Bout } from '../src/client/gladius/motion/state';
 import type * as Bracelet from '../src/client/gladius/bracelet';
 import type * as Shield from '../src/client/gladius/shield';
 import type * as Sword from '../src/client/gladius/sword';
@@ -39,11 +41,17 @@ const arms = (
   away: number,
   { gladius: [blade, shield] = [1, 1], rank }: Fly,
   armour: boolean,
+  b?: Bout,
 ) => {
+  if (b) {
+    [blade, shield] = [b.blade, b.shield];
+  }
   const lod: Lod = away < 5 ? 2 : away < 10 ? 1 : 0;
   const cover = rankedOf(rank)?.cover ?? COVER.ALL;
   const over = armour && cover & COVER.ARMS ? 'plate' : 'sleeve';
-  heldGladius?.(out, s.pos[J.HAND_R], s.rot[J.HAND_R], lod, blade, away);
+  if (!b || b.hilt) {
+    heldGladius?.(out, s.pos[J.HAND_R], s.rot[J.HAND_R], lod, blade, away);
+  }
   wornBracelet?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over);
   raisedShield?.(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], lod, over, shield, away);
 };
@@ -54,6 +62,18 @@ let laid: Pose | undefined;
 export const gladiusSeen = (cfg: Config, cam: Fly, armour: boolean, away: number) => {
   if (!cfg.gladius || !heldGladius) {
     return undefined;
+  }
+  const f = fightSeen();
+  if (f) {
+    return {
+      pose: f.pose,
+      curls: f.b.curls,
+      draw: (out: Out) => {
+        if (f.now) {
+          arms(out, solve(f.now), away, cam, armour, f.b);
+        }
+      },
+    };
   }
   return {
     pose: (from: Pose) => (laid = gladiusPose(from)),
@@ -79,13 +99,18 @@ export const gladiusOwn = <B extends Body>(
   if (!cfg.gladius || !heldGladius) {
     return own;
   }
-  own.lay({ w: 1, curls: CURLS, pose: from => ownGladiusPose(from, eye, yaw, pitch) });
+  const f = fightOwn(eye, yaw, pitch);
+  own.lay({
+    w: 1,
+    curls: f?.b.curls ?? CURLS,
+    pose: f?.pose ?? (from => ownGladiusPose(from, eye, yaw, pitch)),
+  });
   return Object.assign(Object.create(own) as B, {
     draw: (...[out, at, y, p, r, ...rest]: Parameters<Body['draw']>) => {
       own.draw(out, at, y, p, r, ...rest);
       const s = own.pose(at, y, p, r);
       if (s) {
-        arms(out, s, 0, cam, armour);
+        arms(out, s, 0, cam, armour, f?.b);
       }
     },
   });

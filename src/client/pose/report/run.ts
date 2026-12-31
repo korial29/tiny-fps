@@ -44,6 +44,11 @@ import { KILLER, executioner } from './execution';
 import { gloried } from './glory';
 import { force } from '../../glory/moves';
 import { MOVES } from './moves';
+import { bare } from '../../gladius/motion/bare';
+import { borne } from '../../gladius/motion/pose';
+import { boutOn, createBout, shielded } from '../../gladius/motion/state';
+import type { Bout } from '../../gladius/motion/state';
+import { clashes } from './gladius';
 import { yard } from './yard';
 import { KIND } from '../../../shared/survival/crawler/data';
 import { castKin } from '../../survival/crawler/kin';
@@ -189,6 +194,8 @@ export interface Frame {
   s: Solved;
   role: number;
   table: Limits;
+  /** His sabre and his shield (Move.sabre). */
+  bout?: Bout;
   /** The other one of an execution (Move.killer), as the runner sees him. */
   killer?: { p: PlayerState; r: Runner; s: Solved };
 }
@@ -234,6 +241,7 @@ export const replay = (
   if (plain) {
     book.set(1, createRunner(p, undefined, build, looks.get(1), false, true));
   }
+  const bout = m.sabre && createBout(1, false, !m.draws);
   const n = frames ?? Math.round(m.secs * fps);
   const dt = 1 / fps;
   let tick = 0;
@@ -307,7 +315,7 @@ export const replay = (
     // A barge's ride: the landing's clock at the body's tick (gait/deck.ts).
     setLanding(m.lane ? tick : undefined);
     // On his gun he is drawn as gunpost.ts draws him.
-    const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
+    const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : bout ? bare(p) : p;
     animate(
       book,
       other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? [])],
@@ -329,6 +337,15 @@ export const replay = (
         block(r.flow, true);
       }
     }
+    if (bout) {
+      for (const [at, how] of m.sabre!) {
+        if (at >= (i * TICK_HZ) / fps && at < ((i + 1) * TICK_HZ) / fps) {
+          shielded(bout, how);
+        }
+      }
+      boutOn(bout, p, dt);
+      r.pin = from => borne(from, bout, p.yaw, p.pitch);
+    }
     if (m.pin) {
       r.pin = m.pin(((i + 1) * TICK_HZ) / fps - 1);
     }
@@ -339,7 +356,7 @@ export const replay = (
     }
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
-    visit({ i, p, r, s, role, table, killer });
+    visit({ i, p, r, s, role, table, bout, killer });
   }
   castKin([]);
   setBoss(undefined);
@@ -363,7 +380,7 @@ export const play = (o: Options): Checked[] => {
   const out: Checked[] = [];
   const soles: (Vec3[] | undefined)[] = [];
   const { from = 0 } = MOVES[o.move];
-  replay(o, ({ i, p, r, s, role, table }) =>
+  replay(o, ({ i, p, r, s, role, table, bout }) =>
     i < from * (o.fps ?? 60)
       ? 0
       : out.push({
@@ -376,6 +393,7 @@ export const play = (o: Options): Checked[] => {
               : [
                   ...anatomy(s, table, o.twist).filter(v => v.joint !== 'neck' || !broken(r)),
                   ...contacts(s, holding(p, r, role)),
+                  ...(bout ? clashes(s, bout) : []),
                 ],
         }),
   );

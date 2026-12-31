@@ -13,6 +13,7 @@ import { evacDraw } from '../shots-evac';
 import { fought, specialLit, specialTold } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
 import { gladiusOwn, gladiusSeen } from '../shots-gladius';
+import { fightOn, fightRoll, fighting } from '../shots-gladius-motion';
 import { guardHold } from '../shots-guard';
 import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
@@ -106,6 +107,7 @@ export const step = (cam: Cam & Fly) => {
       throw new Error('an orbit camera needs a role');
     }
     advance();
+    st.drawn = fightOn(played, st.me, st.dt);
     const { away, deg, eye: up = 1, at = 1, zoom = 1, level, aside = 0 } = cam.orbit;
     const a = st.me.yaw + (deg * Math.PI) / 180;
     // `level`: at the played move's start height, not his feet's (which a vault lifts at once).
@@ -130,7 +132,8 @@ export const step = (cam: Cam & Fly) => {
     if (manned) {
       guns!.seat(st.me, manned);
     }
-    st.own.update(manned ? guns!.drawn(st.me, manned) : st.me, st.dt, st.feel.kick, w / h);
+    st.drawn = fightOn(played, st.me, st.dt);
+    st.own.update(manned ? guns!.drawn(st.me, manned) : st.drawn, st.dt, st.feel.kick, w / h);
     eye = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
     if (cam.fp.turn) {
       turning();
@@ -160,7 +163,7 @@ export const step = (cam: Cam & Fly) => {
         st.feel.jolt();
       }
       st.stunned = st.me.stun;
-      st.feel.update(st.me, 0, st.dt, undefined, st.own.phase, [look, pitch]);
+      st.feel.update(st.drawn, 0, st.dt, undefined, st.own.phase, [look, pitch]);
       eye[1] += st.feel.dy;
       [look, pitch, roll] = [look + st.feel.yaw, pitch + st.feel.pitch, st.feel.roll];
       fov += st.feel.fov;
@@ -177,6 +180,7 @@ export const step = (cam: Cam & Fly) => {
       }
       st.swung = swing;
     }
+    roll += fightRoll();
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
     posed = [look, pitch];
@@ -388,7 +392,7 @@ export const step = (cam: Cam & Fly) => {
     [
       ...shown,
       ...(st.me && (!first || seized) && !('glory' in cam && 'side' in cam.glory)
-        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
+        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : fighting() ? st.drawn! : st.me]
         : []),
       ...(st.foe ? [st.foe] : []),
       ...((!seized && st.fight?.others) || []),

@@ -1,11 +1,12 @@
 """The three leaders on the round's first barge (docs/ASSAULT.md "The leader's words"; the user, 2026-12-31): each faction's own
-sends its troops off, in the voice he has in the briefings (scripts/advisors.py, scripts/narrator.py), but shouted: "for the
-voices, make them shout instead" (the user, 2026-12-31). The words were approved by the user the same day.
+sends its troops off, in the voice he has in the briefings (scripts/advisors.py, scripts/narrator.py), raised to carry over the deck. The
+words were approved by the user the same day.
 
-No style of Kokoro's shouts, so scripts/drive.py gives its decoder a shout's pitch, lengths and energy: 5 semitones over the calm
-voice and up to a dozen on the words that carry, thrown up and falling, their vowels held, the throat's size hardly moved. What a
-decoder of calm speech cannot give comes after: the weight moved from the chest to 1 to 4 kHz, the folds' roughness and the press of
-the throat on the shouted vowels alone, a breath snatched between the phrases, a faint slap off the hull.
+A first take was shouted, its weight moved to 1 to 4 kHz and pressed: "the voice sounds filtered as in a radio message; keep the same
+timbre as the mentor" (the user, 2026-12-31). Of three takes made again in the mentors' own voices, he chose the firm one over the two
+shouted. So the voice is made as the briefings are, whole band, and all the rest is in how it is said: scripts/drive.py gives Kokoro's
+decoder a higher pitch, thrown up on the words that carry and falling, their vowels held, a breath snatched between the phrases. After it,
+a touch of growl and a tilt of 1 dB on those vowels. No low cut, no press, no slap.
 
 Writes src/client/voice/leader/<faction>-leader-opus.ts and -mp3.ts, and words.ts: how long each lasts, and when each phrase starts
 and ends (what the figure's mouth and gestures are timed on).
@@ -17,12 +18,13 @@ A clip whose MP3 comes out as it was keeps its files (opusenc numbers each strea
 import base64, os, sys
 import numpy as np
 import soundfile as sf
+import advisors
 import narrator
-from drive import FRAME, Driven
-from throat import RATE, breath, deepen, eq, growl, whisper
+from drive import Driven
+from throat import RATE, breath, compress, deepen, eq, growl, whisper
 
-# (written, phonemes, semitones over the shout's own pitch, silence after it in seconds, the row of Kokoro's style it is read
-# with: its takes, the best kept by what a recogniser hears and by the numbers[, its pace]). In the phonemes, * comes before a vowel shouted
+# (written, phonemes, semitones over his own pitch, silence after it in seconds, the row of Kokoro's style it is read
+# with: its takes, the best kept by what a recogniser hears and by the numbers[, its pace]). In the phonemes, * comes before a vowel said
 # with all he has, + before one leant on. A question goes on up at its end, the rest falls.
 WORDS = {
     "terran": [
@@ -33,7 +35,7 @@ WORDS = {
     ],
     "krigare": [
         ("You smell it?", "jˈuː sm*ˈɛl ɪt?", 0, 0.17, 12),
-        ("Fear!", "f*ˈɪə!", 1.5, 0.2, 45),
+        ("Fear!", "f*ˈɪə!", 1.5, 0.2, 110),
         ("It rolls down from that hill!", "ˈɪt ɹ*ˈQlz d+ˈWn fɹɒm ðˈat h*ˈɪl!", 0, 0.17, 30),
         ("When the jaws open, run and howl!", "wˈɛn ðə ʤ*ˈɔːz ˈQpᵊn, ɹ+ˈʌn ænd h*ˈWəl!", 0, 0.17, 70, 0.915),
         ("Tonight we feast in their bunkers!", "tʊn+ˈIt wiː f*ˈiːst ɪn ðˈɛː b*ˈʌŋkəz!", 1, 0, 70),
@@ -45,42 +47,30 @@ WORDS = {
         ("Follow the light upon the hill.", "f*ˈɒlQ ðə l+ˈIt əpˌɒn ðə h*ˈɪl!", 1, 0, 45),
     ],
 }
-# Each voice: Kokoro's timbre and its share, and:
+# Each leader is his mentor of the briefings (scripts/advisors.py VOICES, or narrator.py's advisor for the Hyoko): the same timbre, the
+# same throat, the same growl, the same equaliser. What is his own here is how he raises it:
 # speed   of what is not held;
-# calm    his pitch in the briefings, Hz, and `up` the semitones the shout sits over it;
-# wide    how many times his own melody's swing; `throw` the semitones a shouted vowel goes up by, `top` the highest, Hz;
-# hold    how many times its length a shouted vowel is held;
-# deep    the throat's size: 0.88, 0.82 and 1 in the briefings, a mouth opened wide is a little shorter;
-# rough, press   the folds' roughness and the throat's press on the shouted vowels; `always` their share on the rest;
-# whisper the breath under it; `bright` how much of SHOUT and MORE he takes; `seed` the take
-#         of all that is left to chance;
-# stand   the dB a shouted vowel stands over the words between, `even` how far those are brought up to it, 0 to 1.
+# calm    his pitch in the briefings, Hz, and `up` the semitones his melody's middle sits over it;
+# wide    how many times his own melody's swing; `throw` the semitones a stressed vowel goes up by, `top` the highest, Hz;
+# hold    how many times its length a stressed vowel is held;
+# rough   the growl a stressed vowel gains over the mentor's;
+# lift    dB over 1.5 kHz that a stressed vowel gains, as folds that shut harder give: a tilt, never a band;
+# stand   the dB a stressed vowel stands over the words between, `even` how far those are brought up to it, 0 to 1;
+# seed    the take of all that is left to chance.
 VOICES = {
-    "terran": dict(
-        blend={"am_michael": 0.6, "am_fenrir": 0.4}, speed=1.3, calm=110, up=4, wide=1.2, throw=6, top=300, hold=1.6,
-        deep=0.93, rough=0.35, press=2.2, always=0.25, whisper=0, bright=1, stand=3.5, even=0.5, seed=7,
-    ),
-    "krigare": dict(
-        blend={"bm_lewis": 1}, speed=1.42, calm=82, up=5, wide=1.1, throw=6, top=235, hold=1.45,
-        deep=0.87, rough=0.42, press=2.3, always=0.15, whisper=0.06, bright=1, stand=3.5, even=0.5, seed=3,
-    ),
-    "hyoko": dict(
-        blend=None, speed=1.36, calm=183, up=3, wide=1.2, throw=5.5, top=440, hold=1.5,
-        deep=1.02, rough=0.14, press=1.7, always=0.2, whisper=0, bright=0.65, stand=3.5, even=0.5, seed=7,
-    ),
+    "terran": dict(speed=1, calm=110, up=2, wide=1.2, throw=3.5, top=360, hold=1.4, rough=0.05, lift=1, stand=2, even=0.5, seed=7),
+    "krigare": dict(speed=1.2, calm=70, up=6, wide=1.1, throw=2.5, top=250, hold=1.2, rough=0.05, lift=1, stand=2, even=0.5, seed=3),
+    "hyoko": dict(speed=1.2, calm=187, up=-0.5, wide=1.2, throw=2, top=430, hold=1.25, rough=0, lift=0, stand=2, even=0.5, seed=7),
 }  # fmt: skip
-# A shout's weight over the voice as made, dB at (Hz): out of the chest, where the engine is, into 1 to 4 kHz; the second is what a
-# shouted vowel gains more.
-SHOUT = [(60, -26), (150, -14), (300, -6), (600, 0), (1200, 8), (2500, 10), (4000, 8), (7000, 1), (11000, -5)]
-MORE = [(60, -6), (300, -3), (700, 0), (1300, 4), (3000, 5), (4500, 3), (8000, 0)]
-# Semitones the end of an order falls by, and a question's goes up by; how far a word leant on goes, of a shouted one.
+# Semitones the end of an order falls by, and a question's goes up by; how far a word leant on goes, of a stressed one.
 FALL, RISE, LEANT = 7, 3, 0.5
-# The hull's slap: seconds, gain. The snatched breath: seconds, level against the voice, seconds shut before the word.
-SLAP, BREATH = (0.043, 0.1), (0.11, 0.16, 0.05)
+# The snatched breath: seconds, level against the voice, seconds shut before the word.
+BREATH = (0.11, 0.1, 0.05)
 HEAD = 0.05
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "leader")
-# The peak and the level of a clip once decoded, LUFS: as the caves' calls (scripts/evac.py).
-PEAK, HEARD = 0.85, -15
+# The peak and the level of a clip once decoded, LUFS: 3 dB under the caves' calls (scripts/evac.py), for no wave to be
+# bent; chief.ts LEADER_DB gives them back.
+PEAK, HEARD = 0.8, -18
 LONGEST = 9
 
 
@@ -90,7 +80,7 @@ def smooth(x, n):
 
 
 def marked(tokenizer, text):
-    """The phonemes as tokens, and how hard each is shouted, 0 to 1: a mark's is its vowel's, to the end of its length mark."""
+    """The phonemes as tokens, and how hard each is stressed, 0 to 1: a mark's is its vowel's, to the end of its length mark."""
     plain, hard, now = "", [0], 0
     for c in text:
         if c in "*+":
@@ -106,16 +96,33 @@ def marked(tokenizer, text):
     return plain, [0, *tokens, 0], np.array([*hard, 0.0])
 
 
-def phrase(kokoro, model, v, timbre, words, rng):
-    """One phrase shouted."""
+def mentor(kokoro, faction):
+    """The voice of his briefings: Kokoro's style, and what advisors.py does to it (nothing to the Hyoko's)."""
+    own = advisors.VOICES.get(faction)
+    if not own:
+        return narrator.advisor(kokoro), dict(deep=1, growl=0, jitter=0, whisper=0, bright=None)
+    return sum(kokoro.get_voice_style(k) * w for k, w in own["blend"].items()), own
+
+
+def held(a, top):
+    """Its peaks under `top` by a gain that sees them come, 5 ms ahead and slow to let go: no wave is bent."""
+    n = RATE // 200
+    e = np.abs(np.pad(a, n))
+    e = np.lib.stride_tricks.sliding_window_view(e, 2 * n + 1).max(1)
+    return a * smooth(np.minimum(1, top / np.maximum(e, 1e-9)), n - 2)
+
+
+def phrase(kokoro, model, v, m, timbre, words, rng):
+    """One phrase."""
     text, marks, high, _, row, *pace = words
     plain, tokens, hard = marked(kokoro.tokenizer, marks)
     style = timbre[row]
-    r = v["deep"]
-    # The lengths: the shouted vowels held, the rest hurried.
+    r = m["deep"]
+    # The lengths: the stressed vowels held, the rest hurried.
     own = model.lengths(tokens, style, v["speed"] * (pace[0] if pace else 1) / r)
-    lengths = np.maximum(1, np.round(own * (1 + (v["hold"] - 1) * hard) + 1e-6)).astype(int)
-    lengths = np.where((hard > 0) & (np.array([*" ", *plain, " "]) != "ˈ"), np.maximum(lengths, own + 1), lengths)
+    # Counted in steps of 25 ms, a short vowel would round back to a spoken one's: at least two steps more, one when leant on.
+    vowel = (hard > 0) & (np.array([*" ", *plain, " "]) != "ˈ")
+    lengths = np.maximum(np.round(own * (1 + (v["hold"] - 1) * hard)), own + np.ceil(2 * hard) * vowel).astype(int)
     f, energy = model.melody(tokens, style, lengths)
     f, n = f[0], 2 * lengths.sum()
     edge = 2 * np.concatenate([[0], np.cumsum(lengths)])
@@ -124,7 +131,7 @@ def phrase(kokoro, model, v, timbre, words, rng):
     st = 12 * np.log2(np.interp(i, i[voiced], f[voiced]))
     st = (smooth(st, 5) - np.median(st[voiced])) * v["wide"]
     st = np.clip(st, -5, 6)
-    # Each shouted vowel is thrown up at once and comes down as its breath goes.
+    # Each stressed vowel is thrown up at once and comes down as its breath goes.
     strain, throw = np.zeros(n), np.zeros(n)
     last = 0
     for k in np.nonzero(hard)[0]:
@@ -141,29 +148,27 @@ def phrase(kokoro, model, v, timbre, words, rng):
     st = st + 0.5 * smooth(rng.standard_normal(n), 9) * 2 + 0.35 * rng.standard_normal(n) * smooth(strain, 5)
     hz = v["calm"] * 2 ** ((v["up"] + high + st) / 12)
     hz = v["top"] * np.tanh((hz / v["top"]) ** 3) ** (1 / 3)
-    energy = energy[0] + 1.5 * smooth(strain, 5) * (energy[0] > 0)
+    energy = energy[0]
     a = model.say(tokens, style, lengths, [np.where(voiced, hz / r, f)], [energy])
-    # What the decoder of calm speech has not.
+    # As his briefings are made from here (advisors.py read()), at the size of his throat.
+    a = compress(narrator.unhissed(deepen(a, r), plain))
     at = np.arange(len(a)) * n / len(a)
     s = np.interp(at, i, smooth(strain, 7))
-    turns = np.cumsum(np.interp(at, i, hz / r)) / RATE
-    push = v["always"] + (1 - v["always"]) * s
-    tilted = lambda x, points: eq(x, [(hz, db * v["bright"]) for hz, db in points])
-    b = tilted(a, SHOUT)
-    b = b + (tilted(b, MORE) - b) * s
-    if v["whisper"]:
-        b = b + v["whisper"] * whisper(b, rng)
-    # Rough as folds are: two turns in one, never as deep twice.
-    uneven = np.clip(1 + 0.5 * np.interp(at, i, smooth(rng.standard_normal(n), 3)), 0, 1.6)
-    b = growl(b, turns, np.clip(v["rough"] * push * uneven, 0, 0.9))
-    # One level to press from, a slow hand on the words: they stay uneven.
+    # Rough as folds are: two turns in one, never as deep twice, and most on what is stressed.
+    turns = np.cumsum(np.interp(at, i, hz)) / RATE
+    uneven = np.clip(1 + 0.4 * np.interp(at, i, smooth(rng.standard_normal(n), 3)), 0, 1.6)
+    b = growl(a, turns, np.clip((m["growl"] + v["rough"] * s) * uneven, 0, 0.9))
+    if m["whisper"]:
+        b = b + m["whisper"] * whisper(a, rng)
+    g = m["bright"]
+    if g is not None:
+        b = eq(b, [(60, -12), (90, 0), (300, 0), (450, -1.5), (1200, g * 0.4), (3000, g), (6000, g), (9000, 0)])
+    b = b + (eq(b, [(500, 0), (1500, v["lift"]), (9000, v["lift"])]) - b) * s
+    # A slow hand on the words, no press: they stay uneven.
     e = np.sqrt(np.convolve(b**2, np.hanning(4800) / 2400, "same") + 1e-9)
     b = b * (e / e.max() + 0.05) ** -v["even"]
     b = b * 10 ** (v["stand"] * (s - 0.5) / 20)
     b = b / np.percentile(np.abs(b), 97)
-    drive = 1 + (v["press"] - 1) * push
-    b = np.tanh(drive * b) / np.tanh(drive) ** 0.5
-    b = narrator.unhissed(deepen(b, r), plain)
     loud = np.where(np.abs(b) > 0.03 * np.abs(b).max())[0]
     b = b[max(loud[0] - int(HEAD * RATE), 0) : loud[-1] + int(narrator.TAIL * RATE)].copy()
     ramp = RATE // 200
@@ -172,33 +177,26 @@ def phrase(kokoro, model, v, timbre, words, rng):
     return b
 
 
-def voice_of(kokoro, faction):
-    blend = VOICES[faction]["blend"]
-    return sum(kokoro.get_voice_style(k) * w for k, w in blend.items()) if blend else narrator.advisor(kokoro)
-
-
-def read(kokoro, model, faction, seed=None):
+def read(kokoro, model, faction):
     """The line, and each phrase's start and end, seconds."""
     v = VOICES[faction]
-    rng = np.random.default_rng(seed or v["seed"])
-    timbre = voice_of(kokoro, faction)
+    rng = np.random.default_rng(v["seed"])
+    timbre, m = mentor(kokoro, faction)
     parts, times, t = [], [], 0
     for words in WORDS[faction]:
-        a = phrase(kokoro, model, v, timbre, words, rng)
+        a = phrase(kokoro, model, v, m, timbre, words, rng)
         times.append((round(t / RATE + HEAD, 2), round((t + len(a)) / RATE - narrator.TAIL, 2)))
         rest = np.zeros(int(words[3] * RATE))
         if len(rest):
-            m = int(BREATH[0] * RATE)
+            size = int(BREATH[0] * RATE)
             # Shut before the word: run into it, it is heard as a consonant.
             end = len(rest) - int(BREATH[2] * RATE)
-            rest[end - m : end] = breath(m, rng) * BREATH[1]
+            rest[end - size : end] = breath(size, rng) * BREATH[1]
         parts += [a, rest]
         t += len(a) + len(rest)
     a = np.concatenate(parts)
-    late = int(SLAP[0] * RATE)
-    a[late:] += SLAP[1] * eq(a[:-late], [(200, -12), (600, 0), (2500, 0), (5000, -12)])
-    a = a * 10 ** ((HEARD - narrator.loudness(a)) / 20)
-    a = narrator.level(a, PEAK) if np.abs(a).max() > PEAK else a
+    for _ in range(4):
+        a = held(a * 10 ** ((HEARD - narrator.loudness(a)) / 20), PEAK)
     assert len(a) / RATE <= LONGEST, f"{faction}: {len(a) / RATE:.2f} s"
     return a, times
 
@@ -222,7 +220,7 @@ if __name__ == "__main__":
             b = narrator.decode(data, ext)
             print(faction, ext, len(data), "B", f"{len(a) / RATE:.2f} s {narrator.loudness(b):.1f} LUFS peak {np.abs(b).max():.2f}", times)
             if ext == "opus" and copies:
-                sf.write(os.path.join(copies, f"leader-{faction}-shout.wav"), b, RATE)
+                sf.write(os.path.join(copies, f"leader-{faction}.wav"), b, RATE)
         said = "".join(f"      [{s!r}, {e!r}], // {w[0]}\n" for w, (s, e) in zip(words, times))
         rows.append(f"  {faction}: {{\n    secs: {round(len(a) / RATE, 2)},\n    phrases: [\n{said}    ],\n  }},\n")
     with open(os.path.join(OUT, "words.ts"), "w") as f:

@@ -15,8 +15,11 @@ import { barges } from './motion';
 import type { BargePose } from './motion';
 
 export interface BargeSound {
-  /** The round's tick the barges are drawn at (Predictor.landing(); undefined: none), the eye, and the lanes' times. */
-  frame(t: number | undefined, eye: Vec3, times?: readonly LaneState[]): void;
+  /**
+   * The round's tick the barges are drawn at (Predictor.landing(); undefined: none), the eye, the lanes' times, and what the engines'
+   * volume is times: under 1 while the leader speaks (assault/leader/crew.ts duck()).
+   */
+  frame(t: number | undefined, eye: Vec3, times?: readonly LaneState[], under?: number): void;
 }
 
 /**
@@ -73,7 +76,7 @@ export const createBargeSound = (
   const hush = () => lanes.forEach((_, k) => [0, 1, 2].forEach(i => quiet(k, i)));
 
   return {
-    frame(t, eye, times) {
+    frame(t, eye, times, under = 1) {
       if (t === undefined || !(t >= 0)) {
         ran.fill(false);
         hush();
@@ -87,7 +90,7 @@ export const createBargeSound = (
         const [v, r] = throttle(p.since, p.out);
         const d = Math.hypot(stack[0] - eye[0], stack[1] - eye[1], stack[2] - eye[2]);
         spots[p.lane][i] = stack;
-        engines[p.lane][i].set(v * heardAt(d), r, stack);
+        engines[p.lane][i].set(v * heardAt(d) * under, r, stack);
         if (i) {
           continue;
         }

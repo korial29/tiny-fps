@@ -75,9 +75,11 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   const wave = s.match?.assault;
   s.shells?.crossing(s.predictor.landing(now), wave?.lanes, wave && 1 - wave.attack, me, eye);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
-  s.wake?.frame(s.predictor.landing(now), eye, s.match && dueOf(s.match, team));
+  // Both make way for the leader's words (assault/leader/crew.ts).
+  const under = s.crew?.duck(now) ?? 1;
+  s.wake?.frame(s.predictor.landing(now), eye, s.match && dueOf(s.match, team), under);
   // The storm over the landing, its thunder by the clock its lightning is drawn at (sfx/storm/).
-  s.storm?.frame(eye, now, s.played);
+  s.storm?.frame(eye, now, s.played, under);
   // The infiltration's night, its guards and the silent kill, before the kills' own sounds (sfx/night/).
   s.night?.frame(s.match, me, others, eye, now);
   rideHud(

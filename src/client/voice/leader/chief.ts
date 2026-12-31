@@ -1,5 +1,5 @@
 // The leader on the round's first barge (docs/ASSAULT.md "The leader's words"; the user, 2026-12-31): his own side's words to the
-// troops, one sprite a faction (scripts/leaders.py), shouted over the storm and the engine. A chunk of its own, fetched with
+// troops, one sprite a faction (scripts/leaders.py), in the voice of his briefings, over the storm and the engine. A chunk of its own, fetched with
 // the faction's sprite once the own player's class is known on the landing (play/net.ts), never in the main bundle.
 import { ROLE } from '../../../shared/kit';
 import type { Vec3 } from '../../mesh';
@@ -36,14 +36,14 @@ export const leaderOf = (role: number): Leader | undefined =>
         : 'terran';
 
 /**
- * His level, dB over the voices' bus: over the engine and the rain on the deck, and still told apart under a burst taken down by
- * BURST_UNDER.
+ * His level, dB over the voices' bus: over the engine and the rain on the deck taken down by UNDER, and still told apart under a
+ * burst. The mix's peak with a burst stays under the limiter's threshold (sfx/limiter.ts), which so never colours him.
  */
-export const LEADER_DB = 15;
+export const LEADER_DB = 18;
 /** Metres a placed sound is at its level within (audio.ts NEAR). */
 const NEAR = 2;
-/** What a burst in the water (SOUND.STORM_BURST_A on) or a knock of the hull loses while he speaks, dB. */
-const BURST_UNDER = -8;
+/** What the storm, the engines, a burst in the water or a knock of the hull lose while he speaks, dB: they make way for his whole voice, which is not thinned to pierce them (the user, 2026-12-31). */
+const UNDER = -8;
 
 export interface Chief {
   readonly faction: Leader;
@@ -51,7 +51,7 @@ export interface Chief {
   readonly secs: number;
   /** When each phrase starts and ends, seconds since say(): his gestures and his mouth go by them. */
   readonly phrases: readonly (readonly [from: number, to: number])[];
-  /** What a burst or a knock of the hull is played down by while he speaks, dB (BURST_UNDER). */
+  /** What the storm, the engines, a burst or a knock of the hull is played down by while he speaks, dB (UNDER). */
   readonly under: number;
   /** His words fetched and decoded: say() is silent before. */
   readonly ready: Promise<unknown> | void;
@@ -69,7 +69,7 @@ export const createChief = (audio: Pick<Audio, 'load' | 'line'>, faction: Leader
     faction,
     secs,
     phrases,
-    under: BURST_UNDER,
+    under: UNDER,
     ready: audio.load(sprite),
     say(at, eye) {
       const d = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);

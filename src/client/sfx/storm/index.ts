@@ -10,6 +10,7 @@ import { STRIKE } from '../../weather/data';
 import { placed, strikeOf } from '../../weather/strikes';
 import type { Strike } from '../../weather/strikes';
 import type { Audio, Loop } from '../audio';
+import { db } from '../audio';
 import { MUSIC_RATE } from '../music';
 import { SOUND } from '../sounds';
 import { COVER, GUST, INDOORS, LATE, MIX, MOVED, THUNDER, UNDER } from './data';
@@ -20,9 +21,10 @@ export interface Storm {
   ahead(): (() => void)[];
   /**
    * Each frame: the eye, now (ms, the client's clock, as the lightning's), and whether the player is in the game: before, the
-   * sound may still wait for his gesture, and thunders would pile up in it.
+   * sound may still wait for his gesture, and thunders would pile up in it. All of it is at `under` times its volume: under 1 while
+   * the leader speaks (assault/leader/crew.ts duck()), a thunder at what it is as it comes.
    */
-  frame(eye: Vec3, now: number, live: boolean): void;
+  frame(eye: Vec3, now: number, live: boolean, under?: number): void;
 }
 
 const lerp = ([a, b]: readonly number[], u: number) => a + (b - a) * u;
@@ -110,20 +112,21 @@ export const createStorm = (world: World, audio: Pick<Audio, 'bank' | 'loop' | '
 
   /** Inland: where a strike ahead of him is heard when no frame drew it, so placed it, before. */
   const INLAND = [1, 0] as const;
-  const thunder = (due: Strike, eye: Vec3, wet: boolean) => {
+  const thunder = (due: Strike, eye: Vec3, wet: boolean, under: number) => {
     const s = placed(due, INLAND);
     const near = s.power >= THUNDER.near;
-    const dull = wet ? UNDER.thunder : INDOORS.thunder * roof;
+    const low = db(under);
+    const dull = low + (wet ? UNDER.thunder : INDOORS.thunder * roof);
     // A second number out of its seed, which picks the take.
     const stray = (s.seed * 97) % 1;
     const rate = lerp([THUNDER.slow, THUNDER.fast], s.power) + THUNDER.stray * (2 * stray - 1);
     // A metre off, so that nothing is lost on the way: the level has the distance in it already.
     const at: Vec3 = [eye[0] + s.dx, eye[1] + 0.4, eye[2] + s.dz];
     audio.play(take(near ? ROLLS : FARS, s.seed), at, lerp(THUNDER.roll, s.power) + dull, rate);
-    const { from: least, db } = THUNDER.crack;
+    const { from: least, db: crack } = THUNDER.crack;
     if (s.power > least && !wet) {
       const u = (s.power - least) / (1 - least);
-      audio.play(take(CRACKS, stray), at, lerp(db, u) + INDOORS.crack * roof, rate);
+      audio.play(take(CRACKS, stray), at, lerp(crack, u) + low + INDOORS.crack * roof, rate);
     }
   };
 
@@ -133,7 +136,7 @@ export const createStorm = (world: World, audio: Pick<Audio, 'bank' | 'loop' | '
         audio.bank(id, make(), MUSIC_RATE);
         made++;
       }),
-    frame(eye, now, live) {
+    frame(eye, now, live, under = 1) {
       if (made < STORM.length) {
         return;
       }
@@ -141,7 +144,8 @@ export const createStorm = (world: World, audio: Pick<Audio, 'bank' | 'loop' | '
       cover(eye, Math.min(Math.max(t - (last ?? t), 0), 0.1));
       last = t;
       const wet = eye[1] < FRAME.water && eye[0] < FRAME.shore;
-      mixAt(eye[0], gustAt(t), roof, wet).forEach((v, i) => {
+      mixAt(eye[0], gustAt(t), roof, wet).forEach((vol, i) => {
+        const v = vol * under;
         // Not each frame: an event in the audio thread's list each time.
         if (Math.abs(v - set[i]) > MOVED * Math.max(v, set[i])) {
           loops[i].set((set[i] = v), 1);
@@ -149,7 +153,7 @@ export const createStorm = (world: World, audio: Pick<Audio, 'bank' | 'loop' | '
       });
       for (const s of due(t)) {
         if (live) {
-          thunder(s, eye, wet);
+          thunder(s, eye, wet, under);
         }
       }
     },

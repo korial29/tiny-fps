@@ -9,7 +9,8 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Chief } from '../../voice/leader/chief';
-import { MOUTH, PLACE, SPEAKS, sideOf } from './data';
+import { gain } from '../../sfx/audio';
+import { HUSH, MOUTH, PLACE, SPEAKS, sideOf } from './data';
 import type { LeaderScene } from './figure';
 import type { Burst } from './pose';
 
@@ -31,6 +32,11 @@ export interface Crew {
    * sounds are played down by, dB: they leave him his words while he speaks.
    */
   burst(spot: Vec3, aboard: boolean): number;
+  /**
+   * What the storm's and the engines' volumes are times at `now` (ms), each frame: 1, less `under` dB while his words are heard, eased
+   * both ways (HUSH).
+   */
+  duck(now: number): number;
   /** The match left: no word more. */
   stop(): void;
 }
@@ -54,9 +60,13 @@ export const createCrew = (def: AssaultDef): Crew => {
   /** Aboard in time for all his words: he is spoken to. */
   let heard = false;
   let bursts: Burst[] = [];
-  /** Until when he speaks, the round's ticks, and what a burst loses meanwhile. */
+  /** Until when he speaks, the round's ticks, and what the rest loses meanwhile, dB: nothing when his words are not heard. */
   let spoken = -Infinity;
   let under = 0;
+  const speaking = () => from !== undefined && cut === undefined && last < spoken;
+  /** What duck() takes off now, dB, and when it was last asked, ms. */
+  let off = 0;
+  let asked: number | undefined;
   const quiet = (t: number) => {
     if (from !== undefined && cut === undefined) {
       cut = t;
@@ -113,7 +123,7 @@ export const createCrew = (def: AssaultDef): Crew => {
           // Not decoded in time, he shouts all the same: the storm has it.
           if (hush || t >= late) {
             from = t;
-            [spoken, under] = [t + chief.secs * TICK_HZ, chief.under];
+            [spoken, under] = [t + chief.secs * TICK_HZ, hush ? chief.under : 0];
           }
         }
       } else if ((!on || on.k !== lane) && t < LEAD_TICKS + RUN_TICKS) {
@@ -129,7 +139,15 @@ export const createCrew = (def: AssaultDef): Crew => {
         const out = (spot[2] - to[2]) * hx - (spot[0] - to[0]) * hz;
         bursts = [...bursts.slice(-3), { tick: last, side: out < 0 ? -1 : 1 }];
       }
-      return from !== undefined && cut === undefined && last < spoken ? under : 0;
+      return speaking() ? under : 0;
+    },
+    duck(now) {
+      const secs = Math.max(now - (asked ?? now), 0) / 1000;
+      asked = now;
+      off = speaking()
+        ? Math.max(under, off + (under * secs) / HUSH.down)
+        : Math.min(0, off - (under * secs) / HUSH.up);
+      return gain(off);
     },
     stop: reset,
   };

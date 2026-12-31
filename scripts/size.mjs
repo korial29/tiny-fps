@@ -427,7 +427,9 @@ const LAZY = {
   storm: 5_632,
   // The first barge's leader (voice/leader/chief.ts), a new chunk, 546 B measured locally, room left for CI's 300 B
   // (2026-12-31). His words, one sprite a player, his own faction's alone: the user agreed to 12 KB in Opus and
-  // 30 KB in MP3, 2026-12-31.
+  // 30 KB in MP3, 2026-12-31. The takes he chose the same day are longer (7.6 to 8.7 s, from 5.8 to 7.7): 11,934, 13,795 and
+  // 12,375 B in Opus, 30,012, 34,547 and 31,327 B in MP3 measured locally; raised past those by under 3 KB without asking, the
+  // user's rule of 2026-12-10, room left for CI's 300 B. The Krigare's MP3 would take over 3 KB: left for the user to settle.
   chief: 1_024,
   // Who crosses with him (assault/leader/crew.ts), a new chunk, 1,468 B measured locally, room left for CI's 300 B; under
   // 3 KB, the user's rule of 2026-12-10, 2026-12-31.
@@ -435,12 +437,12 @@ const LAZY = {
   // His body, his poses and his gestures (assault/leader/figure.ts), a new chunk, 15,634 B measured locally; the user agreed to
   // 16 KB, 2026-12-31.
   figure: 16_384,
-  'terran-leader-opus': 9_472,
-  'krigare-leader-opus': 12_288,
-  'hyoko-leader-opus': 12_032,
-  'terran-leader-mp3': 23_552,
+  'terran-leader-opus': 12_288,
+  'krigare-leader-opus': 14_336,
+  'hyoko-leader-opus': 12_800,
+  'terran-leader-mp3': 30_720,
   'krigare-leader-mp3': 30_720,
-  'hyoko-leader-mp3': 30_464,
+  'hyoko-leader-mp3': 31_744,
   // The landing's storm seen (weather/downpour.ts: rain, lightning, swell, sunbeam), a new chunk, 12,310 B measured
   // locally; the user agreed to 12.5 KB, 2026-12-31. 16,384 B: the columns of water round the first barges
   // (assault/approach/pass.ts); 15,562 B measured locally; the user agreed to 16 KB, 2026-12-31.

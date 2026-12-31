@@ -317,11 +317,16 @@ and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's ef
 ## The leader's words (the user, 2026-12-31)
 
 On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
-for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' voices, shouted: `scripts/drive.py` gives
-Kokoro's own decoder the pitch, the lengths and the energy of a shout (the throat's size stays), then the script moves the weight to
-1-4 kHz and roughens the shouted vowels alone. It writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
-the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`; while he speaks,
-bursts and knocks play `under` dB lower (-8).
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' own voices, whole band, firm and raised to
+carry (the user, 2026-12-31: a first shout, thinned and pressed, "sounds filtered as in a radio message"; of three clean takes he
+chose the firm one). `scripts/drive.py` gives Kokoro's own decoder the higher pitch and the held vowels; no low cut, no press
+after it. It writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`.
+
+While his words are heard the rest makes way, `under` dB lower (-8, `chief.ts`): the bursts and knocks as they are played, the storm
+(its thunders too) and the engines by a factor, `Crew.duck(now)`, which `play/frame/feel.ts` hands to `createStorm().frame` and
+`createBargeSound().frame`. It goes down over 0.2 s and back over 0.5 s (`HUSH`) when he ends, is cut or a new round starts. The mix
+stays under the limiter's threshold, so nothing colours him but the placing.
 
 He stands at a front corner of the deck (starboard on the middle and right lanes, port on the left), off the slots and the
 way to the ramp: decoration on the client alone (`src/client/assault/leader/`), with no collision, no name and nothing on

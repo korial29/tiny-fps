@@ -145,9 +145,9 @@ describe('the storm played', () => {
         return { set: v => void (vols[k] = v) };
       },
     });
-    const go = (eye: Vec3, from: number, secs: number, live = true) => {
+    const go = (eye: Vec3, from: number, secs: number, live = true, under = 1) => {
       for (let t = from; t < from + secs; t += 1 / 30) {
-        storm.frame(eye, t * 1000, live);
+        storm.frame(eye, t * 1000, live, under);
       }
     };
     if (made) {
@@ -203,6 +203,23 @@ describe('the storm played', () => {
     expect(plays[0].at[0] - open[0]).toBeCloseTo(dx);
     expect(plays[0].at[2] - open[2]).toBeCloseTo(dz);
     unplace();
+  });
+
+  it('makes way for the leader’s words, its loops and its thunders, and comes back', () => {
+    const under = 10 ** (-8 / 20);
+    const [a, b] = [run(), run()];
+    a.go(open, 100, 60);
+    b.go(open, 100, 60, true, under);
+    [0, 2, 3].forEach(i => {
+      // Set again once it has moved by a fiftieth.
+      expect(b.vols[i] / a.vols[i]).toBeGreaterThan(under * 0.95);
+      expect(b.vols[i] / a.vols[i]).toBeLessThan(under * 1.05);
+    });
+    expect(a.plays.length).toBeGreaterThan(0);
+    a.plays.forEach(({ db }, i) => expect(b.plays[i].db).toBeCloseTo(db - 8, 6));
+    a.go(open, 160, 1);
+    b.go(open, 160, 1);
+    [0, 2, 3].forEach(i => expect(Math.abs(b.vols[i] / a.vols[i] - 1)).toBeLessThan(0.05));
   });
 
   it('plays none before the player is in the game', () => {

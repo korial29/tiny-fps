@@ -464,6 +464,15 @@ takes the place of the marine's own plates (`RANKED.cover` 0). Built after a blo
   (`src/client/voice/guard/`) is a chunk of its own, fetched and decoded as the level loads; `Audio.line()` places it at his
   head and returns what cuts it, called as the scene ends, skipped or not. `THREATENS` in `mix.ts`.
   His face speaks it to its last word (`caves/cast/speech.ts`, keys in `speech.data.ts`): set on this recording, a new one needs them set again.
+- The scene `escape` (the user, 2026-12-31: beaten, he teleports away with a last word of defiance): "This is not over, convict. We will meet
+  again... soon.", the voice of his threat to the last number and as loud, said quicker, 3.7 s. `scripts/guard.py` has three readings
+  (`READINGS`; `READING` is the one written): A holds "soon" back, B is short of breath, C runs on, "not" and "will" stressed. The sprite is
+  `src/client/voice/guard/parting.ts`, loaded with the level.
+  - He vanishes to `CHIEF_VANISH` (`halberd/chief/vanish.ts`), the current of the halberds, low, no note and no whine: drawn in for a second
+    (`GATHERS`), a breath of near silence, one dry, heavy blow, then 1.7 s of crackle and dust. Two readings, `DRAWN_IN` (the one played)
+    and `TORN_AWAY`, by jerks and in two blows. Under his last word it stays 14 dB below him from 300 Hz to 4 kHz (reading A).
+  - `escapePart({ line, vanish, at })` (`caves/escape.ts`) makes the scene's part of its moments: the sound starts `GATHERS` before
+    `vanish`, so that its blow is on the frame he is gone. Skipped, the scene takes both with it, as any other. Levels: `ESCAPES` in `mix.ts`.
 - Round it, sounds the game has: each footfall of their run in, counted along the cast's own ways (`footfalls()` in `scenes.ts`), is a
   boot (`STEP`, lower) and the plates it shakes (`STEP_METAL`, higher, fainter); three rifles brought to bear (`FLAK_SNAP`) as the
   player is seen before them. Nothing but his voice while his face is on the screen.

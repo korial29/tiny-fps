@@ -23,7 +23,7 @@ const player = (o: Partial<PlayerState>) =>
 
 /** What the killer has in hand, for a move of its own, and the metres the host stops him at with it. */
 let arm: Arm = 'fists';
-const near = () => (arm === 'katana' ? EXEC.REACH : 0.85);
+const near = () => (arm === 'katana' || arm === 'sabre' ? EXEC.REACH : 0.85);
 
 /** Plays a whole kill at 60 fps, the lock as the snapshots bring it (every second tick), `see` told each frame. */
 const play = (
@@ -31,7 +31,11 @@ const play = (
   hits = 0,
   until = LED.LIES,
 ) => {
-  const g = createGlory(id => arm === 'claws' && id === 1);
+  const g = createGlory(
+    id => arm === 'claws' && id === 1,
+    undefined,
+    () => arm === 'sabre',
+  );
   for (let e = 0; e <= until; e++) {
     const lock = Math.max(EXEC.TICKS - 2 * Math.floor(e / 2), 0);
     const on = lock > 0;

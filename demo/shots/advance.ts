@@ -8,6 +8,7 @@ import { tumbling } from '../../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../../src/client/rocket/fx';
 import type { Vec3 } from '../shots-types';
 import { duelTick, keysAt } from '../shots-duel';
+import { lockTick } from '../shots-lock';
 import { cfg, foeRole } from './config';
 import { st } from './state';
 import { played, world, rd, kitOf } from './scene';
@@ -44,6 +45,9 @@ export const advance = () => {
           }
         },
       );
+      if (cfg.duel.lock) {
+        lockTick(pair, st.tick, cfg.duel.lock);
+      }
       pair.forEach((p, k) => (evs[k] |= p.ev));
     }
     pair.forEach((p, k) => (p.ev = evs[k]));

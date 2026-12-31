@@ -83,10 +83,11 @@ describe('the blade in the hand of', () => {
   });
 });
 
-it('raises the shield with the guard, and lends his body to a glory kill', () => {
+it('raises the shield with the guard and in a saber lock, not in a glory kill', () => {
   expect(runner(ROLE.MARINE, { guard: GUARD_FULL }).r.bout!.shield).toBeGreaterThan(0.95);
   expect(runner(ROLE.MARINE).r.bout!.shield).toBe(0);
-  expect(runner(ROLE.MARINE, { lock: 40, foe: 2, exec: EXEC.KILLER }).r.bout!.lent).toBe(1);
+  expect(runner(ROLE.MARINE, { lock: 40, foe: 2 }).r.bout!.shield).toBeGreaterThan(0.95);
+  expect(runner(ROLE.MARINE, { lock: 40, foe: 2, exec: EXEC.KILLER }).r.bout!.shield).toBe(0);
 });
 
 it('puts it away before his gun is up, and is done with it after', () => {
@@ -101,4 +102,10 @@ it('puts it away before his gun is up, and is done with it after', () => {
   expect(step(armed({ cut: CUT.LEFT, swing: CUTS[CUT.LEFT].ticks - 5 }), 1).bout).toBeDefined();
   expect(step(armed({ wield: false, ammo: 20 }), 2).bout!.hilt).toBe(true);
   expect(step(armed({ wield: false, ammo: 20 }), 90).bout).toBeUndefined();
+});
+
+it('is still in hand in what his own body tells the others: his victim plays the same kill as he does', () => {
+  const body = createBody();
+  body.update(armed({ exec: EXEC.KILLER, lock: 40, foe: 2 }), DT);
+  expect(body.me).toMatchObject({ wield: true, blade: true, exec: EXEC.KILLER });
 });

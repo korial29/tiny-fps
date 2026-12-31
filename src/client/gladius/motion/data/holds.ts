@@ -58,7 +58,10 @@ export const GUARD: Posture = {
  * rising into it; the left forearm bent across his chest, tucked in, whence the guard only lifts it (the user, 2026-12-31: "hand
  * lower, and left arm closer to the torso, in a guard posture").
  */
-type Arms = Pick<Posture, 'grip' | 'blade' | 'edge' | 'elbowR' | 'wrist' | 'faces' | 'elbowL'>;
+export type Arms = Pick<
+  Posture,
+  'grip' | 'blade' | 'edge' | 'elbowR' | 'wrist' | 'faces' | 'elbowL'
+>;
 export const READY_OWN: Arms = {
   grip: [0.308, -0.459, 0.359],
   blade: [-0.156, 0.837, 0.398],

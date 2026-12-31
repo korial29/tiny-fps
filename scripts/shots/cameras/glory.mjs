@@ -1,11 +1,11 @@
 // The fists' glory kill in its killer's own eyes (src/client/glory/, demo/shots/glory.ts): the foe
 // before him, the lock from 0.25 s after the reset, 88 ticks, the kill, his fall and the gun back up.
 // Fixed cameras, never moved to flatter a result. The scene `kick` plays the whole move at 60 fps.
-const target = (role, foe, move = 'kick', blades = false, katana = false) => ({
+const target = (role, foe, move = 'kick', blades = false, katana = false, body = 0) => ({
   kind: 'standin',
   page: {
     role,
-    body: 0,
+    body,
     floor: true,
     pixel: true,
     set: { ammo: 30, mag: 12 },
@@ -90,3 +90,12 @@ export const gloryRun = running('marine', 'marine', 'kick');
 export const gloryRunTwist = running('marine', 'marine', 'twist');
 export const gloryRunCrush = running('marine', 'marine', 'crush');
 export const gloryRunSkewer = running('ninja', 'marine', 'skewer', true);
+/** The marine's sabre and his free hand (src/client/glory/sabre/), man and woman, on each foe. */
+const sabres = (move, foe, body = 0) => target('marine', foe, move, false, true, body);
+export const glorySabres = Object.fromEntries(
+  ['skewer', 'trophy'].flatMap(move =>
+    ['ninja', 'hunter', 'xeno']
+      .map(foe => [`glory-${move}-marine-${foe}`, sabres(move, foe)])
+      .concat([[`glory-${move}-woman`, sabres(move, 'marine', 1)]]),
+  ),
+);

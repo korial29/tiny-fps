@@ -560,7 +560,7 @@ export const drawOf =
         wornBracelet(out, s.pos[J.HAND_L], s.rot[J.FOREARM_L], 2, over);
         shieldOut(out, s, st.bout, 0, over);
         if (st.bout?.hilt) {
-          sabre(out, s, st.bout.blade, 0, st.bout.lent);
+          sabre(out, s, st.bout.blade, 0, st.laid?.lean);
         }
       }
       if (st.grasp > IN_HAND) {

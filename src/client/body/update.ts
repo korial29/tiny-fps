@@ -10,7 +10,8 @@ import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
-import { boutOf, bouting, handsOf } from '../gladius/bearer';
+import { boutOf, handsOf } from '../gladius/bearer';
+import { boutOn } from '../gladius/motion/state';
 import { flowing, progress, rateOf } from '../katana/progress';
 import { wardOn } from '../katana/ward/state';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
@@ -42,7 +43,7 @@ export const updateOf =
       halt.lag = Math.max(halt.lag - dt * HALT_CATCH, 0);
     }
     if (!p) {
-      st.me = undefined;
+      st.me = st.told = undefined;
       return;
     }
     st.cannon = st.hunter ? kit.hunter.unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
@@ -122,6 +123,7 @@ export const updateOf =
     struggle(st.clinch, p, foe, dt, size);
     const through = breaking(st.clinch);
     st.me.cut = through < 0 ? p.cut : CUT.SLASH;
+    st.told = hands === p ? st.me : { ...p, cut: st.me.cut };
     const cut = Math.max(progress(st.cut, p, dt), through);
     if (cut >= 0 && cut < st.cut - 0.5) {
       // The next cut has started under a hold: it is on its time, what was drawn worn off (flow.ts).
@@ -135,7 +137,7 @@ export const updateOf =
     flowing(st.flow, st.me, st.prog);
     wardOn(st.ward, p, st.prog, dt);
     if (st.bout) {
-      bouting(st.bout, p, dt, { prog: st.prog, cut: st.me.cut ?? 0 });
+      boutOn(st.bout, p, dt, { prog: st.prog, cut: st.me.cut ?? 0 });
     }
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;

@@ -10,6 +10,7 @@ import { SPRINT_SWAY } from './data/aim';
 import { HELD } from './data/motion';
 import { crossed } from '../duel/own';
 import type { Hold } from '../duel/own';
+import { braced } from '../gladius/motion/lock';
 import { borneOwn } from '../gladius/motion/pose';
 import { clamp } from '../../shared/maths/clamp';
 import { THROWN, hookIn } from '../ninja/wind';
@@ -113,11 +114,15 @@ export const finishPose = (
   if (b && b.w > 0) {
     // The marine's sabre and shield; in a saber lock the blade is where the foe's meets it.
     const by =
-      st.clinch.w > 0 ? (axes: Vec3[], from: Hold) => crossed(st.clinch, axes, from) : undefined;
+      st.clinch.w > 0
+        ? (axes: Vec3[], from: Hold) => ({
+            ...crossed(st.clinch, axes, from),
+            braced: braced(st.clinch, b),
+          })
+        : undefined;
     const yaw = Math.atan2(-f[0], -f[2]);
     Object.assign(q, borneOwn(q, b, eye, yaw, Math.asin(clamp(f[1], -1, 1)), by));
-    const w = b.w * (1 - b.lent);
-    st.curls.forEach((c, i) => (st.curls[i] = c + (b.curls[i] - c) * w));
+    st.curls.forEach((c, i) => (st.curls[i] = c + (b.curls[i] - c) * b.w));
   }
   if (st.laid) {
     // A glory kill's own body (glory/), over whatever the hands were at.

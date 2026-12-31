@@ -10,7 +10,7 @@ import * as hands from '../../src/client/soldier/disarm';
 import type { Vec3 } from '../shots-types';
 import { ROLE } from '../../src/shared/kit';
 import { createGlory } from '../shots-glory';
-import { cfg, foeRole, w, h } from './config';
+import { cfg, foeRole, role0, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
 import { feastFrame, feastStaged, feasting, resetFeast } from './feast';
@@ -25,7 +25,14 @@ const blades = !!cfg.glory?.blades;
 /** Or of the katana, which the host stops him farther off with. */
 const katana = !!cfg.glory?.katana;
 const near = katana ? EXEC.REACH : EXEC.FIST;
-const make = () => create?.(id => blades && id !== foeId);
+/** A marine's is his sabre (src/client/gladius/). */
+const sabre = katana && (role0 === ROLE.MARINE || role0 === ROLE.ASTRONAUT);
+const make = () =>
+  create?.(
+    id => blades && id !== foeId,
+    undefined,
+    p => sabre && p.id !== foeId,
+  );
 let glory = make();
 if (cfg.glory?.move) {
   // As a player forces a move, by the page's address.

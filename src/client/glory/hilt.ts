@@ -12,6 +12,7 @@ import { along } from '../shape/vec';
 import { HILT } from './data';
 import { spot, way } from './figure';
 import type { Stage } from './figure';
+import { SABRE_TIP, sabreHand, sabreWrist } from './sabre/grip';
 import { aimed, mark } from './steel';
 import type { Foe, Hold } from './steel';
 import { at } from './track';
@@ -29,7 +30,8 @@ export const swordAt = (move: Move, e: number, g: Stage, foe: () => Foe): [Vec3,
   }
   const [to, through] = mark(steel, foe(), g, e);
   const f = unit(mix(aim, through, share));
-  return [mix(free, along(to, through, at(steel.tip, e)[0] - TIP), share), f];
+  const long = hilt!.lean ? SABRE_TIP : TIP;
+  return [mix(free, along(to, through, at(steel.tip, e)[0] - long), share), f];
 };
 
 /**
@@ -53,11 +55,16 @@ export const wield = (
 ): Pose => {
   const [hold, f] = swordAt(move, e, g, foe);
   const both = at(move.hilt!.left, e)[0];
+  const lean = move.hilt!.lean && at(move.hilt!.lean, e)[0];
   /** The forearms' lines, right and left: first as if both came from behind him. */
   let lines: Vec3[] = [way(g, [-0.4, 1, 0]), way(g, [0.4, 1, 0])];
   let q: Pose | undefined;
   for (let n = 0; n < HILT.PASSES; n++) {
     const [right, left] = lines.map((v, i): Hold => {
+      if (lean !== undefined) {
+        const q = sabreHand(f, v, lean);
+        return [sabreWrist(hold, q), +!i, undefined, q];
+      }
       const turned = closed(f, v);
       return [wrists(hold, axes(turned))[i], i ? both : 1, undefined, turned];
     });

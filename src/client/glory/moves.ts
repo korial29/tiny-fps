@@ -6,6 +6,7 @@ import { STOMP } from './stomp/stomp';
 import { CRUSH } from './crush/crush';
 import { TEMPLE } from './temple/temple';
 import { SKEWER } from './skewer/skewer';
+import { SKEWER_SABRE, TROPHY_SABRE } from './sabre/sabre';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 import type { Arm, Move } from './types';
 
@@ -18,6 +19,9 @@ export const MOVES: readonly Move[] = [
   SKEWER,
   TROPHY,
   TROPHY_BLADES,
+  // In the katana's order: a seed picks the same of the two for either blade.
+  SKEWER_SABRE,
+  TROPHY_SABRE,
 ];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
@@ -29,9 +33,9 @@ export const force = (name?: string) => {
   told = name;
 };
 
-/** What the killer `by` does it with: a Hunter's blades are on his wrist (`claws`), anyone else's is the katana. */
-export const armOf = (by: { wield?: boolean }, hunter: boolean): Arm =>
-  by.wield ? (hunter ? 'claws' : 'katana') : 'fists';
+/** What the killer `by` does it with: a Hunter's blades are on his wrist (`claws`), the marine's is the `sabre`, anyone else's the katana. */
+export const armOf = (by: { wield?: boolean }, hunter: boolean, sabre = false): Arm =>
+  by.wield ? (hunter ? 'claws' : sabre ? 'sabre' : 'katana') : 'fists';
 
 /** Whether the weapon stays in hand through `m`: the fists' moves put it away. */
 export const armed = (m: Move): boolean => !!m.with && !m.with.includes('fists');

@@ -135,7 +135,13 @@ export const step = (cam: Cam & Fly) => {
       guns!.seat(st.me, manned);
     }
     st.drawn = fightOn(played, st.me, st.dt);
-    st.own.update(manned ? guns!.drawn(st.me, manned) : st.drawn, st.dt, st.feel.kick, w / h);
+    st.own.update(
+      manned ? guns!.drawn(st.me, manned) : st.drawn,
+      st.dt,
+      st.feel.kick,
+      w / h,
+      cfg.duel?.lock && st.foe,
+    );
     eye = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
     if (cam.fp.turn) {
       turning();

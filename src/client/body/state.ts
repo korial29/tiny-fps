@@ -50,6 +50,8 @@ export interface BodyState {
   rank?: number;
   /** The own player as last seen. */
   me: PlayerState | undefined;
+  /** The same with the sabre in his hand, which `me` has not (gladius/motion/bare.ts): what the others are drawn by, his victim first. */
+  told: PlayerState | undefined;
   /**
    * The xeno on a wall: on all fours over it as the others see it (fours.ts), heading where it
    * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
@@ -207,6 +209,7 @@ export const createState = (world?: World): BodyState => {
     xeno: false,
     hunter: false,
     me: undefined,
+    told: undefined,
     fours: kit.xeno.createFours(),
     swim: kit.xeno.createSwim(),
     swipe: kit.xeno.createSwiping(),

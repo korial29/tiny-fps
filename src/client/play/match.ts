@@ -541,7 +541,7 @@ export const play = (
       }
       s.night?.weak(m);
     },
-    moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id)),
+    moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id), !!parts.sabre.of(by)),
   });
 
   /** The frame's values, written over by its stages each frame. */

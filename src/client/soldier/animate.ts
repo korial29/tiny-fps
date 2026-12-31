@@ -4,7 +4,6 @@ import { strike } from '../../shared/blade';
 import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KITS, ROLE } from '../../shared/kit';
-import { CUT } from '../../shared/types';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
@@ -21,8 +20,8 @@ import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { kindOf } from '../gun/kinds';
 import { flowing, progress } from '../katana/progress';
-import { boutOf, bouting, gripped, handsOf } from '../gladius/bearer';
-import { smooth } from '../duel/clinch';
+import { boutOf, handsOf, playOf, sabred } from '../gladius/bearer';
+import { boutOn } from '../gladius/motion/state';
 import { wardOn } from '../katana/ward/state';
 import { oneArmed } from '../ragdoll/arm';
 import { ground, track } from '../ragdoll/limbs';
@@ -271,6 +270,7 @@ export const animate = (
         id => looks?.get(id)?.role === ROLE.HUNTER,
         world && glory.roomIn?.(world),
         id => glory.helmOf?.(looks?.get(id), !!world?.def.helmets) ?? 0,
+        q => sabred(q, looks?.get(q.id)?.role),
       );
       r.helm = r.glory && glory.helmOf?.(r.look, !!world?.def.helmets);
       const wielding = glory.wielding?.(r.glory);
@@ -280,10 +280,9 @@ export const animate = (
       }
       r.whole = glory.keeps?.(r.glory);
       if (r.bout) {
-        const through = r.clinch ? breaking(r.clinch) : -1;
-        bouting(r.bout, p, dt, { prog: r.prog, cut: through < 0 ? (p.cut ?? 0) : CUT.SLASH });
+        boutOn(r.bout, p, dt, playOf(r, p));
         if (p.wield) {
-          g = gripped(r.bout, g, Math.max(r.bout.lent, smooth(r.clinch?.w ?? 0)));
+          g = [...r.bout.curls];
         }
       }
       const held =

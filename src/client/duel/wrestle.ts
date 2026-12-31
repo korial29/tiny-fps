@@ -10,6 +10,11 @@ import { add, basis, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
+import { BITES, GRIPS } from '../gladius/motion/data/lock';
+import { braced } from '../gladius/motion/lock';
+import { locked } from '../gladius/motion/pose';
+import type { Bout } from '../gladius/motion/state';
+import { seatAxes, seatOf } from '../gladius/sword';
 import { hunterTrail } from '../soldier/hunter';
 import { crossing, smooth } from './clinch';
 import type { Clinch } from './clinch';
@@ -71,6 +76,15 @@ const katana = (q: Pose, k: number, dir: Vec3, way: (v: number[]) => Vec3) => {
   wield(q, solve(q), J.ARM_L, low, dir, way([-0.7, -1, -0.1]), undefined, KATANA_LEFT, KATANA_TILT);
 };
 
+/** The marine's sabre in the right hand alone, the shield before the left forearm pushing beside it (gladius/motion/lock.ts). */
+const sabre = (q: Pose, c: Clinch, dir: Vec3, yaw: number, b: Bout) => {
+  const s = solve(q);
+  const [x, y, z, on] = GRIPS;
+  const k = c.chest[0];
+  const grip: Vec3 = [x, y + UP * Math.max(k, 0), z + on * k];
+  locked(q, b, grip, dir, mix(s.pos[J.ARM_R], s.pos[J.ARM_L], 0.5), basis(yaw, 0), braced(c, b));
+};
+
 /** The Hunter's right forearm up before him with its blade, and the left hand pushing behind its wrist. */
 const claw = (q: Pose, k: number, way: (v: number[]) => Vec3) => {
   let s = solve(q);
@@ -84,8 +98,12 @@ const claw = (q: Pose, k: number, way: (v: number[]) => Vec3) => {
 };
 
 /** The blade's root and point in the world. */
-const edge = (q: Pose, p: Vec3, hunter: boolean): Vec3[] => {
+const edge = (q: Pose, p: Vec3, hunter: boolean, bout?: Bout): Vec3[] => {
   const s = solve(q);
+  if (bout) {
+    const fist = seatOf(s.pos[J.HAND_R], s.rot[J.HAND_R]);
+    return [fist, along(fist, seatAxes(s.rot[J.HAND_R])[2], 1)];
+  }
   if (!hunter) {
     return ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
   }
@@ -93,8 +111,15 @@ const edge = (q: Pose, p: Vec3, hunter: boolean): Vec3[] => {
   return hunterTrail.map(v => add(o, turn(s.rot[J.FOREARM_R], v)));
 };
 
-/** The pose `from` (the weapon held as out of a lock) taken into the struggle by `c`, his feet at `p`; `hunter`: he fights with the wrist's blade. */
-export const wrestle = (from: Pose, c: Clinch, p: Vec3, yaw: number, hunter: boolean): Pose => {
+/** The pose `from` (the weapon held as out of a lock) taken into the struggle by `c`, his feet at `p`; `hunter`: he fights with the wrist's blade; `bout`: with the marine's sabre and shield. */
+export const wrestle = (
+  from: Pose,
+  c: Clinch,
+  p: Vec3,
+  yaw: number,
+  hunter: boolean,
+  bout?: Bout,
+): Pose => {
   const q: Pose = { ...from, at: [...p] as Vec3, yaw, rot: from.rot.slice() };
   trunk(q, c);
   const [r, , f] = basis(yaw, 0);
@@ -103,12 +128,14 @@ export const wrestle = (from: Pose, c: Clinch, p: Vec3, yaw: number, hunter: boo
   const cross = add(p, at);
   if (hunter) {
     claw(q, c.chest[0], way);
+  } else if (bout) {
+    sabre(q, c, dir, yaw, bout);
   } else {
     katana(q, c.chest[0], dir, way);
   }
   // The arms stop short of where they are asked to be: the body brings the blade to the foe's.
-  const [root, point] = edge(q, p, hunter);
-  const off = sub(cross, mix(root, point, hunter ? ON_CLAW : ON_KATANA));
+  const [root, point] = edge(q, p, hunter, bout);
+  const off = sub(cross, mix(root, point, hunter ? ON_CLAW : bout ? BITES : ON_KATANA));
   q.at = along(q.at, off, hunter ? 1 / stature : 1);
   brace(q, c.feet, p[1], p, hunter ? stature : 1);
   const w = smooth(c.w);

@@ -27,3 +27,16 @@ export const gladiusFight = {
   },
   defaults: ['fightfp', 'fightfoe'],
 };
+/** The astronaut with them, on Tranquility, which alone has his suit: a man, and a woman. */
+export const gladiusAstro = {
+  ...gladiusFight,
+  page: { ...gladiusFight.page, map: 'tranquility', floor: true },
+  cams: {
+    astrofp: gladiusFight.cams.fightfp,
+    astrofoe: orbit(18),
+    astroright: orbit(-60),
+    astroleft: orbit(75),
+    astroshe: gladiusFight.cams.fightshe,
+  },
+  defaults: ['astrofoe'],
+};

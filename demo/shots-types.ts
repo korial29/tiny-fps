@@ -1,4 +1,5 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
+import type { Lock } from './shots-lock';
 import type { GameMode } from '../src/shared/mode';
 import type { Duel } from '../src/shared/caves/chief/state';
 import type { KEY } from '../src/shared/types';
@@ -252,7 +253,13 @@ export type Config = {
    * A second katana (shots-duel.ts) `apart` metres ahead, facing the runner, on `keys` of his own
    * (as `keys`): both by the real rules, a cut met by a guard blocked or parried as the host has it.
    */
-  duel?: { apart: number; role?: string; keys: [keyof typeof KEY, number, number][] };
+  duel?: {
+    apart: number;
+    role?: string;
+    keys: [keyof typeof KEY, number, number][];
+    /** Blade to blade (shots-lock.ts). */
+    lock?: Lock;
+  };
   /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry | 4 a block and 5 a parry of the guard] (shots/smite.ts). */
   smites?: [number, number][];
   /**

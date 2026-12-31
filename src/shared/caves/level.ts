@@ -5,6 +5,7 @@ import { KILL, TINTS } from './map.data';
 import { DROWNED } from './drowned.data';
 import { trunkBrushes } from './trunks';
 import { CAVES_PLACES, JUMPS } from './places';
+import { rockfallBrushes } from './rockfall';
 import { shipBrushes } from './ship';
 
 let brushes: Brush[] | undefined;
@@ -21,6 +22,7 @@ export const CAVES: WorldDef = {
       ...carving().brushes,
       ...trunkBrushes(),
       ...shipBrushes(CAVES_PLACES.ship),
+      ...rockfallBrushes(),
     ]);
   },
   tints: Object.values(TINTS),

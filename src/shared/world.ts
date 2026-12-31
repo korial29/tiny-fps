@@ -54,6 +54,8 @@ export interface Brush {
   fixture?: boolean;
   /** The ship's that lands (caves/land.ts settle()): off the grid until it has. */
   lands?: boolean;
+  /** The rock's that comes down behind him in the caves (caves/rockfall.ts): off the grid as built, until it has. */
+  falls?: boolean;
   /** A closed window (weak/): it stops bodies and shots; sight and light go through it (hidden() of a sight line). */
   pane?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
@@ -307,7 +309,10 @@ export const build = (from: WorldDef, cell = CELL): World => {
   const def = withWeak(from);
   const weak = weakOf(def);
   const grid = new Map<number, number[]>();
-  def.brushes.forEach(({ min, max }, i) => {
+  def.brushes.forEach(({ min, max, falls }, i) => {
+    if (falls) {
+      return;
+    }
     for (let cx = at(min[0], cell); cx <= at(max[0], cell); cx++) {
       for (let cz = at(min[2], cell); cz <= at(max[2], cell); cz++) {
         const k = key(cx, cz);

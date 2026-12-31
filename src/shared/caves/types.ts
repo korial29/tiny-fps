@@ -93,6 +93,8 @@ export interface SceneDef {
   path: Vec3[];
   /** Where the camera stands and looks for a cinematic. Absent: he keeps his eyes and his hands. */
   camera?: { at: Vec3; to: Vec3 };
+  /** The rock comes down behind him as it starts, and stays (rockfall.ts). */
+  seals?: true;
   /** Where a death puts him back once it has played, in place of his part's. */
   back?: Spawn;
 }

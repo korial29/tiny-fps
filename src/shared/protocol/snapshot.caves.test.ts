@@ -31,6 +31,7 @@ const caves: CavesWire = {
   eggs: [7, 0, 3, 6, 1, 7],
   called: true,
   came: 599,
+  fell: true,
   scene: 2,
   t: 479,
   diver: 12,

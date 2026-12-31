@@ -3,7 +3,7 @@
 // here: room/assault.ts moves the bodies (barges, the rear) by this state.
 import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
-import { inHold, roundTicks, roundsOf } from '.';
+import { LEAD_TICKS, inHold, roundTicks, roundsOf } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUNDS, TAKE } from './data';
 import { coldGun, gunsOf } from './gun';
 import { freshLane } from './lanes';
@@ -199,9 +199,9 @@ export class Assault {
     return fell[0] > fell[1] ? 0 : fell[1] > fell[0] ? 1 : -1;
   }
 
-  /** Whole seconds left in the round, for the score bar's clock. */
+  /** Whole seconds left in the round, for the score bar's clock: it stands until the first barges' run (LEAD). */
   public left(): number {
-    return Math.ceil((roundTicks(this.only) - Math.max(0, this.t)) / TICK_HZ);
+    return Math.ceil((roundTicks(this.only) - Math.max(LEAD_TICKS, this.t)) / TICK_HZ);
   }
 
   /** The shells announced: their hit WARN_TICKS away or less. */

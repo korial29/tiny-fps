@@ -13,8 +13,8 @@ import { build } from '../world';
 import type { Brush } from '../world';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { join } from '../../../test/room';
-import { RUN_TICKS } from '.';
-import { ROUND, SHELL_APART, SHELL_CLEAR, SHELL_COVER, SHELL_GAP, SHELL_HP } from './data';
+import { RUN_TICKS, roundTicks } from '.';
+import { SHELL_APART, SHELL_CLEAR, SHELL_COVER, SHELL_GAP, SHELL_HP } from './data';
 import type { Assault } from './match';
 import { WARN_TICKS, coverBoxes, drawShell, keepOut, offCover, shellHp } from './shells';
 import type { Shell } from './shells';
@@ -264,7 +264,7 @@ describe('the landing: shell fire', () => {
     expect(fired(r, a, 20 * TICK_HZ)).toHaveLength(left);
     expect(a.shells).toEqual([]);
     // The round's end clears the fall: the next round is shelled again.
-    a.t = ROUND * TICK_HZ - 1;
+    a.t = roundTicks() - 1;
     r.tick();
     expect(a.round).toBe(2);
     expect(fired(r, a, 10 * TICK_HZ).length).toBeGreaterThanOrEqual(2);

@@ -10,6 +10,7 @@ import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { palette } from '../render/level';
 import { createSteps, laySteps } from '../render/detail/steps';
+import { createLeaving } from '../guards/going/draw';
 import { FOLD_GLSL } from '../guards/going/fold';
 import type { Decor } from '../render/scene';
 import { NEAR, RUN, SKIN, TILE } from './data';
@@ -47,7 +48,6 @@ import { createCall } from './call';
 import { createStage } from './scene';
 import { energy } from '../guards/energy';
 import { createLasers } from '../guards/laser/pass';
-import { createSpecials } from '../guards/specials/pass';
 import { createStand, readyShip } from './ship/stand';
 import { drawSupplies } from './supplies';
 
@@ -251,7 +251,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
-    lasers: energy(createShaft, createSpecials, createLasers),
+    lasers: energy(createShaft, createLeaving, createLasers),
     crowd: SWAY_GLSL + FOLD_GLSL,
   };
 }

@@ -18,6 +18,7 @@ import { RATE } from '../../synth';
 import { CHIEF_IDS } from './ids';
 import { createChief, PASSES } from './index';
 import { LATE, LEAD } from './mix';
+import { goneSamples } from './gone';
 import { CHIEF_SOUNDS, chiefSamples } from './render';
 import { fold } from './fold';
 import { GATHERS, VANISH } from './vanish';
@@ -28,8 +29,10 @@ const name = (id: number) => Object.entries(SOUND).find(([, k]) => k === id)![0]
 type Name = keyof typeof SOUND;
 
 describe("the chief's sounds", () => {
-  it('are each given to the bank, once', () => {
-    expect([...CHIEF_SOUNDS].sort((a, b) => a - b)).toEqual(Object.values(CHIEF_IDS));
+  it('are each given to the bank, once, his going by the caves alone', () => {
+    expect([...CHIEF_SOUNDS, SOUND.CHIEF_VANISH].sort((a, b) => a - b)).toEqual(
+      Object.values(CHIEF_IDS),
+    );
   });
 
   it('tell each warning from every other in its first fifth of a second', () => {
@@ -69,7 +72,7 @@ describe("the chief's sounds", () => {
 
   it('are none of them torn by the shaper, nor flat against their peak (the user, 2026-12-31: "very saturated")', () => {
     const loops: Name[] = ['CHIEF_RING', 'CHIEF_BLADE', 'CHIEF_WHIRL'];
-    for (const id of [...CHIEF_SOUNDS, ...HIS]) {
+    for (const id of [...CHIEF_SOUNDS, SOUND.CHIEF_VANISH, ...HIS]) {
       const s = sound(name(id) as Name);
       const top = s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
       const heard = s.filter(x => Math.abs(x) > 0.02 * top);
@@ -130,11 +133,9 @@ describe("the chief's sounds", () => {
   });
 
   it('are made as the match loads, none slow enough to be felt', () => {
-    for (const id of CHIEF_SOUNDS) {
-      expect(
-        cpuOf(() => chiefSamples(id), 150),
-        name(id),
-      ).toBeLessThan(150);
+    for (const id of [...CHIEF_SOUNDS, SOUND.CHIEF_VANISH]) {
+      const make = () => (id === SOUND.CHIEF_VANISH ? goneSamples() : chiefSamples(id));
+      expect(cpuOf(make, 150), name(id)).toBeLessThan(150);
     }
   });
 });

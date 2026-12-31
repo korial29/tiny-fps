@@ -1,19 +1,12 @@
 // The teleport of the guards' chief as the pass of his specials draws it (specials/pass.ts), at most six draws and as many again for the
 // pixel mode's lines, all from the meshes his attacks have.
 import type { Vec3 } from '../../mesh';
+import type { LaserPass } from '../../render/scene';
 import { GOING as G } from '../data/going';
-import { ARCS, DUSK, EMBERS, FIELD, GRAINS, HEART, LEFT } from './glsl';
+import { createSpecials } from '../specials/pass';
+import type { Lent, Scene } from '../specials/types';
+import { ARCS, DUSK, EMBERS, FIELD, GRAINS, HEART, LEFT, SHADERS } from './glsl';
 import { beat, drawnIn, drunk, folded, gathered, going } from './state';
-
-/** What the pass lends: `lay` starts one of a program's kinds at a place, so much of its light left; `b` and `c` its numbers; the rest draw a mesh of its. */
-export interface Lent {
-  lay(of: 'wave' | 'flat' | 'bit', k: number, x: number, y: number, z: number, left: number): void;
-  b(x: number, y: number, z: number, w: number): void;
-  c(x: number, y: number, z: number, w: number): void;
-  square(): void;
-  ribbons(): void;
-  sparks(n?: number): void;
-}
 
 const flat = ({ lay, b, c, square }: Lent, kind: number, [x, y, z]: Vec3, r: number, t: number) => {
   lay('flat', kind, x, y, z, 1);
@@ -23,7 +16,7 @@ const flat = ({ lay, b, c, square }: Lent, kind: number, [x, y, z]: Vec3, r: num
 };
 
 /** All of it at going.t; `mask`: what the pixel mode's lines stay off, alone. */
-export const drawGoing = (by: Lent, mask: boolean): void => {
+const drawGoing = (by: Lent, mask: boolean): void => {
   const { t, at } = going;
   const [x, y, z] = at;
   const { lay, b, sparks, ribbons } = by;
@@ -66,3 +59,15 @@ export const drawGoing = (by: Lent, mask: boolean): void => {
     sparks(1);
   }
 };
+
+const teleport: Scene = {
+  shaders: SHADERS,
+  on: () => going.on,
+  draw: drawGoing,
+  over: () => void (going.on = false),
+};
+
+/** The pass of his special attacks with his teleport in it: the caves', the one map he leaves so. */
+export const createLeaving = (
+  ...[gl, world, target]: Parameters<typeof createSpecials>
+): LaserPass => createSpecials(gl, world, target, teleport);

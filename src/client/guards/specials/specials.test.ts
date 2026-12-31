@@ -21,6 +21,8 @@ import { chargeAt, lightAt } from './blade';
 import { bursts } from './bursts';
 import { him } from './him';
 import { specialLights } from './lights';
+import { SHADERS } from '../going/glsl';
+import { shadersOf } from './glsl';
 import { createSpecials } from './pass';
 
 const duel = (over: Partial<Duel> = {}): Duel => ({
@@ -99,6 +101,19 @@ describe('his blade', () => {
       expect(lightAt(SPECIAL.WHIRL, t)).toBeLessThan(0.5);
     }
     expect(lightAt(SPECIAL.WHIRL, over + WHIRL.after)).toBe(1);
+  });
+});
+
+describe('the programs', () => {
+  it('have his teleport out of the caves only where it is given (going/), the palace none of it', () => {
+    const [plain, leaving] = [shadersOf(), shadersOf(SHADERS)];
+    for (const of of ['wave', 'flat', 'bit'] as const) {
+      plain[of].forEach((text, i) => {
+        expect(text).not.toMatch(/undefined|inward/);
+        expect(leaving[of][i]).not.toContain('undefined');
+        expect(leaving[of][i].length).toBeGreaterThan(text.length);
+      });
+    }
   });
 });
 

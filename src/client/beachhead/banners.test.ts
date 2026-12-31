@@ -2,7 +2,8 @@
 // each round, and where it hangs.
 import { describe, expect, it } from 'vitest';
 import { LANDING } from '../../../test/assault';
-import { GUN_BACK, GUN_DOWN, GUN_UP, HOLD, ROUND, TAKE } from '../../shared/assault/data';
+import { roundTicks } from '../../shared/assault';
+import { GUN_BACK, GUN_DOWN, GUN_UP, HOLD, TAKE } from '../../shared/assault/data';
 import { Assault } from '../../shared/assault/match';
 import { LIP_Y } from '../../shared/beachhead/cliff';
 import { BUNKERS, CASEMATE, FLOOR } from '../../shared/beachhead/frame';
@@ -28,7 +29,7 @@ const LISTS = { bases: [], racks: [], blades: [], rails: [], rifles: [] };
 
 /** What a frame draws of the banners `held` with the landing `a` as its snapshot tells it. */
 const drawn = (held: ReturnType<typeof bannersOf>, a?: Assault) => {
-  const match = { flags: [], packs: [], assault: a?.wire() } as unknown as Snapshot;
+  const match = { flags: [], packs: [], players: [], assault: a?.wire() } as unknown as Snapshot;
   const pieces: Pieces = [];
   held(pieces, ctfOf(world, match, () => undefined, LISTS, 'gear').holder);
   return pieces.map(p => p.m);
@@ -41,7 +42,7 @@ const pair = (team: number, role: number) =>
 /** The landing in round two. */
 const second = (first?: number) => {
   const a = new Assault(LANDING, 0, first);
-  for (let t = 0; t <= ROUND * TICK_HZ; t++) {
+  for (let t = 0; t <= roundTicks(); t++) {
     a.tick([]);
   }
   expect(a.round).toBe(2);

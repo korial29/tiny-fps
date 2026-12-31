@@ -14,6 +14,7 @@ import { add, times, turned } from '../dress/shapes';
 import type { Ring } from '../dress/shapes';
 import { offAir } from '../dress/spot';
 import type { SpotAt } from '../dress/spot';
+import { BUSHES } from './bushes';
 import { RIM_ROCKS, outdoors, outOf } from './data';
 import { BEHIND, CROWNS, FLOWERS, FOOT, PALMS, TREES } from './glade.data';
 import { creeper, fern, tuft } from './plants';
@@ -104,6 +105,7 @@ const rocks = (spot: SpotAt, slot: (t: Tint) => number) =>
 /** Ferns and bushes along the cliffs' foot. */
 const foot = (spot: SpotAt) => {
   const n = Math.round((3.1416 * (hall.r[0] + hall.r[1])) / FOOT.each);
+  BUSHES.length = 0;
   for (let i = 0; i < n; i++) {
     const s0 = spot([0, 0, 0], UP, 1.5, 30000 + i);
     const a = (6.2832 * (i + 0.7 * s0.r(1))) / n;
@@ -118,6 +120,7 @@ const foot = (spot: SpotAt) => {
       fern({ ...s, out: s.big }, between(FOOT.fern, s.r(2)));
     } else {
       const r = between(FOOT.bush, s.r(2));
+      BUSHES.push({ x, z, r });
       clump(s.big, [x, y + 0.45 * r, z], r, CROWNS[i % CROWNS.length], 30000 + i, 56);
     }
   }

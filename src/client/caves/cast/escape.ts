@@ -13,8 +13,9 @@ import { FOV_DEG } from '../../render/constants';
 import type { Runner } from '../../soldier/types';
 import { arms } from '../../weapons/kit';
 import { castKin } from '../../survival/crawler/kin';
+import { bushesOn } from '../day/bushes';
 import { beaten, comesRound } from './beaten';
-import { CAMERA, FALLS, RAIL, ROOM, SEEN, STOPS, VANISH } from './escape.data';
+import { ASIDE, CAMERA, FALLS, RAIL, ROOM, SEEN, STOPS, VANISH } from './escape.data';
 import { GUARDS, HOST_LOOK, KIN, UP } from './host';
 import { PLACES } from './threat';
 import { through } from './track';
@@ -66,13 +67,15 @@ const lacks = (world: World, at: Vec3, { x, z, feet }: Rail): number => {
   return SEEN.flatMap(h => round.filter(to => !free(world, [x, feet + h, z], to))).length;
 };
 
-/** What the whole of `rail` lacks, no further once it is `most`. */
+/** What the whole of `rail` lacks, no further once it is `most`; a bush before him is better than a rock, a few leaves better than his profile. */
 const blocked = (world: World, rail: Rail, most = Infinity): number => {
   let n = 0;
   for (const t of STOPS) {
     n += n < most ? lacks(world, placeAt(rail, t), rail) : 0;
   }
-  return n;
+  const [x, , z] = placeAt(rail, 0);
+  const aside = Math.max(0, Math.abs(CAMERA.round[rail.round]) - ASIDE.from) * ASIDE.by;
+  return n + Math.min(0.9, bushesOn([rail.x, rail.z], [x, z]) + aside);
 };
 
 /** The camera's way round `chief`, who faces `man`: the same for the same places; `was`, kept as long as it is clear, or it would jump. */
@@ -85,7 +88,7 @@ export const railOf = (world: World, chief: Spot, man?: Spot, was?: Rail): Rail 
   };
   if (was) {
     const kept = { ...on, round: was.round, far: was.far };
-    if (!blocked(world, kept, 1)) {
+    if (blocked(world, kept, 1) < 1) {
       return kept;
     }
   }

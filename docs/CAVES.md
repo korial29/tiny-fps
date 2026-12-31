@@ -404,7 +404,7 @@ winded face is seen. He does not turn after him from there: walking round him pa
 - His face and his lips: `defies.data.ts`, keyed on the recording as those of `threat` (`speech.ts` plays both). A new recording needs them set again.
 - The camera goes on one rail (`railOf()`, `seenAt()`, keys in `RAIL`): all of him, within 1.4 m of his face for the line, then all of him, 1.5 m of ground round him
   and the air over his blade from before `VANISH` on. The first way round him in `CAMERA` that is clear from its start to its end (`STOPS`) is taken, and kept
-  while it stays so. The player's own body is not drawn.
+  while it stays so; no ray meets a bush, so `day/bushes.ts` keeps where they stand, and of the clear ways the one with the fewest leaves before him wins. The player's own body is not drawn.
 - Gates: `npm run pose-report -- --role guard --move chiefbeaten` (from his guard) and `chiefbeatenwhirl` (out of his whirl), the same with `motion-report`.
   `npm run shots -- --target caves-scenes --pixel --cams escape,escape-rock,escape-edge,escape-far,escape-gone`.
 

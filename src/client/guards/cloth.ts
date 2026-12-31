@@ -344,6 +344,7 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink
   hang(H, s, flying(H, r), r.t, r.p.y - sink, [nu, nv]);
   const row = nu + 1;
   const b = away(H, s);
+  const low = r.p.y - sink + FOLLOW.floor + 1e-4;
   for (let j = 0; j <= nv; j++) {
     for (let i = 0; i <= nu; i++) {
       const k = (j * row + i) * 3;
@@ -365,6 +366,8 @@ export const cloth = (out: Out, H: Hung, s: Solved, r: Runner, lod: number, sink
       a[w + e] = P[k + e] - b[e] * under;
       a[w + 3 + e] = N[k + e] * face;
     }
+    // Laid on the floor, its face is over its lining, not beside it.
+    a[w + 1] -= P[k + 1] < low ? under : 0;
     // Where it is on the cloth, for the shader's weave (laid() in wool.ts, written out): the layer has its shade.
     const i = (k / 3) % row;
     const v = V[(k / 3 - i) / row];

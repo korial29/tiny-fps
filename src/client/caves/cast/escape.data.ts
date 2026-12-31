@@ -43,6 +43,8 @@ export const CAMERA = {
 } as const;
 /** Clear round the camera, metres. */
 export const ROOM = 0.4;
+/** From so far round him on (radians) his face is turned from the camera: what a radian more is worth, in metres of leaves before him. */
+export const ASIDE = { from: 0.6, by: 0.5 };
 /** Parts of him that nothing may hide, metres over his feet. */
 export const SEEN = [0.35, 0.8, 1.2, 1.8] as const;
 /** The last blow may find him turned from the player, or in the air: seconds he takes to face him; how fast he falls (m/s2). */

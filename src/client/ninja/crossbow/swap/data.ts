@@ -5,23 +5,23 @@ import type { Steps } from '../../../gun/data/reload';
 import type { Vec3 } from '../../../mesh';
 
 /**
- * The reload's beats, on its sounds (the user, 2026-12-31): the battery unlatched at 0.36 s of the
- * 1.5, the new one seated by the slap at 0.96 s, the string at the lock and the bolt lit at 1.2 s
- * (HAUL, RELIT). Between them: all of the old one out of its well, thrown down; the hand at the pouch, out of it
- * with the new one, with it at the well's mouth.
+ * The reload's beats, on its sounds (../sounds.ts RELOAD; the user, 2026-12-31): the magazine unlatched
+ * at 0.35 s of the 1.5 and out of its well at 0.47; the new one's front edge hooked at 0.87, home at
+ * 0.95; the string at the lock and the bolt lit at 1.2 s (HAUL, RELIT). Between them: the old one let
+ * go; the hand at the pouch, out of it with the new one.
  */
 export const STEPS: Steps & { pulled: number } = {
-  slide: 0.235,
-  pulled: 0.295,
-  release: 0.375,
-  off: 0.375,
-  atPouch: 0.41,
-  taken: 0.43,
-  brought: 0.54,
-  home: 0.64,
+  slide: 0.233,
+  pulled: 0.313,
+  release: 0.38,
+  off: 0.38,
+  atPouch: 0.425,
+  taken: 0.44,
+  brought: 0.58,
+  home: 0.636,
 };
-/** How far down out of its well the battery is as the hand has it out, and brings it to the mouth; then pushed in by `pushed` but for `short`, which the slap drives home in the last `jump`. */
-export const SLIDE = { out: 0.1, short: 0.012, pushed: 0.572, jump: 0.0104 };
+/** Rocked out, its top slips `slip` down out of the well over the last `clear`; rocked in by `shut` but for `short` radians, pushed home from there. */
+export const ROCK = { slip: 0.045, clear: 0.045, shut: 0.618, short: 0.07 };
 
 /**
  * The crossbow in first person from the aim, as body/data/rifle.ts RIFLE_KEYS: the share; metres
@@ -111,54 +111,76 @@ export const BODY_KEYS = [
 ];
 
 /**
- * The left hand. Off the fore stock and back along it to the battery over `off`, round it as it
- * holds the stock: palm up, the thumb ahead, the fingers up its right flank, the middle of its fist
- * `hold` above the battery's foot. The battery comes down out of its well, then in the hand
- * down past the left hip, on a curve that goes on `on` along the well and ends [out to the left, up, ahead] of
- * the pouch's mouth (`away`), where it is let go. At the pouch the fist is `inside` over the mouth,
- * dipping `dip`. The new one rises from there on a curve by `rise` over the mouth, out to the left
- * by `out`, and up to the well from `under` down it; both curves go round the chest by `ahead`, the elbow with room to swing. Its palm turns up (0) from facing the
- * hip (1). The slap: the palm draws `tap` down. The hand is back on the fore stock over `gone`.
+ * The left hand. Off the fore stock and round onto the magazine's left flank over `off`, turning over
+ * `turns` of that way, out to the left and down of the straight line by `round`; its hold's middle `hold`
+ * in from the flank and `low` down the box of its mark, the thumb clear of the right hand. The old magazine goes on out of the well by `on`, then down past the left hip,
+ * coming from `falls` of the end, to `away` of the pouch's mouth [out to the left, up, ahead], where it
+ * is let go. The hand is `inside` of the mouth, dipping `dip`, as it takes the new one, which rises on a
+ * curve by `rises`, and comes to the hinge from `under` it, `beside` it to the left. At the hip the
+ * fingers run down and `reach` ahead. The hand is back on the fore stock over `gone`.
  */
 export const HAND = {
-  off: [0.02, 0.165],
-  gone: [0.663, 0.8],
-  /** The hold's own arm and the reload's change over in this share of the reload, at the fore stock; between it and the battery the hand sinks by `sink`. */
+  off: [0.02, 0.2],
+  gone: [0.655, 0.81],
+  /** The hold's own arm and the reload's change over in this share of the reload, at the fore stock. */
   over: 0.05,
-  sink: 0.03,
-  hold: 0.022,
-  on: 0.1,
-  away: [0.16, 0.16, 0.2],
-  inside: 0.05,
-  dip: 0.045,
-  rise: 0.2,
-  out: 0.14,
-  under: 0.17,
-  ahead: 0.2,
-  tap: 0.075,
-  draw: [0.572, 0.612],
-  strike: 0.028,
-  sharp: 3,
-  /** How square to the hip the palm is as it throws the old one, and at the pouch. */
-  thrown: 0.7,
-  hip: 1,
+  turns: [0.01, 1],
+  round: [0.05, 0.035],
+  hold: 0.017,
+  low: 0.01,
+  on: 0.21,
+  falls: [-0.14, 0.18, 0.35],
+  away: [0.06, -0.01, 0.42],
+  inside: [0.11, 0.01, 0.08],
+  dip: 0.04,
+  rises: [0.15, 0.08, 0.47],
+  under: 0.28,
+  beside: 0.18,
+  reach: -0.08,
+  /** How far turned to the hip it is as it takes the new one. */
+  taken: 1.2,
 };
-/** How closed the hand is: [share, curl]: sliding back, round the battery, open to let it go, round the new one, flat to slap it. */
+/**
+ * The wrist's own give on the way, never one with the forearm: [share, bent to the palm's side, rolled about
+ * the fingers], degrees. It trails as the arm sets off and swings past as it stops; none with the magazine in the well.
+ */
+export const WRIST_KEYS = [
+  [0, 0, 0],
+  [0.07, -3, 4],
+  [0.13, 9, -5],
+  [0.185, -4, 2],
+  [0.225, 0, 0],
+  [0.3, 0, 0],
+  [0.345, -13, 6],
+  [0.385, 3, -1],
+  [0.415, 6, -2],
+  [0.445, 3, 5],
+  [0.49, -11, 9],
+  [0.535, 5, -3],
+  [0.58, 0, 0],
+  [0.65, 0, 0],
+  [0.688, 8, -6],
+  [0.735, -7, 3],
+  [0.775, 2, -1],
+  [0.81, 0, 0],
+  [1, 0, 0],
+];
+/** How closed the hand is: [share, curl]: opening on its way, round the flank, open to let it go, round the new one, off it, on the fore stock. */
 export const CURLS = [
   [0, 0.45],
   [0.06, 0.24],
-  [0.13, 0.22],
-  [0.19, 0.5],
-  [0.235, 0.55],
-  [0.355, 0.52],
-  [0.385, 0.12],
-  [0.41, 0.2],
-  [0.43, 0.53],
-  [0.562, 0.5],
-  [0.595, 0.1],
-  [0.65, 0.07],
-  [0.71, 0.2],
-  [0.785, 0.47],
+  [0.14, 0.16],
+  [0.2, 0.42],
+  [0.233, 0.5],
+  [0.375, 0.48],
+  [0.4, 0.12],
+  [0.42, 0.18],
+  [0.44, 0.5],
+  [0.62, 0.48],
+  [0.65, 0.44],
+  [0.685, 0.19],
+  [0.74, 0.26],
+  [0.8, 0.47],
   [0.85, 0.45],
   [1, 0.45],
 ];
@@ -166,7 +188,7 @@ export const CURLS = [
 /** How long after his hips each thigh gives under them, left and right, as a share of the reload: never as one piece. */
 export const THIGHS = [0.012, 0.03];
 
-/** The old battery let go by the hip: its speed down and out to the left (metres a second), its spin (radians a second). */
+/** The old magazine let go by the hip: its speed down and out to the left (metres a second), its spin (radians a second). */
 export const TOSS = [1.3, 0.7, 5];
 
 /**
@@ -223,12 +245,12 @@ export const ABSORB = {
   collar: 1.8,
 };
 
-/**
- * Seen by others, where his left elbow goes (his right, up, ahead) under the crossbow and at the belt,
- * and how much less the battery slants across the palm there.
- */
+/** And how far his forearm's turn is ahead of his wrist's, `most` degrees, along the reload (two rates that never meet, radians a reload). */
+export const LEAD = { most: 9, rate: [17.3, 29.1], at: 0.8 };
+
+/** Seen by others, where his left elbow goes (his right, up, ahead) under the fore stock, on the magazine's flank and at the belt. */
 export const ARM = {
   under: [-0.2, -1, -0.5] as Vec3,
-  belt: [-1, 0.15, -0.55] as Vec3,
-  square: 1.5,
+  flank: [0.13, -0.65, 0.07] as Vec3,
+  belt: [0.36, -0.34, -0.46] as Vec3,
 };

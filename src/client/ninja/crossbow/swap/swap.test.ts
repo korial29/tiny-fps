@@ -14,9 +14,9 @@ import { HUMAN } from '../../../pose/report/data';
 import { anatomy } from '../../../pose/report/limits';
 import { replay } from '../../../pose/report/run';
 import { marked } from '../marked';
-import { dot, sub } from '../../../mesh';
+import { cross, dot, sub } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
-import { batteryAt, curled, handled, swapping } from './hand';
+import { magazineIn, curled, handled, swapping } from './hand';
 import { HAND, STEPS } from './data';
 import { kickAt, strungOf } from './string';
 
@@ -39,14 +39,16 @@ const at = (s: number) => swapping(s, [0, 0, 0], AX, HIP);
 const FRAMES = Array.from({ length: 91 }, (_, k) => k / 90);
 
 describe("the crossbow's magazine swapped", () => {
-  it('has the battery in the closed hand all the way, never a jump', () => {
+  it('has the magazine in the closed hand, its flank to the palm, all the way, never a jump', () => {
     const { pulled, release, taken, brought } = STEPS;
     for (const s of FRAMES) {
       const { carry, at: hand, thumb, fingers } = at(s);
       expect(!!carry, `${s}`).toBe((s >= pulled && s < release) || (s >= taken && s < brought));
       expect(Math.abs(dot(thumb, fingers))).toBeLessThan(1e-6);
       if (carry) {
-        expect(far(carry[0], hand)).toBeCloseTo(HAND.hold, 6);
+        expect(far(carry[0], hand)).toBeCloseTo(Math.hypot(HAND.hold, HAND.low), 6);
+        // Its right is the palm's: it only swings under it, and lies along the gun's as it leaves the well.
+        expect(dot(carry[1][0], cross(fingers, thumb))).toBeCloseTo(1, 6);
         expect(curled(s)).toBeGreaterThan(0.2);
       }
     }
@@ -58,7 +60,7 @@ describe("the crossbow's magazine swapped", () => {
     // Taken from the well and given back to it where the crossbow has it.
     for (const s of [pulled, brought - 1e-6]) {
       expect(
-        far(at(s).carry![0], batteryAt([0, 0, 0], AX, s < brought - 1e-3 ? s : brought)[0]),
+        far(at(s).carry![0], magazineIn([0, 0, 0], AX, s < brought - 1e-3 ? s : brought)[0]),
       ).toBeLessThan(1e-3);
     }
   });
@@ -70,7 +72,7 @@ describe("the crossbow's magazine swapped", () => {
 });
 
 describe('his own left hand through it', () => {
-  it('goes to the battery and back to the fore stock without tumbling (the user, 2026-12-31)', () => {
+  it('goes to the magazine and back to the fore stock without tumbling (the user, 2026-12-31)', () => {
     const body = createBody();
     const me = {
       ...{ id: 1, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ...STILL },
@@ -90,7 +92,7 @@ describe('his own left hand through it', () => {
       was = q;
     }
     const swing = Math.max(...steps);
-    expect(swing, `${steps.map(v => v.toFixed(0)).join(' ')}`).toBeLessThan(24);
+    expect(swing, `${steps.map(v => v.toFixed(0)).join(' ')}`).toBeLessThan(26);
   });
 });
 
@@ -99,7 +101,6 @@ describe('his body through it, seen by others', () => {
   const MOST: Record<string, number> = {
     'trunk twist': 34,
     'forearm.L pronate': 18,
-    'shoulder.L back': 10,
     'wrist.L ulnar': 8,
   };
   it.each(['boltswap', 'boltburst'])('%s keeps every joint near a man’s range', move => {

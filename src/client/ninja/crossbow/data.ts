@@ -256,9 +256,6 @@ export const EARS: Slab[] = [
   [[-0.0205, 0.012, 0.0825], [-0.0162, 0.05, 0.156], 0],
   [[0.0162, 0.012, 0.0825], [0.0205, 0.05, 0.156], 0],
 ];
-/** The battery this magazine took the place of: hold.ts still has the hand under it, until the reload takes MAG_HOLD. */
-export const CASE = [0.0215, -0.021];
-export const CELLS = [[0.087, 0.209]];
 
 /** The wires on the stock's flanks: [height, ahead] on the left (blue, from the well) and on the right (red). */
 export const BLUE_WIRE = [

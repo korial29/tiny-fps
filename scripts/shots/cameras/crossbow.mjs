@@ -63,4 +63,9 @@ export const crossbowReload = {
     keys: [['BLADE', 0, 9], ['RAIL', 0, 9], ...reload.page.keys],
     set: { ...reload.page.set, ...HELD, rockets: 1, flak: 61 },
   },
+  cams: {
+    ...reload.cams,
+    // His own eyes turned onto the magazine and close: the hand on its flank.
+    reloadnear: { fp: { pitch: -0.05, fov: 40, feel: true, aim: [-7, -13] }, settle: 100 },
+  },
 };

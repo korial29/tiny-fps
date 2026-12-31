@@ -3,12 +3,12 @@
 import { keyed } from '../../../body/keyed';
 import { wield } from '../../../body/wield';
 import { RIFLE_HOLD } from '../../../gun/rifle';
-import { mix } from '../../../mesh';
+import { mix, unit } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
-import { JOINT as J, axis, mul, slerp } from '../../../rig';
+import { JOINT as J, REST, axis, mul, slerp } from '../../../rig';
 import type { Pose, Quat, solve } from '../../../rig';
 import { FORE_DOWN, FORE_TILT } from '../../../soldier/data/carry';
-import { ABSORB, ARM, BODY_KEYS, THIGHS } from './data';
+import { ABSORB, ARM, BODY_KEYS, LEAD, THIGHS } from './data';
 import type { Swapping } from './hand';
 
 const RAD = Math.PI / 180;
@@ -62,11 +62,11 @@ export const reaching = (
   [x, u, f]: Vec3[],
   w: number,
 ) => {
-  // Under the crossbow as on its fore stock (soldier/carry.ts); at the belt the elbow goes back and out.
-  const [a, b, c] = mix(ARM.under, ARM.belt, h.belt);
+  // Under the crossbow as on its fore stock (soldier/carry.ts), the magazine's flank square in the palm.
+  const [a, b, c] = mix(mix(ARM.under, ARM.flank, h.flank), ARM.belt, h.belt);
   const pole = [0, 1, 2].map(i => a * x[i] + b * u[i] + c * f[i]) as Vec3;
   const arm = { ...q, rot: q.rot.slice() };
-  const slant = FORE_TILT[3] * (1 - h.belt ** 1.5 * ARM.square);
+  const slant = FORE_TILT[3] * (1 - h.flank);
   wield(
     arm,
     s,
@@ -81,6 +81,13 @@ export const reaching = (
     true,
     FORE_DOWN,
   );
+  // The forearm's turn runs ahead of the wrist's or trails it (wield() halves it between them).
+  const ahead =
+    Math.sin(LEAD.rate[0] * h.share + LEAD.at) + 0.6 * Math.sin(LEAD.rate[1] * h.share);
+  const line = unit(REST[J.HAND_L]);
+  const d = LEAD.most * RAD * ahead;
+  arm.rot[J.FOREARM_L] = mul(arm.rot[J.FOREARM_L], axis(line, d));
+  arm.rot[J.HAND_L] = mul(axis(line, -d), arm.rot[J.HAND_L]);
   for (const j of [J.CLAVICLE_L, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
     q.rot[j] = slerp(q.rot[j], arm.rot[j], w);
   }

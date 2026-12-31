@@ -4,8 +4,9 @@
 // brings new through a reload (swap/hand.ts), on its own moments (swap/data.ts STEPS).
 import type { PlayerState } from '../../../shared/types';
 import { drop } from '../../gun/drops';
+import { HALF } from '../../gun/data/drops';
 import { axes, grip } from '../../gun/reload';
-import { dot, place, sub } from '../../mesh';
+import { place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { ID, ORIGIN, mesh } from '../../render/store';
 import type { Pieces } from '../../render/store';
@@ -13,11 +14,11 @@ import type { Quat } from '../../rig';
 import { once } from '../../shape/cache';
 import type { Lod } from '../../shape/cache';
 import type { Out } from '../../verts';
-import { CROSSBOW_WELL } from './hold';
+import { CROSSBOW_FLANK } from './hold';
 import { MUZZLE, NOCK, crossbow, crossbowMag, quarrel, strung, unstrung } from './model';
 import { NOCK_F, REST_F } from './data';
 import { STEPS, TOSS } from './swap/data';
-import { batteryAt } from './swap/hand';
+import { magazineIn } from './swap/hand';
 import { strungOf } from './swap/string';
 
 /** The gun's kind it is held as. */
@@ -30,14 +31,9 @@ const on = (at: Vec3, [r, u, f]: Vec3[], m: readonly number[], k: number) =>
 /** Where a bolt leaves it, its grip at `at` and its axes `ax` (gun/reload.ts grip(), axes()). */
 export const crossbowMouth = (at: Vec3, ax: Vec3[], k = 1): Vec3 => on(at, ax, MUZZLE, k);
 
-/** The battery's foot and axes at `swap` of a reload, as the left hand has it (gun/reload.ts loadFrame()). */
-const well = (at: Vec3, ax: Vec3[], swap: number, k: number): [Vec3, Vec3[]] => {
-  const [foot, [r, up, ahead]] = batteryAt(at, ax, swap, k);
-  return [foot, [r, ahead.map(v => -v) as Vec3, up]];
-};
-
 /**
- * The magazine's frame at `swap` of a reload (-1 none): the crossbow's own, out of its well (swap/hand.ts), or as the hand has it (`carry`); undefined while no hand shows it.
+ * The magazine's frame at `swap` of a reload (-1 none), as place() takes its model: the crossbow's own,
+ * rocked in its well (swap/hand.ts), or as the hand has it (`carry`); undefined while no hand shows it.
  */
 const magazineAt = (
   at: Vec3,
@@ -50,18 +46,11 @@ const magazineAt = (
     return [at, ax];
   }
   const { pulled, brought } = STEPS;
-  const to = swap >= pulled && swap < brought ? carry : well(at, ax, swap, k);
-  if (!to) {
-    return undefined;
-  }
-  const [foot, was] = well(at, ax, -1, k);
-  const moved = (v: Vec3) =>
-    [0, 1, 2].map(i => was.reduce((s, a, n) => s + dot(a, v) * to[1][n][i], 0)) as Vec3;
-  const off = moved(sub(at, foot));
-  return [to[0].map((v, i) => v + off[i]) as Vec3, ax.map(moved)];
+  const to = swap >= pulled && swap < brought ? carry : magazineIn(at, ax, swap, k);
+  return to && [on(to[0], to[1], CROSSBOW_FLANK, -k), to[1]];
 };
 
-/** What the hand's holder knows of it: the reload under way, where the left hand has the magazine, the pieces kept on the GPU. */
+/** What the hand's holder knows of it: the reload under way, where the left hand has the magazine (its left flank's point under the palm, its axes right, up, ahead), the pieces kept on the GPU. */
 export interface Drawn {
   swap?: number;
   carry?: [Vec3, Vec3[]];
@@ -70,15 +59,15 @@ export interface Drawn {
   from?: { id: number; vel: Vec3; floor: number };
 }
 
-/** The magazine by itself, its foot at the origin and standing along -z, as gun/drops.ts takes a battery. */
+/** The magazine by itself, standing along -z, its middle where gun/drops.ts has a battery's. */
 const spent = () =>
   once('crossbow spent', () => {
-    const [f, y] = CROSSBOW_WELL;
+    const [, y, z] = CROSSBOW_FLANK;
     const out: number[] = [];
     place(
       out,
       crossbowMag(1),
-      [0, f, y],
+      [0, -z, y - HALF],
       [
         [1, 0, 0],
         [0, 0, -1],
@@ -111,10 +100,13 @@ const toss = (
   if (was) {
     old.delete(id);
     if (swap >= release) {
-      const [foot, ax] = was;
+      const [flank, ax] = was;
       const [down, out, spin] = TOSS;
-      const v = vel.map((s, i) => s - (i == 1 ? down : 0) - out * ax[2][i]) as Vec3;
-      drop(spent(), foot, ax, v, ax[0].map(a => a * spin) as Vec3, floor);
+      const [r, u, f] = ax;
+      const v = vel.map((s, i) => s - (i == 1 ? down : 0) - out * r[i]) as Vec3;
+      // Its middle is half a magazine to the right of the flank the palm was on.
+      const foot = flank.map((c, i) => c - CROSSBOW_FLANK[0] * r[i] - HALF * u[i]) as Vec3;
+      drop(spent(), foot, [r, f.map(a => -a) as Vec3, u], v, r.map(a => a * spin) as Vec3, floor);
       return was;
     }
   }

@@ -1,43 +1,86 @@
-// The left hand swapping the crossbow's magazine (the user, 2026-12-31), in the own view and seen
-// by others: off the fore stock it slides back onto the battery under it, pulls it down and away,
-// takes a new one at the belt, pushes it up into the well, slaps it home with the palm and goes
-// back to the fore stock. It holds the battery as it holds the stock, so it never lets go of a
-// hold it has to take again. No DOM.
-import { cross, dot, mix, unit } from '../../../mesh';
+// The left hand swapping the crossbow's magazine (the user, 2026-12-31: as an AK's, taken by its
+// side), in the own view and seen by others: off the fore stock it comes round onto the magazine's
+// left flank, rocks it out by its foot, takes it down past the hip and lets it go, brings a new one
+// from the belt held by the same flank, hooks its front edge, rocks it home with a push, and goes
+// back to the fore stock. No DOM.
+import { add, mix, sub } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
 import { keyed } from '../../../body/keyed';
-import { loadFrame } from '../../../gun/reload';
+import { frame } from '../../../gait/maths';
+import { axis, mul, slerp, turn } from '../../../rig';
+import type { Quat } from '../../../rig';
 import { ease, span } from '../../../shape/ease';
 import { along } from '../../../shape/vec';
-import { CROSSBOW_FORE, CROSSBOW_WELL } from '../hold';
-import { CURLS, HAND, SLIDE, STEPS } from './data';
+import {
+  CROSSBOW_FLANK,
+  CROSSBOW_FORE,
+  CROSSBOW_HINGE,
+  CROSSBOW_OPEN,
+  FLANK_FINGERS,
+  FLANK_THUMB,
+} from '../hold';
+import { CURLS, HAND, ROCK, STEPS, WRIST_KEYS } from './data';
 
-/** A frame: a point, then its axes [right, up, ahead] (of the battery: as it lies in the crossbow). */
+/** The magazine: the point of its left flank under the palm, then its axes [right, up, ahead]. */
 type Frame = [Vec3, Vec3[]];
 
-/** How far down out of its seat the battery is at `s` of the reload (-1 none), metres. */
-const slid = (s: number): number => {
+/** `v` of the crossbow's space along `ax` [right, up, ahead]. */
+const out = ([r, u, f]: Vec3[], v: Vec3): Vec3 =>
+  [0, 1, 2].map(i => r[i] * v[0] + u[i] * v[1] - f[i] * v[2]) as Vec3;
+
+/** How far the magazine's foot is swung ahead at `s` (radians), and how far down its own line it is out of the hinge. */
+const rocked = (s: number): [swing: number, slip: number] => {
   const { slide, pulled, release, brought, home } = STEPS;
-  const { out, short, pushed, jump } = SLIDE;
   if (s < release) {
-    return out * span(s, slide, pulled) ** 2;
+    return [
+      CROSSBOW_OPEN * ease(span(s, slide, pulled - ROCK.clear / 2)),
+      ROCK.slip * span(s, pulled - ROCK.clear, pulled) ** 2,
+    ];
   }
-  const u = span(s, brought, pushed);
-  return short * (1 - span(s, home - jump, home)) + (out - short) * (1 - u * (2 - u));
+  // Rocked back but for `short`, which a push of the whole arm shuts.
+  const u = ease(span(s, brought, ROCK.shut));
+  const last = ROCK.short * (1 - span(s, ROCK.shut, home) ** 2);
+  return [last + (CROSSBOW_OPEN - ROCK.short) * (1 - u), 0];
 };
 
-/** The battery's foot and axes in the crossbow held at `at` along `ax`, `k` times its size, at `s` of the reload. */
-export const batteryAt = (at: Vec3, ax: Vec3[], s: number, k = 1): Frame => {
-  const [foot, [r, back, up]] = loadFrame(at, ax, 3, -1, k, 0, 0, undefined, CROSSBOW_WELL);
-  return [along(foot, up, -k * slid(s)), [r, up, back.map(v => -v) as Vec3]];
+/** The magazine in the crossbow held at `at` along `ax`, `k` times its size, at `s` of the reload. */
+export const magazineIn = (at: Vec3, ax: Vec3[], s: number, k = 1): Frame => {
+  const [swing, slip] = rocked(s);
+  const q = axis([1, 0, 0], swing);
+  const own = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, -1],
+  ].map(v => out(ax, turn(q, v as Vec3)));
+  const p = add(CROSSBOW_HINGE, turn(q, sub(CROSSBOW_FLANK, CROSSBOW_HINGE)));
+  return [along(along(at, out(ax, p), k), own[1], -k * slip), own];
 };
 
-/** `a` turned `k` of the way to `b`: the ahead first, the right squared to it. */
-const turned = (a: Vec3[], b: Vec3[], k: number): Vec3[] => {
-  const f = unit(mix(a[2], b[2], k));
-  const r = mix(a[0], b[0], k);
-  const x = unit(along(r, f, -dot(r, f)));
-  return [x, cross(x, f), f];
+/** `q` with the wrist's own give at `s`: bent to the palm's side, and rolled about the fingers (data.ts WRIST_KEYS). */
+const loose = (q: Quat, s: number): Quat => {
+  const [flex, roll] = keyed(WRIST_KEYS, s).map(d => (d * Math.PI) / 180);
+  return mul(q, mul(axis(THUMB, flex), axis(FINGERS, roll)));
+};
+
+/** The hand's turn: its palm to `palm`, its fingers along `fingers`. */
+const lying = (palm: Vec3, fingers: Vec3): Quat => frame(palm, fingers);
+/** The hand's own axes, as wield() has them (body/wield.ts). */
+const [PALM, FINGERS, THUMB]: Vec3[] = [
+  [1, 0, 0],
+  [0, -1, 0],
+  [0, 0, -1],
+];
+
+/** The magazine's axes in the hand turned `q`: its flank to the palm, as MAG_HOLD has it, swung about it by `swing`. */
+const heldBy = (hand: Quat, swing: number): Vec3[] => {
+  const q = mul(axis(turn(hand, PALM), swing), hand);
+  const [p, g, t] = [PALM, FINGERS, THUMB].map(v => turn(q, v));
+  const [[, gy, gz], [, ty, tz]] = [FLANK_FINGERS, FLANK_THUMB];
+  return [
+    p,
+    [0, 1, 2].map(i => g[i] * gy + t[i] * ty) as Vec3,
+    [0, 1, 2].map(i => -g[i] * gz - t[i] * tz) as Vec3,
+  ];
 };
 
 /** A cubic curve at `k`. */
@@ -49,14 +92,18 @@ const curve = ([a, b, c, d]: Vec3[], k: number): Vec3 => {
 };
 
 export interface Swapping {
-  /** The middle of the hand's hold, the way its thumb points and its fingers cross under it. */
+  /** The middle of the hand's hold (gun/rifle.ts RIFLE_HOLD), the way its thumb points and its fingers. */
   at: Vec3;
   thumb: Vec3;
   fingers: Vec3;
-  /** How far it is turned from the hold under the crossbow (0) to the reach at the belt (1), palm to the hip. */
+  /** How far it is turned from the hold under the fore stock (0) onto the magazine's flank (1). */
+  flank: number;
+  /** How far it is from the well (0) to the reach at the belt (1). */
   belt: number;
-  /** The battery in the hand, as gun/reload.ts loadFrame() has it: none while it is in its well or gone. */
-  carry?: [Vec3, Vec3[]];
+  /** The share of the reload. */
+  share: number;
+  /** The magazine in the hand (Frame): none while it is in its well or gone. */
+  carry?: Frame;
 }
 
 /** How much the hand is off the fore stock at `s` of the reload, 0 to 1. */
@@ -79,92 +126,80 @@ export const swapping = (
   ax: Vec3[],
   [mouth, [left, ahead, down]]: [Vec3, Vec3[]],
 ): Swapping => {
-  const { slide, pulled, release, atPouch, taken, brought, home } = STEPS;
+  const { pulled, release, atPouch, taken, brought } = STEPS;
   const over = down.map(v => -v) as Vec3;
-  // At the hip the palm faces it: the fingers down, the thumb ahead.
-  const hip = [down, left.map(v => -v) as Vec3, ahead];
-  const [seat, on] = batteryAt(at, ax, s < release ? Math.min(s, pulled) : Math.max(s, brought));
-  /** The battery held at `foot`, turned `k` of the way to the belt, in the hand's own terms and the gun's. */
-  const fist = (foot: Vec3, k: number, held: boolean, tap = 0): Swapping => {
-    const lies = turned(on, hip, k);
+  const [seat, own] = magazineIn(at, ax, s < release ? Math.min(s, pulled) : Math.max(s, brought));
+  /** Its palm on the flank in the well, which swings under it: the wrist stays; at the hip facing it, the fingers down. */
+  const well = lying(ax[0], out(ax, FLANK_FINGERS));
+  const hip = lying(left.map(v => -v) as Vec3, mix(down, ahead, HAND.reach));
+  /** The palm on the flank's point `on`, turned `k` of the way to the hip. */
+  const palm = (on: Vec3, k: number, held: boolean, swing = 0): Swapping => {
+    const q = loose(slerp(well, hip, k), s);
     return {
-      at: along(foot, lies[1], HAND.hold - tap),
-      thumb: lies[2],
-      fingers: lies[0],
+      at: along(along(on, turn(q, PALM), HAND.hold), turn(q, THUMB), -HAND.low),
+      thumb: turn(q, THUMB),
+      fingers: turn(q, FINGERS),
+      flank: 1,
       belt: k,
-      carry: held ? [foot, [lies[0], lies[2].map(v => -v) as Vec3, lies[1]]] : undefined,
+      share: s,
+      carry: held ? [on, heldBy(q, swing)] : undefined,
     };
   };
-  /** The hand on the fore stock, as it holds it (hold.ts). */
-  const stock = [0, 1, 2].map(
-    i =>
-      at[i] +
-      ax[0][i] * CROSSBOW_FORE[0] +
-      ax[1][i] * CROSSBOW_FORE[1] -
-      ax[2][i] * CROSSBOW_FORE[2],
-  ) as Vec3;
-  /** `u` of the way between it and the battery, dipping under the crossbow on the way, turned as on both. */
-  const slides = (h: Swapping, u: number): Swapping => {
-    const dip = Math.sin(Math.PI * u) * HAND.sink;
-    return { ...h, at: along(along(mix(stock, h.at, u), on[1], -dip), left, 0.5 * dip) };
+  /** `u` of the way from the fore stock (hold.ts) to the flank: out to the left and down round the magazine. */
+  const comes = (u: number): Swapping => {
+    const h = palm(seat, 0, false);
+    const stock = add(at, out(ax, CROSSBOW_FORE));
+    const way = ease(span(u, HAND.turns[0], HAND.turns[1]));
+    const q = loose(slerp(lying(ax[1], ax[0]), well, way), s);
+    const bow = Math.sin(Math.PI * u);
+    const [aside, sink] = HAND.round;
+    return {
+      at: along(along(mix(stock, h.at, u), ax[0], -aside * bow), ax[1], -sink * bow),
+      thumb: turn(q, THUMB),
+      fingers: turn(q, FINGERS),
+      flank: u,
+      belt: 0,
+      share: s,
+    };
   };
   if (s < pulled) {
-    return slides(fist(seat, 0, false), ease(span(s, HAND.off[0], HAND.off[1])));
+    return comes(ease(span(s, HAND.off[0], HAND.off[1])));
   }
-  const thrown = along(
-    along(along(mouth, left, HAND.away[0]), over, HAND.away[1]),
-    ahead,
-    HAND.away[2],
-  );
+  const by = (from: Vec3, [l, u, f]: number[]) =>
+    along(along(along(from, left, l), over, u), ahead, f);
+  const thrown = by(mouth, HAND.away);
+  /** Turned to the hip in one go, from the well to the pouch, past the throw. */
+  const drops = HAND.taken * ease(span(s, pulled, atPouch));
   if (s < release) {
-    // On out of the well at the pace the pull had, then down and back.
+    // On out of the well at the pace the pull had, then down and back, and out.
     const u = span(s, pulled, release);
-    const rate = (6 * SLIDE.out * (release - pulled)) / (pulled - slide) / 9;
-    const from = along(seat, on[1], -Math.min(rate, HAND.on));
-    const k = u * (1 + u * (1 - u) * 0.5);
-    return fist(
-      curve([seat, from, along(along(thrown, over, 0.1), ahead, HAND.ahead), thrown], k),
-      HAND.thrown * ease(u),
+    const from = along(along(seat, own[1], -HAND.on), ax[0], -HAND.on);
+    return palm(
+      curve([seat, from, by(thrown, HAND.falls), thrown], u * (0.8 + 0.2 * u)),
+      drops,
       true,
+      CROSSBOW_OPEN * (1 - ease(u)),
     );
   }
-  const dip = span(s, atPouch, atPouch + 0.02);
-  const inside = along(mouth, over, HAND.inside - HAND.dip * dip);
-  const belt = turned(on, hip, HAND.hip);
+  const inside = by(mouth, HAND.inside);
   if (s < taken) {
     const u = ease(span(s, release, atPouch));
-    const k = HAND.thrown + (HAND.hip - HAND.thrown) * u;
-    const axes = turned(on, hip, k);
-    const start = along(thrown, turned(on, hip, HAND.thrown)[1], HAND.hold);
-    const bow = Math.sin(Math.PI * u) * 0.03;
-    return {
-      at: along(along(mix(start, inside, u), over, bow), left, bow),
-      thumb: axes[2],
-      fingers: axes[0],
-      belt: k,
-    };
+    const dip = Math.sin(Math.PI * span(s, atPouch - 0.02, taken + 0.01)) * HAND.dip;
+    return palm(along(mix(thrown, inside, u), over, -dip), drops, false);
   }
   if (s < brought) {
     const u = span(s, taken, brought);
-    // From rest, still rising as it reaches the well.
-    const k = u * u * (2.5 - 1.5 * u);
-    const from = along(inside, belt[1], -HAND.hold);
-    return fist(
-      curve(
-        [
-          from,
-          along(along(along(from, over, HAND.rise), left, HAND.out), ahead, HAND.ahead),
-          along(seat, on[1], -HAND.under),
-          seat,
-        ],
-        k,
-      ),
-      HAND.hip * (1 - ease(span(u, 0.08, 0.8))),
+    // From rest, slowing as its front edge finds the hinge.
+    const k = u * u * (2.6 - 1.6 * u);
+    const under = along(along(seat, own[1], -HAND.under), ax[0], -HAND.beside);
+    return palm(
+      curve([inside, by(inside, HAND.rises), under, seat], k),
+      HAND.taken * (1 - ease(span(u, 0, 0.92))),
       true,
+      CROSSBOW_OPEN * ease(span(u, 0.4, 1)),
     );
   }
-  const { draw, strike, tap } = HAND;
-  const off =
-    tap * ease(span(s, draw[0], draw[1])) * (1 - span(s, home - strike, home) ** HAND.sharp);
-  return slides(fist(seat, 0, false, off), 1 - ease(span(s, HAND.gone[0], HAND.gone[1])));
+  return s < HAND.gone[0]
+    ? palm(seat, 0, false)
+    : comes(1 - ease(span(s, HAND.gone[0], HAND.gone[1])));
 };

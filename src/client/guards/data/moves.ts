@@ -75,8 +75,12 @@ export const PACED = { run: 2.6, feet: 1.4 };
 export const SETTLES = 7;
 /** Seconds what is left of a blow broken off lasts in him. */
 export const BROKEN = 0.2;
+/** The same of a special attack a parry knocks him out of: his arms are thrown the other way at once. */
+export const KNOCKED = 0.12;
 /** How much of a parry's stumble another stumble gives him: a shot's or a blade's shock. */
 export const SHOCKED = 0.55;
+/** Seconds before each part of him is as late, or as early, as LATE has it once he is thrown back. */
+export const LEADS = 0.1;
 /** How far the shaft goes up or down with his look, a share of it, and the most of it (degrees). */
 export const AIMED = [0.9, 14] as const;
 /** The way each elbow goes, off his chest: to its own side, up, ahead; and how much it does, off the line of the fist. The leading arm's, then the other's. */

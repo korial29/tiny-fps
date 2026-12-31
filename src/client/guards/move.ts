@@ -3,10 +3,10 @@
 import { shrug } from '../body/reach';
 import { wield } from '../body/wield';
 import { inv } from '../body/constants';
-import { kneePole, limb, roll } from '../gait/maths';
-import { cross, dot } from '../mesh';
+import { kneePole, limb, perp, roll } from '../gait/maths';
+import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, axis, mul, slerp, solve, turn } from '../rig';
+import { JOINT as J, axis, mul, rest as stood, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import type { Runner } from '../soldier/types';
 import { createBearing } from './bearing';
@@ -14,6 +14,7 @@ import { AIMED, ELBOWS, NECK } from './data/moves';
 import { endsOf } from './drop';
 import { inFist } from './halberd';
 import { AT } from './keys';
+import { THIGH } from './data/specials';
 import { RAD } from './plate';
 
 const [X, Y, Z]: Vec3[] = [
@@ -63,11 +64,35 @@ const stand = (q: Pose, was: ReturnType<typeof solve>, v: number[], own: number)
   }
 };
 
+/** The pose `from` as far as `w` on its way to his rest one at his own place, turned `yaw`: a special attack's moments are all of him. */
+const rested = (from: Pose, { x, y, z }: Runner['p'], yaw: number, w: number): Pose => {
+  const to = stood([x, y, z], yaw);
+  const go = (a: Vec3, b: Vec3) => a.map((v, i) => v + (b[i] - v) * w) as Vec3;
+  return {
+    ...from,
+    yaw,
+    at: go(from.at, to.at),
+    hips: go(from.hips, to.hips),
+    rot: from.rot.map((q, j) => slerp(q, to.rot[j], w)),
+  };
+};
+
+/** Where his left fist leans on its thigh, over the knee, and the way through it: across the thigh, its thumb inwards. */
+const leant = (s: ReturnType<typeof solve>, yaw: number): [Vec3, Vec3] => {
+  const [hip, knee] = [s.pos[J.THIGH_L], s.pos[J.SHIN_L]];
+  const way = unit(perp([0, 1, 0], unit(sub(knee, hip))));
+  const at = mix(hip, knee, THIGH.at);
+  return [add(at, way.map(c => c * THIGH.off) as Vec3), facing(yaw, [0.9, 0, 0.44])];
+};
+
 /** The pose `from` of the guard `r`, bearing his halberd. */
-export const borne = (from: Pose, r: Runner): Pose => {
+export const borne = (gait: Pose, r: Runner): Pose => {
   const b = (r.bearing ??= createBearing());
   const { v } = b;
   const { p } = r;
+  const { w, prop } = b.own;
+  const { yaw } = p;
+  const from = w > 1e-3 ? rested(gait, p, gait.yaw, w) : gait;
   const was = solve(from);
   const q: Pose = { ...from, rot: from.rot.slice(), hips: [...from.hips] };
   // The gait's own turn of the body off his look stays under it.
@@ -77,10 +102,10 @@ export const borne = (from: Pose, r: Runner): Pose => {
   q.rot[J.PELVIS] = mul(turned(v, AT.pelvis), q.rot[J.PELVIS]);
   q.rot[J.SPINE] = mul(turned(v, AT.spine), q.rot[J.SPINE]);
   q.rot[J.CHEST] = mul(turned(v, AT.chest), q.rot[J.CHEST]);
-  stand(q, was, v, 1 - b.feet);
+  stand(q, was, v, 1 - b.feet * (1 - w));
   let s = solve(q);
   // His eyes stay on his man, whatever his trunk does: half of it in the neck.
-  const look = mul(mul(axis(Y, p.yaw), axis(X, 0.7 * p.pitch)), turned(v, AT.head));
+  const look = mul(mul(axis(Y, yaw), axis(X, 0.7 * p.pitch)), turned(v, AT.head));
   const rest = mul(inv(s.rot[J.CHEST]), look);
   // It comes after the trunk; what it owes, the head makes up.
   b.neck = slerp(b.neck, slerp([0, 0, 0, 1], rest, b.share), 1 - Math.exp(-NECK * b.owed));
@@ -89,20 +114,18 @@ export const borne = (from: Pose, r: Runner): Pose => {
   q.rot[J.HEAD] = mul(inv(q.rot[J.NECK]), rest);
 
   const chest = s.pos[J.CHEST];
-  const off = facing(p.yaw, v.slice(AT.at, AT.at + 3));
+  const off = facing(yaw, v.slice(AT.at, AT.at + 3));
   const lead: Vec3 = [chest[0] + off[0], chest[1] + off[1], chest[2] + off[2]];
   // The shaft's way, as high as he looks when he strikes; the way a swing takes it; under it.
   const pitch = (AIMED[0] * p.pitch) / RAD;
   const high = Math.min(Math.max(pitch, -AIMED[1]), AIMED[1]) * (r.pole ? 1 : 0.5);
   const [az, el] = [v[AT.way] * RAD, (v[AT.way + 1] + high) * RAD];
-  const g = facing(p.yaw, [
-    -Math.sin(az) * Math.cos(el),
-    Math.sin(el),
-    Math.cos(az) * Math.cos(el),
-  ]);
-  const round = facing(p.yaw, [-Math.cos(az), 0, -Math.sin(az)]);
+  const g = facing(yaw, [-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]);
+  const round = facing(yaw, [-Math.cos(az), 0, -Math.sin(az)]);
   const [right, left] = [v[AT.grip], v[AT.grip + 1]];
   const rear = lead.map((c, i) => c + g[i] * (left - right)) as Vec3;
+  // Winded, his left fist leaves it for his thigh.
+  const [thigh, along] = prop ? leant(s, yaw) : [rear, g];
   const down = cross(round, g);
   /** The way across the shaft, `deg` round it. */
   const across = (deg: number): Vec3 => {
@@ -113,15 +136,20 @@ export const borne = (from: Pose, r: Runner): Pose => {
   const way = turn(s.rot[J.CHEST], [0, 0, -1]);
   const front = Math.atan2(-way[0], -way[2]);
   for (const i of [0, 1]) {
-    const [j, at, sd] = i ? ([J.ARM_L, rear, -1] as const) : ([J.ARM_R, lead, 1] as const);
+    const to = mix(rear, thigh, prop);
+    const [j, at, sd] = i ? ([J.ARM_L, to, -1] as const) : ([J.ARM_R, lead, 1] as const);
     const [out, up, ahead, share] = ELBOWS[i];
     const [rise, on] = [b.collar[2 * i], b.collar[2 * i + 1]];
     q.rot[j - 1] = mul(axis(Y, sd * on * RAD), axis(Z, sd * rise * RAD));
     shrug(q, solve(q), j, at);
     s = solve(q);
     const pole = facing(front, [sd * out, up, ahead]);
-    const fist = across(v[AT.fists + i]);
-    wield(q, s, j, at, g, pole, fist, undefined, undefined, false, true, share);
+    let [fist, line] = [across(v[AT.fists + i]), g];
+    if (i && prop) {
+      line = unit(mix(g, along, prop));
+      fist = unit(perp(mix(fist, [0, -1, 0], prop), line));
+    }
+    wield(q, s, j, at, line, pole, fist, undefined, undefined, false, true, share);
   }
   s = solve(q);
   // The blade turned as it is told, whichever way the hand lies round the shaft.

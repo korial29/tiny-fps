@@ -1,11 +1,16 @@
 // The Dictator's guards with their halberd (guards/): the carry on every way, the two attacks, a parry's stumble, the fall.
 import { DOWN_TICKS } from '../../../shared/constants/guns';
 import { OPEN_KNOCK, OPEN_TICKS } from '../../../shared/constants/blade';
+import { TICK_HZ } from '../../../shared/constants/core';
 import { ATTACK } from '../../../shared/halberd';
 import { ATTACKS } from '../../../shared/halberd/data';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
+import { SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
+import { landed, leftTo, lengthOf } from '../../../shared/caves/chief/state';
+import { tellDuel } from '../../guards/specials/clock';
+import { setChief } from '../../guards/state';
 import type { Move } from './moves';
 
 const ARMED: Partial<PlayerState> = {
@@ -22,6 +27,7 @@ const striking =
   ) =>
   (k: number, p: PlayerState): void => {
     Object.assign(p, ARMED);
+    tellDuel(undefined, 0);
     if (cut !== undefined) {
       const { ticks } = ATTACKS[cut];
       const since = every && k >= FROM ? (k - FROM) % every : k - FROM;
@@ -35,6 +41,38 @@ const striking =
     }
     if (falls !== undefined && k >= falls) {
       [p.down, p.hp, p.wield, p.vx, p.vz] = [Math.max(1, DOWN_TICKS - (k - falls)), 0, false, 0, 0];
+    }
+  };
+
+/** Their chief's special `act` from FROM, as the room has him do it (room/caves/specials.ts); struck out of it `parry` ticks in. */
+const special =
+  (act: number, low = false, parry = Infinity) =>
+  (k: number, p: PlayerState): void => {
+    Object.assign(p, ARMED);
+    setChief(p.id);
+    const t = k - FROM;
+    const on = t >= 0 && t < Math.min(parry, lengthOf(act, low));
+    tellDuel(
+      { hp: 1, of: 1, act: on ? act : 0, t: on ? t : 0, low, rings: [], blades: [] },
+      1 / TICK_HZ,
+    );
+    const { warn, ticks, spin, pace } = WHIRL;
+    if (act === SPECIAL.WHIRL) {
+      const [up, gone] = [Math.min(warn, Math.max(0, t)), Math.min(ticks, Math.max(0, t - warn))];
+      const turned = ((up * up) / (2 * warn) + gone) * (spin / TICK_HZ);
+      p.yaw = turned + landed(t - warn - ticks, leftTo(turned, 0));
+      const goes = gone > 0 && gone < ticks;
+      [p.vx, p.vz] = goes ? [0, -pace] : [0, 0];
+      p.z = 40 - (pace * gone) / TICK_HZ;
+    } else if (act === SPECIAL.SLAM) {
+      // His leap, as it is in the page's own (demo/shots-special.ts).
+      const s = (t - SLAM.warn) / TICK_HZ;
+      const h = Math.max(0, s > 0 ? 7 * s - 10 * s * s : 0);
+      [p.y, p.vy, p.ground] = [h, h ? 7 - 20 * s : 0, !h];
+    }
+    if (t === parry) {
+      stumble(p, Math.sin(p.yaw), Math.cos(p.yaw), OPEN_TICKS, OPEN_KNOCK);
+      p.zap = true;
     }
   };
 
@@ -56,6 +94,12 @@ export const GUARD_MOVES: Record<string, Move> = {
   polethrust: blow(ATTACK.THRUST, 1.9),
   poleswing: blow(ATTACK.SWING, 2.1),
   poleparry: blow(ATTACK.SWING, 2, { parry: ATTACKS[ATTACK.SWING].strike }),
+  chiefslam: { ...stands, secs: 3.6, host: special(SPECIAL.SLAM), once: true },
+  chiefslams: { ...stands, secs: 4.4, host: special(SPECIAL.SLAM, true), once: true },
+  chiefcrescent: { ...stands, secs: 2.6, host: special(SPECIAL.CRESCENT), once: true },
+  chiefcrescents: { ...stands, secs: 3.4, host: special(SPECIAL.CRESCENT, true), once: true },
+  chiefwhirl: { ...stands, secs: 6, host: special(SPECIAL.WHIRL), once: true },
+  chiefstopped: { ...stands, secs: 3, host: special(SPECIAL.CRESCENT, true, 122), once: true },
   polestopped: blow(ATTACK.THRUST, 2, { parry: ATTACKS[ATTACK.THRUST].strike }),
 };
 /** Put down on guard: the ragdoll has him, so only the harness plays it. */

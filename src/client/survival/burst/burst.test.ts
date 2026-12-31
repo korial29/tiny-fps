@@ -34,6 +34,16 @@ describe('crawler bursts', () => {
     setKin([]);
   });
 
+  it('bursts nothing off a guard of the caves put down', () => {
+    setKin([{ id: 2, kind: KIND.GUARD } as PlayerInfo]);
+    const b = createBursts();
+    const at: Vec3[] = [];
+    b.frame([st(2)], new Map(), a => at.push(a));
+    b.frame([st(2, { down: 9 })], new Map(), a => at.push(a));
+    expect(at).toEqual([]);
+    setKin([]);
+  });
+
   it('bursts the one on a zombie executed, whose lock is no latch', () => {
     setKin([{ id: 2, kind: KIND.ZOMBIE, of: 5 } as PlayerInfo]);
     const b = createBursts();

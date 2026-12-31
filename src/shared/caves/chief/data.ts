@@ -35,10 +35,13 @@ export const CRESCENT = {
  * The whirl at a man within `far`: he gathers speed on the spot for `warn`, then comes at him at `pace` m/s, under a run (6),
  * turning his way by `turn` radians a second at most, for `ticks`: who is within `r` takes `hit`, once in `spare`, thrown off at `push` m/s for
  * `stun`. Then he is out of breath for `after`: the opening. `spin`: radians a second he turns.
+ * `lands`: once his blade hits no more he slows down and stops facing where the man was as it did (the user, 2026-12-31), by `short` radians
+ * more than a turn at most, then stays so: walking round him pays.
  */
 export const WHIRL = {
   ...{ warn: secs(0.9), ticks: secs(2.5), after: secs(1.5), far: 13 },
   ...{ pace: 4.5, turn: 1, spin: 14, r: 2.5, hit: 2, spare: secs(0.75), push: 6, stun: 12 },
+  ...{ lands: secs(0.55), short: 0.3 },
 };
 
 /** Ticks between two of them, at least and the spread, at full health and from half of it on; one of the two blows comes between, or `most` have gone by. */

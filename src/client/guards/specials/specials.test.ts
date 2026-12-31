@@ -1,7 +1,14 @@
 // The special attacks of the guards' chief on the page: his moves and what flies, by the clock run between two snapshots.
 import { afterEach, describe, expect, it } from 'vitest';
 import { CRESCENT, SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
-import { crescentAt, flightOf, flown, lengthOf, ringAt } from '../../../shared/caves/chief/state';
+import {
+  crescentAt,
+  flightOf,
+  flown,
+  lengthOf,
+  opensAt,
+  ringAt,
+} from '../../../shared/caves/chief/state';
 import type { Duel } from '../../../shared/caves/chief/state';
 import { ROOFTOPS } from '../../../shared/map';
 import { build } from '../../../shared/world';
@@ -39,26 +46,19 @@ describe('the clock', () => {
 });
 
 describe('his moves', () => {
-  it('strike as each blow falls, run on without a jump, and the three warnings are not alike', () => {
-    for (const low of [false, true]) {
-      for (const act of [SPECIAL.SLAM, SPECIAL.CRESCENT, SPECIAL.WHIRL]) {
-        let was = specialOn(act, 0, low)!.at;
-        for (let t = 1; t <= lengthOf(act, low); t++) {
-          const { at } = specialOn(act, t, low)!;
-          expect(Math.abs(at - was)).toBeLessThan(0.1);
-          was = at;
-        }
-        expect(was).toBeCloseTo(1);
+  it('go by their own seconds, a kind each, and are over with the attack', () => {
+    const kinds = [SPECIAL.SLAM, SPECIAL.CRESCENT, SPECIAL.WHIRL].map(act => {
+      for (const low of [false, true]) {
+        const end = lengthOf(act, low);
+        expect(specialOn(act, end, low)).toMatchObject({ at: 1, low });
+        expect(specialOn(act, 30, low)!.t).toBeCloseTo(0.5);
+        const a = specialOn(act, opensAt(act, low), low)!;
+        expect(a.at).toBeCloseTo(a.strike);
       }
-    }
-    for (const [act, at] of [
-      [SPECIAL.SLAM, SLAM.strike],
-      [SPECIAL.CRESCENT, CRESCENT.warn],
-      [SPECIAL.WHIRL, WHIRL.warn],
-    ]) {
-      const a = specialOn(act, at, false)!;
-      expect(a.at).toBeCloseTo(a.strike);
-    }
+      return specialOn(act, 0, false)!.kind;
+    });
+    expect(kinds).toEqual(['slam', 'crescent', 'whirl']);
+    expect(specialOn(SPECIAL.NONE, 5, false)).toBeUndefined();
   });
 
   it('are the chief’s alone', () => {
@@ -76,7 +76,7 @@ describe('his moves', () => {
       halberd: true,
       wield: true,
     };
-    expect(attackOn(undefined, { ...p, id: 4 }, 0)?.kind).toBe('swing');
+    expect(attackOn(undefined, { ...p, id: 4 }, 0)?.kind).toBe('crescent');
     expect(attackOn(undefined, { ...p, id: 3 }, 0)).toBeUndefined();
   });
 });

@@ -197,8 +197,15 @@ export type Fly = {
   evac?: { role: number; at: Vec3; yaw: number; ramp?: number; lod?: 0 | 2; team?: number }[];
   /** What the guards' chief's special attacks leave (shots-special.ts; Duel's, shared/caves/chief/state.ts), `t` ticks old at the reset. */
   special?: Partial<Pick<Duel, 'rings' | 'blades'>>;
-  /** One of them (SPECIAL) played by the page's first fighter, their chief (Config.lead), at a man standing at `foe` (x, z), `from` ticks into it at the reset; `low`: under half his health; `parry`: that man sends his crescents back. */
-  duel?: { act: number; foe: [number, number]; from?: number; low?: boolean; parry?: boolean };
+  /** One of them (SPECIAL) played by the page's first fighter, their chief (Config.lead), at a man standing at `foe` (x, z), `from` ticks into it at the reset; `low`: under half his health; `parry`: that man sends his crescents back, and he stumbles; `dies`: put down that many ticks in. */
+  duel?: {
+    act: number;
+    foe: [number, number];
+    from?: number;
+    low?: boolean;
+    parry?: boolean;
+    dies?: number;
+  };
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };

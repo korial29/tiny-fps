@@ -1,5 +1,5 @@
 // The frigate far out at sea (the user, 2026-12-31: "make a frigate as scenery far off in the sea"),
-// seen from the beach, the bunkers and the barges at 330 to 500 m, where a screen's pixel is about half
+// seen from the beach, the bunkers and the barges at 250 to 500 m, where a screen's pixel is about half
 // a metre: nothing here is thinner than 0.7 m. The ship's frame: x to the bow, y up from the
 // waterline, z to starboard, the origin amidships. Metres; colours are linear RGB.
 import type { Vec3 } from '../../mesh';

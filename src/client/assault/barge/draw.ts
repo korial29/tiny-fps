@@ -15,8 +15,8 @@ import type { Out } from '../../verts';
 import { LOD_MID, LOD_NEAR, NUMBERS, PAINT, PIVOT, RAMP, TURRET, WINCH } from './data';
 import { hull, numbers, sheave } from './hull';
 import type { LaneState } from '../../../shared/assault/lanes';
-import { drawLeader } from '../leader/draw';
-import type { LeaderScene } from '../leader/draw';
+import type { LeaderScene } from '../leader/figure';
+import { leaderKit } from '../leader/kit';
 import { barges } from './motion';
 import type { BargePose } from './motion';
 import { corner, ramp } from './ramp';
@@ -212,7 +212,7 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
         leader?.lane === p.lane &&
         (p.start === LEAD_TICKS || (p.nth === 1 && led && led.was === gone))
       ) {
-        drawLeader(out, leader, frameOf(p), drawn, eye, pieces);
+        leaderKit.draw?.(out, leader, frameOf(p), drawn, eye, pieces);
       }
       one(out, p, d < LOD_NEAR ? 2 : d < LOD_MID ? 1 : 0, drawn / TICK_HZ, pieces);
     }

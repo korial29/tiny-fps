@@ -9,10 +9,9 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Chief } from '../../voice/leader/chief';
-import { JOINED, MOUTH, PLACE, SPEAKS } from './data';
-import type { LeaderScene } from './draw';
+import { JOINED, MOUTH, PLACE, SPEAKS, sideOf } from './data';
+import type { LeaderScene } from './figure';
 import type { Burst } from './pose';
-import { sideOf } from './pose';
 
 export interface Crew {
   /**

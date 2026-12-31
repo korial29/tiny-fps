@@ -403,11 +403,15 @@ const LAZY = {
   // The landing's shell fire (client/assault/shells/; 2,605 B measured; raised under 3 KB, 2026-12-20).
   // 3,328 B: several shells at once, the oldest crater shrinking away (2,948 B measured locally over 2,663 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
-  shells: 3_328,
+  // 4,864 B: the shells in the sea round the first barges, felt and heard (assault/approach/); 4,392 B measured locally over
+  // 2,948 B, room left for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-31.
+  shells: 4_864,
   // The landing barges' engine loop and ramp slam (sfx/barge/, assault/barge/wake.ts; 3,095 B gzip measured; the user agreed, 2026-12-22).
   // 3,840 B: the engines by each lane's own times (3,294 B measured locally over 3,145 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
-  wake: 3_840,
+  // 4,864 B: the first crossing longer, the hull rocked by the bursts; 4,425 B measured locally over 3,294 B, room left for
+  // CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-31.
+  wake: 4_864,
   // The landing's storm heard (sfx/storm/: rain, wind, swell, thunder), a new chunk, 3,535 B measured
   // locally; the user agreed to 3,840 B, 2026-12-31.
   // 5,632 B: the bursts beside the first barge and its hull knocked (burst.ts), +676 B over the branch's 4,653 B; 5,329 B
@@ -417,6 +421,9 @@ const LAZY = {
   // (2026-12-31). His words, one sprite a player, his own faction's alone: the user agreed to 12 KB in Opus and
   // 30 KB in MP3, 2026-12-31.
   chief: 1_024,
+  // Who crosses with him (assault/leader/crew.ts), a new chunk, 1,468 B measured locally, room left for CI's 300 B; under
+  // 3 KB, the user's rule of 2026-12-10, 2026-12-31.
+  crew: 1_792,
   'terran-leader-opus': 9_472,
   'krigare-leader-opus': 12_288,
   'hyoko-leader-opus': 12_032,

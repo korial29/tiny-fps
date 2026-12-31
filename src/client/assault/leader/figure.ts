@@ -21,6 +21,7 @@ import type { Leader } from '../../voice/leader/chief';
 import { arms } from '../../weapons/kit';
 import { BLADES, PLACE, SEEN, WHO } from './data';
 import { GESTURES } from './gestures';
+import { leaderKit } from './kit';
 import { leading, placed } from './pose';
 import type { Own } from './hands';
 import type { Burst } from './pose';
@@ -102,6 +103,8 @@ export const drawLeader = (
     : r.sheath;
   arms.soldier(out, r, m.color, d < SEEN.close ? 3 : +(d < SEEN.near), false, true, pieces);
 };
+
+leaderKit.draw = drawLeader;
 
 /** The steps that build the leader `who` in his side's colour, a piece a slice, for the match's load. */
 export const warmLeader = (who: Leader, color: number[]): Step[] => {

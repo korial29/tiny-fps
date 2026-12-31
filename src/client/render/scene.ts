@@ -1,5 +1,5 @@
 import type { LaneState } from '../../shared/assault/lanes';
-import type { LeaderScene } from '../assault/leader/draw';
+import type { LeaderScene } from '../assault/leader/figure';
 import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakState } from '../../shared/weak/state';
 import type { ServerText } from '../../shared/protocol/text';

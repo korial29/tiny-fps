@@ -107,7 +107,7 @@ const SHARED = {
   ],
   // The leader himself: the rig, the vertices, the piece store's maths and the warm-up's steps, which every body is drawn and built
   // with; the classes' and the weapons' kits, empty until their own chunks are in; the physics' body at rest.
-  'client/assault/leader/draw.ts': [
+  'client/assault/leader/figure.ts': [
     'shared/constants/core.ts',
     'shared/physics.ts',
     'client/classes/kit.ts',

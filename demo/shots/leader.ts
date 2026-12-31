@@ -7,6 +7,8 @@ import { SLOTS } from '../../src/shared/assault/data';
 import type { PlayerState } from '../../src/shared/types';
 import { teamRgb } from '../../src/client/flag/flag';
 import { frameOf } from '../../src/client/assault/barge/draw';
+// Fills what the barge draws him with (leader/kit.ts).
+import '../../src/client/assault/leader/figure';
 import { setLanding } from '../../src/client/gait/deck';
 import { barges } from '../../src/client/assault/barge/motion';
 import type { Fly, Vec3 } from '../shots-types';

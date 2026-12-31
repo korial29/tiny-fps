@@ -1,5 +1,5 @@
 // The landing's leader (voice/leader/): his words for the own player's class, fetched and decoded behind the loading bar, or as
-// the class changes, well before the round's first barge; and his body built (assault/leader/draw.ts), never in the frame he shows.
+// the class changes, well before the round's first barge; and his body built (assault/leader/figure.ts), never in the frame he shows.
 import { loadClasses } from '../classes/kit';
 import { teamRgb } from '../flag/flag';
 import { stepwise } from '../render/tasks';
@@ -15,7 +15,7 @@ const built = async (faction: Chief['faction'], team: number) => {
     return;
   }
   done.add(key);
-  const { warmLeader } = await import('../assault/leader/draw');
+  const { warmLeader } = await import('../assault/leader/figure');
   await Promise.all([loadClasses(), loadWeapons()]);
   await new Promise<void>(r => stepwise(warmLeader(faction, teamRgb(team)), r));
 };

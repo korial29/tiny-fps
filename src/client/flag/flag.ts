@@ -7,7 +7,7 @@ import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakScene } from '../render/scene';
 import type { Point } from '../assault/objective';
 import type { LaneState } from '../../shared/assault/lanes';
-import type { LeaderScene } from '../assault/leader/draw';
+import type { LeaderScene } from '../assault/leader/figure';
 import { FLAG_REACH } from '../../shared/constants/core';
 import { teamColor } from '../survival/look';
 import { FLAG } from '../../shared/types';

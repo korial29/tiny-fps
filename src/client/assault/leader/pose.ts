@@ -22,10 +22,10 @@ import {
   LAGS,
   PLACE,
   RIDE,
-  SIDES,
   SLAPS,
   STEPS,
   WHO,
+  sideOf,
 } from './data';
 import { planted } from './feet';
 import { GESTURES, LANDS } from './gestures';
@@ -55,9 +55,6 @@ export interface Moment {
   /** The bursts near the hull (the approach's, once it tells them). */
   bursts?: readonly Burst[];
 }
-
-/** The side of the hull he stands on, 1 starboard. */
-export const sideOf = (lane: number): number => SIDES[lane] ?? 1;
 
 /** `i` places of a row of keys. */
 const [HIPS, SPINE, CHEST, BOW, LEAN, LOOK, UP, DX, DY, DF] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];

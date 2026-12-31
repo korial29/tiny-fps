@@ -103,3 +103,6 @@ export const MOUTH = 1.62;
 export const DROPS = 0.6;
 /** Seconds the Krigare's blades take out of the bracer. */
 export const BLADES = { out: 0.16 };
+
+/** The side of the hull he stands on, 1 starboard. */
+export const sideOf = (lane: number): number => SIDES[lane] ?? 1;

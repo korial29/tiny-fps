@@ -7,7 +7,8 @@ import { SLOTS } from '../../../shared/assault/data';
 import { JOINT, solve, turn } from '../../rig';
 import { WORDS } from '../../voice/leader/words';
 import type { Leader } from '../../voice/leader/chief';
-import { leading, sideOf } from './pose';
+import { sideOf } from './data';
+import { leading } from './pose';
 import { secondsAt } from './score';
 
 const ALL = Object.keys(WORDS) as Leader[];

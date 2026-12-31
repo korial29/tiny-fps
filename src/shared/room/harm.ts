@@ -175,6 +175,10 @@ export const harming = {
    * (`halves`, in half points) toward the next.
    */
   tally(this: Room, foe: Player, hp: number): number {
+    if (hp === Infinity) {
+      // An arrow at full draw: it has no fraction, and Infinity % 2 would keep NaN, after which no shot hurts a foe who outlives it.
+      return hp;
+    }
     const bank = (foe.halves ?? 0) + hp * 2;
     foe.halves = bank % 2;
     return Math.floor(bank / 2);

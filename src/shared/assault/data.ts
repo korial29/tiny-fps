@@ -147,10 +147,11 @@ export const GUN_BACK = 0.7;
  * "raise their damage"; the figure is the main session's): four hits down a bare runner. 3, three
  * hits, since later that day (the user allowed it if the bunkers are taken too fast; the main
  * session's figure): with the defenders 10 s down the attack won every round. 2, four hits, since
- * 2026-12-24 (the user: the bolts as fast as bullets, "but reduce the damage a little").
+ * 2026-12-24 (the user: the bolts as fast as bullets, "but reduce the damage a little"). 1, eight
+ * hits, since 2026-12-31 (the user: the landing is too hard, "reduce the bunkers' guns' damage").
  */
 export const GUN_RATE = 12;
-export const GUN_HP = 2;
+export const GUN_HP = 1;
 
 /**
  * Metres from the pivot to the muzzles, along the aim, and a bolt's range: 130 since 2026-12-22 (90

@@ -59,7 +59,7 @@ export interface Drawn {
   from?: { id: number; vel: Vec3; floor: number };
 }
 
-/** The magazine by itself, standing along -z, its middle where gun/drops.ts has a battery's. */
+/** The magazine by itself, standing along -z, its middle where gun/drops.ts has a magazine's. */
 const spent = () =>
   once('crossbow spent', () => {
     const [, y, z] = CROSSBOW_FLANK;

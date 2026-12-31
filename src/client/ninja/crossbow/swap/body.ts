@@ -82,8 +82,7 @@ export const reaching = (
     FORE_DOWN,
   );
   // The forearm's turn runs ahead of the wrist's or trails it (wield() halves it between them).
-  const ahead =
-    Math.sin(LEAD.rate[0] * h.share + LEAD.at) + 0.6 * Math.sin(LEAD.rate[1] * h.share);
+  const ahead = Math.sin(LEAD.rate[0] * h.share + LEAD.at) + 0.6 * Math.sin(LEAD.rate[1] * h.share);
   const line = unit(REST[J.HAND_L]);
   const d = LEAD.most * RAD * ahead;
   arm.rot[J.FOREARM_L] = mul(arm.rot[J.FOREARM_L], axis(line, d));

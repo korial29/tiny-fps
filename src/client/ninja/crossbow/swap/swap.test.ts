@@ -100,8 +100,7 @@ describe('his body through it, seen by others', () => {
   // The hold at rest has the trunk 33 degrees over its limit and the forearm 10: not this move's.
   const MOST: Record<string, number> = {
     'trunk twist': 34,
-    'forearm.L pronate': 18,
-    'wrist.L ulnar': 8,
+    'forearm.L pronate': 14,
   };
   it.each(['boltswap', 'boltburst'])('%s keeps every joint near a man’s range', move => {
     const over: string[] = [];

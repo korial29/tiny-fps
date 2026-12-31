@@ -26,7 +26,7 @@ export const ROCK = { slip: 0.045, clear: 0.045, shut: 0.618, short: 0.07 };
 /**
  * The crossbow in first person from the aim, as body/data/rifle.ts RIFLE_KEYS: the share; metres
  * right, up, ahead; degrees its nose turns right and up, its top leans right. A little inward, its
- * top leant out so that the battery under it faces the left hand, the scope and the bow in sight
+ * top leant out so that the magazine under it faces the left hand, the scope and the bow in sight
  * throughout (the user, 2026-12-31: on the rifle's way the bow left the screen).
  */
 export const VIEW_KEYS = [
@@ -34,18 +34,19 @@ export const VIEW_KEYS = [
   [0.045, 0.002, -0.006, -0.002, 1, -1.2, -2],
   [0.1, -0.008, 0.026, -0.007, -3.5, 4.5, 9],
   [0.16, -0.021, 0.056, -0.012, -7.5, 9, 21],
-  // Steadied as the hand closes on the battery, then tugged down as it comes unlatched, and up again, lighter.
+  // Steadied as the hand closes on the magazine; its foot pulled ahead draws the crossbow with it and lifts its nose; free, it drops back, lighter.
   [0.215, -0.024, 0.051, -0.011, -8.5, 8, 23],
-  [0.262, -0.03, 0.036, -0.008, -10.5, 5, 26],
-  [0.3, -0.018, 0.074, -0.015, -6, 13.5, 18.5],
-  [0.345, -0.021, 0.062, -0.014, -8, 10, 22],
+  [0.24, -0.026, 0.046, -0.014, -9.2, 7, 24.5],
+  [0.288, -0.029, 0.041, 0.004, -10.5, 11, 27],
+  [0.322, -0.018, 0.071, -0.016, -6.5, 8, 18.5],
+  [0.358, -0.021, 0.061, -0.013, -8, 10.5, 22],
   // Held up on the right hand alone, it sags and drifts.
   [0.41, -0.015, 0.055, -0.011, -6, 8.5, 19],
   [0.475, -0.02, 0.049, -0.01, -8.5, 9.5, 23],
-  // Met by the new one, which lifts it as it goes in; eased down as the palm draws back.
-  [0.535, -0.027, 0.051, -0.012, -10, 8, 26],
-  [0.572, -0.023, 0.065, -0.014, -8, 11.5, 23],
-  [0.612, -0.026, 0.052, -0.012, -9.5, 8, 25],
+  // Tipped to meet the new one, nudged up as its front edge hooks; its foot rocked back pushes the nose down.
+  [0.545, -0.026, 0.05, -0.011, -9.8, 9.5, 26.5],
+  [0.584, -0.023, 0.062, -0.006, -8.2, 12, 23.5],
+  [0.618, -0.026, 0.051, -0.017, -9.5, 7, 25],
   // Slapped: knocked up and over, back past where it was, and settled.
   [0.64, -0.025, 0.054, -0.012, -9, 9, 24],
   [0.66, -0.012, 0.087, -0.022, -4, 17.5, 14],
@@ -71,14 +72,14 @@ export const CRADLE_KEYS = [
   [0, 0, 0, 0, 0, 0, 0, 0],
   [0.071, -0.05, -0.02, 0.03, -0.004, -0.06, 0.004, 0],
   [0.142, 0.55, 0.02, 0.01, 0.006, 0.45, 0.01, 0],
-  [0.235, 1.02, 0.02, -0.04, 0.012, 0.92, 0.014, 0],
-  [0.277, 0.96, -0.08, -0.1, -0.006, 1.1, 0.006, 0],
-  [0.311, 1.05, 0.08, -0.04, 0.012, 0.86, 0.016, 0],
-  [0.382, 0.97, 0.02, 0.06, 0.004, 1.02, 0.01, 0],
+  [0.23, 1.02, 0.01, -0.04, 0.012, 0.92, 0.014, 0],
+  [0.285, 0.97, 0.05, -0.1, -0.004, 1.1, 0.022, 0],
+  [0.324, 1.05, -0.03, -0.04, 0.012, 0.86, 0.006, 0],
+  [0.385, 0.97, 0.03, 0.06, 0.004, 1.02, 0.01, 0],
   [0.454, 1.04, 0.05, 0.1, 0.007, 0.9, 0.013, 0],
-  [0.54, 1, -0.01, -0.03, 0, 1.12, 0.008, 0],
-  [0.572, 1, 0.05, -0.07, 0.009, 1, 0.012, 0],
-  [0.612, 0.98, -0.02, -0.02, 0.001, 1.08, 0.006, 0],
+  [0.545, 1, 0, -0.03, 0, 1.12, 0.011, 0],
+  [0.584, 1, 0.06, -0.07, 0.009, 1, 0.016, 0],
+  [0.618, 0.98, -0.04, -0.02, 0.001, 1.08, 0.003, 0],
   [0.64, 1, 0, -0.03, 0.002, 1.04, 0.008, 0],
   [0.66, 0.92, 0.17, 0.04, 0.02, 0.7, -0.012, 0],
   [0.7, 0.85, -0.01, -0.01, 0.003, 0.86, 0.01, 0],
@@ -97,9 +98,10 @@ export const CRADLE_KEYS = [
 export const BODY_KEYS = [
   [0, 0, 0, 0, 0, 0, 0],
   [0.113, 3, 2, 1, 0.4, -0.2, 0.1],
-  [0.249, 13, 8, 4, 1.6, 0.6, 0.9],
-  [0.319, 11, 9, 2, 3.4, 1.7, 1.2],
-  [0.396, 3, 3, -2, 4.3, 2.4, 2.1],
+  [0.236, 13, 8, 4, 1.4, 0.5, 0.8],
+  [0.3, 12, 9.5, 2, 2.9, 1.5, 0.7],
+  [0.345, 8, 7, 0.5, 3.9, 1.9, 1.7],
+  [0.405, 3, 3, -2, 4.3, 2.4, 2.1],
   [0.454, 5, 4, 0, 3.1, 1.9, 2.4],
   [0.532, 14, 9, 5, 1.4, 0.7, 1.3],
   [0.599, 12, 7, 4, 0.2, -0.3, 0.5],
@@ -136,7 +138,7 @@ export const HAND = {
   rises: [0.15, 0.08, 0.47],
   under: 0.28,
   beside: 0.18,
-  reach: -0.08,
+  reach: 0.08,
   /** How far turned to the hip it is as it takes the new one. */
   taken: 1.2,
 };
@@ -154,7 +156,7 @@ export const WRIST_KEYS = [
   [0.345, -13, 6],
   [0.385, 3, -1],
   [0.415, 6, -2],
-  [0.445, 3, 5],
+  [0.445, -1, 3],
   [0.49, -11, 9],
   [0.535, 5, -3],
   [0.58, 0, 0],
@@ -193,7 +195,7 @@ export const TOSS = [1.3, 0.7, 5];
 
 /**
  * The string through a shot, by the ticks since it: how far back it is, 0 at rest, 1 at the lock.
- * It snaps past its rest, hums there, and the battery hauls it back, slowing into the lock.
+ * It snaps past its rest, hums there, and the crossbow hauls it back, slowing into the lock.
  */
 export const STRING_KEYS = [
   [0, 0.12],
@@ -208,7 +210,7 @@ export const STRING_KEYS = [
 ];
 /** The next bolt lights on the rail from its tail over these ticks. */
 export const LIT = [6.5, 10];
-/** In a reload: the string let down and the bolt gone out as the battery comes out, with bolts left in it; hauled back, and the new bolt lit, once it is in. */
+/** In a reload: the string let down and the bolt gone out as the magazine comes out, with bolts left in it; hauled back, and the new bolt lit, once it is in. */
 export const DOWN = [0.24, 0.32];
 export const OUT = [0.235, 0.29];
 export const HAUL = [0.71, 0.795];

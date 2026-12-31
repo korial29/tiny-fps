@@ -7,8 +7,8 @@ import { join, ticks } from '../../../test/room';
 import { Room } from '../room';
 import { FRAG } from '../protocol/text';
 import { TICK_HZ } from '../constants/core';
-import { RUN_TICKS } from '.';
-import { ROUND } from './data';
+import { LEAD_TICKS, RUN_TICKS, roundTicks } from '.';
+import { LEAD } from './data';
 
 describe('the landing’s bench', () => {
   it('tells the beach, the cliff and the top by the map’s own places', () => {
@@ -32,7 +32,7 @@ describe('the landing’s bench', () => {
     const a = room.ctf.assault!;
     run(1);
     [a.shots, a.last] = [1, Infinity];
-    run(RUN_TICKS + 10);
+    run(LEAD_TICKS + RUN_TICKS + 10);
     // Off the ramp, then at the cliff's foot three seconds later.
     Object.assign(red.state, { x: -30, y: 1 });
     run(3 * TICK_HZ);
@@ -52,7 +52,7 @@ describe('the landing’s bench', () => {
     down(undefined);
     a.fallen[0] = true;
     run(1);
-    a.t = ROUND * TICK_HZ - 1;
+    a.t = roundTicks() - 1;
     run(2);
     const { rounds } = stats.report();
     expect(rounds[0]).toMatchObject({
@@ -66,7 +66,8 @@ describe('the landing’s bench', () => {
       crossed: 1,
     });
     expect(rounds[0].crossing).toBeCloseTo(3, 0);
-    expect(rounds[0].bunkerAt).toBeGreaterThan(9);
+    // Told from the round's first tick, the first barges' longer run in it.
+    expect(rounds[0].bunkerAt).toBeGreaterThan(LEAD + 9);
     expect(rounds[1]).toMatchObject({ round: 2, attack: 1, ended: false, deaths: 0 });
   });
 });

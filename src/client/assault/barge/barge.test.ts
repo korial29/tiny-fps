@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '../../../shared/assault';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS, bargeSpot } from '../../../shared/assault';
 import { SLOTS } from '../../../shared/assault/data';
 import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { STRIDE } from '../../mesh';
@@ -55,6 +55,32 @@ describe('the landing barges', () => {
       });
     }
     expect(most).toBeLessThanOrEqual(DECK_SLACK);
+  });
+
+  it('draws the round’s first from its tick 0 under its riders, with no jump as the run starts', () => {
+    const idle = { start: IDLE, off: 0, was: 0 };
+    const times = [{ start: LEAD_TICKS, off: 0, was: 0 }, idle, idle];
+    const steps: number[] = [];
+    let most = 0;
+    let last: number | undefined;
+    for (let t = 0; t <= LEAD_TICKS + RUN_TICKS; t++) {
+      const all = barges(LANES, t, times);
+      expect(all).toHaveLength(1);
+      const { world } = frameOf(all[0]);
+      SLOTS.forEach(([across, back], s) => {
+        const feet = bargeSpot(LANES[0], s, t - LEAD_TICKS);
+        const deck = world([across, 0, back]);
+        most = Math.max(most, Math.hypot(deck[0] - feet.x, deck[2] - feet.z));
+      });
+      if (last !== undefined) {
+        steps.push(all[0].at[0] - last);
+      }
+      last = all[0].at[0];
+    }
+    expect(most).toBeLessThanOrEqual(DECK_SLACK);
+    // The same way each tick, but for the last before the sand.
+    const pace = (LANES[0].to[0] - LANES[0].from[0]) / RUN_TICKS;
+    steps.slice(0, -1).forEach(d => expect(d).toBeCloseTo(pace, 2));
   });
 
   it('puts the deck at the carry floor and the bow at the lane point at the grounding', () => {

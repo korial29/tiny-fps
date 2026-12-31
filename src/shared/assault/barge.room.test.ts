@@ -10,7 +10,7 @@ import { floorAt } from '../physics/collision';
 import { Room } from '../room';
 import { KEY, MODE } from '../types';
 import { build } from '../world';
-import { RUN_TICKS, WAVE_TICKS, bargeOff } from '.';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS, bargeOff } from '.';
 import { IDLE } from './lanes';
 import { LINGER, STAY } from './data';
 import { DECK } from './hull';
@@ -21,6 +21,9 @@ const world = build(BEACHHEAD);
 /** The looks up the beach, out to sea and along the shore, to the left and the right of the way in. */
 const [ASHORE, SEAWARD, LEFT, RIGHT] = [-Math.PI / 2, Math.PI / 2, 0, Math.PI];
 const { FORWARD, SPRINT, JUMP, DASH, CROUCH } = KEY;
+
+/** The round's tick the first barges ground at: LEAD further out than a wave's run. */
+const GROUNDED = LEAD_TICKS + RUN_TICKS;
 
 const aboard = (role = 0) => {
   const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
@@ -37,7 +40,7 @@ const aboard = (role = 0) => {
   };
   /** Where he is on the barge: aft of its bow, to its right, over its deck. */
   const on = () => ({
-    back: lane.to[0] + bargeOff(lane, a.t)[0] - p.x,
+    back: lane.to[0] + bargeOff(lane, a.t - LEAD_TICKS)[0] - p.x,
     across: p.z - lane.to[2],
     up: p.y - lane.to[1],
   });
@@ -91,7 +94,7 @@ describe('a barge running in', () => {
     step(FORWARD | JUMP, LEFT);
     until(a.t + 14, FORWARD, LEFT);
     step(FORWARD | JUMP | DASH, LEFT);
-    until(RUN_TICKS - 60, FORWARD, LEFT);
+    until(GROUNDED - 60, FORWARD, LEFT);
     expect(p.mode).toBe(MODE.SWIM);
     expect(on().back).toBeGreaterThan(DECK.stern);
     expect(room.ctf.assault!.aboard.size).toBe(0);
@@ -101,7 +104,7 @@ describe('a barge running in', () => {
 describe('a barge aground', () => {
   it('holds who stands on it: no fall through the deck', () => {
     const { until, on, p } = aboard();
-    until(RUN_TICKS + 115, 0, ASHORE, () => {
+    until(GROUNDED + 115, 0, ASHORE, () => {
       expect(on().up).toBeCloseTo(0, 5);
       expect(p.mode).toBe(MODE.GROUND);
     });
@@ -109,7 +112,7 @@ describe('a barge aground', () => {
 
   it('is walked off by its ramp, with no drop, onto the sand', () => {
     const { until, p, a } = aboard();
-    until(RUN_TICKS);
+    until(GROUNDED);
     let y = p.y;
     let drop = 0;
     until(a.t + 100, FORWARD, ASHORE, () => {
@@ -126,8 +129,8 @@ describe('a barge aground', () => {
   it('waits for him, its ramp down, and goes a moment after he has got off', () => {
     const { until, p, a, on } = aboard();
     let left = 0;
-    until(RUN_TICKS + 600);
-    expect(a.lanes[0]).toEqual({ start: 0, off: 0, was: 0 });
+    until(GROUNDED + 600);
+    expect(a.lanes[0]).toEqual({ start: LEAD_TICKS, off: 0, was: 0 });
     expect(on().up).toBeCloseTo(0, 5);
     // The other lanes sent none: nobody waits for one.
     expect(a.lanes.slice(1).map(l => l.start)).toEqual([IDLE, IDLE]);
@@ -139,23 +142,23 @@ describe('a barge aground', () => {
   });
 
   it('sets down on the sand who has not got off in STAY seconds, and never takes him to sea', () => {
-    for (const back of [0, RUN_TICKS]) {
+    for (const back of [0, GROUNDED]) {
       const { until, p, a } = aboard();
       until(back, FORWARD, SEAWARD);
-      until(RUN_TICKS + STAY * 60 - 1);
+      until(GROUNDED + STAY * 60 - 1);
       expect(p.y).toBeCloseTo(lane.to[1], 5);
       until(a.t + 40);
       expect(p.x).toBeGreaterThan(lane.to[0] + 1);
       expect(p.mode).toBe(MODE.GROUND);
       expect(p.y).toBeCloseTo(floorAt(world, p.x, p.z, p.y + 0.1), 2);
-      until(RUN_TICKS + (STAY + LINGER) * 60 + 10);
+      until(GROUNDED + (STAY + LINGER) * 60 + 10);
       expect(runOf(a.lanes[0], a.t)).toBeUndefined();
     }
   });
 
   it('sets down who climbed back in as it goes', () => {
     const { until, p, a, room } = aboard();
-    until(RUN_TICKS + 100, FORWARD | SPRINT);
+    until(GROUNDED + 100, FORWARD | SPRINT);
     const off = a.lanes[0].off;
     expect(off).toBeGreaterThan(a.t);
     Object.assign(p, { x: lane.to[0] - 4, y: lane.to[1], z: lane.to[2], vx: 0, vz: 0 });
@@ -173,16 +176,16 @@ describe('a barge aground', () => {
     const all = cs.map(c => room['peers'].get(c)!);
     const reds = all.filter(p => p.info.team === 0);
     // One of three stays on each barge he is put on.
-    a.lanes = [0, 1, 2].map(() => ({ start: 0, off: 0, was: 0 }));
+    a.lanes = [0, 1, 2].map(() => ({ start: LEAD_TICKS, off: 0, was: 0 }));
     reds.forEach((p, k) => {
       a.aboard.set(p.info.id, [k, 0]);
       p.state.z = BEACHHEAD.assault!.barges[k].to[2] - 0.8;
     });
-    ticks(room, RUN_TICKS + 10);
+    ticks(room, GROUNDED + 10 - a.t);
     room.harm(reds[2], 100);
-    ticks(room, WAVE_TICKS - a.t);
+    ticks(room, 2 * WAVE_TICKS - a.t);
     // Lanes 0 and 1 are held: he comes on lane 2.
-    expect(a.lanes.map(l => l.start)).toEqual([0, 0, WAVE_TICKS]);
+    expect(a.lanes.map(l => l.start)).toEqual([LEAD_TICKS, LEAD_TICKS, 2 * WAVE_TICKS]);
     expect(a.aboard.get(reds[2].info.id)?.[0]).toBe(2);
     ticks(room, RUN_TICKS + 10);
     // All three held as a wave is due.
@@ -193,7 +196,7 @@ describe('a barge aground', () => {
     ticks(room, 1);
     expect(a.lanes[1].off).toBeGreaterThan(0);
     a.crews[1].add(reds[1].info.id);
-    ticks(room, 2 * WAVE_TICKS - a.t);
+    ticks(room, 3 * WAVE_TICKS - a.t);
     expect(reds[0].state.down).toBe(0);
     expect(a.aboard.get(reds[0].info.id)?.[0]).toBe(1);
   });
@@ -204,18 +207,18 @@ describe('a barge aground', () => {
     room.tick();
     const a = room.ctf.assault!;
     // One attacker at the round's start: one barge.
-    expect(a.lanes.map(l => l.start)).toEqual([0, IDLE, IDLE]);
-    ticks(room, RUN_TICKS + 1);
+    expect(a.lanes.map(l => l.start)).toEqual([LEAD_TICKS, IDLE, IDLE]);
+    ticks(room, GROUNDED + 1 - a.t);
     a.aboard.clear();
     const p = room['peers'].get(red)!;
     p.state.x = lane.to[0] + 20;
     ticks(room, 3 * WAVE_TICKS + 5 - a.t);
     // Three waves with nobody down: none sets out, and the first has gone.
-    expect(a.lanes.map(l => l.start)).toEqual([0, IDLE, IDLE]);
+    expect(a.lanes.map(l => l.start)).toEqual([LEAD_TICKS, IDLE, IDLE]);
     expect(a.lanes[0].off).toBeGreaterThan(0);
     room.harm(p, 100);
     ticks(room, 4 * WAVE_TICKS - a.t);
-    expect(a.lanes.map(l => l.start)).toEqual([0, 4 * WAVE_TICKS, IDLE]);
+    expect(a.lanes.map(l => l.start)).toEqual([LEAD_TICKS, 4 * WAVE_TICKS, IDLE]);
     expect(p.state.down).toBe(0);
   });
 
@@ -241,9 +244,16 @@ describe("the landing's bots", () => {
     join(room, 'me');
     room.tick();
     const a = room.ctf.assault!;
-    for (let wave = 0; wave < 3; wave++) {
-      ticks(room, wave * WAVE_TICKS + RUN_TICKS - 1 - a.t);
+    // The round's first barges, then two waves of the attackers' bots downed to come back by barge.
+    for (const start of [LEAD_TICKS, 2 * WAVE_TICKS, 3 * WAVE_TICKS]) {
+      if (start !== LEAD_TICKS) {
+        ticks(room, start - 1 - a.t);
+        const reds = room.players().filter(p => p.bot && p.info.team === a.attack);
+        reds.forEach(p => room.harm(p, 100));
+      }
+      ticks(room, start + RUN_TICKS - 1 - a.t);
       const riders = new Set(a.aboard.keys());
+      expect(riders.size).toBeGreaterThan(4);
       ticks(room, OFF_TICKS);
       const left = room
         .players()

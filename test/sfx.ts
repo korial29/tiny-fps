@@ -17,6 +17,7 @@ import { CHIEF_SOUNDS, chiefSamples } from '../src/client/sfx/halberd/chief/rend
 import { HALBERD_SOUNDS, halberdSamples } from '../src/client/sfx/halberd/render';
 import { MARINE_SOUNDS, marineSamples } from '../src/client/sfx/guns/bank';
 import { CROSSBOW_SOUNDS, crossbowSamples } from '../src/client/sfx/crossbow/bank';
+import { STORM } from '../src/client/sfx/storm/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
@@ -70,7 +71,7 @@ export const samplesOf = (id: number) =>
                             ? chiefSamples(id)
                             : CROSSBOW_SOUNDS.includes(id)
                               ? crossbowSamples(id)
-                              : render(id, LAYERS);
+                              : (STORM.find(([k]) => k === id)?.[1]() ?? render(id, LAYERS));
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

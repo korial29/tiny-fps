@@ -223,7 +223,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       dust.update(cars, world, dt, eye);
       dust.draw(v);
       motes?.(v, eye, fwd, now);
-      sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
+      sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes, ctf?.holder, ctf?.leader);
       d.held?.(pieces, ctf?.holder);
       if (!S.posing) {
         d.laid?.(v, pieces, eye, now, ctf?.caves, ctf?.rackSet);

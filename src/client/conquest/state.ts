@@ -248,10 +248,10 @@ const baseSeed = (c: Conquest, p: Pending): number =>
 
 /**
  * Whether the match plays a map drawn from a seed: a lesser territory's variant (gen/), and the
- * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too.
+ * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too. The landing has its own beach, whatever the land.
  */
 const seeded = (p: Pending): boolean =>
-  p.mode == 'offensive' || (!infiltrated(p) && !MAIN.has(p.territory));
+  p.mode == 'offensive' || (p.mode != 'assault' && !infiltrated(p) && !MAIN.has(p.territory));
 
 /**
  * Assassination is played as the night infiltration (the user, 2026-12-28): on the fort, the

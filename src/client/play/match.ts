@@ -174,7 +174,15 @@ export const play = (
     // Its shell fire: the marks, the whistles, the bursts and the craters (assault/shells/).
     loads.wait(
       import('../assault/shells').then(
-        ({ createShells }) => (s.shells = createShells(world, s.audio, s.parts.tracer, s.parts.fx)),
+        ({ createShells }) =>
+          (s.shells = createShells(
+            world,
+            s.audio,
+            s.parts.tracer,
+            s.parts.fx,
+            undefined,
+            (spot, aboard) => s.crew?.burst(spot, aboard) ?? 0,
+          )),
       ),
     );
     // Its barges' engines and ramps heard (assault/barge/wake.ts).
@@ -182,6 +190,19 @@ export const play = (
       import('../assault/barge/wake').then(
         ({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)),
       ),
+    );
+    // Its first barge's leader, who sees and hears him (assault/leader/).
+    loads.wait(
+      import('../assault/leader/crew').then(
+        ({ createCrew }) => (s.crew = createCrew(world.def.assault!)),
+      ),
+    );
+    // Its storm heard: rain, wind, swell and thunder (sfx/storm/), rendered a piece at a time.
+    loads.wait(
+      import('../sfx/storm').then(({ createStorm }) => {
+        s.storm = createStorm(world, s.audio);
+        return new Promise<void>(r => stepwise(s.storm!.ahead(), r, () => !s.dead));
+      }),
     );
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
@@ -192,7 +213,8 @@ export const play = (
     songOf(key, lookMode()),
     voices ? undefined : [],
     undefined,
-    AIRS[key],
+    // No gulls nor calm surf over the landing: its storm (sfx/storm/).
+    world.def.assault ? undefined : AIRS[key],
   );
   // The night infiltration (the user, 2026-12-28): no music nor announcer over it, and its own sounds.
   const veil = world.def.fort && isAssassinationLook() ? veiled(sound) : undefined;
@@ -294,13 +316,14 @@ export const play = (
     loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
     // The marks shots leave on the world, as many as the Details option gives (options/detail.ts), and
-    // the sun's light in the air, and the map's animals.
+    // the sun's light in the air, and the map's animals and rain.
     const marked = async () => {
-      const { marks: budget, shafts, fauna: animals } = DETAIL_OF[detail()];
+      const { marks: budget, shafts, fauna: animals, rain } = DETAIL_OF[detail()];
       const [marks, , fauna] = await Promise.all([
         draw.marks(budget),
         draw.shafts(shafts),
         draw.fauna(animals),
+        draw.rain(rain),
       ]);
       tracer.marks = marks;
       tracer.stir = fauna?.stir;
@@ -310,7 +333,10 @@ export const play = (
     // Behind the loading bar too: what Auto picks there may change them.
     const undetail = onDetail(() => loads.wait(marked()));
     gauge = createGauge(canvas.getContext('webgl2')!, loads, period, on =>
-      draw.shafts(on || DETAIL_OF[detail()].shafts),
+      Promise.all([
+        draw.shafts(on || DETAIL_OF[detail()].shafts),
+        draw.rain(DETAIL_OF[on ? 'high' : detail()].rain),
+      ]),
     );
     const unshade = onShadows(level => draw.shadows(level));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
@@ -442,6 +468,8 @@ export const play = (
     guns: undefined,
     shells: undefined,
     wake: undefined,
+    crew: undefined,
+    storm: undefined,
     night: undefined,
     den,
     weak: world.weak && { spots: predictor.weak(), told: [] },
@@ -575,6 +603,7 @@ export const play = (
         return;
       }
       s.dead = true;
+      s.crew?.stop();
       cancelAnimationFrame(s.raf);
       preview.clear();
       gauge?.destroy();

@@ -138,8 +138,9 @@ export const smokeGrey = (l: number) =>
 export const depthStep = (d: number, n = 0) =>
   (Math.max(Math.ceil(Math.sqrt(d) * DEPTH_STEPS + DEPTH_WOBBLE * n), 1) / DEPTH_STEPS) ** 2;
 
-/** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
-export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
+/** The sky's bands on the map `def`: SKY_STEPS by its scenery; none under the landing's clouds (weather/glsl.ts), which have no clear gradient to cut. */
+export const skyOf = (def: Pick<WorldDef, 'scenery' | 'assault'>) =>
+  def.assault ? 0 : (SKY_STEPS[def.scenery ?? 'city'] ?? 0);
 
 /** The uniforms the bands add: the camera's forward along the ground and the picture's fineness (marks.ts). */
 export const BAND_NAMES = ['Fh', 'Fi'];
@@ -312,7 +313,7 @@ const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(
  * for the G-buffer's twin (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write
  * (BAND_WRITE).
  */
-export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar'>) => {
+export const bands = (frag: string, def: Pick<WorldDef, 'scenery' | 'altar' | 'assault'>) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_LIGHT) || !frag.includes(PIXEL_OUT)) {
     throw new Error('pixel: a scene shader without its seams');
   }

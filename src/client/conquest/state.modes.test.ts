@@ -110,7 +110,7 @@ describe('conquest modes', () => {
     ).toBeUndefined();
   });
 
-  it("keeps the draws of Landfall's other territories: the pools, never the landing", () => {
+  it("keeps the draws of Landfall's other territories: their pools", () => {
     const lesser = TERRITORIES.filter(t => t.region == 'landfall' && t.id != CAPITAL[ROLE.HUNTER]);
     expect(lesser.length).toBeGreaterThan(0);
     for (const t of lesser) {
@@ -118,6 +118,42 @@ describe('conquest modes', () => {
       const mode = attack({ ...offering(c, t.id) }, t.id).pending!.mode;
       expect(POOLS.rival as readonly string[]).toContain(mode);
     }
+  });
+
+  it('draws the landing on Landfall’s lesser lands alone, the player’s side landing (the user, 2026-12-31)', () => {
+    const drawn = (id: string, enemy: number, role: number = ROLE.MARINE) =>
+      Array.from({ length: 40 }, (_, seed) => {
+        const c = { ...begin(role, 0, seed), owners: { [id]: enemy } };
+        return attack(offering(c, id), id);
+      });
+    for (const { id, region } of TERRITORIES) {
+      const lands = region == 'landfall' && id != CAPITAL[ROLE.HUNTER];
+      for (const [role, enemy] of [
+        [ROLE.MARINE, ROLE.NINJA],
+        [ROLE.HUNTER, ROLE.MARINE],
+      ]) {
+        const got = drawn(id, enemy, role).filter(c => c.pending!.mode == 'assault');
+        expect(got.length > 0, id).toBe(lands);
+        for (const c of got) {
+          const rules = rulesOf(c)!;
+          expect(rules).toMatchObject({ mode: 'assault', map: 'landfall', landOnce: true });
+          // The hand-made beach, never a variant; team 0, the player's, lands first.
+          expect(rules.seed).toBeUndefined();
+          expect(rules.landFirst).toBeUndefined();
+        }
+      }
+    }
+    // A save keeps it there, and refuses it elsewhere.
+    const c = begin(ROLE.MARINE, 0, 1);
+    const saved = (territory: string) => {
+      const owners = { ...c.owners, [territory]: ROLE.HUNTER };
+      const pending = { territory, kind: 'attack', mode: 'assault', enemy: ROLE.HUNTER };
+      return parse(
+        JSON.parse(JSON.stringify({ ...c, owners, phase: 'fight', offered: [], pending })),
+      );
+    };
+    expect(saved('salt-flats')?.pending?.mode).toBe('assault');
+    expect(saved('antenna-row')?.pending).toBeUndefined();
   });
 
   it('plays assassination as the night infiltration of the fort (the user, 2026-12-28)', () => {

@@ -263,6 +263,18 @@ describe('the briefing', () => {
     }
   });
 
+  it('shows the frigate when the player’s side lands, the defence when the rival does (the user, 2026-12-31)', () => {
+    const p = { territory: 'salt-flats', mode: 'assault', enemy: ROLE.HUNTER } as const;
+    expect(sceneOf({ ...p, kind: 'attack' })).toBe('landing');
+    expect(sceneOf({ ...p, kind: 'counter' })).toBe('defence');
+    // Each side is told its own goal, never captures.
+    const goals = (['attack', 'counter'] as const).map(
+      kind => briefingOf(on({ ...p, kind })).objective,
+    );
+    expect(goals[0]).toContain('Land from the barges');
+    expect(goals[1]).toContain('They land from the sea');
+  });
+
   it('lists the region bonuses held, or how to earn one (the user, 2026-12-18)', () => {
     const p: Pending = { territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER };
     expect(briefingOf(on(p)).bonuses).toBe(`Region bonuses: ${PERK_WORDS.highline}.`);

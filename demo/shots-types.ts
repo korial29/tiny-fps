@@ -165,8 +165,27 @@ export type Fly = {
    * `follow`: `eye` and `at` go with it.
    */
   machine?: { move: string; at: Vec3; yaw: number; follow?: boolean };
+  /** The page's clock (s) at the picture, or at a motion's first frame: a moment of the storm (src/client/weather/strikes.ts). */
+  clock?: number;
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
+  /**
+   * The barges are the round's first (shared/assault LEAD): `landing` runs from 0 to 900, the shells falling in the sea
+   * round them (src/client/assault/approach/); absent, the usual waves.
+   */
+  first?: boolean;
+  /**
+   * The leader at the bow of the round's first barge on `lane` (CtfScene.leader, src/client/assault/leader/) at `landing`'s tick, his
+   * words begun at the tick `from`: `eye` and `at` are then in the hull's own frame, across, up and back of the bow, and go with it; the
+   * page's fighters (Config.squad) are on the slots, but `seat`, the camera's. `bursts`: [tick, side] of shells in the water.
+   */
+  leader?: {
+    faction: 'terran' | 'krigare' | 'hyoko';
+    lane: number;
+    from?: number;
+    seat?: number;
+    bursts?: [number, 1 | -1][];
+  };
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
   ride?: [number, number];
   /**

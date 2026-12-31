@@ -1,5 +1,6 @@
 // The moves pose-report plays: where each starts in the yard (yard.ts), how fast, and the keys
 // held each tick. The physics then does the move as in a match; the report reads its frames.
+import { LEADER_MOVES } from './leader';
 import { RUN_SPEED, TICK_HZ } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
@@ -803,6 +804,7 @@ export const MOVES: Record<string, Move> = {
   ...HANG_MOVES,
   ...ROOF_MOVES,
   ...CAST_MOVES,
+  ...LEADER_MOVES,
   ...GUARD_MOVES,
   ...GUARD_FALLS,
 };

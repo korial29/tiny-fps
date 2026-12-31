@@ -96,9 +96,41 @@ export default {
     // The five from above: the south two and the north three.
     roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
     roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
+    // The frigate far out at sea (the user, 2026-12-31): from the sand at a runner's eye, from the south
+    // and the north bunkers' guns, from a barge's deck in the middle lane, and close by a long lens from
+    // the sand and from the south bunker.
+    shipsand: free([-4, 2.2, 58], [-350, 12, -70], 70),
+    shipslit: free([101.6, 31.6, 36], [-350, 8, -90], 70),
+    shipslitnorth: free([101.6, 31.6, 84], [-350, 8, -90], 70),
+    shipdeck: free([-90, 2.6, 60], [-350, 12, -90], 70),
+    shipzoom: free([-4, 2.2, 58], [-350, 16, -125], 14),
+    shipzoomslit: free([101.6, 31.6, 36], [-350, 14, -125], 12),
     // The defenders' banners on the bunkers (the user, 2026-12-23), each view in round one (blue holds)
     // and, under its name and '2', in round two (red does).
     ...banners(''),
+    // The storm (the user, 2026-12-31): low over the sea for the drops' rings, from a standing eye at the
+    // water's edge, from a swimmer's eye at the water's level, from inside a bunker through its slit, and the wet
+    // sand at one's feet.
+    rings: free([-30, 1.5, 60], [-36, 0, 62], 75),
+    surf: free([-14, 1.7, 60], [-60, 1, 72], 80),
+    swim: free([-40, 0.3, 60], [-20, 0.6, 60], 80),
+    shelter: free([105.5, 31.7, 36], [90, 30, 38], 85),
+    wetsand: free([10, 1.6, 60], [16, -0.6, 63], 75),
+    // From a barge still out at sea, the sunbeam on the bunkers; under it on the crest; and from the south bunker's
+    // slit, level, over the beach and to the north one.
+    hope: free([-70, 1.9, 60], [110, 40, 60], 70),
+    crest: free([112, 32.6, 60], [143, 38, 60], 80),
+    slitnorth: free([105.5, 31.7, 36], [92, 29, 62], 85),
+    // A strike ahead of a player who looks at the hill (slot 12: 870 m off at 134.07 s): from the sand, from the
+    // sea with the barges running in, and a motion's start for the whole of that one.
+    ahead: { ...free([-8, 2.2, 60], [100, 24, 60], 75), clock: 134.09 },
+    aheadsea: { ...free([-86, 2.8, 51], [100, 34, 60], 70), landing: 200, clock: 134.09 },
+    aheadrun: { ...free([-86, 2.8, 51], [100, 34, 60], 70), landing: 120, sail: true, clock: 133 },
+    // Out to sea from the beach as a near strike lights it, at its first stroke (weather/strikes.ts, slot 20:
+    // 520 m off at 223.52 s), just before it, and a motion's start for the whole of it.
+    strike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.54 },
+    prestrike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.4 },
+    strikerun: { ...free([-6, 2.4, 60], [-60, 10, 65], 85), clock: 222.4 },
     ...banners(2),
   },
 };

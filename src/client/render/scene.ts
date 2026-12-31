@@ -1,4 +1,5 @@
 import type { LaneState } from '../../shared/assault/lanes';
+import type { LeaderScene } from '../assault/leader/figure';
 import type { Pool } from '../../shared/infiltration/pools';
 import type { WeakState } from '../../shared/weak/state';
 import type { ServerText } from '../../shared/protocol/text';
@@ -21,6 +22,7 @@ import type { SceneryShader } from './scenery/types';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 import type { Dressing } from './detail/steps';
+import type { WeatherMaker } from '../weather/types';
 import type { Cells, SightOf } from './cells';
 import type { Targets } from './types';
 
@@ -218,11 +220,18 @@ export type Decor = {
    * Renderer.setCrowd()'s excitement and wave).
    */
   crowd?: string;
+  /**
+   * GLSL of VERT at //CROWD on a map without a crowd, which its chunk brings: the landing's sea raised by the storm's
+   * swell (weather/swell.ts), which defines CROWD and crowd() as the crowd's does.
+   */
+  swell?: string;
+  /** The map's weather, which its chunk brings: the landing's storm (weather/pass.ts), driven by render/weather.ts. */
+  weather?: WeatherMaker;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
   /**
    * The drawer of the landing's barges (assault/barge/draw.ts), which the landing's map's chunk
    * brings: each frame at the round's tick `t` (CtfScene.landing; none drawn without it) and the
-   * frame's time `now` (s), its rigid parts as `pieces` of the store.
+   * frame's time `now` (s), its rigid parts as `pieces` of the store; `holder` (CtfScene) holds the hill.
    */
   barges?: (
     def: Pick<WorldDef, 'assault'>,
@@ -234,6 +243,8 @@ export type Decor = {
     now: number,
     pieces?: Pieces,
     lanes?: readonly LaneState[],
+    holder?: number,
+    leader?: LeaderScene,
   ) => void;
   /**
    * What tells who holds the map's works (the landing's bunkers' banners, beachhead/banners.ts),

@@ -10,6 +10,7 @@ import { GORE } from './gore/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
 import { SOUND } from './sounds';
+import { STORM_IDS } from './storm/ids';
 
 /** The seconds sound `id` lasts: its longest voice, from its start late to the end of its decay. */
 export const secondsOf = (id: number, layers: Voice[][] = LAYERS): number =>
@@ -43,6 +44,10 @@ export const LOOPED: number[] = [
   SOUND.CHIEF_RING,
   SOUND.CHIEF_BLADE,
   SOUND.CHIEF_WHIRL,
+  SOUND.STORM_RAIN,
+  SOUND.STORM_ROOF,
+  SOUND.STORM_SEA,
+  SOUND.STORM_WIND,
 ];
 
 /** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
@@ -238,6 +243,7 @@ export const BANKED: number[] = [
   ...Object.values(CHIEF_IDS),
   SOUND.CAVES_ROCKFALL,
   ...Object.values(CROSSBOW_IDS),
+  ...Object.values(STORM_IDS),
 ];
 
 /**

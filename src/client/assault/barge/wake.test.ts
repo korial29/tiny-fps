@@ -46,6 +46,21 @@ describe('the barges heard', () => {
     return { plays, sets, sound };
   };
 
+  it('takes every engine down by what the leader’s words ask, and the pitch and the place of none', () => {
+    const [full, low] = [run(), run()];
+    const eye: Vec3 = [0, 2, 60];
+    for (let t = 0; t < 300; t += 5) {
+      full.sound.frame(t, eye);
+      low.sound.frame(t, eye, undefined, 0.4);
+    }
+    full.sets.flat().forEach(([v, r, at], i) => {
+      const [v1, r1, at1] = low.sets.flat()[i];
+      expect(v1).toBeCloseTo(0.4 * v, 9);
+      expect([r1, at1]).toEqual([r, at]);
+    });
+    expect(Math.max(...full.sets.flat().map(([v]) => v))).toBeGreaterThan(0);
+  });
+
   it('crashes each lane’s ramp once a wave at its bow, as it grounds', () => {
     const { plays, sets, sound } = run();
     const eye: Vec3 = [0, 2, 60];
@@ -65,7 +80,7 @@ describe('the barges heard', () => {
       expect(near).toBeLessThan(5);
     }
     // Every engine placed from its first set on: none starts centred.
-    expect(sets).toHaveLength(2 * lanes.length);
+    expect(sets).toHaveLength(3 * lanes.length);
     expect(sets.every(l => l.every(([, , at]) => at))).toBe(true);
   });
 

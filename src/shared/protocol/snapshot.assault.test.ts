@@ -2,7 +2,9 @@
 // other mode, else its round, attacking team, summit lock and bunker count, then the clocks and each
 // bunker's ticks held and fallen bit, its gunner and its gun's heat and overheat.
 import { describe, expect, it } from 'vitest';
+import { LEAD_TICKS } from '../assault';
 import { NONE } from '../assault/data';
+import { IDLE as NO_BARGE, freshLane } from '../assault/lanes';
 import { NOBODY } from '../types';
 import type { AssaultState, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';
@@ -80,6 +82,19 @@ describe('snapshot: the landing', () => {
       const back = decodeSnapshot(encodeSnapshot(frame({ assault, balls: [], doors: [0.5] })))!;
       expect(back.assault).toEqual(assault);
       expect(back.doors).toEqual([8 / 15]);
+    }
+  });
+
+  it('round-trips a lane whose barge is at sea before its start, and lanes with none', () => {
+    const first = { start: LEAD_TICKS, off: 0, was: 0 };
+    for (const t of [0, LEAD_TICKS - 1]) {
+      const assault = state({ t, lanes: [first, freshLane(), freshLane()] });
+      const back = decodeSnapshot(encodeSnapshot(frame({ assault })))!.assault!;
+      expect(back.lanes).toEqual([
+        first,
+        { start: NO_BARGE, off: 0, was: 0 },
+        { start: NO_BARGE, off: 0, was: 0 },
+      ]);
     }
   });
 

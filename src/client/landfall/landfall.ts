@@ -29,20 +29,23 @@ import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
 import { beachhead } from '../beachhead';
 import type * as Den from '../den';
+import type * as Storm from '../weather/downpour';
 
 /**
  * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'
  * `crests` at its camps (crest.ts), or on the landing's bunkers (beachhead/banners.ts); `den`, the Jarl's
- * (WorldDef.den, docs/JARL.md), a chunk of its own that his fight alone loads.
+ * (WorldDef.den, docs/JARL.md), a chunk of its own that his fight alone loads;
+ * `storm`, the landing's (weather/), another.
  */
 export default function* (
   def: WorldDef,
   crests: Crests = [[], []],
   den?: typeof Den,
+  storm?: typeof Storm,
 ): Generator<undefined, Decor, undefined> {
   // The landing's map (WorldDef.assault, docs/ASSAULT.md): its own pieces on Landfall's sand and sea.
   if (def.assault) {
-    return yield* beachhead(def, crests);
+    return yield* beachhead(def, crests, storm);
   }
   // The undergrowth apart (Decor.grass): drawn near the eye only, in no shadow map; the palms by instance (Decor.instances).
   const { brush, low, trees, ...rest } = parts(def);

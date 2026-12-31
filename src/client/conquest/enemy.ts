@@ -65,18 +65,26 @@ export const offensiveOn = (territory: string): boolean =>
   OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '') &&
   !landsAt(territory);
 
+/**
+ * Whether an attack on a rival's `territory` may draw the landing (the user, 2026-12-31): Landfall's lesser lands. Its capital
+ * keeps the Jarl's fight, and its own landing when it is defended (event()).
+ */
+export const landingOn = (territory: string): boolean =>
+  TERRITORIES.find(t => t.id == territory)?.region == 'landfall' && !landsAt(territory);
+
 /** Whether `territory` may draw assassination (data.ts NO_INFILTRATION). */
 export const infiltrationOn = (territory: string): boolean =>
   !NO_INFILTRATION.has(TERRITORIES.find(t => t.id == territory)?.region ?? '');
 
 /**
  * The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone,
- * assassination where infiltrationOn().
+ * assassination where infiltrationOn(), the landing where landingOn().
  */
 export const poolOn = <M extends Mission>(pool: readonly M[], territory: string): M[] =>
   pool.filter(
     m =>
       (m != 'offensive' || offensiveOn(territory)) &&
+      (m != 'assault' || landingOn(territory)) &&
       (m != 'assassination' || infiltrationOn(territory)),
   );
 

@@ -13,7 +13,7 @@ import {
   capitalMode,
   landsAt,
 } from './data';
-import { infiltrationOn, offensiveOn, poolOn } from './enemy';
+import { infiltrationOn, landingOn, offensiveOn, poolOn } from './enemy';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
@@ -64,7 +64,7 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
           // A capital's attack stays its one mode (data.ts capitalMode).
           (CAPITAL[p.enemy!] == p.territory
             ? p.mode == capitalMode(p.territory)
-            : RIVAL_MODES.includes(p.mode!));
+            : RIVAL_MODES.includes(p.mode!) && (p.mode != 'assault' || landingOn(p.territory)));
   }
   return (
     (MODE[p.kind!].includes(p.mode!) ||

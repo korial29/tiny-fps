@@ -2,8 +2,8 @@
 // him back: it falls by a tick a tick to 0, for an attacker with lanes free, held, short of slots
 // and at the round's end, and for a defender's both rests (the user, 2026-12-22: "stuck at 2 s").
 import { describe, expect, it } from 'vitest';
-import { RUN_TICKS, WAVE_TICKS } from '../../shared/assault';
-import { DEFEND_DOWN, DEFEND_LATE, ROUND } from '../../shared/assault/data';
+import { LEAD_TICKS, RUN_TICKS, WAVE_TICKS, roundTicks } from '../../shared/assault';
+import { DEFEND_DOWN, DEFEND_LATE } from '../../shared/assault/data';
 import { TICK_HZ } from '../../shared/constants/core';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
@@ -12,6 +12,9 @@ import { BEACHHEAD } from '../../../test/assault';
 import { join } from '../../../test/room';
 import { player, setup as fight } from '../combat/testing';
 import { createBack } from './back';
+
+/** The round's tick the first barges ground at: LEAD further out than a wave's run. */
+const GROUNDED = LEAD_TICKS + RUN_TICKS;
 
 /** `n` players, red (attacking) and blue in turn, after the round's first tick, no shell falling. */
 const setup = (n = 2) => {
@@ -81,50 +84,55 @@ const right = (seen: { s: number; t: number }[], at: number, off = 0) => {
 describe('the count of an attacker down', () => {
   it('runs from his fall to the next wave, which he boards', () => {
     const { room, reds, go, ashore, watch } = setup();
-    go(RUN_TICKS + 10);
+    go(GROUNDED + 10);
     ashore();
     go(20);
     room.harm(reds[0], 100);
     const { seen, at } = watch(reds[0]);
-    expect(at).toBe(WAVE_TICKS);
+    expect(at).toBe(2 * WAVE_TICKS);
     right(seen, at);
     // Not the 2 s the host holds his own count at.
     expect(seen[0].s).toBeGreaterThan(3);
   });
 
-  it('is right for one shot on his barge at sea, the two others empty', () => {
-    const { room, reds, go, watch } = setup();
-    go(100);
+  it.each([
+    ['at sea before the run', 100, WAVE_TICKS],
+    ['just before the run', LEAD_TICKS - 30, WAVE_TICKS],
+    ['on the run, a wave gone by', WAVE_TICKS + 30, 2 * WAVE_TICKS],
+  ])('is right for one shot on his barge %s, the two others never sent', (_, t, back) => {
+    const { a, room, reds, go, watch } = setup();
+    go(t);
+    expect(a.t).toBeLessThan(GROUNDED);
     room.harm(reds[0], 100);
     const { seen, at } = watch(reds[0]);
-    expect(at).toBe(WAVE_TICKS);
+    expect(at).toBe(back);
     right(seen, at);
   });
 
   it('is not known while every barge is held, then runs to the tick the first is freed', () => {
     const { a, room, reds, go, ashore, tick, watch, shown } = setup(26);
     const [me] = reds;
-    go(RUN_TICKS + 30);
+    go(GROUNDED + 30);
     // One rider stays in each barge; the others are off.
     const stay = a.lanes.map((_, k) => reds.find(p => a.crews[k].has(p.info.id) && p !== me)!);
     ashore(reds.filter(p => !stay.includes(p)));
     room.harm(me, 100);
     tick();
-    while (a.t < WAVE_TICKS + 60) {
+    while (a.t < 2 * WAVE_TICKS + 60) {
       tick();
       expect(shown(me).s).toBeNaN();
     }
     ashore([stay[1]]);
     go(2);
     const { seen, at } = watch(me);
-    expect(at).toBeGreaterThan(WAVE_TICKS + 60);
-    expect(at).toBeLessThan(2 * WAVE_TICKS);
+    expect(at).toBeGreaterThan(2 * WAVE_TICKS + 60);
+    expect(at).toBeLessThan(3 * WAVE_TICKS);
     right(seen, at);
   });
 
   it('counts the slots: the sixth of six dead has none in the one lane free', () => {
     const { a, room, reds, go, ashore, tick, watch, shown } = setup(24);
-    go(RUN_TICKS + 30);
+    go(GROUNDED + 30);
     const stay = [0, 1].map(k => reds.find(p => a.crews[k].has(p.info.id))!);
     const off = reds.filter(p => !stay.includes(p));
     ashore(off);
@@ -134,7 +142,7 @@ describe('the count of an attacker down', () => {
     go(2);
     expect(shown(dead[5]).s).toBeNaN();
     const { seen, at } = watch(dead[0]);
-    expect(at).toBe(WAVE_TICKS);
+    expect(at).toBe(2 * WAVE_TICKS);
     right(seen, at);
     tick();
     expect(dead[5].state.down).toBeGreaterThan(0);
@@ -142,10 +150,10 @@ describe('the count of an attacker down', () => {
 
   it('ends with the round, the next one putting him on his feet', () => {
     const { a, room, reds, go, ashore, watch, shown } = setup();
-    go(RUN_TICKS + 10);
+    go(GROUNDED + 10);
     ashore();
     go(200);
-    const end = ROUND * TICK_HZ;
+    const end = roundTicks();
     a.t = end - 100;
     a.lanes.forEach(l => Object.assign(l, { start: end - 600, off: end - 36, was: 0 }));
     room.harm(reds[0], 100);
@@ -158,7 +166,7 @@ describe('the count of an attacker down', () => {
 
   it('is right for one fallen into the void, and for one who comes in once the barges are aground', () => {
     const { a, reds, go, ashore, add, watch } = setup();
-    go(RUN_TICKS + 10);
+    go(GROUNDED + 10);
     ashore();
     const late = add();
     expect([late.info.team, late.state.down > 0]).toEqual([a.attack, true]);
@@ -166,7 +174,7 @@ describe('the count of an attacker down', () => {
     go(2);
     expect(reds[0].state.down).toBeGreaterThan(0);
     const { seen, at } = watch(late);
-    expect(at).toBe(WAVE_TICKS);
+    expect(at).toBe(2 * WAVE_TICKS);
     right(seen, at);
     expect(reds[0].state.down).toBe(0);
   });
@@ -204,7 +212,7 @@ describe('the count of a defender down', () => {
     const { a, room, blues, go, shown } = setup();
     go(20);
     a.round = 2;
-    a.t = ROUND * TICK_HZ - 100;
+    a.t = roundTicks() - 100;
     room.harm(blues[0], 100);
     go(2);
     expect(shown(blues[0]).s).toBe(Infinity);

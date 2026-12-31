@@ -98,6 +98,30 @@ const SHARED = {
     'client/render/shots.ts',
     'client/profile/data.ts',
   ],
+  // Who crosses with the landing's leader: the barges' clock and places, which the host's room and the predictor read;
+  // the mix's decibels. No drawing.
+  'client/assault/leader/crew.ts': [
+    'shared/assault/index.ts',
+    'shared/assault/barge.ts',
+    'shared/assault/lanes.ts',
+    'shared/constants/core.ts',
+    'client/sfx/audio.ts',
+  ],
+  // The leader himself: the rig, the vertices, the piece store's maths and the warm-up's steps, which every body is drawn and built
+  // with; the classes' and the weapons' kits, empty until their own chunks are in; the physics' body at rest.
+  'client/assault/leader/figure.ts': [
+    'shared/constants/core.ts',
+    'shared/physics.ts',
+    'client/classes/kit.ts',
+    'client/render/shots.ts',
+    'client/render/late/asked.ts',
+    'client/rig.ts',
+    'client/shape/ease.ts',
+    'client/shape/slices.ts',
+    'client/shape/vec.ts',
+    'client/verts.ts',
+    'client/weapons/kit.ts',
+  ],
   // The landing's bunker guns (issue #961): the guns' numbers and their list (gun.ts) and the snapshot's types, which the
   // host's room and the predictor read in the entry; the kit's hub (mesh.ts) and its glow
   // (flag/flag.ts), which the renderer draws with; the prompt's time (hud/text.ts OUT_HINT), which
@@ -135,6 +159,19 @@ const SHARED = {
     'shared/infiltration/types.ts',
     'shared/weak/data.ts',
     'client/sfx/presence/index.ts',
+    'client/sfx/sounds.ts',
+  ],
+  // The landing's leader (the user, 2026-12-31): the classes' numbers, by which his faction is told.
+  'client/voice/leader/chief.ts': ['shared/kit.ts'],
+  // The storm over the landing heard (the user, 2026-12-31): the beach's frame, which the map in the entry is laid by, and the
+  // ray up to a roof (world.ts), which the predictor shoots with; the kit's clamp; the noise, the loops' seam, the rate and the
+  // level that the entry's own sounds are made with, the mix's decibels, and the sound ids.
+  'client/sfx/storm/index.ts': [
+    'shared/beachhead/frame.ts',
+    'shared/world.ts',
+    'shared/maths/clamp.ts',
+    'client/sfx/audio.ts',
+    'client/sfx/music.ts',
     'client/sfx/sounds.ts',
   ],
   // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every

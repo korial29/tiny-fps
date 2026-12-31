@@ -52,6 +52,7 @@ is drawn and what it costs: [PERFORMANCE.md](PERFORMANCE.md#the-suns-near-shadow
 
 ## Light shafts
 
+The landing has none, but one sunbeam of its own through its storm ([the storm](ASSAULT.md#the-storm-the-user-2026-12-31)).
 Details' High shows the sun's light in the air on Landfall and Seraphfall, their generated maps with them,
 in the caves, in the command room of Tranquility's station and through its bases' portholes, never out on its airless ground (the user, 2026-12-30: not on Highline): `shafts/`, a lazy chunk behind the loading bar (`Renderer.shafts()`, `render/air.ts`). On another map (`hasShafts()`) or below
 High nothing is fetched, drawn or allocated, but while Auto times the machine: what it times is High (`auto/gauge.ts`).

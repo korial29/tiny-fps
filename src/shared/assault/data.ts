@@ -27,6 +27,14 @@ export const WAVE = 10;
 export const RUN = 6;
 
 /**
+ * Seconds the round's first barges sail before that run, from further out: 15 in all to the sand (the
+ * user, 2026-12-31: "the first landing must take longer", the chief's words and the bursts round the
+ * hull in it; the figure is the main session's). The round lasts as much longer, its clock standing
+ * meanwhile. Not a multiple of WAVE: no wave sets out as the run starts.
+ */
+export const LEAD = 9;
+
+/**
  * The slots of a barge, standing, in metres in its frame: [across, back], `across` to the right of
  * its heading, `back` behind the bow (BargeLane.to). Four runners a barge, two by two.
  */
@@ -103,10 +111,10 @@ export const HOLD_BELOW = 2;
  * Rules.timeLimit in this mode, seconds: both rounds and a second to spare. The rounds end the match
  * themselves (Assault.done), never this clock.
  */
-export const ASSAULT_TIME = ROUNDS * ROUND + 2;
+export const ASSAULT_TIME = ROUNDS * (LEAD + ROUND) + 2;
 
 /** Rules.timeLimit of a landing of one round (Rules.landOnce), a second to spare as ASSAULT_TIME. */
-export const ONLY_TIME = ONLY_ROUND + 2;
+export const ONLY_TIME = LEAD + ONLY_ROUND + 2;
 
 /** No summit taken: the round's time on the wire (AssaultState.first) and in Assault.took. */
 export const NONE = -1;
@@ -233,3 +241,6 @@ export const WIRE_BELOW = 1;
 
 /** Metres past the wire's edge a bot caught in it makes for (bot/assault/): 1 until 2026-12-22, when it stopped short of it, at the mesh's edge. */
 export const WIRE_PAST = 2;
+
+/** Seconds at most the match's first barges wait for a first person to load and to enter the game: a room where nobody plays yet is held by nobody (2026-12-31). */
+export const FIRST_WAIT = 60;

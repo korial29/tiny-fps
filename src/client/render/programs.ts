@@ -162,7 +162,7 @@ export const createPrograms = (
     const vert = has(
       (lined ? VERT.replace('\n', '\n#define OUTLINE\n') : VERT)
         .replace('//INSTANCE', d.instanced ?? '')
-        .replace('//CROWD', d.crowd ?? ''),
+        .replace('//CROWD', d.crowd ?? d.swell ?? ''),
     );
     const own = codes.get(kind)?.(FLAT_PIECES, sight);
     const frag = own

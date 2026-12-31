@@ -25,7 +25,9 @@ look and weapons: nothing copied from any game's level, characters or art.
 - A round lasts 6 minutes at most.
 - In the conquest, one round of 5 minutes (`Rules.landOnce`, `ONLY_ROUND`; the user, 2026-12-24: two
   were too long): the attackers win with the summit taken, else the defenders do, with no draw. The
-  player attacks a rival's capital and defends his own against a counter-attack. Battle and
+  player lands when his attack on a rival's lesser Landfall land draws it (`landingOn()`; the user, 2026-12-31), and defends
+  Landfall's capital against a counter-attack. Before he lands, his mentor speaks from the frigate's deck, in place of the
+  usual briefing (scene `landing`, `?conquest=landing`). Battle and
   multiplayer keep the two rounds.
 - Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest, 10 s
   after a down (`DEFEND_DOWN`; the user, 2026-12-22, 5 before), 14 s once the summit is unlocked.
@@ -119,6 +121,24 @@ plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables)
 25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
 turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
 
+**The round's first crossing is longer** (the user, 2026-12-31: "the first landing must take longer";
+the 9 s are the main session's). The barges of a round's start set out `LEAD` = 9 s further out, at the
+same pace, before the 6 s run: 15 s to the sand, rather than 6. Their lane's `start` is tick 540
+(`LEAD_TICKS`), so their run is negative until then (`runOf()`); riders walk the deck all the way. The
+round lasts `LEAD` longer (`roundTicks()`) and its clock stands meanwhile (`Assault.left()`). A later
+wave's barge runs in 6 s, and the waves stay every 10 s from the round's tick 0.
+
+**Shells fall in the sea round them** (the user, 2026-12-31: "explosions close to the boat and shakes";
+the figures are the main session's): 6 to 8 a barge from 2 s in to 1.1 s before the sand, 5 to 14 m off
+the hull, on both sides and mostly ahead: 2 or 3 at 13 m or more while the leader speaks (`SPEECH`, to
+9.5 s), which a close one would cover, then the close ones, nearer and nearer. Shown alone: they
+hurt no one, and nothing is on the wire. `src/client/assault/approach/schedule.ts` works them out from
+the lane, the round's side and the tick, so every screen has the same and a late joiner gets those left;
+a later wave's barge has none. The water (`splash.ts`: a column, a flash, mist on the wind, a ring of
+foam on the swell) is drawn by the storm's pass (`weather/pass.ts`), two draws a burst. Aboard, each
+shakes the view (`SHAKE`) and knocks the hull for 0.4 s within `DECK_SLACK` of the feet (`rock()`, in
+`barge/motion.ts`). `createApproach()` tells each burst once to its `onBurst`, for the sounds.
+
 **It waits, its ramp down, until everybody has got off** (the user, 2026-12-22; the figures are the
 main session's). The host holds a grounded barge while one living rider of its wave is on its hull or
 its ramp (`src/shared/room/barges.ts`); it backs off 1.5 s after the last one left, and 3.4 s after its
@@ -129,6 +149,15 @@ someone found no slot, the first lane freed sends its barge at once. So each lan
 own (`src/shared/assault/lanes.ts`: set out, backing off, the last one's backing off), 4 bytes a lane
 in the snapshot; where a barge is, its drawing and its sounds follow from them and the clock, for
 a late joiner too.
+
+**It comes only for someone** (the user, 2026-12-31: "the boat arrives and leaves only when characters
+respawn, otherwise nothing"). At the round's start and at each wave, as many barges set out as the
+attackers to bring ashore fill, four a barge (`sentOn()`, `src/shared/assault/lanes.ts`); none for
+nobody, and a lane no barge has sailed yet has no barge (`IDLE`). The lane free the longest goes first.
+When the dead come back does not change. Drawn, a barge sails off to sea until it is gone some 310 m
+out, and one that is due is seen coming from 9 s before its wave: the client works it out by the
+host's own rule from who is down (`src/client/play/due.ts`). Someone shot less than 9 s before a wave that no
+barge was coming for yet has his appear part of the way in.
 
 **The count of who is down** (the user, 2026-12-22: "the attackers' respawn timer is stuck at 2 s").
 The host holds an attacker's `down` at 2 s until he boards, and a defender's until his rest is over,
@@ -219,6 +248,16 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   side of each line to a runner's chest on the sand at x 50 every 10 m and in each seawall gap,
   0.6 m under it).
 
+## The frigate (the user, 2026-12-31)
+
+"Make a frigate as scenery far off in the sea": `src/client/beachhead/frigate/`, scenery alone, still, with
+no collision, light or fire. 126 m long and 41 m to its masthead, it lies at (-350, -125), its bow to the
+lanes and a little to the beach: about 380 m from the shore and 480 from the bunkers, 80 m clear of the
+southern lane's way out, off the far island's side. A pixel there is about half a metre, so nothing
+on it is thinner than 0.7 m, and its hull goes 2.6 m under the water, past a swell's trough. Its sizes,
+place and tones are in `data.ts`; the cameras are `shipsand`, `shipslit`, `shipslitnorth`, `shipdeck`,
+`shipzoom` and `shipzoomslit` of `npm run shots -- --target beachhead`.
+
 ## Shell fire
 
 - The host draws each shell's spot from the match's seed: every player sees the same shells.
@@ -260,6 +299,44 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   A whistle over others still heard is 6 or 9 dB lower, so that they do not add up, but for one
   within 10 m of the own player. The sounds
   (`sfx/shell/`) are synthesised as the other layers and banked by the chunk (`Audio.bank()`).
+
+## The storm heard (the user, 2026-12-31)
+
+`src/client/sfx/storm/`, a chunk loaded on this map alone (`play/match.ts`) in place of Landfall's calm surf, insects and gulls;
+numbers in `data.ts`.
+
+- Four loops of noise, 9, 7, 19 and 13 s: heavy rain (its hiss over 2 kHz, clear of the footsteps and the shells' whistle), its
+  drumming on a roof, the swell, a gusting wind. Five rays straight up, one a frame, say how much of a roof is over the eye: the
+  rain gives way to the drumming there, and under the water.
+- The thunder of each strike the sky shows (`src/client/weather/strikes.ts`), at its `heard` time and from its side: near ones
+  crack over their roll, far ones roll low. None before the player is in the game, none of those missed by a hidden tab.
+
+**Bursts round the first barge** (`burst.ts`): `BURSTS`, three takes of a shell in the water (boom, column, water falling back),
+and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's effects play them.
+
+## The leader's words (the user, 2026-12-31)
+
+On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' own voices, whole band, firm and raised to
+carry (the user, 2026-12-31: a first shout, thinned and pressed, "sounds filtered as in a radio message"; of three clean takes he
+chose the firm one). `scripts/drive.py` gives Kokoro's own decoder the higher pitch and the held vowels; no low cut, no press
+after it. It writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`.
+
+While his words are heard the rest makes way, `under` dB lower (-8, `chief.ts`): the bursts and knocks as they are played, the storm
+(its thunders too) and the engines by a factor, `Crew.duck(now)`, which `play/frame/feel.ts` hands to `createStorm().frame` and
+`createBargeSound().frame`. It goes down over 0.2 s and back over 0.5 s (`HUSH`) when he ends, is cut or a new round starts. The mix
+stays under the limiter's threshold, so nothing colours him but the placing.
+
+He stands at a front corner of the deck (starboard on the middle and right lanes, port on the left), off the slots and the
+way to the ramp: decoration on the client alone (`src/client/assault/leader/`), with no collision, no name and nothing on
+the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and has him speak from 1.5 s to those aboard in
+time for all of it. The match's first barges wait at sea, everyone aboard, until a first person has loaded and entered the game (`waits()`
+in `room/assault.ts`, `FIRST_WAIT`: 60 s at most); dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
+phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
+At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
+body while the match loads. `Crew.burst(spot, aboard)` makes him duck from a shell in the water.
+Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leader.mjs`).
 
 ## The bunkers and the laser machine guns
 
@@ -399,6 +476,27 @@ on the ground. A line under the score says what to do and fills with the hold.
 
 The score bar (`src/client/hud/scorebar/landing.ts`) gives each team its part, ATTACK or DEFEND,
 round the clock, and under them the way to the hill: a chip per bunker, then the summit's.
+
+## The storm (the user, 2026-12-31)
+
+"Rain and thunder, a storm, and undulation of the sea with raindrop impacts", then "a ray of sun through the clouds on the
+bunkers' side, to give a note of hope and point at the objective". Drawn only: the water, its height and every rule stay as they were.
+`src/client/weather/` is a lazy chunk that `landfall/scenery.ts` asks for on this map alone; `storm.ts` says what the map's
+Decor takes from it, `data.ts` holds every number.
+
+- **Light and sky** (`AIR`, `glsl.ts`). A grey sun, sky and haze in place of the map's (`Decor.air`), a moving overcast. No light shafts here (`hasShafts()`).
+- **The sunbeam** (`BEAM`, `beam.ts`). A gap 125 m over the hill inland, still in the world, three slanting rays to the crest between
+  the bunkers and the command post, and a warm wash on the hill's top. The rays go out as the eye comes near them. Every level of Details has it.
+- **The swell** (`SWELL`, `swell.ts`). Four crossing waves, in the sheet's vertices (`Decor.swell`, VERT's `//CROWD`) and its pixels. In the
+  lanes -0.5 to +0.16 m, under a barge's deck (0.3 m); -0.95 to +1.05 m out past them; none at the waterline, nor round an eye at the
+  water's level. The sheet has lines of its own offshore (`sheet.ts`). Its first pass writes the depth (`render/blend.ts`), or the waves behind add up at the horizon.
+- **The rain** (`DROPS`, `SPLASH`, `pass.ts`). Streaks in three boxes that repeat through the world, and splashes round the eye, two programs
+  without a stored vertex. A map of the roofs, drawn once from above, keeps both out of the bunkers and says what is wet. Details: none at Low, half at Medium.
+- **The lightning** (`strikes.ts`, `light.ts`). The clock alone tells each strike's time and distance; 60 % stand ahead of the player, 450 to
+  1,300 m off, where he looked as they fired (`placed()`, kept by id), so the thunder (`sfx/`) agrees with the picture. For the
+  photosensitive the scene gains half its ambient at most, in two soft pulses, and the screen never goes white.
+
+Shots: `npm run shots -- --target beachhead --cams sea,card,hope,rings,surf,swim,shelter,strike --pixel`, and `--target downpour` for men and barges in it.
 
 ## Bots
 

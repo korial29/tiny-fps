@@ -7,7 +7,7 @@ import { TICK_HZ } from '../constants/core';
 import { modeOf } from '../mode';
 import { MODE } from '../types';
 import type { PlayerState, Rules } from '../types';
-import { HOLD_BELOW, HOLD_H, ONLY_ROUND, ROUND, ROUNDS, RUN, SLOTS, WAVE } from './data';
+import { HOLD_BELOW, HOLD_H, LEAD, ONLY_ROUND, ROUND, ROUNDS, RUN, SLOTS, WAVE } from './data';
 import type { BargeLane, HoldZone } from './types';
 
 export const isAssault = (rules: Pick<Rules, 'mode'>): boolean => modeOf(rules.mode) === 'assault';
@@ -15,6 +15,8 @@ export const isAssault = (rules: Pick<Rules, 'mode'>): boolean => modeOf(rules.m
 /** Ticks between two waves, and of a barge's run. */
 export const WAVE_TICKS = WAVE * TICK_HZ;
 export const RUN_TICKS = RUN * TICK_HZ;
+/** The round's tick its first barges start that run at, on their way in since its tick 0 (LEAD): negative ticks into it until then. */
+export const LEAD_TICKS = LEAD * TICK_HZ;
 
 /** A body's feet inside zone `z`: within its radius sideways, at most HOLD_H over its foot, HOLD_BELOW under. */
 export const inHold = (z: HoldZone, p: Pick<PlayerState, 'x' | 'y' | 'z'>): boolean =>
@@ -77,7 +79,8 @@ export const stand = (p: PlayerState, lane: BargeLane, slot: number, ticks: numb
 };
 
 /** The ticks a round lasts at most: the only one of its match (Rules.landOnce), or one of ROUNDS. */
-export const roundTicks = (only?: boolean): number => (only ? ONLY_ROUND : ROUND) * TICK_HZ;
+export const roundTicks = (only?: boolean): number =>
+  (LEAD + (only ? ONLY_ROUND : ROUND)) * TICK_HZ;
 
 /** The rounds of a match, as roundTicks()'s. */
 export const roundsOf = (only?: boolean): number => (only ? 1 : ROUNDS);

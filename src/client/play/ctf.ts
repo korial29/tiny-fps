@@ -7,6 +7,7 @@ import { extractAt } from '../vip/state';
 import { platesOf, vestsOf } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { flagDraws } from '../flag/flag';
+import { dueOf } from './due';
 import { packsOf } from '../render/props';
 import type { RackSet } from '../render/props';
 
@@ -87,12 +88,14 @@ export const ctfOf = (
   pools?: readonly Pool[],
   /** Its weak spots (Match.weak). */
   weak?: WeakScene,
+  /** Each player's team: whom the landing's next barges come for (due.ts). */
+  team: (id: number) => number | undefined = () => undefined,
 ) => ({
   points,
   landing,
   pools,
   weak,
-  lanes: match.assault?.lanes,
+  lanes: match.assault && dueOf(match, team),
   // From the snapshot, so it is right after the swap, for who joins late and whoever landed first.
   holder: match.assault && 1 - match.assault.attack,
   duel: match.boss && match,

@@ -365,10 +365,18 @@ winded face is seen. He does not turn after him from there: walking round him pa
   radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
   the grass, two lights at most. His sounds are his own ("Sound" below).
   `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`; `whirl-met` from the man's place; `slam-dies`, `crescent-dies`, `whirl-dies`: put down in the middle).
-- `caves-report --from 5`, 8 seeds a class (2026-12-30): all 24 runs won, his men then at 12 hp (14 for the Hunter), since put back to the 6 the user played; the chief alone lasts 51 s for the marine, 52 for the ninja, 41 for the
-  Hunter, his men 22 to 23; 1.8, 2.6 and 2.9 deaths. Two runs of one class can be 0 and 8 deaths. The slam and the crescent take 3 hp, the whirl 2: none
-  of them kills from full health by itself. The marine is never out of ammunition, the Hunter 10 s at most in a run; the ninja is out of
-  shurikens 28 s a run, his katana in hand.
+- `caves-report --from 5`, 8 seeds a class (2026-12-31, his men at 6 hp), each time 24 runs won of 24. The time on the chief has his wait
+  before the duel (`LULL`) in it. `--leave` has the machine walk past the third weapon: the fight stands without it.
+
+  | Class  | Before it: deaths, chief | Taken: deaths, chief | Left (`--leave`): deaths, chief |
+  | ------ | ------------------------ | -------------------- | ------------------------------- |
+  | Marine | 0.6, 52 s                | 1.1, 58 s            | 0.6, 57 s                       |
+  | Ninja  | 0.1, 49 s                | 0.6, 54 s            | 0.6, 55 s                       |
+  | Hunter | 0.8, 42 s                | 0.0, 50 s            | 0.1, 50 s                       |
+
+  The slam and the crescent take 3 hp, the whirl 2: none of them kills from full health by itself. An arrow at full draw takes
+  `CHIEF.most` like any other hit; only a glory kill ends him at once.
+
 - He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
 
 ## The guards' outfit (the user, 2026-12-29)

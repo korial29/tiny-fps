@@ -15,6 +15,7 @@ import { HUNTER_LASER_HP } from '../../constants/guns';
 import { TICK_HZ } from '../../constants/core';
 import { ROLE } from '../../kit';
 import type { Room } from '../../room';
+import { FRAG } from '../../protocol/text';
 import { CUT, KEY } from '../../types';
 import type { Player } from '../shared';
 
@@ -155,7 +156,7 @@ describe('he does them once alone', () => {
     const again = alone();
     sent(again.room, again.man, again.conn);
     expect(snap(again.conn).caves!.chief).toBeDefined();
-    again.room.harm(again.chief, Infinity, again.man);
+    again.room.harm(again.chief, Infinity, again.man, FRAG.GLORY);
     sent(again.room, again.man, again.conn);
     expect(snap(again.conn).caves!.chief).toBeUndefined();
   });

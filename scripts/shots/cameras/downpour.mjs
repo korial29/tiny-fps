@@ -1,6 +1,15 @@
 // The landing under its storm with men in it (the user, 2026-12-31; src/client/weather/): does a foe still stand out
 // through the rain at 30 and 60 m, on the sand and against the cliffs, and how a barge sits in the swell (its deck: the target `riders`).
+/** Where the first rider of a first barge stands along x at the round's tick `tick` (docs/ASSAULT.md). */
+const RIDE = tick => -26 - ((900 - tick) * 13) / 60 - 2.5;
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
+const firstRide = landing => ({
+  ...free([RIDE(landing), 1.95, 59.2], [100, 22, 60], 75),
+  landing,
+  sail: true,
+  first: true,
+  ride: [1, 0],
+});
 
 export default {
   kind: 'map',
@@ -65,5 +74,26 @@ export default {
       sail: true,
       ride: [1, 0],
     },
+    // The round's first crossing under the shells that fall in the sea (src/client/assault/approach/): the middle
+    // barge's first rider's eyes on the hill, his view shaken as in the game, from just before the fourth bursts (tick
+    // 504, 10 m ahead on the left); then the whole 15 s of it (--frames 300 --fps 20). The same burst from the south
+    // barge's deck, from a bunker's slit, from the water by it and from over it.
+    shelled: firstRide(498),
+    crossing: firstRide(0),
+    shelledby: {
+      ...free([RIDE(498), 1.95, 30.8], [-104, 4, 52], 75),
+      landing: 498,
+      sail: true,
+      first: true,
+      ride: [0, 1],
+    },
+    shelledfrom: {
+      ...free([101.6, 31.6, 36], [-90, 0, 58], 30),
+      landing: 610,
+      sail: true,
+      first: true,
+    },
+    burst: { ...free([-104, 3, 76], [-104, 4.5, 52], 60), landing: 500, sail: true, first: true },
+    foamover: { ...free([-112, 13, 62], [-102, 0, 52], 60), landing: 500, sail: true, first: true },
   },
 };

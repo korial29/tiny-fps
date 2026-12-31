@@ -2,6 +2,8 @@
 // roofs, drawn once from over the landing, and the sunbeam, the rain and its splashes, blended over the finished scene.
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
+import { createSplashes } from '../assault/approach/pass';
+import { WATER_RGB } from '../assault/approach/data';
 import { drawBuffers } from '../render/attachments';
 import { linkProgram } from '../render/program';
 import type { Decor } from '../render/scene';
@@ -30,6 +32,10 @@ export const weatherOf =
   (gl, uni, target) => {
     const light = createLight({ ...def, ...air }, uni);
     const lc = air.sky[1].map((v, i) => v * DROP_RGB[i]);
+    /** The shells' bursts in the sea round the first barges, and the light on their water. */
+    const splashes = createSplashes(gl, def);
+    const wet = air.sky[1].map((v, i) => v * WATER_RGB[i]);
+    const water = [...wet];
     let budget: RainBudget | undefined;
     /** Whether the shader has yet to hear of the budget (Rd). */
     let told = false;
@@ -94,6 +100,7 @@ export const weatherOf =
         splash = linkProgram(gl, SPLASH_VERT, SPLASH_FRAG, ['m', 'E', 'T', 'Px', 'Hm', 'Lc']);
         gl.uniform1i(splash[1].Hm, UNIT);
         beam = linkProgram(gl, BEAM_VERT, BEAM_FRAG, ['m', 'E', 'T']);
+        splashes.setup(UNIT);
         vao = gl.createVertexArray();
         light.reset();
         told = false;
@@ -110,7 +117,7 @@ export const weatherOf =
         }
         light.set(now, still, yaw);
       },
-      draw(vp, eye, px, now) {
+      draw(vp, eye, px, now, sea = {}) {
         drawBuffers(gl, target.layers, false);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -122,6 +129,9 @@ export const weatherOf =
         gl.uniform3f(bu.E, eye[0], eye[1], eye[2]);
         gl.uniform1f(bu.T, now);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, BEAM.rays.length);
+        const k = 1 + 0.9 * lit(strikeAt(now), now);
+        wet.forEach((v, i) => (water[i] = v * k));
+        splashes.draw(sea, vp, eye, px, now, water);
         if (budget) {
           fall(budget, vp, eye, px, now);
         }

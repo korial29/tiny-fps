@@ -1,3 +1,4 @@
+import type { Crossing } from '../assault/approach/pass';
 import type { Vec3 } from '../mesh';
 import type { Programs } from '../render/programs';
 
@@ -17,9 +18,9 @@ export interface WeatherPass {
   light(now: number, still: boolean, yaw: number): void;
   /**
    * Blends the sunbeam and the rain over the frame, its view `vp` from `eye`, a pixel `px` radians wide; the array, the
-   * program and the blending are its own after.
+   * program and the blending are its own after. `sea`: the landing's clock, for the shells that fall in the sea.
    */
-  draw(vp: Float32Array, eye: Vec3, px: number, now: number): void;
+  draw(vp: Float32Array, eye: Vec3, px: number, now: number, sea?: Crossing): void;
 }
 
 /** What makes it (Decor.weather). */

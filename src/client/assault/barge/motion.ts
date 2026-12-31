@@ -12,6 +12,7 @@ import type { LaneState } from '../../../shared/assault/lanes';
 import type { BargeLane } from '../../../shared/assault/types';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { TAU } from '../../../shared/physics/maths';
+import { burstsOf, rock } from '../approach/schedule';
 import { back, ease, span } from '../../shape/ease';
 import {
   AWAY,
@@ -172,12 +173,14 @@ const place = (lane: BargeLane, a: number, c: number, psi: number, k: number) =>
 /**
  * The barges drawn at the round's tick `t` (fractional) with each lane's `times` (the usual waves by
  * default): on each lane the last to set out, running in, aground or on its way off, the one before
- * it on its way off, until it is gone, and the one to come. None before the round.
+ * it on its way off, until it is gone, and the one to come. None before the round. `holder` holds the
+ * hill: the shells of its round knock the first barges (approach/schedule.ts).
  */
 export const barges = (
   lanes: readonly BargeLane[],
   t: number,
   times: readonly LaneState[] = usualLanes(lanes.length, t),
+  holder?: number,
 ): BargePose[] => {
   if (!(t >= 0)) {
     return [];
@@ -192,10 +195,13 @@ export const barges = (
     /** The barge `s` s after it set out (negative: before), on its way in. */
     const inward = (s: number, start: number, nth: 0 | 2) => {
       const [roll, pitch] = swell(round, k);
+      const [knock, heave, left] = rock(burstsOf(lanes, k, nth ? undefined : times[k], holder), t);
+      const at = place(lane, -run * (1 - s / RUN) - PIVOT, 0, 0, k);
+      at.at[1] += heave;
       out.push({
-        ...place(lane, -run * (1 - s / RUN) - PIVOT, 0, 0, k),
-        pitch: pitch + TRIM,
-        roll,
+        ...at,
+        pitch: pitch * left + TRIM,
+        roll: roll * left + knock,
         ramp: UP,
         running: true,
         since: s - RUN,

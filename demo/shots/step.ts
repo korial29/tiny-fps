@@ -17,7 +17,7 @@ import { jarlSeen } from '../shots-jarl';
 import { poolsOf } from '../shots-lamps';
 import { blinkAt, weakOf } from '../shots-weak';
 import { duelOf } from '../shots-storm';
-import { bargeSpot, phaseOf } from '../../src/shared/assault';
+import { bargeSpot } from '../../src/shared/assault';
 import { SLOTS } from '../../src/shared/assault/data';
 import { CUTS } from '../../src/shared/constants/blade';
 import { eyeHeight } from '../../src/shared/physics';
@@ -28,6 +28,7 @@ import type { PlayerState } from '../../src/shared/types';
 import { ROLE } from '../../src/shared/kit';
 import { bared, heldEye } from '../shots-held';
 import { killerOf, victimShot } from '../shots-survival';
+import { shaken } from '../shots-shelled';
 import { cfg, w, h } from './config';
 import { st, id, LEECH, turning } from './state';
 import { rtsDraw } from './map';
@@ -46,13 +47,16 @@ import {
   colors,
   fauna,
 } from './scene';
-import { landingOf } from './reset';
+import { LEAD, landingOf, ticksOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
 import { amid, gloryFrame, gloryScene } from './glory';
 import { posed as fed } from './feast';
 import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
+
+/** The lanes' times on the round's first crossing (Fly.first). */
+const firstLanes = () => world.def.assault!.barges.map(() => ({ start: LEAD, off: 0, was: 0 }));
 
 export const step = (cam: Cam & Fly) => {
   st.now += 1000 * st.dt;
@@ -270,11 +274,15 @@ export const step = (cam: Cam & Fly) => {
     // Aboard a barge (Fly.ride): the eye goes with its slot, `eye` and `at` as at its round tick.
     const rode = cam.ride ? landingOf(cam) : undefined;
     const deck = rode !== undefined && world.def.assault;
-    const on = deck && bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(rode!));
+    const on = deck && bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], ticksOf(cam, rode!));
     const by =
       on && cam.landing !== undefined
         ? (() => {
-            const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
+            const was = bargeSpot(
+              deck.barges[cam.ride![0]],
+              cam.ride![1],
+              ticksOf(cam, cam.landing),
+            );
             return [on.x - was.x, on.y - was.y, on.z - was.z];
           })()
         : cam.machine?.follow
@@ -304,6 +312,10 @@ export const step = (cam: Cam & Fly) => {
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
+    if (on && cam.first) {
+      const [up, nod, lean] = shaken(world, rode!, st.dt, firstLanes(), on);
+      [eye[1], pitch, roll] = [eye[1] + up, pitch + nod, lean];
+    }
     const own = cam.scene?.own && scene?.view;
     if (own) {
       [eye, look, pitch, roll, fov] = [own.at, own.yaw, own.pitch, own.roll, 70 + own.fov];
@@ -362,7 +374,7 @@ export const step = (cam: Cam & Fly) => {
     const yaw = Math.atan2(-(lane.to[0] - lane.from[0]), -(lane.to[2] - lane.from[2]));
     squad.forEach((p, i) => {
       if (i < SLOTS.length) {
-        Object.assign(p, bargeSpot(lane, i, phaseOf(landingOf(cam)!)), { yaw, ground: true });
+        Object.assign(p, bargeSpot(lane, i, ticksOf(cam, landingOf(cam)!)), { yaw, ground: true });
       }
     });
   }
@@ -419,6 +431,9 @@ export const step = (cam: Cam & Fly) => {
           bases: [],
           flags: [],
           landing: landingOf(cam),
+          ...(cam.first && {
+            lanes: firstLanes(),
+          }),
           holder: cam.holder,
           rackSet: cam.racks,
           caves: scene?.wire ?? lands?.wire ?? (cam.duel && fought),

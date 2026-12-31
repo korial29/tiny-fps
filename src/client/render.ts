@@ -490,7 +490,7 @@ export const createRenderer = (
       ) {
         back();
       }
-      if (!S.posing && under < 1 && weather.draw(vp, eye, (2 * tan) / h, now)) {
+      if (!S.posing && under < 1 && weather.draw(vp, eye, (2 * tan) / h, now, ctf)) {
         back();
       }
       if (v.length > bodyAt || bodyPieces.length) {

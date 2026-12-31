@@ -126,6 +126,16 @@ same pace, before the 6 s run: 15 s to the sand, rather than 6. Their lane's `st
 round lasts `LEAD` longer (`roundTicks()`) and its clock stands meanwhile (`Assault.left()`). A later
 wave's barge runs in 6 s, and the waves stay every 10 s from the round's tick 0.
 
+**Shells fall in the sea round them** (the user, 2026-12-31: "explosions close to the boat and shakes";
+the figures are the main session's): 6 to 8 a barge from 2 s in to 1.2 s before the sand, 5 to 14 m off
+the hull, on both sides and mostly ahead, closer in time and place toward the shore. Shown alone: they
+hurt no one, and nothing is on the wire. `src/client/assault/approach/schedule.ts` works them out from
+the lane, the round's side and the tick, so every screen has the same and a late joiner gets those left;
+a later wave's barge has none. The water (`splash.ts`: a column, a flash, mist on the wind, a ring of
+foam on the swell) is drawn by the storm's pass (`weather/pass.ts`), two draws a burst. Aboard, each
+shakes the view (`SHAKE`) and knocks the hull for 0.4 s within `DECK_SLACK` of the feet (`rock()`, in
+`barge/motion.ts`). `createApproach()` tells each burst once to its `onBurst`, for the sounds.
+
 **It waits, its ramp down, until everybody has got off** (the user, 2026-12-22; the figures are the
 main session's). The host holds a grounded barge while one living rider of its wave is on its hull or
 its ramp (`src/shared/room/barges.ts`); it backs off 1.5 s after the last one left, and 3.4 s after its

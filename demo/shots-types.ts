@@ -167,6 +167,11 @@ export type Fly = {
   clock?: number;
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
+  /**
+   * The barges are the round's first (shared/assault LEAD): `landing` runs from 0 to 900, the shells falling in the sea
+   * round them (src/client/assault/approach/); absent, the usual waves.
+   */
+  first?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
   ride?: [number, number];
   /**

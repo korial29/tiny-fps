@@ -184,6 +184,7 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
     now: number,
     pieces?: Pieces,
     times?: readonly LaneState[],
+    holder?: number,
   ) => {
     if (t === undefined || !lanes.length) {
       return;
@@ -192,7 +193,7 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
     then = now;
     const drawn = t >= last || last - t > LEAD ? t : Math.max(t, last + step * CATCH);
     last = drawn;
-    for (const p of barges(lanes, drawn, times)) {
+    for (const p of barges(lanes, drawn, times, holder)) {
       const v = [p.at[0] - eye[0], p.at[1] - eye[1], p.at[2] - eye[2]];
       // Behind the eye by more than a barge's length: not seen.
       if (v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2] < -14) {

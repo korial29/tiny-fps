@@ -9,6 +9,7 @@ import type { World } from '../../../shared/world';
 import type { Tracer } from '../../beams';
 import { clear } from '../../combat/rocket';
 import { glow } from '../../flag/flag';
+import { createApproach } from '../approach';
 import { place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Effects } from '../../play/effects';
@@ -35,6 +36,8 @@ import { createShellWatch } from './watch';
 import type { Spot } from './watch';
 
 export interface Shells {
+  /** The shells that fall in the sea round the round's first barges (assault/approach/): told, and felt aboard. */
+  crossing: ReturnType<typeof createApproach>['frame'];
   /** The landing of the last snapshot, the own player and the time (ms): heard and felt. */
   frame(a: AssaultState | undefined, me: PlayerState | undefined, now: number): void;
   /** The marks of the shells coming and the round's craters near `eye`. */
@@ -121,8 +124,11 @@ export const createShells = (
 
   const far = (s: Spot, eye: Vec3) => Math.hypot(s.x - eye[0], s.y - eye[1], s.z - eye[2]) >= FAR;
   const still: Vec3 = [0, 0, 0];
+  // The sounds of a burst in the sea and of the hull knocked are played from here.
+  const { frame: crossing } = createApproach(world, fx, () => {});
 
   return {
+    crossing,
     frame(a, me, now) {
       const { come, burst } = watch.see(a, now);
       for (const s of come) {

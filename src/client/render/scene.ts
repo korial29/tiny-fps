@@ -230,7 +230,7 @@ export type Decor = {
   /**
    * The drawer of the landing's barges (assault/barge/draw.ts), which the landing's map's chunk
    * brings: each frame at the round's tick `t` (CtfScene.landing; none drawn without it) and the
-   * frame's time `now` (s), its rigid parts as `pieces` of the store.
+   * frame's time `now` (s), its rigid parts as `pieces` of the store; `holder` (CtfScene) holds the hill.
    */
   barges?: (
     def: Pick<WorldDef, 'assault'>,
@@ -242,6 +242,7 @@ export type Decor = {
     now: number,
     pieces?: Pieces,
     lanes?: readonly LaneState[],
+    holder?: number,
   ) => void;
   /**
    * What tells who holds the map's works (the landing's bunkers' banners, beachhead/banners.ts),

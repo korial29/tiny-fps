@@ -1,5 +1,6 @@
 // A map's weather in the renderer (Decor.weather, which its chunk brings: the landing's storm, weather/): its light set
 // before each frame, its rain blended over the scene. A map without one: nothing is asked, drawn or allocated.
+import type { Crossing } from '../assault/approach/pass';
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { RainBudget } from '../weather/types';
@@ -36,8 +37,8 @@ export const createWeather = (
     rain: (budget: RainBudget | undefined) => pass?.rain(budget),
     light: (now: number, still: boolean, yaw: number) => pass?.light(now, still, yaw),
     /** Draws what is in its air; true when it left its own array and program bound. */
-    draw: (vp: Float32Array, eye: Vec3, px: number, now: number) => {
-      pass?.draw(vp, eye, px, now);
+    draw: (vp: Float32Array, eye: Vec3, px: number, now: number, sea?: Crossing) => {
+      pass?.draw(vp, eye, px, now, sea);
       return !!pass;
     },
   };

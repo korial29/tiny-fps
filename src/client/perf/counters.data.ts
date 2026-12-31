@@ -63,45 +63,50 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // on Highline, so the bots play the same. Vertices move by under 0.02 %, and hot has 1 more draw and
   // program change over its 4 frames. Likely cause, not proven: the frozen page's start moved with the
   // branch's changed chunks, as in dba40e747.
+  // The marine's laser sabre and shield (2026-12-31), every spot: the shield's bracelet is worn on every
+  // marine's left forearm whether the shield is out or not, streamed (4,104 vertices for the own first-person
+  // arm, 870 to 4,104 for another by distance) and drawn by each pass: about +73,000 vertices and +1 MB
+  // over the 4 frames, twice the bytes at highline.close. Highline's draws also move (+4, +8, -36), cause not
+  // isolated.
   pixel: {
-    'highline.base': { draws: 2904, verts: 2080716, programs: 48, bytes: 7922880, textures: 0 },
-    'highline.busy': { draws: 2444, verts: 2875338, programs: 48, bytes: 9121200, textures: 0 },
-    'highline.heavy': { draws: 2856, verts: 2520498, programs: 48, bytes: 9080880, textures: 0 },
-    'highline.close': { draws: 3604, verts: 8361132, programs: 48, bytes: 18479040, textures: 0 },
-    'tranquility.base': { draws: 1377, verts: 5129732, programs: 57, bytes: 9247712, textures: 0 },
-    'tranquility.busy': { draws: 1036, verts: 4221720, programs: 44, bytes: 10789920, textures: 0 },
-    'tranquility.heavy': { draws: 858, verts: 3630902, programs: 54, bytes: 10503152, textures: 0 },
+    'highline.base': { draws: 2904, verts: 2153940, programs: 48, bytes: 8899200, textures: 0 },
+    'highline.busy': { draws: 2448, verts: 2952906, programs: 48, bytes: 10109040, textures: 0 },
+    'highline.heavy': { draws: 2864, verts: 2599818, programs: 48, bytes: 10045680, textures: 0 },
+    'highline.close': { draws: 3568, verts: 8521932, programs: 48, bytes: 20424960, textures: 0 },
+    'tranquility.base': { draws: 1377, verts: 5202380, programs: 57, bytes: 10216352, textures: 0 },
+    'tranquility.busy': { draws: 1036, verts: 4294656, programs: 44, bytes: 11762400, textures: 0 },
+    'tranquility.heavy': { draws: 858, verts: 3703838, programs: 54, bytes: 11475632, textures: 0 },
     'tranquility.close': {
       draws: 2328,
-      verts: 12993396,
+      verts: 13067484,
       programs: 56,
-      bytes: 25497600,
+      bytes: 26485440,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1093, verts: 8303596, programs: 53, bytes: 26367856, textures: 0 },
+    'tranquility.hot': { draws: 1093, verts: 8377108, programs: 53, bytes: 27348016, textures: 0 },
     // landfall.base, .busy and .hot: the living fauna in view (src/client/fauna/, 2026-12-30): per frame, up to
     // 4 draws, 16,050 vertices and 5 program changes more.
-    'landfall.base': { draws: 1141, verts: 3340108, programs: 93, bytes: 8834768, textures: 0 },
-    'landfall.busy': { draws: 1037, verts: 4776904, programs: 89, bytes: 8829840, textures: 0 },
-    'landfall.heavy': { draws: 878, verts: 3554962, programs: 74, bytes: 9492136, textures: 0 },
-    'landfall.close': { draws: 1704, verts: 9148668, programs: 72, bytes: 19549920, textures: 0 },
+    'landfall.base': { draws: 1141, verts: 3412756, programs: 93, bytes: 9803408, textures: 0 },
+    'landfall.busy': { draws: 1037, verts: 4849840, programs: 89, bytes: 9802320, textures: 0 },
+    'landfall.heavy': { draws: 878, verts: 3627898, programs: 74, bytes: 10464616, textures: 0 },
+    'landfall.close': { draws: 1704, verts: 9222756, programs: 72, bytes: 20537760, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
-    'landfall.hot': { draws: 1179, verts: 6642690, programs: 99, bytes: 9382144, textures: 0 },
+    'landfall.hot': { draws: 1179, verts: 6716202, programs: 99, bytes: 10362304, textures: 0 },
     // landfall.hot, seraphfall.close and .hot: the bots play otherwise since the katana's guard and the
     // ninja's new pace (2026-12-27).
     // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).
-    'seraphfall.base': { draws: 1404, verts: 6806388, programs: 60, bytes: 13223040, textures: 0 },
-    'seraphfall.busy': { draws: 880, verts: 5211726, programs: 60, bytes: 10120080, textures: 0 },
-    'seraphfall.heavy': { draws: 788, verts: 4288065, programs: 60, bytes: 9729480, textures: 0 },
+    'seraphfall.base': { draws: 1404, verts: 6879324, programs: 60, bytes: 14195520, textures: 0 },
+    'seraphfall.busy': { draws: 880, verts: 5285238, programs: 60, bytes: 11100240, textures: 0 },
+    'seraphfall.heavy': { draws: 788, verts: 4360713, programs: 60, bytes: 10698120, textures: 0 },
     'seraphfall.close': {
       draws: 2160,
-      verts: 11703144,
+      verts: 11776944,
       programs: 60,
-      bytes: 23932320,
+      bytes: 24916320,
       textures: 0,
     },
-    'seraphfall.hot': { draws: 1606, verts: 7579788, programs: 60, bytes: 9220800, textures: 0 },
+    'seraphfall.hot': { draws: 1606, verts: 7652724, programs: 60, bytes: 10193280, textures: 0 },
   },
 };

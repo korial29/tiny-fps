@@ -215,4 +215,6 @@ export const GROUP =
   // CHIEF_SLAM_WIND to CHIEF_COMES: their chief's.
   '2222222222222222' +
   // CAVES_ROCKFALL: with the world.
-  '3';
+  '3' +
+  // CROSSBOW_SHOT to CROSSBOW_DRAWN: the ninja's crossbow's, with the weapons.
+  '2222222222';

@@ -117,6 +117,7 @@ export const WEAPON_NAMES: Record<string, Record<string, string>> = {
     yumi: 'Yumi bow',
     bombs: 'Bombs + smoke',
     kusarigama: 'Kusarigama',
+    crossbow: 'Repeating crossbow',
   },
   hunter: {
     blades: 'Wrist blades',

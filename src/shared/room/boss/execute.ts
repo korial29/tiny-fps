@@ -31,8 +31,13 @@ const stock = (q: PlayerState, kit: Kit): void => {
   }
   const top = (has: number | undefined, full: number) => ((has ?? -1) < 0 ? -1 : full);
   q.ammo = top(q.ammo, kit.ammo);
-  q.flak = top(q.flak, kit.flak ?? 0);
-  q.rockets = top(q.rockets, kit.rocket ?? 0);
+  if (kit.ninja) {
+    // His crossbow's bolts carried; its magazine (`rockets`) is swapped from them.
+    q.flak = top(q.flak, kit.rocket ?? 0);
+  } else {
+    q.flak = top(q.flak, kit.flak ?? 0);
+    q.rockets = top(q.rockets, kit.rocket ?? 0);
+  }
   // The Hunter's disc and cannon and the ninja's chain are no reserve: a countdown, a thing in hand.
   if (!kit.hunter) {
     q.rifle = top(q.rifle, kit.rifle);

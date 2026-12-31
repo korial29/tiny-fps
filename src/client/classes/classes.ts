@@ -42,6 +42,8 @@ import { counterOf, freeLeft, letGo, throwArm, throwOf, thrownOf } from '../ninj
 import { DRAW, bowIn, bowView } from '../ninja/view';
 import { bomb, smokeBomb } from '../ninja/bomb/model';
 import { arrow, bowSight, rested, yumi } from '../ninja/bow';
+import { crossbowMouth, crossbowWhole, heldCrossbow } from '../ninja/crossbow/held';
+import { quarrel } from '../ninja/crossbow/model';
 import { buckle } from '../ninja/buckle';
 import { kote } from '../ninja/kote';
 import { chain } from '../ninja/kusarigama/chain';
@@ -145,6 +147,8 @@ export const classes = {
     bowSight,
     buckle,
     chain,
+    crossbowMouth,
+    crossbowWhole,
     drape,
     drawHook,
     dress,
@@ -163,6 +167,7 @@ export const classes = {
     mask,
     pads,
     plumb,
+    quarrel,
     rested,
     scarf,
     shuriken,
@@ -193,6 +198,7 @@ export const classes = {
     gripArm,
     gripOf,
     guardLeft,
+    heldCrossbow,
     heldNinja,
     hookRunner,
     hookView,

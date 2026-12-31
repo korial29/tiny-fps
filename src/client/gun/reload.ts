@@ -1,4 +1,5 @@
 // The animation of the hands on the gun: reload, swap, button presses, the grip and the fingers.
+import { CROSSBOW_RELOAD } from '../../shared/crossbow/constants';
 import { FLAK_RELOAD } from '../../shared/flak/constants';
 import {
   GUN_RELOAD,
@@ -24,6 +25,7 @@ import { opening } from './flak/steps';
 import { arcing } from './paint';
 import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
+import { CROSSBOW_FORE } from '../ninja/crossbow/hold';
 import { ROCKET_FORE } from './rocket/constants';
 import {
   CELL_STEPS,
@@ -79,14 +81,18 @@ export const stepsOf = (kind: boolean | number): Steps =>
  * Hunter's harpoon or a ninja's weapon, in the gun's place but timed against HARPOON_RELOAD.
  */
 export const swapOf = (
-  p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed'>,
+  p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed' | 'crossbow'>,
   kin = false,
 ): number =>
   // The rocket launcher has no reload: its drum loads as it fires (rocket/cycle.ts).
-  p.reload && !p.rocketed
+  p.reload && (!p.rocketed || p.crossbow)
     ? 1 -
       p.reload /
-        [kin ? HARPOON_RELOAD : GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)]
+        (p.crossbow
+          ? CROSSBOW_RELOAD
+          : [kin ? HARPOON_RELOAD : GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][
+              kindOf(p)
+            ])
     : -1;
 
 /**
@@ -309,7 +315,7 @@ export const screwed = (s: number): number[] => {
 /**
  * The frame of the battery (the capsule when `rail`) of a gun whose grip is at `at` and whose axes
  * are `ax`, `k` times its size, at `s` of a swap: its foot (base) and its axes, its forward along
- * the grip (up).
+ * the grip (up). `well`: where the rifle's cell sits, or the ninja's crossbow's battery (CROSSBOW_WELL).
  */
 export const loadFrame = (
   at: Vec3,
@@ -320,6 +326,7 @@ export const loadFrame = (
   i = 0,
   tuned = 0,
   steps?: Steps,
+  well = WELL,
 ): [Vec3, Vec3[]] => {
   const [r, u, f] = ax;
   const w = kindOf(kind);
@@ -329,7 +336,7 @@ export const loadFrame = (
   }
   const rail = w == 2;
   const [c, sn] = rail ? [0, 1] : w == 3 ? UP_WELL : UP_GRIP;
-  const [fo, up, xo = 0, back = 0, side = 0] = rail ? SLOTS[i] : w == 3 ? WELL : SEAT;
+  const [fo, up, xo = 0, back = 0, side = 0] = rail ? SLOTS[i] : w == 3 ? well : SEAT;
   const [out, screw, tumble] = swapped(s, w, steps);
   const twist = screw + tuned;
   // Forward up the grip (up), up across it: a turn about the gun's right.
@@ -381,6 +388,7 @@ export const fore = (
   [r, u, f]: Vec3[],
   kind: boolean | number = 2,
   swap = -1,
+  crossbow = false,
 ): [Vec3, Vec3, Vec3?] => {
   if (kindOf(kind) == 4) {
     // The flak shotgun's fore-end, carried as the rifle's handguard, tipping down with the barrels
@@ -389,18 +397,29 @@ export const fore = (
     return [p, d, r];
   }
   const rifle = kindOf(kind) == 3;
-  const g = rifle ? RIFLE_GRIP : kindOf(kind) == 5 ? ROCKET_FORE : FOREGRIP;
+  const g = crossbow
+    ? CROSSBOW_FORE
+    : rifle
+      ? RIFLE_GRIP
+      : kindOf(kind) == 5
+        ? ROCKET_FORE
+        : FOREGRIP;
   const p = [0, 1, 2].map(i => at[i] + r[i] * g[0] + u[i] * g[1] - f[i] * g[2]) as Vec3;
   // The rifle's handguard is carried from under it, the palm up: the thumb along it on its left,
   // the hand square across under it and the fingers up its right side.
   return rifle
-    ? [p, unit([0, 1, 2].map(i => f[i] + RIFLE_RISE * u[i]) as Vec3), r]
+    ? [p, unit([0, 1, 2].map(i => f[i] + (crossbow ? 0 : RIFLE_RISE) * u[i]) as Vec3), r]
     : [p, unit([0, 1, 2].map(i => u[i] - 0.19 * f[i]) as Vec3)];
 };
 
 /** fore() for the hand at `pos` turned by `q`, which holds the grip. */
-export const foregrip = (pos: Vec3, q: Quat, kind: boolean | number = 2, swap = -1) =>
-  fore(grip(pos, q, kind), axes(q, kind), kind, swap);
+export const foregrip = (
+  pos: Vec3,
+  q: Quat,
+  kind: boolean | number = 2,
+  swap = -1,
+  crossbow = false,
+) => fore(grip(pos, q, kind), axes(q, kind), kind, swap, crossbow);
 
 /** The rail gun's lightning left as the counters show it: 99 when full (of `max`, a load by default), 0 when spent. */
 export const charge = (rail: number, max = RAIL_MAX): number =>

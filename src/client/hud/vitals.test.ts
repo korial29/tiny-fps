@@ -158,8 +158,8 @@ describe('the vitals on the HUD', () => {
     const lit = () =>
       [...slots().children].filter(k => k.classList.contains('a')).map(k => k.textContent);
 
-    it('has a gun glyph, a katana glyph, the Hunter’s, the flak shotgun’s and the rocket launcher’s, in the same place', () => {
-      expect(glyphs()).toHaveLength(5);
+    it('has a gun glyph, a katana glyph, the Hunter’s, the flak shotgun’s, the rocket launcher’s and the crossbow’s, in the same place', () => {
+      expect(glyphs()).toHaveLength(6);
       expect(ammo().querySelector('data')).not.toBeNull();
     });
 

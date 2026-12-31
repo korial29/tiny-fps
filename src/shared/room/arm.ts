@@ -2,6 +2,7 @@
 // class, which a player keeps all match: a ball credits what fired it, whatever its owner holds when
 // it lands. No DOM, no Node API.
 import { DISK, DISK_RETURN, HARPOON, NADE, boltKind } from '../constants/guns';
+import { QUARREL } from '../crossbow/constants';
 import { flakOf } from '../flak/shells';
 import type { Kit } from '../kit';
 import { SHURIKEN, arrowKind, chainKind } from '../ninja/constants';
@@ -39,6 +40,9 @@ export const armOfBall = (b: Flying, kit?: Pick<Kit, 'hunter' | 'ninja'>): numbe
   }
   if (arrowKind(b.power)) {
     return ARM.BOW;
+  }
+  if (b.power === QUARREL) {
+    return ARM.CROSSBOW;
   }
   if (chainKind(b.power)) {
     return ARM.KUSARIGAMA;

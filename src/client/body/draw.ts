@@ -1,4 +1,4 @@
-import { kin } from './reload-view';
+import { CROSSBOW_KIND, kin } from './reload-view';
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { strainOf } from '../tesla/tremor';
@@ -403,7 +403,27 @@ export const drawOf =
         const rail = kind == 2;
         const sp = st.me ? swapOf(st.me, kin(st)) : -1;
         const on = st.since - Math.max(st.pressOf(kind), 0);
-        if (st.ninja) {
+        const bolts = st.drawn === 0 || st.drawn >= 2 ? st.me?.crossbow : kind == CROSSBOW_KIND;
+        if (st.ninja && bolts && st.me) {
+          kit.ninja.heldCrossbow(
+            out,
+            s.pos[J.HAND_R],
+            s.rot[J.HAND_R],
+            2,
+            st.me,
+            clamp(st.hold * GROW - GROW_LATE),
+            {
+              swap: sp,
+              carry: st.carried,
+              list: pieces,
+              from: {
+                id: st.me.id,
+                vel: [st.me.vx, st.me.vy, st.me.vz],
+                floor: st.me.ground ? st.me.y : st.me.y - 1,
+              },
+            },
+          );
+        } else if (st.ninja) {
           // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
           // The weapons he throws in the fist's own hold (ninja/grip.ts), the yumi in the gun's.
           const nk = sided ? 4 : kind;

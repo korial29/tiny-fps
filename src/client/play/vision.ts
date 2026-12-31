@@ -25,7 +25,7 @@ export interface VisionDeps {
  * (the user, 2026-11-23): the heartbeat and the static under a vision, the cannon's hum.
  */
 export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDeps) => {
-  /** The zoom of the harpoon's scope or the yumi's sight, 0 out to 1 in. */
+  /** The zoom of the harpoon's or the crossbow's scope or the yumi's sight, 0 out to 1 in. */
   let scope = 0;
   /** Whose zoom it is, kept while it eases out: a bunker's gun's, with no overlay, or the scope's. */
   let gun = false;
@@ -80,11 +80,13 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
     ) {
       // On a bunker's gun the right button or G zooms, for every class (the user, 2026-12-23).
       ctl.mounted = mounted && !!me && !me.down && !third;
-      // The Hunter's harpoon and the ninja's yumi (the user, 2026-12-01): the gun's slot of their own arsenal.
+      // The Hunter's harpoon and the ninja's yumi (the user, 2026-12-01): the gun's slot of their own
+      // arsenal; the ninja's crossbow (2026-12-31).
+      const crossbow = ctl.weapon === WEAPON.ROCKET && !ctl.hunter;
       ctl.canScope =
         !!me &&
         ctl.own &&
-        ctl.weapon === WEAPON.GUN &&
+        (crossbow || ctl.weapon === WEAPON.GUN) &&
         !third &&
         !driving &&
         !me.down &&
@@ -92,10 +94,10 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
         !me.wield &&
         !me.rifled &&
         !me.flaked &&
-        !me.rocketed &&
+        !!me.rocketed === crossbow &&
         !me.railed &&
         !me.fists &&
-        me.ammo >= 0;
+        ((crossbow ? me.rockets : me.ammo) ?? -1) >= 0;
       if (!ctl.canScope && !ctl.mounted) {
         ctl.scoped = false;
       }
@@ -110,7 +112,8 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
         ['', 'THERMAL', 'ALIEN SCAN'][hunterMode],
         scope > 0.5 && !gun,
         ctl.hunter && alive,
-        !ctl.hunter,
+        // The crossbow has the harpoon's crosshair, the yumi its sight's bead and ring.
+        !ctl.hunter && !me?.rocketed,
       );
       if (hunterMode != viewed && alive) {
         audio.play(SOUND.HUNTER_FLASH, undefined, -2);

@@ -1,6 +1,8 @@
 // The ninja's projectiles in flight (the user, 2026-11-30): solid, lit, casting no light, each its
-// own model along its way: the shuriken spinning flat, the arrow straight. The kusarigama's
+// own model along its way: the shuriken spinning flat, the arrow straight; the crossbow's bolt of
+// energy too, its glow and its light the tracer's (beams/). The kusarigama's
 // chain and weight are reeling()'s. The tracer draws them with the disc (Tracer.solids()).
+import { QUARREL } from '../../shared/crossbow/constants';
 import { ARROW, ARROW_FULL, HOOK, HOOKED, HOOK_FAST, SHURIKEN } from '../../shared/ninja/constants';
 import { add, aim, mix, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -20,6 +22,8 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
     const rs = r.map((v, i) => v * c - f[i] * s) as Vec3;
     const fs = f.map((v, i) => v * c + r[i] * s) as Vec3;
     place(out, kit.ninja.shuriken(1), p, [rs, u, fs], [0, 0, 0], FLYING_SHURIKEN);
+  } else if (power === QUARREL) {
+    place(out, kit.ninja.quarrel(1), p, [r, u, f], [0, 0, 0], 1);
   } else if (power >= ARROW && power <= ARROW_FULL) {
     // Its head at the ball: the shaft behind it.
     place(out, kit.ninja.arrow(1), p, [r, u, f], [0, 0, ARROW_BACK], 1);

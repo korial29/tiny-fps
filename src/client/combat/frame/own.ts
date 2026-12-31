@@ -20,6 +20,7 @@ import { CUT_HIT, FEND_DB, FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../c
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { hitPitch, pistolIn } from '../pistol';
+import { handled } from '../crossbow';
 import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
@@ -79,15 +80,20 @@ const hitsAndHands = (
   }
   const f = s.fresh(me) ? arms.handOf(me) : -1;
   if (was) {
-    loads(audio, was, me);
+    const crossbow = !!me.rocketed && s.ninja(me.id);
+    if (crossbow) {
+      handled(audio, was, me);
+    } else {
+      loads(audio, was, me);
+    }
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
     shing(was, me, undefined, f, hunter(me.id));
     // The katana's guard going up, for him alone: once as it does, nothing while it is held.
     if (guarding(me) && !guarding(was)) {
       audio.play(SOUND.KATANA_GUARD, undefined, FEND_DB.raise, rate());
     }
-    // A ninja's bombs have no battery to swap nor boot.
-    if (!(s.ninja(me.id) && bombIn(me))) {
+    // A ninja's bombs have no battery to swap nor boot; his crossbow has its own sounds (handled()).
+    if (!crossbow && !(s.ninja(me.id) && bombIn(me))) {
       reloads(was, me, undefined, f, hunter(me.id) && !me.sided, s.ninja(me.id), s.marine(me.id));
     }
   } else if (me.wield) {
@@ -134,10 +140,11 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     audio.play(SOUND.GUN);
   } else if (
     was &&
+    // The ninja's `rockets` is his crossbow's magazine, which a swap fills: his bolts are in `flak`.
     ((was.ammo >= 0 && me.ammo > was.ammo) ||
       ((was.rifle ?? -1) >= 0 && (me.rifle ?? -1) > (was.rifle ?? -1)) ||
       ((was.flak ?? -1) >= 0 && (me.flak ?? -1) > (was.flak ?? -1)) ||
-      ((was.rockets ?? -1) >= 0 && (me.rockets ?? -1) > (was.rockets ?? -1)))
+      (!ninja(me.id) && (was.rockets ?? -1) >= 0 && (me.rockets ?? -1) > (was.rockets ?? -1)))
   ) {
     audio.play(SOUND.AMMO);
   } else if (
@@ -145,7 +152,7 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     (((was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) ||
       ((was.rockets ?? -1) < 0 && (me.rockets ?? -1) >= 0))
   ) {
-    // The flak shotgun or the rocket launcher taken at its rack.
+    // The flak shotgun, the rocket launcher or the crossbow taken at its rack.
     audio.play(SOUND.GUN);
   }
 };
@@ -157,7 +164,15 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
   if (
     trigger &&
     !s.held &&
-    (me.rocketed ? me.rockets : me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
+    (me.rocketed
+      ? ninja(me.id)
+        ? me.flak
+        : me.rockets
+      : me.flaked
+        ? me.flak
+        : me.railed
+          ? me.rail
+          : me.ammo) == 0 &&
     !me.down &&
     // No click while the gun is put away for a parkour move (shared/gun/stow.ts).
     !holstered(me) &&
@@ -232,6 +247,7 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     !me.sided &&
     !me.railed &&
     !me.rifled &&
+    !me.rocketed &&
     (me.charge ?? 0) > 0 &&
     !(s.before?.charge ?? 0)
   ) {
@@ -245,7 +261,8 @@ const vitals = (s: CombatState, me: PlayerState) => {
   // The Hunter's `rail` counts down to his cannon's next shot back and `cap` holds its shots
   // (gun.ts): the shots left, nothing in reserve. The ninja's kusarigama the same.
   const own = s.hunter(me.id);
-  const recharges = own || s.ninja(me.id);
+  const ninja = s.ninja(me.id);
+  const recharges = own || ninja;
   // The Hunter's pistol in hand shows its own shots and battery (`side`, `sideMag`).
   const side = !!me.sided;
   s.hud.vitals(
@@ -256,7 +273,8 @@ const vitals = (s: CombatState, me: PlayerState) => {
     rail < 0 ? -1 : recharges ? 0 : arms.charge(rail),
     !!me.railed,
     me.rocketed
-      ? (me.tubes ?? 0)
+      ? // The crossbow's magazine is in `rockets`, the bolts carried in `flak`.
+        ((ninja ? me.rockets : me.tubes) ?? 0)
       : me.flaked
         ? // The Hunter's wrist laser fires all it carries: no magazine.
           ((own ? me.flak : me.shells) ?? 0)
@@ -280,9 +298,9 @@ const vitals = (s: CombatState, me: PlayerState) => {
     !!me.fists,
     side,
     side ? me.ammo : (me.side ?? -1),
-    me.flak ?? -1,
+    ninja ? -1 : (me.flak ?? -1),
     !!me.flaked,
-    me.rockets ?? -1,
+    (ninja ? me.flak : me.rockets) ?? -1,
     !!me.rocketed,
   );
 };

@@ -11,8 +11,10 @@ import { seedOf } from './trunk';
  * How much of the stance his hands take as he looks up or down (LOOK): a long gun goes with a look
  * well off the level, where a foe is, instead of staying down at the ready. The rest keep theirs.
  */
-export const lowering = (p: Pick<PlayerState, 'pitch' | 'railed' | 'rifled' | 'flaked'>): number =>
-  p.railed || p.rifled || p.flaked
+export const lowering = (
+  p: Pick<PlayerState, 'pitch' | 'railed' | 'rifled' | 'flaked' | 'crossbow'>,
+): number =>
+  p.railed || p.rifled || p.flaked || p.crossbow
     ? 1 - ease((Math.abs(p.pitch) - LOOK[0]) / (LOOK[1] - LOOK[0]))
     : 1;
 

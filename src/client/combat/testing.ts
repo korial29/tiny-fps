@@ -53,8 +53,8 @@ export const mk = (o: Partial<Pick<View, 'yaw' | 'cam' | 'drawn' | 'pitch'>> = {
 };
 export const VIEW = mk();
 
-/** `hunter`: which players are the Hunter (createCombat's). */
-export const setup = (hunter?: (id: number) => boolean) => {
+/** `hunter`, `ninja`: which players are of that class (createCombat's). */
+export const setup = (hunter?: (id: number) => boolean, ninja?: (id: number) => boolean) => {
   const audio = { play: vi.fn() };
   const hud = { vitals: vi.fn(), hit: vi.fn(), down: vi.fn(), banner: vi.fn() };
   const fx = {
@@ -83,6 +83,7 @@ export const setup = (hunter?: (id: number) => boolean) => {
     undefined,
     undefined,
     hunter,
+    ninja,
   );
   const ids = () => audio.play.mock.calls.map(c => c[0]);
   /** The time of the frames, ms: each one 1/60 s on. */

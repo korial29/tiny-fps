@@ -17,6 +17,7 @@ import {
 } from '../constants/guns';
 import { FLAK_LOAD, FLAK_SPEED } from '../flak/constants';
 import type { Kit } from '../kit';
+import { CROSSBOW_SPEED } from '../crossbow/constants';
 import { anchor } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
 import {
@@ -164,6 +165,15 @@ const NINJA: readonly Arm[] = [
     has: p => (p.rifle ?? -1) > 0,
     pull: a =>
       !a.ready || a.d <= NADE_R ? 0 : a.p.hp <= LOW && a.p.nades && !a.p.lob ? SPECIAL : FIRE,
+  },
+  {
+    // The crossbow: held down, its magazine (`rockets`) swapped as it empties, of the bolts in `flak`.
+    keys: BLADE | KEY.RAIL,
+    near: MELEE,
+    far: 35,
+    speed: CROSSBOW_SPEED,
+    has: p => (p.flak ?? -1) > 0,
+    pull: hold,
   },
   BOW,
 ];

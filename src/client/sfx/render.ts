@@ -1,5 +1,6 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
+import { CROSSBOW_IDS } from './crossbow/ids';
 import { powerUp } from './boot/render';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
@@ -236,6 +237,7 @@ export const BANKED: number[] = [
   SOUND.HALBERD_OFF,
   ...Object.values(CHIEF_IDS),
   SOUND.CAVES_ROCKFALL,
+  ...Object.values(CROSSBOW_IDS),
 ];
 
 /**

@@ -59,6 +59,7 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
       `The katana parries ${Math.round(PARRY * 100)} % of frontal shots`,
       'Shuriken, a yumi bow, a chain sickle that hooks',
       'Explosive bombs and smoke bombs',
+      'Repeating crossbow: 4 HP a bolt, 6 a magazine',
     ],
     cons: ['None of the marine’s guns', 'No fists', 'Drawing the bow slows him'],
   },

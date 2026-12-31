@@ -67,7 +67,8 @@ export const WHEEL_MS = 250;
  * The weapon chosen. The values are the wire's and the HUD's, not the keys' order: SLOTS has that.
  * SIDE is the Hunter's pistol or the ninja's shuriken, which KEY.FISTS asks for on the wire (neither
  * has fists). FLAK is the marine's flak shotgun, which KEY.RAIL with KEY.RIFLE asks for (the user,
- * 2026-12-01), and the Hunter's wrist laser. ROCKET is the rocket launcher, which KEY.BLADE with KEY.RAIL asks for.
+ * 2026-12-01), and the Hunter's wrist laser. ROCKET is the rocket launcher or the
+ * ninja's crossbow (the user, 2026-12-31), which KEY.BLADE with KEY.RAIL asks for.
  */
 export const WEAPON = {
   GUN: 0,
@@ -85,8 +86,8 @@ export const WEAPON = {
  * (laser) rifle, Tesla (rail) gun (the user, 2026-11-24), and the flak shotgun on 6 (the user,
  * 2026-12-01), the rocket launcher on 7. A class with its own arsenal (OWN_SLOTS): the Hunter's wrist blades, pistol, wrist laser,
  * shoulder cannon, disc, harpoon (HUNTER_SLOTS), and the ninja's
- * katana, shuriken, yumi, kusarigama, bombs (the user, 2026-11-30), each in the same field. The
- * ninja's 6 and both their 7 are empty.
+ * katana, shuriken, yumi, kusarigama, bombs (the user, 2026-11-30) and crossbow (2026-12-31), each
+ * in the same field. Their 7 is empty.
  */
 export const SLOTS: readonly number[] = [
   WEAPON.FISTS,
@@ -103,6 +104,7 @@ const OWN_SLOTS: readonly number[] = [
   WEAPON.GUN,
   WEAPON.RAIL,
   WEAPON.RIFLE,
+  WEAPON.ROCKET,
 ];
 /**
  * The Hunter's (the user, 2026-11-26: the pistol on 2): his wrist laser, in the flak shotgun's field, on 3 and
@@ -119,7 +121,7 @@ const HUNTER_SLOTS: readonly number[] = [
 ];
 /**
  * `own`: the player's class has its own arsenal (the Hunter's, the ninja's): OWN_SLOTS, no fists;
- * `hunter`: it is the Hunter's, with a sixth weapon.
+ * `hunter`: it is the Hunter's, HUNTER_SLOTS.
  */
 const slots = (own: boolean, hunter: boolean) =>
   own ? (hunter ? HUNTER_SLOTS : OWN_SLOTS) : SLOTS;
@@ -143,7 +145,7 @@ export const picked = (weapon: number, code: string, own = false, hunter = false
  * Which weapons a player has, by WEAPON: the gun (the Hunter's harpoon, the ninja's yumi), the
  * katana, the rail gun, the laser rifle, the fists (none with an own arsenal), the Hunter's pistol
  * or the ninja's shuriken, the flak shotgun (the Hunter's wrist laser, never the ninja's) and the
- * rocket launcher (never theirs); all he can have when there is no state yet.
+ * rocket launcher (the ninja's crossbow, never the Hunter's); all he can have when there is no state yet.
  */
 export const owned = (p?: PlayerState, own = false, hunter = false): boolean[] =>
   p
@@ -155,9 +157,9 @@ export const owned = (p?: PlayerState, own = false, hunter = false): boolean[] =
         !own,
         own && (p.side ?? -1) >= 0,
         (!own || hunter) && (p.flak ?? -1) >= 0,
-        !own && (p.rockets ?? -1) >= 0,
+        !hunter && (p.rockets ?? -1) >= 0,
       ]
-    : [true, true, true, true, !own, own, !own || hunter, !own];
+    : [true, true, true, true, !own, own, !own || hunter, !hunter];
 
 /**
  * Follow the spawn's weapon and switch to newly picked-up special weapons unless fists are selected.
@@ -185,16 +187,16 @@ export const chosen = (
   }
   // A weapon just found comes to hand: the katana, the rail gun, the rifle, the flak shotgun or the rocket launcher, and for
   // the Hunter, who starts with his blades alone (the user, 2026-11-26), the harpoon, the cannon, the
-  // disc or the wrist laser; for the ninja, with his katana alone, the yumi, the kusarigama, the bombs or the shuriken.
+  // disc or the wrist laser; for the ninja, with his katana alone, the yumi, the kusarigama, the bombs, the shuriken or the crossbow.
   const [a, b] = [owned(was, own, hunter), owned(now, own, hunter)];
-  const found = (own ? [0, 2, 3, 5, 6] : [1, 2, 3, 6, 7]).find(k => b[k] && !a[k]);
+  const found = (own ? [0, 2, 3, 5, 6, 7] : [1, 2, 3, 6, 7]).find(k => b[k] && !a[k]);
   return weapon === WEAPON.FISTS ? weapon : (found ?? weapon);
 };
 
 /**
  * The keys of a step with KEY.BLADE set while the katana is the choice, KEY.RAIL while the rail gun
  * is, KEY.RIFLE while the rifle is, KEY.FISTS while the fists or the Hunter's pistol are, KEY.RAIL
- * with KEY.RIFLE while the flak shotgun is, KEY.BLADE with KEY.RAIL while the rocket launcher is.
+ * with KEY.RIFLE while the flak shotgun is, KEY.BLADE with KEY.RAIL while the rocket launcher or the crossbow is.
  */
 export const withWeapon = (keys: number, weapon: number): number =>
   keys |
@@ -307,14 +309,18 @@ export const createInput = (
   /** The right button (2) and G held now: with the rocket launcher in hand SPECIAL is held with them. */
   const alt = new Set<number | string>();
   const loading = () =>
-    alt.size > 0 && !c.pilot && c.weapon === WEAPON.ROCKET && have[WEAPON.ROCKET];
+    alt.size > 0 && !c.pilot && !c.own && c.weapon === WEAPON.ROCKET && have[WEAPON.ROCKET];
   /**
    * Whether the Hunter's harpoon or the ninja's yumi (the user, 2026-12-01), both in the gun's
-   * slot of their own arsenal, is in hand and its zoom can come up; or he is on a bunker's gun
-   * (the user, 2026-12-23).
+   * slot of their own arsenal, or the ninja's crossbow (2026-12-31) is in hand and its zoom can come
+   * up; or he is on a bunker's gun (the user, 2026-12-23).
    */
   const scopeReady = () =>
-    c.mounted || (c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN);
+    c.mounted ||
+    (c.canScope &&
+      c.own &&
+      !c.pilot &&
+      (c.weapon === WEAPON.GUN || (!c.hunter && c.weapon === WEAPON.ROCKET)));
   /** Whether the right button or G holds the katana's guard up (the user, 2026-12-26); not the Hunter's blades'. */
   const warding = () =>
     alt.size > 0 &&
@@ -412,7 +418,7 @@ export const createInput = (
             now.railed ||
             now.rifled ||
             now.flaked ||
-            now.rocketed ||
+            (now.rocketed && !(c.own && c.weapon === WEAPON.ROCKET)) ||
             now.fists ||
             now.sided)) ||
         !scopeReady()
@@ -447,7 +453,7 @@ export const createInput = (
     if (c.locked() && e.button == 2) {
       alt.add(e.button);
       // The harpoon's special is its scope (the user, 2026-11-23), the yumi's its sight's zoom
-      // (2026-12-01): held, the view zooms in; the left button fires or draws.
+      // (2026-12-01), the crossbow's its scope: held, the view zooms in; the left button fires or draws.
       if (scopeReady()) {
         c.scoped = true;
         return;
@@ -510,7 +516,7 @@ export const createInput = (
       if (c.beast) {
         tail();
       } else if (scopeReady()) {
-        // G as the right button: the harpoon's scope or the yumi's zoom while it is held.
+        // G as the right button: the harpoon's or the crossbow's scope or the yumi's zoom while it is held.
         c.scoped = true;
       } else {
         second();

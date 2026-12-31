@@ -143,9 +143,9 @@ export interface Hud {
     flak?: number,
     /** The flak shotgun is in hand (slot 6), or the Hunter's wrist laser (slot 3). */
     flaked?: boolean,
-    /** The rocket launcher's rockets carried, those in its barrels included (-1 none); `loaded` is the barrels loaded when `rocketed`. */
+    /** The rocket launcher's rockets carried, those in its barrels included (-1 none); `loaded` is the barrels loaded when `rocketed`. The ninja's: his crossbow's bolts and magazine. */
     rockets?: number,
-    /** The rocket launcher is in hand (slot 7). */
+    /** The rocket launcher is in hand (slot 7), or the ninja's crossbow (slot 6). */
     rocketed?: boolean,
   ): void;
   /** The health the own player's class has at most (Kit.hp): as many pips. */

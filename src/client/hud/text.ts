@@ -297,6 +297,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
         'kusarigama: hold to whirl the sickle round you; G or right click hooks an enemy onto it, or a wall to fly to',
       ],
       ['5', 'bombs: they explode on impact, hold to throw further; G throws a smoke bomb'],
+      ['6', 'repeating crossbow: hold to shoot; hold G or right click to zoom through its scope'],
     ],
   ],
   [

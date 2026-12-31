@@ -373,6 +373,12 @@ export interface PlayerState {
   loading?: number;
   /** The rocket launcher is in hand. Absent reads false. */
   rocketed?: boolean;
+  /**
+   * The fields of the launcher above are the ninja's crossbow's (crossbow/constants.ts). The
+   * client's drawing sets it from the class (client/ninja/crossbow/marked.ts); the simulation reads
+   * the kit. Not on the wire. Absent reads false.
+   */
+  crossbow?: boolean;
   /** Standing inside the circle of a rocket rack as of the last step. Absent reads false. */
   inRocket?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */

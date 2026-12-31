@@ -122,8 +122,13 @@ describe('the weapon choice', () => {
     expect(owned(player({ flak: -1 }))[WEAPON.FLAK]).toBe(false);
     expect(owned(player({ flak: 24 }), true)[WEAPON.FLAK]).toBe(false);
     expect(chosen(GUN, player({ flak: -1 }), player({ flak: 24 }))).toBe(WEAPON.FLAK);
-    // The ninja's sixth key is empty: it keeps his choice.
-    expect(picked(BLADE, 'Digit6', true)).toBe(BLADE);
+    // The ninja's sixth key is his crossbow (the user, 2026-12-31), which the Hunter never has.
+    expect(picked(BLADE, 'Digit6', true)).toBe(WEAPON.ROCKET);
+    const bolts = player({ blade: true, rockets: 24 });
+    expect(owned(bolts, true)[WEAPON.ROCKET]).toBe(true);
+    expect(owned(player({ blade: true, rockets: -1 }), true)[WEAPON.ROCKET]).toBe(false);
+    expect(owned(bolts, true, true)[WEAPON.ROCKET]).toBe(false);
+    expect(chosen(BLADE, player({ blade: true, rockets: -1 }), bolts, true)).toBe(WEAPON.ROCKET);
     // The Hunter's wrist laser, in the shotgun's place, is on 3.
     const found = owned(player({ blade: true, ammo: -1, flak: 120 }), true, true);
     expect(found[WEAPON.FLAK]).toBe(true);
@@ -158,7 +163,7 @@ describe('the weapon choice', () => {
     ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5'].forEach((code, i) =>
       expect(picked(GUN, code, true), code).toBe(order[i]),
     );
-    expect(picked(RAIL, 'Digit6', true)).toBe(RAIL);
+    expect(picked(RAIL, 'Digit7', true)).toBe(RAIL);
     // On the wire: the pistol is KEY.FISTS, which he never has, and the harpoon no weapon key.
     expect(withWeapon(KEY.FIRE, SIDE)).toBe(KEY.FIRE | KEY.FISTS);
     expect(withWeapon(KEY.FIRE, GUN)).toBe(KEY.FIRE);
@@ -743,6 +748,24 @@ describe('createInput', () => {
       button('mousedown', 2);
       expect(ctl.scoped).toBe(true);
       button('mouseup', 2);
+      expect(ctl.scoped).toBe(false);
+    });
+
+    it('scopes the ninja’s crossbow the same way (2026-12-31)', () => {
+      make();
+      lock(true);
+      Object.assign(ctl, { hunter: false, own: true, canScope: true, weapon: WEAPON.ROCKET });
+      key('keydown', 'KeyG');
+      expect(ctl.scoped).toBe(true);
+      expect(ctl.take() & KEY.SPECIAL).toBe(0);
+      key('keyup', 'KeyG');
+      button('mousedown', 2);
+      expect(ctl.scoped).toBe(true);
+      button('mouseup', 2);
+      expect(ctl.scoped).toBe(false);
+      // The marine's launcher has no scope.
+      Object.assign(ctl, { own: false });
+      button('mousedown', 2);
       expect(ctl.scoped).toBe(false);
     });
 

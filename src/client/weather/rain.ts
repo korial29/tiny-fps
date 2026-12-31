@@ -49,8 +49,7 @@ vec3 x=normalize(vec3(E.z-c.z,0,c.x-E.x)+1e-5);gl_Position=m*vec4(c+(x*U.x+vec3(
 /** A crown: its two sides open and sink as thin strokes over a ring that opens on the ground. */
 export const SPLASH_FRAG = `#version 300 es
 precision highp float;in vec3 U;in float a;uniform vec3 Lc;layout(location=0)out vec4 o;
-void main(){float t=U.z,x=abs(U.x),y=U.y,h=.85*sin(min(t*1.5+.25,1.)*3.1416);
+void main(){float t=U.z,x=abs(U.x),y=U.y,h=.55*sin(min(t*1.5+.25,1.)*3.1416);
 float k=smoothstep(.12,.03,abs(x-.12-.45*t-.4*y))*step(y,h)*smoothstep(0.,.1,y);
 float r=length(U.xy*vec2(1.,3.8)-vec2(0,.25));k=max(k,.6*smoothstep(.14,.03,abs(r-.2-.7*t)));
-k*=a*.6*(1.-t*t);if(k<.01)discard;o=vec4(Lc*k,k);}`;
-
+k*=a*.48*(1.-t*t);if(k<.01)discard;o=vec4(Lc*k,k);}`;

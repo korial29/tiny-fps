@@ -1,0 +1,33 @@
+// The landing under its storm with men in it (the user, 2026-12-31; src/client/weather/): does a foe still stand out
+// through the rain at 30 and 60 m, on the sand and against the cliffs, and how a barge sits in the swell (its deck: the target `riders`).
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: {
+    map: 'landfall',
+    mode: 'assault',
+    squad: [
+      [36, 0, 57, 1, 90],
+      [39, 0, 63, 0, 90, 1],
+      [66, 0, 56, 1, 90],
+      [68, 0, 61, 1, 90, 2],
+      [67, 0, 66, 0, 90, 3],
+    ],
+  },
+  cams: {
+    // Up the beach from a runner's eye: men 30 and 60 m off, before the seawall.
+    foes: free([6, 3.2, 60], [66, 3.5, 60], 60),
+    // The 60 m ones alone, as down a rifle's sight.
+    foesfar: free([6, 3.2, 60], [66, 3.6, 60], 18),
+    // The beach from a bunker's slit: them from over it.
+    foesdown: free([101.6, 31.6, 36], [60, 3, 60], 50),
+    // The sea from high off the beach, the barges running in through it, and a barge's side from close.
+    offing: { ...free([-150, 9, 30], [-60, 0, 62], 60), landing: 150 },
+    hull: { ...free([-60, 2.2, 50], [-53, 0.6, 60], 65), landing: 250 },
+    // Motion (--frames): over the stern of the middle lane's barge, down on its deck, and its first rider's own
+    // eyes on the hill, both carried with it as it runs in from 150 ticks, the bow at x -71.5 then.
+    aboard: { ...free([-80.5, 4.2, 62], [-73, 0.4, 60], 70), landing: 150, sail: true, ride: [1, 0] },
+    inbound: { ...free([-74, 1.95, 59.2], [100, 22, 60], 75), landing: 150, sail: true, ride: [1, 0] },
+  },
+};

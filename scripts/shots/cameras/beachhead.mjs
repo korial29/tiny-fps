@@ -107,6 +107,11 @@ export default {
     swim: free([-40, 0.3, 60], [-20, 0.6, 60], 80),
     shelter: free([105.5, 31.7, 36], [90, 30, 38], 85),
     wetsand: free([10, 1.6, 60], [16, -0.6, 63], 75),
+    // From a barge still out at sea, the sunbeam on the bunkers; under it on the crest; and from the south bunker's
+    // slit, level, over the beach and to the north one.
+    hope: free([-70, 1.9, 60], [110, 40, 60], 70),
+    crest: free([112, 32.6, 60], [143, 38, 60], 80),
+    slitnorth: free([105.5, 31.7, 36], [92, 29, 62], 85),
     // Out to sea from the beach as a near strike lights it, at its first stroke (weather/strikes.ts, slot 20:
     // 800 m off at 223.52 s), just before it, and a motion's start for the whole of it.
     strike: { ...free([0, 3, 60], [-60, 14, 64], 85), clock: 223.54 },

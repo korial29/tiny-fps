@@ -1,17 +1,12 @@
 // The storm in the landing's own fragment shader (render/shader/frag.ts), each piece at its place there
 // (render/scenery/types.ts FragHook), beside Landfall's (landfall/glsl.ts): the overcast and its lightning,
 // the swelling sea and the drops on it, what the rain wets. Under BEACH, so in the map's program alone.
-import {
-  BEACH_HEAD,
-  BEACH_REFLECT,
-  BEACH_SPEC,
-  BEACH_SURFACE,
-  MIST,
-} from '../landfall/glsl';
+import { BEACH_HEAD, BEACH_REFLECT, BEACH_SPEC, BEACH_SURFACE, MIST } from '../landfall/glsl';
 import { SLOPE, SWASH, glf } from '../landfall/water';
 import { LIFT } from '../landfall/data';
 import { PIXEL_DEPTH, PIXEL_SEA, SEA_SHADE } from '../render/shader/pieces';
-import { BOLT, CLOUDS, RAIN, RINGS_ON_SEA, ROOFS, WET } from './data';
+import { BREATH, GAP, UP } from './beam';
+import { BEAM, BOLT, CLOUDS, RAIN, RINGS_ON_SEA, ROOFS, WET } from './data';
 import { SWELL_GLSL } from './swell';
 
 const pair = (v: readonly number[]) => v.map(glf).join(',');
@@ -56,12 +51,14 @@ s+=${vec(BOLT.rgb)}*Lh.x*(v+.1*exp(-x/22.))*smoothstep(${glf(BOLT.top)},${glf(BO
 
 /**
  * The overcast in K0(): a low layer seen from under, torn into darker and paler rolls, that thins to the haze at the
- * horizon, where showers hang; a strike lights it from inside, most round where it stands.
+ * horizon, where showers hang; its one gap, over the bunkers, stands in the world (BEAM); a strike lights it from inside, most round where it stands.
  */
 const OVERCAST = `#ifdef BEACH
 {float y=max(d.y,0.);vec2 q=d.xz/(y+.17),v=vec2(${pair(WAY)})*T*${glf(CLOUDS.drift)};
 float a=fb(q*.6+v),b=fb(q*vec2(1.5,1.9)+a*2.2+v*1.7),t=.45*a+.55*b;
 vec3 cl=mix(${vec(CLOUDS.dark)},${vec(CLOUDS.pale)},smoothstep(.28,.74,t));
+if(d.y>.05){vec2 g=E.xz+d.xz/d.y*(${glf(BEAM.high)}-E.y)-vec2(${pair(GAP)});float r=length(g)/${glf(BEAM.gap)};
+if(r<2.2){r+=(fb(g*.028+vec2(T*.012,5.))-.47)*3.4+(vn(g*.11)-.5)*.35;cl+=${vec(BEAM.rim)}*smoothstep(1.9,.8,r)*(.4+t);cl=mix(cl,${vec(BEAM.sky)},smoothstep(.75,-.1,r)*.9*${BREATH});}}
 float az=atan(d.z,-d.x),sh=smoothstep(.45,.8,vn(vec2(az*3.5+T*.006,1.)))*smoothstep(.34,.02,y);
 cl=mix(cl,H[4]*(1.-.3*sh),max(exp(-y*11.),.55*sh));
 if(Lg.z>0.){float al=max(dot(normalize(d.xz+1e-5),Lg.xy),0.);cl+=${vec(CLOUDS.glow)}*Lg.z*(.14+.85*pow(al,5.)*smoothstep(.95,.05,y))*(.35+1.1*t);}
@@ -85,15 +82,15 @@ vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1
 ${PIXEL_SEA}float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07)),op=smoothstep(1.,4.,C.x);
 vec2 wq=vec2(dot(q,vec2(${pair(WAY)})),dot(q,vec2(${glf(-WAY[1])},${glf(WAY[0])})));
 float wf=vn(wq*vec2(.4,1.)-vec2(T*.5,0.))*.6+.4*vn(wq*vec2(1.3,3.1)-vec2(T*.8,3.)),wb=vn(wq*vec2(2.6,6.3)-vec2(T*.9,0.))*.6+.4*vn(wq*vec2(6.,14.));
-fo=smoothstep(.03+.06*fn,0.,d)+smoothstep(.3,.55,fn+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.55,d));
-fo+=op*(smoothstep(.0,.3,wf*(.45+.95*sH)-.34-.42*wb)*.7+.3*smoothstep(.6,.8,vn(wq*vec2(.09,.9)+vec2(-T*.05,2.*wf)))*(1.-wb));
+fo=smoothstep(.03+.06*fn,0.,d)+.7*smoothstep(.3,.6,fn-.45*wb+.17+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.55,d));
+fo+=op*(smoothstep(.0,.3,wf*(.45+.95*sH)-.29-.42*wb)*.62+.3*smoothstep(.6,.8,vn(wq*vec2(.09,.9)+vec2(-T*.05,2.*wf)))*(1.-wb));
 fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
 ${PIXEL_DEPTH}vec3 tr=exp(-SEA_TAKE*d*2.4);
 if(Z>1.5){o=vec4(tr*(1.-fr)*(1.-fo)*(1.-fz),1);return;}
 vec4 sq=W*vec4(P,1);sq.xyz=sq.xyz*.5+.5;
 ${SEA_SHADE}
 vec3 lw=e(X*max(O.y,0.)*sv+H[0]),r=reflect(-V,n);r.y=abs(r.y)+.08;r=normalize(r);
-vec3 sc=mix(SEA_NEAR,SEA_DEEP,1.-exp(-d*.3))*(.7+.9*op*sH*sH)*lw*(1.-tr.g*tr.g);
+vec3 sc=mix(SEA_NEAR,SEA_DEEP,1.-exp(-d*.3))*(.55+1.5*op*sH*sH)*lw*(1.-tr.g*tr.g);
 vec3 c=(sc*(1.-fr)+min(K1(r,0.),1.)*fr)*(1.-fo)+(fo*.72+ri.z*rk*.16)*lw;
 c=mix(c,F.rgb,fz);if(Vn>0)c=hv(c);o=vec4(c,1);return;}`;
 
@@ -105,13 +102,19 @@ if(L<-4.5)${SEA}
 
 /**
  * What the rain wets (wt, 0 to 1 by how far up a face looks; none under a roof, rf(), read near the eye): darker, and
- * with pools on the sand (pd) where its grain drowns.
+ * with pools on the sand (pd) where its grain drowns. Then the sunbeam's light (BEAM) on the open ground round its
+ * axis. Neither is on the runners (FLESH), as easy to make out as on a dry day.
  */
 const SOAKED = `${BEACH_SURFACE}#ifdef BEACH
-float wt=0.,pd=0.;{float wd=length(P-E),ot=wd<${glf(WET.shine[1])}?step(rf(P.xz+n.xz*.3)-.6,P.y):1.;
+float wt=0.,pd=0.;
+#ifndef FLESH
+{float wd=length(P-E),ot=wd<${glf(WET.shine[1])}?step(rf(P.xz+n.xz*.3)-.6,P.y):1.;
 float up=smoothstep(.3,.8,n.y);c*=mix(1.,mix(${glf(WET.side)},${glf(WET.up)},up),ot*(1.-bw));
 wt=ot*up*(1.-smoothstep(${pair(WET.shine)},wd));
-if(wt>0.){pd=smoothstep(.56,.72,vn(P.xz*.45+4.)*.75+.25*vn(P.xz*1.9))*smoothstep(.93,.99,n.y);h*=1.-.75*pd*wt;if(bs)bw=max(bw,wt*(.22+.6*pd));}}
+if(wt>0.){pd=smoothstep(.56,.72,vn(P.xz*.45+4.)*.75+.25*vn(P.xz*1.9))*smoothstep(.93,.99,n.y);h*=1.-.75*pd*wt;if(bs)bw=max(bw,wt*(.22+.6*pd));}
+float bl=smoothstep(${pair(BEAM.above)},P.y)*(1.-smoothstep(${pair(BEAM.wide)},length(cross(P-${vec(BEAM.foot)},${vec(UP)}))));
+if(bl>0.)c*=1.+bl*step(rf(P.xz+n.xz*.3)-.6,P.y)*(.65+.35*max(dot(n,${vec(UP)}),0.))*${BREATH}*${vec(BEAM.pool)};}
+#endif
 #endif
 `;
 const SHINY = `${BEACH_SPEC}#ifdef BEACH
@@ -119,7 +122,7 @@ if(!bs)R=mix(R,vec2(.3,70.),.7*wt);
 #endif
 `;
 const MIRRORED = `${BEACH_REFLECT}#ifdef BEACH
-if(bs)c=mix(c,min(k,1.)*.9,wt*pd*(.2+.6*fr));else c+=wt*min(k,1.)*(.03+.3*fr+.1*pd);
+if(bs)c=mix(c,min(k,1.)*.9,wt*pd*(.12+.6*fr));else c+=wt*min(k,1.)*(.03+.3*fr+.1*pd);
 if(pd*wt*Rd>0.)c+=rg(P.xz,.31,1.9).z*pd*wt*(1.-smoothstep(${pair(RINGS_ON_SEA.fade)},length(fwidth(P.xz))))*.1*H[4];
 #endif
 `;

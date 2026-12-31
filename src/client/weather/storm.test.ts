@@ -111,9 +111,9 @@ describe('its lightning', () => {
       expect(lit(s, s.at + 4)).toBeLessThan(0.003);
       for (let t = 0; t < 1.5; t += 0.05) {
         light.set(s.at + t, false);
-        sent.get('H')!.forEach((v, i) =>
-          expect(v).toBeLessThanOrEqual(calm[i] * (1 + FLASH.ambient) + 1e-5),
-        );
+        sent
+          .get('H')!
+          .forEach((v, i) => expect(v).toBeLessThanOrEqual(calm[i] * (1 + FLASH.ambient) + 1e-5));
       }
       light.set(s.at + 0.05, true);
       expect(sent.get('H')).toEqual(calm);

@@ -1,10 +1,12 @@
 // The storm as the renderer drives it (Decor.weather, render/weather.ts): the strikes' light (light.ts), the map of the
-// roofs, drawn once from over the landing, and the rain and its splashes, blended over the finished scene.
+// roofs, drawn once from over the landing, and the sunbeam, the rain and its splashes, blended over the finished scene.
 import type { WorldDef } from '../../shared/world';
+import type { Vec3 } from '../mesh';
 import { drawBuffers } from '../render/attachments';
 import { linkProgram } from '../render/program';
 import type { Decor } from '../render/scene';
-import { DROPS, DROP_RGB, RAIN, ROOFS, SPLASH } from './data';
+import { BEAM_FRAG, BEAM_VERT } from './beam';
+import { BEAM, DROPS, DROP_RGB, RAIN, ROOFS, SPLASH } from './data';
 import { createLight, lit } from './light';
 import { RAIN_FRAG, RAIN_VERT, SPLASH_FRAG, SPLASH_VERT } from './rain';
 import { strikeAt } from './strikes';
@@ -33,7 +35,38 @@ export const weatherOf =
     let told = false;
     let drops: ReturnType<typeof linkProgram>;
     let splash: ReturnType<typeof linkProgram>;
+    let beam: ReturnType<typeof linkProgram>;
     let vao: WebGLVertexArrayObject;
+    /** The splashes, then the drops, as much of them as `budget` has. */
+    const fall = (budget: RainBudget, vp: Float32Array, eye: Vec3, px: number, now: number) => {
+      const k = 1 + 0.9 * lit(strikeAt(now), now);
+      const [s, su] = splash;
+      gl.useProgram(s);
+      gl.uniformMatrix4fv(su.m, false, vp);
+      gl.uniform3f(su.E, eye[0], eye[1], eye[2]);
+      gl.uniform1f(su.T, now);
+      gl.uniform1f(su.Px, px);
+      gl.uniform3f(su.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(SPLASH.n * budget.splashes));
+      const [d, u] = drops;
+      gl.useProgram(d);
+      gl.uniformMatrix4fv(u.m, false, vp);
+      gl.uniform3f(u.E, eye[0], eye[1], eye[2]);
+      gl.uniform1f(u.Px, px);
+      gl.uniform3f(u.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
+      for (const { side, high, long, wide, alpha, n } of DROPS) {
+        // In doubles, within a box: the clock is hours long, a float32 of the way fallen would jitter.
+        gl.uniform3f(
+          u.Of,
+          (RAIN[0] * now) % side,
+          high + ((RAIN[1] * now) % high),
+          (RAIN[2] * now) % side,
+        );
+        gl.uniform4f(u.Bx, side, high, long, wide);
+        gl.uniform1f(u.Al, alpha);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(n * budget.drops));
+      }
+    };
     return {
       setup(map) {
         const seen = overView();
@@ -60,6 +93,7 @@ export const weatherOf =
         gl.uniform1i(drops[1].Hm, UNIT);
         splash = linkProgram(gl, SPLASH_VERT, SPLASH_FRAG, ['m', 'E', 'T', 'Px', 'Hm', 'Lc']);
         gl.uniform1i(splash[1].Hm, UNIT);
+        beam = linkProgram(gl, BEAM_VERT, BEAM_FRAG, ['m', 'E', 'T']);
         vao = gl.createVertexArray();
         light.reset();
         told = false;
@@ -77,45 +111,23 @@ export const weatherOf =
         light.set(now, still);
       },
       draw(vp, eye, px, now) {
-        if (!budget) {
-          return false;
-        }
-        const k = 1 + 0.9 * lit(strikeAt(now), now);
         drawBuffers(gl, target.layers, false);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
         gl.bindVertexArray(vao);
-        const [s, su] = splash;
-        gl.useProgram(s);
-        gl.uniformMatrix4fv(su.m, false, vp);
-        gl.uniform3f(su.E, eye[0], eye[1], eye[2]);
-        gl.uniform1f(su.T, now);
-        gl.uniform1f(su.Px, px);
-        gl.uniform3f(su.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(SPLASH.n * budget.splashes));
-        const [d, u] = drops;
-        gl.useProgram(d);
-        gl.uniformMatrix4fv(u.m, false, vp);
-        gl.uniform3f(u.E, eye[0], eye[1], eye[2]);
-        gl.uniform1f(u.Px, px);
-        gl.uniform3f(u.Lc, lc[0] * k, lc[1] * k, lc[2] * k);
-        for (const { side, high, long, wide, alpha, n } of DROPS) {
-          // In doubles, within a box: the clock is hours long, a float32 of the way fallen would jitter.
-          gl.uniform3f(
-            u.Of,
-            (RAIN[0] * now) % side,
-            high + ((RAIN[1] * now) % high),
-            (RAIN[2] * now) % side,
-          );
-          gl.uniform4f(u.Bx, side, high, long, wide);
-          gl.uniform1f(u.Al, alpha);
-          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(n * budget.drops));
+        const [b, bu] = beam;
+        gl.useProgram(b);
+        gl.uniformMatrix4fv(bu.m, false, vp);
+        gl.uniform3f(bu.E, eye[0], eye[1], eye[2]);
+        gl.uniform1f(bu.T, now);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, BEAM.rays.length);
+        if (budget) {
+          fall(budget, vp, eye, px, now);
         }
         gl.depthMask(true);
         gl.disable(gl.BLEND);
         drawBuffers(gl, target.layers, true);
-        return true;
       },
     };
   };

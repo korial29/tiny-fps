@@ -16,10 +16,10 @@ export interface WeatherPass {
   /** Sets the scene's light and sky for the time `now` (s): a strike's flash, none when `still` (a picture). */
   light(now: number, still: boolean): void;
   /**
-   * Blends the rain over the frame, its view `vp` from `eye`, a pixel `px` radians wide. False when there is none: the
-   * program in use is still the caller's.
+   * Blends the sunbeam and the rain over the frame, its view `vp` from `eye`, a pixel `px` radians wide; the array, the
+   * program and the blending are its own after.
    */
-  draw(vp: Float32Array, eye: Vec3, px: number, now: number): boolean;
+  draw(vp: Float32Array, eye: Vec3, px: number, now: number): void;
 }
 
 /** What makes it (Decor.weather). */

@@ -35,8 +35,10 @@ export const createWeather = (
       }),
     rain: async (budget: RainBudget | undefined) => pass?.rain(budget),
     light: (now: number, still: boolean) => pass?.light(now, still),
-    /** Draws the rain; true when it left its own array and program bound. */
-    draw: (vp: Float32Array, eye: Vec3, px: number, now: number) =>
-      !!pass?.draw(vp, eye, px, now),
+    /** Draws what is in its air; true when it left its own array and program bound. */
+    draw: (vp: Float32Array, eye: Vec3, px: number, now: number) => {
+      pass?.draw(vp, eye, px, now);
+      return !!pass;
+    },
   };
 };

@@ -31,12 +31,12 @@ export const SOUND_SPEED = 343;
  * the sunny map's, so a foe stands out in the shade as he did. `fog`'s last is its density a metre.
  */
 export const AIR = {
-  sun: [1.05, 1.12, 1.2] as Rgb,
+  sun: [1.5, 1.55, 1.6] as Rgb,
   sky: [
-    [0.26, 0.31, 0.37],
-    [0.42, 0.47, 0.52],
+    [0.36, 0.41, 0.47],
+    [0.49, 0.54, 0.59],
   ] as [Rgb, Rgb],
-  fog: [0.42, 0.47, 0.52, 0.0026] as [number, number, number, number],
+  fog: [0.49, 0.54, 0.59, 0.0026] as [number, number, number, number],
 };
 
 /**
@@ -47,8 +47,8 @@ export const FLASH = { far: 0.3, near: 1, ambient: 0.5, sky: 0.3 };
 
 /** The clouds: their darkest and palest, how fast they drift, and the light a strike puts in them, its hue and strength. */
 export const CLOUDS = {
-  dark: [0.15, 0.18, 0.215],
-  pale: [0.5, 0.54, 0.58],
+  dark: [0.19, 0.22, 0.26],
+  pale: [0.56, 0.6, 0.64],
   drift: 0.022,
   glow: [0.5, 0.56, 0.75],
 };
@@ -105,7 +105,7 @@ export const SHEET = { step: 3, grow: 1.06, reach: 440, rings: [620, 950, 1400] 
 /** The storm's sea: in the shallows, out deep, and what a metre of it takes (water.ts), grey-green. */
 export const SEA_RGB: [Rgb, Rgb, Rgb] = [
   [0.12, 0.2, 0.19],
-  [0.03, 0.065, 0.075],
+  [0.05, 0.095, 0.105],
   [0.75, 0.42, 0.42],
 ];
 /** The drops' rings on the sea: cells a side in metres, rounds a second, and the pixel's size (m) they fade over. */
@@ -145,3 +145,38 @@ export const DROP_RGB = [1.35, 1.42, 1.5];
  * its side and the heights it holds, metres.
  */
 export const ROOFS = { texels: 1024, at: [83, 60], side: 256, low: -12, high: 70 };
+
+// --- The sunbeam (beam.ts, glsl.ts) ---
+
+/**
+ * A break in the clouds over the bunkers (the user, 2026-12-31: "add a ray of sun through the clouds on the bunkers'
+ * side, to give a note of hope and point at the objective"), still in the world. `foot`: the crest between the two
+ * bunkers and the command post. `up`: the way to the gap, which hangs inland over the hill, `high` metres over the sea,
+ * so that it is in view from the barges and the sand; the map's sun stands over the sea instead, too high for them to
+ * see, so the light the beam lays down (`pool`) is a warm wash with no shadow of its own that would tell. Every level of Details has it.
+ */
+export const BEAM = {
+  foot: [120, 33, 60] as Rgb,
+  up: [0.4, 0.8, -0.52] as Rgb,
+  high: 125,
+  /** Each ray: metres aside of the foot (x, z), its radius, the most it covers of a pixel. */
+  rays: [
+    [0, 0, 17, 0.46],
+    [-6, 27, 6, 0.26],
+    [10, -31, 9, 0.3],
+  ],
+  rgb: [1, 0.8, 0.47] as Rgb,
+  /** How much lighter the ground it falls on is, by channel, and the metres round its axis over which that fades out. */
+  pool: [0.8, 0.56, 0.22] as Rgb,
+  wide: [15, 40],
+  /** It lies on the hill's top, over these heights, not on the sand under it. */
+  above: [12, 26],
+  /** The gap: its radius (m), the sky seen in it and its clouds' lit rim. */
+  gap: 44,
+  sky: [1.1, 0.98, 0.76] as Rgb,
+  rim: [0.3, 0.23, 0.13] as Rgb,
+  /** The rays go out as the eye comes near their axis: from, to, in radii, so that one who stands in them sees no veil. */
+  near: [1.15, 2.4],
+  /** Its slow breathing: the share it moves by, and radians a second. */
+  breath: [0.12, 0.35],
+};

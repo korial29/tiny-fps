@@ -86,6 +86,7 @@ import kazeFight from './kaze-fight.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
+import downpour from './downpour.mjs';
 import riders from './riders.mjs';
 import gun from './gun.mjs';
 import latch from './latch.mjs';
@@ -291,6 +292,8 @@ export const TARGETS = {
   },
   // The landing barge on that map at fixed round ticks (src/client/assault/barge/).
   barge,
+  // Men in its storm, and its barges in the swell (src/client/weather/).
+  downpour,
   // Its riders braced on the deck as it runs in (src/client/gait/deck.ts).
   riders,
   // The landing's bunker laser gun, manned and not (src/client/assault/gun/).

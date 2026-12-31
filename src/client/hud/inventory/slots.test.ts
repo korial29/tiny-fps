@@ -5,7 +5,8 @@ import { XP_RANKS } from '../../../shared/rank/data';
 import { MENU_SHOT } from '../lobby';
 import { ART } from './art';
 import { ICON_SIDE, PADLOCK } from './data';
-import { halve, pixelsOf, silhouette } from './draw';
+import { halve, silhouette } from './draw';
+import { pixelsOf } from './pixels';
 import { anchorOf, dollSlots } from './slots';
 
 describe("the character screen's paper doll", () => {
@@ -83,14 +84,14 @@ describe("the character screen's paper doll", () => {
         expect(rows.every(r => r.length < ICON_SIDE && (r == '' || r[0] == ' '))).toBe(true);
         const last = String.fromCharCode(96 + art[0].length / 6);
         expect([...art[1]].every(c => c == ' ' || c == '|' || (c >= 'a' && c <= last))).toBe(true);
-        expect(pixelsOf(art).flat().filter(Boolean).length).toBeGreaterThan(2000);
+        expect(pixelsOf(art, ICON_SIDE).flat().filter(Boolean).length).toBeGreaterThan(2000);
       }
     }
     expect(PADLOCK.every(r => r.length == PADLOCK[0].length)).toBe(true);
   });
 
   it('reads a pixel by its letter in the palette, a space or a cut row as empty', () => {
-    const [row] = pixelsOf(['000000ff8000', ' ab']);
+    const [row] = pixelsOf(['000000ff8000', ' ab'], ICON_SIDE);
     expect(row).toHaveLength(ICON_SIDE);
     expect(row.slice(0, 4)).toEqual([undefined, [0, 0, 0], [255, 128, 0], undefined]);
   });

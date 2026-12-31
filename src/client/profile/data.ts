@@ -136,4 +136,9 @@ export const PANEL = {
   LIT: '#e9eef3',
   /** A weapon not yet unlocked. */
   LOCKED: '#5f6c79',
+  /** Its name under its greyed icon, and the rank that gives it, in the tile's corner. */
+  LOCKED_NAME: '#8b98a5',
+  RANK: '#e8d9a8',
+  /** The icons' room in a weapon's tile, CSS pixels: the tallest is 64. */
+  ICON_H: 66,
 } as const;

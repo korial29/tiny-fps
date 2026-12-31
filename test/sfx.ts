@@ -16,6 +16,7 @@ import { CAVES_SOUNDS, cavesSamples } from '../src/client/sfx/caves/render';
 import { CHIEF_SOUNDS, chiefSamples } from '../src/client/sfx/halberd/chief/render';
 import { HALBERD_SOUNDS, halberdSamples } from '../src/client/sfx/halberd/render';
 import { MARINE_SOUNDS, marineSamples } from '../src/client/sfx/guns/bank';
+import { SABRE_SOUNDS, sabreSamples } from '../src/client/sfx/sabre/render';
 import { CROSSBOW_SOUNDS, crossbowSamples } from '../src/client/sfx/crossbow/bank';
 import { STORM } from '../src/client/sfx/storm/render';
 import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
@@ -69,9 +70,11 @@ export const samplesOf = (id: number) =>
                           ? halberdSamples(id)
                           : CHIEF_SOUNDS.includes(id)
                             ? chiefSamples(id)
-                            : CROSSBOW_SOUNDS.includes(id)
-                              ? crossbowSamples(id)
-                              : (STORM.find(([k]) => k === id)?.[1]() ?? render(id, LAYERS));
+                            : SABRE_SOUNDS.includes(id)
+                              ? sabreSamples(id)
+                              : CROSSBOW_SOUNDS.includes(id)
+                                ? crossbowSamples(id)
+                                : (STORM.find(([k]) => k === id)?.[1]() ?? render(id, LAYERS));
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

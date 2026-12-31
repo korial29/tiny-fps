@@ -14,6 +14,7 @@ import type { Decor } from '../render/scene';
 import { NEAR, RUN, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
+import { prizeLit } from './dead/prize';
 import { GREEN, SHAFTS, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
 import { createBubbles } from './dive/bubbles';
@@ -235,7 +236,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     sunlit: sunlit(),
     // The sun's two, not the crystals' in the water.
     wells: SHAFTS.slice(0, 2),
-    lamps: eggs.lit(createLights(lamps)),
+    lamps: eggs.lit(prizeLit(createLights(lamps))),
     weak: {
       ...eggs,
       pieces(...now) {

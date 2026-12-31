@@ -3,11 +3,18 @@ import { LOCK_LEAD, LOCK_TICKS } from '../../shared/constants/blade';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
+import { BITES } from '../gladius/motion/data/lock';
+import { SHIELD } from '../gladius/data';
+import { seatAxes, seatOf } from '../gladius/sword';
 import { hunterPose } from '../hunter/animation';
 import { ends } from '../katana/sword';
-import { add, mix, sub } from '../mesh';
+import { add, dot, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { measure } from '../pose/report/angles';
+import { HUMAN } from '../pose/report/data';
+import { shieldAt } from '../pose/report/gladius';
 import { JOINT as J, turn } from '../rig';
+import { along } from '../shape/vec';
 import { animate } from '../soldier/animate';
 import { hunterTrail } from '../soldier/hunter';
 import { stance } from '../soldier/stance';
@@ -62,6 +69,9 @@ const play = (roles: number[], ticks: number, rate: number[]) => {
 /** Where the foe's blade crosses that of runner `r`. */
 const bite = (r: Runner, role: number): Vec3 => {
   const { s, yaw } = stance(r);
+  if (role === ROLE.MARINE) {
+    return along(seatOf(s.pos[J.HAND_R], s.rot[J.HAND_R]), seatAxes(s.rot[J.HAND_R])[2], BITES);
+  }
   if (role !== ROLE.HUNTER) {
     const [a, b] = ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
     return mix(a, b, 0.27);
@@ -92,7 +102,10 @@ describe('a saber lock as drawn', () => {
   });
 
   it.each([
-    ['katana and katana', [ROLE.NINJA, ROLE.MARINE]],
+    ['katana and katana', [ROLE.NINJA, ROLE.NINJA]],
+    ['sabre and katana', [ROLE.MARINE, ROLE.NINJA]],
+    ['sabre and sabre', [ROLE.MARINE, ROLE.MARINE]],
+    ['sabre and Hunter', [ROLE.MARINE, ROLE.HUNTER]],
     ['katana and Hunter', [ROLE.NINJA, ROLE.HUNTER]],
     ['Hunter and Hunter', [ROLE.HUNTER, ROLE.HUNTER]],
   ])('puts the blades on each other and moves without a jump: %s', (_, roles) => {
@@ -118,6 +131,34 @@ describe('a saber lock as drawn', () => {
     };
     expect(lean(1, -1)).toBeGreaterThan(0.2);
     expect(lean(2, 1)).toBeLessThan(0.05);
+  });
+
+  describe('the marine with his sabre', () => {
+    it.each([
+      ['even', [12, 12]],
+      ['ahead', [6, 40]],
+      ['behind', [40, 6]],
+    ])(
+      'has it in his right hand alone, his shield at the fists behind the blade, %s',
+      (_, rate) => {
+        const { book } = play([ROLE.MARINE, ROLE.NINJA], 90, rate);
+        const [r, foe] = [1, 2].map(id => book.get(id)!);
+        expect(r.bout!.shield).toBeGreaterThan(0.95);
+        const { s } = stance(r);
+        const [at, out] = shieldAt(s);
+        const fists = stance(foe).s.pos[J.HAND_R];
+        const off = sub(fists, at);
+        const ahead = dot(off, out);
+        expect(ahead).toBeGreaterThan(0.04);
+        expect(ahead).toBeLessThan(0.26);
+        expect(Math.sqrt(dot(off, off) - ahead ** 2)).toBeLessThan(SHIELD.r);
+        const bad = measure(s).filter(({ joint, dof, deg }) => {
+          const [low, high] = HUMAN[joint.split('.')[0]]?.[dof] ?? [-999, 999];
+          return /wrist|forearm|elbow|shoulder/.test(joint) && (deg < low - 5 || deg > high + 5);
+        });
+        expect(bad.map(m => `${m.joint} ${m.dof} ${m.deg.toFixed(0)}`)).toEqual([]);
+      },
+    );
   });
 
   it('is over a moment after the lock: the runner is drawn where he is again', () => {

@@ -15,6 +15,7 @@ import { HUNTER_LASER_HP } from '../../constants/guns';
 import { TICK_HZ } from '../../constants/core';
 import { ROLE } from '../../kit';
 import type { Room } from '../../room';
+import { FRAG } from '../../protocol/text';
 import { CUT, KEY } from '../../types';
 import type { Player } from '../shared';
 
@@ -155,7 +156,7 @@ describe('he does them once alone', () => {
     const again = alone();
     sent(again.room, again.man, again.conn);
     expect(snap(again.conn).caves!.chief).toBeDefined();
-    again.room.harm(again.chief, Infinity, again.man);
+    again.room.harm(again.chief, Infinity, again.man, FRAG.GLORY);
     sent(again.room, again.man, again.conn);
     expect(snap(again.conn).caves!.chief).toBeUndefined();
   });
@@ -246,33 +247,36 @@ describe('the crescent', () => {
     expect(f.duel.blades).toHaveLength(0);
   });
 
-  it('goes back at him from a katana raised in time, throws him back and opens him; a guard up long since only stops it', () => {
-    const met = (fresh: boolean) => {
-      const f = starts(BLADE, { role: ROLE.NINJA }, [0, 0], [0, 8]);
-      const { room, man, chief, conn } = f;
-      const { hp } = chief.state;
-      let [stun, back, open] = [0, false, 0];
-      for (let k = 0; k < 160; k++) {
-        room.ctf.caves!.plan.next = Infinity;
-        Object.assign(man.state, {
-          ...{ blade: true, wield: true, swing: 0, guard: fresh ? GUARD_PARRY - 2 : GUARD_FULL },
-          yaw: 0,
-        });
-        act(room, man, PARRY);
-        back ||= f.duel.blades.some(b => b.back);
-        stun = Math.max(stun, chief.state.stun);
-        open = Math.max(open, room.ctf.caves!.chief.open - room.ticks);
-      }
-      const told = conn.texts.filter(m => m.t === 'fend');
-      return { lost: FULL - man.state.hp, took: hp - chief.state.hp, stun, back, open, told };
-    };
-    const parried = met(true);
-    expect(parried).toMatchObject({ lost: 0, took: CRESCENT.returned, back: true });
-    expect(parried.stun).toBeGreaterThan(0);
-    expect(parried.open).toBeGreaterThan(20);
-    expect(parried.told[0]).toMatchObject({ parry: true });
-    expect(met(false)).toMatchObject({ lost: 0, took: 0, back: false, stun: 0 });
-  });
+  it.each([ROLE.NINJA, ROLE.MARINE])(
+    'goes back at him from the blade class %i raises in time, throws him back and opens him; a guard up long since only stops it',
+    role => {
+      const met = (fresh: boolean) => {
+        const f = starts(BLADE, { role }, [0, 0], [0, 8]);
+        const { room, man, chief, conn } = f;
+        const { hp } = chief.state;
+        let [stun, back, open] = [0, false, 0];
+        for (let k = 0; k < 160; k++) {
+          room.ctf.caves!.plan.next = Infinity;
+          Object.assign(man.state, {
+            ...{ blade: true, wield: true, swing: 0, guard: fresh ? GUARD_PARRY - 2 : GUARD_FULL },
+            yaw: 0,
+          });
+          act(room, man, PARRY);
+          back ||= f.duel.blades.some(b => b.back);
+          stun = Math.max(stun, chief.state.stun);
+          open = Math.max(open, room.ctf.caves!.chief.open - room.ticks);
+        }
+        const told = conn.texts.filter(m => m.t === 'fend');
+        return { lost: FULL - man.state.hp, took: hp - chief.state.hp, stun, back, open, told };
+      };
+      const parried = met(true);
+      expect(parried).toMatchObject({ lost: 0, took: CRESCENT.returned, back: true });
+      expect(parried.stun).toBeGreaterThan(0);
+      expect(parried.open).toBeGreaterThan(20);
+      expect(parried.told[0]).toMatchObject({ parry: true });
+      expect(met(false)).toMatchObject({ lost: 0, took: 0, back: false, stun: 0 });
+    },
+  );
 });
 
 describe('the whirl', () => {

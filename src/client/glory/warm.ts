@@ -44,9 +44,16 @@ const pair = (
   ];
 };
 
+/** Whose weapon it is, but the fists. */
+const BLADED: Partial<Record<Arm, number>> = { claws: ROLE.HUNTER, katana: ROLE.NINJA };
+
 /** One kill by `role` with `arm` in hand, every WARM.step ticks of it, in both views. */
 const kill = (role: number, arm?: Arm) => {
-  const glory = createGlory(id => id === BY && role === ROLE.HUNTER);
+  const glory = createGlory(
+    id => id === BY && role === ROLE.HUNTER,
+    undefined,
+    () => arm === 'sabre',
+  );
   const eyes = createEyes(undefined, id => (id === BY ? role : ROLE.MARINE));
   const looks = new Map([
     [BY, { role }],
@@ -82,7 +89,7 @@ export const warmKills = (): (() => void)[] => [
     // The kill's seed would pick another.
     force(m.name);
     try {
-      kill(arm === 'claws' ? ROLE.HUNTER : ROLE.MARINE, arm);
+      kill(BLADED[arm] ?? ROLE.MARINE, arm);
     } finally {
       force();
     }

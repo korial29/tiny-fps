@@ -56,11 +56,13 @@ and mushrooms at times. Its spirit is taken, never its assets.
 
 The calm between two fights is part of the pace: 10 to 20 s with nothing but the cave's sounds.
 
-| Class  | First          | Second          |
-| ------ | -------------- | --------------- |
-| marine | pistol         | rifle, grenades |
-| ninja  | katana         | shuriken        |
-| hunter | blades, pistol | wrist laser     |
+| Class  | First          | Second          | Third (the plain) |
+| ------ | -------------- | --------------- | ----------------- |
+| marine | pistol         | rifle, grenades | sabre and shield  |
+| ninja  | katana         | shuriken        | yumi              |
+| hunter | blades, pistol | wrist laser     | disc              |
+
+None of them leaves the caves with him: after them he has what his rank gives (rank 2 at their end).
 
 ## Rules (`Rules.escape` on top of mode `survival`, `src/shared/caves/`)
 
@@ -314,6 +316,13 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
   gives `SUPPLY_HEAL` (3) and is back after 35 s (`BACK_IN`). Taken in the player's own step, on the host and in the
   prediction alike; `CavesState.gone` counts each one's ticks, on the wire. A death puts them all back.
   `npm run shots -- --target caves-plain --pixel` shows the places and the supplies, marines standing in for the guards.
+- **The third weapon** (the user, 2026-12-31; `Find.kind` `third`): by a guard who lies dead from the start at the plain's west edge, 2.6 m off
+  the player's way in. It is there once the chief's last man is down (`CavesWire.offered`, a bit on the wire), and nothing tells of it but its own light: a ring, a
+  shaft 5 m high and what it throws on the grass (`src/client/caves/dead/prize.ts`, `shaft.ts`, numbers in `THIRD` and `SHAFT`). Found once, it is his
+  after each death; not found, it goes with his death and is back when the men are down again. Taken in the player's own step, as every find.
+- Until it is found the chief stays at the centre and strikes only who comes within his reach, 12 s at most or till he has lost 8 health
+  (`LULL`, `lulls()` in `room/caves/chief.ts`): a stray shot does not start the duel. His bar and his specials come with the duel; the weapon stays there during it.
+  `npm run shots -- --target caves-plain --pixel --cams prize,prize-mid,prize-in,prize-ninja,prize-hunter`.
 - Meanwhile nothing hurts him. A ball goes off his blade to one side, never back, with the ring and the ball of the katana's
   parry; a blast, an arc, a cut or a fist is told as a block (`{t: 'fend'}`), with the halberd's steel. No hit marker.
 - His last man down, he comes: `bot/halberd/chief.ts`, a third faster. He follows an attack with a swing or two, or steps out of
@@ -344,7 +353,7 @@ menu tells any of it, but for his bar (below). His numbers: `CHIEF` and `KEEPS` 
 Its blade dead, the whirl turns him on `WHIRL.lands` more, slowing down, and stops him facing where the man then was (`leftTo()`, `landed()`; the user, 2026-12-31): his
 winded face is seen. He does not turn after him from there: walking round him pays.
 
-- A katana's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
+- A katana's or a sabre's fresh guard sends the crescent back at him: 4 hp, a stumble, his special broken off. A guard up for longer only stops it.
 - The ring is the Dreadnought's (`boss/dread/ring.ts`, `Wave`), the crescent Kazehime's (`boss/kaze/gales.ts`, `crosses()`), each with his numbers.
 - His moves (`guards/data/{slam,crescent,whirl}.ts`, keyed in seconds, their other numbers in `specials.ts`; `guards/specials/moves.ts` lays them on his rest pose): the slam crouches, leaps
   arched and drives the blade in ahead of him at the tick, then pulls it free; the crescent winds up on his back foot, hips first, and its
@@ -356,10 +365,18 @@ winded face is seen. He does not turn after him from there: walking round him pa
   radii and heights, by ticks alone; `blade.ts` charges his blade and dims it while he is out of breath; `lights.ts` is what they throw on
   the grass, two lights at most. His sounds are his own ("Sound" below).
   `npm run shots -- --target chief-specials --pixel --cams slam --frames 180 --fps 30 --warmup 0` (`crescent`, `whirl`, `parry`, each `-low`, `-side`, `-over`; `whirl-met` from the man's place; `slam-dies`, `crescent-dies`, `whirl-dies`: put down in the middle).
-- `caves-report --from 5`, 8 seeds a class (2026-12-30): all 24 runs won, his men then at 12 hp (14 for the Hunter), since put back to the 6 the user played; the chief alone lasts 51 s for the marine, 52 for the ninja, 41 for the
-  Hunter, his men 22 to 23; 1.8, 2.6 and 2.9 deaths. Two runs of one class can be 0 and 8 deaths. The slam and the crescent take 3 hp, the whirl 2: none
-  of them kills from full health by itself. The marine is never out of ammunition, the Hunter 10 s at most in a run; the ninja is out of
-  shurikens 28 s a run, his katana in hand.
+- `caves-report --from 5`, 8 seeds a class (2026-12-31, his men at 6 hp), each time 24 runs won of 24. The time on the chief has his wait
+  before the duel (`LULL`) in it. `--leave` has the machine walk past the third weapon: the fight stands without it.
+
+  | Class  | Before it: deaths, chief | Taken: deaths, chief | Left (`--leave`): deaths, chief |
+  | ------ | ------------------------ | -------------------- | ------------------------------- |
+  | Marine | 0.6, 52 s                | 1.1, 58 s            | 0.6, 57 s                       |
+  | Ninja  | 0.1, 49 s                | 0.6, 54 s            | 0.6, 55 s                       |
+  | Hunter | 0.8, 42 s                | 0.0, 50 s            | 0.1, 50 s                       |
+
+  The slam and the crescent take 3 hp, the whirl 2: none of them kills from full health by itself. An arrow at full draw takes
+  `CHIEF.most` like any other hit; only a glory kill ends him at once.
+
 - He waits at the centre for a special only while one can reach the player (`open()`): else who stood behind a rock, or 13 m off after a crescent, held him there for good.
 
 ## The guards' outfit (the user, 2026-12-29)

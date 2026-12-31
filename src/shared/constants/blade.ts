@@ -106,6 +106,8 @@ export const PARRY_PACE = 7.5;
 export const PARRY_ARC = 1.2;
 export const PARRY_WIDE = 0.3;
 export const PARRY_SIDE = 1.2;
+/** A held shield that stops shots tells it to the clients every this many ticks at most: a rifle's rounds land faster. */
+export const SHIELD_TELL = 8;
 
 /**
  * The saber lock (the user, 2026-11-07, after Jedi Outcast; its rule 2026-12-04): two foes whose

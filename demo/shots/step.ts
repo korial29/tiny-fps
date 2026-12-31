@@ -12,6 +12,8 @@ import { gritAt, hangAt } from '../shots-hang';
 import { evacDraw } from '../shots-evac';
 import { fought, specialLit, specialTold } from '../shots-special';
 import { landingAt, sceneAt } from '../shots-scenes';
+import { gladiusOwn, gladiusSeen } from '../shots-gladius';
+import { fightOn, fightRoll, fighting } from '../shots-gladius-motion';
 import { guardHold } from '../shots-guard';
 import { waveAt } from '../shots-wave';
 import { jarlSeen } from '../shots-jarl';
@@ -113,6 +115,7 @@ export const step = (cam: Cam & Fly) => {
       throw new Error('an orbit camera needs a role');
     }
     advance();
+    st.drawn = fightOn(played, st.me, st.dt);
     const { away, deg, eye: up = 1, at = 1, zoom = 1, level, aside = 0 } = cam.orbit;
     const a = st.me.yaw + (deg * Math.PI) / 180;
     // `level`: at the played move's start height, not his feet's (which a vault lifts at once).
@@ -137,7 +140,14 @@ export const step = (cam: Cam & Fly) => {
     if (manned) {
       guns!.seat(st.me, manned);
     }
-    st.own.update(manned ? guns!.drawn(st.me, manned) : st.me, st.dt, st.feel.kick, w / h);
+    st.drawn = fightOn(played, st.me, st.dt);
+    st.own.update(
+      manned ? guns!.drawn(st.me, manned) : st.drawn,
+      st.dt,
+      st.feel.kick,
+      w / h,
+      cfg.duel?.lock && st.foe,
+    );
     eye = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
     if (cam.fp.turn) {
       turning();
@@ -167,7 +177,7 @@ export const step = (cam: Cam & Fly) => {
         st.feel.jolt();
       }
       st.stunned = st.me.stun;
-      st.feel.update(st.me, 0, st.dt, undefined, st.own.phase, [look, pitch]);
+      st.feel.update(st.drawn, 0, st.dt, undefined, st.own.phase, [look, pitch]);
       eye[1] += st.feel.dy;
       [look, pitch, roll] = [look + st.feel.yaw, pitch + st.feel.pitch, st.feel.roll];
       fov += st.feel.fov;
@@ -191,6 +201,7 @@ export const step = (cam: Cam & Fly) => {
       }
       st.swung = swing;
     }
+    roll += fightRoll();
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
     posed = [look, pitch];
@@ -370,7 +381,8 @@ export const step = (cam: Cam & Fly) => {
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   const pole = guardHold(cfg);
-  const laid = pin ?? pole?.pose ?? jarlSeen(id, cam.jarl);
+  const sword = gladiusSeen(cfg, cam, !!world.def.armor, 'orbit' in cam ? cam.orbit.away : 3);
+  const laid = pin ?? sword?.pose ?? pole?.pose ?? jarlSeen(id, cam.jarl);
   if (!cam.machine) {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
@@ -378,7 +390,7 @@ export const step = (cam: Cam & Fly) => {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
   if (laid) {
-    (rd as Partial<typeof rd>).pin?.(id, laid, pole?.curls);
+    (rd as Partial<typeof rd>).pin?.(id, laid, sword?.curls ?? pole?.curls);
   }
   // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
   const lanes = world.def.assault?.barges;
@@ -415,7 +427,7 @@ export const step = (cam: Cam & Fly) => {
     [
       ...shown,
       ...(st.me && (!first || seized) && !('glory' in cam && 'side' in cam.glory)
-        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me]
+        ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : fighting() ? st.drawn! : st.me]
         : []),
       ...(st.foe ? [st.foe] : []),
       ...((!seized && st.fight?.others) || []),
@@ -428,7 +440,9 @@ export const step = (cam: Cam & Fly) => {
     cfg.zap || cfg.glory || burst || scene || bolts
       ? [...(scene?.lights ?? []), ...st.tracer.lights()]
       : [...specialLit(cam)],
-    first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
+    first && !('fp' in cam && cam.fp.bare)
+      ? st.own && gladiusOwn(cfg, st.own, cam, !!world.def.armor, eye, ...posed)
+      : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     // And who holds its bunkers (Fly.holder): no banner without it.
     // And the Dictator's storm (Fly.storm), or his shell (Fly.shell); or the Jarl's fight.
@@ -474,7 +488,8 @@ export const step = (cam: Cam & Fly) => {
           st.shotEye = eye;
           rtsDraw?.(v);
         })(cam.gun)
-      : (scene?.draw(eye) ??
+      : ((first ? undefined : sword?.draw) ??
+          scene?.draw(eye) ??
           evacDraw(cam, st.elapsed) ??
           gritAt(cam.hang, squad, st.dt, eye) ??
           (rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))))),

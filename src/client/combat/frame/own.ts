@@ -62,7 +62,7 @@ const hitsAndHands = (
     if (me.wield) {
       if (hunter(me.id)) {
         audio.play(SOUND.HUNTER_BLADE_HIT);
-      } else {
+      } else if (!steel || !s.sabre?.of(me)) {
         audio.play(SOUND.ZAP, undefined, steel ? CUT_HIT.zap : 0, steel ? 1.4 : 1);
       }
     }
@@ -87,10 +87,12 @@ const hitsAndHands = (
       loads(audio, was, me);
     }
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
-    shing(was, me, undefined, f, hunter(me.id));
-    // The katana's guard going up, for him alone: once as it does, nothing while it is held.
-    if (guarding(me) && !guarding(was)) {
-      audio.play(SOUND.KATANA_GUARD, undefined, FEND_DB.raise, rate());
+    if (!s.sabre?.hands(me, was)) {
+      shing(was, me, undefined, f, hunter(me.id));
+      // The katana's guard going up, for him alone: once as it does, nothing while it is held.
+      if (guarding(me) && !guarding(was)) {
+        audio.play(SOUND.KATANA_GUARD, undefined, FEND_DB.raise, rate());
+      }
     }
     // A ninja's bombs have no battery to swap nor boot; his crossbow has its own sounds (handled()).
     if (!crossbow && !(s.ninja(me.id) && bombIn(me))) {
@@ -99,8 +101,12 @@ const hitsAndHands = (
   } else if (me.wield) {
     // The first frame: a blade he spawns with (the Hunter's, the ninja's) is drawn by the own
     // body (body.ts), so it sounds too.
-    shing({ ...me, wield: false }, me, undefined, f, hunter(me.id));
+    const bare = { ...me, wield: false };
+    if (!s.sabre?.hands(me, bare)) {
+      shing(bare, me, undefined, f, hunter(me.id));
+    }
   }
+  s.sabre?.hum(me);
 };
 
 /** The own wounds and pickups: health, armour, double damage, guns and ammo. */
@@ -327,7 +333,9 @@ export const ownFrame = (
     // The magazine is running out: a short dry click, higher and quieter than the reload's.
     s.audio.play(SOUND.CLICK, undefined, DRY_CUE.db, DRY_CUE.rate);
   }
-  s.cuts.forEach(c => s.cues.swish(c, undefined, s.hunter(me.id) && c < FIST_CUE));
+  s.cuts.forEach(
+    c => s.sabre?.cut(me, c) || s.cues.swish(c, undefined, s.hunter(me.id) && c < FIST_CUE),
+  );
   // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN (CAVES_DOWN in the caves) is nearly over (room/waves.ts):
   // the time left is counted here from the fall.
   if (me.down && !s.fellAt) {
@@ -348,6 +356,7 @@ export const ownFrame = (
 /** No own player: no last state, and his loops silent. */
 export const ownGone = (s: CombatState) => {
   s.before = undefined;
+  s.sabre?.hum();
   s.hum?.set(0, 1);
   s.buzzing?.set(0, 1);
   s.charging?.set(0, 1);

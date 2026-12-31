@@ -4,7 +4,7 @@ import { EYE } from '../../../shared/constants/core';
 import { CUT } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { DT, man, watch } from '../../../../test/body';
-import { createBody } from '../../body/create';
+import { swordBody } from '../../../../test/swordsman';
 import { grip } from '../../gun/reload';
 import { load, replay } from '../../pose/report/run';
 import { JOINT as J } from '../../rig';
@@ -27,8 +27,8 @@ const off = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]
 
 /** His own view frame by frame from the ready hold, the guard from frame 0 to `to`, `met` at a frame. */
 const own = (to: number, met?: [number, 'block' | 'parry'], hunter = false) => {
-  const body = createBody();
-  body.wear(0, undefined, false, false, hunter);
+  const body = swordBody();
+  body.wear(0, undefined, !hunter, false, hunter);
   const p = man({ blade: true, wield: true }) as PlayerState;
   watch(p, 90, body);
   return Array.from({ length: to + 40 }, (_, k) => {
@@ -41,7 +41,7 @@ const own = (to: number, met?: [number, 'block' | 'parry'], hunter = false) => {
   });
 };
 /** A move of the pose report as others see him, seen from his feet. */
-const seen = (move: string, frames: number, role = 'marine') => {
+const seen = (move: string, frames: number, role = 'ninja') => {
   const out: { d: number[]; at: number[]; feet: number; pelvis: number; s: Solved }[] = [];
   replay({ role, move, frames, weapon: role === 'ninja' ? 'kit' : 'katana' }, ({ p, s }) => {
     out.push({
@@ -93,7 +93,7 @@ describe("the katana's held guard", () => {
   });
 
   it('is up across his chest, low on his hips, both fists on the grip, alive', () => {
-    for (const role of ['marine', 'ninja']) {
+    for (const role of ['ninja']) {
       const f = seen('guard', 240, role);
       const pelvis = f.map(v => v.pelvis);
       expect(Math.max(...pelvis) - Math.min(...pelvis)).toBeGreaterThan(0.005);
@@ -118,7 +118,7 @@ describe("the katana's held guard", () => {
   });
 
   it('keeps the katana in his own right hand as his cut is parried, the left one off it', () => {
-    const body = createBody();
+    const body = swordBody();
     const p = man({ blade: true, wield: true }) as PlayerState;
     watch(p, 90, body);
     const { ticks } = CUTS[CUT.LEFT];

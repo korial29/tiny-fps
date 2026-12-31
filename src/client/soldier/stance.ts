@@ -49,6 +49,7 @@ import { recoil } from './halt';
 import { convulse } from '../tesla/convulse';
 import { brandish } from './brandish';
 import { carried, ease } from './carry';
+import { borne as bearing } from '../gladius/motion/pose';
 import { balanceOf, unleaned } from '../gait/stagger';
 import { relean } from './relean';
 import { checking, inspected, raising } from './check';
@@ -242,26 +243,27 @@ export const stance = (
         : -1;
     // His legs go with his blade.
     pose = r.exe === undefined ? pose : kit.xeno.lunge(pose, r.exe, r.fate);
-    pose = brandish(
-      pose,
-      up < 0
-        ? r.stooped && r.exe !== undefined
-          ? lowered(p, r.exe)
-          : p
-        : { ...p, cut: CUT.SLASH },
-      up < 0 ? r.prog : up,
-      r.gait.phase,
-      r.t,
-      r.parry,
-      r.look?.role === ROLE.HUNTER,
-      up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
-      r.flow,
-      r.look?.role === ROLE.HUNTER ? undefined : r.ward,
-    );
+    const low = r.stooped && r.exe !== undefined ? lowered(p, r.exe) : p;
+    // The marine's sabre has its own (gladius/), which has read `up` (playOf()).
+    const held =
+      !r.bout &&
+      brandish(
+        pose,
+        up < 0 ? low : { ...p, cut: CUT.SLASH },
+        up < 0 ? r.prog : up,
+        r.gait.phase,
+        r.t,
+        r.parry,
+        r.look?.role === ROLE.HUNTER,
+        up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
+        r.flow,
+        r.look?.role === ROLE.HUNTER ? undefined : r.ward,
+      );
+    pose = r.bout ? bearing(pose, r.bout, p.yaw, low.pitch) : held || pose;
     // A saber lock takes the whole body.
     if (r.clinch?.w) {
       const at: Vec3 = [p.x, p.y, p.z];
-      pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER);
+      pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER, r.bout);
     }
     // His trunk follows through, the blade with it.
     pose = r.exe === undefined ? pose : kit.xeno.follow(pose, r.exe, r.fate);
@@ -380,6 +382,11 @@ export const stance = (
       pose = two ? support(pose, s, p, supportOf(r.aim) * on) : loosen(pose, p, r, r.aim * on);
       s = solve(pose);
     }
+  }
+  if (r.bout && !p.wield && !busy) {
+    // The sabre on its way to his belt, over the weapon that takes its place.
+    pose = bearing(pose, r.bout, p.yaw, p.pitch);
+    s = solve(pose);
   }
   r.fired = undefined;
   // The pose the arm stretches out from is the fold, the frame it does it in the body's own.

@@ -4,7 +4,7 @@
 import { placeToward } from '../../caves/arena';
 import { RING } from '../../caves/chief/data';
 import { choices } from '../../caves/chief/state';
-import { KEEPS } from '../../caves/data';
+import { FOUND, KEEPS, LULL } from '../../caves/data';
 import type { Arena } from '../../caves/types';
 import type { Sight } from '../../bot/types';
 import type { Room } from '../../room';
@@ -25,6 +25,18 @@ export const open = (room: Room, p: Player, man: Player): boolean =>
   p.state.y < man.state.y + RING.h &&
   sees(room, p.state, man.state);
 
+/** Whether he leaves the player the time to take the third weapon, his last man down (LULL): he stays at his place, and strikes who comes within his reach. */
+export const lulls = (room: Room, p: Player): boolean => {
+  const { state, alone, duel } = room.ctf.caves!;
+  return (
+    !duel &&
+    !(state.found & FOUND.third) &&
+    state.def.finds.some(f => f.kind === 'third') &&
+    p.state.hp > room.kit(p).hp - LULL.hurt &&
+    (!state.offered || room.ticks < alone + LULL.ticks)
+  );
+};
+
 /** Their chief's: his place at the centre while his men fight, with the player outside, and between two attacks. */
 const leads = (
   room: Room,
@@ -42,7 +54,8 @@ const leads = (
   } else if (Math.hypot(p.state.x - arena.at[0], p.state.z - arena.at[2]) < KEEPS.back) {
     plan.away = false;
   }
-  const home = held || out || !man || plan.away || (due(room) && open(room, p, man));
+  const home =
+    held || out || !man || plan.away || lulls(room, p) || (due(room) && open(room, p, man));
   return {
     ...{ arena, chief: { held } },
     order: { to: arena.at, ...(!home && { foe: man.info.id }) },

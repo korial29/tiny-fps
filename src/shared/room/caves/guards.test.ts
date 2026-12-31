@@ -75,6 +75,9 @@ describe("the Dictator's guards", () => {
     for (const { state, info } of up) {
       expect(state.hp).toBe(info.chief ? CHIEF.hp.marine : GUARD.hp.marine);
       expect(state).toMatchObject({ blade: true, wield: true, halberd: true, ammo: -1 });
+      // Of the marine's class, without his sabre nor its shield (the user, 2026-12-31).
+      const kit = room.kit([...room['peers'].values()].find(q => q?.state === state)!);
+      expect([kit.halberd, kit.sabre, kit.parry]).toEqual([true, false, 0]);
       expect([state.rifle ?? -1, state.nades ?? 0, state.armor ?? 0]).toEqual([-1, 0, 0]);
     }
   });

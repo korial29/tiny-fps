@@ -43,6 +43,7 @@ describe('the sounds of the game', () => {
       SOUND.STORM_ROOF,
       SOUND.STORM_SEA,
       SOUND.STORM_WIND,
+      SOUND.SABRE_HUM,
     ]);
   });
 

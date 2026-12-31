@@ -83,12 +83,16 @@ export const createParts = ({
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
   // His own glory kill in his eyes; none without its chunk (glory/kit.ts): he watches it from outside.
-  const glory = landed(() => kills.createGlory?.(hunter, kills.roomIn?.(world)));
+  const glory = landed(() =>
+    kills.createGlory?.(hunter, kills.roomIn?.(world), p => !!sabre.of(p)),
+  );
   // The xeno's own glory kill in its eyes (xeno/feast/eyes/).
   const eyes = landed(() =>
     kills.createEyes?.(world, id => roleOf(roster().find(p => p.id == id)?.role, world.def)),
   );
-  const suffering = createSuffering((by, me) => !!kills.moveOf?.(by, me, hunter(by.id)));
+  const suffering = createSuffering(
+    (by, me) => !!kills.moveOf?.(by, me, hunter(by.id), !!sabre.of(by)),
+  );
   const grasped = createHeldView();
   const followcam = createFollowCam(world);
   const deathcam = landed(() => brood.createDeathCam?.(world));
@@ -98,6 +102,10 @@ export const createParts = ({
   const button = world.def.station && look.station?.button(world.def.station);
   /** The station's lamps, lit each frame (station/lamps.ts). */
   const lamps = look.station?.lamps;
+  // The marine's sabre, in place of the katana's sounds (gladius/heard.ts).
+  const sabre = arms.createSabreHeard(audio, id =>
+    roleOf(roster().find(p => p.id == id)?.role, world.def),
+  );
   const combat = createCombat(
     world,
     audio,
@@ -122,9 +130,19 @@ export const createParts = ({
         mark();
       }
     },
+    sabre,
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
-  const melee = arms.createMelee(world, audio, tracer, fx, beast, t => body.halt(t), hunter);
+  const melee = arms.createMelee(
+    world,
+    audio,
+    tracer,
+    fx,
+    beast,
+    t => body.halt(t),
+    hunter,
+    sabre.of,
+  );
   const taunts = createTaunts(
     audio,
     speaker,
@@ -137,7 +155,8 @@ export const createParts = ({
     id => voiceOf(id, roster().find(p => p.id == id)?.body),
     beast,
     undefined,
-    (by, foe) => kills.moveOf?.(by, foe, hunter(by.id)),
+    (by, foe) => kills.moveOf?.(by, foe, hunter(by.id), !!sabre.of(by)),
+    sabre.of,
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts, guest });
@@ -167,6 +186,7 @@ export const createParts = ({
     button,
     lamps,
     combat,
+    sabre,
     melee,
     taunts,
     gloryfx,

@@ -1,4 +1,5 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
+import type { Lock } from './shots-lock';
 import type { GameMode } from '../src/shared/mode';
 import type { Duel } from '../src/shared/caves/chief/state';
 import type { KEY } from '../src/shared/types';
@@ -68,6 +69,8 @@ export type Fly = {
   /** The runner is Kazehime in this of her looks (shots-kaze.ts; kaze/state.ts LOOKS), or one of her shrines in this of its own. */
   kaze?: number;
   shrine?: number;
+  /** The marine's gladius and his shield (Config.gladius), each this far deployed, 0 to 1: whole when absent. */
+  gladius?: [number, number];
   fly?: Vec3;
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
@@ -273,7 +276,13 @@ export type Config = {
    * A second katana (shots-duel.ts) `apart` metres ahead, facing the runner, on `keys` of his own
    * (as `keys`): both by the real rules, a cut met by a guard blocked or parried as the host has it.
    */
-  duel?: { apart: number; role?: string; keys: [keyof typeof KEY, number, number][] };
+  duel?: {
+    apart: number;
+    role?: string;
+    keys: [keyof typeof KEY, number, number][];
+    /** Blade to blade (shots-lock.ts). */
+    lock?: Lock;
+  };
   /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill | 3 a parry | 4 a block and 5 a parry of the guard] (shots/smite.ts). */
   smites?: [number, number][];
   /**
@@ -330,6 +339,8 @@ export type Config = {
   shadows?: 'standard' | 'fine';
   /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
   boss?: number;
+  /** The marine's gladius and shield of light in his hands, posed on him (shots-gladius.ts), not yet a weapon of the game. */
+  gladius?: boolean;
   /** The runner is one of the Dictator's guards (shots-guard.ts; src/client/guards/). */
   guard?: boolean;
   /** That guard is their chief. */

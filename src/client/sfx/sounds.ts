@@ -2,6 +2,7 @@ import { CAVES_IDS, ROCKFALL_IDS } from './caves/ids';
 import { CROSSBOW_IDS } from './crossbow/ids';
 import { CHIEF_IDS } from './halberd/chief/ids';
 import { HALBERD_IDS } from './halberd/ids';
+import { SABRE_IDS } from './sabre/ids';
 import { STORM_IDS } from './storm/ids';
 
 /** The ids of the sounds: an index into LAYERS. LOOPED lists the loops. */
@@ -562,4 +563,5 @@ export const SOUND = {
   ...ROCKFALL_IDS,
   ...CROSSBOW_IDS,
   ...STORM_IDS,
+  ...SABRE_IDS,
 } as const;

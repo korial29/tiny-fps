@@ -6,6 +6,7 @@ import { createState } from './state';
 import type { Aim, CombatAudio, CombatBalls, CombatFx, CombatHud, CombatTracer } from './state';
 import { stepCombat } from './step';
 import type { Combat } from './types';
+import type { SabreHeard } from '../gladius/heard';
 
 export const createCombat = (
   world: World,
@@ -31,6 +32,8 @@ export const createCombat = (
   team: (id: number) => number | undefined = () => undefined,
   /** Puts a hit's mark on the crosshair, or holds it back (glory/). */
   mark: (show: () => void) => void = show => show(),
+  /** The marine's sabre heard, in place of the katana (gladius/heard.ts). */
+  sabre: SabreHeard | undefined = undefined,
 ): Combat => {
   // Every stage reads and writes this one state, made once here (state.ts).
   const s = createState(
@@ -49,6 +52,7 @@ export const createCombat = (
     ninja,
     team,
     mark,
+    sabre,
   );
   return {
     lock(at) {

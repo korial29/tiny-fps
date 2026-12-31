@@ -39,7 +39,7 @@ export const armyOf = (role: number, rank: number): ArmyKind[] => {
       ...k,
       ...(trait && { trait }),
       role,
-      about: `${NUMBERS[k.size]} ${FIGHTERS[role]}, ${k.about}: ${weapons.join(', ')}.`,
+      about: `${NUMBERS[k.size]} ${FIGHTERS[role]}, ${k.about}: ${weapons.map(w => (w === 'sabre' ? 'laser sabre' : w)).join(', ')}.`,
       rank: r,
       weapons,
     };

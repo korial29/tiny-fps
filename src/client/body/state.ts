@@ -1,5 +1,6 @@
 import { createFlow } from '../katana/flow';
 import type { Flow } from '../katana/flow';
+import type { Bout } from '../gladius/motion/state';
 import { createWard } from '../katana/ward/state';
 import type { Ward } from '../katana/ward/state';
 import { newClinch } from '../duel/clinch';
@@ -49,6 +50,8 @@ export interface BodyState {
   rank?: number;
   /** The own player as last seen. */
   me: PlayerState | undefined;
+  /** The same with the sabre in his hand, which `me` has not (gladius/motion/bare.ts): what the others are drawn by, his victim first. */
+  told: PlayerState | undefined;
   /**
    * The xeno on a wall: on all fours over it as the others see it (fours.ts), heading where it
    * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
@@ -120,6 +123,10 @@ export interface BodyState {
   readonly halt: { left: number; lag: number };
   /** How his katana's cuts flow into each other (katana/flow.ts). */
   readonly flow: Flow;
+  /** The marine's bout with his sabre and shield, in hand or being put away (gladius/bearer.ts). */
+  bout?: Bout;
+  /** Whether he has the sabre, in hand or not: its bracelet is on his arm. */
+  sabre?: boolean;
   /** Its held guard as drawn (katana/ward/). */
   readonly ward: Ward;
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
@@ -202,6 +209,7 @@ export const createState = (world?: World): BodyState => {
     xeno: false,
     hunter: false,
     me: undefined,
+    told: undefined,
     fours: kit.xeno.createFours(),
     swim: kit.xeno.createSwim(),
     swipe: kit.xeno.createSwiping(),

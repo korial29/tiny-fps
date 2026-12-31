@@ -69,12 +69,12 @@ export const markupOf = (ranked: boolean): string =>
   )}<button>Reset</button></form><form role="tabpanel" hidden><div class="dp"><span>Render</span><select aria-label="Render">${LOOKS.map(l => `<option value="${l}">${LOOK_NAMES[l]}</option>`).join('')}</select><span>P</span></div><div class="dp"><span>Quality</span><select aria-label="Quality">${PIXEL_SIZES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><span></span></div><div class="dp"><span>Anti-aliasing</span><select aria-label="Anti-aliasing">${AA_MODES.map(m => `<option value="${m}">${AA_NAMES[m]}</option>`).join('')}</select><span></span></div><div class="dp"><span>Details</span><select aria-label="Details">${DETAILS.map(d => `<option value="${d}">${DETAIL_NAMES[d]}</option>`).join('')}</select><span></span></div><div class="dp"><span>Shadows</span><select aria-label="Shadows">${SHADOW_LEVELS.map(l => `<option value="${l}">${SHADOW_NAMES[l]}</option>`).join('')}</select><span></span></div><div class="at" hidden><button>Test my machine</button><small></small></div></form></article></main></aside>` +
   `<del hidden></del><u></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
   `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${SIZES[LOOK.MAN][0]}" height="${SIZES[LOOK.MAN][1]}"></canvas></figure>` +
-  // The weapon counter's glyphs: the gun's (tinted for the rail gun and the rifle), the katana's,
+  // The weapon counter's glyphs: the gun's (tinted for the rail gun and the rifle), the katana's (the marine's sabre: vitals.ts),
   // the Hunter's five in one (h0 to h4: HUNTER_GLYPHS), the flak shotgun's, the rocket launcher's,
   // the ninja's crossbow's.
   `<dl hidden>${glyph(ARM.PISTOL)}${glyph(ARM.KATANA)}` +
   `<svg class=h viewBox="0 0 ${GRID[0]} ${GRID[1]}">${HUNTER_GLYPHS.map(glyphPath).join('')}</svg>${glyph(ARM.FLAK, 's')}${glyph(ARM.ROCKET, 'l')}${glyph(ARM.CROSSBOW, 'q')}` +
-  `<data></data><span></span><small><kbd>1 gun</kbd><kbd>2 katana</kbd><kbd>3 rail</kbd><kbd>4 rifle</kbd><kbd>5 fists</kbd><kbd>6 flak</kbd><kbd>7 rocket</kbd></small></dl>` +
+  `<data></data><span></span><small><kbd>1 gun</kbd><kbd>2 sabre</kbd><kbd>3 rail</kbd><kbd>4 rifle</kbd><kbd>5 fists</kbd><kbd>6 flak</kbd><kbd>7 rocket</kbd></small></dl>` +
   `<s hidden></s><mark hidden></mark><sup></sup><ins hidden><i></i><kbd></kbd></ins>` +
   `<nav hidden><span></span><time></time><span></span><small></small><small></small></nav><var hidden></var><i class="hv" hidden><kbd>V</kbd><span></span></i>` +
   `<h1 hidden>FRAGS<span>0</span></h1><label hidden><canvas width="${COMM}" height="${COMM}"></canvas><span></span><i>${'<b></b>'.repeat(5)}</i><small></small></label><ol></ol><hgroup hidden></hgroup><h2 hidden><span></span><small></small></h2>` +

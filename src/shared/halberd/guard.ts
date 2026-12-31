@@ -15,5 +15,8 @@ export const guardKit = (kit: Kit, hp: number): Kit => ({
   rank: undefined,
   katana: true,
   halberd: true,
+  // Not his class's sabre, nor its shield.
+  sabre: false,
+  parry: 0,
   racks: false,
 });

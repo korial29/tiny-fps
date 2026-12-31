@@ -302,6 +302,22 @@ describe('prediction against the room', () => {
     }
   }, 60_000);
 
+  it('agrees with the host exactly with the marine’s sabre, its guard raised, held and dropped, under every lag', () => {
+    const steps = fence(99).map((i, k) => ({
+      ...i,
+      keys: k % 90 < 50 ? (i.keys & ~KEY.FIRE) | KEY.GUARD : i.keys | KEY.BLADE,
+    }));
+    for (const role of [ROLE.MARINE, ROLE.ASTRONAUT]) {
+      for (const [name, lag] of LAGS) {
+        const r = race(lag, steps, 0, [], [], true, { role, arm: { blade: true } });
+        const label = `role ${role}, ${name} lag`;
+        expect([r.worst, r.end, r.final, r.differing], label).toEqual([0, 0, 0, []]);
+        expect(r.wielded, label).toBeGreaterThan(300);
+        expect(r.cuts, label).toBeGreaterThan(3);
+      }
+    }
+  }, 60_000);
+
   it('agrees with the host exactly when he goes down with the katana in hand and swinging, and gets up without it', () => {
     for (const team of [0, 1]) {
       const steps = fence(31, team);

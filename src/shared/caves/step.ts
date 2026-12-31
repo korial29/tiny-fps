@@ -4,7 +4,7 @@ import { within } from '../gun/maths';
 import type { Kit } from '../kit';
 import { arm, classOf, refill } from '../rank';
 import type { PlayerState } from '../types';
-import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL, SUPPLY_HEAL } from './data';
+import { BACK_IN, FIND_ARMS, FIND_R, FOUND, FOUND_RANK, HEAL, SUPPLY_HEAL, isWeapon } from './data';
 import type { WeaponFind } from './data';
 import { has, inZone, plus, shut } from './state';
 import type { CavesState } from './state';
@@ -45,8 +45,8 @@ export const progress = (p: PlayerState, s: CavesState, kit: Kit): void => {
     if (!within(p, at, FIND_R)) {
       return;
     }
-    if (kind === 'first' || kind === 'second') {
-      if (!(s.found & FOUND[kind])) {
+    if (isWeapon(kind)) {
+      if (!(s.found & FOUND[kind]) && (kind !== 'third' || s.offered)) {
         s.found |= FOUND[kind];
         give(p, kit, kind);
       }
@@ -70,7 +70,7 @@ export const rearm = (p: PlayerState, s: CavesState, kit: Kit): void => {
   s.taken = 0;
   s.gone.fill(0);
   s.returns++;
-  for (const kind of ['first', 'second'] as const) {
+  for (const kind of ['first', 'second', 'third'] as const) {
     if (s.found & FOUND[kind]) {
       give(p, kit, kind);
     }

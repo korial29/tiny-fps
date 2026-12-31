@@ -106,7 +106,7 @@ export const WEAPON_NAMES: Record<string, Record<string, string>> = {
   marine: {
     pistol: 'Pistol',
     rifle: 'Laser rifle + grenades',
-    katana: 'Katana',
+    sabre: 'Laser sabre',
     flak: 'Flak shotgun',
     rail: 'Rail gun',
     rocket: 'Rocket launcher',

@@ -58,6 +58,8 @@ export interface Player {
   graze?: number;
   /** The balls his katana sent back (deflect()), u8: they name the new ones. */
   parries?: number;
+  /** The tick a shot stopped by his shield was last told to all (SHIELD_TELL). */
+  stopped?: number;
   /** Half points of damage on him toward the next hp, a ninja's blows' among others (tally()); and who last railed him. */
   halves?: number;
   railer?: Player;

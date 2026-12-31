@@ -54,21 +54,30 @@ export const ARM = {
   HALBERD: 24,
   /** The ninja's repeating crossbow. */
   CROSSBOW: 25,
+  /** The marine's laser sabre: what the katana's names for him. */
+  SABRE: 26,
 } as const;
 
 /** How many ARM values there are (0 to ARMS - 1). */
-export const ARMS = 26;
+export const ARMS = 27;
+
+/** The blade of a player of `kit`: the Hunter's wrist blades, the marine's sabre, else the katana. */
+export const bladeOf = (kit?: Pick<Kit, 'hunter' | 'sabre'>): number =>
+  kit?.hunter ? ARM.BLADES : kit?.sabre ? ARM.SABRE : ARM.KATANA;
 
 /**
  * The weapon a frag of `how` (FRAG) by a player of `kit` was most likely made with, when the hit
  * did not name it: each FRAG's weapon for that class (a Hunter's blade is his wrist blades, his
  * gun his pistol, his rocket his wrist laser's; a ninja's grenade his bomb).
  */
-export const armOf = (how: number, kit?: Pick<Kit, 'hunter' | 'ninja' | 'halberd'>): number => {
+export const armOf = (
+  how: number,
+  kit?: Pick<Kit, 'hunter' | 'ninja' | 'halberd' | 'sabre'>,
+): number => {
   const hunter = !!kit?.hunter;
   switch (how) {
     case FRAG.BLADE:
-      return hunter ? ARM.BLADES : kit?.halberd ? ARM.HALBERD : ARM.KATANA;
+      return kit?.halberd ? ARM.HALBERD : bladeOf(kit);
     case FRAG.FIST:
       return ARM.FISTS;
     case FRAG.RAIL:

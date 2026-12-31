@@ -247,7 +247,7 @@ export function* dress({
   pools.push(...MIRRORS, ...trickle());
   CAVES_PLACES.finds.forEach((f, i) => {
     const s = spot(f.at as Vec3, [0, 1, 0], 1, 7000 + i);
-    if (f.kind !== 'health') {
+    if (f.kind !== 'health' && f.kind !== 'third') {
       kit(s);
     }
     if (LAIN[i].under) {

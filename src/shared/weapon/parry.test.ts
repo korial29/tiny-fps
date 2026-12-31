@@ -82,10 +82,9 @@ describe('the ninja’s parry', () => {
     expect(left).toBeLessThan(wide.length * 0.75);
   });
 
-  it('meets nothing from behind, without the katana in hand, or as a marine', () => {
+  it('meets nothing from behind, or without the katana in hand', () => {
     expect(volley(20, ROLE.NINJA, EAST).parried).toBe(0);
     expect(volley(20, ROLE.NINJA, WEST, { wield: false }).parried).toBe(0);
-    expect(volley(20, ROLE.MARINE).parried).toBe(0);
   });
 
   it('parries nothing at a sprint, its speed over PARRY_PACE', () => {

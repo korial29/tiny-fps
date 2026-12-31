@@ -7,7 +7,9 @@
 // other gains and rates. No DOM.
 import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
+import { CUT } from '../../shared/types';
 import type { Vec3 } from '../mesh';
+import type { Sabre } from './sabre/index';
 import { SOUND } from './sounds';
 
 /**
@@ -106,6 +108,8 @@ interface Kill {
   fist: boolean;
   victim: number;
   own?: MoveCues;
+  /** The marine's sabre, if it is his blade: it goes in and round with its own sounds. */
+  sabre?: Sabre;
   at: [Vec3, Vec3];
 }
 
@@ -116,10 +120,19 @@ export const createGloryFx = (
   later: (f: () => void, ms: number) => void = (f, ms) => setTimeout(f, ms),
   /** The move the fists of `by` kill `foe` with, if it is one. */
   moveOf: (by: PlayerState, foe: PlayerState) => MoveCues | undefined = () => undefined,
+  /** The sounds of the marine's sabre, if that is a player's blade (gladius/heard.ts). */
+  sabre: (p: PlayerState) => Sabre | undefined = () => undefined,
 ): GloryFx => {
   const kills = new Map<number, Kill>();
-  const sound = (k: Kill, [, s, on, gain, rate, , , voiced]: Cue | number[]) =>
-    play(s, k.at[on], gain, rate * (voiced ? voice(k.victim) : 1));
+  const sound = (k: Kill, [, s, on, gain, rate, , , voiced]: Cue | number[]) => {
+    if (k.sabre && s === SOUND.ZAP) {
+      k.sabre.flesh(true, k.at[on]);
+    } else if (k.sabre && s === SOUND.SHING) {
+      k.sabre.cut(CUT.SLASH, false, k.at[on]);
+    } else {
+      play(s, k.at[on], gain, rate * (voiced ? voice(k.victim) : 1));
+    }
+  };
   return {
     frame(players) {
       for (const p of players) {
@@ -132,6 +145,7 @@ export const createGloryFx = (
             lock: p.lock,
             exec,
             fist: exec && !p.wield,
+            sabre: exec && p.wield ? sabre(p) : undefined,
             victim: foe.id,
             own: was ? was.own : exec ? moveOf(p, foe) : undefined,
             at: [p, foe].map(q => [q.x, q.y + 1.3, q.z] as Vec3) as [Vec3, Vec3],

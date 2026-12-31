@@ -148,6 +148,9 @@ export const CAVES_PLACES: CavesDef = {
     { kind: 'ammo', at: [11.6, 20, 32.4], yaw: 1.4 },
     { kind: 'ammo', at: [19.2, 27, 30], yaw: S },
     { kind: 'health', at: [-11, 34.25, 31.4], yaw: 2.6 },
+    // The third weapon (the user, 2026-12-31), by one of the Dictator's guards who lies at the edge of their arena, 3 m off his way
+    // in: he goes by the body, and sees the weapon's light from anywhere in the plain once their chief is alone.
+    { kind: 'third', at: ground(-15, -2, W).at, yaw: 2.3 },
   ],
   supplies: SUPPLIES,
   ambushes: [

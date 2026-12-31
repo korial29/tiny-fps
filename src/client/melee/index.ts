@@ -9,6 +9,7 @@ import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
+import type { Sabre } from '../sfx/sabre/index';
 import { SOUND } from '../sfx/sounds';
 import type { Out } from '../verts';
 import { CHEST_AT, DROPS, HOLD, KILL_DROPS, SKIN, SMITE_K, SPRAY, STOP, THROW } from './constants';
@@ -44,6 +45,8 @@ export const createMelee = (
   halt?: (seconds: number) => void,
   /** Whose blades are the Hunter's: they keep their sound, the katana has its own (sfx/katana/). */
   hunter: (id: number) => boolean = () => false,
+  /** The sounds of the marine's sabre, if that is a player's blade (gladius/heard.ts). */
+  sabre: (p: PlayerState) => Sabre | undefined = () => undefined,
 ): Melee => {
   const hits = createHits(world, xeno);
   const scars = createScars();
@@ -91,11 +94,13 @@ export const createMelee = (
             : kill || by.heavy
               ? SOUND.KATANA_DEEP
               : SOUND.KATANA_HIT_A + (takes++ % 2);
+        const light = katana ? sabre(by) : undefined;
+        light?.flesh(kill || !!by.heavy, where);
         // On him who plays it is heard with his wound (sfx/halberd/): the guard is drawn a moment behind.
-        if (!pole || !own) {
+        if (!light && (!pole || !own)) {
           audio.play(cut, where, mine ? 0 : -2, rate());
         }
-        if (kill && !pole) {
+        if (kill && !pole && !light) {
           audio.play(katana ? SOUND.KATANA_KILL : SOUND.KILL, where, mine ? 0 : -4, rate());
         }
         if (severed) {

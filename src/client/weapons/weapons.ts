@@ -19,9 +19,13 @@ import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
 import { LOAD_STEPS } from '../gun/rocket/cycle';
 import { launcherWhole } from '../gun/rocket/launcher';
 import { gun } from '../gun/sidearm';
+import { rebuffed, shielded } from '../gladius/motion/state';
+import { sabreAt } from '../gladius/sword';
 import { PARRY_IN } from '../katana/poses';
 import { sword } from '../katana/sword';
 import { bankGuns } from '../sfx/guns/bank';
+import { sabreAhead } from '../sfx/sabre/index';
+import { createSabreHeard } from '../gladius/heard';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
@@ -130,6 +134,10 @@ export const weapons = {
   sizeOf,
   swapOf,
   sword,
+  // The marine's sabre over its rack (render/props.ts), and what his shield and his blade meet (render/who.ts).
+  sabreAt,
+  shielded,
+  rebuffed,
   tip,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
@@ -153,6 +161,9 @@ export const weapons = {
   // The marine's guns' sounds rendered as the match loads (play/match.ts); how they are played stays
   // in the entry (combat/gunfire.ts).
   bankGuns,
+  // The marine's sabre: its sounds rendered with them, and what plays them (play/parts.ts).
+  sabreAhead,
+  createSabreHeard,
   // A melee hit's scars, blood, sparks and sounds (play/parts.ts).
   createMelee,
   // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts).

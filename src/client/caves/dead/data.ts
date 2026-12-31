@@ -23,12 +23,31 @@ export const ITEM = { far: 40, ring: 0.13, r: 0.5, wide: 0.05, glow: 1.1, up: 0.
 /** The second weapon, more in view than the rest (the user, 2026-12-29): its ring's radius and glow, its height, and its size to the others'. */
 export const PRIZE = { r: 0.62, glow: 1.9, up: 1, size: 1.7 } as const;
 
+/**
+ * The third weapon (prize.ts), meant to be seen from anywhere in the plain: metres it shows from, its ring's height, radius, width and
+ * glow, its light's reach and power, the weapon's height, its bob, its turn (radians a second), the beat of its light and the seconds
+ * it takes to come; the sabre's middle over its grip, and how far off its light's lines are made for. By class: what it is among the
+ * racks' weapons (render/props.ts rackWeapon(); none: the sabre), its size to theirs, and the colour of its light.
+ */
+export const THIRD = {
+  ...{ far: 60, ring: 0.13, r: 0.8, wide: 0.07, glow: 2.2, range: 7, power: 2.6 },
+  ...{ up: 1.15, bob: 0.05, turns: 0.8, beats: 2.5, comes: 1.2, mid: 0.32, away: 12 },
+  gear: { kind: undefined, size: 1, rgb: [0.25, 0.55, 1] },
+  ninja: { kind: 1, size: 1.5, rgb: [1, 0.62, 0.2] },
+  hunter: { kind: 3, size: 2.2, rgb: [1.3, 0.28, 0.12] },
+} as const;
+
+/** The light that rises off it (shaft.ts): its half width and height, metres, and the least half width a metre it is seen from. */
+export const SHAFT = { r: 0.5, h: 5, least: 0.02 } as const;
+
 /** The squad's men, by their build, tone, hair and rank, which brings their pieces of armour (rank/data.ts). */
 export const MEN: readonly (Choice & { build: number })[] = [
   { build: 0, role: 0, tone: 0, hair: 1, rank: 5 },
   { build: 0, role: 0, tone: 3, hair: 2, rank: 2 },
   { build: 1, role: 0, tone: 1, hair: 0, rank: 5 },
   { build: 0, role: 0, tone: 2, hair: 0, rank: 9 },
+  // One of the Dictator's guards, in their outfit (guards/state.ts FALLEN).
+  { build: 0, role: 0, tone: 1, hair: 0, rank: 1 },
 ];
 
 /** One find's man: his pose, which of MEN, and what he carries, metres to his right and behind his middle. */
@@ -41,6 +60,9 @@ export interface Lie {
   /** His legs under fallen rock (dead/fall.ts). */
   under?: true;
 }
+
+/** Which of MEN is the guard. */
+export const GUARD = 4;
 
 /** In the order of CavesDef.finds (shared/caves/places.ts): no two alike in a row. */
 export const LAIN: readonly Lie[] = [
@@ -64,12 +86,13 @@ export const LAIN: readonly Lie[] = [
   { pose: 'still', man: 3, item: [-0.8, 0] },
   { pose: 'prone', man: 0, item: [0.85, -0.2] },
   { pose: 'heap', man: 1, item: [0.85, 0] },
+  { pose: 'back', man: GUARD, item: [-1, 0] },
 ];
 
-/** The weapon each class finds, by what its racks show (render/props.ts rackWeapon()). */
+/** The first two weapons each class finds, by what its racks show (render/props.ts rackWeapon()). */
 export const ARMS: Record<
   Exclude<RackSet, 'none'>,
-  Record<WeaponFind, readonly [number | 'katana', RackSet]>
+  Record<Exclude<WeaponFind, 'third'>, readonly [number | 'katana', RackSet]>
 > = {
   gear: { first: [0, 'gear'], second: [3, 'gear'] },
   ninja: { first: ['katana', 'gear'], second: [0, 'ninja'] },

@@ -1,7 +1,7 @@
 // The lost squad on the finds (docs/CAVES.md): a marine lies on each, the game's own body gone limp (ragdoll/), in the
 // poses of poses.ts, drawn as any runner down is and near the eye alone; what he carries stands beside him until it is
 // taken, the body stays. Asked each frame by render/fill.ts (Decor.laid).
-import { FOUND } from '../../../shared/caves/data';
+import { FOUND, isWeapon } from '../../../shared/caves/data';
 import { has } from '../../../shared/caves/state';
 import type { CavesWire } from '../../../shared/caves/state';
 import type { Find } from '../../../shared/caves/types';
@@ -19,8 +19,10 @@ import { RESTS, axis, mul, turn } from '../../rig';
 import type { Runner } from '../../soldier/types';
 import type { Out } from '../../verts';
 import { arms } from '../../weapons/kit';
-import { ARMS, BODY, ITEM, LAIN, MEN, PRIZE } from './data';
+import { FALLEN } from '../../guards/state';
+import { ARMS, BODY, GUARD, ITEM, LAIN, MEN, PRIZE, THIRD } from './data';
 import { POSES } from './poses';
+import { awaits, layPrize } from './prize';
 
 /** The place beside the body of the find `i` where what he carries stands. */
 export const besideOf = ({ at, yaw }: Find, i: number): Vec3 => {
@@ -38,7 +40,16 @@ const manOf = (f: Find, i: number): Runner => {
   const yaw = sat?.[2] ?? f.yaw;
   const p: PlayerState = {
     ...STILL,
-    ...{ id: BODY.id - i, x: at[0], y: at[1], z: at[2], vy: 0, yaw, pitch: 0, ground: true },
+    ...{
+      id: man === GUARD ? FALLEN : BODY.id - i,
+      x: at[0],
+      y: at[1],
+      z: at[2],
+      vy: 0,
+      yaw,
+      pitch: 0,
+      ground: true,
+    },
     fists: true,
     down: DOWN_TICKS,
   };
@@ -54,9 +65,12 @@ const manOf = (f: Find, i: number): Runner => {
   return r;
 };
 
-/** Whether the find `i` is still there: a weapon until it is found, a pack until it is taken this life. */
+/** Whether the find `i` is there: a weapon until it is found, the third once it is offered alone, a pack until it is taken this life. */
 export const there = ({ kind }: Find, i: number, now: CavesWire | undefined): boolean =>
-  !now || (kind === 'first' || kind === 'second' ? !(now.found & FOUND[kind]) : !has(now.taken, i));
+  !now ||
+  (isWeapon(kind)
+    ? !(now.found & FOUND[kind]) && (kind !== 'third' || now.offered)
+    : !has(now.taken, i));
 
 /** What draws them, made once a match; with `only`, that one alone (cast/bodies.ts). */
 export const createDead = (finds: readonly Find[], only?: number) => {
@@ -70,6 +84,7 @@ export const createDead = (finds: readonly Find[], only?: number) => {
     now: CavesWire | undefined,
     set: RackSet = 'gear',
   ): void => {
+    awaits(now, t);
     finds.forEach((f, i) => {
       if (only !== undefined && i !== only) {
         return;
@@ -79,7 +94,7 @@ export const createDead = (finds: readonly Find[], only?: number) => {
         const lod = d < BODY.close ? 3 : +(d < BODY.near);
         arms.soldier(out, (men[i] ??= manOf(f, i)), BODY.color, lod, false, true, pieces);
       }
-      if (d > ITEM.far || !there(f, i, now)) {
+      if (d > (f.kind === 'third' ? THIRD.far : ITEM.far) || !there(f, i, now)) {
         return;
       }
       const at = beside[i];
@@ -88,6 +103,8 @@ export const createDead = (finds: readonly Find[], only?: number) => {
       } else if (f.kind === 'ammo') {
         // The Hunter's second weapon here is his wrist laser: its cartridges on the pack.
         cell(out, at, t, set, true);
+      } else if (f.kind === 'third') {
+        layPrize(out, pieces, at, t, set);
       } else {
         const look = f.kind === 'second' ? PRIZE : { ...ITEM, size: 1 };
         const from = out.length;

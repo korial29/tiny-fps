@@ -21,7 +21,7 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
 
 /**
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
- * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
+ * pistol, harpoon, shoulder cannon and disc on the gun, blade, rail gun and rifle points), the
  * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30, his
  * crossbow on the rocket launcher's), or none
  * for a class that takes nothing from them (the xeno). The flak shotgun's rack is shown to
@@ -158,13 +158,15 @@ const RING_GLOW = 1.2;
 const PULSE = 2.5;
 /** The weapon over it: how high it floats, how far and fast it bobs, how fast it turns (radians a second). */
 const HOVER = 1.05;
+/** The marine's sabre over its rack: how far ahead of its grip its middle is, and how far off its light's lines are made for, metres. */
+const [SABRE_MID, RACK_AWAY] = [0.32, 6];
 const BOB = 0.04;
 const BOB_RATE = 2;
 const SPIN = 0.8;
 
 /**
  * A rack at `at` (a point on a top): a post and a dish, a ring on the roof of the radius that gives
- * the weapon, and the weapon over it: the gun, or by `kind` the katana (1), crackling, the rail
+ * the weapon, and the weapon over it: the gun, or by `kind` the blade (1: the marine's laser sabre), the rail
  * gun (2), the laser rifle (3), the flak shotgun (4) or the rocket launcher (5); the Hunter's own weapon on those points
  * when `set` is 'hunter'.
  */
@@ -204,8 +206,11 @@ export const rack = (
   const over: Vec3 = [x, y + HOVER + BOB * Math.sin(t * BOB_RATE), z];
   const ax = basis(t * SPIN, 0);
   if (kind == 1 && set == 'gear') {
-    // Lying level, turning about its middle, 42 cm ahead of the grip.
-    arms.sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);
+    // The marine's sabre lying level, lit, its edge down, turning about its middle, SABRE_MID ahead of the grip.
+    const [right, up, ahead] = ax;
+    const grip = over.map((v, i) => v - ahead[i] * SABRE_MID) as Vec3;
+    const down = [right, up].map(a => a.map(c => -c) as Vec3);
+    arms.sabreAt(out, grip, [...down, ahead], 1, 1, RACK_AWAY);
   } else if (pieces) {
     const half = t * 0.4;
     pieces.push({
@@ -228,7 +233,7 @@ export const rack = (
 export const RACK_RGB = [1, 0.78, 0.12];
 
 /**
- * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
+ * Each team's gun rack, blade rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
  * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
  * takes nothing from them, the last two only for a class that takes them (`set` 'gear'), and the
  * rocket launcher's for the Hunter and the ninja too, whose wrist laser and crossbow (their kind 4)

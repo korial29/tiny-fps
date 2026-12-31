@@ -20,6 +20,7 @@ const NOW: CavesWire = {
   called: false,
   came: 0,
   fell: false,
+  offered: false,
   scene: -1,
   t: 0,
   diver: 0,
@@ -49,6 +50,10 @@ describe('the dead on the finds', () => {
     expect(there(finds[0], 0, NOW)).toBe(true);
     expect(there(finds[0], 0, { ...NOW, found: 1 })).toBe(false);
     expect(there(finds[second], second, { ...NOW, found: 1 })).toBe(true);
+    const third = finds.findIndex(f => f.kind === 'third');
+    expect(there(finds[third], third, NOW)).toBe(false);
+    expect(there(finds[third], third, { ...NOW, found: 3, offered: true })).toBe(true);
+    expect(there(finds[third], third, { ...NOW, found: 7, offered: true })).toBe(false);
     expect(there(finds[2], 2, { ...NOW, taken: 0b100 })).toBe(false);
     expect(there(finds[2], 2, { ...NOW, taken: 0b010 })).toBe(true);
   });

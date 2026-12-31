@@ -29,6 +29,8 @@ export const st = {
   /** Whether the Hunter shows his bare head (Fly.bare). */
   bare: undefined as boolean | undefined,
   me: undefined as PlayerState | undefined,
+  /** The runner as his gait and his own body have him: st.me, but for a sabre's (shots-gladius-motion.ts). */
+  drawn: undefined as PlayerState | undefined,
   /** The physics' ticks a played move has run, and the frames drawn of it. */
   tick: 0,
   frames: 0,

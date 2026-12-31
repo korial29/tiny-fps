@@ -292,14 +292,14 @@ Every bot uses all the weapons it has found: hand to hand close by, what it thro
 
 | Class             | Close by                     | Farther                                                                                                                                             |
 | ----------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Marine, astronaut | katana (2.5 m), flak shotgun | flak to 20 m, rail gun to 30 m (its discharge when two are round it), pistol with bursts to 35 m, laser rifle from 15 m with a grenade now and then |
+| Marine, astronaut | sabre (2.5 m) , flak shotgun | flak to 20 m, rail gun to 30 m (its discharge when two are round it), pistol with bursts to 35 m, laser rifle from 15 m with a grenade now and then |
 | Ninja             | katana, kusarigama (5 m)     | hook to 11 m, shuriken to 20 m, bombs from 10 to 25 m (a smoke bomb when low), bow from 15 m, drawn fully but on a foe a half draw puts down        |
 | Hunter            | blades (5 m)                 | pistol to 18 m, disc from 7 m, shoulder cannon from 12 m, harpoon from 18 m                                                                         |
 
 - **Racks.** The ninja fetches his four weapons, the Hunter his pistol too, and both fill an empty one again, only where the rack is on the way (`onWay()`). The Hunter's harpoon, cannon and disc keep the plain detour when he has not found them.
 - **The tactics' Hunters** (`bot/troop.ts`, the user, 2026-12-24) take the blades within 2.5 m (`TROOP_BLADES`), not 5: a cut reaches 2.6 m, and between the two they dealt 7 damage a squad fight to a marine's 30. With no warning shots between bots either, on 8 matches of Highline each, they went from 1-7 to 7-1 against marines and from 0-8 to 4-4 against ninjas (12-4 and 9-7 over 16). Out, the blades stay so 2 m farther, as in every mode. Every other class, and the Hunter elsewhere, choose as before.
 - **The hook** is not thrown where a miss would catch a wall and pull the bot there (`walled()`).
-- **Blocks.** A marine who fights with his katana locks blades for 5 s (2 s since #715), which the bench counted as a block: 44 a match on Highline (master 21).
+- **Blocks.** A marine who fights with his blade (a katana then) locks blades for 5 s (2 s since #715), which the bench counted as a block: 44 a match on Highline (master 21).
 - **Measured** on 24 matches of Highline, before the bombs and the last katana distance: 6.1 captures a match with the new detours, 8.1 without (master 8.9). Whether the walk or the better armed defenders cost them was not settled: the user called off the comparison.
 
 ## The roll out of a big drop (the user, 2026-12-08)

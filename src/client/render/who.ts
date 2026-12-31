@@ -35,7 +35,9 @@ export const createWho = (S: Session): Who => ({
   },
   parried: (id, late, met) => {
     const r = S.runners.get(id);
-    if (r && met) {
+    if (r?.bout) {
+      arms.shielded(r.bout, met ?? 'parry', late);
+    } else if (r && met) {
       fend(r.ward, met, late);
     } else if (r) {
       // At its block as the ball meets the blade where he is drawn, `late` s behind.
@@ -44,7 +46,9 @@ export const createWho = (S: Session): Who => ({
   },
   blocked: id => {
     const r = S.runners.get(id);
-    if (r) {
+    if (r?.bout) {
+      arms.rebuffed(r.bout);
+    } else if (r) {
       block(r.flow, true);
     }
   },

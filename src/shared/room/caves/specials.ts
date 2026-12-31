@@ -35,7 +35,7 @@ import type { PlayerState, Ring } from '../../types';
 import { hidden, ray } from '../../world';
 import { apart, sees, throwOff } from '../boss/body';
 import type { Player } from '../shared';
-import { due, open } from './chief';
+import { due, lulls, open } from './chief';
 import { hangsBack, opens, outside, tellFend } from './ward';
 
 /** Metres over the ground a ring and a crescent are stopped at: a rock as high shelters. */
@@ -217,6 +217,12 @@ export const fightOn = (room: Room, players: readonly Player[], man: Player): vo
   const p = players.find(o => o.info.chief && !o.state.down && caves.owner.has(o.info.id));
   if (!p || man.state.down || hangsBack(room, p)) {
     caves.duel = undefined;
+    return;
+  }
+  if (!caves.state.offered) {
+    [caves.state.offered, caves.alone] = [true, room.ticks];
+  }
+  if (lulls(room, p)) {
     return;
   }
   const { hp, stun, swing, lock, ground, mode } = p.state;

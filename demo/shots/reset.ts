@@ -11,6 +11,7 @@ import { createSway } from '../../src/client/play/sway/sway';
 import { createEffects } from '../../src/client/play/effects';
 import { createTracer } from '../../src/client/beams';
 import { KILLER, fought } from '../shots-boss';
+import { fightReset } from '../shots-gladius-motion';
 import type { Fly } from '../shots-types';
 import { cfg, foeRole } from './config';
 import { resetGlory } from './glory';
@@ -70,6 +71,7 @@ export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => 
     st.fight =
       played.acts || played.jarl || played.killer ? fought(played, st.me, world) : undefined;
   }
+  fightReset(cfg.gladius ? played : undefined, st.me);
   if (cfg.keys) {
     [st.tick, st.frames] = [0, 0];
   }

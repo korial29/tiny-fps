@@ -6,16 +6,9 @@ import type { Art } from '../../hud/inventory/pixels';
 import { PANEL } from '../data';
 import { WEAPON_ART } from './art';
 
-/** A weapon whose icon is another's: the marine's katana is the ninja's. */
-const SAME: Record<string, readonly [who: string, weapon: string]> = {
-  'marine.katana': ['ninja', 'katana'],
-};
-
 /** The art of `who`'s `weapon`, undefined when it has none. */
-export const weaponArt = (who: string, weapon: string): Art | undefined => {
-  const [w, own] = SAME[`${who}.${weapon}`] ?? [who, weapon];
-  return WEAPON_ART[w]?.[own];
-};
+export const weaponArt = (who: string, weapon: string): Art | undefined =>
+  WEAPON_ART[who]?.[weapon];
 
 const urls = new Map<Art, string>();
 /** The icon as a data URL, made once; '' without a canvas. */

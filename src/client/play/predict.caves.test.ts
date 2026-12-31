@@ -8,7 +8,7 @@ import { STEP as MS } from '../../../test/predict';
 import { roster } from '../../../test/room';
 import { LAND, SCENE_TICKS } from '../../shared/caves/data';
 import { PART } from '../../shared/caves/types';
-import type { CavesDef } from '../../shared/caves/types';
+import type { CavesDef, Vec3 } from '../../shared/caves/types';
 import { ROLE } from '../../shared/kit';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
@@ -47,12 +47,12 @@ const pick = (p: PlayerState) =>
     ...ARMS.map(a => Math.max(0, p[a] ?? 0)),
   ]);
 
-/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at, `clear`: the wall of eggs falls at. */
+/** He runs north from z = `z`, at 5 HP; `at`: the host's step he dies at, `clear`: the wall of eggs falls at, `offer`: the third weapon is there from. */
 const play = (
   role: number,
   n: number,
   z: number,
-  { at = -1, clear = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
+  { at = -1, clear = -1, offer = -1, over = {} as Partial<CavesDef>, part = 0 } = {},
 ) => {
   const { room, conn, man } = caves(over, role, part ? { escapeStep: part } : {});
   put(man, [0, 1, z]);
@@ -76,6 +76,9 @@ const play = (
       }
       if (j === clear) {
         room.world.weak!.forEach((_, e) => setWeak(room.world, e, BLOWS.egg, true));
+      }
+      if (j === offer) {
+        room.world.caves!.offered = true;
       }
       const lay = man.state.down;
       room.receive(conn, sent[j]);
@@ -113,6 +116,22 @@ describe('the caves predicted', () => {
       expect(man.state.down).toBe(0);
       // Only the steps the news of his death had not reached.
       expect(differ.filter(j => j < at || j > at + NEWS)).toEqual([]);
+    },
+  );
+
+  it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])(
+    'class %i takes the third weapon on the same step, once it is there',
+    role => {
+      const { finds } = cavesWorld().caves!;
+      const over = {
+        finds: [...finds, { kind: 'third' as const, at: [0, 1, 20] as Vec3, yaw: 0 }],
+      };
+      const missed = play(role, 420, 39, { over });
+      expect(missed.room.world.caves!.found & 4).toBe(0);
+      expect(missed.differ).toEqual([]);
+      const { room, differ } = play(role, 420, 39, { over, offer: 20 });
+      expect(room.world.caves!.found & 4).toBe(4);
+      expect(differ).toEqual([]);
     },
   );
 

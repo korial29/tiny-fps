@@ -25,6 +25,14 @@ describe('the weapons’ glyphs', () => {
     expect(box.querySelector('dl svg.l')).not.toBeNull();
   });
 
+  it('gives the sabre a shape of its own, which the counter can put in the katana’s svg (the user, 2026-12-31)', () => {
+    const [, sabre, holes] = GLYPHS[ARM.SABRE];
+    const blade = GLYPHS[ARM.KATANA][1].split('z')[0];
+    expect(sabre).not.toContain(blade);
+    // vitals.ts swaps the path alone: no evenodd goes with it.
+    expect(holes).toBeUndefined();
+  });
+
   it('cuts the holes of the shapes that have some', () => {
     expect(glyph(ARM.GLORY)).toContain('fill-rule="evenodd"');
     expect(glyph(ARM.FLAK, 's')).toMatch(/^<svg class=s viewBox="0 0 38 22"><path d=/);

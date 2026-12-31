@@ -244,7 +244,8 @@ describe('bodies of other bones', () => {
     const none = undefined;
     const find = (id: number) => ({ ...(id == 2 ? foe : by), ...lock });
     const hunter = () => arm === 'claws';
-    return played(none, { ...p, ...lock }, find, 0, none, none, none, hunter)!;
+    const sabre = () => arm === 'sabre';
+    return played(none, { ...p, ...lock }, find, 0, none, none, none, hunter, none, none, sabre)!;
   };
 
   it.each(FISTS)('brings the Hunter’s own limbs to the foe in the $name, not the runner’s', m => {

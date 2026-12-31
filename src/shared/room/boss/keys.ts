@@ -132,8 +132,12 @@ export const bossLook = (room: Room, p: Player): { yaw: number; pitch: number } 
   return { yaw: aimed ? throne.aim : p.state.yaw, pitch: 0 };
 };
 
-/** The boss's kit: his own pace by his act, no sprint, and no rack serves him. */
-export const bossKit = (kit: Kit, throne: Throne): Kit => {
+/**
+ * The boss's kit: his own pace by his act, no sprint, and no rack serves him. The Dictator, of the marine's class, keeps his
+ * katana (docs/BOSS.md): no sabre, no shield before his shots.
+ */
+export const bossKit = (own: Kit, throne: Throne): Kit => {
+  const kit = own.sabre ? { ...own, sabre: false, parry: 0 } : own;
   if (throne.kind === 'jarl') {
     const { act } = throne;
     const pace = act === ACT.REST ? REST_PACE : act === ACT.FLURRY ? FLURRY.pace : JARL_PACE;

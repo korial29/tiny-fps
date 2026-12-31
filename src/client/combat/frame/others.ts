@@ -127,7 +127,9 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   const c = p.halberd ? -1 : steel ? swept(old, p) : swung(old, p, beast(p.id));
   if (c >= 0) {
     const cue = fists(p) ? FIST_CUE + blowOf(p, beast(p.id)) : c + (p.heavy ? HEAVY_CUE : 0);
-    swish(cue, at, hunter(p.id) && cue < FIST_CUE);
+    if (!s.sabre?.cut(p, cue, at)) {
+      swish(cue, at, hunter(p.id) && cue < FIST_CUE);
+    }
   }
   // A blow of his fists the host counted: a thud, and the own player knocked when it is he
   // that the blow reaches.
@@ -149,7 +151,9 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     } else {
       loads(s.audio, old, p, at);
     }
-    shing(old, p, at, f, hunter(p.id));
+    if (!s.sabre?.hands(p, old, at)) {
+      shing(old, p, at, f, hunter(p.id));
+    }
     // A ninja's bombs have no battery to swap nor boot; his crossbow has its own sounds (handled()).
     if (!crossbow && !(s.ninja(p.id) && bombIn(p))) {
       reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id), s.marine(p.id));
@@ -158,6 +162,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   s.blades.set(p.id, {
     swing: p.swing,
     cut: p.cut,
+    guard: p.guard,
     wield: p.wield,
     blade: p.blade,
     fists: p.fists,

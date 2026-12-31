@@ -1,4 +1,11 @@
-import { ARC_KNOCK, CUTS, FLOOR_TICKS, PARRY_SIDE, PARRY_WIDE } from '../constants/blade';
+import {
+  ARC_KNOCK,
+  CUTS,
+  FLOOR_TICKS,
+  PARRY_SIDE,
+  PARRY_WIDE,
+  SHIELD_TELL,
+} from '../constants/blade';
 import {
   HARPOON,
   DISK,
@@ -27,8 +34,9 @@ import { flakOf } from '../flak/shells';
 import { ROCKET_BLAST, ROCKET_HP } from '../rocket/constants';
 import { soar } from '../rocket/flight';
 import { rocketOf } from '../rocket/shells';
-import { CHEST, fends, limbOf, roll } from '../blade';
+import { CHEST, limbOf, roll } from '../blade';
 import { felled } from '../gun';
+import { shields } from '../gun/shield';
 import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, loft, radiusOf, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
@@ -51,7 +59,7 @@ import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import { squashed } from './caves/squashed';
-import { shrugs, sways, turned } from './caves/ward';
+import { shrugs, sways, tellFend, turned } from './caves/ward';
 import type { Room } from '../room';
 
 /**
@@ -248,10 +256,19 @@ export const shooting = {
       turnDiskBack();
       return;
     }
-    if (fends(foe.state, b) && roll(this.ticks, b.by, b.id, foe.info.id) < this.kit(foe).parry) {
-      // A katana knocks the kusarigama's chain away: none flies back.
-      if (b.power !== HOOK) {
+    const dice = () => roll(this.ticks, b.by, b.id, foe.info.id);
+    const met = shields(foe.state, b, this.kit(foe), dice);
+    if (met) {
+      // A katana or a shield knocks the kusarigama's chain away: none flies back.
+      if (met === 'parry' && b.power !== HOOK) {
         this.deflect(foe, b);
+      } else if (
+        met === 'block' &&
+        by &&
+        this.ticks - (foe.stopped ?? -SHIELD_TELL) >= SHIELD_TELL
+      ) {
+        foe.stopped = this.ticks;
+        tellFend(this, by, foe, false, true);
       }
       turnDiskBack();
       return;

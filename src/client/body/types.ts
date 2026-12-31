@@ -16,6 +16,8 @@ export interface Laid {
   curls: readonly [number, number];
   /** How much farther than in a fight the Hunter's blades are slid out, 1 as far. */
   long?: number;
+  /** By how much the marine's sabre lies on the slant of his hand (glory/types.ts Hilt.lean). */
+  lean?: number;
   /** The own pose with it laid over, by that share. */
   pose(own: Pose): Pose;
 }

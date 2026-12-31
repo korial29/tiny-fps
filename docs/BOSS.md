@@ -21,7 +21,7 @@ before the last bar: it throws him down, gives its author full health and ammuni
 next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either way he **RISE**s (2 s,
 untouchable), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
 to his next phase. From THRONE to SABER he comes down with that RISE. He starts each phase's
-RISE with its weapon in hand: the katana, then none in STORM and SHELL. The last bar's execution is
+RISE with its weapon in hand: the katana (his still, though a marine's is a sabre since 2026-12-31), then none in STORM and SHELL. The last bar's execution is
 his death and the win, with the head taken as on anyone. There the
 person alone may take him, for 12 s, then he dies by himself.
 

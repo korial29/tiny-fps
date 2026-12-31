@@ -6,6 +6,7 @@ import { STILL } from '../../shared/physics';
 import { CUT, MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { CAPSULE_HOLD, KATANA_LEFT } from './reach';
+import { swordBody } from '../../../test/swordsman';
 import { createBody } from './create';
 import type { Body } from './types';
 import { GUARD, RIFLE_GRIP, RIFLE_HOLD, RIFLE_RISE } from '../gun/rifle';
@@ -55,7 +56,7 @@ const dash = man({ mode: MODE.AIR, ground: false, y: 0.3, vz: -16, dash: DASH_CO
 const wall = man({ mode: MODE.WALLRUN, ground: false, y: 1.2, vz: -8, wall: SIDE.EAST });
 
 /** A body that has watched `n` frames of `p`. */
-const watch = (p: PlayerState, n: number, body = createBody()) => {
+const watch = (p: PlayerState, n: number, body = p.wield ? swordBody() : createBody()) => {
   for (let i = 0; i < n; i++) {
     body.update(p, DT);
   }
@@ -329,7 +330,7 @@ describe('the katana in both hands', () => {
       [c, 0],
       [c, 6],
     ])) {
-      const body = createBody();
+      const body = swordBody();
       let z = 0;
       for (let i = 0; i < 60; i++) {
         body.update(blade({ cut, vz: -v, z: (z -= v * DT) }), DT);
@@ -353,7 +354,7 @@ describe('the katana in both hands', () => {
 
   it('keeps both hands on the grip on a run too, once it is drawn', () => {
     const p = blade({ vz: -8 });
-    const body = createBody();
+    const body = swordBody();
     for (let i = 0; i < 90; i++) {
       p.z -= 8 * DT;
       body.update(p, DT);

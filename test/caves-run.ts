@@ -89,7 +89,7 @@ const r1 = (p: PlayerState): Vec3 => [p.x, p.y, p.z].map(v => Math.round(v * 10)
 /** Ticks he gets nowhere before he turns to another way, how long he tries each, and how far round the next is, radians. */
 const BALK = { after: 4 * TICK_HZ, each: TICK_HZ, turn: 2.4 };
 
-/** The level played by class `role` from `from` on, `most` minutes at most; a run is the same each time for its `seed`. */
+/** The level played by class `role` from `from` on, `most` minutes at most, the third weapon left where it is with `leave`; a run is the same each time for its `seed`. */
 export const playCaves = (
   role: number,
   seed: number,
@@ -97,7 +97,13 @@ export const playCaves = (
     most = 30,
     from = 0,
     watch,
-  }: { most?: number; from?: number; watch?: (room: Room, man: Player) => void } = {},
+    leave = false,
+  }: {
+    most?: number;
+    from?: number;
+    leave?: boolean;
+    watch?: (room: Room, man: Player) => void;
+  } = {},
 ): Run => {
   readyCaves();
   const room = new Room(
@@ -188,6 +194,11 @@ export const playCaves = (
       });
       // Nor does he fight from outside it: nothing of his does them any harm from there.
       hands.errand = !!pick || outward(arena, p) > 0.95;
+    }
+    // His light is all that tells of the third weapon: he makes for it as soon as it is there.
+    if (state.offered && !(state.found & 4) && !leave) {
+      hands.errand = true;
+      return def.finds.find(f => f.kind === 'third')!.at;
     }
     if (pick) {
       return pick;

@@ -118,8 +118,8 @@ export const RANK_TRAITS: Readonly<Record<number, typeof TRAITS>> = {
  */
 export const LOADOUTS: Readonly<Record<number, readonly (readonly string[])[]>> = {
   [ROLE.MARINE]: [
-    ['rifle', 'pistol', 'katana'],
-    ['pistol', 'katana', 'rail'],
+    ['rifle', 'pistol', 'sabre'],
+    ['pistol', 'sabre', 'rail'],
     ['flak', 'rocket', 'rifle'],
   ],
   [ROLE.NINJA]: [

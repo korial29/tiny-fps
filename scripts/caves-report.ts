@@ -1,7 +1,8 @@
 // caves-report: the caves played from the first second to the boarding by the machine of test/caves-run.ts, each class
 // and seed on the real room and map, to tune the level (docs/CAVES.md "Played by a machine").
 //
-//   npm run caves-report -- [--roles marine,ninja,hunter] [--seeds 8] [--from 0] [--most 30] [--verbose]
+//   npm run caves-report -- [--roles marine,ninja,hunter] [--seeds 8] [--from 0] [--most 30] [--leave] [--verbose]
+// --leave: the third weapon stays where it is
 import { parseArgs } from 'node:util';
 import { ROLE } from '../src/shared/kit';
 import { playCaves } from '../test/caves-run';
@@ -14,6 +15,7 @@ const { values: o } = parseArgs({
     first: { type: 'string', default: '1' },
     from: { type: 'string', default: '0' },
     most: { type: 'string', default: '30' },
+    leave: { type: 'boolean', default: false },
     verbose: { type: 'boolean', default: false },
   },
 });
@@ -43,6 +45,7 @@ for (const role of o.roles.split(',')) {
     const r = playCaves(ROLE[role.toUpperCase() as 'MARINE'], seed, {
       from: +o.from,
       most: +o.most,
+      leave: o.leave,
     });
     runs.push(r);
     line(`${role} ${seed}`, [

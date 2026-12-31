@@ -30,7 +30,7 @@ describe("the preview's rank panel", () => {
     expect(tiles(el)).toEqual([
       ['Pistol', undefined, true],
       ['Laser rifle + grenades', undefined, true],
-      ['Katana', undefined, true],
+      ['Laser sabre', undefined, true],
       ['Flak shotgun', 'rank 5', false],
       ['Rail gun', 'rank 6', false],
       ['Rocket launcher', 'rank 7', false],

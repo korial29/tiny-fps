@@ -8,6 +8,9 @@ export const MANNEQUIN = -80;
 /** Another, their chief: his outfit is made for him alone. */
 export const CHIEF_MANNEQUIN = -81;
 
+/** And one who lies dead in their plain from the start (caves/dead/). */
+export const FALLEN = -82;
+
 let guards: ReadonlySet<number> = new Set();
 /** The chiefs among them, by id. */
 let led: ReadonlySet<number> = new Set();
@@ -23,7 +26,7 @@ export const setGuards = (ids: Iterable<number> = [], leads: Iterable<number> = 
 
 /** Whether the player `id` wears it. */
 export const isGuard = (id: number): boolean =>
-  id === MANNEQUIN || id === CHIEF_MANNEQUIN || guards.has(id);
+  id === MANNEQUIN || id === CHIEF_MANNEQUIN || id === FALLEN || guards.has(id);
 
 /** Gives the guard `id` their chief's outfit, or takes it from him: the harness's alone. In a match the roster says who he is. */
 export const setChief = (id: number, on = true): void => {

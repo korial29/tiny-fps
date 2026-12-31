@@ -399,13 +399,14 @@ describe('riding a rover', () => {
       const s = soldier(out, book.get(1)!, [0.1, 0.8, 0.2])!;
       return { n: out.length / STRIDE, s };
     };
-    const bare = draw({}, { driver: 1 }).n;
     for (const o of [
       { ammo: 5 },
       { railed: true, rail: 3 },
       { rifled: true },
       { blade: true, wield: true },
     ]) {
+      // The sabre's bracelet stays on his arm (the user, 2026-12-31).
+      const bare = draw({ blade: 'blade' in o }, { driver: 1 }).n;
       const driver = draw(o, { driver: 1 });
       expect(driver.n).toBe(bare);
       // On the grips, either side of the column.

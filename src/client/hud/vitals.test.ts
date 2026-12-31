@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BODY } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
+import { ARM } from '../../shared/protocol/arm';
+import { GLYPHS as SHAPES } from './glyphs/data';
 import { GUN_MAG, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
@@ -158,12 +160,12 @@ describe('the vitals on the HUD', () => {
     const lit = () =>
       [...slots().children].filter(k => k.classList.contains('a')).map(k => k.textContent);
 
-    it('has a gun glyph, a katana glyph, the Hunter’s, the flak shotgun’s, the rocket launcher’s and the crossbow’s, in the same place', () => {
+    it('has a gun glyph, a sabre glyph, the Hunter’s, the flak shotgun’s, the rocket launcher’s and the crossbow’s, in the same place', () => {
       expect(glyphs()).toHaveLength(6);
       expect(ammo().querySelector('data')).not.toBeNull();
     });
 
-    it('shows the katana in hand with no counter, and the gun with it', () => {
+    it('shows the sabre in hand with no counter, and the gun with it', () => {
       hud.vitals(5, 30, true, true);
       expect(ammo().hidden).toBe(false);
       expect(ammo().classList.contains('k')).toBe(true);
@@ -172,7 +174,16 @@ describe('the vitals on the HUD', () => {
       expect(count().textContent).toBe('30');
     });
 
-    it('shows the katana alone whatever `wield` says: it is all there is', () => {
+    it('draws the katana for the ninja alone (the user, 2026-12-31)', () => {
+      const shape = () => ammo().querySelector('svg+svg path')!.getAttribute('d');
+      hud.vitals(5, 30, true, true);
+      expect(shape()).toBe(SHAPES[ARM.SABRE][1]);
+      screen.querySelectorAll<HTMLElement>('[aria-label="Class"] [role=radio]')[ROLE.NINJA].click();
+      hud.vitals(5, 30, true, true);
+      expect(shape()).toBe(SHAPES[ARM.KATANA][1]);
+    });
+
+    it('shows the sabre alone whatever `wield` says: it is all there is', () => {
       hud.vitals(5, -1, true, false);
       expect(ammo().hidden).toBe(false);
       expect(ammo().classList.contains('k')).toBe(true);
@@ -188,7 +199,7 @@ describe('the vitals on the HUD', () => {
       expect(ammo().classList.contains('k')).toBe(false);
     });
 
-    it('does not mark the katana in hand as an empty gun', () => {
+    it('does not mark the sabre in hand as an empty gun', () => {
       hud.vitals(5, 0, true, true);
       expect(ammo().classList.contains('e')).toBe(false);
       hud.vitals(5, 0, true, false);
@@ -199,13 +210,13 @@ describe('the vitals on the HUD', () => {
       hud.vitals(5, 30, false, false);
       expect(shown()).toEqual(['1 fists', '3 gun']);
       hud.vitals(5, -1, true, true);
-      expect(shown()).toEqual(['1 fists', '2 katana']);
+      expect(shown()).toEqual(['1 fists', '2 sabre']);
       hud.vitals(5, 30, true, false);
       expect(slots().hidden).toBe(false);
-      expect(shown()).toEqual(['1 fists', '2 katana', '3 gun']);
+      expect(shown()).toEqual(['1 fists', '2 sabre', '3 gun']);
       expect(lit()).toEqual(['3 gun']);
       hud.vitals(5, 30, true, true);
-      expect(lit()).toEqual(['2 katana']);
+      expect(lit()).toEqual(['2 sabre']);
       hud.vitals(5, 30, true, false, -1, false, 6, false, -1, false, 0, 0, true);
       expect(lit()).toEqual(['1 fists']);
       expect(ammo().classList.contains('b')).toBe(true);
@@ -215,7 +226,7 @@ describe('the vitals on the HUD', () => {
       const vitals = () =>
         hud.vitals(5, 30, true, false, 7, false, 6, false, 30, false, 0, 0, false, false, 44);
       vitals();
-      expect(shown()).toEqual(['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail']);
+      expect(shown()).toEqual(['1 fists', '2 sabre', '3 gun', '4 rifle', '5 rail']);
       hud.wear(BODY.MALE, { role: ROLE.HUNTER });
       vitals();
       // Five slots, his pistol on 2, the disc on 5, and no fists (the user, 2026-11-26).
@@ -309,7 +320,7 @@ describe('the vitals on the HUD', () => {
       expect(count().textContent).toBe('7');
       expect(shown()).toEqual(['1 fists', '5 rail']);
       hud.vitals(5, 30, true, false, 0, true);
-      expect(shown()).toEqual(['1 fists', '2 katana', '3 gun', '5 rail']);
+      expect(shown()).toEqual(['1 fists', '2 sabre', '3 gun', '5 rail']);
       expect(lit()).toEqual(['5 rail']);
       expect(ammo().classList.contains('e')).toBe(true);
       expect(HUD_CSS).toMatch(/dl\.r svg\{fill:#c9f\}/);
@@ -358,10 +369,10 @@ describe('the vitals on the HUD', () => {
       hud.title('Click to play', 'Rooftops');
       const rows = [...screen.querySelectorAll('tr')].map(r => r.textContent);
       expect(rows).toContain(
-        '1 2 3 4 5 6 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        '1 2 3 4 5 6 7fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain(
-        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, laser sabre, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain('Wheelnext weapon');
       expect(rows).toContain('W + Left clickthrust');

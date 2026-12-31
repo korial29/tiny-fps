@@ -102,6 +102,7 @@ export interface Glory {
 export const createGlory = (
   hunter: (id: number) => boolean = () => false,
   room: Room = () => 1,
+  sabre: (p: PlayerState) => boolean = () => false,
 ): Glory => {
   let k: Kill | undefined;
   /** The bodies of the kills before it, which lie as they fell until they are gone. */
@@ -202,7 +203,7 @@ export const createGlory = (
     frame(me, others, dt) {
       now = me;
       const foe = me?.exec && me.lock ? others.find(q => q.id === me.foe) : undefined;
-      const move = me && foe && !me.down ? moveOf(me, foe, hunter(me.id)) : undefined;
+      const move = me && foe && !me.down ? moveOf(me, foe, hunter(me.id), sabre(me)) : undefined;
       const down = (id: number) => !!others.find(q => q.id === id)?.down;
       const drop = (l: Kill) => {
         given.push(l.foe);
@@ -348,6 +349,7 @@ export const createGlory = (
         // Opened, once he has let go of it.
         curls: [k.dropped ? l * (1 - over([k.dropped, k.dropped + 6], e)) : l, r],
         long: longOf(move, e, kin),
+        ...(move.hilt?.lean && { lean: w * at(move.hilt.lean, e)[0] }),
         pose: body => {
           const lay = (arm?: Hold, left?: Hold) =>
             figure(move.killer, e, own, body, fate, {

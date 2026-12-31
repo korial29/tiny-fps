@@ -48,7 +48,7 @@ describe('the palace and its guards’ chunk', () => {
   it('his fight loads it, and nothing of the caves’', async () => {
     open(PALACE_KEY, { mode: 'boss' });
     await vi.waitFor(() => expect(guardsKit.guard).toBeDefined(), 20_000);
-    expect(guardsKit.createHalberds).toBeDefined();
+    expect(guardsKit.hear).toBeDefined();
     expect(cavesKit).toEqual({});
   });
 

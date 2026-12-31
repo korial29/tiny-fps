@@ -1,3 +1,4 @@
+import { guardsKit } from '../../guards/kit';
 import { buildOf } from '../../../shared/kit';
 import { PHASE, armable } from '../../../shared/station';
 import { lookMode } from '../../survival/look';
@@ -111,7 +112,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
           ? lamps(world.def.station, pov, st?.phase === PHASE.ARMED, now / 1000)
           : []),
         ...tracer.lights(),
-        ...(s.stage?.lights() ?? []),
+        ...(s.stage?.lights() ?? guardsKit.specialLights?.() ?? []),
       ],
       third || vision.scoped ? undefined : body,
       ctf,

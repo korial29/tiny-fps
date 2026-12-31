@@ -12,6 +12,5 @@ export const cavesKit: Partial<CavesPart> = {};
 export const loadCavesKit = () =>
   Promise.all([import('./caves'), loadGuardsKit()]).then(([m]) => {
     Object.assign(cavesKit, m.part);
-    m.lead();
     return m;
   });

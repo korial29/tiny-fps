@@ -1,3 +1,4 @@
+import { guardsKit } from '../../guards/kit';
 import { EXEC } from '../../../shared/constants/health';
 import { arc, gunsOf } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
@@ -181,6 +182,10 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   overview.runners?.(fr.visible, me);
   // The caves' scene that plays (caves/scene.ts): a cinematic's camera, the hands put away.
   const film = !!s.stage?.look(fr, s.match?.caves, s.world);
+  if (!s.stage) {
+    // In the palace nothing else tells his special attacks (the user, 2026-12-31).
+    guardsKit.tellDuel?.(s.match?.boss?.chief, fr.dt);
+  }
   hud.film(film);
   if (film) {
     hud.outside(true);

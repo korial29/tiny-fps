@@ -289,7 +289,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ...((def.caves && cavesKit.warmBodies?.(def)) || []),
             ...((def.caves && cavesKit.warmScenes?.(def)) || []),
-            ...((guarded(def) && guardsKit.guard?.steps(!!def.helmets, !!def.armor, !!def.caves)) ||
+            ...((guarded(def) && guardsKit.guard?.steps(!!def.helmets, !!def.armor, !def.caves)) ||
               []),
             ...((giant && jarlKit.steps?.()) || []),
             ...((robot && dreadKit.steps?.()) || []),

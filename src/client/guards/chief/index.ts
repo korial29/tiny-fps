@@ -1,4 +1,4 @@
-// All that is the chief's own in how a guard is drawn (guards/led.ts), in the caves' chunk.
+// All that is the chief's own in how a guard is drawn (guards/led.ts), in the guards' chunk.
 import { chargeAt, lightAt } from '../specials/blade';
 import { seeHim } from '../specials/him';
 import { layOn, ownOn } from '../specials/moves';

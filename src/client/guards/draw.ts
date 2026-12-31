@@ -217,8 +217,11 @@ const draw = (d: Dress, sink: number): void => {
   }
 };
 
-/** Builds all of it, a piece a step, into the store, then a guard whole at every level, his body in black too; and their chief where he comes (`his`). */
-const steps = (helmets: boolean, armor: boolean, his = !!chief.face): Step[] => [
+/**
+ * Builds all of it, a piece a step, into the store, then a guard whole at every level, his body in black too; and their chief once he is given (led.ts). `dead`: their hands as they go limp too,
+ * but in the caves, which keep their own dead's (caves/cast/bodies.ts).
+ */
+const steps = (helmets: boolean, armor: boolean, dead = false, his = !!chief.face): Step[] => [
   ...(his ? Object.values(LOOKS) : [LOOKS.guard]).flatMap(look =>
     LODS.flatMap(lod =>
       partsOf(look).map(p => () => {
@@ -237,8 +240,7 @@ const steps = (helmets: boolean, armor: boolean, his = !!chief.face): Step[] => 
   ...(his ? [MANNEQUIN, CHIEF_MANNEQUIN] : [MANNEQUIN]).flatMap(id =>
     arms.fitting(id, 0, { role: 0, body: 0 }, [1, 1, 1], helmets, armor),
   ),
-  // The caves keep their own dead's hands (caves/cast/bodies.ts).
-  ...(his ? [] : limp(helmets, armor)),
+  ...(dead ? limp(helmets, armor) : []),
 ];
 
 /** How many vertices each piece of `look` has at `lod`, those of the frame last: the cloths, and the chief's face. */

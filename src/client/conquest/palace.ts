@@ -50,7 +50,7 @@ export const recordPalace = (c: Conquest, win: boolean, stars = 0): Conquest => 
 /**
  * The room's rules for the palace fight: the boss mode on its palace, the conquest's level and
  * ranks; red is the player and his bots, his faction's class (Rules.botRoles' mates; never a
- * xeno), blue the Dictator and his guards, drawn by the boss mode from the three factions.
+ * xeno), blue the Dictator and his halberd guards, the boss mode's own.
  */
 export const palaceRules = (c: Conquest): Partial<Rules> | undefined =>
   palaceOpen(c)

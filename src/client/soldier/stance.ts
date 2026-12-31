@@ -1,15 +1,14 @@
-import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import { BLOW, EXEC } from '../../shared/constants/health';
 import type { Drawn } from '../glory/played';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { CUT, MODE } from '../../shared/types';
-import { BITE, devour, stowed } from '../body/motion';
+import { stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
 import { palmed } from '../body/slap';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { wrestle } from '../duel/wrestle';
-import { FEAST } from '../xeno/feast/constants';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
@@ -28,7 +27,7 @@ import {
   stepsOf,
   swapOf,
 } from '../gun/reload';
-import { cavesKit } from '../caves/kit';
+import { guardsKit } from '../guards/kit';
 import { poled } from '../guards/attack';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
@@ -41,12 +40,15 @@ import { add, basis, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, handling, pouchAt, seatAt } from './pouch';
 import { FED, HANDLED, OWN_PASSES } from './data/pouch';
-import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
-import type { Pose, Quat } from '../rig';
-import { lifted } from './animate';
+import { JOINT as J, RESTS, axis, mul, skeletonOf, slerp, solve } from '../rig';
+import type { Pose } from '../rig';
+import { beast, rocking } from './beast';
+import { BARE, giantAt } from './bosses';
+import { lifted } from './lifted';
 import { recoil } from './halt';
 import { convulse } from '../tesla/convulse';
-import { brandish, carried, ease } from './carry';
+import { brandish } from './brandish';
+import { carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
 import { relean } from './relean';
 import { checking, inspected, raising } from './check';
@@ -61,10 +63,8 @@ import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 import { crawled } from '../survival/crawler/kin';
 import { brood } from '../survival/kit';
-import { menace, prowl, stood } from './prowl';
 import { ARMS, letGo } from './letgo';
 import { readied } from '../ready/blade';
-import { coil } from '../ready/coil';
 import { tightness } from '../ready/gun';
 import { throned } from '../dictator/state';
 import { laughing } from '../dictator/laugh';
@@ -73,52 +73,17 @@ import { RISE } from '../dictator/acts/data';
 import { flinched } from './flinched';
 import { jarlKit } from '../jarl/kit';
 
-/**
- * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
- * when the runner is close): the jacket in `color` (r, g, b), dark
- * trousers, skin, hair in his own colour (hairOf()) and light shoes, posed by its gait. A dash trails a few glowing streaks.
- */
 /** Over this the weapon is all put away (Runner.stow), under one less it is all in hand. */
 const STOWED = 0.99;
 
 /** The runner's pose this frame, solved: the gait, the fall and sink of one down, and the weapon's hold; and the way the body faces. */
-/** A pose with nothing in it, for one wholly laid over: shared, so frozen. */
-const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as Quat[] });
-
-/** How far the xeno and its prey rock together (swaying()), still as its teeth go in. */
-const rocking = (r: Runner): number => {
-  const e = r.maul ?? 0;
-  return (
-    0.7 *
-    kit.xeno.swaying(GLORY_TICKS - e, r.mount!) *
-    (1 - kit.xeno.swell(e, BITE[1], BITE[2], 999, 1000))
-  );
-};
-
-/** The Jarl's (jarl/acts/): his whole body is his own, on his own bones, whatever he is at. */
-const giant = (r: Runner, g: NonNullable<Runner['giant']>): ReturnType<typeof stance> => {
-  const { p } = r;
-  // Dead, he lies where he fell: the boss does not sink away as one who comes back does.
-  const sink = 0;
-  let pose = jarlKit.pose!(g, [p.x, p.y, p.z], p.yaw, BARE);
-  if (p.down) {
-    pose = kit.xeno.topple(pose, g.m.t);
-  } else {
-    pose = r.flinch > 0 ? flinched(pose, r) : pose;
-    pose = r.smote ? recoil(pose, r.smote) : pose;
-  }
-  const s = solve(pose);
-  jarlKit.holds!(g, s, p.yaw);
-  return { s, sink, yaw: pose.yaw, carry: undefined };
-};
-
 export const stance = (
   r: Runner,
 ): { s: ReturnType<typeof solve>; sink: number; yaw: number; carry?: [Vec3, Vec3[]] } => {
   const { p } = r;
   r.hold = undefined;
   if (r.giant && jarlKit.pose && !r.pin) {
-    return giant(r, r.giant);
+    return giantAt(r, r.giant);
   }
   // Down or floored, the weapon stays in the hand as it falls. At the wheel both hands are on the yoke.
   const lying = !!p.down || r.gait.fallen || driving(r);
@@ -205,64 +170,7 @@ export const stance = (
     pose = convulse(pose, r.t, r.shock);
   }
   if (r.look?.role === ROLE.XENO && !lying) {
-    // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.
-    if (!fours) {
-      pose = coil(prowl(pose, solve(pose), p, r.t, stood(r), r.gait.slid, tightness(r)), r);
-    }
-    // A swipe of its claws: a feral slash over the prowl, not a punch (xeno/swipe/swipe.ts).
-    if (r.swipe) {
-      pose = kit.xeno.swiped(pose, r.swipe);
-    }
-    // Its head still down at his a while after the kill (FEAST.FEED), lifted slowly at the end;
-    // turned to him all along, whatever the player looks at.
-    const fed = ease((r.feed ?? 0) / FEAST.FEED[1]);
-    const prey = mate ?? (fed ? r.fedOn : undefined);
-    if (prey) {
-      pose = kit.xeno.intent(pose, prey, Math.max(r.mount ?? 0, fed));
-    }
-    // Lifting, it keeps its head low (FEAST.LOW), then lets it come up slowly: not too high at once.
-    const [held, slow] = FEAST.LOW;
-    if (r.menace || p.lock || mate || fed) {
-      const bite = r.feed ? held + (devour(0) - held) * fed : 0;
-      pose = menace(pose, p.lock ? devour(GLORY_TICKS - (r.maul ?? GLORY_TICKS - p.lock)) : bite);
-    } else if (r.low) {
-      // The whole of its menace let go of together, as its head comes up.
-      const k = ease(r.low / slow);
-      const m = menace(pose, held);
-      pose = { ...pose, rot: pose.rot.map((q, j) => slerp(q, m.rot[j], k)) };
-    }
-    pose = r.fours?.apply(pose) ?? pose;
-    // In the water it swims as an eel does (swim/swim.ts), whatever the gait under it.
-    pose = r.swim?.apply(pose) ?? pose;
-    if (mate) {
-      // After the kill it hops back off him on an arc (FEAST.HOP), its head still at his.
-      // It pushes off: slow at first.
-      const m = p.lock ? r.mount! : 1 - (1 - r.mount!) ** 1.5;
-      const hop = p.lock ? 0 : Math.sin(Math.PI * (1 - m));
-      pose = kit.xeno.seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
-    }
-    // Standing as it eats; down in a low hunting crouch only at the end, as its head comes up
-    // (FEAST.CROUCH, the user 2026-11-17), then back to its prowl slowly.
-    pose = kit.xeno.crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
-    if (r.maul !== undefined) {
-      const done = p.lock || r.maul >= GLORY_TICKS - 3;
-      const w = (done ? 1 : r.mount!) * (1 - (r.fours?.weight ?? 0));
-      pose = kit.xeno.maul(pose, r.maul, r.fate ?? 0, w, r.held);
-      pose = r.eyed ? kit.xeno.glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
-    }
-    // It shakes what it bites, then only chews (glare()).
-    pose = kit.xeno.chew(
-      pose,
-      (p.lock ? kit.xeno.eating(p.lock, r.mount ?? 0) : fed) * kit.xeno.shaking(r.maul ?? 0),
-      r.t,
-    );
-    // Its dome's rear kept off its back whatever the pose (the coordinator, 2026-12-08), more so
-    // in the feast, bent over its prey.
-    // Under a ceiling its head is tipped right back, to its prey under it.
-    pose = kit.xeno.nape(
-      pose,
-      r.fours?.hang?.share ? r.fours.hang.nape : Math.max(r.mount ?? 0, fed),
-    );
+    pose = beast(pose, r, fours, mate);
   } else if (crawler) {
     // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).
     const hold = r.look?.role === ROLE.HUNTER ? brood.HUNTER_HOLD : undefined;
@@ -319,7 +227,7 @@ export const stance = (
   r.stood = p.down ? r.stood : pose;
   let s = solve(pose);
   if (poled(p) && !busy) {
-    pose = cavesKit.guard?.borne(pose, r) ?? pose;
+    pose = guardsKit.guard?.borne(pose, r) ?? pose;
     s = solve(pose);
   } else if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

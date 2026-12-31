@@ -12,30 +12,14 @@ import { ease } from '../../shape/ease';
 import type { Attack } from '../attack';
 import { STAND } from '../data/carry';
 import { LATE } from '../data/moves';
-import {
-  CRESCENT_KEYS,
-  HEAVE,
-  LAGS,
-  OWN,
-  PIVOT,
-  PROPS,
-  SLAM_KEYS,
-  WHIRL_KEYS,
-} from '../data/specials';
+import { CRESCENT_KEYS } from '../data/crescent';
+import { SLAM_KEYS } from '../data/slam';
+import { HEAVE, LAGS, OWN, PIVOT, PROPS } from '../data/specials';
+import { WHIRL_KEYS } from '../data/whirl';
 import { AT, PART_OF, along, trackOf } from '../keys';
 import type { Track } from '../keys';
-
-/** What he does of his own in one, over a row of keys.ts. */
-export interface Own {
-  /** How much he stands on his rest pose, not on the gait's. */
-  w: number;
-  /** How much he is turning round; the way he goes as he does. */
-  whirl: number;
-  way: number;
-  /** How much his left fist is on his thigh. */
-  prop: number;
-}
-export const createOwn = (): Own => ({ w: 0, whirl: 0, way: 0, prop: 0 });
+import { isSpecial } from './own';
+import type { Own } from './own';
 
 const tracks = ({ once, low }: typeof SLAM_KEYS) => [trackOf(once, STAND), trackOf(low, STAND)];
 const whirl = trackOf(WHIRL_KEYS, STAND);
@@ -57,8 +41,6 @@ const blows = Object.fromEntries(
 );
 /** Seconds from its start to the end of the whirl. */
 const [TURNS, STOPS] = [WHIRL.warn / TICK_HZ, (WHIRL.warn + WHIRL.ticks) / TICK_HZ];
-
-export const isSpecial = (a: Attack | undefined): boolean => !!a && a.kind in TRACKS;
 
 /** The special `a` over the carry, into `v`: no part of him is late at a blow. */
 export const layOn = (v: number[], a: Attack): void => {

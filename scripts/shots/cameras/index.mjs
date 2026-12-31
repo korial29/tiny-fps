@@ -117,6 +117,7 @@ import {
   lightMoonGen,
 } from './light.mjs';
 import palace from './palace.mjs';
+import palaceGuards from './palace-guards.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
 import pistolHunter from './pistol-hunter.mjs';
@@ -313,6 +314,7 @@ export const TARGETS = {
   'fort-krigare': krigare,
   // The Dictator's palace, the boss mode's arena.
   palace,
+  'palace-guards': palaceGuards,
   // His lightning and his rise's shock wave there (src/client/boss/storm/).
   storm,
   // His shell of stones and his balls of energy (src/client/boss/shell/).

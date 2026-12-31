@@ -242,7 +242,7 @@ export const GUN_READY = {
   square: 0.02,
 };
 
-/** A blade's guard at the ready from the eye (soldier/carry.ts brandish()): the hands' place, the way of the blade, as CARRY. */
+/** A blade's guard at the ready from the eye (soldier/brandish.ts brandish()): the hands' place, the way of the blade, as CARRY. */
 export interface Guard {
   hold: readonly number[];
   /** How far the whole goes between its two holds (dwell()), how long it stays in one and takes to go. */

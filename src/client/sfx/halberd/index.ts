@@ -1,4 +1,4 @@
-// The guards' halberds heard (data.ts), in the caves' chunk (sfx/caves/): one hum for all those near him, each attack told by a
+// The guards' halberds heard (data.ts), in the guards' chunk (guards/index.ts): one hum for all those near him, each attack told by a
 // cue of its own as it starts, its discharge as it strikes, the blow on him who plays, the halberd going out and falling as a guard dies. Everything goes by the
 // attack's own ticks (shared/halberd/), never by fixed seconds. The guards are only ever the snapshots', never predicted,
 // so nothing is replayed. A blow stopped or beaten aside is combat/fend.ts's; one on another, melee/index.ts's.
@@ -9,11 +9,9 @@ import { life } from '../../combat/events';
 import { poled } from '../../guards/attack';
 import { hearDrops } from '../../guards/drop';
 import type { Vec3 } from '../../mesh';
-import { GRUNTS_SPRITE } from '../../voice/guard/grunts';
 import type { Audio, Loop } from '../audio';
 import { SOUND } from '../sounds';
-import { createChief } from './chief';
-import { CHIEF_SOUNDS, chiefSamples } from './chief/render';
+import type { createChief } from './chief';
 import { BLAMED, DB, DROPPED, LATE, LEAD, NEAR, SPAN, STRAY, TALL } from './data';
 import { HALBERD_SOUNDS, halberdSamples } from './render';
 
@@ -38,14 +36,15 @@ export interface Halberds {
 }
 
 export const createHalberds = (
-  audio: Pick<Audio, 'bank' | 'play' | 'loop' | 'line' | 'load'>,
+  audio: Pick<Audio, 'bank' | 'play' | 'loop'>,
   random: () => number = Math.random,
+  /** Their chief's special attacks, where he comes (chief/). */
+  chief?: ReturnType<typeof createChief>,
 ): Halberds => {
   const guards = new Map<number, Heard>();
   /** The own player's id and life at the last frame. */
   let own: [id: number, life: number] | undefined;
   let takes = 0;
-  const chief = createChief(audio, random);
   /** The guards whose halberd was alight at the last frame, and the hum they share. */
   const lit = new Set<number>();
   let hum: Loop | undefined;
@@ -168,11 +167,7 @@ export const createHalberds = (
   };
 
   return {
-    ahead: () => [
-      () => void audio.load(GRUNTS_SPRITE),
-      ...HALBERD_SOUNDS.map(id => () => audio.bank(id, halberdSamples(id))),
-      ...CHIEF_SOUNDS.map(id => () => audio.bank(id, chiefSamples(id))),
-    ],
+    ahead: () => HALBERD_SOUNDS.map(id => () => audio.bank(id, halberdSamples(id))),
     frame(me, others, eye, quiet = false) {
       const armed = others.filter(p => p.halberd);
       armed.forEach(p => goesOut(p, quiet));
@@ -180,7 +175,7 @@ export const createHalberds = (
       if (!quiet) {
         armed.forEach(hear);
       }
-      chief({ me, others: armed, eye, quiet });
+      chief?.({ me, others: armed, eye, quiet });
       if (me) {
         const now = life(me);
         if (own?.[0] === me.id && now < own[1]) {

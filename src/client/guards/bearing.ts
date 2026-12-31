@@ -34,8 +34,9 @@ import type { Dropped } from './drop';
 import { AT, N, PART_OF, along, flat, trackOf } from './keys';
 import type { Track } from './keys';
 import { partOf } from './stage';
-import { createOwn, isSpecial, layOn, ownOn } from './specials/moves';
-import type { Own } from './specials/moves';
+import { chief } from './led';
+import { createOwn, isSpecial } from './specials/own';
+import type { Own } from './specials/own';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 
@@ -150,7 +151,7 @@ const strike = (v: number[], a: Attack, seed: number): void => {
 const over = (b: Bearing, seed: number): number[] => {
   const v = ZERO();
   if (b.blow && isSpecial(b.blow)) {
-    layOn(v, b.blow);
+    chief.layOn!(v, b.blow);
   } else if (b.blow) {
     strike(v, b.blow, seed + 131 * b.n);
   } else if (b.act) {
@@ -219,5 +220,6 @@ export const bear = (r: Runner, p: PlayerState, dt: number, world?: World): void
   for (let j = 0; j < N; j++) {
     b.v[j] += lays[j] + b.left[j] * rest;
   }
-  ownOn(b.own, b.v, b.collar, b.blow, p, r.t, dt);
+  // Nothing for all but him.
+  chief.ownOn?.(b.own, b.v, b.collar, b.blow, p, r.t, dt);
 };

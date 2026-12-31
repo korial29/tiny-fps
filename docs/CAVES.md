@@ -390,12 +390,22 @@ winded face is seen. He does not turn after him from there: walking round him pa
 - He does not die in the caves. The blow that would take his last health leaves him up with 1 (`yields()`, `room/caves/ward.ts`), untouchable
   (`spent()`), his special, rings, crescents and swing over: no frag, no death, no body. The palace's guards and his own men die as before.
 - As that tick ends (`flees()`, `room/caves/escape.ts`) he is put on the ground under him, his face to the player, all shots in the air are gone, and the
-  scene `escape` starts: a cinematic of 7 s (`SCENE_TICKS`), which any key skips, once a match. His bar goes with it.
+  scene `escape` starts: a cinematic of 7.6 s (`SCENE_TICKS`), which any key skips, once a match. His bar goes with it.
 - At its end, or skipped, he leaves the room (`vanish()`), his ambush is over and the ship starts to come. A level without the scene (the tests') has him gone at once.
 - The player down in the same tick: no scene, and the fight starts afresh as after any death.
-- On the page (`client/caves/cast/escape.ts`): the room's own chief plays it, found by `PlayerInfo.chief`. One fixed camera, placed from him and from the player
-  (`seenAt()`): the first place of `CAMERA` with nothing between it and him, clear of the ground, the rocks and the player. His line starts at `SAYS`; from `VANISH`
-  (5.3 s) on he is not drawn (`Act.hides`), nor in the frames that lag behind the scene's end.
+- On the page (`client/caves/cast/escape.ts`): the room's own chief plays it, found by `PlayerInfo.chief`. Its moments (`escape.data.ts`): his line at `SAYS`
+  (1.6 s, "soon" ends at 5.35 s), the energy gathers from `CHARGE` (5.15 s), he is gone at `VANISH` (6.15 s: not drawn from then on, `Act.hides`, nor in the
+  frames that lag behind the scene's end), the empty place till 7.6 s.
+- His acting (`beaten.ts`, moments and breath in `guards/data/beaten.ts`): thrown back by the blow, he drops on his left knee and catches himself on his
+  halberd, gets his breath with his head hanging, raises it for his line, then plants himself and pushes up on the shaft till he is gone; his blade fails with
+  the blow and lights again from `CHARGE`. It is laid on his guard as any `Part` (`guards/stage.ts`); its `lays` pins what the ground holds, his knee, his feet
+  and the butt of his halberd (`Own.kneel`, `Own.stick`; `guards/move.ts` puts his hips and his hands by them), so none slides. He goes on from whatever the
+  last blow found him in: the pose and its blow fade over `TAKEN`, he comes round to the player over `TURNS`, and falls if he was in the air.
+- His face and his lips: `defies.data.ts`, keyed on the recording as those of `threat` (`speech.ts` plays both). A new recording needs them set again.
+- The camera goes on one rail (`railOf()`, `seenAt()`, keys in `RAIL`): all of him, within 1.4 m of his face for the line, then all of him, 1.5 m of ground round him
+  and the air over his blade from before `VANISH` on. The first way round him in `CAMERA` that is clear from its start to its end (`STOPS`) is taken, and kept
+  while it stays so. The player's own body is not drawn.
+- Gates: `npm run pose-report -- --role guard --move chiefbeaten` (from his guard) and `chiefbeatenwhirl` (out of his whirl), the same with `motion-report`.
   `npm run shots -- --target caves-scenes --pixel --cams escape,escape-rock,escape-edge,escape-far,escape-gone`.
 
 ## The guards' outfit (the user, 2026-12-29)

@@ -9,7 +9,10 @@ import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SLAM, SPECIAL, WHIRL } from '../../../shared/caves/chief/data';
 import { landed, leftTo, lengthOf } from '../../../shared/caves/chief/state';
+import { beaten, comesRound } from '../../caves/cast/beaten';
+import { VANISH } from '../../caves/cast/escape.data';
 import { tellDuel } from '../../guards/specials/clock';
+import { setParts } from '../../guards/stage';
 import { setChief } from '../../guards/state';
 import type { Move } from './moves';
 
@@ -20,7 +23,7 @@ const ARMED: Partial<PlayerState> = {
 export const FROM = 30;
 
 /** On guard, then the attack `cut` from FROM, again every `every` ticks when told; parried `parry` ticks into it, or put down at `falls`. */
-const striking =
+export const striking =
   (
     cut?: number,
     { parry, falls, every }: { parry?: number; falls?: number; every?: number } = {},
@@ -45,7 +48,7 @@ const striking =
   };
 
 /** Their chief's special `act` from FROM, as the room has him do it (room/caves/specials.ts); struck out of it `parry` ticks in. */
-const special =
+export const special =
   (act: number, low = false, parry = Infinity) =>
   (k: number, p: PlayerState): void => {
     Object.assign(p, ARMED);
@@ -76,6 +79,25 @@ const special =
     }
   };
 
+/** Their chief beaten as the scene `escape` has him (caves/cast/beaten.ts), from tick `from` on: struck out of what `before` had him in. */
+export const beats =
+  (before?: (k: number, p: PlayerState) => void, from = FROM, yaw = 0) =>
+  (k: number, p: PlayerState): void => {
+    Object.assign(p, ARMED);
+    setChief(p.id);
+    const t = (k - from) / TICK_HZ;
+    if (t < 0) {
+      setParts();
+      before?.(k, p);
+      yaw = p.yaw;
+      return;
+    }
+    tellDuel(undefined, 0);
+    Object.assign(p, { swing: 0, zap: false, vx: 0, vz: 0, vy: 0, y: 0, ground: true });
+    p.yaw = comesRound(yaw, 0, t);
+    setParts(new Map([[p.id, beaten(t, [p.x, p.y + 1.6, p.z - 3])]]));
+  };
+
 const EAST = (3 * Math.PI) / 2;
 const stands: Move = { secs: 4, at: [0, 0, 40], yaw: 0, speed: 0, keys: () => 0 };
 const goes = (keys: number, speed = 0, secs = 2): Move => ({
@@ -100,6 +122,11 @@ export const GUARD_MOVES: Record<string, Move> = {
   chiefcrescents: { ...stands, secs: 3.4, host: special(SPECIAL.CRESCENT, true), once: true },
   chiefwhirl: { ...stands, secs: 6, host: special(SPECIAL.WHIRL), once: true },
   chiefstopped: { ...stands, secs: 3, host: special(SPECIAL.CRESCENT, true, 122), once: true },
+  chiefbeaten: { ...stands, secs: 0.5 + VANISH, host: beats(), once: true },
+  chiefbeatenwhirl: {
+    ...{ ...stands, secs: 2 + (FROM + WHIRL.warn) / TICK_HZ + VANISH, once: true },
+    host: beats(special(SPECIAL.WHIRL), FROM + WHIRL.warn + 90),
+  },
   polestopped: blow(ATTACK.THRUST, 2, { parry: ATTACKS[ATTACK.THRUST].strike }),
 };
 /** Put down on guard: the ragdoll has him, so only the harness plays it. */

@@ -181,8 +181,8 @@ export const SCENE_TICKS: { readonly [K in SceneDef['kind']]: number } = {
   latched: TAKEN.rise + RISE * TICK_HZ,
   ceiling: 5 * TICK_HZ,
   threat: BLAST + 9.1 * TICK_HZ,
-  // He says his last line and is gone at 5.3 s (client/caves/cast/escape.data.ts; the user, 2026-12-31).
-  escape: 7 * TICK_HZ,
+  // He says his last line, is gone at 6.15 s, and the empty place is seen (client/caves/cast/escape.data.ts; the user, 2026-12-31).
+  escape: 7.6 * TICK_HZ,
   leave: 5 * TICK_HZ,
 };
 export const SKIP_AFTER = TICK_HZ / 2;

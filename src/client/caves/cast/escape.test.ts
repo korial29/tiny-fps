@@ -13,10 +13,14 @@ import { clear, floorAt } from '../../../shared/physics/collision';
 import type { PlayerState } from '../../../shared/types';
 import { build, hidden } from '../../../shared/world';
 import { setKin } from '../../survival/crawler/kin';
+import { partOf } from '../../guards/stage';
 import { createStage } from '../scene';
 import type { Eye } from '../scene';
 import { SAYS, VANISH } from './escape.data';
-import { seenAt } from './escape';
+import { railOf, seenAt } from './escape';
+import { sub } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { FOV_DEG } from '../../render/constants';
 import { UP } from './host';
 
 const world = build({ ...CAVES, brushes: CAVES.brushes.filter(b => !b.lands) });
@@ -32,8 +36,9 @@ beforeAll(() => setKin([{ id: CHIEF, kind: KIND.GUARD, chief: true }]));
 afterAll(() => setKin([]));
 
 describe('the camera of his going', () => {
-  it('has him in full view from everywhere in the plain, clear of the ground, the rocks and the player', () => {
+  it('has him in full view from everywhere in the plain, clear of the ground and the rocks, all along', () => {
     let n = 0;
+    const bad: string[] = [];
     for (let i = -8; i <= 8; i++) {
       for (let k = -8; k <= 8; k++) {
         const [x, z] = [at[0] + (i / 8) * r[0], at[2] + (k / 8) * r[1]];
@@ -50,26 +55,65 @@ describe('the camera of his going', () => {
             continue;
           }
           n++;
-          const v = seenAt(world, chief(x, z), him);
+          const rail = railOf(world, chief(x, z), him);
           const where = `${x.toFixed(1)} ${z.toFixed(1)}, him ${far} m at ${a}`;
-          for (const h of [0.4, 1.1, 1.8]) {
-            expect(hidden(world, [x, at[1] + h, z], v.at), where).toBe(false);
+          for (let t = 0; t < 7.6; t += 0.38) {
+            const v = seenAt(rail, t);
+            for (const h of [0.4, 1.1, 1.8]) {
+              if (hidden(world, [x, at[1] + h, z], v.at)) {
+                bad.push(`${where}: hidden at ${t}`);
+              }
+            }
+            if (v.at[1] - floorAt(world, v.at[0], v.at[2], v.at[1]) < 0.4) {
+              bad.push(`${where}: low at ${t}`);
+            }
+            // On him, or on his face just ahead of him.
+            const to = Math.atan2(v.at[0] - x, v.at[2] - z);
+            if (Math.cos(to - v.yaw) < 0.985) {
+              bad.push(`${where}: off him at ${t}`);
+            }
           }
-          expect(v.at[1] - floorAt(world, v.at[0], v.at[2], v.at[1]), where).toBeGreaterThan(0.4);
-          expect(Math.hypot(v.at[0] - him.x, v.at[2] - him.z), where).toBeGreaterThan(0.6);
-          // On him.
-          const to = Math.atan2(v.at[0] - x, v.at[2] - z);
-          expect(Math.cos(to - v.yaw), where).toBeGreaterThan(0.999);
         }
       }
     }
     expect(n).toBeGreaterThan(500);
+    expect(bad).toEqual([]);
+  }, 30000);
+
+  it('goes the same way though the frame has him come down from a leap first', () => {
+    const [a, b] = [37, 35.6].map(y => railOf(world, chief(92, 50, y), man(86, 50)));
+    expect(a).toEqual(b);
+    expect(a).toEqual(railOf(world, chief(92, 50), man(86, 50)));
   });
 
-  it('is fixed, though the frame has him come down from a leap first', () => {
-    const [a, b] = [37, 35.6].map(y => seenAt(world, chief(92, 50, y), man(86, 50)));
-    expect(a).toEqual(b);
-    expect(a).toEqual(seenAt(world, chief(92, 50), man(86, 50)));
+  it('is by his face as he speaks, never cut, and has all of him and 1.5 m round him as he goes', () => {
+    const rail = railOf(world, chief(92, 50), man(86, 50));
+    const mouth: Vec3 = [92, at[1] + 1.2, 50];
+    let last = seenAt(rail, 0);
+    for (let t = 0; t <= 7.6; t += 1 / 60) {
+      const v = seenAt(rail, t);
+      expect(Math.hypot(...sub(v.at, last.at)), `${t}`).toBeLessThan(0.08);
+      last = v;
+      if (t >= SAYS && t <= SAYS + 3.79) {
+        expect(Math.hypot(...sub(v.at, mouth)), `${t}`).toBeLessThan(2);
+      }
+      if (t >= VANISH - 0.1) {
+        const tall = Math.tan(((FOV_DEG + v.fov) * Math.PI) / 360);
+        for (let k = 0; k < 8; k++) {
+          const [a, h] = [(k * Math.PI) / 4, k % 2 ? 0 : 1.2];
+          const [dx, dy, dz] = sub(
+            [92 + 1.5 * Math.sin(a), at[1] + h, 50 + 1.5 * Math.cos(a)],
+            v.at,
+          );
+          const [s, c] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+          const ahead = -dx * s - dz * c;
+          const flat = ahead * Math.cos(v.pitch) + dy * Math.sin(v.pitch);
+          const up = dy * Math.cos(v.pitch) - ahead * Math.sin(v.pitch);
+          expect(Math.abs(up / flat), `${t} ${k}`).toBeLessThan(tall);
+          expect(Math.abs((dx * c - dz * s) / flat), `${t} ${k}`).toBeLessThan((tall * 16) / 9);
+        }
+      }
+    }
   });
 });
 
@@ -100,12 +144,11 @@ describe('his going', () => {
   it('draws him till VANISH and not after, nor while the frame still has him past the scene', () => {
     const { stage, at: frame } = frames();
     for (let t = 0; t < SCENE_TICKS.escape / TICK_HZ; t += 0.25) {
-      const fr = frame(on, t);
+      const fr = frame(on, t, 0.25);
       expect(ids(fr), `${t} s`).toEqual(t >= VANISH ? [5] : [CHIEF, 5]);
       expect(fr.third).toBe(true);
-      // The player, his face to him.
-      expect([fr.k, fr.me!.id]).toEqual([1, 3]);
-      expect(Math.sin(fr.me!.yaw)).toBeCloseTo(-1, 1);
+      // The player's own body is never in the way.
+      expect(fr.k).toBe(0);
     }
     expect(ids(frame(-1, 0))).toEqual([5]);
     expect(ids(frame(-1, 0, 0.5))).toEqual([5]);
@@ -113,6 +156,34 @@ describe('his going', () => {
     frame(-1, 0, 1);
     expect(ids(frame(-1, 0))).toEqual([CHIEF, 5]);
     stage.destroy();
+  });
+
+  it('has him down from where the last blow found him and round to the player, no jump on the way', () => {
+    const stage = createStage(cavesOf(CAVES)!);
+    const me = man(86, 50);
+    let last: PlayerState | undefined;
+    for (let t = 0; t < 1.2; t += 1 / 60) {
+      // As the frame has him: still turning in his whirl, a metre up.
+      const him = { ...chief(92, 50, at[1] + 1), yaw: 2.6, swing: 20 } as unknown as PlayerState;
+      const fr = {
+        ...{ dt: 1 / 60, me, pov: [0, 0, 0], view: 0, pitch: 0, k: 0 },
+        ...{ lens: { fov: 0, roll: 0 }, visible: [him] },
+      } as unknown as Eye;
+      stage.look(fr, { scene: on, t: Math.round(t * TICK_HZ), part: 5 } as CavesWire, world);
+      const now = fr.visible![0];
+      expect(now.swing).toBe(0);
+      if (last) {
+        expect(Math.abs(now.y - last.y)).toBeLessThan(0.12);
+        expect(Math.abs(now.yaw - last.yaw)).toBeLessThan(0.25);
+      }
+      last = { ...now };
+    }
+    expect(last!.y).toBeCloseTo(at[1], 1);
+    // The player is to his west.
+    expect(Math.sin(last!.yaw)).toBeCloseTo(1, 2);
+    expect(partOf(CHIEF)?.lays).toBeDefined();
+    stage.destroy();
+    expect(partOf(CHIEF)).toBeUndefined();
   });
 
   it('has him gone at once when it is skipped before then', () => {

@@ -424,6 +424,9 @@ const LAZY = {
   // Who crosses with him (assault/leader/crew.ts), a new chunk, 1,468 B measured locally, room left for CI's 300 B; under
   // 3 KB, the user's rule of 2026-12-10, 2026-12-31.
   crew: 1_792,
+  // His body, his poses and his gestures (assault/leader/figure.ts), a new chunk, 15,634 B measured locally; the user agreed to
+  // 16 KB, 2026-12-31.
+  figure: 16_384,
   'terran-leader-opus': 9_472,
   'krigare-leader-opus': 12_288,
   'hyoko-leader-opus': 12_032,
@@ -431,8 +434,9 @@ const LAZY = {
   'krigare-leader-mp3': 30_720,
   'hyoko-leader-mp3': 30_464,
   // The landing's storm seen (weather/downpour.ts: rain, lightning, swell, sunbeam), a new chunk, 12,310 B measured
-  // locally; the user agreed to 12.5 KB, 2026-12-31.
-  downpour: 12_800,
+  // locally; the user agreed to 12.5 KB, 2026-12-31. 16,384 B: the columns of water round the first barges
+  // (assault/approach/pass.ts); 15,562 B measured locally; the user agreed to 16 KB, 2026-12-31.
+  downpour: 16_384,
   // Tranquility's and Landfall's scenery (render/scenery/decor.ts decor()), the rounded stones that both draw
   // counted in each (the user, 2026-11-25: watch the chunks' budgets too).
   // 20,096 B: the base's bevelled kit and round lit buttons (moonbase/round.ts; the user, 2026-11-27).
@@ -563,7 +567,9 @@ const LAZY = {
   // 103,168 B: the caustics' creases shared with the caves (client/water/caustics.ts), +69 B; 102,714 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-29.
   // 105,216 B: the frigate far out at sea and the storm's hooks; 104,697 B measured locally, room left for CI's 300 B; raised
   // under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-31.
-  landfall: 105_216, // Before, 93,952 B: the trenches' dressing and equipment, +15,925 B over master's 77,450 B (93,375 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-23); before 77,824 B: +2,902 B over master for the rework of the Landfall landing, Overlord (the field's arms, beach, cliffs, bunkers, rocks, machine guns, barge and bots; 77,433 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 75,008 B: +2,753 B over master's 71,778 B for the landing map's dune scenery (landfall/turf.ts, beachhead/marram.ts, thickets, barriers; 74,531 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 71,168 B: +6,144 B for the landing's barge (client/assault/barge/; 70,722 B measured locally over 64,731 B; raised over 3 KB, the user's delegation for the landing project to the main session, 2026-12-20); before 65,024 B: +3,328 B for the landing's scenery (client/beachhead/; 64,731 B measured in CI over 61,696 B; raised over 3 KB, the user's delegation for the landing project, 2026-12-19); before 61,696 B:
+  // 106,240 B: the leader's hook on the barge and the hull rocked by the bursts; 105,873 B measured locally, about 3.2 KB over
+  // master with the frigate; the user agreed, 2026-12-31.
+  landfall: 106_240, // Before, 93,952 B: the trenches' dressing and equipment, +15,925 B over master's 77,450 B (93,375 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-23); before 77,824 B: +2,902 B over master for the rework of the Landfall landing, Overlord (the field's arms, beach, cliffs, bunkers, rocks, machine guns, barge and bots; 77,433 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 75,008 B: +2,753 B over master's 71,778 B for the landing map's dune scenery (landfall/turf.ts, beachhead/marram.ts, thickets, barriers; 74,531 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 71,168 B: +6,144 B for the landing's barge (client/assault/barge/; 70,722 B measured locally over 64,731 B; raised over 3 KB, the user's delegation for the landing project to the main session, 2026-12-20); before 65,024 B: +3,328 B for the landing's scenery (client/beachhead/; 64,731 B measured in CI over 61,696 B; raised over 3 KB, the user's delegation for the landing project, 2026-12-19); before 61,696 B:
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).

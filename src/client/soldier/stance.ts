@@ -59,6 +59,7 @@ import { far } from './common';
 import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { CROSSBOW_WELL } from '../ninja/crossbow/hold';
 import { kit } from '../classes/kit';
 import { glory } from '../glory/kit';
 import { crawled } from '../survival/crawler/kin';
@@ -534,6 +535,7 @@ export const stance = (
       0,
       0,
       steps,
+      p.crossbow ? CROSSBOW_WELL : undefined,
     );
     const hip = pouchAt(pos[J.PELVIS], s.rot[J.PELVIS]);
     const f = feeds

@@ -12,6 +12,7 @@ import type { Pieces } from '../../render/store';
 import type { Quat } from '../../rig';
 import type { Lod } from '../../shape/cache';
 import type { Out } from '../../verts';
+import { CROSSBOW_WELL } from './hold';
 import { MUZZLE, NOCK, crossbow, crossbowMag, quarrel } from './model';
 
 /** The gun's kind it is held as. */
@@ -28,6 +29,10 @@ const on = (at: Vec3, [r, u, f]: Vec3[], m: readonly number[], k: number) =>
 /** Where a bolt leaves it, its grip at `at` and its axes `ax` (gun/reload.ts grip(), axes()). */
 export const crossbowMouth = (at: Vec3, ax: Vec3[], k = 1): Vec3 => on(at, ax, MUZZLE, k);
 
+/** The battery's foot and axes at `swap` of a reload, as the left hand has it. */
+const well = (at: Vec3, ax: Vec3[], swap: number, k: number) =>
+  loadFrame(at, ax, KIND, swap, k, 0, 0, undefined, CROSSBOW_WELL);
+
 /**
  * The magazine's frame at `swap` of a reload (-1 none): the crossbow's own, moved as the rifle's cell
  * is from its well, or as the hand has it (`carry`); undefined while no hand shows it.
@@ -43,11 +48,11 @@ const magazineAt = (
     return [at, ax];
   }
   const { pulled = 0, brought } = stepsOf(KIND);
-  const to = swap >= pulled && swap < brought ? carry : loadFrame(at, ax, KIND, swap, k);
+  const to = swap >= pulled && swap < brought ? carry : well(at, ax, swap, k);
   if (!to) {
     return undefined;
   }
-  const [foot, was] = loadFrame(at, ax, KIND, -1, k);
+  const [foot, was] = well(at, ax, -1, k);
   const moved = (v: Vec3) =>
     [0, 1, 2].map(i => was.reduce((s, a, n) => s + dot(a, v) * to[1][n][i], 0)) as Vec3;
   const off = moved(sub(at, foot));

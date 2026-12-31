@@ -320,7 +320,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     );
     s = solve(q);
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
-    const [held, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
+    const [held, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p), p.crossbow);
     // On the shoulder the left hand shifts along the front grip as he goes (shoulder.ts alive().slide).
     const fore = life
       ? add(held, unit(sub(held, s.pos[J.HAND_R])).map(v => v * life.slide) as Vec3)

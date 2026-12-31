@@ -10,6 +10,7 @@ import { add, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
+import { CROSSBOW_WELL } from '../ninja/crossbow/hold';
 import { across } from './reach';
 import { palmed, rolled } from './slap';
 import { wield } from './wield';
@@ -45,7 +46,8 @@ export const swapHand = (
   }
   const s = solve(q);
   const [gp, ga] = [grip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind), axes(s.rot[J.HAND_R], kind)];
-  const seat = loadFrame(gp, ga, kind, seatAt(sp, steps));
+  const well = st.me!.crossbow ? CROSSBOW_WELL : undefined;
+  const seat = loadFrame(gp, ga, kind, seatAt(sp, steps), 1, 0, 0, undefined, well);
   const pole = turn(LEFT_POLE);
   // The rifle's handguard held the shoulder forward: let go of, it comes back.
   const rest = rifle ? { ...q, rot: q.rot.slice() } : q;

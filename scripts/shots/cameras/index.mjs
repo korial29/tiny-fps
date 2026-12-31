@@ -4,6 +4,7 @@ import astro from './astro.mjs';
 import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
+import { crossbow, crossbowReload } from './crossbow.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
 import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
 import { chiefFight, guardFight } from './guard-fight.mjs';
@@ -346,6 +347,8 @@ export const TARGETS = {
   'katana-slash': katanaSlash,
   rifle,
   rocket,
+  crossbow,
+  'crossbow-reload': crossbowReload,
   reload,
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,

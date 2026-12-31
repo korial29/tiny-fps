@@ -85,6 +85,17 @@ describe.each([
     expect(out).toEqual([]);
   });
 
+  // The user, 2026-12-31: "mind the wrist's line with the arm in first person, do not twist it".
+  it.each(MOVES)('%s: the wrists in line with the forearms in his own eyes', move => {
+    own(move, build, ({ s }, i) => {
+      for (const { joint, dof, deg } of measure(s)) {
+        if (joint.startsWith('wrist')) {
+          expect(Math.abs(deg), `${i} ${joint} ${dof}`).toBeLessThan(36);
+        }
+      }
+    });
+  });
+
   it('leads every slash and return cut with the edge', () => {
     for (const move of CUTTING) {
       for (const view of ['seen', 'own']) {

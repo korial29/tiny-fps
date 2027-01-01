@@ -268,13 +268,13 @@ describe('Room: the host picks the map', () => {
     expect(roster(b).next).toBeUndefined();
   });
 
-  it('takes the insurgent city in deathmatch and survival alone', () => {
+  it('takes the insurgent city in deathmatch, survival and capture the flag alone', () => {
     for (const mode of MODES) {
       const room = new Room({ mode });
       const a = join(room, 'Ann');
       pick(room, a, 'revolt');
       expect(roster(a).next).toBe(
-        mode === 'deathmatch' || mode === 'survival' ? 'revolt' : undefined,
+        ['deathmatch', 'survival', 'ctf'].includes(mode) ? 'revolt' : undefined,
       );
     }
   });

@@ -28,7 +28,7 @@ describe('a map in a game mode', () => {
     expect(mapOf('constructor', 'survival')).toBe(mapOf('highline'));
   });
 
-  it('is the insurgent city without its uprising in deathmatch and survival, six racks a team', () => {
+  it('is the insurgent city without its uprising in deathmatch, survival and capture the flag, six racks a team', () => {
     for (const mode of SOME_MODES.revolt) {
       const def = mapOf('revolt', mode);
       expect(def.revolt).toBeUndefined();

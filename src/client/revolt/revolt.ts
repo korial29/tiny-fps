@@ -4,6 +4,7 @@
 import { CARS } from '../../shared/revolt/cars';
 import type { WorldDef } from '../../shared/world';
 import { build } from '../../shared/world';
+import type { Crests } from '../emblem/crests';
 import { BULB } from '../fort/data';
 import { bulbOf, createLamps } from '../fort/lamps';
 import { bevel } from '../highline/bevel';
@@ -24,6 +25,7 @@ import type { City, Decor } from '../render/scene';
 import { TEX } from '../../shared/types';
 import { block } from '../shape/rounded';
 import { rod } from '../yard/kit';
+import { bases } from './bases/bases';
 import { car } from './cars/car';
 import { BLOCKS, HELD, LAMPS, STEPS } from './data';
 import { plain } from './drawn';
@@ -60,8 +62,15 @@ const city: City = {
   },
 };
 
-/** `faction`: the player's, a ROLE, whose statue lies on the square (statue/); none outside the conquest. */
-export default function* (def: WorldDef, faction?: number): Generator<undefined, Decor, undefined> {
+/**
+ * `faction`: the player's, a ROLE, whose statue lies on the square (statue/); none outside the conquest. `crests`: who
+ * holds each base in capture the flag (bases/).
+ */
+export default function* (
+  def: WorldDef,
+  faction?: number,
+  crests: Crests = [[], []],
+): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
   const land = surface(
@@ -101,6 +110,7 @@ export default function* (def: WorldDef, faction?: number): Generator<undefined,
     cast: (x: number, z: number) => siteOf(steps.at(x, z).cast, pal, signs),
   };
   yield* west(places, faction);
+  const held = def.lanes ? bases(places, crests) : [];
   // By the tile: whole near the eye, its body alone from afar.
   for (const [i, c] of CARS.entries()) {
     const t = steps.at(c.x, c.z);
@@ -115,7 +125,7 @@ export default function* (def: WorldDef, faction?: number): Generator<undefined,
     run: BLOCKS.run,
     sight,
     sky: [],
-    lamps: createLamps([...HELD, ...glows(), ...LAMPS]),
+    lamps: createLamps([...HELD, ...glows(), ...LAMPS, ...held]),
     dressing: laySteps(steps, STEPS, sight),
     smoke: fires(),
     city,

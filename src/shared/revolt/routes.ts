@@ -5,6 +5,7 @@ import { leap } from '../routes/legs';
 import type { Leg } from '../routes/legs';
 import type { Vec3 } from './data';
 import { ESCAPES, SCAFFOLD } from './climbs';
+import type { Escape } from './climbs';
 import { AWNINGS, CLOTH } from './solids';
 import { spot } from './wall';
 import type { Wall } from './wall';
@@ -80,6 +81,15 @@ const LIFTS: readonly (readonly [number, number, number?, number?])[] = [
   [6.9, 4.6],
   [-2.45, 6],
 ];
+/** Before a fire escape: where the run-up starts and where one jumps, out of the wall. A man who comes at a run takes off farther, or his head meets the landing. */
+const STILL = [2.3, 2.1] as const;
+const RUNNING = [4.1, 2.8] as const;
+const escapes = (from: (e: Escape) => readonly [number, number]): Hop[] =>
+  ESCAPES.flatMap(e => {
+    const { wall, a, b, y, roof, open } = e;
+    const u = open === 'a' ? a + 0.7 : b - 0.7;
+    return [lift(wall, u, [...from(e), 0.6], 0, y), lift(wall, u, [0.95, 0.75, -1.2], y, roof)];
+  });
 const [x0, x1, , high, z0, z1] = SCAFFOLD.deck;
 const mid = (z0 + z1) / 2;
 export const HOPS: Record<string, Hop[]> = {
@@ -89,10 +99,7 @@ export const HOPS: Record<string, Hop[]> = {
     lift(AWNINGS[i][0], u, [0.8, 0.7, -1.2], CLOTH.top, roof),
   ]),
   // Up a fire escape, by the end that has no rail.
-  escapes: ESCAPES.flatMap(({ wall, a, b, y, roof, open }) => {
-    const u = open === 'a' ? a + 0.7 : b - 0.7;
-    return [lift(wall, u, [2.3, 2.1, 0.6], 0, y), lift(wall, u, [0.95, 0.75, -1.2], y, roof)];
-  }),
+  escapes: escapes(() => STILL),
   // Out of the station by its broken skylight.
   skylight: [
     { from: [-1.4, 0, mid], at: [-1.1, mid], to: [0.3, SCAFFOLD.crates[3], mid] },
@@ -154,9 +161,19 @@ export const hop = ({ from, at, to }: Hop): { from: Vec3; legs: Leg[] } => ({
   legs: [leap(at, [to[0], to[2]], to[1], { sprint: false })],
 });
 
-/** What the bots' mesh links: every gap both ways, every hop up (down is a drop, the mesh's own). */
-export const JUMPS = [
+/** Capture the flag's: no room to run at the one in the leader's lane, 3 m wide. */
+const RUN_UPS = [
+  ...escapes(({ wall: [side, at] }) => (side === 'e' && at === -12 ? STILL : RUNNING)),
+  // The back lane's east one, from blue's side: a bench stands in the way of a straight run, so along the wall.
+  { from: [10.4, 0, 10.8], at: [8.7, 11.3], to: [7.5, 2.75, 13.1] },
+] satisfies Hop[];
+const jumps = (hops: readonly Hop[]) => [
   ...[...LOOP, ...SPURS].flatMap(g => [across(g), across(back(g))]),
-  ...Object.values(HOPS).flat().map(hop),
+  ...hops.map(hop),
   ...Object.values(RUNS),
 ];
+
+/** What the bots' mesh links: every gap both ways, every hop up (down is a drop, the mesh's own). */
+export const JUMPS = jumps(Object.values(HOPS).flat());
+/** The same with the fire escapes taken at a run, as bots come to them from a flag (ctf.ts). */
+export const RUN_JUMPS = jumps(Object.values({ ...HOPS, escapes: RUN_UPS }).flat());

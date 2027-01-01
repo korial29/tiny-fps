@@ -39,7 +39,8 @@ import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
 import { bannersOf } from './banners';
-import { casemates } from './casemate';
+import { bunkerTufts, casemates } from './casemate/index';
+import { formwork } from './casemate/texture';
 import { cliffs } from './cliff';
 import { boulder, scree } from './scree';
 import { frigate } from './frigate/index';
@@ -155,6 +156,9 @@ const undergrowth = (def: WorldDef) => {
   for (const [x, z, s] of GROVE.marram) {
     marram(brush, low, x, gy(x, z) - 0.05, z, s);
   }
+  for (const [x, y, z, s] of bunkerTufts()) {
+    marram(brush, low, x, y - 0.05, z, s);
+  }
   const [far, distant] = [tiled(low, GRASS_TILE), tiled(stand, GRASS_TILE)];
   return {
     grass: distant.concat(far, tiled(brush, GRASS_TILE)),
@@ -189,7 +193,7 @@ export function* beachhead(
     land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
-    layers: sandstone(drawnLayers()),
+    layers: formwork(sandstone(drawnLayers())),
     glass: [],
     rock: GRANITE,
     grass,

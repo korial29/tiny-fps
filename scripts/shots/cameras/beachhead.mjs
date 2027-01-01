@@ -117,6 +117,14 @@ export default {
     wirelane: free([106.5, 31.8, 58], [111, 30.6, 64], 80),
     // The middle climb's first ledges from a climber's eye, and the fallen boulders at the south headland.
     ledges: free([84, 7.5, 62], [93, 10, 57], 80),
+    // The south casemate close by (the user, 2027-01-01: "improve the rendering of the bunkers"): its slit from before it,
+    // the same from the south horn's side, its flank and back from the clifftop, its back door from the
+    // passage, and inside it from the door, the gun's side wall and the slit.
+    bunkfront: free([96.4, 31.3, 36], [102, 31.2, 36], 85),
+    bunkslant: free([97.6, 32.4, 39.4], [101.4, 31, 34.5], 80),
+    bunkflank: free([108, 35, 27], [103.5, 31.5, 34], 75),
+    bunkdoor: free([113.4, 31.7, 37], [109.6, 31.2, 35.6], 80),
+    bunkin: free([107.4, 31.7, 38.6], [101, 30.9, 33.6], 85),
     // The frigate far out at sea (the user, 2026-12-31): from the sand at a runner's eye, from the south
     // and the north bunkers' guns, from a barge's deck in the middle lane, and close by a long lens from
     // the sand and from the south bunker.

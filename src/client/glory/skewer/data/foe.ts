@@ -30,7 +30,7 @@ export const FOE: Figure = {
     [106, [0.02, 0.2, 0.6]],
     [FALLS, [0, 0.2, 0.16], true],
     [118, [0, 0.2, 0.2]],
-    [STOPS, [0, 0.2, 0.14]],
+    [STOPS, [0, 0.2, 0.15]],
   ],
   turn: [
     [0, [0, 2, 0]],
@@ -147,7 +147,7 @@ export const FOE: Figure = {
     [102, [-0.5, -0.1, 1.1]],
     [FALLS + 3, [-0.58, 0.48, 0.1], true],
     [119, [-0.6, 0.57, 0.15]],
-    [STOPS + 2, [-0.6, 0.6, 0.08]],
+    [STOPS + 2, [-0.6, 0.6, 0.095]],
   ],
   elbowL: [
     [0, [0.8, 0.45, -0.6]],
@@ -156,6 +156,7 @@ export const FOE: Figure = {
     [82, [0.9, 0.3, -0.7]],
     [100, [0.9, 0.2, -0.4]],
     [FALLS, [0.7, 0.3, -0.3]],
+    [STOPS, [0.7, 0.3, -0.22]],
   ],
   elbowR: [
     [0, [-0.8, 0.3, -0.8]],
@@ -164,6 +165,7 @@ export const FOE: Figure = {
     [84, [0.36, -0.02, -1.66]],
     [100, [-0.3, 0, -1]],
     [FALLS - 1, [-0.8, 0, -0.3]],
+    [STOPS - 1, [-0.8, 0, -0.24]],
   ],
   rollL: [
     [0, [10]],
@@ -262,6 +264,42 @@ export const FOE: Figure = {
     [OFF + 2, [0.4, 0]],
     [98, [0, 0]],
   ],
+  lies: {
+    // His back is deeper than a man's, and his boots' heels thicker.
+    hunter: {
+      hips: [
+        [104, [0, 0, 0]],
+        [FALLS, [0, 0, 0.037]],
+      ],
+      footL: [
+        [109, [0, 0, 0]],
+        [FALLS + 5, [0, 0, 0.01]],
+      ],
+      footR: [
+        [111, [0, 0, 0]],
+        [FALLS + 8, [0, 0, 0.01]],
+      ],
+    },
+    // Its spine stands out of its back, and a spur out of each heel: its legs rest on those.
+    xeno: {
+      hips: [
+        [104, [0, 0, 0]],
+        [FALLS, [0, 0, 0.03]],
+      ],
+      footL: [
+        [109, [0, 0, 0]],
+        [FALLS + 5, [0, -0.05, 0.1]],
+      ],
+      footR: [
+        [111, [0, 0, 0]],
+        [FALLS + 8, [0, -0.05, 0.1]],
+      ],
+      elbowR: [
+        [104, [0, 0, 0]],
+        [FALLS, [0, 0, -0.1]],
+      ],
+    },
+  },
 };
 
 /** The foe's: spread by the stab, closed on the steel and the arms, then slack for good. */

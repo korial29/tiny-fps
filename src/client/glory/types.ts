@@ -54,9 +54,21 @@ export interface Figure {
   hunter?: Pick<Figure, 'handL' | 'handR' | 'elbowL' | 'elbowR' | 'clenchL' | 'clenchR'> & {
     hips: Track;
   };
+  /** Added to the parts of a dead foe of other bones than a man's as he lies: what stands off his back and his heels is thicker. */
+  lies?: Partial<Record<Exclude<Kin, 'man'>, Partial<Record<Part, Track>>>>;
   /** How hard he strains (a tremor) and pants (his chest's heave), 0 to 1 each. */
   effort?: Track;
 }
+
+/** The parts of a Figure that `lies` adds to. */
+export type Part =
+  | 'hips'
+  | 'turn'
+  | 'waist'
+  | 'chest'
+  | 'neck'
+  | 'head'
+  | `${'hand' | 'elbow' | 'roll' | 'foot' | 'knee' | 'sole'}${'L' | 'R'}`;
 
 /** A hand shut on something, on the stage: the ways its back faces and its fingers point, and by how much it is, 0 to 1. */
 export interface Clench {

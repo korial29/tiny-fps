@@ -11,6 +11,8 @@ import { axes, wrists } from '../../katana/sword';
 import { KILL, LED, SEEN } from '../data';
 import { keeps } from '../played';
 import type { Played } from '../played';
+import { LYING, laidBy } from '../lying';
+import type { Lying } from '../lying';
 import { FOES } from '../testing';
 import type { Shot } from '../testing';
 import { BOOT, LIFT, OUT, PUSH, STAB } from './data/beats';
@@ -142,5 +144,15 @@ describe('the one thrown off it', () => {
     const { curves, ranges } = signals(outside(role).map(({ his }) => his));
     const bad = analyse(curves, 60, ranges, { cycles: 3 }).filter(v => v.flags.length);
     expect(bad.map(v => `${v.joint} ${v.flags.join()}`)).toEqual([]);
+  });
+});
+
+describe('the dead of the skewer', () => {
+  // They sank by up to 8 cm: a Hunter's knees and a man's hands and toes in the trophy, a Hunter's back in the skewer.
+  it.each(Object.keys(LYING) as Lying[])('lies on the floor and not in it, a %s', who => {
+    const { low, trunk } = laidBy(SKEWER, who);
+    expect(low).toBeGreaterThan(-0.01);
+    // A man's pads are between his skin and the floor.
+    expect(trunk).toBeLessThan(0.035);
   });
 });

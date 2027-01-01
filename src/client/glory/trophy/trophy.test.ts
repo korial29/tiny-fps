@@ -13,6 +13,8 @@ import { KILL, LED, SEEN } from '../data';
 import { played, trophyAt } from '../played';
 import type { Played } from '../played';
 import { force } from '../moves';
+import { LYING, laidBy } from '../lying';
+import type { Lying } from '../lying';
 import { FOES } from '../testing';
 import type { FoeRole, Shot } from '../testing';
 import { clutch } from '../trophy';
@@ -30,6 +32,7 @@ import {
   pictured,
   sunk,
 } from './testing';
+import { TROPHY } from './trophy';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 /** Two kills: the small motions are not the same (types.ts). */
@@ -259,5 +262,15 @@ describe('the head in the hand', () => {
     const at = (helm: number) => clutch(MOVE.katana, 60, { ...his, kin: 'man' }, helm)![0];
     expect(dist(at(0), mine.pos[J.HAND_L])).toBeLessThan(0.01);
     expect(dist(at(0.03), at(0))).toBeCloseTo(0.03);
+  });
+});
+
+describe('the dead of the trophy', () => {
+  // They sank by up to 8 cm: a Hunter's knees and a man's hands and toes in the trophy, a Hunter's back in the skewer.
+  it.each(Object.keys(LYING) as Lying[])('lies on the floor and not in it, a %s', who => {
+    const { low, trunk } = laidBy(TROPHY, who);
+    expect(low).toBeGreaterThan(-0.01);
+    // A man's pads are between his skin and the floor.
+    expect(trunk).toBeLessThan(0.035);
   });
 });

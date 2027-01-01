@@ -3,14 +3,40 @@
 import { CASEMATE } from '../../../shared/beachhead/frame';
 import type { Vec3 } from '../../mesh';
 import { tube } from '../../shape/sweep';
-import { band as swept } from '../band';
+import { band } from '../band';
 import type { Plan } from './index';
 import { steel } from './cast';
 import { ANGLE, INSIDE, PAINTED, ROUND } from './data';
 
-/** band.ts's band in a steel bar's section. */
-const band = (...[o, path, half, span, paint, closed, lean]: Parameters<typeof swept>) =>
-  swept(o, path, half, span, paint, closed, lean, ROUND.bar);
+/** A steel bar along `path`, `half` either side, from y0 to y1. */
+const bar = (
+  o: number[],
+  path: [number, number][],
+  half: number,
+  y0: number,
+  y1: number,
+  lean = 0,
+) => band(o, path, half, () => [y0, y1], steel, false, lean, ROUND.bar);
+
+/** A bar along z at `x`, between z0 and z1. */
+const across = (
+  o: number[],
+  x: number,
+  [z0, z1]: [number, number],
+  half: number,
+  y0: number,
+  y1: number,
+) =>
+  bar(
+    o,
+    [
+      [x, z0],
+      [x, z1],
+    ],
+    half,
+    y0,
+    y1,
+  );
 
 /** A bolt's head at `p`, out along x by `way`. */
 const bolt = (o: number[], [x, y, z]: Vec3, way: number) => {
@@ -34,7 +60,7 @@ const slitFrame = (o: number[], { f, front, lean }: Plan, way: number) => {
   const run = (z0: number, z1: number, y0: number, y1: number, back = 0) => {
     const off = -way * (wall / 2 + proud - half) + lean(y1) - back;
     const path = front(off, z0, z1);
-    band(o, path, half, () => [f + y0, f + y1], steel, false, batter);
+    bar(o, path, half, f + y0, f + y1, batter);
     return path;
   };
   const w = slitHalf + wide;
@@ -59,16 +85,7 @@ const doorFrame = (o: number[], { bz, f }: Plan, x: number, way: number) => {
   const half = 0.05;
   const at = x + way * (proud - half);
   const box = (z0: number, z1: number, y0: number, y1: number) =>
-    band(
-      o,
-      [
-        [at, bz + z0],
-        [at, bz + z1],
-      ],
-      half,
-      () => [f + y0, f + y1],
-      steel,
-    );
+    across(o, at, [bz + z0, bz + z1], half, f + y0, f + y1);
   const d = door / 2;
   box(-d - wide, -d + 0.015, -0.1, doorH);
   box(d - 0.015, d + wide, -0.1, doorH);
@@ -90,16 +107,7 @@ export const fittings = (o: number[], plan: Plan) => {
   // The room.
   const [wide, deep] = INSIDE.beam;
   for (const x of INSIDE.beams) {
-    band(
-      o,
-      [
-        [bx + x, bz - inside[2]],
-        [bx + x, bz + inside[2]],
-      ],
-      wide,
-      () => [f + ceil - deep, f + ceil + 0.03],
-      steel,
-    );
+    across(o, bx + x, [bz - inside[2], bz + inside[2]], wide, f + ceil - deep, f + ceil + 0.03);
   }
   const y = f + INSIDE.cable;
   const back = bx + inside[1] - 0.03;
@@ -120,16 +128,7 @@ export const fittings = (o: number[], plan: Plan) => {
     5,
     () => PAINTED,
   );
-  band(
-    o,
-    [
-      [back, bz + 1.5],
-      [back, bz + 1.78],
-    ],
-    0.07,
-    () => [y - 0.16, y + 0.16],
-    steel,
-  );
+  across(o, back, [bz + 1.5, bz + 1.78], 0.07, y - 0.16, y + 0.16);
   // The lamp, glowing by itself (layer -2), behind two bars.
   const rod = (pts: Vec3[], r: number[], rgb: number[], layer = -1) =>
     tube(

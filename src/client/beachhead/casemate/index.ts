@@ -15,7 +15,7 @@ import { noise } from '../../../shared/maths/noise';
 import type { Vec3 } from '../../mesh';
 import { skin, type Paint } from '../../shape/sweep';
 import { pow } from '../../shape/vec';
-import { band as swept } from '../band';
+import { band } from '../band';
 import { SOD } from '../data';
 import { bury, cast } from './cast';
 import { COVER, FOOTING, ROUND, STEPS, TUFTS } from './data';
@@ -51,10 +51,6 @@ const loop = (bz: number, xb: number, xs: number, xf: number, b: number, rc: num
     .map(([x, z]): [number, number] => [x, 2 * bz - z]);
   return [...half, ...other];
 };
-
-/** band.ts's band in the concrete's section. */
-const band = (...[o, path, half, span, paint, closed, lean]: Parameters<typeof swept>) =>
-  swept(o, path, half, span, paint, closed, lean, ROUND.cast);
 
 /** What the casemate's pieces share: its place, and the line of its front `off` m out of the front wall's middle, from z0 to z1 from its own middle, as band() wants it. */
 export interface Plan {
@@ -122,7 +118,19 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
   const from = o.length;
   const paint: Paint = () => [0, 0, 0, 0];
   const plan = planOf(bx, bz, f);
+  /** A wall along `path`, `half` either side, from y0 to y1 over the floor. */
+  const pour = (path: [number, number][], half: number, y0: number, y1: number, lean = 0) =>
+    band(o, path, half, () => [f + y0, f + y1], paint, false, lean, ROUND.cast);
   const { front, lean } = plan;
+  /** A straight line along z at `x`, `half` either side of the middle. */
+  const across = (x: number, half: number) =>
+    along(
+      [
+        [x, bz - half],
+        [x, bz + half],
+      ],
+      STEP,
+    );
   const [x0, x1, hz] = [bx + inside[0], bx + inside[1], inside[2]];
   // The side and back walls, as thick as their boxes, round from the door's jambs to the front.
   const mid = x1 + side / 2;
@@ -137,7 +145,7 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
       [[mid, bz + (s * door) / 2], ...turn, [x0 - wall + 0.2, bz + s * (hz + side / 2)]],
       STEP,
     );
-    band(o, s > 0 ? path : path.reverse(), side / 2, () => [f - 0.6, f + ceil], paint);
+    pour(s > 0 ? path : path.reverse(), side / 2, -0.6, ceil);
   }
   // The front: round in plan, battered, under the slit at the middle; its lip over the slit, the
   // bulge's low apron before it (the gun looks down over both).
@@ -148,82 +156,28 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     [slitHalf, b, ceil],
   ]) {
     // The sill set back under the slit: the gun's lowest aim grazes its edge.
-    band(o, front(0, z0, z1), wall / 2, () => [f - 0.6, f + top], paint, false, batter);
+    pour(front(0, z0, z1), wall / 2, -0.6, top, batter);
   }
   const over = sill + slit;
-  band(
-    o,
-    front(0, -slitHalf - 0.6, slitHalf + 0.6),
-    wall / 2,
-    () => [f + over, f + ceil + 0.05],
-    paint,
-    false,
-    batter,
-  );
+  pour(front(0, -slitHalf - 0.6, slitHalf + 0.6), wall / 2, over, ceil + 0.05, batter);
   // The embrasure's steps, in and down from under the brow to the slit, outside its opening.
   for (const { out, up, side: past } of STEPS) {
     const top = ceil + 0.2;
     const at = (y: number) => wall / 2 - 0.1 + (out + 0.1) / 2 + lean(y);
-    band(
-      o,
-      front(at(top), -slitHalf - past - 0.3, slitHalf + past + 0.3),
-      (out + 0.1) / 2,
-      () => [f + over + up, f + top],
-      paint,
-      false,
-      batter,
-    );
+    const ends = slitHalf + past + 0.3;
+    pour(front(at(top), -ends, ends), (out + 0.1) / 2, over + up, top, batter);
     for (const s of [-1, 1]) {
       const z = [s * (slitHalf + past), s * (b + 0.25)].sort((p, q) => p - q);
-      band(
-        o,
-        front(at(top), z[0], z[1]),
-        (out + 0.1) / 2,
-        () => [f - 0.6, f + top],
-        paint,
-        false,
-        batter,
-      );
+      pour(front(at(top), z[0], z[1]), (out + 0.1) / 2, -0.6, top, batter);
     }
   }
-  band(
-    o,
-    front(wall / 2 + bulge / 2 + lean(ceil), -0.6 * hz - 0.6, 0.6 * hz + 0.6),
-    bulge / 2,
-    () => [f - 0.6, f + apron],
-    paint,
-    false,
-    batter,
-  );
+  const low = 0.6 * hz + 0.6;
+  pour(front(wall / 2 + bulge / 2 + lean(ceil), -low, low), bulge / 2, -0.6, apron, batter);
   // The footing between the sill and the apron, out to the ground's edge: no bare sand before the slit.
   const foot = x0 - wall + FOOTING.in;
-  band(
-    o,
-    along(
-      [
-        [foot, bz - b - 0.5],
-        [foot, bz + b + 0.5],
-      ],
-      STEP,
-    ),
-    FOOTING.half,
-    () => [f - 0.6, f + FOOTING.top],
-    paint,
-  );
+  pour(across(foot, b + 0.5), FOOTING.half, -0.6, FOOTING.top);
   // The lintel over the door.
-  band(
-    o,
-    along(
-      [
-        [mid, bz - door / 2 - 0.4],
-        [mid, bz + door / 2 + 0.4],
-      ],
-      STEP,
-    ),
-    side / 2,
-    () => [f + doorH, f + ceil + 0.05],
-    paint,
-  );
+  pour(across(mid, door / 2 + 0.4), side / 2, doorH, ceil + 0.05);
   // The roof: a slab out to the walls' outer faces, its edge rounded, its top under blown sand (two
   // skins, so that no triangle mixes the concrete's texture layer with the sand's flat colour); and its brow
   // over the front, thin and following the front's curve, so that it reads as the face's, not as a
@@ -253,7 +207,7 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     return Math.hypot(x - lc, z - bz) < near[0] - 0.35;
   };
   const brow = (visor + wall / 2) / 2 + 0.05;
-  band(o, front(brow, -hz - 0.4, hz + 0.4), brow, () => [y1 - CASEMATE.brow, y1], paint);
+  pour(front(brow, -hz - 0.4, hz + 0.4), brow, ceil + roof - CASEMATE.brow, ceil + roof);
   // The lips, low concrete splayed out from the front's corners at the berm's grass foot.
   for (const [j, w] of wingsOf(bx, bz).entries()) {
     const pts = along(w, STEP);
@@ -266,6 +220,7 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
       paint,
       false,
       -sz * WING.batter,
+      ROUND.cast,
     );
   }
   bury(

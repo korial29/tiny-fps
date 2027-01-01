@@ -75,8 +75,9 @@ const sideOf = (r: WireRun, s: number, n: number): (number | undefined)[] => {
   });
 };
 
-/** The edges of all the strips, in stretches of places `STEP` m apart or so, broken where one strip runs into another and where no wire is. */
-const STEP = 0.2;
+/** Metres between two places along an edge. */
+export const STEP = 0.2;
+/** The edges of all the strips, in stretches of places STEP m apart or so, broken where one strip runs into another and where no wire is. */
 export const edges = (runs: readonly WireRun[]): Spot[][] => {
   const out: Spot[][] = [];
   for (const r of runs) {
@@ -110,24 +111,24 @@ export const edges = (runs: readonly WireRun[]): Spot[][] => {
     // Start after a break, if there is one, so that no stretch is cut in two.
     const from = spots.findIndex(s => !s) + 1;
     let run: Spot[] = [];
+    const close = () => {
+      if (run.length > 2) {
+        out.push(run);
+      }
+      run = [];
+    };
     for (let k = 0; k <= spots.length; k++) {
       const s = k < spots.length || !from ? spots[(k + from) % spots.length] : undefined;
       const last = run[run.length - 1];
       // A step in the edge is no place for a tape.
       if (s && last && Math.hypot(s.x - last.x, s.z - last.z) > 3 * STEP) {
-        if (run.length > 2) {
-          out.push(run);
-        }
-        run = [];
+        close();
       }
       if (s) {
         run.push(s);
       }
       if (!s || k === spots.length) {
-        if (run.length > 2) {
-          out.push(run);
-        }
-        run = [];
+        close();
       }
     }
   }

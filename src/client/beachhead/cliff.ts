@@ -30,11 +30,12 @@ import { thinned } from './rock/thin';
 
 /** Metres the drawn rock stands out of its boxes' faces and in from them at most. */
 const ROUGH = { out: 0.1, in: 0.34 };
-/** How far past the beach's ends it is drawn, and the most metres between two of its profiles in play and past them. */
+/** How far past the beach's ends it is drawn. */
 const PAST = 22;
-const THIN = { bay: 0.11, shoulder: 0.2, out: 0.3, side: 0.05 };
-const STEP = { bay: 1.05, shoulder: 1.5, out: 4 };
 /** Metres the drawn rock may leave its own relief where a profile or a joint's cut is left out: by the climbs, on the shoulders between them, past the beach's ends, on a joint's side. */
+const THIN = { bay: 0.11, shoulder: 0.2, out: 0.3, side: 0.05 };
+/** The most metres between two of its profiles, there. */
+const STEP = { bay: 1.05, shoulder: 1.5, out: 4 };
 /** A joint's bare side: its cuts from edge to edge, and metres it is worn in between them at most. */
 const SIDE = { cuts: 2, in: 0.3 };
 /** Metres a facet's corner leans along z from a wall's foot to its top, and a joint from the sand to the lip, either way. */

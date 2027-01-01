@@ -11,7 +11,9 @@ import { pixelOn } from '../../options/pixel';
 import { createSteps, laySteps, type Dressing, type Steps } from '../../render/detail/steps';
 import { tri } from '../../flag/flag';
 import { tube } from '../../shape/sweep';
-import { along as move } from '../../shape/vec';
+import { along as move, blend } from '../../shape/vec';
+import { flat } from '../paint';
+import { face } from '../trench/kit';
 import {
   BARB,
   BLACK,
@@ -28,7 +30,7 @@ import {
   WIRE_LEVEL,
   YELLOW,
 } from './data';
-import { along, edges, inOther, spotAt, type Spot } from './strip';
+import { along, edges, inOther, spotAt, STEP, type Spot } from './strip';
 
 const LEVELS = ['near', 'far', 'rough'] as const;
 
@@ -41,7 +43,11 @@ const shiny = (level: Level, [x, y, z]: Vec3) => {
   }
   const { each, share } = CLASSIC;
   const t = share * clamp(3 * noise((x + y) / each, (z - y) / each, 709) - 1.75);
-  return STEEL.map((c, i) => c * CLASSIC[level] * (1 - t) + RUST[i] * t);
+  return blend(
+    STEEL.map(c => c * CLASSIC[level]),
+    RUST,
+    t,
+  );
 };
 
 /** A triangle seen from both its sides. */
@@ -138,11 +144,6 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
   });
 };
 
-/** What `make` pushes, the same at every distance, in the tile round (x, z): laid once, in no shadow map. */
-const always = (o: Steps, x: number, z: number, make: (v: number[]) => void) => {
-  make(o.at(x, z).bare);
-};
-
 /** A danger plate at `c` facing `n`: a black triangle, a yellow one over it, a barbed thread across. */
 const plate = (o: number[], c: Vec3, n: Vec3) => {
   const x = unit(cross([0, 1, 0], n));
@@ -172,14 +173,13 @@ const plate = (o: number[], c: Vec3, n: Vec3) => {
   const line = (a: [number, number], b: [number, number], w: number) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const [p, q] = [((a[1] - b[1]) / l) * w, ((b[0] - a[0]) / l) * w];
-    const [e, f, g, i] = [
+    const corners = [
       put(a[0] - p, a[1] - q, out),
       put(b[0] - p, b[1] - q, out),
       put(b[0] + p, b[1] + q, out),
       put(a[0] + p, a[1] + q, out),
     ];
-    tri(o, e, f, g, BLACK);
-    tri(o, e, g, i, BLACK);
+    face(o, corners, n, flat(BLACK));
   };
   line([-0.11, -0.055], [0.11, -0.055], 0.011);
   for (const u of [-0.05, 0.05]) {
@@ -193,7 +193,7 @@ const markAt = ({ y, top }: Spot) => Math.max(top, y + LOW.mark);
 
 /** The fence along one stretch of a strip's edge. `stood`: the pickets already there. */
 const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
-  const long = (line.length - 1) * 0.2;
+  const long = (line.length - 1) * STEP;
   const spans = Math.max(Math.round(long / FENCE.each), 1);
   const at = Array.from({ length: spans + 1 }, (_, k) =>
     Math.round(((line.length - 1) * k) / spans),
@@ -209,22 +209,20 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
       const lean = 0.03 * (hash(stood.length, 1, 705) - 0.5);
       const end = top + FENCE.over;
       const axis = (v: number): Vec3 => [x + lean * (v - y), v, z - lean * (v - y)];
-      always(o, x, z, v => {
-        const bar = (a: number, b: number, w: number, rgb: number[]) =>
-          tube(
-            v,
-            [axis(a), axis(a), axis(b), axis(b)],
-            j => [j % 3 ? w : 0],
-            4,
-            () => rgb,
-            [1, 0, 0],
-          );
-        bar(y - FENCE.foot, end - FENCE.tip, FENCE.half, POST);
-        bar(end - FENCE.tip, end, FENCE.half * 1.35, YELLOW);
-      });
+      const { bare } = o.at(x, z);
+      const bar = (a: number, b: number, w: number, rgb: number[]) =>
+        tube(
+          bare,
+          [axis(a), axis(a), axis(b), axis(b)],
+          j => [j % 3 ? w : 0],
+          4,
+          () => rgb,
+          [1, 0, 0],
+        );
+      bar(y - FENCE.foot, end - FENCE.tip, FENCE.half, POST);
+      bar(end - FENCE.tip, end, FENCE.half * 1.35, YELLOW);
       if (k % PLATE.every === 1 || spans < 2) {
-        const c = move([x, top - 0.38, z], n, FENCE.half * 1.3);
-        always(o, x, z, v => plate(v, c, n));
+        plate(bare, move([x, top - 0.38, z], n, FENCE.half * 1.3), n);
       }
     }
     if (!k) {
@@ -249,7 +247,7 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
           q => shiny(level, q),
         );
       }
-      const step = FENCE.barb / 0.2;
+      const step = FENCE.barb / STEP;
       for (let j = 1; j < part.length - 1; j += step) {
         const s = part[Math.floor(j)];
         const t = unit([
@@ -261,28 +259,26 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
       }
     }
     // The tape: slanted stripes, the same at every distance: it is what tells the strip's edge.
-    always(o, mid.x, mid.z, v => {
-      for (let j = 1; j < part.length; j++) {
-        const [a, b] = [part[j - 1], part[j]];
-        const y0 = markAt(a) - 0.03 - FENCE.sag * sag(j - 1);
-        const y1 = markAt(b) - 0.03 - FENCE.sag * sag(j);
-        const skew = (s: Spot, e: Spot, h: number, low: number): Vec3 => [
-          s.x + (e.x - s.x) * low,
-          h - (low ? FENCE.tape : 0),
-          s.z + (e.z - s.z) * low,
-        ];
-        const next = part[j + 1] ?? b;
-        const c = [
-          skew(a, b, y0, 0),
-          skew(b, next, y1, 0),
-          skew(b, next, y1, 0.9),
-          skew(a, b, y0, 0.9),
-        ];
-        const rgb = (at[k - 1] + j) % 2 ? YELLOW : BLACK;
-        both(v, c[0], c[1], c[2], rgb);
-        both(v, c[0], c[2], c[3], rgb);
-      }
-    });
+    for (let j = 1; j < part.length; j++) {
+      const [a, b] = [part[j - 1], part[j]];
+      const y0 = markAt(a) - 0.03 - FENCE.sag * sag(j - 1);
+      const y1 = markAt(b) - 0.03 - FENCE.sag * sag(j);
+      const skew = (s: Spot, e: Spot, h: number, low: number): Vec3 => [
+        s.x + (e.x - s.x) * low,
+        h - (low ? FENCE.tape : 0),
+        s.z + (e.z - s.z) * low,
+      ];
+      const next = part[j + 1] ?? b;
+      const c = [
+        skew(a, b, y0, 0),
+        skew(b, next, y1, 0),
+        skew(b, next, y1, 0.9),
+        skew(a, b, y0, 0.9),
+      ];
+      const rgb = (at[k - 1] + j) % 2 ? YELLOW : BLACK;
+      both(tile.bare, c[0], c[1], c[2], rgb);
+      both(tile.bare, c[0], c[2], c[3], rgb);
+    }
   });
 };
 

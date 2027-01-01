@@ -8,6 +8,7 @@ import { fbm, noise } from '../../../shared/maths/noise';
 import { TEX } from '../../../shared/types';
 import { mix } from '../../mesh';
 import { SIZE } from '../../render/textures';
+import { layered } from '../layers';
 
 type Rgb = [number, number, number];
 const [PALE, DAMP, RUST, GRAVEL]: Rgb[] = [
@@ -76,14 +77,7 @@ const panel = (u: number, v: number, stained: boolean): [Rgb, number] => {
 
 /** Paints the two layers over `px`, every layer of the landing's textures. */
 export const formwork = (px: Uint8ClampedArray): Uint8ClampedArray => {
-  for (const [layer, stained] of [
-    [TEX.BRICK, false],
-    [TEX.MOSS, true],
-  ] as const) {
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      const [c, h] = panel((i % SIZE) / SIZE, Math.floor(i / SIZE) / SIZE, stained);
-      px.set([...c, 255 * h], (layer * SIZE * SIZE + i) * 4);
-    }
-  }
+  layered(px, [[TEX.BRICK, 1]], (u, v) => panel(u, v, false));
+  layered(px, [[TEX.MOSS, 1]], (u, v) => panel(u, v, true));
   return px;
 };

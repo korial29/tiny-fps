@@ -5,7 +5,8 @@ import { hash } from '../../../shared/maths/hash';
 import { noise } from '../../../shared/maths/noise';
 import { TEX } from '../../../shared/types';
 import { facet } from '../../jungle/rocks';
-import { STRIDE } from '../../mesh';
+import { areaAt, triangles, weed } from '../../shape/triangles';
+import { lerp } from '../../shape/vec';
 import { BEDS, CRACKS, LIGHT } from './data';
 
 /** The height of each bed's foot where z is 0, before it wanders. */
@@ -16,6 +17,9 @@ const FEET = (() => {
   }
   return out;
 })();
+
+/** Metres along the rock at (x, z), on the cliffs' sides as on their faces. */
+export const alongRock = (x: number, z: number): number => z + 0.35 * x - 32;
 
 /** The height of bed `n`'s foot at `s`, metres along the rock. */
 export const bedFoot = (n: number, s: number): number =>
@@ -61,7 +65,7 @@ export const bedRows = (y0: number, y1: number, s0: number, s1: number) => {
 
 /** How far back bed `n`'s face is at `s`, 0 (proud) to 1: block by block. */
 const blockAt = (n: number, s: number): number => {
-  const w = BEDS.block[0] + (BEDS.block[1] - BEDS.block[0]) * hash(n, 2, 235);
+  const w = lerp(BEDS.block[0], BEDS.block[1], hash(n, 2, 235));
   const u = s / w + hash(n, 3, 235);
   const i = Math.floor(u);
   const t = clamp(((u - i) * w) / BEDS.soft);
@@ -98,7 +102,7 @@ export const cracksIn = (s0: number, s1: number, seed: number): number[] => {
 
 /** The rock's light at a point whose normal looks up by `up`: a tone a bed, its seams dark, rain's streaks down what is steep, damp at the cliffs' foot. */
 const lightAt = (x: number, y: number, z: number, up: number, light: number): number => {
-  const s = z + 0.35 * x - 32;
+  const s = alongRock(x, z);
   const [n, t] = bedAt(s, y);
   const steep = 1 - clamp((up - 0.3) / 0.45);
   const edge = clamp(1 - Math.min(t, 1 - t) / (0.8 * BEDS.seam));
@@ -119,13 +123,10 @@ export const stony = (o: number[], from: number, light = 1, flat = 3) => {
   for (let i = 0; i < flat; i++) {
     facet(o, from);
   }
-  for (let t = from; t < o.length; t += 3 * STRIDE) {
-    const [a, b, c] = [t, t + STRIDE, t + 2 * STRIDE];
-    const [ux, uy, uz] = [o[b] - o[a], o[b + 1] - o[a + 1], o[b + 2] - o[a + 2]];
-    const [vx, vy, vz] = [o[c] - o[a], o[c + 1] - o[a + 1], o[c + 2] - o[a + 2]];
-    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx].map(Math.abs);
+  triangles(o, from, at => {
+    const n = areaAt(o, at[0]).map(Math.abs);
     const flatly = n[1] > Math.max(n[0], n[2]);
-    for (const i of [a, b, c]) {
+    for (const i of at) {
       const [x, y, z] = [o[i], o[i + 1], o[i + 2]];
       const [u, v] = flatly ? [x + 7.3, z] : n[0] > n[2] ? [z, y] : [x + 3.1, y];
       o[i + 6] = (u * 2) / LIGHT.tile;
@@ -133,20 +134,9 @@ export const stony = (o: number[], from: number, light = 1, flat = 3) => {
       o[i + 8] = TEX.STONE;
       o[i + 9] = Math.min(lightAt(x, y, z, o[i + 4], light), 1.9);
     }
-  }
+  });
 };
 
 /** `o` without its triangles of no area, from the float `from` on. */
-export const trim = (o: number[], from: number) => {
-  let w = from;
-  for (let t = from; t < o.length; t += 3 * STRIDE) {
-    const [a, b, c] = [t, t + STRIDE, t + 2 * STRIDE];
-    const [ux, uy, uz] = [o[b] - o[a], o[b + 1] - o[a + 1], o[b + 2] - o[a + 2]];
-    const [vx, vy, vz] = [o[c] - o[a], o[c + 1] - o[a + 1], o[c + 2] - o[a + 2]];
-    if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) > 1e-5) {
-      o.copyWithin(w, t, t + 3 * STRIDE);
-      w += 3 * STRIDE;
-    }
-  }
-  o.length = w;
-};
+export const trim = (o: number[], from: number) =>
+  weed(o, from, ([t]) => Math.hypot(...areaAt(o, t)) <= 1e-5);

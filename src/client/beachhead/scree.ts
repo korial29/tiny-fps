@@ -11,6 +11,7 @@ import { hash } from '../../shared/maths/hash';
 import { FRAME } from '../../shared/beachhead/frame';
 import { rock } from '../jungle/rocks';
 import { STRIDE } from '../mesh';
+import { lerp } from '../shape/vec';
 import { stony } from './rock/beds';
 import { CHIPS, LIGHT } from './rock/data';
 
@@ -70,7 +71,7 @@ const chips = (o: number[]) => {
         if (h(0) < empty) {
           continue;
         }
-        const R = r[0] + (r[1] - r[0]) * h(1) ** 2;
+        const R = lerp(r[0], r[1], h(1) ** 2);
         const u = (k + h(2)) * each;
         const off = 0.05 + R * h(3);
         const [x, z] =
@@ -102,7 +103,7 @@ export const scree = (o: number[]) => {
     }
     // Smaller the further they rolled.
     const far = h(2) * h(3);
-    const R = r[0] + (r[1] - r[0]) * h(4) * (1 - 0.6 * far);
+    const R = lerp(r[0], r[1], h(4) * (1 - 0.6 * far));
     broken(o, [footX(z) - 0.4 - out * far, z, R, R * (0.6 + 0.4 * h(5)), 440 + i], 1);
   }
   chips(o);

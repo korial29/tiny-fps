@@ -14,6 +14,7 @@ import type { Cove } from './beach/cove';
 import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
+import type { RevoltDef } from './uprising/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
 import { cavesOf } from './caves/state';
@@ -226,6 +227,8 @@ export interface WorldDef {
   fort?: FortDef;
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
+  /** The uprising's places (uprising/types.ts, docs/UPRISING.md): its relays, its leader's gate and hall. Only the insurgent city has them. Absent: every other map. */
+  revolt?: RevoltDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

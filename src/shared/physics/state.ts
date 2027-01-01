@@ -108,14 +108,16 @@ export const spawn = (
   team = 0,
   kit: Kit = KITS[0],
 ): PlayerState => {
-  // The infiltration's player starts, and comes back, outside the fort (infiltration/), here and at his page alike.
+  // The infiltration's player starts, and comes back, outside the fort (infiltration/), the uprising's in his garrison (uprising/), here and at his page alike.
   // The caves' (caves/) comes back at his part's place, with what he has found.
   const caves = kit.captive && w.caves;
   const spawns = caves
     ? [caves.back ?? caves.def.parts[caves.part].back]
     : w.def.fort && !sideOf(team)
       ? [w.def.fort.start]
-      : w.def.teams[sideOf(team)].spawns;
+      : w.def.revolt && !sideOf(team)
+        ? [w.def.revolt.start]
+        : w.def.teams[sideOf(team)].spawns;
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   const p: PlayerState = {
     id,

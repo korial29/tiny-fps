@@ -1,8 +1,9 @@
-// The weak spots of a world (WorldDef.fort.weak, infiltration/types.ts; the caves' eggs, WorldDef.caves.wall): each closed one is a brush of
+// The weak spots of a world (WorldDef.fort.weak, infiltration/types.ts; the caves' eggs, WorldDef.caves.wall; an uprising's relays and gate, WorldDef.revolt): each closed one is a brush of
 // the map like any other, so bodies, shots, sight and the hooks meet it as a wall; open, its brush is off the
 // world's grid and nothing meets it. The host opens them, the client copies the snapshot's and plays its own
 // blows ahead (client/play/predict.ts). Read by world.ts build(): no import of world.ts at run time here.
 import type { Weak } from '../infiltration/types';
+import type { RevoltDef } from '../uprising/types';
 import type { Brush, WorldDef } from '../world';
 import { STUFF } from './data';
 
@@ -13,11 +14,18 @@ export interface WeakState {
   open: boolean;
 }
 
-/** What a snapshot carries of one (SneakState.weak). */
+/** What a snapshot carries of one (SneakState.weak, RevoltState.weak). */
 export type WeakWire = Pick<WeakState, 'blows' | 'open'>;
 
-/** The weak spots of a map: a fort's, or the eggs across the caves' nest. */
-const spotsOf = (def: WorldDef): Weak[] => def.fort?.weak ?? def.caves?.wall?.eggs ?? [];
+/** An uprising's (RevoltDef): its relays, then its leader's gate, whatever kind the map gives their boxes. */
+const insurgent = ({ relays, gate }: RevoltDef): Weak[] => [
+  ...relays.map(({ box }): Weak => ({ ...box, kind: 'relay' })),
+  { ...gate, kind: 'gate' },
+];
+
+/** The weak spots of a map: a fort's, the eggs across the caves' nest, or an uprising's relays and gate. */
+const spotsOf = ({ fort, caves, revolt }: WorldDef): Weak[] =>
+  revolt ? insurgent(revolt) : (fort?.weak ?? caves?.wall?.eggs ?? []);
 
 const brushOf = ({ kind, min, max }: Weak): Brush => ({
   min,

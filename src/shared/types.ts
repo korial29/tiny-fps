@@ -1,6 +1,7 @@
 import type { Duel } from './caves/chief/state';
 import type { CavesWire } from './caves/state';
 import type { SneakState } from './infiltration/types';
+import type { RevoltState } from './uprising/types';
 import type { LaneState } from './assault/lanes';
 import type { BossKind } from './boss/kinds';
 import type { GameMode } from './mode';
@@ -697,6 +698,8 @@ export interface Snapshot {
   assault?: AssaultState;
   /** The infiltration (infiltration/): the guards' state, the player's lives, the officer seen or not. Absent: another mode. */
   sneak?: SneakState;
+  /** The uprising (uprising/): the player's lives, the relays and the leader's gate. Absent: another mode. */
+  revolt?: RevoltState;
   /** The caves (caves/): how far he is, what he found, the scene that plays. Absent: every other game. */
   caves?: CavesWire;
 }
@@ -1002,6 +1005,11 @@ export interface Rules {
    * Absent: two teams, as in multiplayer.
    */
   infiltration?: true;
+  /**
+   * Assassination played as an uprising (the user, 2027-01-01, docs/UPRISING.md): one human alone, by night,
+   * against a city's rebels, their relays and their leader. Absent: two teams, or the infiltration.
+   */
+  uprising?: true;
   /**
    * Survival played as the conquest's first level, the way up out of the caves (the user, 2026-12-28,
    * docs/CAVES.md): the map's ambushes in place of the waves, one human alone, no clock. Absent: none.

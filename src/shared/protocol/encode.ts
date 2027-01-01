@@ -26,6 +26,7 @@ import {
 } from './wire';
 import { cavesBytes, writeCaves } from './caves';
 import { sneakBytes, writeSneak } from './infiltration';
+import { revoltBytes, writeRevolt } from './uprising';
 import { SNAP_ZONE, writeZone } from './zone';
 import { bossBytes, writeBoss } from './boss';
 import { assaultBytes, writeAssault } from './assault';
@@ -54,8 +55,8 @@ export function encodeSnapshot(
     assaultBytes(s.assault);
   const doors = s.doors ?? [];
   const st = s.station;
-  const { sneak, caves } = s;
-  const gate = doors.length || st || sneak || caves ? 1 + Math.ceil(doors.length / 2) : 0;
+  const { sneak, revolt, caves } = s;
+  const gate = doors.length || st || sneak || revolt || caves ? 1 + Math.ceil(doors.length / 2) : 0;
   const v = new DataView(
     new ArrayBuffer(
       tail +
@@ -63,6 +64,7 @@ export function encodeSnapshot(
         gate +
         (st ? 2 : 0) +
         sneakBytes(sneak) +
+        revoltBytes(revolt) +
         cavesBytes(caves),
     ),
   );
@@ -271,6 +273,9 @@ export function encodeSnapshot(
   }
   if (sneak) {
     writeSneak(v, v.byteLength - sneakBytes(sneak), sneak);
+  }
+  if (revolt) {
+    writeRevolt(v, revolt);
   }
   if (caves) {
     writeCaves(v, caves);

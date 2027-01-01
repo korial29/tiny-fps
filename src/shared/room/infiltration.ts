@@ -20,6 +20,7 @@ import {
 } from '../infiltration/data';
 import { sprints } from '../infiltration/senses';
 import { takenAt } from '../infiltration/silent';
+import type { Kit } from '../kit';
 import { eyeHeight, norm } from '../physics';
 import type { Flying } from '../plasma';
 import { ROCKET } from '../rocket/constants';
@@ -184,6 +185,21 @@ export const bolt = (room: Room, p: Player): void => {
   pierced(room, end);
 };
 
+/** Metres what the player `s` of class `kit` has just done is heard from, 0 for nothing: a gun, a sprint, a hard landing. */
+export const loudness = (
+  s: PlayerState,
+  kit: Pick<Kit, 'run' | 'ninja'>,
+  struck: Strike,
+  heard: { shot: number; landing: number; sprint: number },
+): number => {
+  const landed = !!(s.ev & EV.LAND) && !(s.ev & EV.ROLL) && s.fall >= LANDING_HARD;
+  return Math.max(
+    LOUD.has(struck) && !kit.ninja ? heard.shot : 0,
+    landed ? heard.landing : 0,
+    sprints(s, kit.run) ? heard.sprint : 0,
+  );
+};
+
 /** What the player's step made heard: a gun, a sprint, a hard landing. */
 export const clatter = (room: Room, p: Player, struck: Strike, lying: boolean): void => {
   const { sneak } = room.ctf;
@@ -191,13 +207,11 @@ export const clatter = (room: Room, p: Player, struck: Strike, lying: boolean): 
     return;
   }
   const s = p.state;
-  const kit = room.kit(p);
-  const landed = !!(s.ev & EV.LAND) && !(s.ev & EV.ROLL) && s.fall >= LANDING_HARD;
-  const reach = Math.max(
-    LOUD.has(struck) && !kit.ninja ? SHOT_HEARD : 0,
-    landed ? LANDING_HEARD : 0,
-    sprints(s, kit.run) ? SPRINT_HEARD : 0,
-  );
+  const reach = loudness(s, room.kit(p), struck, {
+    shot: SHOT_HEARD,
+    landing: LANDING_HEARD,
+    sprint: SPRINT_HEARD,
+  });
   if (reach) {
     sneak.noise(upOf(room.players()), [s.x, s.y, s.z], reach);
   }

@@ -66,6 +66,9 @@ import { CAVES_FIELD, CAVES_SKILL } from './caves/data';
 import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
 import { douse, sense } from './room/infiltration';
+import { isUprising } from './uprising';
+import { UPRISING_DOWNS, UPRISING_TIME } from './uprising/data';
+import { watch } from './room/uprising';
 export { chosen } from './room/shared';
 
 /**
@@ -256,6 +259,7 @@ export class Room {
       ...(isInfiltration(rules)
         ? { scoreLimit: INFILTRATION_DOWNS, timeLimit: INFILTRATION_TIME }
         : {}),
+      ...(isUprising(rules) ? { scoreLimit: UPRISING_DOWNS, timeLimit: UPRISING_TIME } : {}),
       ...(isCaves(rules) ? { botSkill: CAVES_SKILL, maxPlayers: CAVES_FIELD } : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: foe.time, map: foe.map } : {}),
@@ -413,6 +417,8 @@ export class Room {
     this.clouds = fade(this.clouds);
     // The infiltration's guards look and listen before they choose (room/infiltration.ts).
     sense(this, players);
+    // So do the uprising's rebels (room/uprising.ts).
+    watch(this, players);
     this.think(players);
     for (const p of players) {
       if (!this.kit(p).hunter || p.state.down || !guides(p.state)) {

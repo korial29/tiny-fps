@@ -21,6 +21,7 @@ import { flank } from '../escort/slot';
 import { besideOwner, isEscort, owners } from './escort';
 import { haven } from './haven';
 import { station } from './infiltration';
+import { rouse } from './uprising';
 import {
   NO_ACK,
   SPAWN_CLEAR,
@@ -123,6 +124,7 @@ export const flowing = {
     }
     // The infiltration's garrison at its posts and rounds (room/infiltration.ts).
     station(this);
+    rouse(this);
     // The frags start again: the clients count them from the roster's.
     if (isDeathmatch(this.rules)) {
       this.roster();
@@ -151,8 +153,9 @@ export const flowing = {
       this.fill(Math.min(this.wanted(), this.players().length) - 1);
     }
     const players = this.players();
-    // The infiltration's player is alone (the user, 2026-12-28), and the caves'.
-    const taken = (!!this.ctf.sneak || !!this.ctf.caves) && !bot && players.some(p => !p.bot);
+    // The infiltration's player is alone (the user, 2026-12-28), and the caves', and the uprising's.
+    const alone = !!this.ctf.sneak || !!this.ctf.caves || !!this.ctf.revolt;
+    const taken = alone && !bot && players.some(p => !p.bot);
     if (taken || players.length >= this.rules.maxPlayers) {
       conn.send(JSON.stringify({ t: 'full' } satisfies ServerText));
       return;
@@ -165,7 +168,7 @@ export const flowing = {
     // The smaller team, red when they are equal. In survival the humans and their allied bots are
     // one team in white, the xeno bots the other in red. In deathmatch each is his own. Against
     // the Dictator the people are red, and each bot comes on the side it is called to (room/boss.ts);
-    // so in an infiltration (room/infiltration.ts).
+    // so in an infiltration (room/infiltration.ts) and an uprising (room/uprising.ts).
     const survival = isSurvival(this.rules);
     const deathmatch = isDeathmatch(this.rules);
     // An escort is of its owner's team (room/escort.ts).
@@ -173,7 +176,7 @@ export const flowing = {
       ? owner.info.team
       : deathmatch
         ? freeTeam(players.map(p => p.info.team))
-        : survival || this.ctf.boss || this.ctf.sneak
+        : survival || this.ctf.boss || this.ctf.sneak || this.ctf.revolt
           ? bot
             ? side
             : HUMANS

@@ -49,11 +49,17 @@ export const whileOpen = <T>(w: World, make: () => T): T => {
   }
 };
 
-/** A blow on the weak spot `k`: whether it opened. */
+/** A blow on the weak spot `k`, never a gate: whether it opened. */
 export const batter = (w: World, k: number): boolean => {
   const { weak, blows } = w.weak![k];
   const n = blows + 1;
   setWeak(w, k, n, n >= BLOWS[weak.kind]);
+  // The gate of an uprising's leader (uprising/): open once nothing else is left shut, here and at the page alike.
+  w.weak!.forEach((s, g) => {
+    if (s.weak.kind === 'gate' && !s.open && w.weak!.every((o, i) => i === g || o.open)) {
+      setWeak(w, g, 0, true);
+    }
+  });
   return w.weak![k].open;
 };
 
@@ -88,7 +94,7 @@ const INSET = 0.05;
 /**
  * The closed weak spot the swing `p` has just struck with meets, or -1: the nearest on the floor plane, within
  * its reach, at the height of his body and his arms, and with no wall before it: its nearest point inside the
- * swing's arc, or what his look meets of it. One a swing.
+ * swing's arc, or what his look meets of it. One a swing; never a gate.
  */
 export const swingAt = (w: World, p: PlayerState, kit: Pick<Kit, 'xeno'>): number => {
   if (!w.weak?.some(s => !s.open)) {
@@ -101,9 +107,9 @@ export const swingAt = (w: World, p: PlayerState, kit: Pick<Kit, 'xeno'>): numbe
   const h = heightOf(p);
   const [fx, fz] = forward(p.yaw);
   let [best, least] = [-1, s.reach];
-  w.weak.forEach(({ weak: { min, max }, open }, k) => {
+  w.weak.forEach(({ weak: { kind, min, max }, open }, k) => {
     const [foot, top] = [Math.max(min[1] + INSET, p.y), Math.min(max[1] - INSET, p.y + h + ARM_UP)];
-    if (open || foot > top) {
+    if (open || kind === 'gate' || foot > top) {
       return;
     }
     // The blow goes level, at his chest or as near it as the opening is.

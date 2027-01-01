@@ -30,6 +30,7 @@ import { gatesOf } from '../caves/state';
 import { aboard, reland } from './assault';
 import { manned, mount } from './gun';
 import { bolt, clatter, repost } from './infiltration';
+import { rejoinRevolt, stir } from './uprising';
 import { bash } from './weak';
 import { spot } from './shared';
 import type { Player } from './shared';
@@ -158,9 +159,12 @@ export const stepping = {
           reland(this, p);
           // An infiltration's guard fell off the map: back on his round (room/infiltration.ts).
           repost(this, p);
+          // An uprising's rebel comes back in his quarter (room/uprising.ts).
+          rejoinRevolt(this, p);
         }
         // What the player does aloud, the infiltration's guards hear.
         clatter(this, p, struck, lying);
+        stir(this, p, struck, lying);
         this.ctf.moved(p.state);
         // Capture the flag's: he fell under the kill floor, and lies his time (respawn/).
         if (!lying && p.state.down) {

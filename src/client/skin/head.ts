@@ -182,24 +182,28 @@ export const female = (v: number) => {
   fem = v;
 };
 /**
- * The jaw line by the angle from the front: under the chin, low along the jaw to its angle a little
- * in front of the ear, then straight up behind it to under the ear (the user, 2026-11-14: an angle
- * before it rises to the ears), then the base of the skull behind; and how wide the blend from the
- * neck to the head is there, sharp under the jaw, soft at the nape.
+ * The jaw line by the angle from the front: under the chin, along the jaw to its angle a little in front of the
+ * ear, then up behind it to under the ear, then the base of the skull behind; and how wide the blend from the
+ * neck to the head is there, soft at the nape. Hers stays low to a marked angle and goes straight up (the user,
+ * 2026-11-14); his rises all the way, his angle round and the blend wide (the user, 2027-01-01).
  */
-export const jaw = (aq: number) => [
-  1.588 +
-    0.012 * clamp(aq / 1.3) ** 1.6 +
-    0.03 * step(1.3, 1.75, aq) +
-    0.012 * clamp((aq - 1.75) / 1.39),
-  0.0055 -
-    0.0015 * step(0.6, 1.2, aq) * (1 - step(1.5, 1.7, aq)) -
-    // Hers sharper round its angle (the user, 2026-11-14).
-    0.0015 * fem * bell(aq - 1.3, 0.25) +
-    sex(fem).angleSoft * bell(aq - 1.55, 0.3) +
-    // Behind the ear the head goes on into the neck with no line (the user, 2026-11-14).
-    0.034 * step(1.65, 2.3, aq),
-];
+export const jaw = (aq: number) => {
+  const T = sex(fem);
+  const [foot, rise, late, from, to, up] = T.jawLine;
+  return [
+    foot +
+      rise * clamp(aq / 1.3) ** late +
+      up * step(from, to, aq) +
+      0.012 * clamp((aq - 1.75) / 1.39),
+    T.jawSoft[0] -
+      T.jawSoft[1] * step(0.6, 1.2, aq) * (1 - step(1.5, 1.7, aq)) -
+      // Hers sharper round its angle (the user, 2026-11-14).
+      0.0015 * fem * bell(aq - 1.3, 0.25) +
+      T.angleSoft * bell(aq - 1.55, 0.3) +
+      // Behind the ear the head goes on into the neck with no line (the user, 2026-11-14).
+      0.034 * step(1.65, 2.3, aq),
+  ];
+};
 /**
  * How much of the surface at height `y`, `aq` radians from the front, is the face's and not the neck's, and the heights
  * the blend runs between. Under the chin it runs mostly down the throat: the chin's bottom rounds off and the line under
@@ -237,9 +241,10 @@ export const arch = (y: number): number[] => {
   const [p, n] = [SKULL[k - 1] ?? a, SKULL[k + 2] ?? b];
   const h = b[0] - a[0];
   const t = (y - a[0]) / h;
-  // Her lower face is narrower: the jaw tapers from the cheekbones to the chin, still wider than
-  // her neck so its line shows (the user, 2026-11-14).
-  const taper = 1 - 0.12 * fem * (1 - step(1.585, 1.665, y)) - 0.035 * fem * bell(y - 1.668, 0.022);
+  // The lower face is narrower: the jaw tapers from the cheekbones to the chin, still wider than
+  // the neck so its line shows (the user, 2026-11-14 for hers, 2027-01-01 for his).
+  const [thin, full] = sex(fem).taper;
+  const taper = 1 - thin * (1 - step(1.585, full, y)) - 0.035 * fem * bell(y - 1.668, 0.022);
   return [
     ...[1, 2, 3].map(i => {
       const [m0, m1] = [

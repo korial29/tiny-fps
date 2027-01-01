@@ -11,8 +11,8 @@ const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 
 /**
  * The avenue's south end, where survival's humans start: a long street to see them come along, cars and the bus to
- * stand behind, the footbridge's stairs to the roofs. Of eleven places tried with bots alone, they last twice as long
- * here as on the plaza, in the garrison or in the hall, and as long as on Highline (2027-01-01).
+ * stand behind, the footbridge's stairs to the roofs. Of eleven places tried with bots alone, they lasted longest
+ * here: about half a minute, against a quarter on the plaza or in the hall and 45 s on Highline (2027-01-01).
  */
 const AVENUE: Spawn[] = [
   [-32.8, ROAD_LOW, 20.2, N],

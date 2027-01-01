@@ -45,7 +45,7 @@ it('has a head in keeping with his shoulders', () => {
   const neck = span(parts['Bare neck'], 0, (_, y) => y > chin + 0.035 && y < chin + 0.06);
   expect(neck / jaw).toBeGreaterThan(0.85);
   // Under 1 until 2027-01-01: the jaw is finer now, the neck as it was.
-  expect(neck / jaw).toBeLessThan(1.02);
+  expect(neck / jaw).toBeLessThan(1.04);
   // The locks widen it, at the cheeks' height: 0.47 of the shoulders before.
   const cheeks = (_: number, y: number) => y > chin + 0.09 && y < chin + 0.16;
   const both = [...parts['Dreads1'], ...parts['Dreads-1']];

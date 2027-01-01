@@ -42,8 +42,16 @@ and never twice running on the person while another red is up.
 the mask on and the axe in hand, the mask on and bare hands, no mask and two claws.
 
 - His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
-- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
+- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); the plates are fitted by
   meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
+- His armour (the user, 2027-01-01: "more technological, armour in metal", "no horns on the helmet") is bevelled dark steel
+  worn bright at its edges, with red lamps sunk in it: numbers in `data/wear.ts`, `steel()` and `lamp()` in `wrap.ts`, pieces
+  in `plates.ts`. The trunk's plates are fitted over `hull.ts`, his breast and back filled out. A lame hangs between two
+  bones (`skin.ts` `Hold`), so the belly, the shoulders and the belt's plates bend. `pack.ts` is the power unit on his
+  back; two skulls are left (`trophies.ts`). The mask is a steel skull with red eyes and a blunt crest, never horns.
+- His axe is a `Pole` of the Dictator's guards' forge (`guards/forge.ts`, numbers in `data/axe.ts`), edge towards -z.
+  Its energy and his claws' are blended by the guards' laser pass: `light.ts` keeps where they are this frame, `blades.ts`
+  draws them, and the den's chunk brings it (`Decor.lasers`). On another map they have no red blade. Broken, the axe is dark.
 - `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes 0.8 s in all.
   A fight shows his three levels of detail within seconds, and one piece alone takes up to 0.15 s: none waits for the match.
   `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.

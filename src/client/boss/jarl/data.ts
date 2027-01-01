@@ -118,8 +118,8 @@ export const TRAIL = {
   inner: [0.2, -0.08],
   /** Metres from the eye at which there is none of it, and at which it is whole. */
   near: [2, 5],
-  head: [1.5, 0.62, 0.2],
-  tail: [0.42, 0.035, 0.02],
+  head: [1.6, 0.16, 0.12],
+  tail: [0.42, 0.02, 0.016],
 } as const;
 
 /** A cut that feeds him: `n` streaks from the wounded red's chest to his, `takes` seconds, `tail` of the way long; half width, how far they swing out. */

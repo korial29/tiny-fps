@@ -1,6 +1,6 @@
-// The Jarl's hands, open or closed, and his two claw gauntlets of the rage (docs/JARL.md): an iron plate over the
-// back of each fist and three long straight blades past the knuckles. In the hand joint's frame.
-import { FORGED, GILT, STRIDE, add, cross, mix, sub, unit } from '../mesh';
+// The Jarl's hands, open or closed, and his two claw gauntlets of the rage (docs/JARL.md): a steel plate over the
+// back of each fist and three long straight blades past the knuckles, edged with red energy (blades.ts). In the hand joint's frame.
+import { GILT, STRIDE, add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import { hand } from '../body/glove';
@@ -8,10 +8,11 @@ import { shell } from '../dictator/surface';
 import { ease } from '../shape/ease';
 import { tube } from '../shape/sweep';
 import { BLADES, CURLS, GAUNTLET } from './data/claws';
-import { BRONZE, EDGE, HIDE, IRON, LEATHER } from './data/paint';
+import { BRONZE, DARK, EDGE, HIDE, IRON, METAL } from './data/paint';
 import { HAND } from './data/rest';
 import type { Tailor } from './skin';
 import { cellsOf, worn } from './wrap';
+import { downAt, section } from './edges';
 
 /** The hands closed `curls` (right, left; body/glove.ts hand()), the one `only` (0, 1) or both: bare hide, short claws, HAND times a man's. */
 const pair = (curls: number[], only?: number) => (t: Tailor, lod: number) => {
@@ -55,24 +56,19 @@ export const onHaft = (i: number) => pair(CURLS.haft, i);
 export const openHand = (i: number) => pair(CURLS.open, i);
 export const fists = pair(CURLS.fist);
 
-/** One straight blade from `y0` down to its point, its flat across z, its back out. */
+/** One straight blade of steel from `y0` down to its point, its flat across z, its back out. */
 const blade = (o: number[], z: number, s: number, lod: number) => {
-  const { x, from, long, tall, thick } = BLADES;
+  const { x } = BLADES;
   const rows = lod > 2 ? [0, 0.08, 0.35, 0.62, 0.8, 0.92, 1] : [0, 0.5, 0.8, 1];
-  /** Its section at `t`: the back, the two shoulders of the grind, the edge. */
+  /** Its section at `t`: the back, the two shoulders of the grind, the lip its edge of energy comes out of. */
   const at = (t: number): Vec3[] => {
-    const y = from - long * t;
-    // A chisel's point: the back comes down to the edge over the last fifth.
-    const tip = ease((t - 0.78) / 0.24);
-    const h = tall * (1 - 0.18 * t);
-    const w = thick * (1 - 0.35 * t) * (1 - 0.96 * tip);
-    const back = x + h / 2 - h * tip * 0.94;
-    const edge = x - h / 2;
-    const mid = edge + (back - edge) * 0.45;
+    const y = downAt(t);
+    const { back, lip, w } = section(t);
+    const mid = lip + (back - lip) * 0.4;
     return [
       [s * back, y, z],
       [s * mid, y, z + w],
-      [s * edge, y, z],
+      [s * lip, y, z],
       [s * mid, y, z - w],
     ];
   };
@@ -82,12 +78,12 @@ const blade = (o: number[], z: number, s: number, lod: number) => {
       const q = [mids[i - 1][k], mids[i - 1][(k + 1) % 4], mids[i][(k + 1) % 4], mids[i][k]];
       const c = add(q[0], add(q[1], add(q[2], q[3]))).map(v => v / 4) as Vec3;
       let n = unit(cross(sub(q[2], q[0]), sub(q[3], q[1])));
-      if (n[0] * (c[0] - s * x) + n[2] * (c[2] - z) < 0) {
+      if (n[0] * (c[0] - s * (x + 0.012)) + n[2] * (c[2] - z) < 0) {
         n = n.map(v => -v) as Vec3;
       }
       const rgb = k === 1 || k === 2 ? EDGE : mix(IRON, EDGE, 0.35);
       for (const p of [q[0], q[1], q[2], q[0], q[2], q[3]]) {
-        o.push(...p, ...n, rgb[0], rgb[1], FORGED, rgb[2]);
+        o.push(...p, ...n, rgb[0], rgb[1], METAL, rgb[2]);
       }
     }
   }
@@ -115,8 +111,8 @@ export const gauntlets = (t: Tailor, lod: number) => {
       cellsOf(9, lod),
       0.012,
       (u, v) => (v > 0.88 || v < 0.08 ? [BRONZE, GILT] : worn(0.09)(u, v)),
-      () => [LEATHER, -1],
-      () => [EDGE, FORGED],
+      () => [DARK, -1],
+      () => [EDGE, METAL],
       s < 0,
     );
     for (const at of BLADES.z) {

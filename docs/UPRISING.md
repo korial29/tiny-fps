@@ -29,7 +29,11 @@ one that falls calms its quarter: its rebels stop coming back. With the third, t
   that one knows where one is (see The look).
 - Each relay is reached by the street and by the roofs, at least, and the roofs link the three quarters in
   a loop. The masts' red lights show over the roofs from the garrison's gate: they are the guide.
-  No arrow, text nor marker explains the level (the user's rule for the solo levels, 2026-12-29).
+  No arrow nor text explains the level (the user's rule for the solo levels, 2026-12-29).
+- Top left, in place of the frags: a red lamp a relay, out once it is broken, and the leader's gold crown, dim
+  until his gate opens. Once he is out, his gold bar shows at the top and a gold mark points to him. He wears
+  the champions' gold (the user, 2027-01-01, who had not understood that there was a leader), and his cloth and
+  plates are gold themselves (`src/client/uprising/gold/gold.ts`), so that he shows across the square without his mark.
 - Barricades give cover and close streets so that the way bends. No civilians.
 - Dressed: the west quarter, the plaza's leader's tower, the garrison's wall and the whole skyline. The north, the
   east and the plaza's ground keep plain volumes until the user has judged the style on the west.

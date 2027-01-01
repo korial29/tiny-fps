@@ -5,11 +5,11 @@
 // a newcomer standing in the map's own man, already built. Drawing only: his hits, his weapons and
 // his moves are the class's from the first tick.
 import { ROLE } from '../../../shared/kit';
-import type { Choice } from '../../../shared/types';
 import type { World } from '../../../shared/world';
 import { dreadOf } from '../../dread/state';
 import { isDictator } from '../../dictator/state';
 import { jarlOf } from '../../jarl/state';
+import type { Look } from '../../soldier/types';
 import { kazeOf } from '../../kaze/state';
 import { arms } from '../../weapons/kit';
 import { createRgb } from '../colour';
@@ -32,7 +32,7 @@ export interface Own {
 interface Want {
   id: number;
   build: number;
-  look?: Choice;
+  look?: Look;
   /** His colour, CSS: none, nothing of his own is fitted. */
   color?: string;
 }
@@ -41,7 +41,7 @@ interface Want {
 const boss = (id: number) => isDictator(id) || !!jarlOf(id) || !!dreadOf(id) || !!kazeOf(id);
 
 const keyOf = ({ id, build, look, color }: Want) =>
-  `${id} ${build} ${color} ${look?.role} ${look?.rank} ${look?.tone} ${look?.hair}`;
+  `${id} ${build} ${color} ${look?.role} ${look?.rank} ${look?.tone} ${look?.hair} ${!!look?.gold}`;
 /** What the own body wears of a look: its pieces do not depend on the skin or the hair. */
 const ownKeyOf = ({ build, look, color }: Want) => `${build} ${color} ${look?.role} ${look?.rank}`;
 
@@ -316,7 +316,7 @@ export const createWardrobe = (S: Session, world: World, P: Programs) => {
       }
     },
     /** Whether a picture of player `id` in this look builds nothing long: always but in a match, where its builds are then queued. */
-    posable(id: number, build: number, color: string, look?: Choice, face = false): boolean {
+    posable(id: number, build: number, color: string, look?: Look, face = false): boolean {
       if (!started || !own) {
         return true;
       }

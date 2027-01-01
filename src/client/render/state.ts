@@ -1,5 +1,5 @@
-import type { Choice, PlayerState } from '../../shared/types';
-import type { Runner } from '../soldier/types';
+import type { PlayerState } from '../../shared/types';
+import type { Look, Runner } from '../soldier/types';
 
 /**
  * What createRenderer's frame and portrait share and change: the runners drawn, the modes the
@@ -9,7 +9,7 @@ export interface Session {
   /** The animation state of each runner drawn. */
   runners: Map<number, Runner>;
   builds: ReadonlyMap<number, number>;
-  looks: ReadonlyMap<number, Choice>;
+  looks: ReadonlyMap<number, Look>;
   /** The players drawn in gold (gild()): a conquest capital's champion. */
   gilded: ReadonlySet<number>;
   clock: number | undefined;

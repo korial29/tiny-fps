@@ -46,8 +46,9 @@ import type { stance } from './stance';
  * What a runner is drawn as: the player's choice, and what only a picture asks for. `bare`: the
  * Hunter without his helmet, his own head shown (hunter/model/face.ts), in the conquest's character
  * picture alone, before his rank earns the helmet (the user, 2026-12-24); no roster sets it, so a match never does.
+ * `gold`: the uprising's leader, his cloth and plates in gold (uprising/gold/gold.ts; the user, 2027-01-01).
  */
-export type Look = Choice & { bare?: boolean };
+export type Look = Choice & { bare?: boolean; gold?: boolean };
 
 /** What a runner keeps between frames. */
 export interface Runner {

@@ -103,12 +103,13 @@ describe('the infiltration’s signs', () => {
     expect(prompt(GUARD)).not.toBe(GLORY_ACT);
   });
 
-  it('never offers the glory kill on the caves’ chief of the guards (the user, 2026-12-31)', () => {
+  it('never offers the glory kill on the caves’ chief of the guards, and does on him in the palace once weak', () => {
     for (const beast of [false, true]) {
-      const prompt = () => {
+      // Only whether the world is the caves' matters to the prompt.
+      const prompt = (at: object = { ...world, caves: {} }) => {
         const hud = { rover: vi.fn(), ship: vi.fn() };
         const weak = { ...foe(GUARD), hp: 1 };
-        const args = [hud, { beast }, world, me, [weak], undefined, [], undefined, false];
+        const args = [hud, { beast }, at, me, [weak], undefined, [], undefined, false];
         rideHud(...([...args, 0, 0, 0, () => 1] as unknown as Parameters<typeof rideHud>));
         return hud.rover.mock.lastCall![0] as string;
       };
@@ -116,6 +117,7 @@ describe('the infiltration’s signs', () => {
       expect(prompt()).toBe(GLORY_ACT);
       setKin([{ id: GUARD, kind: KIND.GUARD, chief: true }]);
       expect(prompt()).not.toBe(GLORY_ACT);
+      expect(prompt(world)).toBe(GLORY_ACT);
       setKin([]);
     }
   });

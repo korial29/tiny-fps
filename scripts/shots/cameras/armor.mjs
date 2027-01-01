@@ -58,6 +58,9 @@ const JAW = { away: 1.3, fov: 20, eye: 1.5, at: 1.58 };
 for (const [name, deg] of [
   ['jaw', 10],
   ['jawside', 65],
+  // Straight ahead and a pure profile, the head unturned (pin ahead).
+  ['jawfront', 0],
+  ['jawprofile', 90],
 ]) {
   const orbit = { orbit: { ...JAW, deg } };
   cams[`${name}1`] = { ...orbit, rank: 1, hair: 0 };

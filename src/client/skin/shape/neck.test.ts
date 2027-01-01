@@ -41,3 +41,23 @@ describe.each([
     }
   });
 });
+
+// The man's jaw was too angular and prominent (the user, 2027-01-01): a box on the neck.
+it('draws the lower face of the man in from his cheekbones to a jaw barely wider than the neck', () => {
+  const s = body(3);
+  /** From ahead, half his width at each height. */
+  const rows = new Map<number, number>();
+  for (let i = 0; i < s.w.length; i++) {
+    const [x, y] = s.v.subarray(i * 6, i * 6 + 2);
+    if (s.g[i] == KIND.HEAD && y > 1.585 && y < 1.69) {
+      const k = Math.round(y * 1e4) / 1e4;
+      rows.set(k, Math.max(rows.get(k) ?? 0, x));
+    }
+  }
+  const line = [...rows].sort((a, b) => a[0] - b[0]);
+  const wide = (from: number, to: number) =>
+    Math.max(...line.filter(([y]) => y > from && y < to).map(([, x]) => x));
+  // Square, it was 0.88 of them. Its line's rise is face.test.ts's.
+  expect(wide(1.6, 1.612) / wide(1.66, 1.69)).toBeLessThan(0.86);
+  expect(wide(1.6, 1.612)).toBeGreaterThan(wide(1.585, 1.598));
+});

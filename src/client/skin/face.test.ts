@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import {} from '../rig';
-import { beardOf, jaw, palette } from './head';
+import { beardOf, female, jaw, palette } from './head';
 import { body } from './pose';
 import {
   CH,
@@ -154,10 +154,17 @@ describe('skin', () => {
     // The mouth does not stand out of the face: the lips are no further forward than the chin.
     expect(front(1.63)).toBeGreaterThan(front(1.596) - 0.0005);
     expect(front(1.621)).toBeGreaterThan(front(1.596));
-    // The jaw's lower edge stays low back to its angle a little in front of the ear, then rises
-    // steeply to under the ear (the user, 2026-11-14).
+    // The jaw's lower edge rises all the way from the chin to under the ear, no corner at its angle (the
+    // user, 2027-01-01: it rose twice as fast there); hers stays low to her angle, then rises steeply (the user, 2026-11-14).
+    const line = Array.from({ length: 18 }, (_, i) => jaw(0.1 * i + 0.3)[0]);
+    line.slice(1).forEach((y, i) => {
+      expect(y - line[i]).toBeGreaterThan(0.0005);
+      expect(y - line[i]).toBeLessThan(0.005);
+    });
+    female(1);
     expect(jaw(1.3)[0] - jaw(0)[0]).toBeLessThan(0.013);
     expect(jaw(1.75)[0] - jaw(1.3)[0]).toBeGreaterThan(0.025);
+    female(0);
     // The chin stands 2.5 cm over the throat under it.
     expect(front(1.575) - front(1.594)).toBeGreaterThan(0.02);
     // The lids: the upper one's edge under the top of the iris, the lower one's over its bottom,

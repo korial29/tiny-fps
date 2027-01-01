@@ -391,7 +391,9 @@ const LAZY = {
   // The Jarl's fight's music and sounds (sfx/boss/jarl-fight.ts, sfx/boss/jarl/), loaded in his fight alone; 6,260 B measured
   // locally, room left for CI's 300 B; decided by the main session under the user's delegation, 2026-12-25.
   // 6,912 B: what the Dreadnought's fight's sounds share with his; 6,466 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
-  'jarl-fight': 6_912,
+  // 11,520 B: his cinematic's sounds, his axe's and claws' red energy, his steel steps; 11,153 B measured locally, room left
+  // for CI's 300 B; the user agreed, 2027-01-01.
+  'jarl-fight': 11_520,
   // 59,136 B: the Jarl's model, his poses and his acts (client/jarl/), loaded in his fight alone; 58,677 B measured locally, room left for CI's 300 B; the user agreed to raise every
   // budget the three bosses need, 2026-12-25.
   // 59,392 B: what he shares with the Dreadnought's acts and effects; 58,879 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
@@ -1000,7 +1002,9 @@ const LAZY = {
   // 69,335 B, 69,407 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, 2026-12-29.
   // 70,144 B: what they share with the soldier's split files, +183 B; 69,662 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-31.
   // 72,704 B: the marine's executions with his sabre in one hand (glory/sabre/); +2,548 B over 0c7f9b90e's 69,662 B, 72,210 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, 2026-12-31.
-  kills: 72_704,
+  // 80,896 B: the four bosses executed in their killer's eyes with every arm, the old outside executions gone from the
+  // other chunks (about 7.9 KB less there); 80,550 B measured locally, room left for CI's 300 B; the user agreed, 2027-01-01.
+  kills: 80_896,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

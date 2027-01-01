@@ -11,8 +11,11 @@ import { sinHash } from '../shape/sinhash';
 import { along } from '../shape/vec';
 import { body } from './body';
 import { DARK, EDGE, IRON, METAL } from './data/paint';
+import type { UV, Work } from './data/wear';
 import { meet, wayOut } from './field';
 import { hull } from './hull';
+import { CUT, SEAM, mark, paced, stud } from './marks';
+import type { Spot } from './marks';
 import { BIND, onArm } from './rest';
 
 export type Sheet = (u: number, v: number) => Vec3;
@@ -116,7 +119,59 @@ export interface Steel {
   layer?: number;
   /** The way it faces in its middle: out of him when absent. */
   out?: Vec3;
+  /** What is worked into it (data/wear.ts). */
+  work?: Work;
 }
+/** How thin a mark is still drawn from further than close: the least half width, the least stud. */
+const SEEN = { half: 0.0034, stud: 0.0075 };
+/** The line round a plate, `k` in from its sides. */
+const framed = (k: number): UV[] => [
+  [k, k],
+  [1 - k, k],
+  [1 - k, 1 - k],
+  [k, 1 - k],
+  [k, k],
+];
+/** Works `w` into the plate whose lines `us` and `vs` cross at `top`, the normals `n`: on its very triangles. */
+const worked = (
+  o: number[],
+  { seams = [], studs = [], cuts = [], frame, r = 0.007 }: Work,
+  [us, vs]: number[][],
+  top: Vec3[][],
+  n: Vec3[][],
+  lod: number,
+) => {
+  const cell = (l: number[], x: number) => {
+    const i = Math.max(1, l.findIndex(y => y >= x) < 0 ? l.length - 1 : l.findIndex(y => y >= x));
+    return [i - 1, (x - l[i - 1]) / (l[i] - l[i - 1])];
+  };
+  const at = ([u, v]: UV): Spot => {
+    const [i, a] = cell(us, u);
+    const [j, b] = cell(vs, v);
+    // The half of the cell it is in: quad()'s two triangles.
+    const half = b >= a;
+    const of = (g: Vec3[][]) => {
+      const [p, q, k] = [g[i][j], half ? g[i][j + 1] : g[i + 1][j], g[i + 1][j + 1]];
+      const [x, y] = half ? [b, a] : [a, b];
+      return p.map((c, m) => c + (q[m] - c) * x + (k[m] - q[m]) * y) as Vec3;
+    };
+    return [of(top), unit(of(n))];
+  };
+  const line = (knots: UV[], half: number, strips: typeof CUT, tips?: number) => {
+    if (lod > 2 || half >= SEEN.half) {
+      const way = paced(knots, lod > 2 ? 0.022 : 0.045, k => at(k)[0]);
+      mark(o, way.map(at), half, strips, lod > 2 ? 0.0016 : 0.003, tips);
+    }
+  };
+  if (frame) {
+    line(framed(frame), 0.0026, SEAM, 1);
+  }
+  seams.forEach(([knots, half]) => line(knots, half, SEAM));
+  cuts.forEach(([knots, half]) => line(knots, half, CUT));
+  for (const k of lod > 2 || r >= SEEN.stud ? studs : []) {
+    stud(o, at(k), r, lod, mix(IRON, EDGE, 0.8));
+  }
+};
 /** A plate of steel over the sheet `f`: its bevel on facets of its own, worn bright, its sides dark. */
 export const steel = (
   f: Sheet,
@@ -182,6 +237,9 @@ export const steel = (
   for (let j = 0; j < J; j++) {
     side([0, j], [0, j + 1], [1, j]);
     side([I, j], [I, j + 1], [I - 1, j]);
+  }
+  if (lod && S.work) {
+    worked(o, S.work, [us, vs], p, n, lod);
   }
   return o;
 };

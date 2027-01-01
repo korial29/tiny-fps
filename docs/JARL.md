@@ -48,8 +48,15 @@ the mask on and the axe in hand, the mask on and bare hands, no mask and two cla
   worn bright at its edges, with red lamps sunk in it: numbers in `data/wear.ts`, `steel()` and `lamp()` in `wrap.ts`, pieces
   in `plates.ts`. The trunk's plates are fitted over `hull.ts`, his breast and back filled out. A lame hangs between two
   bones (`skin.ts` `Hold`), so the belly, the shoulders and the belt's plates bend. `pack.ts` is the power unit on his
-  back; two skulls are left (`trophies.ts`). The mask is a steel skull with red eyes and a blunt crest, never horns;
-  the face under it is the Krigare's without the crown's spikes. The dreadlocks on his left are swept behind his shoulder,
+  back; two skulls are left (`trophies.ts`). `Steel.work` cuts seams, studs, vents and scars into a plate (`WORK` in
+  `data/wear.ts`, `marks.ts`): by the edges, the middles left calm, the finest drawn close only.
+- His helmet (the user, 2027-01-01: "strengthen the impression of a metal skull, improve the white teeth") is a skull forged of
+  steel, never horned: `mask.ts`, numbers in `data/mask.ts`. Bones stand out of a calm cranium and are worn light; the sockets,
+  the nose, the cheeks' hollows are near black, painted by the same distances that cut them; the steel turns from polished to
+  matt across a few cells, or the line between the two shows their steps. Its rim, where the executions' hands hold his
+  dreadlocks, stays where it is.
+- Teeth are whole rows round the jaws' arc (`teeth.ts`, `data/teeth.ts`), ivory, matt, never glowing: the mask's, rooted in dark
+  steel, and his own in RAGE. The face under the mask is otherwise the Krigare's without the crown's spikes. The dreadlocks on his left are swept behind his shoulder,
   off the axe he carries there (`clear.test.ts`: 2 cm at least on the knee and stunned).
 - His axe is a `Pole` of the Dictator's guards' forge (`guards/forge.ts`, numbers in `data/axe.ts`), edge towards -z.
   Its energy and his claws' are blended by the guards' laser pass: `light.ts` keeps where they are this frame, `blades.ts`
@@ -57,7 +64,8 @@ the mask on and the axe in hand, the mask on and bare hands, no mask and two cla
 - `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes 0.8 s in all.
   A fight shows his three levels of detail within seconds, and one piece alone takes up to 0.15 s: none waits for the match.
   `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
-- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
+- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`; his head close: `helmfront,helmq,helmside,helmtop,helmbust`,
+  the same as `bald…` without the mask, `helm6`, `bald6` and `helm14` at the near and far levels.
 
 ## HUNT: the great axe
 

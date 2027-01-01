@@ -9,7 +9,7 @@ import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
 import { STRIDE } from '../mesh';
 import { BODY } from './data/body';
-import { MASK } from './data/head';
+import { MASK } from './data/mask';
 import { fleshy, mass, melt } from './field';
 import { LODS, axePart, counted } from './draw';
 import { jarlKit, loadJarl } from './kit';

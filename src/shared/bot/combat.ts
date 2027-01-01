@@ -44,6 +44,7 @@ import {
   WARN,
   NINJA_FAIL,
   NINJA_STRAY,
+  ON_TOP,
   STRAY_YAW,
   GUARD,
   GUARD_EVERY,
@@ -265,6 +266,29 @@ export class BotCombat extends BotMove {
       return true;
     }
     return false;
+  }
+
+  /**
+   * The way to an enemy up on a narrow top (WorldDef.perches) whom a survival's xeno has in reach of its claws as it
+   * leaps at him, to strike in the air: the two do not fit on a lamp, and it would fall off before it had looked at him.
+   */
+  protected swipe({ me, others, world, swarm }: Sight): number | undefined {
+    const p = me.state;
+    const tops = world.def.perches;
+    if (!swarm || !tops || p.ground || p.swing) {
+      return undefined;
+    }
+    const up = others.find(
+      ({ team, state: q }) =>
+        team !== me.team &&
+        !q.down &&
+        Math.abs(q.y - p.y) < HUNT_Y &&
+        flat(p.x, p.z, q.x, q.z) < CUTS[CUT.SLASH].reach &&
+        tops.some(
+          ({ top: [x, y, z] }) => Math.abs(q.y - y) < STEP_H && flat(q.x, q.z, x, z) < ON_TOP,
+        ),
+    );
+    return up && toward(p.x, p.z, up.state.x, up.state.z);
   }
 
   /** The look and the trigger at the enemy to fight now, if any. */

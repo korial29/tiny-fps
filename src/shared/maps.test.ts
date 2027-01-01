@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS, mapOf } from './maps';
 import { RACKS, missingRacks } from './mapcheck/racks';
+import { SOME_MODES } from './mode';
 import { MOON, MOON_SURVIVAL } from './moon';
 import { Room } from './room';
 import { inside } from './station';
@@ -25,6 +26,14 @@ describe('a map in a game mode', () => {
     }
     expect(mapOf('nowhere', 'survival')).toBe(mapOf('highline'));
     expect(mapOf('constructor', 'survival')).toBe(mapOf('highline'));
+  });
+
+  it('is the insurgent city without its uprising in deathmatch and survival, six racks a team', () => {
+    for (const mode of SOME_MODES.revolt) {
+      const def = mapOf('revolt', mode);
+      expect(def.revolt).toBeUndefined();
+      expect(missingRacks(def)).toEqual([]);
+    }
   });
 
   it('leaves out of Tranquility in survival the station, its brushes, its door and the ships', () => {

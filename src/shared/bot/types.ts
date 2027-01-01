@@ -192,4 +192,7 @@ export interface Flight extends Air {
   z0?: number;
   /** A hang, once the body is at its edge. */
   hold?: Hold;
+  /** A climb: the highest it has been, and the ticks since it last rose. */
+  high?: number;
+  still?: number;
 }

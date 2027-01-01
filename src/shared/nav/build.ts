@@ -103,6 +103,10 @@ const build = (w: World, climbs: boolean): Nav => {
   for (const { from, legs } of w.def.jumps ?? []) {
     links(nav, w, from, legs);
   }
+  // The xeno's own, up to the tops no wall leads to.
+  for (const { from, legs } of climbs ? (w.def.perches ?? []) : []) {
+    links(nav, w, from, legs);
+  }
   // A generated map's routes (gen/): each chain's legs its route's, a run onto another floor a
   // link too (the crossings between its roofs are runs, its jumps leaps).
   const routes = w.def.routes ?? [];

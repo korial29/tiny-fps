@@ -100,6 +100,8 @@ export const FLAK_FLAG = 40;
 /** Metres off a bot that takes no gun goes for an enemy in sight, and the most he may be above or below. */
 export const HUNT = 15;
 export const HUNT_Y = 2;
+/** Metres from the middle of a narrow top (WorldDef.perches) a body on it stands at most. */
+export const ON_TOP = 0.8;
 /**
  * Metres ahead a walking bot looks for a wall or a drop, the seconds of its speed it looks for the
  * floor further on (it does not stop at once), and the share of the drop that hurts it will walk into.

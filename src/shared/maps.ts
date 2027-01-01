@@ -14,6 +14,7 @@ import type { GameMode } from './mode';
 import { MOON, MOON_SURVIVAL } from './moon';
 import { PALACE_KEY } from './palace/data';
 import { PALACE } from './palace/level';
+import { REVOLT_ARENA } from './revolt/arena';
 import { REVOLT, REVOLT_KEY } from './revolt/level';
 import { SERAPH } from './seraph';
 import type { WorldDef } from './world';
@@ -45,9 +46,12 @@ export const ARENAS: Record<string, WorldDef> = {
  * orbital station (the user, 2026-12-11, MOON_SURVIVAL). Landfall in the landing ('assault') is its
  * own asymmetric map, the beachhead (the user, 2026-12-19, docs/ASSAULT.md): barges, a beach under
  * fire, a hill with two bunkers and a command post; the symmetric Landfall stays for the others.
+ * The insurgent city in deathmatch and survival, the modes it is offered in (mode.ts SOME_MODES; the user,
+ * 2027-01-01), is the uprising's without its rules, with racks (revolt/arena.ts).
  */
 const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
-  survival: { tranquility: MOON_SURVIVAL },
+  deathmatch: { [REVOLT_KEY]: REVOLT_ARENA },
+  survival: { tranquility: MOON_SURVIVAL, [REVOLT_KEY]: REVOLT_ARENA },
   assault: { landfall: BEACHHEAD },
 };
 

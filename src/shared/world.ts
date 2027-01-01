@@ -177,6 +177,11 @@ export interface WorldDef {
    */
   jumps?: { from: Vec3; legs: Leg[] }[];
   /**
+   * As `jumps`, the xeno's alone: up to the narrow tops a man can stand on and no wall leads to, so that survival
+   * leaves no place out of the xenos' reach (the insurgent city's lamps and signs, revolt/perches.ts). Absent: none.
+   */
+  perches?: { from: Vec3; legs: Leg[]; top: Vec3 }[];
+  /**
    * The hand-made map this one is, with pieces added to its brushes: the tactics demo's buildings
    * on Highline's control points (demo/rts/buildings/, 2026-12-20). The bots' routes (nav/build.ts)
    * and Highline's dressing (client/highline/) take it as that map (ownOf()). Absent: its own.
@@ -227,6 +232,11 @@ export interface WorldDef {
   fort?: FortDef;
   /** The insurgent city's garrison, relays and leader's hall (uprising/types.ts, docs/UPRISING.md): that map alone. */
   revolt?: RevoltDef;
+  /**
+   * Radio masts that stand lit as scenery, from the height `foot` to `top`, over ghost brushes of the map's: the
+   * insurgent city's where no uprising is played (revolt/arena.ts). Absent: none.
+   */
+  masts?: { foot: number; top: Vec3 }[];
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
 }

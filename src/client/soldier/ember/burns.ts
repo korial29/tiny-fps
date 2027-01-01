@@ -94,7 +94,7 @@ export const createBurns = () => {
     /**
      * After animate() has moved the runners of `book`, the players `cast`, on by `dt` seconds: how
      * far each of the dead has burnt. `own` is the own player, among them or in his own eyes;
-     * `lies` tells those whose body stays.
+     * `lies` tells those whose body stays, whole on the floor.
      */
     step(
       book: ReadonlyMap<number, Runner>,
@@ -113,13 +113,16 @@ export const createBurns = () => {
           continue;
         }
         if (!p.down) {
-          r.ember = r.burns = undefined;
+          r.ember = r.unsunk = undefined;
           continue;
         }
-        if (b.rises || boss(r, p.id) || lies?.(p.id)) {
+        if (b.rises || boss(r, p.id)) {
           continue;
         }
-        r.burns = true;
+        r.unsunk = true;
+        if (lies?.(p.id)) {
+          continue;
+        }
         // Lit, he burns to the end, whatever his body does.
         if (b.t > 0 || lit(b, r, p, dt)) {
           b.t += dt;

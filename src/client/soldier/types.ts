@@ -280,8 +280,8 @@ export interface Runner {
   s?: ReturnType<typeof solve>;
   /** Down: how far he has burnt away in red, above 0 to 1, gone (ember/burns.ts); none while he is whole. */
   ember?: number;
-  /** Down: his body is one that burns away. It never sinks into the floor (the user, 2027-01-01). */
-  burns?: boolean;
+  /** Down: his body never sinks into the floor (the user, 2027-01-01), for it burns away or stays for good (ember/burns.ts). */
+  unsunk?: boolean;
   /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */
   prev?: ReturnType<typeof solve>;
   /** Down: the seconds since, the ragdoll once he has gone limp (ragdoll/limp.ts), and whether the frag's weapon has thrown it. */

@@ -9,6 +9,7 @@ import { build } from '../../../shared/world';
 import type { Pieces } from '../../render/store';
 import { STRIDE } from '../../mesh';
 import { FEAST } from '../../xeno/feast/constants';
+import { LONGEST } from '../../ragdoll/data';
 import { animate } from '../animate';
 import { soldier } from '../draw';
 import { dissolve } from '../grasp';
@@ -131,15 +132,24 @@ describe('a dead body burning away in red', () => {
     }
   });
 
-  it('still sinks one that stays', () => {
+  it('leaves one that stays whole on the floor for good, at no cost to his ragdoll', () => {
     const s = stage(ROLE.MARINE);
     s.frame(s.up);
-    const low = (down: number) =>
-      Math.min(...s.frame({ ...s.dead, down }, false, () => true).s!.pos.map(x => x[1]));
-    for (let t = 0; t < CAP; t += DT) {
-      low(DOWN_TICKS);
+    let lain = 0;
+    for (let n = 0; n < 20 / DT; n++) {
+      // Run down to its last tick and held there, as a guard of the night's fort.
+      const dead = { ...s.dead, down: Math.max(DOWN_TICKS - n, 1) };
+      const { r, s: body } = s.frame(dead, false, () => true);
+      expect(Math.min(...body!.pos.map(x => x[1])) - s.up.y, `${n}`).toBeGreaterThan(0);
+      expect(r.ember).toBeUndefined();
+      // Past LONGEST at the most, step() returns at once: his age stands still.
+      if (n * DT > LONGEST + 1) {
+        lain ||= r.limp!.rag!.age;
+        expect(r.limp!.rag!.age).toBe(lain);
+      }
     }
-    expect(low(DOWN_TICKS) - low(1)).toBeGreaterThan(0.4);
+    expect(lain).toBeGreaterThan(0);
+    expect(lain).toBeLessThan(LONGEST + 1);
   });
 
   it('burns all he is drawn with at once, in red, his ragdoll still moving', () => {

@@ -2,12 +2,12 @@
 // stands, not mirrored. Red holds the west relay's court, blue the building site's yard. The balance is in where
 // things stand: the same times by each way for both sides (ctf.test.ts, docs/UPRISING.md).
 import { TEX } from '../types';
-import type { Spawn, TeamDef, WorldDef } from '../world';
+import type { Brush, Spawn, TeamDef, WorldDef } from '../world';
 import { REVOLT_ARENA } from './arena';
 
 import { SITE } from './data';
 import type { Box, Vec3 } from './data';
-import { FLAGS, OVER, STEPS_UP, YARD } from './bases';
+import { CLOTHS, DOWN, FLAGS, NOSE, OVER, STEPS_UP, YARD } from './bases';
 import { RUN_JUMPS, across, hop } from './routes';
 
 const [N, S, E] = [0, Math.PI, -Math.PI / 2];
@@ -40,9 +40,9 @@ const BLUE: Spawn[] = [
 const red: TeamDef = {
   base: FLAGS[0],
   spawns: RED,
-  rack: [-38.9, 0, -3],
-  blade: [-26.3, 0, 11.6],
-  rifle: [-37.3, 0, 5],
+  rack: [-39, 0, -3.1],
+  blade: [-25.9, 0, 9.5],
+  rifle: [-38.2, 0, 5.2],
   flak: [-18.6, 0, -3.1],
   rail: [-42, 5.4, 17.4],
   rocket: [-35.2, 5, 16.1],
@@ -50,8 +50,8 @@ const red: TeamDef = {
 const blue: TeamDef = {
   base: FLAGS[1],
   spawns: BLUE,
-  rack: [38.7, 0, 4.2],
-  blade: [22.6, 0, 11],
+  rack: [38, 0, 4.6],
+  blade: [25.7, 0, 9],
   rifle: [36.9, 0, 11.2],
   flak: [20.8, 0, -3],
   rail: [31, SITE.first, 4],
@@ -106,9 +106,9 @@ export const WAYS = {
 
 /** Where each way crosses the city's middle, in the order of WAYS. */
 export const LANES: Box[][] = [
-  [[-4, 4, 0, 3, -6, 12]],
-  [[-4, 4, -0.1, 1, 17, 30]],
-  [[-4, 4, 0, 3, -48, -18]],
+  [[-4, 4, 0, 3.4, -17, 17.2]],
+  [[-4, 4, -0.1, 3.4, 17.2, 44]],
+  [[-4, 4, 0, 3.4, -48, -17]],
   [[-4, 4, 3.5, 8, -48, 30]],
 ];
 
@@ -157,31 +157,45 @@ const CAMPS: [Vec3[], Vec3[]] = [
 ];
 
 /** A skin of what is drawn in full by the client's chunk: crates' wood, lit as they are. */
-const yard = YARD.map(([x0, x1, y0, y1, z0, z1]) => ({
-  min: [x0, y0, z0] as Vec3,
-  max: [x1, y1, z1] as Vec3,
+const skin = ([x0, x1, y0, y1, z0, z1]: Box): Brush => ({
+  min: [x0, y0, z0],
+  max: [x1, y1, z1],
   top: TEX.WOOD,
   side: TEX.WOOD,
   ghost: true,
-}));
+});
+/** No hand holds on a sheet. */
+const yard: Brush[] = [...YARD.map(skin), ...CLOTHS.map(b => ({ ...skin(b), slick: true }))];
+
+/** The mixer under the site's first floor: its tops leave a body no room to walk off, so nobody gets on it. */
+const mixer = ({ min, max }: Brush): boolean =>
+  min[0] >= 25.7 && max[0] <= 26.9 && min[2] >= -12.5 && max[2] <= -11.1 && max[1] < 1.6;
 
 export const REVOLT_CTF: WorldDef = {
   ...REVOLT_ARENA,
-  brushes: [...REVOLT_ARENA.brushes, ...yard],
+  brushes: [...REVOLT_ARENA.brushes.map(b => (mixer(b) ? { ...b, sheer: true } : b)), ...yard],
   teams: [red, blue],
   lanes: LANES,
+  // The links a bot takes more gladly for its way: the car to the station's street, the container to the roofs.
+  routes: [[], [], NOSE.map(hop), [...STEPS_UP.slice(2), ...DOWN].map(hop)],
   camps: CAMPS,
-  jumps: [...RUN_JUMPS, ...STEPS_UP.map(hop), across(OVER)],
-  // As many close to each flag, and as far: the double damage waits half way over the roofs' bridge, the super armour
+  jumps: [...RUN_JUMPS, ...STEPS_UP.slice(0, 2).map(hop), across(OVER)],
+  // As many close to each flag, and as far: the double damage waits half way, at the end of the roofs' bridge, the super armour
   // in the leader's hall.
-  ammo: [...REVOLT_ARENA.ammo!.filter(([x, , z]) => !(x === -41.4 && z === 23.2)), [43.2, 0, 1.4]],
+  ammo: [
+    ...REVOLT_ARENA.ammo!.filter(
+      ([x, , z]) => !(x === -41.4 && z === 23.2) && !(x === -37.3 && z === 5),
+    ),
+    [-42.6, 0, 4.2],
+    [43.2, 0, 1.4],
+  ],
   cells: [
     [-20, 4.8, -13.4],
     [23, 5.8, -37.4],
     [0, 6.2, -27.2],
-    [42.6, 3.2, 15.4],
+    [38.6, 3.2, 18.7],
     [-42, 5.4, -8],
   ],
-  furies: [[0, 4, 16.2]],
+  furies: [[-3, 4, 16.2]],
   plates: [[-2.8, 0, -15.4]],
 };

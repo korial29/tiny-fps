@@ -10,14 +10,15 @@ import { CREST_CLOTHS } from '../../highline/data';
 import type { Vec3 } from '../../mesh';
 import { block, lid, ring, swept } from '../../shape/rounded';
 import { rod } from '../../yard/kit';
-import { CHROME, LACQUER, LIGHT, dice, paint, pose } from '../kit';
+import { CHROME, LACQUER, LIGHT, dice, paint, pose, scale } from '../kit';
 import type { Site } from '../kit';
 import { crate } from '../props';
 import { worn } from '../shops/front';
 import { bags } from '../street/riot';
 import type { Places } from '../street/west';
-import { CONCRETE, DISH, EMBLEM, FACING, GLOWS, HUNG, SIDES } from './data';
+import { CONCRETE, DISH, EMBLEM, FACING, GLOWS, HUNG, SACKING, SIDES } from './data';
 import type { Hung } from './data';
+import { sheets } from './sheets';
 
 /** The flag's dish at `k`'s base: steel, its enamel band, the light sunk in its rim. */
 const dish = (s: Site, k: number) => {
@@ -92,6 +93,22 @@ const stack = (s: Site) => {
   });
 };
 
+/** A wall of bags from afar: a rounded course on another, no two in line. */
+const courses = (s: Site, k: number) => {
+  const [x0, x1, , h, z0, z1] = WALLS[k];
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const [o, e] = [(i / n) * 0.06 + (i % 2) * 0.03, (i % 2) * 0.07];
+    block(
+      paint(s.out, worn(scale(SACKING, 0.9 + 0.1 * (i % 2)), 70 + i)),
+      [x0 + o, (i * h) / n, z0 + e],
+      [x1 - o, ((i + 1) * h) / n, z1 - e],
+      0.14,
+      0.07,
+    );
+  }
+};
+
 /** Draws both; what they throw on the ground round them. */
 export const bases = ({ land, near, far }: Places, crests: Crests): LampAt[] =>
   FLAGS.flatMap((flag, k) => {
@@ -99,10 +116,13 @@ export const bases = ({ land, near, far }: Places, crests: Crests): LampAt[] =>
     const { enamel, color } = SIDES[k];
     dish(land, k);
     bags(near(flag[0], flag[2]), WALLS[k], dice(300 + k));
-    bags(far(flag[0], flag[2]), WALLS[k], dice(300 + k));
+    courses(far(flag[0], flag[2]), k);
     if (k) {
       stack(near(flag[0], flag[2]));
       stack(far(flag[0], flag[2]));
+    } else {
+      sheets(near(flag[0], flag[2]));
+      sheets(far(flag[0], flag[2]));
     }
     const [x0, x1, , top, z0, z1] = PLINTHS[k];
     block(

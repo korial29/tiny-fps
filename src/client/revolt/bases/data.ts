@@ -40,3 +40,11 @@ export const DISH = { r: 1.25, h: 0.055, band: 0.84, ring: 1.08, sides: 48 };
 /** How far a base's own light carries: from the dish, and from the lamp over the great banner. */
 export const GLOWS = { dish: { up: 0.5, range: 6.5 }, lamp: { up: 0.5, out: 0.9, range: 9 } };
 export const CONCRETE: Rgb = [0.3, 0.3, 0.29];
+/** The sheets over the west court's street: each cloth's colour, its stripes', and the metres between two. */
+export const LINEN: readonly { rgb: Rgb; stripe?: Rgb; per: number }[] = [
+  { rgb: [0.46, 0.44, 0.38], per: 1 },
+  { rgb: [0.4, 0.4, 0.38], stripe: [0.12, 0.17, 0.27], per: 0.34 },
+  { rgb: [0.3, 0.2, 0.12], per: 1 },
+  { rgb: [0.44, 0.41, 0.33], stripe: [0.3, 0.1, 0.07], per: 0.5 },
+];
+export const SACKING: Rgb = [0.22, 0.175, 0.11];

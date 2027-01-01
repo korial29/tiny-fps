@@ -4,7 +4,6 @@
 import { CARS } from '../../shared/revolt/cars';
 import type { WorldDef } from '../../shared/world';
 import { build } from '../../shared/world';
-import { NO_CRESTS } from '../emblem/crests';
 import type { Crests } from '../emblem/crests';
 import { BULB } from '../fort/data';
 import { bulbOf, createLamps } from '../fort/lamps';
@@ -70,7 +69,7 @@ const city: City = {
 export default function* (
   def: WorldDef,
   faction?: number,
-  crests: Crests = NO_CRESTS,
+  crests: Crests = [[], []],
 ): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);

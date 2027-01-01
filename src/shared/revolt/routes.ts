@@ -162,7 +162,11 @@ export const hop = ({ from, at, to }: Hop): { from: Vec3; legs: Leg[] } => ({
 });
 
 /** Capture the flag's: no room to run at the one in the leader's lane, 3 m wide. */
-const RUN_UPS = escapes(({ wall: [side, at] }) => (side === 'e' && at === -12 ? STILL : RUNNING));
+const RUN_UPS = [
+  ...escapes(({ wall: [side, at] }) => (side === 'e' && at === -12 ? STILL : RUNNING)),
+  // The back lane's east one, from blue's side: a bench stands in the way of a straight run, so along the wall.
+  { from: [10.4, 0, 10.8], at: [8.7, 11.3], to: [7.5, 2.75, 13.1] },
+] satisfies Hop[];
 const jumps = (hops: readonly Hop[]) => [
   ...[...LOOP, ...SPURS].flatMap(g => [across(g), across(back(g))]),
   ...hops.map(hop),

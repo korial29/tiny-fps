@@ -6,11 +6,21 @@ import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import { crossbow, crossbowBurst, crossbowReload } from './crossbow.mjs';
 import { dictator, dictatorThrone } from './dictator.mjs';
-import { chief, chiefDead, chiefHalberd, guard, guardDead, halberd, halberdTwo } from './guard.mjs';
+import {
+  chief,
+  chiefDead,
+  chiefHalberd,
+  guard,
+  guardDead,
+  guardFort,
+  halberd,
+  halberdTwo,
+} from './guard.mjs';
 import { chiefFight, guardFight } from './guard-fight.mjs';
 import chiefSpecials from './chief-specials.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
+import { emberBolt, emberHunter, emberMarine, emberNinja, emberWall, emberXeno } from './ember.mjs';
 import evac from './evac.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { gladiusAstro, gladiusFight } from './gladius-fight.mjs';
@@ -220,6 +230,7 @@ export const TARGETS = {
   // His guards at the caves' way out (src/client/guards/).
   guard,
   'guard-dead': guardDead,
+  'guard-fort': guardFort,
   'guard-fight': guardFight,
   'chief-specials': chiefSpecials,
   'chief-fight': chiefFight,
@@ -429,4 +440,10 @@ export const TARGETS = {
   'rise-ninja': riseNinja,
   burst,
   'burst-zombie': burstZombie,
+  'ember-bolt': emberBolt,
+  'ember-marine': emberMarine,
+  'ember-xeno': emberXeno,
+  'ember-ninja': emberNinja,
+  'ember-hunter': emberHunter,
+  'ember-wall': emberWall,
 };

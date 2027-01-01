@@ -24,10 +24,19 @@ const R = 0.28;
 /** The roof's pale edge, and the cornice under it. */
 const [EDGE, CORNICE] = [0.34, 0.34];
 
+/** An ink whose texture is drawn `k` times smaller. */
+const fine = (i: Ink, k: number): Ink => {
+  const push = (...v: number[]) => {
+    v[6] *= k;
+    v[7] *= k;
+    return i.out.push(...v);
+  };
+  return { ...i, out: { push } as unknown as number[] };
+};
 /** What a house's walls are made of. */
 const clothOf = (s: Site, wall: (typeof LOW)[number]['wall']): Ink =>
   wall === 'brick'
-    ? s.of(TEX.BRICK, 'north', 0.95)
+    ? fine(s.of(TEX.BRICK, 'north', 0.95), 2.1)
     : wall === 'tile'
       ? s.of(ARCH.PODIUM, 'east', 1)
       : s.of(ARCH.WALL, 'west', 0.95);
@@ -147,7 +156,7 @@ const light = (s: Site, f: (k: Ink) => Ink, x: number, y0: number, y1: number, o
 };
 
 /** The roof: slabs inside, a pale stone edge round it, the cornice's swell under it. */
-const roof = (s: Site, [x0, x1, , top, z0, z1]: Box, blind: readonly Side[]) => {
+const roof = (s: Site, [x0, x1, , top, z0, z1]: Box) => {
   const plan = roundBox(x0, x1, z0, z1, R, 4);
   const stone = s.of(ARCH.WALL, 'hall', 1.25);
   swept(s.of(ARCH.WALL, 'hall', 1), plan, [
@@ -168,7 +177,6 @@ const roof = (s: Site, [x0, x1, , top, z0, z1]: Box, blind: readonly Side[]) => 
     plan.slice(0, -1).map((p: Rim) => [p[0] - p[2] * EDGE, p[1] - p[3] * EDGE]),
     top + 0.003,
   );
-  void blind;
 };
 
 const same = (a: Box, b: Box) => a.join() === b.join();
@@ -180,7 +188,7 @@ export const houses = (s: Site) => {
     const cloth = clothOf(s, wall);
     // A den's own brushes are drawn for its room: its front stands a hair over them.
     const skin = open && x0 === -44 ? 0.012 : 0;
-    roof(s, box, blind);
+    roof(s, box);
     const ceil = top - CORNICE - 0.1;
     // The turned corners, over a granite foot.
     const plan = roundBox(x0, x1, z0, z1, R, 4);

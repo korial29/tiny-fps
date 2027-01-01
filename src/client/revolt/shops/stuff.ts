@@ -1,8 +1,8 @@
 // What a looted shop leaves on a floor or a pavement: mannequins, clothes, boxes, glass, a till, a trolley.
 import type { Vec3 } from '../../mesh';
-import { block, ring, swept, tube } from '../../shape/rounded';
+import { ring, swept, tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
-import { facet, rod, slab } from '../../yard/kit';
+import { facet, rod } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
 import { CHROME, LACQUER, dice, paint, pose, within } from '../kit';
 import type { Dice, Rgb, Site, To } from '../kit';
@@ -291,5 +291,3 @@ export const sacks = (s: Site, [x, z, n]: readonly number[], seed: number) => {
     );
   }
 };
-void block;
-void slab;

@@ -8,9 +8,9 @@ export const HELD: LampAt[] = [
   // West: the avenue's lamp posts (street/data.ts POSTS), the cinema's canopy, the shop, the relay's court.
   { at: [-34.8, 5.3, -16.6], low: 0.3 },
   { at: [-34.8, 5.3, 3.2], low: 0.3 },
-  { at: [-28.2, 5.3, -8.9], low: 0.3 },
+  { at: [-27.7, 5.3, -8.9], low: 0.3 },
   { at: [-28.2, 5.3, 12.4], low: 0.3 },
-  { at: [-16.2, 5.3, 24.3], low: 0.3 },
+  { at: [-17.2, 5.3, 24.3], low: 0.3 },
   { at: [-36.9, 3.5, -12.2], low: 0.3 },
   { at: [-22.2, 3, -3], low: 0.5 },
   { at: [-15, 3, -2.8], low: 0.5 },

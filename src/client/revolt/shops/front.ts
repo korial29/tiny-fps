@@ -6,7 +6,7 @@ import { tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
 import { facet, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, DULL, LACQUER, LIGHT, dice, mottle, paint, scale, within } from '../kit';
+import { CHROME, DULL, LACQUER, dice, mottle, paint, scale, within } from '../kit';
 import type { Dice, Dye, Rgb, Site } from '../kit';
 import { burnt } from '../cars/car';
 import { H, TRADES } from './data';
@@ -197,7 +197,7 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   const to = frontOf(it);
   const flip = mirrored(it);
   const f = (k: Ink): Ink => ({ ...k, to: k.to ? within(to, k.to) : to });
-  const { wood, cloth, neon } = TRADES[b.trade];
+  const { wood, cloth } = TRADES[b.trade];
   const black = b.state === 'burnt';
   const joinery = f(paint(s.out, black ? burnt(seed) : worn(wood, seed), black ? DULL : LACQUER));
   const stone = f(s.of(ARCH.PODIUM, 'far', black ? 0.5 : 1));
@@ -251,7 +251,6 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   }
   slab(stone, [a - 0.05, fascia, -0.05], [c + 0.05, fascia + 0.12, 0.2], 0.04);
   icon(s, f, b, mid, (head + 0.1 + fascia) / 2, 0.16, seed);
-  void neon;
 
   // The window's posts: a door bay at one end.
   const doorAt = d() > 0.5 ? a + 0.14 : c - 0.14 - 0.95;
@@ -287,5 +286,4 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   if (b.awning) {
     awning(s, f, a + 0.05, c - 0.05, fascia - 0.02, cloth, flip, d);
   }
-  void LIGHT;
 };

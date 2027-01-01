@@ -2,9 +2,8 @@
 // forecourt. `land` is drawn at every distance with its shadow; `bare` by the tile, near or far; `near` close by.
 import { ROADS, ROAD_LOW } from '../../../shared/revolt/data';
 import type { Site } from '../kit';
-import { pose } from '../kit';
-import { dice } from '../kit';
-import type { Rgb } from '../kit';
+import { LACQUER, dice, paint, pose } from '../kit';
+import type { Rgb, To } from '../kit';
 import { LOW, SHOPFRONTS } from '../shops/data';
 import type { Front } from '../shops/data';
 import { frontOf } from '../shops/frame';
@@ -14,10 +13,13 @@ import { blade } from '../shops/signs';
 import { cloth, glass, mannequin, papers, sacks, trolley, carton } from '../shops/stuff';
 import { through } from '../shops/through';
 import { bridges } from './bridges';
-import { BINS, HYDRANTS, POSTS, SACKS, SIGNALS, SIGNS, SKIPS, TREES } from './data';
-import { bin, cables, hydrant, post, sign, signal, skip, tree } from './furniture';
+import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../shared/revolt/street';
+import { SACKS } from './data';
+import { bin, cables, hydrant, post, skip, tree } from './furniture';
 import { garrison, lobby, monument } from './gate';
-import { barricades, graffiti, hung, stones } from './riot';
+import { graffiti, hung } from './marks';
+import { barricades, stones } from './riot';
+import { sign, signal } from './signs';
 
 /** The height of the ground at (x, z). */
 export const floorOf = (x: number, z: number) =>
@@ -168,17 +170,23 @@ export function* west({ land, bare, near }: Places): Generator<undefined, void, 
   ];
   patches.forEach(([x0, x1, z0, z1], i) => {
     const s = near((x0 + x1) / 2, (z0 + z1) / 2);
-    papers(s, [x0, z0], [x1, z1], 26, i + 31, floorOf);
+    papers(s, [x0, z0], [x1, z1], 15, i + 31, floorOf);
     stones(s, x0, x1, z0, z1, 26, i + 51, floorOf);
   });
   trolley(bare(-30.6, 6), pose([-30.3, ROAD_LOW, 5.5], 0.7));
   const over = pose([-37.1, 0.28, -16.9], 0.5);
   trolley(bare(-37.1, -16.9), ([x, y, z]) => over([y - 0.5, x, z]));
-  const plaster = { ...bare(-26, -3).of(0, 'hall') };
-  void plaster;
-  const site = bare(-26.1, -5.6);
-  const skinned = { out: site.out, tex: 0, w: 0 };
-  void skinned;
+  const figure = ([x, z]: readonly number[]) => {
+    const site = bare(x, z);
+    return paint(site.out, [0.44, 0.38, 0.32], LACQUER);
+  };
+  const lying = (x: number, z: number, yaw: number): To => {
+    const at = pose([x, 0.13, z], yaw);
+    return ([p, q, r]) => at([p, r, q]);
+  };
+  mannequin(figure([-26.4, -5.9]), lying(-26.6, -6.4, 0.5), 0);
+  mannequin(figure([-36.9, 8]), lying(-36.8, 7.3, -0.3), 0, false);
+  mannequin(figure([-25.5, 0.7]), pose([-25.5, 0, 1.6], 1.1), 0);
   for (let i = 0; i < 9; i++) {
     const [x, z] = [d(-26.8, -25.3), d(-6.5, 0.6)];
     cloth(near(x, z), [x, 0, z], [d(0.06, 0.4), d(0.05, 0.2), d(0.05, 0.3)], d);
@@ -194,5 +202,4 @@ export function* west({ land, bare, near }: Places): Generator<undefined, void, 
       d,
     );
   }
-  void mannequin;
 }

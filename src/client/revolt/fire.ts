@@ -8,7 +8,7 @@ import { FIRES } from './street/data';
 
 /** The least metres between two balls of a column, and a fire's flames. */
 const GAP = 0.45;
-const FLAMES = 4;
+const FLAMES = 9;
 
 export const fires = (): number[] => {
   const o: number[] = [];
@@ -29,11 +29,13 @@ export const fires = (): number[] => {
       h += Math.max(0.8 * r, GAP);
     }
     for (let j = 0; j < FLAMES; j++) {
-      const [a, tip] = [id + j * 1.9, (1.5 + 0.55 * (j % 3)) * k];
+      // Tongues of every height, the tallest in the middle.
+      const [a, far] = [id + j * 2.4, Math.sqrt(j / FLAMES)];
+      const tip = (1.9 - 1.1 * far + 0.35 * Math.sin(j * 5 + id)) * k;
       ball(
         o,
-        [x + 0.75 * k * Math.cos(a), y + 0.35 * tip, z + 0.75 * k * Math.sin(a)],
-        0.52 * k,
+        [x + 1.15 * k * far * Math.cos(a), y + 0.35 * tip, z + 1.15 * k * far * Math.sin(a)],
+        0.25 * k,
         0.5 * tip,
         v => (v - y) / tip + 0.1,
         id + j,

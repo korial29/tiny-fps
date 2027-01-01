@@ -10,7 +10,7 @@ import { facet, laid, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
 import { CHROME, LACQUER, LIGHT, dice, paint, pose, within } from '../kit';
 import type { Dice, Rgb, Site } from '../kit';
-import { H, THROUGH, TRADES } from './data';
+import { THROUGH, TRADES } from './data';
 import { frontOf } from './frame';
 import { worn } from './front';
 import { blade, neon } from './signs';
@@ -82,7 +82,7 @@ const rail = (s: Site, [x0, x1, , y1, z0, z1]: readonly number[], d: Dice) => {
 };
 
 const front = (s: Site, e: 1 | -1) => {
-  const { t, top, ceil, sill, head, door, windows, z0, z1 } = SHOP;
+  const { t, top, sill, head, door, windows, z0, z1 } = SHOP;
   const to = frontOf({ box: THROUGH.box, face: [0, e], bays: [] });
   const f = (k: Ink): Ink => ({ ...k, to });
   const { wood, neon: hue } = TRADES[THROUGH.trade];
@@ -144,11 +144,10 @@ const front = (s: Site, e: 1 | -1) => {
     0.045,
     6,
   );
-  void ceil;
 };
 
 export const through = (s: Site) => {
-  const { x0, x1, z0, z1, t, ceil, top } = SHOP;
+  const { x0, x1, z0, z1, t, ceil } = SHOP;
   front(s, 1);
   front(s, -1);
   blade(
@@ -169,7 +168,6 @@ export const through = (s: Site) => {
     false,
     0.9,
   );
-  void top;
   const d = dice(501);
   // Its floor, its walls papered, its ceiling.
   const [a, b] = [x0 + t, x1 - t];
@@ -298,7 +296,6 @@ export const through = (s: Site) => {
   carton(s, pose([-23.7, 0.01, -5.9], 1.2), 0.22, 0.26, 0.28, d);
   glass(s, [x0 - 1.1, z0 + 0.6], [x0 + 1, z1 - 0.6], 70, 91);
   glass(s, [x1 - 1, z0 + 0.6], [x1 + 1, z1 - 0.6], 60, 92);
-  void H;
 };
 
 /** A ceiling, in strips. */

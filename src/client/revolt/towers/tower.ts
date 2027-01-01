@@ -1,6 +1,5 @@
 // One tower: a rounded plan swept up a storey at a time in Highline's surfaces, its granite foot, its bands,
 // its fins or piers, its lit windows, its crown; drawn only, over or round the box that stops a body.
-import { TEX } from '../../../shared/types';
 import { chance } from '../../fort/stuff';
 import { ARCH } from '../../highline/surface/ids';
 import { lid, patch, roundBox, swept, tube } from '../../shape/rounded';
@@ -336,5 +335,4 @@ export const tower = (s: Site, t: Tower, seed: number, from = 0) => {
       );
     }
   }
-  void TEX;
 };

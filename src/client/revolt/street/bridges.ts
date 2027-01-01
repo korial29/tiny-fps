@@ -225,7 +225,7 @@ const footbridge = (s: Site) => {
   // A round leg under the landing of each half.
   for (const [x, z] of [
     [-27.2, 16.1],
-    [-37.2, 16.1],
+    [-36.9, 16.1],
   ]) {
     swept(teal, ring(x, z, 0.14, 12), [
       [0.14, 0],

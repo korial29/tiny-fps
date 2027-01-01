@@ -1,16 +1,15 @@
 // What stands along the streets: lamp posts, bare trees in their grates, hydrants, bins, skips, traffic lights,
 // signs, a bus shelter's worth of cables overhead. Slim pieces a body slides round; drawn only.
-import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
 import { block, dome, lid, ring, roundBox, swept, tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
-import { facet, rod, slab } from '../../yard/kit';
+import { facet, rod } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
 import { CHROME, LACQUER, LIGHT, dice, mottle, paint, pose, within } from '../kit';
 import type { Dice, Rgb, Site } from '../kit';
 import { worn } from '../shops/front';
 import { CABLES } from './data';
-import type { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, TREES } from './data';
+import type { BINS, HYDRANTS, POSTS, TREES } from '../../../shared/revolt/street';
 
 const IRON: Rgb = [0.05, 0.07, 0.065];
 /** A street lamp's reach and height. */
@@ -243,9 +242,44 @@ export const bin = (s: Site, [x, z, down, burns]: (typeof BINS)[number], seed: n
   );
 };
 
+/** The cables over the streets, and a paper lantern on one. */
+export const cables = (s: Site) => {
+  const k = paint(s.out, [0.012, 0.012, 0.013]);
+  for (const { a, b, sag, lamp } of CABLES) {
+    for (const e of lamp ? [0] : [0, 0.12]) {
+      const at = (t: number): Vec3 => [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t - (sag + e) * 4 * t * (1 - t),
+        a[2] + (b[2] - a[2]) * t + e,
+      ];
+      tube(
+        k,
+        Array.from({ length: 15 }, (_, i) => at(i / 14)),
+        0.014,
+        4,
+      );
+      if (lamp) {
+        // A string of bulbs, some smashed.
+        for (let i = 1; i < 14; i++) {
+          const [x, y, z] = at(i / 14);
+          const on = i % 4 !== 1 && i !== 10;
+          rod(k, [x, y, z], [x, y - 0.1, z], 0.02, 5);
+          block(
+            paint(s.out, on ? [2, 1.25, 0.45] : [0.2, 0.2, 0.18], on ? LIGHT : LACQUER),
+            [x - 0.05, y - 0.22, z - 0.05],
+            [x + 0.05, y - 0.1, z + 0.05],
+            0.049,
+          );
+        }
+      }
+    }
+  }
+};
+export type { Dice };
+
 /** A wheeled skip, its lid thrown open. */
 export const skip = (s: Site, [x, z, yaw]: readonly number[]) => {
-  const at = pose([x, 0, z], yaw);
+  const at = pose([x, 0, z], (yaw * Math.PI) / 2);
   const k: Ink = { ...paint(s.out, worn([0.05, 0.14, 0.08], 9), LACQUER), to: at };
   const dark: Ink = { ...paint(s.out, [0.01, 0.01, 0.01]), to: at };
   const plan = roundBox(-0.62, 0.62, -0.4, 0.4, 0.1, 4);
@@ -294,205 +328,3 @@ export const skip = (s: Site, [x, z, yaw]: readonly number[]) => {
     );
   }
 };
-
-export const signal = (s: Site, [x, z, yaw, on]: (typeof SIGNALS)[number]) => {
-  const k = paint(s.out, worn([0.07, 0.07, 0.065], 3), LACQUER);
-  swept(
-    k,
-    ring(x, z, 0.06, 10),
-    [
-      [0.08, 0],
-      [0.08, 0.1],
-      [0, 0.16],
-      [-0.005, 3.3],
-    ],
-    true,
-  );
-  const at = pose([x, 0, z], yaw);
-  const f = (i: Ink): Ink => ({ ...i, to: at });
-  swept(
-    f(k),
-    roundBox(-0.16, 0.16, -0.24, 0.02, 0.07, 3),
-    [
-      [-0.05, 2.35],
-      [0, 2.4],
-      [0, 3.35],
-      [-0.05, 3.4],
-    ],
-    true,
-  );
-  const hues: readonly Rgb[] = [
-    [2.2, 0.1, 0.05],
-    [2, 0.95, 0.08],
-    [0.1, 1.8, 0.5],
-  ];
-  hues.forEach((c, i) => {
-    const y = 3.2 - i * 0.3;
-    const lit = on === i;
-    const face = Array.from({ length: 14 }, (_, j): Vec3 => [
-      0.1 * Math.cos((j * Math.PI) / 7),
-      y + 0.1 * Math.sin((j * Math.PI) / 7),
-      -0.245,
-    ]);
-    facet(
-      f(
-        paint(
-          s.out,
-          lit ? c : [c[0] * 0.05 + 0.01, c[1] * 0.05 + 0.01, c[2] * 0.05 + 0.01],
-          lit ? LIGHT : LACQUER,
-        ),
-      ),
-      face,
-      [0, y, 0],
-    );
-    // Its hood.
-    for (const flip of [true, false]) {
-      sheet(
-        f(k),
-        8,
-        1,
-        (a, b) => {
-          const t = Math.PI * (-0.12 + (1.24 * a) / 8);
-          return [0.125 * Math.cos(t), y + 0.125 * Math.sin(t), -0.24 - (b ? 0.16 : 0)];
-        },
-        { flip },
-      );
-    }
-  });
-};
-
-/** A sign's face: its outline, then its drawing on it, in flat colours. */
-export const sign = (s: Site, [x, z, yaw, kind, lean]: (typeof SIGNS)[number]) => {
-  const at = pose([x, 0, z], yaw, lean);
-  const f = (rgb: Rgb, layer?: number): Ink => ({ ...paint(s.out, rgb, layer), to: at });
-  const steel = f([0.22, 0.22, 0.23], CHROME);
-  rod(steel, [0, 0, 0], [0, 2.75, 0], 0.035, 8);
-  const round = (r: number, o: number, n = 24, turn = 0): Vec3[] =>
-    Array.from({ length: n }, (_, i) => {
-      const a = turn + (2 * Math.PI * i) / n;
-      return [r * Math.sin(a), 2.4 + r * Math.cos(a), o];
-    });
-  const plate = (rgb: Rgb, pts: Vec3[]) => facet(f(rgb, LACQUER), pts, [0, 2.4, 0]);
-  const red: Rgb = [0.45, 0.03, 0.025];
-  const white: Rgb = [0.55, 0.55, 0.52];
-  const n = kind === 'stop' ? 8 : kind === 'kids' ? 4 : 24;
-  const turn = kind === 'stop' ? Math.PI / 8 : 0;
-  facet(
-    steel,
-    round(0.33, -0.03, n, turn).map(([a, b]): Vec3 => [a, b, -0.03]),
-    [0, 2.4, -1],
-  );
-  plate(
-    kind === 'way' ? [0.03, 0.1, 0.4] : kind === 'kids' ? [0.6, 0.4, 0.03] : red,
-    round(0.33, -0.045, n, turn),
-  );
-  if (kind === 'stop') {
-    plate(white, round(0.3, -0.047, 8, turn));
-    plate(red, round(0.27, -0.049, 8, turn));
-    plate(white, [
-      [-0.19, 2.36, -0.051],
-      [0.19, 2.36, -0.051],
-      [0.19, 2.44, -0.051],
-      [-0.19, 2.44, -0.051],
-    ]);
-  } else if (kind === 'no') {
-    plate(white, round(0.25, -0.047));
-    plate(red, [
-      [-0.2, 2.24, -0.049],
-      [-0.16, 2.2, -0.049],
-      [0.2, 2.56, -0.049],
-      [0.16, 2.6, -0.049],
-    ]);
-  } else if (kind === 'way') {
-    plate(white, [
-      [-0.045, 2.16, -0.047],
-      [0.045, 2.16, -0.047],
-      [0.045, 2.46, -0.047],
-      [-0.045, 2.46, -0.047],
-    ]);
-    plate(white, [
-      [-0.16, 2.42, -0.048],
-      [0.16, 2.42, -0.048],
-      [0, 2.66, -0.048],
-    ]);
-  } else {
-    for (const [a, h] of [
-      [-0.08, 1],
-      [0.1, 0.8],
-    ]) {
-      const b = 2.26;
-      plate(
-        [0.02, 0.02, 0.02],
-        Array.from({ length: 10 }, (_, i): Vec3 => [
-          a + 0.035 * Math.cos((i * Math.PI) / 5),
-          b + 0.27 * h + 0.035 * Math.sin((i * Math.PI) / 5),
-          -0.048,
-        ]),
-      );
-      plate(
-        [0.02, 0.02, 0.02],
-        [
-          [a - 0.03, b + 0.1 * h, -0.048],
-          [a + 0.03, b + 0.1 * h, -0.048],
-          [a + 0.035, b + 0.23 * h, -0.048],
-          [a - 0.035, b + 0.23 * h, -0.048],
-        ],
-      );
-      plate(
-        [0.02, 0.02, 0.02],
-        [
-          [a - 0.07, b - 0.03, -0.048],
-          [a - 0.045, b - 0.04, -0.048],
-          [a + 0.01, b + 0.12 * h, -0.048],
-          [a - 0.03, b + 0.12 * h, -0.048],
-        ],
-      );
-      plate(
-        [0.02, 0.02, 0.02],
-        [
-          [a + 0.05, b - 0.04, -0.048],
-          [a + 0.08, b - 0.03, -0.048],
-          [a + 0.03, b + 0.12 * h, -0.048],
-          [a - 0.01, b + 0.12 * h, -0.048],
-        ],
-      );
-    }
-  }
-};
-
-/** The cables over the streets, and a paper lantern on one. */
-export const cables = (s: Site) => {
-  const k = paint(s.out, [0.012, 0.012, 0.013]);
-  for (const { a, b, sag, lamp } of CABLES) {
-    for (const e of lamp ? [0] : [0, 0.12]) {
-      const at = (t: number): Vec3 => [
-        a[0] + (b[0] - a[0]) * t,
-        a[1] + (b[1] - a[1]) * t - (sag + e) * 4 * t * (1 - t),
-        a[2] + (b[2] - a[2]) * t + e,
-      ];
-      tube(
-        k,
-        Array.from({ length: 15 }, (_, i) => at(i / 14)),
-        0.014,
-        4,
-      );
-      if (lamp) {
-        // A string of bulbs, some smashed.
-        for (let i = 1; i < 14; i++) {
-          const [x, y, z] = at(i / 14);
-          const on = i % 4 !== 1 && i !== 10;
-          rod(k, [x, y, z], [x, y - 0.1, z], 0.02, 5);
-          block(
-            paint(s.out, on ? [2, 1.25, 0.45] : [0.2, 0.2, 0.18], on ? LIGHT : LACQUER),
-            [x - 0.05, y - 0.22, z - 0.05],
-            [x + 0.05, y - 0.1, z + 0.05],
-            0.049,
-          );
-        }
-      }
-    }
-  }
-  void ARCH;
-  void slab;
-};
-export type { Dice };

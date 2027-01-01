@@ -34,6 +34,7 @@ import {
 } from './data';
 import type { Box, Den, Flight, Vec3 } from './data';
 import { CARS, boxesOf } from './cars';
+import { PROPS } from './street';
 import { TINT } from './tints';
 
 /** A surface: its top's and its sides' textures, its tint. */
@@ -180,7 +181,7 @@ export const BRUSHES: Brush[] = [
   box(BRIDGE, SKIN.plank),
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
-  ...all(CARS.flatMap(boxesOf), SKIN.scrap).map(ghosts),
+  ...all([...CARS.flatMap(boxesOf), ...PROPS], SKIN.scrap).map(ghosts),
   ...all(STATUE, SKIN.hall),
   // Drawn with their relays (client/uprising/relays.ts), whose lights go out.
   ...all(

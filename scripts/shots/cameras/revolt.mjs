@@ -51,6 +51,10 @@ export default {
     detail: free([-30.8, 1.5, -5.6], [-36.6, 1.5, -10.4], 70),
     wreck: free([-31.2, 1.5, -10.6], [-28.2, 0.5, -14.6], 62),
     upward: free([-31.5, 1.6, 21], [-29, 22, -14], 95),
+    // The bus that bars the avenue, the shop one runs through, the whole from between the towers.
+    bus: free([-28.6, 1.6, 4.6], [-32.6, 1.7, 8.8], 80),
+    shopInside: free([-24.2, 1.6, -3.1], [-12, 1.5, -3], 85),
+    aerial: free([-10, 48, 24], [-20, 0, 0], 85),
     cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
   },
 };

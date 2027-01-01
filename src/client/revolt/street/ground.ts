@@ -1,14 +1,13 @@
 // The streets underfoot: asphalt whose tone wanders, patched and scorched, its worn paint, kerbs of granite,
 // slabs on the pavements, manholes, drains, puddles. Laid on the ground's brushes, millimetres apart.
 import { GROUND, ROADS, ROAD_LOW } from '../../../shared/revolt/data';
-import { TEX } from '../../../shared/types';
 import { chance } from '../../fort/stuff';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
 import { lid, ring, swept } from '../../shape/rounded';
 import { laid, run, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, blend, clamp01, mottle, paint } from '../kit';
+import { CHROME, LACQUER, blend, clamp01, mottle, paint } from '../kit';
 import type { Rgb, Site } from '../kit';
 import { CROSSINGS, IRON, LINES, PUDDLES, SCORCHED, WHITE, YELLOW } from './data';
 
@@ -26,7 +25,7 @@ export const scorch = (x: number, z: number) =>
 const tar = ([x, , z]: Vec3): Rgb => {
   const big = mottle([x, 0, z], 2.6, 2);
   const fine = mottle([x, 0, z], 0.22, 7);
-  const k = 0.07 + 0.045 * big + 0.03 * fine;
+  const k = 0.088 + 0.055 * big + 0.036 * fine;
   // Squares cut open and filled again, blacker.
   const cut = chance(Math.floor(x / 2.7), Math.floor(z / 4.1), 31) > 0.86 ? 0.66 : 1;
   const wet = 1 - 0.35 * clamp01(big * 3 - 1.7);
@@ -90,9 +89,14 @@ const stroke = (k: Ink, x0: number, x1: number, z0: number, z1: number, y: numbe
 
 /** An uneven round patch: a puddle. */
 const blob = (x: number, z: number, a: number, b: number, seed: number, grow = 1) =>
-  Array.from({ length: 22 }, (_, i) => {
-    const t = (2 * Math.PI * i) / 22;
-    const r = grow * (0.72 + 0.28 * Math.sin(t * 2 + seed) + 0.16 * Math.sin(t * 5 + seed * 3));
+  Array.from({ length: 40 }, (_, i) => {
+    const t = (2 * Math.PI * i) / 40;
+    const r =
+      grow *
+      (0.82 +
+        0.16 * Math.sin(t * 2 + seed) +
+        0.07 * Math.sin(t * 5 + seed * 3) +
+        0.03 * Math.sin(t * 9 + seed));
     return [x + a * r * Math.cos(t), z + b * r * Math.sin(t)] as const;
   });
 
@@ -204,10 +208,27 @@ export const ground = (s: Site) => {
     ],
     0.004,
   );
-  const soot = paint(s.out, [0.012, 0.011, 0.01]);
+  // The garrison's forecourt, in granite.
+  laid(
+    s.of(ARCH.PODIUM, 'hall', 0.85),
+    [
+      [-14, 25.3],
+      [14, 25.3],
+      [14, 44],
+      [-14, 44],
+    ],
+    0.004,
+  );
+  // Soot on the slabs, blacker toward the middle of what burnt.
   SCORCHED.forEach(([x, z, r], i) => {
     if (!onRoad(x, z)) {
-      laid(soot, blob(x, z, r * 0.8, r * 0.7, i * 2.1), 0.006);
+      [0.13, 0.09, 0.055, 0.03].forEach((k, n) =>
+        laid(
+          paint(s.out, [k, k * 0.94, k * 0.86]),
+          blob(x, z, r * (0.95 - n * 0.16), r * (0.85 - n * 0.15), i * 2.1 + n * 0.25),
+          0.006 + n * 0.002,
+        ),
+      );
     }
   });
   const stone = s.of(ARCH.PODIUM, 'hall', 1);
@@ -243,13 +264,18 @@ export const ground = (s: Site) => {
   for (const [x, z, drain] of IRON) {
     iron(s, x, z, !!drain);
   }
-  // Water: a damp rim, then a black mirror.
-  const damp = paint(s.out, [0.026, 0.026, 0.029]);
-  const water = paint(s.out, [0.05, 0.058, 0.075], CHROME);
+  // Water: the slab darkened round it, then a skin that mirrors, paler where it is shallow.
+  const mirror = (low: boolean) => [
+    paint(s.out, low ? [0.06, 0.06, 0.064] : [0.17, 0.162, 0.15]),
+    paint(s.out, low ? [0.045, 0.047, 0.055] : [0.12, 0.117, 0.113], LACQUER),
+    paint(s.out, low ? [0.07, 0.08, 0.105] : [0.1, 0.105, 0.12], CHROME),
+  ];
+  const [road3, walk3] = [mirror(true), mirror(false)];
   PUDDLES.forEach(([x, z, a, b], i) => {
-    const low = onRoad(x, z) ? ROAD_LOW : 0;
-    laid(damp, blob(x, z, a, b, i, 1.14), low + 0.008);
-    laid(water, blob(x, z, a, b, i), low + 0.011);
+    const wet = onRoad(x, z);
+    const low = wet ? ROAD_LOW : 0;
+    (wet ? road3 : walk3).forEach((k, n) =>
+      laid(k, blob(x, z, a, b, i, [1.16, 1, 0.84][n]), low + 0.008 + n * 0.003),
+    );
   });
-  void TEX;
 };

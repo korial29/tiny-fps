@@ -69,44 +69,7 @@ export const IRON: readonly (readonly [number, number, boolean?])[] = [
   [-38.8, 2.6],
 ];
 
-/** Lamp posts along the kerbs: x, z, the way the arm leans (yaw), whether it burns. */
-export const POSTS: readonly (readonly [number, number, number, boolean])[] = [
-  [-36, -16.6, -Math.PI / 2, true],
-  [-36, 3.2, -Math.PI / 2, true],
-  [-36, 18.9, -Math.PI / 2, false],
-  [-27, -8.9, Math.PI / 2, true],
-  [-27, 12.4, Math.PI / 2, true],
-  [-16.2, 25.5, 0, true],
-  [9.2, 25.5, 0, true],
-];
-/** Bare trees in their grates: x, z, height. */
-export const TREES: readonly (readonly [number, number, number])[] = [
-  [-36.5, -1.1, 6.4],
-  [-26.3, -11.4, 6],
-  [-26.3, 2.6, 6.8],
-  [-36.6, 23.4, 6.2],
-  [-9, 26.4, 6.5],
-  [11.4, 26.5, 6],
-];
-export const HYDRANTS: readonly (readonly [number, number])[] = [
-  [-36.1, 5],
-  [-26.9, 14.1],
-  [-4.6, 21.7],
-];
-/** Bins: x, z, whether it lies on its side, whether it burns. */
-export const BINS: readonly (readonly [number, number, boolean, boolean])[] = [
-  [-36.3, -4, false, true],
-  [-26.8, 0.1, true, false],
-  [-26.7, -9.9, false, false],
-  [-36.2, 14.8, true, false],
-  [-3.3, 21.3, false, true],
-  [-15.3, 25.8, true, false],
-];
-/** Wheeled skips and refuse sacks heaped by the kerbs: x, z, yaw. */
-export const SKIPS: readonly (readonly [number, number, number])[] = [
-  [-26.2, -15.4, 0.3],
-  [-37, 12.9, 1.5],
-];
+/** Heaps of refuse sacks by the kerbs: x, z, how many. */
 export const SACKS: readonly (readonly [number, number, number])[] = [
   [-26.1, -14, 5],
   [-37.2, 9.9, 7],
@@ -114,27 +77,6 @@ export const SACKS: readonly (readonly [number, number, number])[] = [
   [-25.7, 11.4, 4],
   [-15.9, 20.6, 6],
   [13.2, 20.4, 4],
-];
-/** Traffic lights: x, z, yaw of their face, which burns (0 red, 1 amber, 2 green), none when dead. */
-export const SIGNALS: readonly (readonly [number, number, number, number?])[] = [
-  [-36, 21, 0, 1],
-  [-26.9, 21.6, Math.PI, 0],
-  [-36, 0.6, 0],
-  [3.9, 21.7, Math.PI, 1],
-];
-/** Road signs on posts: x, z, yaw, its shape, how far it leans. */
-export const SIGNS: readonly (readonly [
-  number,
-  number,
-  number,
-  'stop' | 'no' | 'way' | 'kids',
-  number,
-])[] = [
-  [-27, -5.6, Math.PI, 'no', 0.06],
-  [-36, -8.9, Math.PI, 'way', -0.1],
-  [-27, 7.1, 0, 'stop', 0.32],
-  [-20.6, 25.5, -Math.PI / 2, 'kids', 0.05],
-  [6, 25.5, Math.PI / 2, 'way', -0.16],
 ];
 /** Cables slung over the streets, between two fronts: from, to, their sag; a lantern hung mid way when true. */
 export const CABLES: readonly {

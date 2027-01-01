@@ -9,9 +9,9 @@ import type { Ink } from '../../yard/kit';
 import { facet, rod } from '../../yard/kit';
 import { CHROME, DULL, LACQUER, LIGHT, dice, mottle, paint, pose } from '../kit';
 import type { Rgb } from '../kit';
-import { dirty } from './car';
+import { dirty } from './dirt';
 import { ALLOY, GLASS, RUBBER, SEAT, TRIM } from './data';
-import { wheel } from './parts';
+import { wheel } from './wheel';
 
 /** Its two colours, the height between them, its windows' foot and head, its roof's edge. */
 const LOW: Rgb = [0.34, 0.035, 0.028];
@@ -169,6 +169,36 @@ export const bus = (out: number[], it: Car, seed: number, far: boolean) => {
   }
   if (far) {
     return;
+  }
+  // On its roof: seams between the sheets, two hatches, a fleet number's stripe and soot, all flat underfoot.
+  const seam = of([0.1, 0.095, 0.085]);
+  for (let z = -4; z <= 4; z += 1.33) {
+    facet(
+      seam,
+      [
+        [-a + 0.4, roof + 0.028, z - 0.012],
+        [a - 0.4, roof + 0.028, z - 0.012],
+        [a - 0.4, roof + 0.028, z + 0.012],
+        [-a + 0.4, roof + 0.028, z + 0.012],
+      ],
+      [0, 0, z],
+    );
+  }
+  for (const z of [-2.6, 2.4]) {
+    block(trim, [-0.42, roof - 0.02, z - 0.42], [0.42, roof + 0.045, z + 0.42], 0.1);
+    block(low, [-0.36, roof, z - 0.36], [0.36, roof + 0.055, z + 0.36], 0.08);
+  }
+  for (const s of [-1, 1]) {
+    facet(
+      low,
+      [
+        [s * 0.66, roof + 0.03, -h + 0.5],
+        [s * 0.74, roof + 0.03, -h + 0.5],
+        [s * 0.74, roof + 0.03, h - 0.5],
+        [s * 0.66, roof + 0.03, h - 0.5],
+      ],
+      [0, 0, 0],
+    );
   }
   // Its floor, its ceiling, and the dark behind its panels.
   const [iw, il] = [a - 0.06, h - 0.1];

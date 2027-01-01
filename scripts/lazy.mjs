@@ -197,7 +197,7 @@ const SHARED = {
     'shared/types.ts',
     'shared/world.ts',
     'client/render/level.ts',
-    'shared/revolt/data.ts',
+    'shared/revolt/cars.ts',
   ],
   // The caves' scenery: the same two, and the players' types' constants.
   'client/caves/caves.ts': ['shared/world.ts', 'shared/types.ts', 'client/render/level.ts'],

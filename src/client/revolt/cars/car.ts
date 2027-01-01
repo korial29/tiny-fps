@@ -26,7 +26,9 @@ import {
   TRIM,
 } from './data';
 import type { Inks } from './parts';
-import { cabin, ends, sides, sign, under, wheel } from './parts';
+import { dirty } from './dirt';
+import { cabin, ends, sides, sign, under } from './parts';
+import { wheel } from './wheel';
 import {
   CHROME,
   DULL,
@@ -40,7 +42,7 @@ import {
   pose,
   within,
 } from '../kit';
-import type { Dice, Dye, Rgb, To } from '../kit';
+import type { Dice, Dye, To } from '../kit';
 
 /** Burnt sheet metal: soot, rust in patches, ash on what faces up. */
 export const burnt =
@@ -51,15 +53,6 @@ export const burnt =
     const c = blend(blend(SOOT, RUST, r), ASH, clamp01(n[1] * 0.7 * mottle(p, 0.5, seed + 5)));
     return [c[0] * fine, c[1] * fine, c[2] * fine];
   };
-/** Paint with the street's dirt up its sills, dust over it, a scorch here and there. */
-export const dirty =
-  (rgb: Rgb, seed: number): Dye =>
-  ([x, y, z], n) => {
-    const low = clamp01((0.62 - y) * 1.8) * (0.45 + 0.55 * mottle([x, y, z], 0.3, seed));
-    const dust = 0.16 * clamp01(mottle([x, y, z], 0.8, seed + 4) * 2 - 0.5) * clamp01(n[1]);
-    return blend(blend(rgb, [0.085, 0.075, 0.062], low * 0.85), [0.3, 0.27, 0.23], dust);
-  };
-
 /** Dents the sheet: pushed in where a slow noise is high. */
 const dented =
   (seed: number, deep: number): To =>
@@ -203,7 +196,17 @@ export const car = (out: number[], it: Car, seed: number, far = false) => {
   ends(c, k);
   sides(c, k, open);
   cabin(c, k, it.model === 'van' ? 1 : 2, fire);
-  under(c, k);
+  // Its belly is seen when it lies on its side: undercoat and road dirt, not a black hole.
+  under(
+    c,
+    wear === 'side'
+      ? {
+          ...k,
+          dark: of(dirty([0.055, 0.05, 0.046], seed)),
+          trim: of(dirty([0.12, 0.085, 0.06], seed + 1)),
+        }
+      : k,
+  );
   for (const [i, s] of ajar) {
     door(c, k, i, s, d(0.8, 1.1), to);
   }

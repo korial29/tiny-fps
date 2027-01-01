@@ -86,7 +86,7 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
   }
   const d = dice(seed + 40);
   const to = frontOf(it);
-  const { head, deep, riser } = H;
+  const { head, deep } = H;
   const black = b.state === 'burnt';
   const k = (rgb: Rgb, layer: number = DULL): Ink => ({
     ...(black ? paint(s.out, burnt(seed + 9)) : paint(s.out, rgb, layer)),
@@ -245,5 +245,4 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
       );
     }
   }
-  void riser;
 };

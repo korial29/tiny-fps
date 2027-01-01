@@ -180,7 +180,7 @@ export const lobby = (s: Site) => {
   ]);
   // Tall bays with round heads on the front and the sides.
   const d = dice(811);
-  const bay = (at: (o: number, y: number, e: number) => Vec3, w: number, seed: number) => {
+  const bay = (at: (o: number, y: number, e: number) => Vec3, w: number) => {
     const head = (r: number): Vec3[] =>
       Array.from({ length: 11 }, (_, i) =>
         at(r * Math.cos((Math.PI * i) / 10), 5.1 + r * Math.sin((Math.PI * i) / 10), 0.03),
@@ -211,12 +211,11 @@ export const lobby = (s: Site) => {
     for (const y of [2.2, 3.7, 5.1]) {
       rod(bronze, at(-w, y, 0.06), at(w, y, 0.06), 0.03, 6);
     }
-    void seed;
   };
-  [-7.3, -5.1, 5.1, 7.3].forEach((c, i) => bay((o, y, e) => [c + o, y, z1 + e], 0.72, i));
+  [-7.3, -5.1, 5.1, 7.3].forEach(c => bay((o, y, e) => [c + o, y, z1 + e], 0.72));
   for (const e of [-1, 1]) {
     for (let z = z0 + 2; z < z1 - 1; z += 2.5) {
-      bay((o, y, q) => [e * (x + q), y, z + o], 0.8, z);
+      bay((o, y, q) => [e * (x + q), y, z + o], 0.8);
     }
   }
   // The portal: two round columns, a canopy.

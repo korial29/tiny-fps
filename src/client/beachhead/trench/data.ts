@@ -67,7 +67,7 @@ export const LEVEL = {
 };
 
 /** The clods and stones lying on the banks: one tried every `each` m each way, `empty` left out, `r` m across; past LEVEL.reach only those over `far`. */
-export const CLODS = { each: 1.2, empty: 0.45, r: [0.07, 0.2], far: 0.085 };
+export const CLODS = { each: 1.3, empty: 0.45, r: [0.07, 0.2], far: 0.085 };
 
 /** The bare earth behind a revetment, seen in its gaps. */
 export const SOIL = [0.15, 0.1, 0.06];

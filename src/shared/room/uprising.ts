@@ -4,6 +4,7 @@ import { ATTACKERS, DEFENDERS } from '../assassination/data';
 import type { Seen, Sight, Squad } from '../bot';
 import { ordersOf } from '../bot/uprising';
 import type { Strike } from '../gun/strike';
+import { ROLE } from '../kit';
 import { LYING } from '../gun/lying';
 import { norm } from '../physics';
 import type { Conn } from '../types';
@@ -164,9 +165,21 @@ export const rebelSight = (room: Room, p: Player, others: readonly Seen[]): Part
   if (!revolt || !r) {
     return {};
   }
+  const me: [number, number, number] = [p.state.x, p.state.y, p.state.z];
+  // He fights the player on his ground, or from it: off it after him, he lets him go.
+  const fights =
+    r.sees &&
+    !!r.place &&
+    (revolt.holds(r, r.place, room.world) || revolt.holds(r, me, room.world));
   return {
-    guard: ordersOf(revolt, r, p.state, room.world),
-    others: others.filter(o => o.id !== r.id && (r.sees || o.team === p.info.team)),
+    guard: ordersOf(
+      revolt,
+      r,
+      p.state,
+      room.world,
+      p.info.role === ROLE.MARINE && p.state.ammo >= 0,
+    ),
+    others: others.filter(o => o.id !== r.id && (fights || o.team === p.info.team)),
     squad: NOBODY_SENT,
     hit: undefined,
     packs: [],

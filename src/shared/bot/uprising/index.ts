@@ -7,16 +7,33 @@ import { LOOK_AT, POST_AT } from '../../uprising/data';
 import type { Rebel, Uprising } from '../../uprising/match';
 import type { World } from '../../world';
 import { flat, toward } from '../geometry';
+import { stands } from '../infiltration';
 import type { GuardSight } from '../infiltration';
 
-/** The orders of `r`, who stands where `p` says. */
-export const ordersOf = (u: Uprising, r: Rebel, p: PlayerState, w: World): GuardSight => {
+/** The orders of `r`, who stands where `p` says; `shoots`, his class fights from afar:
+ * at his post he holds it, a roof over the ways in, and never leaves it for the one he sees. */
+export const ordersOf = (
+  u: Uprising,
+  r: Rebel,
+  p: PlayerState,
+  w: World,
+  shoots: boolean,
+): GuardSight => {
   /** A look that sweeps `by` radians each side of `yaw`, slowly, each in his own time. */
   const sweep = (yaw: number, by: number) => yaw + by * Math.sin(u.ticks / SWEEP_SLOW + r.id * 2);
   const place = u.lead(r, w);
-  if (place) {
-    const near = flat(p.x, p.z, place[0], place[2]) < 0.5;
-    const yaw = near ? p.yaw : toward(p.x, p.z, place[0], place[2]);
+  const [x, y, z, yaw] = u.homeOf(r, w);
+  const home: GuardSight = {
+    to: [x, y, z],
+    near: POST_AT,
+    gaze: sweep(yaw, ROUND_SWEEP),
+    pace: 'run',
+    why: 'post',
+    rooted: shoots && r.sees,
+  };
+  if (place && !(home.rooted && stands(home, p))) {
+    const there = flat(p.x, p.z, place[0], place[2]) < 0.5;
+    const yaw = there ? p.yaw : toward(p.x, p.z, place[0], place[2]);
     return {
       to: place,
       near: r.sees ? 0 : LOOK_AT,
@@ -25,6 +42,5 @@ export const ordersOf = (u: Uprising, r: Rebel, p: PlayerState, w: World): Guard
       why: r.sees ? 'chase' : 'search',
     };
   }
-  const [x, y, z, yaw] = u.homeOf(r, w);
-  return { to: [x, y, z], near: POST_AT, gaze: sweep(yaw, ROUND_SWEEP), pace: 'run', why: 'post' };
+  return home;
 };

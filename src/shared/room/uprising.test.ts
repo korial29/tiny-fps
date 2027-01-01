@@ -5,6 +5,7 @@ import { input, join, roster, snap, ticks } from '../../../test/room';
 import { ATTACKERS, DEFENDERS, OFFICER_HP } from '../assassination/data';
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
+import { ROLE } from '../kit';
 import { KEY } from '../types';
 import { GROUND_R, LIVES, REBELS, REBEL_BACK, RELAYS, UPRISING_TIME } from '../uprising/data';
 import { batter } from '../weak';
@@ -204,7 +205,7 @@ describe('the rebels', () => {
 
   it('come to what they see or hear on their ground, and do not leave it', () => {
     const m = revolt();
-    const g = m.blue[1];
+    const g = m.blue.find(p => p.info.role === ROLE.NINJA)!;
     clear(m, [g]);
     const { rebels, ...u } = m.room.ctf.revolt!;
     expect(u.lives).toBe(LIVES);
@@ -226,6 +227,22 @@ describe('the rebels', () => {
     expect(far).toBeLessThan(GROUND_R + 2);
     const [x, , z] = REVOLT.relays[0].posts[r.post];
     expect(Math.hypot(g.state.x - x, g.state.z - z)).toBeLessThan(2.5);
+  });
+});
+
+describe('a marine of the rebels', () => {
+  it('holds his post and shoots from it', () => {
+    // Ranked, as the level is: his gun in hand.
+    const m = revolt({ botSkill: 2, ranked: true });
+    const g = m.blue[3];
+    expect(g.info.role).toBe(ROLE.MARINE);
+    clear(m, [g]);
+    put(m.man, [-30, 1, 20]);
+    Object.assign(m.man.state, { hp: 1000 });
+    ticks(m.room, 10 * TICK_HZ);
+    const [x, , z] = REVOLT.relays[0].posts[2];
+    expect(Math.hypot(g.state.x - x, g.state.z - z)).toBeLessThan(1.5);
+    expect(m.man.state.hp).toBeLessThan(1000);
   });
 });
 

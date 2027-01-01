@@ -225,10 +225,10 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
+  /** The insurgent city's garrison, relays and leader's hall (uprising/types.ts, docs/UPRISING.md): that map alone. */
+  revolt?: RevoltDef;
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
-  /** The uprising's places (uprising/types.ts, docs/UPRISING.md): its relays, its leader's gate and hall. Only the insurgent city has them. Absent: every other map. */
-  revolt?: RevoltDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

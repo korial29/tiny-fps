@@ -144,13 +144,25 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
   wreck behind red. The forest's glade is 34 m with the bunker's hatch in its middle, dark, with no view; the wreck's
   foot has the furrow's banks and debris that hold a body.
 - **Floor**: x 40 to 82, z 15 to 57. Red's four spawns by the south gate, him 27.5 m in front, the way between clear.
-- **Fence**: palisades north, east and south, granite across the four corners (no square corner), a low burning
-  barricade on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
-- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two totems, two boulders, two pieces of the
+- **Fence**: walls north, east and south, granite across the four corners (no square corner), a low barrier
+  on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
+- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two pylons, two boulders, two pieces of the
   wreck made bulwarks. `sheer` too: from the top of one a red would be out of his reach.
-- **Look**: palisade of single trunks with skulls and hides, great fire behind him, horned helm on its rock, the
-  Krigare's banners (always theirs, whoever holds the match's other base), the duel's ring of stones flush in the sand.
-  Small repeated pieces, so straight to code, no Blender blockout.
+- **Look** (the user, 2027-01-01: "more technological", as his armour is; before, a palisade of logs, carved totems, skulls,
+  hides and a bonfire, in the same boxes): dark bevelled steel worn pale at its edges, thin red lamps sunk in it.
+  - The wall (`fence.ts`): bays of armour plates between spear-headed posts, five kinds by turns (ribbed, lapped, slatted,
+    beaten in and burnt, painted with claw marks); five bays are niches with a generator, axes or crates (`stores.ts`),
+    behind the wall's face, where nobody walks. Its plating (`data.ts` `WALL.light`) stays paler than the Jarl's steel:
+    he stands out against it from the gate and in his cinematic.
+  - The sea's barrier: segments of steel, three beams of red energy across each gap.
+  - Behind him a reactor (`reactor.ts`): a basin of plates, six claws over a white-hot core, the brightest thing there.
+  - The gate (`gate.ts`): a portal, its doors shut, a bowl of fire either side. Over it, and on both faces of the pylons
+    (`pylon.ts`), a war mask: a steel skull with red eyes and pale teeth, never a horn (`mask.ts`, its own numbers
+    `SKULL`, on `jarl/field.ts`'s net).
+  - The duel's ring: steel segments flush in the sand, a broken thread of dim light in one of two: a red disc on the
+    ground always means an attack on its way, so never brighter.
+  - Kept: the Krigare's banners (always theirs, whoever holds the match's other base), the horned helm on its rock, two
+    skulls, mounted on steel. The plates come from one kit (`steel.ts`). Flat repeated pieces, so no Blender blockout.
 - **Checks**: `src/shared/den/den.test.ts` (closed to four classes, covers, ways run by the real physics and by bots),
   the count of vertices `landfall:boss:jarl`, `npm run shots -- --target jarl-den --pixel`.
 

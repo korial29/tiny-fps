@@ -31,8 +31,8 @@ const drum = (
 export const pylons = () => {
   TOTEMS.forEach(([x, z, yaw], n) => {
     const { r, tall } = TOTEM;
-    drum(x, z, yaw, [-0.4, r, 0.42, r]);
-    drum(x, z, yaw, [0.42, r - 0.06, 0.66, r - 0.22], plating(0.45));
+    drum(x, z, yaw, [-0.4, r - 0.06, 0.42, r - 0.06]);
+    drum(x, z, yaw, [0.42, r - 0.12, 0.66, r - 0.24], plating(0.45));
     drum(x, z, yaw, [0.66, 0.74, tall - 0.5, 0.74], plating(0.36));
     drum(x, z, yaw, [2.62, 0.86, 2.86, 0.86]);
     drum(x, z, yaw, [tall - 0.5, 0.78, tall - 0.18, 0.78]);
@@ -71,7 +71,7 @@ export const pylons = () => {
       }
       claws(to, [0.38, 1.5], 0.947, 0.62, n * 2 + s);
       const [dx, dz] = [-Math.sin(way), -Math.cos(way)];
-      warMask([x + 0.24 * dx, gy(x, z) + 2.95, z + 0.24 * dz], way, 4.9, -0.1);
+      warMask([x + 0.24 * dx, gy(x, z) + 2.95, z + 0.24 * dz], way, 4.9, -0.3);
       // Its flanks: a long plate each, a lamp up it.
       const side = standing(x, z, way + Math.PI / 2);
       plate(

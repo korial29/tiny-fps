@@ -162,7 +162,7 @@ export const gate = () => {
     ],
     { z: -0.5, deep: 0.82, cut: 0.1, back: true },
   );
-  warMask([x, g + 5.6, z - 1.15], 0, mask, -0.14);
+  warMask([x, g + 5.6, z - 1.15], 0, mask, -0.36);
   for (const [fx, fz, up] of FIRES) {
     bowl(fx, fz, up);
   }

@@ -71,7 +71,7 @@ const armour = (to: To, l: number, H: number, s: number) => {
     lamp(to, [p, 1.16], [q, 1.16], 0.02 - BACK, 0.07, h(j) < 0.22 ? 0.12 : 1);
   }
   const y = 1.32;
-  const kind = (2 * s + Math.floor(h(4) * 2)) % 5;
+  const kind = (2 * s) % 5;
   const corners = (x0: number, y0: number, x1: number, y1: number) => {
     for (const [u, v] of rect(x0 + 0.16, y0 + 0.16, x1 - 0.16, y1 - 0.16)) {
       bolt(to, [u, v], z, 0.045);
@@ -131,24 +131,35 @@ const armour = (to: To, l: number, H: number, s: number) => {
   } else {
     // A plate beaten in, burnt round the blow, or sound with the clan's claws across it.
     const beaten = kind === 3;
-    const [cu, cv, r] = [0.3 + 0.4 * h(6), 0.35 + 0.35 * h(7), 0.3 + 0.12 * h(8)];
-    plate(to, cutRect(a, y, b, top, 0.06), { ...on, k: beaten ? 0.9 : 1 });
+    const [cu, cv, r] = [0.3 + 0.4 * h(6), 0.35 + 0.35 * h(7), 0.36 + 0.14 * h(8)];
     if (beaten) {
+      // The blow, pushed in between four battens.
       sheet(
         to,
-        [a + 0.12, y + 0.12, b - 0.12, top - 0.12],
-        [7, 7],
+        [a, y, b, top],
+        [9, 9],
         (u, v) => {
-          const d = Math.hypot(u - cu, v - cv) + 0.1 * (hash(u * 7, v * 7 + s, 319) - 0.5);
+          const d = Math.hypot(u - cu, v - cv) + 0.08 * (hash(u * 9, v * 9 + s, 319) - 0.5);
           const near = Math.max(0, 1 - d / r);
-          const edge = u % 1 && v % 1 ? 1 : 0;
-          return [z + 0.012 - 0.17 * near * edge, 1 - 0.85 * Math.min(1, 1.5 * near)];
+          return [z - 0.02 - 0.2 * near, k * (1 - 0.9 * Math.min(1, 1.7 * near))];
         },
-        m,
+        plating(1),
       );
+      for (const q of [
+        rect(a, y, a + 0.12, top),
+        rect(b - 0.12, y, b, top),
+        rect(a, y, b, y + 0.12),
+        rect(a, top - 0.12, b, top),
+      ]) {
+        plate(to, q, { z: -BACK, deep: BACK - FACE + 0.03, cut: 0.03 });
+      }
+      corners(a - 0.1, y - 0.1, b + 0.1, top + 0.1);
     } else {
+      plate(to, cutRect(a, y, b, top, 0.06), on);
       corners(a, y, b, top);
-      claws(to, [(a + b) / 2, (y + top) / 2], z + 0.01, 1.05, s);
+      if (h(4) < 0.6) {
+        claws(to, [(a + b) / 2, (y + top) / 2], z + 0.01, 1.05, s);
+      }
     }
   }
 };

@@ -203,16 +203,19 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
 - **Then his guards** (the user, 2027-01-01: "the boss sends his guards"). The same wave for the three capital bosses
   (`src/shared/boss/wave.ts`, `src/shared/room/boss/guards.ts`), on the Dictator's waves' own counters:
   - Four bots of his faction's class (Hunters; the Dreadnought's marines; Kazehime's ninjas) beside him (`GUARDS_AT` of each
-    arena), from the first tick. They hit for 0.4 of their class's damage and have 1.4 times the health of the Dictator's guards
+    arena), from the first tick. They hit for 0.15 of their class's damage and have 1.4 times the health of the Dictator's guards
     (28, a ninja 22 when the first person is one).
   - `ACT.ORDER`, 1.5 s, he sends them: they set off 0.6 s into it. The Jarl has none, the cinematic is his order: they set off
     as it ends or is skipped. Then `ACT.WATCH`: he stands at his place, out of reach, no bot's target. Both act ids are on the
     wire.
   - The last one down, they leave the room and his opening act comes (ROAR, WAKE, SUMMON), then his first phase, as before.
+    Red's health is given back to whoever stands then (`refresh()`): he meets the boss whole.
   - The fight's clock holds from the first tick to the opening act, 180 s at most (`HELD_MOST`), so the time limit and the star
     for half the clock mean what they did.
-  - Bench, 6 fights, before and after: the guards take 42, 36 and 32 s (the Jarl's with the cinematic); wins 6/6 to 5/6, 6/6
-    and 6/6; mean end 295 to 353 s, 299 to 340 s, 321 to 402 s; red's downs 5.7 to 9.8, 11.2 to 12.7, 8.2 to 14.5.
+  - Bench, 6 fights, before and after: the guards are down at 39, 37 and 26 s (the Jarl's with the 9 s of the cinematic); wins
+    6/6 to 6/6, 6/6 to 5/6 and 6/6 to 6/6; mean end 295 to 320 s, 299 to 325 s, 321 to 348 s; red's downs 5.7 to 6.3, 11.2 to
+    9.3, 8.2 to 8.7. The lost fight is the least skilled bots', whose fight runs near the 480 s of the clock without the guards
+    too: 431 s on average over 8 such fights of the Dreadnought's with them, 433 s without, 480 s reached in 2 and in 1.
 - **His death is seen** for 3 s, the clock still, before the end screen (`Boss.farewell`; the Dictator's is 0).
 
 ## Telling the player

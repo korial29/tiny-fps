@@ -1,7 +1,7 @@
 // The guards a capital's boss sends before he fights (boss/wave.ts; the user, 2027-01-01): ordinary bots of his faction's
 // class, in from beside him, still until his order, with the health of the Dictator's (boss/data.ts GUARD_HP).
 import { lairOf } from '../../boss';
-import { ACT, DICTATOR, GUARD_HP } from '../../boss/data';
+import { ACT, ATTACKERS, DICTATOR, GUARD_HP } from '../../boss/data';
 import { GO, GUARD_TOUGH, ORDER, filmed } from '../../boss/wave';
 import type { Kit } from '../../kit';
 import { floorAt } from '../../physics';
@@ -50,4 +50,14 @@ export const awaitsOrder = (room: Room, p: Player): boolean => {
     sent(room, p) &&
     (filmed(throne) || (throne.act === ACT.ORDER && throne.t > ORDER - GO))
   );
+};
+
+/** The guards beaten, red has its health back: whoever stands meets the boss whole, as he did before there were guards. */
+export const refresh = (room: Room): void => {
+  for (const p of room.players()) {
+    if (p.info.team === ATTACKERS && !p.state.down) {
+      p.state.hp = room.kit(p).hp;
+      p.halves = 0;
+    }
+  }
 };

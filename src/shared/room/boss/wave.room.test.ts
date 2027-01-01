@@ -112,8 +112,8 @@ describe.each(KINDS)('the guards of the %s', (kind, role, opening) => {
     throne.go(ACT.WATCH);
     const red = room.players().find(p => p.info.team === ATTACKERS)!;
     const whole = red.state.hp;
-    room.harm(red, 5, guards()[0]);
-    expect(red.state.hp).toBe(whole - 5 * GUARD_BITE);
+    room.harm(red, 20, guards()[0]);
+    expect(red.state.hp).toBe(whole - 20 * GUARD_BITE);
   });
 
   it('beaten, leave the room, and he opens his fight; the clock ran for none of it', () => {
@@ -121,7 +121,11 @@ describe.each(KINDS)('the guards of the %s', (kind, role, opening) => {
     live(1);
     const { clock } = room.ctf.wire();
     live(200);
+    const red = room.players().find(p => p.info.team === ATTACKERS)!;
+    red.state.hp = 1;
     relieve(room);
+    // He meets the boss whole.
+    expect(red.state.hp).toBe(room.kit(red).hp);
     expect(throne.act).toBe(opening);
     expect(room.ctf.wire().clock).toBe(clock);
     expect(throne.untouchable()).toBe(true);

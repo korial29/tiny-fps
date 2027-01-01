@@ -32,7 +32,7 @@ import { gliding } from './boss/flight';
 import { jarl } from './boss/jarl';
 import { kazehime } from './boss/kaze';
 import { broken } from './boss/kaze/shrines';
-import { post } from './boss/guards';
+import { post, refresh } from './boss/guards';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
@@ -328,7 +328,11 @@ export const reign = (room: Room, players: readonly Player[]): void => {
     }
   }
   const up = (id: number) => players.some(p => p.info.id === id && !p.state.down);
+  const waved = throne.waving();
   const beaten = throne.march(up);
+  if (waved && !throne.waving()) {
+    refresh(room);
+  }
   if (beaten.length || throne.owed) {
     players.filter(p => beaten.includes(p.info.id)).forEach(p => out(room, p));
     const before = room.players().length;

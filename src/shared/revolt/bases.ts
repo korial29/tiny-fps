@@ -3,9 +3,12 @@
 import type { Box, Vec3 } from './data';
 import type { Gap, Hop } from './routes';
 
-/** The flags: in the middle of each side's yard, a wall of the city's end behind. */
+/**
+ * The flags: in the middle of each side's yard, a wall of the city's end behind. Red's stands aside from the main
+ * street's line: a metre further south (z 0.7) the street sees it from 60 m, and its men were shot down from there.
+ */
 export const FLAGS: readonly [Vec3, Vec3] = [
-  [-40.2, 0, 0.7],
+  [-41, 0, -0.4],
   [40.6, 0, 8.6],
 ];
 /** The emblems' plinths, at the side of each yard's way in. */

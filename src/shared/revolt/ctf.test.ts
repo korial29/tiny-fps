@@ -7,7 +7,7 @@ import { Bot } from '../bot';
 import { JUMP_SPEED, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { KITS, ROLE } from '../kit';
 import { missingRacks } from '../mapcheck/racks';
-import { mapOf } from '../maps';
+import { MAPS, mapOf } from '../maps';
 import { navOf, path } from '../nav';
 import { move, spawn } from '../physics';
 import { canStand, floorAt } from '../physics/collision';
@@ -42,6 +42,7 @@ const walk = (
   role: number = ROLE.MARINE,
   short = true,
   prefer = -1,
+  track?: Vec3[],
 ): number => {
   const kit = KITS[role];
   const p = Object.assign(spawn(0, world, 0, 0), { x: pts[0][0], y: pts[0][1], z: pts[0][2] });
@@ -71,6 +72,7 @@ const walk = (
       bot.ticks++;
       const m = bot.pilot(p);
       move(p, { keys: m.keys, yaw: m.yaw, pitch: 0, seq: k++ & 0xffff }, world, 0, [], kit);
+      track?.push([p.x, p.y, p.z]);
     }
   }
   return k / TICK_HZ;
@@ -87,6 +89,13 @@ describe('the insurgent city in capture the flag', () => {
     expect(CTF.brushes).toHaveLength(REVOLT.brushes.length + YARD.length + CLOTHS.length);
     for (const def of [REVOLT, REVOLT_ARENA]) {
       expect([def.lanes, def.camps]).toEqual([undefined, undefined]);
+    }
+    // The bots' ways by lanes, and the room they ask for over an edge (nav/portals.ts), are this map's alone.
+    for (const key of Object.keys(MAPS)) {
+      for (const mode of ['ctf', 'deathmatch', 'survival'] as const) {
+        const def = mapOf(key, mode);
+        expect(def === CTF || def.lanes === undefined, `${key} ${mode}`).toBe(true);
+      }
     }
   });
 
@@ -175,22 +184,30 @@ describe('the insurgent city in capture the flag', () => {
     }
   });
 
-  it('hides each flag from the roofs about as well', () => {
-    const seen = CTF.teams.map(({ base: [bx, , bz] }) => {
-      let n = 0;
-      for (let x = -43.5; x <= 43.5; x++) {
-        for (let z = -42; z <= 43; z++) {
-          for (const top of [4.3, 7.5]) {
-            const y = floorAt(world, x, z, top);
-            if (y > 2 && Math.hypot(x - bx, z - bz) < 45 && canStand({ x, y, z } as Body, world)) {
-              n += hidden(world, [x, y + 1.6, z], [bx, 1.2, bz]) ? 0 : 1;
-            }
-          }
-        }
+  it('lets a bot down from the van under the footbridge, by a side its head clears', () => {
+    const van: Vec3 = [-2.43, 1.82, 17.59];
+    for (const role of [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER]) {
+      for (const { base } of CTF.teams) {
+        expect(walk([van, base], role, false), `${role} ${base}`).toBeLessThan(20);
       }
-      return n;
+    }
+  });
+
+  it('shows neither flag for long to those who come for it, down a street or over the roofs', () => {
+    const seen = [blue, red].map((from, k) => {
+      const { base } = CTF.teams[k];
+      return [0, 1, 2, 3].map(prefer => {
+        const track: Vec3[] = [];
+        expect(walk([from.base, base], ROLE.MARINE, false, prefer, track)).toBeLessThan(20);
+        const open = track.filter(
+          ([x, y, z]) => !hidden(world, [x, y + 1.6, z], [base[0], base[1] + 1.2, base[2]]),
+        );
+        return open.length / TICK_HZ;
+      });
     });
-    expect(gap(seen[0], seen[1]), seen.join()).toBeLessThan(0.35);
+    // 6 s by the square when red's flag stood in the main street's line (2027-01-01): blue won twice as often.
+    expect(Math.max(...seen.flat()), seen.join(' | ')).toBeLessThan(3);
+    expect(Math.abs(mean(seen[0]) - mean(seen[1])), seen.join(' | ')).toBeLessThan(0.8);
   });
 
   it('puts both sides as far from both flags, at the start and when they come back', () => {

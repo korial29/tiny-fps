@@ -44,7 +44,8 @@ const SKIN = {
   base: [TEX.CONCRETE, TEX.CONCRETE, TINT.base],
   hall: [TEX.CONCRETE, TEX.CONCRETE, TINT.hall],
   plank: [TEX.WOOD, TEX.WOOD, TINT.plank],
-  scrap: [TEX.PAINT, TEX.PAINT, TINT.scrap],
+  // A lamp's light takes the texture's own colour, not the tint: a dark one, or the barricades shine white under it.
+  scrap: [TEX.ROCK, TEX.ROCK, TINT.scrap],
   mast: [TEX.STEEL, TEX.STEEL, TINT.mast],
   crane: [TEX.PAINT, TEX.PAINT, TINT.crane],
   awning: [TEX.METAL, TEX.METAL, TINT.awning],

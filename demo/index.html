@@ -232,15 +232,6 @@
         filter: saturate(0.9) brightness(0.85);
         transition: filter 0.15s;
       }
-      /* The insurgent city waits for its picture (docs/UPRISING.md): a night street's glow in its place. */
-      .map .unpictured {
-        display: block;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        background:
-          radial-gradient(ellipse at 50% 100%, #f7782a66, transparent 60%),
-          linear-gradient(#0b1220, #1d2433);
-      }
       /* Landfall holds two pictures, the landing's and the others' (modes.ts cardDef()). */
       .map img[hidden] {
         display: none;
@@ -1160,8 +1151,7 @@
           grid-template-columns: 112px 1fr;
           grid-template-rows: none;
         }
-        .map img,
-        .map .unpictured {
+        .map img {
           height: 100%;
           aspect-ratio: auto;
         }
@@ -1356,7 +1346,10 @@
             </label>
             <label class="map">
               <input type="radio" name="map" value="revolt" />
-              <span class="unpictured" aria-hidden="true"></span>
+              <img
+                src="./maps/revolt.png"
+                alt="The Insurgent City by night: a burning wreck and a bus across an avenue of looted shops, skyscrapers over it"
+              />
               <i>✓</i>
               <div>
                 <em></em>

@@ -142,8 +142,8 @@ leader. The hall stands open, and `WorldDef.masts` draws the three masts as scen
   (`revolt/perches.ts`) gives the xeno alone a leap to each, checked against the physics, and survival's xenos
   claw in the air at a man up there (`Bot.swipe()`).
 
-The title page's card has no picture yet: it wants `demo/maps/revolt.png`, 720 by 405 in pixel art as the others
-(camera `card` of the `revolt` target), and its `alt`.
+The title page's card is `demo/maps/revolt.png`, 720 by 405 in pixel art as the others: camera `avenue` of the
+`revolt` target (`--size 720x405 --pixel`), in 64 colours.
 
 ## Code
 

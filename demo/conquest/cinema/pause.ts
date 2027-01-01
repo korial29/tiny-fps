@@ -9,10 +9,17 @@ export interface Pause {
   hide(): void;
   /** Escape: opens it, or closes it when open. */
   toggle(): void;
+  /** Whether it has Start over: in the opening film, which has no button of its own. */
+  offer(again: boolean): void;
 }
 
 /** `toggled` hears the menu open and close (the music goes lower under it). */
-export const createPause = (on: { quit(): void; toggled?(open: boolean): void }): Pause => {
+export const createPause = (on: {
+  quit(): void;
+  /** Start over: the conquest from its first choice. */
+  again?(): void;
+  toggled?(open: boolean): void;
+}): Pause => {
   const el = document.createElement('div');
   el.className = 'cine-pause';
   el.hidden = true;
@@ -22,6 +29,7 @@ export const createPause = (on: { quit(): void; toggled?(open: boolean): void })
   el.innerHTML =
     `<div class="cine-pause-box"><h2>Paused</h2><p>Your conquest is saved as it stands.</p>` +
     `<button type="button" class="primary" data-resume>Resume</button>` +
+    `<button type="button" data-again hidden>Start over</button>` +
     `<button type="button" data-quit>Quit to title</button></div>`;
   /** The element that had the focus before the menu: it gets it back. */
   let before: Element | null = null;
@@ -51,8 +59,14 @@ export const createPause = (on: { quit(): void; toggled?(open: boolean): void })
       before = null;
     },
     toggle: () => (pause.open ? pause.hide() : pause.show()),
+    offer: again => void (el.querySelector<HTMLElement>('[data-again]')!.hidden = !again),
   };
   el.querySelector('[data-resume]')!.addEventListener('click', () => pause.hide());
+  el.querySelector('[data-again]')!.addEventListener('click', () => {
+    before = null;
+    pause.hide();
+    on.again?.();
+  });
   el.querySelector('[data-quit]')!.addEventListener('click', () => {
     el.hidden = true;
     before = null;

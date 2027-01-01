@@ -34,15 +34,10 @@ describe('the story’s opening read by the narrator (the user, 2026-12-23)', ()
     expect(blip).not.toHaveBeenCalled();
   });
 
-  it('is cut on the way to the map, by the button and by a press', async () => {
-    const byButton = await intro(ROLE.MARINE);
-    frames(1);
-    byButton.stage.actions.querySelector<HTMLButtonElement>('[data-go]')!.click();
-    expect(byButton.sources[0].stopped).toBe(true);
-    expect(byButton.next).toHaveBeenCalledOnce();
-
+  it('is cut on the way on, by a press, and has no button', async () => {
     const byPress = await intro(ROLE.MARINE);
     frames(1);
+    expect(byPress.stage.actions.children).toHaveLength(0);
     byPress.stage.next!();
     expect(byPress.sources[0].stopped).toBe(true);
     expect(byPress.next).toHaveBeenCalledOnce();

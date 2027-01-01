@@ -50,13 +50,12 @@ describe('the prologue', () => {
     }
   });
 
-  it('goes on by its button or a press, its one way: no skipping the story (the user, 2026-12-29)', () => {
+  it('goes on by a press, with a button for the mentor alone (the user, 2027-01-01)', () => {
     for (const chapter of CHAPTERS) {
       const { stage, onward } = open(chapter);
-      stage.actions.querySelector<HTMLButtonElement>('[data-go]')!.click();
       stage.next!();
-      expect(onward).toHaveBeenCalledTimes(2);
-      expect(stage.actions.querySelectorAll('button')).toHaveLength(1);
+      expect(onward).toHaveBeenCalledTimes(1);
+      expect(stage.actions.querySelectorAll('button')).toHaveLength(chapter == 'welcome' ? 1 : 0);
       stage.destroy();
     }
   });
@@ -88,11 +87,8 @@ describe('the prologue read aloud (the user, 2026-12-28)', () => {
     }
   });
 
-  it('is cut by every way out: on, a press, and the scene gone', async () => {
-    const click = (o: ReturnType<typeof open>, way: string) =>
-      o.stage.actions.querySelector<HTMLButtonElement>(`[data-${way}]`)!.click();
+  it('is cut by every way out: a press and the scene gone', async () => {
     const ways: ((o: ReturnType<typeof open>) => void)[] = [
-      o => click(o, 'go'),
       o => o.stage.next!(),
       o => o.stage.destroy(),
     ];
@@ -110,7 +106,7 @@ describe('the prologue read aloud (the user, 2026-12-28)', () => {
 
   it('never starts once the screen is left before its recording came', async () => {
     const o = open('home');
-    o.stage.actions.querySelector<HTMLButtonElement>('[data-go]')!.click();
+    o.stage.next!();
     await flush();
     expect(o.sources).toEqual([]);
   });

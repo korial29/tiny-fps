@@ -33,19 +33,41 @@ export const wheel = (
   at: Vec3,
   s: number,
   r: number,
+  level = 0,
 ) => {
+  const sides = [20, 12, 7][level];
   const w = TYRE / 2;
   const q = r * 0.66;
   if (tyre) {
-    turned(tyre, at, s, [
-      [q, -w],
-      [r - 0.03, -w],
-      [r, -w + 0.03],
-      [r, w - 0.035],
-      [r - 0.03, w - 0.004],
-      [q + 0.02, w],
-      [q, w - 0.02],
-    ]);
+    turned(
+      tyre,
+      at,
+      s,
+      [
+        [q, -w],
+        [r - 0.03, -w],
+        [r, -w + 0.03],
+        [r, w - 0.035],
+        [r - 0.03, w - 0.004],
+        [q + 0.02, w],
+        [q, w - 0.02],
+      ],
+      sides,
+    );
+  }
+  if (level) {
+    turned(
+      rim,
+      at,
+      s,
+      [
+        [q, w - 0.02],
+        [q * 0.8, w - 0.03],
+        [0, w - 0.05],
+      ],
+      sides,
+    );
+    return;
   }
   turned(rim, at, s, [
     [q, -w + 0.01],

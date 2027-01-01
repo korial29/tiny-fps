@@ -60,7 +60,7 @@ export const linesOf = (kind: Kind) => {
 export type Lines = ReturnType<typeof linesOf>;
 
 /** Where the loft is cut along the car: even, and close together round the arches and at both ends. */
-const stations = ({ h, axles, wheel, doors }: Lines): number[] => {
+const stations = ({ h, axles, wheel, doors }: Lines, gap: number): number[] => {
   const r = wheel + ARCH;
   const at = [
     ...Array.from({ length: 24 }, (_, i) => -h + (2 * h * i) / 23),
@@ -70,15 +70,28 @@ const stations = ({ h, axles, wheel, doors }: Lines): number[] => {
     ...[0.02, 0.05, 0.1, 0.16].flatMap(d => [-h + d, h - d]),
     ...doors.flat(),
   ].sort((a, b) => a - b);
-  return at.filter((z, i) => i === 0 || z - at[i - 1] > 0.004);
+  // Each at `gap` from the last one kept: a far car's are few.
+  let last = -Infinity;
+  return at.filter((z, i) => {
+    const on = z - last > gap || i === at.length - 1;
+    last = on ? z : last;
+    return on;
+  });
 };
 
 /** Rows up a side, over its shoulder, to the middle of the deck. */
 const SIDE = 7;
 const OVER = 5;
 /** The lower body: both sides and the decks, `ink` by the place along it and up it; no deck where the greenhouse stands, no side where `gone` says (an open door's). */
-export const lower = (c: Lines, ink: Ink, gone: (z: number, side: number) => boolean) => {
-  const zs = stations(c);
+/** Metres between a car's sections by its level of detail: near, far, its shadow. */
+export const GAPS = [0.004, 0.11, 0.3] as const;
+export const lower = (
+  c: Lines,
+  ink: Ink,
+  gone: (z: number, side: number) => boolean,
+  gap: number,
+) => {
+  const zs = stations(c, gap);
   const m = 2 * (SIDE + OVER);
   const at = (i: number, j: number): Vec3 => {
     const z = zs[i];
@@ -169,9 +182,10 @@ export const upper = (
   shard: (p: Pane) => Ink | undefined,
   d: Dice,
   blind = false,
+  level = 0,
 ) => {
   const foot = c.half(0) - 0.1;
-  const n = 7;
+  const n = [7, 4, 2][level];
   const low = roundBox(-foot, foot, c.b0, c.b1, 0.3, n);
   const top = foot - LEAN_IN * (c.roof > 2 ? 0.45 : 1);
   const high = roundBox(-top, top, c.z0, c.z1, 0.24, n);
@@ -186,7 +200,7 @@ export const upper = (
   for (let i = 0; i < low.length - 1; i++) {
     const long = Math.abs(low[i + 1][1] - low[i][1]) > 1;
     const wide = Math.abs(low[i + 1][0] - low[i][0]) > 0.8;
-    const ks = long ? 24 : wide ? 8 : 1;
+    const ks = long ? [24, 16, 6][level] : wide ? [8, 4, 1][level] : 1;
     for (let k = 0; k < ks; k++) {
       const { a, b } = cut(i, k / ks);
       const face: Pane = long
@@ -201,36 +215,49 @@ export const upper = (
   }
   loop.push({ ...loop[0] });
   const y0 = (z: number) => c.deck(Math.max(c.b0, Math.min(c.b1, z))) - 0.03;
-  const rows = [0, 0.1, 0.5, 0.88, 1];
+  const van = c.roof > 2;
+  // A van's sides bow out and turn over into its roof on a wide curve; a car's roof starts at its rail.
+  const turn = 0.3;
+  const rows =
+    van && level < 2
+      ? [0, 0.1, 0.44, 0.78, 0.84, 0.89, 0.93, 0.965, 0.99, 1]
+      : [0, 0.1, 0.5, 0.88, 1];
   const roof = c.roof - 0.05;
   const at = (i: number, j: number): Vec3 => {
-    const { a, b, z } = loop[i];
+    const { a, b, z, face } = loop[i];
     const h = rows[j];
-    const swell = 0.03 * Math.sin(Math.PI * h);
-    return [
-      a[0] + (b[0] - a[0]) * h + a[2] * swell,
-      y0(z) + (roof - y0(z)) * h,
-      a[1] + (b[1] - a[1]) * h + a[3] * swell,
-    ];
+    const bow = van ? (face === 'front' ? 0.1 : 0.045) : 0.03;
+    const rise = y0(z) + (roof - y0(z)) * h;
+    // How far past the curve's foot, 0 to 1.
+    const q = van ? Math.max(0, rise - (roof - turn)) / turn : 0;
+    const swell = bow * Math.sin(Math.PI * h) - turn * 0.72 * (1 - Math.sqrt(1 - q * q));
+    return [a[0] + (b[0] - a[0]) * h + a[2] * swell, rise, a[1] + (b[1] - a[1]) * h + a[3] * swell];
   };
   const metal = (i: number) => {
     const { face } = loop[i];
     const z = (at(i, 2)[2] + at(i + 1, 2)[2]) / 2;
     if (face === 'left' || face === 'right') {
-      return c.pillars.some(p => Math.abs(z - p) < 0.06) || (blind && z > c.pillars[0]);
+      return (
+        c.pillars.some(p => Math.abs(z - p) < [0.06, 0.09, 0][level]) || (blind && z > c.pillars[0])
+      );
     }
     const x = Math.abs((at(i, 2)[0] + at(i + 1, 2)[0]) / 2);
-    return x > foot - 0.15 || (blind && face === 'back' && x < 0.05);
+    return (
+      x > foot - (van && face === 'back' ? 0.26 : 0.15) || (blind && face === 'back' && x < 0.09)
+    );
   };
   sheet(
-    (i, j) => (j === 0 || j === 3 || metal(i) ? ink : pane(loop[i].face)),
+    (i, j) =>
+      j === 0 || j >= 3 || metal(i) || (van && j === 1 && loop[i].face === 'back')
+        ? ink
+        : pane(loop[i].face),
     loop.length - 1,
     rows.length - 1,
     at,
     { flip: true },
   );
   // A van's box rounds its corners inside the body's: what shows between them is filled.
-  if (c.roof > 2) {
+  if (van) {
     for (const s of [-1, 1]) {
       const [x0, x1] = [s * (foot - 0.42), s * (foot - 0.03)];
       block(ink, [Math.min(x0, x1), 0.9, c.b1 - 0.5], [Math.max(x0, x1), 1.13, c.b1 + 0.04], 0.11);

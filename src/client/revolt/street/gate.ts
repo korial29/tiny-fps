@@ -28,7 +28,8 @@ export const garrison = (s: Site) => {
   const wall = s.of(ARCH.WALL, 'base', 1);
   const cap = s.of(ARCH.WALL, 'hall', 0.9);
   const foot = s.of(ARCH.PODIUM, 'far', 1);
-  GARRISON.forEach(([x0, x1, , y1, z0, z1], i) => {
+  // Its huts are the camp's (camp.ts).
+  GARRISON.slice(0, 4).forEach(([x0, x1, , y1, z0, z1], i) => {
     const post = i === 2 || i === 3;
     const plan = roundBox(x0, x1, z0, z1, i < 2 ? 0.14 : post ? 0.3 : 0.4, 4);
     swept(foot, plan, [

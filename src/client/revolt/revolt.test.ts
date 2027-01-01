@@ -18,7 +18,7 @@ describe("the insurgent city's scenery", () => {
   it('draws each car within what stops a body, but for its mirrors, doors and teeth of glass', () => {
     for (const [i, c] of CARS.entries()) {
       const out: number[] = [];
-      car(out, c, i + 1, true);
+      car(out, c, i + 1, 1);
       const boxes = boxesOf(c);
       const [x0, x1] = [Math.min(...boxes.map(b => b[0])), Math.max(...boxes.map(b => b[1]))];
       const [z0, z1] = [Math.min(...boxes.map(b => b[4])), Math.max(...boxes.map(b => b[5]))];

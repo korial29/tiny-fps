@@ -16,6 +16,7 @@ import { bridges } from './bridges';
 import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../shared/revolt/street';
 import { SACKS } from './data';
 import { bin, cables, hydrant, post, skip, tree } from './furniture';
+import { camp } from './camp';
 import { garrison, lobby, monument } from './gate';
 import { graffiti, hung } from './marks';
 import { barricades, stones } from './riot';
@@ -29,6 +30,8 @@ export interface Places {
   land: Site;
   bare: (x: number, z: number) => Site;
   near: (x: number, z: number) => Site;
+  /** In its stead from afar, in few pieces (Site.coarse). */
+  far: (x: number, z: number) => Site;
   /** In the shadow maps alone. */
   cast: (x: number, z: number) => Site;
 }
@@ -38,22 +41,33 @@ const BLACK: Rgb = [0.02, 0.02, 0.022];
 const CREAM: Rgb = [0.44, 0.4, 0.32];
 const SPRAY: Rgb = [0.55, 0.05, 0.05];
 
-export function* west({ land, bare, near, cast }: Places): Generator<undefined, void, undefined> {
+export function* west({
+  land,
+  bare,
+  near,
+  far,
+  cast,
+}: Places): Generator<undefined, void, undefined> {
   houses(land);
   yield;
   through(land);
   bridges(land);
   yield;
   garrison(land);
+  for (const on of [near, far]) {
+    camp(on(0, 36));
+  }
   lobby(land);
   monument(land);
   yield;
-  barricades(bare, cast);
+  barricades(near, far, cast);
   yield;
   for (const [i, it] of SHOPFRONTS.entries()) {
     for (const [j, b] of it.bays.entries()) {
       const at = frontOf(it)([(b.a + b.b) / 2, 0, 0.4]);
-      bayOf(bare(at[0], at[2]), it, b, i * 17 + j * 5 + 3);
+      for (const on of [near, far]) {
+        bayOf(on(at[0], at[2]), it, b, i * 17 + j * 5 + 3);
+      }
       // The glass of its window over the pavement, and what was dropped on the way out.
       if (b.state !== 'shut') {
         const [p, q] = [frontOf(it)([b.a, 0, 0.12]), frontOf(it)([b.b, 0, 1.5])];

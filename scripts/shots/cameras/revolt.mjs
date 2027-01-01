@@ -60,6 +60,22 @@ export default {
     windows: free([-28.3, 1.6, -6], [-25, 1.4, -2.5], 80),
     plaza: free([-9.5, 1.6, 7], [-20, 2.2, -3], 85),
     busRoof: free([-28, 4.9, 9], [-38, 2.5, -8], 85),
+    // The player's first view, from where he starts; the plaza's two sides; the hall's inside; the station from its
+    // street and under its vault; the site from its yard, its first floor and from the roof of the east house.
+    start: free([0, 1.6, 38], [0, 2.2, 20], 90),
+    campWest: free([5, 1.6, 41], [-11, 1.5, 33], 85),
+    campEast: free([-5, 1.6, 41], [11, 1.5, 33.5], 85),
+    plazaWest: free([10.5, 1.6, 2], [-8, 2.5, -1], 85),
+    plazaSouth: free([-4, 1.6, -4.6], [4, 1.5, 16], 85),
+    hallInside: { ...free([3, 1.6, -7.6], [-1.5, 2.6, -19], 90), weak: { open: [0, 1, 2] } },
+    hallBack: { ...free([-6.5, 1.6, -18], [3, 2.6, -6], 90), weak: { open: [0, 1, 2] } },
+    station: free([0, 1.6, -21.5], [0, 4, -40], 90),
+    stalls: free([-12.5, 1.6, -31.8], [6, 1.5, -36.5], 85),
+    stationRoof: free([-20, 7, -27], [4, 5, -33], 85),
+    site: free([27, 1.6, 12.5], [34, 4.5, -4], 90),
+    siteFloor: free([26, 5.2, 7], [34, 5, -10], 90),
+    siteTop: free([24.5, 7.6, -22.5], [33, 6, -8], 85),
+    yard: free([42.6, 1.6, 9], [30, 3.5, -2], 90),
     cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
   },
 };

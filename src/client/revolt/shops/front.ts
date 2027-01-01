@@ -6,7 +6,7 @@ import { tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
 import { facet, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, DULL, LACQUER, dice, mottle, paint, scale, within } from '../kit';
+import { CHROME, DULL, LACQUER, NOTHING, dice, mottle, paint, scale, within } from '../kit';
 import type { Dice, Dye, Rgb, Site } from '../kit';
 import { burnt } from '../cars/car';
 import { H, TRADES } from './data';
@@ -47,21 +47,21 @@ const teeth = (k: Ink, a: number, b: number, y0: number, y1: number, o: number, 
 };
 
 /** Upright bars and two rails, a few bent aside by whatever they pulled on. */
-const bars = (k: Ink, a: number, b: number, y0: number, y1: number, d: Dice) => {
-  const n = Math.round((b - a) / 0.16);
+const bars = (k: Ink, a: number, b: number, y0: number, y1: number, d: Dice, coarse = false) => {
+  const n = Math.round((b - a) / (coarse ? 0.24 : 0.16));
   const at = a + (b - a) * d(0.3, 0.7);
   for (let i = 1; i < n; i++) {
     const x = a + ((b - a) * i) / n;
     const pull = Math.exp(-(((x - at) / 0.32) ** 2)) * 0.14 * (x < at ? -1 : 1);
     tube(
       k,
-      Array.from({ length: 7 }, (_, j): Vec3 => {
-        const t = j / 6;
+      Array.from({ length: coarse ? 3 : 7 }, (_, j): Vec3 => {
+        const t = j / (coarse ? 2 : 6);
         const s = Math.sin(Math.PI * t);
         return [x + pull * s, y0 + (y1 - y0) * t, 0.03 + Math.abs(pull) * 0.5 * s];
       }),
       0.014,
-      5,
+      coarse ? 3 : 5,
     );
   }
   for (const y of [y0 + 0.14, y1 - 0.14]) {
@@ -79,8 +79,9 @@ const shutter = (
   torn: number,
   flip: boolean,
   at: number,
+  coarse = false,
 ) => {
-  const m = Math.max(8, Math.round((head - low) / 0.05));
+  const m = coarse ? 6 : Math.max(8, Math.round((head - low) / 0.05));
   sheet(
     k,
     14,
@@ -90,7 +91,7 @@ const shutter = (
       const t = 1 - j / m;
       const lift = torn * Math.exp(-(((x - at) / 0.75) ** 2));
       const y = head - (head - low - lift) * t;
-      return [x, y, 0.035 + (j % 2 ? 0.016 : 0) + lift * 0.4 * t ** 5];
+      return [x, y, 0.035 + (j % 2 && !coarse ? 0.016 : 0) + lift * 0.4 * t ** 5];
     },
     { flip },
   );
@@ -124,7 +125,7 @@ const boards = (
       [at(u, -h, o), at(v, -h, o), at(v, -h, 0.02), at(u, -h, 0.02)],
       [(a + b) / 2, y, 0.03],
     );
-    for (const x of [u + 0.1, v - 0.1]) {
+    for (const x of s.coarse ? [] : [u + 0.1, v - 0.1]) {
       rod(f(paint(s.out, [0.2, 0.2, 0.2], CHROME)), at(x, 0, o), at(x, 0, o + 0.01), 0.018, 6);
     }
   }
@@ -142,7 +143,8 @@ const awning = (
   d: Dice,
 ) => {
   const pale: Rgb = [0.5, 0.46, 0.38];
-  const n = Math.round((b - a) / 0.16);
+  const n = Math.round((b - a) / (s.coarse ? 0.4 : 0.16));
+  const m = s.coarse ? 4 : 8;
   const [deep, drop] = [1.05, 0.62];
   const rip = d(0.25, 0.75);
   const at = (i: number, t: number): Vec3 => {
@@ -156,12 +158,12 @@ const awning = (
   for (const over of [flip, !flip]) {
     sheet(
       (i, j) =>
-        Math.abs(i / n - rip) < 0.05 && j > 3
+        Math.abs(i / n - rip) < 0.05 && j > m / 2 - 1
           ? { ...inks[0], out: [] }
           : inks[Math.floor(i / 2) % 2],
       n,
-      8,
-      (i, j) => at(i, j / 8),
+      m,
+      (i, j) => at(i, j / m),
       { flip: over },
     );
     sheet(
@@ -262,7 +264,7 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   }
   rod(joinery, [a + 0.14, head - 0.5, -0.03], [c - 0.14, head - 0.5, -0.03], 0.03, 6);
   const stops = [a + 0.14, ...[...posts].sort((p, q) => p - q), c - 0.14];
-  const pane = f(paint(s.out, [0.12, 0.16, 0.17], LACQUER));
+  const pane = s.coarse ? NOTHING : f(paint(s.out, [0.12, 0.16, 0.17], LACQUER));
   if (b.state !== 'shut') {
     for (let i = 0; i + 1 < stops.length; i++) {
       teeth(pane, stops[i] + 0.03, stops[i + 1] - 0.03, riser, head - 0.52, -0.05, d);
@@ -274,12 +276,22 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   );
   const slats = f(paint(s.out, worn([0.27, 0.28, 0.29], seed + 6)));
   if (b.state === 'bars' || b.state === 'burnt') {
-    bars(iron, a + 0.14, c - 0.14, riser, head, d);
+    bars(iron, a + 0.14, c - 0.14, riser, head, d, s.coarse);
   } else if (b.state === 'torn') {
-    bars(iron, a + 0.14, c - 0.14, riser, head, d);
-    shutter(slats, a + 0.1, c - 0.1, 1.55, head, 0.6, flip, a + (c - a) * d(0.3, 0.7));
+    bars(iron, a + 0.14, c - 0.14, riser, head, d, s.coarse);
+    shutter(slats, a + 0.1, c - 0.1, 1.55, head, 0.6, flip, a + (c - a) * d(0.3, 0.7), s.coarse);
   } else if (b.state === 'shut') {
-    shutter(slats, a + 0.1, c - 0.1, riser, head, d(0.1, 0.24), flip, a + (c - a) * d(0.2, 0.8));
+    shutter(
+      slats,
+      a + 0.1,
+      c - 0.1,
+      riser,
+      head,
+      d(0.1, 0.24),
+      flip,
+      a + (c - a) * d(0.2, 0.8),
+      s.coarse,
+    );
   } else {
     boards(s, f, a + 0.1, c - 0.1, riser, head, d);
   }

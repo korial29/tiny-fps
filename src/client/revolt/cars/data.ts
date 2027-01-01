@@ -5,7 +5,10 @@ import { PAINT } from '../../city/data';
 import type { Rgb } from '../kit';
 
 /** Highline's own traffic's: taxi yellow, white, black, red, blue, grey. */
-export const PAINTS = PAINT as unknown as readonly Rgb[];
+export const PAINTS: readonly Rgb[] = [
+  ...(PAINT as unknown as readonly Rgb[]),
+  [0.1, 0.115, 0.055],
+];
 export const GLASS: Rgb = [0.016, 0.022, 0.03];
 export const RUBBER: Rgb = [0.022, 0.022, 0.024];
 export const TRIM: Rgb = [0.03, 0.03, 0.033];

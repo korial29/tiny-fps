@@ -5,6 +5,7 @@ import type { Brush } from '../world';
 import {
   BARRICADES,
   BRIDGE,
+  CAMP,
   CANOPY,
   CRANE,
   CRATES,
@@ -181,7 +182,7 @@ export const BRUSHES: Brush[] = [
   box(BRIDGE, SKIN.plank),
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
-  ...all([...CARS.flatMap(boxesOf), ...PROPS], SKIN.scrap).map(ghosts),
+  ...all([...CARS.flatMap(boxesOf), ...PROPS, ...Object.values(CAMP)], SKIN.scrap).map(ghosts),
   ...all(STATUE, SKIN.hall),
   // Drawn with their relays (client/uprising/relays.ts), whose lights go out.
   ...all(

@@ -62,13 +62,14 @@ const bag = (s: Site, at: To, d: Dice) => {
     undefined,
     at,
   );
+  const [n, m] = s.coarse ? [5, 4] : [10, 8];
   sheet(
     k,
-    10,
-    8,
+    n,
+    m,
     (i, j) => {
-      const a = (2 * Math.PI * i) / 10;
-      const t = j / 4 - 1;
+      const a = (2 * Math.PI * i) / n;
+      const t = (2 * j) / m - 1;
       const e = Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 3.2));
       return [0.3 * t, 0.085 + 0.085 * e * Math.sin(a), 0.155 * (0.25 + 0.75 * e) * Math.cos(a)];
     },
@@ -84,6 +85,7 @@ const tyre = (s: Site, at: To, r = 0.33) => {
     undefined,
     within(at, ([x, y, z]) => [y, x, z]),
   );
+  const sides = s.coarse ? 8 : 18;
   turned(
     k,
     [0.11, 0, 0],
@@ -98,7 +100,7 @@ const tyre = (s: Site, at: To, r = 0.33) => {
       [r * 0.7, 0.11],
       [r * 0.58, 0.09],
     ],
-    18,
+    sides,
   );
   turned(
     k,
@@ -109,12 +111,12 @@ const tyre = (s: Site, at: To, r = 0.33) => {
       [r * 0.56, 0],
       [r * 0.58, 0.09],
     ],
-    18,
+    sides,
   );
 };
 
 /** A wall of bags in courses filling a box along its long side. */
-const bags = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
+export const bags = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
   const long = x1 - x0 > z1 - z0;
   const [l, w] = long ? [x1 - x0, z1 - z0] : [z1 - z0, x1 - x0];
   const base = pose([(x0 + x1) / 2, 0, (z0 + z1) / 2], long ? 0 : Math.PI / 2);
@@ -165,7 +167,7 @@ const heap = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
       if (kind < 0.45) {
         // A cupboard: its carcass, its doors in panels, its knobs.
         block(put(rgb, at, LACQUER), [-a, 0, -b], [a, tall, b], 0.05, 0.03);
-        for (const e of [-1, 1]) {
+        for (const e of s.coarse ? [] : [-1, 1]) {
           for (const g of [-1, 1]) {
             slab(
               k,
@@ -243,87 +245,90 @@ const heap = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
 const KINDS =
   'heap heap heap bags barrier bags heap bags heap heap bags barrier barrier crate heap'.split(' ');
 
-export const barricades = (
-  on: (x: number, z: number) => Site,
-  cast: (x: number, z: number) => Site,
-) => {
+type On = (x: number, z: number) => Site;
+export const barricades = (near: On, far: On, cast: On) => {
   BARRICADES.forEach((b, i) => {
-    const d = dice(i + 200);
     const [x0, x1, , h, z0, z1] = b;
-    const s = on((x0 + x1) / 2, (z0 + z1) / 2);
+    const at = [(x0 + x1) / 2, (z0 + z1) / 2] as const;
     // Its shadow: the box it fills.
-    const shade = cast((x0 + x1) / 2, (z0 + z1) / 2);
-    slab(paint(shade.out, [0, 0, 0]), [x0, 0, z0], [x1, h - 0.1, z1], 0.05);
-    const kind = KINDS[i];
-    if (kind === 'bags') {
-      bags(s, b, d);
-    } else if (kind === 'barrier') {
-      const long = x1 - x0 > z1 - z0;
-      const at = pose([(x0 + x1) / 2, 0, (z0 + z1) / 2], long ? 0 : Math.PI / 2);
-      const [l, w] = long ? [x1 - x0, z1 - z0] : [z1 - z0, x1 - x0];
-      // Two rows side by side, as deep as the box: two lengths each.
-      for (const e of [-1, 1]) {
-        for (const g of [-1, 1]) {
-          barrier(
-            s,
-            within(at, pose([(g * l) / 4, 0, (e * w) / 4])),
-            -l / 4 + 0.02,
-            l / 4 - 0.02,
-            h,
-            w / 4,
-          );
-        }
-      }
-    } else if (kind === 'heap') {
-      heap(s, b, d);
-    } else {
-      // A site's container: ribbed sides, its doors' bars.
-      const k = paint(s.out, worn([0.32, 0.1, 0.04], 8));
-      slab(k, [x0, 0, z0], [x1, 0.16, z1], 0.03);
-      slab(k, [x0, h - 0.14, z0], [x1, h, z1], 0.03);
-      for (const [x, e] of [
-        [x0, -1],
-        [x1, 1],
-      ]) {
-        const n = Math.round((z1 - z0) / 0.07);
-        sheet(
-          k,
-          n,
-          1,
-          (q, j) => [
-            x - e * (0.05 - 0.03 * Math.sign(Math.sin(q * 0.9 + 0.2))),
-            0.14 + j * (h - 0.28),
-            z0 + ((z1 - z0) * q) / n,
-          ],
-          { flip: e > 0 },
-        );
-      }
-      for (const [z, e] of [
-        [z0, -1],
-        [z1, 1],
-      ]) {
-        facet(
-          k,
-          [
-            [x0, 0.14, z - e * 0.02],
-            [x1, 0.14, z - e * 0.02],
-            [x1, h - 0.12, z - e * 0.02],
-            [x0, h - 0.12, z - e * 0.02],
-          ],
-          [x0 + 1, 1, z - e],
-        );
-        for (const t of [0.2, 0.42, 0.58, 0.8]) {
-          rod(
-            paint(s.out, [0.25, 0.25, 0.26], CHROME),
-            [x0 + (x1 - x0) * t, 0.2, z + e * 0.03],
-            [x0 + (x1 - x0) * t, h - 0.2, z + e * 0.03],
-            0.022,
-            6,
-          );
-        }
-      }
+    slab(paint(cast(...at).out, [0, 0, 0]), [x0, 0, z0], [x1, h - 0.1, z1], 0.05);
+    for (const s of [near(...at), far(...at)]) {
+      barricade(s, b, i);
     }
   });
+};
+const barricade = (s: Site, b: Box, i: number) => {
+  const d = dice(i + 200);
+  const [x0, x1, , h, z0, z1] = b;
+  const kind = KINDS[i];
+  if (kind === 'bags') {
+    bags(s, b, d);
+  } else if (kind === 'barrier') {
+    const long = x1 - x0 > z1 - z0;
+    const at = pose([(x0 + x1) / 2, 0, (z0 + z1) / 2], long ? 0 : Math.PI / 2);
+    const [l, w] = long ? [x1 - x0, z1 - z0] : [z1 - z0, x1 - x0];
+    // Two rows side by side, as deep as the box: two lengths each.
+    for (const e of [-1, 1]) {
+      for (const g of [-1, 1]) {
+        barrier(
+          s,
+          within(at, pose([(g * l) / 4, 0, (e * w) / 4])),
+          -l / 4 + 0.02,
+          l / 4 - 0.02,
+          h,
+          w / 4,
+        );
+      }
+    }
+  } else if (kind === 'heap') {
+    heap(s, b, d);
+  } else {
+    // A site's container: ribbed sides, its doors' bars.
+    const k = paint(s.out, worn([0.32, 0.1, 0.04], 8));
+    slab(k, [x0, 0, z0], [x1, 0.16, z1], 0.03);
+    slab(k, [x0, h - 0.14, z0], [x1, h, z1], 0.03);
+    for (const [x, e] of [
+      [x0, -1],
+      [x1, 1],
+    ]) {
+      const n = Math.round((z1 - z0) / 0.07);
+      sheet(
+        k,
+        n,
+        1,
+        (q, j) => [
+          x - e * (0.05 - 0.03 * Math.sign(Math.sin(q * 0.9 + 0.2))),
+          0.14 + j * (h - 0.28),
+          z0 + ((z1 - z0) * q) / n,
+        ],
+        { flip: e > 0 },
+      );
+    }
+    for (const [z, e] of [
+      [z0, -1],
+      [z1, 1],
+    ]) {
+      facet(
+        k,
+        [
+          [x0, 0.14, z - e * 0.02],
+          [x1, 0.14, z - e * 0.02],
+          [x1, h - 0.12, z - e * 0.02],
+          [x0, h - 0.12, z - e * 0.02],
+        ],
+        [x0 + 1, 1, z - e],
+      );
+      for (const t of [0.2, 0.42, 0.58, 0.8]) {
+        rod(
+          paint(s.out, [0.25, 0.25, 0.26], CHROME),
+          [x0 + (x1 - x0) * t, 0.2, z + e * 0.03],
+          [x0 + (x1 - x0) * t, h - 0.2, z + e * 0.03],
+          0.022,
+          6,
+        );
+      }
+    }
+  }
 };
 
 /** Torn kerb stones, bricks and bottles thrown. */

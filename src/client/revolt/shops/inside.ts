@@ -4,7 +4,7 @@ import type { Vec3 } from '../../mesh';
 import { block, ring, swept, tube } from '../../shape/rounded';
 import { facet, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { DULL, LACQUER, LIGHT, dice, paint, scale, within } from '../kit';
+import { DULL, LACQUER, LIGHT, NOTHING, dice, paint, scale, within } from '../kit';
 import type { Dice, Rgb, Site, To } from '../kit';
 import { burnt } from '../cars/car';
 import { H } from './data';
@@ -92,6 +92,8 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
     ...(black ? paint(s.out, burnt(seed + 9)) : paint(s.out, rgb, layer)),
     to,
   });
+  /** What is too small to be told from afar. */
+  const small = s.coarse ? () => NOTHING : k;
   // A room with its lamp on is lit by nothing but its own colours.
   const lit = b.room && !black;
   const [x0, x1] = [b.a + 0.1, b.b - 0.1];
@@ -187,10 +189,10 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
     for (let x = x0 + 0.15; x < x1 - 0.1; x += d(0.1, 0.32)) {
       if (!black && d() > (dip ? 0.75 : 0.5)) {
         if (b.trade === 'radio' && d() > 0.5) {
-          screen(k, [x + 0.2, at(x), -deep + 0.2], d() > 0.55);
+          screen(small, [x + 0.2, at(x), -deep + 0.2], d() > 0.55);
           x += 0.5;
         } else if (b.trade !== 'cinema') {
-          good(k, b.trade, [x, at(x), -deep + 0.18], d);
+          good(small, b.trade, [x, at(x), -deep + 0.18], d);
         }
       }
     }
@@ -204,7 +206,7 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
   const till = k([0.13, 0.13, 0.14], LACQUER);
   block(till, [c - 0.2, 0.98, -1.1], [c + 0.2, 1.2, -0.8], 0.05);
   slab(till, [c - 0.18, 1, -0.82], [c + 0.18, 1.07, -0.58], 0.015);
-  if (b.trade === 'clothes' || b.trade === 'shoes' || b.trade === 'jewels') {
+  if (!s.coarse && (b.trade === 'clothes' || b.trade === 'shoes' || b.trade === 'jewels')) {
     mannequin(k([0.42, 0.36, 0.3]), ([x, y, z]) => [x + x0 + 0.5, y, z - 0.45], d(0, 6), false);
   }
   // What lies on the floor.
@@ -214,7 +216,7 @@ export const inside = (s: Site, it: Front, b: Bay, seed: number) => {
       continue;
     }
     const tip: To = within(to, ([x, y, z]) => [x + at[0], z + at[1] + 0.05, y + at[2]]);
-    good(rgb => ({ ...k(rgb), to: tip }), b.trade, [0, 0, 0], d);
+    good(rgb => ({ ...small(rgb), to: tip }), b.trade, [0, 0, 0], d);
   }
   if (b.trade === 'cinema') {
     // Its doors, ajar, and two frames whose pictures were torn off.

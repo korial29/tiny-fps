@@ -1,5 +1,5 @@
-// A car of the insurgent city (shared/revolt/cars.ts): its model in its paint, and what the riot did to it. At
-// `far`, its body, its glass and its wheels alone.
+// A car of the insurgent city (shared/revolt/cars.ts): its model in its paint, and what the riot did to it. From
+// afar (`level` 1) its body, its glass and its wheels alone, in few pieces; its shadow's (2) fewer still.
 import type { Car } from '../../../shared/revolt/cars';
 import { SHAPES, groundOf } from '../../../shared/revolt/cars';
 import { noise } from '../../../shared/maths/noise';
@@ -7,7 +7,7 @@ import type { Vec3 } from '../../mesh';
 import type { Ink } from '../../yard/kit';
 import { facet } from '../../yard/kit';
 import { block } from '../../shape/rounded';
-import { arches, linesOf, lower, upper } from './body';
+import { GAPS, arches, linesOf, lower, upper } from './body';
 import type { Kind, Lines } from './body';
 import { bus } from './bus';
 import {
@@ -34,6 +34,7 @@ import {
   DULL,
   LACQUER,
   LIGHT,
+  NOTHING,
   blend,
   clamp01,
   dice,
@@ -126,9 +127,10 @@ const boot = (c: Lines, k: Inks, to: To) => {
   );
 };
 
-export const car = (out: number[], it: Car, seed: number, far = false) => {
+export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) => {
+  const far = level > 0;
   if (it.model === 'bus') {
-    bus(out, it, seed, far);
+    bus(out, it, seed, level);
     return;
   }
   const d = dice(seed + 3);
@@ -164,8 +166,8 @@ export const car = (out: number[], it: Car, seed: number, far = false) => {
   const open = (z: number, s: number) =>
     ajar.some(([i, e]) => e === s && z > c.doors[i][0] && z < c.doors[i][1]);
 
-  lower(c, k.body, (z, s) => open(z, s));
-  arches(c, k.trim, k.dark);
+  lower(c, k.body, (z, s) => open(z, s), GAPS[level]);
+  arches(c, far ? NOTHING : k.trim, k.dark);
   const gone = fire || wear === 'smashed' || wear === 'side';
   const broken = (p: string) => gone && (fire || p !== 'back' || seed % 2 > 0);
   const nothing: Ink = { out: { push: () => 0 } as unknown as number[], tex: 0, w: 0 };
@@ -176,6 +178,7 @@ export const car = (out: number[], it: Car, seed: number, far = false) => {
     p => (broken(p) && !far ? of([0.1, 0.13, 0.14], LACQUER) : undefined),
     d,
     it.model === 'van',
+    level,
   );
   c.axles.forEach((a, i) => {
     for (const s of [-1, 1]) {
@@ -187,10 +190,33 @@ export const car = (out: number[], it: Car, seed: number, far = false) => {
         [s * (c.half(a) - 0.125), c.wheel - (flat ? 0.03 : 0), a],
         s,
         c.wheel,
+        level,
       );
     }
   });
   if (far) {
+    // Its lamps, when they burn: they are seen from the street's end.
+    if (level === 1 && wear === 'open') {
+      for (const s of [-1, 1]) {
+        const x = (w: number) => s * (c.half(0) - w);
+        for (const [ink, y, e] of [
+          [k.head, c.nose - 0.16, -1],
+          [k.tail, c.tail - 0.2, 1],
+        ] as const) {
+          const z = e * (c.h + 0.012);
+          facet(
+            ink,
+            [
+              [x(0.16), y - 0.06, z - e * 0.06],
+              [x(0.5), y - 0.06, z],
+              [x(0.5), y + 0.06, z],
+              [x(0.16), y + 0.06, z - e * 0.06],
+            ],
+            [0, y, 0],
+          );
+        }
+      }
+    }
     return;
   }
   ends(c, k);

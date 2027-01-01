@@ -29,9 +29,12 @@ export const ends = (c: Lines, k: Inks) => {
       // Where the plan reaches |x|, walking in from the end.
       const most = c.side(e * (c.h - 0.42), y) - 0.01;
       x = Math.sign(x) * Math.min(Math.abs(x), most);
-      let z = c.h;
-      while (z > c.h - 0.5 && c.side(e * z, y) < Math.abs(x)) {
-        z -= 0.01;
+      let [z, back] = [c.h, c.h - 0.5];
+      if (c.side(e * z, y) < Math.abs(x)) {
+        for (let i = 0; i < 16; i++) {
+          const m = (z + back) / 2;
+          [z, back] = c.side(e * m, y) < Math.abs(x) ? [m, back] : [z, m];
+        }
       }
       const roll = Math.max(0, y - (c.deck(e * (c.h - 0.16)) - 0.15));
       // Off the skin along its plan's normal: straight out on the flat, round with the corner.

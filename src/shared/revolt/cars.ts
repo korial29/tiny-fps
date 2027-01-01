@@ -63,6 +63,8 @@ export const CARS: Car[] = [
   { model: 'sedan', x: -23.3, z: 26.08, turn: 1, wear: 'open', paint: 0, kit: 'taxi' },
   { model: 'suv', x: 6.3, z: 20.96, turn: 1, wear: 'whole', paint: 1 },
   { model: 'sedan', x: 12.3, z: 20.92, turn: 1, wear: 'smashed', paint: 3 },
+  // The garrison's own, in its yard.
+  { model: 'suv', x: 13.04, z: 34.65, turn: 2, wear: 'whole', paint: 6 },
   // Under the footbridge: on its side, the south street's barricade.
   { model: 'sedan', x: -1.25, z: 18.2, turn: 3, wear: 'side', paint: 4 },
   // From the square to the western quarter's first roof.

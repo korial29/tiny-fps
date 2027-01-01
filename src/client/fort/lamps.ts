@@ -15,6 +15,7 @@ import {
   LIT,
   REACH,
   ROOM_LIGHT,
+  SMALL,
   YARD_LIGHT,
 } from './data';
 import type { LampAt } from './data';
@@ -37,7 +38,8 @@ export const createLamps = (
   lamps: readonly LampAt[] = LAMPS,
 ): ((eye: Vec3) => readonly Light[]) => {
   const all = lamps.map(l => {
-    const { range, color } = l.low ? BARE_LIGHT : l.room ? ROOM_LIGHT : YARD_LIGHT;
+    const own = l.low ? BARE_LIGHT : l.room ? ROOM_LIGHT : YARD_LIGHT;
+    const { range = own.range, color = own.color } = l;
     const light: Light = {
       kind: l.low ? LIGHT.POINT : LIGHT.SPOT,
       p: bulbOf(l),
@@ -47,7 +49,7 @@ export const createLamps = (
       color: [...color],
       shadow: false,
     };
-    return { light, full: color, far: l.room ? FAR : 1, d: 0 };
+    return { light, full: color, far: l.room || (l.range ?? Infinity) < SMALL ? FAR : 1, d: 0 };
   });
   const out: Light[] = [];
   return eye => {

@@ -36,9 +36,12 @@ export interface Site {
   out: number[];
   /** An ink of the texture `tex` in the tint `t`, at `light` (0 to 2) of its daylight. */
   of: (tex: number, t: keyof typeof TINT, light?: number, to?: To) => Ink;
+  /** What is built for afar: the same pieces at the same places, the small ones left out and the round ones in few sides. */
+  coarse?: boolean;
 }
-export const siteOf = (out: number[], pal: Vec3[]): Site => ({
+export const siteOf = (out: number[], pal: Vec3[], coarse = false): Site => ({
   out,
+  coarse,
   of: (tex, t, light = 1, to) => ({
     out,
     tex,

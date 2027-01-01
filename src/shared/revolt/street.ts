@@ -9,6 +9,8 @@ export const POSTS: readonly (readonly [number, number, number, boolean])[] = [
   [-36.6, 18.9, -Math.PI / 2, false],
   [-26.5, -8.9, Math.PI / 2, true],
   [-27, 12.4, Math.PI / 2, true],
+  [-36.6, -6.5, -Math.PI / 2, true],
+  [-28.6, 25.6, 0, true],
   [-17.2, 25.5, 0, true],
   [9.2, 25.65, 0, true],
 ];

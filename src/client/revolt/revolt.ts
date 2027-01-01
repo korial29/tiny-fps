@@ -25,11 +25,13 @@ import { TEX } from '../../shared/types';
 import { block } from '../shape/rounded';
 import { rod } from '../yard/kit';
 import { car } from './cars/car';
-import { HELD, LAMPS, STEPS } from './data';
+import { BLOCKS, HELD, LAMPS, STEPS } from './data';
 import { plain } from './drawn';
 import { fires } from './fire';
+import { glows } from './glow';
 import { LIGHT, paint, siteOf } from './kit';
 import { REVOLT_SHADER } from './shader';
+import { inBlocks, sight } from './sight';
 import { ground } from './street/ground';
 import { west } from './street/west';
 import { overhead } from './towers/overhead';
@@ -92,20 +94,25 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land: at,
     bare: (x, z) => siteOf(steps.at(x, z).bare, pal),
     near: (x, z) => siteOf(steps.at(x, z).near, pal),
+    far: (x, z) => siteOf(steps.at(x, z).far, pal, true),
     cast: (x, z) => siteOf(steps.at(x, z).cast, pal),
   });
   // By the tile: whole near the eye, its body alone from afar.
   for (const [i, c] of CARS.entries()) {
     const t = steps.at(c.x, c.z);
     car(t.near, c, i + 1);
-    car(t.rough, c, i + 1, true);
+    car(t.far, c, i + 1, 1);
+    car(t.rough, c, i + 1, 2);
     yield;
   }
+  yield;
   return {
-    land,
+    land: inBlocks(land),
+    run: BLOCKS.run,
+    sight,
     sky: [],
-    lamps: createLamps([...HELD, ...LAMPS]),
-    dressing: laySteps(steps, STEPS),
+    lamps: createLamps([...HELD, ...glows(), ...LAMPS]),
+    dressing: laySteps(steps, STEPS, sight),
     smoke: fires(),
     city,
     shader: REVOLT_SHADER,

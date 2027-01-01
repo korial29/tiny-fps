@@ -49,16 +49,28 @@ export const FAR: Box[] = [
 ];
 
 /** The garrison's front wall with its gate, and the gate's two posts. */
-export const GATE = { half: 3, z: 30 };
+/** Wide enough that the street and the leader's tower show from the start (2027-01-01). */
+export const GATE = { half: 4.2, post: 5.8, z: 30 };
 export const GARRISON: Box[] = [
   [-14, -GATE.half, 0, 4, GATE.z, 30.8],
   [GATE.half, 14, 0, 4, GATE.z, 30.8],
-  [-5, -GATE.half, 0, 5.5, 28.6, GATE.z],
-  [GATE.half, 5, 0, 5.5, 28.6, GATE.z],
+  [-GATE.post, -GATE.half, 0, 5.5, 28.6, GATE.z],
+  [GATE.half, GATE.post, 0, 5.5, 28.6, GATE.z],
   // Its huts.
   [-14, -9, 0, 2.8, 35, 41],
   [9, 14, 0, 2.8, 37, 44],
 ];
+
+/** What fills its yard, along its walls: a map table, sandbags, crates, drums, two stretchers on trestles, a generator. */
+export const CAMP = {
+  table: [8.4, 11.2, 0, 0.95, 30.8, 31.9],
+  bags: [-10.4, -7, 0, 1.05, 30.8, 31.5],
+  crates: [-14, -12.5, 0, 1.3, 33.6, 35],
+  high: [-14, -12.9, 1.3, 2.1, 33.8, 35],
+  drums: [-14, -12.2, 0, 0.92, 41, 42.2],
+  generator: [5.6, 7.8, 0, 1.25, 42.6, 44],
+  beds: [-8, -5.9, 0, 0.8, 41.9, 44],
+} satisfies Record<string, Box>;
 
 /** A solid house, its roof walked: every one of the loop but the dens, the market and the site. */
 export const HOUSES = {

@@ -26,7 +26,7 @@ const DOORS = [
   [0.2, 1.5],
 ] as const;
 
-export const bus = (out: number[], it: Car, seed: number, far: boolean) => {
+export const bus = (out: number[], it: Car, seed: number, level: 0 | 1 | 2) => {
   const { l, w, roof } = SHAPES.bus;
   const d = dice(seed);
   const to = pose([it.x, groundOf(it), it.z], (it.turn * Math.PI) / 2);
@@ -49,7 +49,7 @@ export const bus = (out: number[], it: Car, seed: number, far: boolean) => {
       for (let s = BAY / 2; s < length; s += BAY) {
         cuts.push((s - POST) / length, (s + POST) / length);
       }
-      for (let s = 0; s < length; s += 0.18) {
+      for (let s = 0; s < length; s += [0.18, 0.5, 2][level]) {
         cuts.push(s / length);
       }
     } else if (length > 1) {
@@ -136,7 +136,7 @@ export const bus = (out: number[], it: Car, seed: number, far: boolean) => {
   );
   for (const z of AXLES) {
     for (const s of [-1, 1]) {
-      wheel(of(RUBBER), chrome, dark, [s * (a - 0.16), WHEEL, z], s, WHEEL);
+      wheel(of(RUBBER), chrome, dark, [s * (a - 0.16), WHEEL, z], s, WHEEL, level);
       const n = 12;
       sheet(
         dark,
@@ -167,7 +167,7 @@ export const bus = (out: number[], it: Car, seed: number, far: boolean) => {
       );
     }
   }
-  if (far) {
+  if (level) {
     return;
   }
   // On its roof: seams between the sheets, two hatches, a fleet number's stripe and soot, all flat underfoot.

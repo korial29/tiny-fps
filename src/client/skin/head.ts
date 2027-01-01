@@ -200,6 +200,17 @@ export const jaw = (aq: number) => [
     // Behind the ear the head goes on into the neck with no line (the user, 2026-11-14).
     0.034 * step(1.65, 2.3, aq),
 ];
+/**
+ * How much of the surface at height `y`, `aq` radians from the front, is the face's and not the neck's, and the heights
+ * the blend runs between. Under the chin it runs mostly down the throat: the chin's bottom rounds off and the line under
+ * it slopes to the neck, not a shelf over it.
+ */
+export const jawed = (aq: number, y: number) => {
+  const [line, soft] = jaw(aq);
+  const f = clamp(1.2 - aq);
+  const [low, high] = [line - soft * (1 + 1.6 * f), line + soft * (1 - 0.2 * f)];
+  return { low, high, w: step(low, high, y) };
+};
 export const DOME = SKULL[SKULL.length - 1][0];
 
 /** [half width, front depth, back depth, centre z] at height y: a smooth curve through SKULL, a dome above it. */

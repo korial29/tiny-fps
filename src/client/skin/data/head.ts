@@ -52,6 +52,18 @@ export const OCCIPUT = [1.7, 0.104];
 /** The neck's section under the jaw (half width, front and back depth), the trunk's last ring's. */
 export const NECK = [0.068, 0.066, 0.066];
 
+/**
+ * Where the neck takes the turn of the head (shape/neck.ts): from `foot` metres up, the trunk's last ring but one,
+ * at `from` along its chain (2 the chest, 3 the neck, 4 the head), to `face` of the face's share at the jaw's line.
+ * `out`: how far the jaw stands out over the neck, at its angle and, more, at the chin.
+ * `back`: past this angle from the front the line is followed that much slower round to the nape, or the neck's skin
+ * close behind the jaw's angle folded under it.
+ */
+export const THROAT = {
+  ...{ foot: 1.532, from: 2.25, face: 0.94 },
+  ...{ out: [0.008, 0.025], back: [1.3, 0.35] },
+};
+
 /** The crown of the man's head at rest, metres. */
 export const TOP = 1.803;
 

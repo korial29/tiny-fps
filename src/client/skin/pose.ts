@@ -33,6 +33,7 @@ import {
   clamp,
 } from './head';
 import { LOFTS_ROUND, SWING_L, SWING_R } from './lofts';
+import { hung } from './shape/neck';
 import { soft } from './shape/relax';
 import { graft } from '../xeno/graft';
 import { TUBE_BLUE } from '../xeno/data/common';
@@ -225,7 +226,8 @@ function* generate(
   }
   // On its skeleton (skeletonOf()): the xeno's its own, whatever its build.
   const k = skeletonOf(build, xeno);
-  return k ? yield* retarget(n.value, k) : n.value;
+  const s = k ? yield* retarget(n.value, k) : n.value;
+  return xeno ? s : hung(s, +(build == BUILD.FEMALE));
 }
 
 export const skins: Skin[] = [];

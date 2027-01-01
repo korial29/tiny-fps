@@ -26,6 +26,15 @@ export default {
     [`ground-${f}`]: cam(f, 1, 805, [-0.35, 1.6, 2.7], [1.35, 1.1, 1.0], 58, 1),
     [`film-${f}`]: cam(f, 1, 1, [-0.35, 1.6, 2.7], [1.35, 1.2, 1.0], 62, 1),
     [`port-${f}`]: cam(f, 0, 130, [0.35, 1.6, 2.7], [-1.35, 1.2, 1.0], 55, 1),
+    // His face close, from a rider's place before him, from his other side and from under his chin; a second number the
+    // tick, his head turned another way at each (2027-01-01: the jaw and the neck under a twist). `facefilm-` from the first second.
+    ...Object.fromEntries(
+      [130, 250, 330, 426, 540, 665].flatMap(t => [
+        [`face${t}-${f}`, cam(f, 1, t, [0.72, 1.72, 2.1], [1.42, 1.62, 1.0], 24, 1)],
+        [`jaw${t}-${f}`, cam(f, 1, t, [0.55, 1.5, 0.75], [1.42, 1.6, 1.0], 30, 1)],
+      ]),
+    ),
+    [`facefilm-${f}`]: cam(f, 1, 1, [0.72, 1.72, 2.1], [1.42, 1.62, 1.0], 24, 1),
     [`deck-${f}`]: cam(f, 1, 1, [-0.8, RIFLE, 4.1], [0.5, 1.55, 0], 62, 2),
   })),
   defaults: FACTIONS.map(f => `seat-${f}`),

@@ -52,6 +52,19 @@ for (const hair of [0, 1, 2, 3]) {
   cams[`cutfar${hair}`] = { orbit: { ...HEAD.orbit, away: 14, fov: 3.5 }, rank: 1, hair };
   cams[`cuthead${hair}`] = { ...HEAD, rank: 2, hair };
 }
+// The jaw and the neck close, a head turned by the pins lookl, lookr, looklup... (demo/shots-pins.ts, 2027-01-01): from
+// ahead and from his left, the man bald, the woman, the man helmeted, and the ninja in his mask.
+const JAW = { away: 1.3, fov: 20, eye: 1.5, at: 1.58 };
+for (const [name, deg] of [
+  ['jaw', 10],
+  ['jawside', 65],
+]) {
+  const orbit = { orbit: { ...JAW, deg } };
+  cams[`${name}1`] = { ...orbit, rank: 1, hair: 0 };
+  cams[`f${name}1`] = { ...orbit, rank: 1, as: WOMAN };
+  cams[`${name}2`] = { ...orbit, rank: 2 };
+  cams[`n${name}1`] = { ...orbit, rank: 1, as: { role: 'ninja', body: 0 } };
+}
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 // Her fists' wrists close, in the uniform and in armour, as model.mjs's wristr (2026-12-30).

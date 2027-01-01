@@ -7,12 +7,11 @@ import {
   CROWN,
   fem,
   NECK,
-  jaw,
+  jawed,
   section,
   nape,
   hairline,
   bell,
-  step,
   face,
   tint,
   sgn,
@@ -109,11 +108,7 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         const n = [x / rx ** 2, z / rz ** 2];
         const aq = Math.acos(cs);
         const k = face(x, y, aq, fine) / Math.hypot(n[0], n[1]);
-        const [line, soft] = jaw(aq);
-        // Under the chin the blend runs mostly down the throat: the chin's bottom rounds off and
-        // the line under it slopes to the neck, not a shelf over it.
-        const f = clamp(1.2 - aq);
-        const w = step(line - soft * (1 + 1.6 * f), line + soft * (1 - 0.2 * f), y);
+        const { w } = jawed(aq, y);
         // The neck narrows a little up to the jaw, so the jaw's angle stands out of it; hers more.
         const nk =
           1 - (0.06 + 0.06 * fem) * clamp((y - NECK_Y) / 0.02) * clamp(0.5 + 0.4 * fem + cs);

@@ -120,6 +120,31 @@ land taken less than `UPRISING_TURNS` ago until it rises.
 - Stars (`src/client/profile/stars.ts`): the win, half the time, no life lost.
 - Briefing: the rising's picture and the advisors' recorded words, which name no mode.
 
+## The city in deathmatch and survival
+
+Offered in these two modes alone (the user, 2027-01-01: "can we add it to the maps available in the deathmatch, CTF
+and survival modes?"): `SOME_MODES` in `src/shared/mode.ts` says so to the menus, to a server's `MAP` and to a
+room's map pick. `MAPS` leaves the city out, so neither the rotation nor the conquest's draws meet it. Capture the
+flag waits for the user's answer on sides that are not mirrored.
+
+`src/shared/revolt/arena.ts` is the uprising's `WorldDef` to the last brush without `revolt`: no relay, no lives, no
+leader. The hall stands open, and `WorldDef.masts` draws the three masts as scenery.
+
+- **Racks.** Six a side. Red's: the avenue's south end, the shop, the relay's street, the west roofs, the plaza.
+  Blue's: the garrison, the hall, the site's two floors, the market and its roofs. Both sides' racks serve everybody.
+- **Pick-ups.** 12 packs, 13 ammo, 5 cells, 3 vests, the double damage over the market's nave, the super armour
+  over the west.
+- **Deathmatch.** 37 spawns on the ground and the roofs of every quarter, beside those the mode draws from the
+  bots' mesh.
+- **Survival.** The players start at the avenue's south end: of eleven places tried with bots alone, it is where
+  they last longest. The waves come in from every side, 20 m off at least.
+- **No safe top.** A man can get up on lamps, signs, drums and rails that the xenos' mesh leaves out. `WorldDef.perches`
+  (`revolt/perches.ts`) gives the xeno alone a leap to each, checked against the physics, and survival's xenos
+  claw in the air at a man up there (`Bot.swipe()`).
+
+The title page's card has no picture yet: it wants `demo/maps/revolt.png`, 720 by 405 in pixel art as the others
+(camera `card` of the `revolt` target), and its `alt`.
+
 ## Code
 
 - Rules: `src/shared/uprising/` (`data.ts` the numbers, `match.ts` the lives and what each rebel

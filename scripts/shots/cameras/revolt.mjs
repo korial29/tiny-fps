@@ -24,6 +24,8 @@ const revolt = {
     // From straight above, for the plan.
     plan: { eye: [0, 104, 0.01], at: [0, 0, 0], fov: 55 },
     over: free([-34, 52, 66], [0, 0, -2], 62),
+    // The demo's map card (720x405, --pixel): the avenue from the footbridge, its shops, its wrecks and the west mast.
+    card: free([-29.5, 7.4, 17.5], [-35, 3.4, -6], 70),
     // What the player sees as he leaves the garrison.
     gate: free([0, 1.6, 29.6], [0, 6.5, 0], 90),
     // Each quarter as he comes to it by the street.

@@ -1,4 +1,5 @@
 // The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
+import type { Downed } from '../src/client/pose/report/downed';
 import type { Lock } from './shots-lock';
 import type { GameMode } from '../src/shared/mode';
 import type { Duel } from '../src/shared/caves/chief/state';
@@ -316,6 +317,8 @@ export type Config = {
    * whether it is one of the Hunter's blades.
    */
   glory?: {
+    /** The foe is this boss, broken, who lives through it (pose/report/downed.ts). */
+    boss?: Downed;
     move?: string;
     role?: string;
     /** Metres across and ahead the foe runs from the lock's start to where he is stopped. */

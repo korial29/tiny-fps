@@ -14,6 +14,8 @@ import { wrap } from '../xeno/feast/helpers';
 import { KILL, LED, LOOSE, NECK, SEEN } from './data';
 import { blended, figure, spot, way } from './figure';
 import type { Stage } from './figure';
+import { nearer, standIn } from './boss/marks';
+import type { Marks } from './boss/marks';
 import { wield } from './hilt';
 import { holding } from './grip';
 import { armed } from './moves';
@@ -63,6 +65,8 @@ interface Kill {
   leaves: number;
   /** Let go of before the kill: ticks since. */
   cut?: number;
+  /** What the view follows of a boss (Move.boss), off the stage: a little late on him. */
+  sees?: Vec3;
 }
 
 export interface Glory {
@@ -103,6 +107,8 @@ export const createGlory = (
   hunter: (id: number) => boolean = () => false,
   room: Room = () => 1,
   sabre: (p: PlayerState) => boolean = () => false,
+  /** Where a boss is struck, as he was last drawn (boss/marks.ts). */
+  marks: (id: number) => Marks | undefined = () => undefined,
 ): Glory => {
   let k: Kill | undefined;
   /** The bodies of the kills before it, which lie as they fell until they are gone. */
@@ -136,6 +142,10 @@ export const createGlory = (
   /** The foe's joints, and how much larger than a man's he is drawn, as far as the move follows him (Move.follow). */
   const his = (): { pos: Vec3[]; rot: Pose['rot']; size: number; off?: Vec3; skull: Vec3 } => {
     const { move, g, e } = k!;
+    if (move.boss) {
+      const { pos, rot } = marks(k!.foe) ?? standIn(g);
+      return { pos, rot, size: 1, skull: pos[J.HEAD] };
+    }
     const base = { ...bones, at: g.o, yaw: g.yaw + Math.PI };
     const pose = foeAt(base, k!);
     const s = solve(pose);
@@ -199,6 +209,19 @@ export const createGlory = (
       : from;
   };
 
+  /** How far the view is turned to a boss from the eye `from` [yaw to the left of the way to him, pitch up], radians (Move.boss). */
+  const watching = (from: Vec3): [number, number] => {
+    const { move, sees, g, e } = k!;
+    if (!move.boss || !sees) {
+      return [0, 0];
+    }
+    const [x, y, z] = sub(add(g.o, sees), from);
+    const [c, n] = [Math.cos(g.yaw), Math.sin(g.yaw)];
+    const [across, ahead] = [c * x - n * z, -n * x - c * z];
+    const [by] = at(move.boss.watch, e);
+    return [by * Math.atan2(-across, ahead), by * Math.atan2(y, Math.hypot(across, ahead))];
+  };
+
   return {
     frame(me, others, dt) {
       now = me;
@@ -206,7 +229,9 @@ export const createGlory = (
       const move = me && foe && !me.down ? moveOf(me, foe, hunter(me.id), sabre(me)) : undefined;
       const down = (id: number) => !!others.find(q => q.id === id)?.down;
       const drop = (l: Kill) => {
-        given.push(l.foe);
+        if (!l.move.boss) {
+          given.push(l.foe);
+        }
         return false;
       };
       if (me && foe && move) {
@@ -216,7 +241,7 @@ export const createGlory = (
             lying.push(k);
           }
           const fate = fateOf(me.id, foe.id, me.hits);
-          const g = stageOn(me, foe);
+          const g = stageOn(me, nearer(me, foe));
           k = {
             move,
             foe: foe.id,
@@ -231,7 +256,7 @@ export const createGlory = (
         } else {
           // The snapshots bring every second tick: smoothed, as the others' executions are.
           k.e = Math.abs(k.e - e) > 6 ? e : Math.min(Math.max(k.e + dt * TICK_HZ, e - 1), e + 1);
-          const g = stageOn(me, foe, k.g);
+          const g = stageOn(me, nearer(me, foe), k.g);
           if (g !== k.g) {
             [k.g, k.room] = [g, thrown(k.move, g, room)];
           }
@@ -265,6 +290,12 @@ export const createGlory = (
         // Let go of, or put down himself: the foe has his own body back at once.
         k.cut = (k.cut ?? 0) + dt * TICK_HZ;
         k = k.cut > LED.CUT ? (drop(k), undefined) : k;
+      }
+      if (k?.move.boss) {
+        const [, up] = at(k.move.boss.watch, k.e);
+        const { pos } = his();
+        const to = sub(mix(pos[J.CHEST], pos[J.HEAD], up), k.g.o);
+        k.sees = k.sees ? mix(k.sees, to, 1 - Math.exp(-dt * LED.WATCH)) : to;
       }
       // A body lies as it fell until it is gone, or up again elsewhere.
       lying = lying.filter(l => {
@@ -312,12 +343,13 @@ export const createGlory = (
       const [y, p, r] = at(move.view.look, e).map(
         (a, i) => a + LOOSE.look * drift(e, fate, 63 + i) + taller * (move.taller?.look?.[i] ?? 0),
       );
+      const [ry, rp] = watching(eye(mine()));
       const lens = at(move.view.lens, e)[0] + taller * (move.taller?.lens ?? 0);
-      const to = g.yaw + (y + ky) * D;
+      const to = g.yaw + (y + ky) * D + ry;
       return {
         at: mix(own.at, eye(mine()), w),
         yaw: own.yaw + wrap(to - own.yaw) * w,
-        pitch: own.pitch + ((p + kp) * D - own.pitch) * w,
+        pitch: own.pitch + ((p + kp) * D + rp - own.pitch) * w,
         roll: own.roll + ((r + kr) * D - own.roll) * w,
         fov: own.fov + (lens + kf - own.fov) * w,
       };
@@ -386,6 +418,10 @@ export const createGlory = (
       const out: ReturnType<Glory['pins']> = given.map(id => [id]);
       given = [];
       for (const l of k ? [...lying, k] : lying) {
+        if (l.move.boss) {
+          // His body is his own act's.
+          continue;
+        }
         out.push([
           l.foe,
           (own, drawn, thick = 0) => {

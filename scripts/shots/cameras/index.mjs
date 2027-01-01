@@ -30,6 +30,7 @@ import {
   gloryTempleXeno,
   glorySkewer,
   glorySabres,
+  gloryBosses,
   glorySkewerMarine,
   glorySkewerNinja,
   glorySkewerHunter,
@@ -234,6 +235,7 @@ export const TARGETS = {
   'gladius-astro': gladiusAstro,
   ...saberLocks,
   ...glorySabres,
+  ...gloryBosses,
   'halberd-two': halberdTwo,
   'chief-halberd': chiefHalberd,
   // The boss of the Krigare capital (src/client/jarl/).

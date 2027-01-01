@@ -268,6 +268,7 @@ export const play = (
     ctl,
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
+    struck: id => rd?.struck(id),
     look,
     guest: call?.look ?? call?.pilot?.look,
     tread: (...foot) => {

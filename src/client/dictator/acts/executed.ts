@@ -1,6 +1,6 @@
 // The execution as its victim, before his last bar: struck twice on his knees, he survives it.
 import { EXEC } from '../../../shared/constants/health';
-import { EXECUTE, PUMMEL } from '../../xeno/feast/constants';
+import { BLOWS } from '../../boss/beats';
 import { mixed, plus } from './body';
 import type { Body } from './body';
 import { reeling, spent } from './broken';
@@ -11,7 +11,8 @@ import type { Moment } from './moment';
 /** The execution's victim, on his knees already: he looks up at his killer, takes the first blow, folds on it, is left reeling for the last. */
 export const executed = ({ e, blade, fist }: Moment): Body => {
   const t = e / 60;
-  const [home, held] = [EXECUTE.KNEEL[0] / 60, (fist ? PUMMEL.GUT[3] : EXECUTE.RAISE[0]) / 60];
+  // His killer's blows (glory/boss/), on the same beats.
+  const [home, held] = [BLOWS.HOME / 60, BLOWS.OUT[0] / 60];
   const end = EXEC.TICKS / 60;
   const see = eased(t, [0.05, home - 0.06], 0, 3);
   // In: thrown back by it, folded over it, then left to drop as it goes out.
@@ -21,7 +22,7 @@ export const executed = ({ e, blade, fist }: Moment): Body => {
   // His head up to the last blow: dragged up by the fists' hand, by himself under the blade.
   const lift = eased(
     t,
-    fist ? [PUMMEL.GRAB[0] / 60, PUMMEL.GRAB[1] / 60 + 0.05] : [end - 0.5, end - 0.14],
+    fist ? [BLOWS.GRAB[0] / 60, BLOWS.GRAB[1] / 60 + 0.05] : [end - 0.5, end - 0.14],
     0,
     3,
   );
@@ -32,9 +33,9 @@ export const executed = ({ e, blade, fist }: Moment): Body => {
     return u <= 0 ? 0 : Math.min(1, u / 0.07) * (1 - eased(t, [held, held + 0.34], late));
   };
   const jerk = knock(t, held + 0.04, 0.4) * (fist ? 0.3 : 1);
-  // The katana's first cut goes across him, to his right: his front thrown round with it, his head
-  // whipped after, then he hunches over his wound.
-  const cut = fist ? 0 : 1;
+  // The blade is run into him, his front thrown a little round with it, his head whipped after, then he
+  // hunches over his wound.
+  const cut = fist ? 0 : 0.35;
   const whip = (late: number) => cut * bump(t, home + late - 0.02, home + late + 0.3);
   const round = (late: number) => cut * F(late);
   // Held by the fists' hand he is drawn up to it, not thrown back out of it.

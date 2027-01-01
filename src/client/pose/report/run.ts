@@ -262,7 +262,7 @@ export const replay = (
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
       : m.glory
-        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana)
+        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana, m.on)
         : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
     const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;
@@ -362,6 +362,10 @@ export const replay = (
     }
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
+    if (m.on && killer) {
+      // As the renderer keeps it: where his killer's move finds him.
+      kr.s = killer.s;
+    }
     visit({ i, p, r, s, role, table, bout, killer });
   }
   castKin([]);

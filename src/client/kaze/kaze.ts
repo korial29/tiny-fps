@@ -1,6 +1,7 @@
 // Kazehime's chunk (kit.ts): her model, her joints and the points on them, her shrines and her blades.
 import { bladeOf, drawKaze, drawShrine, kazeSteps, placeBlade, placeShrine } from './draw';
 import { goddessOn } from './acts/deed';
+import { PLACES } from './data/places';
 import { fallen, hinged, pointOf, solveKaze, standing } from './pose';
 
 export const kaze = {
@@ -23,5 +24,7 @@ export const kaze = {
   solve: solveKaze,
   hinged,
   point: pointOf,
+  /** Where an execution strikes and holds (glory/boss/marks.ts). */
+  places: PLACES,
 };
 export type Kaze = typeof kaze;

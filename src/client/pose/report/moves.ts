@@ -26,6 +26,8 @@ import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
 import { DRAFT } from '../../../shared/boss/kaze/data';
 import { yard } from './yard';
+import { DOWNED } from './downed';
+import type { Downed } from './downed';
 import { JARL_MOVES } from './jarl';
 import type { JarlPlay } from './jarl';
 import { DREAD_MOVES } from './dread';
@@ -93,6 +95,8 @@ export interface Move {
   /** Done with a Hunter's blades or with the katana, whoever of the two is watched. */
   blades?: boolean;
   katana?: boolean;
+  /** The foe is this boss, broken, who lives through it (downed.ts). */
+  on?: Downed;
   /** What a scene lays over his pose at the tick `k` (Runner.pin; caves/cast/). */
   pin?: (k: number) => Runner['pin'];
   /** Another beside him that has hold of him, by the tick: a crawler on his head (cast.ts). */
@@ -354,6 +358,21 @@ export const MOVES: Record<string, Move> = {
     ...{ ...STANDS, secs: 2.75, glory: 'killer', act: 'trophy' },
     ...{ blades: true, once: true },
   },
+  // A boss's execution by its killer's arm (glory/boss/): smitejarl, felljarl, rakejarl...
+  ...Object.fromEntries(
+    DOWNED.flatMap(on =>
+      (
+        [
+          ['smite', {}],
+          ['fell', { katana: true }],
+          ['rake', { blades: true }],
+        ] as const
+      ).map(([act, arm]): [string, Move] => [
+        `${act}${on}`,
+        { ...STANDS, secs: 2.9, glory: 'killer', act, on, ...arm, once: true },
+      ]),
+    ),
+  ),
   stompkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'stomp', once: true },
   stompfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'stomp', once: true },
   crushkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'crush', once: true },
@@ -842,6 +861,13 @@ export const ONLY: Record<string, string[]> = {
   cutparried: [],
   cutchain: [],
   cutchainfast: [],
+  ...Object.fromEntries(
+    DOWNED.flatMap(on => [
+      [`smite${on}`, ['marine', 'ninja', 'astronaut', 'hunter']],
+      [`fell${on}`, ['marine', 'ninja']],
+      [`rake${on}`, ['hunter']],
+    ]),
+  ),
   glorykill: ['marine', 'ninja', 'astronaut', 'hunter'],
   templekill: ['hunter'],
   twistkill: ['marine', 'ninja', 'astronaut', 'hunter'],

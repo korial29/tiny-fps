@@ -11,7 +11,8 @@ import type { Laid } from '../../../body/types';
 import { blended } from '../../../glory/figure';
 import type { View } from '../../../glory/glory';
 import type { Stage } from '../../../glory/figure';
-import { mortal, spurt } from '../../../glory/played';
+import { isBoss } from '../../../glory/boss/marks';
+import { spurt } from '../../../glory/played';
 import { stageOn } from '../../../glory/stage';
 import { at as keyed } from '../../../glory/track';
 import { kit } from '../../../classes/kit';
@@ -93,7 +94,7 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         !me.wield &&
         roleOf(me.id) === ROLE.XENO &&
         !crawled(me) &&
-        others.find(q => q.id === me.foe && mortal(q) && roleOf(q.id) !== ROLE.XENO);
+        others.find(q => q.id === me.foe && !isBoss(q) && !q.shrine && roleOf(q.id) !== ROLE.XENO);
       if (on) {
         if (!lock || on.id !== foe) {
           if (dropped) {

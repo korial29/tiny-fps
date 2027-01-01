@@ -280,6 +280,7 @@ export const animate = (
         world && glory.roomIn?.(world),
         id => glory.helmOf?.(looks?.get(id), !!world?.def.helmets) ?? 0,
         q => sabred(q, looks?.get(q.id)?.role),
+        id => glory.marksOf?.(book.get(id)),
       );
       r.helm = r.glory && glory.helmOf?.(r.look, !!world?.def.helmets);
       const wielding = glory.wielding?.(r.glory);

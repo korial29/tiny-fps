@@ -1,5 +1,6 @@
 import type { MarkBudget } from '../details/data';
 import type { Fauna, FaunaBudget } from '../fauna/types';
+import type { Marks as Struck } from '../glory/boss/marks';
 import type { Marks } from '../marks/types';
 import type { RainBudget } from '../weather/types';
 import type { Own } from './late/wardrobe';
@@ -163,6 +164,8 @@ export interface Renderer {
   head(id: number): Vec3 | undefined;
   /** The middle of the same body, between its head, its pelvis and its feet, standing or lying. */
   middle(id: number): Vec3 | undefined;
+  /** Where the boss of that id is struck and held, as he was last drawn (glory/boss/marks.ts); undefined for anyone else. */
+  struck(id: number): Struck | undefined;
   /** The runners of the players `ids` grin for a moment: their team has captured. */
   cheer(ids: number[]): void;
   /** The katana of player `id` struck a ball back, or his guard met a cut (`met`), seen `late` s before he is drawn there. */

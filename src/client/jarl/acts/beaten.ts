@@ -4,7 +4,6 @@
 import { KNEEL, RISE } from '../../../shared/boss/acts';
 import { EXEC } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXECUTE, PUMMEL } from '../../xeno/feast/constants';
 import { mixed, plus } from '../../dictator/acts/body';
 import { reeling } from '../../dictator/acts/broken';
 import { bump, drift, eased, falling, knock } from '../../dictator/acts/life';
@@ -28,6 +27,7 @@ import {
 } from './beaten-stances';
 import { RISING } from './data';
 import { HOWLING } from './rage-stances';
+import { BLOWS } from '../../boss/beats';
 import { into } from '../../boss/clock';
 import { course, strained, unknelt, winded } from './moment';
 import type { Scene } from './moment';
@@ -181,30 +181,34 @@ export const broken: Scene = ({ t, T, stand, arms }) => {
 /** The execution: struck where he kneels, folded over it, his head brought up for the last blow. */
 export const executed: Scene = ({ e, T, arms, fist }) => {
   const t = e / TICK_HZ;
-  const [home, held] = [EXECUTE.KNEEL[0], fist ? PUMMEL.GUT[3] : EXECUTE.RAISE[0]].map(
-    k => k / TICK_HZ,
-  );
+  // His killer's blows (glory/boss/), on the same beats.
+  const [home, held] = [BLOWS.HOME, BLOWS.OUT[0]].map(k => k / TICK_HZ);
   const end = EXEC.TICKS / TICK_HZ;
   const see = eased(t, [0.04, home - 0.05], 0, 3);
+  // Over a fist less than over a blade: his horned head stays clear of his killer's.
+  const fold = fist ? 0.62 : 1;
   const F = (late: number) => {
     const u = t - home - late;
-    return u <= 0 ? 0 : Math.min(1, u / 0.07) * (1 - eased(t, [held, held + 0.36], late));
+    return u <= 0 ? 0 : fold * Math.min(1, u / 0.07) * (1 - eased(t, [held, held + 0.36], late));
   };
   const after = eased(t, [held, held + 0.22]);
   const lift = eased(
     t,
-    fist ? [PUMMEL.GRAB[0] / TICK_HZ, PUMMEL.GRAB[1] / TICK_HZ + 0.05] : [end - 0.52, end - 0.12],
+    fist ? [BLOWS.GRAB[0] / TICK_HZ, BLOWS.GRAB[1] / TICK_HZ + 0.05] : [end - 0.52, end - 0.12],
     0,
     3,
   );
-  const way = fist ? 0 : 1;
+  // The blade is run into him: it throws him back more than round.
+  const way = fist ? 0 : 0.35;
+  // The fists' hand hauls him down to it; under the blade he looks up by himself.
+  const [hauled, looks] = fist ? [lift, 0] : [0, lift];
   const whip = (late: number) => way * bump(t, home + late - 0.02, home + late + 0.32);
   const b = plus(sunk(arms), {
     hips: [0.02 * F(0), 0, 0.05 * F(0)],
-    pelvis: [-0.04 * see + 0.16 * F(0), -0.06 * way * F(0), -0.04 * way * F(0)],
-    spine: [-0.1 * see + 0.22 * F(0.02) - 0.1 * whip(0) - 0.12 * lift, -0.14 * way * F(0.02), 0],
+    pelvis: [-0.04 * see + 0.16 * F(0) + 0.06 * hauled, -0.06 * way * F(0), -0.04 * way * F(0)],
+    spine: [-0.1 * see + 0.22 * F(0.02) - 0.1 * whip(0) - 0.12 * looks + 0.05 * hauled, -0.14 * way * F(0.02), 0],
     chest: [
-      -0.12 * see + 0.26 * F(0.04) - 0.14 * whip(0.02) - 0.16 * lift,
+      -0.12 * see + 0.26 * F(0.04) - 0.14 * whip(0.02) - 0.16 * looks + 0.06 * hauled,
       -0.24 * way * F(0.03),
       -0.1 * whip(0.03),
     ],

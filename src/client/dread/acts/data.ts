@@ -127,7 +127,8 @@ export const TORN = {
   cast: [
     [2.6, 3.4, 3.1],
     [-3.1, 2.6, 2.3],
-    [0.5, 1.8, 3.9],
+    // Wide of who tore it off, not through his eyes.
+    [3.1, 1.5, 2.9],
   ],
   spin: 5,
   ...{ lies: 14, thick: 0.09 },

@@ -60,7 +60,7 @@ describe('a body down on the floor (footing())', () => {
         book,
         [
           { ...killer, lock, foe: 2, exec: EXEC.KILLER },
-          // As a boss is still executed: a man is run through (glory/skewer/).
+          // No glory kill's move played (glory/played.ts skips a shrine), as before their chunk is in: he kneels and tips over.
           state(2, { z: -1, yaw: Math.PI, lock, foe: 1, exec: EXEC.VICTIM, shrine: true }),
         ],
         1 / 60,
@@ -91,6 +91,7 @@ describe('a body down on the floor (footing())', () => {
       );
       low = Math.min(low, lowest(book.get(2)!));
     }
-    expect(low).toBeGreaterThan(-0.025);
+    // 2.8 cm since he falls from where he knelt, no longer pushed off by the old cut of the katana.
+    expect(low).toBeGreaterThan(-0.03);
   });
 });

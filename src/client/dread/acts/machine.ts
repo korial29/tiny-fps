@@ -1,4 +1,5 @@
 // What the Dreadnought keeps from a frame to the next (deed.ts moves it on).
+import type { Gaze } from '../../boss/gaze';
 import type { DreadPose } from '../pose';
 import type { DreadLook } from '../state';
 import type { Walk } from './gait';
@@ -42,4 +43,6 @@ export interface Machine {
   raised: boolean;
   pose: DreadPose;
   look: DreadLook;
+  /** Whom it follows as the guards fight (boss/gaze.ts). */
+  gaze: Gaze;
 }

@@ -149,7 +149,7 @@ export const COAST = 0.06;
 
 /** RISE, seconds into it: thrown down first after an execution (`floored`), then gathered, the axe up, broken, torn apart, his hand on the mask, off, his arms wide as the wave leaves him (RISE_SHOCK). */
 export const RISING = {
-  floored: 0.3,
+  floored: 0.46,
   gathered: 0.38,
   heaved: 0.76,
   snapped: SNAPPED,
@@ -171,6 +171,46 @@ export const SHED = {
 };
 /** The red held up (held.ts): his neck from the middle of the fist, back and up; how far up the arm that holds him his hands are, right and left, metres. */
 export const HELD = { behind: 0.05, under: 0.02, on: [0.1, 0.23] };
+
+/**
+ * Before he fights (command.ts). `back`: how far he is turned from red at the start of his cinematic, radians to his left;
+ * `stops`: his right and his left foot's ways down as he comes round, `step` seconds a step, `lift` metres up. The order,
+ * on its own clock: wound, sent, his arm lowered. His watch: a way of standing held about `every` seconds, left in `turn`;
+ * his axe on its way between two, clear of his knees and his head.
+ */
+export const COMMAND = {
+  back: -3.04,
+  stops: [[-1.5], [-2.15, -0.72]],
+  step: 0.42,
+  lift: 0.13,
+  ...{ wound: 0.42, sent: 0.6, lowers: [1.2, 2.3] },
+  ...{ every: 11.5, turn: 2.1 },
+  swings: {
+    ...HUNTING,
+    hips: [0.03, 1.28, 0.02],
+    ...both(
+      arm([0.72, 1.5, -0.45], [1, -0.5, 0.4], [-0.2, 0.9, -0.2]),
+      arm([-0.56, 1.45, -0.46], [-1, -0.5, 0.4], [0.5, 0.5, -0.6]),
+    ),
+    axe: [1, 0.2, 0.9, -0.4, 0.4, -0.5, -0.8, 0],
+    grip: [0, 0.6, 0.05],
+  } as Stance,
+};
+
+/**
+ * His axe from one side of him to the other goes round ahead of his head, never through it (the user, 2027-01-01): how far
+ * ahead of the straight way its head's direction bends and his right fist goes at the middle of it, metres; up off his
+ * knee, out of his stun, into both hands and out of them in his cinematic. `heaved`: his two fists, as he heaves it over
+ * him to break it, and on their way down. `walks`: as he walks, off his dreadlocks.
+ */
+export const ROUND = {
+  kneel: [1.1, 0.12],
+  stun: [1.1, 0.12],
+  takes: [1, 0.1],
+  winds: [1.1, 0.12],
+  heaved: [0.44, 0.17],
+  walks: [0.16, 0.08],
+};
 
 /** Dead: when the leg on top begins to fall over the other and how long it takes, seconds; how far ahead and across, radians. */
 export const SPRAWL = { from: 0.45, takes: 0.7, ahead: 0.36, across: 0.82 };

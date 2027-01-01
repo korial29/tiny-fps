@@ -413,8 +413,8 @@ export class Ctf {
       !!this.vip?.done(this.rules.scoreLimit) ||
       !!this.assault?.done ||
       scores.some(s => s >= this.rules.scoreLimit) ||
-      // The caves have no clock.
-      (!this.caves && --this.clock <= 0)
+      // The caves have no clock; a boss's stands while his guards fight (boss/wave.ts).
+      (!this.caves && !this.boss?.holds() && --this.clock <= 0)
     ) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;

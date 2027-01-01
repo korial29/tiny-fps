@@ -10,13 +10,19 @@ import * as hands from '../../src/client/soldier/disarm';
 import type { Vec3 } from '../shots-types';
 import { ROLE } from '../../src/shared/kit';
 import { createGlory } from '../shots-glory';
+import { marked, onBoss, sparks } from '../shots-downed';
 import { cfg, foeRole, role0, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
 import { feastFrame, feastStaged, feasting, resetFeast } from './feast';
 
 /** Seconds from the reset to the lock: he stands before his foe, his gun in hand. */
-export const BEFORE = 0.25;
+export const BEFORE = cfg.glory?.boss ? 1.8 : 0.25;
+/** The boss it is done on (cfg.glory.boss), told his acts as a room tells them. */
+const boss = cfg.glory?.boss;
+const girth = boss ? onBoss.girthOf(boss) : 0;
+let acts: ((e: number) => void) | undefined;
+const near = (cfg.glory?.katana || (boss && cfg.glory?.blades) ? EXEC.REACH : EXEC.FIST) + girth;
 
 /** A tree from before the first-person kills has none: its fighters stand as the lock has them. */
 const create = createGlory();
@@ -24,7 +30,6 @@ const create = createGlory();
 const blades = !!cfg.glory?.blades;
 /** Or of the katana, which the host stops him farther off with. */
 const katana = !!cfg.glory?.katana;
-const near = katana ? EXEC.REACH : EXEC.FIST;
 /** A marine's is his sabre (src/client/gladius/). */
 const sabre = katana && (role0 === ROLE.MARINE || role0 === ROLE.ASTRONAUT);
 const make = () =>
@@ -32,6 +37,7 @@ const make = () =>
     id => blades && id !== foeId,
     undefined,
     p => sabre && p.id !== foeId,
+    marked,
   );
 let glory = make();
 if (cfg.glory?.move) {
@@ -47,6 +53,7 @@ export const amid = (): boolean => !!glory?.amid;
 export const resetGlory = () => {
   glory = make();
   resetFeast();
+  acts = undefined;
 };
 
 /** What the fighters hang on is the killer's view alone: seen from outside, the renderer plays both itself (glory/played.ts). */
@@ -72,7 +79,11 @@ const staged = () => {
   const e = Math.round((st.elapsed - BEFORE) * TICK_HZ);
   stop ??= [foe.x, foe.z];
   [foe.x, foe.z] = stop;
-  const from = cfg.glory!.from ?? 2.1;
+  if (boss && !acts) {
+    acts = onBoss.downed(boss, foe);
+  }
+  acts?.(e);
+  const from = (cfg.glory!.from ?? 2.1) + girth;
   const d = from + (near - from) * Math.min(Math.max(e / GLORY_DASH, 0), 1);
   me.x = foe.x + Math.sin(me.yaw - (cfg.glory!.aim ?? 0)) * d;
   me.z = foe.z + Math.cos(me.yaw - (cfg.glory!.aim ?? 0)) * d;
@@ -85,8 +96,8 @@ const staged = () => {
   Object.assign(foe, { lock: on ? EXEC.TICKS - e : 0, foe: me.id, exec: on ? EXEC.VICTIM : 0 });
   me.wield = blades || katana;
   // A xeno holds no gun.
-  foe.ammo = foeRole === ROLE.XENO ? -1 : 30;
-  if (e >= EXEC.TICKS) {
+  foe.ammo = boss || foeRole === ROLE.XENO ? -1 : 30;
+  if (e >= EXEC.TICKS && !boss) {
     Object.assign(foe, {
       hp: 0,
       down: DOWN_TICKS - (e - EXEC.TICKS),
@@ -115,7 +126,9 @@ export const gloryFrame = (
     rd.pin?.(id, pose, curls, trophy);
   }
   glory?.bleed?.((at, n, speed, dir, _, near) =>
-    st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),
+    boss === 'dread'
+      ? sparks(at, n)
+      : st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),
   );
   st.tracer.update(st.dt);
   const own = {

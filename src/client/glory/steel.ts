@@ -61,11 +61,12 @@ export const aimed = (g: Stage, yaw: number, pitch: number): Vec3 => {
 };
 /** The spot the blades go through, and the way they go, at `e` on the stage `g`. */
 export const mark = (
-  { joint, at: spots, way, drag }: Steel,
+  { joint: last, first, at: spots, way, drag }: Steel,
   foe: Foe,
   g?: Stage,
   e = 0,
 ): [Vec3, Vec3] => {
+  const joint = first && e < first.until ? first.joint : last;
   const spot = add(foe.pos[joint], turn(foe.rot[joint], spots[foe.kin] as unknown as Vec3));
   if (drag && g) {
     const [s, a, u, yaw, pitch] = at(drag, e);

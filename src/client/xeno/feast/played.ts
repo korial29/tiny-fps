@@ -23,8 +23,7 @@ interface Player {
 }
 
 /**
- * A `role`'s glory kill of a marine (the ninja's with his katana): its first `ticks`, from E on. The
- * katana's is drawn as a boss's, who alone is still executed so: a man is run through (glory/skewer/).
+ * A `role`'s glory kill of a marine (the ninja's with his katana): its first `ticks`, from E on.
  */
 export const played = (role: number, ticks: number): Frame[] => {
   const room = new Room({}, ROOFTOPS);
@@ -56,7 +55,6 @@ export const played = (role: number, ticks: number): Frame[] => {
       inner.apply(m, { seq: t + 1, keys: 0, yaw: Math.PI, pitch: 0 });
     }
     const now = [k, m].map(p => ({ ...structuredClone(p.state), id: p.info.id }));
-    now[1].shrine = katana;
     animate(book, now, 1 / 60, world, undefined, [], undefined, looks);
     const [killer, prey] = [k, m].map(p => {
       const r = book.get(p.info.id)!;

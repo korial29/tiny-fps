@@ -171,13 +171,13 @@ describe('the rover on the HUD', () => {
       expect(screen.classList.contains('o')).toBe(false);
     });
 
-    it('puts the face, the health and the gauges away for a cinematic, and back after it', () => {
+    it('puts the face, the health, the gauges, the names and a boss’s bar away for a cinematic, and back after it', () => {
       hud.film(true);
       expect(screen.classList.contains('film')).toBe(true);
       hud.film(false);
       expect(screen.classList.contains('film')).toBe(false);
       expect(HUD_CSS).toContain(
-        'div.film>figure,div.film>ul,div.film>bdi,div.film>tt,div.film>i.o2{display:none}',
+        'div.film>figure,div.film>ul,div.film>bdi,div.film>tt,div.film>i.o2,div.film>b,div.film>div.bb{display:none}',
       );
       expect(screen.tagName).toBe('DIV');
       for (const tag of ['figure', 'ul', 'bdi', 'tt']) {

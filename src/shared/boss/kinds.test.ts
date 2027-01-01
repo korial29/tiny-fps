@@ -39,15 +39,18 @@ describe('the bosses', () => {
     }
   });
 
-  it('opens the Jarl’s fight on his roar, untouchable, and starts it again on a new match', () => {
+  it('opens the Jarl’s fight on his cinematic, untouchable, roars once his guards are beaten, and starts it again on a new match', () => {
     const t = new Throne(3, 'jarl');
-    expect([t.phase, t.act, t.hp]).toEqual([PHASE.HUNT, ACT.ROAR, BARS[PHASE.HUNT]]);
+    expect([t.phase, t.act, t.hp]).toEqual([PHASE.HUNT, ACT.INTRO, BARS[PHASE.HUNT]]);
     t.hurt(50);
     expect(t.hp).toBe(BARS[PHASE.HUNT]);
+    t.begin();
+    t.hurt(50);
+    expect([t.act, t.hp]).toEqual([ACT.ROAR, BARS[PHASE.HUNT]]);
     t.go(ACT.FIGHT);
     t.hurt(50);
     expect(t.hp).toBe(BARS[PHASE.HUNT] - 50);
     t.reset();
-    expect([t.phase, t.act, t.hp]).toEqual([PHASE.HUNT, ACT.ROAR, BARS[PHASE.HUNT]]);
+    expect([t.phase, t.act, t.hp]).toEqual([PHASE.HUNT, ACT.INTRO, BARS[PHASE.HUNT]]);
   });
 });

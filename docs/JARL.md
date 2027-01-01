@@ -42,12 +42,30 @@ and never twice running on the person while another red is up.
 the mask on and the axe in hand, the mask on and bare hands, no mask and two claws.
 
 - His bones (`data/rest.ts`) are longer than a man's and take the runner's turns, so a pose of the game moves him.
-- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); plates, straps and fur are fitted by
+- His skin is muscles melted into one surface (`data/body.ts`, `field.ts`); the plates are fitted by
   meeting it (`wrap.ts`). A triangle on one bone is kept on the GPU, one across a bend is posed each frame (`skin.ts`).
+- His armour (the user, 2027-01-01: "more technological, armour in metal", "no horns on the helmet") is bevelled dark steel
+  worn bright at its edges, with red lamps sunk in it: numbers in `data/wear.ts`, `steel()` and `lamp()` in `wrap.ts`, pieces
+  in `plates.ts`. The trunk's plates are fitted over `hull.ts`, his breast and back filled out. A lame hangs between two
+  bones (`skin.ts` `Hold`), so the belly, the shoulders and the belt's plates bend. `pack.ts` is the power unit on his
+  back; two skulls are left (`trophies.ts`). `Steel.work` cuts seams, studs, vents and scars into a plate (`WORK` in
+  `data/wear.ts`, `marks.ts`): by the edges, the middles left calm, the finest drawn close only.
+- His helmet (the user, 2027-01-01: "strengthen the impression of a metal skull, improve the white teeth") is a skull forged of
+  steel, never horned: `mask.ts`, numbers in `data/mask.ts`. Bones stand out of a calm cranium and are worn light; the sockets,
+  the nose, the cheeks' hollows are near black, painted by the same distances that cut them; the steel turns from polished to
+  matt across a few cells, or the line between the two shows their steps. Its rim, where the executions' hands hold his
+  dreadlocks, stays where it is.
+- Teeth are whole rows round the jaws' arc (`teeth.ts`, `data/teeth.ts`), ivory, matt, never glowing: the mask's, rooted in dark
+  steel, and his own in RAGE. The face under the mask is otherwise the Krigare's without the crown's spikes. The dreadlocks on his left are swept behind his shoulder,
+  off the axe he carries there (`clear.test.ts`: 2 cm at least on the knee and stunned).
+- His axe is a `Pole` of the Dictator's guards' forge (`guards/forge.ts`, numbers in `data/axe.ts`), edge towards -z.
+  Its energy and his claws' are blended by the guards' laser pass: `light.ts` keeps where they are this frame, `blades.ts`
+  draws them, and the den's chunk brings it (`Decor.lasers`). On another map they have no red blade. Broken, the axe is dark.
 - `jarlKit.steps()` builds every piece, to run behind the loading screen: it takes 0.8 s in all.
   A fight shows his three levels of detail within seconds, and one piece alone takes up to 0.15 s: none waits for the match.
   `jarlKit.axe(lod)` is the axe round the middle it spins about, `jarlKit.mask(lod)` the mask that breaks off.
-- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`.
+- Cameras: `npm run shots -- --target jarl --cams axeq,bareq,rageq --pixel`; his head close: `helmfront,helmq,helmside,helmtop,helmbust`,
+  the same as `bald…` without the mask, `helm6`, `bald6` and `helm14` at the near and far levels.
 
 ## HUNT: the great axe
 
@@ -134,13 +152,25 @@ in `CLEARED` go, the den's come after them; the plain map, the landing and the g
   wreck behind red. The forest's glade is 34 m with the bunker's hatch in its middle, dark, with no view; the wreck's
   foot has the furrow's banks and debris that hold a body.
 - **Floor**: x 40 to 82, z 15 to 57. Red's four spawns by the south gate, him 27.5 m in front, the way between clear.
-- **Fence**: palisades north, east and south, granite across the four corners (no square corner), a low burning
-  barricade on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
-- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two totems, two boulders, two pieces of the
+- **Fence**: walls north, east and south, granite across the four corners (no square corner), a low barrier
+  on the sea's side so that the sea is seen. All `sheer` and `slick`: nobody goes over, holds on, or hooks one.
+- **Six covers**, 8 m or more off the middle, one within 13 m of anywhere: two pylons, two boulders, two pieces of the
   wreck made bulwarks. `sheer` too: from the top of one a red would be out of his reach.
-- **Look**: palisade of single trunks with skulls and hides, great fire behind him, horned helm on its rock, the
-  Krigare's banners (always theirs, whoever holds the match's other base), the duel's ring of stones flush in the sand.
-  Small repeated pieces, so straight to code, no Blender blockout.
+- **Look** (the user, 2027-01-01: "more technological", as his armour is; before, a palisade of logs, carved totems, skulls,
+  hides and a bonfire, in the same boxes): dark bevelled steel worn pale at its edges, thin red lamps sunk in it.
+  - The wall (`fence.ts`): bays of armour plates between spear-headed posts, five kinds by turns (ribbed, lapped, slatted,
+    beaten in and burnt, painted with claw marks); five bays are niches with a generator, axes or crates (`stores.ts`),
+    behind the wall's face, where nobody walks. Its plating (`data.ts` `WALL.light`) stays paler than the Jarl's steel:
+    he stands out against it from the gate and in his cinematic.
+  - The sea's barrier: segments of steel, three beams of red energy across each gap.
+  - Behind him a reactor (`reactor.ts`): a basin of plates, six claws over a white-hot core, the brightest thing there.
+  - The gate (`gate.ts`): a portal, its doors shut, a bowl of fire either side. Over it, and on both faces of the pylons
+    (`pylon.ts`), a war mask: a steel skull with red eyes and pale teeth, never a horn (`mask.ts`, its own numbers
+    `SKULL`, on `jarl/field.ts`'s net).
+  - The duel's ring: steel segments flush in the sand, a broken thread of dim light in one of two: a red disc on the
+    ground always means an attack on its way, so never brighter.
+  - Kept: the Krigare's banners (always theirs, whoever holds the match's other base), the horned helm on its rock, two
+    skulls, mounted on steel. The plates come from one kit (`steel.ts`). Flat repeated pieces, so no Blender blockout.
 - **Checks**: `src/shared/den/den.test.ts` (closed to four classes, covers, ways run by the real physics and by bots),
   the count of vertices `landfall:boss:jarl`, `npm run shots -- --target jarl-den --pixel`.
 
@@ -164,24 +194,68 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
 - **Shared with the Dictator** (`blows/common.ts`, `blows/hearing.ts`): the knee, the empty bar's toll, the shock wave,
   the two notes of the player he hunts, and a tell cut short by his knee or his stun.
 - **His acts** (`jarl/fight.ts`, sounds in `jarl/data.ts`), once each, where he stands. The tells are each another kind
-  of sound: iron dragged (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a growl
-  (leap), knuckles then a breath (hand), a ring of steel, higher each cut (flurry), a snarl (pounce), a moan that climbs
-  (howl).
-- **The axe** is a loop where it flies, higher on its way back. A clang when it turns short of its range; a knock when
-  it comes back to his hand.
-- **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
+  of sound: steel dragged and spitting (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a
+  growl (leap), the joints of his gauntlet then a breath (hand), a current drawn up three blades, higher each cut (flurry), a
+  snarl (pounce), a moan that climbs (howl).
+- **Red energy** (the user, 2027-01-01: "his axe in red laser like the Dictator's guards"): `jarl/arcs.ts` lays the currents of
+  the guards' halberd (`sfx/halberd/data.ts`, `current.ts`) over his voices, slower for the axe, quicker for the claws; no copy of
+  them. Nothing of his rings long, and nothing hums while he only stands.
+- **The axe** is a loop where it flies, a beat of air and arc each half turn, higher on its way back. A short clang and the arc on
+  the stone when it turns short of its range; a gauntlet shut on steel when it comes back to his hand; the burn of it in whoever
+  it wounds (`JARL_HIT`: his life drops as the axe goes by). Broken in the RISE, its energy runs down, catches twice and goes out.
+- **The cinematic** (`jarl/film.data.ts`, `jarl/film.ts`), by its own beats (`boss/intro/beats.ts`), on the page's clock of it
+  (`boss/intro/ear.ts`), heard from its camera: the great fire, a loop; his breath in the mask, held as he hears them; his plates
+  as he looks, turns, winds and throws; his five treads; the axe's current, which swells as it comes to hand and dies at once; his
+  bark at 7.95 and the four answers of his guards. No music but one bar (`HUNT_IN`), its fifth struck as his arm is out, into the
+  hunt on its bar line (`player.ts` `lead()`).
+  - A skip stops all of it, the sting too, and the hunt starts. His bark then comes with the gesture his model gives in the watch
+    (`BEATS.alone`), unless it was heard: never twice.
+  - Levels (A-weighted, the loudest 93 ms, at the camera): the fire about -42 dB, his breath -42 to -30, the treads -34 to -32, the
+    bark -24, his men -31 to -35; the hunt after it -42. The bark is as loud as his tells.
+- **His steps**, steel on sand, follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
   axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
 
 ## The start and the end (2026-12-25)
 
 - **He waits for a first person in play** (`awaits()`, `src/shared/room/boss.ts`): the room stands still, clock and bots too, until
-  a person's first input, which a page sends once its scene runs; 15 s at most (`WAIT_MOST`). Then he roars. So for
+  a person's first input, which a page sends once its scene runs; 15 s at most (`WAIT_MOST`). Then the cinematic. So for
   every boss who starts in his arena, not for the Dictator on his throne.
+- **The cinematic** (`ACT.INTRO`, the user, 2027-01-01): 9 s (`INTRO`, `src/shared/boss/wave.ts`), once a match. The host owns
+  its time, as the caves' scenes (`src/shared/room/boss/intro.ts`): the room stands still, nobody moves, shoots or is hurt, the
+  clock holds, the predictor moves nobody (`filmed()`). A fresh key of any person ends it after half a second (`SKIP_AFTER`).
+  On the page (`src/client/boss/intro/`, in his chunk): black bars, no HUD, the look held and given back, a camera on the keyed
+  track of `data.ts` (three shots), no outline on a foe (`Effects.plain`); `now()` is its time in seconds. Shots:
+  `npm run shots -- --target jarl-intro`, one camera a run; `watchnear` is his watch.
+  - Its beats, seconds (`boss/intro/beats.ts`; the acting, the camera and the sounds read them): his back before the great fire, axe
+    on his shoulder; 1.35 he hears them, his breath held; 1.7 to 2.2 a look over his left shoulder; 2.55 to 4.85 he comes round,
+    his feet down at 3.05, 3.5, 3.95, 4.42, 4.82; 4.0 to 5.05 the axe comes down into both hands; 5.15 to 6.6 he looks red over;
+    6.95 he winds his left arm; 7.95 he throws it out, full at 8.13; cuts at 3.3 and 6.55.
+  - `jarl/acts/command.ts` plays it, his order and his watch. The order has one clock (`Moment.order`) over the acts: begun in the
+    cinematic it ends in the watch; skipped before it, it is given at once in the watch, the picture being cut; met later, never.
+  - His guards look at red, at their chief as he turns to them, at red at the order, each a little late (`jarl/guards.ts`).
+  - In `ACT.WATCH` he changes his hold of the axe every 11 s or so, his weight and his heels with it, and follows one fighter,
+    then another (`boss/gaze.ts`, which the other two bosses use too).
+- **Then his guards** (the user, 2027-01-01: "the boss sends his guards"). The same wave for the three capital bosses
+  (`src/shared/boss/wave.ts`, `src/shared/room/boss/guards.ts`), on the Dictator's waves' own counters:
+  - Four bots of his faction's class (Hunters; the Dreadnought's marines; Kazehime's ninjas) beside him (`GUARDS_AT` of each
+    arena), from the first tick. They hit for 0.15 of their class's damage and have 1.4 times the health of the Dictator's guards
+    (28, a ninja 22 when the first person is one).
+  - `ACT.ORDER`, 1.5 s, he sends them: they set off 0.6 s into it. The Jarl has none, the cinematic is his order: they set off
+    as it ends or is skipped. Then `ACT.WATCH`: he stands at his place, out of reach, no bot's target. Both act ids are on the
+    wire.
+  - The last one down, they leave the room and his opening act comes (ROAR, WAKE, SUMMON), then his first phase, as before.
+    Red's health is given back to whoever stands then (`refresh()`): he meets the boss whole.
+  - The fight's clock holds from the first tick to the opening act, 180 s at most (`HELD_MOST`), so the time limit and the star
+    for half the clock mean what they did.
+  - Bench, 6 fights, before and after: the guards are down at 39, 37 and 26 s (the Jarl's with the 9 s of the cinematic); wins
+    6/6 to 6/6, 6/6 to 5/6 and 6/6 to 6/6; mean end 295 to 320 s, 299 to 325 s, 321 to 348 s; red's downs 5.7 to 6.3, 11.2 to
+    9.3, 8.2 to 8.7. The lost fight is the least skilled bots', whose fight runs near the 480 s of the clock without the guards
+    too: 431 s on average over 8 such fights of the Dreadnought's with them, 433 s without, 480 s reached in 2 and in 1.
 - **His death is seen** for 3 s, the clock still, before the end screen (`Boss.farewell`; the Dictator's is 0).
 
 ## Telling the player
 
-The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS
+The bar shows two segments and the name "THE JARL". Before the fight: "HE SENDS HIS GUARD · BEAT THEM". One line by act, as the Dictator's: "THE AXE IS
 OUT · STRIKE", "HE HOLDS <name> · FREE THEM", "OUT OF BREATH · STRIKE", and so on.
 
 ## Lots

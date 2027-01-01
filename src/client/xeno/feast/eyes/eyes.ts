@@ -11,7 +11,9 @@ import type { Laid } from '../../../body/types';
 import { blended } from '../../../glory/figure';
 import type { View } from '../../../glory/glory';
 import type { Stage } from '../../../glory/figure';
-import { mortal, spurt } from '../../../glory/played';
+import { isBoss, standIn } from '../../../glory/boss/marks';
+import type { Marks } from '../../../glory/boss/marks';
+import { spurt } from '../../../glory/played';
 import { stageOn } from '../../../glory/stage';
 import { at as keyed } from '../../../glory/track';
 import { kit } from '../../../classes/kit';
@@ -25,7 +27,18 @@ import { crawled } from '../../../survival/crawler/kin';
 import { arms } from '../../../weapons/kit';
 import { wrap } from '../helpers';
 import { fateOf } from '../flex';
-import { CURLS, DODGE, DROPS, EYES, FACE, SPREAD, SPURTS } from './data';
+import {
+  BOSS_SPURTS,
+  CURLS,
+  DODGE,
+  DROPS,
+  EYES,
+  FACE,
+  PROW,
+  SPREAD,
+  SPURTS,
+  TWIST_BOSS,
+} from './data';
 import { pushing } from './foe';
 import { holding } from './hold';
 import { follow, led } from './lead';
@@ -45,7 +58,9 @@ export interface Eyes {
   /** The prey's body as his killer alone sees it (foe.ts, Renderer.pin()), and those given back since the last call, with none. */
   pins(): [id: number, pose?: (own: Pose) => Pose, curls?: number[]][];
   /** His blood at the lens since the last call: `gore` throws drops out of a place, as the tracer's (beams/). */
-  bleed(gore: (at: Vec3, n: number, speed: number, dir: Vec3, near?: number) => void): void;
+  bleed(
+    gore: (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) => void,
+  ): void;
 }
 
 /** His elbows, his wrists, and his fists or his gun past them. */
@@ -55,11 +70,17 @@ const fists = (his: readonly Vec3[]) =>
     return [elbow, wrist, add(wrist, mix([0, 0, 0], unit(sub(wrist, elbow)), DODGE.fist))];
   });
 
-/** `roleOf` is a player's class. */
-export const createEyes = (world: World | undefined, roleOf: (id: number) => number): Eyes => {
+/** `roleOf` is a player's class; `struck` where the boss `id` is bitten and held, as last drawn. */
+export const createEyes = (
+  world: World | undefined,
+  roleOf: (id: number) => number,
+  struck?: (id: number) => Marks | undefined,
+): Eyes => {
   /** The two of the kill, posed as the renderer poses them. */
   let book = new Map<number, Runner>();
   let foe = -1;
+  /** It is a boss, who lives through it (glory/boss/): his body is his own act's. */
+  let boss = false;
   /** The share of the view, uneased, and what takes it back. */
   let k = 0;
   let out: number = EYES.OUT;
@@ -93,7 +114,7 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         !me.wield &&
         roleOf(me.id) === ROLE.XENO &&
         !crawled(me) &&
-        others.find(q => q.id === me.foe && mortal(q) && roleOf(q.id) !== ROLE.XENO);
+        others.find(q => q.id === me.foe && !q.shrine && (isBoss(q) || roleOf(q.id) !== ROLE.XENO));
       if (on) {
         if (!lock || on.id !== foe) {
           if (dropped) {
@@ -106,10 +127,11 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         } else {
           g = stageOn(me, on, g);
         }
-        [lock, since, out] = [me.lock!, Infinity, EYES.OUT];
+        [lock, since, out, boss] = [me.lock!, Infinity, EYES.OUT, isBoss(on)];
       } else if (lock) {
         // Over: he is down with the lock's last ticks, else it let go of him.
-        const eaten = !!others.find(q => q.id === foe)?.down && !me?.down;
+        const eaten =
+          (boss ? lock <= EYES.LATE : !!others.find(q => q.id === foe)?.down) && !me?.down;
         [since, out] = eaten ? [0, EYES.OUT] : [Infinity, EYES.CUT];
         lock = 0;
         if (!eaten && dropped) {
@@ -133,7 +155,9 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       if (!xeno) {
         return;
       }
-      const prey = others.find(q => q.id === foe);
+      const drawn = others.find(q => q.id === foe);
+      // A boss is posed here as any man for its own body's sake: his acts are played once a frame, where he is drawn.
+      const prey = drawn && boss ? { ...drawn, giant: false, dread: false, kaze: false } : drawn;
       const two = prey ? [prey, xeno] : [xeno];
       const looks = new Map(two.map(p => [p.id, { role: roleOf(p.id) }]));
       arms.animate(book, two, dt, world, undefined, [], undefined, looks);
@@ -141,7 +165,7 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       e =
         r.maul ??
         GLORY_TICKS - (on ? xeno.lock! : 0) + (Number.isFinite(since) ? since * TICK_HZ : 0);
-      dropped ||= !!on && e >= DROPS;
+      dropped ||= !!on && !boss && e >= DROPS;
       const kept = book.get(foe);
       if (kept && dropped) {
         [kept.pin, kept.pinned] = [pushed, keyed(SPREAD, e)];
@@ -153,7 +177,14 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       pose = r.drawn;
       const role = roleOf(foe);
       const f = prey && book.get(foe)?.s;
-      if (f && prey) {
+      if (drawn && boss) {
+        const { pos } = struck?.(foe) ?? standIn(g);
+        his = pos;
+        // He has his head yet: the eye stays on it past the lock. None of his arms is at the lens.
+        const { size, up } = drawn.dread ? PROW : { size: 1, up: 0 };
+        const face = add(pos[J.HEAD], [0, up, 0]);
+        him = { face, chest: face, size, arms: [] };
+      } else if (f && prey) {
         // The Hunter on his own longer bones, as he is drawn.
         his =
           role === ROLE.HUNTER
@@ -200,7 +231,7 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
         return undefined;
       }
       const w = ease(k);
-      const held = holding(pose, view, e, fate, g, his);
+      const held = holding(pose, view, e, fate, g, his, boss ? TWIST_BOSS : undefined);
       const [l, r] = keyed(CURLS, e);
       return { w, curls: [l, r], pose: own => blended(own, held, w) };
     },
@@ -220,7 +251,12 @@ export const createEyes = (world: World | undefined, roleOf: (id: number) => num
       if (k && from) {
         // Its last tick is the kill's own (`since`): what waits for it waits for that.
         const now = since === Infinity ? Math.min(e, GLORY_TICKS - 0.5) : Math.max(e, GLORY_TICKS);
-        spurt({ move: { spurts: SPURTS }, fate, e: now, g, from: g.o, shed }, () => from, gore);
+        const move = { spurts: boss ? BOSS_SPURTS : SPURTS };
+        spurt(
+          { move, fate, e: now, g, from: g.o, shed },
+          () => from,
+          (at, n, speed, dir, near) => gore(at, n, speed, dir, foe, near),
+        );
       }
     },
   };

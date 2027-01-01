@@ -75,6 +75,18 @@ export const tellJarl = (
 /** His fight as last told, when he is in one (his model's own pictures have none). */
 export const toldOf = (): Told | undefined => fight;
 
+/** His cinematic as last drawn: where he stands, the way he faces red, seconds since his order (below 0 before it). */
+export interface Filmed {
+  at: Vec3;
+  yaw: number;
+  sent: number;
+}
+let filmed: Filmed | undefined;
+export const filming = (f: Filmed | undefined): void => {
+  filmed = f;
+};
+export const filmOf = (): Filmed | undefined => (fight?.act === ACT.INTRO ? filmed : undefined);
+
 /** The hand that holds a red up, in the world as last drawn: where its fist is, its arm's wrist and elbow, the way he faces, seconds since he shut it. */
 export interface Stood {
   grip: Vec3;

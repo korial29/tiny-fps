@@ -6,7 +6,7 @@ import { LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { inv } from '../../body/constants';
 import { FEAST } from './constants';
-import { KILLCAM } from '../../play/killcam';
+import { EYES } from './eyes/data';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, mul, turn } from '../../rig';
 import type { solve } from '../../rig';
@@ -118,7 +118,7 @@ describe('a glory kill drawn', () => {
 
   it('keeps its head down at his after the kill, chewing, turned to him, and lifts it slowly once the camera is back in the eye', () => {
     // The killer's camera is back in his eye before the head goes up: he does not see it.
-    expect(FEAST.FEED[0] - FEAST.FEED[1]).toBeGreaterThanOrEqual(KILLCAM.HOLD + KILLCAM.BLEND);
+    expect(FEAST.FEED[0] - FEAST.FEED[1]).toBeGreaterThanOrEqual(EYES.HOLD + EYES.OUT);
     const book = new Map<number, Runner>();
     const from = (a: number[], b: number[]) =>
       2 * Math.acos(Math.min(1, Math.abs(a.reduce((d, v, i) => d + v * b[i], 0))));

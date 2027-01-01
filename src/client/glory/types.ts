@@ -127,6 +127,8 @@ export type Arm = 'fists' | 'katana' | 'sabre' | 'claws';
  */
 export interface Steel {
   joint: number;
+  /** Until the tick `until`, in this joint of his instead: the first blow's place, off him before then. */
+  first?: { joint: number; until: number };
   at: Readonly<Record<Kin, Spot>>;
   long?: Readonly<Record<Kin, number>>;
   past?: Readonly<Record<Kin, number>>;
@@ -171,6 +173,12 @@ export interface Trophy {
 
 export interface Move {
   name: string;
+  /**
+   * Done on a boss (boss/marks.ts): his body is his own act's, and his joints here are the places he is
+   * struck at. How far the view turns with him, 0 to 1 (`look` is off that way then), and where
+   * to: his chest at 0, his face at 1.
+   */
+  boss?: { watch: Track };
   /** What it is done with, which stays in hand through it: the fists alone, when not told. */
   with?: readonly Arm[];
   /** Its blades through the foe. */
@@ -206,7 +214,8 @@ export interface Move {
   killer: Figure;
   /** What of the killer's body is otherwise for those who see it from outside: his pelvis's place, and what is only so for his own eyes. */
   outside: Partial<Figure> & { hips: Track };
-  foe: Figure;
+  /** The foe's own; none on a boss. */
+  foe?: Figure;
   touches: readonly Touch[];
   spurts: readonly Spurt[];
   /** The killer's hands, left and right: 0 flat to 1 a fist. */

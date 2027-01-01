@@ -6,6 +6,7 @@ import { ACT, PHASE } from '../src/shared/boss/data';
 import { INTERP_DELAY, TICK_HZ } from '../src/shared/constants/core';
 import type { BossState, JarlState, PlayerState } from '../src/shared/types';
 import type * as State from '../src/client/jarl/state';
+import type * as Intro from '../src/client/boss/intro/intro';
 import type * as Rules from '../src/shared/boss/jarl/data';
 import { setBoss } from '../src/client/survival/look';
 import type { Fly } from './shots-types';
@@ -16,6 +17,10 @@ const [state] = Object.values(
 );
 const [rules] = Object.values(
   import.meta.glob<typeof Rules>('../src/shared/boss/jarl/data.ts', { eager: true }),
+);
+
+const [intro] = Object.values(
+  import.meta.glob<typeof Intro>('../src/client/boss/intro/intro.ts', { eager: true }),
 );
 
 type Raid = NonNullable<Fly['raid']>;
@@ -70,6 +75,10 @@ const wordAt = (r: Raid, t: number, y: number, yaw: number): JarlState => {
   }
   return j;
 };
+
+/** Where his cinematic is seen from, `elapsed` s after the reset; none but with `film`. */
+export const filmAt = (raid: Fly['raid'], elapsed: number) =>
+  raid?.film ? intro?.viewAt(elapsed) : undefined;
 
 /** The snapshot of the fight at `now` ms, `elapsed` s after the reset, as CtfScene.duel; none without `raid`. */
 export const raidOf = (

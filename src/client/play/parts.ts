@@ -36,6 +36,8 @@ export interface PartsDeps {
   ctl: Controls;
   /** The room's roster as last told. */
   roster: () => PlayerInfo[];
+  /** Where the renderer has last drawn what a kill strikes of a boss (glory/boss/marks.ts). */
+  struck: Renderer['struck'];
   /** The renderer's muzzle flash of a player. */
   muzzle: (id: number) => ReturnType<NonNullable<Renderer['muzzle']>>;
   /** The map's scenery (decor()): its station's button and lamps come with its chunk (Decor.station). */
@@ -55,6 +57,7 @@ export const createParts = ({
   ctl,
   roster,
   muzzle,
+  struck,
   look,
   tread,
   guest,
@@ -82,13 +85,17 @@ export const createParts = ({
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
-  // His own glory kill in his eyes; none without its chunk (glory/kit.ts): he watches it from outside.
+  // His own glory kill in his eyes; none without its chunk (glory/kit.ts): he keeps his own view.
   const glory = landed(() =>
-    kills.createGlory?.(hunter, kills.roomIn?.(world), p => !!sabre.of(p)),
+    kills.createGlory?.(hunter, kills.roomIn?.(world), p => !!sabre.of(p), struck),
   );
   // The xeno's own glory kill in its eyes (xeno/feast/eyes/).
   const eyes = landed(() =>
-    kills.createEyes?.(world, id => roleOf(roster().find(p => p.id == id)?.role, world.def)),
+    kills.createEyes?.(
+      world,
+      id => roleOf(roster().find(p => p.id == id)?.role, world.def),
+      struck,
+    ),
   );
   const suffering = createSuffering(
     (by, me) => !!kills.moveOf?.(by, me, hunter(by.id), !!sabre.of(by)),

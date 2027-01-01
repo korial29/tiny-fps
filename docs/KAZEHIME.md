@@ -41,6 +41,15 @@ The storm closes in: outside a safe circle, 9 m then 7 m under half her bar, a r
 
 A fall into the void costs what it does today in this mode; she is never carried there.
 
+## Before the fight (the user, 2027-01-01)
+
+She sends four ninjas first (`ORDER`, then `WATCH`, out of reach), then summons: the three capital bosses' wave, in
+[JARL.md](JARL.md#the-start-and-the-end-2026-12-25). Her priests and shrines come with the summoning, as before; the ninjas are
+none of them. Bar: "SHE SENDS HER GUARD · BEAT THEM".
+
+In motion (`src/client/kaze/acts/command.ts`): one sweep of her right arm from her other shoulder, its fan opening as it goes; then
+her dance, her face on the fight. Moves `kazeorder`, `kazewatch`.
+
 ## Telling the player
 
 Bar of two segments, "KAZEHIME". A line by act: "BREAK THE SHRINES · 2 LEFT", "SHE HAS FALLEN · STRIKE", "STAY IN THE EYE",
@@ -100,6 +109,7 @@ sounds then its music rendered behind the loading bar. Air, small bells, wood an
 
 - **Music** (`kaze/songs.ts`), 8-bit, in a Japanese scale on B with two half steps (B C E F sharp G): a flute, plucked strings, temple bells, one
   low drum. SUMMONING at 73.5 bpm, a rite with silences in it; the eye at 165.375, the same theme torn, then whole for four bars as the wind drops.
+- **Her order** to her guards (`KAZE_ORDER`, 2027-01-01): a breath of wind let go as her fan sweeps, one far charm after it.
 - **Her blades** (`kaze/fight.ts`, sounds in `kaze/data.ts`), each at its tell and its throw, from her hands: a flat one is a low drum and a
   sweep that sinks (jump), an upright one two clacks of wood and a thin ring that climbs (sidestep), the feathers a fan that opens rib by rib, the
   wheel a gong that spins up. The gust is leaves, then a wind that rises, 6 m from the ear on the side it comes from. Her dive is a hawk's cry.

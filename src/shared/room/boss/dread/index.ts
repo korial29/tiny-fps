@@ -118,6 +118,8 @@ export const dreadnought = (
   run(room, throne, boss, up);
   const over = ended === throne.act;
   switch (throne.act) {
+    case ACT.ORDER:
+    case ACT.WATCH:
     case ACT.WAKE:
     case ACT.BROKEN:
     case ACT.RISE:

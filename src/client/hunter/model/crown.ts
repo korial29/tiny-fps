@@ -56,7 +56,8 @@ const spike = (
 /** The band's lower edge at `a` radians from the front. */
 const edge = (a: number) => BAND.front + (BAND.temple - BAND.front) * ease(Math.abs(a) / 1.15);
 
-export function crown(out: number[], lod: 0 | 1) {
+/** The band of plates. */
+export function band(out: number[], lod: 0 | 1) {
   const cols = BAND.plates * (lod ? 6 : 3);
   const rows = lod ? 6 : 3;
   const colour: Vec3[][] = [];
@@ -86,7 +87,10 @@ export function crown(out: number[], lod: 0 | 1) {
   });
   const normals = gridNormals(at).map(row => row.map(neg));
   grid(out, rows, cols, (i, j) => [at[i][j], normals[i][j], colour[i][j]], TWILL);
+}
 
+/** The spikes that stand on it. */
+export function spikes(out: number[], lod: 0 | 1) {
   for (const [a, y, long, wide, thick, aside, back, blunt] of SPIKES) {
     const p = skullAt(y, a);
     const n = unit([p[0], 0, p[2]]);

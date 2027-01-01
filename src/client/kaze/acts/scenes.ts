@@ -10,6 +10,7 @@ import { ease } from '../../shape/ease';
 import { dies, executed, falls, kneels, rises, stunned } from './beaten';
 import { trailing } from './dance';
 import { HOLDS as H } from './data';
+import { orders, watches } from './command';
 import { DEAD, EXECUTION } from './moment';
 import type { Moment, Scene } from './moment';
 import { NONE, left, right } from './stance';
@@ -197,6 +198,8 @@ const SCENES: Record<number, Scene> = {
   [ACT.DIVE]: dives,
   [ACT.SPENT]: drained,
   [ACT.FALLEN]: falls,
+  [ACT.ORDER]: orders,
+  [ACT.WATCH]: watches,
   [ACT.KNEEL]: kneels,
   [ACT.BROKEN]: stunned,
   [ACT.RISE]: rises,

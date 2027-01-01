@@ -3,10 +3,12 @@
 // to coming round; each hit it takes, by the plate it fell on. In its chunk (../dread-fight.ts), handed each snapshot by cue.ts.
 import { ACT, PHASE } from '../../../../shared/boss/data';
 import { MISSILES, TURN, WAKE } from '../../../../shared/boss/dread/data';
+import { ORDER } from '../../../../shared/boss/wave';
 import { toward } from '../../../../shared/bot/geometry';
 import { TICK_HZ } from '../../../../shared/constants/core';
 import { EXEC } from '../../../../shared/constants/health';
 import type { Strike } from '../../../../shared/types';
+import { BLOWS } from '../../../boss/beats';
 import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import { LAUNCH, LIMP, ROUND, STRIDES } from '../../../dread/data/pace';
@@ -133,7 +135,7 @@ export const createFight = (
 
   /** Its front torn off, by the execution's last cut or by its rise's shock; its end. */
   const wrecks = ({ boss, was, him, at }: Scene) => {
-    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= EXEC.CUTS[1];
+    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= BLOWS.LAST;
     const shaken = boss.act === ACT.RISE && boss.t <= TICK_HZ / 2 + SLACK;
     if (was && !torn && (shaken || (cut && boss.phase === PHASE.FORTRESS))) {
       audio.play(SOUND.DREAD_TEAR, at);
@@ -148,7 +150,10 @@ export const createFight = (
 
   return createHearing(audio, { ids: DREAD_SOUNDS, samples: dreadSamples }, dreadId, {
     chest: HULL,
-    starts: [ACT.WAKE, WAKE, SOUND.DREAD_WAKE],
+    starts: [
+      [ACT.ORDER, ORDER, SOUND.DREAD_ORDER],
+      [ACT.WAKE, WAKE, SOUND.DREAD_WAKE],
+    ],
     shock: true,
     // Against a wall it crashes, and falls in the same noise.
     knee: ({ was }) => (was!.act === ACT.RAM ? SOUND.DREAD_CRASH : SOUND.DREAD_KNEE),

@@ -33,6 +33,7 @@ import { bossIn } from '../../shared/boss/kinds';
 import { blow, passed } from '../../shared/boss/kaze/wind';
 import type { Wind } from '../../shared/boss/kaze/wind';
 import { ward, warded } from '../../shared/boss/ward';
+import { filmed } from '../../shared/boss/wave';
 import { poolsAt } from '../../shared/infiltration/pools';
 import type { Pool } from '../../shared/infiltration/pools';
 import { kitOf } from '../../shared/kit';
@@ -189,10 +190,13 @@ export const createPredictor = (
     }
   };
 
+  /** Whether a cinematic holds the world still, the caves' or the Jarl's. */
+  const still = (): boolean => frozen(world.caves) || filmed(snaps.at(-1)?.s.boss);
+
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
-    if (frozen(world.caves)) {
-      // A cinematic of the caves plays: the host moves nobody (room/caves.ts watching()).
+    if (still()) {
+      // A cinematic plays: the host moves nobody (room/caves.ts watching(), room/boss/intro.ts watches()).
       return;
     }
     const seat =
@@ -556,14 +560,7 @@ export const createPredictor = (
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (
-        following ||
-        own.mode === MODE.RIDE ||
-        own.down ||
-        own.lock ||
-        post ||
-        frozen(world.caves)
-      ) {
+      if (following || own.mode === MODE.RIDE || own.down || own.lock || post || still()) {
         return me(alpha);
       }
       const future = state(own);

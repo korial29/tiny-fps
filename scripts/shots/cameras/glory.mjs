@@ -99,3 +99,43 @@ export const glorySabres = Object.fromEntries(
       .concat([[`glory-${move}-woman`, sabres(move, 'marine', 1)]]),
   ),
 );
+
+/** A boss's execution (glory/boss/), on the glory cameras: the lock from 1.8 s after the reset, he already on his knees. `exec` is the whole move. */
+const slain = (role, boss, arm) => {
+  const t = target(role, 'marine', undefined, arm === 'claws', arm === 'blade');
+  return {
+    ...t,
+    page: {
+      ...t.page,
+      // A xeno has no gun in its claws.
+      ...(arm === 'bite' && { set: undefined }),
+      ...{ jarl: boss === 'jarl', dread: boss === 'dread', kaze: boss === 'kaze' },
+      glory: { ...t.page.glory, move: undefined, boss },
+    },
+    cams: {
+      ...t.cams,
+      ...(arm === 'bite' && { eyes: { glory: { fov: 70 }, see: 'xeno' }, plain: t.cams.eyes }),
+      // He is larger than a man, and the machine wider.
+      both: { glory: { fov: 60, eye: [3.9, -0.5, 1.5], at: [0, -0.5, 1.1] } },
+      front: { glory: { fov: 60, eye: [-2.8, 2.1, 1.9], at: [0, -0.4, 1] } },
+    },
+    scenes: {
+      exec: { cams: 'eyes', frames: '150', warmup: '100', speed: '0' },
+      strip: { cams: 'eyes', frames: '25', fps: '10', warmup: '18', speed: '0' },
+      outside: { cams: 'both', frames: '25', fps: '10', warmup: '18', speed: '0' },
+    },
+  };
+};
+const ARMS = [
+  ['fists', 'marine', 'fists'],
+  ['katana', 'ninja', 'blade'],
+  ['sabre', 'marine', 'blade'],
+  ['claws', 'hunter', 'claws'],
+];
+export const gloryBosses = Object.fromEntries(
+  ['jarl', 'dictator', 'dread', 'kaze'].flatMap(boss => [
+    ...ARMS.map(([arm, role, kind]) => [`glory-${boss}-${arm}`, slain(role, boss, kind)]),
+    // The xeno's teeth (xeno/feast/eyes/): its lock is GLORY_TICKS, from 0.5 s after the reset.
+    [`glory-${boss}-bite`, slain('xeno', boss, 'bite')],
+  ]),
+);

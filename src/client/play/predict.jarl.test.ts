@@ -3,6 +3,7 @@
 // starts and ends, so the ticks its word takes to come are left out, and nothing else.
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../../../test/predict';
+import { relieve } from '../../../test/relieve';
 import { join, peer, roster } from '../../../test/room';
 import { ACT, PHASE } from '../../shared/boss/data';
 import { ROAR } from '../../shared/boss/jarl/data';
@@ -40,7 +41,7 @@ const run = (phase: number, keys: (k: number) => number, n = 300) => {
   room.tick();
   const me = room['peers'].get(conn)!;
   const throne = room.ctf.boss!;
-  throne.wait = 0;
+  relieve(room);
   const boss = room.players().find(p => p.info.id === throne.boss)!;
   const mate = room.players().find(p => p.info.name === 'mate')!;
   for (let k = 0; k < ROAR; k++) {

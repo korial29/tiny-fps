@@ -2,13 +2,17 @@
 // at a phase's change the next on the bar line, through its fill (logic.ts), the last fading out
 // under the fill's first beat: no cut, no silence.
 import { MUSIC_RATE } from '../music';
-import { FADE, GAIN, LEAD, TUNE_OF } from './data';
+import { BPM, FADE, GAIN, LEAD, TUNE_OF } from './data';
 import type { PieceId, TuneId } from './data';
-import { plan } from './logic';
+import { barOf, plan } from './logic';
 
 export interface BossPlayer {
   /** The fight's phase (PHASE) as the last snapshot told it; the same again does nothing. */
   phase(p: number): void;
+  /** The fight's first, `p`'s, through the one bar of `sting` that starts `late` seconds from now (the Jarl's cinematic's). */
+  lead(p: number, sting: PieceId, late: number): void;
+  /** All of it stopped at once: the next phase told is the first again. */
+  cut(): void;
 }
 
 /** The variation playing, from when, and its source and gain. */
@@ -48,7 +52,21 @@ export const createBossPlayer = (
     return { src, gain };
   };
   let now: Playing | undefined;
+  /** The sting that led into it. */
+  let led: AudioBufferSourceNode | undefined;
   return {
+    lead(p, sting, late) {
+      const id = TUNE_OF[p]!;
+      const at = ctx.currentTime + late;
+      const t0 = at + barOf(BPM[sting]);
+      led = start(sting, at, false).src;
+      now = { id, t0, ...start(id, t0, true) };
+    },
+    cut() {
+      led?.stop();
+      now?.src.stop();
+      led = now = undefined;
+    },
     phase(p) {
       const id = TUNE_OF[p];
       if (!id || id === now?.id) {

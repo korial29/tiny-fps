@@ -263,9 +263,8 @@ describe('the xeno’s eyes', () => {
     expect(sum(GLORY_TICKS, GLORY_TICKS + 6)).toBeGreaterThan(60);
   });
 
-  it('leave a boss, another xeno and a lock with a blade to the views they have', () => {
+  it('leave another xeno and a lock with a blade to the views they have', () => {
     for (const [role, foe, me] of [
-      [ROLE.MARINE, { giant: {} }, {}],
       [ROLE.XENO, {}, {}],
       [ROLE.MARINE, {}, { wield: true }],
     ] as const) {

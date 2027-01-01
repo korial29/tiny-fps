@@ -1,0 +1,202 @@
+// A boss executed with the katana (docs/WEAPON.md; the user, 2027-01-01): run up into his chest and leant on,
+// the left hand shut on his head; shoved off it as the blade is wrenched out; raised back over the shoulder,
+// and brought down through the root of his neck. His
+// body is his own act's, on the same beats (client/boss/beats.ts); he keeps his head, which the host
+// alone may take. Places are [across, ahead, up] from his feet, metres (the killer stands at -1.3
+// ahead); angles degrees (types.ts).
+import { BLOWS } from '../../boss/beats';
+import { JOINT as J } from '../../rig';
+import { SOUND } from '../../sfx/sounds';
+import type { Move } from '../types';
+import { COCK, HANGS, HILT, KILLER, POINT, STEEL } from './fell-keys';
+
+const { HOME, LAST } = BLOWS;
+const FREE = BLOWS.OUT[1] + 2;
+const PULL = BLOWS.OUT[0] + 2;
+
+export const FELL: Move = {
+  name: 'fell',
+  with: ['katana'],
+  whole: true,
+  steel: STEEL,
+  hilt: HILT,
+  boss: {
+    watch: [
+      [6, [0, 0.5]],
+      [20, [0.75, 0.6]],
+      [HOME, [0.85, 0.45]],
+      [FREE, [0.85, 0.6]],
+      [LAST, [0.85, 0.75]],
+      [98, [0.8, 0.75]],
+      [116, [0.7, 0.75]],
+      [134, [0, 0.6]],
+    ],
+  },
+  view: {
+    eye: [
+      [0, [0, -1.72, 1.6]],
+      [8, [0.03, -1.46, 1.55]],
+      [14, [0.05, -1.3, 1.5]],
+      [COCK, [0.06, -1.25, 1.49]],
+      [HOME, [-0.02, -0.96, 1.46], true],
+      [44, [-0.03, -0.92, 1.44]],
+      [FREE, [0.03, -1.1, 1.53]],
+      [66, [0.03, -1.1, 1.57]],
+      [HANGS, [0.03, -1.04, 1.62]],
+      [LAST, [-0.03, -0.92, 1.55], true],
+      [90, [-0.05, -1, 1.52]],
+      [95, [-0.05, -1.16, 1.54]],
+      [107, [0, -1.26, 1.57]],
+      [122, [0, -1.3, 1.6]],
+    ],
+    look: [
+      [0, [0, -4, 0]],
+      [8, [-2, -10, 2]],
+      [16, [2, -6, 3]],
+      [COCK, [-3, -3, 5]],
+      [HOME, [3, -5, -4], true],
+      [45, [2, -7, -2]],
+      [FREE, [-2, -2, 3]],
+      [66, [1, 0, 1]],
+      [HANGS, [-2, 4, 4]],
+      [LAST, [2, -3, -4], true],
+      [95, [2, -11, -3]],
+      [108, [-1, -15, 1]],
+      [120, [1, -14, 0]],
+      [133, [0, -9, 0]],
+    ],
+    lean: [
+      [COCK - 4, [0, 0, 0]],
+      [HOME, [-0.04, 0.08, -0.08]],
+      [PULL, [-0.04, 0.08, -0.08]],
+      [62, [0, 0, 0]],
+      [HANGS, [0, 0.02, 0]],
+      [LAST, [-0.02, 0.08, -0.05]],
+      [104, [0, 0, 0]],
+    ],
+    lens: [
+      [0, [0]],
+      [12, [8]],
+      [COCK, [5]],
+      [HOME, [-2], true],
+      [46, [-4]],
+      [FREE + 1, [3], true],
+      [66, [-1]],
+      [HANGS, [-7]],
+      [LAST, [-9], true],
+      [97, [3]],
+      [112, [1]],
+      [124, [0]],
+    ],
+    knocks: [
+      { at: 14, over: 10, beats: 1, throw: [0, -1.2, 0.8, 0] },
+      { at: HOME, over: 14, beats: 1.7, throw: [-1.5, 3, -3, -3] },
+      { at: FREE - 2, over: 10, beats: 1.4, throw: [1, 1.8, 1.8, 1] },
+      { at: LAST, over: 16, beats: 1.9, throw: [1.4, -4.2, 3.2, 4] },
+    ],
+  },
+  killer: KILLER,
+  outside: {
+    hips: [
+      [0, [0, -1.75, 0.92]],
+      [7, [0.02, -1.54, 0.87]],
+      [14, [0.04, -1.36, 0.84]],
+      [COCK, [0.05, -1.33, 0.8]],
+      [HOME, [0, -1.08, 0.74], true],
+      [45, [-0.01, -1.05, 0.72]],
+      [FREE, [0.03, -1.17, 0.81]],
+      [66, [0.03, -1.2, 0.85]],
+      [HANGS, [0.03, -1.12, 0.87]],
+      [LAST, [-0.01, -1.02, 0.77], true],
+      [95, [-0.02, -1.18, 0.74]],
+      [108, [0.01, -1.26, 0.84]],
+      [122, [0, -1.3, 0.91]],
+    ],
+  },
+  touches: [
+    {
+      limb: J.ARM_L,
+      joint: J.NECK,
+      lay: {
+        palm: [[43, [0, 0, 0]]],
+        back: [[43, [1, 0.1, 0]]],
+        finger: [[43, [0, 1, -0.5]]],
+      },
+      on: [
+        [HOME + 1, [0]],
+        [43, [1], true],
+        [FREE - 8, [1]],
+        [FREE - 1, [0]],
+      ],
+    },
+  ],
+  spurts: [
+    {
+      at: HOME,
+      over: 4,
+      drops: 30,
+      joint: J.CHEST,
+      path: [
+        [0.02, -0.02, 0],
+        [0.03, -0.04, -0.03],
+      ],
+      way: [0.3, -1, 0.5],
+      scatter: 0.7,
+      near: [0.1, 0.26],
+    },
+    {
+      at: PULL + 2,
+      over: 7,
+      drops: 46,
+      joint: J.CHEST,
+      path: [
+        [0.02, -0.03, 0],
+        [0.03, -0.2, 0.02],
+      ],
+      way: [0.2, -1, 0.3],
+      scatter: 0.6,
+      near: [0.1, 0.28],
+    },
+    {
+      at: LAST,
+      over: 7,
+      drops: 70,
+      joint: J.CHEST,
+      path: [
+        [0.13, 0.05, 0.2],
+        [0.02, -0.03, -0.1],
+      ],
+      way: [-0.6, -0.5, 1],
+      scatter: 0.9,
+      near: [0.1, 0.3],
+    },
+  ],
+  curls: [
+    [0, [0.7, 0.95]],
+    [COCK, [0.35, 0.95]],
+    [HOME + 3, [0.2, 1]],
+    [43, [0.62, 1], true],
+    [FREE, [0.6, 1]],
+    [61, [0.3, 0.96]],
+    [LAST, [0.5, 1]],
+    [122, [0.65, 0.94]],
+  ],
+  foeCurls: [[0, [0, 0]]],
+  cues: [
+    [2, SOUND.GRUNT, 0, 0.45, 1.2],
+    [3, SOUND.JUMP, 0, 0.7, 0.9],
+    [15, SOUND.LAND, 0, 0.8, 1],
+    [POINT - 2, SOUND.SWISH, 0, 0.9, 1.1],
+    [POINT - 1, SOUND.GRUNT, 0, 0.8, 0.95],
+    [HOME, SOUND.GLORY_FLESH, 1, 1, 1],
+    [37, SOUND.PAIN, 1, 1, 0.9, 0, 0, true],
+    [PULL + 1, SOUND.GLORY_DRAWN, 1, 1, 1],
+    [61, SOUND.INHALE, 1, 0.45, 1.6],
+    [66, SOUND.SHING, 0, 0.6, 0.9],
+    [HANGS + 1, SOUND.GRUNT, 0, 0.9, 0.9],
+    [HANGS + 2, SOUND.SWISH, 0, 1, 0.8],
+    [LAST, SOUND.ZAP, 1, 1, 0.8],
+    [LAST, SOUND.TACKLE, 1, 0.8, 0.6],
+  ],
+  after: [[0, SOUND.THUD, 1, 0.9, 0.9]],
+};

@@ -25,6 +25,8 @@ export const LED = {
   LATE: 24,
   /** A lock let go of before the kill: ticks back to the player's own view. */
   CUT: 10,
+  /** How fast the view goes after a boss it is turned to (Move.boss), a second. */
+  WATCH: 16,
 } as const;
 
 /** Ticks between two frames of the moves run through at load (warm.ts). */

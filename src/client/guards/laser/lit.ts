@@ -1,4 +1,4 @@
-// The halberds drawn this frame (guards/draw.ts), for their blades of energy to be blended over it (pass.ts).
+// The weapons of energy drawn this frame (the halberds, guards/draw.ts; the Jarl's, jarl/light.ts), for their blades to be blended over it (over.ts).
 import type { Vec3 } from '../../mesh';
 import type { Quat } from '../../rig';
 import { LASER } from '../data/laser';
@@ -13,26 +13,31 @@ export interface Lit {
   /** How far from the eye, squared: the pass's own. */
   d: number;
 }
-/** The most lit at once: more than ever fight. */
-const MOST = 12;
 /** Kept from frame to frame: `n` of them are this frame's. */
-export const lit = {
+export interface Lights {
+  n: number;
+  all: Lit[];
+}
+/** Room for `most` lit at once. */
+export const lights = (most: number): Lights => ({
   n: 0,
-  all: Array.from({ length: MOST }, (): Lit => ({
+  all: Array.from({ length: most }, (): Lit => ({
     at: [0, 0, 0],
     q: [0, 0, 0, 1],
     k: 0,
     c: 0,
     d: 0,
   })),
-};
+});
+/** The halberds: more than ever fight. */
+export const lit = lights(12);
 
-/** A halberd whose butt is at `at`, turned `q`, its light at `k`, charged by `c`. */
-export const light = (at: Vec3, q: Quat, k: number, c = 0): void => {
-  if (lit.n === MOST || k <= 0) {
+/** One whose own 0 (a halberd's butt) is at `at`, turned `q`, its light at `k`, charged by `c`; among `to`. */
+export const light = (at: Vec3, q: Quat, k: number, c = 0, to = lit): void => {
+  if (to.n === to.all.length || k <= 0) {
     return;
   }
-  const l = lit.all[lit.n++];
+  const l = to.all[to.n++];
   for (let i = 0; i < 3; i++) {
     l.at[i] = at[i];
   }

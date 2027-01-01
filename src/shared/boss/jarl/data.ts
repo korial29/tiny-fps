@@ -4,7 +4,7 @@
 // (TICK_HZ a second), distances in metres, health in points, arcs in radians either side of his look.
 import { walked } from '../../beach/ground';
 import { TICK_HZ } from '../../constants/core';
-import { FLOOR, JARL_AT } from '../../den/data';
+import { FLOOR, GUARDS_AT, JARL_AT } from '../../den/data';
 import type { Lair } from '../data';
 
 const secs = (s: number): number => Math.round(s * TICK_HZ);
@@ -118,5 +118,5 @@ export const WET = 0.4;
  */
 const SPOT: Lair['arena'] = [JARL_AT[0], walked(...JARL_AT), JARL_AT[1], Math.PI];
 export const JARL_LAIRS: Readonly<Record<string, Lair>> = {
-  landfall: { throne: SPOT, arena: SPOT, bounds: FLOOR },
+  landfall: { throne: SPOT, arena: SPOT, bounds: FLOOR, guards: GUARDS_AT },
 };

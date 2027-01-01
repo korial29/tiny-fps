@@ -7,7 +7,7 @@ import { frozen } from '../../shared/caves/state';
 import type { SceneDef } from '../../shared/caves/types';
 import { TICK_HZ } from '../../shared/constants/core';
 import { floorAt } from '../../shared/physics/collision';
-import { KEY, MODE } from '../../shared/types';
+import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { tellDuel } from '../guards/specials/clock';
@@ -15,6 +15,7 @@ import { specialLights } from '../guards/specials/lights';
 import type { Light } from '../render/lights';
 import type { Frame } from '../play/state';
 import { bars } from './cast/bars';
+import { createHold } from './cast/hold';
 import { createGrit } from './grit';
 import { castOf } from './cast';
 import { createRest } from './cast/threat';
@@ -68,38 +69,17 @@ const hide = (fr: Eye, { hides }: Act, t: number): void => {
 };
 
 export const createStage = (caves: CavesState): Stage => {
-  const ac = new AbortController();
+  const hold = createHold();
   const black = bars();
   const grit = createGrit();
   const rest = createRest(caves.def.scenes.find(s => s.kind === 'threat'));
-  let pressed = false;
-  let held: [yaw: number, pitch: number] | undefined;
   let on: { scene: number; act: Act; t: number } | undefined;
   /** The scene just over, and since when. */
   let past: { act: Act; t: number } | undefined;
   /** What a scene does to the lens of his own eyes, degrees: it goes on after it, till it is let go. */
   let gaze = 0;
-  const press = (e: Event) => {
-    pressed ||= !!held && !(e as KeyboardEvent).repeat;
-  };
-  for (const type of ['keydown', 'mousedown']) {
-    document.addEventListener(type, press, { signal: ac.signal, capture: true });
-  }
   return {
-    keys(keys, look) {
-      if (!frozen(caves)) {
-        if (held) {
-          [look.yaw, look.pitch] = held;
-          held = undefined;
-        }
-        return keys;
-      }
-      held ??= [look.yaw, look.pitch];
-      [look.yaw, look.pitch] = held;
-      const out = pressed ? KEY.USE : 0;
-      pressed = false;
-      return out;
-    },
+    keys: (keys, look) => hold.keys(keys, look, frozen(caves)),
     look(fr, now, world) {
       tellDuel(now?.chief, fr.dt);
       const scene = now && caves.def.scenes[now.scene];
@@ -183,7 +163,7 @@ export const createStage = (caves: CavesState): Stage => {
       grit.draw(show);
     },
     destroy() {
-      ac.abort();
+      hold.remove();
       black.remove();
       setParts();
       tellDuel(undefined, 0);

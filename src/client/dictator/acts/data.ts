@@ -241,8 +241,6 @@ export const RISE = {
 
 /** The execution's victim, in ticks round its two blows (EXECUTE.KNEEL, EXEC.TICKS). */
 export const EXECUTED = {
-  /** His killer's katana aims so much lower (radians) for the first cut, at a man on his knees: ticks in from, to, out from, to. */
-  aim: [0.36, 10, 24, 46, 58],
   /** He turns to his killer over so many ticks, and lifts his head to him. */
   turn: 14,
 };

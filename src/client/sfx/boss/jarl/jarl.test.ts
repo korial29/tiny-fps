@@ -41,6 +41,7 @@ const setup = () => {
   const spin = { set: vi.fn() };
   const audio = {
     bank: vi.fn(),
+    listen: vi.fn(),
     loop: vi.fn(() => spin),
     play: vi.fn((id: number, _at?: unknown, _db?: number, _rate?: number) => {
       if (deaf) {
@@ -168,6 +169,22 @@ describe('the hunt heard', () => {
     expect(spin.set.mock.calls.at(-1)![0]).toBe(0);
   });
 
+  it('bites who it wounds, swung or in flight, and nobody further off', () => {
+    const { audio, heard, see } = setup();
+    see({}, {}, {}, { hp: 8 });
+    see({ act: ACT.SWEEP, t: 20 }, {}, {}, { hp: 8 });
+    see({ act: ACT.SWEEP, t: 16 }, {}, {}, { hp: 5 });
+    see({ act: ACT.SWEEP, t: 12 }, {}, {}, { hp: 5 });
+    // A guard's shot, far from him.
+    see({ act: ACT.SWEEP, t: 8 }, {}, {}, { hp: 4, x: 30 });
+    expect(heard).toEqual(['SWEEP', 'HIT']);
+    expect(audio.play.mock.calls[1][1]).toEqual([6, 1, 0]);
+    const axe = { axe: { x: 29, y: 1.4, z: 0, yaw: 0, back: false } };
+    see({ act: ACT.BARE, t: 200 }, axe, {}, { hp: 4, x: 30 });
+    see({ act: ACT.BARE, t: 196 }, axe, {}, { hp: 0, down: 60, x: 30 });
+    expect(heard.filter(n => n === 'HIT')).toHaveLength(2);
+  });
+
   it('grips, then frees the red or throws him', () => {
     const { audio, heard, see } = setup();
     const held = { held: { id: MATE, x: 6, y: 0.8, z: 0 } };
@@ -255,7 +272,7 @@ describe('the sounds themselves', () => {
       // Each call banks one.
     }
     expect(audio.bank.mock.calls.map(c => c[0])).toEqual(JARL_SOUNDS);
-    expect(JARL_SOUNDS).toHaveLength(4 + 23);
+    expect(JARL_SOUNDS).toHaveLength(4 + 23 + 9);
     expect(JARL_SOUNDS.every(id => BANKED.includes(id))).toBe(true);
   });
 

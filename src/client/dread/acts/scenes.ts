@@ -3,6 +3,7 @@ import { ACT } from '../../../shared/boss/data';
 import { dies, executed, kneels, rises, stunned } from './beaten';
 import { aims, charges, coils, heaves, pounds, turns } from './core';
 import { fights, launches, looks, raises, spins, sprays, stamps, vents, wakes } from './fortress';
+import { orders, watches } from './command';
 import { DEAD, EXECUTION } from './moment';
 import type { Scene } from './moment';
 
@@ -22,6 +23,8 @@ const SCENES: Record<number, Scene> = {
   [ACT.SLAM]: pounds,
   [ACT.BEAM_WIND]: aims,
   [ACT.BEAM]: turns,
+  [ACT.ORDER]: orders,
+  [ACT.WATCH]: watches,
   [ACT.KNEEL]: kneels,
   [ACT.BROKEN]: stunned,
   [ACT.RISE]: rises,

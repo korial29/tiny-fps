@@ -189,7 +189,7 @@ export const XENO_FEED = 1;
  * is (feast.ts topple()). Without the katana in hand it is the fists' (the user, 2026-11-17): the
  * same lock, dashing to EXEC.FIST metres, a punch in the belly on the thrust's strike drops him on
  * his knee the same, and a punch down on his head on the lock's last tick bursts it (LIMB.BURST).
- * The fists strike nothing on the host: their blows are drawn (feast.ts pummel()).
+ * The fists strike nothing on the host: their blows are drawn (client/glory/).
  */
 export const EXEC = {
   TICKS: 88,

@@ -2,6 +2,7 @@
 // 2026-12-27): the moves (moves.ts) with their poses in the killer's eyes and as the others see them,
 // the xeno's own view of its kill (xeno/feast/eyes/), and the run through them at load (warm.ts).
 import { createEyes } from '../xeno/feast/eyes/eyes';
+import { marksOf } from './boss/marks';
 import { createGlory } from './glory';
 import {
   before,
@@ -34,6 +35,7 @@ export const kills = {
   helmOf,
   keeps,
   leaning,
+  marksOf,
   moveOf,
   played,
   roomIn,

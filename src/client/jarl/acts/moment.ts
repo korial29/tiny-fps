@@ -21,6 +21,8 @@ export interface Moment extends Clock {
   back: boolean;
   /** RISE out of an execution: thrown down first. */
   felled: boolean;
+  /** In a xeno's claws, stunned: thrown off it by the bite, his RISE is an executed one's. */
+  bitten: boolean;
   /** Seconds since his feet are on the floor again, out of a leap; 0 in the air. */
   down: number;
   /** How far his axe is from him, metres, on its way back; Infinity else. */
@@ -28,6 +30,10 @@ export interface Moment extends Clock {
   /** The execution's ticks, and whether by the fists. */
   e: number;
   fist: boolean;
+  /** Seconds into his order, below 0 before it, and into his watch (command.ts); whom he follows then: his head's, his neck's, his trunk's turn to them (boss/gaze.ts). */
+  order: number;
+  watch: number;
+  look: readonly (readonly [left: number, up: number])[];
 }
 export type Scene = (m: Moment) => Stance;
 
@@ -81,6 +87,14 @@ export const course = (
     }
   }
   return b;
+};
+
+/** `b`, his axe's head and his fist on it so far ahead, `k` of it (data.ts ROUND). */
+export const ahead = (b: Stance, [head, fist]: number[], k: number): Stance => {
+  const o = { ...b, axe: b.axe.slice(), armR: b.armR.slice() };
+  o.axe[3] -= head * k;
+  o.armR[2] -= fist * k;
+  return o;
 };
 
 /** `b` breathing hard, `k` of a man out of breath, `rate` a second: the belly, the chest, the shoulders, the head last. */

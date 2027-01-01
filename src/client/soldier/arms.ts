@@ -92,8 +92,7 @@ export const armed = (d: Dress) => {
     // person's does (body/draw.ts), and grows back out of it.
     size > 0 &&
     (!p.down || !!loose) &&
-    !driving(r) &&
-    r.pum === undefined
+    !driving(r)
   ) {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
     const sp = swapOf(p, (isHunter && !p.sided) || !!ninja);

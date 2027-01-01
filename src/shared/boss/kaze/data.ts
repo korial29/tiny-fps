@@ -1,7 +1,7 @@
 // Kazehime's numbers (docs/KAZEHIME.md; the user, 2026-12-25: the goddess of the wind of the Hyoko, in two
 // phases). The figures are the main session's proposals, and what they left open settled here, tuned by bot
 // matches (docs/BOTS.md). Times in ticks (TICK_HZ a second), distances in metres, health in points.
-import { ALTAR_AT, DECK, FLOOR, SHRINES_AT } from '../../altar/data';
+import { ALTAR_AT, DECK, FLOOR, GUARDS_AT, SHRINES_AT } from '../../altar/data';
 import { TICK_HZ } from '../../constants/core';
 import type { Lair } from '../data';
 
@@ -111,5 +111,5 @@ export const SPENT = secs(2);
 /** Her places by map key (Rules.map): Seraphfall's is its altar (altar/, maps.ts DENS). She hangs over it from the start, facing the gate red comes by. */
 const SPOT: Lair['arena'] = [ALTAR_AT[0], DECK, ALTAR_AT[1], Math.PI / 2];
 export const KAZE_LAIRS: Readonly<Record<string, Lair>> = {
-  seraphfall: { throne: SPOT, arena: SPOT, bounds: FLOOR, shrines: SHRINES_AT },
+  seraphfall: { throne: SPOT, arena: SPOT, bounds: FLOOR, shrines: SHRINES_AT, guards: GUARDS_AT },
 };

@@ -23,7 +23,7 @@ import {
   TEETH,
   TRAIL,
 } from '../data/face';
-import { crown } from './crown';
+import { band, spikes } from './crown';
 import { faceAt, seated, skull, spotted, stripes } from './face';
 import { HEAD_AHEAD, HEAD_RISE } from '../constants';
 import { headHide, spots } from './hide';
@@ -124,11 +124,19 @@ function teeth(out: number[], lod: 0 | 1) {
 
 const heads: Partial<Record<number, Record<string, number[]>>> = {};
 const strands: Partial<Record<number, Strand[]>> = {};
+/** Which floats of 'Bare crown' are its spikes: from, to. */
+const spiked: Partial<Record<number, [number, number]>> = {};
 const shut: Partial<Record<number, number[]>> = {};
 /** What of the bare head moves (hair.ts): its dreadlocks, each apart, and its eyes shut, vertex for vertex as open. */
 export const bareLife = (lod: 0 | 1 | 2): { strands: Strand[]; shut: number[] } => {
   bareHead(lod);
   return { strands: strands[+!!lod]!, shut: shut[+!!lod]! };
+};
+
+/** Which floats of its part 'Bare crown' are the spikes, from and to: the Jarl has none (jarl/head.ts). */
+export const bareSpikes = (lod: 0 | 1 | 2): [number, number] => {
+  bareHead(lod);
+  return spiked[+!!lod]!;
 };
 
 /** The bare head's parts at `lod` (2 as 1: only the character picture draws it), each built once, seated as the helmet. */
@@ -179,11 +187,16 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
       },
     };
   });
+  const crown = make(band);
+  const from = crown.length;
+  spikes(crown, at);
+  spiked[at] = [from, crown.length];
+  brow(crown, at);
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
     'Bare skull': hide.concat(seat(make(stripes, slits)), dots),
-    'Bare crown': seat(make(crown, brow)),
+    'Bare crown': seat(crown),
     'Bare eyes': seat(make(eyes)),
     'Bare fangs': seat(make(teeth)),
   };

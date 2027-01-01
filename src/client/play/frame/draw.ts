@@ -1,4 +1,6 @@
 import { guardsKit } from '../../guards/kit';
+import type { Vec3 } from '../../mesh';
+import { sparking } from '../../beams/sparking';
 import { buildOf } from '../../../shared/kit';
 import { PHASE, armable } from '../../../shared/station';
 import { lookMode } from '../../survival/look';
@@ -78,11 +80,12 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     for (const [id, pose, curls] of eyes?.pins() ?? []) {
       rd.pin?.(id, pose, curls);
     }
-    glory?.bleed((at, n, speed, dir, foe, near) =>
-      tracer.gore(at, n, speed, dir, beast(foe), near),
-    );
+    const machine = (id: number) => others.some(q => q.id === id && q.dread);
+    const bled = (at: Vec3, n: number, speed: number, dir: Vec3, foe: number, near?: number) =>
+      machine(foe) ? sparking(tracer)(at, n) : tracer.gore(at, n, speed, dir, beast(foe), near);
+    glory?.bleed(bled);
     // The xeno's prey, at its lens (xeno/feast/eyes/).
-    eyes?.bleed((at, n, speed, dir, near) => tracer.gore(at, n, speed, dir, false, near));
+    eyes?.bleed(bled);
     // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
     const busy = s.step < STEPS.length && s.loads.busy(now);
     // This machine measured (auto/), its frames under the match's own drawn next: none is seen.

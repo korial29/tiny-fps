@@ -91,6 +91,6 @@ export default function* (
     smoke: plumes(def, fires),
     station: STATION,
     shader: BEACH_SHADER,
-    ...(den && { storm: den.createRaid }),
+    ...(den && { storm: den.createRaid, lasers: den.lasers }),
   };
 }

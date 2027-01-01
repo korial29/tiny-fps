@@ -6,7 +6,9 @@ import { BEAM } from '../../../shared/boss/dread/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { starts, ticks } from '../../boss/clock';
+import { gaze, gazeOn } from '../../boss/gaze';
 import { drift } from '../../dictator/acts/life';
 import { sway } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
@@ -32,6 +34,7 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
   m: {
     ...{ t: 9, left: Infinity, early: 0, began: 0, T: 0, after: ACT.FIGHT, core, stand: STANDS },
     ...{ heat: 0, twin: false, way: 1, line: p.yaw, yaw: p.yaw, e: 0, felled: false },
+    look: gaze().at,
   },
   ...{ scene: ACT.FIGHT, walk: walk(), s: servos(core ? LIMPS : STANDS), held: {} },
   ...{ goal: p.yaw, hull: [p.yaw, 0], yaw: p.yaw, veer: 0, line: [p.yaw, 0], spin: [0, 0] },
@@ -45,6 +48,7 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
     raised: false,
     pose: { rot: [] },
     look: WHOLE,
+    gaze: gaze(),
   },
 });
 
@@ -52,6 +56,8 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
 export interface With {
   doom?: number;
   killer?: Vec3;
+  /** Everyone drawn, itself among them: the fight it watches. */
+  crowd?: readonly PlayerState[];
 }
 
 /** The way of its line now: run on since it was told, as fast as the rules turn it (BEAM's own pace, what is left of the gun's arc). */
@@ -118,6 +124,10 @@ export const machineOn = (
     }
   }
   const limp = m.core ? 1 : 0;
+  if (scene === ACT.WATCH) {
+    gazeOn(g.gaze, m.T, p, dt, w.crowd);
+    m.look = g.gaze.at;
+  }
   const o = sceneOf(scene)(m);
   blows(g, scene, e);
 
@@ -195,7 +205,7 @@ export const machineOn = (
   g.raised = !!o.feet?.raise;
   // Its front goes with the last blow of the execution, or with the shock of its rise.
   const goes =
-    (scene === EXECUTION && !m.core && m.e >= EXEC.CUTS[1]) || (scene === ACT.RISE && m.left < 0.5);
+    (scene === EXECUTION && !m.core && m.e >= BEATS.LAST) || (scene === ACT.RISE && m.left < 0.5);
   if (goes && g.torn === undefined && !g.look.core) {
     [g.torn, g.plates] = [0, loosened(p.y)];
   }

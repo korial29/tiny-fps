@@ -8,6 +8,10 @@ import { TEMPLE } from './temple/temple';
 import { SKEWER } from './skewer/skewer';
 import { SKEWER_SABRE, TROPHY_SABRE } from './sabre/sabre';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
+import { FELL } from './boss/fell';
+import { FELL_SABRE } from './boss/fell-sabre';
+import { RAKE } from './boss/rake';
+import { SMITE } from './boss/smite';
 import type { Arm, Move } from './types';
 
 export const MOVES: readonly Move[] = [
@@ -23,6 +27,9 @@ export const MOVES: readonly Move[] = [
   SKEWER_SABRE,
   TROPHY_SABRE,
 ];
+
+/** On a boss (boss/marks.ts), one to each arm: he lives through it, in an act of his own. */
+export const BOSS_MOVES: readonly Move[] = [SMITE, FELL, FELL_SABRE, RAKE];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
 const forced = () => told ?? new URLSearchParams(globalThis.location?.search ?? '').get('glory');
@@ -52,3 +59,7 @@ export const pick = (
   const all = MOVES.filter(m => (m.with ?? ['fists']).includes(arm));
   return all.find(m => m.name === name) ?? all[Math.floor(fate * all.length) % all.length];
 };
+
+/** The move `arm` executes a boss with. */
+export const pickBoss = (arm: Arm): Move | undefined =>
+  BOSS_MOVES.find(m => (m.with ?? ['fists']).includes(arm));

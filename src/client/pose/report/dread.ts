@@ -14,12 +14,14 @@ import {
   WALK,
   WALK_CORE,
 } from '../../../shared/boss/dread/data';
+import { ORDER } from '../../../shared/boss/wave';
 import { BROKEN, KNEEL, RISE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { BossState, DreadState, PlayerState } from '../../../shared/types';
 import { again, at, beat } from './beats';
 import type { Beat } from './beats';
+import { fray } from './jarl';
 import type { Move } from './moves';
 
 /** What a move of its has beside Move: the snapshot's word at the tick `k`, it at `p`; the tick it is put down for good. */
@@ -116,6 +118,16 @@ const FIGHT = (ticks: number) => beat(ACT.FIGHT, ticks);
 export const DREAD_MOVES: Record<string, Move> = {
   dreadidle: playing(FORTRESS, [FIGHT(960)]),
   dreadidlecore: playing(CORE, [FIGHT(960)]),
+  dreadorder: {
+    ...playing(FORTRESS, [
+      beat(ACT.ORDER, ORDER),
+      beat(ACT.WATCH, 240, { untold: true }),
+      beat(ACT.WAKE, WAKE),
+      FIGHT(60),
+    ]),
+    fray,
+  },
+  dreadwatch: { ...playing(FORTRESS, [beat(ACT.WATCH, 2400, { untold: true })]), fray },
   // Off, on, turning, stopping, and round on the spot.
   ...Object.fromEntries(
     (

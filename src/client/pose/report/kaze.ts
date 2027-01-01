@@ -1,6 +1,7 @@
 // Kazehime's acts as the report and the shots play them (docs/KAZEHIME.md): one after another, each its ticks, what
 // a snapshot says of it in each, and where she floats meanwhile, by the rules' own hand (room/boss/kaze/flight.ts).
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { ORDER } from '../../../shared/boss/wave';
 import { BROKEN, FALL_ACCEL, RISE } from '../../../shared/boss/acts';
 import {
   CRESCENTS,
@@ -29,6 +30,7 @@ import { diveTicks, divesAt } from '../../../shared/room/boss/kaze/flight';
 import type { BossState, Gale, KazeState, Lane, PlayerState } from '../../../shared/types';
 import { at, beat } from './beats';
 import type { Beat } from './beats';
+import { fray } from './jarl';
 import type { Move } from './moves';
 
 /** What a move of hers has beside Move: the snapshot's word at the tick `k`, her at `p`; the tick she is put down for good. */
@@ -224,6 +226,19 @@ const { EYE } = PHASE;
 
 export const KAZE_MOVES: Record<string, Move> = {
   kazeidle: playing([FIGHT(960)], { sealed: true }),
+  kazeorder: {
+    ...playing(
+      [
+        act(ACT.ORDER, ORDER),
+        act(ACT.WATCH, 240, { untold: true }),
+        act(ACT.SUMMON, SUMMON),
+        FIGHT(60),
+      ],
+      {},
+    ),
+    fray,
+  },
+  kazewatch: { ...playing([act(ACT.WATCH, 2400, { untold: true })], {}), fray },
   kazelow: playing([FIGHT(960)], {}),
   kazeeye: playing([FIGHT(960)], { phase: EYE }),
   kazefly: playing(

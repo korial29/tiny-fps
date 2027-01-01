@@ -44,22 +44,22 @@ halberd, the sounds, a dead one's hands (`guards/limp.ts`). Cameras: `npm run sh
 **Their chief** (the user, 2026-12-31, in place of "never their chief: he is the palace's only boss"). He got away at the end of the caves
 ([CAVES.md](CAVES.md#the-chief-the-user-2026-12-30)); he comes in with the third wave, beside its five men, and dies here for good.
 
-- *Behind his men.* While one of them is up or still to come he stands on the great stair's landing, under the throne (`SPOTS.captain`), and
+- _Behind his men._ While one of them is up or still to come he stands on the great stair's landing, under the throne (`SPOTS.captain`), and
   strikes only who comes within his reach. Nothing hurts him, and red's bots leave him alone (`hangsBack()`, `aloof()`).
-- *Then alone.* He comes down with his halberd and the caves' three specials, by the same code (`room/chief/specials.ts`, on a `Captaincy`
+- _Then alone._ He comes down with his halberd and the caves' three specials, by the same code (`room/chief/specials.ts`, on a `Captaincy`
   that the caves and `Throne.captain` each keep). `room/boss/captain.ts` has what is the palace's: whom he goes for (the nearest red, a person
   counted 4 m nearer than a bot, kept till another is 3 m nearer), and where a special may start: from the hall's flat floor, at a man less
   than 1.5 m above it. On the stair, the steps and the galleries he has his halberd alone: the ring and the crescent run flat. No ground to
   keep to, no third weapon to wait for. His ring, his crescent and his whirl meet each red they reach, once each.
-- *His health*: `CAPTAIN.hp`, half the caves' (marine 120, ninja 65, Hunter 128, xeno 65), no more for several people, as the guards' and the
+- _His health_: `CAPTAIN.hp`, half the caves' (marine 120, ninja 65, Hunter 128, xeno 65), no more for several people, as the guards' and the
   Dictator's. A bot's hit on him takes 0.4 of itself (`CAPTAIN.mate`), as his master's posture counts it: whole, a person and three bots had
   him down in 20 s. `npx tsx scripts/palace-chief.ts` plays him, a machine in the person's seat with three mates, 8 seeds a class: marine 53 s
   (42 to 64), ninja 50 s (42 to 67), Hunter 54 s (27 to 72), each time dead.
-- *His end*: any last blow kills him, a glory kill or a xeno's bite takes him from `GLORY_HP` down (`mayTake()`), and his body stays. Then the Dictator
+- _His end_: any last blow kills him, a glory kill or a xeno's bite takes him from `GLORY_HP` down (`mayTake()`), and his body stays. Then the Dictator
   comes down.
-- *A full room.* None of the six is ever missing (`levy()`): red's bots give up their places to the wave. Where the people alone fill the room, the
+- _A full room._ None of the six is ever missing (`levy()`): red's bots give up their places to the wave. Where the people alone fill the room, the
   men still owed come in as others fall, in their places, their chief the last. The conquest's room (12) has them all at once, bots included.
-- *On the page* his yellow bar takes the place of the Dictator's while he fights alone (`BossState.chief`, `protocol/boss.ts`), then gives it back; who
+- _On the page_ his yellow bar takes the place of the Dictator's while he fights alone (`BossState.chief`, `protocol/boss.ts`), then gives it back; who
   joins late has it.
   Cameras: `chief-lead`, `chief-post`, `chief-close`, `chief-slam`, `chief-crescent`, `chief-whirl` of the same target.
 

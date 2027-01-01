@@ -1,6 +1,6 @@
 import { sex } from './traits';
 import { lipPaint, swell } from './lips';
-import { LINE_SHADE } from './data/lips';
+import { FOLD_END, INNER_EDGE, LINE_SHADE } from './data/lips';
 import { clamp } from '../../shared/maths/clamp';
 import { bell } from '../shape/bell';
 import { ease, span } from '../shape/ease';
@@ -375,7 +375,7 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
       T.brow * bell(ax - 0.03, 0.025) * bell(y - arcade(ax), 0.007) +
       T.cheekbone[0] * bell(ax - T.cheekbone[1], T.cheekbone[2]) * bell(y - 1.668, 0.011) +
       T.angle[0] * bell(ax - T.angle[1], T.angle[2]) * bell(y - T.angle[3], T.angle[4]) -
-      T.hollow * bell(ax - 0.05, 0.012) * bell(y - 1.632, 0.01) +
+      T.hollow[0] * bell(ax - 0.05, 0.012) * bell(y - 1.632, T.hollow[1]) +
       0.0022 * bell(x, 0.027) * bell(dy - 0.0125, 0.006) +
       swell(ax, dy, T) -
       0.001 * bell(x, 0.016) * bell(dy + 0.0143, 0.003) +
@@ -396,7 +396,7 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
       0.0006 * bell(x, 0.0045) * bell(dy - 0.0024, 0.002) -
       0.0016 *
         bell(ax - 0.014 - 0.014 * fold, 0.0028) *
-        step(MOUTH_Y - 0.0028, MOUTH_Y + 0.0032, y) *
+        step(MOUTH_Y + FOLD_END[0], MOUTH_Y + FOLD_END[1], y) *
         (1 - step(1.651, 1.657, y)));
   return d;
 };
@@ -459,7 +459,10 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
     if (Math.abs(dy) < 0.0009 && ax < MOUTH_X - 0.0015) {
       // The colour a corner has first says which pass draws it: the mouth's dark must not shine as skin does.
       const k = clamp(3 * (1 - ax / MOUTH_X));
-      return Math.abs(dy) < 0.0003 ? [LINE, LIP, 1 - k] : [LIP, INNER, k];
+      // The line fades to the inner edges' colour, not the lips': the same shut, as dark as they are open.
+      return Math.abs(dy) < 0.0003
+        ? [LINE, INNER, 1 - k]
+        : [LIP, INNER, clamp(INNER_EDGE * (1 - ax / MOUTH_X))];
     }
     if (l > 0) {
       return [STUBBLE, LIP, l];

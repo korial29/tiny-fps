@@ -42,6 +42,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
+import { ashen, ashes } from './ember/ashes';
 import { giant, goddess, hanging, machine } from './bosses';
 import { letFall } from './loose';
 import { FLINCH, FLINCH_UP, JOLT_TURN, thrownBack } from './data/animate';
@@ -83,7 +84,12 @@ export const animate = (
       book.delete(id);
     }
   }
+  const gone = (id: number) => ashen(book.get(id));
   for (const shown of others) {
+    // Burnt away, nothing of him moves.
+    if (ashes(book, shown, dt)) {
+      continue;
+    }
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
     const seen = book.get(shown.id);
     // A survival crawler's kill puts the weapon away: nothing in hand until he is back (disarm.ts).
@@ -103,7 +109,7 @@ export const animate = (
       looks?.get(shown.id)?.role === ROLE.NINJA,
     );
     if (seen) {
-      const w = watched(p, others, seen.watching);
+      const w = watched(p, others, seen.watching, gone);
       // Once the blow of an execution is in, its killer looks at his victim's head as drawn, bowed,
       // and the victim, doubled over, at no one.
       const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];

@@ -2,6 +2,7 @@ import type { Cast } from './cascade/data';
 import { SHADOW, STILL } from './constants';
 import type { Setter } from './shader';
 import type { Pieces } from './store';
+import { ARC } from '../gun/data/paint';
 import { packed } from '../armor/bell/bend';
 import { DENSE } from '../xeno/data/bend';
 
@@ -9,6 +10,8 @@ import { DENSE } from '../xeno/data/bend';
 const NO_GLOW = [0, 0, 0] as const;
 /** A piece's fold when it has none (Draw.o). */
 const UNFOLDED = new Float32Array(4);
+/** What a piece burns in when it does not say: the rail gun's violet, nothing charred first. */
+const BOLT = [...ARC, 0];
 /** Where a blade's line is drawn in the near shadow window, in texels aside: round it, so three texels wide or more at any slope. */
 const WIDE = [-1, 0, 1].flatMap(x => [-1, 0, 1].map(y => [x, y] as const));
 
@@ -27,7 +30,7 @@ export const placePieces = (
 ) => {
   let [gp, fu, au] = [0, 0, 0];
   for (let i = from; i < to; i++) {
-    const { m, q, t, k, f, w, h, s, z, b, c, e, l, o } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, v, b, c, e, l, o } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
       [gp, fu, au] = [g, r, a];
@@ -42,6 +45,13 @@ export const placePieces = (
     uni('uniform1f', 'Fz', z ?? 0);
     if (o) {
       uni('uniform4fv', 'Fd', o);
+    }
+    // The embers' triangles counted from the piece's own first vertex, as dissolve() does: a blade's line
+    // in the store before it put the count a vertex off, and triangles torn in two ran to the floor. The
+    // bolt's are left as they were (its look stays as it is, the user, 2026-12-31).
+    uni('uniform1i', 'Zo', v && !f ? m.first : 0);
+    if (z && !depth) {
+      uni('uniform4fv', 'Zc', v ?? BOLT);
     }
     if (f) {
       // Posed by the shader from its texels: no vertex array.
@@ -122,6 +132,7 @@ export const placePieces = (
   }
   uni('uniform1f', 'Ak', 0);
   uni('uniform1f', 'Fz', 0);
+  uni('uniform1i', 'Zo', 0);
   uni('uniform4fv', 'R', STILL);
   gl.bindVertexArray(main);
 };

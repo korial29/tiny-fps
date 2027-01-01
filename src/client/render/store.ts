@@ -45,8 +45,10 @@ export interface Draw {
   l?: Mesh;
   /** Close hair (hair.ts), coloured `rgb`, swung by `sw` in the head's frame at the time `t`: the shader sways it (swayOf()). */
   h?: { rgb: number[]; sw: Vec3; t: number };
-  /** How far the rail gun's bolt has burnt it away, 0 to 1 (fried()): the shader does dissolve(). */
+  /** How far it has burnt away, 0 to 1, by the rail gun's bolt (fried()) or dead (Runner.ember): the shader does dissolve(). */
   z?: number;
+  /** With `z`, what it burns in: the bolt's violet (ARC) when absent, a dead body's red (soldier/ember/). */
+  v?: readonly number[];
   /** Painted (hunter/paint.ts): its vertices from `run[0]` up to `run[1]` are drawn in `rgb`, their own shade kept. */
   c?: { rgb: number[]; run: [number, number] };
   /**

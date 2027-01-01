@@ -10,8 +10,8 @@ export type Traits = {
   socket: number;
   /** The cheekbones: how far out, how far across from the middle, how wide. */
   cheekbone: [number, number, number];
-  /** Under the cheekbones: a hollow (over 0) or a fullness (under 0). */
-  hollow: number;
+  /** Under the cheekbones: a hollow (over 0) or a fullness (under 0), and how tall. */
+  hollow: [number, number];
   /** The jaw's corners: how far out, how far across, how wide, how high, how tall. */
   angle: [number, number, number, number, number];
   /** How soft the jaw's line is round its angle under the ear (jaw() in head.ts). */
@@ -67,7 +67,8 @@ export const MALE: Traits = {
   brow: 0.0105,
   socket: 0.013,
   cheekbone: [0.0065, 0.048, 0.012],
-  hollow: 0.0026,
+  // Tall, its lower edge faded down the cheek (2027-01-01: at 10 mm it was a band of light at the lips' height).
+  hollow: [0.0026, 0.016],
   angle: [0.007, 0.057, 0.017, 1.605, 0.016],
   angleSoft: 0.006,
   jawLine: [1.587, 0.0165, 1.4, 1.25, 2.05, 0.0255],
@@ -101,7 +102,7 @@ export const FEMALE: Traits = {
   brow: 0.0038,
   socket: 0.01,
   cheekbone: [0.006, 0.046, 0.016],
-  hollow: -0.0012,
+  hollow: [-0.0012, 0.01],
   angle: [0.006, 0.051, 0.015, 1.599, 0.014],
   angleSoft: 0.0045,
   jawLine: [1.588, 0.012, 1.6, 1.3, 1.75, 0.03],

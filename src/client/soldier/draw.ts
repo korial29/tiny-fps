@@ -32,6 +32,7 @@ import { RAW } from './common';
 import { STUMP_X } from './data/common';
 import { dissolve, driving, fried, streaks } from './grasp';
 import { HURT, MAD, WATCH } from './runner';
+import { RED } from './ember/data';
 import { stance } from './stance';
 import { pool } from '../survival/acid';
 import type { Dress, Runner } from './types';
@@ -69,7 +70,7 @@ import { isGuard } from '../guards/state';
 import { gildCloth, leaderLivery } from '../uprising/gold/gold';
 
 /**
- * Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away: at level of detail `lod`
+ * Draws the runner and gives back its solved skeleton, or nothing once it has burnt away: at level of detail `lod`
  * (see body(): 0 far, 1 near, 3 close; its weapon is near when the runner is close), in `color`, posed by its gait. A dash
  * trails a few glowing streaks.
  */
@@ -85,12 +86,19 @@ export const soldier = (
 ) => {
   const { p } = r;
   const k = fried(p);
-  if (k >= 1) {
+  /** How far he has burnt away in red (ember/), all he is drawn with at once. */
+  const ember = p.fried ? 0 : (r.ember ?? 0);
+  if (ember > 0 && r.look?.role === ROLE.XENO && r.pool !== undefined) {
+    // Its pool burns on the host after its body has gone: drawn first, no part of the embers.
+    pool(out, p, r.pool);
+  }
+  if (k >= 1 || ember >= 1) {
     return;
   }
+  const whole = out.length;
   // A body coming apart stays posed by the shader, which burns it away (Fz, dissolve()): skinned
   // on the CPU, it cost 5 to 75 ms a frame for the bolt's 0.9 s.
-  const [gpu, n0, v0] = [list, list?.length ?? 0, out.length];
+  const [gpu, n0] = [list, list?.length ?? 0];
   /** A rigid piece on a joint: into `out`, or made once at the origin into the store and placed there, `scale` its size. */
   const rigid = (
     key: string,
@@ -377,6 +385,7 @@ export const soldier = (
     gpu,
     rigid,
     k,
+    burnt: k || ember,
     color: cloth,
     build,
     picked,
@@ -507,7 +516,7 @@ export const soldier = (
         }
       }
     }
-    if (xeno && r.pool !== undefined) {
+    if (xeno && r.pool !== undefined && !ember) {
       pool(out, p, r.pool);
     }
     if (xeno) {
@@ -570,9 +579,17 @@ export const soldier = (
     const { x, y, z } = r.p;
     streaks(out, r, color, ([a, u, f]) => [x + a * c - f * s, y + u, z - a * s - f * c]);
   }
-  guard?.fold(p.id, out, v0, gpu, n0);
-  for (let i = n0; k > 0 && gpu && i < gpu.length; i++) {
-    gpu[i].z = k;
+  guard?.fold(p.id, out, whole, gpu, n0);
+  for (let i = n0; (k > 0 || ember > 0) && gpu && i < gpu.length; i++) {
+    gpu[i].z = k || ember;
+    gpu[i].v = ember ? RED : undefined;
+  }
+  if (ember > 0) {
+    dissolve(out, whole, ember, RED);
+    // What is left has moved: no float of it is still where the gilt was.
+    if (r.gilt) {
+      r.gilt.length = 0;
+    }
   }
   return s;
 };

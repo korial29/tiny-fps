@@ -11,10 +11,41 @@ import type { Vec3 } from '../../mesh';
 import { palette } from '../../skin/head';
 import type { Skin } from '../../skin/lofts';
 import { body } from '../../skin/pose';
-import { HEAD } from '../data/chief';
+import { HEAD, TRAIT } from '../data/chief';
 import { STRIDE } from '../../mesh';
 import { face, own, spotsOf } from './face';
 import { hairOf } from './hair';
+
+/**
+ * The drawn skin of his face by x and y: the corners of its foremost triangle there, each with its share of the place. Under his traits, as
+ * his pieces are laid: they move the skin by millimetres, and the bare marine's vertex nearest to a piece is another part of the face.
+ */
+const skinUnder = (man: Skin) => {
+  const v = Float64Array.from(man.v);
+  for (const [ch, k] of TRAIT) {
+    man.m[ch]?.i.forEach((i, e) =>
+      [0, 1, 2].forEach(r => (v[i * 6 + r] += k * man.m[ch].d[e * 6 + r])),
+    );
+  }
+  const tris = Array.from({ length: man.t.length / 3 }, (_, t) => [
+    ...man.t.slice(t * 3, t * 3 + 3),
+  ]).filter(t => t.every(i => man.g[i] === KIND.HEAD && v[i * 6 + 2] < 0));
+  return (x: number, y: number): [vertex: number, share: number][] => {
+    let [best, front]: [[number, number][], number] = [[], Infinity];
+    for (const t of tris) {
+      const [a, b, c] = t.map(i => [v[i * 6] - x, v[i * 6 + 1] - y]);
+      const s = [b[0] * c[1] - b[1] * c[0], c[0] * a[1] - c[1] * a[0], a[0] * b[1] - a[1] * b[0]];
+      const all = s[0] + s[1] + s[2];
+      const share = s.map(k => k / all);
+      const z = t.reduce((sum, i, k) => sum + share[k] * v[i * 6 + 2], 0);
+      if (share.every(k => k >= 0) && z < front) {
+        [best, front] = [t.map((i, k) => [i, share[k]]), z];
+      }
+    }
+    expect(best, `skin at ${x},${y}`).toHaveLength(3);
+    return best;
+  };
+};
 
 describe('the bare head of the guards’ chief', () => {
   let man: Skin;
@@ -31,6 +62,10 @@ describe('the bare head of the guards’ chief', () => {
     };
     const rest = drawn(new Float32Array(CHANNELS));
     const spots = spotsOf(3);
+    const on = skinUnder(man);
+    const under = spots.map(({ d }, i) =>
+      d.length ? on(rest[i * STRIDE], rest[i * STRIDE + 1]) : [],
+    );
     for (const [name, pose] of Object.entries({
       ...POSE,
       TALK: [
@@ -48,20 +83,15 @@ describe('the bare head of the guards’ chief', () => {
           return;
         }
         const at = rest.slice(i * STRIDE, i * STRIDE + 3);
-        let [near, far] = [-1, Infinity];
-        man.g.forEach((kind, k) => {
-          const l = Math.hypot(...at.map((c, r) => c - man.v[k * 6 + r]));
-          if (kind === KIND.HEAD && l < far) {
-            [near, far] = [k, l];
-          }
-        });
         const moved = [0, 0, 0];
-        man.m.forEach((m, ch) => {
-          const k = m.i.indexOf(near);
-          if (w[ch] && k >= 0) {
-            [0, 1, 2].forEach(r => (moved[r] += w[ch] * m.d[k * 6 + r]));
-          }
-        });
+        under[i].forEach(([k, share]) =>
+          man.m.forEach((m, ch) => {
+            const e = w[ch] ? m.i.indexOf(k) : -1;
+            if (e >= 0) {
+              [0, 1, 2].forEach(r => (moved[r] += share * w[ch] * m.d[e * 6 + r]));
+            }
+          }),
+        );
         const off = Math.hypot(...moved.map((c, r) => now[i * STRIDE + r] - at[r] - c));
         expect(off, `${name} ${at}`).toBeLessThan(0.0025);
       });

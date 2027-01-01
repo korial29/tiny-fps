@@ -97,6 +97,8 @@ export type Fly = {
   rank?: number;
   /** The haircut the runner picked (HAIR_NAMES); absent, his id's. */
   hair?: number;
+  /** Every face held in one pose (expression.ts HOLD): speaking, the jaw open as on a syllable leant on, or the mouth shut. */
+  says?: 'open' | 'shut';
   /** The skin tone the runner picked (an index of TONES); absent, his id's. */
   tone?: number;
   /** The Hunter without his helmet, his own head shown, as in the conquest's character picture (Look.bare, soldier/types.ts). */

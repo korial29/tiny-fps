@@ -50,6 +50,7 @@ import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { blob } from '../survival/acid';
 import { electrocute } from '../tesla/shock';
+import { createBurns } from '../soldier/ember/burns';
 import { dissolve } from '../soldier/grasp';
 import { placeHunterPart } from '../soldier/hunter';
 import { ofLimb } from '../soldier/maimed';
@@ -155,6 +156,7 @@ export const weapons = {
   // What dresses a runner from another chunk (guards/draw.ts, in the caves'): a piece laid at a joint,
   // the limb a joint goes with, where a cut one lies, and a body coming apart.
   dissolve,
+  createBurns,
   ofLimb,
   placeHunterPart,
   placed,

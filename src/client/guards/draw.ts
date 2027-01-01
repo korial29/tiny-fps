@@ -161,7 +161,7 @@ export const LODS = [0, 1, 3];
 
 /** The outfit over the posed body of `d`, sunk by `sink` as a body that fades is. */
 const draw = (d: Dress, sink: number): void => {
-  const { out, r, s, rigid, k } = d;
+  const { out, r, s, rigid, k, burnt } = d;
   const from = out.length;
   const lod = d.lod > 2 ? 3 : Math.min(d.lod, 1);
   const look = LOOKS[isChief(r.p.id) ? 'chief' : 'guard'];
@@ -209,7 +209,7 @@ const draw = (d: Dress, sink: number): void => {
     // Its blades of energy, over the finished frame.
     // It is drawn in first: it goes out as he starts to fold.
     const lit = power * Math.max(0, 1 - 2.5 * (partOf(r.p.id)?.folds ?? 0));
-    light(at, q, lit * (1 - k), his ? chief.chargeAt!(act, t, low) : 0);
+    light(at, q, lit * (1 - burnt), his ? chief.chargeAt!(act, t, low) : 0);
     if (his) {
       chief.seeHim!(r.p, at, q);
     }

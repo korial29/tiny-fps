@@ -5,6 +5,8 @@ import { bell } from '../shape/bell';
 import { ease } from '../shape/ease';
 import { MOUTH_X } from '../face/features';
 import {
+  CHEEK,
+  CORNER_SOFT,
   CREASE,
   GAPE,
   GAPE_DEEP,
@@ -52,19 +54,26 @@ export const lipRow = (ax: number, dy: number) =>
   dy < 0.001 ? 0 : -LIP_ROWS[0] * bell(dy - LIP_ROWS[1], LIP_ROWS[2]) * Math.min(1.5 * gape(ax), 1);
 
 /**
- * How much of the jaw's turn the skin takes at a point under the line: the lower lip whole at its middle and less to the
- * corners, so the open mouth is round and not a slot; all of it down on the chin.
+ * How much of the jaw's turn the cheek takes, from nothing just over the line between the lips (under the cheekbone,
+ * past the mouth's corner) to all of it on the jaw, smooth in height and across.
+ */
+const cheek = (ax: number, dy: number) => {
+  const out = ease((ax - CHEEK.from) / (CHEEK.to - CHEEK.from));
+  const over = ax - CHEEK.wide;
+  // The further out, the lower it ends: a ramp with a rounded foot, or its bend showed down the cheek.
+  const deep =
+    GAPE_DEEP + CHEEK.deep * out + CHEEK.slant * 0.5 * (over + Math.hypot(over, CHEEK.round));
+  const top = CHEEK.up * out + CHEEK.high * ease((ax - MOUTH_X) / (CHEEK.far - MOUTH_X));
+  return ease((top - dy) / (top + deep));
+};
+
+/**
+ * How much of the jaw's turn the skin takes at a point: inside the mouth cut along the line, the lower lip whole at its
+ * middle and less to the corners, so the open mouth is round and not a slot; past the corners the cheek's alone, which
+ * stretches with no edge (the user, 2027-01-01: "les joues ont un segment de séparation"); all of it down on the chin.
  */
 export const onJaw = (ax: number, dy: number) => {
-  const deep = -dy - 0.0003;
-  if (deep <= 0) {
-    return 0;
-  }
+  const c = cheek(ax, dy);
   const k = gape(ax);
-  // Past the corner, the cheek: the further out, the lower it starts.
-  const full = Math.max(
-    GAPE_DEEP,
-    0.25 * (ax - 0.014) + 0.45 * (ax - MOUTH_X) + 0.5 * (ax - 0.019),
-  );
-  return clamp(deep / 0.0003) * (k + (1 - k) * ease(clamp(deep / full)));
+  return c + (1 - c) * k * clamp((-dy - 0.0003) / (0.0003 + CORNER_SOFT * (1 - k) ** 3));
 };

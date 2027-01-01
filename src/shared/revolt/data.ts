@@ -213,7 +213,7 @@ export const CANOPY: Box[] = [
   [5, 14, AISLE - SLAB, AISLE, -40, -25],
   [-5, -2.5, NAVE - SLAB, NAVE, -40, -25],
   [2.5, 5, NAVE - SLAB, NAVE, -40, -25],
-  [-2.5, 2.5, NAVE - SLAB, NAVE, -40, -35.5],
+  [-2.5, 2.5, NAVE - SLAB, NAVE, -40, -38.5],
   [-2.5, 2.5, NAVE - SLAB, NAVE, -29.5, -25],
 ];
 export const MARKET_POSTS: Box[] = [-25.5, -32.75, -40].flatMap((z): Box[] => [
@@ -244,10 +244,13 @@ export const SLABS: Box[] = [
 /** The guard-rails of the first floor: a roll out of the drop from the second ends 5 m on, and not over the edge. */
 export const RAILS: Box[] = [
   [37.85, 38, SITE.first, 4.6, -3, 7.4],
-  [28.2, 30.7, SITE.first, 4.6, 7.85, 8],
+  [28, 33, SITE.first, 4.6, 7.85, 8],
+  [35.6, 37.4, SITE.first, 4.6, 7.85, 8],
 ];
 /** Scaffolding decks: to the houses south and north of it. */
 export const DECKS: Box[] = [
+  // The first floor's south edge where one leaps, drawn out past the end of a roll.
+  [24, 28, SITE.first - SLAB, SITE.first, 8, 9.2],
   [24, 28, 4.1, 4.4, 10.8, 13.5],
   [24, 28, 5.5, 5.8, -17, -14],
 ];
@@ -337,17 +340,26 @@ export const STATUE: Box[] = [
   [-0.5, 0.5, 1.2, 5, 4.1, 5.1],
 ];
 
-/** The three relays: the box broken by blows, the mast that stands behind it and the height of its light. */
+/**
+ * The three relays: the box broken by blows, the mast that stands behind it and the height of its light. Each is
+ * past where a runner comes down from the roofs over it, a ninja's roll included: nobody lands on the box.
+ */
 export const RELAYS: { quarter: Den['quarter']; box: Box; mast: Box }[] = [
   {
     quarter: 'west',
     box: [-37, -36, TERRACE, 4.4, 0.5, 1.5],
     mast: [-37.6, -37, TERRACE, 20, 0.7, 1.3],
   },
-  { quarter: 'north', box: [-0.5, 0.5, 0, 2, -33, -32], mast: [-0.3, 0.3, 0, 20, -33.6, -33] },
+  // At the far end of the skylight.
+  {
+    quarter: 'north',
+    box: [-0.5, 0.5, 0, 2, -37.3, -36.3],
+    mast: [-0.3, 0.3, 0, 20, -37.9, -37.3],
+  },
+  // Against the second floor's middle column, under its edge.
   {
     quarter: 'east',
-    box: [30.5, 31.5, SITE.first, 5.6, 2.5, 3.5],
-    mast: [30.7, 31.3, SITE.first, 21, 1.9, 2.5],
+    box: [30.5, 31.5, SITE.first, 5.6, -2.4, -1.4],
+    mast: [30.7, 31.3, SITE.first, 25, -3, -2.4],
   },
 ];

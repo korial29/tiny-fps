@@ -35,6 +35,12 @@ export default {
     westRoof: free([-29.5, 7.2, 14], [-37, 3, 0], 80),
     northRoof: free([-12, 6.4, -26], [1, 3.5, -33], 80),
     eastRoof: free([24.4, 6.8, 18.5], [31, 4.4, 0], 80),
+    // The western relay close, whole, then broken.
+    relay: { ...free([-34, 4, 4.2], [-36.8, 4.2, 1], 80), weak: {} },
+    relayOpen: { ...free([-34, 4, 4.2], [-36.8, 4.2, 1], 80), weak: { open: [0] } },
+    // The same with its mast to the top, from the roof over the lane: its light on, then out.
+    relayMast: { ...free([-22, 6.1, 5.5], [-37, 10.5, 1], 68), weak: {} },
+    relayMastOpen: { ...free([-22, 6.1, 5.5], [-37, 10.5, 1], 68), weak: { open: [0] } },
     lane: free([-26.4, 1.6, 15], [-26.6, 2.6, -10]),
     forecourt: free([0, 1.6, 27], [-9, 3, 18]),
   },

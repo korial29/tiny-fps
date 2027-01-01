@@ -15,12 +15,14 @@ import { lampBox, rod, slab } from '../yard/kit';
 import type { Ink } from '../yard/kit';
 import { BULB, CHIPS, DARK, MAST, RED, SINK, STUB } from './data';
 
+/** The box's body: dark vents. Steel under a street lamp shines as white as stone. */
+const CASE = TEX.GRATE;
 const steel = (out: number[], light = 1, tex: number = TEX.STEEL): Ink => ({ out, tex, w: light });
 const middle = ({ min, max }: Weak): Vec3 => [0, 1, 2].map(i => (min[i] + max[i]) / 2) as Vec3;
 
 /** The mast and its light, lit or out. */
 const mast = (out: number[], { box, mast: top }: Relay, lit: boolean) => {
-  // Upright under its light: the box stands at its foot, and a map that has a solid mast there hides it.
+  // Upright under its light: the box stands at its foot; the map's own there is solid and not drawn (Brush.ghost).
   rod(steel(out, 0.8), [top[0], box.min[1], top[2]], top, MAST.foot, 6, MAST.top);
   const min = top.map(v => v - BULB) as Vec3;
   const max = top.map(v => v + BULB) as Vec3;
@@ -37,7 +39,7 @@ const standing = (out: number[], r: Relay) => {
   const h = max[1] - min[1];
   slab(steel(out, 0.7), [min[0], min[1], min[2]], [max[0], min[1] + 0.14 * h, max[2]], 0.04);
   slab(
-    steel(out, 1.1),
+    steel(out, 1.1, CASE),
     [min[0] + 0.06, min[1] + 0.14 * h, min[2] + 0.06],
     [max[0] - 0.06, max[1] - 0.06, max[2] - 0.06],
     0.06,
@@ -52,6 +54,23 @@ const standing = (out: number[], r: Relay) => {
       0.02,
     );
   }
+  // Its own lamps, a row on each of its four sides, out with the mast's.
+  const [x, , z] = middle(r.box);
+  const y = min[1] + 0.84 * h;
+  for (const d of [-0.22, 0, 0.22]) {
+    for (const [a, b] of [
+      [
+        [x + d - 0.05, y, min[2] + 0.02],
+        [x + d + 0.05, y + 0.1, max[2] - 0.02],
+      ],
+      [
+        [min[0] + 0.02, y, z + d - 0.05],
+        [max[0] - 0.02, y + 0.1, z + d + 0.05],
+      ],
+    ] as [Vec3, Vec3][]) {
+      lampBox(out, a, b, RED);
+    }
+  }
   mast(out, r, true);
 };
 
@@ -61,9 +80,9 @@ const broken = (out: number[], r: Relay) => {
   const y = min[1] + STUB * (max[1] - min[1]);
   const [x, , z] = middle(r.box);
   slab(steel(out, 0.45), min, [max[0], min[1] + 0.2 * (y - min[1]), max[2]], 0.04);
-  slab(steel(out, 0.35), [min[0] + 0.08, min[1], min[2] + 0.08], [x, y, max[2] - 0.08], 0.1);
+  slab(steel(out, 0.35, CASE), [min[0] + 0.08, min[1], min[2] + 0.08], [x, y, max[2] - 0.08], 0.1);
   slab(
-    steel(out, 0.3),
+    steel(out, 0.3, CASE),
     [x, min[1], min[2] + 0.08],
     [max[0] - 0.08, y * 0.6 + min[1] * 0.4, z + 0.1],
     0.1,

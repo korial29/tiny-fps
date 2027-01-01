@@ -28,7 +28,7 @@ export const LOOP: Gap[] = [
   { name: 'onto the market', a: [-17.7, 5.4, -28], b: [-13.8, 4.8, -28] },
   { name: 'off the market', a: [13.8, 4.8, -33], b: [17.7, 5.8, -33] },
   { name: 'to the scaffolding', a: [26, 5.8, -19.7], b: [26, 5.8, -16.8], run: 2, calm: true },
-  { name: 'off the first floor', a: [26, 3.6, 7.8], b: [26, 4.4, 11], run: 2, on: 0.6, calm: true },
+  { name: 'off the first floor', a: [26, 3.6, 8], b: [26, 4.4, 11], run: 2, on: 0.6, calm: true },
   { name: 'south-east houses', a: [17.2, 5.2, 18.5], b: [13.8, 4, 18.5] },
 ];
 

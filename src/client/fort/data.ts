@@ -11,6 +11,8 @@ export interface LampAt {
   yaw?: number;
   /** Under a roof: lit from a room's height, for the room alone. */
   room?: boolean;
+  /** A bare bulb on a cord this long under a ceiling: it lights all round it, the ceiling too (client/revolt/). */
+  low?: number;
 }
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
@@ -66,6 +68,8 @@ export const DROP = 0.16;
 export const YARD_LIGHT = { cone: 0.57, range: 10, color: [4.6, 2.9, 1.35] as Vec3 };
 export const ROOM_LIGHT = { cone: 0.6, range: 5, color: [2.6, 1.8, 1] as Vec3 };
 export const LEAN = 0.56;
+/** A bare bulb's. */
+export const BARE_LIGHT = { range: 9, color: [1.9, 1.25, 0.62] as Vec3 };
 /** The bulb as it is drawn: over 1, the bloom picks it up. */
 export const BULB: Vec3 = [1.9, 1.35, 0.7];
 

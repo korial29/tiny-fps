@@ -38,7 +38,7 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // weak spots themselves are pieces of the store (fort/weak/), not counted here.
   fort: { all: 588387, detail: 0 },
   // The insurgent city, the uprisings' arena (the user, 2027-01-01): plain volumes, the first playable version.
-  revolt: { all: 19623, detail: 0 },
+  revolt: { all: 19512, detail: 0 },
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
   // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).

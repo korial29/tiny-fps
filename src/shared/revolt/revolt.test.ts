@@ -12,6 +12,7 @@ import { canStand, floorAt } from '../physics/collision';
 import { KEY } from '../types';
 import type { PlayerState } from '../types';
 import { REBELS_EACH, RELAYS } from '../uprising/data';
+import { setWeak } from '../weak';
 import { build, hidden } from '../world';
 import type { Vec3 } from './data';
 import { REVOLT, REVOLT_KEY } from './level';
@@ -26,8 +27,8 @@ const NAMES = ['west', 'north', 'east'];
 /** Where one strikes each relay from, before it. */
 const FEET: Vec3[] = [
   [-35.2, 2.4, 1],
-  [0, 0, -31.2],
-  [31, 3.6, 4.3],
+  [0, 0, -35.5],
+  [31, 3.6, -0.6],
 ];
 /** Eyes in the garrison's gateway. */
 const GATE_EYE: Vec3 = [0, 1.6, 30];
@@ -39,7 +40,6 @@ const POINTS: [string, Vec3][] = [
     ...posts.map((p, i): [string, Vec3] => [`${NAMES[k]} post ${i}`, xyz(p)]),
     [`${NAMES[k]} relay`, FEET[k]] as [string, Vec3],
   ]),
-  ['leader', xyz(leader)],
   ['square', square],
   ...PACKS.map((p, i): [string, Vec3] => [`pack ${i}`, p]),
   ...AMMO.map((p, i): [string, Vec3] => [`ammo ${i}`, p]),
@@ -220,11 +220,29 @@ describe('the insurgent city: the roofs', () => {
     expect(fly(s, [...up, ...WEST, ...NORTH, ...east(role), ...HOME]).failed).toBeUndefined();
   });
 
+  it.each(Object.entries(CLASSES))(
+    'keep a %s who rolls out of the drop on the site’s first floor',
+    (_, role) => {
+      // All along the second floor's edge but over the builders' ramp, which takes him down.
+      for (const x of [24.6, 25.5, 26.5, 27.5, 28.5, 29.5, 32, 36.3, 37]) {
+        const s = at([x, 7.2, -7], role);
+        s.p.yaw = Math.PI;
+        expect(s.until(p => !p.ground, KEY.FORWARD | KEY.SPRINT)).toBeGreaterThan(0);
+        s.until(
+          p => p.ground,
+          p => KEY.FORWARD | KEY.SPRINT | (p.y < 5 ? KEY.CROUCH : 0),
+        );
+        s.run(60, 0);
+        expect(s.p.y, `from ${x}: ${s.p.x}, ${s.p.z}`).toBeCloseTo(3.6, 1);
+      }
+    },
+  );
+
   it.each(Object.entries(CLASSES))('let a %s drop to each relay', (_, role) => {
     const drops: [string, Vec3, Leg[], Vec3][] = [
       ['west', [-29.5, 5.6, 9], [go(-32.5, 4, 2.4), go(-35, 1, 2.4)], FEET[0]],
-      ['north', [0, 6.2, -27], [go(0, -30.6, 0, false), go(0, -31.2, 0, false)], FEET[1]],
-      ['east', [34, 7.2, -6], [go(34, -1.4, 3.6), go(31, 4.3, 3.6)], FEET[2]],
+      ['north', [0, 6.2, -27], [go(0, -33, 0, false), go(0, -35.4, 0, false)], FEET[1]],
+      ['east', [34, 7.2, -6], [go(34, -1.4, 3.6), go(31, -0.6, 3.6)], FEET[2]],
     ];
     for (const [name, from, legs, to] of drops) {
       const s = at(from, role);
@@ -242,6 +260,27 @@ describe('the insurgent city: the rebels', () => {
       ...(joined(xyz(start), p) ? [] : [`start to ${name}`]),
     ]);
     expect(bad).toEqual([]);
+  });
+
+  it('holds the leader in his hall while the gate is shut, and lets him out once it is open', () => {
+    const [x, y, z] = leader;
+    const shut = build(REVOLT);
+    expect(canStand({ x, y, z } as PlayerState, shut) && floorAt(shut, x, z, 0.5)).toBe(0);
+    const way = (a: Vec3, b: Vec3) => near(path(navOf(shut), shut, a, b).at(-1)!.to, b) < 0.6;
+    expect([way(xyz(leader), square), way(square, xyz(leader))]).toEqual([false, false]);
+    for (const role of Object.values(CLASSES)) {
+      for (let k = 0; k < 8; k++) {
+        const s = Sim.at(shut);
+        s.kit = KITS[role];
+        s.put(...xyz(leader), (k * Math.PI) / 4);
+        for (let t = 0; t < 240; t++) {
+          s.step(KEY.FORWARD | KEY.SPRINT | (t % 14 < 5 ? KEY.JUMP : 0));
+          expect(Math.abs(s.p.x) < 9 && s.p.z < gate.min[2] && s.p.z > -20).toBe(true);
+        }
+      }
+    }
+    setWeak(shut, RELAYS, 0, true);
+    expect([way(xyz(leader), square), way(square, xyz(leader))]).toEqual([true, true]);
   });
 
   it('brings a rebel in out of sight of the ways to his relay, the street’s and the roofs’', () => {

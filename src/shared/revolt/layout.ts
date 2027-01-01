@@ -156,8 +156,9 @@ export const BRUSHES: Brush[] = [
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
   ...all(STATUE, SKIN.hall),
+  // Drawn with their relays (client/uprising/relays.ts), whose lights go out.
   ...all(
     RELAYS.map(r => r.mast),
     SKIN.mast,
-  ).map(b => ({ ...b, slick: true })),
+  ).map(b => ({ ...b, slick: true, ghost: true })),
 ];

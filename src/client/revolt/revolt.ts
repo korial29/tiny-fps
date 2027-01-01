@@ -1,6 +1,6 @@
 // The insurgent city's scenery (shared/revolt/, docs/UPRISING.md), loaded with its own chunk: its brushes
-// bevelled, its street lamps, the masts' red lights and a few lit windows round it. First playable
-// version: plain volumes, no dressing.
+// bevelled, its street lamps and a few lit windows round it. First playable
+// version: plain volumes, no dressing. The masts are the relays' (uprising/relays.ts).
 import { FAR } from '../../shared/revolt/data';
 import type { WorldDef } from '../../shared/world';
 import { build } from '../../shared/world';
@@ -8,10 +8,11 @@ import { bulbOf, createLamps } from '../fort/lamps';
 import { BULB } from '../fort/data';
 import { chance } from '../fort/stuff';
 import { bevel } from '../highline/bevel';
+import { TEX } from '../../shared/types';
 import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
-import { lampBox } from '../yard/kit';
-import { BEACON, BEACONS, LAMPS, WINDOW } from './data';
+import { lampBox, rod } from '../yard/kit';
+import { LAMPS, WINDOW } from './data';
 
 /** Lit windows on the faces of the far houses that look on the city. */
 const windows = (out: number[]) => {
@@ -41,11 +42,10 @@ export default (def: WorldDef): Decor => {
   const land = bevel(world, palette(world));
   for (const l of LAMPS) {
     const [x, y, z] = bulbOf(l);
+    if (l.low) {
+      rod({ out: land, tex: TEX.STEEL, w: 0.4 }, [x, y, z], l.at, 0.02);
+    }
     lampBox(land, [x - 0.14, y - 0.08, z - 0.14], [x + 0.14, y + 0.08, z + 0.14], BULB);
-  }
-  const { rgb, half, high } = BEACON;
-  for (const [x, y, z] of BEACONS) {
-    lampBox(land, [x - half, y, z - half], [x + half, y + high, z + half], rgb);
   }
   windows(land);
   return { land, sky: [], lamps: createLamps(LAMPS) };

@@ -34,6 +34,8 @@ export const CHEEK = {
   slant: 1.2,
   round: 0.006,
 };
+/** How deep the cut between the lips spreads as it comes to the corner (at the middle 0.3 mm): cut sharp there, its wall was a light nick. */
+export const CORNER_SOFT = 0.005;
 /** The baked shade: on the upper lip (it faces down), in the mouth's corners. */
 export const LIP_SHADE = [0.15, 0.28];
 /** The line between the closed lips, as a share of their colour. */

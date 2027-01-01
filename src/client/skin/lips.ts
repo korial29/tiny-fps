@@ -6,6 +6,7 @@ import { ease } from '../shape/ease';
 import { MOUTH_X } from '../face/features';
 import {
   CHEEK,
+  CORNER_SOFT,
   CREASE,
   GAPE,
   GAPE_DEEP,
@@ -73,5 +74,6 @@ const cheek = (ax: number, dy: number) => {
  */
 export const onJaw = (ax: number, dy: number) => {
   const c = cheek(ax, dy);
-  return c + (1 - c) * gape(ax) * clamp((-dy - 0.0003) / 0.0003);
+  const k = gape(ax);
+  return c + (1 - c) * k * clamp((-dy - 0.0003) / (0.0003 + CORNER_SOFT * (1 - k) ** 3));
 };

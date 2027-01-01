@@ -108,5 +108,7 @@ describe('the lips', () => {
     expect(onJaw(0.015, 0.001)).toBe(0);
     expect(onJaw(0.03, 0)).toBeGreaterThan(0.01);
     expect(onJaw(0.03, 0.0031)).toBe(0);
+    // The cut ends in the corner over two rows, not one, which drew a light nick; whole by the lip's fullest.
+    expect(onJaw(0.0217, -0.0006)).toBeLessThan(0.3 * onJaw(0.0217, -0.0016));
   });
 });

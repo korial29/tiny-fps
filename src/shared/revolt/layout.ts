@@ -9,9 +9,7 @@ import {
   CANOPY,
   COLUMN,
   COLUMNS,
-  CRANE,
   CRATES,
-  DECKS,
   DENS,
   DOOR,
   FAR,
@@ -22,25 +20,19 @@ import {
   GARRISON,
   GROUND,
   HALL,
-  HOIST,
   HOUSES,
   LOBBY,
-  MACHINES,
   MARKET_POSTS,
   MARQUEE,
   PLAZA,
-  RAILS,
   RELAYS,
-  RISERS,
   SHOP,
-  SITE_POSTS,
-  SLABS,
   STALLS,
   STATION,
   T,
   TANKS,
-  UPPER,
 } from './data';
+import { CRANE, DECKS, HOIST, MACHINES, RAILS, RISERS, SITE_POSTS, SLABS, UPPER } from './site';
 import type { Box, Den, Flight, Vec3 } from './data';
 import { CARS, boxesOf } from './cars';
 import { PROPS } from './street';

@@ -88,7 +88,7 @@ export const LAMPS: LampAt[] = [
  * The dressing's tiles (render/detail/steps.ts): metres a tile spans; whole within `reach` of the eye, in few
  * pieces past it. `end` is past the city: its `rough` shapes are in the shadow maps alone.
  */
-export const STEPS = { tile: 12, reach: 24, end: 400 };
+export const STEPS = { tile: 12, reach: 17, end: 400 };
 /** What is laid in one run: metres a block spans up to `low`, and the towers' over it; how far a run may reach. */
 export const BLOCKS = { tile: 12, low: 8, high: 24, run: 30 };
 /** How far in what hides is drawn: a house's trims and a tower's corners, each with the eye's `step` between two reckonings. */

@@ -155,6 +155,9 @@ export const graffiti = (
         ],
         [x, y, o - 1],
       );
+      if (s.coarse) {
+        return;
+      }
       facet(
         k,
         Array.from({ length: 8 }, (_, e): Vec3 => [
@@ -248,6 +251,19 @@ export const poster = (s: Site, to: To, x: number, y: number, seed: number) => {
   const at: To = ([p, q, o]) =>
     to([x + p * Math.cos(a) - q * Math.sin(a), y + p * Math.sin(a) + q * Math.cos(a), o]);
   const corner = d() > 0.5 ? 1 : -1;
+  if (s.coarse) {
+    facet(
+      paint(s.out, worn(papers[n], seed), undefined, at),
+      [
+        [-w, -h, 0.012],
+        [w, -h, 0.012],
+        [w, h, 0.012],
+        [-w, h, 0.012],
+      ],
+      [0, 0, -1],
+    );
+    return;
+  }
   drape(paint(s.out, worn(papers[n], seed), undefined, at), 5, 7, (p, q) => {
     const [u, v] = [p * 2 - 1, q * 2 - 1];
     const off = Math.max(0, u * corner + v - 1) ** 2;

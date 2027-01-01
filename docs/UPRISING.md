@@ -53,10 +53,20 @@ boxes become lofts here: round corners, setbacks, fins, crowns; some storeys bur
 - **West: the shopping street.** An avenue of parked, wrecked and burnt cars under low shops, their windows
   smashed and shelves emptied. A bus bars it, a footbridge with its middle fallen crosses it, a clothes shop is
   run through to the plaza's side. The roofs' way: shop roofs, the cinema's canopy, the footbridge, the bus.
-- **North: an underground station's hall**, in place of the covered market (to do).
-- **East: a skyscraper being built**, its crane, scaffolding and hoist (to do).
-- **The middle: a plaza** round a basin (its ground to do), and the tallest tower, whose top is seen from
-  everywhere and whose lobby the leader holds.
+- **North: the station's hall.** Two aisles under brick vaults on round iron columns, a nave under one curve, its
+  skylight broken over the relay; looted stalls under striped cloths, benches, ticket machines, the way down to
+  the trains shut by a lattice, a stopped clock. Its roofs stay flat on top, for the run; crates climb to one.
+- **East: a skyscraper being built.** Floors with round corners on round columns, scaffolding of tubes and boards,
+  the next three storeys out of reach over them with their nets and bare rods, a lattice crane, a hoist, a digger,
+  a mixer, pipes, a drum of cable.
+- **The middle: a plaza** paved in rings round a basin one steps into, the drum of a statue the revolt pulled down
+  (its boots are still up there) hiding the gate from the south street, and the tallest tower, whose top is seen
+  from everywhere. The leader holds its lobby: marble, columns, a ribbed vault, a desk with the three relays' sets,
+  cots, a chandelier shot down.
+- **The garrison's yard**, where one starts: huts, a gate wide enough to show the street and the leader's tower.
+
+Every long wall has its bays, its shops, its drawings or its bills (`street/walls.ts`, `street/feet.ts`). Lamps, shop
+windows, signs, headlights and fires light the streets (`glow.ts`); the red masts stay the clearest signs.
 
 What stops a body is what is seen: cars are two or three boxes under their curves (`shared/revolt/cars.ts`), posts,
 trees and bins slim ones (`shared/revolt/street.ts`). Litter, sacks, cartons and awnings are only drawn.
@@ -85,6 +95,8 @@ conquest wiring, budgets, frame times.
   `src/client/uprising/`, on whatever scenery the map has.
 - The city: numbers in `src/shared/revolt/` (`data.ts` the blocks, `cars.ts`, `street.ts`, `layout.ts` the
   brushes); drawing in `src/client/revolt/`: `towers/`, `cars/`, `shops/`, `street/`, each with its `data.ts`.
-  `drawn.ts` lists the brushes drawn by these instead of plainly; near details go by tiles (`STEPS`).
+  `drawn.ts` lists the brushes drawn by these instead of plainly; near details go by tiles (`STEPS`), whole near
+  the eye and in few pieces past it (`Site.coarse`); `sight.ts` leaves out the runs that stand behind a house or a
+  tower (add a new solid building to its `HIDES`), and no tower's back is built.
 - Dev URL: `?conquest=uprising&faction=terran|hyoko|krigare`. With `&territory=<id>` it shows
   the conquest's older uprising's briefing. No conquest draws the level, and nothing is saved.

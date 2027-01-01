@@ -28,9 +28,22 @@ export const crate = (
 ) => {
   const d = dice(seed + 77);
   const dark = paint(s.out, [0.03, 0.022, 0.014], undefined, at);
+  if (s.coarse) {
+    // From afar: its body, its corners and its two belts.
+    slab(
+      paint(s.out, grain(rgb, seed), undefined, at),
+      [-w + 0.02, 0, -l + 0.02],
+      [w - 0.02, h, l - 0.02],
+    );
+    const rim = paint(s.out, grain(scale(rgb, 0.6), seed + 1), undefined, at);
+    for (const y of [0.06, h - 0.16]) {
+      slab(rim, [-w, y, -l], [w, y + 0.1, l]);
+    }
+    return;
+  }
   slab(dark, [-w + 0.05, 0.03, -l + 0.05], [w - 0.05, h - 0.03, l - 0.05], 0.02);
   const plank = () => paint(s.out, grain(scale(rgb, d(0.78, 1.15)), seed), undefined, at);
-  const rows = Math.max(3, Math.round(h / (s.coarse ? 0.3 : 0.16)));
+  const rows = Math.max(3, Math.round(h / 0.16));
   const t = h / rows;
   for (let i = 0; i < rows; i++) {
     const [y0, y1] = [i * t + 0.008, (i + 1) * t - 0.008];
@@ -41,7 +54,7 @@ export const crate = (
       slab(plank(), [x - 0.016, y0, -l + 0.02], [x + 0.016, y1, l - 0.02], 0.008);
     }
   }
-  const tops = Math.max(3, Math.round((2 * l) / (s.coarse ? 0.4 : 0.2)));
+  const tops = Math.max(3, Math.round((2 * l) / 0.2));
   for (let i = 0; i < tops; i++) {
     const a = -l + (2 * l * i) / tops;
     slab(

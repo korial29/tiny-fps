@@ -1,6 +1,6 @@
 // The tower crane over the site, its mast and jib in lattice, its cab lit, a load of tubes left in the air; and the
 // builders' hoist. Shared/revolt/data.ts's CRANE and HOIST.
-import { CRANE, HOIST } from '../../../shared/revolt/data';
+import { CRANE, HOIST } from '../../../shared/revolt/site';
 import type { Vec3 } from '../../mesh';
 import { block, roundBox, swept, tube } from '../../shape/rounded';
 import { facet, rod, slab } from '../../yard/kit';

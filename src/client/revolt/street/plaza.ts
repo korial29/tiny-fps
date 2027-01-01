@@ -45,7 +45,7 @@ const paving = (s: Site) => {
   );
   for (let i = 0; i < rings; i++) {
     const [a, b] = [from + i * step + 0.012, from + (i + 1) * step - 0.012];
-    const n = Math.round((2 * Math.PI * b) / (i % 3 === 2 ? 0.5 : 0.95));
+    const n = Math.round((2 * Math.PI * b) / ((i % 3 === 2 ? 0.5 : 0.95) * (s.coarse ? 2.5 : 1)));
     for (let j = 0; j < n; j++) {
       const ink = (i % 3 === 2 ? dark : inks)[Math.floor(d(0, i % 3 === 2 ? 2 : 3))];
       const at = (q: number, t: number) => {

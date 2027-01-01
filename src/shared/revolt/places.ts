@@ -2,7 +2,8 @@
 // relays with their rebels' spawns (in the dens, out of sight of the ways in) and posts, the leader's hall.
 import type { Relay, RevoltDef } from '../uprising/types';
 import type { Spawn } from '../world';
-import { HALL, RELAYS, SITE } from './data';
+import { HALL, RELAYS } from './data';
+import { SITE } from './data';
 import type { Den, Vec3 } from './data';
 
 const [S, W, E] = [Math.PI, Math.PI / 2, -Math.PI / 2];

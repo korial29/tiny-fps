@@ -4,20 +4,22 @@ import {
   BASIN,
   CANOPY,
   CRATES,
-  DECKS,
   FLIGHTS,
   HALL,
-  MACHINES,
   MARKET_POSTS,
-  RAILS,
-  RISERS,
   ROADS,
   ROAD_LOW,
+  STALLS,
+} from '../../../shared/revolt/data';
+import {
+  DECKS,
+  MACHINES,
+  RAILS,
+  RISERS,
   SITE_POSTS,
   SLABS,
-  STALLS,
   UPPER,
-} from '../../../shared/revolt/data';
+} from '../../../shared/revolt/site';
 import { steps } from '../../../shared/revolt/layout';
 import { slab } from '../../yard/kit';
 import type { Site } from '../kit';
@@ -43,7 +45,8 @@ import { plaza } from './plaza';
 import { graffiti, hung } from './marks';
 import { barricades, stones } from './riot';
 import { sign, signal } from './signs';
-import { stalls } from './stalls';
+import { stack, stalls } from './stalls';
+import { back } from './ends';
 import { station } from './station';
 import { crane, hoist } from './crane';
 import { machines } from './machines';
@@ -95,6 +98,9 @@ export function* west({
   for (const on of [near, far]) {
     station(on(0, -33));
     stalls(on(0, -33));
+    // Apart, so that the leader's tower hides the hall from the south though these reach out past it.
+    back(on(0, -41));
+    stack(on(15.7, -25));
     yield;
   }
   for (const on of [near, far]) {
@@ -224,7 +230,8 @@ export function* west({
     [5, [2, 1], -11.9, 3.85, 1.4, 1.5, RED, 'fist'],
     [8, [2, 1], 19.1, 5, 1.7, 2.2, BLACK, 'crown'],
   ];
-  walls(bare);
+  walls(near);
+  walls(far);
   feet(near, far);
   yield;
   cloths.forEach(([n, face, a, top, w, h, rgb, mark], i) => {

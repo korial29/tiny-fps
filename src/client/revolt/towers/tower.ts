@@ -39,6 +39,34 @@ export const round = (plan: readonly Rim[], step: number, off = 0) => {
   return out;
 };
 
+/** The city one walks in, and the towers hang over, with a margin: [x0, x1, z0, z1]. */
+const CITY = [-50, 50, -50, 50] as const;
+/** Whether a place on a facade, `n` its normal, is seen from anywhere in the city: the towers' backs are never drawn. */
+const shown = (x: number, z: number, nx: number, nz: number) =>
+  nx * ((nx > 0 ? CITY[1] : CITY[0]) - x) + nz * ((nz > 0 ? CITY[3] : CITY[2]) - z) > -0.5;
+/** The stretches of a plan that are. */
+const fronts = (plan: readonly Rim[]): Rim[][] => {
+  const out: Rim[][] = [];
+  let run: Rim[] = [];
+  plan.slice(1).forEach((b, i) => {
+    const a = plan[i];
+    if (shown(...a) || shown(...b)) {
+      run = run.length ? run : [a];
+      run.push(b);
+    } else if (run.length) {
+      out.push(run);
+      run = [];
+    }
+  });
+  return run.length ? [...out, run] : out;
+};
+/** `swept` on those alone. */
+const hem = (k: Ink, plan: readonly Rim[], profile: Parameters<typeof swept>[2]) => {
+  for (const q of fronts(plan)) {
+    swept(k, q, profile);
+  }
+};
+
 /** A lit pane on a facade, from `u0` to `u1` round the plan, slightly proud of the glass. */
 const pane = (
   k: Ink,
@@ -49,7 +77,7 @@ const pane = (
   o: number,
 ) => {
   const [a, b] = [at[i], at[i + 1]];
-  if (!b) {
+  if (!b || (!shown(a.x, a.z, a.nx, a.nz) && !shown(b.x, b.z, b.nx, b.nz))) {
     return;
   }
   const [dx, dz] = [b.x - a.x, b.z - a.z];
@@ -98,12 +126,12 @@ const crown = (s: Site, t: Tower, plan: Rim[], top: number, whole: boolean) => {
   const y = top - frieze - cornice;
   const dark = s.of(ARCH.PAINT, 'far', 0.3);
   const pale = s.of(ARCH.WALL, 'hall', 1);
-  swept(dark, plan, [
+  hem(dark, plan, [
     [0, y - 0.1],
     [0.14, y],
     [0.14, top - cornice],
   ]);
-  swept(pale, plan, [
+  hem(pale, plan, [
     [0.14, top - cornice],
     [proud * 0.8, top - cornice + 0.05],
     [proud, top - cornice + 0.2],
@@ -112,7 +140,7 @@ const crown = (s: Site, t: Tower, plan: Rim[], top: number, whole: boolean) => {
     [-0.4, top],
   ]);
   if (whole) {
-    for (const p of round(plan, bracket, bracket / 2)) {
+    for (const p of round(plan, bracket, bracket / 2).filter(q => shown(q.x, q.z, q.nx, q.nz))) {
       rod(
         pale,
         [p.x + p.nx * 0.1, top - cornice - 0.5, p.z + p.nz * 0.1],
@@ -123,7 +151,7 @@ const crown = (s: Site, t: Tower, plan: Rim[], top: number, whole: boolean) => {
     }
   }
   if (t.trim) {
-    swept(paint(s.out, TRIMS[t.trim], LIGHT), plan, [
+    hem(paint(s.out, TRIMS[t.trim], LIGHT), plan, [
       [proud + 0.01, top - 0.34],
       [proud + 0.05, top - 0.3],
       [proud + 0.05, top - 0.2],
@@ -223,14 +251,14 @@ export const tower = (s: Site, t: Tower, seed: number, from = 0) => {
     const end = hi - CROWN.frieze - CROWN.cornice;
     for (let y = Math.ceil((lo + 1) / STOREY) * STOREY; y < end - 0.5; y += STOREY) {
       if (t.face === 'glass') {
-        swept(s.of(ARCH.PAINT, 'far', 0.42), plan, [
+        hem(s.of(ARCH.PAINT, 'far', 0.42), plan, [
           [0, y - BAND.half],
           [BAND.proud, y - BAND.half + 0.05],
           [BAND.proud, y + BAND.half - 0.05],
           [0, y + BAND.half],
         ]);
       } else if (t.face === 'concrete') {
-        swept(s.of(ARCH.WALL, 'hall', 0.9), plan, [
+        hem(s.of(ARCH.WALL, 'hall', 0.9), plan, [
           [0, y - SLAB.half],
           [SLAB.proud, y - SLAB.half + 0.04],
           [SLAB.proud, y + SLAB.half - 0.05],
@@ -238,7 +266,7 @@ export const tower = (s: Site, t: Tower, seed: number, from = 0) => {
         ]);
       } else {
         // Ribbons: pale bands as high as the glass between them.
-        swept(s.of(ARCH.PAINT, 'hall', 0.8), plan, [
+        hem(s.of(ARCH.PAINT, 'hall', 0.8), plan, [
           [0, y - 0.9],
           [0.16, y - 0.74],
           [0.2, y - 0.2],
@@ -250,6 +278,9 @@ export const tower = (s: Site, t: Tower, seed: number, from = 0) => {
     if (t.face === 'concrete') {
       // Round piers between dark windows.
       for (const p of round(plan, PIER.pitch, PIER.pitch / 2)) {
+        if (!shown(p.x, p.z, p.nx, p.nz)) {
+          continue;
+        }
         tube(
           wall,
           [
@@ -273,6 +304,9 @@ export const tower = (s: Site, t: Tower, seed: number, from = 0) => {
     if (t.fins && near) {
       const steel = s.of(ARCH.STEEL, 'hall', 1.1);
       for (const p of round(plan, FIN.pitch, 0.02)) {
+        if (!shown(p.x, p.z, p.nx, p.nz)) {
+          continue;
+        }
         const [tx, tz] = [-p.nz * FIN.half, p.nx * FIN.half];
         const at = (o: number, e: number): readonly [number, number] => [
           p.x + p.nx * o + tx * e,

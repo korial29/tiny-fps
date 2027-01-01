@@ -3,9 +3,7 @@ import {
   BARRICADES,
   BRIDGE,
   CANOPY,
-  CRANE,
   CRATES,
-  DECKS,
   FAR,
   FITTINGS,
   FLIGHTS,
@@ -17,13 +15,11 @@ import {
   HOUSES,
   MARKET_POSTS,
   MARQUEE,
-  RAILS,
   SHOP,
-  SITE_POSTS,
-  SLABS,
   STALLS,
   TANKS,
 } from '../../shared/revolt/data';
+import { CRANE, DECKS, RAILS, SITE_POSTS, SLABS } from '../../shared/revolt/site';
 import type { Box } from '../../shared/revolt/data';
 import type { Brush } from '../../shared/world';
 

@@ -7,31 +7,18 @@ import {
   FACTION_CRESTS,
   FACTIONS,
 } from '../../../src/client/conquest/data';
-import type { Cause } from '../../../src/client/conquest/types';
 import { CREST_CELL, CREST_PAD, H, PAL, W } from './data';
 import type { Pt } from './data';
 import { CAUSE_COLOURS, ICONS } from './icons';
-import { imageOf } from './pixels';
+import type { Sign } from './icons';
 import { areas, IDS, links } from './territories';
 import { overlay, paint } from './tint';
-import { world } from './world';
 
 export const canvasOf = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return c;
-};
-
-let still: HTMLCanvasElement | undefined;
-
-/** The world as a canvas, painted once a page. */
-export const stillCanvas = (): HTMLCanvasElement => {
-  if (!still) {
-    still = canvasOf(W, H);
-    still.getContext('2d')!.putImageData(imageOf(world().base), 0, 0);
-  }
-  return still;
 };
 
 /** The territories' colours: an RGBA buffer and the canvas it is put on. */
@@ -52,11 +39,12 @@ export const repaint = (l: Layer, i: number, owner: number | ((k: number) => num
     .putImageData(l.img, 0, 0, b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1);
 };
 
-const highlights = new Map<number, HTMLCanvasElement>();
+const highlights = new Map<string, HTMLCanvasElement>();
 
-/** A territory's highlight, made once: its edge lit and a light hatch across it. */
-const highlight = (i: number): HTMLCanvasElement => {
-  let c = highlights.get(i);
+/** A territory's highlight in a colour, made once: its edge lit, the colour inside it and a light hatch across. */
+const highlight = (i: number, colour: string): HTMLCanvasElement => {
+  const key = `${i}${colour}`;
+  let c = highlights.get(key);
   if (!c) {
     const a = areas();
     const b = a.boxes[i];
@@ -66,21 +54,27 @@ const highlight = (i: number): HTMLCanvasElement => {
       const x = k % W;
       const y = (k / W) | 0;
       const d = a.depth[k];
-      if (d <= 1 || (x + y) % 4 == 0) {
-        g.fillStyle = d == 0 ? PAL.lit : d == 1 ? PAL.target : PAL.hatch;
+      if (d <= 4 || (x + y) % 9 < 2) {
+        g.fillStyle = d <= 1 ? PAL.lit : d <= 4 ? colour : PAL.hatch;
+        g.globalAlpha = d <= 4 ? 1 : 0.55;
         g.fillRect(x - b.x0, y - b.y0, 1, 1);
       }
     }
-    highlights.set(i, c);
+    highlights.set(key, c);
   }
   return c;
 };
 
-/** Lays territory `i`'s highlight at an opacity. */
-export const drawHighlight = (g: CanvasRenderingContext2D, i: number, alpha: number) => {
+/** Lays territory `i`'s highlight at an opacity, in the targets' orange by default. */
+export const drawHighlight = (
+  g: CanvasRenderingContext2D,
+  i: number,
+  alpha: number,
+  colour: string = PAL.target,
+) => {
   const b = areas().boxes[i];
   g.globalAlpha = alpha;
-  g.drawImage(highlight(i), b.x0, b.y0);
+  g.drawImage(highlight(i, colour), b.x0, b.y0);
   g.globalAlpha = 1;
 };
 
@@ -173,25 +167,50 @@ export const drawCrests = (g: CanvasRenderingContext2D, owners: Record<string, n
   });
 };
 
-/** A cause's icon on its badge: dark, rimmed in the cause's colour, 11 x 11. */
-export const drawIcon = (g: CanvasRenderingContext2D, cause: Cause | 'lock', at: Pt) => {
-  const rim = CAUSE_COLOURS[cause];
-  const x = Math.round(at.x) - 5;
-  const y = Math.round(at.y) - 5;
-  g.fillStyle = PAL.outline;
-  g.fillRect(x + 1, y, 9, 11);
-  g.fillRect(x, y + 1, 11, 9);
-  g.fillStyle = rim;
-  g.fillRect(x + 2, y + 1, 7, 1);
-  g.fillRect(x + 2, y + 9, 7, 1);
-  g.fillRect(x + 1, y + 2, 1, 7);
-  g.fillRect(x + 9, y + 2, 1, 7);
-  figure(g, ICONS[cause], x + 5.5, y + 5.5, { w: PAL.lit, a: rim, k: PAL.outline });
+/** An icon's badge, in its own pixels. */
+export const ICON_SIDE = 11;
+/** The icons on the map, this many map pixels to one of their own: read from across the screen. */
+const ICON_CELL = 2;
+
+const icons = new Map<string, HTMLCanvasElement>();
+
+/** A cause's icon on its badge, made once: dark, rimmed in the cause's colour. */
+const iconCanvas = (cause: Sign): HTMLCanvasElement => {
+  let c = icons.get(cause);
+  if (!c) {
+    c = canvasOf(ICON_SIDE, ICON_SIDE);
+    const g = c.getContext('2d')!;
+    const rim = CAUSE_COLOURS[cause];
+    g.fillStyle = PAL.outline;
+    g.fillRect(1, 0, 9, 11);
+    g.fillRect(0, 1, 11, 9);
+    g.fillStyle = rim;
+    g.fillRect(2, 1, 7, 1);
+    g.fillRect(2, 9, 7, 1);
+    g.fillRect(1, 2, 1, 7);
+    g.fillRect(9, 2, 1, 7);
+    figure(g, ICONS[cause], 5.5, 5.5, { w: PAL.lit, a: rim, k: PAL.outline });
+    icons.set(cause, c);
+  }
+  return c;
 };
 
-/** The links between territories that share no border: dotted routes, the dots creeping along. */
-export const drawLinks = (g: CanvasRenderingContext2D, t: number) => {
+/** A cause's icon centred on a point, `cell` pixels to one of its own. */
+export const drawIcon = (
+  g: CanvasRenderingContext2D,
+  cause: Sign,
+  at: Pt,
+  cell: number = ICON_CELL,
+) => {
+  const side = ICON_SIDE * cell;
+  const half = Math.floor(side / 2);
+  g.drawImage(iconCanvas(cause), Math.round(at.x) - half, Math.round(at.y) - half, side, side);
+};
+
+/** The links between territories that share no border: dotted routes, the dots creeping along; faint but for those of the territory `of`. */
+export const drawLinks = (g: CanvasRenderingContext2D, t: number, of: number) => {
   for (const l of links()) {
+    g.globalAlpha = l.ia == of || l.ib == of ? 1 : 0.4;
     const dx = l.to.x - l.from.x;
     const dy = l.to.y - l.from.y;
     const len = Math.hypot(dx, dy);
@@ -213,6 +232,7 @@ export const drawLinks = (g: CanvasRenderingContext2D, t: number) => {
       g.fillRect(end.x, end.y, 1, 1);
     }
   }
+  g.globalAlpha = 1;
 };
 
 /** The palace: its lock while the conquest goes on, lit and flashing once every territory is held. */
@@ -226,7 +246,7 @@ export const drawPalace = (g: CanvasRenderingContext2D, open: boolean, alpha: nu
 };
 
 /**
- * An arrow from one point towards another, `k` of the way, 2 pixels thick in a colour with a
+ * An arrow from one point towards another, `k` of the way, 5 pixels thick in a colour with a
  * dark outline, its head at the tip.
  */
 export const drawArrow = (
@@ -245,12 +265,12 @@ export const drawArrow = (
   const ux = dx / len;
   const uy = dy / len;
   // Stop short of the target's icon.
-  const reach = Math.max(0, len - 9) * k;
+  const reach = Math.max(0, len - 18) * k;
   const tip = { x: from.x + ux * reach, y: from.y + uy * reach };
   const head = (fill: string, grow: number) => {
     g.fillStyle = fill;
-    // A point at the tip, widening back to its base 6 pixels behind.
-    for (let s = -grow; s <= 6 + grow; s += 0.5) {
+    // A point at the tip, widening back to its base 12 pixels behind.
+    for (let s = -grow; s <= 12 + grow; s += 0.5) {
       const w = Math.max(0, (s + grow) * 0.6);
       for (let q = -w; q <= w; q += 0.5) {
         g.fillRect(Math.round(tip.x - ux * s - uy * q), Math.round(tip.y - uy * s + ux * q), 1, 1);
@@ -259,14 +279,14 @@ export const drawArrow = (
   };
   const shaft = (fill: string, r: number) => {
     g.fillStyle = fill;
-    for (let d = 0; d <= reach - 4; d += 0.5) {
+    for (let d = 0; d <= reach - 8; d += 0.5) {
       const x = Math.round(from.x + ux * d);
       const y = Math.round(from.y + uy * d);
       g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1);
     }
   };
-  shaft(PAL.outline, 2);
-  head(PAL.outline, 1.5);
-  shaft(colour, 1);
+  shaft(PAL.outline, 3);
+  head(PAL.outline, 2.5);
+  shaft(colour, 2);
   head(colour, 0);
 };

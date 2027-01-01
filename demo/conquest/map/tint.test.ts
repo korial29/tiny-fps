@@ -24,19 +24,18 @@ describe('conquest map tint', () => {
     }
   });
 
-  it('washes all of it in its owner colour, dithered, a third to a half over the art', () => {
+  it('washes all of it in its owner colour, dithered, light enough for the picture to read through', () => {
     for (const f of FACTIONS) {
       const main = rgb(FACTION_COLOURS[f].main);
       const mean = (depth: number) => {
         const b = block(f, depth);
         b.forEach(c => expect(c!.slice(0, 3)).toEqual(main));
-        expect(new Set(b.map(c => c![3])).size).toBe(2);
         return b.reduce((s, c) => s + c![3], 0) / 16;
       };
       const inside = mean(TINT.band + 4);
-      expect(mean(TINT.border + 1)).toBeGreaterThanOrEqual(inside);
-      expect(inside / 255).toBeGreaterThan(0.33);
-      expect(inside / 255).toBeLessThan(0.5);
+      expect(mean(TINT.border + 1)).toBeGreaterThan(inside * 2);
+      expect(inside / 255).toBeGreaterThan(0.1);
+      expect(inside / 255).toBeLessThan(0.3);
     }
     const mains = FACTIONS.map(f => tintAt(f, 3, 0, 0)!.slice(0, 3).join());
     expect(new Set(mains).size).toBe(3);

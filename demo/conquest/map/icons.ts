@@ -2,7 +2,12 @@
 // colour) and the palace's lock. 'w' is the light, 'a' the cause's colour, 'k' the badge, '.' clear.
 import type { Cause } from '../../../src/client/conquest/types';
 
-export const ICONS: Readonly<Record<Cause | 'lock', readonly string[]>> = {
+/** What an icon stands for: a change's cause, an event against the player, the palace's lock. */
+export type Sign = Cause | 'counter' | 'lock';
+
+export const ICONS: Readonly<Record<Sign, readonly string[]>> = {
+  // An alarm: a rival's counter-attack coming, never the blades of the player's own targets.
+  counter: ['..www..', '..www..', '..www..', '...w...', '...w...', '.......', '...w...'],
   // Two crossed blades: the player's attack.
   attack: ['w.....w', '.w...w.', '..w.w..', '...w...', '..w.w..', '.a...a.', 'a.....a'],
   // A flag planted: a rival takes neutral ground.
@@ -22,7 +27,8 @@ export const ICONS: Readonly<Record<Cause | 'lock', readonly string[]>> = {
 };
 
 /** Each cause's colour, on its icon's rim. */
-export const CAUSE_COLOURS: Readonly<Record<Cause | 'lock', string>> = {
+export const CAUSE_COLOURS: Readonly<Record<Sign, string>> = {
+  counter: '#ff3b30',
   attack: '#ff7a2a',
   expand: '#8fdc6a',
   clash: '#ffd24a',

@@ -10,7 +10,9 @@ import {
 import type { Conquest, Pending } from '../../../src/client/conquest/types';
 import { RAID_REACH } from './data';
 import type { Pt } from './data';
+import { signOf } from '../war/orders';
 import { CAUSE_COLOURS } from './icons';
+import type { Sign } from './icons';
 import { wild } from './replay';
 import { indexOf } from './territories';
 import type { Areas } from './territories';
@@ -21,6 +23,8 @@ export interface Threat {
   from: Pt;
   to: Pt;
   colour: string;
+  /** The event's sign over it. */
+  sign: Sign;
 }
 
 const arrowOf = (areas: Areas, c: Conquest, p: Pending): Threat => {
@@ -33,14 +37,16 @@ const arrowOf = (areas: Areas, c: Conquest, p: Pending): Threat => {
           .map(n => areas.anchors[indexOf(n)])
           .sort((a, b) => Math.hypot(a.x - to.x, a.y - to.y) - Math.hypot(b.x - to.x, b.y - to.y))
       : [];
+  const sign = signOf(p.kind);
   return {
     index,
+    sign,
     from: near[0] ?? wild(to, RAID_REACH * 2),
     to,
     colour:
       p.kind == 'counter' && p.enemy !== undefined
         ? FACTION_COLOURS[p.enemy].main
-        : CAUSE_COLOURS[p.kind == 'counter' ? 'attack' : p.kind],
+        : CAUSE_COLOURS[sign],
   };
 };
 

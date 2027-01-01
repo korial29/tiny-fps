@@ -1,0 +1,266 @@
+/* The conquest's map, full screen (the user, 2027-01-01): the picture from edge to edge, who holds
+   what over its sky, the panel of the war over its sea. Square, dark, lined: the band's old console. */
+#conquest[data-view='map'] {
+  background: #05070c;
+}
+/* 16:9 as wide as the screen, its sea under the panel; in a lower window narrower, so that the
+   panel (--panel high) never hides the coast's names, at 86 % of the picture's height. */
+#conquest .mapbox {
+  --panel: 138px;
+  place-self: start center;
+  width: min(100cqw, calc((100cqh - var(--panel)) / 0.86 * 16 / 9));
+}
+#conquest[data-view='map'] .cine-frame {
+  position: absolute;
+  inset: 0;
+}
+#conquest[data-view='map'] .cine-band {
+  position: absolute;
+  inset: auto 0 0;
+  gap: 8px 16px;
+  padding: 24px 16px 10px;
+  border: 0;
+  background: linear-gradient(transparent, #05070ccc 24px, #05070c);
+  box-shadow: none;
+  pointer-events: none;
+}
+#conquest[data-view='map'] .cine-band > * > :is(.war, .cine-lines),
+#conquest[data-view='map'] .cine-actions {
+  pointer-events: auto;
+}
+#conquest[data-view='map'] :is(.cine-caption, .cine-lines) {
+  display: none;
+}
+#conquest[data-view='map'] .cine-head {
+  margin: 0;
+}
+#conquest[data-view='map'] .cine-actions {
+  flex-direction: column;
+  gap: 6px;
+}
+#conquest[data-view='map'] .cine-actions > button {
+  padding: 8px 16px;
+}
+
+.war-score {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border: solid #2b2540;
+  border-width: 0 3px 3px;
+  background: #07060ce6;
+  white-space: nowrap;
+}
+.war-score .turn {
+  display: block;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.war-score .who {
+  color: var(--muted);
+  font-size: 12px;
+}
+.war-score .held {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.war-score li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 3px solid var(--faction);
+  background: #15121f;
+  font-size: 13px;
+}
+.war-score li.out {
+  opacity: 0.45;
+}
+.war-score li.me {
+  background: color-mix(in srgb, var(--faction) 35%, #15121f);
+}
+.war-score li b {
+  font-size: 17px;
+}
+.war-score canvas,
+.war-target canvas {
+  width: 22px;
+  image-rendering: pixelated;
+}
+:is(.war-score, .war-target) i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--faction);
+  border-radius: 50%;
+}
+
+.war {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.8fr) minmax(0, 2.7fr) minmax(290px, 1.3fr);
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+/* No target to pick while a defence waits. */
+.war:not(:has(.war-targets)) {
+  grid-template-columns: minmax(180px, 320px) minmax(250px, 520px);
+  justify-content: center;
+}
+.war > section {
+  min-width: 0;
+}
+.war h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hot);
+}
+.war p,
+.war dl,
+.war dd,
+.war ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.war-sign {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+.war-report li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.war-report .lost {
+  color: #ff9a8a;
+}
+.war-targets > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#conquest .war-target {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto;
+  padding: 6px 10px 8px;
+  border: 2px solid #3a3350;
+  border-top: 4px solid var(--faction);
+  border-radius: 2px;
+  background: #15121fee;
+  color: #cfc8b6;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+#conquest .war-target:is(:hover, :focus-visible, .lit) {
+  border-color: var(--accent);
+  background: #2b1a12;
+  outline: none;
+}
+.war-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.war-name b {
+  font-size: 16px;
+  color: #f4ead0;
+}
+.war-name em {
+  margin-left: auto;
+  font-style: normal;
+  color: color-mix(in srgb, var(--faction) 55%, #fff);
+}
+.war .cuts {
+  color: #8fe08a;
+}
+.war-danger > div {
+  padding: 8px 10px 10px;
+  border: 2px solid var(--danger, #3a3350);
+  border-top-width: 4px;
+  background: color-mix(in srgb, var(--danger, #15121f) 16%, #0b0910);
+  color: #cfc8b6;
+}
+.war-danger h3 {
+  color: var(--danger, var(--muted));
+}
+.war-danger em {
+  color: #fff;
+  font-weight: 700;
+}
+.war-danger.now > div {
+  animation: war-alarm 1.2s steps(2, jump-none) infinite;
+}
+@keyframes war-alarm {
+  to {
+    border-color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .war-danger.now > div {
+    animation: none;
+  }
+}
+/* The cards' words take a line more. */
+@media (max-width: 1400px) {
+  #conquest .mapbox {
+    --panel: 182px;
+  }
+}
+/* Narrower: the report goes first, then the cards stack and the page scrolls under the map. */
+@media (max-width: 1100px) {
+  .war {
+    grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  }
+  .war-report {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #conquest[data-view='map'] .cine {
+    overflow: auto;
+  }
+  #conquest[data-view='map'] :is(.cine-frame, .cine-band) {
+    position: static;
+    flex: none;
+  }
+  #conquest[data-view='map'] .cine-frame {
+    container-type: inline-size;
+  }
+  #conquest .mapbox {
+    width: 100%;
+  }
+  .war-score {
+    position: static;
+    transform: none;
+    flex-wrap: wrap;
+  }
+  .war-score .held {
+    flex-wrap: wrap;
+  }
+  .war,
+  .war:not(:has(.war-targets)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .war-targets > div {
+    grid-auto-flow: row;
+  }
+}

@@ -2,29 +2,12 @@
 // borders, where each one's crest and label stand, and the links drawn between those that share
 // no border. Pure: built once from the terrain, the drawing and the tests read it.
 import { NEIGHBOURS, PALACE, TERRITORIES } from '../../../src/client/conquest/data';
-import {
-  H,
-  LINKS,
-  MOON,
-  MOON_SECTORS,
-  PALACE_REACH,
-  SEED_REACH,
-  SEED_WARP,
-  SEEDS,
-  SERAPH_CORE,
-  SERAPH_RIM,
-  SERAPH_TILT,
-  W,
-} from './data';
+import { GAP, H, LINKS, MOON, MOON_SECTORS, W } from './data';
 import type { Pt } from './data';
-import { fbm, noise } from './pixels';
-import { blob, groundOf, RIFT, VOLCANO } from './terrain';
+import { ANCHORS, COAST, COAST_STEP, OUTLINES, SPACE } from './shapes.data';
 
 /** A pixel that belongs to no territory: the sea, space, the wild land between. */
 export const NONE = 255;
-
-/** Pixels kept clear between two territories that are not neighbours, so they never touch. */
-const GAP = 2;
 
 /** Every territory's id by its index on the map: the 12 of the conquest, then the palace. */
 export const IDS: readonly string[] = [...TERRITORIES.map(t => t.id), PALACE];
@@ -47,7 +30,7 @@ export interface Areas {
   depth: Uint8Array;
   /** Each territory's pixels, as indices into `at`. */
   cells: Int32Array[];
-  /** The deepest point of each territory, furthest from its edge: its crest and label go there. */
+  /** Where each territory's crest and name go (shapes.data.ts). */
   anchors: Pt[];
   /** Each territory's bounding box, inclusive. */
   boxes: Box[];
@@ -57,53 +40,110 @@ export interface Areas {
   borders: [string, string][];
 }
 
-const SERAPH = ['ash-chapel', 'broken-nave', 'bell-ruins'].map(indexOf);
-const PLANET = Object.entries(SEEDS).flatMap(([id, pts]) => pts.map(p => ({ i: indexOf(id), p })));
+/** Whether a map pixel is past the planet's rim. */
+export const inSpace = (x: number, y: number): boolean =>
+  Math.hypot(x - SPACE.x, y - SPACE.y) < SPACE.r;
 
-/** The territory a map pixel (whole, on the map) falls in before the gaps are cleared. */
-export const rawAt = (x: number, y: number): number => {
-  const g = groundOf(x, y);
-  if (g == 'space') {
-    const dx = x - MOON.x;
-    const dy = y - MOON.y;
-    if (Math.hypot(dx, dy) > MOON.r) {
-      return NONE;
-    }
-    // The sectors' edges wander along the craters a little.
-    const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360 + (noise(x, y, 7, 121) - 0.5) * 16) % 360;
-    let s = MOON_SECTORS[MOON_SECTORS.length - 1].id;
-    for (const sector of MOON_SECTORS) {
-      if (a >= sector.from) {
-        s = sector.id;
+/** Whether a map pixel is on the planet's ground: short of its rim and of the sea. */
+export const onLand = (x: number, y: number): boolean => {
+  const i = Math.min(COAST.length - 2, Math.floor(x / COAST_STEP));
+  const k = x / COAST_STEP - i;
+  return !inSpace(x, y) && y <= COAST[i] + (COAST[i + 1] - COAST[i]) * k;
+};
+
+/** An outline with its corners cut, twice over (Chaikin): a border on a map, not a polygon. */
+const smooth = (at: readonly Pt[], rounds = 2): readonly Pt[] =>
+  rounds == 0
+    ? at
+    : smooth(
+        at.flatMap((a, i) => {
+          const b = at[(i + 1) % at.length];
+          const on = (k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+          return [on(0.25), on(0.75)];
+        }),
+        rounds - 1,
+      );
+
+/** Fills an outline's pixels on the planet's ground with `i`, row by row between its crossings (even-odd). */
+const fill = (raw: Uint8Array, at: readonly Pt[], i: number) => {
+  const ys = at.map(p => p.y);
+  const last = Math.min(H - 1, Math.ceil(Math.max(...ys)));
+  for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= last; y++) {
+    const cuts: number[] = [];
+    for (let j = 0; j < at.length; j++) {
+      const a = at[j];
+      const b = at[(j + 1) % at.length];
+      if (a.y > y + 0.5 != b.y > y + 0.5) {
+        cuts.push(a.x + ((b.x - a.x) * (y + 0.5 - a.y)) / (b.y - a.y));
       }
     }
-    return indexOf(s);
-  }
-  if (g == 'sea') {
-    return NONE;
-  }
-  if (blob(x, y, VOLCANO, 1) < PALACE_REACH) {
-    return indexOf(PALACE);
-  }
-  if (blob(x, y, SERAPH_RIM, 6) < 1) {
-    if (blob(x, y, RIFT, 4) < SERAPH_CORE) {
-      return SERAPH[0];
-    }
-    const south = y - RIFT.y - SERAPH_TILT * (x - RIFT.x) + (noise(x, y, 9, 122) - 0.5) * 10 > 0;
-    return south ? SERAPH[2] : SERAPH[1];
-  }
-  const wx = x + (fbm(x, y, 28, 123, 3) - 0.5) * SEED_WARP;
-  const wy = y + (fbm(x, y, 28, 124, 3) - 0.5) * SEED_WARP;
-  let best = NONE;
-  let near = SEED_REACH;
-  for (const { i, p } of PLANET) {
-    const d = Math.hypot(wx - p.x, wy - p.y);
-    if (d < near) {
-      near = d;
-      best = i;
+    cuts.sort((p, q) => p - q);
+    for (let j = 0; j + 1 < cuts.length; j += 2) {
+      const x1 = Math.min(W - 0.5, cuts[j + 1]);
+      for (let x = Math.max(0, Math.ceil(cuts[j] - 0.5)); x + 0.5 < x1; x++) {
+        if (onLand(x, y)) {
+          raw[y * W + x] = i;
+        }
+      }
     }
   }
-  return best;
+};
+
+/** The moon's sector a point of its disc falls in. */
+const sectorAt = (dx: number, dy: number): number => {
+  const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+  // Before the first sector's angle is the last one's, round the circle.
+  const s = MOON_SECTORS.filter(m => a >= m.from).at(-1) ?? MOON_SECTORS[MOON_SECTORS.length - 1];
+  return indexOf(s.id);
+};
+
+/** The territory each pixel falls in before the gaps are cleared. */
+const painted = (): Uint8Array => {
+  const raw = new Uint8Array(W * H).fill(NONE);
+  for (const o of OUTLINES) {
+    fill(raw, smooth(o.at), indexOf(o.id));
+  }
+  for (let y = MOON.y - MOON.r; y <= MOON.y + MOON.r; y++) {
+    for (let x = MOON.x - MOON.r; x <= MOON.x + MOON.r; x++) {
+      if (Math.hypot(x - MOON.x, y - MOON.y) <= MOON.r) {
+        raw[y * W + x] = sectorAt(x - MOON.x, y - MOON.y);
+      }
+    }
+  }
+  return raw;
+};
+
+/** Keeps of each territory the piece its anchor stands on: a gap may cut a few pixels off. */
+const whole = (at: Uint8Array) => {
+  const kept = new Uint8Array(W * H);
+  IDS.forEach((id, i) => {
+    const todo = [ANCHORS[id].y * W + ANCHORS[id].x];
+    while (todo.length) {
+      const k = todo.pop()!;
+      if (at[k] != i || kept[k]) {
+        continue;
+      }
+      kept[k] = 1;
+      const x = k % W;
+      if (x > 0) {
+        todo.push(k - 1);
+      }
+      if (x < W - 1) {
+        todo.push(k + 1);
+      }
+      if (k >= W) {
+        todo.push(k - W);
+      }
+      if (k < W * (H - 1)) {
+        todo.push(k + W);
+      }
+    }
+  });
+  at.forEach((_, k) => {
+    if (!kept[k]) {
+      at[k] = NONE;
+    }
+  });
 };
 
 /** Whether two territories may touch, by index (NONE last): the same one, or neighbours in the conquest. */
@@ -122,18 +162,25 @@ const may = (a: number, b: number): boolean =>
   MAY[Math.min(a, IDS.length) * (IDS.length + 1) + Math.min(b, IDS.length)] == 1;
 
 const build = (): Areas => {
-  const raw = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      raw[y * W + x] = rawAt(x, y);
-    }
-  }
+  const raw = painted();
   // Clear a strip of no one's land wherever two territories that are not neighbours meet.
   const at = raw.slice();
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const a = raw[y * W + x];
       if (a == NONE) {
+        continue;
+      }
+      // Deep in its own land, which the four corners of the strip's reach tell: nothing to clear.
+      if (
+        [-GAP, GAP].every(j =>
+          [-GAP, GAP].every(
+            d =>
+              raw[Math.min(H - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + d))] ==
+              a,
+          ),
+        )
+      ) {
         continue;
       }
       search: for (let j = -GAP; j <= GAP; j++) {
@@ -148,6 +195,7 @@ const build = (): Areas => {
       }
     }
   }
+  whole(at);
   const edge = new Uint8Array(W * H);
   const boxes: Box[] = IDS.map(() => ({ x0: W, y0: H, x1: -1, y1: -1 }));
   const sizes = IDS.map(() => 0);
@@ -185,16 +233,10 @@ const build = (): Areas => {
       }
     }
   }
-  const anchors: Pt[] = IDS.map(() => ({ x: 0, y: 0 }));
-  const deepest = IDS.map(() => -1);
   for (let d = 0; front.length; d++) {
     const next: number[] = [];
     for (const k of front) {
       const a = at[k];
-      if (d > deepest[a]) {
-        deepest[a] = d;
-        anchors[a] = { x: k % W, y: (k / W) | 0 };
-      }
       for (const o of [k + 1, k - 1, k + W, k - W]) {
         if (o >= 0 && o < W * H && depth[o] < 0 && at[o] == a) {
           depth[o] = d + 1;
@@ -221,7 +263,7 @@ const build = (): Areas => {
     edge,
     depth: Uint8Array.from(depth, d => Math.min(255, Math.max(0, d))),
     cells,
-    anchors,
+    anchors: IDS.map(id => ANCHORS[id]),
     boxes,
     sizes,
     borders,

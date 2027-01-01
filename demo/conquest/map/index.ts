@@ -16,6 +16,8 @@ import { loadProfile } from '../../../src/client/profile/store';
 import { rankOf } from '../../../src/shared/rank/ladder';
 import { ambient } from './ambient';
 import { FLASH_RATE, H, W } from './data';
+import { loadWorld } from './world';
+import type { World } from './world';
 import {
   crestTop,
   drawArrow,
@@ -26,9 +28,9 @@ import {
   drawPalace,
   layerOf,
   repaint,
-  stillCanvas,
 } from './draw';
 import { CAUSE_COLOURS } from './icons';
+import { wordsOf } from '../war/orders';
 import { targetLines } from './tip';
 import {
   hurriedStart,
@@ -51,12 +53,16 @@ export interface ConquestMap {
   update(c: Conquest): void;
   /** Replays a turn's changes up to the conquest last shown; resolves when it ends. */
   replay(log: readonly Change[]): Promise<void>;
+  /** Lights a territory from outside the map (its card in the panel), or none. */
+  point(id?: string): void;
   destroy(): void;
 }
 
 export interface MapOptions {
   /** A target picked, by its territory id. */
   onPick?: (id: string) => void;
+  /** The territory under the pointer or the focus, or none. */
+  onHover?: (id?: string) => void;
   /** The player's rank, for the foes' ranks on a target's tip; the saved profile's by default. */
   rank?: () => number;
 }
@@ -69,37 +75,37 @@ const CAPITALS = new Set(Object.values(CAPITAL));
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** The canvas's size on screen: whole device pixels a map pixel when that fills enough of the room. */
-const fit = (room: number): number => {
-  const k = Math.floor((room * devicePixelRatio) / W);
-  const whole = (k * W) / devicePixelRatio;
-  return k >= 1 && whole >= room * 0.75 ? whole : room;
-};
+/** The most canvas pixels a map pixel takes: past it the browser scales the rest. */
+const SCALE_MAX = 4;
 
 export const createConquestMap = (
   host: HTMLElement,
   conquest: Conquest,
-  { onPick, rank = () => rankOf(loadProfile().xp) }: MapOptions = {},
+  { onPick, onHover, rank = () => rankOf(loadProfile().xp) }: MapOptions = {},
 ): ConquestMap => {
   const a = areas();
   const root = document.createElement('div');
   root.className = 'cq-map';
   root.innerHTML =
-    '<div class="cq-frame"><canvas></canvas><div class="cq-pins"></div><p class="cq-tip" hidden></p><p class="cq-warn" hidden></p></div>';
+    '<div class="cq-frame"><canvas></canvas><div class="cq-pins"></div><div class="cq-names" aria-hidden="true"></div><p class="cq-tip" hidden></p><p class="cq-said" aria-live="polite" hidden></p></div>';
   host.append(root);
   const frame = root.querySelector<HTMLElement>('.cq-frame')!;
   const canvas = root.querySelector('canvas')!;
-  canvas.width = W;
-  canvas.height = H;
   const g = canvas.getContext('2d')!;
   const tip = root.querySelector<HTMLElement>('.cq-tip')!;
-  const warn = root.querySelector<HTMLElement>('.cq-warn')!;
+  const caption = root.querySelector<HTMLElement>('.cq-said')!;
   const layer = layerOf();
+  /** The picture under it all, once its chunk is in: the colours show on the dark till then. */
+  let world: World | undefined;
+  /** The picture in, or not to come: a replay waits for it, to be seen on it. */
+  let settled = false;
 
   let c = conquest;
   let owners: Record<string, number> = {};
   let offered = new Set<number>();
   let hover = NONE;
+  /** Lit from outside: its card in the panel. */
+  let pointed = NONE;
   /** The defence waiting, flashing on the map once no replay plays. */
   let threat: Threat | undefined;
   /** The event announced for the enemy phase, a warning while the player picks. */
@@ -130,6 +136,16 @@ export const createConquestMap = (
     return b;
   });
 
+  // Each territory's name under its crest: an HTML text, sharp at any size of the map.
+  const names = IDS.map((id, i) => {
+    const el = document.createElement('span');
+    el.textContent = id == PALACE ? 'Palace' : nameOf(id);
+    el.style.left = `${(a.anchors[i].x / W) * 100}%`;
+    el.style.top = `${((a.anchors[i].y + crestTop(CAPITALS.has(id))) / H) * 100}%`;
+    root.querySelector('.cq-names')!.append(el);
+    return el;
+  });
+
   const ownerText = (i: number): string => {
     const id = IDS[i];
     if (id == PALACE) {
@@ -144,24 +160,29 @@ export const createConquestMap = (
       const target = offered.has(i);
       b.setAttribute('aria-label', `${nameOf(IDS[i])}, ${ownerText(i)}${target ? ', target' : ''}`);
       b.classList.toggle('cq-target', target);
+      names[i].classList.toggle('target', target);
+      names[i].classList.toggle('danger', i == (threat ?? forecast)?.index);
     });
 
   const show = (i: number) => {
     hover = i;
+    onHover?.(i == NONE ? undefined : IDS[i]);
     canvas.style.cursor = offered.has(i) ? 'pointer' : '';
     if (i == NONE) {
       tip.hidden = true;
     } else {
       const p = a.anchors[i];
-      const head = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}${forecast?.index == i ? ` · ${forecast.text.toLowerCase()}` : ''}`;
+      const head = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}`;
       tip.textContent = offered.has(i)
         ? [head, ...targetLines(c, IDS[i], rank())].join('\n')
-        : head;
+        : forecast?.index == i
+          ? `${head}\n${forecast.text}`
+          : head;
       tip.style.left = `${(p.x / W) * 100}%`;
       tip.style.top = `${(p.y / H) * 100}%`;
       // Kept inside the frame: shifted off the sides, under the point near the top.
       const dx = p.x < W * 0.2 ? -10 : p.x > W * 0.8 ? -90 : -50;
-      tip.style.transform = `translate(${dx}%, ${p.y < H * 0.2 ? '16px' : 'calc(-100% - 16px)'})`;
+      tip.style.transform = `translate(${dx}%, ${p.y < H * 0.2 ? '4.6cqw' : 'calc(-100% - 3.2cqw)'})`;
       tip.hidden = false;
     }
     kick();
@@ -176,6 +197,7 @@ export const createConquestMap = (
     if (!finish || !steps.length) {
       return false;
     }
+    settled = true;
     replayT0 = hurriedStart(steps, performance.now());
     kick();
     return true;
@@ -247,32 +269,33 @@ export const createConquestMap = (
   const draw = (now: number) => {
     const still = reduced();
     const t = still ? 0 : (now - t0) / 1000;
-    advance(still ? 0 : (now - replayT0) / 1000, still);
-    g.drawImage(stillCanvas(), 0, 0);
-    if (!still) {
-      ambient(g, t);
+    const rt = settled ? (now - replayT0) / 1000 : -1;
+    advance(still ? 0 : rt, still);
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    g.imageSmoothingEnabled = false;
+    if (world) {
+      g.drawImage(world.canvas, 0, 0);
+      if (!still) {
+        ambient(g, world, t);
+      }
+    } else {
+      g.clearRect(0, 0, W, H);
     }
     g.drawImage(layer.canvas, 0, 0);
-    drawLinks(g, still ? 0 : t);
-    const blink = still || Math.floor(t * FLASH_RATE * 2) % 2 == 0;
+    drawLinks(g, still ? 0 : t, pointed == NONE ? hover : pointed);
+    // A slow breath rather than a blink, over a picture this rich; the signs hop on it.
+    const beat = still ? 1 : 0.5 + 0.5 * Math.sin(t * FLASH_RATE * Math.PI * 2);
     const playing = !!finish;
-    drawPalace(g, done(c), blink ? 0.9 : 0.35);
+    const danger = threat ?? forecast;
+    drawPalace(g, done(c), 0.35 + 0.55 * beat);
     if (!playing) {
-      offered.forEach(i => drawHighlight(g, i, blink ? 0.95 : 0.3));
-    }
-    if (threat && !playing) {
-      // The defence waiting: the attack's arrow and the threatened territory, flashing together.
-      drawHighlight(g, threat.index, blink ? 0.95 : 0.3);
-      if (blink) {
-        drawArrow(g, threat.from, threat.to, 1, threat.colour);
-      }
-    }
-    if (forecast && !playing) {
-      // A warning, not a threat: the same arrow at half strength, blinking slower.
-      drawHighlight(g, forecast.index, Math.floor(t * FLASH_RATE) % 2 == 0 ? 0.5 : 0.1);
-      if (still || Math.floor(t * FLASH_RATE) % 2 == 0) {
-        g.globalAlpha = 0.5;
-        drawArrow(g, forecast.from, forecast.to, 1, forecast.colour);
+      offered.forEach(i => drawHighlight(g, i, i == hover || i == pointed ? 1 : 0.35 + 0.4 * beat));
+      if (danger) {
+        // The defence waiting, or the one announced: its land in its own colour, its arrow under way.
+        drawHighlight(g, danger.index, (threat ? 0.5 : 0.25) + 0.45 * beat, danger.colour);
+        const way = still ? 1 : Math.min(1, ((t * 0.7) % 1.6) + 0.15);
+        g.globalAlpha = threat ? 1 : 0.85;
+        drawArrow(g, danger.from, danger.to, way, danger.colour);
         g.globalAlpha = 1;
       }
     }
@@ -280,7 +303,26 @@ export const createConquestMap = (
       drawHighlight(g, hover, 0.35);
     }
     drawCrests(g, owners);
-    const rt = (now - replayT0) / 1000;
+    if (!playing) {
+      const over = (i: number) => {
+        const p = a.anchors[i];
+        const top = owners[IDS[i]] == NEUTRAL ? 0 : crestTop(CAPITALS.has(IDS[i])) + 12;
+        return { x: p.x, y: p.y - top - (still ? 0 : Math.round(beat * 3)) };
+      };
+      offered.forEach(i => drawIcon(g, 'attack', over(i)));
+      if (danger) {
+        drawIcon(g, danger.sign, over(danger.index));
+      }
+    }
+    if (playing) {
+      const at = still ? steps.at(-1) : steps.filter(s => rt >= s.start).at(-1);
+      const text = at ? wordsOf(at.change, c.role) : '';
+      if (caption.textContent != text) {
+        caption.textContent = text;
+        caption.style.setProperty('--cause', at ? CAUSE_COLOURS[at.change.cause] : '');
+      }
+    }
+    caption.hidden = !playing;
     for (const s of steps) {
       const p = still ? { arrow: 1, spread: 1 } : progress(s, rt);
       if (rt < s.start && !still) {
@@ -295,11 +337,12 @@ export const createConquestMap = (
       // Over the owner's crest, if any: above it.
       const crested = s.change.to != NEUTRAL || s.change.from != NEUTRAL;
       const capital = CAPITALS.has(s.change.territory);
-      drawIcon(g, s.change.cause, { x: at.x, y: at.y - (crested ? crestTop(capital) + 6 : 0) });
+      drawIcon(g, s.change.cause, { x: at.x, y: at.y - (crested ? crestTop(capital) + 12 : 0) });
     }
   };
 
   // Frames run only while the map is on screen and the page shown, and not at all when still.
+  let scale = 1;
   let raf = 0;
   let visible = true;
   const loop = (now: number) => {
@@ -327,7 +370,13 @@ export const createConquestMap = (
   motion.addEventListener('change', kick);
 
   const unsize = onResize(root, () => {
-    frame.style.width = `${fit(root.clientWidth)}px`;
+    // The canvas a whole number of pixels to a map pixel, at least the screen's: the browser then only
+    // brings it down, so a map at 1.5 pixels a pixel has even ones, neither ragged nor blurred.
+    const k = (frame.clientWidth * devicePixelRatio) / W;
+    scale = Math.max(1, Math.min(SCALE_MAX, Math.ceil(k - 0.01)));
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    kick();
   });
 
   const end = () => {
@@ -345,8 +394,6 @@ export const createConquestMap = (
       offered = new Set(targets(c).map(indexOf));
       threat = threatOf(a, c);
       forecast = forecastOf(a, c);
-      warn.textContent = forecast?.text ?? '';
-      warn.hidden = !forecast;
       label();
       show(hover);
     },
@@ -362,6 +409,10 @@ export const createConquestMap = (
       }
       return p;
     },
+    point(id) {
+      pointed = id === undefined ? NONE : indexOf(id);
+      kick();
+    },
     destroy() {
       end();
       cancelAnimationFrame(raf);
@@ -373,6 +424,15 @@ export const createConquestMap = (
       root.remove();
     },
   };
+  const settle = (w?: World) => {
+    world = w;
+    if (!settled) {
+      settled = true;
+      replayT0 = performance.now();
+    }
+    kick();
+  };
+  loadWorld().then(settle, () => settle());
   map.update(conquest);
   t0 = performance.now();
   return map;

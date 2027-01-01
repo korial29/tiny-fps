@@ -1,23 +1,42 @@
 /* The conquest's map (demo/conquest/map/): the canvas at whole device pixels a map pixel when it
    fits, a focusable pin on each territory, the territory's name over it on hover and focus. */
 .cq-map {
-  display: grid;
-  justify-items: center;
   min-width: 0;
 }
 .cq-frame {
   position: relative;
-  max-width: 100%;
   line-height: 0;
-  border: 2px solid var(--line, #2a3040);
-  border-radius: 6px;
-  background: #070a14;
+  background: #05070c;
   overflow: hidden;
+  container-type: inline-size;
 }
+/* A whole number of canvas pixels to a map pixel, at least the screen's (index.ts): brought down smooth. */
 .cq-frame canvas {
   display: block;
   width: 100%;
-  image-rendering: pixelated;
+  aspect-ratio: 960 / 540;
+}
+/* The names under the crests, in the map's own size. */
+.cq-names span {
+  position: absolute;
+  transform: translate(-50%, 0.35cqw);
+  padding: 0.15cqw 0.5cqw;
+  background: rgba(11, 10, 13, 0.78);
+  color: #f4ead0;
+  font:
+    700 max(9px, 0.86cqw) / 1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cq-names .target {
+  background: #f7782a;
+  color: #1a0d03;
+}
+.cq-names .danger {
+  outline: 2px solid #ffd24a;
 }
 /* A territory's pin: invisible, a ring when the keyboard reaches it. */
 .cq-pin {
@@ -40,8 +59,9 @@
 }
 .cq-tip {
   position: absolute;
+  z-index: 1;
   margin: 0;
-  padding: 5px 8px;
+  padding: 6px 10px;
 
   border: 1px solid #f4ead0;
   border-radius: 4px;
@@ -56,24 +76,33 @@
 .cq-tip[hidden] {
   display: none;
 }
-.cq-warn {
+/* What the replay shows, in words. */
+.cq-said {
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  top: 13%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 4px 10px;
-
-  border: 1px solid #f2b640;
-  border-radius: 4px;
-  background: rgba(11, 10, 13, 0.85);
-  color: #f2b640;
+  padding: 0.8cqw 2cqw;
+  border: solid var(--cause, #f4ead0);
+  border-width: 3px 0;
+  background: rgba(7, 6, 12, 0.92);
+  color: #f4ead0;
   font:
-    600 13px/1.2 system-ui,
-    sans-serif;
+    800 max(14px, 1.7cqw) / 1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   white-space: nowrap;
   pointer-events: none;
 }
-.cq-warn[hidden] {
+.cq-said[hidden],
+.cq-said:empty {
   display: none;
+}
+/* On a phone the names run into each other: only those that matter this turn. */
+@container (max-width: 600px) {
+  .cq-names span:not(.target, .danger) {
+    display: none;
+  }
 }

@@ -5,7 +5,8 @@
 import { BOSS_DOWNS, BOSS_MAP, BOSS_TIME } from '../../shared/boss/data';
 import type { Rules } from '../../shared/types';
 import { BOTS, FIELD } from './data';
-import { done, spreadOf } from './state';
+import { spreadOf } from './spread';
+import { done } from './state';
 import { STAR_MAX } from './stars';
 import type { Conquest } from './types';
 

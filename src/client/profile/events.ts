@@ -61,6 +61,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
   let infiltration = false;
   let alarms = 0;
   let alarmed = false;
+  /** The insurgent city's snapshots carry its relays' state (docs/UPRISING.md). */
+  let uprising = false;
   let [first, last]: (number | undefined)[] = [];
   return {
     /** The profile's rank now, for the host's roster (sent on the end screen). */
@@ -91,7 +93,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         before = standing(profile.xp());
         wave = 0;
         [deaths, officerDowns, down, first, last] = [0, 0, false, undefined, undefined];
-        [infiltration, alarms, alarmed] = [false, 0, false];
+        [infiltration, alarms, alarmed, uprising] = [false, 0, false, false];
       } else if (beat.kind == 'capture' && beat.team === you.team) {
         const carried = prev?.flags[1 - beat.team];
         if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
@@ -116,6 +118,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       }
       first ??= cur.clock;
       last = cur.clock;
+      uprising ||= !!cur.revolt;
       if (cur.sneak) {
         infiltration = true;
         const on = cur.sneak.alert === ALERT.ALARM;
@@ -154,9 +157,11 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
             ? chief
             : played === 'assassination' && infiltration
               ? 'infiltration'
-              : played === 'assassination' || played === 'escort' || played === 'boss'
-                ? played
-                : 'ctf';
+              : played === 'assassination' && uprising
+                ? 'uprising'
+                : played === 'assassination' || played === 'escort' || played === 'boss'
+                  ? played
+                  : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
         outcome,

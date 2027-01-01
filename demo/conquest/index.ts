@@ -513,8 +513,8 @@ export const createConquest = (page: Page) => {
     /**
      * ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. `now`
      * (&fight=1) plays its waiting match at once, and saves nothing of it either; 'escape' always is, from `step`
-     * (&step=, shared/caves/types.ts PART), and so is 'uprising', the insurgent city (docs/UPRISING.md), which no
-     * conquest draws yet; with a `territory`, the briefing of a rising there.
+     * (&step=, shared/caves/types.ts PART), and so is 'uprising', the insurgent city (docs/UPRISING.md), on no
+     * territory; with a `territory`, the briefing of a rising there, whose fight is the same match.
      */
     debug: (want: Sample, faction?: string, territory?: string, now = false, step = 0) => {
       const s = sample(want, faction, territory);

@@ -157,6 +157,23 @@ describe('the stars in the XP events', () => {
       false,
     ]);
   });
+  it('uprising: the win, under half the clock, no life lost, and never the night infiltration’s', () => {
+    const run = (left: number, down = 0) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      const revolt = { lives: 3, weak: [] };
+      ev.snap({ ...snap(600), revolt }, you);
+      ev.snap({ ...snap(left, down), revolt }, you);
+      return ev.end({ ...end(0), win: 0 }, you, 'assassination').stars;
+    };
+    expect(run(400)).toEqual([
+      { on: true, name: 'Mission accomplished' },
+      { on: true, name: 'Won in half the time' },
+      { on: true, name: 'No life lost' },
+    ]);
+    expect(run(100, 30).map(x => x.on)).toEqual([true, false, false]);
+    expect(starsOf(base({ mode: 'uprising', outcome: 'loss' }))).toEqual([false, false, false]);
+  });
   it('escort: the win, the VIP never downed, then under half the clock', () => {
     expect(starsOf(base({ mode: 'escort' }))).toEqual([true, true, true]);
     expect(starsOf(base({ mode: 'escort', vipDowns: 2 }))).toEqual([true, false, true]);

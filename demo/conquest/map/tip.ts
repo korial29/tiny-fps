@@ -32,6 +32,8 @@ const MODE_WORDS: Record<Mission, string> = {
   assault: 'the landing',
   tactics: 'tactics',
   offensive: 'offensive',
+  // Never an attack's.
+  uprising: 'uprising',
 };
 
 /** The extra lines of an offered target `id`, for a player of rank `rank`. */
@@ -57,7 +59,7 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
     ...new Set(
       // The offensive's foes are squads (offensive/army.ts): the other modes' bots are counted.
       modes.flatMap(m =>
-        m == 'offensive'
+        m == 'offensive' || m == 'uprising'
           ? []
           : // Alone among foes: deathmatch, and the assassination's night infiltration.
             m == 'deathmatch' || m == 'assassination'

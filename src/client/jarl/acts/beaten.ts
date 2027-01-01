@@ -206,7 +206,11 @@ export const executed: Scene = ({ e, T, arms, fist }) => {
   const b = plus(sunk(arms), {
     hips: [0.02 * F(0), 0, 0.05 * F(0)],
     pelvis: [-0.04 * see + 0.16 * F(0) + 0.06 * hauled, -0.06 * way * F(0), -0.04 * way * F(0)],
-    spine: [-0.1 * see + 0.22 * F(0.02) - 0.1 * whip(0) - 0.12 * looks + 0.05 * hauled, -0.14 * way * F(0.02), 0],
+    spine: [
+      -0.1 * see + 0.22 * F(0.02) - 0.1 * whip(0) - 0.12 * looks + 0.05 * hauled,
+      -0.14 * way * F(0.02),
+      0,
+    ],
     chest: [
       -0.12 * see + 0.26 * F(0.04) - 0.14 * whip(0.02) - 0.16 * looks + 0.06 * hauled,
       -0.24 * way * F(0.03),

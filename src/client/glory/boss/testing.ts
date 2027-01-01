@@ -12,6 +12,7 @@ import { holding } from '../grip';
 import { swordAt } from '../hilt';
 import { moveOf } from '../played';
 import { SABRE_TIP } from '../sabre/grip';
+import type { Stage } from '../figure';
 import { stageOn } from '../stage';
 import { longOf, ownBlades } from '../steel';
 import { at } from '../track';
@@ -31,6 +32,7 @@ export interface Shot {
   mine: Solved;
   outer: Solved;
   his: Marks;
+  stage: Stage;
   /** How far each limb that touches him is off its place, metres: [limb, in the killer's eyes, as the others see it]. */
   gaps: [number, number, number][];
   /** Where the move has the blade, from the hilt to its point; a Hunter's blades as they are drawn. */
@@ -52,10 +54,12 @@ export const film = (kind: Downed, arm: Arm, until = 104): Shot[] => {
   replay(o, ({ i, p, s, killer }) => {
     const e = i - 15;
     const foe = killer!.p;
-    boss = marksOf(killer!.r);
+    // In a match his killer's eyes have him as the last frame drew him.
+    boss ??= marksOf(killer!.r);
     g.frame(p, [foe], 1 / 60);
     const own = rest([p.x, p.y, p.z], p.yaw);
     const mine = solve(g.laid()?.pose(own) ?? own);
+    boss = marksOf(killer!.r);
     const move = moveOf(p, foe, arm === 'claws', arm === 'sabre');
     const outer = { pos: s.pos.map(v => [...v]), rot: s.rot.map(q => [...q]) } as Solved;
     const stage = stageOn(p, nearer(p, foe));
@@ -66,12 +70,10 @@ export const film = (kind: Downed, arm: Arm, until = 104): Shot[] => {
         const off = (q: Solved) => Math.hypot(...sub(q.pos[t.limb + 2], to));
         return [t.limb, off(mine), off(outer)];
       });
-    const [hold, way] = move?.hilt
-      ? swordAt(move, e, stage, () => ({ ...boss!, kin: 'man' }))
-      : [];
+    const [hold, way] = move?.hilt ? swordAt(move, e, stage, () => ({ ...boss!, kin: 'man' })) : [];
     const long = arm === 'sabre' ? SABRE_TIP : TIP;
     out.push({
-      ...{ e, move, mine, outer, his: boss!, gaps, led: g.led },
+      ...{ e, move, mine, outer, his: boss!, stage, gaps, led: g.led },
       blade: hold
         ? [hold, add(hold, mix([0, 0, 0], way!, long))]
         : arm === 'claws' && move

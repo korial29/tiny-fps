@@ -13,6 +13,8 @@ export const EYES = {
   OUT: 0.45,
   /** A lock let go of before the kill, or put down in it: seconds back to the player's own view. */
   CUT: 0.15,
+  /** A boss is not down with the lock: over with more ticks than this left of it, it was let go of. */
+  LATE: 6,
   /** Seconds after the kill the kill camera is kept away from him: the frag's word comes a little after the lock's end. */
   KEPT: 3,
 } as const;
@@ -101,6 +103,8 @@ export const OPEN: Track = [
 export const GRIP = { at: [0.05, 0.07, 0.085], in: 14, down: 34, wrist: 0.5 } as const;
 /** What its trunk gives to a hand short of him: radians of turn a metre short, at most; and metres it goes ahead, at most. */
 export const TWIST = { per: 3, most: 0.55, ahead: 0.12 } as const;
+/** The same on a boss, wider than a man. */
+export const TWIST_BOSS = 0.42;
 /** The ticks its feet leave him over, hopping off. */
 export const LOOSED = [KILL - 1, KILL + 8] as const;
 /** How much of the look's turn from him its body follows, its hands off him. */
@@ -214,3 +218,21 @@ export const SPURTS: readonly Spurt[] = [
     near: [0.2, 0.5],
   },
 ];
+
+/** A boss's, who keeps his head: at the bite, and torn out of him with the teeth. */
+export const BOSS_SPURTS: readonly Spurt[] = [
+  { ...SPURTS[0], drops: 26 },
+  {
+    ...{ at: KILL - 1, over: 4, drops: 48, scatter: 1.1 },
+    joint: J.HEAD,
+    path: [
+      [-0.06, -0.06, 0.02],
+      [0.07, -0.08, -0.04],
+    ],
+    way: [0.3, -1, 0.5],
+    near: [0.2, 0.5],
+  },
+];
+
+/** The Dreadnought's front is no face: watched from farther off (Drawn.size), and higher up it, for its eye to be in the picture, metres. */
+export const PROW = { size: 1.35, up: 0.2 } as const;

@@ -10,7 +10,7 @@ import * as hands from '../../src/client/soldier/disarm';
 import type { Vec3 } from '../shots-types';
 import { ROLE } from '../../src/shared/kit';
 import { createGlory } from '../shots-glory';
-import { marked, onBoss } from '../shots-downed';
+import { marked, onBoss, sparks } from '../shots-downed';
 import { cfg, foeRole, role0, w, h } from './config';
 import { st, foeId } from './state';
 import { rd } from './scene';
@@ -126,7 +126,9 @@ export const gloryFrame = (
     rd.pin?.(id, pose, curls, trophy);
   }
   glory?.bleed?.((at, n, speed, dir, _, near) =>
-    st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),
+    boss === 'dread'
+      ? sparks(at, n)
+      : st.tracer.gore(at, n, speed, dir, foeRole === ROLE.XENO, near),
   );
   st.tracer.update(st.dt);
   const own = {

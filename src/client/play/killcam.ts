@@ -1,6 +1,6 @@
-// The camera of a glory kill (the user, 2026-11-16): out of the killer's head, it watches the two
-// from the side, turning slowly round them, while the xeno holds and eats its prey or the
-// katana's beheaded foe flies back, then comes back to the eye. Pure, no DOM, unit-tested.
+// The camera of a glory kill for the one who suffers it (the user, 2026-11-16, 2026-12-12; its killer's
+// is in his own eyes): out of his head, it watches the two from the side, turning slowly round them,
+// then comes back to the eye (victim/victim.ts). Pure, no DOM, unit-tested.
 import { GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { clamp } from '../../shared/maths/clamp';

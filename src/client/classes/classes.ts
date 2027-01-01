@@ -105,12 +105,9 @@ import { bent, straightOf } from '../xeno/bend';
 import { spine } from '../xeno/feast/back';
 import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
 import { glare, glaring, shaking } from '../xeno/feast/glare';
-import { follow, lunge } from '../xeno/feast/lunge';
 import { maul, trailing } from '../xeno/feast/maul';
 import { off, seized } from '../xeno/feast/helpers';
-import { kneel, knelt, raised, topple } from '../xeno/feast/prey';
-import { pummel, pummeling } from '../xeno/feast/pummel';
-import { breathing } from '../xeno/feast/suffer';
+import { knelt, topple } from '../xeno/feast/prey';
 import { throes } from '../xeno/feast/throes';
 import { strength } from '../xeno/feast/wrestle';
 import {
@@ -232,7 +229,6 @@ export const classes = {
     tail,
     // Posed each frame: the xeno's gallop and swim, and its glory kill (feast/). Its view on a
     // wall (crawl.ts) is play/'s, and stays in the entry.
-    breathing,
     chew,
     nape,
     clutched,
@@ -241,18 +237,12 @@ export const classes = {
     crouch,
     eating,
     fateOf,
-    follow,
     forearmed,
     glare,
     glaring,
     intent,
-    kneel,
-    lunge,
     maul,
     mounted,
-    pummel,
-    pummeling,
-    raised,
     seize,
     shaking,
     strength,

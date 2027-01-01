@@ -6,6 +6,7 @@ import { BEAM } from '../../../shared/boss/dread/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { starts, ticks } from '../../boss/clock';
 import { drift } from '../../dictator/acts/life';
 import { sway } from '../../gait/spring';
@@ -195,7 +196,7 @@ export const machineOn = (
   g.raised = !!o.feet?.raise;
   // Its front goes with the last blow of the execution, or with the shock of its rise.
   const goes =
-    (scene === EXECUTION && !m.core && m.e >= EXEC.CUTS[1]) || (scene === ACT.RISE && m.left < 0.5);
+    (scene === EXECUTION && !m.core && m.e >= BEATS.LAST) || (scene === ACT.RISE && m.left < 0.5);
   if (goes && g.torn === undefined && !g.look.core) {
     [g.torn, g.plates] = [0, loosened(p.y)];
   }

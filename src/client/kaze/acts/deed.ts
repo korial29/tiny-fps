@@ -6,6 +6,7 @@ import { GUST } from '../../../shared/boss/kaze/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { chase, kick, mixed, plus, springs } from '../../boss/channels';
 import { starts, ticks } from '../../boss/clock';
 import { drift } from '../../dictator/acts/life';
@@ -205,7 +206,8 @@ export const goddessOn = (
   const { scene } = g;
 
   const o = sceneOf(scene)(m);
-  EXEC.CUTS.forEach((at, i) => {
+  // A tick after the blow: her killer's eyes have her as the frame before drew her (glory/boss/).
+  [BEATS.HOME + 1, BEATS.LAST + 1].forEach((at, i) => {
     if (scene === EXECUTION && e < at && m.e >= at) {
       kick(g.s, AT, CUTS[i]);
     }

@@ -34,7 +34,6 @@ import { headFeedback } from '../combat/head';
 import type { SabreHeard } from '../gladius/heard';
 import { fended, struckBack } from '../combat/fend';
 import { beats, cues, say } from './beats';
-import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
 import { dress } from './dress';
 import { rackSetOf } from '../render/props';
@@ -130,8 +129,6 @@ export interface NetState {
   /** Ticks the own player lies once put down, in capture the flag and deathmatch (respawn/); undefined elsewhere. */
   wait: number | undefined;
   defaultWeapon: number;
-  /** The own last glory kill's victim, and until when (performance.now()) the kill camera stays on him. */
-  kill: { who: number; until: number };
   /** Who last put the own player down, until he is back: the camera of his wait follows him (victim/follow.ts). */
   slayer: number | undefined;
   /** Whether he was down at the last frame. */
@@ -573,7 +570,6 @@ export const createNet = (
         }
         if (m.by == st.you.id) {
           fx.punch();
-          st.kill = { who: m.who, until: performance.now() + KILLCAM.HOLD * 1000 };
         }
       }
       if (isFfa()) {

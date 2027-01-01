@@ -500,7 +500,6 @@ export const play = (
     hpMax: HP_MAX,
     wait: undefined,
     defaultWeapon: WEAPON.GUN,
-    kill: { who: -1, until: 0 },
     slayer: undefined,
     lay: false,
     ended: undefined,

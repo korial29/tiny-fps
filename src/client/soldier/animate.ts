@@ -7,13 +7,14 @@ import { KITS, ROLE } from '../../shared/kit';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
+import { sparking } from '../beams/sparking';
 import { cavesKit } from '../caves/kit';
 import { guardsKit } from '../guards/kit';
 import { attackOn, poled } from '../guards/attack';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
 import { dashing, felled } from '../face/expression';
-import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
+import { EXECUTE, FEAST } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { deckOf, onDeck, underfoot } from '../gait/deck';
 import { focus } from '../gun/held';
@@ -56,7 +57,6 @@ import { glory } from '../glory/kit';
 import { isDictator, throned } from '../dictator/state';
 import { fistsOf } from '../dictator/acts';
 import { deedOn, kneels } from '../dictator/acts/deed';
-import { SUNK } from '../dictator/acts/data';
 import { working } from '../ready/coil';
 import { guarding, lowering, tightness } from '../ready/gun';
 import { stanceOf } from '../ready/stance';
@@ -104,16 +104,12 @@ export const animate = (
     );
     if (seen) {
       const w = watched(p, others, seen.watching);
-      // Once the blow of an execution is in, its killer looks at his victim's head as drawn, bowed,
-      // and the victim, doubled over, at no one.
-      const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];
-      const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
       // The xeno's on its prey (feast/glare.ts), at no one else.
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
       const played = seen.deed?.on || (seen.giant && seen.giant.scene !== ACT.FIGHT);
       // A guard's stay on the one he aims at, never on his own men (guards/move.ts).
-      seen.watch = struck ? head : eating || played || poled(p) ? undefined : w?.at;
+      seen.watch = eating || played || poled(p) ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -410,49 +406,26 @@ export const animate = (
       r.low = fed && !r.feed ? FEAST.LOW[1] : Math.max((r.low ?? 0) - dt, 0);
       // Where its prey was as it last held him: it stays turned to him while it eats on.
       r.fedOn = xeno && r.with ? r.with : r.feed ? r.fedOn : undefined;
-      // The execution's blood: a spurt on the cut down, a burst as his head goes, then the neck.
-      // His body tips over from his knee, before the swordsman he knelt to (r.slain).
       const victim = (q: PlayerState) => q.exec === EXEC.VICTIM && !!q.lock;
       r.slain = p.down && r.slain ? { ...r.slain, t: r.slain.t + dt } : undefined;
-      // Let go of before the kill and put down, he goes limp from where he is (ragdoll/).
-      if (victim(r.p) && p.down && r.killer && r.glory?.cut === undefined) {
-        r.slain = { at: r.killer, t: 0 };
+      // Let go of before the kill and put down, he goes limp from where he is (ragdoll/); so he does
+      // without the moves (glory/ not loaded).
+      if (victim(r.p) && p.down && r.glory && r.glory.cut === undefined) {
+        r.slain = { at: [p.x, p.y, p.z], t: 0 };
       }
       // The xeno's prey, let go of as his head goes: he falls on his side from where it
       // held him, about his right foot.
       if (!xeno && r.p.lock && !r.p.exec && p.down && r.mount && r.with) {
-        // Off a crawler's latch he is already on his knee, as the execution's victim (struggle.ts).
+        // Off a crawler's latch he is already on his knee, as it has him (struggle.ts).
         r.slain = { at: r.with, t: 0, pivot: crawled(r.p) ? J.SHIN_R : J.FOOT_R };
       }
-      r.killer = victim(p) ? r.with : undefined;
-      // Kneeling to fists (a killer with no katana in hand): blood and no sparks, his head burst.
-      r.fist = victim(p) ? !!foe && !foe.wield : !!r.fist && !!p.down;
-      if (victim(p) && victim(r.p)) {
-        const was = EXEC.TICKS - r.p.lock! < EXECUTE.KNEEL[0];
-        // The fists' move has its own blood (glory/).
-        if (was && !r.pinned && !r.glory && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
-          // The Dictator is on his knees already.
-          const sunk = r.deed ? SUNK : 0;
-          const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25) - sunk, p.z];
-          tracer?.gore?.(chest, r.fist ? PUMMEL.SPURT[0] : EXECUTE.WOUND, 2.5, undefined, xeno);
-          if (r.fist) {
-            tracer?.gore?.([p.x, p.y + 1.5 - sunk, p.z], PUMMEL.SPURT[1], 1.5, undefined, xeno);
-          } else {
-            tracer?.shock(chest);
-          }
-        }
-      }
+      // A boss's killer has his own hand on his head, or a katana through him (glory/boss/).
+      r.fist = victim(p)
+        ? !!foe && (!foe.wield || looks?.get(foe.id)?.role === ROLE.HUNTER)
+        : !!r.fist && !!p.down;
       if (victim(r.p) && p.down) {
-        const head = r.s?.pos[J.HEAD];
-        const neck: Vec3 =
-          r.fist && head ? [head[0], head[1] + 0.1, head[2]] : [p.x, p.y + 1.05, p.z];
-        if (r.pinned || r.glory) {
-          // The move's, below and in its killer's eyes (glory/).
-        } else if (r.fist) {
-          tracer?.gore?.(neck, PUMMEL.BURST[0], PUMMEL.BURST[1], undefined, xeno);
-        } else {
-          tracer?.gore?.(neck, EXECUTE.NECK, 3.5, undefined, xeno);
-          tracer?.shock(neck);
+        if (!r.pinned && !r.glory && !(r.deed || r.giant || r.machine || r.goddess)) {
+          tracer?.gore?.([p.x, p.y + 1.5, p.z], EXECUTE.NECK, 3.5, undefined, xeno);
         }
         r.bleed = EXECUTE.BLEEDING;
       }
@@ -462,6 +435,21 @@ export const animate = (
           r.glory,
           () => pos,
           (at, n, speed, dir) => tracer.gore!(at, n, speed, dir, xeno),
+          true,
+        );
+      }
+      // A boss's comes with his killer's move, out of him as he was last drawn; a machine's is sparks.
+      const beaten = r.glory?.killer && r.glory.move.boss ? book.get(r.glory.other) : undefined;
+      const struck = beaten && glory.marksOf?.(beaten);
+      if (struck && tracer?.gore) {
+        const sparks = sparking(tracer);
+        glory.spurt?.(
+          r.glory!,
+          () => struck.pos,
+          (at, n, speed, dir) =>
+            beaten.machine
+              ? sparks(at, n)
+              : tracer.gore!(at, n, speed, dir, beaten.look?.role === ROLE.XENO),
           true,
         );
       }
@@ -479,32 +467,6 @@ export const animate = (
         r.doom = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else {
         r.doom = undefined;
-      }
-      // The katana's execution's swordsman: his ticks into it, smoothed, and on past the kill.
-      if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down && !r.glory) {
-        const e = EXEC.TICKS - p.lock;
-        const was = r.exe ?? -Infinity;
-        const on = book.get(p.foe ?? -1);
-        r.stooped = !!on?.deed || !!on?.giant || !!on?.machine || !!on?.goddess;
-        r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
-      } else if (r.exe !== undefined) {
-        const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;
-        r.exe = off ? undefined : r.exe + dt * TICK_HZ;
-      }
-      // The fists' execution's killer: his ticks into it, smoothed, his victim's belly and head as
-      // last drawn; after the kill they run on for the follow-through, kept where they were.
-      if (kit.xeno.pummeling(p) && !r.glory && foe && !p.down) {
-        const e = EXEC.TICKS - p.lock!;
-        const was = r.pum ?? -Infinity;
-        r.pum = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
-        const v = book.get(foe.id)?.s?.pos;
-        const copy = (j: number): Vec3 | undefined => v && [v[j][0], v[j][1], v[j][2]];
-        r.prey = { feet: [foe.x, foe.y, foe.z], belly: copy(J.SPINE), head: copy(J.HEAD) };
-      } else if (r.pum !== undefined) {
-        // Cut short (either went down first): no blow at the air.
-        const on = r.pum >= EXEC.TICKS - 3 && !p.down;
-        r.pum = on ? r.pum + dt * TICK_HZ : undefined;
-        r.pum = r.pum! > EXEC.TICKS + PUMMEL.AFTER[0] + PUMMEL.AFTER[1] ? undefined : r.pum;
       }
       if (r.bleed && r.cut?.at) {
         r.bleed = Math.max(r.bleed - dt, 0);

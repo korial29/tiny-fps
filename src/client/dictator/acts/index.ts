@@ -192,9 +192,3 @@ const FACES: Record<number, (d: Deed) => [number, number]> = {
   [ACT.REST]: () => [0.45, 0],
   [ACT.CHARGE]: d => [0, span(d.t, 0, 0.15)],
 };
-
-/** The killer of him on his knees, `e` ticks in: his first cut aimed down at him (EXECUTED.aim). */
-export const lowered = (p: PlayerState, e: number): PlayerState => {
-  const [by, a, b, c, d] = EXECUTED.aim;
-  return { ...p, pitch: p.pitch - by * ease(span(e, a, b)) * (1 - ease(span(e, c, d))) };
-};

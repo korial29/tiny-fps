@@ -33,6 +33,8 @@ const placed = (s: Marks, w: Places): Marks => {
     [J.CHEST, w.chest],
     [J.HEAD, w.face],
     [J.NECK, w.grip],
+    [J.ARM_L, w.shoulders[0]],
+    [J.ARM_R, w.shoulders[1]],
   ] as const) {
     pos[j] = add(s.pos[on], turn(s.rot[on], at));
     rot[j] = s.rot[on];
@@ -60,10 +62,13 @@ export const marksOf = (r: Runner | undefined): Marks | undefined => {
   return s && isBoss(p) ? placed(s, r.giant ? JARL : DICTATOR) : undefined;
 };
 
+/** The prow hangs back of where the host stops him: he steps in under it by this, metres. */
+const IN = 0.2;
+
 /** Where a man's feet would be for his killer to be as far from him as the host stops him from `foe`, a machine's girth nearer. */
 export const nearer = (by: PlayerState, foe: PlayerState): Pick<PlayerState, 'x' | 'y' | 'z'> => {
   const [dx, dz] = [by.x - foe.x, by.z - foe.z];
-  const u = foe.dread ? DREAD_GIRTH / (Math.hypot(dx, dz) || 1) : 0;
+  const u = foe.dread ? (DREAD_GIRTH - IN) / (Math.hypot(dx, dz) || 1) : 0;
   return { x: foe.x + dx * u, y: foe.y, z: foe.z + dz * u };
 };
 
@@ -83,4 +88,7 @@ const STAND_IN: readonly (readonly [number, Vec3])[] = [
   [J.CHEST, [0, -0.18, 1.12]],
   [J.HEAD, [0, -0.3, 1.5]],
   [J.NECK, [-0.13, -0.15, 1.55]],
+  // He faces his killer: his left is at his killer's right.
+  [J.ARM_L, [0.24, -0.16, 1.32]],
+  [J.ARM_R, [-0.24, -0.16, 1.32]],
 ];

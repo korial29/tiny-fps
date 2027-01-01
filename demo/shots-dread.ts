@@ -26,7 +26,7 @@ const J = Object.values(
 
 /** Loads its model and builds it, before the page is ready. */
 export const dreadReady = async (cfg: Config) => {
-  if (cfg.dread && kit) {
+  if ((cfg.dread || cfg.glory?.boss === 'dread') && kit) {
     await kit.loadDread();
     kit.dreadKit.steps?.().forEach(step => step());
   }

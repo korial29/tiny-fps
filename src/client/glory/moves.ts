@@ -9,6 +9,8 @@ import { SKEWER } from './skewer/skewer';
 import { SKEWER_SABRE, TROPHY_SABRE } from './sabre/sabre';
 import { TROPHY, TROPHY_BLADES } from './trophy/trophy';
 import { FELL } from './boss/fell';
+import { FELL_SABRE } from './boss/fell-sabre';
+import { RAKE } from './boss/rake';
 import { SMITE } from './boss/smite';
 import type { Arm, Move } from './types';
 
@@ -27,7 +29,7 @@ export const MOVES: readonly Move[] = [
 ];
 
 /** On a boss (boss/marks.ts), one to each arm: he lives through it, in an act of his own. */
-export const BOSS_MOVES: readonly Move[] = [SMITE, FELL];
+export const BOSS_MOVES: readonly Move[] = [SMITE, FELL, FELL_SABRE, RAKE];
 
 /** The page's `?glory=<name>`: every kill plays that one. */
 const forced = () => told ?? new URLSearchParams(globalThis.location?.search ?? '').get('glory');

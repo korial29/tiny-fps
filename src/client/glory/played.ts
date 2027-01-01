@@ -22,6 +22,7 @@ import { armOf, armed, pick, pickBoss } from './moves';
 import { wield } from './hilt';
 import { thrown } from './room';
 import type { Room } from './room';
+import { nearing } from './boss/lean';
 import { kinOf, longOf, run, seenBlades } from './steel';
 import type { Hold } from './steel';
 import { at, over } from './track';
@@ -29,7 +30,6 @@ import { carried, clutch, headOf, headless, since } from './trophy';
 import { stageOn } from './stage';
 import type { Held } from './trophy';
 import type { Move } from './types';
-
 
 export interface Played {
   move: Move;
@@ -315,10 +315,13 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
   const kin = kinOf(k.bones, !!k.drawn);
   const grasp = clutch(move, e, { pos: his, rot, kin }, k.helm);
   const wide: Vec3 = [0, 0, 0];
+  /** On a boss, what his hips go to him by for his arms to reach. */
+  let lean: Vec3 | undefined;
   const pose = (arm?: Hold, left?: Hold) =>
     figure({ ...move.killer, ...move.outside }, e, stage, own, fate, {
       back: false,
-      shift: k.drawn && move.follow && move.taller?.hips.map(c => c * at(move.follow!, e)[0]),
+      shift:
+        lean ?? (k.drawn && move.follow && move.taller?.hips.map(c => c * at(move.follow!, e)[0])),
       held: root => {
         if ((arm && root === J.ARM_R) || (left && root === J.ARM_L)) {
           return root === J.ARM_R ? arm : left;
@@ -336,6 +339,15 @@ export const seen = (now: Pose, k: Played, drawn?: Drawn): Pose => {
       },
     });
   let q = pose();
+  if (move.boss && meets.length) {
+    const sent = meets.map(t => ({
+      limb: t.limb,
+      to: holding(t, e, g, { pos: his, rot, kin }, size)[0],
+      share: at(t.on, e)[0],
+    }));
+    lean = nearing(solve(q).pos, sent, g);
+    q = pose();
+  }
   for (let n = 0; drawn && (meets.length || grasp) && n < SEEN.PASSES; n++) {
     const got = drawn(solve(q), q);
     grasp?.[0].forEach((c, i) => (wide[i] += (c - got[J.HAND_L][i]) * grasp[1]));

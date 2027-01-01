@@ -1,7 +1,7 @@
 // What knocks the Dreadnought about in its fight: the blows of its own acts, and the hits that come through its armour.
 // Each is a kick on the speed of its servos (servos.ts), which ring after it.
 import { ACT } from '../../../shared/boss/data';
-import { EXEC } from '../../../shared/constants/health';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { drift } from '../../dictator/acts/life';
 import { toldOf } from '../state';
 import { BLOWS } from '../data/pace';
@@ -148,7 +148,8 @@ export const blows = (g: Machine, scene: number, e: number): void => {
     g.shots = 1;
     kick(s, BLOW[ACT.SLAM]);
   } else if (scene === EXECUTION) {
-    EXEC.CUTS.forEach((at, i) => {
+    // A tick after the blow: his killer's eyes have it as the frame before drew it (glory/boss/).
+    [BEATS.HOME + 1, BEATS.LAST + 1].forEach((at, i) => {
       if (e < at && m.e >= at) {
         kick(s, i ? OPENED : CUT);
       }

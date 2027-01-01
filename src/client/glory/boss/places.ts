@@ -14,6 +14,8 @@ export interface Places {
   chest: Spotted;
   face: Spotted;
   grip: Spotted & { out: Vec3; along: Vec3 };
+  /** The tops of his shoulders, his left then his right, that a xeno's claws go over (xeno/feast/eyes/hold.ts). */
+  shoulders: readonly [Spotted, Spotted];
 }
 
 /** On the runner's joints the Dictator is drawn on. */
@@ -22,6 +24,10 @@ export const DICTATOR: Places = {
   chest: { on: J.CHEST, at: [0, 0.1, -0.15] },
   face: { on: J.HEAD, at: [0, 0.1, -0.11] },
   grip: { on: J.HEAD, at: [0.09, 0.15, 0], out: [1, 0, 0], along: [0, 0.5, 0.87] },
+  shoulders: [
+    { on: J.CHEST, at: [-0.19, 0.2, -0.02] },
+    { on: J.CHEST, at: [0.19, 0.2, -0.02] },
+  ],
 };
 /** And the Jarl, on longer bones: his mask and his hides are thicker. */
 export const JARL: Places = {
@@ -29,4 +35,8 @@ export const JARL: Places = {
   chest: { on: J.CHEST, at: [0, 0.12, -0.26] },
   face: { on: J.HEAD, at: [0, 0.12, -0.16] },
   grip: { on: J.HEAD, at: [0.145, 0.15, -0.03], out: [1, 0, 0], along: [0, 0.5, 0.87] },
+  shoulders: [
+    { on: J.CHEST, at: [-0.26, 0.24, -0.2] },
+    { on: J.CHEST, at: [0.26, 0.24, -0.2] },
+  ],
 };

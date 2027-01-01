@@ -30,15 +30,15 @@ export const noneDowned = () => {
   }
 };
 
-/** The player `p` made `kind`, broken: `step(e)` after each tick, `e` from the lock's first. */
-export const downed = (kind: Downed, p: PlayerState) => {
+/** The player `p` made `kind`, broken: `step(e)` after each tick, `e` from the lock's first, `lock` ticks long. */
+export const downed = (kind: Downed, p: PlayerState, lock: number = EXEC.TICKS) => {
   noneDowned();
   setBoss(p.id, kind === 'dread' ? 'dreadnought' : kind === 'kaze' ? 'kazehime' : undefined);
   if (kind === 'dictator') {
     setPhase(PHASE.SABER);
     return (e: number) => {
-      const up = e >= EXEC.TICKS;
-      setAct(up ? ACT.RISE : ACT.BROKEN, up ? Math.max(0, EXEC.TICKS + 120 - e) : 0);
+      const up = e >= lock;
+      setAct(up ? ACT.RISE : ACT.BROKEN, up ? Math.max(0, lock + 120 - e) : 0);
     };
   }
   const m = {
@@ -49,9 +49,15 @@ export const downed = (kind: Downed, p: PlayerState) => {
   const { from } = m.killer!;
   const tells = { jarl: tellJarl, dread: tellDread, kaze: tellKaze }[kind];
   const word = (m.jarl ?? m.dread ?? m.kaze)!.word;
-  Object.assign(p, { giant: kind === 'jarl', dread: kind === 'dread', kaze: kind === 'kaze', ground: true });
+  Object.assign(p, {
+    giant: kind === 'jarl',
+    dread: kind === 'dread',
+    kaze: kind === 'kaze',
+    ground: true,
+  });
   return (e: number) => {
-    const k = from + e;
+    // A longer lock (a xeno's) holds him on his knees the longer.
+    const k = from + (e < lock ? Math.min(e, EXEC.TICKS - 1) : e - lock + EXEC.TICKS);
     tells(p.id, { ...BLANK, ...word(Math.max(0, k), p) } as BossState);
   };
 };

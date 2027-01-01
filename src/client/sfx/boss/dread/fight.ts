@@ -7,6 +7,7 @@ import { toward } from '../../../../shared/bot/geometry';
 import { TICK_HZ } from '../../../../shared/constants/core';
 import { EXEC } from '../../../../shared/constants/health';
 import type { Strike } from '../../../../shared/types';
+import { BLOWS } from '../../../boss/beats';
 import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import { LAUNCH, LIMP, ROUND, STRIDES } from '../../../dread/data/pace';
@@ -133,7 +134,7 @@ export const createFight = (
 
   /** Its front torn off, by the execution's last cut or by its rise's shock; its end. */
   const wrecks = ({ boss, was, him, at }: Scene) => {
-    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= EXEC.CUTS[1];
+    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= BLOWS.LAST;
     const shaken = boss.act === ACT.RISE && boss.t <= TICK_HZ / 2 + SLACK;
     if (was && !torn && (shaken || (cut && boss.phase === PHASE.FORTRESS))) {
       audio.play(SOUND.DREAD_TEAR, at);

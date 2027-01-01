@@ -24,6 +24,7 @@ import type { Drawn } from './played';
 import { thrown } from './room';
 import type { Room } from './room';
 import { stageOn } from './stage';
+import { nearing } from './boss/lean';
 import { kinOf, longOf, ownBlades, run } from './steel';
 import type { Hold } from './steel';
 import { at, knocked, over } from './track';
@@ -383,18 +384,20 @@ export const createGlory = (
         long: longOf(move, e, kin),
         ...(move.hilt?.lean && { lean: w * at(move.hilt.lean, e)[0] }),
         pose: body => {
+          /** On a boss, the root of his neck, gone to him by what his arms lack to reach. */
+          let root = neck;
           const lay = (arm?: Hold, left?: Hold) =>
             figure(move.killer, e, own, body, fate, {
               back: false,
-              neck,
-              held: root => {
-                if ((arm && root === J.ARM_R) || (left && root === J.ARM_L)) {
-                  return root === J.ARM_R ? arm : left;
+              neck: root,
+              held: limb => {
+                if ((arm && limb === J.ARM_R) || (left && limb === J.ARM_L)) {
+                  return limb === J.ARM_R ? arm : left;
                 }
-                if (grasp && root === J.ARM_L) {
+                if (grasp && limb === J.ARM_L) {
                   return grasp;
                 }
-                const t = move.touches.find(q => q.limb === root && at(q.on, e)[0] > 0);
+                const t = move.touches.find(q => q.limb === limb && at(q.on, e)[0] > 0);
                 if (!t) {
                   return undefined;
                 }
@@ -402,6 +405,15 @@ export const createGlory = (
                 return [to, at(t.on, e)[0], undefined, undefined, hand];
               },
             });
+          const meets = move.boss ? move.touches.filter(t => at(t.on, e)[0] > 0) : [];
+          if (meets.length) {
+            const sent = meets.map(t => ({
+              limb: t.limb,
+              to: holding(t, e, g, { pos, rot, kin }, size)[0],
+              share: at(t.on, e)[0],
+            }));
+            root = add(neck, way(g, nearing(solve(lay()).pos, sent, g)));
+          }
           const foe = () => ({ pos, rot, kin });
           const both = (q: Pose) => {
             const s = solve(q);

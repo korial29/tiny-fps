@@ -107,11 +107,14 @@ const slain = (role, boss, arm) => {
     ...t,
     page: {
       ...t.page,
+      // A xeno has no gun in its claws.
+      ...(arm === 'bite' && { set: undefined }),
       ...{ jarl: boss === 'jarl', dread: boss === 'dread', kaze: boss === 'kaze' },
       glory: { ...t.page.glory, move: undefined, boss },
     },
     cams: {
       ...t.cams,
+      ...(arm === 'bite' && { eyes: { glory: { fov: 70 }, see: 'xeno' }, plain: t.cams.eyes }),
       // He is larger than a man, and the machine wider.
       both: { glory: { fov: 60, eye: [3.9, -0.5, 1.5], at: [0, -0.5, 1.1] } },
       front: { glory: { fov: 60, eye: [-2.8, 2.1, 1.9], at: [0, -0.4, 1] } },
@@ -130,7 +133,9 @@ const ARMS = [
   ['claws', 'hunter', 'claws'],
 ];
 export const gloryBosses = Object.fromEntries(
-  ['jarl', 'dictator', 'dread', 'kaze'].flatMap(boss =>
-    ARMS.map(([arm, role, kind]) => [`glory-${boss}-${arm}`, slain(role, boss, kind)]),
-  ),
+  ['jarl', 'dictator', 'dread', 'kaze'].flatMap(boss => [
+    ...ARMS.map(([arm, role, kind]) => [`glory-${boss}-${arm}`, slain(role, boss, kind)]),
+    // The xeno's teeth (xeno/feast/eyes/): its lock is GLORY_TICKS, from 0.5 s after the reset.
+    [`glory-${boss}-bite`, slain('xeno', boss, 'bite')],
+  ]),
 );

@@ -4,7 +4,7 @@ import { FALLEN } from '../../../shared/boss/kaze/data';
 import { KNEEL_KAZE } from '../../../shared/boss/kaze/data';
 import { RISE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { bump, drift, eased, shake, swaying } from '../../dictator/acts/life';
 import { into } from '../../boss/clock';
 import { mixed, over, plus, through } from '../../boss/channels';
@@ -190,7 +190,7 @@ const RENT = over(
   },
 );
 export const executed: Scene = m => {
-  const [one, two] = EXEC.CUTS.map(S);
+  const [one, two] = [BEATS.HOME, BEATS.LAST].map(S);
   const t = m.e / TICK_HZ;
   return {
     b: through(
@@ -198,14 +198,15 @@ export const executed: Scene = m => {
         [one - 0.06, dazed(m, 9)],
         [one + 0.07, CUT],
         [one + 0.45, plus(CUT, { ct: -9, cp: -14, hp: -20, hr: 9 })],
-        // She lifts her face to it.
-        [two - 0.1, plus(DAZED, { hp: 24, np: 11, cp: 5, hr: 5 })],
-        [two + 0.09, RENT],
+        // Her face is hauled up to it, and held there.
+        [two - 0.28, plus(DAZED, { hp: 20, np: 10, cp: 4, hr: 5 })],
+        [two + 0.02, plus(DAZED, { hp: 24, np: 11, cp: 5, hr: 5 })],
+        [two + 0.11, RENT],
       ],
       t,
       ease,
     ),
-    brisk: Math.abs(t - one) < 0.15 || t > two - 0.1 ? 2.6 : 1.1,
+    brisk: Math.abs(t - one) < 0.15 || t > two + 0.02 ? 2.6 : 1.1,
     live: 0,
     ring: { turns: 3 + 60 * eased(t, [two - 0.05, two]), tips: 13, up: -0.15 },
   };

@@ -21,7 +21,8 @@ import type { Led } from './lead';
 
 const D = TAU / 360;
 
-/** The feast's `pose` with its neck under the eye `l`, `his` the prey's joints as drawn. */
+/** The feast's `pose` with its neck under the eye `l`, `his` the prey's joints as drawn; `ahead` what its
+ * trunk goes to a hand short of him, metres at most. */
 export const holding = (
   pose: Pose,
   l: Led,
@@ -29,6 +30,7 @@ export const holding = (
   v: number,
   g: Stage,
   his?: readonly Vec3[],
+  ahead: number = TWIST.ahead,
 ) => {
   const was = solve(pose);
   // Its hands off him, it turns with its look: its arms never reach across the lens.
@@ -73,7 +75,7 @@ export const holding = (
     const long = dist(s.pos[arm], s.pos[arm + 1]) + dist(s.pos[arm + 1], s.pos[arm + 2]);
     return w * Math.max(0, dist(s.pos[arm], to) - 0.97 * long);
   });
-  q.at = add(q.at, way(g, [0, Math.min(TWIST.ahead, (l1 + r1) / 1.5), 0]));
+  q.at = add(q.at, way(g, [0, Math.min(ahead, (l1 + r1) / 1.5), 0]));
   const twist = clamp(TWIST.per * (r1 - l1), -TWIST.most, TWIST.most);
   q.rot[J.SPINE] = mul(q.rot[J.SPINE], axis([0, 1, 0], twist));
   s = solve(q);

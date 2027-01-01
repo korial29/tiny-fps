@@ -29,7 +29,7 @@ const joints = Object.values(
 
 /** Loads her model and builds it, before the page is ready. */
 export const kazeReady = async (cfg: Config) => {
-  if (cfg.kaze && kit) {
+  if ((cfg.kaze || cfg.glory?.boss === 'kaze') && kit) {
     await kit.loadKaze();
     kit.kazeKit.steps?.().forEach(step => step());
   }

@@ -386,10 +386,11 @@ export const step = (cam: Cam & Fly) => {
   const pole = guardHold(cfg);
   const sword = gladiusSeen(cfg, cam, !!world.def.armor, 'orbit' in cam ? cam.orbit.away : 3);
   const laid = pin ?? sword?.pose ?? pole?.pose ?? jarlSeen(id, cam.jarl);
-  if (!cam.machine) {
+  // A boss under a glory kill is told his fight by it (glory.ts): neither is unmade here.
+  if (!cam.machine && cfg.glory?.boss !== 'dread') {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
-  if (!cam.goddess) {
+  if (!cam.goddess && cfg.glory?.boss !== 'kaze') {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
   if (laid) {

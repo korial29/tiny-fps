@@ -17,7 +17,6 @@ import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
 import type { Drawn, Played } from '../glory/played';
 import type { Held as Trophy } from '../glory/trophy';
-import type { Prey } from '../xeno/feast/pummel';
 import type { Deed } from '../dictator/acts/deed';
 import type { Giant } from '../jarl/acts/deed';
 import type { Machine } from '../dread/acts/machine';
@@ -212,12 +211,11 @@ export interface Runner {
   gore?: number;
   grip?: number;
   drops?: number;
-  /** Seconds left of the blood from the neck of one the katana's execution beheaded. */
+  /** Seconds left of the blood from the neck of one an execution beheaded. */
   bleed?: number;
-  /** The execution's victim: the swordsman's feet while he kneels; once beheaded, them and the seconds since. */
-  killer?: Vec3;
+  /** Dead in a pose of his own, which tips over (feast/prey.ts topple()): where from, the seconds since, and the joint it tips about. */
   slain?: { at: Vec3; t: number; pivot?: number };
-  /** The execution's victim's pose as he last knelt, or the xeno's prey's as it last held him: the dead body tips over from it. */
+  /** A boss's pose as he last knelt, or the xeno's prey's as it last held him: the dead body tips over from it. */
   knelt?: Pose;
   /** Down: the pose as last drawn, lying, which a zombie rising from the body gets up from. */
   laid?: Pose;
@@ -230,13 +228,7 @@ export interface Runner {
   corpse?: Pose;
   /** The standing pose that body still falls from, for its first moment. */
   felled?: Pose;
-  /**
-   * The fists' execution (feast.ts pummel()): its killer's ticks into the lock, smoothed between
-   * snapshots and running on past it after the kill, and his victim as last drawn; its victim's
-   * `fist`, set while he kneels to fists rather than a katana.
-   */
-  pum?: number;
-  /** The fists' glory kill he is in, either of the two, and over which body (glory/played.ts): a boss's victim apart, whose killer has `pum`. */
+  /** The glory kill he is in, either of the two (glory/played.ts): a boss executed apart, whose body is his own act's. */
   glory?: Played;
   /** How thick a helmet he wears in it, metres (glory/trophy.ts helmOf()). */
   helm?: number;
@@ -246,12 +238,7 @@ export interface Runner {
   whole?: boolean;
   /** His pose as last drawn. */
   drawn?: Pose;
-  prey?: Prey;
-  /** The katana's execution (feast.ts lunge()): its swordsman's ticks into the lock, smoothed as `pum`, running on past it for his recovery. */
-  exe?: number;
-  /** The one he executes is on his knees already (dictator/acts/): his first cut goes lower. */
-  stooped?: boolean;
-  /** An execution's victim: his ticks into the lock, smoothed as `pum`. */
+  /** An execution's victim: his ticks into the lock, smoothed between the snapshots. */
   doom?: number;
   /** The Dictator's act he is in, or is just out of (dictator/acts/): none for anyone else. */
   deed?: Deed;
@@ -265,8 +252,9 @@ export interface Runner {
   hung?: { by: Stood; w: number };
   /** Where the small motions of the execution he is in, or was last in, start (feast/flex.ts fateOf()). */
   fate?: number;
+  /** Executed by a hand on his head, fists or wrist blades, rather than by a sword (boss/beats.ts GRAB). */
   fist?: boolean;
-  /** The xeno's glory kill, either of the two: its ticks into the lock, smoothed as `pum`; the xeno's run on past the kill. */
+  /** The xeno's glory kill, either of the two: its ticks into the lock, smoothed as `doom`; the xeno's run on past the kill. */
   maul?: number;
   /** The xeno's prey's joints as last drawn, for its holds on him. */
   held?: Vec3[];

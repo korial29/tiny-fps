@@ -1078,31 +1078,17 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   kill, then hardly chews, and once landed it is still but for its breath (the
   user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
-  not at once; drawn so on a boss alone since 2026-12-27, a man gets
-  `skewer` or `trophy` below, over the same lock; a marine's sabre has its own hold of both): with the katana in hand the same enemies flash, and E on one
+  not at once; drawn as `skewer` or `trophy` below, over the same lock, a marine's sabre with its own
+  hold of both; on a boss as `fell`, below): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
   KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
   `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
-  ticks, runs him through (`CUT.THRUST`, from tick 26; the user, 2026-11-19: a
-  thrust first) and on its strike he drops onto his right knee, his left foot
-  ahead, bent over with his hands on his belly, panting, his head shaking no
-  (the user, 2026-11-17), a spurt of blood and sparks; then the swordsman draws
-  the blade out, raises it over his head in both hands, holds it there and cuts
-  down (`CUT.SLASH`, from tick 71; the user, 2026-11-19: a samurai's execution,
-  he no longer spins on himself) on the bowed neck, its strike the lock's last
-  tick: his head goes (`LIMB.HEAD`, from where it was drawn), a burst of blood
-  and sparks, the neck bleeding a moment, and the body, still on its knee, tips
-  over onto its right side where it is (`topple()`; the user, 2026-11-17: no
-  sudden change to another fall). Both are `step()`'s cuts, so predicted, and
+  ticks; the host plays a thrust (`CUT.THRUST`, from tick 26) and a cut down
+  (`CUT.SLASH`, from tick 73) whose strike is the lock's last tick, when his head
+  goes (`LIMB.HEAD`). Both are `step()`'s cuts, so predicted, and
   strike no one; the keys do nothing meanwhile. If either goes down first, it is
-  off. A frag of `FRAG.GLORY`, with a shing and a zap; the swordsman watches it
-  from outside (`play/killcam.ts`). His legs go with his blade (`lunge()`, `LUNGE`;
-  the user, 2026-11-19: he stood fixed to the floor): a lunge onto the right
-  foot behind the thrust, back as he draws the blade out, up as he raises it, a
-  step in and a sink under the cut down; drawn, nothing of it on the host. Drawn
-  in `src/client/xeno/feast/` (`kneel()` and `raised()` in `prey.ts`, `lunge()` in
-  `lunge.ts`, `EXECUTE`). After the cut the blade stays level and is turned aside,
-  clear of the kneeling body (`follow()`).
+  off. A frag of `FRAG.GLORY`, with a shing and a zap. Without the `kills` chunk
+  he kneels (`kneel()` in `xeno/feast/prey.ts`) and the plain cuts are seen.
 - The fists' glory kill (the user, 2026-11-17: a glory kill for everyone):
   anyone but the xenomorph, whatever is in hand but the katana (a katana carried
   and not held counts for nothing), sees the same enemies flash and executes one
@@ -1128,13 +1114,27 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   Checked by `glory/played.test.ts` and by `pose-report` and `motion-report` on
   the moves `glorykill` and `gloryfoe`; cameras `both`, `front`, `back` and
   `victim` of the target `glory`.
-- A boss executed with the fists keeps the first drawing of it (the user,
-  2026-11-17; `pummel()`, `PUMMEL` in `src/client/xeno/feast/`, `FIST_CUES`): his
-  own acts (`dictator/acts/executed.ts`, `jarl/acts/beaten.ts`) are timed on it. A
-  fighter's leap in (`PUMMEL.LEAP`, `LEAD`, `TRAIL`), the right fist up into the
-  belly on the tick the katana's cut down strikes, the left hand on the bowed
-  head, the right fist raised high, held a beat and brought down on the head on
-  the lock's last tick, then the follow-through.
+- A boss's execution is seen from his killer's eyes too, with every arm (the user,
+  2027-01-01: "the glory kills are all in first person now, delete the old ones";
+  `glory/boss/`), over the same lock: nothing on the wire. One move an arm
+  (`BOSS_MOVES`), the same on the Dictator, the Jarl, the Dreadnought and Kazehime:
+  `smite` with the fists (the right up into the belly, the left hand shut on his
+  head, a punch down in his face), `fell` with the katana and with the sabre (run
+  through the chest and leant on, wrenched out, brought down through the root of the
+  neck), `rake` with the Hunter's claws (into the belly, across him). The blows
+  fall on `BLOWS` (`client/boss/beats.ts`: 36 and 86 of 88), which the
+  bosses' own acts read too, so each one's body answers on the beat. He keeps
+  his head: he lives through every bar but the last. `boss/marks.ts` asks the renderer
+  where his belly, chest, face and grip were last drawn (`Renderer.struck()`, `PLACES`
+  of each boss), and the touches, the blade and the blood go there; the
+  killer's reach is made up by a lean from the hips (`boss/lean.ts`). `Move.boss.watch`
+  turns the view to him. The Dreadnought throws sparks for blood
+  (`beams/sparking.ts`). The xeno's bite is its own view (below), the teeth at his
+  face and the claws on his shoulders, without the head bursting.
+  `boss/boss.test.ts` holds the touches and the view on each boss with each arm.
+  Targets `glory-<jarl|dictator|dread|kaze>-<fists|katana|sabre|claws|bite>`, scenes
+  `exec`, `strip` and `outside`; moves `smite`, `fell` and `rake` followed by the
+  boss's name in the reports.
 - The fists' killer sees his own glory kill from his eyes (the user, 2026-12-26,
   after DOOM 2016; `src/client/glory/`), over the same lock: nothing on the wire. The move leads his view (eased from his look,
   thrown by each blow, eased back to his aim), lays his body under it
@@ -1146,8 +1146,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   the address forces one, and `glory.test.ts` holds each to the joints' ranges, no
   stiffness, no jump of the view and blows that land. `kick`: a boot in the belly,
   a beat over him, a hook through the head; he fills at least 0.6 of the picture's
-  height from the first blow to the last. A boss's execution keeps the camera
-  outside. Rendered by `npm run shots -- --target glory --scene kick` (or
+  height from the first blow to the last. Rendered by `npm run shots -- --target glory --scene kick` (or
   `strip`; `glory-ninja`, `glory-hunter`, `glory-xeno`).
   `twist` (the user, 2026-12-26, after DOOM 2016): the right hand on top of his
   head and the left on his shoulder by tick 21, he is dragged round with his back
@@ -1205,8 +1204,8 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   after DOOM Eternal's Doomblade, in the killer's own eyes and from outside). A
   `Move` names the weapons it is for (`with`: `claws`, `katana`; none, the
   fists), and the seed picks among the moves of what the killer has in hand
-  (`armOf()`: a Hunter's `wield` is his blades). The bosses keep
-  their executions above, by any weapon. The weapon stays drawn: `steel`
+  (`armOf()`: a Hunter's `wield` is his blades). On a boss it is
+  his move above. The weapon stays drawn: `steel`
   says where the blade goes through the foe, and `run()` (`glory/steel.ts`)
   solves the arm from the drawn blades, so they pass where it says on any foe.
   The old cut's pose, trail and view are off meanwhile. The host still tells the
@@ -1273,16 +1272,6 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   whole squeeze, cued on tick 28, a surge of it on each of the move's; his scream through a jaw
   held shut, `GLORY_STRAIN` then `GLORY_SQUEAL` (`voices.ts`), fit for any foe and shut off before
   the kill in the lowest voice (0.9); then `GLORY_CRUSH`.
-- The two executions are loose and human (the user, 2026-12-03: they were too
-  stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
-  the killer's back on keys: rounded as he coils and strikes, arched under the
-  raised fist or blade, from the pelvis up to the neck a few ticks apart, his
-  shoulders going with his hands; the hands and the feet stay where the pose has
-  them, so every blow lands on its tick and its spot. Small motions (`flex.ts`:
-  settling, drifts, tremors, breaths) go over the killer (`sway.ts`, `lunge.ts`)
-  and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
-  They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
-  everyone, at any frame rate, another from kill to kill.
 - The xenomorph's killer sees his glory kill from its own eyes (the user, 2026-12-27;
   `src/client/xeno/feast/eyes/`), over the same lock: nothing on the wire. `createEyes()` poses the two
   apart with the renderer's own `animate()` and `stance()`. The view is led off the prey's drawn face
@@ -1291,11 +1280,11 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   For him alone the prey drops his gun early and pushes at its flanks, his arms off his face (`foe.ts`, `pins()`). The own player is
   posed among the runners meanwhile, not drawn (`Renderer.frame` with both `body` and `self`), for his
   prey's hands and blood. The view stays `EYES.HOLD` after the kill, looking down at the body, then goes back to
-  his aim by 1.2 s; its vision stays on. A boss's execution keeps the camera outside. Rendered by
+  his aim by 1.2 s; its vision stays on. A boss is bitten the same, his arms and his body his own act's. Rendered by
   `npm run shots -- --target feast-eyes --scene whole` (or `outside`, `plain`; `feast-eyes-ninja`,
   `feast-eyes-hunter`).
-- The xenomorph's and the katana's killer of a boss watch a glory kill in third person (the user, 2026-11-16;
-  `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
+- A glory kill's victim watches it in third person (the user, 2026-11-16;
+  `play/killcam.ts`, `play/victim/`), never its killer: the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through
   the xenomorph's lock and 1.1 s after the kill (`KILLCAM.HOLD`), the katana's
@@ -1318,12 +1307,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   low hiss as it crouches. The katana's: the cut down's zap and his cry, his
   knee on the roof, his panting, the blade's shing before the spin; after the
   kill, his body hitting the roof. The fists' on a man are the move's own
-  (`Move.cues`, `Move.after`); on a boss (`FIST_CUES`, the user 2026-11-17): the effort and the jump of the bound, the left foot then the
-  right landing, the fist's whoosh and its thud in his belly, his cry in his
-  voice, his knee on the roof, his panting, the hand slapping onto his head, the
-  killer's breath in and effort, the whoosh of the punch down; after the kill
-  the head bursting (`SOUND.SMASH`, its own: a thump, bone cracking, a wet
-  splatter) and his body hitting the roof. The cuts' swishes, the dashes, the
+  (`Move.cues`, `Move.after`), on a boss as well. The cuts' swishes, the dashes, the
   frag's sounds are the game's own.
 - Kills by any of these are `FRAG.CLAW`, but a glory kill's `FRAG.GLORY`.
 
@@ -1390,7 +1374,7 @@ racks, its rank, its cuts, reach, damage and durations, the arc of energy, the c
   In a lock (`motion/lock.ts`) the sabre bites the other blade one-handed and the shield springs open, his left forearm pushing behind it.
   His executions (`glory/sabre/`, in the `kills` chunk) are the katana's `skewer` and `trophy` beat for beat, over the same foe, in the right
   hand alone (arm `'sabre'` of `armOf()`, `Hilt.lean` the blade's slant in the fist): in the first the left hand grips his arm and flies out as the boot
-  shoves him off; in the second it has his head, as with any blade. A boss's execution, which has no glory move, plays the slash.
+  shoves him off; in the second it has his head, as with any blade. A boss's is `fell`, one-handed (`glory/boss/fell-sabre.ts`).
   Its meshes are built as the match loads (`gun/warm.ts`). All of it comes with the `weapons` chunk, its sounds too.
 - **Sound** (`sfx/sabre/`, played by `gladius/heard.ts`): out and away, the cuts, flesh, the shield open and folded, a cut blocked or parried, a shot
   stopped or struck back, in place of every sound of the katana; another's is heard where he stands. The hum is for him who holds it: one call

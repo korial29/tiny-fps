@@ -8,6 +8,7 @@ import { cutOf } from '../../../../shared/boss/kaze/gales';
 import { EXEC } from '../../../../shared/constants/health';
 import { forward } from '../../../../shared/physics/maths';
 import type { Gale, KazeState } from '../../../../shared/types';
+import { BLOWS } from '../../../boss/beats';
 import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import type { Vec3 } from '../../../mesh';
@@ -204,7 +205,7 @@ export const createFight = (
       falling = false;
       audio.play(SOUND.KAZE_LAND, [him.x, him.y, him.z]);
     }
-    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= EXEC.CUTS[1];
+    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= BLOWS.LAST;
     const changed = boss.act === ACT.RISE && was?.act !== boss.act;
     if (was && !cracked && (cut || changed)) {
       audio.play(SOUND.KAZE_CRACK, at);

@@ -274,7 +274,16 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   const iron = f(
     paint(s.out, black ? burnt(seed + 4) : ([0.1, 0.1, 0.105] as Rgb), black ? DULL : CHROME),
   );
-  const slats = f(paint(s.out, worn([0.27, 0.28, 0.29], seed + 6)));
+  // A slat's groove is darker than its swell, which a far lamp does not show.
+  const steel = worn([0.27, 0.28, 0.29], seed + 6);
+  const slats = f(
+    paint(s.out, (p, n) =>
+      scale(
+        typeof steel === 'function' ? steel(p, n) : steel,
+        s.coarse ? 0.85 : 0.8 + 0.3 * Math.cos(((H.head - p[1]) * Math.PI) / 0.05),
+      ),
+    ),
+  );
   if (b.state === 'bars' || b.state === 'burnt') {
     bars(iron, a + 0.14, c - 0.14, riser, head, d, s.coarse);
   } else if (b.state === 'torn') {

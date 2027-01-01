@@ -1,6 +1,16 @@
 // The shopping street dressed: every piece at its place, along the avenue, the south street and the garrison's
 // forecourt. `land` is drawn at every distance with its shadow; `bare` by the tile, near or far; `near` close by.
-import { BASIN, HALL, ROADS, ROAD_LOW } from '../../../shared/revolt/data';
+import {
+  BASIN,
+  CANOPY,
+  CRATES,
+  HALL,
+  MARKET_POSTS,
+  ROADS,
+  ROAD_LOW,
+  STALLS,
+} from '../../../shared/revolt/data';
+import { slab } from '../../yard/kit';
 import type { Site } from '../kit';
 import { LACQUER, dice, paint, pose } from '../kit';
 import type { Rgb, To } from '../kit';
@@ -23,6 +33,9 @@ import { plaza } from './plaza';
 import { graffiti, hung } from './marks';
 import { barricades, stones } from './riot';
 import { sign, signal } from './signs';
+import { stalls } from './stalls';
+import { station } from './station';
+import { walls } from './walls';
 
 /** The height of the ground at (x, z). */
 export const floorOf = (x: number, z: number) =>
@@ -66,6 +79,14 @@ export function* west({
     hall(on(0, (HALL.z0 + HALL.z1) / 2));
   }
   yield;
+  for (const on of [near, far]) {
+    station(on(0, -33));
+    stalls(on(0, -33));
+    yield;
+  }
+  for (const [x0, x1, y0, y1, z0, z1] of [...CANOPY, ...MARKET_POSTS, ...STALLS, ...CRATES]) {
+    slab(paint(cast(0, -33).out, [0, 0, 0]), [x0, y0, z0], [x1, y1, z1]);
+  }
   barricades(near, far, cast);
   yield;
   for (const [i, it] of SHOPFRONTS.entries()) {
@@ -169,6 +190,7 @@ export function* west({
     [5, [2, 1], -11.9, 3.85, 1.4, 1.5, RED, 'fist'],
     [8, [2, 1], 19.1, 5, 1.7, 2.2, BLACK, 'crown'],
   ];
+  walls(bare);
   cloths.forEach(([n, face, a, top, w, h, rgb, mark], i) => {
     if (w) {
       const to = frontOf({ box: LOW[n].box, face, bays: [] });

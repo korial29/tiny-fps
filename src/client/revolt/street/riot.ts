@@ -129,11 +129,10 @@ export const bags = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
         (j - (deep - 1) / 2) *
         ((w - 0.3 - inset) / Math.max(1, deep - 1 || 1)) *
         (deep > 1 ? 1 : 0);
-      if (j > 0 && j < deep - 1 && i < rows - 1) {
-        continue;
-      }
+      // Inside, only what shows: the top course and the two ends.
+      const inner = j > 0 && j < deep - 1 && i < rows - 1;
       const n = Math.round(l / 0.56);
-      for (let k = 0; k < n; k++) {
+      for (let k = 0; k < n; k += inner ? Math.max(1, n - 1) : 1) {
         const x = -l / 2 + ((k + 0.5 + (i % 2 ? 0.25 : -0.05)) * l) / (n + 0.25);
         bag(s, within(base, pose([x, i * 0.153, z], d(-0.1, 0.1), 0, 0)), d);
       }

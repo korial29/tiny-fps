@@ -218,6 +218,10 @@ export const lobby = (s: Site) => {
       bay((o, y, q) => [e * (x + q), y, z + o], 0.8);
     }
   }
+  // Its back, on the station's street.
+  for (const c of [-6.6, -3.3, 0, 3.3, 6.6]) {
+    bay((o, y, q) => [c + o, y, z0 - q], 0.85);
+  }
   // A round pier up each corner, over the hall's own square ones.
   for (const e of [-1, 1]) {
     for (const z of [z0 + 0.1, z1 - 0.1]) {

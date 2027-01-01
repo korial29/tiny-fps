@@ -1,5 +1,6 @@
 // A low house of the street: its walls round its shopfronts, its corners turned, its cornice, its pipes and its
 // vents, and its roof, paved, its edge pale so that a jump reads from the next one. Its box stays what a body meets.
+import { DENS, DOOR, SHOP } from '../../../shared/revolt/data';
 import type { Box } from '../../../shared/revolt/data';
 import { TEX } from '../../../shared/types';
 import { ARCH } from '../../highline/surface/ids';
@@ -25,7 +26,7 @@ const R = 0.28;
 const [EDGE, CORNICE] = [0.34, 0.34];
 
 /** An ink whose texture is drawn `k` times smaller. */
-const fine = (i: Ink, k: number): Ink => {
+export const fine = (i: Ink, k: number): Ink => {
   const push = (...v: number[]) => {
     v[6] *= k;
     v[7] *= k;
@@ -180,6 +181,8 @@ const roof = (s: Site, [x0, x1, , top, z0, z1]: Box) => {
 };
 
 const same = (a: Box, b: Box) => a.join() === b.join();
+/** The hollow house a box is, if it is one. */
+const denOf = (b: Box) => DENS.find(d => same(b, [d.x0, d.x1, d.y, d.top, d.z0, d.z1]));
 
 export const houses = (s: Site) => {
   LOW.forEach(({ box, wall, open, blind = [] }, n) => {
@@ -187,9 +190,12 @@ export const houses = (s: Site) => {
     const d = dice(n + 70);
     const cloth = clothOf(s, wall);
     // A den's own brushes are drawn for its room: its front stands a hair over them.
-    const skin = open && x0 === -44 ? 0.012 : 0;
+    const den = denOf(box);
+    const skin = den ? 0.012 : 0;
     roof(s, box);
     const ceil = top - CORNICE - 0.1;
+    /** How high the walls go between the fronts: a hut is lower than a shop's sign. */
+    const low = Math.min(ceil, H.fascia + 0.1);
     // The turned corners, over a granite foot.
     const plan = roundBox(x0, x1, z0, z1, R, 4);
     plan.slice(1).forEach((b, i) => {
@@ -216,7 +222,7 @@ export const houses = (s: Site) => {
     });
     (Object.keys(FACES) as Side[]).forEach(side => {
       const face = FACES[side];
-      if (blind.includes(side) || (open && box[0] === -25 && face[0] === 0)) {
+      if (blind.includes(side) || (open && x0 === SHOP.x0 && face[0] === 0)) {
         return;
       }
       const shops = SHOPFRONTS.find(q => same(q.box, box) && q.face.join() === face.join());
@@ -229,13 +235,12 @@ export const houses = (s: Site) => {
       const foot = f(s.of(ARCH.PODIUM, 'far', 1));
       let at = a;
       const pier = (p: number, q: number) => {
-        wallOf(k, p, q, 0.5, H.fascia + 0.1);
+        wallOf(k, p, q, 0.5, low);
         slab(foot, [p, 0, -0.05], [q, 0.5, 0.04], 0.03);
       };
       // A den's door is a hole in its wall.
-      const door =
-        open && box[0] === -44 && ((side === 'n' && z0 === 6) || (side === 's' && z1 === -4.5));
-      const holes = door ? [[-43.4, -41.6]] : it.bays.map(y => [y.a, y.b]);
+      const door = den?.side === side ? den : undefined;
+      const holes = door ? [[door.a, door.b]] : it.bays.map(y => [y.a, y.b]);
       for (const [p, q] of holes) {
         if (p > at) {
           pier(at, p);
@@ -246,14 +251,14 @@ export const houses = (s: Site) => {
         pier(at, b);
       }
       if (door) {
-        wallOf(k, -43.4, -41.6, 2.3, H.fascia + 0.1);
+        wallOf(k, door.a, door.b, DOOR, low);
         const wood = f(paint(s.out, [0.05, 0.07, 0.09]));
-        for (const x of [-43.4, -41.6]) {
+        for (const x of [door.a, door.b]) {
           slab(wood, [x - 0.07, 0, -0.1], [x + 0.07, 2.36, 0.06], 0.03);
         }
-        slab(wood, [-43.5, 2.26, -0.1], [-41.5, 2.4, 0.06], 0.03);
+        slab(wood, [door.a - 0.1, 2.26, -0.1], [door.b + 0.1, 2.4, 0.06], 0.03);
       }
-      wallOf(k, a, b, H.fascia + 0.1, ceil);
+      wallOf(k, a, b, low, ceil);
       const room = ceil - H.fascia - 0.35;
       if (holes.length && !door) {
         for (let x = a + 1.3; x < b - 0.9 && room > 0.9; x += 2.1) {
@@ -265,11 +270,20 @@ export const houses = (s: Site) => {
           }
         }
         pipe(s, f, a + 0.02, ceil);
+      } else if (ceil < 3.6) {
+        for (let x = a + 1.4; x < b - 1; x += 2.9) {
+          if (!door || x < door.a - 1 || x > door.b + 1) {
+            light(s, f, x, 1.3, 2.2, d() > 0.5);
+          }
+        }
       } else {
         for (let x = a + 1.6; x < b - 1; x += d(2.2, 3.6)) {
-          if (d() > 0.55 && !door) {
+          if (door && x > door.a - 1.2 && x < door.b + 1.2) {
+            continue;
+          }
+          if (d() > 0.55) {
             unit(s, f, x, d(2.3, 2.9));
-          } else if (!door) {
+          } else {
             light(s, f, x, 2.3, 3.5, d() > 0.6);
           }
         }

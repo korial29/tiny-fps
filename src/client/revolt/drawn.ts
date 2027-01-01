@@ -2,6 +2,8 @@
 import {
   BARRICADES,
   BRIDGE,
+  CANOPY,
+  CRATES,
   FAR,
   FITTINGS,
   FLIGHTS,
@@ -11,8 +13,10 @@ import {
   GROUND,
   HALL,
   HOUSES,
+  MARKET_POSTS,
   MARQUEE,
   SHOP,
+  STALLS,
   TANKS,
 } from '../../shared/revolt/data';
 import type { Box } from '../../shared/revolt/data';
@@ -20,8 +24,6 @@ import type { Brush } from '../../shared/world';
 
 const key = ([x0, x1, y0, y1, z0, z1]: Box) => [x0, y0, z0, x1, y1, z1].join();
 const { x, z0, z1, top, tower } = HALL;
-const { w1, w3, sw1, sw2, se1, se2 } = HOUSES;
-const W: Box[] = [w1, w3, sw1, sw2, se1, se2];
 const OWN = new Set(
   [
     ...GROUND.slice(1),
@@ -34,7 +36,13 @@ const OWN = new Set(
     ...TANKS,
     BRIDGE,
     MARQUEE,
-    ...W,
+    ...CANOPY,
+    ...CRATES,
+    ...MARKET_POSTS,
+    ...STALLS,
+    ...Object.entries(HOUSES)
+      .filter(([k]) => k !== 'w2')
+      .map(([, b]) => b),
     [-x + 0.6, x - 0.6, top, tower, z0 + 0.6, z1 - 0.6] as Box,
   ].map(key),
 );

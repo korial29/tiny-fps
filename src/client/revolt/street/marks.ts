@@ -5,6 +5,7 @@ import { sheet } from '../../shape/sheet';
 import { facet } from '../../yard/kit';
 import { dice, paint } from '../kit';
 import type { Rgb, Site, To } from '../kit';
+import { drape } from '../props';
 import { worn } from '../shops/front';
 
 type Stroke = readonly (readonly [number, number])[];
@@ -229,5 +230,39 @@ export const hung = (
     ],
     0.014,
     4,
+  );
+};
+
+/** A bill pasted on a wall: pale paper, its drawing printed on it, a corner come off, its neighbour's remains under it. */
+export const poster = (s: Site, to: To, x: number, y: number, seed: number) => {
+  const d = dice(seed + 700);
+  const [w, h] = [d(0.24, 0.34), d(0.36, 0.48)];
+  const papers: readonly Rgb[] = [
+    [0.42, 0.38, 0.28],
+    [0.42, 0.07, 0.05],
+    [0.07, 0.12, 0.24],
+    [0.45, 0.33, 0.08],
+  ];
+  const n = Math.floor(d(0, 3.99));
+  const a = d(-0.07, 0.07);
+  const at: To = ([p, q, o]) =>
+    to([x + p * Math.cos(a) - q * Math.sin(a), y + p * Math.sin(a) + q * Math.cos(a), o]);
+  const corner = d() > 0.5 ? 1 : -1;
+  drape(paint(s.out, worn(papers[n], seed), undefined, at), 5, 7, (p, q) => {
+    const [u, v] = [p * 2 - 1, q * 2 - 1];
+    const off = Math.max(0, u * corner + v - 1) ** 2;
+    return [u * w - off * 0.08 * corner, v * h - off * 0.12, 0.012 + off * 0.09];
+  });
+  const marks = Object.keys(MARKS) as (keyof typeof MARKS)[];
+  graffiti(
+    s,
+    at,
+    marks[Math.floor(d(0, 3.99))],
+    0,
+    0.05,
+    w * 0.68,
+    n === 0 ? [0.3, 0.04, 0.03] : [0.48, 0.44, 0.36],
+    seed,
+    0.022,
   );
 };

@@ -1,7 +1,7 @@
 // The shopping street's fronts (client/revolt/shops/): which trade is behind each window, what the night left of
 // it. The boxes they are drawn in are shared/revolt/data.ts's. Metres.
 import type { Box } from '../../../shared/revolt/data';
-import { FRONTS, HOUSES, SHOP } from '../../../shared/revolt/data';
+import { DENS, FRONTS, HOUSES, SHOP } from '../../../shared/revolt/data';
 import type { Rgb } from '../kit';
 
 export type Trade =
@@ -57,8 +57,12 @@ export const TRADES: Record<Trade, { wood: Rgb; cloth: Rgb; neon: Rgb }> = {
   barber: { wood: [0.06, 0.1, 0.18], cloth: [0.3, 0.32, 0.36], neon: [1.5, 1.5, 1.6] },
 };
 
-const { w1, w3, sw1, sw2, se1, se2 } = HOUSES;
+const { w1, w3, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
 const [south, north] = FRONTS;
+const boxOf = (n: number): Box => {
+  const { x0, x1, y, top, z0, z1 } = DENS[n];
+  return [x0, x1, y, top, z0, z1];
+};
 const whole: Box = [SHOP.x0, SHOP.x1, 0, SHOP.top, SHOP.z0, SHOP.z1];
 const bay = (a: number, b: number, trade: Trade, state: State, more: Partial<Bay> = {}): Bay => ({
   a,
@@ -150,6 +154,62 @@ export const SHOPFRONTS: readonly Front[] = [
     face: [0, 1],
     bays: [bay(4.3, 7.4, 'books', 'shut'), bay(7.8, 10.7, 'noodles', 'boards')],
   },
+  // North: the avenue's head, the station's street.
+  {
+    box: n1,
+    face: [2, 1],
+    bays: [
+      bay(-31.6, -28.3, 'jewels', 'bars', { sign: true }),
+      bay(-27.8, -24.6, 'radio', 'shut'),
+      bay(-24, -20.9, 'bakery', 'torn', { sign: true, room: true, awning: true }),
+    ],
+  },
+  {
+    box: n1,
+    face: [0, 1],
+    bays: [
+      bay(-30.5, -27.4, 'grocer', 'torn', { room: true, awning: true }),
+      bay(-26.9, -23.9, 'noodles', 'bars', { sign: true }),
+      bay(-23.4, -20.1, 'books', 'boards'),
+    ],
+  },
+  {
+    box: n2,
+    face: [2, 1],
+    bays: [
+      bay(18.1, 21.1, 'chemist', 'torn', { sign: true, room: true }),
+      bay(21.6, 24.7, 'clothes', 'burnt'),
+      bay(25.2, 28.1, 'shoes', 'shut', { awning: true }),
+      bay(28.6, 31.6, 'barber', 'bars', { room: true }),
+    ],
+  },
+  // East: the square's far side, and the site's lane.
+  {
+    box: e1,
+    face: [0, -1],
+    bays: [
+      bay(4.4, 7.4, 'chemist', 'burnt'),
+      bay(7.8, 10.7, 'bakery', 'bars', { sign: true, room: true }),
+    ],
+  },
+  { box: e1, face: [0, 1], bays: [bay(5.2, 8.6, 'grocer', 'shut', { awning: true })] },
+  {
+    box: e2,
+    face: [0, -1],
+    bays: [
+      bay(-15.9, -12.6, 'shoes', 'shut'),
+      bay(-12, -8.7, 'bar', 'bars', { sign: true }),
+      bay(-4.3, -0.6, 'clothes', 'torn', { sign: true, room: true, awning: true }),
+    ],
+  },
+  {
+    box: e2,
+    face: [0, 1],
+    bays: [
+      bay(-15.6, -12.5, 'radio', 'boards'),
+      bay(-4, -0.6, 'noodles', 'torn', { sign: true, room: true }),
+    ],
+  },
 ];
 
 /** The shop run through: its two fronts are open, its sign over each. */
@@ -176,5 +236,14 @@ export const LOW: readonly {
   // The dens behind the avenue's west shops: their doors on the relay's court.
   { box: [-44, -40, 0, 5.4, 6, 20], wall: 'brick', open: true, blind: ['w', 'e'] },
   { box: [-44, -40, 0, 5.4, -19.5, -4.5], wall: 'tile', open: true, blind: ['w', 'e', 'n'] },
+  { box: n1, wall: 'brick', blind: ['w', 'n'] },
+  { box: n2, wall: 'concrete', blind: ['e', 'n'] },
+  { box: e1, wall: 'brick' },
+  { box: e2, wall: 'tile' },
+  // The dens by the station, and the site's two huts.
+  { box: boxOf(2), wall: 'tile', open: true, blind: ['w', 'n', 's'] },
+  { box: boxOf(3), wall: 'brick', open: true, blind: ['e', 'n', 's'] },
+  { box: boxOf(4), wall: 'concrete', open: true, blind: ['e'] },
+  { box: boxOf(5), wall: 'concrete', open: true, blind: ['e'] },
 ];
 export type Side = 'n' | 's' | 'w' | 'e';

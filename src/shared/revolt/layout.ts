@@ -33,6 +33,7 @@ import {
   SITE_POSTS,
   SLABS,
   STALLS,
+  STATION,
   T,
   TANKS,
 } from './data';
@@ -201,6 +202,7 @@ export const BRUSHES: Brush[] = [
       ...PROPS,
       ...Object.values(CAMP),
       ...PLAZA,
+      ...Object.values(STATION).flat(),
       ...Object.values(LOBBY),
       ...PILLARS,
     ],

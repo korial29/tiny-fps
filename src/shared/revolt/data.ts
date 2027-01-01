@@ -283,6 +283,18 @@ export const STALLS: Box[] = [
   [-3.4, -1.6, 0, 1.1, -29, -28],
 ];
 
+/** What else stands in it: benches, and ticket machines along its back wall. */
+export const STATION = {
+  benches: [
+    [-11.2, -8.6, 0, 0.48, -26.9, -26.3],
+    [8.6, 11.2, 0, 0.48, -28, -27.4],
+  ],
+  machines: [
+    [-8.6, -5.8, 0, 1.95, -41, -40.4],
+    [5.8, 7.6, 0, 1.95, -41, -40.4],
+  ],
+} satisfies Record<string, Box[]>;
+
 /** The building site: a first floor open to the sky over its south half, a second over the north. */
 export const SITE = { first: 3.6, second: 7.2 };
 export const SLABS: Box[] = [

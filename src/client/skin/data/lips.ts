@@ -18,6 +18,8 @@ export const LIP_EDGE = 0.0032;
 /** The open mouth's outline (gape()): the power it rounds to its corners by, and how far under the line the jaw goes down whole. */
 export const GAPE = [3.3, 0.75];
 export const GAPE_DEEP = 0.013;
+/** How far the jaw's channel (CH.JAW) turns what is whole on the jaw, radians. */
+export const JAW_TURN = 0.22;
 /** The baked shade: on the upper lip (it faces down), in the mouth's corners. */
 export const LIP_SHADE = [0.15, 0.28];
 /** The line between the closed lips, as a share of their colour. */

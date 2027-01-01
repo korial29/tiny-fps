@@ -92,7 +92,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const was: ([number, number] | undefined)[] = [];
   const dust = arms.createDust();
   const burns = arms.createBurns();
-  /** The night's fort: its guards' bodies stay, the garrison finds them (shared/infiltration/match.ts) and the player must see where they lie. */
+  /** The night's fort: its guards' bodies stay, the garrison finds them (shared/infiltration/match.ts) and the player must see where they lie (the user, 2026-12-31). */
   const fort = world.def.scenery === 'fort';
   // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
   const motes = d.motes?.(world.def);

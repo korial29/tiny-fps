@@ -11,7 +11,7 @@ import { chiefFight, guardFight } from './guard-fight.mjs';
 import chiefSpecials from './chief-specials.mjs';
 import { prey, preyClaw, preyGlory, preyHunter, preyRun } from './prey.mjs';
 import effects from './effects.mjs';
-import { emberMarine, emberXeno } from './ember.mjs';
+import { emberBolt, emberMarine, emberXeno } from './ember.mjs';
 import evac from './evac.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { gladiusAstro, gladiusFight } from './gladius-fight.mjs';
@@ -430,6 +430,7 @@ export const TARGETS = {
   'rise-ninja': riseNinja,
   burst,
   'burst-zombie': burstZombie,
+  'ember-bolt': emberBolt,
   'ember-marine': emberMarine,
   'ember-xeno': emberXeno,
 };

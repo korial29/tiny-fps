@@ -2,7 +2,6 @@
 // fall (PlayerState.down is none: the host holds it in most modes), how far it has burnt
 // (Runner.ember), and what its runner kept, let go of once nothing is left. No DOM.
 import { EXEC } from '../../../shared/constants/health';
-import { TICK_HZ } from '../../../shared/constants/core';
 import { LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { isDictator } from '../../dictator/state';

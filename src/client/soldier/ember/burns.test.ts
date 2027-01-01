@@ -164,6 +164,6 @@ describe('a dead body burning away in red', () => {
     dissolve(red, 0, 0.5, RED);
     expect(red).toHaveLength(violet.length);
     expect(violet[9]).toBeGreaterThan(violet[6]);
-    expect([red[6], red[7], red[9]]).toEqual(RED.map(c => c * 0.5));
+    [red[6], red[7], red[9]].forEach((c, i) => expect(c).toBeCloseTo(RED[i] * 0.5, 9));
   });
 });

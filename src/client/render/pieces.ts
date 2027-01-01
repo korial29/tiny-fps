@@ -44,6 +44,10 @@ export const placePieces = (
     if (o) {
       uni('uniform4fv', 'Fd', o);
     }
+    // The embers' triangles counted from the piece's own first vertex, as dissolve() does: a blade's line
+    // in the store before it put the count a vertex off, and triangles torn in two ran to the floor. The
+    // bolt's are left as they were (its look stays as it is, the user, 2026-12-31).
+    uni('uniform1i', 'Zo', v && !f ? m.first : 0);
     if (z && !depth) {
       uni('uniform3fv', 'Zc', v ?? ARC);
     }
@@ -126,6 +130,7 @@ export const placePieces = (
   }
   uni('uniform1f', 'Ak', 0);
   uni('uniform1f', 'Fz', 0);
+  uni('uniform1i', 'Zo', 0);
   uni('uniform4fv', 'R', STILL);
   gl.bindVertexArray(main);
 };

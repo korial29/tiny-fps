@@ -16,4 +16,4 @@ export const EMBERS = { FALL: 0.9, BURN: 0.8, REST: 0.35 };
 export const STAGED = { GLORY: 60, SLAIN: 0.9 };
 
 /** What he burns in, hot red, going to dark red then black as he goes (unlit, it blooms): the rail gun's bolt burns in ARC, violet. */
-export const RED = [2.4, 0.2, 0.04];
+export const RED = [1.5, 0.04, 0.02];

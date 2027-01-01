@@ -51,13 +51,13 @@ import { LINE_HEAD, LINE_PUSH } from '../prey/glsl';
 // frame's own vertices it marks (their layer) moved and given their layer back, each frame.
 // fz() is dissolve() in grasp.ts for a piece that burns away (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow in Zc, unlit: the bolt's violet
-// white (ARC), a dead body's red (soldier/ember/).
+// white (ARC), a dead body's red (soldier/ember/). Zo: the vertex its piece's triangles are counted from.
 // FOLD, which a map's //CROWD may define, folds a piece toward a point (guards/going/fold.ts; Draw.o).
 // place() is all of it; main() then pushes the prey's contour out (OUTLINE, prey/glsl.ts).
 export const VERT = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;
 uniform mat4 m,Hh[2];uniform float Y;uniform vec3 J[3];uniform vec4 R[2];
-uniform highp sampler2D Sg;uniform int Sm;uniform ivec4 Sb;uniform vec4 Sq[${2 * Math.max(JOINTS + 2, FRAMES)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc,Zc;uniform float Ak,Fz;uniform vec4 Hs;
+uniform highp sampler2D Sg;uniform int Sm,Zo;uniform ivec4 Sb;uniform vec4 Sq[${2 * Math.max(JOINTS + 2, FRAMES)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc,Zc;uniform float Ak,Fz;uniform vec4 Hs;
 out vec3 P,N,Rp;out vec4 C;out float Wa;
 ${INST_VERT_HEAD}//CROWD
 ${LINE_HEAD}vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
@@ -71,7 +71,7 @@ int u=int(f.x)*2,v=int(f.y)*2;float l=a.w,s=dot(Sq[u],Sq[v])<0.?-l:l;
 vec4 E=(1.-l)*Sq[u]+s*Sq[v],F=(1.-l)*Sq[u+1]+s*Sq[v+1];float L=length(E);E/=L;F/=L;
 vec3 t=cross(E.xyz,x);x+=2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xyz,E.xyz));
 t=cross(E.xyz,y);y+=2.*(E.w*t+cross(E.xyz,t));}
-void fz(){int i=gl_VertexID/3;float h=float(uint(i+1)*0x9e3779b1u%1000u)/1000.,fi=float(i),w=min(1.,Fz*4.);
+void fz(){int i=(gl_VertexID-Zo)/3;float h=float(uint(i+1)*0x9e3779b1u%1000u)/1000.,fi=float(i),w=min(1.,Fz*4.);
 if(h<Fz){P=vec3(-1e4);return;}P+=vec3(sin(fi)*.3,1.2*h,cos(fi)*.3)*Fz*Fz;C.xyw+=(Zc*(1.-Fz)-C.xyw)*w;if(w>.5)C.z=-2.;}
 void place(){
 Rp=vec3(0);Wa=0.;

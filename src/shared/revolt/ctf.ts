@@ -1,0 +1,182 @@
+// The insurgent city in capture the flag (the user, 2027-01-01: "the map isn't available in CTF"): the city as it
+// stands, not mirrored. Red holds the west relay's court, blue the building site's yard. The balance is in where
+// things stand: the same times by each way for both sides (ctf.test.ts, docs/UPRISING.md).
+import { TEX } from '../types';
+import type { Spawn, TeamDef, WorldDef } from '../world';
+import { REVOLT_ARENA } from './arena';
+
+import type { Box, Vec3 } from './data';
+import { FLAGS, OVER, STEPS_UP, YARD } from './bases';
+import { RUN_JUMPS, across, hop } from './routes';
+
+const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
+
+/** Each side's start: four in the closed room that opens on its yard, four about the yard, out of the other's sight. */
+const RED: Spawn[] = [
+  [-42.6, 0, 8, N],
+  [-41.2, 0, 9.6, N],
+  [-42.6, 0, 11.2, N],
+  [-41.2, 0, 12.8, N],
+  [-42.9, 0, -3.2, E],
+  [-42.9, 0, -1.2, E],
+  [-43, 0, 3, E],
+  [-43, 0, 4.9, E],
+];
+const BLUE: Spawn[] = [
+  [42.6, 0, 16, N],
+  [41, 0, 17.4, N],
+  [39.4, 0, 16.2, N],
+  [42.4, 0, 18.8, N],
+  [42.9, 0, 3.8, S],
+  [42.9, 0, 5.8, W],
+  [42.9, 0, 10.2, W],
+  [42.9, 0, 12.2, W],
+];
+
+const red: TeamDef = {
+  base: FLAGS[0],
+  spawns: RED,
+  rack: [-38.9, 0, -3],
+  blade: [-26.3, 0, 11.6],
+  rifle: [-37.3, 0, 5],
+  flak: [-18.6, 0, -3.1],
+  rail: [-42, 5.4, 17.4],
+  rocket: [-35.2, 5, 16.1],
+};
+const blue: TeamDef = {
+  base: FLAGS[1],
+  spawns: BLUE,
+  rack: [38.7, 0, 4.2],
+  blade: [22.6, 0, 11],
+  rifle: [36.9, 0, 11.2],
+  flak: [20.8, 0, -3],
+  rail: [26.6, 5.2, 18.6],
+  rocket: [40.6, 3.2, 17.2],
+};
+
+/**
+ * The ways between the flags, each a point after another from red's to blue's: the square, the avenue and the south
+ * street, the station, the roofs. A side's bots spread over them by where they cross the city's middle (LANES).
+ */
+export const WAYS = {
+  square: [
+    [-36.6, 0, 1.8],
+    [-26.1, 0, 2.6],
+    [-9.6, 0, 3.4],
+    [-5, 0, 3],
+    [0, 0, -2.4],
+    [6, 0, 2.6],
+    [10.6, 0, 3.4],
+    [20, 0, 2.6],
+    [36.2, 0, 9.6],
+  ],
+  street: [
+    [-36.6, 0, 1.8],
+    [-26.1, 0, 5.3],
+    [-26.1, 0, 12.9],
+    [-23.3, 0, 20.9],
+    [0, -0.1, 23.6],
+    [23, 0, 21],
+    [28.8, 0, 21],
+    [36.2, 0, 11],
+  ],
+  station: [
+    [-36.6, 0, 1.8],
+    [-28.6, -0.1, -18.4],
+    [-16, 0, -18.4],
+    [-12, 0, -24],
+    [0, 0, -34.4],
+    [11, 0, -24],
+    [19.6, 0, -18.4],
+    [36.4, 0, 1],
+  ],
+  roofs: [
+    [-21, 5.2, 18],
+    [-9, 4, 18.4],
+    [0, 4, 16.2],
+    [9, 4, 18.4],
+    [21, 5.2, 18],
+  ],
+} satisfies Record<string, Vec3[]>;
+
+/** Where each way crosses the city's middle, in the order of WAYS. */
+export const LANES: Box[][] = [
+  [[-4, 4, 0, 3, -6, 12]],
+  [[-4, 4, -0.1, 1, 17, 30]],
+  [[-4, 4, 0, 3, -48, -18]],
+  [[-4, 4, 3.5, 8, -48, 30]],
+];
+
+/**
+ * Where a man put down comes back: of the havens (deathmatch/havens.ts) 25 to 50 m from his flag, sixteen a side in
+ * every quarter of his half, on the ground and on the roofs. Chosen for the same mean times to both flags: 6.2 s to
+ * his own and 9.1 s to the other's at a marine's pace; with every haven, blue came back 0.8 s nearer its own.
+ */
+const CAMPS: [Vec3[], Vec3[]] = [
+  [
+    [-30, 5.4, -25.02],
+    [-27.2, 5.4, -28.5],
+    [-27.2, 5.4, -21.73],
+    [-21.52, 5.4, -35.77],
+    [-21.52, 5.4, -25.25],
+    [-20.77, 5.2, 16.75],
+    [-14.3, 0, -18.48],
+    [-14.3, 4.8, -11.38],
+    [-14.2, 0, 28.54],
+    [-13.57, 5.2, -3],
+    [-11.97, 4, 16.75],
+    [-10.69, 0, 27.33],
+    [-9.85, -0.1, 23.77],
+    [-5.57, 4, 16.75],
+    [-5, 0, 27.1],
+    [0, 0, -7.58],
+  ],
+  [
+    [-1.15, 0, 20.68],
+    [-0.41, -0.1, 23.55],
+    [0.3, 0, 34.33],
+    [7, 0, 11.55],
+    [8.75, 4, 16.75],
+    [9.9, 0, -29.52],
+    [10.09, 0, 34.45],
+    [12.93, -0.1, 23.7],
+    [14.3, 0, -18.48],
+    [15.25, 6, -8],
+    [15.31, 1.4, -22.48],
+    [15.75, 4.2, -27.9],
+    [15.75, 2.8, -25.08],
+    [21.75, 0, -36],
+    [21.8, 5.8, -25.25],
+    [26, 5.8, -15.72],
+  ],
+];
+
+/** A skin of what is drawn in full by the client's chunk: crates' wood, lit as they are. */
+const yard = YARD.map(([x0, x1, y0, y1, z0, z1]) => ({
+  min: [x0, y0, z0] as Vec3,
+  max: [x1, y1, z1] as Vec3,
+  top: TEX.WOOD,
+  side: TEX.WOOD,
+  ghost: true,
+}));
+
+export const REVOLT_CTF: WorldDef = {
+  ...REVOLT_ARENA,
+  brushes: [...REVOLT_ARENA.brushes, ...yard],
+  teams: [red, blue],
+  lanes: LANES,
+  camps: CAMPS,
+  jumps: [...RUN_JUMPS, ...STEPS_UP.map(hop), across(OVER)],
+  // As many close to each flag, and as far: the double damage waits half way over the roofs' bridge, the super armour
+  // in the leader's hall.
+  ammo: [...REVOLT_ARENA.ammo!.filter(([x, , z]) => !(x === -41.4 && z === 23.2)), [43.2, 0, 1.4]],
+  cells: [
+    [-20, 4.8, -13.4],
+    [23, 5.8, -37.4],
+    [0, 6.2, -27.2],
+    [42.6, 3.2, 15.4],
+    [-42, 5.4, -8],
+  ],
+  furies: [[0, 4, 16.2]],
+  plates: [[-2.8, 0, -15.4]],
+};

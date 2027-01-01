@@ -177,6 +177,16 @@ export interface WorldDef {
    */
   jumps?: { from: Vec3; legs: Leg[] }[];
   /**
+   * Where each side comes back in capture the flag, on a map whose two halves are not mirrored: places as far, on the
+   * mean, from both flags for each (respawn/camp.ts). Absent: every haven round its flag.
+   */
+  camps?: [Vec3[], Vec3[]];
+  /**
+   * The ways its bots spread over, where a map names no routes: for each, the boxes [x0, x1, y0, y1, z0, z1] it crosses
+   * the map's middle by. A bot that prefers another pays for it (nav/build.ts). Absent: none.
+   */
+  lanes?: [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number][][];
+  /**
    * As `jumps`, the xeno's alone: up to the narrow tops a man can stand on and no wall leads to, so that survival
    * leaves no place out of the xenos' reach (the insurgent city's lamps and signs, revolt/perches.ts). Absent: none.
    */

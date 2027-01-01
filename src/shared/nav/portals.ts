@@ -151,6 +151,12 @@ export const portals = (
           if (floorAt(w, lx, lz, hi + STEP_H + 0.1) > lo + STEP_H) {
             continue;
           }
+          // Under what goes on over it (a flight of hung steps, from one of them to the ground beneath): a body off
+          // the edge has no room to come down by. In the city's capture the flag alone: the other maps keep the mesh
+          // their bots were judged on.
+          if (w.def.lanes && !clear(w, lx, lz, hi + STEP_H, hi + PLAYER_H)) {
+            continue;
+          }
           // How far a body goes on over each floor past the portal.
           const n = alongZ ? 0 : 1;
           const depth = (q: Rect) => q[n + 2] - q[n];

@@ -107,6 +107,26 @@ const build = (w: World, climbs: boolean): Nav => {
   for (const { from, legs } of climbs ? (w.def.perches ?? []) : []) {
     links(nav, w, from, legs);
   }
+  // The insurgent city's ways in capture the flag (revolt/ctf.ts): the floors each crosses the middle by.
+  const lanes = w.def.lanes ?? [];
+  if (lanes.length) {
+    nav.ways = lanes.length;
+    polys.forEach(({ q, y }, i) => {
+      route[i] = lanes.findIndex(boxes =>
+        boxes.some(
+          ([x0, x1, y0, y1, z0, z1]) =>
+            q[0] <= 0 &&
+            q[2] >= 0 &&
+            q[0] >= x0 &&
+            q[2] <= x1 &&
+            y >= y0 &&
+            y <= y1 &&
+            q[1] >= z0 &&
+            q[3] <= z1,
+        ),
+      );
+    });
+  }
   // A generated map's routes (gen/): each chain's legs its route's, a run onto another floor a
   // link too (the crossings between its roofs are runs, its jumps leaps).
   const routes = w.def.routes ?? [];

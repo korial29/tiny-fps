@@ -18,11 +18,11 @@ export type GameMode = (typeof MODES)[number];
 
 /**
  * The maps offered in some modes alone, by key, their default first: the insurgent city (the user,
- * 2027-01-01) in the modes that ask for no mirrored sides; capture the flag waits for the user. Every other
- * map is offered in all.
+ * 2027-01-01), with capture the flag since the same day though its two sides are not mirrored (revolt/ctf.ts).
+ * Every other map is offered in all.
  */
 export const SOME_MODES: Readonly<Record<string, readonly GameMode[]>> = {
-  revolt: ['deathmatch', 'survival'],
+  revolt: ['deathmatch', 'survival', 'ctf'],
 };
 
 /** Whether the menus, a room's next map and a server's settings offer `map` in `mode`. */

@@ -15,6 +15,7 @@ import { MOON, MOON_SURVIVAL } from './moon';
 import { PALACE_KEY } from './palace/data';
 import { PALACE } from './palace/level';
 import { REVOLT_ARENA } from './revolt/arena';
+import { REVOLT_CTF } from './revolt/ctf';
 import { REVOLT, REVOLT_KEY } from './revolt/level';
 import { SERAPH } from './seraph';
 import type { WorldDef } from './world';
@@ -50,6 +51,7 @@ export const ARENAS: Record<string, WorldDef> = {
  * 2027-01-01), is the uprising's without its rules, with racks (revolt/arena.ts).
  */
 const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
+  ctf: { [REVOLT_KEY]: REVOLT_CTF },
   deathmatch: { [REVOLT_KEY]: REVOLT_ARENA },
   survival: { tranquility: MOON_SURVIVAL, [REVOLT_KEY]: REVOLT_ARENA },
   assault: { landfall: BEACHHEAD },

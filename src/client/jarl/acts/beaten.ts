@@ -26,10 +26,10 @@ import {
   SUNK_CLAWS,
   TORN,
 } from './beaten-stances';
-import { RISING } from './data';
+import { RISING, ROUND } from './data';
 import { HOWLING } from './rage-stances';
 import { into } from '../../boss/clock';
-import { course, strained, unknelt, winded } from './moment';
+import { ahead, course, strained, unknelt, winded } from './moment';
 import type { Scene } from './moment';
 
 const byArms = (arms: number, axe: Stance, bare: Stance, claws: Stance): Stance =>
@@ -98,6 +98,9 @@ export const kneel: Scene = m => {
     o.legR = o.legR.slice();
     o.legR[7] = b.legR[7] * (1 - eased(got, [-0.5, -0.4]));
     o.legR[1] += 0.1 * bump(got, -0.42, -0.04);
+    if (arms === ARMS.AXE) {
+      o = ahead(o, ROUND.kneel, bump(got, -0.44, 0));
+    }
   }
   return strained(o, T, 0.5 * try1 + 0.6 * bump(got, -0.6, -0.1));
 };
@@ -286,6 +289,13 @@ export const rise: Scene = m => {
   b.armR = b.armR.slice();
   b.armR[1] += 0.18 * bump(at, 0, R.gathered);
   b.axe[7] = 1 - eased(at, [0.05, R.gathered]);
+  // Up past his face, then down past his dreadlocks.
+  const past =
+    ROUND.heaved[0] * bump(at, R.gathered + 0.02, R.heaved + 0.04) +
+    ROUND.heaved[1] * bump(at, R.heaved, R.snapped);
+  b.armR[2] -= past;
+  b.armL = b.armL.slice();
+  b.armL[2] -= past;
   if (m.felled && own < R.floored) {
     const v = own / R.floored;
     const thrown = falling(own, [0, 0.17], 1.4);

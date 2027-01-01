@@ -87,6 +87,14 @@ export const course = (
   return b;
 };
 
+/** `b`, his axe's head and his fist on it so far ahead, `k` of it (data.ts ROUND). */
+export const ahead = (b: Stance, [head, fist]: number[], k: number): Stance => {
+  const o = { ...b, axe: b.axe.slice(), armR: b.armR.slice() };
+  o.axe[3] -= head * k;
+  o.armR[2] -= fist * k;
+  return o;
+};
+
 /** `b` breathing hard, `k` of a man out of breath, `rate` a second: the belly, the chest, the shoulders, the head last. */
 export const winded = (b: Stance, T: number, k: number, rate = 1.05): Stance => {
   const at = (late: number) => k * panting(T - late, rate);

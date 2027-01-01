@@ -6,7 +6,7 @@ import { STRIDE } from '../mesh';
 import { unmasked } from './animation';
 import { hunter } from './model';
 import { HEAD_AHEAD, HEAD_RISE } from './constants';
-import { EYE_CORE, MOUTH, SEAT } from './data/face';
+import { BROW, EYE_CORE, MOUTH, SEAT } from './data/face';
 import { helmetStrands } from './model/head';
 import { skullAt } from './model/face';
 import { edge, shellAt } from './model/shell';
@@ -70,6 +70,9 @@ it('has a fine face and a fine mouth (the user, 2027-01-01)', () => {
   // 0.054 by 0.0246 before, gaping.
   expect(MOUTH.wide).toBeLessThan(0.048);
   expect(MOUTH.high).toBeLessThan(0.016);
+  // The brow ridges: 0.022 at the thickest before, standing 0.029 out.
+  expect(Math.max(...BROW.map(([, , r]) => r))).toBeLessThan(0.0145);
+  expect(Math.max(...BROW.map(([, , r, out]) => r + out))).toBeLessThan(0.0215);
 });
 
 it('is no wider than the mask at any height: it goes under the helmet', () => {

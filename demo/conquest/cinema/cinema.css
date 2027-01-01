@@ -12,11 +12,7 @@ html.cinema {
 }
 /* The choices and the map have no picture of their own: the title's scenery and its embers show
    behind them (the user, 2026-12-21), in place of the title page's own words. */
-#conquest:is(
-  [data-view='level'],
-  [data-view='faction'],
-  [data-view='promotion']
-) {
+#conquest:is([data-view='level'], [data-view='faction'], [data-view='promotion']) {
   background: none;
 }
 html.cinema #menu > :not(#conquest, .opening) {

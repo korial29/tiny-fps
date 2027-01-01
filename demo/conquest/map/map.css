@@ -105,4 +105,10 @@
   .cq-names span:not(.target, .danger) {
     display: none;
   }
+  /* The moon's right sector: its name ends at the map's edge instead of past it. */
+  .cq-names [data-id='crater-rim'] {
+    right: 0;
+    left: auto !important;
+    transform: translate(0, 0.35cqw);
+  }
 }

@@ -34,6 +34,16 @@ describe('the orders on the conquest map', () => {
     );
   });
 
+  it('name the insurgent city an uprising is fought in, or the escort once it is drawn', () => {
+    const rising: Pending = { territory: 'gutter-mile', kind: 'uprising', mode: 'uprising' };
+    const waits = (p: Pending) => dangerOf({ ...c, phase: 'fight', pending: p })!.match;
+    expect(dangerOf({ ...c, forecast: rising })!.match).toBe(
+      'After your attack: insurgent city or escort',
+    );
+    expect(waits(rising)).toBe('Now: insurgent city');
+    expect(waits({ ...rising, mode: 'escort' })).toBe('Now: escort');
+  });
+
   it('say which target cuts a counter-attack off: its only way in, or its capital', () => {
     const at = (owners: Record<string, number>): Conquest => ({
       ...c,

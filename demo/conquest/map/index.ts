@@ -140,6 +140,7 @@ export const createConquestMap = (
   const names = IDS.map((id, i) => {
     const el = document.createElement('span');
     el.textContent = id == PALACE ? 'Palace' : nameOf(id);
+    el.dataset.id = id;
     el.style.left = `${(a.anchors[i].x / W) * 100}%`;
     el.style.top = `${((a.anchors[i].y + crestTop(CAPITALS.has(id))) / H) * 100}%`;
     root.querySelector('.cq-names')!.append(el);

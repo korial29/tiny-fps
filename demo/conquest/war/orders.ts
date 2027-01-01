@@ -78,8 +78,9 @@ export const dangerOf = (c: Conquest): Danger | undefined => {
     return undefined;
   }
   const cut = now ? [] : targets(c).filter(id => cutsOff(c, id));
-  // An uprising's escort falls back to deathmatch where no route leads (state.ts routedOr()).
-  const match = p.kind == 'uprising' && !now ? 'deathmatch or escort' : MODE_WORDS[p.mode];
+  // An uprising is fought in the insurgent city or as an escort, known once it waits (map/threat.ts).
+  const city = p.kind == 'uprising' && (!now || p.mode == 'uprising');
+  const match = city ? `insurgent city${now ? '' : ' or escort'}` : MODE_WORDS[p.mode];
   return {
     sign: signOf(p.kind),
     now,

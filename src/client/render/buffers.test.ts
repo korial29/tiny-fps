@@ -8,7 +8,9 @@ import type { CavesDef } from '../../shared/caves/types';
 import { BEACH } from '../../shared/beach';
 import { BEACHHEAD } from '../../shared/beachhead/level';
 import { DEN } from '../../shared/den/level';
-import { BEACH_TAIL, BOSS_TAIL, CAVES_TAIL, TAIL, TEXELS } from './constants';
+import { REVOLT_ARENA } from '../../shared/revolt/arena';
+import { REVOLT } from '../../shared/revolt/level';
+import { BEACH_TAIL, BOSS_TAIL, CAVES_TAIL, REVOLT_TAIL, TAIL, TEXELS } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = (float = true) => {
@@ -201,6 +203,8 @@ describe('the frame’s buffer', () => {
   // three buffers made again, and a frame soon after waited for the GPU.
   it('has room from the start for a close fight on Landfall and its landing', () => {
     expect([tailOf(BEACH), tailOf(BEACHHEAD)]).toEqual([BEACH_TAIL, BEACH_TAIL]);
+    // The insurgent city's too, 200 MB a copy (2027-01-01).
+    expect([REVOLT, REVOLT_ARENA].map(tailOf)).toEqual([REVOLT_TAIL, REVOLT_TAIL]);
     const { gl, calls } = fakeGl();
     const B = createBuffers(gl, [0, 0, 0], tailOf(BEACH));
     B.setup();

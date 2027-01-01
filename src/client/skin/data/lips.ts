@@ -39,6 +39,13 @@ export const CHEEK = {
 };
 /** How deep the cut between the lips spreads as it comes to the corner (at the middle 0.3 mm): cut sharp there, its wall was a light nick. */
 export const CORNER_SOFT = 0.005;
+/**
+ * The fold from the nose comes up to the skin over these heights over the lips' line. Ended across the line itself, it
+ * left a ledge facing the light at the mouth's corner: a pale nick, shut, and longer as the jaw opened (2027-01-01).
+ */
+export const FOLD_END = [0.0005, 0.0125];
+/** The close head's column at the mouth's corner: from how far across, and between which heights off the line. */
+export const CORNER_ROWS = [0.019, -0.003, 0.0003];
 /** How fast the inside of the lips, dark as they open, goes at the corner (by the share of the mouth left): slower, the skin stretched there was a pale nick. */
 export const INNER_EDGE = 8;
 /** The baked shade: on the upper lip (it faces down), in the mouth's corners. */

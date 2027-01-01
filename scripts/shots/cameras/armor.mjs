@@ -85,6 +85,12 @@ for (const [n, more] of [
     ...more,
   };
 }
+// Her cheek and her mouth close as she speaks (`says`, 2027-01-01: the line across the man's), and shut, with the pin ahead.
+for (const says of ['open', 'shut']) {
+  const her = { rank: 1, as: WOMAN, says };
+  cams[`fcheek-${says}`] = { orbit: { away: 1.1, fov: 11, eye: 1.52, at: 1.515, deg: 40 }, ...her };
+  cams[`fmouth-${says}`] = { orbit: { ...MOUTH, eye: 1.52, at: 1.49, deg: 40 }, ...her };
+}
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 // Her fists' wrists close, in the uniform and in armour, as model.mjs's wristr (2026-12-30).

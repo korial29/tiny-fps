@@ -1,6 +1,6 @@
-import { JAW_TURN } from '../data/lips';
+import { CORNER_ROWS, JAW_TURN } from '../data/lips';
 import { lipRow, onJaw } from '../lips';
-import { KIND, EYE as EYE_AT, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
+import { KIND, EYE as EYE_AT, MOUTH_X, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
 import {
   FLESH,
   HAIR,
@@ -31,6 +31,21 @@ import type { Head, Shape, Trunk } from './types';
 
 /** The rows laid between two pauses: about a millisecond close. */
 const ROWS = 8;
+
+/** Whether the close head's vertex is the last one inside the mouth's corner, in the rows about the line. */
+const atCorner = ({ v, tier }: Shape, i: number) => {
+  const [x, y, z] = v.slice(i * 6, i * 6 + 3);
+  const ax = Math.abs(x);
+  const dy = y - lipLine(ax);
+  return (
+    tier > 1 &&
+    z < 0 &&
+    ax < MOUTH_X &&
+    ax > CORNER_ROWS[0] &&
+    dy > CORNER_ROWS[1] &&
+    dy < CORNER_ROWS[2]
+  );
+};
 
 /**
  * The head, on the trunk's last row, then the face's pieces: marks far, the eyes, the lids, the
@@ -181,6 +196,10 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         tri(hd, a[i], a[j], b[2 * i + 1], FLESH);
         tri(hd, a[i], b[2 * i + 1], b[2 * i], FLESH);
         tri(hd, a[j], b[(2 * i + 2) % b.length], b[2 * i + 1], FLESH);
+      } else if (i >= a.length / 2 && b.length > 1 && atCorner(s, a[j])) {
+        // Split as its mirror is: the other way, the open mouth's wall drew a dark line out on this cheek alone.
+        tri(hd, a[i], a[j], b[i], -1);
+        tri(hd, a[j], b[j], b[i], -1);
       } else {
         tri(hd, a[i], a[j], b[j % b.length], -1);
         tri(hd, a[i], b[j % b.length], b[i % b.length], -1);

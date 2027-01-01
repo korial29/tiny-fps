@@ -2,7 +2,7 @@
 // others see him and in his own eyes; the edge ahead of every cut; his view kept clear.
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { eyeHeight } from '../../../shared/physics';
+import { STILL, eyeHeight } from '../../../shared/physics';
 import { createBody } from '../../body/create';
 import { basis, cross, dot, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -15,9 +15,10 @@ import { JOINT as J } from '../../rig';
 import { SHIELD } from '../data';
 import { seatAxes } from '../sword';
 import { CUT } from '../../../shared/types';
+import type { PlayerState } from '../../../shared/types';
 import { bare } from './bare';
 import { borneOwn } from './pose';
-import { boutOn, createBout, phaseOf, shielded } from './state';
+import { boutOn, createBout, phaseOf, rebuffed, shielded } from './state';
 import type { Bout } from './state';
 
 interface Own {
@@ -236,4 +237,30 @@ it('springs his shield open for a laser parried with his guard down, and shuts i
   expect(lit[29]).toBe(0);
   expect(Math.max(...lit.slice(30, 42))).toBeGreaterThan(0.9);
   expect(lit.at(-1)).toBe(0);
+});
+
+// Parried before any cut had met his shield, his whole body was NaN until the sabre was away, and the
+// bolt of a Tesla gun taken meanwhile threw (2027-01-01).
+describe.each([
+  ['as others see him', false],
+  ['in his own eyes', true],
+] as const)('his cut thrown aside before his shield ever met one, %s', (_, mine) => {
+  it.each(['parried', 'rebuffed'] as const)('%s: he stays whole', how => {
+    const b = createBout(2, mine, true);
+    const p = { ...STILL, id: 2, wield: true, ground: true, cut: CUT.SLASH } as PlayerState;
+    boutOn(b, p, 1 / 60, { prog: 0.3, cut: CUT.SLASH });
+    const held = [...b.v];
+    if (how === 'rebuffed') {
+      rebuffed(b);
+    }
+    const stun = how === 'parried' ? 47 : 0;
+    let off = 0;
+    for (let i = 0; i < 90; i++) {
+      boutOn(b, { ...p, stun: Math.max(0, stun - i) }, 1 / 60, { prog: -1, cut: CUT.SLASH });
+      expect(b.v.every(Number.isFinite), `frame ${i}`).toBe(true);
+      off = Math.max(off, ...b.v.map((v, j) => Math.abs(v - held[j])));
+    }
+    expect(b.met).toBe(Infinity);
+    expect(off).toBeGreaterThan(0);
+  });
 });

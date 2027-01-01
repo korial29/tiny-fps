@@ -27,8 +27,6 @@ describe("the insurgent city's wet streets", () => {
       shader: revoltShader(signs, REVOLT.brushes),
     });
     for (const [n, name] of [
-      ['RVB', 'rvB'],
-      ['RVG', 'rvG'],
       ['RVP', 'rvP'],
       ['RVT', 'rvT'],
     ]) {
@@ -69,6 +67,35 @@ describe("the insurgent city's wet streets", () => {
       }
     }
     expect(seen.sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  });
+
+  it("meets each box and each light once along a puddle's ray, inside every test over it", () => {
+    const boxes = boxesSeen(REVOLT.brushes);
+    const src = revoltShader([], REVOLT.brushes).glsl!.noise!;
+    const nums = (t: string) => t.split(',').map(Number);
+    const open: number[][] = [];
+    const seen = { rvb: [] as number[], rvg: [] as number[] };
+    const part =
+      /if\(rv[nf]\(vec4\(([^)]+)\)[^{]*\{|(rv[bg])\(vec4\(([^)]+)\),(?:[\d.]+,(\d+),p|vec3\([^)]+\),[-\d.]+,([\d.]+),p)|\}/g;
+    const body = src.slice(src.indexOf('vec3 rvm('));
+    for (const [all, group, call, at, box, glow] of body.matchAll(part)) {
+      if (group) {
+        open.push(nums(group));
+      } else if (call) {
+        seen[call as 'rvb' | 'rvg'].push(Number(box ?? glow));
+        const v = nums(at);
+        const [x0, x1, z0, z1] = call === 'rvb' ? v : [v[0], v[0], v[2], v[2]];
+        expect(open.length).toBeGreaterThan(2);
+        for (const w of open) {
+          expect(x0 > w[0] && x1 < w[1] && z0 > w[2] && z1 < w[3], all).toBe(true);
+        }
+      } else {
+        open.pop();
+      }
+    }
+    const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
+    expect(seen.rvb.sort((a, b) => a - b)).toEqual(upTo(boxes.length));
+    expect(seen.rvg.sort((a, b) => a - b)).toEqual(upTo(glowsSeen([]).length));
   });
 
   it('mirrors the towers and the cars, and no more lights than it may', () => {

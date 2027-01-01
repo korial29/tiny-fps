@@ -21,6 +21,8 @@ const rows = (name: string, all: number[][], n: number) => {
 };
 /** Signs a test of their box covers at least, and the height over which none lights anything. */
 const [NEST, TOP] = [3, 9];
+/** Metres across the city, corner to corner, at most. */
+const ACROSS = 200;
 const size = (all: readonly unknown[]) => Math.max(1, all.length);
 
 /** What the city's shader is made of. */
@@ -30,31 +32,63 @@ export interface Wet {
   glows: readonly Glow[];
 }
 
+/** `all` halved across the longer side of its plan. */
+const halved = <T>(all: readonly T[], at: (t: T) => readonly [number, number]): [T[], T[]] => {
+  const wide = (k: 0 | 1) =>
+    Math.max(...all.map(t => at(t)[k])) - Math.min(...all.map(t => at(t)[k]));
+  const k = wide(0) < wide(1) ? 1 : 0;
+  const row = [...all].sort((a, b) => at(a)[k] - at(b)[k]);
+  return [row.slice(0, row.length >> 1), row.slice(row.length >> 1)];
+};
+
+/** The nearest of the boxes along a puddle's ray: rvb() of each, under tests of the box round `NEST` and up (see nested()). */
+const met = (all: readonly { b: Seen; i: number }[]): string => {
+  const plan = [0, 1, 2, 3].map(k =>
+    k % 2
+      ? Math.max(...all.map(({ b }) => b.plan[k])) + 0.01
+      : Math.min(...all.map(({ b }) => b.plan[k])) - 0.01,
+  );
+  const inner =
+    all.length > NEST
+      ? halved(all, ({ b: { plan: w } }) => [w[0] + w[1], w[2] + w[3]])
+          .map(met)
+          .join('')
+      : all.map(({ b, i }) => `rvb(${vec(...b.plan)},${f(b.top)},${i},p,iv,b,x,id);`).join('\n');
+  return `if(rvn(${vec(...plan)},${f(Math.max(...all.map(({ b }) => b.top)) + 0.01)},p,iv,b)){${inner}}\n`;
+};
+
+/** How far off a ray a glow of radius `r` shows, in plan: rvg()'s sx under the root of 6, from across the city. */
+const aside = ({ r }: Glow) => Math.sqrt(6) * (r + STREAK.wide * ACROSS) + 0.01;
+
+/** The glows a puddle's ray passes: rvg() of each, under tests of the plan they show over. */
+const shone = (all: readonly { g: Glow; i: number }[]): string => {
+  const edge = (k: 0 | 2, way: 1 | -1) =>
+    way * Math.max(...all.map(({ g }) => way * g.at[k] + aside(g)));
+  const inner =
+    all.length > NEST
+      ? halved(all, ({ g }) => [g.at[0], g.at[2]])
+          .map(shone)
+          .join('')
+      : all
+          .map(
+            ({ g, i }) =>
+              `rvg(${vec(...g.at, g.r)},${vec(...g.rgb.map(c => c * gainOf(g)))},${f(g.kind)},${f(i)},p,az,r.y,b,c);`,
+          )
+          .join('\n');
+  return `if(rvf(${vec(edge(0, -1), edge(0, 1), edge(2, -1), edge(2, 1))},p.xz,ia)){${inner}}\n`;
+};
+
 /**
  * After the noises. rvk(): how lit the sign `i` is now (data.ts TEMPER). rvp(): how far inside water the
- * ground at `q` is, under 0 past the shore. rvm(): what a ray from `p` along `r` meets, its boxes then its
- * lights, over the sky `k`. rvl(): adds what the sign `i` at `a` throws on `p` to the light and the highlights.
+ * ground at `q` is, under 0 past the shore. rvm(): what a ray from `p` along `r` meets, its boxes (rvb()) then its
+ * lights (rvg()), over the sky `k`; rvn() and rvf() tell whether it can meet a group of them. rvl(): adds what the sign `i` at `a` throws on `p` to the light and the highlights.
  */
 const HEAD = ({ boxes, glows }: Wet) => `#ifdef REVOLT
-const int RVB=${size(boxes)};
-const int RVG=${size(glows)};
 const int RVP=${size(PUDDLES)};
 const int RVT=${size(SKIDS)};
 ${rows(
-  'rvB',
-  boxes.map(b => b.plan),
-  4,
-)}${rows(
   'rvD',
   boxes.map(b => [...b.rgb, b.top]),
-  4,
-)}${rows(
-  'rvG',
-  glows.map(({ at, r }) => [...at, r]),
-  4,
-)}${rows(
-  'rvH',
-  glows.map(g => [...g.rgb.map(c => c * gainOf(g)), g.kind]),
   4,
 )}${rows(
   'rvP',
@@ -80,21 +114,24 @@ float rvp(vec2 q,float road){float v=-1.;
 for(int i=0;i<RVP;i++)v=max(v,1.-length((q-rvP[i].xy)*rvP[i].zw));
 v+=${f(WATER.wander)}*(vn(q*1.7+3.)-.5)+.16*(vn(q*5.3)-.5)+.05*(vn(q*17.)-.5);
 return max(v,road*1.1*(.62*vn(q*.55+11.)+.3*vn(q*1.9+5.)+.08*vn(q*9.)-${f(WATER.films)}));}
+bool rvn(vec4 w,float h,vec3 p,vec3 iv,float b){vec3 a=(vec3(w.x,-1.,w.z)-p)*iv,e=(vec3(w.y,h,w.w)-p)*iv,u=min(a,e),v=max(a,e);
+float s=max(max(u.x,u.y),u.z);return s<=b&&min(min(v.x,v.y),v.z)>=max(s,0.);}
+void rvb(vec4 w,float h,int i,vec3 p,vec3 iv,inout float b,inout float x,inout int id){vec3 a=(vec3(w.x,-1.,w.z)-p)*iv,e=(vec3(w.y,h,w.w)-p)*iv,u=min(a,e),v=max(a,e);
+float s=max(max(u.x,u.y),u.z);if(s>0.&&(s<b||s==b&&i<id)&&min(min(v.x,v.y),v.z)>=s){b=s;id=i;x=step(u.z,u.x);}}
+bool rvf(vec4 w,vec2 p,vec2 iv){vec2 a=(w.xz-p)*iv,e=(w.yw-p)*iv,u=min(a,e),v=max(a,e);return min(v.x,v.y)>=max(max(u.x,u.y),0.);}
+void rvg(vec4 g,vec3 k,float id,float n,vec3 p,vec2 az,float ry,float b,inout vec3 c){vec3 d=g.xyz-p;float l=length(d);if(l>b+1.||dot(az,d.xz)<=0.)return;
+float z=g.w/l,sx=(az.x*d.z-az.y*d.x)/(l*(z+${f(STREAK.wide)})),sy=(ry-d.y/l)/(z+${f(STREAK.tall)}),q=sx*sx+sy*sy;if(q>6.)return;
+c+=k*(.55*exp(-q)+.6*exp(-5.*q))*(id>.5?rvk(id):id<-.5?1.:.75+.5*vn(vec2(T*5.,n*9.)));}
 vec3 rvm(vec3 p,vec3 r,vec3 k){
 vec3 iv=1./(r+1e-5),c=k;float b=1e4,x=0.;int id=-1;
-for(int i=0;i<RVB;i++){vec4 w=rvB[i];vec3 a=(vec3(w.x,-1.,w.z)-p)*iv,e=(vec3(w.y,rvD[i].w,w.w)-p)*iv,u=min(a,e),v=max(a,e);
-float s=max(max(u.x,u.y),u.z);if(s>0.&&s<b&&min(min(v.x,v.y),v.z)>=s){b=s;id=i;x=step(u.z,u.x);}}
-if(id>=0){vec3 q=p+r*b;c=rvD[id].rgb;
+${boxes.length ? met(boxes.map((b, i) => ({ b, i }))) : ''}if(id>=0){vec3 q=p+r*b;c=rvD[id].rgb;
 if(rvD[id].w>20.&&q.y>${f(FOOT)}){float fi=float(id),y=q.y/${f(STOREY)},fl=floor(y),a=(x>.5?q.z:q.x)+fl*7.,ro=floor(a/3.),h=h3(vec3(ro,fl,fi)),pn=h3(vec3(a,fl,fi+40.));
 y-=fl;a=fract(a);c+=k*.55;
 float lit=step(h,.16+.3*h3(vec3(fl,fi,3.)))*step(.12,pn)*smoothstep(0.,.2,a)*smoothstep(1.,.8,a)*smoothstep(.02,.3,y)*smoothstep(.84,.56,y);
 c=mix(c,mix(${vec(...WARM)},${vec(...COOL)},step(.72,h3(vec3(fi,1.,5.))))*(.85+1.05*h3(vec3(ro,fl,fi+80.))),lit);}
 c=mix(F.rgb,c,exp(-F.a*b));}
-float lr=max(length(r.xz),1e-4);vec2 az=r.xz/lr;
-for(int i=0;i<RVG;i++){vec3 d=rvG[i].xyz-p;float l=length(d);if(l>b+1.||dot(az,d.xz)<=0.)continue;
-float z=rvG[i].w/l,sx=(az.x*d.z-az.y*d.x)/(l*(z+${f(STREAK.wide)})),sy=(r.y-d.y/l)/(z+${f(STREAK.tall)}),q=sx*sx+sy*sy;if(q>6.)continue;
-float id=rvH[i].w;c+=rvH[i].rgb*(.55*exp(-q)+.6*exp(-5.*q))*(id>.5?rvk(id):id<-.5?1.:.75+.5*vn(vec2(T*5.,float(i)*9.)));}
-return c;}
+float lr=max(length(r.xz),1e-4);vec2 az=r.xz/lr,ia=1./(az+1e-5);
+${glows.length ? shone(glows.map((g, i) => ({ g, i }))) : ''}return c;}
 void rvl(vec3 a,vec3 k,float i,vec3 p,vec3 m,vec3 v,float e,inout vec3 l,inout vec3 sp){vec3 d=a-p;float q=dot(d,d);if(q>=${f(THROWN.reach ** 2)})return;
 float b=1.-q/${f(THROWN.reach ** 2)};d/=max(sqrt(q),1e-3);vec3 u=k*rvk(i)*b*b/(.5+.35*q);
 l+=u*max(dot(m,d)*.85+.15,0.);sp+=u*${f(THROWN.streak)}*pow(max(dot(m,nz(d+v)),0.),e);}

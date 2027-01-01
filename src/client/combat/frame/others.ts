@@ -23,6 +23,7 @@ import { handled, loosed } from '../crossbow';
 import { launched, loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
+import type { Blade } from '../types';
 import { arms } from '../../weapons/kit';
 
 /** His rail gun's bolt, and the shot he fired since the last frame (his `shots` went on), heard at `at`. */
@@ -159,7 +160,9 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
       reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id), s.marine(p.id));
     }
   }
-  s.blades.set(p.id, {
+  // Every field of Blade, or it does not compile: one left out reads as changed at each frame, and
+  // its sound plays in a loop.
+  const kept: Record<keyof Blade, unknown> & Blade = {
     swing: p.swing,
     cut: p.cut,
     guard: p.guard,
@@ -173,6 +176,9 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     ammo: p.ammo,
     reload: p.reload,
     rifled: p.rifled,
+    sided: p.sided,
+    crossbow: p.crossbow,
+    hot: p.hot,
     clip: p.clip,
     flaked: p.flaked,
     flak: p.flak,
@@ -181,7 +187,8 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     tubes: p.tubes,
     loading: p.loading,
     hits: p.hits,
-  });
+  };
+  s.blades.set(p.id, kept);
 };
 
 /** Another player's frame: his bolts added to `zaps`, his charging muzzle to `hot`. */

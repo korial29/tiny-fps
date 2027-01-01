@@ -48,6 +48,8 @@ export type Blade = Pick<
   | 'ammo'
   | 'reload'
   | 'rifled'
+  | 'sided'
+  | 'crossbow'
   | 'flaked'
   | 'rocketed'
   | 'rockets'

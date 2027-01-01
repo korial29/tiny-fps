@@ -27,5 +27,13 @@ export default {
     den_pyre: free([62, 2.85, 21], [66.5, 3, 12]),
     // A palisade a body's width off, as one who backs into it sees it.
     den_wall: free([78, 2.85, 30], [82, 3.2, 27], 75),
+    // The gate from a few steps, its war mask; the sea's barrier, its beams, a body's width off.
+    den_gate: free([61, 2.85, 49], [61, 4.6, 57], 75),
+    den_barrier: free([42.5, 2.85, 37], [39, 1.9, 34], 75),
+    // The north wall behind him, its plates and the niche of the generator; a pylon's mask close.
+    den_plates: free([57, 2.85, 20], [55, 3.2, 15], 75),
+    den_mask: free([54.2, 2.85, 28.2], [51.6, 4.6, 25.2], 65),
+    // The south wall west of the gate, from its racks.
+    den_south: free([50, 2.85, 51], [50.5, 3, 57], 80),
   },
 };

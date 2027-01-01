@@ -1,8 +1,8 @@
-// The Jarl's den (docs/JARL.md; the user, 2026-12-25), a chunk of its own that Landfall's scenery
-// loads on the map with WorldDef.den, in the place of blue's camp: the fence, the great fire behind
-// him, the totems, boulders and bulwarks of the covers, skulls, hides, the Krigare's banners and their
-// horned helm over it all. Everything is static, built once with the land. The wreck's two pieces among
-// the covers are drawn as the beach's others (hulk/parts.ts). Its places are shared/den/data.ts's.
+// The Jarl's den (docs/JARL.md; the user, 2026-12-25; of steel since 2027-01-01), a chunk of its own that Landfall's
+// scenery loads on the map with WorldDef.den, in the place of blue's camp: the wall, the gate, the reactor behind him, the
+// pylons, boulders and bulwarks of the covers, the Krigare's banners and their horned helm over it all. Everything is
+// static, built once with the land. The wreck's two pieces among the covers are drawn as the beach's others
+// (hulk/parts.ts). Its places are shared/den/data.ts's.
 import { blockOf, walked } from '../../shared/beach';
 import { BOULDERS, CORNERS, FLOOR, GATE, JARL_AT, PYRE } from '../../shared/den/data';
 import { ROLE } from '../../shared/kit';
@@ -10,32 +10,49 @@ import { hash } from '../../shared/maths/hash';
 import { rockMid } from '../../shared/moon';
 import { banner } from '../emblem/banner';
 import { statue } from '../emblem/statue';
-import { face, ink, setGy, setO } from '../hulk/common';
+import { ink, setGy, setO } from '../hulk/common';
+import { rod } from '../hulk/shapes';
 import { rock } from '../jungle/rocks';
 import {
   BANNERS,
   CLOTH,
-  EMBER,
   FIRES,
   GATE_BANNERS,
-  GREAT,
-  HEAPS,
   HELM,
   LITTER,
+  REACTOR,
   RING,
   TROPHIES,
+  WALL,
 } from './data';
 import { bulwarks } from './bulwark';
 import { fence } from './fence';
-import { CHAR, IVORY, bark, beast, man, trunk } from './shapes';
-import { totems } from './totem';
+import { gate } from './gate';
+import { pylons } from './pylon';
+import { reactor } from './reactor';
+import { beast } from './skull';
+import {
+  DARK,
+  STEEL,
+  bolt,
+  cutRect,
+  facing,
+  flat,
+  lamp,
+  plate,
+  plating,
+  rect,
+  spear,
+  standing,
+} from './steel';
+import type { To } from './steel';
 export { createRaid } from '../boss/jarl/raid';
 export { lasers } from '../jarl/blades';
 
 /** The den's fires (landfall/smoke.ts plumes()' form), drawn only: they stand on the fence, where nobody goes. */
 export const flames = (): number[][] => [
   ...FIRES.map(([x, z, up, ...rest]) => [x, walked(x, z) + up, z, ...rest]),
-  ...GREAT.flames.map(([dx, dz, up, ...rest]) => [
+  ...REACTOR.flames.map(([dx, dz, up, ...rest]) => [
     PYRE.x + dx,
     walked(PYRE.x, PYRE.z) + up,
     PYRE.z + dz,
@@ -43,124 +60,106 @@ export const flames = (): number[][] => [
   ]),
 ];
 
-/** The great fire: a ring of stones, trunks leant together over the embers, burnt from their heads down. */
-const pyre = (out: number[]) => {
-  const { x, z, r } = PYRE;
-  const g = walked(x, z);
-  for (let i = 0; i < GREAT.stones; i++) {
-    const h = (k: number) => hash(i, k, 337);
-    const a = (2 * Math.PI * (i + 0.3 * h(0))) / GREAT.stones;
-    const d = r - 0.5;
-    const size = 0.52 + 0.2 * h(1);
-    rock(out, walked, [x + d * Math.cos(a), z + d * Math.sin(a), size, size * 1.5, 400 + i], 2);
-  }
-  for (let i = 0; i < GREAT.trunks; i++) {
-    const h = (k: number) => hash(i, k, 341);
-    const a = (2 * Math.PI * (i + 0.5 * h(0))) / GREAT.trunks;
-    const [c, s] = [Math.cos(a), Math.sin(a)];
-    const d = GREAT.lean * (0.85 + 0.3 * h(1));
-    const foot = [x + d * c, g + 0.1, z + d * s];
-    const head = [x - 0.35 * c, g + GREAT.high * (0.85 + 0.3 * h(2)), z - 0.35 * s];
-    const knee = foot.map((v, k) => v + 0.38 * (head[k] - v));
-    trunk(foot, knee, 0.19, 0.175, bark(0.5), { n: 7, s: 120 + i, k: [0.9, 0.35] });
-    trunk(knee, head, 0.175, 0.12, CHAR, { n: 7, tip: 0.2, end: CHAR, s: 120 + i, k: [1, 0.8] });
-  }
-  const ember = ink(EMBER, 1, -2);
-  for (let i = 0; i < 26; i++) {
-    const h = (k: number) => hash(i, k, 343);
-    const [a, d] = [2 * Math.PI * h(0), 1.75 * Math.sqrt(h(1))];
-    const [ex, ez, w] = [x + d * Math.cos(a), z + d * Math.sin(a), 0.1 + 0.16 * h(2)];
-    const y = g + 0.16 + 0.1 * h(3);
-    face(
-      [0, 1, 2, 3, 4].map(k => {
-        const t = a + (2 * Math.PI * k) / 5;
-        return [ex + w * Math.cos(t), y + 0.05 * hash(k, i, 345), ez + w * Math.sin(t)];
-      }),
-      ember,
-      [ex, y - 9, ez],
-      0.55 + 0.6 * h(4),
-    );
-  }
-};
-
-/** Skulls heaped at a foot: the lower ones half in the sand, one or two on them. */
-const heaps = () =>
-  HEAPS.forEach(([x, z, n], k) => {
-    for (let i = 0; i < n; i++) {
-      const h = (j: number) => hash(i, k * 16 + j, 347);
-      const on = i >= n - 1;
-      const a = 2.4 * i + h(0);
-      const d = on ? 0.05 : 0.22 + 0.32 * h(1);
-      const [px, pz] = [x + d * Math.cos(a), z + d * Math.sin(a)];
-      const at = [px, walked(px, pz) + (on ? 0.2 : -0.05), pz];
-      const yaw = Math.atan2(-(61 - x), -(36 - z)) + 1.6 * (h(2) - 0.5);
-      if (i === 0) {
-        beast(at, yaw, 0.1, 0.62, 0.3 * (h(3) - 0.5));
-      } else {
-        man(at, yaw, 0.35 * (h(4) - 0.4), 1.15 + 0.3 * h(5), 0.9 * (h(3) - 0.5));
-      }
-    }
-  });
-
-/** Where the strewn bones lie: off the ring, and off the spot where he stands. */
+/** Where the strewn scrap lies: off the ring, and off the spot where he stands. */
 export const strewn = (): { i: number; x: number; z: number }[] =>
   Array.from({ length: LITTER.n }, (_, i) => {
     const [a, d] = [2.4 * i, LITTER.from + LITTER.over * hash(i, 0, 351)];
     return { i, x: 61 + d * Math.cos(a), z: 36 + d * Math.sin(a) };
   }).filter(({ x, z }) => Math.hypot(x - JARL_AT[0], z - JARL_AT[1]) >= LITTER.clear);
 
-/** Bones half in the sand, off the ring: a long bone each, a skull now and then, ribs. */
+/** Scrap half in the sand, off the ring: a nut, a bent plate, a spent cell. */
 const litter = () => {
   for (const { i, x, z } of strewn()) {
     const h = (k: number) => hash(i, k, 351);
-    const y = walked(x, z);
-    const t = 6.3 * h(1);
-    const [c, s] = [Math.cos(t), Math.sin(t)];
-    if (i % 6 === 0) {
-      man([x, y - 0.04, z], t, 0.5 * (h(2) - 0.3), 1.2, 1.2 * (h(3) - 0.5));
-    } else if (i % 6 === 3) {
-      // Three ribs, bent out of the sand.
-      for (let k = 0; k < 3; k++) {
-        const [px, pz] = [x + 0.16 * k * c, z + 0.16 * k * s];
-        const tall = 0.2 - 0.04 * k;
-        const knee = [px - 0.05 * s, y + tall, pz + 0.05 * c];
-        trunk([px - 0.16 * s, y - 0.05, pz + 0.16 * c], knee, 0.024, 0.021, IVORY, { n: 5 });
-        trunk(knee, [px + 0.12 * s, y + tall + 0.05, pz - 0.12 * c], 0.021, 0.01, IVORY, { n: 5 });
-      }
+    const to = standing(x, z, 6.3 * h(1));
+    // Lying: the frame's z up.
+    const down: To = ([u, v, w]) => to([u, w + 0.25 * v * (h(2) - 0.3), v]);
+    if (i % 3 === 0) {
+      bolt(down, [0, 0], -0.005, 0.1 + 0.05 * h(3));
+    } else if (i % 3 === 1) {
+      const [a, b] = [0.16 + 0.16 * h(3), 0.1 + 0.12 * h(4)];
+      plate(
+        down,
+        [
+          [-a, -b],
+          [a * 0.8, -b * 0.9],
+          [a, b * 0.3],
+          [0.2 * a, b],
+          [-a * 0.9, b * 0.6],
+        ],
+        { z: -0.05, deep: 0.085, cut: 0.02, m: plating(0.45 + 0.3 * h(5)) },
+      );
     } else {
-      const l = 0.16 + 0.12 * h(2);
-      const [p, q] = [-1, 1].map(e => [x + e * l * c, y + 0.015 + 0.02 * e * h(3), z + e * l * s]);
-      trunk(p, q, 0.028, 0.024, IVORY, { n: 5 });
-      for (const [e, o] of [
-        [p, -1],
-        [q, 1],
-      ] as const) {
-        trunk(e, [e[0] + 0.05 * o * c, e[1], e[2] + 0.05 * o * s], 0.045, 0.038, IVORY, { n: 6 });
+      const l = 0.12 + 0.08 * h(3);
+      rod(to([-l, 0.035, 0]), to([l, 0.045, 0]), 0.1, STEEL, 8);
+      rod(to([-0.3 * l, 0.038, 0]), to([0.3 * l, 0.042, 0]), 0.11, DARK, 8);
+    }
+  }
+};
+
+/** The duel's ring: segments of steel flush in the sand, a thread of dim light in some. */
+const ring = () => {
+  const { r, n, share, wide, lamp: each, glow } = RING;
+  for (let i = 0; i < n; i++) {
+    const a = (2 * Math.PI * i) / n;
+    const [x, z] = [61 + r * Math.sin(a), 36 + r * Math.cos(a)];
+    const half = (Math.PI * r * share) / n;
+    const to = standing(x, z, a + Math.PI + 0.05 * (hash(i, 1, 349) - 0.5));
+    const down: To = ([u, v, w]) => to([u, w, v]);
+    plate(down, cutRect(-half, -wide / 2, half, wide / 2, 0.07), { z: -0.2, deep: 0.235 });
+    if (i % each === 0) {
+      const l = half * 0.6;
+      flat(down, rect(-l - 0.05, -0.04, l + 0.05, 0.04), 0.037, DARK);
+      for (const e of [-0.5, 0.5]) {
+        const c = e * l;
+        flat(down, rect(c - 0.3 * l, -0.013, c + 0.3 * l, 0.013), 0.041, ink([...glow], 1, -2));
       }
     }
   }
 };
+
+/** The skulls left: each on a plate clamped to its boulder, a lamp under it. */
+const trophies = () =>
+  TROPHIES.forEach(([at, yaw, k]) => {
+    const to = facing(at, [-Math.sin(yaw), 0, -Math.cos(yaw)]);
+    plate(
+      to,
+      [
+        [-0.5, -0.6],
+        [0.5, -0.6],
+        [0.85, 0.2],
+        [0.6, 1],
+        [-0.6, 1],
+        [-0.85, 0.2],
+      ],
+      { z: -1.7, deep: 1.52, cut: 0.06, m: plating(WALL.light) },
+    );
+    for (const e of [-1, 1]) {
+      bolt(to, [e * 0.55, 0.75], -0.18, 0.07);
+      bolt(to, [e * 0.42, -0.42], -0.18, 0.07);
+    }
+    lamp(to, [-0.25, -0.4], [0.25, -0.4], -0.174, 0.06);
+    beast(at, yaw, -0.2, k);
+  });
 
 /** The banners on their masts behind the north fence, and the gate's: the Krigare's, whoever holds the match's other base. */
 const banners = (out: number[]) => {
   const role = ROLE.HUNTER;
   for (const x of BANNERS.x) {
     const { z, top, width, height, reach } = BANNERS;
-    const g = walked(x, z);
-    trunk([x, g - 0.4, z - 0.15], [x, top + 0.9, z - 0.15], 0.15, 0.11, bark(0.6), {
-      n: 8,
-      tip: 0.4,
-      s: 140 + x,
+    // The mast: a beam of steel, its yard, a spear's head over it.
+    const to = facing([x, walked(x, z), z - 0.15], [0, 0, 1]);
+    const h = top - walked(x, z);
+    plate(to, rect(-0.15, -0.4, 0.15, h + 0.8), { z: -0.15, deep: 0.26, back: true });
+    plate(to, cutRect(-width / 2 - 0.35, h + 0.02, width / 2 + 0.35, h + 0.2, 0.05), {
+      z: -0.05,
+      deep: 0.2,
+      back: true,
     });
-    trunk(
-      [x - width / 2 - 0.35, top + 0.12, z - 0.02],
-      [x + width / 2 + 0.35, top + 0.06, z - 0.02],
-      0.08,
-      0.07,
-      bark(0.8),
-      { n: 6, s: 150 },
-    );
-    beast([x, top + 1.05, z - 0.15], Math.PI, -0.1, 0.7);
+    spear(to, 0, h + 0.75, 1, 0.22, 0);
+    for (const e of [-1, 1]) {
+      lamp(to, [e * 0.9, h + 0.11], [e * 1.3, h + 0.11], 0.155, 0.06);
+    }
     banner(out, {
       role,
       cloth: CLOTH,
@@ -195,23 +194,15 @@ export const den = (): number[] => {
   setO(out);
   setGy(walked);
   fence();
-  pyre(out);
+  gate();
+  reactor();
   [...CORNERS, ...BOULDERS].forEach(b => rock(out, walked, [...b], 5));
-  totems();
+  pylons();
   bulwarks();
   litter();
-  heaps();
-  TROPHIES.forEach(([at, yaw, k]) => beast(at, yaw, -0.2, k));
+  trophies();
   banners(out);
-  // The duel's ring: stones sunk to their tops in the sand.
-  for (let i = 0; i < RING.n; i++) {
-    const h = (k: number) => hash(i, k, 349);
-    const a = (2 * Math.PI * (i + 0.3 * h(0))) / RING.n;
-    const r = RING.r + 0.35 * (h(1) - 0.5);
-    const size = RING.size * (0.75 + 0.5 * h(2));
-    const at = [61 + r * Math.cos(a), 36 + r * Math.sin(a), size, 0.4];
-    rock(out, walked, [...at, 420 + i, -0.33], 1);
-  }
+  ring();
   // The great helm on its outcrop.
   const [hx, hz, R, H, seed] = HELM.rock;
   rock(out, walked, [...HELM.rock], 4);

@@ -1,4 +1,5 @@
-import { KIND, EYE as EYE_AT, MOUTH_X, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
+import { lipRow, onJaw } from '../lips';
+import { KIND, EYE as EYE_AT, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
 import {
   FLESH,
   HAIR,
@@ -7,12 +8,12 @@ import {
   CROWN,
   fem,
   NECK,
-  jaw,
+  jawed,
+  step,
   section,
   nape,
   hairline,
   bell,
-  step,
   face,
   tint,
   sgn,
@@ -20,6 +21,7 @@ import {
 } from '../head';
 import { TRUNK } from '../lofts';
 import { put } from './context';
+import { sex } from '../traits';
 import { ears } from './ears';
 import { eyes, marks } from './face';
 import { tri } from './patch';
@@ -50,6 +52,7 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
    * rows) frames the lids the same wherever the rows under it fell.
    */
   const lap = tier > 1 ? 0.003 : 0.007;
+  const { throat } = sex(fem);
   const KEYS = fine
     ? [
         // Close, the lips' inner edges nearer the line (±0.6 mm), dark as the mouth opens: the inside of the lips.
@@ -97,7 +100,8 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         // The rows about the mouth bend with the line between the lips, down to its corners.
         const x0 = section(yr)[0] * sgn(sn, 2.1);
         const y = fine
-          ? yr -
+          ? yr +
+            (tier > 1 ? lipRow(Math.abs(x0), yr - MOUTH_Y) * Math.max(cs, 0) : 0) -
             (lipLine(0) - lipLine(Math.min(Math.abs(x0), 0.03))) *
               bell(yr - MOUTH_Y, 0.014) *
               Math.max(cs, 0)
@@ -109,14 +113,12 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         const n = [x / rx ** 2, z / rz ** 2];
         const aq = Math.acos(cs);
         const k = face(x, y, aq, fine) / Math.hypot(n[0], n[1]);
-        const [line, soft] = jaw(aq);
-        // Under the chin the blend runs mostly down the throat: the chin's bottom rounds off and
-        // the line under it slopes to the neck, not a shelf over it.
-        const f = clamp(1.2 - aq);
-        const w = step(line - soft * (1 + 1.6 * f), line + soft * (1 - 0.2 * f), y);
-        // The neck narrows a little up to the jaw, so the jaw's angle stands out of it; hers more.
+        const { w } = jawed(aq, y);
+        // The neck narrows a little up to the jaw, so the jaw stands out of it; hers more.
         const nk =
-          1 - (0.06 + 0.06 * fem) * clamp((y - NECK_Y) / 0.02) * clamp(0.5 + 0.4 * fem + cs);
+          1 -
+          (throat[0] * clamp((y - NECK_Y) / 0.02) + throat[1] * step(NECK_Y, NECK_Y + 0.05, y)) *
+            clamp(0.5 + 0.4 * fem + cs);
         // Behind, the neck thickens up into the back of the head, one line with it in profile,
         // the jaw the only line (the user, 2026-11-14, on a photo); not wider: the jaw stands out.
         const [nx, nz] = [
@@ -145,10 +147,7 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
             ? 0.22 *
               // The skin under the chin goes down with it, to nothing down the throat.
               Math.max(w, clamp((y - NECK_Y - 0.008) / 0.02) * clamp(1.4 - aq)) *
-              clamp(
-                (lipLine(ax) - 0.0003 - 0.5 * Math.max(ax - 0.019, 0) - y) /
-                  (0.0003 + 0.25 * Math.max(ax - 0.014, 0) + 0.45 * Math.max(ax - MOUTH_X, 0)),
-              )
+              onJaw(ax, y - lipLine(ax))
             : 0,
           col[1] == HAIR ? col[2] : 0,
           clamp((y - hairline(aq)) / 0.03),

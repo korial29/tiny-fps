@@ -11,7 +11,8 @@ import { BUST, bindOf, body } from '../skin/pose';
 import { createRunner, femme } from './runner';
 import { stance } from './stance';
 import { HEAD_SCALE } from '../hair/constants';
-import { CH, lookOf } from '../face/features';
+import { CH, KIND, lookOf } from '../face/features';
+import { THROAT } from '../skin/data/head';
 import { FEMALE } from '../skin/traits';
 import { FRAMES, HAIR, HAIR_D, LIP, PALETTE, SHEEN } from '../face/constants';
 import { sprite } from '../face/sprite';
@@ -90,7 +91,9 @@ describe('her skin', () => {
     for (const lod of [0, 1, 2, 3]) {
       const [a, b] = [body(lod), body(lod, F)];
       expect(b.t).toEqual(a.t);
-      expect(b.j).toEqual(a.j);
+      // On the same joints but at the jaw and the neck, where each hangs by its own jaw's line (skin/shape/neck.ts).
+      const own = (i: number) => a.g[i >> 1] == KIND.HEAD || a.v[(i >> 1) * 6 + 1] > THROAT.foot;
+      expect(b.j.filter((_, i) => !own(i))).toEqual(a.j.filter((_, i) => !own(i)));
       expect(b.w.length).toBe(a.w.length);
       expect(b.v).not.toEqual(a.v);
       // The man's proportions under hers, for the armour's regions: her own face on them.
@@ -153,7 +156,8 @@ describe('her skin', () => {
       }
       return w;
     };
-    expect(jaw(b)).toBeLessThan(jaw(body(3)) * 0.9);
+    // His is narrower since 2027-01-01 (MALE.taper): hers was under nine tenths of it.
+    expect(jaw(b)).toBeLessThan(jaw(body(3)) * 0.93);
   });
 });
 

@@ -52,6 +52,39 @@ for (const hair of [0, 1, 2, 3]) {
   cams[`cutfar${hair}`] = { orbit: { ...HEAD.orbit, away: 14, fov: 3.5 }, rank: 1, hair };
   cams[`cuthead${hair}`] = { ...HEAD, rank: 2, hair };
 }
+// The jaw and the neck close, a head turned by the pins lookl, lookr, looklup... (demo/shots-pins.ts, 2027-01-01): from
+// ahead and from his left, the man bald, the woman, the man helmeted, and the ninja in his mask.
+const JAW = { away: 1.3, fov: 20, eye: 1.5, at: 1.58 };
+for (const [name, deg] of [
+  ['jaw', 10],
+  ['jawside', 65],
+  // Straight ahead and a pure profile, the head unturned (pin ahead).
+  ['jawfront', 0],
+  ['jawprofile', 90],
+]) {
+  const orbit = { orbit: { ...JAW, deg } };
+  cams[`${name}1`] = { ...orbit, rank: 1, hair: 0 };
+  cams[`f${name}1`] = { ...orbit, rank: 1, as: WOMAN };
+  cams[`${name}2`] = { ...orbit, rank: 2 };
+  cams[`n${name}1`] = { ...orbit, rank: 1, as: { role: 'ninja', body: 0 } };
+}
+// The mouth close (2027-01-01: the lips), the pin ahead: a light man, a dark one and the woman, from ahead and three
+// quarters; `mouthfar` the light man's from 4 m, a player's distance.
+const MOUTH = { away: 1.1, fov: 5 };
+for (const [n, more] of [
+  ['light', { tone: 0, hair: 0 }],
+  ['dark', { tone: 5, hair: 0 }],
+  ['her', { as: WOMAN }],
+]) {
+  const [eye, at] = n == 'her' ? [1.52, 1.495] : [1.55, 1.53];
+  cams[`mouth-${n}`] = { orbit: { ...MOUTH, eye, at, deg: 0 }, rank: 1, ...more };
+  cams[`mouthside-${n}`] = { orbit: { ...MOUTH, eye, at, deg: 40 }, rank: 1, ...more };
+  cams[`mouthfar-${n}`] = {
+    orbit: { ...MOUTH, eye, at, away: 4, deg: 15, fov: 7 },
+    rank: 1,
+    ...more,
+  };
+}
 cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 // Her fists' wrists close, in the uniform and in armour, as model.mjs's wristr (2026-12-30).

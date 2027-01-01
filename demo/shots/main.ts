@@ -95,8 +95,8 @@ const shots = {
         : ROLES[cam.as.role],
       cam.as?.body ?? cfg.body ?? 0,
     ];
-    const cut = st.hair !== cam.hair;
-    st.hair = cam.hair;
+    const cut = st.hair !== cam.hair || st.tone !== cam.tone;
+    [st.hair, st.tone] = [cam.hair, cam.tone];
     if (as !== st.role || his !== st.body) {
       [st.role, st.body, st.rank, st.bare] = [as, his, cam.rank, cam.bare];
       if (st.role === ROLE.HUNTER) {

@@ -100,9 +100,9 @@ export const WAIST_H = 0.05;
 /** A vertex weighed this much to an arm is the arm's: her volumes leave it. */
 export const ARMED = 0.5;
 /** The inside of an open mouth. */
-export const MOUTH = [0.09, 0.03, 0.03];
-/** How the open mouth's inside of the lips is lighter than MOUTH. */
-export const INSIDE_LIPS = 1.5;
+export const MOUTH = [0.02, 0.006, 0.006];
+/** The open lips' inner edges, as a share of the lips' colour: the rim rolls into the dark, no outline. */
+export const INSIDE_LIPS = 0.22;
 /** How much each of the jaw's, the grit's and the bite's channels opens the mouth. */
 export const OPEN_JAW = 4;
 export const OPEN_GRIT = 3;

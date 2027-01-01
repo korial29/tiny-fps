@@ -33,6 +33,7 @@ import {
   clamp,
 } from './head';
 import { LOFTS_ROUND, SWING_L, SWING_R } from './lofts';
+import { hung } from './shape/neck';
 import { soft } from './shape/relax';
 import { graft } from '../xeno/graft';
 import { TUBE_BLUE } from '../xeno/data/common';
@@ -225,7 +226,8 @@ function* generate(
   }
   // On its skeleton (skeletonOf()): the xeno's its own, whatever its build.
   const k = skeletonOf(build, xeno);
-  return k ? yield* retarget(n.value, k) : n.value;
+  const s = k ? yield* retarget(n.value, k) : n.value;
+  return xeno ? s : hung(s, +(build == BUILD.FEMALE));
 }
 
 export const skins: Skin[] = [];
@@ -403,7 +405,7 @@ export const mouthed = (colors: number[][], face?: ArrayLike<number>) => {
   );
   if (open) {
     pal[LINE] = colors[LINE].map((c, i) => c + (MOUTH[i] - c) * open);
-    pal[INNER] = colors[INNER].map((c, i) => c + (MOUTH[i] * INSIDE_LIPS - c) * open);
+    pal[INNER] = colors[INNER].map(c => c * (1 - (1 - INSIDE_LIPS) * open));
   }
   return pal;
 };

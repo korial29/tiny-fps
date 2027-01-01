@@ -1,6 +1,9 @@
 import { JOINT as J } from '../../rig';
-import { KIND, EYE as EYE_AT, lipLine } from '../../face/features';
+import { KIND, EYE as EYE_AT, MOUTH_X, lipLine } from '../../face/features';
 import { NECK_Y, fem, jaw, bell, step, clamp } from '../head';
+import { sex } from '../traits';
+import { lipPaint } from '../lips';
+import { LIP_SHADE } from '../data/lips';
 import { lines } from './lines';
 import type { Slices } from '../../shape/slices';
 import type { Shape } from './types';
@@ -61,6 +64,7 @@ export function* shade(s: Shape): Slices<Float32Array> {
   yield;
   // The face's own shadows, which no light of the game is fine enough to cast: the sockets, under
   // the nose, under the lower lip, under the jaw; the upper lids' under the brow.
+  const [dark, under, over] = sex(fem).underJaw;
   for (let i = 0; i < w.length; i++) {
     const [x, y, z] = v.slice(i * 6, i * 6 + 3);
     const ax = Math.abs(x);
@@ -76,8 +80,11 @@ export function* shade(s: Shape): Slices<Float32Array> {
         eye -
         0.16 * bell(x, 0.013) * bell(y - 1.6475, 0.0045) -
         0.1 * bell(x, 0.015) * bell(y - lipLine(ax) + 0.0135, 0.004) -
-        (tier > 1 ? 0.26 : 0.1) *
-          (1 - step(-0.012, 0.008, y - jaw(aq)[0])) *
+        // The upper lip, which faces down, and the corners, set in.
+        LIP_SHADE[0] * lipPaint(ax, y - lipLine(ax), sex(fem)) * +(y > lipLine(ax)) -
+        LIP_SHADE[1] * bell(ax - MOUTH_X - 0.002, 0.006) * bell(y - lipLine(ax) + 0.0006, 0.0024) -
+        (tier > 1 ? dark : 0.1) *
+          (1 - step(under, over, y - jaw(aq)[0])) *
           clamp((y - NECK_Y) / 0.02) *
           // Under the jaw's front, to nothing up its back edge (which rises steeply across the
           // columns: they stepped it) and none behind it, where the head goes on into the neck.

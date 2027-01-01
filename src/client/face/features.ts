@@ -106,6 +106,8 @@ const LIFT = 0.0011;
 export const [MOUTH_Y, MOUTH_K, MOUTH_X] = [1.627, 0.25, 0.0245];
 /** How far back the line between the lips goes as the mouth opens (JAW, GRIT at full): behind the teeth. */
 export const POCKET = 0.02;
+/** How much further the jaw takes it: a shallow pocket was a lit ramp from the lower lip up to the teeth (2027-01-01). */
+const JAW_POCKET = 1.8;
 /** Where the teeth grip the cigar (cigar.ts), metres across to his right of the mouth's middle, and its radius there. */
 export const [BITE_X, BITE_R] = [0.013, 0.0042];
 /** The line between the lips at `ax` across. */
@@ -276,7 +278,7 @@ export const shift = (
   const lip = Math.abs(y - lipLine(ax));
   const pit =
     kind == KIND.HEAD && lip < 0.0008
-      ? (lip < 0.0003 ? 1 : 0.25) * Math.max(1 - (ax / (MOUTH_X - 0.0015)) ** 2, 0) * front
+      ? (lip < 0.0003 ? 1 : 0.25) * Math.max(1 - (ax / (MOUTH_X - 0.0015)) ** 2, 0) ** 1.5 * front
       : 0;
   const inner = bell(ax - 0.012, 0.012);
   const c = corner(ax, y) * front;
@@ -294,7 +296,7 @@ export const shift = (
       return [0, (0.0046 * inner - 0.0018 * bell(ax - 0.046, 0.012)) * b, 0];
     case CH.JAW:
       return (kind == KIND.HEAD || kind == KIND.TEETH) && (uv![0] || pit)
-        ? [0, uv![0] * z, -uv![0] * (y - 1.665) + POCKET * pit]
+        ? [0, uv![0] * z, -uv![0] * (y - 1.665) + JAW_POCKET * POCKET * pit]
         : undefined;
     case CH.SMILE: {
       const k = Math.exp(-(((ax - 0.043) / 0.017) ** 2) - ((y - 1.647) / 0.014) ** 2) * front;
@@ -313,7 +315,8 @@ export const shift = (
     case CH.GRIT: {
       // The lips off the teeth: the upper one up, the lower one down, the line between them left.
       const dy = y - lipLine(ax);
-      const band = (1 - step(0.02, 0.027, ax)) * front;
+      // Less and less to the corners, which stay shut: parted there, the cheek folded into a lit nick (2027-01-01).
+      const band = (1 - step(0.012, 0.025, ax)) * front;
       return [
         sd * 0.003 * c,
         band *

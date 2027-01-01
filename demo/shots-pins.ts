@@ -2,7 +2,7 @@
 // for a picture traced by scripts/art/, not a move of the game. Each joint named is given its own
 // rotation from its rest (rig.ts), turns about its parent's axes applied left to right; the joints
 // not named keep the gait's.
-import { IDENTITY, JOINT as J, axis, mul } from '../src/client/rig';
+import { IDENTITY, JOINT as J, axis, mul, slerp } from '../src/client/rig';
 import type { Pose, Quat } from '../src/client/rig';
 
 type Turn = ['x' | 'y' | 'z', number];
@@ -138,6 +138,29 @@ Object.assign(PINS, {
   fist2: fist(26, 94, 56),
   fist3: fist(22, 78, 82),
   bearer: fist(28, 92, 84),
+});
+
+// A head turned on a still bust (2027-01-01: the jaw and the neck under a twist): 60 degrees to his left
+// (`l`) or right (`r`), then looking up, down or tilted over, the neck taking 0.44 of it as the
+// landing's leader's does (assault/leader/pose.ts).
+const look = (yaw: number, up = 0, tilt = 0): Partial<Record<number, Quat>> => {
+  const q = turns(['z', tilt], ['x', up], ['y', yaw]);
+  const neck = slerp(turns(), q, 0.44);
+  return {
+    ...Object.fromEntries(UPRIGHT.map(j => [j, turns()])),
+    [J.NECK]: neck,
+    [J.HEAD]: mul([-neck[0], -neck[1], -neck[2], neck[3]], q),
+  };
+};
+Object.assign(PINS, {
+  ahead: look(0),
+  lookl: look(60),
+  lookr: look(-60),
+  looklup: look(60, 25),
+  lookldown: look(60, -25),
+  lookltilt: look(60, 0, 15),
+  lookrup: look(-60, 25),
+  lookrdown: look(-60, -25),
 });
 
 /** The pin named `name`: the pose with its joints' rotations replaced. */

@@ -33,6 +33,7 @@ import { arms } from '../weapons/kit';
 import { isChief } from '../guards/state';
 import { printsFeet } from '../survival/crawler/kin';
 import { brood, landed } from '../survival/kit';
+import { dyedGold } from '../uprising/gold/gold';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -282,7 +283,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         );
         horde?.wears(p, s, runners.get(p.id)!, pieces);
         spans.push(p.id, start, v.length, firstPiece, pieces.length);
-        const gold = S.gilded.has(p.id);
+        const gold = S.gilded.has(p.id) && !dyedGold(r.look);
         if (flash || p.fury || gold) {
           // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of
           // a xeno, who wears none, else nothing of it would show it. A Hunter's bands of

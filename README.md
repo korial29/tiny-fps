@@ -118,14 +118,14 @@ PORT=8787 npx tiny-fps-server
 
 Environment variables set the defaults of every new room:
 
-| Variable     | Values                                                             | Default                         |
-| ------------ | ------------------------------------------------------------------ | ------------------------------- |
-| `PORT`       | The port to listen on.                                             | `8787`                          |
-| `MAP`        | `highline`, `tranquility`, `landfall` or `seraphfall`.             | `highline`                      |
-| `MODE`       | A mode's key, such as `ctf`, `survival` or `deathmatch`.           | `ctf`, or `assault` on Landfall |
-| `BOTS`       | Fills the room with bots up to this many players.                  | none                            |
-| `BOT_SKILL`  | How well the bots aim, react and dodge, 0 (novice) to 7 (godlike). | `4`                             |
-| `ROOM_QUERY` | `0` ignores the settings in the creator's URL.                     | on                              |
+| Variable     | Values                                                                                                        | Default                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `PORT`       | The port to listen on.                                                                                        | `8787`                          |
+| `MAP`        | `highline`, `tranquility`, `landfall`, `seraphfall`, or `revolt` (deathmatch, survival and capture the flag). | `highline`                      |
+| `MODE`       | A mode's key, such as `ctf`, `survival` or `deathmatch`.                                                      | `ctf`, or `assault` on Landfall |
+| `BOTS`       | Fills the room with bots up to this many players.                                                             | none                            |
+| `BOT_SKILL`  | How well the bots aim, react and dodge, 0 (novice) to 7 (godlike).                                            | `4`                             |
+| `ROOM_QUERY` | `0` ignores the settings in the creator's URL.                                                                | on                              |
 
 The player who creates a room can override them in the URL:
 
@@ -179,25 +179,25 @@ The canvas fills its container, at any size and ratio. Give the container a size
 
 Mounts the game and joins. Returns `{ on, players, you, frags, result, nemesis, stars, setRole, destroy }`.
 
-| Option     | Type         | Description                                                                                                                                                                                                      |
-| ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`     | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).                                                                                                                     |
-| `url`      | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                 |
-| `socket`   | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                           |
-| `map`      | `string`     | The map's key (`'highline'`, the default, `'tranquility'`, `'landfall'` or `'seraphfall'`), built until the roster names the one the room plays (the roster's wins).                                             |
-| `mode`     | `GameMode`   | `'ctf'` (the default), `'survival'`, `'deathmatch'`, `'zone'`, `'assassination'`, `'escort'`, `'boss'` or `'assault'`, until the roster names the room's (the roster's wins).                                    |
-| `body`     | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                 |
-| `role`     | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default. |
-| `cast`     | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                          |
-| `seed`     | `number`     | The seed of a generated variant of the map (`Rules.seed`), until the roster names the room's (the roster's wins).                                                                                                |
-| `def`      | `WorldDef`   | A definition played in place of the map's own, for that key alone and without a seed. The host's room must play the same one (`new Room(rules, def)`, `localSocket(room, rules, def)`).                          |
-| `lockRole` | `boolean`    | With `role`: the class is final. The character screen offers its tile alone and the pause menu no other class.                                                                                                   |
-| `ranked`   | `boolean`    | Plays the conquest's progression (`Rules.ranked`): rank panel on the character screen, the rank's kit and armour, no racks, the XP bar. The roster's word wins.                                                  |
-| `perks`    | `Perk[]`     | The conquest's region bonuses held (`'highline'`, `'landfall'`, `'tranquility'`, `'seraphfall'`), sent in the join: only a ranked room plays them.                                                               |
-| `xpBonus`  | `number`     | A fraction added to a won match's XP (the conquest's win streak).                                                                                                                                                |
-| `quitNote` | `string`     | A line under the pause menu's Quit, to warn of what it costs.                                                                                                                                                    |
-| `pacing`   | `boolean`    | `false`: every animation frame draws, whatever the display's refresh (for measures). On by default.                                                                                                              |
-| `voices`   | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded.                                                                                                             |
+| Option     | Type         | Description                                                                                                                                                                                                                    |
+| ---------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`     | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).                                                                                                                                   |
+| `url`      | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                               |
+| `socket`   | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                                         |
+| `map`      | `string`     | The map's key (`'highline'`, the default, `'tranquility'`, `'landfall'`, `'seraphfall'`, or `'revolt'` in deathmatch, survival and capture the flag), built until the roster names the one the room plays (the roster's wins). |
+| `mode`     | `GameMode`   | `'ctf'` (the default), `'survival'`, `'deathmatch'`, `'zone'`, `'assassination'`, `'escort'`, `'boss'` or `'assault'`, until the roster names the room's (the roster's wins).                                                  |
+| `body`     | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                               |
+| `role`     | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default.               |
+| `cast`     | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                                        |
+| `seed`     | `number`     | The seed of a generated variant of the map (`Rules.seed`), until the roster names the room's (the roster's wins).                                                                                                              |
+| `def`      | `WorldDef`   | A definition played in place of the map's own, for that key alone and without a seed. The host's room must play the same one (`new Room(rules, def)`, `localSocket(room, rules, def)`).                                        |
+| `lockRole` | `boolean`    | With `role`: the class is final. The character screen offers its tile alone and the pause menu no other class.                                                                                                                 |
+| `ranked`   | `boolean`    | Plays the conquest's progression (`Rules.ranked`): rank panel on the character screen, the rank's kit and armour, no racks, the XP bar. The roster's word wins.                                                                |
+| `perks`    | `Perk[]`     | The conquest's region bonuses held (`'highline'`, `'landfall'`, `'tranquility'`, `'seraphfall'`), sent in the join: only a ranked room plays them.                                                                             |
+| `xpBonus`  | `number`     | A fraction added to a won match's XP (the conquest's win streak).                                                                                                                                                              |
+| `quitNote` | `string`     | A line under the pause menu's Quit, to warn of what it costs.                                                                                                                                                                  |
+| `pacing`   | `boolean`    | `false`: every animation frame draws, whatever the display's refresh (for measures). On by default.                                                                                                                            |
+| `voices`   | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded.                                                                                                                           |
 
 The player can still change the class in the game, on the title screen or, with `cast`, on the character screen (with the body, the skin and the haircut).
 
@@ -360,7 +360,7 @@ The subset of `WebSocket` the client uses: `binaryType`, `onopen`, `onclose`, `o
 | `maxPlayers`    | `16`         | Players in a room; the next ones are told the room is full.                                                                                           |
 | `scoreLimit`    | `3`          | Captures that end a match at once; in deathmatch one player's frags (default 20).                                                                     |
 | `timeLimit`     | `480`        | Seconds a match lasts. The team with more captures wins, a level score is a draw (deathmatch: the most frags, a tie at the top is a draw; 480 s too). |
-| `map`           | `'highline'` | The map's key: `highline`, `tranquility`, `landfall` or `seraphfall`.                                                                                 |
+| `map`           | `'highline'` | The map's key: `highline`, `tranquility`, `landfall`, `seraphfall`, or `revolt` (deathmatch, survival, capture the flag).                             |
 | `lockMap`       | `false`      | The room plays `map` for its whole life: the host's picks are ignored.                                                                                |
 | `mode`          | `'ctf'`      | `'ctf'`, `'survival'`, `'deathmatch'`, `'zone'`, `'assassination'`, `'escort'`, `'boss'` or `'assault'` (see below).                                  |     |
 | `bots`          | none         | Fills the room with bots up to this many players while a person is in it.                                                                             |

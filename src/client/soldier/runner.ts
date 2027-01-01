@@ -37,7 +37,11 @@ export { LENGTHS, SEATED, AIMING, HURT, GRIN, MAD, WATCH } from './data/runner';
 
 /** Whether two looks draw the same runner. */
 export const same = (a?: Look, b?: Look) =>
-  a?.tone === b?.tone && a?.hair === b?.hair && a?.role === b?.role && a?.bare === b?.bare;
+  a?.tone === b?.tone &&
+  a?.hair === b?.hair &&
+  a?.role === b?.role &&
+  a?.bare === b?.bare &&
+  a?.gold === b?.gold;
 
 /**
  * The seat of a player who rides: the rover whose `driver` or `rider` he is. Nothing for one on

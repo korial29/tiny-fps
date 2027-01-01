@@ -317,18 +317,19 @@ export const LOOK_TRIES = 16;
  * The modes a match may draw by its situation (the user, 2026-12-18; step 3 of the zone): a neutral
  * attack deathmatch or zone, a rival's counter-attack capture the flag or zone. Other matches have
  * one mode: a capital's attack stays capture the flag, with its champion, a raid survival, an
- * uprising deathmatch. Step 3 of assassination (the user, 2026-12-18): a rival's attack on a land
+ * uprising deathmatch until 2027-01-01. Step 3 of assassination (the user, 2026-12-18): a rival's attack on a land
  * that is not its capital draws capture the flag or assassination. The assassination is a night
  * infiltration (the user, 2026-12-28, docs/INFILTRATION.md): the player goes alone into the officer's
  * fort and kills him once, 3 lives and 8 minutes, against 11 of the territory's holder, with no
  * champion and no nemesis; not on NO_INFILTRATION's lands. The draw is seeded and never gives the
  * mode of the conquest's previous match when the pool has another (Conquest.lastMode).
  * Step 3 of escort (the user, 2026-12-18; details by the main session on his delegation,
- * 2026-12-19): an uprising draws deathmatch or escort, the player on team 0 with the VIP, a bot of
+ * 2026-12-19): an uprising draws escort or its other match, the player on team 0 with the VIP, a bot of
  * his, to walk to the rebels' base (ESCORT_TIME, 3 downs). Escort needs a nav route between the
  * flag stands (the generated maps' and the hand-made ones'): where the territory's map has none,
- * the match is deathmatch (state.ts record()), settled when the Pending is made so a reload
- * replays it.
+ * the match is that other one (state.ts routedOr()), settled when the Pending is made so a reload
+ * replays it. That other match is the insurgent city ('uprising', docs/UPRISING.md), in every region,
+ * in place of the deathmatch (the user, 2027-01-01: "yes, this level must replace the deathmatch").
  * The offensive (the user, 2026-12-20): a rival's attack and a counter-attack may draw the tactics
  * layer (demo/rts/), on the territories of OFFENSIVE_REGIONS alone for now (offensive/data.ts);
  * elsewhere it is left out of the pool before the draw, so their draws stay as they were.
@@ -346,5 +347,5 @@ export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone', 'offensive'],
   rival: ['ctf', 'assassination', 'offensive', 'assault'],
-  uprising: ['deathmatch', 'escort'],
+  uprising: ['uprising', 'escort'],
 } as const satisfies Record<string, readonly Mission[]>;

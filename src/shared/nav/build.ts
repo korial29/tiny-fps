@@ -18,6 +18,7 @@ import { ACROSS, CROSSINGS, ROUTES, end } from './crossings';
 import { flat, floors } from './geometry';
 import { cells, portals } from './portals';
 import { locate } from './locate';
+import { stepOffs } from './off';
 
 /**
  * Adds a route's legs from `start` as links: a jump with the run up to it, a slide; the runs
@@ -103,6 +104,30 @@ const build = (w: World, climbs: boolean): Nav => {
   for (const { from, legs } of w.def.jumps ?? []) {
     links(nav, w, from, legs);
   }
+  // The xeno's own, up to the tops no wall leads to.
+  for (const { from, legs } of climbs ? (w.def.perches ?? []) : []) {
+    links(nav, w, from, legs);
+  }
+  // The insurgent city's ways in capture the flag (revolt/ctf.ts): the floors each crosses the middle by.
+  const lanes = w.def.lanes ?? [];
+  if (lanes.length) {
+    nav.ways = lanes.length;
+    polys.forEach(({ q, y }, i) => {
+      route[i] = lanes.findIndex(boxes =>
+        boxes.some(
+          ([x0, x1, y0, y1, z0, z1]) =>
+            q[0] <= 0 &&
+            q[2] >= 0 &&
+            q[0] >= x0 &&
+            q[2] <= x1 &&
+            y >= y0 &&
+            y <= y1 &&
+            q[1] >= z0 &&
+            q[3] <= z1,
+        ),
+      );
+    });
+  }
   // A generated map's routes (gen/): each chain's legs its route's, a run onto another floor a
   // link too (the crossings between its roofs are runs, its jumps leaps).
   const routes = w.def.routes ?? [];
@@ -113,6 +138,9 @@ const build = (w: World, climbs: boolean): Nav => {
         links(nav, w, from, legs, k, false, true);
       }
     });
+  }
+  if (lanes.length) {
+    stepOffs(nav, w, w.def.teams[0].base);
   }
   if (ownOf(w.def) === HIGHLINE) {
     const [red] = w.def.teams;

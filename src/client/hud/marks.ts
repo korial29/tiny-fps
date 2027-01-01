@@ -25,6 +25,7 @@ export interface Mark {
     | 'zone'
     | 'point'
     | 'officer'
+    | 'leader'
     | 'vip'
     | 'extract'
     | 'doubt';
@@ -97,6 +98,8 @@ export interface MarkScene {
   points?: readonly Point[];
   /** Assassination: the officer's feet, to the attackers alone while he is up (mission.ts). */
   officer?: Vec3;
+  /** An uprising's leader, once his gate is open: his feet, in the officer's gold (mission.ts). */
+  leader?: Vec3;
   /** The infiltration: the guard whose doubt is the most filled, how full it is, and whether he raised the alarm. */
   doubt?: { at: Vec3; share: number; alarm: boolean };
   /** Escort: the VIP's feet, to his team alone while he is up, and the extraction, to all (mission.ts). */
@@ -171,6 +174,9 @@ export const marks = (s: MarkScene): Mark[] => {
   }
   if (s.officer) {
     one(OFFICER_MARK, 'officer', s.officer, HEAD);
+  }
+  if (s.leader) {
+    one(OFFICER_MARK, 'leader', s.leader, HEAD);
   }
   if (s.doubt) {
     const { at, share, alarm } = s.doubt;

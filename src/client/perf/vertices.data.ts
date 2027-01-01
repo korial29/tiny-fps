@@ -37,6 +37,23 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // and faces of the strip's small stones. The
   // weak spots themselves are pieces of the store (fort/weak/), not counted here.
   fort: { all: 588387, detail: 0 },
+  // The insurgent city, the uprisings' arena (the user, 2027-01-01): plain volumes, the first playable version (19 512).
+  // The same day (the user: "a level among the skyscrapers, in the streets", "all out on the details, without
+  // restrictions"): the towers 390 000, nineteen cars 930 000 (whole within 34 m, a lighter body past it), the shops
+  // and their insides 430 000, the barricades 277 000, the litter 350 000, most of it by tiles the frustum culls.
+  // Then the whole city to the same detail (the user, the same day, of the street's look: "parfait"): the square and the
+  // leader's hall 190 000, the station 320 000, the building site and its crane 220 000, the garrison's camp 167 000,
+  // walls and towers' feet 165 000, each with a light far version; the towers' unseen backs gone. From the gate 1.85
+  // million in 39 draws, from the avenue 1.13 in 35: tiles by distance, and what a house or a tower hides is left out.
+  // 22 374 fewer (2027-01-01): the puddles' sheets gone, the shader lays the water itself (client/revolt/wet/).
+  // 298 980 more (the user, 2027-01-01: the toppled statue a fighter of the player's faction): the game's own model
+  // near, its light level from afar and its farthest in the shadow maps, in place of the hand-made marshal; counted with
+  // the Hunter's (revolt/statue/), one faction's drawn at a time.
+  // 11 106 more (the user, 2027-01-01: boxes that no longer stick out): the gables where an invisible wall stood, the
+  // awnings' stays, rails to their ends (client/revolt/solid.test.ts).
+  // 109 884 more (the user, 2027-01-01: "improve the parkour side"): six fire escapes and the tower under the skylight,
+  // whole and from afar (client/revolt/street/escapes.ts).
+  revolt: { all: 4990515, detail: 0 },
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
   // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).

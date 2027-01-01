@@ -7,6 +7,7 @@ import { TICK_HZ } from './constants/core';
 import { ACT, DICTATOR, PHASE } from './boss/data';
 import { BOSSES, bossOf } from './boss/kinds';
 import { ARENAS, MAPS } from './maps';
+import { REVOLT_MAP } from './uprising/data';
 import { modeOf } from './mode';
 import { FRAG } from './protocol/text';
 import { decodeSnapshot } from './protocol/decode';
@@ -475,7 +476,7 @@ const play = (
 describe.skipIf(!MATCHES)('bot matches', () => {
   it(`plays ${MATCHES} matches on ${MAP}`, () => {
     // An unknown key plays Highline (mapOf()): `seraph` for `seraphfall` measured the wrong map (#713).
-    expect([...Object.keys(MAPS), ...Object.keys(ARENAS)]).toContain(MAP);
+    expect([...Object.keys(MAPS), ...Object.keys(ARENAS), REVOLT_MAP]).toContain(MAP);
     // An unknown mode plays capture the flag (modeOf()).
     expect(MODE ?? 'ctf').toBe(process.env.BOTMATCH_MODE ?? 'ctf');
     const played = Array.from({ length: MATCHES }, (_, n) => play(n));

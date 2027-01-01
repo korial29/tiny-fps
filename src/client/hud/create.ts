@@ -9,6 +9,7 @@ import { BREATH } from '../../shared/water/breath';
 import { createHurtDir } from './hurtdir/view';
 import { pixelsOf } from './comm';
 import { createScorebar } from './scorebar/view';
+import { createLamps } from './scorebar/revolt';
 import { createBoard } from '../deathmatch/board';
 import { teamColor } from '../survival/look';
 import { NEUTRAL_COLOR } from '../../shared/survival';
@@ -52,6 +53,7 @@ const LABEL = {
   zone: 'Zone ',
   point: '',
   officer: 'Officer ',
+  leader: 'Leader ',
   vip: 'VIP ',
   extract: 'Extraction ',
   doubt: '',
@@ -133,11 +135,15 @@ export const createHud = (
     }
     setTimeout(() => li.remove(), FEED_MS);
   };
+  const lamps = createLamps(screen);
   return {
     ...menuHud,
     ...createVitals(screen, picked),
     mute: on => (muted.hidden = !on),
-    match: scorebar.match,
+    match(m, who) {
+      scorebar.match(m, who);
+      lamps(m.revolt);
+    },
     marks(list) {
       while (pins.length < list.length) {
         const el = pinned(document.createElement('em'));

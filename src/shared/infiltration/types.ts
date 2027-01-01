@@ -26,8 +26,8 @@ export interface Entry {
 
 /** What closes a way in until the player breaks it (docs/INFILTRATION.md, The weak spots). */
 export interface Weak {
-  /** `egg`: one of the wall of eggs across the caves' nest (caves/wall.ts), no fort's. */
-  kind: 'wall' | 'window' | 'grate' | 'egg';
+  /** `egg`: one of the wall of eggs across the caves' nest (caves/wall.ts), no fort's. `relay`, `gate`: an uprising's (uprising/types.ts), which weak/state.ts names. */
+  kind: 'wall' | 'window' | 'grate' | 'egg' | 'relay' | 'gate';
   /** The box it fills while closed. */
   min: Vec3;
   max: Vec3;

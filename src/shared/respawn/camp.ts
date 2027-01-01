@@ -16,14 +16,16 @@ export const campsOf = (w: World): Vec3[][] => {
   let camps = cache.get(w);
   if (!camps) {
     const [least, most] = CAMP_RING;
-    camps = w.def.teams.map((t, k) => {
-      const foe = w.def.teams[1 - k].base;
-      const ring = havensOf(w).filter(p => {
-        const d = flat(p, t.base);
-        return d >= least && d <= most && d < flat(p, foe);
+    camps =
+      w.def.camps ??
+      w.def.teams.map((t, k) => {
+        const foe = w.def.teams[1 - k].base;
+        const ring = havensOf(w).filter(p => {
+          const d = flat(p, t.base);
+          return d >= least && d <= most && d < flat(p, foe);
+        });
+        return ring.length ? ring : t.spawns.map(([x, y, z]): Vec3 => [x, y, z]);
       });
-      return ring.length ? ring : t.spawns.map(([x, y, z]): Vec3 => [x, y, z]);
-    });
     cache.set(w, camps);
   }
   return camps;

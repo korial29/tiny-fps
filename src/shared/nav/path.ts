@@ -112,6 +112,9 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = 
   if (s < 0) {
     return [{ to: b }];
   }
+  // On a map whose two sides are not mirrored (WorldDef.lanes), every walk goes straight from sight to sight as well:
+  // along the portals' nearest points the same way took 9.6 s one way and 11.7 s back.
+  const direct = short || !!w.def.lanes;
   const n = nav.polys.length;
   const g = new Float64Array(n).fill(Infinity);
   const f = new Float64Array(n).fill(Infinity);
@@ -163,7 +166,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = 
           (e.toll && other > 1 ? AREA : 0);
         p = [e.end![0], e.end![2]];
       } else {
-        p = short ? toward(e.a!, e.b!, x, z, b[0], b[2]) : nearest(e.a!, e.b!, x, z);
+        p = direct ? toward(e.a!, e.b!, x, z, b[0], b[2]) : nearest(e.a!, e.b!, x, z);
         c =
           flat(x, z, p[0], p[1]) / pace +
           (e.pass === PASS.HOP ? (short ? HOP_UP : HOP_COST) : e.pass ? DOWN : 0);
@@ -211,7 +214,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = 
   };
   const walk = (to: Vec3) => {
     const pts = funnel([from[0], from[2]], ports, [to[0], to[2]]);
-    if (short && pts.length > 1) {
+    if (direct && pts.length > 1) {
       straighten(pts, to);
       return;
     }
@@ -265,7 +268,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = 
       if (ports.length || !steps.at(-1)?.leg || flat(from[0], from[2], fx, fz) > 1) {
         // A jump with no run of its own is come at along its way, from RUN_IN back on the same floor.
         const l = e.legs[0];
-        if (l.k === 'leap' && (l.sprint || !short)) {
+        if (l.k === 'leap' && (l.sprint || !direct)) {
           const d = flat(l.at[0], l.at[1], l.to[0], l.to[1]) || 1;
           const [rx, rz] = [
             fx - ((l.to[0] - l.at[0]) / d) * RUN_IN,

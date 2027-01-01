@@ -20,6 +20,7 @@ import { vipKeys } from './vip';
 import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
 import { fallen, garrison, watchSight } from './infiltration';
+import { insurge, laidOut, rebelSight } from './uprising';
 import { captainSight } from './boss/captain';
 import { awaitsOrder } from './boss/guards';
 import { bossKeys, bossLook } from './boss/keys';
@@ -90,7 +91,7 @@ export const thinking = {
         ? landSquad(team, others, land, this.squads[team])
         : vip
           ? vipSquad(team, others, vip, this.squads[team])
-          : hit && !this.ctf.sneak
+          : hit && !this.ctf.sneak && !this.ctf.revolt
             ? hitSquad(team, others, hit, this.world, this.squads[team])
             : zone
               ? zoneSquad(team, others, zone, this.squads[team])
@@ -133,9 +134,14 @@ export const thinking = {
         seed: throne.seed,
       };
     for (const [index, p] of players.entries()) {
-      // An infiltration's dead guard lies where he fell for good; one of the caves' brood waits in its lair; a boss's
-      // guard, for his order.
-      if (fallen(this, p) || this.den?.waiting(this, p) || awaitsOrder(this, p)) {
+      // An infiltration's dead guard lies where he fell for good, an uprising's rebel for a while; one of the caves'
+      // brood waits in its lair; a boss's guard, for his order.
+      if (
+        fallen(this, p) ||
+        laidOut(this, p) ||
+        this.den?.waiting(this, p) ||
+        awaitsOrder(this, p)
+      ) {
         continue;
       }
       // A mode's own mind for him (Room.minds: the tactics' drivers and pilots), or he is out of play.
@@ -186,6 +192,7 @@ export const thinking = {
           ...(order ? { order } : {}),
           // An infiltration's guard: his orders, and what he knows of the player in place of the above.
           ...watchSight(this, p, others),
+          ...rebelSight(this, p, others),
           ...captainSight(this, p),
           ...this.den?.broodSight(this, p, players),
         });
@@ -250,7 +257,7 @@ export const thinking = {
     } else if (this.world.camps) {
       campsOf(this.world);
     }
-    if (this.rules.bots || this.ctf.sneak) {
+    if (this.rules.bots || this.ctf.sneak || this.ctf.revolt) {
       navOf(this.world);
       navOf(this.world, true);
       // The landing's cover spots up each gully (bot/assault/).
@@ -441,6 +448,11 @@ export const thinking = {
     // The infiltration's garrison, whatever the rules' bots (room/infiltration.ts).
     if (this.ctf.sneak) {
       garrison(this);
+      return;
+    }
+    // So with the uprising's rebels (room/uprising.ts).
+    if (this.ctf.revolt) {
+      insurge(this);
       return;
     }
     dismiss(this);

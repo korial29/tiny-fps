@@ -99,8 +99,12 @@ const moved = (p: Pending | undefined, last: Conquest['lastMode']): Pending | un
   return { ...p, mode: pool.find(m => m != last) ?? pool[0] };
 };
 
+/** An uprising saved as the deathmatch it was before the insurgent city took its place (2027-01-01): the city. */
+const risen = (p: Pending | undefined): Pending | undefined =>
+  p?.kind == 'uprising' && p.mode == 'deathmatch' ? { ...p, mode: 'uprising' } : p;
+
 /** The pending match of a save as it is played today. */
-const current = (c: Conquest): Pending | undefined => moved(upgraded(c.pending), c.lastMode);
+const current = (c: Conquest): Pending | undefined => risen(moved(upgraded(c.pending), c.lastMode));
 
 const changeOk = (e: Partial<Change>): boolean =>
   !!e &&
@@ -173,7 +177,11 @@ export const parse = (v: unknown): Conquest | undefined => {
       t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
     ),
   };
-  if (MODES.includes(c.lastMode as never) || c.lastMode == 'offensive') {
+  if (
+    MODES.includes(c.lastMode as never) ||
+    c.lastMode == 'offensive' ||
+    c.lastMode == 'uprising'
+  ) {
     out.lastMode = c.lastMode;
   }
   if (whole(c.broke, 1, TURNS)) {
@@ -218,13 +226,14 @@ export const parse = (v: unknown): Conquest | undefined => {
       out.palace.stars = palace.stars;
     }
   }
+  const forecast = risen(c.forecast);
   if (
     (phase == 'pick' || phase == 'fight') &&
-    c.forecast &&
-    pendingOk(c.forecast, c) &&
-    c.forecast.kind != 'attack'
+    forecast &&
+    pendingOk(forecast, c) &&
+    forecast.kind != 'attack'
   ) {
-    const { territory, kind, mode, enemy } = c.forecast;
+    const { territory, kind, mode, enemy } = forecast;
     out.forecast =
       enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
   }

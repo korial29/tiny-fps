@@ -16,6 +16,15 @@ const decors = new Map<WorldDef, { key: string; made: Decor }>();
 /** Those on their way: a page that asked ahead (demo/rts/mount.ts) and its game share one build. */
 const coming = new Map<WorldDef, { key: string; on: Promise<Decor> }>();
 
+/** `made` with an uprising's relays and gate, or the masts alone of a city without one (uprising/relays.ts), whatever scenery draws it. */
+const relayed = async ({ revolt, masts }: WorldDef, made: Decor): Promise<Decor> => {
+  if (!revolt && !masts) {
+    return made;
+  }
+  const { createMasts, createRelays } = await twice(() => import('../../uprising/relays'));
+  return { ...made, weak: revolt ? createRelays(revolt) : createMasts(masts!) };
+};
+
 /**
  * The scenery of the map `def` with `crests` at its bases, a promise of it unless it was loaded
  * before: from the chunk of the scenery that draws it (maps/sceneries.ts).
@@ -34,6 +43,7 @@ export const decor = (def: WorldDef, crests: Crests = CREST_ROLES): Decor | Prom
   // A build overtaken by another pair's still answers those who asked for it, and is not kept.
   const last = () => coming.get(def)?.on === on;
   const on: Promise<Decor> = twice(() => scenery.load(def, crests))
+    .then(made => (def.revolt || def.masts ? relayed(def, made) : made))
     .then(made => {
       if (last()) {
         decors.set(def, { key, made });

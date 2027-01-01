@@ -208,6 +208,8 @@ export type Decor = {
    * render/lights.ts, after the frame's own and within the same MAX_LIGHTS.
    */
   lamps?: (eye: Vec3) => readonly Light[];
+  /** How many of its boxes the glass and the steel mirror, the largest: all of those near the eye, by default (render/shader/mirrors.ts). */
+  mirrored?: number;
   /** The map's searchlights, which its chunk brings: the night fort's (fort/search/). */
   search?: Search;
   /** The colours, the sky and the haze it is drawn with in place of the map's own (fort/dress/); the sun keeps its direction. */

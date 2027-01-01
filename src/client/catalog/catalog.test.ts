@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../../shared/maps';
+import { MAPS, mapOf } from '../../shared/maps';
 import { ROLE } from '../../shared/kit';
-import { MODES as MODE_KEYS } from '../../shared/mode';
+import { MODES as MODE_KEYS, SOME_MODES } from '../../shared/mode';
 import {
   CLASSES,
   MAP_KEYS,
@@ -17,10 +17,10 @@ import {
 
 describe('catalogue', () => {
   it('lists the maps of MAPS, with their names and helmets', () => {
-    expect([...MAP_KEYS].sort()).toEqual(Object.keys(MAPS).sort());
+    expect([...MAP_KEYS].sort()).toEqual([...Object.keys(MAPS), ...Object.keys(SOME_MODES)].sort());
     for (const m of MAP_LIST) {
-      expect(m.name).toBe(MAPS[m.key].name);
-      expect(m.helmets).toBe(!!MAPS[m.key].helmets);
+      expect(m.name).toBe(mapOf(m.key).name);
+      expect(m.helmets).toBe(!!mapOf(m.key).helmets);
     }
   });
 
@@ -40,6 +40,17 @@ describe('catalogue', () => {
     expect(modeOn('ctf', 'landfall')).toBe('ctf');
     expect(modeOn('survival', 'landfall')).toBe('survival');
     expect(modeOn('assault', 'landfall')).toBe('assault');
+  });
+
+  it('offers the insurgent city in deathmatch, survival and capture the flag alone', () => {
+    expect(
+      modesOn('revolt')
+        .map(m => m.key)
+        .sort(),
+    ).toEqual(['ctf', 'deathmatch', 'survival']);
+    for (const m of MODE_KEYS) {
+      expect(modeOn(m, 'revolt')).toBe(m == 'survival' || m == 'ctf' ? m : 'deathmatch');
+    }
   });
 
   it('maps class names to ROLE numbers and back', () => {

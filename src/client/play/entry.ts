@@ -3,8 +3,7 @@ import { generator } from '../../shared/gen/registry';
 import { FORT_MAP } from '../../shared/infiltration/data';
 import { loadGenerators } from '../../shared/gen/load';
 import { CAVES_MAP } from '../../shared/caves/data';
-import { loadCaves } from '../../shared/caves/load';
-import { cavesLevel } from '../../shared/caves/registry';
+import { cardOf } from '../../shared/revolt/card';
 import { bossOf } from '../../shared/boss/kinds';
 import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
@@ -34,6 +33,7 @@ import { rankOf } from '../../shared/rank/ladder';
 import { loadProfile } from '../profile/store';
 import { createOverture } from '../overture/overture';
 import { createTally } from '../deathmatch/tally';
+import { fetchMap, lateMap } from './late';
 import { play } from './match';
 import { roleNumber } from '../catalog';
 import type { Scene, TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
@@ -107,9 +107,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     // The generators' chunk, on its way while the character screen shows (mount() waits for it).
     loadGenerators().catch(() => {});
   }
-  if (map === CAVES_MAP) {
-    loadCaves().catch(() => {});
-  }
+  // So does a map that comes in a chunk of its own (late.ts).
+  fetchMap(map);
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
   /** The room plays conquest's progression (TinyFpsOptions.ranked): the roster's word wins. */
@@ -156,7 +155,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let mounts = 0;
   /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
   let ungenerated = false;
-  /** The caves' map failed to load: the loading screen says so. */
+  /** The chunk of the map played failed to load (late.ts): the loading screen says so. */
   let sealed = false;
   /**
    * The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where
@@ -169,6 +168,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         ? opts.def
         : mapOf(key, played, drawn, chief),
     );
+  /** What the character and loading screens tell of it: the insurgent city's card, its map in or not. */
+  const cardFor = (key: string, played: GameMode, drawn?: number) => {
+    const card = cardOf(key, played);
+    return card ? looked(card) : defOf(key, played, drawn);
+  };
   const mount = (): void => {
     const n = ++mounts;
     // What the last match on this page left for this one (auto/late.ts).
@@ -184,10 +188,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         .then(() => n === mounts && !dead && mount());
       return;
     }
-    // So do the caves for their map (shared/caves/registry.ts).
-    if (map === CAVES_MAP && !cavesLevel() && !sealed) {
+    // So do the caves and the insurgent city for their map.
+    const late = lateMap(map);
+    if (late && !sealed) {
       port = undefined;
-      void loadCaves()
+      void late()
         .catch(() => {
           sealed = true;
         })
@@ -212,7 +217,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const giant = played === 'boss' && chief === 'jarl';
     const robot = played === 'boss' && chief === 'dreadnought';
     const goddess = played === 'boss' && chief === 'kazehime';
-    const loader = createLoader(container, defOf(key, played, drawn));
+    const loader = createLoader(container, cardFor(key, played, drawn));
     let live: Scene | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
@@ -267,8 +272,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     // The bases' crests follow the mode played, the roster's word (mount() again when it differs).
     const crests = crestsOf(opts.goal && opts.goal != 'escape' ? opts.goal : played, opts.factions);
     const came =
-      key === CAVES_MAP && !cavesLevel()
-        ? Promise.reject<Decor>(new Error('the caves did not load'))
+      late && lateMap(key)
+        ? Promise.reject<Decor>(new Error(`the map ${key} did not load`))
         : decor(defOf(key, played, drawn), crests);
     if (came instanceof Promise) {
       void came.then(got, lose);
@@ -320,7 +325,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             ? loadDread
             : goddess
               ? loadKaze
-              : key === CAVES_MAP && cavesLevel()
+              : key === CAVES_MAP && !late
                 ? loadCavesKit
                 : guarded(defOf(key, played, drawn))
                   ? loadGuardsKit
@@ -414,6 +419,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const said = tally.take(m);
     if (m?.t == 'roster') {
       [told, roster] = [ev.data as string, m.players];
+      // The next map the host picked: its chunk comes while this match ends.
+      fetchMap(m.next);
       if (
         mapKey(m.map) != map ||
         modeOf(m.mode) != mode ||
@@ -426,6 +433,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         seed = m.seed;
         chief = bossOf(m.chief);
         ranked = !!m.ranked;
+        // A map that failed before is asked for again.
+        sealed = false;
         setLook(mode);
         setBoss(undefined, chief);
         scene?.destroy();
@@ -449,7 +458,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const lobby = opts.cast
     ? createLobby(
         container,
-        defOf(map, mode, drawnFrom(map, seed)),
+        cardFor(map, mode, drawnFrom(map, seed)),
         c => {
           picked = c;
           // Start goes straight into the game, not to the pause menu: its click (or Enter) is the

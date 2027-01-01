@@ -58,6 +58,11 @@ describe('after the Jarl', () => {
     const foe = { name: 'The Jarl', role: ROLE.HUNTER, rank: 1 };
     expect(after(c, false, 0, { foe, slain: false }).c.nemesis).toBeUndefined();
   });
+  it('nor after the insurgent city, whose rebels have no names', () => {
+    const c = sample('uprising').c!;
+    const foe = { name: 'Rebel', role: ROLE.HUNTER, rank: 1 };
+    expect(after(c, false, 0, { foe, slain: false }).c.nemesis).toBeUndefined();
+  });
 });
 
 describe('after', () => {

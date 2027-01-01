@@ -122,6 +122,13 @@ const SHARED = {
     'client/verts.ts',
     'client/weapons/kit.ts',
   ],
+  // An uprising's relays and gate: the textures' list, the relays' number, which the room and the predictor read
+  // in the entry, and the piece store the renderer draws the map's own parts from.
+  'client/uprising/relays.ts': [
+    'shared/types.ts',
+    'shared/uprising/data.ts',
+    'client/render/store.ts',
+  ],
   // The landing's bunker guns (issue #961): the guns' numbers and their list (gun.ts) and the snapshot's types, which the
   // host's room and the predictor read in the entry; the kit's hub (mesh.ts) and its glow
   // (flag/flag.ts), which the renderer draws with; the prompt's time (hud/text.ts OUT_HINT), which
@@ -184,6 +191,8 @@ const SHARED = {
   ],
   // The night fort's scenery: the same two.
   'client/fort/fort.ts': ['shared/world.ts', 'client/render/level.ts'],
+  // The insurgent city's: the same two, and the textures' list, for the cords of the market's bulbs.
+  'client/revolt/revolt.ts': ['shared/types.ts', 'shared/world.ts', 'client/render/level.ts'],
   // The caves' scenery: the same two, and the players' types' constants.
   'client/caves/caves.ts': ['shared/world.ts', 'shared/types.ts', 'client/render/level.ts'],
   // The marks of shots: the task slicer (drive()) their index is built with, which the entry's own

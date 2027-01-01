@@ -1,5 +1,4 @@
-import { MAPS } from '../../src/shared/maps';
-import { modeName } from '../modes';
+import { mapName, modeName } from '../modes';
 import { parseRooms, roomsUrl } from './rooms';
 import type { RoomRow } from './rooms';
 
@@ -35,7 +34,7 @@ const rowOf = (room: RoomRow, server: string, join: BrowserParts['join']) => {
   title.textContent = room.title;
   const info = document.createElement('small');
   const bots = room.bots ? ` · ${room.bots} bot${room.bots == 1 ? '' : 's'}` : '';
-  info.textContent = `${modeName(room.mode)} · ${MAPS[room.map]?.name ?? room.map}${bots}`;
+  info.textContent = `${modeName(room.mode)} · ${mapName(room.map)}${bots}`;
   text.append(title, info);
   const count = document.createElement('span');
   count.className = 'count';

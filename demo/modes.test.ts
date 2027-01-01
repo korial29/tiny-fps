@@ -5,9 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
 import * as shared from '../src/shared/mode';
 import { MAPS } from '../src/shared/maps';
+import { REVOLT_ARENA } from '../src/shared/revolt/arena';
+import { REVOLT_CTF } from '../src/shared/revolt/ctf';
+import { MAP_KEYS } from '../src/client/catalog';
 import { BEACHHEAD } from '../src/shared/beachhead/level';
 import { TACTICS_MAPS } from '../src/shared/tactics/maps';
-import { MODES, askedMode, cardDef, landingOn, modeName, offersMap } from './modes';
+import { MODES, askedMode, cardDef, landingOn, mapName, modeName, offersMap } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -52,6 +55,30 @@ describe('the map step', () => {
       );
     }
     expect([...TACTICS_MAPS]).toEqual(maps);
+  });
+
+  it('offers the insurgent city for deathmatch, survival and capture the flag alone, and plays one of them there', () => {
+    const offered = ALL.filter(mode => offersMap(mode, 'revolt'));
+    expect([...offered].sort()).toEqual(['ctf', 'deathmatch', 'survival']);
+    for (const mode of ALL) {
+      expect(landingOn(mode, 'revolt')).toBe(offered.includes(mode) ? mode : 'deathmatch');
+      expect(cardDef(mode, 'revolt').name).toBe(mapName('revolt'));
+    }
+    expect(askedMode(undefined, 'revolt')).toBe('deathmatch');
+    // The card's words are the map's own, which the menus do without (revolt/card.ts).
+    for (const [mode, { name, tag, lore }] of [
+      ['survival', REVOLT_ARENA],
+      ['deathmatch', REVOLT_ARENA],
+      ['ctf', REVOLT_CTF],
+    ] as const) {
+      expect(cardDef(mode, 'revolt')).toMatchObject({ name, tag, lore });
+    }
+  });
+
+  it('has a card for every map of the menus', () => {
+    const html = readFileSync('demo/index.html', 'utf8');
+    const cards = [...html.matchAll(/name="map" value="(\w+)"/g)].map(m => m[1]);
+    expect(cards).toEqual(MAP_KEYS);
   });
 });
 

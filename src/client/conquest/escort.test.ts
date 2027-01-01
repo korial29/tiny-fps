@@ -1,5 +1,5 @@
-// An uprising's mode in the conquest (data.ts POOLS.uprising): deathmatch or escort, seeded, never
-// the last one twice, deathmatch where the territory's map has no route for the VIP, and the
+// An uprising's mode in the conquest (data.ts POOLS.uprising): the insurgent city or escort, seeded, never
+// the last one twice, the city where the territory's map has no route for the VIP, and the
 // escort's rules and save.
 import { afterEach, describe, expect, it } from 'vitest';
 import { generated } from '../../shared/gen';
@@ -28,9 +28,12 @@ const uprisings = (land: string): Conquest[] => {
 afterEach(() => register(generated, routed));
 
 describe('the uprising draws its mode', () => {
-  it('deathmatch or escort, both turning up', () => {
-    const seen = new Set(uprisings('dust-basin').map(c => c.pending!.mode));
-    expect([...seen].sort()).toEqual([...POOLS.uprising].sort());
+  it('the insurgent city or escort, never deathmatch, both turning up in every region', () => {
+    expect([...POOLS.uprising].sort()).toEqual(['escort', 'uprising']);
+    for (const land of ['dust-basin', 'salt-flats', 'gutter-mile', 'antenna-row']) {
+      const seen = new Set(uprisings(land).map(c => c.pending!.mode));
+      expect([...seen].sort(), land).toEqual([...POOLS.uprising].sort());
+    }
   });
 
   it('never gives the mode of the match just played', () => {
@@ -40,13 +43,13 @@ describe('the uprising draws its mode', () => {
     }
   });
 
-  it('falls back to deathmatch where the territory’s map has no route, and keeps it on a reload', () => {
+  it('falls back to the insurgent city where the territory’s map has no route, and keeps it on a reload', () => {
     register(generated, () => false);
     let n = 0;
     for (const c of uprisings('dust-basin')) {
       n++;
-      expect(c.pending!.mode).toBe('deathmatch');
-      expect(parse(JSON.parse(JSON.stringify(c)))!.pending!.mode).toBe('deathmatch');
+      expect(c.pending!.mode).toBe('uprising');
+      expect(parse(JSON.parse(JSON.stringify(c)))!.pending!.mode).toBe('uprising');
     }
     expect(n).toBeGreaterThan(0);
     register(generated, routed);

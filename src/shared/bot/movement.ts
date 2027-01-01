@@ -434,7 +434,12 @@ export class BotMove extends BotState {
     };
     if (p.mode === MODE.CLING || p.mode === MODE.CLIMB) {
       f.ran = true;
-      return up;
+      f.still = p.y > (f.high ?? -Infinity) + 0.01 ? 0 : (f.still ?? 0) + 1;
+      f.high = Math.max(f.high ?? -Infinity, p.y);
+      // Under a roof it cannot pass, having overrun the foot and taken the wall's other face: it lets go.
+      return p.mode === MODE.CLING && f.still > CLIMB_TRY
+        ? { keys: CROUCH, yaw: up.yaw, free: false, exact: true }
+        : up;
     }
     // Out of the water (portals(), nav/swim.ts): swum to, and pulled onto or climbed the same way.
     const afloat = p.mode === MODE.SWIM;

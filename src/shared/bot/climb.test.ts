@@ -5,6 +5,7 @@ import { MAPS } from '../maps';
 import { navOf } from '../nav';
 import type { Edge, Step } from '../nav';
 import { move, spawn } from '../physics';
+import { REVOLT_ARENA } from '../revolt/arena';
 import { MODE } from '../types';
 import { build } from '../world';
 
@@ -48,4 +49,27 @@ describe('Bot: a xeno up a wall (movement.ts)', () => {
       expect(failed.map(e => [e.from, e.end])).toEqual([]);
     });
   }
+
+  it('lets go of a wall it climbs no higher on, the climb dearer, once down', () => {
+    // The market's front in the insurgent city (2027-01-01): having overrun the foot, a bot hung under the roof.
+    const w = build(REVOLT_ARENA);
+    const e = navOf(w, true)
+      .out.flat()
+      .find(
+        l => l.legs?.[0].k === 'climb' && Math.hypot(l.end![0] - 4.5, l.end![2] + 25.75) < 0.5,
+      )!;
+    const p = { ...spawn(1, w, 0, 0), x: 4.1, y: 0, z: -26.2 };
+    const bot = new Bot(1);
+    const steps: Step[] = e.legs!.map(leg => ({ to: e.end!, leg, edge: e }));
+    Object.assign(bot, { world: w, steps, step: 0, climbs: true, steer: true });
+    // Past the foot already, as a sprint leaves it.
+    Object.assign(bot, { flight: { leg: e.legs![0], k: 0 } });
+    let clung = false;
+    for (let k = 0; k < 300 && !e.fails; k++) {
+      const m = bot['pilot'](p);
+      move(p, { keys: m.keys, yaw: m.yaw, pitch: 0, seq: k }, w, 0, [], XENO);
+      clung ||= p.mode === MODE.CLING;
+    }
+    expect([clung, e.fails]).toEqual([true, 1]);
+  });
 });

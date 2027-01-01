@@ -21,6 +21,7 @@ import { sent, sentKit } from './boss/guards';
 import { squashed } from './caves/squashed';
 import { bared, spent, sways, turned, yields } from './caves/ward';
 import { wince } from './infiltration';
+import { stung } from './uprising';
 import { bossBlow, bossLands, brunt } from './boss';
 import { bossKit } from './boss/keys';
 import { byHand } from './shared';
@@ -313,6 +314,7 @@ export const harming = {
     if ((foe.state.hp -= lost) > 0) {
       // An infiltration's guard hit and left alive raises the alarm (room/infiltration.ts).
       wince(this, foe, by);
+      stung(this, foe, by);
       return false;
     }
     [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];

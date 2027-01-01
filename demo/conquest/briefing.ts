@@ -8,6 +8,7 @@ import { BOSSES } from '../../src/shared/boss/kinds';
 import { BOSS_NAMES } from '../../src/shared/boss/names';
 import { bossAt } from '../../src/client/conquest/data';
 import { MAPS } from '../../src/shared/maps';
+import { REBELS } from '../../src/shared/uprising/data';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { modeName } from '../modes';
 import { spokenBy } from './narrator/reading';
@@ -28,6 +29,7 @@ import {
   HEADLINE,
   INFILTRATION_GOAL,
   BOSS_BRIEFS,
+  CITY_NAME,
   DREADNOUGHT_ADVICE,
   JARL_ADVICE,
   KAZEHIME_ADVICE,
@@ -39,6 +41,8 @@ import {
   OFFENSIVE_NAME,
   PERK_WORDS,
   STREAK_ADVICE,
+  UPRISING_GOAL,
+  UPRISING_NAME,
 } from './story';
 import type { AdviceKey, FactionKey, SCENE_LABELS, StreakKey } from './story';
 
@@ -169,23 +173,25 @@ export const objectiveOf = (
 ): string =>
   mode == 'offensive'
     ? OFFENSIVE_GOAL
-    : mode == 'assault'
-      ? landing
-        ? LANDING_GOAL
-        : LANDED_GOAL
-      : mode == 'boss'
-        ? BOSS_BRIEFS[boss].goal(BOSSES[boss].time / 60)
-        : mode == 'deathmatch'
-          ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
-          : mode == 'survival'
-            ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-            : mode == 'zone'
-              ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
-              : mode == 'assassination'
-                ? INFILTRATION_GOAL
-                : mode == 'escort'
-                  ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
-                  : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+    : mode == 'uprising'
+      ? UPRISING_GOAL
+      : mode == 'assault'
+        ? landing
+          ? LANDING_GOAL
+          : LANDED_GOAL
+        : mode == 'boss'
+          ? BOSS_BRIEFS[boss].goal(BOSSES[boss].time / 60)
+          : mode == 'deathmatch'
+            ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
+            : mode == 'survival'
+              ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
+              : mode == 'zone'
+                ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
+                : mode == 'assassination'
+                  ? INFILTRATION_GOAL
+                  : mode == 'escort'
+                    ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
+                    : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 'jarl'): string =>
@@ -197,7 +203,9 @@ export const botsOf = (mode: Pending['mode'], bots: number, boss: CapitalBoss = 
         ? `${bots / 2 - 1} allied bots at your side`
         : mode == 'assassination'
           ? `1 against ${bots - 1}`
-          : `${bots / 2} against ${bots / 2}`;
+          : mode == 'uprising'
+            ? `1 against ${REBELS}`
+            : `${bots / 2} against ${bots / 2}`;
 
 /** What losing costs, by kind: an attack costs nothing but the turn, a defence the territory. */
 const stakeOf = (c: Conquest, p: Pending): string => {
@@ -233,14 +241,21 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   return {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
-    // The fort is an arena, out of the maps' list.
-    region: rules.infiltration ? FORT_NAME : MAPS[rules.map!].name!,
+    // The fort and the insurgent city are arenas, out of the maps' list.
+    region: rules.infiltration ? FORT_NAME : rules.uprising ? CITY_NAME : MAPS[rules.map!].name!,
     // The title page's 'boss' is the Dictator's: the conquest's is named.
-    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : boss ? BOSS_NAMES[boss] : modeName(p.mode),
+    mode:
+      p.mode == 'offensive'
+        ? OFFENSIVE_NAME
+        : p.mode == 'uprising'
+          ? UPRISING_NAME
+          : boss
+            ? BOSS_NAMES[boss]
+            : modeName(p.mode),
     objective: objectiveOf(p.mode, boss, lands(p)),
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
-    bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!, boss),
+    bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots ?? 0, boss),
     advice: [
       boss
         ? BOSS_ADVICE[boss][c.role]

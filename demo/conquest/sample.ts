@@ -183,7 +183,7 @@ export const sample = (
     const pending = {
       territory: territory ?? 'antenna-row',
       kind: want,
-      mode: want == 'raid' ? 'survival' : 'deathmatch',
+      mode: want == 'raid' ? 'survival' : 'uprising',
     } as const;
     return { c: { ...START(29, role), phase: 'fight', offered: [], pending } };
   }

@@ -5,6 +5,8 @@ import type { build } from '../../shared/world';
 import { armourRank } from '../armor/rank/pieces';
 import type { Body } from '../body/types';
 import { TONES } from '../face/features';
+import type { Look } from '../soldier/types';
+import { officerId } from '../survival/look';
 import type { Renderer } from '../render';
 import type { NetState } from './net';
 
@@ -36,12 +38,14 @@ export const dress = (
   // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
   // gold would mark as a foe's target (the main session, 2026-12-19).
   const gilded = new Set([...bars.keys()].filter(id => id !== vip));
+  // The uprising's leader in gold from head to foot (the user, 2027-01-01): the champions' armour alone elsewhere.
+  const leader = world.def.revolt ? officerId() : undefined;
   // The Dictator wears his own robes (dictator/), not the champions' gold; his bar is at the
   // top in place of one over his head.
   rd.gild(gilded);
   rd.wear(
     new Map(roster.map(p => [p.id, buildOf(p, world.def)])),
-    new Map(
+    new Map<number, Look>(
       // In a ranked room his rank too: he wears its armour (armor/rank/). The gilded wear all
       // of it, whatever their rank (the user, 2026-12-19: their armour is what is gold).
       roster.map(({ id, tone, hair, role, rank }) => [
@@ -51,6 +55,7 @@ export const dress = (
           hair,
           role: roleOf(role, world.def),
           ...(world.ranked && { rank: armourRank(rank ?? 1, gilded.has(id)) }),
+          ...(id === leader && { gold: true }),
         },
       ]),
     ),

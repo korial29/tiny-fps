@@ -14,6 +14,7 @@ import type { Cove } from './beach/cove';
 import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
+import type { RevoltDef } from './uprising/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
 import { cavesOf } from './caves/state';
@@ -143,8 +144,8 @@ export interface WorldDef {
   fog?: [r: number, g: number, b: number, density: number];
   /** The share of GRAVITY that pulls the players down. Absent: 1. */
   gravity?: number;
-  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps) or the caves (their rock and glows). Absent: the city. */
-  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'caves';
+  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps) or the caves (their rock and glows) or the insurgent city (its lamps and masts). Absent: the city. */
+  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'caves' | 'revolt';
   /** Whether the runners wear space helmets, with the pack on the back, its hose and the breath. */
   helmets?: boolean;
   /** Whether the runners wear armour over a grey suit: white with space helmets, else in the team's colour. */
@@ -175,6 +176,21 @@ export interface WorldDef {
    * them (nav/build.ts) as it links a hand-made map's routes, and the tests fly them. Absent: none.
    */
   jumps?: { from: Vec3; legs: Leg[] }[];
+  /**
+   * Where each side comes back in capture the flag, on a map whose two halves are not mirrored: places as far, on the
+   * mean, from both flags for each (respawn/camp.ts). Absent: every haven round its flag.
+   */
+  camps?: [Vec3[], Vec3[]];
+  /**
+   * The ways its bots spread over, where a map names no routes: for each, the boxes [x0, x1, y0, y1, z0, z1] it crosses
+   * the map's middle by. A bot that prefers another pays for it (nav/build.ts). Absent: none.
+   */
+  lanes?: [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number][][];
+  /**
+   * As `jumps`, the xeno's alone: up to the narrow tops a man can stand on and no wall leads to, so that survival
+   * leaves no place out of the xenos' reach (the insurgent city's lamps and signs, revolt/perches.ts). Absent: none.
+   */
+  perches?: { from: Vec3; legs: Leg[]; top: Vec3 }[];
   /**
    * The hand-made map this one is, with pieces added to its brushes: the tactics demo's buildings
    * on Highline's control points (demo/rts/buildings/, 2026-12-20). The bots' routes (nav/build.ts)
@@ -224,6 +240,13 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
+  /** The insurgent city's garrison, relays and leader's hall (uprising/types.ts, docs/UPRISING.md): that map alone. */
+  revolt?: RevoltDef;
+  /**
+   * Radio masts that stand lit as scenery, from the height `foot` to `top`, over ghost brushes of the map's: the
+   * insurgent city's where no uprising is played (revolt/arena.ts). Absent: none.
+   */
+  masts?: { foot: number; top: Vec3 }[];
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
 }

@@ -98,6 +98,16 @@ describe('per-room rules', () => {
 describe('queryRules', () => {
   const q = (s: string, base: Partial<Rules> = {}) => queryRules(base, new URLSearchParams(s));
 
+  it('plays the insurgent city in deathmatch, survival and capture the flag alone', () => {
+    expect(q('map=revolt')).toMatchObject({ map: 'revolt', mode: 'deathmatch' });
+    expect(q('map=revolt&mode=survival').mode).toBe('survival');
+    expect(q('map=revolt&mode=ctf')).toMatchObject({ map: 'revolt', mode: 'ctf' });
+    for (const mode of ['zone', 'escort', 'boss', 'assault', 'assassination']) {
+      expect(q(`map=revolt&mode=${mode}`).mode).toBe('deathmatch');
+    }
+    expect(q('map=revolt&mode=tactics').map).not.toBe('revolt');
+  });
+
   it('plays the landing on Landfall without a mode, a mode asked stays (the user, 2026-12-19)', () => {
     expect(q('map=landfall').mode).toBe('assault');
     expect(q('map=landfall', { map: 'highline' }).mode).toBe('assault');

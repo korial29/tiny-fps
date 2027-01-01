@@ -1,4 +1,5 @@
 // The renderer, the world and what stands in it, built once at load.
+import type { Crest } from '../../src/client/emblem/crests';
 import { createRenderer, decor } from '../../src/client/render';
 import { warmHunter } from '../../src/client/soldier/hunter';
 import { build } from '../../src/shared/world';
@@ -48,9 +49,12 @@ export const squad = squadOf(world, cfg.squad);
 if (cfg.lead) {
   Object.assign(squad[ledAt(cfg)], { halberd: true, blade: true });
 }
+const crest = (role?: number): Crest => (role === undefined ? [] : [role]);
 const drawn = await decor(
   world.def,
-  ...(cfg.holder === undefined ? [] : [[[], [cfg.holder]] as const]),
+  ...(cfg.holder === undefined && cfg.faction === undefined
+    ? []
+    : [[crest(cfg.faction), crest(cfg.holder)] as const]),
 );
 export const rd = createRenderer(
   canvas,

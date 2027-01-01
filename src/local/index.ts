@@ -1,5 +1,9 @@
 import { isCaves } from '../shared/caves';
 import { cavesHost } from '../shared/caves/registry';
+import { mapKey } from '../shared/maps';
+import { loadRevolt } from '../shared/revolt/load';
+import { revoltMaps } from '../shared/revolt/registry';
+import { REVOLT_MAP } from '../shared/uprising/data';
 import { RULES } from '../shared/constants/core';
 import { loadCavesHost } from '../shared/room/caves/load';
 import { parseText } from '../shared/protocol/text';
@@ -65,7 +69,8 @@ const workerEvery: Every = (cb, ms) => {
  * which the page builds with the client's generators (loadGenerators(), mapOf()), so that this
  * library carries no generator and host and client build their world from the same object. A
  * seed without it plays the hand-made map, with mapOf()'s warning. The caves (Rules.escape) bring their
- * map and their host's part in a chunk of this library, before the room is made; without it the socket closes.
+ * map and their host's part in a chunk of this library, before the room is made; without it the socket closes. So does
+ * the insurgent city, its map alone; picked by the host for the next match, the pick waits for it and is dropped without it.
  */
 export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef): SocketLike => {
   const key = 'tiny-fps:' + room;
@@ -94,13 +99,38 @@ export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef
     return out;
   };
 
+  /** Each peer's picks of the next map so far: one that waited for its chunk gives way to his later one. */
+  const picks = new WeakMap<Conn, number>();
+  /** Hands the Room a peer's frame; the host's pick of the insurgent city once its maps are in, so that Highline never plays in its place. */
+  const receive = (conn: Conn, data: Data): void => {
+    const m = typeof data === 'string' ? parseText<ClientText>(data) : null;
+    if (m?.t === 'map') {
+      const n = (picks.get(conn) ?? 0) + 1;
+      picks.set(conn, n);
+      if (m.map === REVOLT_MAP && !revoltMaps()) {
+        loadRevolt().then(
+          () => n === picks.get(conn) && !closed && game!.receive(conn, data),
+          () => {},
+        );
+        return;
+      }
+    }
+    game!.receive(conn, data);
+  };
+
   const host = (done: () => void): void => {
     if (closed) {
       return done();
     }
-    if (isCaves({ ...RULES, ...rules }) && !cavesHost()) {
-      // The room is made once their chunk is in: what is sent meanwhile waits in the queue.
-      loadCavesHost().then(
+    const late =
+      isCaves({ ...RULES, ...rules }) && !cavesHost()
+        ? loadCavesHost
+        : !map && mapKey(rules?.map) === REVOLT_MAP && !revoltMaps()
+          ? loadRevolt
+          : undefined;
+    if (late) {
+      // The room is made once its map's chunk is in: what is sent meanwhile waits in the queue.
+      late().then(
         () => host(done),
         () => {
           close();
@@ -115,7 +145,7 @@ export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef
     game = new Room(rules, map);
     game.start(workerEvery);
     game.connect(self);
-    pending().forEach(d => game!.receive(self, d));
+    pending().forEach(d => receive(self, d));
     post({ kind: 'h' });
   };
 
@@ -134,7 +164,7 @@ export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef
           remotes.set(from, conn);
           game.connect(conn);
         }
-        game.receive(conn, msg.data!);
+        receive(conn, msg.data!);
       } else if (kind === 'b' && conn) {
         remotes.delete(from);
         game.disconnect(conn);
@@ -163,7 +193,7 @@ export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef
       join = JSON.stringify({ ...m, t: 'join', name });
     }
     if (game) {
-      game.receive(self, data);
+      receive(self, data);
     } else if (hostId) {
       post({ kind: 'm', data });
     } else {

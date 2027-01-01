@@ -7,18 +7,34 @@ export const MIRROR_BOXES = 256;
 export const MIRROR_REACH = 90;
 export const MIRROR_STEP = 10;
 
-/** The boxes the glass and the steel reflect near (x, z): the map's solid brushes within MIRROR_REACH of it, in the plan. */
-export const mirrorBoxes = (brushes: readonly Brush[] = [], x: number, z: number): Brush[] =>
-  brushes
-    .filter(
-      b =>
-        !b.ghost &&
-        Math.hypot(
-          Math.max(b.min[0] - x, 0, x - b.max[0]),
-          Math.max(b.min[2] - z, 0, z - b.max[2]),
-        ) < MIRROR_REACH,
-    )
-    .slice(0, MIRROR_BOXES);
+/** Square metres of a box's largest face. */
+const faceOf = ({ min, max }: Brush): number => {
+  const [a, b, c] = [0, 1, 2].map(k => max[k] - min[k]);
+  return Math.max(a * b, b * c, c * a);
+};
+
+/**
+ * The boxes the glass and the steel reflect near (x, z): the map's solid brushes within MIRROR_REACH of it, in the plan; the
+ * `most` largest of them (Decor.mirrored), in the map's order.
+ */
+export const mirrorBoxes = (
+  brushes: readonly Brush[] = [],
+  x: number,
+  z: number,
+  most = MIRROR_BOXES,
+): Brush[] => {
+  const near = brushes.filter(
+    b =>
+      !b.ghost &&
+      Math.hypot(Math.max(b.min[0] - x, 0, x - b.max[0]), Math.max(b.min[2] - z, 0, z - b.max[2])) <
+        MIRROR_REACH,
+  );
+  if (most >= MIRROR_BOXES || near.length <= most) {
+    return near.slice(0, MIRROR_BOXES);
+  }
+  const kept = new Set([...near].sort((a, b) => faceOf(b) - faceOf(a)).slice(0, most));
+  return near.filter(b => kept.has(b));
+};
 
 /** A map that has glass or steel, so a program that mirrors the boxes (MIRROR). */
 export const mirrors = (brushes: readonly Brush[] = []): boolean =>

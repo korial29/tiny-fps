@@ -6,7 +6,7 @@ import type { RainBudget } from '../weather/types';
 import type { Own } from './late/wardrobe';
 import type { Fend } from '../katana/ward/state';
 import type { Pieces } from './store';
-import type { Choice, PlayerState, Rover } from '../../shared/types';
+import type { PlayerState, Rover } from '../../shared/types';
 import type { Look } from '../soldier/types';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
@@ -183,7 +183,7 @@ export interface Renderer {
   /** The body of each player (PlayerInfo.body, BODY), from the roster: the man's for one not in it; and the skin and haircut he picked, his id's for one not in `looks`. */
   wear(
     builds: ReadonlyMap<number, number>,
-    looks?: ReadonlyMap<number, Choice>,
+    looks?: ReadonlyMap<number, Look>,
     /** The roster's colours (CSS): with them, each runner's own pieces are made too (fitting()). */
     colors?: ReadonlyMap<number, string>,
     /**

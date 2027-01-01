@@ -4,7 +4,7 @@
 import type { Weak } from '../../../shared/infiltration/types';
 import type { Vec3 } from '../../mesh';
 
-export type Kind = Exclude<Weak['kind'], 'egg'>;
+export type Kind = Exclude<Weak['kind'], 'egg' | 'relay' | 'gate'>;
 
 /** The blink: a slow soft pulse, `far` its reach, gone over the last `fade` metres of it. Faint enough to be missed at a run. */
 export const BLINK = { period: 2.5, far: 18, fade: 5 } as const;
@@ -30,4 +30,7 @@ export const CHIP: Readonly<Record<Weak['kind'], Vec3>> = {
   window: [0.42, 0.52, 0.58],
   grate: [0.26, 0.13, 0.07],
   egg: [0.62, 0.66, 0.1],
+  // An uprising's (uprising/relays.ts).
+  relay: [0.3, 0.31, 0.33],
+  gate: [0.2, 0.2, 0.22],
 };

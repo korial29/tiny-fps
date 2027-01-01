@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
+import { RANK_MAX } from '../../shared/rank/data';
 import type { Choice, PlayerState } from '../../shared/types';
 import { createEffects } from '../play/effects';
 import { createRenderer } from '../render';
@@ -200,6 +201,16 @@ describe('a ranked marine\u2019s combat helmet, fitted at load (armor/rank/helme
     expect(drawn(3, 0, look, blue)).toBe(0);
     expect(drawn(4, 1, look, blue)).toBe(0);
   });
+
+  it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])(
+    'builds no piece of an uprising\u2019s leader in gold in a match frame (uprising/gold/gold.ts), class %i',
+    role => {
+      const rd = createRenderer(gl.canvas, ROOM);
+      const [id, color, look] = [6, '#3b6be2', { role, rank: RANK_MAX, gold: true }];
+      rd.wear(new Map([[id, 0]]), new Map([[id, look]]), new Map([[id, color]]));
+      expect(drawn(id, 0, look, color)).toBe(0);
+    },
+  );
 
   it('warms nothing in an unranked room: the helmet is built when a rank wears it', () => {
     const rd = createRenderer(gl.canvas, ROOM);

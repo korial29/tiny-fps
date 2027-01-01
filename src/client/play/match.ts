@@ -236,8 +236,8 @@ export const play = (
   // The theme is the overture's until the player is in the game: one theme, not two out of step.
   audio.hold(!!overture?.live);
   hud.mute(audio.muted);
-  // The caves count no kills (docs/CAVES.md).
-  if (!world.def.caves) {
+  // The caves count no kills (docs/CAVES.md), and an uprising tells its goal there (hud/scorebar/revolt.ts).
+  if (!world.def.caves && !world.def.revolt) {
     hud.frags(0);
   }
   hud.visor(!!world.def.helmets);
@@ -403,7 +403,8 @@ export const play = (
     () => s.ranks,
     () => s.bars,
     vipId,
-    foughtId,
+    // An uprising's leader has his name and his health at the top, as a boss (uprising/leader.ts).
+    world.def.revolt ? officerId : foughtId,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xeno's body goes after a while. */
@@ -568,6 +569,15 @@ export const play = (
         if (m.open) {
           audio.play(SOUND.TACKLE, m.at, -2, 0.7);
         }
+      }
+      if (m.kind === 'relay') {
+        // An uprising's relays: sheet metal struck, then the box torn down in its sparks (docs/UPRISING.md).
+        audio.play(m.open ? SOUND.CRASH : SOUND.HULL, m.at, m.open ? 2 : 1, m.open ? 1.1 : 0.7);
+        if (m.open) {
+          audio.play(SOUND.ARC, m.at, 1, 0.8);
+        }
+      } else if (m.kind === 'gate') {
+        audio.play(SOUND.DOOR, m.at, 4, 0.5);
       }
       s.night?.weak(m);
     },

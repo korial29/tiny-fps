@@ -82,7 +82,7 @@ describe('the forecast of the coming enemy phase', () => {
       forecastOf(a, f({ territory: 'gutter-mile', kind: 'raid', mode: 'survival' }))!.text,
     ).toMatch(/^Expected: xeno raid on /);
     expect(
-      forecastOf(a, f({ territory: 'gutter-mile', kind: 'uprising', mode: 'deathmatch' }))!.text,
-    ).toBe('Expected: uprising in Gutter Mile, deathmatch or escort');
+      forecastOf(a, f({ territory: 'gutter-mile', kind: 'uprising', mode: 'uprising' }))!.text,
+    ).toBe('Expected: uprising in Gutter Mile, insurgent city or escort');
   });
 });

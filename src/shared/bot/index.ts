@@ -372,6 +372,11 @@ export class Bot extends BotWatch {
       }
     }
     const move = this.gait(s, this.pilot(p));
+    const swipe = this.swipe(s);
+    if (swipe !== undefined) {
+      this.look = this.aim = swipe;
+      return { keys: move.keys | FIRE, yaw: swipe, pitch: 0 };
+    }
     // An escort whose owner is past the leash runs back to him rather than fight; so does an
     // officer in flight who is not cornered (assassination/goal.ts).
     const fight = this.fight(s, move.free && !(lead && astray(p, lead)) && !this.flees(s));

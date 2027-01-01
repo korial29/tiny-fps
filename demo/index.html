@@ -184,7 +184,7 @@
         gap: 16px;
       }
       /* The landing offers one map (modes.ts offersMap()): its card keeps a card's size. */
-      .maps:has(.map[hidden]) {
+      .maps:not(:has(.map:not([hidden]) ~ .map:not([hidden]))) {
         grid-template-columns: minmax(220px, 480px);
         justify-content: center;
       }
@@ -1336,6 +1336,19 @@
               <img
                 src="./maps/seraphfall.png"
                 alt="Seraphfall from afar: the fallen seraph's wings, ribs and chains hung over the red glow of Hell, a camp at each wing tip"
+              />
+              <i>✓</i>
+              <div>
+                <em></em>
+                <strong></strong>
+                <p></p>
+              </div>
+            </label>
+            <label class="map">
+              <input type="radio" name="map" value="revolt" />
+              <img
+                src="./maps/revolt.png"
+                alt="The Insurgent City by night: a burning wreck and a bus across an avenue of looted shops, skyscrapers over it"
               />
               <i>✓</i>
               <div>

@@ -27,6 +27,8 @@ import { Throne } from './boss/match';
 import { isAssault } from './assault';
 import { isInfiltration } from './infiltration';
 import { Sneak } from './infiltration/match';
+import { isUprising } from './uprising';
+import { Uprising } from './uprising/match';
 import { isCaves } from './caves';
 import type { Caves } from './caves/match';
 import { cavesHost } from './caves/registry';
@@ -115,6 +117,8 @@ export class Ctf {
    * officer's downs. Absent in the other modes, and on a map with no fort (WorldDef.fort).
    */
   public sneak?: Sneak;
+  /** The uprising (uprising/): the player's lives and what the rebels know, beside `hit`. Absent in the other modes, and on a map without its places (WorldDef.revolt). */
+  public revolt?: Uprising;
   /** The caves (caves/): the ambushes and the scenes on the host. Absent in every other game. */
   public caves?: Caves;
 
@@ -136,6 +140,9 @@ export class Ctf {
     }
     if (isInfiltration(rules) && world.def.fort) {
       this.sneak = new Sneak(world.def.fort, rules.seed);
+    }
+    if (isUprising(rules) && world.def.revolt) {
+      this.revolt = new Uprising(world.def.revolt);
     }
     if (isCaves(rules) && world.caves) {
       const host = cavesHost();
@@ -314,6 +321,7 @@ export class Ctf {
     this.boss?.reset();
     this.assault?.reset();
     this.sneak?.reset();
+    this.revolt?.reset();
     this.caves?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
@@ -334,6 +342,10 @@ export class Ctf {
       if (this.sneak && !this.sneak.guards.has(id) && this.sneak.die()) {
         this.lose();
       }
+      // The uprising's, as well.
+      if (this.revolt && !this.revolt.rebels.has(id) && this.revolt.die()) {
+        this.lose();
+      }
     }
   }
 
@@ -345,7 +357,16 @@ export class Ctf {
   /** The part of a snapshot that is the match's. */
   public wire(): Pick<
     Snapshot,
-    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault' | 'sneak' | 'caves'
+    | 'score'
+    | 'clock'
+    | 'over'
+    | 'flags'
+    | 'zone'
+    | 'boss'
+    | 'assault'
+    | 'sneak'
+    | 'revolt'
+    | 'caves'
   > {
     return {
       score: [...this.score],
@@ -357,6 +378,7 @@ export class Ctf {
       ...(this.boss ? { boss: this.boss.wire() } : {}),
       ...(this.assault ? { assault: this.assault.wire() } : {}),
       ...(this.sneak ? { sneak: this.sneak.wire(this.world.weak) } : {}),
+      ...(this.revolt ? { revolt: this.revolt.wire(this.world.weak) } : {}),
       ...(this.caves ? { caves: this.caves.wire() } : {}),
     };
   }

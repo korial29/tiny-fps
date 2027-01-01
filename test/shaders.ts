@@ -6,6 +6,8 @@ import { CITY_SHADER } from '../src/client/city/shader';
 import { FORT_SHADER } from '../src/client/fort/search/glsl';
 import { BEACH_SHADER } from '../src/client/landfall/shader';
 import { MOON_SHADER } from '../src/client/moonscape/shader';
+import { revoltShader } from '../src/client/revolt/shader';
+import { REVOLT } from '../src/shared/revolt/level';
 import { SERAPH_SHADER } from '../src/client/seraph-sky/shader';
 import { BARE, fragOf } from '../src/client/render';
 import type { Decor } from '../src/client/render';
@@ -21,6 +23,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   palace: undefined,
   // The night fort's searchlights.
   fort: FORT_SHADER,
+  // The insurgent city's wet streets, without the signs its chunk lights.
+  revolt: revoltShader([], REVOLT.brushes),
   // The caves' rock and water.
   caves: CAVES_SHADER,
 };

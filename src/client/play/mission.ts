@@ -6,6 +6,7 @@ import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
 import { ATTACKERS } from '../../shared/assassination/data';
+import { leaderOut } from '../../shared/uprising';
 import { ALERT } from '../../shared/infiltration/types';
 import { sneakLine } from '../hud/scorebar/sneak';
 import { ESCORTS } from '../../shared/vip/data';
@@ -58,7 +59,8 @@ export const matchHud = (
     // Assassination: the attackers see where the officer is while he is up; in an infiltration, once
     // the player has seen him (docs/INFILTRATION.md).
     const { sneak } = match;
-    const known = !sneak || sneak.seen;
+    // An uprising's leader, once his gate is open (the user, 2027-01-01).
+    const known = match.revolt ? leaderOut(match.revolt) : !sneak || sneak.seen;
     const id = isAssassinationLook() && known && you.team === ATTACKERS ? officerId() : undefined;
     const officer = id === undefined || id === you.id ? undefined : who(id);
     // The infiltration's guard whose doubt is the most filled, and which way he is.
@@ -86,7 +88,9 @@ export const matchHud = (
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
             zone: zoneHeld(match.zone),
             points,
-            ...(officer && !officer.down ? { officer: [officer.x, officer.y, officer.z] } : {}),
+            ...(officer && !officer.down
+              ? { [match.revolt ? 'leader' : 'officer']: [officer.x, officer.y, officer.z] }
+              : {}),
             ...(sneak && doubter && !doubter.down
               ? {
                   doubt: {

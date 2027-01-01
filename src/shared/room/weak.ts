@@ -1,6 +1,6 @@
 // The infiltration's weak spots in the room (weak/, docs/INFILTRATION.md): what the player's blows,
 // shots and blasts do to them, the noise the guards hear of it, and what every page is told of it. The
-// guards never break one. The room's world holds their state, which Sneak.wire() sends.
+// guards never break one. An uprising's relays too (uprising/): blows alone. The room's world holds their state, which Sneak.wire() sends.
 import { ATTACKERS } from '../assassination/data';
 import { DISK_RETURN, NADE } from '../constants/guns';
 import { SHOT_HEARD } from '../infiltration/data';
@@ -22,7 +22,7 @@ import type { Player } from './shared';
 const told = (room: Room, k: number, reach: number, low = false): void => {
   const { weak, open } = room.world.weak![k];
   const at = [0, 1, 2].map(a => (weak.min[a] + weak.max[a]) / 2) as Vec3;
-  room.ctf.sneak!.noise(upOf(room.players()), at, reach);
+  (room.ctf.sneak ?? room.ctf.revolt)!.noise(upOf(room.players()), at, reach);
   const text = JSON.stringify({
     t: 'weak',
     k,
@@ -36,15 +36,26 @@ const told = (room: Room, k: number, reach: number, low = false): void => {
 
 /** The swing the player `p` has just struck with: a blow on the weak spot it meets. His page plays the same one ahead (play/predict.ts). */
 export const bash = (room: Room, p: Player): void => {
-  if (!room.world.weak || !room.ctf.sneak || p.bot || p.state.down || room.ctf.over) {
+  if (
+    !room.world.weak ||
+    !(room.ctf.sneak || room.ctf.revolt) ||
+    p.bot ||
+    p.state.down ||
+    room.ctf.over
+  ) {
     return;
   }
   const k = swingAt(room.world, p.state, room.kit(p));
   if (k >= 0) {
+    const shut = room.world.weak.findIndex(s => s.weak.kind === 'gate' && !s.open);
     batter(room.world, k);
     const [low, up] = BLOW_HEARD[room.world.weak![k].weak.kind];
     const crouched = heightOf(p.state) < PLAYER_H;
     told(room, k, crouched ? low : up, crouched);
+    // An uprising's last relay opens the leader's gate (weak/ batter()).
+    if (shut >= 0 && room.world.weak[shut].open) {
+      told(room, shut, 0);
+    }
   }
 };
 

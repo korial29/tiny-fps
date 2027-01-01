@@ -1,4 +1,4 @@
-// The night fort's weak spots, or the wall of eggs of the caves, on the shots page (Fly.weak), as a match hands them to the scenery
+// The night fort's weak spots, the wall of eggs of the caves or an uprising's relays then its gate, on the shots page (Fly.weak), as a match hands them to the scenery
 // (CtfScene.weak): all whole but `blows` taken by each, or broken from `after` seconds on; `pulse` holds
 // the blink's clock (client/fort/weak/) at a share of its period, 0.5 its top.
 import { FORT } from '../src/shared/fort/level';
@@ -16,7 +16,8 @@ export const blinkAt = (weak: Fly['weak'], now: number, caves = false): number =
 };
 
 export const weakOf = (weak: Fly['weak'], elapsed: number, def: WorldDef = FORT) => {
-  const spots = (def.caves?.wall?.eggs ?? FORT.fort?.weak ?? []).map((w, k) => ({
+  const revolt = def.revolt && [...def.revolt.relays.map(r => r.box), def.revolt.gate];
+  const spots = (revolt ?? def.caves?.wall?.eggs ?? FORT.fort?.weak ?? []).map((w, k) => ({
     weak: w,
     blows: weak?.blows?.[k] ?? 0,
     open:

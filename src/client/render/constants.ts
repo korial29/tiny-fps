@@ -24,6 +24,8 @@ export const CAVES_TAIL = 1 << 24;
  * none of 4 (monkey, seed 1). The user agreed to the 47 MB of GPU memory more (2026-12-29).
  */
 export const BEACH_TAIL = 1 << 24;
+/** The same in the insurgent city, whose level is 200 MB of each of the three buffers: a deathmatch grew them three times over in its first minute (2027-01-01). */
+export const REVOLT_TAIL = 1 << 24;
 /** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
 export const MAX_PIXELS = 1920 * 1080;
 

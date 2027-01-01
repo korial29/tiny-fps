@@ -2,9 +2,9 @@
 // pixel-art picture and a name alone, and the rules, facts and story of the one pointed at show in
 // a panel under them (the user, 2026-12-22). Picking one goes on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
-import { modeOn } from '../src/client/catalog';
+import { MAP_LIST, modeOn } from '../src/client/catalog';
 import { mapOf } from '../src/shared/maps';
-import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
+import { MODES as MODE_KEYS, SOME_MODES, defaultModeOn, modeOf, playsOn } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { tacticsOn } from '../src/shared/tactics/maps';
 import { paint } from './art';
@@ -45,6 +45,9 @@ const NAMES: Record<GameMode, string> = {
   assault: 'The landing',
   tactics: 'Tactics',
 };
+
+/** The name of a map of the menus by its key; an unknown key is shown as it is. */
+export const mapName = (key: string): string => MAP_LIST.find(m => m.key == key)?.name ?? key;
 
 /** The name of a mode by its key; an unknown key is shown as it is. */
 export const modeName = (key: string): string => NAMES[key as GameMode] ?? key;
@@ -197,9 +200,9 @@ export const modeCards = (root: HTMLElement, pick: (key: string) => void) => {
   return show;
 };
 
-/** `mode` as the map plays it: the landing off Landfall is capture the flag, every other mode stays. */
+/** `mode` as the map plays it: the landing off Landfall is capture the flag, a mode the insurgent city does not play its default, every other mode stays. */
 export const landingOn = (mode: string, map: string): GameMode =>
-  mode == 'assault' ? modeOn(mode, map) : modeOf(mode);
+  mode == 'assault' || !playsOn(modeOf(mode), map) ? modeOn(mode, map) : modeOf(mode);
 
 /** The mode a link or the last visit asks for on `map`: none or an unknown one plays the map's default (the landing on Landfall). */
 export const askedMode = (asked: string | null | undefined, map: string): GameMode =>
@@ -208,10 +211,14 @@ export const askedMode = (asked: string | null | undefined, map: string): GameMo
 /** The landing's one map. */
 export const LANDING_MAP = 'landfall';
 
-/** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), the tactics' own (tactics/maps.ts), every map for the others. */
+/** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), the tactics' own (tactics/maps.ts), and for the others every map that plays them (the insurgent city: deathmatch and survival). */
 export const offersMap = (mode: string, map: string): boolean =>
-  mode == 'assault' ? map == LANDING_MAP : mode != 'tactics' || tacticsOn(map);
+  mode == 'assault'
+    ? map == LANDING_MAP
+    : mode == 'tactics'
+      ? tacticsOn(map)
+      : playsOn(modeOf(mode), map);
 
 /** The world `map`'s card tells once `mode` is picked: the landing is its own level, the beachhead; every other mode tells the map itself. */
 export const cardDef = (mode: string, map: string) =>
-  mapOf(map, mode == 'assault' ? 'assault' : undefined);
+  mapOf(map, mode == 'assault' || Object.hasOwn(SOME_MODES, map) ? modeOf(mode) : undefined);

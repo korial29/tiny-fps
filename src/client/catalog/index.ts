@@ -2,7 +2,7 @@
 // A plain table, not MAPS: importing src/shared/maps.ts would pull every map's geometry into the
 // main bundle. catalog.test.ts checks the table against MAPS.
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
-import { defaultModeOn, type GameMode } from '../../shared/mode';
+import { defaultModeOn, playsOn, type GameMode } from '../../shared/mode';
 
 export type ClassKey = 'marine' | 'ninja' | 'astronaut' | 'xeno' | 'hunter';
 
@@ -29,6 +29,8 @@ export const MAP_LIST: readonly { key: string; name: string; helmets: boolean }[
   { key: 'tranquility', name: 'Tranquility', helmets: true },
   { key: 'landfall', name: 'Landfall', helmets: false },
   { key: 'seraphfall', name: 'Seraphfall', helmets: false },
+  // In deathmatch and survival alone (the user, 2027-01-01; SOME_MODES in src/shared/mode.ts).
+  { key: 'revolt', name: 'The Insurgent City', helmets: false },
 ];
 
 export const MAP_KEYS: readonly string[] = MAP_LIST.map(m => m.key);
@@ -45,9 +47,11 @@ const LANDING = { key: 'assault', name: 'The landing' } as const;
 /** What the landing is, in a line (the mode list of a menu). */
 export const LANDING_PITCH = 'Attack from the sea, take a bunker, then the summit.';
 
-/** The modes a map offers: MODES, plus the landing on Landfall. */
+const SOME = MODES.filter(m => playsOn(m.key, 'revolt'));
+
+/** The modes a map offers: MODES, plus the landing on Landfall, less those the insurgent city does not play. */
 export const modesOn = (map?: string): readonly { key: GameMode; name: string }[] =>
-  map == 'landfall' ? [LANDING, ...MODES] : MODES;
+  map == 'landfall' ? [LANDING, ...MODES] : map == 'revolt' ? SOME : MODES;
 
 /** The mode played when `mode` is asked on the map: itself if the map offers it, else the map's default. */
 export const modeOn = (mode: string | undefined, map?: string): GameMode =>

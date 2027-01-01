@@ -2,7 +2,7 @@ import { loadClasses, loadWeapons, tinyFps, warmLobby } from '../src/client';
 import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
-import { MAPS } from '../src/shared/maps';
+import { MAP_KEYS } from '../src/client/catalog';
 import { tacticsMap } from '../src/shared/tactics/maps';
 
 import { serverBrowser } from './lobby/browser';
@@ -19,6 +19,7 @@ import {
   askedMode,
   cardDef,
   landingOn,
+  mapName,
   modeCards,
   modeName,
   offersMap,
@@ -141,7 +142,7 @@ const sync = () => {
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent =
-    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? (multi ? 'your squads against another commander' : `your squads against the AI commander, ${level.toLowerCase()}`) : bots}`;
+    `${cardDef(fields.game.value, fields.map.value).name} · ${title.toLowerCase()} · ${squads ? (multi ? 'your squads against another commander' : `your squads against the AI commander, ${level.toLowerCase()}`) : bots}`;
 };
 
 const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
@@ -151,7 +152,7 @@ const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T
 const apply = (k: Kind, link = false) => {
   const was = load(k);
   const q = link ? new URLSearchParams(location.search) : new URLSearchParams();
-  fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
+  fields.map.value = pick(q.get('map') ?? was.map, [...MAP_KEYS], 'highline');
   // A link that names the map without a mode plays the map's own default: the landing on Landfall.
   const asked = q.get('game') ?? (q.has('map') ? undefined : was.game);
   fields.game.value = askedMode(asked, fields.map.value);
@@ -245,7 +246,7 @@ const joinRoom = (room: RoomRow, server: string) => {
   const dialog = $<HTMLDialogElement>('join-dialog');
   $('join-title').textContent = room.title;
   $('join-info').textContent =
-    `${modeName(room.mode)} · ${MAPS[room.map]?.name ?? room.map} · ${room.players}/${room.max} players`;
+    `${modeName(room.mode)} · ${mapName(room.map)} · ${room.players}/${room.max} players`;
   const name = $<HTMLInputElement>('join-name');
   name.value = fields.name.value;
   pending = () => {
@@ -365,6 +366,9 @@ const pickMode = (key: string) => {
   // The landing is Landfall's alone: picking it sets the map.
   if (key == 'assault') {
     fields.map.value = LANDING_MAP;
+  } else if (!offersMap(key, fields.map.value)) {
+    // The map of the last choice may not play this mode (the insurgent city).
+    fields.map.value = 'highline';
   }
   ahead(at() + 1);
 };

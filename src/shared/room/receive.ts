@@ -2,6 +2,7 @@ import { armLander } from '../assault/arms';
 import { rankFrom } from '../rank/ladder';
 import { isDeathmatch, sidearm } from '../deathmatch';
 import { MAPS } from '../maps';
+import { SOME_MODES, modeOf, playsOn } from '../mode';
 import { decodeInput } from '../protocol/input';
 import { parseText } from '../protocol/text';
 import type { ClientText } from '../protocol/text';
@@ -29,7 +30,8 @@ export const receiving = {
         msg?.t === 'map' &&
         !this.rules.lockMap &&
         p === this.host() &&
-        Object.hasOwn(MAPS, msg.map)
+        (Object.hasOwn(MAPS, msg.map) ||
+          (Object.hasOwn(SOME_MODES, msg.map) && playsOn(modeOf(this.rules.mode), msg.map)))
       ) {
         this.next = msg.map === this.mapName ? undefined : msg.map;
         this.roster();

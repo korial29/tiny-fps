@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
 import * as shared from '../src/shared/mode';
 import { MAPS } from '../src/shared/maps';
+import { REVOLT_ARENA } from '../src/shared/revolt/arena';
+import { MAP_KEYS } from '../src/client/catalog';
 import { BEACHHEAD } from '../src/shared/beachhead/level';
 import { TACTICS_MAPS } from '../src/shared/tactics/maps';
-import { MODES, askedMode, cardDef, landingOn, modeName, offersMap } from './modes';
+import { MODES, askedMode, cardDef, landingOn, mapName, modeName, offersMap } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -52,6 +54,24 @@ describe('the map step', () => {
       );
     }
     expect([...TACTICS_MAPS]).toEqual(maps);
+  });
+
+  it('offers the insurgent city for deathmatch and survival alone, and plays one of them there', () => {
+    const offered = ALL.filter(mode => offersMap(mode, 'revolt'));
+    expect(offered).toEqual(['survival', 'deathmatch']);
+    for (const mode of ALL) {
+      expect(landingOn(mode, 'revolt')).toBe(mode == 'survival' ? 'survival' : 'deathmatch');
+      expect(cardDef(mode, 'revolt').name).toBe(mapName('revolt'));
+    }
+    expect(askedMode(undefined, 'revolt')).toBe('deathmatch');
+    expect(cardDef('survival', 'revolt')).toBe(REVOLT_ARENA);
+    expect(cardDef('deathmatch', 'revolt')).toBe(REVOLT_ARENA);
+  });
+
+  it('has a card for every map of the menus', () => {
+    const html = readFileSync('demo/index.html', 'utf8');
+    const cards = [...html.matchAll(/name="map" value="(\w+)"/g)].map(m => m[1]);
+    expect(cards).toEqual(MAP_KEYS);
   });
 });
 

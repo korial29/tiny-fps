@@ -184,7 +184,7 @@
         gap: 16px;
       }
       /* The landing offers one map (modes.ts offersMap()): its card keeps a card's size. */
-      .maps:has(.map[hidden]) {
+      .maps:not(:has(.map:not([hidden]) ~ .map:not([hidden]))) {
         grid-template-columns: minmax(220px, 480px);
         justify-content: center;
       }
@@ -231,6 +231,15 @@
         object-fit: cover;
         filter: saturate(0.9) brightness(0.85);
         transition: filter 0.15s;
+      }
+      /* The insurgent city waits for its picture (docs/UPRISING.md): a night street's glow in its place. */
+      .map .unpictured {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background:
+          radial-gradient(ellipse at 50% 100%, #f7782a66, transparent 60%),
+          linear-gradient(#0b1220, #1d2433);
       }
       /* Landfall holds two pictures, the landing's and the others' (modes.ts cardDef()). */
       .map img[hidden] {
@@ -1151,7 +1160,8 @@
           grid-template-columns: 112px 1fr;
           grid-template-rows: none;
         }
-        .map img {
+        .map img,
+        .map .unpictured {
           height: 100%;
           aspect-ratio: auto;
         }
@@ -1337,6 +1347,16 @@
                 src="./maps/seraphfall.png"
                 alt="Seraphfall from afar: the fallen seraph's wings, ribs and chains hung over the red glow of Hell, a camp at each wing tip"
               />
+              <i>✓</i>
+              <div>
+                <em></em>
+                <strong></strong>
+                <p></p>
+              </div>
+            </label>
+            <label class="map">
+              <input type="radio" name="map" value="revolt" />
+              <span class="unpictured" aria-hidden="true"></span>
               <i>✓</i>
               <div>
                 <em></em>

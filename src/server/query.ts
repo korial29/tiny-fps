@@ -1,7 +1,7 @@
 import { bossOf } from '../shared/boss/kinds';
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
-import { defaultModeOn, modeOf } from '../shared/mode';
+import { defaultModeOn, modeOf, playsOn } from '../shared/mode';
 import { tacticsMap } from '../shared/tactics/maps';
 import { seedFrom } from '../shared/tactics/open';
 import type { Rules } from '../shared/types';
@@ -30,6 +30,10 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   // Landfall without a mode plays the landing (the user, 2026-12-19); a mode set by the server's
   // own defaults (MODE) or by the query stays.
   if (rules.mode === undefined && rules.map !== undefined) {
+    rules.mode = defaultModeOn(rules.map);
+  }
+  // A map of some modes alone (the insurgent city) plays its default in any other, tactics but: they have their own maps.
+  if (rules.mode !== undefined && rules.mode !== 'tactics' && !playsOn(rules.mode, rules.map)) {
     rules.mode = defaultModeOn(rules.map);
   }
   const num = (key: string): number | undefined => {

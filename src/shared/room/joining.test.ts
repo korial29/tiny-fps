@@ -8,6 +8,7 @@ import {
   TICK_HZ,
 } from '../constants/core';
 import { HIGHLINE } from '../map';
+import { MODES } from '../mode';
 import { MOON } from '../moon';
 import { navBuilt } from '../nav';
 import { Room } from '../room';
@@ -265,6 +266,17 @@ describe('Room: the host picks the map', () => {
     // Picking the map played takes the pick back.
     pick(room, a, 'highline');
     expect(roster(b).next).toBeUndefined();
+  });
+
+  it('takes the insurgent city in deathmatch and survival alone', () => {
+    for (const mode of MODES) {
+      const room = new Room({ mode });
+      const a = join(room, 'Ann');
+      pick(room, a, 'revolt');
+      expect(roster(a).next).toBe(
+        mode === 'deathmatch' || mode === 'survival' ? 'revolt' : undefined,
+      );
+    }
   });
 
   it('ignores every pick under rules.lockMap: the room keeps rules.map', () => {

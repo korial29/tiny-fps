@@ -103,6 +103,7 @@ import cavesHang from './caves-hang.mjs';
 import cavesScenes from './caves-scenes.mjs';
 import xenoHang from './xeno-hang.mjs';
 import fort from './fort.mjs';
+import revolt from './revolt.mjs';
 import { hyoko, krigare, terran } from './fort-dress.mjs';
 import {
   shadowsCaves,
@@ -319,6 +320,8 @@ export const TARGETS = {
   seraphfall,
   // The night fort, the infiltration's arena (docs/INFILTRATION.md).
   fort,
+  // The insurgent city, the uprisings' arena (docs/UPRISING.md).
+  revolt,
   // The caves, the conquest's first level (docs/CAVES.md).
   caves,
   'caves-foes': cavesFoes,

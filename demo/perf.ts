@@ -360,6 +360,7 @@ const SCENERY = import.meta.glob([
   '../src/client/palace/palace.ts',
   '../src/client/fort/fort.ts',
   '../src/client/caves/caves.ts',
+  '../src/client/revolt/revolt.ts',
 ]);
 const OWN: Record<string, string> = {
   highline: 'highline/highline',
@@ -369,6 +370,7 @@ const OWN: Record<string, string> = {
   palace: 'palace/palace',
   fort: 'fort/fort',
   caves: 'caves/caves',
+  revolt: 'revolt/revolt',
 };
 const preload = (key: string) =>
   Promise.all(

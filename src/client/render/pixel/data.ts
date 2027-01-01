@@ -235,6 +235,7 @@ export const SKY_STEPS: Record<string, number> = {
   seraph: 0,
   palace: 7,
   fort: 7,
+  revolt: 7,
 };
 /**
  * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen

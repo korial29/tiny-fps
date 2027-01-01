@@ -107,7 +107,12 @@ export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
  * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
  * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
  */
-export const ARENA_MODES = { palace: 'boss', fort: 'assassination', caves: 'survival' };
+export const ARENA_MODES = {
+  palace: 'boss',
+  fort: 'assassination',
+  caves: 'survival',
+  revolt: 'assassination',
+};
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 /** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
 export const GENERATED_SPOTS = ['over', 'busy'];

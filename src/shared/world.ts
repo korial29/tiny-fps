@@ -14,6 +14,7 @@ import type { Cove } from './beach/cove';
 import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
 import type { AssaultDef } from './assault/types';
+import type { RevoltDef } from './uprising/types';
 import { weakOf, withWeak } from './weak/state';
 import type { WeakState } from './weak/state';
 import { cavesOf } from './caves/state';
@@ -143,8 +144,8 @@ export interface WorldDef {
   fog?: [r: number, g: number, b: number, density: number];
   /** The share of GRAVITY that pulls the players down. Absent: 1. */
   gravity?: number;
-  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps) or the caves (their rock and glows). Absent: the city. */
-  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'caves';
+  /** What is drawn around the play area: the city (street, towers, parks, traffic) the moon (crater rim, base, stars, the Earth), the beach (sand, sea, forest, wreck) the Dictator's palace (its stands, crowd and volcano) or the night fort (its rocks, pines and lamps) or the caves (their rock and glows) or the insurgent city (its lamps and masts). Absent: the city. */
+  scenery?: 'city' | 'moon' | 'beach' | 'seraph' | 'palace' | 'fort' | 'caves' | 'revolt';
   /** Whether the runners wear space helmets, with the pack on the back, its hose and the breath. */
   helmets?: boolean;
   /** Whether the runners wear armour over a grey suit: white with space helmets, else in the team's colour. */
@@ -224,6 +225,8 @@ export interface WorldDef {
    * map built for the infiltration has them. Absent: every other map.
    */
   fort?: FortDef;
+  /** The insurgent city's garrison, relays and leader's hall (uprising/types.ts, docs/UPRISING.md): that map alone. */
+  revolt?: RevoltDef;
   /** The caves' parts, finds, ambushes and scenes (caves/types.ts, docs/CAVES.md): that map alone. */
   caves?: CavesDef;
 }

@@ -9,12 +9,22 @@ const target = role => ({
     // From 5 m at a player's eye height; and from 12 m, as in a match.
     near: { orbit: { away: 5, fov: 55, deg: 40, eye: 1.6, at: 0.6 }, then: dies },
     far: { orbit: { away: 12, fov: 60, deg: 40, eye: 1.6, at: 0.8 }, then: dies },
+    // In full armour, the rifle in hand: nothing of his kit may stay behind.
+    kit: { orbit: { away: 5, fov: 55, deg: 40, eye: 1.6, at: 0.6 }, then: dies, rank: 9 },
   },
   defaults: ['near'],
   scenes: {
     // The whole of it at real speed; and the sheet's frames, a tenth of a second apart.
     death: { cams: 'near', frames: '135', fps: '60', warmup: '1', speed: '0' },
     strip: { cams: 'near', frames: '22', fps: '10', warmup: '1', speed: '0' },
+    kit: {
+      cams: 'kit',
+      frames: '135',
+      fps: '60',
+      warmup: '1',
+      speed: '0',
+      set: 'ammo:-1,rifle:60,clip:30,rifled:true',
+    },
   },
 });
 

@@ -6,7 +6,7 @@ import { BARE, fragOf } from '../../render';
 import { SMOKE } from '../../landfall/data';
 import { PUDDLES } from '../street/data';
 import { revoltShader } from '../shader';
-import { MIRRORED, MOST_SIGNS, SIGN_STEP, TEMPER } from './data';
+import { MIRRORED, MOST_SIGNS, SIGN_STEP, TEMPER, THROWN } from './data';
 import { boxesSeen, glowsSeen } from './seen';
 import { lightUp } from './signs';
 import type { Sign } from './signs';
@@ -27,7 +27,6 @@ describe("the insurgent city's wet streets", () => {
       shader: revoltShader(signs, REVOLT.brushes),
     });
     for (const [n, name] of [
-      ['RVS', 'rvS'],
       ['RVB', 'rvB'],
       ['RVG', 'rvG'],
       ['RVP', 'rvP'],
@@ -37,8 +36,39 @@ describe("the insurgent city's wet streets", () => {
       expect(size, n).toBeGreaterThan(0);
       expect(src, name).toMatch(new RegExp(`const vec4 ${name}\\[${size}\\]`));
     }
-    expect(src).toContain('const int RVS=2;');
     expect(src).toContain(`const int RVP=${PUDDLES.length};`);
+  });
+
+  // Every sign tested on every pixel took some 3 ms of a 19 ms frame (2027-01-01).
+  it('tests a pixel against the boxes its signs light, each sign in every box over it', () => {
+    const signs: Sign[] = [];
+    for (let i = 0; i < 20; i++) {
+      lightUp(signs, [i * 5 - 50, 2 + (i % 3), (i % 4) * 7], [1, 0, 0], 1);
+    }
+    // Too high to light the street.
+    lightUp(signs, [0, 30, 0], [1, 0, 0], 1);
+    const src = revoltShader(signs, REVOLT.brushes).glsl!.lit!;
+    const open: [number[], number[]][] = [];
+    const seen: number[] = [];
+    const nums = (t: string) => t.split(',').map(Number);
+    const part =
+      /if\(all\(lessThan\(abs\(P-vec3\(([^)]+)\)\),vec3\(([^)]+)\)\)\)\)\{|rvl\(vec3\(([^)]+)\),vec3\([^)]+\),([\d.]+),|\}/g;
+    // After the test that opens the whole.
+    for (const [, mid, half, at, i] of src.slice(src.indexOf('{') + 1).matchAll(part)) {
+      if (mid) {
+        open.push([nums(mid), nums(half)]);
+      } else if (at) {
+        seen.push(Number(i));
+        expect(nums(at)).toEqual(signs[Number(i) - 1].at);
+        for (const [m, h] of open) {
+          nums(at).forEach((v, k) => expect(Math.abs(v - m[k]) + THROWN.reach).toBeLessThan(h[k]));
+        }
+        expect(open.length).toBeGreaterThan(2);
+      } else {
+        open.pop();
+      }
+    }
+    expect(seen.sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
   });
 
   it('mirrors the towers and the cars, and no more lights than it may', () => {

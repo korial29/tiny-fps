@@ -19,6 +19,8 @@ const rows = (name: string, all: number[][], n: number) => {
   const own = all.length ? all : [Array.from({ length: n }, () => 0)];
   return `const vec${n} ${name}[${own.length}]=vec${n}[](${own.map(v => vec(...v)).join(',')});\n`;
 };
+/** Signs a test of their box covers at least, and the height over which none lights anything. */
+const [NEST, TOP] = [3, 9];
 const size = (all: readonly unknown[]) => Math.max(1, all.length);
 
 /** What the city's shader is made of. */
@@ -31,23 +33,14 @@ export interface Wet {
 /**
  * After the noises. rvk(): how lit the sign `i` is now (data.ts TEMPER). rvp(): how far inside water the
  * ground at `q` is, under 0 past the shore. rvm(): what a ray from `p` along `r` meets, its boxes then its
- * lights, over the sky `k`.
+ * lights, over the sky `k`. rvl(): adds what the sign `i` at `a` throws on `p` to the light and the highlights.
  */
-const HEAD = ({ signs, boxes, glows }: Wet) => `#ifdef REVOLT
-const int RVS=${size(signs)};
+const HEAD = ({ boxes, glows }: Wet) => `#ifdef REVOLT
 const int RVB=${size(boxes)};
 const int RVG=${size(glows)};
 const int RVP=${size(PUDDLES)};
 const int RVT=${size(SKIDS)};
 ${rows(
-  'rvS',
-  signs.map(({ at, r }) => [...at, r]),
-  4,
-)}${rows(
-  'rvC',
-  signs.map(({ rgb }) => rgb.map(c => c * THROWN.gain)),
-  3,
-)}${rows(
   'rvB',
   boxes.map(b => b.plan),
   4,
@@ -102,6 +95,9 @@ for(int i=0;i<RVG;i++){vec3 d=rvG[i].xyz-p;float l=length(d);if(l>b+1.||dot(az,d
 float z=rvG[i].w/l,sx=(az.x*d.z-az.y*d.x)/(l*(z+${f(STREAK.wide)})),sy=(r.y-d.y/l)/(z+${f(STREAK.tall)}),q=sx*sx+sy*sy;if(q>6.)continue;
 float id=rvH[i].w;c+=rvH[i].rgb*(.55*exp(-q)+.6*exp(-5.*q))*(id>.5?rvk(id):id<-.5?1.:.75+.5*vn(vec2(T*5.,float(i)*9.)));}
 return c;}
+void rvl(vec3 a,vec3 k,float i,vec3 p,vec3 m,vec3 v,float e,inout vec3 l,inout vec3 sp){vec3 d=a-p;float q=dot(d,d);if(q>=${f(THROWN.reach ** 2)})return;
+float b=1.-q/${f(THROWN.reach ** 2)};d/=max(sqrt(q),1e-3);vec3 u=k*rvk(i)*b*b/(.5+.35*q);
+l+=u*max(dot(m,d)*.85+.15,0.);sp+=u*${f(THROWN.streak)}*pow(max(dot(m,nz(d+v)),0.),e);}
 #endif
 `;
 
@@ -146,13 +142,45 @@ if(rvd+rvw>0.)R=mix(mix(R,rvr>.5?${vec(...SHEEN.road)}:${vec(...SHEEN.walk)},rvd
 #endif
 `;
 
+interface Numbered {
+  s: Sign;
+  /** Its number (wet/signs.ts). */
+  i: number;
+}
+
+/**
+ * The calls of rvl() for `all`, halved across their longest side until `NEST` are left, each half under a test of the box its
+ * light reaches: a pixel meets a few tests and the signs near it. A loop over every sign on every pixel took some
+ * 3 ms of a 19 ms frame (2027-01-01).
+ */
+const nested = (all: readonly Numbered[]): string => {
+  const [lo, hi] = [Math.min, Math.max].map(m =>
+    [0, 1, 2].map(k => m(...all.map(({ s }) => s.at[k]))),
+  );
+  const mid = vec(...lo.map((v, k) => (v + hi[k]) / 2));
+  // A centimetre more than the light reaches: the numbers written are rounded.
+  const half = vec(...lo.map((v, k) => (hi[k] - v) / 2 + THROWN.reach + 0.01));
+  const k = [0, 1, 2].reduce((a, b) => (hi[b] - lo[b] > hi[a] - lo[a] ? b : a));
+  const row = [...all].sort((a, b) => a.s.at[k] - b.s.at[k]);
+  const inner =
+    all.length > NEST
+      ? [row.slice(0, row.length >> 1), row.slice(row.length >> 1)].map(nested).join('')
+      : all
+          .map(
+            ({ s, i }) =>
+              `rvl(${vec(...s.at)},${vec(...s.rgb.map(c => c * THROWN.gain))},${f(i)},P,m,V,R.y,l,sp);`,
+          )
+          .join('\n');
+  return `if(all(lessThan(abs(P-${mid}),${half}))){${inner}}\n`;
+};
+
 /** Before the lights: what the signs throw, on walls and ground alike, streaked on what shines. */
-const LIT = `#ifdef REVOLT
-if(g<1.&&P.y<9.)for(int i=0;i<RVS;i++){vec3 d=rvS[i].xyz-P;float q=dot(d,d);if(q>=${f(THROWN.reach ** 2)})continue;
-float a=1.-q/${f(THROWN.reach ** 2)};d/=max(sqrt(q),1e-3);vec3 u=rvC[i]*rvk(float(i+1))*a*a/(.5+.35*q);
-l+=u*max(dot(m,d)*.85+.15,0.);sp+=u*${f(THROWN.streak)}*pow(max(dot(m,nz(d+V)),0.),R.y);}
-#endif
-`;
+const LIT = ({ signs }: Wet) => {
+  const near = signs
+    .map((s, k) => ({ s, i: k + 1 }))
+    .filter(({ s }) => s.at[1] < TOP + THROWN.reach);
+  return near.length ? `#ifdef REVOLT\nif(g<1.&&P.y<${f(TOP)}){${nested(near)}}\n#endif\n` : '';
+};
 
 /** Once the pixel is lit, before the haze (and after the pixel mode's bands, which must not cut a reflection): the water over the ground. */
 const MIRROR = `#ifdef REVOLT
@@ -167,6 +195,6 @@ export const wetGlsl = (w: Wet) => ({
   noise: HEAD(w),
   surface: SURFACE,
   spec: SPEC,
-  lit: LIT,
+  lit: LIT(w),
   fog: MIRROR,
 });

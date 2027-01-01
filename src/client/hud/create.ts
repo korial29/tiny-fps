@@ -53,6 +53,7 @@ const LABEL = {
   zone: 'Zone ',
   point: '',
   officer: 'Officer ',
+  leader: 'Leader ',
   vip: 'VIP ',
   extract: 'Extraction ',
   doubt: '',

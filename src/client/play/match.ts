@@ -401,7 +401,8 @@ export const play = (
     () => s.ranks,
     () => s.bars,
     vipId,
-    foughtId,
+    // An uprising's leader has his name and his health at the top, as a boss (uprising/leader.ts).
+    world.def.revolt ? officerId : foughtId,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xeno's body goes after a while. */

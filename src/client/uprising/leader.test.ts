@@ -63,6 +63,6 @@ describe('the leader', () => {
       return (hud.marks.mock.lastCall![0] as Mark[]).map(m => [m.kind, m.team]);
     };
     expect([marked(0), marked(3)]).toEqual([[], []]);
-    expect(marked(4)).toEqual([['officer', OFFICER_MARK]]);
+    expect(marked(4)).toEqual([['leader', OFFICER_MARK]]);
   });
 });

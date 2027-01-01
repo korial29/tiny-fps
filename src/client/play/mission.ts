@@ -88,7 +88,9 @@ export const matchHud = (
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
             zone: zoneHeld(match.zone),
             points,
-            ...(officer && !officer.down ? { officer: [officer.x, officer.y, officer.z] } : {}),
+            ...(officer && !officer.down
+              ? { [match.revolt ? 'leader' : 'officer']: [officer.x, officer.y, officer.z] }
+              : {}),
             ...(sneak && doubter && !doubter.down
               ? {
                   doubt: {

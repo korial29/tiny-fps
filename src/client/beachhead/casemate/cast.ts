@@ -33,7 +33,8 @@ export const cast = (
   for (let t = from; t < o.length; t += 3 * STRIDE) {
     const at = [t, t + STRIDE, t + 2 * STRIDE];
     const n = [3, 4, 5].map(k => Math.abs(at.reduce((s, i) => s + o[i + k], 0)));
-    const way = n[1] > Math.max(n[0], n[2]) ? 1 : n[0] > n[2] ? 0 : 2;
+    // A bevel goes whole with its wall, not one triangle in two with the top.
+    const way = n[1] > 2.2 * Math.max(n[0], n[2]) ? 1 : n[0] > n[2] ? 0 : 2;
     const u = (i: number) => (way === 0 ? o[i + 2] : o[i]) / CAST.panel;
     const cell = Math.floor((u(at[0]) + u(at[1]) + u(at[2])) / 3);
     // Boards on the walls and under the ceiling; what looks up was trowelled.
@@ -52,6 +53,31 @@ export const cast = (
       }
     }
   }
+};
+
+/**
+ * Drops what nobody sees of `o` from the float `from` on: the triangles whose three points, and the places just out
+ * of them, are all `under` the earth or in the concrete.
+ */
+export const bury = (
+  o: number[],
+  from: number,
+  under: (x: number, y: number, z: number) => boolean,
+) => {
+  let w = from;
+  for (let t = from; t < o.length; t += 3 * STRIDE) {
+    const gone = [0, 1, 2].every(k => {
+      const i = t + k * STRIDE;
+      return [0, 0.15].every(d =>
+        under(o[i] + d * o[i + 3], o[i + 1] + d * o[i + 4], o[i + 2] + d * o[i + 5]),
+      );
+    });
+    if (!gone) {
+      o.copyWithin(w, t, t + 3 * STRIDE);
+      w += 3 * STRIDE;
+    }
+  }
+  o.length = w;
 };
 
 /** Steel in a dull green paint, the rust through it in patches. */

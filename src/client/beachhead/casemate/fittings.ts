@@ -3,19 +3,23 @@
 import { CASEMATE } from '../../../shared/beachhead/frame';
 import type { Vec3 } from '../../mesh';
 import { tube } from '../../shape/sweep';
-import { band } from '../band';
+import { band as swept } from '../band';
 import type { Plan } from './index';
 import { steel } from './cast';
-import { ANGLE, INSIDE, PAINTED } from './data';
+import { ANGLE, INSIDE, PAINTED, ROUND } from './data';
+
+/** band.ts's band in a steel bar's section. */
+const band = (...[o, path, half, span, paint, closed, lean]: Parameters<typeof swept>) =>
+  swept(o, path, half, span, paint, closed, lean, ROUND.bar);
 
 /** A bolt's head at `p`, out along x by `way`. */
 const bolt = (o: number[], [x, y, z]: Vec3, way: number) => {
   const at = (d: number): Vec3 => [x + way * d, y, z];
   tube(
     o,
-    [at(0), at(ANGLE.head * 0.8), at(ANGLE.head * 0.8)],
-    i => [[ANGLE.head, ANGLE.head, 0][i]],
-    6,
+    [at(0), at(ANGLE.head * 0.9)],
+    i => [[ANGLE.head, 0][i]],
+    5,
     () => PAINTED,
   );
 };

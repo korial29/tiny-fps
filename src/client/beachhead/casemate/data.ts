@@ -18,6 +18,8 @@ export const STEPS = [
 export const FOOTING = { in: 0.25, half: 0.55, top: 0.04 };
 /** The steel angle round the slit and the door: how wide and how proud of the concrete, metres between its bolts and their size. */
 export const ANGLE = { wide: 0.11, proud: 0.03, bolt: 0.55, head: 0.022 };
+/** Points round a section of the concrete and of a steel bar. */
+export const ROUND = { cast: 12, bar: 8 };
 export const PAINTED = [0.15, 0.17, 0.14];
 export const RUSTED = [0.27, 0.13, 0.06];
 /** Inside: the beams under the ceiling (their x from the bunker's middle, half width, depth), the cable's height, the lamp over the door and its glow. */

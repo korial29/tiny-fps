@@ -133,10 +133,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
   // +67,824 (2026-12-31): the storm's sea has its own lines out to 440 m, close enough to carry its swell (weather/sheet.ts).
   // +4,479 the same day: the frigate far out at sea (beachhead/frigate/).
-  // +661,275 (the user, 2027-01-01: clearer wire, no plain or square rocks, better bunkers): the bedded cliff and its
-  // columns +127,269, the scree +14,895, the wire +456,462 over its three steps (a tile draws one of them: 282,582 near,
-  // 143,076 far, 75,720 rough), the casemates +57,888 and the marram on them +4,761.
-  'landfall:assault': { all: 2257065, detail: 0 },
+  // +298,623 (the user, 2027-01-01: clearer wire, no plain or square rocks, better bunkers; 1,900,000 at most): the
+  // bedded cliff and its columns, the scree, the wire in three steps (a tile draws one of them) with its tape and its
+  // plates laid once, the casemates and the marram on them.
+  'landfall:assault': { all: 1894413, detail: 0 },
   'landfall:boss:jarl': { all: 2064561, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

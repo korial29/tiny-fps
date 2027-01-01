@@ -26,16 +26,22 @@ import { lerp } from '../shape/vec';
 import { bedRows, cracksIn, relief, stony, trim } from './rock/beds';
 import { column } from './rock/column';
 import { CRACKS, EDGE } from './rock/data';
+import { thinned } from './rock/thin';
 
 /** Metres the drawn rock stands out of its boxes' faces and in from them at most. */
 const ROUGH = { out: 0.1, in: 0.34 };
 /** How far past the beach's ends it is drawn, and the most metres between two of its profiles in play and past them. */
 const PAST = 22;
-const STEP = { bay: 0.75, shoulder: 1.1, out: 3 };
+const THIN = { bay: 0.11, shoulder: 0.2, out: 0.3, side: 0.05 };
+const STEP = { bay: 1.05, shoulder: 1.5, out: 4 };
+/** Metres the drawn rock may leave its own relief where a profile or a joint's cut is left out: by the climbs, on the shoulders between them, past the beach's ends, on a joint's side. */
 /** A joint's bare side: its cuts from edge to edge, and metres it is worn in between them at most. */
 const SIDE = { cuts: 2, in: 0.3 };
 /** Metres a facet's corner leans along z from a wall's foot to its top, and a joint from the sand to the lip, either way. */
 const LEAN = { facet: 1.3, joint: 0.2 };
+
+/** Metres a crest's top is broken down at most. */
+const CROWN = 0.3;
 
 /** How far along z the joint at z is off it at height y: the rock's side leans. */
 const tilt = (z: number, y: number): number =>
@@ -111,9 +117,11 @@ const profile = (z: number, { rows, cracks }: Strata, end = 0): Profile => {
     const rim = x + 0.12 + EDGE.back * (0.35 * facetAt(own, k, 223) + 0.65 * bite);
     out.push([rim, top + 0.01 - 0.4 * EDGE.down * bite, zAt(top, 1)]);
     const next = k < last ? face(own, k + 1) : crest;
-    for (const t of k < last ? [0.3, 0.7] : [0.5]) {
+    for (const t of k < last ? [0.3, 0.7] : r.crest ? [0.35, 0.7] : [0.5]) {
       const u = rim + (next - rim) * t;
-      out.push([u, top + 0.02 + (next - rim > 1 ? worn(u) : 0), zAt(top, 1 - t)]);
+      // A horn's top is broken down in lumps, from a joint's straight side on.
+      const broken = k === last && r.crest ? CROWN * free * noise(u / 0.9, z / 0.9, 229) : 0;
+      out.push([u, top + 0.02 + (next - rim > 1 ? worn(u) : 0) - broken, zAt(top, 1 - t)]);
     }
     under = top + 0.01;
   }
@@ -152,7 +160,26 @@ const spanAt = ({ pts, faces }: Profile, r: Row, y: number): [number, number] | 
  */
 const side = (o: number[], z: number, pa: Profile, pb: Profile) => {
   const [a, b] = [rowAt(z - 0.01), rowAt(z + 0.01)];
-  const ys = [...pa.pts, ...pb.pts].map(v => v[1]).sort((u, v) => u - v);
+  const all = [...pa.pts, ...pb.pts].map(v => v[1]).sort((u, v) => u - v);
+  // No cut where both edges run on straight.
+  const edges = all.map(y => [spanAt(pa, a, y), spanAt(pb, b, y)].flatMap(s => [s?.[0], s?.[1]]));
+  const ys = [all[0]];
+  for (let i = 1, from = 0; i < all.length; i++) {
+    const n = i + 1;
+    const on = (k: number) =>
+      n < all.length &&
+      Array.from({ length: n - from - 1 }, (_, j) => from + 1 + j).every(j => {
+        const [p, q, r] = [edges[from][k], edges[n][k], edges[j][k]];
+        const t = (all[j] - all[from]) / (all[n] - all[from] || 1);
+        return p === undefined || q === undefined || r === undefined
+          ? p === q && q === r
+          : Math.abs(r - lerp(p, q, t)) < THIN.side;
+      });
+    if (![0, 1, 2, 3].every(on)) {
+      ys.push(all[i]);
+      from = i;
+    }
+  }
   const quad = (x0: number[], x1: number[], y0: number, y1: number, way: number) => {
     const n: Vec3 = [0, 0, way];
     // Worn in between its two edges, which meet the faces.
@@ -232,7 +259,15 @@ export const cliffs = (): number[] => {
     const end = profile(z1, s, i < ends.length - 1 ? -1 : 0);
     skin(
       o,
-      [...rings, end].map(r => r.pts),
+      thinned(
+        [...rings, end].map(r => r.pts),
+        z0 < -ENDS || z1 > FRAME.wide + ENDS
+          ? THIN.out
+          : CLIMBS.some(c => c.columns.some(k => k.z0 > z0 && k.z1 < z1))
+            ? THIN.bay
+            : THIN.shoulder,
+        2,
+      ),
       () => [0, 0, 0, 0],
       false,
     );

@@ -15,14 +15,14 @@ import { noise } from '../../../shared/maths/noise';
 import type { Vec3 } from '../../mesh';
 import { skin, type Paint } from '../../shape/sweep';
 import { pow } from '../../shape/vec';
-import { band } from '../band';
+import { band as swept } from '../band';
 import { SOD } from '../data';
-import { cast } from './cast';
-import { COVER, FOOTING, STEPS, TUFTS } from './data';
+import { bury, cast } from './cast';
+import { COVER, FOOTING, ROUND, STEPS, TUFTS } from './data';
 import { fittings } from './fittings';
 
 /** The front's roundness (a superellipse's exponent: 1 an ellipse, less squarer), and metres between two points of a straight. */
-const [FRONT, STEP] = [0.75, 0.4];
+const [FRONT, STEP] = [0.75, 0.62];
 
 /**
  * A plan round the middle line z = bz, as a closed loop of x, z from the back's middle toward +z: the
@@ -51,6 +51,10 @@ const loop = (bz: number, xb: number, xs: number, xf: number, b: number, rc: num
     .map(([x, z]): [number, number] => [x, 2 * bz - z]);
   return [...half, ...other];
 };
+
+/** band.ts's band in the concrete's section. */
+const band = (...[o, path, half, span, paint, closed, lean]: Parameters<typeof swept>) =>
+  swept(o, path, half, span, paint, closed, lean, ROUND.cast);
 
 /** What the casemate's pieces share: its place, and the line of its front `off` m out of the front wall's middle, from z0 to z1 from its own middle, as band() wants it. */
 export interface Plan {
@@ -241,6 +245,13 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     ],
     paint,
   );
+  const reach = edge.map(([x, z]) => [Math.hypot(x - lc, z - bz), Math.atan2(z - bz, x - lc)]);
+  /** Whether (x, z) is well under the slab. */
+  const onPlan = (x: number, z: number) => {
+    const a = Math.atan2(z - bz, x - lc);
+    const near = reach.reduce((p, q) => (Math.abs(q[1] - a) < Math.abs(p[1] - a) ? q : p));
+    return Math.hypot(x - lc, z - bz) < near[0] - 0.35;
+  };
   const brow = (visor + wall / 2) / 2 + 0.05;
   band(o, front(brow, -hz - 0.4, hz + 0.4), brow, () => [y1 - CASEMATE.brow, y1], paint);
   // The lips, low concrete splayed out from the front's corners at the berm's grass foot.
@@ -257,6 +268,14 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
       -sz * WING.batter,
     );
   }
+  bury(
+    o,
+    from,
+    (x, y, z) =>
+      y < gy(x, z) - 0.12 ||
+      // In the slab, over the walls.
+      (y > y0 + 0.02 && y < y1 - 0.2 && onPlan(x, z)),
+  );
   cast(
     o,
     from,
@@ -280,7 +299,8 @@ export const bunkerTufts = (): [x: number, y: number, z: number, s: number][] =>
     Array.from({ length: TUFTS }, (_, i): [number, number, number, number] => {
       const h = (c: number) => hash(i, c, 371 + k);
       const a = 2 * Math.PI * h(0);
-      const far = 0.55 + 0.75 * Math.sqrt(h(1));
+      // Most of them along the roof's edge, over the line where its sand meets the berm's.
+      const far = h(2) < 0.7 ? 0.88 + 0.2 * h(1) : 0.55 + 0.75 * Math.sqrt(h(1));
       const [x, z] = [bx + 1.1 + 5 * far * Math.cos(a), bz + 6 * far * Math.sin(a)];
       return [x, gy(x, z), z, 9700 + 100 * k + i];
     }).filter(([x, y, z]) => {

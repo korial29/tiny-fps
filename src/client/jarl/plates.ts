@@ -6,6 +6,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import { shell } from '../dictator/surface';
 import { ease } from '../shape/ease';
+import { along } from '../shape/vec';
 import { bare, body, holdOf } from './body';
 import { BLOOD, DARK, SPOT } from './data/paint';
 import {
@@ -14,6 +15,7 @@ import {
   BELT,
   BRACER,
   BREAST,
+  COLLAR,
   CUISSE,
   ELBOW,
   GREAVE,
@@ -21,12 +23,14 @@ import {
   KNEE,
   LAME,
   LAMES,
+  RAILS,
   RIDE,
   SABATON,
   SHOULDER,
   TASSET,
   THROAT,
   TRAP,
+  WORK,
   YOKE,
 } from './data/wear';
 import { meet, wayOut } from './field';
@@ -65,16 +69,18 @@ const both = (t: Tailor, o: number[], r: number | Hold, l: number | Hold) => {
 /** The breastplate, the keel and its lamp, the throat's plate, the back's, the lames under them. */
 export const cuirass = (t: Tailor, lod: number) => {
   // Its foot follows the chest's own, higher at the flank.
-  const breast = steel(
-    around(
-      BREAST,
-      () => 0,
-      u => 0.05 * u * u,
+  const breasts = [{ ...WORK.breast, cuts: WORK.scar }, WORK.breast].map(work =>
+    steel(
+      around(
+        BREAST,
+        () => 0,
+        u => 0.05 * u * u,
+      ),
+      lod,
+      {
+        ...{ cells: BREAST[3], bevel: [0.032, 0.06], drop: 0.012, deep: 0.03, work },
+      },
     ),
-    lod,
-    {
-      ...{ cells: BREAST[3], bevel: [0.032, 0.06], drop: 0.012, deep: 0.03 },
-    },
   );
   const yoke = steel(
     around(
@@ -84,7 +90,7 @@ export const cuirass = (t: Tailor, lod: number) => {
     ),
     lod,
     {
-      ...{ cells: YOKE[3], bevel: [0.036, 0.065], drop: 0.014, deep: 0.03 },
+      ...{ cells: YOKE[3], bevel: [0.036, 0.065], drop: 0.014, deep: 0.03, work: WORK.yoke },
     },
   );
   const trap = steel(
@@ -94,9 +100,27 @@ export const cuirass = (t: Tailor, lod: number) => {
       return meet(hull, [x, 2.75, z], [0, -1, 0], TRAP.off, 1);
     },
     lod,
-    { cells: [4, 5], bevel: [0.08, 0.07], drop: 0.012, deep: 0.03, out: [0, 1, 0] },
+    {
+      cells: [4, 5],
+      bevel: [0.08, 0.07],
+      drop: 0.012,
+      deep: 0.03,
+      out: [0, 1, 0],
+      work: WORK.trap,
+    },
   );
-  both(t, [...breast, ...yoke, ...trap], J.CHEST, J.CHEST);
+  const collar = steel(
+    around(
+      COLLAR,
+      (_, v) => 0.014 * v,
+      u => 0.025 * ease(u * 1.6),
+    ),
+    lod,
+    { cells: COLLAR[3], bevel: [0.05, 0.14], deep: 0.018, lined: lod > 0 },
+  );
+  t.solid(breasts[0], J.CHEST);
+  t.solid(mirrored(breasts[1]), J.CHEST);
+  both(t, [...yoke, ...trap, ...collar], J.CHEST, J.CHEST);
   const keel = around(
     KEEL,
     (u, v) => ridge(u, 0.5, 0.012) - 0.012 * ease((0.25 - v) / 0.25),
@@ -105,6 +129,23 @@ export const cuirass = (t: Tailor, lod: number) => {
   // Narrower at its foot: a wedge.
   const wedge: Sheet = (u, v) => keel(0.5 + (u - 0.5) * (0.55 + 0.45 * v), v);
   const o = steel(wedge, lod, { cells: KEEL[3], bevel: [0.1, 0.06], deep: 0.035 });
+  for (const [u0, u1, v0, v1] of lod ? RAILS : []) {
+    const rail: Sheet = (u, v) => {
+      const p = wedge(u0 + (u1 - u0) * u, v0 + (v1 - v0) * v);
+      return along(p, offHull(p), 0.011);
+    };
+    const long = v1 - v0 > 0.5;
+    o.push(
+      ...steel(rail, lod, {
+        ...{
+          cells: [1, long ? 6 : 1],
+          bevel: [0.25, long ? 0.04 : 0.25],
+          drop: 0.006,
+          deep: 0.012,
+        },
+      }),
+    );
+  }
   lamp(o, k => wedge(0.5, 0.24 + 0.58 * k), offHull, 0.012, lod ? 3 : 1, lod);
   o.push(
     ...steel(
@@ -118,7 +159,13 @@ export const cuirass = (t: Tailor, lod: number) => {
         ...{ cells: THROAT[3], bevel: [0.05, 0.16], deep: 0.03, lined: lod > 2 },
       },
     ),
-    ...steel(around(BACK), lod, { cells: BACK[3], bevel: [0.03, 0.06], drop: 0.012, deep: 0.03 }),
+    ...steel(around(BACK), lod, {
+      cells: BACK[3],
+      bevel: [0.03, 0.06],
+      drop: 0.012,
+      deep: 0.03,
+      work: WORK.back,
+    }),
   );
   t.solid(o, J.CHEST);
   for (const [y0, y1, off, [a, b], w] of LAMES) {
@@ -136,7 +183,12 @@ export const cuirass = (t: Tailor, lod: number) => {
         const s = (far(p) + Math.max(far(p), (k[0] + k[1]) / 2)) / 2 / far(p);
         return [p[0] * s, p[1], 0.02 + (p[2] - 0.02) * s];
       };
-      const lame = steel(over, lod, { cells: LAME.cells, bevel: [0.03, 0.14], deep: 0.02 });
+      const lame = steel(over, lod, {
+        cells: LAME.cells,
+        bevel: [0.03, 0.14],
+        deep: 0.02,
+        work: WORK.lame,
+      });
       t.hang(lame, [a, b, w], [0, (y0 + y1) / 2, 0.02]);
     }
   }
@@ -162,7 +214,7 @@ export const shoulders = (t: Tailor, lod: number) => {
   const o = SHOULDER.flatMap((_, i) =>
     steel(shoulder(i), lod, {
       ...{ cells: [i === 2 ? 14 : 11, i === 2 ? 5 : 2], bevel: [0.024, i === 2 ? 0.055 : 0.1] },
-      ...{ drop: 0.013, deep: 0.014, lined: lod > 0 },
+      ...{ drop: 0.013, deep: 0.014, lined: lod > 0, work: WORK.shoulder[i] },
     }),
   );
   const lit = [...o];
@@ -186,7 +238,13 @@ export const bracers = (t: Tailor, lod: number) => {
   );
   both(
     t,
-    steel(cop, lod, { cells: [7, 4], bevel: [0.07, 0.1], deep: 0.012, lined: lod > 2 }),
+    steel(cop, lod, {
+      cells: [7, 4],
+      bevel: [0.07, 0.1],
+      deep: 0.012,
+      lined: lod > 2,
+      work: WORK.cop,
+    }),
     [J.ARM_R, J.FOREARM_R, 0.5],
     [J.ARM_L, J.FOREARM_L, 0.5],
   );
@@ -213,7 +271,9 @@ export const bracers = (t: Tailor, lod: number) => {
     (u, v) => 0.016 * ease((0.22 - v) / 0.22) + ridge(u, 0.2, 0.01),
     0.25,
   );
-  o.push(...steel(over, lod, { cells: [11, 6], bevel: [0.05, 0.06], drop: 0.012 }));
+  o.push(
+    ...steel(over, lod, { cells: [11, 6], bevel: [0.05, 0.06], drop: 0.012, work: WORK.bracer }),
+  );
   lamp(o, k => over(0.5, 0.3 + 0.42 * k), offBody, 0.009, lod > 2 ? 3 : 1, lod);
   both(t, o, J.FOREARM_R, J.FOREARM_L);
 };
@@ -229,7 +289,7 @@ export const legs = (t: Tailor, lod: number) => {
   );
   both(
     t,
-    steel(thigh, lod, { cells: [12, 6], bevel: [0.04, 0.05], drop: 0.012 }),
+    steel(thigh, lod, { cells: [12, 6], bevel: [0.04, 0.05], drop: 0.012, work: WORK.cuisse }),
     J.THIGH_R,
     J.THIGH_L,
   );
@@ -243,7 +303,7 @@ export const legs = (t: Tailor, lod: number) => {
   );
   both(
     t,
-    steel(shin, lod, { cells: [16, 7], bevel: [0.03, 0.035], drop: 0.01 }),
+    steel(shin, lod, { cells: [16, 7], bevel: [0.03, 0.035], drop: 0.01, work: WORK.greave }),
     J.SHIN_R,
     J.SHIN_L,
   );
@@ -257,7 +317,13 @@ export const legs = (t: Tailor, lod: number) => {
   );
   both(
     t,
-    steel(cop, lod, { cells: [8, 5], bevel: [0.07, 0.09], deep: 0.012, lined: lod > 2 }),
+    steel(cop, lod, {
+      cells: [8, 5],
+      bevel: [0.07, 0.09],
+      deep: 0.012,
+      lined: lod > 2,
+      work: WORK.knee,
+    }),
     [J.THIGH_R, J.SHIN_R, 0.5],
     [J.THIGH_L, J.SHIN_L, 0.5],
   );
@@ -275,7 +341,13 @@ export const legs = (t: Tailor, lod: number) => {
     );
     both(
       t,
-      steel(f, lod, { cells: [8, 3], bevel: [0.05, 0.08], out: [0, 1, 0], deep: 0.012 }),
+      steel(f, lod, {
+        cells: [8, 3],
+        bevel: [0.05, 0.08],
+        out: [0, 1, 0],
+        deep: 0.012,
+        work: WORK.sabaton,
+      }),
       i ? J.TOE_R : J.FOOT_R,
       i ? J.TOE_L : J.FOOT_L,
     );
@@ -285,7 +357,10 @@ export const legs = (t: Tailor, lod: number) => {
 /** The belt, the plates hung from it all round and the cloth behind the middle two. */
 export const belt = (t: Tailor, lod: number) => {
   const band = around([[0, 2 * Math.PI], BELT.y as [number, number], BELT.off]);
-  t.solid(steel(band, lod, { cells: [26, 1], bevel: [0, 0.18], drop: 0.01, deep: 0.03 }), J.PELVIS);
+  t.solid(
+    steel(band, lod, { cells: [26, 1], bevel: [0, 0.18], drop: 0.01, deep: 0.03, work: WORK.belt }),
+    J.PELVIS,
+  );
   /** A hanging strip: its middle's turn round him, half its width there and at its end, its ends' heights. */
   const strip = (a: number, w0: number, w1: number, top: number, low: number, flare: number) => {
     // Hung clear of the widest of the hip under it, not between the thighs.
@@ -321,7 +396,7 @@ export const belt = (t: Tailor, lod: number) => {
         0.03 + 0.016 * (i % 2),
       );
       const p = steel(f, lod, {
-        ...{ cells: [4, 3], bevel: [0.1, 0.06], deep: 0.01, lined: lod > 0 },
+        ...{ cells: [4, 3], bevel: [0.1, 0.06], deep: 0.01, lined: lod > 0, work: WORK.tasset },
         out: [Math.sin(s * a), 0, -Math.cos(a)],
       });
       // It swings about its root on the belt with the thigh that lifts it, less behind him.

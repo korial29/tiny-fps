@@ -4,7 +4,7 @@ import { giantHolds, giantOn, giantPose } from './acts/deed';
 import { heeds } from './guards';
 import { heldPose, swung } from './acts/held';
 import { axePart, drawJarl, jarlSteps } from './draw';
-import { maskPart } from './head';
+import { maskPart } from './mask';
 import { stand } from './stand';
 
 export const jarl = {

@@ -15,6 +15,13 @@ export const IRON: Vec3 = [0.17, 0.18, 0.205];
 export const METAL = SHINE;
 export const EDGE: Vec3 = [0.46, 0.49, 0.52];
 export const DARK: Vec3 = [0.03, 0.031, 0.036];
+/** His mask's: the steel of its bones, worn light; of its calm plates; its hollows. */
+export const SKULL_BONE: Vec3 = [0.72, 0.725, 0.72];
+export const SKULL_PLATE: Vec3 = [0.3, 0.31, 0.33];
+export const SKULL_DEEP: Vec3 = [0.008, 0.008, 0.01];
+/** The mask's teeth and their necks: clean ivory (the user, 2027-01-01: white teeth), lit as a skin is, never glowing. */
+export const IVORY: Vec3 = [1.36, 1.34, 1.26];
+export const NECK: Vec3 = [0.55, 0.5, 0.41];
 /** The metal of the collars, the rings and the clamps: the Krigare's bronze, gone dark. */
 export const BRONZE: Vec3 = [0.4, 0.235, 0.11];
 /** The ribbed suit under the plates, its ribs; the cables. */

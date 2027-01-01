@@ -1,4 +1,4 @@
-// The Jarl's head (data/head.ts): his war mask, a skull of steel, which comes off whole; the scarred face under it, the
+// The Jarl's head (data/head.ts): his war mask (mask.ts), which comes off whole; the scarred face under it, the
 // Krigare's own (hunter/model/bare.ts) at his size, one eye blind; his dreadlocks and his beard.
 import { GILT, STRIDE, add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -6,12 +6,10 @@ import { JOINT as J } from '../rig';
 import { kit } from '../classes/kit';
 import { ease } from '../shape/ease';
 import { tube } from '../shape/sweep';
-import { STUFF } from '../guards/data/stuff';
 import {
   BEARD,
   BLIND,
   FACE_CUTS,
-  GAZE,
   GLARE,
   HEAD_AT,
   HEAD_CHIN,
@@ -20,33 +18,17 @@ import {
   LOCK,
   LOCKS,
   SWEPT,
-  MASK,
-  MASK_HOLES,
-  MASK_ROOM,
-  MASK_TEETH,
   PAINT,
   SCOWL,
-  SEAM,
 } from './data/head';
-import { BLOOD, BRONZE, EDGE, IRON, METAL, LEATHER, SCAR, STRAP } from './data/paint';
-import { carve, mass, net, wayOut } from './field';
-import type { Field } from './field';
+import { BLOOD, BRONZE, LEATHER, SCAR, STRAP } from './data/paint';
+import { OWN_JAWS } from './data/teeth';
+import { wayOut } from './field';
 import type { Hold, Tailor } from './skin';
 import { clad } from './hull';
+import { maskPart } from './mask';
+import { rows } from './teeth';
 import { dice } from './wrap';
-
-/** The heart of his eyes. */
-const HOT: Vec3 = [2.6, 0.55, 0.4];
-/** The glow's layer: its colour as it is, whatever the light. */
-const GLOW = -2;
-
-const iron = mass(MASK);
-const holes = mass(MASK_HOLES.map(h => ({ ...h, k: 0.001 })));
-const inside = mass(MASK_ROOM);
-const faceplate: Field = (px, y, z) => {
-  const x = Math.abs(px);
-  return carve(carve(iron(x, y, z), holes(x, y, z), 0.005), inside(x, y, z), 0.004);
-};
 
 /** Moves the vertices `o` from the head's space onto him. */
 const seat = (o: number[]) => {
@@ -58,86 +40,6 @@ const seat = (o: number[]) => {
   return o;
 };
 
-const forged = new Map<number, number[]>();
-/** The mask alone, in the head's space: made once a level, not to be written over. */
-export const maskPart = (lod: number): number[] => {
-  let o = forged.get(lod);
-  if (o) {
-    return o;
-  }
-  forged.set(lod, (o = []));
-  const m = net(
-    faceplate,
-    [0, -0.08, -0.25],
-    [0.17, 0.42, 0.21],
-    lod > 2 ? 0.0085 : lod ? 0.0135 : 0.028,
-  );
-  const tints = m.p.map((p, i) => {
-    const [x, y, z] = [Math.abs(p[0]), p[1], p[2]];
-    const n = m.n[i];
-    const deep = Math.min(inside(x, y, z), holes(x, y, z));
-    if (deep < 0.005) {
-      return [...mix(STRAP, [0.01, 0.01, 0.01], 0.6), -1];
-    }
-    // Edges worn bright where it is bent the most.
-    const bump =
-      (faceplate(p[0] - n[0] * 0.012, y - n[1] * 0.012, z - n[2] * 0.012) + 0.012) / 0.012;
-    return [...mix(IRON, EDGE, 0.8 * ease(bump * 1.5)), METAL];
-  });
-  for (const i of m.t) {
-    const [r, g, b, l] = tints[i];
-    o.push(...m.p[i], ...m.n[i], r, g, l, b);
-  }
-  const sides = lod > 2 ? 8 : 5;
-  for (const s of [1, -1]) {
-    const [a, b, w] = GAZE;
-    tube(
-      o,
-      [0, 0.2, 0.8, 1].map((t): Vec3 => [
-        s * (a[0] + (b[0] - a[0]) * t),
-        a[1] + (b[1] - a[1]) * t,
-        a[2] + (b[2] - a[2]) * t,
-      ]),
-      i => [i % 3 ? w : 0.001],
-      sides,
-      (_, i) => mix(STUFF.seam as Vec3, HOT, i % 3 ? 0.5 : 0),
-      [0, 1, 0],
-      false,
-      GLOW,
-    );
-    for (const [x, y0, y1, r] of lod ? MASK_TEETH : []) {
-      const z = -0.196 + 0.7 * x;
-      tube(
-        o,
-        [0, 0.5, 1].map((t): Vec3 => [
-          s * x,
-          y0 + (y1 - y0) * t,
-          z - 0.006 * Math.sin(Math.PI * t),
-        ]),
-        i => [[r, r * 0.9, r * 0.45][i]],
-        sides,
-        (_, i) => mix(EDGE, [0.62, 0.65, 0.68], i / 2),
-        [0, 0, 1],
-        false,
-        METAL,
-      );
-    }
-    // The lit seam at his temple.
-    tube(
-      o,
-      [0, 0.1, 0.9, 1].map(k =>
-        mix([s * SEAM[0][0], SEAM[0][1], SEAM[0][2]], [s * SEAM[1][0], SEAM[1][1], SEAM[1][2]], k),
-      ),
-      i => [i % 3 ? SEAM[2] : 0.001],
-      5,
-      () => STUFF.seam as Vec3,
-      [0, 1, 0],
-      false,
-      GLOW,
-    );
-  }
-  return o;
-};
 /** The mask on his face. */
 export const mask = (t: Tailor, lod: number) => t.solid(seat([...maskPart(lod)]), J.HEAD);
 
@@ -168,9 +70,7 @@ export const face = (t: Tailor, lod: number) => {
     }
     return v;
   };
-  const [hide, crown, eyes, fangs] = ['Bare skull', 'Bare crown', 'Bare eyes', 'Bare fangs'].map(
-    on,
-  );
+  const [hide, crown, eyes] = ['Bare skull', 'Bare crown', 'Bare eyes'].map(on);
   // The paint runs over the brow, which comes with the crown.
   for (const v of [hide, crown]) {
     for (let i = 0; i < v.length; i += STRIDE) {
@@ -189,7 +89,9 @@ export const face = (t: Tailor, lod: number) => {
       }
     }
   }
-  const o = [...hide, ...crown, ...eyes, ...fangs];
+  const o = [...hide, ...crown, ...eyes];
+  // Teeth of his own, whole rows: the Krigare's are a few pegs. The same near and close (draw.ts).
+  rows(o, OWN_JAWS, lod ? 3 : 0);
   if (lod) {
     scars(o, [...hide, ...crown]);
   }
@@ -225,7 +127,7 @@ const scars = (o: number[], v: number[]) => {
       return [-1, 0, 1].map((s): Vec3 => [
         x + k * s,
         y,
-        ahead(x + k * s, y) - (s ? 0.002 : 0.0045),
+        ahead(x + k * s, y) - (s ? 0.003 : 0.0055),
       ]);
     });
     for (let i = 0; i < n; i++) {

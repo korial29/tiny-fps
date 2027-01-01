@@ -79,3 +79,100 @@ export const CABLE: Vec3[] = [
   [0.235, 2.36, 0.02],
   [0.2, 2.2, -0.16],
 ];
+
+/** A place on a plate: across it, then up or down it as its sheet goes, 0 to 1. */
+export type UV = [u: number, v: number];
+/** What is worked into a plate (wrap.ts worked()): seams and cuts by their points and half width, studs `r` wide, a line `frame` in from its sides. */
+export interface Work {
+  seams?: [UV[], number][];
+  cuts?: [UV[], number][];
+  studs?: UV[];
+  r?: number;
+  frame?: number;
+}
+/** `n` slits side by side, each `way` on from the last. */
+const slits = (from: UV, to: UV, way: UV, n: number): [UV[], number][] =>
+  Array.from({ length: n }, (_, i) => [
+    [from, to].map(([u, v]): UV => [u + i * way[0], v + i * way[1]]),
+    0.0052,
+  ]);
+/**
+ * What is worked into his plates (the user, 2027-01-01: "add detail to the boss's armour"): seams, studs and vents by the
+ * edges, the middles left calm, so that the eye goes to the helmet.
+ */
+export const WORK = {
+  breast: {
+    seams: [
+      [[[0.1, 0.1], [0.1, 0.42], [0.28, 0.66], [0.9, 0.7]], 0.0034], // prettier-ignore
+      ...slits([0.68, 0.2], [0.76, 0.46], [0.075, 0], 3),
+    ],
+    studs: [[0.17, 0.13], [0.34, 0.13], [0.5, 0.13], [0.36, 0.76], [0.84, 0.78]], // prettier-ignore
+    r: 0.0078,
+  },
+  /** On his right breast alone. */
+  scar: [
+    [[[0.24, 0.58], [0.38, 0.4], [0.56, 0.24]], 0.0046], // prettier-ignore
+    [[[0.33, 0.6], [0.46, 0.43], [0.6, 0.33]], 0.0036], // prettier-ignore
+  ],
+  yoke: { frame: 0.13, studs: [[0.9, 0.24], [0.9, 0.76]], r: 0.0078 }, // prettier-ignore
+  trap: { frame: 0.16 },
+  back: {
+    seams: [
+      [[[0.06, 0.52], [0.24, 0.52], [0.3, 0.9]], 0.0034], // prettier-ignore
+      [[[0.94, 0.52], [0.76, 0.52], [0.7, 0.9]], 0.0034], // prettier-ignore
+      ...slits([0.1, 0.18], [0.24, 0.18], [0, 0.1], 3),
+      ...slits([0.76, 0.18], [0.9, 0.18], [0, 0.1], 3),
+    ],
+    studs: [[0.08, 0.86], [0.2, 0.86], [0.8, 0.86], [0.92, 0.86]], // prettier-ignore
+    r: 0.0078,
+  },
+  lame: { studs: [[0.1, 0.5], [0.24, 0.5], [0.76, 0.5], [0.9, 0.5]], r: 0.0076 }, // prettier-ignore
+  /** The shoulder's lames, top to bottom. */
+  shoulder: [
+    { studs: [[0.12, 0.5], [0.88, 0.5]], r: 0.0078 }, // prettier-ignore
+    { studs: [[0.1, 0.5], [0.9, 0.5]], r: 0.0078 }, // prettier-ignore
+    {
+      seams: [[[[0.05, 0.8], [0.3, 0.78], [0.5, 0.7], [0.7, 0.78], [0.95, 0.8]], 0.0036]], // prettier-ignore
+      studs: [[0.1, 0.9], [0.24, 0.89], [0.38, 0.87], [0.62, 0.87], [0.76, 0.89], [0.9, 0.9]], // prettier-ignore
+      r: 0.008,
+    },
+  ],
+  cop: { frame: 0.2 },
+  bracer: {
+    seams: [
+      [[[0.3, 0.08], [0.34, 0.3], [0.34, 0.74], [0.4, 0.92]], 0.0034], // prettier-ignore
+      [[[0.7, 0.08], [0.66, 0.3], [0.66, 0.74], [0.6, 0.92]], 0.0034], // prettier-ignore
+    ],
+    studs: [[0.14, 0.14], [0.14, 0.86], [0.86, 0.14], [0.86, 0.86]], // prettier-ignore
+    r: 0.0076,
+  },
+  cuisse: {
+    seams: [[[[0.16, 0.06], [0.2, 0.55], [0.42, 0.78], [0.7, 0.78], [0.84, 0.6], [0.88, 0.06]], 0.0035]], // prettier-ignore
+    studs: [[0.3, 0.88], [0.56, 0.9], [0.8, 0.88]], // prettier-ignore
+    r: 0.0078,
+  },
+  knee: { studs: [[0.16, 0.3], [0.84, 0.3], [0.16, 0.74], [0.84, 0.74]], r: 0.0076 }, // prettier-ignore
+  greave: {
+    seams: [
+      [[[0.34, 0.04], [0.36, 0.5], [0.28, 0.94]], 0.0034], // prettier-ignore
+      [[[0.66, 0.04], [0.64, 0.5], [0.72, 0.94]], 0.0034], // prettier-ignore
+    ],
+    studs: [[0.2, 0.9], [0.8, 0.9], [0.24, 0.08], [0.76, 0.08]], // prettier-ignore
+    r: 0.0078,
+  },
+  sabaton: { studs: [[0.16, 0.5], [0.84, 0.5]], r: 0.0076 }, // prettier-ignore
+  belt: {
+    studs: Array.from({ length: 18 }, (_, i): UV => [(i + 0.5) / 18, 0.5]),
+    r: 0.0085,
+  },
+  tasset: { frame: 0.17, studs: [[0.5, 0.1]], r: 0.0085 }, // prettier-ignore
+} satisfies Record<string, Work | Work[] | NonNullable<Work['cuts']>>;
+/** The rails raised each side of the keel's lamp and the bars over and under it: from and to across, from and to up. */
+export const RAILS: [number, number, number, number][] = [
+  [0.1, 0.27, 0.16, 0.9],
+  [0.73, 0.9, 0.16, 0.9],
+  [0.33, 0.67, 0.875, 0.94],
+  [0.33, 0.67, 0.1, 0.165],
+];
+/** The collar that rises behind his jaw, either side: its turns, its heights, how far off him. */
+export const COLLAR: Around = [[0.5, 1.5], [2.1, 2.19], 0.05, [7, 2]];

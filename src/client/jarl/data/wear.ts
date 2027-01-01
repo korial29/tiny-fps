@@ -32,8 +32,8 @@ export const BACK: Around = [[Math.PI - 1.2, Math.PI + 1.2], [1.735, 2.1], 0.036
 /** The lames under them, top to bottom, ahead and behind: heights, how far off; the joints they hang between and the second's share. */
 export const LAMES: [number, number, number, [number, number], number][] = [
   [1.62, 1.765, 0.031, [1, 2], 0.5],
-  [1.525, 1.67, 0.024, [0, 1], 0.9],
-  [1.43, 1.575, 0.017, [0, 1], 0.35],
+  [1.525, 1.67, 0.022, [0, 1], 0.9],
+  [1.43, 1.575, 0.012, [0, 1], 0.35],
 ];
 export const LAME = { turn: 1.42, drop: 0.035, cells: [12, 2] as [number, number] };
 /** The plates over the muscles from his neck to his shoulders: across, from ahead to behind, how far off. */

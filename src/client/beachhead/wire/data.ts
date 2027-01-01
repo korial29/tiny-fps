@@ -5,7 +5,7 @@
  * How it is drawn by distance (render/detail/steps.ts), by tiles of `tile` m: fine within `reach` m of the eye,
  * coarser and thicker to `end`, so that no thread is thinner than the picture holds, rough shapes past it.
  */
-export const WIRE_LEVEL = { tile: 5, reach: 11, end: 34 };
+export const WIRE_LEVEL = { tile: 5, reach: 7.5, end: 30 };
 
 /** One drawing of the coils: metres along a strip a turn takes, points a turn, the thread's radius, barbs a turn, and its steel's light: far off the pixel mode's ink darkens every thread whole. */
 interface Coil {
@@ -17,9 +17,9 @@ interface Coil {
 }
 /** The coils near, far and rough. */
 export const COIL: Record<'near' | 'far' | 'rough', Coil> = {
-  near: { turn: 0.44, points: 10, thread: 0.013, barbs: 4, light: 1.15 },
-  far: { turn: 0.7, points: 9, thread: 0.022, barbs: 0, light: 2.1 },
-  rough: { turn: 1.6, points: 6, thread: 0.032, barbs: 0, light: 2.1 },
+  near: { turn: 0.68, points: 8, thread: 0.014, barbs: 2, light: 1.15 },
+  far: { turn: 1, points: 7, thread: 0.022, barbs: 0, light: 2.1 },
+  rough: { turn: 1.65, points: 5, thread: 0.036, barbs: 0, light: 2.1 },
 };
 /**
  * The rows of coils side by side across a strip: their middles off its line and how wide each is either
@@ -43,7 +43,7 @@ export const FENCE = {
   foot: 0.3,
   tip: 0.14,
   strands: [0.34, 0.66],
-  barb: 0.3,
+  barb: 0.42,
   tape: 0.13,
   stripe: 0.2,
   sag: 0.07,
@@ -54,6 +54,12 @@ export const PLATE = { every: 2, side: 0.46, border: 0.035, thick: 0.008 };
 /** Ground lower than this under the wire's top has wire drawn on it: an earth bank nearly as high buries it, and nobody on it is caught. */
 export const LEAST = 0.3;
 
+/**
+ * In the classic render, which inks no thread dark: the steel's light by step, mid-grey galvanised, and its rust, a
+ * patch each `each` m or so, over `share` of it at most (the coordinator, 2027-01-01: it glared near white).
+ */
+export const CLASSIC = { near: 0.66, far: 0.78, rough: 0.78, blade: 0.7, each: 0.7, share: 0.55 };
+export const RUST = [0.3, 0.14, 0.06];
 export const STEEL = [0.66, 0.69, 0.72];
 export const BLADE = [0.85, 0.87, 0.9];
 export const POST = [0.3, 0.32, 0.33];

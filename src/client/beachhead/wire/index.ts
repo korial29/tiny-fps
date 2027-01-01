@@ -3,8 +3,11 @@
 // concertina coils side by side, and along every edge pickets with two barbed threads, a hazard tape and
 // danger plates. In steps by distance (render/detail/steps.ts), its threads thicker as they go.
 import type { WireRun } from '../../../shared/assault/types';
+import { clamp } from '../../../shared/maths/clamp';
 import { hash } from '../../../shared/maths/hash';
+import { noise } from '../../../shared/maths/noise';
 import { cross, sub, unit, type Vec3 } from '../../mesh';
+import { pixelOn } from '../../options/pixel';
 import { createSteps, laySteps, type Dressing, type Steps } from '../../render/detail/steps';
 import { tri } from '../../flag/flag';
 import { tube } from '../../shape/sweep';
@@ -13,11 +16,13 @@ import {
   BARB,
   BLACK,
   BLADE,
+  CLASSIC,
   COIL,
   FENCE,
   PLATE,
   POST,
   ROWS,
+  RUST,
   STEEL,
   WIRE_LEVEL,
   YELLOW,
@@ -26,8 +31,17 @@ import { along, edges, inOther, spotAt, type Spot } from './strip';
 
 const LEVELS = ['near', 'far', 'rough'] as const;
 
-/** The thread's steel at a light. */
-const shiny = (light: number) => STEEL.map(c => c * light);
+type Level = (typeof LEVELS)[number];
+
+/** The thread's steel at a step, as the render drawn needs it. */
+const shiny = (level: Level, [x, y, z]: Vec3) => {
+  if (pixelOn()) {
+    return STEEL.map(c => c * COIL[level].light);
+  }
+  const { each, share } = CLASSIC;
+  const t = share * clamp(3 * noise((x + y) / each, (z - y) / each, 709) - 1.75);
+  return STEEL.map((c, i) => c * CLASSIC[level] * (1 - t) + RUST[i] * t);
+};
 
 /** A triangle seen from both its sides. */
 const both = (o: number[], a: Vec3, b: Vec3, c: Vec3, rgb: number[]) => {
@@ -48,7 +62,7 @@ const barb = (o: number[], p: Vec3, t: Vec3, turn: number) => {
       move(p, d, -BARB.long),
       move(move(p, s, BARB.wide), d, BARB.long * 0.2),
       move(move(p, s, -BARB.wide), d, BARB.long),
-      BLADE,
+      pixelOn() ? BLADE : BLADE.map(c => c * CLASSIC.blade),
     );
   }
 };
@@ -59,7 +73,7 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
   ROWS.at.forEach((c, row) => {
     const past = Math.sqrt(Math.max(r.half ** 2 - (Math.abs(c) + 0.72 * ROWS.half) ** 2, 0));
     for (const level of LEVELS) {
-      const { turn, points, thread, barbs, light } = COIL[level];
+      const { turn, points, thread, barbs } = COIL[level];
       const way = row % 2 ? 1 : -1;
       const n = Math.round((l + 2 * past) / turn);
       const s = 8 * seed + row;
@@ -105,7 +119,7 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
           path,
           () => [thread],
           3,
-          () => shiny(light),
+          q => shiny(level, q),
           [r.b[0] - r.a[0] || 1e-3, 0, r.b[2] - r.a[2]],
         );
         for (let q = 1; q < path.length && barbs; q += points / barbs) {
@@ -120,14 +134,9 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
   });
 };
 
-/** What `make` pushes, for every step of the tile round (x, z). */
+/** What `make` pushes, the same at every distance, in the tile round (x, z): laid once, in no shadow map. */
 const always = (o: Steps, x: number, z: number, make: (v: number[]) => void) => {
-  const v: number[] = [];
-  make(v);
-  const t = o.at(x, z);
-  for (const level of LEVELS) {
-    v.forEach(c => t[level].push(c));
-  }
+  make(o.at(x, z).bare);
 };
 
 /** A danger plate at `c` facing `n`: a black triangle, a yellow one over it, a barbed thread across. */
@@ -198,7 +207,7 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
             v,
             [axis(a), axis(a), axis(b), axis(b)],
             j => [j % 3 ? w : 0],
-            5,
+            4,
             () => rgb,
             [1, 0, 0],
           );
@@ -219,7 +228,7 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
     const tile = o.at(mid.x, mid.z);
     for (const share of FENCE.strands) {
       const path = part
-        .filter((_, j) => j % 4 === 0 || j === part.length - 1)
+        .filter((_, j) => j % 5 === 0 || j === part.length - 1)
         .map((s): Vec3 => [s.x, s.y + (s.top - s.y) * share, s.z]);
       for (const level of LEVELS) {
         tube(
@@ -227,7 +236,7 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
           path,
           () => [COIL[level].thread],
           3,
-          () => shiny(COIL[level].light),
+          q => shiny(level, q),
         );
       }
       const step = FENCE.barb / 0.2;
@@ -267,7 +276,7 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
   });
 };
 
-/** The wire's pieces by distance. */
+/** The wire's pieces by distance, in the steel of the render on when they are built: the map's next load takes a change of render. */
 export const wireSteps = (runs: readonly WireRun[]): Steps => {
   const o = createSteps(WIRE_LEVEL.tile);
   runs.forEach((r, i) => coils(o, runs, r, i));

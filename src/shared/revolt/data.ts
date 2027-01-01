@@ -345,13 +345,19 @@ export const disc = (x: number, z: number, r: number, y0: number, y1: number, n 
   });
 /**
  * The square's monument: a round basin one steps into, a drum in its middle that hides the hall's gate from the
- * south street, and the statue the revolt pulled off it, lying in two pieces.
+ * south street, and the statue the revolt pulled off it: a fighter of the player's faction, three times a man's size (the user,
+ * 2027-01-01). One set of boxes for the three of them (client/revolt/statue/).
  */
 export const BASIN = { x: 0, z: 4.6, r: 3, top: 0.5 };
 export const PLINTH = { r: 1.5, top: 3 };
 export const FALLEN: Box[] = [
-  [4, 7.6, 0, 0.8, 2.9, 4.1],
-  [-4.55, -3.85, 0, 0.3, 1.65, 2.35],
+  // Lying before the basin, across the street's way in: his legs, his chest and head, his arms raised over them.
+  [-2.55, -0.6, 0, 1, 8.6, 10.5],
+  [-0.6, 2.6, 0, 1.35, 8.6, 10.6],
+  [0.6, 2.2, 1.35, 1.9, 8.8, 10.6],
+  // What broke off him, stepped over; his shins, still on the drum.
+  [-5.5, -3.7, 0, 0.25, 1.6, 2.4],
+  [-1.05, 1.05, PLINTH.top, 4.2, 3.9, 5.3],
 ];
 /** The square's round planters: x, z, and their size. */
 export const PLANTERS = [

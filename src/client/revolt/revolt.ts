@@ -60,7 +60,8 @@ const city: City = {
   },
 };
 
-export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
+/** `faction`: the player's, a ROLE, whose statue lies on the square (statue/); none outside the conquest. */
+export default function* (def: WorldDef, faction?: number): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
   const land = surface(
@@ -92,13 +93,14 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   overhead(at);
   yield;
   const steps = createSteps(STEPS.tile);
-  yield* west({
+  const places = {
     land: at,
-    bare: (x, z) => siteOf(steps.at(x, z).bare, pal, signs),
-    near: (x, z) => siteOf(steps.at(x, z).near, pal, signs),
-    far: (x, z) => siteOf(steps.at(x, z).far, pal, signs, true),
-    cast: (x, z) => siteOf(steps.at(x, z).cast, pal, signs),
-  });
+    bare: (x: number, z: number) => siteOf(steps.at(x, z).bare, pal, signs),
+    near: (x: number, z: number) => siteOf(steps.at(x, z).near, pal, signs),
+    far: (x: number, z: number) => siteOf(steps.at(x, z).far, pal, signs, true),
+    cast: (x: number, z: number) => siteOf(steps.at(x, z).cast, pal, signs),
+  };
+  yield* west(places, faction);
   // By the tile: whole near the eye, its body alone from afar.
   for (const [i, c] of CARS.entries()) {
     const t = steps.at(c.x, c.z);

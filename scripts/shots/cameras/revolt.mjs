@@ -3,7 +3,7 @@
 // instead. Eyes stand 1.6 m over the floor.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
-export default {
+const revolt = {
   kind: 'map',
   page: {
     map: 'revolt',
@@ -91,3 +91,26 @@ export default {
     cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
   },
 };
+
+export default revolt;
+
+// The statue on the square, a fighter of the player's faction (the user, 2027-01-01): from the south street and the
+// lane at a man's height, his face, where his shins broke, what broke off him, and the plaza from its west side.
+const statue = {
+  monumentStreet: free([1.8, 1.6, 20.5], [0, 1.8, 6], 62),
+  monumentSouth: free([-0.8, 1.6, 17.5], [0, 1.7, 6], 62),
+  monumentLane: free([11.2, 1.6, 2.4], [1.2, 1.4, 8.8], 62),
+  monumentFace: free([3.9, 1.7, 12.6], [1.3, 0.9, 9.2], 58),
+  monumentBreaks: free([-5, 1.6, 9.2], [-2.4, 0.6, 9], 62),
+  monumentFeet: free([2.9, 3.3, 8.2], [0.1, 3.5, 4.5], 55),
+  monumentPiece: free([-3.2, 1.6, 4.1], [-4.7, 0.2, 2], 60),
+  monumentWest: free([-7.8, 1.6, 7.6], [0, 1.6, 7.6], 72),
+};
+const of = faction => ({
+  ...revolt,
+  page: { ...revolt.page, faction, squad: [] },
+  defaults: Object.keys(statue),
+  cams: { ...revolt.cams, ...statue },
+});
+// ROLE.MARINE, NINJA and HUNTER (src/shared/kit.ts).
+export const [revoltTerran, revoltHyoko, revoltKrigare] = [of(0), of(1), of(4)];

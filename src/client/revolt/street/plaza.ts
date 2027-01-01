@@ -1,26 +1,16 @@
-// The square before the leader's tower: its paving in rings round a round basin, what is left of the statue, its
-// planters, and the cloths the revolt hung on the tower's foot. What stops a body is shared/revolt/data.ts's PLAZA.
-import {
-  BASIN,
-  FALLEN,
-  HALL,
-  PLANTER,
-  PICKETS,
-  PLANTERS,
-  PLINTH,
-} from '../../../shared/revolt/data';
+// The square before the leader's tower: its paving in rings round a round basin and its drum (what stood on it:
+// statue/), its planters, and the cloths the revolt hung on the tower's foot. What stops a body is shared/revolt/data.ts's PLAZA.
+import { BASIN, HALL, PLANTER, PICKETS, PLANTERS, PLINTH } from '../../../shared/revolt/data';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
 import { block, lid, ring, swept, tube } from '../../shape/rounded';
 import { laid, rod } from '../../yard/kit';
 import { CHROME, LACQUER, dice, mottle, paint, pose } from '../kit';
-import type { Rgb, Site, To } from '../kit';
-import { cable, crate, drum } from '../props';
+import type { Rgb, Site } from '../kit';
+import { crate, drum } from '../props';
 import { frontOf } from '../shops/frame';
 import { cloth, papers } from '../shops/stuff';
 import { hung } from './marks';
-import { stones } from './riot';
-import { body, boots, forearm, head } from './statue';
 
 const { x, z, r, top } = BASIN;
 
@@ -184,25 +174,6 @@ const basin = (s: Site) => {
       6,
     );
   }
-  boots(s, pose([x, PLINTH.top, z + 0.1], Math.PI));
-};
-
-/** The statue's pieces where they fell, the dents they made, the ropes. */
-const fallen = (s: Site) => {
-  const [[x0, , , , z0, z1], [h0, h1, , , g0, g1]] = FALLEN;
-  const mid = (z0 + z1) / 2;
-  const roll = pose([0, 0, 0], 0, 0.1);
-  // On his back: up him runs along x, his face to the sky, turned a little to one who comes from the lane.
-  const lie: To = p => {
-    const [a, b, c] = roll(p);
-    return [x0 - 0.36 + b, 0.42 - c, mid + a];
-  };
-  body(s, lie);
-  const neck = pose([0, 3.1, 0.02], 0.35, 0.12);
-  head(s, p => lie(neck(p)));
-  forearm(s, pose([(h0 + h1) / 2 - 0.1, 0.16, (g0 + g1) / 2], 0.7));
-  cable(s, [x0 + 2.9, 0.05, mid + 0.5], [x0 + 1.4, 0, mid + 3.2], 41, true, 0.022);
-  stones(s, x0 - 0.3, x0 + 3.9, z0 - 0.7, z1 + 0.7, 26, 314, () => 0);
 };
 
 /** A round planter, its shrub dead or burnt. */
@@ -259,7 +230,6 @@ const RED: Rgb = [0.4, 0.03, 0.03];
 export const plaza = (s: Site) => {
   paving(s);
   basin(s);
-  fallen(s);
   pickets(s);
   PLANTERS.forEach(([a, b], i) => planter(s, a, b, 30 + i));
   // The revolt's cloths on the tower over its door, and its braziers each side of the steps.

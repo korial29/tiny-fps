@@ -59,10 +59,17 @@ boxes become lofts here: round corners, setbacks, fins, crowns; some storeys bur
 - **East: a skyscraper being built.** Floors with round corners on round columns, scaffolding of tubes and boards,
   the next three storeys out of reach over them with their nets and bare rods, a lattice crane, a hoist, a digger,
   a mixer, pipes, a drum of cable.
-- **The middle: a plaza** paved in rings round a basin one steps into, the drum of a statue the revolt pulled down
-  (its boots are still up there) hiding the gate from the south street, and the tallest tower, whose top is seen
+- **The middle: a plaza** paved in rings round a basin one steps into, the drum of the statue the revolt pulled down
+  hiding the gate from the south street, and the tallest tower, whose top is seen
   from everywhere. The leader holds its lobby: marble, columns, a ribbed vault, a desk with the three relays' sets,
   cots, a chandelier shot down.
+- **The statue** is a fighter of the player's own faction in bronze (the user, 2027-01-01): the marine and his rifle,
+  the ninja and his katana, the Hunter and his claws, about 6 m tall before the fall. His shins still stand on the drum in
+  their irons; he lies across the street's way into the plaza, on broken paving, his rifle's end, his blade or his
+  forearm on the other side of the basin. It is the game's own model (`client/revolt/statue/`): posed by `data.ts`, drawn
+  once by `soldier()` while the level loads (`model.ts`), torn in pieces that show their thickness and a dark hollow
+  (`cut.ts`), laid down (`lay.ts`) and cast in one bronze. Only the player's faction's is built (the crests' first,
+  `emblem/crests.ts`; the marine's when nobody says); its boxes, `FALLEN` in `shared/revolt/data.ts`, are the same for all.
 - **The garrison's yard**, where one starts: huts, a gate wide enough to show the street and the leader's tower.
 
 Every long wall has its bays, its shops, its drawings or its bills (`street/walls.ts`, `street/feet.ts`). Lamps, shop

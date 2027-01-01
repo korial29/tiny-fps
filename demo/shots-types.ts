@@ -259,6 +259,8 @@ export type Config = {
   evac?: boolean;
   /** Who holds the bases, a ROLE: his emblems and, at the night fort, his dress of it (fort/dress/). */
   holder?: number;
+  /** The player's faction, a ROLE: the insurgent city's statue (revolt/statue/). The refs from before have none. */
+  faction?: number;
   map?: string;
   /** With `mode` 'boss': whose fight's variant of the map (shared/maps.ts DENS); a ref from before has none. */
   den?: 'jarl' | 'dreadnought' | 'kazehime';

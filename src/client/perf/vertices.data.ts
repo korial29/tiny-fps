@@ -46,7 +46,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // walls and towers' feet 165 000, each with a light far version; the towers' unseen backs gone. From the gate 1.85
   // million in 39 draws, from the avenue 1.13 in 35: tiles by distance, and what a house or a tower hides is left out.
   // 22 374 fewer (2027-01-01): the puddles' sheets gone, the shader lays the water itself (client/revolt/wet/).
-  revolt: { all: 4570545, detail: 0 },
+  // 298 980 more (the user, 2027-01-01: the toppled statue a fighter of the player's faction): the game's own model
+  // near, its light level from afar and its farthest in the shadow maps, in place of the hand-made marshal; counted with
+  // the Hunter's (revolt/statue/), one faction's drawn at a time.
+  revolt: { all: 4869525, detail: 0 },
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
   // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).

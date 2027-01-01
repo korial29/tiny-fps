@@ -41,6 +41,7 @@ import { camp } from './camp';
 import { feet } from './feet';
 import { garrison, lobby } from './gate';
 import { hall } from './hall';
+import { statue } from '../statue/statue';
 import { plaza } from './plaza';
 import { graffiti, hung } from './marks';
 import { barricades, stones } from './riot';
@@ -72,13 +73,11 @@ const BLACK: Rgb = [0.02, 0.02, 0.022];
 const CREAM: Rgb = [0.44, 0.4, 0.32];
 const SPRAY: Rgb = [0.55, 0.05, 0.05];
 
-export function* west({
-  land,
-  bare,
-  near,
-  far,
-  cast,
-}: Places): Generator<undefined, void, undefined> {
+/** `faction`: whose statue the revolt pulled down (statue/data.ts). */
+export function* west(
+  { land, bare, near, far, cast }: Places,
+  faction?: number,
+): Generator<undefined, void, undefined> {
   houses(land);
   yield;
   through(land);
@@ -93,8 +92,11 @@ export function* west({
   for (const on of [near, far]) {
     plaza(on(BASIN.x, BASIN.z));
     hall(on(0, (HALL.z0 + HALL.z1) / 2));
+    yield;
+    yield* statue(on(BASIN.x, BASIN.z), faction);
+    yield;
   }
-  yield;
+  yield* statue(cast(BASIN.x, BASIN.z), faction, 'shade');
   for (const on of [near, far]) {
     station(on(0, -33));
     stalls(on(0, -33));

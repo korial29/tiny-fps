@@ -104,9 +104,14 @@ export const ctfOf = (
   // user, 2026-12-21: the level pads cut through the hill's slope).
   // Nor the Jarl's den (docs/JARL.md): a red disc on his sand is where he lands or where his axe goes, nothing else.
   // Nor the Dreadnought's yard, nor Kazehime's nave.
-  // Nor the night fort (docs/INFILTRATION.md): a glow would light the start and tell the officer's building.
+  // Nor the night fort (docs/INFILTRATION.md): a glow would light the start and tell the officer's building. Nor the insurgent city, as well.
   bases:
-    world.def.assault || world.def.den || world.def.yard || world.def.altar || world.def.fort
+    world.def.assault ||
+    world.def.den ||
+    world.def.yard ||
+    world.def.altar ||
+    world.def.fort ||
+    world.def.revolt
       ? []
       : lists.bases,
   flags: flagDraws(match.flags, lists.bases, who),

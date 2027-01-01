@@ -490,7 +490,7 @@ export const createPredictor = (
         snaps.shift();
       }
       // The weak spots as the host has them; the inputs replayed below strike them again.
-      takeWeak(world, s.sneak?.weak ?? eggsOf(s.caves));
+      takeWeak(world, s.sneak?.weak ?? s.revolt?.weak ?? eggsOf(s.caves));
       // And how far he is in the caves, which they move on again.
       takeCaves(world.caves, s.caves);
       settle(world);

@@ -57,7 +57,7 @@ export interface Hud {
   match(
     m: Pick<
       Snapshot,
-      'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak' | 'caves'
+      'score' | 'clock' | 'over' | 'flags' | 'zone' | 'assault' | 'sneak' | 'revolt' | 'caves'
     >,
     who: (id: number) => string,
   ): void;

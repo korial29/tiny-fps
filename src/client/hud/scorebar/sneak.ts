@@ -7,9 +7,12 @@ import type { Snapshot } from '../../../shared/types';
 /** The guards' state, by ALERT. */
 const STATE = ['CALM', 'SEARCHING', 'ALARM'];
 
+/** The lives left, in an infiltration as in an uprising. */
+export const livesOf = ({ lives }: { lives: number }): string => `LIVES ${lives}`;
+
 /** The score bar's two sides: the lives left, how the guards stand. */
 export const sneakSides = (s: SneakState): [lives: string, state: string] => [
-  `LIVES ${s.lives}`,
+  livesOf(s),
   STATE[s.alert],
 ];
 

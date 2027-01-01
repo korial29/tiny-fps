@@ -26,7 +26,7 @@ import { clock } from '../format';
 import type { Hud } from '../types';
 import { LATE } from './data';
 import { createLanding } from './landing';
-import { sneakSides } from './sneak';
+import { livesOf, sneakSides } from './sneak';
 
 type Match = Parameters<Hud['match']>[0];
 
@@ -112,6 +112,13 @@ export const createScorebar = (bar: HTMLElement) => {
           const [lives, state] = sneakSides(m.sneak);
           set(red, lives);
           set(blue, state);
+          smalls.forEach(el => set(el, ''));
+          return;
+        }
+        if (m.revolt) {
+          // The uprising: the player's lives beside the clock, and nothing of the relays (docs/UPRISING.md).
+          set(red, livesOf(m.revolt));
+          set(blue, '');
           smalls.forEach(el => set(el, ''));
           return;
         }

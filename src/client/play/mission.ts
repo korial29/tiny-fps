@@ -58,7 +58,8 @@ export const matchHud = (
     // Assassination: the attackers see where the officer is while he is up; in an infiltration, once
     // the player has seen him (docs/INFILTRATION.md).
     const { sneak } = match;
-    const known = !sneak || sneak.seen;
+    // No mark tells an uprising's leader: the city does (docs/UPRISING.md).
+    const known = !match.revolt && (!sneak || sneak.seen);
     const id = isAssassinationLook() && known && you.team === ATTACKERS ? officerId() : undefined;
     const officer = id === undefined || id === you.id ? undefined : who(id);
     // The infiltration's guard whose doubt is the most filled, and which way he is.

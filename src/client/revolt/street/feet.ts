@@ -24,6 +24,7 @@ const [NORTH, SOUTH, WEST, EAST] = [
 /** A tower's box (FAR), the face on the street, from where to where along it. */
 const RUNS: readonly (readonly [number, Front['face'], number, number])[] = [
   [6, EAST, -4, 2.6],
+  [5, EAST, 3.4, 7],
   [5, EAST, 20.4, 26.6],
   [1, NORTH, -43, -20.6],
   [2, NORTH, 20.6, 43.4],

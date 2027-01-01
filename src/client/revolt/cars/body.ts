@@ -223,9 +223,9 @@ export const upper = (
       ? [0, 0.1, 0.44, 0.78, 0.84, 0.89, 0.93, 0.965, 0.99, 1]
       : [0, 0.1, 0.5, 0.88, 1];
   const roof = c.roof - 0.05;
-  const at = (i: number, j: number): Vec3 => {
+  const at = (i: number, j: number): Vec3 => skin(i, rows[j]);
+  const skin = (i: number, h: number): Vec3 => {
     const { a, b, z, face } = loop[i];
-    const h = rows[j];
     const bow = van ? (face === 'front' ? 0.1 : 0.045) : 0.03;
     const rise = y0(z) + (roof - y0(z)) * h;
     // How far past the curve's foot, 0 to 1.
@@ -295,4 +295,25 @@ export const upper = (
     },
     { flip: true },
   );
+  /** A point of a face at the height `y`, `u` along it: x across the back, z along a side. */
+  return (face: Pane, u: number, y: number): Vec3 => {
+    const k = face === 'back' || face === 'front' ? 0 : 2;
+    const p = (i: number) => skin(i, (y - y0(loop[i].z)) / (roof - y0(loop[i].z)));
+    let best: Vec3 = [0, y, 0];
+    let off = Infinity;
+    for (let i = 0; i + 1 < loop.length; i++) {
+      if (loop[i].face !== face) {
+        continue;
+      }
+      const [a, b] = [p(i), p(i + 1)];
+      const t = Math.max(0, Math.min(1, (u - a[k]) / (b[k] - a[k] || 1)));
+      const q = a.map((v, x) => v + (b[x] - v) * t) as Vec3;
+      if (Math.abs(q[k] - u) < off) {
+        off = Math.abs(q[k] - u);
+        best = q;
+      }
+    }
+    return best;
+  };
 };
+export type Skin = ReturnType<typeof upper>;

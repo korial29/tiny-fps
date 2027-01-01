@@ -281,8 +281,8 @@ const mud = (s: Site) => {
     const [a, b, c] = [d(0, 6), d(0, 6), d(0.7, 1.3)];
     lid(
       wet,
-      Array.from({ length: 30 }, (_, i) => {
-        const t = (i * Math.PI) / 15;
+      Array.from({ length: s.coarse ? 30 : 90 }, (_, i) => {
+        const t = (i * 2 * Math.PI) / (s.coarse ? 30 : 90);
         const q = r * (1 + 0.22 * Math.sin(t * 3 + a) + 0.12 * Math.sin(t * 7 + b));
         return [x + q * c * Math.cos(t), z + (q / c) * Math.sin(t)];
       }),

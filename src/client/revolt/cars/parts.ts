@@ -5,7 +5,7 @@ import { block, ring, swept, tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
 import type { Ink } from '../../yard/kit';
 import { facet, rod, slab } from '../../yard/kit';
-import type { Lines } from './body';
+import type { Lines, Skin } from './body';
 
 export interface Inks {
   body: Ink;
@@ -119,6 +119,66 @@ const seam = (c: Lines, k: Ink, s: number, at: readonly (readonly [number, numbe
     );
   }
 };
+/** A van's box: its two back doors, hinged at its corners, the sliding door's rail and the pressed panel on each side. */
+export const box = (c: Lines, k: Inks, on: Skin) => {
+  const line = (ink: Ink, r: number, o: number, at: readonly Vec3[]) =>
+    tube(
+      ink,
+      at.map(([x, y, z]): Vec3 => [x + Math.sign(x) * o, y, z]),
+      r,
+      5,
+    );
+  const back = (x: number, y: number, o = 0.006): Vec3 => {
+    const [, , z] = on('back', x, y);
+    return [x, y, z + o];
+  };
+  const TOP = c.roof - 0.17;
+  const LOW = 1.16;
+  const rise = (x: number, a: number, b: number) =>
+    Array.from({ length: 9 }, (_, i) => back(x, a + ((b - a) * i) / 8));
+  const across = (y: number, a: number, b: number) =>
+    Array.from({ length: 7 }, (_, i) => back(a + ((b - a) * i) / 6, y));
+  tube(k.dark, rise(0, LOW, TOP), 0.01, 5);
+  for (const s of [-1, 1]) {
+    tube(k.dark, rise(s * 0.68, LOW, TOP), 0.008, 5);
+    tube(k.dark, across(TOP, 0, s * 0.68), 0.008, 5);
+    for (const y of [1.24, TOP - 0.14]) {
+      tube(k.trim, across(y, s * 0.56, s * 0.72), 0.02, 6);
+    }
+  }
+  tube(
+    k.chrome,
+    [back(0.07, 1.18, 0.01), back(0.07, 1.2, 0.04), back(0.07, 1.36, 0.04), back(0.07, 1.38, 0.01)],
+    0.013,
+    6,
+  );
+  for (const [face, s] of [
+    ['left', -1],
+    ['right', 1],
+  ] as const) {
+    const side = (z: number, y: number): Vec3 => {
+      const p = on(face, z, y);
+      return [Math.sign(p[0]) === s ? p[0] : -p[0], y, z];
+    };
+    const run = (y: number, a: number, b: number) =>
+      Array.from({ length: 11 }, (_, i) => side(a + ((b - a) * i) / 10, y));
+    const post = (z: number, a: number, b: number) =>
+      Array.from({ length: 7 }, (_, i) => side(z, a + ((b - a) * i) / 6));
+    line(k.dark, 0.009, 0.002, post(-0.3, 1.14, TOP - 0.1));
+    line(k.dark, 0.009, 0.002, post(0.78, 1.14, TOP - 0.1));
+    line(k.dark, 0.009, 0.002, run(TOP - 0.1, -0.3, 0.78));
+    line(k.trim, 0.014, 0.006, run(1.14, 0.8, 2));
+    // The panel pressed into the box behind it, its corners round.
+    line(k.body, 0.016, 0.002, [
+      ...run(1.28, 0.98, 2.0),
+      ...post(2.06, 1.34, TOP - 0.28),
+      ...run(TOP - 0.22, 2.0, 0.98),
+      ...post(0.92, TOP - 0.28, 1.34),
+      side(0.98, 1.28),
+    ]);
+  }
+};
+
 /** The doors' shut lines, their handles, a rubbing strip, the mirrors; none at a door that is open. */
 export const sides = (c: Lines, k: Inks, open: (z: number, s: number) => boolean) => {
   for (const s of [-1, 1]) {

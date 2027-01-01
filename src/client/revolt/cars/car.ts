@@ -27,7 +27,7 @@ import {
 } from './data';
 import type { Inks } from './parts';
 import { dirty } from './dirt';
-import { cabin, ends, sides, sign, under } from './parts';
+import { box, cabin, ends, sides, sign, under } from './parts';
 import { wheel } from './wheel';
 import {
   CHROME,
@@ -159,7 +159,7 @@ export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) 
       wear === 'open'
         ? of(LAMP_ON, LIGHT)
         : of(fire ? SOOT : [0.3, 0.32, 0.34], fire ? DULL : CHROME),
-    tail: wear === 'open' ? of(TAIL_ON, LIGHT) : of(fire ? SOOT : TAIL, fire ? DULL : LACQUER),
+    tail: wear === 'open' ? of(TAIL_ON, LIGHT) : of(fire ? SOOT : TAIL, DULL),
     plate: of(fire ? SOOT : [0.5, 0.5, 0.46]),
   };
   const ajar = wear === 'open' ? [[0, -1], ...(c.doors.length > 1 ? [[1, 1]] : [])] : [];
@@ -171,7 +171,7 @@ export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) 
   const gone = fire || wear === 'smashed' || wear === 'side';
   const broken = (p: string) => gone && (fire || p !== 'back' || seed % 2 > 0);
   const nothing: Ink = { out: { push: () => 0 } as unknown as number[], tex: 0, w: 0 };
-  upper(
+  const on = upper(
     c,
     k.body,
     p => (broken(p) ? nothing : k.glass),
@@ -221,6 +221,9 @@ export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) 
   }
   ends(c, k);
   sides(c, k, open);
+  if (it.model === 'van') {
+    box(c, k, on);
+  }
   cabin(c, k, it.model === 'van' ? 1 : 2, fire);
   // Its belly is seen when it lies on its side: undercoat and road dirt, not a black hole.
   under(

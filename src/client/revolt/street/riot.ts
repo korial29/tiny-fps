@@ -243,10 +243,17 @@ const heap = (s: Site, [x0, x1, , h, z0, z1]: Box, d: Dice) => {
 const KINDS =
   'heap heap heap bags barrier bags heap bags heap heap bags barrier barrier crate heap'.split(' ');
 
-export const barricades = (s: Site) => {
+export const barricades = (
+  on: (x: number, z: number) => Site,
+  cast: (x: number, z: number) => Site,
+) => {
   BARRICADES.forEach((b, i) => {
     const d = dice(i + 200);
     const [x0, x1, , h, z0, z1] = b;
+    const s = on((x0 + x1) / 2, (z0 + z1) / 2);
+    // Its shadow: the box it fills.
+    const shade = cast((x0 + x1) / 2, (z0 + z1) / 2);
+    slab(paint(shade.out, [0, 0, 0]), [x0, 0, z0], [x1, h - 0.1, z1], 0.05);
     const kind = KINDS[i];
     if (kind === 'bags') {
       bags(s, b, d);

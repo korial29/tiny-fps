@@ -92,18 +92,13 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land: at,
     bare: (x, z) => siteOf(steps.at(x, z).bare, pal),
     near: (x, z) => siteOf(steps.at(x, z).near, pal),
+    cast: (x, z) => siteOf(steps.at(x, z).cast, pal),
   });
   // By the tile: whole near the eye, its body alone from afar.
   for (const [i, c] of CARS.entries()) {
     const t = steps.at(c.x, c.z);
     car(t.near, c, i + 1);
-    const far: number[] = [];
-    car(far, c, i + 1, true);
-    for (const v of [t.far, t.rough]) {
-      for (const n of far) {
-        v.push(n);
-      }
-    }
+    car(t.rough, c, i + 1, true);
     yield;
   }
   return {

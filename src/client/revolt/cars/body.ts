@@ -4,7 +4,7 @@
 import { SHAPES } from '../../../shared/revolt/cars';
 import type { Model } from '../../../shared/revolt/cars';
 import type { Vec3 } from '../../mesh';
-import { roundBox, tube } from '../../shape/rounded';
+import { block, roundBox, tube } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
 import type { Ink } from '../../yard/kit';
 import { facet } from '../../yard/kit';
@@ -229,6 +229,13 @@ export const upper = (
     at,
     { flip: true },
   );
+  // A van's box rounds its corners inside the body's: what shows between them is filled.
+  if (c.roof > 2) {
+    for (const s of [-1, 1]) {
+      const [x0, x1] = [s * (foot - 0.42), s * (foot - 0.03)];
+      block(ink, [Math.min(x0, x1), 0.9, c.b1 - 0.5], [Math.max(x0, x1), 1.13, c.b1 + 0.04], 0.11);
+    }
+  }
   // What is left of a broken pane: teeth of glass along its frame.
   for (let i = 0; i + 1 < loop.length; i++) {
     const k = metal(i) ? undefined : shard(loop[i].face);

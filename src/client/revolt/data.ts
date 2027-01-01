@@ -53,5 +53,5 @@ export const LAMPS: LampAt[] = [
   { at: [24, 5, -19.5], yaw: S },
 ];
 
-/** The dressing's tiles (render/detail/steps.ts): metres a tile spans, whole within `reach` of the eye, its bodies alone past it. */
-export const STEPS = { tile: 12, reach: 34, end: 60 };
+/** The dressing's tiles (render/detail/steps.ts): metres a tile spans, whole within `reach` of the eye, its bodies alone past it, at `end` at once. */
+export const STEPS = { tile: 12, reach: 34, end: 34 };

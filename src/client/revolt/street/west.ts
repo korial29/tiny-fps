@@ -29,6 +29,8 @@ export interface Places {
   land: Site;
   bare: (x: number, z: number) => Site;
   near: (x: number, z: number) => Site;
+  /** In the shadow maps alone. */
+  cast: (x: number, z: number) => Site;
 }
 
 const RED: Rgb = [0.38, 0.03, 0.03];
@@ -36,7 +38,7 @@ const BLACK: Rgb = [0.02, 0.02, 0.022];
 const CREAM: Rgb = [0.44, 0.4, 0.32];
 const SPRAY: Rgb = [0.55, 0.05, 0.05];
 
-export function* west({ land, bare, near }: Places): Generator<undefined, void, undefined> {
+export function* west({ land, bare, near, cast }: Places): Generator<undefined, void, undefined> {
   houses(land);
   yield;
   through(land);
@@ -46,7 +48,7 @@ export function* west({ land, bare, near }: Places): Generator<undefined, void, 
   lobby(land);
   monument(land);
   yield;
-  barricades(land);
+  barricades(bare, cast);
   yield;
   for (const [i, it] of SHOPFRONTS.entries()) {
     for (const [j, b] of it.bays.entries()) {

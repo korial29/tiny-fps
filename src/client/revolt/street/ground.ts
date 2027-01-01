@@ -220,16 +220,18 @@ export const ground = (s: Site) => {
     ],
     0.004,
   );
-  // Soot on the slabs, blacker toward the middle of what burnt.
+  // Soot on the slabs, blacker by degrees toward the middle of what burnt.
   SCORCHED.forEach(([x, z, r], i) => {
     if (!onRoad(x, z)) {
-      [0.13, 0.09, 0.055, 0.03].forEach((k, n) =>
-        laid(
-          paint(s.out, [k, k * 0.94, k * 0.86]),
-          blob(x, z, r * (0.95 - n * 0.16), r * (0.85 - n * 0.15), i * 2.1 + n * 0.25),
-          0.006 + n * 0.002,
-        ),
-      );
+      const edge = blob(x, z, r, r * 0.88, i * 2.1);
+      const soot = paint(s.out, ([p, , q]) => {
+        const k = 0.022 + 0.17 * clamp01((Math.hypot(p - x, q - z) / r - 0.15) * 1.25) ** 1.5;
+        return [k, k * 0.95, k * 0.87];
+      });
+      sheet(soot, 40, 9, (n, j) => {
+        const [p, q] = edge[n % 40];
+        return [x + ((p - x) * j) / 9, 0.008, z + ((q - z) * j) / 9];
+      });
     }
   });
   const stone = s.of(ARCH.PODIUM, 'hall', 1);

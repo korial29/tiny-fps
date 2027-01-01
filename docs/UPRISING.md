@@ -58,6 +58,13 @@ boxes become lofts here: round corners, setbacks, fins, crowns; some storeys bur
 - **The middle: a plaza** round a basin (its ground to do), and the tallest tower, whose top is seen from
   everywhere and whose lobby the leader holds.
 
+After rain, by night (`client/revolt/wet/`, compiled into this map's ground program only): asphalt with grain,
+cracks, patches and tyre marks, a damp sheen, puddles, neon that lives. A puddle's pixel follows one ray through a
+constant list of the city's largest boxes (lit windows drawn by chance, as the towers') and its nearest lights,
+drawn as stretched glows; nothing is rendered twice. Water lies where `street/data.ts` PUDDLES says, and in thin films on the
+roads. Each lit sign takes a number (`wet/signs.ts` `lightUp()`), its own temper, and throws its light round it. The
+cheaper setting is `MIRRORED` in `wet/data.ts`.
+
 What stops a body is what is seen: cars are two or three boxes under their curves (`shared/revolt/cars.ts`), posts,
 trees and bins slim ones (`shared/revolt/street.ts`). Litter, sacks, cartons and awnings are only drawn.
 

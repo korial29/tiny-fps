@@ -29,12 +29,13 @@ import { HELD, LAMPS, STEPS } from './data';
 import { plain } from './drawn';
 import { fires } from './fire';
 import { LIGHT, paint, siteOf } from './kit';
-import { REVOLT_SHADER } from './shader';
+import { revoltShader } from './shader';
 import { ground } from './street/ground';
 import { west } from './street/west';
 import { overhead } from './towers/overhead';
 import { LEADER, TOWERS } from './towers/data';
 import { tower } from './towers/tower';
+import type { Sign } from './wet/signs';
 
 /** Highline's surfaces, without its city: its towers, its street and its trees are drawn here. */
 const city: City = {
@@ -64,7 +65,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     bevel({ ...world, def: { ...def, brushes: plain(def.brushes) } }, pal),
     true,
   );
-  const at = siteOf(land, pal);
+  const signs: Sign[] = [];
+  const at = siteOf(land, pal, signs);
   for (const l of LAMPS) {
     const [x, y, z] = bulbOf(l);
     if (l.low) {
@@ -90,9 +92,9 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   const steps = createSteps(STEPS.tile);
   yield* west({
     land: at,
-    bare: (x, z) => siteOf(steps.at(x, z).bare, pal),
-    near: (x, z) => siteOf(steps.at(x, z).near, pal),
-    cast: (x, z) => siteOf(steps.at(x, z).cast, pal),
+    bare: (x, z) => siteOf(steps.at(x, z).bare, pal, signs),
+    near: (x, z) => siteOf(steps.at(x, z).near, pal, signs),
+    cast: (x, z) => siteOf(steps.at(x, z).cast, pal, signs),
   });
   // By the tile: whole near the eye, its body alone from afar.
   for (const [i, c] of CARS.entries()) {
@@ -108,6 +110,6 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     dressing: laySteps(steps, STEPS),
     smoke: fires(),
     city,
-    shader: REVOLT_SHADER,
+    shader: revoltShader(signs, def.brushes),
   };
 }

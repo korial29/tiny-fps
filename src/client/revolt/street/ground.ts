@@ -1,5 +1,5 @@
 // The streets underfoot: asphalt whose tone wanders, patched and scorched, its worn paint, kerbs of granite,
-// slabs on the pavements, manholes, drains, puddles. Laid on the ground's brushes, millimetres apart.
+// slabs on the pavements, manholes, drains. Laid on the ground's brushes, millimetres apart.
 import { GROUND, ROADS, ROAD_LOW } from '../../../shared/revolt/data';
 import { chance } from '../../fort/stuff';
 import { ARCH } from '../../highline/surface/ids';
@@ -8,9 +8,9 @@ import { lid, ring, swept } from '../../shape/rounded';
 import { sheet } from '../../shape/sheet';
 import { laid, run, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, LIGHT, blend, clamp01, mottle, paint } from '../kit';
+import { CHROME, blend, clamp01, mottle, paint } from '../kit';
 import type { Rgb, Site } from '../kit';
-import { CROSSINGS, IRON, LINES, PUDDLES, SCORCHED, WHITE, YELLOW } from './data';
+import { CROSSINGS, IRON, LINES, SCORCHED, WHITE, YELLOW } from './data';
 
 /** How black a fire left the ground at (x, z): 0 to 1, its edge torn. */
 export const scorch = (x: number, z: number) =>
@@ -22,15 +22,12 @@ export const scorch = (x: number, z: number) =>
     }),
   );
 
-/** The asphalt's own colour at a place: grey, older and newer patches, oil down the lanes' middles, soot. */
+/** The asphalt's own colour at a place: grey in slow blotches, soot. Its grain, cracks, patches, tyre marks and damp are the shader's (wet/glsl.ts), and so is its water. */
 const tar = ([x, , z]: Vec3): Rgb => {
   const big = mottle([x, 0, z], 2.6, 2);
   const fine = mottle([x, 0, z], 0.22, 7);
   const k = 0.088 + 0.055 * big + 0.036 * fine;
-  // Squares cut open and filled again, blacker.
-  const cut = chance(Math.floor(x / 2.7), Math.floor(z / 4.1), 31) > 0.86 ? 0.66 : 1;
-  const wet = 1 - 0.35 * clamp01(big * 3 - 1.7);
-  const c: Rgb = [k * cut * wet, k * cut * wet * 1.02, k * cut * wet * 1.08];
+  const c: Rgb = [k, k * 1.02, k * 1.08];
   return blend(c, [0.006, 0.0055, 0.005], scorch(x, z) * 0.9);
 };
 
@@ -88,7 +85,7 @@ const stroke = (k: Ink, x0: number, x1: number, z0: number, z1: number, y: numbe
   }
 };
 
-/** An uneven round patch: a puddle. */
+/** An uneven round patch: what a fire blackened. */
 const blob = (x: number, z: number, a: number, b: number, seed: number, grow = 1) =>
   Array.from({ length: 40 }, (_, i) => {
     const t = (2 * Math.PI * i) / 40;
@@ -267,30 +264,4 @@ export const ground = (s: Site) => {
   for (const [x, z, drain] of IRON) {
     iron(s, x, z, !!drain);
   }
-  // Water: the slab darkened round it, then a skin in which the sky and the towers' windows blur.
-  const damp = (low: boolean) => paint(s.out, low ? [0.06, 0.06, 0.064] : [0.17, 0.162, 0.15]);
-  const [wetRoad, wetWalk] = [damp(true), damp(false)];
-  const water = paint(
-    s.out,
-    ([x, , z]) => {
-      const warm = clamp01((mottle([x, 0, z * 0.35], 0.5, 61) - 0.52) * 3.2);
-      const cold = clamp01((mottle([x * 0.4, 0, z], 0.6, 83) - 0.56) * 3);
-      return [
-        0.022 + 0.3 * warm + 0.02 * cold,
-        0.026 + 0.17 * warm + 0.045 * cold,
-        0.038 + 0.05 * warm + 0.06 * cold,
-      ];
-    },
-    LIGHT,
-  );
-  PUDDLES.forEach(([x, z, a, b], i) => {
-    const wet = onRoad(x, z);
-    const low = wet ? ROAD_LOW : 0;
-    laid(wet ? wetRoad : wetWalk, blob(x, z, a, b, i, 1.14), low + 0.008);
-    const edge = blob(x, z, a, b, i);
-    sheet(water, 40, 8, (n, j) => {
-      const [p, q] = edge[n % 40];
-      return [x + ((p - x) * j) / 8, low + 0.011, z + ((q - z) * j) / 8];
-    });
-  });
 };

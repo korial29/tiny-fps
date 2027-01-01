@@ -8,6 +8,7 @@ import type { Vec3 } from '../mesh';
 import { chance } from '../fort/stuff';
 import { lightOf } from '../shape/textured';
 import type { Ink } from '../yard/kit';
+import type { Sign } from './wet/signs';
 
 export type Rgb = readonly [number, number, number];
 export type To = (p: Vec3) => Vec3;
@@ -36,9 +37,12 @@ export interface Site {
   out: number[];
   /** An ink of the texture `tex` in the tint `t`, at `light` (0 to 2) of its daylight. */
   of: (tex: number, t: keyof typeof TINT, light?: number, to?: To) => Ink;
+  /** The lit neon signs, kept as they are built (wet/signs.ts). */
+  signs?: Sign[];
 }
-export const siteOf = (out: number[], pal: Vec3[]): Site => ({
+export const siteOf = (out: number[], pal: Vec3[], signs?: Sign[]): Site => ({
   out,
+  signs,
   of: (tex, t, light = 1, to) => ({
     out,
     tex,

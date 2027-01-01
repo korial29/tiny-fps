@@ -74,11 +74,11 @@ export const COLUMNS: [number, number][] = [
   [9, 0.2],
 ];
 
-/** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. */
+/** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. Less slanted and a little more open (the user, 2027-01-01: "adoucir le regard, un peu moins froncé"). */
 export const EYE = {
-  inner: [0.034, 1.801],
-  outer: [0.085, 1.827],
-  open: 0.0115,
+  inner: [0.034, 1.8045],
+  outer: [0.085, 1.822],
+  open: 0.0122,
   in: 0.013,
   bulge: 0.007,
 };
@@ -87,14 +87,14 @@ export const HOLLOW = { long: 1.32, high: 1.95, deep: 0.029 };
 /**
  * The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out.
  * Fine (the user, 2027-01-01: "affiner arcades sourcils"; 0.022 thick at most before, a roll over the
- * face), its lower edge over the eye where it was.
+ * face), its slant softer since (the user, the same day: a little less of a frown).
  */
 export const BROW: [number, number, number, number][] = [
-  [0.002, 1.818, 0.0075, 0.0095],
-  [0.03, 1.82, 0.012, 0.008],
-  [0.06, 1.8345, 0.0135, 0.0045],
-  [0.089, 1.849, 0.011, -0.0015],
-  [0.111, 1.851, 0.003, -0.0065],
+  [0.002, 1.824, 0.0075, 0.007],
+  [0.03, 1.8265, 0.0118, 0.0065],
+  [0.06, 1.8375, 0.0132, 0.0045],
+  [0.089, 1.8455, 0.011, -0.0015],
+  [0.111, 1.8445, 0.003, -0.0065],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */
@@ -132,16 +132,17 @@ export const MOUTH = { y: 1.686, wide: 0.046, high: 0.0145, deep: 0.036, droop: 
 /**
  * Its teeth: x, the root's and the tip's heights, the half width, how far behind the lips' surface the
  * root and the tip are: rooted in the gums, inside the opening (the user, 2026-12-23: the fangs
- * stuck out past the lips). The canines first.
+ * stuck out past the lips). The canines first, out by the mouth's corners and short (the user, 2027-01-01;
+ * at 0.0216 and 0.026 long before).
  */
 export const TEETH: [number, number, number, number, number, number][] = [
-  [0.0216, 1.7012, 1.6752, 0.0066, 0.017, 0.012],
+  [0.0302, 1.698, 1.6795, 0.006, 0.017, 0.012],
   [0.013, 1.6708, 1.6815, 0.0045, 0.02, 0.015],
   [0.0048, 1.703, 1.6955, 0.0044, 0.018, 0.015],
   [0.0131, 1.702, 1.694, 0.0041, 0.018, 0.014],
-  [0.0331, 1.696, 1.688, 0.0041, 0.014, 0.01],
+  [0.0212, 1.7, 1.692, 0.0041, 0.014, 0.01],
   [0.0038, 1.6705, 1.676, 0.0037, 0.022, 0.018],
-  [0.0292, 1.6725, 1.679, 0.0038, 0.016, 0.012],
+  [0.0215, 1.6715, 1.678, 0.0038, 0.016, 0.012],
 ];
 
 /**

@@ -6,7 +6,7 @@ import { STRIDE } from '../mesh';
 import { unmasked } from './animation';
 import { hunter } from './model';
 import { HEAD_AHEAD, HEAD_RISE } from './constants';
-import { BROW, EYE_CORE, MOUTH, SEAT } from './data/face';
+import { BROW, EYE, EYE_CORE, MOUTH, SEAT, TEETH } from './data/face';
 import { helmetStrands } from './model/head';
 import { skullAt } from './model/face';
 import { edge, shellAt } from './model/shell';
@@ -70,6 +70,13 @@ it('has a fine face and a fine mouth (the user, 2027-01-01)', () => {
   // 0.054 by 0.0246 before, gaping.
   expect(MOUTH.wide).toBeLessThan(0.048);
   expect(MOUTH.high).toBeLessThan(0.016);
+  // The canines by its corners, short: at 0.4 of its half width and 0.026 long before.
+  const [x, root, tip] = TEETH[0];
+  expect(x / MOUTH.wide).toBeGreaterThan(0.6);
+  expect(root - tip).toBeLessThan(0.02);
+  // A softer look: the eyes' corners rose 0.026 and the ridges 0.031 to the temple before.
+  expect(EYE.outer[1] - EYE.inner[1]).toBeLessThan(0.019);
+  expect(BROW[3][1] - BROW[0][1]).toBeLessThan(0.023);
   // The brow ridges: 0.022 at the thickest before, standing 0.029 out.
   expect(Math.max(...BROW.map(([, , r]) => r))).toBeLessThan(0.0145);
   expect(Math.max(...BROW.map(([, , r, out]) => r + out))).toBeLessThan(0.0215);

@@ -23,6 +23,8 @@ export interface Moment extends Clock {
   yaw: number;
   /** The execution's ticks. */
   e: number;
+  /** Whom it follows as the guards fight: the head's, the neck's, the trunk's turn to them, radians to the left and up (boss/gaze.ts). */
+  look: readonly (readonly [left: number, up: number])[];
   /** RISE out of an execution. */
   felled: boolean;
 }

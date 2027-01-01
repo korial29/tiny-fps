@@ -21,6 +21,7 @@ import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
 import { fallen, garrison, watchSight } from './infiltration';
 import { captainSight } from './boss/captain';
+import { awaitsOrder } from './boss/guards';
 import { bossKeys, bossLook } from './boss/keys';
 import { kitted, served } from './supply';
 import { alongOf } from '../vip/route';
@@ -132,8 +133,9 @@ export const thinking = {
         seed: throne.seed,
       };
     for (const [index, p] of players.entries()) {
-      // An infiltration's dead guard lies where he fell for good; one of the caves' brood waits in its lair.
-      if (fallen(this, p) || this.den?.waiting(this, p)) {
+      // An infiltration's dead guard lies where he fell for good; one of the caves' brood waits in its lair; a boss's
+      // guard, for his order.
+      if (fallen(this, p) || this.den?.waiting(this, p) || awaitsOrder(this, p)) {
         continue;
       }
       // A mode's own mind for him (Room.minds: the tactics' drivers and pilots), or he is out of play.

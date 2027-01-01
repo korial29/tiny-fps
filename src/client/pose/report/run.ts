@@ -324,7 +324,7 @@ export const replay = (
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : bout ? bare(p) : p;
     animate(
       book,
-      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? [])],
+      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? m.fray?.(tick) ?? [])],
       dt,
       world,
       undefined,

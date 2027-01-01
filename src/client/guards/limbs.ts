@@ -19,7 +19,8 @@ import { EDGE } from './data/look';
 import type { Look } from './data/look';
 import { BLACK, DARK, GOLD, RAD, few, lame, ridge, round, within } from './plate';
 import type { Make } from './plate';
-import { relief, rowAt, steps } from './relief';
+import { relief, rowAt } from './relief';
+import { steps } from './way';
 
 /** A row of lames (FAULD, TASSET) round the line at `x`, each foot dipping to a point. */
 const lames = (o: number[], F: typeof FAULD, x: number, look: Look, lod: number) => {

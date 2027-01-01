@@ -23,6 +23,7 @@ import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
 import { aloft } from './boss/flight';
+import { watches } from './boss/intro';
 import { drown } from './breath';
 import { gripped } from './boss/jarl/grab';
 import { buffet } from '../caves/land';
@@ -42,8 +43,8 @@ export const stepping = {
   apply(this: Room, p: Player, input: Input): void {
     if (p.bank > 0) {
       p.bank--;
-      // A cinematic of the caves plays: nobody moves (room/caves.ts).
-      if (this.den?.watching(this, p, input)) {
+      // A cinematic of the caves or the Jarl's plays: nobody moves (room/caves.ts, room/boss/intro.ts).
+      if (this.den?.watching(this, p, input) || watches(this, p, input)) {
         p.ack = input.seq;
         return;
       }

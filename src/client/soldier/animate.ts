@@ -63,6 +63,7 @@ import { stanceOf } from '../ready/stance';
 import { curlsOf } from '../dictator/laugh';
 import { ACT } from '../../shared/boss/data';
 import { haltOn, smite } from './halt';
+import { jarlKit } from '../jarl/kit';
 export { FLINCH } from './data/animate';
 
 export const animate = (
@@ -83,6 +84,8 @@ export const animate = (
       book.delete(id);
     }
   }
+  // The own player, unseen in his own eyes, is one of those a boss's guards fight.
+  const crowd = own && !others.includes(own) ? [...others, own] : others;
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
     const seen = book.get(shown.id);
@@ -109,7 +112,9 @@ export const animate = (
       // On his knees, or in his fury, the Dictator's head is his act's (dictator/acts/).
       const played = seen.deed?.on || (seen.giant && seen.giant.scene !== ACT.FIGHT);
       // A guard's stay on the one he aims at, never on his own men (guards/move.ts).
-      seen.watch = eating || played || poled(p) ? undefined : w?.at;
+      // In the Jarl's cinematic a guard's is on his chief, then on red at his order (jarl/guards.ts).
+      const heeds = jarlKit.heeds?.(p);
+      seen.watch = eating || played || poled(p) ? undefined : (heeds ?? w?.at);
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -512,9 +517,9 @@ export const animate = (
         }
       }
       hanging(r, p, dt);
-      giant(r, p, dt);
-      machine(r, p, dt);
-      goddess(r, p, dt);
+      giant(r, p, dt, crowd);
+      machine(r, p, dt, crowd);
+      goddess(r, p, dt, crowd);
       if ((r.giant || r.machine || r.goddess) && p.down) {
         // He tips over from his knees (stance.ts), no rag.
         r.slain ??= { at: [p.x, p.y, p.z], t: 0 };
@@ -527,9 +532,9 @@ export const animate = (
       // First seen with the laser in hand, his arm is folded already.
       made.lift = made.sheath ? { ...kit.hunter.createLift(), ready: 1 } : undefined;
       brood.rouse?.(made, p, dt, book);
-      giant(made, p, dt);
-      machine(made, p, dt);
-      goddess(made, p, dt);
+      giant(made, p, dt, crowd);
+      machine(made, p, dt, crowd);
+      goddess(made, p, dt, crowd);
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;

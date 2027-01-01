@@ -4,7 +4,7 @@
 // horned helm over it all. Everything is static, built once with the land. The wreck's two pieces among
 // the covers are drawn as the beach's others (hulk/parts.ts). Its places are shared/den/data.ts's.
 import { blockOf, walked } from '../../shared/beach';
-import { BOULDERS, CORNERS, FLOOR, GATE, PYRE } from '../../shared/den/data';
+import { BOULDERS, CORNERS, FLOOR, GATE, JARL_AT, PYRE } from '../../shared/den/data';
 import { ROLE } from '../../shared/kit';
 import { hash } from '../../shared/maths/hash';
 import { rockMid } from '../../shared/moon';
@@ -30,6 +30,7 @@ import { fence } from './fence';
 import { CHAR, IVORY, bark, beast, man, trunk } from './shapes';
 import { totems } from './totem';
 export { createRaid } from '../boss/jarl/raid';
+export { lasers } from '../jarl/blades';
 
 /** The den's fires (landfall/smoke.ts plumes()' form), drawn only: they stand on the fence, where nobody goes. */
 export const flames = (): number[][] => [
@@ -101,12 +102,17 @@ const heaps = () =>
     }
   });
 
+/** Where the strewn bones lie: off the ring, and off the spot where he stands. */
+export const strewn = (): { i: number; x: number; z: number }[] =>
+  Array.from({ length: LITTER.n }, (_, i) => {
+    const [a, d] = [2.4 * i, LITTER.from + LITTER.over * hash(i, 0, 351)];
+    return { i, x: 61 + d * Math.cos(a), z: 36 + d * Math.sin(a) };
+  }).filter(({ x, z }) => Math.hypot(x - JARL_AT[0], z - JARL_AT[1]) >= LITTER.clear);
+
 /** Bones half in the sand, off the ring: a long bone each, a skull now and then, ribs. */
 const litter = () => {
-  for (let i = 0; i < LITTER.n; i++) {
+  for (const { i, x, z } of strewn()) {
     const h = (k: number) => hash(i, k, 351);
-    const [a, d] = [2.4 * i, LITTER.from + LITTER.over * h(0)];
-    const [x, z] = [61 + d * Math.cos(a), 36 + d * Math.sin(a)];
     const y = walked(x, z);
     const t = 6.3 * h(1);
     const [c, s] = [Math.cos(t), Math.sin(t)];

@@ -3,7 +3,7 @@
 // bosses (posture, knee, stun, rise, hunt) is in ../acts.ts, its bars in ../data.ts BARS. Times in ticks
 // (TICK_HZ a second), distances in metres, health in points, arcs in radians either side.
 import { TICK_HZ } from '../../constants/core';
-import { DECK, DREAD_AT, FLOOR } from '../../yard/data';
+import { DECK, DREAD_AT, FLOOR, GUARDS_AT } from '../../yard/data';
 import type { Lair } from '../data';
 
 const secs = (s: number): number => Math.round(s * TICK_HZ);
@@ -118,5 +118,5 @@ export const BEAM = {
  */
 const SPOT: Lair['arena'] = [DREAD_AT[0], DECK, DREAD_AT[1], Math.PI];
 export const DREAD_LAIRS: Readonly<Record<string, Lair>> = {
-  highline: { throne: SPOT, arena: SPOT, bounds: FLOOR },
+  highline: { throne: SPOT, arena: SPOT, bounds: FLOOR, guards: GUARDS_AT },
 };

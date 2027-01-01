@@ -8,7 +8,8 @@ import { clamp } from '../../shared/maths/clamp';
 import { ease } from '../shape/ease';
 import { ARM, BENDS, BODY, BOX, CELL, FOOT, JOINED } from './data/body';
 import type { Flesh } from './data/body';
-import { AO, HIDE, LEATHER } from './data/paint';
+import { AO, HIDE, RIB, SUIT } from './data/paint';
+import { HIDDEN } from './data/wear';
 import { carve, mass, melt, net } from './field';
 import type { Field } from './field';
 import { BIND, across, onArm } from './rest';
@@ -26,7 +27,8 @@ const carried = (m: Flesh): Flesh =>
         ...(m.flat && { flat: [turn(BIND.rot[J.ARM_R], m.flat[0]), m.flat[1]] as [Vec3, number] }),
       };
 
-const trunk = mass(BODY);
+/** His trunk, his neck and his legs, by |x|. */
+export const trunk = mass(BODY);
 const arm = mass(ARM.map(carried));
 const foot = mass(FOOT);
 
@@ -95,15 +97,31 @@ export const holdOf = (p: Vec3): Hold => {
 export const open = (f: Field, p: Vec3, n: Vec3, out = AO.out) =>
   AO.dark + (1 - AO.dark) * clamp(f(p[0] + n[0] * out, p[1] + n[1] * out, p[2] + n[2] * out) / out);
 
+/** Whether his hide is bare at `p`: his arms and his neck; the rest is in the suit. */
+export const bare = (p: Vec3): boolean => {
+  const [a, b, w] = holdOf(p);
+  const j = w > 0.5 ? b : a;
+  return (j >= J.ARM_L && j < J.THIGH_L && j !== J.CLAVICLE_R) || j === J.NECK || j === J.HEAD;
+};
+
 const paint = (p: Vec3, n: Vec3): Tint => {
   const lit = open(body, p, n);
-  const c = p[1] < 0.6 ? LEATHER : HIDE;
+  // The suit's ribs go round him.
+  const c = bare(p) ? HIDE : mix(SUIT, RIB, 0.5 + 0.5 * Math.sin(p[1] * 105));
   return [mix([0, 0, 0], c, lit), -1];
 };
 
-/** His skin at the level of detail `lod` onto `t`, with his kind's spots. */
+/** Whether the plates hide him at `p` whatever he does: no skin is made there. */
+const hidden = ([x, y, z]: Vec3): boolean => {
+  const ahead = Math.abs(Math.atan2(x, 0.02 - z));
+  return HIDDEN.some(
+    ([y0, y1, a, back]) => y > y0 && y < y1 && (ahead < a || ahead > Math.PI - back),
+  );
+};
+
+/** His skin at the level of detail `lod` onto `t`. */
 export const flesh = (t: Tailor, lod: number) => {
   const m = net(body, ...BOX, CELL[lod]);
-  t.flesh(m, holdOf, paint);
+  t.flesh(m, holdOf, paint, hidden);
   return m;
 };

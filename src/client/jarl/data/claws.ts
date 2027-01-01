@@ -12,5 +12,7 @@ export const BLADES = {
   long: 0.62,
   tall: 0.05,
   thick: 0.0075,
+  /** How much of it from its edge is energy. */
+  steel: 0.42,
   z: [-0.052, 0, 0.052],
 };

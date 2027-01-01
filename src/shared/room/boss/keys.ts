@@ -118,7 +118,7 @@ export const bossLook = (room: Room, p: Player): { yaw: number; pitch: number } 
     return undefined;
   }
   if (throne.kind === 'jarl') {
-    const lost = throne.act === ACT.KNEEL || throne.act === ACT.BROKEN || throne.act === ACT.ROAR;
+    const lost = [ACT.KNEEL, ACT.BROKEN, ACT.ROAR].some(a => a === throne.act) || throne.waving();
     return { yaw: lost ? p.state.yaw : throne.aim, pitch: 0 };
   }
   if (throne.kind === 'dreadnought') {

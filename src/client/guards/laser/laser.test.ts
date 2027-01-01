@@ -5,8 +5,10 @@ import { ROOFTOPS } from '../../../shared/map';
 import { build } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { HALBERD } from '../data/halberd';
+import { LASER } from '../data/laser';
 import { OFF } from '../../sfx/halberd/data';
-import { halberd, spent } from '../halberd';
+import { spent } from '../forge';
+import { halberd } from '../halberd';
 import { light, lit, powerAt } from './lit';
 import { createLasers } from './pass';
 import { FLOATS, bodies, cores } from './shape';
@@ -21,14 +23,14 @@ const IDLE = [0, 0, 0, 1] as [number, number, number, number];
 
 describe('the blades of energy', () => {
   it("fill the halberd's own outline: edge, point and beak", () => {
-    const v = bodies();
+    const v = bodies(HALBERD, LASER);
     expect(v.every(Number.isFinite)).toBe(true);
     const [x, y] = [0, 1].map(a => reach(v, FLOATS, a));
     expect(x[0]).toBeCloseTo(HALBERD.hook[0].at(-1)![0], 3);
     expect(x[1]).toBeCloseTo(0.235, 2);
     expect(y[0]).toBeCloseTo(HALBERD.edge[0][1], 3);
     expect(y[1]).toBeCloseTo(HALBERD.point.at(-1)![0], 3);
-    for (const [a, b] of cores()) {
+    for (const [a, b] of cores(HALBERD, LASER)) {
       expect([...a, ...b].every(Number.isFinite)).toBe(true);
       expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(0.005);
     }

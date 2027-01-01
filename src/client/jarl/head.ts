@@ -1,12 +1,12 @@
-// The Jarl's head (data/head.ts): his horned war mask, which comes off whole; the scarred face under it, the
+// The Jarl's head (data/head.ts): his war mask, a skull of steel, which comes off whole; the scarred face under it, the
 // Krigare's own (hunter/model/bare.ts) at his size, one eye blind; his dreadlocks and his beard.
-import { FORGED, GILT, STRIDE, add, cross, mix, sub, unit } from '../mesh';
+import { GILT, STRIDE, add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import { kit } from '../classes/kit';
 import { ease } from '../shape/ease';
 import { tube } from '../shape/sweep';
-import { body } from './body';
+import { STUFF } from '../guards/data/stuff';
 import {
   BEARD,
   BLIND,
@@ -16,29 +16,29 @@ import {
   HEAD_AT,
   HEAD_CHIN,
   HEAD_K,
-  HORN,
-  HORNS,
   JAW,
   LOCK,
   LOCKS,
+  SWEPT,
   MASK,
   MASK_HOLES,
   MASK_ROOM,
   MASK_TEETH,
   PAINT,
   SCOWL,
-  SPIKES,
+  SEAM,
 } from './data/head';
-import { BLOOD, BONE, BRONZE, EDGE, IRON, LEATHER, SCAR, STRAP } from './data/paint';
+import { BLOOD, BRONZE, EDGE, IRON, METAL, LEATHER, SCAR, STRAP } from './data/paint';
 import { carve, mass, net, wayOut } from './field';
 import type { Field } from './field';
 import type { Hold, Tailor } from './skin';
-import { curve, horn } from './trophies';
+import { clad } from './hull';
 import { dice } from './wrap';
 
+/** The heart of his eyes. */
+const HOT: Vec3 = [2.6, 0.55, 0.4];
 /** The glow's layer: its colour as it is, whatever the light. */
 const GLOW = -2;
-const BLUE: Vec3 = [0.12, 0.55, 1];
 
 const iron = mass(MASK);
 const holes = mass(MASK_HOLES.map(h => ({ ...h, k: 0.001 })));
@@ -79,15 +79,10 @@ export const maskPart = (lod: number): number[] => {
     if (deep < 0.005) {
       return [...mix(STRAP, [0.01, 0.01, 0.01], 0.6), -1];
     }
-    // Edges worn bright where it is bent the most, a red hand's width of paint over the eyes, bronze on the crest.
+    // Edges worn bright where it is bent the most.
     const bump =
       (faceplate(p[0] - n[0] * 0.012, y - n[1] * 0.012, z - n[2] * 0.012) + 0.012) / 0.012;
-    if (y > 0.24 && x < 0.017 && y > 0.29 - 0.3 * (z + 0.18)) {
-      return [...BRONZE, GILT];
-    }
-    const red =
-      ease((0.02 - Math.abs(y - 0.165 - 0.35 * x)) / 0.02) * ease((dice(i >> 1, 4) + 0.4) / 0.6);
-    return [...mix(mix(IRON, EDGE, 0.75 * ease(bump * 1.6)), BLOOD, 0.8 * red), FORGED];
+    return [...mix(IRON, EDGE, 0.8 * ease(bump * 1.5)), METAL];
   });
   for (const i of m.t) {
     const [r, g, b, l] = tints[i];
@@ -105,7 +100,7 @@ export const maskPart = (lod: number): number[] => {
       ]),
       i => [i % 3 ? w : 0.001],
       sides,
-      (_, i) => mix(BLUE, [0.75, 0.95, 1], i % 3 ? 0.35 : 0),
+      (_, i) => mix(STUFF.seam as Vec3, HOT, i % 3 ? 0.5 : 0),
       [0, 1, 0],
       false,
       GLOW,
@@ -119,31 +114,26 @@ export const maskPart = (lod: number): number[] => {
           y0 + (y1 - y0) * t,
           z - 0.006 * Math.sin(Math.PI * t),
         ]),
-        i => [[r, r * 0.8, 0.0006][i]],
+        i => [[r, r * 0.9, r * 0.45][i]],
         sides,
-        (_, i) => mix(BONE, [0.8, 0.74, 0.6], i / 2),
+        (_, i) => mix(EDGE, [0.62, 0.65, 0.68], i / 2),
         [0, 0, 1],
+        false,
+        METAL,
       );
     }
-    // The horns, clasped in bronze; his left one is a stump, splintered pale.
-    const n = lod > 2 ? 16 : lod ? 10 : 6;
-    const whole = curve(
-      HORNS.map(([x, y, z]): Vec3 => [s * x, y, z]),
-      n,
-    );
-    const path = s > 0 ? whole : whole.slice(0, Math.ceil(n * HORN.broken) + 1);
-    horn(o, path, HORN.r, lod, s > 0 ? 0.0006 : 0.012, s > 0 ? BONE : [0.8, 0.73, 0.58]);
-    const [p, q] = [whole[0], whole[1]];
-    const d = unit(sub(q, p));
+    // The lit seam at his temple.
     tube(
       o,
-      [-0.012, -0.008, 0.026, 0.03].map(t => add(p, d.map(v => v * t) as Vec3)),
-      i => [HORN.r + (i % 3 ? 0.009 : -0.003)],
-      lod > 2 ? 12 : 7,
-      () => BRONZE,
+      [0, 0.1, 0.9, 1].map(k =>
+        mix([s * SEAM[0][0], SEAM[0][1], SEAM[0][2]], [s * SEAM[1][0], SEAM[1][1], SEAM[1][2]], k),
+      ),
+      i => [i % 3 ? SEAM[2] : 0.001],
+      5,
+      () => STUFF.seam as Vec3,
       [0, 1, 0],
       false,
-      GILT,
+      GLOW,
     );
   }
   return o;
@@ -158,13 +148,18 @@ const swell = (y: number, { at, reach }: { at: number; reach: number }) =>
 /** His face: the Krigare's, at his size, painted and scarred. */
 export const face = (t: Tailor, lod: number) => {
   const parts = kit.hunter.bareHead(lod ? 1 : 0);
+  const spikes = kit.hunter.bareSpikes(lod ? 1 : 0);
   const on = (name: string) => {
     const v = [...parts[name]];
+    if (name === 'Bare crown') {
+      // No spikes on his: nothing there may read as a horn (the user, 2027-01-01).
+      v.splice(spikes[0], spikes[1] - spikes[0]);
+    }
     for (let i = 0; i < v.length; i += STRIDE) {
       const y = (v[i + 1] - HEAD_CHIN) * HEAD_K;
       const ahead = ease((0.02 - v[i + 2]) / 0.1);
       v[i] *= HEAD_K * (1 + JAW.wide * swell(y, JAW));
-      v[i + 1] = y + (name === 'Bare crown' ? SPIKES.longer * Math.max(0, y - SPIKES.from) : 0);
+      v[i + 1] = y;
       v[i + 2] = v[i + 2] * HEAD_K - SCOWL.out * swell(y, SCOWL) * ahead;
       // The pole of the scalp has no normal of its own.
       if (!v[i + 3] && !v[i + 4] && !v[i + 5]) {
@@ -257,6 +252,7 @@ const strand = (
   lod: number,
   r: number[],
   free = 0,
+  aft = 0,
 ) => {
   const n = lod > 2 ? 12 : lod ? 7 : 4;
   const step = long / n;
@@ -267,15 +263,15 @@ const strand = (
       add(d, [
         0.12 * (dice(i * 17 + k) - 0.5),
         -0.9 * (12 / n) * 0.55,
-        0.12 * (dice(i * 13 + k) - 0.5),
+        0.12 * (dice(i * 13 + k) - 0.5) + aft * (12 / n),
       ]),
     );
     let p = add(path[k - 1], d.map(v => v * step) as Vec3);
-    // Over his shoulders and the pelt, not through them.
+    // Over his shoulders' plates and the power unit, not through them.
     for (let e = 0; e < 3; e++) {
-      const h = body(...p) - LOCK.off;
+      const h = clad(...p) - LOCK.off;
       if (h < 0) {
-        p = add(p, wayOut(body, p, 0.02).map(v => -v * h) as Vec3);
+        p = add(p, wayOut(clad, p, 0.02).map(v => -v * h) as Vec3);
       }
     }
     d = unit(sub(p, path[k - 1]));
@@ -288,7 +284,7 @@ const strand = (
     o, path, k => [thick(k)], lod > 2 ? 7 : lod ? 5 : 3,
     (_, k) => mix(LEATHER, STRAP, (i % 3) / 2 + 0.3 * (k % 2)), [0, 0, 1],
   ); // prettier-ignore
-  // Bronze rings, one or two each.
+  // Rings of metal, one or two each.
   for (const at of lod ? [n >> 1, n - 2].slice(i % 2) : []) {
     const [a, b] = [path[at], path[at + 1]];
     const e = unit(sub(b, a));
@@ -315,7 +311,17 @@ export const locks = (t: Tailor, lod: number) => {
       const d: Vec3 = [s * Math.sin(a), 0, -Math.cos(a)];
       const open = Math.sqrt(1 - Math.max(0, (y - LOCK.brow) / LOCK.top) ** 2);
       const root = add(HEAD_AT, [d[0] * LOCK.round[0] * open, y, d[2] * LOCK.round[1] * open]);
-      strand(t, root, d, long * (0.92 + 0.16 * dice(i)), i++, lod, LOCK.r);
+      strand(
+        t,
+        root,
+        d,
+        long * (0.92 + 0.16 * dice(i)),
+        i++,
+        lod,
+        LOCK.r,
+        0,
+        s < 0 ? SWEPT * ease((2.3 - a) / 0.9) : 0,
+      );
     }
     for (const [x, z, long] of BEARD) {
       if (x || s > 0) {

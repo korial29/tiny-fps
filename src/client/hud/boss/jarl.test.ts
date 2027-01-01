@@ -46,6 +46,16 @@ describe('the Jarl’s bar', () => {
     expect(bossLine(jarl({ act: ACT.ROAR })).shield).toBe(true);
   });
 
+  it('says whose guards they are before the fight, he out of reach', () => {
+    for (const act of [ACT.INTRO, ACT.ORDER, ACT.WATCH]) {
+      const b = jarl({ act, left: 4, wave: 1 });
+      expect(bossLine(b)).toMatchObject({ text: 'HE SENDS HIS GUARD · BEAT THEM', shield: true });
+      const say = (phase: number) => bossLine({ ...b, phase }).text;
+      expect(say(PHASE.FORTRESS)).toBe('IT SENDS ITS GUARD · BEAT THEM');
+      expect(say(PHASE.SUMMONING)).toBe('SHE SENDS HER GUARD · BEAT THEM');
+    }
+  });
+
   it('names whom he holds, and warns whom he hunts', () => {
     const b = jarl({ act: ACT.HOLD, foe: 3 }, { held: { id: 3, x: 0, y: 0, z: 0 } });
     expect(bossLine(b, 1, id => `Kai${id}`).text).toBe('HE HOLDS KAI3 · FREE THEM');

@@ -14,7 +14,9 @@ import { flesh } from './body';
 import { fists, gauntlets, onHaft, openHand } from './claws';
 import { flightAt } from './flight';
 import { face, locks, mask, maskPart } from './head';
-import { belt, bracers, greaves, harness, lames, marks, spots } from './plates';
+import { lightClaws, lightFlying, lightHeld } from './light';
+import { pack } from './pack';
+import { belt, bracers, cuirass, legs, shoulders, spots } from './plates';
 import { JOINT as J } from '../rig';
 import { jarlPose } from './rest';
 import { bend, hungAt, tailor } from './skin';
@@ -22,16 +24,14 @@ import type { Suit, Tailor } from './skin';
 import { ARMS, HANDS, aloft } from './state';
 import type { JarlLook } from './state';
 import { trophies } from './trophies';
-import { cuffs, pelt } from './tuft';
 
 type Build = (t: Tailor, lod: number) => void;
 /** How the hand `i` is in the look `l` (HANDS). */
 const handOf = (l: JarlLook, i: number) =>
   l.hands?.[i] ?? [HANDS.HAFT, HANDS.OPEN, HANDS.CLAW][l.arms];
 const PARTS: [key: string, when: (l: JarlLook) => boolean, build: Build[]][] = [
-  ['body', () => true, [(t, lod) => spots(t, flesh(t, lod), lod), marks]],
-  ['wear', () => true, [lames, bracers, greaves, belt, harness, trophies]],
-  ['fur', () => true, [pelt, cuffs]],
+  ['body', () => true, [(t, lod) => spots(t, flesh(t, lod), lod)]],
+  ['wear', () => true, [cuirass, shoulders, bracers, legs, belt, pack, trophies]],
   ['locks', () => true, [locks]],
   ['mask', l => l.mask, [mask]],
   ['face', l => !l.mask, [face]],
@@ -116,6 +116,12 @@ export const drawJarl = (d: Dress, l: JarlLook, yaw: number): void => {
   }
   if (away) {
     rigid(FLYING, aloft.at, aloft.q, flying);
+    lightFlying(aloft.at, aloft.q, 1 - d.k);
+  } else if (l.arms === ARMS.AXE) {
+    lightHeld(pos[J.HAND_R], rot[J.HAND_R], low, 1 - d.k);
+  } else if (l.arms === ARMS.CLAWS) {
+    lightClaws(pos[J.HAND_R], rot[J.HAND_R], false, 1 - d.k);
+    lightClaws(pos[J.HAND_L], rot[J.HAND_L], true, 1 - d.k);
   }
   for (const [key, when, build] of PARTS) {
     if (!when(l) || (away && key === 'axe')) {

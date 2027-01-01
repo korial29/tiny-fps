@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_DOWNS } from '../../shared/boss/data';
 import { BOSSES } from '../../shared/boss/kinds';
+import { GUARDS } from '../../shared/boss/wave';
 import { ROLE } from '../../shared/kit';
 import { mapOf } from '../../shared/maps';
 import { Room } from '../../shared/room';
@@ -36,7 +37,7 @@ describe('the attack on Cinder Roof', () => {
     }
   });
 
-  it('opens a room of its yard with it and three bots beside the player', () => {
+  it('opens a room of its yard with it, its guards and three bots beside the player', () => {
     const room = new Room(rulesOf(fight())!);
     expect(room.drawn('highline')).toBe(mapOf('highline', 'boss', undefined, 'dreadnought'));
     const me = { send: () => {} };
@@ -45,9 +46,11 @@ describe('the attack on Cinder Roof', () => {
     room.tick();
     const players = room.players();
     expect(players.filter(p => p.info.team == 0)).toHaveLength(4);
-    expect(players.filter(p => p.info.team == 1).map(p => p.info.name)).toEqual([
-      'The Dreadnought',
-    ]);
+    const theirs = players.filter(p => p.info.team == 1).map(p => p.info.name);
+    expect(theirs[0]).toBe('The Dreadnought');
+    expect(theirs.slice(1).map(n => n.slice(0, 5))).toEqual(
+      GUARDS.flatMap(n => Array(n).fill('Guard')),
+    );
   });
 
   it('makes the Terrans surrender on a win; a defeat spends the turn', () => {

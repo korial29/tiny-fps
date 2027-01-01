@@ -52,6 +52,8 @@ const NORTH = 0;
 const EAST = (3 * Math.PI) / 2;
 
 export interface Move {
+  /** Others about him at a tick (jarl.ts fray()): what a boss who looks on follows. */
+  fray?: (k: number) => PlayerState[];
   /** Seconds it is watched for at most (the frames asked for may cut it). */
   secs: number;
   /** Where it starts: x, y, z, the yaw, and the speed it already runs at along it. */

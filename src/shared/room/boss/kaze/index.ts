@@ -153,6 +153,8 @@ export const kazehime = (
     cyclone(room, throne, reds);
   }
   switch (throne.act) {
+    case ACT.ORDER:
+    case ACT.WATCH:
     case ACT.SUMMON:
     case ACT.BROKEN:
     case ACT.KNEEL:

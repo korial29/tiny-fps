@@ -29,12 +29,12 @@ export const DICTATOR: Places = {
     { on: J.CHEST, at: [0.19, 0.2, -0.02] },
   ],
 };
-/** And the Jarl, on longer bones: his mask and his hides are thicker. */
+/** And the Jarl, on longer bones: his mask and his plates are thicker; held by the dreadlocks at the rim of his mask, and off the mask itself: the own hands are drawn over all he is. */
 export const JARL: Places = {
   belly: { on: J.SPINE, at: [0, 0.15, -0.26] },
   chest: { on: J.CHEST, at: [0, 0.12, -0.26] },
   face: { on: J.HEAD, at: [0, 0.12, -0.16] },
-  grip: { on: J.HEAD, at: [0.145, 0.15, -0.03], out: [1, 0, 0], along: [0, 0.5, 0.87] },
+  grip: { on: J.HEAD, at: [0.2, 0.13, -0.03], out: [1, 0, 0], along: [0, 0.5, 0.87] },
   shoulders: [
     { on: J.CHEST, at: [-0.26, 0.24, -0.2] },
     { on: J.CHEST, at: [0.26, 0.24, -0.2] },

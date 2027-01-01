@@ -26,6 +26,8 @@ export interface Moment extends Clock {
   toward: number;
   /** The execution's ticks. */
   e: number;
+  /** Whom she follows as the guards fight: the head's, the neck's, the trunk's turn to them, radians to the left and up (boss/gaze.ts). */
+  look: readonly (readonly [left: number, up: number])[];
 }
 /** What an act makes of her: how she holds herself, how fast she gets there (1: her own pace), her circle. */
 export interface Posture {

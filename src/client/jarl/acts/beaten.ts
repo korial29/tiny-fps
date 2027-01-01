@@ -185,7 +185,7 @@ export const executed: Scene = ({ e, T, arms, fist }) => {
   const [home, held] = [BLOWS.HOME, BLOWS.OUT[0]].map(k => k / TICK_HZ);
   const end = EXEC.TICKS / TICK_HZ;
   const see = eased(t, [0.04, home - 0.05], 0, 3);
-  // Over a fist less than over a blade: his horned head stays clear of his killer's.
+  // Over a fist less than over a blade: his masked head stays clear of his killer's.
   const fold = fist ? 0.62 : 1;
   const F = (late: number) => {
     const u = t - home - late;

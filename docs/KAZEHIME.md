@@ -41,6 +41,15 @@ The storm closes in: outside a safe circle, 9 m then 7 m under half her bar, a r
 
 A fall into the void costs what it does today in this mode; she is never carried there.
 
+## Before the fight (the user, 2027-01-01)
+
+She sends four ninjas first (`ORDER`, then `WATCH`, out of reach), then summons: the three capital bosses' wave, in
+[JARL.md](JARL.md#the-start-and-the-end-2026-12-25). Her priests and shrines come with the summoning, as before; the ninjas are
+none of them. Bar: "SHE SENDS HER GUARD · BEAT THEM".
+
+In motion (`src/client/kaze/acts/command.ts`): one sweep of her right arm from her other shoulder, its fan opening as it goes; then
+her dance, her face on the fight. Moves `kazeorder`, `kazewatch`.
+
 ## Telling the player
 
 Bar of two segments, "KAZEHIME". A line by act: "BREAK THE SHRINES · 2 LEFT", "SHE HAS FALLEN · STRIKE", "STAY IN THE EYE",

@@ -153,8 +153,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   fr.pitch = pitch;
   fr.lens = lens;
   overview.runners?.(fr.visible, me);
-  // The caves' scene that plays (caves/scene.ts): a cinematic's camera, the hands put away.
-  const film = !!s.stage?.look(fr, s.match?.caves, s.world);
+  // The caves' scene that plays (caves/scene.ts), or the Jarl's (boss/intro/): a cinematic's camera, the hands put away.
+  const film = !!s.stage?.look(fr, s.match?.caves, s.world) || !!s.intro?.look(fr, s.match?.boss);
   if (!s.stage) {
     // In the palace nothing else tells his special attacks (the user, 2026-12-31).
     guardsKit.tellDuel?.(s.match?.boss?.chief, fr.dt);

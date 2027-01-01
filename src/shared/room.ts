@@ -13,6 +13,7 @@ import { isBoss } from './boss';
 import { BOSS_DOWNS } from './boss/data';
 import { BOSSES, bossOf } from './boss/kinds';
 import { awaits, reign } from './room/boss';
+import { films } from './room/boss/intro';
 import { isAssault } from './assault';
 import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
 import { land, waits } from './room/assault';
@@ -406,7 +407,13 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
-    if (this.held || awaits(this, players) || waits(this, players) || this.den?.waits(this)) {
+    if (
+      this.held ||
+      awaits(this, players) ||
+      films(this) ||
+      waits(this, players) ||
+      this.den?.waits(this)
+    ) {
       this.sendSnapshot(now, players);
       return;
     }

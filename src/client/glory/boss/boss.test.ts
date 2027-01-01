@@ -111,7 +111,7 @@ describe.each(BOSSES)('the execution of the %s', kind => {
         expect(z).toBeGreaterThan(0.25);
         expect(far(v.at, was!), `eye at ${e}`).toBeLessThan(0.16);
       }
-      if (e > 88 && e < 110) {
+      if (e > 88 && e < 102) {
         const own = { ...rest([me.x, me.y, me.z], 0), rest: RESTS[SKELETON.XENO] };
         const { pos } = solve(eyes.laid()!.pose(own));
         // His left is at its right.

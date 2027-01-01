@@ -104,7 +104,7 @@ export const GRIP = { at: [0.05, 0.07, 0.085], in: 14, down: 34, wrist: 0.5 } as
 /** What its trunk gives to a hand short of him: radians of turn a metre short, at most; and metres it goes ahead, at most. */
 export const TWIST = { per: 3, most: 0.55, ahead: 0.12 } as const;
 /** The same on a boss, wider than a man. */
-export const TWIST_BOSS = 0.2;
+export const TWIST_BOSS = 0.3;
 /** The ticks its feet leave him over, hopping off. */
 export const LOOSED = [KILL - 1, KILL + 8] as const;
 /** How much of the look's turn from him its body follows, its hands off him. */

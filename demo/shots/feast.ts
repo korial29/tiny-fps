@@ -69,7 +69,8 @@ export const feastFrame = (fov: number) => {
   for (const [id, pose, curls] of eyes?.pins?.() ?? []) {
     rd.pin?.(id, pose, curls);
   }
-  eyes?.bleed((at, n, speed, dir, _, near) =>
+  // A tree from before the bosses' tells no foe: `near` is in his place.
+  eyes?.bleed((at, n, speed, dir, foe, near = foe) =>
     boss === 'dread' ? sparks(at, n) : st.tracer.gore(at, n, speed, dir, false, near),
   );
   st.tracer.update(st.dt);

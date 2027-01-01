@@ -108,6 +108,20 @@ export default {
     ramp7: free([147.8, 38.8, 78], [149, 35.8, 87], 80),
     ramp8: free([159, 35.9, 87.8], [152, 35.7, 89], 80),
     ramp9: free([155, 36.3, 107.8], [147, 34.5, 109], 80),
+    // The wider, deeper trenches (the user, 2027-01-01): the ramps whose tops moved past the eyes above, from 3 m
+    // outside them; the front trench's bay from the middle of its new floor, a fire step close, the mud at
+    // one's feet, and a marine's eye on the upper tread, over the bank.
+    ramp5b: free([161, 34.9, 30.6], [152, 35.2, 32], 80),
+    ramp6b: free([147.6, 38.9, 43.6], [146, 35.9, 35], 80),
+    ramp7b: free([148.8, 38.9, 77], [150, 35.8, 86], 80),
+    ramp8b: free([163, 34.1, 86.8], [154, 35.3, 88], 80),
+    // The gun's, the radio's and the aid post's rounds from the middles of their entrances, moved with the trenches.
+    roundgun2: free([134, 35.55, 96.2], [135.9, 35.2, 101.6], 85),
+    roundradio2: free([130.4, 36.1, 86.3], [133.8, 35.3, 81], 80),
+    roundaid2: free([150, 36.4, 87.4], [149.2, 35.5, 93], 85),
+    bay2: free([124, 33.9, 41.4], [124, 33.1, 49], 85),
+    mud: free([124, 33.9, 45.5], [123.4, 31.8, 48.5], 75),
+    parados: free([121.5, 35.05, 45.7], [110, 31, 47], 80),
     // The bunkers' passages: from the back door toward the front trench, and back from there.
     passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),
     passnorth: free([111, 31.7, 84], [119, 31, 84], 85),

@@ -1,13 +1,14 @@
 // The timber underfoot in the trenches: duckboards down the middles of the floors, and the fire steps over their
-// own boxes (shared/beachhead/parapet.ts TREADS).
+// own boxes (shared/beachhead/parapet.ts STAIRS).
 import { gy } from '../../../shared/beachhead/ground';
-import { TREADS } from '../../../shared/beachhead/parapet';
-import { COMMS, FRONT, RAMPS, ROUNDS, STEPS } from '../../../shared/beachhead/trenches';
+import { STAIRS } from '../../../shared/beachhead/parapet';
+import { COMMS, FRONT, RAMPS, ROUNDS } from '../../../shared/beachhead/trenches';
 import { hash } from '../../../shared/maths/hash';
 import { blend } from '../../shape/vec';
 import type { Vec3 } from '../../mesh';
 import { flat } from '../paint';
 import { DUCK, TIMBER } from './data';
+import { dug } from './mud';
 import { bar, face, plank, timber, without } from './kit';
 import type { Steps } from '../../render/detail/steps';
 
@@ -24,7 +25,9 @@ const panel = (o: Steps, a: P, b: P, s: number) => {
   const [mx, mz] = [(a[0] + b[0]) / 2 - uz * off, (a[1] + b[1]) / 2 + ux * off];
   const at = (u: number, w: number, up: number): Vec3 => {
     const [x, z] = [mx + tx * u - tz * w, mz + tz * u + tx * w];
-    return [x, gy(x, z) + up, z];
+    // One end and one side deeper in the mud than the other.
+    const sunk = DUCK.sink * (0.5 + 0.5 * ((h(3) - 0.5) * u + (h(4) - 0.5) * w * 2));
+    return [x, gy(x, z) + up - sunk, z];
   };
   const tone = 0.85 + 0.3 * h(2);
   // Under the slats, seen up close alone.
@@ -74,7 +77,9 @@ export const duckboards = (o: Steps) => {
   let s = 0;
   const lay = (a: P, b: P) => {
     s++;
-    if (!inRound([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])) {
+    const m: P = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    // Up a ramp they stop where its slope comes out of the mud: none floats over the sand at its mouth.
+    if (!inRound(m) && Math.min(dug(...a), dug(...b)) > DUCK.deep) {
       panel(o, a, b, s);
     }
   };
@@ -104,76 +109,78 @@ export const duckboards = (o: Steps) => {
   }
 };
 
-/** The fire steps: three boards to stand on, a riser of three, a post at each end; a plain block from far off. */
+/** The fire steps, two treads each: two boards to stand on, a riser of two, a post at each end; a plain block from far off. */
 export const firesteps = (steps: Steps) => {
   const [o, far] = [without(steps, 'rough'), without(steps, 'near', 'far')];
-  TREADS.forEach(({ min, max }, k) => {
-    // The side toward the floor: the one the step's wall is not on.
-    const step = STEPS.find(
-      ({ x, z }) =>
-        (x === min[0] || x === max[0]) && min[2] >= z[0] - 1e-6 && max[2] <= z[1] + 1e-6,
-    );
-    const way = step?.way ?? 1;
-    const front = way > 0 ? min[0] : max[0];
-    const [top, wide] = [max[1], max[0] - min[0]];
-    const floor = top - 0.6;
+  STAIRS.forEach(({ q: [x0, z0, x1, z1], top, way, foot }, k) => {
+    const [front, wide] = [way > 0 ? x0 : x1, x1 - x0];
+    const high = top - foot;
     const e = 0.012;
-    const [mx, my] = [front + (way * wide) / 2, (top + floor) / 2 - 0.01];
+    const [mx, my] = [front + (way * wide) / 2, (top + foot) / 2 - 0.01];
     const [a, b]: Vec3[] = [
-      [mx, my, min[2] + e],
-      [mx, my, max[2] - e],
+      [mx, my, z0 + e],
+      [mx, my, z1 - e],
     ];
-    bar(far, a, b, [1, 0, 0], wide / 2, 0.29, timber(a, b, TIMBER.step, k), 0);
-    for (let i = 0; i < 3; i++) {
-      const x = front + (way * wide * (i + 0.5)) / 3;
-      const sag = 0.012 * hash(k, i, 419);
+    bar(far, a, b, [1, 0, 0], wide / 2, high / 2 - 0.01, timber(a, b, TIMBER.step, k), 0);
+    for (let i = 0; i < 2; i++) {
+      const x = front + (way * wide * (i + 0.5)) / 2;
+      const sag = (c: number) => 0.012 * hash(k, i, c);
       plank(
         o,
-        [x, top - 0.025 - sag, min[2] + e],
-        [x, top - 0.025 - 0.012 * hash(k, i, 421), max[2] - e],
+        [x, top - 0.025 - sag(419), z0 + e],
+        [x, top - 0.025 - sag(421), z1 - e],
         [1, 0, 0],
-        wide / 6 - 0.008,
+        wide / 4 - 0.008,
         0.025,
         TIMBER.step * (0.85 + 0.3 * hash(k, i, 422)),
         k * 5 + i + 5000,
+        undefined,
+        [0, 1, 0],
+        false,
       );
-      const y = floor + 0.1 + 0.185 * i;
+      const y = foot + (high - 0.05) * (0.25 + 0.5 * i);
+      // Muddy from the boots: the lower the darker.
+      const light = TIMBER.board * (0.7 + 0.2 * i + 0.25 * hash(k, i, 423));
       plank(
         o,
-        [front + way * 0.03, y, min[2] + e],
-        [front + way * 0.03, y, max[2] - e],
+        [front + way * 0.03, y, z0 + e],
+        [front + way * 0.03, y, z1 - e],
         [0, 1, 0],
-        0.085,
+        (high - 0.05) / 4 - 0.008,
         0.02,
-        TIMBER.board * (0.85 + 0.3 * hash(k, i, 423)),
+        light,
         k * 5 + i + 6000,
+        undefined,
+        [-way, 0, 0],
+        false,
       );
-    }
-    // The ends closed where the floor falls away along it.
-    for (const [z, out] of [
-      [min[2], -1],
-      [max[2], 1],
-    ]) {
-      for (const y of [floor + 0.1, floor + 0.285, floor + 0.47]) {
+      // The ends closed where the next step is lower, not against the wall.
+      for (const [z, out] of [
+        [z0, -1],
+        [z1, 1],
+      ]) {
+        if (!STAIRS.some(t => t.q[0] === x0 && (out < 0 ? t.q[3] : t.q[1]) === z && t.top < top)) {
+          continue;
+        }
         plank(
           o,
           [front + way * 0.02, y, z - out * 0.02],
           [front + way * (wide - 0.01), y, z - out * 0.02],
           [0, 1, 0],
-          0.085,
+          (high - 0.05) / 4 - 0.008,
           0.015,
-          TIMBER.board,
-          k * 5 + Math.round(y * 10) + 6500,
+          light,
+          k * 5 + i + 6500,
           0.01,
           [0, 0, out],
           false,
         );
       }
     }
-    for (const z of [min[2] + 0.12, max[2] - 0.12]) {
+    for (const z of [z0 + 0.12, z1 - 0.12]) {
       plank(
         o,
-        [front, floor - 0.2, z],
+        [front, foot - 0.2, z],
         [front, top - 0.05, z],
         [0, 0, 1],
         0.05,

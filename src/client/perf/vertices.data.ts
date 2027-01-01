@@ -142,10 +142,12 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
   NINJA: {
     // Dressed after the archer of the Dictator's scene, his pads smaller (2026-12-25; before:
     // 5784/43164/104736, 6156/44052/106536, 9078/52275/143394, 11022/62751/155736).
-    1: { 0: 5649, 1: 42786, 3: 104454 },
-    2: { 0: 6021, 1: 43674, 3: 106254 },
-    5: { 0: 8907, 1: 49842, 3: 125670 },
-    9: { 0: 10635, 1: 58914, 3: 134742 },
+    // 24 fewer close, here, in RUNNERS and in ZOMBIES (2027-01-01): his softer jaw is 3 to 6 mm further in at its angle, so 8 more
+    // triangles of the face lie whole behind the guard, 7 mm or more in from its edge, and are left out (ninja/mask.ts hidden()).
+    1: { 0: 5649, 1: 42786, 3: 104430 },
+    2: { 0: 6021, 1: 43674, 3: 106230 },
+    5: { 0: 8907, 1: 49842, 3: 125646 },
+    9: { 0: 10635, 1: 58914, 3: 134718 },
   },
   // Its chest lower and its side armour cut clear of the shoulder (2026-12-23; 42 more before).
   HUNTER: {
@@ -160,7 +162,7 @@ export const RANKED: Record<string, Record<number, Record<number, number>>> = {
 export const RUNNERS: Record<string, Record<number, number>> = {
   MARINE: { 0: 8598, 1: 36831, 3: 136797 },
   // The archer's outfit (2026-12-25; 9912, 47658 and 148818 before).
-  NINJA: { 0: 9525, 1: 43821, 3: 127824 },
+  NINJA: { 0: 9525, 1: 43821, 3: 127800 },
   ASTRONAUT: { 0: 8598, 1: 36831, 3: 136797 },
   // XENO: faceted, knuckled toes apart with longer nails (2026-12-11), out of the foot's one faceted
   // skin (2026-12-12; 10710, 88572 and 246288 before both).
@@ -196,7 +198,7 @@ export const CRAWLER: Record<number, number> = { 0: 2280, 1: 4842, 2: 10932 };
 export const ZOMBIES: Record<string, Record<number, number>> = {
   MARINE: { 0: 12042, 1: 43707, 3: 151401 },
   // The archer's outfit (2026-12-25; 13356, 54534 and 163422 before).
-  NINJA: { 0: 12969, 1: 50697, 3: 142428 },
+  NINJA: { 0: 12969, 1: 50697, 3: 142404 },
   ASTRONAUT: { 0: 12042, 1: 43707, 3: 151401 },
   HUNTER: { 0: 14094, 1: 103251, 3: 109599 },
 };

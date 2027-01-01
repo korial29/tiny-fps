@@ -6,7 +6,7 @@ import { GRAB, HOWL, JARL_PACE, LEAP, POUNCE, SWEEP, THROW } from '../../../shar
 import { INTRO, ORDER } from '../../../shared/boss/wave';
 import { REST_PACE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { KITS } from '../../../shared/kit';
 import { STILL, spawn } from '../../../shared/physics';
 import type { BossState, JarlState, PlayerState } from '../../../shared/types';
@@ -138,15 +138,22 @@ const grabbing = [
   beat(ACT.REST, 72),
 ];
 /** Killed by the katana on his knees, brought there by `before`, `stunned` ticks after. */
-const killed = (phase: number, before: Beat[], after: Beat[], dies = false): Move => {
+const killed = (
+  phase: number,
+  before: Beat[],
+  after: Beat[],
+  dies = false,
+  bites = false,
+): Move => {
+  const lock = bites ? GLORY_TICKS : EXEC.TICKS;
   const stunned = 109;
   const from = before.reduce((n, b) => n + b.ticks, stunned);
-  const broken = beat(ACT.BROKEN, stunned + EXEC.TICKS, { untold: true });
+  const broken = beat(ACT.BROKEN, stunned + lock, { untold: true });
   return {
     ...playing(phase, [...before, broken, ...after], {
-      dies: dies ? from + EXEC.TICKS : undefined,
+      dies: dies ? from + lock : undefined,
     }),
-    killer: { blade: true, from },
+    killer: { blade: !bites, from, bites },
   };
 };
 
@@ -270,6 +277,14 @@ export const JARL_MOVES: Record<string, Move> = {
     HUNT,
     [beat(ACT.KNEEL, 150), beat(ACT.FIGHT, 61)],
     [beat(ACT.RISE, 120, { phase: RAGE }), beat(ACT.FIGHT, 60, { phase: RAGE })],
+  ),
+  // By a xeno's teeth.
+  jarlbite: killed(
+    HUNT,
+    [beat(ACT.KNEEL, 150), beat(ACT.FIGHT, 61)],
+    [beat(ACT.RISE, 120, { phase: RAGE }), beat(ACT.FIGHT, 60, { phase: RAGE })],
+    false,
+    true,
   ),
   jarldeath: killed(
     RAGE,

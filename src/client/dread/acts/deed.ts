@@ -19,6 +19,8 @@ import type { DreadLook, Told } from '../state';
 import { BLOWS } from '../data/pace';
 import { GAIT, LIMPS, RECOVERS, SPIN, STANDS } from './data';
 import { walk, walkOn, wrap } from './gait';
+import { biteOn, unbitten } from '../../boss/bite/bite';
+import type { Bitten } from '../../boss/bite/bite';
 import { DEAD, EXECUTION } from './moment';
 import { posed } from './posed';
 import { sceneOf } from './scenes';
@@ -35,6 +37,7 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
     ...{ t: 9, left: Infinity, early: 0, began: 0, T: 0, after: ACT.FIGHT, core, stand: STANDS },
     ...{ heat: 0, twin: false, way: 1, line: p.yaw, yaw: p.yaw, e: 0, felled: false },
     look: gaze().at,
+    bite: unbitten(),
   },
   ...{ scene: ACT.FIGHT, walk: walk(), s: servos(core ? LIMPS : STANDS), held: {} },
   ...{ goal: p.yaw, hull: [p.yaw, 0], yaw: p.yaw, veer: 0, line: [p.yaw, 0], spin: [0, 0] },
@@ -53,7 +56,7 @@ const fresh = (p: PlayerState, core: boolean): Machine => ({
 });
 
 /** What it is posed with beside its own state: the execution's ticks, its killer's feet. */
-export interface With {
+export interface With extends Bitten {
   doom?: number;
   killer?: Vec3;
   /** Everyone drawn, itself among them: the fight it watches. */
@@ -95,7 +98,9 @@ export const machineOn = (
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   // An execution under way is played to its end whatever the act says by then (jarl/acts/deed.ts).
   const taken = doomed && [ACT.BROKEN, EXECUTION].some(a => a === told.act || a === g.scene);
-  const scene = p.down ? DEAD : taken ? EXECUTION : told.act;
+  // So is a xeno's bite.
+  const bites = biteOn(m.bite, p, w, dt) && g.scene === ACT.BROKEN;
+  const scene = p.down ? DEAD : taken ? EXECUTION : bites ? ACT.BROKEN : told.act;
   const ends = told.left > 0 ? told.left / TICK_HZ : Infinity;
   m.T += dt;
   const e = m.e;
@@ -153,7 +158,7 @@ export const machineOn = (
   g.veer += ((Math.abs(rate) < 9 ? rate : 0) - g.veer) * (1 - Math.exp(-dt * 12));
   const own = scene === ACT.BEAM || scene === ACT.BEAM_WIND || scene === ACT.SPRAY;
   const aim =
-    scene === EXECUTION && w.killer
+    (scene === EXECUTION || bites) && w.killer
       ? Math.atan2(p.x - w.killer[0], p.z - w.killer[2])
       : scene === DEAD
         ? g.goal

@@ -25,7 +25,13 @@ export const giant = (
   if (r.giant || jarlOf(p.id)) {
     r.giant =
       jarlOf(p.id) && toldOf()
-        ? jarlKit.on?.(r.giant, p, dt, { doom: r.doom, fist: r.fist, killer: r.with, crowd }, r.s)
+        ? jarlKit.on?.(
+            r.giant,
+            p,
+            dt,
+            { doom: r.doom, fist: r.fist, maul: r.maul, fate: r.fate, killer: r.with, crowd },
+            r.s,
+          )
         : undefined;
   }
 };
@@ -40,7 +46,13 @@ export const machine = (
   if (r.machine || dreadOf(p.id)) {
     r.machine =
       dreadOf(p.id) && machineTold()
-        ? dreadKit.on?.(r.machine, p, dt, { doom: r.doom, killer: r.with, crowd })
+        ? dreadKit.on?.(r.machine, p, dt, {
+            doom: r.doom,
+            maul: r.maul,
+            fate: r.fate,
+            killer: r.with,
+            crowd,
+          })
         : undefined;
   }
 };
@@ -54,7 +66,7 @@ export const goddess = (
 ): void => {
   if (r.goddess || kazeOf(p.id)) {
     r.goddess =
-      kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom, crowd) : undefined;
+      kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom, crowd, r) : undefined;
   }
 };
 

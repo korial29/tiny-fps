@@ -4,6 +4,8 @@ import { ACT, PHASE } from '../../../shared/boss/data';
 import { EXEC } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
+import { biteOn, unbitten } from '../../boss/bite/bite';
+import type { Bite, Bitten } from '../../boss/bite/bite';
 import { inv } from '../../body/constants';
 import { PARENT, RESTS, axis, mul, turn } from '../../rig';
 import type { Pose, Quat, solve } from '../../rig';
@@ -30,6 +32,8 @@ export interface Deed {
   /** The execution was by the fists. */
   fist: boolean;
   yaw: number;
+  /** A xeno's teeth in him, on his knees (boss/bite/). */
+  bite: Bite;
   /** Falling out of the air since it started, and the seconds that took or takes. */
   falls: boolean;
   fell: number;
@@ -95,6 +99,7 @@ export const deedOn = (
   p: PlayerState,
   dt: number,
   s?: ReturnType<typeof solve>,
+  by: Bitten = {},
 ): Deed | undefined => {
   if (p.down) {
     return undefined;
@@ -104,7 +109,9 @@ export const deedOn = (
   // execution under way is played to its end whatever the act says by then.
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
-  const scene = taken ? EXECUTION : act;
+  // So is a xeno's bite.
+  const bites = !!d && biteOn(d.bite, p, by, dt) && d.scene === ACT.BROKEN;
+  const scene = taken ? EXECUTION : bites ? ACT.BROKEN : act;
   const ends = left > 0 ? left / TICK_HZ : Infinity;
   if (d?.scene === scene) {
     d.t += dt;
@@ -143,6 +150,7 @@ export const deedOn = (
     felled,
     fist: felled && d!.fist,
     yaw: felled ? d!.yaw : 0,
+    bite: d?.bite ?? unbitten(),
     falls,
     fell: 0,
     after: d?.scene ?? ACT.FIGHT,

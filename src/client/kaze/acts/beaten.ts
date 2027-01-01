@@ -1,5 +1,8 @@
 // Kazehime brought down (docs/KAZEHIME.md): her fall and what she does on the floor, her knee, her daze, her
 // execution, the change into the eye of the cyclone, her death.
+import { grips, loaded, taking } from '../../boss/bite/bite';
+import type { Bite } from '../../boss/bite/bite';
+import { TAKES } from '../data/bite';
 import { FALLEN } from '../../../shared/boss/kaze/data';
 import { KNEEL_KAZE } from '../../../shared/boss/kaze/data';
 import { RISE } from '../../../shared/boss/acts';
@@ -160,10 +163,21 @@ const dazed = (m: Moment, t: number): Stance => {
     },
   });
 };
+const give = taking(TAKES);
+const [WARDS, PUSHES] = [right(H.GUARD), left(H.PUSH)];
+/** A xeno's teeth in her (boss/bite/), over her stunned stance `b`: her fans up at it. */
+const underJaws = (b: Stance, bite: Bite): Stance => {
+  if (!bite.w) {
+    return b;
+  }
+  const g = grips(bite);
+  const on = mixed(b, over(b, WARDS), g.right);
+  return plus(mixed(on, over(on, PUSHES), g.left), give(bite));
+};
 export const stunned: Scene = m =>
   down(m, t => ({
-    b: dazed(m, t),
-    brisk: t < 0.2 ? 2.6 : 1,
+    b: underJaws(dazed(m, t), m.bite),
+    brisk: t < 0.2 ? 2.6 : 1 + loaded(m.bite),
     live: 0.3,
     ring: { turns: 3, tips: 13, up: -0.15 },
   }));

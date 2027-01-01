@@ -49,7 +49,7 @@ import { post } from './post';
 import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
 import { trenches } from './trench/index';
-import { wires } from './wire';
+import { together, wires } from './wire/index';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
 const cover = (): number[] => {
@@ -170,9 +170,11 @@ export function* beachhead(
 ): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  const works = seawall().concat(casemates(), post());
   yield;
-  const dressing = trenches(def.sun.dir);
+  const earthworks = trenches(def.sun.dir);
+  yield;
+  const dressing = together(earthworks, wires(def.assault?.wires ?? []));
   yield;
   const rocks = cliffs();
   yield;

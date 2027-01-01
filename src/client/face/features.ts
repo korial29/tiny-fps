@@ -109,10 +109,11 @@ export const POCKET = 0.02;
 /** How much further the jaw takes it: a shallow pocket was a lit ramp from the lower lip up to the teeth (2027-01-01). */
 const JAW_POCKET = 1.8;
 /**
- * The cheek drawn in beside the open mouth, past its corner: how deep, where across and how wide, how far under the line
- * and how tall. The lower lip turning back left a ledge there that faced the light: a pale nick off the corner (2027-01-01).
+ * The cheek drawn in beside the open mouth, past its corner: how deep, where across and how wide, how far under the line,
+ * and how tall over that and under it. At rest a ledge faces the light there, its baked shade over it (LIP_SHADE): as the
+ * jaw stretched it, it was a pale nick off the corner (2027-01-01). Flat by the jaw half open, a soft fold at full.
  */
-export const JAW_TUCK = [0.0024, 0.0275, 0.0045, -0.002, 0.0035];
+export const JAW_TUCK = [0.0034, 0.027, 0.0045, -0.0014, 0.0016, 0.007];
 /** Where the teeth grip the cigar (cigar.ts), metres across to his right of the mouth's middle, and its radius there. */
 export const [BITE_X, BITE_R] = [0.013, 0.0042];
 /** The line between the lips at `ax` across. */
@@ -203,7 +204,9 @@ const corner = (ax: number, y: number) =>
   Math.exp(-(((ax - MOUTH_X) / 0.011) ** 2) - ((y - lipLine(MOUTH_X)) / 0.01) ** 2);
 /** How far back the cheek goes beside the open mouth. */
 const tuck = (ax: number, dy: number) =>
-  JAW_TUCK[0] * bell(ax - JAW_TUCK[1], JAW_TUCK[2]) * bell(dy - JAW_TUCK[3], JAW_TUCK[4]);
+  JAW_TUCK[0] *
+  bell(ax - JAW_TUCK[1], JAW_TUCK[2]) *
+  bell(dy - JAW_TUCK[3], dy > JAW_TUCK[3] ? JAW_TUCK[4] : JAW_TUCK[5]);
 /** The lips' band, growing from the mouth's middle to its corners. */
 const lips = (ax: number, y: number) =>
   clamp(ax / MOUTH_X) ** 1.5 * bell(y - lipLine(ax), 0.009) * (1 - step(0.024, 0.04, ax));

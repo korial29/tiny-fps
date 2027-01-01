@@ -9,9 +9,6 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { World } from '../../../shared/world';
 import type { Vec3 } from '../../mesh';
 import { drawBuffers } from '../../render/attachments';
-import { drawGoing } from '../going/draw';
-import type { Lent } from '../going/draw';
-import { going } from '../going/state';
 import { linkProgram } from '../../render/program';
 import { fogOf } from '../../render/scene';
 import type { LaserPass } from '../../render/scene';
@@ -20,19 +17,10 @@ import { bursts } from './bursts';
 import type { Burst } from './bursts';
 import { duelNow, flownTicks, special } from './clock';
 import { SPECIALS as S } from './data';
-import {
-  BITS,
-  BITS_FRAG,
-  BITS_VERT,
-  FLAT,
-  FLAT_FRAG,
-  FLAT_VERT,
-  WAVE,
-  WAVE_FRAG,
-  WAVE_VERT,
-} from './glsl';
+import { BITS, FLAT, WAVE, shadersOf } from './glsl';
 import { him } from './him';
 import { bits, grids } from './shape';
+import type { Lent, Scene } from './types';
 
 const NAMES = ['m', 'A', 'B', 'C', 'E', 'K', 'F', 'V', 'L', 'G', 'M', 'W'];
 type At = Record<string, WebGLUniformLocation>;
@@ -50,6 +38,8 @@ export const createSpecials = (
   gl: WebGL2RenderingContext,
   world: World,
   target: Pick<Targets, 'layers' | 'art'>,
+  /** What a scene of the map draws with it (going/draw.ts). */
+  scene?: Scene,
 ): LaserPass => {
   const fog = fogOf(world.def);
   const waves = grids();
@@ -183,8 +173,8 @@ export const createSpecials = (
   };
   /** What is drawn of the fight; whether anything was. */
   const all = (eye: Vec3, mask: boolean): void => {
-    if (going.on) {
-      drawGoing(lent, mask);
+    if (scene?.on()) {
+      scene.draw(lent, mask);
     }
     const d = duelNow();
     if (d) {
@@ -220,7 +210,7 @@ export const createSpecials = (
     const d = duelNow();
     const whirls = special().act === SPECIAL.WHIRL && him.seen;
     return (
-      !!(d && (d.rings.length || d.blades.length || whirls)) || going.on || bursts.some(alight)
+      !!(d && (d.rings.length || d.blades.length || whirls)) || !!scene?.on() || bursts.some(alight)
     );
   };
   /** One of each, unseen. */
@@ -233,16 +223,13 @@ export const createSpecials = (
 
   return {
     setup() {
-      const link = (vert: string, frag: string): Prog => {
+      const link = ([vert, frag]: readonly [string, string]): Prog => {
         const p = linkProgram(gl, vert, frag, NAMES) as Prog;
         gl.uniform4fv(p[1].F, fog);
         return p;
       };
-      progs = {
-        wave: link(WAVE_VERT, WAVE_FRAG),
-        flat: link(FLAT_VERT, FLAT_FRAG),
-        bit: link(BITS_VERT, BITS_FRAG),
-      };
+      const { wave, flat, bit } = shadersOf(scene?.shaders);
+      progs = { wave: link(wave), flat: link(flat), bit: link(bit) };
       const hold = (v: readonly number[], sizes: readonly number[]) => {
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
@@ -267,7 +254,7 @@ export const createSpecials = (
       const some = any();
       if (!some && !cold) {
         him.seen = false;
-        going.on = false;
+        scene?.over();
         return false;
       }
       for (const [prog, at] of Object.values(progs)) {
@@ -304,7 +291,7 @@ export const createSpecials = (
       gl.depthMask(true);
       drawBuffers(gl, target.layers, true);
       him.seen = false;
-      going.on = false;
+      scene?.over();
       return true;
     },
   };

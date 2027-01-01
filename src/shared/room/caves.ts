@@ -20,7 +20,7 @@ import { quell } from './caves/eggs';
 import { flees, vanish } from './caves/escape';
 import { stray } from './caves/lost';
 import { rise, risen } from './caves/riser';
-import { fightOn } from './caves/specials';
+import { fightOn } from './caves/chief';
 import type { ServerText } from '../protocol/text';
 import type { Player } from './shared';
 

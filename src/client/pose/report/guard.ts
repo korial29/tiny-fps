@@ -47,7 +47,7 @@ export const striking =
     }
   };
 
-/** Their chief's special `act` from FROM, as the room has him do it (room/caves/specials.ts); struck out of it `parry` ticks in. */
+/** Their chief's special `act` from FROM, as the room has him do it (room/chief/specials.ts); struck out of it `parry` ticks in. */
 export const special =
   (act: number, low = false, parry = Infinity) =>
   (k: number, p: PlayerState): void => {

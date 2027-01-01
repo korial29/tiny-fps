@@ -46,7 +46,7 @@ const WINDS: Readonly<Record<number, number>> = {
 const SAME = 25;
 const OVER = WHIRL.warn + WHIRL.ticks;
 /**
- * The ticks his blade goes by in the whirl, once a turn as he turns (room/caves/specials.ts whirls()): he is half as many
+ * The ticks his blade goes by in the whirl, once a turn as he turns (room/chief/specials.ts whirls()): he is half as many
  * turns in at the end of the warning as at full speed.
  */
 const TURN = (2 * Math.PI * TICK_HZ) / WHIRL.spin;

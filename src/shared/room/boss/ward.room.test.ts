@@ -26,7 +26,7 @@ const setup = (bots = 0) => {
   const throne = room.ctf.boss!;
   const byId = (id: number) => room.players().find(p => p.info.id === id)!;
   for (let k = 0; k < WAVES.length; k++) {
-    throne.guards.map(byId).forEach(g => room.harm(g, 100));
+    throne.guards.map(byId).forEach(g => room.harm(g, Infinity));
     room.tick();
   }
   throne.phase = PHASE.SHELL;

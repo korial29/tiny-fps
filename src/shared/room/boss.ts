@@ -25,6 +25,7 @@ import { FALL } from '../types';
 import type { Conn, PlayerState } from '../types';
 import type { Room } from '../room';
 import { apart, throwOff } from './boss/body';
+import { captain } from './boss/captain';
 import { dreadnought } from './boss/dread';
 import { rain } from './boss/dread/blows';
 import { gliding } from './boss/flight';
@@ -34,6 +35,7 @@ import { broken } from './boss/kaze/shrines';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
+import { hangsBack } from './caves/ward';
 import { FREE, NO_ACK, byHand } from './shared';
 import type { Player } from './shared';
 
@@ -100,10 +102,10 @@ const nameOf = (throne: Throne, k: number): string =>
 
 /**
  * The bot `p`, just in, as one of the Dictator's guards (the user, 2026-12-31): where it stands, with the halberd alone and his
- * health in place of what its class and its rank gave it.
+ * health in place of what its class and its rank gave it. `chief`: he is theirs (the user, 2026-12-31).
  */
-const enrol = (room: Room, p: Player): void => {
-  Object.assign(p.info, GUARD_INFO);
+const enrol = (room: Room, p: Player, chief: boolean): void => {
+  Object.assign(p.info, GUARD_INFO, chief && { chief });
   const { id, x, y, z, yaw } = p.state;
   p.state = { ...spawn(id, room.world, id, DICTATOR, room.kit(p)), x, y, z, yaw };
 };
@@ -119,7 +121,9 @@ const out = (room: Room, p: Player): void => {
 /**
  * The bots in and out for a boss's fight (Room.fill() in this mode): red's bots beside the
  * people as survival's allies (Room.allies()), up to his Boss.reds, the boss, then the guards his wave still owes,
- * within rules.maxPlayers. With nobody in, every bot leaves. A guard takes the lead human's rank.
+ * within rules.maxPlayers. With nobody in, every bot leaves. A guard takes the lead human's rank. No guard is ever missing
+ * (the user, 2026-12-31): red's bots leave their places to a wave the room is short for, and where the people alone fill
+ * it, the men still owed come in as the others fall, in their places, their chief the last.
  */
 export const levy = (room: Room): void => {
   const throne = room.ctf.boss;
@@ -131,7 +135,11 @@ export const levy = (room: Room): void => {
     const players = room.players();
     const bots = players.filter(p => p.bot);
     const mine = bots.filter(p => p.info.team === ATTACKERS);
-    const allies = Math.max(0, Math.min(room.allies(room.size), him.reds - room.size));
+    const places =
+      throne.kind === 'dictator'
+        ? room.rules.maxPlayers - room.size - 1 - throne.guards.length - throne.owed
+        : Infinity;
+    const allies = Math.max(0, Math.min(room.allies(room.size), him.reds - room.size, places));
     const full = players.length >= room.rules.maxPlayers;
     const lead = players.find(p => !p.bot);
     // A blue bot who is neither the Dictator nor a guard of this wave has no place here.
@@ -154,6 +162,13 @@ export const levy = (room: Room): void => {
         return;
       }
       throne.appoint([{ id: p.info.id, team: DICTATOR, bot: true, since: p.since }]);
+    } else if (full && throne.owed && throne.kind === 'dictator') {
+      const fallen = bots.find(p => p.state.down && throne.guards.includes(p.info.id));
+      if (!fallen) {
+        return;
+      }
+      out(room, fallen);
+      throne.buriedGuard(fallen.info.id);
     } else if (!full && throne.owed) {
       const k = throne.guards.length;
       const role = throne.guardRole(k);
@@ -163,7 +178,7 @@ export const levy = (room: Room): void => {
         return;
       }
       if (throne.kind === 'dictator') {
-        enrol(room, p);
+        enrol(room, p, throne.leads());
       }
       throne.enlisted(p.info.id);
       if (throne.kind === 'kazehime' && k >= SHRINE.n) {
@@ -330,19 +345,21 @@ export const reign = (room: Room, players: readonly Player[]): void => {
   if (!throne.seated) {
     seat(room, throne, boss);
   }
+  captain(room, throne, room.players());
   play(room, throne, boss, room.players());
 };
 
 /**
  * Whether player `id` is no target for the bots: the Dictator on his throne, out of the fight
- * (the user, 2026-12-19); Kazehime behind her shrines, and a shrine whose priest is up.
+ * (the user, 2026-12-19); the guards' chief while his men are up, whom nothing hurts; Kazehime behind her shrines, and a shrine whose priest is up.
  */
 export const aloof = (room: Room, id: number): boolean => {
   const throne = room.ctf.boss;
   return (
     !!throne &&
     ((throne.boss === id && (throne.phase === PHASE.THRONE || throne.sealed())) ||
-      throne.kaze.shrines.some(s => s.id === id && s.priest >= 0))
+      throne.kaze.shrines.some(s => s.id === id && s.priest >= 0) ||
+      room.players().some(p => p.info.id === id && hangsBack(room, p)))
   );
 };
 

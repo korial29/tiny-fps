@@ -13,7 +13,7 @@ import { VERT } from '../../render/shader/vert';
 import { Verts } from '../../verts';
 import { GOING } from '../data/going';
 import { SPECIALS as S } from '../specials/data';
-import { createSpecials } from '../specials/pass';
+import { createLeaving } from './draw';
 import { grids } from '../specials/shape';
 import { FOLD_GLSL, foldIn } from './fold';
 import {
@@ -123,7 +123,7 @@ describe('him, folded', () => {
 describe('what is drawn of it', () => {
   it('costs little, is forgotten once drawn, and asks nothing of GL the rest of the time', () => {
     const { gl, seen } = fakeGl();
-    const pass = createSpecials(gl, build(ROOFTOPS), { layers: 2, art: undefined });
+    const pass = createLeaving(gl, build(ROOFTOPS), { layers: 2, art: undefined });
     pass.setup();
     const draw = () => {
       [seen.draws, seen.vertices, seen.uses] = [0, 0, 0];

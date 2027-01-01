@@ -13,6 +13,7 @@ import { KAZE_SOUNDS, kazeSamples } from '../src/client/sfx/boss/kaze/render';
 import { NIGHT_SOUNDS, nightSamples } from '../src/client/sfx/night/render';
 import { JARL_SOUNDS, jarlSamples } from '../src/client/sfx/boss/jarl/render';
 import { CAVES_SOUNDS, cavesSamples } from '../src/client/sfx/caves/render';
+import { goneSamples } from '../src/client/sfx/halberd/chief/gone';
 import { CHIEF_SOUNDS, chiefSamples } from '../src/client/sfx/halberd/chief/render';
 import { HALBERD_SOUNDS, halberdSamples } from '../src/client/sfx/halberd/render';
 import { MARINE_SOUNDS, marineSamples } from '../src/client/sfx/guns/bank';
@@ -68,13 +69,15 @@ export const samplesOf = (id: number) =>
                         ? marineSamples(id)
                         : HALBERD_SOUNDS.includes(id)
                           ? halberdSamples(id)
-                          : CHIEF_SOUNDS.includes(id)
-                            ? chiefSamples(id)
-                            : SABRE_SOUNDS.includes(id)
-                              ? sabreSamples(id)
-                              : CROSSBOW_SOUNDS.includes(id)
-                                ? crossbowSamples(id)
-                                : (STORM.find(([k]) => k === id)?.[1]() ?? render(id, LAYERS));
+                          : id === SOUND.CHIEF_VANISH
+                            ? goneSamples()
+                            : CHIEF_SOUNDS.includes(id)
+                              ? chiefSamples(id)
+                              : SABRE_SOUNDS.includes(id)
+                                ? sabreSamples(id)
+                                : CROSSBOW_SOUNDS.includes(id)
+                                  ? crossbowSamples(id)
+                                  : (STORM.find(([k]) => k === id)?.[1]() ?? render(id, LAYERS));
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

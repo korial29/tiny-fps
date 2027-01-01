@@ -2,6 +2,8 @@
 // programs, none of its own. All by B: how many times a line has been drawn in (state.ts drawnIn()), the seconds since he is gone, how far he
 // has folded, how far the field has gathered.
 import { GOING as G } from '../data/going';
+import { SPECIALS as S } from '../specials/data';
+import type { Added } from '../specials/types';
 
 const f = (x: number) => (Number.isInteger(x) ? `${x}.` : `${+x.toFixed(5)}`);
 const TAU = '6.28319';
@@ -21,7 +23,7 @@ return vec3(cos(a)*r,mix(.04+1.75*h.y*h.y,${f(G.heart)},k),sin(a)*r);}
 `;
 
 /** The arcs: a ribbon a row of the crescent's grid, whose first vertex is `first`, `n` cells long and `rows` rows. */
-export const arcs = (first: number, n: number, rows: number) => ({
+const arcs = (first: number, n: number, rows: number) => ({
   head: WAY,
   body: `if(K==${ARCS}){float j=float((gl_VertexID-${first})/${6 * n}),e=p.y*${f(rows)}-j,x=B.x*(.75+.35*hs(j+2.))+hs(j+9.),y=floor(x);
 vec4 h=vec4(hs(j*3.1+y*7.7),hs(j*5.3+y*2.9+1.),hs(j+y*4.1+2.),hs(j*1.7+y+3.));float l=${f(G.arcs.long)},s=fract(x)*(1.+l),k=clamp(s-l*(1.-p.x),0.,1.);
@@ -31,16 +33,16 @@ P+=normalize(cross(w,v))*(e*2.-1.)*max(${f(G.arcs.half)},length(v)*.0015)*(.35+.
 });
 const WHITE = `vec3(${G.white.map(f).join(',')})`;
 /** Thin and clean: hot where it leads, blood red behind. It hides what is behind it, or red over grass were yellow. */
-export const ARCS_FRAG = `if(K==${ARCS}){float s=abs(v*2.-1.),l=U.x*U.x;a=min(1.,l*1.6)*U.z*(1.-s*s);put(mix(red(),${WHITE},smoothstep(.55,1.,l)*(1.-s))*a,a,d);return;}`;
+const ARCS_FRAG = `if(K==${ARCS}){float s=abs(v*2.-1.),l=U.x*U.x;a=min(1.,l*1.6)*U.z*(1.-s*s);put(mix(red(),${WHITE},smoothstep(.55,1.,l)*(1.-s))*a,a,d);return;}`;
 
 /** What lies on the ground is seen from a little nearer the eye than it is: where the grass goes up to a rock it cut the rings (escape-rock). */
-export const GROUND_VERT = `if(K>=${FIELD}){vec4 z=m*vec4(P+normalize(E-P)*.35,1);gl_Position.z=z.z/z.w*gl_Position.w;}`;
+const GROUND_VERT = `if(K>=${FIELD}){vec4 z=m*vec4(P+normalize(E-P)*.35,1);gl_Position.z=z.z/z.w*gl_Position.w;}`;
 
 /**
  * On the ground, U metres from him. FIELD: the ring that closes round him, and the threads of light that run in to it, dash after dash;
  * LEFT: the ring that goes out from there, and the scorched one.
  */
-export const GROUND_FRAG = `if(K==${FIELD}){float r=length(U),g=B.w,R=mix(${f(G.ring[0])},${f(G.ring[1])},g*g),x=r-R,an=(atan(U.y,U.x)/${TAU}+.5)*${f(G.threads.n)},i=floor(an),h=h2(vec2(i+3.,7.));if(r>${f(G.from + 0.4)})discard;
+const GROUND_FRAG = `if(K==${FIELD}){float r=length(U),g=B.w,R=mix(${f(G.ring[0])},${f(G.ring[1])},g*g),x=r-R,an=(atan(U.y,U.x)/${TAU}+.5)*${f(G.threads.n)},i=floor(an),h=h2(vec2(i+3.,7.));if(r>${f(G.from + 0.4)})discard;
 float z=fract(r*(1.5+.8*h)+B.x*(.8+.5*h)+h*7.),k=ln((fract(an)-.5)/${f(G.threads.n)}*${TAU}*r,${f(G.threads.half)})*smoothstep(.4,.75,z)*(1.-smoothstep(.93,1.,z))*step(h2(vec2(i,2.)),.35+.65*g)*step(0.,x)*(1.-smoothstep(${f(G.from - 0.3)},${f(G.from + 0.35)},r));
 a=g*min(.85,.75*exp(-r*r*.9)+.5*exp(-abs(x)*7.));q=max(min(1.,.35+.8*g)*ln(x,.011+.007*g),k*(.4+.6*g));
 put(mix(deep()*.8*a,mix(red(),${WHITE},.3*g*g),q),1.-(1.-a)*(1.-q),d);return;}
@@ -50,22 +52,39 @@ a=l*(x<0.?exp(x*3.):exp(-x*16.))*.6+.9*exp(-r*r*.7)*exp(-t*2.6)*(1.-t/${f(G.over
 a=min(a,.85);put(mix(deep()*.8*a+vec3(.012,.008,.007)*dark,mix(red(),${WHITE},l*l*l*.6),q),1.-(1.-a)*(1.-q)*(1.-dark),d);return;}`;
 
 /** In what flies: GRAINS drawn in to him, EMBERS that he leaves, HEART the flash he falls into (`c`, the square's corners). */
-export const BITS_WAY = WAY;
-export const GRAINS_VERT = `if(K==${GRAINS}){float x=B.x*(.8+.7*s.w)+s.z,y=floor(x),k=fract(x);if(y<1.){gl_Position=vec4(2,2,2,1);return;}
+const GRAINS_VERT = `if(K==${GRAINS}){float x=B.x*(.8+.7*s.w)+s.z,y=floor(x),k=fract(x);if(y<1.){gl_Position=vec4(2,2,2,1);return;}
 vec4 h=vec4(fract(s.x+y*.618),fract(s.y+y*.382),fract(s.w+y*.27),s.z);vec3 c=inward(k,h,1.2),w=inward(k+.02,h,1.2)-c,e;c+=A.xyz;e=E-c;
 P=c-w*p.x*(1.+2.5*k)+normalize(cross(w,e))*p.y*max(.012,length(e)*.0015);U.z=1.-smoothstep(0.,.25,k);gl_Position=m*vec4(P,1);return;}`;
-export const EMBERS_VERT = `else if(K==${EMBERS}){l=.35+.7*s.w;g=4.;q.y+=${f(G.heart)};v=vec3(cos(a)*(.6+2.2*s.y),.4+1.8*s.z,sin(a)*(.6+2.2*s.y));}`;
+const EMBERS_VERT = `else if(K==${EMBERS}){l=.35+.7*s.w;g=4.;q.y+=${f(G.heart)};v=vec3(cos(a)*(.6+2.2*s.y),.4+1.8*s.z,sin(a)*(.6+2.2*s.y));}`;
 /**
  * HEART, B its square's half side, its core's radius (both metres), how strong its shafts are, their turn: white heat in a red halo, and soft
  * shafts of light through the air, a few wide ones that drift: no star, no ball of fire. DUSK: the daylight he drinks, over all the frame.
  * At the burst it hides more of the grass, or its edge were yellow. Grains and embers: red all along but for their heads.
  */
-export const HEART_FRAG = `if(K==${DUSK}){put(vec3(.02,0,.004),1.,0.);return;}
+const HEART_FRAG = `if(K==${DUSK}){put(vec3(.02,0,.004),1.,0.);return;}
 if(K==${HEART}){float r=length(U.xy),m=r*B.x,g=max(1.-r,0.),an=(atan(U.y,U.x)/${TAU}+.5),c=B.y*2.4,h=c/(m+c),s=ns(vec2(an*13.+B.w,3.),13.)*.55+ns(vec2(an*23.+23.-B.w*1.7,8.),23.)*.45;
 g*=g*(3.-2.*g);s=smoothstep(.45,.8,s)*g*B.z*smoothstep(0.,B.y*3.,m);float a=min(.95,mix(h*h*1.5,h*1.7,smoothstep(.08,.35,B.y))*g+s*.55),q=1.-smoothstep(B.y*.55,B.y,m);q=max(q,min(1.,1.6*h*h*h*h)*g);
 put(mix(mix(deep()*1.3,red()*1.25,min(1.,h*1.3+s*.5))*a,${WHITE},q),1.-(1.-a)*(1.-q),d);return;}
 if(K==${GRAINS}||K==${EMBERS}){float q=(1.-U.x)*(1.-U.z*U.z),w=1.-abs(U.y);q*=min(1.,2.*w);put(mix(red(),${WHITE},.6*q*q)*q,q,d);return;}`;
 /** The flash and the heart are squares facing the eye. The heart's is where he is, but hidden by nothing of him nor cut by the grass: its depth is nearer. */
-export const HEART_VERT = `if(K==${HEART}){vec4 z=m*vec4(q+n*min(B.x*1.6,length(E-q)*.8),1);P=q+(x*c.x+y*c.y)*B.x;gl_Position=m*vec4(P,1);gl_Position.z=z.z/z.w*gl_Position.w;return;}`;
+const HEART_VERT = `if(K==${HEART}){vec4 z=m*vec4(q+n*min(B.x*1.6,length(E-q)*.8),1);P=q+(x*c.x+y*c.y)*B.x;gl_Position=m*vec4(P,1);gl_Position.z=z.z/z.w*gl_Position.w;return;}`;
 /** The frame whole, before all there is. */
-export const DUSK_VERT = `if(K==${DUSK}){gl_Position=vec4(vec2(p.x*2.-1.,p.y),-1,1);P=E;return;}`;
+const DUSK_VERT = `if(K==${DUSK}){gl_Position=vec4(vec2(p.x*2.-1.,p.y),-1,1);P=E;return;}`;
+
+/** The rows of the crescent's grid (specials/shape.ts): an arc takes one each. */
+const ROWS = arcs(6 * S.ring.sides * (S.ring.rows + 2), S.blade.n, S.blade.rows);
+
+/** All of it, where the programs take it (specials/types.ts). */
+export const SHADERS: Added = {
+  wave: { head: ROWS.head, vert: `${ROWS.body}\n`, frag: `${ARCS_FRAG}\n` },
+  flat: { vert: GROUND_VERT, frag: `${GROUND_FRAG}\n` },
+  bits: {
+    head: WAY,
+    vert: `${DUSK_VERT}\n${GRAINS_VERT}\n`,
+    facing: `||K==${HEART}`,
+    square: HEART_VERT,
+    flies: `${EMBERS_VERT}\n`,
+    thick: `(K==${EMBERS}?.022:.011)`,
+    frag: `${HEART_FRAG}\n`,
+  },
+};

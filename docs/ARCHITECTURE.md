@@ -596,7 +596,7 @@ load stops the match: the loading screen says so and offers to reload
   halberd, its light and sounds, their GLSL) behind `guardsKit`
   (`guards/kit.ts`), on the maps they are met on (`guarded()`): the caves, whose
   loader brings it with theirs, and the palace. Their chief comes with the
-  caves' chunk, which hands him over (`guards/led.ts`).
+  same chunk (`guards/led.ts`), as both maps have him.
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships), `assault/gunpost.ts` (the landing's bunker guns drawn, their

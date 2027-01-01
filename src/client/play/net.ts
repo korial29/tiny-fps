@@ -244,14 +244,16 @@ export const createNet = (
           p.shrine = s.boss?.kaze?.shrines.some(o => o.id === p.id) || undefined;
         });
         predictor.snapshot(s, performance.now());
+        // The guards' chief alone, in the caves or in the palace: his bar in the place of the Dictator's, who sits on his throne
+        // untouched meanwhile (the user, 2026-12-31).
+        const captain = s.caves?.chief ?? s.boss?.chief;
+        bossBar?.alone(captain && { ...GUARD_BAR, hp: captain.hp, of: captain.of });
         bossBar?.show(
-          s.boss,
+          captain ? undefined : s.boss,
           st.you.id,
           id => st.names.get(id) ?? 'a mate',
           !!s.players.find(p => p.id === st.you.id && !p.down)?.slow,
         );
-        const captain = s.caves?.chief;
-        bossBar?.alone(captain && { ...GUARD_BAR, hp: captain.hp, of: captain.of });
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         // The one of the caves' brood about to drop on him gathers itself (xeno/hang/).
         setDive(s.caves?.diver ?? -1, s.caves?.dive ?? 0);

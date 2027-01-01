@@ -87,12 +87,18 @@ export const createBossBar = (screen: HTMLElement) => {
         return;
       }
       plain = key;
+      // Written afresh by whoever has it next (show()).
+      shown = '';
       box.hidden = !b;
       screen.classList.toggle('duel', !!b);
       if (!b) {
         box.style.removeProperty('--bb');
         return;
       }
+      // Nothing left of the boss's it takes the place of.
+      box.classList.remove('sh', 'br', 'hu', 'f1', 'f2');
+      edge.hidden = true;
+      dull.classList.remove('on');
       box.style.setProperty('--bb', b.color);
       bars.forEach((bar, k) => (bar.hidden = k > 0));
       bars[0].style.setProperty('--f', `${Math.max(0, Math.min(1, b.hp / b.of))}`);
@@ -109,6 +115,10 @@ export const createBossBar = (screen: HTMLElement) => {
         return;
       }
       shown = key;
+      if (!b && plain) {
+        // The one alone has it.
+        return;
+      }
       box.hidden = !b;
       screen.classList.toggle('duel', !!b);
       dull.classList.toggle('on', !!b?.jarl && slow);

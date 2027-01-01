@@ -20,6 +20,7 @@ import { vipKeys } from './vip';
 import { aloof, levy } from './boss';
 import { mayTake } from './boss/execute';
 import { fallen, garrison, watchSight } from './infiltration';
+import { captainSight } from './boss/captain';
 import { bossKeys, bossLook } from './boss/keys';
 import { kitted, served } from './supply';
 import { alongOf } from '../vip/route';
@@ -183,6 +184,7 @@ export const thinking = {
           ...(order ? { order } : {}),
           // An infiltration's guard: his orders, and what he knows of the player in place of the above.
           ...watchSight(this, p, others),
+          ...captainSight(this, p),
           ...this.den?.broodSight(this, p, players),
         });
         this.den?.heed(this, p);

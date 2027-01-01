@@ -13,6 +13,7 @@ import type { Vec3 } from '../../mesh';
 import type { Audio } from '../audio';
 import { createHalberds } from '../halberd';
 import { chiefAhead, createChief } from '../halberd/chief';
+import { goneSamples } from '../halberd/chief/gone';
 import { fadeOf } from '../presence';
 import { SOUND } from '../sounds';
 import { createSince } from '../../caves/ship/arrival';
@@ -193,6 +194,7 @@ export const createDen = (
       ...CAVES_SOUNDS.map(id => () => audio.bank(id, cavesSamples(id))),
       ...halberds.ahead(),
       ...chiefAhead(audio),
+      () => audio.bank(SOUND.CHIEF_VANISH, goneSamples()),
     ],
     feet: to => feetOn(to, () => own),
     frame(h) {

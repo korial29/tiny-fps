@@ -10,7 +10,7 @@ export const denOf = (world: Pick<World, 'caves' | 'def'>, audio: Audio): Den | 
   if (world.caves) {
     return cavesKit.createDen?.(world.caves.def, audio);
   }
-  const halberds = guarded(world.def) ? guardsKit.createHalberds?.(audio) : undefined;
+  const halberds = guarded(world.def) ? guardsKit.hear?.(audio) : undefined;
   return (
     halberds && {
       ahead: halberds.ahead,

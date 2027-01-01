@@ -11,4 +11,8 @@ export const guarded = (def: Pick<WorldDef, 'caves' | 'scenery'>): boolean =>
   !!def.caves || def.scenery === 'palace';
 
 /** Loads their chunk, fills `guardsKit` and gives it. */
-export const loadGuardsKit = () => import('./index').then(m => Object.assign(guardsKit, m.part));
+export const loadGuardsKit = () =>
+  import('./index').then(m => {
+    m.lead();
+    return Object.assign(guardsKit, m.part);
+  });

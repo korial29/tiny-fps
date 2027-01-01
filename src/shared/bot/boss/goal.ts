@@ -112,7 +112,8 @@ export class BotBoss extends BotLand {
   /** Where it goes, whatever stands between. */
   private aimOf(s: Sight): Vec3 {
     const b = s.boss;
-    if (!b || leaderOf(s)) {
+    // The guards' chief goes where he is told (room/boss/captain.ts).
+    if (!b || s.chief || leaderOf(s)) {
       return super.goalOf(s);
     }
     const { me } = s;

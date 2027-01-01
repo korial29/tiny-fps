@@ -259,8 +259,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           !p.lock &&
           p.hp <= GLORY_HP &&
           colors.get(p.id) !== own &&
-          // No glory kill takes him (the user, 2026-12-31).
-          !isChief(p.id);
+          // No glory kill takes him in the caves (the user, 2026-12-31).
+          !(world.caves && isChief(p.id));
         const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
         const r = runners.get(p.id)!;
         r.away = d;

@@ -1,5 +1,6 @@
 // The special attack the guards' chief is in (shared/caves/chief/), its ticks run on between two snapshots: what his moves
-// (guards/attack.ts), what flies (pass.ts) and its sounds (sfx/halberd/chief/) go by. Told each frame by the caves' stage (caves/scene.ts).
+// (guards/attack.ts), what flies (pass.ts) and its sounds (sfx/halberd/chief/) go by. Told each frame by the caves' stage (caves/scene.ts),
+// in the palace by the frame itself (play/frame/camera.ts).
 import type { Duel } from '../../../shared/caves/chief/state';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { tellBlades } from './bursts';

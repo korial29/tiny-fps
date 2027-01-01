@@ -48,6 +48,9 @@ export type Cam =
   | { portrait: true }
   /** The speaker's face on the radio's screen (play/radio.ts), in this skin tone and haircut; `late`: come after the match's load. */
   | { radio: true; late?: boolean; tone?: number; hair?: number };
+/** What a guard of a wave does (Fly.wave). */
+export type Act = 'stand' | 'run' | 'thrust' | 'swing' | 'dead';
+
 /**
  * A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds
  * after the reset (`then`). `see`: a vision on, the xeno's ('xeno') or the Hunter's mode (1, 2),
@@ -239,7 +242,9 @@ export type Fly = {
     dies?: number;
   };
   /** What each of a wave of guards (Config.wave) does, in the fighters' order, again from the first (shots-wave.ts). */
-  wave?: readonly ('stand' | 'run' | 'thrust' | 'swing' | 'dead')[];
+  wave?: readonly Act[];
+  /** Their chief with them (Config.lead's fighter): where he stands and how he faces, degrees, and what he does; out of sight without. */
+  captain?: { at: Vec3; deg: number; act?: Act };
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };
@@ -353,8 +358,8 @@ export type Config = {
   chief?: boolean;
   /** The `squad` is a wave of the Dictator's guards, their halberds in their hands (shots-wave.ts). */
   wave?: boolean;
-  /** The first of the `squad` is their chief, his halberd in his hands. */
-  lead?: boolean;
+  /** The first of the `squad`, or the one of this rank from 0, is their chief, his halberd in his hands. */
+  lead?: boolean | number;
   /** That guard's halberd, in one hand or in two: posed on it (guards/hold.ts), not yet a weapon of the game. */
   halberd?: 1 | 2;
   /** The Jarl's chunk loaded and built, for the cameras that show him (Fly.jarl). */

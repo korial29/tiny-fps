@@ -26,8 +26,8 @@ his death and the win, with the head taken as on anyone. There the
 person alone may take him, for 12 s, then he dies by himself.
 
 **The waves** (`WAVES`: 3, 4, then 5; the user, 2026-12-31). They are his halberd guards, the caves' (`KIND.GUARD`,
-[CAVES.md](CAVES.md)), where marines, ninjas and Hunters were drawn from the seed before; never their chief: he is the
-palace's only boss. A guard has the halberd alone, no armour, whatever the rank, and `GUARD_HP` (`boss/data.ts`; the user,
+[CAVES.md](CAVES.md)), where marines, ninjas and Hunters were drawn from the seed before; their chief leads the last
+wave ("Their chief" below). A guard has the halberd alone, no armour, whatever the rank, and `GUARD_HP` (`boss/data.ts`; the user,
 2026-12-31) by the class of the first person in the room: 20 for the marine and the Hunter, 16 for the ninja (and the xeno, by the caves'
 ratio), the caves' 6 and 5 falling before they had crossed the floor. His kit and what the roster says of him are shared with the caves
 (`halberd/guard.ts`), his attacks too (`halberd/data.ts`, `bot/halberd/`). All of a wave attack at once (the user's choice, 2026-12-31: the
@@ -38,8 +38,30 @@ blue's spawns once the last is all down, and the fallen never come back. The oth
 Dreadnought fight alone, Kazehime keeps her priests.
 
 On the page they look, move, glow and sound as in the caves: their chunk (`src/client/guards/`, `guardsKit`) loads behind the
-loading screen with the palace's, without the caves' nor their chief's, and all of it is built there: their suit at each level, the
+loading screen with the palace's, their chief's own in it, without the caves', and all of it is built there: their suit at each level, the
 halberd, the sounds, a dead one's hands (`guards/limp.ts`). Cameras: `npm run shots -- --target palace-guards`.
+
+**Their chief** (the user, 2026-12-31, in place of "never their chief: he is the palace's only boss"). He got away at the end of the caves
+([CAVES.md](CAVES.md#the-chief-the-user-2026-12-30)); he comes in with the third wave, beside its five men, and dies here for good.
+
+- *Behind his men.* While one of them is up or still to come he stands on the great stair's landing, under the throne (`SPOTS.captain`), and
+  strikes only who comes within his reach. Nothing hurts him, and red's bots leave him alone (`hangsBack()`, `aloof()`).
+- *Then alone.* He comes down with his halberd and the caves' three specials, by the same code (`room/chief/specials.ts`, on a `Captaincy`
+  that the caves and `Throne.captain` each keep). `room/boss/captain.ts` has what is the palace's: whom he goes for (the nearest red, a person
+  counted 4 m nearer than a bot, kept till another is 3 m nearer), and where a special may start: from the hall's flat floor, at a man less
+  than 1.5 m above it. On the stair, the steps and the galleries he has his halberd alone: the ring and the crescent run flat. No ground to
+  keep to, no third weapon to wait for. His ring, his crescent and his whirl meet each red they reach, once each.
+- *His health*: `CAPTAIN.hp`, half the caves' (marine 120, ninja 65, Hunter 128, xeno 65), no more for several people, as the guards' and the
+  Dictator's. A bot's hit on him takes 0.4 of itself (`CAPTAIN.mate`), as his master's posture counts it: whole, a person and three bots had
+  him down in 20 s. `npx tsx scripts/palace-chief.ts` plays him, a machine in the person's seat with three mates, 8 seeds a class: marine 53 s
+  (42 to 64), ninja 50 s (42 to 67), Hunter 54 s (27 to 72), each time dead.
+- *His end*: any last blow kills him, a glory kill or a xeno's bite takes him from `GLORY_HP` down (`mayTake()`), and his body stays. Then the Dictator
+  comes down.
+- *A full room.* None of the six is ever missing (`levy()`): red's bots give up their places to the wave. Where the people alone fill the room, the
+  men still owed come in as others fall, in their places, their chief the last. The conquest's room (12) has them all at once, bots included.
+- *On the page* his yellow bar takes the place of the Dictator's while he fights alone (`BossState.chief`, `protocol/boss.ts`), then gives it back; who
+  joins late has it.
+  Cameras: `chief-lead`, `chief-post`, `chief-close`, `chief-slam`, `chief-crescent`, `chief-whirl` of the same target.
 
 **His knee.** Hits in a row fill his posture: each point of damage counts 1 from a person, 0.4 from a
 bot; it drains after 1.5 s without a hit. Full (30), he KNEELs 2.5 s: he does nothing, takes 1.5

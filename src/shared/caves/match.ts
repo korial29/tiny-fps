@@ -3,7 +3,7 @@
 import { NOBODY } from '../types';
 import { ALOFT, FOUND } from './data';
 import { noPlan } from './chief/state';
-import type { Duel } from './chief/state';
+import type { Captaincy, Duel } from './chief/state';
 import { has, plus } from './state';
 import type { CavesState, CavesWire } from './state';
 import { BLOWS } from '../weak/data';
@@ -23,7 +23,7 @@ export interface Run {
 
 const idle = (): Run => ({ on: false, sent: 0, next: 0, early: 0 });
 
-export class Caves {
+export class Caves implements Captaincy {
   /** How far he is: the world's own (World.caves). */
   public readonly state: CavesState;
   /** The health each egg of the wall has lost, fractions kept (room/caves/eggs.ts): it survives his deaths. */
@@ -45,11 +45,8 @@ export class Caves {
   public riser?: number;
   /** The tick the last one came down on him, or will once its warning is over (room/caves/aloft.ts). */
   public came = -ALOFT.GAP;
-  /**
-   * The chief of the guards (room/caves/chief.ts, ward.ts): the ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at.
-   */
+  /** The chief of the guards (Captaincy; room/caves/chief.ts, ward.ts). */
   public chief = { firm: 0, open: 0, told: 0 };
-  /** His fight alone, as the snapshots have it, and what he means to do next (room/caves/specials.ts); none while he hangs back or is not there. */
   public duel?: Duel;
   public plan = noPlan();
   /** The last blow has fallen on him: untouchable, he gets away as this tick ends (room/caves/escape.ts). */

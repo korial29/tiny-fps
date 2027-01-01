@@ -10,11 +10,13 @@ import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { palette } from '../render/level';
 import { createSteps, laySteps } from '../render/detail/steps';
+import { createLeaving } from '../guards/going/draw';
 import { FOLD_GLSL } from '../guards/going/fold';
 import type { Decor } from '../render/scene';
 import { NEAR, RUN, SKIN, TILE } from './data';
 import type { Tint } from './data';
 import { createDead } from './dead';
+import { createShaft } from './dead/shaft';
 import { prizeLit } from './dead/prize';
 import { GREEN, SHAFTS, dayOf } from './day/data';
 import { fliesOf } from './day/flies';
@@ -44,9 +46,8 @@ import { sunlit } from './sight/sun';
 import { createRockfall } from './rockfall';
 import { createCall } from './call';
 import { createStage } from './scene';
-import { part as chief } from '../guards/chief';
-import { createEnergy } from '../guards/energy';
-import { led } from '../guards/led';
+import { energy } from '../guards/energy';
+import { createLasers } from '../guards/laser/pass';
 import { createStand, readyShip } from './ship/stand';
 import { drawSupplies } from './supplies';
 
@@ -62,9 +63,6 @@ export const part = {
   warmScenes,
 };
 export type CavesPart = typeof part;
-
-/** Gives the guards their chief, met here alone (guards/led.ts). */
-export const lead = (): void => led(chief);
 
 const isLeaving = (def: CavesDef, now?: CavesWire) =>
   def.scenes[now?.scene ?? -1]?.kind === 'leave';
@@ -253,7 +251,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
       stand(out, pieces, eye, t, now, set, isLeaving(def.caves!, now));
     },
     shader: CAVES_SHADER,
-    lasers: createEnergy,
+    lasers: energy(createShaft, createLeaving, createLasers),
     crowd: SWAY_GLSL + FOLD_GLSL,
   };
 }

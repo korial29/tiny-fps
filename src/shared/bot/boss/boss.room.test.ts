@@ -25,7 +25,7 @@ const setup = () => {
     throne.guards
       .map(byId)
       .filter(Boolean)
-      .forEach(g => room.harm(g, 100));
+      .forEach(g => room.harm(g, Infinity));
     room.tick();
   };
   return { room, throne, boss, reds, beat };

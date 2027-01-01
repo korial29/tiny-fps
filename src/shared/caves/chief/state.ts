@@ -1,6 +1,6 @@
 // The chief of the guards as he fights alone (docs/CAVES.md "The chief"): his health for the bar, the special attack he is in and
 // what it has left on the ground, as the snapshots carry them: whoever comes in the middle of it has all of it. Pure: the
-// room hits with it (room/caves/specials.ts), the page draws and sounds with it.
+// room hits with it (room/chief/specials.ts), the page draws and sounds with it.
 import { ringLife } from '../../boss/dread/ring';
 import { cm, crosses } from '../../boss/kaze/gales';
 import { yawOff, yawOn } from '../../boss/orbs';
@@ -30,7 +30,26 @@ export interface Duel {
 /** The host's own: whose it is, an id; the special before, the tick of the next, the last one's end, whether he has struck a plain blow since and is on his way back to his place; his aim, his way, his turn, and until when his whirl spares him. */
 export const noPlan = () => ({
   ...{ who: -1, last: SPECIAL.NONE as number, next: 0, ended: 0, struck: false, away: false },
-  ...{ aim: 0, way: 0, turned: 0, spared: 0, from: 0, left: 0 },
+  ...{ aim: 0, way: 0, turned: 0, from: 0, left: 0 },
+  /** Whom he goes for, an id, where there are several (the palace); until when his whirl spares each man, by id. */
+  mark: -1,
+  spared: new Map<number, number>(),
+});
+
+/**
+ * What a room keeps of him, wherever he is met: in the caves (caves/match.ts Caves) and, the user, 2026-12-31, in the Dictator's palace
+ * (boss/match.ts Throne.captain).
+ */
+export interface Captaincy {
+  /** The ticks until which nothing makes him stumble, a parry of his attack has him open, and the last block of his was told at. */
+  chief: { firm: number; open: number; told: number };
+  /** His fight alone, as the snapshots have it, and what he means to do next (room/chief/specials.ts); none while he hangs back or is not there. */
+  duel?: Duel;
+  plan: ReturnType<typeof noPlan>;
+}
+export const captaincy = (): Captaincy => ({
+  chief: { firm: 0, open: 0, told: 0 },
+  plan: noPlan(),
 });
 
 /** The specials that reach a man `far` metres off, `aloft` on a trunk or not, never the `last` one again: none at times. */

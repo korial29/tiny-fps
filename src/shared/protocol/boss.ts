@@ -8,10 +8,13 @@
 // and its ticks left (u8); and SNAP_BURST bytes a burst: its kind (bits 12-15) and its age in ticks, exact
 // (bits 0-11), its yaw (u16, YAW_STEPS a turn), its pitch (i16, PITCH_STEPS a radian), its seed (u8).
 // In the Jarl's phases, his own bytes last (protocol/jarl.ts), in the Dreadnought's its own (protocol/dread.ts), in Kazehime's
-// hers (protocol/kaze.ts).
+// hers (protocol/kaze.ts). While the guards' chief fights alone in the throne's last wave (BossState.chief), bit 7 of the lightning's
+// count says so, and after all these come how many bytes his are (u8) and they themselves (protocol/chief.ts).
 import { PITCH_STEPS, yawOff, yawOn } from '../boss/orbs';
 import { BOSSES, bossIn } from '../boss/kinds';
+import type { Duel } from '../caves/chief/state';
 import type { BossState, Burst, DreadState, JarlState, KazeState, Strike } from '../types';
+import { duelBytes, readDuel, writeDuel } from './chief';
 import { dreadBytes, readDread, writeDread } from './dread';
 import { jarlBytes, readJarl, writeJarl } from './jarl';
 import { kazeBytes, readKaze, writeKaze } from './kaze';
@@ -26,6 +29,9 @@ export const [SNAP_HIM, SNAP_STRIKE, SNAP_BURST] = [11, 7, 7];
 export const STRIKES_MAX = 12;
 /** The most bursts of balls. */
 export const BURSTS_MAX = 16;
+
+/** Beside the lightning's count: the guards' chief's bytes come last. */
+const DUEL = 128;
 
 /** Ticks a step of his act's time, steps a metre of a bolt's place, the mark's byte with none. */
 const [T_STEP, CM, NO_FOE] = [4, 100, 255];
@@ -48,16 +54,18 @@ const hers = (boss: BossState): KazeState | undefined =>
 const count = (boss: BossState) => Math.min(STRIKES_MAX, boss.strikes.length);
 const thrown = (boss: BossState) => Math.min(BURSTS_MAX, boss.bursts.length);
 
+/** Those of a boss alone, the guards' chief's not counted. */
+const alone = (boss: BossState): number =>
+  SNAP_HIM +
+  SNAP_STRIKE * count(boss) +
+  SNAP_BURST * thrown(boss) +
+  jarlBytes(own(boss)) +
+  dreadBytes(its(boss)) +
+  kazeBytes(hers(boss));
+
 /** The bytes of Snapshot.boss at a frame's tail. */
 export const bossBytes = (boss: BossState | undefined): number =>
-  boss
-    ? SNAP_HIM +
-      SNAP_STRIKE * count(boss) +
-      SNAP_BURST * thrown(boss) +
-      jarlBytes(own(boss)) +
-      dreadBytes(its(boss)) +
-      kazeBytes(hers(boss))
-    : SNAP_BOSS;
+  boss ? alone(boss) + (boss.chief ? 1 + duelBytes(boss.chief) : 0) : SNAP_BOSS;
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
 
@@ -80,7 +88,7 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
   v.setUint8(o + 4, clamp(Math.ceil(boss.t / T_STEP), 255));
   v.setUint8(o + 5, boss.foe < 0 ? NO_FOE : boss.foe);
   const n = count(boss);
-  v.setUint8(o + 6, n);
+  v.setUint8(o + 6, n | (boss.chief ? DUEL : 0));
   const m = thrown(boss);
   v.setUint8(o + 7, m);
   v.setUint8(o + 8, (boss.stones >> 16) & 255);
@@ -111,6 +119,19 @@ export const writeBoss = (v: DataView, o: number, boss: BossState | undefined): 
   if (goddess) {
     writeKaze(v, o + SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST, goddess);
   }
+  if (boss.chief) {
+    const [at, size] = [o + alone(boss), duelBytes(boss.chief)];
+    v.setUint8(at, size);
+    writeDuel(v, at + 1 + size, boss.chief);
+  }
+};
+
+/** The guards' chief read at `o`, and his bytes; null for bytes that are not his. */
+const readChief = (v: DataView, o: number): [Duel, number] | null => {
+  const size = o < v.byteLength ? v.getUint8(o) : 0;
+  const end = o + 1 + size;
+  const duel = size && end <= v.byteLength ? readDuel(v, end) : null;
+  return duel && duelBytes(duel) === size ? [duel, 1 + size] : null;
 };
 
 /**
@@ -137,7 +158,7 @@ export const readBoss = (
   if (!BOSSES[kind].plays(act)) {
     return null;
   }
-  const [n, m] = [v.getUint8(o + 6), v.getUint8(o + 7)];
+  const [n, m] = [v.getUint8(o + 6) & ~DUEL, v.getUint8(o + 7)];
   const bytes = SNAP_HIM + n * SNAP_STRIKE + m * SNAP_BURST;
   if (n > STRIKES_MAX || m > BURSTS_MAX || o + bytes > v.byteLength) {
     return null;
@@ -146,6 +167,11 @@ export const readBoss = (
   const machine = kind === 'dreadnought' ? readDread(v, o + bytes) : undefined;
   const goddess = kind === 'kazehime' ? readKaze(v, o + bytes) : undefined;
   if (his === null || machine === null || goddess === null) {
+    return null;
+  }
+  const all = bytes + (his?.[1] ?? machine?.[1] ?? goddess?.[1] ?? 0);
+  const chief = v.getUint8(o + 6) & DUEL ? readChief(v, o + all) : undefined;
+  if (chief === null) {
     return null;
   }
   const strikes = Array.from({ length: n }, (_, k): Strike => {
@@ -184,7 +210,8 @@ export const readBoss = (
       ...(his ? { jarl: his[0] } : {}),
       ...(machine ? { dread: machine[0] } : {}),
       ...(goddess ? { kaze: goddess[0] } : {}),
+      ...(chief ? { chief: chief[0] } : {}),
     },
-    bytes + (his?.[1] ?? machine?.[1] ?? goddess?.[1] ?? 0),
+    all + (chief?.[1] ?? 0),
   ];
 };

@@ -4,6 +4,7 @@ import { gap2 } from '../../shared/rover/seats';
 import { vacant } from '../../shared/rover/vacant';
 
 import { ACT } from '../../shared/boss/data';
+import { GLORY_HP } from '../../shared/constants/health';
 import { SHIP } from '../../shared/ship/constants';
 import { altitude, limits } from '../../shared/ship/pilot';
 import { glory } from '../../shared/tackle';
@@ -54,8 +55,9 @@ export const rideHud = (
           me,
           // A boss only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
           others.flatMap(p => {
-            // Nor ever the caves' chief of the guards, who gets away (the user, 2026-12-31).
-            if (team(p.id) === youTeam || (p.id === foughtId() && !broken()) || isChief(p.id)) {
+            // Nor ever the caves' chief of the guards, who gets away (the user, 2026-12-31); in the palace at the usual threshold, the bite too.
+            const spared = isChief(p.id) && (!!world?.caves || p.hp > GLORY_HP);
+            if (team(p.id) === youTeam || (p.id === foughtId() && !broken()) || spared) {
               return [];
             }
             const hp = sneak

@@ -155,9 +155,11 @@ export const KILL = -6;
 
 /**
  * Where the Dictator stands in each phase (boss/data.ts Lair): on his throne atop the tower; on
- * the floor 3 m north of the middle, every later phase. He faces south (yaw π), toward red. The spots are tested standing over a floor (palace.test.ts).
+ * the floor 3 m north of the middle, every later phase. `captain`: the guards' chief while his men fight (the user, 2026-12-31),
+ * on the great stair's landing, under the throne. He faces south (yaw π), toward red. The spots are tested standing over a floor (palace.test.ts).
  */
 export const SPOTS = {
   throne: [0, TOWER.top, STAIR.back - TOWER.seat] as Vec3,
   arena: [0, 0, -3] as Vec3,
+  captain: [0, STAIR.top, STAIR.front - STAIR.n * STAIR.tread - 0.9] as Vec3,
 };

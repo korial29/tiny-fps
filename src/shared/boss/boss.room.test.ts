@@ -46,7 +46,7 @@ const setup = (rules: Partial<Rules> = {}) => {
   const guards = () => throne.guards.map(byId).filter(Boolean);
   /** Puts down every guard of this wave, then lets the room see it. */
   const beat = () => {
-    guards().forEach(g => room.harm(g, 100));
+    guards().forEach(g => room.harm(g, Infinity));
     room.tick();
   };
   const end = (p: Peer) => p.texts.find(m => m.t === 'end');
@@ -98,9 +98,10 @@ describe('the Dictator: phase 1, the throne', () => {
     expect(bossKeys(room, boss(), KEY.FORWARD | KEY.FIRE)).toBe(0);
   });
 
-  it('sends 3, then 4, then 5 guards, each wave once the last is all down; they never come back', () => {
+  it('sends 3, then 4, then 5 guards and their chief, each wave once the last is all down; they never come back', () => {
     const { room, throne, guards, beat, c } = setup();
-    for (const [k, size] of WAVES.entries()) {
+    for (const [k, men] of WAVES.entries()) {
+      const size = men + +(k === WAVES.length - 1);
       expect(throne.wave).toBe(k + 1);
       expect(guards()).toHaveLength(size);
       expect(guards().every(g => g.info.team === DICTATOR && g.bot)).toBe(true);
@@ -113,7 +114,7 @@ describe('the Dictator: phase 1, the throne', () => {
       });
       // One down lies there, the wave goes on.
       const [first, ...rest] = guards();
-      room.harm(first, 100);
+      room.harm(first, Infinity);
       ticks(room, 4 * TICK_HZ);
       expect(first.state.down).toBeGreaterThan(0);
       expect(throne.wave).toBe(k + 1);
@@ -140,13 +141,16 @@ describe('the Dictator: phase 1, the throne', () => {
         room.receive(c, JSON.stringify({ t: 'join', name: 'h', role, rank: 10 }));
         room.tick();
         const throne = room.ctf.boss!;
-        for (const size of WAVES) {
-          const guards = room.players().filter(p => throne.guards.includes(p.info.id));
+        for (const [k, size] of WAVES.entries()) {
+          // Their chief leads the last (the user, 2026-12-31; room/boss/captain.room.test.ts).
+          const chiefs = room.players().filter(p => p.info.chief);
+          expect(chiefs).toHaveLength(+(k === WAVES.length - 1));
+          const guards = room
+            .players()
+            .filter(p => throne.guards.includes(p.info.id) && !p.info.chief);
           expect(guards).toHaveLength(size);
           for (const { info, state } of guards) {
             expect(info).toMatchObject({ kind: KIND.GUARD, role: ROLE.MARINE, team: DICTATOR });
-            // The Dictator is the palace's only boss (the user, 2026-12-31).
-            expect(info.chief).toBeUndefined();
             expect(state).toMatchObject({ halberd: true, blade: true, wield: true });
             expect(state).toMatchObject({ hp: GUARD_HP[cls], ammo: -1, rail: -1, rifle: -1 });
             expect([state.nades, state.armor, state.flak ?? -1, state.rockets ?? -1]).toEqual([
@@ -154,12 +158,12 @@ describe('the Dictator: phase 1, the throne', () => {
             ]);
           }
           // The roster tells the page so.
-          const told = roster(c).players.filter(p => throne.guards.includes(p.id));
+          const told = roster(c).players.filter(p => throne.guards.includes(p.id) && !p.chief);
           expect(told.map(p => p.kind)).toEqual(guards.map(() => KIND.GUARD));
           // Nor does he pick anything up on his way.
           ticks(room, 2);
           guards.forEach(({ state }) => expect(state).toMatchObject({ halberd: true, ammo: -1 }));
-          guards.forEach(g => room.harm(g, Infinity));
+          [...guards, ...chiefs].forEach(g => room.harm(g, Infinity));
           room.tick();
         }
         expect(throne.phase).toBe(PHASE.SABER);

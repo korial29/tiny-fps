@@ -3,13 +3,24 @@
 // time, his mark, his lightning, his balls of energy and the stones of his shell.
 import { describe, expect, it } from 'vitest';
 import { ACT, BARS, PHASE } from '../boss/data';
+import { SPECIAL } from '../caves/chief/data';
+import type { Duel } from '../caves/chief/state';
 import { burst } from '../boss/orbs';
 import { WHOLE } from '../boss/stones';
 import type { BossState, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';
 import { bytes, player } from '../../../test/snapshot';
 import { SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
-import { BURSTS_MAX, SNAP_BOSS, SNAP_BURST, SNAP_HIM, SNAP_STRIKE, STRIKES_MAX } from './boss';
+import { duelBytes } from './chief';
+import {
+  bossBytes,
+  BURSTS_MAX,
+  SNAP_BOSS,
+  SNAP_BURST,
+  SNAP_HIM,
+  SNAP_STRIKE,
+  STRIKES_MAX,
+} from './boss';
 import { SNAP_ASSAULT } from './assault';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
@@ -53,6 +64,27 @@ describe('snapshot: the Dictator', () => {
       const back = decodeSnapshot(encodeSnapshot(frame({ boss, balls: [], doors: [0.5] })))!;
       expect(back.boss).toEqual(boss);
       expect(back.doors).toEqual([8 / 15]);
+    }
+  });
+
+  it('carries the guards’ chief while he fights alone, after all the rest, and refuses his bytes cut short', () => {
+    const p = { x: 1.25, y: 0, z: -3.5, t: 12 };
+    const chief: Duel = {
+      ...{ hp: 97, of: 128, act: SPECIAL.WHIRL, t: 33, low: true },
+      ...{ rings: [p, p], blades: [{ ...p, yaw: 0, back: true }] },
+    };
+    for (const boss of [
+      him({ wave: 3, left: 1, chief }),
+      him({ wave: 3, left: 1, chief: { ...chief, act: 0, t: 0, rings: [], blades: [] } }),
+      him({ wave: 3, chief, strikes: [{ x: 1, y: 2, z: 3, t: 4 }] }),
+    ]) {
+      const whole = encodeSnapshot(frame({ boss }));
+      expect(decodeSnapshot(whole)!.boss).toEqual(boss);
+      const cut = new Uint8Array(whole);
+      const at = AT + bossBytes(boss) - 1 - duelBytes(boss.chief);
+      expect(cut[at]).toBe(duelBytes(boss.chief));
+      cut[at]--;
+      expect(decodeSnapshot(cut.buffer)).toBeNull();
     }
   });
 

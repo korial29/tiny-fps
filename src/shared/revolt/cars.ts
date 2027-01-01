@@ -1,5 +1,6 @@
 // The cars left in the insurgent city's streets (docs/UPRISING.md): what stands where, and the boxes one
 // bumps into and climbs. How they look is client/revolt/cars/. Metres; a car's own frame has its nose to -z.
+import { ROADS, ROAD_LOW } from './data';
 import type { Box } from './data';
 
 export type Model = 'sedan' | 'hatch' | 'suv' | 'van' | 'bus';
@@ -69,8 +70,20 @@ export const CARS: Car[] = [
   { model: 'van', x: -11, z: 9.8, turn: 2, wear: 'smashed', paint: 4 },
 ];
 
+/** What a car stands on: the road when it is whole inside one, else the pavement it was driven onto. */
+export const groundOf = ({ model, x, z, turn, wear }: Car) => {
+  const { l, w, roof } = SHAPES[model];
+  const wide = wear === 'side' ? roof : w;
+  const [a, b] = turn % 2 ? [l / 2, wide / 2] : [wide / 2, l / 2];
+  return ROADS.some(([x0, x1, z0, z1]) => x - a >= x0 && x + a <= x1 && z - b >= z0 && z + b <= z1)
+    ? ROAD_LOW
+    : 0;
+};
+
 /** A car on its side is as high as it was wide. */
-export const boxesOf = ({ model, x, z, turn, wear }: Car): Box[] => {
+export const boxesOf = (car: Car): Box[] => {
+  const { model, x, z, turn, wear } = car;
+  const g = groundOf(car);
   const { l, w, hood, roof, z0, z1 } = SHAPES[model];
   /** A box of the car's own frame, in the city. */
   const at = (a0: number, a1: number, y0: number, y1: number, b0: number, b1: number): Box => {
@@ -79,15 +92,12 @@ export const boxesOf = ({ model, x, z, turn, wear }: Car): Box[] => {
       turn % 2
         ? [Math.min(-s * b0, -s * b1), Math.max(-s * b0, -s * b1), a0, a1]
         : [a0, a1, Math.min(s * b0, s * b1), Math.max(s * b0, s * b1)];
-    return [x + p0, x + p1, y0, y1, z + q0, z + q1];
+    return [x + p0, x + p1, g + y0, g + y1, z + q0, z + q1];
   };
   if (wear === 'side') {
     return [at(-roof / 2, roof / 2, 0, w, -l / 2, l / 2)];
   }
   return hood === roof
     ? [at(-w / 2, w / 2, 0, roof, -l / 2, l / 2)]
-    : [
-        at(-w / 2, w / 2, 0, hood, -l / 2, l / 2),
-        at(-w / 2, w / 2, hood, roof, z0, z1),
-      ];
+    : [at(-w / 2, w / 2, 0, hood, -l / 2, l / 2), at(-w / 2, w / 2, hood, roof, z0, z1)];
 };

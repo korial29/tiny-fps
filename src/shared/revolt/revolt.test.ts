@@ -14,6 +14,7 @@ import type { PlayerState } from '../types';
 import { REBELS_EACH, RELAYS } from '../uprising/data';
 import { setWeak } from '../weak';
 import { build, hidden } from '../world';
+import { ROAD_LOW } from './data';
 import type { Vec3 } from './data';
 import { REVOLT, REVOLT_KEY } from './level';
 import { AMMO, PACKS, PLACES, SOLDIERS } from './places';
@@ -125,7 +126,7 @@ describe('the insurgent city: the map', () => {
           s.step(KEY.FORWARD | KEY.SPRINT | (t % 14 < 5 ? KEY.JUMP : 0), yaw);
           const { x, y, z } = s.p;
           expect(
-            Math.abs(x) < 44 && z > -41 && z < 44 && y > -0.1,
+            Math.abs(x) < 44 && z > -41 && z < 44 && y > ROAD_LOW - 0.1,
             `${p} yaw ${k} tick ${t}: ${x}, ${y}, ${z}`,
           ).toBe(true);
         }

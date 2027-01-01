@@ -158,7 +158,7 @@ const { w1, w3, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
 
 /** Every brush of the city, in a fixed order. */
 export const BRUSHES: Brush[] = [
-  box(GROUND, SKIN.street),
+  ...all(GROUND, SKIN.street),
   ...all(FAR, SKIN.far).map(bound),
   ...all(GARRISON, SKIN.base).map(bound),
   ...all([w1, w3, sw1, sw2, ...FRONTS, ...shop(SHOP)], SKIN.west),

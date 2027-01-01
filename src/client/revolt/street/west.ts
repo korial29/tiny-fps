@@ -1,0 +1,198 @@
+// The shopping street dressed: every piece at its place, along the avenue, the south street and the garrison's
+// forecourt. `land` is drawn at every distance with its shadow; `bare` by the tile, near or far; `near` close by.
+import { ROADS, ROAD_LOW } from '../../../shared/revolt/data';
+import type { Site } from '../kit';
+import { pose } from '../kit';
+import { dice } from '../kit';
+import type { Rgb } from '../kit';
+import { LOW, SHOPFRONTS } from '../shops/data';
+import type { Front } from '../shops/data';
+import { frontOf } from '../shops/frame';
+import { bayOf } from '../shops/front';
+import { houses } from '../shops/house';
+import { blade } from '../shops/signs';
+import { cloth, glass, mannequin, papers, sacks, trolley, carton } from '../shops/stuff';
+import { through } from '../shops/through';
+import { bridges } from './bridges';
+import { BINS, HYDRANTS, POSTS, SACKS, SIGNALS, SIGNS, SKIPS, TREES } from './data';
+import { bin, cables, hydrant, post, sign, signal, skip, tree } from './furniture';
+import { garrison, lobby, monument } from './gate';
+import { barricades, graffiti, hung, stones } from './riot';
+
+/** The height of the ground at (x, z). */
+export const floorOf = (x: number, z: number) =>
+  ROADS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? ROAD_LOW : 0;
+
+export interface Places {
+  land: Site;
+  bare: (x: number, z: number) => Site;
+  near: (x: number, z: number) => Site;
+}
+
+const RED: Rgb = [0.38, 0.03, 0.03];
+const BLACK: Rgb = [0.02, 0.02, 0.022];
+const CREAM: Rgb = [0.44, 0.4, 0.32];
+const SPRAY: Rgb = [0.55, 0.05, 0.05];
+
+export function* west({ land, bare, near }: Places): Generator<undefined, void, undefined> {
+  houses(land);
+  yield;
+  through(land);
+  bridges(land);
+  yield;
+  garrison(land);
+  lobby(land);
+  monument(land);
+  yield;
+  barricades(land);
+  yield;
+  for (const [i, it] of SHOPFRONTS.entries()) {
+    for (const [j, b] of it.bays.entries()) {
+      const at = frontOf(it)([(b.a + b.b) / 2, 0, 0.4]);
+      bayOf(bare(at[0], at[2]), it, b, i * 17 + j * 5 + 3);
+      // The glass of its window over the pavement, and what was dropped on the way out.
+      if (b.state !== 'shut') {
+        const [p, q] = [frontOf(it)([b.a, 0, 0.12]), frontOf(it)([b.b, 0, 1.5])];
+        glass(near(at[0], at[2]), [p[0], p[2]], [q[0], q[2]], 46, i * 7 + j, 0);
+      }
+    }
+    yield;
+  }
+  // Blades over the pavements.
+  const front = (n: number): Front => SHOPFRONTS[n];
+  const blades: readonly (readonly [
+    number,
+    number,
+    number,
+    Front['bays'][number]['trade'],
+    boolean,
+    number?,
+  ])[] = [
+    [0, -17.6, 4.5, 'chemist', true],
+    [0, -6.7, 4.4, 'radio', true, 0.8],
+    [1, 8.1, 4.45, 'bar', true],
+    [1, 11.7, 4.45, 'noodles', true, 0.85],
+    [2, -15.2, 4, 'jewels', true, 0.7],
+    [3, 5.85, 3.9, 'grocer', true, 0.62],
+    [4, 18.5, 4.4, 'radio', false, 0.8],
+    [5, -8.4, 3.7, 'bakery', true, 0.45],
+    [6, -23, 4.4, 'bar', true, 0.8],
+    [7, 5.2, 3.7, 'noodles', true, 0.45],
+    [8, 22.8, 4.4, 'shoes', true, 0.8],
+  ];
+  for (const [n, a, y, trade, lit, big] of blades) {
+    const to = frontOf(front(n));
+    const [x, , z] = to([a, 0, 0.5]);
+    blade(bare(x, z), to, a, y, trade, lit, big);
+  }
+  yield;
+  for (const p of POSTS) {
+    post(land, p);
+  }
+  TREES.forEach((t, i) => tree(land, t, i));
+  for (const h of HYDRANTS) {
+    hydrant(bare(h[0], h[1]), h);
+  }
+  BINS.forEach((b, i) => bin(bare(b[0], b[1]), b, i));
+  for (const k of SKIPS) {
+    skip(bare(k[0], k[1]), k);
+  }
+  SACKS.forEach((k, i) => sacks(bare(k[0], k[1]), k, i + 5));
+  for (const k of SIGNALS) {
+    signal(bare(k[0], k[1]), k);
+  }
+  for (const k of SIGNS) {
+    sign(bare(k[0], k[1]), k);
+  }
+  cables(land);
+  yield;
+  // The revolt's drawings and its cloths.
+  const draw = (
+    n: number,
+    face: Front['face'],
+    a: number,
+    y: number,
+    r: number,
+    mark: Parameters<typeof graffiti>[2],
+    rgb = SPRAY,
+  ) => {
+    const to = frontOf({ box: LOW[n].box, face, bays: [] });
+    const [x, , z] = to([a, 0, 0.5]);
+    graffiti(bare(x, z), to, mark, a, y, r, rgb, n * 3 + a);
+  };
+  draw(1, [2, -1], -39.6, 1.7, 0.7, 'fist');
+  draw(0, [2, 1], -39.4, 1.7, 0.75, 'crown', CREAM);
+  draw(2, [2, -1], -18, 1.8, 0.85, 'fist');
+  draw(2, [2, 1], -21, 1.7, 0.7, 'eye', CREAM);
+  draw(4, [2, 1], -19, 1.9, 0.9, 'flame', [0.5, 0.2, 0.03]);
+  draw(3, [2, 1], -22, 1.8, 0.8, 'crown');
+  draw(5, [2, -1], -8, 1.8, 0.8, 'eye');
+  draw(7, [0, -1], 16.4, 1.9, 0.75, 'fist');
+  draw(5, [0, 1], 18.6, 1.8, 0.7, 'flame', CREAM);
+  const cloths: readonly (readonly [
+    number,
+    Front['face'],
+    number,
+    number,
+    number,
+    number,
+    Rgb,
+    Parameters<typeof graffiti>[2],
+  ])[] = [
+    [1, [0, 1], 15.1, 5, 1.9, 1.45, RED, 'fist'],
+    [4, [0, -1], -13.5, 4.5, 2, 1.1, BLACK, 'flame'],
+    [0, [0, 1], -17.6, 5, 0, 0, RED, 'eye'],
+    [5, [2, 1], -11.9, 3.85, 1.4, 1.5, RED, 'fist'],
+    [8, [2, 1], 19.1, 5, 1.7, 2.2, BLACK, 'crown'],
+  ];
+  cloths.forEach(([n, face, a, top, w, h, rgb, mark], i) => {
+    if (w) {
+      const to = frontOf({ box: LOW[n].box, face, bays: [] });
+      const [x, , z] = to([a, 0, 0.5]);
+      hung(bare(x, z), to, a, top, w, h, rgb, mark, i);
+    }
+  });
+  yield;
+  // On the ground: papers, stones, goods, a trolley, two figures out of a window.
+  const d = dice(910);
+  const patches: readonly (readonly [number, number, number, number])[] = [
+    [-37.6, -27, -19, -7],
+    [-37.6, -25.4, -7, 5],
+    [-37.6, -25.4, 5, 15],
+    [-37.6, -25.4, 15, 26],
+    [-25, -13, 20.5, 27],
+    [-13, 0, 20.5, 28],
+    [0, 14, 20.5, 28],
+    [-12, 0, 0, 13],
+    [0, 12, 0, 13],
+  ];
+  patches.forEach(([x0, x1, z0, z1], i) => {
+    const s = near((x0 + x1) / 2, (z0 + z1) / 2);
+    papers(s, [x0, z0], [x1, z1], 26, i + 31, floorOf);
+    stones(s, x0, x1, z0, z1, 26, i + 51, floorOf);
+  });
+  trolley(bare(-30.6, 6), pose([-30.3, ROAD_LOW, 5.5], 0.7));
+  const over = pose([-37.1, 0.28, -16.9], 0.5);
+  trolley(bare(-37.1, -16.9), ([x, y, z]) => over([y - 0.5, x, z]));
+  const plaster = { ...bare(-26, -3).of(0, 'hall') };
+  void plaster;
+  const site = bare(-26.1, -5.6);
+  const skinned = { out: site.out, tex: 0, w: 0 };
+  void skinned;
+  for (let i = 0; i < 9; i++) {
+    const [x, z] = [d(-26.8, -25.3), d(-6.5, 0.6)];
+    cloth(near(x, z), [x, 0, z], [d(0.06, 0.4), d(0.05, 0.2), d(0.05, 0.3)], d);
+  }
+  for (let i = 0; i < 7; i++) {
+    const [x, z] = [-37.3 + d(0, 1.2), d(-9, 14)];
+    carton(
+      near(x, z),
+      pose([x, 0, z], d(0, 6), d() > 0.7 ? 1.57 : 0),
+      d(0.16, 0.28),
+      d(0.2, 0.36),
+      d(0.16, 0.28),
+      d,
+    );
+  }
+  void mannequin;
+}

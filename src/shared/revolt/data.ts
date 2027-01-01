@@ -7,8 +7,21 @@ export type Box = [x0: number, x1: number, y0: number, y1: number, z0: number, z
 
 /** Feet under it have fallen out of the map. */
 export const KILL = -8;
-/** The streets' slab. */
-export const GROUND: Box = [-48, 48, -2, 0, -48, 48];
+/** The roads, [x0, x1, z0, z1], a kerb lower than the pavements, which lie at 0. */
+export const ROAD_LOW = -0.1;
+export const ROADS: readonly (readonly [number, number, number, number])[] = [
+  [-35.6, -27.4, -19.5, 25.1],
+  [-27.4, 28, 22, 25.1],
+];
+/** The streets' slab, and the pavements over it, round the roads. */
+export const GROUND: Box[] = [
+  [-48, 48, -2, ROAD_LOW, -48, 48],
+  [-48, 48, ROAD_LOW, 0, -48, -19.5],
+  [-48, -35.6, ROAD_LOW, 0, -19.5, 25.1],
+  [-27.4, 48, ROAD_LOW, 0, -19.5, 22],
+  [28, 48, ROAD_LOW, 0, 22, 25.1],
+  [-48, 48, ROAD_LOW, 0, 25.1, 48],
+];
 /** A slab's, a roof's and a wall's thickness. */
 export const SLAB = 0.3;
 export const T = 0.4;

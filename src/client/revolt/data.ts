@@ -1,9 +1,21 @@
 // The insurgent city's lights (client/revolt/), drawn only: what stands is in shared/revolt/data.ts.
 import type { LampAt } from '../fort/data';
-import type { Vec3 } from '../mesh';
 
 const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 
+/** The shopping street's lamps, whose lanterns are drawn with what holds them (street/). */
+export const HELD: LampAt[] = [
+  // West: the avenue's lamp posts (street/data.ts POSTS), the cinema's canopy, the shop, the relay's court.
+  { at: [-34.8, 5.3, -16.6], low: 0.3 },
+  { at: [-34.8, 5.3, 3.2], low: 0.3 },
+  { at: [-28.2, 5.3, -8.9], low: 0.3 },
+  { at: [-28.2, 5.3, 12.4], low: 0.3 },
+  { at: [-16.2, 5.3, 24.3], low: 0.3 },
+  { at: [-36.9, 3.5, -12.2], low: 0.3 },
+  { at: [-22.2, 3, -3], low: 0.5 },
+  { at: [-15, 3, -2.8], low: 0.5 },
+  { at: [-40.4, 4.6, 5.8], yaw: N },
+];
 /** The lamps: along the streets to each relay, one over each; the rebels' dens and the back lanes stay dark. */
 export const LAMPS: LampAt[] = [
   // The garrison's gate, outside and in.
@@ -16,12 +28,6 @@ export const LAMPS: LampAt[] = [
   { at: [12, 4.6, -3], yaw: W },
   { at: [-4.5, 4.6, -6], yaw: S },
   { at: [4.5, 4.6, -6], yaw: S },
-  // West: the lane, the stairs, the court.
-  { at: [-25, 4.8, -2], yaw: W },
-  { at: [-28, 5, 9], yaw: E },
-  { at: [-36, 5.6, 7], yaw: N },
-  { at: [-35, 5.6, -5], yaw: S },
-  { at: [-26, 4.6, -19.5], yaw: S },
   // North: the market's street, its aisles and its nave.
   { at: [-10, 7.2, -20], yaw: N },
   { at: [7, 5.4, -20], yaw: N },
@@ -43,5 +49,5 @@ export const LAMPS: LampAt[] = [
   { at: [24, 5, -19.5], yaw: S },
 ];
 
-/** A lit window on the houses round the city: its size, one in `of` lit, the metres between two and its light. */
-export const WINDOW = { w: 0.9, h: 1.3, every: 3, of: 4, rgb: [0.9, 0.55, 0.2] as Vec3 };
+/** The dressing's tiles (render/detail/steps.ts): metres a tile spans, whole within `reach` of the eye, its bodies alone past it. */
+export const STEPS = { tile: 12, reach: 34, end: 60 };

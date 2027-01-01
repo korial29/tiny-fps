@@ -10,7 +10,7 @@ import { BANDS, FLAMES, GAP, LEAN, SLICES, SMOKE } from './data';
 export { FIRES };
 
 /** A ball of radii `rx`, `ry` round `c`, as SMOKE: `at` gives c.x from a vertex's height, `id` is c.y, `w` c.w. */
-const ball = (
+export const ball = (
   o: number[],
   [cx, cy, cz]: number[],
   rx: number,

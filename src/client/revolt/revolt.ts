@@ -1,52 +1,118 @@
-// The insurgent city's scenery (shared/revolt/, docs/UPRISING.md), loaded with its own chunk: its brushes
-// bevelled, its street lamps and a few lit windows round it. First playable
-// version: plain volumes, no dressing. The masts are the relays' (uprising/relays.ts).
-import { FAR } from '../../shared/revolt/data';
+// The insurgent city's scenery (shared/revolt/, docs/UPRISING.md), loaded with its own chunk: Highline's city
+// seen from its streets, after hours of riot. What a body meets is the brushes'; those drawn here in full
+// (drawn.ts) are left out of the plain ones. In Highline's own surfaces (Decor.city), a step at a time.
+import { CARS } from '../../shared/revolt/cars';
 import type { WorldDef } from '../../shared/world';
 import { build } from '../../shared/world';
-import { bulbOf, createLamps } from '../fort/lamps';
 import { BULB } from '../fort/data';
-import { chance } from '../fort/stuff';
+import { bulbOf, createLamps } from '../fort/lamps';
 import { bevel } from '../highline/bevel';
-import { TEX } from '../../shared/types';
+import { surface, surfacing } from '../highline/surface';
+import {
+  CITY_HEAD,
+  CITY_NORMAL,
+  CITY_PIXEL,
+  CITY_RELIEF,
+  CITY_SPEC,
+} from '../highline/surface/glsl';
+import { upload } from '../highline/surface/upload';
+import { createDetail, layDetail } from '../render/detail/detail';
+import { flatSource } from '../render/detail/flat';
+import { createSteps, laySteps } from '../render/detail/steps';
 import { palette } from '../render/level';
-import type { Decor } from '../render/scene';
-import { lampBox, rod } from '../yard/kit';
-import { LAMPS, WINDOW } from './data';
+import type { City, Decor } from '../render/scene';
+import { TEX } from '../../shared/types';
+import { block } from '../shape/rounded';
+import { rod } from '../yard/kit';
+import { car } from './cars/car';
+import { HELD, LAMPS, STEPS } from './data';
+import { plain } from './drawn';
+import { fires } from './fire';
+import { LIGHT, paint, siteOf } from './kit';
+import { REVOLT_SHADER } from './shader';
+import { ground } from './street/ground';
+import { west } from './street/west';
+import { overhead } from './towers/overhead';
+import { LEADER, TOWERS } from './towers/data';
+import { tower } from './towers/tower';
 
-/** Lit windows on the faces of the far houses that look on the city. */
-const windows = (out: number[]) => {
-  const { w, h, every, of, rgb } = WINDOW;
-  for (const [x0, x1, , top, z0, z1] of FAR) {
-    for (let y = 3.2; y + h < top - 0.5; y += 2.6) {
-      for (let x = x0 + 1.5; x + w < x1; x += every) {
-        for (const z of [z0, z1]) {
-          if (Math.abs(z) < 47 && Math.floor(chance(x, z, y) * of) === 0) {
-            lampBox(out, [x, y, z - 0.03], [x + w, y + h, z + 0.03], rgb);
-          }
-        }
-      }
-      for (let z = z0 + 1.5; z + w < z1; z += every) {
-        for (const x of [x0, x1]) {
-          if (Math.abs(x) < 47 && Math.floor(chance(x, z, y) * of) === 0) {
-            lampBox(out, [x - 0.03, y, z], [x + 0.03, y + h, z + w], rgb);
-          }
-        }
-      }
-    }
-  }
+/** Highline's surfaces, without its city: its towers, its street and its trees are drawn here. */
+const city: City = {
+  town: () => ({ base: [], detail: undefined }),
+  drawn: world => world,
+  street: () => [],
+  trees: () => [],
+  crests: [],
+  surfacing,
+  flat: flatSource,
+  lay: layDetail,
+  detail: createDetail,
+  upload,
+  glsl: {
+    head: CITY_HEAD,
+    pixel: CITY_PIXEL,
+    relief: CITY_RELIEF,
+    normal: CITY_NORMAL,
+    spec: CITY_SPEC,
+  },
 };
 
-export default (def: WorldDef): Decor => {
+export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
-  const land = bevel(world, palette(world));
+  const pal = palette(world);
+  const land = surface(
+    bevel({ ...world, def: { ...def, brushes: plain(def.brushes) } }, pal),
+    true,
+  );
+  const at = siteOf(land, pal);
   for (const l of LAMPS) {
     const [x, y, z] = bulbOf(l);
     if (l.low) {
-      rod({ out: land, tex: TEX.STEEL, w: 0.4 }, [x, y, z], l.at, 0.02);
+      rod(at.of(TEX.STEEL, 'far', 0.4), [x, y, z], l.at, 0.02);
     }
-    lampBox(land, [x - 0.14, y - 0.08, z - 0.14], [x + 0.14, y + 0.08, z + 0.14], BULB);
+    block(
+      paint(land, BULB, LIGHT),
+      [x - 0.15, y - 0.08, z - 0.15],
+      [x + 0.15, y + 0.08, z + 0.15],
+      0.1,
+    );
   }
-  windows(land);
-  return { land, sky: [], lamps: createLamps(LAMPS) };
-};
+  yield;
+  ground(at);
+  yield;
+  for (const [i, t] of TOWERS.entries()) {
+    tower(at, t, i * 31 + 7);
+    yield;
+  }
+  tower(at, LEADER, 999, 8);
+  overhead(at);
+  yield;
+  const steps = createSteps(STEPS.tile);
+  yield* west({
+    land: at,
+    bare: (x, z) => siteOf(steps.at(x, z).bare, pal),
+    near: (x, z) => siteOf(steps.at(x, z).near, pal),
+  });
+  // By the tile: whole near the eye, its body alone from afar.
+  for (const [i, c] of CARS.entries()) {
+    const t = steps.at(c.x, c.z);
+    car(t.near, c, i + 1);
+    const far: number[] = [];
+    car(far, c, i + 1, true);
+    for (const v of [t.far, t.rough]) {
+      for (const n of far) {
+        v.push(n);
+      }
+    }
+    yield;
+  }
+  return {
+    land,
+    sky: [],
+    lamps: createLamps([...HELD, ...LAMPS]),
+    dressing: laySteps(steps, STEPS),
+    smoke: fires(),
+    city,
+    shader: REVOLT_SHADER,
+  };
+}

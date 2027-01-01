@@ -20,7 +20,7 @@ export interface Gap {
 /** Clockwise from the garrison: west, north, east, and back over the bridge. */
 export const LOOP: Gap[] = [
   { name: 'south-west houses', a: [-13.8, 4, 18.5], b: [-17.2, 5.2, 18.5] },
-  { name: 'the broken footbridge', a: [-29.8, 5, 16.1], b: [-33.4, 5, 16.1] },
+  { name: 'the broken footbridge', a: [-29.8, 5, 16.1], b: [-33.4, 5, 16.1], calm: true },
   { name: 'onto the bus', a: [-38.2, 5.4, 8.85], b: [-36.8, 3.2, 8.85], run: 1.2, calm: true },
   { name: 'off the bus', a: [-27.1, 3.2, 8.85], b: [-24.8, 4.2, 8.85] },
   { name: 'over the square’s lane', a: [-21, 4.2, 4.2], b: [-21, 5.2, 0.8] },
@@ -63,9 +63,9 @@ export const HOPS: Record<string, Hop[]> = {
     { from: [-10.6, 2.6, 9], at: [-11.6, 9], to: [-13.8, 4.2, 9] },
   ],
   marquee: [
-    { from: [-32.4, 0, -6.8], at: [-33.5, -6.8], to: [-34.6, 1.44, -6.8] },
-    { from: [-34.6, 1.44, -7.2], at: [-34.6, -8.1], to: [-34.6, 2.6, -12.4] },
-    { from: [-34.2, 2.6, -12.8], at: [-35.3, -12.8], to: [-37, 4.1, -12.8] },
+    { from: [-32.4, -0.1, -6.8], at: [-33.5, -6.8], to: [-34.6, 1.34, -6.8] },
+    { from: [-34.6, 1.34, -7.2], at: [-34.6, -8.1], to: [-34.6, 2.5, -12.4] },
+    { from: [-34.2, 2.5, -12.8], at: [-35.3, -12.8], to: [-37, 4.1, -12.8] },
     { from: [-36.6, 4.1, -12.8], at: [-37.6, -12.8], to: [-39.4, 5.4, -12.8] },
   ],
   nave: [

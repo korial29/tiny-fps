@@ -43,5 +43,14 @@ export default {
     relayMastOpen: { ...free([-22, 6.1, 5.5], [-37, 10.5, 1], 68), weak: { open: [0] } },
     lane: free([-26.4, 1.6, 15], [-26.6, 2.6, -10]),
     forecourt: free([0, 1.6, 27], [-9, 3, 18]),
+    // The shopping street (the user, 2027-01-01): along it both ways at a man's height, from a roof, a shop's
+    // front and a wreck close, and straight up between the towers, to set beside Highline's `wide`.
+    avenue: free([-31, 1.5, 24], [-32.5, 4, -6], 80),
+    shops: free([-29.5, 1.5, -18.2], [-36, 3, 6], 80),
+    shopRoof: free([-24, 6.8, 6], [-35, 4, 13], 85),
+    detail: free([-30.8, 1.5, -5.6], [-36.6, 1.5, -10.4], 70),
+    wreck: free([-31.2, 1.5, -10.6], [-28.2, 0.5, -14.6], 62),
+    upward: free([-31.5, 1.6, 21], [-29, 22, -14], 95),
+    cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
   },
 };

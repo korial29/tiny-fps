@@ -13,7 +13,6 @@ import {
   HOUSES,
   MARQUEE,
   SHOP,
-  STATUE,
   TANKS,
 } from '../../shared/revolt/data';
 import type { Box } from '../../shared/revolt/data';
@@ -31,7 +30,6 @@ const OWN = new Set(
     ...FOOTBRIDGE,
     ...FITTINGS,
     ...GARRISON,
-    ...STATUE,
     ...BARRICADES,
     ...TANKS,
     BRIDGE,

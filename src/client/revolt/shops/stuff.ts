@@ -8,7 +8,12 @@ import { CHROME, LACQUER, dice, paint, pose, within } from '../kit';
 import type { Dice, Rgb, Site, To } from '../kit';
 
 /** A limb or a trunk: round sections along a path, each its two half widths. */
-const limb = (k: Ink, path: readonly Vec3[], r: readonly (readonly [number, number])[], n = 9) =>
+export const limb = (
+  k: Ink,
+  path: readonly Vec3[],
+  r: readonly (readonly [number, number])[],
+  n = 9,
+) =>
   sheet(k, path.length - 1, n, (i, j) => {
     const a = (2 * Math.PI * j) / n;
     const [x, y, z] = path[i];

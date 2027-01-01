@@ -258,22 +258,18 @@ const net = (s: Site) => {
   const inks = hues.map(c => paint(s.out, c));
   const none: Ink = { ...inks[0], out: [] };
   const pick = Array.from({ length: n * m }, () => d());
-  for (const flip of [true, false]) {
-    sheet(
-      (i, j) => {
-        const q = pick[i * m + j];
-        return q < 0.24 ? none : inks[Math.floor(q * 2.99)];
-      },
-      n,
-      m,
-      (i, j) => {
-        const p = at(i / n, j / m);
-        const r = 0.05 * Math.sin(i * 2.1 + j * 3.3);
-        return [p[0], p[1] + r, p[2]];
-      },
-      { flip },
-    );
-  }
+  drape(
+    (i, j) => {
+      const q = pick[i * m + j];
+      return q < 0.24 ? none : inks[Math.floor(q * 2.99)];
+    },
+    n,
+    m,
+    (u, v) => {
+      const p = at(u, v);
+      return [p[0], p[1] + 0.05 * Math.sin(u * n * 2.1 + v * m * 3.3), p[2]];
+    },
+  );
   const pole = paint(s.out, worn([0.16, 0.12, 0.07], 9));
   for (const u of [0.02, 0.98]) {
     const p = at(u, 1);

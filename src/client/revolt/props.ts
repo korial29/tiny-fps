@@ -1,6 +1,7 @@
 // What is stacked about the insurgent city's quarters: crates, drums, tables, floodlights, generators, tarpaulins,
 // coils of cable. Each in its own frame, its foot at 0, turned edges and no bare box.
 import type { Vec3 } from '../mesh';
+import { cross, sub } from '../mesh';
 import { block, lid, ring, roundBox, swept, tube } from '../shape/rounded';
 import { sheet } from '../shape/sheet';
 import { facet, rod, slab } from '../yard/kit';
@@ -168,10 +169,32 @@ export const cable = (s: Site, a: Vec3, b: Vec3, seed: number, coil = true, r = 
   }
 };
 
+/** How thick a cloth is: nothing is culled by its facing, so its two sides stand apart. */
+const THICK = 0.005;
 /** A cloth of any shape over a grid, seen from both sides: `p(u, v)`, both 0 to 1. */
-export const drape = (k: Ink, n: number, m: number, p: (u: number, v: number) => Vec3) => {
+export const drape = (
+  k: Ink | ((i: number, j: number) => Ink),
+  n: number,
+  m: number,
+  p: (u: number, v: number) => Vec3,
+) => {
+  const e = 0.01;
   for (const flip of [true, false]) {
-    sheet(k, n, m, (i, j) => p(i / n, j / m), { flip });
+    sheet(
+      k,
+      n,
+      m,
+      (i, j) => {
+        const [u, v] = [i / n, j / m];
+        const at = p(u, v);
+        const a = sub(p(Math.min(1, u + e), v), p(Math.max(0, u - e), v));
+        const b = sub(p(u, Math.min(1, v + e)), p(u, Math.max(0, v - e)));
+        const q = flip ? cross(b, a) : cross(a, b);
+        const l = Math.hypot(...q) || 1;
+        return [0, 1, 2].map(x => at[x] + (q[x] / l) * THICK) as Vec3;
+      },
+      { flip },
+    );
   }
 };
 

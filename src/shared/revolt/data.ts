@@ -376,11 +376,52 @@ export const BARRICADES: Box[] = [
   [25, 31, 0, 1.2, -1, 0.2],
 ];
 
-/** The statue that hides the hall's gate from the south street. */
-export const STATUE: Box[] = [
-  [-1.6, 1.6, 0, 1.2, 3, 6.2],
-  [-0.5, 0.5, 1.2, 5, 4.1, 5.1],
+/** A round piece as it stops a body: strips across it, each as long as it is there. */
+export const disc = (x: number, z: number, r: number, y0: number, y1: number, n = 6): Box[] =>
+  Array.from({ length: n }, (_, i): Box => {
+    const [a, b] = [-r + (2 * r * i) / n, -r + (2 * r * (i + 1)) / n];
+    const h = Math.sqrt(r * r - ((a + b) / 2) ** 2);
+    return [x - h, x + h, y0, y1, z + a, z + b];
+  });
+/**
+ * The square's monument: a round basin one steps into, a drum in its middle that hides the hall's gate from the
+ * south street, and the statue the revolt pulled off it, lying in two pieces.
+ */
+export const BASIN = { x: 0, z: 4.6, r: 3, top: 0.5 };
+export const PLINTH = { r: 1.5, top: 3 };
+export const FALLEN: Box[] = [
+  [4, 7.6, 0, 0.8, 2.9, 4.1],
+  [-4.55, -3.85, 0, 0.3, 1.65, 2.35],
 ];
+/** The square's round planters: x, z, and their size. */
+export const PLANTERS = [
+  [-7.4, 11.2],
+  [10, 6.2],
+] as const;
+export const PLANTER = { r: 0.95, top: 0.62 };
+/** By the tower's side and the house's: a crate, a drum. */
+export const PICKETS: Box[] = [
+  [-9.84, -9, 0, 0.62, -7.8, -7.1],
+  [11.4, 12, 0, 0.9, -5.2, -4.6],
+];
+export const PLAZA: Box[] = [
+  ...PICKETS,
+  ...disc(BASIN.x, BASIN.z, BASIN.r, 0, BASIN.top, 8),
+  ...disc(BASIN.x, BASIN.z, PLINTH.r, BASIN.top, PLINTH.top, 4),
+  ...FALLEN,
+  ...PLANTERS.flatMap(([x, z]) => disc(x, z, PLANTER.r, 0, PLANTER.top, 4)),
+];
+
+/** The leader's hall inside: its columns (x, z, radius), its desk, what his people dragged in. */
+export const COLUMNS = [-16.4, -12.9, -9.4].flatMap(z => [-5.3, 5.3].map(x => [x, z] as const));
+export const COLUMN = 0.42;
+export const LOBBY = {
+  desk: [-2.7, 2.7, 0, 1.1, -18.2, -17.2],
+  cots: [-8.2, -6.7, 0, 0.5, -19.2, -15],
+  crates: [6.9, 8.2, 0, 1.3, -18, -15.4],
+  chandelier: [2.1, 3.9, 0, 0.9, -11.9, -10.1],
+  sofa: [-8.2, -7.1, 0, 0.9, -11.2, -8.8],
+} satisfies Record<string, Box>;
 
 /**
  * The three relays: the box broken by blows, the mast that stands behind it and the height of its light. Each is

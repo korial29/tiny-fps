@@ -13,6 +13,9 @@ export const POSTS: readonly (readonly [number, number, number, boolean])[] = [
   [-28.6, 25.6, 0, true],
   [-17.2, 25.5, 0, true],
   [9.2, 25.65, 0, true],
+  // The square's, each side of the basin.
+  [-6.3, 8.1, -Math.PI / 2, true],
+  [3.9, 1.3, -Math.PI / 2, true],
 ];
 /** Bare trees in their grates: x, z, height. */
 export const TREES: readonly (readonly [number, number, number])[] = [

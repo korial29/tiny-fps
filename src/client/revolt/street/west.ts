@@ -1,6 +1,6 @@
 // The shopping street dressed: every piece at its place, along the avenue, the south street and the garrison's
 // forecourt. `land` is drawn at every distance with its shadow; `bare` by the tile, near or far; `near` close by.
-import { ROADS, ROAD_LOW } from '../../../shared/revolt/data';
+import { BASIN, HALL, ROADS, ROAD_LOW } from '../../../shared/revolt/data';
 import type { Site } from '../kit';
 import { LACQUER, dice, paint, pose } from '../kit';
 import type { Rgb, To } from '../kit';
@@ -17,7 +17,9 @@ import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../sh
 import { SACKS } from './data';
 import { bin, cables, hydrant, post, skip, tree } from './furniture';
 import { camp } from './camp';
-import { garrison, lobby, monument } from './gate';
+import { garrison, lobby } from './gate';
+import { hall } from './hall';
+import { plaza } from './plaza';
 import { graffiti, hung } from './marks';
 import { barricades, stones } from './riot';
 import { sign, signal } from './signs';
@@ -58,7 +60,11 @@ export function* west({
     camp(on(0, 36));
   }
   lobby(land);
-  monument(land);
+  yield;
+  for (const on of [near, far]) {
+    plaza(on(BASIN.x, BASIN.z));
+    hall(on(0, (HALL.z0 + HALL.z1) / 2));
+  }
   yield;
   barricades(near, far, cast);
   yield;

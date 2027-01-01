@@ -25,9 +25,18 @@ export const HELD: LampAt[] = [
   { at: [9.2, 5.3, 24.5], low: 0.3, ...STREET },
   { at: [-35.4, 5.3, -6.5], low: 0.3, ...STREET },
   { at: [-28.6, 5.3, 24.4], low: 0.3, ...STREET },
+  // The square's two.
+  { at: [-5.2, 5.3, 8.1], low: 0.3, ...STREET },
+  { at: [5, 5.3, 1.3], low: 0.3, ...STREET },
   { at: [-36.9, 3.5, -12.2], low: 0.3 },
   { at: [-22.2, 3, -3], low: 0.5 },
   { at: [-15, 3, -2.8], low: 0.5 },
+  // The leader's hall: its torchères and the lamp on its desk.
+  { at: [-4.2, 2.9, -12.9], low: 0.3, range: 8, color: [1.5, 0.98, 0.45] },
+  { at: [4.2, 2.9, -9.4], low: 0.3, range: 8, color: [1.5, 0.98, 0.45] },
+  { at: [-4.2, 2.9, -16.4], low: 0.3, range: 7.5, color: [1.5, 0.98, 0.45] },
+  { at: [4.2, 2.9, -12.9], low: 0.3, range: 8, color: [1.5, 0.98, 0.45] },
+  { at: [1, 2.3, -16.9], low: 0.3, range: 6, color: [0.5, 1, 0.6] },
   { at: [-40.4, 4.6, 5.8], yaw: N },
 ];
 /** The lamps: along the streets to each relay, one over each; the rebels' dens and the back lanes stay dark. */
@@ -41,7 +50,7 @@ export const LAMPS: LampAt[] = [
   { at: [1.5, 4.2, 43.8], yaw: N },
   // The south street's corners and the square.
   { at: [-5, 3.6, 20], yaw: S },
-  { at: [8, 3.6, 13.5], yaw: N },
+  { at: [11.6, 3.6, 13.5], yaw: N },
   { at: [-12, 4.6, -3], yaw: E },
   { at: [12, 4.6, -3], yaw: W },
   { at: [-4.5, 4.6, -6], yaw: S },

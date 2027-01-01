@@ -1,12 +1,11 @@
 // The garrison's wall and its gate, and the foot of the leader's tower: what the south street lies between.
-import { GARRISON, GATE, HALL, STATUE } from '../../../shared/revolt/data';
+import { GARRISON, GATE, HALL } from '../../../shared/revolt/data';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
 import { arc, block, lid, ring, roundBox, swept, tube } from '../../shape/rounded';
 import type { Rim } from '../../shape/rounded';
-import { sheet } from '../../shape/sheet';
-import { facet, rod, slab } from '../../yard/kit';
-import { CHROME, LACQUER, LIGHT, dice, paint } from '../kit';
+import { facet, rod } from '../../yard/kit';
+import { CHROME, LIGHT, dice, paint } from '../kit';
 import type { Site } from '../kit';
 
 /** Coils of razor wire along a wall's head. */
@@ -278,62 +277,4 @@ export const lobby = (s: Site) => {
     [0.06, 4.67],
     [0.035, 4.69],
   ]);
-};
-
-/** The square's monument: a runner's wings folded, on a drum in a round basin's steps; its box is the plinth's. */
-export const monument = (s: Site) => {
-  const [[x0, x1, , y1, z0, z1]] = STATUE;
-  const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
-  const stone = s.of(ARCH.PODIUM, 'hall', 1.1);
-  const plan = roundBox(x0, x1, z0, z1, 0.9, 6);
-  swept(
-    stone,
-    plan,
-    [
-      [0, 0],
-      [0, 0.18],
-      [-0.1, 0.24],
-      [-0.14, 0.9],
-      [-0.02, 1],
-      [0, 1.08],
-      [-0.04, 1.18],
-      [-0.12, y1],
-    ],
-    true,
-  );
-  const bronze = paint(s.out, ([, y]) => [0.12 - 0.012 * y, 0.15, 0.11 + 0.01 * y], LACQUER);
-  // Three blades of bronze turning round each other as they rise.
-  for (let i = 0; i < 3; i++) {
-    for (const flip of [true, false]) {
-      sheet(
-        bronze,
-        16,
-        3,
-        (a, b) => {
-          const t = a / 16;
-          const turn = (i * 2 * Math.PI) / 3 + t * 2.1;
-          const r = 0.08 + 0.42 * Math.sin(Math.PI * (0.12 + 0.88 * t)) * (b / 3);
-          return [x + r * Math.cos(turn), y1 + 3.8 * t, z + r * Math.sin(turn)];
-        },
-        { flip },
-      );
-    }
-  }
-  swept(
-    bronze,
-    ring(x, z, 0.1, 10),
-    [
-      [0.16, y1],
-      [0.1, y1 + 0.16],
-      [0, y1 + 0.4],
-      [-0.04, y1 + 3.7],
-    ],
-    true,
-  );
-  slab(
-    paint(s.out, [0.3, 0.2, 0.07], CHROME),
-    [x - 0.5, 0.45, z1 - 0.13],
-    [x + 0.5, 0.8, z1 - 0.06],
-    0.02,
-  );
 };

@@ -6,6 +6,10 @@ import {
   BARRICADES,
   BRIDGE,
   CAMP,
+  COLUMN,
+  COLUMNS,
+  LOBBY,
+  PLAZA,
   CANOPY,
   CRANE,
   CRATES,
@@ -29,7 +33,6 @@ import {
   SITE_POSTS,
   SLABS,
   STALLS,
-  STATUE,
   T,
   TANKS,
 } from './data';
@@ -158,6 +161,16 @@ const ghosts = (b: Brush): Brush => ({ ...b, ghost: true });
 
 const { w1, w3, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
 
+/** The hall's round columns, to its ceiling. */
+const PILLARS = COLUMNS.map(([a, b]): Box => [
+  a - COLUMN,
+  a + COLUMN,
+  0,
+  ceil,
+  b - COLUMN,
+  b + COLUMN,
+]);
+
 /** Every brush of the city, in a fixed order. */
 export const BRUSHES: Brush[] = [
   ...all(GROUND, SKIN.street),
@@ -182,8 +195,17 @@ export const BRUSHES: Brush[] = [
   box(BRIDGE, SKIN.plank),
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
-  ...all([...CARS.flatMap(boxesOf), ...PROPS, ...Object.values(CAMP)], SKIN.scrap).map(ghosts),
-  ...all(STATUE, SKIN.hall),
+  ...all(
+    [
+      ...CARS.flatMap(boxesOf),
+      ...PROPS,
+      ...Object.values(CAMP),
+      ...PLAZA,
+      ...Object.values(LOBBY),
+      ...PILLARS,
+    ],
+    SKIN.scrap,
+  ).map(ghosts),
   // Drawn with their relays (client/uprising/relays.ts), whose lights go out.
   ...all(
     RELAYS.map(r => r.mast),

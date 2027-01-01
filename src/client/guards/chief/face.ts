@@ -1,7 +1,7 @@
 // The chief's bare face (data/chief.ts) over the marine's: his colours and traits, then what no other face has, laid just off
 // its skin and moved by its expressions as it is (face/features.ts shift()): the scar, the dead eye behind still lids, the lines of
 // his age, his white brows. Far, where the skin has no expressions, flat marks for the same.
-import { TRAITS, KIND, iris, lid, shift, white, socket } from '../../face/features';
+import { TRAITS, KIND, iris, lid, lipLine, shift, white, socket } from '../../face/features';
 import { clamp } from '../../../shared/maths/clamp';
 import { HAIR_ROOT, HAIR_SPAN, STRIDE, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -12,6 +12,8 @@ import { quad } from '../../shape/emit';
 import { blend } from '../../shape/vec';
 import { REGION, browAt, onHead, palette, section } from '../../skin/head';
 import * as region from '../../skin/head';
+import { JAW_TURN } from '../../skin/data/lips';
+import { onJaw } from '../../skin/lips';
 import { room } from '../../verts';
 import type { Out } from '../../verts';
 import { BROWS, DEAD, HEAD, LINES, SCAR, TRAIT } from '../data/chief';
@@ -72,8 +74,11 @@ const spot = (p: Vec3, n: Vec3, rgb: number[], kind: number, layer = -1, from = 
   }
   const d: number[][] = [];
   if (kind === KIND.HEAD) {
+    // The feet of the lines round his mouth go down with the jaw, as the skin there does (skin/shape/head.ts).
+    const ax = Math.abs(p[0]);
+    const uv = [JAW_TURN * onJaw(ax, p[1] - lipLine(ax)), 0, 0];
     for (let ch = from; ch < TRAITS; ch++) {
-      const by = shift(ch, p, kind, [0, 0, 0], n, surf);
+      const by = shift(ch, p, kind, uv, n, surf);
       if (by && Math.hypot(...by) > 2e-5) {
         d.push([ch, ...by]);
       }

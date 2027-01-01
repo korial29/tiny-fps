@@ -1,3 +1,4 @@
+import { JAW_TURN } from '../data/lips';
 import { lipRow, onJaw } from '../lips';
 import { KIND, EYE as EYE_AT, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
 import {
@@ -144,7 +145,7 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         // much hair is on it.
         uvs[h] = [
           fine
-            ? 0.22 *
+            ? JAW_TURN *
               // The skin under the chin goes down with it, to nothing down the throat.
               Math.max(w, clamp((y - NECK_Y - 0.008) / 0.02) * clamp(1.4 - aq)) *
               onJaw(ax, y - lipLine(ax))

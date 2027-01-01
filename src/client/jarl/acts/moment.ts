@@ -21,6 +21,8 @@ export interface Moment extends Clock {
   back: boolean;
   /** RISE out of an execution: thrown down first. */
   felled: boolean;
+  /** In a xeno's claws, stunned: thrown off it by the bite, his RISE is an executed one's. */
+  bitten: boolean;
   /** Seconds since his feet are on the floor again, out of a leap; 0 in the air. */
   down: number;
   /** How far his axe is from him, metres, on its way back; Infinity else. */

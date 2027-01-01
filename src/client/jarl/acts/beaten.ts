@@ -252,13 +252,24 @@ export const rise: Scene = m => {
   const legs = (s: Stance, l: Partial<Stance>): Stance => ({ ...s, ...l });
   const on = { legL: KNELT.legL, legR: KNELT.legR };
   const low = legs(GATHERED, on);
-  low.hips = [0.02, 0.72, 0.12];
+  // Back of his killer's face, who has his own eyes again by then (glory/boss/).
+  low.hips = m.felled ? [0.02, 0.7, 0.3] : [0.02, 0.72, 0.12];
+  if (m.felled) {
+    low.pelvis = [0.02, 0, 0];
+    low.spine = [0.06, 0, 0];
+    low.chest = [0.1, 0, 0];
+    // The axe stays low at his right, a fist on his thigh, till both go up: its head over his killer, not through him.
+    low.armR = [0.56, 0.52, -0.1, 0, 0.979, -0.017, 1.634, 0, 0, 0, 0.639, -0.04, -0.793];
+    low.armL = [-0.36, 0.72, -0.22, 0, -1, 0.1, 0.5, 0, 0.3, -0.5, 0.691, 0.219, -0.512];
+    low.axe = [1, 1, -0.22, -0.1, 0.1, 0.3, -0.5, 0.5];
+  }
+  const up = m.felled ? { ...HEAVED, hips: [-0.06, 1.267, 0.3] } : HEAVED;
   let b = course(
     [
       [0, m.felled ? FELLED : SUNK],
       [R.gathered, low],
-      [R.heaved, HEAVED],
-      [R.heaved + 0.06, HEAVED],
+      [R.heaved, up],
+      [R.heaved + 0.06, up],
       [R.snapped, SNAPPED],
       [R.torn, TORN],
       [R.clutched, CLUTCHING],
@@ -279,20 +290,21 @@ export const rise: Scene = m => {
   if (own < R.wide) {
     // His fists still where the haft was as it breaks, not on it: its two halves are in them.
     const both = 1 - eased(at, [R.snapped, R.torn]);
-    b.grip = [both * eased(at, [0.08, R.gathered - 0.04]), 0.66, 0];
+    b.grip = [both * eased(at, m.felled ? [0.46, 0.7] : [0.08, R.gathered - 0.04]), 0.66, 0];
   } else {
     b.grip = [0, 0.66, 0];
   }
   b.axe = b.axe.slice();
   b.axe[0] = 1 - eased(at, [R.torn, R.torn + 0.16]);
   // Its head comes round ahead of him, off the floor and across.
-  b.axe[3] += 0.1 * bump(at, 0, R.gathered);
-  b.axe[2] += 1.5 * bump(at, 0, R.gathered);
+  const round = m.felled ? 0 : bump(at, 0, R.gathered);
+  b.axe[3] += 0.1 * round;
+  b.axe[2] += 1.5 * round;
   b.hips = b.hips.slice();
   b.hips[1] += 0.12 * bump(at, 0, R.gathered);
   b.pelvis = [b.pelvis[0] - 0.28 * bump(at, 0, R.gathered), ...b.pelvis.slice(1)];
   b.armR = b.armR.slice();
-  b.armR[1] += 0.18 * bump(at, 0, R.gathered);
+  b.armR[1] += 0.18 * round;
   b.axe[7] = 1 - eased(at, [0.05, R.gathered]);
   if (m.felled && own < R.floored) {
     const v = own / R.floored;
@@ -302,6 +314,21 @@ export const rise: Scene = m => {
     b = plus(b, {
       chest: [0.12 * knock(own, 0.13, 0.3), 0, 0],
       hips: [0, 0.02 * knock(own, 0.14, 0.3), 0],
+      // He heaves at the haft too soon, and it drops back.
+      armR: [0.05, 0.55, 0.05, 0, 0, -1.6, 0, 0, 0, 0, 0, 0, 0].map(v => v * bump(own, 0.12, 0.4)),
+      // His left foot, flung up behind him by the blow, scrapes back under him.
+      legL: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.4 * bump(own, 0.02, 0.22) - 0.55 * bump(own, 0.16, 0.44),
+        0,
+        0.3 * bump(own, 0.1, 0.42),
+        0,
+      ],
     });
   }
   const crack = knock(at, R.snapped, 0.3, 3.4);

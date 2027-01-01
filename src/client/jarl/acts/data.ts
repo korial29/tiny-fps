@@ -149,7 +149,7 @@ export const COAST = 0.06;
 
 /** RISE, seconds into it: thrown down first after an execution (`floored`), then gathered, the axe up, broken, torn apart, his hand on the mask, off, his arms wide as the wave leaves him (RISE_SHOCK). */
 export const RISING = {
-  floored: 0.3,
+  floored: 0.46,
   gathered: 0.38,
   heaved: 0.76,
   snapped: SNAPPED,

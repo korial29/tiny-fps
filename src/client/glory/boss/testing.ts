@@ -6,6 +6,9 @@ import type { Vec3 } from '../../mesh';
 import type { Downed } from '../../pose/report/downed';
 import { replay } from '../../pose/report/run';
 import { rest, solve } from '../../rig';
+import { soldier } from '../../soldier/draw';
+import type { Runner } from '../../soldier/types';
+import { STRIDE } from '../../mesh';
 import { createGlory } from '../glory';
 import type { View } from '../glory';
 import { holding } from '../grip';
@@ -41,7 +44,13 @@ export interface Shot {
   led: boolean;
 }
 
-export const film = (kind: Downed, arm: Arm, until = 104): Shot[] => {
+/** `see` is told each shot with the boss's runner, posed as it is drawn. */
+export const film = (
+  kind: Downed,
+  arm: Arm,
+  until = 104,
+  see?: (s: Shot, r: Runner) => void,
+): Shot[] => {
   const out: Shot[] = [];
   let boss: Marks | undefined;
   const g = createGlory(
@@ -81,6 +90,7 @@ export const film = (kind: Downed, arm: Arm, until = 104): Shot[] => {
           : undefined,
       view: g.view({ at: [p.x, p.y + 1.6, p.z], yaw: p.yaw, pitch: 0, roll: 0, fov: 0 }),
     });
+    see?.(out[out.length - 1], killer!.r);
   });
   return out;
 };
@@ -92,4 +102,18 @@ export const inView = (v: View, p: Vec3): Vec3 => {
   const z = dot(d, f);
   const h = Math.tan(((70 + v.fov) * Math.PI) / 360);
   return [dot(d, r) / z / h, dot(d, u) / z / h, z];
+};
+
+/** How near to `at` the nearest point of the skin of `r` is, metres, and where: his meshes as drawn. */
+export const clearOf = (r: Runner, at: Vec3): [number, Vec3] => {
+  const v: number[] = [];
+  soldier(v, r, [0.1, 0.8, 0.2], 1);
+  let [best, where] = [Infinity, at];
+  for (let o = 0; o < v.length; o += STRIDE) {
+    const d = Math.hypot(v[o] - at[0], v[o + 1] - at[1], v[o + 2] - at[2]);
+    if (d < best) {
+      [best, where] = [d, [v[o], v[o + 1], v[o + 2]]];
+    }
+  }
+  return [best, where];
 };

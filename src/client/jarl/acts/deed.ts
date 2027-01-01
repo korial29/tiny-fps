@@ -136,7 +136,16 @@ const fresh = (): Giant => ({
       phase: PHASE.HUNT,
       arms: ARMS.AXE,
     },
-    ...{ stand: HUNTING, back: false, felled: false, down: 9, axe: Infinity, e: 0, fist: false },
+    ...{
+      stand: HUNTING,
+      back: false,
+      felled: false,
+      bitten: false,
+      down: 9,
+      axe: Infinity,
+      e: 0,
+      fist: false,
+    },
   },
   ...{
     scene: ACT.FIGHT,
@@ -221,7 +230,8 @@ export const giantOn = (
   } else {
     // The same blow told again (a sweep back, a pounce after a pounce) starts anew, as any other act.
     m.after = g.scene;
-    m.felled = scene === ACT.RISE && g.scene === EXECUTION;
+    m.felled =
+      scene === ACT.RISE && (g.scene === EXECUTION || (m.bitten && g.scene === ACT.BROKEN));
     starts(m, ends, dt);
     m.down = p.ground ? 1e-3 : 0;
     [g.from, g.before, g.apart] = [g.b, g.was, g.gap];
@@ -249,6 +259,7 @@ export const giantOn = (
       ? rising(g)
       : { arms: m.arms, mask: m.arms !== ARMS.CLAWS, hands: handsOf(scene, m.arms, g.b) };
   // Turned to his killer as he is taken; ahead again as he gets up.
+  m.bitten = !!p.lock && !doomed;
   const aim =
     scene === EXECUTION && w.killer
       ? wrap(Math.atan2(p.x - w.killer[0], p.z - w.killer[2]) - p.yaw) * ease(m.e / 12)

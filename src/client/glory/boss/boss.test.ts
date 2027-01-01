@@ -16,7 +16,7 @@ import type { Runner } from '../../soldier/types';
 import { createEyes } from '../../xeno/feast/eyes/eyes';
 import type { Arm } from '../types';
 import { marksOf } from './marks';
-import { film, inView } from './testing';
+import { clearOf, film, inView } from './testing';
 
 const BOSSES: readonly Downed[] = ['jarl', 'dread', 'kaze', 'dictator'];
 const ARMS: readonly Arm[] = ['fists', 'katana', 'sabre', 'claws'];
@@ -74,6 +74,25 @@ describe.each(BOSSES)('the execution of the %s', kind => {
     });
   });
 
+  it.each(ARMS)(
+    'goes down off his killer, and in the picture, after the %s',
+    arm => {
+      // The view is his own again at 134 (LED.OUT, glory/data.ts).
+      film(kind, arm, 134, (s, r) => {
+        if (s.e <= 88) {
+          return;
+        }
+        const [near, where] = clearOf(r, s.view!.at);
+        expect(near, `to ${where.map(v => v.toFixed(2))} at ${s.e}`).toBeGreaterThan(0.35);
+        // Half given back by 120.
+        const seen = [J.HEAD, J.CHEST, J.PELVIS].map(j => inView(s.view!, r.s!.pos[j]));
+        const shown = seen.some(([x, y, z]) => z > 0 && Math.abs(x) < 1.6 && Math.abs(y) < 0.95);
+        expect(s.e > 120 || shown, `seen at ${s.e}`).toBe(true);
+      });
+    },
+    20_000,
+  );
+
   it('is in the xeno’s eyes as it bites him, its claws on his shoulders, his body his own', () => {
     const [me, foe] = [1, 2].map(id =>
       player({ id, lock: 0, foe: 3 - id, yaw: id === 1 ? 0 : Math.PI, ground: true }),
@@ -101,6 +120,12 @@ describe.each(BOSSES)('the execution of the %s', kind => {
       eyes.bleed((_, n) => (drops += n));
       expect(eyes.pins()).toEqual([]);
       if (!lock) {
+        // Torn off him by 130, and all but its own eye again by 184 (EYES, feast/eyes/data.ts).
+        if (eyes.led && e >= 130 && e < 184) {
+          const own = { at: [me.x, 1.6, me.z] as Vec3, yaw: 0, pitch: 0, roll: 0, fov: 0 };
+          const [near, where] = clearOf(r, eyes.view(own).at);
+          expect(near, `to ${where.map(v => v.toFixed(2))} at ${e}`).toBeGreaterThan(0.35);
+        }
         continue;
       }
       expect(eyes.led, `at ${e}`).toBe(true);

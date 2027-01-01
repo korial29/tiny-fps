@@ -243,8 +243,10 @@ export const rises: Scene = m => {
       through(
         [
           [0, plus(RENT, { cp: -30, hp: -40 })],
-          [0.55, plus(GATHERED, { py: -0.32, laid: 0.4 })],
-          [shock - 0.12, plus(GATHERED, { py: 0.25, cp: -1, hp: -2 })],
+          // Away from her killer as she folds, and not into his eyes (glory/boss/).
+          [0.3, plus(GATHERED, { py: -0.1, pz: 0.5, cp: 8, laid: -0.1 })],
+          [0.55, plus(GATHERED, { py: -0.32, pz: 0.75, laid: 0.4 })],
+          [shock - 0.12, plus(GATHERED, { py: 0.25, pz: 0.45, cp: -1, hp: -2 })],
           [shock + 0.03, BURST],
           [long - 0.12, plus(BURST, { cp: -8, hp: -13, hr: -20 })],
           [long + 0.45, m.stand],

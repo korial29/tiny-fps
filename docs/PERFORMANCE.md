@@ -631,6 +631,7 @@ deferred.
     `armor`, `gloves`, `hand`, `soldier`). Build into a temporary `Verts` and copy the floats out
     (`captain()` in `hulk/pilot.ts`, `seated()` in `bunker/corpse.ts`): a plain array once through
     them leaves their loops megamorphic for the whole match (30 times slower on the own hands).
+    So did the Jarl's hands, built at load through `hand()`: 5 ms of each frame of his fight (2027-01-01).
 11. **A pure speed-up changes no pixel.** Prove it: draw the same runners and body before and after
     and compare every float (the method is below). A level of detail is a visual change: show it
     from the distance it is used at, magnified, before and after.

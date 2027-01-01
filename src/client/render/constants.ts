@@ -8,9 +8,10 @@ export const TAIL = 1 << 19;
  * The same in the Jarl's den: every frame of his fight fits. In his fist, his close body, the own arms
  * and the reds round them are 1.4 M floats, twice what the first frame made room for: the three
  * buffers grew in three frames running and the next waited 25 ms on the GPU (2026-12-25). In the Dictator's palace too, whose
- * waves are of five guards (2026-12-31).
+ * waves are of five guards (2026-12-31). 12 MB, not 8: his four guards at arm's length with a ninja are 8.4 to 9.1 MB, and the three
+ * buffers, his den copied in each, grew there: a frame of 55 to 83 ms (monkey, seed 7, 2027-01-01). Grown, each had 17 MB.
  */
-export const BOSS_TAIL = 1 << 23;
+export const BOSS_TAIL = 3 << 22;
 /**
  * The same in the caves, whose level is 266 MB of each of the three buffers: the first fight grew them, 800 MB copied on
  * the GPU, and the match stood still 170 to 200 ms (monkey, seed 1, 2026-12-29).

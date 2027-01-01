@@ -68,9 +68,9 @@ export const TAKES: Takes<Key> = [
 export const REACHES: Bits = {
   ...{
     on: -1,
-    lx: 34,
-    lz: -8,
-    fx: 48,
+    lx: 10,
+    lz: -4,
+    fx: 34,
     wx: -12,
     fa: -42,
     fb: -46,

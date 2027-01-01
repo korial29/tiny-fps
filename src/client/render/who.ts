@@ -12,11 +12,21 @@ import type { Renderer } from './types';
 
 export type Who = Pick<
   Renderer,
-  'steps' | 'muzzle' | 'head' | 'middle' | 'struck' | 'pin' | 'parried' | 'blocked' | 'cheer'
+  | 'steps'
+  | 'burnt'
+  | 'muzzle'
+  | 'head'
+  | 'middle'
+  | 'struck'
+  | 'pin'
+  | 'parried'
+  | 'blocked'
+  | 'cheer'
 >;
 
 export const createWho = (S: Session): Who => ({
   steps: id => S.runners.get(id)?.gait.steps,
+  burnt: id => !!S.runners.get(id)?.ember,
   muzzle: id => S.runners.get(id)?.tip,
   head: id => S.runners.get(id)?.s?.pos[J.HEAD],
   middle: id => {

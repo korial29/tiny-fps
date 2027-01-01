@@ -91,6 +91,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const spins: number[] = [];
   const was: ([number, number] | undefined)[] = [];
   const dust = arms.createDust();
+  const burns = arms.createBurns();
+  /** The night's fort: its guards' bodies stay, the garrison finds them (shared/infiltration/match.ts) and the player must see where they lie (the user, 2026-12-31). */
+  const fort = world.def.scenery === 'fort';
   // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
   const motes = d.motes?.(world.def);
   // The landing's barges (assault/barge/), which its map's chunk brings.
@@ -152,6 +155,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       // The landing's clock, which tells the runners riding a barge (gait/deck.ts).
       setLanding(ctf?.landing, ctf?.lanes);
       arms.animate(runners, cast, step, world, tracer, rovers, S.builds, S.looks, body?.me);
+      if (!S.posing && !S.trying) {
+        const mine = self ?? body?.me;
+        burns.step(runners, cast, step, mine, fort ? id => id !== mine?.id : undefined);
+      }
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing && !S.trying) {
         for (const [id, r] of runners) {

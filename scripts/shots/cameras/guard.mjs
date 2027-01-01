@@ -112,6 +112,29 @@ export const guardDead = {
 };
 /** Their chief, the same cameras. */
 export const chief = { ...guard, page: { ...guard.page, chief: true } };
+/**
+ * One of the night fort's, shot dead on his round in the yard, 1, 3, 6 and 15 s after: he stays whole on the
+ * floor for good (soldier/ember/). His count is at its last tick, where the host holds it.
+ */
+const shot = [0.3, { hp: 0, down: 1, fell: 48 }];
+export const guardFort = {
+  ...guard,
+  page: {
+    ...guard.page,
+    map: 'fort',
+    mode: 'assassination',
+    pixel: true,
+    set: { ...RIFLE, x: 2.4, y: 0, z: -1.6, ground: true },
+  },
+  cams: Object.fromEntries(
+    [1, 3, 6, 15].map(t => [
+      `dead${t}`,
+      { ...orbit(4.5, 50, 60, 1.6, 0.3), then: shot, settle: Math.round((0.3 + t) * 60) },
+    ]),
+  ),
+  scenes: {},
+  defaults: ['dead1', 'dead3', 'dead6', 'dead15'],
+};
 export const chiefDead = { ...guardDead, page: { ...guardDead.page, chief: true } };
 /** The halberd in one hand, its butt on the floor, and in both: a prop, posed on him (src/client/guards/hold.ts). */
 const POLE = { ammo: -1 };

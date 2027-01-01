@@ -43,6 +43,8 @@
 //   `see` a vision on its frames and `fx` smoke bombs and explosions in a `zap` scene (shots-types.ts Fly).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
+import { HOLD, POSE } from '../../src/client/face/expression';
+import { CH } from '../../src/client/face/features';
 import { warmHunter } from '../../src/client/soldier/hunter';
 import { ROLE } from '../../src/shared/kit';
 import { DOM_SHOT } from '../shots-champion';
@@ -73,6 +75,15 @@ setKin?.([
 /** The character screen's picture last drawn (`portrait` cameras), kept from frame to frame. */
 let picture: HTMLCanvasElement | undefined;
 
+/** The faces a camera holds (Fly.says): the leader's on a syllable he leans on (assault/leader/speech.ts), and at rest. */
+const SAYS = {
+  open: [
+    ...[CH.JAW, CH.GRIT, CH.SNEER, CH.TENSE].map((ch, i) => [ch, [1, 0.4, 0.3, 0.4][i]]),
+    [CH.BROW_DOWN, 0.9],
+  ],
+  shut: POSE.NEUTRAL,
+};
+
 const shots = {
   reset,
   fps: (n: number) => {
@@ -86,6 +97,7 @@ const shots = {
       st.shipFrom = st.now;
     }
     st.shipRole = cam.fleet;
+    HOLD.pose = cam.says && SAYS[cam.says];
     // Another character for this camera (Fly.as): the page's own when absent.
     const [as, his] = [
       cam.as?.role === undefined

@@ -68,11 +68,14 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // arm, 870 to 4,104 for another by distance) and drawn by each pass: about +73,000 vertices and +1 MB
   // over the 4 frames, twice the bytes at highline.close. Highline's draws also move (+4, +8, -36), cause not
   // isolated.
+  // The marine's softer jaw (2027-01-01), a ninja seen close: 8 triangles more of his face are behind his guard and left
+  // out (vertices.data.ts), 24 vertices each time he is drawn: -96 over the 4 frames at the three .close, -288 at
+  // seraphfall.hot. Values of the CI's run on master (147349f73).
   pixel: {
     'highline.base': { draws: 2904, verts: 2153940, programs: 48, bytes: 8899200, textures: 0 },
     'highline.busy': { draws: 2448, verts: 2952906, programs: 48, bytes: 10109040, textures: 0 },
     'highline.heavy': { draws: 2864, verts: 2599818, programs: 48, bytes: 10045680, textures: 0 },
-    'highline.close': { draws: 3568, verts: 8521932, programs: 48, bytes: 20424960, textures: 0 },
+    'highline.close': { draws: 3568, verts: 8521836, programs: 48, bytes: 20424960, textures: 0 },
     'tranquility.base': { draws: 1377, verts: 5202380, programs: 57, bytes: 10216352, textures: 0 },
     'tranquility.busy': { draws: 1036, verts: 4294656, programs: 44, bytes: 11762400, textures: 0 },
     'tranquility.heavy': { draws: 858, verts: 3703838, programs: 54, bytes: 11475632, textures: 0 },
@@ -89,7 +92,7 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'landfall.base': { draws: 1141, verts: 3412756, programs: 93, bytes: 9803408, textures: 0 },
     'landfall.busy': { draws: 1037, verts: 4849840, programs: 89, bytes: 9802320, textures: 0 },
     'landfall.heavy': { draws: 878, verts: 3627898, programs: 74, bytes: 10464616, textures: 0 },
-    'landfall.close': { draws: 1704, verts: 9222756, programs: 72, bytes: 20537760, textures: 0 },
+    'landfall.close': { draws: 1704, verts: 9222660, programs: 72, bytes: 20537760, textures: 0 },
     // landfall.hot: its bots stand elsewhere since the ninjas' new balance (1501 draws before, 2026-12-24).
     // landfall.hot: its shots leave marks (src/client/marks/, 2026-12-28): one draw of 64,704 vertices
     // and two program changes in each of the 4 frames (1543 draws, 63 programs before).
@@ -102,11 +105,11 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'seraphfall.heavy': { draws: 788, verts: 4360713, programs: 60, bytes: 10698120, textures: 0 },
     'seraphfall.close': {
       draws: 2160,
-      verts: 11776944,
+      verts: 11776848,
       programs: 60,
       bytes: 24916320,
       textures: 0,
     },
-    'seraphfall.hot': { draws: 1606, verts: 7652724, programs: 60, bytes: 10193280, textures: 0 },
+    'seraphfall.hot': { draws: 1606, verts: 7652436, programs: 60, bytes: 10193280, textures: 0 },
   },
 };

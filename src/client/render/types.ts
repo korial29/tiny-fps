@@ -162,6 +162,8 @@ export interface Renderer {
   muzzle(id: number): Vec3 | undefined;
   /** The head joint of the player `id`'s runner as last drawn, in the world, undefined when he is not drawn. */
   head(id: number): Vec3 | undefined;
+  /** Whether the dead player `id` burns away, or has (soldier/ember/): no name over him. */
+  burnt?(id: number): boolean;
   /** The middle of the same body, between its head, its pelvis and its feet, standing or lying. */
   middle(id: number): Vec3 | undefined;
   /** Where the boss of that id is struck and held, as he was last drawn (glory/boss/marks.ts); undefined for anyone else. */

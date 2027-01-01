@@ -2,6 +2,7 @@ import { DOWN_TICKS } from '../../shared/constants/guns';
 import { RUN_SPEED, TICK_HZ } from '../../shared/constants/core';
 import { floored } from '../../shared/physics';
 import { MODE } from '../../shared/types';
+import { CHAR } from './ember/data';
 import type { PlayerState } from '../../shared/types';
 import { stowed } from '../body/motion';
 import { dashing } from '../face/expression';
@@ -100,9 +101,10 @@ export const fried = (p: PlayerState): number =>
 /**
  * The triangles of `out` from `from` coming apart `k` of the way (0 to 1): they glow violet white
  * at once, each drifts up and out on its own, and goes when `k` passes its own share, so the body
- * thins to nothing.
+ * thins to nothing. In `hue` in place of the violet: a dead body's embers (ember/), its fourth the
+ * share of the way over which they char first, whatever their colour, dark in that hue.
  */
-export const dissolve = (out: Out, from: number, k: number) => {
+export const dissolve = (out: Out, from: number, k: number, hue: readonly number[] = ARC) => {
   const T = 3 * STRIDE;
   let w = from;
   const a = room(out, 0);
@@ -112,12 +114,16 @@ export const dissolve = (out: Out, from: number, k: number) => {
       continue;
     }
     const lift = [Math.sin(i) * 0.3, 1.2 * h, Math.cos(i) * 0.3].map(v => v * k * k);
-    const glow = Math.min(1, k * 4);
+    const char = hue[3] ? Math.min(1, k / hue[3]) : 0;
+    const glow = Math.min(1, Math.max(0, k - (hue[3] ?? 0)) * 4);
     for (let v = 0; v < T; v += STRIDE) {
       for (let j = 0; j < STRIDE; j++) {
         a[w + v + j] = a[o + v + j] + (j < 3 ? lift[j] : 0);
       }
-      [6, 7, 9].forEach((j, c) => (a[w + v + j] += (ARC[c] * (1 - k) - a[w + v + j]) * glow));
+      [6, 7, 9].forEach((j, c) => {
+        a[w + v + j] += (hue[c] * CHAR - a[w + v + j]) * char;
+        a[w + v + j] += (hue[c] * (1 - k) - a[w + v + j]) * glow;
+      });
       a[w + v + 8] = glow > 0.5 ? -2 : a[w + v + 8];
     }
     w += T;

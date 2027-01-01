@@ -154,6 +154,8 @@ export const watched = (
   p: PlayerState,
   crowd: PlayerState[],
   held?: number,
+  /** Whether nothing is left of a dead one (Runner.ember). */
+  gone?: (id: number) => boolean,
 ): { id: number; at: Vec3 } | undefined => {
   if (p.down) {
     return;
@@ -165,7 +167,8 @@ export const watched = (
     const d = [q.x - p.x, q.y - p.y, q.z - p.z];
     const l = Math.hypot(...d);
     const kept = q.id == held;
-    if (q.id == p.id || l >= (kept ? WATCH.keep : near) || l < 0.3 || fried(q) >= 1) {
+    const burnt = fried(q) >= 1 || gone?.(q.id);
+    if (q.id == p.id || l >= (kept ? WATCH.keep : near) || l < 0.3 || burnt) {
       continue;
     }
     const off = Math.acos(Math.min(Math.max((d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / l, -1), 1));

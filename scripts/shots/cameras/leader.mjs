@@ -44,6 +44,13 @@ export default {
         cam(f, 1, t, [0.72, 1.72, 2.1], [1.45, 1.55, 1.02], 11, 1),
       ]),
     ),
+    // The same with his mouth held shut and open (`says`): what of his cheek's shade is the jaw's.
+    ...Object.fromEntries(
+      ['shut', 'open'].map(says => [
+        `cheek${says}-${f}`,
+        { ...cam(f, 1, 330, [0.72, 1.72, 2.1], [1.45, 1.55, 1.02], 11, 1), says },
+      ]),
+    ),
     [`facefilm-${f}`]: cam(f, 1, 1, [0.72, 1.72, 2.1], [1.42, 1.62, 1.0], 24, 1),
     [`deck-${f}`]: cam(f, 1, 1, [-0.8, RIFLE, 4.1], [0.5, 1.55, 0], 62, 2),
   })),

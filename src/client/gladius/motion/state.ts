@@ -210,15 +210,15 @@ const pass = (track: Track, at: number, done: number, v: number[]): void => {
 
 /** What meets him, off the hold: a cut blocked or parried, his own thrown aside. */
 const jolted = (b: Bout, v: number[]): void => {
-  // No two as hard.
-  const own = 1 + 0.16 * drift(b.n * 1.7 + b.t - b.met, b.seed + 40, 1);
   for (const [track, at, k] of [
-    [b.how === 'block' ? BLOCKS : PARRIES, b.met, own],
-    [OPENS, b.open, b.hard * own],
+    [b.how === 'block' ? BLOCKS : PARRIES, b.met, 1],
+    [OPENS, b.open, b.hard],
   ] as const) {
     if (at > 0 && at < 1) {
+      // No two as hard, each by its own clock: the other one is Infinity until its first.
+      const own = k * (1 + 0.16 * drift(b.n * 1.7 + b.t - at, b.seed + 40, 1));
       for (let j = 0; j < N; j++) {
-        v[j] += k * along(track, PART_OF[j], j - AT[PART_OF[j]], at);
+        v[j] += own * along(track, PART_OF[j], j - AT[PART_OF[j]], at);
       }
     }
   }

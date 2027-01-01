@@ -1,6 +1,6 @@
 import { sex } from './traits';
 import { lipPaint, swell } from './lips';
-import { LINE_SHADE } from './data/lips';
+import { INNER_EDGE, LINE_SHADE } from './data/lips';
 import { clamp } from '../../shared/maths/clamp';
 import { bell } from '../shape/bell';
 import { ease, span } from '../shape/ease';
@@ -459,7 +459,10 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
     if (Math.abs(dy) < 0.0009 && ax < MOUTH_X - 0.0015) {
       // The colour a corner has first says which pass draws it: the mouth's dark must not shine as skin does.
       const k = clamp(3 * (1 - ax / MOUTH_X));
-      return Math.abs(dy) < 0.0003 ? [LINE, LIP, 1 - k] : [LIP, INNER, k];
+      // The line fades to the inner edges' colour, not the lips': the same shut, as dark as they are open.
+      return Math.abs(dy) < 0.0003
+        ? [LINE, INNER, 1 - k]
+        : [LIP, INNER, clamp(INNER_EDGE * (1 - ax / MOUTH_X))];
     }
     if (l > 0) {
       return [STUBBLE, LIP, l];

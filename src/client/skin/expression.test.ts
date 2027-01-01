@@ -9,6 +9,7 @@ import {
   CHANNELS,
   EYE,
   KIND,
+  MOUTH_X,
   PUPIL_R,
   TONES,
   ball,
@@ -161,9 +162,14 @@ describe('skin', () => {
       const jaw = d(CH.JAW);
       expect(-moved(still, jaw, chin, 1)).toBeGreaterThan(0.015);
       expect(-moved(still, jaw, chin, 1)).toBeLessThan(0.025);
-      expect(ids.filter(i => s.v[i * 6 + 1] > 1.63).every(i => jaw[i][1] == still[i][1])).toBe(
-        true,
-      );
+      // Across the mouth's width. Past its corners the cheek stretches from higher up (2027-01-01: started on the lips'
+      // line, it was a crease from the mouth to the ear), and from under the cheekbone: the eyes, the lids, the ears' tops still.
+      const unmoved = (low: number, wide: number) =>
+        ids
+          .filter(i => s.v[i * 6 + 1] > low && Math.abs(s.v[i * 6]) < wide)
+          .every(i => jaw[i][1] == still[i][1]);
+      expect(unmoved(1.63, MOUTH_X)).toBe(true);
+      expect(unmoved(1.65, 1)).toBe(true);
       const mouth = kind(KIND.HEAD).filter(i => jaw[i][6] < 0.03 && still[i][6] > 0.1);
       expect(mouth.length).toBeGreaterThan(2);
       // A smile: the corners up and out, the cheeks up; a frown of the mouth: the corners down.

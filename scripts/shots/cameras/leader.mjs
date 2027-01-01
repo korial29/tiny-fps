@@ -37,6 +37,13 @@ export default {
     // His mouth close: shut at 540, shouting at 426 (2027-01-01: the lips).
     [`mouth540-${f}`]: cam(f, 1, 540, [0.72, 1.72, 2.1], [1.473, 1.578, 1.034], 5, 1),
     [`mouth426-${f}`]: cam(f, 1, 426, [0.72, 1.72, 2.1], [1.525, 1.493, 1.016], 5, 1),
+    // His cheek close, from the mouth's corner to the ear, as he speaks (2027-01-01: the line across it).
+    ...Object.fromEntries(
+      [250, 330, 426].map(t => [
+        `cheek${t}-${f}`,
+        cam(f, 1, t, [0.72, 1.72, 2.1], [1.45, 1.55, 1.02], 11, 1),
+      ]),
+    ),
     [`facefilm-${f}`]: cam(f, 1, 1, [0.72, 1.72, 2.1], [1.42, 1.62, 1.0], 24, 1),
     [`deck-${f}`]: cam(f, 1, 1, [-0.8, RIFLE, 4.1], [0.5, 1.55, 0], 62, 2),
   })),

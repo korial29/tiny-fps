@@ -10,7 +10,7 @@ import {
   CROSSBOW_MAX,
   CROSSBOW_RELOAD,
 } from '../../../shared/crossbow/constants';
-import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
+import { BLOW, EXEC, GLORY_TICKS, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
 import { move, stumble } from '../../../shared/physics';
@@ -80,8 +80,8 @@ export interface Move {
   acts?: (k: number) => [act: number, left: number];
   /** The bursts of his shell at the tick `k`, as the snapshots tell them. */
   bursts?: (k: number) => Burst[];
-  /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
-  killer?: { blade: boolean; from: number };
+  /** He is executed (execution.ts): by the katana, or by the fists, or bitten by a xeno, and the tick the lock starts at. */
+  killer?: { blade: boolean; from: number; bites?: boolean };
   /** The cuts his katana's guard meets: [tick, how]. */
   fends?: [number, Fend][];
   /** The marine's sabre and shield of light in his hands (gladius/motion/): the cuts his shield meets, [tick, how]. */
@@ -186,6 +186,13 @@ const executed = (blade: boolean): Move => ({
   ...{ secs: 6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   acts: acting([ACT.BROKEN, BROKEN_FOR + EXEC.TICKS, true], [ACT.RISE, RISE_FOR]),
   killer: { blade, from: BROKEN_FOR },
+});
+/** The same by a xeno's teeth. */
+const bitten = (): Move => ({
+  ...executed(false),
+  acts: acting([ACT.BROKEN, BROKEN_FOR + GLORY_TICKS, true], [ACT.RISE, RISE_FOR]),
+  killer: { blade: false, from: BROKEN_FOR, bites: true },
+  once: true,
 });
 
 /** One of Kazehime's updrafts on him, as the host blows it (shared/boss/kaze/wind.ts). */
@@ -558,6 +565,7 @@ export const MOVES: Record<string, Move> = {
   },
   bosskatana: executed(true),
   bossfists: executed(false),
+  bossbite: bitten(),
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   walk: { secs: 1, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(FORWARD) },
   run: { secs: 2, at: [-20, 0, 40], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

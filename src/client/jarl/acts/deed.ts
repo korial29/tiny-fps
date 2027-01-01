@@ -28,6 +28,8 @@ import { into, starts, ticks } from '../../boss/clock';
 import { gaze, gazeOn } from '../../boss/gaze';
 import type { Gaze } from '../../boss/gaze';
 import { DEAD, EXECUTION, ahead, living, stepped, unknelt } from './moment';
+import { biteOn, facing, unbitten } from '../../boss/bite/bite';
+import type { Bitten } from '../../boss/bite/bite';
 import { bump } from '../../dictator/acts/life';
 import type { Moment } from './moment';
 import { sceneOf } from './scenes';
@@ -156,7 +158,7 @@ const fresh = (): Giant => ({
       e: 0,
       fist: false,
     },
-    ...{ order: -1, watch: 0, look: LEVEL },
+    ...{ order: -1, watch: 0, look: LEVEL, bite: unbitten() },
   },
   ...{
     scene: ACT.FIGHT,
@@ -209,7 +211,7 @@ const coasting = (g: Giant, t: number): Stance =>
     : g.from;
 
 /** What a scene is posed with beside his own state: the execution's ticks, by the fists, his killer's feet. */
-export interface With {
+export interface With extends Bitten {
   doom?: number;
   fist?: boolean;
   killer?: Vec3;
@@ -231,7 +233,9 @@ export const giantOn = (
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   // An execution under way is played to its end whatever the act says by then (dictator/acts/deed.ts).
   const taken = doomed && [ACT.BROKEN, EXECUTION].some(a => a === told.act || a === g.scene);
-  const scene = p.down ? DEAD : taken ? EXECUTION : told.act;
+  // So is a xeno's bite, on his knees (boss/bite/).
+  const bites = biteOn(m.bite, p, w, dt) && g.scene === ACT.BROKEN;
+  const scene = p.down ? DEAD : taken ? EXECUTION : bites ? ACT.BROKEN : told.act;
   const film = filmAt(m);
   const began = scene !== g.scene || !was;
   const ends = told.left > 0 ? told.left / TICK_HZ : Infinity;
@@ -303,15 +307,18 @@ export const giantOn = (
   // Turned to his killer as he is taken; ahead again as he gets up.
   m.bitten = !!p.lock && !doomed;
   const aim =
-    scene === EXECUTION && w.killer
-      ? wrap(Math.atan2(p.x - w.killer[0], p.z - w.killer[2]) - p.yaw) * ease(m.e / 12)
+    (scene === EXECUTION || bites) && w.killer
+      ? wrap(Math.atan2(p.x - w.killer[0], p.z - w.killer[2]) - p.yaw) *
+        (bites ? facing(m.bite.e) : ease(m.e / 12))
       : scene === DEAD
         ? g.turned
-        : g.turned * (1 - ease(m.t / 0.9));
+        : scene === ACT.BROKEN
+          ? g.turned * Math.exp(-6 * dt)
+          : g.turned * (1 - ease(m.t / 0.9));
   g.turned =
     scene === ACT.INTRO
       ? roundAt(filmAt(m))
-      : m.felled || scene === EXECUTION || scene === DEAD
+      : m.felled || scene === EXECUTION || scene === DEAD || scene === ACT.BROKEN
         ? aim
         : 0;
   shedOn(g.shed, dt);

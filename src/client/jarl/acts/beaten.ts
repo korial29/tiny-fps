@@ -27,7 +27,9 @@ import {
 } from './beaten-stances';
 import { RISING, ROUND } from './data';
 import { HOWLING } from './rage-stances';
+import { underJaws } from './bitten';
 import { BLOWS } from '../../boss/beats';
+import { loaded } from '../../boss/bite/bite';
 import { into } from '../../boss/clock';
 import { ahead, course, strained, unknelt, winded } from './moment';
 import type { Scene } from './moment';
@@ -115,8 +117,9 @@ const TRIES = [
 /** Where that right foot goes, and its knee. */
 const STEPPED = [0.4, 0.082, -0.3, 0.7, 0.7, -1.2, 0, 0, -0.4, 0];
 
-/** On both knees, stunned, his arms dead; now and then he tries to get up. */
-export const broken: Scene = ({ t, T, stand, arms }) => {
+/** On both knees, stunned, his arms dead; now and then he tries to get up, and a xeno may bite him there. */
+export const broken: Scene = m => {
+  const { t, T, stand, arms, bite } = m;
   const [a, z] = [0.1, 0.5];
   const down = falling(t, [a, z], 1.8);
   // One knee, then the other: his weight goes down in two falls.
@@ -147,13 +150,15 @@ export const broken: Scene = ({ t, T, stand, arms }) => {
   for (const [from, up, falls, k] of TRIES) {
     foot += k * eased(t, [from, up]) * (1 - falling(t, [falls, falls + 0.3], 1.7));
   }
+  // Not with it on him.
+  foot *= 1 - loaded(bite);
   if (foot > 0) {
     b.legR = unknelt(b.legR, STEPPED, foot);
     b.hips = b.hips.map((v, i) => v + ([0.02, 0.7, 0.13][i] - v) * 0.8 * foot);
   }
   const hit = knock(t, z, 0.4, 2) + 0.8 * knock(t, z + 0.34, 0.7, 2);
   const falls = TRIES.reduce((n, [, , at]) => n + knock(t, at + 0.28, 0.6, 2.2), 0);
-  return reeling(
+  const o = reeling(
     plus(b, {
       pelvis: [0.06 * falls, 0.05 * foot, 0],
       spine: [0.12 * hit - 0.14 * bump(t, 0, 0.36) + 0.12 * falls - 0.08 * foot, 0.06 * foot, 0],
@@ -176,9 +181,10 @@ export const broken: Scene = ({ t, T, stand, arms }) => {
       clavR: [0.08 * hit, 0],
     }),
     T,
-    0.8 * eased(t, [0.3, 1.2]),
+    0.8 * eased(t, [0.3, 1.2]) * (1 - 0.5 * loaded(bite)),
     0.8,
   );
+  return underJaws(o, m);
 };
 
 /** The execution: struck where he kneels, folded over it, his head brought up for the last blow. */

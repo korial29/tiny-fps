@@ -4,6 +4,7 @@ import { alive } from '../../dictator/acts/moment';
 import { ease } from '../../shape/ease';
 import { plus, through } from '../../dictator/acts/body';
 import { drift, panting, shake } from '../../dictator/acts/life';
+import type { Bite } from '../../boss/bite/bite';
 import type { Clock } from '../../boss/clock';
 import type { Stance } from './body';
 
@@ -23,6 +24,8 @@ export interface Moment extends Clock {
   felled: boolean;
   /** In a xeno's claws, stunned: thrown off it by the bite, his RISE is an executed one's. */
   bitten: boolean;
+  /** That bite (boss/bite/). */
+  bite: Bite;
   /** Seconds since his feet are on the floor again, out of a leap; 0 in the air. */
   down: number;
   /** How far his axe is from him, metres, on its way back; Infinity else. */

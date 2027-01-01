@@ -99,7 +99,11 @@ describe.each(BOSSES)('the execution of the %s', kind => {
     );
     const act = downed(kind, foe, GLORY_TICKS);
     const book = new Map<number, Runner>();
-    const looks = new Map([[2, { role: ROLE.MARINE }]]);
+    // Both drawn: he struggles under it (boss/bite/).
+    const looks = new Map([
+      [1, { role: ROLE.XENO }],
+      [2, { role: ROLE.MARINE }],
+    ]);
     const eyes = createEyes(
       undefined,
       id => (id === 1 ? ROLE.XENO : ROLE.MARINE),
@@ -112,7 +116,7 @@ describe.each(BOSSES)('the execution of the %s', kind => {
       const lock = e >= 0 && e < GLORY_TICKS ? GLORY_TICKS - e : 0;
       me.z = foe.z + 1 + (kind === 'dread' ? 1.1 : 0);
       [me.lock, foe.lock] = [lock, lock];
-      animate(book, [foe], 1 / 60, undefined, undefined, [], undefined, looks);
+      animate(book, [foe, me], 1 / 60, undefined, undefined, [], undefined, looks);
       const r = book.get(2)!;
       r.s = stance(r).s;
       const his = marksOf(r)!;

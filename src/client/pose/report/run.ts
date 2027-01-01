@@ -41,7 +41,7 @@ import { HUMAN, XENO } from './data';
 import type { Limits } from './data';
 import { anatomy } from './limits';
 import type { Violation } from './limits';
-import { KILLER, executioner } from './execution';
+import { KILLER, biter, executioner } from './execution';
 import { gloried } from './glory';
 import { force } from '../../glory/moves';
 import { MOVES } from './moves';
@@ -263,9 +263,15 @@ export const replay = (
       ? victim(p, m.jarl!, yard)
       : m.glory
         ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana, m.on)
-        : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
+        : m.killer?.bites
+          ? biter(p, m.killer.from, yard, m.dread && DREAD_GIRTH)
+          : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
-    const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;
+    const by = m.killer?.bites
+      ? ROLE.XENO
+      : m.blades && m.glory === 'foe'
+        ? ROLE.HUNTER
+        : ROLE.MARINE;
     looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }

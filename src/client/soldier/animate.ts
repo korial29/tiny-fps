@@ -214,7 +214,7 @@ export const animate = (
         if (p.down && kneels(r.deed) && !(r.p.exec && r.p.lock)) {
           r.slain = { at: [p.x, p.y, p.z], t: -dt };
         }
-        r.deed = isDictator(p.id) ? deedOn(r.deed, p, dt, r.s) : undefined;
+        r.deed = isDictator(p.id) ? deedOn(r.deed, p, dt, r.s, r) : undefined;
       }
       r.hurt = p.hp < r.p.hp ? HURT : Math.max(r.hurt - dt, 0);
       r.mad = p.hp < r.p.hp || p.stun > r.p.stun ? MAD : Math.max(r.mad - dt, 0);

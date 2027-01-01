@@ -14,6 +14,7 @@ const result = (vehicles?: Result['vehicles']): Result => ({
   squads: Array.from({ length: 44 }, (_, i) => ({
     team: i % 2,
     n: Math.floor(i / 2),
+    type: 0,
     name: 'Scouts',
     up: 0,
     of: 4,

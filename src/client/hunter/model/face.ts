@@ -196,11 +196,11 @@ const paint = (p: Vec3, n: Vec3, ahead: number): Vec3 => {
   c = mix(
     c,
     HIDE_LIGHT,
-    0.25 * bell(x - 0.09, 0.024) * bell(y - 1.772, 0.02) +
+    0.25 * bell(x - 0.08, 0.022) * bell(y - 1.772, 0.02) +
       0.35 * bell(x, 0.012) * bell(y - 1.79, 0.025) +
-      0.3 * bell(x, 0.04) * bell(y - 1.61, 0.016),
+      0.3 * bell(x, 0.034) * bell(y - 1.61, 0.016),
   );
-  shade(0.6 * bell(x - 0.094, 0.028) * bell(y - 1.7, 0.03));
+  shade(0.6 * bell(x - 0.083, 0.026) * bell(y - 1.7, 0.03));
   // The scalp behind the temples up to the crown.
   c = mix(c, SCALP, ease((0.05 - ahead) / 0.35) * 0.85);
   c = mix(c, SCALP, ease((y - 1.905) / 0.012));

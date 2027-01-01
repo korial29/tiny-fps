@@ -164,6 +164,7 @@ const MAP_PATHS = {
   seraphfall: ['seraph'],
   palace: ['palace', 'boss'],
   fort: ['fort', 'infiltration'],
+  revolt: ['revolt', 'uprising'],
 };
 
 /** The maps among `files` (changed paths) that a change touches, Highline when none shows. */

@@ -1,0 +1,41 @@
+// The insurgent city's fixed cameras (docs/UPRISING.md, shared/revolt/): x east, z south, the square round
+// the origin, the garrison to the south; y up. Never moved to flatter a result; add a camera under a new name
+// instead. Eyes stand 1.6 m over the floor.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: {
+    map: 'revolt',
+    mode: 'assassination',
+    // Rebels at some of their posts: x, y, z, team, yaw in degrees.
+    squad: [
+      [-33, 2.4, 1.6, 1, 270],
+      [-18, 5.2, -5.2, 1, 270],
+      [-6, 0, -27, 1, 180],
+      [-10, 4.8, -26.4, 1, 180],
+      [34.5, 3.6, 5.5, 1, 180],
+      [29, 7.2, -4.4, 1, 180],
+      [0, 0, -2, 1, 180],
+    ],
+  },
+  defaults: ['over', 'gate', 'west', 'north', 'east', 'square'],
+  cams: {
+    // From straight above, for the plan.
+    plan: { eye: [0, 104, 0.01], at: [0, 0, 0], fov: 55 },
+    over: free([-34, 52, 66], [0, 0, -2], 62),
+    // What the player sees as he leaves the garrison.
+    gate: free([0, 1.6, 29.6], [0, 6.5, 0], 90),
+    // Each quarter as he comes to it by the street.
+    west: free([-30, 4, 2.5], [-38, 4, -1], 85),
+    north: free([-10.5, 1.6, -21.5], [1, 2.6, -33], 80),
+    east: free([35, 1.6, 21.5], [29, 5, 0], 80),
+    square: free([8, 1.6, 12], [-3, 2.6, -6], 80),
+    // From the roofs: over the western court, the market's skylight, the site.
+    westRoof: free([-29.5, 7.2, 14], [-37, 3, 0], 80),
+    northRoof: free([-12, 6.4, -26], [1, 3.5, -33], 80),
+    eastRoof: free([24.4, 6.8, 18.5], [31, 4.4, 0], 80),
+    lane: free([-26.4, 1.6, 15], [-26.6, 2.6, -10]),
+    forecourt: free([0, 1.6, 27], [-9, 3, 18]),
+  },
+};

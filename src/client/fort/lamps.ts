@@ -9,7 +9,7 @@ import type { LampAt } from './data';
 import type { Stuff } from './stuff';
 
 /** Where a lamp's bulb is. */
-const bulbOf = ({ at: [x, y, z], yaw }: LampAt): Vec3 =>
+export const bulbOf = ({ at: [x, y, z], yaw }: LampAt): Vec3 =>
   yaw === undefined
     ? [x, y - DROP, z]
     : [x - Math.sin(yaw) * REACH, y - DROP, z - Math.cos(yaw) * REACH];
@@ -20,9 +20,11 @@ const aimOf = ({ yaw }: LampAt): Vec3 =>
     ? [0, -1, 0]
     : [-Math.sin(yaw) * Math.sin(LEAN), -Math.cos(LEAN), -Math.cos(yaw) * Math.sin(LEAN)];
 
-/** The lamps' lights near the eye, refilled each frame: the list and its lights are the same from one to the next. */
-export const createLamps = (): ((eye: Vec3) => readonly Light[]) => {
-  const all = LAMPS.map(l => {
+/** The lights of `lamps` (the fort's) near the eye, refilled each frame: the list and its lights are the same from one to the next. */
+export const createLamps = (
+  lamps: readonly LampAt[] = LAMPS,
+): ((eye: Vec3) => readonly Light[]) => {
+  const all = lamps.map(l => {
     const { cone, range, color } = l.room ? ROOM_LIGHT : YARD_LIGHT;
     const light: Light = {
       kind: LIGHT.SPOT,

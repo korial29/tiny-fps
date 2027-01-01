@@ -21,6 +21,8 @@ const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefine
   palace: undefined,
   // The night fort's searchlights.
   fort: FORT_SHADER,
+  // The insurgent city brings none either.
+  revolt: undefined,
   // The caves' rock and water.
   caves: CAVES_SHADER,
 };

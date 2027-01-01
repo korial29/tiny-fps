@@ -8,6 +8,7 @@ import { BEACH_SCENERY } from '../landfall/scenery';
 import { MOON_SCENERY } from '../moonscape/scenery';
 import { PALACE_SCENERY } from '../palace/scenery';
 import type { MapScenery } from '../render/scenery/types';
+import { REVOLT_SCENERY } from '../revolt/scenery';
 import { SERAPH_SCENERY } from '../seraph-sky/scenery';
 
 export const SCENERIES: readonly MapScenery[] = [
@@ -17,5 +18,6 @@ export const SCENERIES: readonly MapScenery[] = [
   PALACE_SCENERY,
   FORT_SCENERY,
   CAVES_SCENERY,
+  REVOLT_SCENERY,
   CITY_SCENERY,
 ];

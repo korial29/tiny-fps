@@ -27,9 +27,9 @@ const GATHERS: Bits = {
 };
 /** One finger at them, the arm level, the hull behind it. */
 const POINTS: Bits = {
-  ...{ py: -0.26, pz: -0.06, pp: -6, hp: -6, hy: 11, hr: -1, nx: 7, ny: -9 },
-  ...{ rx: -6, rz: 9, ex: -30, lx: 88, lz: -7, fx: 7, wx: 2, wt: 22 },
-  ...{ fa: -18, fb: 37, fc: 35, ta: 0, tb: 44, tc: 41, vr: 26, vl: 31 },
+  ...{ py: -0.26, pz: -0.06, pp: -6, hp: -6, hy: 7, hr: -3, nx: 7, ny: -9 },
+  ...{ rx: -6, rz: 9, ex: -30, lx: 74, lz: -30, fx: 4, wx: 2, wt: 22 },
+  ...{ fa: -9, fb: 37, fc: 35, ta: 0, tb: 44, tc: 41, vr: 26, vl: 31 },
 };
 const keys = (m: Moment): [number, Stance][] => {
   const [dozes, gathers, points] = [DOZES, GATHERS, POINTS].map(b => over(m.stand, b));
@@ -43,8 +43,8 @@ const keys = (m: Moment): [number, Stance][] => {
     [0.96, plus(points, { lx: 4, hy: 3, fx: -4, nx: 3 })],
     [1.3, plus(points, { lx: 4, hy: 3, fx: -4, nx: 3 })],
     // Down in two goes.
-    [1.72, over(dozes, { py: -0.34, lx: 52, fx: 34, hy: 5, fb: 24, fc: 26 })],
-    [1.86, over(dozes, { py: -0.36, lx: 50, fx: 36, hy: 5, fb: 24, fc: 26 })],
+    [1.72, over(dozes, { py: -0.34, lx: 42, fx: 30, hy: 5, fb: 24, fc: 26 })],
+    [1.86, over(dozes, { py: -0.36, lx: 40, fx: 32, hy: 5, fb: 24, fc: 26 })],
     [2.5, dozes],
   ];
 };
@@ -62,7 +62,12 @@ const alive = (m: Moment, k: number): Bits => {
   return {
     ...{ px: 0.05 * lean, pr: -1.1 * lean, hr: -1.2 * lean, py: 0.07 * heave },
     ...{ hp: 2.5 * heave + 1.5 * k * drift(T, 602, 0.3) },
-    ...{ vr: 34 * puff, vl: 27 * now(1, 6.1, 1.2), kr: 5 * puff },
+    ...{
+      vr: 34 * puff,
+      vl: 27 * now(1, 6.1, 1.2),
+      kr: 5 * puff,
+      kl: 4 * heave + 2 * k * drift(T, 608, 0.3),
+    },
     ...{ fa: 20 * fist, fb: 24 * fist, fc: 18 * fist, tb: 20 * fist, wt: 22 * fist, fx: 12 * fist },
     ...{ rx: 3 * k * drift(T, 603, 0.25) - 5 * heave, lx: 4 * k * drift(T, 604, 0.22) + 5 * heave },
     ...{

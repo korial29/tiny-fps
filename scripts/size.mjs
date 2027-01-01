@@ -408,7 +408,8 @@ const LAZY = {
   // 35,840 B: who joins or changes class in a match built a slice a frame (render/late/,
   // shape/slices.ts); +116 B over 3d346b24e's 35,305 B, 35,421 B measured locally, room left for
   // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-28.
-  dread: 35_840,
+  // 37,120 B: the Dreadnought sends its guards and looks on (dread/acts/command.ts, boss/gaze.ts); +1,051 B over the base's 35,709 B (6d62a0db2), 36,760 B measured locally, room left for CI's 300 B (2027-01-01).
+  dread: 37_120,
   // 34,304 B: The Dreadnought's yard on Highline and its effects drawn there (client/yard/, client/boss/dread/), loaded in its fight alone; 33,823 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
   // 34,560 B: what its effects share with the nave's; 34,249 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   // 35,072 B: the Dreadnought's reactor dark while its guards fight (boss/dread/heat.ts); +22 B over the base's 34,542 B (de3e0ca96), 34,564 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2027-01-01. Before, 34,560 B.
@@ -416,7 +417,8 @@ const LAZY = {
   // 7,936 B: Kazehime's fight's music and sounds (sfx/boss/kaze*), loaded in her fight alone; 7,480 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   'kaze-fight': 7_936,
   // 37,376 B: Kazehime's model, her poses and her acts (client/kaze/), loaded in her fight alone; 36,850 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
-  kaze: 37_376,
+  // 38,400 B: Kazehime sends her guards and looks on (kaze/acts/command.ts, boss/gaze.ts); +760 B over the base's 37,162 B (6d62a0db2), 37,922 B measured locally, room left for CI's 300 B (2027-01-01).
+  kaze: 38_400,
   // 43,520 B: Kazehime's nave on Seraphfall and her effects drawn there (client/altar/, client/boss/kaze/), loaded in her fight alone; 43,178 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   altar: 43_520,
   // The landing's mounted-gun model (client/assault/gunpost.ts, placeholder; 2,057 B measured; 2026-12-19).

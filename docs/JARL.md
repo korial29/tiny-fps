@@ -181,7 +181,17 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
   its time, as the caves' scenes (`src/shared/room/boss/intro.ts`): the room stands still, nobody moves, shoots or is hurt, the
   clock holds, the predictor moves nobody (`filmed()`). A fresh key of any person ends it after half a second (`SKIP_AFTER`).
   On the page (`src/client/boss/intro/`, in his chunk): black bars, no HUD, the look held and given back, a camera on the keyed
-  track of `data.ts`, a plain push till it is staged; `now()` is its time in seconds. Shots: `npm run shots -- --target jarl-intro`.
+  track of `data.ts` (three shots), no outline on a foe (`Effects.plain`); `now()` is its time in seconds. Shots:
+  `npm run shots -- --target jarl-intro`, one camera a run; `watchnear` is his watch.
+  - Its beats, seconds (`boss/intro/beats.ts`; the acting, the camera and the sounds read them): his back before the great fire, axe
+    on his shoulder; 1.35 he hears them, his breath held; 1.7 to 2.2 a look over his left shoulder; 2.55 to 4.85 he comes round,
+    his feet down at 3.05, 3.5, 3.95, 4.42, 4.82; 4.0 to 5.05 the axe comes down into both hands; 5.15 to 6.6 he looks red over;
+    6.95 he winds his left arm; 7.95 he throws it out, full at 8.13; cuts at 3.3 and 6.55.
+  - `jarl/acts/command.ts` plays it, his order and his watch. The order has one clock (`Moment.order`) over the acts: begun in the
+    cinematic it ends in the watch; skipped before it, it is given at once in the watch, the picture being cut; met later, never.
+  - His guards look at red, at their chief as he turns to them, at red at the order, each a little late (`jarl/guards.ts`).
+  - In `ACT.WATCH` he changes his hold of the axe every 11 s or so, his weight and his heels with it, and follows one fighter,
+    then another (`boss/gaze.ts`, which the other two bosses use too).
 - **Then his guards** (the user, 2027-01-01: "the boss sends his guards"). The same wave for the three capital bosses
   (`src/shared/boss/wave.ts`, `src/shared/room/boss/guards.ts`), on the Dictator's waves' own counters:
   - Four bots of his faction's class (Hunters; the Dreadnought's marines; Kazehime's ninjas) beside him (`GUARDS_AT` of each

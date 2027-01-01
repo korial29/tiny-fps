@@ -47,6 +47,9 @@ She sends four ninjas first (`ORDER`, then `WATCH`, out of reach), then summons:
 [JARL.md](JARL.md#the-start-and-the-end-2026-12-25). Her priests and shrines come with the summoning, as before; the ninjas are
 none of them. Bar: "SHE SENDS HER GUARD · BEAT THEM".
 
+In motion (`src/client/kaze/acts/command.ts`): one sweep of her right arm from her other shoulder, its fan opening as it goes; then
+her dance, her face on the fight. Moves `kazeorder`, `kazewatch`.
+
 ## Telling the player
 
 Bar of two segments, "KAZEHIME". A line by act: "BREAK THE SHRINES · 2 LEFT", "SHE HAS FALLEN · STRIKE", "STAY IN THE EYE",

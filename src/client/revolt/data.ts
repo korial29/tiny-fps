@@ -15,7 +15,8 @@ export const LAMPS: LampAt[] = [
   { at: [8, 3.6, 13.5], yaw: N },
   { at: [-12, 4.6, -3], yaw: E },
   { at: [12, 4.6, -3], yaw: W },
-  { at: [0, 5.6, -6], yaw: S },
+  { at: [-4.5, 4.6, -6], yaw: S },
+  { at: [4.5, 4.6, -6], yaw: S },
   // West: the lane, the stairs, the court.
   { at: [-25, 4.8, -2], yaw: W },
   { at: [-28, 5, 9], yaw: E },
@@ -29,10 +30,16 @@ export const LAMPS: LampAt[] = [
   { at: [9.5, 4.5, -34], room: true },
   { at: [-3.7, 5.9, -37.5], room: true },
   { at: [3.7, 5.9, -28], room: true },
+  // The skylight's two sides, over the relay; the stalls' row by the street.
+  { at: [-2.5, 5.9, -31.6], yaw: E },
+  { at: [2.5, 5.9, -33.6], yaw: W },
+  { at: [-9.5, 4.5, -27], room: true },
+  { at: [9.5, 4.5, -28], room: true },
   // East: the site's two floors, its yard, the lanes.
   { at: [29, 6.9, -8], room: true },
   { at: [33, 3.3, -6], room: true },
   { at: [28, 3.3, 4], room: true },
+  { at: [31, 6.9, -3], yaw: S },
   { at: [38, 6, 7.7], yaw: E },
   { at: [28, 4.6, 16], yaw: E },
   { at: [18.5, 5, -2], yaw: E },

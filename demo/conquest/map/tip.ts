@@ -16,11 +16,12 @@ import { glyphs } from '../../../src/client/conquest/stars';
 import { poolOn } from '../../../src/client/conquest/enemy';
 import type { Conquest, Mission } from '../../../src/client/conquest/types';
 import { BOSSES } from '../../../src/shared/boss/kinds';
+import type { BossKind } from '../../../src/shared/boss/kinds';
 import { BOSS_NAMES } from '../../../src/shared/boss/names';
 import { RANK_MAX } from '../../../src/shared/rank/data';
 
 /** A mode in a tip's words. */
-const MODE_WORDS: Record<Mission, string> = {
+export const MODE_WORDS: Record<Mission, string> = {
   ctf: 'capture the flag',
   deathmatch: 'deathmatch',
   survival: 'survival',
@@ -36,8 +37,8 @@ const MODE_WORDS: Record<Mission, string> = {
   uprising: 'uprising',
 };
 
-/** The extra lines of an offered target `id`, for a player of rank `rank`. */
-export const targetLines = (c: Conquest, id: string, rank: number): string[] => {
+/** What an attack on `id` may play, against whom, and what a win brings. */
+const factsOf = (c: Conquest, id: string, rank: number) => {
   const enemy = c.owners[id] ?? NEUTRAL;
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
   // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
@@ -53,8 +54,6 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
         ? [capitalMode(id)]
         : fresh(POOLS.rival);
   const boss = modes.includes('boss') ? bossAt(id) : undefined;
-  const words = (m: Mission) =>
-    m == 'boss' && boss ? BOSS_NAMES[boss].replace('The', 'the') : MODE_WORDS[m];
   const foes = [
     ...new Set(
       // The offensive's foes are squads (offensive/army.ts): the other modes' bots are counted.
@@ -72,19 +71,29 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const [lo, hi] = [Math.min(...RANK_SPREAD), Math.max(...RANK_SPREAD)].map(o =>
     Math.max(1, Math.min(RANK_MAX, rank + o)),
   );
-  const lines = [
-    enemy == NEUTRAL
-      ? `Mercenaries ${modes.map(words).join(' or ')}`
-      : `${FACTION_NAMES[enemy]} ${modes.map(words).join(' or ')}`,
+  return {
+    enemy,
+    modes,
+    boss,
     // A boss has no rank and no squad: one foe, and the allies the player brings.
-    boss
+    odds: boss
       ? `1 boss · ${BOSSES[boss].reds - 1} allies at your side`
       : `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
-  ];
-  if (enemy != NEUTRAL && CAPITAL[enemy] == id) {
+    capital: enemy != NEUTRAL && CAPITAL[enemy] == id,
+    bonus: Math.round(streakBonus(c.streak) * 100),
+  };
+};
+
+const bossName = (boss: BossKind) => BOSS_NAMES[boss].replace('The', 'the');
+
+/** The extra lines of an offered target `id`, for a player of rank `rank`. */
+export const targetLines = (c: Conquest, id: string, rank: number): string[] => {
+  const { enemy, modes, boss, odds, capital, bonus } = factsOf(c, id, rank);
+  const words = modes.map(m => (m == 'boss' && boss ? bossName(boss) : MODE_WORDS[m])).join(' or ');
+  const lines = [`${enemy == NEUTRAL ? 'Mercenaries' : FACTION_NAMES[enemy]} ${words}`, odds];
+  if (capital) {
     lines.push('Capital: their faction surrenders');
   }
-  const bonus = Math.round(streakBonus(c.streak) * 100);
   if (bonus > 0) {
     lines.push(`+${bonus} % XP (${c.streak} wins in a row)`);
   }
@@ -92,4 +101,24 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
     lines.push(`Best: ${glyphs(c.stars[id])}`);
   }
   return lines;
+};
+
+/** The modes in a card's few words. */
+const SHORT: Partial<Record<Mission, string>> = { ctf: 'flag', assault: 'landing' };
+
+/** The same for a card of the map's panel (war/panel.ts): two short lines. */
+export const targetBrief = (
+  c: Conquest,
+  id: string,
+  rank: number,
+): { match: string; odds: string } => {
+  const { modes, boss, odds, capital, bonus } = factsOf(c, id, rank);
+  const words = modes.map(m =>
+    m == 'boss' && boss ? bossName(boss) : (SHORT[m] ?? MODE_WORDS[m]),
+  );
+  const last = words.pop();
+  return {
+    match: `${words.length ? `${words.join(', ')} or ` : ''}${last}${capital ? ' · capital: they surrender' : ''}`,
+    odds: `${odds}${bonus > 0 ? ` · +${bonus} % XP` : ''}`,
+  };
 };

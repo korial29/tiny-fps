@@ -12,12 +12,7 @@ html.cinema {
 }
 /* The choices and the map have no picture of their own: the title's scenery and its embers show
    behind them (the user, 2026-12-21), in place of the title page's own words. */
-#conquest:is(
-  [data-view='level'],
-  [data-view='faction'],
-  [data-view='promotion'],
-  [data-view='map']
-) {
+#conquest:is([data-view='level'], [data-view='faction'], [data-view='promotion']) {
   background: none;
 }
 html.cinema #menu > :not(#conquest, .opening) {
@@ -86,16 +81,12 @@ html.cinema #menu > :not(#conquest, .opening) {
     transform: scale(1.07) translate(0.8%, -0.5%);
   }
 }
-/* The choices of the first scenes, and the map, in the frame's middle. */
+/* The choices of the first scenes, in the frame's middle. */
 .cine-panel {
   width: min(1100px, 100% - 32px);
   max-height: 100%;
   padding: 16px 0;
   overflow: auto;
-}
-#conquest .mapbox {
-  width: min(100% - 24px, calc((100cqh - 24px) * 600 / 336));
-  min-width: 0;
 }
 /* The band: an old console's text box. */
 .cine-band {
@@ -203,19 +194,6 @@ html.cinema #menu > :not(#conquest, .opening) {
   right: 0;
   bottom: calc(100% + 14px);
   width: min(380px, 90vw);
-}
-/* The map's counts in the band. */
-#conquest .panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-#conquest .panel .turn {
-  font-size: 20px;
-}
-#conquest .panel .who {
-  color: var(--muted);
 }
 /* The pause menu over the scene. */
 .cine-pause {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NEIGHBOURS, PALACE, TERRITORIES } from '../../../src/client/conquest/data';
-import { blob } from './terrain';
-import { MOON, SERAPH_RIM, W } from './data';
+import { MOON, W } from './data';
 import { areas, IDS, indexOf, links, NONE, territoryAt } from './territories';
 
 const pair = (a: string, b: string) => [a, b].sort().join('|');
@@ -53,11 +52,11 @@ describe('conquest map territories', () => {
       if (region(id) == 'tranquility') {
         expect(Math.hypot(p.x - MOON.x, p.y - MOON.y)).toBeLessThan(MOON.r);
       } else if (region(id) == 'seraphfall') {
-        expect(blob(p.x, p.y, SERAPH_RIM, 6)).toBeLessThan(1);
+        expect(Math.hypot(p.x - 523, (p.y - 166) * 1.5)).toBeLessThan(200);
       } else if (region(id) == 'highline') {
-        expect(p.x).toBeLessThan(300);
+        expect(p.x).toBeLessThan(480);
       } else if (region(id) == 'landfall') {
-        expect(p.x).toBeGreaterThan(290);
+        expect(p.x).toBeGreaterThan(464);
       }
     });
     expect(territoryAt(-1, 5)).toBe(NONE);

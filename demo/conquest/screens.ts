@@ -21,6 +21,7 @@ import type { StoryArt } from './cinema/picture';
 import type { Stage } from './cinema/stage';
 import { esc } from './frame';
 import { createConquestMap } from './map';
+import { showPanel } from './war/panel';
 import type { ConquestMap } from './map';
 import { recolour } from './recolour';
 import { DONE_TEXT, OVER_TEXT, SCENE_LABELS, VICTORY_LABELS, VICTORY_TEXT } from './story';
@@ -35,13 +36,16 @@ export const countsOf = (c: Conquest): { faction: number; n: number }[] => [
 
 export interface MapScreen {
   map: ConquestMap;
-  /** The line under the panel's numbers. */
+  /** What a screen reader hears of the turn. */
   say(text: string): void;
   /** Shows or hides the way to a waiting match's briefing. */
   brief(show: boolean): void;
 }
 
-/** The map, its counts in the band (the turn, who holds what, the level), the way on and Abandon (asked twice). */
+/**
+ * The map, full screen (the user, 2027-01-01): who holds what over its sky, and over its sea the
+ * panel of the war (war/panel.ts), the way on and Abandon (asked twice).
+ */
 export const mapScreen = (
   stage: Stage,
   c: Conquest,
@@ -50,26 +54,30 @@ export const mapScreen = (
   const rows = countsOf(c)
     .map(
       ({ faction, n }) =>
-        `<li class="${faction == c.role ? 'me' : ''}" style="--faction:${faction == NEUTRAL ? '#8d9aa7' : FACTION_COLOURS[faction].main}">` +
+        `<li class="${faction == c.role ? 'me' : ''}${n ? '' : ' out'}" style="--faction:${faction == NEUTRAL ? '#aeb6c0' : FACTION_COLOURS[faction].main}">` +
         `${faction == NEUTRAL ? '<i class="none"></i>' : '<canvas></canvas>'}` +
         `<span>${faction == NEUTRAL ? 'Neutral' : FACTION_NAMES[faction]}${faction == c.role ? ' (you)' : ''}</span><b>${n}</b></li>`,
     )
     .join('');
-  stage.frame.innerHTML = `<div class="mapbox"></div>`;
-  stage.head.innerHTML =
-    `<div class="panel"><b class="turn">Turn ${c.turn + 1}</b>` +
-    `<ul class="held" aria-label="Territories held">${rows}</ul>` +
-    `<span class="who">${esc(levelName(c.skill))}</span></div>`;
+  stage.frame.innerHTML =
+    `<div class="mapbox"></div>` +
+    `<div class="war-score"><div><b class="turn">Turn ${c.turn + 1}</b><span class="who">${esc(levelName(c.skill))}</span></div>` +
+    `<ul class="held" aria-label="Territories held">${rows}</ul></div>`;
   stage.actions.innerHTML =
     `<button type="button" class="primary" data-brief hidden>Briefing</button>` +
     `<button type="button" data-abandon>Abandon…</button>` +
     `<div class="confirm" hidden role="alertdialog" aria-label="Abandon the conquest"><p>Abandon this conquest? The territories, your faction and the turns are lost.</p>` +
     `<button type="button" class="danger" data-yes>Yes, abandon</button><button type="button" data-no>Keep playing</button></div>`;
   FACTIONS.forEach((f, i) =>
-    drawCrest(stage.head.querySelectorAll<HTMLCanvasElement>('.held canvas')[i], f),
+    drawCrest(stage.frame.querySelectorAll<HTMLCanvasElement>('.held canvas')[i], f),
   );
+  const panel = showPanel(stage.head, c, standing(loadProfile().xp).rank, {
+    pick: on.pick,
+    point: id => map.point(id),
+  });
   const map = createConquestMap(stage.frame.querySelector<HTMLElement>('.mapbox')!, c, {
     onPick: on.pick,
+    onHover: id => panel.light(id),
   });
   const ask = stage.actions.querySelector<HTMLElement>('.confirm')!;
   const brief = stage.actions.querySelector<HTMLButtonElement>('[data-brief]')!;
@@ -82,7 +90,8 @@ export const mapScreen = (
   stage.own(() => map.destroy());
   return {
     map,
-    say: text => stage.say([text]),
+    // For a screen reader: the panel says it to the eyes, so nothing is typed, nor blips.
+    say: text => stage.say([text], () => ({ to: text.length, by: 'voice', silent: true })),
     brief: show => {
       brief.hidden = !show;
       stage.next = show ? on.brief : undefined;

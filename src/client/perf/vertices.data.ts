@@ -133,9 +133,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
   // +67,824 (2026-12-31): the storm's sea has its own lines out to 440 m, close enough to carry its swell (weather/sheet.ts).
   // +4,479 the same day: the frigate far out at sea (beachhead/frigate/).
-  // +67,635 (the user, 2027-01-01: "make the trenches wider and deeper with mud at the bottom"): their walls 2.4 m high
+  // +74,877 (the user, 2027-01-01: "make the trenches wider and deeper with mud at the bottom"): their walls 2.4 m high
   // in place of 1.9, fire steps of two to four treads, puddles and footprints, in the three steps by distance; near the eye +9 %.
-  'landfall:assault': { all: 1663425, detail: 0 },
+  'landfall:assault': { all: 1670667, detail: 0 },
   'landfall:boss:jarl': { all: 2064561, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

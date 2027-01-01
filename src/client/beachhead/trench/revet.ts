@@ -64,6 +64,29 @@ const on = (p: Panel, u: number, v: number, out: number): Vec3 => {
 };
 const highAt = (p: Panel, u: number) => p.high[0] + ((p.high[1] - p.high[0]) * u) / p.l;
 
+/**
+ * The wall of earth behind a panel, its top along the bank's own edge and a little over it: straight from end to
+ * end, the bank bulged over it and the sand showed between the two.
+ */
+const backing = (p: Panel, put: (q: Vec3[]) => void) => {
+  const { step, over } = REVET.backing;
+  const n = Math.max(1, Math.ceil(p.l / step));
+  const top = (k: number): Vec3 => {
+    const u = (p.l * k) / n;
+    const q = on(p, u, highAt(p, u), 0);
+    // The highest of the edge halfway to the points beside, for a kink of it between two.
+    const bank = [-0.5, -0.25, 0, 0.25, 0.5].map(d => {
+      const [x, , z] = on(p, Math.min(Math.max(u + d * step, 0), p.l), 0, 0);
+      return spoilAt(x, z)[0];
+    });
+    return [q[0], Math.max(q[1], ...bank.map(y => y + over)), q[2]];
+  };
+  for (let k = 0; k < n; k++) {
+    const [u, v] = [(p.l * k) / n, (p.l * (k + 1)) / n];
+    put([on(p, u, -0.15, 0), on(p, v, -0.15, 0), top(k + 1), top(k)]);
+  }
+};
+
 /** The lists of the tile a panel stands in. */
 const tileOf = (o: Steps, p: Panel) => o.at((p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2);
 
@@ -87,7 +110,7 @@ const lid = (o: Steps, p: Panel, a: Vec3, b: Vec3) => {
 };
 
 /** The earth itself, behind everything, up to the bank's lip; from far off painted as its revetment of `kind`, which it is then. */
-const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3, hidden = false) => {
+const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3, climbs = false, hidden = false) => {
   const q = [
     on(p, 0, -0.15, 0),
     on(p, p.l, -0.15, 0),
@@ -97,8 +120,12 @@ const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3, hidden = false) => {
   const { near, far, rough } = tileOf(o, p);
   const bare = muddied(SOIL, p.foot[0], 1.8, 0.6);
   if (!hidden) {
-    face(near, q, p.n, bare);
     face(far, q, p.n, bare);
+    if (climbs) {
+      backing(p, w => face(near, w, p.n, bare));
+    } else {
+      face(near, q, p.n, bare);
+    }
   }
   const { wood, rest, rust } = REVET.rough;
   const rgb = {
@@ -168,13 +195,15 @@ const splash = (o: Steps, p: Panel, first: boolean, last: boolean) => {
 
 /** A bank's low end by the floor, no revetment on it: the earth cut straight, down to nothing. */
 const crumbled = (o: Steps, p: Panel, sun: Vec3) => {
-  const foot = (u: number): Vec3 => on(p, u, -0.15, 0);
-  const q = [foot(0), foot(p.l), on(p, p.l, p.high[1], 0), on(p, 0, p.high[0], 0)];
-  face(tileOf(o, p).bare, q, unit([p.n[0], 0.5, p.n[2]]), c => {
-    const [r, g, b] = earth(c[0], c[2], 1, 0.3);
-    return [r, g, SAND, b];
-  });
-  soil(o, p, 'boards', sun, true);
+  const { bare } = tileOf(o, p);
+  const n = unit([p.n[0], 0.5, p.n[2]]);
+  backing(p, q =>
+    face(bare, q, n, c => {
+      const [r, g, b] = earth(c[0], c[2], 1, 0.3);
+      return [r, g, SAND, b];
+    }),
+  );
+  soil(o, p, 'boards', sun, true, true);
 };
 
 /** A post `u` m along, standing `out` m off the wall, up over the bank. */
@@ -375,7 +404,8 @@ export const revet = (o: Steps, all: Run[], sun: Vec3) => {
     // Along a curve in short lengths, or their chords would stand in the floor.
     // Up a ramp too, where the wall comes down with the bank.
     const [[ax, az], [bx, bz]] = [at(0), at(total)];
-    const climbs = Math.min(dug(ax, az), dug(bx, bz)) < 1 && total > 2;
+    const deep = Math.min(dug(ax, az), dug(bx, bz));
+    const climbs = deep < 1 && total > 2;
     const long = climbs ? REVET.ramp : curved ? 1.05 : REVET.board.long;
     const n = Math.max(1, Math.round(total / long));
     const ps = Array.from({ length: n }, (_, k) =>
@@ -396,7 +426,7 @@ export const revet = (o: Steps, all: Run[], sun: Vec3) => {
       }
       splash(o, p, !i, i === ps.length - 1);
       const k = low || total < 1 || kind === 'cells' ? 'boards' : kind;
-      soil(o, p, k, sun);
+      soil(o, p, k, sun, deep < REVET.whole);
       ({ boards, sheets, cloth })[k](o, p);
     });
   });

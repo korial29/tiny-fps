@@ -85,4 +85,62 @@ describe("the trenches' mouths", () => {
     }
     expect([...new Set(bad)].slice(0, 20)).toEqual([]);
   });
+
+  // Slivers of sand showed between the last planks and the bank, whose edge bulged over them (2027-01-01).
+  it('close the wall up to the edge of the turned earth all along the ramps: no gap to see through', () => {
+    const o = createSteps(LEVEL.tile);
+    const edges: [P, P][] = [];
+    spoil(createSteps(LEVEL.tile), (a, b) => edges.push([a, b]));
+    revet(o, runs(edges), BEACHHEAD.sun.dir);
+    const tris: number[][][] = [];
+    for (const t of o.all()) {
+      for (const v of [t.near, t.bare]) {
+        for (let i = 0; i < v.length; i += 3 * STRIDE) {
+          tris.push([0, 1, 2].map(k => v.slice(i + k * STRIDE, i + k * STRIDE + 3)));
+        }
+      }
+    }
+    const bad: string[] = [];
+    let seen = 0;
+    for (const [a, b] of edges) {
+      const [x, z] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const edge = (spoilAt(...a)[0] + spoilAt(...b)[0]) / 2;
+      const ramp = RISES.some(
+        ([x0, z0, x1, z1]) => x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3,
+      );
+      if (!ramp || edge < gy(x, z) + 0.02) {
+        continue;
+      }
+      seen++;
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [tx, tz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+      // The top of what is drawn in the upright plane across the wall here.
+      let top = -Infinity;
+      for (const t of tris) {
+        if (Math.abs(t[0][0] - x) > 3 || Math.abs(t[0][2] - z) > 3) {
+          continue;
+        }
+        const d = t.map(p => (p[0] - x) * tx + (p[2] - z) * tz);
+        for (const [i, j] of [
+          [0, 1],
+          [1, 2],
+          [2, 0],
+        ]) {
+          if (d[i] * d[j] > 0 || d[i] === d[j]) {
+            continue;
+          }
+          const k = d[i] / (d[i] - d[j]);
+          const q = t[i].map((c, m) => c + (t[j][m] - c) * k);
+          if (Math.hypot(q[0] - x, q[2] - z) < 0.2) {
+            top = Math.max(top, q[1]);
+          }
+        }
+      }
+      if (top < edge - 0.005) {
+        bad.push(`${x.toFixed(2)} ${z.toFixed(2)}: ${(edge - top).toFixed(3)}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+    expect(bad).toEqual([]);
+  });
 });

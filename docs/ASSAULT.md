@@ -446,7 +446,7 @@ relief, `parapet.ts` walls them.
 - **Lines run on even metres.** The relief's nodes are 2 m apart: a 3 m floor on an odd line digs a node more.
 - **Mouths.** Up a ramp the bank comes down with the floor to nothing (`bankOf()` in `parapet.ts`), its
   revetment with it, and the turned earth ends 0.26 m under the ground all round. `mouths.test.ts` holds it: no
-  outer edge over the ground, nothing drawn in a ramp's way.
+  outer edge over the ground, nothing drawn in a ramp's way, no gap between a ramp's wall and the bank's edge (`backing()` in `revet.ts`).
 - **Banks over wire.** A bank's top just under the top of a sloping strip it buries is raised over it: the wire caught
   bots there, where their mesh has a floor.
 - **Walls are boxes.** The relief's nodes are 2 m apart: alone it makes a ditch anybody walks out of. The

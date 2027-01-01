@@ -84,6 +84,10 @@ export const REVET = {
   /** Up a ramp its lengths, short for it to come down by steps; a length lower than `plain` at an end is earth alone. */
   ramp: 0.75,
   plain: 0.34,
+  /** There the earth behind them follows the bank's edge every `step` m, `over` m over it. */
+  backing: { step: 0.2, over: 0.05 },
+  /** Metres dug at which the floor is nearly down and the bank level: no need of it from there. */
+  whole: 1.6,
   /** Boards: their pitch up the wall, gap, thickness, length; the posts' half width and how far over the bank. */
   board: { pitch: 0.29, gap: 0.025, thick: 0.035, long: 2.2 },
   post: { half: 0.055, over: [0.06, 0.24], each: 1.5 },

@@ -4,11 +4,14 @@
 import { clamp } from '../../../shared/maths/clamp';
 import { hash } from '../../../shared/maths/hash';
 import { noise } from '../../../shared/maths/noise';
+import { TEX } from '../../../shared/types';
 import type { Column } from '../../../shared/beachhead/climb';
-import type { Vec3 } from '../../mesh';
+import { STRIDE, type Vec3 } from '../../mesh';
 import { skin } from '../../shape/sweep';
+import { lerp } from '../../shape/vec';
 import { bedRows, relief, stony, trim } from './beds';
 import { COLUMN, LIGHT } from './data';
+import { thinned } from './thin';
 
 /** A point of the outline: its place, and the way out of the rock there. */
 type Rim = [x: number, z: number, nx: number, nz: number];
@@ -87,9 +90,7 @@ export const column = (o: number[], c: Column, foot: number, seed: number) => {
   skin(
     o,
     [
-      ring(() => foot - 0.5),
-      ...rings,
-      ring(edge),
+      ...thinned([ring(() => foot - 0.5), ...rings, ring(edge)], COLUMN.flat, 1),
       in2(0.07, 0.45),
       in2(0.24, 0.1),
       in2(0.6, 0),
@@ -101,4 +102,18 @@ export const column = (o: number[], c: Column, foot: number, seed: number) => {
   );
   trim(o, from);
   stony(o, from, LIGHT.worn, 4);
+  // Its top, and its faces under the edge, worn pale (texture.ts), fading down; its foot as dark as the wall.
+  const worn = (i: number) => clamp((o[i + 1] - c.top + LIGHT.way.down) / LIGHT.way.over);
+  for (let t = from; t < o.length; t += 3 * STRIDE) {
+    const at = [t, t + STRIDE, t + 2 * STRIDE];
+    if (at.every(i => !worn(i))) {
+      continue;
+    }
+    for (const i of at) {
+      // The map's shader darkens what is steep in the stone's layer alone: here its light does.
+      const [low, high] = o[i + 4] > 0.6 ? LIGHT.way.top : LIGHT.way.side;
+      o[i + 8] = TEX.TILE;
+      o[i + 9] = Math.min(o[i + 9] * lerp(low, high, worn(i)), 1.95);
+    }
+  }
 };

@@ -16,7 +16,10 @@ const [PALE, WARM, DARK, CRACK]: [number, number, number][] = [
   [56, 53, 50],
 ];
 
-/** Paints the layer over `px`, every layer of the landing's textures. */
+/** The same rock worn pale by hands and boots, the climbs' tops (column.ts), in a layer nothing else here wears: how much lighter. */
+const WORN = 1.24;
+
+/** Paints the two layers over `px`, every layer of the landing's textures. */
 export const sandstone = (px: Uint8ClampedArray): Uint8ClampedArray => {
   for (let j = 0; j < SIZE; j++) {
     for (let i = 0; i < SIZE; i++) {
@@ -38,10 +41,15 @@ export const sandstone = (px: Uint8ClampedArray): Uint8ClampedArray => {
       c = mix(c, CRACK, clamp(0.6 * crack + 0.5 * pit));
       const grain = 0.86 + 0.16 * fine + 0.12 * hash(i, j, 323);
       const h = 0.2 + 0.18 * bed + 0.55 * broad + 0.1 * fine - 0.15 * crack - 0.25 * pit;
-      px.set(
-        [...c.map(w => w * grain), 255 * clamp(h)],
-        (TEX.STONE * SIZE * SIZE + j * SIZE + i) * 4,
-      );
+      for (const [layer, k] of [
+        [TEX.STONE, 1],
+        [TEX.TILE, WORN],
+      ]) {
+        px.set(
+          [...c.map(w => w * grain * k), 255 * clamp(h)],
+          (layer * SIZE * SIZE + j * SIZE + i) * 4,
+        );
+      }
     }
   }
   return px;

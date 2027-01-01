@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { FALLEN, PIECE } from '../../../shared/revolt/data';
 import { STRIDE } from '../../mesh';
+import { Verts } from '../../verts';
+import { arms } from '../../weapons/kit';
 import { siteOf } from '../kit';
 import { figureOf } from './data';
 import type { LEVELS } from './data';
+import { modelOf } from './model';
 import { statue } from './statue';
 
 /** How far a player's body is held off what he sees: bent arms, a blade's end, a tuft may pass it. */
@@ -54,6 +57,16 @@ describe('the statue on the insurgent city’s square', () => {
     },
     60_000,
   );
+
+  // A plain array through soldier() once, as the map loaded, and the own hands, skin and armour took 12 ms of
+  // every frame (docs/PERFORMANCE.md, rule 10; 2027-01-01).
+  it('is modelled into a Verts, never a plain array', () => {
+    const drawn = vi.spyOn(arms, 'soldier');
+    const v = modelOf(figureOf(), 1);
+    expect(drawn.mock.calls.map(c => c[0] instanceof Verts)).toEqual([true]);
+    expect(Array.isArray(v)).toBe(true);
+    drawn.mockRestore();
+  });
 
   it('is each faction’s own, and the Terrans’ when nobody’s', () => {
     expect(new Set(seen.values()).size).toBe(3);

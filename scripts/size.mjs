@@ -310,11 +310,15 @@ const LAZY = {
   // 162,304 B: the third weapon by its fallen guard and the light over it (caves/dead/); +1,053 B over master's 160,794 B (97ccfd370), 161,847 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-31.
   // 172,032 B: the chief's escape (docs/CAVES.md "He gets away"; the user, 2026-12-31): his acting, sounds and teleport of light, and the plain's higher
   // rocks; 171,030 B measured locally, +9,183 B; agreed by the user the same day.
-  caves: 172_032,
+  // 159,488 B: the chief's head, special attacks and their sounds gone to the guards' chunk, which the palace loads too (#1225);
+  // 159,061 B measured locally, room left for CI's 300 B, 2027-01-01.
+  caves: 159_488,
   // 47,104 B: the Dictator's guards, drawn, posed and heard, in the caves as in the palace (guards/index.ts), out of the caves' chunk;
   // 46,725 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-31.
   // 47,872 B: the chief's escape (docs/CAVES.md "He gets away"; the user, 2026-12-31); 47,452 B measured locally, +727 B; raised under 3 KB without asking.
-  guards: 47_872,
+  // 69,376 B: the chief leads the palace's third wave (#1225): his head, his three special attacks and their sounds, from the caves' chunk;
+  // 68,931 B measured locally, room left for CI's 300 B; agreed by the user, 2027-01-01.
+  guards: 69_376,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
   // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
   // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;

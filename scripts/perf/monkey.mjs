@@ -162,7 +162,8 @@ export const monkeyRun = async (o, root, out, tmp) => {
         url: server.url,
         map,
         // The mode asked for (--game): Landfall in 'assault' is another map, the landing.
-        game: ARENA_MODES[map] ?? o.game ?? 'ctf',
+        // The insurgent city is a map of the menus too: it plays the mode asked.
+        game: (map === 'revolt' && o.game) || (ARENA_MODES[map] ?? o.game ?? 'ctf'),
         defend: o.defend,
         role: o.role,
         holder: o.holder,

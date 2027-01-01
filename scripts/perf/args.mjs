@@ -105,7 +105,8 @@ export const GAME_NAMES = [
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /**
  * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
- * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
+ * `all`, each played in its own game mode whatever --game says (spots.mjs plan()), but for
+ * revolt, whose monkey plays the --game asked (deathmatch, survival).
  */
 export const ARENA_MODES = {
   palace: 'boss',

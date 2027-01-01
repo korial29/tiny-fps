@@ -5,6 +5,7 @@
 import { HOLD, ONLY_ROUND, TAKE } from '../../src/shared/assault/data';
 import { INFILTRATION_TIME, LIVES } from '../../src/shared/infiltration/data';
 import { ROLE } from '../../src/shared/kit';
+import { LIVES as REBEL_LIVES, RELAYS, UPRISING_TIME } from '../../src/shared/uprising/data';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
 import type { Perk } from '../../src/shared/perks/data';
@@ -182,6 +183,11 @@ export const KAZEHIME_ADVICE: Readonly<Record<number, string>> = {
 export const FORT_NAME = 'Night fort';
 export const INFILTRATION_GOAL = `Go in alone, by night: the fort has several ways in. Kill the officer. From behind, a glory kill takes a guard who has not noticed you without a sound. If the alarm sounds, hide until it calms down. You have ${LIVES} lives and ${INFILTRATION_TIME / 60} minutes.`;
 
+/** The insurgent city's place, name and goal (docs/UPRISING.md; the user, 2027-01-01): a rebellion's match. */
+export const CITY_NAME = 'Insurgent city';
+export const UPRISING_NAME = 'Insurrection';
+export const UPRISING_GOAL = `Go in alone. Break the rebels' ${RELAYS} transmitters by hand, then kill their leader. You have ${REBEL_LIVES} lives and ${UPRISING_TIME / 60} minutes.`;
+
 /** The landing (docs/ASSAULT.md), one round in the conquest: the side that lands, then the one that holds. */
 export const LANDING_GOAL = `Land from the barges and take a bunker: hold its zone alone for ${TAKE} s. Then hold the summit for ${HOLD} s. You have ${ONLY_ROUND / 60} minutes.`;
 export const LANDED_GOAL = `They land from the sea. Hold the bunkers and the summit for ${ONLY_ROUND / 60} minutes: ${HOLD} s of theirs on the summit and the territory falls.`;
@@ -316,7 +322,7 @@ export const PALACE_STAKE =
 /** The pause menu's Quit note in the caves. */
 export const ESCAPE_QUIT = 'Quitting starts the caves again from the pit';
 
-/** The pause menu's Quit note in the insurgent city (docs/UPRISING.md). */
+/** The pause menu's Quit note in the insurgent city played from the dev URL, no territory at stake. */
 export const UPRISING_QUIT = 'Quitting leaves the city to the rebels';
 
 /** The pause menu's Quit note in the palace. */

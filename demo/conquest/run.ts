@@ -49,9 +49,11 @@ export const after = (
 ): { c: Conquest; view: View } => {
   // The foe that downed him most becomes his nemesis; the nemesis slain is forgiven (nemesis.ts).
   // Never after a boss: the Jarl would come back as a bot among the next match's foes. Nor after an
-  // infiltration, which has no nemesis (the user, 2026-12-28): its guards have no names.
+  // infiltration, which has no nemesis (the user, 2026-12-28): its guards have no names,
+  // nor after the insurgent city: its rebels are called 'Rebel'.
+  const mode = c.pending?.mode;
   const next =
-    grudge && c.pending?.mode != 'boss' && c.pending?.mode != 'assassination'
+    grudge && mode != 'boss' && mode != 'assassination' && mode != 'uprising'
       ? settleNemesis(record(c, w, stars), w, grudge)
       : record(c, w, stars);
   return { c: next, view: viewOf('map', next) };

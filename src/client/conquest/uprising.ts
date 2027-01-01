@@ -1,9 +1,9 @@
 // The insurgent city (docs/UPRISING.md; the user, 2027-01-01): the room's rules of its match, one human of the
-// conquest's faction against its rebels. Played from the dev URL alone for now: no draw of the conquest gives it.
+// conquest's faction against its rebels. A rebellion's match (state.ts rulesOf()), and the dev URL's.
 import type { Rules } from '../../shared/types';
 import { REVOLT_MAP } from '../../shared/uprising/data';
 import { FACTIONS, FIELD } from './data';
-import { spreadOf } from './state';
+import { spreadOf } from './spread';
 import type { Conquest } from './types';
 
 export const uprisingRules = (c: Conquest): Partial<Rules> => ({

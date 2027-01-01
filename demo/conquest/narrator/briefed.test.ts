@@ -34,7 +34,7 @@ describe('what is read in a briefing', () => {
     ['attack', { kind: 'attack', enemy }],
     ['counter', { kind: 'counter', enemy }],
     ['raid', { kind: 'raid', mode: 'survival' }],
-    ['uprising', { kind: 'uprising' }],
+    ['uprising', { kind: 'uprising', mode: 'uprising' }],
     ['zone', { kind: 'attack', mode: 'zone', enemy }],
     ['zone', { kind: 'counter', mode: 'zone', enemy }],
     ['assassination', { kind: 'attack', mode: 'assassination', enemy }],

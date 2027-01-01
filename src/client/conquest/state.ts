@@ -30,7 +30,6 @@ import {
   NEUTRAL,
   OFFERS,
   POOLS,
-  RANK_SPREAD,
   SKILLS,
   SURVIVE_WAVES,
   TERRITORIES,
@@ -40,8 +39,10 @@ import {
 import { expand, event, give, held, modeFrom, stands } from './enemy';
 import { nemesisRules } from './nemesis';
 import { pick, sample } from './rand';
+import { spreadOf } from './spread';
 import { withStars } from './stars';
 import type { Change, Conquest, Pending } from './types';
+import { uprisingRules } from './uprising';
 
 export { won };
 
@@ -248,10 +249,12 @@ const baseSeed = (c: Conquest, p: Pending): number =>
 
 /**
  * Whether the match plays a map drawn from a seed: a lesser territory's variant (gen/), and the
- * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too. The landing has its own beach, whatever the land.
+ * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too. The landing has its own beach
+ * and the uprising its own city, whatever the land.
  */
 const seeded = (p: Pending): boolean =>
-  p.mode == 'offensive' || (p.mode != 'assault' && !infiltrated(p) && !MAIN.has(p.territory));
+  p.mode == 'offensive' ||
+  (p.mode != 'assault' && p.mode != 'uprising' && !infiltrated(p) && !MAIN.has(p.territory));
 
 /**
  * Assassination is played as the night infiltration (the user, 2026-12-28): on the fort, the
@@ -318,12 +321,6 @@ const lookOf = (c: Conquest, p: Pending): string | undefined => {
     : lookAt(p.mode == 'offensive', draw, regionOf(p.territory), seedOf(c, p));
 };
 
-/** RANK_SPREAD shuffled for this turn's match, the same again on a reloaded page. */
-export const spreadOf = (c: Conquest): number[] =>
-  RANK_SPREAD.map((o, i) => [o, hash(c.turn, i, c.seed)] as const)
-    .sort((a, b) => a[1] - b[1])
-    .map(([o]) => o);
-
 /** An attack on a rival's capital: taking it, the rival surrenders. */
 export const isCapital = (p: Pending): boolean =>
   p.kind == 'attack' && p.enemy !== undefined && CAPITAL[p.enemy] == p.territory;
@@ -331,7 +328,7 @@ export const isCapital = (p: Pending): boolean =>
 /**
  * `p` with its mode settled for the map it plays: an uprising's escort needs a nav route between the
  * flag stands on the territory's map (the generated variant of its seed, else the hand-made one),
- * and plays deathmatch where there is none (data.ts POOLS). Called when the Pending is made, with
+ * and plays the insurgent city where there is none (data.ts POOLS). Called when the Pending is made, with
  * the state it will be played from, so a reloaded page replays the same match.
  */
 const routedOr = (c: Conquest, p: Pending): Pending => {
@@ -341,7 +338,7 @@ const routedOr = (c: Conquest, p: Pending): Pending => {
   const region = regionOf(p.territory);
   return routable(mapOf(region, p.mode, seeded(p) && generator() ? seedOf(c, p) : undefined))
     ? p
-    : { ...p, mode: 'deathmatch' };
+    : { ...p, mode: 'uprising' };
 };
 
 /** The score that wins a match, by mode (survival has waves instead). */
@@ -377,6 +374,10 @@ const bossRules = (territory: string): Partial<Rules> => {
 /** The room's rules for the pending match: the territory's region held, its mode, its bots, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
+  // The insurgent city's rules are its own, the dev URL's too.
+  if (p?.mode == 'uprising') {
+    return uprisingRules(c);
+  }
   // The offensive's room plays capture the flag (src/shared/tactics/match.ts): its map and its open map's seed
   // are the ones the tactics take (offensive/army.ts), the rest only tells the briefing.
   const mode: GameMode = p?.mode == 'offensive' ? 'ctf' : (p?.mode ?? 'ctf');

@@ -216,8 +216,17 @@ describe('the briefing', () => {
       'Survival',
       '3 allied bots at your side',
     ]);
-    const rebels = briefingOf(on({ territory: 'antenna-row', kind: 'uprising', mode: 'ctf' }));
+    const rebels = briefingOf(on({ territory: 'antenna-row', kind: 'uprising', mode: 'uprising' }));
     expect([rebels.headline, rebels.foe]).toEqual(['Uprising', 'Rebels']);
+    expect([rebels.region, rebels.mode, rebels.bots]).toEqual([
+      'Insurgent city',
+      'Insurrection',
+      '1 against 10',
+    ]);
+    // Nothing of the night infiltration, which shares the room's mode.
+    expect(rebels.objective).toMatch(/3 transmitters.*leader.*3 lives and 10 minutes/);
+    expect(rebels.objective).not.toMatch(/fort|alarm|officer|night/i);
+    expect(rebels.stake).toContain('falls to no one');
   });
 
   it('warns that the capital is the conquest', () => {
@@ -243,7 +252,7 @@ describe('the briefing', () => {
       at({ kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),
       at({ kind: 'attack', mode: 'deathmatch' }),
       at({ kind: 'counter', mode: 'ctf', enemy: ROLE.NINJA }),
-      at({ kind: 'uprising', mode: 'deathmatch' }),
+      at({ kind: 'uprising', mode: 'uprising' }),
       at({ kind: 'raid', mode: 'survival' }),
     ]).toEqual(['assault', 'frontier', 'defence', 'uprising', 'raid']);
   });

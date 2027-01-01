@@ -15,8 +15,10 @@ export interface Change {
  * What a conquest match plays: a room's mode, or 'offensive', the tactics layer (demo/rts/, the
  * user, 2026-12-20): squads under the player's orders and his hero among them. Conquest's alone,
  * not a room's mode (shared/mode.ts): the tactics match runs its own room, which plays 'ctf'.
+ * 'uprising' is the insurgent city (docs/UPRISING.md; the user, 2027-01-01), conquest's alone too: its
+ * room plays 'assassination' with its own rules (uprising.ts), which here names the night infiltration.
  */
-export type Mission = GameMode | 'offensive';
+export type Mission = GameMode | 'offensive' | 'uprising';
 
 /** A match waiting to be played: the player's attack or a defence against an enemy event. */
 export interface Pending {

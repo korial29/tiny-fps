@@ -315,7 +315,8 @@ export const shift = (
     case CH.GRIT: {
       // The lips off the teeth: the upper one up, the lower one down, the line between them left.
       const dy = y - lipLine(ax);
-      const band = (1 - step(0.02, 0.027, ax)) * front;
+      // Less and less to the corners, which stay shut: parted there, the cheek folded into a lit nick (2027-01-01).
+      const band = (1 - step(0.012, 0.025, ax)) * front;
       return [
         sd * 0.003 * c,
         band *

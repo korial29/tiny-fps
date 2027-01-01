@@ -6,12 +6,14 @@ import { ACT, PHASE, WAVES } from '../../../shared/boss/data';
 import { bossIn } from '../../../shared/boss/kinds';
 import { ROUNDS } from '../../../shared/boss/kaze/data';
 import { lifts } from '../../../shared/boss/kaze/wind';
+import { waving } from '../../../shared/boss/wave';
 import type { BossState } from '../../../shared/types';
 import {
   ACT_LINES,
   BARE_LINE,
   BROKEN_LINE,
   EYE_LINE,
+  GUARD_LINES,
   HELD_LINE,
   HER_LINES,
   HUNT_LINE,
@@ -28,7 +30,7 @@ import {
 export interface BossLine {
   /** The share of each phase's bar left, 0 to 1 (barred()'s order). */
   fills: number[];
-  /** Nothing hurts him: on his throne, roaring, waking, rising. */
+  /** Nothing hurts him: on his throne, behind the guards he sends, roaring, waking, rising. */
   shield: boolean;
   /** He may be executed. */
   broken: boolean;
@@ -83,6 +85,9 @@ const lineOf = (
   if (held) {
     return held.id === you ? HELD_LINE : holdsLine(nameOf(held.id));
   }
+  if (waving(b.act)) {
+    return GUARD_LINES[bossIn(b.phase) ?? 'dictator'];
+  }
   if (b.act === ACT.BROKEN) {
     return BROKEN_LINE;
   }
@@ -123,6 +128,7 @@ export const bossLine = (
     ),
     shield:
       b.phase === PHASE.THRONE ||
+      waving(b.act) ||
       behind(b) ||
       [ACT.RISE, ACT.ROAR, ACT.WAKE].some(a => a === b.act),
     broken: b.act === ACT.BROKEN,

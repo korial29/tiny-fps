@@ -8,6 +8,7 @@ import { JARL_LAIRS, ROAR } from '../../boss/jarl/data';
 import { raid } from '../../boss/jarl/state';
 import type { Raid } from '../../boss/jarl/state';
 import { TICK_HZ } from '../../constants/core';
+import { relieve } from '../../../../test/relieve';
 import { mapOf } from '../../maps';
 import { forward } from '../../physics';
 import { Room } from '../../room';
@@ -97,7 +98,7 @@ describe('the bots against the Jarl', () => {
     join(room, 'h');
     room.tick();
     const throne = room.ctf.boss!;
-    throne.wait = 0;
+    relieve(room);
     const reds = room.players().filter(p => p.bot && p.info.team === ATTACKERS);
     expect(reds).toHaveLength(3);
     expect(room.players()).toHaveLength(5);

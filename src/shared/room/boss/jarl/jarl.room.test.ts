@@ -3,6 +3,7 @@
 // whose places the tests set; no red bot.
 import { describe, expect, it } from 'vitest';
 import { input, join, ticks } from '../../../../../test/room';
+import { relieve } from '../../../../../test/relieve';
 import { barOf } from '../../../boss';
 import { BROKEN, BROKEN_LAST, KNEEL, SPARE, WAIT_MOST } from '../../../boss/acts';
 import { ACT, ATTACKERS, BARS, PHASE } from '../../../boss/data';
@@ -24,6 +25,7 @@ import {
   THROWN,
 } from '../../../boss/jarl/data';
 import { BOSSES } from '../../../boss/kinds';
+import { INTRO } from '../../../boss/wave';
 import { inside } from '../../../boss/jarl/ground';
 import { TICK_HZ } from '../../../constants/core';
 import { HP_MAX } from '../../../constants/health';
@@ -42,7 +44,7 @@ const setup = (n = 1, phase: number = PHASE.HUNT) => {
   const conns = Array.from({ length: n }, (_, k) => join(room, `h${k}`));
   room.tick();
   const throne = room.ctf.boss!;
-  throne.wait = 0;
+  relieve(room);
   const boss = room.players().find(p => p.info.id === throne.boss)!;
   const reds = room.players().filter(p => p.info.team === ATTACKERS);
   /** `p` stands `d` metres before him, `side` aside, whole. */
@@ -85,7 +87,7 @@ const setup = (n = 1, phase: number = PHASE.HUNT) => {
 };
 
 describe('the Jarl: the common frame', () => {
-  it('roars untouchable, tall, on his arena, then hunts a red', () => {
+  it('roars untouchable once his guards are beaten, tall, on his arena, then hunts a red', () => {
     const def = mapOf('landfall', 'boss', undefined, 'jarl');
     const room = new Room({ mode: 'boss', boss: 'jarl', bots: 0 }, def);
     room.receive(join(room, 'h'), input(0));
@@ -103,13 +105,20 @@ describe('the Jarl: the common frame', () => {
       20,
       room.players().find(p => p.info.team === ATTACKERS)!,
     );
+    expect([throne.act, throne.hp]).toEqual([ACT.INTRO, BARS[PHASE.HUNT]]);
+    relieve(room);
+    room.harm(
+      boss,
+      20,
+      room.players().find(p => p.info.team === ATTACKERS)!,
+    );
     expect([throne.act, throne.hp]).toEqual([ACT.ROAR, BARS[PHASE.HUNT]]);
     ticks(room, ROAR + 2);
     expect(throne.act).toBe(ACT.FIGHT);
     expect(throne.foe).toBe(room.players().find(p => p.info.team === ATTACKERS)!.info.id);
   });
 
-  it('waits for a first person in play, his roar whole and the clock still, 15 s at most', () => {
+  it('waits for a first person in play, his cinematic whole and the clock still, 15 s at most', () => {
     const def = mapOf('landfall', 'boss', undefined, 'jarl');
     const start = () => {
       const room = new Room({ mode: 'boss', boss: 'jarl', bots: 11 }, def);
@@ -120,19 +129,19 @@ describe('the Jarl: the common frame', () => {
     const { room, conns, throne, clock } = start();
     const at = () => room.players().map(({ state: { x, y, z } }) => [x, y, z]);
     const [t, was] = [throne.t, at()];
-    expect(t).toBeGreaterThanOrEqual(ROAR - 1);
+    expect(t).toBe(INTRO);
     ticks(room, 10 * TICK_HZ);
-    expect([throne.act, throne.t, room.ctf.wire().clock]).toEqual([ACT.ROAR, t, clock]);
+    expect([throne.act, throne.t, room.ctf.wire().clock]).toEqual([ACT.INTRO, t, clock]);
     expect(at()).toEqual(was);
     room.receive(conns[1], input(0));
     ticks(room, 1);
     expect(throne.t).toBe(t - 1);
     ticks(room, t);
-    expect(throne.act).not.toBe(ACT.ROAR);
+    expect(throne.act).toBe(ACT.WATCH);
     // Everyone plays already: the next match opens at once.
     throne.reset();
     ticks(room, 3);
-    expect(throne.t).toBeLessThan(ROAR);
+    expect(throne.t).toBeLessThan(INTRO);
 
     const shut = start();
     ticks(shut.room, WAIT_MOST);

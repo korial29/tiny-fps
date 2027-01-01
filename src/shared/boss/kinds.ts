@@ -3,8 +3,9 @@
 // (bars) and in each one's own acts (room/boss/).
 import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
-import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE } from './data';
+import { ACT, BOSS_MAP, BOSS_ROLE, BOSS_TIME, PHASE, WAVES } from './data';
 import { BOSS_NAMES } from './names';
+import { GUARDS, INTRO } from './wave';
 
 export const BOSS_KINDS = ['dictator', 'jarl', 'dreadnought', 'kazehime'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
@@ -27,23 +28,33 @@ export interface Boss {
   farewell: number;
   /** Red's players at most, the people among them: bots fill up to it. */
   reds: number;
+  /** The guards he sends, a count a wave: the Dictator's while he is on his throne, the others' before they fight (wave.ts). */
+  waves: readonly number[];
+  /** Ticks of the cinematic his fight starts on, if any. */
+  intro?: number;
 }
 
-/** The Jarl's acts: his own, from ROAR to HOWL, and those he shares with the Dictator. */
-const JARL_ACTS: ReadonlySet<number> = new Set([
+/** What the capitals' bosses share with the Dictator, and their acts before they fight. */
+const SHARED = [
   ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...[ACT.ORDER, ACT.WATCH],
+];
+
+/** The Jarl's acts: his own, from ROAR to HOWL, his cinematic, and those he shares. */
+const JARL_ACTS: ReadonlySet<number> = new Set([
+  ...[...SHARED, ACT.INTRO],
   ...Object.values(ACT).filter(a => a >= ACT.ROAR && a <= ACT.HOWL),
 ]);
 
 /** The Dreadnought's acts: its own, from WAKE to BEAM, and those it shares. */
 const DREAD_ACTS: ReadonlySet<number> = new Set([
-  ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...SHARED,
   ...Object.values(ACT).filter(a => a >= ACT.WAKE && a <= ACT.BEAM),
 ]);
 
 /** Kazehime's acts: her own, from SUMMON to SPENT, and those she shares. */
 const KAZE_ACTS: ReadonlySet<number> = new Set([
-  ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+  ...SHARED,
   ...Object.values(ACT).filter(a => a >= ACT.SUMMON && a <= ACT.SPENT),
 ]);
 
@@ -57,6 +68,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     map: BOSS_MAP,
     farewell: 0,
     reds: Infinity,
+    waves: WAVES,
   },
   // The chief of the Krigare capital, Driftwood Cove (docs/JARL.md; the user, 2026-12-25).
   jarl: {
@@ -68,6 +80,8 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     map: 'landfall',
     farewell: 3 * TICK_HZ,
     reds: 4,
+    waves: GUARDS,
+    intro: INTRO,
   },
   // The machine of the Terran capital, Cinder Roof (docs/DREADNOUGHT.md; the user, 2026-12-25).
   dreadnought: {
@@ -79,6 +93,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     map: 'highline',
     farewell: 3 * TICK_HZ,
     reds: 4,
+    waves: GUARDS,
   },
   // The goddess of the wind of the Hyoko capital, Ash Chapel (docs/KAZEHIME.md; the user, 2026-12-25).
   kazehime: {
@@ -90,6 +105,7 @@ export const BOSSES: Readonly<Record<BossKind, Boss>> = {
     map: 'seraphfall',
     farewell: 3 * TICK_HZ,
     reds: 4,
+    waves: GUARDS,
   },
 };
 

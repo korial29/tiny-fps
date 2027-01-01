@@ -42,7 +42,10 @@ const HELD = { id: 3, x: 55.5, y: 2.1, z: 190.07 };
 describe('snapshot: the Jarl', () => {
   it('round-trips both phases and every act of his', () => {
     for (const phase of [PHASE.HUNT, PHASE.RAGE]) {
-      for (const act of [ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE]) {
+      for (const act of [
+        ...[ACT.FIGHT, ACT.REST, ACT.KNEEL, ACT.BROKEN, ACT.RISE],
+        ...[ACT.INTRO, ACT.ORDER, ACT.WATCH],
+      ]) {
         expect(back(jarl({ phase, act, t: 44, foe: 2 }))).toEqual(
           jarl({ phase, act, t: 44, foe: 2 }),
         );
@@ -81,8 +84,11 @@ describe('snapshot: the Jarl', () => {
     expect(bad(AT, 7)).toBeNull();
     expect(bad(AT, 0x80)).toBeNull();
     expect(bad(AT, 0x87)).toBeNull();
-    // An act of 63, one between his and the last, and the Dictator's own wind-up (2) in his phase.
-    expect(bad(AT, 5 | (3 << 5))).toBeNull();
+    // An act of 51, one past the last, one between his and those, and the Dictator's own wind-up (2) in his phase.
+    const past = good.slice();
+    [past[AT], past[AT + 1]] = [5 | (3 << 5), 3 << 4];
+    expect(read(past)).toBeNull();
+    expect(bad(AT, 5 | (2 << 5))).toBeNull();
     expect(bad(AT + 1, ACT.WINDUP << 4)).toBeNull();
     // The Jarl's roar (14) in the Dictator's phase 2.
     const his = bytes(encode({ ...jarl(), phase: PHASE.SABER, jarl: undefined })).slice();

@@ -4,6 +4,7 @@
 // are left out, and nothing else.
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../../../test/predict';
+import { relieve } from '../../../test/relieve';
 import { join, peer, roster } from '../../../test/room';
 import { ACT, PHASE } from '../../shared/boss/data';
 import { DREAD_BOX, WAKE } from '../../shared/boss/dread/data';
@@ -46,6 +47,7 @@ const run = (
   const throne = room.ctf.boss!;
   const boss = room.players().find(p => p.info.id === throne.boss)!;
   const mate = room.players().find(p => p.info.name === 'mate')!;
+  relieve(room);
   for (let k = 0; k < WAKE + 1; k++) {
     room.tick();
   }

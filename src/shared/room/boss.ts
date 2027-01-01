@@ -32,6 +32,7 @@ import { gliding } from './boss/flight';
 import { jarl } from './boss/jarl';
 import { kazehime } from './boss/kaze';
 import { broken } from './boss/kaze/shrines';
+import { post } from './boss/guards';
 import { saber } from './boss/saber';
 import { shell } from './boss/shell';
 import { fall, storm } from './boss/storm';
@@ -96,9 +97,12 @@ const recruit = (
   return room.peers.get(conn);
 };
 
+/** Whether Kazehime's wave is her priests and her shrines now, not the guards she sends first. */
+const raises = (throne: Throne): boolean => throne.kind === 'kazehime' && !throne.waving();
+
 /** What the `k`-th of a wave's bodies is called: a guard, or Kazehime's priests, then their shrines. */
 const nameOf = (throne: Throne, k: number): string =>
-  throne.kind !== 'kazehime' ? 'Guard' : k < SHRINE.n ? 'Priest' : 'Shrine';
+  !raises(throne) ? 'Guard' : k < SHRINE.n ? 'Priest' : 'Shrine';
 
 /**
  * The bot `p`, just in, as one of the Dictator's guards (the user, 2026-12-31): where it stands, with the halberd alone and his
@@ -131,14 +135,15 @@ export const levy = (room: Room): void => {
     return;
   }
   const him = BOSSES[throne.kind];
+  // No man of these waves is ever missing; Kazehime's priests fit beside her four reds.
+  const all = throne.kind === 'dictator' || throne.waving();
   for (;;) {
     const players = room.players();
     const bots = players.filter(p => p.bot);
     const mine = bots.filter(p => p.info.team === ATTACKERS);
-    const places =
-      throne.kind === 'dictator'
-        ? room.rules.maxPlayers - room.size - 1 - throne.guards.length - throne.owed
-        : Infinity;
+    const places = all
+      ? room.rules.maxPlayers - room.size - 1 - throne.guards.length - throne.owed
+      : Infinity;
     const allies = Math.max(0, Math.min(room.allies(room.size), him.reds - room.size, places));
     const full = players.length >= room.rules.maxPlayers;
     const lead = players.find(p => !p.bot);
@@ -162,7 +167,7 @@ export const levy = (room: Room): void => {
         return;
       }
       throne.appoint([{ id: p.info.id, team: DICTATOR, bot: true, since: p.since }]);
-    } else if (full && throne.owed && throne.kind === 'dictator') {
+    } else if (full && throne.owed && all) {
       const fallen = bots.find(p => p.state.down && throne.guards.includes(p.info.id));
       if (!fallen) {
         return;
@@ -181,7 +186,10 @@ export const levy = (room: Room): void => {
         enrol(room, p, throne.leads());
       }
       throne.enlisted(p.info.id);
-      if (throne.kind === 'kazehime' && k >= SHRINE.n) {
+      if (throne.waving()) {
+        post(room, p, k);
+      }
+      if (raises(throne) && k >= SHRINE.n) {
         // A shrine's body plays nothing and never steps (kaze/shrines.ts holds it).
         room.minds.set(p.info.id, () => null);
       }
@@ -329,10 +337,9 @@ export const reign = (room: Room, players: readonly Player[]): void => {
       room.roster();
     }
   }
-  throne.left =
-    throne.kind === 'kazehime'
-      ? throne.kaze.shrines.filter(s => s.id >= 0).length
-      : throne.guards.filter(up).length;
+  throne.left = raises(throne)
+    ? throne.kaze.shrines.filter(s => s.id >= 0).length
+    : room.players().filter(p => throne.guards.includes(p.info.id) && !p.state.down).length;
   const boss = room.players().find(p => p.info.id === throne.boss);
   if (!boss) {
     return;
@@ -351,13 +358,14 @@ export const reign = (room: Room, players: readonly Player[]): void => {
 
 /**
  * Whether player `id` is no target for the bots: the Dictator on his throne, out of the fight
- * (the user, 2026-12-19); the guards' chief while his men are up, whom nothing hurts; Kazehime behind her shrines, and a shrine whose priest is up.
+ * (the user, 2026-12-19); another boss while the guards he sent fight; the guards' chief while his men are up, whom nothing hurts; Kazehime behind her shrines, and a shrine whose priest is up.
  */
 export const aloof = (room: Room, id: number): boolean => {
   const throne = room.ctf.boss;
   return (
     !!throne &&
-    ((throne.boss === id && (throne.phase === PHASE.THRONE || throne.sealed())) ||
+    ((throne.boss === id &&
+      (throne.phase === PHASE.THRONE || throne.waving() || throne.sealed())) ||
       throne.kaze.shrines.some(s => s.id === id && s.priest >= 0) ||
       room.players().some(p => p.info.id === id && hangsBack(room, p)))
   );

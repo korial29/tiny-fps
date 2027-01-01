@@ -3,6 +3,7 @@
 // people whose places the tests set; no red bot.
 import { describe, expect, it } from 'vitest';
 import { input, join, ticks } from '../../../../../test/room';
+import { relieve } from '../../../../../test/relieve';
 import { ALTAR_AT, COVERS, DECK, FLOOR } from '../../../altar/data';
 import { barOf } from '../../../boss';
 import { BROKEN, BROKEN_LAST, RISE } from '../../../boss/acts';
@@ -27,6 +28,7 @@ import {
 } from '../../../boss/kaze/data';
 import { gale, reachOf } from '../../../boss/kaze/gales';
 import { BOSSES } from '../../../boss/kinds';
+import { ORDER } from '../../../boss/wave';
 import { TICK_HZ } from '../../../constants/core';
 import { HP_MAX } from '../../../constants/health';
 import { mapOf } from '../../../maps';
@@ -55,6 +57,7 @@ const setup = (n = 1, phase: number = PHASE.SUMMONING) => {
     Object.assign(p.state, { x, y: DECK, z, vx: 0, vy: 0, vz: 0, hp: HP_MAX, stun: 0, armor: 0 });
   reds.forEach((p, i) => put(p, AX + i * 3, AZ + 15));
   conns.forEach(c => room.receive(c, input(0, 0)));
+  relieve(room);
   ticks(room, SUMMON + 2);
   let seq = 1;
   /** `t` ticks with everyone's page sending its still inputs: a person's body steps on them alone. */
@@ -135,6 +138,7 @@ describe('Kazehime: her shrines', () => {
     const c = join(room, 'h');
     room.tick();
     room.receive(c, input(0, 0));
+    relieve(room);
     ticks(room, 5);
     const { kaze } = room.ctf.boss!;
     const [s] = kaze.shrines;
@@ -349,10 +353,10 @@ describe('Kazehime: the match', () => {
     );
     const c = join(room, 'h');
     ticks(room, 2 * SUMMON);
-    expect(room.ctf.boss!.act).toBe(ACT.SUMMON);
+    expect(room.ctf.boss!.act).toBe(ACT.ORDER);
     room.receive(c, input(0, 0));
-    ticks(room, SUMMON + 2);
-    expect(room.ctf.boss!.act).not.toBe(ACT.SUMMON);
+    ticks(room, ORDER + 2);
+    expect(room.ctf.boss!.act).toBe(ACT.WATCH);
   });
 
   it('ends 3 s after her death, won by red, executed or left to her stun; then starts again', () => {
@@ -379,7 +383,7 @@ describe('Kazehime: the match', () => {
       mapOf('seraphfall', 'boss', undefined, 'kazehime'),
     );
     join(room, 'watcher');
-    room.tick();
+    relieve(room);
     const throne = room.ctf.boss!;
     const boss = room.players().find(p => p.info.id === throne.boss)!;
     const seen = new Set<number>();

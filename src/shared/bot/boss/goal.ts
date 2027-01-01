@@ -10,6 +10,7 @@ import type { Seat } from '../../boss/data';
 import { GATHER_WARN } from '../../boss/acts';
 import { postAt } from '../../boss/kaze/places';
 import { warded } from '../../boss/ward';
+import { waving } from '../../boss/wave';
 import type { Vec3 } from '../../nav';
 import { glory } from '../../tackle';
 import { KEY } from '../../types';
@@ -128,6 +129,10 @@ export class BotBoss extends BotLand {
         this.why = 'free';
         return within(b.lair, ringSpot(me, this.reds(s), jarl, s.world.def.teams[me.team].base));
       }
+    }
+    if (waving(b.act)) {
+      // The guards a boss sends run at red, no errand first, and red fights them: he is no target yet.
+      return me.team === DICTATOR ? this.hunts(s, b) : this.cull(s, b);
     }
     if (b.kind === 'kazehime') {
       const to = this.windward(s, b);
@@ -492,6 +497,11 @@ export class BotBoss extends BotLand {
       this.why = 'post';
       return post;
     }
+    return this.hunts(s, b);
+  }
+
+  /** At the nearest red. */
+  private hunts(s: Sight, b: BossSight): Vec3 {
     const red = this.closest(s, ATTACKERS);
     this.why = 'hunt';
     return red ? at(red.state) : seat(b.lair.arena);

@@ -16,6 +16,7 @@ import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
+import { sentKit } from './boss/guards';
 import { squashed } from './caves/squashed';
 import { bared, spent, sways, turned, yields } from './caves/ward';
 import { wince } from './infiltration';
@@ -145,7 +146,7 @@ export const harming = {
           : kit;
     // An infiltration's guard goes at the pace of what he does (infiltration/).
     const watch = this.ctf.sneak?.guards.get(p.info.id);
-    return watch ? pacedKit(own, watch.pace) : own;
+    return watch ? pacedKit(own, watch.pace) : sentKit(this, p, own);
   },
 
   /**

@@ -38,6 +38,14 @@ export const RED_AT: readonly (readonly [x: number, z: number])[] = [
   [13.6, 104.5],
 ];
 
+/** Where the guards she sends first wait for her order, before the altar, each with a clear way to red. */
+export const GUARDS_AT: readonly (readonly [x: number, z: number])[] = [
+  [36.5, 97.6],
+  [36.5, 102.4],
+  [38, 94.6],
+  [38, 105.4],
+];
+
 /**
  * What closes it, side by side along each edge of the floor, THICK (seraph/ruins.ts) metres thick: `rail`, a broken
  * balustrade under ropes of paper charms, the void in full view; `low`, a stretch of wall broken off at `h`; `window`, one

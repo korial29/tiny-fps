@@ -3,6 +3,7 @@
 // phases. The reds are people whose places the tests set, down the lane to its west; no red bot.
 import { describe, expect, it } from 'vitest';
 import { input, join, ticks } from '../../../../../test/room';
+import { relieve } from '../../../../../test/relieve';
 import { barOf } from '../../../boss';
 import { KNEEL, RISE, SPARE } from '../../../boss/acts';
 import { ACT, ATTACKERS, BARS, PHASE } from '../../../boss/data';
@@ -66,6 +67,7 @@ const setup = (n = 1, phase: number = PHASE.FORTRESS) => {
   reds.forEach((p, k) => put(p, 15, k * 2 - 1));
   // It wakes at a person's first input (awaits()).
   live(1);
+  relieve(room);
   ticks(room, WAKE + 1);
   if (phase !== throne.phase) {
     [throne.phase, throne.hp] = [phase, barOf(phase)];
@@ -98,7 +100,7 @@ const at = (f: Fight, act: number, last: number, heat = 0) => {
 };
 
 describe('the Dreadnought: the common frame', () => {
-  it('wakes untouchable at its place, wide and tall, then takes a mark', () => {
+  it('wakes untouchable at its place once its guards are beaten, wide and tall, then takes a mark', () => {
     const def = mapOf('highline', 'boss', undefined, 'dreadnought');
     const room = new Room({ mode: 'boss', boss: 'dreadnought', bots: 0 }, def);
     room.receive(join(room, 'h'), input(0));
@@ -110,6 +112,8 @@ describe('the Dreadnought: the common frame', () => {
     expect([boss.state.x, boss.state.y, boss.state.z]).toEqual([ax, ay, az]);
     expect(boss.state.dread).toBe(true);
     expect([room.rules.timeLimit, room.mapName]).toEqual([480, 'highline']);
+    room.harm(boss, 20, red);
+    relieve(room);
     room.harm(boss, 20, red);
     expect([throne.act, throne.hp]).toEqual([ACT.WAKE, BARS[PHASE.FORTRESS]]);
     ticks(room, WAKE + 2);
@@ -384,7 +388,7 @@ describe('the Dreadnought: its fight whole', () => {
     const def = mapOf('highline', 'boss', undefined, 'dreadnought');
     const room = new Room({ mode: 'boss', boss: 'dreadnought', bots: 11 }, def);
     join(room, 'watcher');
-    room.tick();
+    relieve(room);
     const throne = room.ctf.boss!;
     const boss = room.players().find(p => p.info.id === throne.boss)!;
     const seen = new Set<number>();

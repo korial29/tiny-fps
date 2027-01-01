@@ -156,6 +156,11 @@ the relay's court to the west, blue in the site's yard to the east.
   the bots' own pilot: a marine and a Hunter take the same time for both sides within 5 %, a ninja within 6 %, and so
   does a bot by the way it plans itself. Sheets on a rope over the court's street (`SHEETS`) hide red's flag from the
   roofs, which looked down on it from twice as many places as on blue's.
+- **What times do not show.** Bots based east won more captures, whichever team they were (2027-01-01, matches with the
+  bases swapped): 3.3 more a match. Two spots of the map were unequal. Red's flag stood in the main street's line, in an
+  attacker's view for 6 s from 60 m against 0.6 s for blue's: it now stands 1 m further north, and the test holds the
+  time in view. The double damage lay at the west end of the footbridge, where red's men come back: it is now in the
+  middle. Over 28 matches the gap is 1.3, the east still ahead.
 - **Coming back.** `WorldDef.camps` names 16 places a side: 6 s from his own flag and 9 s from the other's on the mean,
   for both. Every haven round the flag, as elsewhere, would have brought blue back 0.8 s nearer its own.
 - **What is added** (`revolt/bases.ts`), to the yards alone: an emblem's plinth and a wall of sandbags each, the sheets, and crates

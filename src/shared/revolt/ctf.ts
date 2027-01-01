@@ -20,7 +20,7 @@ const RED: Spawn[] = [
   [-42.6, 0, 8, N],
   [-41.2, 0, 9.6, N],
   [-42.6, 0, 11.2, N],
-  [-41.2, 0, 12.8, N],
+  [-41.2, 0, 12.4, N],
   [-41.4, 0, -6.4, S],
   [-42.7, 0, -7.8, S],
   [-41.4, 0, -9.2, S],
@@ -40,7 +40,7 @@ const BLUE: Spawn[] = [
 const red: TeamDef = {
   base: FLAGS[0],
   spawns: RED,
-  rack: [-39, 0, -3.1],
+  rack: [-41, 0, 4.1],
   blade: [-25.9, 0, 9.5],
   rifle: [-38.2, 0, 5.2],
   flak: [-18.6, 0, -3.1],
@@ -180,15 +180,19 @@ export const REVOLT_CTF: WorldDef = {
   routes: [[], [], NOSE.map(hop), [...STEPS_UP.slice(2), ...DOWN].map(hop)],
   camps: CAMPS,
   jumps: [...RUN_JUMPS, ...STEPS_UP.slice(0, 2).map(hop), across(OVER)],
-  // As many close to each flag, and as far: the double damage waits half way, at the end of the roofs' bridge, the super armour
+  // As many close to each flag, and as far: the double damage waits half way, in the middle of the roofs' bridge (at its west end the fight for it fell on red's men coming back), the super armour
   // in the leader's hall.
   ammo: [
     ...REVOLT_ARENA.ammo!.filter(
       ([x, , z]) => !(x === -41.4 && z === 23.2) && !(x === -37.3 && z === 5),
     ),
-    [-42.6, 0, 4.2],
+    [-39, 0, -3.7],
     [43.2, 0, 1.4],
   ],
+  // The arena's, but the one at red's flag: further up its court, as blue's is from its own.
+  packs: REVOLT_ARENA.packs!.map(([x, y, z]): Vec3 =>
+    x === -42.8 && z === -3 ? [-42.6, 0, -4] : [x, y, z],
+  ),
   cells: [
     [-20, 4.8, -13.4],
     [23, 5.8, -37.4],
@@ -196,6 +200,6 @@ export const REVOLT_CTF: WorldDef = {
     [38.6, 3.2, 18.7],
     [-42, 5.4, -8],
   ],
-  furies: [[-3, 4, 16.2]],
+  furies: [[0, 4, 16.2]],
   plates: [[-2.8, 0, -15.4]],
 };

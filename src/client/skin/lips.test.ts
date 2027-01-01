@@ -88,4 +88,25 @@ describe('the lips', () => {
     expect(gape(MOUTH_X)).toBe(0);
     expect(onJaw(0.02, -0.02)).toBe(1);
   });
+
+  it('stretch the cheek past their corner with no crease as the jaw opens', () => {
+    const STEP = 0.003;
+    /** The most the jaw's weight changes slope from a row to the next (3 mm), per centimetre, up and down and across. */
+    let [up, across] = [0, 0];
+    for (let ax = MOUTH_X + 0.0015; ax < 0.07; ax += 0.0005) {
+      for (let dy = -0.03; dy < 0.03; dy += 0.0005) {
+        const at = (x: number, y: number) => onJaw(ax + x * STEP, dy + y * STEP);
+        const bend = (a: number, b: number) => (Math.abs(a + b - 2 * at(0, 0)) / STEP) * 0.01;
+        up = Math.max(up, bend(at(0, 1), at(0, -1)));
+        across = ax > MOUTH_X + STEP ? Math.max(across, bend(at(1, 0), at(-1, 0))) : across;
+      }
+    }
+    // They were 0.68 and 0.67, the cheek starting on the line and all of it within 13 mm.
+    expect(up).toBeLessThan(0.2);
+    expect(across).toBeLessThan(0.2);
+    // The upper lip stays on the skull, and the face over it; the cheek beside the mouth goes already on the line.
+    expect(onJaw(0.015, 0.001)).toBe(0);
+    expect(onJaw(0.03, 0)).toBeGreaterThan(0.01);
+    expect(onJaw(0.03, 0.0031)).toBe(0);
+  });
 });

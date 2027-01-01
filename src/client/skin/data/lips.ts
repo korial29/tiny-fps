@@ -20,6 +20,20 @@ export const GAPE = [3.3, 0.75];
 export const GAPE_DEEP = 0.013;
 /** How far the jaw's channel (CH.JAW) turns what is whole on the jaw, radians. */
 export const JAW_TURN = 0.22;
+/**
+ * The cheek's share of the jaw (onJaw()): from `from` to `to` across it comes to start `up` over the line between the lips
+ * (no higher: nothing over the upper lip goes down with the jaw) and to end `deep` lower; from `wide` out it ends lower
+ * still, by `slant` a metre, that bend `round` metres soft. Sharper, it was a crease from the mouth to the ear as he spoke.
+ */
+export const CHEEK = {
+  from: 0.016,
+  to: 0.027,
+  up: 0.003,
+  deep: 0.012,
+  wide: 0.0308,
+  slant: 1.2,
+  round: 0.006,
+};
 /** The baked shade: on the upper lip (it faces down), in the mouth's corners. */
 export const LIP_SHADE = [0.15, 0.28];
 /** The line between the closed lips, as a share of their colour. */

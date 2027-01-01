@@ -852,6 +852,8 @@ export const ONLY: Record<string, string[]> = {
   // forearm past their limits, and known.ts takes no new entry. crossbow/swap/swap.test.ts holds them.
   boltswap: [],
   boltburst: [],
+  // Any other role there is no boss (run.ts), but a man as the feast has him.
+  bossbite: ['dictator'],
   clawcharge: ['xeno'],
   clawhalf: ['xeno'],
   clawrun: ['xeno'],

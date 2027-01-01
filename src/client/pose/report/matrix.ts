@@ -20,8 +20,8 @@ const PISTOL_MOVES = ['shoot', 'runshoot'];
  */
 const NEVER: Record<string, string[]> = {
   xeno: ['slide', 'roll'],
-  // The Dictator moves as the marine does (dictator/): only his throne is his own.
-  dictator: Object.keys(MOVES).filter(m => m !== 'throne'),
+  // The Dictator moves as the marine does (dictator/): only his throne is his own, and a xeno's bite (boss/bite/).
+  dictator: Object.keys(MOVES).filter(m => m !== 'throne' && m !== 'bossbite'),
   guard: Object.keys(MOVES).filter(m => !m.startsWith('pole')),
   // The Jarl has none of the men's (jarl/acts/): the host moves him.
   jarl: Object.keys(MOVES).filter(m => !m.startsWith('jarl')),

@@ -161,12 +161,15 @@ const sends = (m: Moment, u: number, from: Stance): Stance => {
   );
   const hit = knock(u, C.sent, 0.55, 2.3);
   const k = bump(u, wound, C.lowers[0] + 0.5);
+  const late = bump(u, C.sent + 0.12, C.sent + 0.75) + 0.3 * k * drift(m.T, 549, 1.1);
   const o = plus(winded(b, m.T, 0.5, 0.5), {
     // It stops dead at its end, and the rest of him takes it.
     chest: [0.03 * hit, 0.03 * knock(u, C.sent + 0.05, 0.5, 2), 0],
     head: [0.07 * hit, 0.02 * k * drift(m.T, 526, 1.3), 0],
     armL: [0.02 * hit, -0.05 * hit + 0.02 * k * drift(m.T, 527, 1.6), 0.02 * hit],
     armR: [0, 0.03 * knock(u, C.sent + 0.03, 0.6, 1.8), 0],
+    // His heel behind him gives after the rest.
+    legR: [0, 0.012 * late, 0, 0, 0, 0, -0.1 * late],
   });
   return on ? lowered(o, watched(m), on, u) : o;
 };

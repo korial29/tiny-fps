@@ -106,7 +106,7 @@ const BLUE: TeamDef = {
 export const DEN: WorldDef = {
   ...BEACH,
   tag: 'Beach · the Jarl’s den',
-  lore: 'The Krigare fenced the end of the beach with the forest’s trunks and what the wreck gave them. Inside, by the great fire, their Jarl waits for whoever comes to take the cove.',
+  lore: 'The Krigare walled off the end of the beach with steel plate and what the wreck gave them. Inside, by the burning reactor, their Jarl waits for whoever comes to take the cove.',
   brushes: [
     ...BEACH.brushes.filter(b => !cleared(b)),
     ...FENCES,

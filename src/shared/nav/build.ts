@@ -18,6 +18,7 @@ import { ACROSS, CROSSINGS, ROUTES, end } from './crossings';
 import { flat, floors } from './geometry';
 import { cells, portals } from './portals';
 import { locate } from './locate';
+import { stepOffs } from './off';
 
 /**
  * Adds a route's legs from `start` as links: a jump with the run up to it, a slide; the runs
@@ -137,6 +138,9 @@ const build = (w: World, climbs: boolean): Nav => {
         links(nav, w, from, legs, k, false, true);
       }
     });
+  }
+  if (lanes.length) {
+    stepOffs(nav, w, w.def.teams[0].base);
   }
   if (ownOf(w.def) === HIGHLINE) {
     const [red] = w.def.teams;

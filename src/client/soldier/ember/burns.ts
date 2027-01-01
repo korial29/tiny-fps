@@ -13,11 +13,14 @@ import { FEAST } from '../../xeno/feast/constants';
 import { fried } from '../grasp';
 import type { Runner } from '../types';
 import { EMBERS, STAGED } from './data';
+import { settled } from './settled';
 
-/** A player's burn: up, or the seconds since he fell and those of them that count toward it. */
+/** A player's burn: up, or the seconds since he fell, since his death's staging was over, he has lain still, and he has burnt for. */
 interface Burn {
   up: boolean;
   since: number;
+  free: number;
+  still: number;
   t: number;
   /** Put down by a crawler on his face: his body rises as a zombie (survival/rise/), it does not burn. */
   rises: boolean;
@@ -53,6 +56,18 @@ export const release = (r: Runner): void => {
   r.trail = createTrail();
 };
 
+/** Whether the body of `p` catches fire this frame, `dt` seconds after the last. */
+const lit = (b: Burn, r: Runner, p: PlayerState, dt: number): boolean => {
+  const { WAIT, HELD, CAP, REST } = EMBERS;
+  if (staged(r, p, b.since)) {
+    b.free = b.still = 0;
+    return false;
+  }
+  b.free += dt;
+  b.still = settled(r, dt) ? b.still + dt : 0;
+  return b.free >= CAP || (b.since >= WAIT && b.free >= REST && b.still >= HELD);
+};
+
 export const createBurns = () => {
   const burns = new Map<number, Burn>();
 
@@ -60,7 +75,7 @@ export const createBurns = () => {
   const clocked = (p: PlayerState, dt: number, own: boolean): Burn => {
     let b = burns.get(p.id);
     if (!b) {
-      b = { up: own, since: Infinity, t: Infinity, rises: false };
+      b = { up: own, since: Infinity, free: 0, still: 0, t: Infinity, rises: false };
       burns.set(p.id, b);
     }
     if (!p.down) {
@@ -68,10 +83,9 @@ export const createBurns = () => {
       b.rises = crawled(p);
     } else if (b.up) {
       b.up = false;
-      b.since = b.t = 0;
+      b.since = b.free = b.still = b.t = 0;
     } else {
       b.since += dt;
-      b.t += dt;
     }
     return b;
   };
@@ -99,18 +113,19 @@ export const createBurns = () => {
           continue;
         }
         if (!p.down) {
-          r.ember = undefined;
+          r.ember = r.burns = undefined;
           continue;
         }
         if (b.rises || boss(r, p.id) || lies?.(p.id)) {
           continue;
         }
-        const { FALL, BURN, REST } = EMBERS;
-        if (b.t < FALL && staged(r, p, b.since)) {
-          b.t = Math.min(b.t, FALL - REST);
+        r.burns = true;
+        // Lit, he burns to the end, whatever his body does.
+        if (b.t > 0 || lit(b, r, p, dt)) {
+          b.t += dt;
         }
         // The rail gun's bolt burns him its own way.
-        const k = p.fried ? +(fried(p) >= 1) : Math.min(Math.max((b.t - FALL) / BURN, 0), 1);
+        const k = p.fried ? +(fried(p) >= 1) : Math.min(b.t / EMBERS.BURN, 1);
         if (k >= 1 && r.ember !== 1) {
           release(r);
         }

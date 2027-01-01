@@ -116,8 +116,8 @@ export const stance = (
         rest: RESTS[skeletonOf(r.build ?? 0, r.look?.role === ROLE.XENO)],
       }
     : r.gait.pose();
-  // Lying down, it sinks into the roof for the last half second.
-  const sink = p.down ? 0.5 * Math.min(Math.max(1 - p.down / 30, 0), 1) : 0;
+  // Lying down, it sinks into the roof for the last half second; but one that burns away (ember/), never.
+  const sink = p.down && !r.burns ? 0.5 * Math.min(Math.max(1 - p.down / 30, 0), 1) : 0;
   if (p.down) {
     pose = {
       ...pose,

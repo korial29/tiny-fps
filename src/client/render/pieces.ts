@@ -10,6 +10,8 @@ import { DENSE } from '../xeno/data/bend';
 const NO_GLOW = [0, 0, 0] as const;
 /** A piece's fold when it has none (Draw.o). */
 const UNFOLDED = new Float32Array(4);
+/** What a piece burns in when it does not say: the rail gun's violet, nothing charred first. */
+const BOLT = [...ARC, 0];
 /** Where a blade's line is drawn in the near shadow window, in texels aside: round it, so three texels wide or more at any slope. */
 const WIDE = [-1, 0, 1].flatMap(x => [-1, 0, 1].map(y => [x, y] as const));
 
@@ -49,7 +51,7 @@ export const placePieces = (
     // bolt's are left as they were (its look stays as it is, the user, 2026-12-31).
     uni('uniform1i', 'Zo', v && !f ? m.first : 0);
     if (z && !depth) {
-      uni('uniform3fv', 'Zc', v ?? ARC);
+      uni('uniform4fv', 'Zc', v ?? BOLT);
     }
     if (f) {
       // Posed by the shader from its texels: no vertex array.

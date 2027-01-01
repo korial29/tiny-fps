@@ -1,5 +1,5 @@
 // A dead body burning away in red (src/client/soldier/ember/): the runner dies 0.3 s after the reset,
-// falls limp, burns and is gone 1.7 s later. Fixed cameras, never moved to flatter a result.
+// falls limp, lies until he is still, burns and is gone (ember/data.ts). Fixed cameras, never moved to flatter a result.
 // Shot from the front (FALL.SHOT, thrown back).
 const dies = [0.3, { down: 120, hp: 0, fell: 48 }];
 const target = role => ({
@@ -15,11 +15,11 @@ const target = role => ({
   defaults: ['near'],
   scenes: {
     // The whole of it at real speed; and the sheet's frames, a tenth of a second apart.
-    death: { cams: 'near', frames: '135', fps: '60', warmup: '1', speed: '0' },
-    strip: { cams: 'near', frames: '22', fps: '10', warmup: '1', speed: '0' },
+    death: { cams: 'near', frames: '264', fps: '60', warmup: '1', speed: '0' },
+    strip: { cams: 'near', frames: '48', fps: '10', warmup: '1', speed: '0' },
     kit: {
       cams: 'kit',
-      frames: '135',
+      frames: '264',
       fps: '60',
       warmup: '1',
       speed: '0',
@@ -39,3 +39,12 @@ export const emberBolt = {
 
 export const emberMarine = target('marine');
 export const emberXeno = target('xeno');
+export const emberNinja = target('ninja');
+export const emberHunter = target('hunter');
+
+/** His back 0.7 m from a wall of Highline, the shot throwing him at it. */
+const walled = target('marine');
+export const emberWall = {
+  ...walled,
+  page: { ...walled.page, set: { ...walled.page.set, x: 42, y: 19, z: 208.3 } },
+};

@@ -1,6 +1,6 @@
-// The prologue's pictures follow one another by themselves up to the caves' page (the user, 2026-12-31:
-// "chain the intro pictures rather than press a button each time"). The button and a press still go
-// on sooner. The caves' page keeps its button: the browser gives the mouse to the game on a press alone.
+// The prologue's pictures follow one another by themselves into the caves, as a film with no button
+// (the user, 2026-12-31, then 2027-01-01: "no yellow button to click, for the immersion"). A press
+// skips a scene. The mouse is held from the first (cinema/grip.ts), for the game to take over.
 import { reducedMotion } from '../cinema/picture';
 import type { Stage } from '../cinema/stage';
 import type { Narrator } from '../narrator/narrator';

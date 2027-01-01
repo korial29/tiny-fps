@@ -25,12 +25,13 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const make = (held = false) => {
+const make = (held = false, film = false) => {
   const blip = vi.fn();
   const s = createStage(document.body, {
     caption: 'Briefing',
     scene: 'briefing',
     held: () => held,
+    film,
     blip,
   });
   const next = vi.fn();
@@ -80,6 +81,15 @@ describe('the stage', () => {
     s.actions.querySelector('button')!.click();
     expect(next).not.toHaveBeenCalled();
     key('Space');
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on at the first press in the film, a double click and a held key counting once', () => {
+    const { s, next } = make(false, true);
+    s.say(['A long line to type.']);
+    s.root.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+    s.root.dispatchEvent(new MouseEvent('click', { detail: 2 }));
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', repeat: true, cancelable: true }));
     expect(next).toHaveBeenCalledTimes(1);
   });
 

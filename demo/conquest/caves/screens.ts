@@ -1,5 +1,5 @@
-// The caves' two pages in the conquest (docs/CAVES.md, 2026-12-28): the exile before them, which its
-// button starts (and which a quit or a reload comes back to), and the promotion after them: his rank, the
+// The caves' two pages in the conquest (docs/CAVES.md, 2026-12-28): the exile before them, the
+// last scene of the opening film (which a quit or a reload comes back to), and the promotion after them: his rank, the
 // weapons and the armour it gives. The weapons are read from UNLOCKS, so that a change there shows here.
 import { classKey } from '../../../src/client/profile/class';
 import { WEAPON_NAMES, WORDS } from '../../../src/client/profile/data';
@@ -49,16 +49,10 @@ export const armsOf = (role: number): string[] =>
 export const exileOf = (role: number) => `exile-${factionKey(role)}` as const;
 
 /**
- * The exile: the caves start on its button or a press. `again` starts the conquest over, for a faction
- * picked by mistake: nothing is lost yet, so nothing is asked, and the caves stay to be won.
+ * The exile: the caves start by themselves after it (prologue/flow.ts), or on a press. No button (the
+ * user, 2027-01-01): Start over, for a faction picked by mistake, is in the pause menu.
  */
-export const exileScreen = (
-  stage: Stage,
-  role: number,
-  narrator: Narrator,
-  start: () => void,
-  again: () => void,
-) => {
+export const exileScreen = (stage: Stage, role: number, narrator: Narrator, start: () => void) => {
   const art = exileOf(role);
   stage.own(
     showPicture(
@@ -68,12 +62,7 @@ export const exileScreen = (
       art,
     ),
   );
-  const cut = briefed(stage, narrator, [exileOf(role)], EXILE_TEXT[role]);
-  const go = cut(start);
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${GO.escape}</button><button type="button" data-again>${GO.again}</button>`;
-  stage.next = go;
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', go);
-  stage.actions.querySelector('[data-again]')!.addEventListener('click', cut(again));
+  stage.next = briefed(stage, narrator, [exileOf(role)], EXILE_TEXT[role])(start);
 };
 
 /** One of the promotion's tiles: its picture, its name and a line under it. */

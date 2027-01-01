@@ -71,7 +71,8 @@ const visit = () => {
     click,
     view: () => root.dataset.view,
     text: () => root.textContent!,
-    go: () => click('[data-go]'),
+    /** The scene's button, or a press on a scene of the film, which has none. */
+    go: () => click(root.querySelector('[data-go]') ? '[data-go]' : '.cine-band'),
     /** The match under way ends, won or lost, its end screen's time gone. */
     end: (w = true) => {
       won = w;
@@ -150,17 +151,18 @@ describe('a new conquest', () => {
     expect(v.root.textContent).toMatch(/too dangerous, too powerful/);
   });
 
-  it('runs through its pictures by itself up to the exile’s, whose button starts the caves (the user, 2026-12-31)', () => {
+  it('runs through its pictures by itself into the caves, with no button (the user, 2027-01-01)', () => {
     const v = start(ROLE.MARINE);
     for (const next of ['game', 'intro', 'escape']) {
       for (let s = 0; s < 120 && v.view() != next; s++) {
         frames(1);
       }
       expect(v.view()).toBe(next);
+      expect(v.root.querySelectorAll('.cine-actions button')).toHaveLength(0);
     }
-    frames(120);
-    expect(v.view()).toBe('escape');
     expect(v.games).toHaveLength(0);
+    frames(120);
+    expect(v.games).toHaveLength(1);
   });
 
   it('goes on in the caves with a conquest saved in the jails, the level’s first design', () => {
@@ -174,9 +176,10 @@ describe('a new conquest', () => {
     expect(v.games).toHaveLength(1);
   });
 
-  it('starts over from the caves’ page, for a faction picked by mistake, and they are still to do', () => {
+  it('starts over from the film’s pause menu, for a faction picked by mistake, and they are still to do', () => {
     const v = start(ROLE.HUNTER);
     toCaves(v);
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
     v.click('[data-again]');
     expect(v.view()).toBe('level');
     expect(load()).toBeUndefined();
@@ -199,6 +202,10 @@ describe('a new conquest', () => {
     again.go();
     again.games[0].on.quit();
     expect(again.view()).toBe('escape');
+    // Under the pause menu: the film does not take him straight back.
+    frames(120);
+    expect(again.games).toHaveLength(1);
+    again.click('[data-resume]');
     expect(loadProfile().xp).toBe(0);
     expect(load()!.jailed).toBe(true);
     again.go();

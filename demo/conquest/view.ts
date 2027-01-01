@@ -25,6 +25,9 @@ export type View =
 /** The story's opening, in order (the user, 2026-12-28): shown when asked, once a faction is locked in. */
 export const OPENING: readonly View[] = ['home', 'game', 'intro', 'welcome'];
 
+/** The opening film (the user, 2027-01-01): no button, each scene into the next, the last into the caves. */
+export const FILM: readonly View[] = ['home', 'game', 'intro', 'escape'];
+
 /** What shows before he is out of the caves (docs/CAVES.md, 2026-12-28): the prologue up to the arena. */
 export const EXILED: readonly View[] = ['home', 'game', 'intro'];
 

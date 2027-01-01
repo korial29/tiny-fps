@@ -145,6 +145,12 @@ html.cinema #menu > :not(#conquest, .opening) {
   color: var(--hot);
   animation: cine-blink 1s steps(1) infinite;
 }
+/* The opening film goes on by itself: no mark, but for one who asks for less motion, whom it waits for. */
+@media (prefers-reduced-motion: no-preference) {
+  .cine.film .cine-lines p:last-child::after {
+    content: none;
+  }
+}
 @keyframes cine-blink {
   50% {
     opacity: 0;

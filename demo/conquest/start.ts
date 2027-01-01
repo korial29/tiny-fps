@@ -175,15 +175,10 @@ export const factionKey = (role: number): FactionKey =>
 
 /**
  * The opening of the story, by faction, read by the narrator without music (the user, 2026-12-23),
- * over its picture (scripts/art/conquest; each its own chunk, loaded on demand).
+ * over its picture (scripts/art/conquest; each its own chunk, loaded on demand). No button: a scene
+ * of the opening film (prologue/flow.ts).
  */
-export const introScreen = (
-  stage: Stage,
-  role: number,
-  onward: () => void,
-  narrator: Narrator,
-  go = 'Meet your mentor →',
-) => {
+export const introScreen = (stage: Stage, role: number, onward: () => void, narrator: Narrator) => {
   stage.own(
     showPicture(
       stage.frame,
@@ -192,7 +187,7 @@ export const introScreen = (
       `intro-${factionKey(role)}`,
     ),
   );
-  const next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
+  stage.next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
   // The mentor's welcome comes next, in his voice (the user, 2026-12-28).
   narrator.load(`welcome-${factionKey(role)}`);
   // Then the map, and the first attack's briefing: a free territory or a rival's.
@@ -200,7 +195,4 @@ export const introScreen = (
     briefingArt('frontier', factionKey(role)),
     briefingArt('assault', factionKey(role)),
   );
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${go}</button>`;
-  stage.next = next;
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
 };

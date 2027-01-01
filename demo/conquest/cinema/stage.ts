@@ -1,7 +1,8 @@
 // A cinematic scene of the conquest (the user, 2026-12-16): full screen, no menu. The frame on
 // top holds the picture (or the map, or the choices), the band at the bottom the words, typed
 // letter by letter with a blip (typewriter.ts, blip.ts), and the buttons in its corner. Click,
-// Enter or Space shows the whole text at once; once it is out, they go on (`next`).
+// Enter or Space shows the whole text at once; once it is out, they go on (`next`). In the opening
+// film, which has no button, a press skips the scene (the user, 2027-01-01).
 import { esc } from '../frame';
 import { reducedMotion } from './picture';
 import type { SceneId } from './scene';
@@ -12,6 +13,8 @@ export interface StageOptions {
   /** The scene's title, over the words. */
   caption: string;
   scene: SceneId;
+  /** A scene of the opening film: a press skips it, its words out or not, and no mark asks for one. */
+  film?: boolean;
   /** True while the pause menu is open: the text waits, the keys are the menu's. */
   held(): boolean;
   /** Plays the typewriter's blip. */
@@ -46,7 +49,7 @@ export interface Stage {
   readonly typed: boolean;
   /** What a press does once the words are out: the scene's way on, if it has one. */
   next?: () => void;
-  /** Click, Enter or Space: the whole text first, then the way on. */
+  /** Click, Enter or Space: the whole text first, then the way on; the way on at once in the film. */
   press(): void;
   /** Runs `stop` when the scene goes. */
   own(stop: () => void): void;
@@ -60,6 +63,7 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
   const root = document.createElement('div');
   root.className = 'cine';
   root.dataset.scene = o.scene;
+  root.classList.toggle('film', !!o.film);
   root.innerHTML =
     `<div class="cine-frame"></div><div class="cine-band"><div class="cine-text">` +
     `<h2 class="cine-caption">${esc(o.caption)}</h2><div class="cine-head"></div>` +
@@ -133,7 +137,7 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
       raf = typing.done ? 0 : requestAnimationFrame(loop);
     },
     press() {
-      if (typing && !typing.done) {
+      if (typing && !typing.done && !o.film) {
         typing.skip();
         draw();
       } else {
@@ -150,7 +154,8 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
   };
 
   root.addEventListener('click', e => {
-    if (!o.held() && !(e.target as Element).closest(ACTIVE)) {
+    // A double click is one press of the film: it must not skip two scenes.
+    if (!o.held() && !(o.film && e.detail > 1) && !(e.target as Element).closest(ACTIVE)) {
       stage.press();
     }
   });
@@ -158,8 +163,13 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
     if ((e.code != 'Enter' && e.code != 'Space' && e.code != 'NumpadEnter') || o.held()) {
       return;
     }
+    if (o.film && e.repeat) {
+      // A key held down skips one scene, not the film.
+      e.preventDefault();
+      return;
+    }
     const on = (e.target as Element | null)?.closest?.(ACTIVE);
-    if (!stage.typed) {
+    if (!stage.typed && !o.film) {
       // The first press shows the text, whatever has the focus.
       e.preventDefault();
       stage.press();

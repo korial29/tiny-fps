@@ -34,7 +34,6 @@ import { chapterScreen } from './prologue/screens';
 import { callOf } from './caves/call';
 import { exileOf, exileScreen, promotionScreen } from './caves/screens';
 import type { Rise } from './caves/screens';
-import { GO } from './caves/words';
 import { offend } from './offend';
 import type { Fight } from './offend';
 import { sample } from './sample';
@@ -42,13 +41,14 @@ import type { Sample } from './sample';
 import { factionKey, factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
 import { createNarrator } from './narrator/narrator';
+import { createGrip } from './cinema/grip';
 import { createPause } from './cinema/pause';
 import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
 import { createStage } from './cinema/stage';
 import type { Stage } from './cinema/stage';
 import { briefingArt, prefetchStory } from './story/load';
-import { EXILED, TITLE, viewOf } from './view';
+import { FILM, TITLE, viewOf } from './view';
 import type { View } from './view';
 
 export interface Page {
@@ -120,10 +120,22 @@ export const createConquest = (page: Page) => {
       stage?.onHold?.(true);
       page.title();
     },
+    again: () => fresh(),
     toggled: open => {
       score.duck(open);
       stage?.onHold?.(open);
+      if (open) {
+        grip.release();
+      } else if (stage && film) {
+        grip.take();
+      }
     },
+  });
+  /** The scene on show is one of the opening film's. */
+  let film = false;
+  const grip = createGrip(page.root, {
+    press: () => pause.open || stage?.press(),
+    lost: () => stage && !live && pause.show(),
   });
   /** Takes the scene down: a new one, a match or the title page. */
   const drop = () => {
@@ -408,12 +420,17 @@ export const createConquest = (page: Page) => {
       caption: TITLE[v],
       scene: SCENE[v],
       held: () => pause.open,
+      film: FILM.includes(v),
       blip: blip.play,
     }));
     // The scene goes under the pause menu.
     page.root.append(pause.el);
     cinema(true);
     scenes.set({ scene: SCENE[v], faction: current?.role, after: ended });
+    film = FILM.includes(v);
+    pause.offer(film && !!c?.jailed);
+    // He has just left the caves: the film would take him straight back, so its pause menu asks first.
+    const left = v == 'escape' && ended === false;
     ended = undefined;
     if (v == 'level') {
       levelScreen(screen, s => {
@@ -432,15 +449,9 @@ export const createConquest = (page: Page) => {
         narrator.load(exileOf(c.role));
         prefetchStory(exileOf(c.role));
       }
-      introScreen(
-        screen,
-        c.role,
-        () => push(c.jailed ? 'escape' : 'welcome'),
-        narrator,
-        c.jailed ? GO.caves : GO.welcome,
-      );
+      introScreen(screen, c.role, () => push(c.jailed ? 'escape' : 'welcome'), narrator);
     } else if (v == 'escape') {
-      exileScreen(screen, c.role, narrator, () => breakOut(c), fresh);
+      exileScreen(screen, c.role, narrator, () => breakOut(c));
     } else if (v == 'promotion') {
       promotionScreen(screen, c.role, rise ?? { xp: loadProfile().xp }, narrator, () =>
         push('welcome'),
@@ -486,8 +497,15 @@ export const createConquest = (page: Page) => {
       narrator.load(...palaceReadingsOf(c));
       doneScreen(screen, () => push('palace'), fresh);
     }
-    if (c?.jailed && EXILED.includes(v)) {
+    if (film) {
       flowOn(screen, narrator);
+    }
+    if (left) {
+      pause.show();
+    } else if (film) {
+      grip.take();
+    } else {
+      grip.release();
     }
     return TITLE[v];
   };
@@ -498,6 +516,9 @@ export const createConquest = (page: Page) => {
     show,
     hide: () => {
       drop();
+      if (!live) {
+        grip.release();
+      }
       cinema(false);
       page.root.hidden = true;
     },

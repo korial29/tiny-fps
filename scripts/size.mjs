@@ -1007,7 +1007,8 @@ const LAZY = {
   // 72,704 B: the marine's executions with his sabre in one hand (glory/sabre/); +2,548 B over 0c7f9b90e's 69,662 B, 72,210 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, 2026-12-31.
   // 80,896 B: the four bosses executed in their killer's eyes with every arm, the old outside executions gone from the
   // other chunks (about 7.9 KB less there); 80,550 B measured locally, room left for CI's 300 B; the user agreed, 2027-01-01.
-  kills: 80_896,
+  // 81,152 B: the katana's dead lie on the floor, each body by its own bulk; +428 B, 80,836 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2027-01-01.
+  kills: 81_152,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

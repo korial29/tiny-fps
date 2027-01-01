@@ -125,7 +125,7 @@ land taken less than `UPRISING_TURNS` ago until it rises.
 Offered in these two modes alone (the user, 2027-01-01: "can we add it to the maps available in the deathmatch, CTF
 and survival modes?"): `SOME_MODES` in `src/shared/mode.ts` says so to the menus, to a server's `MAP` and to a
 room's map pick. `MAPS` leaves the city out, so neither the rotation nor the conquest's draws meet it. Capture the
-flag waits for the user's answer on sides that are not mirrored.
+flag has its own section below.
 
 `src/shared/revolt/arena.ts` is the uprising's `WorldDef` to the last brush without `revolt`: no relay, no lives, no
 leader. The hall stands open, and `WorldDef.masts` draws the three masts as scenery.
@@ -144,6 +144,34 @@ leader. The hall stands open, and `WorldDef.masts` draws the three masts as scen
 
 The title page's card is `demo/maps/revolt.png`, 720 by 405 in pixel art as the others: camera `avenue` of the
 `revolt` target (`--size 720x405 --pixel`), in 64 colours.
+
+## The city in capture the flag
+
+The user asked for it on 2027-01-01. `src/shared/revolt/ctf.ts` is the arena above with two bases, not mirrored: red in
+the relay's court to the west, blue in the site's yard to the east.
+
+- **Ways.** `WAYS`, flag to flag: the square, the avenue and the south street, the station, the roofs by the
+  footbridge. `WorldDef.lanes` says where each crosses the city's middle, so that a side's bots spread over them.
+- **Balance.** By where things stand, not by a rule. `ctf.test.ts` walks each way both ways with the real physics, by
+  the bots' own pilot: a marine and a Hunter take the same time for both sides within 5 %, a ninja within 6 %, and so
+  does a bot by the way it plans itself. Sheets on a rope over the court's street (`SHEETS`) hide red's flag from the
+  roofs, which looked down on it from twice as many places as on blue's.
+- **What times do not show.** Bots based east won more captures, whichever team they were (2027-01-01, matches with the
+  bases swapped): 3.3 more a match. Two spots of the map were unequal. Red's flag stood in the main street's line, in an
+  attacker's view for 6 s from 60 m against 0.6 s for blue's: it now stands 1 m further north, and the test holds the
+  time in view. The double damage lay at the west end of the footbridge, where red's men come back: it is now in the
+  middle. Over 28 matches the gap is 1.3, the east still ahead.
+- **Coming back.** `WorldDef.camps` names 16 places a side: 6 s from his own flag and 9 s from the other's on the mean,
+  for both. Every haven round the flag, as elsewhere, would have brought blue back 0.8 s nearer its own.
+- **What is added** (`revolt/bases.ts`), to the yards alone: an emblem's plinth and a wall of sandbags each, the sheets, and crates
+  by which blue climbs onto its shed and over a container to the roofs, as red does by the court's fire escapes. The
+  drawing is in `client/revolt/bases/`: dishes, banners, the sides' lights.
+- **The mesh.** With `lanes`, it leaves out the ground beneath a flight of steps (`nav/portals.ts`), where a man who
+  goes down has no room; its fire escapes are taken at a run (`RUN_JUMPS`); its ways go straight from sight to sight
+  (`nav/path.ts`); and a bot that caught a post's or a signal's top steps off it (`nav/off.ts`). The other modes keep
+  their mesh.
+
+`npm run shots -- --target revolt-ctf` renders both bases, from their starts and from the ways in.
 
 ## Code
 

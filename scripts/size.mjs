@@ -974,7 +974,10 @@ const LAZY = {
   // 61,440 B: the open Landfall (gen/open/beach/: its bays, cenotes, rivers, cover and palettes; 60,998 B
   // measured locally, room left for CI's 300 B; the user agreed to the open maps' raises, 2026-12-22).
   // Before 59,136 B.
-  generators: 61_440,
+  // 62,208 B: the insurgent city in capture the flag, whose ways the map's shared helpers serve (+378 B over its
+  // base's 61,316 B, 61,694 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the
+  // user's rule of 2026-12-10, 2027-01-01).
+  generators: 62_208,
   // The glory kills' moves, in their killer's eyes and as the others see them, and the xeno's own view of its kill
   // (glory/kills.ts; the user's agreement to a chunk, 2026-12-27): 54,557 B measured locally, room left for CI's
   // 300 B. Over half of its source is the arms' and the guns' code it shares with the classes and the weapons, which are

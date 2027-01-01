@@ -42,14 +42,14 @@ describe('catalogue', () => {
     expect(modeOn('assault', 'landfall')).toBe('assault');
   });
 
-  it('offers the insurgent city in deathmatch and survival alone', () => {
+  it('offers the insurgent city in deathmatch, survival and capture the flag alone', () => {
     expect(
       modesOn('revolt')
         .map(m => m.key)
         .sort(),
-    ).toEqual(['deathmatch', 'survival']);
+    ).toEqual(['ctf', 'deathmatch', 'survival']);
     for (const m of MODE_KEYS) {
-      expect(modeOn(m, 'revolt')).toBe(m == 'survival' ? 'survival' : 'deathmatch');
+      expect(modeOn(m, 'revolt')).toBe(m == 'survival' || m == 'ctf' ? m : 'deathmatch');
     }
   });
 

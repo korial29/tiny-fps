@@ -104,7 +104,7 @@ export const GRIP = { at: [0.05, 0.07, 0.085], in: 14, down: 34, wrist: 0.5 } as
 /** What its trunk gives to a hand short of him: radians of turn a metre short, at most; and metres it goes ahead, at most. */
 export const TWIST = { per: 3, most: 0.55, ahead: 0.12 } as const;
 /** The same on a boss, wider than a man. */
-export const TWIST_BOSS = 0.42;
+export const TWIST_BOSS = 0.2;
 /** The ticks its feet leave him over, hopping off. */
 export const LOOSED = [KILL - 1, KILL + 8] as const;
 /** How much of the look's turn from him its body follows, its hands off him. */
@@ -235,4 +235,4 @@ export const BOSS_SPURTS: readonly Spurt[] = [
 ];
 
 /** The Dreadnought's front is no face: watched from farther off (Drawn.size), and higher up it, for its eye to be in the picture, metres. */
-export const PROW = { size: 1.35, up: 0.2 } as const;
+export const PROW = { size: 1.5, up: 0.32 } as const;

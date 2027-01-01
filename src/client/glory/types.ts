@@ -127,6 +127,8 @@ export type Arm = 'fists' | 'katana' | 'sabre' | 'claws';
  */
 export interface Steel {
   joint: number;
+  /** Until the tick `until`, in this joint of his instead: the first blow's place, off him before then. */
+  first?: { joint: number; until: number };
   at: Readonly<Record<Kin, Spot>>;
   long?: Readonly<Record<Kin, number>>;
   past?: Readonly<Record<Kin, number>>;

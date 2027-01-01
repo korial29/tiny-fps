@@ -103,6 +103,13 @@ export const LOOP = 2.4;
 
 /** The voices of each sound, by its SOUND id. */
 export const VOICES: Readonly<Record<number, Voice[]>> = {
+  /** ORDER: her fan gathers a breath, and lets it go at them as it sweeps (kaze/acts/command.ts); one far charm after it. */
+  [SOUND.KAZE_ORDER]: [
+    air(0.02, [0.34, 0.02, 0.1], 900, 1.3, 0.35, 0.3),
+    air(0.38, [0.13, 0.05, 0.55], 1900, -1.5, 1, 0.3),
+    air(0.42, [0.14, 0.04, 0.4], 5200, -1.2, 0.3, 0.4),
+    ...bell(0.62, 1480, 0.1, 0.5),
+  ],
   /** SUMMON, 2.5 s: a bowl struck, the wind drawn in, three charms that ring, then she opens on a second bowl. */
   [SOUND.KAZE_SUMMON]: [
     ...bell(0, 247, 0.6, 1.6),

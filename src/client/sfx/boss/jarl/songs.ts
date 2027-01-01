@@ -89,6 +89,28 @@ export const HUNT: Song = {
 };
 
 /**
+ * Into the hunt, the last bar of his cinematic (boss/intro/beats.ts; the user, 2027-01-01): the horn's low call as he has seen
+ * enough, nothing while he winds his arm and barks, then the fifth struck as it is thrown out (its tenth sixteenth), and the toms
+ * that run into his theme. It sounds to its bar line and nothing in it outlasts its bar.
+ */
+export const HUNT_IN: Song = {
+  bpm: BPM['hunt-in'],
+  steps: 16,
+  parts: HORN.map(t => ({
+    ...t,
+    score: 'e.....----l..ooq',
+    gate: 0.2,
+    fall: 7,
+    rest: 0.4,
+  })),
+  comps: [],
+  kits: [
+    { score: 't.........t.t.k.', vol: 0.8 },
+    { score: '------------szzz', vol: 0.4 },
+  ],
+};
+
+/**
  * RAGE: the axe is broken, the claws are out. Twice as fast, 189 bpm, a minor third up: the motif run in
  * eighths, then hammered on one note and thrown up through the tritone, over a gallop, toms that never stop
  * and an arpeggio of three against the bar's four; the first eight bars again under the organ; then the

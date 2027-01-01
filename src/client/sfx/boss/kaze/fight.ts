@@ -5,6 +5,7 @@
 import { ACT, PHASE } from '../../../../shared/boss/data';
 import { AIR, DRAFT, GALE, GUST, HANDS, SHRINE, SUMMON } from '../../../../shared/boss/kaze/data';
 import { cutOf } from '../../../../shared/boss/kaze/gales';
+import { ORDER } from '../../../../shared/boss/wave';
 import { EXEC } from '../../../../shared/constants/health';
 import { forward } from '../../../../shared/physics/maths';
 import type { Gale, KazeState } from '../../../../shared/types';
@@ -219,7 +220,10 @@ export const createFight = (
 
   return createHearing(audio, { ids: KAZE_SOUNDS, samples: kazeSamples }, kazeId, {
     chest: BREAST,
-    starts: [ACT.SUMMON, SUMMON, SOUND.KAZE_SUMMON],
+    starts: [
+      [ACT.ORDER, ORDER, SOUND.KAZE_ORDER],
+      [ACT.SUMMON, SUMMON, SOUND.KAZE_SUMMON],
+    ],
     shock: true,
     knee: () => SOUND.KAZE_KNEE,
     tell({ boss, at, players, me }) {

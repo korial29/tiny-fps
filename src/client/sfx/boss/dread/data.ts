@@ -83,6 +83,19 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
     pip(secs(WAKE) - 0.5, 392, 0.1, 0.3),
     pip(secs(WAKE) - 0.33, 294, 0.2, 0.3),
   ],
+  /** ORDER: its fist hauled up, then two short blasts of a horn as its finger points, the second the longer (dread/acts/command.ts); the charge's is one long note. */
+  [SOUND.DREAD_ORDER]: [
+    ...servo(0.05, 0.3, 120, 1.4, 0.3),
+    ...iron(0.38, 300, 0.35, 0.1),
+    ...[
+      [0.42, 0.07],
+      [0.58, 0.24],
+    ].flatMap(([t, long]): Voice[] => [
+      [1, 147, 0, 0.02, long, 0.06, 0.004, 0.3, 0, 1, 0.55, t],
+      [0, 220.5, 0, 0.025, long, 0.06, 0.004, 0.22, 0, 1, 0.34, t],
+      [3, 900, 0, 0.02, long, 0.08, 0, 0.15, 0, 1, 0.22, t],
+    ]),
+  ],
   /** A foot: tens of tons, its plates knocking, the knee's servo after it. */
   [SOUND.DREAD_STEP]: [
     ...thud(0, 62, 1, 0.24),

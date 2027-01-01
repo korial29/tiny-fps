@@ -29,7 +29,7 @@ export type DictatorPiece =
   | 'saber-in'
   | 'storm-in'
   | 'bunker-in';
-export type JarlPiece = 'hunt' | 'rage-in' | 'rage';
+export type JarlPiece = 'hunt-in' | 'hunt' | 'rage-in' | 'rage';
 export type DreadPiece = 'fortress' | 'core-in' | 'core';
 export type KazePiece = 'rite' | 'eye-in' | 'eye';
 
@@ -44,8 +44,8 @@ export const PIECES: readonly DictatorPiece[] = [
   'bunker',
 ];
 
-/** The Jarl's, the same way. */
-export const JARL_PIECES: readonly JarlPiece[] = ['hunt', 'rage-in', 'rage'];
+/** The Jarl's, the same way: his cinematic's sting (jarl/songs.ts HUNT_IN), which leads into the hunt (player.ts lead()), before it. */
+export const JARL_PIECES: readonly JarlPiece[] = ['hunt-in', 'hunt', 'rage-in', 'rage'];
 
 /** The Dreadnought's. */
 export const DREAD_PIECES: readonly DreadPiece[] = ['fortress', 'core-in', 'core'];
@@ -91,6 +91,7 @@ export const BPM: Readonly<Record<PieceId, number>> = {
   storm: 157.5,
   'bunker-in': 175,
   bunker: 175,
+  'hunt-in': 94.5,
   hunt: 94.5,
   'rage-in': 189,
   rage: 189,
@@ -112,6 +113,7 @@ export const GAIN: Readonly<Partial<Record<PieceId, number>>> = {
   'storm-in': 0.55,
   'bunker-in': 0.6,
   'rage-in': 0.55,
+  'hunt-in': 0.7,
   'core-in': 0.55,
   'eye-in': 0.55,
 };

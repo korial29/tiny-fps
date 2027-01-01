@@ -3,6 +3,7 @@
 // to coming round; each hit it takes, by the plate it fell on. In its chunk (../dread-fight.ts), handed each snapshot by cue.ts.
 import { ACT, PHASE } from '../../../../shared/boss/data';
 import { MISSILES, TURN, WAKE } from '../../../../shared/boss/dread/data';
+import { ORDER } from '../../../../shared/boss/wave';
 import { toward } from '../../../../shared/bot/geometry';
 import { TICK_HZ } from '../../../../shared/constants/core';
 import { EXEC } from '../../../../shared/constants/health';
@@ -148,7 +149,10 @@ export const createFight = (
 
   return createHearing(audio, { ids: DREAD_SOUNDS, samples: dreadSamples }, dreadId, {
     chest: HULL,
-    starts: [ACT.WAKE, WAKE, SOUND.DREAD_WAKE],
+    starts: [
+      [ACT.ORDER, ORDER, SOUND.DREAD_ORDER],
+      [ACT.WAKE, WAKE, SOUND.DREAD_WAKE],
+    ],
     shock: true,
     // Against a wall it crashes, and falls in the same noise.
     knee: ({ was }) => (was!.act === ACT.RAM ? SOUND.DREAD_CRASH : SOUND.DREAD_KNEE),

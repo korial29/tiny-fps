@@ -15,7 +15,7 @@ type Player = Snapshot['players'][number];
 
 /** A player as the fight's sounds read him. */
 export type Body = Pick<Player, 'id' | 'x' | 'y' | 'z' | 'ground'> &
-  Partial<Pick<Player, 'yaw' | 'vx' | 'vz' | 'stun' | 'down' | 'exec' | 'lock'>>;
+  Partial<Pick<Player, 'hp' | 'armor' | 'yaw' | 'vx' | 'vz' | 'stun' | 'down' | 'exec' | 'lock'>>;
 
 /** What the fight's sounds read of a snapshot. */
 export interface Told {
@@ -53,8 +53,8 @@ export interface Scene {
 export interface Part {
   /** An act that starts: what cuts its sound short, when it tells a blow. */
   tell(s: Scene): (() => void) | undefined;
-  /** The act the fight starts on, its ticks, and its sound: heard once it runs, though the page may still be loading then. */
-  starts?: readonly [act: number, ticks: number, id: number];
+  /** The acts the fight may start on (his order, his opening), their ticks, and their sounds: each heard once it runs, though the page may still be loading then. */
+  starts?: readonly (readonly [act: number, ticks: number, id: number])[];
   /** The shock wave of his rise is heard from its ticks: the Dictator's comes with his drawn storm. */
   shock?: boolean;
   /** What his knee sounds like as it meets the floor, for this one; BOSS_KNEE without. */
@@ -72,7 +72,7 @@ export const createHearing = (
   { ids, samples }: Bank,
   /** His player id. */
   who: () => number | undefined,
-  { tell, starts, shock, knee, chest = CHEST, each, end }: Part,
+  { tell, starts = [], shock, knee, chest = CHEST, each, end }: Part,
 ): Fight => {
   let banked = 0;
   /** What he did at the last snapshot, undefined before the first. */
@@ -81,8 +81,8 @@ export const createHearing = (
   let falling = false;
   /** This player is his mark, and was told so. */
   let marked = false;
-  /** His first act was heard. */
-  let started = false;
+  /** Those of his first acts that were heard. */
+  const started = new Set<number>();
   /** Cuts the wind-up's sound short. */
   let cut: (() => void) | undefined;
   return {
@@ -97,7 +97,8 @@ export const createHearing = (
       const was = last;
       last = over ? undefined : boss;
       if (!boss || over) {
-        falling = marked = started = false;
+        falling = marked = false;
+        started.clear();
         if (was) {
           end?.();
         }
@@ -131,9 +132,12 @@ export const createHearing = (
         falling = false;
         audio.play(knee?.(scene) ?? SOUND.BOSS_KNEE, [him.x, him.y, him.z]);
       }
-      if (starts && act === starts[0]) {
+      for (const [first, ticks, id] of starts) {
         // Not before it runs: the room stands still till a first person plays. Its first half is waited for, no more.
-        started ||= boss.t < starts[1] && boss.t > starts[1] / 2 && !!audio.play(starts[2], at);
+        const runs = act === first && boss.t < ticks && boss.t > ticks / 2;
+        if (runs && !started.has(first) && audio.play(id, at)) {
+          started.add(first);
+        }
       }
       const gate = RISE_SHOCK + SLACK;
       if (shock && act === ACT.RISE && was?.act === act && was.t > gate && boss.t <= gate) {

@@ -30,13 +30,14 @@ export const ROWS = { at: [-1.32, 0, 1.32], half: 0.68, loose: 0.07 };
 export const BARB = { long: 0.055, wide: 0.014 };
 
 /**
- * The fence along a strip's edges, `inset` m in from where the wire starts to hold: a picket every `each` m at
+ * The fence along a strip's edges, `inset` m in from where the wire starts to hold (none along a strip left `narrow` m wide): a picket every `each` m at
  * most, `half` thick, `over` the coils, `foot` in the ground, its `tip` painted; two threads between the
  * pickets at shares `strands` of its height, barbed every `barb` m; under its tips a hazard tape
  * `tape` m wide in stripes `stripe` m long, hanging `sag` m.
  */
 export const FENCE = {
   inset: 0.05,
+  narrow: 0.6,
   each: 2.6,
   half: 0.026,
   over: 0.1,
@@ -52,7 +53,9 @@ export const FENCE = {
 export const PLATE = { every: 2, side: 0.46, border: 0.035, thick: 0.008 };
 
 /** Ground lower than this under the wire's top has wire drawn on it: an earth bank nearly as high buries it, and nobody on it is caught. */
-export const LEAST = 0.3;
+export const LEAST = 0.1;
+/** On such a bank the coils lie flat over it, this high at least, never more than `over` past what holds; the tape and plates stand `mark` m over it. */
+export const LOW = { coil: 0.3, over: 0.08, mark: 0.7 };
 
 /**
  * In the classic render, which inks no thread dark: the steel's light by step, mid-grey galvanised, and its rust, a

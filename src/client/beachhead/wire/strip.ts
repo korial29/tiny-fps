@@ -53,6 +53,28 @@ export const inOther = (
   return !!wireAt(world, { x, y: line + 0.05, z }, m);
 };
 
+/**
+ * How far across the run `r` its wire starts to hold on the side `s`, each of `n` steps along it: at its edge, or
+ * in from it where a bank buries it or a trench's wall cuts it, evened out; nothing where hardly any is left.
+ */
+const sideOf = (r: WireRun, s: number, n: number): (number | undefined)[] => {
+  const [l, at] = along(r);
+  const R = r.half - FENCE.inset;
+  const first = Array.from({ length: n }, (_, k) => {
+    for (let c = R; c > FENCE.narrow - R; c -= 0.1) {
+      if (spotAt(r, at((l * k) / n, s * c))) {
+        return c;
+      }
+    }
+    return undefined;
+  });
+  return first.map((c, k) => {
+    const by = first.slice(Math.max(k - 4, 0), k + 5).filter(v => v !== undefined);
+    // Never out over the bank again.
+    return c === undefined ? c : s * Math.min(c, by.reduce((a, b) => a + b, 0) / by.length);
+  });
+};
+
 /** The edges of all the strips, in stretches of places `STEP` m apart or so, broken where one strip runs into another and where no wire is. */
 const STEP = 0.2;
 export const edges = (runs: readonly WireRun[]): Spot[][] => {
@@ -60,24 +82,28 @@ export const edges = (runs: readonly WireRun[]): Spot[][] => {
   for (const r of runs) {
     const [l, at] = along(r);
     const R = r.half - FENCE.inset;
-    const round: [number, number][] = [];
+    const round: [number, number | undefined][] = [];
     const n = Math.ceil(l / STEP);
+    const [left, right] = [sideOf(r, 1, n), sideOf(r, -1, n)];
     const turn = Math.ceil((Math.PI * R) / STEP);
     for (let k = 0; k < n; k++) {
-      round.push([(l * k) / n, R]);
+      round.push([(l * k) / n, left[k]]);
     }
     for (let k = 0; k < turn; k++) {
       const t = (Math.PI * k) / turn;
       round.push([l + R * Math.sin(t), R * Math.cos(t)]);
     }
     for (let k = 0; k < n; k++) {
-      round.push([l - (l * k) / n, -R]);
+      round.push([l - (l * k) / n, k ? right[n - k] : -R]);
     }
     for (let k = 0; k < turn; k++) {
       const t = (Math.PI * k) / turn;
       round.push([-R * Math.sin(t), -R * Math.cos(t)]);
     }
     const spots = round.map(([d, c]) => {
+      if (c === undefined) {
+        return undefined;
+      }
       const p = at(d, c);
       return inOther(runs, r, p, -1.5 * FENCE.inset) ? undefined : spotAt(r, p);
     });
@@ -86,6 +112,14 @@ export const edges = (runs: readonly WireRun[]): Spot[][] => {
     let run: Spot[] = [];
     for (let k = 0; k <= spots.length; k++) {
       const s = k < spots.length || !from ? spots[(k + from) % spots.length] : undefined;
+      const last = run[run.length - 1];
+      // A step in the edge is no place for a tape.
+      if (s && last && Math.hypot(s.x - last.x, s.z - last.z) > 3 * STEP) {
+        if (run.length > 2) {
+          out.push(run);
+        }
+        run = [];
+      }
       if (s) {
         run.push(s);
       }

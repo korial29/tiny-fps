@@ -19,6 +19,7 @@ import {
   CLASSIC,
   COIL,
   FENCE,
+  LOW,
   PLATE,
   POST,
   ROWS,
@@ -77,6 +78,8 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
       const way = row % 2 ? 1 : -1;
       const n = Math.round((l + 2 * past) / turn);
       const s = 8 * seed + row;
+      // A turn of few points still reaches its top and its foot.
+      const up = (a: number) => clamp(Math.sin(a) / Math.cos(Math.PI / points), -1, 1);
       /** The thread at point k, and where the strip is there. */
       const place = (k: number): Vec3 | undefined => {
         const u = k / points;
@@ -93,8 +96,9 @@ const coils = (o: Steps, runs: readonly WireRun[], r: WireRun, seed: number) => 
         if (!spot || inOther(runs, r, p, -0.05, true)) {
           return undefined;
         }
-        const h = spot.top - spot.y;
-        return [p[0], spot.y + 0.02 + (h - 0.02) * (0.5 + 0.5 * w * Math.sin(a)), p[1]];
+        const held = spot.top - spot.y;
+        const h = Math.min(Math.max(held, LOW.coil), held + LOW.over);
+        return [p[0], spot.y + 0.02 + (h - 0.02) * (0.5 + 0.5 * w * up(a)), p[1]];
       };
       const pts = Array.from({ length: n * points + 1 }, (_, k) => place(k));
       for (let k = 0; k < pts.length - 1;) {
@@ -184,6 +188,9 @@ const plate = (o: number[], c: Vec3, n: Vec3) => {
   }
 };
 
+/** The height of a picket's coils, and so of its tape: over a bank that nearly buries the wire, where it is still seen. */
+const markAt = ({ y, top }: Spot) => Math.max(top, y + LOW.mark);
+
 /** The fence along one stretch of a strip's edge. `stood`: the pickets already there. */
 const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
   const long = (line.length - 1) * 0.2;
@@ -192,7 +199,8 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
     Math.round(((line.length - 1) * k) / spans),
   );
   at.forEach((i, k) => {
-    const { x, y, z, top } = line[i];
+    const { x, y, z } = line[i];
+    const top = markAt(line[i]);
     const [p, q] = [line[Math.max(i - 1, 0)], line[Math.min(i + 1, line.length - 1)]];
     // Out of the strip.
     const n = unit([q.z - p.z, 0, -(q.x - p.x)]);
@@ -226,7 +234,9 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
     const sag = (j: number) => 4 * (j / (part.length - 1)) * (1 - j / (part.length - 1));
     const mid = part[part.length >> 1];
     const tile = o.at(mid.x, mid.z);
-    for (const share of FENCE.strands) {
+    // Over a bank that leaves the wire low, one thread: two would lie on each other.
+    const low = mid.top - mid.y < LOW.mark / 2;
+    for (const share of low ? FENCE.strands.slice(1) : FENCE.strands) {
       const path = part
         .filter((_, j) => j % 5 === 0 || j === part.length - 1)
         .map((s): Vec3 => [s.x, s.y + (s.top - s.y) * share, s.z]);
@@ -254,8 +264,8 @@ const fence = (o: Steps, line: Spot[], stood: Vec3[]) => {
     always(o, mid.x, mid.z, v => {
       for (let j = 1; j < part.length; j++) {
         const [a, b] = [part[j - 1], part[j]];
-        const y0 = a.top - 0.03 - FENCE.sag * sag(j - 1);
-        const y1 = b.top - 0.03 - FENCE.sag * sag(j);
+        const y0 = markAt(a) - 0.03 - FENCE.sag * sag(j - 1);
+        const y1 = markAt(b) - 0.03 - FENCE.sag * sag(j);
         const skew = (s: Spot, e: Spot, h: number, low: number): Vec3 => [
           s.x + (e.x - s.x) * low,
           h - (low ? FENCE.tape : 0),

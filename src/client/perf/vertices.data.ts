@@ -138,7 +138,8 @@ export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = 
   // +298,623 (the user, 2027-01-01: clearer wire, no plain or square rocks, better bunkers): the
   // bedded cliff and its columns, the scree, the wire in three steps (a tile draws one of them) with its tape and its
   // plates laid once, the casemates and the marram on them. 1,922,235 with both changes together.
-  'landfall:assault': { all: 1922235, detail: 0 },
+  // +42,078 (2027-01-02): the wire over the trenches' banks wherever it still holds a body, fenced and taped on that side too.
+  'landfall:assault': { all: 1964313, detail: 0 },
   'landfall:boss:jarl': { all: 2064561, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

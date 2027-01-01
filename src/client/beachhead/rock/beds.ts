@@ -42,7 +42,10 @@ const bedAt = (s: number, y: number): [number, number] => {
   return [n, clamp((y - a) / (b - a))];
 };
 
-/** The heights where the beds between y0 and y1 turn at `s`: each one's foot, and its face's lower and upper edge. The same number all along s0 to s1. */
+/** Whether the seam at bed `n`'s foot hardly opens. */
+const tight = (n: number) => hash(n, 4, 251) < BEDS.tight;
+
+/** The heights where the beds between y0 and y1 turn at `s`: each one's foot, and its face's lower and upper edge; its middle alone over a tight seam. The same number all along s0 to s1. */
 export const bedRows = (y0: number, y1: number, s0: number, s1: number) => {
   const all = FEET.map((_, n) => n).filter(n => {
     const span = [s0, (s0 + s1) / 2, s1].map(s => bedFoot(n, s));
@@ -51,7 +54,8 @@ export const bedRows = (y0: number, y1: number, s0: number, s1: number) => {
   return (s: number): number[] =>
     all.flatMap(n => {
       const [a, b] = [bedFoot(n, s), bedFoot(n + 1, s)];
-      return [a, a + BEDS.seam * (b - a), b - BEDS.seam * (b - a)];
+      const [low, high] = [a + BEDS.seam * (b - a), b - BEDS.seam * (b - a)];
+      return tight(n) ? [(low + high) / 2] : [a, low, high];
     });
 };
 
@@ -67,7 +71,7 @@ const blockAt = (n: number, s: number): number => {
 
 /** How open the seam at bed `n`'s foot is at `s`, 0 to 1. */
 const seamAt = (n: number, s: number): number =>
-  (hash(n, 4, 251) < BEDS.tight ? 0.3 : 1) * clamp(2.6 * noise(s / 1.7, n * 1.7, 253) - 0.65);
+  (tight(n) ? 0.2 : 1) * clamp(2.6 * noise(s / 1.7, n * 1.7, 253) - 0.65);
 
 /** How far back the rock stands at `s` and height y, 0 (proud) to 1: its beds, worn in at their seams. */
 export const relief = (s: number, y: number): number => {

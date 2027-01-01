@@ -120,7 +120,13 @@ const profile = (z: number, { rows, cracks }: Strata, end = 0): Profile => {
   // The back of a crest, then the clifftop's edge.
   const deck = r.deck + lift;
   const zs = z + (end ? tilt(z, deck) : 0);
-  out.push([crest, (r.crest ? topOf(own, last) : r.deck) + lift + 0.01, zs]);
+  const over = (r.crest ? topOf(own, last) : r.deck) + lift;
+  out.push([crest, over + 0.01, zs]);
+  for (const t of [0.12, 0.4, 0.46, 0.75, 0.97]) {
+    // Worn as the faces are; straight at a joint, whose side ends there.
+    const y = lerp(over, deck + 0.01, t);
+    out.push([crest + 0.04 - (end || past ? 0 : 0.3 * relief(z + 5, y)), y, zs]);
+  }
   out.push([crest + 0.04, deck + 0.01, zs]);
   out.push([Math.max(back, crest + 0.1), deck + 0.01, zs]);
   out.push([Math.max(back, crest + 0.1) + 0.5, Math.min(surface(back + 0.6, z), deck) - 0.4, zs]);

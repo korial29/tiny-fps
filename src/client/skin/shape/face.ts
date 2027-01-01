@@ -1,4 +1,13 @@
 import {
+  CANINE,
+  TOOTH,
+  TOOTH_BACK,
+  TOOTH_GAP,
+  TOOTH_IN,
+  TOOTH_JAW,
+  TOOTH_SHADE,
+} from '../data/lips';
+import {
   KIND,
   IRIS_R,
   MOUTH_Y,
@@ -199,9 +208,6 @@ export const eyes = (hd: Head) => {
   // row on the skull, the lower one on the jaw, a little behind it (the bite). Hidden by the
   // closed lips; the mouth opening (POCKET in features.ts) shows them.
   if (close) {
-    // Across from the middle: the two incisors, the canine, two premolars (a shadow at each even
-    // column), the back, near the mouth's corner: the cigar's bite (CH.BITE) shows them.
-    const TOOTH = [0, 0.0024, 0.0047, 0.0068, 0.0088, 0.0112, 0.0135, 0.016, 0.0185, 0.021, 0.0225];
     const z0 = surf(0, MOUTH_Y) + 0.004;
     for (const upper of [true, false]) {
       const d = upper ? 1 : -1;
@@ -216,23 +222,27 @@ export const eyes = (hd: Head) => {
         false,
         (i, r) => {
           const x = TOOTH[i];
-          const tip = r > 1 ? 0.0008 * bell(x - 0.0112, 0.002) : 0;
+          const gap = i % 2 == 0 ? 1 : 0;
+          const tip = r > 1 ? CANINE[1] * bell(x - CANINE[0], 0.002) - 0.0003 * gap : 0;
           const y = lipLine(x) + d * (rows[r] - tip);
           const z =
             Math.max(z0 + 22 * x * x, surf(x, y) + 0.0035) +
             (upper ? 0 : 0.0016) +
+            TOOTH_IN * gap +
             (r == 3 ? 0.0012 : 0);
           return [x, y, z];
         },
-        (i, r) =>
-          r == 0
-            ? [TEETH, SHADE, 0.6]
-            : i == TOOTH.length - 1
-              ? [TEETH, SHADE, 0.6]
-              : i % 2 == 0
-                ? [TEETH, SHADE, 0.2]
-                : [TEETH, TEETH, 0],
-        () => [upper ? 0 : 0.22, 0, 0],
+        (i, r) => [
+          TEETH,
+          LINE,
+          Math.min(
+            TOOTH_SHADE[r] +
+              (i % 2 == 0 ? TOOTH_GAP : 0) +
+              TOOTH_BACK * (TOOTH[i] / TOOTH[TOOTH.length - 1]) ** 2,
+            1,
+          ),
+        ],
+        () => [upper ? 0 : TOOTH_JAW, 0, 0],
       );
     }
   }

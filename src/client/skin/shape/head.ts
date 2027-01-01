@@ -1,4 +1,5 @@
-import { KIND, EYE as EYE_AT, MOUTH_X, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
+import { lipRow, onJaw } from '../lips';
+import { KIND, EYE as EYE_AT, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
 import {
   FLESH,
   HAIR,
@@ -99,7 +100,8 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
         // The rows about the mouth bend with the line between the lips, down to its corners.
         const x0 = section(yr)[0] * sgn(sn, 2.1);
         const y = fine
-          ? yr -
+          ? yr +
+            (tier > 1 ? lipRow(Math.abs(x0), yr - MOUTH_Y) * Math.max(cs, 0) : 0) -
             (lipLine(0) - lipLine(Math.min(Math.abs(x0), 0.03))) *
               bell(yr - MOUTH_Y, 0.014) *
               Math.max(cs, 0)
@@ -145,10 +147,7 @@ export function* head(s: Shape, { T, N }: Trunk): Slices<void> {
             ? 0.22 *
               // The skin under the chin goes down with it, to nothing down the throat.
               Math.max(w, clamp((y - NECK_Y - 0.008) / 0.02) * clamp(1.4 - aq)) *
-              clamp(
-                (lipLine(ax) - 0.0003 - 0.5 * Math.max(ax - 0.019, 0) - y) /
-                  (0.0003 + 0.25 * Math.max(ax - 0.014, 0) + 0.45 * Math.max(ax - MOUTH_X, 0)),
-              )
+              onJaw(ax, y - lipLine(ax))
             : 0,
           col[1] == HAIR ? col[2] : 0,
           clamp((y - hairline(aq)) / 0.03),

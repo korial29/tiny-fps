@@ -118,6 +118,7 @@ export const dress = () => {
             ? { rank: RANK_MAX }
             : st.rank !== undefined && { rank: st.rank }),
           ...(st.hair !== undefined && { hair: st.hair }),
+          ...(st.tone !== undefined && { tone: st.tone }),
           ...(st.bare && { bare: true }),
         },
       ],

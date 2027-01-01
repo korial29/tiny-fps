@@ -77,13 +77,15 @@ export const MALE: Traits = {
   underJaw: [0.25, -0.016, 0.009],
   // About the mouth's width (the user, 2026-12-04: not pointed, not leading), its front round since 2027-01-01.
   chin: [0.006, 0.022, 1.5965, 0.0135, 2.8],
-  lips: [0.0034, 0.0026],
+  // The lower one the fuller (2027-01-01: the two hardly existed), no further out than the chin.
+  lips: [0.0038, 0.0042],
   eyes: 1,
   browPaint: [0, 0, 0, 0],
-  lipPaint: [0.0086, 0.0078],
+  lipPaint: [0.0084, 0.0102],
+  // A muted rose-brown a little darker than his own skin (2027-01-01).
   lipTint: [
-    [0.84, 0.62, 0.66],
-    [0, 0, 0],
+    [0.7, 0.5, 0.51],
+    [0.01, 0.005, 0.008],
   ],
   fullLips: [1, 0],
   // Weathered and stern, not old: a hard sergeant of forty.
@@ -109,11 +111,11 @@ export const FEMALE: Traits = {
   underJaw: [0.26, -0.012, 0.008],
   chin: [0.0058, 0.021, 1.599, 0.0105, 2],
   // Less forward than they were, the lower one less full (the user, 2026-12-04: set, not a pout).
-  lips: [0.0042, 0.0032],
+  lips: [0.0042, 0.0042],
   eyes: 1.11,
   // Flatter, a little lower at the tail, thicker toward the nose: they go with a lowered brow.
   browPaint: [0, 0.0005, 0.0008, 0.14],
-  lipPaint: [0.0093, 0.0082],
+  lipPaint: [0.0092, 0.0106],
   // Red on any skin (the user, 2026-11-12), less saturated (2026-12-04).
   lipTint: [
     [0.7, 0.56, 0.58],

@@ -405,7 +405,7 @@ export const mouthed = (colors: number[][], face?: ArrayLike<number>) => {
   );
   if (open) {
     pal[LINE] = colors[LINE].map((c, i) => c + (MOUTH[i] - c) * open);
-    pal[INNER] = colors[INNER].map((c, i) => c + (MOUTH[i] * INSIDE_LIPS - c) * open);
+    pal[INNER] = colors[INNER].map(c => c * (1 - (1 - INSIDE_LIPS) * open));
   }
   return pal;
 };

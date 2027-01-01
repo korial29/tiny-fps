@@ -26,6 +26,8 @@ export const st = {
   rank: undefined as number | undefined,
   /** The haircut he picked (Fly.hair). */
   hair: undefined as number | undefined,
+  /** The skin tone he picked (Fly.tone). */
+  tone: undefined as number | undefined,
   /** Whether the Hunter shows his bare head (Fly.bare). */
   bare: undefined as boolean | undefined,
   me: undefined as PlayerState | undefined,

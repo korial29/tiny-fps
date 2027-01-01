@@ -1,4 +1,6 @@
 import { sex } from './traits';
+import { lipPaint, swell } from './lips';
+import { LINE_SHADE } from './data/lips';
 import { clamp } from '../../shared/maths/clamp';
 import { bell } from '../shape/bell';
 import { ease, span } from '../shape/ease';
@@ -131,7 +133,8 @@ export const palette = (
   fem = false,
 ): number[][] => {
   const skin = tone;
-  const lipTint = sex(+fem).lipTint;
+  const { lipTint } = sex(+fem);
+  const lip = skin.map((v, i) => v * lipTint[0][i] + lipTint[1][i]);
   const [coat, legs] = suit ? [SUIT, SUIT.map(v => v * 0.94)] : [jacket, jacket.map(v => v * 0.62)];
   return [
     coat,
@@ -146,12 +149,12 @@ export const palette = (
     [0.62, 0.58, 0.55],
     eyes,
     // Her lips are red on any skin (the user, 2026-11-12), his a shade of his own.
-    skin.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
+    lip,
     skin.map(v => v * 0.55),
     hair.map((v, i) => v * 0.4 + skin[i] * 0.3),
     skin.map((v, i) => v * (1 - 0.34 * beard) + (hair[i] * 0.1 + [0, 0.01, 0.03][i]) * beard),
     skin.map((v, i) => v * 0.81 + hair[i] * 0.05 + [0, 0.005, 0.015][i]),
-    skin.map(v => v * 0.55),
+    lip.map(v => v * LINE_SHADE),
     suit ? jacket : coat,
     suit ? jacket : legs,
     suit ? BLACK : coat,
@@ -161,9 +164,10 @@ export const palette = (
     // The lash line: dark whatever the hair, hers darker still.
     fem ? [0.02, 0.017, 0.017] : hair.map((v, i) => v * 0.15 + skin[i] * 0.05 + 0.012),
     skin.map((v, i) => v * [1.02, 0.86, 0.84][i]),
-    [0.86, 0.81, 0.7],
-    // The lips' inner edges: the lips' colour, gone dark as the mouth opens (mouthed()).
-    skin.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
+    // The teeth: ivory, in the mouth's shade; brighter than the skin they read as one pale slab (2027-01-01).
+    [0.76, 0.7, 0.6],
+    // The lips' inner edges: the lips' colour, darker as the mouth opens (mouthed()).
+    lip.slice(),
   ];
 };
 
@@ -358,7 +362,7 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
     (h * bell(x, 0.0045 - 0.0006 * fem + (0.004 - 0.0012 * fem) * k) +
       (0.0042 - 0.001 * fem) * bell(ax - 0.0095, 0.0036) * bell(y - 1.6545, 0.0042));
   /** The height as the lips see it: along the line between them, which falls to the corners. */
-  const ym = y - lipLine(ax) + 1.6168;
+  const dy = y - lipLine(ax);
   // The brow over deep sockets, cheekbones and the hollow under them, the jaw's corners, the lips,
   // the chin; the forehead leaning back over the brow. A soldier's face (the user, 2026-11-08);
   // what is his or hers is in traits.ts.
@@ -372,10 +376,9 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
       T.cheekbone[0] * bell(ax - T.cheekbone[1], T.cheekbone[2]) * bell(y - 1.668, 0.011) +
       T.angle[0] * bell(ax - T.angle[1], T.angle[2]) * bell(y - T.angle[3], T.angle[4]) -
       T.hollow * bell(ax - 0.05, 0.012) * bell(y - 1.632, 0.01) +
-      0.0026 * bell(x, 0.027) * bell(ym - 1.627, 0.007) +
-      T.lips[0] * bell(x, 0.026) * bell(ym - 1.6198, 0.0046) +
-      T.lips[1] * bell(x, 0.024) * bell(ym - 1.6112, 0.004) -
-      0.001 * bell(x, 0.016) * bell(ym - 1.6025, 0.003) +
+      0.0022 * bell(x, 0.027) * bell(dy - 0.0125, 0.006) +
+      swell(ax, dy, T) -
+      0.001 * bell(x, 0.016) * bell(dy + 0.0143, 0.003) +
       T.chin[0] * Math.exp(-((ax / T.chin[1]) ** T.chin[4])) * bell(y - T.chin[2], T.chin[3]) -
       (0.003 - 0.0015 * fem) * step(1.715, 1.75, y));
   // The nostrils set in under the tip, the groove from the nose to the upper lip, the line between
@@ -389,9 +392,8 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
       0.0034 * bell(x, 0.0034) * bell(y - PHILTRUM, 0.005) +
       0.0016 * bell(ax - 0.0066, 0.0024) * bell(y - PHILTRUM, 0.005) +
       // The upper lip's bow: a peak each side of its middle, a bead under the dip.
-      0.0007 * bell(ax - 0.0065, 0.004) * bell(ym - 1.6232, 0.0022) +
-      0.0006 * bell(x, 0.0045) * bell(ym - 1.6192, 0.002) -
-      0.0015 * bell(x, 0.02) * bell(ym - 1.6168, 0.0012) -
+      0.0007 * bell(ax - 0.0065, 0.004) * bell(dy - 0.0058, 0.0022) +
+      0.0006 * bell(x, 0.0045) * bell(dy - 0.0024, 0.002) -
       0.0016 *
         bell(ax - 0.014 - 0.014 * fold, 0.0028) *
         step(MOUTH_Y - 0.0028, MOUTH_Y + 0.0032, y) *
@@ -451,22 +453,14 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
       return [SHADE, SHADE, 0];
     }
     const dy = y - lipLine(ax);
+    const l = lipPaint(ax, dy, sex(fem));
     // The line's row; the lips' inner edges (close) a colour of their own, the lips' at rest and
-    // the mouth's dark as it opens: the inside of the lips.
+    // going dark as the mouth opens: the inside of the lips. Both fade to the lips' at the corners.
     if (Math.abs(dy) < 0.0009 && ax < MOUTH_X - 0.0015) {
-      return Math.abs(dy) < 0.0003 ? [LINE, LINE, 0] : [INNER, INNER, 0];
+      // The colour a corner has first says which pass draws it: the mouth's dark must not shine as skin does.
+      const k = clamp(3 * (1 - ax / MOUTH_X));
+      return Math.abs(dy) < 0.0003 ? [LINE, LIP, 1 - k] : [LIP, INNER, k];
     }
-    // The lips: the upper one thinner, dipping at its middle, the lower one fuller; to nothing at the corners.
-    // A bow on the upper one (two peaks, a dip between them, a long taper to the corner); the
-    // lower one full across its middle, then quickly to the corner (the user, 2026-11-12).
-    const u = Math.max(1 - (ax / MOUTH_X) ** 2, 0);
-    const lip =
-      dy > 0
-        ? sex(fem).lipPaint[0] *
-          (1 - 0.34 * bell(x, 0.0034) + 0.1 * bell(ax - 0.0068, 0.004)) *
-          u ** 0.6
-        : sex(fem).lipPaint[1] * (1 - (ax / MOUTH_X) ** 3) ** 0.6 * u ** 0.2;
-    const l = clamp((lip - Math.abs(dy)) / 0.0025);
     if (l > 0) {
       return [STUBBLE, LIP, l];
     }

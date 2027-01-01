@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { CH, KIND, MOUTH_X, TONES, lipLine } from '../face/features';
+import { HAIRS, INNER, IRISES, LINE, LIP, TEETH, WHITE, female, onHead, palette } from './head';
+import { gape, lipPaint, onJaw } from './lips';
+import { body, mouthed } from './pose';
+import { sex } from './traits';
+
+const lum = ([r, g, b]: number[]) => 0.3 * r + 0.59 * g + 0.11 * b;
+const colours = (tone: number[], fem: boolean) =>
+  palette([0.5, 0.1, 0.1], HAIRS[1], IRISES[0], false, tone, 1, fem);
+
+// The mouth (the user, 2027-01-01: "améliorer le rendu des lèvres").
+describe('the lips', () => {
+  it('stand out of the face: each over the line between them, the lower one over the hollow under it, to nothing at the corners', () => {
+    for (const fem of [0, 1]) {
+      female(fem);
+      /** How far forward the face is `dy` over the line between the lips, `ax` across. */
+      const at = (dy: number, ax = 0.004) => -onHead(ax, lipLine(ax) + dy);
+      const [upper, line, lower, under] = [0.0026, 0, -0.0044, -0.0125].map(d => at(d));
+      expect(upper - line).toBeGreaterThan(0.0018);
+      expect(lower - line).toBeGreaterThan(0.0015);
+      expect(lower - under).toBeGreaterThan(0.0025);
+      // The rim rolls in: most of the way back within 2 mm of the lip's fullest.
+      const corner = at(-0.0044, MOUTH_X) - at(0, MOUTH_X);
+      expect(Math.abs(corner)).toBeLessThan(0.0008);
+    }
+    female(0);
+  });
+
+  it('are painted fuller below than above, with a bow, and taper to the corners', () => {
+    for (const T of [sex(0), sex(1)]) {
+      /** How tall the paint is at `ax`, over the line (1) or under it (-1), at half its strength. */
+      const tall = (ax: number, side: number) => {
+        let d = 0.001;
+        while (lipPaint(ax, side * d, T) > 0.5) {
+          d += 0.0001;
+        }
+        return d;
+      };
+      expect(tall(0.004, -1)).toBeGreaterThan(tall(0.004, 1) * 1.1);
+      expect(tall(0.0065, 1)).toBeGreaterThan(tall(0, 1) + 0.001);
+      for (const side of [1, -1]) {
+        expect(tall(0.021, side)).toBeLessThan(0.75 * tall(0.0065, side));
+        expect(lipPaint(MOUTH_X, side * 0.001, T)).toBe(0);
+      }
+    }
+  });
+
+  it('are darker and redder than the skin on every tone, no lipstick on the man, hers the redder', () => {
+    const red = (c: number[]) => c[0] / c[1];
+    for (const tone of TONES) {
+      const [his, hers] = [colours(tone, false), colours(tone, true)];
+      const k = lum(his[LIP]) / lum(tone);
+      expect(k).toBeGreaterThan(0.5);
+      expect(k).toBeLessThan(0.75);
+      expect(red(his[LIP]) / red(tone)).toBeGreaterThan(1.2);
+      expect(red(his[LIP]) / red(tone)).toBeLessThan(1.6);
+      expect(red(hers[LIP])).toBeGreaterThan(red(his[LIP]));
+    }
+    // The upper one, which faces down, is shaded more than the lower one.
+    const s = body(3);
+    const shade = (lo: number, hi: number) => {
+      const o = [...s.o].filter((_, i) => {
+        const [x, y, z] = s.v.slice(i * 6, i * 6 + 3);
+        const dy = y - lipLine(Math.abs(x));
+        return s.g[i] == KIND.HEAD && z < 0 && Math.abs(x) < 0.012 && dy > lo && dy < hi;
+      });
+      return o.reduce((a, b) => a + b, 0) / o.length;
+    };
+    expect(shade(0.0005, 0.005)).toBeLessThan(shade(-0.005, -0.0005) - 0.08);
+  });
+
+  it('open on the dark, round to the corners, the teeth dimmer than the whites of the eyes are bright', () => {
+    for (const tone of TONES) {
+      const shut = colours(tone, false);
+      const open = mouthed(shut, { [CH.JAW]: 1, length: 0 } as ArrayLike<number>);
+      expect(shut[INNER]).toEqual(shut[LIP]);
+      expect(lum(open[INNER])).toBeLessThan(0.3 * lum(shut[LIP]));
+      expect(lum(open[LINE])).toBeLessThan(0.02);
+      // In the mouth's shade (shade.ts) they are no brighter than the eyes.
+      expect(lum(shut[TEETH]) * 0.8).toBeLessThan(lum(shut[WHITE]));
+    }
+    // The lower lip goes down less and less to the corner; the chin all the way, whole.
+    const drop = [0, 0.008, 0.014, 0.019, 0.023].map(ax => onJaw(ax, -0.001));
+    expect(drop[0]).toBe(1);
+    drop.slice(1).forEach((d, i) => expect(d).toBeLessThan(drop[i]));
+    expect(drop[4]).toBeLessThan(0.35);
+    expect(gape(MOUTH_X)).toBe(0);
+    expect(onJaw(0.02, -0.02)).toBe(1);
+  });
+});

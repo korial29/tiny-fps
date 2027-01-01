@@ -164,9 +164,8 @@ describe('skin', () => {
       expect(ids.filter(i => s.v[i * 6 + 1] > 1.63).every(i => jaw[i][1] == still[i][1])).toBe(
         true,
       );
-      const dark = (r: number[]) => r[6] < 0.1 && r[6] > 0.08 && r[9] < 0.04;
-      expect(jaw.some(dark)).toBe(true);
-      expect(still.some(dark)).toBe(false);
+      const mouth = kind(KIND.HEAD).filter(i => jaw[i][6] < 0.03 && still[i][6] > 0.1);
+      expect(mouth.length).toBeGreaterThan(2);
       // A smile: the corners up and out, the cheeks up; a frown of the mouth: the corners down.
       const smile = d(CH.SMILE);
       expect(moved(still, smile, corner, 1)).toBeGreaterThan(0.003);
@@ -179,7 +178,7 @@ describe('skin', () => {
       // are the palette's teeth colour in shade (at most 0.82 of it), always darker than the eye
       // whites (0.85 and over), which an assertion on the colour alone mistook for them.
       const grit = d(CH.GRIT);
-      const lit = kind(KIND.TEETH).filter(i => grit[i][6] > 0.6);
+      const lit = kind(KIND.TEETH).filter(i => grit[i][6] > 0.5);
       expect(lit.length).toBeGreaterThan(4);
       for (const i of lit) {
         expect(grit[i][6]).toBeLessThanOrEqual(colors[TEETH][0] * 0.82);

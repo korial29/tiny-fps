@@ -52,10 +52,11 @@ describe('the Jarl', () => {
     }
   });
 
-  it('stands 2.6 m tall on his feet', () => {
+  it('stands 2.5 m tall on his feet, to his scalp', () => {
     const y = drawn(1, 2).map(v => v[1]);
     const [top, foot] = [y.reduce((a, b) => Math.max(a, b)), y.reduce((a, b) => Math.min(a, b))];
-    expect(top).toBeGreaterThan(2.5);
+    // 2.55 to the spikes of his crown, until he had none (2027-01-01).
+    expect(top).toBeGreaterThan(2.45);
     expect(top).toBeLessThan(2.75);
     expect(Math.abs(foot)).toBeLessThan(0.05);
   });

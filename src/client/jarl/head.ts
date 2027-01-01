@@ -19,6 +19,7 @@ import {
   JAW,
   LOCK,
   LOCKS,
+  SWEPT,
   MASK,
   MASK_HOLES,
   MASK_ROOM,
@@ -26,7 +27,6 @@ import {
   PAINT,
   SCOWL,
   SEAM,
-  SPIKES,
 } from './data/head';
 import { BLOOD, BRONZE, EDGE, IRON, METAL, LEATHER, SCAR, STRAP } from './data/paint';
 import { carve, mass, net, wayOut } from './field';
@@ -148,13 +148,18 @@ const swell = (y: number, { at, reach }: { at: number; reach: number }) =>
 /** His face: the Krigare's, at his size, painted and scarred. */
 export const face = (t: Tailor, lod: number) => {
   const parts = kit.hunter.bareHead(lod ? 1 : 0);
+  const spikes = kit.hunter.bareSpikes(lod ? 1 : 0);
   const on = (name: string) => {
     const v = [...parts[name]];
+    if (name === 'Bare crown') {
+      // No spikes on his: nothing there may read as a horn (the user, 2027-01-01).
+      v.splice(spikes[0], spikes[1] - spikes[0]);
+    }
     for (let i = 0; i < v.length; i += STRIDE) {
       const y = (v[i + 1] - HEAD_CHIN) * HEAD_K;
       const ahead = ease((0.02 - v[i + 2]) / 0.1);
       v[i] *= HEAD_K * (1 + JAW.wide * swell(y, JAW));
-      v[i + 1] = y + (name === 'Bare crown' ? SPIKES.longer * Math.max(0, y - SPIKES.from) : 0);
+      v[i + 1] = y;
       v[i + 2] = v[i + 2] * HEAD_K - SCOWL.out * swell(y, SCOWL) * ahead;
       // The pole of the scalp has no normal of its own.
       if (!v[i + 3] && !v[i + 4] && !v[i + 5]) {
@@ -247,6 +252,7 @@ const strand = (
   lod: number,
   r: number[],
   free = 0,
+  aft = 0,
 ) => {
   const n = lod > 2 ? 12 : lod ? 7 : 4;
   const step = long / n;
@@ -257,7 +263,7 @@ const strand = (
       add(d, [
         0.12 * (dice(i * 17 + k) - 0.5),
         -0.9 * (12 / n) * 0.55,
-        0.12 * (dice(i * 13 + k) - 0.5),
+        0.12 * (dice(i * 13 + k) - 0.5) + aft * (12 / n),
       ]),
     );
     let p = add(path[k - 1], d.map(v => v * step) as Vec3);
@@ -305,7 +311,17 @@ export const locks = (t: Tailor, lod: number) => {
       const d: Vec3 = [s * Math.sin(a), 0, -Math.cos(a)];
       const open = Math.sqrt(1 - Math.max(0, (y - LOCK.brow) / LOCK.top) ** 2);
       const root = add(HEAD_AT, [d[0] * LOCK.round[0] * open, y, d[2] * LOCK.round[1] * open]);
-      strand(t, root, d, long * (0.92 + 0.16 * dice(i)), i++, lod, LOCK.r);
+      strand(
+        t,
+        root,
+        d,
+        long * (0.92 + 0.16 * dice(i)),
+        i++,
+        lod,
+        LOCK.r,
+        0,
+        s < 0 ? SWEPT * ease((2.3 - a) / 0.9) : 0,
+      );
     }
     for (const [x, z, long] of BEARD) {
       if (x || s > 0) {

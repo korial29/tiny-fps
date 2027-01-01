@@ -102,15 +102,17 @@ const heaps = () =>
     }
   });
 
+/** Where the strewn bones lie: off the ring, and off the spot where he stands. */
+export const strewn = (): { i: number; x: number; z: number }[] =>
+  Array.from({ length: LITTER.n }, (_, i) => {
+    const [a, d] = [2.4 * i, LITTER.from + LITTER.over * hash(i, 0, 351)];
+    return { i, x: 61 + d * Math.cos(a), z: 36 + d * Math.sin(a) };
+  }).filter(({ x, z }) => Math.hypot(x - JARL_AT[0], z - JARL_AT[1]) >= LITTER.clear);
+
 /** Bones half in the sand, off the ring: a long bone each, a skull now and then, ribs. */
 const litter = () => {
-  for (let i = 0; i < LITTER.n; i++) {
+  for (const { i, x, z } of strewn()) {
     const h = (k: number) => hash(i, k, 351);
-    const [a, d] = [2.4 * i, LITTER.from + LITTER.over * h(0)];
-    const [x, z] = [61 + d * Math.cos(a), 36 + d * Math.sin(a)];
-    if (Math.hypot(x - JARL_AT[0], z - JARL_AT[1]) < LITTER.clear) {
-      continue;
-    }
     const y = walked(x, z);
     const t = 6.3 * h(1);
     const [c, s] = [Math.cos(t), Math.sin(t)];

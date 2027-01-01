@@ -399,7 +399,8 @@ const LAZY = {
   // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-28.
   // 61,184 B: what he shares, cut anew by the guards' chunk, +203 B; 60,719 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-31.
   // 61,952 B: the Jarl's cinematic on the page (client/boss/intro/); +945 B over the base's 60,688 B (de3e0ca96), 61,633 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2027-01-01. Before, 61,184 B.
-  jarl: 61_952, // 60,672 B: the first-person arms (Hunter's folded wrist laser, the xeno's forearms and run, the marine's gloves); +1,124 B over master's 59,221 B (ecd827035), 60,345 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-30. Before,
+  // 69,120 B: the Jarl in steel, his laser axe and claws on the guards' forge and light; 68,474 B measured locally over 65,261 B, room left for CI's 300 B; agreed by the user, 2027-01-01. Before, 61,952 B.
+  jarl: 69_120, // 60,672 B: the first-person arms (Hunter's folded wrist laser, the xeno's forearms and run, the marine's gloves); +1,124 B over master's 59,221 B (ecd827035), 60,345 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-30. Before,
   // 6,912 B: The Dreadnought's fight's music and sounds (sfx/boss/dread*), loaded in its fight alone; 6,585 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
   // 7,168 B: what its sounds share with Kazehime's fight's; 6,689 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   'dread-fight': 7_168,
@@ -891,7 +892,8 @@ const LAZY = {
   // budget the three bosses need, 2026-12-25.
   // 32,512 B: what its effects share with the yard's; 32,212 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
   // 32,768 B: what its effects share with the nave's; 32,330 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
-  den: 32_768,
+  // 39,424 B: the laser pass that blends his axe's and claws' blades (guards/laser/, jarl/blades.ts); 38,833 B measured locally over 32,551 B, room left for CI's 300 B; agreed by the user, 2027-01-01. Before, 32,768 B.
+  den: 39_424,
   // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
   // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
   // 3,072 B: its G-buffer twins' GLSL, the lines' pass (outlines, creases, the foes' team line,

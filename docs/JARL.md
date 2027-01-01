@@ -48,7 +48,9 @@ the mask on and the axe in hand, the mask on and bare hands, no mask and two cla
   worn bright at its edges, with red lamps sunk in it: numbers in `data/wear.ts`, `steel()` and `lamp()` in `wrap.ts`, pieces
   in `plates.ts`. The trunk's plates are fitted over `hull.ts`, his breast and back filled out. A lame hangs between two
   bones (`skin.ts` `Hold`), so the belly, the shoulders and the belt's plates bend. `pack.ts` is the power unit on his
-  back; two skulls are left (`trophies.ts`). The mask is a steel skull with red eyes and a blunt crest, never horns.
+  back; two skulls are left (`trophies.ts`). The mask is a steel skull with red eyes and a blunt crest, never horns;
+  the face under it is the Krigare's without the crown's spikes. The dreadlocks on his left are swept behind his shoulder,
+  off the axe he carries there (`clear.test.ts`: 2 cm at least on the knee and stunned).
 - His axe is a `Pole` of the Dictator's guards' forge (`guards/forge.ts`, numbers in `data/axe.ts`), edge towards -z.
   Its energy and his claws' are blended by the guards' laser pass: `light.ts` keeps where they are this frame, `blades.ts`
   draws them, and the den's chunk brings it (`Decor.lasers`). On another map they have no red blade. Broken, the axe is dark.

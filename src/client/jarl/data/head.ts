@@ -12,11 +12,9 @@ export const HEAD_AT: Vec3 = [0, 2.232, -0.145];
 export const HEAD_K = 1.05;
 export const HEAD_CHIN = 1.835;
 /**
- * What makes that face his, more savage than theirs: how much longer the crown's spikes are, from their foot's height;
- * how much wider the jaw is, at the height and over the reach given; how far the brow stands out, the same;
+ * What makes that face his, more savage than theirs: how much wider the jaw is, at the height and over the reach given; how far the brow stands out, the same;
  * how much brighter his seeing eye burns.
  */
-export const SPIKES = { from: 0.27, longer: 0.8 };
 export const JAW = { at: 0.055, reach: 0.07, wide: 0.12 };
 export const SCOWL = { at: 0.222, reach: 0.035, out: 0.009 };
 export const GLARE = 1.7;
@@ -84,6 +82,8 @@ export const LOCKS: [number, number, number][] = [
   [2.25, 0.275, 0.56],
   [2.75, 0.285, 0.52],
 ];
+/** How far those on his left are swept behind his shoulder, off his axe's head, which he carries there. */
+export const SWEPT = 0.9;
 /** Their thickness at root and tip, the scalp's half width and depth up to `brow`, how much higher it closes, how far they lie off him. */
 export const LOCK = { r: [0.024, 0.014], round: [0.1, 0.15], brow: 0.16, top: 0.155, off: 0.078 };
 /** The beard's: across, ahead, its length. */

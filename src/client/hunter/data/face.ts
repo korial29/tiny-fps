@@ -51,11 +51,11 @@ export const EYE_CORE: Vec3 = [0.42, 0.74, 0.86];
 export const RINGS: [number, number, number, number, number][] = [
   [1.632, 0.056, 0.05, 0.07, 0],
   [1.604, 0.054, 0.105, 0.076, 2],
-  [1.586, 0.036, 0.148, 0.078, 2],
-  [1.592, 0.045, 0.166, 0.08, 2],
-  [1.615, 0.061, 0.173, 0.09, 4],
-  [1.645, 0.081, 0.174, 0.108, 6],
-  [1.68, 0.098, 0.172, 0.126, 8],
+  [1.586, 0.034, 0.148, 0.078, 2],
+  [1.592, 0.042, 0.166, 0.08, 2],
+  [1.615, 0.058, 0.173, 0.09, 4],
+  [1.645, 0.082, 0.174, 0.108, 6],
+  [1.68, 0.1, 0.172, 0.126, 8],
   [1.72, 0.108, 0.168, 0.152, 7],
   [1.77, 0.1125, 0.164, 0.178, 6],
   [1.82, 0.119, 0.163, 0.2, 8],
@@ -83,7 +83,7 @@ export const EYE = {
   bulge: 0.007,
 };
 /** The socket round the eye: how much longer and higher than it, how deep, and how far its blue reaches. */
-export const HOLLOW = { long: 1.4, high: 2.3, deep: 0.029 };
+export const HOLLOW = { long: 1.32, high: 2.3, deep: 0.029 };
 /** The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out. */
 export const BROW: [number, number, number, number][] = [
   [0.002, 1.822, 0.012, 0.012],
@@ -115,29 +115,29 @@ export const BUMPS: [number, number, number, number, number][] = [
  * to (x, y), the half width, how deep.
  */
 export const FURROWS: [number, number, number, number, number, number][] = [
-  [0.023, 1.768, 0.062, 1.712, 0.006, 0.0055],
-  [0.062, 1.712, 0.064, 1.672, 0.006, 0.0045],
-  [0.062, 1.752, 0.1, 1.724, 0.006, 0.0055],
+  [0.023, 1.768, 0.062, 1.712, 0.0085, 0.0045],
+  [0.062, 1.712, 0.064, 1.672, 0.0075, 0.004],
+  [0.062, 1.752, 0.1, 1.724, 0.0075, 0.005],
   [0.08, 1.708, 0.103, 1.69, 0.006, 0.0045],
   [0.042, 1.648, 0.029, 1.612, 0.0055, 0.004],
   [0, 1.872, 0.06, 1.884, 0.0055, 0.0045],
 ];
 
 /** The mouth: its middle's height, half width and half height, how deep it opens, its corners' droop. Fine (the user, 2027-01-01; 0.054 by 0.0246 before, gaping). */
-export const MOUTH = { y: 1.686, wide: 0.046, high: 0.015, deep: 0.036, droop: 0.008 };
+export const MOUTH = { y: 1.686, wide: 0.046, high: 0.0145, deep: 0.036, droop: 0.008 };
 /**
  * Its teeth: x, the root's and the tip's heights, the half width, how far behind the lips' surface the
  * root and the tip are: rooted in the gums, inside the opening (the user, 2026-12-23: the fangs
  * stuck out past the lips). The canines first.
  */
 export const TEETH: [number, number, number, number, number, number][] = [
-  [0.0216, 1.7015, 1.6748, 0.0066, 0.017, 0.012],
-  [0.013, 1.6705, 1.684, 0.0049, 0.02, 0.015],
-  [0.0048, 1.7035, 1.694, 0.0046, 0.018, 0.015],
-  [0.0131, 1.7025, 1.692, 0.0043, 0.018, 0.014],
-  [0.0331, 1.6965, 1.687, 0.0043, 0.014, 0.01],
-  [0.0038, 1.67, 1.6775, 0.0039, 0.022, 0.018],
-  [0.0292, 1.672, 1.6805, 0.004, 0.016, 0.012],
+  [0.0216, 1.7012, 1.6752, 0.0066, 0.017, 0.012],
+  [0.013, 1.6708, 1.6815, 0.0045, 0.02, 0.015],
+  [0.0048, 1.703, 1.6955, 0.0044, 0.018, 0.015],
+  [0.0131, 1.702, 1.694, 0.0041, 0.018, 0.014],
+  [0.0331, 1.696, 1.688, 0.0041, 0.014, 0.01],
+  [0.0038, 1.6705, 1.676, 0.0037, 0.022, 0.018],
+  [0.0292, 1.6725, 1.679, 0.0038, 0.016, 0.012],
 ];
 
 /**

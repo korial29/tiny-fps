@@ -51,7 +51,7 @@ export const ends = (c: Lines, k: Inks) => {
           const q = even ? i / n : x0 + x1 > 0 ? turn : 1 - turn;
           const x = x0 + (x1 - x0) * q;
           const edge = i === 0 || i === n ? 0.004 : o;
-          return skin(x, y0 + ((y1 - y0) * j) / 2, j === 1 ? edge : edge * 0.3);
+          return skin(x, y0 + ((y1 - y0) * j) / 2, j === 1 ? edge : edge * 0.7);
         },
         { flip: e > 0 },
       );
@@ -59,8 +59,8 @@ export const ends = (c: Lines, k: Inks) => {
     for (const s of [-1, 1]) {
       const [a, b] = [s * (w - 0.06), s * (w - (e < 0 ? 0.42 : 0.36))];
       const [x0, x1] = [Math.min(a, b), Math.max(a, b)];
-      strip(k.trim, x0 - 0.02, x1 + 0.02, top - 0.27, top - 0.08, 0.012);
-      strip(e < 0 ? k.head : k.tail, x0, x1, top - 0.25, top - 0.1, 0.03);
+      strip(k.trim, x0 - 0.02, x1 + 0.02, top - 0.27, top - 0.08, 0.02);
+      strip(e < 0 ? k.head : k.tail, x0, x1, top - 0.25, top - 0.1, 0.036);
       if (e < 0) {
         // Fog lamps in the bumper.
         strip(k.trim, s * (w - 0.28) - 0.1, s * (w - 0.28) + 0.1, 0.3, 0.4, 0.014, 4);
@@ -95,8 +95,8 @@ export const ends = (c: Lines, k: Inks) => {
         r,
         5,
       );
-    lip(0.3, 0.012, 0.022);
-    lip(0.5, 0.008, 0.014);
+    lip(0.3, 0.02, 0.022);
+    lip(0.5, 0.016, 0.014);
     strip(k.plate, -0.26, 0.26, 0.42, 0.53, 0.016, 2);
   }
 };

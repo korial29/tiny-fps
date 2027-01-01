@@ -1,6 +1,6 @@
 // The infiltration's weak spots in the room (weak/, docs/INFILTRATION.md): what the player's blows,
 // shots and blasts do to them, the noise the guards hear of it, and what every page is told of it. The
-// guards never break one. An uprising's relays too (uprising/): blows alone.  The room's world holds their state, which Sneak.wire() sends.
+// guards never break one. An uprising's relays too (uprising/): blows alone. The room's world holds their state, which Sneak.wire() sends.
 import { ATTACKERS } from '../assassination/data';
 import { DISK_RETURN, NADE } from '../constants/guns';
 import { SHOT_HEARD } from '../infiltration/data';

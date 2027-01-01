@@ -42,3 +42,18 @@ conquest wiring, budgets, frame times.
 ## Playing it
 
 `?conquest=uprising&faction=terran|hyoko|krigare` on the dev server starts it at once.
+
+## Code
+
+- Rules: `src/shared/uprising/` (`data.ts` the numbers, `match.ts` the lives and what each rebel
+  knows). A rebel sees `SIGHT` metres, hears shots, sprints, hard landings and blows on a relay,
+  and looks for the player `MEMORY_TICKS` on his own quarter's ground (`GROUND_R`). No alarm is
+  shared. Marines hold their post and shoot from it; the others come.
+- The relays and the gate are weak spots (`src/shared/weak/`), so the host and the page that
+  predicts open them on the same step; the third relay opens the gate in `batter()`. They add
+  their own brushes: the map leaves those boxes empty.
+- Room: `src/shared/room/uprising.ts`; orders: `src/shared/bot/uprising/`; wire:
+  `src/shared/protocol/uprising.ts`; drawing of relays, masts' lights and gate:
+  `src/client/uprising/`, on whatever scenery the map has.
+- Dev URL: `?conquest=uprising&faction=terran|hyoko|krigare`. With `&territory=<id>` it shows
+  the conquest's older uprising's briefing. No conquest draws the level, and nothing is saved.

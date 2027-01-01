@@ -155,6 +155,27 @@ describe('the relays', () => {
   });
 });
 
+describe('a relay under a recruit, no blade in his hands yet', () => {
+  it.each([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER])('of class %i', role => {
+    const m = revolt({ ranked: true });
+    Object.assign(m.man.info, { role, rank: 1 });
+    clear(m);
+    const { min, max } = REVOLT.relays[0].box;
+    const spot = m.room.world.weak![0];
+    const swing = (ticks: number, hand: number, seq: number) => {
+      for (let n = 0; n < ticks && !spot.open; n++) {
+        play(m, seq + n, hand | (n % 45 < 4 ? KEY.FIRE : 0));
+      }
+    };
+    put(m.man, [(min[0] + max[0]) / 2, 1, max[2] + 0.8]);
+    // Shots do nothing to it.
+    swing(10 * TICK_HZ, 0, 0);
+    expect(spot).toMatchObject({ blows: 0, open: false });
+    swing(5 * TICK_HZ, role === ROLE.MARINE ? KEY.FISTS : KEY.BLADE, 1000);
+    expect(spot.open).toBe(true);
+  });
+});
+
 describe('the rebels', () => {
   it('come back while their relay is up, after their time, hidden from the player, at a post', () => {
     const m = revolt();

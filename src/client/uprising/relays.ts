@@ -20,8 +20,8 @@ const middle = ({ min, max }: Weak): Vec3 => [0, 1, 2].map(i => (min[i] + max[i]
 
 /** The mast and its light, lit or out. */
 const mast = (out: number[], { box, mast: top }: Relay, lit: boolean) => {
-  const [x, , z] = middle(box);
-  rod(steel(out, 0.8), [x, box.min[1], z], top, MAST.foot, 6, MAST.top);
+  // Upright under its light: the box stands at its foot, and a map that has a solid mast there hides it.
+  rod(steel(out, 0.8), [top[0], box.min[1], top[2]], top, MAST.foot, 6, MAST.top);
   const min = top.map(v => v - BULB) as Vec3;
   const max = top.map(v => v + BULB) as Vec3;
   if (lit) {

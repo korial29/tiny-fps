@@ -74,7 +74,7 @@ export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
   },
   van: {
     b0: -2.05,
-    b1: 2.56,
+    b1: 2.46,
     nose: 0.86,
     tail: 1.1,
     wheel: 0.35,

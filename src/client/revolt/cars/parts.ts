@@ -34,16 +34,23 @@ export const ends = (c: Lines, k: Inks) => {
         z -= 0.01;
       }
       const roll = Math.max(0, y - (c.deck(e * (c.h - 0.16)) - 0.15));
-      return [x + Math.sign(x) * o * 0.4, y, e * (z + o - roll * 0.25)];
+      // Off the skin along its plan's normal: straight out on the flat, round with the corner.
+      const fall = z < c.h ? (c.side(e * (z - 0.02), y) - c.side(e * z, y)) / 0.02 : 1e3;
+      const len = Math.hypot(1, fall);
+      return [x + (Math.sign(x) * o) / len, y, e * (z + (o * fall) / len - roll * 0.25)];
     };
-    const strip = (ink: Ink, x0: number, x1: number, y0: number, y1: number, o: number, n = 8) =>
+    const strip = (ink: Ink, x0: number, x1: number, y0: number, y1: number, o: number, n = 14) =>
       sheet(
         ink,
         n,
         2,
         (i, j) => {
-          const x = x0 + ((x1 - x0) * i) / n;
-          const edge = i === 0 || i === n ? 0 : o;
+          // Columns crowd to the outer end, where the corner turns.
+          const turn = Math.sin((Math.PI / 2) * (x0 + x1 > 0 ? i / n : 1 - i / n));
+          const even = Math.abs(x0 + x1) < 0.01;
+          const q = even ? i / n : x0 + x1 > 0 ? turn : 1 - turn;
+          const x = x0 + (x1 - x0) * q;
+          const edge = i === 0 || i === n ? 0.004 : o;
           return skin(x, y0 + ((y1 - y0) * j) / 2, j === 1 ? edge : edge * 0.3);
         },
         { flip: e > 0 },

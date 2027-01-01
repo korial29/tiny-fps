@@ -5,9 +5,10 @@ import { chance } from '../../fort/stuff';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
 import { lid, ring, swept } from '../../shape/rounded';
+import { sheet } from '../../shape/sheet';
 import { laid, run, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, LACQUER, blend, clamp01, mottle, paint } from '../kit';
+import { CHROME, LIGHT, blend, clamp01, mottle, paint } from '../kit';
 import type { Rgb, Site } from '../kit';
 import { CROSSINGS, IRON, LINES, PUDDLES, SCORCHED, WHITE, YELLOW } from './data';
 
@@ -264,18 +265,30 @@ export const ground = (s: Site) => {
   for (const [x, z, drain] of IRON) {
     iron(s, x, z, !!drain);
   }
-  // Water: the slab darkened round it, then a skin that mirrors, paler where it is shallow.
-  const mirror = (low: boolean) => [
-    paint(s.out, low ? [0.06, 0.06, 0.064] : [0.17, 0.162, 0.15]),
-    paint(s.out, low ? [0.045, 0.047, 0.055] : [0.12, 0.117, 0.113], LACQUER),
-    paint(s.out, low ? [0.07, 0.08, 0.105] : [0.1, 0.105, 0.12], CHROME),
-  ];
-  const [road3, walk3] = [mirror(true), mirror(false)];
+  // Water: the slab darkened round it, then a skin in which the sky and the towers' windows blur.
+  const damp = (low: boolean) => paint(s.out, low ? [0.06, 0.06, 0.064] : [0.17, 0.162, 0.15]);
+  const [wetRoad, wetWalk] = [damp(true), damp(false)];
+  const water = paint(
+    s.out,
+    ([x, , z]) => {
+      const warm = clamp01((mottle([x, 0, z * 0.35], 0.5, 61) - 0.52) * 3.2);
+      const cold = clamp01((mottle([x * 0.4, 0, z], 0.6, 83) - 0.56) * 3);
+      return [
+        0.022 + 0.3 * warm + 0.02 * cold,
+        0.026 + 0.17 * warm + 0.045 * cold,
+        0.038 + 0.05 * warm + 0.06 * cold,
+      ];
+    },
+    LIGHT,
+  );
   PUDDLES.forEach(([x, z, a, b], i) => {
     const wet = onRoad(x, z);
     const low = wet ? ROAD_LOW : 0;
-    (wet ? road3 : walk3).forEach((k, n) =>
-      laid(k, blob(x, z, a, b, i, [1.16, 1, 0.84][n]), low + 0.008 + n * 0.003),
-    );
+    laid(wet ? wetRoad : wetWalk, blob(x, z, a, b, i, 1.14), low + 0.008);
+    const edge = blob(x, z, a, b, i);
+    sheet(water, 40, 8, (n, j) => {
+      const [p, q] = edge[n % 40];
+      return [x + ((p - x) * j) / 8, low + 0.011, z + ((q - z) * j) / 8];
+    });
   });
 };

@@ -55,6 +55,11 @@ export default {
     bus: free([-28.6, 1.6, 4.6], [-32.6, 1.7, 8.8], 80),
     shopInside: free([-24.2, 1.6, -3.1], [-12, 1.5, -3], 85),
     aerial: free([-10, 48, 24], [-20, 0, 0], 85),
+    // A van's tail; the plaza's way out of the shop; a burnt carcass's side; the relay's street from the bus's roof.
+    van: free([-32.2, 1.5, -8.6], [-34.6, 0.9, -10.6], 55),
+    windows: free([-28.3, 1.6, -6], [-25, 1.4, -2.5], 80),
+    plaza: free([-9.5, 1.6, 7], [-20, 2.2, -3], 85),
+    busRoof: free([-28, 4.9, 9], [-38, 2.5, -8], 85),
     cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
   },
 };

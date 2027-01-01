@@ -119,11 +119,11 @@ export const lobby = (s: Site) => {
   const { x, z0, z1, top, gate, lintel } = HALL;
   const stone = s.of(ARCH.PODIUM, 'hall', 1);
   const glass = s.of(ARCH.CURTAIN, 'far', 1.1);
-  const plan = roundBox(-x, x, z0, z1, 0.5, 5);
+  const plan = roundBox(-x, x, z0, z1, 0.16, 3);
   // A hair over the hall's own brushes, which are drawn for its room.
   for (const [a, b] of [
-    [-x + 0.5, -gate],
-    [gate, x - 0.5],
+    [-x + 0.16, -gate],
+    [gate, x - 0.16],
   ]) {
     const front: Rim[] = [
       [b, z1, 0, 1],
@@ -216,6 +216,19 @@ export const lobby = (s: Site) => {
   for (const e of [-1, 1]) {
     for (let z = z0 + 2; z < z1 - 1; z += 2.5) {
       bay((o, y, q) => [e * (x + q), y, z + o], 0.8);
+    }
+  }
+  // A round pier up each corner, over the hall's own square ones.
+  for (const e of [-1, 1]) {
+    for (const z of [z0 + 0.1, z1 - 0.1]) {
+      swept(s.of(ARCH.PODIUM, 'hall', 1.15), ring(e * (x - 0.1), z, 0.34, 18), [
+        [0.1, 0],
+        [0.1, 0.5],
+        [0, 0.62],
+        [0, top - 1.1],
+        [0.08, top - 0.95],
+        [0.08, top - 0.8],
+      ]);
     }
   }
   // The portal: two round columns, a canopy.

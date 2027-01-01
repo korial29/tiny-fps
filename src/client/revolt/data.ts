@@ -15,6 +15,10 @@ export const HELD: LampAt[] = [
   { at: [-22.2, 3, -3], low: 0.5 },
   { at: [-15, 3, -2.8], low: 0.5 },
   { at: [-40.4, 4.6, 5.8], yaw: N },
+  // What the burning carcasses light round them (street/data.ts FIRES).
+  { at: [-29.6, 2.6, -14.6], low: 0.3 },
+  { at: [-33.9, 2.6, 20.4], low: 0.3 },
+  { at: [-32.4, 2.1, 15.2], low: 0.3 },
 ];
 /** The lamps: along the streets to each relay, one over each; the rebels' dens and the back lanes stay dark. */
 export const LAMPS: LampAt[] = [

@@ -20,7 +20,7 @@ const smooth = (a: number, b: number, v: number) => {
 
 /** The lines of a model: its half width at the waist, its deck's height and its sides' lowest edge, all at `z` along it. */
 export const linesOf = (kind: Kind) => {
-  const { l, w, hood } = SHAPES[kind];
+  const { l, w, hood, roof } = SHAPES[kind];
   const look = LOOKS[kind];
   const h = l / 2;
   const axles = [-h + look.front, h - look.rear] as const;
@@ -36,7 +36,9 @@ export const linesOf = (kind: Kind) => {
     const tail = hood - (hood - look.tail) * smooth(look.b1 - 0.3, h + 0.1, z);
     const y = z < 0 ? Math.min(nose, hood) : tail;
     const roll = Math.max(0, Math.abs(z) - (h - 0.16)) / 0.16;
-    return y - 0.16 * (1 - Math.sqrt(Math.max(0, 1 - roll * roll)));
+    // A van's tail rises into its box: hardly any roll there.
+    const deep = roof > 2 && z > 0 ? 0.03 : 0.16;
+    return y - deep * (1 - Math.sqrt(Math.max(0, 1 - roll * roll)));
   };
   const foot = (z: number) => {
     const r = look.wheel + ARCH;
@@ -99,7 +101,7 @@ export const lower = (c: Lines, ink: Ink, gone: (z: number, side: number) => boo
         ]
       : [s * (x1 - 0.09) * (1 - (a - 0.4) / 0.6), top - 0.01 + 0.035 * ((a - 0.4) / 0.6), z];
   };
-  const open = (z: number) => z > c.b0 + 0.06 && z < c.b1 - 0.06;
+  const open = (z: number) => z > c.b0 + 0.06 && z < c.b1 - (c.roof > 2 ? 0.36 : 0.06);
   sheet(
     (i, j) => {
       const z = (zs[i] + zs[i + 1]) / 2;

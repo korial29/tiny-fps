@@ -24,14 +24,38 @@ one that falls calms its quarter: its rebels stop coming back. With the third, t
 
 ## The city (`src/shared/revolt/`, arena key `revolt`, `WorldDef.revolt`)
 
-- About 90 by 90 m, by night. The garrison to the south, the square and the leader's hall in the middle,
-  one quarter west, one north, one east, each with its own shape so that one knows where one is:
-  narrow lanes and stairs; a covered market; a building site with its crane and scaffolding.
+- About 90 by 90 m, by night, at the feet of Highline's towers. The garrison to the south, the plaza and the
+  lobby of the leader's tower in the middle, one quarter west, one north, one east, each with its own shape so
+  that one knows where one is (see The look).
 - Each relay is reached by the street and by the roofs, at least, and the roofs link the three quarters in
   a loop. The masts' red lights show over the roofs from the garrison's gate: they are the guide.
   No arrow, text nor marker explains the level (the user's rule for the solo levels, 2026-12-29).
 - Barricades give cover and close streets so that the way bends. No civilians.
-- First version: plain volumes with the existing materials and scenery, readable, no fine dressing.
+- Dressed: the west quarter, the plaza's leader's tower, the garrison's wall and the whole skyline. The north, the
+  east and the plaza's ground keep plain volumes until the user has judged the style on the west.
+
+### The look
+
+The user's words (2027-01-01): "I rather pictured a level among the skyscrapers, in the streets, with cars stopped
+along the sides or burnt-out carcasses, looted shops, etc.", then "it would be Highline, but seen from below". And
+of every detail: "improve the level's details, no angular or square scenery, go all out on the details without
+restrictions".
+
+The bottom of a canyon of towers, after hours of riot. It is Highline's city (`ROOFTOPS`) from its streets: its
+facades and materials (`client/highline/surface/`), its amber and cold windows, its lit roof edges, its teal
+viaduct, crane, masts and traffic's paints, all out of reach overhead. Highline itself does not change. Its plain
+boxes become lofts here: round corners, setbacks, fins, crowns; some storeys burn.
+
+- **West: the shopping street.** An avenue of parked, wrecked and burnt cars under low shops, their windows
+  smashed and shelves emptied. A bus bars it, a footbridge with its middle fallen crosses it, a clothes shop is
+  run through to the plaza's side. The roofs' way: shop roofs, the cinema's canopy, the footbridge, the bus.
+- **North: an underground station's hall**, in place of the covered market (to do).
+- **East: a skyscraper being built**, its crane, scaffolding and hoist (to do).
+- **The middle: a plaza** round a basin (its ground to do), and the tallest tower, whose top is seen from
+  everywhere and whose lobby the leader holds.
+
+What stops a body is what is seen: cars are two or three boxes under their curves (`shared/revolt/cars.ts`), posts,
+trees and bins slim ones (`shared/revolt/street.ts`). Litter, sacks, cartons and awnings are only drawn.
 
 ## Out of the first version
 
@@ -55,5 +79,8 @@ conquest wiring, budgets, frame times.
 - Room: `src/shared/room/uprising.ts`; orders: `src/shared/bot/uprising/`; wire:
   `src/shared/protocol/uprising.ts`; drawing of relays, masts' lights and gate:
   `src/client/uprising/`, on whatever scenery the map has.
+- The city: numbers in `src/shared/revolt/` (`data.ts` the blocks, `cars.ts`, `street.ts`, `layout.ts` the
+  brushes); drawing in `src/client/revolt/`: `towers/`, `cars/`, `shops/`, `street/`, each with its `data.ts`.
+  `drawn.ts` lists the brushes drawn by these instead of plainly; near details go by tiles (`STEPS`).
 - Dev URL: `?conquest=uprising&faction=terran|hyoko|krigare`. With `&territory=<id>` it shows
   the conquest's older uprising's briefing. No conquest draws the level, and nothing is saved.

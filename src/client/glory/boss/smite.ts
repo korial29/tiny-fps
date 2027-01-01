@@ -150,6 +150,8 @@ export const KILLER: Figure = {
     [FREE, [0.8, -0.4, -0.8]],
     [RAISED, [1, -0.4, -0.15]],
     [HANGS, [1, -0.4, -0.1]],
+    // Down and back as the arm opens: straight out, it turns the Hunter's longer one past his shoulder's range.
+    [83.5, [1, -0.9, -0.8]],
     [LAST, [1, -0.6, 0]],
     [93, [1, -0.6, -0.1]],
     [104, [0.7, -0.5, -0.7]],

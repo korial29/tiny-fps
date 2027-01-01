@@ -1,8 +1,9 @@
 # The uprising: a level for the conquest's rebellions
 
 The user (2027-01-01) asked for a level of its own for the rebellions and agreed to a first playable
-version ("POC") of the insurgent city. Today an uprising draws deathmatch or escort; the conquest keeps
-them until the user has judged this version. Every number below is a proposal.
+version ("POC") of the insurgent city. The user then decided (2027-01-01): "yes, this level must
+replace the deathmatch". A conquest's rebellion draws this city or escort, in every region, and never
+deathmatch. Every number below is a proposal.
 
 ## The idea
 
@@ -81,12 +82,26 @@ trees and bins slim ones (`shared/revolt/street.ts`). Litter, sacks, cartons and
 ## Out of the first version
 
 The opening siege of the garrison, the choice to execute or spare the leader and its effect on the map, the
-rebels' broadcast voice, the fires dying and the banners going back up, regional dress, briefing picture,
-conquest wiring, budgets, frame times.
+rebels' broadcast voice, the fires dying and the banners going back up, regional dress, a briefing
+picture of its own, budgets, frame times.
 
 ## Playing it
 
-`?conquest=uprising&faction=terran|hyoko|krigare` on the dev server starts it at once.
+`?conquest=uprising&faction=terran|hyoko|krigare` on the dev server starts it at once. In a conquest, hold a
+land taken less than `UPRISING_TURNS` ago until it rises.
+
+## In the conquest (`src/client/conquest/`)
+
+- Its `Mission` is `'uprising'`, conquest's alone as `'offensive'` is: in `Pending.mode`, `'assassination'` still
+  means the night infiltration, which has its own lands, seed, briefing and stars. The room plays mode
+  `assassination` in both.
+- `uprisingRules()` (`uprising.ts`) is the only source of the room's rules: `rulesOf()` returns it for the pending
+  match, and the dev URL calls it. The match has no seed: a reload plays the same city and the same ranks.
+- Tranquility's lands draw it too: it has its own map and gravity. Where escort has no route, the city is played.
+- Won, the land stays; lost or quit, it falls to no one, as any lost uprising. No nemesis in it nor after it.
+- An uprising saved as a deathmatch, waiting or announced, becomes the city (`store.ts` `risen()`).
+- Stars (`src/client/profile/stars.ts`): the win, half the time, no life lost.
+- Briefing: the rising's picture and the advisors' recorded words, which name no mode.
 
 ## Code
 
@@ -106,4 +121,4 @@ conquest wiring, budgets, frame times.
   the eye and in few pieces past it (`Site.coarse`); `sight.ts` leaves out the runs that stand behind a house or a
   tower (add a new solid building to its `HIDES`), and no tower's back is built.
 - Dev URL: `?conquest=uprising&faction=terran|hyoko|krigare`. With `&territory=<id>` it shows
-  the conquest's older uprising's briefing. No conquest draws the level, and nothing is saved.
+  a rising's briefing there, which starts the same match. Nothing is saved.

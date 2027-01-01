@@ -81,6 +81,7 @@ import {
 import { officerDown } from '../hud/scorebar/view';
 import { bossOf } from '../../shared/boss/kinds';
 import { GUARD_BAR } from '../hud/boss/data';
+import { leaderBar } from '../uprising/leader';
 import type { createBossBar } from '../hud/boss/view';
 import type { createBossMusic } from '../sfx/boss/cue';
 import { seenOf } from '../boss/excite';
@@ -247,7 +248,11 @@ export const createNet = (
         // The guards' chief alone, in the caves or in the palace: his bar in the place of the Dictator's, who sits on his throne
         // untouched meanwhile (the user, 2026-12-31).
         const captain = s.caves?.chief ?? s.boss?.chief;
-        bossBar?.alone(captain && { ...GUARD_BAR, hp: captain.hp, of: captain.of });
+        bossBar?.alone(
+          captain
+            ? { ...GUARD_BAR, hp: captain.hp, of: captain.of }
+            : leaderBar(s, officerId(), st.bars),
+        );
         bossBar?.show(
           captain ? undefined : s.boss,
           st.you.id,

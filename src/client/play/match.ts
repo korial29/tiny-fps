@@ -235,8 +235,8 @@ export const play = (
   // The theme is the overture's until the player is in the game: one theme, not two out of step.
   audio.hold(!!overture?.live);
   hud.mute(audio.muted);
-  // The caves count no kills (docs/CAVES.md).
-  if (!world.def.caves) {
+  // The caves count no kills (docs/CAVES.md), and an uprising tells its goal there (hud/scorebar/revolt.ts).
+  if (!world.def.caves && !world.def.revolt) {
     hud.frags(0);
   }
   hud.visor(!!world.def.helmets);

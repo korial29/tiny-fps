@@ -116,7 +116,7 @@ export const createScorebar = (bar: HTMLElement) => {
           return;
         }
         if (m.revolt) {
-          // The uprising: the player's lives beside the clock, and nothing of the relays (docs/UPRISING.md).
+          // The uprising: the player's lives beside the clock, the relays and the leader top left (revolt.ts).
           set(red, livesOf(m.revolt));
           set(blue, '');
           smalls.forEach(el => set(el, ''));

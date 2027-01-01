@@ -211,7 +211,7 @@ describe('the infiltration score bar', () => {
 describe('the uprising score bar', () => {
   afterEach(() => setLook('ctf'));
 
-  it('shows the lives left and the clock, and nothing of the relays', () => {
+  it('shows the lives left and the clock, the relays elsewhere', () => {
     setLook('assassination');
     const screen = document.createElement('div');
     const hud = createHud(screen);

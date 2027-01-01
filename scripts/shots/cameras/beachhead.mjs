@@ -96,6 +96,27 @@ export default {
     // The five from above: the south two and the north three.
     roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
     roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
+    // The trenches' mouths (the user, 2027-01-01: "some entrances have gaps where they meet the ground"): each
+    // of the ten ramps (trenches.ts RAMPS, in order) from 3 m outside its top, at a standing eye, looking down it.
+    ramp0: free([123.8, 34.4, 3], [125, 32.5, 11], 80),
+    ramp1: free([128.2, 35.3, 117], [127, 33, 109], 80),
+    ramp2: free([107, 30.7, 22.2], [115, 30.2, 21], 80),
+    ramp3: free([113.2, 32.6, 72], [112, 29.7, 64], 80),
+    ramp4: free([155, 36.4, 13.8], [147, 34.8, 15], 80),
+    ramp5: free([159, 35.8, 29.8], [152, 35.8, 31], 80),
+    ramp6: free([146.2, 38.9, 43], [145, 35.9, 36], 80),
+    ramp7: free([147.8, 38.8, 78], [149, 35.8, 87], 80),
+    ramp8: free([159, 35.9, 87.8], [152, 35.7, 89], 80),
+    ramp9: free([155, 36.3, 107.8], [147, 34.5, 109], 80),
+    // The bunkers' passages: from the back door toward the front trench, and back from there.
+    passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),
+    passnorth: free([111, 31.7, 84], [119, 31, 84], 85),
+    doorsouth: free([119.5, 33, 36], [110, 31, 36], 80),
+    // The barbed wire as an attacker meets it on the clifftop: the south bunker's flank, the middle lane.
+    wireflank: free([112, 32.9, 50], [110, 31, 45], 80),
+    wirelane: free([106.5, 31.8, 58], [111, 30.6, 64], 80),
+    // The middle climb's first ledges from a climber's eye, and the fallen boulders at the south headland.
+    ledges: free([84, 7.5, 62], [93, 10, 57], 80),
     // The frigate far out at sea (the user, 2026-12-31): from the sand at a runner's eye, from the south
     // and the north bunkers' guns, from a barge's deck in the middle lane, and close by a long lens from
     // the sand and from the south bunker.

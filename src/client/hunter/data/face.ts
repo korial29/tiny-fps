@@ -83,7 +83,7 @@ export const EYE = {
   bulge: 0.007,
 };
 /** The socket round the eye: how much longer and higher than it, how deep, and how far its blue reaches. */
-export const HOLLOW = { long: 1.32, high: 2.3, deep: 0.029 };
+export const HOLLOW = { long: 1.32, high: 1.95, deep: 0.029 };
 /**
  * The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out.
  * Fine (the user, 2027-01-01: "affiner arcades sourcils"; 0.022 thick at most before, a roll over the
@@ -93,8 +93,8 @@ export const BROW: [number, number, number, number][] = [
   [0.002, 1.818, 0.0075, 0.0095],
   [0.03, 1.82, 0.012, 0.008],
   [0.06, 1.8345, 0.0135, 0.0045],
-  [0.089, 1.849, 0.011, -0.0005],
-  [0.112, 1.85, 0.004, -0.005],
+  [0.089, 1.849, 0.011, -0.0015],
+  [0.111, 1.851, 0.003, -0.0065],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */

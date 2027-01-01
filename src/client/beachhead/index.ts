@@ -46,6 +46,7 @@ import { frigate } from './frigate/index';
 import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
+import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
 import { trenches } from './trench/index';
 import { wires } from './wire';
@@ -186,7 +187,7 @@ export function* beachhead(
     land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
-    layers: drawnLayers(),
+    layers: sandstone(drawnLayers()),
     glass: [],
     rock: GRANITE,
     grass,

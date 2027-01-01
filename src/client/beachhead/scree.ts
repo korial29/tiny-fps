@@ -1,6 +1,9 @@
 // The scree at the landing's cliffs' foot (the user, 2026-12-22): the fallen boulders of
-// shared/beachhead/scree.ts, solid, and the stones round them, drawn only: too low to stop a foot.
-import { BLOCKS, footX } from '../../shared/beachhead/cliff';
+// shared/beachhead/scree.ts, solid, and the stones round them, drawn only: too low to stop a foot; and the
+// pieces broken off the climbs, round their columns' feet on every ledge (the user, 2027-01-01). All of the
+// cliffs' own rock (rock/).
+import { BLOCKS, face, footX, topOf } from '../../shared/beachhead/cliff';
+import { CLIMBS } from '../../shared/beachhead/climb';
 import { gy } from '../../shared/beachhead/ground';
 import { FALLEN } from '../../shared/beachhead/scree';
 import { massed } from '../../shared/beach/rocks';
@@ -8,6 +11,8 @@ import { hash } from '../../shared/maths/hash';
 import { FRAME } from '../../shared/beachhead/frame';
 import { rock } from '../jungle/rocks';
 import { STRIDE } from '../mesh';
+import { stony } from './rock/beds';
+import { CHIPS, LIGHT } from './rock/data';
 
 /** Stones tried every `step` m along the foot, `empty` of them left out, `out` m off the rock at most, `r` m across (a range). */
 const STONES = { step: 0.9, empty: 0.25, out: 3.2, r: [0.22, 0.6] };
@@ -15,6 +20,13 @@ const STONES = { step: 0.9, empty: 0.25, out: 3.2, r: [0.22, 0.6] };
 const bays = BLOCKS.map((b, i) => [i ? BLOCKS[i - 1].to : -Infinity, b.to, b.rough]).filter(
   ([a, b, rough]) => b - a > 15 && Number.isFinite(b - a) && rough < 1,
 );
+
+/** Landfall's block in the cliffs' stone. */
+const broken = (o: number[], b: number[], lod: number, on = gy) => {
+  const from = o.length;
+  rock(o, on, b, lod);
+  stony(o, from, LIGHT.stone);
+};
 
 /** Metres a boulder is drawn out of its boxes at most: the boxes' steps, the drawing's curves. */
 const OUT = 0.05;
@@ -42,6 +54,40 @@ export const boulder = (o: number[], b: number[]) => {
       }
     }
   }
+  stony(o, from, LIGHT.stone, 1);
+};
+
+/** The pieces lying round the climbs' columns on their seaward side, each on its ledge. */
+const chips = (o: number[]) => {
+  const { each, empty, r } = CHIPS;
+  CLIMBS.forEach(({ columns }, i) =>
+    columns.forEach(({ x0, x1, z0, z1, wall }, j) => {
+      const seed = 100 * i + j;
+      const [deep, wide] = [x1 - x0, z1 - z0];
+      const round = 2 * deep + wide;
+      for (let k = 0; k * each < round; k++) {
+        const h = (c: number) => hash(seed, k, 600 + c);
+        if (h(0) < empty) {
+          continue;
+        }
+        const R = r[0] + (r[1] - r[0]) * h(1) ** 2;
+        const u = (k + h(2)) * each;
+        const off = 0.05 + R * h(3);
+        const [x, z] =
+          u < deep
+            ? [x1 - u, z0 - off]
+            : u < deep + wide
+              ? [x0 - off, z0 + u - deep]
+              : [x0 + u - deep - wide, z1 + off];
+        // On its ledge, never off it.
+        if (wall && x < face(z, wall - 1) + 0.5) {
+          continue;
+        }
+        const y = wall ? topOf(z, wall - 1) : gy(x, z);
+        broken(o, [x, z, R, R * (0.7 + 0.5 * h(4)), 700 + seed * 20 + k], 1, () => y - 0.02);
+      }
+    }),
+  );
 };
 
 export const scree = (o: number[]) => {
@@ -57,6 +103,7 @@ export const scree = (o: number[]) => {
     // Smaller the further they rolled.
     const far = h(2) * h(3);
     const R = r[0] + (r[1] - r[0]) * h(4) * (1 - 0.6 * far);
-    rock(o, gy, [footX(z) - 0.4 - out * far, z, R, R * (0.6 + 0.4 * h(5)), 440 + i], 1);
+    broken(o, [footX(z) - 0.4 - out * far, z, R, R * (0.6 + 0.4 * h(5)), 440 + i], 1);
   }
+  chips(o);
 };

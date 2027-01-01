@@ -16,7 +16,8 @@ import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { pacedKit } from '../infiltration';
-import { sentKit } from './boss/guards';
+import { GUARD_BITE } from '../boss/wave';
+import { sent, sentKit } from './boss/guards';
 import { squashed } from './caves/squashed';
 import { bared, spent, sways, turned, yields } from './caves/ward';
 import { wince } from './infiltration';
@@ -285,6 +286,10 @@ export const harming = {
       if (this.ctf.boss && !byHand(by) && how !== FRAG.GLORY) {
         hp = this.tally(foe, hp * CAPTAIN.mate);
       }
+    }
+    // A guard a capital's boss sends (boss/wave.ts) hits less than his class does.
+    if (by && by !== foe && hp > 0 && hp !== Infinity && sent(this, by)) {
+      hp = this.tally(foe, hp * GUARD_BITE);
     }
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);

@@ -2,7 +2,7 @@
 // class, in from beside him, still until his order, with the health of the Dictator's (boss/data.ts GUARD_HP).
 import { lairOf } from '../../boss';
 import { ACT, DICTATOR, GUARD_HP } from '../../boss/data';
-import { GO, ORDER, filmed } from '../../boss/wave';
+import { GO, GUARD_TOUGH, ORDER, filmed } from '../../boss/wave';
 import type { Kit } from '../../kit';
 import { floorAt } from '../../physics';
 import { spawn } from '../../physics/state';
@@ -11,7 +11,7 @@ import type { Room } from '../../room';
 import type { Player } from '../shared';
 
 /** Whether `p` is one of them, his boss not fighting yet. */
-const sent = (room: Room, p: Player): boolean => {
+export const sent = (room: Room, p: Player): boolean => {
   const throne = room.ctf.boss;
   return !!throne?.waving() && throne.guards.includes(p.info.id);
 };
@@ -24,7 +24,7 @@ export const sentKit = (room: Room, p: Player, kit: Kit): Kit => {
     return kit;
   }
   const [man] = room.humans();
-  const hp = GUARD_HP[man ? classOf(room.kit(man)) : 'marine'];
+  const hp = Math.round(GUARD_TOUGH * GUARD_HP[man ? classOf(room.kit(man)) : 'marine']);
   const own = kits.get(kit) ?? new Map<number, Kit>();
   const out = own.get(hp) ?? { ...kit, hp };
   kits.set(kit, own.set(hp, out));

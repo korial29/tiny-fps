@@ -15,6 +15,13 @@ export const [ORDER, GO] = [1.5 * TICK_HZ, 0.6 * TICK_HZ];
 /** The guards of each wave, men of his own faction's class. */
 export const GUARDS: readonly number[] = [4];
 
+/**
+ * What a hit of theirs takes of itself, and their health over the Dictator's guards' (data.ts GUARD_HP; 31 at most on the wire):
+ * ordinary bots at their class's full strength, four put red's three bots down ten times in 26 s (2027-01-01). With these, 30 to
+ * 40 s and three to five downs, at ranks 1 to 8.
+ */
+export const [GUARD_BITE, GUARD_TOUGH] = [0.4, 1.4];
+
 /** The clock stands while they fight, so long at most: a guard nobody can find must not hold the match for ever. */
 export const HELD_MOST = 180 * TICK_HZ;
 

@@ -7,7 +7,7 @@ import { lairOf } from '../../boss';
 import { ACT, ATTACKERS, BARS, DICTATOR, GUARD_HP, PHASE } from '../../boss/data';
 import { BOSSES } from '../../boss/kinds';
 import type { BossKind } from '../../boss/kinds';
-import { GO, GUARDS, HELD_MOST, INTRO, ORDER } from '../../boss/wave';
+import { GO, GUARDS, GUARD_BITE, GUARD_TOUGH, HELD_MOST, INTRO, ORDER } from '../../boss/wave';
 import { SKIP_AFTER } from '../../caves/data';
 import { SNAP_EVERY } from '../../constants/core';
 import { ROLE } from '../../kit';
@@ -50,14 +50,16 @@ const setup = (kind: BossKind, bots = 0, people = 1) => {
 };
 
 describe.each(KINDS)('the guards of the %s', (kind, role, opening) => {
-  it('are men of his class, beside him, with the health of the Dictator’s and a clear way to red', () => {
+  it('are men of his class, beside him, tougher than the Dictator’s and a clear way to red', () => {
     const { room, guards, boss } = setup(kind);
     expect(guards()).toHaveLength(GUARDS[0]);
     const { bounds } = lairOf(room.mapName, room.world.def, kind);
     for (const g of guards()) {
       const { x, y, z } = g.state;
       expect([g.info.team, g.info.role, g.info.kind]).toEqual([DICTATOR, role, undefined]);
-      expect([g.state.hp, room.kit(g).hp]).toEqual([GUARD_HP.marine, GUARD_HP.marine]);
+      expect([g.state.hp, room.kit(g).hp]).toEqual([28, 28]);
+      // What the wire holds of a health.
+      expect(Math.max(...Object.values(GUARD_HP)) * GUARD_TOUGH).toBeLessThanOrEqual(31);
       expect(canStand(g.state, room.world)).toBe(true);
       expect(Math.hypot(x - boss.state.x, z - boss.state.z)).toBeLessThan(7);
       expect(x > bounds![0] && x < bounds![2] && z > bounds![1] && z < bounds![3]).toBe(true);
@@ -103,6 +105,15 @@ describe.each(KINDS)('the guards of the %s', (kind, role, opening) => {
       expect([throne.foe, throne.strikes, aloof(room, throne.boss)]).toEqual([-1, [], true]);
       expect(Math.hypot(boss.state.x - x, boss.state.z - z)).toBeLessThan(0.3);
     }
+  });
+
+  it('hit for less than his class does', () => {
+    const { room, throne, guards } = setup(kind);
+    throne.go(ACT.WATCH);
+    const red = room.players().find(p => p.info.team === ATTACKERS)!;
+    const whole = red.state.hp;
+    room.harm(red, 5, guards()[0]);
+    expect(red.state.hp).toBe(whole - 5 * GUARD_BITE);
   });
 
   it('beaten, leave the room, and he opens his fight; the clock ran for none of it', () => {

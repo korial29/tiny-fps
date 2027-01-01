@@ -4,7 +4,7 @@
 // horned helm over it all. Everything is static, built once with the land. The wreck's two pieces among
 // the covers are drawn as the beach's others (hulk/parts.ts). Its places are shared/den/data.ts's.
 import { blockOf, walked } from '../../shared/beach';
-import { BOULDERS, CORNERS, FLOOR, GATE, PYRE } from '../../shared/den/data';
+import { BOULDERS, CORNERS, FLOOR, GATE, JARL_AT, PYRE } from '../../shared/den/data';
 import { ROLE } from '../../shared/kit';
 import { hash } from '../../shared/maths/hash';
 import { rockMid } from '../../shared/moon';
@@ -107,6 +107,9 @@ const litter = () => {
     const h = (k: number) => hash(i, k, 351);
     const [a, d] = [2.4 * i, LITTER.from + LITTER.over * h(0)];
     const [x, z] = [61 + d * Math.cos(a), 36 + d * Math.sin(a)];
+    if (Math.hypot(x - JARL_AT[0], z - JARL_AT[1]) < LITTER.clear) {
+      continue;
+    }
     const y = walked(x, z);
     const t = 6.3 * h(1);
     const [c, s] = [Math.cos(t), Math.sin(t)];

@@ -121,5 +121,5 @@ export const TROPHIES: readonly (readonly [Vec3, number, number])[] = [
   [[71.2, 2.4, 36.3], 1.55, 1.35],
 ];
 
-/** Bones about the floor: how many, and how far off the middle they lie (from, over): the ring's inside swept. */
-export const LITTER = { n: 60, from: 9, over: 13 } as const;
+/** Bones about the floor: how many, and how far off the middle they lie (from, over): the ring's inside swept, and `clear` metres round where he stands (a skull lay between his feet in his cinematic). */
+export const LITTER = { n: 60, from: 9, over: 13, clear: 1.2 } as const;

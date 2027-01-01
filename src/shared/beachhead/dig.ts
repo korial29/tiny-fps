@@ -13,7 +13,7 @@ const wide = (x?: number): number => (x === SAP.x ? SAP.half : DIG.half);
 const TOPS = new Set(RAMPS.map(([from]) => `${from}`));
 
 /** The floor round the leg from a to b: past each end by the half width of what it meets there, `open` ends left at the point. */
-const span = (a: number[], b: number[], open = (p: number[]) => TOPS.has(`${p}`)): Rect => {
+const span = (a: number[], b: number[], open = (end: number[]) => TOPS.has(`${end}`)): Rect => {
   const [p, q] = a[0] + a[1] < b[0] + b[1] ? [a, b] : [b, a];
   if (p[0] === q[0]) {
     const w = wide(p[0]);

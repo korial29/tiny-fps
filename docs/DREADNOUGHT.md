@@ -81,6 +81,7 @@ sounds then its music rendered in the page's idle time. A machine: iron, servos,
 
 - **Music** (`dread/songs.ts`): a brass march in C minor over a piston, an anvil and gears, 8-bit. FORTRESS at 105 bpm; CORE half as fast
   again, a tone up, with a klaxon of two tones that fall.
+- **Its order** to its guards (`DREAD_ORDER`, 2027-01-01): two short blasts of its horn as its finger points; the charge's is one long note.
 - **Its tells** (`dread/fight.ts`, sounds in `dread/data.ts`), each another kind of sound, once, at its hull: a whirr that climbs (gun),
   two doors and three pips (missiles), a breath of pressure (stomp), a ship's horn (charge), a ratchet (slam), a clean whine up two
   octaves (laser). Overheated: steam, and twice three bright tones that climb: strike.

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BLOWS } from '../../../boss/beats';
 import { RISE } from '../../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../../shared/boss/data';
+import { ORDER } from '../../../../shared/boss/wave';
 import {
   CRESCENTS,
   DIVE,
@@ -89,6 +90,19 @@ beforeEach(() => setBoss(HER, 'kazehime'));
 afterEach(() => setBoss(undefined, 'dictator'));
 
 describe('SUMMONING heard', () => {
+  it('sends its guards with a signal of its own, once, before its opening', () => {
+    const { heard, see } = setup();
+    see({ act: ACT.ORDER, t: ORDER });
+    expect(heard).toEqual([]);
+    for (let t = ORDER - 2; t > 0; t -= 2) {
+      see({ act: ACT.ORDER, t });
+    }
+    see({ act: ACT.WATCH, t: 0 });
+    expect(heard).toEqual(['ORDER']);
+    see({ act: ACT.SUMMON, t: SUMMON - 4 });
+    expect(heard).toEqual(['ORDER', 'SUMMON']);
+  });
+
   it('takes shape once, and not while the room waits for its first player', () => {
     const { heard, see } = setup();
     for (let k = 0; k < 10; k++) {

@@ -174,12 +174,25 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
 - **Shared with the Dictator** (`blows/common.ts`, `blows/hearing.ts`): the knee, the empty bar's toll, the shock wave,
   the two notes of the player he hunts, and a tell cut short by his knee or his stun.
 - **His acts** (`jarl/fight.ts`, sounds in `jarl/data.ts`), once each, where he stands. The tells are each another kind
-  of sound: iron dragged (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a growl
-  (leap), knuckles then a breath (hand), a ring of steel, higher each cut (flurry), a snarl (pounce), a moan that climbs
-  (howl).
-- **The axe** is a loop where it flies, higher on its way back. A clang when it turns short of its range; a knock when
-  it comes back to his hand.
-- **His steps** follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
+  of sound: steel dragged and spitting (sweep, higher coming back), four beats of air faster and faster (throw), a stamp and a
+  growl (leap), the joints of his gauntlet then a breath (hand), a current drawn up three blades, higher each cut (flurry), a
+  snarl (pounce), a moan that climbs (howl).
+- **Red energy** (the user, 2027-01-01: "his axe in red laser like the Dictator's guards"): `jarl/arcs.ts` lays the currents of
+  the guards' halberd (`sfx/halberd/data.ts`, `current.ts`) over his voices, slower for the axe, quicker for the claws; no copy of
+  them. Nothing of his rings long, and nothing hums while he only stands.
+- **The axe** is a loop where it flies, a beat of air and arc each half turn, higher on its way back. A short clang and the arc on
+  the stone when it turns short of its range; a gauntlet shut on steel when it comes back to his hand; the burn of it in whoever
+  it wounds (`JARL_HIT`: his life drops as the axe goes by). Broken in the RISE, its energy runs down, catches twice and goes out.
+- **The cinematic** (`jarl/film.data.ts`, `jarl/film.ts`), by its own beats (`boss/intro/beats.ts`), on the page's clock of it
+  (`boss/intro/ear.ts`), heard from its camera: the great fire, a loop; his breath in the mask, held as he hears them; his plates
+  as he looks, turns, winds and throws; his five treads; the axe's current, which swells as it comes to hand and dies at once; his
+  bark at 7.95 and the four answers of his guards. No music but one bar (`HUNT_IN`), its fifth struck as his arm is out, into the
+  hunt on its bar line (`player.ts` `lead()`).
+  - A skip stops all of it, the sting too, and the hunt starts. His bark then comes with the gesture his model gives in the watch
+    (`BEATS.alone`), unless it was heard: never twice.
+  - Levels (A-weighted, the loudest 93 ms, at the camera): the fire about -42 dB, his breath -42 to -30, the treads -34 to -32, the
+    bark -24, his men -31 to -35; the hunt after it -42. The bark is as loud as his tells.
+- **His steps**, steel on sand, follow his model's stride (`STRIDES`, to keep with `GAIT.strides`); `foley.ts` leaves them to him. The
   axe and the mask break in the RISE at his model's moments (`SNAP`, `RIP`).
 
 ## The start and the end (2026-12-25)

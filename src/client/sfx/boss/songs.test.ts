@@ -23,6 +23,7 @@ const LENGTH: Record<PieceId, [number, number]> = {
   storm: [40, 60],
   'bunker-in': [1, 2],
   bunker: [40, 60],
+  'hunt-in': [2, 3],
   hunt: [40, 65],
   'rage-in': [1, 2],
   rage: [40, 60],
@@ -33,7 +34,8 @@ const LENGTH: Record<PieceId, [number, number]> = {
   'eye-in': [1, 2],
   eye: [40, 60],
 };
-const FILLS = new Set(Object.values(FILL_OF));
+/** The fills, and the sting of the Jarl's cinematic, played as one. */
+const FILLS = new Set<PieceId>([...Object.values(FILL_OF), 'hunt-in']);
 const DRUMS = new Set([...'ktshrz.-']);
 
 describe.each([...PIECES, ...JARL_PIECES, ...DREAD_PIECES, ...KAZE_PIECES])(

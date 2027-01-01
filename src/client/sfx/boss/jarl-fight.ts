@@ -4,11 +4,12 @@
 import { perform } from '../conquest/tracker';
 import type { Song } from '../conquest/tracker';
 import type { JarlPiece, PieceId } from './data';
-import { HUNT, RAGE, RAGE_IN } from './jarl/songs';
+import { HUNT, HUNT_IN, RAGE, RAGE_IN } from './jarl/songs';
 
 export { createFight } from './jarl/fight';
 
 export const SCORES: Readonly<Record<JarlPiece, Song>> = {
+  'hunt-in': HUNT_IN,
   hunt: HUNT,
   'rage-in': RAGE_IN,
   rage: RAGE,

@@ -6,6 +6,7 @@ import { ACT } from '../../../shared/boss/data';
 import { INTRO } from '../../../shared/boss/wave';
 import { KEY } from '../../../shared/types';
 import { LASTS } from './data';
+import { hearIntro } from './ear';
 import { createIntro, viewAt } from './intro';
 import type { Intro, Seen } from './intro';
 
@@ -46,6 +47,18 @@ describe('the Jarl’s cinematic on the page', () => {
     expect(bars()).toEqual(['scaleY(0)', 'scaleY(0)']);
     intro.destroy();
     expect(bars()).toEqual([]);
+  });
+
+  it('tells who hears it each frame it is drawn, and its end once it is skipped', () => {
+    const told: (number | undefined)[] = [];
+    hearIntro(s => void told.push(s?.t));
+    intro = createIntro();
+    intro.look(frame(), film(INTRO));
+    intro.look(frame(), film(INTRO - 60));
+    expect(told).toEqual([0, intro.now()]);
+    intro.look(frame(), { act: ACT.WATCH, t: 0 });
+    expect(told.at(-1)).toBeUndefined();
+    hearIntro(undefined);
   });
 
   it('holds his look, sends a new press alone, and gives him his look back', () => {

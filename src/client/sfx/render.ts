@@ -1,6 +1,7 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
 import { CROSSBOW_IDS } from './crossbow/ids';
+import { BOSS_IDS } from './boss/ids';
 import { powerUp } from './boot/render';
 import { forge } from './katana/forge';
 import { STEEL } from './katana/render';
@@ -50,6 +51,7 @@ export const LOOPED: number[] = [
   SOUND.STORM_SEA,
   SOUND.STORM_WIND,
   SOUND.SABRE_HUM,
+  SOUND.JARL_FIRE,
 ];
 
 /** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
@@ -247,6 +249,7 @@ export const BANKED: number[] = [
   ...Object.values(CROSSBOW_IDS),
   ...Object.values(STORM_IDS),
   ...Object.values(SABRE_IDS),
+  ...Object.values(BOSS_IDS),
 ];
 
 /**

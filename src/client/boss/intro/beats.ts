@@ -17,6 +17,8 @@ export const BEATS = {
   winds: 6.95,
   throws: 7.95,
   ordered: 8.13,
+  /** Seconds from his order's beginning to his arm thrown out when it is given alone, the cinematic skipped (jarl/acts/data.ts COMMAND.wound). */
+  alone: 0.42,
   /** The camera's cuts. */
   cuts: [3.3, 6.55],
 } as const;

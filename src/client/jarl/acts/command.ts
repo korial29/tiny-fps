@@ -22,8 +22,8 @@ import {
   TAKEN,
   WINDS,
 } from './command-stances';
-import { COMMAND as C, HUNTING, foot } from './data';
-import { course, stepped, winded } from './moment';
+import { COMMAND as C, HUNTING, ROUND, foot } from './data';
+import { ahead, course, stepped, winded } from './moment';
 import type { Moment, Scene } from './moment';
 
 /** Seconds into his cinematic. */
@@ -127,7 +127,8 @@ const looked = (m: Moment, t: number): Stance => {
     0.05,
   );
   // His feet are his turn's.
-  const round = heavy({ ...b, legR: tread(t, 0), legL: tread(t, 1) }, t);
+  const own = ahead(b, ROUND.takes, bump(t, off + 0.5, shut));
+  const round = heavy({ ...own, legR: tread(t, 0), legL: tread(t, 1) }, t);
   // Slow before the fire; held as he listens; then deeper, his blood up.
   const held = eased(t, [B.hears, B.hears + 0.2]) * (1 - eased(t, [B.turns[0], B.turns[0] + 0.8]));
   const k = (0.62 + 0.25 * eased(t, [low, low + 1])) * (1 - 0.85 * held);
@@ -162,7 +163,7 @@ const sends = (m: Moment, u: number, from: Stance): Stance => {
   const hit = knock(u, C.sent, 0.55, 2.3);
   const k = bump(u, wound, C.lowers[0] + 0.5);
   const late = bump(u, C.sent + 0.12, C.sent + 0.75) + 0.3 * k * drift(m.T, 549, 1.1);
-  const o = plus(winded(b, m.T, 0.5, 0.5), {
+  const o = plus(winded(ahead(b, ROUND.winds, bump(u, 0, wound)), m.T, 0.5, 0.5), {
     // It stops dead at its end, and the rest of him takes it.
     chest: [0.03 * hit, 0.03 * knock(u, C.sent + 0.05, 0.5, 2), 0],
     head: [0.07 * hit, 0.02 * k * drift(m.T, 526, 1.3), 0],

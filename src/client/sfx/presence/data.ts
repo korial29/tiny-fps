@@ -90,8 +90,10 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.JARL_BREAK,
       SOUND.JARL_PANT,
       SOUND.JARL_STEP,
+      SOUND.JARL_BARK,
     ].map(id => [id, { voices: 2, heard: TOLD }]),
   ),
+  [SOUND.JARL_ANSWER]: { voices: 4, heard: TOLD },
   // The Dreadnought's fight (boss/dread/, 2026-12-25), its yard 40 m wide: what it tells and does, one of each.
   ...Object.fromEntries(
     [
@@ -112,6 +114,7 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.DREAD_RATCHET,
       SOUND.DREAD_CHARGE,
       SOUND.DREAD_DEATH,
+      SOUND.DREAD_ORDER,
     ].map(id => [id, { voices: 1, heard: TOLD }]),
   ),
   [SOUND.DREAD_SLAM]: { voices: 2, heard: TOLD },
@@ -147,6 +150,7 @@ export const PRESENCE: Record<number, Presence> = {
       SOUND.KAZE_KNEE,
       SOUND.KAZE_CRACK,
       SOUND.KAZE_DEATH,
+      SOUND.KAZE_ORDER,
     ].map(id => [id, { voices: 1, heard: TOLD }]),
   ),
   // Her blades follow each other, the last thrown as the next is told; her shrines; both updrafts at once; few hits.

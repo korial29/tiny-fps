@@ -197,5 +197,20 @@ export const COMMAND = {
   } as Stance,
 };
 
+/**
+ * His axe from one side of him to the other goes round ahead of his head, never through it (the user, 2027-01-01): how far
+ * ahead of the straight way its head's direction bends and his right fist goes at the middle of it, metres; up off his
+ * knee, out of his stun, into both hands and out of them in his cinematic. `heaved`: his two fists, as he heaves it over
+ * him to break it, and on their way down. `walks`: as he walks, off his dreadlocks.
+ */
+export const ROUND = {
+  kneel: [1.1, 0.12],
+  stun: [1.1, 0.12],
+  takes: [1, 0.1],
+  winds: [1.1, 0.12],
+  heaved: [0.44, 0.17],
+  walks: [0.16, 0.08],
+};
+
 /** Dead: when the leg on top begins to fall over the other and how long it takes, seconds; how far ahead and across, radians. */
 export const SPRAWL = { from: 0.45, takes: 0.7, ahead: 0.36, across: 0.82 };

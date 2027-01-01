@@ -19,7 +19,7 @@ import { ARMS, HANDS, filming, holds, toldOf } from '../state';
 import type { JarlLook } from '../state';
 import { embody, ways } from './body';
 import type { Stance, Ways } from './body';
-import { BARED, COAST, COMMAND, HUNTING, INTO, RAGING, RISING, SPRAWL } from './data';
+import { BARED, COAST, COMMAND, HUNTING, INTO, RAGING, RISING, ROUND, SPRAWL } from './data';
 import { commands, filmAt, roundAt } from './command';
 import { LOOSE } from './fight';
 import { walk, walkOn, walking } from './gait';
@@ -27,7 +27,8 @@ import type { Walk } from './gait';
 import { into, starts, ticks } from '../../boss/clock';
 import { gaze, gazeOn } from '../../boss/gaze';
 import type { Gaze } from '../../boss/gaze';
-import { DEAD, EXECUTION, living, stepped, unknelt } from './moment';
+import { DEAD, EXECUTION, ahead, living, stepped, unknelt } from './moment';
+import { bump } from '../../dictator/acts/life';
 import type { Moment } from './moment';
 import { sceneOf } from './scenes';
 import { shed, shedOn } from './shed';
@@ -284,11 +285,16 @@ export const giantOn = (
   const loose = LOOSE.includes(scene);
   const own = scene === DEAD ? sceneOf(scene)(m) : living(sceneOf(scene)(m), m.T);
   walkOn(g.walk, p, dt, loose, own);
-  const to = loose ? walking(own, g.walk, p, m.T) : own;
+  const paced = loose ? walking(own, g.walk, p, m.T) : own;
+  const to =
+    scene === ACT.FIGHT && m.arms === ARMS.AXE ? ahead(paced, ROUND.walks, g.walk.on) : paced;
   // This frame is already one of the new act's: he stops at no change of act.
   const since = m.t + dt;
   const u = g.over ? since / g.over : 1;
-  const b = u < 1 ? giving(coasting(g, since), to, u, g.over) : to;
+  let b = u < 1 ? giving(coasting(g, since), to, u, g.over) : to;
+  if (u < 1 && scene === ACT.FIGHT && m.after === ACT.BROKEN && m.arms === ARMS.AXE) {
+    b = ahead(b, ROUND.stun, bump(u, 0.15, 0.9));
+  }
   [g.was, g.gap, g.b] = [g.b, dt, b];
   g.look =
     scene === ACT.RISE

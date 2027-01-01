@@ -11,6 +11,7 @@ import type { View } from '../../caves/cast/types';
 import type { Frame } from '../../play/state';
 import { drift } from '../../dictator/acts/life';
 import { HELD, SHOTS } from './data';
+import { tellIntro } from './ear';
 
 /** What it changes of the frame before it is drawn. */
 export type Seen = Pick<Frame, 'dt' | 'pov' | 'view' | 'pitch' | 'lens' | 'k' | 'third' | 'spy'>;
@@ -50,6 +51,7 @@ export const createIntro = (): Intro => {
       black.show(on);
       if (!on) {
         t = undefined;
+        tellIntro(undefined);
         return false;
       }
       const at = (INTRO - boss.t) / TICK_HZ;
@@ -62,10 +64,12 @@ export const createIntro = (): Intro => {
       Object.assign(fr, { pov, view: yaw, pitch, third: true, k: 1, spy: undefined });
       // No coloured line round a foe: a cinematic's picture.
       fr.lens = { ...fr.lens, roll, fov, plain: true };
+      tellIntro({ t, eye: pov, yaw });
       return true;
     },
     now: () => t,
     destroy() {
+      tellIntro(undefined);
       hold.remove();
       black.remove();
     },

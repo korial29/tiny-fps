@@ -318,7 +318,8 @@ const LAZY = {
   // 47,872 B: the chief's escape (docs/CAVES.md "He gets away"; the user, 2026-12-31); 47,452 B measured locally, +727 B; raised under 3 KB without asking.
   // 69,376 B: the chief leads the palace's third wave (#1225): his head, his three special attacks and their sounds, from the caves' chunk;
   // 68,931 B measured locally, room left for CI's 300 B; agreed by the user, 2027-01-01.
-  guards: 69_376,
+  // 70,144 B: the halberd's currents in a chunk the Jarl's axe shares (sfx/boss/jarl/arcs.ts); +439 B, 69,646 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2027-01-01.
+  guards: 70_144,
   // the ships that wait at the mouth, about 15 KB of their own counted with the caves' chunk they lean on (99,504 B);
   // 119,040 B: the same guards in the chunk it leans on; 118,669 B measured locally;
   // 128,000 B: the same in the chunk it leans on; 127,634 B measured locally;

@@ -18,7 +18,11 @@ import {
   HALL,
   HOUSES,
   MARKET_POSTS,
-  PARAPETS,
+  FITTINGS,
+  FOOTBRIDGE,
+  FRONTS,
+  MARQUEE,
+  SHOP,
   RAILS,
   RELAYS,
   SITE_POSTS,
@@ -27,20 +31,20 @@ import {
   STATUE,
   T,
   TANKS,
-  TERRACES,
 } from './data';
 import type { Box, Den, Flight, Vec3 } from './data';
+import { CARS, boxesOf } from './cars';
 import { TINT } from './tints';
 
 /** A surface: its top's and its sides' textures, its tint. */
 type Skin = readonly [top: number, side: number, tint: Vec3];
 const SKIN = {
   street: [TEX.STONE, TEX.STONE, TINT.street],
-  terrace: [TEX.STONE, TEX.STONE, TINT.terrace],
+  terrace: [TEX.STEEL, TEX.STEEL, TINT.terrace],
   west: [TEX.CONCRETE, TEX.CONCRETE, TINT.west],
   north: [TEX.CONCRETE, TEX.BRICK, TINT.north],
   east: [TEX.CONCRETE, TEX.CONCRETE, TINT.east],
-  far: [TEX.CONCRETE, TEX.BRICK, TINT.far],
+  far: [TEX.CONCRETE, TEX.GLASS, TINT.far],
   base: [TEX.CONCRETE, TEX.CONCRETE, TINT.base],
   hall: [TEX.CONCRETE, TEX.CONCRETE, TINT.hall],
   plank: [TEX.WOOD, TEX.WOOD, TINT.plank],
@@ -122,28 +126,49 @@ const hall: Brush[] = all(
     [gate, x, 0, ceil, z1 - t, z1],
     [-gate, gate, lintel, ceil, z1 - t, z1],
     [-x, x, ceil, top, z0, z1],
-    ...[-x, x - 3].flatMap((a): Box[] => [
-      [a, a + 3, top, tower, z0, z0 + 3],
-      [a, a + 3, top, tower, z1 - 3, z1],
-    ]),
+    [-x + 0.6, x - 0.6, top, tower, z0 + 0.6, z1 - 0.6],
   ],
   SKIN.hall,
 ).map(bound);
 
-const { w1, w2, w3, w4, w4foot, w5foot, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
+/** The shop one runs through: its two fronts pierced, its side walls, its roof. */
+const shop = ({ x0, x1, z0, z1, t, top, ceil, sill, head, door, windows }: typeof SHOP): Box[] => {
+  const front = (a: number, b: number): Box[] => {
+    const open = [windows[0], door, windows[1]];
+    const ends = [z0, ...open.flat(), z1];
+    return [
+      ...[0, 2, 4, 6].map((i): Box => [a, b, 0, head, ends[i], ends[i + 1]]),
+      ...windows.map(([c, d]): Box => [a, b, 0, sill, c, d]),
+      [a, b, head, ceil, z0, z1],
+    ];
+  };
+  return [
+    ...front(x0, x0 + t),
+    ...front(x1 - t, x1),
+    [x0 + t, x1 - t, 0, ceil, z0, z0 + t],
+    [x0 + t, x1 - t, 0, ceil, z1 - t, z1],
+    [x0, x1, ceil, top, z0, z1],
+  ];
+};
+
+/** Collided with here, drawn by the client alone. */
+const ghosts = (b: Brush): Brush => ({ ...b, ghost: true });
+
+const { w1, w3, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
 
 /** Every brush of the city, in a fixed order. */
 export const BRUSHES: Brush[] = [
   box(GROUND, SKIN.street),
   ...all(FAR, SKIN.far).map(bound),
   ...all(GARRISON, SKIN.base).map(bound),
-  ...all(TERRACES, SKIN.terrace),
-  ...all([w1, w2, w3, w4, w4foot, w5foot, sw1, sw2, ...PARAPETS], SKIN.west),
+  ...all([w1, w3, sw1, sw2, ...FRONTS, ...shop(SHOP)], SKIN.west),
   ...all([n1, n2], SKIN.north),
   ...all([se1, se2, e1, e2], SKIN.east),
+  ...all(FITTINGS, SKIN.plank),
+  ...all([MARQUEE, ...FOOTBRIDGE], SKIN.terrace),
   ...all(TANKS, SKIN.scrap),
   ...DENS.flatMap(d => all(den(d), SKIN[d.quarter])),
-  ...FLIGHTS.flatMap(f => all(steps(f), f.to === TERRACES[0][3] ? SKIN.terrace : SKIN.plank)),
+  ...FLIGHTS.flatMap(f => all(steps(f), f.x0 < 0 ? SKIN.terrace : SKIN.plank)),
   ...all(CANOPY, SKIN.awning),
   ...all(MARKET_POSTS, SKIN.plank),
   ...all(STALLS, SKIN.plank),
@@ -155,6 +180,7 @@ export const BRUSHES: Brush[] = [
   box(BRIDGE, SKIN.plank),
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
+  ...all(CARS.flatMap(boxesOf), SKIN.scrap).map(ghosts),
   ...all(STATUE, SKIN.hall),
   // Drawn with their relays (client/uprising/relays.ts), whose lights go out.
   ...all(

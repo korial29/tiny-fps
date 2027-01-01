@@ -26,7 +26,7 @@ const CLASSES = { marine: ROLE.MARINE, ninja: ROLE.NINJA, hunter: ROLE.HUNTER };
 const NAMES = ['west', 'north', 'east'];
 /** Where one strikes each relay from, before it. */
 const FEET: Vec3[] = [
-  [-35.2, 2.4, 1],
+  [-39.8, 0, 1],
   [0, 0, -35.5],
   [31, 3.6, -0.6],
 ];
@@ -100,8 +100,11 @@ describe('the insurgent city: the map', () => {
     const from: Vec3[] = [
       [0, 0, 24],
       [-9.9, 4, 17],
-      [-40, 6.4, 19],
-      [-36, 6.4, -10],
+      [-41, 5.4, 18],
+      [-41, 5.4, -8],
+      [-37, 4.1, -12],
+      [-32, 3.2, 8.85],
+      [-35.5, 5, 16.1],
       [-28, 5.4, -28],
       [-22, 5.4, -36],
       [0, 6.2, -38],
@@ -173,15 +176,18 @@ describe('the insurgent city: the roofs', () => {
   );
 
   /** The roofs all the way round, leap after leap, in one run from the forecourt; on the way each relay is dropped to. */
-  const [sw, toW, offW, l1, l2, toN, onM, offM, toE, offE, se] = LOOP.map(g => across(g).legs[0]);
+  const [sw, toW, onBus, offBus, l1, l2, toN, onM, offM, toE, offE, se] = LOOP.map(
+    g => across(g).legs[0],
+  );
   const hopLeg = (n: string, i: number) => hop(HOPS[n][i]).legs[0];
   const [c1, c2, c3] = HOPS.forecourt.map(h => hop(h).legs[0]);
   // A step back from each edge, on his feet, before the next jump.
-  const up = [c1, go(-6.8, 21.3, 1.4, false), c2, go(-9.9, 21.9, 2.7, false), c3];
-  const WEST = [sw, go(-21, 17, 5.2), toW, go(-29.5, 12, 5.6)];
+  const up = [c1, go(-6.6, 21.2, 1.5, false), c2, go(-10.6, 21.6, 2.6, false), c3];
+  const WEST = [sw, go(-22, 16.1, 5.2), toW, go(-39.5, 15, 5.4), go(-39.6, 8.85, 5.4, false)];
   const NORTH = [
-    offW,
-    go(-21, 7, 4.4),
+    onBus,
+    offBus,
+    go(-21, 7, 4.2),
     l1,
     l2,
     toN,
@@ -216,7 +222,7 @@ describe('the insurgent city: the roofs', () => {
   ];
 
   it.each(Object.entries(CLASSES))('take a %s round the three quarters and home', (_, role) => {
-    const s = at([-4.4, 0, 21.3], role);
+    const s = at([-6.6, 0, 23.4], role);
     expect(fly(s, [...up, ...WEST, ...NORTH, ...east(role), ...HOME]).failed).toBeUndefined();
   });
 
@@ -240,7 +246,7 @@ describe('the insurgent city: the roofs', () => {
 
   it.each(Object.entries(CLASSES))('let a %s drop to each relay', (_, role) => {
     const drops: [string, Vec3, Leg[], Vec3][] = [
-      ['west', [-29.5, 5.6, 9], [go(-32.5, 4, 2.4), go(-35, 1, 2.4)], FEET[0]],
+      ['west', [-39.2, 5.4, 9], [go(-39.2, 3, 0, false), go(-39.8, 1, 0, false)], FEET[0]],
       ['north', [0, 6.2, -27], [go(0, -33, 0, false), go(0, -35.4, 0, false)], FEET[1]],
       ['east', [34, 7.2, -6], [go(34, -1.4, 3.6), go(31, -0.6, 3.6)], FEET[2]],
     ];
@@ -287,10 +293,12 @@ describe('the insurgent city: the rebels', () => {
     // The streets' as the mesh walks them, a step a metre, to the relay's foot; the roofs' by their drops.
     const roofs: Vec3[][] = [
       [
-        [-29.5, 5.6, 15.5],
-        [-29.5, 5.6, 9],
-        [-34, 6.4, -6],
-        [-21, 4.4, 7],
+        [-35.5, 5, 16.1],
+        [-39, 5.4, 15],
+        [-39, 5.4, 8],
+        [-39, 5.4, -6],
+        [-32, 3.2, 8.85],
+        [-21, 4.2, 7],
         [-21, 5.2, -3],
       ],
       [

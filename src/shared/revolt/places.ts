@@ -2,7 +2,7 @@
 // relays with their rebels' spawns (in the dens, out of sight of the ways in) and posts, the leader's hall.
 import type { Relay, RevoltDef } from '../uprising/types';
 import type { Spawn } from '../world';
-import { HALL, RELAYS, SITE, TERRACE } from './data';
+import { HALL, RELAYS, SITE } from './data';
 import type { Den, Vec3 } from './data';
 
 const [S, W, E] = [Math.PI, Math.PI / 2, -Math.PI / 2];
@@ -10,10 +10,10 @@ const [S, W, E] = [Math.PI, Math.PI / 2, -Math.PI / 2];
 /** In each den, two spawns away from its door, facing it. */
 const SPAWNS: Record<Den['quarter'], Spawn[]> = {
   west: [
-    [-35.6, TERRACE, 10, W],
-    [-35.6, TERRACE, 14, W],
-    [-30, TERRACE, -8, W],
-    [-30, TERRACE, -13, W],
+    [-41.1, 0, 12, 0],
+    [-41.1, 0, 16, 0],
+    [-41.1, 0, -11, S],
+    [-41.1, 0, -16, S],
   ],
   north: [
     [-24.5, 0, -33, 0],
@@ -32,9 +32,9 @@ const SPAWNS: Record<Den['quarter'], Spawn[]> = {
 /** On the floor by the relay, and on the roofs over the ways to it. */
 const POSTS: Record<Den['quarter'], Spawn[]> = {
   west: [
-    [-33, TERRACE, 1.6, E],
-    [-29.5, 5.6, 9, S],
-    [-34, 6.4, -6.5, S],
+    [-38.6, 0, 3.2, E],
+    [-40, 5.4, 8, E],
+    [-40, 5.4, -6.5, E],
     [-18, 5.2, -5.2, E],
   ],
   north: [
@@ -82,7 +82,7 @@ export const PLACES: RevoltDef = {
 export const PACKS: Vec3[] = [
   [-7, 0, 33],
   [10.6, 0, 2.5],
-  [-42.5, TERRACE, 0],
+  [-42.8, 0, -3],
   [-12.6, 0, -36],
   [36.4, 0, -6],
   [-29, 5.4, -22],
@@ -90,7 +90,7 @@ export const PACKS: Vec3[] = [
 export const AMMO: Vec3[] = [
   [7, 0, 33],
   [-10.6, 0, -4],
-  [-32.5, TERRACE, 5],
+  [-37, 0, 5],
   [12.4, 0, -38.4],
   [25.6, SITE.first, -11],
   [24.6, 5.2, 17.6],

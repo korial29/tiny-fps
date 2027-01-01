@@ -20,7 +20,7 @@ import { PLACES } from './places';
 const plain = build({ ...REVOLT, jumps: [] });
 /** Where each relay is struck from, and the way he looks. */
 const FEET: [Vec3, yaw: number][] = [
-  [[-35.2, 2.4, 1], Math.PI / 2],
+  [[-39.8, 0, 1], Math.PI / 2],
   [[0, 0, -35.5], 0],
   [[31, 3.6, -0.6], 0],
 ];

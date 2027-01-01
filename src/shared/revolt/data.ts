@@ -1,5 +1,5 @@
 // The insurgent city's numbers (docs/UPRISING.md): metres, x east, z south, y up, the square in the middle.
-// The garrison is to the south, the terraced lanes to the west, the covered market to the north, the
+// The garrison is to the south, the shopping street to the west, the covered market to the north, the
 // building site to the east. Boxes are [x0, x1, y0, y1, z0, z1].
 
 export type Vec3 = [number, number, number];
@@ -13,23 +13,26 @@ export const GROUND: Box = [-48, 48, -2, 0, -48, 48];
 export const SLAB = 0.3;
 export const T = 0.4;
 
-/** The houses round the city: nobody gets on or over them. Uneven tops make the skyline. */
+/**
+ * The towers that close the city (the user, 2027-01-01: "Highline, but seen from below"): nobody gets on or
+ * over them. What rises on each is drawn round its box and inside its plan (client/revolt/towers/).
+ */
 export const FAR: Box[] = [
-  [-20, 20, 0, 9, 44, 48],
-  [-48, -20, 0, 10, 23, 48],
-  [20, 48, 0, 11, 23, 48],
-  [-20, -14, 0, 7, 30, 44],
-  [14, 20, 0, 7, 30, 44],
-  [-48, -44, 0, 12, 0, 23],
-  [-48, -44, 0, 9.5, -19.5, 0],
-  [44, 48, 0, 10, -19.5, 4],
-  [44, 48, 0, 8.5, 4, 23],
-  [-48, -32, 0, 10, -48, -19.5],
-  [32, 48, 0, 9, -48, -19.5],
-  [-32, 4, 0, 9, -48, -41],
-  [4, 32, 0, 11, -48, -41],
-  [-32, -26, 0, 8, -41, -31],
-  [26, 32, 0, 8, -41, -31],
+  [-20, 20, 0, 52, 44, 48],
+  [-48, -20, 0, 44, 27, 48],
+  [20, 48, 0, 60, 27, 48],
+  [-20, -14, 0, 9, 30, 44],
+  [14, 20, 0, 9, 30, 44],
+  [-48, -44, 0, 58, 3, 27],
+  [-48, -44, 0, 72, -19.5, 3],
+  [44, 48, 0, 48, -19.5, 4],
+  [44, 48, 0, 62, 4, 27],
+  [-48, -32, 0, 64, -48, -19.5],
+  [32, 48, 0, 56, -48, -19.5],
+  [-32, 4, 0, 46, -48, -41],
+  [4, 32, 0, 68, -48, -41],
+  [-32, -26, 0, 12, -41, -31],
+  [26, 32, 0, 12, -41, -31],
 ];
 
 /** The garrison's front wall with its gate, and the gate's two posts. */
@@ -48,13 +51,9 @@ export const GARRISON: Box[] = [
 export const HOUSES = {
   sw1: [-14, -3.5, 0, 4, 13.5, 20],
   sw2: [-25, -17, 0, 5.2, 13.5, 20],
-  w1: [-25, -12, 0, 4.4, 4, 11],
+  w1: [-25, -12, 0, 4.2, 4, 11],
   w2: [-25, -12, 0, 5.2, -7, 1],
   w3: [-25, -12, 0, 4.8, -17, -10],
-  /** On the terrace, over its south stair. */
-  w4: [-31, -28, 2.4, 5.6, 7, 17],
-  w4foot: [-31, -28, 0, 5.6, 17, 20],
-  w5foot: [-44, -34, 0, 6.4, 17, 23],
   n1: [-32, -17.5, 0, 5.4, -31, -19.5],
   n2: [17.5, 32, 0, 5.8, -31, -19.5],
   se1: [3.5, 14, 0, 4, 13.5, 20],
@@ -89,28 +88,29 @@ export interface Den {
 }
 export const DOOR = 2.3;
 export const DENS: Den[] = [
+  // Behind the shops of the avenue's far side, each a door on the relay's court.
   {
     x0: -44,
-    x1: -34,
-    z0: 7,
-    z1: 17,
-    y: 2.4,
-    top: 6.4,
+    x1: -40,
+    z0: 6,
+    z1: 20,
+    y: 0,
+    top: 5.4,
     side: 'n',
     a: -43.4,
     b: -41.6,
     quarter: 'west',
   },
   {
-    x0: -41,
-    x1: -28,
-    z0: -17,
-    z1: -5,
-    y: 2.4,
-    top: 6.4,
+    x0: -44,
+    x1: -40,
+    z0: -19.5,
+    z1: -4.5,
+    y: 0,
+    top: 5.4,
     side: 's',
-    a: -40.4,
-    b: -38.6,
+    a: -43.4,
+    b: -41.6,
     quarter: 'west',
   },
   {
@@ -163,20 +163,48 @@ export const DENS: Den[] = [
   },
 ];
 
-/** The western terrace, less the two stairs cut in it. */
-export const TERRACE = 2.4;
-export const TERRACES: Box[] = [
-  [-44, -31, 0, TERRACE, -14, 17],
-  [-41, -31, 0, TERRACE, -17, -14],
-  [-31, -28, 0, TERRACE, -17, 1],
-  [-31, -28, 0, TERRACE, 4, 17],
+/**
+ * The shopping street, from x -38 to -25: its far side's shops, before the dens, whose windows are drawn in
+ * the box; the cinema's canopy; the footbridge whose middle fell.
+ */
+export const AVENUE = { x0: -38, x1: -25, z0: -19.5, z1: 27 };
+export const FRONTS: Box[] = [
+  [-40, -38, 0, 5.4, 6, 20],
+  [-40, -38, 0, 5.4, -19.5, -4.5],
 ];
-/** The low walls on its edge over the lane, and in its court. */
-export const PARAPETS: Box[] = [
-  [-28.4, -28, TERRACE, 3.4, 4, 7],
-  [-28.4, -28, TERRACE, 3.4, -5, 1],
-  [-34.4, -33.6, TERRACE, 3.5, -3.2, -0.4],
-  [-40.4, -38.4, TERRACE, 3.5, 3.6, 4.4],
+export const MARQUEE: Box = [-38, -36.2, 3.5, 4.1, -15.4, -9];
+const DECK = 5;
+export const FOOTBRIDGE: Box[] = [
+  [-30, -25, DECK - SLAB, DECK, 15, 17.2],
+  [-38, -33.2, DECK - SLAB, DECK, 15, 17.2],
+];
+
+/**
+ * The clothes shop one runs through, from the avenue to the square: its walls round w2, a door and two smashed
+ * windows over a sill on both fronts, `a` to `b` along z.
+ */
+export const SHOP = {
+  x0: -25,
+  x1: -12,
+  z0: -7,
+  z1: 1,
+  t: 0.4,
+  top: 5.2,
+  ceil: 3.4,
+  sill: 0.45,
+  head: 2.9,
+  door: [-4.4, -1.8] as const,
+  windows: [
+    [-6.4, -4.8],
+    [-1.4, 0.4],
+  ] as const,
+};
+/** What stands in it: its racks and its counter, a way between them. */
+export const FITTINGS: Box[] = [
+  [-22.6, -20.2, 0, 1.3, -5.6, -5],
+  [-22.6, -20.2, 0, 1.3, -1.2, -0.6],
+  [-17.4, -15, 0, 1.3, -5.6, -5],
+  [-19, -16.6, 0, 1.05, -0.6, 0.6],
 ];
 
 /**
@@ -195,10 +223,8 @@ export interface Flight {
   hung?: true;
 }
 export const FLIGHTS: Flight[] = [
-  // The terrace's: from the south lane, from the square's lane, from the north lane.
-  { x0: -34, x1: -31, z0: 17, z1: 20, from: 0, to: TERRACE, dir: 'n', n: 8 },
-  { x0: -31, x1: -28, z0: 1, z1: 4, from: 0, to: TERRACE, dir: 'w', n: 8 },
-  { x0: -44, x1: -41, z0: -17, z1: -14, from: 0, to: TERRACE, dir: 's', n: 8 },
+  // Up to the footbridge, along the avenue's pavement.
+  { x0: -27, x1: -25, z0: 17.2, z1: 24, from: 0, to: 5, dir: 'n', n: 16, hung: true },
   // The site's: the builders' ramp to the first floor, the scaffolding's two flights to the first and the second.
   { x0: 33, x1: 35.6, z0: 8, z1: 14, from: 0, to: 3.6, dir: 'n', n: 12 },
   { x0: 21.8, x1: 24, z0: 2.6, z1: 8, from: 0, to: 3.6, dir: 'n', n: 12, hung: true },
@@ -279,38 +305,30 @@ export const SITE_POSTS: Box[] = [
 /** The tower crane, seen from the whole city: its mast, its jib over the quarter, its cab, its weight, its hook. */
 export const CRANE: Box[] = [
   [40, 41.6, 0, 24, -17, -15.4],
-  [14, 43.9, 24, 25, -16.7, -15.7],
+  [14, 44, 24, 25, -16.7, -15.7],
   [39.8, 41.8, 25, 28, -17.2, -15.2],
   [38, 40, 22, 24, -17, -15.4],
-  [41.6, 43.9, 22.4, 24, -17.2, -15.2],
+  [41.6, 44, 22.4, 24, -17.2, -15.2],
   [20, 20.15, 15, 24, -16.3, -16.15],
   [18.8, 21.4, 14, 15, -16.9, -15.5],
 ];
 
-/** The leader's hall: shut walls, a roof nobody gets on, four low towers, one opening to the square (its gate). */
-export const HALL = { x: 9, z0: -20, z1: -6, t: 0.8, top: 8, tower: 10, gate: 2, lintel: 3.4 };
+/** The leader's hall: shut walls, the tallest tower over it, seen from everywhere, one opening to the square (its gate). */
+export const HALL = { x: 9, z0: -20, z1: -6, t: 0.8, top: 8, tower: 96, gate: 2, lintel: 3.4 };
 
 /** Planks over the south street: the loop's south side. */
 export const BRIDGE: Box = [-3.5, 3.5, 3.7, 4, 15.4, 17];
 
 /** Crates in steps up to a roof. */
 export const CRATES: Box[] = [
-  // From the garrison's forecourt to the south-west house.
-  [-8.6, -6, 0, 1.4, 20, 22.6],
-  [-11.2, -8.6, 0, 2.7, 20, 22.6],
   // From the market's street to its east aisle.
   [14, 17.5, 0, 1.4, -24, -21.4],
   [14, 17.5, 0, 2.8, -26.6, -24],
   [14, 17.5, 0, 4.2, -29.2, -26.6],
-  // From the square to the western quarter's first roof.
-  [-12, -9.4, 0, 1.4, 6, 8.6],
-  [-12, -9.4, 0, 2.8, 8.6, 11],
 ];
 
 /** Barricades: cover a man looks over, or a wall across a street that bends the way. */
 export const BARRICADES: Box[] = [
-  // The south street: past it on the east side, under the bridge.
-  [-3.5, 1, 0, 1.9, 17.6, 18.8],
   // Across the two passages between the south houses, and the hall's west side: shut to a runner.
   [-17, -14, 0, 1.5, 16, 17.2],
   [14, 17, 0, 3, 16, 17.4],
@@ -321,7 +339,6 @@ export const BARRICADES: Box[] = [
   [5.5, 9.5, 0, 1.2, -1.6, -0.4],
   // The lanes: half across.
   [-20, -18.8, 0, 1.5, 2.5, 4],
-  [-27, -25, 0, 1.5, -5, -3.8],
   [-23, -21.8, 0, 1.5, -18.1, -17],
   [18.5, 20.1, 0, 1.5, -6, -4.8],
   [9, 10.5, 0, 1.5, -15, -13.8],
@@ -347,14 +364,14 @@ export const STATUE: Box[] = [
 export const RELAYS: { quarter: Den['quarter']; box: Box; mast: Box }[] = [
   {
     quarter: 'west',
-    box: [-37, -36, TERRACE, 4.4, 0.5, 1.5],
-    mast: [-37.6, -37, TERRACE, 20, 0.7, 1.3],
+    box: [-41.6, -40.6, 0, 2, 0.5, 1.5],
+    mast: [-42.2, -41.6, 0, 22, 0.7, 1.3],
   },
-  // At the far end of the skylight.
+  // At the far end of the skylight; its mast on the roof east of it, where the leader's tower does not hide it.
   {
     quarter: 'north',
     box: [-0.5, 0.5, 0, 2, -37.3, -36.3],
-    mast: [-0.3, 0.3, 0, 20, -37.9, -37.3],
+    mast: [18, 18.6, 5.8, 24, -30.9, -30.3],
   },
   // Against the second floor's middle column, under its edge.
   {

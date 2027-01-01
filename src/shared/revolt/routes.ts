@@ -20,9 +20,10 @@ export interface Gap {
 /** Clockwise from the garrison: west, north, east, and back over the bridge. */
 export const LOOP: Gap[] = [
   { name: 'south-west houses', a: [-13.8, 4, 18.5], b: [-17.2, 5.2, 18.5] },
-  { name: 'to the terrace', a: [-24.8, 5.2, 15.5], b: [-28.2, 5.6, 15.5], run: 2, calm: true },
-  { name: 'off the terrace', a: [-28.2, 5.6, 9], b: [-24.8, 4.4, 9], run: 2 },
-  { name: 'over the square’s lane', a: [-21, 4.4, 4.2], b: [-21, 5.2, 0.8] },
+  { name: 'the broken footbridge', a: [-29.8, 5, 16.1], b: [-33.4, 5, 16.1] },
+  { name: 'onto the bus', a: [-38.2, 5.4, 8.85], b: [-36.8, 3.2, 8.85], run: 1.2, calm: true },
+  { name: 'off the bus', a: [-27.1, 3.2, 8.85], b: [-24.8, 4.2, 8.85] },
+  { name: 'over the square’s lane', a: [-21, 4.2, 4.2], b: [-21, 5.2, 0.8] },
   { name: 'over the second lane', a: [-21, 5.2, -6.8], b: [-21, 4.8, -10.2] },
   { name: 'to the north', a: [-20, 4.8, -16.8], b: [-20, 5.4, -19.7] },
   { name: 'onto the market', a: [-17.7, 5.4, -28], b: [-13.8, 4.8, -28] },
@@ -32,12 +33,9 @@ export const LOOP: Gap[] = [
   { name: 'south-east houses', a: [17.2, 5.2, 18.5], b: [13.8, 4, 18.5] },
 ];
 
-/** Short cuts off it: the western houses between them, the site's first row. */
+/** Short cuts off it: between the first row's houses. */
 export const SPURS: Gap[] = [
-  { name: 'terrace roofs', a: [-30.8, 5.6, 12], b: [-34.2, 6.4, 12], run: 2, calm: true },
-  { name: 'third house to the terrace', a: [-24.8, 4.8, -12], b: [-28.2, 6.4, -12] },
-  { name: 'terrace to the north', a: [-30, 6.4, -16.8], b: [-30, 5.4, -19.7] },
-  { name: 'south to the first house', a: [-13, 4, 13.7], b: [-13, 4.4, 10.8] },
+  { name: 'south to the first house', a: [-13, 4, 13.7], b: [-13, 4.2, 10.8] },
   { name: 'south to the east house', a: [13, 4, 13.7], b: [13, 4.6, 10.8] },
 ];
 
@@ -49,9 +47,9 @@ export interface Hop {
 }
 export const HOPS: Record<string, Hop[]> = {
   forecourt: [
-    { from: [-4.4, 0, 21.3], at: [-5.2, 21.3], to: [-7.2, 1.4, 21.3] },
-    { from: [-6.6, 1.4, 21.3], at: [-7.6, 21.3], to: [-9.9, 2.7, 21.3] },
-    { from: [-9.9, 2.7, 21.9], at: [-9.9, 21], to: [-9.9, 4, 18.6] },
+    { from: [-6.6, 0, 23.4], at: [-6.6, 22.3], to: [-6.9, 1.5, 21.2] },
+    { from: [-6.9, 1.5, 21.2], at: [-7.8, 21.2], to: [-10.6, 2.6, 21.2] },
+    { from: [-10.6, 2.6, 21.6], at: [-10.6, 20.6], to: [-10.6, 4, 18.4] },
   ],
   market: [
     { from: [15.7, 0, -19], at: [15.7, -20.6], to: [15.7, 1.4, -22.7] },
@@ -60,9 +58,15 @@ export const HOPS: Record<string, Hop[]> = {
     { from: [16.4, 4.2, -28], at: [15, -28], to: [12.6, 4.8, -28] },
   ],
   square: [
-    { from: [-10.7, 0, 4], at: [-10.7, 5.2], to: [-10.7, 1.4, 7.3] },
-    { from: [-10.7, 1.4, 6.6], at: [-10.7, 7.6], to: [-10.7, 2.8, 9.8] },
-    { from: [-10, 2.8, 9.8], at: [-11, 9.8], to: [-13.6, 4.4, 9.8] },
+    { from: [-9, 0, 4.8], at: [-9.9, 4.8], to: [-11, 1.5, 4.8] },
+    { from: [-11, 1.5, 5], at: [-11, 5.9], to: [-11, 2.6, 9] },
+    { from: [-10.6, 2.6, 9], at: [-11.6, 9], to: [-13.8, 4.2, 9] },
+  ],
+  marquee: [
+    { from: [-32.4, 0, -6.8], at: [-33.5, -6.8], to: [-34.6, 1.44, -6.8] },
+    { from: [-34.6, 1.44, -7.2], at: [-34.6, -8.1], to: [-34.6, 2.6, -12.4] },
+    { from: [-34.2, 2.6, -12.8], at: [-35.3, -12.8], to: [-37, 4.1, -12.8] },
+    { from: [-36.6, 4.1, -12.8], at: [-37.6, -12.8], to: [-39.4, 5.4, -12.8] },
   ],
   nave: [
     { from: [-8, 4.8, -27], at: [-5.8, -27], to: [-3.8, 6.2, -27] },

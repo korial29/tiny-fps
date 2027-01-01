@@ -54,8 +54,8 @@ export const lipRow = (ax: number, dy: number) =>
   dy < 0.001 ? 0 : -LIP_ROWS[0] * bell(dy - LIP_ROWS[1], LIP_ROWS[2]) * Math.min(1.5 * gape(ax), 1);
 
 /**
- * How much of the jaw's turn the cheek takes, from nothing just over the line between the lips to all of it on the jaw,
- * smooth in height and across.
+ * How much of the jaw's turn the cheek takes, from nothing just over the line between the lips (under the cheekbone,
+ * past the mouth's corner) to all of it on the jaw, smooth in height and across.
  */
 const cheek = (ax: number, dy: number) => {
   const out = ease((ax - CHEEK.from) / (CHEEK.to - CHEEK.from));
@@ -63,7 +63,7 @@ const cheek = (ax: number, dy: number) => {
   // The further out, the lower it ends: a ramp with a rounded foot, or its bend showed down the cheek.
   const deep =
     GAPE_DEEP + CHEEK.deep * out + CHEEK.slant * 0.5 * (over + Math.hypot(over, CHEEK.round));
-  const top = CHEEK.up * out;
+  const top = CHEEK.up * out + CHEEK.high * ease((ax - MOUTH_X) / (CHEEK.far - MOUTH_X));
   return ease((top - dy) / (top + deep));
 };
 

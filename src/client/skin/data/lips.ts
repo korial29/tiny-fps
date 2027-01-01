@@ -22,20 +22,25 @@ export const GAPE_DEEP = 0.013;
 export const JAW_TURN = 0.22;
 /**
  * The cheek's share of the jaw (onJaw()): from `from` to `to` across it comes to start `up` over the line between the lips
- * (no higher: nothing over the upper lip goes down with the jaw) and to end `deep` lower; from `wide` out it ends lower
- * still, by `slant` a metre, that bend `round` metres soft. Sharper, it was a crease from the mouth to the ear as he spoke.
+ * (no higher: nothing over the upper lip goes down with the jaw) and to end `deep` lower; past the mouth's corner it
+ * starts higher, to `high` more at `far` across, under the cheekbone; from `wide` out it ends lower still, by `slant` a
+ * metre, that bend `round` metres soft. Sharper, it was a crease from the mouth to the ear as he spoke.
  */
 export const CHEEK = {
   from: 0.016,
   to: 0.027,
   up: 0.003,
   deep: 0.012,
+  high: 0.019,
+  far: 0.042,
   wide: 0.0308,
   slant: 1.2,
   round: 0.006,
 };
 /** How deep the cut between the lips spreads as it comes to the corner (at the middle 0.3 mm): cut sharp there, its wall was a light nick. */
 export const CORNER_SOFT = 0.005;
+/** How fast the inside of the lips, dark as they open, goes at the corner (by the share of the mouth left): slower, the skin stretched there was a pale nick. */
+export const INNER_EDGE = 8;
 /** The baked shade: on the upper lip (it faces down), in the mouth's corners. */
 export const LIP_SHADE = [0.15, 0.28];
 /** The line between the closed lips, as a share of their colour. */

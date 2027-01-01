@@ -108,6 +108,11 @@ export const [MOUTH_Y, MOUTH_K, MOUTH_X] = [1.627, 0.25, 0.0245];
 export const POCKET = 0.02;
 /** How much further the jaw takes it: a shallow pocket was a lit ramp from the lower lip up to the teeth (2027-01-01). */
 const JAW_POCKET = 1.8;
+/**
+ * The cheek drawn in beside the open mouth, past its corner: how deep, where across and how wide, how far under the line
+ * and how tall. The lower lip turning back left a ledge there that faced the light: a pale nick off the corner (2027-01-01).
+ */
+export const JAW_TUCK = [0.0024, 0.0275, 0.0045, -0.002, 0.0035];
 /** Where the teeth grip the cigar (cigar.ts), metres across to his right of the mouth's middle, and its radius there. */
 export const [BITE_X, BITE_R] = [0.013, 0.0042];
 /** The line between the lips at `ax` across. */
@@ -196,6 +201,9 @@ const brow = (ax: number, y: number) =>
   bell(y - 1.714, y > 1.714 ? 0.014 : 0.0085);
 const corner = (ax: number, y: number) =>
   Math.exp(-(((ax - MOUTH_X) / 0.011) ** 2) - ((y - lipLine(MOUTH_X)) / 0.01) ** 2);
+/** How far back the cheek goes beside the open mouth. */
+const tuck = (ax: number, dy: number) =>
+  JAW_TUCK[0] * bell(ax - JAW_TUCK[1], JAW_TUCK[2]) * bell(dy - JAW_TUCK[3], JAW_TUCK[4]);
 /** The lips' band, growing from the mouth's middle to its corners. */
 const lips = (ax: number, y: number) =>
   clamp(ax / MOUTH_X) ** 1.5 * bell(y - lipLine(ax), 0.009) * (1 - step(0.024, 0.04, ax));
@@ -296,7 +304,13 @@ export const shift = (
       return [0, (0.0046 * inner - 0.0018 * bell(ax - 0.046, 0.012)) * b, 0];
     case CH.JAW:
       return (kind == KIND.HEAD || kind == KIND.TEETH) && (uv![0] || pit)
-        ? [0, uv![0] * z, -uv![0] * (y - 1.665) + JAW_POCKET * POCKET * pit]
+        ? [
+            0,
+            uv![0] * z,
+            -uv![0] * (y - 1.665) +
+              JAW_POCKET * POCKET * pit +
+              (kind == KIND.HEAD ? tuck(ax, y - lipLine(ax)) * front : 0),
+          ]
         : undefined;
     case CH.SMILE: {
       const k = Math.exp(-(((ax - 0.043) / 0.017) ** 2) - ((y - 1.647) / 0.014) ** 2) * front;

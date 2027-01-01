@@ -497,6 +497,7 @@ opening($('opening'), q, $('step-title'));
 // ?conquest=level|faction|intro|map|briefing|defence|offensive|uprising|raid|frontier|infiltration|landing|escape|promotion|jarl|dreadnought|kazehime|over|done|palace|retry|victory|credits shows that screen on a sample
 // conquest (dev server only), &fight=1 plays its waiting match at once (nothing saved), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
 // the palace's and the victory's faction, &territory=<id> the briefing's target;
+// ?conquest=uprising plays the insurgent city at once (docs/UPRISING.md), and with &territory= shows a rising's briefing;
 // &step=0..5 the part the caves start at (shared/caves/types.ts PART);
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
 if (import.meta.env.DEV && q.has('conquest')) {

@@ -208,6 +208,23 @@ describe('the infiltration score bar', () => {
   });
 });
 
+describe('the uprising score bar', () => {
+  afterEach(() => setLook('ctf'));
+
+  it('shows the lives left and the clock, and nothing of the relays', () => {
+    setLook('assassination');
+    const screen = document.createElement('div');
+    const hud = createHud(screen);
+    const revolt = { lives: 2, weak: [{ blows: 3, open: true }] };
+    hud.match({ ...IDLE, clock: 125, revolt }, () => '');
+    expect([...screen.querySelectorAll('nav span')].map(s => s.textContent)).toEqual([
+      'LIVES 2',
+      '',
+    ]);
+    expect(screen.querySelector('nav')!.textContent).toContain('2:05');
+  });
+});
+
 describe('the escort score bar', () => {
   let screen: HTMLElement;
   let hud: Hud;

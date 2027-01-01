@@ -22,7 +22,8 @@ import { ADVISORS } from './advisor/data';
 import { isMoment, momentOf } from './advisor/moment';
 import { quitNoteOf, readingsOf, sceneOf } from './briefing';
 import { escapeRules, exile } from '../../src/client/conquest/caves';
-import { CREDITS, ESCAPE_QUIT, PALACE_QUIT } from './story';
+import { uprisingRules } from '../../src/client/conquest/uprising';
+import { CREDITS, ESCAPE_QUIT, PALACE_QUIT, UPRISING_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
 import { after, afterEscape, afterPalace, once, roomOf, wonBy } from './run';
 import { createProfile, loadProfile } from '../../src/client/profile/store';
@@ -512,7 +513,8 @@ export const createConquest = (page: Page) => {
     /**
      * ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. `now`
      * (&fight=1) plays its waiting match at once, and saves nothing of it either; 'escape' always is, from `step`
-     * (&step=, shared/caves/types.ts PART).
+     * (&step=, shared/caves/types.ts PART), and so is 'uprising', the insurgent city (docs/UPRISING.md), which no
+     * conquest draws yet; with a `territory`, the briefing of a rising there.
      */
     debug: (want: Sample, faction?: string, territory?: string, now = false, step = 0) => {
       const s = sample(want, faction, territory);
@@ -523,6 +525,13 @@ export const createConquest = (page: Page) => {
         unsaved = true;
         push('escape');
         breakOut(s.c!, step);
+        return;
+      }
+      if (want == 'uprising' && !territory) {
+        unsaved = true;
+        const c: Conquest = { ...s.c!, phase: 'pick', pending: undefined };
+        push('map');
+        play(c, uprisingRules(c), UPRISING_QUIT, () => ({ c, view: 'map' }));
         return;
       }
       if (want == 'promotion') {

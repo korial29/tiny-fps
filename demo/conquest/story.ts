@@ -316,6 +316,9 @@ export const PALACE_STAKE =
 /** The pause menu's Quit note in the caves. */
 export const ESCAPE_QUIT = 'Quitting starts the caves again from the pit';
 
+/** The pause menu's Quit note in the insurgent city (docs/UPRISING.md). */
+export const UPRISING_QUIT = 'Quitting leaves the city to the rebels';
+
 /** The pause menu's Quit note in the palace. */
 export const PALACE_QUIT =
   'Quitting counts as a defeat: the Dictator laughs, and you may try again.';

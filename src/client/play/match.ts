@@ -567,6 +567,15 @@ export const play = (
           audio.play(SOUND.TACKLE, m.at, -2, 0.7);
         }
       }
+      if (m.kind === 'relay') {
+        // An uprising's relays: sheet metal struck, then the box torn down in its sparks (docs/UPRISING.md).
+        audio.play(m.open ? SOUND.CRASH : SOUND.HULL, m.at, m.open ? 2 : 1, m.open ? 1.1 : 0.7);
+        if (m.open) {
+          audio.play(SOUND.ARC, m.at, 1, 0.8);
+        }
+      } else if (m.kind === 'gate') {
+        audio.play(SOUND.DOOR, m.at, 4, 0.5);
+      }
       s.night?.weak(m);
     },
     moved: (by, foe) => !!kills.moveOf?.(by, foe, parts.hunter(by.id), !!parts.sabre.of(by)),

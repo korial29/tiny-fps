@@ -3,7 +3,9 @@ import {
   BARRICADES,
   BRIDGE,
   CANOPY,
+  CRANE,
   CRATES,
+  DECKS,
   FAR,
   FITTINGS,
   FLIGHTS,
@@ -15,7 +17,10 @@ import {
   HOUSES,
   MARKET_POSTS,
   MARQUEE,
+  RAILS,
   SHOP,
+  SITE_POSTS,
+  SLABS,
   STALLS,
   TANKS,
 } from '../../shared/revolt/data';
@@ -37,6 +42,11 @@ const OWN = new Set(
     BRIDGE,
     MARQUEE,
     ...CANOPY,
+    ...CRANE,
+    ...DECKS,
+    ...RAILS,
+    ...SITE_POSTS,
+    ...SLABS,
     ...CRATES,
     ...MARKET_POSTS,
     ...STALLS,
@@ -58,7 +68,7 @@ const inside = (b: Brush, [a0, a1, b0, b1, c0, c1]: Box) =>
 /** Pieces of several brushes, drawn whole; the dens' and the hall's brushes stay, for their rooms, under what is drawn outside them. */
 const WHOLE: Box[] = [
   [SHOP.x0, SHOP.x1, 0, SHOP.top, SHOP.z0, SHOP.z1],
-  ...FLIGHTS.slice(0, 1).map((f): Box => [f.x0, f.x1, f.from, f.to, f.z0, f.z1]),
+  ...FLIGHTS.map((f): Box => [f.x0, f.x1, f.from, f.to, f.z0, f.z1]),
 ];
 
 export const plain = (brushes: Brush[]) =>

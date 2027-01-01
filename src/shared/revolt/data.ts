@@ -350,6 +350,38 @@ export const CRANE: Box[] = [
   [18.8, 21.4, 14, 15, -16.9, -15.5],
 ];
 
+/**
+ * The skyscraper going on over the site, out of reach: its next floors, each smaller, on the columns begun under them;
+ * and the hoist that serves them, its mast and its cage.
+ */
+export const UPPER: Box[] = [
+  [27.5, 38, 12.2, 12.5, -14, -3.6],
+  [29, 38, 16.2, 16.5, -14, -5],
+  [30.6, 38, 20.2, 20.5, -14, -7],
+];
+export const RISERS: Box[] = [
+  [37.4, 38, 9.4, 12.2, -14, -13.4],
+  [30.7, 31.3, 9.8, 12.2, -14, -13.4],
+  [37.4, 38, 9, 12.2, -3.6, -3],
+  [37.4, 38, 12.5, 16.2, -14, -13.4],
+  [30.7, 31.3, 12.5, 16.2, -14, -13.4],
+  [37.4, 38, 16.5, 20.2, -14, -13.4],
+  [30.7, 31.3, 16.5, 20.2, -14, -13.4],
+];
+export const HOIST: Box[] = [
+  [38, 38.6, 0, 21, -12.3, -11.7],
+  [38.6, 40, 0, 2.6, -12.8, -11.2],
+];
+/** What the builders left on the ground: a digger, a mixer, pipes, a drum of cable, cement, their cabin. */
+export const MACHINES = {
+  digger: [39.6, 41.4, 0, 2.2, 1.2, 4.9],
+  mixer: [25.6, 27.2, 0, 1.7, -12.6, -11],
+  pipes: [32.6, 36.2, 0, 0.95, -12.4, -11],
+  spool: [26.2, 27.4, 0, 1.2, 2.6, 3.8],
+  cement: [34.6, 35.9, 0, 0.85, 2.2, 3.5],
+  cabin: [33.2, 34.3, 0, 2.3, 18.4, 19.5],
+} satisfies Record<string, Box>;
+
 /** The leader's hall: shut walls, the tallest tower over it, seen from everywhere, one opening to the square (its gate). */
 export const HALL = { x: 9, z0: -20, z1: -6, t: 0.8, top: 8, tower: 96, gate: 2, lintel: 3.4 };
 

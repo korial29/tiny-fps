@@ -25,6 +25,8 @@ export const HELD: LampAt[] = [
   { at: [9.2, 5.3, 24.5], low: 0.3, ...STREET },
   { at: [-35.4, 5.3, -6.5], low: 0.3, ...STREET },
   { at: [-28.6, 5.3, 24.4], low: 0.3, ...STREET },
+  { at: [21.4, 5.3, 24.4], low: 0.3, ...STREET },
+  { at: [33.4, 5.3, 24.4], low: 0.3, ...STREET },
   // The square's two.
   { at: [-5.2, 5.3, 8.1], low: 0.3, ...STREET },
   { at: [5, 5.3, 1.3], low: 0.3, ...STREET },
@@ -74,6 +76,12 @@ export const LAMPS: LampAt[] = [
   { at: [28, 4.6, 16], yaw: E },
   { at: [18.5, 5, -2], yaw: E },
   { at: [24, 5, -19.5], yaw: S },
+  // The builders' bulbs under the first floor, the digger's lamp, the hut's over the container.
+  { at: [30.9, 3.2, 1.6], low: 0.7 },
+  { at: [35.6, 3.2, -9.3], low: 0.7 },
+  { at: [27.5, 3.2, -9.3], low: 0.7 },
+  { at: [39.9, 2.08, 2.2], low: 0.01, range: 7, color: [1.5, 1.3, 0.95] },
+  { at: [37, 2.9, 17], yaw: W, range: 7.5, color: [0.95, 0.66, 0.36] },
 ];
 
 /**

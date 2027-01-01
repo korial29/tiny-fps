@@ -4,12 +4,21 @@ import {
   BASIN,
   CANOPY,
   CRATES,
+  DECKS,
+  FLIGHTS,
   HALL,
+  MACHINES,
   MARKET_POSTS,
+  RAILS,
+  RISERS,
   ROADS,
   ROAD_LOW,
+  SITE_POSTS,
+  SLABS,
   STALLS,
+  UPPER,
 } from '../../../shared/revolt/data';
+import { steps } from '../../../shared/revolt/layout';
 import { slab } from '../../yard/kit';
 import type { Site } from '../kit';
 import { LACQUER, dice, paint, pose } from '../kit';
@@ -27,6 +36,7 @@ import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../sh
 import { SACKS } from './data';
 import { bin, cables, hydrant, post, skip, tree } from './furniture';
 import { camp } from './camp';
+import { feet } from './feet';
 import { garrison, lobby } from './gate';
 import { hall } from './hall';
 import { plaza } from './plaza';
@@ -35,6 +45,9 @@ import { barricades, stones } from './riot';
 import { sign, signal } from './signs';
 import { stalls } from './stalls';
 import { station } from './station';
+import { crane, hoist } from './crane';
+import { machines } from './machines';
+import { site } from './site';
 import { walls } from './walls';
 
 /** The height of the ground at (x, z). */
@@ -83,6 +96,27 @@ export function* west({
     station(on(0, -33));
     stalls(on(0, -33));
     yield;
+  }
+  for (const on of [near, far]) {
+    site(on(31, -3));
+    yield;
+    crane(on(40.8, -16.2));
+    hoist(on(39, -12));
+    machines(on(31, 1));
+    yield;
+  }
+  crane({ ...cast(40.8, -16.2), coarse: true });
+  for (const [x0, x1, y0, y1, z0, z1] of [
+    ...SLABS,
+    ...SITE_POSTS,
+    ...RISERS,
+    ...UPPER,
+    ...DECKS,
+    ...RAILS,
+    ...FLIGHTS.slice(1).flatMap(steps),
+    ...Object.values(MACHINES),
+  ]) {
+    slab(paint(cast(31, -3).out, [0, 0, 0]), [x0, y0, z0], [x1, y1, z1]);
   }
   for (const [x0, x1, y0, y1, z0, z1] of [...CANOPY, ...MARKET_POSTS, ...STALLS, ...CRATES]) {
     slab(paint(cast(0, -33).out, [0, 0, 0]), [x0, y0, z0], [x1, y1, z1]);
@@ -191,6 +225,8 @@ export function* west({
     [8, [2, 1], 19.1, 5, 1.7, 2.2, BLACK, 'crown'],
   ];
   walls(bare);
+  feet(near, far);
+  yield;
   cloths.forEach(([n, face, a, top, w, h, rgb, mark], i) => {
     if (w) {
       const to = frontOf({ box: LOW[n].box, face, bays: [] });

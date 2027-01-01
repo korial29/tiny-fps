@@ -92,6 +92,9 @@ export const TOWERS: Tower[] = [
   { at: [84, 112, -40, -10], top: 110, face: 'glass', r: 10, lit: 0.4, trim: 'red', mast: 20 },
   { at: [80, 104, 24, 50], top: 88, face: 'concrete', r: 6, lit: 0.4 },
   { at: [-100, -76, 40, 68], top: 92, face: 'glass', r: 9, lit: 0.4, cool: true },
+  // The low blocks between the station's dens and the towers.
+  { at: [-32, -26, -41, -31], top: 12, face: 'concrete', r: 1.2, lit: 0.4 },
+  { at: [26, 32, -41, -31], top: 12, face: 'concrete', r: 1.2, lit: 0.3 },
 ];
 
 /** The leader's: the tallest, over his hall (shared/revolt/data.ts HALL), its top seen from everywhere. */

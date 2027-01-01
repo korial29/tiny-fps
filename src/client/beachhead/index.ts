@@ -39,16 +39,18 @@ import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
 import { bannersOf } from './banners';
-import { casemates } from './casemate';
+import { bunkerTufts, casemates } from './casemate/index';
+import { formwork } from './casemate/texture';
 import { cliffs } from './cliff';
 import { boulder, scree } from './scree';
 import { frigate } from './frigate/index';
 import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
+import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
 import { trenches } from './trench/index';
-import { wires } from './wire';
+import { together, wires } from './wire/index';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
 const cover = (): number[] => {
@@ -154,6 +156,9 @@ const undergrowth = (def: WorldDef) => {
   for (const [x, z, s] of GROVE.marram) {
     marram(brush, low, x, gy(x, z) - 0.05, z, s);
   }
+  for (const [x, y, z, s] of bunkerTufts()) {
+    marram(brush, low, x, y - 0.05, z, s);
+  }
   const [far, distant] = [tiled(low, GRASS_TILE), tiled(stand, GRASS_TILE)];
   return {
     grass: distant.concat(far, tiled(brush, GRASS_TILE)),
@@ -169,9 +174,11 @@ export function* beachhead(
 ): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  const works = seawall().concat(casemates(), post());
   yield;
-  const dressing = trenches(def.sun.dir);
+  const earthworks = trenches(def.sun.dir);
+  yield;
+  const dressing = together(earthworks, wires(def.assault?.wires ?? []));
   yield;
   const rocks = cliffs();
   yield;
@@ -186,7 +193,7 @@ export function* beachhead(
     land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
-    layers: drawnLayers(),
+    layers: formwork(sandstone(drawnLayers())),
     glass: [],
     rock: GRANITE,
     grass,

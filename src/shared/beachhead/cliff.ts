@@ -61,6 +61,19 @@ const CLEFT: Block['walls'] = [0, 0, 0, [99.9, 99.9, LIP_Y, LIP_Y]];
 export const HORN_X = 101;
 /** How far back a horn's rock runs at its outer end and by the casemate, from HORN_X. */
 const HORN = [-1, 0.4];
+/**
+ * A horn's corners broken off in steps (the user, 2027-01-01: no square blocks), from each of its ends in: how
+ * far along z each step runs to, and how far its face stands back there, more at the casemate's side;
+ * there its top comes down too, never under what keeps every class off it (`least`).
+ */
+const BROKEN = {
+  steps: [
+    [0.75, 0.95, 1.1],
+    [2.25, 0.4, 0.45],
+  ],
+  outer: 0.3,
+  least: 32.2,
+};
 /** Whether the block's lip is a horn. */
 const horned = (b: Block) => Math.max(...(b.walls[WALLS - 1] as number[]).slice(2)) > LIP_Y + 3;
 /** How far back the horn at z runs, x; 0 where there is none. */
@@ -72,6 +85,20 @@ export const hornBack = (z: number): number => {
   const [, , y0, y1] = b.walls[WALLS - 1] as number[];
   const u = y1 > y0 ? t : 1 - t;
   return HORN_X + HORN[0] + (HORN[1] - HORN[0]) * u;
+};
+/** How far a horn's face stands back at z by its broken corners, and how much lower its top is. */
+const brokenAt = (z: number): [back: number, down: number] => {
+  const [b, , i] = blockAt(z);
+  if (!horned(b) || !i) {
+    return [0, 0];
+  }
+  const [, , y0, y1] = b.walls[WALLS - 1] as number[];
+  // From the end by the casemate, the higher one, and from the other.
+  const [low, high] = [z - BLOCKS[i - 1].to, b.to - z];
+  const [near, far] = y1 > y0 ? [high, low] : [low, high];
+  const at = (d: number) => BROKEN.steps.find(([to]) => d < to) ?? [0, 0, 0];
+  const [, back, down] = at(near);
+  return [Math.max(back, BROKEN.outer * at(far)[1]), down];
 };
 /**
  * The cliffs from south to north (the user, 2026-12-22: a natural sea cliff, not a terraced quarry).
@@ -207,6 +234,14 @@ export const BENDS: number[] = [
   ...new Set([
     ...CORNERS.flat(2),
     ...SWELL.flatMap(([, , a, b]) => [a, a + (b - a) / 3, b - (b - a) / 3, b]),
+    // Either side of each step of a horn's broken corners.
+    ...BLOCKS.flatMap((b, i) =>
+      i && horned(b)
+        ? BROKEN.steps.flatMap(([d]) =>
+            [BLOCKS[i - 1].to + d, b.to - d].flatMap(z => [z - 0.06, z + 0.06]),
+          )
+        : [],
+    ),
   ]),
 ].sort((a, b) => a - b);
 
@@ -231,6 +266,9 @@ export const face = (z: number, k: number): number => {
       x -= out * Math.min((3 * (z - z0)) / (z1 - z0), (3 * (z1 - z)) / (z1 - z0), 1);
     }
   }
+  if (k === WALLS - 1) {
+    x += brokenAt(z)[0];
+  }
   return k === WALLS - 1 ? x : Math.min(x, face(z, k + 1) - LEAST);
 };
 /** The top of wall `k` at z: the height of the ledge over it. */
@@ -239,7 +277,9 @@ export const topOf = (z: number, k: number): number => {
   const w = b.walls[k];
   if (w) {
     const flat = k === WALLS - 1 || b.climb !== undefined;
-    return w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (facetAt(z, k, 189) - 0.5));
+    const top = w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (facetAt(z, k, 189) - 0.5));
+    const down = k === WALLS - 1 ? brokenAt(z)[1] : 0;
+    return down ? Math.max(top - down, BROKEN.least) : top;
   }
   // No ledge: its share of the way from the last one to the next, for the drawing's rows.
   let [lo, hi] = [k - 1, k + 1];

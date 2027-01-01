@@ -19,6 +19,7 @@ import { guardReady } from '../shots-guard';
 import { loadCavesKit } from '../shots-hang';
 import { airy, markable, peopled, rainy } from '../shots-marks';
 import { createGunShots } from '../shots-gun';
+import { setLook } from '../../src/client/options/pixel';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
 import { createDeathCam, createSuffering, zombieKit } from '../shots-survival';
@@ -43,6 +44,9 @@ if (cfg.move?.startsWith('hang')) {
 }
 // A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
 // armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
+// What a scenery's builder reads of the render (the landing's wire, beachhead/wire/).
+setLook(cfg.pixel ? 'pixel' : 'classic');
+
 export const world = played || cfg.yard ? withKit(yard, shotDef) : build(shotDef);
 /** The fighters standing in the map (Config.squad, shots-squad.ts). */
 export const squad = squadOf(world, cfg.squad);

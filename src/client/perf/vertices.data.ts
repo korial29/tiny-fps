@@ -135,7 +135,10 @@ export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = 
   // +4,479 the same day: the frigate far out at sea (beachhead/frigate/).
   // +69,462 (the user, 2027-01-01: "make the trenches wider and deeper with mud at the bottom"): their walls 2.4 m high
   // in place of 1.9, fire steps of two to four treads, puddles and footprints, in the three steps by distance; near the eye just under +10 %.
-  'landfall:assault': { all: 1665252, detail: 0 },
+  // +298,623 (the user, 2027-01-01: clearer wire, no plain or square rocks, better bunkers): the
+  // bedded cliff and its columns, the scree, the wire in three steps (a tile draws one of them) with its tape and its
+  // plates laid once, the casemates and the marram on them. 1,922,235 with both changes together.
+  'landfall:assault': { all: 1922235, detail: 0 },
   'landfall:boss:jarl': { all: 2064561, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

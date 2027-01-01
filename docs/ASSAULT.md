@@ -340,6 +340,9 @@ Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leade
 
 ## The bunkers and the laser machine guns
 
+- Drawn in `client/beachhead/casemate/` (the user, 2027-01-01): board-cast concrete with its ties, rain
+  and rust (two texture layers of this map alone, `texture.ts`), a stepped embrasure, steel round the
+  slit and the door, blown sand over the roof.
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.
 - The gun: mounted (key to use, the same to leave), fires a stream of laser bolts in a 100° arc,
   overheats after about 4 s of fire and cools in about 3 s. Its user is exposed in the slit.
@@ -426,6 +429,9 @@ caught: both teams, every class. The figures are _defaults_.
   4.3 m with its second jump): a run must be higher or wider than that to stop them.
 - The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
   round. One caught walks out by the nearer side.
+- It is drawn as wide and high as what it holds (the user, 2027-01-01: "see it better and avoid crossing
+  it"): concertina coils, hazard tape along its edges, danger plates, in near, far and rough steps
+  (`client/beachhead/wire/`; `wire.test.ts` holds the drawing to the run).
 
 ## The trenches (the user, 2026-12-22)
 

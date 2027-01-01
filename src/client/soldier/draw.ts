@@ -66,6 +66,7 @@ import { kazeOf, shrineOf } from '../kaze/state';
 import { kazeKit } from '../kaze/kit';
 import { guardsKit } from '../guards/kit';
 import { isGuard } from '../guards/state';
+import { gildCloth, leaderLivery } from '../uprising/gold/gold';
 
 /**
  * Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away: at level of detail `lod`
@@ -157,7 +158,14 @@ export const soldier = (
   const plated = armored && !xeno && !isHunter;
   armored &&= !ninja && !xeno && !isHunter;
   const cloth = clothOf(color, picked?.role);
-  const livery = dictator ? LIVERY : guard ? guard.livery : liveryOf(cloth, picked?.role, helmets);
+  const gold = !!picked?.gold && !xeno;
+  const livery = dictator
+    ? LIVERY
+    : guard
+      ? guard.livery
+      : gold
+        ? leaderLivery(picked.role)
+        : liveryOf(cloth, picked?.role, helmets);
   const colors = palette(
     ninja ? SLATE : xeno ? CLOTH : cloth,
     xeno ? CHITIN_X : build ? tressOf(p.id, picked) : hairOf(p.id, picked),
@@ -200,6 +208,9 @@ export const soldier = (
     // stripes black as it (the user, 2026-11-28: they were his team's colour, his mask is now).
     [colors[STRIPE], colors[BELT]] = [SLATE, SLATE];
     kit.ninja.garb.dye(colors);
+  }
+  if (gold) {
+    gildCloth(colors);
   }
   if (build && styleOf(p.id, picked) == STYLE.UNDERCUT) {
     // A shaved side: the scalp's hair is stubble, the skin showing through it.

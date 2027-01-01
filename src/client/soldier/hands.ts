@@ -301,6 +301,9 @@ export const ninjaKote = (d: Dress, gone: (j: number) => boolean = () => false) 
         (o, a, q) => placeRigid(o, '', pair[i], q, a),
         1,
         true,
+        false,
+        // The uprising's leader's alone: a champion's stay as they are.
+        !!d.picked?.gold,
       );
     }
   });

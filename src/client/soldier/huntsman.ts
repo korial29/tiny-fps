@@ -7,8 +7,9 @@ import { handOf } from '../gun/reload';
 import { CANNON_MUZZLE } from '../hunter/constants';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { repaint } from '../hunter/paint';
+import type { Run } from '../hunter/paint';
 import type { Blade } from '../katana/trail';
-import { add } from '../mesh';
+import { STRIDE, add } from '../mesh';
 import { placed } from '../ragdoll/limbs';
 import { seedOf } from '../ready/trunk';
 import { JOINT as J, turn } from '../rig';
@@ -50,6 +51,8 @@ export const huntsman = (
   // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
   const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover, bare);
   r.gilt ??= [];
+  // The uprising's leader: all his armour and the strips under his belt are painted, not two plates.
+  const gold = !!picked?.gold;
   const own = { ...s, pos: joints };
   /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
   const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
@@ -59,8 +62,9 @@ export const huntsman = (
       }
       const start = out.length;
       kit.hunter.blendHunter(out, band, at.pos, at.rot);
-      if (livery.hunter && band.painted) {
-        repaint(out, start, band.painted, livery.hunter);
+      const coat = gold && band.gilt ? ([0, (out.length - start) / STRIDE] as Run) : band.painted;
+      if (livery.hunter && coat) {
+        repaint(out, start, coat, livery.hunter);
       }
       if (band.gilt) {
         r.gilt!.push(start, out.length);
@@ -157,11 +161,15 @@ export const huntsman = (
         piece.thin,
         piece.gilt,
       );
-      if (livery.hunter && piece.painted) {
+      const coat =
+        gold && (piece.gilt || piece.strip)
+          ? ([0, piece.vertices.length / STRIDE] as Run)
+          : piece.painted;
+      if (livery.hunter && coat) {
         if (gpu) {
-          gpu[gpu.length - 1].c = { rgb: livery.hunter, run: piece.painted };
+          gpu[gpu.length - 1].c = { rgb: livery.hunter, run: coat };
         } else {
-          repaint(out, start, piece.painted, livery.hunter);
+          repaint(out, start, coat, livery.hunter);
         }
       }
     }

@@ -32,7 +32,8 @@ one that falls calms its quarter: its rebels stop coming back. With the third, t
   No arrow nor text explains the level (the user's rule for the solo levels, 2026-12-29).
 - Top left, in place of the frags: a red lamp a relay, out once it is broken, and the leader's gold crown, dim
   until his gate opens. Once he is out, his gold bar shows at the top and a gold mark points to him. He wears
-  the champions' gold (the user, 2027-01-01, who had not understood that there was a leader).
+  the champions' gold (the user, 2027-01-01, who had not understood that there was a leader), and his cloth and
+  plates are gold themselves (`src/client/uprising/gold/gold.ts`), so that he shows across the square without his mark.
 - Barricades give cover and close streets so that the way bends. No civilians.
 - First version: plain volumes with the existing materials and scenery, readable, no fine dressing.
 

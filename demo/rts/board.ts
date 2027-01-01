@@ -1,9 +1,9 @@
 // The tactics page's own score bar and end screen (2026-12-19), in place of capture the flag's
 // (hidden by hud.ts): the points each side holds, the seconds counted toward WIN_HOLD and the
-// fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
+// fighters up; at the end, the verdict, why, and each side's totals. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
 import { END_SCREEN } from '../../src/shared/constants/core';
-import { FORWARD_DELAY, GENERATOR_CUT, RADAR_R } from '../../src/shared/tactics/data';
+import { FORWARD_DELAY, GENERATOR_CUT, RADAR_R, WIN_HOLD } from '../../src/shared/tactics/data';
 import type { Result } from '../../src/shared/tactics/result';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
@@ -64,13 +64,16 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
 
 /**
  * The end screen while `r` is given: shown at `since` (ms, performance.now()), for END_SCREEN
- * seconds; `next` says what follows (a page that mounts the tactics, the conquest's map).
+ * seconds. One line a side, its points (`held`, the score bar's seconds) and its kills in all, never
+ * one a squad: a long match's list ran off the screen (the user, 2027-01-01). `next` says what
+ * follows (a page that mounts the tactics, the conquest's map).
  */
 export const endScreen = (
   el: HTMLElement,
   r: Result | undefined,
   team: number,
   since: number,
+  held: readonly number[],
   next = 'Next match in',
 ) => {
   el.hidden = !r;
@@ -86,19 +89,19 @@ export const endScreen = (
         : 'Nobody held the points longer.';
   const m = Math.floor(r.seconds / 60);
   const sec = `${Math.floor(r.seconds % 60)}`.padStart(2, '0');
-  const rows = [team, 1 - team].flatMap(t =>
-    r.squads
+  const rows = [team, 1 - team].map(t => {
+    const kills = r.squads
       .filter(q => q.team === t)
-      .map(
-        q =>
-          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${q.name}</td>` +
-          `<td>${q.up}/${q.of}</td><td>${q.kills}</td></tr>`,
-      ),
-  );
+      .reduce((sum, q) => sum + q.kills, r.vehicles?.[t].kills ?? 0);
+    return (
+      `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]}</td>` +
+      `<td>${Math.floor(held[t])}/${WIN_HOLD}</td><td>${kills}</td></tr>`
+    );
+  });
   const left = Math.max(0, Math.ceil(END_SCREEN - (performance.now() - since) / 1000));
   el.innerHTML =
     `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
-    `<p>${why} Match ${m}:${sec}. Squads bought: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
-    `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
+    `<p>${why} Match ${m}:${sec}.</p>` +
+    `<table><tr><th></th><th>Points</th><th>Kills</th></tr>${rows.join('')}</table>` +
     `<p class="next">${next} ${left}</p>`;
 };

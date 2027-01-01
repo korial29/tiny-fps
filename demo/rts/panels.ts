@@ -133,7 +133,7 @@ export const createPanels = (o: {
           }
         : undefined,
     );
-    endScreen(o.page.end, result, team, endSince, o.next);
+    endScreen(o.page.end, result, team, endSince, tactics.held(), o.next);
   };
 };
 

@@ -5,32 +5,36 @@ import { TEX } from '../types';
 import type { Spawn, TeamDef, WorldDef } from '../world';
 import { REVOLT_ARENA } from './arena';
 
+import { SITE } from './data';
 import type { Box, Vec3 } from './data';
 import { FLAGS, OVER, STEPS_UP, YARD } from './bases';
 import { RUN_JUMPS, across, hop } from './routes';
 
-const [N, S, W, E] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
+const [N, S, E] = [0, Math.PI, -Math.PI / 2];
 
-/** Each side's start: four in the closed room that opens on its yard, four about the yard, out of the other's sight. */
+/**
+ * Each side's start, in the closed rooms that open on its yard: red's in the two dens, blue's in the builders' shed and
+ * behind the digger. Nobody sees one from the other side's way in.
+ */
 const RED: Spawn[] = [
   [-42.6, 0, 8, N],
   [-41.2, 0, 9.6, N],
   [-42.6, 0, 11.2, N],
   [-41.2, 0, 12.8, N],
-  [-42.9, 0, -3.2, E],
-  [-42.9, 0, -1.2, E],
-  [-43, 0, 3, E],
-  [-43, 0, 4.9, E],
+  [-41.4, 0, -6.4, S],
+  [-42.7, 0, -7.8, S],
+  [-41.4, 0, -9.2, S],
+  [-42.7, 0, -10.6, S],
 ];
 const BLUE: Spawn[] = [
   [42.6, 0, 16, N],
-  [41, 0, 17.4, N],
-  [39.4, 0, 16.2, N],
-  [42.4, 0, 18.8, N],
-  [42.9, 0, 3.8, S],
-  [42.9, 0, 5.8, W],
-  [42.9, 0, 10.2, W],
-  [42.9, 0, 12.2, W],
+  [41.2, 0, 16, N],
+  [39.8, 0, 16.2, E],
+  [38.4, 0, 16.2, E],
+  [42, 0, 18.2, N],
+  [40.2, 0, 18.6, N],
+  [42.6, 0, 3.8, S],
+  [38.5, 0, 18.6, E],
 ];
 
 const red: TeamDef = {
@@ -50,8 +54,8 @@ const blue: TeamDef = {
   blade: [22.6, 0, 11],
   rifle: [36.9, 0, 11.2],
   flak: [20.8, 0, -3],
-  rail: [26.6, 5.2, 18.6],
-  rocket: [40.6, 3.2, 17.2],
+  rail: [31, SITE.first, 4],
+  rocket: [30.9, 2.6, 18.9],
 };
 
 /**
@@ -82,19 +86,20 @@ export const WAYS = {
   ],
   station: [
     [-36.6, 0, 1.8],
-    [-28.6, -0.1, -18.4],
+    [-31.6, -0.1, -11.8],
+    [-23.4, 0, -18.8],
     [-16, 0, -18.4],
     [-12, 0, -24],
     [0, 0, -34.4],
-    [11, 0, -24],
+    [12, 0, -24],
     [19.6, 0, -18.4],
     [36.4, 0, 1],
   ],
   roofs: [
     [-21, 5.2, 18],
-    [-9, 4, 18.4],
+    [-10.8, 4, 18.5],
     [0, 4, 16.2],
-    [9, 4, 18.4],
+    [10.8, 4, 18.5],
     [21, 5.2, 18],
   ],
 } satisfies Record<string, Vec3[]>;

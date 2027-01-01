@@ -124,3 +124,23 @@ const of = faction => ({
 });
 // ROLE.MARINE, NINJA and HUNTER (src/shared/kit.ts).
 export const [revoltTerran, revoltHyoko, revoltKrigare] = [of(0), of(1), of(4)];
+
+// Capture the flag (the user, 2027-01-01): each base from where its side starts, from the ways in, and from over it.
+const bases = {
+  ctfRedSpawn: free([-42.5, 1.6, 7.6], [-39.6, 1.5, 0], 90),
+  ctfRedBack: free([-42.9, 1.6, -3.4], [-38, 1.6, 2], 90),
+  ctfRedIn: free([-29, 1.6, 2.4], [-41, 2.6, 0.6], 75),
+  ctfRedRoof: free([-36.2, 7, 9.4], [-40.6, 0.6, 0], 85),
+  ctfBlueSpawn: free([42.6, 1.6, 15.4], [40, 1.5, 6], 90),
+  ctfBlueBack: free([43, 1.6, 3.4], [38.6, 1.6, 11], 90),
+  ctfBlueIn: free([33.6, 1.6, 14.6], [42, 2.4, 8.6], 80),
+  ctfBlueUnder: free([27.6, 1.6, 5.4], [42, 2, 7.4], 75),
+  ctfBlueSite: free([35.8, 5.2, 3], [41, 0.6, 9], 85),
+  ctfPlan: { eye: [0, 104, 0.01], at: [0, 0, 0], fov: 55 },
+};
+export const revoltCtf = {
+  ...revolt,
+  page: { ...revolt.page, mode: 'ctf', squad: [] },
+  defaults: Object.keys(bases),
+  cams: { ...revolt.cams, ...bases },
+};

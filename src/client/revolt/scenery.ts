@@ -9,11 +9,12 @@ import { loadWeapons } from '../weapons/kit';
 
 export const REVOLT_SCENERY: MapScenery = {
   of: def => def.scenery === 'revolt',
-  // The player's faction stands on the square in bronze: its fighter's model comes with the classes and the weapons.
+  // In an uprising the player's faction stands on the square in bronze: its fighter's model comes with the classes and the weapons.
+  // In capture the flag each side's emblem is at its base (bases/).
   crests: true,
   load: (def, crests) =>
     Promise.all([import('./revolt'), loadClasses(), loadWeapons()]).then(([m]) =>
-      drive(m.default(def, crests[0][0])),
+      drive(m.default(def, def.lanes ? undefined : crests[0][0], crests)),
     ),
   // Its chunk draws every brush, in its own pieces or bevelled; its dressing after them, its smoke last.
   scenery: (world, d) => {

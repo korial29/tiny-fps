@@ -10,6 +10,8 @@ export type StarMode =
   | 'assassination'
   // The conquest's assassination, the night infiltration.
   | 'infiltration'
+  // The conquest's rebellion, the insurgent city.
+  | 'uprising'
   | 'escort'
   | 'boss'
   // A capital's boss, by his kind.
@@ -59,6 +61,9 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   assassination: ['Mission accomplished', 'Won in half the time', 'Officer downed by you'],
   // The night infiltration (the user, 2026-12-28): the guards outwitted, no life lost.
   infiltration: ['Mission accomplished', 'One alarm at most', 'No life lost'],
+  // The insurgent city (docs/UPRISING.md): the clock, and none of the three lives lost, where
+  // deathmatch's two deaths at most would come with every win.
+  uprising: ['Mission accomplished', 'Won in half the time', 'No life lost'],
   // Escort's second star is the VIP never downed, the clock's the third (the user, 2026-12-19).
   escort: ['Mission accomplished', 'VIP never downed', 'Won in half the time'],
   // The Dictator's fight: the clock, then deathmatch's two falls at most (2026-12-20).
@@ -88,6 +93,9 @@ export const starsOf = (i: StarInput): Stars => {
     i.elapsed !== undefined && i.limit !== undefined && i.elapsed < i.limit * QUICK_SHARE;
   if (i.mode == 'escort') {
     return [true, i.vipDowns == 0, quick];
+  }
+  if (i.mode == 'uprising') {
+    return [true, quick, i.deaths == 0];
   }
   return [
     true,
